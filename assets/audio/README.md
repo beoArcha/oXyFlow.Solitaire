@@ -15,11 +15,13 @@ To compile all scores for a style:
 cargo xtask midi <style>
 ```
 
-This reads every `assets/audio/<style>/scores/<name>.txt` and writes `assets/audio/<style>/<name>.mid`.
+This reads every `assets/audio/<style>/scores/<name>.txt` and writes `assets/audio/<style>/<name>.mid`. It also
+compiles the shared folders `assets/audio/music/scores/*.txt` and `assets/audio/win/scores/*.txt` when present.
 
 ## Score Notation
 
-Each score is a UTF-8 text file consisting of header lines followed by musical tokens.
+Each score is a UTF-8 text file consisting of header lines followed by musical tokens and optional dynamics
+directives.
 
 ### Comments and Whitespace
 
@@ -28,17 +30,23 @@ Each score is a UTF-8 text file consisting of header lines followed by musical t
 
 ### Headers
 
-Every score must begin with two header lines (in either order) before any notes:
+A single-part score begins with two header lines (in either order) before any notes:
 
 - `tempo <bpm>`: playback tempo in beats per minute (positive integer, e.g. `tempo 120`).
 - `program <n>`: General MIDI instrument program number from 0 to 127 (e.g. `program 0` for Acoustic Grand Piano).
+
+A multi-part score begins with `tempo <bpm>` followed by one or more part blocks (which cannot be mixed with
+`program <n>`):
+
+- `part <name> <program> <channel>`: starts a named part with its own program (`0..127`) and MIDI channel (`0..15`).
+  Part names and channels must be unique within the score; all parts play together from tick 0.
 
 ### Tokens
 
 After the headers, musical events are written as whitespace-separated tokens in the format:
 
 ```text
-<target>:<length>
+<target>:<length>[@<velocity>]
 ```
 
 #### Targets
@@ -51,7 +59,7 @@ After the headers, musical events are written as whitespace-separated tokens in 
    - Examples: `C4:4`, `F#3:8`, `Bb-1:16`, `D#9:32`
 
 2. **Rest**: `R`
-   - Advances time without playing any note.
+   - Advances time without playing any note. Rests cannot take `@<velocity>`.
    - Example: `R:4` (one quarter note rest)
 
 3. **Chord**: notes joined with `+`
@@ -73,25 +81,54 @@ An optional trailing dot (`.`) indicates a dotted note, increasing duration by 5
 - `4.`: dotted quarter (720 ticks)
 - `8.`: dotted eighth (360 ticks)
 
+### Velocity and Dynamics
+
+The default velocity is `96`. Velocity can be set per note, per bar/section, or with dynamics envelopes:
+
+- **Per note**: append `@<1..127>` to any note or chord token (e.g. `C4:8@80`, `C4+E4+G4:2@110`).
+- **Bar / section velocity**: put `velocity <1..127>` on its own line to set the velocity for following notes.
+- **Dynamic marks**: put `pp` (16), `p` (32), `mp` (48), `mf` (64), `f` (96) or `ff` (127) on its own line.
+- **Crescendo / diminuendo**: `crescendo <pp..ff> <count>` or `diminuendo <pp..ff> <count>` on its own line
+  linearly interpolates velocity from the current level to the target dynamic across the next `<count>` notes or
+  chords (rests do not advance the count; `@<velocity>` overrides a single note without breaking the span).
+
 ### MIDI Output Specification
 
 The compiler outputs Standard MIDI Files with:
-- Format: Format 0 (single track containing all events)
+- Format: Format 0 (single track) for single-part `program <n>` scores; Format 1 (tempo track plus one track per part)
+  for `part` scores
 - Timing: 480 ticks per quarter note (PPQN)
-- Initial events at delta 0: Tempo meta event (`60_000_000 / bpm` microseconds per quarter note) and Program Change event on channel 0
-- Note On / Note Off pairs with velocity 96 / 0 on channel 0
+- Initial events at delta 0: Tempo meta event (`60_000_000 / bpm` microseconds per quarter note) and Program Change event
+  on each part's channel (channel 0 for single-part scores)
+- Note On / Note Off pairs with note velocity (`1..127`, default `96`) / `0`
 - End of Track meta event
 
-### Example Score
+### Example Scores
 
 ```text
-# Fanfare cue
+# Fanfare cue (legacy single-part)
 tempo 140
 program 10
 
 C4:8 E4:8 G4:8 C5:4.
 R:8
 C4+E4+G4+C5:2
+```
+
+```text
+# Two-part swell (multi-part with velocity and dynamics)
+tempo 120
+
+part melody 0 0
+p
+crescendo f 4
+C5:8 E5:8 G5:8 C6:4
+diminuendo mp 2
+B5:8 G5:8@72
+
+part drums 10 9
+velocity 84
+C4:8 R:8 C4:8 R:8 C4:4
 ```
 
 ## `style.toml` Schema
