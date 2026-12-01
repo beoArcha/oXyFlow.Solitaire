@@ -919,6 +919,11 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
 - **Audio:** `src/audio/` implements `Audio`: MIDI sequencing and a built-in synthesizer as pure
   code (`render` is testable without a device), a pure mixer of cues and music, plus `cpal` output
   (`output.rs`, feature `audio`). Sound styles are embedded from `assets/audio/` at build time.
+  A `[programs.<n>]` timbre may use `waveform = "noise"` (a deterministic pseudo-random source, seeded per
+  voice, no allocation) and an optional one-pole low-pass `cutoff` in hertz (0 to 20000, P7-15), so a program
+  can render a snare, a hi-hat or a crackle. Without `cutoff` the voice passes the waveform through unchanged:
+  the shipped styles render bit-identical output to before the change, pinned by the stored checksums in
+  `synth::tests` (`both_shipped_styles_render_the_bytes_recorded_before_the_noise_change`).
   `bank::style_list()` gives the binary's `Deps::sound_styles`: every embedded style in folder order,
   named by the `name` of its `style.toml` (the id when the name is missing). The settings offer that
   list, and `App` maps a saved style that is not in it back to `default` (`fit_sound_style`).

@@ -8,6 +8,7 @@ use thiserror::Error;
 
 const MAX_PROGRAM: u8 = 127;
 const MAX_ENVELOPE_SECONDS: f32 = 10.0;
+const MAX_CUTOFF_HZ: f32 = 20_000.0;
 
 const CUE_KEYS: [(&str, SoundCue); 10] = [
     ("card_pick", SoundCue::CardPick),
@@ -53,7 +54,7 @@ pub enum StyleError {
     EmptyFileName { section: String },
 }
 
-/// The shape of the oscillator.
+/// The shape of the oscillator. `noise` is a deterministic pseudo-random source seeded per voice.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Waveform {
@@ -62,13 +63,16 @@ pub enum Waveform {
     Square,
     Saw,
     Triangle,
+    Noise,
 }
 
-/// The timbre of one MIDI program. Times are in seconds, `sustain` and `gain` are `0..=1`.
+/// The timbre of one MIDI program. Times are in seconds, `sustain` and `gain` are `0..=1`, `cutoff` is
+/// in hertz and `None` leaves the waveform unfiltered.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Timbre {
     pub waveform: Waveform,
+    pub cutoff: Option<f32>,
     pub attack: f32,
     pub decay: f32,
     pub sustain: f32,
@@ -80,6 +84,7 @@ impl Default for Timbre {
     fn default() -> Self {
         Self {
             waveform: Waveform::Sine,
+            cutoff: None,
             attack: 0.005,
             decay: 0.05,
             sustain: 0.7,
@@ -97,6 +102,7 @@ impl Timbre {
             ("release", in_seconds(self.release)),
             ("sustain", in_unit(self.sustain)),
             ("gain", in_unit(self.gain)),
+            ("cutoff", self.cutoff.is_none_or(in_cutoff)),
         ];
         match checks.iter().find(|(_, ok)| !ok) {
             Some((field, _)) => Err(StyleError::InvalidTimbre { program, field }),
@@ -111,6 +117,10 @@ fn in_seconds(value: f32) -> bool {
 
 fn in_unit(value: f32) -> bool {
     (0.0..=1.0).contains(&value)
+}
+
+fn in_cutoff(value: f32) -> bool {
+    value > 0.0 && value <= MAX_CUTOFF_HZ
 }
 
 /// The timbres of a style by MIDI program; undefined programs use the default timbre.

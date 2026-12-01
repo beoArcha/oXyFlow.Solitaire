@@ -122,5 +122,31 @@ fn malformed_toml_keeps_its_source() {
 #[test]
 fn unknown_timbre_fields_and_waveforms_are_errors() {
     assert!(Style::parse("[programs.1]\nvolume = 1\n").is_err());
-    assert!(Style::parse("[programs.1]\nwaveform = \"noise\"\n").is_err());
+    assert!(Style::parse("[programs.1]\nwaveform = \"silence\"\n").is_err());
+}
+
+#[test]
+fn a_noise_waveform_with_a_cutoff_parses() {
+    let style = Style::parse("[programs.9]\nwaveform = \"noise\"\ncutoff = 6000\n").unwrap();
+    let timbre = style.programs.get(9);
+    assert_eq!(timbre.waveform, Waveform::Noise);
+    assert_eq!(timbre.cutoff, Some(6000.0));
+    assert_eq!(Timbre::default().cutoff, None);
+}
+
+#[test]
+fn an_out_of_range_cutoff_is_an_error() {
+    for line in ["cutoff = 0", "cutoff = -1.0", "cutoff = 20000.5"] {
+        let result = Style::parse(&format!("[programs.3]\n{line}\n"));
+        assert!(
+            matches!(
+                result,
+                Err(StyleError::InvalidTimbre {
+                    program: 3,
+                    field: "cutoff"
+                })
+            ),
+            "{line}"
+        );
+    }
 }

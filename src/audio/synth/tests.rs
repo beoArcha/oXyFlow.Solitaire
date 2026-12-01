@@ -1,12 +1,17 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
+use std::f32::consts::TAU;
+
+use oxysol_tui::SoundCue;
 
 use super::*;
+use crate::audio::bank::Bank;
 use crate::audio::style::{Timbre, Waveform};
 use crate::audio::test_support::{Item, RATE, smf_bytes};
 
 fn gate() -> Timbre {
     Timbre {
         waveform: Waveform::Square,
+        cutoff: None,
         attack: 0.0,
         decay: 0.0,
         sustain: 1.0,
@@ -43,6 +48,7 @@ fn first_sound(samples: &[f32]) -> Option<usize> {
 fn output_is_deterministic() {
     let rich = Timbre {
         waveform: Waveform::Saw,
+        cutoff: None,
         attack: 0.01,
         decay: 0.05,
         sustain: 0.4,
@@ -156,6 +162,7 @@ fn output_stays_in_range_and_finite() {
         Waveform::Square,
         Waveform::Saw,
         Waveform::Triangle,
+        Waveform::Noise,
     ] {
         let timbre = Timbre {
             waveform,
@@ -233,4 +240,124 @@ fn stop_silences_through_the_release() {
     synth.stop();
     synth.fill(&mut buffer);
     assert!(synth.is_finished());
+}
+
+const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
+const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
+const ALL_CUES: [SoundCue; 10] = [
+    SoundCue::CardPick,
+    SoundCue::CardPlace,
+    SoundCue::CardFlip,
+    SoundCue::StockDeal,
+    SoundCue::Illegal,
+    SoundCue::Undo,
+    SoundCue::Hint,
+    SoundCue::Win,
+    SoundCue::MenuMove,
+    SoundCue::MenuSelect,
+];
+
+fn fold(mut hash: u64, samples: &[f32]) -> u64 {
+    for byte in u64::try_from(samples.len()).unwrap().to_le_bytes() {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(FNV_PRIME);
+    }
+    for sample in samples {
+        for byte in sample.to_bits().to_le_bytes() {
+            hash ^= u64::from(byte);
+            hash = hash.wrapping_mul(FNV_PRIME);
+        }
+    }
+    hash
+}
+
+fn style_checksum(style: &str) -> u64 {
+    let bank = Bank::load(style, RATE).unwrap();
+    let programs = bank.programs().clone();
+    let mut hash = FNV_OFFSET;
+    for cue in ALL_CUES {
+        if let Some(sequence) = bank.cue(cue) {
+            hash = fold(hash, &render(sequence, programs.clone()));
+        }
+    }
+    if let Some(music) = bank.music() {
+        hash = fold(hash, &render(music, programs));
+    }
+    hash
+}
+
+#[test]
+fn both_shipped_styles_render_the_bytes_recorded_before_the_noise_change() {
+    assert_eq!(style_checksum("default"), 5_707_655_147_197_788_204);
+    assert_eq!(style_checksum("retro"), 8_228_307_097_138_363_015);
+}
+
+#[test]
+fn noise_is_deterministic_and_varies() {
+    let noise = Timbre {
+        waveform: Waveform::Noise,
+        gain: 1.0,
+        ..gate()
+    };
+    let sequence = load(&[(0, Item::On(60)), (240, Item::End)]);
+    let first = render(sequence.clone(), programs(noise));
+    let second = render(sequence, programs(noise));
+    assert_eq!(first, second);
+    let distinct: HashSet<u32> = first.iter().map(|sample| sample.to_bits()).collect();
+    assert!(distinct.len() > 1_000);
+}
+
+#[test]
+fn noise_voices_are_seeded_per_note_and_stay_in_range() {
+    let note = NoteStart {
+        channel: 0,
+        key: 60,
+        velocity: 127,
+    };
+    let noise = Timbre {
+        waveform: Waveform::Noise,
+        gain: 1.0,
+        ..gate()
+    };
+    let mut first = Voice::idle();
+    first.start(note, &noise, RATE as f32, 1);
+    let mut second = Voice::idle();
+    second.start(note, &noise, RATE as f32, 2);
+    let a: Vec<f32> = (0..64).map(|_| first.next_sample()).collect();
+    let b: Vec<f32> = (0..64).map(|_| second.next_sample()).collect();
+    assert_ne!(a, b);
+    for sample in a.iter().chain(&b) {
+        assert!(sample.is_finite() && sample.abs() <= 1.0, "{sample}");
+    }
+}
+
+#[test]
+fn a_low_pass_smooths_a_known_signal() {
+    let note = NoteStart {
+        channel: 0,
+        key: 60,
+        velocity: 127,
+    };
+    let plain = Timbre {
+        waveform: Waveform::Square,
+        gain: 1.0,
+        ..gate()
+    };
+    let smooth = Timbre {
+        waveform: Waveform::Square,
+        cutoff: Some(1_000.0),
+        ..gate()
+    };
+    let mut unfiltered = Voice::idle();
+    unfiltered.start(note, &plain, RATE as f32, 1);
+    let mut filtered = Voice::idle();
+    filtered.start(note, &smooth, RATE as f32, 1);
+    let alpha = 1.0 - (-TAU * 1_000.0 / RATE as f32).exp();
+    let mut expected = 0.0;
+    for _ in 0..200 {
+        let input = unfiltered.next_sample();
+        expected += alpha * (input - expected);
+        assert_eq!(filtered.next_sample(), expected);
+    }
+    assert!(alpha > 0.0 && alpha < 1.0);
 }

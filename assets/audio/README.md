@@ -135,12 +135,22 @@ its channel; a program that is not defined uses the defaults below.
 
 | Key | Meaning | Range | Default |
 |---|---|---|---|
-| `waveform` | oscillator: `sine`, `square`, `saw` or `triangle` | — | `sine` |
+| `waveform` | oscillator: `sine`, `square`, `saw`, `triangle` or `noise` | — | `sine` |
+| `cutoff` | corner frequency of a one-pole low-pass filter, in hertz | > 0 to 20000 | none (no filter) |
 | `attack` | seconds from silence to full level | 0 to 10 | 0.005 |
 | `decay` | seconds from full level to `sustain` | 0 to 10 | 0.05 |
 | `sustain` | level held while the note is down | 0 to 1 | 0.7 |
 | `release` | seconds from note off to silence | 0 to 10 | 0.05 |
 | `gain` | volume of the program | 0 to 1 | 0.5 |
+
+`waveform = "noise"` plays a deterministic pseudo-random signal instead of a pitched oscillator; the key of the
+note does not change its pitch, so a noise program is the usual way to write drums and crackle. Every note gets
+its own generator seed, and the same note always renders the same samples.
+
+`cutoff` low-passes the waveform before the envelope: a high `cutoff` only tames the highest frequencies, a low
+`cutoff` leaves a dull thud. A noise program with a moderate `cutoff` sounds like a snare, with a high `cutoff`
+like a hi-hat, and a short noise note with a low `cutoff` like a muffled crackle. Without the key the waveform
+passes through unfiltered, and a program that uses neither key sounds exactly as before.
 
 ## Playback Model
 

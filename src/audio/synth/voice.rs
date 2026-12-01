@@ -7,6 +7,7 @@ use crate::audio::style::{Timbre, Waveform};
 const A4_KEY: f32 = 69.0;
 const A4_HZ: f32 = 440.0;
 const MAX_VELOCITY: f32 = 127.0;
+const NOISE_STEP: f32 = 1.0 / 4_194_304.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Stage {
@@ -33,6 +34,10 @@ pub(super) struct Voice {
     waveform: Waveform,
     phase: f32,
     increment: f32,
+    noise_state: u32,
+    filter_on: bool,
+    filter_alpha: f32,
+    filtered: f32,
     level: f32,
     gain: f32,
     sustain: f32,
@@ -52,6 +57,10 @@ impl Voice {
             waveform: Waveform::Sine,
             phase: 0.0,
             increment: 0.0,
+            noise_state: 0,
+            filter_on: false,
+            filter_alpha: 0.0,
+            filtered: 0.0,
             level: 0.0,
             gain: 0.0,
             sustain: 0.0,
@@ -73,6 +82,12 @@ impl Voice {
             waveform: timbre.waveform,
             phase: 0.0,
             increment: frequency(note.key) / sample_rate,
+            noise_state: noise_seed(order),
+            filter_on: timbre.cutoff.is_some(),
+            filter_alpha: timbre
+                .cutoff
+                .map_or(0.0, |cutoff| 1.0 - (-TAU * cutoff / sample_rate).exp()),
+            filtered: 0.0,
             level: 0.0,
             gain: timbre.gain * f32::from(note.velocity) / MAX_VELOCITY,
             sustain: timbre.sustain,
@@ -113,12 +128,24 @@ impl Voice {
         if !self.advance_envelope() {
             return 0.0;
         }
-        let value = oscillator(self.waveform, self.phase) * self.level * self.gain;
+        let raw = oscillator(self.waveform, self.phase, &mut self.noise_state);
+        let tone = self.low_pass(raw);
+        let value = tone * self.level * self.gain;
         self.phase += self.increment;
         if self.phase >= 1.0 {
             self.phase -= 1.0;
         }
         value
+    }
+
+    /// The one-pole low-pass of the program. Without a `cutoff` the input passes through unchanged,
+    /// bit for bit.
+    fn low_pass(&mut self, input: f32) -> f32 {
+        if !self.filter_on {
+            return input;
+        }
+        self.filtered += self.filter_alpha * (input - self.filtered);
+        self.filtered
     }
 
     fn advance_envelope(&mut self) -> bool {
@@ -159,7 +186,20 @@ fn frequency(key: u8) -> f32 {
     A4_HZ * ((f32::from(key) - A4_KEY) / 12.0).exp2()
 }
 
-fn oscillator(waveform: Waveform, phase: f32) -> f32 {
+/// A per-voice seed for the noise generator, derived from the note-start order: two notes never
+/// share a generator state.
+fn noise_seed(order: u64) -> u32 {
+    (order as u32).wrapping_mul(2_166_136_261).wrapping_add(1)
+}
+
+/// One step of a 32-bit linear congruential generator (the Numerical Recipes constants), mapped
+/// into `[-1, 1)`. Deterministic and allocation-free.
+fn noise_sample(state: &mut u32) -> f32 {
+    *state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+    (*state >> 9) as f32 * NOISE_STEP - 1.0
+}
+
+fn oscillator(waveform: Waveform, phase: f32, noise: &mut u32) -> f32 {
     match waveform {
         Waveform::Sine => (phase * TAU).sin(),
         Waveform::Square => {
@@ -171,5 +211,6 @@ fn oscillator(waveform: Waveform, phase: f32) -> f32 {
         }
         Waveform::Saw => 2.0 * phase - 1.0,
         Waveform::Triangle => 4.0 * (phase - 0.5).abs() - 1.0,
+        Waveform::Noise => noise_sample(noise),
     }
 }
