@@ -7,114 +7,148 @@ use midly::num::{u4, u7, u15, u24, u28};
 use midly::{Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind};
 
 use super::MidiError;
-use super::parse::{Score, ScoreEvent, TICKS_PER_QUARTER};
+use super::parse::{Part, Score, ScoreEvent, TICKS_PER_QUARTER};
 
-const NOTE_ON_VELOCITY: u8 = 96;
 const NOTE_OFF_VELOCITY: u8 = 0;
 const CHANNEL_ZERO: u8 = 0;
 const MICROSECONDS_PER_MINUTE: u32 = 60_000_000;
 
-/// Compiles a parsed `Score` into an in-memory format-0 MIDI SMF.
-pub fn compile_score_to_smf(score: &Score) -> Smf<'static> {
-    let header = Header {
-        format: Format::SingleTrack,
-        timing: Timing::Metrical(u15::from(TICKS_PER_QUARTER as u16)),
-    };
-
-    let mpqn = MICROSECONDS_PER_MINUTE / score.tempo;
-    let mut track = Vec::new();
-
-    track.push(TrackEvent {
+fn tempo_event(score: &Score) -> TrackEvent<'static> {
+    TrackEvent {
         delta: u28::from(0u32),
-        kind: TrackEventKind::Meta(MetaMessage::Tempo(u24::from(mpqn))),
-    });
+        kind: TrackEventKind::Meta(MetaMessage::Tempo(u24::from(
+            MICROSECONDS_PER_MINUTE / score.tempo,
+        ))),
+    }
+}
 
-    track.push(TrackEvent {
+fn program_event(program: u8, channel: u8) -> TrackEvent<'static> {
+    TrackEvent {
         delta: u28::from(0u32),
         kind: TrackEventKind::Midi {
-            channel: u4::from(CHANNEL_ZERO),
+            channel: u4::from(channel),
             message: MidiMessage::ProgramChange {
-                program: u7::from(score.program),
+                program: u7::from(program),
             },
         },
-    });
+    }
+}
 
-    let mut pending_delta: u32 = 0;
+fn note_on(pitch: u8, velocity: u8, channel: u8, delta: u32) -> TrackEvent<'static> {
+    TrackEvent {
+        delta: u28::from(delta),
+        kind: TrackEventKind::Midi {
+            channel: u4::from(channel),
+            message: MidiMessage::NoteOn {
+                key: u7::from(pitch),
+                vel: u7::from(velocity),
+            },
+        },
+    }
+}
 
-    for event in &score.events {
-        match event {
-            ScoreEvent::Rest { duration_ticks } => {
-                pending_delta += duration_ticks;
+fn note_off(pitch: u8, channel: u8, delta: u32) -> TrackEvent<'static> {
+    TrackEvent {
+        delta: u28::from(delta),
+        kind: TrackEventKind::Midi {
+            channel: u4::from(channel),
+            message: MidiMessage::NoteOff {
+                key: u7::from(pitch),
+                vel: u7::from(NOTE_OFF_VELOCITY),
+            },
+        },
+    }
+}
+
+fn push_score_event(
+    track: &mut Vec<TrackEvent<'static>>,
+    event: &ScoreEvent,
+    channel: u8,
+    pending_delta: &mut u32,
+) {
+    match event {
+        ScoreEvent::Rest { duration_ticks } => *pending_delta += duration_ticks,
+        ScoreEvent::Note {
+            pitch,
+            duration_ticks,
+            velocity,
+        } => {
+            track.push(note_on(*pitch, *velocity, channel, *pending_delta));
+            track.push(note_off(*pitch, channel, *duration_ticks));
+            *pending_delta = 0;
+        }
+        ScoreEvent::Chord {
+            pitches,
+            duration_ticks,
+            velocity,
+        } => {
+            for (index, pitch) in pitches.iter().enumerate() {
+                let delta = if index == 0 { *pending_delta } else { 0 };
+                track.push(note_on(*pitch, *velocity, channel, delta));
             }
-            ScoreEvent::Note {
-                pitch,
-                duration_ticks,
-            } => {
-                track.push(TrackEvent {
-                    delta: u28::from(pending_delta),
-                    kind: TrackEventKind::Midi {
-                        channel: u4::from(CHANNEL_ZERO),
-                        message: MidiMessage::NoteOn {
-                            key: u7::from(*pitch),
-                            vel: u7::from(NOTE_ON_VELOCITY),
-                        },
-                    },
-                });
-                track.push(TrackEvent {
-                    delta: u28::from(*duration_ticks),
-                    kind: TrackEventKind::Midi {
-                        channel: u4::from(CHANNEL_ZERO),
-                        message: MidiMessage::NoteOff {
-                            key: u7::from(*pitch),
-                            vel: u7::from(NOTE_OFF_VELOCITY),
-                        },
-                    },
-                });
-                pending_delta = 0;
+            for (index, pitch) in pitches.iter().enumerate() {
+                let delta = if index == 0 { *duration_ticks } else { 0 };
+                track.push(note_off(*pitch, channel, delta));
             }
-            ScoreEvent::Chord {
-                pitches,
-                duration_ticks,
-            } => {
-                for (idx, pitch) in pitches.iter().enumerate() {
-                    let delta = if idx == 0 { pending_delta } else { 0 };
-                    track.push(TrackEvent {
-                        delta: u28::from(delta),
-                        kind: TrackEventKind::Midi {
-                            channel: u4::from(CHANNEL_ZERO),
-                            message: MidiMessage::NoteOn {
-                                key: u7::from(*pitch),
-                                vel: u7::from(NOTE_ON_VELOCITY),
-                            },
-                        },
-                    });
-                }
-                for (idx, pitch) in pitches.iter().enumerate() {
-                    let delta = if idx == 0 { *duration_ticks } else { 0 };
-                    track.push(TrackEvent {
-                        delta: u28::from(delta),
-                        kind: TrackEventKind::Midi {
-                            channel: u4::from(CHANNEL_ZERO),
-                            message: MidiMessage::NoteOff {
-                                key: u7::from(*pitch),
-                                vel: u7::from(NOTE_OFF_VELOCITY),
-                            },
-                        },
-                    });
-                }
-                pending_delta = 0;
-            }
+            *pending_delta = 0;
         }
     }
+}
 
+fn music_track(program: u8, channel: u8, events: &[ScoreEvent]) -> Vec<TrackEvent<'static>> {
+    let mut track = vec![program_event(program, channel)];
+    let mut pending_delta = 0;
+    for event in events {
+        push_score_event(&mut track, event, channel, &mut pending_delta);
+    }
     track.push(TrackEvent {
         delta: u28::from(pending_delta),
         kind: TrackEventKind::Meta(MetaMessage::EndOfTrack),
     });
+    track
+}
 
+fn legacy_smf(score: &Score) -> Smf<'static> {
+    let mut track = vec![tempo_event(score)];
+    track.extend(music_track(score.program, CHANNEL_ZERO, &score.events));
     Smf {
-        header,
+        header: Header {
+            format: Format::SingleTrack,
+            timing: Timing::Metrical(u15::from(TICKS_PER_QUARTER as u16)),
+        },
         tracks: vec![track],
+    }
+}
+
+fn part_track(part: &Part) -> Vec<TrackEvent<'static>> {
+    music_track(part.program, part.channel, &part.events)
+}
+
+fn parallel_smf(score: &Score) -> Smf<'static> {
+    let tempo_track = vec![
+        tempo_event(score),
+        TrackEvent {
+            delta: u28::from(0u32),
+            kind: TrackEventKind::Meta(MetaMessage::EndOfTrack),
+        },
+    ];
+    let mut tracks = vec![tempo_track];
+    tracks.extend(score.parts.iter().map(part_track));
+    Smf {
+        header: Header {
+            format: Format::Parallel,
+            timing: Timing::Metrical(u15::from(TICKS_PER_QUARTER as u16)),
+        },
+        tracks,
+    }
+}
+
+/// Compiles a parsed `Score` into an in-memory MIDI SMF.
+pub fn compile_score_to_smf(score: &Score) -> Smf<'static> {
+    if score.parts.is_empty() {
+        legacy_smf(score)
+    } else {
+        parallel_smf(score)
     }
 }
 

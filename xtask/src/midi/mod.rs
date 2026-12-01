@@ -11,23 +11,17 @@ use std::path::{Path, PathBuf};
 
 pub use error::MidiError;
 
-/// Compiles scores in `assets/audio/<style>/scores/*.txt` into `.mid` files in `assets/audio/<style>/`.
-pub fn run(root: &Path, style: &str) -> Result<(), MidiError> {
-    let style_dir = root.join("assets").join("audio").join(style);
-    if !style_dir.is_dir() {
-        return Err(MidiError::MissingStyleDir { path: style_dir });
-    }
+const SHARED_FOLDERS: [&str; 2] = ["music", "win"];
 
-    let scores_dir = style_dir.join("scores");
+fn compile_folder(folder: &Path, optional: bool) -> Result<(), MidiError> {
+    let scores_dir = folder.join("scores");
     if !scores_dir.is_dir() {
         return Err(MidiError::MissingScoresDir { path: scores_dir });
     }
-
     let entries = fs::read_dir(&scores_dir).map_err(|source| MidiError::Io {
         path: scores_dir.clone(),
         source,
     })?;
-
     let mut score_files: Vec<PathBuf> = Vec::new();
     for entry in entries {
         let entry = entry.map_err(|source| MidiError::Io {
@@ -39,17 +33,17 @@ pub fn run(root: &Path, style: &str) -> Result<(), MidiError> {
             score_files.push(path);
         }
     }
-
     if score_files.is_empty() {
+        if optional {
+            return Ok(());
+        }
         return Err(MidiError::EmptyScoresDir { path: scores_dir });
     }
-
     score_files.sort();
-
     for score_path in &score_files {
         let stem = score_path
             .file_stem()
-            .and_then(|s| s.to_str())
+            .and_then(|stem| stem.to_str())
             .ok_or_else(|| MidiError::Io {
                 path: score_path.clone(),
                 source: std::io::Error::new(
@@ -57,14 +51,12 @@ pub fn run(root: &Path, style: &str) -> Result<(), MidiError> {
                     "invalid score file name",
                 ),
             })?;
-
         let text = fs::read_to_string(score_path).map_err(|source| MidiError::Io {
             path: score_path.clone(),
             source,
         })?;
-
         let score = parse::parse_score(&text, score_path)?;
-        let out_path = style_dir.join(format!("{stem}.mid"));
+        let out_path = folder.join(format!("{stem}.mid"));
         write::write_midi(&score, &out_path)?;
         println!(
             "compiled {} -> {}",
@@ -72,6 +64,25 @@ pub fn run(root: &Path, style: &str) -> Result<(), MidiError> {
             out_path.display()
         );
     }
+    Ok(())
+}
 
+/// Compiles one style and any shared music and win score folders that exist.
+pub fn run(root: &Path, style: &str) -> Result<(), MidiError> {
+    let audio_dir = root.join("assets").join("audio");
+    let style_dir = audio_dir.join(style);
+    if !style_dir.is_dir() {
+        return Err(MidiError::MissingStyleDir { path: style_dir });
+    }
+    compile_folder(&style_dir, false)?;
+    for shared in SHARED_FOLDERS {
+        if shared == style {
+            continue;
+        }
+        let shared_dir = audio_dir.join(shared);
+        if shared_dir.join("scores").is_dir() {
+            compile_folder(&shared_dir, true)?;
+        }
+    }
     Ok(())
 }
