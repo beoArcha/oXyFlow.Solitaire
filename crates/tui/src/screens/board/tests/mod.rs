@@ -3,6 +3,7 @@
 mod assist;
 mod aura;
 mod aura_look;
+mod bottom_bar_aes;
 mod commands;
 mod compressed;
 mod counters;
