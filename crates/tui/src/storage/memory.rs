@@ -178,6 +178,7 @@ impl Storage for MemoryStorage {
             Some(row) => {
                 row.finished = Some((outcome, elapsed_ms));
                 row.moves = Some(moves);
+                row.deleted = false;
                 Ok(())
             }
             None => Err(StorageError::Corrupt {

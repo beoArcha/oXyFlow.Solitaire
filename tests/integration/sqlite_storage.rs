@@ -391,3 +391,31 @@ fn clear_history_soft_deletes_rows_keeps_saved_game_and_records_new_games() {
     );
     assert!(matches!(counts, Ok((3, 2))));
 }
+
+#[test]
+fn a_saved_game_resumed_after_clearing_history_counts_when_finished() {
+    let (_dir, paths) = temp_paths();
+    let mut storage = open(&paths);
+    let Ok(old) = storage.start_game(KLONDIKE, 1, oxysol_core::GameOptions::DEFAULT, true) else {
+        return;
+    };
+    assert!(storage.finish_game(old, Outcome::Won, 9_000, 40).is_ok());
+    let Ok(active) = storage.start_game(KLONDIKE, 2, oxysol_core::GameOptions::DEFAULT, true)
+    else {
+        return;
+    };
+    let saved = SavedGame {
+        id: active,
+        record: Session::new(KLONDIKE, 2).record(),
+        elapsed_ms: 1_000,
+        undo_allowed: true,
+    };
+    assert!(storage.save_game(&saved).is_ok());
+    assert!(storage.clear_history().is_ok());
+    assert!(storage.finish_game(active, Outcome::Won, 5_000, 30).is_ok());
+    let Ok(rows) = storage.history() else {
+        return;
+    };
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].seed, 2);
+}

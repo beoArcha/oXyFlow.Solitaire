@@ -124,7 +124,7 @@ impl SqliteStorage {
     ) -> Result<(), Fault> {
         let tx = self.conn.transaction()?;
         let changed = tx.execute(
-            "UPDATE games SET outcome = ?1, finished_at = ?2, elapsed_ms = ?3, moves = ?4
+            "UPDATE games SET outcome = ?1, finished_at = ?2, elapsed_ms = ?3, moves = ?4, is_deleted = 0
              WHERE id = ?5",
             params![
                 outcome_to_column(outcome),
