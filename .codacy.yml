@@ -1,0 +1,42 @@
+---
+# The single place every Codacy exception and its reason lives (card O-129, 2026-12-01).
+# No inline nosemgrep comments anywhere in the repository.
+# Adding this config file makes Codacy ignore the repository's UI "Ignored files" settings.
+# Engine key: `opengrep` — Codacy replaced Semgrep with Opengrep in 2026-02, and the rule fires
+# across Rust and YAML (so not Bandit or Pylint). The key could not be checked online during
+# implementation; the owner must confirm the tool name shown on a finding in the Codacy UI.
+
+engines:
+  opengrep:
+    exclude_paths:
+      # Rule: codacy.yaml.security.hard-coded-tokens — "Hardcoded tokens".
+      # File: crates/tui/src/theme/token_data.rs
+      # False positive: `Token` is the semantic colour-slot enum of the theme, not a credential;
+      # the rule is a regex over *token* names and fires on the Token::ALL and name data tables.
+      # This file holds only inert data; do not add logic here.
+      # Date: 2026-12-01. Revisit when the token set changes, or when Codacy offers
+      # pattern-level config.
+      - crates/tui/src/theme/token_data.rs
+      # Rule: codacy.yaml.security.hard-coded-tokens — "Hardcoded tokens".
+      # File: xtask/src/midi/error.rs
+      # False positive: the MIDI `token` is the offending score word a syntax error quotes, not a
+      # credential; the rule is a regex over *token* names and fires on the Syntax field.
+      # This file holds only inert data; do not add logic here.
+      # Date: 2026-12-01. Revisit when the score syntax changes, or when Codacy offers
+      # pattern-level config.
+      - xtask/src/midi/error.rs
+
+# Dismissed in the UI (2026-12-01): four single findings of the same rule,
+# codacy.yaml.security.hard-coded-tokens ("Hardcoded tokens"). They are not isolated and not
+# path-excluded; the owner dismisses them one by one in the Codacy UI with these reasons.
+# - crates/tui/src/screens/stats/status.rs:44 — `Token::Accent` in the notice match of the stats
+#   status line. `Token` is the semantic colour-slot enum of the theme, not a credential.
+# - crates/tui/src/card_style/manifest.rs:139 — `Token::from_name(name)` in the card-style
+#   manifest reader. `Token` is the semantic colour-slot enum of the theme, not a credential.
+# - .github/workflows/site.yml:19 — `id-token: write`, the OIDC permission the GitHub Pages
+#   deployment requires. A workflow permission, not a secret.
+# - .github/workflows/release.yml:138 — `id-token: write`, the OIDC permission build attestations
+#   require. A workflow permission, not a secret.
+# Workflow files are not path-excluded: a reusable workflow still needs the caller job to grant
+# `id-token: write`, and excluding workflow files would silence the workflow-injection rules,
+# which have real value there.
