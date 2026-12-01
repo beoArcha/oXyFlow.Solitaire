@@ -515,7 +515,7 @@ pub struct NullClipboard;                                // every copy fails wit
   older value without the field loads as `true`) through `Effect::Apply`. *Layout:* `layout::chrome_panels_for(area,
   guide, moves, frame, interface_size)` (`chrome_panels` / `chrome_with` use `M`) puts the panels in the one side
   column of the size class: alone either takes the full height (without the guide the header row is back); together
-  the guide is above and the moves panel below it with `ChromeScale::moves_rows` rows (`12` at `M`, `moves_rows_tall`
+  the guide is above and the moves panel below it with `ChromeScale::moves_rows` rows (`13` at `M`, `moves_rows_tall`
   from column height `moves_reasons_from`, where the reasons fit), at most half the column. `Chrome::moves` is the
   new rectangle; the board width never changes. On Compact screens `v` opens `Modal::Moves(MovesWindow)` with the
   same entries (`MovesWindowScale::box_width` from `layout::SCALES`); Up, Down and Tab choose one, Enter or a

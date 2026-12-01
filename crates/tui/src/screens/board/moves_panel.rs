@@ -5,7 +5,7 @@
 use oxysol_core::{PileRef, Session, Variant};
 
 use super::BoardScreen;
-use super::choices::quick;
+use super::choices::{quick, waste_quick};
 use super::cursor::{Cursor, cycle_edge, end_pile};
 use super::status;
 use crate::action::Action;
@@ -25,10 +25,11 @@ pub(super) fn toggle_moves(ctx: &ViewCtx<'_>) -> Effect {
     Effect::Quick(Aid::MovesPanel.toggled(&ctx.settings.aids()))
 }
 
-const BOARD_ACTIONS: [Action; 10] = [
+const BOARD_ACTIONS: [Action; 11] = [
     Action::Stock,
     Action::Select,
     Action::QuickMove,
+    Action::WasteQuickMove,
     Action::Back,
     Action::Hint,
     Action::Undo,
@@ -77,19 +78,19 @@ enum Reason {
     NoFinish,
 }
 
-fn stock_len(session: &Session) -> usize {
+fn pile_len(session: &Session, pile: PileRef) -> usize {
     session
         .game()
         .piles()
         .iter()
-        .find(|snapshot| snapshot.pile == PileRef::Stock)
+        .find(|snapshot| snapshot.pile == pile)
         .map_or(0, |snapshot| snapshot.cards.len())
 }
 
 fn stock_label(session: &Session) -> &'static str {
     match session.variant() {
         Variant::Spider(_) => "board.moves.label.deal",
-        _ if stock_len(session) == 0 => "board.moves.label.recycle",
+        _ if pile_len(session, PileRef::Stock) == 0 => "board.moves.label.recycle",
         _ => "board.moves.label.draw",
     }
 }
@@ -134,6 +135,12 @@ impl BoardScreen {
                 "board.moves.label.foundation"
             }
             Action::QuickMove => "board.moves.label.quick",
+            Action::WasteQuickMove
+                if self.quick_move && self.waste_quick_to_foundation(session) =>
+            {
+                "board.moves.label.waste_foundation"
+            }
+            Action::WasteQuickMove => "board.moves.label.waste_quick",
             Action::Back => "board.moves.label.put_back",
             Action::Hint => "board.moves.label.hint",
             Action::Undo => "board.moves.label.undo",
@@ -147,13 +154,18 @@ impl BoardScreen {
     fn quick_to_foundation(&self) -> bool {
         let best = match &self.pick {
             Some(pick) => quick(&pick.choices),
-            None if self.cursor.pile == PileRef::Stock => None,
             None => self
                 .candidates(self.cursor.pile, self.cursor.depth)
                 .ok()
                 .and_then(|(_, found)| quick(&found)),
         };
         best.is_some_and(|choice| matches!(choice.target, Some(PileRef::Foundation(_))))
+    }
+
+    fn waste_quick_to_foundation(&self, session: &Session) -> bool {
+        self.pick.is_none()
+            && waste_quick(&session.game().legal_moves())
+                .is_some_and(|choice| matches!(choice.target, Some(PileRef::Foundation(_))))
     }
 
     fn reason_of(&self, session: &Session, action: Action) -> Reason {
@@ -167,6 +179,10 @@ impl BoardScreen {
             Action::Select => Reason::NothingHere,
             Action::QuickMove if !self.quick_move => Reason::QuickOff,
             Action::QuickMove => Reason::NoQuick,
+            Action::WasteQuickMove if !self.quick_move => Reason::QuickOff,
+            Action::WasteQuickMove if carrying => Reason::Carrying,
+            Action::WasteQuickMove if pile_len(session, PileRef::Waste) == 0 => Reason::Blocked,
+            Action::WasteQuickMove => Reason::NoQuick,
             Action::Back => Reason::NotCarrying,
             Action::Hint if carrying => Reason::Carrying,
             Action::Hint => Reason::NoHint,
@@ -290,7 +306,7 @@ fn stock_reason(session: &Session) -> Reason {
     if stock.deals_left == Some(0) {
         return Reason::NoDeals;
     }
-    match (stock_len(session), stock.recycles_left) {
+    match (pile_len(session, PileRef::Stock), stock.recycles_left) {
         (0, Some(0)) => Reason::NoPasses,
         (0, _) => Reason::NoStock,
         _ => Reason::Blocked,

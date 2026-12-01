@@ -93,7 +93,7 @@ fn turning_quick_move_on_again_restores_the_key() {
 #[test]
 fn the_do_row_and_the_guide_drop_quick_move_when_it_is_off() {
     let do_row = tf("board.action.quick", &[("key", &quick_key())]);
-    let guide_row = t("board.guide.quick").into_owned();
+    let guide_row = t("board.guide.quick_waste").into_owned();
     let double_click = t("board.guide.mouse.double_click").into_owned();
 
     let mut on = game(true);
