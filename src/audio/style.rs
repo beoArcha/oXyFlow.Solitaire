@@ -230,7 +230,7 @@ pub fn parse_music_catalog(text: &str) -> Result<Vec<MusicPieceSpec>, CatalogMan
                 genre: entry.genre,
             }
         })?;
-        if entry.file.trim().is_empty() || !is_plain_file_name(&entry.file) {
+        if entry.file.trim().is_empty() || !is_plain_midi_name(&entry.file) {
             return Err(CatalogManifestError::InvalidFile {
                 id,
                 file: entry.file,
@@ -245,12 +245,15 @@ pub fn parse_music_catalog(text: &str) -> Result<Vec<MusicPieceSpec>, CatalogMan
     Ok(pieces)
 }
 
-fn is_plain_file_name(file: &str) -> bool {
-    let mut components = Path::new(file).components();
+fn is_plain_midi_name(file: &str) -> bool {
+    let path = Path::new(file);
+    let mut components = path.components();
     matches!(
         (components.next(), components.next()),
         (Some(Component::Normal(_)), None)
-    )
+    ) && path
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("mid"))
 }
 
 fn non_empty(section: &str, file: String) -> Result<String, StyleError> {

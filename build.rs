@@ -102,8 +102,8 @@ fn embed_music_catalog(audio_dir: &Path) -> io::Result<String> {
     })?;
     let music_dir = audio_dir.join(MUSIC_DIR);
     println!("cargo:rerun-if-changed={}", music_dir.display());
-    validate_music_catalog(&manifest_text, &music_dir).map_err(io::Error::other)?;
     let files = midi_files(&music_dir)?;
+    validate_music_catalog(&manifest_text, &files).map_err(io::Error::other)?;
     let manifest_location = manifest_path.to_string_lossy().into_owned();
     let mut out = format!(
         "pub static EMBEDDED_MUSIC_MANIFEST: &str = include_str!({manifest_location:?});\n\n"
@@ -120,7 +120,7 @@ fn embed_music_catalog(audio_dir: &Path) -> io::Result<String> {
     Ok(out)
 }
 
-fn validate_music_catalog(manifest_text: &str, music_dir: &Path) -> Result<(), String> {
+fn validate_music_catalog(manifest_text: &str, files: &[(String, PathBuf)]) -> Result<(), String> {
     let table: toml::Table = toml::from_str(manifest_text)
         .map_err(|error| format!("assets/audio/music.toml is invalid: {error}"))?;
     for key in table.keys() {
@@ -137,7 +137,7 @@ fn validate_music_catalog(manifest_text: &str, music_dir: &Path) -> Result<(), S
     let mut seen_ids = HashSet::new();
     for (index, item) in items.iter().enumerate() {
         let entry = parse_piece(index, item)?;
-        validate_piece(&entry, &mut seen_ids, music_dir)?;
+        validate_piece(&entry, &mut seen_ids, files)?;
     }
     Ok(())
 }
@@ -171,7 +171,7 @@ fn required_str<'a>(table: &'a toml::Table, index: usize, key: &str) -> Result<&
 fn validate_piece(
     entry: &CatalogPiece<'_>,
     seen_ids: &mut HashSet<String>,
-    music_dir: &Path,
+    files: &[(String, PathBuf)],
 ) -> Result<(), String> {
     let id = entry.id.trim();
     if id.is_empty() {
@@ -186,17 +186,22 @@ fn validate_piece(
             entry.genre
         ));
     }
-    validate_midi_entry(id, entry.file, music_dir)
+    validate_midi_entry(id, entry.file, files)
 }
 
-fn validate_midi_entry(id: &str, file: &str, music_dir: &Path) -> Result<(), String> {
-    if file.trim().is_empty() || !is_plain_file_name(file) {
-        return Err(format!("music.toml piece `{id}` has invalid file `{file}`"));
+fn validate_midi_entry(id: &str, file: &str, files: &[(String, PathBuf)]) -> Result<(), String> {
+    if file.trim().is_empty() || !is_plain_file_name(file) || !is_midi_file(file) {
+        return Err(format!(
+            "music.toml piece `{id}` has invalid MIDI file `{file}`"
+        ));
     }
-    let path = music_dir.join(file);
-    let bytes = fs::read(&path).map_err(|error| {
-        format!("music.toml piece `{id}` references missing file `{file}`: {error}")
-    })?;
+    let Some((_, path)) = files.iter().find(|(name, _)| name == file) else {
+        return Err(format!(
+            "music.toml piece `{id}` references missing MIDI file `{file}`"
+        ));
+    };
+    let bytes = fs::read(path)
+        .map_err(|error| format!("music.toml piece `{id}` cannot read file `{file}`: {error}"))?;
     let smf = Smf::parse(&bytes).map_err(|error| {
         format!("music.toml piece `{id}` file `{file}` is not a valid MIDI file: {error}")
     })?;

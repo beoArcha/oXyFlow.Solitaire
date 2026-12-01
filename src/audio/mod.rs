@@ -87,13 +87,62 @@ const fn device_status(device_running: bool, style_ready: bool) -> AudioStatus {
 }
 
 #[cfg(feature = "audio")]
-struct DeviceAudio {
-    output: output::Output,
+struct StyleSwitcher {
     catalog: MusicCatalog,
     music_seed: u64,
+    last_piece: Option<usize>,
     style: Option<String>,
     style_ready: bool,
     in_game: bool,
+}
+
+#[cfg(feature = "audio")]
+impl StyleSwitcher {
+    fn new(catalog: MusicCatalog, music_seed: u64) -> Self {
+        Self {
+            catalog,
+            music_seed,
+            last_piece: None,
+            style: None,
+            style_ready: false,
+            in_game: false,
+        }
+    }
+
+    fn prepare_mixer(&self, bank: Option<Bank>, sample_rate: u32) -> Mixer {
+        match bank {
+            Some(bank) => {
+                Mixer::with_catalog(sample_rate, bank, self.catalog.clone(), self.music_seed)
+            }
+            None => Mixer::new(sample_rate, Bank::default()),
+        }
+    }
+
+    fn finish_swap(
+        &mut self,
+        style: &str,
+        style_ready: bool,
+        previous: &Mixer,
+        next: &mut Mixer,
+    ) -> Result<(), synth::SynthError> {
+        if self.style_ready {
+            self.music_seed = previous.rng_state();
+            self.last_piece = previous.current_piece_index();
+        }
+        self.style_ready = style_ready;
+        self.style = Some(style.to_owned());
+        if style_ready {
+            next.resume_playlist(self.music_seed, self.last_piece);
+            next.set_in_game(self.in_game)?;
+        }
+        Ok(())
+    }
+}
+
+#[cfg(feature = "audio")]
+struct DeviceAudio {
+    output: output::Output,
+    switcher: StyleSwitcher,
 }
 
 #[cfg(feature = "audio")]
@@ -102,11 +151,7 @@ impl DeviceAudio {
         let catalog = load_catalog(output.sample_rate());
         Self {
             output,
-            catalog,
-            music_seed,
-            style: None,
-            style_ready: false,
-            in_game: false,
+            switcher: StyleSwitcher::new(catalog, music_seed),
         }
     }
 
@@ -115,32 +160,27 @@ impl DeviceAudio {
     fn select_style(&mut self, style: &str) {
         let sample_rate = self.output.sample_rate();
         let loaded = load_bank(style, sample_rate);
-        self.style_ready = loaded.is_some();
-        let mut mixer = Mixer::with_catalog(
-            sample_rate,
-            loaded.unwrap_or_default(),
-            self.catalog.clone(),
-            self.music_seed,
-        );
-        if let Err(error) = mixer.set_in_game(self.in_game) {
+        let style_ready = loaded.is_some();
+        let next = self.switcher.prepare_mixer(loaded, sample_rate);
+        let previous = self.output.replace_mixer(next);
+        let result = self.output.with_mixer(|current| {
+            self.switcher
+                .finish_swap(style, style_ready, &previous, current)
+        });
+        if let Err(error) = result {
             tracing::error!(%error, "the music cannot start");
         }
-        let previous = self.output.replace_mixer(mixer);
-        if self.style.is_some() {
-            self.music_seed = previous.rng_state();
-        }
-        self.style = Some(style.to_owned());
     }
 }
 
 #[cfg(feature = "audio")]
 impl Audio for DeviceAudio {
     fn status(&self) -> AudioStatus {
-        device_status(self.output.is_running(), self.style_ready)
+        device_status(self.output.is_running(), self.switcher.style_ready)
     }
 
     fn configure(&mut self, settings: &AudioSettings) {
-        if self.style.as_deref() != Some(settings.style.as_str()) {
+        if self.switcher.style.as_deref() != Some(settings.style.as_str()) {
             self.select_style(&settings.style);
         }
         let result = self
@@ -162,7 +202,7 @@ impl Audio for DeviceAudio {
     }
 
     fn set_in_game(&mut self, in_game: bool) {
-        self.in_game = in_game;
+        self.switcher.in_game = in_game;
         let result = self.output.with_mixer(|mixer| mixer.set_in_game(in_game));
         if let Err(error) = result {
             tracing::error!(%error, "the music cannot start");
@@ -242,6 +282,148 @@ mod tests {
         assert_eq!(device_status(false, true), AudioStatus::NoDevice);
         assert_eq!(device_status(true, false), AudioStatus::StyleFailed);
         assert_eq!(device_status(true, true), AudioStatus::Ready);
+    }
+
+    #[cfg(feature = "audio")]
+    fn music_on_options() -> AudioOptions {
+        let mut options = AudioOptions::default();
+        options.master = 100;
+        options.music.enabled = true;
+        options.music_place = oxysol_tui::audio::MusicPlace::Everywhere;
+        options
+    }
+
+    #[cfg(feature = "audio")]
+    fn three_piece_catalog() -> MusicCatalog {
+        use test_support::{Item, RATE, smf_bytes};
+
+        let note = |pitch| {
+            smf_bytes(&[
+                (0, Item::On(pitch)),
+                (480, Item::Off(pitch)),
+                (0, Item::End),
+            ])
+        };
+        let manifest = concat!(
+            "[[piece]]\nid = \"p_calm\"\nfile = \"c.mid\"\ngenre = \"calm\"\n",
+            "[[piece]]\nid = \"p_jazz\"\nfile = \"j.mid\"\ngenre = \"jazz\"\n",
+            "[[piece]]\nid = \"p_retro\"\nfile = \"r.mid\"\ngenre = \"retro\"\n",
+        );
+        let files = std::collections::HashMap::from([
+            ("c.mid", note(48)),
+            ("j.mid", note(55)),
+            ("r.mid", note(62)),
+        ]);
+        MusicCatalog::build(manifest, |name| files.get(name).map(Vec::as_slice), RATE)
+            .expect("test catalog builds")
+    }
+
+    #[cfg(feature = "audio")]
+    fn advance_one_piece(mixer: &mut Mixer) -> String {
+        let mut block = [0.0f32; mixer::BLOCK_FRAMES];
+        let initial = mixer
+            .current_piece_id()
+            .expect("piece is playing")
+            .to_owned();
+        while mixer.current_piece_id() == Some(initial.as_str()) {
+            mixer.fill(&mut block);
+        }
+        mixer
+            .current_piece_id()
+            .expect("next piece started")
+            .to_owned()
+    }
+
+    #[cfg(feature = "audio")]
+    #[test]
+    fn failed_style_silences_all_channels_including_music() {
+        use test_support::RATE;
+
+        let catalog = MusicCatalog::load(RATE).expect("embedded catalog loads");
+        let mut switcher = StyleSwitcher::new(catalog, 12_345);
+        switcher.in_game = true;
+        let initial = Mixer::new(RATE, Bank::default());
+        let loaded = load_bank("no-such-style", RATE);
+        assert!(loaded.is_none());
+        let mut mixer = switcher.prepare_mixer(loaded, RATE);
+        switcher
+            .finish_swap("no-such-style", false, &initial, &mut mixer)
+            .expect("failed swap succeeds");
+        assert_eq!(
+            device_status(true, switcher.style_ready),
+            AudioStatus::StyleFailed
+        );
+
+        let opts = music_on_options();
+        mixer.configure(&opts).expect("configure succeeds");
+        mixer.play(SoundCue::CardPick).expect("play cue");
+        mixer.play(SoundCue::Win).expect("play win");
+        assert_eq!(mixer.current_piece_id(), None);
+
+        let mut out = vec![0.0f32; RATE as usize];
+        mixer.fill(&mut out);
+        assert!(out.iter().all(|sample| *sample == 0.0));
+    }
+
+    #[cfg(feature = "audio")]
+    #[test]
+    fn style_swap_carries_rng_state_and_avoids_repeating_the_outgoing_piece() {
+        use test_support::RATE;
+
+        let catalog = three_piece_catalog();
+        let opts = music_on_options();
+        let seed = 99_001;
+
+        let mut reference = Mixer::with_catalog(
+            RATE,
+            Bank::load("default", RATE).unwrap(),
+            catalog.clone(),
+            seed,
+        );
+        reference.configure(&opts).unwrap();
+        let mut expected = vec![reference.current_piece_id().unwrap().to_owned()];
+        for _ in 0..4 {
+            expected.push(advance_one_piece(&mut reference));
+        }
+
+        let mut switcher = StyleSwitcher::new(catalog, seed);
+        let placeholder = Mixer::new(RATE, Bank::default());
+        let default_bank = load_bank("default", RATE);
+        let mut first = switcher.prepare_mixer(default_bank, RATE);
+        switcher
+            .finish_swap("default", true, &placeholder, &mut first)
+            .unwrap();
+        first.configure(&opts).unwrap();
+        let p0 = first.current_piece_id().unwrap().to_owned();
+        let p1 = advance_one_piece(&mut first);
+
+        let retro_bank = load_bank("retro", RATE);
+        let mut second = switcher.prepare_mixer(retro_bank, RATE);
+        switcher
+            .finish_swap("retro", true, &first, &mut second)
+            .unwrap();
+        second.configure(&opts).unwrap();
+        let p2 = second.current_piece_id().unwrap().to_owned();
+        let p3 = advance_one_piece(&mut second);
+
+        let mut failed = switcher.prepare_mixer(None, RATE);
+        switcher
+            .finish_swap("broken", false, &second, &mut failed)
+            .unwrap();
+        failed.configure(&opts).unwrap();
+        assert_eq!(failed.current_piece_id(), None);
+
+        let default_again = load_bank("default", RATE);
+        let mut third = switcher.prepare_mixer(default_again, RATE);
+        switcher
+            .finish_swap("default", true, &failed, &mut third)
+            .unwrap();
+        third.configure(&opts).unwrap();
+        let p4 = third.current_piece_id().unwrap().to_owned();
+
+        assert_ne!(p2, p1);
+        assert_ne!(p4, p3);
+        assert_eq!(vec![p0, p1, p2, p3, p4], expected);
     }
 
     #[cfg(not(feature = "audio"))]

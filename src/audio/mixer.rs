@@ -205,9 +205,20 @@ impl Mixer {
             .map(|piece| piece.id.as_str())
     }
 
+    /// The catalog index of the piece currently selected for playback, if any.
+    pub fn current_piece_index(&self) -> Option<usize> {
+        self.current_piece
+    }
+
     /// The current playlist RNG state, so a style swap preserves playlist progression.
     pub fn rng_state(&self) -> u64 {
         self.rng.state
+    }
+
+    /// Restores the playlist RNG state and last selected piece from a replaced mixer.
+    pub fn resume_playlist(&mut self, music_seed: u64, last_piece: Option<usize>) {
+        self.rng = PlaylistRng::new(music_seed);
+        self.current_piece = last_piece.filter(|index| *index < self.catalog.pieces().len());
     }
 
     fn music_allowed(&self) -> bool {

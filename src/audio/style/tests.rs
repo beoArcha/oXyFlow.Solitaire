@@ -183,4 +183,10 @@ genre = "calm"
         parse_music_catalog(bad_file),
         Err(CatalogManifestError::InvalidFile { ref id, .. }) if id == "escape"
     ));
+
+    let bad_ext = "[[piece]]\nid = \"not_mid\"\nfile = \"a.txt\"\ngenre = \"pop\"\n";
+    assert!(matches!(
+        parse_music_catalog(bad_ext),
+        Err(CatalogManifestError::InvalidFile { ref id, .. }) if id == "not_mid"
+    ));
 }
