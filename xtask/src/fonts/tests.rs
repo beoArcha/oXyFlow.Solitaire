@@ -252,22 +252,11 @@ fn test_fonts_invalid_svg_fails_and_names_file_and_rule() {
         &dir.join("fronts/international/glyphs/spade.svg"),
         &format!("{SVG_HEAD}<rect x=\"0\" y=\"0\" width=\"10\" height=\"10\"/></svg>"),
     );
-    let script = workspace_root().join("xtask/fonts/build_font.py");
-    let base = workspace_root().join("assets/fonts/base/CascadiaMono.ttf");
-    let output = Command::new(&python)
-        .arg(&script)
-        .arg("--base")
-        .arg(&base)
-        .arg("--out")
-        .arg(dir.join("out.ttf"))
-        .arg("--preview")
-        .arg(dir.join("preview.html"))
-        .arg("--glyph")
-        .arg("fronts/international/spade")
-        .arg("E6BC")
-        .arg(dir.join("fronts/international/glyphs/spade.svg"))
-        .output()
-        .unwrap();
+    let output = run_script(
+        &python,
+        &dir,
+        &dir.join("fronts/international/glyphs/spade.svg"),
+    );
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(!output.status.success());
     assert!(stderr.contains("spade.svg"), "{stderr}");
@@ -276,4 +265,49 @@ fn test_fonts_invalid_svg_fails_and_names_file_and_rule() {
         "{stderr}"
     );
     fs::remove_dir_all(&dir).ok();
+}
+
+fn run_script(python: &str, dir: &Path, svg: &Path) -> std::process::Output {
+    let root = workspace_root();
+    Command::new(python)
+        .arg(root.join("xtask/fonts/build_font.py"))
+        .arg("--base")
+        .arg(root.join("assets/fonts/base/CascadiaMono.ttf"))
+        .arg("--out")
+        .arg(dir.join("out.ttf"))
+        .arg("--preview")
+        .arg(dir.join("preview.html"))
+        .arg("--glyph")
+        .arg("fronts/international/spade")
+        .arg("E6BC")
+        .arg(svg)
+        .output()
+        .unwrap()
+}
+
+#[test]
+#[ignore = "needs Python 3.11+ with fontTools and skia-pathops; run: cargo test -p xtask -- --ignored fonts"]
+fn test_fonts_doctype_or_entity_fails_and_names_file_and_rule() {
+    let python = python_or_skip().expect("Python 3.11 or newer is required for this test");
+    let documents = [
+        (
+            format!("<!DOCTYPE svg [<!ENTITY a \"M0 0\">]>\n{SVG_HEAD}</svg>"),
+            "DOCTYPE",
+        ),
+        (format!("<!doctype svg>\n{SVG_HEAD}</svg>"), "DOCTYPE"),
+        (format!("<!ENTITY a \"M0 0\">\n{SVG_HEAD}</svg>"), "ENTITY"),
+    ];
+    for (document, declaration) in documents {
+        let dir = scratch("doctype");
+        let svg = dir.join("fronts/international/glyphs/spade.svg");
+        write(&svg, &document);
+        let output = run_script(&python, &dir, &svg);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success());
+        assert_eq!(stderr.trim_end().lines().count(), 1, "{stderr}");
+        assert!(stderr.contains("spade.svg"), "{stderr}");
+        assert!(stderr.contains(declaration), "{stderr}");
+        assert!(!dir.join("out.ttf").exists());
+        fs::remove_dir_all(&dir).ok();
+    }
 }
