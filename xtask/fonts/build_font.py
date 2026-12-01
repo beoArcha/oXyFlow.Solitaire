@@ -9,6 +9,7 @@ The SVG frame and the outline rules follow the style guide of M-19…M-24 (docs/
 import argparse
 import base64
 import html
+import io
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -46,6 +47,7 @@ SVG_ROOT = "{http://www.w3.org/2000/svg}svg"
 QUADRANTS = {"tl": (0, 0), "tr": (1200, 0), "bl": (0, 2380), "br": (1200, 2380)}
 NAMES = ((1, FAMILY), (3, UNIQUE_ID), (4, "oXySol Mono Regular"), (6, "oXySolMono-Regular"), (16, FAMILY))
 PREVIEW_SIZES = ((6, 12), (10, 24), None)
+FORBIDDEN_DECLARATIONS = ((b"<!doctype", "<!DOCTYPE"), (b"<!entity", "<!ENTITY"))
 
 
 class BuildError(Exception):
@@ -71,9 +73,21 @@ def local_name(tag):
     return tag.rsplit("}", 1)[-1]
 
 
+def reject_declarations(path, data):
+    lowered = data.lower()
+    for marker, declaration in FORBIDDEN_DECLARATIONS:
+        if marker in lowered:
+            raise BuildError(
+                path,
+                f"`{declaration}` is not allowed; the SVG contract needs no DTD and allows only <svg viewBox> and <path d fill>",
+            )
+
+
 def read_root(path):
+    data = path.read_bytes()
+    reject_declarations(path, data)
     try:
-        return ET.parse(path).getroot()
+        return ET.parse(io.BytesIO(data)).getroot()
     except ET.ParseError as error:
         raise BuildError(path, f"not well-formed XML: {error}") from error
 
