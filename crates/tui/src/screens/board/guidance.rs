@@ -36,6 +36,22 @@ const fn stock_key(variant: Variant) -> &'static str {
     }
 }
 
+fn same_move(left: Move, right: Move) -> bool {
+    match (left, right) {
+        (
+            Move::Remove {
+                first: a1,
+                second: Some(a2),
+            },
+            Move::Remove {
+                first: b1,
+                second: Some(b2),
+            },
+        ) => (a1 == b1 && a2 == b2) || (a1 == b2 && a2 == b1),
+        _ => left == right,
+    }
+}
+
 impl BoardScreen {
     /// The guidance for the position on the board; `None` without a game and while the board is
     /// covered.
@@ -81,11 +97,9 @@ impl BoardScreen {
         let on_stock = cursor.pile == PileRef::Stock;
         let on_waste = cursor.pile == PileRef::Waste;
         let stock_ready = legal.contains(&Move::Stock);
-        let found = self
-            .candidates(cursor.pile, cursor.depth)
-            .ok()
-            .filter(|_| !on_stock);
-        let best = found.as_ref().and_then(|(_, found)| quick(found));
+        let direct = self.candidates(cursor.pile, cursor.depth).ok();
+        let found = direct.as_ref().filter(|_| !on_stock);
+        let best = direct.as_ref().and_then(|(_, found)| quick(found));
         let waste_best = waste_quick(legal).filter(|_| self.quick_move);
         let runs = snapshot.is_some_and(|snapshot| max_depth(snapshot) > 1);
         let hint = session.game().hint().is_some();
@@ -104,12 +118,15 @@ impl BoardScreen {
             possible.push(part(Action::Select, stock_key(variant), priority::PRIMARY));
             usable.push(Action::Select);
         }
-        if let Some(best) = best.filter(|_| self.quick_move) {
+        let active_quick = best.filter(|_| self.quick_move);
+        if let Some(best) = active_quick {
             possible.push(quick_part(best, priority::QUICK));
             usable.push(Action::QuickMove);
         }
         if let Some(waste_best) = waste_best {
-            if !on_waste {
+            let duplicate = on_waste
+                || active_quick.is_some_and(|quick_best| same_move(quick_best.mv, waste_best.mv));
+            if !duplicate {
                 possible.push(waste_quick_part(waste_best, priority::WASTE_QUICK));
             }
             usable.push(Action::WasteQuickMove);

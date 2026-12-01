@@ -196,13 +196,18 @@ fn no_fact_is_shown_twice() {
         assert!(focus.contains(": "), "{focus}");
         assert_eq!(count(&text, focus), 1, "{size:?}: {focus}\n{text}");
         let recycled = recycled_text();
+        let primary_hint = if size.0 >= 180 {
+            "s: turn stock"
+        } else {
+            "e: waste to foundation"
+        };
         let facts = [
             recycled.as_str(),
             "seed 5",
             "Moves: 1",
             "Time 0:00",
             "Klondike, Draw 3",
-            "s: turn stock",
+            primary_hint,
             "Shift+R: restart",
             "o: options",
         ];

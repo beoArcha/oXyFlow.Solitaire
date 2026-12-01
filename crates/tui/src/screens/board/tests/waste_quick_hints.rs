@@ -1,7 +1,8 @@
 //! Hints, guide, help and quick-move setting coverage for `e` (`Action::WasteQuickMove`, O-110).
 
-use oxysol_core::{PileRef, Variant};
+use oxysol_core::{DrawCount, PileRef, PyramidRules, Variant, YukonRules};
 
+use super::footer::board_game;
 use super::waste_quick::{KLONDIKE_ONE, find_playable_waste};
 use super::*;
 use crate::action::Action;
@@ -161,6 +162,52 @@ fn do_row_hides_waste_quick_move_when_waste_cannot_move_in_every_offered_locale(
             !do_variants.iter().any(|part| do_row.contains(part)),
             "{locale:?}: Do row must not show waste quick move on empty waste: {do_row}"
         );
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn all_eleven_entries_and_guide_fit_at_130x40_with_both_panels_open() {
+    let variants = [
+        KLONDIKE_ONE,
+        Variant::Klondike(DrawCount::Three),
+        Variant::Pyramid(PyramidRules::Relaxed),
+        Variant::Yukon(YukonRules::Australian),
+    ];
+    for locale in Locale::offered() {
+        for variant in variants {
+            let mut h = board_game(locale, variant, 5, 130, 40);
+            set_locale(locale);
+            let lines = h.lines();
+            let panel: Vec<String> = lines
+                .iter()
+                .map(|l| l.chars().skip(100).collect())
+                .collect();
+            let chrome = board(&h).chrome();
+            let guide = chrome.guide.expect("guide panel at 130x40");
+            let moves = chrome.moves.expect("moves panel at 130x40");
+            let guide_text = panel[..usize::from(guide.height)].join("\n");
+            let moves_text = panel[usize::from(moves.y)..].join("\n");
+            for key in [
+                "board.guide.game_title",
+                "board.guide.goal_title",
+                "board.guide.keys_title",
+            ] {
+                let title = t(key).into_owned();
+                assert!(
+                    guide_text.contains(&title),
+                    "{locale:?} {variant:?}: {title}"
+                );
+            }
+            for entry in board(&h).move_entries() {
+                let prefix: String = entry.label.chars().take(16).collect();
+                assert!(
+                    moves_text.contains(&prefix),
+                    "{locale:?} {variant:?}: {:?}",
+                    entry.label
+                );
+            }
+        }
     }
     set_locale(Locale::EnUs);
 }
