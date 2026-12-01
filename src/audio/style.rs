@@ -1,8 +1,10 @@
 //! The `style.toml` schema of a sound style and the timbres it defines.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::path::{Component, Path};
 
 use oxysol_tui::SoundCue;
+use oxysol_tui::audio::MusicGenre;
 use serde::Deserialize;
 use thiserror::Error;
 
@@ -145,7 +147,6 @@ impl Programs {
 pub struct Style {
     pub name: Option<String>,
     pub cues: HashMap<SoundCue, String>,
-    pub music: Option<String>,
     pub programs: Programs,
 }
 
@@ -154,15 +155,8 @@ struct RawStyle {
     name: Option<String>,
     #[serde(default)]
     cues: BTreeMap<String, String>,
-    music: Option<RawMusic>,
     #[serde(default)]
     programs: BTreeMap<String, Timbre>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RawMusic {
-    file: String,
 }
 
 impl Style {
@@ -170,18 +164,96 @@ impl Style {
     pub fn parse(text: &str) -> Result<Self, StyleError> {
         let raw: RawStyle = toml::from_str(text)?;
         let cues = convert_cues(raw.cues)?;
-        let music = raw
-            .music
-            .map(|music| non_empty("[music]", music.file))
-            .transpose()?;
         let programs = convert_programs(raw.programs)?;
         Ok(Self {
             name: raw.name,
             cues,
-            music,
             programs,
         })
     }
+}
+
+/// Failure to read or validate `assets/audio/music.toml`.
+#[derive(Debug, Error)]
+pub enum CatalogManifestError {
+    #[error("music.toml is not valid TOML for the catalog schema")]
+    Parse(#[from] toml::de::Error),
+    #[error("music.toml piece #{index} has an empty id")]
+    EmptyId { index: usize },
+    #[error("music.toml has duplicate piece id `{id}`")]
+    DuplicateId { id: String },
+    #[error("music.toml piece `{id}` has unknown genre `{genre}`")]
+    UnknownGenre { id: String, genre: String },
+    #[error("music.toml piece `{id}` has invalid file `{file}`")]
+    InvalidFile { id: String, file: String },
+}
+
+/// One validated entry of `assets/audio/music.toml`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MusicPieceSpec {
+    pub id: String,
+    pub file: String,
+    pub genre: MusicGenre,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawCatalog {
+    #[serde(default)]
+    piece: Vec<RawPiece>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawPiece {
+    id: String,
+    file: String,
+    genre: String,
+}
+
+/// Parses and validates the text of `assets/audio/music.toml`.
+pub fn parse_music_catalog(text: &str) -> Result<Vec<MusicPieceSpec>, CatalogManifestError> {
+    let raw: RawCatalog = toml::from_str(text)?;
+    let mut seen_ids = HashSet::new();
+    let mut pieces = Vec::with_capacity(raw.piece.len());
+    for (index, entry) in raw.piece.into_iter().enumerate() {
+        let id = entry.id.trim().to_owned();
+        if id.is_empty() {
+            return Err(CatalogManifestError::EmptyId { index });
+        }
+        if !seen_ids.insert(id.clone()) {
+            return Err(CatalogManifestError::DuplicateId { id });
+        }
+        let genre = MusicGenre::from_id(&entry.genre).ok_or_else(|| {
+            CatalogManifestError::UnknownGenre {
+                id: id.clone(),
+                genre: entry.genre,
+            }
+        })?;
+        if entry.file.trim().is_empty() || !is_plain_midi_name(&entry.file) {
+            return Err(CatalogManifestError::InvalidFile {
+                id,
+                file: entry.file,
+            });
+        }
+        pieces.push(MusicPieceSpec {
+            id,
+            file: entry.file,
+            genre,
+        });
+    }
+    Ok(pieces)
+}
+
+fn is_plain_midi_name(file: &str) -> bool {
+    let path = Path::new(file);
+    let mut components = path.components();
+    matches!(
+        (components.next(), components.next()),
+        (Some(Component::Normal(_)), None)
+    ) && path
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("mid"))
 }
 
 fn non_empty(section: &str, file: String) -> Result<String, StyleError> {

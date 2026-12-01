@@ -1,1 +1,8 @@
 # Strings of the audio area.
+
+[genre]
+jazz = "Джаз"
+pop = "Поп"
+electro = "Електро"
+calm = "Спокійна"
+retro = "Ретро"

@@ -12,9 +12,6 @@ win = "win.mid"
 menu_move = "menu_move.mid"
 menu_select = "menu_select.mid"
 
-[music]
-file = "music.mid"
-
 [programs.0]
 waveform = "square"
 attack = 0.002

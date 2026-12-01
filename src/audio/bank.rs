@@ -1,15 +1,16 @@
-//! The sounds of one sound style: the cue and music sequences of an embedded style folder, parsed at the
-//! sample rate of the output. Pure: it reads only the bytes it is given.
+//! The sounds of one sound style (`Bank`) and the shared music catalog (`MusicCatalog`), parsed
+//! from the embedded assets at the sample rate of the output. Pure: reads only the bytes given.
 
 use std::collections::HashMap;
 use std::str::Utf8Error;
 use std::sync::Arc;
 
+use oxysol_tui::audio::MusicGenre;
 use oxysol_tui::{SoundCue, StyleInfo};
 use thiserror::Error;
 
 use super::sequence::{Sequence, SequenceError};
-use super::style::{Programs, Style, StyleError};
+use super::style::{CatalogManifestError, Programs, Style, StyleError, parse_music_catalog};
 
 const MANIFEST: &str = "style.toml";
 
@@ -64,11 +65,10 @@ pub enum BankError {
     },
 }
 
-/// The sounds of one style: a sequence per cue, the optional music loop and the timbres they use.
+/// The sounds of one style: a sequence per cue and the timbres they use.
 #[derive(Debug, Default)]
 pub struct Bank {
     cues: HashMap<SoundCue, Arc<Sequence>>,
-    music: Option<Arc<Sequence>>,
     programs: Programs,
 }
 
@@ -101,14 +101,8 @@ impl Bank {
             let sequence = load_sequence(style, &lookup, file, sample_rate)?;
             cues.insert(*cue, sequence);
         }
-        let music = parsed
-            .music
-            .as_deref()
-            .map(|file| load_sequence(style, &lookup, file, sample_rate))
-            .transpose()?;
         Ok(Self {
             cues,
-            music,
             programs: parsed.programs,
         })
     }
@@ -118,14 +112,89 @@ impl Bank {
         self.cues.get(&cue).cloned()
     }
 
-    /// The music loop, if the style has one.
-    pub fn music(&self) -> Option<Arc<Sequence>> {
-        self.music.clone()
-    }
-
     pub fn programs(&self) -> &Programs {
         &self.programs
     }
+}
+
+/// Failure to load the shared music catalog.
+#[derive(Debug, Error)]
+pub enum CatalogError {
+    #[error("the music catalog manifest is invalid")]
+    Manifest(#[from] CatalogManifestError),
+    #[error("music piece `{id}` references missing file `{file}`")]
+    MissingFile { id: String, file: String },
+    #[error("music piece `{id}` file `{file}` is not a Standard MIDI File")]
+    Midi {
+        id: String,
+        file: String,
+        #[source]
+        source: SequenceError,
+    },
+}
+
+/// One loaded music piece from `assets/audio/music/`.
+#[derive(Debug, Clone)]
+pub struct MusicPiece {
+    pub id: String,
+    pub genre: MusicGenre,
+    pub sequence: Arc<Sequence>,
+}
+
+/// The shared music catalog parsed at the output sample rate.
+#[derive(Debug, Clone, Default)]
+pub struct MusicCatalog {
+    pieces: Vec<MusicPiece>,
+}
+
+impl MusicCatalog {
+    /// Loads the embedded music catalog at `sample_rate`.
+    pub fn load(sample_rate: u32) -> Result<Self, CatalogError> {
+        Self::build(EMBEDDED_MUSIC_MANIFEST, find_music_file, sample_rate)
+    }
+
+    /// Builds a catalog from `manifest` and the bytes `lookup` returns per MIDI file name.
+    pub fn build<'a>(
+        manifest: &str,
+        lookup: impl Fn(&str) -> Option<&'a [u8]>,
+        sample_rate: u32,
+    ) -> Result<Self, CatalogError> {
+        let specs = parse_music_catalog(manifest)?;
+        let mut pieces = Vec::with_capacity(specs.len());
+        for spec in specs {
+            let bytes = lookup(&spec.file).ok_or_else(|| CatalogError::MissingFile {
+                id: spec.id.clone(),
+                file: spec.file.clone(),
+            })?;
+            let sequence =
+                Sequence::from_midi(bytes, sample_rate).map_err(|source| CatalogError::Midi {
+                    id: spec.id.clone(),
+                    file: spec.file.clone(),
+                    source,
+                })?;
+            pieces.push(MusicPiece {
+                id: spec.id,
+                genre: spec.genre,
+                sequence: Arc::new(sequence),
+            });
+        }
+        Ok(Self { pieces })
+    }
+
+    pub fn pieces(&self) -> &[MusicPiece] {
+        &self.pieces
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.pieces.is_empty()
+    }
+}
+
+fn find_music_file(name: &str) -> Option<&'static [u8]> {
+    EMBEDDED_MUSIC_FILES
+        .iter()
+        .find(|file| file.name == name)
+        .map(|file| file.bytes)
 }
 
 /// Every embedded sound style, in folder order, named by the `name` of its `style.toml`. A style whose

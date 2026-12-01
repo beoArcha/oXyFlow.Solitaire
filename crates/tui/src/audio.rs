@@ -64,7 +64,120 @@ impl Default for ChannelSettings {
     }
 }
 
-/// Master volume and the four content channels: music, game, win and menu effects.
+/// A music genre in the shared music catalog.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MusicGenre {
+    Jazz,
+    Pop,
+    Electro,
+    Calm,
+    Retro,
+}
+
+impl MusicGenre {
+    pub const ALL: [Self; 5] = [
+        Self::Jazz,
+        Self::Pop,
+        Self::Electro,
+        Self::Calm,
+        Self::Retro,
+    ];
+
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Jazz => "jazz",
+            Self::Pop => "pop",
+            Self::Electro => "electro",
+            Self::Calm => "calm",
+            Self::Retro => "retro",
+        }
+    }
+
+    pub fn from_id(id: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|genre| genre.id() == id)
+    }
+
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            Self::Jazz => "audio.genre.jazz",
+            Self::Pop => "audio.genre.pop",
+            Self::Electro => "audio.genre.electro",
+            Self::Calm => "audio.genre.calm",
+            Self::Retro => "audio.genre.retro",
+        }
+    }
+}
+
+/// Which music genres may play. All genres are allowed by default; none allowed gives silence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct MusicGenres {
+    pub jazz: bool,
+    pub pop: bool,
+    pub electro: bool,
+    pub calm: bool,
+    pub retro: bool,
+}
+
+impl MusicGenres {
+    pub const ALL: Self = Self {
+        jazz: true,
+        pop: true,
+        electro: true,
+        calm: true,
+        retro: true,
+    };
+    pub const NONE: Self = Self {
+        jazz: false,
+        pop: false,
+        electro: false,
+        calm: false,
+        retro: false,
+    };
+
+    pub const fn contains(self, genre: MusicGenre) -> bool {
+        match genre {
+            MusicGenre::Jazz => self.jazz,
+            MusicGenre::Pop => self.pop,
+            MusicGenre::Electro => self.electro,
+            MusicGenre::Calm => self.calm,
+            MusicGenre::Retro => self.retro,
+        }
+    }
+
+    pub fn set(&mut self, genre: MusicGenre, enabled: bool) {
+        match genre {
+            MusicGenre::Jazz => self.jazz = enabled,
+            MusicGenre::Pop => self.pop = enabled,
+            MusicGenre::Electro => self.electro = enabled,
+            MusicGenre::Calm => self.calm = enabled,
+            MusicGenre::Retro => self.retro = enabled,
+        }
+    }
+
+    pub const fn is_empty(self) -> bool {
+        !(self.jazz || self.pop || self.electro || self.calm || self.retro)
+    }
+}
+
+impl Default for MusicGenres {
+    fn default() -> Self {
+        Self::ALL
+    }
+}
+
+/// Where background music plays when enabled.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MusicPlace {
+    #[default]
+    InGameOnly,
+    Everywhere,
+}
+
+/// Master volume and the four content channels: music, game, win and menu effects, plus music
+/// repertoire and placement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AudioOptions {
@@ -73,6 +186,8 @@ pub struct AudioOptions {
     pub game: ChannelSettings,
     pub win: ChannelSettings,
     pub menu: ChannelSettings,
+    pub genres: MusicGenres,
+    pub music_place: MusicPlace,
     #[serde(skip)]
     present: bool,
 }
@@ -88,6 +203,8 @@ impl Default for AudioOptions {
             game: ChannelSettings::default(),
             win: ChannelSettings::default(),
             menu: ChannelSettings::default(),
+            genres: MusicGenres::default(),
+            music_place: MusicPlace::default(),
             present: true,
         }
     }
@@ -109,6 +226,8 @@ impl AudioOptions {
             game: effects,
             win: effects,
             menu: effects,
+            genres: MusicGenres::ALL,
+            music_place: MusicPlace::InGameOnly,
             present: true,
         }
     }
@@ -213,6 +332,8 @@ pub trait Audio {
     fn play(&mut self, cue: SoundCue);
     /// Stops the sound of one channel immediately without changing its settings.
     fn stop(&mut self, channel: AudioChannel);
+    /// Updates whether the player is currently in a game.
+    fn set_in_game(&mut self, _in_game: bool) {}
 }
 
 /// Silent audio that reports the reason it is silent. Used when sound is unavailable or disabled at
@@ -258,8 +379,29 @@ mod tests {
         audio.play(SoundCue::Win);
         audio.stop(AudioChannel::Win);
         audio.stop(AudioChannel::Music);
+        audio.set_in_game(true);
+        audio.set_in_game(false);
         assert_eq!(audio.status(), AudioStatus::NotBuilt);
         assert!(!audio.available());
+    }
+
+    #[test]
+    fn music_genres_round_trip_and_toggle() {
+        for genre in MusicGenre::ALL {
+            assert_eq!(MusicGenre::from_id(genre.id()), Some(genre));
+            assert!(genre.label_key().starts_with("audio.genre."));
+        }
+        assert_eq!(MusicGenre::from_id("unknown"), None);
+        let mut genres = MusicGenres::default();
+        assert!(!genres.is_empty());
+        for genre in MusicGenre::ALL {
+            assert!(genres.contains(genre));
+            genres.set(genre, false);
+            assert!(!genres.contains(genre));
+        }
+        assert!(genres.is_empty());
+        assert_eq!(genres, MusicGenres::NONE);
+        assert_eq!(MusicPlace::default(), MusicPlace::InGameOnly);
     }
 
     #[test]

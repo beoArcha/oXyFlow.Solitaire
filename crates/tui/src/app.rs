@@ -318,6 +318,7 @@ impl App {
             &self.settings.back_style,
         );
         i18n::set_locale(self.settings.locale);
+        self.audio.set_in_game(self.screen == Screen::Board);
         self.audio.configure(&self.settings.audio());
     }
 
