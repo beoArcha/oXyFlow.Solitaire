@@ -141,6 +141,10 @@ impl Storage for SharedMemoryStorage {
     fn history(&self) -> Result<Vec<GameRecord>, StorageError> {
         self.0.borrow().history()
     }
+
+    fn clear_history(&mut self) -> Result<(), StorageError> {
+        self.0.borrow_mut().clear_history()
+    }
 }
 
 struct RecordingClipboard(Rc<RefCell<Vec<String>>>);

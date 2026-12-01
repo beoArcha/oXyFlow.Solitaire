@@ -180,6 +180,7 @@ pub fn changed_for_facts(
         | Field::GolfKingStops => {
             next.game_options = game_option_rows::changed(field, settings.game_options, step);
         }
+        Field::ClearHistory => {}
     }
     next
 }

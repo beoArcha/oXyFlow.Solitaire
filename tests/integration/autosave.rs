@@ -309,6 +309,10 @@ impl Storage for FailingSaves {
     fn history(&self) -> Result<Vec<GameRecord>, StorageError> {
         self.0.history()
     }
+
+    fn clear_history(&mut self) -> Result<(), StorageError> {
+        self.0.clear_history()
+    }
 }
 
 #[test]

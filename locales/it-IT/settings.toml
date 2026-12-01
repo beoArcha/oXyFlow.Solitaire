@@ -40,6 +40,7 @@ aura_colour = "Colore dell'aura"
 aura_style = "Stile dell'aura"
 aura_size = "Dimensione dell'aura"
 priority = "Priorità del processo"
+clear_history = "Cancella cronologia e statistiche"
 line = "{label} {value}"
 
 [tab]
@@ -110,10 +111,12 @@ target_marks = "Segna i punti dove una sequenza può andare con + e un bagliore.
 guide_panel = "Pannello laterale con suggerimenti per la carta attiva e i tasti."
 moves_panel = "Pannello laterale con tutte le azioni e i relativi tasti."
 priority = "Quanto tempo di CPU chiede il gioco. Su Linux e macOS, alzarla richiede privilegi."
+clear_history = "Cancella cronologia, statistiche, seed giocati e verifiche di vincibilità. Mantiene la partita salvata in corso."
 
 [value]
 on = "Sì"
 off = "No"
+clear = "Cancella..."
 unavailable = "non disponibile"
 not_installed = "non installato"
 refused = "rifiutato"
@@ -236,6 +239,7 @@ position = "riga {row} di {total}"
 
 [confirm]
 keep_interface = "Mantenere le impostazioni modificate?"
+clear_history = "Cancellare tutta la cronologia, le statistiche, i seed giocati e le verifiche? La partita salvata in corso resta. Non è possibile annullare."
 
 [face]
 consolas = "Consolas"

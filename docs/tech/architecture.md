@@ -292,7 +292,8 @@ pub trait Storage {
     fn record_restart(&mut self, id: GameId) -> Result<(), StorageError>;   // +1 restart of a game without undo (P4-05)
     fn record_assist(&mut self, id: GameId, assist: AssistCounters) -> Result<(), StorageError>;   // replaces the assist counters (P4-06)
     fn record_proof(&mut self, id: GameId, proof: Proof) -> Result<(), StorageError>;   // winnability of a history row (P3-20)
-    fn history(&self) -> Result<Vec<GameRecord>, StorageError>;   // every row, oldest first
+    fn history(&self) -> Result<Vec<GameRecord>, StorageError>;   // non-deleted rows, oldest first
+    fn clear_history(&mut self) -> Result<(), StorageError>;      // soft-deletes history rows (O-120); saved_game stays
 }
 pub struct GameId(pub i64);
 pub enum Outcome { Won, Abandoned }
@@ -353,7 +354,7 @@ pub struct NullClipboard;                                // every copy fails wit
   Music keeps its own switch. No SQLite migration is needed.
 - **Flow:** terminal event → `input` maps it to a semantic `Action` → `App` hands key and action to the
   current screen (or to the open modal) → the screen returns an `Effect` (`None`, `Goto`, `Start`, `Resume`,
-  `Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Quick(Aids)`, `SaveAids`, `Open(Modal)`, `Board(Action)`, `HowToPlay`, `CopySeed(u64)`, `Quit`; `Start` is
+  `Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Quick(Aids)`, `SaveAids`, `Open(Modal)`, `Board(Action)`, `HowToPlay`, `CopySeed(u64)`, `CheckWinnable(Vec<Target>)`, `ClearHistory`, `Quit`; `Start` is
   `{ variant, seed: Option<u64>, undo_allowed: bool }`) → `App` applies it. Screens read a `ViewCtx` (theme, glyphs,
   settings, caps, `audio_status`, `sound_styles`, `saved: Option<SavedSummary>` (variant, elapsed, moves of the saved game, for the Resume row), clock instant) and never change shared state or call `Storage` themselves.
   The key table `KEY_TABLE` in `input.rs` is the single source for mapping, the help overlay and the footer;
@@ -880,8 +881,8 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
 
 - **Persistence:** `SqliteStorage` implements `Storage` over `oxysol.db` in the data directory
   (`OXYSOL_HOME` overrides; an `oxysol.portable` file beside the executable selects `data/` beside it, R-21). Tables: `settings` (one row, JSON), `games` (id, variant, seed,
-  started_at, finished_at, outcome, elapsed_ms, moves, undo_allowed, proof, restarts) and `saved_game` (one row: game id, `SessionRecord`
-  as JSON, elapsed_ms, app_version). Schema version in `PRAGMA user_version` (5: v5 added `games.manual_moves`, `quick_moves`, `finish_moves`, `failed_quick` and `quick_streak`, each `INTEGER NOT NULL DEFAULT 0`, so older rows read 0 and show no assist line; 4: v4 added `games.restarts INTEGER NOT NULL DEFAULT 0`, so older rows read 0; 3: v3 added `games.proof TEXT`, NULL until the solver has answered; 2: v2 added `games.moves` — NULL for older rows — and `games.undo_allowed INTEGER NOT NULL DEFAULT 1`, by forward migration); a version newer than
+  started_at, finished_at, outcome, elapsed_ms, moves, undo_allowed, proof, restarts, is_deleted) and `saved_game` (one row: game id, `SessionRecord`
+  as JSON, elapsed_ms, app_version). Schema version in `PRAGMA user_version` (7: v7 added `games.is_deleted INTEGER NOT NULL DEFAULT 0` for soft-deleting history while keeping `saved_game`, O-120; 6: v6 added `games.options TEXT NOT NULL DEFAULT '{}'`; 5: v5 added `games.manual_moves`, `quick_moves`, `finish_moves`, `failed_quick` and `quick_streak`, each `INTEGER NOT NULL DEFAULT 0`, so older rows read 0 and show no assist line; 4: v4 added `games.restarts INTEGER NOT NULL DEFAULT 0`, so older rows read 0; 3: v3 added `games.proof TEXT`, NULL until the solver has answered; 2: v2 added `games.moves` — NULL for older rows — and `games.undo_allowed INTEGER NOT NULL DEFAULT 1`, by forward migration); a version newer than
   the app knows is `StorageError::Incompatible`; a file that is not a readable database is
   `StorageError::Corrupt` and is renamed to `*.corrupt`. A missing row is `Ok(None)`. The TUI decides
   how to react (alert, defaults) and logs there.

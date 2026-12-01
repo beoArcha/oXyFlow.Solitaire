@@ -131,6 +131,8 @@ pub trait Storage {
     fn record_proof(&mut self, id: GameId, proof: Proof) -> Result<(), StorageError>;
     /// Every recorded game in start order, oldest first.
     fn history(&self) -> Result<Vec<GameRecord>, StorageError>;
+    /// Marks every recorded game in the history as deleted (soft delete); the saved game is kept.
+    fn clear_history(&mut self) -> Result<(), StorageError>;
 }
 
 #[cfg(test)]

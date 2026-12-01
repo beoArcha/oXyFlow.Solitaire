@@ -116,10 +116,11 @@ fn back_style_name(id: &str) -> String {
         .map_or_else(|| id.to_owned(), |style| t(&style.name_key).into_owned())
 }
 
-/// The widest label of the rows, in characters: the column the values start after.
+/// The widest label of the setting rows, in characters: the column the values start after.
 fn label_width() -> usize {
     FIELDS
         .iter()
+        .filter(|field| !field.is_action())
         .map(|field| t(field.label_key()).chars().count())
         .max()
         .unwrap_or_default()
@@ -183,6 +184,7 @@ fn value_text_with(
         | Field::SpiderDeal
         | Field::GolfWrap
         | Field::GolfKingStops => game_option_rows::value(field, settings.game_options),
+        Field::ClearHistory => t("settings.value.clear").into_owned(),
     }
 }
 
@@ -262,7 +264,9 @@ pub fn line_with_custom(
         value = aid.value_for_size(&settings.aids(), columns, settings.interface_size);
     }
     let framed = match arrows {
-        Some((left, right)) if !is_unavailable(field, audio_available, facts) => {
+        Some((left, right))
+            if !is_unavailable(field, audio_available, facts) && !field.is_action() =>
+        {
             format!("{left} {value} {right}")
         }
         _ => format!("  {value}"),

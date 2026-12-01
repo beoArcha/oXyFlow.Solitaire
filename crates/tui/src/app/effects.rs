@@ -55,6 +55,7 @@ impl App {
             Effect::HowToPlay => self.open_how_to_play(),
             Effect::CopySeed(seed) => self.copy_seed(seed),
             Effect::CheckWinnable(targets) => self.start_stats_check(targets),
+            Effect::ClearHistory => self.clear_history(),
             Effect::Quit => {
                 self.save_board();
                 self.quit = true;
@@ -106,6 +107,18 @@ impl App {
                 tracing::warn!(%error, "the game history could not be read");
                 self.stats.show_failure();
             }
+        }
+    }
+
+    fn clear_history(&mut self) {
+        if let Err(error) = self.storage.clear_history() {
+            tracing::warn!(%error, "the game history could not be cleared");
+            self.open_modal(Modal::alert("common.error.storage"));
+            return;
+        }
+        self.refresh_menu_history();
+        if self.screen == Screen::Stats {
+            self.refresh_stats();
         }
     }
 

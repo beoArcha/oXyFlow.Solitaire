@@ -22,6 +22,7 @@ pub struct HistoryRow {
     pub moves: Option<u32>,
     pub proof: Option<Proof>,
     pub counters: GameCounters,
+    pub deleted: bool,
 }
 
 impl HistoryRow {
@@ -38,6 +39,7 @@ impl HistoryRow {
             moves: None,
             proof: None,
             counters: GameCounters::default(),
+            deleted: false,
         }
     }
 
@@ -60,6 +62,7 @@ impl HistoryRow {
             moves: None,
             proof: None,
             counters: GameCounters::default(),
+            deleted: false,
         }
     }
 
@@ -158,6 +161,7 @@ impl Storage for MemoryStorage {
             moves: None,
             proof: None,
             counters: GameCounters::default(),
+            deleted: false,
         });
         Ok(id)
     }
@@ -174,6 +178,7 @@ impl Storage for MemoryStorage {
             Some(row) => {
                 row.finished = Some((outcome, elapsed_ms));
                 row.moves = Some(moves);
+                row.deleted = false;
                 Ok(())
             }
             None => Err(StorageError::Corrupt {
@@ -223,7 +228,20 @@ impl Storage for MemoryStorage {
 
     fn history(&self) -> Result<Vec<GameRecord>, StorageError> {
         self.check()?;
-        Ok(self.history.iter().map(HistoryRow::record).collect())
+        Ok(self
+            .history
+            .iter()
+            .filter(|row| !row.deleted)
+            .map(HistoryRow::record)
+            .collect())
+    }
+
+    fn clear_history(&mut self) -> Result<(), StorageError> {
+        self.check()?;
+        for row in &mut self.history {
+            row.deleted = true;
+        }
+        Ok(())
     }
 }
 
@@ -310,6 +328,7 @@ mod tests {
                 .is_err()
         );
         assert!(storage.history().is_err());
+        assert!(storage.clear_history().is_err());
     }
 
     #[test]
@@ -429,5 +448,45 @@ mod tests {
         assert_eq!(records[0].counters.restarts, 2);
         assert_eq!(records[1].counters, GameCounters::default());
         assert_eq!(records[1].id, second);
+    }
+
+    #[test]
+    fn clear_history_hides_existing_rows_keeps_saved_game_and_records_new_games() {
+        let mut storage = MemoryStorage::new();
+        let Ok(first) = storage.start_game(
+            Variant::FreeCell,
+            1,
+            oxysol_core::GameOptions::DEFAULT,
+            true,
+        ) else {
+            panic!("start_game failed");
+        };
+        assert!(storage.finish_game(first, Outcome::Won, 9, 40).is_ok());
+        assert!(storage.record_proof(first, Proof::Winnable).is_ok());
+        let saved = SavedGame {
+            id: first,
+            record: Session::new(Variant::FreeCell, 1).record(),
+            elapsed_ms: 500,
+            undo_allowed: true,
+        };
+        assert!(storage.save_game(&saved).is_ok());
+        assert!(storage.clear_history().is_ok());
+        assert!(matches!(storage.history(), Ok(ref rows) if rows.is_empty()));
+        assert!(matches!(storage.load_game(), Ok(Some(ref g)) if *g == saved));
+        assert!(
+            storage
+                .start_game(
+                    Variant::FreeCell,
+                    2,
+                    oxysol_core::GameOptions::DEFAULT,
+                    false
+                )
+                .is_ok()
+        );
+        let Ok(records) = storage.history() else {
+            panic!("history failed");
+        };
+        assert_eq!(records.len(), 1);
+        assert_eq!(records[0].seed, 2);
     }
 }

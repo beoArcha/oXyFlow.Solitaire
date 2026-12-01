@@ -54,10 +54,11 @@ pub enum Field {
     SpiderDeal,
     GolfWrap,
     GolfKingStops,
+    ClearHistory,
 }
 
 /// Every setting, in canonical order (Audio & Visual, then Gameplay).
-pub const FIELDS: [Field; 39] = [
+pub const FIELDS: [Field; 40] = [
     Field::Colors,
     Field::FullScreen,
     Field::WindowSize,
@@ -97,6 +98,7 @@ pub const FIELDS: [Field; 39] = [
     Field::SpiderDeal,
     Field::GolfWrap,
     Field::GolfKingStops,
+    Field::ClearHistory,
 ];
 
 /// Which way a change moves through the options.
@@ -249,6 +251,11 @@ impl Field {
         )
     }
 
+    /// Whether the row runs an action instead of cycling a stored setting.
+    pub const fn is_action(self) -> bool {
+        matches!(self, Field::ClearHistory)
+    }
+
     /// Localization key of the row label.
     pub const fn label_key(self) -> &'static str {
         if let Some(aid) = self.aid() {
@@ -287,6 +294,7 @@ impl Field {
             Field::SpiderDeal => "settings.row.spider_deal",
             Field::GolfWrap => "settings.row.golf_wrap",
             Field::GolfKingStops => "settings.row.golf_king_stops",
+            Field::ClearHistory => "settings.row.clear_history",
             _ => "settings.row.volume",
         }
     }
@@ -341,6 +349,7 @@ impl Field {
             Field::SpiderDeal => "settings.desc.spider_deal",
             Field::GolfWrap => "settings.desc.golf_wrap",
             Field::GolfKingStops => "settings.desc.golf_king_stops",
+            Field::ClearHistory => "settings.desc.clear_history",
             _ => "settings.desc.volume",
         }
     }

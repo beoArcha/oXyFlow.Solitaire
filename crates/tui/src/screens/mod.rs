@@ -101,6 +101,8 @@ pub enum Effect {
     CopySeed(u64),
     /// Ask the solver whether these games of the history were winnable; the answers are stored.
     CheckWinnable(Vec<stats::Target>),
+    /// Soft-delete the game history and statistics while keeping any saved game.
+    ClearHistory,
     Quit,
 }
 

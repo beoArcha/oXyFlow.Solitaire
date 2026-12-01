@@ -40,6 +40,7 @@ aura_colour = "Couleur de l'aura"
 aura_style = "Style de l'aura"
 aura_size = "Taille de l'aura"
 priority = "Priorité du processus"
+clear_history = "Effacer l'historique et les stats"
 line = "{label} {value}"
 
 [tab]
@@ -110,10 +111,12 @@ target_marks = "Marque les destinations possibles d'une suite avec + et une lueu
 guide_panel = "Panneau latéral avec des indices sur la carte ciblée et les touches."
 moves_panel = "Panneau latéral listant chaque action et sa touche, active ou non."
 priority = "Temps processeur demandé par le jeu. Sous Linux et macOS, l'augmenter exige des privilèges."
+clear_history = "Efface l'historique des parties, les statistiques, les graines jouées et les vérifications. Garde la partie enregistrée en cours."
 
 [value]
 on = "Oui"
 off = "Non"
+clear = "Effacer..."
 unavailable = "indisponible"
 not_installed = "non installée"
 refused = "refusée"
@@ -236,6 +239,7 @@ position = "ligne {row} sur {total}"
 
 [confirm]
 keep_interface = "Conserver les réglages modifiés ?"
+clear_history = "Effacer tout l'historique des parties, les statistiques, les graines jouées et les vérifications ? La partie en cours est conservée. Action irréversible."
 
 [face]
 consolas = "Consolas"

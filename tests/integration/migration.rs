@@ -116,7 +116,7 @@ fn a_migrated_database_is_stamped_with_the_current_version_and_records_new_games
     };
     let version: Result<u32, _> = conn.pragma_query_value(None, "user_version", |row| row.get(0));
     assert!(matches!(version, Ok(v) if v == SqliteStorage::supported_schema_version()));
-    assert_eq!(SqliteStorage::supported_schema_version(), 6);
+    assert_eq!(SqliteStorage::supported_schema_version(), 7);
     assert!(rows.iter().all(|row| row.counters.restarts == 0));
     assert!(rows.iter().all(|row| row.proof.is_none()));
 }
@@ -365,4 +365,40 @@ fn the_options_of_a_game_survive_a_reopen_and_only_its_own_are_kept() {
     assert_eq!(last.seed, 12);
     assert_eq!(last.options, chosen.for_variant(KLONDIKE));
     assert!(!last.options.golf_wrap);
+}
+
+fn version_six_database() -> (TempDir, AppPaths) {
+    let (dir, paths) = version_five_database();
+    let conn = Connection::open(paths.database_file());
+    let Ok(conn) = conn else {
+        std::process::abort();
+    };
+    assert!(
+        conn.execute_batch("ALTER TABLE games ADD COLUMN options TEXT NOT NULL DEFAULT '{}';")
+            .is_ok()
+    );
+    assert!(conn.pragma_update(None, "user_version", 6).is_ok());
+    (dir, paths)
+}
+
+#[test]
+fn a_version_six_database_gains_is_deleted_with_all_rows_visible_and_clearable() {
+    let (_dir, paths) = version_six_database();
+    let mut storage = open(&paths);
+    let Ok(before) = storage.history() else {
+        std::process::abort();
+    };
+    assert_eq!(before.len(), 4);
+    assert!(storage.clear_history().is_ok());
+    assert!(matches!(storage.history(), Ok(ref rows) if rows.is_empty()));
+    let conn = Connection::open(paths.database_file());
+    let Ok(conn) = conn else {
+        std::process::abort();
+    };
+    let counts: Result<(i64, i64), _> = conn.query_row(
+        "SELECT COUNT(*), COALESCE(SUM(is_deleted), 0) FROM games",
+        [],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    );
+    assert!(matches!(counts, Ok((4, 4))));
 }

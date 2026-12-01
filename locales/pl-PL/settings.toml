@@ -40,6 +40,7 @@ aura_colour = "Kolor aury"
 aura_style = "Styl aury"
 aura_size = "Rozmiar aury"
 priority = "Priorytet procesu"
+clear_history = "Wyczyść historię i statystyki"
 line = "{label} {value}"
 
 [tab]
@@ -110,10 +111,12 @@ target_marks = "Oznacza plusem i poświatą miejsca, gdzie można położyć nie
 guide_panel = "Boczny panel z podpowiedziami dla zaznaczonej karty i klawiszy."
 moves_panel = "Boczny panel z listą wszystkich działań i ich klawiszy, także niedostępnych."
 priority = "Ile czasu procesora zajmuje gra. W Linuksie i macOS podniesienie wymaga uprawnień."
+clear_history = "Czyści historię gier, statystyki, zagrane ziarna i wyniki sprawdzania wygrywalności. Zachowuje zapisaną grę w toku."
 
 [value]
 on = "Tak"
 off = "Nie"
+clear = "Wyczyść..."
 unavailable = "niedostępne"
 not_installed = "niezainstalowana"
 refused = "odrzucona"
@@ -236,6 +239,7 @@ position = "wiersz {row} z {total}"
 
 [confirm]
 keep_interface = "Zachować zmienione ustawienia?"
+clear_history = "Wyczyścić całą historię gier, statystyki, zagrane ziarna i wyniki sprawdzania? Zapisana gra w toku pozostanie. Tej operacji nie można cofnąć."
 
 [face]
 consolas = "Consolas"

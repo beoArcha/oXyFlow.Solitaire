@@ -40,6 +40,7 @@ aura_colour = "Aurakleur"
 aura_style = "Aurastijl"
 aura_size = "Auragrootte"
 priority = "Procesprioriteit"
+clear_history = "Geschiedenis en statistieken wissen"
 line = "{label} {value}"
 
 [tab]
@@ -110,10 +111,12 @@ target_marks = "Markeert mogelijke doelen voor een reeks met + en een gloed."
 guide_panel = "Een zijpaneel met hints voor de geselecteerde kaart en toetsen."
 moves_panel = "Een zijpaneel met alle acties en hun toetsen, actief of niet."
 priority = "Hoeveel processortijd het spel vraagt. Op Linux en macOS vereist verhogen rechten."
+clear_history = "Wist spelgeschiedenis, statistieken, gespeelde seeds en oplosbaarheidscontroles. Bewaart een opgeslagen spel."
 
 [value]
 on = "Aan"
 off = "Uit"
+clear = "Wissen..."
 unavailable = "niet beschikbaar"
 not_installed = "niet geïnstalleerd"
 refused = "geweigerd"
@@ -236,6 +239,7 @@ position = "rij {row} van {total}"
 
 [confirm]
 keep_interface = "De gewijzigde instellingen bewaren?"
+clear_history = "Alle spelgeschiedenis, statistieken, gespeelde seeds en controles wissen? Een opgeslagen spel blijft behouden. Dit kan niet ongedaan worden."
 
 [face]
 consolas = "Consolas"

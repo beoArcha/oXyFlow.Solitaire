@@ -40,6 +40,7 @@ aura_colour = "Aura color"
 aura_style = "Aura style"
 aura_size = "Aura size"
 priority = "Process priority"
+clear_history = "Clear history and statistics"
 line = "{label} {value}"
 
 [tab]
@@ -110,10 +111,12 @@ target_marks = "Marks the places a carried run can go with + and a glow."
 guide_panel = "A side panel with hints for the focused card and the keys."
 moves_panel = "A side panel listing every action with its key, active or not."
 priority = "How much processor time the game asks for. Linux and macOS: raising it needs privileges."
+clear_history = "Clears all game history, statistics, played seeds and winnability checks. Keeps any saved game in progress."
 
 [value]
 on = "On"
 off = "Off"
+clear = "Clear..."
 unavailable = "unavailable"
 not_installed = "not installed"
 refused = "refused"
@@ -236,6 +239,7 @@ position = "row {row} of {total}"
 
 [confirm]
 keep_interface = "Keep the changed settings?"
+clear_history = "Clear all game history, statistics, played seeds and winnability checks? Any saved game in progress is kept. This cannot be undone."
 
 [face]
 consolas = "Consolas"

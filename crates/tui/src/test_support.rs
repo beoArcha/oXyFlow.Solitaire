@@ -101,6 +101,10 @@ impl Storage for SharedStorage {
     fn history(&self) -> Result<Vec<GameRecord>, StorageError> {
         self.0.borrow().history()
     }
+
+    fn clear_history(&mut self) -> Result<(), StorageError> {
+        self.0.borrow_mut().clear_history()
+    }
 }
 
 #[derive(Debug, Default)]
@@ -251,46 +255,37 @@ impl Harness {
         Self::with(MemoryStorage::new(), TRUE_COLOR, 120, 40)
     }
 
-    /// A harness whose application was started with the command-line seed `seed`.
-    pub fn starting_at_seed(seed: u64) -> Self {
+    fn open_default(
+        storage: MemoryStorage,
+        start_seed: Option<u64>,
+        display: Option<DisplayDeps>,
+        user_theme: UserTheme,
+    ) -> Self {
         Self::build(
-            MemoryStorage::new(),
+            storage,
             TRUE_COLOR,
             120,
             40,
-            Some(seed),
-            None,
+            start_seed,
+            display,
             Zone::Utc,
-            UserTheme::Missing,
+            user_theme,
         )
+    }
+
+    /// A harness whose application was started with the command-line seed `seed`.
+    pub fn starting_at_seed(seed: u64) -> Self {
+        Self::open_default(MemoryStorage::new(), Some(seed), None, UserTheme::Missing)
     }
 
     /// A harness whose application was given `display` for the full-screen switch.
     pub fn with_display(storage: MemoryStorage, display: DisplayDeps) -> Self {
-        Self::build(
-            storage,
-            TRUE_COLOR,
-            120,
-            40,
-            None,
-            Some(display),
-            Zone::Utc,
-            UserTheme::Missing,
-        )
+        Self::open_default(storage, None, Some(display), UserTheme::Missing)
     }
 
     /// A harness with a loaded (or failed) user theme.
     pub fn with_user_theme(storage: MemoryStorage, user_theme: UserTheme) -> Self {
-        Self::build(
-            storage,
-            TRUE_COLOR,
-            120,
-            40,
-            None,
-            None,
-            Zone::Utc,
-            user_theme,
-        )
+        Self::open_default(storage, None, None, user_theme)
     }
 
     pub fn with(storage: MemoryStorage, caps: TerminalCaps, width: u16, height: u16) -> Self {
