@@ -1,5 +1,7 @@
 //! The audio contract. The application (`oxysol`) implements it; the TUI only emits cues.
 
+use serde::{Deserialize, Deserializer, Serialize};
+
 /// A semantic sound event. Cues duplicate visible feedback and never replace it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SoundCue {
@@ -15,14 +17,159 @@ pub enum SoundCue {
     MenuSelect,
 }
 
+/// One independently controlled audio channel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum AudioChannel {
+    Music,
+    Game,
+    Win,
+    Menu,
+}
+
+impl AudioChannel {
+    pub const ALL: [Self; 4] = [Self::Music, Self::Game, Self::Win, Self::Menu];
+}
+
+impl SoundCue {
+    /// The effects channel that owns this cue.
+    pub const fn channel(self) -> AudioChannel {
+        match self {
+            Self::Win => AudioChannel::Win,
+            Self::MenuMove | Self::MenuSelect => AudioChannel::Menu,
+            Self::CardPick
+            | Self::CardPlace
+            | Self::CardFlip
+            | Self::StockDeal
+            | Self::Illegal
+            | Self::Undo
+            | Self::Hint => AudioChannel::Game,
+        }
+    }
+}
+
+/// The switch and level of one channel. Level is a percentage, clamped to 100 when applied.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ChannelSettings {
+    pub enabled: bool,
+    pub level: u8,
+}
+
+impl Default for ChannelSettings {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            level: 100,
+        }
+    }
+}
+
+/// Master volume and the four content channels: music, game, win and menu effects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AudioOptions {
+    pub master: u8,
+    pub music: ChannelSettings,
+    pub game: ChannelSettings,
+    pub win: ChannelSettings,
+    pub menu: ChannelSettings,
+    #[serde(skip)]
+    present: bool,
+}
+
+impl Default for AudioOptions {
+    fn default() -> Self {
+        Self {
+            master: 70,
+            music: ChannelSettings {
+                enabled: false,
+                ..ChannelSettings::default()
+            },
+            game: ChannelSettings::default(),
+            win: ChannelSettings::default(),
+            menu: ChannelSettings::default(),
+            present: true,
+        }
+    }
+}
+
+impl AudioOptions {
+    /// Reconstructs the channel settings of a save made before P7-14.
+    pub(crate) const fn from_legacy(volume: u8, cues: bool, music: bool) -> Self {
+        let effects = ChannelSettings {
+            enabled: cues,
+            level: 100,
+        };
+        Self {
+            master: volume,
+            music: ChannelSettings {
+                enabled: music,
+                level: 100,
+            },
+            game: effects,
+            win: effects,
+            menu: effects,
+            present: true,
+        }
+    }
+
+    pub const fn channel(self, channel: AudioChannel) -> ChannelSettings {
+        match channel {
+            AudioChannel::Music => self.music,
+            AudioChannel::Game => self.game,
+            AudioChannel::Win => self.win,
+            AudioChannel::Menu => self.menu,
+        }
+    }
+
+    /// Whether the legacy Sound cues row reads as on.
+    pub const fn effects_enabled(self) -> bool {
+        self.game.enabled && self.win.enabled && self.menu.enabled
+    }
+
+    /// Switches all three effects channels together for the legacy Sound cues row.
+    pub fn set_effects_enabled(&mut self, enabled: bool) {
+        self.game.enabled = enabled;
+        self.win.enabled = enabled;
+        self.menu.enabled = enabled;
+    }
+
+    /// Clamps every percentage to 100 without changing the switches.
+    pub fn clamped(mut self) -> Self {
+        self.master = self.master.min(100);
+        self.music.level = self.music.level.min(100);
+        self.game.level = self.game.level.min(100);
+        self.win.level = self.win.level.min(100);
+        self.menu.level = self.menu.level.min(100);
+        self
+    }
+
+    pub(crate) fn missing() -> Self {
+        Self {
+            present: false,
+            ..Self::default()
+        }
+    }
+
+    pub(crate) const fn is_missing(&self) -> bool {
+        !self.present
+    }
+
+    pub(crate) fn deserialize_present<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let mut options = Self::deserialize(deserializer)?;
+        options.present = true;
+        Ok(options)
+    }
+}
+
 /// The slice of the settings that audio output depends on.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AudioSettings {
     pub style: String,
-    /// Volume in percent, `0..=100`.
-    pub volume: u8,
-    pub cues: bool,
-    pub music: bool,
+    pub audio: AudioOptions,
 }
 
 /// Why sound is or is not available. `Ready` is the only status in which sound can be produced.
@@ -64,6 +211,8 @@ pub trait Audio {
     fn configure(&mut self, settings: &AudioSettings);
     /// Plays one cue.
     fn play(&mut self, cue: SoundCue);
+    /// Stops the sound of one channel immediately without changing its settings.
+    fn stop(&mut self, channel: AudioChannel);
 }
 
 /// Silent audio that reports the reason it is silent. Used when sound is unavailable or disabled at
@@ -87,6 +236,8 @@ impl Audio for NullAudio {
     fn configure(&mut self, _settings: &AudioSettings) {}
 
     fn play(&mut self, _cue: SoundCue) {}
+
+    fn stop(&mut self, _channel: AudioChannel) {}
 }
 
 #[cfg(test)]
@@ -96,9 +247,7 @@ mod tests {
     fn settings() -> AudioSettings {
         AudioSettings {
             style: "default".to_owned(),
-            volume: 50,
-            cues: true,
-            music: true,
+            audio: AudioOptions::default(),
         }
     }
 
@@ -107,8 +256,29 @@ mod tests {
         let mut audio = NullAudio::new(AudioStatus::NotBuilt);
         audio.configure(&settings());
         audio.play(SoundCue::Win);
+        audio.stop(AudioChannel::Win);
+        audio.stop(AudioChannel::Music);
         assert_eq!(audio.status(), AudioStatus::NotBuilt);
         assert!(!audio.available());
+    }
+
+    #[test]
+    fn every_cue_belongs_to_its_effects_channel() {
+        let cues = [
+            (SoundCue::CardPick, AudioChannel::Game),
+            (SoundCue::CardPlace, AudioChannel::Game),
+            (SoundCue::CardFlip, AudioChannel::Game),
+            (SoundCue::StockDeal, AudioChannel::Game),
+            (SoundCue::Illegal, AudioChannel::Game),
+            (SoundCue::Undo, AudioChannel::Game),
+            (SoundCue::Hint, AudioChannel::Game),
+            (SoundCue::Win, AudioChannel::Win),
+            (SoundCue::MenuMove, AudioChannel::Menu),
+            (SoundCue::MenuSelect, AudioChannel::Menu),
+        ];
+        for (cue, channel) in cues {
+            assert_eq!(cue.channel(), channel);
+        }
     }
 
     #[test]

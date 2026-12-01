@@ -3,27 +3,43 @@ use std::collections::HashMap;
 use super::*;
 use crate::audio::test_support::{Item, RATE, smf_bytes};
 
-const MANIFEST_TEXT: &str = "[cues]\ncard_pick = \"pick.mid\"\n\n[music]\nfile = \"music.mid\"\n";
+const MANIFEST_TEXT: &str = concat!(
+    "[cues]\n",
+    "card_pick = \"pick.mid\"\n",
+    "card_place = \"place.mid\"\n",
+    "win = \"win.mid\"\n",
+    "menu_move = \"menu.mid\"\n\n",
+    "[music]\n",
+    "file = \"music.mid\"\n",
+);
 const QUARTER_SAMPLES: usize = 22_050;
 const SECOND: usize = RATE as usize;
 
 fn bank() -> Bank {
-    let pick = smf_bytes(&[(0, Item::On(72)), (240, Item::Off(72)), (0, Item::End)]);
+    let cue = smf_bytes(&[(0, Item::On(72)), (240, Item::Off(72)), (0, Item::End)]);
     let music = smf_bytes(&[(0, Item::On(48)), (480, Item::Off(48)), (0, Item::End)]);
     let files: HashMap<&str, Vec<u8>> = HashMap::from([
         ("style.toml", MANIFEST_TEXT.as_bytes().to_vec()),
-        ("pick.mid", pick),
+        ("pick.mid", cue.clone()),
+        ("place.mid", cue.clone()),
+        ("win.mid", cue.clone()),
+        ("menu.mid", cue),
         ("music.mid", music),
     ]);
     Bank::build("test", |name| files.get(name).map(Vec::as_slice), RATE)
         .expect("the test style is complete")
 }
 
-fn mixer(volume: u8, cues: bool, music: bool) -> Mixer {
+fn options(master: u8, music: bool) -> AudioOptions {
+    let mut options = AudioOptions::default();
+    options.master = master;
+    options.music.enabled = music;
+    options
+}
+
+fn mixer(options: &AudioOptions) -> Mixer {
     let mut mixer = Mixer::new(RATE, bank());
-    mixer
-        .configure(volume, cues, music)
-        .expect("the test style starts");
+    mixer.configure(options).expect("the test style starts");
     mixer
 }
 
@@ -39,17 +55,110 @@ fn peak(samples: &[f32]) -> f32 {
         .fold(0.0, |peak, sample| peak.max(sample.abs()))
 }
 
+fn set_level(options: &mut AudioOptions, channel: AudioChannel, level: u8) {
+    match channel {
+        AudioChannel::Music => options.music.level = level,
+        AudioChannel::Game => options.game.level = level,
+        AudioChannel::Win => options.win.level = level,
+        AudioChannel::Menu => options.menu.level = level,
+    }
+}
+
+fn set_enabled(options: &mut AudioOptions, channel: AudioChannel, enabled: bool) {
+    match channel {
+        AudioChannel::Music => options.music.enabled = enabled,
+        AudioChannel::Game => options.game.enabled = enabled,
+        AudioChannel::Win => options.win.enabled = enabled,
+        AudioChannel::Menu => options.menu.enabled = enabled,
+    }
+}
+
+fn channel_peak(channel: AudioChannel, level: u8) -> f32 {
+    let mut options = options(100, channel == AudioChannel::Music);
+    set_level(&mut options, channel, level);
+    let mut mixer = mixer(&options);
+    match channel {
+        AudioChannel::Music => {}
+        AudioChannel::Game => mixer.play(SoundCue::CardPick).expect("the game cue starts"),
+        AudioChannel::Win => mixer.play(SoundCue::Win).expect("the win cue starts"),
+        AudioChannel::Menu => mixer.play(SoundCue::MenuMove).expect("the menu cue starts"),
+    }
+    peak(&render(&mut mixer, SECOND / 4))
+}
+
 #[test]
-fn volume_zero_is_silence() {
-    let mut mixer = mixer(0, true, true);
-    mixer.play(SoundCue::CardPick).expect("the cue starts");
-    let out = render(&mut mixer, SECOND);
+fn every_channel_level_scales_its_sound() {
+    for channel in AudioChannel::ALL {
+        let full = channel_peak(channel, 100);
+        let half = channel_peak(channel, 50);
+        assert!(full > 0.05, "{channel:?} at full level");
+        assert!(half > 0.0, "{channel:?} at half level");
+        assert!(half < full, "{channel:?} level is applied");
+    }
+}
+
+#[test]
+fn master_scales_everything_and_zero_is_silence() {
+    let full = channel_peak(AudioChannel::Game, 100);
+    let mut half_options = options(50, false);
+    half_options.game.level = 100;
+    let mut half_mixer = mixer(&half_options);
+    half_mixer.play(SoundCue::CardPick).expect("the cue starts");
+    let half = peak(&render(&mut half_mixer, SECOND / 4));
+    assert!(half > 0.0 && half < full);
+
+    let mut silent = mixer(&options(0, true));
+    silent.play(SoundCue::CardPick).expect("the cue starts");
+    let out = render(&mut silent, SECOND);
     assert!(out.iter().all(|sample| *sample == 0.0));
 }
 
 #[test]
+fn levels_and_master_are_clamped_to_100() {
+    let mut clamped_options = options(u8::MAX, false);
+    clamped_options.game.level = u8::MAX;
+    let mut clamped = mixer(&clamped_options);
+    clamped.play(SoundCue::CardPick).expect("the cue starts");
+    let actual = render(&mut clamped, SECOND / 4);
+
+    let mut full = mixer(&options(100, false));
+    full.play(SoundCue::CardPick).expect("the cue starts");
+    let expected = render(&mut full, SECOND / 4);
+    assert_eq!(actual, expected);
+}
+
+#[test]
+fn switching_a_channel_off_stops_only_that_channel() {
+    for stopped in AudioChannel::ALL {
+        let mut mixer = mixer(&options(100, true));
+        mixer.play(SoundCue::CardPick).expect("the game cue starts");
+        mixer.play(SoundCue::Win).expect("the win cue starts");
+        mixer.play(SoundCue::MenuMove).expect("the menu cue starts");
+        let mut changed = options(100, true);
+        set_enabled(&mut changed, stopped, false);
+        mixer.configure(&changed).expect("the settings apply");
+
+        for voice in mixer.cues.iter().take(3) {
+            assert_eq!(voice.synth.is_finished(), voice.channel == stopped);
+        }
+        assert_eq!(mixer.music.is_finished(), stopped == AudioChannel::Music);
+    }
+}
+
+#[test]
+fn stop_now_silences_only_the_requested_channel() {
+    let mut mixer = mixer(&options(100, true));
+    mixer.play(SoundCue::CardPick).expect("the game cue starts");
+    mixer.play(SoundCue::Win).expect("the win cue starts");
+    mixer.stop(AudioChannel::Win);
+    assert!(!mixer.cues[0].synth.is_finished());
+    assert!(mixer.cues[1].synth.is_finished());
+    assert!(!mixer.music.is_finished());
+}
+
+#[test]
 fn a_cue_is_audible_and_stops_after_its_note() {
-    let mut mixer = mixer(100, true, false);
+    let mut mixer = mixer(&options(100, false));
     mixer.play(SoundCue::CardPick).expect("the cue starts");
     let sounding = render(&mut mixer, SECOND / 4);
     assert!(peak(&sounding) > 0.05);
@@ -59,7 +168,9 @@ fn a_cue_is_audible_and_stops_after_its_note() {
 
 #[test]
 fn cues_switched_off_stay_silent() {
-    let mut mixer = mixer(100, false, false);
+    let mut options = options(100, false);
+    options.game.enabled = false;
+    let mut mixer = mixer(&options);
     mixer.play(SoundCue::CardPick).expect("nothing to start");
     let out = render(&mut mixer, SECOND / 2);
     assert!(out.iter().all(|sample| *sample == 0.0));
@@ -67,7 +178,7 @@ fn cues_switched_off_stay_silent() {
 
 #[test]
 fn music_loops() {
-    let mut mixer = mixer(100, false, true);
+    let mut mixer = mixer(&options(100, true));
     let out = render(&mut mixer, 2 * QUARTER_SAMPLES + SECOND / 10);
     let first_loop = &out[..QUARTER_SAMPLES];
     let second_loop = &out[QUARTER_SAMPLES + 1_000..QUARTER_SAMPLES + 3_000];
@@ -77,16 +188,18 @@ fn music_loops() {
 
 #[test]
 fn music_stops_when_switched_off() {
-    let mut mixer = mixer(100, false, true);
+    let mut mixer = mixer(&options(100, true));
     render(&mut mixer, SECOND / 10);
-    mixer.configure(100, false, false).expect("the music stops");
+    mixer
+        .configure(&options(100, false))
+        .expect("the music stops");
     let out = render(&mut mixer, 2 * SECOND);
     assert!(out[SECOND..].iter().all(|sample| *sample == 0.0));
 }
 
 #[test]
 fn cues_and_music_together_stay_in_the_unit_range() {
-    let mut mixer = mixer(100, true, true);
+    let mut mixer = mixer(&options(100, true));
     for _ in 0..(CUE_VOICES + 3) {
         mixer.play(SoundCue::CardPick).expect("the cue starts");
     }
@@ -98,15 +211,15 @@ fn cues_and_music_together_stay_in_the_unit_range() {
 
 #[test]
 fn a_style_without_the_cue_is_silent_for_it() {
-    let mut mixer = mixer(100, true, false);
-    mixer.play(SoundCue::Win).expect("nothing to start");
+    let mut mixer = mixer(&options(100, false));
+    mixer.play(SoundCue::CardFlip).expect("nothing to start");
     let out = render(&mut mixer, SECOND / 4);
     assert!(out.iter().all(|sample| *sample == 0.0));
 }
 
 #[test]
 fn fill_accepts_any_length() {
-    let mut mixer = mixer(100, true, true);
+    let mut mixer = mixer(&options(100, true));
     mixer.play(SoundCue::CardPick).expect("the cue starts");
     let out = render(&mut mixer, BLOCK_FRAMES * 3 + 7);
     assert_eq!(out.len(), BLOCK_FRAMES * 3 + 7);

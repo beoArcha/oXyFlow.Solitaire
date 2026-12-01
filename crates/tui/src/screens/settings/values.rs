@@ -143,6 +143,7 @@ fn value_text_with(
     sound_styles: &[StyleInfo],
     custom: Option<&Palette>,
 ) -> String {
+    let audio = settings.audio_options();
     match field {
         Field::Language => settings.locale.own_name().to_owned(),
         Field::LowVision => switch_text(settings.low_vision),
@@ -168,9 +169,9 @@ fn value_text_with(
         Field::FullScreen => t(full_screen_key(settings.full_screen)).into_owned(),
         Field::WindowSize => t(settings.window_size.label_key()).into_owned(),
         Field::SoundStyle => sound_style_name(sound_styles, &settings.sound_style).to_owned(),
-        Field::Cues => switch_text(settings.cues),
-        Field::Music => switch_text(settings.music),
-        Field::Volume => format!("{}%", settings.volume),
+        Field::Cues => switch_text(audio.effects_enabled()),
+        Field::Music => switch_text(audio.music.enabled),
+        Field::Volume => format!("{}%", audio.master.min(100)),
         Field::Aura
         | Field::TargetMarks
         | Field::GuidePanel

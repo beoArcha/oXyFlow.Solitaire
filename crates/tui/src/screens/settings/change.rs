@@ -149,9 +149,24 @@ pub fn changed_for_facts(
             let ids: Vec<&str> = sound_styles.iter().map(|style| style.id.as_str()).collect();
             next.sound_style = cycle_str(&ids, &settings.sound_style, step);
         }
-        Field::Cues => next.cues = !settings.cues,
-        Field::Music => next.music = !settings.music,
-        Field::Volume => next.volume = volume_step(settings.volume, step),
+        Field::Cues => {
+            let mut audio = settings.audio_options();
+            audio.set_effects_enabled(!audio.effects_enabled());
+            next.cues = audio.effects_enabled();
+            next.audio = audio;
+        }
+        Field::Music => {
+            let mut audio = settings.audio_options();
+            audio.music.enabled = !audio.music.enabled;
+            next.music = audio.music.enabled;
+            next.audio = audio;
+        }
+        Field::Volume => {
+            let mut audio = settings.audio_options();
+            audio.master = volume_step(audio.master, step);
+            next.volume = audio.master;
+            next.audio = audio;
+        }
         Field::Aura
         | Field::TargetMarks
         | Field::GuidePanel

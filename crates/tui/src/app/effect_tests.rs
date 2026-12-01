@@ -141,7 +141,7 @@ fn color_vision_applies_to_the_whole_app_theme() {
 #[test]
 fn applying_settings_saves_them_and_reconfigures_theme_language_and_audio() {
     let mut h = Harness::new();
-    let settings = Settings {
+    let mut settings = Settings {
         locale: Locale::PlPl,
         theme: ThemeId::HighContrast,
         glyph_mode: GlyphMode::Ascii,
@@ -149,6 +149,7 @@ fn applying_settings_saves_them_and_reconfigures_theme_language_and_audio() {
         volume: 30,
         ..Settings::default()
     };
+    settings.audio.master = 30;
     h.app.apply(Effect::Apply(settings.clone()));
     assert_eq!(h.app.settings(), &settings);
     assert_eq!(h.storage.borrow().settings.as_ref(), Some(&settings));
@@ -164,7 +165,7 @@ fn applying_settings_saves_them_and_reconfigures_theme_language_and_audio() {
     assert_eq!(i18n::locale(), Locale::PlPl);
     let configured = h.audio.borrow().configured.clone();
     let last: Option<&AudioSettings> = configured.last();
-    assert!(last.is_some_and(|a| a.volume == 30));
+    assert!(last.is_some_and(|a| a.audio.master == 30));
 }
 
 #[test]
