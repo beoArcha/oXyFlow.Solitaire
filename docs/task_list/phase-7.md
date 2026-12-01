@@ -47,6 +47,7 @@ Order of work: the card style, then the game.
 - **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a cited public-domain rules source)
 - **Priority:** P2. Owner request 2026-11-26 (the FreeCell family has a single game).
 - **Depends on:** P6-05 (the pattern of a new variant), P6-12
+- **Refactor:** runs after O-136, O-137 and O-138.
 - **Files:** `crates/core/src/games/freecell/**` (the rules parameter), `crates/core/src/solver/freecell/**`, the
   variant list of `oxysol-core`, `crates/tui/src/screens/game_select/catalog.rs`, `locales/*/{menu,rules}.toml`,
   `docs/wiki/rules/freecell.md`, `docs/tech/architecture.md` (the games list), tests
@@ -68,6 +69,7 @@ Order of work: the card style, then the game.
 - **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a cited public-domain rules source)
 - **Priority:** P2. Owner request 2026-11-26.
 - **Depends on:** P7-10
+- **Refactor:** runs after O-136, O-137 and O-138.
 - **Files:** as P7-10, plus `crates/tui/src/layout/columns.rs` (eight cells or ten columns), tests
 - **Scope:**
   - **Eight Off:** eight columns of six cards, eight cells of which four start filled, columns built down in suit, only a
@@ -103,6 +105,7 @@ Order of work: the card style, then the game.
 - **Owner:** Medium
 - **Priority:** P2. Follow-up of P6-06 (owner rule 2026-11-25: new solver features go to the next phase).
 - **Depends on:** P6-06, P6-14
+- **Refactor:** runs after O-134, P6-14 and P6-16, and before O-137 and O-138.
 - **Files:** `crates/core/src/solver/{klondike,spider,golf}/**`, `crates/core/src/solver/mod.rs` (the entry with
   options), `crates/tui/src/app/deals.rs`, `crates/tui/src/screens/game_select/**` (the "winnable search is off" note
   goes away for options the solver covers), `crates/core/tests/solver_perf.rs`, `docs/tech/decisions.md` (T-29), tests
@@ -248,6 +251,7 @@ one cheaper to measure and needs no rework later.
 - **Owner:** Medium
 - **Priority:** P2. Solver review 2026-11-25 (item 6, Klondike part).
 - **Depends on:** P6-12
+- **Refactor:** runs after O-134; O-137 and O-138 follow this card.
 - **Files:** `crates/core/src/solver/klondike/{mod,position,steps}.rs` (161, 231, 184; add `heuristic.rs` rather than
   grow `position.rs`), `crates/core/src/solver/mod.rs` (strategy choice), `solver/tests/api.rs`,
   `docs/tech/decisions.md` (T-29), tests
@@ -269,6 +273,7 @@ one cheaper to measure and needs no rework later.
 - **Owner:** Medium
 - **Priority:** P3. Solver review 2026-11-25 (item 7, Golf part).
 - **Depends on:** P6-12
+- **Refactor:** runs before O-138; share rank-group counting with tripeaks in `crates/core/src/solver/face.rs`.
 - **Files:** `crates/core/src/solver/golf/{mod,position,steps}.rs` (69, 117, 65), `crates/core/src/solver/mod.rs`
   (`DEFAULT_GOLF_NODES`), `docs/tech/decisions.md` (T-45), tests
 - **Fix:** a position is dead when the remaining tableau ranks form more contiguous rank groups than chains can still
@@ -301,6 +306,7 @@ one cheaper to measure and needs no rework later.
 - **Owner:** Medium
 - **Priority:** P2. Solver review 2026-11-25 (item 6, Yukon and Pyramid part).
 - **Depends on:** P6-12, P6-14 (same approach)
+- **Refactor:** O-137 and O-138 follow this card.
 - **Files:** `crates/core/src/solver/yukon/{mod,position,steps}.rs` (153, 264, 180; new `heuristic.rs`),
   `crates/core/src/solver/pyramid/{mod,steps}.rs` (99, 137), `crates/core/src/solver/mod.rs`, `solver/tests/api.rs`,
   `docs/tech/decisions.md` (T-29, T-41), tests
@@ -315,6 +321,7 @@ one cheaper to measure and needs no rework later.
 - **Owner:** Medium
 - **Priority:** P3. Solver review 2026-11-25 (item 7, Spider part).
 - **Depends on:** —
+- **Refactor:** runs after O-134 and O-135 (uses the shared `beam` driver instead of a new `spider/beam.rs`).
 - **Files:** `crates/core/src/solver/spider/multi.rs` (306 LOC, already over the warning: move the beam into
   `spider/beam.rs`), `crates/core/src/solver/spider/multi_moves.rs` (178), `solver/tests/api.rs`,
   `docs/tech/decisions.md` (T-29), tests
@@ -928,6 +935,270 @@ GLM-5.3), checked by the orchestrator, agree:
   - The file sizes of AGENTS.md hold (`palette.rs` shrinks from 269 lines; each new file stays far below 300).
   - After merge the owner runs a Codacy analysis: the 24 isolated findings are gone, the 4 single ones are dismissed in
     the UI with the reasons from `.codacy.yml`, and the XML findings of O-128 are unaffected.
+
+## Code quality: Codacy round 2, test helpers and the solver refactor (2026-12-01)
+
+A jscpd measurement at Codacy's 40-token setting finds 5.6% duplicated lines across 646 clones, with at least one
+clone in 314 of 638 files (49%: 178/271 test files and 136/367 production files). Codacy's repository duplication metric
+is that share of files with a clone, and its file complexity is the sum of function complexities — so its F and E grades
+reflect file size and cross-game clones rather than complex functions (maximum production CCN across `games/**` and
+`solver/**` is 19, and zero files or functions break `AGENTS.md` limits). Owner rules stay unchanged: exceptions live
+only in `.codacy.yml`, recurring false positives are isolated into a dedicated file before excluding that exact file,
+single ones are dismissed in the Codacy UI and listed in `.codacy.yml`, and no new dependency is added without owner
+consent.
+
+Order of work:
+
+1. Codacy round 2 and test deduplication (independent of the solver wave): O-130 (xtask temp dirs), O-131 (player site
+   dictionaries) → O-132 (console/priority `unsafe` audit and UI dismissals); O-139 (TUI test support split and
+   `headless` deduplication) → O-140 (TUI scroll-bar test helpers); O-133 → O-141 (core test card, deal and flow
+   helpers).
+2. Solver and engine refactor Wave 1 (before the phase-6/7 solver cards): O-133 (bounded finish DFS and core test card
+   helpers), O-134 (`solver/mod.rs` dispatch, search path/solution helpers and Spider scoring) → O-135
+   (`WeightedBestFirst` and stratified `Beam` in `solver/search/` before P6-17), and O-136 (engine transfer, hint and
+   adjacency helpers before P7-10..P7-12).
+3. Phase-6/7 solver cards: P6-14 → P6-16 → P7-13, P6-15 after P6-14, and P6-17 after O-134 and O-135.
+4. Solver refactor Wave 2 (after P6-14, P6-15, P6-16 and P7-13, and before P7-10/P7-11): O-137 (shared `Foundations`,
+   `is_safe` and `from_piles` loaders) → O-138 (const-generic `Columns`, `Talon`, `covers` table and Klondike/Yukon
+   step builders), then P7-10 → P7-11.
+
+### O-130 — xtask tests: one helper for unique temp directories
+
+- **Owner:** Small
+- **Priority:** P3. Codacy round 2 findings of 2026-12-01 (group C).
+- **Depends on:** none
+- **Files:** `xtask/src/test_support.rs` (new, `#[cfg(test)]`), `xtask/src/main.rs`,
+  `xtask/src/{check_result,fonts,locale_diff,midi,preflight,version_scheme,worktrees}/tests.rs`, `.codacy.yml`
+- **Scope:**
+  - Add one `#[cfg(test)]` helper in `xtask/src/test_support.rs` that creates a unique temporary directory using the
+    process ID, an atomic counter and collision-safe `create_dir` retries, with cleanup after use. No `tempfile`
+    dependency.
+  - Replace all seven direct `std::env::temp_dir()` test paths (`check_result/tests.rs:41`, `fonts/tests.rs:28`,
+    `locale_diff/tests.rs:108`, `midi/tests.rs:191`, `preflight/tests.rs:32`, `version_scheme/tests.rs:70`,
+    `worktrees/tests.rs:35`) with calls to the helper.
+  - Exclude only `xtask/src/test_support.rs` in `.codacy.yml` under `engines.opengrep.exclude_paths`, with a YAML comment
+    in the file's style (rule, exact file, why test-only temp roots are safe, date, revisit condition). Never exclude
+    `xtask/src/**` or a glob.
+  - No behaviour change.
+- **Acceptance:**
+  - `cargo xtask check --quick` passes; xtask test count unchanged.
+  - Concurrent test runs cannot collide on shared fixed names; no direct `temp_dir()` calls remain in the seven listed
+    test modules.
+  - `.codacy.yml` excludes only the exact `xtask/src/test_support.rs` path with its comment; no `tempfile` dependency
+    added.
+
+### O-131 — Player site: dictionaries without a prototype
+
+- **Owner:** Small
+- **Priority:** P3. Codacy round 2 findings of 2026-12-01 (group E).
+- **Depends on:** none
+- **Files:** `docs/site/landing.js`, `docs/site/landing.test.js`
+- **Scope:**
+  - Define `LANGUAGES` and `BY_LANGUAGE_PART` as null-prototype tables (`Object.create(null)`) or guard every external
+    lookup with own-property checks; keep the `Object.prototype.hasOwnProperty.call` guard in `pickLanguage`
+    (`docs/site/landing.js:60`).
+  - Have `render` (`docs/site/landing.js:74-83`) check that `code` is an own key of `LANGUAGES` and fall back to
+    `DEFAULT_LANGUAGE` before reading language data.
+  - Make fake DOM `attrs` null-prototype (`Object.create(null)`) in `docs/site/landing.test.js:33` and add regression
+    tests for `__proto__` and `constructor` inputs to `pickLanguage` and `render`.
+  - No behaviour change for valid locale selection and page links.
+- **Acceptance:**
+  - `node docs/site/landing.test.js` and `cargo xtask check --quick` pass; existing checks remain intact alongside the
+    new regression cases.
+  - Adversarial `__proto__`, `constructor` and unknown-code inputs cannot resolve inherited properties or throw in
+    `pickLanguage` or `render`; normal locale selection and page links continue to work.
+
+### O-132 — Audit the console and priority `unsafe` blocks; record the Codacy dismissals
+
+- **Owner:** Medium
+- **Priority:** P3. Codacy round 2 findings of 2026-12-01 (groups A, B, D and `landing.js`).
+- **Depends on:** O-131 (only the `data.pages[index]` false positive stays in `landing.js`; O-128 already merged)
+- **Files:** `src/console.rs`, `src/console/display.rs`, `src/console/font.rs`, `src/priority/system.rs`, `.codacy.yml`
+- **Scope:**
+  - Audit all 20 `unsafe` blocks across `src/console.rs`, `src/console/display.rs`, `src/console/font.rs` and
+    `src/priority/system.rs`: verify every existing `// SAFETY:` rationale against pointer validity, buffer sizes (such
+    as `GetConsoleProcessList` capacity 2 at `src/console.rs:69`), handle lifetimes, ABI/layout and return-value checks
+    across Windows and Unix `cfg`s; fix any defect or strengthen incomplete rationales. Do not exclude these functional
+    files in `.codacy.yml`.
+  - Record the "dismissed in the UI" entries in `.codacy.yml` for: group A (`xtask/fonts/build_font.py:76-90` Python
+    XML rules despite O-128's pre-parse `<!DOCTYPE`/`<!ENTITY` rejection), group B (each audited FFI block), group D
+    (`std::env::current_exe` at `src/paths.rs:89` and `src/new_window.rs:88`, `std::env::args` at `src/main.rs:32` and
+    `xtask/src/main.rs:43`), and `docs/site/landing.js:90` (`data.pages[index]` bounded `forEach` index over fixed local
+    page paths). The owner dismisses them in the Codacy UI.
+- **Acceptance:**
+  - `cargo xtask check --quick` passes; no behaviour change beyond any safety defect fixed during the audit.
+  - Every `unsafe` block in the four listed files has a verified `// SAFETY:` contract covering pointers, sizes, handles
+    and return values; no functional file is path-excluded in `.codacy.yml`.
+  - `.codacy.yml` records every UI dismissal entry with file, line context, rule/topic and rationale.
+
+### O-133 — Core: deduplicate bounded finish DFS and consolidate core test card helpers
+
+- **Owner:** Small
+- **Priority:** P3. Code quality and solver refactor (Wave 1).
+- **Depends on:** none
+- **Files:** `crates/core/src/lib.rs`, `crates/core/src/test_support.rs` (new, `#[cfg(test)]`),
+  `crates/core/src/games/finish.rs`, `crates/core/src/games/{golf,pyramid,tripeaks}/finish.rs`,
+  `crates/core/src/games/{freecell,golf,klondike,pyramid,spider,tripeaks,yukon}/tests.rs`,
+  `crates/core/src/solver/tests/cards.rs`, `crates/core/src/solver/{freecell,klondike,spider,yukon}/tests.rs`
+- **Scope:**
+  - Add `bounded_finish_dfs` in `crates/core/src/games/finish.rs` and replace the three copied 5,000-node non-stock DFS
+    loops in `games/{golf,pyramid,tripeaks}/finish.rs`, keeping exact move order and `verified_finish`.
+  - Add `crates/core/src/test_support.rs` (`#[cfg(test)]`) with shared `card()`, `cards()` and `normalized()` helpers,
+    removing the 8 copies of `card()`/`cards()` in `games/*/tests.rs` and `solver/tests/cards.rs` and the 4 copies of
+    `normalized()` in `solver/{freecell,klondike,spider,yukon}/tests.rs`.
+  - No behaviour change.
+- **Acceptance:**
+  - `cargo xtask check --quick` passes; core unit-test count unchanged; `forced_finish()` outputs unchanged; 0 lint
+    warnings.
+
+### O-134 — Solver: clean `solver/mod.rs` dispatch, share search helpers and split Spider scoring
+
+- **Owner:** Small
+- **Priority:** P3. Code quality and solver refactor (Wave 1 — before `P6-14`, `P6-17`, `O-115`).
+- **Depends on:** none
+- **Files:** `crates/core/src/solver/mod.rs`, `crates/core/src/solver/search/{mod,best_first}.rs`,
+  `crates/core/src/solver/spider/{steps,multi,multi_moves}.rs`
+- **Scope:**
+  - Extract `solve_model<M: Model>` in `crates/core/src/solver/mod.rs` (`search_deal` CCN 16 → ≤ 9) while keeping static
+    `<M: Model>` dispatch (no `dyn Model` on inner loops).
+  - Expose `search::path_to` and `search::solution` in `crates/core/src/solver/search/mod.rs` and remove the duplicate
+    `path_to_node`, `path_to_history` and `build_solution` copies in `spider/multi.rs` and `spider/multi_moves.rs`.
+  - Split `spider/multi_moves.rs:score_candidate` (CCN 19 → ≤ 8, e.g. `validate_target` and `classify_run_score`) and
+    `spider/steps.rs:score_run` (CCN 14 → ≤ 7).
+  - No behaviour change.
+- **Acceptance:**
+  - `cargo xtask check --quick` passes; identical verdicts and exact node counts on `solver/tests/api.rs` (`WINNABLE`,
+    `UNWINNABLE`) and recorded seeds 0-49; `solver_perf.rs` average time not slower than +5%; split scoring functions
+    at CCN ≤ 8.
+
+### O-135 — Solver: promote `WeightedBestFirst` and stratified `Beam` to `solver/search/`; split `scan_column`
+
+- **Owner:** Medium
+- **Priority:** P3. Code quality and solver refactor (Wave 1 — before `P6-17`).
+- **Depends on:** O-134
+- **Files:** `crates/core/src/solver/search/{mod,weighted_best_first,beam}.rs` (`weighted_best_first.rs` and `beam.rs`
+  new), `crates/core/src/solver/spider/{multi,multi_moves,heuristic,mod}.rs`
+- **Scope:**
+  - Move generic `weighted_best_first` (`WeightedConfig`) and `beam` (`BeamConfig` with a `stratum` key function) from
+    `solver/spider/multi.rs` into `crates/core/src/solver/search/`, keeping static `<M: Model>` dispatch and exact
+    `seen_with_budget` allocation semantics (reserving `limit.saturating_sub(used)` per phase in `multi.rs`).
+  - Remove the duplicate `multi_moves::may_finish` and split `spider/heuristic.rs:scan_column` (CCN 11 → ≤ 6).
+  - No behaviour change.
+- **Acceptance:**
+  - `cargo xtask check --quick` passes; identical Spider 1/2/4 verdicts and exact `WINNABLE` node counts (`SPIDER_2`
+    3579, `SPIDER_4` 12756) and seeds 0-49 vs `T-29`; `solver_perf.rs` Spider average time not slower than +5%;
+    `spider/multi.rs` ≤ 100 LOC.
+
+### O-136 — Core engine: share pile transfer, hint rule scan and rank-adjacency helpers
+
+- **Owner:** Medium
+- **Priority:** P3. Code quality and engine refactor (Wave 1 — before `P7-10..P7-12`).
+- **Depends on:** none
+- **Files:** `crates/core/src/games/mod.rs`, `crates/core/src/games/{freecell,klondike,yukon,spider}/{rules,moves}.rs`,
+  `crates/core/src/games/{golf,tripeaks}/{mod,rules}.rs`
+- **Scope:**
+  - Share `check_pile_transfer`, `split_transfer`, `transfers_from`, `first_matching_hint` and `ranks_adjacent_with` in
+    `crates/core/src/games/mod.rs`.
+  - Split `accepts` in `games/{freecell,klondike,yukon}/rules.rs` (CCN 12/11/10 → ≤ 6) into per-target helpers
+    (`accepts_foundation`, `accepts_tableau`, `accepts_cell`).
+  - No behaviour change.
+- **Acceptance:**
+  - `cargo xtask check --quick` passes (including `flows/*` and `playout.rs`); identical `legal_moves()`, `apply()`
+    errors and `hint()` on seeds 0-49; all `rules.rs` max function CCN ≤ 7.
+
+### O-137 — Solver: share `Foundations`, `is_safe` and `from_piles` loaders
+
+- **Owner:** Medium
+- **Priority:** P3. Code quality and solver refactor (Wave 2 — after `P6-14`, `P6-15`, `P7-13`; before `P7-10`).
+- **Depends on:** O-134, P6-14, P6-15, P7-13
+- **Files:** `crates/core/src/solver/{foundations,face}.rs` (`foundations.rs` new),
+  `crates/core/src/solver/{klondike,freecell,yukon}/{mod,position}.rs`
+- **Scope:**
+  - Extract `Foundations` (`from_piles`, `accepts`, `top`, `slot`, `index_for`, `place`, `lift`, `is_safe_alternating`,
+    `is_safe_by`) in `crates/core/src/solver/foundations.rs` and `load_columns` in `crates/core/src/solver/face.rs`.
+  - Unify `settle_once` column and cell loops across `solver/{klondike,freecell,yukon}`, keeping exact loop order and
+    `is_safe` semantics.
+  - No behaviour change.
+- **Acceptance:**
+  - `cargo xtask check --quick` passes; identical verdicts and exact node counts on the recorded seeds (`T-29`, `T-41`,
+    `P6-14`, `P6-15`, `P7-13`); `size_of::<Position>()` unchanged; `solver_perf.rs` average time not slower than +5%;
+    `from_piles` and `settle_once` CCN ≤ 6.
+
+### O-138 — Solver: const-generic `Columns`, `Talon`, `covers` table and Klondike/Yukon step builders
+
+- **Owner:** Medium
+- **Priority:** P3. Code quality and solver refactor (Wave 2 — after `O-137` and `P6-16`; before `P7-10..P7-11`).
+- **Depends on:** O-137, P6-14, P6-15, P6-16, P7-13
+- **Files:** `crates/core/src/solver/board.rs` (new),
+  `crates/core/src/solver/{klondike,yukon,freecell}/{mod,position,steps}.rs`,
+  `crates/core/src/solver/{pyramid,tripeaks}/position.rs`
+- **Scope:**
+  - Extract const-generic `Columns<const COLS: usize, const CAP: usize>` and `Talon<const CAP: usize>` into
+    `crates/core/src/solver/board.rs`, keeping per-game capacities (`20` Klondike, `24` FreeCell, `52` Yukon) so
+    `Position` byte size does not grow.
+  - Share Klondike/Yukon step builders (`direct`, `placements`, `retreats`) and the `pyramid`/`tripeaks` `covers` table
+    generator.
+  - No behaviour change.
+- **Acceptance:**
+  - `cargo xtask check --quick` passes; identical verdicts and exact node counts across all variants and options on the
+    recorded seeds; `size_of::<Position>()` unchanged (asserted in tests); `solver_perf.rs` average time not slower than
+    +5%; every `solver/*` file sum-CCN ≤ 30, max function CCN ≤ 8, cross-module duplication < 15%.
+
+### O-139 — TUI test support: split the file and remove the copy in `headless`
+
+- **Owner:** Medium
+- **Priority:** P3. Code quality and test deduplication (2026-12-01).
+- **Depends on:** none
+- **Files:** `crates/tui/src/lib.rs`, `crates/tui/src/test_support/mod.rs` (replacing `crates/tui/src/test_support.rs`
+  with focused submodules), `crates/tui/src/headless/mod.rs`, shared doubles module under
+  `#[cfg(any(test, feature = "dev"))]`
+- **Scope:**
+  - Split `crates/tui/src/test_support.rs` (584 raw lines) into focused submodules under `crates/tui/src/test_support/`,
+    each below 300 lines, with `test_support/mod.rs` re-exporting all existing public test helpers so caller paths stay
+    unchanged.
+  - Extract the duplicated doubles shared with `crates/tui/src/headless/mod.rs` (`SharedStorage`/`SharedMemoryStorage`,
+    recording clipboard wrapper, `sound_styles`/`default_sound_styles`) into one module compiled under
+    `#[cfg(any(test, feature = "dev"))]` (respecting that `headless` is under feature `dev` and `test_support` under
+    `cfg(test)`).
+  - No behaviour change.
+- **Acceptance:**
+  - `cargo xtask check --quick` passes (both default tests and `--features dev`); TUI test count unchanged.
+  - Every new or modified file in `test_support/` and `headless/` is under 300 lines; the 47-line clone pair between
+    `test_support` and `headless/mod.rs` is removed; 0 lint warnings.
+
+### O-140 — TUI tests: shared scroll-bar test helpers
+
+- **Owner:** Small
+- **Priority:** P3. Code quality and test deduplication (2026-12-01).
+- **Depends on:** O-139
+- **Files:** `crates/tui/src/test_support/**` (scroll-bar helper submodule),
+  `crates/tui/src/screens/game_select/fold_scroll_tests.rs`, `crates/tui/src/screens/settings/tests/scrollbar.rs`
+- **Scope:**
+  - Extract one shared scroll-bar test helper set (`bar_x`, `bar_column`, wheel dispatch, focused-row lookup and harness
+    setup) into `crates/tui/src/test_support/` and use it in both `fold_scroll_tests.rs` and `settings/tests/scrollbar.rs`,
+    removing the 72-line clone pair.
+  - No behaviour change.
+- **Acceptance:**
+  - `cargo xtask check --quick` passes; TUI test count unchanged; no duplicated `bar_x`/`bar_column` helpers remain
+    between the two modules; 0 lint warnings.
+
+### O-141 — Core tests: shared deal and flow helpers
+
+- **Owner:** Small
+- **Priority:** P3. Code quality and test deduplication (2026-12-01).
+- **Depends on:** O-133
+- **Files:** `crates/core/src/test_support.rs`, `crates/core/src/games/{klondike,spider,golf,tripeaks}/tests/deal.rs`,
+  `crates/core/tests/flows/common.rs`, `crates/core/tests/flows/{golf,tripeaks}.rs`
+- **Scope:**
+  - Add shared deal-check helpers (pile-order/length assertions, unique deck checks, seed determinism checks) to
+    `crates/core/src/test_support.rs` (from O-133) and call them from `games/{klondike,spider}/tests/deal.rs` and
+    `games/{golf,tripeaks}/tests/deal.rs`.
+  - Move the duplicated `pile_len`, `waste_top` and stock/restore checks from `crates/core/tests/flows/golf.rs` and
+    `crates/core/tests/flows/tripeaks.rs` into the existing `crates/core/tests/flows/common.rs`.
+  - No behaviour change.
+- **Acceptance:**
+  - `cargo xtask check --quick` passes; core unit-test and integration-test counts unchanged; the listed deal and flow
+    clone pairs are removed; 0 lint warnings.
 
 ## Done before the 2026-11 replan
 
