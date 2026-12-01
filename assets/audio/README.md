@@ -148,7 +148,10 @@ note does not change its pitch, so a noise program is the usual way to write dru
 its own generator seed, and the same note always renders the same samples.
 
 `cutoff` low-passes the waveform before the envelope: a high `cutoff` only tames the highest frequencies, a low
-`cutoff` leaves a dull thud. A noise program with a moderate `cutoff` sounds like a snare, with a high `cutoff`
+`cutoff` leaves a dull thud. The corner is an approximation of the -3 dB point: it is accurate well below the
+Nyquist rate (half the sample rate) and becomes coarse above roughly a quarter of the sample rate, where the
+filter rounds toward a pass-through; the key is capped at 20000 Hz, which keeps the corner usable at every
+ordinary output rate. A noise program with a moderate `cutoff` sounds like a snare, with a high `cutoff`
 like a hi-hat, and a short noise note with a low `cutoff` like a muffled crackle. Without the key the waveform
 passes through unfiltered, and a program that uses neither key sounds exactly as before.
 

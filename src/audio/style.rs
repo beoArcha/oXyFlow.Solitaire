@@ -66,8 +66,9 @@ pub enum Waveform {
     Noise,
 }
 
-/// The timbre of one MIDI program. Times are in seconds, `sustain` and `gain` are `0..=1`, `cutoff` is
-/// in hertz and `None` leaves the waveform unfiltered.
+/// The timbre of one MIDI program. Times are in seconds, `sustain` and `gain` are `0..=1`, `cutoff`
+/// is in hertz with `None` leaving the waveform unfiltered. The `cutoff` corner is accurate well
+/// below the Nyquist rate and approximate above roughly a quarter of the sample rate.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Timbre {

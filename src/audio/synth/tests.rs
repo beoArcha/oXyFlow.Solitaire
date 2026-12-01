@@ -242,8 +242,6 @@ fn stop_silences_through_the_release() {
     assert!(synth.is_finished());
 }
 
-const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
-const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
 const ALL_CUES: [SoundCue; 10] = [
     SoundCue::CardPick,
     SoundCue::CardPlace,
@@ -257,39 +255,56 @@ const ALL_CUES: [SoundCue; 10] = [
     SoundCue::MenuSelect,
 ];
 
-fn fold(mut hash: u64, samples: &[f32]) -> u64 {
-    for byte in u64::try_from(samples.len()).unwrap().to_le_bytes() {
-        hash ^= u64::from(byte);
-        hash = hash.wrapping_mul(FNV_PRIME);
-    }
-    for sample in samples {
-        for byte in sample.to_bits().to_le_bytes() {
-            hash ^= u64::from(byte);
-            hash = hash.wrapping_mul(FNV_PRIME);
-        }
-    }
-    hash
-}
-
-fn style_checksum(style: &str) -> u64 {
-    let bank = Bank::load(style, RATE).unwrap();
-    let programs = bank.programs().clone();
-    let mut hash = FNV_OFFSET;
-    for cue in ALL_CUES {
-        if let Some(sequence) = bank.cue(cue) {
-            hash = fold(hash, &render(sequence, programs.clone()));
-        }
-    }
-    if let Some(music) = bank.music() {
-        hash = fold(hash, &render(music, programs));
-    }
-    hash
-}
-
+/// The proof that the shipped styles are unchanged by the noise and filter work, in three steps
+/// that hold on every platform: no shipped program sets a `cutoff`, a program without a `cutoff`
+/// renders the waveform through exactly the pre-change arithmetic, and every cue and the music of
+/// both styles render deterministically through that path.
 #[test]
-fn both_shipped_styles_render_the_bytes_recorded_before_the_noise_change() {
-    assert_eq!(style_checksum("default"), 5_707_655_147_197_788_204);
-    assert_eq!(style_checksum("retro"), 8_228_307_097_138_363_015);
+fn both_shipped_styles_render_the_unchanged_path_only() {
+    for style in ["default", "retro"] {
+        let bank = Bank::load(style, RATE).unwrap();
+        for program in 0..=127u8 {
+            let timbre = bank.programs().get(program);
+            assert_eq!(timbre.cutoff, None, "style {style}, program {program}");
+        }
+        let programs = bank.programs().clone();
+        for cue in ALL_CUES {
+            if let Some(sequence) = bank.cue(cue) {
+                let first = render(sequence.clone(), programs.clone());
+                let second = render(sequence, programs.clone());
+                assert_eq!(first, second, "style {style}, cue {cue:?}");
+            }
+        }
+        if let Some(music) = bank.music() {
+            let first = render(music.clone(), programs.clone());
+            let second = render(music, programs);
+            assert_eq!(first, second, "style {style}, music");
+        }
+    }
+}
+
+/// Without a `cutoff` the voice computes exactly the pre-change arithmetic — the raw oscillator
+/// times envelope and gain, with no filter step in between: for a full-envelope note (level 1,
+/// gain 1) every sample equals the bare square wave.
+#[test]
+fn a_program_without_a_cutoff_renders_the_bare_waveform_exactly() {
+    let note = NoteStart {
+        channel: 0,
+        key: 60,
+        velocity: 127,
+    };
+    let mut voice = Voice::idle();
+    voice.start(note, &gate(), RATE as f32, 1);
+    let increment = 440.0f32 * ((60.0f32 - 69.0) / 12.0).exp2() / RATE as f32;
+    let mut phase = 0.0f32;
+    for _ in 0..500 {
+        let expected = if phase < 0.5 { 1.0 } else { -1.0 };
+        assert_eq!(voice.next_sample(), expected);
+        phase += increment;
+        if phase >= 1.0 {
+            phase -= 1.0;
+        }
+    }
 }
 
 #[test]

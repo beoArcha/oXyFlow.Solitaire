@@ -86,7 +86,7 @@ impl Voice {
             filter_on: timbre.cutoff.is_some(),
             filter_alpha: timbre
                 .cutoff
-                .map_or(0.0, |cutoff| 1.0 - (-TAU * cutoff / sample_rate).exp()),
+                .map_or(0.0, |cutoff| low_pass_alpha(cutoff, sample_rate)),
             filtered: 0.0,
             level: 0.0,
             gain: timbre.gain * f32::from(note.velocity) / MAX_VELOCITY,
@@ -190,6 +190,14 @@ fn frequency(key: u8) -> f32 {
 /// share a generator state.
 fn noise_seed(order: u64) -> u32 {
     (order as u32).wrapping_mul(2_166_136_261).wrapping_add(1)
+}
+
+/// The one-pole coefficient of a `cutoff` at `sample_rate`. It approximates the -3 dB corner of an
+/// ideal low-pass: accurate well below the Nyquist rate, and above roughly a quarter of the sample
+/// rate it rounds toward a pass-through. The style schema caps `cutoff` at 20000 Hz, which keeps
+/// the corner usable at every ordinary output rate.
+fn low_pass_alpha(cutoff: f32, sample_rate: f32) -> f32 {
+    1.0 - (-TAU * cutoff / sample_rate).exp()
 }
 
 /// One step of a 32-bit linear congruential generator (the Numerical Recipes constants), mapped

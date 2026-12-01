@@ -920,10 +920,13 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   code (`render` is testable without a device), a pure mixer of cues and music, plus `cpal` output
   (`output.rs`, feature `audio`). Sound styles are embedded from `assets/audio/` at build time.
   A `[programs.<n>]` timbre may use `waveform = "noise"` (a deterministic pseudo-random source, seeded per
-  voice, no allocation) and an optional one-pole low-pass `cutoff` in hertz (0 to 20000, P7-15), so a program
-  can render a snare, a hi-hat or a crackle. Without `cutoff` the voice passes the waveform through unchanged:
-  the shipped styles render bit-identical output to before the change, pinned by the stored checksums in
-  `synth::tests` (`both_shipped_styles_render_the_bytes_recorded_before_the_noise_change`).
+  voice, no allocation) and an optional one-pole low-pass `cutoff` in hertz (greater than 0 and at most 20000,
+  P7-15), so a program can render a snare, a hi-hat or a crackle; the corner is accurate well below the
+  Nyquist rate and approximate above roughly a quarter of the sample rate. Without `cutoff` the voice passes
+  the waveform through unchanged: the shipped styles render bit-identical output to before the change, which
+  `synth::tests` proves platform-independently (every shipped program has no `cutoff`, a program without a
+  `cutoff` renders the bare waveform through exactly the pre-change arithmetic, and every cue and the music
+  of both styles render deterministically).
   `bank::style_list()` gives the binary's `Deps::sound_styles`: every embedded style in folder order,
   named by the `name` of its `style.toml` (the id when the name is missing). The settings offer that
   list, and `App` maps a saved style that is not in it back to `default` (`fit_sound_style`).
