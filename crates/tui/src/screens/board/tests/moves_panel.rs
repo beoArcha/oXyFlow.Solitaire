@@ -199,10 +199,11 @@ fn enter_on_an_inactive_entry_says_so_and_enter_on_an_active_one_runs_it() {
         h.press(KeyCode::Down);
     }
     assert_eq!(board(&h).panel_focus, Some(4));
-    assert!(!active(&h, Action::Back) || entries(&h)[4].action == Action::Hint);
-    h.press(KeyCode::Down);
-    h.press(KeyCode::Down);
-    assert_eq!(entries(&h)[6].action, Action::Redo);
+    assert!(!active(&h, Action::Back));
+    for _ in 0..3 {
+        h.press(KeyCode::Down);
+    }
+    assert_eq!(entries(&h)[7].action, Action::Redo);
     h.press(KeyCode::Enter);
     assert_eq!(status(&h), Some("board.status.not_possible"));
     assert_eq!(moves_made(&h), 1);
