@@ -40,3 +40,10 @@ engines:
 # Workflow files are not path-excluded: a reusable workflow still needs the caller job to grant
 # the `id-token` write permission, and excluding workflow files would silence the workflow-injection rules,
 # which have real value there.
+
+# Dismissed in the UI (2026-12-01, O-131): rule "Variable Assigned to Object Injection Sink"
+# (eslint-plugin-security detect-object-injection) on docs/site/landing.js.
+# - docs/site/landing.js:80 — `var data = LANGUAGES[language];`. `LANGUAGES` is a null-prototype
+#   object and `language` is checked with `Object.prototype.hasOwnProperty.call(LANGUAGES, code)`
+#   (falling back to the default language) on the line before, so no inherited or unknown key can be
+#   read. Revisit if the lookup or the guard changes. O-132 records the other landing.js entry.

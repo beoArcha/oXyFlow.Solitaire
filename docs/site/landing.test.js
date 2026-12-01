@@ -14,6 +14,8 @@ assert.equal(pickLanguage(['uk_UA']), 'uk');
 assert.equal(pickLanguage(['ja', 'zh-CN']), 'en');
 assert.equal(pickLanguage([]), 'en');
 assert.equal(pickLanguage(undefined), 'en');
+assert.equal(pickLanguage(['__proto__']), 'en');
+assert.equal(pickLanguage(['constructor']), 'en');
 
 assert.deepEqual(browserLanguages({ languages: ['pl-PL', 'en'], language: 'en' }), ['pl-PL', 'en']);
 assert.deepEqual(browserLanguages({ language: 'fr-FR' }), ['fr-FR']);
@@ -30,7 +32,7 @@ for (const code of codes) {
 
 function fakeElement(tag) {
   const element = {
-    tag, children: [], attrs: {}, classes: new Set(), href: '', lang: '', className: '', textContent: '',
+    tag, children: [], attrs: Object.create(null), classes: new Set(), href: '', lang: '', className: '', textContent: '',
     get firstChild() { return this.children[0] || null; },
     appendChild(child) { this.children.push(child); },
     removeChild(child) { this.children.splice(this.children.indexOf(child), 1); },
@@ -61,5 +63,12 @@ assert.ok(centre.children[0].textContent.startsWith('Pasjans w terminalu'));
 assert.equal(centre.children[1].children[0].children[0].href, 'pl/index.html');
 assert.ok(flags[1].classes.has('lp-current') && flags[1].attrs['aria-current'] === 'true');
 assert.ok(!flags[0].classes.has('lp-current') && flags[0].attrs['aria-current'] === undefined);
+
+for (const code of ['__proto__', 'constructor', 'unknown']) {
+  render(fakeDoc, code);
+  assert.equal(centre.children[0].textContent, LANGUAGES.en.description);
+  assert.equal(centre.children[0].lang, 'en');
+  assert.equal(centre.children[1].children[0].children[0].href, 'en/index.html');
+}
 
 console.log('landing.js: all checks passed');
