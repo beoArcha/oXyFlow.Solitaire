@@ -34,7 +34,7 @@ use self::view::{
 use super::focus::step;
 use super::{Effect, ViewCtx};
 use crate::action::Action;
-use crate::app::Screen;
+use crate::app::{Modal, Screen};
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::widgets::footer::{self, FooterMap, KeyHint};
 use crate::widgets::scrollbar::{self, Metrics};
@@ -64,7 +64,7 @@ fn change_field(field: Option<Field>, step: Step, ctx: &ViewCtx<'_>) -> Effect {
     let Some(field) = field else {
         return Effect::None;
     };
-    if is_unavailable_field(field, ctx) {
+    if field.is_action() || is_unavailable_field(field, ctx) {
         return Effect::None;
     }
     let settings = changed_for_facts(
@@ -79,6 +79,16 @@ fn change_field(field: Option<Field>, step: Step, ctx: &ViewCtx<'_>) -> Effect {
         Effect::Preview(settings)
     } else {
         Effect::Apply(settings)
+    }
+}
+
+fn activate_field(field: Option<Field>, ctx: &ViewCtx<'_>) -> Effect {
+    match field {
+        Some(Field::ClearHistory) => Effect::Open(Modal::confirm(
+            "settings.confirm.clear_history",
+            Effect::ClearHistory,
+        )),
+        _ => change_field(field, Step::Next, ctx),
     }
 }
 
@@ -136,9 +146,8 @@ impl SettingsScreen {
         match action {
             Some(Action::Back) => Effect::Goto(Screen::MainMenu),
             Some(Action::Left) => change_field(self.focused_field(), Step::Previous, ctx),
-            Some(Action::Right) | Some(Action::Select) => {
-                change_field(self.focused_field(), Step::Next, ctx)
-            }
+            Some(Action::Right) => change_field(self.focused_field(), Step::Next, ctx),
+            Some(Action::Select) => activate_field(self.focused_field(), ctx),
             Some(Action::FocusNext) | Some(Action::ZoomIn) => {
                 self.switch_tab(self.tab.next());
                 Effect::None
@@ -214,7 +223,7 @@ impl SettingsScreen {
             }
         }
         match self.rows.iter().find(|(_, area)| contains(*area, cell)) {
-            Some((index, _)) => self.step_row(*index, Step::Next, ctx),
+            Some((index, _)) => self.activate_row(*index, ctx),
             None => Effect::None,
         }
     }
@@ -229,6 +238,12 @@ impl SettingsScreen {
         self.focus[self.tab.index()] = index;
         let field = self.active_fields().get(index).copied();
         change_field(field, step, ctx)
+    }
+
+    fn activate_row(&mut self, index: usize, ctx: &ViewCtx<'_>) -> Effect {
+        self.focus[self.tab.index()] = index;
+        let field = self.active_fields().get(index).copied();
+        activate_field(field, ctx)
     }
 
     /// Draws the title, the tab bar, the active tab's rows, the preview pane (or hidden note), the

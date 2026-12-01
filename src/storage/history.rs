@@ -86,7 +86,7 @@ pub(super) fn read_all(conn: &Connection) -> Result<Vec<GameRecord>, Fault> {
         "SELECT id, variant, seed, started_at, finished_at, outcome, elapsed_ms, moves, undo_allowed,
                 proof, restarts, manual_moves, quick_moves, finish_moves, failed_quick, quick_streak,
                 options
-         FROM games ORDER BY id",
+         FROM games WHERE is_deleted = 0 ORDER BY id",
     )?;
     let rows = statement.query_map([], RawRow::read)?;
     let mut records = Vec::new();

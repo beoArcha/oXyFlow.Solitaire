@@ -66,7 +66,7 @@ const POPULAR_FIELDS: [Field; 8] = [
     Field::AutoFinish,
 ];
 
-const GAMEPLAY_FIELDS: [Field; 12] = [
+const GAMEPLAY_FIELDS: [Field; 13] = [
     Field::Language,
     Field::Aura,
     Field::TargetMarks,
@@ -79,6 +79,7 @@ const GAMEPLAY_FIELDS: [Field; 12] = [
     Field::SpiderDeal,
     Field::GolfWrap,
     Field::GolfKingStops,
+    Field::ClearHistory,
 ];
 
 impl Tab {

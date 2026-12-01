@@ -48,6 +48,9 @@ pub(super) const MIGRATIONS: &[&str] = &[
     "
     ALTER TABLE games ADD COLUMN options TEXT NOT NULL DEFAULT '{}';
 ",
+    "
+    ALTER TABLE games ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0;
+",
 ];
 
 /// The schema version this build writes.
