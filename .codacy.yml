@@ -33,10 +33,10 @@ engines:
 #   status line. `Token` is the semantic colour-slot enum of the theme, not a credential.
 # - crates/tui/src/card_style/manifest.rs:139 — `Token::from_name(name)` in the card-style
 #   manifest reader. `Token` is the semantic colour-slot enum of the theme, not a credential.
-# - .github/workflows/site.yml:19 — `id-token: write`, the OIDC permission the GitHub Pages
+# - .github/workflows/site.yml:19 — the `id-token` write permission, the OIDC permission the GitHub Pages
 #   deployment requires. A workflow permission, not a secret.
-# - .github/workflows/release.yml:138 — `id-token: write`, the OIDC permission build attestations
+# - .github/workflows/release.yml:138 — the `id-token` write permission, the OIDC permission build attestations
 #   require. A workflow permission, not a secret.
 # Workflow files are not path-excluded: a reusable workflow still needs the caller job to grant
-# `id-token: write`, and excluding workflow files would silence the workflow-injection rules,
+# the `id-token` write permission, and excluding workflow files would silence the workflow-injection rules,
 # which have real value there.
