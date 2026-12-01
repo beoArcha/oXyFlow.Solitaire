@@ -586,6 +586,349 @@ the renderer into the dev feature and make `xtask` use it and `Headless`. Nothin
   - Running the pack twice gives identical SVG files.
   - The README lists every scenario and what it shows.
 
+## Sound: music genres, channels and win celebrations
+
+Owner request 2026-12-01, analysed by Kimi K3.1 Pro and confirmed with the owner the same day. These cards are not exit
+criteria of phase 7; they run alongside the cards above. Every card carries its tests, its `architecture.md` contract
+update and its locale keys in every offered locale; every new control works by keyboard and by mouse, and sound,
+colour and motion are never the only carrier of information.
+
+Terms used by every card:
+
+- **Sound style** stays what it is today (`assets/audio/<style>/style.toml`): the timbres and the cue files. A **music
+  genre** is a new, separate axis: jazz, pop, electro, calm, retro. "Music style" is not used anywhere.
+- **Channels:** a **master** level and five channels, each with its own on/off switch and level: **music**, **game
+  effects** (card and board cues), **win effects**, **menu effects** (menu and Settings navigation). Decision **T-54**
+  (assigned to P7-14) records this model.
+- **Celebration:** one of seven win variants, fireworks 1-3, drum roll 1-2, trumpets 1-2; one id ties the animation and
+  its own win sound.
+- The sound is chiptune by design (T-17 stays: no SoundFont); P7-15 adds a noise source for drums and crackle.
+
+Order of work:
+
+1. Engine: P7-14 (channels) → P7-17 (catalog and playlist); P7-15 (noise) and P7-16 (score compiler) at any time.
+2. Settings: P7-18 after P7-14 and P7-17. Menu sounds: P7-19 after P7-14 and P7-16.
+3. Win: P7-20 after P7-14 → P7-21 after P7-20 and P7-18 → P7-22 (sounds) and P7-23, P7-24 (animations).
+4. Music pieces P7-25 to P7-34 after P7-16 and P7-17, one PR per piece, in any order.
+
+### P7-14 — Audio channels: master plus music, game, win and menu effects
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-01.
+- **Depends on:** —
+- **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/settings.rs`, `crates/tui/src/app/**` (where audio settings are
+  applied), `crates/tui/src/screens/settings/**` (the existing four rows only), `src/audio/{mod,mixer}.rs`,
+  `src/audio/mixer/tests.rs`, `locales/*/settings.toml`, `docs/tech/architecture.md` (`AudioSettings`, `SoundCue`),
+  `docs/tech/decisions.md` (T-54), tests
+- **Scope:**
+  - `AudioSettings` and the persisted `Settings` get one nested audio part: `master: u8` and `music`, `game`, `win`,
+    `menu`, each `{ enabled: bool, level: u8 }` (0-100). Every `SoundCue` belongs to exactly one effects channel:
+    `MenuMove` and `MenuSelect` to menu, `Win` to win, the rest to game.
+  - The mixer applies the channel level, then master, then the existing soft clip. Turning a channel off stops only
+    that channel; the fixed music trim stays. A new `Audio` operation stops the sound of one channel now (used by
+    P7-21 to silence a playing win sound).
+  - Old settings read without loss (`#[serde(default)]`, no SQLite migration): `volume` becomes master, `cues` sets
+    game, win and menu, `music` sets music; new levels default to 100 so the loudness does not change.
+  - The Settings rows keep working: Volume edits master, Sound cues switches the three effects channels. The full
+    controls come in P7-18.
+  - T-54 in `decisions.md` records: the master plus five-channel model, the genre axis next to the sound style, the
+    celebration ids, the separate entertainment RNG (P7-17, P7-20) and that T-17 (no SoundFont) stays.
+- **Acceptance:** mixer tests for every channel level, master, clamping and "off stops only its channel"; settings tests
+  that an old JSON reads into the same audible result; `NullAudio` accepts every new operation; no allocation in
+  `Mixer::fill` (as today).
+
+### P7-15 — Synth: a noise source with a simple filter
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-01 (drums, fireworks crackle).
+- **Depends on:** —
+- **Files:** `src/audio/synth.rs`, `src/audio/synth/voice.rs`, `src/audio/synth/tests.rs`, `src/audio/style.rs`
+  (the `waveform` values of `[programs.<n>]`), `src/audio/style/tests.rs`, `assets/audio/README.md`,
+  `docs/tech/architecture.md`
+- **Scope:** a `noise` waveform (deterministic pseudo-random generator, seeded per voice, no allocation) and an optional
+  one-pole low-pass `cutoff` per program in `style.toml`, so a program can sound like a snare, a hi-hat or a crackle.
+  Existing programs sound exactly as before (no `cutoff` = no filter).
+- **Acceptance:** `render` stays deterministic (same input, same samples); tests for the noise range, the filter on a
+  known signal and that both shipped styles render byte-identical output to before; the README documents both keys.
+
+### P7-16 — Score compiler: several channels, velocity and a dynamics envelope
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-01; the music pieces and the win sounds need it.
+- **Depends on:** —
+- **Files:** `xtask/src/midi/{mod,parse,write}.rs`, `xtask/src/midi/tests.rs`, `assets/audio/README.md`
+- **Scope:** the text score format of `assets/audio/*/scores/*.txt` gains, compatibly:
+  - **parts:** several named parts, each with its own program and MIDI channel, played together (a melody, a bass, a
+    drum part on the noise program of P7-15), written as format 1 or merged format 0;
+  - **velocity** per note or per bar, and **dynamics marks** (`pp` … `ff`, crescendo and diminuendo over a span), so a
+    win sound can start quietly, swell and fade out;
+  - every existing score compiles to the same bytes as before;
+  - `cargo xtask midi` also compiles the shared folders `assets/audio/music/` and `assets/audio/win/`.
+  If O-129 has landed, the error constructor lives in `xtask/src/midi/error.rs`; this card uses it and adds no
+  `token:` field literal elsewhere.
+- **Acceptance:** tests: every existing score gives identical `.mid` bytes; a two-part score with velocity and a
+  crescendo gives the expected events; a syntax error names the line and the word; the README documents the syntax
+  with one short example.
+
+### P7-17 — Music catalog by genre and a random playlist
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-01.
+- **Depends on:** P7-14
+- **Files:** `assets/audio/music.toml` (new), `assets/audio/music/**` (new; the two old loops move here),
+  `assets/audio/{default,retro}/{style.toml,music.mid,scores/music.txt}` (the `[music]` table and the loops leave),
+  `build.rs`, `src/audio/{bank,style,mixer,mod}.rs` and their tests, `crates/tui/src/audio.rs`,
+  `crates/tui/src/settings.rs`, `crates/tui/src/app/deps.rs`, `src/main.rs` (the seed), `locales/*/audio.toml` (the
+  genre names), `docs/tech/architecture.md`
+- **Scope:**
+  - `assets/audio/music.toml` lists every piece: `id`, `file`, exactly one `genre` from a fixed list (`jazz`, `pop`,
+    `electro`, `calm`, `retro`) with locale keys for the names. A piece plays with the timbres of the selected sound
+    style. The two existing `music.mid` loops move to `assets/audio/music/` (with their scores) and become catalog
+    pieces: the Default loop in `calm`, the Retro loop in `retro`.
+  - `build.rs` embeds `assets/audio/music/*.mid` and treats `music/` and `win/` (P7-20) as shared folders, never as
+    sound styles in the style list.
+  - Settings: the set of allowed genres (all by default; an empty set means no music) and where music plays: **in a
+    game only** (default, as the current Settings text says) or **everywhere**.
+  - The mixer holds the playlist of the allowed pieces, built outside the audio callback when settings change; when a
+    piece ends it picks the next at random, never the same piece twice in a row while two or more are allowed.
+  - The random choice uses its own injected seed, separate from the deal seeds, so music never changes which deals are
+    dealt.
+  - The build checks the catalog: unique ids, known genres, existing files that parse as MIDI.
+- **Acceptance:** tests with a fixed seed: the exact order of pieces, no immediate repeat, one allowed piece repeats,
+  none allowed gives silence; genre and place changes apply at once; a broken catalog fails the build with the entry
+  named; no allocation in `Mixer::fill`.
+
+### P7-18 — Settings: a Sound tab with sliders, a typed value and every switch
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-01.
+- **Depends on:** P7-14, P7-17
+- **Files:** `crates/tui/src/screens/settings/**`, `crates/tui/src/widgets/**` (a slider widget, new),
+  `crates/tui/src/settings.rs`, `crates/tui/src/app/**`, `locales/*/settings.toml`, `locales/*/help.toml`, tests
+- **Scope:**
+  - A new **Sound** tab; the audio rows leave the Audio & Visual tab. Rows: sound style; master; for music, game,
+    win and menu effects each an on/off switch and a level; the allowed genres (one switch per genre); where music
+    plays; the allowed celebration families (fireworks, drum roll, trumpets, at least one stays on); the win animation
+    on/off; reduced motion.
+  - **Slider widget** (reused by P7-21): a track with the percentage, steps of **5%**, Left/Right, Home/End for 0 and
+    100, mouse click and drag on the track; focus visible without colour; ASCII fallback.
+  - **Typed value:** next to each Settings slider a field takes a number from 0 to 100 (keyboard entry, Enter applies,
+    Esc cancels, invalid input is refused with a visible message, not clamped silently). The win screen has the slider
+    only (P7-21).
+  - Unavailable audio keeps every row visible with the existing reason.
+- **Acceptance:** tests for every row by keyboard and by mouse, the 5% steps and the bounds, typed values 0, 100, out of
+  range and non-numeric, persistence after restart, and that every offered locale fits at 100 × 30.
+
+### P7-19 — Menu sounds: five new cues per sound style
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-01.
+- **Depends on:** P7-14, P7-16
+- **Files:** `assets/audio/{default,retro}/scores/*.txt` and `*.mid` (the new cues), `assets/audio/{default,retro}/
+  style.toml`, `crates/tui/src/audio.rs` (`SoundCue`), the screens that emit them (`crates/tui/src/screens/**`,
+  `crates/tui/src/widgets/overlay/**`), `src/audio/bank.rs`, `assets/audio/README.md`, tests
+- **Scope:** five new menu cues, all on the menu channel: **open** (a menu, a modal or a tab), **back** (close, Esc),
+  **toggle** (a switch changes), **step** (a slider or a value changes), **unavailable** (an inert row or a disabled
+  action). One original short score per cue and per sound style: 10 new MIDI files. Soft and short (under 0.3 s), never
+  louder than `menu_select`.
+- **Acceptance:** both styles map all twelve menu and game cues and load; tests that each new cue is emitted by its
+  action and plays on the menu channel only; every cue has a visible counterpart (sound is never the only feedback).
+
+### P7-20 — Win celebrations: seven ids and a random choice
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-01.
+- **Depends on:** P7-14
+- **Files:** `crates/tui/src/celebration/**` (new), `crates/tui/src/app/**`, `crates/tui/src/app/modal.rs`,
+  `crates/tui/src/widgets/overlay/win.rs`, `crates/tui/src/audio.rs`, `src/audio/{bank,style}.rs`,
+  `assets/audio/win/` (new, shared by both styles), `build.rs`, `docs/tech/architecture.md`, tests
+- **Scope:**
+  - `CelebrationId`: `Fireworks1..3`, `DrumRoll1..2`, `Trumpets1..2`. A registry maps each id to its frames, its
+    caption key and its win sound. The seven win sounds are **shared** by both sound styles (`assets/audio/win/*.mid`)
+    and play with the timbres of the selected style.
+  - On a win `App` picks an id at random from the allowed families (P7-18 setting), never the same id twice in a row,
+    with its own injected seed (not the deal seed); audio availability never changes the choice.
+  - This card wires one variant end to end with a static frame and a placeholder sound; P7-21 animates, P7-22 to P7-24
+    add the content.
+- **Acceptance:** tests with a fixed seed: the exact sequence of ids, no immediate repeat, only allowed families; the win
+  sound plays on the win channel; game effects never trigger it.
+
+### P7-21 — Win screen: the animation, Skip and the win-sound controls
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-01.
+- **Depends on:** P7-20, P7-18 (the slider widget)
+- **Files:** `crates/tui/src/celebration/**`, `crates/tui/src/app/**`, `crates/tui/src/widgets/overlay/**`,
+  `crates/tui/src/input/table.rs`, `crates/tui/src/action.rs`, `locales/*/{common,help}.toml`, tests
+- **Scope:**
+  - The celebration plays as short text frames on the existing 200 ms tick with the injected clock, then the win
+    dialog shows its buttons as today. The "You won" text stays visible throughout. **Skip** (a button and Esc) ends
+    the animation and stops the win sound.
+  - **Reduced motion** or animation off: the final static frame at once; the sound follows only its own switches.
+  - **Win-sound controls on the win screen**, each a button with a key shown in the help and the footer:
+    - mute the win sound **now** (this game only, the setting is unchanged);
+    - mute it **always** (turns the win channel off in Settings), and **on** again (the same key toggles back);
+    - a **win volume** slider (the P7-18 widget, slider only, no typed value), saved to Settings; **Shift with +/-**
+      changes it by 5%.
+  - Proposed keys (the implementer checks them against `input/table.rs` and keeps help and footer in sync): `x` mute
+    now, `X` win sound always off / on, `+` and `-` the win volume. Any change is named in the PR.
+- **Acceptance:** headless tests on the virtual clock: frames advance, Skip by key and by mouse, the static path for
+  reduced motion; every win-sound control by key and by mouse and its effect on the mixer and on Settings; core
+  untouched; every offered locale fits at 100 × 30.
+
+### P7-22 — Win sounds: seven original pieces
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-01.
+- **Depends on:** P7-20, P7-15, P7-16
+- **Files:** `assets/audio/win/scores/*.txt`, `assets/audio/win/*.mid`, `assets/audio/README.md`
+- **Scope:** one original score per celebration id, written for solitaire players: conventional and expected, no
+  surprise; fireworks with crackle and rising whistles, drum rolls ending in a cymbal-like hit, trumpet fanfares.
+  - **Shape:** starts quietly, louder in the middle, ends quietly (P7-16 dynamics), so there is time to mute it.
+  - **Not loud or shrill:** no sustained notes above C6, peak level at or below today's `win.mid`.
+  - Length 3-6 s each.
+- **Acceptance:** all seven compile and load with both sound styles; a test checks the length and that the first and the
+  last 0.5 s are quieter than the middle (rendered RMS); the README records that every piece is original.
+
+### P7-23 — Win animations: fireworks, three variants
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-01.
+- **Depends on:** P7-21
+- **Files:** `crates/tui/src/celebration/fireworks.rs` (new) and its tests, `locales/*/common.toml` (captions)
+- **Scope:** three visibly different frame sequences (for example a single burst, a volley, a fountain) in Unicode and
+  in ASCII, colours only through theme tokens, each with a final static frame for reduced motion.
+- **Acceptance:** deterministic snapshot tests at 100 × 30 and in the low-vision mode; the shape is readable without
+  colour.
+
+### P7-24 — Win animations: drum roll and trumpets, two variants each
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-01.
+- **Depends on:** P7-21
+- **Files:** `crates/tui/src/celebration/{drums,trumpets}.rs` (new) and their tests, `locales/*/common.toml`
+- **Scope and acceptance:** as P7-23, two variants of each family.
+
+### P7-25 to P7-34 — Music pieces, one PR each
+
+- **Owner:** Small (each)
+- **Priority:** P3. Owner request 2026-12-01.
+- **Depends on:** P7-16, P7-17
+- **Files (each):** `assets/audio/music/scores/<id>.txt`, `assets/audio/music/<id>.mid`, `assets/audio/music.toml` (one
+  entry), `assets/audio/README.md` (one line)
+- **Scope (each):** one original piece, 45-90 s, made to loop without a click, in its genre, played through the
+  selected sound style; no recreation or quotation of an existing song. Calm and retro are new genres: their pieces are
+  new, next to the two old loops.
+
+  | Card | Piece | Card | Piece |
+  |---|---|---|---|
+  | P7-25 | `jazz_1` | P7-30 | `electro_2` |
+  | P7-26 | `jazz_2` | P7-31 | `calm_1` |
+  | P7-27 | `pop_1` | P7-32 | `calm_2` |
+  | P7-28 | `pop_2` | P7-33 | `retro_1` |
+  | P7-29 | `electro_1` | P7-34 | `retro_2` |
+
+- **Acceptance (each):** the piece compiles, loads from the catalog in both sound styles and loops; the binary-size
+  change is stated in the PR; the README line says it is original.
+
+## Static analysis (Codacy, 2026-12-01)
+
+Codacy reported 30 "critical" security findings. Three independent triages (Kimi K3.1 Pro, DeepSeek V4.1 Flash,
+GLM-5.3), checked by the orchestrator, agree:
+
+- 28 × "Hardcoded tokens" (rule `codacy.yaml.security.hard-coded-tokens`) are false positives: `Token` (theme palette,
+  stats status line, card-style manifest) is the semantic colour-slot enum, the MIDI `token:` the offending score word of
+  a syntax error, `id-token: write` the OIDC permission that Pages deploys and build attestations require. Approach
+  (owner, 2026-12-01): the 24 recurring findings are isolated in data-only files — the only two paths a new central
+  `.codacy.yml` excludes; the 4 single ones are dismissed in the Codacy UI and recorded in the same file. Card O-129.
+- 2 × "use defusedxml" in `xtask/fonts/build_font.py` are true but negligible: a developer-only tool that parses
+  repository SVGs. CPython's expat refuses external entities and limits entity amplification (checked on CPython 3.14.7,
+  expat 2.8.2), but the SVG contract needs no DTD, so the reader rejects one. Card O-128.
+
+### O-128 — Font builder: reject a DOCTYPE or an entity in a glyph SVG
+
+- **Owner:** Small
+- **Priority:** P3. Codacy findings of 2026-12-01 (Bandit B405/B314, Semgrep `use-defused-xml`).
+- **Depends on:** none
+- **Files:** `xtask/fonts/build_font.py`, `xtask/src/fonts/tests.rs`
+- **Scope:**
+  - `read_root` reads the file as bytes and raises `BuildError(path, ...)` naming the rule when the document contains
+    `<!DOCTYPE` or `<!ENTITY` (ASCII, case-insensitive), before `ET.parse`; the `ET.ParseError` → `BuildError` mapping
+    stays.
+  - No new dependency: `defusedxml` is not added to `xtask/fonts/requirements.txt` (all glyph SVGs are repository files
+    and the style guide allows only `<svg viewBox>` and `<path d fill>`).
+- **Acceptance:**
+  - `cargo xtask fonts` on the current tree builds the same glyph set (the same `built … card glyph(s)` count) and a
+    byte-identical font.
+  - A glyph SVG with `<!DOCTYPE svg [<!ENTITY a "M0 0">]>` makes the command fail with one line that names the file and
+    the rule, a non-zero exit code and no font written; covered by a test next to the existing font-builder tests
+    (ignored like them when Python is missing).
+  - The two Codacy XML findings may stay open (the import is unchanged); the PR says so, and the owner marks them as
+    fixed by mitigation.
+
+### O-129 — Hardcoded tokens: data-only files and one central `.codacy.yml`
+
+- **Owner:** Small — every change is a mechanical move (one `impl` block, one enum plus a constructor, rewritten call
+  sites) with no behaviour change, and the existing theme and MIDI tests cover both areas unchanged.
+- **Priority:** P3. Codacy findings of 2026-12-01 (rule `codacy.yaml.security.hard-coded-tokens`, a regex over `*token*`
+  names).
+- **Depends on:** none (may land before or after O-128)
+- **Files:** `.codacy.yml` (new, repo root), `crates/tui/src/theme/token_data.rs` (new),
+  `crates/tui/src/theme/palette.rs`, `crates/tui/src/theme/mod.rs`, `xtask/src/midi/error.rs` (new),
+  `xtask/src/midi/mod.rs`, `xtask/src/midi/parse.rs`
+- **Scope:**
+  - **One central exceptions file.** `.codacy.yml` (leading `---`, as the Codacy spec requires) is the single place
+    every Codacy exception and its reason lives — no inline `nosemgrep` comments anywhere. Its
+    `engines.<engine>.exclude_paths` lists exactly two paths, each a file, never a directory or a glob:
+    `crates/tui/src/theme/token_data.rs` and `xtask/src/midi/error.rs`. The engine key (expected `opengrep`: Codacy
+    replaced Semgrep with Opengrep in 2026-02, and the rule fires across Rust and YAML, so not Bandit or Pylint) is
+    confirmed by the implementer against the Codacy docs and the tool name on the finding, and recorded in the PR.
+    Every exclusion carries a YAML comment with the rule id and message, the excluded file, why it is a false positive
+    (`Token` is the semantic colour-slot enum of the theme, not a credential; the MIDI `token` is the offending score
+    word a syntax error quotes), the rule "this file holds only inert data; do not add logic here", the date 2026-12-01,
+    and when to revisit (when the token set or the score syntax changes, or when Codacy offers pattern-level config).
+    A comment block "dismissed in the UI" records the four single findings with file, line context, rule and reason, so
+    the record stays central although the dismissal happens in the Codacy UI. The PR notes that adding a config file
+    makes Codacy ignore the repository's UI "Ignored files" settings.
+  - **Theme, 19 findings (`crates/tui/src/theme/palette.rs` lines 64-87, the `Token::ALL` array).** `Token::ALL`
+    (palette.rs:63-88) and `Token::name` (the name table, palette.rs:90-118) move into a new data-only file
+    `crates/tui/src/theme/token_data.rs`, an inherent `impl Token` block in another module of the crate, so every
+    `Token::…` path keeps working. Only these two move: they are the same kind of pure per-variant data table, and the
+    name table is one heuristic tweak away from the same findings. `from_name` (palette.rs:120-123) is logic and stays;
+    the contrast pairs `TEXT_PAIRS`, `GRAPHIC_PAIRS`, `MARK_PAIRS` (palette.rs:155-195) stay too — they are the palette
+    contract, not the token vocabulary, and Codacy did not flag them. `theme/mod.rs` declares the new module in its
+    alphabetical list. The new file opens with a `//!` doc comment: data only, excluded from one Codacy engine in
+    `.codacy.yml`, no logic here.
+  - **MIDI, 5 findings (`xtask/src/midi/parse.rs` lines 163, 170, 203, 230, 238, the `token:` of `MidiError::Syntax`).**
+    `MidiError` moves from `xtask/src/midi/mod.rs` (the enum at lines 15-41, the `Syntax` variant at 16-22) into a new
+    `xtask/src/midi/error.rs` that holds only the error enum and one constructor, for example
+    `MidiError::syntax(path, line, token, message)`, which builds the `Syntax` variant. `mod.rs` re-exports it
+    (`pub use error::MidiError;`), so `crate::midi::MidiError` (`xtask/src/error.rs:13`) and `super::MidiError`
+    (`write.rs`, `parse.rs`, `tests.rs`) keep their paths. `parse.rs` calls the constructor at all twelve
+    `MidiError::Syntax { … }` sites (parse.rs:160-258), so no `token:` field literal remains there. The field name
+    `token` stays — it is interpolated into the `#[error]` message of the variant (mod.rs:16) and is the natural parser
+    term; renaming a field to dodge a regex is worse than isolation unless the new name is genuinely clearer, and here it
+    is not. The implementer confirms this or justifies a rename in the PR. The struct literal in
+    `xtask/src/midi/tests.rs:172` was never flagged and stays. `error.rs` opens with the same kind of `//!` doc comment
+    as the theme file.
+  - **Single findings, no isolation.** `crates/tui/src/screens/stats/status.rs:44` and
+    `crates/tui/src/card_style/manifest.rs:139` (`Token` again) and `.github/workflows/site.yml:19`,
+    `.github/workflows/release.yml:138` (`id-token: write`) are not isolated and not path-excluded: the owner dismisses
+    them one by one in the Codacy UI with the reasons recorded in `.codacy.yml`. The workflow permission cannot move
+    out — a reusable workflow still needs the caller job to grant `id-token: write` — and excluding workflow files would
+    silence the workflow-injection rules, which have real value there.
+  - The XML findings in `xtask/fonts/build_font.py` belong to O-128 and are out of scope here.
+- **Acceptance:**
+  - No behaviour change: `cargo xtask check --quick` passes, and the existing theme tests
+    (`crates/tui/src/theme/tests.rs`, `manifest_tests.rs`) and MIDI tests (`xtask/src/midi/tests.rs`) pass unchanged.
+  - The two excluded files hold no functions with logic beyond trivial constructors — `token_data.rs` two const data
+    tables, `error.rs` the enum and the `syntax` constructor — and both open with the `//!` data-only doc comment.
+  - Every excluded path in `.codacy.yml` exists and is a file; no directory, no glob; each exclusion has its comment with
+    rule, reason, date and revisit condition.
+  - The file sizes of AGENTS.md hold (`palette.rs` shrinks from 269 lines; each new file stays far below 300).
+  - After merge the owner runs a Codacy analysis: the 24 isolated findings are gone, the 4 single ones are dismissed in
+    the UI with the reasons from `.codacy.yml`, and the XML findings of O-128 are unaffected.
+
 ## Done before the 2026-11 replan
 
 ### O-30 — Player site: screenshots, both languages, latest release, build from source
