@@ -1,9 +1,12 @@
-//! Mixes the cues and the music of a [`Bank`] into one mono signal, through one synthesizer per cue voice
-//! and one for the music loop. Pure: no device and no clock. `fill` never allocates.
+//! Mixes the cues of a [`Bank`] and a random playlist over a [`MusicCatalog`] into one mono
+//! signal, through one synthesizer per cue voice and one for music. Pure: no device and no clock.
+//! `fill` never allocates.
 
-use oxysol_tui::audio::{AudioChannel, AudioOptions, SoundCue};
+use std::sync::Arc;
 
-use super::bank::Bank;
+use oxysol_tui::audio::{AudioChannel, AudioOptions, MusicPlace, SoundCue};
+
+use super::bank::{Bank, MusicCatalog};
 use super::synth::{Synth, SynthError};
 
 /// Cues that can sound at the same time; a new cue takes over the oldest voice when all are busy.
@@ -12,6 +15,33 @@ pub const CUE_VOICES: usize = 8;
 pub const BLOCK_FRAMES: usize = 512;
 const MUSIC_GAIN: f32 = 0.5;
 const PERCENT: f32 = 100.0;
+
+#[derive(Debug, Clone, Copy)]
+struct PlaylistRng {
+    state: u64,
+}
+
+impl PlaylistRng {
+    const fn new(seed: u64) -> Self {
+        Self { state: seed }
+    }
+
+    fn next_u64(&mut self) -> u64 {
+        self.state = self.state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut z = self.state;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        z ^ (z >> 31)
+    }
+
+    fn index(&mut self, len: usize) -> usize {
+        if len <= 1 {
+            return 0;
+        }
+        let span = u64::try_from(len).unwrap_or(u64::MAX);
+        usize::try_from(self.next_u64() % span).unwrap_or(0)
+    }
+}
 
 struct CueVoice {
     synth: Synth,
@@ -29,46 +59,103 @@ impl CueVoice {
 
 pub struct Mixer {
     bank: Bank,
+    catalog: MusicCatalog,
+    playlist: Vec<usize>,
+    current_piece: Option<usize>,
     cues: Vec<CueVoice>,
     music: Synth,
     settings: AudioOptions,
+    in_game: bool,
+    music_active: bool,
+    rng: PlaylistRng,
     next_steal: usize,
     scratch: Vec<f32>,
 }
 
 impl Mixer {
-    /// A silent mixer for `bank` at `sample_rate`. Call [`Mixer::configure`] before the first `fill`.
+    /// A silent mixer for `bank` at `sample_rate` with no music catalog.
     pub fn new(sample_rate: u32, bank: Bank) -> Self {
+        Self::with_catalog(sample_rate, bank, MusicCatalog::default(), 0)
+    }
+
+    /// A silent mixer for `bank` and `catalog` at `sample_rate`, seeded with `music_seed` for the
+    /// playlist RNG. Call [`Mixer::configure`] before the first `fill`.
+    pub fn with_catalog(
+        sample_rate: u32,
+        bank: Bank,
+        catalog: MusicCatalog,
+        music_seed: u64,
+    ) -> Self {
         let cues = (0..CUE_VOICES)
             .map(|_| CueVoice::new(sample_rate, &bank))
             .collect();
         let music = Synth::new(sample_rate, bank.programs().clone());
+        let playlist = Vec::with_capacity(catalog.pieces().len());
         let mut settings = AudioOptions::default();
         settings.master = 0;
         Self {
             bank,
+            catalog,
+            playlist,
+            current_piece: None,
             cues,
             music,
             settings,
+            in_game: false,
+            music_active: false,
+            rng: PlaylistRng::new(music_seed),
             next_steal: 0,
             scratch: vec![0.0; BLOCK_FRAMES],
         }
     }
 
-    /// Applies clamped channel levels and switches. Turning a channel off stops only that channel;
-    /// turning music on starts its loop.
+    /// Applies clamped channel levels, switches, genres and music place immediately. Turning a
+    /// channel off stops only that channel; changing genres or place starts, stops or replaces the
+    /// current music piece at once.
     pub fn configure(&mut self, settings: &AudioOptions) -> Result<(), SynthError> {
-        let music_was_on = self.settings.music.enabled;
+        let was_allowed = self.music_allowed();
         self.settings = settings.clamped();
-        for channel in AudioChannel::ALL {
+        for channel in [AudioChannel::Game, AudioChannel::Win, AudioChannel::Menu] {
             if !self.settings.channel(channel).enabled {
                 self.stop(channel);
             }
         }
-        if self.settings.music.enabled && !music_was_on {
-            self.start_music()?;
+        self.rebuild_playlist();
+        let now_allowed = self.music_allowed();
+        if !now_allowed {
+            self.music.stop();
+            self.music_active = false;
+            return Ok(());
+        }
+        if !was_allowed {
+            self.music_active = true;
+            return self.start_next_music();
+        }
+        let current_still_allowed = self
+            .current_piece
+            .is_some_and(|current| self.playlist.contains(&current));
+        if self.music_active && !current_still_allowed {
+            return self.start_next_music();
         }
         Ok(())
+    }
+
+    /// Updates whether the player is currently in a game, applying `MusicPlace::InGameOnly` at once.
+    pub fn set_in_game(&mut self, in_game: bool) -> Result<(), SynthError> {
+        let was_allowed = self.music_allowed();
+        self.in_game = in_game;
+        let now_allowed = self.music_allowed();
+        if now_allowed == was_allowed {
+            return Ok(());
+        }
+        if now_allowed {
+            self.music_active = true;
+            self.start_next_music()
+        } else {
+            self.music.stop();
+            self.music_active = false;
+            Ok(())
+        }
     }
 
     /// Starts `cue` on a free voice, or on the oldest one when all are busy. Does nothing while its
@@ -95,6 +182,7 @@ impl Mixer {
     pub fn stop(&mut self, channel: AudioChannel) {
         if channel == AudioChannel::Music {
             self.music.stop();
+            self.music_active = false;
             return;
         }
         self.cues
@@ -110,14 +198,83 @@ impl Mixer {
         }
     }
 
-    fn start_music(&mut self) -> Result<(), SynthError> {
-        match self.bank.music() {
-            Some(sequence) => self.music.start(sequence, true),
-            None => Ok(()),
+    /// The catalog id of the piece currently selected for playback, if any.
+    pub fn current_piece_id(&self) -> Option<&str> {
+        self.current_piece
+            .and_then(|index| self.catalog.pieces().get(index))
+            .map(|piece| piece.id.as_str())
+    }
+
+    /// The current playlist RNG state, so a style swap preserves playlist progression.
+    pub fn rng_state(&self) -> u64 {
+        self.rng.state
+    }
+
+    fn music_allowed(&self) -> bool {
+        self.settings.music.enabled
+            && !self.playlist.is_empty()
+            && (self.in_game || self.settings.music_place == MusicPlace::Everywhere)
+    }
+
+    fn rebuild_playlist(&mut self) {
+        self.playlist.clear();
+        for (index, piece) in self.catalog.pieces().iter().enumerate() {
+            if self.settings.genres.contains(piece.genre) {
+                self.playlist.push(index);
+            }
         }
     }
 
+    fn pick_next_piece(&mut self) -> Option<usize> {
+        let len = self.playlist.len();
+        if len == 0 {
+            return None;
+        }
+        if len == 1 {
+            return self.playlist.first().copied();
+        }
+        let current_pos = self
+            .current_piece
+            .and_then(|current| self.playlist.iter().position(|index| *index == current));
+        match current_pos {
+            Some(pos) => {
+                let pick = self.rng.index(len - 1);
+                let slot = if pick >= pos { pick + 1 } else { pick };
+                self.playlist.get(slot).copied()
+            }
+            None => {
+                let slot = self.rng.index(len);
+                self.playlist.get(slot).copied()
+            }
+        }
+    }
+
+    fn start_next_music(&mut self) -> Result<(), SynthError> {
+        let Some(index) = self.pick_next_piece() else {
+            self.music.stop();
+            self.current_piece = None;
+            self.music_active = false;
+            return Ok(());
+        };
+        let Some(piece) = self.catalog.pieces().get(index) else {
+            self.music.stop();
+            self.current_piece = None;
+            self.music_active = false;
+            return Ok(());
+        };
+        self.current_piece = Some(index);
+        self.music.start(Arc::clone(&piece.sequence), false)
+    }
+
     fn render(&mut self, block: &mut [f32]) {
+        if self.music_active
+            && self.music_allowed()
+            && self.music.is_finished()
+            && let Err(error) = self.start_next_music()
+        {
+            tracing::error!(%error, "the next music piece cannot start");
+            self.music_active = false;
+        }
         block.fill(0.0);
         for voice in &mut self.cues {
             let gain = level_gain(self.settings.channel(voice.channel).level);

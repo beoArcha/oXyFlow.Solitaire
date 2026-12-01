@@ -1,0 +1,11 @@
+# Shared music catalog. Pieces play with the timbres of the selected sound style.
+
+[[piece]]
+id = "default"
+file = "default.mid"
+genre = "calm"
+
+[[piece]]
+id = "retro"
+file = "retro.mid"
+genre = "retro"

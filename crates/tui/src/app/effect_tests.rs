@@ -301,3 +301,58 @@ fn a_window_hides_the_language_tooltip_shown_by_keyboard_focus_too() {
     h.press(KeyCode::BackTab);
     assert!(h.text().contains(name));
 }
+
+#[test]
+fn entering_and_leaving_the_board_updates_audio_in_game_state() {
+    use crate::app::DisplayDeps;
+    use crate::audio::{Audio, AudioChannel, AudioStatus};
+    use crate::caps::TerminalCaps;
+    use crate::clipboard::NullClipboard;
+    use crate::solver::NullSolver;
+    use crate::storage::memory::MemoryStorage;
+    use crate::test_support::{TEST_VERSION, sound_styles};
+    use crate::theme::UserTheme;
+
+    struct TrackInGame(std::rc::Rc<std::cell::RefCell<Vec<bool>>>);
+
+    impl Audio for TrackInGame {
+        fn status(&self) -> AudioStatus {
+            AudioStatus::Ready
+        }
+        fn configure(&mut self, _settings: &AudioSettings) {}
+        fn play(&mut self, _cue: crate::audio::SoundCue) {}
+        fn stop(&mut self, _channel: AudioChannel) {}
+        fn set_in_game(&mut self, in_game: bool) {
+            self.0.borrow_mut().push(in_game);
+        }
+    }
+
+    let states = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let mut app = App::new(Deps {
+        storage: Box::new(MemoryStorage::new()),
+        audio: Box::new(TrackInGame(std::rc::Rc::clone(&states))),
+        clipboard: Box::new(NullClipboard),
+        caps: TerminalCaps {
+            color: crate::caps::ColorDepth::TrueColor,
+            unicode: true,
+            remote: false,
+        },
+        seeds: Box::new(|| 1),
+        start_seed: None,
+        sound_styles: sound_styles(),
+        user_theme: UserTheme::Missing,
+        solver: Box::new(NullSolver::default()),
+        display: DisplayDeps::none(),
+        version: TEST_VERSION,
+        zone: crate::app::Zone::Utc,
+    });
+    assert_eq!(*states.borrow(), vec![false]);
+    app.apply(Effect::Start {
+        variant: FIRST_VARIANT,
+        seed: None,
+        undo_allowed: true,
+    });
+    assert_eq!(*states.borrow(), vec![false, true]);
+    app.apply(Effect::Goto(Screen::MainMenu));
+    assert_eq!(*states.borrow(), vec![false, true, false]);
+}

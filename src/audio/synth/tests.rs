@@ -4,7 +4,7 @@ use std::f32::consts::TAU;
 use oxysol_tui::SoundCue;
 
 use super::*;
-use crate::audio::bank::Bank;
+use crate::audio::bank::{Bank, MusicCatalog};
 use crate::audio::style::{Timbre, Waveform};
 use crate::audio::test_support::{Item, RATE, smf_bytes};
 
@@ -261,6 +261,7 @@ const ALL_CUES: [SoundCue; 10] = [
 /// both styles render deterministically through that path.
 #[test]
 fn both_shipped_styles_render_the_unchanged_path_only() {
+    let catalog = MusicCatalog::load(RATE).unwrap();
     for style in ["default", "retro"] {
         let bank = Bank::load(style, RATE).unwrap();
         for program in 0..=127u8 {
@@ -275,10 +276,10 @@ fn both_shipped_styles_render_the_unchanged_path_only() {
                 assert_eq!(first, second, "style {style}, cue {cue:?}");
             }
         }
-        if let Some(music) = bank.music() {
-            let first = render(music.clone(), programs.clone());
-            let second = render(music, programs);
-            assert_eq!(first, second, "style {style}, music");
+        for piece in catalog.pieces() {
+            let first = render(piece.sequence.clone(), programs.clone());
+            let second = render(piece.sequence.clone(), programs.clone());
+            assert_eq!(first, second, "style {style}, music {}", piece.id);
         }
     }
 }

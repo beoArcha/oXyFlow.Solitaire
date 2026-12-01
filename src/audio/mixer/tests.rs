@@ -1,5 +1,7 @@
 use std::collections::HashMap;
 
+use oxysol_tui::audio::{MusicGenre, MusicGenres};
+
 use super::*;
 use crate::audio::test_support::{Item, RATE, smf_bytes};
 
@@ -8,39 +10,75 @@ const MANIFEST_TEXT: &str = concat!(
     "card_pick = \"pick.mid\"\n",
     "card_place = \"place.mid\"\n",
     "win = \"win.mid\"\n",
-    "menu_move = \"menu.mid\"\n\n",
-    "[music]\n",
-    "file = \"music.mid\"\n",
+    "menu_move = \"menu.mid\"\n",
+);
+const CATALOG_TEXT: &str = concat!(
+    "[[piece]]\n",
+    "id = \"calm_piece\"\n",
+    "file = \"calm.mid\"\n",
+    "genre = \"calm\"\n\n",
+    "[[piece]]\n",
+    "id = \"jazz_piece\"\n",
+    "file = \"jazz.mid\"\n",
+    "genre = \"jazz\"\n\n",
+    "[[piece]]\n",
+    "id = \"retro_piece\"\n",
+    "file = \"retro.mid\"\n",
+    "genre = \"retro\"\n",
 );
 const QUARTER_SAMPLES: usize = 22_050;
 const SECOND: usize = RATE as usize;
 
 fn bank() -> Bank {
     let cue = smf_bytes(&[(0, Item::On(72)), (240, Item::Off(72)), (0, Item::End)]);
-    let music = smf_bytes(&[(0, Item::On(48)), (480, Item::Off(48)), (0, Item::End)]);
     let files: HashMap<&str, Vec<u8>> = HashMap::from([
         ("style.toml", MANIFEST_TEXT.as_bytes().to_vec()),
         ("pick.mid", cue.clone()),
         ("place.mid", cue.clone()),
         ("win.mid", cue.clone()),
         ("menu.mid", cue),
-        ("music.mid", music),
     ]);
     Bank::build("test", |name| files.get(name).map(Vec::as_slice), RATE)
         .expect("the test style is complete")
+}
+
+fn catalog() -> MusicCatalog {
+    let note = |pitch| {
+        smf_bytes(&[
+            (0, Item::On(pitch)),
+            (480, Item::Off(pitch)),
+            (0, Item::End),
+        ])
+    };
+    let files: HashMap<&str, Vec<u8>> = HashMap::from([
+        ("calm.mid", note(48)),
+        ("jazz.mid", note(55)),
+        ("retro.mid", note(62)),
+    ]);
+    MusicCatalog::build(
+        CATALOG_TEXT,
+        |name| files.get(name).map(Vec::as_slice),
+        RATE,
+    )
+    .expect("the test catalog is valid")
 }
 
 fn options(master: u8, music: bool) -> AudioOptions {
     let mut options = AudioOptions::default();
     options.master = master;
     options.music.enabled = music;
+    options.music_place = MusicPlace::Everywhere;
     options
 }
 
-fn mixer(options: &AudioOptions) -> Mixer {
-    let mut mixer = Mixer::new(RATE, bank());
+fn mixer_with_seed(options: &AudioOptions, seed: u64) -> Mixer {
+    let mut mixer = Mixer::with_catalog(RATE, bank(), catalog(), seed);
     mixer.configure(options).expect("the test style starts");
     mixer
+}
+
+fn mixer(options: &AudioOptions) -> Mixer {
+    mixer_with_seed(options, 12_345)
 }
 
 fn render(mixer: &mut Mixer, samples: usize) -> Vec<f32> {
@@ -177,13 +215,13 @@ fn cues_switched_off_stay_silent() {
 }
 
 #[test]
-fn music_loops() {
+fn music_advances_through_the_playlist() {
     let mut mixer = mixer(&options(100, true));
     let out = render(&mut mixer, 2 * QUARTER_SAMPLES + SECOND / 10);
-    let first_loop = &out[..QUARTER_SAMPLES];
-    let second_loop = &out[QUARTER_SAMPLES + 1_000..QUARTER_SAMPLES + 3_000];
-    assert!(peak(first_loop) > 0.01);
-    assert!(peak(second_loop) > 0.01);
+    let first_piece = &out[..QUARTER_SAMPLES];
+    let second_piece = &out[QUARTER_SAMPLES + 3_000..QUARTER_SAMPLES + 6_000];
+    assert!(peak(first_piece) > 0.01);
+    assert!(peak(second_piece) > 0.01);
 }
 
 #[test]
@@ -224,4 +262,127 @@ fn fill_accepts_any_length() {
     let out = render(&mut mixer, BLOCK_FRAMES * 3 + 7);
     assert_eq!(out.len(), BLOCK_FRAMES * 3 + 7);
     assert!(out.iter().all(|sample| sample.is_finite()));
+}
+
+fn collect_order(seed: u64, genres: MusicGenres, transitions: usize) -> Vec<String> {
+    let mut settings = options(100, true);
+    settings.genres = genres;
+    let mut mixer = mixer_with_seed(&settings, seed);
+    let mut order = Vec::with_capacity(transitions);
+    if let Some(id) = mixer.current_piece_id() {
+        order.push(id.to_owned());
+    }
+    let mut block = vec![0.0; BLOCK_FRAMES];
+    while order.len() < transitions {
+        let mut remaining = SECOND;
+        while remaining > 0 {
+            mixer.fill(&mut block);
+            remaining = remaining.saturating_sub(BLOCK_FRAMES);
+            if mixer.music.is_finished() {
+                mixer.fill(&mut block);
+                break;
+            }
+        }
+        if let Some(id) = mixer.current_piece_id() {
+            order.push(id.to_owned());
+        }
+    }
+    order
+}
+
+#[test]
+fn fixed_seed_gives_exact_order_without_immediate_repeats() {
+    let first = collect_order(99_001, MusicGenres::ALL, 12);
+    let second = collect_order(99_001, MusicGenres::ALL, 12);
+    assert_eq!(first, second);
+    assert_eq!(first.len(), 12);
+    for pair in first.windows(2) {
+        assert_ne!(pair[0], pair[1], "immediate repeat in {first:?}");
+    }
+
+    let other = collect_order(99_002, MusicGenres::ALL, 12);
+    assert_ne!(first, other);
+}
+
+#[test]
+fn one_allowed_piece_repeats_and_none_allowed_is_silent() {
+    let mut single = MusicGenres::NONE;
+    single.set(MusicGenre::Jazz, true);
+    let order = collect_order(7, single, 4);
+    assert_eq!(
+        order,
+        vec!["jazz_piece", "jazz_piece", "jazz_piece", "jazz_piece"]
+    );
+
+    let mut none = options(100, true);
+    none.genres = MusicGenres::NONE;
+    let mut silent = mixer(&none);
+    assert_eq!(silent.current_piece_id(), None);
+    assert!(silent.music.is_finished());
+    let out = render(&mut silent, SECOND);
+    assert!(out.iter().all(|sample| *sample == 0.0));
+}
+
+#[test]
+fn genre_and_place_changes_apply_at_once() {
+    let mut settings = AudioOptions::default();
+    settings.master = 100;
+    settings.music.enabled = true;
+    assert_eq!(settings.music_place, MusicPlace::InGameOnly);
+
+    let mut mixer = mixer(&settings);
+    assert!(mixer.music.is_finished());
+    let silent = render(&mut mixer, SECOND / 4);
+    assert!(silent.iter().all(|sample| *sample == 0.0));
+
+    mixer.set_in_game(true).expect("in-game music starts");
+    assert!(!mixer.music.is_finished());
+    let initial = mixer
+        .current_piece_id()
+        .expect("a piece is chosen")
+        .to_owned();
+    let playing = render(&mut mixer, SECOND / 4);
+    assert!(peak(&playing) > 0.01);
+
+    let disabled_genre = match initial.as_str() {
+        "calm_piece" => MusicGenre::Calm,
+        "jazz_piece" => MusicGenre::Jazz,
+        _ => MusicGenre::Retro,
+    };
+    settings.genres.set(disabled_genre, false);
+    mixer.configure(&settings).expect("genre update applies");
+    let switched = mixer
+        .current_piece_id()
+        .expect("another genre piece takes over");
+    assert_ne!(switched, initial);
+
+    mixer.set_in_game(false).expect("leaving game stops music");
+    let stopped = render(&mut mixer, SECOND);
+    assert!(stopped[SECOND / 2..].iter().all(|sample| *sample == 0.0));
+
+    settings.music_place = MusicPlace::Everywhere;
+    mixer
+        .configure(&settings)
+        .expect("everywhere starts outside game");
+    assert!(!mixer.music.is_finished());
+
+    settings.genres = MusicGenres::NONE;
+    mixer.configure(&settings).expect("empty genres stop music");
+    let silenced = render(&mut mixer, SECOND);
+    assert!(silenced[SECOND / 2..].iter().all(|sample| *sample == 0.0));
+}
+
+#[test]
+fn playlist_capacity_stays_fixed_across_configure_and_fill() {
+    let mut settings = options(100, true);
+    let mut mixer = mixer(&settings);
+    let capacity = mixer.playlist.capacity();
+    assert_eq!(capacity, catalog().pieces().len());
+
+    settings.genres.set(MusicGenre::Jazz, false);
+    mixer.configure(&settings).expect("reconfigure succeeds");
+    assert_eq!(mixer.playlist.capacity(), capacity);
+
+    render(&mut mixer, 2 * SECOND);
+    assert_eq!(mixer.playlist.capacity(), capacity);
 }

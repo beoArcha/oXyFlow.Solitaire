@@ -5,7 +5,8 @@ use oxysol_tui::SoundCue;
 use super::*;
 use crate::audio::test_support::{Item, RATE, smf_bytes};
 
-const MANIFEST_TEXT: &str = "[cues]\ncard_pick = \"pick.mid\"\n\n[music]\nfile = \"music.mid\"\n\n[programs.0]\nwaveform = \"square\"\n";
+const MANIFEST_TEXT: &str =
+    "[cues]\ncard_pick = \"pick.mid\"\n\n[programs.0]\nwaveform = \"square\"\n";
 
 fn note_file() -> Vec<u8> {
     smf_bytes(&[
@@ -20,7 +21,6 @@ fn complete_style() -> HashMap<&'static str, Vec<u8>> {
     HashMap::from([
         ("style.toml", MANIFEST_TEXT.as_bytes().to_vec()),
         ("pick.mid", note_file()),
-        ("music.mid", note_file()),
     ])
 }
 
@@ -29,12 +29,11 @@ fn build(files: &HashMap<&'static str, Vec<u8>>) -> Result<Bank, BankError> {
 }
 
 #[test]
-fn a_complete_style_builds_cues_and_music_at_the_output_rate() {
+fn a_complete_style_builds_cues_at_the_output_rate() {
     let bank = build(&complete_style()).expect("the style is complete");
     let pick = bank.cue(SoundCue::CardPick).expect("card_pick is mapped");
     assert_eq!(pick.sample_rate(), RATE);
     assert!(bank.cue(SoundCue::Win).is_none());
-    assert!(bank.music().is_some_and(|music| music.length() > 0));
     assert!(bank.programs().get(0).waveform != Default::default());
 }
 
@@ -63,9 +62,9 @@ fn a_mapped_file_that_is_not_in_the_folder_is_named() {
 #[test]
 fn a_malformed_midi_file_is_an_error_not_a_panic() {
     let mut files = complete_style();
-    files.insert("music.mid", b"definitely not midi".to_vec());
+    files.insert("pick.mid", b"definitely not midi".to_vec());
     let result = build(&files);
-    assert!(matches!(result, Err(BankError::Midi { ref file, .. }) if file == "music.mid"));
+    assert!(matches!(result, Err(BankError::Midi { ref file, .. }) if file == "pick.mid"));
 }
 
 #[test]
@@ -120,4 +119,48 @@ fn a_style_without_a_name_is_listed_by_its_id() {
     assert_eq!(named.name, "Own");
     assert_eq!(style_info("custom", None).name, "custom");
     assert_eq!(style_info("custom", Some(b"name = [")).name, "custom");
+}
+
+#[test]
+fn the_style_list_excludes_shared_folders_and_lists_styles_only() {
+    let ids: Vec<String> = style_list().into_iter().map(|style| style.id).collect();
+    assert_eq!(ids, vec!["default".to_owned(), "retro".to_owned()]);
+}
+
+#[test]
+fn the_embedded_music_catalog_loads_both_moved_loops() {
+    let catalog = MusicCatalog::load(RATE).expect("embedded music catalog loads");
+    let entries: Vec<(&str, MusicGenre)> = catalog
+        .pieces()
+        .iter()
+        .map(|piece| (piece.id.as_str(), piece.genre))
+        .collect();
+    assert_eq!(
+        entries,
+        vec![("default", MusicGenre::Calm), ("retro", MusicGenre::Retro),]
+    );
+    assert!(
+        catalog
+            .pieces()
+            .iter()
+            .all(|piece| piece.sequence.length() > 0)
+    );
+}
+
+#[test]
+fn a_catalog_with_missing_or_malformed_midi_names_the_entry() {
+    let manifest = "[[piece]]\nid = \"broken\"\nfile = \"missing.mid\"\ngenre = \"jazz\"\n";
+    let missing = MusicCatalog::build(manifest, |_| None, RATE);
+    assert!(matches!(
+        missing,
+        Err(CatalogError::MissingFile { ref id, ref file })
+            if id == "broken" && file == "missing.mid"
+    ));
+
+    let bad_midi = MusicCatalog::build(manifest, |_| Some(b"not midi"), RATE);
+    assert!(matches!(
+        bad_midi,
+        Err(CatalogError::Midi { ref id, ref file, .. })
+            if id == "broken" && file == "missing.mid"
+    ));
 }
