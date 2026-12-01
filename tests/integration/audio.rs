@@ -6,7 +6,10 @@ use std::time::Instant;
 use oxysol::audio;
 #[cfg(feature = "audio")]
 use oxysol::audio::output::OutputError;
+use oxysol_tui::Settings;
 use oxysol_tui::app::DisplayDeps;
+#[cfg(feature = "audio")]
+use oxysol_tui::audio::{AudioChannel, AudioOptions};
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use oxysol_tui::storage::memory::MemoryStorage;
@@ -29,9 +32,24 @@ const REMOTE: TerminalCaps = TerminalCaps {
 fn settings() -> AudioSettings {
     AudioSettings {
         style: "default".to_owned(),
-        volume: 70,
-        cues: true,
-        music: false,
+        audio: AudioOptions::default(),
+    }
+}
+
+#[test]
+fn old_json_settings_keep_the_same_audible_result() {
+    let old: Settings =
+        serde_json::from_str(r#"{"volume":35,"cues":false,"music":true,"sound_style":"retro"}"#)
+            .expect("the old JSON settings parse");
+    let audio = old.audio();
+    assert_eq!(audio.style, "retro");
+    assert_eq!(audio.audio.master, 35);
+    assert!(audio.audio.music.enabled);
+    assert!(!audio.audio.game.enabled);
+    assert!(!audio.audio.win.enabled);
+    assert!(!audio.audio.menu.enabled);
+    for channel in oxysol_tui::audio::AudioChannel::ALL {
+        assert_eq!(audio.audio.channel(channel).level, 100);
     }
 }
 
@@ -91,6 +109,7 @@ fn a_failing_device_accepts_settings_and_cues() {
     let mut audio = audio::device_or_silence(Err(OutputError::NoDevice));
     audio.configure(&settings());
     audio.play(SoundCue::CardPick);
+    audio.stop(AudioChannel::Win);
     assert!(!audio.available());
 }
 

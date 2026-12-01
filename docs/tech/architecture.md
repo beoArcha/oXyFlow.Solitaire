@@ -314,14 +314,19 @@ pub enum StorageError {
 pub struct MemoryStorage { pub settings, pub game, pub history, pub failing }   // test double and fallback
 
 pub enum SoundCue { CardPick, CardPlace, CardFlip, StockDeal, Illegal, Undo, Hint, Win, MenuMove, MenuSelect }
-pub struct AudioSettings { pub style: String, pub volume: u8, pub cues: bool, pub music: bool }
+pub enum AudioChannel { Music, Game, Win, Menu }
+pub struct ChannelSettings { pub enabled: bool, pub level: u8 }                 // level clamped to 0..=100
+pub struct AudioOptions { pub master: u8, pub music: ChannelSettings, pub game: ChannelSettings,
+                          pub win: ChannelSettings, pub menu: ChannelSettings }
+pub struct AudioSettings { pub style: String, pub audio: AudioOptions }
 pub enum AudioStatus { Ready, RemoteSession, NotBuilt, NoDevice, StyleFailed }   // why sound is or is not available
 pub struct StyleInfo { pub id: String, pub name: String }                        // a sound style the settings offer
 pub trait Audio {
     fn status(&self) -> AudioStatus;                     // the only status that plays is `Ready`
     fn available(&self) -> bool;                         // provided: `status() == Ready`
-    fn configure(&mut self, settings: &AudioSettings);   // style, volume, cues on/off, music on/off
+    fn configure(&mut self, settings: &AudioSettings);   // style, master and channel switches/levels
     fn play(&mut self, cue: SoundCue);
+    fn stop(&mut self, channel: AudioChannel);           // stop now, without changing the channel settings
 }
 pub struct NullAudio { status: AudioStatus }             // silent; reports the status it was built with (`NullAudio::new`)
 
@@ -332,6 +337,13 @@ pub enum ClipboardError { Unavailable, Io(std::io::Error) }
 pub struct NullClipboard;                                // every copy fails with Unavailable
 ```
 
+- **Audio channels (P7-14, T-54):** `SoundCue::channel` assigns `Win` to `Win`, `MenuMove` and `MenuSelect` to
+  `Menu`, and every other cue to `Game`; no cue belongs to more than one channel. The mixer applies the owning
+  channel's level (plus the existing 0.5 music trim), then master, then soft clipping. Switching a channel off and
+  `Audio::stop` stop only that channel. `Settings::audio` is the nested `AudioOptions`; a pre-P7-14 save without it
+  reconstructs master from `volume`, the three effects switches from `cues`, the music switch from `music`, and every
+  channel level as 100. The existing Volume row edits master and Sound cues switches game, win and menu together;
+  Music keeps its own switch. No SQLite migration is needed.
 - **Flow:** terminal event → `input` maps it to a semantic `Action` → `App` hands key and action to the
   current screen (or to the open modal) → the screen returns an `Effect` (`None`, `Goto`, `Start`, `Resume`,
   `Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Quick(Aids)`, `SaveAids`, `Open(Modal)`, `Board(Action)`, `HowToPlay`, `CopySeed(u64)`, `Quit`; `Start` is
