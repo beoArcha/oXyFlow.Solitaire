@@ -23,7 +23,7 @@ use bank::Bank;
 #[cfg(feature = "audio")]
 use mixer::Mixer;
 #[cfg(feature = "audio")]
-use oxysol_tui::{AudioSettings, SoundCue};
+use oxysol_tui::{AudioSettings, SoundCue, audio::AudioChannel};
 
 /// The audio for this session. A remote session never opens a device (T-17), and a build without the
 /// `audio` feature has no device to open.
@@ -112,7 +112,7 @@ impl Audio for DeviceAudio {
         }
         let result = self
             .output
-            .with_mixer(|mixer| mixer.configure(settings.volume, settings.cues, settings.music));
+            .with_mixer(|mixer| mixer.configure(&settings.audio));
         if let Err(error) = result {
             tracing::error!(%error, "the music cannot start");
         }
@@ -122,6 +122,10 @@ impl Audio for DeviceAudio {
         if let Err(error) = self.output.try_play(cue) {
             tracing::error!(%error, "a sound cue cannot start");
         }
+    }
+
+    fn stop(&mut self, channel: AudioChannel) {
+        self.output.with_mixer(|mixer| mixer.stop(channel));
     }
 }
 
@@ -138,6 +142,7 @@ fn load_bank(style: &str, sample_rate: u32) -> Option<Bank> {
 
 #[cfg(test)]
 mod tests {
+    use oxysol_tui::audio::AudioOptions;
     use oxysol_tui::caps::{ColorDepth, TerminalCaps};
     use oxysol_tui::{AudioSettings, SoundCue};
 
@@ -150,11 +155,11 @@ mod tests {
     };
 
     fn settings() -> AudioSettings {
+        let mut options = AudioOptions::default();
+        options.music.enabled = true;
         AudioSettings {
             style: "default".to_owned(),
-            volume: 70,
-            cues: true,
-            music: true,
+            audio: options,
         }
     }
 

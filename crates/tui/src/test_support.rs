@@ -16,7 +16,7 @@ use ratatui::crossterm::event::{
 use ratatui::layout::{Position, Rect};
 
 use crate::app::{App, Deps, DisplayDeps, Zone};
-use crate::audio::{Audio, AudioSettings, AudioStatus, SoundCue, StyleInfo};
+use crate::audio::{Audio, AudioChannel, AudioSettings, AudioStatus, SoundCue, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::clipboard::{Clipboard, ClipboardError};
 use crate::input::Input;
@@ -123,6 +123,8 @@ impl Audio for RecordingAudio {
     fn play(&mut self, cue: SoundCue) {
         self.0.borrow_mut().cues.push(cue);
     }
+
+    fn stop(&mut self, _channel: AudioChannel) {}
 }
 
 /// The sound styles of the application in tests: the two embedded ones, in their order.

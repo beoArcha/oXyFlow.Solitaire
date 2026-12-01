@@ -268,9 +268,13 @@ fn the_full_screen_row_cycles_auto_on_off_in_the_display_group() {
 
 #[test]
 fn volume_moves_in_tens_and_stays_between_0_and_100() {
-    let at = |volume: u8| Settings {
-        volume,
-        ..Settings::default()
+    let at = |volume: u8| {
+        let mut settings = Settings {
+            volume,
+            ..Settings::default()
+        };
+        settings.audio.master = volume;
+        settings
     };
     assert_eq!(changed(Field::Volume, &at(70), Step::Next).volume, 80);
     assert_eq!(changed(Field::Volume, &at(70), Step::Previous).volume, 60);
@@ -283,8 +287,19 @@ fn volume_moves_in_tens_and_stays_between_0_and_100() {
 #[test]
 fn cues_and_music_toggle() {
     let base = Settings::default();
-    assert!(!changed(Field::Cues, &base, Step::Next).cues);
-    assert!(changed(Field::Music, &base, Step::Next).music);
+    let cues_off = changed(Field::Cues, &base, Step::Next);
+    assert!(!cues_off.cues);
+    assert!(!cues_off.audio.game.enabled);
+    assert!(!cues_off.audio.win.enabled);
+    assert!(!cues_off.audio.menu.enabled);
+    let music_on = changed(Field::Music, &base, Step::Next);
+    assert!(music_on.music);
+    assert!(music_on.audio.music.enabled);
+
+    let mut mixed = base;
+    mixed.audio.win.enabled = false;
+    let cues_on = changed(Field::Cues, &mixed, Step::Next);
+    assert!(cues_on.audio.effects_enabled());
 }
 
 #[test]

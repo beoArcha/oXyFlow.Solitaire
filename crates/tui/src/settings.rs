@@ -30,7 +30,7 @@ pub use priority::ProcessPriority;
 pub use table::{TableColour, TableFeel};
 pub use window_size::WindowSize;
 
-use crate::audio::AudioSettings;
+use crate::audio::{AudioOptions, AudioSettings};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::card_style::{DEFAULT_BACK, DEFAULT_FRONT};
 use crate::i18n::Locale;
@@ -105,9 +105,14 @@ pub struct Settings {
     pub console_font_size: u8,
     pub color_mode: ColorMode,
     pub sound_style: String,
+    #[serde(
+        default = "AudioOptions::missing",
+        deserialize_with = "AudioOptions::deserialize_present",
+        skip_serializing_if = "AudioOptions::is_missing"
+    )]
+    pub audio: AudioOptions,
     pub cues: bool,
     pub music: bool,
-    /// Volume in percent, `0..=100`.
     pub volume: u8,
     /// Whether the board shows the guide panel beside it (when the terminal is wide enough).
     pub guide_panel: bool,
@@ -203,6 +208,7 @@ impl Default for Settings {
             console_font_size: 0,
             color_mode: ColorMode::Auto,
             sound_style: DEFAULT_SOUND_STYLE.to_owned(),
+            audio: AudioOptions::default(),
             cues: true,
             music: false,
             volume: 70,
@@ -273,16 +279,25 @@ impl Settings {
         }
     }
 
+    /// The effective channels, including values reconstructed from a pre-P7-14 save.
+    pub fn audio_options(&self) -> AudioOptions {
+        if self.audio.is_missing() {
+            AudioOptions::from_legacy(self.volume, self.cues, self.music)
+        } else {
+            self.audio
+        }
+    }
+
     /// The part of the settings the audio output needs.
     pub fn audio(&self) -> AudioSettings {
         AudioSettings {
             style: self.sound_style.clone(),
-            volume: self.volume.min(100),
-            cues: self.cues,
-            music: self.music,
+            audio: self.audio_options().clamped(),
         }
     }
 }
 
+#[cfg(test)]
+mod audio_tests;
 #[cfg(test)]
 mod tests;

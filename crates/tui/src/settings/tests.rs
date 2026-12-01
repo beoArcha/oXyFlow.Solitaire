@@ -120,15 +120,6 @@ fn forced_color_mode_overrides_detection() {
 }
 
 #[test]
-fn audio_volume_is_clamped() {
-    let settings = Settings {
-        volume: 250,
-        ..Settings::default()
-    };
-    assert_eq!(settings.audio().volume, 100);
-}
-
-#[test]
 fn auto_finish_is_on_by_default_and_old_values_without_it_keep_it_on() {
     assert!(Settings::default().auto_finish);
     let parsed = toml::from_str::<Settings>("volume = 10");
