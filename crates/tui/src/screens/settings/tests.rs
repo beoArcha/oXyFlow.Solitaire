@@ -4,6 +4,7 @@ mod arrows;
 mod card_back;
 mod card_face;
 mod card_size;
+mod clear_history;
 mod console_font;
 mod custom_theme;
 mod focus;
@@ -122,12 +123,14 @@ pub(super) fn switch_to_tab(h: &mut Harness, target: Tab) {
 
 pub(super) fn focus_in_tab(h: &mut Harness, tab: Tab, field: Field) {
     switch_to_tab(h, tab);
-    let label = format!("► {} .", t(field.label_key()));
+    let name = t(field.label_key());
+    let unicode = format!("► {name} .");
+    let ascii = format!("> {name} .");
     for _ in 0..tab.fields().len() {
-        if h.lines_without_pane()
-            .iter()
-            .any(|line| line.trim_start().starts_with(&label))
-        {
+        if h.lines_without_pane().iter().any(|line| {
+            let trimmed = line.trim_start();
+            trimmed.starts_with(&unicode) || trimmed.starts_with(&ascii)
+        }) {
             return;
         }
         h.press(KeyCode::Down);
@@ -175,7 +178,10 @@ fn is_style(field: Field) -> bool {
 #[test]
 fn every_row_with_several_choices_changes_the_settings_when_stepped() {
     let base = Settings::default();
-    for field in FIELDS.into_iter().filter(|field| !is_style(*field)) {
+    for field in FIELDS
+        .into_iter()
+        .filter(|field| !is_style(*field) && !field.is_action())
+    {
         assert_ne!(changed(field, &base, Step::Next), base, "{field:?}");
     }
 }
@@ -339,7 +345,7 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
             .fields()
             .iter()
             .enumerate()
-            .filter(|(_, field)| !is_console_font_row(**field))
+            .filter(|(_, field)| !is_console_font_row(**field) && !field.is_action())
         {
             let mut h = open_settings();
             switch_to_tab(&mut h, tab);

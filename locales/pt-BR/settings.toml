@@ -40,6 +40,7 @@ aura_colour = "Cor da aura"
 aura_style = "Estilo da aura"
 aura_size = "Tamanho da aura"
 priority = "Prioridade do processo"
+clear_history = "Limpar histórico e estatísticas"
 line = "{label} {value}"
 
 [tab]
@@ -110,10 +111,12 @@ target_marks = "Marca os locais válidos para a sequência com + e brilho."
 guide_panel = "Painel lateral com dicas para a carta em foco e teclas."
 moves_panel = "Painel lateral com todas as ações e teclas, ativas ou não."
 priority = "Quanto tempo de processador o jogo pede. No Linux e macOS, aumentar exige privilégios."
+clear_history = "Limpa histórico, estatísticas, sementes jogadas e verificações. Mantém o jogo salvo em andamento."
 
 [value]
 on = "Ligado"
 off = "Desligado"
+clear = "Limpar..."
 unavailable = "indisponível"
 not_installed = "não instalada"
 refused = "recusada"
@@ -236,6 +239,7 @@ position = "linha {row} de {total}"
 
 [confirm]
 keep_interface = "Manter as configurações alteradas?"
+clear_history = "Limpar todo o histórico, estatísticas, sementes jogadas e verificações? O jogo salvo em andamento é mantido. Isso não pode ser desfeito."
 
 [face]
 consolas = "Consolas"

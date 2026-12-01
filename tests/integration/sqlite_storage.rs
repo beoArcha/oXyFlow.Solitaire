@@ -321,3 +321,73 @@ fn a_damaged_saved_game_is_corrupt_without_losing_the_rest() {
     ));
     assert!(matches!(storage.load_settings(), Ok(Some(ref s)) if *s == settings));
 }
+
+#[test]
+fn clear_history_soft_deletes_rows_keeps_saved_game_and_records_new_games() {
+    let (_dir, paths) = temp_paths();
+    let mut storage = open(&paths);
+    let Ok(first) = storage.start_game(KLONDIKE, 10, oxysol_core::GameOptions::DEFAULT, true)
+    else {
+        return;
+    };
+    assert!(storage.finish_game(first, Outcome::Won, 15_000, 52).is_ok());
+    assert!(
+        storage
+            .record_proof(first, oxysol_tui::Proof::Winnable)
+            .is_ok()
+    );
+
+    let Ok(active) = storage.start_game(
+        Variant::FreeCell,
+        20,
+        oxysol_core::GameOptions::DEFAULT,
+        false,
+    ) else {
+        return;
+    };
+    let session = Session::new(Variant::FreeCell, 20);
+    let saved = SavedGame {
+        id: active,
+        record: session.record(),
+        elapsed_ms: 4_500,
+        undo_allowed: false,
+    };
+    assert!(storage.save_game(&saved).is_ok());
+
+    assert!(storage.clear_history().is_ok());
+    assert!(matches!(storage.history(), Ok(ref rows) if rows.is_empty()));
+    assert!(matches!(storage.load_game(), Ok(Some(ref g)) if *g == saved && !g.undo_allowed));
+
+    drop(storage);
+    let mut storage = open(&paths);
+    assert!(matches!(storage.history(), Ok(ref rows) if rows.is_empty()));
+    assert!(matches!(storage.load_game(), Ok(Some(ref g)) if *g == saved && !g.undo_allowed));
+
+    let Ok(fresh) = storage.start_game(KLONDIKE, 30, oxysol_core::GameOptions::DEFAULT, true)
+    else {
+        return;
+    };
+    assert!(storage.finish_game(fresh, Outcome::Won, 10_000, 40).is_ok());
+    assert!(
+        storage
+            .record_proof(fresh, oxysol_tui::Proof::Winnable)
+            .is_ok()
+    );
+    let Ok(rows) = storage.history() else {
+        return;
+    };
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].seed, 30);
+    assert_eq!(rows[0].proof, Some(oxysol_tui::Proof::Winnable));
+
+    let conn = Connection::open(database_file(&paths));
+    let Ok(conn) = conn else {
+        return;
+    };
+    let counts: Result<(i64, i64), _> = conn.query_row(
+        "SELECT COUNT(*), COALESCE(SUM(is_deleted), 0) FROM games",
+        [],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    );
+    assert!(matches!(counts, Ok((3, 2))));
+}

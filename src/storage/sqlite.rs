@@ -190,6 +190,13 @@ impl SqliteStorage {
         tx.commit()?;
         Ok(())
     }
+
+    fn soft_delete_history(&mut self) -> Result<(), Fault> {
+        let tx = self.conn.transaction()?;
+        tx.execute("UPDATE games SET is_deleted = 1", [])?;
+        tx.commit()?;
+        Ok(())
+    }
 }
 
 impl Storage for SqliteStorage {
@@ -247,5 +254,9 @@ impl Storage for SqliteStorage {
 
     fn history(&self) -> Result<Vec<GameRecord>, StorageError> {
         Ok(history::read_all(&self.conn)?)
+    }
+
+    fn clear_history(&mut self) -> Result<(), StorageError> {
+        Ok(self.soft_delete_history()?)
     }
 }

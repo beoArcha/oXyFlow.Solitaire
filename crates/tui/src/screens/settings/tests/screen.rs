@@ -138,7 +138,7 @@ fn every_row_changes_by_mouse() {
             .fields()
             .iter()
             .copied()
-            .filter(|field| !super::is_console_font_row(*field))
+            .filter(|field| !super::is_console_font_row(*field) && !field.is_action())
         {
             let mut screen = SettingsScreen::new();
             switch_screen_tab(&mut screen, &ctx, tab);
@@ -299,6 +299,7 @@ fn the_values_start_in_one_column_across_all_tabs() {
         let columns: Vec<Option<usize>> = tab
             .fields()
             .iter()
+            .filter(|field| !field.is_action())
             .map(|field| value_column(&lines[usize::from(row_at(&lines, *field).1)]))
             .collect();
         assert!(columns.iter().all(Option::is_some), "{tab:?}: {columns:?}");
