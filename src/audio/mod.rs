@@ -15,7 +15,6 @@ pub mod output;
 #[cfg(test)]
 mod test_support;
 
-use oxysol_tui::audio::AudioChannel;
 use oxysol_tui::caps::TerminalCaps;
 use oxysol_tui::{Audio, AudioStatus, NullAudio};
 
@@ -24,7 +23,7 @@ use bank::Bank;
 #[cfg(feature = "audio")]
 use mixer::Mixer;
 #[cfg(feature = "audio")]
-use oxysol_tui::{AudioSettings, SoundCue};
+use oxysol_tui::{AudioSettings, SoundCue, audio::AudioChannel};
 
 /// The audio for this session. A remote session never opens a device (T-17), and a build without the
 /// `audio` feature has no device to open.
