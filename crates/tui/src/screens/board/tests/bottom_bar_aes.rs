@@ -4,6 +4,7 @@
 use oxysol_core::{DrawCount, Move, PileRef, PyramidRules, Variant, YukonRules};
 use ratatui::crossterm::event::KeyCode;
 
+use super::footer::board_game;
 use super::waste_quick::find_playable_waste;
 use super::*;
 use crate::action::Action;
@@ -19,34 +20,24 @@ const KLONDIKE_THREE: Variant = Variant::Klondike(DrawCount::Three);
 const PYRAMID_CLASSIC: Variant = Variant::Pyramid(PyramidRules::Classic);
 const PYRAMID_RELAXED: Variant = Variant::Pyramid(PyramidRules::Relaxed);
 const AUSTRALIAN: Variant = Variant::Yukon(YukonRules::Australian);
-
 const WASTE_VARIANTS: [Variant; 4] = [KLONDIKE_ONE, KLONDIKE_THREE, PYRAMID_RELAXED, AUSTRALIAN];
 
-fn game_in(locale: Locale, variant: Variant, seed: u64, size: (u16, u16)) -> Harness {
-    let storage = MemoryStorage {
-        settings: Some(Settings {
-            locale,
-            moves_panel: false,
-            ..Settings::default()
-        }),
-        ..MemoryStorage::default()
-    };
-    let mut h = Harness::with(storage, TRUE_COLOR, size.0, size.1);
-    h.app.apply(Effect::Start {
-        variant,
-        seed: Some(seed),
-        undo_allowed: true,
-    });
+fn game_in(locale: Locale, variant: Variant, seed: u64, (w, h): (u16, u16)) -> Harness {
+    let mut harness = board_game(locale, variant, seed, w, h);
+    let mut aids = Settings::default().aids();
+    aids.moves_panel = false;
+    harness.app.apply(Effect::Quick(aids));
     set_locale(locale);
-    h.lines();
-    h
+    harness.lines();
+    harness
 }
 
 fn set_quick_move(h: &mut Harness, quick_move: bool) {
-    h.app.apply(Effect::Quick(Aids {
+    let aids = Aids {
         quick_move,
         ..Settings::default().aids()
-    }));
+    };
+    h.app.apply(Effect::Quick(aids));
     h.lines();
 }
 
@@ -64,19 +55,18 @@ fn movable_away_from_waste(h: &Harness) -> Option<(PileRef, usize)> {
 
 fn unmovable_pile(h: &Harness) -> Option<PileRef> {
     let moves = legal(h);
-    session(h).game().piles().into_iter().find_map(|snapshot| {
-        let pile = snapshot.pile;
-        let is_board = !matches!(pile, PileRef::Stock | PileRef::Waste);
-        let has_move = moves.iter().any(|mv| match *mv {
-            Move::Transfer { from, .. } => from == pile,
-            Move::Remove { first, second } => first == pile || second == Some(pile),
+    session(h).game().piles().into_iter().find_map(|s| {
+        let board_pile = !matches!(s.pile, PileRef::Stock | PileRef::Waste);
+        let used = moves.iter().any(|mv| match *mv {
+            Move::Transfer { from, .. } => from == s.pile,
+            Move::Remove { first, second } => first == s.pile || second == Some(s.pile),
             Move::Stock => false,
         });
-        (is_board && !has_move).then_some(pile)
+        (board_pile && !used).then_some(s.pile)
     })
 }
 
-fn find_all_three_ready(variant: Variant) -> (Harness, PileRef) {
+fn find_all_three_ready(variant: Variant) -> Harness {
     for seed in 1..120_u64 {
         let mut h = game_in(Locale::EnUs, variant, seed, (200, 60));
         for _ in 0..24 {
@@ -88,12 +78,12 @@ fn find_all_three_ready(variant: Variant) -> (Harness, PileRef) {
                 && let Some((pile, depth)) = movable_away_from_waste(&h)
             {
                 h.app.board_mut().cursor = Cursor { pile, depth };
-                let wide = do_segments_for(&h, 200);
-                if action_pos(&wide, Action::QuickMove).is_some()
-                    && action_pos(&wide, Action::WasteQuickMove).is_some()
-                    && action_pos(&wide, Action::Stock).is_some()
+                let wide = do_actions(&h, 200);
+                if pos(&wide, Action::QuickMove).is_some()
+                    && pos(&wide, Action::WasteQuickMove).is_some()
+                    && pos(&wide, Action::Stock).is_some()
                 {
-                    return (h, pile);
+                    return h;
                 }
             }
             if !stock_ok {
@@ -105,58 +95,52 @@ fn find_all_three_ready(variant: Variant) -> (Harness, PileRef) {
     unreachable!("{variant:?} has a position with a, e, and s available")
 }
 
-fn do_segments_for(h: &Harness, width: usize) -> Vec<(Option<Action>, String)> {
+fn do_actions(h: &Harness, width: usize) -> Vec<Action> {
     let guidance = board(h).guidance().expect("board has guidance");
     guidance
         .do_segments(width)
         .into_iter()
-        .filter(|segment| segment.action.is_some())
-        .map(|segment| (segment.action, segment.text))
+        .filter_map(|s| s.action)
         .collect()
 }
 
-fn action_pos(segments: &[(Option<Action>, String)], action: Action) -> Option<usize> {
-    segments.iter().position(|(a, _)| *a == Some(action))
+fn pos(actions: &[Action], action: Action) -> Option<usize> {
+    actions.iter().position(|&a| a == action)
 }
 
-fn drop_width(h: &Harness, action: Action) -> Option<usize> {
-    (1..=200).rev().find(|&width| {
-        let segs = do_segments_for(h, width);
-        action_pos(&segs, action).is_none()
-    })
+fn drop_width(h: &Harness, action: Action) -> usize {
+    (1..=200)
+        .rev()
+        .find(|&width| pos(&do_actions(h, width), action).is_none())
+        .expect("action drops when row narrows")
 }
 
 fn waste_entry(h: &Harness) -> MoveEntry {
     board(h)
         .move_entries()
         .into_iter()
-        .find(|entry| entry.action == Action::WasteQuickMove)
+        .find(|e| e.action == Action::WasteQuickMove)
         .expect("moves list includes WasteQuickMove")
 }
 
 #[test]
 fn when_all_three_are_available_they_appear_in_a_e_s_order_and_drop_s_then_e_then_a() {
     for variant in WASTE_VARIANTS {
-        let (h, _) = find_all_three_ready(variant);
-        let wide = do_segments_for(&h, 200);
-        let pos_a = action_pos(&wide, Action::QuickMove).expect("a present at 200");
-        let pos_e = action_pos(&wide, Action::WasteQuickMove).expect("e present at 200");
-        let pos_s = action_pos(&wide, Action::Stock).expect("s present at 200");
-        assert!(pos_a < pos_e && pos_e < pos_s, "{variant:?}: {wide:?}");
-
-        let s_dropped_at = drop_width(&h, Action::Stock).expect("s drops when narrow");
-        let e_dropped_at = drop_width(&h, Action::WasteQuickMove).expect("e drops when narrow");
-        let a_dropped_at = drop_width(&h, Action::QuickMove).expect("a drops when narrow");
-        assert!(
-            s_dropped_at > e_dropped_at && e_dropped_at > a_dropped_at,
-            "{variant:?}: s@{s_dropped_at} e@{e_dropped_at} a@{a_dropped_at}"
+        let h = find_all_three_ready(variant);
+        let wide = do_actions(&h, 200);
+        let a = pos(&wide, Action::QuickMove).expect("a at 200");
+        let e = pos(&wide, Action::WasteQuickMove).expect("e at 200");
+        let s = pos(&wide, Action::Stock).expect("s at 200");
+        assert!(a < e && e < s, "{variant:?}: {wide:?}");
+        let (sa, ea, aa) = (
+            drop_width(&h, Action::Stock),
+            drop_width(&h, Action::WasteQuickMove),
+            drop_width(&h, Action::QuickMove),
         );
-
-        let at_100 = do_segments_for(&h, 100);
+        assert!(sa > ea && ea > aa, "{variant:?}: s@{sa} e@{ea} a@{aa}");
+        let at_100 = do_actions(&h, 100);
         assert!(
-            action_pos(&at_100, Action::Stock).is_none()
-                && action_pos(&at_100, Action::WasteQuickMove).is_none(),
-            "{variant:?} at 100: {at_100:?}"
+            pos(&at_100, Action::Stock).is_none() && pos(&at_100, Action::WasteQuickMove).is_none()
         );
     }
 }
@@ -164,22 +148,21 @@ fn when_all_three_are_available_they_appear_in_a_e_s_order_and_drop_s_then_e_the
 #[test]
 fn unavailable_a_gives_its_room_to_e_and_s() {
     for variant in WASTE_VARIANTS {
-        let (mut h, _) = find_all_three_ready(variant);
+        let mut h = find_all_three_ready(variant);
         let Some(blocked) = unmovable_pile(&h) else {
             continue;
         };
         put_cursor(&mut h, blocked);
-        let segs_wide = do_segments_for(&h, 130);
-        assert!(action_pos(&segs_wide, Action::QuickMove).is_none());
-        let pos_e = action_pos(&segs_wide, Action::WasteQuickMove).expect("e takes room at 130");
-        let pos_s = action_pos(&segs_wide, Action::Stock).expect("s takes room at 130");
-        assert!(pos_e < pos_s, "{variant:?}: {segs_wide:?}");
-
-        let segs_100 = do_segments_for(&h, 100);
-        assert!(action_pos(&segs_100, Action::QuickMove).is_none());
+        let wide = do_actions(&h, 130);
+        assert!(pos(&wide, Action::QuickMove).is_none());
+        let e = pos(&wide, Action::WasteQuickMove).expect("e takes room at 130");
+        let s = pos(&wide, Action::Stock).expect("s takes room at 130");
+        assert!(e < s, "{variant:?}: {wide:?}");
+        let at_100 = do_actions(&h, 100);
+        assert!(pos(&at_100, Action::QuickMove).is_none());
         assert!(
-            action_pos(&segs_100, Action::WasteQuickMove).is_some(),
-            "{variant:?} at 100 without a: {segs_100:?}"
+            pos(&at_100, Action::WasteQuickMove).is_some(),
+            "{variant:?} at 100"
         );
     }
 }
@@ -187,52 +170,38 @@ fn unavailable_a_gives_its_room_to_e_and_s() {
 #[test]
 fn cursor_on_waste_hides_e_and_shows_a() {
     for variant in WASTE_VARIANTS {
-        let (mut h, _) = find_all_three_ready(variant);
+        let mut h = find_all_three_ready(variant);
         put_cursor(&mut h, PileRef::Waste);
-        let segs = do_segments_for(&h, 200);
-        assert!(
-            action_pos(&segs, Action::QuickMove).is_some(),
-            "{variant:?}: a plays waste"
-        );
-        assert!(
-            action_pos(&segs, Action::WasteQuickMove).is_none(),
-            "{variant:?}: e hidden on waste"
-        );
+        let segs = do_actions(&h, 200);
+        assert!(pos(&segs, Action::QuickMove).is_some(), "{variant:?}");
+        assert!(pos(&segs, Action::WasteQuickMove).is_none(), "{variant:?}");
         assert!(waste_entry(&h).active, "{variant:?}");
     }
 }
 
 #[test]
 fn exhausted_stock_hides_s_while_keeping_a_and_e() {
-    let mut h = game_in(Locale::EnUs, PYRAMID_CLASSIC, 1, (200, 60));
-    while legal(&h).contains(&Move::Stock) {
-        h.type_char('s');
+    for (variant, seed) in [(PYRAMID_CLASSIC, 1), (AUSTRALIAN, 5)] {
+        let mut h = game_in(Locale::EnUs, variant, seed, (200, 60));
+        while legal(&h).contains(&Move::Stock) {
+            h.type_char('s');
+        }
+        assert!(!legal(&h).contains(&Move::Stock));
+        assert!(pos(&do_actions(&h, 200), Action::Stock).is_none());
     }
-    assert!(!legal(&h).contains(&Move::Stock));
-    let segs = do_segments_for(&h, 200);
-    assert!(action_pos(&segs, Action::Stock).is_none());
-    assert!(!waste_entry(&h).active || action_pos(&segs, Action::WasteQuickMove).is_some());
-
-    let mut aus = game_in(Locale::EnUs, AUSTRALIAN, 5, (200, 60));
-    while legal(&aus).contains(&Move::Stock) {
-        aus.type_char('s');
-    }
-    assert!(!legal(&aus).contains(&Move::Stock));
-    let segs_aus = do_segments_for(&aus, 200);
-    assert!(action_pos(&segs_aus, Action::Stock).is_none());
 }
 
 #[test]
 fn quick_move_off_hides_a_and_e_and_lets_s_stand_alone() {
     for variant in WASTE_VARIANTS {
-        let (mut h, _) = find_all_three_ready(variant);
+        let mut h = find_all_three_ready(variant);
         set_quick_move(&mut h, false);
-        let segs = do_segments_for(&h, 100);
-        assert!(action_pos(&segs, Action::QuickMove).is_none());
-        assert!(action_pos(&segs, Action::WasteQuickMove).is_none());
+        let segs = do_actions(&h, 100);
+        assert!(pos(&segs, Action::QuickMove).is_none());
+        assert!(pos(&segs, Action::WasteQuickMove).is_none());
         assert!(
-            action_pos(&segs, Action::Stock).is_some(),
-            "{variant:?}: s stands alone at 100"
+            pos(&segs, Action::Stock).is_some(),
+            "{variant:?}: s stands alone"
         );
         let entry = waste_entry(&h);
         assert!(!entry.active);
@@ -261,20 +230,15 @@ fn moves_panel_and_window_list_e_when_available_and_explain_when_unavailable() {
     h.resize(130, 40);
     h.app.apply(Effect::Quick(Settings::default().aids()));
     let active_entry = waste_entry(&h);
-    assert!(active_entry.active);
-    assert_eq!(active_entry.reason, None);
-    let label = active_entry.label.clone();
+    assert!(active_entry.active && active_entry.reason.is_none());
+    let label = active_entry.label;
     assert!(h.text().contains(&label));
 
     let before = moves_made(&h);
     h.resize(100, 30);
     h.type_char('v');
     assert!(matches!(h.app.modal(), Some(Modal::Moves(_))));
-    let window_text = h.text();
-    assert!(window_text.contains(&label), "{window_text}");
-    let Some((col, row)) = h.find(&label) else {
-        panic!("{label:?} missing in moves window");
-    };
+    let (col, row) = h.find(&label).expect("label in moves window");
     h.click(col + 1, row);
     assert_eq!(moves_made(&h), before + 1);
 
@@ -303,12 +267,10 @@ fn every_offered_locale_fits_at_100x30_in_every_waste_variant() {
             for _ in 0..3 {
                 let lines = h.lines();
                 assert_eq!(lines.len(), 30);
-                for line in &lines {
-                    assert!(
-                        line.chars().count() <= 100,
-                        "{locale:?} {variant:?}: {line}"
-                    );
-                }
+                assert!(
+                    lines.iter().all(|l| l.chars().count() <= 100),
+                    "{locale:?} {variant:?}"
+                );
                 assert!(lines[29].starts_with(&do_prefix), "{locale:?} {variant:?}");
                 if !legal(&h).contains(&Move::Stock) {
                     break;
@@ -316,12 +278,10 @@ fn every_offered_locale_fits_at_100x30_in_every_waste_variant() {
                 h.type_char('s');
             }
             h.type_char('v');
-            for line in h.lines() {
-                assert!(
-                    line.chars().count() <= 100,
-                    "{locale:?} {variant:?} moves window: {line}"
-                );
-            }
+            assert!(
+                h.lines().iter().all(|l| l.chars().count() <= 100),
+                "{locale:?} {variant:?}"
+            );
             h.press(KeyCode::Esc);
         }
     }

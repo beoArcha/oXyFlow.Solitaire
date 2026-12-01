@@ -29,8 +29,8 @@ pub const SCALES: [Scale; 4] = [
             wide_min_width: 174,
             guide_width: 26,
             guide_width_wide: 34,
-            moves_rows: 12,
-            moves_rows_tall: 22,
+            moves_rows: 13,
+            moves_rows_tall: 24,
             moves_reasons_from: 56,
         },
         dialog: DialogScale {
@@ -87,8 +87,8 @@ pub const SCALES: [Scale; 4] = [
             wide_min_width: 180,
             guide_width: 30,
             guide_width_wide: 40,
-            moves_rows: 12,
-            moves_rows_tall: 22,
+            moves_rows: 13,
+            moves_rows_tall: 24,
             moves_reasons_from: 56,
         },
         dialog: DialogScale {
@@ -145,8 +145,8 @@ pub const SCALES: [Scale; 4] = [
             wide_min_width: 186,
             guide_width: 34,
             guide_width_wide: 46,
-            moves_rows: 13,
-            moves_rows_tall: 23,
+            moves_rows: 14,
+            moves_rows_tall: 25,
             moves_reasons_from: 56,
         },
         dialog: DialogScale {
@@ -203,8 +203,8 @@ pub const SCALES: [Scale; 4] = [
             wide_min_width: 192,
             guide_width: 38,
             guide_width_wide: 52,
-            moves_rows: 14,
-            moves_rows_tall: 24,
+            moves_rows: 15,
+            moves_rows_tall: 26,
             moves_reasons_from: 56,
         },
         dialog: DialogScale {

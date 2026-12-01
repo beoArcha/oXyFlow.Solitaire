@@ -30,8 +30,8 @@ fn default_m_matches_original_constants() {
     assert_eq!(m.chrome.wide_min_width, 180);
     assert_eq!(m.chrome.guide_width, 30);
     assert_eq!(m.chrome.guide_width_wide, 40);
-    assert_eq!(m.chrome.moves_rows, 12);
-    assert_eq!(m.chrome.moves_rows_tall, 22);
+    assert_eq!(m.chrome.moves_rows, 13);
+    assert_eq!(m.chrome.moves_rows_tall, 24);
     assert_eq!(m.chrome.moves_reasons_from, 56);
     assert_eq!(m.dialog.max_text_columns, 64);
     assert_eq!(m.dialog.min_columns, 24);

@@ -97,15 +97,24 @@ fn the_moves_panel_alone_takes_the_side_column_and_brings_the_header_row_back() 
 fn both_panels_share_the_column_with_the_guide_above() {
     let parts = chrome_panels(area(130, 40), true, true, false);
     assert_eq!(parts.header, None);
-    assert_eq!(parts.guide, Some(Rect::new(100, 0, GUIDE_WIDTH, 28)));
+    let guide_height = 40 - MOVES_ROWS;
+    assert_eq!(
+        parts.guide,
+        Some(Rect::new(100, 0, GUIDE_WIDTH, guide_height))
+    );
     assert_eq!(
         parts.moves,
-        Some(Rect::new(100, 28, GUIDE_WIDTH, MOVES_ROWS))
+        Some(Rect::new(100, guide_height, GUIDE_WIDTH, MOVES_ROWS))
     );
     let tall = chrome_panels(area(200, 60), true, true, false);
     assert_eq!(
         tall.moves,
-        Some(Rect::new(160, 38, GUIDE_WIDTH_WIDE, MOVES_ROWS_TALL))
+        Some(Rect::new(
+            160,
+            60 - MOVES_ROWS_TALL,
+            GUIDE_WIDTH_WIDE,
+            MOVES_ROWS_TALL
+        ))
     );
     assert_eq!(tall.body.width, 160);
 }
