@@ -9,9 +9,6 @@ name = "Default"
 card_pick = "card_pick.mid"
 win = "win.mid"
 
-[music]
-file = "music.mid"
-
 [programs.0]
 waveform = "square"
 attack = 0.01
@@ -36,7 +33,6 @@ fn parses_the_full_schema() {
         Some("win.mid")
     );
     assert_eq!(style.cues.len(), 2);
-    assert_eq!(style.music.as_deref(), Some("music.mid"));
     let piano = style.programs.get(0);
     assert_eq!(piano.waveform, Waveform::Square);
     assert_eq!(piano.sustain, 0.5);
@@ -48,7 +44,6 @@ fn parses_the_full_schema() {
 fn an_empty_file_is_an_empty_style_with_default_timbres() {
     let style = Style::parse("").unwrap();
     assert!(style.cues.is_empty());
-    assert_eq!(style.music, None);
     assert_eq!(style.programs.get(42), Timbre::default());
 }
 
@@ -106,10 +101,6 @@ fn empty_file_names_are_errors() {
         Style::parse("[cues]\nundo = \"\"\n"),
         Err(StyleError::EmptyFileName { .. })
     ));
-    assert!(matches!(
-        Style::parse("[music]\nfile = \" \"\n"),
-        Err(StyleError::EmptyFileName { .. })
-    ));
 }
 
 #[test]
@@ -149,4 +140,53 @@ fn an_out_of_range_cutoff_is_an_error() {
             "{line}"
         );
     }
+}
+
+#[test]
+fn music_catalog_parses_all_genres_and_rejects_broken_entries() {
+    let text = r#"
+[[piece]]
+id = "j1"
+file = "j1.mid"
+genre = "jazz"
+
+[[piece]]
+id = "c1"
+file = "c1.mid"
+genre = "calm"
+"#;
+    let parsed = parse_music_catalog(text).unwrap();
+    assert_eq!(parsed.len(), 2);
+    assert_eq!(parsed[0].genre, MusicGenre::Jazz);
+    assert_eq!(parsed[1].genre, MusicGenre::Calm);
+
+    let duplicate = "[[piece]]\nid = \"a\"\nfile = \"a.mid\"\ngenre = \"pop\"\n[[piece]]\nid = \"a\"\nfile = \"b.mid\"\ngenre = \"retro\"\n";
+    assert!(matches!(
+        parse_music_catalog(duplicate),
+        Err(CatalogManifestError::DuplicateId { ref id }) if id == "a"
+    ));
+
+    let bad_genre = "[[piece]]\nid = \"bad\"\nfile = \"a.mid\"\ngenre = \"metal\"\n";
+    assert!(matches!(
+        parse_music_catalog(bad_genre),
+        Err(CatalogManifestError::UnknownGenre { ref id, ref genre }) if id == "bad" && genre == "metal"
+    ));
+
+    let empty_id = "[[piece]]\nid = \" \"\nfile = \"a.mid\"\ngenre = \"electro\"\n";
+    assert!(matches!(
+        parse_music_catalog(empty_id),
+        Err(CatalogManifestError::EmptyId { index: 0 })
+    ));
+
+    let bad_file = "[[piece]]\nid = \"escape\"\nfile = \"../a.mid\"\ngenre = \"pop\"\n";
+    assert!(matches!(
+        parse_music_catalog(bad_file),
+        Err(CatalogManifestError::InvalidFile { ref id, .. }) if id == "escape"
+    ));
+
+    let bad_ext = "[[piece]]\nid = \"not_mid\"\nfile = \"a.txt\"\ngenre = \"pop\"\n";
+    assert!(matches!(
+        parse_music_catalog(bad_ext),
+        Err(CatalogManifestError::InvalidFile { ref id, .. }) if id == "not_mid"
+    ));
 }

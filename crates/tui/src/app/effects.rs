@@ -84,7 +84,12 @@ impl App {
         if screen == Screen::MainMenu {
             self.refresh_menu_history();
         }
+        let was_in_game = self.screen == Screen::Board;
         self.screen = screen;
+        let in_game = self.screen == Screen::Board;
+        if in_game != was_in_game {
+            self.audio.set_in_game(in_game);
+        }
         if screen == Screen::Stats {
             self.refresh_stats();
         }

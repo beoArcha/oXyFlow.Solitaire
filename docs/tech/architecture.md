@@ -39,6 +39,8 @@ assets/cards/fronts/<style>/   style.toml glyphs/*.svg
 assets/cards/backs/<style>/    style.toml glyphs/*.svg
 assets/cards/codepoints.toml   glyph → code point registry
 assets/themes/<id>.toml        embedded built-in themes (dark, light, high_contrast, monokai, dracula)
+assets/audio/music.toml        shared music catalog (id, file, genre)
+assets/audio/music/            *.mid (optional scores/*.txt) — shared music pieces
 assets/audio/<style>/          style.toml *.mid (optional scores/*.txt)
 xtask/src/               main.rs check.rs affected.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs midi.rs
 tests/                   architecture/ integration/ e2e/   (each with main.rs)
@@ -316,18 +318,23 @@ pub struct MemoryStorage { pub settings, pub game, pub history, pub failing }   
 
 pub enum SoundCue { CardPick, CardPlace, CardFlip, StockDeal, Illegal, Undo, Hint, Win, MenuMove, MenuSelect }
 pub enum AudioChannel { Music, Game, Win, Menu }
+pub enum MusicGenre { Jazz, Pop, Electro, Calm, Retro }                        // audio.genre.<id>
+pub struct MusicGenres { pub jazz: bool, pub pop: bool, pub electro: bool, pub calm: bool, pub retro: bool }
+pub enum MusicPlace { InGameOnly, Everywhere }                                   // default: InGameOnly
 pub struct ChannelSettings { pub enabled: bool, pub level: u8 }                 // level clamped to 0..=100
 pub struct AudioOptions { pub master: u8, pub music: ChannelSettings, pub game: ChannelSettings,
-                          pub win: ChannelSettings, pub menu: ChannelSettings }
+                          pub win: ChannelSettings, pub menu: ChannelSettings,
+                          pub genres: MusicGenres, pub music_place: MusicPlace }
 pub struct AudioSettings { pub style: String, pub audio: AudioOptions }
 pub enum AudioStatus { Ready, RemoteSession, NotBuilt, NoDevice, StyleFailed }   // why sound is or is not available
 pub struct StyleInfo { pub id: String, pub name: String }                        // a sound style the settings offer
 pub trait Audio {
     fn status(&self) -> AudioStatus;                     // the only status that plays is `Ready`
     fn available(&self) -> bool;                         // provided: `status() == Ready`
-    fn configure(&mut self, settings: &AudioSettings);   // style, master and channel switches/levels
+    fn configure(&mut self, settings: &AudioSettings);   // style, master, channel switches/levels, genres, place
     fn play(&mut self, cue: SoundCue);
     fn stop(&mut self, channel: AudioChannel);           // stop now, without changing the channel settings
+    fn set_in_game(&mut self, _in_game: bool) {}         // default empty; App updates on screen changes
 }
 pub struct NullAudio { status: AudioStatus }             // silent; reports the status it was built with (`NullAudio::new`)
 
@@ -931,7 +938,15 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   sequence written to standard output. A terminal does not answer OSC 52, so that path reports "sent".
 - **Audio:** `src/audio/` implements `Audio`: MIDI sequencing and a built-in synthesizer as pure
   code (`render` is testable without a device), a pure mixer of cues and music, plus `cpal` output
-  (`output.rs`, feature `audio`). Sound styles are embedded from `assets/audio/` at build time.
+  (`output.rs`, feature `audio`). Sound styles and the shared music catalog (`assets/audio/music.toml`
+  and `assets/audio/music/*.mid`) are embedded at build time by `build.rs`, which treats `music/` and
+  `win/` as shared folders rather than sound styles and validates unique piece ids, known genres
+  (`jazz`, `pop`, `electro`, `calm`, `retro`), existing files and valid MIDI headers.
+  Music pieces play through the selected sound style's timbres; `Mixer` maintains the filtered playlist
+  outside the audio callback when settings change and picks the next piece at random without immediate
+  repeats (while two or more are allowed) using an entertainment RNG seed injected from `main.rs`
+  (`audio::create_with_seed`), separate from deal seeds (T-54). `Audio::set_in_game` lets `App` apply
+  `MusicPlace::InGameOnly` vs `Everywhere` immediately on screen transitions.
   A `[programs.<n>]` timbre may use `waveform = "noise"` (a deterministic pseudo-random source, seeded per
   voice, no allocation) and an optional one-pole low-pass `cutoff` in hertz (greater than 0 and at most 20000,
   P7-15), so a program can render a snare, a hi-hat or a crackle; the corner is accurate well below the

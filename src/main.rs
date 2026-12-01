@@ -140,7 +140,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
     let native: Arc<dyn Native> = Arc::new(SystemPriority);
     let deps = Deps {
         storage: Box::new(storage),
-        audio: audio::create(&caps),
+        audio: audio::create_with_seed(&caps, seed::fresh()),
         clipboard: Box::new(SystemClipboard::new(caps.remote)),
         caps,
         seeds: Box::new(seed::fresh),
