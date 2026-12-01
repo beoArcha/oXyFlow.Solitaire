@@ -13,7 +13,7 @@ pub use error::MidiError;
 
 const SHARED_FOLDERS: [&str; 2] = ["music", "win"];
 
-fn compile_folder(folder: &Path) -> Result<(), MidiError> {
+fn compile_folder(folder: &Path, optional: bool) -> Result<(), MidiError> {
     let scores_dir = folder.join("scores");
     if !scores_dir.is_dir() {
         return Err(MidiError::MissingScoresDir { path: scores_dir });
@@ -34,6 +34,9 @@ fn compile_folder(folder: &Path) -> Result<(), MidiError> {
         }
     }
     if score_files.is_empty() {
+        if optional {
+            return Ok(());
+        }
         return Err(MidiError::EmptyScoresDir { path: scores_dir });
     }
     score_files.sort();
@@ -71,14 +74,14 @@ pub fn run(root: &Path, style: &str) -> Result<(), MidiError> {
     if !style_dir.is_dir() {
         return Err(MidiError::MissingStyleDir { path: style_dir });
     }
-    compile_folder(&style_dir)?;
+    compile_folder(&style_dir, false)?;
     for shared in SHARED_FOLDERS {
         if shared == style {
             continue;
         }
         let shared_dir = audio_dir.join(shared);
         if shared_dir.join("scores").is_dir() {
-            compile_folder(&shared_dir)?;
+            compile_folder(&shared_dir, true)?;
         }
     }
     Ok(())

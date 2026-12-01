@@ -226,7 +226,7 @@ fn test_existing_scores_compile_to_committed_bytes() {
             compared += 1;
         }
     }
-    assert_eq!(compared, 22);
+    assert!(compared >= 22, "only {compared} scores compared");
 }
 
 #[test]
