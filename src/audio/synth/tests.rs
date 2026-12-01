@@ -1,12 +1,17 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
+use std::f32::consts::TAU;
+
+use oxysol_tui::SoundCue;
 
 use super::*;
+use crate::audio::bank::Bank;
 use crate::audio::style::{Timbre, Waveform};
 use crate::audio::test_support::{Item, RATE, smf_bytes};
 
 fn gate() -> Timbre {
     Timbre {
         waveform: Waveform::Square,
+        cutoff: None,
         attack: 0.0,
         decay: 0.0,
         sustain: 1.0,
@@ -43,6 +48,7 @@ fn first_sound(samples: &[f32]) -> Option<usize> {
 fn output_is_deterministic() {
     let rich = Timbre {
         waveform: Waveform::Saw,
+        cutoff: None,
         attack: 0.01,
         decay: 0.05,
         sustain: 0.4,
@@ -156,6 +162,7 @@ fn output_stays_in_range_and_finite() {
         Waveform::Square,
         Waveform::Saw,
         Waveform::Triangle,
+        Waveform::Noise,
     ] {
         let timbre = Timbre {
             waveform,
@@ -233,4 +240,139 @@ fn stop_silences_through_the_release() {
     synth.stop();
     synth.fill(&mut buffer);
     assert!(synth.is_finished());
+}
+
+const ALL_CUES: [SoundCue; 10] = [
+    SoundCue::CardPick,
+    SoundCue::CardPlace,
+    SoundCue::CardFlip,
+    SoundCue::StockDeal,
+    SoundCue::Illegal,
+    SoundCue::Undo,
+    SoundCue::Hint,
+    SoundCue::Win,
+    SoundCue::MenuMove,
+    SoundCue::MenuSelect,
+];
+
+/// The proof that the shipped styles are unchanged by the noise and filter work, in three steps
+/// that hold on every platform: no shipped program sets a `cutoff`, a program without a `cutoff`
+/// renders the waveform through exactly the pre-change arithmetic, and every cue and the music of
+/// both styles render deterministically through that path.
+#[test]
+fn both_shipped_styles_render_the_unchanged_path_only() {
+    for style in ["default", "retro"] {
+        let bank = Bank::load(style, RATE).unwrap();
+        for program in 0..=127u8 {
+            let timbre = bank.programs().get(program);
+            assert_eq!(timbre.cutoff, None, "style {style}, program {program}");
+        }
+        let programs = bank.programs().clone();
+        for cue in ALL_CUES {
+            if let Some(sequence) = bank.cue(cue) {
+                let first = render(sequence.clone(), programs.clone());
+                let second = render(sequence, programs.clone());
+                assert_eq!(first, second, "style {style}, cue {cue:?}");
+            }
+        }
+        if let Some(music) = bank.music() {
+            let first = render(music.clone(), programs.clone());
+            let second = render(music, programs);
+            assert_eq!(first, second, "style {style}, music");
+        }
+    }
+}
+
+/// Without a `cutoff` the voice computes exactly the pre-change arithmetic — the raw oscillator
+/// times envelope and gain, with no filter step in between: for a full-envelope note (level 1,
+/// gain 1) every sample equals the bare square wave.
+#[test]
+fn a_program_without_a_cutoff_renders_the_bare_waveform_exactly() {
+    let note = NoteStart {
+        channel: 0,
+        key: 60,
+        velocity: 127,
+    };
+    let mut voice = Voice::idle();
+    voice.start(note, &gate(), RATE as f32, 1);
+    let increment = 440.0f32 * ((60.0f32 - 69.0) / 12.0).exp2() / RATE as f32;
+    let mut phase = 0.0f32;
+    for _ in 0..500 {
+        let expected = if phase < 0.5 { 1.0 } else { -1.0 };
+        assert_eq!(voice.next_sample(), expected);
+        phase += increment;
+        if phase >= 1.0 {
+            phase -= 1.0;
+        }
+    }
+}
+
+#[test]
+fn noise_is_deterministic_and_varies() {
+    let noise = Timbre {
+        waveform: Waveform::Noise,
+        gain: 1.0,
+        ..gate()
+    };
+    let sequence = load(&[(0, Item::On(60)), (240, Item::End)]);
+    let first = render(sequence.clone(), programs(noise));
+    let second = render(sequence, programs(noise));
+    assert_eq!(first, second);
+    let distinct: HashSet<u32> = first.iter().map(|sample| sample.to_bits()).collect();
+    assert!(distinct.len() > 1_000);
+}
+
+#[test]
+fn noise_voices_are_seeded_per_note_and_stay_in_range() {
+    let note = NoteStart {
+        channel: 0,
+        key: 60,
+        velocity: 127,
+    };
+    let noise = Timbre {
+        waveform: Waveform::Noise,
+        gain: 1.0,
+        ..gate()
+    };
+    let mut first = Voice::idle();
+    first.start(note, &noise, RATE as f32, 1);
+    let mut second = Voice::idle();
+    second.start(note, &noise, RATE as f32, 2);
+    let a: Vec<f32> = (0..64).map(|_| first.next_sample()).collect();
+    let b: Vec<f32> = (0..64).map(|_| second.next_sample()).collect();
+    assert_ne!(a, b);
+    for sample in a.iter().chain(&b) {
+        assert!(sample.is_finite() && sample.abs() <= 1.0, "{sample}");
+    }
+}
+
+#[test]
+fn a_low_pass_smooths_a_known_signal() {
+    let note = NoteStart {
+        channel: 0,
+        key: 60,
+        velocity: 127,
+    };
+    let plain = Timbre {
+        waveform: Waveform::Square,
+        gain: 1.0,
+        ..gate()
+    };
+    let smooth = Timbre {
+        waveform: Waveform::Square,
+        cutoff: Some(1_000.0),
+        ..gate()
+    };
+    let mut unfiltered = Voice::idle();
+    unfiltered.start(note, &plain, RATE as f32, 1);
+    let mut filtered = Voice::idle();
+    filtered.start(note, &smooth, RATE as f32, 1);
+    let alpha = 1.0 - (-TAU * 1_000.0 / RATE as f32).exp();
+    let mut expected = 0.0;
+    for _ in 0..200 {
+        let input = unfiltered.next_sample();
+        expected += alpha * (input - expected);
+        assert_eq!(filtered.next_sample(), expected);
+    }
+    assert!(alpha > 0.0 && alpha < 1.0);
 }
