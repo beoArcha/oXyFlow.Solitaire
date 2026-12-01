@@ -157,105 +157,93 @@ pub fn parse_score(input: &str, file_path: &Path) -> Result<Score, MidiError> {
         match words.as_slice() {
             ["tempo", bpm_str] => {
                 if tempo.is_some() {
-                    return Err(MidiError::Syntax {
-                        path: file_path.to_path_buf(),
+                    return Err(MidiError::syntax(
+                        file_path,
                         line,
-                        token: trimmed.to_owned(),
-                        message: "duplicate `tempo` header".to_owned(),
-                    });
+                        trimmed,
+                        "duplicate `tempo` header",
+                    ));
                 }
-                let bpm: u32 = bpm_str.parse().map_err(|_| MidiError::Syntax {
-                    path: file_path.to_path_buf(),
-                    line,
-                    token: (*bpm_str).to_owned(),
-                    message: "tempo must be a positive integer".to_owned(),
+                let bpm: u32 = bpm_str.parse().map_err(|_| {
+                    MidiError::syntax(file_path, line, bpm_str, "tempo must be a positive integer")
                 })?;
                 if bpm == 0 {
-                    return Err(MidiError::Syntax {
-                        path: file_path.to_path_buf(),
+                    return Err(MidiError::syntax(
+                        file_path,
                         line,
-                        token: (*bpm_str).to_owned(),
-                        message: "tempo must be greater than zero".to_owned(),
-                    });
+                        bpm_str,
+                        "tempo must be greater than zero",
+                    ));
                 }
                 tempo = Some(bpm);
             }
             ["tempo", ..] => {
-                return Err(MidiError::Syntax {
-                    path: file_path.to_path_buf(),
+                return Err(MidiError::syntax(
+                    file_path,
                     line,
-                    token: trimmed.to_owned(),
-                    message: "invalid `tempo <bpm>` header syntax".to_owned(),
-                });
+                    trimmed,
+                    "invalid `tempo <bpm>` header syntax",
+                ));
             }
             ["program", prog_str] => {
                 if program.is_some() {
-                    return Err(MidiError::Syntax {
-                        path: file_path.to_path_buf(),
+                    return Err(MidiError::syntax(
+                        file_path,
                         line,
-                        token: trimmed.to_owned(),
-                        message: "duplicate `program` header".to_owned(),
-                    });
+                        trimmed,
+                        "duplicate `program` header",
+                    ));
                 }
-                let prog: u8 = prog_str.parse().map_err(|_| MidiError::Syntax {
-                    path: file_path.to_path_buf(),
-                    line,
-                    token: (*prog_str).to_owned(),
-                    message: "program must be an integer between 0 and 127".to_owned(),
+                let prog: u8 = prog_str.parse().map_err(|_| {
+                    MidiError::syntax(
+                        file_path,
+                        line,
+                        prog_str,
+                        "program must be an integer between 0 and 127",
+                    )
                 })?;
                 if prog > 127 {
-                    return Err(MidiError::Syntax {
-                        path: file_path.to_path_buf(),
+                    return Err(MidiError::syntax(
+                        file_path,
                         line,
-                        token: (*prog_str).to_owned(),
-                        message: "program out of range (0..127)".to_owned(),
-                    });
+                        prog_str,
+                        "program out of range (0..127)",
+                    ));
                 }
                 program = Some(prog);
             }
             ["program", ..] => {
-                return Err(MidiError::Syntax {
-                    path: file_path.to_path_buf(),
+                return Err(MidiError::syntax(
+                    file_path,
                     line,
-                    token: trimmed.to_owned(),
-                    message: "invalid `program <n>` header syntax".to_owned(),
-                });
+                    trimmed,
+                    "invalid `program <n>` header syntax",
+                ));
             }
             _ => {
                 if tempo.is_none() || program.is_none() {
                     let missing = if tempo.is_none() { "tempo" } else { "program" };
-                    return Err(MidiError::Syntax {
-                        path: file_path.to_path_buf(),
+                    return Err(MidiError::syntax(
+                        file_path,
                         line,
-                        token: words.first().copied().unwrap_or(trimmed).to_owned(),
-                        message: format!("header `{missing}` must precede score tokens"),
-                    });
+                        words.first().copied().unwrap_or(trimmed),
+                        format!("header `{missing}` must precede score tokens"),
+                    ));
                 }
                 for token in words {
-                    let ev = parse_token(token).map_err(|msg| MidiError::Syntax {
-                        path: file_path.to_path_buf(),
-                        line,
-                        token: token.to_owned(),
-                        message: msg.to_owned(),
-                    })?;
+                    let ev = parse_token(token)
+                        .map_err(|msg| MidiError::syntax(file_path, line, token, msg))?;
                     events.push(ev);
                 }
             }
         }
     }
 
-    let tempo = tempo.ok_or_else(|| MidiError::Syntax {
-        path: file_path.to_path_buf(),
-        line: 1,
-        token: "tempo".to_owned(),
-        message: "missing `tempo <bpm>` header".to_owned(),
-    })?;
+    let tempo = tempo
+        .ok_or_else(|| MidiError::syntax(file_path, 1, "tempo", "missing `tempo <bpm>` header"))?;
 
-    let program = program.ok_or_else(|| MidiError::Syntax {
-        path: file_path.to_path_buf(),
-        line: 1,
-        token: "program".to_owned(),
-        message: "missing `program <n>` header".to_owned(),
+    let program = program.ok_or_else(|| {
+        MidiError::syntax(file_path, 1, "program", "missing `program <n>` header")
     })?;
 
     Ok(Score {

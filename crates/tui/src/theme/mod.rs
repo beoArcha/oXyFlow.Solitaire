@@ -9,6 +9,7 @@ pub mod manifest;
 pub mod palette;
 pub mod table;
 pub mod table_feel;
+pub mod token_data;
 pub mod vision;
 
 use oxysol_core::{Color as SuitColor, Suit};

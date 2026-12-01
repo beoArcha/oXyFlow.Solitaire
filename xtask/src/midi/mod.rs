@@ -1,5 +1,6 @@
 //! Score-to-MIDI compilation tool.
 
+pub mod error;
 pub mod parse;
 #[cfg(test)]
 pub mod tests;
@@ -8,37 +9,7 @@ pub mod write;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use thiserror::Error;
-
-/// Error during MIDI score processing or compilation.
-#[derive(Debug, Error)]
-pub enum MidiError {
-    #[error("syntax error in `{path}:{line}` near token `{token}`: {message}")]
-    Syntax {
-        path: PathBuf,
-        line: usize,
-        token: String,
-        message: String,
-    },
-    #[error("style directory `{path}` does not exist")]
-    MissingStyleDir { path: PathBuf },
-    #[error("scores directory `{path}` does not exist")]
-    MissingScoresDir { path: PathBuf },
-    #[error("scores directory `{path}` is empty")]
-    EmptyScoresDir { path: PathBuf },
-    #[error("cannot read `{path}`")]
-    Io {
-        path: PathBuf,
-        #[source]
-        source: std::io::Error,
-    },
-    #[error("cannot write `{path}`")]
-    Write {
-        path: PathBuf,
-        #[source]
-        source: std::io::Error,
-    },
-}
+pub use error::MidiError;
 
 /// Compiles scores in `assets/audio/<style>/scores/*.txt` into `.mid` files in `assets/audio/<style>/`.
 pub fn run(root: &Path, style: &str) -> Result<(), MidiError> {
