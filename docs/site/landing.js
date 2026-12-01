@@ -3,7 +3,7 @@
 
   var DEFAULT_LANGUAGE = 'en';
 
-  var LANGUAGES = {
+  var LANGUAGES = Object.assign(Object.create(null), {
     en: {
       description: 'A terminal solitaire: Klondike, Spider, FreeCell and Pyramid in one program, the single binary oxysol. It runs in any modern terminal and is played with the keyboard or the mouse.',
       links: ['Introduction', 'Features', 'Screenshots and animations', 'Install'],
@@ -49,9 +49,9 @@
       links: ['Вступ', 'Можливості', 'Знімки екрана та анімації', 'Встановлення'],
       pages: ['uk/index.html', 'uk/features.html', 'uk/gallery.html', 'uk/install.html']
     }
-  };
+  });
 
-  var BY_LANGUAGE_PART = { en: 'en', pl: 'pl', de: 'de', es: 'es', fr: 'fr', it: 'it', nl: 'nl', pt: 'pt-br', uk: 'uk' };
+  var BY_LANGUAGE_PART = Object.assign(Object.create(null), { en: 'en', pl: 'pl', de: 'de', es: 'es', fr: 'fr', it: 'it', nl: 'nl', pt: 'pt-br', uk: 'uk' });
 
   function pickLanguage(languages) {
     var list = languages || [];
@@ -76,10 +76,11 @@
     if (!centre) {
       return;
     }
-    var data = LANGUAGES[code];
+    var language = Object.prototype.hasOwnProperty.call(LANGUAGES, code) ? code : DEFAULT_LANGUAGE;
+    var data = LANGUAGES[language];
     var description = doc.createElement('p');
     description.className = 'lp-desc';
-    description.lang = code === 'pt-br' ? 'pt-BR' : code;
+    description.lang = language === 'pt-br' ? 'pt-BR' : language;
     description.textContent = data.description;
     var list = doc.createElement('ul');
     list.className = 'lp-links';
@@ -99,7 +100,7 @@
     centre.appendChild(list);
     var flags = doc.querySelectorAll('.lp-flags a[hreflang]');
     Array.prototype.forEach.call(flags, function (anchor) {
-      var current = anchor.getAttribute('data-code') === code;
+      var current = anchor.getAttribute('data-code') === language;
       anchor.classList.toggle('lp-current', current);
       if (current) {
         anchor.setAttribute('aria-current', 'true');
