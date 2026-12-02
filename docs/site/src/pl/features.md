@@ -38,14 +38,15 @@ Każda czynność działa klawiaturą i myszą. Kliknij kartę, żeby ją podnie
 
 ## Ustawienia
 
-Ustawienia mają cztery zakładki:
+Ustawienia mają pięć zakładek:
 
-- **Popularne** otwiera się pierwsza i zbiera ustawienia zmieniane najczęściej: język, tryb słabowidzący, motyw, rozmiar kart, rewers kart, głośność, aurę i automatyczne kończenie.
-- **Dźwięk i wygląd** zawiera wszystko, co dotyczy wyglądu: kolory, pełny ekran i rozmiar okna, motyw, widzenie barw, style i odcienie kart, stół, aurę i czcionkę konsoli, a także priorytet procesu.
+- **Popularne** otwiera się pierwsza i zbiera ustawienia zmieniane najczęściej: język, motyw, tryb słabowidzący, rozmiar kart, styl awersów, głośność, muzykę i automatyczne kończenie.
+- **Karty** zawiera wszystko, co dotyczy kart: style awersów i rewersów, kolor awersów, talię czterokolorową, rewers kart, rozmiar kart, stół, aurę i znaczniki celów.
+- **Ekran** zawiera wszystko, co dotyczy okna: język, tryb słabowidzący, motyw, widzenie barw, rozmiar interfejsu, symbole, kolory, pełny ekran i rozmiar okna, czcionkę konsoli, krój i rozmiar czcionki oraz priorytet procesu.
 - **Dźwięk** zawiera styl dźwięku, głośność ogólną, osobny przełącznik i poziom dla muzyki oraz dźwięków gry, wygranej i menu, gatunki muzyki, miejsce jej odtwarzania i rodzaje świętowania wygranej.
-- **Rozgrywka** zawiera język i pomoce: aurę, znaczniki celów, panele przewodnika i możliwych ruchów, automatyczne kończenie i szybkie ruchy.
+- **Rozgrywka** zawiera pomoce: panele przewodnika i możliwych ruchów, automatyczne kończenie, szybkie ruchy, pięć reguł gier i czyszczenie historii.
 
-Podgląd obok listy pokazuje zmianę, zanim ją zachowasz.
+Podgląd obok listy pokazuje zmianę, zanim ją zachowasz, na zakładkach Popularne, Karty i Ekran. Dźwięk i Rozgrywka nie mają podglądu, a ich lista jest wyśrodkowana.
 
 ## Karty i stół
 

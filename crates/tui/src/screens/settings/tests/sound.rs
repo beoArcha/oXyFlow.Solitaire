@@ -62,22 +62,20 @@ fn drag(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
 }
 
 #[test]
-fn sound_owns_every_audio_row_and_audio_visual_owns_none() {
-    assert_eq!(Tab::Sound.fields().len(), 21);
-    assert!(
-        Tab::AudioVisual
-            .fields()
-            .iter()
-            .all(|field| !field.is_audio())
-    );
+fn sound_owns_every_audio_row_and_the_other_canonical_tabs_own_none() {
+    assert_eq!(Tab::Sound.fields().len(), 19);
+    for tab in [Tab::Cards, Tab::Screen, Tab::Gameplay] {
+        assert!(
+            tab.fields().iter().all(|field| !field.is_audio()),
+            "{tab:?} owns an audio row"
+        );
+    }
     for field in SLIDERS {
         assert!(Tab::Sound.fields().contains(&field));
     }
     for family in CelebrationFamily::ALL {
         assert!(Tab::Sound.fields().contains(&Field::Celebration(family)));
     }
-    assert!(Tab::Sound.fields().contains(&Field::WinAnimation));
-    assert!(Tab::Sound.fields().contains(&Field::ReducedMotion));
 }
 
 #[test]
@@ -126,6 +124,29 @@ fn every_slider_supports_mouse_click_and_drag() {
             Some(Some(100))
         );
     }
+}
+
+#[test]
+fn a_drag_on_an_indented_slider_track_changes_that_level() {
+    let field = Field::ChannelLevel(AudioChannel::Music);
+    let mut h = open_settings();
+    h.resize(130, 40);
+    focus_in_tab(&mut h, Tab::Sound, field);
+    let lines = h.lines();
+    let focused = lines
+        .iter()
+        .find(|line| line.trim_start().starts_with("► ") && line.contains("Music level"))
+        .expect("focused indented slider row");
+    assert!(
+        focused.trim_start().starts_with("►   "),
+        "two-column indent missing: {focused}"
+    );
+    let (start, end, row) = track(&mut h, field);
+    h.click(start, row);
+    assert_eq!(level(&h, field), 0, "click");
+    drag(&mut h, MouseEventKind::Drag(MouseButton::Left), end, row);
+    drag(&mut h, MouseEventKind::Up(MouseButton::Left), end, row);
+    assert_eq!(level(&h, field), 100, "drag");
 }
 
 #[test]
@@ -228,8 +249,6 @@ fn sound_settings_persist_into_a_new_app_instance() {
     h.press(KeyCode::Enter);
     focus_in_tab(&mut h, Tab::Sound, Field::MusicPlace);
     h.press(KeyCode::Enter);
-    focus_in_tab(&mut h, Tab::Sound, Field::ReducedMotion);
-    h.press(KeyCode::Enter);
 
     let saved = MemoryStorage {
         settings: h.storage.borrow().settings.clone(),
@@ -241,5 +260,4 @@ fn sound_settings_persist_into_a_new_app_instance() {
     assert!(settings.audio.music.enabled);
     assert!(!settings.audio.genres.jazz);
     assert_eq!(settings.audio.music_place, MusicPlace::Everywhere);
-    assert!(settings.reduced_motion);
 }

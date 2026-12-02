@@ -37,8 +37,6 @@ pub(super) fn label_key(field: Field) -> Option<&'static str> {
         Field::Genre(genre) => Some(genre.label_key()),
         Field::MusicPlace => Some("settings.row.music_place"),
         Field::Celebration(family) => Some(family.label_key()),
-        Field::WinAnimation => Some("settings.row.win_animation"),
-        Field::ReducedMotion => Some("settings.row.reduced_motion"),
         _ => None,
     }
 }
@@ -53,8 +51,6 @@ pub(super) fn description_key(field: Field) -> Option<&'static str> {
         Field::Genre(_) => Some("settings.desc.genre"),
         Field::MusicPlace => Some("settings.desc.music_place"),
         Field::Celebration(_) => Some("settings.desc.celebration"),
-        Field::WinAnimation => Some("settings.desc.win_animation"),
-        Field::ReducedMotion => Some("settings.desc.reduced_motion"),
         _ => None,
     }
 }
@@ -91,8 +87,6 @@ pub(super) fn value(
             .into_owned(),
         ),
         Field::Celebration(family) => Some(switch_text(settings.celebrations.contains(family))),
-        Field::WinAnimation => Some(switch_text(settings.win_animation)),
-        Field::ReducedMotion => Some(switch_text(settings.reduced_motion)),
         _ => None,
     }
 }
@@ -163,8 +157,6 @@ pub(super) fn changed(
             );
         }
         Field::Celebration(family) => next.celebrations = next.celebrations.toggled(family),
-        Field::WinAnimation => next.win_animation = !next.win_animation,
-        Field::ReducedMotion => next.reduced_motion = !next.reduced_motion,
         _ => return None,
     }
     Some(next)

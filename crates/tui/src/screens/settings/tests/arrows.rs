@@ -91,6 +91,30 @@ fn a_click_on_the_left_arrow_steps_back_and_one_on_the_right_arrow_forward() {
 }
 
 #[test]
+fn a_click_on_an_arrow_of_an_indented_row_steps_that_row() {
+    set_locale(Locale::EnUs);
+    let mut h = open_settings();
+    h.resize(130, 40);
+    focus_in_tab(&mut h, Tab::Cards, Field::AuraColour);
+    let lines = h.lines();
+    let focused = lines
+        .iter()
+        .find(|line| line.trim_start().starts_with("► "))
+        .expect("focused row");
+    assert!(
+        focused.trim_start().starts_with("►   "),
+        "two-column indent missing: {focused}"
+    );
+    let before = h.app.settings().clone();
+    let (_, right) = arrow_cells(&mut h).expect("indented row arrows");
+    h.click(right.0, right.1);
+    assert_eq!(
+        h.app.settings().aura_colour,
+        changed(Field::AuraColour, &before, Step::Next).aura_colour
+    );
+}
+
+#[test]
 fn ascii_arrows_are_angle_brackets() {
     let mut h = Harness::with(MemoryStorage::new(), PLAIN, 120, 40);
     for _ in 0..settings_menu_index() {

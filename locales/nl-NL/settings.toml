@@ -53,15 +53,13 @@ music_place = "Muziek afspelen"
 fireworks = "Vuurwerk"
 drum_roll = "Tromgeroffel"
 trumpets = "Fanfares"
-win_animation = "Winstanimatie"
-reduced_motion = "Verminderde beweging"
 
 [tab]
-audio_visual = "Audio & Beeld"
 popular = "Populair"
-gameplay = "Spel"
-
+cards = "Kaarten"
+screen = "Scherm"
 sound = "Geluid"
+gameplay = "Spel"
 
 [style]
 international = "Internationaal"
@@ -133,8 +131,6 @@ channel_level = "Kanaalvolume. Stappen van 5% of typ een waarde van 0 tot 100."
 genre = "Sta dit genre toe in de willekeurige muzieklijst."
 music_place = "Muziek alleen in het spel of in de hele applicatie."
 celebration = "Sta deze familie toe bij winst. Minstens één blijft aan."
-win_animation = "Toont de winstanimatie. Geluid heeft eigen instellingen."
-reduced_motion = "Toont meteen het laatste beeld, zonder animatie."
 
 [value]
 on = "Aan"

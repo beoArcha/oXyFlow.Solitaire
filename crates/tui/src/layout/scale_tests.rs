@@ -273,7 +273,8 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
     set_locale(Locale::EnUs);
     let mut h = harness_for(Locale::EnUs, InterfaceSize::XL, (100, 30));
     h.app.apply(Effect::Goto(Screen::Settings));
-    h.press(KeyCode::BackTab);
+    h.press(KeyCode::Tab);
+    h.press(KeyCode::Tab);
     let found = (0..30).any(|_| {
         let seen = h.text().contains(&*t("settings.row.interface_size"));
         if !seen {

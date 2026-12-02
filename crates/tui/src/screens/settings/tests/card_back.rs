@@ -26,7 +26,7 @@ fn card_backs_cycle_both_ways() {
     assert!(value(Field::CardBack, &monokai) == "Monokai");
     assert!(value(Field::CardBack, &dracula) == "Dracula");
     assert!(row(Field::CardBack, &base, true).starts_with("Card back"));
-    assert!(Tab::AudioVisual.fields().contains(&Field::CardBack));
+    assert!(Tab::Cards.fields().contains(&Field::CardBack));
 }
 
 #[test]
@@ -51,7 +51,7 @@ fn card_back_names_in_polish() {
 #[test]
 fn a_card_back_change_is_shown_at_once() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Popular, Field::CardBack);
+    focus_in_tab(&mut h, Tab::Cards, Field::CardBack);
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().card_back, CardBack::Monokai);
     assert!(bare(&line_of(&mut h, "Card back")).contains("Monokai"));

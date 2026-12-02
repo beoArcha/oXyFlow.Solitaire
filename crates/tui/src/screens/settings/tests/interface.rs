@@ -1,11 +1,23 @@
 //! Interface look rows: preview at once, confirmation on leaving, and keeping that behaviour on
-//! Popular aliases as well as in Audio & Visual.
+//! Popular aliases as well as on Cards and Screen.
 
 use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::{FIELDS, Field, Step};
 use super::super::tabs::Tab;
-use super::{changed, focus_in_tab, is_console_font_row, open_settings, row, switch_to_tab, value};
+use super::{
+    changed, focus_in_tab, is_console_font_row, is_focused_row, open_settings, row, switch_to_tab,
+    value,
+};
+
+fn look_fields() -> Vec<Field> {
+    Tab::Cards
+        .fields()
+        .iter()
+        .chain(Tab::Screen.fields())
+        .copied()
+        .collect()
+}
 use crate::app::{Modal, Screen};
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{AuraColour, AuraSize, AuraStyle, CardBack, Settings};
@@ -33,8 +45,8 @@ fn leave_and_answer(h: &mut Harness, keep: bool) {
 }
 
 #[test]
-fn all_interface_rows_live_in_audio_and_visual_and_match_with_interface_of() {
-    let av = Tab::AudioVisual.fields();
+fn all_interface_rows_live_on_cards_and_screen_and_match_with_interface_of() {
+    let av = look_fields();
     for field in [
         Field::Theme,
         Field::ColorVision,
@@ -129,14 +141,30 @@ fn the_aura_rows_name_their_values_in_english_and_polish() {
     ];
     set_locale(Locale::EnUs);
     let base = Settings::default();
-    assert!(row(Field::AuraColour, &base, true).starts_with(english[0].0));
-    assert!(row(Field::AuraStyle, &base, true).starts_with(english[1].0));
-    assert!(row(Field::AuraSize, &base, true).starts_with(english[2].0));
+    assert!(
+        row(Field::AuraColour, &base, true)
+            .trim_start()
+            .starts_with(english[0].0)
+    );
+    assert!(
+        row(Field::AuraStyle, &base, true)
+            .trim_start()
+            .starts_with(english[1].0)
+    );
+    assert!(
+        row(Field::AuraSize, &base, true)
+            .trim_start()
+            .starts_with(english[2].0)
+    );
     assert_eq!(value(Field::AuraColour, &base), "Theme");
     assert_eq!(value(Field::AuraStyle, &base), "Halo");
     assert_eq!(value(Field::AuraSize, &base), "Thin");
     set_locale(Locale::PlPl);
-    assert!(row(Field::AuraColour, &base, true).starts_with("Kolor aury"));
+    assert!(
+        row(Field::AuraColour, &base, true)
+            .trim_start()
+            .starts_with("Kolor aury")
+    );
     assert_eq!(value(Field::AuraStyle, &base), "Halo");
     assert_eq!(value(Field::AuraSize, &base), "Cienka");
     set_locale(Locale::EnUs);
@@ -144,12 +172,12 @@ fn the_aura_rows_name_their_values_in_english_and_polish() {
 
 #[test]
 fn every_interface_row_previews_at_once_without_saving() {
-    for field in Tab::AudioVisual.fields() {
-        if !field.is_interface() || is_console_font_row(*field) || *field == Field::Glyphs {
+    for field in look_fields() {
+        if !field.is_interface() || is_console_font_row(field) || field == Field::Glyphs {
             continue;
         }
         let mut h = open_settings();
-        focus(&mut h, *field);
+        focus(&mut h, field);
         let before = h.app.settings().clone();
         h.press(KeyCode::Right);
         assert_ne!(h.app.settings(), &before, "{field:?}");
@@ -159,7 +187,7 @@ fn every_interface_row_previews_at_once_without_saving() {
 
 #[test]
 fn popular_interface_aliases_keep_preview_and_confirm() {
-    for field in [Field::Theme, Field::CardSize, Field::CardBack] {
+    for field in [Field::Theme, Field::CardSize, Field::FrontStyle] {
         let mut h = open_settings();
         focus_in_tab(&mut h, Tab::Popular, field);
         let before = h.app.settings().clone();
@@ -284,13 +312,13 @@ fn every_row_stays_reachable_at_100_by_30_in_every_offered_language() {
             h.resize(100, 30);
             switch_to_tab(&mut h, tab);
             for (index, field) in tab.fields().iter().enumerate() {
-                let marked = format!("► {}", t(field.label_key()));
-                let text = h.text();
+                let lines = h.lines();
                 assert!(
-                    text.contains(&marked),
-                    "{locale:?} {tab:?} row {index}:\n{text}"
+                    lines.iter().any(|line| is_focused_row(line, *field)),
+                    "{locale:?} {tab:?} row {index}:\n{}",
+                    lines.join("\n")
                 );
-                assert!(text.lines().count() <= 30);
+                assert!(lines.len() <= 30);
                 h.press(KeyCode::Down);
             }
         }

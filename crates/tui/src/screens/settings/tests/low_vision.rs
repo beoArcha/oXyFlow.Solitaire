@@ -1,4 +1,4 @@
-//! Settings screen tests for low-vision mode: canonical Audio & Visual placement, Popular
+//! Settings screen tests for low-vision mode: canonical Screen placement, Popular
 //! alias, classic console font sizing & restore, non-classic terminal font hints across all 9
 //! locales, and 100 x 30 / 130 x 40 rendering with the mode on.
 
@@ -58,8 +58,8 @@ fn owned_classic_console_harness(initial: Settings) -> (Harness, Rc<RefCell<Vec<
 }
 
 #[test]
-fn low_vision_is_canonical_in_audio_visual_and_aliased_in_popular() {
-    assert!(Tab::AudioVisual.fields().contains(&Field::LowVision));
+fn low_vision_is_canonical_on_screen_and_aliased_in_popular() {
+    assert!(Tab::Screen.fields().contains(&Field::LowVision));
     assert!(Tab::Popular.fields().contains(&Field::LowVision));
     assert!(!Tab::Gameplay.fields().contains(&Field::LowVision));
     assert!(Field::LowVision.is_interface());

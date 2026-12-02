@@ -48,8 +48,8 @@ fn table_colours_and_feels_cycle_both_ways_in_order() {
 
 #[test]
 fn both_rows_sit_in_audio_and_visual() {
-    assert!(Tab::AudioVisual.fields().contains(&Field::TableColour));
-    assert!(Tab::AudioVisual.fields().contains(&Field::TableFeel));
+    assert!(Tab::Cards.fields().contains(&Field::TableColour));
+    assert!(Tab::Cards.fields().contains(&Field::TableFeel));
 }
 
 #[test]

@@ -53,15 +53,13 @@ music_place = "Musikwiedergabe"
 fireworks = "Feuerwerk"
 drum_roll = "Trommelwirbel"
 trumpets = "Fanfaren"
-win_animation = "Gewinnanimation"
-reduced_motion = "Reduzierte Bewegung"
 
 [tab]
-audio_visual = "Audio & Optik"
 popular = "Beliebt"
-gameplay = "Spielablauf"
-
+cards = "Karten"
+screen = "Bildschirm"
 sound = "Klang"
+gameplay = "Spielablauf"
 
 [style]
 international = "International"
@@ -133,8 +131,6 @@ channel_level = "Kanallautstärke. In 5%-Schritten oder als Wert von 0 bis 100."
 genre = "Dieses Genre in der zufälligen Musikplaylist zulassen."
 music_place = "Musik nur im Spiel oder in der ganzen Anwendung abspielen."
 celebration = "Diese Familie auf dem Gewinnbildschirm zulassen. Eine bleibt immer aktiv."
-win_animation = "Gewinnanimation zeigen. Der Klang hat eigene Einstellungen."
-reduced_motion = "Das letzte Celebrationsbild sofort zeigen, ohne Animation."
 
 [value]
 on = "Ein"
