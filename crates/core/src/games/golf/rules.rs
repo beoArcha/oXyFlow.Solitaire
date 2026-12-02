@@ -1,8 +1,9 @@
 //! Validation and execution of Golf moves: the stock turn and the play of a column card onto the
 //! waste.
 
-use super::{COLUMNS, Golf, ranks_adjacent_with};
+use super::{COLUMNS, Golf};
 use crate::card::{Card, Rank};
+use crate::games::ranks_adjacent_with;
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 

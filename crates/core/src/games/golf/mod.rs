@@ -20,22 +20,15 @@ use crate::card::Card;
 use crate::deck;
 use crate::game::{Game, GameOptions, StockStatus};
 use crate::games::progress::{self, HintProfile};
-use crate::games::{index_ref, snapshot};
+use crate::games::{index_ref, ranks_adjacent_with, snapshot};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot};
 
 pub(crate) const COLUMNS: usize = 7;
 pub(crate) const COLUMN_CARDS: usize = 5;
-const RANKS: u8 = 13;
 
 /// Whether a king and an ace count as adjacent ranks. Traditional Golf: they do not.
 pub(crate) const KING_ACE_ADJACENT: bool = false;
-
-/// Whether two ranks, given by [`crate::Rank::index`], are one apart under `wrap`.
-pub(crate) fn ranks_adjacent_with(a: u8, b: u8, wrap: bool) -> bool {
-    let apart = a.abs_diff(b);
-    apart == 1 || (wrap && apart == RANKS - 1)
-}
 
 /// Whether two ranks, given by [`crate::Rank::index`], are one apart under the default Golf rule.
 pub(crate) fn ranks_adjacent(a: u8, b: u8) -> bool {

@@ -1,7 +1,7 @@
 //! Move generation and the hint of Yukon.
 
 use super::{COLUMNS, FOUNDATIONS, Yukon, index_ref};
-use crate::games::transfer_parts;
+use crate::games::{first_matching_hint, transfers_from};
 use crate::moves::Move;
 use crate::pile::PileRef;
 
@@ -33,20 +33,16 @@ impl Yukon {
             .chain(foundations());
         stock
             .into_iter()
-            .chain(sources.flat_map(|from| self.transfers_from(from)))
+            .chain(sources.flat_map(|from| {
+                let available = self.movable(from).map_or(0, <[_]>::len);
+                transfers_from(
+                    from,
+                    available,
+                    || foundations().chain(columns()),
+                    |to, count| self.check_transfer(from, to, count).is_ok(),
+                )
+            }))
             .collect()
-    }
-
-    fn transfers_from(&self, from: PileRef) -> Vec<Move> {
-        let available = self.movable(from).map_or(0, <[_]>::len);
-        let mut moves = Vec::new();
-        for count in 1..=u8::try_from(available).unwrap_or(u8::MAX) {
-            let accepted = foundations()
-                .chain(columns())
-                .filter(|&to| self.check_transfer(from, to, count).is_ok());
-            moves.extend(accepted.map(|to| Move::Transfer { from, to, count }));
-        }
-        moves
     }
 
     /// The best legal move: a card to a foundation, then a group that uncovers a face-down card,
@@ -56,12 +52,8 @@ impl Yukon {
     /// `None` when no such move exists.
     pub(super) fn suggest(&self) -> Option<Move> {
         let moves = self.enumerate_moves();
-        let ranked = HINT_RULES.into_iter().find_map(|rule| {
-            moves.iter().copied().find(|&mv| {
-                transfer_parts(mv).is_some_and(|(from, to, count)| rule(self, from, to, count))
-            })
-        });
-        ranked.or_else(|| moves.contains(&Move::Stock).then_some(Move::Stock))
+        first_matching_hint(self, &moves, &HINT_RULES)
+            .or_else(|| moves.contains(&Move::Stock).then_some(Move::Stock))
     }
 
     fn to_foundation(&self, from: PileRef, to: PileRef, _count: u8) -> bool {
