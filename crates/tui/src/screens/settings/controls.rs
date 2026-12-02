@@ -1,14 +1,15 @@
-use ratatui::crossterm::event::{KeyCode, KeyEvent};
+use ratatui::crossterm::event::KeyEvent;
 
-use super::options::Step;
+use super::options::{Field, Step};
 use super::sound_rows;
 use super::typed_value::{TypedOutcome, TypedValue};
 use super::view::is_unavailable_field;
 use super::{SettingsScreen, activate_field, change_field};
 use crate::action::Action;
 use crate::app::Screen;
+use crate::audio::ChannelSettings;
 use crate::screens::{Effect, ViewCtx};
-use crate::widgets::slider;
+use crate::widgets::sound_row::{self, KeyOutcome};
 
 impl SettingsScreen {
     pub(crate) fn captures_text(&self) -> bool {
@@ -20,7 +21,7 @@ impl SettingsScreen {
         self.footer.action_at(cell)
     }
 
-    /// Handles keyboard focus, tabs, setting changes and the typed slider field.
+    /// Handles keyboard focus, tabs, setting changes and the typed sound-row field.
     pub fn handle(&mut self, key: &KeyEvent, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
         if self.typed.is_some() {
             return self.edit_typed(key, ctx);
@@ -28,21 +29,21 @@ impl SettingsScreen {
         let Some(field) = self.focused_field() else {
             return Effect::None;
         };
-        if field.is_slider() && !is_unavailable_field(field, ctx) {
-            if action == Some(Action::Select) {
-                return self.start_typing(self.focus_index(), ctx);
-            }
-            if let KeyCode::Char(c) = key.code
-                && c.is_ascii_digit()
-            {
-                self.typed = Some(TypedValue::new(field, c.to_string()));
-                return Effect::None;
-            }
-            if matches!(key.code, KeyCode::Home | KeyCode::End)
-                && let Some(current) = sound_rows::level(field, ctx.settings)
-                && let Some(value) = slider::key_value(key, current)
-            {
-                return self.set_slider_value(field, value, ctx);
+        if field.is_sound_row()
+            && !is_unavailable_field(field, ctx)
+            && let Some(current) = sound_rows::channel_settings(field, ctx.settings)
+        {
+            match sound_row::handle_key(key, action, current, true) {
+                KeyOutcome::StartTyping(text) => {
+                    self.typed = Some(TypedValue::new(field, text));
+                    return Effect::None;
+                }
+                KeyOutcome::Changed(next) => {
+                    return sound_rows::with_channel_settings(field, ctx.settings, next)
+                        .map_or(Effect::None, Effect::Apply);
+                }
+                KeyOutcome::Consumed => return Effect::None,
+                KeyOutcome::Ignored => {}
             }
         }
         match action {
@@ -75,24 +76,30 @@ impl SettingsScreen {
         let Some(field) = self.active_fields().get(index).copied() else {
             return Effect::None;
         };
-        if !field.is_slider() || is_unavailable_field(field, ctx) {
+        if !field.is_sound_row() || is_unavailable_field(field, ctx) {
             return activate_field(Some(field), ctx);
         }
-        let Some(value) = sound_rows::level(field, ctx.settings) else {
+        let Some(current) = sound_rows::channel_settings(field, ctx.settings) else {
             return Effect::None;
         };
-        self.typed = Some(TypedValue::new(field, value.to_string()));
+        self.typed = Some(TypedValue::new(field, current.level.to_string()));
         Effect::None
     }
 
-    pub(super) fn set_slider_value(
-        &mut self,
-        field: super::options::Field,
-        value: u8,
-        ctx: &ViewCtx<'_>,
-    ) -> Effect {
+    pub(super) fn set_sound_level(&mut self, field: Field, value: u8, ctx: &ViewCtx<'_>) -> Effect {
         self.typed = None;
-        sound_rows::with_level(field, ctx.settings, value).map_or(Effect::None, Effect::Apply)
+        let Some(current) = sound_rows::channel_settings(field, ctx.settings) else {
+            return Effect::None;
+        };
+        let next = ChannelSettings {
+            enabled: true,
+            level: value.min(100),
+        };
+        if next == current {
+            return Effect::None;
+        }
+        sound_rows::with_channel_settings(field, ctx.settings, next)
+            .map_or(Effect::None, Effect::Apply)
     }
 
     fn edit_typed(&mut self, key: &KeyEvent, ctx: &ViewCtx<'_>) -> Effect {
@@ -107,7 +114,7 @@ impl SettingsScreen {
             }
             TypedOutcome::Apply(value) => {
                 let field = typed.field();
-                self.set_slider_value(field, value, ctx)
+                self.set_sound_level(field, value, ctx)
             }
         }
     }

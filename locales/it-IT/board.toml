@@ -216,8 +216,8 @@ note = "Queste scelte si applicano subito a questa partita."
 save = "Salva come predefinite"
 footer = "{up}/{down}: scegli   {left}/{right}: cambia   {select}: attiva"
 sound = "Audio"
-sound_desc = "Disattiva o attiva tutto l'audio. Salvato subito per ogni partita."
-volume_desc = "Volume generale, a passi del 5%. Salvato subito per ogni partita."
+sound_desc = "Tutto l'audio: Invio attiva/disattiva, Sinistra/Destra 5%. Salvato subito per ogni partita."
+music_desc = "Musica di sottofondo: Invio attiva/disattiva, Sinistra/Destra 5%. Salvato subito per ogni partita."
 
 [moves]
 title = "Mosse possibili ({key}: nascondi)"
