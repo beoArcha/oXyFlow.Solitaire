@@ -193,7 +193,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 
 - **Owner:** Medium
 - **Priority:** P3. Owner request 2026-12-02.
-- **Depends on:** P8-09 to P8-12
+- **Depends on:** P8-09 to P8-12, P9-08
 - **Files:** `assets/audio/music/jazz_4.mst`, `assets/audio/music/jazz_4.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `jazz`; a title of its own.
 - **Description:** "Rain on the window of an old library: a slow dance with the memory of a game long ago."
@@ -203,7 +203,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 
 - **Owner:** Medium
 - **Priority:** P3. Owner request 2026-12-02.
-- **Depends on:** P8-09 to P8-12
+- **Depends on:** P8-09 to P8-12, P9-09
 - **Files:** `assets/audio/music/pop_4.mst`, `assets/audio/music/pop_4.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `pop`; a title of its own.
 - **Description:** "One more deal after a losing streak: stubborn good mood that ends in a grin."
@@ -213,7 +213,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 
 - **Owner:** Medium
 - **Priority:** P3. Owner request 2026-12-02.
-- **Depends on:** P8-09 to P8-12
+- **Depends on:** P8-09 to P8-12, P9-10
 - **Files:** `assets/audio/music/electro_4.mst`, `assets/audio/music/electro_4.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `electro`; a title of its own.
 - **Description:** "An arcade just before closing time: the last coin, quick fingers, and a new record in sight."
@@ -223,7 +223,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 
 - **Owner:** Medium
 - **Priority:** P3. Owner request 2026-12-02.
-- **Depends on:** P8-09 to P8-12
+- **Depends on:** P8-09 to P8-12, P9-11
 - **Files:** `assets/audio/music/calm_4.mst`, `assets/audio/music/calm_4.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `calm`; a title of its own.
 - **Description:** "A field under the stars: wonder, distance, and a lot of silence between the notes."

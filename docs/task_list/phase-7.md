@@ -1139,7 +1139,7 @@ other seven start.
 
 - **Owner:** Small
 - **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P7-44; P7-25 and P7-47 accepted by the owner
+- **Depends on:** P7-44; P7-25 and P7-47 accepted by the owner; P7-49
 - **Files:** `assets/audio/win/trumpets_2.mst`, `assets/audio/win/trumpets_2.mid`, `assets/audio/manifest.toml`
 - **Scope:** win structure; solo trumpet (`brass`); tag `trumpets`; working title "Royal Finish".
 - **Description:** "Riders cross the finish line side by side: fast, out of breath, and laughing."

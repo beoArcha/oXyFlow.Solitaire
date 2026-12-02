@@ -398,7 +398,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-47 | Win piece: drum roll 1, the pilot | Small | P7-44, P7-45, P7-52 | TODO |
 | P7-48 | Win piece: drum roll 2 | Small | P7-44; P7-25 and P7-47 accepted by the owner | TODO |
 | P7-49 | Win piece: trumpets 1 | Small | P7-44; P7-25 and P7-47 accepted by the owner | TODO |
-| P7-50 | Win piece: trumpets 2 | Small | P7-44; P7-25 and P7-47 accepted by the owner | TODO |
+| P7-50 | Win piece: trumpets 2 | Small | P7-44; P7-25 and P7-47 accepted by the owner; P7-49 | TODO |
 | P7-52 | `.mst`: every piece says what it conveys | Small | P7-41 | DONE |
 | P7-51 | Remove the old loops and the placeholder | Small | all nine pieces | TODO |
 | P7-04 | Card style: Hungarian suits (Unicode) | Small | P6-04 | DONE |
@@ -484,10 +484,10 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-09 | Pop piece 3 | Medium | P8-09 to P8-12 | TODO |
 | P9-10 | Electro piece 3 | Medium | P8-09 to P8-12 | TODO |
 | P9-11 | Calm piece 3 | Medium | P8-09 to P8-12 | TODO |
-| P9-12 | Jazz piece 4 | Medium | P8-09 to P8-12 | TODO |
-| P9-13 | Pop piece 4 | Medium | P8-09 to P8-12 | TODO |
-| P9-14 | Electro piece 4 | Medium | P8-09 to P8-12 | TODO |
-| P9-15 | Calm piece 4 | Medium | P8-09 to P8-12 | TODO |
+| P9-12 | Jazz piece 4 | Medium | P8-09 to P8-12, P9-08 | TODO |
+| P9-13 | Pop piece 4 | Medium | P8-09 to P8-12, P9-09 | TODO |
+| P9-14 | Electro piece 4 | Medium | P8-09 to P8-12, P9-10 | TODO |
+| P9-15 | Calm piece 4 | Medium | P8-09 to P8-12, P9-11 | TODO |
 | P8-01 | Fixes and visual polish | Medium | U-03 | TODO |
 | P8-02 | Final review | Medium | P8-01 | TODO |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |
