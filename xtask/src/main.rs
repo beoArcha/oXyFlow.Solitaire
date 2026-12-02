@@ -21,6 +21,8 @@ mod report;
 #[cfg(feature = "art")]
 mod screenshots;
 mod sync_metadata;
+#[cfg(test)]
+mod test_support;
 mod version;
 #[allow(
     dead_code,

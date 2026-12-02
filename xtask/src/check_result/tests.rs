@@ -1,10 +1,9 @@
 //! Tests of the check result file: format, parsing, errors and the file round trip.
 
-use std::fs;
-use std::path::PathBuf;
 use std::time::Duration;
 
 use super::{CheckResult, CheckResultError, StepLog, StepRecord, parse_step, path, read, save};
+use crate::test_support::TempDir;
 
 fn step(name: &str, passed: bool, duration_ms: u128) -> StepRecord {
     StepRecord {
@@ -37,11 +36,8 @@ fn failing() -> CheckResult {
     }
 }
 
-fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("xtask-check-{name}-{}", std::process::id()));
-    fs::remove_dir_all(&dir).ok();
-    fs::create_dir_all(&dir).unwrap();
-    dir
+fn scratch(name: &str) -> TempDir {
+    TempDir::new(&format!("check-{name}"))
 }
 
 #[test]
@@ -154,15 +150,19 @@ fn step_log_of_a_passing_run_is_a_pass_without_output() {
 #[test]
 fn save_and_read_use_target_check_result_txt() {
     let root = scratch("file");
-    assert_eq!(path(&root), root.join("target").join("check-result.txt"));
-    save(&root, &passing()).unwrap();
-    assert_eq!(read(&root).unwrap(), passing());
-    fs::remove_dir_all(&root).ok();
+    assert_eq!(
+        path(root.path()),
+        root.path().join("target").join("check-result.txt")
+    );
+    save(root.path(), &passing()).unwrap();
+    assert_eq!(read(root.path()).unwrap(), passing());
 }
 
 #[test]
 fn read_reports_a_missing_file() {
     let root = scratch("missing");
-    assert!(matches!(read(&root), Err(CheckResultError::Missing { .. })));
-    fs::remove_dir_all(&root).ok();
+    assert!(matches!(
+        read(root.path()),
+        Err(CheckResultError::Missing { .. })
+    ));
 }

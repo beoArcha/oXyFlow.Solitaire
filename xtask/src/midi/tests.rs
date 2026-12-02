@@ -2,7 +2,6 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use midly::num::{u4, u7, u15, u24};
 use midly::{Format, MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};
@@ -10,6 +9,7 @@ use midly::{Format, MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};
 use super::parse::{ScoreEvent, parse_duration_ticks, parse_note, parse_score};
 use super::write::compile_score_to_smf;
 use super::{MidiError, run};
+use crate::test_support::TempDir;
 
 #[test]
 fn test_parse_note_pitches() {
@@ -330,8 +330,8 @@ fn test_new_syntax_errors_report_line_and_token() {
 
 #[test]
 fn test_shared_score_folders_compile_when_present() {
-    let root = temp_test_dir("shared");
-    let audio_dir = root.join("assets").join("audio");
+    let root = TempDir::new("midi-shared");
+    let audio_dir = root.path().join("assets").join("audio");
     for folder in ["classic", "music", "win"] {
         let scores_dir = audio_dir.join(folder).join("scores");
         fs::create_dir_all(&scores_dir).unwrap();
@@ -341,7 +341,7 @@ fn test_shared_score_folders_compile_when_present() {
         )
         .unwrap();
     }
-    run(&root, "classic").unwrap();
+    run(root.path(), "classic").unwrap();
     for folder in ["classic", "music", "win"] {
         assert!(
             audio_dir
@@ -350,43 +350,31 @@ fn test_shared_score_folders_compile_when_present() {
                 .is_file()
         );
     }
-    fs::remove_dir_all(&root).unwrap();
 }
 
 #[test]
 fn test_shared_folder_without_scores_dir_is_skipped() {
-    let root = temp_test_dir("shared_no_scores");
-    let audio_dir = root.join("assets").join("audio");
+    let root = TempDir::new("midi-shared-no-scores");
+    let audio_dir = root.path().join("assets").join("audio");
     let scores_dir = audio_dir.join("classic").join("scores");
     fs::create_dir_all(&scores_dir).unwrap();
     fs::write(scores_dir.join("pick.txt"), "tempo 120\nprogram 0\nC4:4\n").unwrap();
     fs::create_dir_all(audio_dir.join("win")).unwrap();
-    run(&root, "classic").unwrap();
+    run(root.path(), "classic").unwrap();
     assert!(audio_dir.join("classic").join("pick.mid").is_file());
-    fs::remove_dir_all(&root).unwrap();
-}
-
-fn temp_test_dir(prefix: &str) -> PathBuf {
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
-    let dir = std::env::temp_dir().join(format!("oxysol_midi_{prefix}_{nanos}"));
-    fs::create_dir_all(&dir).unwrap();
-    dir
 }
 
 #[test]
 fn test_full_pipeline_in_temp_dir() {
-    let root = temp_test_dir("pipeline");
-    let style_dir = root.join("assets").join("audio").join("classic");
+    let root = TempDir::new("midi-pipeline");
+    let style_dir = root.path().join("assets").join("audio").join("classic");
     let scores_dir = style_dir.join("scores");
     fs::create_dir_all(&scores_dir).unwrap();
 
     let score_file = scores_dir.join("pick.txt");
     fs::write(&score_file, "tempo 140\nprogram 10\nC4:8 G4:8\n").unwrap();
 
-    run(&root, "classic").unwrap();
+    run(root.path(), "classic").unwrap();
 
     let out_file = style_dir.join("pick.mid");
     assert!(out_file.is_file());
@@ -394,13 +382,11 @@ fn test_full_pipeline_in_temp_dir() {
     let parsed = Smf::parse(&bytes).unwrap();
     assert_eq!(parsed.tracks.len(), 1);
 
-    let err = run(&root, "nonexistent").unwrap_err();
+    let err = run(root.path(), "nonexistent").unwrap_err();
     assert!(matches!(err, MidiError::MissingStyleDir { .. }));
 
-    let empty_style = root.join("assets").join("audio").join("empty_style");
+    let empty_style = root.path().join("assets").join("audio").join("empty_style");
     fs::create_dir_all(empty_style.join("scores")).unwrap();
-    let empty_err = run(&root, "empty_style").unwrap_err();
+    let empty_err = run(root.path(), "empty_style").unwrap_err();
     assert!(matches!(empty_err, MidiError::EmptyScoresDir { .. }));
-
-    fs::remove_dir_all(&root).unwrap();
 }
