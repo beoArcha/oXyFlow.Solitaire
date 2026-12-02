@@ -20,7 +20,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 22 | 56 |
+| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 24 | 54 |
 | 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper | planned | 0 | 13 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 21 |
 
@@ -372,7 +372,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-24 | Win animations: drum roll and trumpets, two variants each | Small | P7-23 (same registry file) | TODO |
 | P7-35 | Sound output: survive device changes and small glitches | Medium | — | DONE |
 | P7-36 | Crate `oxysol-music`: sequence and synthesizer leave `src/` | Medium | — | DONE |
-| P7-37 | Synth for 4 to 8 parts | Medium | P7-36 | TODO |
+| P7-37 | Synth for 4 to 8 parts | Medium | P7-36 | DONE |
 | P7-38 | Crate `oxysol-mst`: grammar, parser and MIDI compiler | Medium | P7-36 | TODO |
 | P7-39 | `.mst` formatter and checker rules | Medium | P7-38 | TODO |
 | P7-40 | `cargo xtask mst`: fmt, build, check and the SHA-512 manifest | Medium | P7-39 | TODO |
@@ -435,7 +435,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-137 | Solver: share `Foundations`, `is_safe` and `from_piles` loaders | Medium | O-134, P6-14, P6-15, P7-13 | TODO |
 | O-138 | Solver: const-generic `Columns`, `Talon`, `covers` table and Klondike/Yukon step builders | Medium | O-137, P6-14, P6-15, P6-16, P7-13 | TODO |
 | O-139 | TUI test support: split the file and remove the copy in `headless` | Medium | — | DONE |
-| O-140 | TUI tests: shared scroll-bar test helpers | Small | O-139 | TODO |
+| O-140 | TUI tests: shared scroll-bar test helpers | Small | O-139 | DONE |
 | O-141 | Core tests: shared deal and flow helpers | Small | O-133 | DONE |
 | O-30 | Player site: screenshots, both languages, latest release, build from source | Sonnet | — | DONE |
 
@@ -483,7 +483,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |
 | P8-03 | Stable 0.9 release that ends the plan | Small + User | F-03, P7-02 | TODO |
 
-Micro cards (`micro.md`, not in this index): open ones are M-19…M-24 (phase 4, READY, artwork), M-30, M-31, M-33 (phase 8,
+Micro cards (`micro.md`, not in this index): open ones are M-30, M-31, M-33 (phase 8,
 READY) and M-32 (phase 8, DRAFT until P5-02 is merged), M-28 and M-29 (phase 9, DRAFT until P7-01 is merged).
 
 ## Start prompts

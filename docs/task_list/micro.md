@@ -24,12 +24,12 @@ Read `AGENTS.md` and your card only. A `DRAFT` card is not workable yet: the tas
 | M-16 | Title logo | Oxy | P0-01 | DONE |
 | M-17 | Polish translation, part 1 | Son | P3-03, P3-04 | DONE |
 | M-18 | Command-line parser | Son | P0-01 | DONE |
-| M-19 | Artwork: International suits | Beo | P5-01 | READY |
-| M-20 | Artwork: German suits | Oxy | P5-01 | READY |
-| M-21 | Artwork: Italian suits | Son | P5-01 | READY |
-| M-22 | Artwork: court emblems | Beo | P5-01 | READY |
-| M-23 | Artwork: back style 1 | Oxy | P5-01 | READY |
-| M-24 | Artwork: back style 2 | Son | P5-01 | READY |
+| M-19 | Artwork: International suits | Beo | P5-01 | DONE |
+| M-20 | Artwork: German suits | Oxy | P5-01 | DONE |
+| M-21 | Artwork: Italian suits | Son | P5-01 | DONE |
+| M-22 | Artwork: court emblems | Beo | P5-01 | DONE |
+| M-23 | Artwork: back style 1 | Oxy | P5-01 | DONE |
+| M-24 | Artwork: back style 2 | Son | P5-01 | DONE |
 | M-25 | Sound style 1: cues | Beo | P6-03 | DONE |
 | M-26 | Sound style 2: cues | Oxy | P6-03 | DONE |
 | M-27 | Music loops | Son | P6-03 | DONE |

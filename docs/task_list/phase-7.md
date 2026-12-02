@@ -741,7 +741,7 @@ P7-34.
 Order of work, at most three cards at once:
 
 1. Done: P7-14 to P7-18 and P7-20.
-2. Done: P7-35 and P7-36. Next P7-37 and P7-38.
+2. Done: P7-35, P7-36 and P7-37. Next P7-38.
 3. P7-39 → P7-40 → P7-41 → P7-42, then P7-43 and P7-45.
 4. P7-44 (after O-147, see "Settings and quick options"), and the pilots P7-25 and P7-47. **Stop: the owner listens.**
 5. O-144, and the other seven pieces, alongside P7-21 and then P7-19 (they share app files).
