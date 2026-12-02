@@ -20,8 +20,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 24 | 54 |
-| 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper | planned | 0 | 13 |
+| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 26 | 52 |
+| 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper, installers, code review | planned | 0 | 22 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 21 |
 
 ## Roles
@@ -95,7 +95,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    "Moved from phase 6"): O-116 → O-117; O-120 → O-121; P6-14 → P6-16 → P7-13, with P6-13, P6-15 and P6-17;
    P6-11 → O-115 → O-119; P6-10. Sound (phase-7.md, "Order of work"): P7-35, P7-36 → … → P7-45, the pilots P7-25 and P7-47, then the other pieces, P7-21, P7-19, P7-23, P7-24 and P7-51; Settings and quick options (phase-7.md, the section of that name): O-143 → O-145 → O-146 → O-147, then O-150 and O-149, O-151 alongside, O-144 after P7-44; code quality: O-128, O-129, O-130 … O-141, with O-133 … O-136 before the solver cards and O-137, O-138 after them.
 8. Phase 8 (0.8): P7-02 and P7-03 (Small) with the micro cards M-30…M-33 alongside; P8-04 (Small) → P8-05 (Medium, after its DRAFT is
-   final); the layout linter P8-06 (Medium) → P8-07 (Small), and the MCP wrapper P8-08 (Medium). The second music set P8-09 to P8-12 and the Settings cards O-148 and O-152 run alongside. **Milestone: 0.8.**
+   final); the layout linter P8-06 (Medium) → P8-07 (Small), and the MCP wrapper P8-08 (Medium). The second music set P8-09 to P8-12 and the Settings cards O-148 and O-152 run alongside. Release files and installers: P8-18 → P8-19 → P8-20 → P8-21, then P7-02. Code review last: P8-13 → P8-14 → P8-15 → P8-16 → P8-17. **Milestone: 0.8.**
 9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-03 (Small) and P9-04 (Medium) → U-03 (User) →
    P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 alongside → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
@@ -373,7 +373,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-35 | Sound output: survive device changes and small glitches | Medium | — | DONE |
 | P7-36 | Crate `oxysol-music`: sequence and synthesizer leave `src/` | Medium | — | DONE |
 | P7-37 | Synth for 4 to 8 parts | Medium | P7-36 | DONE |
-| P7-38 | Crate `oxysol-mst`: grammar, parser and MIDI compiler | Medium | P7-36 | TODO |
+| P7-38 | Crate `oxysol-mst`: grammar, parser and MIDI compiler | Medium | P7-36 | DONE |
 | P7-39 | `.mst` formatter and checker rules | Medium | P7-38 | TODO |
 | P7-40 | `cargo xtask mst`: fmt, build, check and the SHA-512 manifest | Medium | P7-39 | TODO |
 | P7-41 | Roles in both styles; every score becomes `.mst` | Medium | P7-37, P7-40 | TODO |
@@ -430,7 +430,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-132 | Audit the console and priority `unsafe` blocks; record the Codacy dismissals | Medium | O-131 (only the `data.pages[index]` false positive stays in `landing.js`; O-128 already merged) | TODO |
 | O-133 | Core: deduplicate bounded finish DFS and consolidate core test card helpers | Small | — | DONE |
 | O-134 | Solver: clean `solver/mod.rs` dispatch, share search helpers and split Spider scoring | Small | — | DONE |
-| O-135 | Solver: promote `WeightedBestFirst` and stratified `Beam` to `solver/search/`; split `scan_column` | Medium | O-134 | TODO |
+| O-135 | Solver: promote `WeightedBestFirst` and stratified `Beam` to `solver/search/`; split `scan_column` | Medium | O-134 | DONE |
 | O-136 | Core engine: share pile transfer, hint rule scan and rank-adjacency helpers | Medium | — | DONE |
 | O-137 | Solver: share `Foundations`, `is_safe` and `from_piles` loaders | Medium | O-134, P6-14, P6-15, P7-13 | TODO |
 | O-138 | Solver: const-generic `Columns`, `Talon`, `covers` table and Klondike/Yukon step builders | Medium | O-137, P6-14, P6-15, P6-16, P7-13 | TODO |
@@ -443,7 +443,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| P7-02 | Player site and stable release procedure | Small | P0-04, P5-01, M-30…M-33 | TODO |
+| P7-02 | Player site and stable release procedure | Small | P0-04, P5-01, M-30…M-33, P8-21 | TODO |
 | P7-03 | Technical documentation and README | Small | P3-09 | TODO |
 | P8-04 | Card style: Russian suits (Unicode) | Small | P7-04 | TODO |
 | P8-05 | Game: Canfield | Medium | P7-05 | DRAFT |
@@ -456,6 +456,15 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-12 | Calm piece 2 | Medium | P7-51 | TODO |
 | O-148 | Settings: a list that stays in place and notes that fit | Small | O-147 | TODO |
 | O-152 | Storage: two windows keep each other's settings | Small | — | TODO |
+| P8-13 | Architecture review: dependencies, layers and responsibilities | Medium | P7-43 | TODO |
+| P8-14 | Clean code: `oxysol-core` | Medium | P8-05, P8-13, O-138 | TODO |
+| P8-15 | Clean code: the screens of `oxysol-tui` | Medium | P8-14, P8-06, O-148 | TODO |
+| P8-16 | Clean code: the rest of `oxysol-tui` | Medium | P8-15 | TODO |
+| P8-17 | Clean code: the application, the sound crates and `xtask` | Medium | P8-16, O-152 | TODO |
+| P8-18 | Review of the release files and choice of the tools | Medium | — | TODO |
+| P8-19 | Windows: ARM64 build and installers | Medium | P8-18 | TODO |
+| P8-20 | Linux: `.deb` and `.rpm` packages with sound | Medium | P8-19 | TODO |
+| P8-21 | macOS: installer | Medium | P8-20 | TODO |
 
 ### Phase 9 (0.9.x) — Final tests and the stable release
 
