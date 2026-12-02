@@ -41,8 +41,7 @@ pub enum Field {
     Priority,
     SoundStyle,
     Master,
-    ChannelEnabled(AudioChannel),
-    ChannelLevel(AudioChannel),
+    Channel(AudioChannel),
     Genre(MusicGenre),
     MusicPlace,
     Celebration(CelebrationFamily),
@@ -61,7 +60,7 @@ pub enum Field {
 }
 
 /// Every setting, in canonical tab order (Cards, Screen, Sound, then Gameplay).
-pub const FIELDS: [Field; 55] = [
+pub const FIELDS: [Field; 51] = [
     Field::FrontStyle,
     Field::CardFace,
     Field::FourColorDeck,
@@ -90,20 +89,16 @@ pub const FIELDS: [Field; 55] = [
     Field::Priority,
     Field::Master,
     Field::SoundStyle,
-    Field::ChannelEnabled(AudioChannel::Music),
-    Field::ChannelLevel(AudioChannel::Music),
+    Field::Channel(AudioChannel::Music),
     Field::MusicPlace,
     Field::Genre(MusicGenre::Jazz),
     Field::Genre(MusicGenre::Pop),
     Field::Genre(MusicGenre::Electro),
     Field::Genre(MusicGenre::Calm),
     Field::Genre(MusicGenre::Retro),
-    Field::ChannelEnabled(AudioChannel::Game),
-    Field::ChannelLevel(AudioChannel::Game),
-    Field::ChannelEnabled(AudioChannel::Win),
-    Field::ChannelLevel(AudioChannel::Win),
-    Field::ChannelEnabled(AudioChannel::Menu),
-    Field::ChannelLevel(AudioChannel::Menu),
+    Field::Channel(AudioChannel::Game),
+    Field::Channel(AudioChannel::Win),
+    Field::Channel(AudioChannel::Menu),
     Field::Celebration(CelebrationFamily::Fireworks),
     Field::Celebration(CelebrationFamily::DrumRoll),
     Field::Celebration(CelebrationFamily::Trumpets),
@@ -193,7 +188,6 @@ impl Field {
             Field::AuraColour
             | Field::AuraSize
             | Field::Aura
-            | Field::ChannelLevel(_)
             | Field::MusicPlace
             | Field::Genre(_) => 2,
             _ => 0,
@@ -234,19 +228,19 @@ impl Field {
         sound_rows::needs_output(self)
     }
 
-    /// Whether this row is a percentage slider with a typed value.
-    pub fn is_slider(self) -> bool {
-        self.slider_index().is_some()
+    /// Whether this row is a combined sound row (switch, track and typed percentage).
+    pub fn is_sound_row(self) -> bool {
+        self.sound_row_index().is_some()
     }
 
-    /// Stable slot of this slider in the settings screen, independent of its tab.
-    pub fn slider_index(self) -> Option<usize> {
+    /// Stable slot of this sound row in the settings screen, independent of its tab.
+    pub fn sound_row_index(self) -> Option<usize> {
         match self {
             Field::Master => Some(0),
-            Field::ChannelLevel(AudioChannel::Music) => Some(1),
-            Field::ChannelLevel(AudioChannel::Game) => Some(2),
-            Field::ChannelLevel(AudioChannel::Win) => Some(3),
-            Field::ChannelLevel(AudioChannel::Menu) => Some(4),
+            Field::Channel(AudioChannel::Music) => Some(1),
+            Field::Channel(AudioChannel::Game) => Some(2),
+            Field::Channel(AudioChannel::Win) => Some(3),
+            Field::Channel(AudioChannel::Menu) => Some(4),
             _ => None,
         }
     }

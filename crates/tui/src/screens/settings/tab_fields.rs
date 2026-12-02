@@ -9,7 +9,7 @@ pub(super) const POPULAR_FIELDS: [Field; 8] = [
     Field::CardSize,
     Field::FrontStyle,
     Field::Master,
-    Field::ChannelEnabled(AudioChannel::Music),
+    Field::Channel(AudioChannel::Music),
     Field::AutoFinish,
 ];
 
@@ -45,23 +45,19 @@ pub(super) const SCREEN_FIELDS: [Field; 13] = [
     Field::Priority,
 ];
 
-pub(super) const SOUND_FIELDS: [Field; 19] = [
+pub(super) const SOUND_FIELDS: [Field; 15] = [
     Field::Master,
     Field::SoundStyle,
-    Field::ChannelEnabled(AudioChannel::Music),
-    Field::ChannelLevel(AudioChannel::Music),
+    Field::Channel(AudioChannel::Music),
     Field::MusicPlace,
     Field::Genre(MusicGenre::Jazz),
     Field::Genre(MusicGenre::Pop),
     Field::Genre(MusicGenre::Electro),
     Field::Genre(MusicGenre::Calm),
     Field::Genre(MusicGenre::Retro),
-    Field::ChannelEnabled(AudioChannel::Game),
-    Field::ChannelLevel(AudioChannel::Game),
-    Field::ChannelEnabled(AudioChannel::Win),
-    Field::ChannelLevel(AudioChannel::Win),
-    Field::ChannelEnabled(AudioChannel::Menu),
-    Field::ChannelLevel(AudioChannel::Menu),
+    Field::Channel(AudioChannel::Game),
+    Field::Channel(AudioChannel::Win),
+    Field::Channel(AudioChannel::Menu),
     Field::Celebration(CelebrationFamily::Fireworks),
     Field::Celebration(CelebrationFamily::DrumRoll),
     Field::Celebration(CelebrationFamily::Trumpets),

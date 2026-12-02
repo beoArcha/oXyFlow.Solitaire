@@ -382,7 +382,7 @@ pub struct NullClipboard;                                // every copy fails wit
   `Action::ForceQuit` (Ctrl+C) is handled by `App` on every screen, a key release maps to nothing.
   A screen that types text reports it through `captures_text` (the typing page of the seed screen, and the game search): then a typed
   character is text and not a global shortcut (`?` Help, `i` Rules), while F1 and Ctrl+C still work. Settings does
-  the same while a slider's typed field is open.
+  the same while a sound row's typed field is open.
   `App` tells the board the terminal size (`BoardScreen::resize`) so cursor movement uses the drawn geometry.
 - **Modals:** while a modal is open it takes all input, and the board clock stops. `overlay::handle`
   returns `None` (stay open) or `Some(effect)` (close, then apply).
@@ -568,24 +568,24 @@ pub struct NullClipboard;                                // every copy fails wit
   empty (no `+` and no target halo); the focus and the carried run stay marked. *Quick options:* key `o`
   (`Action::Options`, help group Moves, `board.action.options`) and the footer button `o: options` in the fixed tail
   of the `Do:` row open `Modal::Quick(QuickOptions)` (`widgets/overlay/quick_options.rs`). The dialog holds the aids,
-  the sound switch (`audio.enabled`), the master level and a `Slider` for the mouse. Its focus ring is the six aid
-  rows, Sound, Master volume, "Save as default" and Close (Tab, Shift+Tab, Up, Down wrap; Left/Right change a row or
+  `sound` (`audio.enabled`, `audio.master`), `music` (`audio.music`), and two shared `SoundRow` widgets (`widgets/sound_row.rs`). Its focus ring is the six aid
+  rows, Sound, Music, "Save as default" and Close (Tab, Shift+Tab, Up, Down wrap; Left/Right change a row or
   move between the two buttons; Enter and Space press; a click presses; Esc, `o` and Close close). Every aid change
   reaches the game at once: after each key or click `App::sync_quick` copies the dialog's `aids` into `quick` while
-  the dialog is open. The two sound rows are not choices of the game: Sound switches all sound off and back on at the
-  level the player left (`audio.enabled`), and Master volume sets the level in steps of 5 (Home/End reach 0 and 100, a
-  slider drag sets it too). A level above 0 switches the sound on; a level of 0 leaves the switch as it is. Until
-  O-146 the Master volume row reads 0 % while the sound is off, in quick options and in Settings, and a step or a drag
-  from there starts at 0 %.
-  `App::sync_quick` compares the dialog's switch and level with the settings and applies a clone of the settings with
-  only `audio.enabled` and `audio.master` replaced, so a sound change is saved at once for every game and never
-  carries the running game's aids into the settings. The level is saved while the sound is off, so switching it on
+  the dialog is open. The two sound rows (`Sound`, `Music`) are not choices of the game and use the shared `widgets/sound_row.rs` widget without the typed field:
+  `Enter`, `Space` or clicking the label or On/Off word switches while keeping the remembered level; `Left` and `Right`
+  step the level by 5% when on and switch on at the remembered level when off; `Home` and `End` set 0% and 100% and
+  switch on; clicking or dragging the track sets the level and switches on (also for 0). While a row is off it shows
+  the word Off, a light track (`░`, in ASCII `:`), and its remembered percentage.
+  `App::sync_quick` compares the dialog's `sound` and `music` against the settings and applies a clone of the settings with
+  only `audio.enabled`, `audio.master` and `audio.music` replaced when changed, so a sound change is saved at once for every game and never
+  carries the running game's aids into the settings. The level is saved while a row is off, so switching it on
   again, also after a restart, plays at the level the player had. The description of a sound row says the change is
   saved at once for every game, or shows the `audio.*` reason when `AudioStatus` says there is no working output.
   "Save as default" returns `Effect::SaveAids`: `quick` becomes the settings' defaults, they are saved, the dialog
   closes and the `Now:` row says `board.status.defaults_saved`. `g` and `v` on the board (and the title clicks)
   are quick choices too (`Effect::Quick`): they do not save; "Save as default" is the only way to persist them.
-- **Settings tabs and preview (P3-29, O-103, O-143):** Settings has five tabs (`settings/tabs.rs`, `Tab`, order in `Tab::ALL`): `Popular` (the default, leftmost), `Cards`, `Screen`, `Sound`, `Gameplay`, replacing the four-tab layout. `◄ [Popular] │ Cards │ Screen │ Sound │ Gameplay ►` uses `Theme::active_tab` (`[Name]`, bold underlined accent on surface, O-75). `index`, `next` and `previous` derive from `Tab::ALL` and wrap at both ends. `Tab` / `Shift+Tab` (and `[` / `]`, plus clicks on tabs or arrows) switch tabs; `Up` / `Down` and wheel move between rows of the active tab; `Left` / `Right` and `Enter` / `Space` change values (never tabs); on a slider, Enter or Space opens its typed field instead. `Popular` holds 8 aliases (`Language`, `Theme`, `Low vision`, `Card size`, `Front style`, `Master volume`, `Music`, `Auto-finish`) over the same `Settings` fields as their canonical rows, so changes sync both ways. Every other setting belongs to exactly one canonical tab (`settings/tab_fields.rs`, the order `FIELDS` follows): `Cards` (13) — front style, card face, four-color deck, back style, card back, card size, table colour, table feel, aura style, then indented by two columns aura color, aura size and aura, then target marks; `Screen` (13) — language, low vision, theme, color vision, interface size, symbols, colors, full screen, window size, console font, font face, font size, process priority; `Sound` (19) — master volume, sound style, music, then the indented music level, music plays and the five genres, game effects and its indented level, win effects and its indented level, menu effects and its indented level, the three celebrations; `Gameplay` (10) — guide panel, possible moves panel, auto-finish, quick move, the five game rules, clear history. The two-column indent of a nested row is part of its label (`Field::indent`): the dot leaders and the value column stay aligned with the other rows, and the arrow and slider hit boxes follow the drawn text. `Win animation` and `Reduced motion` leave the screen; their saved fields in `Settings` stay and old saves load unchanged. `Popular`, `Cards` and `Screen` keep the card preview; `Sound` and `Gameplay` draw no pane, no hidden-pane note and center their list. The aura look is `Settings::aura_colour` `AuraColour { Theme, Text, Selection, Hint }`, `aura_style` `AuraStyle { Halo, Frame, MarksOnly }` and `aura_size` `AuraSize { Thin, Thick }` in `settings/interface.rs` (older values without the fields load as Theme, Halo, Thin). The aura
+- **Settings tabs and preview (P3-29, O-103, O-143, O-146):** Settings has five tabs (`settings/tabs.rs`, `Tab`, order in `Tab::ALL`): `Popular` (the default, leftmost), `Cards`, `Screen`, `Sound`, `Gameplay`, replacing the four-tab layout. `◄ [Popular] │ Cards │ Screen │ Sound │ Gameplay ►` uses `Theme::active_tab` (`[Name]`, bold underlined accent on surface, O-75). `index`, `next` and `previous` derive from `Tab::ALL` and wrap at both ends. `Tab` / `Shift+Tab` (and `[` / `]`, plus clicks on tabs or arrows) switch tabs; `Up` / `Down` and wheel move between rows of the active tab; `Left` / `Right` and `Enter` / `Space` change values (never tabs). On sound rows, `widgets/sound_row.rs` handles `Enter`/`Space`/label/word (toggle), `Left`/`Right` (5% step or on at remembered level), `Home`/`End` (0%/100% and on), track click/drag (set level and on), and a digit or percentage click (opens the typed 0–100 field in place of the percentage; applying switches on, also for 0); unchanged inputs emit no write. The footer for a sound row names the arrows, the tab keys, Enter as On/Off, Back and Help; `Clear history` omits the arrows. `Popular` holds 8 aliases (`Language`, `Theme`, `Low vision`, `Card size`, `Front style`, `Master volume`, `Music`, `Auto-finish`) over the same `Settings` fields as their canonical rows, so changes sync both ways. Every other setting belongs to exactly one canonical tab (`settings/tab_fields.rs`, the order `FIELDS` follows): `Cards` (13) — front style, card face, four-color deck, back style, card back, card size, table colour, table feel, aura style, then indented by two columns aura color, aura size and aura, then target marks; `Screen` (13) — language, low vision, theme, color vision, interface size, symbols, colors, full screen, window size, console font, font face, font size, process priority; `Sound` (15) — master volume, sound style, music, then indented music plays and the five genres, game effects, win effects, menu effects, the three celebrations; `Gameplay` (10) — guide panel, possible moves panel, auto-finish, quick move, the five game rules, clear history. The two-column indent of a nested row is part of its label (`Field::indent`): the dot leaders and the value column stay aligned with the other rows, and the arrow hit boxes follow the drawn text. `Win animation` and `Reduced motion` leave the screen; their saved fields in `Settings` stay and old saves load unchanged. `Popular`, `Cards` and `Screen` keep the card preview; `Sound` and `Gameplay` draw no pane, no hidden-pane note and center their list. The aura look is `Settings::aura_colour` `AuraColour { Theme, Text, Selection, Hint }`, `aura_style` `AuraStyle { Halo, Frame, MarksOnly }` and `aura_size` `AuraSize { Thin, Thick }` in `settings/interface.rs` (older values without the fields load as Theme, Halo, Thin). The aura
   colour is one theme token for all three halos (still told apart by symbol); `Frame` draws a line frame (`┌─┐` for the focus, `╔═╗`
   for the carried run, plain ASCII `+-|` and `#=H` in ASCII mode; a target keeps its dot), `Thick` is two rings of free cells instead of
   one. *Preview pane (O-102):* `settings/preview.rs` draws a face-down card and three face-up cards (the focused, the carried and a drop
@@ -613,16 +613,14 @@ pub struct NullClipboard;                                // every copy fails wit
   `Modal::Confirm` built with `Modal::confirm_or(prompt, on_yes, on_no)`: Yes is `Effect::LeaveSettings { keep: true, to }`, No and Esc are
   `keep: false`, which restores the interface fields and saves. A note under the list says a preview is open. The list scrolls when
   the screen is too low for all rows of the active tab (`settings/list.rs::first_shown`); the title then shows the position of the focused row.
-  *Sound tab (P7-18, O-143):* Sound owns every audio row: master, sound style, an independent switch and level for each of
-  music, game, win and menu, one switch per music genre, music placement and the three allowed celebration families. The
-  levels, music plays and the genres are indented two columns under their switch. `Settings::celebrations`
+  *Sound tab (P7-18, O-143, O-146):* Sound owns every audio row: master volume, sound style, music (with indented music plays and the five genres), game effects, win effects, menu effects and the three allowed celebration families. Each of the five sound rows combines its switch, track and remembered percentage in `widgets/sound_row.rs`. `Settings::celebrations`
   (`CelebrationFamilies`, all enabled by default, at least one always enabled) persists; `win_animation` (default on) and
   `reduced_motion` (default off) keep their saved fields but have no row, and P7-21 brings Reduced motion back on Screen.
   Sound draws no preview and its list is centered. Unavailable audio keeps every row visible and shows the existing reason.
   The reusable `widgets/slider.rs`
-  widget has no settings dependency: its track shows a percentage, arrows step by 5, Home/End choose 0/100, and clicks
-  and drags snap to 5 with a Unicode or ASCII track. Every Settings slider also has a typed 0–100 field: Enter applies
-  an exact value, Esc cancels, and invalid or non-numeric input stays visible with an error instead of being clamped.
+  widget has no settings dependency: its track (`21` cells) renders active or off glyphs (`█`/`─` or `#`/`-` when on, `░` or `:` when off), arrows step by 5, Home/End choose 0/100, and clicks
+  and drags snap to 5. Settings sound rows also have a typed 0–100 field in place of the percentage: Enter applies
+  an exact value (and switches the row on, also for 0), Esc cancels, and invalid or non-numeric input stays visible with an error instead of being clamped.
 - **Zoom (P3-16, R-24):** `Settings::card_size` is `CardSizeSetting { Auto, Small, Medium, Large, Huge }` (`settings/card_size.rs`;
   default `Auto`, an older value without the field loads as `Auto`; Small 7 × 5 … Huge 13 × 11) and the Settings row `Card size` in
   the `Cards` tab. `Auto` is the largest size that fits, a named size is the largest the player wants: a window too small for it falls

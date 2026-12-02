@@ -6,6 +6,7 @@
 //! settings at once and are saved for every game, while the aids stay choices of the running game.
 
 use super::{App, Modal};
+use crate::audio::ChannelSettings;
 use crate::settings::Aids;
 
 impl App {
@@ -34,16 +35,28 @@ impl App {
         let Some(Modal::Quick(state)) = &self.modal else {
             return;
         };
-        let (aids, enabled, master) = (state.aids, state.enabled, state.volume.min(100));
+        let aids = state.aids;
+        let sound = ChannelSettings {
+            enabled: state.sound.enabled,
+            level: state.sound.level.min(100),
+        };
+        let music = ChannelSettings {
+            enabled: state.music.enabled,
+            level: state.music.level.min(100),
+        };
         if aids != self.quick {
             self.set_quick(aids);
         }
-        if enabled == self.settings.audio.enabled && master == self.settings.audio.master {
+        if sound.enabled == self.settings.audio.enabled
+            && sound.level == self.settings.audio.master
+            && music == self.settings.audio.music
+        {
             return;
         }
         let mut settings = self.settings.clone();
-        settings.audio.enabled = enabled;
-        settings.audio.master = master;
+        settings.audio.enabled = sound.enabled;
+        settings.audio.master = sound.level;
+        settings.audio.music = music;
         self.apply_settings(settings);
     }
 

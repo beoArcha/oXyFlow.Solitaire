@@ -1,7 +1,6 @@
-//! The sound rows of the quick options dialog seen from the application: the switch and the volume
-//! change the settings at once for every game, keep the aids of the running game out of the saved
-//! settings, and the level stays as the player left it while the sound is off, also across a
-//! restart.
+//! The Sound and Music rows of the quick options dialog seen from the application: both change
+//! the settings at once for every game, keep the aids of the running game out of the saved
+//! settings, and keep their remembered level while off, also across a restart.
 
 use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
@@ -9,16 +8,16 @@ use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, 
 use super::*;
 use crate::action::Action;
 use crate::audio::{AudioOptions, AudioSettings, SILENT};
-use crate::i18n::{t, tf};
+use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::{Input, primary_key};
 use crate::layout::InterfaceSize;
 use crate::settings::{Aid, AuraMode, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SOUND: usize = Aid::ALL.len();
-const VOLUME: usize = SOUND + 1;
+const MUSIC: usize = SOUND + 1;
 
 fn game(settings: Settings, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
@@ -58,19 +57,11 @@ fn saved(h: &Harness) -> Option<Settings> {
     h.storage.borrow().settings.clone()
 }
 
-fn saved_master(h: &Harness) -> Option<u8> {
-    saved(h).map(|settings| settings.audio.master)
-}
-
 fn configured(h: &Harness) -> Option<AudioSettings> {
     h.audio.borrow().configured.last().cloned()
 }
 
-fn configured_master(h: &Harness) -> Option<u8> {
-    configured(h).map(|settings| settings.audio.master)
-}
-
-fn send_mouse(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
+fn mouse(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
     h.send(Input::Mouse(MouseEvent {
         kind,
         column,
@@ -79,32 +70,32 @@ fn send_mouse(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
     }));
 }
 
-fn left(button: MouseButton) -> MouseEventKind {
-    MouseEventKind::Down(button)
+fn down_at(h: &mut Harness, column: u16, row: u16) {
+    mouse(h, MouseEventKind::Down(MouseButton::Left), column, row);
 }
 
-fn drag() -> MouseEventKind {
-    MouseEventKind::Drag(MouseButton::Left)
+fn drag_to(h: &mut Harness, column: u16, row: u16) {
+    mouse(h, MouseEventKind::Drag(MouseButton::Left), column, row);
 }
 
-fn up() -> MouseEventKind {
-    MouseEventKind::Up(MouseButton::Left)
+fn up_at(h: &mut Harness, column: u16, row: u16) {
+    mouse(h, MouseEventKind::Up(MouseButton::Left), column, row);
 }
 
-fn track_ends(h: &mut Harness) -> (u16, u16, u16) {
-    let label = t("settings.row.master").into_owned();
-    let (_, row) = h.find(&label).expect("volume row");
+fn track_ends(h: &mut Harness, label_key: &str) -> (u16, u16, u16) {
+    let label = t(label_key).into_owned();
+    let (_, row) = h.find(&label).expect("sound row");
     let lines = h.lines();
     let line = &lines[usize::from(row)];
-    let start = line.find('[').expect("slider track");
-    let end = line.find(']').expect("slider track");
+    let start = line.find('[').expect("track");
+    let end = line.find(']').expect("track");
     let left = u16::try_from(line[..start].chars().count()).expect("columns") + 1;
     let right = u16::try_from(line[..end].chars().count()).expect("columns") - 1;
     (left, right, row)
 }
 
 #[test]
-fn sound_off_by_keyboard_saves_at_once_and_switching_on_keeps_the_level() {
+fn sound_off_saves_at_once_and_left_or_right_switches_on_at_remembered_level() {
     let mut h = game(Settings::default(), (100, 30));
     open(&mut h);
     let playing = configured(&h).expect("audio configured");
@@ -112,26 +103,47 @@ fn sound_off_by_keyboard_saves_at_once_and_switching_on_keeps_the_level() {
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, 70);
-    assert_eq!(saved_master(&h), Some(70));
-    assert!(saved(&h).is_some_and(|settings| !settings.audio.enabled));
-    assert_eq!(configured_master(&h), Some(SILENT));
-    let silent = configured(&h).expect("audio configured");
-    let expected = AudioOptions {
-        enabled: false,
-        master: SILENT,
-        ..playing.audio
-    };
-    assert_eq!(silent.audio, expected);
-    assert_eq!(silent.style, playing.style);
+    assert_eq!(
+        configured(&h).map(|s| s.audio),
+        Some(AudioOptions {
+            enabled: false,
+            master: SILENT,
+            ..playing.audio
+        })
+    );
     h.press(KeyCode::Right);
     assert!(h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, 70);
-    assert_eq!(saved_master(&h), Some(70));
-    assert!(saved(&h).is_some_and(|settings| settings.audio.enabled));
-    assert_eq!(configured_master(&h), Some(70));
-    assert_eq!(
-        configured(&h).map(|settings| settings.audio),
-        Some(playing.audio)
+    h.press(KeyCode::Char(' '));
+    assert!(!h.app.settings().audio.enabled);
+    h.press(KeyCode::Left);
+    assert!(h.app.settings().audio.enabled);
+    assert_eq!(h.app.settings().audio.master, 70);
+}
+
+#[test]
+fn music_row_toggles_steps_and_keeps_remembered_level_when_off() {
+    let mut h = game(Settings::default(), (100, 30));
+    open(&mut h);
+    focus(&mut h, MUSIC);
+    assert!(!h.app.settings().audio.music.enabled);
+    assert_eq!(h.app.settings().audio.music.level, 100);
+    h.press(KeyCode::Left);
+    assert!(h.app.settings().audio.music.enabled);
+    assert_eq!(h.app.settings().audio.music.level, 100);
+    h.press(KeyCode::Left);
+    assert_eq!(h.app.settings().audio.music.level, 95);
+    h.press(KeyCode::Enter);
+    assert!(!h.app.settings().audio.music.enabled);
+    assert_eq!(h.app.settings().audio.music.level, 95);
+    let music_line = h
+        .lines()
+        .into_iter()
+        .find(|line| line.contains(&*t("settings.row.music_enabled")))
+        .expect("music line");
+    assert!(
+        music_line.contains("Off  [░░░░░░░░░░░░░░░░░░░░░]  95%"),
+        "{music_line}"
     );
 }
 
@@ -139,9 +151,8 @@ fn sound_off_by_keyboard_saves_at_once_and_switching_on_keeps_the_level() {
 fn the_level_returns_after_closing_the_window_and_a_restart() {
     let mut h = game(Settings::default(), (100, 30));
     open(&mut h);
-    focus(&mut h, VOLUME);
+    focus(&mut h, SOUND);
     h.press(KeyCode::Left);
-    h.press(KeyCode::Up);
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, 65);
@@ -150,145 +161,71 @@ fn the_level_returns_after_closing_the_window_and_a_restart() {
 
     let mut restarted = game(stored, (100, 30));
     open(&mut restarted);
-    let text = restarted.text();
-    assert!(
-        text.contains(&t("settings.value.off").into_owned()),
-        "{text}"
-    );
-    let label = t("settings.row.master").into_owned();
-    let volume = text
+    let sound_line = restarted
         .lines()
-        .find(|line| line.contains(&label))
-        .expect("volume row");
-    assert!(volume.contains("]   0%"), "{volume}");
+        .into_iter()
+        .find(|line| line.contains(&*t("board.options.sound")))
+        .expect("sound line");
+    assert!(
+        sound_line.contains("Off  [░░░░░░░░░░░░░░░░░░░░░]  65%"),
+        "{sound_line}"
+    );
     focus(&mut restarted, SOUND);
     restarted.press(KeyCode::Enter);
     assert!(restarted.app.settings().audio.enabled);
     assert_eq!(restarted.app.settings().audio.master, 65);
-    assert_eq!(configured_master(&restarted), Some(65));
+    assert_eq!(configured(&restarted).map(|s| s.audio.master), Some(65));
 }
 
 #[test]
-fn an_old_save_with_a_zero_level_opens_off_and_switches_on_at_the_default_level() {
-    let parsed = toml::from_str::<Settings>("[audio]\nmaster = 0\n");
-    let Ok(old) = parsed else {
-        panic!("old settings parse: {parsed:?}");
-    };
-    let mut h = game(old, (100, 30));
+fn home_end_and_track_clicks_switch_on_also_at_zero_and_digits_do_not_open_typing() {
+    let mut h = game(Settings::default(), (100, 30));
     open(&mut h);
-    let text = h.text();
-    assert!(
-        text.contains(&t("settings.value.off").into_owned()),
-        "{text}"
-    );
     focus(&mut h, SOUND);
     h.press(KeyCode::Enter);
-    assert!(h.app.settings().audio.enabled);
-    assert_eq!(h.app.settings().audio.master, 70);
-}
-
-#[test]
-fn the_volume_follows_the_arrows_and_zero_keeps_the_sound_on() {
-    let mut h = game(Settings::default(), (100, 30));
-    open(&mut h);
-    focus(&mut h, VOLUME);
-    h.press(KeyCode::Right);
-    assert_eq!(h.app.settings().audio.master, 75);
-    h.press(KeyCode::Left);
-    assert_eq!(h.app.settings().audio.master, 70);
     h.press(KeyCode::Home);
+    assert!(h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, SILENT);
-    assert!(h.app.settings().audio.enabled);
-    h.press(KeyCode::Up);
-    assert_eq!(dialog_focus(&h), Some(SOUND));
-    h.press(KeyCode::Enter);
-    assert!(!h.app.settings().audio.enabled);
-    let text = h.text();
-    assert!(
-        text.contains(&t("settings.value.off").into_owned()),
-        "{text}"
-    );
-    h.press(KeyCode::Enter);
-    assert!(h.app.settings().audio.enabled);
-    h.press(KeyCode::Down);
     h.press(KeyCode::End);
     assert_eq!(h.app.settings().audio.master, 100);
-}
 
-#[test]
-fn stepping_or_dragging_down_to_zero_keeps_the_sound_on() {
-    let mut h = game(Settings::default(), (100, 30));
-    open(&mut h);
-    focus(&mut h, VOLUME);
-    for _ in 0..14 {
-        h.press(KeyCode::Left);
-    }
-    assert_eq!(h.app.settings().audio.master, SILENT);
-    assert!(h.app.settings().audio.enabled);
-
-    let (left_column, right_column, row) = track_ends(&mut h);
-    send_mouse(&mut h, left(MouseButton::Left), right_column, row);
+    h.type_char('5');
+    assert!(!h.text().contains("[5_]"));
     assert_eq!(h.app.settings().audio.master, 100);
-    for column in (left_column..right_column).rev() {
-        send_mouse(&mut h, drag(), column, row);
-    }
-    send_mouse(&mut h, up(), left_column, row);
-    assert_eq!(h.app.settings().audio.master, SILENT);
+    let (pct_col, pct_row) = h.find("100%").expect("percentage");
+    h.click(pct_col, pct_row);
+    assert!(!h.text().contains("[100_]"));
     assert!(h.app.settings().audio.enabled);
-}
 
-#[test]
-fn switching_off_keeps_the_level_set_by_the_slider() {
-    let mut h = game(Settings::default(), (100, 30));
-    open(&mut h);
-    focus(&mut h, VOLUME);
-    h.press(KeyCode::Left);
-    h.press(KeyCode::Up);
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().audio.enabled);
-    assert_eq!(h.app.settings().audio.master, 65);
-    h.press(KeyCode::Enter);
+    let (left_col, right_col, row) = track_ends(&mut h, "board.options.sound");
+    down_at(&mut h, left_col, row);
     assert!(h.app.settings().audio.enabled);
-    assert_eq!(h.app.settings().audio.master, 65);
-}
-
-#[test]
-fn enter_on_the_volume_row_keeps_the_window_open() {
-    let mut h = game(Settings::default(), (100, 30));
-    open(&mut h);
-    focus(&mut h, VOLUME);
-    h.press(KeyCode::Enter);
-    assert_eq!(dialog_focus(&h), Some(VOLUME));
-    assert_eq!(h.app.settings().audio.master, 70);
-}
-
-#[test]
-fn a_click_toggles_the_sound_and_a_drag_moves_the_volume_until_the_release() {
-    let mut h = game(Settings::default(), (100, 30));
-    open(&mut h);
-    let sound = t("board.options.sound").into_owned();
-    let (column, row) = h.find(&sound).expect("sound row");
-    h.click(column + 1, row);
-    assert!(!h.app.settings().audio.enabled);
-    assert_eq!(h.app.settings().audio.master, 70);
-    assert_eq!(configured_master(&h), Some(SILENT));
-    assert_eq!(dialog_focus(&h), Some(SOUND));
-
-    let (left_column, right_column, volume_row) = track_ends(&mut h);
-    send_mouse(&mut h, left(MouseButton::Left), left_column, volume_row);
     assert_eq!(h.app.settings().audio.master, SILENT);
-    assert!(!h.app.settings().audio.enabled);
-    send_mouse(&mut h, drag(), right_column, volume_row);
+    drag_to(&mut h, right_col, row);
+    up_at(&mut h, right_col, row);
     assert_eq!(h.app.settings().audio.master, 100);
+}
+
+#[test]
+fn label_click_toggles_and_same_step_drag_writes_nothing() {
+    let mut h = game(Settings::default(), (100, 30));
+    open(&mut h);
+    let (col, row) = h.find(&t("board.options.sound")).expect("sound");
+    h.click(col, row);
+    assert!(!h.app.settings().audio.enabled);
+
+    let (left_col, _, row) = track_ends(&mut h, "board.options.sound");
+    down_at(&mut h, left_col, row);
     assert!(h.app.settings().audio.enabled);
-    let middle = left_column + (right_column - left_column) / 2;
-    let away = volume_row.saturating_sub(4);
-    send_mouse(&mut h, drag(), middle, away);
-    let dragged = h.app.settings().audio.master;
-    assert!(dragged > 0 && dragged < 100, "{dragged}");
-    send_mouse(&mut h, up(), middle, away);
-    send_mouse(&mut h, drag(), left_column, volume_row);
-    assert_eq!(h.app.settings().audio.master, dragged);
+    assert_eq!(h.app.settings().audio.master, SILENT);
+
+    h.storage.borrow_mut().settings = None;
+    drag_to(&mut h, left_col, row);
+    assert_eq!(h.storage.borrow().settings, None);
+    up_at(&mut h, left_col, row);
+    assert_eq!(h.storage.borrow().settings, None);
 }
 
 #[test]
@@ -298,43 +235,60 @@ fn a_sound_change_keeps_the_aids_of_the_running_game_out_of_the_saved_settings()
     h.press(KeyCode::Enter);
     let running = h.app.aids();
     assert_eq!(running.aura, AuraMode::FocusOnly);
-    focus(&mut h, VOLUME);
-    h.press(KeyCode::Right);
-    assert_eq!(h.app.settings().audio.master, 75);
+    focus(&mut h, MUSIC);
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Left);
+    assert_eq!(h.app.settings().audio.music.level, 95);
     assert_eq!(h.app.aids(), running);
     assert_eq!(h.app.settings().aids(), Settings::default().aids());
     let stored = saved(&h).expect("saved settings");
     assert_eq!(stored.aids(), Settings::default().aids());
-    assert_eq!(stored.audio.master, 75);
+    assert_eq!(stored.audio.music.level, 95);
 }
 
 #[test]
-fn the_window_with_both_buttons_fits_at_100_by_30_for_every_interface_size() {
-    let close = tf(
-        "help.rules.close",
-        &[("key", &primary_key(Action::Back).unwrap_or_default())],
-    );
-    let needles = [
-        t("board.options.title").into_owned(),
-        t("board.options.sound").into_owned(),
-        t("settings.row.master").into_owned(),
-        t("board.options.save").into_owned(),
-        close,
-    ];
-    for size in InterfaceSize::ALL {
-        let settings = Settings {
-            interface_size: size,
-            ..Settings::default()
-        };
-        let mut h = game(settings, (100, 30));
-        open(&mut h);
-        let text = h.text();
-        for needle in &needles {
-            assert!(text.contains(needle), "{size:?}: {needle}\n{text}");
-        }
-        assert!(
-            text.contains(&t("board.options.note").into_owned()),
-            "{size:?}"
+fn quick_options_fit_100_by_30_in_every_locale_and_interface_size_and_ascii_works() {
+    for locale in Locale::ALL {
+        set_locale(locale);
+        let close = tf(
+            "help.rules.close",
+            &[("key", &primary_key(Action::Back).unwrap_or_default())],
         );
+        for size in InterfaceSize::ALL {
+            let settings = Settings {
+                locale,
+                interface_size: size,
+                ..Settings::default()
+            };
+            let mut h = game(settings, (100, 30));
+            open(&mut h);
+            let lines = h.lines();
+            assert!(lines.len() <= 30, "{locale:?} {size:?}");
+            assert!(
+                lines.iter().all(|line| line.chars().count() <= 100),
+                "{locale:?} {size:?}"
+            );
+            let text = lines.join("\n");
+            assert!(
+                text.contains(&*t("board.options.sound")),
+                "{locale:?} {size:?}"
+            );
+            assert!(
+                text.contains(&*t("settings.row.music_enabled")),
+                "{locale:?} {size:?}"
+            );
+            assert!(text.contains(&close), "{locale:?} {size:?}");
+        }
     }
+    set_locale(Locale::EnUs);
+    let mut ascii = Harness::with(MemoryStorage::default(), PLAIN, 100, 30);
+    ascii.app.apply(Effect::Start {
+        variant: KLONDIKE,
+        seed: Some(5),
+        undo_allowed: true,
+    });
+    open(&mut ascii);
+    let text = ascii.text();
+    assert!(text.contains(":::::::::::::::::::::"), "{text}");
+    assert!(text.is_ascii(), "{text}");
 }

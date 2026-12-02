@@ -13,9 +13,12 @@ use crate::theme::Theme;
 pub const STEP: u8 = 5;
 const VALUE_COLUMNS: u16 = 7;
 
+/// Track cells between `[` and `]` so every 5% step from 0 to 100 has its own column.
+pub const TRACK_WIDTH: u16 = 100 / STEP as u16 + 1;
+
 /// The narrowest content whose track has one cell for each of the 21 values from 0 to 100, so the
 /// mouse reaches every step.
-pub const FULL_WIDTH: u16 = 100 / STEP as u16 + 1 + VALUE_COLUMNS;
+pub const FULL_WIDTH: u16 = TRACK_WIDTH + VALUE_COLUMNS;
 
 /// Draw state and the last track rectangle of a slider.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -36,21 +39,31 @@ pub fn key_value(key: &KeyEvent, current: u8) -> Option<u8> {
     }
 }
 
+/// The bracketed slider track: filled and empty cells when active, a light track when off.
+pub fn track_text(track_width: u16, value: u8, active: bool, unicode: bool) -> String {
+    let track_width = track_width.max(1);
+    let width = usize::from(track_width);
+    if !active {
+        let off = if unicode { '░' } else { ':' };
+        let track: String = std::iter::repeat_n(off, width).collect();
+        return format!("[{track}]");
+    }
+    let value = value.min(100);
+    let filled = (u32::from(value) * u32::from(track_width) + 50) / 100;
+    let filled = usize::try_from(filled).unwrap_or_default();
+    let (full, empty) = if unicode { ('█', '─') } else { ('#', '-') };
+    let track: String = std::iter::repeat_n(full, filled)
+        .chain(std::iter::repeat_n(empty, width.saturating_sub(filled)))
+        .collect();
+    format!("[{track}]")
+}
+
 /// The slider content: a bracketed track and a right-aligned percentage.
 pub fn content_text(width: u16, value: u8, unicode: bool) -> String {
     let track_width = width.saturating_sub(VALUE_COLUMNS).max(1);
     let value = value.min(100);
-    let filled = (u32::from(value) * u32::from(track_width) + 50) / 100;
-    let filled = usize::try_from(filled).unwrap_or_default();
-    let track_width = usize::from(track_width);
-    let (full, empty) = if unicode { ('█', '─') } else { ('#', '-') };
-    let track: String = std::iter::repeat_n(full, filled)
-        .chain(std::iter::repeat_n(
-            empty,
-            track_width.saturating_sub(filled),
-        ))
-        .collect();
-    format!("[{track}] {value:3}%")
+    let track = track_text(track_width, value, true, unicode);
+    format!("{track} {value:3}%")
 }
 
 impl Slider {

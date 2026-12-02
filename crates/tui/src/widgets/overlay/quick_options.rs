@@ -1,9 +1,10 @@
 //! The quick options dialog of the board: the aids (aura, target marks, guide panel, possible moves
-//! panel, auto-finish, quick move) of the running game, the sound switch and the master volume. An
-//! aid change takes effect at once: the dialog holds the choices and the application copies them to
-//! the game after every key or click. The sound rows change the settings at once for every game.
-//! "Save as default" makes the aids the defaults of the Settings screen. Rows, "Save as default" and
-//! Close form one focus ring: Tab, Shift+Tab, Up and Down walk it; Left and Right change a row.
+//! panel, auto-finish, quick move) of the running game, and the Sound and Music rows. An aid
+//! change takes effect at once: the dialog holds the choices and the application copies them to the
+//! game after every key or click. The Sound and Music rows change the settings at once for every
+//! game. "Save as default" makes the aids the defaults of the Settings screen. Rows, "Save as
+//! default" and Close form one focus ring: Tab, Shift+Tab, Up and Down walk it; Left and Right
+//! change a row.
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
@@ -15,7 +16,7 @@ use ratatui::widgets::{Paragraph, Wrap};
 use super::dialog::{self, Button, Geometry};
 use super::quick_sound;
 use crate::action::Action;
-use crate::audio::SILENT;
+use crate::audio::ChannelSettings;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
@@ -24,27 +25,26 @@ use crate::screens::focus::{marker, step, tab_forward};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, Aids, Settings};
 use crate::theme::Token;
-use crate::widgets::slider::Slider;
+use crate::widgets::sound_row::SoundRow;
 
 const AID_ROWS: u16 = Aid::ALL.len() as u16;
 const DESCRIPTION_ROWS: u16 = 2;
 const BODY_ROWS: u16 = 1 + 1 + AID_ROWS + quick_sound::ROWS + 1 + DESCRIPTION_ROWS + 1;
 pub(super) const SOUND: usize = Aid::ALL.len();
-pub(super) const VOLUME: usize = SOUND + 1;
-const SAVE: usize = VOLUME + 1;
+pub(super) const MUSIC: usize = SOUND + 1;
+const SAVE: usize = MUSIC + 1;
 const CLOSE: usize = SAVE + 1;
 const RING: usize = CLOSE + 1;
 
-/// The open dialog: the choices of the running game, the sound switch and level, and the focused
+/// The open dialog: the choices of the running game, the Sound and Music rows, and the focused
 /// element.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuickOptions {
     pub aids: Aids,
-    pub enabled: bool,
-    /// The master level the player set; it stays as it is while the sound is off.
-    pub volume: u8,
+    pub sound: ChannelSettings,
+    pub music: ChannelSettings,
     pub focus: usize,
-    pub(super) slider: Slider,
+    pub(super) sound_rows: [SoundRow; 2],
 }
 
 impl QuickOptions {
@@ -52,24 +52,17 @@ impl QuickOptions {
     pub fn new(settings: &Settings) -> Self {
         Self {
             aids: settings.aids(),
-            enabled: settings.audio.enabled,
-            volume: settings.audio.master.min(100),
+            sound: ChannelSettings {
+                enabled: settings.audio.enabled,
+                level: settings.audio.master.min(100),
+            },
+            music: ChannelSettings {
+                enabled: settings.audio.music.enabled,
+                level: settings.audio.music.level.min(100),
+            },
             focus: 0,
-            slider: Slider::default(),
+            sound_rows: Default::default(),
         }
-    }
-
-    pub(super) fn shown_volume(&self) -> u8 {
-        if self.enabled { self.volume } else { SILENT }
-    }
-
-    /// A level above 0 switches the sound on; a level of 0 leaves the switch as it is.
-    pub(super) fn set_volume(&mut self, value: u8) {
-        let value = value.min(100);
-        if value > SILENT {
-            self.enabled = true;
-        }
-        self.volume = value;
     }
 
     fn aid(&self) -> Option<Aid> {
@@ -84,11 +77,7 @@ impl QuickOptions {
 
     fn press(&mut self) -> Option<Effect> {
         match self.focus {
-            SOUND => {
-                quick_sound::toggle(self);
-                None
-            }
-            VOLUME => None,
+            SOUND | MUSIC => None,
             SAVE => Some(Effect::SaveAids),
             CLOSE => Some(Effect::None),
             index => {
@@ -100,8 +89,7 @@ impl QuickOptions {
 
     fn sideways(&mut self) {
         match self.focus {
-            SOUND => quick_sound::toggle(self),
-            VOLUME => {}
+            SOUND | MUSIC => {}
             SAVE => self.focus = CLOSE,
             CLOSE => self.focus = SAVE,
             index => self.switch(index),
@@ -166,12 +154,12 @@ fn parts(body: Rect) -> Parts {
     }
 }
 
-/// The widest label of the dialog: an aid, the sound switch or the master volume.
+/// The widest label of the dialog: an aid, Sound or Music.
 pub(super) fn label_width() -> usize {
     Aid::ALL
         .iter()
         .map(|aid| t(aid.label_key()))
-        .chain([t("board.options.sound"), t("settings.row.master")])
+        .chain([t("board.options.sound"), t("settings.row.music_enabled")])
         .map(|name| name.chars().count())
         .max()
         .unwrap_or_default()
@@ -238,8 +226,8 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &QuickOptions, ctx: &ViewCtx<'
             *row,
         );
     }
-    if let (Some(&sound), Some(&volume)) = (parts.rows.get(SOUND), parts.rows.get(VOLUME)) {
-        quick_sound::draw(frame, sound, volume, state, ctx);
+    if let (Some(&sound), Some(&music)) = (parts.rows.get(SOUND), parts.rows.get(MUSIC)) {
+        quick_sound::draw(frame, sound, music, state, ctx);
     }
     let description = quick_sound::description(state.focus, ctx)
         .or_else(|| state.aid().map(|aid| t(aid.description_key()).into_owned()));
@@ -290,8 +278,8 @@ pub fn handle_mouse_for(
     let geometry = geometry_for(area, state, size);
     let rows = parts(geometry.body).rows;
     let sound = rows.get(SOUND).copied().unwrap_or_default();
-    let volume = rows.get(VOLUME).copied().unwrap_or_default();
-    if quick_sound::mouse(state, sound, volume, event) {
+    let music = rows.get(MUSIC).copied().unwrap_or_default();
+    if quick_sound::mouse(state, sound, music, event) {
         return None;
     }
     let cell = mouse::left_press(event)?;

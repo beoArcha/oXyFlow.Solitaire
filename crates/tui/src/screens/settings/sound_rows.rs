@@ -1,20 +1,17 @@
-//! Sound-tab rows and their changes, kept separate from the settings screen and slider widget.
+//! Sound-tab rows and their changes, kept separate from the settings screen and shared widget.
 
 use super::change::{cycle, cycle_str};
 use super::options::{Field, Step};
-use crate::audio::{AudioChannel, MusicPlace, SILENT, StyleInfo};
+use crate::audio::{AudioChannel, ChannelSettings, MusicPlace, StyleInfo};
 use crate::i18n::t;
 use crate::settings::Settings;
+use crate::widgets::slider::TRACK_WIDTH;
+use crate::widgets::sound_row;
 
 pub(super) fn needs_output(field: Field) -> bool {
     matches!(
         field,
-        Field::SoundStyle
-            | Field::Master
-            | Field::ChannelEnabled(_)
-            | Field::ChannelLevel(_)
-            | Field::Genre(_)
-            | Field::MusicPlace
+        Field::SoundStyle | Field::Master | Field::Channel(_) | Field::Genre(_) | Field::MusicPlace
     )
 }
 
@@ -22,17 +19,11 @@ pub(super) fn label_key(field: Field) -> Option<&'static str> {
     match field {
         Field::SoundStyle => Some("settings.row.sound_style"),
         Field::Master => Some("settings.row.master"),
-        Field::ChannelEnabled(channel) => Some(match channel {
+        Field::Channel(channel) => Some(match channel {
             AudioChannel::Music => "settings.row.music_enabled",
             AudioChannel::Game => "settings.row.game_enabled",
             AudioChannel::Win => "settings.row.win_enabled",
             AudioChannel::Menu => "settings.row.menu_enabled",
-        }),
-        Field::ChannelLevel(channel) => Some(match channel {
-            AudioChannel::Music => "settings.row.music_level",
-            AudioChannel::Game => "settings.row.game_level",
-            AudioChannel::Win => "settings.row.win_level",
-            AudioChannel::Menu => "settings.row.menu_level",
         }),
         Field::Genre(genre) => Some(genre.label_key()),
         Field::MusicPlace => Some("settings.row.music_place"),
@@ -45,9 +36,8 @@ pub(super) fn description_key(field: Field) -> Option<&'static str> {
     match field {
         Field::SoundStyle => Some("settings.desc.sound_style"),
         Field::Master => Some("settings.desc.master"),
-        Field::ChannelEnabled(AudioChannel::Music) => Some("settings.desc.music_enabled"),
-        Field::ChannelEnabled(_) => Some("settings.desc.channel_enabled"),
-        Field::ChannelLevel(_) => Some("settings.desc.channel_level"),
+        Field::Channel(AudioChannel::Music) => Some("settings.desc.music_enabled"),
+        Field::Channel(_) => Some("settings.desc.channel_enabled"),
         Field::Genre(_) => Some("settings.desc.genre"),
         Field::MusicPlace => Some("settings.desc.music_place"),
         Field::Celebration(_) => Some("settings.desc.celebration"),
@@ -77,7 +67,6 @@ pub(super) fn value(
                 .find(|style| style.id == settings.sound_style)
                 .map_or(settings.sound_style.clone(), |style| style.name.clone()),
         ),
-        Field::ChannelEnabled(channel) => Some(switch_text(audio.channel(channel).enabled)),
         Field::Genre(genre) => Some(switch_text(audio.genres.contains(genre))),
         Field::MusicPlace => Some(
             t(match audio.music_place {
@@ -91,32 +80,58 @@ pub(super) fn value(
     }
 }
 
-/// The level a row shows and steps from, which is 0 on the master row while the sound is off.
-pub(super) fn level(field: Field, settings: &Settings) -> Option<u8> {
+pub(super) fn channel_settings(field: Field, settings: &Settings) -> Option<ChannelSettings> {
     match field {
-        Field::Master if !settings.audio.enabled => Some(SILENT),
-        Field::Master => Some(settings.audio.master),
-        Field::ChannelLevel(channel) => Some(settings.audio.channel(channel).level),
+        Field::Master => Some(ChannelSettings {
+            enabled: settings.audio.enabled,
+            level: settings.audio.master.min(100),
+        }),
+        Field::Channel(channel) => {
+            let entry = settings.audio.channel(channel);
+            Some(ChannelSettings {
+                enabled: entry.enabled,
+                level: entry.level.min(100),
+            })
+        }
         _ => None,
     }
 }
 
-/// A master level above 0 also switches the sound on; a level of 0 leaves the switch as it is.
-pub(super) fn with_level(field: Field, settings: &Settings, value: u8) -> Option<Settings> {
+pub(super) fn row_value(
+    field: Field,
+    settings: &Settings,
+    unicode: bool,
+    typed: Option<&str>,
+) -> Option<String> {
+    channel_settings(field, settings)
+        .map(|entry| sound_row::value_text(entry, TRACK_WIDTH, unicode, typed))
+}
+
+#[cfg(test)]
+pub(super) fn level(field: Field, settings: &Settings) -> Option<u8> {
+    channel_settings(field, settings).map(|entry| entry.level)
+}
+
+pub(super) fn with_channel_settings(
+    field: Field,
+    settings: &Settings,
+    value: ChannelSettings,
+) -> Option<Settings> {
+    let clamped = ChannelSettings {
+        enabled: value.enabled,
+        level: value.level.min(100),
+    };
     let mut next = settings.clone();
     match field {
         Field::Master => {
-            let value = value.min(100);
-            if value > SILENT {
-                next.audio.enabled = true;
-            }
-            next.audio.master = value;
+            next.audio.enabled = clamped.enabled;
+            next.audio.master = clamped.level;
         }
-        Field::ChannelLevel(channel) => match channel {
-            AudioChannel::Music => next.audio.music.level = value.min(100),
-            AudioChannel::Game => next.audio.game.level = value.min(100),
-            AudioChannel::Win => next.audio.win.level = value.min(100),
-            AudioChannel::Menu => next.audio.menu.level = value.min(100),
+        Field::Channel(channel) => match channel {
+            AudioChannel::Music => next.audio.music = clamped,
+            AudioChannel::Game => next.audio.game = clamped,
+            AudioChannel::Win => next.audio.win = clamped,
+            AudioChannel::Menu => next.audio.menu = clamped,
         },
         _ => return None,
     }
@@ -135,25 +150,11 @@ pub(super) fn changed(
             let ids: Vec<&str> = sound_styles.iter().map(|style| style.id.as_str()).collect();
             next.sound_style = cycle_str(&ids, &settings.sound_style, step);
         }
-        Field::Master | Field::ChannelLevel(_) => {
-            let current = level(field, settings)?;
-            let key = match step {
-                Step::Next => ratatui::crossterm::event::KeyCode::Right,
-                Step::Previous => ratatui::crossterm::event::KeyCode::Left,
-            };
-            let event = ratatui::crossterm::event::KeyEvent::new(
-                key,
-                ratatui::crossterm::event::KeyModifiers::NONE,
-            );
-            return crate::widgets::slider::key_value(&event, current)
-                .and_then(|value| with_level(field, settings, value));
+        Field::Master | Field::Channel(_) => {
+            let current = channel_settings(field, settings)?;
+            let updated = sound_row::step_value(current, step == Step::Next);
+            return with_channel_settings(field, settings, updated);
         }
-        Field::ChannelEnabled(channel) => match channel {
-            AudioChannel::Music => next.audio.music.enabled = !next.audio.music.enabled,
-            AudioChannel::Game => next.audio.game.enabled = !next.audio.game.enabled,
-            AudioChannel::Win => next.audio.win.enabled = !next.audio.win.enabled,
-            AudioChannel::Menu => next.audio.menu.enabled = !next.audio.menu.enabled,
-        },
         Field::Genre(genre) => {
             let enabled = !next.audio.genres.contains(genre);
             next.audio.genres.set(genre, enabled);

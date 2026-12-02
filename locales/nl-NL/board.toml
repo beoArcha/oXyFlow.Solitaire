@@ -216,8 +216,8 @@ note = "Deze keuzes gelden direct voor dit spel."
 save = "Opslaan als standaard"
 footer = "{up}/{down}: kiezen   {left}/{right}: wijzigen   {select}: wisselen"
 sound = "Geluid"
-sound_desc = "Zet al het geluid uit of aan. Direct opgeslagen voor elk spel."
-volume_desc = "Algemeen volume, in stappen van 5%. Direct opgeslagen voor elk spel."
+sound_desc = "Al het geluid: Enter wisselt, Links/Rechts 5%. Direct opgeslagen voor elk spel."
+music_desc = "Achtergrondmuziek: Enter wisselt, Links/Rechts 5%. Direct opgeslagen voor elk spel."
 
 [moves]
 title = "Mogelijke zetten ({key}: verbergen)"

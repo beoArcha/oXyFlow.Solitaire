@@ -217,8 +217,8 @@ note = "Te wybory działają od razu w tej grze."
 save = "Zapisz jako domyślne"
 footer = "{up}/{down}: wybierz   {left}/{right}: zmień   {select}: przełącz"
 sound = "Dźwięk"
-sound_desc = "Wyłącza lub włącza cały dźwięk. Zapisywane od razu dla każdej gry."
-volume_desc = "Ogólny poziom dźwięku, co 5%. Zapisywany od razu dla każdej gry."
+sound_desc = "Cały dźwięk gry: Enter przełącza, Lewo/Prawo co 5%. Zapisywane od razu dla każdej gry."
+music_desc = "Muzyka w tle: Enter przełącza, Lewo/Prawo co 5%. Zapisywane od razu dla każdej gry."
 
 [moves]
 title = "Możliwe ruchy ({key}: ukryj)"
