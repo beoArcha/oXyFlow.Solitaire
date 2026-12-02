@@ -1,16 +1,9 @@
 use super::*;
 use crate::game::{StockStatus, Variant, deal};
-use crate::pile::PileSnapshot;
+use crate::test_support::{assert_deck_dealt_once, assert_same_seed_same_deal, pile_len};
 
 fn dealt(seed: u64) -> TriPeaks {
     TriPeaks::deal(seed)
-}
-
-fn pile_len(piles: &[PileSnapshot], pile: PileRef) -> usize {
-    piles
-        .iter()
-        .find(|p| p.pile == pile)
-        .map_or(0, |p| p.cards.len())
 }
 
 #[test]
@@ -49,21 +42,12 @@ fn the_stock_is_face_down_and_the_waste_is_face_up() {
 
 #[test]
 fn the_deal_uses_the_whole_deck_once() {
-    let mut ids: Vec<u16> = dealt(11)
-        .piles()
-        .iter()
-        .flat_map(|pile| pile.cards.iter().map(|c| c.card.id.0))
-        .collect();
-    ids.sort_unstable();
-    assert_eq!(ids, (0..52).collect::<Vec<u16>>());
+    assert_deck_dealt_once(&dealt(11).piles(), 52);
 }
 
 #[test]
 fn the_same_seed_gives_the_same_deal() {
-    assert_eq!(
-        deal(Variant::TriPeaks, 99).piles(),
-        deal(Variant::TriPeaks, 99).piles()
-    );
+    assert_same_seed_same_deal(99, |seed| deal(Variant::TriPeaks, seed).piles());
     assert_ne!(
         deal(Variant::TriPeaks, 99).piles(),
         deal(Variant::TriPeaks, 100).piles()
