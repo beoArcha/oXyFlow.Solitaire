@@ -114,6 +114,6 @@ pub fn drain_stock(session: &mut Session, stock_after_deal: usize) {
 #[track_caller]
 pub fn assert_restores(session: &Session) {
     let record: SessionRecord = session.record();
-    let restored = Session::restore(record).expect("the record restores");
-    assert_eq!(restored.game().piles(), session.game().piles());
+    let restored = Session::restore(record).map(|restored| restored.game().piles());
+    assert_eq!(restored.ok(), Some(session.game().piles()));
 }
