@@ -33,21 +33,59 @@ impl PlaylistRng {
     }
 }
 
+/// Snapshot of playlist progression (`Copy`) handed over across stream reopens.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlaylistState {
+    pub(crate) rng_state: u64,
+    pub(crate) last_by_tag: [Option<u16>; MAX_TAGS],
+}
+
+impl PlaylistState {
+    pub const fn new(music_seed: u64) -> Self {
+        Self {
+            rng_state: music_seed,
+            last_by_tag: [None; MAX_TAGS],
+        }
+    }
+}
+
 pub(super) struct Playlist {
     entries: [usize; MAX_SOUNDS],
     len: usize,
     last_by_tag: [Option<usize>; MAX_TAGS],
     rng: PlaylistRng,
+    epoch: u64,
 }
 
 impl Playlist {
-    pub(super) const fn new(seed: u64) -> Self {
+    pub(super) fn from_state(state: PlaylistState) -> Self {
+        let mut last_by_tag = [None; MAX_TAGS];
+        for (dst, src) in last_by_tag.iter_mut().zip(state.last_by_tag.iter()) {
+            *dst = src.map(usize::from);
+        }
         Self {
             entries: [0; MAX_SOUNDS],
             len: 0,
-            last_by_tag: [None; MAX_TAGS],
-            rng: PlaylistRng::new(seed),
+            last_by_tag,
+            rng: PlaylistRng::new(state.rng_state),
+            epoch: 0,
         }
+    }
+
+    pub(super) fn state(&self) -> PlaylistState {
+        let mut last_by_tag = [None; MAX_TAGS];
+        for (dst, src) in last_by_tag.iter_mut().zip(self.last_by_tag.iter()) {
+            *dst = src.and_then(|idx| u16::try_from(idx).ok());
+        }
+        PlaylistState {
+            rng_state: self.rng.state,
+            last_by_tag,
+        }
+    }
+
+    #[cfg(feature = "device")]
+    pub(super) const fn epoch(&self) -> u64 {
+        self.epoch
     }
 
     pub(super) const fn len(&self) -> usize {
@@ -99,6 +137,7 @@ impl Playlist {
             && let Some(cell) = self.last_by_tag.get_mut(slot)
         {
             *cell = picked;
+            self.epoch += 1;
         }
         picked
     }

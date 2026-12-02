@@ -27,6 +27,17 @@ pub struct Style {
 }
 
 #[derive(Deserialize)]
+struct RawName {
+    name: Option<String>,
+}
+
+/// Reads the display `name` from a `style.toml` without requiring complete timbre definitions.
+pub fn parse_name(text: &str) -> Option<String> {
+    let raw: RawName = toml::from_str(text).ok()?;
+    raw.name.filter(|name| !name.trim().is_empty())
+}
+
+#[derive(Deserialize)]
 struct RawStyle {
     name: Option<String>,
     #[serde(default)]
@@ -62,3 +73,6 @@ fn convert_kit(
     }
     Ok(Kit::new(roles, hits)?)
 }
+
+#[cfg(test)]
+mod tests;

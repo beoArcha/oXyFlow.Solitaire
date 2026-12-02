@@ -1,16 +1,5 @@
 name = "Default"
 
-[cues]
-card_pick = "card_pick.mid"
-card_place = "card_place.mid"
-card_flip = "card_flip.mid"
-stock_deal = "stock_deal.mid"
-illegal = "illegal.mid"
-undo = "undo.mid"
-hint = "hint.mid"
-menu_move = "menu_move.mid"
-menu_select = "menu_select.mid"
-
 [role.lead]
 waveform = "triangle"
 attack = 0.012

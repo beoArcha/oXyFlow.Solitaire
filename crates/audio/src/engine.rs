@@ -10,6 +10,8 @@ mod edge_tests;
 #[cfg(test)]
 mod fade_tests;
 #[cfg(test)]
+mod silence_tests;
+#[cfg(test)]
 mod tests;
 
 use std::sync::Arc;
@@ -18,12 +20,11 @@ use oxysol_music::{Kit, Synth, Timbre};
 
 use crate::library::{Library, Mix, SoundKey, SoundKind, Tag};
 use playlist::Playlist;
+pub use playlist::PlaylistState;
 use render::{EffectVoice, GainRamp};
 
 /// Simultaneous effect voices; when all are busy a new effect steals round-robin.
 pub const EFFECT_VOICES: usize = 8;
-/// Default caller mixing block size.
-pub const BLOCK_FRAMES: usize = 512;
 const INTERNAL_BLOCK: usize = 64;
 const MUSIC_GAIN: f32 = 0.5;
 const WIN_FADE_OUT_SECONDS: f32 = 0.05;
@@ -70,6 +71,12 @@ impl Engine {
     /// Creates an engine for `library` with playlist RNG seeded by `music_seed`. Starts silent
     /// until [`Command::Configure`] and [`Command::Scene`] are applied.
     pub fn new(library: Arc<Library>, music_seed: u64) -> Self {
+        Self::with_playlist_state(library, PlaylistState::new(music_seed))
+    }
+
+    /// Creates an engine for `library` restoring a previous [`PlaylistState`]. Starts silent until
+    /// [`Command::Configure`] and [`Command::Scene`] are applied.
+    pub fn with_playlist_state(library: Arc<Library>, state: PlaylistState) -> Self {
         let sample_rate = library.sample_rate();
         let sr = sample_rate as f32;
         let initial_kit = library
@@ -84,7 +91,7 @@ impl Engine {
             master_gain: GainRamp::new(0.0),
             gain_ramp_samples: (GAIN_RAMP_SECONDS * sr).max(1.0),
             scene: None,
-            playlist: Playlist::new(music_seed),
+            playlist: Playlist::from_state(state),
             current_music: None,
             music_gain: GainRamp::new(0.0),
             music_fade: 1.0,
@@ -98,6 +105,33 @@ impl Engine {
             next_steal: 0,
             scratch: [0.0; INTERNAL_BLOCK],
         }
+    }
+
+    /// Snapshot of the playlist RNG and last-picked piece per scene tag.
+    pub fn playlist_state(&self) -> PlaylistState {
+        self.playlist.state()
+    }
+
+    #[cfg(feature = "device")]
+    pub(crate) fn playlist_epoch(&self) -> u64 {
+        self.playlist.epoch()
+    }
+
+    /// True when nothing can be heard now or later without a new command. A voice at gain zero
+    /// counts as idle; music that a win holds back or fades out does not.
+    pub fn is_silent(&self) -> bool {
+        if self.master_gain.is_settled_zero() {
+            return true;
+        }
+        let music_active = !self.music_gain.is_settled_zero()
+            && (!self.music.is_finished()
+                || (self.current_music.is_some() && self.playlist.len() > 0));
+        let win_active = !self.win.is_finished() && !self.win_gain.is_settled_zero();
+        let effects_active = self
+            .effects
+            .iter()
+            .any(|voice| !voice.synth.is_finished() && !voice.gain.is_settled_zero());
+        !music_active && !win_active && !effects_active
     }
 
     pub fn apply(&mut self, command: Command) {

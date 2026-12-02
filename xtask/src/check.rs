@@ -197,22 +197,7 @@ impl Runner<'_> {
     }
 
     fn package_tests(&mut self, package: &str) -> Result<(), XtaskError> {
-        let args: &[&str] = if package == ROOT {
-            &[
-                "test",
-                "-p",
-                package,
-                "--lib",
-                "--bins",
-                "--test",
-                "integration",
-            ]
-        } else if package == XTASK {
-            &["test", "-p", package, "--features", "art", "--tests"]
-        } else {
-            &["test", "-p", package, "--tests"]
-        };
-        self.run_cargo("test", args)
+        self.run_cargo("test", &package_test_args(package))
     }
 
     fn run_cargo(&mut self, step: &'static str, args: &[&str]) -> Result<(), XtaskError> {
@@ -241,5 +226,66 @@ impl Runner<'_> {
         self.log
             .record(step, outcome.is_ok(), started.elapsed(), Vec::new());
         outcome
+    }
+}
+
+/// The root package gets only the tests CI has not run yet; `oxysol-audio` needs `device`, or a
+/// change to that crate alone would never run the `Player` tests.
+fn package_test_args(package: &str) -> Vec<&str> {
+    let mut args = vec!["test", "-p", package];
+    if package == ROOT {
+        args.extend(["--lib", "--bins", "--test", "integration"]);
+        return args;
+    }
+    if package == XTASK {
+        args.extend(["--features", "art"]);
+    } else if package == affected::AUDIO {
+        args.extend(["--features", "device"]);
+    }
+    args.push("--tests");
+    args
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn audio_is_tested_with_the_device_feature() {
+        assert_eq!(
+            package_test_args(affected::AUDIO),
+            [
+                "test",
+                "-p",
+                "oxysol-audio",
+                "--features",
+                "device",
+                "--tests"
+            ]
+        );
+    }
+
+    #[test]
+    fn other_packages_keep_their_arguments() {
+        assert_eq!(
+            package_test_args(affected::CORE),
+            ["test", "-p", "oxysol-core", "--tests"]
+        );
+        assert_eq!(
+            package_test_args(XTASK),
+            ["test", "-p", "xtask", "--features", "art", "--tests"]
+        );
+        assert_eq!(
+            package_test_args(ROOT),
+            [
+                "test",
+                "-p",
+                "oxysol",
+                "--lib",
+                "--bins",
+                "--test",
+                "integration"
+            ]
+        );
     }
 }

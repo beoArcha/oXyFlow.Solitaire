@@ -113,13 +113,10 @@ pub fn note_midi(pitch: u8, ticks: u32) -> Vec<u8> {
     melody_midi(&[pitch], ticks)
 }
 
-pub fn kit_toml(name: Option<&str>, lead_override: &str, legacy_cues: bool) -> String {
+pub fn kit_toml(name: Option<&str>, lead_override: &str) -> String {
     let mut out = String::new();
     if let Some(display) = name {
         out.push_str(&format!("name = \"{display}\"\n\n"));
-    }
-    if legacy_cues {
-        out.push_str("[cues]\ncard_pick = \"card_pick.mid\"\n\n");
     }
     for role in Role::PITCHED {
         out.push_str(&format!("[role.{}]\n", role.name()));
@@ -186,11 +183,10 @@ pub struct TestBundle {
 impl TestBundle {
     pub fn new() -> Self {
         Self {
-            default_style: kit_toml(Some("Default"), "", true),
+            default_style: kit_toml(Some("Default"), ""),
             retro_style: kit_toml(
                 Some("Retro"),
                 "waveform = \"square\"\nattack = 0.002\ndecay = 0.0\nsustain = 1.0\nrelease = 0.02\ngain = 0.3\n",
-                false,
             ),
             jazz: melody_midi(&[48, 52, 55, 60, 64, 67], 480),
             calm: note_midi(55, 480),

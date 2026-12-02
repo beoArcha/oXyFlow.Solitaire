@@ -158,6 +158,23 @@ fn core_and_tui_do_not_depend_on_music_or_audio() {
 }
 
 #[test]
+fn root_does_not_depend_on_cpal_or_runtime_music() {
+    let (_, parsed) = read_manifest("Cargo.toml");
+    for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
+        assert!(
+            !declares(parsed.get(section), "cpal"),
+            "Cargo.toml [{section}] must not depend on cpal directly"
+        );
+    }
+    for section in ["dependencies", "build-dependencies"] {
+        assert!(
+            !declares(parsed.get(section), "oxysol-music"),
+            "Cargo.toml [{section}] must not depend on oxysol-music directly"
+        );
+    }
+}
+
+#[test]
 fn game_packages_do_not_depend_on_mst() {
     for member in [
         "Cargo.toml",

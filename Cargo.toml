@@ -17,15 +17,14 @@ path = "src/main.rs"
 
 [features]
 default = ["audio"]
-audio = ["dep:cpal"]
+audio = ["oxysol-audio/device"]
 dev-bridge = ["oxysol-tui/dev"]
 
 [dependencies]
+oxysol-audio.workspace = true
 oxysol-core.workspace = true
-oxysol-music.workspace = true
 oxysol-tui.workspace = true
 arboard.workspace = true
-cpal = { workspace = true, optional = true }
 directories.workspace = true
 rusqlite.workspace = true
 serde.workspace = true
@@ -37,7 +36,6 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 
 [build-dependencies]
-midly.workspace = true
 toml.workspace = true
 
 [target.'cfg(windows)'.build-dependencies]
@@ -45,6 +43,7 @@ winresource.workspace = true
 
 [dev-dependencies]
 midly.workspace = true
+oxysol-music.workspace = true
 tempfile.workspace = true
 
 [workspace]

@@ -215,3 +215,74 @@ fn disabling_current_genre_switches_piece_and_master_zero_is_silent() {
     ))));
     assert_eq!(engine.current_music(), None);
 }
+
+#[test]
+fn master_scales_clamps_to_100_and_cues_with_music_stay_in_unit_range() {
+    let bundle = TestBundle::new();
+    let lib = Arc::new(load_bundle(&bundle));
+
+    let full = channel_peak(&lib, "board", 100);
+    let mut half_eng = Engine::new(Arc::clone(&lib), 1);
+    half_eng.apply(Command::Configure(lib.mix(&settings_with(
+        "default",
+        50,
+        true,
+        &[("music", false, 100)],
+    ))));
+    half_eng.apply(Command::Play(lib.sound("card_pick").unwrap()));
+    let half = peak(&render(&mut half_eng, SECOND / 4));
+    assert!(half > 0.0 && half < full);
+
+    let mut clamped = Engine::new(Arc::clone(&lib), 1);
+    clamped.apply(Command::Configure(lib.mix(&settings_with(
+        "default",
+        u8::MAX,
+        true,
+        &[("music", false, 100), ("board", true, u8::MAX)],
+    ))));
+    clamped.apply(Command::Play(lib.sound("card_pick").unwrap()));
+    let clamped_out = render(&mut clamped, SECOND / 4);
+
+    let mut normal = Engine::new(Arc::clone(&lib), 1);
+    normal.apply(Command::Configure(lib.mix(&settings_with(
+        "default",
+        100,
+        true,
+        &[("music", false, 100), ("board", true, 100)],
+    ))));
+    normal.apply(Command::Play(lib.sound("card_pick").unwrap()));
+    let normal_out = render(&mut normal, SECOND / 4);
+    assert_eq!(clamped_out, normal_out);
+
+    let mut overloaded = Engine::new(Arc::clone(&lib), 3);
+    overloaded.apply(Command::Configure(lib.mix(&Settings::default())));
+    overloaded.apply(Command::Scene(Some(lib.tag("in-game").unwrap())));
+    for _ in 0..(EFFECT_VOICES + 3) {
+        overloaded.apply(Command::Play(lib.sound("card_pick").unwrap()));
+    }
+    let out = render(&mut overloaded, SECOND);
+    assert!(out.iter().all(|s| s.is_finite() && s.abs() <= 1.0));
+    assert!(peak(&out) > 0.05);
+}
+
+#[test]
+fn playlist_state_handover_preserves_rng_and_avoids_immediate_repeat() {
+    let bundle = TestBundle::new();
+    let lib = Arc::new(load_bundle(&bundle));
+    let in_game = lib.tag("in-game").unwrap();
+    let mix = lib.mix(&Settings::default());
+
+    for seed in 0..10u64 {
+        let mut first = Engine::new(Arc::clone(&lib), seed);
+        first.apply(Command::Configure(mix));
+        first.apply(Command::Scene(Some(in_game)));
+        let piece_1 = first.current_music().unwrap().to_owned();
+        let saved = first.playlist_state();
+
+        let mut second = Engine::with_playlist_state(Arc::clone(&lib), saved);
+        second.apply(Command::Configure(mix));
+        second.apply(Command::Scene(Some(in_game)));
+        let piece_2 = second.current_music().unwrap().to_owned();
+        assert_ne!(piece_1, piece_2, "seed {seed} repeated across handover");
+    }
+}

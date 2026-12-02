@@ -25,7 +25,7 @@ const ALL_FILE_NAMES: [&str; 4] = [
 ];
 const ALL_PREFIXES: [&str; 4] = [".cargo/", ".github/", "locales/", "assets/"];
 const DEPENDENTS: [(&str, &[&str]); 7] = [
-    (AUDIO, &[XTASK]),
+    (AUDIO, &[ROOT, XTASK]),
     (CORE, &[TUI, ROOT]),
     (MST, &[]),
     (MUSIC, &[AUDIO, ROOT, XTASK]),
@@ -208,10 +208,10 @@ mod tests {
     }
 
     #[test]
-    fn audio_source_selects_audio_and_xtask() {
+    fn audio_source_selects_audio_root_and_xtask() {
         assert_eq!(
             select(["crates/audio/src/engine.rs"]),
-            packages(&[AUDIO, XTASK])
+            packages(&[AUDIO, ROOT, XTASK])
         );
     }
 
@@ -232,7 +232,7 @@ mod tests {
     fn audio_assets_select_root_and_xtask_only() {
         for path in [
             "assets/audio/default/style.toml",
-            "assets/audio/music.toml",
+            "assets/audio/manifest.toml",
             "assets/audio/music/default.mid",
             "assets/audio/win/fireworks_1.mid",
         ] {
