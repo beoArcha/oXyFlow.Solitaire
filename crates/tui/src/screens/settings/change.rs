@@ -155,8 +155,7 @@ pub fn changed_for_facts(
         Field::ClearHistory
         | Field::SoundStyle
         | Field::Master
-        | Field::ChannelEnabled(_)
-        | Field::ChannelLevel(_)
+        | Field::Channel(_)
         | Field::Genre(_)
         | Field::MusicPlace
         | Field::Celebration(_) => {}

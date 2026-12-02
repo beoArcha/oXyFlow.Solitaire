@@ -135,7 +135,7 @@ fn every_row_changes_by_mouse() {
     let ctx = fixture.ctx(AudioStatus::Ready);
     for tab in [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay] {
         for field in tab.fields().iter().copied().filter(|field| {
-            !super::is_console_font_row(*field) && !field.is_action() && !field.is_slider()
+            !super::is_console_font_row(*field) && !field.is_action() && !field.is_sound_row()
         }) {
             let mut screen = SettingsScreen::new();
             switch_screen_tab(&mut screen, &ctx, tab);
@@ -170,7 +170,7 @@ fn sound_rows_do_nothing_without_audio() {
     let click_lines = render(&mut clicked, &ctx);
     let (column, row) = row_at(
         &click_lines,
-        Field::ChannelEnabled(crate::audio::AudioChannel::Music),
+        Field::Channel(crate::audio::AudioChannel::Music),
     );
     assert_eq!(
         clicked.handle_mouse(&click(column, row), &ctx),
@@ -232,7 +232,7 @@ fn unavailable_rows_are_marked_in_their_text() {
     assert!(
         lines
             .iter()
-            .any(|text| { text.contains("Music") && bare(text).ends_with("Off (unavailable)") })
+            .any(|text| text.contains("Music") && bare(text).ends_with("100% (unavailable)"))
     );
     switch_screen_tab(&mut screen, &ctx, Tab::Popular);
     let lines = render(&mut screen, &ctx);

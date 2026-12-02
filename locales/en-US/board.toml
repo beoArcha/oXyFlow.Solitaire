@@ -216,8 +216,8 @@ note = "These choices apply to this game now."
 save = "Save as default"
 footer = "{up}/{down}: choose   {left}/{right}: change   {select}: switch"
 sound = "Sound"
-sound_desc = "Switches all sound off or on. Saved at once, for every game."
-volume_desc = "Overall sound level, in steps of 5%. Saved at once, for every game."
+sound_desc = "All game sound: Enter switches, Left/Right 5%. Saved at once, for every game."
+music_desc = "Background music: Enter switches, Left/Right 5%. Saved at once, for every game."
 
 [moves]
 title = "Possible moves ({key}: hide)"

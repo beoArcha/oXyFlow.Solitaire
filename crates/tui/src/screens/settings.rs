@@ -41,7 +41,7 @@ use super::{Effect, ViewCtx};
 use crate::action::Action;
 use crate::app::Modal;
 use crate::widgets::footer::{self, FooterMap, KeyHint};
-use crate::widgets::slider::Slider;
+use crate::widgets::sound_row::SoundRow;
 
 pub(crate) const FOOTER: [KeyHint; 3] = [
     (Action::Select, "settings.footer.change"),
@@ -63,7 +63,7 @@ pub struct SettingsScreen {
     drag: Option<u16>,
     footer: FooterMap,
     typed: Option<TypedValue>,
-    sliders: [Slider; 5],
+    sound_rows: [SoundRow; 5],
 }
 
 fn change_field(field: Option<Field>, step: Step, ctx: &ViewCtx<'_>) -> Effect {
@@ -138,8 +138,8 @@ impl SettingsScreen {
         self.track = Rect::default();
         self.drag = None;
         self.typed = None;
-        for slider in &mut self.sliders {
-            slider.clear_track();
+        for row in &mut self.sound_rows {
+            row.clear();
         }
     }
 
@@ -228,7 +228,7 @@ impl SettingsScreen {
                 columns: area.width,
                 typed: self.typed.as_ref(),
             },
-            &mut self.sliders,
+            &mut self.sound_rows,
             ctx,
         );
         self.rows = drawn.rows;
