@@ -27,6 +27,10 @@ const WIN_FADE_IN_SECONDS: f32 = 0.10;
 
 /// Copy-only control command processed by [`Engine::apply`].
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[allow(
+    clippy::large_enum_variant,
+    reason = "Command must stay Copy for allocation-free real-time delivery; boxing Mix would allocate"
+)]
 pub enum Command {
     Configure(Mix),
     Scene(Option<Tag>),
