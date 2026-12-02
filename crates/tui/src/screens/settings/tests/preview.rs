@@ -73,7 +73,7 @@ fn the_card_size_steps_each_change_the_preview() {
 #[test]
 fn a_setting_outside_the_look_leaves_the_preview_alone() {
     let mut h = side_by_side();
-    focus(&mut h, Field::Volume);
+    focus(&mut h, Field::Master);
     let before = h.pane_cells();
     h.press(KeyCode::Left);
     assert_eq!(h.pane_cells(), before);

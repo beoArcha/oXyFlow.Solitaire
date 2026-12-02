@@ -125,7 +125,8 @@ impl App {
         match self.screen {
             Screen::MainMenu => self.menu.captures_text(),
             Screen::GameSelect => self.select.captures_text(),
-            Screen::Board | Screen::Settings | Screen::Stats => false,
+            Screen::Settings => self.settings_screen.captures_text(),
+            Screen::Board | Screen::Stats => false,
         }
     }
 

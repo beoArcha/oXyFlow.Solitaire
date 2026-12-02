@@ -159,7 +159,7 @@ fn old_settings_file_without_custom_still_loads_and_custom_round_trips() {
     let old = toml::from_str::<Settings>("theme = \"dracula\"\nvolume = 40");
     assert!(matches!(
         old,
-        Ok(ref s) if s.theme == ThemeId::Dracula && s.volume == 40
+        Ok(ref s) if s.theme == ThemeId::Dracula && s.audio.master == 40
     ));
 
     let custom = Settings {

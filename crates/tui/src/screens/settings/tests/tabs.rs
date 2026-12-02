@@ -50,7 +50,7 @@ fn popular_is_active_on_open_in_the_middle() {
         .find(|line| line.contains("[Popular]"))
         .expect("tab bar with [Popular]");
     assert!(
-        line.contains("◄  Audio & Visual  │ [Popular] │  Gameplay  ►"),
+        line.contains("◄  Audio & Visual  │ [Popular] │  Sound  │  Gameplay  ►"),
         "{line}"
     );
 }
@@ -62,6 +62,9 @@ fn tab_and_shift_tab_switch_tabs_and_left_right_never_do() {
     assert!(h.text().contains(&active_tab_label(Tab::Popular)));
 
     h.press(KeyCode::Tab);
+    assert!(h.text().contains(&active_tab_label(Tab::Sound)));
+
+    h.press(KeyCode::Tab);
     assert!(h.text().contains(&active_tab_label(Tab::Gameplay)));
 
     h.press(KeyCode::Tab);
@@ -75,12 +78,15 @@ fn tab_and_shift_tab_switch_tabs_and_left_right_never_do() {
 
     h.press(KeyCode::BackTab);
     assert!(h.text().contains(&active_tab_label(Tab::Gameplay)));
+
+    h.press(KeyCode::BackTab);
+    assert!(h.text().contains(&active_tab_label(Tab::Sound)));
 
     h.press(KeyCode::BackTab);
     assert!(h.text().contains(&active_tab_label(Tab::Popular)));
 
     h.type_char(']');
-    assert!(h.text().contains(&active_tab_label(Tab::Gameplay)));
+    assert!(h.text().contains(&active_tab_label(Tab::Sound)));
     h.type_char('[');
     assert!(h.text().contains(&active_tab_label(Tab::Popular)));
 
@@ -105,7 +111,7 @@ fn every_setting_is_reachable_in_its_canonical_tab_by_keyboard_and_mouse() {
     let mut seen = BTreeSet::new();
     let mut h = open_settings();
     h.resize(130, 40);
-    for tab in [Tab::AudioVisual, Tab::Gameplay] {
+    for tab in [Tab::AudioVisual, Tab::Sound, Tab::Gameplay] {
         switch_to_tab(&mut h, tab);
         for field in tab.fields() {
             let marked = format!("► {}", t(field.label_key()));
@@ -135,7 +141,7 @@ fn every_setting_is_reachable_in_its_canonical_tab_by_keyboard_and_mouse() {
 
     let (left, _) = tab_bar_arrows(&mut mouse).expect("tab arrows");
     mouse.click(left.0, left.1);
-    assert!(mouse.text().contains(&active_tab_label(Tab::Popular)));
+    assert!(mouse.text().contains(&active_tab_label(Tab::Sound)));
     let (_, right) = tab_bar_arrows(&mut mouse).expect("tab arrows");
     mouse.click(right.0, right.1);
     assert!(mouse.text().contains(&active_tab_label(Tab::Gameplay)));
@@ -215,7 +221,7 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: crate::caps::TerminalCaps
 }
 
 #[test]
-fn all_nine_locales_fit_at_100_by_30_across_all_three_tabs() {
+fn all_nine_locales_fit_at_100_by_30_across_all_four_tabs() {
     assert_eq!(Locale::ALL.len(), 9);
     for locale in Locale::ALL {
         set_locale(locale);

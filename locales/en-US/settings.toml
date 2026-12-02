@@ -27,9 +27,6 @@ interface_size = "Interface size"
 full_screen = "Full screen"
 window_size = "Window size"
 sound_style = "Sound style"
-cues = "Sound cues"
-music = "Music"
-volume = "Volume"
 guide_panel = "Guide panel"
 moves_panel = "Possible moves panel"
 target_marks = "Target marks"
@@ -43,10 +40,28 @@ priority = "Process priority"
 clear_history = "Clear history and statistics"
 line = "{label} {value}"
 
+master = "Master volume"
+music_enabled = "Music"
+music_level = "Music level"
+game_enabled = "Game effects"
+game_level = "Game effects level"
+win_enabled = "Win effects"
+win_level = "Win effects level"
+menu_enabled = "Menu effects"
+menu_level = "Menu effects level"
+music_place = "Music plays"
+fireworks = "Fireworks"
+drum_roll = "Drum roll"
+trumpets = "Trumpets"
+win_animation = "Win animation"
+reduced_motion = "Reduced motion"
+
 [tab]
 audio_visual = "Audio & Visual"
 popular = "Popular"
 gameplay = "Gameplay"
+
+sound = "Sound"
 
 [style]
 international = "International"
@@ -98,9 +113,6 @@ window_size_full_screen = "Full screen is active; this size applies when the win
 window_size_not_owned = "Existing console windows keep their size. Start with --new-window or double-click to resize."
 window_size_terminal = "This terminal keeps its own window size and the game cannot resize it."
 sound_style = "The sound of the cues and the music."
-cues = "Short sounds for moves, a win and menu navigation."
-music = "Background music while a game is open."
-volume = "The master loudness of effects and music, in steps of 10%."
 auto_finish = "Plays the last moves by itself once the win is certain."
 quick_move = "Off: a, e and double-click do nothing; the moves window (v) says why."
 aura = "Aura: Full marks the focus, carried cards and targets; Focus only, the focus."
@@ -112,6 +124,16 @@ guide_panel = "A side panel with hints for the focused card and the keys."
 moves_panel = "A side panel listing every action with its key, active or not."
 priority = "How much processor time the game asks for. Linux and macOS: raising it needs privileges."
 clear_history = "Clears all game history, statistics, played seeds and winnability checks. Keeps any saved game in progress."
+
+master = "Overall sound level. Adjust by 5%, or type a value from 0 to 100."
+music_enabled = "Turn background music on or off."
+channel_enabled = "Turn this effects channel on or off independently."
+channel_level = "Channel level. Adjust by 5%, or type a value from 0 to 100."
+genre = "Allow this genre in the random music playlist."
+music_place = "Play music only during a game or throughout the application."
+celebration = "Allow this family on the win screen. At least one family stays on."
+win_animation = "Show the win celebration animation. Sound has separate controls."
+reduced_motion = "Show the final celebration frame at once, without animation."
 
 [value]
 on = "On"
@@ -130,6 +152,10 @@ font_keys_macos = "Cmd+= / Cmd+-"
 needs_columns = "{value} (needs {needed} columns, now {now})"
 
 needs_privileges = "needs privileges"
+in_game_only = "In game only"
+everywhere = "Everywhere"
+invalid_level = "Enter a whole number from 0 to 100."
+
 [full_screen]
 auto = "Auto"
 
@@ -199,6 +225,9 @@ style_failed = "Sound is unavailable: the selected sound style cannot be loaded.
 change = "Change"
 arrows = "{arrows} Change"
 tabs = "{prev} / {next}: tab"
+
+slider = "Left/Right: 5%  Home/End: 0/100  Enter: type"
+editing = "Enter: apply  Esc: cancel"
 
 [graphics]
 title = "Graphics check"

@@ -182,7 +182,7 @@ mod tests {
         };
         let settings = Settings::default().with_aids(aids);
         assert_eq!(settings.aids(), aids);
-        assert_eq!(settings.volume, Settings::default().volume);
+        assert_eq!(settings.audio.master, Settings::default().audio.master);
     }
 
     #[test]

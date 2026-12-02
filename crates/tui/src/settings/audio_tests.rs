@@ -17,7 +17,7 @@ fn audio_levels_are_clamped() {
 }
 
 #[test]
-fn old_audio_settings_keep_the_same_audible_result() {
+fn old_audio_settings_migrate_and_save_only_the_new_object() {
     let parsed = toml::from_str::<Settings>("volume = 25\ncues = false\nmusic = true");
     let Ok(old) = parsed else {
         panic!("the old settings parse");
@@ -32,9 +32,31 @@ fn old_audio_settings_keep_the_same_audible_result() {
         assert_eq!(audio.channel(channel).level, 100);
     }
     let saved = toml::to_string(&old).unwrap_or_default();
-    assert!(!saved.contains("[audio]"));
+    let document = saved.parse::<toml::Table>();
+    assert!(
+        matches!(document, Ok(ref table) if table.contains_key("audio")
+        && !table.contains_key("volume")
+        && !table.contains_key("cues")
+        && !table.contains_key("music"))
+    );
     let reparsed = toml::from_str::<Settings>(&saved);
     assert!(matches!(reparsed, Ok(ref next) if next.audio() == old.audio()));
+}
+
+#[test]
+fn a_partial_music_object_keeps_the_missing_object_defaults() {
+    let parsed = toml::from_str::<Settings>("[audio.music]\nlevel = 45");
+    let Ok(settings) = parsed else {
+        panic!("partial music settings parse: {parsed:?}");
+    };
+    assert!(!settings.audio.music.enabled);
+    assert_eq!(settings.audio.music.level, 45);
+    assert_eq!(settings.audio.master, Settings::default().audio.master);
+    let missing = toml::from_str::<Settings>("volume = 70");
+    assert!(
+        matches!(missing, Ok(ref settings) if !settings.audio.music.enabled
+        && settings.audio.music.level == 100)
+    );
 }
 
 #[test]

@@ -91,8 +91,10 @@ impl Mixer {
             .collect();
         let music = Synth::new(sample_rate, bank.programs().clone());
         let playlist = Vec::with_capacity(catalog.pieces().len());
-        let mut settings = AudioOptions::default();
-        settings.master = 0;
+        let settings = AudioOptions {
+            master: 0,
+            ..AudioOptions::default()
+        };
         Self {
             bank,
             catalog,
