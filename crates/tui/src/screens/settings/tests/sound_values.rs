@@ -3,7 +3,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::options::{Field, Step};
 use super::super::tabs::Tab;
 use super::super::values::value_text;
-use super::{bare, changed, focus_in_tab, line_of, open_settings, row, value};
+use super::{bare, changed, focus_in_tab, open_settings, row, value};
 use crate::audio::{AudioChannel, StyleInfo};
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::Settings;
