@@ -1,9 +1,9 @@
 //! The quick options dialog of the board: the aids (aura, target marks, guide panel, possible moves
-//! panel, auto-finish) for the running game. A change takes effect at once: the dialog holds the
-//! choices and the application copies them to the game after every key or click. "Save as default"
-//! makes them the defaults of the Settings screen. Rows, "Save as default" and Close form one focus
-//! ring (Tab); Up and Down walk it too, Left and Right change the focused row or move between the
-//! two buttons.
+//! panel, auto-finish, quick move) of the running game, the sound switch and the master volume. An
+//! aid change takes effect at once: the dialog holds the choices and the application copies them to
+//! the game after every key or click. The sound rows change the settings at once for every game.
+//! "Save as default" makes the aids the defaults of the Settings screen. Rows, "Save as default" and
+//! Close form one focus ring: Tab, Shift+Tab, Up and Down walk it; Left and Right change a row.
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
@@ -13,6 +13,7 @@ use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Wrap};
 
 use super::dialog::{self, Button, Geometry};
+use super::quick_sound;
 use crate::action::Action;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
@@ -20,27 +21,46 @@ use crate::layout::InterfaceSize;
 use crate::mouse::{self, contains};
 use crate::screens::focus::{marker, step, tab_forward};
 use crate::screens::{Effect, ViewCtx};
-use crate::settings::{Aid, Aids};
+use crate::settings::{Aid, Aids, Settings};
 use crate::theme::Token;
+use crate::widgets::slider::Slider;
 
 const AID_ROWS: u16 = Aid::ALL.len() as u16;
 const DESCRIPTION_ROWS: u16 = 2;
-const BODY_ROWS: u16 = 1 + 1 + AID_ROWS + 1 + DESCRIPTION_ROWS + 1;
-const SAVE: usize = Aid::ALL.len();
+const BODY_ROWS: u16 = 1 + 1 + AID_ROWS + quick_sound::ROWS + 1 + DESCRIPTION_ROWS + 1;
+pub(super) const SOUND: usize = Aid::ALL.len();
+pub(super) const VOLUME: usize = SOUND + 1;
+const SAVE: usize = VOLUME + 1;
 const CLOSE: usize = SAVE + 1;
 const RING: usize = CLOSE + 1;
 
-/// The open dialog: the choices of the running game and the element that has the focus.
+/// The open dialog: the choices of the running game, the sound level and the focused element.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuickOptions {
     pub aids: Aids,
+    pub volume: u8,
     pub focus: usize,
+    pub(crate) restore: u8,
+    pub(super) slider: Slider,
 }
 
 impl QuickOptions {
-    /// The dialog over the choices of the running game, focused on the first row.
-    pub fn new(aids: Aids) -> Self {
-        Self { aids, focus: 0 }
+    /// The dialog over `settings`, focused on the first row. The volume comes from the settings;
+    /// when it is 0 the remembered level starts as the default one.
+    pub fn new(settings: &Settings) -> Self {
+        let volume = settings.audio.master.min(100);
+        let restore = if volume == 0 {
+            Settings::default().audio.master
+        } else {
+            volume
+        };
+        Self {
+            aids: settings.aids(),
+            volume,
+            focus: 0,
+            restore,
+            slider: Slider::default(),
+        }
     }
 
     fn aid(&self) -> Option<Aid> {
@@ -55,6 +75,11 @@ impl QuickOptions {
 
     fn press(&mut self) -> Option<Effect> {
         match self.focus {
+            SOUND => {
+                quick_sound::toggle(self);
+                None
+            }
+            VOLUME => None,
             SAVE => Some(Effect::SaveAids),
             CLOSE => Some(Effect::None),
             index => {
@@ -66,6 +91,8 @@ impl QuickOptions {
 
     fn sideways(&mut self) {
         match self.focus {
+            SOUND => quick_sound::toggle(self),
+            VOLUME => {}
             SAVE => self.focus = CLOSE,
             CLOSE => self.focus = SAVE,
             index => self.switch(index),
@@ -113,13 +140,13 @@ fn parts(body: Rect) -> Parts {
     let [note, _, list, _, description, footer] = Layout::vertical([
         Constraint::Length(1),
         Constraint::Length(1),
-        Constraint::Length(AID_ROWS),
+        Constraint::Length(AID_ROWS + quick_sound::ROWS),
         Constraint::Length(1),
         Constraint::Length(DESCRIPTION_ROWS),
         Constraint::Length(1),
     ])
     .areas(body.inner(Margin::new(1, 0)));
-    let rows = (0..AID_ROWS)
+    let rows = (0..AID_ROWS + quick_sound::ROWS)
         .map(|index| Rect::new(list.x, list.y.saturating_add(index), list.width, 1))
         .collect();
     Parts {
@@ -130,12 +157,21 @@ fn parts(body: Rect) -> Parts {
     }
 }
 
-fn label_width() -> usize {
+/// The widest label of the dialog: an aid, the sound switch or the master volume.
+pub(super) fn label_width() -> usize {
     Aid::ALL
         .iter()
-        .map(|aid| t(aid.label_key()).chars().count())
+        .map(|aid| t(aid.label_key()))
+        .chain([t("board.options.sound"), t("settings.row.master")])
+        .map(|name| name.chars().count())
         .max()
         .unwrap_or_default()
+}
+
+/// The leaders between a row label and its value, two cells at least, so every value starts in the
+/// same column.
+pub(super) fn leaders(name: &str) -> String {
+    ".".repeat(label_width().saturating_sub(name.chars().count()) + 2)
 }
 
 fn row_text(
@@ -146,14 +182,14 @@ fn row_text(
     ctx: &ViewCtx<'_>,
 ) -> String {
     let name = t(aid.label_key()).into_owned();
-    let leaders = ".".repeat(label_width().saturating_sub(name.chars().count()) + 2);
+    let leaders = leaders(&name);
     let value = aid.value_for_size(&state.aids, columns, ctx.settings.interface_size);
     format!("{} {name} {leaders} {value}", marker(ctx, focused))
 }
 
 /// The focused row takes the selection style of the other lists (`Theme::focus`), the others the
 /// dialog's text.
-fn row_style(focused: bool, ctx: &ViewCtx<'_>) -> Style {
+pub(super) fn row_style(focused: bool, ctx: &ViewCtx<'_>) -> Style {
     if focused {
         ctx.theme.focus()
     } else {
@@ -193,9 +229,14 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &QuickOptions, ctx: &ViewCtx<'
             *row,
         );
     }
-    if let Some(aid) = state.aid() {
+    if let (Some(&sound), Some(&volume)) = (parts.rows.get(SOUND), parts.rows.get(VOLUME)) {
+        quick_sound::draw(frame, sound, volume, state, ctx);
+    }
+    let description = quick_sound::description(state.focus, ctx)
+        .or_else(|| state.aid().map(|aid| t(aid.description_key()).into_owned()));
+    if let Some(description) = description {
         frame.render_widget(
-            Paragraph::new(t(aid.description_key()).into_owned())
+            Paragraph::new(description)
                 .wrap(Wrap { trim: true })
                 .style(muted),
             parts.description,
@@ -209,7 +250,10 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &QuickOptions, ctx: &ViewCtx<'
 }
 
 /// Handles a key while the dialog is open. `None` keeps it open; `Some(effect)` closes it.
-pub fn handle(state: &mut QuickOptions, _key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
+pub fn handle(state: &mut QuickOptions, key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
+    if quick_sound::key(state, key, action) {
+        return None;
+    }
     let action = action?;
     if let Some(forward) = tab_forward(action) {
         state.focus = step(state.focus, RING, forward);
@@ -226,22 +270,29 @@ pub fn handle(state: &mut QuickOptions, _key: &KeyEvent, action: Option<Action>)
     None
 }
 
-/// Handles a mouse event: a click on a row focuses and switches it, a click on a button presses it.
+/// Handles a mouse event: a click on a row focuses and switches it, a click or drag on the volume
+/// track sets the level, a click on a button presses it.
 pub fn handle_mouse_for(
     state: &mut QuickOptions,
     area: Rect,
     event: &MouseEvent,
     size: InterfaceSize,
 ) -> Option<Effect> {
-    let cell = mouse::left_press(event)?;
     let geometry = geometry_for(area, state, size);
+    let rows = parts(geometry.body).rows;
+    let sound = rows.get(SOUND).copied().unwrap_or_default();
+    let volume = rows.get(VOLUME).copied().unwrap_or_default();
+    if quick_sound::mouse(state, sound, volume, event) {
+        return None;
+    }
+    let cell = mouse::left_press(event)?;
     if let Some(button) = dialog::button_at(&geometry, cell) {
         state.focus = SAVE + button;
         return state.press();
     }
-    let index = parts(geometry.body)
-        .rows
+    let index = rows
         .iter()
+        .take(Aid::ALL.len())
         .position(|row| contains(*row, cell))?;
     state.focus = index;
     state.switch(index);
