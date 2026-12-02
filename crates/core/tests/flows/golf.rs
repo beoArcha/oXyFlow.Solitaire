@@ -1,7 +1,7 @@
 //! Golf through `Session`: plays onto the waste, the one-pass stock, undo, redo and restore.
 
-use crate::common::SEED;
-use oxysol_core::{Move, MoveError, PileRef, Session, SessionRecord, StockStatus, Variant};
+use crate::common::{SEED, assert_restores, drain_stock, pile_len, waste_top};
+use oxysol_core::{Move, MoveError, PileRef, Session, Variant};
 
 const STOCK_AFTER_DEAL: usize = 16;
 
@@ -11,24 +11,6 @@ fn play(column: u8) -> Move {
         to: PileRef::Waste,
         count: 1,
     }
-}
-
-fn pile_len(session: &Session, pile: PileRef) -> usize {
-    session
-        .game()
-        .piles()
-        .iter()
-        .find(|snapshot| snapshot.pile == pile)
-        .map_or(0, |snapshot| snapshot.cards.len())
-}
-
-fn waste_top(session: &Session) -> Option<String> {
-    session
-        .game()
-        .piles()
-        .into_iter()
-        .find(|snapshot| snapshot.pile == PileRef::Waste)
-        .and_then(|snapshot| snapshot.cards.last().map(|c| format!("{:?}", c.card.rank)))
 }
 
 #[test]
@@ -55,27 +37,11 @@ fn a_scripted_run_plays_down_a_column_and_undoes_it() {
 #[test]
 fn the_stock_is_one_pass_and_survives_undo_and_restore() {
     let mut session = Session::new(Variant::Golf, SEED);
-    assert_eq!(pile_len(&session, PileRef::Stock), STOCK_AFTER_DEAL);
-    for _ in 0..STOCK_AFTER_DEAL {
-        assert_eq!(session.apply(Move::Stock), Ok(()));
-    }
-    assert_eq!(pile_len(&session, PileRef::Stock), 0);
-    assert_eq!(pile_len(&session, PileRef::Waste), 1 + STOCK_AFTER_DEAL);
-    assert_eq!(session.apply(Move::Stock), Err(MoveError::StockEmpty));
-    assert_eq!(
-        session.game().stock_status(),
-        Some(StockStatus {
-            recycles: 0,
-            recycles_left: Some(0),
-            deals_left: None,
-        })
-    );
+    drain_stock(&mut session, STOCK_AFTER_DEAL);
 
     assert!(session.undo());
     assert_eq!(pile_len(&session, PileRef::Stock), 1);
-    let record: SessionRecord = session.record();
-    let restored = Session::restore(record).expect("the record restores");
-    assert_eq!(restored.game().piles(), session.game().piles());
+    assert_restores(&session);
 }
 
 #[test]

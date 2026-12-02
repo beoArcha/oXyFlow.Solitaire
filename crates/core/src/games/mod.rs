@@ -11,8 +11,10 @@ pub(crate) mod tripeaks;
 pub(crate) mod yukon;
 
 use crate::card::Card;
-use crate::moves::Move;
+use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot, TableCard};
+
+const RANKS: u8 = 13;
 
 /// A pile reference index as `u8`; a count that cannot occur saturates instead of panicking.
 pub(crate) fn index_ref(index: usize) -> u8 {
@@ -32,8 +34,92 @@ pub(crate) fn snapshot(pile: PileRef, down: &[Card], up: &[Card]) -> PileSnapsho
     }
 }
 
-/// The parts of a [`Move::Transfer`]; other moves have none.
-pub(crate) fn transfer_parts(mv: Move) -> Option<(PileRef, PileRef, u8)> {
+/// Whether two ranks, given by [`crate::Rank::index`], are one apart under `wrap`.
+pub(crate) fn ranks_adjacent_with(a: u8, b: u8, wrap: bool) -> bool {
+    let apart = a.abs_diff(b);
+    apart == 1 || (wrap && apart == RANKS - 1)
+}
+
+/// Validates `from`/`to` pile existence, extracts the movable cards of `from` and returns the
+/// top `count` slice.
+///
+/// Errors, in order: missing `from` or `to` is [`MoveError::NoSuchPile`]; an invalid source
+/// propagates from `movable`; an empty source is [`MoveError::EmptySource`]; a count of 0 or
+/// above the movable cards is [`MoveError::CountOutOfRange`].
+pub(crate) fn check_pile_transfer<'a>(
+    from: PileRef,
+    to: PileRef,
+    count: u8,
+    exists: impl Fn(PileRef) -> bool,
+    movable: impl FnOnce(PileRef) -> Result<&'a [Card], MoveError>,
+) -> Result<&'a [Card], MoveError> {
+    for pile in [from, to] {
+        if !exists(pile) {
+            return Err(MoveError::NoSuchPile(pile));
+        }
+    }
+    let cards = movable(from)?;
+    if cards.is_empty() {
+        return Err(MoveError::EmptySource(from));
+    }
+    cards
+        .len()
+        .checked_sub(usize::from(count))
+        .and_then(|at| cards.get(at..))
+        .filter(|run| !run.is_empty())
+        .ok_or(MoveError::CountOutOfRange { count })
+}
+
+/// Moves the top `count` cards from `open_mut(state, from)` onto `open_mut(state, to)`.
+pub(crate) fn split_transfer<T>(
+    state: &mut T,
+    from: PileRef,
+    to: PileRef,
+    count: u8,
+    open_mut: fn(&mut T, PileRef) -> Option<&mut Vec<Card>>,
+) {
+    let cards = open_mut(state, from).map_or_else(Vec::new, |open| {
+        let at = open.len().saturating_sub(usize::from(count));
+        open.split_off(at)
+    });
+    if let Some(open) = open_mut(state, to) {
+        open.extend(cards);
+    }
+}
+
+/// Legal `Move::Transfer` moves out of `from` for counts `1..=available` onto any `to` in
+/// `targets()` for which `allowed(to, count)` holds, preserving count-major then target order.
+pub(crate) fn transfers_from<I: Iterator<Item = PileRef>>(
+    from: PileRef,
+    available: usize,
+    targets: impl Fn() -> I,
+    allowed: impl Fn(PileRef, u8) -> bool,
+) -> Vec<Move> {
+    let mut moves = Vec::new();
+    for count in 1..=u8::try_from(available).unwrap_or(u8::MAX) {
+        let accepted = targets().filter(|&to| allowed(to, count));
+        moves.extend(accepted.map(|to| Move::Transfer { from, to, count }));
+    }
+    moves
+}
+
+/// Predicate deciding whether a transfer `(from, to, count)` matches a hint rule for `T`.
+pub(crate) type HintRule<T> = fn(&T, PileRef, PileRef, u8) -> bool;
+
+/// The first transfer move in `moves` matching the highest-priority predicate in `rules`.
+pub(crate) fn first_matching_hint<T>(
+    state: &T,
+    moves: &[Move],
+    rules: &[HintRule<T>],
+) -> Option<Move> {
+    rules.iter().find_map(|&rule| {
+        moves.iter().copied().find(|&mv| {
+            transfer_parts(mv).is_some_and(|(from, to, count)| rule(state, from, to, count))
+        })
+    })
+}
+
+fn transfer_parts(mv: Move) -> Option<(PileRef, PileRef, u8)> {
     match mv {
         Move::Transfer { from, to, count } => Some((from, to, count)),
         Move::Stock | Move::Remove { .. } => None,

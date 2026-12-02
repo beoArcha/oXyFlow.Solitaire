@@ -1,5 +1,9 @@
 use super::*;
 use crate::rng::SplitMix64;
+use crate::test_support::{
+    assert_all_face_down, assert_deck_dealt_once, assert_one_face_up_on_top, assert_pile_order,
+    assert_same_seed_same_deal,
+};
 use std::collections::HashSet;
 
 const STOCK: PileRef = PileRef::Stock;
@@ -11,28 +15,21 @@ const GOLDEN_STOCK_TOP: [&str; 3] = ["10C", "JC", "9C"];
 #[test]
 fn the_deal_has_the_klondike_layout() {
     let piles = Klondike::deal(DrawCount::One, 7).piles();
-    let order: Vec<PileRef> = piles.iter().map(|p| p.pile).collect();
     let expected: Vec<PileRef> = [STOCK, WASTE]
         .into_iter()
         .chain((0..4).map(found))
         .chain((0..7).map(tab))
         .collect();
-    assert_eq!(order, expected);
+    assert_pile_order(&piles, &expected);
     assert_eq!(piles[0].cards.len(), 24);
-    assert!(piles[0].cards.iter().all(|c| !c.face_up));
+    assert_all_face_down(&piles[0].cards);
     assert!(piles[1].cards.is_empty());
     assert!(piles[2..6].iter().all(|p| p.cards.is_empty()));
     for (index, pile) in piles[6..].iter().enumerate() {
         assert_eq!(pile.cards.len(), index + 1);
-        let face_up: Vec<bool> = pile.cards.iter().map(|c| c.face_up).collect();
-        assert_eq!(face_up.iter().filter(|up| **up).count(), 1);
-        assert_eq!(face_up.last(), Some(&true));
+        assert_one_face_up_on_top(&pile.cards);
     }
-    let ids: HashSet<u16> = piles
-        .iter()
-        .flat_map(|p| p.cards.iter().map(|c| c.card.id.0))
-        .collect();
-    assert_eq!(ids.len(), 52);
+    assert_deck_dealt_once(&piles, 52);
 }
 
 #[test]
@@ -40,7 +37,7 @@ fn the_same_seed_gives_the_same_layout_for_both_draw_counts() {
     for seed in [0, 1, 42, u64::MAX] {
         let one = Klondike::deal(DrawCount::One, seed).piles();
         assert_eq!(one, Klondike::deal(DrawCount::Three, seed).piles());
-        assert_eq!(one, Klondike::deal(DrawCount::One, seed).piles());
+        assert_same_seed_same_deal(seed, |s| Klondike::deal(DrawCount::One, s).piles());
     }
     let different = Klondike::deal(DrawCount::One, 43).piles();
     assert_ne!(different, Klondike::deal(DrawCount::One, 42).piles());

@@ -1,7 +1,7 @@
 //! Move generation and the hint of Klondike.
 
 use super::{COLUMNS, FOUNDATIONS, Klondike, index_ref};
-use crate::games::transfer_parts;
+use crate::games::{first_matching_hint, transfers_from};
 use crate::moves::Move;
 use crate::pile::PileRef;
 
@@ -38,17 +38,10 @@ impl Klondike {
             moves.push(Move::Stock);
         }
         for from in sources() {
-            moves.extend(self.transfers_from(from));
-        }
-        moves
-    }
-
-    fn transfers_from(&self, from: PileRef) -> Vec<Move> {
-        let available = self.movable(from).map_or(0, <[_]>::len);
-        let mut moves = Vec::new();
-        for count in 1..=u8::try_from(available).unwrap_or(u8::MAX) {
-            let accepted = targets().filter(|&to| self.check_transfer(from, to, count).is_ok());
-            moves.extend(accepted.map(|to| Move::Transfer { from, to, count }));
+            let available = self.movable(from).map_or(0, <[_]>::len);
+            moves.extend(transfers_from(from, available, targets, |to, count| {
+                self.check_transfer(from, to, count).is_ok()
+            }));
         }
         moves
     }
@@ -58,15 +51,8 @@ impl Klondike {
     /// foundation, a king from the bottom of a column to an empty column, or part of a run.
     pub(super) fn suggest(&self) -> Option<Move> {
         let moves = self.enumerate_moves();
-        for rule in HINT_RULES {
-            let ranked = moves.iter().copied().find(|&mv| {
-                transfer_parts(mv).is_some_and(|(from, to, count)| rule(self, from, to, count))
-            });
-            if ranked.is_some() {
-                return ranked;
-            }
-        }
-        moves.contains(&Move::Stock).then_some(Move::Stock)
+        first_matching_hint(self, &moves, &HINT_RULES)
+            .or_else(|| moves.contains(&Move::Stock).then_some(Move::Stock))
     }
 
     fn to_foundation(&self, from: PileRef, to: PileRef, _count: u8) -> bool {

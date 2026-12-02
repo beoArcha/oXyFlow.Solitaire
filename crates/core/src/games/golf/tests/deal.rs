@@ -1,16 +1,9 @@
 use super::*;
 use crate::game::{StockStatus, Variant, deal};
-use crate::pile::PileSnapshot;
+use crate::test_support::{assert_deck_dealt_once, assert_same_seed_same_deal, pile_len};
 
 fn dealt(seed: u64) -> Golf {
     Golf::deal(seed)
-}
-
-fn pile_len(piles: &[PileSnapshot], pile: PileRef) -> usize {
-    piles
-        .iter()
-        .find(|p| p.pile == pile)
-        .map_or(0, |p| p.cards.len())
 }
 
 #[test]
@@ -38,21 +31,12 @@ fn every_column_card_and_the_waste_card_are_face_up_and_the_stock_is_face_down()
 
 #[test]
 fn the_deal_uses_the_whole_deck_once() {
-    let mut ids: Vec<u16> = dealt(11)
-        .piles()
-        .iter()
-        .flat_map(|pile| pile.cards.iter().map(|c| c.card.id.0))
-        .collect();
-    ids.sort_unstable();
-    assert_eq!(ids, (0..52).collect::<Vec<u16>>());
+    assert_deck_dealt_once(&dealt(11).piles(), 52);
 }
 
 #[test]
 fn the_same_seed_gives_the_same_deal() {
-    assert_eq!(
-        deal(Variant::Golf, 99).piles(),
-        deal(Variant::Golf, 99).piles()
-    );
+    assert_same_seed_same_deal(99, |seed| deal(Variant::Golf, seed).piles());
     assert_ne!(
         deal(Variant::Golf, 99).piles(),
         deal(Variant::Golf, 100).piles()

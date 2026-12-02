@@ -1,6 +1,10 @@
 use super::*;
 use crate::game::SuitCount;
 use crate::rng::SplitMix64;
+use crate::test_support::{
+    assert_all_face_down, assert_deck_dealt_once, assert_one_face_up_on_top, assert_pile_order,
+    assert_same_seed_same_deal,
+};
 use std::collections::HashSet;
 
 const SUIT_COUNTS: [SuitCount; 3] = [SuitCount::One, SuitCount::Two, SuitCount::Four];
@@ -26,26 +30,19 @@ fn tops(game: &Spider) -> Vec<String> {
 fn the_deal_has_the_spider_layout() {
     for suits in SUIT_COUNTS {
         let piles = Spider::deal(suits, 7).piles();
-        let order: Vec<PileRef> = piles.iter().map(|p| p.pile).collect();
         let expected: Vec<PileRef> = std::iter::once(PileRef::Stock)
             .chain((0..8).map(found))
             .chain((0..10).map(tab))
             .collect();
-        assert_eq!(order, expected);
+        assert_pile_order(&piles, &expected);
         assert_eq!(piles[0].cards.len(), 50);
-        assert!(piles[0].cards.iter().all(|c| !c.face_up));
+        assert_all_face_down(&piles[0].cards);
         assert!(piles[1..9].iter().all(|p| p.cards.is_empty()));
         for (index, pile) in piles[9..].iter().enumerate() {
             assert_eq!(pile.cards.len(), if index < 4 { 6 } else { 5 });
-            let face_up: Vec<bool> = pile.cards.iter().map(|c| c.face_up).collect();
-            assert_eq!(face_up.iter().filter(|up| **up).count(), 1);
-            assert_eq!(face_up.last(), Some(&true));
+            assert_one_face_up_on_top(&pile.cards);
         }
-        let ids: HashSet<u16> = piles
-            .iter()
-            .flat_map(|p| p.cards.iter().map(|c| c.card.id.0))
-            .collect();
-        assert_eq!(ids.len(), 104);
+        assert_deck_dealt_once(&piles, 104);
     }
 }
 
@@ -77,8 +74,7 @@ fn the_deal_holds_the_right_suits() {
 fn the_same_seed_gives_the_same_deal() {
     for suits in SUIT_COUNTS {
         for seed in [0, 1, 42, u64::MAX] {
-            let first = Spider::deal(suits, seed).piles();
-            assert_eq!(first, Spider::deal(suits, seed).piles());
+            assert_same_seed_same_deal(seed, |s| Spider::deal(suits, s).piles());
         }
         let different = Spider::deal(suits, 43).piles();
         assert_ne!(different, Spider::deal(suits, 42).piles());

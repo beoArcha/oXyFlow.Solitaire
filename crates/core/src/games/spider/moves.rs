@@ -3,7 +3,7 @@
 use super::rules::run_len;
 use super::{COLUMNS, Column, Spider, index_ref};
 use crate::card::Card;
-use crate::games::transfer_parts;
+use crate::games::{first_matching_hint, transfers_from};
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::rules;
@@ -32,17 +32,10 @@ impl Spider {
             moves.push(Move::Stock);
         }
         for from in columns() {
-            moves.extend(self.transfers_from(from));
-        }
-        moves
-    }
-
-    fn transfers_from(&self, from: PileRef) -> Vec<Move> {
-        let available = self.column(from).map_or(0, |column| run_len(&column.up));
-        let mut moves = Vec::new();
-        for count in 1..=u8::try_from(available).unwrap_or(u8::MAX) {
-            let accepted = columns().filter(|&to| self.check_transfer(from, to, count).is_ok());
-            moves.extend(accepted.map(|to| Move::Transfer { from, to, count }));
+            let available = self.column(from).map_or(0, |column| run_len(&column.up));
+            moves.extend(transfers_from(from, available, columns, |to, count| {
+                self.check_transfer(from, to, count).is_ok()
+            }));
         }
         moves
     }
@@ -53,15 +46,8 @@ impl Spider {
     /// column.
     pub(super) fn suggest(&self) -> Option<Move> {
         let moves = self.enumerate_moves();
-        for rule in HINT_RULES {
-            let ranked = moves.iter().copied().find(|&mv| {
-                transfer_parts(mv).is_some_and(|(from, to, count)| rule(self, from, to, count))
-            });
-            if ranked.is_some() {
-                return ranked;
-            }
-        }
-        moves.contains(&Move::Stock).then_some(Move::Stock)
+        first_matching_hint(self, &moves, &HINT_RULES)
+            .or_else(|| moves.contains(&Move::Stock).then_some(Move::Stock))
     }
 
     /// The column and the index of the first moved card, when `count` cards are the whole movable
