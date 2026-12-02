@@ -15,12 +15,12 @@ generated manifest with the SHA-512 of every MIDI file, and tags that decide whi
 
 | # | Severity | Where | Failure | Evidence |
 |---|---|---|---|---|
-| 1 | High | `src/audio/output.rs:137-141`, `crates/tui/src/screens/settings/values.rs:207-208`, `settings.rs:74` | Every cpal error is treated as fatal. If the default device changes on Windows, cpal reports `StreamInvalidated` but keeps playing on the old device. On macOS it reports `DeviceChanged`, where "no rebuild is required", and `Xrun`. The game then shows "no device" until restart and the sound rows are inert, so the player cannot mute sound that is still playing. | Read in our code and the cpal 0.18.2 source; not reproduced on hardware |
+| 1 | High | `src/audio/output.rs:137-141`, `crates/tui/src/screens/settings/values.rs:207-208`, `settings.rs:74` | Every cpal error is treated as fatal. If the default device changes on Windows, cpal reports `StreamInvalidated` but keeps playing on the old device. On macOS it reports `DeviceChanged`, where "no rebuild is required", and `Xrun`. The game then shows "no device" until restart and the sound rows are inert, so the player cannot mute sound that is still playing. **Fixed by P7-35.** | Read in our code and the cpal 0.18.2 source; not reproduced on hardware |
 | 2 | High for the goal | `src/audio/style.rs:142-144`, `assets/audio/default/style.toml` | Default defines programs 0–2, but the retro loop uses 5 and falls back to a loud sine. | Measured: peak 0.30 against 0.09, RMS 0.100 against 0.033 |
 | 3 | Medium | `crates/tui/src/audio.rs:22-23`, `screens/settings/tab_fields.rs` (the Menu rows of `SOUND_FIELDS`) | No screen emits `MenuMove` or `MenuSelect`. The "Menu effects" switch, its level and four `.mid` files do nothing. P7-19 does not mention this. | Searched the code |
-| 4 | Medium | `src/audio/synth.rs:14,162-175` | 16 voices, and the oldest is stolen first, so held pads and bass go before released notes. | Measured: 8 parts peak at 20 voices; the limit removes signal at −14.7 dB (6 parts: −20.8 dB) |
+| 4 | Medium | `src/audio/synth.rs:14,162-175` | 16 voices, and the oldest is stolen first, so held pads and bass go before released notes. **Fixed by P7-37.** | Measured: 8 parts peak at 20 voices; the limit removes signal at −14.7 dB (6 parts: −20.8 dB) |
 | 5 | Medium | `src/audio/mixer.rs:325-332` | A win sound shares the 8 cue voices. Eight quick cues cut it off. | Measured: silent after 8 cues, intact after 7 |
-| 6 | Medium | `src/audio/synth.rs:65`, `synth/voice.rs` `start` | Clicks when a voice is stolen, a genre is switched off mid-piece or a style changes. | Measured: sample step 0.245 against 0.018 normally |
+| 6 | Medium | `src/audio/synth.rs:65`, `synth/voice.rs` `start` | Clicks when a voice is stolen, a genre is switched off mid-piece or a style changes. **Fixed by P7-37.** | Measured: sample step 0.245 against 0.018 normally |
 | 7 | Medium | `crates/tui/src/app/effects.rs:170`, `src/audio/mixer.rs:303-323` | The win sound plays on top of the background music. With full arrangements that is two pieces in two keys. | Measured: the music does not pause |
 | 8 | Medium | `src/audio/output.rs:89-95,147-150` | A cue is dropped if the callback holds the lock, and a whole buffer goes silent if the UI holds it. A lost card tick is harmless; a lost 12 s win piece is not. | Read. The lock is held about 1.1% of the time with a full load |
 | 9 | Medium | `src/audio/mod.rs:168-181` | Changing the style restarts music with a different piece, so styles cannot be compared. | Measured |
@@ -29,7 +29,7 @@ generated manifest with the SHA-512 of every MIDI file, and tags that decide whi
 | 12 | Low | `xtask/src/midi/tests.rs` | Orphaned `.mid` files are not found. | Read |
 | 13 | Low | `assets/audio/README.md:137,146,164-166` | Still documents `[music]` in `style.toml`, which is now silently ignored. | Read |
 | 14 | Low | `build.rs:36,156-266`, `celebration.rs:81-91,150-193` | The genre list, catalog validation and win file names each exist twice. | Read |
-| 15 | Low | `src/audio/synth.rs:28,58,124` | Looping is used only by tests. | Read |
+| 15 | Low | `src/audio/synth.rs:28,58,124` | Looping is used only by tests. **Fixed by P7-37.** | Read |
 | 16 | Low | P7-21 text, `sound_rows.rs:40-41` | "Win animation" off and "Reduced motion" on are specified to do the same thing. | Read |
 | 17 | Low | `xtask/src/preflight/card.rs:50-62`, `glob.rs` | Preflight reads only the first physical line of `Files:` and does not expand `{a,b}`. | Read |
 
@@ -47,7 +47,7 @@ generated manifest with the SHA-512 of every MIDI file, and tags that decide whi
 
 ### One quality limit
 
-The naive saw wave is harsh for trumpets: −15.7 dB of non-harmonic energy at C6. A band-limited (PolyBLEP) version measured −31.1 dB. No shipped program uses saw, so this changes no existing sound.
+The naive saw wave is harsh for trumpets: −15.7 dB of non-harmonic energy at C6. A band-limited (PolyBLEP) version measured −31.1 dB. No shipped program uses saw, so this changes no existing sound. P7-37 made the saw band-limited, so this limit no longer applies.
 
 ## Architecture
 

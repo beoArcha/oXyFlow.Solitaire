@@ -20,7 +20,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 22 | 56 |
+| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 23 | 55 |
 | 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper | planned | 0 | 13 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 21 |
 
@@ -372,7 +372,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-24 | Win animations: drum roll and trumpets, two variants each | Small | P7-23 (same registry file) | TODO |
 | P7-35 | Sound output: survive device changes and small glitches | Medium | — | DONE |
 | P7-36 | Crate `oxysol-music`: sequence and synthesizer leave `src/` | Medium | — | DONE |
-| P7-37 | Synth for 4 to 8 parts | Medium | P7-36 | TODO |
+| P7-37 | Synth for 4 to 8 parts | Medium | P7-36 | DONE |
 | P7-38 | Crate `oxysol-mst`: grammar, parser and MIDI compiler | Medium | P7-36 | TODO |
 | P7-39 | `.mst` formatter and checker rules | Medium | P7-38 | TODO |
 | P7-40 | `cargo xtask mst`: fmt, build, check and the SHA-512 manifest | Medium | P7-39 | TODO |
