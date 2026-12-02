@@ -216,8 +216,8 @@ note = "Estas opções se aplicam ao jogo atual."
 save = "Salvar como padrão"
 footer = "{up}/{down}: escolher   {left}/{right}: mudar   {select}: alternar"
 sound = "Som"
-sound_desc = "Desliga ou liga todo o som. Salvo na hora para todos os jogos."
-volume_desc = "Volume geral, em passos de 5%. Salvo na hora para todos os jogos."
+sound_desc = "Todo o som: Enter alterna, Esquerda/Direita 5%. Salvo na hora para todos os jogos."
+music_desc = "Música de fundo: Enter alterna, Esquerda/Direita 5%. Salvo na hora para todos os jogos."
 
 [moves]
 title = "Jogadas possíveis ({key}: ocultar)"

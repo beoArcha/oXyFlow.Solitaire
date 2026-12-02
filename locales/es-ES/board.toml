@@ -218,8 +218,8 @@ note = "Estas opciones se aplican ahora a esta partida."
 save = "Guardar como predeterminado"
 footer = "{up}/{down}: elegir   {left}/{right}: cambiar   {select}: alternar"
 sound = "Sonido"
-sound_desc = "Activa o desactiva todo el sonido. Se guarda al instante para cada partida."
-volume_desc = "Volumen general, en pasos del 5 %. Se guarda al instante para cada partida."
+sound_desc = "Todo el sonido: Intro alterna, Izquierda/Derecha 5%. Se guarda al instante para cada partida."
+music_desc = "Música de fondo: Intro alterna, Izquierda/Derecha 5%. Se guarda al instante para cada partida."
 
 [moves]
 title = "Jugadas posibles ({key}: ocultar)"

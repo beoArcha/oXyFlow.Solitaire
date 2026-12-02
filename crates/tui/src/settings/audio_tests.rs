@@ -1,5 +1,5 @@
 use super::*;
-use crate::audio::{AudioChannel, MusicGenre, MusicGenres, MusicPlace};
+use crate::audio::{AudioChannel, MusicGenre, MusicGenres, MusicPlace, SILENT};
 
 #[test]
 fn audio_levels_are_clamped() {
@@ -83,4 +83,53 @@ fn genres_and_music_place_round_trip() {
     let saved = toml::to_string(&settings).unwrap_or_default();
     let reparsed = toml::from_str::<Settings>(&saved);
     assert!(matches!(reparsed, Ok(ref next) if *next == settings));
+}
+
+#[test]
+fn a_save_without_the_switch_and_a_level_above_zero_loads_as_sound_on() {
+    let parsed = toml::from_str::<Settings>("[audio]\nmaster = 60\n");
+    let Ok(settings) = parsed else {
+        panic!("old audio settings parse: {parsed:?}");
+    };
+    assert!(settings.audio.enabled);
+    assert_eq!(settings.audio.master, 60);
+    assert_eq!(settings.audio().audio.master, 60);
+}
+
+#[test]
+fn a_save_without_the_switch_and_a_zero_level_loads_as_sound_off_at_the_default_level() {
+    let parsed = toml::from_str::<Settings>("[audio]\nmaster = 0\n");
+    let Ok(settings) = parsed else {
+        panic!("old audio settings parse: {parsed:?}");
+    };
+    assert!(!settings.audio.enabled);
+    assert_eq!(settings.audio.master, Settings::default().audio.master);
+    assert_eq!(settings.audio().audio.master, SILENT);
+}
+
+#[test]
+fn the_sound_switch_hands_over_silence_and_keeps_every_other_audio_field() {
+    let mut settings = Settings::default();
+    settings.audio.master = 60;
+    let on = settings.audio().audio;
+    settings.audio.enabled = false;
+    let off = settings.audio().audio;
+    assert_eq!(off.master, SILENT);
+    let expected = AudioOptions {
+        enabled: false,
+        master: SILENT,
+        ..on
+    };
+    assert_eq!(off, expected);
+}
+
+#[test]
+fn the_switch_and_the_level_round_trip() {
+    let mut settings = Settings::default();
+    settings.audio.master = 45;
+    settings.audio.enabled = false;
+    let saved = toml::to_string(&settings).unwrap_or_default();
+    let reparsed = toml::from_str::<Settings>(&saved);
+    assert!(matches!(reparsed, Ok(ref next) if next.audio == settings.audio));
+    assert!(matches!(reparsed, Ok(ref next) if next.audio.master == 45 && !next.audio.enabled));
 }

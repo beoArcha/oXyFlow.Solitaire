@@ -2,6 +2,7 @@ use ratatui::crossterm::event::MouseEvent;
 
 use super::list::nearest_visible;
 use super::options::Step;
+use super::sound_rows;
 use super::tabs::Tab;
 use super::view::is_unavailable_field;
 use super::{SettingsScreen, activate_field, change_field};
@@ -9,6 +10,7 @@ use crate::action::Action;
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::scrollbar::{self, Metrics};
+use crate::widgets::sound_row::RowOutcome;
 
 impl SettingsScreen {
     fn scroll_with_mouse(&mut self, event: &MouseEvent) -> bool {
@@ -34,13 +36,13 @@ impl SettingsScreen {
         !was_dragging && self.drag.is_some()
     }
 
-    /// Handles slider drags, wheel scrolling, tabs, arrows and row clicks. A press or the wheel
+    /// Handles sound-row input, wheel scrolling, tabs, arrows and row clicks. A press or the wheel
     /// cancels an open typed field, so it never stays open on a row that lost the focus.
     pub fn handle_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Effect {
         if left_press(event).is_some() || wheel_action(event).is_some() {
             self.typed = None;
         }
-        if let Some(effect) = self.slider_mouse(event, ctx) {
+        if let Some(effect) = self.sound_row_mouse(event, ctx) {
             return effect;
         }
         if let Some(action) = wheel_action(event) {
@@ -71,23 +73,42 @@ impl SettingsScreen {
         }
     }
 
-    fn slider_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Option<Effect> {
-        for slot in 0..self.sliders.len() {
-            let value = self.sliders.get_mut(slot)?.mouse_value(event);
-            let Some(value) = value else {
-                continue;
-            };
-            let (index, field) = self
+    fn sound_row_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Option<Effect> {
+        for slot in 0..self.sound_rows.len() {
+            let Some((index, field)) = self
                 .active_fields()
                 .iter()
                 .copied()
                 .enumerate()
-                .find(|(_, field)| field.slider_index() == Some(slot))?;
-            self.focus[self.tab.index()] = index;
+                .find(|(_, field)| field.sound_row_index() == Some(slot))
+            else {
+                continue;
+            };
             if is_unavailable_field(field, ctx) {
-                return Some(Effect::None);
+                continue;
             }
-            return Some(self.set_slider_value(field, value, ctx));
+            let Some(current) = sound_rows::channel_settings(field, ctx.settings) else {
+                continue;
+            };
+            let RowOutcome::Handled {
+                changed,
+                start_typing,
+            } = self
+                .sound_rows
+                .get_mut(slot)?
+                .handle_mouse(event, current, true)
+            else {
+                continue;
+            };
+            self.focus[self.tab.index()] = index;
+            if start_typing {
+                return Some(self.start_typing(index, ctx));
+            }
+            return Some(
+                changed
+                    .and_then(|next| sound_rows::with_channel_settings(field, ctx.settings, next))
+                    .map_or(Effect::None, Effect::Apply),
+            );
         }
         None
     }
@@ -107,10 +128,6 @@ impl SettingsScreen {
     fn activate_row(&mut self, index: usize, ctx: &ViewCtx<'_>) -> Effect {
         self.focus[self.tab.index()] = index;
         let field = self.active_fields().get(index).copied();
-        if field.is_some_and(|field| field.is_slider()) {
-            self.start_typing(index, ctx)
-        } else {
-            activate_field(field, ctx)
-        }
+        activate_field(field, ctx)
     }
 }

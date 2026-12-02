@@ -21,6 +21,7 @@ mod preview;
 mod screen;
 mod scrollbar;
 mod sound;
+mod sound_rows;
 mod sound_values;
 mod styles;
 mod table;
@@ -190,7 +191,7 @@ fn every_row_with_several_choices_changes_the_settings_when_stepped() {
         .into_iter()
         .filter(|field| !is_style(*field) && !field.is_action())
     {
-        let step = if field.is_slider() {
+        let step = if field.is_sound_row() {
             Step::Previous
         } else {
             Step::Next
@@ -311,7 +312,7 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
             switch_to_tab(&mut h, tab);
             move_down(&mut h, index);
             let before = h.app.settings().clone();
-            let step = if field.is_slider() {
+            let step = if field.is_sound_row() {
                 h.press(KeyCode::Left);
                 Step::Previous
             } else {

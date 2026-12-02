@@ -263,10 +263,7 @@ fn a_row_outside_the_section_saves_without_the_preview() {
     focus(&mut h, Field::CardBack);
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().card_back, CardBack::Monokai);
-    focus(
-        &mut h,
-        Field::ChannelEnabled(crate::audio::AudioChannel::Game),
-    );
+    focus(&mut h, Field::Channel(crate::audio::AudioChannel::Game));
     h.press(KeyCode::Enter);
     let written = saved(&h);
     assert!(written.as_ref().is_some_and(|s| !s.audio.game.enabled));

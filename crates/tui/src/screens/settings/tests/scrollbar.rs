@@ -196,7 +196,7 @@ fn scrollbar_appears_only_when_active_tab_scrolls() {
         bar_column(&short.lines_without_pane(), ('█', '░')).len(),
         usize::from(SHORT_HEIGHT.saturating_sub(10))
     );
-    assert!(short.text().contains("(row 1 of 19)"));
+    assert!(short.text().contains("(row 1 of 15)"));
 
     let mut tall = ScrollScreen::new(Settings::default(), TRUE_COLOR, 100, 40, Tab::Sound);
     assert!(bar_column(&tall.lines_without_pane(), ('█', '░')).is_empty());
@@ -213,21 +213,21 @@ fn thumb_moves_with_keys_and_wheel_and_keeps_row_title() {
     );
     let top = bar_column(&h.lines_without_pane(), ('█', '░'));
     assert_eq!(top.first().map(|(_, ch)| *ch), Some('█'));
-    assert!(h.text().contains("(row 1 of 19)"));
+    assert!(h.text().contains("(row 1 of 15)"));
 
-    for _ in 0..18 {
+    for _ in 0..14 {
         h.press_down();
     }
     let bottom = bar_column(&h.lines_without_pane(), ('█', '░'));
     assert_ne!(bottom, top);
     assert_eq!(bottom.last().map(|(_, ch)| *ch), Some('█'));
-    assert!(h.text().contains("(row 19 of 19)"));
+    assert!(h.text().contains("(row 15 of 15)"));
 
-    for _ in 0..18 {
+    for _ in 0..14 {
         h.wheel(MouseEventKind::ScrollUp);
     }
     assert_eq!(bar_column(&h.lines_without_pane(), ('█', '░')), top);
-    assert!(h.text().contains("(row 1 of 19)"));
+    assert!(h.text().contains("(row 1 of 15)"));
 }
 
 #[test]

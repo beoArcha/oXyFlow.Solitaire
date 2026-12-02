@@ -3,6 +3,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::options::{Field, Step};
 use super::super::tabs::Tab;
 use super::{bare, changed, focus_in_tab, line_of, open_settings, row, value};
+use crate::audio::AudioChannel;
 use crate::i18n::t;
 use crate::settings::Settings;
 
@@ -37,23 +38,17 @@ fn master_moves_in_fives_and_stays_between_0_and_100() {
 }
 
 #[test]
-fn channel_switches_toggle_independently() {
+fn channel_switches_and_steps_on_left_right_when_off() {
     let base = Settings::default();
-    let game_off = changed(
-        Field::ChannelEnabled(crate::audio::AudioChannel::Game),
-        &base,
-        Step::Next,
-    );
-    assert!(!game_off.audio.game.enabled);
-    assert!(game_off.audio.win.enabled);
-    assert!(game_off.audio.menu.enabled);
-    let music_on = changed(
-        Field::ChannelEnabled(crate::audio::AudioChannel::Music),
-        &base,
-        Step::Next,
-    );
+    let music_on = changed(Field::Channel(AudioChannel::Music), &base, Step::Next);
     assert!(music_on.audio.music.enabled);
+    assert_eq!(music_on.audio.music.level, 100);
     assert!(music_on.audio.game.enabled);
+
+    let game_stepped = changed(Field::Channel(AudioChannel::Game), &base, Step::Previous);
+    assert!(game_stepped.audio.game.enabled);
+    assert_eq!(game_stepped.audio.game.level, 95);
+    assert!(!game_stepped.audio.music.enabled);
 }
 
 #[test]
@@ -61,35 +56,20 @@ fn values_name_the_theme_locale_and_volume() {
     let base = Settings::default();
     assert_eq!(value(Field::Language, &base), "English (US)");
     assert_eq!(value(Field::Theme, &base), "Dark");
-    assert_eq!(value(Field::Master, &base), "70%");
-    assert_eq!(
-        value(
-            Field::ChannelEnabled(crate::audio::AudioChannel::Game),
-            &base
-        ),
-        "On"
+    let master = value(Field::Master, &base);
+    assert!(
+        master.starts_with("On") && master.ends_with(" 70%"),
+        "{master}"
     );
+    let game = value(Field::Channel(AudioChannel::Game), &base);
+    assert!(game.starts_with("On") && game.ends_with("100%"), "{game}");
 }
 
 #[test]
 fn unavailable_sound_rows_say_so_in_their_text() {
     let base = Settings::default();
-    assert!(
-        row(
-            Field::ChannelEnabled(crate::audio::AudioChannel::Music),
-            &base,
-            false
-        )
-        .ends_with("(unavailable)")
-    );
-    assert!(
-        !row(
-            Field::ChannelEnabled(crate::audio::AudioChannel::Music),
-            &base,
-            true
-        )
-        .contains("unavailable")
-    );
+    assert!(row(Field::Channel(AudioChannel::Music), &base, false).ends_with("(unavailable)"));
+    assert!(!row(Field::Channel(AudioChannel::Music), &base, true).contains("unavailable"));
     assert!(!row(Field::Theme, &base, false).contains("unavailable"));
 }
 
@@ -105,13 +85,15 @@ fn volume_is_adjusted_with_the_arrows_and_clamped() {
         h.press(KeyCode::Right);
     }
     assert_eq!(h.app.settings().audio.master, 100);
-    assert!(bare(&line_of(&mut h, "Master volume")).ends_with("[100]"));
+    assert!(bare(&line_of(&mut h, "Master volume")).ends_with("100%"));
 }
 
 #[test]
 fn the_row_text_uses_the_line_format() {
     let base = Settings::default();
-    assert!(row(Field::Master, &base, true).starts_with("Master volume "));
-    assert!(row(Field::Master, &base, true).ends_with(" 70% [70]"));
+    let master = row(Field::Master, &base, true);
+    assert!(master.starts_with("Master volume "), "{master}");
+    assert!(master.ends_with(" 70%"), "{master}");
+    assert!(!master.contains("[70]"), "{master}");
     assert_eq!(t("settings.row.line"), "{label} {value}");
 }

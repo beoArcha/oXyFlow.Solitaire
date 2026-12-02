@@ -92,7 +92,6 @@ pub struct App {
     settings: Settings,
     interface_baseline: Option<Settings>,
     quick: Aids,
-    sound_restore: u8,
     running: Settings,
     theme: Theme,
     glyphs: Glyphs,
@@ -166,7 +165,6 @@ impl App {
                 &settings.back_style,
             ),
             quick: settings.aids(),
-            sound_restore: 0,
             running: settings.clone(),
             interface_baseline: None,
             settings,
@@ -190,7 +188,6 @@ impl App {
             quit: false,
         };
         app.load_stored_state();
-        app.reset_sound_restore();
         app.check_user_theme();
         app.fit_theme();
         app.refresh_menu_history();

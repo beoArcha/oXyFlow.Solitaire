@@ -33,7 +33,7 @@ pub use priority::ProcessPriority;
 pub use table::{TableColour, TableFeel};
 pub use window_size::WindowSize;
 
-use crate::audio::{AudioOptions, AudioSettings};
+use crate::audio::{AudioOptions, AudioSettings, SILENT};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::card_style::{DEFAULT_BACK, DEFAULT_FRONT};
 use crate::i18n::Locale;
@@ -281,11 +281,16 @@ impl Settings {
         }
     }
 
-    /// The part of the settings the audio output needs.
+    /// The part of the settings the audio output needs. While the sound is off the master level is 0,
+    /// so nothing that plays has to look at the switch.
     pub fn audio(&self) -> AudioSettings {
+        let mut audio = self.audio.clamped();
+        if !audio.enabled {
+            audio.master = SILENT;
+        }
         AudioSettings {
             style: self.sound_style.clone(),
-            audio: self.audio.clamped(),
+            audio,
         }
     }
 }
