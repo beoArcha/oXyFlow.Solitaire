@@ -93,13 +93,13 @@ fn same_suit_step(upper: Face, lower: Face) -> bool {
     rank(upper) == rank(lower) + 1 && suit(upper) == suit(lower)
 }
 
-/// A column that starts with its king and has nothing face down is one card short of a finished run.
+/// The length of the leading run when a king starts it on an empty pile, with nothing face down under it.
 fn clean_king_cards(pos: &Position, column: usize, first: Face, leading_len: u32) -> u32 {
     let clean = pos.hidden[column] == 0 && rank(first) == KING;
     if clean { leading_len } else { 0 }
 }
 
-/// Runs buried under a face-down card are worth less than the ones on top.
+/// The runs of a column that still lie on face-down cards.
 fn buried_runs(pos: &Position, column: usize, runs: u32) -> u32 {
     if pos.hidden[column] > 0 { runs } else { 0 }
 }
