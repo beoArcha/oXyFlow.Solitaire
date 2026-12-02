@@ -72,7 +72,8 @@ fn example_sheet_exact_notes_intro_ties_triplets_dotted_repeat_hairpin_fireworks
     assert_eq!(intro_snares[0].velocity, 32);
     assert_eq!(intro_snares[0].end_tick - intro_snares[0].start_tick, 120);
     assert_eq!(intro_snares[16].end_tick - intro_snares[16].start_tick, 60);
-    assert_eq!(intro_snares[39].velocity, 96);
+    assert_eq!(intro_snares[16].velocity, 68);
+    assert_eq!(intro_snares[39].velocity, 94);
     assert!(
         intro_snares
             .windows(2)

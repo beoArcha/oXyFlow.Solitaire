@@ -73,7 +73,7 @@ length   = 1 2 4 8 16 32, with "." (dotted) or "t" (triplet)
 - **Dynamics and hairpins:**
   - Velocities: `pp` = 16, `p` = 32, `mp` = 48, `mf` = 64, `f` = 96, `ff` = 127.
   - Every section (and free sheet) begins at `f` (96).
-  - `<` (crescendo) and `>` (diminuendo) change velocity linearly across the `n` attacked notes/chords until the next dynamic mark: `start + (target - start) * i / (n - 1)` for `n > 1`, or `target` for `n == 1` (tied continuations do not step the hairpin; explicit `@<vel>` overrides a note's velocity without breaking the span).
+  - `<` (crescendo) and `>` (diminuendo) change velocity evenly in time until the next dynamic mark, which is where the target is reached: `start + (target - start) * elapsed / span` in ticks, whatever the lengths of the notes between. A note takes the velocity of the moment it starts; an explicit `@<vel>` overrides it without breaking the span.
   - A hairpin must contain at least one note/chord, cannot nest, must end at a dynamic mark in its own direction (`target > start` for `<`, `target < start` for `>`), and must close before the end of the section.
 - **Untrusted-input bounds:** repeat count `*<count>` is at most `256`, `order` has at most `256` entries, a section is at most `1_000_000` ticks, and a compiled sheet is at most `10_000_000` ticks.
 

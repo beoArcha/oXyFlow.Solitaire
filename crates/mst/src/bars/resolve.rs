@@ -17,6 +17,7 @@ pub struct ResolvedEvent {
 struct OpenHairpin {
     dir: HairpinDir,
     start: Dynamic,
+    start_tick: u32,
     line: usize,
     column: usize,
     indices: Vec<(usize, bool)>,
@@ -84,6 +85,7 @@ impl Resolver {
                     self.hairpin = Some(OpenHairpin {
                         dir: *dir,
                         start: self.dynamic,
+                        start_tick: self.tick,
                         line: item.line,
                         column: item.column,
                         indices: Vec::new(),
@@ -217,14 +219,14 @@ impl Resolver {
         }
         let start = i64::from(hp.start.velocity());
         let end = i64::from(target.velocity());
-        let total = hp.indices.len();
-        for (pos, &(event_idx, has_explicit)) in hp.indices.iter().enumerate() {
+        let span = self.tick.saturating_sub(hp.start_tick);
+        for &(event_idx, has_explicit) in &hp.indices {
             if has_explicit {
                 continue;
             }
-            let vel = interpolate_velocity(start, end, pos, total);
             if let Some(event) = self.events.get_mut(event_idx) {
-                event.velocity = vel;
+                let elapsed = event.start_tick.saturating_sub(hp.start_tick);
+                event.velocity = interpolate_velocity(start, end, elapsed, span);
             }
         }
     }
@@ -280,12 +282,9 @@ struct SoundStep<'a> {
     column: usize,
 }
 
-fn interpolate_velocity(start: i64, target: i64, pos: usize, total: usize) -> u8 {
-    if total <= 1 {
-        return target.clamp(1, 127) as u8;
-    }
-    let last = (total - 1) as i64;
-    let vel = start + (target - start) * (pos as i64) / last;
+/// Velocity `elapsed` ticks into a hairpin that reaches `target` after `span` ticks.
+fn interpolate_velocity(start: i64, target: i64, elapsed: u32, span: u32) -> u8 {
+    let vel = start + (target - start) * i64::from(elapsed) / i64::from(span.max(1));
     vel.clamp(1, 127) as u8
 }
 
