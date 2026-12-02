@@ -79,22 +79,28 @@ pub fn wheel(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
 
 /// The column the scroll bar of `h` is drawn in, if the frame shows one.
 pub fn bar_x(h: &mut Harness, glyphs: (char, char), frame: BarFrame) -> Option<u16> {
-    frame
-        .lines(h)
-        .iter()
-        .find_map(|line| frame.column_in(line, glyphs))
+    bar_x_in(&frame.lines(h), glyphs, frame)
+}
+
+/// [`bar_x`] for lines that were not drawn by a [`Harness`].
+pub fn bar_x_in(lines: &[String], glyphs: (char, char), frame: BarFrame) -> Option<u16> {
+    lines.iter().find_map(|line| frame.column_in(line, glyphs))
 }
 
 /// The rows of the scroll bar of `h` with the glyph drawn there, top to bottom; empty when the
 /// frame shows no bar.
 pub fn bar_column(h: &mut Harness, glyphs: (char, char), frame: BarFrame) -> Vec<(u16, char)> {
-    let Some(x) = bar_x(h, glyphs, frame) else {
+    bar_column_in(&frame.lines(h), glyphs, frame)
+}
+
+/// [`bar_column`] for lines that were not drawn by a [`Harness`].
+pub fn bar_column_in(lines: &[String], glyphs: (char, char), frame: BarFrame) -> Vec<(u16, char)> {
+    let Some(x) = bar_x_in(lines, glyphs, frame) else {
         return Vec::new();
     };
     let (thumb, groove) = glyphs;
-    frame
-        .lines(h)
-        .into_iter()
+    lines
+        .iter()
         .enumerate()
         .filter_map(|(row, line)| {
             let ch = line.chars().nth(usize::from(x))?;

@@ -38,13 +38,15 @@ Cada acción funciona con el teclado y con el ratón. Haz clic en una carta para
 
 ## Ajustes
 
-Los ajustes tienen tres pestañas:
+Los ajustes tienen cinco pestañas:
 
-- **Populares** se abre primero y reúne los ajustes que más se cambian: idioma, baja visión, tema, tamaño de cartas, reverso de carta, volumen, aura y autoterminar.
-- **Audio y visual** contiene todo lo relativo al aspecto y al sonido: colores, pantalla completa y tamaño de ventana, tema, visión del color, estilos de cartas y tonos, la mesa, el aura, la fuente de la consola, el sonido y la prioridad del proceso.
-- **Juego** contiene el idioma y las ayudas: aura, marcas de destino, los paneles de guía y de jugadas, autoterminar y jugadas rápidas.
+- **Populares** se abre primero y reúne los ajustes que más se cambian: idioma, tema, baja visión, tamaño de cartas, estilo de anverso, volumen, música y autoterminar.
+- **Cartas** contiene todo lo relativo a las cartas: estilos de anverso y reverso, color de los anversos, baraja de cuatro colores, dorso, tamaño de cartas, la mesa, el aura y las marcas de destino.
+- **Pantalla** contiene todo lo relativo a la ventana: idioma, baja visión, tema, visión del color, tamaño de la interfaz, símbolos, colores, pantalla completa y tamaño de ventana, la fuente de la consola, el tipo y tamaño de letra y la prioridad del proceso.
+- **Sonido** contiene el estilo de sonido, el volumen general, un interruptor y un nivel para la música y los sonidos de juego, victoria y menú, los géneros musicales, dónde suena la música y las celebraciones de victoria.
+- **Juego** contiene las ayudas: los paneles de guía y de jugadas, autoterminar, jugadas rápidas, las cinco reglas de juego y borrar el historial.
 
-Una vista previa junto a la lista muestra un cambio antes de que lo conserves.
+Una vista previa junto a la lista muestra un cambio antes de que lo conserves en Populares, Cartas y Pantalla. Sonido y Juego no tienen vista previa y centran su lista.
 
 ## Cartas y mesa
 

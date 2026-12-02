@@ -556,7 +556,7 @@ pub struct NullClipboard;                                // every copy fails wit
   `true`; when off, `a`, `e` and a double-click are refused with `board.status.quick_off`, the `Do:` row and the guide leave
   out quick move and waste quick move, and the moves window shows quick move unavailable with `board.moves.reason.quick_off`); `settings/aids.rs` holds them as
   `Aids` (a `Copy` value; `Settings::aids()` and `with_aids()`) and `Aid` (one row: label, description and value keys,
-  `toggled`, `value_for`), shared by the Settings screen and the quick options dialog. Settings places them in the `Gameplay` tab (`O-103`, after `Language`, replacing the old Board and Hints groups); the moves panel, target marks and quick move have rows there. They are the *defaults for a new game*. The running game has its own copy:
+  `toggled`, `value_for`), shared by the Settings screen and the quick options dialog. Settings places the look aids (aura, target marks) on `Cards` and the others (guide panel, possible moves panel, auto-finish, quick move) on `Gameplay` (`O-103`, replacing the old Board and Hints groups). They are the *defaults for a new game*. The running game has its own copy:
   `App::quick` (`App::aids()`), set from the defaults whenever a game is dealt or a saved game other than the one
   on the board is resumed (a restart and resuming the same game keep it, the choices are not saved with the game).
   The board and the modal layer draw with `App::running` (the settings with `quick` laid over their aids) while the
@@ -580,14 +580,14 @@ pub struct NullClipboard;                                // every copy fails wit
   "Save as default" returns `Effect::SaveAids`: `quick` becomes the settings' defaults, they are saved, the dialog
   closes and the `Now:` row says `board.status.defaults_saved`. `g` and `v` on the board (and the title clicks)
   are quick choices too (`Effect::Quick`): they do not save; "Save as default" is the only way to persist them.
-- **Settings tabs and preview (P3-29, O-103):** Settings has four tabs (`settings/tabs.rs`, `Tab`: `Audio & Visual`, `Popular` (the default), `Sound`, `Gameplay`), replacing the flat grouped list and the O-96 `Performance` heading. `◄ Audio & Visual │ [Popular] │ Sound │ Gameplay ►` uses `Theme::active_tab` (`[Name]`, bold underlined accent on surface, O-75). `Tab` / `Shift+Tab` (and `[` / `]`, plus clicks on tabs or arrows) switch tabs; `Up` / `Down` and wheel move between rows of the active tab; `Left` / `Right` and `Enter` / `Space` change values (never tabs); on a slider, Enter or Space opens its typed field instead. `Popular` holds 8 aliases (`Language`, `Low vision`, `Theme`, `Card size`, `Card back`, `Master volume`, `Aura`, `Auto-finish`) over the same `Settings` fields as their canonical rows, so changes sync both ways. `Audio & Visual` holds Colors, Full screen, Window size, Low vision (`Settings::low_vision`, P3-34), the interface look rows (theme, color vision, card back, card face, four-color deck, table colour, table feel, front style, back style, symbols, console font, font face, font size, card size, and the aura look `Settings::aura_colour` `AuraColour { Theme, Text, Selection, Hint }`, `aura_style` `AuraStyle { Halo, Frame, MarksOnly }`, `aura_size` `AuraSize { Thin, Thick }`, in `settings/interface.rs`; older values without the fields load as Theme, Halo, Thin). The aura
+- **Settings tabs and preview (P3-29, O-103, O-143):** Settings has five tabs (`settings/tabs.rs`, `Tab`, order in `Tab::ALL`): `Popular` (the default, leftmost), `Cards`, `Screen`, `Sound`, `Gameplay`, replacing the four-tab layout. `◄ [Popular] │ Cards │ Screen │ Sound │ Gameplay ►` uses `Theme::active_tab` (`[Name]`, bold underlined accent on surface, O-75). `index`, `next` and `previous` derive from `Tab::ALL` and wrap at both ends. `Tab` / `Shift+Tab` (and `[` / `]`, plus clicks on tabs or arrows) switch tabs; `Up` / `Down` and wheel move between rows of the active tab; `Left` / `Right` and `Enter` / `Space` change values (never tabs); on a slider, Enter or Space opens its typed field instead. `Popular` holds 8 aliases (`Language`, `Theme`, `Low vision`, `Card size`, `Front style`, `Master volume`, `Music`, `Auto-finish`) over the same `Settings` fields as their canonical rows, so changes sync both ways. Every other setting belongs to exactly one canonical tab (`settings/tab_fields.rs`, the order `FIELDS` follows): `Cards` (13) — front style, card face, four-color deck, back style, card back, card size, table colour, table feel, aura style, then indented by two columns aura color, aura size and aura, then target marks; `Screen` (13) — language, low vision, theme, color vision, interface size, symbols, colors, full screen, window size, console font, font face, font size, process priority; `Sound` (19) — master volume, sound style, music, then the indented music level, music plays and the five genres, game effects and its indented level, win effects and its indented level, menu effects and its indented level, the three celebrations; `Gameplay` (10) — guide panel, possible moves panel, auto-finish, quick move, the five game rules, clear history. The two-column indent of a nested row is part of its label (`Field::indent`): the dot leaders and the value column stay aligned with the other rows, and the arrow and slider hit boxes follow the drawn text. `Win animation` and `Reduced motion` leave the screen; their saved fields in `Settings` stay and old saves load unchanged. `Popular`, `Cards` and `Screen` keep the card preview; `Sound` and `Gameplay` draw no pane, no hidden-pane note and center their list. The aura look is `Settings::aura_colour` `AuraColour { Theme, Text, Selection, Hint }`, `aura_style` `AuraStyle { Halo, Frame, MarksOnly }` and `aura_size` `AuraSize { Thin, Thick }` in `settings/interface.rs` (older values without the fields load as Theme, Halo, Thin). The aura
   colour is one theme token for all three halos (still told apart by symbol); `Frame` draws a line frame (`┌─┐` for the focus, `╔═╗`
   for the carried run, plain ASCII `+-|` and `#=H` in ASCII mode; a target keeps its dot), `Thick` is two rings of free cells instead of
   one. *Preview pane (O-102):* `settings/preview.rs` draws a face-down card and three face-up cards (the focused, the carried and a drop
   target) with the card widget and `aura::draw` on the table of the theme, so every look setting shows at once. `settings/plan.rs`
   places it from the window and the list only: beside the list when the window is wide enough, under it when the list keeps 12 rows,
   else not drawn (a note says so). The cards are the largest size the card-size setting allows that the pane holds.
-  *Console font face and size:* two more Interface rows follow Console font: `Settings::console_face` (`ConsoleFace { Default,
+  *Console font face and size:* two more Screen rows follow Console font: `Settings::console_face` (`ConsoleFace { Default,
   Consolas, LucidaConsole, CascadiaMono }`, `settings/console_face.rs`; `Default` leaves the face the console had) and
   `console_font_size` (pixels from `CONSOLE_FONT_SIZES`, `0` leaves the size; older values load as the default). Only the classic Windows
   console lets the game change them: `ConsoleFont` gets `use_face(Option<&str>) -> CardFontState` and `use_size(Option<u16>) -> bool`
@@ -608,17 +608,19 @@ pub struct NullClipboard;                                // every copy fails wit
   `Modal::Confirm` built with `Modal::confirm_or(prompt, on_yes, on_no)`: Yes is `Effect::LeaveSettings { keep: true, to }`, No and Esc are
   `keep: false`, which restores the interface fields and saves. A note under the list says a preview is open. The list scrolls when
   the screen is too low for all rows of the active tab (`settings/list.rs::first_shown`); the title then shows the position of the focused row.
-  *Sound tab (P7-18):* Sound owns every audio row: sound style, master, an independent switch and level for each of
-  music, game, win and menu, one switch per music genre, music placement, the three allowed celebration families, win
-  animation and reduced motion. `Settings::celebrations` (`CelebrationFamilies`, all enabled by default, at least one
-  always enabled), `win_animation` (default on) and `reduced_motion` (default off) persist now; P7-20 and P7-21 consume
-  them. Unavailable audio keeps every row visible and shows the existing reason. The reusable `widgets/slider.rs`
+  *Sound tab (P7-18, O-143):* Sound owns every audio row: master, sound style, an independent switch and level for each of
+  music, game, win and menu, one switch per music genre, music placement and the three allowed celebration families. The
+  levels, music plays and the genres are indented two columns under their switch. `Settings::celebrations`
+  (`CelebrationFamilies`, all enabled by default, at least one always enabled) persists; `win_animation` (default on) and
+  `reduced_motion` (default off) keep their saved fields but have no row, and P7-21 brings Reduced motion back on Screen.
+  Sound draws no preview and its list is centered. Unavailable audio keeps every row visible and shows the existing reason.
+  The reusable `widgets/slider.rs`
   widget has no settings dependency: its track shows a percentage, arrows step by 5, Home/End choose 0/100, and clicks
   and drags snap to 5 with a Unicode or ASCII track. Every Settings slider also has a typed 0–100 field: Enter applies
   an exact value, Esc cancels, and invalid or non-numeric input stays visible with an error instead of being clamped.
 - **Zoom (P3-16, R-24):** `Settings::card_size` is `CardSizeSetting { Auto, Small, Medium, Large, Huge }` (`settings/card_size.rs`;
   default `Auto`, an older value without the field loads as `Auto`; Small 7 × 5 … Huge 13 × 11) and the Settings row `Card size` in
-  the Interface group. `Auto` is the largest size that fits, a named size is the largest the player wants: a window too small for it falls
+  the `Cards` tab. `Auto` is the largest size that fits, a named size is the largest the player wants: a window too small for it falls
   back to the largest that fits (`CardSize::largest_fit_within`) and the game information gets the fact `Cards: <size>` (dropped first
   when the header row is narrow), `Cards: <size> (auto)` when it fell back; with `Auto` there is no such fact. `Action::ZoomIn` (`]`),
   `ZoomOut` (`[`) and `ZoomAuto` (`0`) are rows of `KEY_TABLE` in the help group Display, and Ctrl+mouse wheel up or down is the same
@@ -938,7 +940,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   `SetConsoleDisplayMode`, falling back to a posted Alt+Enter checked by `GetConsoleDisplayMode`, and leaves full screen
   when dropped. Terminals the game cannot switch get one hint in the `Now:` slot (`board.status.full_screen_*`).
 - **Window size (O-111):** `Settings::window_size` (`WindowSize { Small, Medium, Large }`, default `Small` 130 × 40,
-  `Medium` 195 × 60, `Large` 260 × 80; older values without the field load as `Small`) sits in `Audio & Visual` next to
+  `Medium` 195 × 60, `Large` 260 × 80; older values without the field load as `Small`) sits in `Screen` next to
   `Full screen`. `ConsoleDisplay::set_window_size(columns, rows) -> bool` (`NullConsoleDisplay` returns `false`) requests
   the size only when `owns_window` is true, `kind == TerminalKind::ClassicConsole` and the window is not in full screen:
   on start (`App::new`), on leaving full screen and when `window_size` changes while windowed. `ConsoleWindow` calls
@@ -954,7 +956,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   the size changed (the face, family, weight and index are kept; a step passes width 0, Reset restores the start width). A refusal is
   logged at `info` and the step reports no change. `main` builds it only for `TerminalKind::ClassicConsole` and when the font can be read.
 - **Process priority (P4-13):** `Settings::process_priority` (`ProcessPriority`: `Highest`, `High`, `Normal` default, `Low`,
-  `Lowest`; never real time) sits in the `Audio & Visual` tab (O-103, replacing the `Performance` group of O-96) and keeps the Interface path: a change is previewed and
+  `Lowest`; never real time) sits in the `Screen` tab (O-103, replacing the `Performance` group of O-96) and keeps the Interface path: a change is previewed and
   confirmed like the Interface rows. `--priority <level>` (`Cli::priority`, `DisplayDeps::priority.flag`) wins until the player changes the
   setting. `App` asks the `PriorityControl` trait (`DisplayDeps::priority`) at start and on every change of the level, once
   per level; the answer is a `PriorityOutcome` (`Applied`, `NeedsPrivileges`, `Failed`) that the row shows beside the value

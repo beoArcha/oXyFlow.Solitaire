@@ -1,6 +1,5 @@
-//! The settings screen: three tabs (`Audio & Visual`, `Popular` by default, `Gameplay`), a live
-//! preview pane, and key/mouse handling. Changes leave as [`Effect::Preview`] for interface rows
-//! (kept only after confirmation) or [`Effect::Apply`] for all other rows.
+//! The settings screen. Changes leave as [`Effect::Preview`] for interface rows (kept only after
+//! confirmation) or [`Effect::Apply`] for all other rows.
 
 mod arrows;
 mod change;
@@ -156,7 +155,13 @@ impl SettingsScreen {
         let fields = self.active_fields();
         let content_width = list_width(fields, area.width, self.typed.as_ref(), ctx);
         let body_rows = area.height.saturating_sub(CHROME_ROWS);
-        let plan = plan(area.width, body_rows, content_width, fields.len());
+        let mut plan = plan(area.width, body_rows, content_width, fields.len());
+        if !self.tab.has_preview() {
+            plan.pane = Pane::Hidden;
+            plan.list_rows = u16::try_from(fields.len())
+                .unwrap_or(u16::MAX)
+                .min(body_rows);
+        }
         let (band_rows, below_rows) = match plan.pane {
             Pane::Side { rows, .. } => (plan.list_rows.max(rows), 0),
             Pane::Below { rows, .. } => (plan.list_rows, rows),
@@ -235,7 +240,10 @@ impl SettingsScreen {
 
         match places.pane {
             Some(pane) => preview::draw(frame, pane, ctx),
-            None => preview::draw_hidden_note(frame, note_area, plan.pane, ctx),
+            None if self.tab.has_preview() => {
+                preview::draw_hidden_note(frame, note_area, plan.pane, ctx)
+            }
+            None => {}
         }
         draw_description(frame, description_area, self.focused_field(), ctx);
         draw_reason(

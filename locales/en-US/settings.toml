@@ -53,15 +53,13 @@ music_place = "Music plays"
 fireworks = "Fireworks"
 drum_roll = "Drum roll"
 trumpets = "Trumpets"
-win_animation = "Win animation"
-reduced_motion = "Reduced motion"
 
 [tab]
-audio_visual = "Audio & Visual"
 popular = "Popular"
-gameplay = "Gameplay"
-
+cards = "Cards"
+screen = "Screen"
 sound = "Sound"
+gameplay = "Gameplay"
 
 [style]
 international = "International"
@@ -133,8 +131,6 @@ channel_level = "Channel level. Adjust by 5%, or type a value from 0 to 100."
 genre = "Allow this genre in the random music playlist."
 music_place = "Play music only during a game or throughout the application."
 celebration = "Allow this family on the win screen. At least one family stays on."
-win_animation = "Show the win celebration animation. Sound has separate controls."
-reduced_motion = "Show the final celebration frame at once, without animation."
 
 [value]
 on = "On"

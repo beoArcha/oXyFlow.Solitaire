@@ -38,13 +38,15 @@ Chaque action fonctionne au clavier et à la souris. Cliquez une carte pour la p
 
 ## Paramètres
 
-Les paramètres comportent trois onglets :
+Les paramètres comportent cinq onglets :
 
-- **Populaires** s’ouvre en premier et rassemble les réglages les plus souvent modifiés : langue, basse vision, thème, taille des cartes, dos de carte, volume, aura et fin automatique.
-- **Audio & visuel** regroupe tout ce qui touche à l’aspect et au son : couleurs, plein écran et taille de fenêtre, thème, vision des couleurs, styles et teintes des cartes, la table, l’aura, la police de la console, le son et la priorité du processus.
-- **Jouabilité** regroupe la langue et les aides : aura, marques de cible, panneaux du guide et des coups possibles, fin automatique et coups rapides.
+- **Populaires** s'ouvre en premier et rassemble les réglages les plus souvent modifiés : langue, thème, basse vision, taille des cartes, style de face, volume, musique et fin automatique.
+- **Cartes** regroupe tout ce qui touche aux cartes : styles de face et de dos, couleur des faces, jeu de quatre couleurs, dos des cartes, taille des cartes, la table, l'aura et les marques de cible.
+- **Écran** regroupe tout ce qui touche à la fenêtre : langue, basse vision, thème, vision des couleurs, taille de l'interface, symboles, couleurs, plein écran et taille de fenêtre, la police de la console, la police et sa taille, et la priorité du processus.
+- **Son** regroupe le style de son, le volume général, un interrupteur et un niveau pour la musique et les sons de jeu, de victoire et de menu, les genres musicaux, où la musique joue et les célébrations de victoire.
+- **Jouabilité** regroupe les aides : panneaux du guide et des coups possibles, fin automatique, coups rapides, les cinq règles de jeu et l'effacement de l'historique.
 
-Un aperçu à côté de la liste montre une modification avant que vous la gardiez.
+Un aperçu à côté de la liste montre une modification avant que vous la gardiez sur Populaires, Cartes et Écran. Son et Jouabilité n'ont pas d'aperçu et centrent leur liste.
 
 ## Cartes et table
 

@@ -102,17 +102,24 @@ pub(super) fn fitting_size() -> (u16, u16) {
         .max()
         .unwrap_or_default();
     let lines = u16::try_from(rows).unwrap_or(u16::MAX);
-    (130, lines + super::CHROME_ROWS)
+    let height = (lines + super::CHROME_ROWS).max(crate::widgets::too_small::MIN_HEIGHT);
+    (130, height)
 }
 
 pub(super) fn canonical_tab(field: Field) -> Tab {
-    if Tab::AudioVisual.fields().contains(&field) {
-        Tab::AudioVisual
-    } else if Tab::Sound.fields().contains(&field) {
-        Tab::Sound
-    } else {
-        Tab::Gameplay
-    }
+    [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay]
+        .into_iter()
+        .find(|tab| tab.fields().contains(&field))
+        .unwrap_or(Tab::Gameplay)
+}
+
+/// Whether `line` draws `field` as the focused row. A nested row carries a two-column indent in
+/// its label, so the focus marker need not sit directly against the name.
+pub(super) fn is_focused_row(line: &str, field: Field) -> bool {
+    let trimmed = line.trim_start();
+    let name = t(field.label_key());
+    (trimmed.starts_with("► ") || trimmed.starts_with("> "))
+        && trimmed.contains(&format!("{name} ."))
 }
 
 pub(super) fn switch_to_tab(h: &mut Harness, target: Tab) {
@@ -127,14 +134,11 @@ pub(super) fn switch_to_tab(h: &mut Harness, target: Tab) {
 
 pub(super) fn focus_in_tab(h: &mut Harness, tab: Tab, field: Field) {
     switch_to_tab(h, tab);
-    let name = t(field.label_key());
-    let unicode = format!("► {name} .");
-    let ascii = format!("> {name} .");
     for _ in 0..tab.fields().len() {
-        if h.lines_without_pane().iter().any(|line| {
-            let trimmed = line.trim_start();
-            trimmed.starts_with(&unicode) || trimmed.starts_with(&ascii)
-        }) {
+        if h.lines_without_pane()
+            .iter()
+            .any(|line| is_focused_row(line, field))
+        {
             return;
         }
         h.press(KeyCode::Down);
@@ -278,7 +282,7 @@ fn the_full_screen_row_cycles_auto_on_off_in_the_display_group() {
     assert_eq!(value(Field::FullScreen, &base), "Auto");
     assert_eq!(value(Field::FullScreen, &on), "On");
     assert!(row(Field::FullScreen, &off, true).starts_with("Full screen"));
-    assert!(Tab::AudioVisual.fields().contains(&Field::FullScreen));
+    assert!(Tab::Screen.fields().contains(&Field::FullScreen));
 }
 
 #[test]
@@ -296,7 +300,7 @@ fn the_aura_row_cycles_between_full_and_focus_only() {
 
 #[test]
 fn every_row_changes_by_keyboard_and_reaches_storage() {
-    for tab in [Tab::AudioVisual, Tab::Sound, Tab::Gameplay] {
+    for tab in [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay] {
         for (index, field) in tab
             .fields()
             .iter()
@@ -356,6 +360,40 @@ fn a_language_change_switches_the_locale_at_once() {
     let expected = Locale::PlPl.own_name();
     assert!(bare(&line_of(&mut h, &t("settings.row.language"))).ends_with(expected));
     set_locale(Locale::EnUs);
+}
+
+#[cfg(feature = "dev")]
+#[test]
+fn the_dev_snapshot_reports_the_five_tab_ids() {
+    let mut h = open_settings();
+    let ids = ["popular", "cards", "screen", "sound", "gameplay"];
+    for (tab, id) in Tab::ALL.into_iter().zip(ids) {
+        switch_to_tab(&mut h, tab);
+        assert_eq!(h.app.snapshot().mode.as_deref(), Some(id), "{tab:?}");
+    }
+}
+
+#[test]
+fn a_save_with_the_two_hidden_rows_keeps_them_and_opens_the_five_tabs() {
+    let mut storage = MemoryStorage::new();
+    storage.settings = Some(Settings {
+        win_animation: false,
+        reduced_motion: true,
+        ..Settings::default()
+    });
+    let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+    move_down(&mut h, settings_menu_index());
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::Settings);
+    assert!(!h.app.settings().win_animation);
+    assert!(h.app.settings().reduced_motion);
+    for tab in Tab::ALL {
+        switch_to_tab(&mut h, tab);
+        assert!(
+            h.text().contains(&format!("[{}]", t(tab.label_key()))),
+            "{tab:?}"
+        );
+    }
 }
 
 #[test]

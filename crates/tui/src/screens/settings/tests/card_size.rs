@@ -24,7 +24,7 @@ fn the_row_cycles_every_value_in_both_directions() {
         changed(Field::CardSize, &Settings::default(), Step::Previous).card_size,
         CardSizeSetting::Huge
     );
-    assert!(Tab::AudioVisual.fields().contains(&Field::CardSize));
+    assert!(Tab::Cards.fields().contains(&Field::CardSize));
 }
 
 #[test]

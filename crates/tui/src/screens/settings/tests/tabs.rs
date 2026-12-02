@@ -1,6 +1,6 @@
-//! Tests for the three settings tabs (O-103): Popular active on open, canonical tabs,
-//! alias <-> canonical synchronization, Tab/Shift+Tab vs Left/Right, mouse and keyboard reachability,
-//! active-tab styling, and 100 x 30 fit in all nine locales.
+//! Tests for the five settings tabs (O-143): Popular active on open and leftmost, canonical tabs,
+//! alias <-> canonical synchronization, Tab/Shift+Tab vs Left/Right, wrapping, mouse and keyboard
+//! reachability, active-tab styling, no scrolling and 100 x 30 fit in all nine locales.
 
 use std::collections::BTreeSet;
 
@@ -9,7 +9,9 @@ use ratatui::style::Modifier;
 
 use super::super::options::{FIELDS, Field};
 use super::super::tabs::Tab;
-use super::{bare, canonical_tab, focus_in_tab, line_of, open_settings, switch_to_tab};
+use super::{
+    bare, canonical_tab, focus_in_tab, is_focused_row, line_of, open_settings, switch_to_tab,
+};
 use crate::caps::ColorDepth;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, t};
@@ -24,13 +26,11 @@ fn active_tab_label(tab: Tab) -> String {
 
 fn tab_bar_arrows(h: &mut Harness) -> Option<((u16, u16), (u16, u16))> {
     let lines = h.lines();
-    let needle = active_tab_label(Tab::Popular);
     let row = lines.iter().position(|line| {
         Tab::ALL
             .iter()
             .any(|tab| line.contains(&active_tab_label(*tab)))
     })?;
-    let _ = needle;
     let chars: Vec<char> = lines.get(row)?.chars().collect();
     let left = chars.iter().position(|c| *c == '◄')?;
     let right = chars.iter().rposition(|c| *c == '►')?;
@@ -41,7 +41,7 @@ fn tab_bar_arrows(h: &mut Harness) -> Option<((u16, u16), (u16, u16))> {
 }
 
 #[test]
-fn popular_is_active_on_open_in_the_middle() {
+fn popular_is_active_on_open_and_the_five_tabs_are_in_left_to_right_order() {
     set_locale(Locale::EnUs);
     let mut h = open_settings();
     let text = h.text();
@@ -49,10 +49,13 @@ fn popular_is_active_on_open_in_the_middle() {
         .lines()
         .find(|line| line.contains("[Popular]"))
         .expect("tab bar with [Popular]");
-    assert!(
-        line.contains("◄  Audio & Visual  │ [Popular] │  Sound  │  Gameplay  ►"),
-        "{line}"
-    );
+    let position = |needle: &str| line.find(needle).expect("tab label");
+    assert!(position("[Popular]") < position("Cards"), "{line}");
+    assert!(position("Cards") < position("Screen"), "{line}");
+    assert!(position("Screen") < position("Sound"), "{line}");
+    assert!(position("Sound") < position("Gameplay"), "{line}");
+    assert!(line.trim_start().starts_with('◄'), "{line}");
+    assert!(line.trim_end().ends_with('►'), "{line}");
 }
 
 #[test]
@@ -62,31 +65,29 @@ fn tab_and_shift_tab_switch_tabs_and_left_right_never_do() {
     assert!(h.text().contains(&active_tab_label(Tab::Popular)));
 
     h.press(KeyCode::Tab);
+    assert!(h.text().contains(&active_tab_label(Tab::Cards)));
+    h.press(KeyCode::Tab);
+    assert!(h.text().contains(&active_tab_label(Tab::Screen)));
+    h.press(KeyCode::Tab);
     assert!(h.text().contains(&active_tab_label(Tab::Sound)));
-
     h.press(KeyCode::Tab);
     assert!(h.text().contains(&active_tab_label(Tab::Gameplay)));
-
-    h.press(KeyCode::Tab);
-    assert!(h.text().contains(&active_tab_label(Tab::AudioVisual)));
-
     h.press(KeyCode::Tab);
     assert!(h.text().contains(&active_tab_label(Tab::Popular)));
 
     h.press(KeyCode::BackTab);
-    assert!(h.text().contains(&active_tab_label(Tab::AudioVisual)));
-
-    h.press(KeyCode::BackTab);
     assert!(h.text().contains(&active_tab_label(Tab::Gameplay)));
-
     h.press(KeyCode::BackTab);
     assert!(h.text().contains(&active_tab_label(Tab::Sound)));
-
+    h.press(KeyCode::BackTab);
+    assert!(h.text().contains(&active_tab_label(Tab::Screen)));
+    h.press(KeyCode::BackTab);
+    assert!(h.text().contains(&active_tab_label(Tab::Cards)));
     h.press(KeyCode::BackTab);
     assert!(h.text().contains(&active_tab_label(Tab::Popular)));
 
     h.type_char(']');
-    assert!(h.text().contains(&active_tab_label(Tab::Sound)));
+    assert!(h.text().contains(&active_tab_label(Tab::Cards)));
     h.type_char('[');
     assert!(h.text().contains(&active_tab_label(Tab::Popular)));
 
@@ -103,21 +104,20 @@ fn tab_and_shift_tab_switch_tabs_and_left_right_never_do() {
 #[test]
 fn every_setting_is_reachable_in_its_canonical_tab_by_keyboard_and_mouse() {
     set_locale(Locale::EnUs);
-    for expected_av in [Field::ColorVision, Field::FourColorDeck, Field::Priority] {
-        assert!(Tab::AudioVisual.fields().contains(&expected_av));
+    for field in [Field::ColorVision, Field::FourColorDeck, Field::Priority] {
+        assert!(Tab::Screen.fields().contains(&field) || Tab::Cards.fields().contains(&field));
     }
     assert!(Tab::Gameplay.fields().contains(&Field::QuickMove));
 
     let mut seen = BTreeSet::new();
     let mut h = open_settings();
     h.resize(130, 40);
-    for tab in [Tab::AudioVisual, Tab::Sound, Tab::Gameplay] {
+    for tab in [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay] {
         switch_to_tab(&mut h, tab);
         for field in tab.fields() {
-            let marked = format!("► {}", t(field.label_key()));
             let list = h.lines_without_pane();
             assert!(
-                list.iter().any(|line| line.contains(&marked)),
+                list.iter().any(|line| is_focused_row(line, *field)),
                 "{tab:?} {field:?}"
             );
             seen.insert(t(field.label_key()).into_owned());
@@ -186,6 +186,26 @@ fn popular_aliases_and_canonical_rows_sync_both_ways() {
     }
 }
 
+#[test]
+fn no_tab_scrolls_at_100_by_30_in_any_locale() {
+    for locale in Locale::ALL {
+        set_locale(locale);
+        let mut h = open_settings();
+        h.resize(100, 30);
+        for tab in Tab::ALL {
+            switch_to_tab(&mut h, tab);
+            let text = h.text();
+            assert!(!text.contains("(row "), "{locale:?} {tab:?} scrolls");
+            let last = tab.fields().last().expect("non-empty tab");
+            assert!(
+                text.contains(&*t(last.label_key())),
+                "{locale:?} {tab:?} last row hidden"
+            );
+        }
+    }
+    set_locale(Locale::EnUs);
+}
+
 fn check_locale_fit_at_100_by_30(locale: Locale, caps: crate::caps::TerminalCaps) {
     let mut storage = MemoryStorage::new();
     storage.settings = Some(Settings {
@@ -221,7 +241,7 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: crate::caps::TerminalCaps
 }
 
 #[test]
-fn all_nine_locales_fit_at_100_by_30_across_all_four_tabs() {
+fn all_nine_locales_fit_at_100_by_30_across_all_five_tabs() {
     assert_eq!(Locale::ALL.len(), 9);
     for locale in Locale::ALL {
         set_locale(locale);

@@ -24,7 +24,7 @@ fn card_faces_cycle_both_ways_through_every_tint() {
         changed(Field::CardFace, &base, Step::Previous).card_face,
         CardFaceTint::Dark
     );
-    assert!(Tab::AudioVisual.fields().contains(&Field::CardFace));
+    assert!(Tab::Cards.fields().contains(&Field::CardFace));
 }
 
 #[test]
@@ -58,7 +58,7 @@ fn card_face_names_follow_the_locale() {
 #[test]
 fn a_card_face_change_is_shown_at_once() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::AudioVisual, Field::CardFace);
+    focus_in_tab(&mut h, Tab::Cards, Field::CardFace);
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().card_face, CardFaceTint::White);
     let label = t("settings.row.card_face").into_owned();

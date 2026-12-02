@@ -38,13 +38,15 @@ Ogni azione funziona con la tastiera e con il mouse. Clicca una carta per prende
 
 ## Impostazioni
 
-Le impostazioni hanno tre schede:
+Le impostazioni hanno cinque schede:
 
-- **Popolari** si apre per prima e raccoglie le impostazioni cambiate più spesso: lingua, ipovisione, tema, dimensione delle carte, dorso delle carte, volume, aura e completamento automatico.
-- **Audio e video** contiene tutto ciò che riguarda aspetto e suono: colori, schermo intero e dimensione della finestra, tema, visione dei colori, stili e tinte delle carte, il tavolo, l'aura, il carattere della console, il suono e la priorità del processo.
-- **Gioco** contiene la lingua e gli aiuti: aura, indicatori destinazione, pannelli guida e mosse, completamento automatico e mosse rapide.
+- **Popolari** si apre per prima e raccoglie le impostazioni cambiate più spesso: lingua, tema, ipovisione, dimensione delle carte, stile delle facce, volume, musica e completamento automatico.
+- **Carte** contiene tutto ciò che riguarda le carte: stili di facce e dorsi, colore delle facce, mazzo a quattro colori, dorso, dimensione delle carte, il tavolo, l'aura e gli indicatori di destinazione.
+- **Schermo** contiene tutto ciò che riguarda la finestra: lingua, ipovisione, tema, visione dei colori, dimensione dell'interfaccia, simboli, colori, schermo intero e dimensione della finestra, il carattere della console, il carattere e la sua dimensione e la priorità del processo.
+- **Audio** contiene lo stile del suono, il volume generale, un interruttore e un livello per la musica e i suoni di gioco, vittoria e menu, i generi musicali, dove suona la musica e le celebrazioni di vittoria.
+- **Gioco** contiene gli aiuti: i pannelli guida e mosse, completamento automatico, mosse rapide, le cinque regole di gioco e la cancellazione della cronologia.
 
-Un'anteprima accanto all'elenco mostra una modifica prima che tu la confermi.
+Un'anteprima accanto all'elenco mostra una modifica prima che tu la confermi su Popolari, Carte e Schermo. Audio e Gioco non hanno anteprima e centrano il loro elenco.
 
 ## Carte e tavolo
 

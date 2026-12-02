@@ -11,7 +11,7 @@ oXySol is designed to work completely with either keyboard or mouse, without rel
 
 ## Color vision
 
-- **Color vision** (Settings, Audio & Visual): Normal, Protanopia, Deuteranopia, Tritanopia or Monochrome. Each mode
+- **Color vision** (Settings, Screen): Normal, Protanopia, Deuteranopia, Tritanopia or Monochrome. Each mode
   replaces the colors that carry meaning (focus, target, hint, success, error) with colors that stay distinct for that
   kind of vision; tests simulate each one.
 - **Four-color deck**: black spades, red hearts, blue diamonds and green clubs, in every mode and card size.
@@ -22,7 +22,7 @@ oXySol is designed to work completely with either keyboard or mouse, without rel
 **Low vision** is a single switch that configures a readable visual preset while leaving every individual option adjustable afterwards:
 
 - **First start:** on the first launch (or with a settings file from an earlier version), an inline banner on the main menu offers to turn Low vision on (`Yes` / `Not now`). Either choice saves so the banner does not appear again.
-- **Settings:** **Low vision** sits in **Audio & Visual** and in **Popular**.
+- **Settings:** **Low vision** sits in **Screen** and in **Popular**.
 
 ### What turning it on sets
 

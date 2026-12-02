@@ -38,13 +38,15 @@ Elke actie werkt met het toetsenbord en met de muis. Klik op een kaart om hem op
 
 ## Instellingen
 
-De instellingen hebben drie tabbladen:
+De instellingen hebben vijf tabbladen:
 
-- **Populair** opent als eerste en verzamelt de instellingen die het vaakst veranderd worden: taal, slechtziendheid, thema, kaartgrootte, kaartrug, volume, gloed en automatisch voltooien.
-- **Audio & Beeld** bevat alles over het uiterlijk en het geluid: kleuren, volledig scherm en venstergrootte, thema, kleurenzicht, kaartstijlen en -tinten, de tafel, de gloed, het consolelettertype, het geluid en de procesprioriteit.
-- **Spel** bevat de taal en de hulpmiddelen: gloed, doelmarkeringen, het gidspaneel en het zettenpaneel, automatisch voltooien en snelle zetten.
+- **Populair** opent als eerste en verzamelt de instellingen die het vaakst veranderd worden: taal, thema, slechtziendheid, kaartgrootte, stijl van de voorkant, volume, muziek en automatisch voltooien.
+- **Kaarten** bevat alles over de kaarten: stijlen van voor- en achterkant, kleur van de voorkant, vierkleurenspel, kaartrug, kaartgrootte, de tafel, de gloed en doelmarkeringen.
+- **Scherm** bevat alles over het venster: taal, slechtziendheid, thema, kleurenzicht, interfacegrootte, symbolen, kleuren, volledig scherm en venstergrootte, het consolelettertype, het lettertype en de grootte en de procesprioriteit.
+- **Geluid** bevat de geluidsstijl, het totale volume, een schakelaar en een niveau voor muziek en spel-, winst- en menugeluiden, de muziekgenres, waar muziek speelt en de winstvieringen.
+- **Spel** bevat de hulpmiddelen: het gidspaneel en het zettenpaneel, automatisch voltooien, snelle zetten, de vijf spelregels en het wissen van de geschiedenis.
 
-Een voorbeeld naast de lijst toont een wijziging voordat je die behoudt.
+Een voorbeeld naast de lijst toont een wijziging voordat je die behoudt op Populair, Kaarten en Scherm. Geluid en Spel hebben geen voorbeeld en centreren hun lijst.
 
 ## Kaarten en tafel
 

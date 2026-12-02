@@ -53,15 +53,13 @@ music_place = "Odtwarzanie muzyki"
 fireworks = "Fajerwerki"
 drum_roll = "Werbel"
 trumpets = "Fanfary"
-win_animation = "Animacja wygranej"
-reduced_motion = "Ograniczony ruch"
 
 [tab]
-audio_visual = "Dźwięk i wygląd"
 popular = "Popularne"
-gameplay = "Rozgrywka"
-
+cards = "Karty"
+screen = "Ekran"
 sound = "Dźwięk"
+gameplay = "Rozgrywka"
 
 [style]
 international = "Międzynarodowy"
@@ -133,8 +131,6 @@ channel_level = "Poziom kanału. Zmiana co 5% lub wpisanie wartości 0–100."
 genre = "Zezwala na ten gatunek w losowej playliście muzyki."
 music_place = "Muzyka tylko podczas gry albo w całej aplikacji."
 celebration = "Zezwala na tę rodzinę po wygranej. Co najmniej jedna pozostaje włączona."
-win_animation = "Pokazuje animację wygranej. Dźwięk ma osobne ustawienia."
-reduced_motion = "Pokazuje od razu końcową klatkę celebracji, bez animacji."
 
 [value]
 on = "Tak"

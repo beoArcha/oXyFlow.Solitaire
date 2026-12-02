@@ -38,13 +38,15 @@ Jede Aktion funktioniert mit der Tastatur und mit der Maus. Klicke eine Karte an
 
 ## Einstellungen
 
-Die Einstellungen haben drei Reiter:
+Die Einstellungen haben fünf Reiter:
 
-- **Beliebt** öffnet sich zuerst und sammelt die Einstellungen, die am häufigsten geändert werden: Sprache, Sehhilfemodus, Design, Kartengröße, Kartenrücken, Lautstärke, Leuchten und Automatisches Beenden.
-- **Audio & Optik** enthält alles über Aussehen und Klang: Farben, Vollbild und Fenstergröße, Design, Farbsehen, Kartenstile und Kartenfarbe, den Tisch, das Leuchten, die Konsolenschrift, Klang und die Prozesspriorität.
-- **Spielablauf** enthält die Sprache und die Hilfen: Leuchten, Zielmarkierungen, die Leitfaden- und die Züge-Leiste, Automatisches Beenden und schnelle Züge.
+- **Beliebt** öffnet sich zuerst und sammelt die Einstellungen, die am häufigsten geändert werden: Sprache, Design, Sehhilfemodus, Kartengröße, Vorderseiten-Stil, Lautstärke, Musik und Automatisches Beenden.
+- **Karten** enthält alles über die Karten: Vorder- und Rückseiten-Stile, Kartenvorderseite, vierfarbiges Deck, Kartenrücken, Kartengröße, den Tisch, das Leuchten und Zielmarkierungen.
+- **Bildschirm** enthält alles über das Fenster: Sprache, Sehhilfemodus, Design, Farbsehen, Oberflächengröße, Symbole, Farben, Vollbild und Fenstergröße, die Konsolenschrift, Schriftart und -größe und die Prozesspriorität.
+- **Klang** enthält den Klangstil, die Gesamtlautstärke, je einen Schalter und Pegel für Musik sowie Spiel-, Gewinn- und Menüklänge, die Musikgenres, den Abspielort und die Gewinnfeiern.
+- **Spielablauf** enthält die Hilfen: Leitfaden- und Züge-Leiste, Automatisches Beenden, schnelle Züge, die fünf Spielregeln und das Löschen des Verlaufs.
 
-Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst.
+Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst, auf Beliebt, Karten und Bildschirm. Klang und Spielablauf haben keine Vorschau und zentrieren ihre Liste.
 
 ## Karten und Tisch
 

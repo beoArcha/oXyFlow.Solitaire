@@ -426,8 +426,9 @@ impl App {
     fn settings_snapshot(&self) -> ScreenData {
         let (tab, index, field, previewing) = self.settings_screen.dev_state();
         let mode = match tab {
-            Tab::AudioVisual => "audio_visual",
             Tab::Popular => "popular",
+            Tab::Cards => "cards",
+            Tab::Screen => "screen",
             Tab::Sound => "sound",
             Tab::Gameplay => "gameplay",
         };

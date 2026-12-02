@@ -46,8 +46,6 @@ pub enum Field {
     Genre(MusicGenre),
     MusicPlace,
     Celebration(CelebrationFamily),
-    WinAnimation,
-    ReducedMotion,
     Aura,
     TargetMarks,
     GuidePanel,
@@ -62,55 +60,53 @@ pub enum Field {
     ClearHistory,
 }
 
-/// Every setting, in canonical order (Audio & Visual, Sound, then Gameplay).
-pub const FIELDS: [Field; 57] = [
-    Field::Colors,
-    Field::FullScreen,
-    Field::WindowSize,
+/// Every setting, in canonical tab order (Cards, Screen, Sound, then Gameplay).
+pub const FIELDS: [Field; 55] = [
+    Field::FrontStyle,
+    Field::CardFace,
+    Field::FourColorDeck,
+    Field::BackStyle,
+    Field::CardBack,
+    Field::CardSize,
+    Field::TableColour,
+    Field::TableFeel,
+    Field::AuraStyle,
+    Field::AuraColour,
+    Field::AuraSize,
+    Field::Aura,
+    Field::TargetMarks,
+    Field::Language,
     Field::LowVision,
     Field::Theme,
     Field::ColorVision,
-    Field::CardBack,
-    Field::CardFace,
-    Field::FourColorDeck,
-    Field::TableColour,
-    Field::TableFeel,
-    Field::FrontStyle,
-    Field::BackStyle,
+    Field::InterfaceSize,
     Field::Glyphs,
+    Field::Colors,
+    Field::FullScreen,
+    Field::WindowSize,
     Field::ConsoleFont,
     Field::FontFace,
     Field::FontSize,
-    Field::CardSize,
-    Field::InterfaceSize,
-    Field::AuraColour,
-    Field::AuraStyle,
-    Field::AuraSize,
     Field::Priority,
-    Field::SoundStyle,
     Field::Master,
+    Field::SoundStyle,
     Field::ChannelEnabled(AudioChannel::Music),
     Field::ChannelLevel(AudioChannel::Music),
+    Field::MusicPlace,
+    Field::Genre(MusicGenre::Jazz),
+    Field::Genre(MusicGenre::Pop),
+    Field::Genre(MusicGenre::Electro),
+    Field::Genre(MusicGenre::Calm),
+    Field::Genre(MusicGenre::Retro),
     Field::ChannelEnabled(AudioChannel::Game),
     Field::ChannelLevel(AudioChannel::Game),
     Field::ChannelEnabled(AudioChannel::Win),
     Field::ChannelLevel(AudioChannel::Win),
     Field::ChannelEnabled(AudioChannel::Menu),
     Field::ChannelLevel(AudioChannel::Menu),
-    Field::Genre(MusicGenre::Jazz),
-    Field::Genre(MusicGenre::Pop),
-    Field::Genre(MusicGenre::Electro),
-    Field::Genre(MusicGenre::Calm),
-    Field::Genre(MusicGenre::Retro),
-    Field::MusicPlace,
     Field::Celebration(CelebrationFamily::Fireworks),
     Field::Celebration(CelebrationFamily::DrumRoll),
     Field::Celebration(CelebrationFamily::Trumpets),
-    Field::WinAnimation,
-    Field::ReducedMotion,
-    Field::Language,
-    Field::Aura,
-    Field::TargetMarks,
     Field::GuidePanel,
     Field::MovesPanel,
     Field::AutoFinish,
@@ -187,6 +183,20 @@ impl Field {
             Field::AutoFinish => Some(Aid::AutoFinish),
             Field::QuickMove => Some(Aid::QuickMove),
             _ => None,
+        }
+    }
+
+    /// Columns a row's label is indented under the switch above it. The indent is part of the
+    /// label, so the dot leaders and the value column stay aligned with the other rows.
+    pub fn indent(self) -> usize {
+        match self {
+            Field::AuraColour
+            | Field::AuraSize
+            | Field::Aura
+            | Field::ChannelLevel(_)
+            | Field::MusicPlace
+            | Field::Genre(_) => 2,
+            _ => 0,
         }
     }
 

@@ -98,7 +98,7 @@ fn table_colour_checks_contrast_against_the_loaded_custom_palette() {
     };
     let mut h = Harness::with_user_theme(storage, UserTheme::Valid(palette));
     h.app.apply(Effect::Goto(Screen::Settings));
-    focus_in_tab(&mut h, Tab::AudioVisual, Field::TableColour);
+    focus_in_tab(&mut h, Tab::Cards, Field::TableColour);
     let text = h.text();
     assert!(text.contains(&*t("settings.table_colour.black")), "{text}");
 

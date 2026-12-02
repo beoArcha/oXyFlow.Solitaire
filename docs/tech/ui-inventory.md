@@ -12,8 +12,8 @@ produces them. Values for the 16-color fallbacks depend on the player's terminal
 
 **Counts.** 24 color tokens (`theme/palette.rs:10-59`), 5 built-in themes (`assets/themes/*.toml`, `theme/mod.rs`) plus optional user `Custom` (`theme.toml`), 4 card sizes
 (`layout/size.rs:11-16`), 3 screen size classes (`layout/chrome.rs:104-108`), 3 glyph modes
-(`settings.rs:14-21`), 4 color modes incl. Auto (`settings.rs:23-31`), 12 settings rows
-(`screens/settings/options.rs:29-42`).
+(`settings.rs:14-21`), 4 color modes incl. Auto (`settings.rs:23-31`), 5 Settings tabs
+(`screens/settings/tabs.rs`: Popular, Cards, Screen, Sound, Gameplay).
 
 ---
 
@@ -342,7 +342,7 @@ picks the largest fitting size in `SIZES` (else `7×5`, `smallest` at `size.rs`)
 | Controls strip event | **40-column** limit (`EVENT_WIDTH`), and never more than half the row (`min(40, width/2)`); `Now:` gets the rest | `screens/board/controls.rs` | fixed |
 | Seed entry field | text field **22** columns (`FIELD_WIDTH`), **32** characters (`MAX_LENGTH`) | `screens/main_menu/seed.rs` | fixed |
 | Statistics list | `FIXED_ROWS` 8, `MIN_LIST_ROWS` 5 (history rows always shown), marker 4 columns | `screens/stats/view.rs` | fixed |
-| Settings list | one row per field (12); draws `widgets/scrollbar` at the right edge when longer than the view | `screens/settings.rs`; `screens/settings/{view,plan,list}.rs`; `screens/settings/options.rs:29-42` | fixed |
+| Settings list | five tabs (Popular, Cards, Screen, Sound, Gameplay), one row per field; draws `widgets/scrollbar` at the right edge when longer than the view | `screens/settings.rs`; `screens/settings/{view,plan,list,tabs}.rs`; `screens/settings/tab_fields.rs` | fixed |
 | Logo | 5 rows (6 allowed by test), ≤ 60 columns | `widgets/logo.rs:3-17`; test `:30-40` | fixed |
 | Volume step | 10 percent | `screens/settings/options.rs:63` | fixed |
 
