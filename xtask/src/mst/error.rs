@@ -58,4 +58,26 @@ pub enum MstError {
     Failed { count: usize },
     #[error("{count} `.mst` file(s) need formatting; run `cargo xtask mst fmt`")]
     Unformatted { count: usize },
+    #[error("unknown sound style `{id}` (available: {})", available.join(", "))]
+    UnknownStyle { id: String, available: Vec<String> },
+    #[error("no sound styles found under `{path}`")]
+    NoStyles { path: PathBuf },
+    #[error("cannot parse sound style `{path}`")]
+    Style {
+        path: PathBuf,
+        #[source]
+        source: oxysol_audio::StyleError,
+    },
+    #[error("cannot load MIDI sequence for `{path}`")]
+    Sequence {
+        path: PathBuf,
+        #[source]
+        source: oxysol_music::SequenceError,
+    },
+    #[error("cannot start synthesizer for `{path}`")]
+    Synth {
+        path: PathBuf,
+        #[source]
+        source: oxysol_music::SynthError,
+    },
 }
