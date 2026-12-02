@@ -2,8 +2,12 @@
 
 mod body_problems;
 mod example;
+mod format;
 mod fuzz;
 mod problems;
+mod rules;
+mod rules_borders;
+mod rules_tags;
 
 use midly::{Format, MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};
 use oxysol_music::{EventKind, Hit, Role, Sequence};

@@ -143,28 +143,42 @@ assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4
   - `NoteOn` and `NoteOff` (velocity 0) events in integer ticks, followed by `EndOfTrack` at the sheet's total tick length.
 - Compiling the same `Sheet` is deterministic and produces identical bytes.
 
-## Formatter (P7-39)
+## Formatter
 
-- Fixed header order, one blank line before a section, single spaces, part names padded to the longest.
-- A line holds at most 100 columns and breaks only at a bar line; a continuation repeats the part name.
-- Comments keep their place. LF endings, one final newline.
-- Formatting twice changes nothing, and it never changes the compiled bytes.
+- Invalid input returns its parse problems and is never rewritten.
+- Fixed header order: `mst`, `title`, `kind`, `tags`, `tempo`, `time` (when present), `parts`, `order` (when present). Items within `tags`, `parts` and `order` keep the author's order.
+- Blank lines in input are ignored; one blank line is emitted before each `section` (preceding any leading comments of that section), and no other blank lines.
+- Single spaces separate tokens; part names on part lines are padded with trailing spaces to the character length of the longest part name declared in `parts`.
+- Columns are counted in Unicode characters (`chars().count()`). Each part-line statement keeps its starting break; when a timed part line exceeds 100 columns, it breaks only at a bar line (`|`) and repeats the padded part name on each continuation line. A single bar longer than 100 columns stays on its own line. Headers and free-sheet part lines stay on one line each.
+- Full-line `#` comments are trimmed of leading and trailing whitespace, keep their `#` text unchanged, and stay attached to the statement that follows them (moving with a header when headers are reordered, or staying at the end of the file when trailing).
+- Every item (`%`, `*<count>`, `@<vel>`, note spelling, dynamics, hairpins, rest lengths) stays as written without expansion or simplification.
+- LF line endings (`\n`), one final newline. Formatting twice changes nothing, and never changes the compiled bytes.
 
-## Checker rules (P7-39)
+## Checker rules
+
+`check(&Sheet)` enforces the rules below that `parse` does not already check, returning all problems sorted by `(line, column)`.
 
 | Applies to | Rule |
 |---|---|
 | all | Grammar; known roles and tags; unique names; every section used; full bars; equal section lengths; ties match; a hairpin ends at a mark in its own direction; pitched notes C1–C7; at most 14 pitched parts |
-| music | Order is `intro chorus verse chorus verse chorus outro` (`verse_2` counts as `verse`); 60–120 s; at least 4 parts sounding in every `chorus` and `verse` bar |
+| music | Order is `intro chorus verse chorus verse chorus outro` (`verse_<n>` counts as `verse`, `chorus_<n>` counts as `chorus`); 60–120 s; at least 4 parts sounding in every `chorus` and `verse` bar |
 | win | Order is `intro main_1 main_2 outro`; 8–15 s; only the solo role, without fireworks, in `intro` and `outro` (`drums` or `brass`, matching the tag); at least 4 parts in every `main` bar; a `fireworks` part in the `main` sections |
 | effect | At most 1 s |
 
-`drums` counts as one instrument; `fireworks` counts as none. A `LEGACY` list exempts the two loops and the placeholder until P7-51.
+- **Pitched notes `C1–C7`:** checked on pitched roles (`24..=96` MIDI inclusive) per source note or chord item (not duplicated by `*<count>` or `%`). Unpitched roles (`drums`, `fireworks`) are exempt.
+- **Durations:** computed from `total_ticks` and `tempo` with exact integer bounds (`ticks_per_second = 8 * tempo` at 480 ticks per quarter note; `min * 8 * tempo <= total_ticks <= max * 8 * tempo`, inclusive at both borders).
+- **Section suffix rule (`music`):** `verse` or `verse_<n>` (`n >= 1`, no leading zeros) counts as `verse`, and `chorus` or `chorus_<n>` (`n >= 1`, no leading zeros) counts as `chorus`, both in `order` and when checking `chorus` and `verse` bars; `intro` and `outro` match literally.
+- **At least 4 parts sounding:** counts distinct `Role`s (excluding `fireworks`) that have at least one note overlapping the bar's tick range `[bar_start, bar_end)`, including notes held (tied) from an earlier bar. Multiple parts of the same role (such as `lead` and `lead_2`) count as one role; `drums` counts as one instrument; `fireworks` counts as none.
+- **`win` solo and fireworks:** `intro` and `outro` may contain only parts of the solo role matching the tag (`drums` → `drums`, `trumpets` → `brass`), never `fireworks` or other roles, and each must have at least one sounding note of that role; `main_1` and `main_2` must each include a sounding `fireworks` part.
+- **`LEGACY` exemption:** `oxysol-mst` knows no file names, so any `LEGACY` list (such as exempting the two legacy loops and the placeholder until P7-51) belongs to the caller (for example `cargo xtask mst`).
 
-### Tags (P7-39)
+### Tags
 
 | Kind (also an automatic tag) | Exactly one of | Further tags |
 |---|---|---|
 | `music` | `in-game`, `main-menu` | `in-game` needs one genre: `jazz`, `pop`, `electro`, `calm` |
 | `win` | `drums`, `trumpets` | — |
 | `effect` | `board`, `interface` | `move`, `notice` |
+
+- Only the twelve tags listed in the table are valid in `tags` (since `kind` is added automatically outside the sheet); duplicate tags are rejected.
+- `main-menu` music sheets forbid genre tags; `win` sheets forbid any further tags; `effect` sheets allow zero or one of `move`, `notice`.
