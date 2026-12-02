@@ -1,5 +1,6 @@
 use ratatui::crossterm::event::MouseEvent;
 
+use super::dependencies::{blocking_switch_for, is_blocked};
 use super::list::nearest_visible;
 use super::options::Step;
 use super::sound_rows;
@@ -13,9 +14,10 @@ use crate::widgets::scrollbar::{self, Metrics};
 use crate::widgets::sound_row::RowOutcome;
 
 impl SettingsScreen {
-    fn scroll_with_mouse(&mut self, event: &MouseEvent) -> bool {
+    fn scroll_with_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> bool {
         let tab_index = self.tab.index();
-        let total = self.active_fields().len();
+        let fields = self.active_fields();
+        let total = fields.len();
         let view = usize::from(self.track.height);
         let metrics = Metrics {
             total,
@@ -29,8 +31,17 @@ impl SettingsScreen {
         let was_dragging = self.drag.is_some();
         if let Some(offset) = scrollbar::handle_mouse(event, self.track, metrics, &mut self.drag) {
             self.first_shown[tab_index] = offset.min(total.saturating_sub(view));
-            self.focus[tab_index] =
-                nearest_visible(total, self.first_shown[tab_index], view, self.focus_index());
+            self.focus[tab_index] = nearest_visible(
+                total,
+                self.first_shown[tab_index],
+                view,
+                self.focus_index(),
+                |index| {
+                    fields
+                        .get(index)
+                        .is_some_and(|field| !is_blocked(*field, ctx))
+                },
+            );
             return true;
         }
         !was_dragging && self.drag.is_some()
@@ -39,6 +50,7 @@ impl SettingsScreen {
     /// Handles sound-row input, wheel scrolling, tabs, arrows and row clicks. A press or the wheel
     /// cancels an open typed field, so it never stays open on a row that lost the focus.
     pub fn handle_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Effect {
+        self.repair_focus(ctx);
         if left_press(event).is_some() || wheel_action(event).is_some() {
             self.typed = None;
         }
@@ -46,10 +58,10 @@ impl SettingsScreen {
             return effect;
         }
         if let Some(action) = wheel_action(event) {
-            self.move_focus(action == Action::Down);
+            self.move_focus(action == Action::Down, ctx);
             return Effect::None;
         }
-        if self.scroll_with_mouse(event) {
+        if self.scroll_with_mouse(event, ctx) {
             return Effect::None;
         }
         let Some(cell) = left_press(event) else {
@@ -84,7 +96,7 @@ impl SettingsScreen {
             else {
                 continue;
             };
-            if is_unavailable_field(field, ctx) {
+            if is_unavailable_field(field, ctx) || is_blocked(field, ctx) {
                 continue;
             }
             let Some(current) = sound_rows::channel_settings(field, ctx.settings) else {
@@ -120,14 +132,22 @@ impl SettingsScreen {
     }
 
     fn step_row(&mut self, index: usize, step: Step, ctx: &ViewCtx<'_>) -> Effect {
-        self.focus[self.tab.index()] = index;
         let field = self.active_fields().get(index).copied();
+        if let Some(switch) = field.and_then(|field| blocking_switch_for(field, ctx)) {
+            self.focus_field(switch);
+            return Effect::None;
+        }
+        self.focus[self.tab.index()] = index;
         change_field(field, step, ctx)
     }
 
     fn activate_row(&mut self, index: usize, ctx: &ViewCtx<'_>) -> Effect {
-        self.focus[self.tab.index()] = index;
         let field = self.active_fields().get(index).copied();
+        if let Some(switch) = field.and_then(|field| blocking_switch_for(field, ctx)) {
+            self.focus_field(switch);
+            return Effect::None;
+        }
+        self.focus[self.tab.index()] = index;
         activate_field(field, ctx)
     }
 }

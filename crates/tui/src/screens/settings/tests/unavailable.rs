@@ -49,7 +49,16 @@ fn a_sound_row_without_a_device_takes_no_arrows_and_an_available_one_keeps_them(
         !unavailable.contains('◄') && !unavailable.contains('►'),
         "{unavailable}"
     );
-    let available = text_of(Field::MusicPlace, true, FontFacts::default());
+    let mut enabled_music = Settings::default();
+    enabled_music.audio.music.enabled = true;
+    let available = line(
+        Field::MusicPlace,
+        &enabled_music,
+        true,
+        &sound_styles(),
+        (200, FontFacts::default()),
+        ARROWS,
+    );
     assert!(
         available.contains('◄') && available.contains('►'),
         "{available}"

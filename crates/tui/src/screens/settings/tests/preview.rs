@@ -114,6 +114,10 @@ fn the_preview_stands_beside_the_list_in_a_wide_window_in_every_language() {
                     list.iter().any(|line| is_focused_row(line, *field)),
                     "{locale:?} {tab:?} row {index}"
                 );
+                if tab == Tab::Sound && *field == Field::Channel(crate::audio::AudioChannel::Music)
+                {
+                    h.press(KeyCode::Enter);
+                }
                 h.press(KeyCode::Down);
             }
             let text = h.text();

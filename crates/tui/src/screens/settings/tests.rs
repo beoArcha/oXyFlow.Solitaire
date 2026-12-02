@@ -7,6 +7,9 @@ mod card_size;
 mod clear_history;
 mod console_font;
 mod custom_theme;
+mod dependent_rows;
+mod dependent_rows_fit;
+mod dependent_rows_quick;
 mod focus;
 mod font_rows;
 mod footer;
@@ -308,7 +311,15 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
             .enumerate()
             .filter(|(_, field)| !is_console_font_row(**field) && !field.is_action())
         {
-            let mut h = open_settings();
+            let mut storage = MemoryStorage::new();
+            if tab == Tab::Sound && *field != Field::Channel(crate::audio::AudioChannel::Music) {
+                let mut settings = Settings::default();
+                settings.audio.music.enabled = true;
+                storage.settings = Some(settings);
+            }
+            let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+            move_down(&mut h, settings_menu_index());
+            h.press(KeyCode::Enter);
             switch_to_tab(&mut h, tab);
             move_down(&mut h, index);
             let before = h.app.settings().clone();
