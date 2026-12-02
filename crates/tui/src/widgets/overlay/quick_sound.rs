@@ -22,7 +22,6 @@ use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
 pub(super) const ROWS: u16 = 2;
 const PAREN_COLS: usize = 2;
 
-/// Whether the Music row in Quick options is blocked by the Sound switch above it.
 pub(super) fn is_music_blocked(state: &QuickOptions) -> bool {
     dependent_switch(
         Field::Channel(AudioChannel::Music),

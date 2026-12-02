@@ -57,12 +57,10 @@ pub(super) fn blocking_switch(
     )
 }
 
-/// The switch row that blocks `field` in the current view context, if any.
 pub(super) fn blocking_switch_for(field: Field, ctx: &ViewCtx<'_>) -> Option<Field> {
     blocking_switch(field, ctx.settings, ctx.audio_status.is_ready(), ctx.font)
 }
 
-/// Whether `field` is currently blocked by a switch above it.
 pub(super) fn is_blocked(field: Field, ctx: &ViewCtx<'_>) -> bool {
     blocking_switch_for(field, ctx).is_some()
 }

@@ -38,12 +38,11 @@ use self::view::{
     CHROME_ROWS, ListView, draw_description, draw_list, draw_reason, draw_title, footer_segments,
     is_unavailable_field, list_width,
 };
-use crate::widgets::footer::{self, FooterMap, KeyHint};
-use crate::widgets::sound_row::SoundRow;
-
 use super::{Effect, ViewCtx};
 use crate::action::Action;
 use crate::app::Modal;
+use crate::widgets::footer::{self, FooterMap, KeyHint};
+use crate::widgets::sound_row::SoundRow;
 
 pub(crate) const FOOTER: [KeyHint; 3] = [
     (Action::Select, "settings.footer.change"),
