@@ -20,7 +20,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 24 | 54 |
+| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 26 | 52 |
 | 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper | planned | 0 | 13 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 21 |
 
@@ -373,7 +373,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-35 | Sound output: survive device changes and small glitches | Medium | — | DONE |
 | P7-36 | Crate `oxysol-music`: sequence and synthesizer leave `src/` | Medium | — | DONE |
 | P7-37 | Synth for 4 to 8 parts | Medium | P7-36 | DONE |
-| P7-38 | Crate `oxysol-mst`: grammar, parser and MIDI compiler | Medium | P7-36 | TODO |
+| P7-38 | Crate `oxysol-mst`: grammar, parser and MIDI compiler | Medium | P7-36 | DONE |
 | P7-39 | `.mst` formatter and checker rules | Medium | P7-38 | TODO |
 | P7-40 | `cargo xtask mst`: fmt, build, check and the SHA-512 manifest | Medium | P7-39 | TODO |
 | P7-41 | Roles in both styles; every score becomes `.mst` | Medium | P7-37, P7-40 | TODO |
@@ -430,7 +430,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-132 | Audit the console and priority `unsafe` blocks; record the Codacy dismissals | Medium | O-131 (only the `data.pages[index]` false positive stays in `landing.js`; O-128 already merged) | TODO |
 | O-133 | Core: deduplicate bounded finish DFS and consolidate core test card helpers | Small | — | DONE |
 | O-134 | Solver: clean `solver/mod.rs` dispatch, share search helpers and split Spider scoring | Small | — | DONE |
-| O-135 | Solver: promote `WeightedBestFirst` and stratified `Beam` to `solver/search/`; split `scan_column` | Medium | O-134 | TODO |
+| O-135 | Solver: promote `WeightedBestFirst` and stratified `Beam` to `solver/search/`; split `scan_column` | Medium | O-134 | DONE |
 | O-136 | Core engine: share pile transfer, hint rule scan and rank-adjacency helpers | Medium | — | DONE |
 | O-137 | Solver: share `Foundations`, `is_safe` and `from_piles` loaders | Medium | O-134, P6-14, P6-15, P7-13 | TODO |
 | O-138 | Solver: const-generic `Columns`, `Talon`, `covers` table and Klondike/Yukon step builders | Medium | O-137, P6-14, P6-15, P6-16, P7-13 | TODO |
