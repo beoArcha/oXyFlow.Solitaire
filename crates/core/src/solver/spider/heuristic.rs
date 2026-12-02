@@ -39,8 +39,6 @@ impl ColumnMetrics {
     }
 }
 
-/// The breaks of one face-up column, counted while walking it from the bottom up, and the length of
-/// its leading unbroken same-suit run.
 struct ColumnScan {
     runs: u32,
     inversions: u32,
@@ -99,7 +97,6 @@ fn clean_king_cards(pos: &Position, column: usize, first: Face, leading_len: u32
     if clean { leading_len } else { 0 }
 }
 
-/// The runs of a column that still lie on face-down cards.
 fn buried_runs(pos: &Position, column: usize, runs: u32) -> u32 {
     if pos.hidden[column] > 0 { runs } else { 0 }
 }

@@ -1,10 +1,5 @@
-//! Search for 2- and 4-suit Spider:
-//! 1. Fast weighted best-first (`PHASE1_CAP` nodes) for quick greedy wins.
-//! 2. Fixed-width beam search (`PHASE2.width`) for breadth across deals.
-//! 3. Wider beam search (`PHASE3.width`) if the first beam empties early.
-//! 4. Exploratory weighted best-first for any remaining budget.
-//!
-//! Because moves are pruned, giving up always returns `OutOfBudget` (`Unknown`), never `Exhausted`.
+//! Search for 2- and 4-suit Spider. Because moves are pruned, giving up always returns
+//! `OutOfBudget` (`Unknown`), never `Exhausted`.
 
 use super::position::Position;
 use crate::solver::search::{
@@ -32,12 +27,10 @@ const PHASE4: WeightedConfig = WeightedConfig {
     children: 12,
 };
 
-/// One stratum: every position competes in the same beam, so each level keeps one width.
 fn same_stratum(_: &Position) -> u32 {
     0
 }
 
-/// Runs the four phases on `start` up to `budget` generated positions.
 pub(in crate::solver) fn search(start: &Position, budget: u64, finish: Finisher) -> Searched {
     if budget == 0 {
         return Searched {
@@ -72,7 +65,6 @@ pub(in crate::solver) fn search(start: &Position, budget: u64, finish: Finisher)
     weighted_best_first_search(start, phase3.nodes, budget, PHASE4, finish)
 }
 
-/// Whether a phase ended the search: it won, or it spent the whole budget.
 fn is_final(searched: &Searched, budget: u64) -> bool {
     matches!(searched.outcome, Outcome::Won(_)) || searched.nodes >= budget
 }

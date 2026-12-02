@@ -15,19 +15,16 @@ pub(in crate::solver) struct BeamConfig<M: Model> {
     pub(in crate::solver) stratum: fn(&M) -> u32,
 }
 
-/// One position of the beam, and its node in the history tree.
 struct BeamItem<M: Model> {
     state: M,
     history_id: usize,
 }
 
-/// One node of the history tree: its parent and the step that led to it.
 struct HistoryEntry<S> {
     parent: usize,
     step: Option<S>,
 }
 
-/// One position of the next level, before its stratum keeps its best.
 struct Candidate<M: Model> {
     score: u32,
     stratum: u32,
@@ -36,7 +33,6 @@ struct Candidate<M: Model> {
     step: M::Step,
 }
 
-/// What one beam search carries from level to level.
 struct Beam<'a, M: Model> {
     root: &'a M,
     used: u64,
@@ -106,7 +102,6 @@ pub(in crate::solver) fn search<M: Model>(
 }
 
 impl<M: Model> Beam<'_, M> {
-    /// Expands one beam item into `next`, or stops the whole search with its result.
     fn expand(&mut self, item: &BeamItem<M>, next: &mut Vec<Candidate<M>>) -> Option<Searched> {
         item.state
             .ranked_steps(self.config.children, &mut self.candidates);
@@ -138,7 +133,6 @@ impl<M: Model> Beam<'_, M> {
         None
     }
 
-    /// The winning moves, when `child` is won or the engine can certainly finish it.
     fn finished(&self, parent: usize, step: M::Step, child: &M) -> Option<Searched> {
         if !child.is_won() && !child.may_finish() {
             return None;
@@ -155,8 +149,7 @@ impl<M: Model> Beam<'_, M> {
     }
 }
 
-/// Keeps the best `width` candidates of every stratum; `candidates` is sorted by stratum, then by
-/// score.
+/// `candidates` must be sorted by stratum, then by score.
 fn keep_best<M: Model>(candidates: &mut Vec<Candidate<M>>, width: usize) {
     let mut stratum = None;
     let mut taken = 0usize;
