@@ -9,7 +9,7 @@ use oxysol_core::{Rank, Suit};
 use super::*;
 use crate::glyphs::is_wgl4;
 
-const FONTLESS_FRONTS: &[&str] = &["spanish", "swiss"];
+const FONTLESS_FRONTS: &[&str] = &["hungarian", "spanish", "swiss"];
 
 const REGISTRY: &str = r#"
 [glyphs]
@@ -120,6 +120,7 @@ fn the_fronts_and_backs_of_the_card_are_found_the_default_first() {
             "international",
             "french",
             "german",
+            "hungarian",
             "italian",
             "spanish",
             "swiss"
@@ -384,16 +385,15 @@ fn the_font_glyphs_of_the_embedded_styles_lie_in_the_private_use_area_range() {
     }
 }
 
-#[test]
-fn swiss_has_no_font_glyphs_and_font_mode_draws_its_unicode_symbols() {
+fn assert_fontless_front_has_no_font_glyphs(id: &str) {
     let styles = embedded().styles;
-    let Some(swiss) = styles.fronts().iter().find(|front| front.id == "swiss") else {
-        panic!("the swiss style is not embedded");
+    let Some(front) = styles.fronts().iter().find(|front| front.id == id) else {
+        panic!("the {id} style is not embedded");
     };
-    assert!(!swiss.has_font());
-    assert_eq!(swiss.court_emblem(Rank::King), None);
-    let font = swiss.suit_symbols(GlyphMode::Font);
-    assert_eq!(font, swiss.suit_symbols(GlyphMode::Unicode));
+    assert!(!front.has_font());
+    assert_eq!(front.court_emblem(Rank::King), None);
+    let font = front.suit_symbols(GlyphMode::Font);
+    assert_eq!(font, front.suit_symbols(GlyphMode::Unicode));
     for symbol in font {
         assert!(
             !symbol
@@ -402,6 +402,40 @@ fn swiss_has_no_font_glyphs_and_font_mode_draws_its_unicode_symbols() {
         );
         assert!(symbol.chars().all(is_wgl4), "{symbol}");
     }
+}
+
+#[test]
+fn swiss_has_no_font_glyphs_and_font_mode_draws_its_unicode_symbols() {
+    assert_fontless_front_has_no_font_glyphs("swiss");
+}
+
+#[test]
+fn hungarian_has_no_font_glyphs_and_font_mode_draws_its_unicode_symbols() {
+    assert_fontless_front_has_no_font_glyphs("hungarian");
+}
+
+#[test]
+fn hungarian_suits_differ_in_shape_and_letter_and_its_courts_keep_their_labels() {
+    let styles = embedded().styles;
+    let Some(hungarian) = styles.fronts().iter().find(|front| front.id == "hungarian") else {
+        panic!("the hungarian style is not embedded");
+    };
+    assert_eq!(
+        hungarian.suit_symbols(GlyphMode::Unicode),
+        ["♣", "☼", "♥", "♠"]
+    );
+    assert_eq!(
+        hungarian.suit_symbols(GlyphMode::Ascii),
+        ["m", "t", "p", "z"]
+    );
+    assert_eq!(hungarian.suit(Suit::Clubs).name_key, "cards.suit.acorn");
+    assert_eq!(hungarian.suit(Suit::Diamonds).name_key, "cards.suit.bell");
+    assert_eq!(hungarian.suit(Suit::Hearts).name_key, "board.word.hearts");
+    assert_eq!(hungarian.suit(Suit::Spades).name_key, "cards.suit.leaf");
+    assert_eq!(hungarian.rank_label(Rank::Ace), Some("A"));
+    assert_eq!(hungarian.rank_label(Rank::Jack), Some("AL"));
+    assert_eq!(hungarian.rank_label(Rank::Queen), Some("F"));
+    assert_eq!(hungarian.rank_label(Rank::King), Some("K"));
 }
 
 #[test]
