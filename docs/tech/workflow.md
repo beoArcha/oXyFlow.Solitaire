@@ -24,6 +24,7 @@ R-17, T-19, T-21, T-22, T-23). Gates: `architecture.md`, section "Quality gates"
 | `cargo xtask mst fmt [--check]` | formats every `.mst` sheet under `assets/audio/`; `--check` writes nothing, names each unformatted file and fails | authoring |
 | `cargo xtask mst build` | parses and checks every `.mst` sheet, writes sibling `.mid` files and regenerates `assets/audio/manifest.toml` (writes nothing on error; idempotent) | authoring |
 | `cargo xtask mst check` | checks `.mst` formatting, rules (skipping the `LEGACY` sheets that `xtask/src/mst` names), compiled `.mid` bytes, SHA-512 hashes, `assets/audio/manifest.toml` and orphans without writing | static gate of every `check` mode |
+| `cargo xtask mst render <file.mst> [--style <id>]` | renders the sheet in every style (or `--style <id>`) to 16-bit 44100 Hz mono WAV under `target/audio/` and prints per-file and per-section metrics | authoring |
 | `cargo xtask affected --base origin/main` | prints the affected packages (`*` means all) | used by `check --pr` |
 | `cargo xtask report` | prints the last check result as Markdown; paste it into the PR's "Check result" section | run after `check` |
 | `cargo xtask-art locale-diff [<lang>]` | missing, extra and placeholder-mismatched keys against `en-US` | translations |
@@ -39,8 +40,8 @@ changed files the card does not name; only lint errors or an unknown card make i
 `cargo xtask check --quick`. For a change that touches only docs or a small part of the code, `cargo xtask
 check --pr origin/main` is the same gate CI runs (`preflight --ci` runs it after the preflight).
 
-Affected packages (T-22): `crates/audio` selects `oxysol-audio`; `crates/core` selects `oxysol-core`, `oxysol-tui` and `oxysol`;
-`crates/mst` selects `oxysol-mst`; `crates/music` selects `oxysol-music`, `oxysol-audio` and `oxysol`; `crates/tui` selects `oxysol-tui` and `oxysol`;
+Affected packages (T-22): `crates/audio` selects `oxysol-audio` and `xtask`; `crates/core` selects `oxysol-core`, `oxysol-tui` and `oxysol`;
+`crates/mst` selects `oxysol-mst`; `crates/music` selects `oxysol-music`, `oxysol-audio`, `oxysol` and `xtask`; `crates/tui` selects `oxysol-tui` and `oxysol`;
 `src/` and `tests/` select `oxysol`; `xtask/` selects `xtask`; `metadata.toml` selects `xtask` and
 `oxysol`; `assets/audio/` selects `oxysol` and `xtask`. `Cargo.toml`, `Cargo.lock`,
 `rust-toolchain.toml`, `clippy.toml`, `.cargo/`, `.github/`, `locales/` and other paths under

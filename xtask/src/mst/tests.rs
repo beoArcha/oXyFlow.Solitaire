@@ -1,4 +1,7 @@
 mod fixtures;
+mod pieces;
+mod render;
+mod render_errors;
 
 use std::fs;
 use std::path::Path;
