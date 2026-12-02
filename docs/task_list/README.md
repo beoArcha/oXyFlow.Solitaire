@@ -1,7 +1,8 @@
 # oXySol task list (MVP)
 
-Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 are replanned, phases 0 to 3 are done.
-Statuses synced with `main` on 2026-12-01.
+Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 were replanned.
+Phases 0 to 6 are done, phase 7 is in progress.
+Statuses synced with `main` on 2026-12-02.
 Contract behind the cards: `docs/tech/architecture.md`. Decisions: `docs/tech/decisions.md`.
 
 ## Phases
@@ -19,7 +20,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 10 | 49 |
+| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 17 | 42 |
 | 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper | planned | 0 | 7 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 13 |
 
@@ -363,9 +364,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-15 | Synth: a noise source with a simple filter | Medium | — | DONE |
 | P7-16 | Score compiler: several channels, velocity and a dynamics envelope | Medium | — | DONE |
 | P7-17 | Music catalog by genre and a random playlist | Medium | P7-14 | DONE |
-| P7-18 | Settings: a Sound tab with sliders, a typed value and every switch | Medium | P7-14, P7-17 | TODO |
+| P7-18 | Settings: a Sound tab with sliders, a typed value and every switch | Medium | P7-14, P7-17 | DONE |
 | P7-19 | Menu sounds: five new cues per sound style | Small | P7-14, P7-16 | TODO |
-| P7-20 | Win celebrations: seven ids and a random choice | Medium | P7-14 | TODO |
+| P7-20 | Win celebrations: seven ids and a random choice | Medium | P7-14 | DONE |
 | P7-21 | Win screen: the animation, Skip and the win-sound controls | Medium | P7-20, P7-18 (the slider widget) | TODO |
 | P7-22 | Win sounds: seven original pieces | Small | P7-20, P7-15, P7-16 | TODO |
 | P7-23 | Win animations: fireworks, three variants | Small | P7-21 | TODO |
@@ -396,18 +397,18 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-09 | Baseline scenario pack and the viewport runner | Medium | P7-08 | TODO |
 | O-128 | Font builder: reject a DOCTYPE or an entity in a glyph SVG | Small | — | DONE |
 | O-129 | Hardcoded tokens: data-only files and one central `.codacy.yml` | Small | — | DONE |
-| O-130 | xtask tests: one helper for unique temp directories | Small | — | TODO |
+| O-130 | xtask tests: one helper for unique temp directories | Small | — | DONE |
 | O-131 | Player site: dictionaries without a prototype | Small | — | DONE |
 | O-132 | Audit the console and priority `unsafe` blocks; record the Codacy dismissals | Medium | O-131 (only the `data.pages[index]` false positive stays in `landing.js`; O-128 already merged) | TODO |
-| O-133 | Core: deduplicate bounded finish DFS and consolidate core test card helpers | Small | — | TODO |
-| O-134 | Solver: clean `solver/mod.rs` dispatch, share search helpers and split Spider scoring | Small | — | TODO |
+| O-133 | Core: deduplicate bounded finish DFS and consolidate core test card helpers | Small | — | DONE |
+| O-134 | Solver: clean `solver/mod.rs` dispatch, share search helpers and split Spider scoring | Small | — | DONE |
 | O-135 | Solver: promote `WeightedBestFirst` and stratified `Beam` to `solver/search/`; split `scan_column` | Medium | O-134 | TODO |
-| O-136 | Core engine: share pile transfer, hint rule scan and rank-adjacency helpers | Medium | — | TODO |
+| O-136 | Core engine: share pile transfer, hint rule scan and rank-adjacency helpers | Medium | — | DONE |
 | O-137 | Solver: share `Foundations`, `is_safe` and `from_piles` loaders | Medium | O-134, P6-14, P6-15, P7-13 | TODO |
 | O-138 | Solver: const-generic `Columns`, `Talon`, `covers` table and Klondike/Yukon step builders | Medium | O-137, P6-14, P6-15, P6-16, P7-13 | TODO |
 | O-139 | TUI test support: split the file and remove the copy in `headless` | Medium | — | TODO |
 | O-140 | TUI tests: shared scroll-bar test helpers | Small | O-139 | TODO |
-| O-141 | Core tests: shared deal and flow helpers | Small | O-133 | TODO |
+| O-141 | Core tests: shared deal and flow helpers | Small | O-133 | DONE |
 | O-30 | Player site: screenshots, both languages, latest release, build from source | Sonnet | — | DONE |
 
 ### Phase 8 (0.8.x) — Player documentation, Russian cards, Canfield
