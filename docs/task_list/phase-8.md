@@ -6,7 +6,8 @@ Exit criteria:
 
 - P7-02 and P7-03 are DONE, and the micro cards M-30, M-31, M-32 and M-33 are DONE (M-32 covers the card styles);
 - P8-04 and P8-05 are DONE;
-- the layout linter and the MCP wrapper P8-06, P8-07 and P8-08 are DONE (decision T-44).
+- the layout linter and the MCP wrapper P8-06, P8-07 and P8-08 are DONE (decision T-44);
+- the second set of music, P8-09 to P8-12, is DONE (decision T-55).
 
 Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game last.
 
@@ -176,3 +177,43 @@ the game binary never depends on it.
   - `cargo build -p oxysol` and the release build do not build `oxysol-mcp` or pull in its dependencies (shown in the
     PR with `cargo tree -p oxysol`).
 
+## Music: the second set
+
+One PR per piece. The rules, the structure and the acceptance are in `phase-7.md`, section "Every piece"; the format is in
+`docs/tech/mst.md` (P7-38).
+
+### P8-09 — Jazz piece 2
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-02.
+- **Depends on:** P7-51
+- **Files:** `assets/audio/music/jazz_2.mst`, `assets/audio/music/jazz_2.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `jazz`; a title of its own; clearly different from the earlier jazz pieces.
+- **Acceptance:** as "Every piece" in `phase-7.md`.
+
+### P8-10 — Pop piece 2
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-02.
+- **Depends on:** P7-51
+- **Files:** `assets/audio/music/pop_2.mst`, `assets/audio/music/pop_2.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `pop`; a title of its own; clearly different from the earlier pop pieces.
+- **Acceptance:** as "Every piece" in `phase-7.md`.
+
+### P8-11 — Electro piece 2
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-02.
+- **Depends on:** P7-51
+- **Files:** `assets/audio/music/electro_2.mst`, `assets/audio/music/electro_2.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `electro`; a title of its own; clearly different from the earlier electro pieces.
+- **Acceptance:** as "Every piece" in `phase-7.md`.
+
+### P8-12 — Calm piece 2
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-02.
+- **Depends on:** P7-51
+- **Files:** `assets/audio/music/calm_2.mst`, `assets/audio/music/calm_2.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `calm`; a title of its own; clearly different from the earlier calm pieces.
+- **Acceptance:** as "Every piece" in `phase-7.md`.

@@ -122,7 +122,8 @@ impl Player {
 - The callback owns the `Engine`. The UI sends `Copy` commands through a bounded `std::sync::mpsc::sync_channel`.
 - All styles and sequences are preloaded in one `Arc<Library>`, so the callback never locks, allocates or frees. This replaces the mutex, `StyleSwitcher` and `replace_mixer`.
 - The engine has one synth for music, one for win pieces and eight for effects.
-- Music fades out and holds its position while a win piece plays, then returns.
+- Music fades out and holds its position while a win piece plays, then returns. The setting "Quiet music on a win"
+  (on by default) controls this; when it is off, the music plays on.
 
 **Features and gates**
 - Root `audio = ["oxysol-audio/device"]`. Builds without it keep today's `NotBuilt` status.
@@ -155,7 +156,8 @@ length   = 1 2 4 8 16 32, with "." (dotted) or "t" (triplet)
 
 ### Example
 
-`assets/audio/win/drum_roll_1.mst`. Checked with a throwaway prototype: every bar adds up, it lasts 13.91 s and has 180 notes.
+`assets/audio/win/drum_roll_1.mst`. Checked with a throwaway prototype: every bar adds up, it lasts 13.91 s.
+(The prototype still had firework notes in the solo lines; the owner then decided that a solo is one instrument.)
 
 ```text
 mst 1
@@ -167,10 +169,9 @@ time 4/4
 parts lead keys bass drums fireworks
 order intro main_1 main_2 outro
 
-# The solo line: a snare roll that grows into the tune.
+# Two short solo lines, one bar each: a snare roll that grows into the tune.
 section intro
 drums     | p < s:16*16 | s:32*24 f k+c:4 |
-fireworks | R:1 | R:2 r:2 |
 
 section main_1
 lead      | f G5:4 E5:8 G5:8 C6:4. A5:8~ | A5:8 G5:8 F5:8 E5:8 D5:2 |
@@ -189,7 +190,6 @@ fireworks | b:4 R:4 b:4 R:4 | R:2 r:2 |
 # The solo line again, fading out.
 section outro
 drums     | f > s:32*16 s:16*8 | p s:8 s:8 s:4 pp k:2 |
-fireworks | b:2 R:2 | R:1 |
 ```
 
 A cue is four headers, `parts blip` and `blip E5:16 G5:8`.
@@ -209,7 +209,7 @@ Error style: `assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beat
 |---|---|
 | all | Grammar; known roles and tags; unique names; every section used; full bars; equal section lengths; ties match; a hairpin ends at a mark in its own direction; pitched notes C1–C7; at most 14 pitched parts |
 | music | Order is intro chorus verse chorus verse chorus outro (`verse_2` counts as verse); 60–120 s; at least 4 parts sounding in every chorus and verse bar |
-| win | Order is intro main_1 main_2 outro; 8–15 s; only the solo role in intro and outro (`drums` or `brass`, matching the tag); at least 4 parts in every main bar; a `fireworks` part |
+| win | Order is intro main_1 main_2 outro; 8–15 s; only the solo role, without fireworks, in intro and outro (`drums` or `brass`, matching the tag); at least 4 parts in every main bar; a `fireworks` part in the main sections |
 | effect | At most 1 s |
 
 `drums` counts as one instrument; `fireworks` counts as none. A `LEGACY` list exempts the two loops and the placeholder until P7-51.
@@ -261,7 +261,8 @@ sha512 = "<128 hex digits>"
 - Sound style and master.
 - A switch and level for music (`music`), game effects (`board`), win (`win`) and menu effects (`interface`).
 - Four genres, music in the main menu, drum roll and trumpets, and one motion switch.
-- That is 18 rows instead of 21. Per-genre levels, `move` and `notice` stay API-only.
+- "Quiet music on a win", on by default (owner, 2026-12-02).
+- That is 19 rows instead of 21. Per-genre levels, `move` and `notice` stay API-only.
 
 ## Roles and how both styles define them
 
@@ -301,7 +302,7 @@ Starting values are waveform, optional cutoff, attack/decay/sustain/release, gai
 | buzz | refusal cue | 38 | program 2 today | program 2 today |
 | ping | hint cue | 9 | program 0 today | program 3 today |
 
-The example sheet rendered with these values, using today's synth without sweep:
+The example sheet (with those notes) rendered with these values, using today's synth without sweep:
 - Default: −24.0 dB RMS, peak 0.48.
 - Retro: −25.4 dB RMS, peak 0.40.
 - At most 11 voices in both.

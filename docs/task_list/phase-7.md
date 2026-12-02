@@ -874,7 +874,7 @@ Order of work, at most three cards at once:
 - **Depends on:** P7-41
 - **Files:** `Cargo.toml`, `Cargo.lock`, `crates/audio/**`, `xtask/src/affected.rs`, `tests/architecture/main.rs`, `AGENTS.md`, `docs/tech/architecture.md`, `docs/tech/workflow.md`
 - **Scope:** the `oxysol-audio` part of "Architecture" in `docs/tech/sound.md`, except the device. The game does not use it yet.
-- **Acceptance:** tests for tag rules and levels, playlist order by seed, and scenes. Also: a style change keeps piece and position, a win pauses and resumes music, 20 cues never cut a win, and `fill` does not allocate.
+- **Acceptance:** tests for tag rules and levels, playlist order by seed, and scenes. Also: a style change keeps piece and position, a win fades the music out and resumes it, or leaves it playing when that setting is off, 20 cues never cut a win, and `fill` does not allocate.
 
 ### P7-43 — Crate `oxysol-audio`, part 2: device and switch-over
 
@@ -891,8 +891,8 @@ Order of work, at most three cards at once:
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-43
 - **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`, `crates/tui/src/app/celebration_tests.rs`, `src/audio/**`, `locales/*/audio.toml`, `locales/*/common.toml`, `locales/*/settings.toml`, `docs/tech/architecture.md`
-- **Scope:** remove the retro genre and the fireworks family; `CelebrationId` has 4 values. `music_place` keeps its saved values but now means "game only" or "game and main menu". Menu music covers every screen outside the board. "Win animation" goes and "Reduced motion" stays (they would do the same).
-- **Acceptance:** old saves load. A save that allowed only retro or only fireworks gets everything allowed. Every locale fits 100 × 30.
+- **Scope:** remove the retro genre and the fireworks family; `CelebrationId` has 4 values. `music_place` keeps its saved values but now means "game only" or "game and main menu". Menu music covers every screen outside the board. "Win animation" goes and "Reduced motion" stays (they would do the same). New switch "Quiet music on a win", on by default: the music fades out for the win piece and returns after it.
+- **Acceptance:** old saves load, with "Quiet music on a win" on. The new switch works by keyboard and by mouse. A save that allowed only retro or only fireworks gets everything allowed. Every locale fits 100 × 30.
 
 ### P7-45 — Hear and measure a sheet: `mst render`, piece tests, author guide
 
@@ -910,8 +910,10 @@ other seven start.
 
 - **Music structure:** intro, chorus, verse, chorus, verse, chorus, outro; 60-120 s; at least 4 instruments at once in
   every chorus and verse.
-- **Win structure:** solo intro, two main lines one after the other, solo outro; 8-15 s; only the solo instrument (with
-  fireworks) in the intro and outro, at least 4 instruments and fireworks in the main lines. It starts and ends quietly.
+- **Win structure:** the solo instrument alone plays two short lines, then the rest joins for two main lines one after the
+  other (at least 4 instruments and fireworks), and the solo instrument alone closes. 8-15 s, quiet start and end.
+- **Sets:** a set is four in-game pieces, one per genre. This phase writes the first set, phase 8 the second (P8-09 to
+  P8-12) and phase 9 the third and fourth (P9-08 to P9-15).
 - **Original music**, no quotation of an existing tune. Titles are working titles until the owner accepts them.
 - **Acceptance (each):** `cargo xtask check --quick` and the piece tests pass; the PR attaches WAV files in both styles
   and states the size change.

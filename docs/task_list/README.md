@@ -21,8 +21,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 17 | 52 |
-| 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper | planned | 0 | 7 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 13 |
+| 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper | planned | 0 | 11 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 21 |
 
 ## Roles
 
@@ -95,9 +95,9 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    "Moved from phase 6"): O-116 → O-117; O-120 → O-121; P6-14 → P6-16 → P7-13, with P6-13, P6-15 and P6-17;
    P6-11 → O-115 → O-119; P6-10. Sound (phase-7.md, "Order of work"): P7-35, P7-36 → … → P7-45, the pilots P7-25 and P7-47, then the other pieces, P7-21, P7-19, P7-23, P7-24 and P7-51; code quality: O-128, O-129, O-130 … O-141, with O-133 … O-136 before the solver cards and O-137, O-138 after them.
 8. Phase 8 (0.8): P7-02 and P7-03 (Small) with the micro cards M-30…M-33 alongside; P8-04 (Small) → P8-05 (Medium, after its DRAFT is
-   final); the layout linter P8-06 (Medium) → P8-07 (Small), and the MCP wrapper P8-08 (Medium). **Milestone: 0.8.**
+   final); the layout linter P8-06 (Medium) → P8-07 (Small), and the MCP wrapper P8-08 (Medium). The second music set P8-09 to P8-12 runs alongside. **Milestone: 0.8.**
 9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-03 (Small) and P9-04 (Medium) → U-03 (User) →
-   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
+   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 alongside → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
 
 Micro tasks run alongside; `micro.md` lists what each one waits for. Fifteen of them need only P0-01.
@@ -441,6 +441,10 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-06 | Layout linter: frame trace and the six rules | Medium | P6-09 | TODO |
 | P8-07 | Layout linter: `--dev-strict` gate | Small | P8-06, P7-08 | TODO |
 | P8-08 | Thin MCP wrapper over `--dev-bridge` | Medium | P8-06, P7-07 | TODO |
+| P8-09 | Jazz piece 2 | Medium | P7-51 | TODO |
+| P8-10 | Pop piece 2 | Medium | P7-51 | TODO |
+| P8-11 | Electro piece 2 | Medium | P7-51 | TODO |
+| P8-12 | Calm piece 2 | Medium | P7-51 | TODO |
 
 ### Phase 9 (0.9.x) — Final tests and the stable release
 
@@ -455,6 +459,14 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-05 | Card style: Portuguese suits (Unicode) | Small | P8-04 | TODO |
 | P9-06 | Game: La Belle Lucie | Medium | P8-05 | DRAFT |
 | P9-07 | New themes | Small | P3-36 | DRAFT |
+| P9-08 | Jazz piece 3 | Medium | P8-09 to P8-12 | TODO |
+| P9-09 | Pop piece 3 | Medium | P8-09 to P8-12 | TODO |
+| P9-10 | Electro piece 3 | Medium | P8-09 to P8-12 | TODO |
+| P9-11 | Calm piece 3 | Medium | P8-09 to P8-12 | TODO |
+| P9-12 | Jazz piece 4 | Medium | P8-09 to P8-12 | TODO |
+| P9-13 | Pop piece 4 | Medium | P8-09 to P8-12 | TODO |
+| P9-14 | Electro piece 4 | Medium | P8-09 to P8-12 | TODO |
+| P9-15 | Calm piece 4 | Medium | P8-09 to P8-12 | TODO |
 | P8-01 | Fixes and visual polish | Medium | U-03 | TODO |
 | P8-02 | Final review | Medium | P8-01 | TODO |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |
