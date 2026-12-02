@@ -139,7 +139,7 @@ fn active_blocked_and_unavailable_are_distinct_without_color_and_aligned() {
     let unavailable = line(Field::SoundStyle, &sound_off, false, &styles, facts, None);
 
     assert!(active.ends_with("  On"), "{active}");
-    assert!(blocked.ends_with(" (Default)"), "{blocked}");
+    assert!(blocked.ends_with(" (Soft)"), "{blocked}");
     assert!(unavailable.ends_with(" (unavailable)"), "{unavailable}");
     assert!(!unavailable.ends_with("))"), "{unavailable}");
     assert!(!blocked.contains("unavailable"), "{blocked}");

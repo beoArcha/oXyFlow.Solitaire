@@ -40,10 +40,10 @@ Cada acción funciona con el teclado y con el ratón. Haz clic en una carta para
 
 Los ajustes tienen cinco pestañas:
 
-- **Populares** se abre primero y reúne los ajustes que más se cambian: idioma, tema, baja visión, tamaño de cartas, estilo de anverso, volumen, música y autoterminar.
-- **Cartas** contiene todo lo relativo a las cartas: estilos de anverso y reverso, color de los anversos, baraja de cuatro colores, dorso, tamaño de cartas, la mesa, el aura y las marcas de destino.
-- **Pantalla** contiene todo lo relativo a la ventana: idioma, baja visión, tema, visión del color, tamaño de la interfaz, símbolos, colores, pantalla completa y tamaño de ventana, la fuente de la consola, el tipo y tamaño de letra y la prioridad del proceso.
-- **Sonido** contiene el estilo de sonido, el volumen general, un interruptor y un nivel para la música y los sonidos de juego, victoria y menú, los géneros musicales, dónde suena la música y las celebraciones de victoria.
+- **Populares** se abre primero y reúne los ajustes que más se cambian: idioma, tema, baja visión, tamaño de cartas, diseño de las caras, sonido, música y autoterminar.
+- **Cartas** contiene todo lo relativo a las cartas: estilos de anverso y reverso, color de las caras, baraja de cuatro colores, color de los reversos, tamaño de cartas, la mesa, el alcance del aura y las marcas de destino.
+- **Pantalla** contiene todo lo relativo a la ventana: idioma, baja visión, tema, visión del color, tamaño de la interfaz, símbolos, profundidad de color, pantalla completa y tamaño de ventana, la fuente oXySol, el tipo de letra y su tamaño y la prioridad del proceso.
+- **Sonido** contiene el timbre, el sonido general, un interruptor y un nivel para la música y los sonidos de juego, victoria y menú, los géneros musicales, dónde suena la música y las celebraciones de victoria.
 - **Juego** contiene las ayudas: los paneles de guía y de jugadas, autoterminar, jugadas rápidas, las cinco reglas de juego y borrar el historial.
 
 Una vista previa junto a la lista muestra un cambio antes de que lo conserves en Populares, Cartas y Pantalla. Sonido y Juego no tienen vista previa y centran su lista.
@@ -51,8 +51,8 @@ Una vista previa junto a la lista muestra un cambio antes de que lo conserves en
 ## Cartas y mesa
 
 - **Siete estilos de caras**: Internacional, Francés, Alemán, Italiano, Español, Suizo y Húngaro, cada uno con sus propios signos de palo o letras de figuras.
-- **Dos estilos de reverso** (Celosía y Ornamento) y colores de reverso del tema, Monokai o Dracula.
-- **Tono de la cara de la carta**: el del propio tema, blanco, marfil, gris claro u oscuro.
+- **Dos estilos de reverso** (Celosía y Ornamento) y el color de reverso del tema, Monokai o Dracula.
+- **Color de las caras**: el del propio tema, blanco, marfil, gris claro u oscuro.
 - **Mesa**: el color del tema, fieltro verde, azul, rojo, gris, marrón o negro, y la textura lisa, de fieltro o rayada.
 - **Tamaño de cartas**: haz las cartas más grandes con `]` y más pequeñas con `[`; `0` vuelve al tamaño automático que cabe en la ventana. Las columnas largas se juntan para que su última carta siempre se vea entera, y las cartas solo se reducen cuando juntarlas no basta.
 

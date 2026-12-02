@@ -69,7 +69,7 @@ fn choosing_retro_in_settings_reaches_the_audio_output() {
 #[test]
 fn the_sound_style_row_shows_the_style_name() {
     let base = Settings::default();
-    assert_eq!(value(Field::SoundStyle, &base), "Default");
+    assert_eq!(value(Field::SoundStyle, &base), "Soft");
     let retro = Settings {
         sound_style: "retro".to_owned(),
         ..Settings::default()

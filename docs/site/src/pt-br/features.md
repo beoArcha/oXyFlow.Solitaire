@@ -40,10 +40,10 @@ Cada ação funciona com o teclado e com o mouse. Clique em uma carta para pegá
 
 As configurações têm cinco abas:
 
-- **Populares** abre primeiro e reúne as configurações mais alteradas: idioma, tema, baixa visão, tamanho das cartas, estilo da face, volume, música e conclusão automática.
-- **Cartas** reúne tudo sobre as cartas: estilos de face e verso, cor das faces, baralho de quatro cores, verso, tamanho das cartas, a mesa, a aura e as marcas de destino.
-- **Tela** reúne tudo sobre a janela: idioma, baixa visão, tema, visão de cores, tamanho da interface, símbolos, cores, tela cheia e tamanho da janela, a fonte do console, a fonte e seu tamanho e a prioridade do processo.
-- **Som** reúne o estilo de som, o volume geral, um interruptor e um nível para a música e os sons de jogo, vitória e menu, os gêneros musicais, onde a música toca e as celebrações de vitória.
+- **Populares** abre primeiro e reúne as configurações mais alteradas: idioma, tema, baixa visão, tamanho das cartas, desenho das faces, som, música e conclusão automática.
+- **Cartas** reúne tudo sobre as cartas: estilos de face e verso, cor das faces, baralho de quatro cores, cor dos versos, tamanho das cartas, a mesa, o alcance da aura e as marcas de destino.
+- **Tela** reúne tudo sobre a janela: idioma, baixa visão, tema, visão de cores, tamanho da interface, símbolos, profundidade de cor, tela cheia e tamanho da janela, a fonte oXySol, a fonte e seu tamanho e a prioridade do processo.
+- **Som** reúne o timbre, o som geral, um interruptor e um nível para a música e os sons de jogo, vitória e menu, os gêneros musicais, onde a música toca e as celebrações de vitória.
 - **Jogabilidade** reúne as ajudas: os painéis guia e de movimentos, conclusão automática, jogadas rápidas, as cinco regras de jogo e a limpeza do histórico.
 
 Uma prévia ao lado da lista mostra uma mudança antes de você mantê-la em Populares, Cartas e Tela. Som e Jogabilidade não têm prévia e centralizam sua lista.
@@ -51,8 +51,8 @@ Uma prévia ao lado da lista mostra uma mudança antes de você mantê-la em Pop
 ## Cartas e mesa
 
 - **Sete estilos de faces**: Internacional, Francês, Alemão, Italiano, Espanhol, Suíço e Húngaro, cada um com seus próprios símbolos de naipe ou letras das figuras.
-- **Dois estilos de verso** (Treliça e Ornamento) e cores de verso vindas do tema, Monokai ou Dracula.
-- **Tom do fundo da carta**: o do tema, branco, marfim, cinza claro ou escuro.
+- **Dois estilos de verso** (Treliça e Ornamento) e a cor de verso vinda do tema, Monokai ou Dracula.
+- **Cor das faces**: o do tema, branco, marfim, cinza claro ou escuro.
 - **Mesa**: a cor do tema, feltro verde, azul, vermelho, cinza, marrom ou preto, e a superfície lisa, de feltro ou pautada.
 - **Tamanho das cartas**: aumente as cartas com `]` e diminua com `[`; `0` volta ao tamanho automático que cabe na janela. Colunas longas se aproximam para que a última carta fique sempre totalmente visível, e as cartas só diminuem quando aproximar a coluna não basta.
 

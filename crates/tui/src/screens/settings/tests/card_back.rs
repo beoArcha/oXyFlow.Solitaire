@@ -25,7 +25,7 @@ fn card_backs_cycle_both_ways() {
     assert!(value(Field::CardBack, &base) == "Theme");
     assert!(value(Field::CardBack, &monokai) == "Monokai");
     assert!(value(Field::CardBack, &dracula) == "Dracula");
-    assert!(row(Field::CardBack, &base, true).starts_with("Card back"));
+    assert!(row(Field::CardBack, &base, true).starts_with("Back color"));
     assert!(Tab::Cards.fields().contains(&Field::CardBack));
 }
 
@@ -44,7 +44,7 @@ fn card_back_names_in_polish() {
         ..base.clone()
     };
     assert!(value(Field::CardBack, &dracula) == "Dracula");
-    assert_eq!(t("settings.row.card_back"), "Rewers kart");
+    assert_eq!(t("settings.row.card_back"), "Kolor rewersów");
     set_locale(Locale::EnUs);
 }
 
@@ -54,5 +54,5 @@ fn a_card_back_change_is_shown_at_once() {
     focus_in_tab(&mut h, Tab::Cards, Field::CardBack);
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().card_back, CardBack::Monokai);
-    assert!(bare(&line_of(&mut h, "Card back")).contains("Monokai"));
+    assert!(bare(&line_of(&mut h, "Back color")).contains("Monokai"));
 }

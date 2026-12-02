@@ -159,7 +159,7 @@ fn popular_aliases_and_canonical_rows_sync_both_ways() {
         h.resize(130, 40);
 
         focus_in_tab(&mut h, Tab::Popular, field);
-        let label = t(field.label_key()).into_owned();
+        let label = format!("{} .", t(field.label_key()));
         let initial_line = bare(&line_of(&mut h, &label)).trim_start().to_owned();
         let (forward, back) = if field.is_sound_row() {
             (KeyCode::Enter, KeyCode::Enter)

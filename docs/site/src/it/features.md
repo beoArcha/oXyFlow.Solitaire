@@ -40,10 +40,10 @@ Ogni azione funziona con la tastiera e con il mouse. Clicca una carta per prende
 
 Le impostazioni hanno cinque schede:
 
-- **Popolari** si apre per prima e raccoglie le impostazioni cambiate più spesso: lingua, tema, ipovisione, dimensione delle carte, stile delle facce, volume, musica e completamento automatico.
-- **Carte** contiene tutto ciò che riguarda le carte: stili di facce e dorsi, colore delle facce, mazzo a quattro colori, dorso, dimensione delle carte, il tavolo, l'aura e gli indicatori di destinazione.
-- **Schermo** contiene tutto ciò che riguarda la finestra: lingua, ipovisione, tema, visione dei colori, dimensione dell'interfaccia, simboli, colori, schermo intero e dimensione della finestra, il carattere della console, il carattere e la sua dimensione e la priorità del processo.
-- **Audio** contiene lo stile del suono, il volume generale, un interruttore e un livello per la musica e i suoni di gioco, vittoria e menu, i generi musicali, dove suona la musica e le celebrazioni di vittoria.
+- **Popolari** si apre per prima e raccoglie le impostazioni cambiate più spesso: lingua, tema, ipovisione, dimensione delle carte, disegno delle facce, audio, musica e completamento automatico.
+- **Carte** contiene tutto ciò che riguarda le carte: stili di facce e dorsi, colore delle facce, mazzo a quattro colori, colore dei dorsi, dimensione delle carte, il tavolo, l'ambito dell'aura e gli indicatori di destinazione.
+- **Schermo** contiene tutto ciò che riguarda la finestra: lingua, ipovisione, tema, visione dei colori, dimensione dell'interfaccia, simboli, profondità colore, schermo intero e dimensione della finestra, il carattere oXySol, il carattere e la sua dimensione e la priorità del processo.
+- **Audio** contiene il timbro, l'audio generale, un interruttore e un livello per la musica e i suoni di gioco, vittoria e menu, i generi musicali, dove suona la musica e le celebrazioni di vittoria.
 - **Gioco** contiene gli aiuti: i pannelli guida e mosse, completamento automatico, mosse rapide, le cinque regole di gioco e la cancellazione della cronologia.
 
 Un'anteprima accanto all'elenco mostra una modifica prima che tu la confermi su Popolari, Carte e Schermo. Audio e Gioco non hanno anteprima e centrano il loro elenco.
@@ -51,8 +51,8 @@ Un'anteprima accanto all'elenco mostra una modifica prima che tu la confermi su 
 ## Carte e tavolo
 
 - **Sette stili di facce**: Internazionale, Francese, Tedesco, Italiano, Spagnolo, Svizzero e Ungherese, ognuno con i propri segni di seme o lettere delle figure.
-- **Due stili di dorso** (Reticolo e Ornamento) e colori di dorso dal tema, Monokai o Dracula.
-- **Tinta del fondo delle carte**: quella del tema, bianco, avorio, grigio chiaro o scuro.
+- **Due stili di dorso** (Reticolo e Ornamento) e il colore dei dorsi dal tema, Monokai o Dracula.
+- **Colore delle facce**: quella del tema, bianco, avorio, grigio chiaro o scuro.
 - **Tavolo**: il colore del tema, feltro verde, blu, rosso, grigio, marrone o nero, e la superficie liscia, di feltro o rigata.
 - **Dimensione delle carte**: ingrandisci le carte con `]` e rimpicciolisci con `[`; `0` torna alla dimensione automatica che sta nella finestra. Le colonne lunghe si stringono perché la loro ultima carta resti sempre completamente visibile, e le carte si riducono solo quando stringere non basta.
 

@@ -183,7 +183,7 @@ fn the_focused_row_is_marked_without_color_and_explained() {
     let mut h = game();
     open(&mut h);
     let lines = h.lines();
-    let aura = lines.iter().find(|line| line.contains("Aura ."));
+    let aura = lines.iter().find(|line| line.contains("Aura scope ."));
     assert!(aura.is_some_and(|line| line.contains('►')), "{lines:?}");
     assert!(h.text().contains(&t(Aid::Aura.description_key())[..20]));
     h.press(KeyCode::Down);

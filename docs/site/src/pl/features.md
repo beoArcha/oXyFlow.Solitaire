@@ -40,10 +40,10 @@ Każda czynność działa klawiaturą i myszą. Kliknij kartę, żeby ją podnie
 
 Ustawienia mają pięć zakładek:
 
-- **Popularne** otwiera się pierwsza i zbiera ustawienia zmieniane najczęściej: język, motyw, tryb słabowidzący, rozmiar kart, styl awersów, głośność, muzykę i automatyczne kończenie.
-- **Karty** zawiera wszystko, co dotyczy kart: style awersów i rewersów, kolor awersów, talię czterokolorową, rewers kart, rozmiar kart, stół, aurę i znaczniki celów.
-- **Ekran** zawiera wszystko, co dotyczy okna: język, tryb słabowidzący, motyw, widzenie barw, rozmiar interfejsu, symbole, kolory, pełny ekran i rozmiar okna, czcionkę konsoli, krój i rozmiar czcionki oraz priorytet procesu.
-- **Dźwięk** zawiera styl dźwięku, głośność ogólną, osobny przełącznik i poziom dla muzyki oraz dźwięków gry, wygranej i menu, gatunki muzyki, miejsce jej odtwarzania i rodzaje świętowania wygranej.
+- **Popularne** otwiera się pierwsza i zbiera ustawienia zmieniane najczęściej: język, motyw, tryb słabowidzący, rozmiar kart, styl awersów, dźwięk, muzykę i automatyczne kończenie.
+- **Karty** zawiera wszystko, co dotyczy kart: style awersów i rewersów, kolor awersów, talię czterokolorową, kolor rewersów, rozmiar kart, stół, zakres aury i znaczniki celów.
+- **Ekran** zawiera wszystko, co dotyczy okna: język, tryb słabowidzący, motyw, widzenie barw, rozmiar interfejsu, symbole, liczbę kolorów, pełny ekran i rozmiar okna, czcionkę oXySol, krój i rozmiar czcionki oraz priorytet procesu.
+- **Dźwięk** zawiera brzmienie, dźwięk ogólny, osobny przełącznik i poziom dla muzyki oraz dźwięków gry, wygranej i menu, gatunki muzyki, miejsce jej odtwarzania i rodzaje świętowania wygranej.
 - **Rozgrywka** zawiera pomoce: panele przewodnika i możliwych ruchów, automatyczne kończenie, szybkie ruchy, pięć reguł gier i czyszczenie historii.
 
 Podgląd obok listy pokazuje zmianę, zanim ją zachowasz, na zakładkach Popularne, Karty i Ekran. Dźwięk i Rozgrywka nie mają podglądu, a ich lista jest wyśrodkowana.
@@ -51,8 +51,8 @@ Podgląd obok listy pokazuje zmianę, zanim ją zachowasz, na zakładkach Popula
 ## Karty i stół
 
 - **Siedem stylów awersów**: Międzynarodowy, Francuski, Niemiecki, Włoski, Hiszpański, Szwajcarski i Węgierski, każdy z własnymi znakami kolorów albo oznaczeniami figur.
-- **Dwa style rewersów** (Kratka i Ornament) oraz kolory rewersów z motywu, Monokai lub Dracula.
-- **Odcień tła karty**: z motywu, biały, kremowy, jasnoszary albo ciemny.
+- **Dwa style rewersów** (Kratka i Ornament) oraz kolor rewersów z motywu, Monokai lub Dracula.
+- **Kolor awersów**: z motywu, biały, kremowy, jasnoszary albo ciemny.
 - **Stół**: kolor motywu, zielony filc, niebieski, czerwony, szary, brązowy lub czarny, oraz powierzchnia gładka, filcowa albo liniowana.
 - **Rozmiar kart**: powiększaj karty klawiszem `]`, a pomniejszaj klawiszem `[`; `0` przywraca automatyczny rozmiar, który mieści się w oknie. Długie kolumny się zbliżają, żeby ich ostatnia karta była zawsze w całości widoczna, a karty zmniejszają się tylko wtedy, gdy samo zbliżanie nie wystarcza.
 

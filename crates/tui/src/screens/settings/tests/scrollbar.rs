@@ -237,7 +237,7 @@ fn track_click_pages_and_thumb_drag_scrolls_in_unicode_and_ascii() {
             Tab::Sound,
         );
         let x = bar_x(&h.lines_without_pane(), (thumb, groove)).expect("bar drawn");
-        let first_label = t(Tab::Sound.fields()[0].label_key()).into_owned();
+        let first_label = format!("{} .", t(Tab::Sound.fields()[0].label_key()));
         let last_label = t(Tab::Sound
             .fields()
             .last()

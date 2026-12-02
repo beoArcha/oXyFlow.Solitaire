@@ -215,7 +215,7 @@ title = "Schnelloptionen"
 note = "Diese Einstellungen wirken sich sofort auf dieses Spiel aus."
 save = "Als Standard speichern"
 footer = "{up}/{down}: wählen   {left}/{right}: ändern   {select}: umschalten"
-sound = "Ton"
+sound = "Klang"
 sound_desc = "Gesamter Spielton: Eingabe schaltet um, Links/Rechts 5%. Sofort für jedes Spiel gespeichert."
 music_desc = "Hintergrundmusik: Eingabe schaltet um, Links/Rechts 5%. Sofort für jedes Spiel gespeichert."
 
