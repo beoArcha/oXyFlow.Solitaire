@@ -1,0 +1,17 @@
+[package]
+name = "oxysol-mst"
+description = "Music sheet text (.mst) parser and MIDI compiler for oXySol"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+midly.workspace = true
+oxysol-music.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

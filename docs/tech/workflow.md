@@ -37,7 +37,7 @@ changed files the card does not name; only lint errors or an unknown card make i
 check --pr origin/main` is the same gate CI runs (`preflight --ci` runs it after the preflight).
 
 Affected packages (T-22): `crates/core` selects `oxysol-core`, `oxysol-tui` and `oxysol`;
-`crates/music` selects `oxysol-music` and `oxysol`; `crates/tui` selects `oxysol-tui` and `oxysol`;
+`crates/mst` selects `oxysol-mst`; `crates/music` selects `oxysol-music` and `oxysol`; `crates/tui` selects `oxysol-tui` and `oxysol`;
 `src/` and `tests/` select `oxysol`; `xtask/` selects `xtask`; `metadata.toml` selects `xtask` and
 `oxysol`; `assets/audio/` selects `oxysol` and `xtask`. `Cargo.toml`, `Cargo.lock`,
 `rust-toolchain.toml`, `clippy.toml`, `.cargo/`, `.github/`, `locales/` and other paths under

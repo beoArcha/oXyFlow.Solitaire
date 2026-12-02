@@ -1,0 +1,170 @@
+# The `.mst` music sheet format, version 1
+
+`.mst` (music sheet text) is the text score format for oXySol music pieces, win celebrations and sound-effect cues.
+The `oxysol-mst` crate (`crates/mst`) parses `.mst` text and compiles it to Standard MIDI Files without file, terminal, clock or network access.
+
+**Versioning:** the format starts with `mst 1`. The version number changes only when an existing sheet would sound different. Unknown versions are rejected.
+
+## Grammar
+
+```text
+file     = "mst 1" header+ section+          one statement per line; "#" starts a full-line comment
+header   = title "<text>" | kind music|win|effect | tags <tag>+ | tempo <20..300> | time <n>/<d>
+         | parts <part>+ | order <section>+
+section  = "section" <name>, then lines      <part> | bar | bar |
+bar      = items filling exactly one `time`, or "%" (repeat the previous bar)
+item     = <target>:<length>[~][*<count>][@<1..127>] | R:<length> | pp p mp mf f ff | < | >
+target   = C4, F#3, Bb2, chords C4+E4+G4; in drums: k s t h c; in fireworks: r b; joined with +
+length   = 1 2 4 8 16 32, with "." (dotted) or "t" (triplet)
+```
+
+## Meaning and parser rules
+
+### Lexical structure
+
+- Statements are separated by newlines (`\n` or `\r\n`). Blank lines are ignored.
+- `#` as the first non-whitespace character of a line starts a full-line comment. Inline `#` comments after tokens are not supported.
+- Columns in diagnostics are 1-based Unicode character counts.
+
+### Headers
+
+- `mst 1` must be the first non-comment statement.
+- Headers may appear in any order before the body (sections or free-sheet part lines). Each header may appear at most once.
+- **Required headers:** `title`, `kind`, `tags`, `tempo` and `parts` are always required.
+  - `title "<text>"`: double-quoted title string on one line (no escape sequences).
+  - `kind`: one of `music`, `win`, `effect`.
+  - `tags <tag>+`: one or more non-empty identifier tags (`[A-Za-z0-9_-]+`).
+  - `tempo <bpm>`: integer from `20` to `300`.
+  - `parts <part>+`: one or more unique part names. Each part name is `<role>` or `<role>_<n>` (`n >= 1`, no leading zeros) for one of the 14 `oxysol_music::Role` names (`lead`, `answer`, `brass`, `keys`, `pad`, `bass`, `pluck`, `bell`, `drums`, `fireworks`, `tick`, `blip`, `buzz`, `ping`). At most **14 pitched parts** may be declared (`drums` and `fireworks` are unpitched).
+- **Time signature and order (`time` and `order`):**
+  - `time <n>/<d>`: `n >= 1` (`1..=255`) and `d` is a power of two in `1..=32` (`1, 2, 4, 8, 16, 32`).
+  - `order <section>+`: one or more section names, at most 256 entries; every name must match a `section <name>` in the sheet.
+  - `music` and `win` sheets require both `time` and `order`.
+  - `effect` sheets may either include both `time` and `order` (a timed sheet with `section`s and bars) or omit both (a free sheet).
+
+### Free sheets (`effect` without `time`)
+
+- An `effect` sheet without `time` has no `order`, no `section` headers, no `|` bar lines and no `%` repeats.
+- The body consists of one or more part lines `<part> <item>+`.
+- Repeating a part name on another line continues that part.
+
+### Sections, bars and `%`
+
+- In a timed sheet, each `section <name>` has a unique identifier name and one or more part lines `<part> | bar | bar |`.
+- Repeating a part name in the same section continues that part across lines; dynamics, hairpins and ties carry across lines within the same section.
+- Every bar must contain items whose durations sum to exact `time` (`n * (1920 / d)` ticks at 480 ticks per quarter note), or a single `%`.
+- `%` repeats the items of the previous bar of the same part in the same section. `%` cannot be the first bar of a section.
+- All parts present in a section must have the same number of bars (**equal section lengths**).
+- A part missing from a section rests for that section's duration.
+
+### Items, targets and lengths
+
+- **Lengths** (exact integer ticks at 480 ticks per quarter note):
+  - Base: `1` = 1920, `2` = 960, `4` = 480, `8` = 240, `16` = 120, `32` = 60.
+  - `.` (dotted): `base + base / 2`.
+  - `t` (triplet): `(base * 2) / 3`.
+- **Targets** (case-sensitive):
+  - Pitched parts: `<A..=G>[#|b]<octave>`, joined with `+` for chords, in MIDI pitch range `0..=127` (`C-1` to `G9`).
+  - `drums`: `k` (kick, 36), `s` (snare, 38), `t` (tom, 45), `h` (hat, 42), `c` (cymbal, 49), joined with `+`.
+  - `fireworks`: `r` (rocket, 72), `b` (burst, 55), joined with `+`.
+  - Rest: `R:<length>` (uppercase `R`; no `~`, `*` or `@`).
+- **Modifiers** on `<target>:<length>`: optional `~` (tie), optional `*<count>` (`1..=256`), optional `@<1..127>` (explicit MIDI velocity), in that order.
+- **Ties (`~`):** ties a note or chord to the immediately following note or chord of the same MIDI pitch set within the same section (including across a bar line). Cannot tie into a rest or across a section boundary.
+- **Dynamics and hairpins:**
+  - Velocities: `pp` = 16, `p` = 32, `mp` = 48, `mf` = 64, `f` = 96, `ff` = 127.
+  - Every section (and free sheet) begins at `f` (96).
+  - `<` (crescendo) and `>` (diminuendo) change velocity linearly across the `n` attacked notes/chords until the next dynamic mark: `start + (target - start) * i / (n - 1)` for `n > 1`, or `target` for `n == 1` (tied continuations do not step the hairpin; explicit `@<vel>` overrides a note's velocity without breaking the span).
+  - A hairpin must contain at least one note/chord, cannot nest, must end at a dynamic mark in its own direction (`target > start` for `<`, `target < start` for `>`), and must close before the end of the section.
+- **Untrusted-input bounds:** repeat count `*<count>` is at most `256`, `order` has at most `256` entries, a section is at most `1_000_000` ticks, and a compiled sheet is at most `10_000_000` ticks.
+
+## Example
+
+`assets/audio/win/drum_roll_1.mst` (every bar adds up; total length is 13.91 s at 138 BPM):
+
+```text
+mst 1
+title "Full Table"
+kind win
+tags drums
+tempo 138
+time 4/4
+parts lead keys bass drums fireworks
+order intro main_1 main_2 outro
+
+# Two short solo lines, one bar each: a snare roll that grows into the tune.
+section intro
+drums     | p < s:16*16 | s:32*24 f k+c:4 |
+
+section main_1
+lead      | f G5:4 E5:8 G5:8 C6:4. A5:8~ | A5:8 G5:8 F5:8 E5:8 D5:2 |
+keys      | mf C4+E4+G4:4 R:4 C4+E4+G4:4 R:4 | F4+A4+C5:4 R:4 G4+B4+D5:4 R:4 |
+bass      | mf C3:4 G2:4 C3:4 E3:4 | F2:4 A2:4 G2:4 B2:4 |
+drums     | mf k+h:8 h:8 s+h:8 h:8 k+h:8 h:8 s+h:8 h:8 | % |
+fireworks | b:4 R:2. | R:2 r:2 |
+
+section main_2
+lead      | f A5:4 F5:8 A5:8 C6:4. B5:8 | C6:4t B5:8t A5:4t B5:8t C6:2 |
+keys      | mf F4+A4+C5:4 R:4 F4+A4+C5:4 R:4 | G4+B4+D5:4 R:4 C4+E4+G4:2 |
+bass      | mf F2:4 C3:4 F2:4 A2:4 | G2:4 B2:4 C3:2 |
+drums     | mf k+h:8 h:8 s+h:8 h:8 k+h:8 h:8 s+h:8 h:8 | k+h:8 h:8 s+h:8 s:8 k+c:4 R:4 |
+fireworks | b:4 R:4 b:4 R:4 | R:2 r:2 |
+
+# The solo line again, fading out.
+section outro
+drums     | f > s:32*16 s:16*8 | p s:8 s:8 s:4 pp k:2 |
+```
+
+A free cue without `time`:
+
+```text
+mst 1
+title "Blip"
+kind effect
+tags interface notice
+tempo 120
+parts blip
+blip E5:16 G5:8
+```
+
+Error style (`<path>` prepended by the caller):
+
+```text
+assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4
+```
+
+## MIDI output
+
+- Standard MIDI File **format 1** (`Format::Parallel`), **480 ticks per quarter note**.
+- **Track 0 (conductor):** `TrackName` (title), `Tempo` (`60_000_000 / tempo`), `TimeSignature` (when `time` is present; 24 MIDI clocks per click, 8 thirty-seconds per quarter), `Marker` events for each section in `order` at its start tick, and `EndOfTrack` at the total tick length.
+- **Part tracks (one per entry in `parts`, in declaration order):**
+  - `TrackName` (part name).
+  - Pitched roles get distinct MIDI channels `0..=8, 10..=14` and a `ProgramChange` at tick 0 with `Role::gm_program()`.
+  - `drums` and `fireworks` emit on MIDI channel 10 (0-based channel `9`) with GM keys (`Hit::gm_key()`), no `ProgramChange`.
+  - `NoteOn` and `NoteOff` (velocity 0) events in integer ticks, followed by `EndOfTrack` at the sheet's total tick length.
+- Compiling the same `Sheet` is deterministic and produces identical bytes.
+
+## Formatter (P7-39)
+
+- Fixed header order, one blank line before a section, single spaces, part names padded to the longest.
+- A line holds at most 100 columns and breaks only at a bar line; a continuation repeats the part name.
+- Comments keep their place. LF endings, one final newline.
+- Formatting twice changes nothing, and it never changes the compiled bytes.
+
+## Checker rules (P7-39)
+
+| Applies to | Rule |
+|---|---|
+| all | Grammar; known roles and tags; unique names; every section used; full bars; equal section lengths; ties match; a hairpin ends at a mark in its own direction; pitched notes C1–C7; at most 14 pitched parts |
+| music | Order is `intro chorus verse chorus verse chorus outro` (`verse_2` counts as `verse`); 60–120 s; at least 4 parts sounding in every `chorus` and `verse` bar |
+| win | Order is `intro main_1 main_2 outro`; 8–15 s; only the solo role, without fireworks, in `intro` and `outro` (`drums` or `brass`, matching the tag); at least 4 parts in every `main` bar; a `fireworks` part in the `main` sections |
+| effect | At most 1 s |
+
+`drums` counts as one instrument; `fireworks` counts as none. A `LEGACY` list exempts the two loops and the placeholder until P7-51.
+
+### Tags (P7-39)
+
+| Kind (also an automatic tag) | Exactly one of | Further tags |
+|---|---|---|
+| `music` | `in-game`, `main-menu` | `in-game` needs one genre: `jazz`, `pop`, `electro`, `calm` |
+| `win` | `drums`, `trumpets` | — |
+| `effect` | `board`, `interface` | `move`, `notice` |

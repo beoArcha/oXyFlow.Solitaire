@@ -1405,6 +1405,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxysol-mst"
+version = "0.6.0"
+dependencies = [
+ "midly",
+ "oxysol-music",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "oxysol-music"
 version = "0.6.0"
 dependencies = [
