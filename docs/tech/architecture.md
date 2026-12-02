@@ -330,7 +330,7 @@ pub enum MusicGenre { Jazz, Pop, Electro, Calm, Retro }                        /
 pub struct MusicGenres { pub jazz: bool, pub pop: bool, pub electro: bool, pub calm: bool, pub retro: bool }
 pub enum MusicPlace { InGameOnly, Everywhere }                                   // default: InGameOnly
 pub struct ChannelSettings { pub enabled: bool, pub level: u8 }                 // level clamped to 0..=100
-pub struct AudioOptions { pub master: u8, pub music: ChannelSettings, pub game: ChannelSettings,
+pub struct AudioOptions { pub enabled: bool, pub master: u8, pub music: ChannelSettings, pub game: ChannelSettings,
                           pub win: ChannelSettings, pub menu: ChannelSettings,
                           pub genres: MusicGenres, pub music_place: MusicPlace }
 pub struct AudioSettings { pub style: String, pub audio: AudioOptions }
@@ -363,7 +363,11 @@ pub struct NullClipboard;                                // every copy fails wit
   win sound is loaded). The mixer applies the owning
   channel's level (plus the existing 0.5 music trim), then master, then soft clipping. Switching a channel off and
   `Audio::stop` stop only that channel. `Settings::audio` is the nested `AudioOptions` and the only runtime audio
-  state. Loading a pre-P7-18 save reconstructs master from `volume`, the three effects switches from `cues`, the music
+  state. `AudioOptions::enabled` switches all sound and is on by default; the master level keeps the player's value
+  while it is off, and `Settings::audio` hands master 0 while it is off, so the mixer and every other consumer of
+  `AudioSettings` see silence without a second check. A save without the field loads as sound on when its master
+  level is above 0, and as sound off with the default level (70) when its master level is 0. Loading a pre-P7-18 save
+  reconstructs master from `volume`, the three effects switches from `cues`, the music
   switch from `music`, and every channel level as 100; saving writes only the nested object, never the legacy fields.
   A partial `audio.music` object takes the same disabled switch and level 100 defaults as a missing object. No SQLite
   migration is needed.
@@ -564,18 +568,20 @@ pub struct NullClipboard;                                // every copy fails wit
   empty (no `+` and no target halo); the focus and the carried run stay marked. *Quick options:* key `o`
   (`Action::Options`, help group Moves, `board.action.options`) and the footer button `o: options` in the fixed tail
   of the `Do:` row open `Modal::Quick(QuickOptions)` (`widgets/overlay/quick_options.rs`). The dialog holds the aids,
-  the volume, the remembered level (`restore`) and a `Slider` for the mouse. Its focus ring is the six aid rows, Sound,
-  Master volume, "Save as default" and Close (Tab, Shift+Tab, Up, Down wrap; Left/Right change a row or move between the
-  two buttons; Enter and Space press; a click presses; Esc, `o` and Close close). Every aid change reaches the game at
-  once: after each key or click `App::sync_quick` copies the dialog's `aids` into `quick` while the dialog is open.
-  The two sound rows are not choices of the game: Sound switches all sound off (`settings.audio.master == 0`) and back on
-  at `restore`, and Master volume sets the level in steps of 5 (Home/End reach 0 and 100, a slider drag sets it too).
-  `App::sync_quick` compares the dialog's volume with the settings and applies a clone of the settings with only
-  `audio.master` replaced, so a sound change is saved at once for every game and never carries the running game's aids
-  into the settings. `restore` is private to `App`; it starts as the program's starting volume (the default volume when
-  that is 0) and is refreshed when the window opens with a volume above 0 and when Sound is switched off, never by the slider, so off and on return the last level even
-  across closing the dialog. The description of a sound row says the change is saved at once for every game, or shows the
-  `audio.*` reason when `AudioStatus` says there is no working output.
+  the sound switch (`audio.enabled`), the master level and a `Slider` for the mouse. Its focus ring is the six aid
+  rows, Sound, Master volume, "Save as default" and Close (Tab, Shift+Tab, Up, Down wrap; Left/Right change a row or
+  move between the two buttons; Enter and Space press; a click presses; Esc, `o` and Close close). Every aid change
+  reaches the game at once: after each key or click `App::sync_quick` copies the dialog's `aids` into `quick` while
+  the dialog is open. The two sound rows are not choices of the game: Sound switches all sound off and back on at the
+  level the player left (`audio.enabled`), and Master volume sets the level in steps of 5 (Home/End reach 0 and 100, a
+  slider drag sets it too). A level above 0 switches the sound on; a level of 0 leaves the switch as it is. Until
+  O-146 the Master volume row reads 0 % while the sound is off, in quick options and in Settings, and a step or a drag
+  from there starts at 0 %.
+  `App::sync_quick` compares the dialog's switch and level with the settings and applies a clone of the settings with
+  only `audio.enabled` and `audio.master` replaced, so a sound change is saved at once for every game and never
+  carries the running game's aids into the settings. The level is saved while the sound is off, so switching it on
+  again, also after a restart, plays at the level the player had. The description of a sound row says the change is
+  saved at once for every game, or shows the `audio.*` reason when `AudioStatus` says there is no working output.
   "Save as default" returns `Effect::SaveAids`: `quick` becomes the settings' defaults, they are saved, the dialog
   closes and the `Now:` row says `board.status.defaults_saved`. `g` and `v` on the board (and the title clicks)
   are quick choices too (`Effect::Quick`): they do not save; "Save as default" is the only way to persist them.

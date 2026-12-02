@@ -15,6 +15,7 @@ use ratatui::widgets::{Paragraph, Wrap};
 use super::dialog::{self, Button, Geometry};
 use super::quick_sound;
 use crate::action::Action;
+use crate::audio::SILENT;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
@@ -34,33 +35,43 @@ const SAVE: usize = VOLUME + 1;
 const CLOSE: usize = SAVE + 1;
 const RING: usize = CLOSE + 1;
 
-/// The open dialog: the choices of the running game, the sound level and the focused element.
+/// The open dialog: the choices of the running game, the sound switch and level, and the focused
+/// element.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuickOptions {
     pub aids: Aids,
+    /// Whether all sound is on.
+    pub enabled: bool,
+    /// The master level the player set; it stays as it is while the sound is off.
     pub volume: u8,
     pub focus: usize,
-    pub(crate) restore: u8,
     pub(super) slider: Slider,
 }
 
 impl QuickOptions {
-    /// The dialog over `settings`, focused on the first row. The volume comes from the settings;
-    /// when it is 0 the remembered level starts as the default one.
+    /// The dialog over `settings`, focused on the first row.
     pub fn new(settings: &Settings) -> Self {
-        let volume = settings.audio.master.min(100);
-        let restore = if volume == 0 {
-            Settings::default().audio.master
-        } else {
-            volume
-        };
         Self {
             aids: settings.aids(),
-            volume,
+            enabled: settings.audio.enabled,
+            volume: settings.audio.master.min(100),
             focus: 0,
-            restore,
             slider: Slider::default(),
         }
+    }
+
+    /// The level the rows draw and step from: 0 while the sound is off.
+    pub(super) fn shown_volume(&self) -> u8 {
+        if self.enabled { self.volume } else { SILENT }
+    }
+
+    /// Sets the level. A level above 0 switches the sound on; a level of 0 leaves the switch as it is.
+    pub(super) fn set_volume(&mut self, value: u8) {
+        let value = value.min(100);
+        if value > SILENT {
+            self.enabled = true;
+        }
+        self.volume = value;
     }
 
     fn aid(&self) -> Option<Aid> {

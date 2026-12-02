@@ -1,6 +1,7 @@
 //! The sound rows of the quick options dialog: the all-sound switch and the master volume slider.
 //! Both change the settings at once and are saved for every game, unlike the aids, which are
-//! choices of the running game.
+//! choices of the running game. The level stays as the player left it while the sound is off, so
+//! switching the sound on plays at that level again, also after a restart.
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
@@ -20,15 +21,9 @@ use crate::widgets::slider;
 /// Rows the two sound entries take in the dialog body.
 pub(super) const ROWS: u16 = 2;
 
-/// Switches the sound off and remembers its level, or back on at the remembered level. The slider
-/// never changes the remembered level, so the steps on its way down to 0 are not remembered.
+/// Switches all sound off, or back on at the level the player left it.
 pub(super) fn toggle(state: &mut QuickOptions) {
-    if state.volume == 0 {
-        state.volume = state.restore;
-    } else {
-        state.restore = state.volume;
-        state.volume = 0;
-    }
+    state.enabled = !state.enabled;
 }
 
 /// Handles a key that belongs to the sound rows; `false` leaves it to the rest of the dialog.
@@ -42,8 +37,8 @@ pub(super) fn key(state: &mut QuickOptions, key: &KeyEvent, action: Option<Actio
             _ => false,
         },
         VOLUME => {
-            if let Some(value) = slider::key_value(key, state.volume) {
-                state.volume = value;
+            if let Some(value) = slider::key_value(key, state.shown_volume()) {
+                state.set_volume(value);
                 return true;
             }
             matches!(action, Some(Action::Select))
@@ -63,7 +58,7 @@ pub(super) fn mouse(
     let text = volume_row(state, volume.width, " ", true);
     state.slider.record_track(&text, volume);
     if let Some(value) = state.slider.mouse_value(event) {
-        state.volume = value;
+        state.set_volume(value);
         state.focus = VOLUME;
         return true;
     }
@@ -105,10 +100,10 @@ const fn unavailable_reason(status: AudioStatus) -> Option<&'static str> {
 fn sound_row(state: &QuickOptions, mark: &str) -> String {
     let name = t("board.options.sound");
     let leaders = leaders(&name);
-    let value = t(if state.volume == 0 {
-        "settings.value.off"
-    } else {
+    let value = t(if state.enabled {
         "settings.value.on"
+    } else {
+        "settings.value.off"
     });
     format!("{mark} {name} {leaders} {value}")
 }
@@ -119,7 +114,7 @@ fn volume_row(state: &QuickOptions, width: u16, mark: &str, unicode: bool) -> St
     let used = name.chars().count() + leaders.chars().count() + 4;
     let used = u16::try_from(used).unwrap_or(u16::MAX);
     let content_width = width.saturating_sub(used).max(1);
-    let content = slider::content_text(content_width, state.volume, unicode);
+    let content = slider::content_text(content_width, state.shown_volume(), unicode);
     format!("{mark} {name} {leaders} {content}")
 }
 

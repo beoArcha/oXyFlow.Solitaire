@@ -2,7 +2,7 @@
 
 mod options;
 pub use options::{
-    AudioOptions, AudioSettings, ChannelSettings, MusicGenre, MusicGenres, MusicPlace,
+    AudioOptions, AudioSettings, ChannelSettings, MusicGenre, MusicGenres, MusicPlace, SILENT,
 };
 
 use std::time::Instant;

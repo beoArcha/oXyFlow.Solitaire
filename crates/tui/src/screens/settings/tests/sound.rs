@@ -3,11 +3,12 @@ use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, 
 use super::super::options::Field;
 use super::super::sound_rows;
 use super::super::tabs::Tab;
-use super::{focus_in_tab, open_settings};
-use crate::audio::{AudioChannel, MusicGenre, MusicPlace};
+use super::{bare, focus_in_tab, line_of, open_settings};
+use crate::audio::{AudioChannel, MusicGenre, MusicPlace, SILENT};
 use crate::i18n::t;
 use crate::input::Input;
-use crate::settings::CelebrationFamily;
+use crate::screens::Effect;
+use crate::settings::{CelebrationFamily, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 
@@ -147,6 +148,66 @@ fn a_drag_on_an_indented_slider_track_changes_that_level() {
     drag(&mut h, MouseEventKind::Drag(MouseButton::Left), end, row);
     drag(&mut h, MouseEventKind::Up(MouseButton::Left), end, row);
     assert_eq!(level(&h, field), 100, "drag");
+}
+
+fn sound_off() -> Settings {
+    let mut settings = Settings::default();
+    settings.audio.enabled = false;
+    settings
+}
+
+fn saved_settings(h: &Harness) -> Option<Settings> {
+    h.storage.borrow().settings.clone()
+}
+
+#[test]
+fn a_slider_step_above_zero_switches_the_sound_on() {
+    let mut h = open_settings();
+    h.app.apply(Effect::Apply(sound_off()));
+    focus_in_tab(&mut h, Tab::Sound, Field::Master);
+    assert_eq!(level(&h, Field::Master), SILENT);
+    h.press(KeyCode::Right);
+    assert!(h.app.settings().audio.enabled);
+    assert_eq!(h.app.settings().audio.master, 5);
+    assert!(saved_settings(&h).is_some_and(|settings| settings.audio.enabled));
+}
+
+#[test]
+fn a_slider_drag_above_zero_switches_the_sound_on() {
+    let mut h = open_settings();
+    h.resize(130, 40);
+    h.app.apply(Effect::Apply(sound_off()));
+    focus_in_tab(&mut h, Tab::Sound, Field::Master);
+    let (start, end, row) = track(&mut h, Field::Master);
+    drag(&mut h, MouseEventKind::Down(MouseButton::Left), start, row);
+    assert!(!h.app.settings().audio.enabled);
+    drag(&mut h, MouseEventKind::Drag(MouseButton::Left), end, row);
+    drag(&mut h, MouseEventKind::Up(MouseButton::Left), end, row);
+    assert!(h.app.settings().audio.enabled);
+    assert_eq!(h.app.settings().audio.master, 100);
+    assert!(saved_settings(&h).is_some_and(|settings| settings.audio.enabled));
+}
+
+#[test]
+fn a_typed_level_above_zero_switches_the_sound_on_and_zero_keeps_the_switch_off() {
+    let mut h = open_settings();
+    h.app.apply(Effect::Apply(sound_off()));
+    focus_in_tab(&mut h, Tab::Sound, Field::Master);
+    replace_typed(&mut h, "0");
+    assert!(!h.app.settings().audio.enabled);
+    assert_eq!(h.app.settings().audio.master, SILENT);
+    replace_typed(&mut h, "40");
+    assert!(h.app.settings().audio.enabled);
+    assert_eq!(h.app.settings().audio.master, 40);
+}
+
+#[test]
+fn the_master_row_reads_zero_while_the_sound_is_off() {
+    let mut h = open_settings();
+    h.app.apply(Effect::Apply(sound_off()));
+    focus_in_tab(&mut h, Tab::Sound, Field::Master);
+    let line = line_of(&mut h, &t(Field::Master.label_key()));
+    assert!(bare(&line).ends_with(" 0% [0]"), "{line}");
 }
 
 #[test]

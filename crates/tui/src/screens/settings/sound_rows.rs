@@ -2,7 +2,7 @@
 
 use super::change::{cycle, cycle_str};
 use super::options::{Field, Step};
-use crate::audio::{AudioChannel, MusicPlace, StyleInfo};
+use crate::audio::{AudioChannel, MusicPlace, SILENT, StyleInfo};
 use crate::i18n::t;
 use crate::settings::Settings;
 
@@ -91,18 +91,29 @@ pub(super) fn value(
     }
 }
 
+/// The level a row shows and steps from. The master row is at 0 while the sound is off, so the
+/// switch and the level are never both active.
 pub(super) fn level(field: Field, settings: &Settings) -> Option<u8> {
     match field {
+        Field::Master if !settings.audio.enabled => Some(SILENT),
         Field::Master => Some(settings.audio.master),
         Field::ChannelLevel(channel) => Some(settings.audio.channel(channel).level),
         _ => None,
     }
 }
 
+/// The settings after a level input. A level above 0 switches the master sound on; a level of 0
+/// leaves the switch as it is.
 pub(super) fn with_level(field: Field, settings: &Settings, value: u8) -> Option<Settings> {
     let mut next = settings.clone();
     match field {
-        Field::Master => next.audio.master = value.min(100),
+        Field::Master => {
+            let value = value.min(100);
+            if value > SILENT {
+                next.audio.enabled = true;
+            }
+            next.audio.master = value;
+        }
         Field::ChannelLevel(channel) => match channel {
             AudioChannel::Music => next.audio.music.level = value.min(100),
             AudioChannel::Game => next.audio.game.level = value.min(100),
