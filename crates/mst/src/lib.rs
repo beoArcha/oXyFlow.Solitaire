@@ -1,11 +1,14 @@
-//! Pure parser and MIDI compiler for `.mst` (music sheet text) version 1.
+//! Pure parser, formatter, rule checker and MIDI compiler for `.mst` (music sheet text) version 1.
 //!
 //! Does no file, terminal, clock or network access.
 
 mod bars;
 mod compile;
+mod format;
 mod headers;
+mod meta;
 mod problems;
+mod rules;
 mod tokens;
 
 use std::collections::{BTreeMap, HashMap};
@@ -13,14 +16,17 @@ use std::collections::{BTreeMap, HashMap};
 pub use bars::Section;
 pub use bars::resolve::ResolvedEvent;
 pub use compile::compile;
+pub use format::format;
 pub use headers::{
     MAX_ORDER_LEN, MAX_PITCHED_PARTS, MAX_TEMPO, MIN_TEMPO, PartDecl, SheetKind, TICKS_PER_QUARTER,
     TimeSignature,
 };
 pub use problems::{Problem, ProblemKind};
+pub use rules::check;
 
 use bars::ParsedBody;
 use headers::parse_headers;
+use meta::{SheetMeta, extract_sheet_meta};
 use tokens::tokenize;
 
 /// Maximum total MIDI ticks compiled from a single sheet (well within MIDI `u28` delta limits).
@@ -39,6 +45,7 @@ pub struct Sheet {
     pub sections: Vec<Section>,
     pub free_tracks: BTreeMap<String, Vec<ResolvedEvent>>,
     free_length_ticks: u32,
+    pub(crate) meta: SheetMeta,
 }
 
 impl Sheet {
@@ -125,6 +132,13 @@ pub fn parse(text: &str) -> Result<Sheet, Vec<Problem>> {
         return Err(problems);
     };
 
+    let meta = extract_sheet_meta(
+        &statements,
+        headers.body_start,
+        &parts,
+        headers.time.is_some(),
+    );
+
     Ok(Sheet {
         title,
         kind,
@@ -136,6 +150,7 @@ pub fn parse(text: &str) -> Result<Sheet, Vec<Problem>> {
         sections,
         free_tracks,
         free_length_ticks,
+        meta,
     })
 }
 

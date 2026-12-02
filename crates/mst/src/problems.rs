@@ -159,6 +159,111 @@ pub enum ProblemKind {
     EmptyHairpin,
     #[error("sheet duration exceeds supported MIDI limits")]
     DurationOverflow,
+    #[error("unknown tag `{tag}`")]
+    UnknownTag { tag: String },
+    #[error("duplicate tag `{tag}`")]
+    DuplicateTag { tag: String },
+    #[error("tag `{tag}` is not allowed for `{kind}` sheets")]
+    TagNotAllowedForKind { tag: String, kind: &'static str },
+    #[error("`{kind}` sheet requires one of {expected}")]
+    MissingPrimaryTag {
+        kind: &'static str,
+        expected: &'static str,
+    },
+    #[error("`{kind}` sheet cannot combine {group}")]
+    ConflictingPrimaryTags {
+        kind: &'static str,
+        group: &'static str,
+    },
+    #[error("`in-game` music sheet requires one genre tag (`jazz`, `pop`, `electro`, `calm`)")]
+    MissingGenreTag,
+    #[error("`in-game` music sheet can only have one genre tag")]
+    ConflictingGenreTags,
+    #[error("genre tag `{tag}` requires `in-game`")]
+    GenreWithoutInGame { tag: String },
+    #[error("`effect` sheet cannot combine `move` and `notice`")]
+    ConflictingEffectTags,
+    #[error("section `{name}` is never used in `order`")]
+    UnusedSection { name: String },
+    #[error("pitch `{note}` is outside playable range C1..=C7")]
+    PitchOutOfPlayableRange { note: String },
+    #[error("`{kind}` order must be `{expected}`")]
+    InvalidOrderForKind {
+        kind: &'static str,
+        expected: &'static str,
+    },
+    #[error(
+        "{}",
+        format_duration_error(kind, *.actual_ticks, *.tempo, *.min_seconds, *.max_seconds)
+    )]
+    DurationOutOfRange {
+        kind: &'static str,
+        actual_ticks: u32,
+        tempo: u16,
+        min_seconds: u32,
+        max_seconds: u32,
+    },
+    #[error("bar {bar} of section `{section}` has {count} parts sounding, at least {min} required")]
+    TooFewPartsInBar {
+        section: String,
+        bar: usize,
+        count: usize,
+        min: usize,
+    },
+    #[error("part `{part}` is not allowed in `{section}` (expected only `{expected_role}`)")]
+    UnexpectedPartInWinSolo {
+        section: String,
+        part: String,
+        expected_role: &'static str,
+    },
+    #[error("section `{section}` must contain at least one `{role}` note")]
+    MissingWinSolo { section: String, role: &'static str },
+    #[error("section `{section}` must include a sounding `fireworks` part")]
+    MissingWinFireworks { section: String },
+}
+
+fn format_duration_error(
+    kind: &'static str,
+    actual_ticks: u32,
+    tempo: u16,
+    min_seconds: u32,
+    max_seconds: u32,
+) -> String {
+    let dur = format_duration(actual_ticks, tempo, min_seconds, max_seconds);
+    if min_seconds == 0 {
+        format!("duration {dur} exceeds `{kind}` limit of {max_seconds} s")
+    } else {
+        format!(
+            "duration {dur} is out of range for `{kind}`, expected {min_seconds}..={max_seconds} s"
+        )
+    }
+}
+
+fn format_duration(actual_ticks: u32, tempo: u16, min_seconds: u32, max_seconds: u32) -> String {
+    let tps = 8 * u64::from(tempo);
+    if tps == 0 {
+        return "0 s".to_owned();
+    }
+    let ticks = u64::from(actual_ticks);
+    if ticks.is_multiple_of(tps) {
+        return format!("{} s", ticks / tps);
+    }
+    let mut millis = (ticks * 1000 + tps / 2) / tps;
+    let max_ms = u64::from(max_seconds) * 1000;
+    let min_ms = u64::from(min_seconds) * 1000;
+    if ticks > u64::from(max_seconds) * tps && millis <= max_ms {
+        millis = max_ms + 1;
+    } else if ticks < u64::from(min_seconds) * tps && millis >= min_ms {
+        millis = min_ms.saturating_sub(1);
+    }
+    let whole = millis / 1000;
+    let frac_str = format!("{:03}", millis % 1000);
+    let trimmed = frac_str.trim_end_matches('0');
+    if trimmed.is_empty() {
+        format!("{whole} s")
+    } else {
+        format!("{whole}.{trimmed} s")
+    }
 }
 
 fn format_beats(actual_ticks: u32, denominator: u8) -> String {
