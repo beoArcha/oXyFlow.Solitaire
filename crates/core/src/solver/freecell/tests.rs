@@ -3,24 +3,10 @@ use crate::game::{Game, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, Strategy, run};
 use crate::solver::tests::{check_steps, no_finish, pile, run_of, same_moves, walk};
+use crate::test_support::normalized;
 
 fn make(game: &dyn Game) -> Option<Position> {
     Position::from_piles(&game.piles())
-}
-
-fn normalized(position: &Position, mv: Move) -> Move {
-    let Move::Transfer { from, to, count } = mv else {
-        return mv;
-    };
-    let to = match to {
-        PileRef::Foundation(_) => PileRef::Foundation(0),
-        PileRef::Cell(_) => cell(position.first_free_cell().unwrap_or(0)),
-        PileRef::Tableau(i) if position.len[usize::from(i)] == 0 => {
-            tableau(position.first_empty_column().unwrap_or(0))
-        }
-        other => other,
-    };
-    Move::Transfer { from, to, count }
 }
 
 #[test]
@@ -32,12 +18,12 @@ fn direct_steps_are_the_engine_moves() {
         let model = steps
             .iter()
             .filter_map(|&step| position.engine_move(step))
-            .map(|mv| normalized(&position, mv))
+            .map(|mv| normalized(mv, &position.len, position.first_free_cell()))
             .collect();
         let engine = game
             .legal_moves()
             .into_iter()
-            .map(|mv| normalized(&position, mv))
+            .map(|mv| normalized(mv, &position.len, position.first_free_cell()))
             .collect();
         same_moves(
             model,

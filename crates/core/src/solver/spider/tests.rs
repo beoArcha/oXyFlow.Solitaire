@@ -3,24 +3,12 @@ use crate::game::{Game, SuitCount, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, Strategy, run};
 use crate::solver::tests::{check_steps, no_finish, pile, run_of, same_moves, walk};
+use crate::test_support::normalized;
 
 const SUITS: [SuitCount; 3] = [SuitCount::One, SuitCount::Two, SuitCount::Four];
 
 fn make(game: &dyn Game) -> Option<Position> {
     Position::from_piles(&game.piles())
-}
-
-fn normalized(position: &Position, mv: Move) -> Move {
-    let Move::Transfer { from, to, count } = mv else {
-        return mv;
-    };
-    let to = match to {
-        PileRef::Tableau(i) if position.len[usize::from(i)] == 0 => {
-            tableau(position.first_empty_column().unwrap_or(0))
-        }
-        other => other,
-    };
-    Move::Transfer { from, to, count }
 }
 
 #[test]
@@ -33,12 +21,12 @@ fn direct_steps_are_the_engine_moves() {
             let model = steps
                 .iter()
                 .filter_map(|&step| position.engine_move(step))
-                .map(|mv| normalized(&position, mv))
+                .map(|mv| normalized(mv, &position.len, None))
                 .collect();
             let engine = game
                 .legal_moves()
                 .into_iter()
-                .map(|mv| normalized(&position, mv))
+                .map(|mv| normalized(mv, &position.len, None))
                 .collect();
             same_moves(
                 model,

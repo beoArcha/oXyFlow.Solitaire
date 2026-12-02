@@ -8,10 +8,11 @@ mod rules;
 mod stock;
 
 use super::{Column, Spider};
-use crate::card::{Card, CardId, Rank, Suit};
+use crate::card::{Card, Rank, Suit};
 use crate::game::Game;
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
+use crate::test_support::cards;
 
 const RANKS: [&str; 13] = [
     "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K",
@@ -19,21 +20,6 @@ const RANKS: [&str; 13] = [
 const SUITS: &str = "CDHS";
 const SPADES_RUN: &str = "KS QS JS 10S 9S 8S 7S 6S 5S 4S 3S 2S AS";
 const HEARTS_RUN: &str = "KH QH JH 10H 9H 8H 7H 6H 5H 4H 3H 2H AH";
-
-fn card(code: &str) -> Card {
-    let (rank, suit) = code.split_at(code.len() - 1);
-    let rank_index = RANKS.iter().position(|r| *r == rank).unwrap();
-    let suit_index = SUITS.find(suit).unwrap();
-    Card {
-        id: CardId(u16::try_from(suit_index * 13 + rank_index).unwrap()),
-        suit: Suit::ALL[suit_index],
-        rank: Rank::ALL[rank_index],
-    }
-}
-
-fn cards(codes: &str) -> Vec<Card> {
-    codes.split_whitespace().map(card).collect()
-}
 
 fn column(down: &str, up: &str) -> Column {
     Column {
