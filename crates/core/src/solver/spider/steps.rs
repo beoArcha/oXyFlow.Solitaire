@@ -69,32 +69,60 @@ impl Position {
 
     fn score_run(&self, from: usize, to: usize, count: usize) -> Option<u32> {
         let start = self.len[from] - count;
-        let card: Face = self.cols[from][start];
-        let to_empty = self.len[to] == 0;
-        if to_empty && count == self.len[from] && self.hidden[from] == 0 {
+        if self.swaps_columns(from, count, to) {
             return None;
         }
-        let joins = self.top(to).is_some_and(|top| suit(top) == suit(card));
-        let chain = if joins {
-            self.run_len(to) + count
+        let card: Face = self.cols[from][start];
+        let joins = self.joins_suit(to, card);
+        let base = self.run_base(from, to, start, count, joins);
+        let breaks = self.breaks_suit_run(from, start, card);
+        Some(base.saturating_sub(u32::from(breaks) * 400))
+    }
+
+    /// A whole all-face-up column onto an empty one only swaps two columns; never searched.
+    fn swaps_columns(&self, from: usize, count: usize, to: usize) -> bool {
+        self.len[to] == 0 && count == self.len[from] && self.hidden[from] == 0
+    }
+
+    /// Whether the moved card lands on a card of its own suit.
+    fn joins_suit(&self, to: usize, card: Face) -> bool {
+        self.top(to).is_some_and(|top| suit(top) == suit(card))
+    }
+
+    /// The value of the move before the penalty for what it breaks apart.
+    fn run_base(&self, from: usize, to: usize, start: usize, count: usize, joins: bool) -> u32 {
+        if joins {
+            self.joined_base(to, count)
         } else {
-            count
-        };
-        let reveals = start == self.hidden[from] && self.hidden[from] > 0;
-        let breaks = start > self.hidden[from]
-            && self.cols[from][start - 1] / 13 == card / 13
-            && self.cols[from][start - 1] % 13 == card % 13 + 1;
-        let base: u32 = if joins && chain >= RUN {
+            self.plain_base(from, to, start)
+        }
+    }
+
+    /// A move onto its own suit: completing a run first, a longer join next.
+    fn joined_base(&self, to: usize, count: usize) -> u32 {
+        let chain = self.run_len(to) + count;
+        if chain >= RUN {
             3000
-        } else if joins {
+        } else {
             1000 + 20 * u32::try_from(chain).unwrap_or(0)
-        } else if reveals {
+        }
+    }
+
+    /// A move onto another suit: the reveal first, then emptying a column, the least last.
+    fn plain_base(&self, from: usize, to: usize, start: usize) -> u32 {
+        if start == self.hidden[from] && self.hidden[from] > 0 {
             900 + u32::try_from(self.hidden[from]).unwrap_or(0)
-        } else if to_empty {
+        } else if self.len[to] == 0 {
             80
         } else {
             100
-        };
-        Some(base.saturating_sub(if breaks { 400 } else { 0 }))
+        }
+    }
+
+    /// Whether the card left behind still continues a same-suit run.
+    fn breaks_suit_run(&self, from: usize, start: usize, card: Face) -> bool {
+        start > self.hidden[from]
+            && self.cols[from][start - 1] / 13 == card / 13
+            && self.cols[from][start - 1] % 13 == card % 13 + 1
     }
 }

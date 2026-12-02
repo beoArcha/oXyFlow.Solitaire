@@ -82,8 +82,27 @@ pub(super) fn run<M: Model>(
     }
 }
 
+/// The steps from the search root to node `last`, root first. `up` walks one node index to the
+/// parent and the step that led there; it answers `None` past the stored nodes.
+pub(super) fn path_to<S: Copy>(
+    last: usize,
+    mut up: impl FnMut(usize) -> Option<(usize, Option<S>)>,
+) -> Vec<S> {
+    let mut path = Vec::new();
+    let mut at = last;
+    while let Some((parent, step)) = up(at) {
+        let Some(step) = step else {
+            break;
+        };
+        path.push(step);
+        at = parent;
+    }
+    path.reverse();
+    path
+}
+
 /// The whole winning move list when `at`, reached from `root` by `steps`, is won or a forced win.
-fn solution<M: Model>(
+pub(super) fn solution<M: Model>(
     root: &M,
     prefix: &[Move],
     steps: &[M::Step],
