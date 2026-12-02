@@ -428,6 +428,7 @@ impl App {
         let mode = match tab {
             Tab::AudioVisual => "audio_visual",
             Tab::Popular => "popular",
+            Tab::Sound => "sound",
             Tab::Gameplay => "gameplay",
         };
         ScreenData {
