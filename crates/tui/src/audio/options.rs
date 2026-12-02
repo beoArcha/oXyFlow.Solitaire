@@ -10,6 +10,13 @@ pub struct ChannelSettings {
     pub level: u8,
 }
 
+impl ChannelSettings {
+    pub fn clamped(mut self) -> Self {
+        self.level = self.level.min(100);
+        self
+    }
+}
+
 impl Default for ChannelSettings {
     fn default() -> Self {
         Self {
@@ -302,11 +309,26 @@ impl AudioOptions {
     /// Clamps every percentage to 100 without changing the switches.
     pub fn clamped(mut self) -> Self {
         self.master = self.master.min(100);
-        self.music.level = self.music.level.min(100);
-        self.game.level = self.game.level.min(100);
-        self.win.level = self.win.level.min(100);
-        self.menu.level = self.menu.level.min(100);
+        self.music = self.music.clamped();
+        self.game = self.game.clamped();
+        self.win = self.win.clamped();
+        self.menu = self.menu.clamped();
         self
+    }
+
+    /// The switch and the master level of all sound, in the form one sound row uses.
+    pub fn sound(&self) -> ChannelSettings {
+        ChannelSettings {
+            enabled: self.enabled,
+            level: self.master,
+        }
+        .clamped()
+    }
+
+    pub fn set_sound(&mut self, sound: ChannelSettings) {
+        let sound = sound.clamped();
+        self.enabled = sound.enabled;
+        self.master = sound.level;
     }
 }
 

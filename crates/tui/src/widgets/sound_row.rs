@@ -19,7 +19,6 @@ const SWITCH_GAP_COLS: u16 = 2;
 /// Brackets around the track plus the space and 4-column percentage (`] 100%`).
 const TRACK_AND_PERCENT_COLS: u16 = 7;
 
-/// Result of handling a keyboard event on a focused sound row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum KeyOutcome {
     Ignored,
@@ -28,7 +27,6 @@ pub enum KeyOutcome {
     StartTyping(String),
 }
 
-/// Result of handling a mouse event against a sound row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RowOutcome {
     Ignored,
@@ -106,17 +104,13 @@ pub fn step_value(current: ChannelSettings, forward: bool) -> ChannelSettings {
     }
 }
 
-/// Handles Enter/Space, Left/Right, Home/End and (when `allow_typing` is set) numeric digits.
 pub fn handle_key(
     key: &KeyEvent,
     action: Option<Action>,
     current: ChannelSettings,
     allow_typing: bool,
 ) -> KeyOutcome {
-    let current = ChannelSettings {
-        enabled: current.enabled,
-        level: current.level.min(100),
-    };
+    let current = current.clamped();
     if allow_typing
         && let KeyCode::Char(c) = key.code
         && c.is_ascii_digit()
@@ -149,7 +143,6 @@ pub fn handle_key(
     }
 }
 
-/// Draws `text` in `area` with `style`.
 pub fn draw(frame: &mut Frame, area: Rect, text: &str, style: Style) {
     frame.render_widget(Paragraph::new(Line::styled(text, style)), area);
 }
@@ -157,6 +150,10 @@ pub fn draw(frame: &mut Frame, area: Rect, text: &str, style: Style) {
 impl SoundRow {
     pub fn clear(&mut self) {
         self.slider.clear_track();
+        self.forget_row();
+    }
+
+    fn forget_row(&mut self) {
         self.row = Rect::default();
         self.switch_end = 0;
         self.percent_start = 0;
@@ -165,10 +162,7 @@ impl SoundRow {
 
     pub fn prepare_draw(&mut self) {
         self.slider.prepare_draw();
-        self.row = Rect::default();
-        self.switch_end = 0;
-        self.percent_start = 0;
-        self.percent_end = 0;
+        self.forget_row();
     }
 
     pub fn finish_draw(&mut self) {
@@ -177,11 +171,9 @@ impl SoundRow {
 
     /// Records the switch, track and percentage hit boxes from the full rendered row `text`.
     pub fn record(&mut self, text: &str, area: Rect) {
+        self.forget_row();
         self.row = area;
         self.slider.record_track(text, area);
-        self.switch_end = 0;
-        self.percent_start = 0;
-        self.percent_end = 0;
         let Some(open) = text.find('[') else {
             return;
         };
@@ -205,23 +197,18 @@ impl SoundRow {
         }
     }
 
-    /// Draws `text` and records its hit boxes for later mouse input.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, text: &str, style: Style) {
         self.record(text, area);
         draw(frame, area, text, style);
     }
 
-    /// Handles track clicks/drags, label/word clicks, and percentage clicks (when `allow_typing`).
     pub fn handle_mouse(
         &mut self,
         event: &MouseEvent,
         current: ChannelSettings,
         allow_typing: bool,
     ) -> RowOutcome {
-        let current = ChannelSettings {
-            enabled: current.enabled,
-            level: current.level.min(100),
-        };
+        let current = current.clamped();
         if let Some(level) = self.slider.mouse_value(event) {
             let next = ChannelSettings {
                 enabled: true,

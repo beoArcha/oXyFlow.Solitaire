@@ -277,6 +277,7 @@ fn quick_options_fit_100_by_30_in_every_locale_and_interface_size_and_ascii_work
                 text.contains(&*t("settings.row.music_enabled")),
                 "{locale:?} {size:?}"
             );
+            assert!(text.contains("]  70%"), "{locale:?} {size:?}");
             assert!(text.contains(&close), "{locale:?} {size:?}");
         }
     }

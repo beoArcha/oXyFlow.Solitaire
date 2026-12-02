@@ -82,17 +82,8 @@ pub(super) fn value(
 
 pub(super) fn channel_settings(field: Field, settings: &Settings) -> Option<ChannelSettings> {
     match field {
-        Field::Master => Some(ChannelSettings {
-            enabled: settings.audio.enabled,
-            level: settings.audio.master.min(100),
-        }),
-        Field::Channel(channel) => {
-            let entry = settings.audio.channel(channel);
-            Some(ChannelSettings {
-                enabled: entry.enabled,
-                level: entry.level.min(100),
-            })
-        }
+        Field::Master => Some(settings.audio.sound()),
+        Field::Channel(channel) => Some(settings.audio.channel(channel).clamped()),
         _ => None,
     }
 }
@@ -117,16 +108,10 @@ pub(super) fn with_channel_settings(
     settings: &Settings,
     value: ChannelSettings,
 ) -> Option<Settings> {
-    let clamped = ChannelSettings {
-        enabled: value.enabled,
-        level: value.level.min(100),
-    };
+    let clamped = value.clamped();
     let mut next = settings.clone();
     match field {
-        Field::Master => {
-            next.audio.enabled = clamped.enabled;
-            next.audio.master = clamped.level;
-        }
+        Field::Master => next.audio.set_sound(clamped),
         Field::Channel(channel) => match channel {
             AudioChannel::Music => next.audio.music = clamped,
             AudioChannel::Game => next.audio.game = clamped,

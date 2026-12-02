@@ -52,14 +52,8 @@ impl QuickOptions {
     pub fn new(settings: &Settings) -> Self {
         Self {
             aids: settings.aids(),
-            sound: ChannelSettings {
-                enabled: settings.audio.enabled,
-                level: settings.audio.master.min(100),
-            },
-            music: ChannelSettings {
-                enabled: settings.audio.music.enabled,
-                level: settings.audio.music.level.min(100),
-            },
+            sound: settings.audio.sound(),
+            music: settings.audio.music.clamped(),
             focus: 0,
             sound_rows: Default::default(),
         }
@@ -154,7 +148,6 @@ fn parts(body: Rect) -> Parts {
     }
 }
 
-/// The widest label of the dialog: an aid, Sound or Music.
 pub(super) fn label_width() -> usize {
     Aid::ALL
         .iter()
