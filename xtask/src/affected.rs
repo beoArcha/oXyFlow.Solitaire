@@ -8,11 +8,13 @@ use std::process::Command;
 use crate::error::XtaskError;
 
 pub const CORE: &str = "oxysol-core";
+pub const MUSIC: &str = "oxysol-music";
 pub const TUI: &str = "oxysol-tui";
 pub const ROOT: &str = "oxysol";
 pub const XTASK: &str = "xtask";
 
 const PULL_REQUEST_TEMPLATE: &str = ".github/pull_request_template.md";
+const AUDIO_ASSETS_PREFIX: &str = "assets/audio/";
 const ALL_FILE_NAMES: [&str; 4] = [
     "Cargo.toml",
     "Cargo.lock",
@@ -20,8 +22,9 @@ const ALL_FILE_NAMES: [&str; 4] = [
     "clippy.toml",
 ];
 const ALL_PREFIXES: [&str; 4] = [".cargo/", ".github/", "locales/", "assets/"];
-const DEPENDENTS: [(&str, &[&str]); 4] = [
+const DEPENDENTS: [(&str, &[&str]); 5] = [
     (CORE, &[TUI, ROOT]),
+    (MUSIC, &[ROOT]),
     (TUI, &[ROOT]),
     (ROOT, &[]),
     (XTASK, &[]),
@@ -61,7 +64,7 @@ fn is_docs_only(path: &str) -> bool {
 }
 
 fn is_all_trigger(path: &str) -> bool {
-    if path == PULL_REQUEST_TEMPLATE {
+    if path == PULL_REQUEST_TEMPLATE || path.starts_with(AUDIO_ASSETS_PREFIX) {
         return false;
     }
     let file_name = path.rsplit('/').next().unwrap_or(path);
@@ -72,10 +75,12 @@ fn is_all_trigger(path: &str) -> bool {
 fn owners(path: &str) -> &'static [&'static str] {
     if path.starts_with("docs/") || path.ends_with(".md") {
         &[]
-    } else if path == "metadata.toml" {
+    } else if path == "metadata.toml" || path.starts_with(AUDIO_ASSETS_PREFIX) {
         &[XTASK, ROOT]
     } else if path.starts_with("crates/core/") {
         &[CORE]
+    } else if path.starts_with("crates/music/") {
+        &[MUSIC]
     } else if path.starts_with("crates/tui/") {
         &[TUI]
     } else if path.starts_with("src/") || path.starts_with("tests/") {
@@ -195,6 +200,27 @@ mod tests {
     }
 
     #[test]
+    fn music_source_selects_music_and_root() {
+        assert_eq!(
+            select(["crates/music/src/synth.rs"]),
+            packages(&[MUSIC, ROOT])
+        );
+    }
+
+    #[test]
+    fn audio_assets_select_root_and_xtask_only() {
+        for path in [
+            "assets/audio/default/style.toml",
+            "assets/audio/music.toml",
+            "assets/audio/music/default.mid",
+            "assets/audio/win/fireworks_1.mid",
+        ] {
+            assert_eq!(select([path]), packages(&[ROOT, XTASK]), "{path}");
+        }
+        assert_eq!(select(["assets/audio/README.md"]), Affected::DocsOnly);
+    }
+
+    #[test]
     fn tui_source_selects_tui_and_root() {
         assert_eq!(select(["crates/tui/src/app.rs"]), packages(&[TUI, ROOT]));
     }
@@ -236,6 +262,7 @@ mod tests {
             ".github/workflows/pr.yml",
             "locales/en-US/common.toml",
             "assets/cards/fronts/international/glyphs/a.svg",
+            "assets/themes/dark.toml",
         ] {
             assert_eq!(select([path]), Affected::All, "{path}");
         }

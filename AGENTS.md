@@ -18,10 +18,12 @@ with Klondike, Spider, FreeCell and Pyramid. Do not rename the product or binary
 
 - `crates/core` (engine and games) must not depend on Ratatui, Crossterm, the terminal, colors,
   localization, clocks, files, audio or the network.
+- `crates/music` (sequencing and synthesis) must not depend on `oxysol-core`, `oxysol-tui`,
+  settings, cues, tags, files, device, terminal or localization.
 - `crates/tui` renders and turns input into commands. It never implements game rules and changes
   engine state only through `Session`.
 - `src/` (package `oxysol`) wires the application: persistence, audio output, logging, panic hook, arguments.
-- Dependency direction: `oxysol` → `oxysol-tui` → `oxysol-core`. Never the other way.
+- Dependency direction: `oxysol` → `oxysol-tui` → `oxysol-core` and `oxysol` → `oxysol-music`. Never the other way, and neither `oxysol-core` nor `oxysol-tui` depends on `oxysol-music`.
 
 ## Code rules
 

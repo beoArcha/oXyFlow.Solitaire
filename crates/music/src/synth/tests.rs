@@ -1,12 +1,9 @@
 use std::collections::{BTreeMap, HashSet};
 use std::f32::consts::TAU;
 
-use oxysol_tui::SoundCue;
-
 use super::*;
-use crate::audio::bank::{Bank, MusicCatalog};
-use crate::audio::style::{Timbre, Waveform};
-use crate::audio::test_support::{Item, RATE, smf_bytes};
+use crate::test_support::{Item, RATE, smf_bytes};
+use crate::timbre::{Timbre, Waveform};
 
 fn gate() -> Timbre {
     Timbre {
@@ -240,48 +237,6 @@ fn stop_silences_through_the_release() {
     synth.stop();
     synth.fill(&mut buffer);
     assert!(synth.is_finished());
-}
-
-const ALL_CUES: [SoundCue; 10] = [
-    SoundCue::CardPick,
-    SoundCue::CardPlace,
-    SoundCue::CardFlip,
-    SoundCue::StockDeal,
-    SoundCue::Illegal,
-    SoundCue::Undo,
-    SoundCue::Hint,
-    SoundCue::Win,
-    SoundCue::MenuMove,
-    SoundCue::MenuSelect,
-];
-
-/// The proof that the shipped styles are unchanged by the noise and filter work, in three steps
-/// that hold on every platform: no shipped program sets a `cutoff`, a program without a `cutoff`
-/// renders the waveform through exactly the pre-change arithmetic, and every cue and the music of
-/// both styles render deterministically through that path.
-#[test]
-fn both_shipped_styles_render_the_unchanged_path_only() {
-    let catalog = MusicCatalog::load(RATE).unwrap();
-    for style in ["default", "retro"] {
-        let bank = Bank::load(style, RATE).unwrap();
-        for program in 0..=127u8 {
-            let timbre = bank.programs().get(program);
-            assert_eq!(timbre.cutoff, None, "style {style}, program {program}");
-        }
-        let programs = bank.programs().clone();
-        for cue in ALL_CUES {
-            if let Some(sequence) = bank.cue(cue) {
-                let first = render(sequence.clone(), programs.clone());
-                let second = render(sequence, programs.clone());
-                assert_eq!(first, second, "style {style}, cue {cue:?}");
-            }
-        }
-        for piece in catalog.pieces() {
-            let first = render(piece.sequence.clone(), programs.clone());
-            let second = render(piece.sequence.clone(), programs.clone());
-            assert_eq!(first, second, "style {style}, music {}", piece.id);
-        }
-    }
 }
 
 /// Without a `cutoff` the voice computes exactly the pre-change arithmetic — the raw oscillator

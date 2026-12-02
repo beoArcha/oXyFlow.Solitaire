@@ -4,7 +4,7 @@ use midly::num::{u4, u7, u15, u28};
 use midly::{Format, MidiMessage, Timing, TrackEvent, TrackEventKind};
 
 use super::*;
-use crate::audio::test_support::{Item, RATE, TICKS, smf_bytes, track, write};
+use crate::test_support::{Item, RATE, TICKS, smf_bytes, track, write};
 
 fn on(sample: u64, key: u8, program: u8) -> Event {
     Event {

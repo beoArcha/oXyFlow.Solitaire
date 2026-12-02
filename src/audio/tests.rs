@@ -211,3 +211,49 @@ fn without_the_feature_sound_is_not_built() {
 fn remote_is_reported_before_not_built() {
     assert_eq!(create(&REMOTE).status(), AudioStatus::RemoteSession);
 }
+
+const ALL_CUES: [SoundCue; 10] = [
+    SoundCue::CardPick,
+    SoundCue::CardPlace,
+    SoundCue::CardFlip,
+    SoundCue::StockDeal,
+    SoundCue::Illegal,
+    SoundCue::Undo,
+    SoundCue::Hint,
+    SoundCue::Win,
+    SoundCue::MenuMove,
+    SoundCue::MenuSelect,
+];
+
+/// The proof that the shipped styles are unchanged by the noise and filter work, in three steps
+/// that hold on every platform: no shipped program sets a `cutoff`, a program without a `cutoff`
+/// renders the waveform through exactly the pre-change arithmetic, and every cue and the music of
+/// both styles render deterministically through that path.
+#[test]
+fn both_shipped_styles_render_the_unchanged_path_only() {
+    use bank::{Bank, MusicCatalog};
+    use synth::render;
+    use test_support::RATE;
+
+    let catalog = MusicCatalog::load(RATE).unwrap();
+    for style in ["default", "retro"] {
+        let bank = Bank::load(style, RATE).unwrap();
+        for program in 0..=127u8 {
+            let timbre = bank.programs().get(program);
+            assert_eq!(timbre.cutoff, None, "style {style}, program {program}");
+        }
+        let programs = bank.programs().clone();
+        for cue in ALL_CUES {
+            if let Some(sequence) = bank.cue(cue) {
+                let first = render(sequence.clone(), programs.clone());
+                let second = render(sequence, programs.clone());
+                assert_eq!(first, second, "style {style}, cue {cue:?}");
+            }
+        }
+        for piece in catalog.pieces() {
+            let first = render(piece.sequence.clone(), programs.clone());
+            let second = render(piece.sequence.clone(), programs.clone());
+            assert_eq!(first, second, "style {style}, music {}", piece.id);
+        }
+    }
+}
