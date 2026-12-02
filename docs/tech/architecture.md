@@ -570,7 +570,7 @@ pub struct NullClipboard;                                // every copy fails wit
   `App::sync_quick` compares the dialog's volume with the settings and applies a clone of the settings with only
   `audio.master` replaced, so a sound change is saved at once for every game and never carries the running game's aids
   into the settings. `restore` is private to `App`; it starts as the program's starting volume (the default volume when
-  that is 0) and is refreshed whenever the window opens with a volume above 0, so off and on return the last level even
+  that is 0) and is refreshed when the window opens with a volume above 0 and when Sound is switched off, never by the slider, so off and on return the last level even
   across closing the dialog. The description of a sound row says the change is saved at once for every game, or shows the
   `audio.*` reason when `AudioStatus` says there is no working output.
   "Save as default" returns `Effect::SaveAids`: `quick` becomes the settings' defaults, they are saved, the dialog

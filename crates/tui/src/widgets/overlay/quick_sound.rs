@@ -20,17 +20,15 @@ use crate::widgets::slider;
 /// Rows the two sound entries take in the dialog body.
 pub(super) const ROWS: u16 = 2;
 
-/// Switches the sound off, or back on at the remembered level.
+/// Switches the sound off and remembers its level, or back on at the remembered level. The slider
+/// never changes the remembered level, so the steps on its way down to 0 are not remembered.
 pub(super) fn toggle(state: &mut QuickOptions) {
-    state.volume = if state.volume == 0 { state.restore } else { 0 };
-}
-
-fn set_volume(state: &mut QuickOptions, value: u8) {
-    let value = value.min(100);
-    if value > 0 {
-        state.restore = value;
+    if state.volume == 0 {
+        state.volume = state.restore;
+    } else {
+        state.restore = state.volume;
+        state.volume = 0;
     }
-    state.volume = value;
 }
 
 /// Handles a key that belongs to the sound rows; `false` leaves it to the rest of the dialog.
@@ -45,7 +43,7 @@ pub(super) fn key(state: &mut QuickOptions, key: &KeyEvent, action: Option<Actio
         },
         VOLUME => {
             if let Some(value) = slider::key_value(key, state.volume) {
-                set_volume(state, value);
+                state.volume = value;
                 return true;
             }
             matches!(action, Some(Action::Select))
@@ -65,7 +63,7 @@ pub(super) fn mouse(
     let text = volume_row(state, volume.width, " ", true);
     state.slider.record_track(&text, volume);
     if let Some(value) = state.slider.mouse_value(event) {
-        set_volume(state, value);
+        state.volume = value;
         state.focus = VOLUME;
         return true;
     }

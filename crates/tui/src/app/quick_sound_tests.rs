@@ -181,6 +181,44 @@ fn the_volume_follows_the_arrows_and_reaching_zero_shows_the_sound_off() {
 }
 
 #[test]
+fn stepping_or_dragging_down_to_zero_keeps_the_earlier_level_for_switching_on() {
+    let mut h = game(Settings::default(), (100, 30));
+    open(&mut h);
+    focus(&mut h, VOLUME);
+    for _ in 0..14 {
+        h.press(KeyCode::Left);
+    }
+    assert_eq!(h.app.settings().audio.master, 0);
+    h.press(KeyCode::Up);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.settings().audio.master, 70);
+
+    let (left_column, right_column, row) = track_ends(&mut h);
+    send_mouse(&mut h, left(MouseButton::Left), right_column, row);
+    for column in (left_column..right_column).rev() {
+        send_mouse(&mut h, drag(), column, row);
+    }
+    send_mouse(&mut h, up(), left_column, row);
+    assert_eq!(h.app.settings().audio.master, 0);
+    h.press(KeyCode::Up);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.settings().audio.master, 70);
+}
+
+#[test]
+fn switching_off_remembers_the_level_set_by_the_slider() {
+    let mut h = game(Settings::default(), (100, 30));
+    open(&mut h);
+    focus(&mut h, VOLUME);
+    h.press(KeyCode::Left);
+    h.press(KeyCode::Up);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.settings().audio.master, 0);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.settings().audio.master, 65);
+}
+
+#[test]
 fn enter_on_the_volume_row_keeps_the_window_open() {
     let mut h = game(Settings::default(), (100, 30));
     open(&mut h);
