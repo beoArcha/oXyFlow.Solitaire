@@ -45,23 +45,7 @@ fn check_music_rules(
     bar_ticks: u32,
     problems: &mut Vec<Problem>,
 ) {
-    let order_pos = sheet.meta.order_pos.unwrap_or(sheet.meta.tempo_pos);
-    if let Some(pos) = find_order_mismatch(
-        &sheet.order,
-        &sheet.meta.order_positions,
-        order_pos,
-        &MUSIC_ORDER,
-        music_slot_matches,
-    ) {
-        problems.push(Problem::new(
-            pos.line,
-            pos.column,
-            ProblemKind::InvalidOrderForKind {
-                kind: "music",
-                expected: MUSIC_ORDER.join(" "),
-            },
-        ));
-    }
+    check_order(sheet, &MUSIC_ORDER, music_slot_matches, problems);
 
     for section in &sheet.sections {
         if matches_with_optional_suffix(&section.name, "chorus")
@@ -82,23 +66,12 @@ fn check_win_rules(
     bar_ticks: u32,
     problems: &mut Vec<Problem>,
 ) {
-    let order_pos = sheet.meta.order_pos.unwrap_or(sheet.meta.tempo_pos);
-    if let Some(pos) = find_order_mismatch(
-        &sheet.order,
-        &sheet.meta.order_positions,
-        order_pos,
+    check_order(
+        sheet,
         &WIN_ORDER,
         |actual, expected| actual == expected,
-    ) {
-        problems.push(Problem::new(
-            pos.line,
-            pos.column,
-            ProblemKind::InvalidOrderForKind {
-                kind: "win",
-                expected: WIN_ORDER.join(" "),
-            },
-        ));
-    }
+        problems,
+    );
 
     let solo_role = win_solo_role(&sheet.tags);
     for section in &sheet.sections {
@@ -245,6 +218,26 @@ fn count_sounding_roles(
         }
     }
     roles.len()
+}
+
+fn check_order(
+    sheet: &Sheet,
+    expected: &[&str],
+    matcher: fn(&str, &str) -> bool,
+    problems: &mut Vec<Problem>,
+) {
+    let order_pos = sheet.meta.order_pos.unwrap_or(sheet.meta.tempo_pos);
+    let positions = &sheet.meta.order_positions;
+    if let Some(pos) = find_order_mismatch(&sheet.order, positions, order_pos, expected, matcher) {
+        problems.push(Problem::new(
+            pos.line,
+            pos.column,
+            ProblemKind::InvalidOrderForKind {
+                kind: sheet.kind.as_str(),
+                expected: expected.join(" "),
+            },
+        ));
+    }
 }
 
 fn find_order_mismatch(
