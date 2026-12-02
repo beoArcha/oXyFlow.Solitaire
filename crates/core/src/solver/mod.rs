@@ -27,7 +27,7 @@ mod yukon;
 
 use crate::game::{SuitCount, Variant, YukonRules, deal};
 use crate::moves::Move;
-use search::{Outcome, Searched, Strategy};
+use search::{Finisher, Model, Outcome, Searched, Strategy};
 
 /// What the solver found out about a deal.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -129,43 +129,84 @@ fn search_deal(variant: Variant, seed: u64, budget: SolveBudget) -> Searched {
     let piles = game.piles();
     let finish = |moves: &[Move]| finishing_tail(variant, seed, moves);
     match variant {
-        Variant::Klondike(draw) => match klondike::Position::from_piles(draw, &piles) {
-            Some(start) => search::run(Strategy::DepthFirst, &start, budget.nodes, &finish),
-            None => unknown(),
-        },
-        Variant::FreeCell => match freecell::Position::from_piles(&piles) {
-            Some(start) => search::run(Strategy::BestFirst, &start, budget.nodes, &finish),
-            None => unknown(),
-        },
-        Variant::Spider(SuitCount::One) => match spider::Position::from_piles(&piles) {
-            Some(start) => search::run(Strategy::DepthFirst, &start, budget.nodes, &finish),
-            None => unknown(),
-        },
-        Variant::Spider(SuitCount::Two | SuitCount::Four) => {
-            match spider::Position::from_piles(&piles) {
-                Some(start) => spider::search_multi(&start, budget.nodes, &finish),
-                None => unknown(),
-            }
-        }
+        Variant::Klondike(draw) => solve_model(
+            Strategy::DepthFirst,
+            klondike::Position::from_piles(draw, &piles),
+            budget,
+            &finish,
+        ),
+        Variant::FreeCell => solve_model(
+            Strategy::BestFirst,
+            freecell::Position::from_piles(&piles),
+            budget,
+            &finish,
+        ),
+        Variant::Spider(suits) => solve_spider(
+            suits,
+            spider::Position::from_piles(&piles),
+            budget,
+            &finish,
+        ),
         Variant::Pyramid(rules) => {
             let recycles = game.stock_status().and_then(|status| status.recycles_left);
-            match pyramid::Position::from_piles(rules, &piles, recycles.unwrap_or(0)) {
-                Some(start) => search::run(Strategy::DepthFirst, &start, budget.nodes, &finish),
-                None => unknown(),
-            }
+            solve_model(
+                Strategy::DepthFirst,
+                pyramid::Position::from_piles(rules, &piles, recycles.unwrap_or(0)),
+                budget,
+                &finish,
+            )
         }
-        Variant::Yukon(rules) => match yukon::Position::from_piles(rules, &piles) {
-            Some(start) => search::run(Strategy::DepthFirst, &start, budget.nodes, &finish),
-            None => unknown(),
-        },
-        Variant::Golf => match golf::Position::from_piles(&piles) {
-            Some(start) => search::run(Strategy::DepthFirst, &start, budget.nodes, &finish),
-            None => unknown(),
-        },
-        Variant::TriPeaks => match tripeaks::Position::from_piles(&piles) {
-            Some(start) => search::run(Strategy::DepthFirst, &start, budget.nodes, &finish),
-            None => unknown(),
-        },
+        Variant::Yukon(rules) => solve_model(
+            Strategy::DepthFirst,
+            yukon::Position::from_piles(rules, &piles),
+            budget,
+            &finish,
+        ),
+        Variant::Golf => solve_model(
+            Strategy::DepthFirst,
+            golf::Position::from_piles(&piles),
+            budget,
+            &finish,
+        ),
+        Variant::TriPeaks => solve_model(
+            Strategy::DepthFirst,
+            tripeaks::Position::from_piles(&piles),
+            budget,
+            &finish,
+        ),
+    }
+}
+
+/// Searches from `start` with `strategy`, or answers `Unknown` when the dealt piles do not fit the
+/// model at all.
+fn solve_model<M: Model>(
+    strategy: Strategy,
+    start: Option<M>,
+    budget: SolveBudget,
+    finish: Finisher,
+) -> Searched {
+    match start {
+        Some(start) => search::run(strategy, &start, budget.nodes, finish),
+        None => unknown(),
+    }
+}
+
+/// Spider: the plain depth-first search for one suit, the pruned multi-phase search for two and
+/// four suits.
+fn solve_spider(
+    suits: SuitCount,
+    start: Option<spider::Position>,
+    budget: SolveBudget,
+    finish: Finisher,
+) -> Searched {
+    let Some(start) = start else {
+        return unknown();
+    };
+    match suits {
+        SuitCount::One => search::run(Strategy::DepthFirst, &start, budget.nodes, finish),
+        SuitCount::Two | SuitCount::Four => {
+            spider::search_multi(&start, budget.nodes, finish)
+        }
     }
 }
 

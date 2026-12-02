@@ -5,7 +5,6 @@ use super::steps::Step;
 use super::tableau;
 use crate::moves::Move;
 use crate::solver::face::{Face, rank, suit};
-use crate::solver::search::Finisher;
 use std::cmp::Reverse;
 
 fn index(value: usize) -> u8 {
@@ -38,28 +37,6 @@ pub(super) fn apply_step(pos: &mut Position, step: Step, moves: &mut Vec<Move>) 
             pos.move_run(from, to, count);
         }
     }
-}
-
-pub(super) fn build_solution(
-    root: &Position,
-    steps: &[Step],
-    at: &Position,
-    finish: Finisher,
-) -> Option<Vec<Move>> {
-    let won = at.is_won();
-    if !won && !may_finish(at) {
-        return None;
-    }
-    let mut moves = Vec::new();
-    let mut state = root.clone();
-    for &step in steps {
-        apply_step(&mut state, step, &mut moves);
-    }
-    if won {
-        return Some(moves);
-    }
-    moves.extend(finish(&moves)?);
-    Some(moves)
 }
 
 /// Collects the top `cap` pruned transfer moves by heuristic score, plus `Deal` if legal.
@@ -133,7 +110,7 @@ fn score_candidate(
     if to_empty && first_empty != Some(to) {
         return None;
     }
-    if to_empty && count == pos.len[from] && pos.hidden[from] == 0 {
+    if to_empty && only_swaps_columns(pos, from, count) {
         return None;
     }
     let card: Face = pos.cols[from][start];
@@ -141,25 +118,89 @@ fn score_candidate(
     if !is_whole && !joins {
         return None;
     }
-    let reveals = start == pos.hidden[from] && pos.hidden[from] > 0;
-    let empties = start == 0 && pos.hidden[from] == 0;
-    let chain = if joins { run_lens[to] + count } else { count };
-    let score = if joins && chain >= RUN {
+    Some(classify_run_score(
+        pos,
+        from,
+        to,
+        start,
+        count,
+        is_whole,
+        joins,
+        card,
+        run_lens,
+    ))
+}
+
+/// A whole all-face-up column onto an empty one only swaps two columns.
+fn only_swaps_columns(pos: &Position, from: usize, count: usize) -> bool {
+    count == pos.len[from] && pos.hidden[from] == 0
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "run scoring reads already-computed column context without reallocating"
+)]
+fn classify_run_score(
+    pos: &Position,
+    from: usize,
+    to: usize,
+    start: usize,
+    count: usize,
+    is_whole: bool,
+    joins: bool,
+    card: Face,
+    run_lens: &[usize; COLUMNS],
+) -> u32 {
+    let (reveals, empties) = move_gains(pos, from, start);
+    if joins {
+        join_score(
+            pos,
+            from,
+            run_lens[to] + count,
+            is_whole,
+            reveals,
+            empties,
+        )
+    } else if reveals {
+        1500 + u32::try_from(pos.hidden[from]).unwrap_or(0)
+    } else if empties {
+        1100
+    } else if pos.len[to] == 0 {
+        300
+    } else {
+        base_off_suit_score(pos, from, start, card)
+    }
+}
+
+/// The score of a move onto its own suit: a completed run first, then a whole run, a reveal, an
+/// emptied column, and the plain join last.
+fn join_score(
+    pos: &Position,
+    from: usize,
+    chain: usize,
+    is_whole: bool,
+    reveals: bool,
+    empties: bool,
+) -> u32 {
+    if chain >= RUN {
         4000
-    } else if joins && is_whole {
+    } else if is_whole {
         2000 + 20 * u32::try_from(chain).unwrap_or(0) + bonus(reveals, empties)
     } else if reveals {
         1500 + u32::try_from(pos.hidden[from]).unwrap_or(0)
     } else if empties {
         1100
-    } else if joins {
-        900 + 10 * u32::try_from(chain).unwrap_or(0)
-    } else if to_empty {
-        300
     } else {
-        base_off_suit_score(pos, from, start, card)
-    };
-    Some(score)
+        900 + 10 * u32::try_from(chain).unwrap_or(0)
+    }
+}
+
+/// What the move achieves on the source column: a face-down card turned over, the column emptied.
+fn move_gains(pos: &Position, from: usize, start: usize) -> (bool, bool) {
+    (
+        start == pos.hidden[from] && pos.hidden[from] > 0,
+        start == 0 && pos.hidden[from] == 0,
+    )
 }
 
 fn bonus(reveals: bool, empties: bool) -> u32 {
