@@ -1,5 +1,4 @@
 use std::collections::BTreeMap;
-use std::f32::consts::TAU;
 
 use midly::num::{u4, u7, u15, u28};
 use midly::{Format, MidiMessage, Timing, TrackEvent, TrackEventKind};
@@ -265,7 +264,32 @@ fn polyblep_saw_c6_non_harmonic_energy_at_most_minus_28_db() {
         ratio_db <= -28.0,
         "saw C6 non-harmonic energy was {ratio_db:.2} dB (expected <= -28.0 dB)"
     );
-    let _ = TAU;
+}
+
+#[test]
+fn the_widest_sweep_of_the_highest_note_stays_in_range() {
+    for waveform in [Waveform::Sine, Waveform::Saw, Waveform::Triangle] {
+        let timbre = Timbre {
+            waveform,
+            attack: 0.0,
+            sustain: 1.0,
+            gain: 1.0,
+            sweep: crate::timbre::MAX_SWEEP_SEMITONES,
+            sweep_time: 0.5,
+            ..Timbre::default()
+        };
+        let note = NoteStart {
+            channel: 0,
+            key: 127,
+            velocity: 127,
+        };
+        let mut voice = Voice::idle();
+        voice.start(note, &timbre, RATE as f32, 1);
+        let peak = (0..RATE)
+            .map(|_| voice.next_sample().abs())
+            .fold(0.0, f32::max);
+        assert!(peak <= 1.1, "{waveform:?}: {peak}");
+    }
 }
 
 #[test]

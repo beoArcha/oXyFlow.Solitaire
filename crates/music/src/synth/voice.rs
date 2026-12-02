@@ -7,6 +7,8 @@ use crate::timbre::{Timbre, Waveform};
 const A4_KEY: f32 = 69.0;
 const A4_HZ: f32 = 440.0;
 const MAX_VELOCITY: f32 = 127.0;
+/// The fastest phase step of a sweep: half the sample rate. A faster one would leave the `0..1` phase range.
+const MAX_SWEEP_INCREMENT: f32 = 0.5;
 const NOISE_STEP: f32 = 1.0 / 4_194_304.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -181,7 +183,7 @@ impl Voice {
             self.sweep_semitones = 0.0;
         } else {
             self.sweep_semitones -= self.sweep_step;
-            self.increment = self.target_increment * (self.sweep_semitones / 12.0).exp2();
+            self.increment = swept(self.target_increment, self.sweep_semitones);
         }
     }
 
@@ -282,8 +284,12 @@ fn sweep_setup(
         return (target_increment, 0, 0.0, 0.0);
     }
     let count = (steps(sweep_time, sample_rate).round() as u32).max(1);
-    let start_increment = target_increment * (sweep / 12.0).exp2();
+    let start_increment = swept(target_increment, sweep);
     (start_increment, count, sweep, sweep / count as f32)
+}
+
+fn swept(target_increment: f32, semitones: f32) -> f32 {
+    (target_increment * (semitones / 12.0).exp2()).min(MAX_SWEEP_INCREMENT)
 }
 
 fn steps(seconds: f32, sample_rate: f32) -> f32 {
