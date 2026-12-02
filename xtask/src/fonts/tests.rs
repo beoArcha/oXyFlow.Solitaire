@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use super::{FontsError, Glyphs, Paths, Source, build, find_python, glyph_sources, probe_python};
+use crate::test_support::TempDir;
 
 const SVG_HEAD: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 2380\">";
 
@@ -24,11 +25,8 @@ fn workspace_root() -> PathBuf {
         .unwrap_or_default()
 }
 
-fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("xtask-fonts-{name}-{}", std::process::id()));
-    fs::remove_dir_all(&dir).ok();
-    fs::create_dir_all(&dir).unwrap();
-    dir
+fn scratch(name: &str) -> TempDir {
+    TempDir::new(&format!("fonts-{name}"))
 }
 
 fn write(path: &Path, text: &str) {
@@ -106,14 +104,17 @@ fn test_glyph_sources_name_the_svg_without_registry_entry() {
 #[test]
 fn test_glyph_sources_expand_mosaic_into_four_corners() {
     let dir = scratch("mosaic");
-    write(&dir.join("backs/ornament/glyphs/mosaic.svg"), SVG_HEAD);
+    write(
+        &dir.path().join("backs/ornament/glyphs/mosaic.svg"),
+        SVG_HEAD,
+    );
     let glyphs = glyphs_of(&[
         ("backs/ornament/mosaic-tl", 0xE6DE),
         ("backs/ornament/mosaic-tr", 0xE6DF),
         ("backs/ornament/mosaic-bl", 0xE6E0),
         ("backs/ornament/mosaic-br", 0xE6E1),
     ]);
-    let sources = glyph_sources(&dir, &glyphs).unwrap();
+    let sources = glyph_sources(dir.path(), &glyphs).unwrap();
     let keys: Vec<&str> = sources
         .files
         .iter()
@@ -129,14 +130,16 @@ fn test_glyph_sources_expand_mosaic_into_four_corners() {
         ]
     );
     assert!(sources.skipped.is_empty());
-    fs::remove_dir_all(&dir).ok();
 }
 
 #[test]
 fn test_glyph_sources_reject_file_name_outside_style_guide() {
     let dir = scratch("names");
-    write(&dir.join("fronts/international/glyphs/Spade.svg"), SVG_HEAD);
-    let error = glyph_sources(&dir, &Glyphs::new()).unwrap_err();
+    write(
+        &dir.path().join("fronts/international/glyphs/Spade.svg"),
+        SVG_HEAD,
+    );
+    let error = glyph_sources(dir.path(), &Glyphs::new()).unwrap_err();
     match error {
         FontsError::Glyph { path, reason } => {
             assert!(path.ends_with("Spade.svg"), "{}", path.display());
@@ -144,7 +147,6 @@ fn test_glyph_sources_reject_file_name_outside_style_guide() {
         }
         other => panic!("expected a glyph error, got {other:?}"),
     }
-    fs::remove_dir_all(&dir).ok();
 }
 
 fn python_or_skip() -> Option<String> {
@@ -218,8 +220,8 @@ fn fact<'a>(facts: &'a [(String, String)], key: &str) -> &'a str {
 fn test_fonts_build_from_fixture_svgs_and_reads_back() {
     let python = python_or_skip().expect("Python 3.11 or newer is required for this test");
     let dir = scratch("e2e");
-    let out = dir.join("oXySolMono-Regular.ttf");
-    let preview = dir.join("preview.html");
+    let out = dir.path().join("oXySolMono-Regular.ttf");
+    let preview = dir.path().join("preview.html");
     build(&fixture_paths(&out, &preview)).unwrap();
 
     let base = workspace_root().join("assets/fonts/base/CascadiaMono.ttf");
@@ -237,10 +239,9 @@ fn test_fonts_build_from_fixture_svgs_and_reads_back() {
     let page = fs::read_to_string(&preview).unwrap();
     assert!(page.contains("&#xE6BC;") && page.contains("oXySol Mono"));
 
-    let again = dir.join("again.ttf");
-    build(&fixture_paths(&again, &dir.join("again.html"))).unwrap();
+    let again = dir.path().join("again.ttf");
+    build(&fixture_paths(&again, &dir.path().join("again.html"))).unwrap();
     assert_eq!(fs::read(&out).unwrap(), fs::read(&again).unwrap());
-    fs::remove_dir_all(&dir).ok();
 }
 
 #[test]
@@ -249,13 +250,13 @@ fn test_fonts_invalid_svg_fails_and_names_file_and_rule() {
     let python = python_or_skip().expect("Python 3.11 or newer is required for this test");
     let dir = scratch("invalid");
     write(
-        &dir.join("fronts/international/glyphs/spade.svg"),
+        &dir.path().join("fronts/international/glyphs/spade.svg"),
         &format!("{SVG_HEAD}<rect x=\"0\" y=\"0\" width=\"10\" height=\"10\"/></svg>"),
     );
     let output = run_script(
         &python,
-        &dir,
-        &dir.join("fronts/international/glyphs/spade.svg"),
+        dir.path(),
+        &dir.path().join("fronts/international/glyphs/spade.svg"),
     );
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(!output.status.success());
@@ -264,7 +265,6 @@ fn test_fonts_invalid_svg_fails_and_names_file_and_rule() {
         stderr.contains("only <path> elements are allowed, found <rect>"),
         "{stderr}"
     );
-    fs::remove_dir_all(&dir).ok();
 }
 
 fn run_script(python: &str, dir: &Path, svg: &Path) -> std::process::Output {
@@ -299,15 +299,14 @@ fn test_fonts_doctype_or_entity_fails_and_names_file_and_rule() {
     ];
     for (document, declaration) in documents {
         let dir = scratch("doctype");
-        let svg = dir.join("fronts/international/glyphs/spade.svg");
+        let svg = dir.path().join("fronts/international/glyphs/spade.svg");
         write(&svg, &document);
-        let output = run_script(&python, &dir, &svg);
+        let output = run_script(&python, dir.path(), &svg);
         let stderr = String::from_utf8_lossy(&output.stderr);
         assert!(!output.status.success());
         assert_eq!(stderr.trim_end().lines().count(), 1, "{stderr}");
         assert!(stderr.contains("spade.svg"), "{stderr}");
         assert!(stderr.contains(declaration), "{stderr}");
-        assert!(!dir.join("out.ttf").exists());
-        fs::remove_dir_all(&dir).ok();
+        assert!(!dir.path().join("out.ttf").exists());
     }
 }
