@@ -155,7 +155,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P8-09 to P8-12
 - **Files:** `assets/audio/music/jazz_3.mst`, `assets/audio/music/jazz_3.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `jazz`; a title of its own; clearly different from the earlier jazz pieces.
+- **Scope:** music structure; tags `in-game`, `jazz`; a title of its own.
+- **Description:** "A night train: the beat of the wheels, passing lights, and strangers who share a deck of cards."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ### P9-09 — Pop piece 3
@@ -164,7 +165,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P8-09 to P8-12
 - **Files:** `assets/audio/music/pop_3.mst`, `assets/audio/music/pop_3.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `pop`; a title of its own; clearly different from the earlier pop pieces.
+- **Scope:** music structure; tags `in-game`, `pop`; a title of its own.
+- **Description:** "A roof above the city in the evening: warm air, distant lights, and somebody close."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ### P9-10 — Electro piece 3
@@ -173,7 +175,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P8-09 to P8-12
 - **Files:** `assets/audio/music/electro_3.mst`, `assets/audio/music/electro_3.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `electro`; a title of its own; clearly different from the earlier electro pieces.
+- **Scope:** music structure; tags `in-game`, `electro`; a title of its own.
+- **Description:** "A ship in orbit: weightless and wide, with the whole planet turning below."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ### P9-11 — Calm piece 3
@@ -182,7 +185,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P8-09 to P8-12
 - **Files:** `assets/audio/music/calm_3.mst`, `assets/audio/music/calm_3.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `calm`; a title of its own; clearly different from the earlier calm pieces.
+- **Scope:** music structure; tags `in-game`, `calm`; a title of its own.
+- **Description:** "Snow falls outside while the stove is warm: safe, soft, and a little sleepy."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ### P9-12 — Jazz piece 4
@@ -191,7 +195,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P8-09 to P8-12
 - **Files:** `assets/audio/music/jazz_4.mst`, `assets/audio/music/jazz_4.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `jazz`; a title of its own; clearly different from the earlier jazz pieces.
+- **Scope:** music structure; tags `in-game`, `jazz`; a title of its own.
+- **Description:** "Rain on the window of an old library: a slow dance with the memory of a game long ago."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ### P9-13 — Pop piece 4
@@ -200,7 +205,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P8-09 to P8-12
 - **Files:** `assets/audio/music/pop_4.mst`, `assets/audio/music/pop_4.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `pop`; a title of its own; clearly different from the earlier pop pieces.
+- **Scope:** music structure; tags `in-game`, `pop`; a title of its own.
+- **Description:** "One more deal after a losing streak: stubborn good mood that ends in a grin."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ### P9-14 — Electro piece 4
@@ -209,7 +215,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P8-09 to P8-12
 - **Files:** `assets/audio/music/electro_4.mst`, `assets/audio/music/electro_4.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `electro`; a title of its own; clearly different from the earlier electro pieces.
+- **Scope:** music structure; tags `in-game`, `electro`; a title of its own.
+- **Description:** "An arcade just before closing time: the last coin, quick fingers, and a new record in sight."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ### P9-15 — Calm piece 4
@@ -218,7 +225,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P8-09 to P8-12
 - **Files:** `assets/audio/music/calm_4.mst`, `assets/audio/music/calm_4.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `calm`; a title of its own; clearly different from the earlier calm pieces.
+- **Scope:** music structure; tags `in-game`, `calm`; a title of its own.
+- **Description:** "A field under the stars: wonder, distance, and a lot of silence between the notes."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ## Polish, review and release

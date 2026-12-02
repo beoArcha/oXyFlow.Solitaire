@@ -20,7 +20,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 26 | 52 |
+| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 34 | 45 |
 | 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper, installers, code review | planned | 0 | 22 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 21 |
 
@@ -374,31 +374,32 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-36 | Crate `oxysol-music`: sequence and synthesizer leave `src/` | Medium | — | DONE |
 | P7-37 | Synth for 4 to 8 parts | Medium | P7-36 | DONE |
 | P7-38 | Crate `oxysol-mst`: grammar, parser and MIDI compiler | Medium | P7-36 | DONE |
-| P7-39 | `.mst` formatter and checker rules | Medium | P7-38 | TODO |
-| P7-40 | `cargo xtask mst`: fmt, build, check and the SHA-512 manifest | Medium | P7-39 | TODO |
-| P7-41 | Roles in both styles; every score becomes `.mst` | Medium | P7-37, P7-40 | TODO |
+| P7-39 | `.mst` formatter and checker rules | Medium | P7-38 | DONE |
+| P7-40 | `cargo xtask mst`: fmt, build, check and the SHA-512 manifest | Medium | P7-39 | DONE |
+| P7-41 | Roles in both styles; every score becomes `.mst` | Medium | P7-37, P7-40 | DONE |
 | P7-42 | Crate `oxysol-audio`, part 1: library, tags, settings and engine | Medium | P7-41 | TODO |
 | P7-43 | Crate `oxysol-audio`, part 2: device and switch-over | Medium | P7-35, P7-42 | TODO |
 | P7-44 | Sound settings: four genres, four celebrations, menu music | Medium | P7-43, O-147 | TODO |
 | O-142 | Quick options: volume and sound off | Small | — | DONE |
-| O-143 | Settings: five tabs, no card preview on Sound and Gameplay | Medium | — | TODO |
-| O-145 | Sound: a saved switch for all sound | Small | O-142 | TODO |
-| O-146 | Settings and quick options: one row per sound | Medium | O-143, O-145 | TODO |
+| O-143 | Settings: five tabs, no card preview on Sound and Gameplay | Medium | — | DONE |
+| O-145 | Sound: a saved switch for all sound | Small | O-142 | DONE |
+| O-146 | Settings and quick options: one row per sound | Medium | O-143, O-145 | DONE |
 | O-147 | Settings: rows that depend on a switch | Medium | O-146 | TODO |
 | O-149 | Settings: clear names and descriptions | Small | O-147 | TODO |
 | O-150 | Quick options: one rule, saved for all games | Medium | O-146 | TODO |
-| O-151 | Menu sounds: emit the two existing cues | Small | — | TODO |
+| O-151 | Menu sounds: emit the two existing cues | Small | — | DONE |
 | O-144 | Settings: listen to a sample on the Sound tab | Medium | O-147, P7-44 | TODO |
 | P7-45 | Hear and measure a sheet: `mst render`, piece tests, author guide | Medium | P7-42 | TODO |
-| P7-25 | Jazz piece, the pilot | Medium | P7-45 | TODO |
+| P7-25 | Jazz piece, the pilot | Medium | P7-45, P7-52 | TODO |
 | P7-27 | Pop piece | Medium | P7-25 and P7-47 accepted by the owner | TODO |
 | P7-29 | Electro piece | Medium | P7-25 and P7-47 accepted by the owner | TODO |
 | P7-31 | Calm piece | Medium | P7-25 and P7-47 accepted by the owner | TODO |
 | P7-46 | Main-menu piece | Medium | P7-25 and P7-47 accepted by the owner; P7-44 to be heard in the game | TODO |
-| P7-47 | Win piece: drum roll 1, the pilot | Small | P7-44, P7-45 | TODO |
+| P7-47 | Win piece: drum roll 1, the pilot | Small | P7-44, P7-45, P7-52 | TODO |
 | P7-48 | Win piece: drum roll 2 | Small | P7-44; P7-25 and P7-47 accepted by the owner | TODO |
 | P7-49 | Win piece: trumpets 1 | Small | P7-44; P7-25 and P7-47 accepted by the owner | TODO |
 | P7-50 | Win piece: trumpets 2 | Small | P7-44; P7-25 and P7-47 accepted by the owner | TODO |
+| P7-52 | `.mst`: every piece says what it conveys | Small | P7-41 | DONE |
 | P7-51 | Remove the old loops and the placeholder | Small | all nine pieces | TODO |
 | P7-04 | Card style: Hungarian suits (Unicode) | Small | P6-04 | DONE |
 | P7-05 | Game: Scorpion | Medium | P6-05 | DRAFT |
