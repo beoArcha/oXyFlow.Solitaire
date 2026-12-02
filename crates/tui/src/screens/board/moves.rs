@@ -236,7 +236,6 @@ impl BoardScreen {
             .and_then(|session| session.forced_finish());
         self.declined = false;
         if self.is_won() {
-            self.cue(SoundCue::Win);
             return Effect::Open(Modal::win());
         }
         if let Some(session) = self.session.as_ref()

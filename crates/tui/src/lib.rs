@@ -6,6 +6,7 @@ pub mod app;
 pub mod audio;
 pub mod caps;
 pub mod card_style;
+pub mod celebration;
 pub mod clipboard;
 pub mod clock;
 pub mod glyphs;
@@ -35,6 +36,7 @@ pub use app::snapshot::{
 };
 pub use app::{App, Deps, Modal, Screen, SearchCommand, SearchProgress, Zone};
 pub use audio::{Audio, AudioSettings, AudioStatus, NullAudio, SoundCue, StyleInfo};
+pub use celebration::CelebrationId;
 pub use clipboard::{Clipboard, ClipboardError, NullClipboard};
 #[cfg(feature = "dev")]
 pub use clock::VirtualClock;

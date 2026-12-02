@@ -337,6 +337,7 @@ fn entering_and_leaving_the_board_updates_audio_in_game_state() {
             remote: false,
         },
         seeds: Box::new(|| 1),
+        celebration_seed: 0,
         start_seed: None,
         sound_styles: sound_styles(),
         user_theme: UserTheme::Missing,

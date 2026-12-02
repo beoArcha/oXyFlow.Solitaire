@@ -6,6 +6,7 @@ use std::time::Duration;
 use oxysol_core::Variant;
 
 use super::dialog::{Button, Text};
+use crate::celebration::{self, CelebrationId};
 use crate::clock::format_elapsed;
 use crate::i18n::{t, tf};
 use crate::screens::variant_label_key;
@@ -27,22 +28,34 @@ pub struct PersonalBest {
 }
 
 /// The win screen of the game `variant` (`None` without a game, which has no personal best);
-/// `focus` is the index of the focused button.
+/// `focus` is the index of the focused button, `celebration` picks the static frame and caption,
+/// and `unicode` selects Unicode (WGL4) or ASCII art.
 pub fn text(
     elapsed: Duration,
     moves: usize,
     variant: Option<Variant>,
     focus: usize,
     best: PersonalBest,
+    celebration: CelebrationId,
+    unicode: bool,
 ) -> Text {
-    let mut lines = vec![
-        t("common.dialog.win_body").into_owned(),
-        tf(
-            "help.overlay.win_time",
-            &[("time", &format_elapsed(elapsed))],
-        ),
-        tf("common.dialog.win_moves", &[("moves", &moves.to_string())]),
-    ];
+    let spec = celebration::spec(celebration);
+    let mut lines = vec![t("common.dialog.win_body").into_owned()];
+    lines.extend(
+        spec.static_frame()
+            .lines(unicode)
+            .iter()
+            .map(|line| (*line).to_owned()),
+    );
+    lines.push(t(spec.caption_key).into_owned());
+    lines.push(tf(
+        "help.overlay.win_time",
+        &[("time", &format_elapsed(elapsed))],
+    ));
+    lines.push(tf(
+        "common.dialog.win_moves",
+        &[("moves", &moves.to_string())],
+    ));
     if let Some(variant) = variant {
         let game = t(variant_label_key(variant)).into_owned();
         if best.time {

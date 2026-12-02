@@ -49,6 +49,7 @@ impl Driver {
             clipboard: Box::new(NullClipboard),
             caps: CAPS,
             seeds: Box::new(move || seed),
+            celebration_seed: 0,
             start_seed: None,
             sound_styles: sound_styles(),
             user_theme: UserTheme::Missing,

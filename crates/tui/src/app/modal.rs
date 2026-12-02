@@ -1,6 +1,7 @@
 //! The modal layer's state: which dialog is open and what confirming it does.
 
 use super::search::SearchProgress;
+use crate::celebration::CelebrationId;
 use crate::screens::Effect;
 use crate::widgets::overlay::{
     CommandLine, GraphicsCheck, GuideWindow, HelpKeys, HowToPlay, MovesWindow, PersonalBest,
@@ -41,9 +42,13 @@ pub enum Modal {
     Alert { message: &'static str },
     /// The search for a winnable deal: progress, then the choices once the cap is reached.
     Search(SearchProgress),
-    /// The win screen; `focus` is the index of the focused button and `best` the personal bests
-    /// the game set (filled in when the dialog opens).
-    Win { focus: usize, best: PersonalBest },
+    /// The win screen; `focus` is the index of the focused button, `best` the personal bests
+    /// the game set, and `celebration` the chosen celebration id (filled in when the dialog opens).
+    Win {
+        focus: usize,
+        best: PersonalBest,
+        celebration: CelebrationId,
+    },
     /// The no-moves-left dialog; `can_undo` includes the Undo button when undo is allowed and
     /// possible, and `focus` is the index of the focused button.
     NoMoves { can_undo: bool, focus: usize },
@@ -68,11 +73,12 @@ impl Modal {
         }
     }
 
-    /// The win screen, with focus on "New game" and no personal best yet.
+    /// The win screen, with focus on "New game", no personal best yet and the default celebration.
     pub fn win() -> Self {
         Modal::Win {
             focus: 0,
             best: PersonalBest::default(),
+            celebration: CelebrationId::default(),
         }
     }
 

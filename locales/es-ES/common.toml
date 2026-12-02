@@ -74,3 +74,12 @@ cancel = "Cancelar"
 storage = "Error al guardar en la base de datos. La partida continúa sin guardar."
 settings_load = "No se pudieron leer los ajustes guardados. Se usan los valores por defecto."
 resume = "No se pudo restaurar la partida guardada."
+
+[celebration]
+fireworks_1 = "Fuegos en el cielo"
+fireworks_2 = "Salva de chispas"
+fireworks_3 = "Fuente de luz"
+drum_roll_1 = "Redoble de tambor"
+drum_roll_2 = "Gran golpe de platillo"
+trumpets_1 = "Fanfarria brillante"
+trumpets_2 = "Toque de trompetas"

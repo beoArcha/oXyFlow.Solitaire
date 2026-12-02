@@ -270,6 +270,7 @@ fn win_moves_the_focus_to_menu() {
     let modal = Modal::Win {
         focus: 2,
         best: Default::default(),
+        celebration: Default::default(),
     };
     let terminal = render(&modal, caps(true), Locale::EnUs, (100, 30), now);
     assert!(text_of(&terminal).contains(&focused(true, "Menu")));
@@ -365,6 +366,7 @@ fn win_names_only_the_personal_bests_it_has() {
             time: true,
             moves: false,
         },
+        celebration: Default::default(),
     };
     let text = text_of(&render(&time, caps(true), Locale::EnUs, (100, 30), now));
     assert!(text.contains("Best time for"), "{text}");
@@ -375,6 +377,7 @@ fn win_names_only_the_personal_bests_it_has() {
             time: true,
             moves: true,
         },
+        celebration: Default::default(),
     };
     let text = text_of(&render(&both, caps(true), Locale::EnUs, (100, 30), now));
     assert!(text.contains("Fewest moves for"), "{text}");
@@ -395,6 +398,7 @@ fn win_offers_same_seed_in_both_locales_with_its_focus() {
     let same_seed = Modal::Win {
         focus: 1,
         best: PersonalBest::default(),
+        celebration: Default::default(),
     };
     let en = text_of(&render(
         &same_seed,
@@ -419,8 +423,56 @@ fn win_offers_same_seed_in_both_locales_with_its_focus() {
             time: true,
             moves: true,
         },
+        celebration: Default::default(),
     };
     let pl = text_of(&render(&best, caps(true), Locale::PlPl, (100, 30), now));
     assert!(pl.contains("Najlepszy czas:"), "{pl}");
     assert!(pl.contains("Najmniej ruchów:"), "{pl}");
+}
+
+#[test]
+fn all_seven_celebrations_fit_100_by_30_in_every_locale_and_glyph_set() {
+    use crate::celebration::{self, CelebrationId};
+    use crate::glyphs::is_wgl4;
+
+    let now = Instant::now();
+    for id in CelebrationId::ALL {
+        let modal = Modal::Win {
+            focus: 0,
+            best: PersonalBest {
+                time: true,
+                moves: true,
+            },
+            celebration: id,
+        };
+        for locale in Locale::offered() {
+            for unicode in [true, false] {
+                let terminal = render(&modal, caps(unicode), locale, (100, 30), now);
+                let rect = super::geometry(
+                    ratatui::layout::Rect::new(0, 0, 100, 30),
+                    &modal,
+                    &BoardScreen::new(),
+                    now,
+                )
+                .frame;
+                assert!(rect.width <= 100 && rect.height <= 30, "{id:?} {locale:?}");
+                let text = text_of(&terminal);
+                let caption = i18n::t(celebration::spec(id).caption_key);
+                assert!(
+                    text.contains(&*caption),
+                    "{id:?} {locale:?}: missing {caption}"
+                );
+                assert!(text.contains(&*i18n::t("help.overlay.new_game")));
+                assert!(text.contains(&*i18n::t("help.overlay.menu")));
+                for ch in text.chars() {
+                    if unicode {
+                        assert!(ch.is_ascii() || is_wgl4(ch), "{id:?} {locale:?}: {ch:?}");
+                    } else if locale == Locale::EnUs {
+                        assert!(ch.is_ascii(), "{id:?} EnUs ascii: {ch:?}");
+                    }
+                }
+            }
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
 }

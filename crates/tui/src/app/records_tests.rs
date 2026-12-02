@@ -113,16 +113,17 @@ fn the_win_dialog_opened_by_a_faster_game_marks_the_best_time() {
     });
     h.advance(60);
     h.app.apply(Effect::Open(Modal::win()));
-    assert_eq!(
+    assert!(matches!(
         h.app.modal(),
-        Some(&Modal::Win {
+        Some(Modal::Win {
             focus: 0,
             best: PersonalBest {
                 time: true,
                 moves: false
-            }
+            },
+            ..
         })
-    );
+    ));
 }
 
 #[test]

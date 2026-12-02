@@ -30,7 +30,9 @@ const AUDIO_TABLE: &str = "audio_styles.rs";
 const MANIFEST: &str = "style.toml";
 const MUSIC_MANIFEST: &str = "music.toml";
 const MUSIC_DIR: &str = "music";
-const SHARED_DIRS: [&str; 2] = [MUSIC_DIR, "win"];
+const WIN_DIR: &str = "win";
+const WIN_PLACEHOLDER: &str = "fireworks_1.mid";
+const SHARED_DIRS: [&str; 2] = [MUSIC_DIR, WIN_DIR];
 const GENRES: [&str; 5] = ["jazz", "pop", "electro", "calm", "retro"];
 
 struct CatalogPiece<'a> {
@@ -87,8 +89,39 @@ fn embed_audio_assets() -> io::Result<()> {
     }
     table.push_str("];\n\n");
     table.push_str(&embed_music_catalog(&audio_dir)?);
+    table.push('\n');
+    table.push_str(&embed_win_sounds(&audio_dir)?);
     let out_dir = PathBuf::from(env::var("OUT_DIR").map_err(io::Error::other)?);
     fs::write(out_dir.join(AUDIO_TABLE), table)
+}
+
+fn embed_win_sounds(audio_dir: &Path) -> io::Result<String> {
+    let win_dir = audio_dir.join(WIN_DIR);
+    println!("cargo:rerun-if-changed={}", win_dir.display());
+    let files = midi_files(&win_dir)?;
+    validate_win_sounds(&files).map_err(io::Error::other)?;
+    let mut out = String::from("pub static EMBEDDED_WIN_FILES: &[EmbeddedFile] = &[\n");
+    for (name, path) in files {
+        println!("cargo:rerun-if-changed={}", path.display());
+        let location = path.to_string_lossy().into_owned();
+        out.push_str(&format!(
+            "    EmbeddedFile {{ name: {name:?}, bytes: include_bytes!({location:?}) }},\n"
+        ));
+    }
+    out.push_str("];\n");
+    Ok(out)
+}
+
+fn validate_win_sounds(files: &[(String, PathBuf)]) -> Result<(), String> {
+    if !files.iter().any(|(name, _)| name == WIN_PLACEHOLDER) {
+        return Err(format!(
+            "assets/audio/win/ is missing placeholder `{WIN_PLACEHOLDER}`"
+        ));
+    }
+    for (name, path) in files {
+        validate_midi_file(&format!("win `{name}`"), name, path)?;
+    }
+    Ok(())
 }
 
 fn embed_music_catalog(audio_dir: &Path) -> io::Result<String> {
@@ -200,23 +233,26 @@ fn validate_midi_entry(id: &str, file: &str, files: &[(String, PathBuf)]) -> Res
             "music.toml piece `{id}` references missing MIDI file `{file}`"
         ));
     };
-    let bytes = fs::read(path)
-        .map_err(|error| format!("music.toml piece `{id}` cannot read file `{file}`: {error}"))?;
-    let smf = Smf::parse(&bytes).map_err(|error| {
-        format!("music.toml piece `{id}` file `{file}` is not a valid MIDI file: {error}")
-    })?;
+    validate_midi_file(&format!("music.toml piece `{id}`"), file, path)
+}
+
+fn validate_midi_file(context: &str, file: &str, path: &Path) -> Result<(), String> {
+    let bytes =
+        fs::read(path).map_err(|error| format!("{context} cannot read file `{file}`: {error}"))?;
+    let smf = Smf::parse(&bytes)
+        .map_err(|error| format!("{context} file `{file}` is not a valid MIDI file: {error}"))?;
     if smf.header.format == Format::Sequential {
         return Err(format!(
-            "music.toml piece `{id}` file `{file}` uses unsupported format 2 MIDI"
+            "{context} file `{file}` uses unsupported format 2 MIDI"
         ));
     }
     match smf.header.timing {
         Timing::Metrical(ticks) if ticks.as_int() > 0 => Ok(()),
         Timing::Metrical(_) => Err(format!(
-            "music.toml piece `{id}` file `{file}` declares zero ticks per beat"
+            "{context} file `{file}` declares zero ticks per beat"
         )),
         Timing::Timecode(..) => Err(format!(
-            "music.toml piece `{id}` file `{file}` uses unsupported SMPTE timing"
+            "{context} file `{file}` uses unsupported SMPTE timing"
         )),
     }
 }

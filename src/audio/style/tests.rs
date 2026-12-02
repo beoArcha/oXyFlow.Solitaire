@@ -56,10 +56,14 @@ fn integers_are_accepted_for_numeric_fields() {
 #[test]
 fn every_cue_key_round_trips() {
     for (key, cue) in CUE_KEYS {
-        assert_eq!(cue_key(cue), key);
+        assert_eq!(cue_key(cue), Some(key));
         let text = format!("[cues]\n{key} = \"a.mid\"\n");
         assert_eq!(Style::parse(&text).unwrap().cues.len(), 1);
     }
+    assert_eq!(
+        cue_key(SoundCue::Celebration(oxysol_tui::CelebrationId::Fireworks1)),
+        None
+    );
 }
 
 #[test]

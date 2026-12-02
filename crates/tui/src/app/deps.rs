@@ -16,6 +16,8 @@ pub struct Deps {
     pub caps: TerminalCaps,
     /// Fresh seed for "New game"; a typed seed bypasses it.
     pub seeds: Box<dyn FnMut() -> u64>,
+    /// Entertainment RNG seed for win celebrations, separate from deal seeds (T-54).
+    pub celebration_seed: u64,
     /// A seed from the command line: the main menu opens on the games dealt from it.
     pub start_seed: Option<u64>,
     /// The sound styles the settings offer, in order; the binary embeds them.

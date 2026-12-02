@@ -25,19 +25,21 @@ const CUE_KEYS: [(&str, SoundCue); 10] = [
     ("menu_select", SoundCue::MenuSelect),
 ];
 
-/// The `style.toml` key of a cue, as used in the `[cues]` table.
-pub fn cue_key(cue: SoundCue) -> &'static str {
+/// The `style.toml` key of a cue, as used in the `[cues]` table. Shared win celebrations do not
+/// belong to per-style `[cues]` and return `None`.
+pub fn cue_key(cue: SoundCue) -> Option<&'static str> {
     match cue {
-        SoundCue::CardPick => "card_pick",
-        SoundCue::CardPlace => "card_place",
-        SoundCue::CardFlip => "card_flip",
-        SoundCue::StockDeal => "stock_deal",
-        SoundCue::Illegal => "illegal",
-        SoundCue::Undo => "undo",
-        SoundCue::Hint => "hint",
-        SoundCue::Win => "win",
-        SoundCue::MenuMove => "menu_move",
-        SoundCue::MenuSelect => "menu_select",
+        SoundCue::CardPick => Some("card_pick"),
+        SoundCue::CardPlace => Some("card_place"),
+        SoundCue::CardFlip => Some("card_flip"),
+        SoundCue::StockDeal => Some("stock_deal"),
+        SoundCue::Illegal => Some("illegal"),
+        SoundCue::Undo => Some("undo"),
+        SoundCue::Hint => Some("hint"),
+        SoundCue::Win => Some("win"),
+        SoundCue::Celebration(_) => None,
+        SoundCue::MenuMove => Some("menu_move"),
+        SoundCue::MenuSelect => Some("menu_select"),
     }
 }
 

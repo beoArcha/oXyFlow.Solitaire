@@ -1,0 +1,10 @@
+# fireworks_1: placeholder win celebration (original, soft start and end)
+tempo 120
+program 1
+
+p
+crescendo mf 4
+C4:8 E4:8 G4:8 B4:8
+C5:8 E5:8 G5:8 E5:8
+diminuendo pp 4
+D5:8 C5:8 G4:8 E4+G4+C5:2@24

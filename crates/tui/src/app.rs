@@ -17,6 +17,7 @@ use self::search::Search;
 use crate::audio::{Audio, StyleInfo};
 use crate::caps::TerminalCaps;
 use crate::card_style::{CardStyles, DEFAULT_BACK, DEFAULT_FRONT};
+use crate::celebration::CelebrationPicker;
 use crate::clipboard::Clipboard;
 use crate::glyphs::Glyphs;
 use crate::i18n;
@@ -78,6 +79,7 @@ pub struct App {
     audio: Box<dyn Audio>,
     clipboard: Box<dyn Clipboard>,
     seeds: Box<dyn FnMut() -> u64>,
+    celebrations: CelebrationPicker,
     solver: Box<dyn Solver>,
     full_screen: FullScreenState,
     priority: PriorityState,
@@ -124,6 +126,7 @@ impl App {
             clipboard,
             caps,
             seeds,
+            celebration_seed,
             start_seed,
             sound_styles,
             user_theme,
@@ -139,6 +142,7 @@ impl App {
             audio,
             clipboard,
             seeds,
+            celebrations: CelebrationPicker::new(celebration_seed),
             solver,
             full_screen: FullScreenState::new(display),
             priority: PriorityState::new(priority),
@@ -379,6 +383,8 @@ pub mod snapshot;
 
 #[cfg(test)]
 mod card_font_tests;
+#[cfg(test)]
+mod celebration_tests;
 #[cfg(test)]
 mod display_tests;
 #[cfg(test)]

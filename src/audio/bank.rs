@@ -1,6 +1,9 @@
 //! The sounds of one sound style (`Bank`) and the shared music catalog (`MusicCatalog`), parsed
 //! from the embedded assets at the sample rate of the output. Pure: reads only the bytes given.
 
+mod win;
+pub use win::{WinSounds, WinSoundsError};
+
 use std::collections::HashMap;
 use std::str::Utf8Error;
 use std::sync::Arc;
@@ -192,6 +195,13 @@ impl MusicCatalog {
 
 fn find_music_file(name: &str) -> Option<&'static [u8]> {
     EMBEDDED_MUSIC_FILES
+        .iter()
+        .find(|file| file.name == name)
+        .map(|file| file.bytes)
+}
+
+pub(super) fn find_win_file(name: &str) -> Option<&'static [u8]> {
+    EMBEDDED_WIN_FILES
         .iter()
         .find(|file| file.name == name)
         .map(|file| file.bytes)

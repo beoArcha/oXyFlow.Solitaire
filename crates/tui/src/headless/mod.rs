@@ -42,6 +42,7 @@ pub struct HeadlessConfig {
     pub settings: Option<Settings>,
     pub start_seed: Option<u64>,
     pub seed_start: u64,
+    pub celebration_seed: u64,
     pub sound_styles: Vec<StyleInfo>,
     pub version: &'static str,
     pub zone: Zone,
@@ -61,6 +62,7 @@ impl Default for HeadlessConfig {
             settings: None,
             start_seed: None,
             seed_start: 1,
+            celebration_seed: 1,
             sound_styles: default_sound_styles(),
             version: env!("CARGO_PKG_VERSION"),
             zone: Zone::Utc,
@@ -187,6 +189,7 @@ impl Headless {
                 next_seed = next_seed.wrapping_add(1);
                 seed
             }),
+            celebration_seed: config.celebration_seed,
             start_seed: config.start_seed,
             sound_styles: config.sound_styles,
             user_theme: UserTheme::Missing,
