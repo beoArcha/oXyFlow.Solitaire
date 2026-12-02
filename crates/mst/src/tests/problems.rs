@@ -21,6 +21,7 @@ fn multiple_mistakes_in_one_sheet_report_all_with_exact_line_and_column() {
     let text = "\
 mst 2
 title \"Żółć\"
+description \"A test sheet that checks the parser and its rules.\"
 kind music
 tags in-game
 tempo 400
@@ -44,28 +45,28 @@ lead | B5:8 G5:8 F5:8 E5:8 D5:2 |
                 },
             ),
             Problem::new(
-                5,
+                6,
                 7,
                 ProblemKind::TempoOutOfRange {
                     found: "400".to_owned(),
                 },
             ),
             Problem::new(
-                7,
+                8,
                 12,
                 ProblemKind::UnknownRole {
                     found: "piano".to_owned(),
                 },
             ),
             Problem::new(
-                8,
+                9,
                 12,
                 ProblemKind::UnknownSectionInOrder {
                     name: "ghost".to_owned(),
                 },
             ),
             Problem::new(
-                11,
+                12,
                 8,
                 ProblemKind::BarDurationMismatch {
                     bar: 1,
@@ -76,7 +77,7 @@ lead | B5:8 G5:8 F5:8 E5:8 D5:2 |
                 },
             ),
             Problem::new(
-                11,
+                12,
                 25,
                 ProblemKind::BarDurationMismatch {
                     bar: 2,
@@ -87,7 +88,7 @@ lead | B5:8 G5:8 F5:8 E5:8 D5:2 |
                 },
             ),
             Problem::new(
-                12,
+                13,
                 8,
                 ProblemKind::TiePitchMismatch {
                     expected: "A5".to_owned(),
@@ -98,13 +99,13 @@ lead | B5:8 G5:8 F5:8 E5:8 D5:2 |
     );
     assert_eq!(
         errs[4].to_string(),
-        "11:8: bar 1 of lead has 2 beats, 4/4 needs 4"
+        "12:8: bar 1 of lead has 2 beats, 4/4 needs 4"
     );
     assert_eq!(
-        parse("mst 1\ntitle \"A\"\nkind music\ntags t\ntempo 120\ntime 4/4\nparts lead\norder m\nsection m\nlead | C4:2 C4:4. |\n")
+        parse("mst 1\ntitle \"A\"\ndescription \"A test sheet that checks the parser and its rules.\"\nkind music\ntags t\ntempo 120\ntime 4/4\nparts lead\norder m\nsection m\nlead | C4:2 C4:4. |\n")
             .unwrap_err()[0]
             .to_string(),
-        "10:8: bar 1 of lead has 3.5 beats, 4/4 needs 4"
+        "11:8: bar 1 of lead has 3.5 beats, 4/4 needs 4"
     );
 }
 
@@ -187,7 +188,7 @@ fn parts_order_and_kind_time_problems() {
     });
 
     let long_order = format!(
-        "mst 1\ntitle \"x\"\nkind win\ntags t\ntempo 120\ntime 4/4\nparts lead\norder {}\nsection a\nlead | C4:1 |\n",
+        "mst 1\ntitle \"x\"\ndescription \"A test sheet that checks the parser and its rules.\"\nkind win\ntags t\ntempo 120\ntime 4/4\nparts lead\norder {}\nsection a\nlead | C4:1 |\n",
         vec!["a"; 257].join(" ")
     );
     has_kind(&long_order, |k| {
@@ -205,7 +206,7 @@ fn parts_order_and_kind_time_problems() {
         |k| matches!(k, ProblemKind::OrderWithoutTime),
     );
     has_kind(
-        "mst 1\ntitle \"x\"\nkind music\ntags t\ntempo 120\nparts lead\n",
+        "mst 1\ntitle \"x\"\ndescription \"A test sheet that checks the parser and its rules.\"\nkind music\ntags t\ntempo 120\nparts lead\n",
         |k| matches!(k, ProblemKind::TimeRequiredForKind { kind: "music" }),
     );
 }

@@ -36,6 +36,7 @@ pub const MAX_TOTAL_TICKS: u32 = 10_000_000;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Sheet {
     pub title: String,
+    pub description: Option<String>,
     pub kind: SheetKind,
     pub tags: Vec<String>,
     pub tempo: u16,
@@ -141,6 +142,7 @@ pub fn parse(text: &str) -> Result<Sheet, Vec<Problem>> {
 
     Ok(Sheet {
         title,
+        description: headers.description,
         kind,
         tags,
         tempo,

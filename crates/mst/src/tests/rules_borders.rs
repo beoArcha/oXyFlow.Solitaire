@@ -70,6 +70,7 @@ fn music_duration_borders_at_60_and_120_seconds() {
     let header = "\
 mst 1
 title \"Music\"
+description \"A test sheet that checks the parser and its rules.\"
 kind music
 tags main-menu
 tempo 120
@@ -93,7 +94,7 @@ order intro chorus verse chorus verse chorus outro
     assert_eq!(
         check_text(&make_music(120, 4, 4, 5)),
         vec![Problem::new(
-            5,
+            6,
             1,
             ProblemKind::DurationOutOfRange {
                 kind: "music",
@@ -109,7 +110,7 @@ order intro chorus verse chorus verse chorus outro
     assert_eq!(
         check_text(&make_music(119, 8, 8, 12)),
         vec![Problem::new(
-            5,
+            6,
             1,
             ProblemKind::DurationOutOfRange {
                 kind: "music",
@@ -130,7 +131,7 @@ fn win_and_effect_duration_exact_borders() {
     assert_eq!(
         check_text(&make_win(241)),
         vec![Problem::new(
-            5,
+            6,
             1,
             ProblemKind::DurationOutOfRange {
                 kind: "win",
@@ -144,7 +145,7 @@ fn win_and_effect_duration_exact_borders() {
     assert_eq!(
         check_text(&make_win(127)),
         vec![Problem::new(
-            5,
+            6,
             1,
             ProblemKind::DurationOutOfRange {
                 kind: "win",

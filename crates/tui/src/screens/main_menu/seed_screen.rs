@@ -136,6 +136,24 @@ impl SeedScreen {
         matches!(&self.page, Page::Typing(field) if field.captures_text())
     }
 
+    /// The page shown, as its position among the four pages.
+    pub(super) fn page_view(&self) -> usize {
+        match &self.page {
+            Page::Options => 0,
+            Page::Typing(_) => 1,
+            Page::Played => 2,
+            Page::Levels(_) => 3,
+        }
+    }
+
+    /// The focused row of the page: its list row, or the stop of the typing page.
+    pub(super) fn focus_row(&self) -> usize {
+        match &self.page {
+            Page::Typing(field) => field.focus_row(),
+            _ => self.list.focus(),
+        }
+    }
+
     #[cfg(feature = "dev")]
     pub(super) fn dev_state(
         &self,

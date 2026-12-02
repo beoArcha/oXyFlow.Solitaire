@@ -1,6 +1,7 @@
 pub(super) const MUSIC_SHEET: &str = "\
 mst 1
 title \"Fixture Waltz\"
+description \"A waltz fixture that only the build tests read.\"
 kind music
 tags in-game jazz
 tempo 120
@@ -30,6 +31,7 @@ lead  | C4:1 | % | % | % |
 pub(super) const WIN_SHEET: &str = "\
 mst 1
 title \"Fixture Fanfare\"
+description \"A fanfare fixture that only the build tests read.\"
 kind win
 tags drums
 tempo 120

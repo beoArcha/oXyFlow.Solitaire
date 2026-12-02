@@ -84,6 +84,10 @@ impl LanguagePicker {
         self.pointer = None;
     }
 
+    pub(crate) fn focus_index(&self) -> usize {
+        self.open.unwrap_or(0)
+    }
+
     #[cfg(feature = "dev")]
     pub(crate) fn dev_tooltip_visible(&self, focused: bool) -> bool {
         self.open.is_none()

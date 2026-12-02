@@ -14,8 +14,7 @@ fn has_kind(text: &str, pred: impl Fn(&ProblemKind) -> bool) {
 
 #[test]
 fn section_and_bar_structure_problems() {
-    let head =
-        "mst 1\ntitle \"x\"\nkind win\ntags t\ntempo 120\ntime 4/4\nparts lead bass\norder a\n";
+    let head = "mst 1\ntitle \"x\"\ndescription \"A test sheet that checks the parser and its rules.\"\nkind win\ntags t\ntempo 120\ntime 4/4\nparts lead bass\norder a\n";
     has_kind(&format!("{head}section a extra\nlead | C4:1 |\n"), |k| {
         matches!(k, ProblemKind::InvalidSectionSyntax)
     });

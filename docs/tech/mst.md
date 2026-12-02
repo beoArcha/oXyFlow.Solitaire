@@ -3,13 +3,13 @@
 `.mst` (music sheet text) is the text score format for oXySol music pieces, win celebrations and sound-effect cues.
 The `oxysol-mst` crate (`crates/mst`) parses `.mst` text and compiles it to Standard MIDI Files without file, terminal, clock or network access.
 
-**Versioning:** the format starts with `mst 1`. The version number changes only when an existing sheet would sound different. Unknown versions are rejected.
+**Versioning:** the format starts with `mst 1`. The version number changes only when an existing sheet would sound different. A `description` changes no sound, so it does not change the version. Unknown versions are rejected.
 
 ## Grammar
 
 ```text
 file     = "mst 1" header+ section+          one statement per line; "#" starts a full-line comment
-header   = title "<text>" | kind music|win|effect | tags <tag>+ | tempo <20..300> | time <n>/<d>
+header   = title "<text>" | description "<text>" | kind music|win|effect | tags <tag>+ | tempo <20..300> | time <n>/<d>
          | parts <part>+ | order <section>+
 section  = "section" <name>, then lines      <part> | bar | bar |
 bar      = items filling exactly one `time`, or "%" (repeat the previous bar)
@@ -32,6 +32,7 @@ length   = 1 2 4 8 16 32, with "." (dotted) or "t" (triplet)
 - Headers may appear in any order before the body (sections or free-sheet part lines). Each header may appear at most once.
 - **Required headers:** `title`, `kind`, `tags`, `tempo` and `parts` are always required.
   - `title "<text>"`: double-quoted title string on one line (no escape sequences).
+  - `description "<text>"`: double-quoted text on one line (no escape sequences), one sentence about what the piece conveys. At most once. Required for `music` and `win`; not allowed for `effect`. It has 20 to 160 Unicode characters (`chars().count()`), both bounds inclusive. It changes no sound: the version stays `mst 1` and the compiled `.mid` bytes do not depend on it. It is not written to the MIDI file. `cargo xtask mst check` and `cargo xtask mst build` reject two sheets with the same description and name both files.
   - `kind`: one of `music`, `win`, `effect`.
   - `tags <tag>+`: one or more non-empty identifier tags (`[A-Za-z0-9_-]+`).
   - `tempo <bpm>`: integer from `20` to `300`.
@@ -84,6 +85,7 @@ length   = 1 2 4 8 16 32, with "." (dotted) or "t" (triplet)
 ```text
 mst 1
 title "Full Table"
+description "A snare roll grows into the tune, and the full table celebrates the win."
 kind win
 tags drums
 tempo 138
@@ -146,7 +148,7 @@ assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4
 ## Formatter
 
 - Invalid input returns its parse problems and is never rewritten.
-- Fixed header order: `mst`, `title`, `kind`, `tags`, `tempo`, `time` (when present), `parts`, `order` (when present). Items within `tags`, `parts` and `order` keep the author's order.
+- Fixed header order: `mst`, `title`, `description` (when present), `kind`, `tags`, `tempo`, `time` (when present), `parts`, `order` (when present). Items within `tags`, `parts` and `order` keep the author's order.
 - Blank lines in input are ignored; one blank line is emitted before each `section` (preceding any leading comments of that section), and no other blank lines.
 - Single spaces separate tokens; part names on part lines are padded with trailing spaces to the character length of the longest part name declared in `parts`.
 - Columns are counted in Unicode characters (`chars().count()`). Each part-line statement keeps its starting break; when a timed part line exceeds 100 columns, it breaks only at a bar line (`|`) and repeats the padded part name on each continuation line. A single bar longer than 100 columns stays on its own line. Headers and free-sheet part lines stay on one line each.

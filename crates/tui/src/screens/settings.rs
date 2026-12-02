@@ -109,6 +109,11 @@ impl SettingsScreen {
         self.previewing = previewing;
     }
 
+    /// The tab and the focused row of that tab: a tab change is a move, not an activation.
+    pub(crate) fn focus_place(&self) -> (usize, usize) {
+        (self.tab.index(), self.focus_index())
+    }
+
     #[cfg(feature = "dev")]
     pub(crate) fn dev_state(&self) -> (Tab, usize, Option<Field>, bool) {
         (

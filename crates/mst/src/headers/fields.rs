@@ -2,6 +2,7 @@
 
 use std::collections::HashSet;
 
+use crate::headers::description::{TextHeader, check_description_kind};
 use crate::headers::{
     MAX_ORDER_LEN, MAX_PITCHED_PARTS, MAX_TEMPO, MIN_TEMPO, OrderEntry, ParsedHeaders, PartDecl,
     SheetKind, TimeSignature, is_header_keyword, is_plain_digits, is_valid_ident, parse_part_name,
@@ -13,6 +14,7 @@ use crate::tokens::{Statement, TokenKind};
 #[derive(Default)]
 pub(crate) struct HeaderState {
     pub title: Option<String>,
+    pub description: Option<String>,
     pub kind: Option<SheetKind>,
     pub tags: Option<Vec<String>>,
     pub tempo: Option<u16>,
@@ -25,6 +27,7 @@ pub(crate) struct HeaderState {
 #[derive(Default)]
 pub(crate) struct HeaderSeen {
     pub title: bool,
+    pub description: bool,
     pub kind: bool,
     pub tags: bool,
     pub tempo: bool,
@@ -65,6 +68,7 @@ impl HeaderState {
                 ProblemKind::DuplicateVersion,
             )),
             "title" => self.parse_title(stmt, problems),
+            "description" => self.parse_description(stmt, problems),
             "kind" => self.parse_kind(stmt, problems),
             "tags" => self.parse_tags(stmt, problems),
             "tempo" => self.parse_tempo(stmt, problems),
@@ -82,7 +86,13 @@ impl HeaderState {
     }
 
     fn parse_title(&mut self, stmt: &Statement, problems: &mut Vec<Problem>) {
-        let Some(val) = take_single_arg(&mut self.seen.title, "title", stmt, problems, true) else {
+        let Some(val) = take_single_arg(
+            &mut self.seen.title,
+            "title",
+            stmt,
+            problems,
+            Some(TextHeader::Title),
+        ) else {
             return;
         };
         match &val.kind {
@@ -96,7 +106,7 @@ impl HeaderState {
     }
 
     fn parse_kind(&mut self, stmt: &Statement, problems: &mut Vec<Problem>) {
-        let Some(val) = take_single_arg(&mut self.seen.kind, "kind", stmt, problems, false) else {
+        let Some(val) = take_single_arg(&mut self.seen.kind, "kind", stmt, problems, None) else {
             return;
         };
         if let Some(kind) = val.as_word().and_then(SheetKind::from_str) {
@@ -134,8 +144,7 @@ impl HeaderState {
     }
 
     fn parse_tempo(&mut self, stmt: &Statement, problems: &mut Vec<Problem>) {
-        let Some(val) = take_single_arg(&mut self.seen.tempo, "tempo", stmt, problems, false)
-        else {
+        let Some(val) = take_single_arg(&mut self.seen.tempo, "tempo", stmt, problems, None) else {
             return;
         };
         let parsed = val
@@ -157,7 +166,7 @@ impl HeaderState {
     }
 
     fn parse_time(&mut self, stmt: &Statement, problems: &mut Vec<Problem>) {
-        let Some(val) = take_single_arg(&mut self.seen.time, "time", stmt, problems, false) else {
+        let Some(val) = take_single_arg(&mut self.seen.time, "time", stmt, problems, None) else {
             return;
         };
         if let Some(ts) = val.as_word().and_then(parse_time_sig) {
@@ -255,9 +264,11 @@ impl HeaderState {
             }
         }
         check_time_and_order(self.kind, self.seen.time, self.seen.order, problems);
+        check_description_kind(self.kind, self.seen.description, problems);
 
         ParsedHeaders {
             title: self.title,
+            description: self.description,
             kind: self.kind,
             tags: self.tags,
             tempo: self.tempo,
