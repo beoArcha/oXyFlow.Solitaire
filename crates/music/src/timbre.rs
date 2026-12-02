@@ -139,8 +139,6 @@ pub struct Kit {
 }
 
 impl Kit {
-    /// Builds a complete kit from `roles` and `hits`, rejecting missing, unpitched or invalid
-    /// entries.
     pub fn new(
         roles: BTreeMap<Role, Timbre>,
         hits: BTreeMap<Hit, Timbre>,
@@ -152,37 +150,21 @@ impl Kit {
         }
         let mut kit = Self::uniform(Timbre::default());
         for role in Role::PITCHED {
-            let Some(&timbre) = roles.get(&role) else {
-                return Err(KitError::MissingRole { role: role.name() });
-            };
-            timbre
-                .validate()
-                .map_err(|source| KitError::InvalidRoleTimbre {
-                    role: role.name(),
-                    source,
-                })?;
-            if let Some(slot) = role.pitched_index().and_then(|idx| kit.roles.get_mut(idx)) {
-                *slot = timbre;
-            }
+            let timbre = roles
+                .get(&role)
+                .ok_or(KitError::MissingRole { role: role.name() })?;
+            kit.set_role(role, *timbre)?;
         }
         for hit in Hit::ALL {
-            let Some(&timbre) = hits.get(&hit) else {
-                return Err(KitError::MissingHit { hit: hit.name() });
-            };
-            timbre
-                .validate()
-                .map_err(|source| KitError::InvalidHitTimbre {
-                    hit: hit.name(),
-                    source,
-                })?;
-            if let Some(slot) = kit.hits.get_mut(hit.index()) {
-                *slot = timbre;
-            }
+            let timbre = hits
+                .get(&hit)
+                .ok_or(KitError::MissingHit { hit: hit.name() })?;
+            kit.set_hit(hit, *timbre)?;
         }
         Ok(kit)
     }
 
-    /// A kit with `timbre` assigned to every pitched role and hit, for tests and silent placeholders.
+    /// For tests and for a bank without a style, where no note ever plays.
     pub const fn uniform(timbre: Timbre) -> Self {
         Self {
             roles: [timbre; Role::PITCHED.len()],

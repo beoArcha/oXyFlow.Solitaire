@@ -42,7 +42,6 @@ impl Role {
         Self::Ping,
     ];
 
-    /// Every pitched role in specification order.
     pub const PITCHED: [Self; 12] = [
         Self::Lead,
         Self::Answer,

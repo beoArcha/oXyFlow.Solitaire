@@ -54,8 +54,8 @@ gain = 0.70
 
 Maps a sound cue to a `.mid` file. A cue that is not listed is silent. The keys are:
 `card_pick`, `card_place`, `card_flip`, `stock_deal`, `illegal`, `undo`, `hint`, `menu_move`, `menu_select`.
-Any other key is an error. Win celebrations play their own files from `assets/audio/win/`; a celebration without a
-file is silent.
+Any other key is an error. Win celebrations are not style cues: they play the files in `assets/audio/win/`, and a
+celebration whose own file does not exist yet plays `fireworks_1.mid`.
 
 ### `[role.<name>]`
 
