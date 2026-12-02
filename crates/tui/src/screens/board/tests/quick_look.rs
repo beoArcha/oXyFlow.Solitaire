@@ -17,7 +17,8 @@ use crate::theme::{Theme, ThemeId, Token};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const WIDE: (u16, u16) = (140, 40);
-const SAVE: usize = Aid::ALL.len();
+const SOUND_ROWS: usize = 2;
+const SAVE: usize = Aid::ALL.len() + SOUND_ROWS;
 
 fn game_with(settings: Settings, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {

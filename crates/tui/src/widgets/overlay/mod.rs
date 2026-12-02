@@ -29,6 +29,7 @@ mod no_moves;
 mod no_moves_tests;
 mod pause;
 mod quick_options;
+mod quick_sound;
 #[cfg(test)]
 mod render_tests;
 mod search;

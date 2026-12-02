@@ -41,7 +41,7 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
         Modal::CommandLine(CommandLine::new()),
         Modal::Guide(GuideWindow::new(20)),
         Modal::Moves(MovesWindow::new(Vec::new())),
-        Modal::Quick(QuickOptions::new(settings.aids())),
+        Modal::Quick(QuickOptions::new(&settings)),
         Modal::pause(true),
         Modal::confirm("board.confirm.quit", Effect::Quit),
         Modal::GraphicsCheck(GraphicsCheck::new(&settings, false, Effect::None)),

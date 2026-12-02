@@ -215,6 +215,9 @@ title = "Schnelloptionen"
 note = "Diese Einstellungen wirken sich sofort auf dieses Spiel aus."
 save = "Als Standard speichern"
 footer = "{up}/{down}: wählen   {left}/{right}: ändern   {select}: umschalten"
+sound = "Ton"
+sound_desc = "Schaltet allen Ton aus oder ein. Wird sofort für jedes Spiel gespeichert."
+volume_desc = "Gesamte Lautstärke in 5%-Schritten. Wird sofort für jedes Spiel gespeichert."
 
 [moves]
 title = "Mögliche Züge ({key}: verbergen)"

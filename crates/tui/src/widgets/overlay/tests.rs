@@ -232,7 +232,7 @@ fn help_switches_to_rules_on_tab_or_right_and_round_the_three_tabs_on_tab() {
 #[test]
 fn clicking_close_at_non_default_scale_hits_scaled_button_across_every_overlay() {
     use crate::layout::InterfaceSize;
-    use crate::settings::Aids;
+    use crate::settings::Settings;
     use crate::widgets::moves::MoveEntry;
 
     let area = Rect::new(0, 0, 130, 40);
@@ -245,13 +245,14 @@ fn clicking_close_at_non_default_scale_hits_scaled_button_across_every_overlay()
         active: true,
         reason: None,
     };
-    let aids = Aids {
+    let settings = Settings {
         aura: crate::settings::AuraMode::Full,
         target_marks: true,
         guide_panel: true,
         moves_panel: true,
         auto_finish: true,
         quick_move: true,
+        ..Settings::default()
     };
 
     for step in [InterfaceSize::S, InterfaceSize::XL] {
@@ -262,7 +263,7 @@ fn clicking_close_at_non_default_scale_hits_scaled_button_across_every_overlay()
             Modal::CommandLine(CommandLine::new()),
             Modal::Guide(GuideWindow::new(40)),
             Modal::Moves(MovesWindow::new(vec![entry.clone()])),
-            Modal::Quick(QuickOptions::new(aids)),
+            Modal::Quick(QuickOptions::new(&settings)),
         ];
         for modal in &mut modals {
             let geom = geometry_for(area, modal, &board, now, step);

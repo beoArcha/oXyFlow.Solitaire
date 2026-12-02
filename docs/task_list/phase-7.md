@@ -1007,6 +1007,15 @@ other seven start.
 - **Files:** `assets/audio/music/default.mst`, `assets/audio/music/default.mid`, `assets/audio/music/retro.mst`, `assets/audio/music/retro.mid`, `assets/audio/win/fireworks_1.mst`, `assets/audio/win/fireworks_1.mid`, `assets/audio/manifest.toml`, `crates/mst/src/rules.rs`, `src/audio/**`, `docs/tech/architecture.md`, `docs/tech/sound.md`
 - **Acceptance:** the `LEGACY` list and the placeholder fallback no longer exist; all checks pass.
 
+### O-142 — Quick options: volume and sound off
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** none
+- **Files:** `crates/tui/src/**`, `locales/**`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, `docs/task_list/phase-7.md`
+- **Scope:** two rows in the quick options window: Sound (on or off) and Master volume (slider). Off sets the master volume to 0 and on restores the last level. Both work at once and are saved at once for every game; the aids stay choices of the running game.
+- **Acceptance:** both rows work by keyboard and by mouse, including a drag; the level returns after off and on, also when the window was closed in between; the aids of the running game are not saved by a sound change; the window fits 100 x 30 at every interface size.
+
 ## Static analysis (Codacy, 2026-12-01)
 
 Codacy reported 30 "critical" security findings. Three independent triages (Kimi K3.1 Pro, DeepSeek V4.1 Flash,

@@ -351,9 +351,7 @@ impl BoardScreen {
         match action {
             Some(Action::Guide) if self.panel_unavailable() => self.open_guide_window(ctx),
             Some(Action::Guide) => toggle_guide(ctx),
-            Some(Action::Options) => {
-                Effect::Open(Modal::Quick(QuickOptions::new(ctx.settings.aids())))
-            }
+            Some(Action::Options) => Effect::Open(Modal::Quick(QuickOptions::new(ctx.settings))),
             Some(Action::Moves) if self.panel_unavailable() => self.open_moves_window(),
             Some(Action::Moves) => moves_panel::toggle_moves(ctx),
             Some(action) => self

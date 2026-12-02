@@ -560,10 +560,19 @@ pub struct NullClipboard;                                // every copy fails wit
   view, and a default changed in Settings never reaches a game in progress. `target_marks: false` leaves `Marks::targets`
   empty (no `+` and no target halo); the focus and the carried run stay marked. *Quick options:* key `o`
   (`Action::Options`, help group Moves, `board.action.options`) and the footer button `o: options` in the fixed tail
-  of the `Do:` row open `Modal::Quick(QuickOptions { aids, focus })` (`widgets/overlay/quick_options.rs`). Its focus ring is
-  the five rows, "Save as default" and Close (Tab, Shift+Tab, Up, Down wrap; Left/Right change a row or move between the
-  two buttons; Enter and Space press; a click presses; Esc, `o` and Close close). Every change reaches the game at
+  of the `Do:` row open `Modal::Quick(QuickOptions)` (`widgets/overlay/quick_options.rs`). The dialog holds the aids,
+  the volume, the remembered level (`restore`) and a `Slider` for the mouse. Its focus ring is the six aid rows, Sound,
+  Master volume, "Save as default" and Close (Tab, Shift+Tab, Up, Down wrap; Left/Right change a row or move between the
+  two buttons; Enter and Space press; a click presses; Esc, `o` and Close close). Every aid change reaches the game at
   once: after each key or click `App::sync_quick` copies the dialog's `aids` into `quick` while the dialog is open.
+  The two sound rows are not choices of the game: Sound switches all sound off (`settings.audio.master == 0`) and back on
+  at `restore`, and Master volume sets the level in steps of 5 (Home/End reach 0 and 100, a slider drag sets it too).
+  `App::sync_quick` compares the dialog's volume with the settings and applies a clone of the settings with only
+  `audio.master` replaced, so a sound change is saved at once for every game and never carries the running game's aids
+  into the settings. `restore` is private to `App`; it starts as the program's starting volume (the default volume when
+  that is 0) and is refreshed whenever the window opens with a volume above 0, so off and on return the last level even
+  across closing the dialog. The description of a sound row says the change is saved at once for every game, or shows the
+  `audio.*` reason when `AudioStatus` says there is no working output.
   "Save as default" returns `Effect::SaveAids`: `quick` becomes the settings' defaults, they are saved, the dialog
   closes and the `Now:` row says `board.status.defaults_saved`. `g` and `v` on the board (and the title clicks)
   are quick choices too (`Effect::Quick`): they do not save; "Save as default" is the only way to persist them.
