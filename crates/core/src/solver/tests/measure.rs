@@ -1,144 +1,84 @@
-//! Temporary measuring harness for P6-14; removed before the pull request.
+//! Temporary measuring harness for P6-14; never committed.
+#![allow(unsafe_code, reason = "temporary measuring harness")]
 
-use crate::game::{DrawCount, Variant, deal};
-use crate::solver::klondike::Position;
-use crate::solver::search::{Model, Strategy, run};
-use crate::solver::tests::no_finish;
-use crate::solver::{SolveBudget, Verdict, solve_report};
+use crate::game::{DrawCount, Variant};
+use crate::solver::{SolveBudget, Verdict, replays_to_win, solve_report};
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
 use std::time::Instant;
 
-fn tag(verdict: &Verdict) -> char {
-    match verdict {
-        Verdict::Winnable { .. } => 'W',
-        Verdict::Unwinnable => 'U',
-        Verdict::Unknown => '?',
+struct Counting;
+
+static LIVE: AtomicUsize = AtomicUsize::new(0);
+static PEAK: AtomicUsize = AtomicUsize::new(0);
+
+// SAFETY: forwards to the system allocator and only counts.
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        let now = LIVE.fetch_add(layout.size(), SeqCst) + layout.size();
+        PEAK.fetch_max(now, SeqCst);
+        // SAFETY: same contract as the caller's.
+        unsafe { System.alloc(layout) }
+    }
+
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        LIVE.fetch_sub(layout.size(), SeqCst);
+        // SAFETY: same contract as the caller's.
+        unsafe { System.dealloc(ptr, layout) }
     }
 }
 
-fn position(variant: Variant, seed: u64) -> Position {
-    let game = deal(variant, seed);
-    let draw = match variant {
-        Variant::Klondike(draw) => draw,
-        _ => DrawCount::One,
-    };
-    Position::from_piles(draw, &game.piles()).unwrap()
-}
+#[global_allocator]
+static ALLOCATOR: Counting = Counting;
 
 #[test]
 #[ignore = "measurement: release build"]
-fn klondike_seeds_0_to_199() {
+fn measure_klondike() {
+    let seeds: u64 = std::env::var("SEEDS").ok().and_then(|s| s.parse().ok()).unwrap_or(200);
     for draw in [DrawCount::One, DrawCount::Three] {
         let variant = Variant::Klondike(draw);
         let budget = SolveBudget::default_for(variant);
-        let mut text = String::new();
-        let mut winnable = 0;
-        let mut unwinnable = 0;
-        let mut unknown = 0;
-        let mut total = 0.0_f64;
-        let mut slowest = 0.0_f64;
-        for seed in 0..200 {
+        let name = if draw == DrawCount::One { "draw1" } else { "draw3" };
+        let mut rows = Vec::new();
+        for seed in 0..seeds {
+            let base = LIVE.load(SeqCst);
+            PEAK.store(base, SeqCst);
             let started = Instant::now();
             let report = solve_report(variant, seed, budget);
             let ms = started.elapsed().as_secs_f64() * 1000.0;
-            total += ms;
-            slowest = slowest.max(ms);
-            text.push(tag(&report.verdict));
-            match report.verdict {
-                Verdict::Winnable { .. } => winnable += 1,
-                Verdict::Unwinnable => unwinnable += 1,
-                Verdict::Unknown => unknown += 1,
-            }
+            let peak = PEAK.load(SeqCst) - base;
+            let (tag, moves) = match &report.verdict {
+                Verdict::Winnable { moves } => {
+                    assert!(replays_to_win(variant, seed, moves), "{name} {seed}");
+                    ('W', moves.len())
+                }
+                Verdict::Unwinnable => ('U', 0),
+                Verdict::Unknown => ('?', 0),
+            };
+            println!("ROW {name} {seed} {tag} {} {ms:.1} {peak} {moves}", report.nodes);
+            rows.push((tag, report.nodes, ms, peak, moves));
+        }
+        for count in [50, seeds as usize] {
+            let part = &rows[..count.min(rows.len())];
+            let n = part.len() as f64;
+            let of = |t| part.iter().filter(|r| r.0 == t).count();
+            let nodes: u64 = part.iter().map(|r| r.1).sum();
+            let ms: f64 = part.iter().map(|r| r.2).sum();
+            let slow = part.iter().map(|r| r.2).fold(0.0, f64::max);
+            let mem = part.iter().map(|r| r.3).max().unwrap_or(0);
+            let wins: Vec<usize> = part.iter().filter(|r| r.0 == 'W').map(|r| r.4).collect();
             println!(
-                "{draw:?} {seed} {} {} {ms:.0}",
-                tag(&report.verdict),
-                report.nodes
+                "SUM {name} 0-{} W {} U {} ? {} nodes {nodes} avgnodes {:.0} avg {:.1}ms slow {:.0}ms peak {:.1}MiB avgmoves {:.0}",
+                part.len() - 1,
+                of('W'),
+                of('U'),
+                of('?'),
+                nodes as f64 / n,
+                ms / n,
+                slow,
+                mem as f64 / 1048576.0,
+                wins.iter().sum::<usize>() as f64 / wins.len().max(1) as f64,
             );
         }
-        println!("{draw:?} 0-199 {text}");
-        println!(
-            "{draw:?} 0-199 winnable {winnable} unwinnable {unwinnable} unknown {unknown} avg {:.0} ms slowest {:.0} ms",
-            total / 200.0,
-            slowest
-        );
-        let first50 = &text[..50];
-        let unknown50 = first50.chars().filter(|&c| c == '?').count();
-        println!(
-            "{draw:?} 0-49 unknown {:.0}% ({unknown50} of 50)",
-            f64::from(u32::try_from(unknown50).unwrap_or(0)) * 2.0
-        );
     }
 }
-
-#[test]
-#[ignore = "measurement: release build"]
-fn klondike_seeds_0_to_49() {
-    for draw in [DrawCount::One, DrawCount::Three] {
-        let variant = Variant::Klondike(draw);
-        let budget = SolveBudget::default_for(variant);
-        let mut unknown = Vec::new();
-        let mut winnable = 0;
-        let mut total = 0.0_f64;
-        for seed in 0..50 {
-            let started = Instant::now();
-            let report = solve_report(variant, seed, budget);
-            total += started.elapsed().as_secs_f64() * 1000.0;
-            match report.verdict {
-                Verdict::Winnable { .. } => winnable += 1,
-                Verdict::Unwinnable => {}
-                Verdict::Unknown => unknown.push(seed),
-            }
-        }
-        println!(
-            "{draw:?} 0-49 winnable {winnable} unknown {unknown:?} avg {:.0} ms",
-            total / 50.0
-        );
-    }
-}
-
-#[test]
-#[ignore = "diagnostic"]
-fn draw3_unknowns_with_a_larger_budget() {
-    let variant = Variant::Klondike(DrawCount::Three);
-    for seed in [1, 3, 8, 15, 26, 28, 38, 47, 48] {
-        let started = Instant::now();
-        let report = solve_report(variant, seed, SolveBudget::nodes(400_000));
-        println!(
-            "seed {seed} {} {} nodes {:.0} ms",
-            tag(&report.verdict),
-            report.nodes,
-            started.elapsed().as_secs_f64() * 1000.0
-        );
-    }
-}
-
-#[test]
-#[ignore = "diagnostic"]
-fn lost_deals() {
-    for (draw, seeds) in [
-        (DrawCount::One, [16, 21, 26, 33, 34, 35, 84, 103, 126, 138, 147, 155, 163, 170, 195, 197].to_vec()),
-        (DrawCount::Three, [15, 18, 19, 29, 32, 33, 35, 44, 48, 71, 96, 109, 120, 126, 138, 139, 141, 143, 168, 170, 186].to_vec()),
-    ] {
-        let variant = Variant::Klondike(draw);
-        for seed in seeds {
-            let root = position(variant, seed);
-            let mut steps = Vec::new();
-            root.steps(&mut steps);
-            let searched = run(Strategy::DepthFirst, &root, 100_000, &no_finish);
-            let first = match &searched.outcome {
-                crate::solver::search::Outcome::Won(moves) => format!("{:?}", moves.first()),
-                _ => "none".to_string(),
-            };
-            let scored: Vec<String> = steps
-                .iter()
-                .map(|&step| {
-                    let mut child = root.clone();
-                    let mut sink = Vec::new();
-                    child.apply(step, &mut sink);
-                    format!("{step:?}={}", child.score())
-                })
-                .collect();
-            println!("{draw:?} {seed} dfs first {first}; children {scored:?}");
-        }
-    }
-}
-

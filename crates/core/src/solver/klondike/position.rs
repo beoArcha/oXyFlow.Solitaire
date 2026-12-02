@@ -33,6 +33,10 @@ impl Talon {
         }
     }
 
+    pub(super) fn len(&self) -> usize {
+        self.stock_len + self.waste_len
+    }
+
     pub(super) fn is_empty(&self) -> bool {
         self.stock_len == 0 && self.waste_len == 0
     }

@@ -16,14 +16,26 @@ const PER_EMPTY_COLUMN: u32 = 8;
 /// One search step already taken, which counts as a little of the work done.
 const PER_STEP_TAKEN: u32 = 1;
 
+/// away, down, above_down, above_next, empty, step, talon
+fn w(i: usize) -> u32 {
+    static W: std::sync::OnceLock<Vec<u32>> = std::sync::OnceLock::new();
+    W.get_or_init(|| {
+        std::env::var("W")
+            .unwrap_or("28,10,1,6,8,1,0,0,0,0,0".into())
+            .split(',')
+            .map(|v| v.parse().unwrap())
+            .collect()
+    })[i]
+}
+
 impl Position {
     fn face_down_work(&self) -> u32 {
         (0..COLUMNS)
             .map(|column| {
                 (0..self.hidden[column]).fold(0, |work, depth| {
                     let above = self.len[column] - 1 - depth;
-                    work + PER_FACE_DOWN
-                        + PER_CARD_ABOVE_FACE_DOWN * u32::try_from(above).unwrap_or(0)
+                    work + w(1)
+                        + w(2) * u32::try_from(above).unwrap_or(0)
                 })
             })
             .sum()
@@ -41,7 +53,7 @@ impl Position {
                         let cards = &self.cols[column][..self.len[column]];
                         cards.iter().position(|&card| card == wanted).map(|at| {
                             let above = cards.len() - 1 - at;
-                            PER_CARD_ABOVE_NEXT * u32::try_from(above).unwrap_or(0)
+                            w(3) * u32::try_from(above).unwrap_or(0)
                         })
                     })
                     .unwrap_or(0)
@@ -55,15 +67,44 @@ impl Position {
             .filter(|&column| self.len[column] == 0)
             .count();
         let empty = u32::try_from(empty).unwrap_or(0);
-        (PER_CARD_AWAY * (u32::from(DECK) - home)
+        (w(0) * (u32::from(DECK) - home)
             + self.face_down_work()
             + self.buried_next_work())
-        .saturating_sub(PER_EMPTY_COLUMN * empty)
+        .saturating_sub(w(4) * empty)
+        + w(6) * u32::try_from(self.talon.len()).unwrap_or(0)
+    }
+
+    /// imbalance, blockers, depth penalty, buried kings
+    fn extra(&self) -> u32 {
+        let low = self.found.iter().copied().min().unwrap_or(0);
+        let imbalance: u32 = self
+            .found
+            .iter()
+            .map(|&f| u32::from((f - low).saturating_sub(2)))
+            .sum();
+        let mut blockers = 0;
+        let mut kings = 0;
+        for column in 0..COLUMNS {
+            let cards = &self.cols[column][..self.len[column]];
+            let mut lowest = [u8::MAX; SUITS];
+            for (at, &card) in cards.iter().enumerate() {
+                let suit = usize::from(card / RANKS);
+                let r = card % RANKS;
+                if r > lowest[suit] {
+                    blockers += 1;
+                }
+                lowest[suit] = lowest[suit].min(r);
+                if r == RANKS - 1 && at > 0 {
+                    kings += 1;
+                }
+            }
+        }
+        w(7) * imbalance + w(8) * blockers + w(9) * self.depth + w(10) * kings
     }
 
     pub(super) fn score(&self) -> u32 {
-        self.work_left()
-            .saturating_sub(PER_STEP_TAKEN * self.depth)
+        (self.work_left() + self.extra())
+            .saturating_sub(w(5) * self.depth)
     }
 }
 
