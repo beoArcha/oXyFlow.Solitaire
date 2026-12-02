@@ -136,7 +136,6 @@ impl SeedScreen {
         matches!(&self.page, Page::Typing(field) if field.captures_text())
     }
 
-    #[cfg(feature = "dev")]
     pub(super) fn dev_state(
         &self,
     ) -> (

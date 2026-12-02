@@ -82,7 +82,6 @@ pub struct StatsScreen {
     zone: Zone,
 }
 
-#[cfg(feature = "dev")]
 #[derive(Debug, Clone)]
 pub(crate) struct DevStats {
     pub focus_target: &'static str,
@@ -136,7 +135,6 @@ impl StatsScreen {
         self.records.get(self.list.selected())
     }
 
-    #[cfg(feature = "dev")]
     pub(crate) fn dev_state(&self) -> DevStats {
         use crate::i18n::{t, tf};
 

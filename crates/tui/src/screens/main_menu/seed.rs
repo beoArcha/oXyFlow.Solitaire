@@ -97,7 +97,6 @@ impl SeedField {
         self.stop() == Stop::Field
     }
 
-    #[cfg(feature = "dev")]
     pub(super) fn dev_focus(&self) -> (&'static str, Option<&'static str>) {
         let target = match self.stop() {
             Stop::Field => "field",

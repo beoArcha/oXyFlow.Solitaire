@@ -355,7 +355,11 @@ pub struct NullClipboard;                                // every copy fails wit
 ```
 
 - **Audio channels (P7-14, T-54):** `SoundCue::channel` assigns `Win` and `Celebration(_)` to `Win`, `MenuMove` and `MenuSelect` to
-  `Menu`, and every other cue to `Game`; no cue belongs to more than one channel. On a win, `BoardScreen::settle` only
+  `Menu`, and every other cue to `Game`; no cue belongs to more than one channel. `app/menu_cues.rs` emits the menu cues
+  (O-151): `App::handle` compares what the player sees before and after one key press, mouse press, drag or wheel turn that
+  reaches a menu (any screen but the board, or a dialog taking the keys), and plays one `MenuSelect` when something opened,
+  closed, changed or was activated, else one `MenuMove` when only the focus moved (a Settings tab change counts as a move),
+  never for a mouse move, a key release, typed text or a board input. On a win, `BoardScreen::settle` only
   opens `Modal::Win` without emitting `SoundCue::Win`; `App` chooses one `CelebrationId` from `Settings::celebrations`
   (treating an empty set as all families allowed), avoiding immediate repeats using the injected `celebration_seed`
   independently of deal seeds and audio availability, and plays `SoundCue::Celebration(id)` once on the `Win` channel so

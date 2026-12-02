@@ -84,7 +84,6 @@ pub struct GameSelect {
     footer: FooterMap,
 }
 
-#[cfg(feature = "dev")]
 #[derive(Debug, Clone)]
 pub(crate) struct DevGameSelect {
     pub searching: bool,
@@ -428,7 +427,6 @@ impl GameSelect {
         self.footer.action_at(cell)
     }
 
-    #[cfg(feature = "dev")]
     pub(crate) fn dev_state(&self, favourites: &[Variant]) -> DevGameSelect {
         let (focus_target, focus_index, variant, label) = match self.focus {
             TOGGLE => ("undo_toggle", None, None, None),

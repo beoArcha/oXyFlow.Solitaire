@@ -372,13 +372,13 @@ mod event;
 mod finish;
 mod font;
 mod interface;
+mod menu_cues;
 mod modal;
 mod persist;
 mod priority;
 mod quick;
 mod records;
 mod search;
-#[cfg(feature = "dev")]
 pub mod snapshot;
 
 #[cfg(test)]
@@ -390,6 +390,8 @@ mod display_tests;
 #[cfg(test)]
 mod font_tests;
 
+#[cfg(test)]
+mod menu_cues_tests;
 #[cfg(test)]
 mod priority_tests;
 #[cfg(test)]

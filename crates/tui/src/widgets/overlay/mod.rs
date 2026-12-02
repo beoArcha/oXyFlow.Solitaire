@@ -424,7 +424,6 @@ pub fn handle_mouse_with_options(
 }
 
 /// Focused element target and optional index inside `modal`.
-#[cfg(feature = "dev")]
 pub(crate) fn dev_focus(modal: &Modal) -> (&'static str, Option<usize>) {
     match modal {
         Modal::Help(_) => ("help_keys", None),
@@ -468,7 +467,6 @@ pub(crate) fn dev_focus(modal: &Modal) -> (&'static str, Option<usize>) {
 }
 
 /// Outer frame rectangle of `modal` in `area` using the exact layout functions drawing uses.
-#[cfg(feature = "dev")]
 pub(crate) fn rect_for(
     area: Rect,
     modal: &Modal,

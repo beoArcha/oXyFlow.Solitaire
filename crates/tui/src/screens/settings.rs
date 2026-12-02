@@ -109,7 +109,6 @@ impl SettingsScreen {
         self.previewing = previewing;
     }
 
-    #[cfg(feature = "dev")]
     pub(crate) fn dev_state(&self) -> (Tab, usize, Option<Field>, bool) {
         (
             self.tab,

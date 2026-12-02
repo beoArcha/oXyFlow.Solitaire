@@ -262,7 +262,6 @@ impl MainMenu {
         }
     }
 
-    #[cfg(feature = "dev")]
     pub(crate) fn dev_state(
         &self,
         saved: bool,
