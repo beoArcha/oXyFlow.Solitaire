@@ -8,6 +8,7 @@ use std::process::Command;
 use crate::error::XtaskError;
 
 pub const CORE: &str = "oxysol-core";
+pub const MST: &str = "oxysol-mst";
 pub const MUSIC: &str = "oxysol-music";
 pub const TUI: &str = "oxysol-tui";
 pub const ROOT: &str = "oxysol";
@@ -22,8 +23,9 @@ const ALL_FILE_NAMES: [&str; 4] = [
     "clippy.toml",
 ];
 const ALL_PREFIXES: [&str; 4] = [".cargo/", ".github/", "locales/", "assets/"];
-const DEPENDENTS: [(&str, &[&str]); 5] = [
+const DEPENDENTS: [(&str, &[&str]); 6] = [
     (CORE, &[TUI, ROOT]),
+    (MST, &[]),
     (MUSIC, &[ROOT]),
     (TUI, &[ROOT]),
     (ROOT, &[]),
@@ -79,6 +81,8 @@ fn owners(path: &str) -> &'static [&'static str] {
         &[XTASK, ROOT]
     } else if path.starts_with("crates/core/") {
         &[CORE]
+    } else if path.starts_with("crates/mst/") {
+        &[MST]
     } else if path.starts_with("crates/music/") {
         &[MUSIC]
     } else if path.starts_with("crates/tui/") {
@@ -205,6 +209,11 @@ mod tests {
             select(["crates/music/src/synth.rs"]),
             packages(&[MUSIC, ROOT])
         );
+    }
+
+    #[test]
+    fn mst_source_selects_mst_only() {
+        assert_eq!(select(["crates/mst/src/lib.rs"]), packages(&[MST]));
     }
 
     #[test]
