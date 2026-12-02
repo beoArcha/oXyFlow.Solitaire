@@ -42,7 +42,8 @@ check --pr origin/main` is the same gate CI runs (`preflight --ci` runs it after
 Affected packages (T-22): `crates/audio` selects `oxysol-audio` and `oxysol`; `crates/core` selects `oxysol-core`, `oxysol-tui` and `oxysol`;
 `crates/mst` selects `oxysol-mst`; `crates/music` selects `oxysol-music`, `oxysol-audio` and `oxysol`; `crates/tui` selects `oxysol-tui` and `oxysol`;
 `src/` and `tests/` select `oxysol`; `xtask/` selects `xtask`; `metadata.toml` selects `xtask` and
-`oxysol`; `assets/audio/` selects `oxysol` and `xtask`. `Cargo.toml`, `Cargo.lock`,
+`oxysol`; `assets/audio/` selects `oxysol` and `xtask`. `check --pr` tests `oxysol-audio` with `--features device`, so its
+`Player` tests also run for a change to that crate alone. `Cargo.toml`, `Cargo.lock`,
 `rust-toolchain.toml`, `clippy.toml`, `.cargo/`, `.github/`, `locales/` and other paths under
 `assets/` select every package. A change that touches only `*.md`, `docs/**` (not `docs/site/**`), `LICENSE` or
 `.github/pull_request_template.md` is documentation-only: `affected` prints `docs`, and `check --pr` runs only

@@ -52,7 +52,6 @@ impl<S: AudioStream + 'static> Player<S> {
         tracing::error!(error, "no sound output: the audio library failed to load");
     }
 
-    /// Restores the settings and scene on a freshly opened output and starts it.
     pub(super) fn attach(&mut self, opened: OpenedOutput<S>) -> bool {
         self.library = Some(Arc::clone(&opened.library));
         let mut active = ActiveStream::from_opened(opened);

@@ -50,7 +50,8 @@ gain = 0.70
 ### Sound selection and fallback
 
 Sound cues map to sound ids in `src/audio/mod.rs` and play through `oxysol-audio`, resolved per `id` and tag rules in
-`assets/audio/manifest.toml`. Effects load per selected style folder; win celebrations play the shared files in
+`assets/audio/manifest.toml`. The effects of every style load at the start and the selected style folder decides which
+ones play; win celebrations play the shared files in
 `assets/audio/win/`, and a celebration whose own file does not exist yet in `manifest.toml` falls back to `fireworks_1`
 in `src/audio/mod.rs`.
 
