@@ -8,11 +8,17 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+default = []
+device = ["dep:cpal"]
+
 [dependencies]
+cpal = { workspace = true, optional = true }
 oxysol-music.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 toml.workspace = true
+tracing.workspace = true
 
 [lints]
 workspace = true

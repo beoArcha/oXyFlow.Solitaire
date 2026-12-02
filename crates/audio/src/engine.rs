@@ -18,12 +18,11 @@ use oxysol_music::{Kit, Synth, Timbre};
 
 use crate::library::{Library, Mix, SoundKey, SoundKind, Tag};
 use playlist::Playlist;
+pub use playlist::PlaylistState;
 use render::{EffectVoice, GainRamp};
 
 /// Simultaneous effect voices; when all are busy a new effect steals round-robin.
 pub const EFFECT_VOICES: usize = 8;
-/// Default caller mixing block size.
-pub const BLOCK_FRAMES: usize = 512;
 const INTERNAL_BLOCK: usize = 64;
 const MUSIC_GAIN: f32 = 0.5;
 const WIN_FADE_OUT_SECONDS: f32 = 0.05;
@@ -70,6 +69,12 @@ impl Engine {
     /// Creates an engine for `library` with playlist RNG seeded by `music_seed`. Starts silent
     /// until [`Command::Configure`] and [`Command::Scene`] are applied.
     pub fn new(library: Arc<Library>, music_seed: u64) -> Self {
+        Self::with_playlist_state(library, PlaylistState::new(music_seed))
+    }
+
+    /// Creates an engine for `library` restoring a previous [`PlaylistState`]. Starts silent until
+    /// [`Command::Configure`] and [`Command::Scene`] are applied.
+    pub fn with_playlist_state(library: Arc<Library>, state: PlaylistState) -> Self {
         let sample_rate = library.sample_rate();
         let sr = sample_rate as f32;
         let initial_kit = library
@@ -84,7 +89,7 @@ impl Engine {
             master_gain: GainRamp::new(0.0),
             gain_ramp_samples: (GAIN_RAMP_SECONDS * sr).max(1.0),
             scene: None,
-            playlist: Playlist::new(music_seed),
+            playlist: Playlist::from_state(state),
             current_music: None,
             music_gain: GainRamp::new(0.0),
             music_fade: 1.0,
@@ -98,6 +103,29 @@ impl Engine {
             next_steal: 0,
             scratch: [0.0; INTERNAL_BLOCK],
         }
+    }
+
+    /// Snapshot of the playlist RNG and last-picked piece per scene tag.
+    pub fn playlist_state(&self) -> PlaylistState {
+        self.playlist.state()
+    }
+
+    #[cfg(feature = "device")]
+    pub(crate) fn playlist_epoch(&self) -> u64 {
+        self.playlist.epoch()
+    }
+
+    /// True when all synthesizers are idle (music, win and all effect voices) with no next music
+    /// piece scheduled, or when master gain is settled at zero.
+    pub fn is_silent(&self) -> bool {
+        if self.master_gain.is_settled_zero() {
+            return true;
+        }
+        let music_idle =
+            self.music.is_finished() && (self.current_music.is_none() || self.playlist.len() == 0);
+        let win_idle = self.win.is_finished();
+        let effects_idle = self.effects.iter().all(|voice| voice.synth.is_finished());
+        music_idle && win_idle && effects_idle
     }
 
     pub fn apply(&mut self, command: Command) {

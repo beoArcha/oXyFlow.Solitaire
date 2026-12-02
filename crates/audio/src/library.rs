@@ -109,6 +109,38 @@ impl Default for Mix {
 }
 
 impl Mix {
+    #[cfg(feature = "device")]
+    pub(crate) fn from_parts(
+        style: Option<u16>,
+        master: f32,
+        fades_on_win: bool,
+        gains: [f32; MAX_SOUNDS],
+        enabled: [bool; MAX_SOUNDS],
+    ) -> Self {
+        Self {
+            style,
+            master,
+            fades_on_win,
+            gains,
+            enabled,
+        }
+    }
+
+    #[cfg(feature = "device")]
+    pub(crate) fn raw_style(&self) -> Option<u16> {
+        self.style
+    }
+
+    #[cfg(feature = "device")]
+    pub(crate) fn raw_gains(&self) -> &[f32; MAX_SOUNDS] {
+        &self.gains
+    }
+
+    #[cfg(feature = "device")]
+    pub(crate) fn raw_enabled(&self) -> &[bool; MAX_SOUNDS] {
+        &self.enabled
+    }
+
     pub(crate) fn style(&self) -> Option<usize> {
         self.style.map(usize::from)
     }
@@ -184,6 +216,24 @@ impl Library {
 
     pub fn styles(&self) -> &[StyleInfo] {
         &self.style_infos
+    }
+
+    pub fn has_style(&self, id: &str) -> bool {
+        self.style_index.contains_key(id)
+    }
+
+    pub fn resolves(&self, id: &str, style: &str) -> bool {
+        let Some(style_idx) = self.style_index.get(style).copied() else {
+            return false;
+        };
+        let Some(key) = self.sound(id) else {
+            return false;
+        };
+        match self.sound_kind(key) {
+            Some(SoundKind::Music | SoundKind::Win) => self.shared_entry(key).is_some(),
+            Some(SoundKind::Effect) => self.effect_entry(key, style_idx).is_some(),
+            None => false,
+        }
     }
 
     pub fn tag(&self, name: &str) -> Option<Tag> {

@@ -24,6 +24,10 @@ impl GainRamp {
         self.target
     }
 
+    pub(super) fn is_settled_zero(self) -> bool {
+        self.current <= 0.0 && self.target <= 0.0
+    }
+
     pub(super) fn snap(&mut self, value: f32) {
         self.current = value;
         self.target = value;
