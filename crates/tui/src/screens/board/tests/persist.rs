@@ -46,7 +46,7 @@ fn a_won_game_is_recorded_as_won_and_its_save_removed() {
         Some(second) => drag(&mut h, first, second),
         None => drag(&mut h, first, first),
     }
-    assert_eq!(h.app.modal(), Some(&Modal::win()));
+    assert!(matches!(h.app.modal(), Some(Modal::Win { focus: 0, .. })));
     let storage = h.storage.borrow();
     assert!(storage.game.is_none());
     assert_eq!(

@@ -5,6 +5,8 @@ pub use options::{
     AudioOptions, AudioSettings, ChannelSettings, MusicGenre, MusicGenres, MusicPlace,
 };
 
+use crate::celebration::CelebrationId;
+
 /// A semantic sound event. Cues duplicate visible feedback and never replace it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SoundCue {
@@ -16,6 +18,7 @@ pub enum SoundCue {
     Undo,
     Hint,
     Win,
+    Celebration(CelebrationId),
     MenuMove,
     MenuSelect,
 }
@@ -37,7 +40,7 @@ impl SoundCue {
     /// The effects channel that owns this cue.
     pub const fn channel(self) -> AudioChannel {
         match self {
-            Self::Win => AudioChannel::Win,
+            Self::Win | Self::Celebration(_) => AudioChannel::Win,
             Self::MenuMove | Self::MenuSelect => AudioChannel::Menu,
             Self::CardPick
             | Self::CardPlace
@@ -179,6 +182,9 @@ mod tests {
         ];
         for (cue, channel) in cues {
             assert_eq!(cue.channel(), channel);
+        }
+        for id in CelebrationId::ALL {
+            assert_eq!(SoundCue::Celebration(id).channel(), AudioChannel::Win);
         }
     }
 

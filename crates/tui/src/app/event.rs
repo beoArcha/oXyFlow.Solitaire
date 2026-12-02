@@ -53,7 +53,7 @@ impl App {
         self.play_board_cues();
     }
 
-    fn play_board_cues(&mut self) {
+    pub(super) fn play_board_cues(&mut self) {
         for cue in self.board.take_cues() {
             self.audio.play(cue);
         }

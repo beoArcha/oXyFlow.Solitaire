@@ -19,7 +19,7 @@ use oxysol_tui::caps::TerminalCaps;
 use oxysol_tui::{Audio, AudioStatus, NullAudio};
 
 #[cfg(feature = "audio")]
-use bank::{Bank, MusicCatalog};
+use bank::{Bank, MusicCatalog, WinSounds};
 #[cfg(feature = "audio")]
 use mixer::Mixer;
 #[cfg(feature = "audio")]
@@ -89,6 +89,7 @@ const fn device_status(device_running: bool, style_ready: bool) -> AudioStatus {
 #[cfg(feature = "audio")]
 struct StyleSwitcher {
     catalog: MusicCatalog,
+    win_sounds: WinSounds,
     music_seed: u64,
     last_piece: Option<usize>,
     style: Option<String>,
@@ -98,9 +99,10 @@ struct StyleSwitcher {
 
 #[cfg(feature = "audio")]
 impl StyleSwitcher {
-    fn new(catalog: MusicCatalog, music_seed: u64) -> Self {
+    fn new(catalog: MusicCatalog, win_sounds: WinSounds, music_seed: u64) -> Self {
         Self {
             catalog,
+            win_sounds,
             music_seed,
             last_piece: None,
             style: None,
@@ -111,9 +113,13 @@ impl StyleSwitcher {
 
     fn prepare_mixer(&self, bank: Option<Bank>, sample_rate: u32) -> Mixer {
         match bank {
-            Some(bank) => {
-                Mixer::with_catalog(sample_rate, bank, self.catalog.clone(), self.music_seed)
-            }
+            Some(bank) => Mixer::with_assets(
+                sample_rate,
+                bank,
+                self.catalog.clone(),
+                self.win_sounds.clone(),
+                self.music_seed,
+            ),
             None => Mixer::new(sample_rate, Bank::default()),
         }
     }
@@ -148,10 +154,12 @@ struct DeviceAudio {
 #[cfg(feature = "audio")]
 impl DeviceAudio {
     fn new(output: output::Output, music_seed: u64) -> Self {
-        let catalog = load_catalog(output.sample_rate());
+        let sample_rate = output.sample_rate();
+        let catalog = load_catalog(sample_rate);
+        let win_sounds = load_win_sounds(sample_rate);
         Self {
             output,
-            switcher: StyleSwitcher::new(catalog, music_seed),
+            switcher: StyleSwitcher::new(catalog, win_sounds, music_seed),
         }
     }
 
@@ -228,6 +236,17 @@ fn load_catalog(sample_rate: u32) -> MusicCatalog {
         Err(error) => {
             tracing::warn!(%error, "the music catalog cannot be loaded; music stays silent");
             MusicCatalog::default()
+        }
+    }
+}
+
+#[cfg(feature = "audio")]
+fn load_win_sounds(sample_rate: u32) -> WinSounds {
+    match WinSounds::load(sample_rate) {
+        Ok(sounds) => sounds,
+        Err(error) => {
+            tracing::warn!(%error, "the win celebration sounds cannot be loaded; falling back to style cue");
+            WinSounds::default()
         }
     }
 }
@@ -342,7 +361,7 @@ mod tests {
         use test_support::RATE;
 
         let catalog = MusicCatalog::load(RATE).expect("embedded catalog loads");
-        let mut switcher = StyleSwitcher::new(catalog, 12_345);
+        let mut switcher = StyleSwitcher::new(catalog, WinSounds::default(), 12_345);
         switcher.in_game = true;
         let initial = Mixer::new(RATE, Bank::default());
         let loaded = load_bank("no-such-style", RATE);
@@ -388,7 +407,7 @@ mod tests {
             expected.push(advance_one_piece(&mut reference));
         }
 
-        let mut switcher = StyleSwitcher::new(catalog, seed);
+        let mut switcher = StyleSwitcher::new(catalog, WinSounds::default(), seed);
         let placeholder = Mixer::new(RATE, Bank::default());
         let default_bank = load_bank("default", RATE);
         let mut first = switcher.prepare_mixer(default_bank, RATE);

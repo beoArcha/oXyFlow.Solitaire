@@ -8,6 +8,7 @@ use oxysol_core::{GameOptions, Session, Variant};
 use super::deals::Origin;
 use super::{App, Modal, Screen};
 use crate::action::Action;
+use crate::audio::{AudioChannel, SoundCue};
 use crate::input::primary_key_event;
 use crate::screens::Effect;
 use crate::screens::board::Start;
@@ -153,11 +154,28 @@ impl App {
 
     pub(super) fn open_modal(&mut self, modal: Modal) {
         let modal = self.with_personal_best(modal);
+        let modal = self.with_win_celebration(modal);
         self.dock = DockState::default();
         self.board.set_covered(matches!(modal, Modal::Pause { .. }));
         self.menu.window_opened();
         self.modal = Some(modal);
         self.sync_clock();
+    }
+
+    fn with_win_celebration(&mut self, modal: Modal) -> Modal {
+        match modal {
+            Modal::Win { focus, best, .. } => {
+                self.play_board_cues();
+                let celebration = self.celebrations.pick(self.settings.celebrations);
+                self.audio.play(SoundCue::Celebration(celebration));
+                Modal::Win {
+                    focus,
+                    best,
+                    celebration,
+                }
+            }
+            other => other,
+        }
     }
 
     /// Deals the game that was just played again from its seed, through the new-game path.
@@ -179,6 +197,9 @@ impl App {
     }
 
     pub(super) fn close_modal(&mut self) {
+        if matches!(self.modal, Some(Modal::Win { .. })) {
+            self.audio.stop(AudioChannel::Win);
+        }
         self.modal = None;
         self.dock = DockState::default();
         self.board.set_covered(false);

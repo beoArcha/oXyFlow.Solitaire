@@ -30,7 +30,7 @@ crates/core/tests/       playout.rs (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)
                          flows/ (per-variant Session scenarios, golden deals, pinned save JSON)
 crates/tui/build.rs      embeds assets/cards/{fronts,backs}/*/style.toml and codepoints.toml (reruns only on assets/cards)
-crates/tui/src/          lib.rs terminal.rs app.rs (snapshot.rs under feature `dev`) action.rs input.rs mouse.rs caps.rs clock.rs glyphs.rs card_style.rs (+ card_style/manifest.rs)
+crates/tui/src/          lib.rs terminal.rs app.rs (snapshot.rs under feature `dev`) action.rs input.rs mouse.rs caps.rs clock.rs glyphs.rs card_style.rs (+ card_style/manifest.rs) celebration.rs (+ celebration/picker.rs)
                          headless/ (under feature `dev`) i18n.rs (+ i18n/locale.rs i18n/plural.rs i18n/flags.rs) settings.rs solver.rs storage.rs (+ storage/memory.rs) audio.rs clipboard.rs announce.rs
                          theme/ layout/ widgets/ screens/
 locales/<lang>/          meta.toml common.toml menu.toml board.toml settings.toml help.toml cards.toml cli.toml
@@ -41,6 +41,7 @@ assets/cards/codepoints.toml   glyph → code point registry
 assets/themes/<id>.toml        embedded built-in themes (dark, light, high_contrast, monokai, dracula)
 assets/audio/music.toml        shared music catalog (id, file, genre)
 assets/audio/music/            *.mid (optional scores/*.txt) — shared music pieces
+assets/audio/win/              *.mid (optional scores/*.txt) — shared win celebration sounds
 assets/audio/<style>/          style.toml *.mid (optional scores/*.txt)
 xtask/src/               main.rs check.rs affected.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs midi.rs
 tests/                   architecture/ integration/ e2e/   (each with main.rs)
@@ -256,6 +257,7 @@ pub struct Deps {
     pub clipboard: Box<dyn Clipboard>,
     pub caps: TerminalCaps,
     pub seeds: Box<dyn FnMut() -> u64>,   // fresh seed for "New game"; a typed seed bypasses it
+    pub celebration_seed: u64,            // entertainment RNG seed for win celebrations (T-54)
     pub start_seed: Option<u64>,          // `--seed`: the main menu opens on the games dealt from it
     pub version: &'static str,            // effective version (T-21), computed by the root `build.rs`
     pub sound_styles: Vec<StyleInfo>,     // every embedded sound style, in order (id + name from style.toml)
@@ -266,7 +268,7 @@ pub struct Deps {
 }
 pub enum Input { Key(KeyEvent), Mouse(MouseEvent), Resize(u16, u16), Tick }
 pub enum Screen { MainMenu, GameSelect, Board, Settings, Stats }
-pub enum Modal { Help, HowToPlay(HowToPlay), Quick(QuickOptions), Pause, Confirm { prompt, on_yes: Box<Effect>, yes_focused }, Alert { message }, Win { focus, best: PersonalBest { time, moves } }, NoMoves { can_undo, focus } }
+pub enum Modal { Help, HowToPlay(HowToPlay), Quick(QuickOptions), Pause, Confirm { prompt, on_yes: Box<Effect>, yes_focused }, Alert { message }, Win { focus, best: PersonalBest { time, moves }, celebration: CelebrationId }, NoMoves { can_undo, focus } }
 
 impl App {
     pub fn new(deps: Deps) -> Self;                         // loads settings and the saved game from `Storage`
@@ -316,7 +318,7 @@ pub enum StorageError {
 }
 pub struct MemoryStorage { pub settings, pub game, pub history, pub failing }   // test double and fallback
 
-pub enum SoundCue { CardPick, CardPlace, CardFlip, StockDeal, Illegal, Undo, Hint, Win, MenuMove, MenuSelect }
+pub enum SoundCue { CardPick, CardPlace, CardFlip, StockDeal, Illegal, Undo, Hint, Win, Celebration(CelebrationId), MenuMove, MenuSelect }
 pub enum AudioChannel { Music, Game, Win, Menu }
 pub enum MusicGenre { Jazz, Pop, Electro, Calm, Retro }                        // audio.genre.<id>
 pub struct MusicGenres { pub jazz: bool, pub pop: bool, pub electro: bool, pub calm: bool, pub retro: bool }
@@ -345,8 +347,13 @@ pub enum ClipboardError { Unavailable, Io(std::io::Error) }
 pub struct NullClipboard;                                // every copy fails with Unavailable
 ```
 
-- **Audio channels (P7-14, T-54):** `SoundCue::channel` assigns `Win` to `Win`, `MenuMove` and `MenuSelect` to
-  `Menu`, and every other cue to `Game`; no cue belongs to more than one channel. The mixer applies the owning
+- **Audio channels (P7-14, T-54):** `SoundCue::channel` assigns `Win` and `Celebration(_)` to `Win`, `MenuMove` and `MenuSelect` to
+  `Menu`, and every other cue to `Game`; no cue belongs to more than one channel. On a win, `BoardScreen::settle` only
+  opens `Modal::Win` without emitting `SoundCue::Win`; `App` chooses one `CelebrationId` from `Settings::celebrations`
+  (treating an empty set as all families allowed), avoiding immediate repeats using the injected `celebration_seed`
+  independently of deal seeds and audio availability, and plays `SoundCue::Celebration(id)` once on the `Win` channel so
+  it never overlaps `SoundCue::Win` (`SoundCue::Win` remains as the per-style fallback cue in `style.toml` when no shared
+  win sound is loaded). The mixer applies the owning
   channel's level (plus the existing 0.5 music trim), then master, then soft clipping. Switching a channel off and
   `Audio::stop` stop only that channel. `Settings::audio` is the nested `AudioOptions` and the only runtime audio
   state. Loading a pre-P7-18 save reconstructs master from `volume`, the three effects switches from `cues`, the music
@@ -948,11 +955,14 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   sequence written to standard output. A terminal does not answer OSC 52, so that path reports "sent".
 - **Audio:** `src/audio/` implements `Audio`: MIDI sequencing and a built-in synthesizer as pure
   code (`render` is testable without a device), a pure mixer of cues and music, plus `cpal` output
-  (`output.rs`, feature `audio`). Sound styles and the shared music catalog (`assets/audio/music.toml`
-  and `assets/audio/music/*.mid`) are embedded at build time by `build.rs`, which treats `music/` and
+  (`output.rs`, feature `audio`). Sound styles, the shared music catalog (`assets/audio/music.toml`
+  and `assets/audio/music/*.mid`) and the shared win celebration sounds (`assets/audio/win/*.mid`, with
+  `fireworks_1.mid` required as the placeholder fallback) are embedded at build time by `build.rs`, which treats `music/` and
   `win/` as shared folders rather than sound styles and validates unique piece ids, known genres
   (`jazz`, `pop`, `electro`, `calm`, `retro`), existing files and valid MIDI headers.
-  Music pieces play through the selected sound style's timbres; `Mixer` maintains the filtered playlist
+  Music pieces and shared win sounds play through the selected sound style's timbres (`WinSounds` preloads
+  all seven `CelebrationId` entries outside the audio callback, falling back to `fireworks_1.mid` for ids that
+  do not yet have their own file); `Mixer` maintains the filtered playlist
   outside the audio callback when settings change and picks the next piece at random without immediate
   repeats (while two or more are allowed) using an entertainment RNG seed injected from `main.rs`
   (`audio::create_with_seed`), separate from deal seeds (T-54). `Audio::set_in_game` lets `App` apply

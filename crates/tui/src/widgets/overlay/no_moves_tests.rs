@@ -245,7 +245,17 @@ fn tableau_game_opens_no_moves_and_won_game_opens_win_instead() {
     let (win_last, win_earlier) = win_moves.split_last().expect("win moves");
     let mut h = resumed(klondike, 71, win_earlier, true);
     play_last_move(&mut h, *win_last);
-    assert_eq!(h.app.modal(), Some(&Modal::win()));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Win {
+            focus: 0,
+            best: crate::widgets::overlay::PersonalBest {
+                time: false,
+                moves: false
+            },
+            ..
+        })
+    ));
 }
 
 #[test]

@@ -117,6 +117,7 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
         clipboard: Box::new(NullClipboard),
         caps: TRUE_COLOR,
         seeds: Box::new(|| 1),
+        celebration_seed: 0,
         start_seed: None,
         sound_styles: styles,
         user_theme: UserTheme::Missing,

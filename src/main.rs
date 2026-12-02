@@ -144,6 +144,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
         clipboard: Box::new(SystemClipboard::new(caps.remote)),
         caps,
         seeds: Box::new(seed::fresh),
+        celebration_seed: seed::fresh(),
         start_seed: args.seed,
         sound_styles: audio::bank::style_list(),
         user_theme,

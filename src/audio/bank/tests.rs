@@ -164,3 +164,58 @@ fn a_catalog_with_missing_or_malformed_midi_names_the_entry() {
             if id == "broken" && file == "missing.mid"
     ));
 }
+
+#[test]
+fn embedded_win_sounds_load_all_seven_ids_with_placeholder_fallback() {
+    use oxysol_tui::CelebrationId;
+
+    let sounds = WinSounds::load(RATE).expect("embedded win sounds load");
+    assert!(!sounds.is_empty());
+    let placeholder = sounds
+        .get(CelebrationId::Fireworks1)
+        .expect("placeholder fireworks_1 loads");
+    assert!(placeholder.length() > 0);
+    for id in CelebrationId::ALL {
+        let sequence = sounds.get(id).expect("every id resolves");
+        assert_eq!(sequence.sample_rate(), RATE);
+        assert!(sequence.length() > 0);
+    }
+}
+
+#[test]
+fn win_sounds_reject_missing_placeholder_or_invalid_midi_and_prefer_specific_files() {
+    use oxysol_tui::CelebrationId;
+
+    let missing = WinSounds::build(|_| None, RATE);
+    assert!(matches!(
+        missing,
+        Err(WinSoundsError::MissingPlaceholder { ref file }) if file == "fireworks_1.mid"
+    ));
+
+    let bad = WinSounds::build(|_| Some(b"not midi"), RATE);
+    assert!(matches!(
+        bad,
+        Err(WinSoundsError::Midi { ref file, .. }) if file == "fireworks_1.mid"
+    ));
+
+    let custom_drum = smf_bytes(&[(0, Item::On(48)), (480, Item::Off(48)), (0, Item::End)]);
+    let placeholder = note_file();
+    let sounds = WinSounds::build(
+        |name| match name {
+            "fireworks_1.mid" => Some(placeholder.as_slice()),
+            "drum_roll_1.mid" => Some(custom_drum.as_slice()),
+            _ => None,
+        },
+        RATE,
+    )
+    .expect("build with custom drum_roll_1 succeeds");
+
+    assert_ne!(
+        sounds.get(CelebrationId::DrumRoll1).unwrap().events(),
+        sounds.get(CelebrationId::Fireworks1).unwrap().events()
+    );
+    assert_eq!(
+        sounds.get(CelebrationId::Trumpets2).unwrap().events(),
+        sounds.get(CelebrationId::Fireworks1).unwrap().events()
+    );
+}

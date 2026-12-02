@@ -60,6 +60,7 @@ fn app_with(audio: Box<dyn Audio>) -> App {
         clipboard: Box::new(NullClipboard),
         caps: LOCAL,
         seeds: Box::new(|| 7),
+        celebration_seed: 0,
         start_seed: None,
         sound_styles: Vec::new(),
         user_theme: UserTheme::Missing,

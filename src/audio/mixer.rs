@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use oxysol_tui::audio::{AudioChannel, AudioOptions, MusicPlace, SoundCue};
 
-use super::bank::{Bank, MusicCatalog};
+use super::bank::{Bank, MusicCatalog, WinSounds};
 use super::synth::{Synth, SynthError};
 
 /// Cues that can sound at the same time; a new cue takes over the oldest voice when all are busy.
@@ -60,6 +60,7 @@ impl CueVoice {
 pub struct Mixer {
     bank: Bank,
     catalog: MusicCatalog,
+    win_sounds: WinSounds,
     playlist: Vec<usize>,
     current_piece: Option<usize>,
     cues: Vec<CueVoice>,
@@ -86,6 +87,18 @@ impl Mixer {
         catalog: MusicCatalog,
         music_seed: u64,
     ) -> Self {
+        Self::with_assets(sample_rate, bank, catalog, WinSounds::default(), music_seed)
+    }
+
+    /// A silent mixer for `bank`, `catalog` and `win_sounds` at `sample_rate`, seeded with
+    /// `music_seed` for the playlist RNG. Call [`Mixer::configure`] before the first `fill`.
+    pub fn with_assets(
+        sample_rate: u32,
+        bank: Bank,
+        catalog: MusicCatalog,
+        win_sounds: WinSounds,
+        music_seed: u64,
+    ) -> Self {
         let cues = (0..CUE_VOICES)
             .map(|_| CueVoice::new(sample_rate, &bank))
             .collect();
@@ -98,6 +111,7 @@ impl Mixer {
         Self {
             bank,
             catalog,
+            win_sounds,
             playlist,
             current_piece: None,
             cues,
@@ -167,7 +181,14 @@ impl Mixer {
         if !self.settings.channel(channel).enabled {
             return Ok(());
         }
-        let Some(sequence) = self.bank.cue(cue) else {
+        let sequence = match cue {
+            SoundCue::Celebration(id) => self
+                .win_sounds
+                .get(id)
+                .or_else(|| self.bank.cue(SoundCue::Win)),
+            other => self.bank.cue(other),
+        };
+        let Some(sequence) = sequence else {
             return Ok(());
         };
         let index = self.cue_voice();

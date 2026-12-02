@@ -72,6 +72,10 @@ use crate::screens::{Effect, ViewCtx};
 use crate::widgets::footer::FooterMap;
 
 fn text_of(modal: &Modal, board: &BoardScreen, now: Instant) -> Option<Text> {
+    text_for(modal, board, now, true)
+}
+
+fn text_for(modal: &Modal, board: &BoardScreen, now: Instant, unicode: bool) -> Option<Text> {
     match modal {
         Modal::Help(_)
         | Modal::HowToPlay(_)
@@ -84,11 +88,23 @@ fn text_of(modal: &Modal, board: &BoardScreen, now: Instant) -> Option<Text> {
         } => Some(pause::text(*restart_focused)),
         Modal::Search(progress) => Some(search::text(progress)),
         Modal::GraphicsCheck(check) => Some(check.text()),
-        Modal::Win { focus, best } => {
+        Modal::Win {
+            focus,
+            best,
+            celebration,
+        } => {
             let (moves, variant) = board.session().map_or((0, None), |session| {
                 (session.moves_made(), Some(session.variant()))
             });
-            Some(win::text(board.elapsed(now), moves, variant, *focus, *best))
+            Some(win::text(
+                board.elapsed(now),
+                moves,
+                variant,
+                *focus,
+                *best,
+                *celebration,
+                unicode,
+            ))
         }
         Modal::NoMoves { can_undo, focus } => Some(no_moves::text(*can_undo, *focus)),
         Modal::Confirm {
@@ -156,7 +172,7 @@ pub fn draw(
         frame.render_widget(Clear, body);
         frame.render_widget(Block::new().style(ctx.theme.base()), body);
     }
-    match (modal, text_of(modal, board, ctx.now)) {
+    match (modal, text_for(modal, board, ctx.now, ctx.glyphs.unicode)) {
         (_, Some(text)) => {
             let geometry = text.geometry_for(area, ctx.settings.interface_size);
             text.draw(frame, &geometry, ctx);

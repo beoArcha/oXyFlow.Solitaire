@@ -32,6 +32,7 @@ fn fixed_config(base: Instant) -> HeadlessConfig {
         settings: None,
         start_seed: None,
         seed_start: 42,
+        celebration_seed: 1,
         sound_styles: sound_styles(),
         version: TEST_VERSION,
         zone: Zone::Utc,

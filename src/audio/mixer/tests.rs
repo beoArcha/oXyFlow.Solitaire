@@ -390,3 +390,90 @@ fn playlist_capacity_stays_fixed_across_configure_and_fill() {
     render(&mut mixer, 2 * SECOND);
     assert_eq!(mixer.playlist.capacity(), capacity);
 }
+
+fn rms(samples: &[f32]) -> f32 {
+    if samples.is_empty() {
+        return 0.0;
+    }
+    let sum: f32 = samples.iter().map(|s| s * s).sum();
+    (sum / samples.len() as f32).sqrt()
+}
+
+#[test]
+fn celebration_plays_on_win_channel_with_selected_style_and_soft_shape() {
+    use oxysol_tui::CelebrationId;
+
+    let sounds = WinSounds::load(RATE).expect("embedded win sounds load");
+    let opts = options(100, false);
+
+    let mut default_mixer = Mixer::with_assets(
+        RATE,
+        Bank::load("default", RATE).expect("default style"),
+        MusicCatalog::default(),
+        sounds.clone(),
+        1,
+    );
+    default_mixer.configure(&opts).expect("configure default");
+    default_mixer
+        .play(SoundCue::Celebration(CelebrationId::Fireworks1))
+        .expect("celebration plays");
+    let default_out = render(&mut default_mixer, 4 * SECOND);
+
+    let mut retro_mixer = Mixer::with_assets(
+        RATE,
+        Bank::load("retro", RATE).expect("retro style"),
+        MusicCatalog::default(),
+        sounds.clone(),
+        1,
+    );
+    retro_mixer.configure(&opts).expect("configure retro");
+    retro_mixer
+        .play(SoundCue::Celebration(CelebrationId::Trumpets2))
+        .expect("fallback celebration plays");
+    let retro_out = render(&mut retro_mixer, 4 * SECOND);
+
+    assert!(peak(&default_out) > 0.01);
+    assert!(peak(&retro_out) > 0.01);
+    assert_ne!(default_out, retro_out);
+
+    let half = SECOND / 2;
+    let start_rms = rms(&default_out[..half]);
+    let mid_rms = rms(&default_out[SECOND..2 * SECOND]);
+    let end_rms = rms(&default_out[3 * SECOND..3 * SECOND + half]);
+    assert!(start_rms < mid_rms, "start {start_rms} vs mid {mid_rms}");
+    assert!(end_rms < mid_rms, "end {end_rms} vs mid {mid_rms}");
+
+    let mut disabled = opts;
+    disabled.win.enabled = false;
+    let mut silent_mixer = Mixer::with_assets(
+        RATE,
+        Bank::load("default", RATE).expect("default style"),
+        MusicCatalog::default(),
+        sounds.clone(),
+        1,
+    );
+    silent_mixer
+        .configure(&disabled)
+        .expect("configure muted win");
+    silent_mixer
+        .play(SoundCue::Celebration(CelebrationId::DrumRoll1))
+        .expect("muted win is silent");
+    let silent_out = render(&mut silent_mixer, SECOND);
+    assert!(silent_out.iter().all(|sample| *sample == 0.0));
+
+    let mut stop_mixer = Mixer::with_assets(
+        RATE,
+        Bank::load("default", RATE).expect("default style"),
+        MusicCatalog::default(),
+        sounds,
+        1,
+    );
+    stop_mixer.configure(&opts).expect("configure stop");
+    stop_mixer
+        .play(SoundCue::Celebration(CelebrationId::Fireworks2))
+        .expect("celebration plays");
+    stop_mixer.play(SoundCue::CardPick).expect("game cue plays");
+    stop_mixer.stop(AudioChannel::Win);
+    assert!(stop_mixer.cues[0].synth.is_finished());
+    assert!(!stop_mixer.cues[1].synth.is_finished());
+}

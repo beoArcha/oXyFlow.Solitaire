@@ -349,6 +349,7 @@ impl Harness {
                 next_seed += 1;
                 next_seed
             }),
+            celebration_seed: 0,
             start_seed,
             sound_styles: sound_styles(),
             user_theme,

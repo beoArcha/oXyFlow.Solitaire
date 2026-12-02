@@ -329,8 +329,15 @@ fn the_last_move_wins_the_game() {
         None => drag(&mut h, first, first),
     }
     assert!(session(&h).game().is_won());
-    assert_eq!(h.app.modal(), Some(&Modal::win()));
-    assert_eq!(cues(&h).last(), Some(&SoundCue::Win));
+    assert!(matches!(h.app.modal(), Some(Modal::Win { focus: 0, .. })));
+    assert!(matches!(cues(&h).last(), Some(SoundCue::Celebration(_))));
+    assert_eq!(
+        cues(&h)
+            .iter()
+            .filter(|cue| cue.channel() == crate::audio::AudioChannel::Win)
+            .count(),
+        1
+    );
     assert!(!board(&h).clock_running());
     h.advance(100);
     h.press(KeyCode::Esc);
