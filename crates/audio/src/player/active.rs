@@ -1,16 +1,18 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use super::device::{AudioStream, StreamOpError};
+use super::device::AudioStream;
+use super::loss::{Loss, fatal_loss};
 use super::queue::CommandSender;
-use super::shared::{CallbackShared, NoticeKind};
+use super::shared::CallbackShared;
 use super::worker::OpenedOutput;
 use crate::library::{Library, Mix};
 
-/// Delay after audio goes silent before pausing the stream: Bluetooth, HDMI and USB outputs may
-/// wake slowly and swallow the start of a short cue, and a minute still lets Windows sleep.
-pub(crate) const IDLE_PAUSE_DELAY: Duration = Duration::from_secs(60);
+/// Silence before the stream is paused. Bluetooth, HDMI and USB outputs may wake slowly and swallow
+/// the start of a short cue, so the delay is long; a minute still lets Windows sleep.
+pub(super) const IDLE_PAUSE_DELAY: Duration = Duration::from_secs(60);
 
+/// One open output stream and everything that is lost with it.
 pub(super) struct ActiveStream<S: AudioStream> {
     pub stream: S,
     pub library: Arc<Library>,
@@ -18,18 +20,15 @@ pub(super) struct ActiveStream<S: AudioStream> {
     pub sender: CommandSender,
     pub shared: Arc<CallbackShared>,
     pub paused: bool,
-    pub resume_pending: bool,
-    pub pause_supported: bool,
-    pub last_transient_count: u32,
-}
-
-pub(super) enum StreamOpOutcome {
-    Ok,
-    Transient(NoticeKind, String),
-    Fatal(NoticeKind, String),
+    resume_pending: bool,
+    pause_supported: bool,
+    silent_since: Option<Instant>,
+    working_since: Option<Instant>,
+    last_transient_count: u32,
 }
 
 impl<S: AudioStream> ActiveStream<S> {
+    /// The stream starts out paused; [`ActiveStream::wake`] plays it.
     pub(super) fn from_opened(opened: OpenedOutput<S>) -> Self {
         Self {
             stream: opened.stream,
@@ -37,9 +36,11 @@ impl<S: AudioStream> ActiveStream<S> {
             mix: Mix::default(),
             sender: opened.sender,
             shared: opened.shared,
-            paused: false,
+            paused: true,
             resume_pending: false,
             pause_supported: true,
+            silent_since: None,
+            working_since: None,
             last_transient_count: 0,
         }
     }
@@ -52,91 +53,64 @@ impl<S: AudioStream> ActiveStream<S> {
         }
     }
 
-    pub(super) fn resume_if_paused(&mut self) -> StreamOpOutcome {
-        if !self.paused {
-            self.resume_pending = false;
-            return StreamOpOutcome::Ok;
+    pub(super) fn has_worked_for(&mut self, now: Instant, duration: Duration) -> bool {
+        let since = *self.working_since.get_or_insert(now);
+        now.saturating_duration_since(since) >= duration
+    }
+
+    /// Restarts the idle countdown and plays a paused stream.
+    pub(super) fn wake(&mut self) -> Option<Loss> {
+        self.silent_since = None;
+        self.resume_pending = self.paused;
+        self.resume_if_paused()
+    }
+
+    pub(super) fn tick_idle(&mut self, now: Instant) -> Option<Loss> {
+        if self.resume_pending {
+            return self.resume_if_paused();
+        }
+        self.update_idle_pause(now)
+    }
+
+    fn resume_if_paused(&mut self) -> Option<Loss> {
+        if !self.resume_pending {
+            return None;
         }
         match self.stream.play() {
             Ok(()) => {
                 self.paused = false;
                 self.resume_pending = false;
-                tracing::debug!("sound output resumed from idle pause");
-                StreamOpOutcome::Ok
+                tracing::debug!("sound output playing");
+                None
             }
-            Err(error) => {
-                let outcome = classify_op_error("resuming", error);
-                if matches!(outcome, StreamOpOutcome::Transient(..)) {
-                    self.resume_pending = true;
-                }
-                outcome
-            }
+            Err(error) => fatal_loss("playing", &error),
         }
     }
 
-    pub(super) fn tick_idle(
-        &mut self,
-        now: Instant,
-        idle_activity: &mut bool,
-        silent_since: &mut Option<Instant>,
-    ) -> StreamOpOutcome {
-        if self.resume_pending {
-            let outcome = self.resume_if_paused();
-            if !matches!(outcome, StreamOpOutcome::Ok) || self.resume_pending {
-                return outcome;
-            }
-        }
-        self.update_idle_pause(now, idle_activity, silent_since)
-    }
-
-    fn update_idle_pause(
-        &mut self,
-        now: Instant,
-        idle_activity: &mut bool,
-        silent_since: &mut Option<Instant>,
-    ) -> StreamOpOutcome {
+    fn update_idle_pause(&mut self, now: Instant) -> Option<Loss> {
         if self.paused || !self.pause_supported {
-            return StreamOpOutcome::Ok;
-        }
-        if *idle_activity {
-            *idle_activity = false;
-            *silent_since = None;
-            return StreamOpOutcome::Ok;
+            return None;
         }
         if !self.shared.is_silent() {
-            *silent_since = None;
-            return StreamOpOutcome::Ok;
+            self.silent_since = None;
+            return None;
         }
-        let Some(since) = *silent_since else {
-            *silent_since = Some(now);
-            return StreamOpOutcome::Ok;
-        };
+        let since = *self.silent_since.get_or_insert(now);
         if now.saturating_duration_since(since) < IDLE_PAUSE_DELAY {
-            return StreamOpOutcome::Ok;
+            return None;
         }
         match self.stream.pause() {
             Ok(()) => {
                 self.paused = true;
                 tracing::debug!("sound output paused while idle");
-                StreamOpOutcome::Ok
+                None
             }
             Err(error) if error.is_unsupported() => {
                 self.pause_supported = false;
                 tracing::debug!("sound output device does not support pausing");
-                StreamOpOutcome::Ok
+                None
             }
-            Err(error) => classify_op_error("pausing", error),
+            Err(error) => fatal_loss("pausing", &error),
         }
-    }
-}
-
-pub(super) fn classify_op_error(action: &str, error: StreamOpError) -> StreamOpOutcome {
-    let kind = error.notice_kind();
-    let msg = error.to_string();
-    if kind.keeps_stream() {
-        tracing::debug!(?kind, error = %msg, action, "transient stream operation notice");
-        StreamOpOutcome::Transient(kind, msg)
-    } else {
-        StreamOpOutcome::Fatal(kind, msg)
     }
 }

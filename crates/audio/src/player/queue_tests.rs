@@ -154,6 +154,7 @@ fn partial_drain_preserves_order_and_drops_play_while_backlog_exists() {
     engine.apply(Command::Configure(active_mix));
     let mut processor = CallbackProcessor::new(engine, rx, Arc::clone(&shared));
     processor.process_commands();
+    sender.flush().unwrap();
     let mut silence = [0.0_f32; RATE as usize / 2];
     processor.render(&mut silence);
     assert!(shared.is_silent());
@@ -231,7 +232,10 @@ fn fatal_notices_mark_failed_with_message_and_callback_never_logs() {
         });
         assert!(shared.is_failed(), "{kind:?} must fail");
         assert_eq!(shared.fatal_kind(), Some(classified));
-        assert_eq!(shared.fatal_error(), (classified, "device unplugged".to_owned()));
+        assert_eq!(
+            shared.fatal_error(),
+            (classified, "device unplugged".to_owned())
+        );
         assert_eq!(
             events.load(Ordering::Relaxed),
             0,

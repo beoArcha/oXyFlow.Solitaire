@@ -6,13 +6,15 @@ use cpal::ErrorKind;
 use tracing::Level;
 
 use super::Player;
+use super::STABLE_OUTPUT_DURATION;
 use super::active::IDLE_PAUSE_DELAY;
 use super::device::StreamOpError;
+use super::fake_device::{FakeHandle, FakeScript, FakeStream, ScriptOpener, broken_loader};
 use super::queue::QUEUE_CAPACITY;
+use super::reopen::REOPEN_INTERVAL;
 use super::shared::NoticeKind;
-use super::tests::fake_device::{FakeScript, ScriptOpener, broken_loader, bundle_loader};
-use super::tests::finish_reopen;
-use super::{REOPEN_INTERVAL, STABLE_OUTPUT_DURATION};
+use super::tests::{finish_reopen, running_player};
+use crate::settings::Settings;
 use crate::test_support::{RATE, settings_with};
 
 #[derive(Default)]
@@ -63,8 +65,7 @@ impl tracing::field::Visit for MessageVisitor<'_> {
         if !self.0.is_empty() {
             self.0.push(' ');
         }
-        self.0
-            .push_str(&format!("{}={value:?}", field.name()));
+        self.0.push_str(&format!("{}={value:?}", field.name()));
     }
 }
 
@@ -73,13 +74,12 @@ fn player_tick_delivers_queued_backlog_without_another_command() {
     let script = FakeScript::default();
     script.push_ok(RATE);
     let load_calls = Arc::new(Mutex::new(Vec::new()));
-    let mut player = Player::open_with(ScriptOpener(script.clone()), bundle_loader(load_calls), 7)
-        .expect("initial open succeeds");
+    let mut player = running_player(&script, load_calls, 7);
     player.configure(&settings_with("default", 100, true, &[]));
     let handle = script.handle(0);
 
-    for _ in 0..=QUEUE_CAPACITY {
-        player.play("card_pick");
+    for _ in 1..QUEUE_CAPACITY {
+        player.configure(&settings_with("default", 100, true, &[]));
     }
     player.scene(Some("in-game"));
 
@@ -90,59 +90,63 @@ fn player_tick_delivers_queued_backlog_without_another_command() {
     assert!(handle.pull(512).iter().any(|s| s.abs() > 1e-4));
 }
 
+fn pause_by_idling(player: &mut Player<FakeStream>, handle: &FakeHandle, now: Instant) {
+    let _ = handle.pull(RATE as usize * 2);
+    player.tick(now);
+    player.tick(now + IDLE_PAUSE_DELAY);
+    assert!(player.is_paused());
+}
+
+fn quiet_board(master: u8, board_on: bool, board_level: u8) -> Settings {
+    settings_with(
+        "default",
+        master,
+        true,
+        &[("music", false, 100), ("board", board_on, board_level)],
+    )
+}
+
 #[test]
-fn paused_inaudible_mix_and_muted_channel_do_not_resume_or_queue_play() {
+fn a_cue_under_an_inaudible_mix_neither_resumes_nor_is_heard_later() {
     let script = FakeScript::default();
     script.push_ok(RATE);
     let load_calls = Arc::new(Mutex::new(Vec::new()));
-    let mut player = Player::open_with(ScriptOpener(script.clone()), bundle_loader(load_calls), 5)
-        .expect("initial open succeeds");
-    player.configure(&settings_with("default", 0, true, &[]));
-
+    let mut player = running_player(&script, load_calls, 5);
     let handle = script.handle(0);
-    let _ = handle.pull(256);
-    let t0 = Instant::now();
-    player.tick(t0);
-    player.tick(t0 + IDLE_PAUSE_DELAY);
-    assert!(player.is_paused());
+    player.configure(&quiet_board(0, true, 100));
+    pause_by_idling(&mut player, &handle, Instant::now());
 
     player.play("card_pick");
     player.play("drum_roll_1");
+    player.configure(&quiet_board(0, true, 80));
     assert!(player.is_paused());
 
-    player.configure(&settings_with(
-        "default",
-        100,
-        true,
-        &[("music", false, 100), ("board", false, 100)],
-    ));
+    player.configure(&quiet_board(100, true, 100));
     assert!(!player.is_paused());
     assert!(handle.pull(1024).iter().all(|s| *s == 0.0));
+}
 
-    let t1 = t0 + IDLE_PAUSE_DELAY + Duration::from_secs(1);
-    player.tick(t1);
-    player.tick(t1 + IDLE_PAUSE_DELAY);
-    assert!(player.is_paused());
+#[test]
+fn a_cue_of_a_muted_channel_does_not_resume() {
+    let script = FakeScript::default();
+    script.push_ok(RATE);
+    let load_calls = Arc::new(Mutex::new(Vec::new()));
+    let mut player = running_player(&script, load_calls, 5);
+    let handle = script.handle(0);
+    let start = Instant::now();
 
-    player.play("card_pick");
-    assert!(player.is_paused());
+    for (round, settings) in [quiet_board(100, false, 100), quiet_board(100, true, 0)]
+        .iter()
+        .enumerate()
+    {
+        let now = start + IDLE_PAUSE_DELAY * 2 * u32::try_from(round).unwrap();
+        player.configure(settings);
+        pause_by_idling(&mut player, &handle, now);
+        player.play("card_pick");
+        assert!(player.is_paused());
+    }
 
-    player.configure(&settings_with(
-        "default",
-        100,
-        true,
-        &[("music", false, 100), ("board", true, 0)],
-    ));
-    assert!(player.is_paused());
-    player.play("card_pick");
-    assert!(player.is_paused());
-
-    player.configure(&settings_with(
-        "default",
-        100,
-        true,
-        &[("music", false, 100), ("board", true, 100)],
-    ));
+    player.configure(&quiet_board(100, true, 100));
     assert!(!player.is_paused());
     assert!(handle.pull(1024).iter().all(|s| *s == 0.0));
 }
@@ -152,8 +156,7 @@ fn transient_resume_error_is_retried_on_tick() {
     let script = FakeScript::default();
     script.push_ok(RATE);
     let load_calls = Arc::new(Mutex::new(Vec::new()));
-    let mut player = Player::open_with(ScriptOpener(script.clone()), bundle_loader(load_calls), 5)
-        .expect("initial open succeeds");
+    let mut player = running_player(&script, load_calls, 5);
     player.configure(&settings_with(
         "default",
         100,
@@ -184,8 +187,7 @@ fn dropping_player_while_reopen_blocks_does_not_wait_and_drops_late_stream() {
     let script = FakeScript::default();
     script.push_ok(RATE);
     let load_calls = Arc::new(Mutex::new(Vec::new()));
-    let mut player = Player::open_with(ScriptOpener(script.clone()), bundle_loader(load_calls), 5)
-        .expect("initial open succeeds");
+    let mut player = running_player(&script, load_calls, 5);
     script
         .handle(0)
         .emit_error(NoticeKind::DeviceNotAvailable, Some("lost"));
@@ -222,8 +224,7 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     let script = FakeScript::default();
     script.push_ok(RATE);
     let load_calls = Arc::new(Mutex::new(Vec::new()));
-    let mut player = Player::open_with(ScriptOpener(script.clone()), bundle_loader(load_calls), 1)
-        .expect("initial open succeeds");
+    let mut player = running_player(&script, load_calls, 1);
 
     script
         .handle(0)
@@ -287,6 +288,7 @@ fn library_load_failure_logs_reason_and_stops_reopen_attempts() {
     assert_eq!(script.attempts(), 1);
     assert_eq!(load_calls.lock().unwrap().len(), 1);
     assert_eq!(logs.errors.lock().unwrap().len(), 1);
+    assert!(logs.errors.lock().unwrap()[0].contains("no sound styles provided"));
 
     let t0 = Instant::now();
     player.tick(t0);

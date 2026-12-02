@@ -24,8 +24,6 @@ pub enum PlayerError {
     Format(SampleFormat),
     #[error("the sound output stream cannot be built")]
     Build(#[source] cpal::Error),
-    #[error("the sound output stream cannot be started")]
-    Start(#[source] cpal::Error),
     #[error("the audio library failed to load")]
     Library(#[from] LibraryError),
 }
@@ -35,7 +33,7 @@ pub enum PlayerError {
 pub enum StreamOpError {
     #[error("stream operation is not supported by this device")]
     Unsupported,
-    #[error("stream operation failed")]
+    #[error(transparent)]
     Cpal(#[from] cpal::Error),
 }
 

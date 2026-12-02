@@ -138,7 +138,12 @@ impl CallbackShared {
         }
         if self
             .fatal_state
-            .compare_exchange(FATAL_CLEAR, FATAL_WRITING, Ordering::AcqRel, Ordering::Acquire)
+            .compare_exchange(
+                FATAL_CLEAR,
+                FATAL_WRITING,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            )
             .is_err()
         {
             return;
@@ -171,8 +176,8 @@ impl CallbackShared {
         }
         let kind = NoticeKind::from_u8(self.fatal_kind.load(Ordering::Relaxed))
             .unwrap_or(NoticeKind::Other);
-        let len = usize::from(self.fatal_msg_len.load(Ordering::Relaxed))
-            .min(MAX_FATAL_MESSAGE_BYTES);
+        let len =
+            usize::from(self.fatal_msg_len.load(Ordering::Relaxed)).min(MAX_FATAL_MESSAGE_BYTES);
         let mut buf = [0_u8; MAX_FATAL_MESSAGE_BYTES];
         for (dst, src) in buf[..len].iter_mut().zip(self.fatal_msg[..len].iter()) {
             *dst = src.load(Ordering::Relaxed);

@@ -1,14 +1,10 @@
-#[path = "fake_device.rs"]
-pub(super) mod fake_device;
-
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Barrier, Mutex};
 use std::time::{Duration, Instant};
 
-use fake_device::{FakeScript, FakeStream, ScriptOpener, bundle_loader};
-
 use super::Player;
 use super::active::IDLE_PAUSE_DELAY;
+use super::fake_device::{FakeScript, FakeStream, ScriptOpener, bundle_loader};
 use super::shared::NoticeKind;
 use crate::test_support::{RATE, settings_with};
 
@@ -21,18 +17,23 @@ pub(super) fn finish_reopen(player: &mut Player<FakeStream>, now: Instant) {
     assert!(!player.is_reopening(), "reopen timed out");
 }
 
+pub(super) fn running_player(
+    script: &FakeScript,
+    load_calls: Arc<Mutex<Vec<u32>>>,
+    music_seed: u64,
+) -> Player<FakeStream> {
+    let opener = ScriptOpener(script.clone());
+    let player = Player::start_with(opener, bundle_loader(load_calls), music_seed);
+    assert!(player.is_running(), "initial open succeeds");
+    player
+}
+
 #[test]
 fn reopen_is_nonblocking_throttles_and_reloads_on_sample_rate_change() {
     let script = FakeScript::default();
     script.push_ok(RATE);
     let load_calls = Arc::new(Mutex::new(Vec::new()));
-    let mut player = Player::open_with(
-        ScriptOpener(script.clone()),
-        bundle_loader(Arc::clone(&load_calls)),
-        11,
-    )
-    .expect("initial open succeeds");
-    assert!(player.is_running());
+    let mut player = running_player(&script, Arc::clone(&load_calls), 11);
     assert_eq!(load_calls.lock().unwrap().as_slice(), &[RATE]);
 
     player.configure(&settings_with("default", 100, true, &[]));
@@ -86,8 +87,7 @@ fn idle_stream_pauses_after_delay_and_resumes_without_losing_first_sound() {
     let script = FakeScript::default();
     script.push_ok(RATE);
     let load_calls = Arc::new(Mutex::new(Vec::new()));
-    let mut player = Player::open_with(ScriptOpener(script.clone()), bundle_loader(load_calls), 5)
-        .expect("initial open succeeds");
+    let mut player = running_player(&script, load_calls, 5);
     player.configure(&settings_with(
         "default",
         100,
@@ -100,11 +100,9 @@ fn idle_stream_pauses_after_delay_and_resumes_without_losing_first_sound() {
 
     let t0 = Instant::now();
     player.tick(t0);
-    player.tick(t0 + Duration::from_millis(100));
+    player.tick(t0 + IDLE_PAUSE_DELAY - Duration::from_millis(1));
     assert!(!player.is_paused());
-    player.tick(t0 + Duration::from_millis(100) + IDLE_PAUSE_DELAY - Duration::from_millis(1));
-    assert!(!player.is_paused());
-    player.tick(t0 + Duration::from_millis(100) + IDLE_PAUSE_DELAY);
+    player.tick(t0 + IDLE_PAUSE_DELAY);
     assert!(player.is_paused());
     assert!(handle.is_paused());
     assert_eq!(handle.pause_count(), 1);

@@ -6,11 +6,15 @@ use super::shared::CallbackShared;
 use crate::engine::{Command, Engine};
 use crate::library::Tag;
 
+/// Commands the callback may fall behind by before further ones wait on the interface thread.
 pub(super) const QUEUE_CAPACITY: usize = 64;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct ChannelDisconnected;
 
+/// The interface thread's end of the command queue. What does not fit waits here, so the callback
+/// needs no lock: a `Play` is dropped, and a newer `Configure`, `Scene` or `Stop` of the same tag
+/// replaces the older one, which keeps the backlog bounded.
 pub(super) struct CommandSender {
     tx: SyncSender<Command>,
     backlog: VecDeque<Command>,

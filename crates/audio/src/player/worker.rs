@@ -1,5 +1,5 @@
 use std::sync::Arc;
-use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
+use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 
 use super::device::{AudioOpener, AudioStream, PlayerError, RenderCallback};
@@ -63,10 +63,12 @@ fn load_or_reuse(
     Ok(loaded)
 }
 
+/// Opens outputs on its own thread. The thread is never joined, because a device open can hang and
+/// quitting must not wait for it: dropping the handle closes both channels, so the thread ends and
+/// drops a late stream itself.
 pub(super) struct ReopenWorker<S: AudioStream> {
-    req_tx: Option<Sender<PlaylistState>>,
+    req_tx: Sender<PlaylistState>,
     res_rx: Receiver<Result<OpenedOutput<S>, PlayerError>>,
-    spawned: bool,
 }
 
 impl<S: AudioStream + 'static> ReopenWorker<S> {
@@ -77,7 +79,7 @@ impl<S: AudioStream + 'static> ReopenWorker<S> {
     ) -> Self {
         let (req_tx, req_rx) = mpsc::channel::<PlaylistState>();
         let (res_tx, res_rx) = mpsc::channel::<Result<OpenedOutput<S>, PlayerError>>();
-        let handle = thread::Builder::new()
+        let spawned = thread::Builder::new()
             .name("oxysol-audio-reopen".to_owned())
             .spawn(move || {
                 while let Ok(state) = req_rx.recv() {
@@ -87,40 +89,17 @@ impl<S: AudioStream + 'static> ReopenWorker<S> {
                     }
                 }
             });
-        let spawned = match handle {
-            Ok(_detached) => true,
-            Err(error) => {
-                tracing::warn!(%error, "cannot spawn audio reopen worker thread");
-                false
-            }
-        };
-        Self {
-            req_tx: Some(req_tx),
-            res_rx,
-            spawned,
+        if let Err(error) = spawned {
+            tracing::warn!(%error, "cannot spawn audio reopen worker thread");
         }
+        Self { req_tx, res_rx }
     }
 
     pub(super) fn request(&self, state: PlaylistState) -> bool {
-        if !self.spawned {
-            return false;
-        }
-        let Some(tx) = &self.req_tx else {
-            return false;
-        };
-        tx.send(state).is_ok()
+        self.req_tx.send(state).is_ok()
     }
 
     pub(super) fn try_recv(&self) -> Option<Result<OpenedOutput<S>, PlayerError>> {
-        match self.res_rx.try_recv() {
-            Ok(result) => Some(result),
-            Err(TryRecvError::Empty | TryRecvError::Disconnected) => None,
-        }
-    }
-}
-
-impl<S: AudioStream> Drop for ReopenWorker<S> {
-    fn drop(&mut self) {
-        drop(self.req_tx.take());
+        self.res_rx.try_recv().ok()
     }
 }
