@@ -14,5 +14,6 @@ pub use role::{Hit, Role};
 pub use sequence::{Event, EventKind, Sequence, SequenceError};
 pub use synth::{DEFAULT_VOICE_LIMIT, Synth, SynthError, render};
 pub use timbre::{
-    MAX_CUTOFF_HZ, MAX_ENVELOPE_SECONDS, MAX_PROGRAM, Programs, Timbre, TimbreError, Waveform,
+    MAX_CUTOFF_HZ, MAX_ENVELOPE_SECONDS, MAX_PROGRAM, MAX_SWEEP_SEMITONES, Programs, Timbre,
+    TimbreError, Waveform,
 };

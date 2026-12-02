@@ -14,6 +14,8 @@ fn gate() -> Timbre {
         sustain: 1.0,
         release: 0.0,
         gain: 1.0,
+        sweep: 0.0,
+        sweep_time: 0.0,
     }
 }
 
@@ -51,6 +53,8 @@ fn output_is_deterministic() {
         sustain: 0.4,
         release: 0.1,
         gain: 0.8,
+        sweep: 0.0,
+        sweep_time: 0.0,
     };
     let first = render(melody(), programs(rich));
     let second = render(melody(), programs(rich));
@@ -62,7 +66,7 @@ fn output_is_deterministic() {
 #[test]
 fn an_empty_sequence_is_silent() {
     let mut synth = Synth::new(RATE, programs(gate()));
-    synth.start(Arc::new(Sequence::empty(RATE)), false).unwrap();
+    synth.start(Arc::new(Sequence::empty(RATE))).unwrap();
     let mut buffer = [1.0f32; 512];
     synth.fill(&mut buffer);
     assert!(buffer.iter().all(|sample| *sample == 0.0));
@@ -121,7 +125,7 @@ fn the_voice_limit_holds() {
         .chain([(4800, Item::End)])
         .collect();
     let mut synth = Synth::with_voice_limit(RATE, 4, programs(gate()));
-    synth.start(load(&chord), false).unwrap();
+    synth.start(load(&chord)).unwrap();
     let mut buffer = [0.0f32; 64];
     let mut peak = 0;
     for _ in 0..100 {
@@ -142,7 +146,7 @@ fn stealing_takes_the_oldest_voice() {
         (480, Item::End),
     ]);
     let mut synth = Synth::with_voice_limit(RATE, 2, programs(gate()));
-    synth.start(sequence, false).unwrap();
+    synth.start(sequence).unwrap();
     let mut buffer = [0.0f32; 128];
     synth.fill(&mut buffer);
     assert_eq!(synth.active_voices(), 2);
@@ -176,19 +180,6 @@ fn output_stays_in_range_and_finite() {
 }
 
 #[test]
-fn looping_repeats_the_sequence_exactly() {
-    let sequence = load(&[(0, Item::On(60)), (240, Item::Off(60)), (240, Item::End)]);
-    let length = usize::try_from(sequence.length()).unwrap();
-    let mut synth = Synth::new(RATE, programs(gate()));
-    synth.start(sequence, true).unwrap();
-    let mut out = vec![0.0f32; length * 3];
-    synth.fill(&mut out);
-    assert_eq!(out[..length], out[length..length * 2]);
-    assert_eq!(out[..length], out[length * 2..]);
-    assert!(!synth.is_finished());
-}
-
-#[test]
 fn a_note_that_never_ends_is_released_with_the_sequence() {
     let out = render(
         load(&[(0, Item::On(60)), (480, Item::End)]),
@@ -215,7 +206,7 @@ fn release_rings_out_after_the_sequence_ends() {
 #[test]
 fn starting_with_a_different_sample_rate_is_an_error() {
     let mut synth = Synth::new(48_000, programs(gate()));
-    let result = synth.start(melody(), false);
+    let result = synth.start(melody());
     assert!(matches!(
         result,
         Err(SynthError::SampleRateMismatch {
@@ -226,16 +217,19 @@ fn starting_with_a_different_sample_rate_is_an_error() {
 }
 
 #[test]
-fn stop_silences_through_the_release() {
+fn stop_fades_out_over_two_milliseconds() {
     let mut synth = Synth::new(RATE, programs(gate()));
     synth
-        .start(load(&[(0, Item::On(60)), (4800, Item::End)]), false)
+        .start(load(&[(0, Item::On(60)), (4800, Item::End)]))
         .unwrap();
-    let mut buffer = [0.0f32; 32];
-    synth.fill(&mut buffer);
+    let mut short = [0.0f32; 32];
+    synth.fill(&mut short);
     assert_eq!(synth.active_voices(), 1);
     synth.stop();
-    synth.fill(&mut buffer);
+    synth.fill(&mut short);
+    assert!(!synth.is_finished());
+    let mut rest = [0.0f32; 96];
+    synth.fill(&mut rest);
     assert!(synth.is_finished());
 }
 

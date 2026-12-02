@@ -195,7 +195,7 @@ impl Mixer {
         match self.cues.get_mut(index) {
             Some(voice) => {
                 voice.channel = channel;
-                voice.synth.start(sequence, false)
+                voice.synth.start(sequence)
             }
             None => Ok(()),
         }
@@ -297,7 +297,7 @@ impl Mixer {
             return Ok(());
         };
         self.current_piece = Some(index);
-        self.music.start(Arc::clone(&piece.sequence), false)
+        self.music.start(Arc::clone(&piece.sequence))
     }
 
     fn render(&mut self, block: &mut [f32]) {
@@ -350,5 +350,7 @@ fn mix_into(synth: &mut Synth, scratch: &mut [f32], block: &mut [f32], gain: f32
     }
 }
 
+#[cfg(test)]
+mod fade_tests;
 #[cfg(test)]
 mod tests;

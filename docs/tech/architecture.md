@@ -977,6 +977,12 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   `synth::tests` proves platform-independently (every shipped program has no `cutoff`, a program without a
   `cutoff` renders the bare waveform through exactly the pre-change arithmetic, and every cue and the music
   of both styles render deterministically).
+  For multi-part arrangements (P7-37), `Synth` defaults to 32 voices (`DEFAULT_VOICE_LIMIT`), steals the
+  quietest released voice before the oldest held voice, plays sequences once via `Synth::start(sequence)`
+  without looping (with `Mixer` advancing to the next piece when `music.is_finished()`), uses a PolyBLEP
+  band-limited sawtooth oscillator, supports optional `sweep` (`-96..=96` semitones) and `sweep_time`
+  (`0..=10` s) pitch glides on `Timbre`, and moves cut or stolen voices into a pre-allocated 2 ms fade-out
+  tail pool (`max(64, 2 * voice_limit)` slots) so `fill` never allocates.
   `bank::style_list()` gives the binary's `Deps::sound_styles`: every embedded style in folder order,
   named by the `name` of its `style.toml` (the id when the name is missing). The settings offer that
   list, and `App` maps a saved style that is not in it back to `default` (`fit_sound_style`).
