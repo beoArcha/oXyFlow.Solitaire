@@ -191,6 +191,11 @@ fn swiss_in_font_mode_draws_its_unicode_symbols_and_renders_like_unicode_mode() 
 }
 
 #[test]
+fn hungarian_in_font_mode_draws_its_unicode_symbols_and_renders_like_unicode_mode() {
+    assert_fontless_front_draws_its_unicode_symbols("hungarian");
+}
+
+#[test]
 fn spanish_in_font_mode_draws_its_unicode_symbols_and_renders_like_unicode_mode() {
     assert_fontless_front_draws_its_unicode_symbols("spanish");
 }
@@ -221,6 +226,42 @@ fn spanish_cards_at_the_smallest_size_match_the_snapshot() {
         card_lines(&ascii, (7, 5), card(Rank::King, Suit::Clubs)),
         ["+Rb---+", "|     |", "|  b  |", "|     |", "+---Rb+"]
     );
+}
+
+#[test]
+fn hungarian_cards_at_the_smallest_size_match_the_snapshot() {
+    let fixture = Fixture::styled(GlyphMode::Unicode, "hungarian", "lattice");
+    assert_eq!(
+        card_lines(&fixture, (7, 5), card(Rank::Ace, Suit::Clubs)),
+        ["┌A♣───┐", "│     │", "│  ♣  │", "│     │", "└───A♣┘"]
+    );
+    let ascii = Fixture::styled(GlyphMode::Ascii, "hungarian", "lattice");
+    assert_eq!(
+        card_lines(&ascii, (7, 5), card(Rank::King, Suit::Clubs)),
+        ["+Km---+", "|     |", "|  m  |", "|     |", "+---Km+"]
+    );
+}
+
+#[test]
+fn hungarian_jack_needs_two_letters_and_the_ten_fits_the_smallest_card() {
+    for mode in [GlyphMode::Unicode, GlyphMode::Ascii] {
+        let fixture = Fixture::styled(mode, "hungarian", "lattice");
+        let corner = |rank| label(card(rank, Suit::Clubs), &fixture.glyphs);
+        assert_ne!(corner(Rank::Jack), corner(Rank::Ace), "{mode:?}");
+        assert!(corner(Rank::Jack).starts_with("AL"), "{mode:?}");
+        assert!(corner(Rank::Ten).starts_with("10"), "{mode:?}");
+        for rank in [Rank::Ace, Rank::Jack, Rank::Ten] {
+            let lines = card_lines(&fixture, (7, 5), card(rank, Suit::Clubs));
+            let text = corner(rank);
+            let after_border: String = lines[0].chars().skip(1).collect();
+            assert!(
+                after_border.starts_with(&text),
+                "{mode:?} {rank:?}: {}",
+                lines[0]
+            );
+            assert!(lines[4].contains(&text), "{mode:?} {rank:?}");
+        }
+    }
 }
 
 #[test]
@@ -267,6 +308,14 @@ fn the_court_labels_of_a_skin_replace_the_localized_ones() {
     assert_eq!(
         corner("italian", GlyphMode::Ascii, Rank::Jack, Suit::Diamonds),
         "Fo"
+    );
+    assert_eq!(
+        corner("hungarian", GlyphMode::Unicode, Rank::Ace, Suit::Diamonds),
+        "A☼"
+    );
+    assert_eq!(
+        corner("hungarian", GlyphMode::Ascii, Rank::Jack, Suit::Clubs),
+        "AL"
     );
     assert_eq!(
         corner("international", GlyphMode::Ascii, Rank::Jack, Suit::Hearts),
