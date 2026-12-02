@@ -63,7 +63,7 @@ pub(crate) fn assert_pile_order(piles: &[PileSnapshot], expected: &[PileRef]) {
     assert_eq!(order, expected);
 }
 
-/// A dealt column: no card face down, except that it has exactly one face-up card, on top.
+/// A dealt column: exactly one card is face up, the top one.
 #[track_caller]
 pub(crate) fn assert_one_face_up_on_top(cards: &[TableCard]) {
     let face_up: Vec<bool> = cards.iter().map(|c| c.face_up).collect();
