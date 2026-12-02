@@ -5,13 +5,12 @@ use oxysol_tui::StyleInfo;
 
 include!(concat!(env!("OUT_DIR"), "/audio_assets.rs"));
 
-/// Returns the embedded manifest, style definitions and MIDI bytes.
 pub const fn embedded() -> &'static Assets<'static> {
     &EMBEDDED_ASSETS
 }
 
-/// Every embedded sound style, in folder order, named by the `name` of its `style.toml`. A style
-/// whose name is missing or unreadable is listed by its id; selecting it reports `StyleFailed`.
+/// Every embedded sound style, in folder order, named by the `name` of its `style.toml`, or by its
+/// id when that name is missing or unreadable.
 pub fn style_list() -> Vec<StyleInfo> {
     EMBEDDED_STYLES
         .iter()

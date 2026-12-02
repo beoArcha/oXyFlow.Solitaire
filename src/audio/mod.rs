@@ -81,14 +81,15 @@ fn loader() -> Loader {
     Box::new(|sample_rate| Library::load(assets::embedded(), sample_rate))
 }
 
-/// The status of a device output. A stopped stream means no working device, which takes precedence
-/// over a style that failed to load; a working device with a failed style is `StyleFailed`.
+/// The status of a device output. The library loads as a whole, so a failed load leaves the
+/// selected style unloadable (`StyleFailed`) whatever the device does; otherwise a stopped stream
+/// takes precedence over a style the library does not have.
 #[cfg(any(feature = "audio", test))]
-const fn device_status(device_running: bool, style_ready: bool) -> AudioStatus {
-    match (device_running, style_ready) {
-        (false, _) => AudioStatus::NoDevice,
-        (true, false) => AudioStatus::StyleFailed,
-        (true, true) => AudioStatus::Ready,
+const fn device_status(library_failed: bool, running: bool, has_style: bool) -> AudioStatus {
+    match (library_failed, running, has_style) {
+        (true, _, _) | (false, true, false) => AudioStatus::StyleFailed,
+        (false, false, _) => AudioStatus::NoDevice,
+        (false, true, true) => AudioStatus::Ready,
     }
 }
 
@@ -210,9 +211,11 @@ impl<S: AudioStream + 'static> RunnerAudio<S> {
 #[cfg(feature = "audio")]
 impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
     fn status(&self) -> AudioStatus {
-        let running = self.player.is_running();
-        let style_ready = self.player.has_style(&self.last_style);
-        device_status(running, style_ready)
+        device_status(
+            self.player.is_library_failed(),
+            self.player.is_running(),
+            self.player.has_style(&self.last_style),
+        )
     }
 
     fn configure(&mut self, settings: &AudioSettings) {

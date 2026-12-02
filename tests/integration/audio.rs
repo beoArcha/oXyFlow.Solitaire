@@ -111,7 +111,7 @@ mod device_tests {
         AudioChannel, AudioOptions, ChannelSettings, MusicGenre, MusicGenres, MusicPlace,
     };
     use oxysol_tui::crossterm::event::KeyCode;
-    use oxysol_tui::{Audio, AudioSettings, AudioStatus, CelebrationId, Input, SoundCue};
+    use oxysol_tui::{AudioSettings, AudioStatus, CelebrationId, Input, SoundCue};
 
     use super::{LOCAL, app_with, play_menu_and_quit, press};
 
@@ -141,21 +141,25 @@ mod device_tests {
             out
         }
         fn fail(&self) {
-            (self.on_error)(NoticeKind::DeviceNotAvailable);
+            (self.on_error)(NoticeKind::DeviceNotAvailable, Some("device lost"));
         }
         fn is_dropped(&self) -> bool {
             self.dropped.load(Ordering::Relaxed)
         }
     }
 
-    struct FakeStream(Arc<AtomicBool>);
+    struct FakeStream {
+        dropped: Arc<AtomicBool>,
+        started: Arc<AtomicUsize>,
+    }
     impl Drop for FakeStream {
         fn drop(&mut self) {
-            self.0.store(true, Ordering::Relaxed);
+            self.dropped.store(true, Ordering::Relaxed);
         }
     }
     impl AudioStream for FakeStream {
         fn play(&self) -> Result<(), StreamOpError> {
+            self.started.fetch_add(1, Ordering::Relaxed);
             Ok(())
         }
         fn pause(&self) -> Result<(), StreamOpError> {
@@ -167,7 +171,8 @@ mod device_tests {
     struct FakeScript {
         results: Arc<Mutex<VecDeque<Result<u32, ()>>>>,
         attempts: Arc<AtomicUsize>,
-        finished: Arc<AtomicUsize>,
+        failed: Arc<AtomicUsize>,
+        started: Arc<AtomicUsize>,
         handles: Arc<Mutex<Vec<FakeHandle>>>,
     }
 
@@ -190,8 +195,11 @@ mod device_tests {
         fn attempts(&self) -> usize {
             self.attempts.load(Ordering::Relaxed)
         }
-        fn finished(&self) -> usize {
-            self.finished.load(Ordering::Relaxed)
+        fn failed(&self) -> usize {
+            self.failed.load(Ordering::Relaxed)
+        }
+        fn started(&self) -> usize {
+            self.started.load(Ordering::Relaxed)
         }
         fn handle(&self, i: usize) -> FakeHandle {
             self.handles.lock().unwrap_or_else(PoisonError::into_inner)[i].clone()
@@ -215,12 +223,10 @@ mod device_tests {
                 .pop_front()
                 .unwrap_or(Err(()));
             let Ok(rate) = next else {
-                self.0.finished.fetch_add(1, Ordering::Relaxed);
+                self.0.failed.fetch_add(1, Ordering::Relaxed);
                 return Err(PlayerError::NoDevice);
             };
-            let render = prepare(rate).inspect_err(|_| {
-                self.0.finished.fetch_add(1, Ordering::Relaxed);
-            })?;
+            let render = prepare(rate)?;
             let dropped = Arc::new(AtomicBool::new(false));
             self.0
                 .handles
@@ -231,30 +237,20 @@ mod device_tests {
                     on_error: Arc::new(on_error),
                     dropped: Arc::clone(&dropped),
                 });
-            self.0.finished.fetch_add(1, Ordering::Relaxed);
-            Ok((rate, FakeStream(dropped)))
+            let started = Arc::clone(&self.0.started);
+            Ok((rate, FakeStream { dropped, started }))
         }
     }
 
-    fn wait_reopen(script: &FakeScript, target: usize, tick: &mut dyn FnMut()) {
+    /// The worker sends its result after the opener returns, so the interface keeps ticking until
+    /// `done`: a collected output has been started, and a failed open is collected by a later tick.
+    fn tick_until(done: impl Fn() -> bool, tick: &mut dyn FnMut()) {
         let deadline = Instant::now() + Duration::from_secs(2);
-        while script.finished() < target && Instant::now() < deadline {
-            std::thread::yield_now();
-        }
-        assert!(script.finished() >= target, "reopen worker timed out");
-        for _ in 0..10 {
+        while !done() && Instant::now() < deadline {
             tick();
             std::thread::yield_now();
         }
-    }
-
-    fn wait_ready(audio: &mut dyn Audio, now: Instant) {
-        let deadline = Instant::now() + Duration::from_secs(2);
-        while audio.status() != AudioStatus::Ready && Instant::now() < deadline {
-            audio.tick(now);
-            std::thread::yield_now();
-        }
-        assert_eq!(audio.status(), AudioStatus::Ready);
+        assert!(done(), "reopen timed out");
     }
 
     fn active_blocks(mut pull: impl FnMut(&mut [f32]), max: usize) -> usize {
@@ -323,7 +319,7 @@ mod device_tests {
         assert_eq!(audio.status(), AudioStatus::NoDevice);
         script.push_err();
         audio.tick(t0);
-        wait_reopen(&script, 2, &mut || audio.tick(t0));
+        tick_until(|| script.failed() == 1, &mut || audio.tick(t0));
         assert!(first.is_dropped());
         assert_eq!(script.attempts(), 2);
 
@@ -333,8 +329,8 @@ mod device_tests {
         script.push_ok(44_100);
         let t1 = t0 + Duration::from_millis(2_000);
         audio.tick(t1);
-        wait_reopen(&script, 3, &mut || audio.tick(t1));
-        wait_ready(audio.as_mut(), t1);
+        tick_until(|| script.started() == 2, &mut || audio.tick(t1));
+        assert_eq!(audio.status(), AudioStatus::Ready);
         let second_samples = script.handle(1).pull(22_050);
         assert!(second_samples.iter().any(|s| s.abs() > 1e-4));
         assert_ne!(second_samples, first_samples);
@@ -382,8 +378,8 @@ mod device_tests {
         script.push_ok(88_200);
         let now = Instant::now();
         audio.tick(now);
-        wait_reopen(&script, 2, &mut || audio.tick(now));
-        wait_ready(audio.as_mut(), now);
+        tick_until(|| script.started() == 2, &mut || audio.tick(now));
+        assert_eq!(audio.status(), AudioStatus::Ready);
         let second = script.handle(1);
         assert!(second.pull(BLOCK_FRAMES).iter().any(|s| s.abs() > 1e-6));
 
@@ -452,7 +448,7 @@ mod device_tests {
         script.handle(0).fail();
         script.push_err();
         app.handle(Input::Tick, t0);
-        wait_reopen(&script, 2, &mut || {
+        tick_until(|| script.failed() == 1, &mut || {
             app.handle(Input::Tick, t0);
         });
         assert_eq!(script.attempts(), 2);
@@ -467,7 +463,7 @@ mod device_tests {
         script.push_ok(48_000);
         let t2 = t0 + Duration::from_secs(2);
         app.handle(Input::Tick, t2);
-        wait_reopen(&script, 3, &mut || {
+        tick_until(|| script.started() == 2, &mut || {
             app.handle(Input::Tick, t2);
         });
         assert_eq!(script.attempts(), 3);

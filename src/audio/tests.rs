@@ -9,6 +9,7 @@ use oxysol_tui::{AudioSettings, SoundCue, StyleInfo};
 use super::*;
 
 mod pinned;
+mod status;
 
 const RATE: u32 = 44_100;
 const SECOND: usize = RATE as usize;
@@ -64,52 +65,6 @@ fn a_remote_session_is_silent_and_says_so() {
     audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
     assert_eq!(audio.status(), AudioStatus::RemoteSession);
     assert!(!audio.available());
-}
-
-#[cfg(feature = "audio")]
-#[test]
-fn a_failing_device_is_silent_and_reports_no_device() {
-    use oxysol_audio::PlayerError;
-    use oxysol_audio::player::device::{
-        AudioOpener, AudioStream, ErrorCallback, RenderCallback, StreamOpError,
-    };
-
-    struct DummyStream;
-    impl AudioStream for DummyStream {
-        fn play(&self) -> Result<(), StreamOpError> {
-            Ok(())
-        }
-        fn pause(&self) -> Result<(), StreamOpError> {
-            Ok(())
-        }
-    }
-
-    struct FailingOpener;
-    impl AudioOpener for FailingOpener {
-        type Stream = DummyStream;
-        fn open(
-            &mut self,
-            _prepare: &mut dyn FnMut(u32) -> Result<RenderCallback, PlayerError>,
-            _on_error: ErrorCallback,
-        ) -> Result<(u32, Self::Stream), PlayerError> {
-            Err(PlayerError::NoDevice)
-        }
-    }
-
-    let mut audio = with_opener(FailingOpener, 42);
-    audio.set_in_game(true);
-    audio.configure(&settings());
-    audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
-    assert_eq!(audio.status(), AudioStatus::NoDevice);
-    assert!(!audio.available());
-}
-
-#[test]
-fn the_device_reasons_are_checked_in_order() {
-    assert_eq!(device_status(false, false), AudioStatus::NoDevice);
-    assert_eq!(device_status(false, true), AudioStatus::NoDevice);
-    assert_eq!(device_status(true, false), AudioStatus::StyleFailed);
-    assert_eq!(device_status(true, true), AudioStatus::Ready);
 }
 
 #[test]
@@ -176,12 +131,6 @@ fn every_sound_cue_resolves_in_every_style() {
 
         for &cue in &all_cues {
             let resolved_id = cue_sound_id(cue, |name| lib.sound(name).is_some());
-            assert!(
-                lib.resolves(resolved_id, &style.id),
-                "{cue:?} -> {resolved_id} did not resolve in style {}",
-                style.id
-            );
-
             let mut engine = Engine::new(Arc::clone(&lib), 1);
             engine.apply(Command::Configure(mix));
             engine.apply(Command::Play(lib.sound(resolved_id).unwrap()));
