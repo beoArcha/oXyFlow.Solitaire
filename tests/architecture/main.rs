@@ -94,6 +94,21 @@ fn music_dependencies_contain_only_midly_serde_and_thiserror() {
 }
 
 #[test]
+fn mst_dependencies_contain_only_oxysol_music_midly_and_thiserror() {
+    assert_allowed_dependencies(
+        "crates/mst/Cargo.toml",
+        &["oxysol-music", "midly", "thiserror"],
+    );
+    let (_, parsed) = read_manifest("crates/mst/Cargo.toml");
+    for section in ["dev-dependencies", "build-dependencies"] {
+        assert!(
+            parsed.get(section).is_none(),
+            "crates/mst/Cargo.toml must not declare [{section}]"
+        );
+    }
+}
+
+#[test]
 fn core_and_tui_do_not_depend_on_music() {
     for member in ["crates/core/Cargo.toml", "crates/tui/Cargo.toml"] {
         let (_, parsed) = read_manifest(member);
@@ -107,6 +122,24 @@ fn core_and_tui_do_not_depend_on_music() {
 }
 
 #[test]
+fn game_packages_do_not_depend_on_mst() {
+    for member in [
+        "Cargo.toml",
+        "crates/core/Cargo.toml",
+        "crates/music/Cargo.toml",
+        "crates/tui/Cargo.toml",
+    ] {
+        let (_, parsed) = read_manifest(member);
+        for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
+            assert!(
+                !declares(parsed.get(section), "oxysol-mst"),
+                "{member} [{section}] must not depend on oxysol-mst"
+            );
+        }
+    }
+}
+
+#[test]
 fn core_source_contains_no_io_time_process_or_printing() {
     assert_no_forbidden_patterns("crates/core/src");
 }
@@ -114,6 +147,11 @@ fn core_source_contains_no_io_time_process_or_printing() {
 #[test]
 fn music_source_contains_no_io_time_process_or_printing() {
     assert_no_forbidden_patterns("crates/music/src");
+}
+
+#[test]
+fn mst_source_contains_no_io_time_process_or_printing() {
+    assert_no_forbidden_patterns("crates/mst/src");
 }
 
 fn assert_no_forbidden_patterns(relative_dir: &str) {
@@ -205,6 +243,7 @@ fn rusqlite_is_declared_only_by_the_root_package() {
 
     for member in [
         "crates/core/Cargo.toml",
+        "crates/mst/Cargo.toml",
         "crates/music/Cargo.toml",
         "crates/tui/Cargo.toml",
         "xtask/Cargo.toml",

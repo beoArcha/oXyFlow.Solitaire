@@ -9,13 +9,15 @@ Any contract change lands in this file in the same PR. Rationale: `decisions.md`
 |---|---|---|---|
 | `oxysol-core` | `crates/core` | cards, decks, shuffling, rules of the games, session (undo/redo, replay) | `serde`, `thiserror` |
 | `oxysol-music` | `crates/music` | MIDI sequencing, built-in synthesizer, `Waveform`/`Timbre`/`Programs`, `Role` and `Hit` (no settings, cues, tags, files, device, terminal or localization) | `midly`, `serde`, `thiserror` |
+| `oxysol-mst` | `crates/mst` | `.mst` music sheet parser and MIDI compiler (text in, bytes out; never linked into `oxysol`) | `oxysol-music`, `midly`, `thiserror` |
 | `oxysol-tui` | `crates/tui` | rendering, layout, input, themes, localization, screens, accessibility, the search for winnable deals (state only; the solving runs behind the `Solver` trait) | `oxysol-core`, `ratatui` (Crossterm via `ratatui::crossterm`), `serde`, `toml`, `thiserror`, `tracing` |
-| `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio output, clipboard, logging, panic hook | all above, `rusqlite` (`bundled`), `serde_json`, `directories`, `cpal`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror` (`midly` in build/dev dependencies) |
+| `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio output, clipboard, logging, panic hook | all above except `oxysol-mst`, `rusqlite` (`bundled`), `serde_json`, `directories`, `cpal`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror` (`midly` in build/dev dependencies) |
 | `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `midi`, `version` | `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer` |
 
-`oxysol` → `oxysol-tui` → `oxysol-core` and `oxysol` → `oxysol-music` (neither `oxysol-core` nor
-`oxysol-tui` depends on `oxysol-music`, nor `oxysol-music` on them). The engine uses no `std::fs`,
-`std::io`, `std::env`, `std::time`, `std::net`, `std::process`, `std::thread` and no printing macros.
+`oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-music` and `oxysol-mst` → `oxysol-music`
+(neither `oxysol-core` nor `oxysol-tui` depends on `oxysol-music`, nor `oxysol-music` on them, and
+`oxysol` never depends on `oxysol-mst`). The engine uses no `std::fs`, `std::io`, `std::env`,
+`std::time`, `std::net`, `std::process`, `std::thread` and no printing macros.
 
 ## Layout
 
@@ -31,6 +33,7 @@ crates/core/src/solver/  mod.rs (API) face.rs hash.rs search/ (depth-first, best
 crates/core/tests/       playout.rs (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)
                          flows/ (per-variant Session scenarios, golden deals, pinned save JSON)
+crates/mst/src/          lib.rs problems.rs tokens.rs headers.rs (+ headers/fields.rs) bars.rs (+ bars/item.rs bars/target.rs bars/timed.rs bars/resolve.rs) compile.rs
 crates/music/src/        lib.rs role.rs sequence.rs synth.rs (+ synth/voice.rs) timbre.rs
 crates/tui/build.rs      embeds assets/cards/{fronts,backs}/*/style.toml and codepoints.toml (reruns only on assets/cards)
 crates/tui/src/          lib.rs terminal.rs app.rs (snapshot.rs under feature `dev`) action.rs input.rs mouse.rs caps.rs clock.rs glyphs.rs card_style.rs (+ card_style/manifest.rs) celebration.rs (+ celebration/picker.rs)
