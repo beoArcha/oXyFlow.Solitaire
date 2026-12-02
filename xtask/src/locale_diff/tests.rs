@@ -3,6 +3,7 @@ use std::collections::BTreeSet;
 use oxysol_tui::i18n::diff::Mismatch;
 
 use super::*;
+use crate::test_support::TempDir;
 
 fn strings(items: &[&str]) -> Vec<String> {
     items.iter().map(|item| (*item).to_owned()).collect()
@@ -105,10 +106,9 @@ fn write_locale(root: &Path, locale: &str, extra: &str) {
 
 #[test]
 fn a_locale_that_differs_makes_the_run_fail() {
-    let root = std::env::temp_dir().join(format!("oxysol-locale-diff-{}", std::process::id()));
-    write_locale(&root, "en-US", "bye = \"Bye\"\n");
-    write_locale(&root, "de-DE", "");
-    let result = run(&root, &options(Some("de-DE"), None));
-    assert!(fs::remove_dir_all(&root).is_ok());
+    let root = TempDir::new("locale-diff");
+    write_locale(root.path(), "en-US", "bye = \"Bye\"\n");
+    write_locale(root.path(), "de-DE", "");
+    let result = run(root.path(), &options(Some("de-DE"), None));
     assert!(matches!(result, Err(LocaleDiffError::Differs { count: 1 })));
 }
