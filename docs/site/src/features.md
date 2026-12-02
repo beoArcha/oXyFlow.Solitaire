@@ -52,12 +52,14 @@ key; it can also stay docked at the side of the screen (`d`).
 
 ## Settings
 
-Settings has three tabs:
+Settings has four tabs:
 
 - **Popular** opens first and gathers the settings changed most often: language, low vision, theme, card size, card
   back, volume, aura and auto-finish.
-- **Audio & Visual** holds everything about the look and sound: colors, full screen and window size, theme, color
-  vision, card styles and tints, the table, the aura, the console font, sound and the process priority.
+- **Audio & Visual** holds everything about the look: colors, full screen and window size, theme, color vision, card
+  styles and tints, the table, the aura and the console font, and also the process priority.
+- **Sound** holds the sound style, the overall volume, a switch and a level each for music, game, win and menu sounds,
+  the music genres, where music plays, and the win celebrations.
 - **Gameplay** holds the language and the aids: aura, target marks, the guide and moves panels, auto-finish and quick moves.
 
 A preview beside the list shows a change before you keep it.
