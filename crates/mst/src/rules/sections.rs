@@ -58,7 +58,7 @@ fn check_music_rules(
             pos.column,
             ProblemKind::InvalidOrderForKind {
                 kind: "music",
-                expected: "intro chorus verse chorus verse chorus outro",
+                expected: MUSIC_ORDER.join(" "),
             },
         ));
     }
@@ -95,7 +95,7 @@ fn check_win_rules(
             pos.column,
             ProblemKind::InvalidOrderForKind {
                 kind: "win",
-                expected: "intro main_1 main_2 outro",
+                expected: WIN_ORDER.join(" "),
             },
         ));
     }

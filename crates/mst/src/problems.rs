@@ -4,6 +4,8 @@ use std::fmt;
 
 use thiserror::Error;
 
+use crate::headers::ticks_per_second;
+
 /// A single error found while parsing an `.mst` sheet, with 1-based line and character column.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Problem {
@@ -190,7 +192,7 @@ pub enum ProblemKind {
     #[error("`{kind}` order must be `{expected}`")]
     InvalidOrderForKind {
         kind: &'static str,
-        expected: &'static str,
+        expected: String,
     },
     #[error(
         "{}",
@@ -240,20 +242,17 @@ fn format_duration_error(
 }
 
 fn format_duration(actual_ticks: u32, tempo: u16, min_seconds: u32, max_seconds: u32) -> String {
-    let tps = 8 * u64::from(tempo);
-    if tps == 0 {
-        return "0 s".to_owned();
-    }
+    let per_second = ticks_per_second(tempo).max(1);
     let ticks = u64::from(actual_ticks);
-    if ticks.is_multiple_of(tps) {
-        return format!("{} s", ticks / tps);
+    if ticks.is_multiple_of(per_second) {
+        return format!("{} s", ticks / per_second);
     }
-    let mut millis = (ticks * 1000 + tps / 2) / tps;
+    let mut millis = (ticks * 1000 + per_second / 2) / per_second;
     let max_ms = u64::from(max_seconds) * 1000;
     let min_ms = u64::from(min_seconds) * 1000;
-    if ticks > u64::from(max_seconds) * tps && millis <= max_ms {
+    if ticks > u64::from(max_seconds) * per_second && millis <= max_ms {
         millis = max_ms + 1;
-    } else if ticks < u64::from(min_seconds) * tps && millis >= min_ms {
+    } else if ticks < u64::from(min_seconds) * per_second && millis >= min_ms {
         millis = min_ms.saturating_sub(1);
     }
     let whole = millis / 1000;

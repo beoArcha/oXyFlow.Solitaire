@@ -125,7 +125,7 @@ lead      | C4:1 | C4:1 |
                 13,
                 ProblemKind::InvalidOrderForKind {
                     kind: "win",
-                    expected: "intro main_1 main_2 outro",
+                    expected: "intro main_1 main_2 outro".to_owned(),
                 }
             ),
             Problem::new(
@@ -246,7 +246,7 @@ lead | C4:1 |
                 13,
                 ProblemKind::InvalidOrderForKind {
                     kind: "music",
-                    expected: "intro chorus verse chorus verse chorus outro",
+                    expected: "intro chorus verse chorus verse chorus outro".to_owned(),
                 }
             ),
             Problem::new(

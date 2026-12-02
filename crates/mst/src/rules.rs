@@ -6,13 +6,18 @@ mod tags;
 use std::collections::HashSet;
 
 use crate::Sheet;
-use crate::headers::SheetKind;
+use crate::headers::{SheetKind, ticks_per_second};
 use crate::problems::{Problem, ProblemKind};
 
+/// MIDI key of C1.
 const MIN_PLAYABLE_PITCH: u8 = 24;
+/// MIDI key of C7.
 const MAX_PLAYABLE_PITCH: u8 = 96;
+const MUSIC_SECONDS: (u32, u32) = (60, 120);
+const WIN_SECONDS: (u32, u32) = (8, 15);
+const EFFECT_SECONDS: (u32, u32) = (0, 1);
 
-/// Runs all style, tag, pitch, duration and arrangement rules on a parsed [`Sheet`].
+/// The rules of `docs/tech/mst.md` that [`crate::parse`] does not enforce, sorted by position.
 pub fn check(sheet: &Sheet) -> Vec<Problem> {
     let mut problems = Vec::new();
     tags::check_tags(sheet, &mut problems);
@@ -57,13 +62,14 @@ fn check_pitched_notes(sheet: &Sheet, problems: &mut Vec<Problem>) {
 
 fn check_duration(sheet: &Sheet, problems: &mut Vec<Problem>) {
     let total_ticks = u64::from(sheet.total_ticks());
-    let tps = 8 * u64::from(sheet.tempo);
-    let (min_secs, max_secs) = match sheet.kind {
-        SheetKind::Music => (60u64, 120u64),
-        SheetKind::Win => (8u64, 15u64),
-        SheetKind::Effect => (0u64, 1u64),
+    let per_second = ticks_per_second(sheet.tempo);
+    let (min_seconds, max_seconds) = match sheet.kind {
+        SheetKind::Music => MUSIC_SECONDS,
+        SheetKind::Win => WIN_SECONDS,
+        SheetKind::Effect => EFFECT_SECONDS,
     };
-    if total_ticks < min_secs * tps || total_ticks > max_secs * tps {
+    let allowed = u64::from(min_seconds) * per_second..=u64::from(max_seconds) * per_second;
+    if !allowed.contains(&total_ticks) {
         problems.push(Problem::new(
             sheet.meta.tempo_pos.line,
             sheet.meta.tempo_pos.column,
@@ -71,8 +77,8 @@ fn check_duration(sheet: &Sheet, problems: &mut Vec<Problem>) {
                 kind: sheet.kind.as_str(),
                 actual_ticks: sheet.total_ticks(),
                 tempo: sheet.tempo,
-                min_seconds: min_secs as u32,
-                max_seconds: max_secs as u32,
+                min_seconds,
+                max_seconds,
             },
         ));
     }

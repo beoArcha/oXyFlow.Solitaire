@@ -120,7 +120,7 @@ fn music_order_suffix_rule_and_held_notes_across_bars() {
             13,
             ProblemKind::InvalidOrderForKind {
                 kind: "music",
-                expected: "intro chorus verse chorus verse chorus outro",
+                expected: "intro chorus verse chorus verse chorus outro".to_owned(),
             }
         )]
     );
