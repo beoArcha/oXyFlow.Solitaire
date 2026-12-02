@@ -9,9 +9,10 @@ Exit criteria:
 - the layout linter and the MCP wrapper P8-06, P8-07 and P8-08 are DONE (decision T-44);
 - the second set of music, P8-09 to P8-12, is DONE (decision T-55);
 - the rest of the Settings review, O-148 and O-152, is DONE (decision T-56);
-- the code review, P8-13 to P8-17, and the release files and installers, P8-18 to P8-21, are DONE (decision T-57).
+- the code review, P8-13 to P8-17, and the release files and installers, P8-18 to P8-21, are DONE (decision T-57);
+- the changes to the architecture, e2e and integration tests, P8-22, are DONE (decision T-58).
 
-Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21 come before P7-02, which describes them. The code review P8-13 to P8-17 comes last.
+Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21 come before P7-02, which describes them. P8-22 comes before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
 
 Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT until P5-02 is merged, which phase 4 does).
 
@@ -312,6 +313,18 @@ Rules for P8-14 to P8-17:
 - **Files:** `src/**`, `crates/music/src/**`, `crates/mst/src/**`, `crates/audio/src/**`, `xtask/src/**`
 - **Scope:** the rules above. In the synthesizer a number says what it sets and in which unit; in the storage each table, column and key name exists once, and migrations that were released are not edited.
 - **Acceptance:** all tests pass unchanged; two renders of the same piece, before and after on the same machine, are identical; a database of 0.7 opens.
+
+## Tests
+
+### P8-22 — Tests: apply the review to the architecture, e2e and integration tests
+
+- **Owner:** Medium
+- **Status:** DRAFT (the orchestrator writes the final scope from `docs/tech/test-review.md`, and the owner confirms what is removed)
+- **Priority:** P2. Owner request 2026-12-03, decision T-58.
+- **Depends on:** P7-53
+- **Files:** `tests/**`, `crates/core/tests/**`, `docs/tech/test-review.md`
+- **Scope:** the accepted points of the review: add what is missing, improve, merge and remove. One PR per suite. No change outside the tests; a fault found on the way becomes its own card.
+- **Acceptance:** for every removed test the PR breaks the code on purpose once and shows which other test fails; the same is shown for every new test; the number of tests and their time before and after.
 
 ## Release files and installers
 
