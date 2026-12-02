@@ -161,8 +161,7 @@ fn run_weighted_best_first(
             }
             used += 1;
             if is_finished(&child) {
-                let mut path =
-                    path_to(id, |at| nodes.get(at).map(|node| (node.parent, node.step)));
+                let mut path = path_to(id, |at| nodes.get(at).map(|node| (node.parent, node.step)));
                 path.push(step);
                 if let Some(moves) = solution(start, &[], &path, &child, finish) {
                     return Searched {

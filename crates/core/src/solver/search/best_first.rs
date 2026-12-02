@@ -53,9 +53,7 @@ pub(super) fn search<M: Model>(
                 };
             }
             if child.is_won() || child.may_finish() {
-                let mut path = path_to(id, |at| {
-                    nodes.get(at).map(|node| (node.parent, node.step))
-                });
+                let mut path = path_to(id, |at| nodes.get(at).map(|node| (node.parent, node.step)));
                 path.push(step);
                 if let Some(moves) = solution(root, prefix, &path, &child, finish) {
                     return Searched {

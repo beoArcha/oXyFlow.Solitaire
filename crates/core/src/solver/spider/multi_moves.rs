@@ -119,15 +119,7 @@ fn score_candidate(
         return None;
     }
     Some(classify_run_score(
-        pos,
-        from,
-        to,
-        start,
-        count,
-        is_whole,
-        joins,
-        card,
-        run_lens,
+        pos, from, to, start, count, is_whole, joins, card, run_lens,
     ))
 }
 
@@ -153,14 +145,7 @@ fn classify_run_score(
 ) -> u32 {
     let (reveals, empties) = move_gains(pos, from, start);
     if joins {
-        join_score(
-            pos,
-            from,
-            run_lens[to] + count,
-            is_whole,
-            reveals,
-            empties,
-        )
+        join_score(pos, from, run_lens[to] + count, is_whole, reveals, empties)
     } else if reveals {
         1500 + u32::try_from(pos.hidden[from]).unwrap_or(0)
     } else if empties {

@@ -141,12 +141,9 @@ fn search_deal(variant: Variant, seed: u64, budget: SolveBudget) -> Searched {
             budget,
             &finish,
         ),
-        Variant::Spider(suits) => solve_spider(
-            suits,
-            spider::Position::from_piles(&piles),
-            budget,
-            &finish,
-        ),
+        Variant::Spider(suits) => {
+            solve_spider(suits, spider::Position::from_piles(&piles), budget, &finish)
+        }
         Variant::Pyramid(rules) => {
             let recycles = game.stock_status().and_then(|status| status.recycles_left);
             solve_model(
@@ -204,9 +201,7 @@ fn solve_spider(
     };
     match suits {
         SuitCount::One => search::run(Strategy::DepthFirst, &start, budget.nodes, finish),
-        SuitCount::Two | SuitCount::Four => {
-            spider::search_multi(&start, budget.nodes, finish)
-        }
+        SuitCount::Two | SuitCount::Four => spider::search_multi(&start, budget.nodes, finish),
     }
 }
 
