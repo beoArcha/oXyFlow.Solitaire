@@ -1,9 +1,11 @@
 //! Klondike for the solver (draw 1 and draw 3). The solver knows the stock order, so it solves the
 //! deal as dealt: "thoroughly solvable" in the literature sense. Stock draws are not steps of their
 //! own; a card of the talon is played together with the draws that bring it to the waste top.
-//! Aces and twos, and every card whose opposite-color lower cards are already home, go to the
-//! foundations at once (the talon only in draw 1: in draw 3 a play shifts the later triples).
+//! Safe cards (see `is_safe`) go to the foundations at once (the talon only in draw 1: in draw 3
+//! a play shifts the later triples).
 
+#[cfg(test)]
+mod exhaustive;
 mod heuristic;
 mod position;
 mod steps;
@@ -14,10 +16,14 @@ pub(in crate::solver) use position::Position;
 
 use crate::moves::Move;
 use crate::pile::PileRef;
-use crate::solver::face::{Face, rank};
+use crate::solver::face::{Face, rank, suit};
 use crate::solver::search::Model;
 use position::{COLUMNS, DRAW_ONE, SUITS};
 use steps::{Dest, Step};
+
+/// How many ranks the foundation of the same-color suit may trail a safe card. The one card it
+/// then lacks that could still be stacked there is its next one, which can always go home instead.
+const PARTNER_LAG: u8 = 2;
 
 fn tableau(column: usize) -> PileRef {
     PileRef::Tableau(u8::try_from(column).unwrap_or(u8::MAX))
@@ -32,15 +38,19 @@ fn transfer(from: PileRef, to: PileRef, count: usize) -> Move {
 }
 
 impl Position {
-    /// A card may go to its foundation for good when no lower card of the other color can still
-    /// need it as a base.
+    /// A card may stay on its foundation for good when no winning line needs it as a base.
+    /// Foundation cards can come back, so "both cards that fit on it are home" is not enough: one
+    /// of them returns to host the other card of this color two ranks down, unless that one needs
+    /// no base itself (T-29).
     fn is_safe(&self, card: Face) -> bool {
         let needed = rank(card);
-        let red = crate::solver::face::is_red(card);
+        let own = usize::from(suit(card));
+        let partner = SUITS - 1 - own;
         needed <= 1
-            || (0..SUITS)
-                .filter(|&s| (s == 1 || s == 2) != red)
-                .all(|s| self.found[s] >= needed)
+            || (self.found[partner] + PARTNER_LAG >= needed
+                && (0..SUITS)
+                    .filter(|&s| s != own && s != partner)
+                    .all(|s| self.found[s] >= needed))
     }
 
     fn foundation_move(&self, from: PileRef, card: Face) -> Move {

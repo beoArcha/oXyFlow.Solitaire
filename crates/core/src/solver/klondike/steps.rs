@@ -91,15 +91,10 @@ impl Position {
         }
     }
 
-    /// A safe card never goes back down: no card left can build on it, and it must return home
-    /// anyway, so leaving it on its foundation loses no win.
     fn retreats(&self, suit: usize, out: &mut Vec<Step>) {
         let Some(card) = self.foundation_top(suit) else {
             return;
         };
-        if self.is_safe(card) {
-            return;
-        }
         let first_empty = (0..COLUMNS).find(|&to| self.len[to] == 0);
         for to in 0..COLUMNS {
             let empty = self.len[to] == 0;
@@ -132,7 +127,8 @@ impl Position {
     }
 
     /// The steps worth searching, best first. Only moves that cannot matter are left out: a whole
-    /// column to an empty column only swaps two columns.
+    /// column to an empty column only swaps two columns, and a safe card never has to come back
+    /// from its foundation (T-29).
     pub(super) fn ordered(&self, out: &mut Vec<Step>) {
         let mut all = Vec::new();
         self.direct(&mut all);
@@ -163,7 +159,10 @@ impl Position {
                 };
                 Some(base.saturating_sub(u32::from(draws)))
             }
-            Step::Down { .. } => Some(50),
+            Step::Down { suit, .. } => self
+                .foundation_top(usize::from(suit))
+                .filter(|&card| !self.is_safe(card))
+                .map(|_| 50),
         }
     }
 
@@ -187,6 +186,3 @@ impl Position {
         })
     }
 }
-
-
-

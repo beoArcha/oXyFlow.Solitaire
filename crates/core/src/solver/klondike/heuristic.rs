@@ -121,7 +121,7 @@ mod tests {
                 pile(
                     PileRef::Foundation(u8::try_from(suit).unwrap()),
                     "",
-                    &run_of(['C', 'D', 'H', 'S'][suit], 13),
+                    &run_of(['C', 'D', 'H', 'S'][suit], 1),
                 )
             })
             .collect();
