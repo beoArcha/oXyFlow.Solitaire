@@ -36,7 +36,6 @@ struct RawStyle {
 }
 
 impl Style {
-    /// Parses and validates a `style.toml` document.
     pub fn parse(text: &str) -> Result<Self, StyleError> {
         let raw: RawStyle = toml::from_str(text)?;
         let kit = convert_kit(raw.role, raw.hit)?;

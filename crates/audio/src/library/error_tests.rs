@@ -1,8 +1,69 @@
+use std::error::Error;
+
 use super::*;
-use crate::test_support::{RATE, TestBundle, note_midi};
+use crate::test_support::{RATE, TestBundle, load_with_manifest, note_midi};
 
 #[test]
-fn rejects_duplicate_and_conflicting_entries_and_missing_version() {
+fn broken_or_missing_assets_return_library_error_with_sources() {
+    let bundle = TestBundle::new();
+    let styles = bundle.styles();
+    let files = bundle.files();
+
+    let load = |manifest: &str, rate: u32| load_with_manifest(manifest, &styles, &files, rate);
+
+    assert!(matches!(
+        load("version = 1\n", 0),
+        Err(LibraryError::ZeroSampleRate)
+    ));
+    assert!(matches!(
+        load_with_manifest("version = 1\n", &[], &files, RATE),
+        Err(LibraryError::NoStyles)
+    ));
+
+    let bad_toml = load("version = [", RATE).unwrap_err();
+    assert!(matches!(bad_toml, LibraryError::ManifestParse(_)));
+    assert!(bad_toml.source().is_some());
+
+    assert!(matches!(load("", RATE), Err(LibraryError::MissingVersion)));
+    assert!(matches!(
+        load("version = 2\n", RATE),
+        Err(LibraryError::UnsupportedVersion { version: 2 })
+    ));
+
+    let bad_style = [StyleAsset {
+        id: "broken",
+        toml: "[role.lead]\n",
+    }];
+    let style_err = load_with_manifest("version = 1\n", &bad_style, &files, RATE).unwrap_err();
+    assert!(matches!(style_err, LibraryError::StyleParse { .. }));
+    assert!(style_err.source().is_some());
+
+    let missing = load(
+        "version = 1\n[[sound]]\nid = \"a\"\nkind = \"music\"\ntitle = \"A\"\ntags = [\"in-game\"]\nfile = \"../missing.mid\"\n",
+        RATE,
+    );
+    assert!(matches!(
+        missing,
+        Err(LibraryError::MissingFile { ref id, .. }) if id == "a"
+    ));
+
+    let bad_midi_files = [FileAsset {
+        path: "music/bad.mid",
+        bytes: b"not a midi file",
+    }];
+    let midi_err = load_with_manifest(
+        "version = 1\n[[sound]]\nid = \"a\"\nkind = \"music\"\ntitle = \"A\"\ntags = [\"in-game\"]\nfile = \"music/bad.mid\"\n",
+        &styles,
+        &bad_midi_files,
+        RATE,
+    )
+    .unwrap_err();
+    assert!(matches!(midi_err, LibraryError::Midi { .. }));
+    assert!(midi_err.source().is_some());
+}
+
+#[test]
+fn rejects_duplicate_and_conflicting_entries() {
     let bundle = TestBundle::new();
     let styles = bundle.styles();
     let mid = note_midi(60, 240);
@@ -16,34 +77,24 @@ fn rejects_duplicate_and_conflicting_entries_and_missing_version() {
             bytes: &mid,
         },
     ];
+    let load = |manifest: &str| load_with_manifest(manifest, &styles, &files, RATE);
 
-    let missing_ver = Library::load(
-        &Assets {
-            manifest: "",
-            styles: &styles,
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(missing_ver, Err(LibraryError::MissingVersion)));
-
-    let empty_style = Library::load(
-        &Assets {
-            manifest: "version = 1\n",
-            styles: &[StyleAsset {
+    assert!(matches!(
+        load_with_manifest(
+            "version = 1\n",
+            &[StyleAsset {
                 id: " ",
                 toml: &bundle.default_style,
             }],
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(empty_style, Err(LibraryError::EmptyStyleId)));
-
-    let dup_style = Library::load(
-        &Assets {
-            manifest: "version = 1\n",
-            styles: &[
+            &files,
+            RATE,
+        ),
+        Err(LibraryError::EmptyStyleId)
+    ));
+    assert!(matches!(
+        load_with_manifest(
+            "version = 1\n",
+            &[
                 StyleAsset {
                     id: "default",
                     toml: &bundle.default_style,
@@ -53,134 +104,55 @@ fn rejects_duplicate_and_conflicting_entries_and_missing_version() {
                     toml: &bundle.default_style,
                 },
             ],
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(
-        dup_style,
+            &files,
+            RATE,
+        ),
         Err(LibraryError::DuplicateStyle { .. })
     ));
 
-    let empty_id = Library::load(
-        &Assets {
-            manifest: concat!(
-                "version = 1\n",
-                "[[sound]]\nid = \" \"\nkind = \"music\"\ntitle = \"A\"\n",
-                "tags = [\"in-game\"]\nfile = \"a.mid\"\n",
-            ),
-            styles: &styles,
-            files: &files,
-        },
-        RATE,
-    );
+    type ErrorCase = (&'static str, fn(&LibraryError) -> bool);
+    let cases: [ErrorCase; 8] = [
+        (
+            "version = 1\n[[sound]]\nid = \" \"\nkind = \"music\"\ntitle = \"A\"\ntags = [\"in-game\"]\nfile = \"a.mid\"\n",
+            |e| matches!(e, LibraryError::EmptySoundId { index: 0 }),
+        ),
+        (
+            "version = 1\n[[sound]]\nid = \"x\"\nkind = \"voice\"\ntitle = \"X\"\ntags = [\"in-game\"]\nfile = \"a.mid\"\n",
+            |e| matches!(e, LibraryError::UnknownKind { .. }),
+        ),
+        (
+            "version = 1\n[[sound]]\nid = \"x\"\nkind = \"effect\"\ntitle = \"X\"\ntags = [\"board\"]\nfile = \"a.mid\"\n",
+            |e| matches!(e, LibraryError::MissingEffectStyle { .. }),
+        ),
+        (
+            "version = 1\n[[sound]]\nid = \"x\"\nstyle = \"default\"\nkind = \"music\"\ntitle = \"X\"\ntags = [\"in-game\"]\nfile = \"a.mid\"\n",
+            |e| matches!(e, LibraryError::UnexpectedStyle { .. }),
+        ),
+        (
+            "version = 1\n[[sound]]\nid = \"x\"\nstyle = \"nope\"\nkind = \"effect\"\ntitle = \"X\"\ntags = [\"board\"]\nfile = \"a.mid\"\n",
+            |e| matches!(e, LibraryError::UnknownEffectStyle { .. }),
+        ),
+        (
+            "version = 1\n[[sound]]\nid = \"x\"\nkind = \"win\"\ntitle = \"X\"\ntags = [\"drums\"]\nfile = \"a.mid\"\n[[sound]]\nid = \"x\"\nkind = \"win\"\ntitle = \"X2\"\ntags = [\"drums\"]\nfile = \"b.mid\"\n",
+            |e| matches!(e, LibraryError::DuplicateSound { .. }),
+        ),
+        (
+            "version = 1\n[[sound]]\nid = \"x\"\nstyle = \"default\"\nkind = \"effect\"\ntitle = \"X\"\ntags = [\"board\"]\nfile = \"a.mid\"\n[[sound]]\nid = \"x\"\nstyle = \"default\"\nkind = \"effect\"\ntitle = \"X2\"\ntags = [\"board\"]\nfile = \"b.mid\"\n",
+            |e| matches!(e, LibraryError::DuplicateEffect { .. }),
+        ),
+        (
+            "version = 1\n[[sound]]\nid = \"x\"\nkind = \"win\"\ntitle = \"X\"\ntags = [\"drums\"]\nfile = \"a.mid\"\n[[sound]]\nid = \"x\"\nstyle = \"default\"\nkind = \"effect\"\ntitle = \"X2\"\ntags = [\"board\"]\nfile = \"b.mid\"\n",
+            |e| matches!(e, LibraryError::ConflictingKind { .. }),
+        ),
+    ];
+    for (manifest, check) in cases {
+        let err = load(manifest).unwrap_err();
+        assert!(check(&err), "unexpected error for {manifest}: {err:?}");
+    }
     assert!(matches!(
-        empty_id,
-        Err(LibraryError::EmptySoundId { index: 0 })
+        load(
+            "version = 1\n[[sound]]\nid = \"x\"\nkind = \"win\"\ntitle = \"X\"\ntags = [\"\"]\nfile = \"a.mid\"\n"
+        ),
+        Err(LibraryError::EmptyTag { .. })
     ));
-
-    let unknown_kind = Library::load(
-        &Assets {
-            manifest: concat!(
-                "version = 1\n",
-                "[[sound]]\nid = \"x\"\nkind = \"voice\"\ntitle = \"X\"\n",
-                "tags = [\"in-game\"]\nfile = \"a.mid\"\n",
-            ),
-            styles: &styles,
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(
-        unknown_kind,
-        Err(LibraryError::UnknownKind { .. })
-    ));
-
-    let unknown_effect_style = Library::load(
-        &Assets {
-            manifest: concat!(
-                "version = 1\n",
-                "[[sound]]\nid = \"x\"\nstyle = \"nope\"\nkind = \"effect\"\ntitle = \"X\"\n",
-                "tags = [\"board\"]\nfile = \"a.mid\"\n",
-            ),
-            styles: &styles,
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(
-        unknown_effect_style,
-        Err(LibraryError::UnknownEffectStyle { .. })
-    ));
-
-    let dup_sound = Library::load(
-        &Assets {
-            manifest: concat!(
-                "version = 1\n",
-                "[[sound]]\nid = \"x\"\nkind = \"win\"\ntitle = \"X\"\n",
-                "tags = [\"drums\"]\nfile = \"a.mid\"\n",
-                "[[sound]]\nid = \"x\"\nkind = \"win\"\ntitle = \"X2\"\n",
-                "tags = [\"drums\"]\nfile = \"b.mid\"\n",
-            ),
-            styles: &styles,
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(
-        dup_sound,
-        Err(LibraryError::DuplicateSound { .. })
-    ));
-
-    let dup_effect = Library::load(
-        &Assets {
-            manifest: concat!(
-                "version = 1\n",
-                "[[sound]]\nid = \"x\"\nstyle = \"default\"\nkind = \"effect\"\ntitle = \"X\"\n",
-                "tags = [\"board\"]\nfile = \"a.mid\"\n",
-                "[[sound]]\nid = \"x\"\nstyle = \"default\"\nkind = \"effect\"\ntitle = \"X2\"\n",
-                "tags = [\"board\"]\nfile = \"b.mid\"\n",
-            ),
-            styles: &styles,
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(
-        dup_effect,
-        Err(LibraryError::DuplicateEffect { .. })
-    ));
-
-    let conflicting_kind = Library::load(
-        &Assets {
-            manifest: concat!(
-                "version = 1\n",
-                "[[sound]]\nid = \"x\"\nkind = \"win\"\ntitle = \"X\"\n",
-                "tags = [\"drums\"]\nfile = \"a.mid\"\n",
-                "[[sound]]\nid = \"x\"\nstyle = \"default\"\nkind = \"effect\"\ntitle = \"X2\"\n",
-                "tags = [\"board\"]\nfile = \"b.mid\"\n",
-            ),
-            styles: &styles,
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(
-        conflicting_kind,
-        Err(LibraryError::ConflictingKind { .. })
-    ));
-
-    let empty_tag = Library::load(
-        &Assets {
-            manifest: concat!(
-                "version = 1\n",
-                "[[sound]]\nid = \"x\"\nkind = \"win\"\ntitle = \"X\"\n",
-                "tags = [\"\"]\nfile = \"a.mid\"\n",
-            ),
-            styles: &styles,
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(empty_tag, Err(LibraryError::EmptyTag { .. })));
 }

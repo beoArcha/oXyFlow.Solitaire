@@ -191,17 +191,23 @@ fn mst_source_contains_no_io_time_process_or_printing() {
     assert_no_forbidden_patterns("crates/mst/src");
 }
 
-fn assert_no_forbidden_patterns(relative_dir: &str) {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let src_dir = manifest_dir.join(relative_dir);
-    let mut files = Vec::new();
-    collect_rs_files(&src_dir, &mut files);
-    assert!(
-        !files.is_empty(),
-        "expected to find .rs files in {}",
-        src_dir.display()
+#[test]
+fn audio_source_contains_no_io_fs_env_net_process_or_printing() {
+    assert_no_forbidden_patterns_from(
+        "crates/audio/src",
+        &[
+            "std::fs",
+            "std::io",
+            "std::env",
+            "std::net",
+            "std::process",
+            "println!",
+            "eprintln!",
+        ],
     );
+}
 
+fn assert_no_forbidden_patterns(relative_dir: &str) {
     let forbidden_patterns = [
         "std::fs",
         "std::io",
@@ -213,6 +219,19 @@ fn assert_no_forbidden_patterns(relative_dir: &str) {
         "println!",
         "eprintln!",
     ];
+    assert_no_forbidden_patterns_from(relative_dir, &forbidden_patterns);
+}
+
+fn assert_no_forbidden_patterns_from(relative_dir: &str, forbidden_patterns: &[&str]) {
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let src_dir = manifest_dir.join(relative_dir);
+    let mut files = Vec::new();
+    collect_rs_files(&src_dir, &mut files);
+    assert!(
+        !files.is_empty(),
+        "expected to find .rs files in {}",
+        src_dir.display()
+    );
 
     for file in &files {
         let content = std::fs::read_to_string(file);

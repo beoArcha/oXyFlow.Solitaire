@@ -1,11 +1,8 @@
-//! Error types for loading an audio [`super::Library`].
-
 use thiserror::Error;
 
 use crate::style::StyleError;
 use oxysol_music::SequenceError;
 
-/// Failure to load audio assets into a [`super::Library`].
 #[derive(Debug, Error)]
 pub enum LibraryError {
     #[error("sample rate must be positive")]
@@ -54,8 +51,6 @@ pub enum LibraryError {
     ConflictingKind { id: String },
     #[error("sound `{id}` has an empty tag")]
     EmptyTag { id: String },
-    #[error("sound `{id}` has invalid file path `{file}`")]
-    InvalidFile { id: String, file: String },
     #[error("sound `{id}` references missing file `{file}`")]
     MissingFile { id: String, file: String },
     #[error("sound `{id}` file `{file}` is not a Standard MIDI File")]

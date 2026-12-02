@@ -1,11 +1,14 @@
 //! Pure, real-time-safe audio mixing engine: no device, no clock, no allocations in `apply` or
 //! `fill`.
 
+mod control;
 mod playlist;
 mod render;
 
 #[cfg(test)]
 mod edge_tests;
+#[cfg(test)]
+mod fade_tests;
 #[cfg(test)]
 mod tests;
 
@@ -15,15 +18,17 @@ use oxysol_music::{Kit, Synth, Timbre};
 
 use crate::library::{Library, Mix, SoundKey, SoundKind, Tag};
 use playlist::Playlist;
-use render::EffectVoice;
+use render::{EffectVoice, GainRamp};
 
-/// Simultaneous effect voices; a new effect steals the oldest busy voice when all are active.
+/// Simultaneous effect voices; when all are busy a new effect steals round-robin.
 pub const EFFECT_VOICES: usize = 8;
-/// Maximum frames rendered per internal mixing block.
+/// Default caller mixing block size.
 pub const BLOCK_FRAMES: usize = 512;
+const INTERNAL_BLOCK: usize = 64;
 const MUSIC_GAIN: f32 = 0.5;
 const WIN_FADE_OUT_SECONDS: f32 = 0.05;
 const WIN_FADE_IN_SECONDS: f32 = 0.10;
+const GAIN_RAMP_SECONDS: f32 = 0.01;
 
 /// Copy-only control command processed by [`Engine::apply`].
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -42,21 +47,23 @@ pub enum Command {
 pub struct Engine {
     library: Arc<Library>,
     mix: Mix,
+    configured: bool,
+    master_gain: GainRamp,
+    gain_ramp_samples: f32,
     scene: Option<Tag>,
     playlist: Playlist,
     current_music: Option<usize>,
-    music_active: bool,
-    music_stopped: bool,
+    music_gain: GainRamp,
     music_fade: f32,
-    music_samples: u64,
     fade_out_step: f32,
     fade_in_step: f32,
     music: Synth,
     win: Synth,
     win_entry: Option<usize>,
+    win_gain: GainRamp,
     effects: [EffectVoice; EFFECT_VOICES],
     next_steal: usize,
-    scratch: [f32; BLOCK_FRAMES],
+    scratch: [f32; INTERNAL_BLOCK],
 }
 
 impl Engine {
@@ -73,25 +80,26 @@ impl Engine {
         Self {
             library,
             mix: Mix::default(),
+            configured: false,
+            master_gain: GainRamp::new(0.0),
+            gain_ramp_samples: (GAIN_RAMP_SECONDS * sr).max(1.0),
             scene: None,
             playlist: Playlist::new(music_seed),
             current_music: None,
-            music_active: false,
-            music_stopped: false,
+            music_gain: GainRamp::new(0.0),
             music_fade: 1.0,
-            music_samples: 0,
             fade_out_step: 1.0 / (WIN_FADE_OUT_SECONDS * sr).max(1.0),
             fade_in_step: 1.0 / (WIN_FADE_IN_SECONDS * sr).max(1.0),
             music: Synth::new(sample_rate, initial_kit.clone()),
             win: Synth::new(sample_rate, initial_kit),
             win_entry: None,
+            win_gain: GainRamp::new(0.0),
             effects,
             next_steal: 0,
-            scratch: [0.0; BLOCK_FRAMES],
+            scratch: [0.0; INTERNAL_BLOCK],
         }
     }
 
-    /// Applies one command immediately without allocating, freeing, locking or logging.
     pub fn apply(&mut self, command: Command) {
         match command {
             Command::Configure(mix) => self.configure(mix),
@@ -101,9 +109,8 @@ impl Engine {
         }
     }
 
-    /// Overwrites `out` with mixed mono samples in `[-1, 1]`. Never allocates, frees or locks.
     pub fn fill(&mut self, out: &mut [f32]) {
-        for block in out.chunks_mut(BLOCK_FRAMES) {
+        for block in out.chunks_mut(INTERNAL_BLOCK) {
             self.render_block(block);
         }
     }
@@ -119,20 +126,17 @@ impl Engine {
         !self.win.is_finished()
     }
 
-    /// True while music playback is active.
-    pub fn is_music_playing(&self) -> bool {
-        self.music_active && !self.music.is_finished()
-    }
-
-    /// Number of samples the current music piece has advanced so far.
-    pub fn music_samples_advanced(&self) -> u64 {
-        self.music_samples
-    }
-
     fn configure(&mut self, mix: Mix) {
         let prev_style = self.mix.style();
         let was_allowed = self.playlist.len() > 0 && prev_style.is_some();
         self.mix = mix;
+        if !self.configured {
+            self.configured = true;
+            self.master_gain.snap(mix.master());
+        } else {
+            self.master_gain
+                .ramp_to(mix.master(), self.gain_ramp_samples);
+        }
         let Some(style_idx) = mix.style() else {
             self.silence_all();
             return;
@@ -145,13 +149,15 @@ impl Engine {
         let now_allowed = self.playlist.len() > 0;
         if !now_allowed {
             self.stop_music();
-            self.music_stopped = false;
         } else if !was_allowed {
-            self.music_stopped = false;
-            self.music_active = true;
             self.start_next_music();
-        } else if self.music_active && !self.current_music_in_playlist() {
-            self.start_next_music();
+        } else if let Some(entry) = self.current_music {
+            if self.playlist.contains(entry) {
+                self.music_gain
+                    .ramp_to(MUSIC_GAIN * self.mix.gain(entry), self.gain_ramp_samples);
+            } else {
+                self.start_next_music();
+            }
         }
     }
 
@@ -160,7 +166,6 @@ impl Engine {
             return;
         }
         self.scene = scene;
-        self.music_stopped = false;
         if self.mix.style().is_none() {
             self.playlist.clear();
             self.stop_music();
@@ -169,8 +174,7 @@ impl Engine {
         self.playlist.rebuild(&self.library, &self.mix, self.scene);
         if self.playlist.len() == 0 {
             self.stop_music();
-        } else if !self.music_active || !self.current_music_in_playlist() {
-            self.music_active = true;
+        } else if !self.current_music_in_playlist() {
             self.start_next_music();
         }
     }
@@ -201,6 +205,7 @@ impl Engine {
         };
         if self.win.start(seq).is_ok() {
             self.win_entry = Some(entry);
+            self.win_gain.snap(self.mix.gain(entry));
         }
     }
 
@@ -217,84 +222,14 @@ impl Engine {
         let slot = self.next_effect_slot();
         let voice = &mut self.effects[slot];
         if voice.synth.start(seq).is_ok() {
-            voice.key = Some(key);
             voice.entry = Some(entry);
-        }
-    }
-
-    fn stop_tag(&mut self, tag: Tag) {
-        for voice in &mut self.effects {
-            if voice
-                .entry
-                .is_some_and(|entry| self.library.entry_has_tag(entry, tag))
-            {
-                voice.stop();
-            }
-        }
-        if self
-            .win_entry
-            .is_some_and(|entry| self.library.entry_has_tag(entry, tag))
-        {
-            self.win.stop();
-            self.win_entry = None;
-        }
-        if self
-            .current_music
-            .is_some_and(|entry| self.library.entry_has_tag(entry, tag))
-        {
-            self.stop_music();
-            self.music_stopped = true;
-        }
-    }
-
-    fn apply_style(&mut self, style_idx: usize) {
-        if let Some(kit) = self.library.kit_by_index(style_idx) {
-            self.music.set_kit(kit.clone());
-            self.win.set_kit(kit.clone());
-            for voice in &mut self.effects {
-                voice.synth.set_kit(kit.clone());
-            }
-        }
-        for voice in &mut self.effects {
-            let Some(key) = voice.key else {
-                continue;
-            };
-            match self.library.effect_entry(key, style_idx) {
-                Some(entry) => voice.entry = Some(entry),
-                None => voice.stop(),
-            }
-        }
-    }
-
-    fn prune_disabled_voices(&mut self) {
-        for voice in &mut self.effects {
-            if voice.entry.is_some_and(|entry| !self.mix.is_on(entry)) {
-                voice.stop();
-            }
-        }
-        if self.win_entry.is_some_and(|entry| !self.mix.is_on(entry)) {
-            self.win.stop();
-            self.win_entry = None;
-        }
-    }
-
-    fn silence_all(&mut self) {
-        self.playlist.clear();
-        self.stop_music();
-        self.win.stop();
-        self.win_entry = None;
-        for voice in &mut self.effects {
-            voice.stop();
+            voice.gain.snap(self.mix.gain(entry));
         }
     }
 
     fn stop_music(&mut self) {
         self.music.stop();
         self.current_music = None;
-        self.music_active = false;
-        self.music_samples = 0;
-        self.music_fade = 1.0;
-        self.playlist.clear_current();
     }
 
     fn current_music_in_playlist(&self) -> bool {
@@ -303,7 +238,7 @@ impl Engine {
     }
 
     fn start_next_music(&mut self) {
-        let Some(entry) = self.playlist.pick_next() else {
+        let Some(entry) = self.playlist.pick_next(self.scene) else {
             self.stop_music();
             return;
         };
@@ -311,25 +246,17 @@ impl Engine {
             self.stop_music();
             return;
         };
+        let target_gain = MUSIC_GAIN * self.mix.gain(entry);
+        let was_finished = self.music.is_finished();
         if self.music.start(seq).is_err() {
             self.stop_music();
             return;
         }
         self.current_music = Some(entry);
-        self.music_samples = 0;
-        self.music_fade = if self.mix.fades_on_win() && !self.win.is_finished() {
-            0.0
+        if was_finished {
+            self.music_gain.snap(target_gain);
         } else {
-            1.0
-        };
-    }
-
-    fn next_effect_slot(&mut self) -> usize {
-        if let Some(idx) = self.effects.iter().position(|v| v.synth.is_finished()) {
-            return idx;
+            self.music_gain.ramp_to(target_gain, self.gain_ramp_samples);
         }
-        let idx = self.next_steal;
-        self.next_steal = (idx + 1) % EFFECT_VOICES;
-        idx
     }
 }

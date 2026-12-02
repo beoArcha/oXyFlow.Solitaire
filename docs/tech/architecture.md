@@ -10,9 +10,9 @@ Any contract change lands in this file in the same PR. Rationale: `decisions.md`
 | `oxysol-core` | `crates/core` | cards, decks, shuffling, rules of the games, session (undo/redo, replay) | `serde`, `thiserror` |
 | `oxysol-music` | `crates/music` | MIDI sequencing, built-in synthesizer, `Waveform`/`Timbre`/`Kit`, `Role` and `Hit` (no settings, cues, tags, files, device, terminal or localization) | `midly`, `serde`, `thiserror` |
 | `oxysol-mst` | `crates/mst` | `.mst` music sheet parser and MIDI compiler (text in, bytes out; never linked into `oxysol`) | `oxysol-music`, `midly`, `thiserror` |
-| `oxysol-audio` | `crates/audio` | manifest and style loading into `Library`, tag `Settings`/`Rule` to `Mix`, playlist, scenes, win pause and real-time `Engine` | `oxysol-music`, `serde`, `toml`, `thiserror`, `tracing`, optional `cpal` (feature `device`) |
+| `oxysol-audio` | `crates/audio` | manifest and style loading into `Library`, tag `Settings`/`Rule` to `Mix`, playlist, scenes, win pause and real-time `Engine` | `oxysol-music`, `serde`, `toml`, `thiserror`, optional `cpal` (feature `device`) |
 | `oxysol-tui` | `crates/tui` | rendering, layout, input, themes, localization, screens, accessibility, the search for winnable deals (state only; the solving runs behind the `Solver` trait) | `oxysol-core`, `ratatui` (Crossterm via `ratatui::crossterm`), `serde`, `toml`, `thiserror`, `tracing` |
-| `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio output, clipboard, logging, panic hook | all above except `oxysol-mst`, `rusqlite` (`bundled`), `serde_json`, `directories`, `cpal`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror` (`midly` in build/dev dependencies) |
+| `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio output, clipboard, logging, panic hook | all above except `oxysol-mst` and `oxysol-audio`, `rusqlite` (`bundled`), `serde_json`, `directories`, `cpal`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror` (`midly` in build/dev dependencies) |
 | `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `mst`, `version` | `oxysol-mst`, `midly`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer` |
 
 `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-music`, `oxysol-audio` → `oxysol-music`,
@@ -27,7 +27,7 @@ them, and `oxysol` never depends on `oxysol-mst`). The engine uses no `std::fs`,
 metadata.toml            canonical metadata (name, version, license, URL)
 about.toml about.hbs     cargo-about configuration and template for THIRD-PARTY-LICENSES.md (release time only, T-31)
 src/                     main.rs lib.rs about.rs cli.rs new_window.rs console.rs console/display.rs paths.rs storage/ logging.rs panic_hook.rs error.rs clipboard.rs solver.rs audio/ dev_bridge/ (under feature `dev-bridge`)
-crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/error.rs library/manifest.rs) engine.rs (+ engine/playlist.rs)
+crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/error.rs library/manifest.rs library/styles.rs) engine.rs (+ engine/control.rs engine/playlist.rs engine/render.rs)
 crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ golf/ tripeaks/
                          (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ adds setup.rs)

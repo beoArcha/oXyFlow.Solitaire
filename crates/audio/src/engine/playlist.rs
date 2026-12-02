@@ -1,6 +1,6 @@
 //! Deterministic playlist state and SplitMix64 RNG.
 
-use crate::library::{Library, MAX_SOUNDS, Mix, Tag};
+use crate::library::{Library, MAX_SOUNDS, MAX_TAGS, Mix, Tag};
 
 #[derive(Debug, Clone, Copy)]
 struct PlaylistRng {
@@ -36,7 +36,7 @@ impl PlaylistRng {
 pub(super) struct Playlist {
     entries: [usize; MAX_SOUNDS],
     len: usize,
-    current: Option<usize>,
+    last_by_tag: [Option<usize>; MAX_TAGS],
     rng: PlaylistRng,
 }
 
@@ -45,7 +45,7 @@ impl Playlist {
         Self {
             entries: [0; MAX_SOUNDS],
             len: 0,
-            current: None,
+            last_by_tag: [None; MAX_TAGS],
             rng: PlaylistRng::new(seed),
         }
     }
@@ -56,10 +56,6 @@ impl Playlist {
 
     pub(super) const fn clear(&mut self) {
         self.len = 0;
-    }
-
-    pub(super) fn clear_current(&mut self) {
-        self.current = None;
     }
 
     pub(super) fn rebuild(&mut self, library: &Library, mix: &Mix, scene: Option<Tag>) {
@@ -80,14 +76,15 @@ impl Playlist {
         self.entries[..self.len].contains(&entry)
     }
 
-    pub(super) fn pick_next(&mut self) -> Option<usize> {
+    pub(super) fn pick_next(&mut self, scene: Option<Tag>) -> Option<usize> {
+        let tag_slot = scene.map(|tag| usize::from(tag.0));
+        let last = tag_slot.and_then(|slot| self.last_by_tag.get(slot).copied().flatten());
         let picked = match self.len {
             0 => None,
             1 => Some(self.entries[0]),
             len => {
-                let current_pos = self
-                    .current
-                    .and_then(|cur| self.entries[..len].iter().position(|&idx| idx == cur));
+                let current_pos =
+                    last.and_then(|prev| self.entries[..len].iter().position(|&idx| idx == prev));
                 match current_pos {
                     Some(pos) => {
                         let pick = self.rng.index(len - 1);
@@ -98,8 +95,10 @@ impl Playlist {
                 }
             }
         };
-        if picked.is_some() {
-            self.current = picked;
+        if let (Some(slot), Some(_)) = (tag_slot, picked)
+            && let Some(cell) = self.last_by_tag.get_mut(slot)
+        {
+            *cell = picked;
         }
         picked
     }

@@ -1,8 +1,8 @@
-use std::error::Error;
-
 use super::*;
 use crate::Rule;
-use crate::test_support::{RATE, TestBundle, kit_toml, load_bundle, note_midi, settings_with};
+use crate::test_support::{
+    RATE, TestBundle, kit_toml, load_bundle, load_with_manifest, note_midi, settings_with,
+};
 
 const fn assert_copy<T: Copy>() {}
 
@@ -33,9 +33,6 @@ fn loads_valid_bundle_with_styles_and_automatic_kind_tags() {
             },
         ]
     );
-    assert!(lib.kit("default").is_some());
-    assert!(lib.kit("retro").is_some());
-    assert!(lib.kit("unknown").is_none());
 
     for tag in [
         "music",
@@ -47,6 +44,7 @@ fn loads_valid_bundle_with_styles_and_automatic_kind_tags() {
         "calm",
         "pop",
         "drums",
+        "trumpets",
         "board",
         "interface",
         "move",
@@ -55,8 +53,7 @@ fn loads_valid_bundle_with_styles_and_automatic_kind_tags() {
         assert!(lib.tag(tag).is_some(), "missing tag {tag}");
     }
     assert!(lib.tag("unknown-tag").is_none());
-    let key = lib.sound("card_pick").expect("card_pick exists");
-    assert_eq!(lib.title(key), Some("Card Pick"));
+    assert!(lib.sound("card_pick").is_some());
 }
 
 #[test]
@@ -66,12 +63,7 @@ fn missing_or_blank_style_name_falls_back_to_id() {
         id: "custom",
         toml: &unnamed,
     }];
-    let assets = Assets {
-        manifest: "version = 1\n",
-        styles: &styles,
-        files: &[],
-    };
-    let lib = Library::load(&assets, RATE).expect("unnamed style loads");
+    let lib = load_with_manifest("version = 1\n", &styles, &[], RATE).expect("unnamed style loads");
     assert_eq!(
         lib.styles(),
         &[StyleInfo {
@@ -108,7 +100,7 @@ fn tag_rules_and_levels_combine_across_automatic_and_explicit_tags() {
         &[
             ("music", true, 50),
             ("jazz", true, 50),
-            ("calm", false, 100),
+            ("calm", false, 60),
             ("board", true, 60),
             ("move", true, 50),
             ("interface", false, 100),
@@ -125,13 +117,12 @@ fn tag_rules_and_levels_combine_across_automatic_and_explicit_tags() {
 
     let calm_entry = lib.shared_entry(lib.sound("calm_1").unwrap()).unwrap();
     assert!(!mix.is_on(calm_entry));
-    assert_eq!(mix.gain(calm_entry), 0.0);
+    assert!((mix.gain(calm_entry) - 0.30).abs() < 1e-6);
 
     assert!(mix.is_on(pick_entry));
     assert!((mix.gain(pick_entry) - 0.30).abs() < 1e-6);
 
     assert!(!mix.is_on(select_entry));
-    assert_eq!(mix.gain(select_entry), 0.0);
 
     assert!(mix.is_on(win_entry));
     assert!((mix.gain(win_entry) - 1.0).abs() < 1e-6);
@@ -146,159 +137,53 @@ fn unknown_style_in_settings_produces_none_style_in_mix() {
 }
 
 #[test]
-fn broken_or_missing_assets_return_library_error_with_sources() {
+fn accepts_max_sounds_and_max_tags_and_rejects_one_more() {
     let bundle = TestBundle::new();
     let styles = bundle.styles();
-    let files = bundle.files();
-
-    let zero_rate = Library::load(
-        &Assets {
-            manifest: "version = 1\n",
-            styles: &styles,
-            files: &files,
-        },
-        0,
-    );
-    assert!(matches!(zero_rate, Err(LibraryError::ZeroSampleRate)));
-
-    let no_styles = Library::load(
-        &Assets {
-            manifest: "version = 1\n",
-            styles: &[],
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(no_styles, Err(LibraryError::NoStyles)));
-
-    let bad_toml = Library::load(
-        &Assets {
-            manifest: "version = [",
-            styles: &styles,
-            files: &files,
-        },
-        RATE,
-    )
-    .unwrap_err();
-    assert!(matches!(bad_toml, LibraryError::ManifestParse(_)));
-    assert!(bad_toml.source().is_some());
-
-    let bad_version = Library::load(
-        &Assets {
-            manifest: "version = 2\n",
-            styles: &styles,
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(
-        bad_version,
-        Err(LibraryError::UnsupportedVersion { version: 2 })
-    ));
-
-    let bad_style = [StyleAsset {
-        id: "broken",
-        toml: "[role.lead]\n",
-    }];
-    let style_err = Library::load(
-        &Assets {
-            manifest: "version = 1\n",
-            styles: &bad_style,
-            files: &files,
-        },
-        RATE,
-    )
-    .unwrap_err();
-    assert!(matches!(style_err, LibraryError::StyleParse { .. }));
-    assert!(style_err.source().is_some());
-
-    let missing_file = Library::load(
-        &Assets {
-            manifest: concat!(
-                "version = 1\n",
-                "[[sound]]\nid = \"a\"\nkind = \"music\"\ntitle = \"A\"\n",
-                "tags = [\"in-game\", \"jazz\"]\nfile = \"music/missing.mid\"\n",
-            ),
-            styles: &styles,
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(
-        missing_file,
-        Err(LibraryError::MissingFile { ref id, .. }) if id == "a"
-    ));
-
-    let bad_midi_files = [FileAsset {
-        path: "music/bad.mid",
-        bytes: b"not a midi file",
-    }];
-    let midi_err = Library::load(
-        &Assets {
-            manifest: concat!(
-                "version = 1\n",
-                "[[sound]]\nid = \"a\"\nkind = \"music\"\ntitle = \"A\"\n",
-                "tags = [\"in-game\", \"jazz\"]\nfile = \"music/bad.mid\"\n",
-            ),
-            styles: &styles,
-            files: &bad_midi_files,
-        },
-        RATE,
-    )
-    .unwrap_err();
-    assert!(matches!(midi_err, LibraryError::Midi { .. }));
-    assert!(midi_err.source().is_some());
-
-    let unsafe_path = Library::load(
-        &Assets {
-            manifest: concat!(
-                "version = 1\n",
-                "[[sound]]\nid = \"a\"\nkind = \"music\"\ntitle = \"A\"\n",
-                "tags = [\"in-game\", \"jazz\"]\nfile = \"../a.mid\"\n",
-            ),
-            styles: &styles,
-            files: &files,
-        },
-        RATE,
-    );
-    assert!(matches!(unsafe_path, Err(LibraryError::InvalidFile { .. })));
-
-    let dummy_mid = note_midi(60, 240);
-    let dummy_files = [FileAsset {
+    let mid = note_midi(60, 120);
+    let files = [FileAsset {
         path: "a.mid",
-        bytes: &dummy_mid,
+        bytes: &mid,
     }];
-    let effect_no_style = Library::load(
-        &Assets {
-            manifest: concat!(
-                "version = 1\n",
-                "[[sound]]\nid = \"a\"\nkind = \"effect\"\ntitle = \"A\"\n",
-                "tags = [\"board\"]\nfile = \"a.mid\"\n",
-            ),
-            styles: &styles,
-            files: &dummy_files,
-        },
-        RATE,
-    );
+
+    let make_sounds = |count: usize| {
+        let mut manifest = String::from("version = 1\n");
+        for i in 0..count {
+            manifest.push_str(&format!(
+                "[[sound]]\nid = \"s{i}\"\nkind = \"win\"\ntitle = \"S\"\ntags = [\"drums\"]\nfile = \"a.mid\"\n"
+            ));
+        }
+        manifest
+    };
+    assert!(load_with_manifest(&make_sounds(MAX_SOUNDS), &styles, &files, RATE).is_ok());
+    let over_sounds = load_with_manifest(&make_sounds(MAX_SOUNDS + 1), &styles, &files, RATE);
     assert!(matches!(
-        effect_no_style,
-        Err(LibraryError::MissingEffectStyle { .. })
+        over_sounds,
+        Err(LibraryError::TooManySounds {
+            count,
+            max: MAX_SOUNDS
+        }) if count == MAX_SOUNDS + 1
     ));
 
-    let music_with_style = Library::load(
-        &Assets {
-            manifest: concat!(
-                "version = 1\n",
-                "[[sound]]\nid = \"a\"\nstyle = \"default\"\nkind = \"music\"\ntitle = \"A\"\n",
-                "tags = [\"in-game\"]\nfile = \"a.mid\"\n",
-            ),
-            styles: &styles,
-            files: &dummy_files,
-        },
-        RATE,
-    );
+    let make_tags = |extra_tags: usize| {
+        let mut tags = String::new();
+        for i in 0..extra_tags {
+            if i > 0 {
+                tags.push_str(", ");
+            }
+            tags.push_str(&format!("\"t{i}\""));
+        }
+        format!(
+            "version = 1\n[[sound]]\nid = \"s0\"\nkind = \"win\"\ntitle = \"S\"\ntags = [{tags}]\nfile = \"a.mid\"\n"
+        )
+    };
+    assert!(load_with_manifest(&make_tags(MAX_TAGS - 1), &styles, &files, RATE).is_ok());
+    let over_tags = load_with_manifest(&make_tags(MAX_TAGS), &styles, &files, RATE);
     assert!(matches!(
-        music_with_style,
-        Err(LibraryError::UnexpectedStyle { .. })
+        over_tags,
+        Err(LibraryError::TooManyTags {
+            count,
+            max: MAX_TAGS
+        }) if count == MAX_TAGS + 1
     ));
 }

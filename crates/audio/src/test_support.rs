@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use oxysol_music::{Hit, Role};
 
-use crate::library::{Assets, FileAsset, StyleAsset};
+use crate::library::{Assets, FileAsset, Library, LibraryError, StyleAsset};
 use crate::settings::{Rule, Settings};
 
 pub const RATE: u32 = 44_100;
@@ -142,65 +142,28 @@ pub fn kit_toml(name: Option<&str>, lead_override: &str, legacy_cues: bool) -> S
 pub fn sample_manifest() -> &'static str {
     concat!(
         "version = 1\n\n",
-        "[[sound]]\n",
-        "id = \"jazz_1\"\n",
-        "kind = \"music\"\n",
-        "title = \"Jazz One\"\n",
-        "tags = [\"in-game\", \"jazz\"]\n",
-        "file = \"music/jazz_1.mid\"\n",
-        "sha512 = \"00\"\n\n",
-        "[[sound]]\n",
-        "id = \"calm_1\"\n",
-        "kind = \"music\"\n",
-        "title = \"Calm One\"\n",
-        "tags = [\"in-game\", \"calm\"]\n",
-        "file = \"music/calm_1.mid\"\n",
-        "sha512 = \"00\"\n\n",
-        "[[sound]]\n",
-        "id = \"pop_1\"\n",
-        "kind = \"music\"\n",
-        "title = \"Pop One\"\n",
-        "tags = [\"in-game\", \"pop\"]\n",
-        "file = \"music/pop_1.mid\"\n",
-        "sha512 = \"00\"\n\n",
-        "[[sound]]\n",
-        "id = \"menu_1\"\n",
-        "kind = \"music\"\n",
-        "title = \"Menu One\"\n",
-        "tags = [\"main-menu\"]\n",
-        "file = \"music/menu_1.mid\"\n",
-        "sha512 = \"00\"\n\n",
-        "[[sound]]\n",
-        "id = \"drum_roll_1\"\n",
-        "kind = \"win\"\n",
-        "title = \"Drum Roll\"\n",
-        "tags = [\"drums\"]\n",
-        "file = \"win/drum_roll_1.mid\"\n",
-        "sha512 = \"00\"\n\n",
-        "[[sound]]\n",
-        "id = \"card_pick\"\n",
-        "style = \"default\"\n",
-        "kind = \"effect\"\n",
-        "title = \"Card Pick\"\n",
-        "tags = [\"board\", \"move\"]\n",
-        "file = \"default/card_pick.mid\"\n",
-        "sha512 = \"00\"\n\n",
-        "[[sound]]\n",
-        "id = \"card_pick\"\n",
-        "style = \"retro\"\n",
-        "kind = \"effect\"\n",
-        "title = \"Card Pick\"\n",
-        "tags = [\"board\", \"move\"]\n",
-        "file = \"retro/card_pick.mid\"\n",
-        "sha512 = \"00\"\n\n",
-        "[[sound]]\n",
-        "id = \"menu_select\"\n",
-        "style = \"default\"\n",
-        "kind = \"effect\"\n",
-        "title = \"Menu Select\"\n",
-        "tags = [\"interface\", \"notice\"]\n",
-        "file = \"default/menu_select.mid\"\n",
-        "sha512 = \"00\"\n",
+        "[[sound]]\nid = \"jazz_1\"\nkind = \"music\"\ntitle = \"Jazz One\"\n",
+        "tags = [\"in-game\", \"jazz\"]\nfile = \"music/jazz_1.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"calm_1\"\nkind = \"music\"\ntitle = \"Calm One\"\n",
+        "tags = [\"in-game\", \"calm\"]\nfile = \"music/calm_1.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"pop_1\"\nkind = \"music\"\ntitle = \"Pop One\"\n",
+        "tags = [\"in-game\", \"pop\"]\nfile = \"music/pop_1.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"electro_1\"\nkind = \"music\"\ntitle = \"Electro One\"\n",
+        "tags = [\"in-game\", \"electro\"]\nfile = \"music/electro_1.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"menu_1\"\nkind = \"music\"\ntitle = \"Menu One\"\n",
+        "tags = [\"main-menu\"]\nfile = \"music/menu_1.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"menu_2\"\nkind = \"music\"\ntitle = \"Menu Two\"\n",
+        "tags = [\"main-menu\"]\nfile = \"music/menu_2.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"drum_roll_1\"\nkind = \"win\"\ntitle = \"Drum Roll\"\n",
+        "tags = [\"drums\"]\nfile = \"win/drum_roll_1.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"trumpets_1\"\nkind = \"win\"\ntitle = \"Trumpets\"\n",
+        "tags = [\"trumpets\"]\nfile = \"win/trumpets_1.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"card_pick\"\nstyle = \"default\"\nkind = \"effect\"\ntitle = \"Card Pick\"\n",
+        "tags = [\"board\", \"move\"]\nfile = \"default/card_pick.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"card_pick\"\nstyle = \"retro\"\nkind = \"effect\"\ntitle = \"Card Pick\"\n",
+        "tags = [\"board\", \"move\"]\nfile = \"retro/card_pick.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"menu_select\"\nstyle = \"default\"\nkind = \"effect\"\ntitle = \"Menu Select\"\n",
+        "tags = [\"interface\", \"notice\"]\nfile = \"default/menu_select.mid\"\nsha512 = \"00\"\n",
     )
 }
 
@@ -210,8 +173,11 @@ pub struct TestBundle {
     pub jazz: Vec<u8>,
     pub calm: Vec<u8>,
     pub pop: Vec<u8>,
+    pub electro: Vec<u8>,
     pub menu: Vec<u8>,
+    pub menu2: Vec<u8>,
     pub win: Vec<u8>,
+    pub win2: Vec<u8>,
     pub pick_default: Vec<u8>,
     pub pick_retro: Vec<u8>,
     pub select_default: Vec<u8>,
@@ -226,14 +192,17 @@ impl TestBundle {
                 "waveform = \"square\"\nattack = 0.002\ndecay = 0.0\nsustain = 1.0\nrelease = 0.02\ngain = 0.3\n",
                 false,
             ),
-            jazz: melody_midi(&[48, 52, 55, 60], 480),
+            jazz: melody_midi(&[48, 52, 55, 60, 64, 67], 480),
             calm: note_midi(55, 480),
             pop: note_midi(62, 480),
+            electro: note_midi(65, 480),
             menu: note_midi(67, 480),
-            win: note_midi(72, 480),
-            pick_default: note_midi(76, 240),
-            pick_retro: note_midi(79, 240),
-            select_default: note_midi(84, 240),
+            menu2: note_midi(71, 480),
+            win: note_midi(72, 240),
+            win2: note_midi(74, 360),
+            pick_default: note_midi(76, 480),
+            pick_retro: note_midi(79, 480),
+            select_default: note_midi(84, 480),
         }
     }
 
@@ -250,7 +219,7 @@ impl TestBundle {
         ]
     }
 
-    pub fn files(&self) -> [FileAsset<'_>; 8] {
+    pub fn files(&self) -> [FileAsset<'_>; 11] {
         [
             FileAsset {
                 path: "music/jazz_1.mid",
@@ -265,12 +234,24 @@ impl TestBundle {
                 bytes: &self.pop,
             },
             FileAsset {
+                path: "music/electro_1.mid",
+                bytes: &self.electro,
+            },
+            FileAsset {
                 path: "music/menu_1.mid",
                 bytes: &self.menu,
             },
             FileAsset {
+                path: "music/menu_2.mid",
+                bytes: &self.menu2,
+            },
+            FileAsset {
                 path: "win/drum_roll_1.mid",
                 bytes: &self.win,
+            },
+            FileAsset {
+                path: "win/trumpets_1.mid",
+                bytes: &self.win2,
             },
             FileAsset {
                 path: "default/card_pick.mid",
@@ -306,13 +287,24 @@ pub fn settings_with(
     }
 }
 
-pub fn load_bundle(bundle: &TestBundle) -> crate::Library {
+pub fn load_with_manifest(
+    manifest: &str,
+    styles: &[StyleAsset<'_>],
+    files: &[FileAsset<'_>],
+    sample_rate: u32,
+) -> Result<Library, LibraryError> {
+    Library::load(
+        &Assets {
+            manifest,
+            styles,
+            files,
+        },
+        sample_rate,
+    )
+}
+
+pub fn load_bundle(bundle: &TestBundle) -> Library {
     let styles = bundle.styles();
     let files = bundle.files();
-    let assets = Assets {
-        manifest: sample_manifest(),
-        styles: &styles,
-        files: &files,
-    };
-    crate::Library::load(&assets, RATE).expect("test bundle loads")
+    load_with_manifest(sample_manifest(), &styles, &files, RATE).expect("test bundle loads")
 }

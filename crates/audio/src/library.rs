@@ -45,17 +45,15 @@ pub struct FileAsset<'a> {
     pub bytes: &'a [u8],
 }
 
-/// Category of a manifest sound entry; also attached as an automatic tag.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum SoundKind {
+pub(crate) enum SoundKind {
     Music,
     Win,
     Effect,
 }
 
 impl SoundKind {
-    /// Lowercase manifest name of this sound kind.
-    pub const fn as_str(self) -> &'static str {
+    pub(crate) const fn as_str(self) -> &'static str {
         match self {
             Self::Music => "music",
             Self::Win => "win",
@@ -149,19 +147,7 @@ pub struct Library {
 impl Library {
     /// Parses all styles, manifest entries and MIDI files at `sample_rate`.
     pub fn load(assets: &Assets<'_>, sample_rate: u32) -> Result<Self, LibraryError> {
-        let built = build_library(assets, sample_rate)?;
-        let style_infos = built.styles.iter().map(|s| s.info.clone()).collect();
-        Ok(Self {
-            sample_rate,
-            styles: built.styles,
-            style_infos,
-            style_index: built.style_index,
-            tag_index: built.tag_index,
-            sounds: built.sounds,
-            sound_index: built.sound_index,
-            entries: built.entries,
-            music_entries: built.music_entries,
-        })
+        build_library(assets, sample_rate)
     }
 
     /// Evaluates `settings` into a fixed-size `Copy` [`Mix`] for [`crate::Engine`].
@@ -187,43 +173,25 @@ impl Library {
                 }
             }
             mix.enabled[idx] = on;
-            mix.gains[idx] = if on { gain } else { 0.0 };
+            mix.gains[idx] = gain;
         }
         mix
     }
 
-    /// Sample rate all sequences in this library were loaded for.
     pub fn sample_rate(&self) -> u32 {
         self.sample_rate
     }
 
-    /// All loaded styles in input order.
     pub fn styles(&self) -> &[StyleInfo] {
         &self.style_infos
     }
 
-    /// Returns the timbre [`Kit`] for `style_id`, if present.
-    pub fn kit(&self, style_id: &str) -> Option<&Kit> {
-        self.style_index
-            .get(style_id)
-            .and_then(|&idx| self.styles.get(idx))
-            .map(|style| &style.kit)
-    }
-
-    /// Looks up a tag handle by name.
     pub fn tag(&self, name: &str) -> Option<Tag> {
         self.tag_index.get(name).copied()
     }
 
-    /// Looks up a logical sound handle by manifest `id`.
     pub fn sound(&self, id: &str) -> Option<SoundKey> {
         self.sound_index.get(id).copied()
-    }
-
-    /// Returns the title of a logical sound, if present.
-    pub fn title(&self, key: SoundKey) -> Option<&str> {
-        let entry_idx = self.first_entry(key)?;
-        self.entries.get(entry_idx).map(|e| e.title.as_str())
     }
 
     pub(crate) fn kit_by_index(&self, idx: usize) -> Option<&Kit> {
@@ -265,12 +233,5 @@ impl Library {
             .and_then(|s| s.style_entries.get(style_idx))
             .copied()
             .flatten()
-    }
-
-    fn first_entry(&self, key: SoundKey) -> Option<usize> {
-        let sound = self.sounds.get(usize::from(key.0))?;
-        sound
-            .shared_entry
-            .or_else(|| sound.style_entries.iter().flatten().copied().next())
     }
 }

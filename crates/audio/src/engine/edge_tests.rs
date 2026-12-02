@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use super::*;
+use crate::settings::Settings;
 use crate::test_support::{RATE, TestBundle, load_bundle, settings_with};
 
 const SECOND: usize = RATE as usize;
@@ -11,90 +12,206 @@ fn render(engine: &mut Engine, samples: usize) -> Vec<f32> {
     out
 }
 
-fn max_step(samples: &[f32]) -> f32 {
-    samples
-        .windows(2)
-        .map(|pair| (pair[1] - pair[0]).abs())
-        .fold(0.0, f32::max)
+fn peak(samples: &[f32]) -> f32 {
+    samples.iter().fold(0.0, |acc, s| acc.max(s.abs()))
 }
 
-#[test]
-fn win_fade_out_and_resume_are_click_free() {
-    let bundle = TestBundle::new();
-    let lib = Arc::new(load_bundle(&bundle));
+fn channel_peak(lib: &Arc<Library>, tag: &str, level: u8) -> f32 {
+    let mut engine = Engine::new(Arc::clone(lib), 1);
+    let music_on = tag == "music";
     let settings = settings_with(
         "default",
         100,
         true,
-        &[("calm", false, 100), ("pop", false, 100)],
+        &[("music", music_on, 100), (tag, true, level)],
     );
-    let mut engine = Engine::new(Arc::clone(&lib), 55);
     engine.apply(Command::Configure(lib.mix(&settings)));
-    engine.apply(Command::Scene(Some(lib.tag("in-game").unwrap())));
-
-    let before = render(&mut engine, SECOND / 4);
-    engine.apply(Command::Play(lib.sound("drum_roll_1").unwrap()));
-    let during = render(&mut engine, SECOND);
-    let seam = (during[0] - before[before.len() - 1])
-        .abs()
-        .max(max_step(&during));
-    assert!(seam <= 0.05, "win fade seam step was {seam}");
+    match tag {
+        "music" => engine.apply(Command::Scene(Some(lib.tag("in-game").unwrap()))),
+        "board" => engine.apply(Command::Play(lib.sound("card_pick").unwrap())),
+        "win" => engine.apply(Command::Play(lib.sound("drum_roll_1").unwrap())),
+        _ => engine.apply(Command::Play(lib.sound("menu_select").unwrap())),
+    }
+    peak(&render(&mut engine, SECOND / 4))
 }
 
 #[test]
-fn disabling_current_genre_switches_piece_and_unrelated_genre_keeps_position() {
+fn every_channel_level_scales_its_sound() {
     let bundle = TestBundle::new();
     let lib = Arc::new(load_bundle(&bundle));
-    let mut engine = Engine::new(Arc::clone(&lib), 42);
-    let initial = settings_with("default", 100, true, &[]);
-    engine.apply(Command::Configure(lib.mix(&initial)));
-    engine.apply(Command::Scene(Some(lib.tag("in-game").unwrap())));
-
-    let first_piece = engine.current_music().expect("piece playing").to_owned();
-    let _ = render(&mut engine, SECOND / 8);
-    let pos = engine.music_samples_advanced();
-
-    let unrelated = match first_piece.as_str() {
-        "jazz_1" => "calm",
-        _ => "jazz",
-    };
-    let keep_settings = settings_with("default", 100, true, &[(unrelated, false, 100)]);
-    engine.apply(Command::Configure(lib.mix(&keep_settings)));
-    assert_eq!(engine.current_music(), Some(first_piece.as_str()));
-    assert_eq!(engine.music_samples_advanced(), pos);
-
-    let playing_genre = match first_piece.as_str() {
-        "jazz_1" => "jazz",
-        "calm_1" => "calm",
-        _ => "pop",
-    };
-    let drop_settings = settings_with("default", 100, true, &[(playing_genre, false, 100)]);
-    engine.apply(Command::Configure(lib.mix(&drop_settings)));
-    let next_piece = engine.current_music().expect("switched piece");
-    assert_ne!(next_piece, first_piece);
+    for tag in ["music", "board", "win", "interface"] {
+        let full = channel_peak(&lib, tag, 100);
+        let half = channel_peak(&lib, tag, 50);
+        assert!(full > 0.05, "{tag} full peak {full}");
+        assert!(half > 0.0, "{tag} half peak {half}");
+        assert!(half < full, "{tag} half {half} vs full {full}");
+    }
 }
 
 #[test]
-fn master_zero_is_silent_and_unknown_style_silences_all() {
+fn switching_a_channel_off_stops_only_that_channel() {
+    let bundle = TestBundle::new();
+    let lib = Arc::new(load_bundle(&bundle));
+    let in_game = lib.tag("in-game").unwrap();
+
+    for stopped in ["music", "board", "win", "interface"] {
+        let mut engine = Engine::new(Arc::clone(&lib), 1);
+        engine.apply(Command::Configure(lib.mix(&Settings::default())));
+        engine.apply(Command::Scene(Some(in_game)));
+        engine.apply(Command::Play(lib.sound("card_pick").unwrap()));
+        engine.apply(Command::Play(lib.sound("menu_select").unwrap()));
+        engine.apply(Command::Play(lib.sound("drum_roll_1").unwrap()));
+
+        let off = settings_with("default", 100, false, &[(stopped, false, 100)]);
+        engine.apply(Command::Configure(lib.mix(&off)));
+        let _ = render(&mut engine, 256);
+
+        assert_eq!(engine.current_music().is_none(), stopped == "music");
+        assert_eq!(!engine.is_win_playing(), stopped == "win");
+        assert_eq!(engine.effects[0].synth.is_finished(), stopped == "board");
+        assert_eq!(
+            engine.effects[1].synth.is_finished(),
+            stopped == "interface"
+        );
+    }
+}
+
+#[test]
+fn cues_switched_off_stay_silent() {
+    let bundle = TestBundle::new();
+    let lib = Arc::new(load_bundle(&bundle));
+
+    for (tag, cue_id) in [
+        ("board", "card_pick"),
+        ("interface", "menu_select"),
+        ("win", "drum_roll_1"),
+    ] {
+        let mut engine = Engine::new(Arc::clone(&lib), 1);
+        let settings = settings_with("default", 100, true, &[(tag, false, 100)]);
+        engine.apply(Command::Configure(lib.mix(&settings)));
+        engine.apply(Command::Play(lib.sound(cue_id).unwrap()));
+        let out = render(&mut engine, SECOND / 4);
+        assert!(out.iter().all(|s| *s == 0.0), "{tag} was not silent");
+    }
+}
+
+#[test]
+fn running_effect_keeps_its_own_entry_across_style_change() {
     let bundle = TestBundle::new();
     let lib = Arc::new(load_bundle(&bundle));
     let mut engine = Engine::new(Arc::clone(&lib), 1);
 
-    let muted = settings_with("default", 0, true, &[]);
-    engine.apply(Command::Configure(lib.mix(&muted)));
+    engine.apply(Command::Configure(lib.mix(&Settings::default())));
+    engine.apply(Command::Play(lib.sound("menu_select").unwrap()));
+    assert!(!engine.effects[0].synth.is_finished());
+
+    let retro = settings_with("retro", 100, true, &[]);
+    engine.apply(Command::Configure(lib.mix(&retro)));
+    assert!(!engine.effects[0].synth.is_finished());
+
+    engine.apply(Command::Stop(lib.tag("interface").unwrap()));
+    let _ = render(&mut engine, 256);
+    assert!(engine.effects[0].synth.is_finished());
+}
+
+#[test]
+fn empty_and_odd_length_buffers() {
+    let bundle = TestBundle::new();
+    let lib = Arc::new(load_bundle(&bundle));
+    let mut engine = Engine::new(Arc::clone(&lib), 1);
+    engine.apply(Command::Configure(lib.mix(&Settings::default())));
     engine.apply(Command::Scene(Some(lib.tag("in-game").unwrap())));
-    engine.apply(Command::Play(lib.sound("card_pick").unwrap()));
-    let silent = render(&mut engine, SECOND / 4);
-    assert!(silent.iter().all(|s| *s == 0.0));
 
-    let unmuted = settings_with("default", 100, true, &[]);
-    engine.apply(Command::Configure(lib.mix(&unmuted)));
-    let audible = render(&mut engine, SECOND / 4);
-    assert!(audible.iter().any(|s| *s != 0.0));
+    engine.fill(&mut []);
+    for len in [1usize, 7, 13, 63, 65, 513] {
+        let out = render(&mut engine, len);
+        assert_eq!(out.len(), len);
+        assert!(out.iter().all(|s| s.is_finite() && s.abs() <= 1.0));
+    }
+}
 
-    let bad_style = settings_with("nonexistent", 100, true, &[]);
-    engine.apply(Command::Configure(lib.mix(&bad_style)));
+#[test]
+fn fade_setting_second_win_and_scene_change_during_a_win() {
+    let bundle = TestBundle::new();
+    let lib = Arc::new(load_bundle(&bundle));
+    let in_game = lib.tag("in-game").unwrap();
+    let main_menu = lib.tag("main-menu").unwrap();
+    let only_jazz = &[
+        ("calm", false, 100),
+        ("pop", false, 100),
+        ("electro", false, 100),
+    ];
+
+    let mut engine = Engine::new(Arc::clone(&lib), 55);
+    engine.apply(Command::Configure(
+        lib.mix(&settings_with("default", 100, true, only_jazz)),
+    ));
+    engine.apply(Command::Scene(Some(in_game)));
+    engine.apply(Command::Play(lib.sound("drum_roll_1").unwrap()));
+    let _ = render(&mut engine, SECOND / 8);
+    assert!(engine.music_fade < 0.05);
+
+    engine.apply(Command::Configure(
+        lib.mix(&settings_with("default", 100, false, only_jazz)),
+    ));
+    let _ = render(&mut engine, SECOND / 6);
+    assert_eq!(engine.music_fade, 1.0);
+
+    engine.apply(Command::Play(lib.sound("trumpets_1").unwrap()));
+    engine.apply(Command::Configure(
+        lib.mix(&settings_with("default", 100, true, only_jazz)),
+    ));
+    let _ = render(&mut engine, SECOND / 8);
+    assert!(engine.is_win_playing());
+    assert!(engine.music_fade < 0.05);
+
+    engine.apply(Command::Scene(Some(main_menu)));
+    assert!(matches!(engine.current_music(), Some("menu_1" | "menu_2")));
+    assert!(engine.music_fade < 0.05);
+    while engine.is_win_playing() {
+        let _ = render(&mut engine, INTERNAL_BLOCK);
+    }
+    let _ = render(&mut engine, SECOND / 5);
+    assert_eq!(engine.music_fade, 1.0);
+}
+
+#[test]
+fn disabling_current_genre_switches_piece_and_master_zero_is_silent() {
+    let bundle = TestBundle::new();
+    let lib = Arc::new(load_bundle(&bundle));
+    let mut engine = Engine::new(Arc::clone(&lib), 42);
+    engine.apply(Command::Configure(lib.mix(&Settings::default())));
+    engine.apply(Command::Scene(Some(lib.tag("in-game").unwrap())));
+
+    let first_piece = engine.current_music().expect("piece playing").to_owned();
+    let playing_genre = match first_piece.as_str() {
+        "jazz_1" => "jazz",
+        "calm_1" => "calm",
+        "pop_1" => "pop",
+        _ => "electro",
+    };
+    engine.apply(Command::Configure(lib.mix(&settings_with(
+        "default",
+        100,
+        true,
+        &[(playing_genre, false, 100)],
+    ))));
+    assert_ne!(engine.current_music().unwrap(), first_piece);
+
+    engine.apply(Command::Configure(lib.mix(&settings_with(
+        "default",
+        0,
+        true,
+        &[],
+    ))));
+    let _ = render(&mut engine, 1024);
+    assert!(render(&mut engine, SECOND / 8).iter().all(|s| *s == 0.0));
+
+    engine.apply(Command::Configure(lib.mix(&settings_with(
+        "missing",
+        100,
+        true,
+        &[],
+    ))));
     assert_eq!(engine.current_music(), None);
-    let silent_again = render(&mut engine, SECOND / 4);
-    assert!(silent_again.iter().all(|s| *s == 0.0));
 }

@@ -1,79 +1,24 @@
 //! Proves `Engine::apply` and `Engine::fill` neither allocate nor free on the audio thread.
 
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::cell::Cell;
+#[path = "support/counting_alloc.rs"]
+mod counting_alloc;
+
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use counting_alloc::{CountingAllocator, measure};
 use oxysol_audio::{
-    Assets, BLOCK_FRAMES, Command, Engine, FileAsset, Library, Rule, Settings, StyleAsset,
+    Assets, BLOCK_FRAMES, Command, Engine, FileAsset, Library, LibraryError, Rule, Settings,
+    StyleAsset,
 };
 use oxysol_music::{Hit, Role};
-
-const RATE: u32 = 44_100;
-const LEAD_PROGRAM: u8 = 73;
-const TICKS_PER_QUARTER: u16 = 480;
-
-thread_local! {
-    static TRACKING: Cell<bool> = const { Cell::new(false) };
-    static ALLOCS: Cell<usize> = const { Cell::new(0) };
-    static DEALLOCS: Cell<usize> = const { Cell::new(0) };
-}
-
-struct CountingAllocator;
-
-#[allow(
-    unsafe_code,
-    reason = "GlobalAlloc test double counts allocations and deallocations in Engine::apply and Engine::fill"
-)]
-// SAFETY: all four methods delegate directly to `std::alloc::System` with identical arguments.
-unsafe impl GlobalAlloc for CountingAllocator {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        if TRACKING.with(Cell::get) {
-            ALLOCS.with(|c| c.set(c.get() + 1));
-        }
-        // SAFETY: delegated to `std::alloc::System::alloc` with the caller's `layout`.
-        unsafe { System.alloc(layout) }
-    }
-
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        if TRACKING.with(Cell::get) {
-            DEALLOCS.with(|c| c.set(c.get() + 1));
-        }
-        // SAFETY: delegated to `std::alloc::System::dealloc` with the caller's `ptr` and `layout`.
-        unsafe { System.dealloc(ptr, layout) }
-    }
-
-    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
-        if TRACKING.with(Cell::get) {
-            ALLOCS.with(|c| c.set(c.get() + 1));
-        }
-        // SAFETY: delegated to `std::alloc::System::alloc_zeroed` with the caller's `layout`.
-        unsafe { System.alloc_zeroed(layout) }
-    }
-
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        if TRACKING.with(Cell::get) {
-            ALLOCS.with(|c| c.set(c.get() + 1));
-            DEALLOCS.with(|c| c.set(c.get() + 1));
-        }
-        // SAFETY: delegated to `std::alloc::System::realloc` with the caller's arguments.
-        unsafe { System.realloc(ptr, layout, new_size) }
-    }
-}
 
 #[global_allocator]
 static GLOBAL: CountingAllocator = CountingAllocator;
 
-fn measure_no_alloc<F: FnOnce()>(work: F) -> (usize, usize) {
-    TRACKING.with(|t| t.set(false));
-    ALLOCS.with(|c| c.set(0));
-    DEALLOCS.with(|c| c.set(0));
-    TRACKING.with(|t| t.set(true));
-    work();
-    TRACKING.with(|t| t.set(false));
-    (ALLOCS.with(Cell::get), DEALLOCS.with(Cell::get))
-}
+const RATE: u32 = 44_100;
+const LEAD_PROGRAM: u8 = 73;
+const TICKS_PER_QUARTER: u16 = 480;
 
 fn note_midi(pitch: u8, ticks: u32) -> Vec<u8> {
     let mut track = Vec::new();
@@ -132,8 +77,7 @@ fn style_toml(waveform: &str) -> String {
     out
 }
 
-#[test]
-fn apply_and_fill_do_not_allocate_or_free_across_transitions() {
+fn build_test_library() -> Result<Arc<Library>, LibraryError> {
     let default_toml = style_toml("sine");
     let retro_toml = style_toml("square");
     let jazz = note_midi(48, 240);
@@ -182,20 +126,32 @@ fn apply_and_fill_do_not_allocate_or_free_across_transitions() {
             bytes: &pick_b,
         },
     ];
-    let lib = Arc::new(
-        Library::load(
-            &Assets {
-                manifest,
-                styles: &styles,
-                files: &files,
-            },
-            RATE,
-        )
-        .expect("library loads"),
-    );
+    Library::load(
+        &Assets {
+            manifest,
+            styles: &styles,
+            files: &files,
+        },
+        RATE,
+    )
+    .map(Arc::new)
+}
 
+#[test]
+fn apply_and_fill_do_not_allocate_or_free_across_transitions() {
+    let (ctrl_allocs, ctrl_deallocs) = measure(|| {
+        let mut vec = Vec::with_capacity(16);
+        vec.push(1u8);
+        drop(vec);
+    });
+    assert_eq!(ctrl_allocs, 1, "control must count one allocation");
+    assert_eq!(ctrl_deallocs, 1, "control must count one free");
+
+    let lib = build_test_library().expect("library loads");
     let in_game = lib.tag("in-game").unwrap();
     let board = lib.tag("board").unwrap();
+    let win_tag = lib.tag("win").unwrap();
+    let music_tag = lib.tag("music").unwrap();
     let win_key = lib.sound("win_1").unwrap();
     let pick_key = lib.sound("pick").unwrap();
 
@@ -220,11 +176,17 @@ fn apply_and_fill_do_not_allocate_or_free_across_transitions() {
         fades_on_win: true,
         rules: only_calm_rules,
     });
+    let unknown_mix = lib.mix(&Settings {
+        style: "missing".to_owned(),
+        master: 100,
+        fades_on_win: true,
+        rules: BTreeMap::new(),
+    });
 
     let mut engine = Engine::new(Arc::clone(&lib), 42);
     let mut block = [0.0f32; BLOCK_FRAMES];
 
-    let (allocs, deallocs) = measure_no_alloc(|| {
+    let (allocs, deallocs) = measure(|| {
         engine.apply(Command::Configure(default_mix));
         engine.apply(Command::Scene(Some(in_game)));
         for _ in 0..80 {
@@ -240,17 +202,32 @@ fn apply_and_fill_do_not_allocate_or_free_across_transitions() {
             engine.fill(&mut block);
         }
 
-        while engine.is_win_playing() {
-            engine.fill(&mut block);
-        }
-        for _ in 0..40 {
-            engine.fill(&mut block);
-        }
-
-        engine.apply(Command::Configure(calm_mix));
+        engine.apply(Command::Stop(win_tag));
         for _ in 0..20 {
             engine.fill(&mut block);
         }
+
+        engine.apply(Command::Play(win_key));
+        while engine.is_win_playing() {
+            engine.fill(&mut block);
+        }
+        for _ in 0..20 {
+            engine.fill(&mut block);
+        }
+
+        engine.apply(Command::Stop(music_tag));
+        engine.fill(&mut block);
+
+        engine.apply(Command::Configure(calm_mix));
+        engine.apply(Command::Scene(None));
+        engine.apply(Command::Scene(Some(in_game)));
+        for _ in 0..10 {
+            engine.fill(&mut block);
+        }
+
+        engine.apply(Command::Configure(unknown_mix));
+        engine.fill(&mut block);
+        engine.apply(Command::Configure(default_mix));
         engine.apply(Command::Stop(board));
         engine.apply(Command::Scene(None));
         engine.fill(&mut block);
