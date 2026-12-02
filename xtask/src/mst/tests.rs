@@ -314,3 +314,54 @@ blip   E5:16
     );
     assert!(fmt_at(dir.path(), true).unwrap().unformatted.is_empty());
 }
+
+#[test]
+fn untracked_midi_fails_and_legacy_list_exempts_only_named_sheets() {
+    let dir = setup_fixture_tree("mst-untracked-midi");
+    write_file(dir.path(), "assets/audio/default/stray.mid", b"MThd");
+    let diags = diag_texts(dir.path());
+    assert!(
+        diags
+            .iter()
+            .any(|d| d.contains("assets/audio/default/stray.mid")),
+        "expected untracked MIDI diagnostic, got: {diags:?}"
+    );
+
+    let short_music = "\
+mst 1
+title \"Short\"
+kind music
+tags in-game calm
+tempo 120
+time 4/4
+parts lead
+order main
+
+section main
+lead | C4:1 |
+";
+    let dir = TempDir::new("mst-legacy-scope");
+    write_file(
+        dir.path(),
+        "assets/audio/music/custom.mst",
+        short_music.as_bytes(),
+    );
+    let outcome = build_at(dir.path()).unwrap();
+    assert!(
+        !outcome.diagnostics.is_empty(),
+        "non-legacy short music sheet should fail checker rules"
+    );
+
+    let dir = TempDir::new("mst-legacy-allowed");
+    write_file(
+        dir.path(),
+        "assets/audio/music/default.mst",
+        short_music.as_bytes(),
+    );
+    let outcome = build_at(dir.path()).unwrap();
+    assert!(
+        outcome.diagnostics.is_empty(),
+        "legacy sheet should bypass checker rules: {:?}",
+        outcome.diagnostics
+    );
+}

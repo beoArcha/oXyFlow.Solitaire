@@ -379,7 +379,7 @@ fn load_win_sounds(sample_rate: u32) -> WinSounds {
     match WinSounds::load(sample_rate) {
         Ok(sounds) => sounds,
         Err(error) => {
-            tracing::warn!(%error, "the win celebration sounds cannot be loaded; falling back to style cue");
+            tracing::warn!(%error, "the win celebration sounds cannot be loaded; win celebrations stay silent");
             WinSounds::default()
         }
     }

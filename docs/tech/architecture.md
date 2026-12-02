@@ -8,11 +8,11 @@ Any contract change lands in this file in the same PR. Rationale: `decisions.md`
 | Package | Path | Responsibility | Allowed dependencies |
 |---|---|---|---|
 | `oxysol-core` | `crates/core` | cards, decks, shuffling, rules of the games, session (undo/redo, replay) | `serde`, `thiserror` |
-| `oxysol-music` | `crates/music` | MIDI sequencing, built-in synthesizer, `Waveform`/`Timbre`/`Programs`, `Role` and `Hit` (no settings, cues, tags, files, device, terminal or localization) | `midly`, `serde`, `thiserror` |
+| `oxysol-music` | `crates/music` | MIDI sequencing, built-in synthesizer, `Waveform`/`Timbre`/`Kit`, `Role` and `Hit` (no settings, cues, tags, files, device, terminal or localization) | `midly`, `serde`, `thiserror` |
 | `oxysol-mst` | `crates/mst` | `.mst` music sheet parser and MIDI compiler (text in, bytes out; never linked into `oxysol`) | `oxysol-music`, `midly`, `thiserror` |
 | `oxysol-tui` | `crates/tui` | rendering, layout, input, themes, localization, screens, accessibility, the search for winnable deals (state only; the solving runs behind the `Solver` trait) | `oxysol-core`, `ratatui` (Crossterm via `ratatui::crossterm`), `serde`, `toml`, `thiserror`, `tracing` |
 | `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio output, clipboard, logging, panic hook | all above except `oxysol-mst`, `rusqlite` (`bundled`), `serde_json`, `directories`, `cpal`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror` (`midly` in build/dev dependencies) |
-| `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `midi`, `mst`, `version` | `oxysol-mst`, `midly`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer` |
+| `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `mst`, `version` | `oxysol-mst`, `midly`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer` |
 
 `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-music`, `oxysol-mst` → `oxysol-music` and `xtask` → `oxysol-mst`
 (neither `oxysol-core` nor `oxysol-tui` depends on `oxysol-music`, nor `oxysol-music` on them, and
@@ -47,10 +47,10 @@ assets/cards/codepoints.toml   glyph → code point registry
 assets/themes/<id>.toml        embedded built-in themes (dark, light, high_contrast, monokai, dracula)
 assets/audio/manifest.toml    generated sound manifest (version, [[sound]] entries with id, style for effects, kind, title, tags, file, sha512)
 assets/audio/music.toml        shared music catalog (id, file, genre)
-assets/audio/music/            *.mid (optional scores/*.txt) — shared music pieces
-assets/audio/win/              *.mid (optional scores/*.txt) — shared win celebration sounds
-assets/audio/<style>/          style.toml *.mid (optional scores/*.txt)
-xtask/src/               main.rs check.rs affected.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs midi/ mst/
+assets/audio/music/            *.mst *.mid — shared music pieces
+assets/audio/win/              *.mst *.mid — shared win celebration sounds
+assets/audio/<style>/          style.toml *.mst *.mid
+xtask/src/               main.rs check.rs affected.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs mst/
 tests/                   architecture/ integration/ e2e/   (each with main.rs)
 docs/                    site/ wiki/ tech/ task_list/
 .github/workflows/       pr.yml main.yml release.yml
@@ -325,7 +325,7 @@ pub enum StorageError {
 }
 pub struct MemoryStorage { pub settings, pub game, pub history, pub failing }   // test double and fallback
 
-pub enum SoundCue { CardPick, CardPlace, CardFlip, StockDeal, Illegal, Undo, Hint, Win, Celebration(CelebrationId), MenuMove, MenuSelect }
+pub enum SoundCue { CardPick, CardPlace, CardFlip, StockDeal, Illegal, Undo, Hint, Celebration(CelebrationId), MenuMove, MenuSelect }
 pub enum AudioChannel { Music, Game, Win, Menu }
 pub enum MusicGenre { Jazz, Pop, Electro, Calm, Retro }                        // audio.genre.<id>
 pub struct MusicGenres { pub jazz: bool, pub pop: bool, pub electro: bool, pub calm: bool, pub retro: bool }
@@ -355,13 +355,13 @@ pub enum ClipboardError { Unavailable, Io(std::io::Error) }
 pub struct NullClipboard;                                // every copy fails with Unavailable
 ```
 
-- **Audio channels (P7-14, T-54):** `SoundCue::channel` assigns `Win` and `Celebration(_)` to `Win`, `MenuMove` and `MenuSelect` to
+- **Audio channels (P7-14, T-54):** `SoundCue::channel` assigns `Celebration(_)` to `Win`, `MenuMove` and `MenuSelect` to
   `Menu`, and every other cue to `Game`; no cue belongs to more than one channel. On a win, `BoardScreen::settle` only
-  opens `Modal::Win` without emitting `SoundCue::Win`; `App` chooses one `CelebrationId` from `Settings::celebrations`
+  opens `Modal::Win`; `App` chooses one `CelebrationId` from `Settings::celebrations`
   (treating an empty set as all families allowed), avoiding immediate repeats using the injected `celebration_seed`
-  independently of deal seeds and audio availability, and plays `SoundCue::Celebration(id)` once on the `Win` channel so
-  it never overlaps `SoundCue::Win` (`SoundCue::Win` remains as the per-style fallback cue in `style.toml` when no shared
-  win sound is loaded). The mixer applies the owning
+  independently of deal seeds and audio availability, and plays `SoundCue::Celebration(id)` once on the `Win` channel.
+  A celebration without its own file falls back to the shared placeholder; a missing win sound table leaves the
+  `Win` channel silent. The mixer applies the owning
   channel's level (plus the existing 0.5 music trim), then master, then soft clipping. Switching a channel off and
   `Audio::stop` stop only that channel. `Settings::audio` is the nested `AudioOptions` and the only runtime audio
   state. Loading a pre-P7-18 save reconstructs master from `volume`, the three effects switches from `cues`, the music
@@ -972,7 +972,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
 - **Clipboard (T-27):** `src/clipboard.rs` implements `Clipboard` with `SystemClipboard`: the native clipboard
   through `arboard` (kept alive between copies), else, or when the session is remote, the OSC 52 escape
   sequence written to standard output. A terminal does not answer OSC 52, so that path reports "sent".
-- **Audio:** MIDI sequencing (`sequence`), the built-in synthesizer (`synth`, `render` is testable without a device), `Waveform`/`Timbre`/`Programs`, and `Role`/`Hit` live in `oxysol-music` (`crates/music`, pure code with no settings, cues, tags, files, device, terminal or localization). `src/audio/` implements `Audio` on top of it: `style.rs` (cues, `style.toml`, music catalog manifest), `bank.rs` (embedded sound styles, `MusicCatalog`, `WinSounds`), a pure mixer of cues and music (`mixer.rs`), plus `cpal` output (`output.rs`, feature `audio`). Sound styles, the shared music catalog (`assets/audio/music.toml`
+- **Audio:** MIDI sequencing (`sequence`), the built-in synthesizer (`synth`, `render` is testable without a device), `Waveform`/`Timbre`/`Kit`, and `Role`/`Hit` live in `oxysol-music` (`crates/music`, pure code with no settings, cues, tags, files, device, terminal or localization). `src/audio/` implements `Audio` on top of it: `style.rs` (cues, `style.toml` roles and hits, music catalog manifest), `bank.rs` (embedded sound styles, `MusicCatalog`, `WinSounds`), a pure mixer of cues and music (`mixer.rs`), plus `cpal` output (`output.rs`, feature `audio`). Sound styles, the shared music catalog (`assets/audio/music.toml`
   and `assets/audio/music/*.mid`) and the shared win celebration sounds (`assets/audio/win/*.mid`, with
   `fireworks_1.mid` required as the placeholder fallback) are embedded at build time by `build.rs`, which treats `music/` and
   `win/` as shared folders rather than sound styles and validates unique piece ids, known genres
@@ -984,14 +984,16 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   repeats (while two or more are allowed) using an entertainment RNG seed injected from `main.rs`
   (`audio::create_with_seed`), separate from deal seeds (T-54). `Audio::set_in_game` lets `App` apply
   `MusicPlace::InGameOnly` vs `Everywhere` immediately on screen transitions.
-  A `[programs.<n>]` timbre may use `waveform = "noise"` (a deterministic pseudo-random source, seeded per
+  A `[role.<name>]` or `[hit.<name>]` timbre may use `waveform = "noise"` (a deterministic pseudo-random source, seeded per
   voice, no allocation) and an optional one-pole low-pass `cutoff` in hertz (greater than 0 and at most 20000,
-  P7-15), so a program can render a snare, a hi-hat or a crackle; the corner is accurate well below the
-  Nyquist rate and approximate above roughly a quarter of the sample rate. Without `cutoff` the voice passes
-  the waveform through unchanged: the shipped styles render bit-identical output to before the change, which
-  `synth::tests` proves platform-independently (every shipped program has no `cutoff`, a program without a
-  `cutoff` renders the bare waveform through exactly the pre-change arithmetic, and every cue and the music
-  of both styles render deterministically).
+  P7-15), so a role or hit can render a snare, a hi-hat or a crackle; the corner is accurate well below the
+  Nyquist rate and approximate above roughly a quarter of the sample rate. Every style defines all twelve pitched
+  roles and all seven hits; `Kit` rejects a missing one by name, and a note whose program or channel-10 key names
+  no role or hit is silent instead of using a fallback timbre. Without `cutoff` the voice passes
+  the waveform through unchanged: the shipped cues render bit-identical output to before the change, which
+  `src/audio/tests` proves platform-independently (every shipped cue role has no `cutoff` or `sweep`, a role
+  without a `cutoff` renders the bare waveform through exactly the pre-change arithmetic, and every cue and the
+  music of both styles render deterministically).
   For multi-part arrangements (P7-37), `Synth` defaults to 32 voices (`DEFAULT_VOICE_LIMIT`), steals the
   quietest released voice before the oldest held voice, plays sequences once via `Synth::start(sequence)`
   without looping (with `Mixer` advancing to the next piece when `music.is_finished()`), uses a PolyBLEP

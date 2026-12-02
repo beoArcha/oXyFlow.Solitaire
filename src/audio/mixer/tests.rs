@@ -1,17 +1,17 @@
 use std::collections::HashMap;
 
+use oxysol_tui::CelebrationId;
 use oxysol_tui::audio::{MusicGenre, MusicGenres};
 
 use super::*;
-use crate::audio::test_support::{Item, RATE, smf_bytes};
+use crate::audio::test_support::{Item, LEAD_PROGRAM, RATE, kit_toml, smf_bytes};
 
-const MANIFEST_TEXT: &str = concat!(
-    "[cues]\n",
-    "card_pick = \"pick.mid\"\n",
-    "card_place = \"place.mid\"\n",
-    "win = \"win.mid\"\n",
-    "menu_move = \"menu.mid\"\n",
-);
+fn manifest_text() -> String {
+    format!(
+        "[cues]\ncard_pick = \"pick.mid\"\ncard_place = \"place.mid\"\nmenu_move = \"menu.mid\"\n\n{}",
+        kit_toml(&[], &[])
+    )
+}
 const CATALOG_TEXT: &str = concat!(
     "[[piece]]\n",
     "id = \"calm_piece\"\n",
@@ -29,31 +29,37 @@ const CATALOG_TEXT: &str = concat!(
 const QUARTER_SAMPLES: usize = 22_050;
 const SECOND: usize = RATE as usize;
 
+fn test_note(pitch: u8, ticks: u32) -> Vec<u8> {
+    smf_bytes(&[
+        (0, Item::Program(LEAD_PROGRAM)),
+        (0, Item::On(pitch)),
+        (ticks, Item::Off(pitch)),
+        (0, Item::End),
+    ])
+}
+
 fn bank() -> Bank {
-    let cue = smf_bytes(&[(0, Item::On(72)), (240, Item::Off(72)), (0, Item::End)]);
+    let cue = test_note(72, 240);
     let files: HashMap<&str, Vec<u8>> = HashMap::from([
-        ("style.toml", MANIFEST_TEXT.as_bytes().to_vec()),
+        ("style.toml", manifest_text().into_bytes()),
         ("pick.mid", cue.clone()),
         ("place.mid", cue.clone()),
-        ("win.mid", cue.clone()),
         ("menu.mid", cue),
     ]);
     Bank::build("test", |name| files.get(name).map(Vec::as_slice), RATE)
         .expect("the test style is complete")
 }
 
+fn win_sounds() -> WinSounds {
+    let cue = test_note(72, 240);
+    WinSounds::build(|_| Some(cue.as_slice()), RATE).expect("the test win sounds build")
+}
+
 fn catalog() -> MusicCatalog {
-    let note = |pitch| {
-        smf_bytes(&[
-            (0, Item::On(pitch)),
-            (480, Item::Off(pitch)),
-            (0, Item::End),
-        ])
-    };
     let files: HashMap<&str, Vec<u8>> = HashMap::from([
-        ("calm.mid", note(48)),
-        ("jazz.mid", note(55)),
-        ("retro.mid", note(62)),
+        ("calm.mid", test_note(48, 480)),
+        ("jazz.mid", test_note(55, 480)),
+        ("retro.mid", test_note(62, 480)),
     ]);
     MusicCatalog::build(
         CATALOG_TEXT,
@@ -74,7 +80,7 @@ fn options(master: u8, music: bool) -> AudioOptions {
 }
 
 fn mixer_with_seed(options: &AudioOptions, seed: u64) -> Mixer {
-    let mut mixer = Mixer::with_catalog(RATE, bank(), catalog(), seed);
+    let mut mixer = Mixer::with_assets(RATE, bank(), catalog(), win_sounds(), seed);
     mixer.configure(options).expect("the test style starts");
     mixer
 }
@@ -120,7 +126,9 @@ fn channel_peak(channel: AudioChannel, level: u8) -> f32 {
     match channel {
         AudioChannel::Music => {}
         AudioChannel::Game => mixer.play(SoundCue::CardPick).expect("the game cue starts"),
-        AudioChannel::Win => mixer.play(SoundCue::Win).expect("the win cue starts"),
+        AudioChannel::Win => mixer
+            .play(SoundCue::Celebration(CelebrationId::Fireworks1))
+            .expect("the win cue starts"),
         AudioChannel::Menu => mixer.play(SoundCue::MenuMove).expect("the menu cue starts"),
     }
     peak(&render(&mut mixer, SECOND / 4))
@@ -172,7 +180,9 @@ fn switching_a_channel_off_stops_only_that_channel() {
     for stopped in AudioChannel::ALL {
         let mut mixer = mixer(&options(100, true));
         mixer.play(SoundCue::CardPick).expect("the game cue starts");
-        mixer.play(SoundCue::Win).expect("the win cue starts");
+        mixer
+            .play(SoundCue::Celebration(CelebrationId::Fireworks1))
+            .expect("the win cue starts");
         mixer.play(SoundCue::MenuMove).expect("the menu cue starts");
         let mut changed = options(100, true);
         set_enabled(&mut changed, stopped, false);
@@ -189,7 +199,9 @@ fn switching_a_channel_off_stops_only_that_channel() {
 fn stop_now_silences_only_the_requested_channel() {
     let mut mixer = mixer(&options(100, true));
     mixer.play(SoundCue::CardPick).expect("the game cue starts");
-    mixer.play(SoundCue::Win).expect("the win cue starts");
+    mixer
+        .play(SoundCue::Celebration(CelebrationId::Fireworks1))
+        .expect("the win cue starts");
     mixer.stop(AudioChannel::Win);
     assert!(!mixer.cues[0].synth.is_finished());
     assert!(mixer.cues[1].synth.is_finished());
@@ -476,4 +488,15 @@ fn celebration_plays_on_win_channel_with_selected_style_and_soft_shape() {
     stop_mixer.stop(AudioChannel::Win);
     assert!(stop_mixer.cues[0].synth.is_finished());
     assert!(!stop_mixer.cues[1].synth.is_finished());
+}
+
+#[test]
+fn celebration_without_win_sounds_is_silent() {
+    let mut mixer = Mixer::new(RATE, bank());
+    mixer.configure(&options(100, false)).unwrap();
+    mixer
+        .play(SoundCue::Celebration(CelebrationId::Fireworks1))
+        .unwrap();
+    let out = render(&mut mixer, SECOND / 4);
+    assert!(out.iter().all(|sample| *sample == 0.0));
 }

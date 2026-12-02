@@ -1,8 +1,12 @@
+use oxysol_music::role::Role;
+use oxysol_tui::CelebrationId;
 use oxysol_tui::audio::AudioOptions;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::{AudioSettings, SoundCue};
 
 use super::*;
+
+mod pinned;
 
 const REMOTE: TerminalCaps = TerminalCaps {
     color: ColorDepth::Ansi16,
@@ -23,7 +27,7 @@ fn settings() -> AudioSettings {
 fn a_remote_session_is_silent_and_says_so() {
     let mut audio = create(&REMOTE);
     audio.configure(&settings());
-    audio.play(SoundCue::Win);
+    audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
     assert_eq!(audio.status(), AudioStatus::RemoteSession);
     assert!(!audio.available());
 }
@@ -34,7 +38,7 @@ fn a_failing_device_is_silent_and_reports_no_device() {
     let mut audio = device_or_silence_with_seed(Err(output::OutputError::NoDevice), 42);
     audio.set_in_game(true);
     audio.configure(&settings());
-    audio.play(SoundCue::Win);
+    audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
     assert_eq!(audio.status(), AudioStatus::NoDevice);
     assert!(!audio.available());
 }
@@ -65,6 +69,7 @@ fn three_piece_catalog() -> MusicCatalog {
 
     let note = |pitch| {
         smf_bytes(&[
+            (0, Item::Program(test_support::LEAD_PROGRAM)),
             (0, Item::On(pitch)),
             (480, Item::Off(pitch)),
             (0, Item::End),
@@ -123,7 +128,9 @@ fn failed_style_silences_all_channels_including_music() {
     let opts = music_on_options();
     mixer.configure(&opts).expect("configure succeeds");
     mixer.play(SoundCue::CardPick).expect("play cue");
-    mixer.play(SoundCue::Win).expect("play win");
+    mixer
+        .play(SoundCue::Celebration(CelebrationId::Fireworks1))
+        .expect("play win");
     assert_eq!(mixer.current_piece_id(), None);
 
     let mut out = vec![0.0f32; RATE as usize];
@@ -201,7 +208,7 @@ fn without_the_feature_sound_is_not_built() {
     };
     let mut audio = create(&local);
     audio.configure(&settings());
-    audio.play(SoundCue::Win);
+    audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
     assert_eq!(audio.status(), AudioStatus::NotBuilt);
     assert!(!audio.available());
 }
@@ -212,7 +219,7 @@ fn remote_is_reported_before_not_built() {
     assert_eq!(create(&REMOTE).status(), AudioStatus::RemoteSession);
 }
 
-const ALL_CUES: [SoundCue; 10] = [
+const ALL_CUES: [SoundCue; 9] = [
     SoundCue::CardPick,
     SoundCue::CardPlace,
     SoundCue::CardFlip,
@@ -220,13 +227,12 @@ const ALL_CUES: [SoundCue; 10] = [
     SoundCue::Illegal,
     SoundCue::Undo,
     SoundCue::Hint,
-    SoundCue::Win,
     SoundCue::MenuMove,
     SoundCue::MenuSelect,
 ];
 
-/// The proof that the shipped styles are unchanged by the noise and filter work, in three steps
-/// that hold on every platform: no shipped program sets a `cutoff`, a program without a `cutoff`
+/// The proof that the shipped cues are unchanged by the noise and filter work, in three steps
+/// that hold on every platform: no cue role sets a `cutoff` or `sweep`, a role without a `cutoff`
 /// renders the waveform through exactly the pre-change arithmetic, and every cue and the music of
 /// both styles render deterministically through that path.
 #[test]
@@ -238,21 +244,21 @@ fn both_shipped_styles_render_the_unchanged_path_only() {
     let catalog = MusicCatalog::load(RATE).unwrap();
     for style in ["default", "retro"] {
         let bank = Bank::load(style, RATE).unwrap();
-        for program in 0..=127u8 {
-            let timbre = bank.programs().get(program);
-            assert_eq!(timbre.cutoff, None, "style {style}, program {program}");
+        for role in [Role::Tick, Role::Blip, Role::Buzz, Role::Ping] {
+            let timbre = bank.kit().role(role).unwrap();
+            assert_eq!(timbre.cutoff, None, "style {style}, role {role:?}");
+            assert_eq!(timbre.sweep, 0.0, "style {style}, role {role:?}");
         }
-        let programs = bank.programs().clone();
+        let kit = bank.kit().clone();
         for cue in ALL_CUES {
-            if let Some(sequence) = bank.cue(cue) {
-                let first = render(sequence.clone(), programs.clone());
-                let second = render(sequence, programs.clone());
-                assert_eq!(first, second, "style {style}, cue {cue:?}");
-            }
+            let sequence = bank.cue(cue).unwrap();
+            let first = render(sequence.clone(), kit.clone());
+            let second = render(sequence, kit.clone());
+            assert_eq!(first, second, "style {style}, cue {cue:?}");
         }
         for piece in catalog.pieces() {
-            let first = render(piece.sequence.clone(), programs.clone());
-            let second = render(piece.sequence.clone(), programs.clone());
+            let first = render(piece.sequence.clone(), kit.clone());
+            let second = render(piece.sequence.clone(), kit.clone());
             assert_eq!(first, second, "style {style}, music {}", piece.id);
         }
     }

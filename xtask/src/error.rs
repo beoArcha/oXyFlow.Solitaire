@@ -10,7 +10,6 @@ use crate::fonts::FontsError;
 use crate::icon::IconError;
 #[cfg(feature = "art")]
 use crate::locale_diff::LocaleDiffError;
-use crate::midi::MidiError;
 use crate::mst::MstError;
 use crate::preflight::PreflightError;
 #[cfg(feature = "art")]
@@ -73,8 +72,6 @@ pub enum XtaskError {
     Version(#[from] GitError),
     #[error(transparent)]
     SyncMetadata(#[from] SyncMetadataError),
-    #[error(transparent)]
-    Midi(#[from] MidiError),
     #[error(transparent)]
     Mst(#[from] MstError),
     #[cfg(feature = "art")]

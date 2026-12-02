@@ -3,14 +3,14 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Component, Path};
 
-use oxysol_music::timbre::TimbreError;
-pub use oxysol_music::timbre::{MAX_PROGRAM, Programs, Timbre, Waveform};
+use oxysol_music::role::{Hit, Role};
+pub use oxysol_music::timbre::{Kit, KitError, Timbre, Waveform};
 use oxysol_tui::SoundCue;
 use oxysol_tui::audio::MusicGenre;
 use serde::Deserialize;
 use thiserror::Error;
 
-const CUE_KEYS: [(&str, SoundCue); 10] = [
+const CUE_KEYS: [(&str, SoundCue); 9] = [
     ("card_pick", SoundCue::CardPick),
     ("card_place", SoundCue::CardPlace),
     ("card_flip", SoundCue::CardFlip),
@@ -18,7 +18,6 @@ const CUE_KEYS: [(&str, SoundCue); 10] = [
     ("illegal", SoundCue::Illegal),
     ("undo", SoundCue::Undo),
     ("hint", SoundCue::Hint),
-    ("win", SoundCue::Win),
     ("menu_move", SoundCue::MenuMove),
     ("menu_select", SoundCue::MenuSelect),
 ];
@@ -34,7 +33,6 @@ pub fn cue_key(cue: SoundCue) -> Option<&'static str> {
         SoundCue::Illegal => Some("illegal"),
         SoundCue::Undo => Some("undo"),
         SoundCue::Hint => Some("hint"),
-        SoundCue::Win => Some("win"),
         SoundCue::Celebration(_) => None,
         SoundCue::MenuMove => Some("menu_move"),
         SoundCue::MenuSelect => Some("menu_select"),
@@ -48,20 +46,27 @@ pub enum StyleError {
     Parse(#[from] toml::de::Error),
     #[error("unknown sound cue `{0}` in [cues]")]
     UnknownCue(String),
-    #[error("`{0}` in [programs] is not a MIDI program number (0..=127)")]
-    InvalidProgram(String),
-    #[error("program {program}: `{field}` is out of range")]
-    InvalidTimbre { program: u8, field: &'static str },
+    #[error("unknown or unpitched role `{0}` in [role]")]
+    UnknownRole(String),
+    #[error("unknown hit `{0}` in [hit]")]
+    UnknownHit(String),
+    #[error(transparent)]
+    Kit(#[from] KitError),
     #[error("{section} names an empty file")]
     EmptyFileName { section: String },
 }
 
 /// A parsed `style.toml`.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Style {
     pub name: Option<String>,
     pub cues: HashMap<SoundCue, String>,
-    pub programs: Programs,
+    pub kit: Kit,
+}
+
+#[derive(Deserialize)]
+struct RawName {
+    name: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -70,7 +75,15 @@ struct RawStyle {
     #[serde(default)]
     cues: BTreeMap<String, String>,
     #[serde(default)]
-    programs: BTreeMap<String, Timbre>,
+    role: BTreeMap<String, Timbre>,
+    #[serde(default)]
+    hit: BTreeMap<String, Timbre>,
+}
+
+/// Reads the display `name` from a `style.toml` without requiring complete timbre definitions.
+pub fn parse_name(text: &str) -> Option<String> {
+    let raw: RawName = toml::from_str(text).ok()?;
+    raw.name.filter(|name| !name.trim().is_empty())
 }
 
 impl Style {
@@ -78,11 +91,11 @@ impl Style {
     pub fn parse(text: &str) -> Result<Self, StyleError> {
         let raw: RawStyle = toml::from_str(text)?;
         let cues = convert_cues(raw.cues)?;
-        let programs = convert_programs(raw.programs)?;
+        let kit = convert_kit(raw.role, raw.hit)?;
         Ok(Self {
             name: raw.name,
             cues,
-            programs,
+            kit,
         })
     }
 }
@@ -192,22 +205,23 @@ fn convert_cues(raw: BTreeMap<String, String>) -> Result<HashMap<SoundCue, Strin
     Ok(cues)
 }
 
-fn convert_programs(raw: BTreeMap<String, Timbre>) -> Result<Programs, StyleError> {
-    let mut timbres = BTreeMap::new();
-    for (key, timbre) in raw {
-        let program = key
-            .parse::<u8>()
-            .ok()
-            .filter(|program| *program <= MAX_PROGRAM)
-            .ok_or_else(|| StyleError::InvalidProgram(key.clone()))?;
-        timbre
-            .validate()
-            .map_err(
-                |TimbreError::OutOfRange { field }| StyleError::InvalidTimbre { program, field },
-            )?;
-        timbres.insert(program, timbre);
+fn convert_kit(
+    raw_roles: BTreeMap<String, Timbre>,
+    raw_hits: BTreeMap<String, Timbre>,
+) -> Result<Kit, StyleError> {
+    let mut roles = BTreeMap::new();
+    for (key, timbre) in raw_roles {
+        let role = Role::from_name(&key)
+            .filter(|role| role.is_pitched())
+            .ok_or(StyleError::UnknownRole(key))?;
+        roles.insert(role, timbre);
     }
-    Ok(Programs::new(timbres))
+    let mut hits = BTreeMap::new();
+    for (key, timbre) in raw_hits {
+        let hit = Hit::from_name(&key).ok_or(StyleError::UnknownHit(key))?;
+        hits.insert(hit, timbre);
+    }
+    Ok(Kit::new(roles, hits)?)
 }
 
 #[cfg(test)]
