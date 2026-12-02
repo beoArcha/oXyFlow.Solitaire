@@ -1,20 +1,14 @@
-//! Build script. Embeds every sound style folder under `assets/audio/` (T-07) and the shared
-//! music catalog (`assets/audio/music.toml` and `assets/audio/music/*.mid`) into a generated table
-//! in `OUT_DIR`, and the application icon and version information into the Windows executable with
-//! `winresource`, only when the target OS is Windows. It also computes the effective version
-//! (T-21, O-36: the metadata version with the patch derived from git, or `<version>+src` without
-//! git history), exports it as `OXYSOL_VERSION` and gives it to the Windows `FileVersion` and
-//! `ProductVersion`; the legal copyright is built from `CARGO_PKG_AUTHORS` and
-//! `CARGO_PKG_LICENSE`.
+//! Build script. Embeds `assets/audio/manifest.toml`, the `.mid` files it lists, and every
+//! sound style's `style.toml` under `assets/audio/` into `OUT_DIR/audio_assets.rs`, and embeds the
+//! application icon and version information on Windows. Also exports `OXYSOL_VERSION`.
 
-use std::collections::HashSet;
+use std::collections::BTreeSet;
 use std::env;
 use std::fs;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::process::ExitCode;
 
-use midly::{Format, Smf, Timing};
 use toml::Value;
 
 #[path = "xtask/src/version_scheme.rs"]
@@ -26,20 +20,10 @@ mod version_scheme;
 
 const ICON_PATH: &str = "assets/icon/generated/oxysol.ico";
 const AUDIO_DIR: &str = "assets/audio";
-const AUDIO_TABLE: &str = "audio_styles.rs";
-const MANIFEST: &str = "style.toml";
-const MUSIC_MANIFEST: &str = "music.toml";
-const MUSIC_DIR: &str = "music";
-const WIN_DIR: &str = "win";
-const WIN_PLACEHOLDER: &str = "fireworks_1.mid";
-const SHARED_DIRS: [&str; 2] = [MUSIC_DIR, WIN_DIR];
-const GENRES: [&str; 5] = ["jazz", "pop", "electro", "calm", "retro"];
-
-struct CatalogPiece<'a> {
-    id: &'a str,
-    file: &'a str,
-    genre: &'a str,
-}
+const AUDIO_TABLE: &str = "audio_assets.rs";
+const AUDIO_MANIFEST: &str = "manifest.toml";
+const STYLE_MANIFEST: &str = "style.toml";
+const SHARED_DIRS: [&str; 2] = ["music", "win"];
 
 fn main() -> ExitCode {
     println!("cargo:rerun-if-changed=build.rs");
@@ -81,191 +65,132 @@ fn embed_audio_assets() -> io::Result<()> {
     println!("cargo:rerun-if-changed={AUDIO_DIR}");
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").map_err(io::Error::other)?);
     let audio_dir = manifest_dir.join(AUDIO_DIR);
-    let mut table = String::from("pub static EMBEDDED_STYLES: &[EmbeddedStyle] = &[\n");
-    for dir in style_dirs(&audio_dir)? {
-        if let Some(entry) = style_entry(&dir)? {
-            table.push_str(&entry);
-        }
-    }
-    table.push_str("];\n\n");
-    table.push_str(&embed_music_catalog(&audio_dir)?);
-    table.push('\n');
-    table.push_str(&embed_win_sounds(&audio_dir)?);
-    let out_dir = PathBuf::from(env::var("OUT_DIR").map_err(io::Error::other)?);
-    fs::write(out_dir.join(AUDIO_TABLE), table)
-}
-
-fn embed_win_sounds(audio_dir: &Path) -> io::Result<String> {
-    let win_dir = audio_dir.join(WIN_DIR);
-    println!("cargo:rerun-if-changed={}", win_dir.display());
-    let files = midi_files(&win_dir)?;
-    validate_win_sounds(&files).map_err(io::Error::other)?;
-    let mut out = String::from("pub static EMBEDDED_WIN_FILES: &[EmbeddedFile] = &[\n");
-    for (name, path) in files {
-        println!("cargo:rerun-if-changed={}", path.display());
-        let location = path.to_string_lossy().into_owned();
-        out.push_str(&format!(
-            "    EmbeddedFile {{ name: {name:?}, bytes: include_bytes!({location:?}) }},\n"
-        ));
-    }
-    out.push_str("];\n");
-    Ok(out)
-}
-
-fn validate_win_sounds(files: &[(String, PathBuf)]) -> Result<(), String> {
-    if !files.iter().any(|(name, _)| name == WIN_PLACEHOLDER) {
-        return Err(format!(
-            "assets/audio/win/ is missing placeholder `{WIN_PLACEHOLDER}`"
-        ));
-    }
-    for (name, path) in files {
-        validate_midi_file(&format!("win `{name}`"), name, path)?;
-    }
-    Ok(())
-}
-
-fn embed_music_catalog(audio_dir: &Path) -> io::Result<String> {
-    let manifest_path = audio_dir.join(MUSIC_MANIFEST);
+    let manifest_path = audio_dir.join(AUDIO_MANIFEST);
     println!("cargo:rerun-if-changed={}", manifest_path.display());
+
     let manifest_text = fs::read_to_string(&manifest_path).map_err(|error| {
         io::Error::new(
             error.kind(),
             format!("cannot read {}: {error}", manifest_path.display()),
         )
     })?;
-    let music_dir = audio_dir.join(MUSIC_DIR);
-    println!("cargo:rerun-if-changed={}", music_dir.display());
-    let files = midi_files(&music_dir)?;
-    validate_music_catalog(&manifest_text, &files).map_err(io::Error::other)?;
+    let files = listed_manifest_files(&audio_dir, &manifest_text).map_err(io::Error::other)?;
+    let styles = collect_styles(&audio_dir)?;
+
+    let mut out = String::from("use oxysol_audio::{Assets, FileAsset, StyleAsset};\n\n");
     let manifest_location = manifest_path.to_string_lossy().into_owned();
-    let mut out = format!(
-        "pub static EMBEDDED_MUSIC_MANIFEST: &str = include_str!({manifest_location:?});\n\n"
-    );
-    out.push_str("pub static EMBEDDED_MUSIC_FILES: &[EmbeddedFile] = &[\n");
-    for (name, path) in files {
-        println!("cargo:rerun-if-changed={}", path.display());
-        let location = path.to_string_lossy().into_owned();
+    out.push_str(&format!(
+        "pub static EMBEDDED_MANIFEST: &str = include_str!({manifest_location:?});\n\n"
+    ));
+
+    out.push_str("pub static EMBEDDED_STYLES: &[StyleAsset<'static>] = &[\n");
+    for (id, style_path) in styles {
+        println!("cargo:rerun-if-changed={}", style_path.display());
+        let location = style_path.to_string_lossy().into_owned();
         out.push_str(&format!(
-            "    EmbeddedFile {{ name: {name:?}, bytes: include_bytes!({location:?}) }},\n"
+            "    StyleAsset {{ id: {id:?}, toml: include_str!({location:?}) }},\n"
         ));
     }
-    out.push_str("];\n");
-    Ok(out)
+    out.push_str("];\n\n");
+
+    out.push_str("pub static EMBEDDED_FILES: &[FileAsset<'static>] = &[\n");
+    for (rel_path, full_path) in files {
+        println!("cargo:rerun-if-changed={}", full_path.display());
+        let location = full_path.to_string_lossy().into_owned();
+        out.push_str(&format!(
+            "    FileAsset {{ path: {rel_path:?}, bytes: include_bytes!({location:?}) }},\n"
+        ));
+    }
+    out.push_str("];\n\n");
+
+    out.push_str(
+        "pub const EMBEDDED_ASSETS: Assets<'static> = Assets {\n    manifest: EMBEDDED_MANIFEST,\n    styles: EMBEDDED_STYLES,\n    files: EMBEDDED_FILES,\n};\n",
+    );
+
+    let out_dir = PathBuf::from(env::var("OUT_DIR").map_err(io::Error::other)?);
+    fs::write(out_dir.join(AUDIO_TABLE), out)
 }
 
-fn validate_music_catalog(manifest_text: &str, files: &[(String, PathBuf)]) -> Result<(), String> {
+fn listed_manifest_files(
+    audio_dir: &Path,
+    manifest_text: &str,
+) -> Result<Vec<(String, PathBuf)>, String> {
     let table: toml::Table = toml::from_str(manifest_text)
-        .map_err(|error| format!("assets/audio/music.toml is invalid: {error}"))?;
-    for key in table.keys() {
-        if key != "piece" {
-            return Err(format!("music.toml has unknown field `{key}`"));
-        }
-    }
-    let Some(value) = table.get("piece") else {
-        return Ok(());
+        .map_err(|error| format!("assets/audio/{AUDIO_MANIFEST} is invalid: {error}"))?;
+    let Some(sounds) = table.get("sound") else {
+        return Ok(Vec::new());
     };
-    let Some(items) = value.as_array() else {
-        return Err("music.toml `piece` must be an array of tables".to_owned());
+    let Some(items) = sounds.as_array() else {
+        return Err(format!(
+            "assets/audio/{AUDIO_MANIFEST} `sound` must be an array of tables"
+        ));
     };
-    let mut seen_ids = HashSet::new();
+    let mut seen = BTreeSet::new();
+    let mut files = Vec::new();
     for (index, item) in items.iter().enumerate() {
-        let entry = parse_piece(index, item)?;
-        validate_piece(&entry, &mut seen_ids, files)?;
-    }
-    Ok(())
-}
-
-fn parse_piece(index: usize, value: &Value) -> Result<CatalogPiece<'_>, String> {
-    let Some(table) = value.as_table() else {
-        return Err(format!("music.toml piece #{index} must be a table"));
-    };
-    for key in table.keys() {
-        if !matches!(key.as_str(), "id" | "file" | "genre") {
+        let (id, rel_path) = parse_sound_file(index, item)?;
+        if !is_safe_relative_path(&rel_path) {
             return Err(format!(
-                "music.toml piece #{index} has unknown field `{key}`"
+                "manifest sound `{id}` has invalid file path `{rel_path}`"
             ));
         }
+        let full_path = audio_dir.join(&rel_path);
+        if !full_path.is_file() {
+            return Err(format!(
+                "manifest sound `{id}` references missing file `assets/audio/{rel_path}`"
+            ));
+        }
+        if seen.insert(rel_path.clone()) {
+            files.push((rel_path, full_path));
+        }
     }
-    let id = required_str(table, index, "id")?;
-    let file = required_str(table, index, "file")?;
-    let genre = required_str(table, index, "genre")?;
-    Ok(CatalogPiece { id, file, genre })
+    Ok(files)
 }
 
-fn required_str<'a>(table: &'a toml::Table, index: usize, key: &str) -> Result<&'a str, String> {
-    let Some(value) = table.get(key) else {
-        return Err(format!("music.toml piece #{index} is missing `{key}`"));
-    };
-    value
-        .as_str()
-        .ok_or_else(|| format!("music.toml piece #{index} `{key}` must be a string"))
-}
-
-fn validate_piece(
-    entry: &CatalogPiece<'_>,
-    seen_ids: &mut HashSet<String>,
-    files: &[(String, PathBuf)],
-) -> Result<(), String> {
-    let id = entry.id.trim();
-    if id.is_empty() {
-        return Err("music.toml has a piece with an empty id".to_owned());
-    }
-    if !seen_ids.insert(id.to_owned()) {
-        return Err(format!("music.toml has duplicate piece id `{id}`"));
-    }
-    if !GENRES.contains(&entry.genre) {
+fn parse_sound_file(index: usize, value: &Value) -> Result<(String, String), String> {
+    let Some(table) = value.as_table() else {
         return Err(format!(
-            "music.toml piece `{id}` has unknown genre `{}`",
-            entry.genre
-        ));
-    }
-    validate_midi_entry(id, entry.file, files)
-}
-
-fn validate_midi_entry(id: &str, file: &str, files: &[(String, PathBuf)]) -> Result<(), String> {
-    if file.trim().is_empty() || !is_plain_file_name(file) || !is_midi_file(file) {
-        return Err(format!(
-            "music.toml piece `{id}` has invalid MIDI file `{file}`"
-        ));
-    }
-    let Some((_, path)) = files.iter().find(|(name, _)| name == file) else {
-        return Err(format!(
-            "music.toml piece `{id}` references missing MIDI file `{file}`"
+            "assets/audio/{AUDIO_MANIFEST} sound #{index} must be a table"
         ));
     };
-    validate_midi_file(&format!("music.toml piece `{id}`"), file, path)
-}
-
-fn validate_midi_file(context: &str, file: &str, path: &Path) -> Result<(), String> {
-    let bytes =
-        fs::read(path).map_err(|error| format!("{context} cannot read file `{file}`: {error}"))?;
-    let smf = Smf::parse(&bytes)
-        .map_err(|error| format!("{context} file `{file}` is not a valid MIDI file: {error}"))?;
-    if smf.header.format == Format::Sequential {
+    let id = table
+        .get("id")
+        .and_then(Value::as_str)
+        .unwrap_or("<unknown>")
+        .to_owned();
+    let Some(file_value) = table.get("file") else {
         return Err(format!(
-            "{context} file `{file}` uses unsupported format 2 MIDI"
+            "assets/audio/{AUDIO_MANIFEST} sound `{id}` is missing `file`"
+        ));
+    };
+    let Some(file) = file_value.as_str() else {
+        return Err(format!(
+            "assets/audio/{AUDIO_MANIFEST} sound `{id}` `file` must be a string"
+        ));
+    };
+    if file.trim().is_empty() {
+        return Err(format!(
+            "assets/audio/{AUDIO_MANIFEST} sound `{id}` has an empty `file`"
         ));
     }
-    match smf.header.timing {
-        Timing::Metrical(ticks) if ticks.as_int() > 0 => Ok(()),
-        Timing::Metrical(_) => Err(format!(
-            "{context} file `{file}` declares zero ticks per beat"
-        )),
-        Timing::Timecode(..) => Err(format!(
-            "{context} file `{file}` uses unsupported SMPTE timing"
-        )),
+    Ok((id, file.to_owned()))
+}
+
+fn is_safe_relative_path(path: &str) -> bool {
+    let mut has_component = false;
+    for component in Path::new(path).components() {
+        match component {
+            Component::Normal(_) => has_component = true,
+            Component::CurDir
+            | Component::ParentDir
+            | Component::RootDir
+            | Component::Prefix(_) => return false,
+        }
     }
+    has_component
 }
 
-fn is_plain_file_name(file: &str) -> bool {
-    let mut components = Path::new(file).components();
-    matches!(
-        (components.next(), components.next()),
-        (Some(Component::Normal(_)), None)
-    )
-}
-
-fn style_dirs(audio_dir: &Path) -> io::Result<Vec<PathBuf>> {
+fn collect_styles(audio_dir: &Path) -> io::Result<Vec<(String, PathBuf)>> {
     if !audio_dir.is_dir() {
         return Ok(Vec::new());
     }
@@ -278,69 +203,22 @@ fn style_dirs(audio_dir: &Path) -> io::Result<Vec<PathBuf>> {
         }
     }
     dirs.sort();
-    Ok(dirs)
-}
-
-fn style_entry(dir: &Path) -> io::Result<Option<String>> {
-    let Some(folder) = dir.file_name() else {
-        return Ok(None);
-    };
-    let id = folder.to_string_lossy().into_owned();
-    let files = sound_files(dir)?;
-    if !files.iter().any(|(name, _)| name == MANIFEST) {
-        println!("cargo:warning=assets/audio/{id} has no {MANIFEST} and is not a sound style");
-        return Ok(None);
-    }
-    let mut entry = format!("    EmbeddedStyle {{\n        id: {id:?},\n        files: &[\n");
-    for (name, path) in files {
-        let location = path.to_string_lossy().into_owned();
-        entry.push_str(&format!(
-            "            EmbeddedFile {{ name: {name:?}, bytes: include_bytes!({location:?}) }},\n"
-        ));
-    }
-    entry.push_str("        ],\n    },\n");
-    Ok(Some(entry))
-}
-
-fn sound_files(dir: &Path) -> io::Result<Vec<(String, PathBuf)>> {
-    let mut files = Vec::new();
-    for entry in fs::read_dir(dir)? {
-        let entry = entry?;
-        let name = entry.file_name().to_string_lossy().into_owned();
-        let path = entry.path();
-        if is_sound_file(&name) && path.is_file() {
-            files.push((name, path));
+    let mut styles = Vec::new();
+    for dir in dirs {
+        let Some(folder) = dir.file_name() else {
+            continue;
+        };
+        let id = folder.to_string_lossy().into_owned();
+        let manifest = dir.join(STYLE_MANIFEST);
+        if manifest.is_file() {
+            styles.push((id, manifest));
+        } else {
+            println!(
+                "cargo:warning=assets/audio/{id} has no {STYLE_MANIFEST} and is not a sound style"
+            );
         }
     }
-    files.sort();
-    Ok(files)
-}
-
-fn midi_files(dir: &Path) -> io::Result<Vec<(String, PathBuf)>> {
-    if !dir.is_dir() {
-        return Ok(Vec::new());
-    }
-    let mut files = Vec::new();
-    for entry in fs::read_dir(dir)? {
-        let entry = entry?;
-        let name = entry.file_name().to_string_lossy().into_owned();
-        let path = entry.path();
-        if is_midi_file(&name) && path.is_file() {
-            files.push((name, path));
-        }
-    }
-    files.sort();
-    Ok(files)
-}
-
-fn is_sound_file(name: &str) -> bool {
-    name == MANIFEST || is_midi_file(name)
-}
-
-fn is_midi_file(name: &str) -> bool {
-    Path::new(name)
-        .extension()
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("mid"))
+    Ok(styles)
 }
 
 #[cfg(windows)]

@@ -1,13 +1,17 @@
-use oxysol_music::role::Role;
+use std::sync::Arc;
+
+use oxysol_audio::{Command, Engine, Library};
 use oxysol_tui::CelebrationId;
-use oxysol_tui::audio::AudioOptions;
+use oxysol_tui::audio::{AudioOptions, MusicGenre, MusicGenres, MusicPlace};
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
-use oxysol_tui::{AudioSettings, SoundCue};
+use oxysol_tui::{AudioSettings, SoundCue, StyleInfo};
 
 use super::*;
 
 mod pinned;
 
+const RATE: u32 = 44_100;
+const SECOND: usize = RATE as usize;
 const REMOTE: TerminalCaps = TerminalCaps {
     color: ColorDepth::Ansi16,
     unicode: false,
@@ -23,6 +27,36 @@ fn settings() -> AudioSettings {
     }
 }
 
+fn peak(samples: &[f32]) -> f32 {
+    samples
+        .iter()
+        .fold(0.0_f32, |acc, sample| acc.max(sample.abs()))
+}
+
+fn rms(samples: &[f32]) -> f32 {
+    if samples.is_empty() {
+        return 0.0;
+    }
+    let sum: f32 = samples.iter().map(|s| s * s).sum();
+    (sum / samples.len() as f32).sqrt()
+}
+
+fn render_engine(engine: &mut Engine, samples: usize) -> Vec<f32> {
+    let mut out = vec![0.0; samples];
+    engine.fill(&mut out);
+    out
+}
+
+fn configured_engine(lib: &Arc<Library>, style: &str, audio: AudioOptions, seed: u64) -> Engine {
+    let mut engine = Engine::new(Arc::clone(lib), seed);
+    let mix = lib.mix(&to_runner_settings(&AudioSettings {
+        style: style.to_owned(),
+        audio,
+    }));
+    engine.apply(Command::Configure(mix));
+    engine
+}
+
 #[test]
 fn a_remote_session_is_silent_and_says_so() {
     let mut audio = create(&REMOTE);
@@ -35,7 +69,34 @@ fn a_remote_session_is_silent_and_says_so() {
 #[cfg(feature = "audio")]
 #[test]
 fn a_failing_device_is_silent_and_reports_no_device() {
-    let mut audio = device_or_silence_with_seed(Err(output::OutputError::NoDevice), 42);
+    use oxysol_audio::PlayerError;
+    use oxysol_audio::player::device::{
+        AudioOpener, AudioStream, ErrorCallback, RenderCallback, StreamOpError,
+    };
+
+    struct DummyStream;
+    impl AudioStream for DummyStream {
+        fn play(&self) -> Result<(), StreamOpError> {
+            Ok(())
+        }
+        fn pause(&self) -> Result<(), StreamOpError> {
+            Ok(())
+        }
+    }
+
+    struct FailingOpener;
+    impl AudioOpener for FailingOpener {
+        type Stream = DummyStream;
+        fn open(
+            &mut self,
+            _prepare: &mut dyn FnMut(u32) -> Result<RenderCallback, PlayerError>,
+            _on_error: ErrorCallback,
+        ) -> Result<(u32, Self::Stream), PlayerError> {
+            Err(PlayerError::NoDevice)
+        }
+    }
+
+    let mut audio = with_opener(FailingOpener, 42);
     audio.set_in_game(true);
     audio.configure(&settings());
     audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
@@ -43,7 +104,6 @@ fn a_failing_device_is_silent_and_reports_no_device() {
     assert!(!audio.available());
 }
 
-#[cfg(feature = "audio")]
 #[test]
 fn the_device_reasons_are_checked_in_order() {
     assert_eq!(device_status(false, false), AudioStatus::NoDevice);
@@ -52,151 +112,183 @@ fn the_device_reasons_are_checked_in_order() {
     assert_eq!(device_status(true, true), AudioStatus::Ready);
 }
 
-#[cfg(feature = "audio")]
-fn music_on_options() -> AudioOptions {
-    let mut options = AudioOptions {
-        master: 100,
-        music_place: oxysol_tui::audio::MusicPlace::Everywhere,
-        ..AudioOptions::default()
-    };
-    options.music.enabled = true;
-    options
+#[test]
+fn the_style_list_offers_default_and_retro_with_their_names() {
+    let styles = style_list();
+    let ids: Vec<&str> = styles.iter().map(|s| s.id.as_str()).collect();
+    assert_eq!(ids, vec!["default", "retro"]);
+    assert!(styles.contains(&StyleInfo {
+        id: "default".to_owned(),
+        name: "Default".to_owned(),
+    }));
+    assert!(styles.contains(&StyleInfo {
+        id: "retro".to_owned(),
+        name: "Retro".to_owned(),
+    }));
 }
 
-#[cfg(feature = "audio")]
-fn three_piece_catalog() -> MusicCatalog {
-    use test_support::{Item, RATE, smf_bytes};
-
-    let note = |pitch| {
-        smf_bytes(&[
-            (0, Item::Program(test_support::LEAD_PROGRAM)),
-            (0, Item::On(pitch)),
-            (480, Item::Off(pitch)),
-            (0, Item::End),
-        ])
-    };
-    let manifest = concat!(
-        "[[piece]]\nid = \"p_calm\"\nfile = \"c.mid\"\ngenre = \"calm\"\n",
-        "[[piece]]\nid = \"p_jazz\"\nfile = \"j.mid\"\ngenre = \"jazz\"\n",
-        "[[piece]]\nid = \"p_retro\"\nfile = \"r.mid\"\ngenre = \"retro\"\n",
+#[test]
+fn a_style_without_a_name_is_listed_by_its_id() {
+    assert_eq!(assets::style_info("custom", Some("")).name, "custom");
+    assert_eq!(
+        assets::style_info("custom", Some("name = \"Own\"\n")).name,
+        "Own"
     );
-    let files = std::collections::HashMap::from([
-        ("c.mid", note(48)),
-        ("j.mid", note(55)),
-        ("r.mid", note(62)),
-    ]);
-    MusicCatalog::build(manifest, |name| files.get(name).map(Vec::as_slice), RATE)
-        .expect("test catalog builds")
+    assert_eq!(assets::style_info("custom", None).name, "custom");
+    assert_eq!(
+        assets::style_info("custom", Some("name = [")).name,
+        "custom"
+    );
 }
 
-#[cfg(feature = "audio")]
-fn advance_one_piece(mixer: &mut Mixer) -> String {
-    let mut block = [0.0f32; mixer::BLOCK_FRAMES];
-    let initial = mixer
-        .current_piece_id()
-        .expect("piece is playing")
-        .to_owned();
-    while mixer.current_piece_id() == Some(initial.as_str()) {
-        mixer.fill(&mut block);
+#[test]
+fn every_embedded_style_loads_at_the_output_rate() {
+    let lib = Library::load(assets::embedded(), RATE).expect("embedded assets load");
+    assert!(lib.has_style("default"));
+    assert!(lib.has_style("retro"));
+}
+
+#[test]
+fn every_sound_cue_resolves_in_every_style() {
+    let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
+    let mut all_cues = vec![
+        SoundCue::CardPick,
+        SoundCue::CardPlace,
+        SoundCue::CardFlip,
+        SoundCue::StockDeal,
+        SoundCue::Illegal,
+        SoundCue::Undo,
+        SoundCue::Hint,
+        SoundCue::MenuMove,
+        SoundCue::MenuSelect,
+    ];
+    for id in CelebrationId::ALL {
+        all_cues.push(SoundCue::Celebration(id));
     }
-    mixer
-        .current_piece_id()
-        .expect("next piece started")
-        .to_owned()
+
+    for style in style_list() {
+        assert!(lib.has_style(&style.id));
+        let mut opts = settings();
+        opts.style = style.id.clone();
+        opts.audio.master = 100;
+        opts.audio.music.enabled = false;
+        let mix = lib.mix(&to_runner_settings(&opts));
+
+        for &cue in &all_cues {
+            let resolved_id = cue_sound_id(cue, |name| lib.sound(name).is_some());
+            assert!(
+                lib.resolves(resolved_id, &style.id),
+                "{cue:?} -> {resolved_id} did not resolve in style {}",
+                style.id
+            );
+
+            let mut engine = Engine::new(Arc::clone(&lib), 1);
+            engine.apply(Command::Configure(mix));
+            engine.apply(Command::Play(lib.sound(resolved_id).unwrap()));
+            let out = render_engine(&mut engine, SECOND / 4);
+            assert!(
+                peak(&out) > 1e-4,
+                "{cue:?} ({resolved_id}) was silent in style {}",
+                style.id
+            );
+        }
+    }
 }
 
-#[cfg(feature = "audio")]
 #[test]
 fn failed_style_silences_all_channels_including_music() {
-    use test_support::RATE;
+    let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
+    let mut opts = settings();
+    opts.style = "no-such-style".to_owned();
+    opts.audio.master = 100;
+    opts.audio.music.enabled = true;
+    opts.audio.music_place = MusicPlace::Everywhere;
 
-    let catalog = MusicCatalog::load(RATE).expect("embedded catalog loads");
-    let mut switcher = StyleSwitcher::new(catalog, WinSounds::default(), 12_345);
-    switcher.in_game = true;
-    let initial = Mixer::new(RATE, Bank::default());
-    let loaded = load_bank("no-such-style", RATE);
-    assert!(loaded.is_none());
-    let mut mixer = switcher.prepare_mixer(loaded, RATE);
-    switcher
-        .finish_swap("no-such-style", false, &initial, &mut mixer)
-        .expect("failed swap succeeds");
-    assert_eq!(
-        device_status(true, switcher.style_ready),
-        AudioStatus::StyleFailed
-    );
+    let mut engine = configured_engine(&lib, "no-such-style", opts.audio, 12_345);
+    engine.apply(Command::Scene(lib.tag("in-game")));
+    engine.apply(Command::Play(lib.sound("card_pick").unwrap()));
+    engine.apply(Command::Play(lib.sound("fireworks_1").unwrap()));
+    assert_eq!(engine.current_music(), None);
+    assert!(!engine.is_win_playing());
 
-    let opts = music_on_options();
-    mixer.configure(&opts).expect("configure succeeds");
-    mixer.play(SoundCue::CardPick).expect("play cue");
-    mixer
-        .play(SoundCue::Celebration(CelebrationId::Fireworks1))
-        .expect("play win");
-    assert_eq!(mixer.current_piece_id(), None);
-
-    let mut out = vec![0.0f32; RATE as usize];
-    mixer.fill(&mut out);
+    let out = render_engine(&mut engine, SECOND);
     assert!(out.iter().all(|sample| *sample == 0.0));
 }
 
-#[cfg(feature = "audio")]
 #[test]
-fn style_swap_carries_rng_state_and_avoids_repeating_the_outgoing_piece() {
-    use test_support::RATE;
+fn celebration_plays_on_win_channel_with_selected_style_fallback_and_soft_shape() {
+    let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
+    let mut opts = AudioOptions {
+        master: 100,
+        ..AudioOptions::default()
+    };
+    opts.music.enabled = false;
 
-    let catalog = three_piece_catalog();
-    let opts = music_on_options();
-    let seed = 99_001;
+    let def_id = cue_sound_id(SoundCue::Celebration(CelebrationId::Fireworks1), |name| {
+        lib.sound(name).is_some()
+    });
+    let fallback_id = cue_sound_id(SoundCue::Celebration(CelebrationId::Trumpets2), |name| {
+        lib.sound(name).is_some()
+    });
+    assert_eq!(def_id, "fireworks_1");
+    assert_eq!(fallback_id, "fireworks_1");
 
-    let mut reference = Mixer::with_catalog(
-        RATE,
-        Bank::load("default", RATE).unwrap(),
-        catalog.clone(),
-        seed,
+    let mut def_eng = configured_engine(&lib, "default", opts, 1);
+    def_eng.apply(Command::Play(lib.sound(def_id).unwrap()));
+    let default_out = render_engine(&mut def_eng, 4 * SECOND);
+
+    let mut ret_eng = configured_engine(&lib, "retro", opts, 1);
+    ret_eng.apply(Command::Play(lib.sound(fallback_id).unwrap()));
+    let retro_out = render_engine(&mut ret_eng, 4 * SECOND);
+
+    assert!(peak(&default_out) > 0.01 && peak(&retro_out) > 0.01 && default_out != retro_out);
+
+    let half = SECOND / 2;
+    let start_rms = rms(&default_out[..half]);
+    let mid_rms = rms(&default_out[SECOND..2 * SECOND]);
+    let end_rms = rms(&default_out[3 * SECOND..3 * SECOND + half]);
+    assert!(start_rms < mid_rms && end_rms < mid_rms);
+
+    let mut disabled = opts;
+    disabled.win.enabled = false;
+    let mut silent_eng = configured_engine(&lib, "default", disabled, 1);
+    silent_eng.apply(Command::Play(lib.sound("fireworks_1").unwrap()));
+    assert!(
+        render_engine(&mut silent_eng, SECOND)
+            .iter()
+            .all(|s| *s == 0.0)
     );
-    reference.configure(&opts).unwrap();
-    let mut expected = vec![reference.current_piece_id().unwrap().to_owned()];
-    for _ in 0..4 {
-        expected.push(advance_one_piece(&mut reference));
-    }
+}
 
-    let mut switcher = StyleSwitcher::new(catalog, WinSounds::default(), seed);
-    let placeholder = Mixer::new(RATE, Bank::default());
-    let default_bank = load_bank("default", RATE);
-    let mut first = switcher.prepare_mixer(default_bank, RATE);
-    switcher
-        .finish_swap("default", true, &placeholder, &mut first)
-        .unwrap();
-    first.configure(&opts).unwrap();
-    let p0 = first.current_piece_id().unwrap().to_owned();
-    let p1 = advance_one_piece(&mut first);
+#[test]
+fn settings_translation_maps_channels_genres_and_place() {
+    let mut genres = MusicGenres::NONE;
+    genres.set(MusicGenre::Jazz, true);
+    let runner = to_runner_settings(&AudioSettings {
+        style: "retro".to_owned(),
+        audio: AudioOptions {
+            enabled: false,
+            master: 80,
+            genres,
+            ..AudioOptions::default()
+        },
+    });
+    assert_eq!(runner.master, 0);
+    assert_eq!(runner.style, "retro");
+    assert!(runner.fades_on_win);
+    assert!(runner.rules["jazz"].on);
+    assert!(!runner.rules["calm"].on);
 
-    let retro_bank = load_bank("retro", RATE);
-    let mut second = switcher.prepare_mixer(retro_bank, RATE);
-    switcher
-        .finish_swap("retro", true, &first, &mut second)
-        .unwrap();
-    second.configure(&opts).unwrap();
-    let p2 = second.current_piece_id().unwrap().to_owned();
-    let p3 = advance_one_piece(&mut second);
-
-    let mut failed = switcher.prepare_mixer(None, RATE);
-    switcher
-        .finish_swap("broken", false, &second, &mut failed)
-        .unwrap();
-    failed.configure(&opts).unwrap();
-    assert_eq!(failed.current_piece_id(), None);
-
-    let default_again = load_bank("default", RATE);
-    let mut third = switcher.prepare_mixer(default_again, RATE);
-    switcher
-        .finish_swap("default", true, &failed, &mut third)
-        .unwrap();
-    third.configure(&opts).unwrap();
-    let p4 = third.current_piece_id().unwrap().to_owned();
-
-    assert_ne!(p2, p1);
-    assert_ne!(p4, p3);
-    assert_eq!(vec![p0, p1, p2, p3, p4], expected);
+    assert_eq!(desired_scene(false, MusicPlace::InGameOnly), None);
+    assert_eq!(desired_scene(true, MusicPlace::InGameOnly), Some("in-game"));
+    assert_eq!(
+        desired_scene(false, MusicPlace::Everywhere),
+        Some("in-game")
+    );
+    assert_eq!(channel_tag(AudioChannel::Music), "music");
+    assert_eq!(channel_tag(AudioChannel::Game), "board");
+    assert_eq!(channel_tag(AudioChannel::Win), "win");
+    assert_eq!(channel_tag(AudioChannel::Menu), "interface");
 }
 
 #[cfg(not(feature = "audio"))]
@@ -217,49 +309,4 @@ fn without_the_feature_sound_is_not_built() {
 #[test]
 fn remote_is_reported_before_not_built() {
     assert_eq!(create(&REMOTE).status(), AudioStatus::RemoteSession);
-}
-
-const ALL_CUES: [SoundCue; 9] = [
-    SoundCue::CardPick,
-    SoundCue::CardPlace,
-    SoundCue::CardFlip,
-    SoundCue::StockDeal,
-    SoundCue::Illegal,
-    SoundCue::Undo,
-    SoundCue::Hint,
-    SoundCue::MenuMove,
-    SoundCue::MenuSelect,
-];
-
-/// The proof that the shipped cues are unchanged by the noise and filter work, in three steps
-/// that hold on every platform: no cue role sets a `cutoff` or `sweep`, a role without a `cutoff`
-/// renders the waveform through exactly the pre-change arithmetic, and every cue and the music of
-/// both styles render deterministically through that path.
-#[test]
-fn both_shipped_styles_render_the_unchanged_path_only() {
-    use bank::{Bank, MusicCatalog};
-    use synth::render;
-    use test_support::RATE;
-
-    let catalog = MusicCatalog::load(RATE).unwrap();
-    for style in ["default", "retro"] {
-        let bank = Bank::load(style, RATE).unwrap();
-        for role in [Role::Tick, Role::Blip, Role::Buzz, Role::Ping] {
-            let timbre = bank.kit().role(role).unwrap();
-            assert_eq!(timbre.cutoff, None, "style {style}, role {role:?}");
-            assert_eq!(timbre.sweep, 0.0, "style {style}, role {role:?}");
-        }
-        let kit = bank.kit().clone();
-        for cue in ALL_CUES {
-            let sequence = bank.cue(cue).unwrap();
-            let first = render(sequence.clone(), kit.clone());
-            let second = render(sequence, kit.clone());
-            assert_eq!(first, second, "style {style}, cue {cue:?}");
-        }
-        for piece in catalog.pieces() {
-            let first = render(piece.sequence.clone(), kit.clone());
-            let second = render(piece.sequence.clone(), kit.clone());
-            assert_eq!(first, second, "style {style}, music {}", piece.id);
-        }
-    }
 }

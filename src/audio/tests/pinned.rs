@@ -1,10 +1,13 @@
+#[path = "kits.rs"]
+mod kits;
+
+use kits::{assert_kit_matches_spec, expected_hits, expected_roles};
 use midly::{MidiMessage, TrackEventKind};
-use oxysol_music::timbre::{Timbre, Waveform};
-use oxysol_music::{Hit, Kit, Role};
+use oxysol_audio::Style;
+use oxysol_music::Role;
 use oxysol_tui::SoundCue;
 
-use crate::audio::bank::Bank;
-use crate::audio::test_support::RATE;
+use crate::audio::assets;
 
 const CUE_VELOCITY: u8 = 96;
 
@@ -154,11 +157,17 @@ static RETRO_CUES: &[PinnedCue] = &[
 
 #[test]
 fn pinned_cue_notes_and_timbres_match_spec() {
+    let embedded = assets::embedded();
     for style in ["default", "retro"] {
-        let bank = Bank::load(style, RATE).expect("the shipped style loads");
+        let style_asset = embedded
+            .styles
+            .iter()
+            .find(|s| s.id == style)
+            .expect("embedded style exists");
+        let parsed = Style::parse(style_asset.toml).expect("the shipped style parses");
         assert_kit_matches_spec(
             style,
-            bank.kit(),
+            &parsed.kit,
             expected_roles(style),
             expected_hits(style),
         );
@@ -217,230 +226,4 @@ fn expected_events(pinned: &PinnedCue) -> Vec<(u8, u8, u8, u32, u32)> {
         .iter()
         .map(|&(key, start, length)| (program, key, CUE_VELOCITY, start, length))
         .collect()
-}
-
-const fn timbre(
-    waveform: Waveform,
-    cutoff: Option<f32>,
-    attack: f32,
-    decay: f32,
-    sustain: f32,
-    release: f32,
-    gain: f32,
-) -> Timbre {
-    Timbre {
-        waveform,
-        cutoff,
-        attack,
-        decay,
-        sustain,
-        release,
-        gain,
-        sweep: 0.0,
-        sweep_time: 0.0,
-    }
-}
-
-fn expected_roles(style: &str) -> &'static [(Role, Timbre)] {
-    match style {
-        "default" => &DEFAULT_ROLES,
-        _ => &RETRO_ROLES,
-    }
-}
-
-fn expected_hits(style: &str) -> &'static [(Hit, Timbre)] {
-    match style {
-        "default" => &DEFAULT_HITS,
-        _ => &RETRO_HITS,
-    }
-}
-
-static DEFAULT_ROLES: [(Role, Timbre); 12] = [
-    (
-        Role::Lead,
-        timbre(Waveform::Triangle, None, 0.012, 0.15, 0.7, 0.12, 0.34),
-    ),
-    (
-        Role::Answer,
-        timbre(Waveform::Sine, None, 0.02, 0.15, 0.7, 0.15, 0.28),
-    ),
-    (
-        Role::Brass,
-        timbre(Waveform::Saw, Some(2600.0), 0.02, 0.08, 0.75, 0.10, 0.30),
-    ),
-    (
-        Role::Keys,
-        timbre(Waveform::Triangle, None, 0.004, 0.35, 0.25, 0.12, 0.20),
-    ),
-    (
-        Role::Pad,
-        timbre(Waveform::Triangle, Some(1200.0), 0.15, 0.3, 0.7, 0.5, 0.16),
-    ),
-    (
-        Role::Bass,
-        timbre(Waveform::Triangle, None, 0.006, 0.12, 0.65, 0.06, 0.46),
-    ),
-    (
-        Role::Pluck,
-        timbre(Waveform::Triangle, None, 0.002, 0.20, 0.0, 0.10, 0.30),
-    ),
-    (
-        Role::Bell,
-        timbre(Waveform::Sine, None, 0.001, 0.60, 0.0, 0.30, 0.26),
-    ),
-    (
-        Role::Tick,
-        timbre(Waveform::Triangle, None, 0.008, 0.18, 0.15, 0.12, 0.28),
-    ),
-    (
-        Role::Blip,
-        timbre(Waveform::Sine, None, 0.005, 0.15, 0.1, 0.15, 0.30),
-    ),
-    (
-        Role::Buzz,
-        timbre(Waveform::Triangle, None, 0.010, 0.20, 0.1, 0.15, 0.25),
-    ),
-    (
-        Role::Ping,
-        timbre(Waveform::Sine, None, 0.005, 0.15, 0.1, 0.15, 0.30),
-    ),
-];
-
-static DEFAULT_HITS: [(Hit, Timbre); 7] = [
-    (
-        Hit::Kick,
-        timbre(Waveform::Sine, None, 0.001, 0.14, 0.0, 0.04, 0.70),
-    ),
-    (
-        Hit::Snare,
-        timbre(Waveform::Noise, Some(5000.0), 0.001, 0.11, 0.0, 0.04, 0.30),
-    ),
-    (
-        Hit::Tom,
-        timbre(Waveform::Sine, None, 0.001, 0.22, 0.0, 0.05, 0.50),
-    ),
-    (
-        Hit::Hat,
-        timbre(
-            Waveform::Noise,
-            Some(12000.0),
-            0.001,
-            0.035,
-            0.0,
-            0.02,
-            0.10,
-        ),
-    ),
-    (
-        Hit::Cymbal,
-        timbre(Waveform::Noise, Some(9000.0), 0.001, 0.80, 0.0, 0.30, 0.16),
-    ),
-    (
-        Hit::Rocket,
-        timbre(Waveform::Sine, None, 0.05, 0.4, 0.3, 0.15, 0.14),
-    ),
-    (
-        Hit::Burst,
-        timbre(Waveform::Noise, Some(1800.0), 0.002, 0.60, 0.0, 0.30, 0.34),
-    ),
-];
-
-static RETRO_ROLES: [(Role, Timbre); 12] = [
-    (
-        Role::Lead,
-        timbre(Waveform::Square, None, 0.004, 0.05, 0.6, 0.04, 0.17),
-    ),
-    (
-        Role::Answer,
-        timbre(Waveform::Square, None, 0.006, 0.05, 0.5, 0.05, 0.13),
-    ),
-    (
-        Role::Brass,
-        timbre(Waveform::Square, None, 0.004, 0.10, 0.7, 0.05, 0.17),
-    ),
-    (
-        Role::Keys,
-        timbre(Waveform::Square, None, 0.002, 0.10, 0.2, 0.04, 0.10),
-    ),
-    (
-        Role::Pad,
-        timbre(Waveform::Triangle, None, 0.03, 0.1, 0.7, 0.15, 0.15),
-    ),
-    (
-        Role::Bass,
-        timbre(Waveform::Triangle, None, 0.002, 0.05, 0.8, 0.03, 0.46),
-    ),
-    (
-        Role::Pluck,
-        timbre(Waveform::Square, None, 0.001, 0.08, 0.0, 0.04, 0.16),
-    ),
-    (
-        Role::Bell,
-        timbre(Waveform::Triangle, None, 0.001, 0.30, 0.0, 0.10, 0.28),
-    ),
-    (
-        Role::Tick,
-        timbre(Waveform::Square, None, 0.001, 0.02, 0.1, 0.01, 0.25),
-    ),
-    (
-        Role::Blip,
-        timbre(Waveform::Square, None, 0.002, 0.04, 0.5, 0.02, 0.30),
-    ),
-    (
-        Role::Buzz,
-        timbre(Waveform::Square, None, 0.003, 0.08, 0.6, 0.04, 0.32),
-    ),
-    (
-        Role::Ping,
-        timbre(Waveform::Triangle, None, 0.002, 0.06, 0.4, 0.05, 0.35),
-    ),
-];
-
-static RETRO_HITS: [(Hit, Timbre); 7] = [
-    (
-        Hit::Kick,
-        timbre(Waveform::Triangle, None, 0.001, 0.09, 0.0, 0.02, 0.70),
-    ),
-    (
-        Hit::Snare,
-        timbre(Waveform::Noise, None, 0.001, 0.08, 0.0, 0.02, 0.22),
-    ),
-    (
-        Hit::Tom,
-        timbre(Waveform::Triangle, None, 0.001, 0.14, 0.0, 0.03, 0.55),
-    ),
-    (
-        Hit::Hat,
-        timbre(Waveform::Noise, None, 0.001, 0.02, 0.0, 0.01, 0.09),
-    ),
-    (
-        Hit::Cymbal,
-        timbre(Waveform::Noise, None, 0.001, 0.45, 0.0, 0.10, 0.13),
-    ),
-    (
-        Hit::Rocket,
-        timbre(Waveform::Square, None, 0.02, 0.2, 0.4, 0.05, 0.07),
-    ),
-    (
-        Hit::Burst,
-        timbre(Waveform::Noise, Some(3000.0), 0.001, 0.35, 0.0, 0.10, 0.30),
-    ),
-];
-
-fn assert_kit_matches_spec(
-    style: &str,
-    kit: &Kit,
-    roles: &[(Role, Timbre)],
-    hits: &[(Hit, Timbre)],
-) {
-    for &(role, expected) in roles {
-        assert_eq!(
-            kit.role(role),
-            Some(expected),
-            "style {style}, role {role:?}"
-        );
-    }
-    for &(hit, expected) in hits {
-        assert_eq!(kit.hit(hit), expected, "style {style}, hit {hit:?}");
-    }
 }
