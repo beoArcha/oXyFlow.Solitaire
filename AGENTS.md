@@ -34,6 +34,9 @@ with Klondike, Spider, FreeCell and Pyramid. Do not rename the product or binary
 - File size: above 300 LOC is a warning, above 500 LOC an error. Nesting depth: 5 warning, 7 error.
 - No ordinary comments inside function bodies and no decorative separators. Allowed: `///`, `//!`,
   `// SAFETY:`. Prefer a well-named function or constant over a comment.
+- Write a `///` or `//!` only for a public API, the meaning of a constant, the reason behind a non-trivial
+  solution, or a TODO. Never one that repeats the code, such as a list of its steps or a name in other words.
+- A number or string with a meaning is a constant named after that meaning. 0, 1, log messages and test data stay literals.
 - Forbidden outside tests: `unwrap()`, `expect()`, `panic!`, `todo!`, `unimplemented!`, `dbg!`.
 - `unsafe` and `#[allow]` only with a justification (`reason = "..."`, `// SAFETY:`).
 - Never ignore a `Result`. No empty `Err` arms.
