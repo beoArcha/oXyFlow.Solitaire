@@ -29,9 +29,9 @@ with Klondike, Spider, FreeCell and Pyramid. Do not rename the product or binary
   engine state only through `Session`.
 - `src/` (package `oxysol`) wires the application: persistence, audio output, logging, panic hook, arguments.
 - Dependency direction: `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-audio` →
-  `oxysol-music`, and `oxysol-mst` → `oxysol-music`. Never the other way, neither `oxysol-core`
-  nor `oxysol-tui` depends on `oxysol-music` or `oxysol-audio`, and `oxysol` never depends on
-  `oxysol-mst`.
+  `oxysol-music`, `oxysol-mst` → `oxysol-music`, and `xtask` → `oxysol-audio` (without feature
+  `device`). Never the other way, neither `oxysol-core` nor `oxysol-tui` depends on `oxysol-music`
+  or `oxysol-audio`, and `oxysol` never depends on `oxysol-mst`.
 
 ## Code rules
 

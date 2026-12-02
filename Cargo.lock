@@ -3040,8 +3040,10 @@ name = "xtask"
 version = "0.6.0"
 dependencies = [
  "midly",
+ "oxysol-audio",
  "oxysol-core",
  "oxysol-mst",
+ "oxysol-music",
  "oxysol-tui",
  "proc-macro2",
  "ra-ap-rustc_lexer",

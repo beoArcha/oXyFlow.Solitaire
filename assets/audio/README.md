@@ -19,8 +19,9 @@ cargo xtask mst build
 
 `cargo xtask mst check` verifies the formatting, the rules, the compiled bytes, the SHA-512 hashes in
 `assets/audio/manifest.toml` and that no `.mid` is orphaned, without writing anything. `cargo xtask mst fmt`
-rewrites the sheets and `--check` only reports them. The grammar, the meaning of every item, the MIDI output and
-the formatter and checker rules are in [`docs/tech/mst.md`](../../docs/tech/mst.md).
+rewrites the sheets and `--check` only reports them. The grammar, the meaning of every item, the MIDI output,
+the formatter and checker rules, and the authoring guide (`mst render` and balance checks) are in
+[`docs/tech/mst.md`](../../docs/tech/mst.md).
 
 ## `style.toml` Schema
 

@@ -184,3 +184,27 @@ assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4
 
 - Only the twelve tags listed in the table are valid in `tags` (since `kind` is added automatically outside the sheet); duplicate tags are rejected.
 - `main-menu` music sheets forbid genre tags; `win` sheets forbid any further tags; `effect` sheets allow zero or one of `move`, `notice`.
+
+## Author guide
+
+1. **Write** the `.mst` file under `assets/audio/music/`, `assets/audio/win/`, or `assets/audio/<style>/` (using `title`, `description` for `music` and `win`, `kind`, `tags`, `tempo`, `time`, `parts`, and `order`).
+2. **Format** with `cargo xtask mst fmt` (CI checks formatting with `--check`).
+3. **Check** rules, formatting, and unique descriptions with `cargo xtask mst check`.
+4. **Build** `.mid` files and `assets/audio/manifest.toml` with `cargo xtask mst build`.
+5. **Render** WAV previews with `cargo xtask mst render <file.mst> [--style <id>]`. Without `--style` it renders every sound style to 16-bit 44100 Hz mono PCM WAVs under `target/audio/` using the engine's `0.5` music gain and soft limiter (`tanh`).
+
+### Reading the numbers
+
+Each file and section prints:
+
+- `start` and `length` in seconds.
+- `most voices`: peak simultaneous active voices (limit **32**).
+- `peak before limiter`: maximum linear amplitude before the synth's `tanh` limiter (limit **1.0**).
+- `loudness`: RMS level of the rendered WAV signal (after the engine's music gain and soft limiter) in **dBFS** (`20 * log10(rms)`). When rendering multiple styles, `style loudness spread` is the difference between the loudest and quietest style (limit **4.0 dB**).
+
+### When a limit fails
+
+- **Too many voices (> 32):** shorten note durations or overlapping phrases, trim chord voicings or doubled parts, or reduce fast runs with long-release roles such as `pad` or `bell`.
+- **Too loud (peak before limiter > 1.0):** lower dynamic marks (`mf`, `mp`, `p`) or explicit `@<vel>`, thin dense simultaneous hits/chords, or stagger accents across beats.
+- **Styles too far apart (> 4.0 dB):** inspect per-section loudness in both styles to see which role dominates (for example `square` vs `triangle`/`sine` or a low-pass `cutoff` in one style), then balance the arrangement across roles or adjust section velocities.
+- **A tail that does not end:** end the sheet with a rest (`R:<length>`) or soft release so active voices decay to silence cleanly before the tail limit.

@@ -25,10 +25,10 @@ const ALL_FILE_NAMES: [&str; 4] = [
 ];
 const ALL_PREFIXES: [&str; 4] = [".cargo/", ".github/", "locales/", "assets/"];
 const DEPENDENTS: [(&str, &[&str]); 7] = [
-    (AUDIO, &[ROOT]),
+    (AUDIO, &[ROOT, XTASK]),
     (CORE, &[TUI, ROOT]),
     (MST, &[]),
-    (MUSIC, &[AUDIO, ROOT]),
+    (MUSIC, &[AUDIO, ROOT, XTASK]),
     (TUI, &[ROOT]),
     (ROOT, &[]),
     (XTASK, &[]),
@@ -208,18 +208,18 @@ mod tests {
     }
 
     #[test]
-    fn audio_source_selects_audio_and_root() {
+    fn audio_source_selects_audio_root_and_xtask() {
         assert_eq!(
             select(["crates/audio/src/engine.rs"]),
-            packages(&[AUDIO, ROOT])
+            packages(&[AUDIO, ROOT, XTASK])
         );
     }
 
     #[test]
-    fn music_source_selects_music_audio_and_root() {
+    fn music_source_selects_music_audio_root_and_xtask() {
         assert_eq!(
             select(["crates/music/src/synth.rs"]),
-            packages(&[AUDIO, MUSIC, ROOT])
+            packages(&[AUDIO, MUSIC, ROOT, XTASK])
         );
     }
 

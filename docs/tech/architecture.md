@@ -13,13 +13,14 @@ Any contract change lands in this file in the same PR. Rationale: `decisions.md`
 | `oxysol-audio` | `crates/audio` | manifest and style loading into `Library`, tag `Settings`/`Rule` to `Mix`, playlist, scenes, win pause, real-time `Engine`, `Player` (`cpal` under feature `device`) | `oxysol-music`, `serde`, `toml`, `thiserror`, `tracing`, optional `cpal` (feature `device`) |
 | `oxysol-tui` | `crates/tui` | rendering, layout, input, themes, localization, screens, accessibility, the search for winnable deals (state only; the solving runs behind the `Solver` trait) | `oxysol-core`, `ratatui` (Crossterm via `ratatui::crossterm`), `serde`, `toml`, `thiserror`, `tracing` |
 | `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio asset embedding and TUI-to-audio adapter, clipboard, logging, panic hook | `oxysol-core`, `oxysol-audio`, `oxysol-tui`, `rusqlite` (`bundled`), `serde_json`, `directories`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror` (`oxysol-music` in dev dependencies) |
-| `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `mst`, `version` | `oxysol-mst`, `midly`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer` |
+| `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `mst`, `version` | `oxysol-audio` (without `device`), `oxysol-mst`, `oxysol-music`, `midly`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer` |
 
 `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-audio` → `oxysol-music`,
-`oxysol-mst` → `oxysol-music` and `xtask` → `oxysol-mst` (neither `oxysol-core` nor `oxysol-tui`
-depends on `oxysol-music` or `oxysol-audio`, neither `oxysol-music` nor `oxysol-audio` depends on
-them, and `oxysol` never depends on `oxysol-mst`). The engine uses no `std::fs`, `std::io`, `std::env`,
-`std::time`, `std::net`, `std::process`, `std::thread` and no printing macros.
+`oxysol-mst` → `oxysol-music`, `xtask` → `oxysol-mst` and `xtask` → `oxysol-audio` (without feature
+`device`) (neither `oxysol-core` nor `oxysol-tui` depends on `oxysol-music` or `oxysol-audio`, neither
+`oxysol-music` nor `oxysol-audio` depends on them, and `oxysol` never depends on `oxysol-mst`). The engine
+uses no `std::fs`, `std::io`, `std::env`, `std::time`, `std::net`, `std::process`, `std::thread` and no
+printing macros.
 
 ## Layout
 
@@ -1026,6 +1027,10 @@ starts with `version = 1` followed by `[[sound]]` tables sorted by `(kind, style
 `cargo xtask mst check` verifies formatting, parses and checks every `.mst` sheet, recompiles and
 compares `.mid` bytes, verifies hashes and manifest contents, and rejects orphans (`.mid` in the
 manifest without a sheet, sheet missing its `.mid`, or manifest entry without a file).
+
+`cargo xtask mst render <file.mst> [--style <id>]` compiles a sheet and renders it with every style
+(or one `--style`) into 16-bit 44100 Hz mono WAVs under `target/audio/`, printing per-file and
+per-section start, length, peak voices, peak before the synth limiter and RMS loudness in dBFS.
 
 ## Quality gates
 
