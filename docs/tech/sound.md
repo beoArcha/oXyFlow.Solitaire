@@ -15,12 +15,12 @@ generated manifest with the SHA-512 of every MIDI file, and tags that decide whi
 
 | # | Severity | Where | Failure | Evidence |
 |---|---|---|---|---|
-| 1 | High | `src/audio/output.rs:137-141`, `crates/tui/src/screens/settings/values.rs:207-208`, `settings.rs:74` | Every cpal error is treated as fatal. If the default device changes on Windows, cpal reports `StreamInvalidated` but keeps playing on the old device. On macOS it reports `DeviceChanged`, where "no rebuild is required", and `Xrun`. The game then shows "no device" until restart and the sound rows are inert, so the player cannot mute sound that is still playing. | Read in our code and the cpal 0.18.2 source; not reproduced on hardware |
+| 1 | High | `src/audio/output.rs:137-141`, `crates/tui/src/screens/settings/values.rs:207-208`, `settings.rs:74` | Every cpal error is treated as fatal. If the default device changes on Windows, cpal reports `StreamInvalidated` but keeps playing on the old device. On macOS it reports `DeviceChanged`, where "no rebuild is required", and `Xrun`. The game then shows "no device" until restart and the sound rows are inert, so the player cannot mute sound that is still playing. **Fixed by P7-35.** | Read in our code and the cpal 0.18.2 source; not reproduced on hardware |
 | 2 | High for the goal | `src/audio/style.rs:142-144`, `assets/audio/default/style.toml` | Default defines programs 0–2, but the retro loop uses 5 and falls back to a loud sine. | Measured: peak 0.30 against 0.09, RMS 0.100 against 0.033 |
 | 3 | Medium | `crates/tui/src/audio.rs:22-23`, `screens/settings/tab_fields.rs` (the Menu rows of `SOUND_FIELDS`) | No screen emits `MenuMove` or `MenuSelect`. The "Menu effects" switch, its level and four `.mid` files do nothing. P7-19 does not mention this. | Searched the code |
-| 4 | Medium | `src/audio/synth.rs:14,162-175` | 16 voices, and the oldest is stolen first, so held pads and bass go before released notes. | Measured: 8 parts peak at 20 voices; the limit removes signal at −14.7 dB (6 parts: −20.8 dB) |
+| 4 | Medium | `src/audio/synth.rs:14,162-175` | 16 voices, and the oldest is stolen first, so held pads and bass go before released notes. **Fixed by P7-37.** | Measured: 8 parts peak at 20 voices; the limit removes signal at −14.7 dB (6 parts: −20.8 dB) |
 | 5 | Medium | `src/audio/mixer.rs:325-332` | A win sound shares the 8 cue voices. Eight quick cues cut it off. | Measured: silent after 8 cues, intact after 7 |
-| 6 | Medium | `src/audio/synth.rs:65`, `synth/voice.rs` `start` | Clicks when a voice is stolen, a genre is switched off mid-piece or a style changes. | Measured: sample step 0.245 against 0.018 normally |
+| 6 | Medium | `src/audio/synth.rs:65`, `synth/voice.rs` `start` | Clicks when a voice is stolen, a genre is switched off mid-piece or a style changes. **Fixed by P7-37.** | Measured: sample step 0.245 against 0.018 normally |
 | 7 | Medium | `crates/tui/src/app/effects.rs:170`, `src/audio/mixer.rs:303-323` | The win sound plays on top of the background music. With full arrangements that is two pieces in two keys. | Measured: the music does not pause |
 | 8 | Medium | `src/audio/output.rs:89-95,147-150` | A cue is dropped if the callback holds the lock, and a whole buffer goes silent if the UI holds it. A lost card tick is harmless; a lost 12 s win piece is not. | Read. The lock is held about 1.1% of the time with a full load |
 | 9 | Medium | `src/audio/mod.rs:168-181` | Changing the style restarts music with a different piece, so styles cannot be compared. | Measured |
@@ -29,7 +29,7 @@ generated manifest with the SHA-512 of every MIDI file, and tags that decide whi
 | 12 | Low | `xtask/src/midi/tests.rs` | Orphaned `.mid` files are not found. | Read |
 | 13 | Low | `assets/audio/README.md:137,146,164-166` | Still documents `[music]` in `style.toml`, which is now silently ignored. | Read |
 | 14 | Low | `build.rs:36,156-266`, `celebration.rs:81-91,150-193` | The genre list, catalog validation and win file names each exist twice. | Read |
-| 15 | Low | `src/audio/synth.rs:28,58,124` | Looping is used only by tests. | Read |
+| 15 | Low | `src/audio/synth.rs:28,58,124` | Looping is used only by tests. **Fixed by P7-37.** | Read |
 | 16 | Low | P7-21 text, `sound_rows.rs:40-41` | "Win animation" off and "Reduced motion" on are specified to do the same thing. | Read |
 | 17 | Low | `xtask/src/preflight/card.rs:50-62`, `glob.rs` | Preflight reads only the first physical line of `Files:` and does not expand `{a,b}`. | Read |
 
@@ -47,7 +47,7 @@ generated manifest with the SHA-512 of every MIDI file, and tags that decide whi
 
 ### One quality limit
 
-The naive saw wave is harsh for trumpets: −15.7 dB of non-harmonic energy at C6. A band-limited (PolyBLEP) version measured −31.1 dB. No shipped program uses saw, so this changes no existing sound.
+The naive saw wave is harsh for trumpets: −15.7 dB of non-harmonic energy at C6. A band-limited (PolyBLEP) version measured −31.1 dB. No shipped program uses saw, so this changes no existing sound. P7-37 made the saw band-limited, so this limit no longer applies.
 
 ## Architecture
 
@@ -133,92 +133,7 @@ impl Player {
 
 ## The `.mst` format, version 1
 
-### Grammar
-
-```text
-file     = "mst 1" header+ section+          one statement per line; "#" starts a full-line comment
-header   = title "<text>" | kind music|win|effect | tags <tag>+ | tempo <20..300> | time <n>/<d>
-         | parts <part>+ | order <section>+
-section  = "section" <name>, then lines      <part> | bar | bar |
-bar      = items filling exactly one `time`, or "%" (repeat the previous bar)
-item     = <target>:<length>[~][*<count>][@<1..127>] | R:<length> | pp p mp mf f ff | < | >
-target   = C4, F#3, Bb2, chords C4+E4+G4; in drums: k s t h c; in fireworks: r b; joined with +
-length   = 1 2 4 8 16 32, with "." (dotted) or "t" (triplet)
-```
-
-- A part's name is its role, with an optional number: `lead`, `lead_2`. Nothing else names an instrument.
-- `~` ties a note to the next one of the same pitch, also across a bar line within a section.
-- `<` and `>` change loudness evenly until the next mark, so nobody counts notes.
-- Every section starts at `f` (velocity 96, today's default). Sections can therefore be reordered.
-- A part missing from a section rests.
-- A sheet without `time` is free: no bars, sections or order. Only `effect` sheets may do this.
-- **Versioning:** the number changes only if an existing sheet would sound different. The tool refuses unknown versions.
-
-### Example
-
-`assets/audio/win/drum_roll_1.mst`. Checked with a throwaway prototype: every bar adds up, it lasts 13.91 s.
-(The prototype still had firework notes in the solo lines; the owner then decided that a solo is one instrument.)
-
-```text
-mst 1
-title "Full Table"
-kind win
-tags drums
-tempo 138
-time 4/4
-parts lead keys bass drums fireworks
-order intro main_1 main_2 outro
-
-# Two short solo lines, one bar each: a snare roll that grows into the tune.
-section intro
-drums     | p < s:16*16 | s:32*24 f k+c:4 |
-
-section main_1
-lead      | f G5:4 E5:8 G5:8 C6:4. A5:8~ | A5:8 G5:8 F5:8 E5:8 D5:2 |
-keys      | mf C4+E4+G4:4 R:4 C4+E4+G4:4 R:4 | F4+A4+C5:4 R:4 G4+B4+D5:4 R:4 |
-bass      | mf C3:4 G2:4 C3:4 E3:4 | F2:4 A2:4 G2:4 B2:4 |
-drums     | mf k+h:8 h:8 s+h:8 h:8 k+h:8 h:8 s+h:8 h:8 | % |
-fireworks | b:4 R:2. | R:2 r:2 |
-
-section main_2
-lead      | f A5:4 F5:8 A5:8 C6:4. B5:8 | C6:4t B5:8t A5:4t B5:8t C6:2 |
-keys      | mf F4+A4+C5:4 R:4 F4+A4+C5:4 R:4 | G4+B4+D5:4 R:4 C4+E4+G4:2 |
-bass      | mf F2:4 C3:4 F2:4 A2:4 | G2:4 B2:4 C3:2 |
-drums     | mf k+h:8 h:8 s+h:8 h:8 k+h:8 h:8 s+h:8 h:8 | k+h:8 h:8 s+h:8 s:8 k+c:4 R:4 |
-fireworks | b:4 R:4 b:4 R:4 | R:2 r:2 |
-
-# The solo line again, fading out.
-section outro
-drums     | f > s:32*16 s:16*8 | p s:8 s:8 s:4 pp k:2 |
-```
-
-A cue is four headers, `parts blip` and `blip E5:16 G5:8`.
-
-Error style: `assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4`.
-
-### Formatter
-
-- Fixed header order, one blank line before a section, single spaces, part names padded to the longest.
-- A line holds at most 100 columns and breaks only at a bar line; a continuation repeats the part name.
-- Comments keep their place. LF endings, one final newline.
-- Formatting twice changes nothing, and it never changes the compiled bytes.
-
-### Checker
-
-| Applies to | Rule |
-|---|---|
-| all | Grammar; known roles and tags; unique names; every section used; full bars; equal section lengths; ties match; a hairpin ends at a mark in its own direction; pitched notes C1–C7; at most 14 pitched parts |
-| music | Order is intro chorus verse chorus verse chorus outro (`verse_2` counts as verse); 60–120 s; at least 4 parts sounding in every chorus and verse bar |
-| win | Order is intro main_1 main_2 outro; 8–15 s; only the solo role, without fireworks, in intro and outro (`drums` or `brass`, matching the tag); at least 4 parts in every main bar; a `fireworks` part in the main sections |
-| effect | At most 1 s |
-
-`drums` counts as one instrument; `fireworks` counts as none. A `LEGACY` list exempts the two loops and the placeholder until P7-51.
-
-### MIDI output
-
-- Always format 1, 480 ticks per quarter note. Meta events carry the title, time signature and section names.
-- Roles use General MIDI program numbers and drums use channel 10, so a `.mid` also plays sensibly in any ordinary MIDI player.
-- The sequencer still reads format 0.
+The grammar, the meaning of every item, an example, the MIDI output, and the formatter and checker rules are in `mst.md`.
 
 ### Manifest
 

@@ -18,6 +18,7 @@ pub(in crate::solver) use position::Position;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::search::Model;
+use multi_moves::collect_pruned_moves;
 use position::COLUMNS;
 use steps::Step;
 
@@ -68,6 +69,10 @@ impl Model for Position {
         self.ordered(out);
     }
 
+    fn ranked_steps(&self, cap: usize, out: &mut Vec<(u32, Step)>) {
+        collect_pruned_moves(self, cap, out);
+    }
+
     fn apply(&mut self, step: Step, moves: &mut Vec<Move>) {
         self.play(step, moves);
     }
@@ -78,5 +83,13 @@ impl Model for Position {
         self.stock_len == 0
             && (0..COLUMNS)
                 .all(|column| self.hidden[column] == 0 && self.run_len(column) == self.len[column])
+    }
+
+    fn score(&self) -> u32 {
+        self.work_left()
+    }
+
+    fn is_dead(&self) -> bool {
+        Position::is_dead(self)
     }
 }

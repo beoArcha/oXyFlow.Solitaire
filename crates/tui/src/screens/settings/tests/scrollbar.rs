@@ -25,38 +25,20 @@ use crate::layout::InterfaceSize;
 use crate::screens::ViewCtx;
 use crate::screens::settings::SettingsScreen;
 use crate::settings::Settings;
-use crate::test_support::{PLAIN, TRUE_COLOR, lines_without_pane, sound_styles};
+use crate::test_support::{
+    BarFrame, PLAIN, TRUE_COLOR, bar_column_in, bar_x_in, lines_without_pane, sound_styles,
+};
 use crate::theme::Theme;
 
 const SHORT_HEIGHT: u16 = 16;
 const SCROLL_HEIGHT: u16 = 22;
 
-fn bar_x(lines: &[String], (thumb, groove): (char, char)) -> Option<u16> {
-    lines.iter().find_map(|line| {
-        let trimmed = line.trim_end();
-        let last = trimmed.chars().last()?;
-        if last != thumb && last != groove {
-            return None;
-        }
-        u16::try_from(trimmed.chars().count().saturating_sub(1)).ok()
-    })
+fn bar_x(lines: &[String], glyphs: (char, char)) -> Option<u16> {
+    bar_x_in(lines, glyphs, BarFrame::WithoutPane)
 }
 
 fn bar_column(lines: &[String], glyphs: (char, char)) -> Vec<(u16, char)> {
-    let Some(x) = bar_x(lines, glyphs) else {
-        return Vec::new();
-    };
-    let (thumb, groove) = glyphs;
-    lines
-        .iter()
-        .enumerate()
-        .filter_map(|(row, line)| {
-            let ch = line.chars().nth(usize::from(x))?;
-            (ch == thumb || ch == groove)
-                .then(|| u16::try_from(row).ok().map(|r| (r, ch)))
-                .flatten()
-        })
-        .collect()
+    bar_column_in(lines, glyphs, BarFrame::WithoutPane)
 }
 
 fn focused_label(lines: &[String]) -> String {

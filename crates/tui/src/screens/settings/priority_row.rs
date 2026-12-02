@@ -24,7 +24,7 @@ mod tests {
     use crate::settings::ProcessPriority;
 
     #[test]
-    fn the_row_is_in_audio_and_visual_and_keeps_preview_and_confirm() {
+    fn the_row_is_on_screen_and_keeps_preview_and_confirm() {
         assert!(Tab::Screen.fields().contains(&Field::Priority));
         assert!(Field::Priority.is_interface());
     }

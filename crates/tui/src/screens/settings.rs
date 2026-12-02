@@ -1,7 +1,5 @@
-//! The settings screen: five tabs (`Popular` by default, `Cards`, `Screen`, `Sound`, `Gameplay`),
-//! a live preview pane on the three look tabs, and key/mouse handling. Changes leave as
-//! [`Effect::Preview`] for interface rows (kept only after confirmation) or [`Effect::Apply`] for
-//! all other rows. `Sound` and `Gameplay` draw no preview and center their list instead.
+//! The settings screen. Changes leave as [`Effect::Preview`] for interface rows (kept only after
+//! confirmation) or [`Effect::Apply`] for all other rows.
 
 mod arrows;
 mod change;

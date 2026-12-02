@@ -4,12 +4,12 @@ use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, 
 use super::catalog::Family;
 use crate::app::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
-use crate::screens::Effect;
 use crate::screens::focus::marked_text;
 use crate::screens::variant_label_key;
 use crate::settings::{GameGroup, Settings};
-use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{
+    BarFrame, Harness, PLAIN, TRUE_COLOR, bar_column, bar_x, open_screen, wheel,
+};
 
 fn select_with(
     settings: Settings,
@@ -17,27 +17,13 @@ fn select_with(
     width: u16,
     height: u16,
 ) -> Harness {
-    let storage = MemoryStorage {
-        settings: Some(settings),
-        ..MemoryStorage::new()
-    };
-    let mut h = Harness::with(storage, caps, width, height);
-    h.app.apply(Effect::Goto(Screen::GameSelect));
+    let h = open_screen(settings, caps, width, height, Screen::GameSelect);
     assert_eq!(h.app.screen(), Screen::GameSelect);
     h
 }
 
 fn select_30() -> Harness {
     select_with(Settings::default(), TRUE_COLOR, 100, 30)
-}
-
-fn wheel(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
-    h.send(crate::input::Input::Mouse(MouseEvent {
-        kind,
-        column,
-        row,
-        modifiers: KeyModifiers::NONE,
-    }));
 }
 
 fn focused_line(h: &mut Harness) -> String {
@@ -69,7 +55,7 @@ fn mouse_wheel_scrolls_three_rows_and_keeps_focus_visible() {
     );
     let (col, row) = list_row_of(&mut h, &t(variant_label_key(Variant::TriPeaks)));
     assert!(h.text().contains("[-] Favorites"));
-    let bar_before = bar_column(&mut h, ('█', '░'));
+    let bar_before = bar_column(&mut h, ('█', '░'), BarFrame::Screen);
     assert!(!bar_before.is_empty());
     assert_eq!(bar_before.first().map(|(_, sym)| *sym), Some('█'));
     assert!(!h.text().contains('↓') && !h.text().contains('↑'));
@@ -77,7 +63,7 @@ fn mouse_wheel_scrolls_three_rows_and_keeps_focus_visible() {
     wheel(&mut h, MouseEventKind::ScrollDown, col, row);
     let text = h.text();
     assert!(!text.contains("[-] Favorites"), "{text}");
-    let bar_after = bar_column(&mut h, ('█', '░'));
+    let bar_after = bar_column(&mut h, ('█', '░'), BarFrame::Screen);
     assert_ne!(bar_after, bar_before);
     let focused = focused_line(&mut h);
     assert!(text.contains(&focused));
@@ -103,16 +89,16 @@ fn page_up_page_down_home_and_end_move_focus_and_scroll() {
     let first = t(variant_label_key(Variant::ALL[0])).into_owned();
     let last = t(variant_label_key(Variant::ALL[Variant::ALL.len() - 1])).into_owned();
     assert!(focused_line(&mut h).contains(&first));
-    let top_bar = bar_column(&mut h, ('█', '░'));
+    let top_bar = bar_column(&mut h, ('█', '░'), BarFrame::Screen);
 
     h.press(KeyCode::PageDown);
     assert!(!focused_line(&mut h).contains(&first));
     let mid = focused_line(&mut h);
-    assert_ne!(bar_column(&mut h, ('█', '░')), top_bar);
+    assert_ne!(bar_column(&mut h, ('█', '░'), BarFrame::Screen), top_bar);
 
     h.press(KeyCode::End);
     assert!(focused_line(&mut h).contains(&last));
-    let end_bar = bar_column(&mut h, ('█', '░'));
+    let end_bar = bar_column(&mut h, ('█', '░'), BarFrame::Screen);
     assert_eq!(end_bar.last().map(|(_, sym)| *sym), Some('█'));
 
     h.press(KeyCode::PageUp);
@@ -122,38 +108,13 @@ fn page_up_page_down_home_and_end_move_focus_and_scroll() {
 
     h.press(KeyCode::Home);
     assert!(focused_line(&mut h).contains(&first));
-    assert_eq!(bar_column(&mut h, ('█', '░')), top_bar);
-}
-
-fn bar_x(h: &mut Harness, (thumb, groove): (char, char)) -> Option<u16> {
-    h.lines().into_iter().find_map(|line| {
-        let chars: Vec<char> = line.chars().collect();
-        let pos = chars.iter().position(|ch| *ch == thumb || *ch == groove)?;
-        u16::try_from(pos).ok()
-    })
-}
-
-fn bar_column(h: &mut Harness, glyphs: (char, char)) -> Vec<(u16, char)> {
-    let Some(x) = bar_x(h, glyphs) else {
-        return Vec::new();
-    };
-    let (thumb, groove) = glyphs;
-    h.lines()
-        .into_iter()
-        .enumerate()
-        .filter_map(|(row, line)| {
-            let ch = line.chars().nth(usize::from(x))?;
-            (ch == thumb || ch == groove)
-                .then(|| u16::try_from(row).ok().map(|r| (r, ch)))
-                .flatten()
-        })
-        .collect()
+    assert_eq!(bar_column(&mut h, ('█', '░'), BarFrame::Screen), top_bar);
 }
 
 #[test]
 fn scrollbar_appears_only_when_list_scrolls() {
     let mut short = select_with(Settings::default(), TRUE_COLOR, 100, 45);
-    assert!(bar_column(&mut short, ('█', '░')).is_empty());
+    assert!(bar_column(&mut short, ('█', '░'), BarFrame::Screen).is_empty());
 
     let mut folded = select_with(
         Settings {
@@ -164,18 +125,18 @@ fn scrollbar_appears_only_when_list_scrolls() {
         100,
         30,
     );
-    assert!(bar_column(&mut folded, ('█', '░')).is_empty());
+    assert!(bar_column(&mut folded, ('█', '░'), BarFrame::Screen).is_empty());
 
     let mut tall_enough_to_scroll = select_30();
-    assert!(!bar_column(&mut tall_enough_to_scroll, ('█', '░')).is_empty());
+    assert!(!bar_column(&mut tall_enough_to_scroll, ('█', '░'), BarFrame::Screen).is_empty());
 }
 
 #[test]
 fn clicking_track_pages_and_dragging_thumb_scrolls_in_unicode_and_ascii() {
     for (caps, thumb, groove) in [(TRUE_COLOR, '█', '░'), (PLAIN, '#', ':')] {
         let mut h = select_with(Settings::for_caps(&caps), caps, 100, 30);
-        let x = bar_x(&mut h, (thumb, groove)).expect("bar drawn");
-        let cells = bar_column(&mut h, (thumb, groove));
+        let x = bar_x(&mut h, (thumb, groove), BarFrame::Screen).expect("bar drawn");
+        let cells = bar_column(&mut h, (thumb, groove), BarFrame::Screen);
         let groove_below = cells
             .iter()
             .rfind(|(_, ch)| *ch == groove)
@@ -190,7 +151,7 @@ fn clicking_track_pages_and_dragging_thumb_scrolls_in_unicode_and_ascii() {
         let focused = focused_line(&mut h);
         assert!(h.text().contains(&focused));
 
-        let cells = bar_column(&mut h, (thumb, groove));
+        let cells = bar_column(&mut h, (thumb, groove), BarFrame::Screen);
         let groove_above = cells
             .iter()
             .find(|(_, ch)| *ch == groove)
@@ -202,7 +163,7 @@ fn clicking_track_pages_and_dragging_thumb_scrolls_in_unicode_and_ascii() {
                 .contains(t(variant_label_key(Variant::Klondike(DrawCount::One))).as_ref())
         );
 
-        let cells = bar_column(&mut h, (thumb, groove));
+        let cells = bar_column(&mut h, (thumb, groove), BarFrame::Screen);
         let thumb_top = cells
             .iter()
             .find(|(_, ch)| *ch == thumb)
@@ -251,9 +212,9 @@ fn scrollbar_never_cuts_row_text_in_any_offered_locale() {
                 100,
                 30,
             );
-            let x = bar_x(&mut h, ('█', '░')).expect("bar drawn");
+            let x = bar_x(&mut h, ('█', '░'), BarFrame::Screen).expect("bar drawn");
             let gap_x = usize::from(x.saturating_sub(1));
-            for (row, _) in bar_column(&mut h, ('█', '░')) {
+            for (row, _) in bar_column(&mut h, ('█', '░'), BarFrame::Screen) {
                 let lines = h.lines();
                 let line = &lines[usize::from(row)];
                 assert_eq!(

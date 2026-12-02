@@ -7,6 +7,8 @@ use crate::timbre::{Timbre, Waveform};
 const A4_KEY: f32 = 69.0;
 const A4_HZ: f32 = 440.0;
 const MAX_VELOCITY: f32 = 127.0;
+/// The fastest phase step of a sweep: half the sample rate. A faster one would leave the `0..1` phase range.
+const MAX_SWEEP_INCREMENT: f32 = 0.5;
 const NOISE_STEP: f32 = 1.0 / 4_194_304.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,6 +36,10 @@ pub(super) struct Voice {
     waveform: Waveform,
     phase: f32,
     increment: f32,
+    target_increment: f32,
+    sweep_remaining: u32,
+    sweep_semitones: f32,
+    sweep_step: f32,
     noise_state: u32,
     filter_on: bool,
     filter_alpha: f32,
@@ -57,6 +63,10 @@ impl Voice {
             waveform: Waveform::Sine,
             phase: 0.0,
             increment: 0.0,
+            target_increment: 0.0,
+            sweep_remaining: 0,
+            sweep_semitones: 0.0,
+            sweep_step: 0.0,
             noise_state: 0,
             filter_on: false,
             filter_alpha: 0.0,
@@ -74,6 +84,13 @@ impl Voice {
     pub fn start(&mut self, note: NoteStart, timbre: &Timbre, sample_rate: f32, order: u64) {
         let attack = steps(timbre.attack, sample_rate);
         let decay = steps(timbre.decay, sample_rate);
+        let target_increment = frequency(note.key) / sample_rate;
+        let (increment, sweep_remaining, sweep_semitones, sweep_step) = sweep_setup(
+            target_increment,
+            timbre.sweep,
+            timbre.sweep_time,
+            sample_rate,
+        );
         *self = Self {
             stage: Stage::Attack,
             channel: note.channel,
@@ -81,7 +98,11 @@ impl Voice {
             order,
             waveform: timbre.waveform,
             phase: 0.0,
-            increment: frequency(note.key) / sample_rate,
+            increment,
+            target_increment,
+            sweep_remaining,
+            sweep_semitones,
+            sweep_step,
             noise_state: noise_seed(order),
             filter_on: timbre.cutoff.is_some(),
             filter_alpha: timbre
@@ -113,6 +134,14 @@ impl Voice {
         self.stage != Stage::Idle
     }
 
+    pub fn is_released(&self) -> bool {
+        self.stage == Stage::Release
+    }
+
+    pub fn amplitude(&self) -> f32 {
+        self.level * self.gain
+    }
+
     pub fn is_held(&self, channel: u8, key: u8) -> bool {
         self.is_active()
             && self.stage != Stage::Release
@@ -128,14 +157,34 @@ impl Voice {
         if !self.advance_envelope() {
             return 0.0;
         }
-        let raw = oscillator(self.waveform, self.phase, &mut self.noise_state);
+        let raw = oscillator(
+            self.waveform,
+            self.phase,
+            self.increment,
+            &mut self.noise_state,
+        );
         let tone = self.low_pass(raw);
         let value = tone * self.level * self.gain;
         self.phase += self.increment;
         if self.phase >= 1.0 {
             self.phase -= 1.0;
         }
+        self.advance_sweep();
         value
+    }
+
+    fn advance_sweep(&mut self) {
+        if self.sweep_remaining == 0 {
+            return;
+        }
+        self.sweep_remaining -= 1;
+        if self.sweep_remaining == 0 {
+            self.increment = self.target_increment;
+            self.sweep_semitones = 0.0;
+        } else {
+            self.sweep_semitones -= self.sweep_step;
+            self.increment = swept(self.target_increment, self.sweep_semitones);
+        }
     }
 
     /// The one-pole low-pass of the program. Without a `cutoff` the input passes through unchanged,
@@ -178,6 +227,71 @@ impl Voice {
     }
 }
 
+/// A cut or stolen voice fading linearly to silence over 2 ms.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct FadeTail {
+    voice: Voice,
+    fade: f32,
+    fade_step: f32,
+}
+
+impl FadeTail {
+    pub const fn idle() -> Self {
+        Self {
+            voice: Voice::idle(),
+            fade: 0.0,
+            fade_step: 0.0,
+        }
+    }
+
+    pub fn start(voice: Voice, fade_samples: f32) -> Self {
+        Self {
+            voice,
+            fade: 1.0,
+            fade_step: 1.0 / fade_samples.max(1.0),
+        }
+    }
+
+    pub fn is_active(&self) -> bool {
+        self.fade > 0.0 && self.voice.is_active()
+    }
+
+    pub fn amplitude(&self) -> f32 {
+        self.voice.amplitude() * self.fade
+    }
+
+    pub fn next_sample(&mut self) -> f32 {
+        if !self.is_active() {
+            return 0.0;
+        }
+        let sample = self.voice.next_sample() * self.fade;
+        self.fade -= self.fade_step;
+        if self.fade <= 0.0 || !self.voice.is_active() {
+            self.fade = 0.0;
+            self.voice.silence();
+        }
+        sample
+    }
+}
+
+fn sweep_setup(
+    target_increment: f32,
+    sweep: f32,
+    sweep_time: f32,
+    sample_rate: f32,
+) -> (f32, u32, f32, f32) {
+    if sweep == 0.0 || sweep_time <= 0.0 {
+        return (target_increment, 0, 0.0, 0.0);
+    }
+    let count = (steps(sweep_time, sample_rate).round() as u32).max(1);
+    let start_increment = swept(target_increment, sweep);
+    (start_increment, count, sweep, sweep / count as f32)
+}
+
+fn swept(target_increment: f32, semitones: f32) -> f32 {
+    (target_increment * (semitones / 12.0).exp2()).min(MAX_SWEEP_INCREMENT)
+}
+
 fn steps(seconds: f32, sample_rate: f32) -> f32 {
     (seconds * sample_rate).max(1.0)
 }
@@ -207,7 +321,22 @@ fn noise_sample(state: &mut u32) -> f32 {
     (*state >> 9) as f32 * NOISE_STEP - 1.0
 }
 
-fn oscillator(waveform: Waveform, phase: f32, noise: &mut u32) -> f32 {
+fn poly_blep(phase: f32, increment: f32) -> f32 {
+    if increment <= 0.0 || increment >= 0.5 {
+        return 0.0;
+    }
+    if phase < increment {
+        let t = phase / increment;
+        t + t - t * t - 1.0
+    } else if phase > 1.0 - increment {
+        let t = (phase - 1.0) / increment;
+        t * t + t + t + 1.0
+    } else {
+        0.0
+    }
+}
+
+fn oscillator(waveform: Waveform, phase: f32, increment: f32, noise: &mut u32) -> f32 {
     match waveform {
         Waveform::Sine => (phase * TAU).sin(),
         Waveform::Square => {
@@ -217,7 +346,7 @@ fn oscillator(waveform: Waveform, phase: f32, noise: &mut u32) -> f32 {
                 -1.0
             }
         }
-        Waveform::Saw => 2.0 * phase - 1.0,
+        Waveform::Saw => (2.0 * phase - 1.0) - poly_blep(phase, increment),
         Waveform::Triangle => 4.0 * (phase - 0.5).abs() - 1.0,
         Waveform::Noise => noise_sample(noise),
     }

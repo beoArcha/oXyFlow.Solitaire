@@ -1,42 +1,12 @@
-//! Move scoring, pruning, and execution helpers for the 2- and 4-suit Spider search.
+//! Move scoring and pruning for the 2- and 4-suit Spider search.
 
 use super::position::{COLUMNS, Position, RUN};
 use super::steps::Step;
-use super::tableau;
-use crate::moves::Move;
 use crate::solver::face::{Face, rank, suit};
 use std::cmp::Reverse;
 
 fn index(value: usize) -> u8 {
     u8::try_from(value).unwrap_or(u8::MAX)
-}
-
-pub(super) fn is_finished(pos: &Position) -> bool {
-    pos.is_won() || may_finish(pos)
-}
-
-pub(super) fn may_finish(pos: &Position) -> bool {
-    pos.stock_len == 0
-        && (0..COLUMNS)
-            .all(|column| pos.hidden[column] == 0 && pos.run_len(column) == pos.len[column])
-}
-
-pub(super) fn apply_step(pos: &mut Position, step: Step, moves: &mut Vec<Move>) {
-    match step {
-        Step::Deal => {
-            moves.push(Move::Stock);
-            pos.deal_row();
-        }
-        Step::Run { from, to, count } => {
-            let (from, to, count) = (usize::from(from), usize::from(to), usize::from(count));
-            moves.push(Move::Transfer {
-                from: tableau(from),
-                to: tableau(to),
-                count: index(count),
-            });
-            pos.move_run(from, to, count);
-        }
-    }
 }
 
 /// Collects the top `cap` pruned transfer moves by heuristic score, plus `Deal` if legal.

@@ -8,10 +8,13 @@ use thiserror::Error;
 
 use super::sequence::{Event, EventKind, Sequence};
 use super::timbre::Programs;
-use voice::{NoteStart, Voice};
+use voice::{FadeTail, NoteStart, Voice};
 
 /// The number of simultaneous voices a synthesizer has unless told otherwise.
-pub const DEFAULT_VOICE_LIMIT: usize = 16;
+pub const DEFAULT_VOICE_LIMIT: usize = 32;
+/// Minimum capacity of the pre-allocated 2 ms fade-out tail pool.
+pub const MIN_FADE_TAIL_LIMIT: usize = 64;
+const FADE_SECONDS: f32 = 0.002;
 const MASTER_GAIN: f32 = 0.5;
 
 /// Failure to start a sequence.
@@ -25,14 +28,62 @@ struct Playback {
     sequence: Arc<Sequence>,
     cursor: usize,
     position: u64,
-    looping: bool,
+}
+
+struct FadePool {
+    slots: Vec<FadeTail>,
+}
+
+impl FadePool {
+    fn new(voice_limit: usize) -> Self {
+        let capacity = voice_limit.saturating_mul(2).max(MIN_FADE_TAIL_LIMIT);
+        Self {
+            slots: vec![FadeTail::idle(); capacity],
+        }
+    }
+
+    fn push(&mut self, voice: Voice, fade_samples: f32) {
+        if !voice.is_active() || voice.amplitude() <= 0.0 {
+            return;
+        }
+        let tail = FadeTail::start(voice, fade_samples);
+        if let Some(slot) = self.slots.iter_mut().find(|slot| !slot.is_active()) {
+            *slot = tail;
+            return;
+        }
+        if let Some(slot) = self
+            .slots
+            .iter_mut()
+            .min_by(|a, b| a.amplitude().total_cmp(&b.amplitude()))
+        {
+            *slot = tail;
+        }
+    }
+
+    fn has_active(&self) -> bool {
+        self.slots.iter().any(FadeTail::is_active)
+    }
+
+    fn next_sample(&mut self) -> f32 {
+        self.slots
+            .iter_mut()
+            .filter(|slot| slot.is_active())
+            .map(FadeTail::next_sample)
+            .sum()
+    }
 }
 
 /// Plays one sequence at a time through a fixed pool of voices. `fill` never allocates.
+///
+/// Interrupted voices (stolen on overflow, replaced by [`Synth::start`], or cut by
+/// [`Synth::stop`]) move into a pre-allocated pool of `max(64, 2 * voice_limit)` fading tails
+/// that ramp to silence over 2 ms. If more than that many voices are cut within 2 ms, the
+/// quietest existing tail is dropped.
 pub struct Synth {
     sample_rate: u32,
     programs: Programs,
     voices: Vec<Voice>,
+    tails: FadePool,
     playback: Option<Playback>,
     started_notes: u64,
 }
@@ -42,49 +93,50 @@ impl Synth {
         Self::with_voice_limit(sample_rate, DEFAULT_VOICE_LIMIT, programs)
     }
 
-    /// A synthesizer with `voice_limit` voices (at least one); the oldest voice is stolen when
-    /// all are busy.
+    /// A synthesizer with `voice_limit` voices (at least one). When all are busy, the quietest
+    /// released voice is stolen first, or the oldest voice if none is released.
     pub fn with_voice_limit(sample_rate: u32, voice_limit: usize, programs: Programs) -> Self {
+        let limit = voice_limit.max(1);
         Self {
             sample_rate,
             programs,
-            voices: vec![Voice::idle(); voice_limit.max(1)],
+            voices: vec![Voice::idle(); limit],
+            tails: FadePool::new(limit),
             playback: None,
             started_notes: 0,
         }
     }
 
-    /// Replaces whatever is playing. Voices of the previous sequence are cut off.
-    pub fn start(&mut self, sequence: Arc<Sequence>, looping: bool) -> Result<(), SynthError> {
+    /// Replaces whatever is playing. Active voices of the previous sequence fade out over 2 ms.
+    pub fn start(&mut self, sequence: Arc<Sequence>) -> Result<(), SynthError> {
         if sequence.sample_rate() != self.sample_rate {
             return Err(SynthError::SampleRateMismatch {
                 synth: self.sample_rate,
                 sequence: sequence.sample_rate(),
             });
         }
-        self.voices.iter_mut().for_each(Voice::silence);
+        self.cut_active_voices();
         self.playback = (sequence.length() > 0).then_some(Playback {
             sequence,
             cursor: 0,
             position: 0,
-            looping,
         });
         Ok(())
     }
 
-    /// Stops the sequence; sounding notes ring out through their release.
+    /// Stops the sequence; active voices fade out over 2 ms.
     pub fn stop(&mut self) {
         self.playback = None;
-        self.release_all();
+        self.cut_active_voices();
     }
 
     pub fn active_voices(&self) -> usize {
         self.voices.iter().filter(|voice| voice.is_active()).count()
     }
 
-    /// True when no sequence is playing and every voice has gone quiet.
+    /// True when no sequence is playing and every voice and fading tail has gone quiet.
     pub fn is_finished(&self) -> bool {
-        self.playback.is_none() && self.active_voices() == 0
+        self.playback.is_none() && self.active_voices() == 0 && !self.tails.has_active()
     }
 
     /// Overwrites `out` with the next samples.
@@ -98,7 +150,10 @@ impl Synth {
         while let Some(event) = self.take_due_event() {
             self.apply(event);
         }
-        let mixed: f32 = self.voices.iter_mut().map(Voice::next_sample).sum();
+        let mut mixed: f32 = self.voices.iter_mut().map(Voice::next_sample).sum();
+        if self.tails.has_active() {
+            mixed += self.tails.next_sample();
+        }
         self.advance_position();
         (mixed * MASTER_GAIN).tanh()
     }
@@ -121,12 +176,7 @@ impl Synth {
         if playback.position < playback.sequence.length() {
             return;
         }
-        if playback.looping {
-            playback.position = 0;
-            playback.cursor = 0;
-        } else {
-            self.playback = None;
-        }
+        self.playback = None;
         self.release_all();
     }
 
@@ -149,29 +199,59 @@ impl Synth {
         }
     }
 
+    fn fade_samples(&self) -> f32 {
+        FADE_SECONDS * self.sample_rate as f32
+    }
+
+    fn cut_active_voices(&mut self) {
+        let fade_samples = FADE_SECONDS * self.sample_rate as f32;
+        for voice in &mut self.voices {
+            if voice.is_active() {
+                self.tails.push(*voice, fade_samples);
+                voice.silence();
+            }
+        }
+    }
+
     fn note_on(&mut self, note: NoteStart, program: u8) {
         let timbre = self.programs.get(program);
         self.started_notes += 1;
         let order = self.started_notes;
         let sample_rate = self.sample_rate as f32;
-        if let Some(voice) = self.free_or_oldest_voice() {
-            voice.start(note, &timbre, sample_rate, order);
-        }
+        let Some(index) = self.select_voice() else {
+            return;
+        };
+        let fade_samples = self.fade_samples();
+        let Some(voice) = self.voices.get_mut(index) else {
+            return;
+        };
+        let displaced = *voice;
+        voice.start(note, &timbre, sample_rate, order);
+        self.tails.push(displaced, fade_samples);
     }
 
-    fn free_or_oldest_voice(&mut self) -> Option<&mut Voice> {
-        let index = self
+    fn select_voice(&self) -> Option<usize> {
+        if let Some(index) = self.voices.iter().position(|voice| !voice.is_active()) {
+            return Some(index);
+        }
+        if let Some((index, _)) = self
             .voices
             .iter()
-            .position(|voice| !voice.is_active())
-            .or_else(|| {
-                self.voices
-                    .iter()
-                    .enumerate()
-                    .min_by_key(|(_, voice)| voice.order())
-                    .map(|(index, _)| index)
-            })?;
-        self.voices.get_mut(index)
+            .enumerate()
+            .filter(|(_, voice)| voice.is_released())
+            .min_by(|(_, a), (_, b)| {
+                a.amplitude()
+                    .total_cmp(&b.amplitude())
+                    .then_with(|| a.order().cmp(&b.order()))
+            })
+        {
+            return Some(index);
+        }
+        self.voices
+            .iter()
+            .enumerate()
+            .min_by_key(|(_, voice)| voice.order())
+            .map(|(index, _)| index)
     }
 
     fn note_off(&mut self, channel: u8, key: u8) {
@@ -194,7 +274,7 @@ impl Synth {
 pub fn render(sequence: Arc<Sequence>, programs: Programs) -> Vec<f32> {
     let mut synth = Synth::new(sequence.sample_rate(), programs);
     let mut out = Vec::new();
-    if synth.start(sequence, false).is_err() {
+    if synth.start(sequence).is_err() {
         return out;
     }
     while !synth.is_finished() {
@@ -203,5 +283,7 @@ pub fn render(sequence: Arc<Sequence>, programs: Programs) -> Vec<f32> {
     out
 }
 
+#[cfg(test)]
+mod quality_tests;
 #[cfg(test)]
 mod tests;

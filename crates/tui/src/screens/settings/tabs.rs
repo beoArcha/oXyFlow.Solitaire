@@ -1,6 +1,4 @@
-//! The five tabs of the settings screen (`Popular` first and the default, `Cards`, `Screen`,
-//! `Sound` and `Gameplay`), their rows and the centered tab bar with active-tab styling and mouse
-//! hit targets.
+//! The tabs of the settings screen and their bar.
 
 use ratatui::Frame;
 use ratatui::layout::Rect;
@@ -20,7 +18,6 @@ const ARROW_WIDTH: u16 = 2;
 const SEPARATOR_WIDTH: u16 = 3;
 const TAB_PADDING: u16 = 2;
 
-/// One of the five settings tabs, in left-to-right display order.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Tab {
     #[default]
@@ -32,7 +29,7 @@ pub enum Tab {
 }
 
 impl Tab {
-    /// Every tab, left to right. The single source of the tab order.
+    /// Left to right, as drawn and as `Tab` moves.
     pub const ALL: [Tab; 5] = [
         Tab::Popular,
         Tab::Cards,
@@ -41,7 +38,6 @@ impl Tab {
         Tab::Gameplay,
     ];
 
-    /// Index of this tab in [`Tab::ALL`].
     pub fn index(self) -> usize {
         Self::ALL.iter().position(|tab| *tab == self).unwrap_or(0)
     }

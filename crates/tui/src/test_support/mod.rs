@@ -6,6 +6,7 @@ mod fixtures;
 mod harness;
 mod pane;
 mod render;
+mod scrollbar;
 mod solver;
 
 pub use crate::test_doubles::{ClipboardLog, RecordingClipboard, SharedStorage, sound_styles};
@@ -14,4 +15,5 @@ pub use fixtures::{PLAIN, TEST_VERSION, TRUE_COLOR};
 pub use harness::Harness;
 pub use pane::pane_bounds;
 pub use render::{lines_without_pane, pane_cells};
+pub use scrollbar::{BarFrame, bar_column, bar_column_in, bar_x, bar_x_in, open_screen, wheel};
 pub use solver::{StubSolver, StubState};

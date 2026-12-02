@@ -147,6 +147,38 @@ fn an_out_of_range_cutoff_is_an_error() {
 }
 
 #[test]
+fn sweep_and_sweep_time_parse_and_validate() {
+    let style = Style::parse("[programs.4]\nsweep = -24\nsweep_time = 0.04\n").unwrap();
+    let timbre = style.programs.get(4);
+    assert_eq!(timbre.sweep, -24.0);
+    assert_eq!(timbre.sweep_time, 0.04);
+    assert_eq!(Timbre::default().sweep, 0.0);
+    assert_eq!(Timbre::default().sweep_time, 0.0);
+
+    for (line, expected_field) in [
+        ("sweep = 97", "sweep"),
+        ("sweep = -97", "sweep"),
+        ("sweep = nan", "sweep"),
+        ("sweep = inf", "sweep"),
+        ("sweep_time = -0.01", "sweep_time"),
+        ("sweep_time = 10.5", "sweep_time"),
+        ("sweep_time = nan", "sweep_time"),
+    ] {
+        let result = Style::parse(&format!("[programs.3]\n{line}\n"));
+        assert!(
+            matches!(
+                result,
+                Err(StyleError::InvalidTimbre {
+                    program: 3,
+                    field,
+                }) if field == expected_field
+            ),
+            "{line}: {result:?}"
+        );
+    }
+}
+
+#[test]
 fn music_catalog_parses_all_genres_and_rejects_broken_entries() {
     let text = r#"
 [[piece]]
