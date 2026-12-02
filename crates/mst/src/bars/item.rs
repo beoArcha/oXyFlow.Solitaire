@@ -114,7 +114,7 @@ pub(crate) fn parse_item(tok: &Token, role: Option<Role>) -> Result<BarItem, Pro
     let err = |kind| Problem::new(tok.line, tok.column, kind);
     let Some(word) = tok.as_word() else {
         return Err(err(ProblemKind::InvalidItem {
-            token: tok.text_lossy().to_owned(),
+            found: tok.text_lossy().to_owned(),
         }));
     };
     if let Some(dynamic) = Dynamic::from_str(word) {
@@ -140,12 +140,12 @@ pub(crate) fn parse_item(tok: &Token, role: Option<Role>) -> Result<BarItem, Pro
     }
     let Some((target, rest)) = word.split_once(':') else {
         return Err(err(ProblemKind::InvalidItem {
-            token: word.to_owned(),
+            found: word.to_owned(),
         }));
     };
     if target.is_empty() || rest.is_empty() || rest.contains(':') {
         return Err(err(ProblemKind::InvalidItem {
-            token: word.to_owned(),
+            found: word.to_owned(),
         }));
     }
     if target == "R" {
@@ -175,7 +175,7 @@ pub(crate) fn parse_item(tok: &Token, role: Option<Role>) -> Result<BarItem, Pro
 fn parse_rest_length(rest: &str, full_token: &str) -> Result<u32, ProblemKind> {
     if rest.contains(['~', '*', '@']) {
         return Err(ProblemKind::InvalidItem {
-            token: full_token.to_owned(),
+            found: full_token.to_owned(),
         });
     }
     parse_length(rest)

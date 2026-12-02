@@ -127,8 +127,8 @@ pub enum ProblemKind {
         numerator: u8,
         denominator: u8,
     },
-    #[error("invalid item `{token}`")]
-    InvalidItem { token: String },
+    #[error("invalid item `{found}`")]
+    InvalidItem { found: String },
     #[error("invalid target `{target}` for role `{role}`")]
     InvalidTargetForRole { target: String, role: &'static str },
     #[error("pitch `{note}` is outside MIDI range 0..=127")]
