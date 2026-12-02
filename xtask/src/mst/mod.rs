@@ -11,7 +11,6 @@ mod scan;
 mod tests;
 mod wav;
 
-use std::env;
 use std::path::{Path, PathBuf};
 
 pub use error::{Diagnostic, MstError};
@@ -133,14 +132,7 @@ fn print_diagnostics(diagnostics: &[Diagnostic]) {
 }
 
 fn run_render(root: &Path, file: &Path, style: Option<&str>) -> Result<(), MstError> {
-    let resolved = if file.is_relative() && !root.join(file).exists() && file.exists() {
-        env::current_dir()
-            .map(|cwd| cwd.join(file))
-            .unwrap_or_else(|_| file.to_path_buf())
-    } else {
-        file.to_path_buf()
-    };
-    let report = render::render_at(root, &resolved, style, true)?;
+    let report = render::render_at(root, file, style, true)?;
     render::print_report(root, &report);
     Ok(())
 }

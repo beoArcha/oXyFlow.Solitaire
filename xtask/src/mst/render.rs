@@ -1,6 +1,7 @@
 //! Offline `.mst` sheet rendering to WAV (`cargo xtask mst render`).
 
 mod measure;
+mod sections;
 mod styles;
 
 use std::fs;
@@ -14,7 +15,8 @@ use super::error::{Diagnostic, MstError};
 use super::scan::{audio_dir, display_rel};
 use super::wav;
 pub(super) use measure::SectionReport;
-use measure::{measure_render, section_ranges};
+use measure::measure_render;
+use sections::section_ranges;
 use styles::load_styles;
 
 pub(super) const SAMPLE_RATE: u32 = 44_100;
@@ -36,10 +38,7 @@ pub(super) struct RenderMetrics {
     pub max_voices: usize,
     pub peak_before_limiter: f32,
     pub loudness_db: f64,
-    #[cfg(test)]
-    pub end_peak: f32,
-    #[cfg(test)]
-    pub tail_ended: bool,
+    pub ends_silent: bool,
     pub sections: Vec<SectionReport>,
 }
 
@@ -90,10 +89,7 @@ pub(super) fn render_at(
             max_voices: measured.max_voices,
             peak_before_limiter: measured.peak_before_limiter,
             loudness_db: measured.loudness_db,
-            #[cfg(test)]
-            end_peak: measured.end_peak,
-            #[cfg(test)]
-            tail_ended: measured.tail_ended,
+            ends_silent: measured.ends_silent,
             sections: measured.sections,
         });
     }
@@ -118,6 +114,9 @@ pub(super) fn print_report(root: &Path, report: &RenderReport) {
             item.peak_before_limiter,
             format_db(item.loudness_db),
         );
+        if !item.ends_silent {
+            println!("  the end is not silent within {MAX_TAIL_SECONDS:.1}s after the last note");
+        }
         for section in &item.sections {
             println!(
                 "  section {}: start {:.2}s, length {:.2}s, most voices {}, peak before limiter {:.3}, loudness {}",

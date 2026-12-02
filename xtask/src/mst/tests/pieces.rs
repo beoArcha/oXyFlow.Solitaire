@@ -11,16 +11,6 @@ use crate::check::workspace_root;
 
 const MAX_VOICES: usize = 32;
 const MAX_PEAK_BEFORE_LIMITER: f32 = 1.0;
-const END_SILENCE_PEAK: f32 = 1e-4;
-
-/// Legacy sheets (P7-51 removes them) exempted only if a specific limit fails.
-const LEGACY_EXEMPTIONS: &[(&str, &str)] = &[];
-
-fn is_exempt(file: &str, limit: &str) -> bool {
-    LEGACY_EXEMPTIONS
-        .iter()
-        .any(|(exempt_file, exempt_limit)| *exempt_file == file && *exempt_limit == limit)
-}
 
 #[test]
 fn every_music_and_win_piece_meets_balance_limits_in_every_style() {
@@ -47,31 +37,28 @@ fn every_music_and_win_piece_meets_balance_limits_in_every_style() {
         let report = render_at(&repo, path, None, false).unwrap();
 
         for item in &report.styles {
-            if item.max_voices > MAX_VOICES && !is_exempt(&rel, "voices") {
+            if item.max_voices > MAX_VOICES {
                 failures.push(format!(
                     "{rel} [{}]: voices {} exceeds limit {MAX_VOICES}",
                     item.style_id, item.max_voices
                 ));
             }
-            if item.peak_before_limiter > MAX_PEAK_BEFORE_LIMITER && !is_exempt(&rel, "peak") {
+            if item.peak_before_limiter > MAX_PEAK_BEFORE_LIMITER {
                 failures.push(format!(
                     "{rel} [{}]: peak before limiter {:.3} exceeds limit {MAX_PEAK_BEFORE_LIMITER:.1}",
                     item.style_id, item.peak_before_limiter
                 ));
             }
-            if (!item.tail_ended || item.end_peak > END_SILENCE_PEAK)
-                && !is_exempt(&rel, "end_silence")
-            {
+            if !item.ends_silent {
                 failures.push(format!(
-                    "{rel} [{}]: tail_ended={} end_peak {:.6} exceeds silence limit {END_SILENCE_PEAK:.6} within {MAX_TAIL_SECONDS:.1}s",
-                    item.style_id, item.tail_ended, item.end_peak
+                    "{rel} [{}]: the end is not silent within {MAX_TAIL_SECONDS:.1}s after the last note",
+                    item.style_id
                 ));
             }
         }
 
         if let Some(spread) = style_loudness_spread(&report.styles)
             && spread > MAX_STYLE_LOUDNESS_DIFF_DB
-            && !is_exempt(&rel, "style_diff")
         {
             let styles_summary: Vec<String> = report
                 .styles

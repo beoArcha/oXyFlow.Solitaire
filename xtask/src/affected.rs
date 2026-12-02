@@ -28,7 +28,7 @@ const DEPENDENTS: [(&str, &[&str]); 7] = [
     (AUDIO, &[XTASK]),
     (CORE, &[TUI, ROOT]),
     (MST, &[]),
-    (MUSIC, &[AUDIO, ROOT]),
+    (MUSIC, &[AUDIO, ROOT, XTASK]),
     (TUI, &[ROOT]),
     (ROOT, &[]),
     (XTASK, &[]),
@@ -216,10 +216,10 @@ mod tests {
     }
 
     #[test]
-    fn music_source_selects_music_audio_and_root() {
+    fn music_source_selects_music_audio_root_and_xtask() {
         assert_eq!(
             select(["crates/music/src/synth.rs"]),
-            packages(&[AUDIO, MUSIC, ROOT])
+            packages(&[AUDIO, MUSIC, ROOT, XTASK])
         );
     }
 
