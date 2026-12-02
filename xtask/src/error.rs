@@ -11,6 +11,7 @@ use crate::icon::IconError;
 #[cfg(feature = "art")]
 use crate::locale_diff::LocaleDiffError;
 use crate::midi::MidiError;
+use crate::mst::MstError;
 use crate::preflight::PreflightError;
 #[cfg(feature = "art")]
 use crate::screenshots::ScreenshotError;
@@ -74,6 +75,8 @@ pub enum XtaskError {
     SyncMetadata(#[from] SyncMetadataError),
     #[error(transparent)]
     Midi(#[from] MidiError),
+    #[error(transparent)]
+    Mst(#[from] MstError),
     #[cfg(feature = "art")]
     #[error(transparent)]
     Icon(#[from] IconError),

@@ -9,7 +9,7 @@ use crate::affected::{self, Affected, ROOT, XTASK};
 use crate::check_capture;
 use crate::check_result::{self, StepLog};
 use crate::error::XtaskError;
-use crate::{docs, lint, sync_metadata};
+use crate::{docs, lint, mst, sync_metadata};
 
 const ART: &str = "xtask/art";
 
@@ -119,6 +119,10 @@ impl Runner<'_> {
         self.in_process("lint", || {
             println!("==> lint");
             lint::run(root)
+        })?;
+        self.in_process("mst", || {
+            println!("==> mst check");
+            Ok(mst::check(root)?)
         })
     }
 
