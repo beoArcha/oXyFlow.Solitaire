@@ -21,16 +21,13 @@ use crate::app::snapshot::UiSnapshot;
 use crate::app::{App, Deps, DisplayDeps, Zone};
 use crate::audio::{AudioStatus, NullAudio, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
-use crate::clipboard::{Clipboard, ClipboardError};
 use crate::clock::{Clock, VirtualClock};
 use crate::input::Input;
 use crate::settings::Settings;
-use crate::solver::{Proof, SyncSolver};
+use crate::solver::SyncSolver;
 use crate::storage::memory::MemoryStorage;
-use crate::storage::{
-    AssistCounters, GameId, GameRecord, Outcome, SavedGame, Storage, StorageError,
-};
 use crate::terminal;
+use crate::test_doubles::{ClipboardLog, RecordingClipboard, SharedStorage, sound_styles};
 use crate::theme::UserTheme;
 
 /// Configuration for building a [`Headless`] session.
@@ -63,98 +60,11 @@ impl Default for HeadlessConfig {
             start_seed: None,
             seed_start: 1,
             celebration_seed: 1,
-            sound_styles: default_sound_styles(),
+            sound_styles: sound_styles(),
             version: env!("CARGO_PKG_VERSION"),
             zone: Zone::Utc,
             base_time: None,
         }
-    }
-}
-
-fn default_sound_styles() -> Vec<StyleInfo> {
-    [("default", "Default"), ("retro", "Retro")]
-        .into_iter()
-        .map(|(id, name)| StyleInfo {
-            id: id.to_owned(),
-            name: name.to_owned(),
-        })
-        .collect()
-}
-
-struct SharedMemoryStorage(Rc<RefCell<MemoryStorage>>);
-
-impl Storage for SharedMemoryStorage {
-    fn load_settings(&self) -> Result<Option<Settings>, StorageError> {
-        self.0.borrow().load_settings()
-    }
-
-    fn save_settings(&mut self, settings: &Settings) -> Result<(), StorageError> {
-        self.0.borrow_mut().save_settings(settings)
-    }
-
-    fn load_game(&self) -> Result<Option<SavedGame>, StorageError> {
-        self.0.borrow().load_game()
-    }
-
-    fn save_game(&mut self, game: &SavedGame) -> Result<(), StorageError> {
-        self.0.borrow_mut().save_game(game)
-    }
-
-    fn clear_game(&mut self) -> Result<(), StorageError> {
-        self.0.borrow_mut().clear_game()
-    }
-
-    fn start_game(
-        &mut self,
-        variant: Variant,
-        seed: u64,
-        options: oxysol_core::GameOptions,
-        undo_allowed: bool,
-    ) -> Result<GameId, StorageError> {
-        self.0
-            .borrow_mut()
-            .start_game(variant, seed, options, undo_allowed)
-    }
-
-    fn finish_game(
-        &mut self,
-        id: GameId,
-        outcome: Outcome,
-        elapsed_ms: u64,
-        moves: u32,
-    ) -> Result<(), StorageError> {
-        self.0
-            .borrow_mut()
-            .finish_game(id, outcome, elapsed_ms, moves)
-    }
-
-    fn record_restart(&mut self, id: GameId) -> Result<(), StorageError> {
-        self.0.borrow_mut().record_restart(id)
-    }
-
-    fn record_assist(&mut self, id: GameId, assist: AssistCounters) -> Result<(), StorageError> {
-        self.0.borrow_mut().record_assist(id, assist)
-    }
-
-    fn record_proof(&mut self, id: GameId, proof: Proof) -> Result<(), StorageError> {
-        self.0.borrow_mut().record_proof(id, proof)
-    }
-
-    fn history(&self) -> Result<Vec<GameRecord>, StorageError> {
-        self.0.borrow().history()
-    }
-
-    fn clear_history(&mut self) -> Result<(), StorageError> {
-        self.0.borrow_mut().clear_history()
-    }
-}
-
-struct RecordingClipboard(Rc<RefCell<Vec<String>>>);
-
-impl Clipboard for RecordingClipboard {
-    fn copy(&mut self, text: &str) -> Result<(), ClipboardError> {
-        self.0.borrow_mut().push(text.to_owned());
-        Ok(())
     }
 }
 
@@ -165,7 +75,7 @@ pub struct Headless {
     clock: VirtualClock,
     frame_id: u64,
     storage: Rc<RefCell<MemoryStorage>>,
-    clipboard: Rc<RefCell<Vec<String>>>,
+    clipboard: Rc<RefCell<ClipboardLog>>,
 }
 
 impl Headless {
@@ -174,13 +84,13 @@ impl Headless {
         let mut memory = MemoryStorage::new();
         memory.settings = config.settings;
         let storage = Rc::new(RefCell::new(memory));
-        let clipboard = Rc::new(RefCell::new(Vec::new()));
+        let clipboard = Rc::new(RefCell::new(ClipboardLog::default()));
         let mut next_seed = config.seed_start;
         let clock = config
             .base_time
             .map_or_else(VirtualClock::new, VirtualClock::from_instant);
         let mut app = App::new(Deps {
-            storage: Box::new(SharedMemoryStorage(Rc::clone(&storage))),
+            storage: Box::new(SharedStorage(Rc::clone(&storage))),
             audio: Box::new(NullAudio::new(AudioStatus::NotBuilt)),
             clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
             caps: config.caps,
@@ -311,7 +221,7 @@ impl Headless {
 
     /// Texts written to the recording clipboard, in order.
     pub fn clipboard_copies(&self) -> Vec<String> {
-        self.clipboard.borrow().clone()
+        self.clipboard.borrow().copies.clone()
     }
 
     /// Shared in-memory storage backing this session.

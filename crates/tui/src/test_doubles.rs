@@ -1,0 +1,115 @@
+//! Test doubles shared by the crate tests and the headless driver: observable in-memory storage,
+//! a recording clipboard and the sound styles of the test application.
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use oxysol_core::Variant;
+
+use crate::audio::StyleInfo;
+use crate::clipboard::{Clipboard, ClipboardError};
+use crate::settings::Settings;
+use crate::solver::Proof;
+use crate::storage::memory::MemoryStorage;
+use crate::storage::{
+    AssistCounters, GameId, GameRecord, Outcome, SavedGame, Storage, StorageError,
+};
+
+/// In-memory storage whose state stays readable and writable through the shared handle.
+pub struct SharedStorage(pub Rc<RefCell<MemoryStorage>>);
+
+impl Storage for SharedStorage {
+    fn load_settings(&self) -> Result<Option<Settings>, StorageError> {
+        self.0.borrow().load_settings()
+    }
+
+    fn save_settings(&mut self, settings: &Settings) -> Result<(), StorageError> {
+        self.0.borrow_mut().save_settings(settings)
+    }
+
+    fn load_game(&self) -> Result<Option<SavedGame>, StorageError> {
+        self.0.borrow().load_game()
+    }
+
+    fn save_game(&mut self, game: &SavedGame) -> Result<(), StorageError> {
+        self.0.borrow_mut().save_game(game)
+    }
+
+    fn clear_game(&mut self) -> Result<(), StorageError> {
+        self.0.borrow_mut().clear_game()
+    }
+
+    fn start_game(
+        &mut self,
+        variant: Variant,
+        seed: u64,
+        opts: oxysol_core::GameOptions,
+        undo: bool,
+    ) -> Result<GameId, StorageError> {
+        self.0.borrow_mut().start_game(variant, seed, opts, undo)
+    }
+
+    fn finish_game(
+        &mut self,
+        id: GameId,
+        outcome: Outcome,
+        ms: u64,
+        moves: u32,
+    ) -> Result<(), StorageError> {
+        self.0.borrow_mut().finish_game(id, outcome, ms, moves)
+    }
+
+    fn record_restart(&mut self, id: GameId) -> Result<(), StorageError> {
+        self.0.borrow_mut().record_restart(id)
+    }
+
+    fn record_assist(&mut self, id: GameId, assist: AssistCounters) -> Result<(), StorageError> {
+        self.0.borrow_mut().record_assist(id, assist)
+    }
+
+    fn record_proof(&mut self, id: GameId, proof: Proof) -> Result<(), StorageError> {
+        self.0.borrow_mut().record_proof(id, proof)
+    }
+
+    fn history(&self) -> Result<Vec<GameRecord>, StorageError> {
+        self.0.borrow().history()
+    }
+
+    fn clear_history(&mut self) -> Result<(), StorageError> {
+        self.0.borrow_mut().clear_history()
+    }
+}
+
+/// What the recording clipboard was asked to copy.
+#[derive(Debug, Default)]
+pub struct ClipboardLog {
+    /// Every text copied, in order.
+    pub copies: Vec<String>,
+    /// While set, every copy fails without recording the text.
+    pub failing: bool,
+}
+
+/// Clipboard double that records copied texts and can be told to fail.
+pub struct RecordingClipboard(pub Rc<RefCell<ClipboardLog>>);
+
+impl Clipboard for RecordingClipboard {
+    fn copy(&mut self, text: &str) -> Result<(), ClipboardError> {
+        let mut log = self.0.borrow_mut();
+        if log.failing {
+            return Err(ClipboardError::Unavailable);
+        }
+        log.copies.push(text.to_owned());
+        Ok(())
+    }
+}
+
+/// The sound styles of the application in tests: the two embedded ones, in their order.
+pub fn sound_styles() -> Vec<StyleInfo> {
+    [("default", "Default"), ("retro", "Retro")]
+        .into_iter()
+        .map(|(id, name)| StyleInfo {
+            id: id.to_owned(),
+            name: name.to_owned(),
+        })
+        .collect()
+}

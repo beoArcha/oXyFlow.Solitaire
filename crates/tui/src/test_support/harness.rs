@@ -1,0 +1,270 @@
+//! The harness that drives `App` on a `TestBackend` terminal: keys, mouse, typing and rendering.
+
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+use oxysol_core::Variant;
+use ratatui::Terminal;
+use ratatui::backend::TestBackend;
+use ratatui::crossterm::event::{
+    KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
+};
+
+use crate::app::{App, Deps, DisplayDeps, Zone};
+use crate::caps::TerminalCaps;
+use crate::input::Input;
+use crate::storage::memory::MemoryStorage;
+use crate::theme::{Theme, UserTheme};
+
+use super::{
+    AudioLog, ClipboardLog, RecordingAudio, RecordingClipboard, SharedStorage, StubSolver,
+    StubState, TEST_VERSION, TRUE_COLOR, lines_without_pane, pane_cells,
+};
+
+/// An application with its storage, doubles and terminal, driven one input at a time.
+pub struct Harness {
+    pub app: App,
+    pub terminal: Terminal<TestBackend>,
+    pub caps: TerminalCaps,
+    pub storage: Rc<RefCell<MemoryStorage>>,
+    pub audio: Rc<RefCell<AudioLog>>,
+    pub clipboard: Rc<RefCell<ClipboardLog>>,
+    pub solver: Rc<RefCell<StubState>>,
+    pub now: Instant,
+}
+
+impl Harness {
+    pub fn new() -> Self {
+        Self::with(MemoryStorage::new(), TRUE_COLOR, 120, 40)
+    }
+
+    fn open_default(
+        storage: MemoryStorage,
+        start_seed: Option<u64>,
+        display: Option<DisplayDeps>,
+        user_theme: UserTheme,
+    ) -> Self {
+        Self::build(
+            storage,
+            TRUE_COLOR,
+            120,
+            40,
+            start_seed,
+            display,
+            Zone::Utc,
+            user_theme,
+        )
+    }
+
+    /// A harness whose application was started with the command-line seed `seed`.
+    pub fn starting_at_seed(seed: u64) -> Self {
+        Self::open_default(MemoryStorage::new(), Some(seed), None, UserTheme::Missing)
+    }
+
+    /// A harness whose application was given `display` for the full-screen switch.
+    pub fn with_display(storage: MemoryStorage, display: DisplayDeps) -> Self {
+        Self::open_default(storage, None, Some(display), UserTheme::Missing)
+    }
+
+    /// A harness with a loaded (or failed) user theme.
+    pub fn with_user_theme(storage: MemoryStorage, user_theme: UserTheme) -> Self {
+        Self::open_default(storage, None, None, user_theme)
+    }
+
+    pub fn with(storage: MemoryStorage, caps: TerminalCaps, width: u16, height: u16) -> Self {
+        Self::build(
+            storage,
+            caps,
+            width,
+            height,
+            None,
+            None,
+            Zone::Utc,
+            UserTheme::Missing,
+        )
+    }
+
+    /// Like [`Harness::with`], with the statistics history shown in `zone`.
+    pub fn with_zone(
+        storage: MemoryStorage,
+        caps: TerminalCaps,
+        width: u16,
+        height: u16,
+        zone: Zone,
+    ) -> Self {
+        Self::build(
+            storage,
+            caps,
+            width,
+            height,
+            None,
+            None,
+            zone,
+            UserTheme::Missing,
+        )
+    }
+
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "test harness builder keeps explicit fixtures"
+    )]
+    pub(crate) fn build(
+        storage: MemoryStorage,
+        caps: TerminalCaps,
+        width: u16,
+        height: u16,
+        start_seed: Option<u64>,
+        display: Option<DisplayDeps>,
+        zone: Zone,
+        user_theme: UserTheme,
+    ) -> Self {
+        let storage = Rc::new(RefCell::new(storage));
+        let audio = Rc::new(RefCell::new(AudioLog::default()));
+        let clipboard = Rc::new(RefCell::new(ClipboardLog::default()));
+        let solver = Rc::new(RefCell::new(StubState::default()));
+        let mut next_seed = 41_u64;
+        let app = App::new(Deps {
+            storage: Box::new(SharedStorage(Rc::clone(&storage))),
+            audio: Box::new(RecordingAudio(Rc::clone(&audio))),
+            clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
+            caps,
+            seeds: Box::new(move || {
+                next_seed += 1;
+                next_seed
+            }),
+            celebration_seed: 0,
+            start_seed,
+            sound_styles: super::sound_styles(),
+            user_theme,
+            solver: Box::new(StubSolver(Rc::clone(&solver))),
+            display: display.unwrap_or_else(DisplayDeps::none),
+            version: TEST_VERSION,
+            zone,
+        });
+        Self {
+            app,
+            terminal: Terminal::new(TestBackend::new(width, height))
+                .unwrap_or_else(|never| match never {}),
+            caps,
+            storage,
+            audio,
+            clipboard,
+            solver,
+            now: Instant::now(),
+        }
+    }
+
+    pub fn send(&mut self, input: Input) {
+        self.app.handle(input, self.now);
+    }
+
+    pub fn press(&mut self, code: KeyCode) {
+        self.send(Input::Key(KeyEvent::new(code, KeyModifiers::NONE)));
+    }
+
+    pub fn type_char(&mut self, c: char) {
+        self.press(KeyCode::Char(c));
+    }
+
+    pub fn click(&mut self, column: u16, row: u16) {
+        self.send(Input::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column,
+            row,
+            modifiers: KeyModifiers::NONE,
+        }));
+    }
+
+    pub fn advance(&mut self, seconds: u64) {
+        self.now += Duration::from_secs(seconds);
+        self.send(Input::Tick);
+    }
+
+    pub fn resize(&mut self, width: u16, height: u16) {
+        self.terminal.backend_mut().resize(width, height);
+        self.send(Input::Resize(width, height));
+    }
+
+    pub fn lines(&mut self) -> Vec<String> {
+        let Harness { app, terminal, .. } = self;
+        terminal
+            .draw(|frame| app.draw(frame))
+            .unwrap_or_else(|never| match never {});
+        let buffer = terminal.backend().buffer();
+        let area = buffer.area;
+        (0..area.height)
+            .map(|y| (0..area.width).map(|x| buffer[(x, y)].symbol()).collect())
+            .collect()
+    }
+
+    pub fn text(&mut self) -> String {
+        self.lines().join("\n")
+    }
+
+    fn draw_and_theme(&mut self) -> Theme {
+        let Harness {
+            app,
+            terminal,
+            caps,
+            ..
+        } = self;
+        terminal
+            .draw(|frame| app.draw(frame))
+            .unwrap_or_else(|never| match never {});
+        let s = app.settings();
+        Theme::for_settings(s.theme, app.user_theme_palette(), s.color_depth(caps))
+            .with_color_vision(s.color_vision)
+            .with_low_vision(s.low_vision)
+    }
+
+    /// The lines of the screen with the preview pane of the settings screen blanked, so a test that
+    /// looks for a focus marker or an arrow meets the list only.
+    pub fn lines_without_pane(&mut self) -> Vec<String> {
+        let theme = self.draw_and_theme();
+        lines_without_pane(self.terminal.backend().buffer(), &theme)
+    }
+
+    /// The look of the preview pane of the settings screen, cell by cell.
+    pub fn pane_cells(&mut self) -> Vec<String> {
+        let theme = self.draw_and_theme();
+        pane_cells(self.terminal.backend().buffer(), &theme)
+    }
+
+    pub fn find(&mut self, needle: &str) -> Option<(u16, u16)> {
+        let lines = self.lines();
+        lines.iter().enumerate().find_map(|(row, line)| {
+            let byte = line.find(needle)?;
+            let column = line[..byte].chars().count();
+            Some((u16::try_from(column).ok()?, u16::try_from(row).ok()?))
+        })
+    }
+
+    /// Steps `Down` in the game selection list until `variant` has the focus.
+    pub fn focus_game_variant(&mut self, variant: Variant) {
+        let label = crate::i18n::t(crate::screens::variant_label_key(variant)).into_owned();
+        let max_steps = Variant::ALL.len() + 16;
+        for _ in 0..max_steps {
+            if self
+                .lines()
+                .iter()
+                .any(|l| is_focused_variant_line(l, &label))
+            {
+                return;
+            }
+            self.press(KeyCode::Down);
+        }
+        panic!("variant {label:?} was not focused within {max_steps} steps");
+    }
+}
+
+fn is_focused_variant_line(line: &str, label: &str) -> bool {
+    let Some(at) = line.find('►').or_else(|| line.find('>')) else {
+        return false;
+    };
+    let s = line[at..].trim_end();
+    let s = s.strip_suffix(['█', '░', '#', ':']).unwrap_or(s).trim_end();
+    let r = s.trim_start_matches(['►', '>', ' ']);
+    let name = r.splitn(3, ' ').nth(2).map(str::trim);
+    !r.starts_with('[') && name.is_some_and(|n| n == label || n.starts_with(&format!("{label}  ")))
+}
