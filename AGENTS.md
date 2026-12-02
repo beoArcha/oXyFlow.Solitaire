@@ -22,12 +22,16 @@ with Klondike, Spider, FreeCell and Pyramid. Do not rename the product or binary
   settings, cues, tags, files, device, terminal or localization.
 - `crates/mst` (`.mst` parser and MIDI compiler) depends only on `oxysol-music`, `midly` and `thiserror`,
   does no file, terminal, clock or network access, and is never linked into `oxysol`.
+- `crates/audio` (`oxysol-audio`) owns manifest and style loading, tags, settings API, playlist,
+  mixing and win pause (and device output behind feature `device`), and must not depend on
+  `oxysol-core`, `oxysol-tui`, `oxysol-mst`, files, terminal or localization.
 - `crates/tui` renders and turns input into commands. It never implements game rules and changes
   engine state only through `Session`.
 - `src/` (package `oxysol`) wires the application: persistence, audio output, logging, panic hook, arguments.
-- Dependency direction: `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-music`, and
-  `oxysol-mst` → `oxysol-music`. Never the other way, neither `oxysol-core` nor `oxysol-tui` depends
-  on `oxysol-music`, and `oxysol` never depends on `oxysol-mst`.
+- Dependency direction: `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-music`,
+  `oxysol-audio` → `oxysol-music`, and `oxysol-mst` → `oxysol-music`. Never the other way,
+  neither `oxysol-core` nor `oxysol-tui` depends on `oxysol-music` or `oxysol-audio`, and
+  `oxysol` never depends on `oxysol-mst`.
 
 ## Code rules
 

@@ -1,0 +1,19 @@
+[package]
+name = "oxysol-audio"
+description = "Audio library, tag rules, settings and real-time mixer engine for oXySol"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+oxysol-music.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

@@ -51,6 +51,7 @@ fn tui_dependencies_contain_no_disallowed_crates() {
 
     let forbidden = [
         "oxysol",
+        "oxysol-audio",
         "oxysol-music",
         "serde_json",
         "directories",
@@ -94,6 +95,39 @@ fn music_dependencies_contain_only_midly_serde_and_thiserror() {
 }
 
 #[test]
+fn audio_dependencies_contain_only_allowed_crates() {
+    assert_allowed_dependencies(
+        "crates/audio/Cargo.toml",
+        &[
+            "oxysol-music",
+            "serde",
+            "toml",
+            "thiserror",
+            "tracing",
+            "cpal",
+        ],
+    );
+    let (_, parsed) = read_manifest("crates/audio/Cargo.toml");
+    for section in ["dev-dependencies", "build-dependencies"] {
+        assert!(
+            parsed.get(section).is_none(),
+            "crates/audio/Cargo.toml must not declare [{section}]"
+        );
+    }
+    if let Some(cpal) = parsed
+        .get("dependencies")
+        .and_then(|deps| deps.get("cpal"))
+        .and_then(toml::Value::as_table)
+    {
+        assert_eq!(
+            cpal.get("optional").and_then(toml::Value::as_bool),
+            Some(true),
+            "cpal in crates/audio/Cargo.toml must be optional"
+        );
+    }
+}
+
+#[test]
 fn mst_dependencies_contain_only_oxysol_music_midly_and_thiserror() {
     assert_allowed_dependencies(
         "crates/mst/Cargo.toml",
@@ -109,14 +143,16 @@ fn mst_dependencies_contain_only_oxysol_music_midly_and_thiserror() {
 }
 
 #[test]
-fn core_and_tui_do_not_depend_on_music() {
+fn core_and_tui_do_not_depend_on_music_or_audio() {
     for member in ["crates/core/Cargo.toml", "crates/tui/Cargo.toml"] {
         let (_, parsed) = read_manifest(member);
         for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
-            assert!(
-                !declares(parsed.get(section), "oxysol-music"),
-                "{member} [{section}] must not depend on oxysol-music"
-            );
+            for dep in ["oxysol-music", "oxysol-audio"] {
+                assert!(
+                    !declares(parsed.get(section), dep),
+                    "{member} [{section}] must not depend on {dep}"
+                );
+            }
         }
     }
 }
@@ -125,6 +161,7 @@ fn core_and_tui_do_not_depend_on_music() {
 fn game_packages_do_not_depend_on_mst() {
     for member in [
         "Cargo.toml",
+        "crates/audio/Cargo.toml",
         "crates/core/Cargo.toml",
         "crates/music/Cargo.toml",
         "crates/tui/Cargo.toml",
@@ -242,6 +279,7 @@ fn rusqlite_is_declared_only_by_the_root_package() {
     );
 
     for member in [
+        "crates/audio/Cargo.toml",
         "crates/core/Cargo.toml",
         "crates/mst/Cargo.toml",
         "crates/music/Cargo.toml",
