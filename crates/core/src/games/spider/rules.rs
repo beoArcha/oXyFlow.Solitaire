@@ -3,6 +3,7 @@
 
 use super::{COLUMNS, Column, FOUNDATIONS, RUN_SIZE, Spider};
 use crate::card::{Card, Rank};
+use crate::games::{check_pile_transfer, split_transfer};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::rules;
@@ -101,18 +102,13 @@ impl Spider {
         to: PileRef,
         count: u8,
     ) -> Result<(), MoveError> {
-        for pile in [from, to] {
-            if !self.exists(pile) {
-                return Err(MoveError::NoSuchPile(pile));
-            }
-        }
-        let open = self.open_cards(from)?;
-        let run = open
-            .len()
-            .checked_sub(usize::from(count))
-            .and_then(|at| open.get(at..))
-            .filter(|run| !run.is_empty())
-            .ok_or(MoveError::CountOutOfRange { count })?;
+        let run = check_pile_transfer(
+            from,
+            to,
+            count,
+            |pile| self.exists(pile),
+            |pile| self.open_cards(pile),
+        )?;
         if !rules::descending_same_suit(run) {
             return Err(MoveError::InvalidSequence);
         }
@@ -137,24 +133,21 @@ impl Spider {
         }
     }
 
+    fn open_mut(&mut self, pile: PileRef) -> Option<&mut Vec<Card>> {
+        match pile {
+            PileRef::Tableau(i) => self.columns.get_mut(usize::from(i)).map(|c| &mut c.up),
+            _ => None,
+        }
+    }
+
     fn transfer(&mut self, from: PileRef, to: PileRef, count: u8) -> Result<(), MoveError> {
         self.check_transfer(from, to, count)?;
         let (PileRef::Tableau(source), PileRef::Tableau(target)) = (from, to) else {
             return Err(MoveError::Unsupported);
         };
-        let (source, target) = (usize::from(source), usize::from(target));
-        let cards = self
-            .columns
-            .get_mut(source)
-            .map_or_else(Vec::new, |column| {
-                let at = column.up.len().saturating_sub(usize::from(count));
-                column.up.split_off(at)
-            });
-        if let Some(column) = self.columns.get_mut(target) {
-            column.up.extend(cards);
-        }
-        self.flip_exposed(source);
-        self.collect_run(target);
+        split_transfer(self, from, to, count, Self::open_mut);
+        self.flip_exposed(usize::from(source));
+        self.collect_run(usize::from(target));
         Ok(())
     }
 

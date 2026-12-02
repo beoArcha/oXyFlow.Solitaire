@@ -2,7 +2,7 @@
 
 use super::{CELLS, COLUMNS, FOUNDATIONS, FreeCell, index_ref};
 use crate::card::Card;
-use crate::games::transfer_parts;
+use crate::games::{first_matching_hint, transfers_from};
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::rules;
@@ -37,17 +37,10 @@ impl FreeCell {
     pub(super) fn enumerate_moves(&self) -> Vec<Move> {
         let mut moves = Vec::new();
         for from in sources() {
-            moves.extend(self.transfers_from(from));
-        }
-        moves
-    }
-
-    fn transfers_from(&self, from: PileRef) -> Vec<Move> {
-        let available = self.movable(from).map_or(0, <[Card]>::len);
-        let mut moves = Vec::new();
-        for count in 1..=u8::try_from(available).unwrap_or(u8::MAX) {
-            let accepted = targets().filter(|&to| self.check_transfer(from, to, count).is_ok());
-            moves.extend(accepted.map(|to| Move::Transfer { from, to, count }));
+            let available = self.movable(from).map_or(0, <[Card]>::len);
+            moves.extend(transfers_from(from, available, targets, |to, count| {
+                self.check_transfer(from, to, count).is_ok()
+            }));
         }
         moves
     }
@@ -57,11 +50,7 @@ impl FreeCell {
     /// (a lone card included) to an empty column: that only swaps two columns.
     pub(super) fn suggest(&self) -> Option<Move> {
         let moves = self.enumerate_moves();
-        HINT_RULES.into_iter().find_map(|rule| {
-            moves.iter().copied().find(|&mv| {
-                transfer_parts(mv).is_some_and(|(from, to, count)| rule(self, from, to, count))
-            })
-        })
+        first_matching_hint(self, &moves, &HINT_RULES)
     }
 
     fn column(&self, pile: PileRef) -> Option<&[Card]> {

@@ -13,23 +13,21 @@ mod tests;
 use crate::card::Card;
 use crate::deck;
 use crate::game::{Game, StockStatus};
-use crate::games::index_ref;
 use crate::games::progress::{self, HintProfile};
+use crate::games::{index_ref, ranks_adjacent_with};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot, TableCard};
 
 pub(crate) const ROWS: usize = 4;
 pub(crate) const ROW_LENS: [usize; ROWS] = [3, 6, 9, 10];
 pub(crate) const POSITIONS: usize = 28;
-const RANKS: u8 = 13;
 
 /// Whether a king and an ace count as adjacent ranks. Traditional TriPeaks: they do.
 pub(crate) const KING_ACE_ADJACENT: bool = true;
 
 /// Whether two ranks, given by [`crate::Rank::index`], are one apart under the TriPeaks rule.
 pub(crate) fn ranks_adjacent(a: u8, b: u8) -> bool {
-    let apart = a.abs_diff(b);
-    apart == 1 || (KING_ACE_ADJACENT && apart == RANKS - 1)
+    ranks_adjacent_with(a, b, KING_ACE_ADJACENT)
 }
 
 /// Whether `(row, index)` is a valid peak slot.
