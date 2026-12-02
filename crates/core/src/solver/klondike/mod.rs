@@ -4,6 +4,7 @@
 //! Aces and twos, and every card whose opposite-color lower cards are already home, go to the
 //! foundations at once (the talon only in draw 1: in draw 3 a play shifts the later triples).
 
+mod heuristic;
 mod position;
 mod steps;
 #[cfg(test)]
@@ -15,7 +16,7 @@ use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, rank};
 use crate::solver::search::Model;
-use position::{COLUMNS, SUITS};
+use position::{COLUMNS, DRAW_ONE, SUITS};
 use steps::{Dest, Step};
 
 fn tableau(column: usize) -> PileRef {
@@ -48,7 +49,7 @@ impl Position {
     }
 
     fn settle_once(&mut self, moves: &mut Vec<Move>) -> bool {
-        if self.draw == 1
+        if self.draw == DRAW_ONE
             && let Some(card) = self.talon.waste_top()
             && self.foundation_accepts(card)
             && self.is_safe(card)
@@ -148,11 +149,16 @@ impl Model for Position {
 
     fn apply(&mut self, step: Step, moves: &mut Vec<Move>) {
         self.play(step, moves);
+        self.depth = self.depth.saturating_add(1);
         self.settle(moves);
     }
 
     fn settle(&mut self, moves: &mut Vec<Move>) {
         while self.settle_once(moves) {}
+    }
+
+    fn score(&self) -> u32 {
+        Position::score(self)
     }
 
     fn may_finish(&self) -> bool {

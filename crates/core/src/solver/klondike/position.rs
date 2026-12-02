@@ -9,6 +9,8 @@ use crate::solver::hash::{PositionHash, column_hash, feed_unordered};
 pub(super) const COLUMNS: usize = 7;
 pub(super) const SUITS: usize = 4;
 pub(super) const DECK: u8 = 52;
+/// The draw count of a draw-1 talon.
+pub(super) const DRAW_ONE: usize = 1;
 const COLUMN_CAPACITY: usize = 20;
 const TALON_CAPACITY: usize = 24;
 
@@ -73,6 +75,20 @@ impl Talon {
         hash.feed_bytes(&self.stock[..self.stock_len]);
         hash.feed_bytes(&self.waste[..self.waste_len]);
     }
+
+    /// Feeds the cards as one set. A draw-1 talon has no pass limit and a play takes its card out
+    /// without reordering the rest, so any card left stays reachable and the split between the
+    /// stock and the waste says nothing about the future.
+    fn feed_set(&self, hash: &mut PositionHash) {
+        let mut set = 0_u64;
+        for &card in &self.stock[..self.stock_len] {
+            set |= 1_u64 << card;
+        }
+        for &card in &self.waste[..self.waste_len] {
+            set |= 1_u64 << card;
+        }
+        hash.feed_bytes(&set.to_le_bytes());
+    }
 }
 
 #[derive(Clone)]
@@ -83,6 +99,8 @@ pub(in crate::solver) struct Position {
     pub(super) hidden: [usize; COLUMNS],
     pub(super) talon: Talon,
     pub(super) found: [u8; SUITS],
+    /// The search steps played to reach this position; an ordering hint only, never part of the key.
+    pub(super) depth: u32,
     slot: [u8; SUITS],
 }
 
@@ -91,7 +109,7 @@ impl Position {
     pub(in crate::solver) fn from_piles(draw: DrawCount, piles: &[PileSnapshot]) -> Option<Self> {
         let mut position = Self {
             draw: match draw {
-                DrawCount::One => 1,
+                DrawCount::One => DRAW_ONE,
                 DrawCount::Three => 3,
             },
             cols: [[NONE; COLUMN_CAPACITY]; COLUMNS],
@@ -99,6 +117,7 @@ impl Position {
             hidden: [0; COLUMNS],
             talon: Talon::empty(),
             found: [0; SUITS],
+            depth: 0,
             slot: [NONE; SUITS],
         };
         let stock = face::cards_of(piles, PileRef::Stock);
@@ -223,7 +242,12 @@ impl Position {
         let mut hash = PositionHash::new();
         feed_unordered(&mut hash, &mut columns);
         hash.feed_bytes(&self.found);
-        self.talon.feed(&mut hash);
+        if self.draw == DRAW_ONE {
+            self.talon.feed_set(&mut hash);
+        } else {
+            self.talon.feed(&mut hash);
+        }
         hash.key()
     }
 }
+

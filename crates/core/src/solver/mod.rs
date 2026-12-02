@@ -130,7 +130,7 @@ fn search_deal(variant: Variant, seed: u64, budget: SolveBudget) -> Searched {
     let finish = |moves: &[Move]| finishing_tail(variant, seed, moves);
     match variant {
         Variant::Klondike(draw) => solve_model(
-            Strategy::DepthFirst,
+            Strategy::BestFirst,
             klondike::Position::from_piles(draw, &piles),
             budget,
             &finish,

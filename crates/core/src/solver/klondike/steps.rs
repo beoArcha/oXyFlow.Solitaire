@@ -91,10 +91,15 @@ impl Position {
         }
     }
 
+    /// A safe card never goes back down: no card left can build on it, and it must return home
+    /// anyway, so leaving it on its foundation loses no win.
     fn retreats(&self, suit: usize, out: &mut Vec<Step>) {
         let Some(card) = self.foundation_top(suit) else {
             return;
         };
+        if self.is_safe(card) {
+            return;
+        }
         let first_empty = (0..COLUMNS).find(|&to| self.len[to] == 0);
         for to in 0..COLUMNS {
             let empty = self.len[to] == 0;
@@ -182,3 +187,6 @@ impl Position {
         })
     }
 }
+
+
+
