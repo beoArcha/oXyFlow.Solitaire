@@ -23,7 +23,6 @@ pub(super) struct Place {
     quick: Aids,
 }
 
-/// Whether an effect did something: every effect except `None` opens, closes, starts or confirms.
 pub(super) fn activates(effect: &Effect) -> bool {
     !matches!(effect, Effect::None)
 }

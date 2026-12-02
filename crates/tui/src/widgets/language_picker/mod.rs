@@ -84,7 +84,6 @@ impl LanguagePicker {
         self.pointer = None;
     }
 
-    /// The highlighted language of the open list.
     pub(crate) fn focus_index(&self) -> usize {
         self.open.unwrap_or(0)
     }
