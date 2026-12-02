@@ -7,7 +7,7 @@ use std::sync::Arc;
 use thiserror::Error;
 
 use super::sequence::{Event, EventKind, Sequence};
-use super::timbre::Programs;
+use super::timbre::Kit;
 use voice::{FadeTail, NoteStart, Voice};
 
 /// The number of simultaneous voices a synthesizer has unless told otherwise.
@@ -81,7 +81,7 @@ impl FadePool {
 /// quietest existing tail is dropped.
 pub struct Synth {
     sample_rate: u32,
-    programs: Programs,
+    kit: Kit,
     voices: Vec<Voice>,
     tails: FadePool,
     playback: Option<Playback>,
@@ -89,22 +89,27 @@ pub struct Synth {
 }
 
 impl Synth {
-    pub fn new(sample_rate: u32, programs: Programs) -> Self {
-        Self::with_voice_limit(sample_rate, DEFAULT_VOICE_LIMIT, programs)
+    pub fn new(sample_rate: u32, kit: Kit) -> Self {
+        Self::with_voice_limit(sample_rate, DEFAULT_VOICE_LIMIT, kit)
     }
 
     /// A synthesizer with `voice_limit` voices (at least one). When all are busy, the quietest
     /// released voice is stolen first, or the oldest voice if none is released.
-    pub fn with_voice_limit(sample_rate: u32, voice_limit: usize, programs: Programs) -> Self {
+    pub fn with_voice_limit(sample_rate: u32, voice_limit: usize, kit: Kit) -> Self {
         let limit = voice_limit.max(1);
         Self {
             sample_rate,
-            programs,
+            kit,
             voices: vec![Voice::idle(); limit],
             tails: FadePool::new(limit),
             playback: None,
             started_notes: 0,
         }
+    }
+
+    /// Replaces the active timbre kit while keeping the playback position and active voices.
+    pub fn set_kit(&mut self, kit: Kit) {
+        self.kit = kit;
     }
 
     /// Replaces whatever is playing. Active voices of the previous sequence fade out over 2 ms.
@@ -214,7 +219,9 @@ impl Synth {
     }
 
     fn note_on(&mut self, note: NoteStart, program: u8) {
-        let timbre = self.programs.get(program);
+        let Some(timbre) = self.kit.timbre_for(note.channel, note.key, program) else {
+            return;
+        };
         self.started_notes += 1;
         let order = self.started_notes;
         let sample_rate = self.sample_rate as f32;
@@ -271,8 +278,8 @@ impl Synth {
 }
 
 /// Renders a whole sequence, including the release tails, into a buffer. For tests and tools.
-pub fn render(sequence: Arc<Sequence>, programs: Programs) -> Vec<f32> {
-    let mut synth = Synth::new(sequence.sample_rate(), programs);
+pub fn render(sequence: Arc<Sequence>, kit: Kit) -> Vec<f32> {
+    let mut synth = Synth::new(sequence.sample_rate(), kit);
     let mut out = Vec::new();
     if synth.start(sequence).is_err() {
         return out;

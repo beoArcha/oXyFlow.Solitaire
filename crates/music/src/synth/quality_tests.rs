@@ -1,11 +1,13 @@
-use std::collections::BTreeMap;
-
 use midly::num::{u4, u7, u15, u28};
 use midly::{Format, MidiMessage, Timing, TrackEvent, TrackEventKind};
 
 use super::*;
+use crate::role::Role;
 use crate::test_support::{Item, RATE, TICKS, smf_bytes, track, write};
-use crate::timbre::{Timbre, Waveform};
+use crate::timbre::{Kit, Timbre, Waveform};
+
+const LEAD_PROGRAM: u8 = 73;
+const ANSWER_PROGRAM: u8 = 71;
 
 fn smooth_sine(gain: f32) -> Timbre {
     Timbre {
@@ -21,7 +23,9 @@ fn smooth_sine(gain: f32) -> Timbre {
 }
 
 fn load(events: &[(u32, Item)]) -> Arc<Sequence> {
-    Arc::new(Sequence::from_midi(&smf_bytes(events), RATE).unwrap())
+    let mut with_program = vec![(0, Item::Program(LEAD_PROGRAM))];
+    with_program.extend_from_slice(events);
+    Arc::new(Sequence::from_midi(&smf_bytes(&with_program), RATE).unwrap())
 }
 
 fn note_on_program(delta: u32, key: u8, program: u8) -> Vec<TrackEvent<'static>> {
@@ -93,7 +97,7 @@ fn default_voice_limit_is_32() {
         .map(|offset| (0, Item::On(40 + offset)))
         .chain([(480, Item::End)])
         .collect();
-    let mut synth = Synth::new(RATE, Programs::new(BTreeMap::from([(0, smooth_sine(0.2))])));
+    let mut synth = Synth::new(RATE, Kit::uniform(smooth_sine(0.2)));
     synth.start(load(&chord)).unwrap();
     let mut block = [0.0f32; 64];
     synth.fill(&mut block);
@@ -102,16 +106,14 @@ fn default_voice_limit_is_32() {
 
 #[test]
 fn stealing_prefers_quietest_released_voice_then_oldest() {
-    let programs = Programs::new(BTreeMap::from([
-        (0, smooth_sine(0.9)),
-        (1, smooth_sine(0.2)),
-    ]));
+    let mut kit = Kit::uniform(smooth_sine(0.9));
+    kit.set_role(Role::Answer, smooth_sine(0.2)).unwrap();
     let mut events = Vec::new();
-    events.extend(note_on_program(0, 60, 0));
-    events.extend(note_on_program(10, 62, 1));
+    events.extend(note_on_program(0, 60, LEAD_PROGRAM));
+    events.extend(note_on_program(10, 62, ANSWER_PROGRAM));
     events.push(note_off(10, 60));
     events.push(note_off(10, 62));
-    events.extend(note_on_program(20, 64, 0));
+    events.extend(note_on_program(20, 64, LEAD_PROGRAM));
     events.push(TrackEvent {
         delta: u28::from(480),
         kind: midly::TrackEventKind::Meta(midly::MetaMessage::EndOfTrack),
@@ -122,7 +124,7 @@ fn stealing_prefers_quietest_released_voice_then_oldest() {
         vec![events],
     );
     let seq = Arc::new(Sequence::from_midi(&bytes, RATE).unwrap());
-    let mut synth = Synth::with_voice_limit(RATE, 2, programs.clone());
+    let mut synth = Synth::with_voice_limit(RATE, 2, kit.clone());
     synth.start(seq).unwrap();
     let mut block = [0.0f32; 5_000];
     synth.fill(&mut block);
@@ -136,7 +138,7 @@ fn stealing_prefers_quietest_released_voice_then_oldest() {
         (20, Item::On(64)),
         (480, Item::End),
     ]);
-    let mut synth2 = Synth::with_voice_limit(RATE, 2, programs.clone());
+    let mut synth2 = Synth::with_voice_limit(RATE, 2, kit.clone());
     synth2.start(held_vs_released).unwrap();
     synth2.fill(&mut block);
     let orders2: Vec<u64> = synth2.voices.iter().map(Voice::order).collect();
@@ -148,7 +150,7 @@ fn stealing_prefers_quietest_released_voice_then_oldest() {
         (20, Item::On(64)),
         (480, Item::End),
     ]);
-    let mut synth3 = Synth::with_voice_limit(RATE, 2, programs);
+    let mut synth3 = Synth::with_voice_limit(RATE, 2, kit);
     synth3.start(all_held).unwrap();
     synth3.fill(&mut block);
     let orders3: Vec<u64> = synth3.voices.iter().map(Voice::order).collect();
@@ -157,14 +159,14 @@ fn stealing_prefers_quietest_released_voice_then_oldest() {
 
 #[test]
 fn stealing_and_cutting_step_is_at_most_0_03() {
-    let programs = Programs::new(BTreeMap::from([(0, smooth_sine(0.7))]));
+    let kit = Kit::uniform(smooth_sine(0.7));
     let steal_seq = load(&[
         (0, Item::On(57)),
         (0, Item::On(60)),
         (120, Item::On(64)),
         (480, Item::End),
     ]);
-    let mut synth = Synth::with_voice_limit(RATE, 2, programs.clone());
+    let mut synth = Synth::with_voice_limit(RATE, 2, kit.clone());
     synth.start(steal_seq).unwrap();
     let mut out = vec![0.0f32; 16_000];
     synth.fill(&mut out);
@@ -180,10 +182,7 @@ fn stealing_and_cutting_step_is_at_most_0_03() {
         many.push((0, Item::On(48 + i)));
     }
     many.push((480, Item::End));
-    let mut synth_many = Synth::new(
-        RATE,
-        Programs::new(BTreeMap::from([(0, smooth_sine(0.25))])),
-    );
+    let mut synth_many = Synth::new(RATE, Kit::uniform(smooth_sine(0.25)));
     synth_many.start(load(&many)).unwrap();
     let mut block = [0.0f32; 512];
     synth_many.fill(&mut block);
@@ -193,7 +192,7 @@ fn stealing_and_cutting_step_is_at_most_0_03() {
         max_step(&block)
     );
 
-    let mut cut_synth = Synth::new(RATE, programs);
+    let mut cut_synth = Synth::new(RATE, kit);
     cut_synth
         .start(load(&[
             (0, Item::On(57)),

@@ -1,8 +1,8 @@
 # Sound and music design
 
-Status: design for phase 7, not implemented. Review of 2026-12-02 (Opus, very high effort), decision T-55. The cards are in
-`docs/task_list/phase-7.md`, section "Sound". A card that implements a part moves its contract to `architecture.md`
-(P7-38 moves the `.mst` format to `docs/tech/mst.md`); the last card, P7-51, removes what is left here.
+Status: design for phase 7, partly implemented; the `.mst` format and the role kits have their contracts in `mst.md`
+and `architecture.md`. Review of 2026-12-02 (Opus, very high effort), decision T-55. The cards are in
+`docs/task_list/phase-7.md`, section "Sound". The last card, P7-51, removes what is left here.
 
 In short: three crates (`oxysol-music`, `oxysol-mst`, `oxysol-audio`), scores as `.mst` text with parts named by role, a
 generated manifest with the SHA-512 of every MIDI file, and tags that decide which switch and level a sound obeys.
@@ -47,7 +47,7 @@ generated manifest with the SHA-512 of every MIDI file, and tags that decide whi
 
 ### One quality limit
 
-The naive saw wave is harsh for trumpets: −15.7 dB of non-harmonic energy at C6. A band-limited (PolyBLEP) version measured −31.1 dB. No shipped program uses saw, so this changes no existing sound. P7-37 made the saw band-limited, so this limit no longer applies.
+The naive saw wave is harsh for trumpets: −15.7 dB of non-harmonic energy at C6. A band-limited (PolyBLEP) version measured −31.1 dB. The default style uses saw only for its brass role, and P7-37 made the saw band-limited, so this limit no longer applies.
 
 ## Architecture
 
@@ -212,12 +212,12 @@ Starting values are waveform, optional cutoff, attack/decay/sustain/release, gai
 | cymbal `c` | drums | key 49 | noise 9000 Hz .001/.80/0/.30, .16 | noise .001/.45/0/.10, .13 |
 | rocket `r` | fireworks | key 72 | sine .05/.4/.3/.15, .14 | square .02/.2/.4/.05, .07 |
 | burst `b` | fireworks | key 55 | noise 1800 Hz .002/.60/0/.30, .34 | noise 3000 Hz .001/.35/0/.10, .30 |
-| tick | short cue | 115 | program 1 today | program 1 today |
-| blip | short cue | 80 | program 0 today | program 0 today |
-| buzz | refusal cue | 38 | program 2 today | program 2 today |
-| ping | hint cue | 9 | program 0 today | program 3 today |
+| tick | short cue | 115 | triangle .008/.18/.15/.12, .28 | square .001/.02/.1/.01, .25 |
+| blip | short cue | 80 | sine .005/.15/.1/.15, .30 | square .002/.04/.5/.02, .30 |
+| buzz | refusal cue | 38 | triangle .010/.20/.1/.15, .25 | square .003/.08/.6/.04, .32 |
+| ping | hint cue | 9 | sine .005/.15/.1/.15, .30 | triangle .002/.06/.4/.05, .35 |
 
-The example sheet (with those notes) rendered with these values, using today's synth without sweep:
+The example sheet (with those notes) rendered with these values and no sweep:
 - Default: −24.0 dB RMS, peak 0.48.
 - Retro: −25.4 dB RMS, peak 0.40.
 - At most 11 voices in both.

@@ -135,7 +135,7 @@ fn the_default_style_plays_on_the_default_device() {
     assert!(audio.available());
     audio.play(SoundCue::CardPick);
     std::thread::sleep(std::time::Duration::from_millis(800));
-    audio.play(SoundCue::Win);
+    audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
     std::thread::sleep(std::time::Duration::from_millis(2_000));
     assert!(audio.available());
 }
