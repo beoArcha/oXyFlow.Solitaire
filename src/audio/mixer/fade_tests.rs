@@ -3,19 +3,20 @@ use std::collections::HashMap;
 use oxysol_tui::audio::MusicGenre;
 
 use super::*;
-use crate::audio::test_support::{Item, RATE, smf_bytes};
+use crate::audio::test_support::{Item, LEAD_PROGRAM, RATE, kit_toml, smf_bytes};
 
-const STYLE_TEXT: &str = concat!(
-    "[cues]\n",
-    "card_pick = \"pick.mid\"\n\n",
-    "[programs.0]\n",
-    "waveform = \"sine\"\n",
-    "attack = 0.005\n",
-    "decay = 0.0\n",
-    "sustain = 1.0\n",
-    "release = 0.5\n",
-    "gain = 0.3\n",
-);
+fn style_text() -> String {
+    format!(
+        "[cues]\ncard_pick = \"pick.mid\"\n\n{}",
+        kit_toml(
+            &[(
+                "lead",
+                "waveform = \"sine\"\nattack = 0.005\ndecay = 0.0\nsustain = 1.0\nrelease = 0.5\ngain = 0.3\n",
+            )],
+            &[],
+        )
+    )
+}
 
 const CATALOG_TEXT: &str = concat!(
     "[[piece]]\n",
@@ -29,17 +30,21 @@ const CATALOG_TEXT: &str = concat!(
 );
 
 fn fade_bank() -> Bank {
-    let cue = smf_bytes(&[(0, Item::On(60)), (1920, Item::Off(60)), (0, Item::End)]);
-    let files: HashMap<&str, Vec<u8>> = HashMap::from([
-        ("style.toml", STYLE_TEXT.as_bytes().to_vec()),
-        ("pick.mid", cue),
+    let cue = smf_bytes(&[
+        (0, Item::Program(LEAD_PROGRAM)),
+        (0, Item::On(60)),
+        (1920, Item::Off(60)),
+        (0, Item::End),
     ]);
+    let files: HashMap<&str, Vec<u8>> =
+        HashMap::from([("style.toml", style_text().into_bytes()), ("pick.mid", cue)]);
     Bank::build("fade_test", |name| files.get(name).map(Vec::as_slice), RATE).unwrap()
 }
 
 fn fade_catalog() -> MusicCatalog {
     let note = |pitch| {
         smf_bytes(&[
+            (0, Item::Program(LEAD_PROGRAM)),
             (0, Item::On(pitch)),
             (1920, Item::Off(pitch)),
             (0, Item::End),

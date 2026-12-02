@@ -2,7 +2,6 @@
 
 pub mod error;
 mod fmt;
-mod legacy;
 mod manifest;
 mod pipeline;
 mod scan;

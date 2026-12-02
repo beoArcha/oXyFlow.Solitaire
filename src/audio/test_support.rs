@@ -2,8 +2,10 @@
 
 use midly::num::{u4, u7, u15, u28};
 use midly::{Format, Header, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind};
+use oxysol_music::role::{Hit, Role};
 
 pub const RATE: u32 = 44_100;
+pub const LEAD_PROGRAM: u8 = 73;
 const TICKS: u16 = 480;
 
 #[derive(Debug, Clone, Copy)]
@@ -65,4 +67,29 @@ pub fn smf_bytes(events: &[(u32, Item)]) -> Vec<u8> {
         Timing::Metrical(u15::from(TICKS)),
         vec![track(events)],
     )
+}
+
+pub fn kit_toml(role_overrides: &[(&str, &str)], hit_overrides: &[(&str, &str)]) -> String {
+    let mut out = String::new();
+    for role in Role::PITCHED {
+        let name = role.name();
+        out.push_str(&format!("[role.{name}]\n"));
+        if let Some((_, body)) = role_overrides.iter().find(|(target, _)| *target == name) {
+            out.push_str(body);
+            if !body.ends_with('\n') {
+                out.push('\n');
+            }
+        }
+    }
+    for hit in Hit::ALL {
+        let name = hit.name();
+        out.push_str(&format!("[hit.{name}]\n"));
+        if let Some((_, body)) = hit_overrides.iter().find(|(target, _)| *target == name) {
+            out.push_str(body);
+            if !body.ends_with('\n') {
+                out.push('\n');
+            }
+        }
+    }
+    out
 }

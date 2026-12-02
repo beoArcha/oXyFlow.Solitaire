@@ -1,16 +1,21 @@
 use std::collections::HashMap;
 
+use oxysol_music::role::Role;
 use oxysol_tui::SoundCue;
 
 use super::*;
-use crate::audio::test_support::{Item, RATE, smf_bytes};
+use crate::audio::test_support::{Item, LEAD_PROGRAM, RATE, kit_toml, smf_bytes};
 
-const MANIFEST_TEXT: &str =
-    "[cues]\ncard_pick = \"pick.mid\"\n\n[programs.0]\nwaveform = \"square\"\n";
+fn manifest_text() -> String {
+    format!(
+        "[cues]\ncard_pick = \"pick.mid\"\n\n{}",
+        kit_toml(&[("lead", "waveform = \"square\"\n")], &[])
+    )
+}
 
 fn note_file() -> Vec<u8> {
     smf_bytes(&[
-        (0, Item::Program(0)),
+        (0, Item::Program(LEAD_PROGRAM)),
         (0, Item::On(60)),
         (480, Item::Off(60)),
         (0, Item::End),
@@ -19,7 +24,7 @@ fn note_file() -> Vec<u8> {
 
 fn complete_style() -> HashMap<&'static str, Vec<u8>> {
     HashMap::from([
-        ("style.toml", MANIFEST_TEXT.as_bytes().to_vec()),
+        ("style.toml", manifest_text().into_bytes()),
         ("pick.mid", note_file()),
     ])
 }
@@ -33,8 +38,8 @@ fn a_complete_style_builds_cues_at_the_output_rate() {
     let bank = build(&complete_style()).expect("the style is complete");
     let pick = bank.cue(SoundCue::CardPick).expect("card_pick is mapped");
     assert_eq!(pick.sample_rate(), RATE);
-    assert!(bank.cue(SoundCue::Win).is_none());
-    assert!(bank.programs().get(0).waveform != Default::default());
+    assert!(bank.cue(SoundCue::CardPlace).is_none());
+    assert!(bank.kit().role(Role::Lead).unwrap().waveform != Default::default());
 }
 
 #[test]
@@ -107,7 +112,7 @@ fn the_style_list_offers_default_and_retro_with_their_names() {
 
 #[test]
 fn a_style_without_a_name_is_listed_by_its_id() {
-    let without_name = style_info("custom", Some(MANIFEST_TEXT.as_bytes()));
+    let without_name = style_info("custom", Some(manifest_text().as_bytes()));
     assert_eq!(without_name.name, "custom");
     let named = style_info(
         "custom",

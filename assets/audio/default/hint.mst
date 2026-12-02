@@ -1,0 +1,7 @@
+mst 1
+title "Hint"
+kind effect
+tags board notice
+tempo 160
+parts ping
+ping E6:16 B6:8

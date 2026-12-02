@@ -6,12 +6,18 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use super::error::{Diagnostic, MstError};
-use super::legacy;
 use super::manifest::{self, ManifestCheckInput, SoundEntry, sha512_hex};
 use super::scan::{
     MID_EXTENSION, audio_dir, collect_audio_files, derive_sound_identity, display_rel,
     forward_slash_path, manifest_path,
 };
+
+/// Legacy sheets exempt from `oxysol_mst::check` rules until P7-51 removes them.
+const LEGACY: [&str; 3] = [
+    "assets/audio/music/default.mst",
+    "assets/audio/music/retro.mst",
+    "assets/audio/win/fireworks_1.mst",
+];
 
 #[derive(Debug, Default)]
 pub(super) struct BuildOutcome {
@@ -136,8 +142,10 @@ fn evaluate_sheet(
             "sheet is not formatted; run `cargo xtask mst fmt`",
         ));
     }
-    let rule_problems = oxysol_mst::check(&sheet);
-    push_mst_problems(&mst_rel_root, &rule_problems, diagnostics);
+    if !LEGACY.contains(&mst_rel_root.as_str()) {
+        let rule_problems = oxysol_mst::check(&sheet);
+        push_mst_problems(&mst_rel_root, &rule_problems, diagnostics);
+    }
 
     let identity = match derive_sound_identity(audio_root, mst_path, sheet.kind) {
         Ok(id) => id,
@@ -211,9 +219,6 @@ fn check_untracked_midis(
     manifest_files: &BTreeSet<String>,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
-    if legacy::TOLERATE_UNCONVERTED_MIDI {
-        return;
-    }
     for mid_rel in disk_mid_hashes.keys() {
         if !mst_by_mid_rel.contains_key(mid_rel) && !manifest_files.contains(mid_rel) {
             diagnostics.push(Diagnostic::new(

@@ -51,7 +51,7 @@ struct CueVoice {
 impl CueVoice {
     fn new(sample_rate: u32, bank: &Bank) -> Self {
         Self {
-            synth: Synth::new(sample_rate, bank.programs().clone()),
+            synth: Synth::new(sample_rate, bank.kit().clone()),
             channel: AudioChannel::Game,
         }
     }
@@ -102,7 +102,7 @@ impl Mixer {
         let cues = (0..CUE_VOICES)
             .map(|_| CueVoice::new(sample_rate, &bank))
             .collect();
-        let music = Synth::new(sample_rate, bank.programs().clone());
+        let music = Synth::new(sample_rate, bank.kit().clone());
         let playlist = Vec::with_capacity(catalog.pieces().len());
         let settings = AudioOptions {
             master: 0,
@@ -182,10 +182,7 @@ impl Mixer {
             return Ok(());
         }
         let sequence = match cue {
-            SoundCue::Celebration(id) => self
-                .win_sounds
-                .get(id)
-                .or_else(|| self.bank.cue(SoundCue::Win)),
+            SoundCue::Celebration(id) => self.win_sounds.get(id),
             other => self.bank.cue(other),
         };
         let Some(sequence) = sequence else {

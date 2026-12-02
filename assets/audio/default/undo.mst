@@ -1,0 +1,7 @@
+mst 1
+title "Undo"
+kind effect
+tags board move
+tempo 160
+parts blip
+blip G5:16 E5:16 D5:16 C5:8

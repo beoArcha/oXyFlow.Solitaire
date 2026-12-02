@@ -1,0 +1,7 @@
+mst 1
+title "Menu move"
+kind effect
+tags interface move
+tempo 240
+parts tick
+tick F#5:32

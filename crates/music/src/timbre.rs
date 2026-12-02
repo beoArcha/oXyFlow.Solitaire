@@ -1,12 +1,14 @@
-//! Oscillator waveforms, ADSR envelopes and per-program timbre tables.
+//! Oscillator waveforms, ADSR envelopes and role/hit timbre kits.
 
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
 use thiserror::Error;
 
-/// Highest valid MIDI program number (`0..=127`).
-pub const MAX_PROGRAM: u8 = 127;
+use super::role::{Hit, Role};
+
+/// Zero-based MIDI channel 10 used for unpitched percussion and fireworks hits.
+pub const DRUM_CHANNEL: u8 = 9;
 /// Maximum allowed ADSR envelope stage duration and pitch sweep duration in seconds.
 pub const MAX_ENVELOPE_SECONDS: f32 = 10.0;
 /// Maximum allowed low-pass filter cutoff frequency in hertz.
@@ -21,6 +23,29 @@ pub enum TimbreError {
     OutOfRange { field: &'static str },
 }
 
+/// Failure to build or update a [`Kit`].
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+pub enum KitError {
+    #[error("missing timbre for role `{role}`")]
+    MissingRole { role: &'static str },
+    #[error("unpitched role `{role}` has no single timbre")]
+    UnpitchedRole { role: &'static str },
+    #[error("missing timbre for hit `{hit}`")]
+    MissingHit { hit: &'static str },
+    #[error("role `{role}`: {source}")]
+    InvalidRoleTimbre {
+        role: &'static str,
+        #[source]
+        source: TimbreError,
+    },
+    #[error("hit `{hit}`: {source}")]
+    InvalidHitTimbre {
+        hit: &'static str,
+        #[source]
+        source: TimbreError,
+    },
+}
+
 /// The shape of the oscillator. `noise` is a deterministic pseudo-random source seeded per voice.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -33,7 +58,7 @@ pub enum Waveform {
     Noise,
 }
 
-/// The timbre of one MIDI program. Times are in seconds, `sustain` and `gain` are `0..=1`, `cutoff`
+/// The timbre of one role or hit. Times are in seconds, `sustain` and `gain` are `0..=1`, `cutoff`
 /// is in hertz with `None` leaving the waveform unfiltered. The `cutoff` corner is accurate well
 /// below the Nyquist rate and approximate above roughly a quarter of the sample rate. `sweep` is
 /// the starting pitch offset in semitones (`-96..=96`; positive starts above the note, negative
@@ -106,175 +131,96 @@ fn in_sweep(value: f32) -> bool {
     (-MAX_SWEEP_SEMITONES..=MAX_SWEEP_SEMITONES).contains(&value)
 }
 
-/// The timbres of a style by MIDI program; undefined programs use the default timbre.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct Programs {
-    timbres: BTreeMap<u8, Timbre>,
+/// One [`Timbre`] for every pitched [`Role`] and every [`Hit`]; no fallback for missing entries.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Kit {
+    roles: [Timbre; Role::PITCHED.len()],
+    hits: [Timbre; Hit::ALL.len()],
 }
 
-impl Programs {
-    pub fn new(timbres: BTreeMap<u8, Timbre>) -> Self {
-        Self { timbres }
+impl Kit {
+    pub fn new(
+        roles: BTreeMap<Role, Timbre>,
+        hits: BTreeMap<Hit, Timbre>,
+    ) -> Result<Self, KitError> {
+        for role in roles.keys() {
+            if !role.is_pitched() {
+                return Err(KitError::UnpitchedRole { role: role.name() });
+            }
+        }
+        let mut kit = Self::uniform(Timbre::default());
+        for role in Role::PITCHED {
+            let timbre = roles
+                .get(&role)
+                .ok_or(KitError::MissingRole { role: role.name() })?;
+            kit.set_role(role, *timbre)?;
+        }
+        for hit in Hit::ALL {
+            let timbre = hits
+                .get(&hit)
+                .ok_or(KitError::MissingHit { hit: hit.name() })?;
+            kit.set_hit(hit, *timbre)?;
+        }
+        Ok(kit)
     }
 
-    pub fn get(&self, program: u8) -> Timbre {
-        self.timbres.get(&program).copied().unwrap_or_default()
+    /// For tests and for a bank without a style, where no note ever plays.
+    pub const fn uniform(timbre: Timbre) -> Self {
+        Self {
+            roles: [timbre; Role::PITCHED.len()],
+            hits: [timbre; Hit::ALL.len()],
+        }
+    }
+
+    pub fn role(&self, role: Role) -> Option<Timbre> {
+        role.pitched_index()
+            .and_then(|idx| self.roles.get(idx))
+            .copied()
+    }
+
+    pub fn hit(&self, hit: Hit) -> Timbre {
+        self.hits[hit.index()]
+    }
+
+    pub fn set_role(&mut self, role: Role, timbre: Timbre) -> Result<(), KitError> {
+        let Some(idx) = role.pitched_index() else {
+            return Err(KitError::UnpitchedRole { role: role.name() });
+        };
+        timbre
+            .validate()
+            .map_err(|source| KitError::InvalidRoleTimbre {
+                role: role.name(),
+                source,
+            })?;
+        if let Some(slot) = self.roles.get_mut(idx) {
+            *slot = timbre;
+        }
+        Ok(())
+    }
+
+    pub fn set_hit(&mut self, hit: Hit, timbre: Timbre) -> Result<(), KitError> {
+        timbre
+            .validate()
+            .map_err(|source| KitError::InvalidHitTimbre {
+                hit: hit.name(),
+                source,
+            })?;
+        if let Some(slot) = self.hits.get_mut(hit.index()) {
+            *slot = timbre;
+        }
+        Ok(())
+    }
+
+    /// Resolves a MIDI note-on to its role or hit timbre, or `None` when the program or channel-10
+    /// key does not belong to any role or hit.
+    pub fn timbre_for(&self, channel: u8, key: u8, program: u8) -> Option<Timbre> {
+        if channel == DRUM_CHANNEL {
+            Hit::from_gm_key(key).map(|hit| self.hit(hit))
+        } else {
+            Role::from_gm_program(program).and_then(|role| self.role(role))
+        }
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn default_timbre_is_valid() {
-        assert_eq!(Timbre::default().validate(), Ok(()));
-    }
-
-    #[test]
-    fn timbre_validate_rejects_out_of_range_fields() {
-        let cases = [
-            (
-                "attack",
-                Timbre {
-                    attack: -0.1,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "decay",
-                Timbre {
-                    decay: 10.1,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "release",
-                Timbre {
-                    release: f32::NAN,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "sustain",
-                Timbre {
-                    sustain: 1.5,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "gain",
-                Timbre {
-                    gain: -0.01,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "cutoff",
-                Timbre {
-                    cutoff: Some(0.0),
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "cutoff",
-                Timbre {
-                    cutoff: Some(20_000.5),
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "sweep",
-                Timbre {
-                    sweep: 96.5,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "sweep",
-                Timbre {
-                    sweep: -96.5,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "sweep",
-                Timbre {
-                    sweep: f32::NAN,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "sweep",
-                Timbre {
-                    sweep: f32::INFINITY,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "sweep",
-                Timbre {
-                    sweep: f32::NEG_INFINITY,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "sweep_time",
-                Timbre {
-                    sweep_time: -0.01,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "sweep_time",
-                Timbre {
-                    sweep_time: 10.1,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "sweep_time",
-                Timbre {
-                    sweep_time: f32::NAN,
-                    ..Timbre::default()
-                },
-            ),
-            (
-                "sweep_time",
-                Timbre {
-                    sweep_time: f32::INFINITY,
-                    ..Timbre::default()
-                },
-            ),
-        ];
-        for (field, timbre) in cases {
-            assert_eq!(timbre.validate(), Err(TimbreError::OutOfRange { field }));
-        }
-    }
-
-    #[test]
-    fn valid_sweep_values_pass_validation() {
-        for sweep in [-MAX_SWEEP_SEMITONES, -24.0, 0.0, 24.0, MAX_SWEEP_SEMITONES] {
-            for sweep_time in [0.0, 0.04, MAX_ENVELOPE_SECONDS] {
-                let timbre = Timbre {
-                    sweep,
-                    sweep_time,
-                    ..Timbre::default()
-                };
-                assert_eq!(timbre.validate(), Ok(()));
-            }
-        }
-    }
-
-    #[test]
-    fn programs_returns_assigned_or_default_timbre() {
-        let custom = Timbre {
-            waveform: Waveform::Triangle,
-            cutoff: Some(1_200.0),
-            ..Timbre::default()
-        };
-        let programs = Programs::new(BTreeMap::from([(73, custom)]));
-        assert_eq!(programs.get(73), custom);
-        assert_eq!(programs.get(0), Timbre::default());
-    }
-}
+mod tests;
