@@ -13,5 +13,6 @@ pub mod overlay;
 pub mod pile;
 pub mod scrollbar;
 pub mod slider;
+pub mod sound_row;
 pub mod text;
 pub mod too_small;

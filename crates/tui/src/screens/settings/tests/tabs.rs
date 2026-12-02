@@ -158,7 +158,12 @@ fn popular_aliases_and_canonical_rows_sync_both_ways() {
         focus_in_tab(&mut h, Tab::Popular, field);
         let label = t(field.label_key()).into_owned();
         let initial_line = bare(&line_of(&mut h, &label)).trim_start().to_owned();
-        h.press(KeyCode::Right);
+        let (forward, back) = if field.is_sound_row() {
+            (KeyCode::Enter, KeyCode::Enter)
+        } else {
+            (KeyCode::Right, KeyCode::Left)
+        };
+        h.press(forward);
         let updated_popular = bare(&line_of(&mut h, &label)).trim_start().to_owned();
         assert_ne!(updated_popular, initial_line, "{field:?} popular changed");
 
@@ -169,7 +174,7 @@ fn popular_aliases_and_canonical_rows_sync_both_ways() {
             "{field:?} popular -> canonical"
         );
 
-        h.press(KeyCode::Left);
+        h.press(back);
         let reverted_canonical = bare(&line_of(&mut h, &label)).trim_start().to_owned();
         assert_eq!(
             reverted_canonical, initial_line,
