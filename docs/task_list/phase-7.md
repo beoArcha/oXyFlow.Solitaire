@@ -619,10 +619,10 @@ P7-34.
 Order of work, at most three cards at once:
 
 1. Done: P7-14 to P7-18 and P7-20.
-2. P7-35 (a bug fix) and P7-36, then P7-37 and P7-38.
+2. Done: P7-35 and P7-36. Next O-143 (the Settings tabs, independent of the sound crates), P7-37 and P7-38.
 3. P7-39 → P7-40 → P7-41 → P7-42, then P7-43 and P7-45.
 4. P7-44, and the pilots P7-25 and P7-47. **Stop: the owner listens.**
-5. The other seven pieces, alongside P7-21 and then P7-19 (they share app files).
+5. O-144, and the other seven pieces, alongside P7-21 and then P7-19 (they share app files).
 6. P7-23 → P7-24, and P7-51 after all nine pieces.
 
 ### P7-14 — Audio channels: master plus music, game, win and menu effects
@@ -891,8 +891,43 @@ Order of work, at most three cards at once:
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-43
 - **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`, `crates/tui/src/app/celebration_tests.rs`, `src/audio/**`, `locales/*/audio.toml`, `locales/*/common.toml`, `locales/*/settings.toml`, `docs/tech/architecture.md`
-- **Scope:** remove the retro genre and the fireworks family; `CelebrationId` has 4 values. `music_place` keeps its saved values but now means "game only" or "game and main menu". Menu music covers every screen outside the board. "Win animation" goes and "Reduced motion" stays (they would do the same). New switch "Quiet music on a win", on by default: the music fades out for the win piece and returns after it.
+- **Scope:** remove the retro genre and the fireworks family; `CelebrationId` has 4 values. Keep the order and the dimmed dependent rows of O-143. A genre without any piece is dimmed with the value "no pieces yet" and skipped, and when no allowed genre has a piece, the reason line says why the music is silent. `music_place` keeps its saved values but now means "game only" or "game and main menu". Menu music covers every screen outside the board. "Win animation" goes and "Reduced motion" stays (they would do the same). New switch "Quiet music on a win", on by default: the music fades out for the win piece and returns after it.
 - **Acceptance:** old saves load, with "Quiet music on a win" on. The new switch works by keyboard and by mouse. A save that allowed only retro or only fireworks gets everything allowed. Every locale fits 100 × 30.
+
+### O-143 — Settings: separate Appearance and Sound, dimmed dependent rows, no card preview on Sound
+
+- **Owner:** Medium
+- **Priority:** P1. Owner request 2026-12-02 (screenshot of the Sound tab).
+- **Depends on:** none
+- **Files:** `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `locales/*/settings.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, `docs/site/src/features.md`, `docs/site/src/de/features.md`, `docs/site/src/pl/features.md`, `docs/wiki/accessibility.md`
+- **Why:** the first tab is still called "Audio & Visual" although sound has its own tab. The Sound tab lists 21 rows without an order a player can follow: "Sound style" and the music genres look like the same choice, "Retro" is in both, and levels of switched-off sounds look active.
+- **Scope, tabs:** the tabs are `Popular` (default), `Appearance`, `Sound`, `Gameplay`, in this order. `Tab::AudioVisual` becomes `Tab::Appearance` with a new label in every locale (Polish: "Wygląd"). "Win animation" and "Reduced motion" move to the end of `Appearance`, before Process priority: they are about motion, not sound. `Popular` keeps its rows.
+- **Scope, order of the Sound tab:** each switch stands directly above what depends on it, and a dependent row is indented by two columns.
+  1. Master volume
+  2. Music; indented: level, where it plays, Jazz, Pop, Electro, Calm, Retro
+  3. Game effects; indented: level
+  4. Win effects; indented: level, Fireworks, Drum roll, Trumpets
+  5. Menu effects; indented: level
+  6. Sound style, under a new label that says it is the instruments' timbre (English "Timbre", Polish "Brzmienie"). Its description says that it changes how every effect and piece sounds, and that the genres choose which pieces play.
+- **Scope, dependent rows:** while a switch is off, its indented rows are dimmed, keep their value, and end with no arrows. Up, Down and the wheel skip them, a click on them changes nothing and does not move the focus, and a typed field cannot open. The three win celebrations are an exception: they also choose the animation, so they are dimmed only when both "Win effects" and "Win animation" are off. Without a sound device the rows stay reachable as today, because their reason line explains why. The dimmed rows are told apart without color by the missing arrows and by the description of their switch ("Off also disables the rows below").
+- **Scope, preview:** the Sound tab draws no card preview, beside or below the list, and no note about a hidden preview. The list is centered. The other tabs keep the preview.
+- **Out of scope:** the saved settings do not change, and the genres and celebrations themselves change in P7-44.
+- **Acceptance:** tests by keyboard, wheel and mouse for skipping in both directions, also when the last rows are dimmed; switching off never leaves the focus on a dimmed row; every row fits 100 × 30 in every locale at every interface size; old saves load unchanged.
+
+### O-144 — Settings: listen to a sample on the Sound tab
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** O-143, P7-44
+- **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/action.rs`, `crates/tui/src/input/**`, `crates/tui/src/app/**`, `crates/tui/src/screens/mod.rs`, `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/audio/**`, `src/audio/**`, `locales/*/settings.toml`, `locales/*/help.toml`, `docs/tech/architecture.md`
+- **Scope:** key `p` (pause on the board, free in Settings) and a footer button "p: listen" play a sample for the focused row, with the levels and the timbre shown on the screen.
+  - Master volume and Timbre: a card placed, then a short win phrase.
+  - Game, win or menu effects and their levels: one typical effect of that channel.
+  - A celebration: its win piece, at most 5 seconds.
+  - Music, its level or where it plays: up to 10 seconds of a piece of an allowed genre. A genre row: a piece of that genre.
+  - The sample plays also when its switch is off, so a player can listen before switching it on. Master volume 0 stays silent, and the reason line says so.
+  - Pressing `p` again, moving to another row, changing the tab or leaving the screen stops the sample. Background music pauses for the sample and then goes on.
+- **Acceptance:** works by keyboard and by mouse; only one sample at a time; nothing is saved by listening; without a device the button is dimmed and the reason is shown.
 
 ### P7-45 — Hear and measure a sheet: `mst render`, piece tests, author guide
 

@@ -20,7 +20,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 17 | 52 |
+| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 20 | 52 |
 | 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper | planned | 0 | 11 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 21 |
 
@@ -93,7 +93,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
 7. Phase 7 (0.7, now): P7-04 (Small) → P7-05 (Medium, after its DRAFT is final); the dev screenshots P7-06 → P7-07 →
    P7-08 → P7-09 (Medium). **Milestone: 0.7.** Alongside, the cards moved from phase 6, in this order (phase-7.md,
    "Moved from phase 6"): O-116 → O-117; O-120 → O-121; P6-14 → P6-16 → P7-13, with P6-13, P6-15 and P6-17;
-   P6-11 → O-115 → O-119; P6-10. Sound (phase-7.md, "Order of work"): P7-35, P7-36 → … → P7-45, the pilots P7-25 and P7-47, then the other pieces, P7-21, P7-19, P7-23, P7-24 and P7-51; code quality: O-128, O-129, O-130 … O-141, with O-133 … O-136 before the solver cards and O-137, O-138 after them.
+   P6-11 → O-115 → O-119; P6-10. Sound (phase-7.md, "Order of work"): O-143 (first, no dependencies), P7-35, P7-36 → … → P7-45, O-144, the pilots P7-25 and P7-47, then the other pieces, P7-21, P7-19, P7-23, P7-24 and P7-51; code quality: O-128, O-129, O-130 … O-141, with O-133 … O-136 before the solver cards and O-137, O-138 after them.
 8. Phase 8 (0.8): P7-02 and P7-03 (Small) with the micro cards M-30…M-33 alongside; P8-04 (Small) → P8-05 (Medium, after its DRAFT is
    final); the layout linter P8-06 (Medium) → P8-07 (Small), and the MCP wrapper P8-08 (Medium). The second music set P8-09 to P8-12 runs alongside. **Milestone: 0.8.**
 9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-03 (Small) and P9-04 (Medium) → U-03 (User) →
@@ -370,8 +370,8 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-21 | Win screen: the animation, Skip and the win-sound controls | Medium | P7-44 | TODO |
 | P7-23 | Win animation: fireworks on every win | Small | P7-21 | TODO |
 | P7-24 | Win animations: drum roll and trumpets, two variants each | Small | P7-23 (same registry file) | TODO |
-| P7-35 | Sound output: survive device changes and small glitches | Medium | — | TODO |
-| P7-36 | Crate `oxysol-music`: sequence and synthesizer leave `src/` | Medium | — | TODO |
+| P7-35 | Sound output: survive device changes and small glitches | Medium | — | DONE |
+| P7-36 | Crate `oxysol-music`: sequence and synthesizer leave `src/` | Medium | — | DONE |
 | P7-37 | Synth for 4 to 8 parts | Medium | P7-36 | TODO |
 | P7-38 | Crate `oxysol-mst`: grammar, parser and MIDI compiler | Medium | P7-36 | TODO |
 | P7-39 | `.mst` formatter and checker rules | Medium | P7-38 | TODO |
@@ -380,6 +380,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-42 | Crate `oxysol-audio`, part 1: library, tags, settings and engine | Medium | P7-41 | TODO |
 | P7-43 | Crate `oxysol-audio`, part 2: device and switch-over | Medium | P7-35, P7-42 | TODO |
 | P7-44 | Sound settings: four genres, four celebrations, menu music | Medium | P7-43 | TODO |
+| O-142 | Quick options: volume and sound off | Small | — | TODO |
+| O-143 | Settings: separate Appearance and Sound, dimmed dependent rows, no card preview on Sound | Medium | — | TODO |
+| O-144 | Settings: listen to a sample on the Sound tab | Medium | O-143, P7-44 | TODO |
 | P7-45 | Hear and measure a sheet: `mst render`, piece tests, author guide | Medium | P7-42 | TODO |
 | P7-25 | Jazz piece, the pilot | Medium | P7-45 | TODO |
 | P7-27 | Pop piece | Medium | P7-25 and P7-47 accepted by the owner | TODO |
@@ -391,7 +394,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-49 | Win piece: trumpets 1 | Small | P7-44; P7-25 and P7-47 accepted by the owner | TODO |
 | P7-50 | Win piece: trumpets 2 | Small | P7-44; P7-25 and P7-47 accepted by the owner | TODO |
 | P7-51 | Remove the old loops and the placeholder | Small | all nine pieces | TODO |
-| P7-04 | Card style: Hungarian suits (Unicode) | Small | P6-04 | TODO |
+| P7-04 | Card style: Hungarian suits (Unicode) | Small | P6-04 | DONE |
 | P7-05 | Game: Scorpion | Medium | P6-05 | DRAFT |
 | P7-10 | FreeCell family: Baker's Game and a choice of 1 to 4 cells | Medium | P6-05, P6-12 | DRAFT |
 | P7-11 | FreeCell family: Eight Off and Seahaven Towers | Medium | P7-10 | DRAFT |
