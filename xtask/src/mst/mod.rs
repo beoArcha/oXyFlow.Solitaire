@@ -13,7 +13,6 @@ use std::path::Path;
 
 pub use error::{Diagnostic, MstError};
 
-/// Subcommands of `cargo xtask mst`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Command {
     Fmt { check: bool },
@@ -21,7 +20,6 @@ pub enum Command {
     Check,
 }
 
-/// Parses arguments after `mst` into a [`Command`].
 pub fn parse_command(flags: &[String]) -> Option<Command> {
     match flags {
         [sub] if sub == "fmt" => Some(Command::Fmt { check: false }),
@@ -32,7 +30,6 @@ pub fn parse_command(flags: &[String]) -> Option<Command> {
     }
 }
 
-/// Executes a `cargo xtask mst` subcommand against the workspace at `root`.
 pub fn run(root: &Path, command: Command) -> Result<(), MstError> {
     match command {
         Command::Fmt { check } => run_fmt(root, check),
@@ -41,7 +38,6 @@ pub fn run(root: &Path, command: Command) -> Result<(), MstError> {
     }
 }
 
-/// Verifies `.mst` formatting, rules, compiled `.mid` bytes, hashes, manifest, and orphans.
 pub fn check(root: &Path) -> Result<(), MstError> {
     let diagnostics = pipeline::check_at(root)?;
     print_diagnostics(&diagnostics);

@@ -6,7 +6,6 @@ use std::path::PathBuf;
 
 use thiserror::Error;
 
-/// A single problem reported against an `.mst`, `.mid`, or manifest file.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Diagnostic {
     pub path: String,
@@ -41,7 +40,6 @@ impl fmt::Display for Diagnostic {
     }
 }
 
-/// Errors returned by `cargo xtask mst` commands.
 #[derive(Debug, Error)]
 pub enum MstError {
     #[error("cannot read `{path}`")]
