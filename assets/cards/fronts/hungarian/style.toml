@@ -1,0 +1,41 @@
+# Hungarian deck: acorns (Makk), bells (Tök, literally pumpkins), hearts (Piros, literally red) and
+# leaves (Zöld, literally green) on the clubs, diamonds, hearts and spades of the game.
+# The suits have no font glyphs: Font mode draws the Unicode symbols below. The symbols are WGL4
+# shapes that differ by shape (club, sun, heart, spade); no WGL4 shape draws an acorn, a bell, a
+# pumpkin or a leaf, so the deck reuses the shapes of the French suits.
+# Court labels: Alsó, Felső, Király; the card shows the letters AL, F and K. Alsó needs two letters
+# because a single A would look like the ace (a label is at most two ASCII capitals). The court
+# cards use the pictogram of the game.
+# Colours: bells and hearts are red, acorns and leaves black, as in the German and Swiss pairs.
+
+name = "settings.style.hungarian"
+
+[ranks]
+ace = "A"
+jack = "AL"
+queen = "F"
+king = "K"
+
+[suits.clubs]
+name = "cards.suit.acorn"
+unicode = "♣"
+ascii = "m"
+color = "card_black"
+
+[suits.diamonds]
+name = "cards.suit.bell"
+unicode = "☼"
+ascii = "t"
+color = "card_red"
+
+[suits.hearts]
+name = "board.word.hearts"
+unicode = "♥"
+ascii = "p"
+color = "card_red"
+
+[suits.spades]
+name = "cards.suit.leaf"
+unicode = "♠"
+ascii = "z"
+color = "card_black"

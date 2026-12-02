@@ -61,9 +61,10 @@ fn print_klondike_and_spider_boards() {
     set_locale(Locale::EnUs);
 }
 
-const SNAPSHOT_FRONTS: [&str; 6] = [
+const SNAPSHOT_FRONTS: [&str; 7] = [
     "french",
     "german",
+    "hungarian",
     "international",
     "italian",
     "spanish",
