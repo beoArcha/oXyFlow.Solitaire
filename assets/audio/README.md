@@ -179,10 +179,18 @@ its channel; a program that is not defined uses the defaults below.
 | `sustain` | level held while the note is down | 0 to 1 | 0.7 |
 | `release` | seconds from note off to silence | 0 to 10 | 0.05 |
 | `gain` | volume of the program | 0 to 1 | 0.5 |
+| `sweep` | starting pitch offset in semitones (negative starts below) | -96 to 96 | 0 |
+| `sweep_time` | seconds to glide from the `sweep` offset to the note pitch | 0 to 10 | 0 |
+
+`waveform = "saw"` uses a band-limited PolyBLEP sawtooth oscillator to suppress high-frequency aliasing.
 
 `waveform = "noise"` plays a deterministic pseudo-random signal instead of a pitched oscillator; the key of the
 note does not change its pitch, so a noise program is the usual way to write drums and crackle. Every note gets
 its own generator seed, and the same note always renders the same samples.
+
+`sweep` and `sweep_time` add an optional linear-in-semitone pitch glide at note onset: the note starts `sweep`
+semitones above (or below, when negative) the target MIDI key and glides smoothly to the target pitch over
+`sweep_time` seconds. If either `sweep` or `sweep_time` is `0` (the default), the note plays at constant pitch.
 
 `cutoff` low-passes the waveform before the envelope: a high `cutoff` only tames the highest frequencies, a low
 `cutoff` leaves a dull thud. The corner is an approximation of the -3 dB point: it is accurate well below the
@@ -194,8 +202,10 @@ passes through unfiltered, and a program that uses neither key sounds exactly as
 
 ## Playback Model
 
-`src/audio/sequence.rs` reads a Standard MIDI File (format 0 or 1, ticks per quarter note timing) into note
+`crates/music/src/sequence.rs` reads a Standard MIDI File (format 0 or 1, ticks per quarter note timing) into note
 events positioned in samples, honoring every tempo change. Format 2 files and SMPTE timecode timing are
-rejected. Note On with velocity 0 is a Note Off. All channels are treated alike. `src/audio/synth.rs` plays a
-sequence through a pool of voices (16 by default; the oldest voice is stolen when all are busy) and a soft
-limiter, so output always stays within -1 and 1. Output is mono; the device layer spreads it over channels.
+rejected. Note On with velocity 0 is a Note Off. All channels are treated alike. `crates/music/src/synth.rs` plays
+one sequence at a time (without looping) through a pool of voices (32 by default; when all are busy, the quietest
+released voice is stolen first, or the oldest voice if none is released), a pre-allocated 2 ms fade-out tail pool
+for stolen or cut voices, and a soft limiter, so output always stays within -1 and 1. Output is mono; the device
+layer spreads it over channels.
