@@ -10,12 +10,12 @@ Any contract change lands in this file in the same PR. Rationale: `decisions.md`
 | `oxysol-core` | `crates/core` | cards, decks, shuffling, rules of the games, session (undo/redo, replay) | `serde`, `thiserror` |
 | `oxysol-music` | `crates/music` | MIDI sequencing, built-in synthesizer, `Waveform`/`Timbre`/`Kit`, `Role` and `Hit` (no settings, cues, tags, files, device, terminal or localization) | `midly`, `serde`, `thiserror` |
 | `oxysol-mst` | `crates/mst` | `.mst` music sheet parser and MIDI compiler (text in, bytes out; never linked into `oxysol`) | `oxysol-music`, `midly`, `thiserror` |
-| `oxysol-audio` | `crates/audio` | manifest and style loading into `Library`, tag `Settings`/`Rule` to `Mix`, playlist, scenes, win pause and real-time `Engine` | `oxysol-music`, `serde`, `toml`, `thiserror`, optional `cpal` (feature `device`) |
+| `oxysol-audio` | `crates/audio` | manifest and style loading into `Library`, tag `Settings`/`Rule` to `Mix`, playlist, scenes, win pause, real-time `Engine`, `Player` (`cpal` under feature `device`) | `oxysol-music`, `serde`, `toml`, `thiserror`, `tracing`, optional `cpal` (feature `device`) |
 | `oxysol-tui` | `crates/tui` | rendering, layout, input, themes, localization, screens, accessibility, the search for winnable deals (state only; the solving runs behind the `Solver` trait) | `oxysol-core`, `ratatui` (Crossterm via `ratatui::crossterm`), `serde`, `toml`, `thiserror`, `tracing` |
-| `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio output, clipboard, logging, panic hook | all above except `oxysol-mst` and `oxysol-audio`, `rusqlite` (`bundled`), `serde_json`, `directories`, `cpal`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror` (`midly` in build/dev dependencies) |
+| `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio asset embedding and TUI-to-audio adapter, clipboard, logging, panic hook | `oxysol-core`, `oxysol-audio`, `oxysol-tui`, `rusqlite` (`bundled`), `serde_json`, `directories`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror` (`oxysol-music` in dev dependencies) |
 | `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `mst`, `version` | `oxysol-mst`, `midly`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer` |
 
-`oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-music`, `oxysol-audio` → `oxysol-music`,
+`oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-audio` → `oxysol-music`,
 `oxysol-mst` → `oxysol-music` and `xtask` → `oxysol-mst` (neither `oxysol-core` nor `oxysol-tui`
 depends on `oxysol-music` or `oxysol-audio`, neither `oxysol-music` nor `oxysol-audio` depends on
 them, and `oxysol` never depends on `oxysol-mst`). The engine uses no `std::fs`, `std::io`, `std::env`,
@@ -26,8 +26,8 @@ them, and `oxysol` never depends on `oxysol-mst`). The engine uses no `std::fs`,
 ```text
 metadata.toml            canonical metadata (name, version, license, URL)
 about.toml about.hbs     cargo-about configuration and template for THIRD-PARTY-LICENSES.md (release time only, T-31)
-src/                     main.rs lib.rs about.rs cli.rs new_window.rs console.rs console/display.rs paths.rs storage/ logging.rs panic_hook.rs error.rs clipboard.rs solver.rs audio/ dev_bridge/ (under feature `dev-bridge`)
-crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/error.rs library/manifest.rs library/styles.rs) engine.rs (+ engine/control.rs engine/playlist.rs engine/render.rs)
+src/                     main.rs lib.rs about.rs cli.rs new_window.rs console.rs console/display.rs paths.rs storage/ logging.rs panic_hook.rs error.rs clipboard.rs solver.rs audio/ (mod.rs assets.rs) dev_bridge/ (under feature `dev-bridge`)
+crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/error.rs library/manifest.rs library/styles.rs) engine.rs (+ engine/control.rs engine/playlist.rs engine/render.rs) player.rs (+ player/active.rs player/device.rs player/mailbox.rs player/queue.rs player/shared.rs player/worker.rs)
 crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ golf/ tripeaks/
                          (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ adds setup.rs)
@@ -49,7 +49,6 @@ assets/cards/backs/<style>/    style.toml glyphs/*.svg
 assets/cards/codepoints.toml   glyph → code point registry
 assets/themes/<id>.toml        embedded built-in themes (dark, light, high_contrast, monokai, dracula)
 assets/audio/manifest.toml    generated sound manifest (version, [[sound]] entries with id, style for effects, kind, title, tags, file, sha512)
-assets/audio/music.toml        shared music catalog (id, file, genre)
 assets/audio/music/            *.mst *.mid — shared music pieces
 assets/audio/win/              *.mst *.mid — shared win celebration sounds
 assets/audio/<style>/          style.toml *.mst *.mid
@@ -983,60 +982,11 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
 - **Clipboard (T-27):** `src/clipboard.rs` implements `Clipboard` with `SystemClipboard`: the native clipboard
   through `arboard` (kept alive between copies), else, or when the session is remote, the OSC 52 escape
   sequence written to standard output. A terminal does not answer OSC 52, so that path reports "sent".
-- **Audio:** MIDI sequencing (`sequence`), the built-in synthesizer (`synth`, `render` is testable without a device), `Waveform`/`Timbre`/`Kit`, and `Role`/`Hit` live in `oxysol-music` (`crates/music`, pure code with no settings, cues, tags, files, device, terminal or localization). `src/audio/` implements `Audio` on top of it: `style.rs` (cues, `style.toml` roles and hits, music catalog manifest), `bank.rs` (embedded sound styles, `MusicCatalog`, `WinSounds`), a pure mixer of cues and music (`mixer.rs`), plus `cpal` output (`output.rs`, feature `audio`). Sound styles, the shared music catalog (`assets/audio/music.toml`
-  and `assets/audio/music/*.mid`) and the shared win celebration sounds (`assets/audio/win/*.mid`, with
-  `fireworks_1.mid` required as the placeholder fallback) are embedded at build time by `build.rs`, which treats `music/` and
-  `win/` as shared folders rather than sound styles and validates unique piece ids, known genres
-  (`jazz`, `pop`, `electro`, `calm`, `retro`), existing files and valid MIDI headers.
-  Music pieces and shared win sounds play through the selected sound style's timbres (`WinSounds` preloads
-  all seven `CelebrationId` entries outside the audio callback, falling back to `fireworks_1.mid` for ids that
-  do not yet have their own file); `Mixer` maintains the filtered playlist
-  outside the audio callback when settings change and picks the next piece at random without immediate
-  repeats (while two or more are allowed) using an entertainment RNG seed injected from `main.rs`
-  (`audio::create_with_seed`), separate from deal seeds (T-54). `Audio::set_in_game` lets `App` apply
-  `MusicPlace::InGameOnly` vs `Everywhere` immediately on screen transitions.
-  A `[role.<name>]` or `[hit.<name>]` timbre may use `waveform = "noise"` (a deterministic pseudo-random source, seeded per
-  voice, no allocation) and an optional one-pole low-pass `cutoff` in hertz (greater than 0 and at most 20000,
-  P7-15), so a role or hit can render a snare, a hi-hat or a crackle; the corner is accurate well below the
-  Nyquist rate and approximate above roughly a quarter of the sample rate. Every style defines all twelve pitched
-  roles and all seven hits; `Kit` rejects a missing one by name, and a note whose program or channel-10 key names
-  no role or hit is silent instead of using a fallback timbre. Without `cutoff` the voice passes
-  the waveform through unchanged: the shipped cues render bit-identical output to before the change, which
-  `src/audio/tests` proves platform-independently (every shipped cue role has no `cutoff` or `sweep`, a role
-  without a `cutoff` renders the bare waveform through exactly the pre-change arithmetic, and every cue and the
-  music of both styles render deterministically).
-  For multi-part arrangements (P7-37), `Synth` defaults to 32 voices (`DEFAULT_VOICE_LIMIT`), steals the
-  quietest released voice before the oldest held voice, plays sequences once via `Synth::start(sequence)`
-  without looping (with `Mixer` advancing to the next piece when `music.is_finished()`), uses a PolyBLEP
-  band-limited sawtooth oscillator, supports optional `sweep` (`-96..=96` semitones) and `sweep_time`
-  (`0..=10` s) pitch glides on `Timbre`, and moves cut or stolen voices into a pre-allocated 2 ms fade-out
-  tail pool (`max(64, 2 * voice_limit)` slots) so `fill` never allocates.
-  `bank::style_list()` gives the binary's `Deps::sound_styles`: every embedded style in folder order,
-  named by the `name` of its `style.toml` (the id when the name is missing). The settings offer that
-  list, and `App` maps a saved style that is not in it back to `default` (`fit_sound_style`).
-  The reason sound is unavailable is decided once, in this order: remote session (`RemoteSession`),
-  feature off (`NotBuilt`), no working device (`NoDevice`), selected style does not load
-  (`StyleFailed`), otherwise `Ready`. A `NullAudio` carries the reason. The settings show the reason
-  text from `settings.audio.*`. Changing the style builds the new `Mixer` before the output lock is
-  taken and swaps it in under the lock (`Output::replace_mixer`).
-  Transient `cpal` stream notices (`DeviceChanged`, `Xrun`, `RealtimeDenied`) leave the output stream
-  running; any other error marks the stream stopped and logs once per loss. `Audio::tick`, called on
-  `Input::Tick` with the current `Instant`, drops a stopped stream (preserving playlist state) and
-  reopens the device at most every 2 seconds with the last settings and in-game state, reloading the
-  sound style, music catalog and win sounds when the reopened device uses a different sample rate.
-  Remote sessions and builds without the `audio` feature use `NullAudio` and never try to reopen.
-  Linux release builds are made with `--no-default-features` and report `NotBuilt` (T-18).
-  Alongside the existing `src/audio/` runtime, `oxysol-audio` (`crates/audio`, P7-42; not yet wired into
-  `oxysol`) provides the pure tag-based audio library and real-time mixer engine:
-  `Library::load(&Assets, sample_rate) -> Result<Library, LibraryError>` parses `manifest.toml`,
-  `style.toml` kits and MIDI sequences; `Library::mix(&Settings) -> Mix` evaluates `Settings { style,
-  master, fades_on_win, rules }` (where missing tags default to `Rule { on: true, level: 100 }` and
-  `kind` is an automatic tag) into a fixed-size `Copy` value; `Engine::new(Arc<Library>, music_seed)`
-  runs one music synth, one dedicated win synth and eight effect synths driven by `Copy` `Command`s
-  (`Configure(Mix)`, `Scene(Option<Tag>)`, `Play(SoundKey)`, `Stop(Tag)`) with zero allocation or
-  deallocation in `apply` and `fill`, deterministic SplitMix64 playlist ordering without immediate
-  repeats, style switches preserving music piece and position, and win music fade/pause/resume when
-  `fades_on_win` is enabled.
+- **Audio:** MIDI sequencing (`sequence`), the built-in synthesizer (`synth`, `render` is testable without a device), `Waveform`/`Timbre`/`Kit`, and `Role`/`Hit` live in `oxysol-music` (`crates/music`, pure code with no settings, cues, tags, files, device, terminal or localization). `oxysol-audio` (`crates/audio`) owns tag-based loading and real-time mixing on top of it: `style` (`style.toml` roles and hits), `Library::load(&Assets, sample_rate) -> Result<Library, LibraryError>` (parsing `manifest.toml`, `style.toml` kits and MIDI sequences), `Library::mix(&Settings) -> Mix` (where missing tags default to `Rule { on: true, level: 100 }` and `kind` is an automatic tag), `Engine` (one music synth, one dedicated win synth and eight effect synths driven by `Copy` `Command`s with zero allocation or deallocation in `apply` and `fill`, deterministic SplitMix64 playlist ordering without immediate repeats, `PlaylistState` handover without locking the callback, style switches preserving music piece and position, win music fade/pause/resume when `fades_on_win` is enabled, and `is_silent()` across music, effects and wins), and `Player` (under feature `device`, backed by `cpal`).
+  `build.rs` in the root package embeds `assets/audio/manifest.toml`, the files listed under `[[sound]]` (failing the build with a clear message if any listed file is missing) and each `<style>/style.toml` found under `assets/audio/`, treating `music/` and `win/` as shared folders rather than sound styles. `src/audio/` translates `oxysol-tui`'s `Audio`, `AudioSettings`, `SoundCue`, `AudioChannel`, `MusicGenre` and `MusicPlace` into `oxysol-audio` calls, picks an entertainment playlist seed separate from deal seeds (`audio::create_with_seed`, T-54), maps `SoundCue::Celebration` ids to `fireworks_1` when a celebration has no file of its own in the library, maps `Audio::set_in_game` to scene `"in-game"` vs `None`, and reports `style_list()` (`Deps::sound_styles`) from the embedded `style.toml` files (id when `name` is missing).
+  In `Player`, the audio callback owns `Engine` exclusively and receives `Copy` commands over a bounded `sync_channel` plus a lock-free atomic `Mailbox` overflow slot so the newest `Configure`, `Scene` and `Stop` commands are never dropped when the channel is full; no mutex, allocation, deallocation, lock or log runs inside the callback. Transient `cpal` stream notices (`DeviceChanged`, `Xrun`, `RealtimeDenied`) leave the output stream running; any other error marks the stream stopped and logs once per loss. `Audio::tick`, called on `Input::Tick` with the current `Instant`, drops a stopped stream (carrying over `PlaylistState`), pauses an idle stream after 5 silent seconds (resuming before the next play, configure or scene command so the first sound is not lost, or stopping idle-pausing if the backend returns `UnsupportedOperation`), and schedules background reopening at most every 2 seconds on a worker thread (reloading `Library` off the interface thread when the reopened sample rate changes and keeping the previous playlist state so music does not restart with the same first piece).
+  A `[role.<name>]` or `[hit.<name>]` timbre may use `waveform = "noise"` (a deterministic pseudo-random source, seeded per voice, no allocation) and an optional one-pole low-pass `cutoff` in hertz (greater than 0 and at most 20000, P7-15); every style defines all twelve pitched roles and all seven hits (`Kit` rejects a missing one by name). Without `cutoff` the voice passes the waveform through unchanged, and `src/audio/tests` plus `crates/audio` pin the cue rendering and unchanged arithmetic path. `Synth` defaults to 32 voices (`DEFAULT_VOICE_LIMIT`), steals the quietest released voice before the oldest held voice, plays sequences once via `Synth::start(sequence)` without looping, uses a PolyBLEP band-limited sawtooth oscillator, supports optional `sweep` (`-96..=96` semitones) and `sweep_time` (`0..=10` s) pitch glides on `Timbre`, and moves cut or stolen voices into a pre-allocated 2 ms fade-out tail pool (`max(64, 2 * voice_limit)` slots) so `fill` never allocates.
+  The reason sound is unavailable is decided once, in this order: remote session (`RemoteSession`), feature off (`NotBuilt`), no working device (`NoDevice`), selected style does not load (`StyleFailed`), otherwise `Ready`. `NullAudio` carries the reason on remote sessions and `--no-default-features` builds (T-18). The settings show the reason text from `settings.audio.*`, and `App` maps an unknown saved style back to `default` (`fit_sound_style`).
 
 ## Errors and logging
 

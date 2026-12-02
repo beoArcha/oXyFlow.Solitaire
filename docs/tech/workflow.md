@@ -39,7 +39,7 @@ changed files the card does not name; only lint errors or an unknown card make i
 `cargo xtask check --quick`. For a change that touches only docs or a small part of the code, `cargo xtask
 check --pr origin/main` is the same gate CI runs (`preflight --ci` runs it after the preflight).
 
-Affected packages (T-22): `crates/audio` selects `oxysol-audio`; `crates/core` selects `oxysol-core`, `oxysol-tui` and `oxysol`;
+Affected packages (T-22): `crates/audio` selects `oxysol-audio` and `oxysol`; `crates/core` selects `oxysol-core`, `oxysol-tui` and `oxysol`;
 `crates/mst` selects `oxysol-mst`; `crates/music` selects `oxysol-music`, `oxysol-audio` and `oxysol`; `crates/tui` selects `oxysol-tui` and `oxysol`;
 `src/` and `tests/` select `oxysol`; `xtask/` selects `xtask`; `metadata.toml` selects `xtask` and
 `oxysol`; `assets/audio/` selects `oxysol` and `xtask`. `Cargo.toml`, `Cargo.lock`,
