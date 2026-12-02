@@ -48,7 +48,7 @@ Uma prévia ao lado da lista mostra uma mudança antes de você mantê-la.
 
 ## Cartas e mesa
 
-- **Seis estilos de faces**: Internacional, Francês, Alemão, Italiano, Espanhol e Suíço, cada um com seus próprios símbolos de naipe ou letras das figuras.
+- **Sete estilos de faces**: Internacional, Francês, Alemão, Italiano, Espanhol, Suíço e Húngaro, cada um com seus próprios símbolos de naipe ou letras das figuras.
 - **Dois estilos de verso** (Treliça e Ornamento) e cores de verso vindas do tema, Monokai ou Dracula.
 - **Tom do fundo da carta**: o do tema, branco, marfim, cinza claro ou escuro.
 - **Mesa**: a cor do tema, feltro verde, azul, vermelho, cinza, marrom ou preto, e a superfície lisa, de feltro ou pautada.

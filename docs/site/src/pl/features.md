@@ -49,7 +49,7 @@ Podgląd obok listy pokazuje zmianę, zanim ją zachowasz.
 
 ## Karty i stół
 
-- **Sześć stylów awersów**: Międzynarodowy, Francuski, Niemiecki, Włoski, Hiszpański i Szwajcarski, każdy z własnymi znakami kolorów albo oznaczeniami figur.
+- **Siedem stylów awersów**: Międzynarodowy, Francuski, Niemiecki, Włoski, Hiszpański, Szwajcarski i Węgierski, każdy z własnymi znakami kolorów albo oznaczeniami figur.
 - **Dwa style rewersów** (Kratka i Ornament) oraz kolory rewersów z motywu, Monokai lub Dracula.
 - **Odcień tła karty**: z motywu, biały, kremowy, jasnoszary albo ciemny.
 - **Stół**: kolor motywu, zielony filc, niebieski, czerwony, szary, brązowy lub czarny, oraz powierzchnia gładka, filcowa albo liniowana.

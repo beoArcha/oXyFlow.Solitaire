@@ -48,7 +48,7 @@ Un aperçu à côté de la liste montre une modification avant que vous la gardi
 
 ## Cartes et table
 
-- **Six styles de faces** : International, Français, Allemand, Italien, Espagnol et Suisse, chacun avec ses propres symboles de couleur ou lettres des figures.
+- **Sept styles de faces** : International, Français, Allemand, Italien, Espagnol, Suisse et Hongrois, chacun avec ses propres symboles de couleur ou lettres des figures.
 - **Deux styles de dos** (Treillis et Ornement) et des couleurs de dos du thème, Monokai ou Dracula.
 - **Teinte du fond des cartes** : celle du thème, blanc, ivoire, gris clair ou sombre.
 - **Table** : la couleur du thème, feutre vert, bleu, rouge, gris, brun ou noir, en surface unie, feutre ou lignée.

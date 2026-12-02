@@ -66,7 +66,7 @@ A preview beside the list shows a change before you keep it.
 
 ## Cards and table
 
-- **Six front styles**: International, French, German, Italian, Spanish and Swiss, each with its own suit signs or court labels.
+- **Seven front styles**: International, French, German, Italian, Spanish, Swiss and Hungarian, each with its own suit signs or court labels.
 - **Two back styles** (Lattice and Ornament) and back colors from the theme, Monokai or Dracula.
 - **Card face tint**: the theme's own, white, ivory, light grey or dark.
 - **Table**: the theme's color, green felt, blue, red, grey, brown or black, plain, felt or lined.

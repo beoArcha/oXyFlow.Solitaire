@@ -161,15 +161,15 @@ one cheaper to measure and needs no rework later.
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-11-25.
-- **Depends on:** O-116
+- **Depends on:** O-116, O-150
 - **Files:** `crates/tui/src/settings.rs`, `crates/tui/src/settings/**` (the aids), `crates/tui/src/screens/settings/**`
   (Gameplay tab), `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/screens/board/{moves,commands,choices}.rs`
   and the guidance/moves panel files touched by O-116, `locales/*/{settings,board}.toml`, `docs/tech/architecture.md`,
   tests
 - **Problem:** `e` always sends the waste card to the best target, like `a`. The owner also wants a way to take the waste
   card and play it exactly where the player is pointing.
-- **Fix:** a setting **Waste key (`e`)** with three values, in the Gameplay tab and in Quick options (current game, with
-  "Save as default"):
+- **Fix:** a setting **Waste key (`e`)** with three values, in the Gameplay tab and in Quick options (saved for all games,
+  T-56). The row stands under Quick move and is blocked while Quick move is off:
   - **Off**: `e` does nothing (refused with a status line, like quick move off), and its hints disappear.
   - **Semi-automatic**: `e` takes the top card of the waste and drops it on the pile under the cursor (the focused
     pile) when that move is legal; when it is not, nothing moves and the status line says why (no waste card, or the
@@ -404,20 +404,20 @@ one cheaper to measure and needs no rework later.
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-11-26.
-- **Depends on:** O-115 (the check), O-117 (it edits the same dialog first)
+- **Depends on:** O-115 (the check), O-117 and O-150 (they edit the same dialog first)
 - **Files:** `crates/tui/src/widgets/overlay/quick_options.rs` (237 LOC; split the buttons out if it passes 300),
   `crates/tui/src/widgets/overlay/{dialog,render_tests,focus_tests}.rs`, `crates/tui/src/screens/board/commands.rs`,
   `locales/*/board.toml`, tests
 - **Problem:** the `Do:` row drops Restart and New game when it is narrow, and the quick options dialog (`o`) offers
-  only the aids, "Save as default" and Close, so there is no one place where these are always reachable.
-- **Fix:** the quick options dialog always has, above "Save as default" and Close, a row of three action buttons:
+  only its settings and Close, so there is no one place where these are always reachable.
+- **Fix:** the quick options dialog always has three action buttons in one row with Close:
   - **New game (`n`)**: the same confirmation as `n` on the board.
-  - **Restart (`r`)**: the same confirmation as `r` on the board.
+  - **Restart (`R`)**: the same confirmation as `R` on the board (`r` is Redo).
   - **Winnable? (`w`)**: the check of O-115, both questions at once: **this deal** (can the seed be won) and **from
     here** (can the current position still be won). The answers appear in the dialog with their signs (`✓`, `✗`, `?` and
     the ASCII forms) and the wording of O-115; a variant without a solver says the check is not available. The check
     runs in the background and the dialog stays responsive; closing the dialog does not cancel it, a move does.
-  - The buttons join the focus ring (Tab, arrows) and have mouse targets; the keys `n`, `r` and `w` work while the
+  - The buttons join the focus ring (Tab, arrows) and have mouse targets; the keys `n`, `R` and `w` work while the
     dialog is open.
 - **Acceptance:** tests: the three buttons are always present, at 100 × 30 too, in every variant; each starts the same
   effect as its board key; the winnable answers appear for the deal and for the position with their signs; a variant
@@ -427,7 +427,7 @@ one cheaper to measure and needs no rework later.
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-11-25.
-- **Depends on:** P5-07 (hint profiles, `HintKnowledge`), O-115 (in-play winnable check)
+- **Depends on:** P5-07 (hint profiles, `HintKnowledge`), O-115 (in-play winnable check), O-150 (the quick options window)
 - **Decision:** the orchestrator assigns one at dispatch
 - **Files:** `crates/core/src/games/progress.rs`, `crates/core/src/game.rs` (a hint call that takes the knowledge),
   `crates/core/src/solver/**` (only the in-play position check of O-115), `crates/tui/src/settings.rs`,
@@ -444,6 +444,7 @@ one cheaper to measure and needs no rework later.
     identity of at most that many stock cards the player has already seen, and nothing else hidden.
   - A stock with fewer cards than the memory, or no stock at all, is handled: the memory is capped by what was seen.
   - The setting is in Settings (Gameplay) and Quick options; an old settings file reads as the player's knowledge, 3.
+    The stock memory stands under the knowledge row and is blocked for full knowledge (`docs/tech/settings-review.md`).
 - **Plan (solver review 2026-11-25):** depends also on P6-11. `Full` (and any position with nothing unknown, such
   as FreeCell) asks `solve_from` with a small budget in the background and offers its first move.
   `Player { stock_memory }`: the session keeps a FIFO of the last N stock cards the player saw (empty without a stock,
@@ -593,6 +594,127 @@ the renderer into the dev feature and make `xtask` use it and `Headless`. Nothin
   - Running the pack twice gives identical SVG files.
   - The README lists every scenario and what it shows.
 
+## Settings and quick options (review 2026-12-02)
+
+The owner's remarks on the Sound tab, a review by Opus, and the owner's answers: decision T-56. The design with the
+mock-ups, the row states and the place of every setting is in `docs/tech/settings-review.md`; read it before any card here.
+
+Order of work:
+
+1. O-143 → O-145 → O-146 → O-147, one at a time: they share `screens/settings/**`.
+2. O-150, then O-117, O-119 and P6-10, one after another: they share the quick options window.
+3. O-149 after O-147.
+4. P7-44, then O-144 and P7-21.
+5. O-151 at any time, but not together with O-150.
+
+Sound and the general settings are in this phase; O-148 (layout faults) and O-152 (two windows) are in phase 8 (owner,
+2026-12-02).
+
+### O-143 — Settings: five tabs, no card preview on Sound and Gameplay
+
+- **Owner:** Medium
+- **Priority:** P1. Owner request 2026-12-02 (screenshot of the Sound tab).
+- **Depends on:** none
+- **Files:** `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/app/snapshot.rs`, `crates/tui/src/app/path_tests.rs`, `locales/*/settings.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, `docs/site/src/features.md`, `docs/site/src/*/features.md`, `docs/wiki/accessibility.md`
+- **Why:** the first tab is still called "Audio & Visual" although sound has its own tab, it has 23 rows and scrolls, and the card preview means nothing beside sound settings.
+- **Scope, tabs:** `Popular` (default), `Cards`, `Screen`, `Sound`, `Gameplay`, in this order. Polish: Popularne, Karty, Ekran, Dźwięk, Rozgrywka.
+- **Scope, rows in order** (names change in O-149, not here):
+  - Popular: Language, Theme, Low vision, Card size, Front style, Master volume, Music, Auto-finish.
+  - Cards: Front style, Card face, Four-color deck, Back style, Card back, Card size, Table colour, Table feel, Aura style, Aura color, Aura size, Aura, Target marks.
+  - Screen: Language, Low vision, Theme, Color vision, Interface size, Symbols, Colors, Full screen, Window size, Console font, Font face, Font size, Process priority.
+  - Sound: Master volume, Sound style, Music, Music level, Music plays, the five genres, Game effects, its level, Win effects, its level, Menu effects, its level, the three celebrations.
+  - Gameplay: Guide panel, Possible moves panel, Auto-finish, Quick move, the five game rules, Clear history.
+- **Scope, indents:** Aura color, Aura size and Aura stand two columns in under Aura style; the levels, "Music plays" and the genres under their switch.
+- **Scope, rows without effect:** "Win animation" and "Reduced motion" leave the screen. The saved fields stay. P7-21 brings Reduced motion back on Screen.
+- **Scope, preview:** Sound and Gameplay draw no card preview and no note about a hidden one, and their list is centered. The other three keep today's behavior.
+- **Out of scope:** dimming and skipping (O-147), the combined sound row (O-146), the site screenshots.
+- **Acceptance:** every setting is on exactly one tab besides Popular; no tab scrolls at 100 × 30 in any locale; tabs work by keyboard and by mouse; the dev bridge reports the new tab ids; old saves load unchanged; the site and wiki pages name the new tabs.
+
+### O-145 — Sound: a saved switch for all sound
+
+- **Owner:** Small
+- **Priority:** P2. Follow-up of O-142.
+- **Depends on:** O-142
+- **Files:** `crates/tui/src/audio/options.rs`, `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/app.rs`, `crates/tui/src/app/effects.rs`, `crates/tui/src/app/quick.rs`, `crates/tui/src/app/quick_sound_tests.rs`, `crates/tui/src/screens/settings/sound_rows.rs`, `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/widgets/overlay/quick_sound.rs`, `docs/tech/architecture.md`
+- **Problem:** quick options switch sound off by setting the master volume to 0 and remember the level only in memory. After a restart the player's level is gone.
+- **Scope:** new saved field `AudioOptions::enabled`. `Settings::audio()` hands over master 0 while it is off, so `src/audio` does not change. The quick options switch uses it; `sound_restore`, `restore`, `prepare_quick` and `reset_sound_restore` go. Setting a level above 0 switches the sound on. Until O-146 the Master volume row in Settings shows 0% while the sound is off, as it does with O-142.
+- **Scope, old saves:** without the field, a master level above 0 loads as on. A master level of 0 loads as off with the default level.
+- **Acceptance:** off, restart, on gives the player's level; both old-save cases; a test that the audio output receives master 0 while off; the Settings slider switches sound on when it is moved above 0.
+
+### O-146 — Settings and quick options: one row per sound
+
+- **Owner:** Medium
+- **Priority:** P1. Owner request 2026-12-02: an effect that is off must not show an active volume.
+- **Depends on:** O-143, O-145
+- **Files:** `crates/tui/src/widgets/slider.rs`, `crates/tui/src/widgets/sound_row.rs`, `crates/tui/src/widgets/mod.rs`, `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/widgets/overlay/quick_sound.rs`, `crates/tui/src/app/quick.rs`, `crates/tui/src/app/quick_sound_tests.rs`, `locales/*/settings.toml`, `locales/*/board.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`
+- **Scope:** sound, music, game effects, win effects and menu effects are one row each: the word On or Off, the track and the percentage. The same widget draws them on Sound, on Popular and in quick options, where one Sound row and one Music row replace O-142's two.
+- **Scope, input:** Enter, Space or a click on the label or word switches. Left and Right change the level by 5%; on a row that is off they switch it on at its remembered level. Home and End set 0 and 100. A digit or a click on the percentage opens the typed field in place of the percentage (Settings only). A click or drag on the track sets the level. Setting a level switches the row on.
+- **Scope, look:** off shows the word and a light track (`░`, in ASCII `:`). The second number `[50]` goes.
+- **Scope, footer:** a sound row names the arrows, the tab keys, Enter as on/off, and Back. "Clear history" does not name the arrows.
+- **Scope, storage:** an input that does not change the value writes nothing.
+- **Acceptance:** every input above by keyboard and by mouse, for on and off; on and off are told apart without color, in ASCII too; a drag inside one step saves once; rows and footer fit 100 × 30 in every locale at every interface size; old saves load unchanged.
+
+### O-147 — Settings: rows that depend on a switch
+
+- **Owner:** Medium
+- **Priority:** P1. Owner request 2026-12-02.
+- **Depends on:** O-146
+- **Files:** `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/widgets/overlay/quick_sound.rs`, `locales/*/settings.toml`, `docs/tech/architecture.md`
+- **Scope, dependencies** (one function names the switch that blocks a row): Sound off blocks every other row of the tab except the celebrations. Music off blocks "Music plays" and the genres. Aura style "Marks only" blocks Aura color, Aura size and Aura.
+- **Scope, look:** a blocked row is dimmed and its value is in parentheses, in the two columns the arrows use on a focused row. Values stay aligned.
+- **Scope, input:** Up, Down and the wheel skip blocked rows and wrap between the first and last reachable rows. A click on a blocked row moves the focus to the switch that blocks it and changes nothing.
+- **Scope, focus:** the remembered focus of a tab moves to the nearest reachable row above when its row is blocked, also after a scroll-bar drag. When a list scrolls, the last reachable row also shows the blocked rows after it.
+- **Scope, unavailable rows:** rows this computer cannot change stay reachable, because their description says why.
+- **Scope, text:** the descriptions of Sound, Music and Aura style say that the rows below are disabled too.
+- **Acceptance:** tests by keyboard, wheel and mouse in both directions, also when the last rows are blocked; a row blocked from quick options while it holds the tab's focus; blocked, active and unavailable are told apart in a text-only snapshot; Music in quick options follows the Sound row.
+
+### O-149 — Settings: clear names and descriptions
+
+- **Owner:** Small
+- **Priority:** P2. Owner remark 2026-12-02: the sound style and the genres look like one choice.
+- **Depends on:** O-147
+- **Files:** `crates/tui/src/screens/settings/sound_rows.rs`, `crates/tui/src/screens/settings/tests/**`, `locales/*/settings.toml`, `locales/*/board.toml`, `docs/site/src/features.md`, `docs/site/src/*/features.md`, `docs/wiki/accessibility.md`
+- **Scope, names (English / Polish; the other locales follow the meaning):** Master volume → Sound / Dźwięk; Sound style → Timbre / Brzmienie; Music plays → Where it plays / Gdzie gra; Front style → Face style / Styl awersów; Card face → Face color / Kolor awersów; Card back → Back color / Kolor rewersów; Table colour → Table color / Kolor stołu; Table feel → Table texture / Faktura stołu; Aura → Aura scope / Zakres aury; Colors → Color depth / Liczba kolorów; Console font → oXySol font / Czcionka oXySol; Font face → Font / Czcionka.
+- **Scope, timbre values:** the known style ids get localized names: `default` is Soft / Łagodne, `retro` is Retro / Retro. An unknown id keeps the name of its `style.toml`.
+- **Scope, descriptions:** Timbre says it changes how every effect and piece sounds, while the genres choose which pieces play. Back color no longer promises a pattern. Texts that mention "Console font" use the new name. en-US uses American spelling throughout ("color", "gray").
+- **Acceptance:** no setting has two names across Settings, Popular and quick options; every locale has every key; every row fits 100 × 30.
+
+### O-150 — Quick options: one rule, saved for all games
+
+- **Owner:** Medium
+- **Priority:** P1. Owner decision 2026-12-02 (T-56): it replaces "this game only" of P3-27.
+- **Depends on:** O-146
+- **Files:** `crates/tui/src/app.rs`, `crates/tui/src/app/**`, `crates/tui/src/headless/**`, `crates/tui/src/screens/mod.rs`, `crates/tui/src/screens/board/**`, `crates/tui/src/widgets/overlay/**`, `locales/*/board.toml`, `docs/tech/architecture.md`
+- **Problem:** aids changed in Settings do not reach a resumed game, and the quick options window mixes choices for this game with choices for all games.
+- **Scope:** every row of quick options, and `g` and `v` on the board, change the settings at once and save them. `App::quick`, `App::running`, `Effect::Quick`, `Effect::SaveAids`, `reset_quick`, "Save as default" and its status text go. The board draws with the settings.
+- **Scope, window:** the order is Sound, Music, Aura, Target marks, Guide panel, Possible moves panel, Auto-finish, Quick move; the focus starts on Sound. The note says that changes work at once and are saved for all games. Close is the only button until O-119. Without a sound device the sound rows are dimmed and the description gives the reason.
+- **Acceptance:** a game is paused, an aid is changed in Settings, the same game is resumed and follows it; `o`, Enter mutes and `o`, Enter restores the level; `g` and `v` survive a restart; every row by keyboard and by mouse; the window fits 100 × 30 in every locale at every interface size.
+
+### O-151 — Menu sounds: emit the two existing cues
+
+- **Owner:** Small
+- **Priority:** P3. "Menu effects" does nothing today.
+- **Depends on:** none
+- **Files:** `crates/tui/src/app/**`, `crates/tui/src/screens/**`, `crates/tui/src/widgets/overlay/**`, `docs/tech/architecture.md`
+- **Scope:** `MenuMove` when the focus moves in a menu, in Settings or in a dialog; `MenuSelect` when a row or button is activated. At most one cue per input. The board keeps its own cues. Both cues already exist in both sound styles.
+- **Acceptance:** a test per screen that each input emits one cue on the menu channel; no cue when the focus does not move; "Menu effects" off silences both.
+
+### O-144 — Settings: listen to a sample on the Sound tab
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** O-147, P7-44
+- **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/app/**`, `crates/tui/src/screens/mod.rs`, `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/test_doubles.rs`, `crates/audio/**`, `src/audio/**`, `locales/*/settings.toml`, `locales/*/help.toml`, `docs/tech/architecture.md`
+- **Why:** music does not play on the Settings screen by default, so a change of timbre, genre or level cannot be heard there.
+- **Scope:** the key of `Action::Pause` (`p`) and a footer button "p Listen" play a sample for the focused row, with the levels and the timbre on the screen. No new action and no right pane.
+  - Sound and Timbre: a card placed, then a short win phrase.
+  - Game, win or menu effects: one typical effect of that channel.
+  - Win celebration: its win piece, at most 5 seconds; Random picks one.
+  - Music and Where it plays: up to 10 seconds of a piece of an allowed genre. A genre: a piece of that genre, also when it is off.
+- **Scope, switches:** a sample of an effects or music row plays also when that row is off, so the player can listen first. While Sound is off nothing plays and the reason line says so.
+- **Scope, stopping:** `p` again, another row, another tab or leaving the screen stops the sample. A level change while it plays is heard at once. Background music pauses for the sample and then goes on.
+- **Acceptance:** works by keyboard and by mouse; only one sample at a time; nothing is saved by listening; without a device the button is dimmed and the reason is shown.
+
 ## Sound: music genres, channels and win celebrations
 
 Owner request 2026-12-01, analysed by Kimi K3.1 Pro and confirmed with the owner the same day. These cards are not exit
@@ -619,9 +741,9 @@ P7-34.
 Order of work, at most three cards at once:
 
 1. Done: P7-14 to P7-18 and P7-20.
-2. Done: P7-35 and P7-36. Next O-143 (the Settings tabs, independent of the sound crates), P7-37 and P7-38.
+2. Done: P7-35 and P7-36. Next P7-37 and P7-38.
 3. P7-39 → P7-40 → P7-41 → P7-42, then P7-43 and P7-45.
-4. P7-44, and the pilots P7-25 and P7-47. **Stop: the owner listens.**
+4. P7-44 (after O-147, see "Settings and quick options"), and the pilots P7-25 and P7-47. **Stop: the owner listens.**
 5. O-144, and the other seven pieces, alongside P7-21 and then P7-19 (they share app files).
 6. P7-23 → P7-24, and P7-51 after all nine pieces.
 
@@ -737,9 +859,9 @@ Order of work, at most three cards at once:
 
 - **Owner:** Medium
 - **Priority:** P3. Owner request 2026-12-01, revised 2026-12-02.
-- **Depends on:** P7-44
+- **Depends on:** P7-44, O-151
 - **Files:** `assets/audio/default/*`, `assets/audio/retro/*`, `assets/audio/manifest.toml`, `crates/tui/src/audio.rs`, `crates/tui/src/app/**`, `crates/tui/src/screens/**`, `crates/tui/src/widgets/overlay/**`, `src/audio/**`
-- **Scope:** first emit `MenuMove` and `MenuSelect`, which no screen emits today. Then five new cues as `.mst`, all with the
+- **Scope:** five new cues as `.mst`, beside the two that O-151 emits, all with the
   tag `interface`: **open** (a menu, a modal or a tab), **back** (close, Esc), **toggle** (a switch changes), **step** (a
   slider or a value changes; it plays on the channel being adjusted, so the new level is heard), **unavailable** (an inert
   row or a disabled action). One short score per cue and per style, under 0.3 s, never louder than `menu_select`.
@@ -770,12 +892,13 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-01.
 - **Depends on:** P7-44
-- **Files:** `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/app/**`, `crates/tui/src/widgets/overlay/**`, `crates/tui/src/input/table.rs`, `crates/tui/src/action.rs`, `locales/*/common.toml`, `locales/*/help.toml`
+- **Files:** `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/app/**`, `crates/tui/src/widgets/overlay/**`, `crates/tui/src/input/table.rs`, `crates/tui/src/action.rs`, `locales/*/common.toml`, `locales/*/help.toml`, `crates/tui/src/screens/settings/**`, `locales/*/settings.toml`
 - **Scope:**
   - The celebration plays as short text frames on the existing 200 ms tick with the injected clock, for at most 4 s, then
     stands still. The "You won" text and the buttons are there from the first frame; nothing waits for the win piece.
     **Skip** (a button and Esc) ends the animation and stops the win sound; closing the dialog stops it too.
-  - **Reduced motion:** the final static frame at once; the sound follows only its own switches.
+  - **Reduced motion:** the final static frame at once; the sound follows only its own switches. Its row returns on
+    the Screen tab, after Interface size (O-143 hid it while it did nothing).
   - **Win-sound controls on the win screen**, each a button with a key shown in the help and the footer:
     - mute the win sound **now** (this game only, the setting is unchanged);
     - mute it **always** (turns the win channel off in Settings), and **on** again (the same key toggles back);
@@ -889,45 +1012,10 @@ Order of work, at most three cards at once:
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P7-43
+- **Depends on:** P7-43, O-147
 - **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`, `crates/tui/src/app/celebration_tests.rs`, `src/audio/**`, `locales/*/audio.toml`, `locales/*/common.toml`, `locales/*/settings.toml`, `docs/tech/architecture.md`
-- **Scope:** remove the retro genre and the fireworks family; `CelebrationId` has 4 values. Keep the order and the dimmed dependent rows of O-143. A genre without any piece is dimmed with the value "no pieces yet" and skipped, and when no allowed genre has a piece, the reason line says why the music is silent. `music_place` keeps its saved values but now means "game only" or "game and main menu". Menu music covers every screen outside the board. "Win animation" goes and "Reduced motion" stays (they would do the same). New switch "Quiet music on a win", on by default: the music fades out for the win piece and returns after it.
-- **Acceptance:** old saves load, with "Quiet music on a win" on. The new switch works by keyboard and by mouse. A save that allowed only retro or only fireworks gets everything allowed. Every locale fits 100 × 30.
-
-### O-143 — Settings: separate Appearance and Sound, dimmed dependent rows, no card preview on Sound
-
-- **Owner:** Medium
-- **Priority:** P1. Owner request 2026-12-02 (screenshot of the Sound tab).
-- **Depends on:** none
-- **Files:** `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `locales/*/settings.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, `docs/site/src/features.md`, `docs/site/src/de/features.md`, `docs/site/src/pl/features.md`, `docs/wiki/accessibility.md`
-- **Why:** the first tab is still called "Audio & Visual" although sound has its own tab. The Sound tab lists 21 rows without an order a player can follow: "Sound style" and the music genres look like the same choice, "Retro" is in both, and levels of switched-off sounds look active.
-- **Scope, tabs:** the tabs are `Popular` (default), `Appearance`, `Sound`, `Gameplay`, in this order. `Tab::AudioVisual` becomes `Tab::Appearance` with a new label in every locale (Polish: "Wygląd"). "Win animation" and "Reduced motion" move to the end of `Appearance`, before Process priority: they are about motion, not sound. `Popular` keeps its rows.
-- **Scope, order of the Sound tab:** each switch stands directly above what depends on it, and a dependent row is indented by two columns.
-  1. Master volume
-  2. Music; indented: level, where it plays, Jazz, Pop, Electro, Calm, Retro
-  3. Game effects; indented: level
-  4. Win effects; indented: level, Fireworks, Drum roll, Trumpets
-  5. Menu effects; indented: level
-  6. Sound style, under a new label that says it is the instruments' timbre (English "Timbre", Polish "Brzmienie"). Its description says that it changes how every effect and piece sounds, and that the genres choose which pieces play.
-- **Scope, dependent rows:** while a switch is off, its indented rows are dimmed, keep their value, and end with no arrows. Up, Down and the wheel skip them, a click on them changes nothing and does not move the focus, and a typed field cannot open. The three win celebrations are an exception: they also choose the animation, so they are dimmed only when both "Win effects" and "Win animation" are off. Without a sound device the rows stay reachable as today, because their reason line explains why. The dimmed rows are told apart without color by the missing arrows and by the description of their switch ("Off also disables the rows below").
-- **Scope, preview:** the Sound tab draws no card preview, beside or below the list, and no note about a hidden preview. The list is centered. The other tabs keep the preview.
-- **Out of scope:** the saved settings do not change, and the genres and celebrations themselves change in P7-44.
-- **Acceptance:** tests by keyboard, wheel and mouse for skipping in both directions, also when the last rows are dimmed; switching off never leaves the focus on a dimmed row; every row fits 100 × 30 in every locale at every interface size; old saves load unchanged.
-
-### O-144 — Settings: listen to a sample on the Sound tab
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** O-143, P7-44
-- **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/action.rs`, `crates/tui/src/input/**`, `crates/tui/src/app/**`, `crates/tui/src/screens/mod.rs`, `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/audio/**`, `src/audio/**`, `locales/*/settings.toml`, `locales/*/help.toml`, `docs/tech/architecture.md`
-- **Scope:** key `p` (pause on the board, free in Settings) and a footer button "p: listen" play a sample for the focused row, with the levels and the timbre shown on the screen.
-  - Master volume and Timbre: a card placed, then a short win phrase.
-  - Game, win or menu effects and their levels: one typical effect of that channel.
-  - A celebration: its win piece, at most 5 seconds.
-  - Music, its level or where it plays: up to 10 seconds of a piece of an allowed genre. A genre row: a piece of that genre.
-  - The sample plays also when its switch is off, so a player can listen before switching it on. Master volume 0 stays silent, and the reason line says so.
-  - Pressing `p` again, moving to another row, changing the tab or leaving the screen stops the sample. Background music pauses for the sample and then goes on.
-- **Acceptance:** works by keyboard and by mouse; only one sample at a time; nothing is saved by listening; without a device the button is dimmed and the reason is shown.
+- **Scope:** remove the retro genre and the fireworks family; `CelebrationId` has 4 values. At least one genre stays on: the last one refuses and the reason line says so. The two celebration switches become one row "Win celebration" with Random, Drum roll and Trumpets; the saved fields stay, and both families on means Random. `music_place` keeps its saved values but now means "game only" or "game and main menu". Menu music covers every screen outside the board. The saved field of "Win animation" goes; its row left the screen in O-143. New switch "Fades on a win" (Polish "Cichnie po wygranej") under Music, on by default: the music fades out for the win piece and returns after it.
+- **Acceptance:** old saves load, with "Fades on a win" on. A save without any genre loads as all. The new switch works by keyboard and by mouse. A save that allowed only retro or only fireworks gets everything allowed. Every locale fits 100 × 30.
 
 ### P7-45 — Hear and measure a sheet: `mst render`, piece tests, author guide
 
@@ -1040,6 +1128,7 @@ other seven start.
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** all nine pieces
 - **Files:** `assets/audio/music/default.mst`, `assets/audio/music/default.mid`, `assets/audio/music/retro.mst`, `assets/audio/music/retro.mid`, `assets/audio/win/fireworks_1.mst`, `assets/audio/win/fireworks_1.mid`, `assets/audio/manifest.toml`, `crates/mst/src/rules.rs`, `src/audio/**`, `docs/tech/architecture.md`, `docs/tech/sound.md`
+- **Scope:** the old loops and the placeholder go, and the build fails when a music genre has no in-game piece.
 - **Acceptance:** the `LEGACY` list and the placeholder fallback no longer exist; all checks pass.
 
 ### O-142 — Quick options: volume and sound off

@@ -48,7 +48,7 @@ Een voorbeeld naast de lijst toont een wijziging voordat je die behoudt.
 
 ## Kaarten en tafel
 
-- **Zes voorkantstijlen**: Internationaal, Frans, Duits, Italiaans, Spaans en Zwitsers, elk met zijn eigen kleurtekens of letters voor hofkaarten.
+- **Zeven voorkantstijlen**: Internationaal, Frans, Duits, Italiaans, Spaans, Zwitsers en Hongaars, elk met zijn eigen kleurtekens of letters voor hofkaarten.
 - **Twee achterkantstijlen** (Rooster en Ornament) en kaartrugkleuren uit het thema, Monokai of Dracula.
 - **Kleurtint van de kaartvoorkant**: die van het thema, wit, ivoor, lichtgrijs of donker.
 - **Tafel**: de kleur van het thema, groen laken, blauw, rood, grijs, bruin of zwart, en het oppervlak effen, vilt of gelijnd.

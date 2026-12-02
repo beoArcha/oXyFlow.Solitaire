@@ -48,7 +48,7 @@ Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst.
 
 ## Karten und Tisch
 
-- **Sechs Vorderseiten-Stile**: International, Französisch, Deutsch, Italienisch, Spanisch und Schweizer, jeweils mit eigenen Farbzeichen oder Bildkarten-Kürzeln.
+- **Sieben Vorderseiten-Stile**: International, Französisch, Deutsch, Italienisch, Spanisch, Schweizer und Ungarisch, jeweils mit eigenen Farbzeichen oder Bildkarten-Kürzeln.
 - **Zwei Rückenstile** (Gitter und Ornament) und Rückenfarben aus dem Design, Monokai oder Dracula.
 - **Kartenfarbe**: die des Designs, Weiß, Elfenbein, Hellgrau oder Dunkel.
 - **Tisch**: die Farbe des Designs, Grünfilz, Blau, Rot, Grau, Braun oder Schwarz, und die Oberfläche schlicht, Filz oder liniert.

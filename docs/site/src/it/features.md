@@ -48,7 +48,7 @@ Un'anteprima accanto all'elenco mostra una modifica prima che tu la confermi.
 
 ## Carte e tavolo
 
-- **Sei stili di facce**: Internazionale, Francese, Tedesco, Italiano, Spagnolo e Svizzero, ognuno con i propri segni di seme o lettere delle figure.
+- **Sette stili di facce**: Internazionale, Francese, Tedesco, Italiano, Spagnolo, Svizzero e Ungherese, ognuno con i propri segni di seme o lettere delle figure.
 - **Due stili di dorso** (Reticolo e Ornamento) e colori di dorso dal tema, Monokai o Dracula.
 - **Tinta del fondo delle carte**: quella del tema, bianco, avorio, grigio chiaro o scuro.
 - **Tavolo**: il colore del tema, feltro verde, blu, rosso, grigio, marrone o nero, e la superficie liscia, di feltro o rigata.
