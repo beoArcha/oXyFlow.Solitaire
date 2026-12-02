@@ -48,7 +48,7 @@ midly.workspace = true
 tempfile.workspace = true
 
 [workspace]
-members = [".", "crates/core", "crates/mst", "crates/music", "crates/tui", "xtask"]
+members = [".", "crates/audio", "crates/core", "crates/mst", "crates/music", "crates/tui", "xtask"]
 resolver = "3"
 
 [workspace.package]
@@ -60,6 +60,7 @@ repository = "https://github.com/beoArcha/oXyFlow.Solitaire"
 description = "Ultimate Office Solitaire for the terminal"
 
 [workspace.dependencies]
+oxysol-audio = { path = "crates/audio" }
 oxysol-core = { path = "crates/core" }
 oxysol-mst = { path = "crates/mst" }
 oxysol-music = { path = "crates/music" }

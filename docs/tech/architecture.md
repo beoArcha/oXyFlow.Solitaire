@@ -10,13 +10,15 @@ Any contract change lands in this file in the same PR. Rationale: `decisions.md`
 | `oxysol-core` | `crates/core` | cards, decks, shuffling, rules of the games, session (undo/redo, replay) | `serde`, `thiserror` |
 | `oxysol-music` | `crates/music` | MIDI sequencing, built-in synthesizer, `Waveform`/`Timbre`/`Kit`, `Role` and `Hit` (no settings, cues, tags, files, device, terminal or localization) | `midly`, `serde`, `thiserror` |
 | `oxysol-mst` | `crates/mst` | `.mst` music sheet parser and MIDI compiler (text in, bytes out; never linked into `oxysol`) | `oxysol-music`, `midly`, `thiserror` |
+| `oxysol-audio` | `crates/audio` | manifest and style loading into `Library`, tag `Settings`/`Rule` to `Mix`, playlist, scenes, win pause and real-time `Engine` | `oxysol-music`, `serde`, `toml`, `thiserror`, optional `cpal` (feature `device`) |
 | `oxysol-tui` | `crates/tui` | rendering, layout, input, themes, localization, screens, accessibility, the search for winnable deals (state only; the solving runs behind the `Solver` trait) | `oxysol-core`, `ratatui` (Crossterm via `ratatui::crossterm`), `serde`, `toml`, `thiserror`, `tracing` |
-| `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio output, clipboard, logging, panic hook | all above except `oxysol-mst`, `rusqlite` (`bundled`), `serde_json`, `directories`, `cpal`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror` (`midly` in build/dev dependencies) |
+| `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio output, clipboard, logging, panic hook | all above except `oxysol-mst` and `oxysol-audio`, `rusqlite` (`bundled`), `serde_json`, `directories`, `cpal`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror` (`midly` in build/dev dependencies) |
 | `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `mst`, `version` | `oxysol-mst`, `midly`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer` |
 
-`oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-music`, `oxysol-mst` → `oxysol-music` and `xtask` → `oxysol-mst`
-(neither `oxysol-core` nor `oxysol-tui` depends on `oxysol-music`, nor `oxysol-music` on them, and
-`oxysol` never depends on `oxysol-mst`). The engine uses no `std::fs`, `std::io`, `std::env`,
+`oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-music`, `oxysol-audio` → `oxysol-music`,
+`oxysol-mst` → `oxysol-music` and `xtask` → `oxysol-mst` (neither `oxysol-core` nor `oxysol-tui`
+depends on `oxysol-music` or `oxysol-audio`, neither `oxysol-music` nor `oxysol-audio` depends on
+them, and `oxysol` never depends on `oxysol-mst`). The engine uses no `std::fs`, `std::io`, `std::env`,
 `std::time`, `std::net`, `std::process`, `std::thread` and no printing macros.
 
 ## Layout
@@ -25,6 +27,7 @@ Any contract change lands in this file in the same PR. Rationale: `decisions.md`
 metadata.toml            canonical metadata (name, version, license, URL)
 about.toml about.hbs     cargo-about configuration and template for THIRD-PARTY-LICENSES.md (release time only, T-31)
 src/                     main.rs lib.rs about.rs cli.rs new_window.rs console.rs console/display.rs paths.rs storage/ logging.rs panic_hook.rs error.rs clipboard.rs solver.rs audio/ dev_bridge/ (under feature `dev-bridge`)
+crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/error.rs library/manifest.rs library/styles.rs) engine.rs (+ engine/control.rs engine/playlist.rs engine/render.rs)
 crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ golf/ tripeaks/
                          (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ adds setup.rs)
@@ -1023,6 +1026,17 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   sound style, music catalog and win sounds when the reopened device uses a different sample rate.
   Remote sessions and builds without the `audio` feature use `NullAudio` and never try to reopen.
   Linux release builds are made with `--no-default-features` and report `NotBuilt` (T-18).
+  Alongside the existing `src/audio/` runtime, `oxysol-audio` (`crates/audio`, P7-42; not yet wired into
+  `oxysol`) provides the pure tag-based audio library and real-time mixer engine:
+  `Library::load(&Assets, sample_rate) -> Result<Library, LibraryError>` parses `manifest.toml`,
+  `style.toml` kits and MIDI sequences; `Library::mix(&Settings) -> Mix` evaluates `Settings { style,
+  master, fades_on_win, rules }` (where missing tags default to `Rule { on: true, level: 100 }` and
+  `kind` is an automatic tag) into a fixed-size `Copy` value; `Engine::new(Arc<Library>, music_seed)`
+  runs one music synth, one dedicated win synth and eight effect synths driven by `Copy` `Command`s
+  (`Configure(Mix)`, `Scene(Option<Tag>)`, `Play(SoundKey)`, `Stop(Tag)`) with zero allocation or
+  deallocation in `apply` and `fill`, deterministic SplitMix64 playlist ordering without immediate
+  repeats, style switches preserving music piece and position, and win music fade/pause/resume when
+  `fades_on_win` is enabled.
 
 ## Errors and logging
 
