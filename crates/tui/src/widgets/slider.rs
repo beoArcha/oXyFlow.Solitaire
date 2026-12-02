@@ -13,6 +13,10 @@ use crate::theme::Theme;
 pub const STEP: u8 = 5;
 const VALUE_COLUMNS: u16 = 7;
 
+/// The narrowest content whose track has one cell for each of the 21 values from 0 to 100, so the
+/// mouse reaches every step.
+pub const FULL_WIDTH: u16 = 100 / STEP as u16 + 1 + VALUE_COLUMNS;
+
 /// Draw state and the last track rectangle of a slider.
 #[derive(Debug, Default)]
 pub struct Slider {
@@ -208,6 +212,20 @@ mod tests {
             slider.mouse_value(&mouse(MouseEventKind::Drag(MouseButton::Left), 14)),
             None
         );
+    }
+
+    #[test]
+    fn every_step_is_reachable_by_mouse_at_full_width() {
+        let mut slider = Slider::default();
+        let text = content_text(FULL_WIDTH, 0, true);
+        slider.record_track(&text, Rect::new(0, 2, FULL_WIDTH, 1));
+        let reached: Vec<u8> = (1..=21)
+            .filter_map(|column| {
+                slider.mouse_value(&mouse(MouseEventKind::Down(MouseButton::Left), column))
+            })
+            .collect();
+        let steps: Vec<u8> = (0..=100).step_by(usize::from(STEP)).collect();
+        assert_eq!(reached, steps);
     }
 
     #[test]
