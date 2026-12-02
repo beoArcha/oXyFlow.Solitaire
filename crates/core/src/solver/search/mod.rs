@@ -1,8 +1,15 @@
 //! The generic searches over a game model. A model is a compact copy of one game's rules; a
 //! search walks positions, never touches the engine, and hands back the engine moves of the path.
 
+mod beam;
 mod best_first;
 mod depth_first;
+mod weighted_best_first;
+
+pub(super) use beam::BeamConfig;
+pub(super) use beam::search as beam_search;
+pub(super) use weighted_best_first::WeightedConfig;
+pub(super) use weighted_best_first::search as weighted_best_first_search;
 
 use crate::moves::Move;
 
@@ -26,14 +33,30 @@ pub(super) trait Model: Clone {
     /// The safe automatic moves of a position that did not come out of [`Model::apply`].
     fn settle(&mut self, moves: &mut Vec<Move>);
 
+    /// The steps worth trying when a search keeps only the best `cap` of them, best first, with
+    /// their scores. Unlike [`Model::steps`] a model may leave steps out here, so a search that
+    /// keeps only some of them can never call a position unwinnable. The default keeps the first
+    /// `cap` steps, scored alike; a model with a move heuristic overrides it.
+    fn ranked_steps(&self, cap: usize, out: &mut Vec<(u32, Self::Step)>) {
+        let mut steps = Vec::new();
+        self.steps(&mut steps);
+        out.clear();
+        out.extend(steps.into_iter().take(cap).map(|step| (0, step)));
+    }
+
     /// A cheap test that the engine's `forced_finish` will certainly finish this position.
     fn may_finish(&self) -> bool {
         false
     }
 
-    /// An estimate of the work left, lower is closer to a win. Used by the best-first search.
+    /// An estimate of the work left, lower is closer to a win. Used by the best-first searches.
     fn score(&self) -> u32 {
         0
+    }
+
+    /// True when no move can ever reach a win from this position.
+    fn is_dead(&self) -> bool {
+        false
     }
 }
 

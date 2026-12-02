@@ -1,7 +1,7 @@
 //! Heuristic evaluation and dead-end detection for 2- and 4-suit Spider positions.
 
 use super::position::{COLUMNS, Position};
-use crate::solver::face::{KING, rank, suit};
+use crate::solver::face::{Face, KING, rank, suit};
 
 const DECK_CARDS: u32 = 104;
 const CARDS_PER_RUN: u32 = 13;
@@ -17,57 +17,103 @@ struct ColumnMetrics {
     buried_runs: u32,
 }
 
-fn scan_column(pos: &Position, column: usize) -> ColumnMetrics {
-    let up = &pos.cols[column][pos.hidden[column]..pos.len[column]];
-    if up.is_empty() {
-        return ColumnMetrics {
-            runs: 0,
+impl ColumnMetrics {
+    const EMPTY: Self = Self {
+        runs: 0,
+        inversions: 0,
+        gaps: 0,
+        soft_breaks: 0,
+        clean_king_cards: 0,
+        buried_runs: 0,
+    };
+
+    fn of(scan: &ColumnScan, pos: &Position, column: usize, first: Face) -> Self {
+        Self {
+            runs: scan.runs,
+            inversions: scan.inversions,
+            gaps: scan.gaps,
+            soft_breaks: scan.soft_breaks,
+            clean_king_cards: clean_king_cards(pos, column, first, scan.leading_len),
+            buried_runs: buried_runs(pos, column, scan.runs),
+        }
+    }
+}
+
+/// The breaks of one face-up column, counted while walking it from the bottom up, and the length of
+/// its leading unbroken same-suit run.
+struct ColumnScan {
+    runs: u32,
+    inversions: u32,
+    gaps: u32,
+    soft_breaks: u32,
+    leading_len: u32,
+    leading_contiguous: bool,
+}
+
+impl ColumnScan {
+    const fn new() -> Self {
+        Self {
+            runs: 1,
             inversions: 0,
             gaps: 0,
             soft_breaks: 0,
-            clean_king_cards: 0,
-            buried_runs: 0,
-        };
-    }
-    let mut runs = 1u32;
-    let mut inversions = 0u32;
-    let mut gaps = 0u32;
-    let mut soft_breaks = 0u32;
-    let mut leading_contiguous = true;
-    let mut leading_len = 1u32;
-    for pair in up.windows(2) {
-        let (upper, lower) = (pair[0], pair[1]);
-        let same_suit_step = rank(upper) == rank(lower) + 1 && suit(upper) == suit(lower);
-        if same_suit_step {
-            if leading_contiguous {
-                leading_len += 1;
-            }
-            continue;
+            leading_len: 1,
+            leading_contiguous: true,
         }
-        leading_contiguous = false;
-        runs += 1;
-        if rank(upper) <= rank(lower) {
-            inversions += 1;
-        } else if rank(upper) > rank(lower) + 1 {
-            gaps += 1;
+    }
+
+    fn step(&mut self, upper: Face, lower: Face) {
+        if same_suit_step(upper, lower) {
+            self.extend_leading_run();
         } else {
-            soft_breaks += 1;
+            self.count_break(upper, lower);
         }
     }
-    let clean_king_cards = if pos.hidden[column] == 0 && rank(up[0]) == KING {
-        leading_len
-    } else {
-        0
-    };
-    let buried_runs = if pos.hidden[column] > 0 { runs } else { 0 };
-    ColumnMetrics {
-        runs,
-        inversions,
-        gaps,
-        soft_breaks,
-        clean_king_cards,
-        buried_runs,
+
+    fn extend_leading_run(&mut self) {
+        if self.leading_contiguous {
+            self.leading_len += 1;
+        }
     }
+
+    fn count_break(&mut self, upper: Face, lower: Face) {
+        self.leading_contiguous = false;
+        self.runs += 1;
+        if rank(upper) <= rank(lower) {
+            self.inversions += 1;
+        } else if rank(upper) > rank(lower) + 1 {
+            self.gaps += 1;
+        } else {
+            self.soft_breaks += 1;
+        }
+    }
+}
+
+fn same_suit_step(upper: Face, lower: Face) -> bool {
+    rank(upper) == rank(lower) + 1 && suit(upper) == suit(lower)
+}
+
+/// A column that starts with its king and has nothing face down is one card short of a finished run.
+fn clean_king_cards(pos: &Position, column: usize, first: Face, leading_len: u32) -> u32 {
+    let clean = pos.hidden[column] == 0 && rank(first) == KING;
+    if clean { leading_len } else { 0 }
+}
+
+/// Runs buried under a face-down card are worth less than the ones on top.
+fn buried_runs(pos: &Position, column: usize, runs: u32) -> u32 {
+    if pos.hidden[column] > 0 { runs } else { 0 }
+}
+
+fn scan_column(pos: &Position, column: usize) -> ColumnMetrics {
+    let up = &pos.cols[column][pos.hidden[column]..pos.len[column]];
+    let Some(&first) = up.first() else {
+        return ColumnMetrics::EMPTY;
+    };
+    let mut scan = ColumnScan::new();
+    for pair in up.windows(2) {
+        scan.step(pair[0], pair[1]);
+    }
+    ColumnMetrics::of(&scan, pos, column, first)
 }
 
 impl Position {
