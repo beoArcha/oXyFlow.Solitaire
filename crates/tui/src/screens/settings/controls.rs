@@ -1,5 +1,6 @@
 use ratatui::crossterm::event::KeyEvent;
 
+use super::dependencies::is_blocked;
 use super::options::{Field, Step};
 use super::sound_rows;
 use super::typed_value::{TypedOutcome, TypedValue};
@@ -23,6 +24,7 @@ impl SettingsScreen {
 
     /// Handles keyboard focus, tabs, setting changes and the typed sound-row field.
     pub fn handle(&mut self, key: &KeyEvent, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
+        self.repair_focus(ctx);
         if self.typed.is_some() {
             return self.edit_typed(key, ctx);
         }
@@ -31,6 +33,7 @@ impl SettingsScreen {
         };
         if field.is_sound_row()
             && !is_unavailable_field(field, ctx)
+            && !is_blocked(field, ctx)
             && let Some(current) = sound_rows::channel_settings(field, ctx.settings)
         {
             match sound_row::handle_key(key, action, current, true) {
@@ -60,11 +63,11 @@ impl SettingsScreen {
                 Effect::None
             }
             Some(Action::Down) => {
-                self.move_focus(true);
+                self.move_focus(true, ctx);
                 Effect::None
             }
             Some(Action::Up) => {
-                self.move_focus(false);
+                self.move_focus(false, ctx);
                 Effect::None
             }
             _ => Effect::None,
@@ -72,10 +75,13 @@ impl SettingsScreen {
     }
 
     pub(super) fn start_typing(&mut self, index: usize, ctx: &ViewCtx<'_>) -> Effect {
-        self.focus[self.tab.index()] = index;
         let Some(field) = self.active_fields().get(index).copied() else {
             return Effect::None;
         };
+        if is_blocked(field, ctx) {
+            return Effect::None;
+        }
+        self.focus[self.tab.index()] = index;
         if !field.is_sound_row() || is_unavailable_field(field, ctx) {
             return activate_field(Some(field), ctx);
         }

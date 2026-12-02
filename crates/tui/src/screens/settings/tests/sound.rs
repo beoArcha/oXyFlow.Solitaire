@@ -136,6 +136,8 @@ fn a_drag_on_a_channel_track_changes_its_level_and_music_children_keep_their_ind
     let field = Field::Channel(AudioChannel::Music);
     let mut h = open_settings();
     h.resize(130, 40);
+    focus_in_tab(&mut h, Tab::Sound, field);
+    h.press(KeyCode::Enter);
     focus_in_tab(&mut h, Tab::Sound, Field::MusicPlace);
     let place = line_of(&mut h, &t(Field::MusicPlace.label_key()));
     assert!(

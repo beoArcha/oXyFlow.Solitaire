@@ -4,6 +4,7 @@
 mod arrows;
 mod change;
 mod controls;
+pub(crate) mod dependencies;
 mod descriptions;
 mod font_rows;
 mod game_option_rows;
@@ -26,7 +27,8 @@ use ratatui::Frame;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 
 use self::arrows::Arrows;
-use self::list::first_shown;
+use self::dependencies::is_blocked;
+use self::list::{first_shown, repair_focus, step_reachable};
 use self::options::{Field, Step};
 use self::plan::{Pane, Places, list_box_width, plan};
 use self::tabs::{Tab, TabBar, draw_tabs};
@@ -36,7 +38,6 @@ use self::view::{
     CHROME_ROWS, ListView, draw_description, draw_list, draw_reason, draw_title, footer_segments,
     is_unavailable_field, list_width,
 };
-use super::focus::step;
 use super::{Effect, ViewCtx};
 use crate::action::Action;
 use crate::app::Modal;
@@ -70,7 +71,7 @@ fn change_field(field: Option<Field>, step: Step, ctx: &ViewCtx<'_>) -> Effect {
     let Some(field) = field else {
         return Effect::None;
     };
-    if field.is_action() || is_unavailable_field(field, ctx) {
+    if field.is_action() || is_unavailable_field(field, ctx) || is_blocked(field, ctx) {
         return Effect::None;
     }
     let settings = changed_for_facts(
@@ -90,6 +91,7 @@ fn change_field(field: Option<Field>, step: Step, ctx: &ViewCtx<'_>) -> Effect {
 
 fn activate_field(field: Option<Field>, ctx: &ViewCtx<'_>) -> Effect {
     match field {
+        Some(field) if is_blocked(field, ctx) => Effect::None,
         Some(Field::ClearHistory) => Effect::Open(Modal::confirm(
             "settings.confirm.clear_history",
             Effect::ClearHistory,
@@ -148,15 +150,48 @@ impl SettingsScreen {
         }
     }
 
-    fn move_focus(&mut self, forward: bool) {
-        let len = self.active_fields().len();
+    fn move_focus(&mut self, forward: bool, ctx: &ViewCtx<'_>) {
+        self.repair_focus(ctx);
+        let fields = self.active_fields();
         let current = self.focus_index();
-        self.focus[self.tab.index()] = step(current, len, forward);
+        self.focus[self.tab.index()] = step_reachable(fields.len(), current, forward, |index| {
+            fields
+                .get(index)
+                .is_some_and(|field| !is_blocked(*field, ctx))
+        });
+    }
+
+    fn repair_focus(&mut self, ctx: &ViewCtx<'_>) {
+        if self
+            .typed
+            .as_ref()
+            .is_some_and(|typed| is_blocked(typed.field(), ctx))
+        {
+            self.typed = None;
+        }
+        let fields = self.active_fields();
+        let tab = self.tab.index();
+        self.focus[tab] = repair_focus(fields.len(), self.focus[tab], |index| {
+            fields
+                .get(index)
+                .is_some_and(|field| !is_blocked(*field, ctx))
+        });
+    }
+
+    fn focus_field(&mut self, target: Field) {
+        if let Some(index) = self
+            .active_fields()
+            .iter()
+            .position(|field| *field == target)
+        {
+            self.focus[self.tab.index()] = index;
+        }
     }
 
     /// Draws the title, the tab bar, the active tab's rows, the preview pane (or hidden note), the
     /// description, the status/preview note, and the key hints.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+        self.repair_focus(ctx);
         let fields = self.active_fields();
         let content_width = list_width(fields, area.width, self.typed.as_ref(), ctx);
         let body_rows = area.height.saturating_sub(CHROME_ROWS);
@@ -206,8 +241,17 @@ impl SettingsScreen {
         let focus = self.focus_index();
         let shown = usize::from(plan.list_rows);
         let tab_index = self.tab.index();
-        self.first_shown[tab_index] =
-            first_shown(fields.len(), focus, shown, self.first_shown[tab_index]);
+        let last_reachable = fields
+            .iter()
+            .rposition(|field| !is_blocked(*field, ctx))
+            .unwrap_or_else(|| fields.len().saturating_sub(1));
+        self.first_shown[tab_index] = first_shown(
+            fields.len(),
+            focus,
+            shown,
+            self.first_shown[tab_index],
+            last_reachable,
+        );
         draw_title(
             frame,
             title_area,

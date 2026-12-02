@@ -89,6 +89,28 @@ impl QuickOptions {
             index => self.switch(index),
         }
     }
+
+    fn is_blocked(&self, index: usize) -> bool {
+        index == MUSIC && quick_sound::is_music_blocked(self)
+    }
+
+    fn repair_focus(&mut self) {
+        if self.is_blocked(self.focus) {
+            self.focus = SOUND;
+        }
+    }
+
+    fn step_focus(&mut self, forward: bool) {
+        self.repair_focus();
+        let mut next = self.focus;
+        for _ in 0..RING {
+            next = step(next, RING, forward);
+            if !self.is_blocked(next) {
+                self.focus = next;
+                return;
+            }
+        }
+    }
 }
 
 fn buttons(state: &QuickOptions) -> Vec<Button> {
@@ -241,17 +263,18 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &QuickOptions, ctx: &ViewCtx<'
 
 /// Handles a key while the dialog is open. `None` keeps it open; `Some(effect)` closes it.
 pub fn handle(state: &mut QuickOptions, key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
+    state.repair_focus();
     if quick_sound::key(state, key, action) {
         return None;
     }
     let action = action?;
     if let Some(forward) = tab_forward(action) {
-        state.focus = step(state.focus, RING, forward);
+        state.step_focus(forward);
         return None;
     }
     match action {
-        Action::Up => state.focus = step(state.focus, RING, false),
-        Action::Down => state.focus = step(state.focus, RING, true),
+        Action::Up => state.step_focus(false),
+        Action::Down => state.step_focus(true),
         Action::Left | Action::Right => state.sideways(),
         Action::Select => return state.press(),
         Action::Back | Action::Options => return Some(Effect::None),
@@ -268,6 +291,7 @@ pub fn handle_mouse_for(
     event: &MouseEvent,
     size: InterfaceSize,
 ) -> Option<Effect> {
+    state.repair_focus();
     let geometry = geometry_for(area, state, size);
     let rows = parts(geometry.body).rows;
     let sound = rows.get(SOUND).copied().unwrap_or_default();

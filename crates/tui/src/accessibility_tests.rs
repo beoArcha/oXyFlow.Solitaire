@@ -20,8 +20,9 @@ use crate::input::{binding_for, primary_key};
 use crate::screens::focus::marked_text;
 use crate::screens::settings::options::FIELDS;
 use crate::screens::settings::tabs::Tab;
-use crate::settings::GlyphMode;
-use crate::test_support::Harness;
+use crate::settings::{GlyphMode, Settings};
+use crate::storage::memory::MemoryStorage;
+use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::contrast::contrast_ratio;
 use crate::theme::{TEXT_PAIRS, ThemeId};
 
@@ -218,8 +219,17 @@ fn a_seed_typed_by_keyboard_deals_the_chosen_variant() {
 }
 
 #[test]
-fn every_settings_row_is_reached_by_keyboard() {
-    let mut h = menu_at(menu_index("common.menu.settings"));
+fn every_settings_row_is_reached_by_keyboard_while_its_switches_are_on() {
+    let mut settings = Settings::default();
+    settings.audio.music.enabled = true;
+    let storage = MemoryStorage {
+        settings: Some(settings),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+    for _ in 0..menu_index("common.menu.settings") {
+        h.press(KeyCode::Down);
+    }
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Settings);
     let mut canonical_rows = 0;

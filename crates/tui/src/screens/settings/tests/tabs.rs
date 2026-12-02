@@ -121,6 +121,9 @@ fn every_setting_is_reachable_in_its_canonical_tab_by_keyboard_and_mouse() {
                 "{tab:?} {field:?}"
             );
             seen.insert(t(field.label_key()).into_owned());
+            if tab == Tab::Sound && *field == Field::Channel(crate::audio::AudioChannel::Music) {
+                h.press(KeyCode::Enter);
+            }
             h.press(KeyCode::Down);
         }
     }
