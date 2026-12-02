@@ -54,6 +54,9 @@ const TOGGLE: usize = 1;
 const WINNABLE: usize = 2;
 const RING_LEN: usize = 3;
 const RING_WITHOUT_WINNABLE: usize = 2;
+const UNDO_TOGGLE_ROW: usize = usize::MAX;
+const WINNABLE_TOGGLE_ROW: usize = usize::MAX - 1;
+const NO_FOCUSED_ROW: usize = usize::MAX - 2;
 
 /// Rows of the screen that are not the list: title, gap, search, legend, gap, hint, gap, two
 /// toggles, two toggle hints and the footer.
@@ -426,6 +429,20 @@ impl GameSelect {
     /// The footer button under `cell`, if any.
     pub fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
         self.footer.action_at(cell)
+    }
+
+    /// The focused row: a list row by its position, or one of the two toggles by its own id.
+    pub(crate) fn focus_row(&self, favourites: &[Variant]) -> usize {
+        match self.focus {
+            TOGGLE => UNDO_TOGGLE_ROW,
+            WINNABLE => WINNABLE_TOGGLE_ROW,
+            _ => {
+                let rows = rows::build(favourites, &self.folded, self.query());
+                self.list
+                    .focused_row(&rows, favourites)
+                    .unwrap_or(NO_FOCUSED_ROW)
+            }
+        }
     }
 
     #[cfg(feature = "dev")]
