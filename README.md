@@ -126,7 +126,7 @@ sit beside the board. Press `?` in the game for every key. The ones you will use
 | `i` / `?` | How to play / help |
 | `q` | Quit |
 
-The quick options (`o`) also set the volume and turn all sound off.
+The quick options (`o`) also switch the sound and the music and set their levels.
 
 Everything also works by mouse: click to pick up and drop, double-click for a quick move, drag, and right-click to put
 cards back.

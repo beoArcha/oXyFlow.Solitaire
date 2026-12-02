@@ -601,11 +601,10 @@ mock-ups, the row states and the place of every setting is in `docs/tech/setting
 
 Order of work:
 
-1. O-143 → O-145 → O-146 → O-147, one at a time: they share `screens/settings/**`.
+1. Done: O-143, O-145, O-146 and O-151. Next O-147; the cards that share `screens/settings/**` run one at a time.
 2. O-150, then O-117, O-119 and P6-10, one after another: they share the quick options window.
 3. O-149 after O-147.
 4. P7-44, then O-144 and P7-21.
-5. O-151 at any time, but not together with O-150.
 
 Sound and the general settings are in this phase; O-148 (layout faults) and O-152 (two windows) are in phase 8 (owner,
 2026-12-02).
@@ -741,8 +740,8 @@ P7-34.
 Order of work, at most three cards at once:
 
 1. Done: P7-14 to P7-18 and P7-20.
-2. Done: P7-35 to P7-38. Next P7-39.
-3. P7-39 → P7-40 → P7-41 → P7-42, then P7-43 and P7-45.
+2. Done: P7-35 to P7-41 and P7-52. Next P7-42.
+3. P7-42, then P7-43 and P7-45.
 4. P7-44 (after O-147, see "Settings and quick options"), and the pilots P7-25 and P7-47. **Stop: the owner listens.**
 5. O-144, and the other seven pieces, alongside P7-21 and then P7-19 (they share app files).
 6. P7-23 → P7-24, and P7-51 after all nine pieces.
@@ -1005,7 +1004,7 @@ Order of work, at most three cards at once:
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-35, P7-42
 - **Files:** `Cargo.toml`, `Cargo.lock`, `crates/audio/**`, `build.rs`, `src/audio/**`, `src/main.rs`, `tests/integration/audio.rs`, `tests/architecture/main.rs`, `assets/audio/music.toml`, `assets/audio/default/style.toml`, `assets/audio/retro/style.toml`, `docs/tech/architecture.md`
-- **Scope:** `Player` with the command queue, reopening from P7-35, and `build.rs` embedding what the manifest lists. The old mixer, bank, catalog and `[cues]` go. Check the sleep suspicion; if confirmed, pause the stream after 5 idle seconds.
+- **Scope:** `Player` with the command queue, reopening from P7-35, and `build.rs` embedding what the manifest lists. The old mixer, bank, catalog and `[cues]` go. Check the sleep suspicion; if confirmed, pause the stream after 5 idle seconds. Reopening the device must not block the interface thread; check repeated reopening without a device on Linux.
 - **Acceptance:** every `SoundCue` resolves in every style; builds without `audio` still say `NotBuilt`; no mutex in the callback.
 
 ### P7-44 — Sound settings: four genres, four celebrations, menu music
@@ -1026,6 +1025,15 @@ Order of work, at most three cards at once:
 - **Scope:** `mst render <file> [--style <id>]` writes a WAV under `target/audio/` and prints length, voices, peak and loudness per section. Tests render every piece in every style. The guide covers write, fmt, check, build, render.
 - **Acceptance:** tests require at most 32 voices, peak before the limiter at most 1.0, at most 4 dB between styles, and silence at the end.
 
+### P7-52 — `.mst`: every piece says what it conveys
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-41
+- **Files:** `crates/mst/src/**`, `xtask/src/mst/**`, `assets/audio/music/**`, `assets/audio/win/**`, `assets/audio/manifest.toml`, `docs/tech/mst.md`
+- **Scope:** a header `description "<text>"` after `title`: one sentence about what the piece conveys. It is required for `music` and `win` and not allowed for `effect`, 20 to 160 characters. It changes no sound, so the version stays 1 and the `.mid` files do not change. `mst check` and `mst build` report two sheets with the same description. The two loops and the placeholder get one each.
+- **Acceptance:** tests for a missing, doubled, too short, too long and not allowed description and for two equal ones; `fmt` puts it after `title`; the compiled bytes of a sheet are the same with any description.
+
 ### Every piece: P7-25, P7-27, P7-29, P7-31, P7-46 to P7-50
 
 One PR per piece. The two pilots, P7-25 and P7-47, come first; the owner listens to both in both sound styles before the
@@ -1037,6 +1045,12 @@ other seven start.
   other (at least 4 instruments and fireworks), and the solo instrument alone closes. 8-15 s, quiet start and end.
 - **Sets:** a set is four in-game pieces, one per genre. This phase writes the first set, phase 8 the second (P8-09 to
   P8-12) and phase 9 the third and fourth (P9-08 to P9-15).
+- **Description:** every card names one sentence about what the piece conveys. It is the goal of the composer: read it
+  first, and choose tempo, harmony, rhythm, instruments and melody to serve it. The sheet carries the same sentence in its
+  `description` header (P7-52). The owner may change a sentence until its card starts.
+- **No copies:** read the sheets and descriptions of the earlier pieces of the same genre, or of all win pieces. The new
+  piece has its own melody, chord order, bass and drum pattern, and a different tempo. The PR says in two or three
+  sentences how the music serves its description and how it differs from those pieces.
 - **Original music**, no quotation of an existing tune. Titles are working titles until the owner accepts them.
 - **Acceptance (each):** `cargo xtask check --quick` and the piece tests pass; the PR attaches WAV files in both styles
   and states the size change.
@@ -1045,9 +1059,10 @@ other seven start.
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P7-45
+- **Depends on:** P7-45, P7-52
 - **Files:** `assets/audio/music/jazz_1.mst`, `assets/audio/music/jazz_1.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `jazz`; working title "Blue Tableau".
+- **Description:** "A small bar after midnight: one lamp over the table and an unhurried player who smiles at a good card."
 - **Acceptance:** as "Every piece" above.
 
 ### P7-27 — Pop piece
@@ -1057,6 +1072,7 @@ other seven start.
 - **Depends on:** P7-25 and P7-47 accepted by the owner
 - **Files:** `assets/audio/music/pop_1.mst`, `assets/audio/music/pop_1.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `pop`; working title "Open Columns".
+- **Description:** "The first empty column: the table opens, and suddenly everything is possible."
 - **Acceptance:** as "Every piece" above.
 
 ### P7-29 — Electro piece
@@ -1066,6 +1082,7 @@ other seven start.
 - **Depends on:** P7-25 and P7-47 accepted by the owner
 - **Files:** `assets/audio/music/electro_1.mst`, `assets/audio/music/electro_1.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `electro`; working title "Stock Pulse".
+- **Description:** "A machine that deals cards: precise and steady, until its rhythm carries the player along."
 - **Acceptance:** as "Every piece" above.
 
 ### P7-31 — Calm piece
@@ -1075,6 +1092,7 @@ other seven start.
 - **Depends on:** P7-25 and P7-47 accepted by the owner
 - **Files:** `assets/audio/music/calm_1.mst`, `assets/audio/music/calm_1.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `calm`; working title "Quiet Foundation".
+- **Description:** "A tidy table in the morning light: every card finds its place and the breath slows down."
 - **Acceptance:** as "Every piece" above.
 
 ### P7-46 — Main-menu piece
@@ -1084,15 +1102,17 @@ other seven start.
 - **Depends on:** P7-25 and P7-47 accepted by the owner; P7-44 to be heard in the game
 - **Files:** `assets/audio/music/menu_1.mst`, `assets/audio/music/menu_1.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `main-menu`; working title "First Deal".
+- **Description:** "A fresh deck on a clean table: a friendly welcome, some curiosity, and nothing decided yet."
 - **Acceptance:** as "Every piece" above.
 
 ### P7-47 — Win piece: drum roll 1, the pilot
 
 - **Owner:** Small
 - **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P7-44, P7-45
+- **Depends on:** P7-44, P7-45, P7-52
 - **Files:** `assets/audio/win/drum_roll_1.mst`, `assets/audio/win/drum_roll_1.mid`, `assets/audio/manifest.toml`
 - **Scope:** win structure; solo snare roll; tag `drums`; working title "Full Table".
+- **Description:** "A circus tent holds its breath, then the whole audience jumps up and cheers."
 - **Acceptance:** as "Every piece" above.
 
 ### P7-48 — Win piece: drum roll 2
@@ -1102,6 +1122,7 @@ other seven start.
 - **Depends on:** P7-44; P7-25 and P7-47 accepted by the owner
 - **Files:** `assets/audio/win/drum_roll_2.mst`, `assets/audio/win/drum_roll_2.mid`, `assets/audio/manifest.toml`
 - **Scope:** win structure; solo snare roll; tag `drums`; working title "Last Card Home".
+- **Description:** "A parade turns into its home street: relief and pride after a long way."
 - **Acceptance:** as "Every piece" above.
 
 ### P7-49 — Win piece: trumpets 1
@@ -1111,15 +1132,17 @@ other seven start.
 - **Depends on:** P7-44; P7-25 and P7-47 accepted by the owner
 - **Files:** `assets/audio/win/trumpets_1.mst`, `assets/audio/win/trumpets_1.mid`, `assets/audio/manifest.toml`
 - **Scope:** win structure; solo trumpet (`brass`); tag `trumpets`; working title "Kings in Order".
+- **Description:** "A royal court takes its places one by one: solemn, dignified, and proud of the order."
 - **Acceptance:** as "Every piece" above.
 
 ### P7-50 — Win piece: trumpets 2
 
 - **Owner:** Small
 - **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P7-44; P7-25 and P7-47 accepted by the owner
+- **Depends on:** P7-44; P7-25 and P7-47 accepted by the owner; P7-49
 - **Files:** `assets/audio/win/trumpets_2.mst`, `assets/audio/win/trumpets_2.mid`, `assets/audio/manifest.toml`
 - **Scope:** win structure; solo trumpet (`brass`); tag `trumpets`; working title "Royal Finish".
+- **Description:** "Riders cross the finish line side by side: fast, out of breath, and laughing."
 - **Acceptance:** as "Every piece" above.
 
 ### P7-51 — Remove the old loops and the placeholder

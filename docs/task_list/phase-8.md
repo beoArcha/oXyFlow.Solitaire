@@ -190,7 +190,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P7-51
 - **Files:** `assets/audio/music/jazz_2.mst`, `assets/audio/music/jazz_2.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `jazz`; a title of its own; clearly different from the earlier jazz pieces.
+- **Scope:** music structure; tags `in-game`, `jazz`; a title of its own.
+- **Description:** "A sunny café on a Sunday morning: coffee, small talk, and a quick game between two jokes."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ### P8-10 — Pop piece 2
@@ -199,7 +200,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P7-51
 - **Files:** `assets/audio/music/pop_2.mst`, `assets/audio/music/pop_2.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `pop`; a title of its own; clearly different from the earlier pop pieces.
+- **Scope:** music structure; tags `in-game`, `pop`; a title of its own.
+- **Description:** "A drive to the sea with friends: the windows are down and everybody sings."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ### P8-11 — Electro piece 2
@@ -208,7 +210,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P7-51
 - **Files:** `assets/audio/music/electro_2.mst`, `assets/audio/music/electro_2.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `electro`; a title of its own; clearly different from the earlier electro pieces.
+- **Scope:** music structure; tags `in-game`, `electro`; a title of its own.
+- **Description:** "A city seen from a car at night: neon on wet asphalt, always moving, never in a hurry."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ### P8-12 — Calm piece 2
@@ -217,7 +220,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P7-51
 - **Files:** `assets/audio/music/calm_2.mst`, `assets/audio/music/calm_2.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `calm`; a title of its own; clearly different from the earlier calm pieces.
+- **Scope:** music structure; tags `in-game`, `calm`; a title of its own.
+- **Description:** "A lake at dawn: the mist rises slowly and nobody has to be anywhere."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ## Settings: the rest of the review of 2026-12-02

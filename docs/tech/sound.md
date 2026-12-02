@@ -122,7 +122,7 @@ impl Player {
 - The callback owns the `Engine`. The UI sends `Copy` commands through a bounded `std::sync::mpsc::sync_channel`.
 - All styles and sequences are preloaded in one `Arc<Library>`, so the callback never locks, allocates or frees. This replaces the mutex, `StyleSwitcher` and `replace_mixer`.
 - The engine has one synth for music, one for win pieces and eight for effects.
-- Music fades out and holds its position while a win piece plays, then returns. The setting "Quiet music on a win"
+- Music fades out and holds its position while a win piece plays, then returns. The setting "Fades on a win"
   (on by default) controls this; when it is off, the music plays on.
 
 **Features and gates**
@@ -176,7 +176,7 @@ sha512 = "<128 hex digits>"
 - Sound style and master.
 - A switch and level for music (`music`), game effects (`board`), win (`win`) and menu effects (`interface`).
 - Four genres, music in the main menu, drum roll and trumpets, and one motion switch.
-- "Quiet music on a win", on by default (owner, 2026-12-02).
+- "Fades on a win", on by default (owner, 2026-12-02).
 - That is 19 rows instead of 21. Per-genre levels, `move` and `notice` stay API-only.
 
 ## Roles and how both styles define them
