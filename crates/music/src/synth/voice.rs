@@ -2,7 +2,7 @@
 
 use std::f32::consts::TAU;
 
-use crate::audio::style::{Timbre, Waveform};
+use crate::timbre::{Timbre, Waveform};
 
 const A4_KEY: f32 = 69.0;
 const A4_HZ: f32 = 440.0;

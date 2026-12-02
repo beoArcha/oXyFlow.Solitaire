@@ -1,14 +1,13 @@
 //! Helpers that build Standard MIDI File bytes for the audio tests.
 
-use midly::num::{u4, u7, u15, u24, u28};
-use midly::{Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind};
+use midly::num::{u4, u7, u15, u28};
+use midly::{Format, Header, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind};
 
 pub const RATE: u32 = 44_100;
-pub const TICKS: u16 = 480;
+const TICKS: u16 = 480;
 
 #[derive(Debug, Clone, Copy)]
 pub enum Item {
-    Tempo(u32),
     Program(u8),
     On(u8),
     Off(u8),
@@ -17,8 +16,7 @@ pub enum Item {
 
 fn track_event(delta: u32, item: Item) -> TrackEvent<'static> {
     let kind = match item {
-        Item::Tempo(micros) => TrackEventKind::Meta(MetaMessage::Tempo(u24::from(micros))),
-        Item::End => TrackEventKind::Meta(MetaMessage::EndOfTrack),
+        Item::End => TrackEventKind::Meta(midly::MetaMessage::EndOfTrack),
         Item::Program(program) => midi(MidiMessage::ProgramChange {
             program: u7::from(program),
         }),
@@ -44,14 +42,14 @@ fn midi(message: MidiMessage) -> TrackEventKind<'static> {
     }
 }
 
-pub fn track(events: &[(u32, Item)]) -> Vec<TrackEvent<'static>> {
+fn track(events: &[(u32, Item)]) -> Vec<TrackEvent<'static>> {
     events
         .iter()
         .map(|(delta, item)| track_event(*delta, *item))
         .collect()
 }
 
-pub fn write(format: Format, timing: Timing, tracks: Vec<Vec<TrackEvent<'static>>>) -> Vec<u8> {
+fn write(format: Format, timing: Timing, tracks: Vec<Vec<TrackEvent<'static>>>) -> Vec<u8> {
     let smf = Smf {
         header: Header { format, timing },
         tracks,

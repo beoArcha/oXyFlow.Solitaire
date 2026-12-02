@@ -3,14 +3,12 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Component, Path};
 
+use oxysol_music::timbre::TimbreError;
+pub use oxysol_music::timbre::{MAX_PROGRAM, Programs, Timbre, Waveform};
 use oxysol_tui::SoundCue;
 use oxysol_tui::audio::MusicGenre;
 use serde::Deserialize;
 use thiserror::Error;
-
-const MAX_PROGRAM: u8 = 127;
-const MAX_ENVELOPE_SECONDS: f32 = 10.0;
-const MAX_CUTOFF_HZ: f32 = 20_000.0;
 
 const CUE_KEYS: [(&str, SoundCue); 10] = [
     ("card_pick", SoundCue::CardPick),
@@ -56,92 +54,6 @@ pub enum StyleError {
     InvalidTimbre { program: u8, field: &'static str },
     #[error("{section} names an empty file")]
     EmptyFileName { section: String },
-}
-
-/// The shape of the oscillator. `noise` is a deterministic pseudo-random source seeded per voice.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Waveform {
-    #[default]
-    Sine,
-    Square,
-    Saw,
-    Triangle,
-    Noise,
-}
-
-/// The timbre of one MIDI program. Times are in seconds, `sustain` and `gain` are `0..=1`, `cutoff`
-/// is in hertz with `None` leaving the waveform unfiltered. The `cutoff` corner is accurate well
-/// below the Nyquist rate and approximate above roughly a quarter of the sample rate.
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct Timbre {
-    pub waveform: Waveform,
-    pub cutoff: Option<f32>,
-    pub attack: f32,
-    pub decay: f32,
-    pub sustain: f32,
-    pub release: f32,
-    pub gain: f32,
-}
-
-impl Default for Timbre {
-    fn default() -> Self {
-        Self {
-            waveform: Waveform::Sine,
-            cutoff: None,
-            attack: 0.005,
-            decay: 0.05,
-            sustain: 0.7,
-            release: 0.05,
-            gain: 0.5,
-        }
-    }
-}
-
-impl Timbre {
-    fn validate(&self, program: u8) -> Result<(), StyleError> {
-        let checks = [
-            ("attack", in_seconds(self.attack)),
-            ("decay", in_seconds(self.decay)),
-            ("release", in_seconds(self.release)),
-            ("sustain", in_unit(self.sustain)),
-            ("gain", in_unit(self.gain)),
-            ("cutoff", self.cutoff.is_none_or(in_cutoff)),
-        ];
-        match checks.iter().find(|(_, ok)| !ok) {
-            Some((field, _)) => Err(StyleError::InvalidTimbre { program, field }),
-            None => Ok(()),
-        }
-    }
-}
-
-fn in_seconds(value: f32) -> bool {
-    (0.0..=MAX_ENVELOPE_SECONDS).contains(&value)
-}
-
-fn in_unit(value: f32) -> bool {
-    (0.0..=1.0).contains(&value)
-}
-
-fn in_cutoff(value: f32) -> bool {
-    value > 0.0 && value <= MAX_CUTOFF_HZ
-}
-
-/// The timbres of a style by MIDI program; undefined programs use the default timbre.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct Programs {
-    timbres: BTreeMap<u8, Timbre>,
-}
-
-impl Programs {
-    pub fn new(timbres: BTreeMap<u8, Timbre>) -> Self {
-        Self { timbres }
-    }
-
-    pub fn get(&self, program: u8) -> Timbre {
-        self.timbres.get(&program).copied().unwrap_or_default()
-    }
 }
 
 /// A parsed `style.toml`.
@@ -288,7 +200,11 @@ fn convert_programs(raw: BTreeMap<String, Timbre>) -> Result<Programs, StyleErro
             .ok()
             .filter(|program| *program <= MAX_PROGRAM)
             .ok_or_else(|| StyleError::InvalidProgram(key.clone()))?;
-        timbre.validate(program)?;
+        timbre
+            .validate()
+            .map_err(
+                |TimbreError::OutOfRange { field }| StyleError::InvalidTimbre { program, field },
+            )?;
         timbres.insert(program, timbre);
     }
     Ok(Programs::new(timbres))

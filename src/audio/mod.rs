@@ -1,13 +1,13 @@
-//! Sound for the TUI: sequencing and synthesis as pure code (`sequence`, `style`, `synth`), the embedded
-//! sound styles (`bank`), the mixer, and the device output that implements the TUI's `Audio` trait.
-//! Without the `audio` feature, on a remote session or without a device, [`NullAudio`] keeps the game
-//! silent and reports why in its `AudioStatus`.
+//! Sound for the TUI: sequencing and synthesis live in `oxysol_music` (`sequence`, `synth`),
+//! paired here with the `style.toml` and music catalog schema (`style`), the embedded sound
+//! styles (`bank`), the mixer, and the device output that implements the TUI's `Audio` trait.
+//! Without the `audio` feature, on a remote session or without a device, [`NullAudio`] keeps the
+//! game silent and reports why in its `AudioStatus`.
 
 pub mod bank;
 pub mod mixer;
-pub mod sequence;
 pub mod style;
-pub mod synth;
+pub use oxysol_music::{sequence, synth};
 
 #[cfg(feature = "audio")]
 pub mod output;

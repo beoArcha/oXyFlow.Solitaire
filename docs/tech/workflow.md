@@ -37,10 +37,11 @@ changed files the card does not name; only lint errors or an unknown card make i
 check --pr origin/main` is the same gate CI runs (`preflight --ci` runs it after the preflight).
 
 Affected packages (T-22): `crates/core` selects `oxysol-core`, `oxysol-tui` and `oxysol`;
-`crates/tui` selects `oxysol-tui` and `oxysol`; `src/` and `tests/` select `oxysol`; `xtask/`
-selects `xtask`; `metadata.toml` selects `xtask` and `oxysol`. `Cargo.toml`, `Cargo.lock`,
-`rust-toolchain.toml`, `clippy.toml`, `.cargo/`, `.github/`, `locales/` and `assets/` select every
-package. A change that touches only `*.md`, `docs/**` (not `docs/site/**`), `LICENSE` or
+`crates/music` selects `oxysol-music` and `oxysol`; `crates/tui` selects `oxysol-tui` and `oxysol`;
+`src/` and `tests/` select `oxysol`; `xtask/` selects `xtask`; `metadata.toml` selects `xtask` and
+`oxysol`; `assets/audio/` selects `oxysol` and `xtask`. `Cargo.toml`, `Cargo.lock`,
+`rust-toolchain.toml`, `clippy.toml`, `.cargo/`, `.github/`, `locales/` and other paths under
+`assets/` select every package. A change that touches only `*.md`, `docs/**` (not `docs/site/**`), `LICENSE` or
 `.github/pull_request_template.md` is documentation-only: `affected` prints `docs`, and `check --pr` runs only
 `cargo xtask docs` (no cargo build, Clippy or tests). `pr.yml` keeps the required jobs `check` and `check-windows`
 for it; they finish in seconds and skip the cache restore, the ALSA install and the extra Clippy and test steps.

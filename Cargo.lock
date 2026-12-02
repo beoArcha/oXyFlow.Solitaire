@@ -1381,6 +1381,7 @@ dependencies = [
  "directories",
  "midly",
  "oxysol-core",
+ "oxysol-music",
  "oxysol-tui",
  "rusqlite",
  "serde",
@@ -1400,6 +1401,15 @@ version = "0.6.0"
 dependencies = [
  "serde",
  "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "oxysol-music"
+version = "0.6.0"
+dependencies = [
+ "midly",
+ "serde",
  "thiserror 2.0.21",
 ]
 

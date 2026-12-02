@@ -20,37 +20,7 @@ fn collect_rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
 
 #[test]
 fn core_dependencies_contain_only_serde_and_thiserror() {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let cargo_path = manifest_dir.join("crates/core/Cargo.toml");
-    let content = std::fs::read_to_string(&cargo_path);
-    assert!(content.is_ok(), "failed to read {}", cargo_path.display());
-    let Ok(content) = content else {
-        return;
-    };
-
-    let parsed = toml::from_str::<toml::Table>(&content);
-    assert!(parsed.is_ok(), "failed to parse {}", cargo_path.display());
-    let Ok(parsed) = parsed else {
-        return;
-    };
-
-    let deps = parsed.get("dependencies").and_then(toml::Value::as_table);
-    assert!(
-        deps.is_some(),
-        "missing [dependencies] in {}",
-        cargo_path.display()
-    );
-    let Some(deps) = deps else {
-        return;
-    };
-
-    let allowed = ["serde", "thiserror"];
-    for key in deps.keys() {
-        assert!(
-            allowed.contains(&key.as_str()),
-            "crates/core/Cargo.toml [dependencies] contains forbidden dependency: {key}"
-        );
-    }
+    assert_allowed_dependencies("crates/core/Cargo.toml", &["serde", "thiserror"]);
 }
 
 #[test]
@@ -81,6 +51,7 @@ fn tui_dependencies_contain_no_disallowed_crates() {
 
     let forbidden = [
         "oxysol",
+        "oxysol-music",
         "serde_json",
         "directories",
         "cpal",
@@ -95,16 +66,65 @@ fn tui_dependencies_contain_no_disallowed_crates() {
     }
 }
 
+fn assert_allowed_dependencies(manifest_path: &str, allowed: &[&str]) {
+    let (_, parsed) = read_manifest(manifest_path);
+    let deps = parsed.get("dependencies").and_then(toml::Value::as_table);
+    assert!(deps.is_some(), "missing [dependencies] in {manifest_path}");
+    let Some(deps) = deps else {
+        return;
+    };
+    for key in deps.keys() {
+        assert!(
+            allowed.contains(&key.as_str()),
+            "{manifest_path} [dependencies] contains forbidden dependency: {key}"
+        );
+    }
+}
+
+#[test]
+fn music_dependencies_contain_only_midly_serde_and_thiserror() {
+    assert_allowed_dependencies("crates/music/Cargo.toml", &["midly", "serde", "thiserror"]);
+    let (_, parsed) = read_manifest("crates/music/Cargo.toml");
+    for section in ["dev-dependencies", "build-dependencies"] {
+        assert!(
+            parsed.get(section).is_none(),
+            "crates/music/Cargo.toml must not declare [{section}]"
+        );
+    }
+}
+
+#[test]
+fn core_and_tui_do_not_depend_on_music() {
+    for member in ["crates/core/Cargo.toml", "crates/tui/Cargo.toml"] {
+        let (_, parsed) = read_manifest(member);
+        for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
+            assert!(
+                !declares(parsed.get(section), "oxysol-music"),
+                "{member} [{section}] must not depend on oxysol-music"
+            );
+        }
+    }
+}
+
 #[test]
 fn core_source_contains_no_io_time_process_or_printing() {
+    assert_no_forbidden_patterns("crates/core/src");
+}
+
+#[test]
+fn music_source_contains_no_io_time_process_or_printing() {
+    assert_no_forbidden_patterns("crates/music/src");
+}
+
+fn assert_no_forbidden_patterns(relative_dir: &str) {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let core_src = manifest_dir.join("crates/core/src");
+    let src_dir = manifest_dir.join(relative_dir);
     let mut files = Vec::new();
-    collect_rs_files(&core_src, &mut files);
+    collect_rs_files(&src_dir, &mut files);
     assert!(
         !files.is_empty(),
         "expected to find .rs files in {}",
-        core_src.display()
+        src_dir.display()
     );
 
     let forbidden_patterns = [
@@ -185,6 +205,7 @@ fn rusqlite_is_declared_only_by_the_root_package() {
 
     for member in [
         "crates/core/Cargo.toml",
+        "crates/music/Cargo.toml",
         "crates/tui/Cargo.toml",
         "xtask/Cargo.toml",
     ] {

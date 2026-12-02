@@ -22,11 +22,11 @@ dev-bridge = ["oxysol-tui/dev"]
 
 [dependencies]
 oxysol-core.workspace = true
+oxysol-music.workspace = true
 oxysol-tui.workspace = true
 arboard.workspace = true
 cpal = { workspace = true, optional = true }
 directories.workspace = true
-midly.workspace = true
 rusqlite.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -44,10 +44,11 @@ toml.workspace = true
 winresource.workspace = true
 
 [dev-dependencies]
+midly.workspace = true
 tempfile.workspace = true
 
 [workspace]
-members = [".", "crates/core", "crates/tui", "xtask"]
+members = [".", "crates/core", "crates/music", "crates/tui", "xtask"]
 resolver = "3"
 
 [workspace.package]
@@ -60,6 +61,7 @@ description = "Ultimate Office Solitaire for the terminal"
 
 [workspace.dependencies]
 oxysol-core = { path = "crates/core" }
+oxysol-music = { path = "crates/music" }
 oxysol-tui = { path = "crates/tui" }
 serde = { version = "1.0.229", features = ["derive"] }
 thiserror = "2.0.21"
@@ -83,6 +85,9 @@ resvg = { version = "0.50.0", default-features = false }
 winresource = "0.1.34"
 
 [profile.dev.package.oxysol-core]
+opt-level = 2
+
+[profile.dev.package.oxysol-music]
 opt-level = 2
 
 [workspace.lints.rust]

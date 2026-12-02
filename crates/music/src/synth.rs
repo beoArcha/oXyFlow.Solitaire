@@ -7,7 +7,7 @@ use std::sync::Arc;
 use thiserror::Error;
 
 use super::sequence::{Event, EventKind, Sequence};
-use super::style::Programs;
+use super::timbre::Programs;
 use voice::{NoteStart, Voice};
 
 /// The number of simultaneous voices a synthesizer has unless told otherwise.
