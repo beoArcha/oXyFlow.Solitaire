@@ -248,7 +248,10 @@ pub fn line_with_custom(
 ) -> String {
     let mut value = value_text_with(field, settings, sound_styles, custom);
     if let Some(level) = sound_rows::level(field, settings) {
-        value = format!("{} [{level}]", slider::content_text(24, level, true));
+        value = format!(
+            "{} [{level}]",
+            slider::content_text(slider::FULL_WIDTH, level, true)
+        );
     }
     if field == Field::ConsoleFont {
         value = console_font_value(settings, facts);
