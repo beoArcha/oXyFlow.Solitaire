@@ -1,5 +1,4 @@
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Barrier, Mutex, PoisonError};
+use std::sync::{Arc, Barrier, Mutex};
 use std::time::{Duration, Instant};
 
 use cpal::ErrorKind;
@@ -10,64 +9,13 @@ use super::STABLE_OUTPUT_DURATION;
 use super::active::IDLE_PAUSE_DELAY;
 use super::device::StreamOpError;
 use super::fake_device::{FakeHandle, FakeScript, FakeStream, ScriptOpener, broken_loader};
+use super::log_capture;
 use super::queue::QUEUE_CAPACITY;
 use super::reopen::REOPEN_INTERVAL;
 use super::shared::NoticeKind;
 use super::tests::{finish_reopen, running_player};
 use crate::settings::Settings;
 use crate::test_support::{RATE, settings_with};
-
-#[derive(Default)]
-struct LogRecord {
-    errors: Mutex<Vec<String>>,
-    infos: AtomicUsize,
-}
-
-struct TestSubscriber(Arc<LogRecord>);
-
-impl tracing::Subscriber for TestSubscriber {
-    fn enabled(&self, metadata: &tracing::Metadata<'_>) -> bool {
-        *metadata.level() <= Level::INFO
-    }
-
-    fn new_span(&self, _span: &tracing::span::Attributes<'_>) -> tracing::span::Id {
-        tracing::span::Id::from_u64(1)
-    }
-
-    fn record(&self, _span: &tracing::span::Id, _values: &tracing::span::Record<'_>) {}
-
-    fn record_follows_from(&self, _span: &tracing::span::Id, _follows: &tracing::span::Id) {}
-
-    fn event(&self, event: &tracing::Event<'_>) {
-        if *event.metadata().level() == Level::ERROR {
-            let mut text = String::new();
-            let mut visitor = MessageVisitor(&mut text);
-            event.record(&mut visitor);
-            self.0
-                .errors
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .push(text);
-        } else if *event.metadata().level() == Level::INFO {
-            self.0.infos.fetch_add(1, Ordering::Relaxed);
-        }
-    }
-
-    fn enter(&self, _span: &tracing::span::Id) {}
-
-    fn exit(&self, _span: &tracing::span::Id) {}
-}
-
-struct MessageVisitor<'a>(&'a mut String);
-
-impl tracing::field::Visit for MessageVisitor<'_> {
-    fn record_debug(&mut self, field: &tracing::field::Field, value: &dyn std::fmt::Debug) {
-        if !self.0.is_empty() {
-            self.0.push(' ');
-        }
-        self.0.push_str(&format!("{}={value:?}", field.name()));
-    }
-}
 
 #[test]
 fn player_tick_delivers_queued_backlog_without_another_command() {
@@ -218,8 +166,7 @@ fn dropping_player_while_reopen_blocks_does_not_wait_and_drops_late_stream() {
 
 #[test]
 fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
-    let logs = Arc::new(LogRecord::default());
-    let _guard = tracing::subscriber::set_default(TestSubscriber(Arc::clone(&logs)));
+    log_capture::start();
 
     let script = FakeScript::default();
     script.push_ok(RATE);
@@ -233,9 +180,9 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t0);
     finish_reopen(&mut player, t0);
-    assert_eq!(logs.errors.lock().unwrap().len(), 1);
-    assert!(logs.errors.lock().unwrap()[0].contains("usb unplugged"));
-    assert_eq!(logs.infos.load(Ordering::Relaxed), 1);
+    assert_eq!(log_capture::messages(Level::ERROR).len(), 1);
+    assert!(log_capture::messages(Level::ERROR)[0].contains("usb unplugged"));
+    assert_eq!(log_capture::messages(Level::INFO).len(), 1);
 
     let t1 = t0 + REOPEN_INTERVAL;
     script
@@ -244,8 +191,8 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t1);
     finish_reopen(&mut player, t1);
-    assert_eq!(logs.errors.lock().unwrap().len(), 1);
-    assert_eq!(logs.infos.load(Ordering::Relaxed), 1);
+    assert_eq!(log_capture::messages(Level::ERROR).len(), 1);
+    assert_eq!(log_capture::messages(Level::INFO).len(), 1);
 
     let t2 = t1 + REOPEN_INTERVAL;
     script
@@ -254,9 +201,9 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t2);
     finish_reopen(&mut player, t2);
-    assert_eq!(logs.errors.lock().unwrap().len(), 2);
-    assert!(logs.errors.lock().unwrap()[1].contains("access denied"));
-    assert_eq!(logs.infos.load(Ordering::Relaxed), 2);
+    assert_eq!(log_capture::messages(Level::ERROR).len(), 2);
+    assert!(log_capture::messages(Level::ERROR)[1].contains("access denied"));
+    assert_eq!(log_capture::messages(Level::INFO).len(), 2);
 
     let t_stable = t2 + STABLE_OUTPUT_DURATION;
     player.tick(t_stable);
@@ -266,14 +213,13 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t_stable);
     finish_reopen(&mut player, t_stable);
-    assert_eq!(logs.errors.lock().unwrap().len(), 3);
-    assert_eq!(logs.infos.load(Ordering::Relaxed), 3);
+    assert_eq!(log_capture::messages(Level::ERROR).len(), 3);
+    assert_eq!(log_capture::messages(Level::INFO).len(), 3);
 }
 
 #[test]
 fn library_load_failure_logs_reason_and_stops_reopen_attempts() {
-    let logs = Arc::new(LogRecord::default());
-    let _guard = tracing::subscriber::set_default(TestSubscriber(Arc::clone(&logs)));
+    log_capture::start();
 
     let script = FakeScript::default();
     script.push_ok(RATE);
@@ -287,8 +233,8 @@ fn library_load_failure_logs_reason_and_stops_reopen_attempts() {
     assert!(player.is_library_failed());
     assert_eq!(script.attempts(), 1);
     assert_eq!(load_calls.lock().unwrap().len(), 1);
-    assert_eq!(logs.errors.lock().unwrap().len(), 1);
-    assert!(logs.errors.lock().unwrap()[0].contains("no sound styles provided"));
+    assert_eq!(log_capture::messages(Level::ERROR).len(), 1);
+    assert!(log_capture::messages(Level::ERROR)[0].contains("no sound styles provided"));
 
     let t0 = Instant::now();
     player.tick(t0);
