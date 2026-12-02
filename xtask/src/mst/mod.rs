@@ -1,5 +1,6 @@
 //! `.mst` music sheet formatting, MIDI compilation, and manifest verification (`cargo xtask mst`).
 
+mod duplicates;
 pub mod error;
 mod fmt;
 mod manifest;

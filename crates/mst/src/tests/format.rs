@@ -29,6 +29,7 @@ fn messy_crlf_reordered_headers_and_comments_format_to_expected() {
         "time   4/4\r\n",
         "tags   drums\r\n",
         "kind   win\r\n",
+        "description \"A test sheet that checks the parser and its rules.\"\r\n",
         "  # Title comment\r\n",
         "title \"Full Table\"\r\n",
         "\r\n",
@@ -60,6 +61,7 @@ fn messy_crlf_reordered_headers_and_comments_format_to_expected() {
 mst 1
 # Title comment
 title \"Full Table\"
+description \"A test sheet that checks the parser and its rules.\"
 kind win
 tags drums
 # Tempo comment

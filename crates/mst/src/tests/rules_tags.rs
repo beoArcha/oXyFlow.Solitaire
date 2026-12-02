@@ -9,7 +9,7 @@ fn check_text(text: &str) -> Vec<Problem> {
 #[test]
 fn tags_rules_cover_all_kinds_and_exact_positions() {
     let valid_cases = [
-        "mst 1\ntitle \"M1\"\nkind music\ntags in-game pop\ntempo 120\ntime 4/4\nparts lead keys bass drums\norder intro chorus verse chorus verse chorus outro\nsection intro\nlead | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nsection chorus\nlead | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nkeys | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nbass | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\ndrums | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 |\nsection verse\nlead | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nkeys | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nbass | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\ndrums | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 |\nsection outro\nlead | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\n",
+        "mst 1\ntitle \"M1\"\ndescription \"A test sheet that checks the parser and its rules.\"\nkind music\ntags in-game pop\ntempo 120\ntime 4/4\nparts lead keys bass drums\norder intro chorus verse chorus verse chorus outro\nsection intro\nlead | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nsection chorus\nlead | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nkeys | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nbass | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\ndrums | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 |\nsection verse\nlead | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nkeys | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nbass | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\ndrums | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 |\nsection outro\nlead | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\n",
         "mst 1\ntitle \"E1\"\nkind effect\ntags board\ntempo 120\nparts blip\nblip C4:4\n",
         "mst 1\ntitle \"E2\"\nkind effect\ntags interface notice\ntempo 120\nparts blip\nblip C4:4\n",
     ];
@@ -49,18 +49,18 @@ fn tags_rules_cover_all_kinds_and_exact_positions() {
 
     let b8 = ["C4:1"; 8].join(" | ");
     let bad_music_tags = format!(
-        "mst 1\ntitle \"M\"\nkind music\ntags main-menu calm drums\ntempo 120\ntime 4/4\nparts lead\norder intro chorus verse chorus verse chorus outro\nsection intro\nlead | {b8} |\nsection chorus\nlead | {b8} |\nsection verse\nlead | {b8} |\nsection outro\nlead | {b8} |\n"
+        "mst 1\ntitle \"M\"\ndescription \"A test sheet that checks the parser and its rules.\"\nkind music\ntags main-menu calm drums\ntempo 120\ntime 4/4\nparts lead\norder intro chorus verse chorus verse chorus outro\nsection intro\nlead | {b8} |\nsection chorus\nlead | {b8} |\nsection verse\nlead | {b8} |\nsection outro\nlead | {b8} |\n"
     );
     let errs = check_text(&bad_music_tags);
     assert!(errs.contains(&Problem::new(
-        4,
+        5,
         16,
         ProblemKind::GenreWithoutInGame {
             tag: "calm".to_owned(),
         }
     )));
     assert!(errs.contains(&Problem::new(
-        4,
+        5,
         21,
         ProblemKind::TagNotAllowedForKind {
             tag: "drums".to_owned(),
@@ -90,6 +90,7 @@ fn win_trumpets_solo_and_fireworks_rules_pass_and_fail_at_exact_positions() {
     let bad_win = "\
 mst 1
 title \"Bad Win\"
+description \"A test sheet that checks the parser and its rules.\"
 kind win
 tags drums
 tempo 138
@@ -121,7 +122,7 @@ lead      | C4:1 | C4:1 |
         check_text(bad_win),
         vec![
             Problem::new(
-                8,
+                9,
                 13,
                 ProblemKind::InvalidOrderForKind {
                     kind: "win",
@@ -129,7 +130,7 @@ lead      | C4:1 | C4:1 |
                 }
             ),
             Problem::new(
-                10,
+                11,
                 9,
                 ProblemKind::MissingWinSolo {
                     section: "intro".to_owned(),
@@ -137,7 +138,7 @@ lead      | C4:1 | C4:1 |
                 }
             ),
             Problem::new(
-                12,
+                13,
                 1,
                 ProblemKind::UnexpectedPartInWinSolo {
                     section: "intro".to_owned(),
@@ -146,7 +147,7 @@ lead      | C4:1 | C4:1 |
                 }
             ),
             Problem::new(
-                14,
+                15,
                 9,
                 ProblemKind::TooFewPartsInBar {
                     section: "main_1".to_owned(),
@@ -156,7 +157,7 @@ lead      | C4:1 | C4:1 |
                 }
             ),
             Problem::new(
-                14,
+                15,
                 9,
                 ProblemKind::TooFewPartsInBar {
                     section: "main_1".to_owned(),
@@ -166,14 +167,14 @@ lead      | C4:1 | C4:1 |
                 }
             ),
             Problem::new(
-                20,
+                21,
                 9,
                 ProblemKind::MissingWinFireworks {
                     section: "main_2".to_owned(),
                 }
             ),
             Problem::new(
-                27,
+                28,
                 9,
                 ProblemKind::MissingWinSolo {
                     section: "outro".to_owned(),
@@ -181,7 +182,7 @@ lead      | C4:1 | C4:1 |
                 }
             ),
             Problem::new(
-                28,
+                29,
                 1,
                 ProblemKind::UnexpectedPartInWinSolo {
                     section: "outro".to_owned(),
@@ -198,6 +199,7 @@ fn sheet_with_multiple_broken_rules_reports_all_sorted_by_position() {
     let text = "\
 mst 1
 title \"Multi\"
+description \"A test sheet that checks the parser and its rules.\"
 kind music
 tags in-game unknown
 tempo 300
@@ -222,16 +224,16 @@ lead | C4:1 |
     assert_eq!(
         problems,
         vec![
-            Problem::new(4, 1, ProblemKind::MissingGenreTag),
+            Problem::new(5, 1, ProblemKind::MissingGenreTag),
             Problem::new(
-                4,
+                5,
                 14,
                 ProblemKind::UnknownTag {
                     tag: "unknown".to_owned(),
                 }
             ),
             Problem::new(
-                5,
+                6,
                 1,
                 ProblemKind::DurationOutOfRange {
                     kind: "music",
@@ -242,7 +244,7 @@ lead | C4:1 |
                 }
             ),
             Problem::new(
-                8,
+                9,
                 13,
                 ProblemKind::InvalidOrderForKind {
                     kind: "music",
@@ -250,14 +252,14 @@ lead | C4:1 |
                 }
             ),
             Problem::new(
-                11,
+                12,
                 8,
                 ProblemKind::PitchOutOfPlayableRange {
                     note: "C0".to_owned(),
                 }
             ),
             Problem::new(
-                16,
+                17,
                 9,
                 ProblemKind::UnusedSection {
                     name: "unused".to_owned(),

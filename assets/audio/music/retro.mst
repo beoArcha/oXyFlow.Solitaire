@@ -1,5 +1,6 @@
 mst 1
 title "Retro loop"
+description "An old home computer hums a cheerful tune while its owner plays just one more game."
 kind music
 tags in-game retro
 tempo 120

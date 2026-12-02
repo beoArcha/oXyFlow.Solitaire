@@ -330,6 +330,7 @@ fn untracked_midi_fails_and_legacy_list_exempts_only_named_sheets() {
     let short_music = "\
 mst 1
 title \"Short\"
+description \"A short fixture tune that only the build tests read.\"
 kind music
 tags in-game calm
 tempo 120
@@ -363,5 +364,36 @@ lead | C4:1 |
         outcome.diagnostics.is_empty(),
         "legacy sheet should bypass checker rules: {:?}",
         outcome.diagnostics
+    );
+}
+
+#[test]
+fn two_sheets_with_the_same_description_fail_naming_both_files() {
+    let dir = TempDir::new("mst-duplicate-description");
+    write_file(
+        dir.path(),
+        "assets/audio/music/first.mst",
+        MUSIC_SHEET.as_bytes(),
+    );
+    write_file(
+        dir.path(),
+        "assets/audio/music/second.mst",
+        MUSIC_SHEET.as_bytes(),
+    );
+    let built = build_at(dir.path()).unwrap();
+    let build_texts: Vec<String> = built.diagnostics.iter().map(ToString::to_string).collect();
+    assert!(
+        build_texts.iter().any(|d| d.contains("first.mst")
+            && d.contains("description is the same as")
+            && d.contains("second.mst")),
+        "expected duplicate description diagnostic, got: {build_texts:?}"
+    );
+    assert_eq!(built.written_files, 0);
+    let check_texts = diag_texts(dir.path());
+    assert!(
+        check_texts
+            .iter()
+            .any(|d| d.contains("second.mst") && d.contains("description is the same as")),
+        "expected duplicate description diagnostic, got: {check_texts:?}"
     );
 }

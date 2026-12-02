@@ -1,5 +1,6 @@
 //! Version and header parsing for `.mst` sheets.
 
+mod description;
 mod fields;
 
 use std::collections::HashSet;
@@ -8,6 +9,7 @@ use oxysol_music::Role;
 
 use crate::problems::{Problem, ProblemKind};
 use crate::tokens::{Statement, Token};
+use description::TextHeader;
 use fields::HeaderState;
 
 pub const MAX_PITCHED_PARTS: usize = 14;
@@ -78,6 +80,7 @@ pub(crate) struct OrderEntry {
 
 pub(crate) struct ParsedHeaders {
     pub title: Option<String>,
+    pub description: Option<String>,
     pub kind: Option<SheetKind>,
     pub tags: Option<Vec<String>>,
     pub tempo: Option<u16>,
@@ -95,7 +98,7 @@ pub(crate) fn ticks_per_second(tempo: u16) -> u64 {
 pub(crate) fn is_header_keyword(word: &str) -> bool {
     matches!(
         word,
-        "mst" | "title" | "kind" | "tags" | "tempo" | "time" | "parts" | "order"
+        "mst" | "title" | "description" | "kind" | "tags" | "tempo" | "time" | "parts" | "order"
     )
 }
 
@@ -204,7 +207,7 @@ pub(crate) fn take_single_arg<'a>(
     name: &'static str,
     stmt: &'a Statement,
     problems: &mut Vec<Problem>,
-    is_title: bool,
+    text: Option<TextHeader>,
 ) -> Option<&'a Token> {
     let head = &stmt.tokens[0];
     if *seen {
@@ -218,11 +221,8 @@ pub(crate) fn take_single_arg<'a>(
     *seen = true;
     if stmt.tokens.len() != 2 {
         let err_tok = stmt.tokens.get(2).unwrap_or(head);
-        let kind = if is_title {
-            ProblemKind::InvalidTitleSyntax
-        } else {
-            ProblemKind::InvalidHeaderArity { name }
-        };
+        let arity_error = ProblemKind::InvalidHeaderArity { name };
+        let kind = text.map_or(arity_error, TextHeader::syntax_error);
         problems.push(Problem::new(err_tok.line, err_tok.column, kind));
         return None;
     }

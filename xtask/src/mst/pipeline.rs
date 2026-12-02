@@ -5,6 +5,7 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
+use super::duplicates::duplicate_description_diagnostics;
 use super::error::{Diagnostic, MstError};
 use super::manifest::{self, ManifestCheckInput, SoundEntry, sha512_hex};
 use super::scan::{
@@ -44,6 +45,7 @@ pub(super) fn build_at(root: &Path) -> Result<BuildOutcome, MstError> {
             compiled.push(item);
         }
     }
+    diagnostics.extend(duplicate_description_diagnostics(root, &files.mst)?);
 
     if !diagnostics.is_empty() {
         diagnostics.sort();
@@ -87,6 +89,7 @@ pub(super) fn check_at(root: &Path) -> Result<Vec<Diagnostic>, MstError> {
             expected_entries.insert(item.entry.file.clone(), item.entry);
         }
     }
+    diagnostics.extend(duplicate_description_diagnostics(root, &files.mst)?);
 
     let entries_vec: Vec<SoundEntry> = expected_entries.values().cloned().collect();
     let fresh_text = manifest::render(&entries_vec);

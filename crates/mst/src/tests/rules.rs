@@ -19,6 +19,7 @@ fn valid_music_sheet(
     format!(
         "mst 1\n\
          title \"Music\"\n\
+         description \"A test sheet that checks the parser and its rules.\"\n\
          kind music\n\
          tags in-game jazz\n\
          tempo {tempo}\n\
@@ -101,7 +102,7 @@ fn music_order_suffix_rule_and_held_notes_across_bars() {
     assert_eq!(
         check_text(&bad_chorus_2),
         vec![Problem::new(
-            29,
+            30,
             9,
             ProblemKind::TooFewPartsInBar {
                 section: "chorus_2".to_owned(),
@@ -116,7 +117,7 @@ fn music_order_suffix_rule_and_held_notes_across_bars() {
     assert_eq!(
         check_text(&bad_order),
         vec![Problem::new(
-            8,
+            9,
             13,
             ProblemKind::InvalidOrderForKind {
                 kind: "music",
@@ -128,6 +129,7 @@ fn music_order_suffix_rule_and_held_notes_across_bars() {
     let held_note_sheet = "\
 mst 1
 title \"Held\"
+description \"A test sheet that checks the parser and its rules.\"
 kind music
 tags main-menu
 tempo 96
@@ -158,7 +160,7 @@ lead | C4:1 | C4:1 | C4:1 | C4:1 |
     assert_eq!(
         check_text(held_note_sheet),
         vec![Problem::new(
-            20,
+            21,
             9,
             ProblemKind::TooFewPartsInBar {
                 section: "verse".to_owned(),

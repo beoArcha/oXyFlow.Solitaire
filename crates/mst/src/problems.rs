@@ -53,6 +53,18 @@ pub enum ProblemKind {
     HeaderAfterBody { name: String },
     #[error("invalid `title` header, expected `title \"<text>\"`")]
     InvalidTitleSyntax,
+    #[error("invalid `description` header, expected `description \"<text>\"`")]
+    InvalidDescriptionSyntax,
+    #[error("description has {found} characters, expected {min} to {max}")]
+    DescriptionLength {
+        found: usize,
+        min: usize,
+        max: usize,
+    },
+    #[error("`{kind}` sheet requires a `description` header")]
+    DescriptionRequiredForKind { kind: &'static str },
+    #[error("`description` header is not allowed for `{kind}` sheets")]
+    DescriptionNotAllowedForKind { kind: &'static str },
     #[error("unknown kind `{found}`, expected `music`, `win`, or `effect`")]
     InvalidKind { found: String },
     #[error("invalid `{name}` header syntax")]
