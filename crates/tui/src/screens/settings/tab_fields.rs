@@ -1,0 +1,80 @@
+use super::options::Field;
+use crate::audio::{AudioChannel, MusicGenre};
+use crate::settings::CelebrationFamily;
+
+pub(super) const AUDIO_VISUAL_FIELDS: [Field; 23] = [
+    Field::Colors,
+    Field::FullScreen,
+    Field::WindowSize,
+    Field::LowVision,
+    Field::Theme,
+    Field::ColorVision,
+    Field::CardBack,
+    Field::CardFace,
+    Field::FourColorDeck,
+    Field::TableColour,
+    Field::TableFeel,
+    Field::FrontStyle,
+    Field::BackStyle,
+    Field::Glyphs,
+    Field::ConsoleFont,
+    Field::FontFace,
+    Field::FontSize,
+    Field::CardSize,
+    Field::InterfaceSize,
+    Field::AuraColour,
+    Field::AuraStyle,
+    Field::AuraSize,
+    Field::Priority,
+];
+
+pub(super) const POPULAR_FIELDS: [Field; 8] = [
+    Field::Language,
+    Field::LowVision,
+    Field::Theme,
+    Field::CardSize,
+    Field::CardBack,
+    Field::Master,
+    Field::Aura,
+    Field::AutoFinish,
+];
+
+pub(super) const SOUND_FIELDS: [Field; 21] = [
+    Field::SoundStyle,
+    Field::Master,
+    Field::ChannelEnabled(AudioChannel::Music),
+    Field::ChannelLevel(AudioChannel::Music),
+    Field::ChannelEnabled(AudioChannel::Game),
+    Field::ChannelLevel(AudioChannel::Game),
+    Field::ChannelEnabled(AudioChannel::Win),
+    Field::ChannelLevel(AudioChannel::Win),
+    Field::ChannelEnabled(AudioChannel::Menu),
+    Field::ChannelLevel(AudioChannel::Menu),
+    Field::Genre(MusicGenre::Jazz),
+    Field::Genre(MusicGenre::Pop),
+    Field::Genre(MusicGenre::Electro),
+    Field::Genre(MusicGenre::Calm),
+    Field::Genre(MusicGenre::Retro),
+    Field::MusicPlace,
+    Field::Celebration(CelebrationFamily::Fireworks),
+    Field::Celebration(CelebrationFamily::DrumRoll),
+    Field::Celebration(CelebrationFamily::Trumpets),
+    Field::WinAnimation,
+    Field::ReducedMotion,
+];
+
+pub(super) const GAMEPLAY_FIELDS: [Field; 13] = [
+    Field::Language,
+    Field::Aura,
+    Field::TargetMarks,
+    Field::GuidePanel,
+    Field::MovesPanel,
+    Field::AutoFinish,
+    Field::QuickMove,
+    Field::KlondikePasses,
+    Field::KlondikeEmptyColumn,
+    Field::SpiderDeal,
+    Field::GolfWrap,
+    Field::GolfKingStops,
+    Field::ClearHistory,
+];

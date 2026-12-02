@@ -12,5 +12,6 @@ pub mod moves;
 pub mod overlay;
 pub mod pile;
 pub mod scrollbar;
+pub mod slider;
 pub mod text;
 pub mod too_small;

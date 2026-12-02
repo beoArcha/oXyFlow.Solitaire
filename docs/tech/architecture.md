@@ -348,10 +348,11 @@ pub struct NullClipboard;                                // every copy fails wit
 - **Audio channels (P7-14, T-54):** `SoundCue::channel` assigns `Win` to `Win`, `MenuMove` and `MenuSelect` to
   `Menu`, and every other cue to `Game`; no cue belongs to more than one channel. The mixer applies the owning
   channel's level (plus the existing 0.5 music trim), then master, then soft clipping. Switching a channel off and
-  `Audio::stop` stop only that channel. `Settings::audio` is the nested `AudioOptions`; a pre-P7-14 save without it
-  reconstructs master from `volume`, the three effects switches from `cues`, the music switch from `music`, and every
-  channel level as 100. The existing Volume row edits master and Sound cues switches game, win and menu together;
-  Music keeps its own switch. No SQLite migration is needed.
+  `Audio::stop` stop only that channel. `Settings::audio` is the nested `AudioOptions` and the only runtime audio
+  state. Loading a pre-P7-18 save reconstructs master from `volume`, the three effects switches from `cues`, the music
+  switch from `music`, and every channel level as 100; saving writes only the nested object, never the legacy fields.
+  A partial `audio.music` object takes the same disabled switch and level 100 defaults as a missing object. No SQLite
+  migration is needed.
 - **Flow:** terminal event → `input` maps it to a semantic `Action` → `App` hands key and action to the
   current screen (or to the open modal) → the screen returns an `Effect` (`None`, `Goto`, `Start`, `Resume`,
   `Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Quick(Aids)`, `SaveAids`, `Open(Modal)`, `Board(Action)`, `HowToPlay`, `CopySeed(u64)`, `CheckWinnable(Vec<Target>)`, `ClearHistory`, `Quit`; `Start` is
@@ -362,7 +363,8 @@ pub struct NullClipboard;                                // every copy fails wit
   that screen, and each is labelled in that screen's words (main menu: `Enter` Open, no `Esc`; settings: `◄ ►` Change and `Shift+Tab / Tab: tab` as plain text, then `Enter` Change, O-96, O-103).
   `Action::ForceQuit` (Ctrl+C) is handled by `App` on every screen, a key release maps to nothing.
   A screen that types text reports it through `captures_text` (the typing page of the seed screen, and the game search): then a typed
-  character is text and not a global shortcut (`?` Help, `i` Rules), while F1 and Ctrl+C still work.
+  character is text and not a global shortcut (`?` Help, `i` Rules), while F1 and Ctrl+C still work. Settings does
+  the same while a slider's typed field is open.
   `App` tells the board the terminal size (`BoardScreen::resize`) so cursor movement uses the drawn geometry.
 - **Modals:** while a modal is open it takes all input, and the board clock stops. `overlay::handle`
   returns `None` (stay open) or `Some(effect)` (close, then apply).
@@ -554,7 +556,7 @@ pub struct NullClipboard;                                // every copy fails wit
   "Save as default" returns `Effect::SaveAids`: `quick` becomes the settings' defaults, they are saved, the dialog
   closes and the `Now:` row says `board.status.defaults_saved`. `g` and `v` on the board (and the title clicks)
   are quick choices too (`Effect::Quick`): they do not save; "Save as default" is the only way to persist them.
-- **Settings tabs and preview (P3-29, O-103):** Settings has three tabs (`settings/tabs.rs`, `Tab`: `Audio & Visual`, `Popular` default in the middle, `Gameplay`), replacing the flat grouped list and the O-96 `Performance` heading. `◄ Audio & Visual │ [Popular] │ Gameplay ►` uses `Theme::active_tab` (`[Name]`, bold underlined accent on surface, O-75). `Tab` / `Shift+Tab` (and `[` / `]`, plus clicks on tabs or arrows) switch tabs; `Up` / `Down` and wheel move between rows of the active tab; `Left` / `Right` and `Enter` / `Space` change values (never tabs). `Popular` holds 8 aliases (`Language`, `Low vision`, `Theme`, `Card size`, `Card back`, `Volume`, `Aura`, `Auto-finish`) over the same `Settings` fields as their canonical rows, so changes sync both ways. `Audio & Visual` holds Colors, Full screen, Window size, Low vision (`Settings::low_vision`, P3-34), the interface look rows (theme, color vision, card back, card face, four-color deck, table colour, table feel, front style, back style, symbols, console font, font face, font size, card size, and the aura look `Settings::aura_colour` `AuraColour { Theme, Text, Selection, Hint }`, `aura_style` `AuraStyle { Halo, Frame, MarksOnly }`, `aura_size` `AuraSize { Thin, Thick }`, in `settings/interface.rs`; older values without the fields load as Theme, Halo, Thin). The aura
+- **Settings tabs and preview (P3-29, O-103):** Settings has four tabs (`settings/tabs.rs`, `Tab`: `Audio & Visual`, `Popular` (the default), `Sound`, `Gameplay`), replacing the flat grouped list and the O-96 `Performance` heading. `◄ Audio & Visual │ [Popular] │ Sound │ Gameplay ►` uses `Theme::active_tab` (`[Name]`, bold underlined accent on surface, O-75). `Tab` / `Shift+Tab` (and `[` / `]`, plus clicks on tabs or arrows) switch tabs; `Up` / `Down` and wheel move between rows of the active tab; `Left` / `Right` and `Enter` / `Space` change values (never tabs); on a slider, Enter or Space opens its typed field instead. `Popular` holds 8 aliases (`Language`, `Low vision`, `Theme`, `Card size`, `Card back`, `Master volume`, `Aura`, `Auto-finish`) over the same `Settings` fields as their canonical rows, so changes sync both ways. `Audio & Visual` holds Colors, Full screen, Window size, Low vision (`Settings::low_vision`, P3-34), the interface look rows (theme, color vision, card back, card face, four-color deck, table colour, table feel, front style, back style, symbols, console font, font face, font size, card size, and the aura look `Settings::aura_colour` `AuraColour { Theme, Text, Selection, Hint }`, `aura_style` `AuraStyle { Halo, Frame, MarksOnly }`, `aura_size` `AuraSize { Thin, Thick }`, in `settings/interface.rs`; older values without the fields load as Theme, Halo, Thin). The aura
   colour is one theme token for all three halos (still told apart by symbol); `Frame` draws a line frame (`┌─┐` for the focus, `╔═╗`
   for the carried run, plain ASCII `+-|` and `#=H` in ASCII mode; a target keeps its dot), `Thick` is two rings of free cells instead of
   one. *Preview pane (O-102):* `settings/preview.rs` draws a face-down card and three face-up cards (the focused, the carried and a drop
@@ -582,6 +584,14 @@ pub struct NullClipboard;                                // every copy fails wit
   `Modal::Confirm` built with `Modal::confirm_or(prompt, on_yes, on_no)`: Yes is `Effect::LeaveSettings { keep: true, to }`, No and Esc are
   `keep: false`, which restores the interface fields and saves. A note under the list says a preview is open. The list scrolls when
   the screen is too low for all rows of the active tab (`settings/list.rs::first_shown`); the title then shows the position of the focused row.
+  *Sound tab (P7-18):* Sound owns every audio row: sound style, master, an independent switch and level for each of
+  music, game, win and menu, one switch per music genre, music placement, the three allowed celebration families, win
+  animation and reduced motion. `Settings::celebrations` (`CelebrationFamilies`, all enabled by default, at least one
+  always enabled), `win_animation` (default on) and `reduced_motion` (default off) persist now; P7-20 and P7-21 consume
+  them. Unavailable audio keeps every row visible and shows the existing reason. The reusable `widgets/slider.rs`
+  widget has no settings dependency: its track shows a percentage, arrows step by 5, Home/End choose 0/100, and clicks
+  and drags snap to 5 with a Unicode or ASCII track. Every Settings slider also has a typed 0–100 field: Enter applies
+  an exact value, Esc cancels, and invalid or non-numeric input stays visible with an error instead of being clamped.
 - **Zoom (P3-16, R-24):** `Settings::card_size` is `CardSizeSetting { Auto, Small, Medium, Large, Huge }` (`settings/card_size.rs`;
   default `Auto`, an older value without the field loads as `Auto`; Small 7 × 5 … Huge 13 × 11) and the Settings row `Card size` in
   the Interface group. `Auto` is the largest size that fits, a named size is the largest the player wants: a window too small for it falls

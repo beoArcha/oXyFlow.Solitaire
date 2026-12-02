@@ -133,13 +133,10 @@ fn a_click_changes_the_clicked_row_forward() {
 fn every_row_changes_by_mouse() {
     let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
     let ctx = fixture.ctx(AudioStatus::Ready);
-    for tab in [Tab::AudioVisual, Tab::Gameplay] {
-        for field in tab
-            .fields()
-            .iter()
-            .copied()
-            .filter(|field| !super::is_console_font_row(*field) && !field.is_action())
-        {
+    for tab in [Tab::AudioVisual, Tab::Sound, Tab::Gameplay] {
+        for field in tab.fields().iter().copied().filter(|field| {
+            !super::is_console_font_row(*field) && !field.is_action() && !field.is_slider()
+        }) {
             let mut screen = SettingsScreen::new();
             switch_screen_tab(&mut screen, &ctx, tab);
             let lines = render(&mut screen, &ctx);
@@ -161,7 +158,7 @@ fn sound_rows_do_nothing_without_audio() {
     let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
     let ctx = fixture.ctx(AudioStatus::NoDevice);
     let mut screen = SettingsScreen::new();
-    switch_screen_tab(&mut screen, &ctx, Tab::AudioVisual);
+    switch_screen_tab(&mut screen, &ctx, Tab::Sound);
     let lines = render(&mut screen, &ctx);
     assert!(
         lines
@@ -169,14 +166,17 @@ fn sound_rows_do_nothing_without_audio() {
             .any(|text| text.contains("no working audio device"))
     );
     let mut clicked = SettingsScreen::new();
-    switch_screen_tab(&mut clicked, &ctx, Tab::AudioVisual);
+    switch_screen_tab(&mut clicked, &ctx, Tab::Sound);
     let click_lines = render(&mut clicked, &ctx);
-    let (column, row) = row_at(&click_lines, Field::Music);
+    let (column, row) = row_at(
+        &click_lines,
+        Field::ChannelEnabled(crate::audio::AudioChannel::Music),
+    );
     assert_eq!(
         clicked.handle_mouse(&click(column, row), &ctx),
         Effect::None
     );
-    let sound_style = Tab::AudioVisual
+    let sound_style = Tab::Sound
         .fields()
         .iter()
         .position(|field| *field == Field::SoundStyle)
@@ -227,7 +227,7 @@ fn unavailable_rows_are_marked_in_their_text() {
     let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
     let mut screen = SettingsScreen::new();
     let ctx = fixture.ctx(AudioStatus::NoDevice);
-    switch_screen_tab(&mut screen, &ctx, Tab::AudioVisual);
+    switch_screen_tab(&mut screen, &ctx, Tab::Sound);
     let lines = render(&mut screen, &ctx);
     assert!(
         lines
@@ -253,7 +253,7 @@ fn every_row_is_drawn_in_both_locales() {
     let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
     let ctx = fixture.ctx(AudioStatus::Ready);
     let mut seen = Vec::new();
-    for tab in [Tab::AudioVisual, Tab::Gameplay] {
+    for tab in [Tab::AudioVisual, Tab::Sound, Tab::Gameplay] {
         let mut screen = SettingsScreen::new();
         switch_screen_tab(&mut screen, &ctx, tab);
         let lines = render(&mut screen, &ctx);

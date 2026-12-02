@@ -60,7 +60,7 @@ fn a_saved_sound_style_that_no_longer_exists_falls_back_to_default() {
 #[test]
 fn choosing_retro_in_settings_reaches_the_audio_output() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::AudioVisual, Field::SoundStyle);
+    focus_in_tab(&mut h, Tab::Sound, Field::SoundStyle);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.settings().sound_style, "retro");
     assert_eq!(configured_style(&h).as_deref(), Some("retro"));

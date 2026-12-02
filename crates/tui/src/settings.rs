@@ -7,9 +7,11 @@ mod aids;
 mod card_back;
 mod card_face;
 mod card_size;
+mod celebration;
 mod color_vision;
 mod console_face;
 mod dock;
+mod file;
 mod full_screen;
 mod interface;
 mod low_vision;
@@ -20,6 +22,7 @@ pub use aids::{Aid, Aids};
 pub use card_back::CardBack;
 pub use card_face::CardFaceTint;
 pub use card_size::{CardSizeSetting, Zoom, Zoomed, step as zoom_step};
+pub use celebration::{CelebrationFamilies, CelebrationFamily};
 pub use color_vision::ColorVision;
 pub use console_face::{CONSOLE_FONT_SIZES, ConsoleFace};
 pub use dock::DockSide;
@@ -35,6 +38,7 @@ use crate::caps::{ColorDepth, TerminalCaps};
 use crate::card_style::{DEFAULT_BACK, DEFAULT_FRONT};
 use crate::i18n::Locale;
 use crate::theme::ThemeId;
+use file::SettingsFile;
 
 /// The sound style used when none is saved or the saved one no longer exists.
 pub const DEFAULT_SOUND_STYLE: &str = "default";
@@ -83,7 +87,7 @@ pub enum GameGroup {
 
 /// Everything the player can change in the settings screen. Styles are folder ids.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(from = "SettingsFile")]
 pub struct Settings {
     pub locale: Locale,
     pub theme: ThemeId,
@@ -105,15 +109,13 @@ pub struct Settings {
     pub console_font_size: u8,
     pub color_mode: ColorMode,
     pub sound_style: String,
-    #[serde(
-        default = "AudioOptions::missing",
-        deserialize_with = "AudioOptions::deserialize_present",
-        skip_serializing_if = "AudioOptions::is_missing"
-    )]
     pub audio: AudioOptions,
-    pub cues: bool,
-    pub music: bool,
-    pub volume: u8,
+    /// Which celebration families the win screen may choose. P7-20 consumes this setting.
+    pub celebrations: CelebrationFamilies,
+    /// Whether the win celebration animates. P7-21 consumes this setting.
+    pub win_animation: bool,
+    /// Whether celebrations show a static frame instead of motion. P7-21 consumes this setting.
+    pub reduced_motion: bool,
     /// Whether the board shows the guide panel beside it (when the terminal is wide enough).
     pub guide_panel: bool,
     /// Whether the board shows the possible moves panel beside it (a window below 130 columns). An
@@ -209,9 +211,9 @@ impl Default for Settings {
             color_mode: ColorMode::Auto,
             sound_style: DEFAULT_SOUND_STYLE.to_owned(),
             audio: AudioOptions::default(),
-            cues: true,
-            music: false,
-            volume: 70,
+            celebrations: CelebrationFamilies::ALL,
+            win_animation: true,
+            reduced_motion: false,
             guide_panel: true,
             moves_panel: true,
             help_dock: DockSide::Centre,
@@ -279,20 +281,11 @@ impl Settings {
         }
     }
 
-    /// The effective channels, including values reconstructed from a pre-P7-14 save.
-    pub fn audio_options(&self) -> AudioOptions {
-        if self.audio.is_missing() {
-            AudioOptions::from_legacy(self.volume, self.cues, self.music)
-        } else {
-            self.audio
-        }
-    }
-
     /// The part of the settings the audio output needs.
     pub fn audio(&self) -> AudioSettings {
         AudioSettings {
             style: self.sound_style.clone(),
-            audio: self.audio_options().clamped(),
+            audio: self.audio.clamped(),
         }
     }
 }

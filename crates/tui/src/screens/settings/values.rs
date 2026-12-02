@@ -7,6 +7,7 @@ use super::font_rows;
 use super::game_option_rows;
 use super::options::{FIELDS, Field};
 use super::priority_row;
+use super::sound_rows;
 use crate::app::{CardFontState, FontFacts};
 use crate::audio::{AudioStatus, StyleInfo};
 use crate::card_style::CardStyles;
@@ -14,6 +15,7 @@ use crate::i18n::{t, tf};
 use crate::settings::{CardBack, ColorMode, FullScreen, GlyphMode, Settings, TerminalKind};
 use crate::theme::table::{felt, felt_for};
 use crate::theme::{Palette, ThemeId};
+use crate::widgets::slider;
 
 const fn theme_key(theme: ThemeId) -> &'static str {
     match theme {
@@ -92,14 +94,6 @@ pub const fn unavailable_reason_key(status: AudioStatus) -> Option<&'static str>
     }
 }
 
-/// The name of a sound style: the name its `style.toml` gives, or its id when the list lacks it.
-pub fn sound_style_name<'a>(sound_styles: &'a [StyleInfo], id: &'a str) -> &'a str {
-    sound_styles
-        .iter()
-        .find(|style| style.id == id)
-        .map_or(id, |style| style.name.as_str())
-}
-
 fn front_style_name(id: &str) -> String {
     CardStyles::embedded()
         .fronts()
@@ -144,7 +138,10 @@ fn value_text_with(
     sound_styles: &[StyleInfo],
     custom: Option<&Palette>,
 ) -> String {
-    let audio = settings.audio_options();
+    if let Some(value) = sound_rows::value(field, settings, sound_styles) {
+        return value;
+    }
+    let audio = settings.audio;
     match field {
         Field::Language => settings.locale.own_name().to_owned(),
         Field::LowVision => switch_text(settings.low_vision),
@@ -169,10 +166,8 @@ fn value_text_with(
         Field::Priority => t(settings.process_priority.label_key()).into_owned(),
         Field::FullScreen => t(full_screen_key(settings.full_screen)).into_owned(),
         Field::WindowSize => t(settings.window_size.label_key()).into_owned(),
-        Field::SoundStyle => sound_style_name(sound_styles, &settings.sound_style).to_owned(),
-        Field::Cues => switch_text(audio.effects_enabled()),
-        Field::Music => switch_text(audio.music.enabled),
-        Field::Volume => format!("{}%", audio.master.min(100)),
+        Field::Master => format!("{}%", audio.master.min(100)),
+        Field::ChannelLevel(channel) => format!("{}%", audio.channel(channel).level.min(100)),
         Field::Aura
         | Field::TargetMarks
         | Field::GuidePanel
@@ -185,6 +180,13 @@ fn value_text_with(
         | Field::GolfWrap
         | Field::GolfKingStops => game_option_rows::value(field, settings.game_options),
         Field::ClearHistory => t("settings.value.clear").into_owned(),
+        Field::SoundStyle
+        | Field::ChannelEnabled(_)
+        | Field::Genre(_)
+        | Field::MusicPlace
+        | Field::Celebration(_)
+        | Field::WinAnimation
+        | Field::ReducedMotion => String::new(),
     }
 }
 
@@ -245,6 +247,9 @@ pub fn line_with_custom(
     custom: Option<&Palette>,
 ) -> String {
     let mut value = value_text_with(field, settings, sound_styles, custom);
+    if let Some(level) = sound_rows::level(field, settings) {
+        value = format!("{} [{level}]", slider::content_text(24, level, true));
+    }
     if field == Field::ConsoleFont {
         value = console_font_value(settings, facts);
     }
@@ -265,7 +270,9 @@ pub fn line_with_custom(
     }
     let framed = match arrows {
         Some((left, right))
-            if !is_unavailable(field, audio_available, facts) && !field.is_action() =>
+            if !is_unavailable(field, audio_available, facts)
+                && !field.is_action()
+                && !field.is_slider() =>
         {
             format!("{left} {value} {right}")
         }

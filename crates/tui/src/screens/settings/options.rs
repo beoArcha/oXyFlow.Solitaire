@@ -3,12 +3,12 @@
 //! is in `tabs`. Front and back styles are the folders found under `assets/cards`; the sound styles
 //! are the list the application passes in.
 
-use crate::app::{CardFontState, FontFacts};
+use super::sound_rows;
+use crate::audio::{AudioChannel, MusicGenre};
 use crate::card_style::CardStyles;
-use crate::i18n::t;
 use crate::settings::{
-    Aid, AuraColour, AuraSize, AuraStyle, CardBack, ColorMode, FullScreen, GlyphMode, TerminalKind,
-    WindowSize,
+    Aid, AuraColour, AuraSize, AuraStyle, CardBack, CelebrationFamily, ColorMode, FullScreen,
+    GlyphMode, WindowSize,
 };
 use crate::theme::ThemeId;
 
@@ -40,9 +40,14 @@ pub enum Field {
     AuraSize,
     Priority,
     SoundStyle,
-    Cues,
-    Music,
-    Volume,
+    Master,
+    ChannelEnabled(AudioChannel),
+    ChannelLevel(AudioChannel),
+    Genre(MusicGenre),
+    MusicPlace,
+    Celebration(CelebrationFamily),
+    WinAnimation,
+    ReducedMotion,
     Aura,
     TargetMarks,
     GuidePanel,
@@ -57,8 +62,8 @@ pub enum Field {
     ClearHistory,
 }
 
-/// Every setting, in canonical order (Audio & Visual, then Gameplay).
-pub const FIELDS: [Field; 40] = [
+/// Every setting, in canonical order (Audio & Visual, Sound, then Gameplay).
+pub const FIELDS: [Field; 57] = [
     Field::Colors,
     Field::FullScreen,
     Field::WindowSize,
@@ -81,11 +86,28 @@ pub const FIELDS: [Field; 40] = [
     Field::AuraColour,
     Field::AuraStyle,
     Field::AuraSize,
-    Field::SoundStyle,
-    Field::Cues,
-    Field::Music,
-    Field::Volume,
     Field::Priority,
+    Field::SoundStyle,
+    Field::Master,
+    Field::ChannelEnabled(AudioChannel::Music),
+    Field::ChannelLevel(AudioChannel::Music),
+    Field::ChannelEnabled(AudioChannel::Game),
+    Field::ChannelLevel(AudioChannel::Game),
+    Field::ChannelEnabled(AudioChannel::Win),
+    Field::ChannelLevel(AudioChannel::Win),
+    Field::ChannelEnabled(AudioChannel::Menu),
+    Field::ChannelLevel(AudioChannel::Menu),
+    Field::Genre(MusicGenre::Jazz),
+    Field::Genre(MusicGenre::Pop),
+    Field::Genre(MusicGenre::Electro),
+    Field::Genre(MusicGenre::Calm),
+    Field::Genre(MusicGenre::Retro),
+    Field::MusicPlace,
+    Field::Celebration(CelebrationFamily::Fireworks),
+    Field::Celebration(CelebrationFamily::DrumRoll),
+    Field::Celebration(CelebrationFamily::Trumpets),
+    Field::WinAnimation,
+    Field::ReducedMotion,
     Field::Language,
     Field::Aura,
     Field::TargetMarks,
@@ -154,52 +176,6 @@ pub(super) fn theme_options(has_custom: bool) -> &'static [ThemeId] {
     }
 }
 
-fn window_size_key(facts: FontFacts) -> &'static str {
-    if facts.terminal != TerminalKind::ClassicConsole {
-        "settings.desc.window_size_terminal"
-    } else if !facts.owns_window {
-        "settings.desc.window_size_not_owned"
-    } else if facts.full_screen_active {
-        "settings.desc.window_size_full_screen"
-    } else {
-        "settings.desc.window_size"
-    }
-}
-
-/// The sentence for the console font row: what to do in Windows Terminal, in another terminal and
-/// when the font is missing or refused.
-fn console_font_key(facts: FontFacts) -> &'static str {
-    match (facts.card_font, facts.terminal) {
-        (_, TerminalKind::WindowsTerminal) => "settings.desc.console_font_wt",
-        (CardFontState::Unavailable, _) => "settings.desc.console_font_other",
-        (CardFontState::NotRegistered, _) => "settings.desc.console_font_missing",
-        (CardFontState::Refused, _) => "settings.desc.console_font_refused",
-        _ => "settings.desc.console_font",
-    }
-}
-
-/// The sentence for the font face and font size rows: only the classic console lets the game change
-/// the font; elsewhere the rows say that the terminal draws its font and why the game cannot.
-fn font_row_key(field: Field, facts: FontFacts) -> &'static str {
-    match (field, facts.terminal, facts.card_font, facts.face) {
-        (_, TerminalKind::WindowsTerminal, _, _) => "settings.desc.font_terminal_wt",
-        (_, TerminalKind::Linux | TerminalKind::MacOs, _, _) => "settings.desc.font_terminal_other",
-        (Field::FontFace, _, CardFontState::Active, _) => "settings.desc.font_face_card",
-        (Field::FontFace, _, _, CardFontState::NotRegistered) => "settings.desc.font_face_missing",
-        (Field::FontFace, _, _, CardFontState::Refused) => "settings.desc.font_face_refused",
-        (Field::FontFace, ..) => "settings.desc.font_face",
-        _ => "settings.desc.font_size",
-    }
-}
-
-fn low_vision_key(facts: FontFacts) -> &'static str {
-    match facts.terminal {
-        TerminalKind::ClassicConsole if facts.owns_window => "settings.desc.low_vision_console",
-        TerminalKind::WindowsTerminal => "settings.desc.low_vision_wt",
-        _ => "settings.desc.low_vision_other",
-    }
-}
-
 impl Field {
     /// The aid a row switches, for the gameplay aids shared with the quick options dialog.
     pub const fn aid(self) -> Option<Aid> {
@@ -244,11 +220,25 @@ impl Field {
     }
 
     /// Whether the row needs the sound output.
-    pub const fn is_audio(self) -> bool {
-        matches!(
-            self,
-            Field::SoundStyle | Field::Cues | Field::Music | Field::Volume
-        )
+    pub fn is_audio(self) -> bool {
+        sound_rows::needs_output(self)
+    }
+
+    /// Whether this row is a percentage slider with a typed value.
+    pub fn is_slider(self) -> bool {
+        self.slider_index().is_some()
+    }
+
+    /// Stable slot of this slider in the settings screen, independent of its tab.
+    pub fn slider_index(self) -> Option<usize> {
+        match self {
+            Field::Master => Some(0),
+            Field::ChannelLevel(AudioChannel::Music) => Some(1),
+            Field::ChannelLevel(AudioChannel::Game) => Some(2),
+            Field::ChannelLevel(AudioChannel::Win) => Some(3),
+            Field::ChannelLevel(AudioChannel::Menu) => Some(4),
+            _ => None,
+        }
     }
 
     /// Whether the row runs an action instead of cycling a stored setting.
@@ -257,9 +247,12 @@ impl Field {
     }
 
     /// Localization key of the row label.
-    pub const fn label_key(self) -> &'static str {
+    pub fn label_key(self) -> &'static str {
         if let Some(aid) = self.aid() {
             return aid.label_key();
+        }
+        if let Some(key) = sound_rows::label_key(self) {
+            return key;
         }
         match self {
             Field::Language => "settings.row.language",
@@ -286,71 +279,13 @@ impl Field {
             Field::Priority => "settings.row.priority",
             Field::FullScreen => "settings.row.full_screen",
             Field::WindowSize => "settings.row.window_size",
-            Field::SoundStyle => "settings.row.sound_style",
-            Field::Cues => "settings.row.cues",
-            Field::Music => "settings.row.music",
             Field::KlondikePasses => "settings.row.klondike_passes",
             Field::KlondikeEmptyColumn => "settings.row.klondike_empty_column",
             Field::SpiderDeal => "settings.row.spider_deal",
             Field::GolfWrap => "settings.row.golf_wrap",
             Field::GolfKingStops => "settings.row.golf_king_stops",
             Field::ClearHistory => "settings.row.clear_history",
-            _ => "settings.row.volume",
-        }
-    }
-
-    /// The sentence that explains the row when it is focused. The console font row says what to do
-    /// in Windows Terminal, in another terminal and when the font is missing or refused.
-    pub fn describe(self, facts: FontFacts) -> String {
-        match self {
-            Field::LowVision => t(low_vision_key(facts)).into_owned(),
-            Field::ConsoleFont => t(console_font_key(facts)).into_owned(),
-            Field::FontFace | Field::FontSize => t(font_row_key(self, facts)).into_owned(),
-            Field::WindowSize => t(window_size_key(facts)).into_owned(),
-            _ => t(self.description_key()).into_owned(),
-        }
-    }
-
-    /// Localization key of the sentence that explains the row when it is focused.
-    pub const fn description_key(self) -> &'static str {
-        if let Some(aid) = self.aid() {
-            return aid.description_key();
-        }
-        match self {
-            Field::Language => "settings.desc.language",
-            Field::LowVision => "settings.desc.low_vision_other",
-            Field::Theme => "settings.desc.theme",
-            Field::ColorVision => "settings.desc.color_vision",
-            Field::CardBack => "settings.desc.card_back",
-            Field::CardFace => "settings.desc.card_face",
-            Field::FourColorDeck => "settings.desc.four_color_deck",
-            Field::TableColour => "settings.desc.table_colour",
-            Field::TableFeel => "settings.desc.table_feel",
-            Field::FrontStyle => "settings.desc.front_style",
-            Field::BackStyle => "settings.desc.back_style",
-            Field::Glyphs => "settings.desc.glyphs",
-            Field::ConsoleFont => "settings.desc.console_font",
-            Field::FontFace => "settings.desc.font_face",
-            Field::FontSize => "settings.desc.font_size",
-            Field::Colors => "settings.desc.colors",
-            Field::CardSize => "settings.desc.card_size",
-            Field::InterfaceSize => "settings.desc.interface_size",
-            Field::AuraColour => "settings.desc.aura_colour",
-            Field::AuraStyle => "settings.desc.aura_style",
-            Field::AuraSize => "settings.desc.aura_size",
-            Field::Priority => "settings.desc.priority",
-            Field::FullScreen => "settings.desc.full_screen",
-            Field::WindowSize => "settings.desc.window_size",
-            Field::SoundStyle => "settings.desc.sound_style",
-            Field::Cues => "settings.desc.cues",
-            Field::Music => "settings.desc.music",
-            Field::KlondikePasses => "settings.desc.klondike_passes",
-            Field::KlondikeEmptyColumn => "settings.desc.klondike_empty_column",
-            Field::SpiderDeal => "settings.desc.spider_deal",
-            Field::GolfWrap => "settings.desc.golf_wrap",
-            Field::GolfKingStops => "settings.desc.golf_king_stops",
-            Field::ClearHistory => "settings.desc.clear_history",
-            _ => "settings.desc.volume",
+            _ => "settings.row.language",
         }
     }
 }

@@ -63,8 +63,8 @@ fn settings_round_trip_and_replace() {
     assert!(storage.save_settings(&settings).is_ok());
     assert!(matches!(storage.load_settings(), Ok(Some(ref s)) if *s == settings));
 
-    settings.volume = 12;
-    settings.music = true;
+    settings.audio.master = 12;
+    settings.audio.music.enabled = true;
     assert!(storage.save_settings(&settings).is_ok());
     assert!(matches!(storage.load_settings(), Ok(Some(ref s)) if *s == settings));
 }
@@ -178,10 +178,8 @@ fn history_keeps_exact_seeds_variants_and_outcomes() {
 #[test]
 fn reopening_keeps_everything() {
     let (_dir, paths) = temp_paths();
-    let settings = Settings {
-        volume: 33,
-        ..Settings::default()
-    };
+    let mut settings = Settings::default();
+    settings.audio.master = 33;
     let saved;
     {
         let mut storage = open(&paths);

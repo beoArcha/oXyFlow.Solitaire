@@ -286,10 +286,12 @@ mod tests {
 
     #[cfg(feature = "audio")]
     fn music_on_options() -> AudioOptions {
-        let mut options = AudioOptions::default();
-        options.master = 100;
+        let mut options = AudioOptions {
+            master: 100,
+            music_place: oxysol_tui::audio::MusicPlace::Everywhere,
+            ..AudioOptions::default()
+        };
         options.music.enabled = true;
-        options.music_place = oxysol_tui::audio::MusicPlace::Everywhere;
         options
     }
 

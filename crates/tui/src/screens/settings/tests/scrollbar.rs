@@ -32,9 +32,12 @@ fn open_with(
 
 fn bar_x(h: &mut Harness, (thumb, groove): (char, char)) -> Option<u16> {
     h.lines_without_pane().into_iter().find_map(|line| {
-        let chars: Vec<char> = line.chars().collect();
-        let pos = chars.iter().position(|ch| *ch == thumb || *ch == groove)?;
-        u16::try_from(pos).ok()
+        let trimmed = line.trim_end();
+        let last = trimmed.chars().last()?;
+        if last != thumb && last != groove {
+            return None;
+        }
+        u16::try_from(trimmed.chars().count().saturating_sub(1)).ok()
     })
 }
 
@@ -85,7 +88,7 @@ fn scrollbar_appears_only_when_active_tab_scrolls() {
 
     switch_to_tab(&mut h, Tab::AudioVisual);
     assert_eq!(bar_column(&mut h, ('█', '░')).len(), 20);
-    assert!(h.text().contains("(row 1 of 27)"));
+    assert!(h.text().contains("(row 1 of 23)"));
 
     h.resize(100, 40);
     assert!(bar_column(&mut h, ('█', '░')).is_empty());
@@ -99,21 +102,21 @@ fn thumb_moves_with_keys_and_wheel_and_keeps_row_title() {
 
     let top = bar_column(&mut h, ('█', '░'));
     assert_eq!(top.first().map(|(_, ch)| *ch), Some('█'));
-    assert!(h.text().contains("(row 1 of 27)"));
+    assert!(h.text().contains("(row 1 of 23)"));
 
-    for _ in 0..26 {
+    for _ in 0..22 {
         h.press(KeyCode::Down);
     }
     let bottom = bar_column(&mut h, ('█', '░'));
     assert_ne!(bottom, top);
     assert_eq!(bottom.last().map(|(_, ch)| *ch), Some('█'));
-    assert!(h.text().contains("(row 27 of 27)"));
+    assert!(h.text().contains("(row 23 of 23)"));
 
-    for _ in 0..26 {
+    for _ in 0..22 {
         wheel(&mut h, MouseEventKind::ScrollUp);
     }
     assert_eq!(bar_column(&mut h, ('█', '░')), top);
-    assert!(h.text().contains("(row 1 of 27)"));
+    assert!(h.text().contains("(row 1 of 23)"));
 }
 
 #[test]

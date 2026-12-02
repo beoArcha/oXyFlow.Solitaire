@@ -20,6 +20,8 @@ mod low_vision;
 mod preview;
 mod screen;
 mod scrollbar;
+mod sound;
+mod sound_values;
 mod styles;
 mod table;
 mod tabs;
@@ -106,6 +108,8 @@ pub(super) fn fitting_size() -> (u16, u16) {
 pub(super) fn canonical_tab(field: Field) -> Tab {
     if Tab::AudioVisual.fields().contains(&field) {
         Tab::AudioVisual
+    } else if Tab::Sound.fields().contains(&field) {
+        Tab::Sound
     } else {
         Tab::Gameplay
     }
@@ -182,7 +186,12 @@ fn every_row_with_several_choices_changes_the_settings_when_stepped() {
         .into_iter()
         .filter(|field| !is_style(*field) && !field.is_action())
     {
-        assert_ne!(changed(field, &base, Step::Next), base, "{field:?}");
+        let step = if field.is_slider() {
+            Step::Previous
+        } else {
+            Step::Next
+        };
+        assert_ne!(changed(field, &base, step), base, "{field:?}");
     }
 }
 
@@ -273,42 +282,6 @@ fn the_full_screen_row_cycles_auto_on_off_in_the_display_group() {
 }
 
 #[test]
-fn volume_moves_in_tens_and_stays_between_0_and_100() {
-    let at = |volume: u8| {
-        let mut settings = Settings {
-            volume,
-            ..Settings::default()
-        };
-        settings.audio.master = volume;
-        settings
-    };
-    assert_eq!(changed(Field::Volume, &at(70), Step::Next).volume, 80);
-    assert_eq!(changed(Field::Volume, &at(70), Step::Previous).volume, 60);
-    assert_eq!(changed(Field::Volume, &at(95), Step::Next).volume, 100);
-    assert_eq!(changed(Field::Volume, &at(100), Step::Next).volume, 100);
-    assert_eq!(changed(Field::Volume, &at(5), Step::Previous).volume, 0);
-    assert_eq!(changed(Field::Volume, &at(0), Step::Previous).volume, 0);
-}
-
-#[test]
-fn cues_and_music_toggle() {
-    let base = Settings::default();
-    let cues_off = changed(Field::Cues, &base, Step::Next);
-    assert!(!cues_off.cues);
-    assert!(!cues_off.audio.game.enabled);
-    assert!(!cues_off.audio.win.enabled);
-    assert!(!cues_off.audio.menu.enabled);
-    let music_on = changed(Field::Music, &base, Step::Next);
-    assert!(music_on.music);
-    assert!(music_on.audio.music.enabled);
-
-    let mut mixed = base;
-    mixed.audio.win.enabled = false;
-    let cues_on = changed(Field::Cues, &mixed, Step::Next);
-    assert!(cues_on.audio.effects_enabled());
-}
-
-#[test]
 fn the_aura_row_cycles_between_full_and_focus_only() {
     let base = Settings::default();
     let focus = changed(Field::Aura, &base, Step::Next);
@@ -322,25 +295,8 @@ fn the_aura_row_cycles_between_full_and_focus_only() {
 }
 
 #[test]
-fn values_name_the_theme_locale_and_volume() {
-    let base = Settings::default();
-    assert_eq!(value(Field::Language, &base), "English (US)");
-    assert_eq!(value(Field::Theme, &base), "Dark");
-    assert_eq!(value(Field::Volume, &base), "70%");
-    assert_eq!(value(Field::Cues, &base), "On");
-}
-
-#[test]
-fn unavailable_sound_rows_say_so_in_their_text() {
-    let base = Settings::default();
-    assert!(row(Field::Music, &base, false).ends_with("(unavailable)"));
-    assert!(!row(Field::Music, &base, true).contains("unavailable"));
-    assert!(!row(Field::Theme, &base, false).contains("unavailable"));
-}
-
-#[test]
 fn every_row_changes_by_keyboard_and_reaches_storage() {
-    for tab in [Tab::AudioVisual, Tab::Gameplay] {
+    for tab in [Tab::AudioVisual, Tab::Sound, Tab::Gameplay] {
         for (index, field) in tab
             .fields()
             .iter()
@@ -351,8 +307,14 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
             switch_to_tab(&mut h, tab);
             move_down(&mut h, index);
             let before = h.app.settings().clone();
-            h.press(KeyCode::Enter);
-            let expected = changed(*field, &before, Step::Next);
+            let step = if field.is_slider() {
+                h.press(KeyCode::Left);
+                Step::Previous
+            } else {
+                h.press(KeyCode::Enter);
+                Step::Next
+            };
+            let expected = changed(*field, &before, step);
             assert_eq!(h.app.settings(), &expected, "{tab:?} {field:?}");
             let saved = h.storage.borrow().settings.clone();
             if field.is_interface() {
@@ -375,21 +337,6 @@ fn left_and_right_step_the_focused_row() {
     );
     h.press(KeyCode::Left);
     assert_eq!(h.app.settings().locale, Locale::EnUs);
-}
-
-#[test]
-fn volume_is_adjusted_with_the_arrows_and_clamped() {
-    let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Popular, Field::Volume);
-    for _ in 0..10 {
-        h.press(KeyCode::Left);
-    }
-    assert_eq!(h.app.settings().volume, 0);
-    for _ in 0..12 {
-        h.press(KeyCode::Right);
-    }
-    assert_eq!(h.app.settings().volume, 100);
-    assert!(bare(&line_of(&mut h, "Volume")).ends_with("100%"));
 }
 
 #[test]
@@ -473,14 +420,6 @@ fn a_settings_write_failure_alerts_once_and_again_after_a_successful_write() {
     h.storage.borrow_mut().failing = true;
     h.press(KeyCode::Enter);
     assert_eq!(h.app.modal(), Some(&Modal::alert("common.error.storage")));
-}
-
-#[test]
-fn the_row_text_uses_the_line_format() {
-    let base = Settings::default();
-    assert!(row(Field::Volume, &base, true).starts_with("Volume "));
-    assert!(row(Field::Volume, &base, true).ends_with(" 70%"));
-    assert_eq!(t("settings.row.line"), "{label} {value}");
 }
 
 #[test]

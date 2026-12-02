@@ -27,9 +27,6 @@ interface_size = "Oberflächengröße"
 full_screen = "Vollbild"
 window_size = "Fenstergröße"
 sound_style = "Klangstil"
-cues = "Soundeffekte"
-music = "Musik"
-volume = "Lautstärke"
 guide_panel = "Leitfaden-Leiste"
 moves_panel = "Züge-Leiste"
 target_marks = "Zielmarkierungen"
@@ -43,10 +40,28 @@ priority = "Prozesspriorität"
 clear_history = "Verlauf und Statistik löschen"
 line = "{label} {value}"
 
+master = "Gesamtlautstärke"
+music_enabled = "Musik"
+music_level = "Musiklautstärke"
+game_enabled = "Spieleffekte"
+game_level = "Lautstärke Spieleffekte"
+win_enabled = "Gewinneffekte"
+win_level = "Lautstärke Gewinneffekte"
+menu_enabled = "Menüeffekte"
+menu_level = "Lautstärke Menüeffekte"
+music_place = "Musikwiedergabe"
+fireworks = "Feuerwerk"
+drum_roll = "Trommelwirbel"
+trumpets = "Fanfaren"
+win_animation = "Gewinnanimation"
+reduced_motion = "Reduzierte Bewegung"
+
 [tab]
 audio_visual = "Audio & Optik"
 popular = "Beliebt"
 gameplay = "Spielablauf"
+
+sound = "Klang"
 
 [style]
 international = "International"
@@ -98,9 +113,6 @@ window_size_full_screen = "Vollbild ist aktiv; diese Größe wird beim Verlassen
 window_size_not_owned = "Vorhandene Konsolenfenster behalten ihre Größe. Mit --new-window oder Doppelklick zum Ändern starten."
 window_size_terminal = "Dieses Terminal behält seine eigene Fenstergröße; das Spiel kann sie nicht ändern."
 sound_style = "Der Klang der Effekte und der Musik."
-cues = "Kurze Töne bei Zügen, beim Gewinn und in der Menünavigation."
-music = "Hintergrundmusik bei geöffnetem Spiel."
-volume = "Die Gesamtlautstärke von Effekten und Musik, in Schritten von 10%."
 auto_finish = "Führt die letzten Züge automatisch aus, sobald der Sieg sicher ist."
 quick_move = "Aus: a, e und Doppelklick tun nichts; das Zugfenster (v) nennt den Grund."
 aura = "Leuchten: Voll markiert Fokus, gehaltene Karten und Ziele; Nur Fokus nur den Fokus."
@@ -112,6 +124,16 @@ guide_panel = "Eine Seitenleiste mit Hinweisen zur fokussierten Karte und den Ta
 moves_panel = "Eine Seitenleiste mit allen Aktionen und deren Tasten, aktiv oder nicht."
 priority = "Wie viel Rechenzeit das Spiel anfordert. Linux und macOS: Erhöhen braucht Rechte."
 clear_history = "Löscht Spielverlauf, Statistik, gespielte Seeds und Lösbarkeitsprüfungen. Ein gespeichertes Spiel bleibt erhalten."
+
+master = "Gesamte Klanglautstärke. In 5%-Schritten oder als Wert von 0 bis 100."
+music_enabled = "Hintergrundmusik ein- oder ausschalten."
+channel_enabled = "Diesen Effektkanal unabhängig ein- oder ausschalten."
+channel_level = "Kanallautstärke. In 5%-Schritten oder als Wert von 0 bis 100."
+genre = "Dieses Genre in der zufälligen Musikplaylist zulassen."
+music_place = "Musik nur im Spiel oder in der ganzen Anwendung abspielen."
+celebration = "Diese Familie auf dem Gewinnbildschirm zulassen. Eine bleibt immer aktiv."
+win_animation = "Gewinnanimation zeigen. Der Klang hat eigene Einstellungen."
+reduced_motion = "Das letzte Celebrationsbild sofort zeigen, ohne Animation."
 
 [value]
 on = "Ein"
@@ -130,6 +152,10 @@ font_keys_macos = "Cmd+= / Cmd+-"
 needs_columns = "{value} (benötigt {needed} Spalten, aktuell {now})"
 
 needs_privileges = "braucht Rechte"
+in_game_only = "Nur im Spiel"
+everywhere = "Überall"
+invalid_level = "Ganze Zahl von 0 bis 100 eingeben."
+
 [full_screen]
 auto = "Auto"
 
@@ -199,6 +225,9 @@ style_failed = "Ton nicht verfügbar: Der gewählte Klangstil kann nicht geladen
 change = "Ändern"
 arrows = "{arrows} Ändern"
 tabs = "{prev} / {next}: Reiter"
+
+slider = "Links/Rechts: 5%  Pos1/Ende: 0/100  Eingabe: tippen"
+editing = "Eingabe: anwenden  Esc: abbrechen"
 
 [graphics]
 title = "Grafikprüfung"

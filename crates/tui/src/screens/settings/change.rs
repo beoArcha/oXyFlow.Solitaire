@@ -5,6 +5,7 @@ use super::options::{
     AURA_COLOURS, AURA_SIZES, AURA_STYLES, CARD_BACKS, COLOR_MODES, FULL_SCREEN_MODES, Field,
     GLYPH_MODES, Step, WINDOW_SIZES, back_styles, front_styles, theme_options,
 };
+use super::sound_rows;
 use crate::app::FontFacts;
 use crate::audio::StyleInfo;
 use crate::i18n::Locale;
@@ -12,8 +13,6 @@ use crate::settings::{
     CONSOLE_FONT_SIZES, CardFaceTint, CardSizeSetting, ColorVision, ConsoleFace, InterfaceSize,
     ProcessPriority, Settings, TableColour, TableFeel, TerminalKind,
 };
-
-const VOLUME_STEP: u8 = 10;
 
 pub(super) fn cycle<T: Copy + PartialEq>(options: &[T], current: T, step: Step) -> T {
     let Some(position) = options.iter().position(|option| *option == current) else {
@@ -27,16 +26,8 @@ pub(super) fn cycle<T: Copy + PartialEq>(options: &[T], current: T, step: Step) 
     options.get(index).copied().unwrap_or(current)
 }
 
-fn cycle_str(options: &[&str], current: &str, step: Step) -> String {
+pub(super) fn cycle_str(options: &[&str], current: &str, step: Step) -> String {
     cycle(options, current, step).to_owned()
-}
-
-fn volume_step(volume: u8, step: Step) -> u8 {
-    let volume = volume.min(100);
-    match step {
-        Step::Next => volume.saturating_add(VOLUME_STEP).min(100),
-        Step::Previous => volume.saturating_sub(VOLUME_STEP),
-    }
 }
 
 fn toggled_aid(field: Field, settings: &Settings) -> Settings {
@@ -92,6 +83,9 @@ pub fn changed_for_facts(
     facts: FontFacts,
     has_custom_theme: bool,
 ) -> Settings {
+    if let Some(next) = sound_rows::changed(field, settings, step, sound_styles) {
+        return next;
+    }
     let mut next = settings.clone();
     match field {
         Field::Language => next.locale = cycle(&Locale::offered(), settings.locale, step),
@@ -145,28 +139,6 @@ pub fn changed_for_facts(
         Field::WindowSize => {
             next.window_size = cycle(&WINDOW_SIZES, settings.window_size, step);
         }
-        Field::SoundStyle => {
-            let ids: Vec<&str> = sound_styles.iter().map(|style| style.id.as_str()).collect();
-            next.sound_style = cycle_str(&ids, &settings.sound_style, step);
-        }
-        Field::Cues => {
-            let mut audio = settings.audio_options();
-            audio.set_effects_enabled(!audio.effects_enabled());
-            next.cues = audio.effects_enabled();
-            next.audio = audio;
-        }
-        Field::Music => {
-            let mut audio = settings.audio_options();
-            audio.music.enabled = !audio.music.enabled;
-            next.music = audio.music.enabled;
-            next.audio = audio;
-        }
-        Field::Volume => {
-            let mut audio = settings.audio_options();
-            audio.master = volume_step(audio.master, step);
-            next.volume = audio.master;
-            next.audio = audio;
-        }
         Field::Aura
         | Field::TargetMarks
         | Field::GuidePanel
@@ -180,7 +152,16 @@ pub fn changed_for_facts(
         | Field::GolfKingStops => {
             next.game_options = game_option_rows::changed(field, settings.game_options, step);
         }
-        Field::ClearHistory => {}
+        Field::ClearHistory
+        | Field::SoundStyle
+        | Field::Master
+        | Field::ChannelEnabled(_)
+        | Field::ChannelLevel(_)
+        | Field::Genre(_)
+        | Field::MusicPlace
+        | Field::Celebration(_)
+        | Field::WinAnimation
+        | Field::ReducedMotion => {}
     }
     next
 }

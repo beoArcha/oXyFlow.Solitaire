@@ -27,9 +27,6 @@ interface_size = "Taille d'interface"
 full_screen = "Plein écran"
 window_size = "Taille de fenêtre"
 sound_style = "Style sonore"
-cues = "Effets sonores"
-music = "Musique"
-volume = "Volume"
 guide_panel = "Panneau du guide"
 moves_panel = "Panneau des coups possibles"
 target_marks = "Marques de cible"
@@ -43,10 +40,28 @@ priority = "Priorité du processus"
 clear_history = "Effacer l'historique et les stats"
 line = "{label} {value}"
 
+master = "Volume général"
+music_enabled = "Musique"
+music_level = "Volume de la musique"
+game_enabled = "Effets du jeu"
+game_level = "Volume des effets du jeu"
+win_enabled = "Effets de victoire"
+win_level = "Volume des effets de victoire"
+menu_enabled = "Effets du menu"
+menu_level = "Volume des effets du menu"
+music_place = "Lecture de musique"
+fireworks = "Feux d’artifice"
+drum_roll = "Roulements de tambour"
+trumpets = "Fanfares"
+win_animation = "Animation de victoire"
+reduced_motion = "Mouvement réduit"
+
 [tab]
 audio_visual = "Audio & visuel"
 popular = "Populaires"
 gameplay = "Jouabilité"
+
+sound = "Son"
 
 [style]
 international = "International"
@@ -98,9 +113,6 @@ window_size_full_screen = "Le plein écran est actif ; cette taille s'appliquera
 window_size_not_owned = "Les fenêtres de console existantes gardent leur taille. Lancez avec --new-window ou double-clic pour la changer."
 window_size_terminal = "Ce terminal garde sa propre taille de fenêtre et le jeu ne peut pas la modifier."
 sound_style = "La sonorité des effets et de la musique."
-cues = "Courts sons pour les coups, la victoire et la navigation dans les menus."
-music = "Musique d'ambiance pendant une partie."
-volume = "Volume général des effets et de la musique, par paliers de 10 %."
 auto_finish = "Joue automatiquement les derniers coups une fois la victoire certaine."
 quick_move = "Désactivé : a, e et le double-clic ne font rien ; la fenêtre des coups (v) indique pourquoi."
 aura = "Aura : Complète sur focus, cartes portées et cibles ; Focus seul, sur le focus."
@@ -112,6 +124,16 @@ guide_panel = "Panneau latéral avec des indices sur la carte ciblée et les tou
 moves_panel = "Panneau latéral listant chaque action et sa touche, active ou non."
 priority = "Temps processeur demandé par le jeu. Sous Linux et macOS, l'augmenter exige des privilèges."
 clear_history = "Efface l'historique des parties, les statistiques, les graines jouées et les vérifications. Garde la partie enregistrée en cours."
+
+master = "Volume sonore général. Par pas de 5 % ou valeur saisie de 0 à 100."
+music_enabled = "Active ou désactive la musique de fond."
+channel_enabled = "Active ou désactive ce canal d’effets indépendamment."
+channel_level = "Volume du canal. Par pas de 5 % ou valeur saisie de 0 à 100."
+genre = "Autorise ce genre dans la liste musicale aléatoire."
+music_place = "Musique seulement en jeu ou dans toute l’application."
+celebration = "Autorise cette famille à la victoire. Au moins une famille reste active."
+win_animation = "Affiche l’animation de victoire. Le son a ses propres réglages."
+reduced_motion = "Affiche directement la dernière image, sans animation."
 
 [value]
 on = "Oui"
@@ -130,6 +152,10 @@ font_keys_macos = "Cmd+= / Cmd+-"
 needs_columns = "{value} ({needed} colonnes requises, actuel {now})"
 
 needs_privileges = "privilèges requis"
+in_game_only = "En jeu seulement"
+everywhere = "Partout"
+invalid_level = "Saisissez un nombre entier de 0 à 100."
+
 [full_screen]
 auto = "Auto"
 
@@ -199,6 +225,9 @@ style_failed = "Son indisponible : impossible de charger le style sonore sélect
 change = "Modifier"
 arrows = "{arrows} Modifier"
 tabs = "{prev} / {next} : onglet"
+
+slider = "Gauche/Droite : 5 %  Début/Fin : 0/100  Entrée : saisir"
+editing = "Entrée : appliquer  Échap : annuler"
 
 [graphics]
 title = "Contrôle graphique"

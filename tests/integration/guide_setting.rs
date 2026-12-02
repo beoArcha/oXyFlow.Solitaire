@@ -59,6 +59,6 @@ fn settings_saved_before_the_guide_existed_load_with_the_panel_on() {
     let storage = open(&paths);
     assert!(matches!(
         storage.load_settings(),
-        Ok(Some(ref s)) if s.guide_panel && s.volume == 30
+        Ok(Some(ref s)) if s.guide_panel && s.audio.master == 30
     ));
 }

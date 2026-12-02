@@ -7,6 +7,7 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::options::Field;
+use super::tab_fields::{AUDIO_VISUAL_FIELDS, GAMEPLAY_FIELDS, POPULAR_FIELDS, SOUND_FIELDS};
 use crate::i18n::t;
 use crate::mouse::contains;
 use crate::screens::ViewCtx;
@@ -22,76 +23,21 @@ pub enum Tab {
     AudioVisual,
     #[default]
     Popular,
+    Sound,
     Gameplay,
 }
 
-const AUDIO_VISUAL_FIELDS: [Field; 27] = [
-    Field::Colors,
-    Field::FullScreen,
-    Field::WindowSize,
-    Field::LowVision,
-    Field::Theme,
-    Field::ColorVision,
-    Field::CardBack,
-    Field::CardFace,
-    Field::FourColorDeck,
-    Field::TableColour,
-    Field::TableFeel,
-    Field::FrontStyle,
-    Field::BackStyle,
-    Field::Glyphs,
-    Field::ConsoleFont,
-    Field::FontFace,
-    Field::FontSize,
-    Field::CardSize,
-    Field::InterfaceSize,
-    Field::AuraColour,
-    Field::AuraStyle,
-    Field::AuraSize,
-    Field::SoundStyle,
-    Field::Cues,
-    Field::Music,
-    Field::Volume,
-    Field::Priority,
-];
-
-const POPULAR_FIELDS: [Field; 8] = [
-    Field::Language,
-    Field::LowVision,
-    Field::Theme,
-    Field::CardSize,
-    Field::CardBack,
-    Field::Volume,
-    Field::Aura,
-    Field::AutoFinish,
-];
-
-const GAMEPLAY_FIELDS: [Field; 13] = [
-    Field::Language,
-    Field::Aura,
-    Field::TargetMarks,
-    Field::GuidePanel,
-    Field::MovesPanel,
-    Field::AutoFinish,
-    Field::QuickMove,
-    Field::KlondikePasses,
-    Field::KlondikeEmptyColumn,
-    Field::SpiderDeal,
-    Field::GolfWrap,
-    Field::GolfKingStops,
-    Field::ClearHistory,
-];
-
 impl Tab {
     /// Every tab, left to right.
-    pub const ALL: [Tab; 3] = [Tab::AudioVisual, Tab::Popular, Tab::Gameplay];
+    pub const ALL: [Tab; 4] = [Tab::AudioVisual, Tab::Popular, Tab::Sound, Tab::Gameplay];
 
     /// Index of this tab in [`Tab::ALL`].
     pub const fn index(self) -> usize {
         match self {
             Tab::AudioVisual => 0,
             Tab::Popular => 1,
-            Tab::Gameplay => 2,
+            Tab::Sound => 2,
+            Tab::Gameplay => 3,
         }
     }
 
@@ -99,7 +45,8 @@ impl Tab {
     pub const fn next(self) -> Self {
         match self {
             Tab::AudioVisual => Tab::Popular,
-            Tab::Popular => Tab::Gameplay,
+            Tab::Popular => Tab::Sound,
+            Tab::Sound => Tab::Gameplay,
             Tab::Gameplay => Tab::AudioVisual,
         }
     }
@@ -109,7 +56,8 @@ impl Tab {
         match self {
             Tab::AudioVisual => Tab::Gameplay,
             Tab::Popular => Tab::AudioVisual,
-            Tab::Gameplay => Tab::Popular,
+            Tab::Sound => Tab::Popular,
+            Tab::Gameplay => Tab::Sound,
         }
     }
 
@@ -118,6 +66,7 @@ impl Tab {
         match self {
             Tab::AudioVisual => "settings.tab.audio_visual",
             Tab::Popular => "settings.tab.popular",
+            Tab::Sound => "settings.tab.sound",
             Tab::Gameplay => "settings.tab.gameplay",
         }
     }
@@ -127,6 +76,7 @@ impl Tab {
         match self {
             Tab::AudioVisual => &AUDIO_VISUAL_FIELDS,
             Tab::Popular => &POPULAR_FIELDS,
+            Tab::Sound => &SOUND_FIELDS,
             Tab::Gameplay => &GAMEPLAY_FIELDS,
         }
     }
@@ -137,7 +87,7 @@ impl Tab {
 pub(super) struct TabBar {
     pub previous: Rect,
     pub next: Rect,
-    pub tabs: [(Tab, Rect); 3],
+    pub tabs: [(Tab, Rect); Tab::ALL.len()],
 }
 
 impl TabBar {
@@ -169,7 +119,8 @@ fn columns_of(text: &str) -> u16 {
 pub(super) fn draw_tabs(frame: &mut Frame, area: Rect, active: Tab, ctx: &ViewCtx<'_>) -> TabBar {
     let widths = Tab::ALL.map(|tab| columns_of(&t(tab.label_key())).saturating_add(TAB_PADDING));
     let tabs_width: u16 = widths.iter().sum();
-    let total = ARROW_WIDTH * 2 + tabs_width + SEPARATOR_WIDTH * 2;
+    let separators = u16::try_from(Tab::ALL.len().saturating_sub(1)).unwrap_or_default();
+    let total = ARROW_WIDTH * 2 + tabs_width + SEPARATOR_WIDTH * separators;
     let mut x = area.x.saturating_add(area.width.saturating_sub(total) / 2);
     let plain = ctx.theme.base();
     let sep_style = ctx.theme.style(Token::TextMuted, Token::Background);
@@ -180,7 +131,7 @@ pub(super) fn draw_tabs(frame: &mut Frame, area: Rect, active: Tab, ctx: &ViewCt
     x = x.saturating_add(ARROW_WIDTH);
 
     let sep = format!(" {} ", ctx.glyphs.edge);
-    let mut placed = [(Tab::AudioVisual, Rect::default()); 3];
+    let mut placed = [(Tab::AudioVisual, Rect::default()); Tab::ALL.len()];
     for (index, (tab, width)) in Tab::ALL.into_iter().zip(widths).enumerate() {
         if index > 0 {
             let sep_rect = Rect::new(x, area.y, SEPARATOR_WIDTH, 1).intersection(area);
@@ -223,23 +174,29 @@ mod tests {
     #[test]
     fn popular_is_active_by_default_and_sits_in_the_middle() {
         assert_eq!(Tab::default(), Tab::Popular);
-        assert_eq!(Tab::ALL, [Tab::AudioVisual, Tab::Popular, Tab::Gameplay]);
+        assert_eq!(
+            Tab::ALL,
+            [Tab::AudioVisual, Tab::Popular, Tab::Sound, Tab::Gameplay]
+        );
     }
 
     #[test]
-    fn next_and_previous_wrap_around_all_three_tabs() {
+    fn next_and_previous_wrap_around_all_four_tabs() {
         assert_eq!(Tab::AudioVisual.next(), Tab::Popular);
-        assert_eq!(Tab::Popular.next(), Tab::Gameplay);
+        assert_eq!(Tab::Popular.next(), Tab::Sound);
+        assert_eq!(Tab::Sound.next(), Tab::Gameplay);
         assert_eq!(Tab::Gameplay.next(), Tab::AudioVisual);
         assert_eq!(Tab::AudioVisual.previous(), Tab::Gameplay);
         assert_eq!(Tab::Popular.previous(), Tab::AudioVisual);
-        assert_eq!(Tab::Gameplay.previous(), Tab::Popular);
+        assert_eq!(Tab::Sound.previous(), Tab::Popular);
+        assert_eq!(Tab::Gameplay.previous(), Tab::Sound);
     }
 
     #[test]
     fn every_setting_belongs_to_exactly_one_canonical_tab_and_popular_aliases_them() {
         let mut canonical = Vec::new();
         canonical.extend_from_slice(Tab::AudioVisual.fields());
+        canonical.extend_from_slice(Tab::Sound.fields());
         canonical.extend_from_slice(Tab::Gameplay.fields());
         let unique: HashSet<Field> = canonical.iter().copied().collect();
         assert_eq!(canonical.len(), unique.len(), "duplicate canonical fields");

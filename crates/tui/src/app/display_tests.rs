@@ -193,7 +193,10 @@ fn a_setting_change_that_is_not_full_screen_never_touches_the_console() {
         true,
     );
     let louder = Settings {
-        volume: 10,
+        audio: crate::audio::AudioOptions {
+            master: 10,
+            ..h.app.settings().audio
+        },
         ..h.app.settings().clone()
     };
     h.app.apply_settings(louder);

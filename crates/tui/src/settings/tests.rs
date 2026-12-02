@@ -22,7 +22,7 @@ fn toml_round_trip_is_lossless() {
 #[test]
 fn missing_fields_take_defaults() {
     let parsed = toml::from_str::<Settings>("volume = 10");
-    assert!(matches!(parsed, Ok(ref s) if s.volume == 10 && s.cues));
+    assert!(matches!(parsed, Ok(ref s) if s.audio.master == 10 && s.audio.game.enabled));
 }
 
 #[test]
@@ -244,14 +244,17 @@ fn the_interface_fields_come_from_the_saved_settings_and_the_rest_stays() {
         theme: ThemeId::Dracula,
         aura_size: AuraSize::Thick,
         card_size: CardSizeSetting::Huge,
-        volume: 20,
+        audio: crate::audio::AudioOptions {
+            master: 20,
+            ..crate::audio::AudioOptions::default()
+        },
         ..Settings::default()
     };
     let kept = previewed.with_interface_of(&Settings::default());
     assert_eq!(kept.theme, ThemeId::Dark);
     assert_eq!(kept.aura_size, AuraSize::Thin);
     assert_eq!(kept.card_size, CardSizeSetting::Auto);
-    assert_eq!(kept.volume, 20);
+    assert_eq!(kept.audio.master, 20);
 }
 
 #[test]

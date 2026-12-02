@@ -146,7 +146,6 @@ fn applying_settings_saves_them_and_reconfigures_theme_language_and_audio() {
         theme: ThemeId::HighContrast,
         glyph_mode: GlyphMode::Ascii,
         color_mode: ColorMode::Ansi16,
-        volume: 30,
         ..Settings::default()
     };
     settings.audio.master = 30;
