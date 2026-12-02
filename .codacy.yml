@@ -17,14 +17,6 @@ engines:
       # Date: 2026-12-01. Revisit when the token set changes, or when Codacy offers
       # pattern-level config.
       - crates/tui/src/theme/token_data.rs
-      # Rule: codacy.yaml.security.hard-coded-tokens — "Hardcoded tokens".
-      # File: xtask/src/midi/error.rs
-      # False positive: the MIDI `token` is the offending score word a syntax error quotes, not a
-      # credential; the rule is a regex over *token* names and fires on the Syntax field.
-      # This file holds only inert data; do not add logic here.
-      # Date: 2026-12-01. Revisit when the score syntax changes, or when Codacy offers
-      # pattern-level config.
-      - xtask/src/midi/error.rs
       # Rule: Codacy "std::env::temp_dir() should not be used for security operations"
       # (HIGH, CWE-377), group C of the 2026-12-01 findings; the exact slug is confirmed in the UI
       # like the engine key above.

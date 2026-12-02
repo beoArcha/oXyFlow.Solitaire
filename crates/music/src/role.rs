@@ -42,6 +42,21 @@ impl Role {
         Self::Ping,
     ];
 
+    pub const PITCHED: [Self; 12] = [
+        Self::Lead,
+        Self::Answer,
+        Self::Brass,
+        Self::Keys,
+        Self::Pad,
+        Self::Bass,
+        Self::Pluck,
+        Self::Bell,
+        Self::Tick,
+        Self::Blip,
+        Self::Buzz,
+        Self::Ping,
+    ];
+
     /// The lowercase role name used in sheets and style tables.
     pub const fn name(self) -> &'static str {
         match self {
@@ -90,6 +105,25 @@ impl Role {
     /// True when the role is pitched and carries a General MIDI program number.
     pub const fn is_pitched(self) -> bool {
         self.gm_program().is_some()
+    }
+
+    /// Zero-based index into [`Self::PITCHED`] for pitched roles, or `None` for unpitched roles.
+    pub const fn pitched_index(self) -> Option<usize> {
+        match self {
+            Self::Lead => Some(0),
+            Self::Answer => Some(1),
+            Self::Brass => Some(2),
+            Self::Keys => Some(3),
+            Self::Pad => Some(4),
+            Self::Bass => Some(5),
+            Self::Pluck => Some(6),
+            Self::Bell => Some(7),
+            Self::Tick => Some(8),
+            Self::Blip => Some(9),
+            Self::Buzz => Some(10),
+            Self::Ping => Some(11),
+            Self::Drums | Self::Fireworks => None,
+        }
     }
 
     /// Finds the pitched role assigned to a General MIDI program number.
@@ -168,6 +202,19 @@ impl Hit {
     pub fn from_gm_key(key: u8) -> Option<Self> {
         Self::ALL.into_iter().find(|hit| hit.gm_key() == key)
     }
+
+    /// Zero-based index into [`Self::ALL`].
+    pub const fn index(self) -> usize {
+        match self {
+            Self::Kick => 0,
+            Self::Snare => 1,
+            Self::Tom => 2,
+            Self::Hat => 3,
+            Self::Cymbal => 4,
+            Self::Rocket => 5,
+            Self::Burst => 6,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -219,6 +266,11 @@ mod tests {
         }
         assert_eq!(programs.len(), 12);
         assert_eq!(Role::from_gm_program(0), None);
+        for (idx, role) in Role::PITCHED.into_iter().enumerate() {
+            assert_eq!(role.pitched_index(), Some(idx));
+        }
+        assert_eq!(Role::Drums.pitched_index(), None);
+        assert_eq!(Role::Fireworks.pitched_index(), None);
     }
 
     #[test]
@@ -248,5 +300,8 @@ mod tests {
         assert_eq!(keys.len(), 7);
         assert_eq!(Hit::from_name("unknown"), None);
         assert_eq!(Hit::from_gm_key(0), None);
+        for (idx, hit) in Hit::ALL.into_iter().enumerate() {
+            assert_eq!(hit.index(), idx);
+        }
     }
 }

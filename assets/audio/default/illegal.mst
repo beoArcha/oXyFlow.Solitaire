@@ -1,0 +1,7 @@
+mst 1
+title "Illegal"
+kind effect
+tags board notice
+tempo 150
+parts buzz
+buzz Eb3:16 D3:8

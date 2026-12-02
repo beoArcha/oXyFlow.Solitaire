@@ -1,0 +1,187 @@
+version = 1
+
+[[sound]]
+id = "default"
+kind = "music"
+title = "Calm loop"
+tags = ["in-game", "calm"]
+file = "music/default.mid"
+sha512 = "da170d5900659dfa46af50406e815d89fe9116322b4f152f77d34c023abfa033ed5c67f0e9b0e643f17f008caaab2135777a67607f838f631dd374b91a95cd1e"
+
+[[sound]]
+id = "retro"
+kind = "music"
+title = "Retro loop"
+tags = ["in-game", "retro"]
+file = "music/retro.mid"
+sha512 = "68facd1e41b6894ae1c85d90707ab35396fa67ef2c12876b0bed768ec57aa05154ce018ed596cba9f37773b9265289cc99fa79391c17529c3c6dd92a91776721"
+
+[[sound]]
+id = "fireworks_1"
+kind = "win"
+title = "Fireworks 1"
+tags = ["drums"]
+file = "win/fireworks_1.mid"
+sha512 = "e3321fdb06f6fa0174927d55ef180450e4f3430bcaa23ccf1e5d16ecf49ac424283daaaa798502d481f41d671eed53a352669068018b7ef2b0f635f1f5efad70"
+
+[[sound]]
+id = "card_flip"
+style = "default"
+kind = "effect"
+title = "Card flip"
+tags = ["board", "move"]
+file = "default/card_flip.mid"
+sha512 = "42286ac3c3e7a6e5951982112845bd510e8b055ebee020765383fd00d90ec85753a119f2f54f0429a88b7a6e91d25e378225469ab782dfd90e7e4f20c49e74ea"
+
+[[sound]]
+id = "card_pick"
+style = "default"
+kind = "effect"
+title = "Card pick"
+tags = ["board", "move"]
+file = "default/card_pick.mid"
+sha512 = "404cd862958be5081d8d551d5cda765b71260945a0a209ae4f534fd717dec881396aa88cfcd35c2331371bc736bbee5538f74804d28c1625c2860fed6eaa9a44"
+
+[[sound]]
+id = "card_place"
+style = "default"
+kind = "effect"
+title = "Card place"
+tags = ["board", "move"]
+file = "default/card_place.mid"
+sha512 = "9f57cecece3a2ae2826e6bcdf2cfb90101861f0d6ad7060e94eb69a4e5e62597119821f4d61e739df09b4075909702d8698e40bedc10f51b4e4694da1517fdf0"
+
+[[sound]]
+id = "hint"
+style = "default"
+kind = "effect"
+title = "Hint"
+tags = ["board", "notice"]
+file = "default/hint.mid"
+sha512 = "61ab57ce23afdc7eac1759dae6f83c275ec2d99867b0a4d4d75ddf907c0a6b3b5ca17a67d5ee39552b178c0710b102192b57eaac6ff6a8380575dca86bbefda4"
+
+[[sound]]
+id = "illegal"
+style = "default"
+kind = "effect"
+title = "Illegal"
+tags = ["board", "notice"]
+file = "default/illegal.mid"
+sha512 = "25b7caec2441922d6c08c0ef974d7d98ebacb34e7d7aa3c03fc30921a2b2487adb61ca007465d729f31305a5772826479e9772995bec2100188a9327b48540f8"
+
+[[sound]]
+id = "menu_move"
+style = "default"
+kind = "effect"
+title = "Menu move"
+tags = ["interface", "move"]
+file = "default/menu_move.mid"
+sha512 = "9f706c905a1797536235f0192797aa8bcb0e5996bd6a536ebaebf4ca8f90260060ad220e92f84bc6f5071755ee768bf066650bdcc9517480281ea0d9162d164f"
+
+[[sound]]
+id = "menu_select"
+style = "default"
+kind = "effect"
+title = "Menu select"
+tags = ["interface", "notice"]
+file = "default/menu_select.mid"
+sha512 = "7b958b24736298fe213cb46d2d55a2d260faf520771f5ed6164f2b0be6d98ce68c91afcc8ab6371161bf7bbc6a05497e066adf6613d3fb500c0f2a4f7171a9e5"
+
+[[sound]]
+id = "stock_deal"
+style = "default"
+kind = "effect"
+title = "Stock deal"
+tags = ["board", "move"]
+file = "default/stock_deal.mid"
+sha512 = "8cee098eaad55dcfa1a595ff197a01a0bd49d5448b1424579e16e98e122a94ba1f560b90ad03b0bfb2219faa8ce6f7fe902ba4137b072cd73a2da0b1f5571504"
+
+[[sound]]
+id = "undo"
+style = "default"
+kind = "effect"
+title = "Undo"
+tags = ["board", "move"]
+file = "default/undo.mid"
+sha512 = "6cf8302657fbc15a08b9166644c3db58c4dfe9bfd4d22b1a50c7a48878568f107bff45fca2294ea75631e36c022e3edb600a479ab3d10ea09f3d187fceffeec2"
+
+[[sound]]
+id = "card_flip"
+style = "retro"
+kind = "effect"
+title = "Card flip"
+tags = ["board", "move"]
+file = "retro/card_flip.mid"
+sha512 = "c27e3f84d77e8bea6480b22d5be49b36878f44848c6139569d32f320171fe2284a7f9fa4d8f9dc111ab6ce51046b44aec887adf5abf84290ab88fcc6d198e8d1"
+
+[[sound]]
+id = "card_pick"
+style = "retro"
+kind = "effect"
+title = "Card pick"
+tags = ["board", "move"]
+file = "retro/card_pick.mid"
+sha512 = "ecb8d312235d9d088b377f478b01a475838d65942649e240a21f32d127a74283852bd1d955ceee76dbd63563e5010b17826abc2178cf2f23c307ebe55e087b36"
+
+[[sound]]
+id = "card_place"
+style = "retro"
+kind = "effect"
+title = "Card place"
+tags = ["board", "move"]
+file = "retro/card_place.mid"
+sha512 = "c887c9b6574ea7572e878d16f9aa6a6bd49bc10710e253fa2b8aef459456f45732c58891506eccb8f1b08655c1ee72020ab3f563f553fc3cbc214219ab4744de"
+
+[[sound]]
+id = "hint"
+style = "retro"
+kind = "effect"
+title = "Hint"
+tags = ["board", "notice"]
+file = "retro/hint.mid"
+sha512 = "4ea6d60ac122d121d1079fbb63c11af87be9b6d6bb2e083b835bba83bc614dcb30420410c75cc2d42549240151e568ea7657cdc7249effbaa7730c6dcf4b30ab"
+
+[[sound]]
+id = "illegal"
+style = "retro"
+kind = "effect"
+title = "Illegal"
+tags = ["board", "notice"]
+file = "retro/illegal.mid"
+sha512 = "6fb9ba0fe53fa2acdab9a0d2e438d6e67aedd5c43008f7dd660f738501e16a39c499ff44441798ff314b05ce69cb48225f41436027864afe7c51bda0416caaa5"
+
+[[sound]]
+id = "menu_move"
+style = "retro"
+kind = "effect"
+title = "Menu move"
+tags = ["interface", "move"]
+file = "retro/menu_move.mid"
+sha512 = "6a7ba593caabc02a45b34aa45b55deeeeed799ceb80b9df2c2f1ee6bde91d711ca88d3df5f207b2e1b3cc36bd8711507eb210ad61f2b9283fbf781a4efa23525"
+
+[[sound]]
+id = "menu_select"
+style = "retro"
+kind = "effect"
+title = "Menu select"
+tags = ["interface", "notice"]
+file = "retro/menu_select.mid"
+sha512 = "321bda6eface1858199b26f2a838f6a6d8de28b23689cee7947f992696c218c416265f400d335d2b536c6ce040184b2142388ccafced6ef76f61210dd31bf064"
+
+[[sound]]
+id = "stock_deal"
+style = "retro"
+kind = "effect"
+title = "Stock deal"
+tags = ["board", "move"]
+file = "retro/stock_deal.mid"
+sha512 = "d1e8b184c6109a334a7932f4d762e913ea4e4fb03077c6f41d72e2af2d2a04f4a9077b95980c1eb07133c2145631f369ba5b2a2d4be8fd8a369ec788ce746251"
+
+[[sound]]
+id = "undo"
+style = "retro"
+kind = "effect"
+title = "Undo"
+tags = ["board", "move"]
+file = "retro/undo.mid"
+sha512 = "027a43815247cd8d23dbf6a1351ce76a45f32405d014bdc4f5eb680dda3c2275a7f102f431e73f66f3828afafdd5525279ebf649c7074c0b973c464788afb9a0"

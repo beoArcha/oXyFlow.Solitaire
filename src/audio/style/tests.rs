@@ -1,63 +1,108 @@
 use std::error::Error;
 
+use oxysol_music::role::{Hit, Role};
+
 use super::*;
+use crate::audio::test_support::kit_toml;
 
-const FULL: &str = r#"
-name = "Default"
+fn full_schema_text() -> String {
+    let mut text = String::from("name = \"Default\"\n\n[cues]\ncard_pick = \"card_pick.mid\"\n\n");
+    text.push_str(&kit_toml(
+        &[
+            (
+                "lead",
+                "waveform = \"square\"\nattack = 0.01\ndecay = 0.1\nsustain = 0.5\nrelease = 0.2\ngain = 0.8\n",
+            ),
+            ("bell", "waveform = \"triangle\"\n"),
+        ],
+        &[],
+    ));
+    text
+}
 
-[cues]
-card_pick = "card_pick.mid"
-win = "win.mid"
+fn with_lead(body: &str) -> String {
+    kit_toml(&[("lead", body)], &[])
+}
 
-[programs.0]
-waveform = "square"
-attack = 0.01
-decay = 0.1
-sustain = 0.5
-release = 0.2
-gain = 0.8
-
-[programs.10]
-waveform = "triangle"
-"#;
+fn with_snare(body: &str) -> String {
+    kit_toml(&[], &[("snare", body)])
+}
 
 #[test]
 fn parses_the_full_schema() {
-    let style = Style::parse(FULL).unwrap();
+    let style = Style::parse(&full_schema_text()).unwrap();
     assert_eq!(
         style.cues.get(&SoundCue::CardPick).map(String::as_str),
         Some("card_pick.mid")
     );
+    assert_eq!(style.cues.len(), 1);
+    let lead = style.kit.role(Role::Lead).unwrap();
+    assert_eq!(lead.waveform, Waveform::Square);
+    assert_eq!(lead.sustain, 0.5);
     assert_eq!(
-        style.cues.get(&SoundCue::Win).map(String::as_str),
-        Some("win.mid")
+        style.kit.role(Role::Bell).unwrap().waveform,
+        Waveform::Triangle
     );
-    assert_eq!(style.cues.len(), 2);
-    let piano = style.programs.get(0);
-    assert_eq!(piano.waveform, Waveform::Square);
-    assert_eq!(piano.sustain, 0.5);
-    assert_eq!(style.programs.get(10).waveform, Waveform::Triangle);
-    assert_eq!(style.programs.get(10).attack, Timbre::default().attack);
+    assert_eq!(
+        style.kit.role(Role::Bell).unwrap().attack,
+        Timbre::default().attack
+    );
 }
 
 #[test]
-fn an_empty_file_is_an_empty_style_with_default_timbres() {
-    let style = Style::parse("").unwrap();
-    assert!(style.cues.is_empty());
-    assert_eq!(style.programs.get(42), Timbre::default());
+fn an_empty_file_fails_naming_the_missing_role() {
+    let error = Style::parse("").unwrap_err();
+    assert!(matches!(
+        error,
+        StyleError::Kit(KitError::MissingRole { role: "lead" })
+    ));
+    assert!(error.to_string().contains("lead"));
+}
+
+#[test]
+fn missing_role_or_hit_is_an_error_naming_it() {
+    for role in Role::PITCHED {
+        let header = format!("[role.{}]\n", role.name());
+        let text = kit_toml(&[], &[]).replace(&header, "");
+        let error = Style::parse(&text).unwrap_err();
+        assert!(
+            matches!(
+                error,
+                StyleError::Kit(KitError::MissingRole { role: missing }) if missing == role.name()
+            ),
+            "expected missing role {}: {error}",
+            role.name()
+        );
+        assert!(error.to_string().contains(role.name()));
+    }
+    for hit in Hit::ALL {
+        let header = format!("[hit.{}]\n", hit.name());
+        let text = kit_toml(&[], &[]).replace(&header, "");
+        let error = Style::parse(&text).unwrap_err();
+        assert!(
+            matches!(
+                error,
+                StyleError::Kit(KitError::MissingHit { hit: missing }) if missing == hit.name()
+            ),
+            "expected missing hit {}: {error}",
+            hit.name()
+        );
+        assert!(error.to_string().contains(hit.name()));
+    }
 }
 
 #[test]
 fn integers_are_accepted_for_numeric_fields() {
-    let style = Style::parse("[programs.1]\nsustain = 1\nrelease = 0\n").unwrap();
-    assert_eq!(style.programs.get(1).sustain, 1.0);
+    let style = Style::parse(&with_lead("sustain = 1\nrelease = 0\n")).unwrap();
+    assert_eq!(style.kit.role(Role::Lead).unwrap().sustain, 1.0);
 }
 
 #[test]
 fn every_cue_key_round_trips() {
+    let base = kit_toml(&[], &[]);
     for (key, cue) in CUE_KEYS {
         assert_eq!(cue_key(cue), Some(key));
-        let text = format!("[cues]\n{key} = \"a.mid\"\n");
+        let text = format!("[cues]\n{key} = \"a.mid\"\n\n{base}");
         assert_eq!(Style::parse(&text).unwrap().cues.len(), 1);
     }
     assert_eq!(
@@ -68,41 +113,53 @@ fn every_cue_key_round_trips() {
 
 #[test]
 fn unknown_cue_is_an_error() {
-    let result = Style::parse("[cues]\nexplosion = \"a.mid\"\n");
+    let text = format!("[cues]\nexplosion = \"a.mid\"\n\n{}", kit_toml(&[], &[]));
+    let result = Style::parse(&text);
     assert!(matches!(result, Err(StyleError::UnknownCue(key)) if key == "explosion"));
 }
 
 #[test]
-fn invalid_program_keys_are_errors() {
-    for key in ["128", "-1", "piano"] {
-        let result = Style::parse(&format!("[programs.\"{key}\"]\n"));
+fn unknown_or_unpitched_role_and_unknown_hit_are_errors() {
+    for key in ["drums", "fireworks", "piano"] {
+        let text = format!("[role.{key}]\n\n{}", kit_toml(&[], &[]));
+        let result = Style::parse(&text);
         assert!(
-            matches!(result, Err(StyleError::InvalidProgram(_))),
-            "{key}"
+            matches!(result, Err(StyleError::UnknownRole(ref found)) if found == key),
+            "{key}: {result:?}"
         );
     }
+    let text = format!("[hit.cowbell]\n\n{}", kit_toml(&[], &[]));
+    let result = Style::parse(&text);
+    assert!(matches!(result, Err(StyleError::UnknownHit(ref found)) if found == "cowbell"));
 }
 
 #[test]
 fn out_of_range_timbre_values_are_errors() {
-    for line in [
-        "sustain = 1.5",
-        "gain = -0.1",
-        "attack = -1.0",
-        "release = 99.0",
+    for (line, expected_field) in [
+        ("sustain = 1.5", "sustain"),
+        ("gain = -0.1", "gain"),
+        ("attack = -1.0", "attack"),
+        ("release = 99.0", "release"),
     ] {
-        let result = Style::parse(&format!("[programs.3]\n{line}\n"));
+        let result = Style::parse(&with_lead(line));
         assert!(
-            matches!(result, Err(StyleError::InvalidTimbre { program: 3, .. })),
-            "{line}"
+            matches!(
+                result,
+                Err(StyleError::Kit(KitError::InvalidRoleTimbre {
+                    role: "lead",
+                    source: oxysol_music::TimbreError::OutOfRange { field },
+                })) if field == expected_field
+            ),
+            "{line}: {result:?}"
         );
     }
 }
 
 #[test]
 fn empty_file_names_are_errors() {
+    let text = format!("[cues]\nundo = \"\"\n\n{}", kit_toml(&[], &[]));
     assert!(matches!(
-        Style::parse("[cues]\nundo = \"\"\n"),
+        Style::parse(&text),
         Err(StyleError::EmptyFileName { .. })
     ));
 }
@@ -116,14 +173,14 @@ fn malformed_toml_keeps_its_source() {
 
 #[test]
 fn unknown_timbre_fields_and_waveforms_are_errors() {
-    assert!(Style::parse("[programs.1]\nvolume = 1\n").is_err());
-    assert!(Style::parse("[programs.1]\nwaveform = \"silence\"\n").is_err());
+    assert!(Style::parse(&with_lead("volume = 1\n")).is_err());
+    assert!(Style::parse(&with_lead("waveform = \"silence\"\n")).is_err());
 }
 
 #[test]
 fn a_noise_waveform_with_a_cutoff_parses() {
-    let style = Style::parse("[programs.9]\nwaveform = \"noise\"\ncutoff = 6000\n").unwrap();
-    let timbre = style.programs.get(9);
+    let style = Style::parse(&with_snare("waveform = \"noise\"\ncutoff = 6000\n")).unwrap();
+    let timbre = style.kit.hit(Hit::Snare);
     assert_eq!(timbre.waveform, Waveform::Noise);
     assert_eq!(timbre.cutoff, Some(6000.0));
     assert_eq!(Timbre::default().cutoff, None);
@@ -132,24 +189,24 @@ fn a_noise_waveform_with_a_cutoff_parses() {
 #[test]
 fn an_out_of_range_cutoff_is_an_error() {
     for line in ["cutoff = 0", "cutoff = -1.0", "cutoff = 20000.5"] {
-        let result = Style::parse(&format!("[programs.3]\n{line}\n"));
+        let result = Style::parse(&with_snare(line));
         assert!(
             matches!(
                 result,
-                Err(StyleError::InvalidTimbre {
-                    program: 3,
-                    field: "cutoff"
-                })
+                Err(StyleError::Kit(KitError::InvalidHitTimbre {
+                    hit: "snare",
+                    source: oxysol_music::TimbreError::OutOfRange { field: "cutoff" },
+                }))
             ),
-            "{line}"
+            "{line}: {result:?}"
         );
     }
 }
 
 #[test]
 fn sweep_and_sweep_time_parse_and_validate() {
-    let style = Style::parse("[programs.4]\nsweep = -24\nsweep_time = 0.04\n").unwrap();
-    let timbre = style.programs.get(4);
+    let style = Style::parse(&with_snare("sweep = -24\nsweep_time = 0.04\n")).unwrap();
+    let timbre = style.kit.hit(Hit::Snare);
     assert_eq!(timbre.sweep, -24.0);
     assert_eq!(timbre.sweep_time, 0.04);
     assert_eq!(Timbre::default().sweep, 0.0);
@@ -164,14 +221,14 @@ fn sweep_and_sweep_time_parse_and_validate() {
         ("sweep_time = 10.5", "sweep_time"),
         ("sweep_time = nan", "sweep_time"),
     ] {
-        let result = Style::parse(&format!("[programs.3]\n{line}\n"));
+        let result = Style::parse(&with_lead(line));
         assert!(
             matches!(
                 result,
-                Err(StyleError::InvalidTimbre {
-                    program: 3,
-                    field,
-                }) if field == expected_field
+                Err(StyleError::Kit(KitError::InvalidRoleTimbre {
+                    role: "lead",
+                    source: oxysol_music::TimbreError::OutOfRange { field },
+                })) if field == expected_field
             ),
             "{line}: {result:?}"
         );

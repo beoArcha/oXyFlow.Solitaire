@@ -9,7 +9,7 @@ use super::FOOTER;
 use super::arrows::{Arrows, glyphs, locate};
 use super::options::Field;
 use super::typed_value::TypedValue;
-use super::values::{is_unavailable, line_with_custom, unavailable_reason_key};
+use super::values::{is_unavailable, line_for_draw, unavailable_reason_key};
 use crate::action::Action;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
@@ -17,9 +17,15 @@ use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
 use crate::theme::table::{felt, felt_for, hex};
 use crate::theme::{ThemeId, Token};
-use crate::widgets::footer::{self, Segment};
+use crate::widgets::footer::{self, KeyHint, Segment};
 use crate::widgets::scrollbar::{self, Metrics};
-use crate::widgets::slider::Slider;
+use crate::widgets::sound_row::SoundRow;
+
+const SOUND_FOOTER: [KeyHint; 3] = [
+    (Action::Select, "settings.footer.toggle"),
+    (Action::Back, "help.action.back"),
+    (Action::Help, "help.action.help"),
+];
 
 /// Rows of the screen outside the list band: title, gaps, tab bar, hidden-pane note, two lines of
 /// description, reason line and footer.
@@ -54,7 +60,7 @@ fn row_text(
     typed: Option<&TypedValue>,
     ctx: &ViewCtx<'_>,
 ) -> String {
-    let mut text = line_with_custom(
+    let text = line_for_draw(
         field,
         ctx.settings,
         ctx.audio_status.is_ready(),
@@ -62,19 +68,9 @@ fn row_text(
         (columns, ctx.font),
         focused.then(|| glyphs(ctx)),
         ctx.theme.custom_palette(),
+        ctx.glyphs.unicode,
+        typed,
     );
-    if field.is_slider() && !ctx.glyphs.unicode {
-        text = text.replace('█', "#").replace('─', "-");
-    }
-    if let Some(typed) = typed.filter(|typed| typed.field() == field) {
-        let edited = format!("[{}_]", typed.text());
-        if let Some(start) = text.rfind('[')
-            && let Some(end) = text.rfind(']')
-            && start < end
-        {
-            text.replace_range(start..=end, &edited);
-        }
-    }
     format!("{} {text}", marker(ctx, focused))
 }
 
@@ -120,7 +116,7 @@ pub(super) fn draw_list(
     frame: &mut Frame,
     area: Rect,
     view: ListView<'_>,
-    sliders: &mut [Slider; 5],
+    sound_rows: &mut [SoundRow; 5],
     ctx: &ViewCtx<'_>,
 ) -> DrawnList {
     let ListView {
@@ -130,8 +126,8 @@ pub(super) fn draw_list(
         columns,
         typed,
     } = view;
-    for slider in sliders.iter_mut() {
-        slider.prepare_draw();
+    for row in sound_rows.iter_mut() {
+        row.prepare_draw();
     }
     let metrics = Metrics {
         total: fields.len(),
@@ -173,19 +169,20 @@ pub(super) fn draw_list(
         } else {
             ctx.theme.base()
         };
-        if focused && !field.is_slider() {
+        if focused && !field.is_sound_row() {
             drawn.arrows = locate(index, &text, cell, glyphs(ctx));
         }
-        if let Some(slot) = field.slider_index()
-            && let Some(slider) = sliders.get_mut(slot)
-        {
-            slider.record_track(&text, cell);
-        }
         drawn.rows.push((index, cell));
-        frame.render_widget(Paragraph::new(Line::styled(text, style)), cell);
+        if let Some(slot) = field.sound_row_index()
+            && let Some(row) = sound_rows.get_mut(slot)
+        {
+            row.draw(frame, cell, &text, style);
+        } else {
+            frame.render_widget(Paragraph::new(Line::styled(text, style)), cell);
+        }
     }
-    for slider in sliders.iter_mut() {
-        slider.finish_draw();
+    for row in sound_rows.iter_mut() {
+        row.finish_draw();
     }
     scrollbar::draw(frame, track, metrics, ctx);
     drawn
@@ -273,11 +270,18 @@ pub(super) fn footer_segments(
         segments.extend(footer::key_segments(&FOOTER[2..]));
         return segments;
     }
-    let mut segments = if focus.is_some_and(|field| field.is_slider()) {
-        vec![
-            Segment::plain(t("settings.footer.slider")),
+    if focus.is_some_and(Field::is_sound_row) {
+        let mut segments = vec![
+            Segment::plain(arrows),
             Segment::plain("   "),
-        ]
+            Segment::plain(tabs),
+            Segment::plain("   "),
+        ];
+        segments.extend(footer::key_segments(&SOUND_FOOTER));
+        return segments;
+    }
+    let mut segments = if focus == Some(Field::ClearHistory) {
+        vec![Segment::plain(tabs), Segment::plain("   ")]
     } else {
         vec![
             Segment::plain(arrows),

@@ -1,0 +1,7 @@
+mst 1
+title "Card flip"
+kind effect
+tags board move
+tempo 200
+parts tick
+tick A5:32

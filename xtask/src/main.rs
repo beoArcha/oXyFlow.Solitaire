@@ -15,7 +15,7 @@ mod icon;
 mod lint;
 #[cfg(feature = "art")]
 mod locale_diff;
-mod midi;
+mod mst;
 mod preflight;
 mod report;
 #[cfg(feature = "art")]
@@ -39,7 +39,7 @@ use check::Mode;
 use error::XtaskError;
 use version::Output;
 
-const USAGE: &str = "usage: cargo xtask <check [--quick | --pr <base>] | report | affected --base <ref> | lint | docs | fonts | midi <style> | sync-metadata [--check] | worktrees [--remove [--force]] | preflight [--card <ID>] [--base <ref>] [--ci] | version [--base | --tag]> (cargo xtask-art: icon [--check] | locale-diff [<lang>] [--ref <git-ref>] | screenshots | curated-seeds)";
+const USAGE: &str = "usage: cargo xtask <check [--quick | --pr <base>] | report | affected --base <ref> | lint | docs | fonts | mst <fmt [--check] | build | check> | sync-metadata [--check] | worktrees [--remove [--force]] | preflight [--card <ID>] [--base <ref>] [--ci] | version [--base | --tag]> (cargo xtask-art: icon [--check] | locale-diff [<lang>] [--ref <git-ref>] | screenshots | curated-seeds)";
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -69,7 +69,10 @@ fn dispatch(args: &[String]) -> Result<(), XtaskError> {
         "docs" if flags.is_empty() => docs::run(&check::workspace_root()?),
         art_command if art::COMMANDS.contains(&art_command) => art::run(art_command, flags),
         "fonts" if flags.is_empty() => Ok(fonts::run(&check::workspace_root()?)?),
-        "midi" => Ok(midi::run(&check::workspace_root()?, &parse_midi(flags)?)?),
+        "mst" => Ok(mst::run(
+            &check::workspace_root()?,
+            mst::parse_command(flags).ok_or_else(usage)?,
+        )?),
         "sync-metadata" => Ok(sync_metadata::run(parse_flag(flags, "--check")?)?),
         "worktrees" => Ok(worktrees::run(
             &check::workspace_root()?,
@@ -98,13 +101,6 @@ fn parse_check(flags: &[String]) -> Result<Mode, XtaskError> {
         [] => Ok(Mode::Full),
         [flag] if flag == "--quick" => Ok(Mode::Quick),
         [flag, base] if flag == "--pr" => Ok(Mode::Pr(base.clone())),
-        _ => Err(usage()),
-    }
-}
-
-fn parse_midi(flags: &[String]) -> Result<String, XtaskError> {
-    match flags {
-        [style] => Ok(style.clone()),
         _ => Err(usage()),
     }
 }

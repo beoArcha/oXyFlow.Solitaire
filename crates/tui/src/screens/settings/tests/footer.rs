@@ -50,3 +50,45 @@ fn the_arrows_in_the_footer_really_change_the_focused_row() {
     assert_ne!(forward, before);
     assert_eq!(h.app.settings().theme, before);
 }
+
+#[test]
+fn sound_row_footer_names_arrows_tabs_enter_on_off_and_back_in_every_locale() {
+    for locale in Locale::offered() {
+        set_locale(locale);
+        let mut h = open_settings();
+        h.resize(100, 30);
+        focus_in_tab(&mut h, Tab::Sound, Field::Master);
+        let arrows = tf("settings.footer.arrows", &[("arrows", "◄ ►")]);
+        let prev = primary_key(Action::FocusPrevious).unwrap_or_default();
+        let next = primary_key(Action::FocusNext).unwrap_or_default();
+        let tabs = tf("settings.footer.tabs", &[("prev", &prev), ("next", &next)]);
+        let toggle = format!(
+            "{} {}",
+            primary_key(Action::Select).unwrap_or_default(),
+            t("settings.footer.toggle")
+        );
+        let back = format!(
+            "{} {}",
+            primary_key(Action::Back).unwrap_or_default(),
+            t("help.action.back")
+        );
+        let footer = footer_line(&h.lines());
+        assert!(footer.chars().count() <= 100, "{locale:?}: {footer:?}");
+        assert!(footer.contains(&arrows), "{locale:?}: {footer:?}");
+        assert!(footer.contains(&tabs), "{locale:?}: {footer:?}");
+        assert!(footer.contains(&toggle), "{locale:?}: {footer:?}");
+        assert!(footer.contains(&back), "{locale:?}: {footer:?}");
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn clear_history_footer_omits_the_arrows() {
+    let mut h = open_settings();
+    h.resize(100, 30);
+    focus_in_tab(&mut h, Tab::Gameplay, Field::ClearHistory);
+    let footer = footer_line(&h.lines());
+    assert!(!footer.contains('◄') && !footer.contains('►'), "{footer:?}");
+    assert!(footer.contains(&*t("settings.footer.change")), "{footer:?}");
+    assert!(footer.contains(&*t("help.action.back")), "{footer:?}");
+}

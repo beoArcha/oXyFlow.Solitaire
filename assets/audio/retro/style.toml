@@ -8,19 +8,74 @@ stock_deal = "stock_deal.mid"
 illegal = "illegal.mid"
 undo = "undo.mid"
 hint = "hint.mid"
-win = "win.mid"
 menu_move = "menu_move.mid"
 menu_select = "menu_select.mid"
 
-[programs.0]
+[role.lead]
+waveform = "square"
+attack = 0.004
+decay = 0.05
+sustain = 0.6
+release = 0.04
+gain = 0.17
+
+[role.answer]
+waveform = "square"
+attack = 0.006
+decay = 0.05
+sustain = 0.5
+release = 0.05
+gain = 0.13
+
+[role.brass]
+waveform = "square"
+attack = 0.004
+decay = 0.10
+sustain = 0.7
+release = 0.05
+gain = 0.17
+
+[role.keys]
 waveform = "square"
 attack = 0.002
-decay = 0.04
-sustain = 0.5
-release = 0.02
-gain = 0.30
+decay = 0.10
+sustain = 0.2
+release = 0.04
+gain = 0.10
 
-[programs.1]
+[role.pad]
+waveform = "triangle"
+attack = 0.03
+decay = 0.1
+sustain = 0.7
+release = 0.15
+gain = 0.15
+
+[role.bass]
+waveform = "triangle"
+attack = 0.002
+decay = 0.05
+sustain = 0.8
+release = 0.03
+gain = 0.46
+
+[role.pluck]
+waveform = "square"
+attack = 0.001
+decay = 0.08
+sustain = 0.0
+release = 0.04
+gain = 0.16
+
+[role.bell]
+waveform = "triangle"
+attack = 0.001
+decay = 0.30
+sustain = 0.0
+release = 0.10
+gain = 0.28
+
+[role.tick]
 waveform = "square"
 attack = 0.001
 decay = 0.02
@@ -28,7 +83,15 @@ sustain = 0.1
 release = 0.01
 gain = 0.25
 
-[programs.2]
+[role.blip]
+waveform = "square"
+attack = 0.002
+decay = 0.04
+sustain = 0.5
+release = 0.02
+gain = 0.30
+
+[role.buzz]
 waveform = "square"
 attack = 0.003
 decay = 0.08
@@ -36,7 +99,7 @@ sustain = 0.6
 release = 0.04
 gain = 0.32
 
-[programs.3]
+[role.ping]
 waveform = "triangle"
 attack = 0.002
 decay = 0.06
@@ -44,18 +107,59 @@ sustain = 0.4
 release = 0.05
 gain = 0.35
 
-[programs.4]
-waveform = "square"
-attack = 0.005
-decay = 0.08
-sustain = 0.7
-release = 0.08
-gain = 0.28
+[hit.kick]
+waveform = "triangle"
+attack = 0.001
+decay = 0.09
+sustain = 0.0
+release = 0.02
+gain = 0.70
 
-[programs.5]
-waveform = "square"
-attack = 0.005
-decay = 0.04
-sustain = 0.4
+[hit.snare]
+waveform = "noise"
+attack = 0.001
+decay = 0.08
+sustain = 0.0
+release = 0.02
+gain = 0.22
+
+[hit.tom]
+waveform = "triangle"
+attack = 0.001
+decay = 0.14
+sustain = 0.0
 release = 0.03
-gain = 0.18
+gain = 0.55
+
+[hit.hat]
+waveform = "noise"
+attack = 0.001
+decay = 0.02
+sustain = 0.0
+release = 0.01
+gain = 0.09
+
+[hit.cymbal]
+waveform = "noise"
+attack = 0.001
+decay = 0.45
+sustain = 0.0
+release = 0.10
+gain = 0.13
+
+[hit.rocket]
+waveform = "square"
+attack = 0.02
+decay = 0.2
+sustain = 0.4
+release = 0.05
+gain = 0.07
+
+[hit.burst]
+waveform = "noise"
+cutoff = 3000
+attack = 0.001
+decay = 0.35
+sustain = 0.0
+release = 0.10
+gain = 0.30

@@ -13,7 +13,9 @@ use oxysol_tui::{SoundCue, StyleInfo};
 use thiserror::Error;
 
 use super::sequence::{Sequence, SequenceError};
-use super::style::{CatalogManifestError, Programs, Style, StyleError, parse_music_catalog};
+use super::style::{
+    CatalogManifestError, Kit, Style, StyleError, Timbre, parse_music_catalog, parse_name,
+};
 
 const MANIFEST: &str = "style.toml";
 
@@ -69,10 +71,19 @@ pub enum BankError {
 }
 
 /// The sounds of one style: a sequence per cue and the timbres they use.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct Bank {
     cues: HashMap<SoundCue, Arc<Sequence>>,
-    programs: Programs,
+    kit: Kit,
+}
+
+impl Default for Bank {
+    fn default() -> Self {
+        Self {
+            cues: HashMap::new(),
+            kit: Kit::uniform(Timbre::default()),
+        }
+    }
 }
 
 impl Bank {
@@ -106,7 +117,7 @@ impl Bank {
         }
         Ok(Self {
             cues,
-            programs: parsed.programs,
+            kit: parsed.kit,
         })
     }
 
@@ -115,8 +126,8 @@ impl Bank {
         self.cues.get(&cue).cloned()
     }
 
-    pub fn programs(&self) -> &Programs {
-        &self.programs
+    pub fn kit(&self) -> &Kit {
+        &self.kit
     }
 }
 
@@ -219,9 +230,7 @@ pub fn style_list() -> Vec<StyleInfo> {
 fn style_info(id: &str, manifest: Option<&[u8]>) -> StyleInfo {
     let name = manifest
         .and_then(|bytes| std::str::from_utf8(bytes).ok())
-        .and_then(|text| Style::parse(text).ok())
-        .and_then(|parsed| parsed.name)
-        .filter(|name| !name.trim().is_empty())
+        .and_then(parse_name)
         .unwrap_or_else(|| id.to_owned());
     StyleInfo {
         id: id.to_owned(),

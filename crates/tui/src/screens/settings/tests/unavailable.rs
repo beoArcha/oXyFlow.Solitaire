@@ -44,24 +44,22 @@ fn an_unavailable_row_takes_no_arrows_even_when_focused() {
 
 #[test]
 fn a_sound_row_without_a_device_takes_no_arrows_and_an_available_one_keeps_them() {
-    let unavailable = text_of(
-        Field::ChannelEnabled(crate::audio::AudioChannel::Music),
-        false,
-        FontFacts::default(),
-    );
+    let unavailable = text_of(Field::MusicPlace, false, FontFacts::default());
     assert!(
         !unavailable.contains('◄') && !unavailable.contains('►'),
         "{unavailable}"
     );
-    let available = text_of(
-        Field::ChannelEnabled(crate::audio::AudioChannel::Music),
-        true,
-        FontFacts::default(),
-    );
+    let available = text_of(Field::MusicPlace, true, FontFacts::default());
     assert!(
         available.contains('◄') && available.contains('►'),
         "{available}"
     );
+    let channel = text_of(
+        Field::Channel(crate::audio::AudioChannel::Music),
+        false,
+        FontFacts::default(),
+    );
+    assert!(channel.ends_with("(unavailable)"), "{channel}");
 }
 
 #[test]

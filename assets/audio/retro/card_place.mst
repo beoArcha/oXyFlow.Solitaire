@@ -1,0 +1,7 @@
+mst 1
+title "Card place"
+kind effect
+tags board move
+tempo 200
+parts blip
+blip G5:16 E5:16 C5:16

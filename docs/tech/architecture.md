@@ -8,13 +8,13 @@ Any contract change lands in this file in the same PR. Rationale: `decisions.md`
 | Package | Path | Responsibility | Allowed dependencies |
 |---|---|---|---|
 | `oxysol-core` | `crates/core` | cards, decks, shuffling, rules of the games, session (undo/redo, replay) | `serde`, `thiserror` |
-| `oxysol-music` | `crates/music` | MIDI sequencing, built-in synthesizer, `Waveform`/`Timbre`/`Programs`, `Role` and `Hit` (no settings, cues, tags, files, device, terminal or localization) | `midly`, `serde`, `thiserror` |
+| `oxysol-music` | `crates/music` | MIDI sequencing, built-in synthesizer, `Waveform`/`Timbre`/`Kit`, `Role` and `Hit` (no settings, cues, tags, files, device, terminal or localization) | `midly`, `serde`, `thiserror` |
 | `oxysol-mst` | `crates/mst` | `.mst` music sheet parser and MIDI compiler (text in, bytes out; never linked into `oxysol`) | `oxysol-music`, `midly`, `thiserror` |
 | `oxysol-tui` | `crates/tui` | rendering, layout, input, themes, localization, screens, accessibility, the search for winnable deals (state only; the solving runs behind the `Solver` trait) | `oxysol-core`, `ratatui` (Crossterm via `ratatui::crossterm`), `serde`, `toml`, `thiserror`, `tracing` |
 | `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio output, clipboard, logging, panic hook | all above except `oxysol-mst`, `rusqlite` (`bundled`), `serde_json`, `directories`, `cpal`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror` (`midly` in build/dev dependencies) |
-| `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `midi`, `version` | `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer` |
+| `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `mst`, `version` | `oxysol-mst`, `midly`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer` |
 
-`oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-music` and `oxysol-mst` → `oxysol-music`
+`oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-music`, `oxysol-mst` → `oxysol-music` and `xtask` → `oxysol-mst`
 (neither `oxysol-core` nor `oxysol-tui` depends on `oxysol-music`, nor `oxysol-music` on them, and
 `oxysol` never depends on `oxysol-mst`). The engine uses no `std::fs`, `std::io`, `std::env`,
 `std::time`, `std::net`, `std::process`, `std::thread` and no printing macros.
@@ -45,11 +45,12 @@ assets/cards/fronts/<style>/   style.toml glyphs/*.svg
 assets/cards/backs/<style>/    style.toml glyphs/*.svg
 assets/cards/codepoints.toml   glyph → code point registry
 assets/themes/<id>.toml        embedded built-in themes (dark, light, high_contrast, monokai, dracula)
+assets/audio/manifest.toml    generated sound manifest (version, [[sound]] entries with id, style for effects, kind, title, tags, file, sha512)
 assets/audio/music.toml        shared music catalog (id, file, genre)
-assets/audio/music/            *.mid (optional scores/*.txt) — shared music pieces
-assets/audio/win/              *.mid (optional scores/*.txt) — shared win celebration sounds
-assets/audio/<style>/          style.toml *.mid (optional scores/*.txt)
-xtask/src/               main.rs check.rs affected.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs midi.rs
+assets/audio/music/            *.mst *.mid — shared music pieces
+assets/audio/win/              *.mst *.mid — shared win celebration sounds
+assets/audio/<style>/          style.toml *.mst *.mid
+xtask/src/               main.rs check.rs affected.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs mst/
 tests/                   architecture/ integration/ e2e/   (each with main.rs)
 docs/                    site/ wiki/ tech/ task_list/
 .github/workflows/       pr.yml main.yml release.yml
@@ -324,13 +325,13 @@ pub enum StorageError {
 }
 pub struct MemoryStorage { pub settings, pub game, pub history, pub failing }   // test double and fallback
 
-pub enum SoundCue { CardPick, CardPlace, CardFlip, StockDeal, Illegal, Undo, Hint, Win, Celebration(CelebrationId), MenuMove, MenuSelect }
+pub enum SoundCue { CardPick, CardPlace, CardFlip, StockDeal, Illegal, Undo, Hint, Celebration(CelebrationId), MenuMove, MenuSelect }
 pub enum AudioChannel { Music, Game, Win, Menu }
 pub enum MusicGenre { Jazz, Pop, Electro, Calm, Retro }                        // audio.genre.<id>
 pub struct MusicGenres { pub jazz: bool, pub pop: bool, pub electro: bool, pub calm: bool, pub retro: bool }
 pub enum MusicPlace { InGameOnly, Everywhere }                                   // default: InGameOnly
 pub struct ChannelSettings { pub enabled: bool, pub level: u8 }                 // level clamped to 0..=100
-pub struct AudioOptions { pub master: u8, pub music: ChannelSettings, pub game: ChannelSettings,
+pub struct AudioOptions { pub enabled: bool, pub master: u8, pub music: ChannelSettings, pub game: ChannelSettings,
                           pub win: ChannelSettings, pub menu: ChannelSettings,
                           pub genres: MusicGenres, pub music_place: MusicPlace }
 pub struct AudioSettings { pub style: String, pub audio: AudioOptions }
@@ -354,16 +355,20 @@ pub enum ClipboardError { Unavailable, Io(std::io::Error) }
 pub struct NullClipboard;                                // every copy fails with Unavailable
 ```
 
-- **Audio channels (P7-14, T-54):** `SoundCue::channel` assigns `Win` and `Celebration(_)` to `Win`, `MenuMove` and `MenuSelect` to
+- **Audio channels (P7-14, T-54):** `SoundCue::channel` assigns `Celebration(_)` to `Win`, `MenuMove` and `MenuSelect` to
   `Menu`, and every other cue to `Game`; no cue belongs to more than one channel. On a win, `BoardScreen::settle` only
-  opens `Modal::Win` without emitting `SoundCue::Win`; `App` chooses one `CelebrationId` from `Settings::celebrations`
+  opens `Modal::Win`; `App` chooses one `CelebrationId` from `Settings::celebrations`
   (treating an empty set as all families allowed), avoiding immediate repeats using the injected `celebration_seed`
-  independently of deal seeds and audio availability, and plays `SoundCue::Celebration(id)` once on the `Win` channel so
-  it never overlaps `SoundCue::Win` (`SoundCue::Win` remains as the per-style fallback cue in `style.toml` when no shared
-  win sound is loaded). The mixer applies the owning
+  independently of deal seeds and audio availability, and plays `SoundCue::Celebration(id)` once on the `Win` channel.
+  A celebration without its own file falls back to the shared placeholder; a missing win sound table leaves the
+  `Win` channel silent. The mixer applies the owning
   channel's level (plus the existing 0.5 music trim), then master, then soft clipping. Switching a channel off and
   `Audio::stop` stop only that channel. `Settings::audio` is the nested `AudioOptions` and the only runtime audio
-  state. Loading a pre-P7-18 save reconstructs master from `volume`, the three effects switches from `cues`, the music
+  state. `AudioOptions::enabled` switches all sound and is on by default; the master level keeps the player's value
+  while it is off, and `Settings::audio` hands master 0 while it is off, so the mixer and every other consumer of
+  `AudioSettings` see silence without a second check. A save without the field loads as sound on when its master
+  level is above 0, and as sound off with the default level (70) when its master level is 0. Loading a pre-P7-18 save
+  reconstructs master from `volume`, the three effects switches from `cues`, the music
   switch from `music`, and every channel level as 100; saving writes only the nested object, never the legacy fields.
   A partial `audio.music` object takes the same disabled switch and level 100 defaults as a missing object. No SQLite
   migration is needed.
@@ -378,7 +383,7 @@ pub struct NullClipboard;                                // every copy fails wit
   `Action::ForceQuit` (Ctrl+C) is handled by `App` on every screen, a key release maps to nothing.
   A screen that types text reports it through `captures_text` (the typing page of the seed screen, and the game search): then a typed
   character is text and not a global shortcut (`?` Help, `i` Rules), while F1 and Ctrl+C still work. Settings does
-  the same while a slider's typed field is open.
+  the same while a sound row's typed field is open.
   `App` tells the board the terminal size (`BoardScreen::resize`) so cursor movement uses the drawn geometry.
 - **Modals:** while a modal is open it takes all input, and the board clock stops. `overlay::handle`
   returns `None` (stay open) or `Some(effect)` (close, then apply).
@@ -564,22 +569,24 @@ pub struct NullClipboard;                                // every copy fails wit
   empty (no `+` and no target halo); the focus and the carried run stay marked. *Quick options:* key `o`
   (`Action::Options`, help group Moves, `board.action.options`) and the footer button `o: options` in the fixed tail
   of the `Do:` row open `Modal::Quick(QuickOptions)` (`widgets/overlay/quick_options.rs`). The dialog holds the aids,
-  the volume, the remembered level (`restore`) and a `Slider` for the mouse. Its focus ring is the six aid rows, Sound,
-  Master volume, "Save as default" and Close (Tab, Shift+Tab, Up, Down wrap; Left/Right change a row or move between the
-  two buttons; Enter and Space press; a click presses; Esc, `o` and Close close). Every aid change reaches the game at
-  once: after each key or click `App::sync_quick` copies the dialog's `aids` into `quick` while the dialog is open.
-  The two sound rows are not choices of the game: Sound switches all sound off (`settings.audio.master == 0`) and back on
-  at `restore`, and Master volume sets the level in steps of 5 (Home/End reach 0 and 100, a slider drag sets it too).
-  `App::sync_quick` compares the dialog's volume with the settings and applies a clone of the settings with only
-  `audio.master` replaced, so a sound change is saved at once for every game and never carries the running game's aids
-  into the settings. `restore` is private to `App`; it starts as the program's starting volume (the default volume when
-  that is 0) and is refreshed when the window opens with a volume above 0 and when Sound is switched off, never by the slider, so off and on return the last level even
-  across closing the dialog. The description of a sound row says the change is saved at once for every game, or shows the
-  `audio.*` reason when `AudioStatus` says there is no working output.
+  `sound` (`audio.enabled`, `audio.master`), `music` (`audio.music`), and two shared `SoundRow` widgets (`widgets/sound_row.rs`). Its focus ring is the six aid
+  rows, Sound, Music, "Save as default" and Close (Tab, Shift+Tab, Up, Down wrap; Left/Right change a row or
+  move between the two buttons; Enter and Space press; a click presses; Esc, `o` and Close close). Every aid change
+  reaches the game at once: after each key or click `App::sync_quick` copies the dialog's `aids` into `quick` while
+  the dialog is open. The two sound rows (`Sound`, `Music`) are not choices of the game and use the shared `widgets/sound_row.rs` widget without the typed field:
+  `Enter`, `Space` or clicking the label or On/Off word switches while keeping the remembered level; `Left` and `Right`
+  step the level by 5% when on and switch on at the remembered level when off; `Home` and `End` set 0% and 100% and
+  switch on; clicking or dragging the track sets the level and switches on (also for 0). While a row is off it shows
+  the word Off, a light track (`░`, in ASCII `:`), and its remembered percentage.
+  `App::sync_quick` compares the dialog's `sound` and `music` against the settings and applies a clone of the settings with
+  only `audio.enabled`, `audio.master` and `audio.music` replaced when changed, so a sound change is saved at once for every game and never
+  carries the running game's aids into the settings. The level is saved while a row is off, so switching it on
+  again, also after a restart, plays at the level the player had. The description of a sound row says the change is
+  saved at once for every game, or shows the `audio.*` reason when `AudioStatus` says there is no working output.
   "Save as default" returns `Effect::SaveAids`: `quick` becomes the settings' defaults, they are saved, the dialog
   closes and the `Now:` row says `board.status.defaults_saved`. `g` and `v` on the board (and the title clicks)
   are quick choices too (`Effect::Quick`): they do not save; "Save as default" is the only way to persist them.
-- **Settings tabs and preview (P3-29, O-103, O-143):** Settings has five tabs (`settings/tabs.rs`, `Tab`, order in `Tab::ALL`): `Popular` (the default, leftmost), `Cards`, `Screen`, `Sound`, `Gameplay`, replacing the four-tab layout. `◄ [Popular] │ Cards │ Screen │ Sound │ Gameplay ►` uses `Theme::active_tab` (`[Name]`, bold underlined accent on surface, O-75). `index`, `next` and `previous` derive from `Tab::ALL` and wrap at both ends. `Tab` / `Shift+Tab` (and `[` / `]`, plus clicks on tabs or arrows) switch tabs; `Up` / `Down` and wheel move between rows of the active tab; `Left` / `Right` and `Enter` / `Space` change values (never tabs); on a slider, Enter or Space opens its typed field instead. `Popular` holds 8 aliases (`Language`, `Theme`, `Low vision`, `Card size`, `Front style`, `Master volume`, `Music`, `Auto-finish`) over the same `Settings` fields as their canonical rows, so changes sync both ways. Every other setting belongs to exactly one canonical tab (`settings/tab_fields.rs`, the order `FIELDS` follows): `Cards` (13) — front style, card face, four-color deck, back style, card back, card size, table colour, table feel, aura style, then indented by two columns aura color, aura size and aura, then target marks; `Screen` (13) — language, low vision, theme, color vision, interface size, symbols, colors, full screen, window size, console font, font face, font size, process priority; `Sound` (19) — master volume, sound style, music, then the indented music level, music plays and the five genres, game effects and its indented level, win effects and its indented level, menu effects and its indented level, the three celebrations; `Gameplay` (10) — guide panel, possible moves panel, auto-finish, quick move, the five game rules, clear history. The two-column indent of a nested row is part of its label (`Field::indent`): the dot leaders and the value column stay aligned with the other rows, and the arrow and slider hit boxes follow the drawn text. `Win animation` and `Reduced motion` leave the screen; their saved fields in `Settings` stay and old saves load unchanged. `Popular`, `Cards` and `Screen` keep the card preview; `Sound` and `Gameplay` draw no pane, no hidden-pane note and center their list. The aura look is `Settings::aura_colour` `AuraColour { Theme, Text, Selection, Hint }`, `aura_style` `AuraStyle { Halo, Frame, MarksOnly }` and `aura_size` `AuraSize { Thin, Thick }` in `settings/interface.rs` (older values without the fields load as Theme, Halo, Thin). The aura
+- **Settings tabs and preview (P3-29, O-103, O-143, O-146):** Settings has five tabs (`settings/tabs.rs`, `Tab`, order in `Tab::ALL`): `Popular` (the default, leftmost), `Cards`, `Screen`, `Sound`, `Gameplay`, replacing the four-tab layout. `◄ [Popular] │ Cards │ Screen │ Sound │ Gameplay ►` uses `Theme::active_tab` (`[Name]`, bold underlined accent on surface, O-75). `index`, `next` and `previous` derive from `Tab::ALL` and wrap at both ends. `Tab` / `Shift+Tab` (and `[` / `]`, plus clicks on tabs or arrows) switch tabs; `Up` / `Down` and wheel move between rows of the active tab; `Left` / `Right` and `Enter` / `Space` change values (never tabs). On sound rows, `widgets/sound_row.rs` handles `Enter`/`Space`/label/word (toggle), `Left`/`Right` (5% step or on at remembered level), `Home`/`End` (0%/100% and on), track click/drag (set level and on), and a digit or percentage click (opens the typed 0–100 field in place of the percentage; applying switches on, also for 0); unchanged inputs emit no write. The footer for a sound row names the arrows, the tab keys, Enter as On/Off, Back and Help; `Clear history` omits the arrows. `Popular` holds 8 aliases (`Language`, `Theme`, `Low vision`, `Card size`, `Front style`, `Master volume`, `Music`, `Auto-finish`) over the same `Settings` fields as their canonical rows, so changes sync both ways. Every other setting belongs to exactly one canonical tab (`settings/tab_fields.rs`, the order `FIELDS` follows): `Cards` (13) — front style, card face, four-color deck, back style, card back, card size, table colour, table feel, aura style, then indented by two columns aura color, aura size and aura, then target marks; `Screen` (13) — language, low vision, theme, color vision, interface size, symbols, colors, full screen, window size, console font, font face, font size, process priority; `Sound` (15) — master volume, sound style, music, then indented music plays and the five genres, game effects, win effects, menu effects, the three celebrations; `Gameplay` (10) — guide panel, possible moves panel, auto-finish, quick move, the five game rules, clear history. The two-column indent of a nested row is part of its label (`Field::indent`): the dot leaders and the value column stay aligned with the other rows, and the arrow hit boxes follow the drawn text. `Win animation` and `Reduced motion` leave the screen; their saved fields in `Settings` stay and old saves load unchanged. `Popular`, `Cards` and `Screen` keep the card preview; `Sound` and `Gameplay` draw no pane, no hidden-pane note and center their list. The aura look is `Settings::aura_colour` `AuraColour { Theme, Text, Selection, Hint }`, `aura_style` `AuraStyle { Halo, Frame, MarksOnly }` and `aura_size` `AuraSize { Thin, Thick }` in `settings/interface.rs` (older values without the fields load as Theme, Halo, Thin). The aura
   colour is one theme token for all three halos (still told apart by symbol); `Frame` draws a line frame (`┌─┐` for the focus, `╔═╗`
   for the carried run, plain ASCII `+-|` and `#=H` in ASCII mode; a target keeps its dot), `Thick` is two rings of free cells instead of
   one. *Preview pane (O-102):* `settings/preview.rs` draws a face-down card and three face-up cards (the focused, the carried and a drop
@@ -607,16 +614,14 @@ pub struct NullClipboard;                                // every copy fails wit
   `Modal::Confirm` built with `Modal::confirm_or(prompt, on_yes, on_no)`: Yes is `Effect::LeaveSettings { keep: true, to }`, No and Esc are
   `keep: false`, which restores the interface fields and saves. A note under the list says a preview is open. The list scrolls when
   the screen is too low for all rows of the active tab (`settings/list.rs::first_shown`); the title then shows the position of the focused row.
-  *Sound tab (P7-18, O-143):* Sound owns every audio row: master, sound style, an independent switch and level for each of
-  music, game, win and menu, one switch per music genre, music placement and the three allowed celebration families. The
-  levels, music plays and the genres are indented two columns under their switch. `Settings::celebrations`
+  *Sound tab (P7-18, O-143, O-146):* Sound owns every audio row: master volume, sound style, music (with indented music plays and the five genres), game effects, win effects, menu effects and the three allowed celebration families. Each of the five sound rows combines its switch, track and remembered percentage in `widgets/sound_row.rs`. `Settings::celebrations`
   (`CelebrationFamilies`, all enabled by default, at least one always enabled) persists; `win_animation` (default on) and
   `reduced_motion` (default off) keep their saved fields but have no row, and P7-21 brings Reduced motion back on Screen.
   Sound draws no preview and its list is centered. Unavailable audio keeps every row visible and shows the existing reason.
   The reusable `widgets/slider.rs`
-  widget has no settings dependency: its track shows a percentage, arrows step by 5, Home/End choose 0/100, and clicks
-  and drags snap to 5 with a Unicode or ASCII track. Every Settings slider also has a typed 0–100 field: Enter applies
-  an exact value, Esc cancels, and invalid or non-numeric input stays visible with an error instead of being clamped.
+  widget has no settings dependency: its track (`21` cells) renders active or off glyphs (`█`/`─` or `#`/`-` when on, `░` or `:` when off), arrows step by 5, Home/End choose 0/100, and clicks
+  and drags snap to 5. Settings sound rows also have a typed 0–100 field in place of the percentage: Enter applies
+  an exact value (and switches the row on, also for 0), Esc cancels, and invalid or non-numeric input stays visible with an error instead of being clamped.
 - **Zoom (P3-16, R-24):** `Settings::card_size` is `CardSizeSetting { Auto, Small, Medium, Large, Huge }` (`settings/card_size.rs`;
   default `Auto`, an older value without the field loads as `Auto`; Small 7 × 5 … Huge 13 × 11) and the Settings row `Card size` in
   the `Cards` tab. `Auto` is the largest size that fits, a named size is the largest the player wants: a window too small for it falls
@@ -971,7 +976,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
 - **Clipboard (T-27):** `src/clipboard.rs` implements `Clipboard` with `SystemClipboard`: the native clipboard
   through `arboard` (kept alive between copies), else, or when the session is remote, the OSC 52 escape
   sequence written to standard output. A terminal does not answer OSC 52, so that path reports "sent".
-- **Audio:** MIDI sequencing (`sequence`), the built-in synthesizer (`synth`, `render` is testable without a device), `Waveform`/`Timbre`/`Programs`, and `Role`/`Hit` live in `oxysol-music` (`crates/music`, pure code with no settings, cues, tags, files, device, terminal or localization). `src/audio/` implements `Audio` on top of it: `style.rs` (cues, `style.toml`, music catalog manifest), `bank.rs` (embedded sound styles, `MusicCatalog`, `WinSounds`), a pure mixer of cues and music (`mixer.rs`), plus `cpal` output (`output.rs`, feature `audio`). Sound styles, the shared music catalog (`assets/audio/music.toml`
+- **Audio:** MIDI sequencing (`sequence`), the built-in synthesizer (`synth`, `render` is testable without a device), `Waveform`/`Timbre`/`Kit`, and `Role`/`Hit` live in `oxysol-music` (`crates/music`, pure code with no settings, cues, tags, files, device, terminal or localization). `src/audio/` implements `Audio` on top of it: `style.rs` (cues, `style.toml` roles and hits, music catalog manifest), `bank.rs` (embedded sound styles, `MusicCatalog`, `WinSounds`), a pure mixer of cues and music (`mixer.rs`), plus `cpal` output (`output.rs`, feature `audio`). Sound styles, the shared music catalog (`assets/audio/music.toml`
   and `assets/audio/music/*.mid`) and the shared win celebration sounds (`assets/audio/win/*.mid`, with
   `fireworks_1.mid` required as the placeholder fallback) are embedded at build time by `build.rs`, which treats `music/` and
   `win/` as shared folders rather than sound styles and validates unique piece ids, known genres
@@ -983,14 +988,16 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   repeats (while two or more are allowed) using an entertainment RNG seed injected from `main.rs`
   (`audio::create_with_seed`), separate from deal seeds (T-54). `Audio::set_in_game` lets `App` apply
   `MusicPlace::InGameOnly` vs `Everywhere` immediately on screen transitions.
-  A `[programs.<n>]` timbre may use `waveform = "noise"` (a deterministic pseudo-random source, seeded per
+  A `[role.<name>]` or `[hit.<name>]` timbre may use `waveform = "noise"` (a deterministic pseudo-random source, seeded per
   voice, no allocation) and an optional one-pole low-pass `cutoff` in hertz (greater than 0 and at most 20000,
-  P7-15), so a program can render a snare, a hi-hat or a crackle; the corner is accurate well below the
-  Nyquist rate and approximate above roughly a quarter of the sample rate. Without `cutoff` the voice passes
-  the waveform through unchanged: the shipped styles render bit-identical output to before the change, which
-  `synth::tests` proves platform-independently (every shipped program has no `cutoff`, a program without a
-  `cutoff` renders the bare waveform through exactly the pre-change arithmetic, and every cue and the music
-  of both styles render deterministically).
+  P7-15), so a role or hit can render a snare, a hi-hat or a crackle; the corner is accurate well below the
+  Nyquist rate and approximate above roughly a quarter of the sample rate. Every style defines all twelve pitched
+  roles and all seven hits; `Kit` rejects a missing one by name, and a note whose program or channel-10 key names
+  no role or hit is silent instead of using a fallback timbre. Without `cutoff` the voice passes
+  the waveform through unchanged: the shipped cues render bit-identical output to before the change, which
+  `src/audio/tests` proves platform-independently (every shipped cue role has no `cutoff` or `sweep`, a role
+  without a `cutoff` renders the bare waveform through exactly the pre-change arithmetic, and every cue and the
+  music of both styles render deterministically).
   For multi-part arrangements (P7-37), `Synth` defaults to 32 voices (`DEFAULT_VOICE_LIMIT`), steals the
   quietest released voice before the oldest held voice, plays sequences once via `Synth::start(sequence)`
   without looping (with `Mixer` advancing to the next piece when `music.is_finished()`), uses a PolyBLEP
@@ -1035,15 +1042,32 @@ with Python 3.11 or newer and the versions pinned in `xtask/fonts/requirements.t
 Python is used by this command only, never by `cargo build`, `cargo test` or `cargo xtask check`. The same command
 writes the contact sheet `target/fonts/preview.html`. Two runs give identical bytes.
 
+## Sound manifest and `.mst` tooling (`cargo xtask mst`)
+
+`assets/audio/manifest.toml` is generated by `cargo xtask mst build` and never edited by hand. It
+starts with `version = 1` followed by `[[sound]]` tables sorted by `(kind, style, id, file)`, where
+`kind` is ordered `music`, `win`, `effect`:
+
+- `id`: sheet file stem.
+- `style`: present only for `effect` sheets, set to the style folder under `assets/audio/<style>/`.
+- `kind`: `"music"`, `"win"`, or `"effect"`.
+- `title` and `tags`: copied from the `.mst` sheet.
+- `file`: path of the compiled `.mid` relative to `assets/audio/` using forward slashes.
+- `sha512`: 128 lowercase hex digits of the compiled `.mid` bytes.
+
+`cargo xtask mst check` verifies formatting, parses and checks every `.mst` sheet, recompiles and
+compares `.mid` bytes, verifies hashes and manifest contents, and rejects orphans (`.mid` in the
+manifest without a sheet, sheet missing its `.mid`, or manifest entry without a file).
+
 ## Quality gates
 
 | Command | Steps | Where |
 |---|---|---|
-| `cargo xtask check --quick` | fmt check, Clippy `-D warnings`, `xtask lint` (including conflict markers in every tracked file and decision-ID uniqueness), every test target in one `cargo test --workspace --tests` call | locally before a PR |
-| `cargo xtask check --pr <base>` | fmt, Clippy, lint, the `architecture` and `e2e` suites, unit and integration tests of the packages that `affected --base <base>` selects; when only documentation changed (see `affected`), it runs `cargo xtask docs` instead | `pr.yml` (Linux, Windows) |
+| `cargo xtask check --quick` | fmt check, Clippy `-D warnings`, `xtask lint` (including conflict markers in every tracked file and decision-ID uniqueness), `mst check`, every test target in one `cargo test --workspace --tests` call | locally before a PR |
+| `cargo xtask check --pr <base>` | fmt, Clippy, lint, `mst check`, the `architecture` and `e2e` suites, unit and integration tests of the packages that `affected --base <base>` selects; when only documentation changed (see `affected`), it runs `cargo xtask docs` instead | `pr.yml` (Linux, Windows) |
 | `cargo xtask docs` | conflict-marker and decision-ID lints, then a relative-link check (`docs/**/*.md`, `README.md`, `AGENTS.md`; every relative link and image target exists; anchors are not checked) | docs-only PRs, local |
 | `cargo xtask affected --base <ref>` | the affected packages, `*` for all, `docs` when only `*.md`, `docs/**` (not `docs/site/**`), `LICENSE` or `.github/pull_request_template.md` changed | `pr.yml`, `check --pr` |
-| `cargo xtask check` | everything: all test targets and `sync-metadata --check` | `main.yml` and `release.yml` on three systems |
+| `cargo xtask check` | everything: `mst check` in static gates, all test targets and `sync-metadata --check` | `main.yml` and `release.yml` on three systems |
 | `cargo xtask report` | prints `target/check-result.txt` (written by every `check`) as Markdown for the PR body | local |
 | `cargo xtask-art locale-diff [<lang>] [--ref <git-ref>]` | missing, extra and placeholder-mismatched keys of a locale against `en-US` (plural-aware) | local, translations |
 

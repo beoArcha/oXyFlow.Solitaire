@@ -2,7 +2,7 @@
 
 mod options;
 pub use options::{
-    AudioOptions, AudioSettings, ChannelSettings, MusicGenre, MusicGenres, MusicPlace,
+    AudioOptions, AudioSettings, ChannelSettings, MusicGenre, MusicGenres, MusicPlace, SILENT,
 };
 
 use std::time::Instant;
@@ -19,7 +19,6 @@ pub enum SoundCue {
     Illegal,
     Undo,
     Hint,
-    Win,
     Celebration(CelebrationId),
     MenuMove,
     MenuSelect,
@@ -42,7 +41,7 @@ impl SoundCue {
     /// The effects channel that owns this cue.
     pub const fn channel(self) -> AudioChannel {
         match self {
-            Self::Win | Self::Celebration(_) => AudioChannel::Win,
+            Self::Celebration(_) => AudioChannel::Win,
             Self::MenuMove | Self::MenuSelect => AudioChannel::Menu,
             Self::CardPick
             | Self::CardPlace
@@ -142,7 +141,7 @@ mod tests {
     fn null_audio_is_unavailable_with_the_status_it_was_given_and_accepts_everything() {
         let mut audio = NullAudio::new(AudioStatus::NotBuilt);
         audio.configure(&settings());
-        audio.play(SoundCue::Win);
+        audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
         audio.stop(AudioChannel::Win);
         audio.stop(AudioChannel::Music);
         audio.set_in_game(true);
@@ -181,7 +180,6 @@ mod tests {
             (SoundCue::Illegal, AudioChannel::Game),
             (SoundCue::Undo, AudioChannel::Game),
             (SoundCue::Hint, AudioChannel::Game),
-            (SoundCue::Win, AudioChannel::Win),
             (SoundCue::MenuMove, AudioChannel::Menu),
             (SoundCue::MenuSelect, AudioChannel::Menu),
         ];

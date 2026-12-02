@@ -344,7 +344,7 @@ picks the largest fitting size in `SIZES` (else `7×5`, `smallest` at `size.rs`)
 | Statistics list | `FIXED_ROWS` 8, `MIN_LIST_ROWS` 5 (history rows always shown), marker 4 columns | `screens/stats/view.rs` | fixed |
 | Settings list | five tabs (Popular, Cards, Screen, Sound, Gameplay), one row per field; draws `widgets/scrollbar` at the right edge when longer than the view | `screens/settings.rs`; `screens/settings/{view,plan,list,tabs}.rs`; `screens/settings/tab_fields.rs` | fixed |
 | Logo | 5 rows (6 allowed by test), ≤ 60 columns | `widgets/logo.rs:3-17`; test `:30-40` | fixed |
-| Volume step | 10 percent | `screens/settings/options.rs:63` | fixed |
+| Volume step | 5 percent | `widgets/slider.rs`, `widgets/sound_row.rs` | fixed |
 
 Other numeric constants with a visual effect: `widgets/guide/mod.rs` (panel frame, above); card
 `MARGIN` = 2 in a test only (`widgets/card/tests/mod.rs:26`); `layout/hit_tests.rs:5` `LABEL_WIDTH` = 3
