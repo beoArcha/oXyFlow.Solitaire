@@ -2,7 +2,7 @@
 //! the newest first among equals. Every generated position stays in memory, so the budget also
 //! bounds the memory.
 
-use super::{Finisher, Model, Outcome, Searched, solution};
+use super::{Finisher, Model, Outcome, Searched, path_to, solution};
 use crate::moves::Move;
 use crate::solver::hash::seen_with_budget;
 use std::cmp::Reverse;
@@ -15,20 +15,6 @@ struct Node<M: Model> {
 }
 
 type Open = BinaryHeap<Reverse<(u32, Reverse<usize>)>>;
-
-fn path_to<M: Model>(nodes: &[Node<M>], last: usize) -> Vec<M::Step> {
-    let mut path = Vec::new();
-    let mut at = last;
-    while let Some(node) = nodes.get(at) {
-        let Some(step) = node.step else {
-            break;
-        };
-        path.push(step);
-        at = node.parent;
-    }
-    path.reverse();
-    path
-}
 
 pub(super) fn search<M: Model>(
     root: &M,
@@ -67,7 +53,7 @@ pub(super) fn search<M: Model>(
                 };
             }
             if child.is_won() || child.may_finish() {
-                let mut path = path_to(&nodes, id);
+                let mut path = path_to(id, |at| nodes.get(at).map(|node| (node.parent, node.step)));
                 path.push(step);
                 if let Some(moves) = solution(root, prefix, &path, &child, finish) {
                     return Searched {

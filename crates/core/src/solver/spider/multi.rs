@@ -6,12 +6,12 @@
 //!
 //! Because moves are pruned, giving up always returns `OutOfBudget` (`Unknown`), never `Exhausted`.
 
-use super::multi_moves::{apply_step, build_solution, collect_pruned_moves, is_finished};
+use super::multi_moves::{apply_step, collect_pruned_moves, is_finished};
 use super::position::Position;
 use super::steps::Step;
 use crate::moves::Move;
 use crate::solver::hash::Seen;
-use crate::solver::search::{Finisher, Outcome, Searched};
+use crate::solver::search::{Finisher, Outcome, Searched, path_to, solution};
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
@@ -57,34 +57,6 @@ struct BeamContext<'a> {
 type Open = BinaryHeap<Reverse<(u32, Reverse<usize>)>>;
 type NextBeamEntry = (u32, Position, usize, Step);
 
-fn path_to_node(nodes: &[Node], last: usize) -> Vec<Step> {
-    let mut path = Vec::new();
-    let mut at = last;
-    while let Some(node) = nodes.get(at) {
-        let Some(step) = node.step else {
-            break;
-        };
-        path.push(step);
-        at = node.parent;
-    }
-    path.reverse();
-    path
-}
-
-fn path_to_history(history: &[HistoryEntry], last: usize) -> Vec<Step> {
-    let mut path = Vec::new();
-    let mut at = last;
-    while let Some(entry) = history.get(at) {
-        let Some(step) = entry.step else {
-            break;
-        };
-        path.push(step);
-        at = entry.parent;
-    }
-    path.reverse();
-    path
-}
-
 /// Runs a multi-phase search on `start` up to `budget` generated positions.
 pub(in crate::solver) fn search(start: &Position, budget: u64, finish: Finisher) -> Searched {
     if budget == 0 {
@@ -93,7 +65,7 @@ pub(in crate::solver) fn search(start: &Position, budget: u64, finish: Finisher)
             nodes: 0,
         };
     }
-    if let Some(moves) = build_solution(start, &[], start, finish) {
+    if let Some(moves) = solution(start, &[], &[], start, finish) {
         return Searched {
             outcome: Outcome::Won(moves),
             nodes: 1,
@@ -189,9 +161,9 @@ fn run_weighted_best_first(
             }
             used += 1;
             if is_finished(&child) {
-                let mut path = path_to_node(&nodes, id);
+                let mut path = path_to(id, |at| nodes.get(at).map(|node| (node.parent, node.step)));
                 path.push(step);
-                if let Some(moves) = build_solution(start, &path, &child, finish) {
+                if let Some(moves) = solution(start, &[], &path, &child, finish) {
                     return Searched {
                         outcome: Outcome::Won(moves),
                         nodes: used,
@@ -238,9 +210,11 @@ fn expand_beam_item(
         }
         ctx.used += 1;
         if is_finished(&child) {
-            let mut path = path_to_history(&ctx.history, item.history_id);
+            let mut path = path_to(item.history_id, |at| {
+                ctx.history.get(at).map(|entry| (entry.parent, entry.step))
+            });
             path.push(step);
-            if let Some(moves) = build_solution(ctx.start, &path, &child, ctx.finish) {
+            if let Some(moves) = solution(ctx.start, &[], &path, &child, ctx.finish) {
                 return Some(Searched {
                     outcome: Outcome::Won(moves),
                     nodes: ctx.used,
