@@ -53,15 +53,13 @@ music_place = "Lecture de musique"
 fireworks = "Feux d’artifice"
 drum_roll = "Roulements de tambour"
 trumpets = "Fanfares"
-win_animation = "Animation de victoire"
-reduced_motion = "Mouvement réduit"
 
 [tab]
-audio_visual = "Audio & visuel"
 popular = "Populaires"
-gameplay = "Jouabilité"
-
+cards = "Cartes"
+screen = "Écran"
 sound = "Son"
+gameplay = "Jouabilité"
 
 [style]
 international = "International"
@@ -133,8 +131,6 @@ channel_level = "Volume du canal. Par pas de 5 % ou valeur saisie de 0 à 100."
 genre = "Autorise ce genre dans la liste musicale aléatoire."
 music_place = "Musique seulement en jeu ou dans toute l’application."
 celebration = "Autorise cette famille à la victoire. Au moins une famille reste active."
-win_animation = "Affiche l’animation de victoire. Le son a ses propres réglages."
-reduced_motion = "Affiche directement la dernière image, sans animation."
 
 [value]
 on = "Oui"

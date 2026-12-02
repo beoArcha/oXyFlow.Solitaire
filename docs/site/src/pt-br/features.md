@@ -38,13 +38,15 @@ Cada ação funciona com o teclado e com o mouse. Clique em uma carta para pegá
 
 ## Configurações
 
-As configurações têm três abas:
+As configurações têm cinco abas:
 
-- **Populares** abre primeiro e reúne as configurações mais alteradas: idioma, baixa visão, tema, tamanho das cartas, verso da carta, volume, aura e conclusão automática.
-- **Áudio e visual** reúne tudo sobre aparência e som: cores, tela cheia e tamanho da janela, tema, visão de cores, estilos e tons das cartas, a mesa, a aura, a fonte do console, o som e a prioridade do processo.
-- **Jogabilidade** reúne o idioma e as ajudas: aura, marcas de destino, os painéis guia e de movimentos, conclusão automática e jogadas rápidas.
+- **Populares** abre primeiro e reúne as configurações mais alteradas: idioma, tema, baixa visão, tamanho das cartas, estilo da face, volume, música e conclusão automática.
+- **Cartas** reúne tudo sobre as cartas: estilos de face e verso, cor das faces, baralho de quatro cores, verso, tamanho das cartas, a mesa, a aura e as marcas de destino.
+- **Tela** reúne tudo sobre a janela: idioma, baixa visão, tema, visão de cores, tamanho da interface, símbolos, cores, tela cheia e tamanho da janela, a fonte do console, a fonte e seu tamanho e a prioridade do processo.
+- **Som** reúne o estilo de som, o volume geral, um interruptor e um nível para a música e os sons de jogo, vitória e menu, os gêneros musicais, onde a música toca e as celebrações de vitória.
+- **Jogabilidade** reúne as ajudas: os painéis guia e de movimentos, conclusão automática, jogadas rápidas, as cinco regras de jogo e a limpeza do histórico.
 
-Uma prévia ao lado da lista mostra uma mudança antes de você mantê-la.
+Uma prévia ao lado da lista mostra uma mudança antes de você mantê-la em Populares, Cartas e Tela. Som e Jogabilidade não têm prévia e centralizam sua lista.
 
 ## Cartas e mesa
 

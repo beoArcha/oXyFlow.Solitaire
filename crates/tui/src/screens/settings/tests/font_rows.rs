@@ -105,7 +105,7 @@ fn open(mut h: Harness) -> Harness {
 }
 
 fn focus(h: &mut Harness, field: Field) {
-    focus_in_tab(h, Tab::AudioVisual, field);
+    focus_in_tab(h, Tab::Screen, field);
 }
 
 fn row_text(h: &mut Harness, field: Field) -> String {
@@ -114,7 +114,7 @@ fn row_text(h: &mut Harness, field: Field) -> String {
 
 #[test]
 fn the_rows_follow_the_console_font_row_in_audio_and_visual() {
-    let av = Tab::AudioVisual.fields();
+    let av = Tab::Screen.fields();
     let console = av.iter().position(|f| *f == Field::ConsoleFont);
     let face = av.iter().position(|f| *f == Field::FontFace);
     let size = av.iter().position(|f| *f == Field::FontSize);
@@ -316,7 +316,7 @@ fn each_font_row_shows_its_own_value_with_a_face_set_and_with_the_terminal_in_co
         Some(stored.clone()),
     );
     let mut h = open(h);
-    switch_to_tab(&mut h, Tab::AudioVisual);
+    switch_to_tab(&mut h, Tab::Screen);
     let face = row_text(&mut h, Field::FontFace);
     assert!(face.contains(&*t("settings.face.consolas")), "{face}");
     let size = row_text(&mut h, Field::FontSize);
@@ -329,7 +329,7 @@ fn each_font_row_shows_its_own_value_with_a_face_set_and_with_the_terminal_in_co
         Some(stored),
     );
     let mut h = open(h);
-    switch_to_tab(&mut h, Tab::AudioVisual);
+    switch_to_tab(&mut h, Tab::Screen);
     let face = row_text(&mut h, Field::FontFace);
     assert!(face.contains(&*t("settings.value.terminal_font")), "{face}");
     assert!(

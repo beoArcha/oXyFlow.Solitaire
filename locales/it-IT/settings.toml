@@ -53,15 +53,13 @@ music_place = "Riproduzione musica"
 fireworks = "Fuochi d’artificio"
 drum_roll = "Rulli di tamburo"
 trumpets = "Fanfare"
-win_animation = "Animazione vittoria"
-reduced_motion = "Movimento ridotto"
 
 [tab]
-audio_visual = "Audio e video"
 popular = "Popolari"
-gameplay = "Gioco"
-
+cards = "Carte"
+screen = "Schermo"
 sound = "Audio"
+gameplay = "Gioco"
 
 [style]
 international = "Internazionale"
@@ -133,8 +131,6 @@ channel_level = "Volume del canale. Passi del 5% o valore da 0 a 100."
 genre = "Consente questo genere nella playlist musicale casuale."
 music_place = "Musica solo durante il gioco o in tutta l’applicazione."
 celebration = "Consente questa famiglia alla vittoria. Almeno una resta attiva."
-win_animation = "Mostra l’animazione di vittoria. L’audio ha controlli separati."
-reduced_motion = "Mostra subito l’ultimo fotogramma, senza animazione."
 
 [value]
 on = "Sì"

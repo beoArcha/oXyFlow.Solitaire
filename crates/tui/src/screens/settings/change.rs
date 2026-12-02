@@ -159,9 +159,7 @@ pub fn changed_for_facts(
         | Field::ChannelLevel(_)
         | Field::Genre(_)
         | Field::MusicPlace
-        | Field::Celebration(_)
-        | Field::WinAnimation
-        | Field::ReducedMotion => {}
+        | Field::Celebration(_) => {}
     }
     next
 }

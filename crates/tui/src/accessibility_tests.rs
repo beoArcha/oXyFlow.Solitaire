@@ -223,7 +223,13 @@ fn every_settings_row_is_reached_by_keyboard() {
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Settings);
     let mut canonical_rows = 0;
-    for tab in [Tab::Popular, Tab::Sound, Tab::Gameplay, Tab::AudioVisual] {
+    for tab in [
+        Tab::Popular,
+        Tab::Cards,
+        Tab::Screen,
+        Tab::Sound,
+        Tab::Gameplay,
+    ] {
         let tab_rows = rows(&mut h);
         assert_eq!(tab_rows.len(), tab.fields().len(), "{tab:?}: {tab_rows:?}");
         if tab != Tab::Popular {
@@ -246,17 +252,22 @@ fn every_main_menu_item_is_reached_by_tab_and_settings_tabs_switch_by_tab() {
     h.press(KeyCode::Tab);
     assert!(
         h.text()
+            .contains(&format!("[{}]", t(Tab::Cards.label_key())))
+    );
+    h.press(KeyCode::Tab);
+    assert!(
+        h.text()
+            .contains(&format!("[{}]", t(Tab::Screen.label_key())))
+    );
+    h.press(KeyCode::Tab);
+    assert!(
+        h.text()
             .contains(&format!("[{}]", t(Tab::Sound.label_key())))
     );
     h.press(KeyCode::Tab);
     assert!(
         h.text()
             .contains(&format!("[{}]", t(Tab::Gameplay.label_key())))
-    );
-    h.press(KeyCode::Tab);
-    assert!(
-        h.text()
-            .contains(&format!("[{}]", t(Tab::AudioVisual.label_key())))
     );
     h.press(KeyCode::Tab);
     assert!(

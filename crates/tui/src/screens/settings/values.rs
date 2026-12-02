@@ -110,12 +110,13 @@ fn back_style_name(id: &str) -> String {
         .map_or_else(|| id.to_owned(), |style| t(&style.name_key).into_owned())
 }
 
-/// The widest label of the setting rows, in characters: the column the values start after.
+/// The widest label of the setting rows, in characters, counting the two-column indent of the
+/// nested rows: the column the values start after.
 fn label_width() -> usize {
     FIELDS
         .iter()
         .filter(|field| !field.is_action())
-        .map(|field| t(field.label_key()).chars().count())
+        .map(|field| t(field.label_key()).chars().count() + field.indent())
         .max()
         .unwrap_or_default()
 }
@@ -184,9 +185,7 @@ fn value_text_with(
         | Field::ChannelEnabled(_)
         | Field::Genre(_)
         | Field::MusicPlace
-        | Field::Celebration(_)
-        | Field::WinAnimation
-        | Field::ReducedMotion => String::new(),
+        | Field::Celebration(_) => String::new(),
     }
 }
 
@@ -282,8 +281,10 @@ pub fn line_with_custom(
         _ => format!("  {value}"),
     };
     let name = t(field.label_key()).into_owned();
-    let leaders = ".".repeat(label_width().saturating_sub(name.chars().count()) + 2);
-    let label = format!("{name} {leaders}");
+    let indent = field.indent();
+    let prefix = " ".repeat(indent);
+    let leaders = ".".repeat(label_width().saturating_sub(name.chars().count() + indent) + 2);
+    let label = format!("{prefix}{name} {leaders}");
     tf(
         "settings.row.line",
         &[("label", label.as_str()), ("value", framed.as_str())],

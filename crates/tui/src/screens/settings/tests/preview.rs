@@ -5,7 +5,7 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::Field;
 use super::super::tabs::Tab;
-use super::{canonical_tab, focus_in_tab, open_settings, switch_to_tab};
+use super::{canonical_tab, focus_in_tab, is_focused_row, open_settings, switch_to_tab};
 use crate::i18n::{Locale, set_locale, t};
 use crate::test_support::Harness;
 
@@ -82,6 +82,7 @@ fn a_setting_outside_the_look_leaves_the_preview_alone() {
 #[test]
 fn the_card_back_row_no_longer_carries_a_swatch() {
     let mut h = side_by_side();
+    switch_to_tab(&mut h, Tab::Cards);
     let line = super::line_of(&mut h, &t(Field::CardBack.label_key()));
     let value = line.trim_end().trim_end_matches(['►', '◄']).trim_end();
     assert!(value.ends_with(&*t("settings.card_back.theme")), "{value}");
@@ -109,20 +110,26 @@ fn the_preview_stands_beside_the_list_in_a_wide_window_in_every_language() {
             switch_to_tab(&mut h, tab);
             for (index, field) in tab.fields().iter().enumerate() {
                 let list = h.lines_without_pane();
-                let marked = format!("► {}", t(field.label_key()));
                 assert!(
-                    list.iter().any(|line| line.contains(&marked)),
+                    list.iter().any(|line| is_focused_row(line, *field)),
                     "{locale:?} {tab:?} row {index}"
                 );
                 h.press(KeyCode::Down);
             }
             let text = h.text();
-            assert!(
-                text.contains(&*t("settings.pane.title")),
-                "{locale:?} {tab:?}"
-            );
-            for key in LABELS {
-                assert!(text.contains(&*t(key)), "{locale:?} {tab:?} {key}");
+            if tab.has_preview() {
+                assert!(
+                    text.contains(&*t("settings.pane.title")),
+                    "{locale:?} {tab:?}"
+                );
+                for key in LABELS {
+                    assert!(text.contains(&*t(key)), "{locale:?} {tab:?} {key}");
+                }
+            } else {
+                assert!(
+                    !text.contains(&*t("settings.pane.title")),
+                    "{locale:?} {tab:?}"
+                );
             }
             assert!(
                 !text.contains(&*t("settings.pane.hidden")),
@@ -131,6 +138,37 @@ fn the_preview_stands_beside_the_list_in_a_wide_window_in_every_language() {
         }
     }
     set_locale(Locale::EnUs);
+}
+
+#[test]
+fn sound_and_gameplay_show_no_pane_and_no_hidden_note_at_every_size() {
+    for (width, height) in [(100, 30), (130, 40), (200, 60)] {
+        for tab in [Tab::Sound, Tab::Gameplay] {
+            let mut h = open_settings();
+            h.resize(width, height);
+            switch_to_tab(&mut h, tab);
+            assert!(
+                h.pane_cells().is_empty(),
+                "{tab:?} {width}x{height} drew a pane"
+            );
+            assert!(
+                !h.text().contains(&*t("settings.pane.hidden")),
+                "{tab:?} {width}x{height} drew a hidden note"
+            );
+            let last = tab.fields().last().expect("non-empty tab");
+            assert!(
+                h.text().contains(&*t(last.label_key())),
+                "{tab:?} {width}x{height} last row hidden"
+            );
+            let lines = h.lines();
+            let focused = lines
+                .iter()
+                .find(|line| line.trim_start().starts_with("► "))
+                .expect("focused row");
+            let margin = focused.chars().take_while(|ch| *ch == ' ').count();
+            assert!(margin > 0, "{tab:?} {width}x{height} list is not centered");
+        }
+    }
 }
 
 #[test]
@@ -173,10 +211,10 @@ fn a_narrow_low_window_keeps_the_long_list_and_says_the_preview_is_hidden() {
         let mut screen = SettingsScreen::new();
         screen.handle(
             &ratatui::crossterm::event::KeyEvent::new(
-                KeyCode::BackTab,
+                KeyCode::Tab,
                 ratatui::crossterm::event::KeyModifiers::NONE,
             ),
-            Some(Action::FocusPrevious),
+            Some(Action::FocusNext),
             &ctx,
         );
         let mut terminal =
@@ -197,7 +235,7 @@ fn a_narrow_low_window_keeps_the_long_list_and_says_the_preview_is_hidden() {
 }
 
 #[test]
-fn a_narrow_high_window_from_100_by_52_shows_the_preview_on_every_tab() {
+fn a_narrow_high_window_from_100_by_52_shows_the_preview_on_the_look_tabs_only() {
     for locale in Locale::offered() {
         set_locale(locale);
         for tab in Tab::ALL {
@@ -213,17 +251,23 @@ fn a_narrow_high_window_from_100_by_52_shows_the_preview_on_every_tab() {
             let last_row = lines
                 .iter()
                 .rposition(|line| line.contains(&*t(last_field.label_key())));
-            assert!(title.is_some() && last_row.is_some(), "{locale:?} {tab:?}");
-            if tab == Tab::Gameplay {
-                assert!(title > last_row, "{locale:?} {tab:?}");
-            }
+            assert!(last_row.is_some(), "{locale:?} {tab:?}");
             let text = lines.join("\n");
-            assert!(
-                !text.contains(&*t("settings.pane.hidden")),
-                "{locale:?} {tab:?}"
-            );
-            for key in LABELS {
-                assert!(text.contains(&*t(key)), "{locale:?} {tab:?} {key}");
+            if tab.has_preview() {
+                assert!(title.is_some(), "{locale:?} {tab:?}");
+                assert!(
+                    !text.contains(&*t("settings.pane.hidden")),
+                    "{locale:?} {tab:?}"
+                );
+                for key in LABELS {
+                    assert!(text.contains(&*t(key)), "{locale:?} {tab:?} {key}");
+                }
+            } else {
+                assert!(title.is_none(), "{locale:?} {tab:?}");
+                assert!(
+                    !text.contains(&*t("settings.pane.hidden")),
+                    "{locale:?} {tab:?}"
+                );
             }
         }
     }

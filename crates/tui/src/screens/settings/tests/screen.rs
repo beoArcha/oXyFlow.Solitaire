@@ -133,7 +133,7 @@ fn a_click_changes_the_clicked_row_forward() {
 fn every_row_changes_by_mouse() {
     let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
     let ctx = fixture.ctx(AudioStatus::Ready);
-    for tab in [Tab::AudioVisual, Tab::Sound, Tab::Gameplay] {
+    for tab in [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay] {
         for field in tab.fields().iter().copied().filter(|field| {
             !super::is_console_font_row(*field) && !field.is_action() && !field.is_slider()
         }) {
@@ -189,7 +189,7 @@ fn sound_rows_do_nothing_without_audio() {
     switch_screen_tab(&mut screen, &ctx, Tab::Gameplay);
     assert_eq!(
         act(&mut screen, &ctx, Action::Select),
-        Effect::Apply(changed(Field::Language, &fixture.settings, Step::Next))
+        Effect::Apply(changed(Field::GuidePanel, &fixture.settings, Step::Next))
     );
 }
 
@@ -253,7 +253,7 @@ fn every_row_is_drawn_in_both_locales() {
     let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
     let ctx = fixture.ctx(AudioStatus::Ready);
     let mut seen = Vec::new();
-    for tab in [Tab::AudioVisual, Tab::Sound, Tab::Gameplay] {
+    for tab in [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay] {
         let mut screen = SettingsScreen::new();
         switch_screen_tab(&mut screen, &ctx, tab);
         let lines = render(&mut screen, &ctx);

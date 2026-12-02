@@ -1,100 +1,255 @@
-//! Scroll bar tests for the Settings list (O-127): visibility when scrolling vs fitting, thumb
-//! movement on keys and wheel, track-click paging and thumb dragging in Unicode and ASCII, title
-//! position retention, and no clipped row text or pane overlap across locales and interface sizes.
+//! Scroll bar tests for the Settings list (O-127, O-143): visibility when scrolling vs fitting,
+//! thumb movement on keys and wheel, track-click paging and thumb dragging in Unicode and ASCII,
+//! and no clipped row text or pane overlap across locales and interface sizes.
+//!
+//! With five tabs no list scrolls at the smallest window (100 x 30), so the scrolling cases draw
+//! the settings screen directly in a short window, bypassing the too-small notice of the app.
 
-use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use std::time::Instant;
 
-use super::super::options::Field;
-use super::super::tabs::Tab;
-use super::{open_settings, switch_to_tab};
-use crate::app::Screen;
-use crate::i18n::{Locale, set_locale, t};
-use crate::input::Input;
-use crate::layout::InterfaceSize;
-use crate::settings::Settings;
-use crate::test_support::{
-    BarFrame, Harness, PLAIN, TRUE_COLOR, bar_column, bar_x, open_screen, wheel,
+use ratatui::Terminal;
+use ratatui::backend::TestBackend;
+use ratatui::crossterm::event::{
+    KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
 
-fn open_with(
-    settings: Settings,
-    caps: crate::caps::TerminalCaps,
-    width: u16,
-    height: u16,
-) -> Harness {
-    open_screen(settings, caps, width, height, Screen::Settings)
+use super::super::tabs::Tab;
+use super::{open_settings, switch_to_tab};
+use crate::action::Action;
+use crate::app::FontFacts;
+use crate::audio::{AudioStatus, StyleInfo};
+use crate::caps::{ColorDepth, TerminalCaps};
+use crate::glyphs::Glyphs;
+use crate::i18n::{Locale, set_locale, t};
+use crate::layout::InterfaceSize;
+use crate::screens::ViewCtx;
+use crate::screens::settings::SettingsScreen;
+use crate::settings::Settings;
+use crate::test_support::{
+    BarFrame, PLAIN, TRUE_COLOR, bar_column_in, bar_x_in, lines_without_pane, sound_styles,
+};
+use crate::theme::Theme;
+
+const SHORT_HEIGHT: u16 = 16;
+const SCROLL_HEIGHT: u16 = 22;
+
+fn bar_x(lines: &[String], glyphs: (char, char)) -> Option<u16> {
+    bar_x_in(lines, glyphs, BarFrame::WithoutPane)
 }
 
-fn focused_label(h: &mut Harness) -> String {
-    h.lines_without_pane()
-        .into_iter()
+fn bar_column(lines: &[String], glyphs: (char, char)) -> Vec<(u16, char)> {
+    bar_column_in(lines, glyphs, BarFrame::WithoutPane)
+}
+
+fn focused_label(lines: &[String]) -> String {
+    lines
+        .iter()
         .find(|line| {
             let trimmed = line.trim_start();
             trimmed.starts_with('►') || trimmed.starts_with('>')
         })
+        .cloned()
         .unwrap_or_default()
+}
+
+/// A settings screen drawn on its own short terminal, with no app chrome or too-small notice.
+struct ScrollScreen {
+    terminal: Terminal<TestBackend>,
+    screen: SettingsScreen,
+    theme: Theme,
+    glyphs: Glyphs,
+    settings: Settings,
+    caps: TerminalCaps,
+    sounds: Vec<StyleInfo>,
+}
+
+impl ScrollScreen {
+    fn new(settings: Settings, caps: TerminalCaps, width: u16, height: u16, tab: Tab) -> Self {
+        let glyphs = Glyphs::new(settings.glyph_mode);
+        let theme = Theme::new(settings.theme, ColorDepth::TrueColor);
+        let mut view = Self {
+            terminal: Terminal::new(TestBackend::new(width, height))
+                .unwrap_or_else(|never| match never {}),
+            screen: SettingsScreen::new(),
+            theme,
+            glyphs,
+            settings,
+            caps,
+            sounds: sound_styles(),
+        };
+        for _ in 0..tab.index() {
+            view.act(Action::FocusNext);
+        }
+        view
+    }
+
+    fn with_ctx<R>(
+        &mut self,
+        f: impl FnOnce(&mut Terminal<TestBackend>, &mut SettingsScreen, &ViewCtx<'_>) -> R,
+    ) -> R {
+        let Self {
+            terminal,
+            screen,
+            theme,
+            glyphs,
+            settings,
+            caps,
+            sounds,
+        } = self;
+        let ctx = ViewCtx {
+            theme: &*theme,
+            glyphs: &*glyphs,
+            settings: &*settings,
+            caps: &*caps,
+            audio_status: AudioStatus::Ready,
+            sound_styles: sounds.as_slice(),
+            saved: None,
+            pointer: None,
+            now: Instant::now(),
+            font: FontFacts::default(),
+        };
+        f(terminal, screen, &ctx)
+    }
+
+    fn draw(&mut self) {
+        self.with_ctx(|terminal, screen, ctx| {
+            terminal
+                .draw(|frame| screen.draw(frame, frame.area(), ctx))
+                .unwrap_or_else(|never| match never {});
+        });
+    }
+
+    fn lines(&mut self) -> Vec<String> {
+        self.draw();
+        let buffer = self.terminal.backend().buffer();
+        (0..buffer.area.height)
+            .map(|y| {
+                (0..buffer.area.width)
+                    .map(|x| buffer[(x, y)].symbol())
+                    .collect()
+            })
+            .collect()
+    }
+
+    fn lines_without_pane(&mut self) -> Vec<String> {
+        self.draw();
+        lines_without_pane(self.terminal.backend().buffer(), &self.theme)
+    }
+
+    fn text(&mut self) -> String {
+        self.lines().join("\n")
+    }
+
+    fn act(&mut self, action: Action) {
+        self.with_ctx(|_, screen, ctx| {
+            let key = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
+            let _ = screen.handle(&key, Some(action), ctx);
+        });
+    }
+
+    fn mouse(&mut self, event: MouseEvent) {
+        self.with_ctx(|_, screen, ctx| {
+            let _ = screen.handle_mouse(&event, ctx);
+        });
+    }
+
+    fn press_down(&mut self) {
+        self.act(Action::Down);
+    }
+
+    fn wheel(&mut self, kind: MouseEventKind) {
+        self.mouse(MouseEvent {
+            kind,
+            column: 20,
+            row: 10,
+            modifiers: KeyModifiers::NONE,
+        });
+    }
+
+    fn click(&mut self, column: u16, row: u16) {
+        self.mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column,
+            row,
+            modifiers: KeyModifiers::NONE,
+        });
+    }
 }
 
 #[test]
 fn scrollbar_appears_only_when_active_tab_scrolls() {
     let mut h = open_settings();
     h.resize(100, 30);
-    assert!(bar_column(&mut h, ('█', '░'), BarFrame::WithoutPane).is_empty());
+    assert!(bar_column(&h.lines_without_pane(), ('█', '░')).is_empty());
 
-    switch_to_tab(&mut h, Tab::Gameplay);
-    assert!(bar_column(&mut h, ('█', '░'), BarFrame::WithoutPane).is_empty());
+    switch_to_tab(&mut h, Tab::Sound);
+    assert!(bar_column(&h.lines_without_pane(), ('█', '░')).is_empty());
 
-    switch_to_tab(&mut h, Tab::AudioVisual);
-    assert_eq!(
-        bar_column(&mut h, ('█', '░'), BarFrame::WithoutPane).len(),
-        20
+    let mut short = ScrollScreen::new(
+        Settings::default(),
+        TRUE_COLOR,
+        100,
+        SHORT_HEIGHT,
+        Tab::Sound,
     );
-    assert!(h.text().contains("(row 1 of 23)"));
+    assert_eq!(
+        bar_column(&short.lines_without_pane(), ('█', '░')).len(),
+        usize::from(SHORT_HEIGHT.saturating_sub(10))
+    );
+    assert!(short.text().contains("(row 1 of 19)"));
 
-    h.resize(100, 40);
-    assert!(bar_column(&mut h, ('█', '░'), BarFrame::WithoutPane).is_empty());
+    let mut tall = ScrollScreen::new(Settings::default(), TRUE_COLOR, 100, 40, Tab::Sound);
+    assert!(bar_column(&tall.lines_without_pane(), ('█', '░')).is_empty());
 }
 
 #[test]
 fn thumb_moves_with_keys_and_wheel_and_keeps_row_title() {
-    let mut h = open_settings();
-    h.resize(100, 30);
-    switch_to_tab(&mut h, Tab::AudioVisual);
-
-    let top = bar_column(&mut h, ('█', '░'), BarFrame::WithoutPane);
+    let mut h = ScrollScreen::new(
+        Settings::default(),
+        TRUE_COLOR,
+        100,
+        SHORT_HEIGHT,
+        Tab::Sound,
+    );
+    let top = bar_column(&h.lines_without_pane(), ('█', '░'));
     assert_eq!(top.first().map(|(_, ch)| *ch), Some('█'));
-    assert!(h.text().contains("(row 1 of 23)"));
+    assert!(h.text().contains("(row 1 of 19)"));
 
-    for _ in 0..22 {
-        h.press(KeyCode::Down);
+    for _ in 0..18 {
+        h.press_down();
     }
-    let bottom = bar_column(&mut h, ('█', '░'), BarFrame::WithoutPane);
+    let bottom = bar_column(&h.lines_without_pane(), ('█', '░'));
     assert_ne!(bottom, top);
     assert_eq!(bottom.last().map(|(_, ch)| *ch), Some('█'));
-    assert!(h.text().contains("(row 23 of 23)"));
+    assert!(h.text().contains("(row 19 of 19)"));
 
-    for _ in 0..22 {
-        wheel(&mut h, MouseEventKind::ScrollUp, 20, 10);
+    for _ in 0..18 {
+        h.wheel(MouseEventKind::ScrollUp);
     }
-    assert_eq!(bar_column(&mut h, ('█', '░'), BarFrame::WithoutPane), top);
-    assert!(h.text().contains("(row 1 of 23)"));
+    assert_eq!(bar_column(&h.lines_without_pane(), ('█', '░')), top);
+    assert!(h.text().contains("(row 1 of 19)"));
 }
 
 #[test]
 fn track_click_pages_and_thumb_drag_scrolls_in_unicode_and_ascii() {
     for (caps, thumb, groove) in [(TRUE_COLOR, '█', '░'), (PLAIN, '#', ':')] {
-        let mut h = open_with(Settings::for_caps(&caps), caps, 100, 30);
-        switch_to_tab(&mut h, Tab::AudioVisual);
-        let x = bar_x(&mut h, (thumb, groove), BarFrame::WithoutPane).expect("bar drawn");
-        let first_label = t(Tab::AudioVisual.fields()[0].label_key()).into_owned();
-        let last_label = t(Tab::AudioVisual
+        let mut h = ScrollScreen::new(
+            Settings::for_caps(&caps),
+            caps,
+            100,
+            SCROLL_HEIGHT,
+            Tab::Sound,
+        );
+        let x = bar_x(&h.lines_without_pane(), (thumb, groove)).expect("bar drawn");
+        let first_label = t(Tab::Sound.fields()[0].label_key()).into_owned();
+        let last_label = t(Tab::Sound
             .fields()
             .last()
-            .expect("audio visual has fields")
+            .expect("sound has fields")
             .label_key())
         .into_owned();
 
-        let cells = bar_column(&mut h, (thumb, groove), BarFrame::WithoutPane);
+        let cells = bar_column(&h.lines_without_pane(), (thumb, groove));
         let groove_below = cells
             .iter()
             .rfind(|(_, ch)| *ch == groove)
@@ -103,10 +258,9 @@ fn track_click_pages_and_thumb_drag_scrolls_in_unicode_and_ascii() {
         h.click(x, groove_below);
         assert!(!h.text().contains(&first_label));
         assert!(h.text().contains(&last_label));
-        let focused = focused_label(&mut h);
-        assert!(!focused.is_empty());
+        assert!(!focused_label(&h.lines_without_pane()).is_empty());
 
-        let cells = bar_column(&mut h, (thumb, groove), BarFrame::WithoutPane);
+        let cells = bar_column(&h.lines_without_pane(), (thumb, groove));
         let groove_above = cells
             .iter()
             .find(|(_, ch)| *ch == groove)
@@ -115,40 +269,38 @@ fn track_click_pages_and_thumb_drag_scrolls_in_unicode_and_ascii() {
         h.click(x, groove_above);
         assert!(h.text().contains(&first_label));
 
-        let cells = bar_column(&mut h, (thumb, groove), BarFrame::WithoutPane);
+        let cells = bar_column(&h.lines_without_pane(), (thumb, groove));
         let thumb_top = cells
             .iter()
             .find(|(_, ch)| *ch == thumb)
             .map(|(r, _)| *r)
             .expect("thumb top");
         let bar_bottom = cells.last().map(|(r, _)| *r).expect("bar bottom");
-        h.send(Input::Mouse(MouseEvent {
+        h.mouse(MouseEvent {
             kind: MouseEventKind::Down(MouseButton::Left),
             column: x,
             row: thumb_top,
             modifiers: KeyModifiers::NONE,
-        }));
-        h.send(Input::Mouse(MouseEvent {
+        });
+        h.mouse(MouseEvent {
             kind: MouseEventKind::Drag(MouseButton::Left),
             column: x,
             row: bar_bottom,
             modifiers: KeyModifiers::NONE,
-        }));
-        h.send(Input::Mouse(MouseEvent {
+        });
+        h.mouse(MouseEvent {
             kind: MouseEventKind::Up(MouseButton::Left),
             column: x,
             row: bar_bottom,
             modifiers: KeyModifiers::NONE,
-        }));
+        });
         assert!(h.text().contains(&last_label));
-        let focused = focused_label(&mut h);
-        assert!(!focused.is_empty());
-        assert!(focused.contains(&*t(Field::Priority.label_key())) || h.text().contains(&focused));
+        assert!(!focused_label(&h.lines_without_pane()).is_empty());
     }
 }
 
 fn assert_rows_unclipped(locale: Locale, size: InterfaceSize, width: u16) {
-    let mut h = open_with(
+    let mut h = ScrollScreen::new(
         Settings {
             locale,
             interface_size: size,
@@ -156,12 +308,12 @@ fn assert_rows_unclipped(locale: Locale, size: InterfaceSize, width: u16) {
         },
         TRUE_COLOR,
         width,
-        30,
+        SCROLL_HEIGHT,
+        Tab::Cards,
     );
-    switch_to_tab(&mut h, Tab::AudioVisual);
-    let x = bar_x(&mut h, ('█', '░'), BarFrame::WithoutPane).expect("bar drawn");
+    let x = bar_x(&h.lines_without_pane(), ('█', '░')).expect("bar drawn");
     let gap_x = usize::from(x.saturating_sub(1));
-    for _ in 0..Tab::AudioVisual.fields().len() {
+    for _ in 0..Tab::Cards.fields().len() {
         let lines = h.lines_without_pane();
         assert!(lines.len() <= 30);
         assert!(
@@ -191,7 +343,7 @@ fn assert_rows_unclipped(locale: Locale, size: InterfaceSize, width: u16) {
                 "{locale:?} {size:?} {width}: right arrow cut in {focused_row:?}"
             );
         }
-        h.press(KeyCode::Down);
+        h.press_down();
     }
     if width == 130 {
         assert!(

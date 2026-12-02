@@ -1,4 +1,4 @@
-//! The `Window size` row: beside `Full screen` in Audio & Visual, cycles Small/Medium/Large,
+//! The `Window size` row: beside `Full screen` on Screen, cycles Small/Medium/Large,
 //! unavailable on non-resizable or unowned consoles, explains deferred resize when full screen is
 //! active, and fits at 100 x 30 in all nine locales.
 
@@ -61,7 +61,7 @@ fn owned_classic(full_screen: FullScreen) -> (Harness, Sizes) {
 
 #[test]
 fn window_size_sits_beside_full_screen_in_audio_and_visual() {
-    let av = Tab::AudioVisual.fields();
+    let av = Tab::Screen.fields();
     let full_screen = av.iter().position(|f| *f == Field::FullScreen);
     let window_size = av.iter().position(|f| *f == Field::WindowSize);
     assert!(full_screen.is_some());
@@ -87,7 +87,7 @@ fn window_size_cycles_small_medium_large_both_ways() {
 #[test]
 fn window_size_changes_by_keyboard_and_mouse_in_owned_classic_console() {
     let (mut h, sizes) = owned_classic(FullScreen::Off);
-    focus_in_tab(&mut h, Tab::AudioVisual, Field::WindowSize);
+    focus_in_tab(&mut h, Tab::Screen, Field::WindowSize);
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().window_size, WindowSize::Medium);
     assert_eq!(sizes.borrow().last().copied(), Some((195, 60)));
@@ -151,7 +151,7 @@ fn window_size_descriptions_cover_all_states_in_every_locale() {
 fn full_screen_active_explains_deferred_resize_in_settings() {
     set_locale(Locale::EnUs);
     let (mut h, _) = owned_classic(FullScreen::Auto);
-    focus_in_tab(&mut h, Tab::AudioVisual, Field::WindowSize);
+    focus_in_tab(&mut h, Tab::Screen, Field::WindowSize);
     assert!(
         h.text()
             .contains(&*t("settings.desc.window_size_full_screen")),
@@ -174,8 +174,8 @@ fn all_nine_locales_fit_window_size_choices_at_100_by_30() {
                 window_size: size,
                 ..Settings::default()
             }));
-            switch_to_tab(&mut h, Tab::AudioVisual);
-            focus_in_tab(&mut h, Tab::AudioVisual, Field::WindowSize);
+            switch_to_tab(&mut h, Tab::Screen);
+            focus_in_tab(&mut h, Tab::Screen, Field::WindowSize);
             let lines = h.lines();
             assert!(lines.len() <= 30, "{locale:?} {size:?}");
             assert!(

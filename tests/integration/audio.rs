@@ -465,7 +465,10 @@ fn app_tick_reopens_device_and_settings_reflect_every_state() {
         press(&mut app, KeyCode::Down);
     }
     press(&mut app, KeyCode::Enter);
-    press(&mut app, KeyCode::Tab);
+    for _ in 0..3 {
+        press(&mut app, KeyCode::Tab);
+    }
+    press(&mut app, KeyCode::Down);
     assert_eq!(app.settings().sound_style, "default");
 
     press(&mut app, KeyCode::Right);
