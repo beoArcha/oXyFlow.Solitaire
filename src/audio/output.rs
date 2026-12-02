@@ -29,6 +29,23 @@ pub enum OutputError {
     Start(#[source] cpal::Error),
 }
 
+/// Abstraction over a running sound output stream; tests substitute a fake stream.
+pub trait SoundOutput {
+    fn sample_rate(&self) -> u32;
+    fn is_running(&self) -> bool;
+    fn with_mixer<R>(&self, update: impl FnOnce(&mut Mixer) -> R) -> R;
+    fn replace_mixer(&self, mixer: Mixer) -> Mixer;
+    fn try_play(&self, cue: SoundCue) -> Result<(), SynthError>;
+}
+
+/// Whether `kind` leaves the stream active and does not require dropping or rebuilding it.
+pub const fn keeps_stream(kind: cpal::ErrorKind) -> bool {
+    matches!(
+        kind,
+        cpal::ErrorKind::DeviceChanged | cpal::ErrorKind::Xrun | cpal::ErrorKind::RealtimeDenied
+    )
+}
+
 /// A running output stream. Dropping it stops the sound.
 pub struct Output {
     _stream: cpal::Stream,
@@ -95,6 +112,28 @@ impl Output {
     }
 }
 
+impl SoundOutput for Output {
+    fn sample_rate(&self) -> u32 {
+        self.sample_rate()
+    }
+
+    fn is_running(&self) -> bool {
+        self.is_running()
+    }
+
+    fn with_mixer<R>(&self, update: impl FnOnce(&mut Mixer) -> R) -> R {
+        self.with_mixer(update)
+    }
+
+    fn replace_mixer(&self, mixer: Mixer) -> Mixer {
+        self.replace_mixer(mixer)
+    }
+
+    fn try_play(&self, cue: SoundCue) -> Result<(), SynthError> {
+        self.try_play(cue)
+    }
+}
+
 fn build_stream(
     device: &cpal::Device,
     config: StreamConfig,
@@ -135,6 +174,10 @@ where
 }
 
 fn report_failure(failed: &AtomicBool, error: &cpal::Error) {
+    if keeps_stream(error.kind()) {
+        tracing::debug!(kind = ?error.kind(), %error, "transient sound output notice");
+        return;
+    }
     if !failed.swap(true, Ordering::Relaxed) {
         tracing::error!(%error, "the sound output stopped; the game runs silent");
     }
@@ -156,6 +199,104 @@ where
         mixer.fill(samples);
         for (frame, sample) in frames.chunks_mut(channels).zip(samples.iter()) {
             frame.fill(T::from_sample(*sample));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::AtomicUsize;
+
+    use cpal::ErrorKind;
+    use tracing::Level;
+
+    use super::*;
+
+    const TRANSIENT_KINDS: [ErrorKind; 3] = [
+        ErrorKind::DeviceChanged,
+        ErrorKind::Xrun,
+        ErrorKind::RealtimeDenied,
+    ];
+
+    const FATAL_KINDS: [ErrorKind; 11] = [
+        ErrorKind::DeviceBusy,
+        ErrorKind::DeviceNotAvailable,
+        ErrorKind::HostUnavailable,
+        ErrorKind::InvalidInput,
+        ErrorKind::PermissionDenied,
+        ErrorKind::ResourceExhausted,
+        ErrorKind::StreamInvalidated,
+        ErrorKind::UnsupportedConfig,
+        ErrorKind::UnsupportedOperation,
+        ErrorKind::BackendError,
+        ErrorKind::Other,
+    ];
+
+    struct ErrorCounter {
+        errors: Arc<AtomicUsize>,
+    }
+
+    impl tracing::Subscriber for ErrorCounter {
+        fn enabled(&self, metadata: &tracing::Metadata<'_>) -> bool {
+            *metadata.level() <= Level::WARN
+        }
+
+        fn new_span(&self, _span: &tracing::span::Attributes<'_>) -> tracing::span::Id {
+            tracing::span::Id::from_u64(1)
+        }
+
+        fn record(&self, _span: &tracing::span::Id, _values: &tracing::span::Record<'_>) {}
+
+        fn record_follows_from(&self, _span: &tracing::span::Id, _follows: &tracing::span::Id) {}
+
+        fn event(&self, event: &tracing::Event<'_>) {
+            if *event.metadata().level() <= Level::WARN {
+                self.errors.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+
+        fn enter(&self, _span: &tracing::span::Id) {}
+
+        fn exit(&self, _span: &tracing::span::Id) {}
+    }
+
+    #[test]
+    fn transient_error_kinds_keep_the_stream_running_without_error_logs() {
+        for kind in TRANSIENT_KINDS {
+            assert!(keeps_stream(kind), "{kind:?} should keep the stream");
+            let failed = AtomicBool::new(false);
+            let errors = Arc::new(AtomicUsize::new(0));
+            let subscriber = ErrorCounter {
+                errors: Arc::clone(&errors),
+            };
+            tracing::subscriber::with_default(subscriber, || {
+                report_failure(&failed, &cpal::Error::from(kind));
+            });
+            assert!(!failed.load(Ordering::Relaxed), "{kind:?} ended output");
+            assert_eq!(errors.load(Ordering::Relaxed), 0, "{kind:?} logged error");
+        }
+    }
+
+    #[test]
+    fn fatal_error_kinds_stop_the_stream_and_log_once_per_loss() {
+        for kind in FATAL_KINDS {
+            assert!(!keeps_stream(kind), "{kind:?} should stop the stream");
+            let failed = AtomicBool::new(false);
+            let errors = Arc::new(AtomicUsize::new(0));
+            let subscriber = ErrorCounter {
+                errors: Arc::clone(&errors),
+            };
+            tracing::subscriber::with_default(subscriber, || {
+                let error = cpal::Error::from(kind);
+                report_failure(&failed, &error);
+                report_failure(&failed, &error);
+            });
+            assert!(failed.load(Ordering::Relaxed), "{kind:?} kept output");
+            assert_eq!(
+                errors.load(Ordering::Relaxed),
+                1,
+                "{kind:?} should log once"
+            );
         }
     }
 }

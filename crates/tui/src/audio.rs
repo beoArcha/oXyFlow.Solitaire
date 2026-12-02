@@ -5,6 +5,8 @@ pub use options::{
     AudioOptions, AudioSettings, ChannelSettings, MusicGenre, MusicGenres, MusicPlace,
 };
 
+use std::time::Instant;
+
 use crate::celebration::CelebrationId;
 
 /// A semantic sound event. Cues duplicate visible feedback and never replace it.
@@ -96,6 +98,8 @@ pub trait Audio {
     fn stop(&mut self, channel: AudioChannel);
     /// Updates whether the player is currently in a game.
     fn set_in_game(&mut self, _in_game: bool) {}
+    /// Checks the output device and reopens it when needed; called on ticks with the current clock.
+    fn tick(&mut self, _now: Instant) {}
 }
 
 /// Silent audio that reports the reason it is silent. Used when sound is unavailable or disabled at
@@ -143,6 +147,7 @@ mod tests {
         audio.stop(AudioChannel::Music);
         audio.set_in_game(true);
         audio.set_in_game(false);
+        audio.tick(Instant::now());
         assert_eq!(audio.status(), AudioStatus::NotBuilt);
         assert!(!audio.available());
     }

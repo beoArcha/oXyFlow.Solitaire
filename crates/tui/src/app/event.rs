@@ -44,7 +44,10 @@ impl App {
                 self.board.resize(width, height);
                 Effect::None
             }
-            Input::Tick => Effect::None,
+            Input::Tick => {
+                self.audio.tick(now);
+                Effect::None
+            }
         };
         self.apply(effect);
         self.poll_solver();
