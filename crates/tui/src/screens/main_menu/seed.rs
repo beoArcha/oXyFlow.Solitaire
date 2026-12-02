@@ -97,6 +97,15 @@ impl SeedField {
         self.stop() == Stop::Field
     }
 
+    /// The stop with the focus: the field is row 0, Continue row 1 and Back row 2.
+    pub(super) fn focus_row(&self) -> usize {
+        match self.stop() {
+            Stop::Field => 0,
+            Stop::Button(Button::Continue) => 1,
+            Stop::Button(Button::Back) => 2,
+        }
+    }
+
     #[cfg(feature = "dev")]
     pub(super) fn dev_focus(&self) -> (&'static str, Option<&'static str>) {
         let target = match self.stop() {

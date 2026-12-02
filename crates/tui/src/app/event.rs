@@ -5,6 +5,7 @@ use std::time::Instant;
 use ratatui::crossterm::event::{KeyEvent, KeyEventKind, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
+use super::menu_cues::activates;
 use super::{App, Modal, Screen};
 use crate::action::Action;
 use crate::input::{Input, action_for_key, is_text_key, primary_key_event};
@@ -30,6 +31,7 @@ impl App {
     /// Handles one input event. `now` drives the clock; the application never reads the time.
     pub fn handle(&mut self, input: Input, now: Instant) {
         self.now = now;
+        let menu_before = self.menu_before(&input);
         let effect = match input {
             Input::Key(key) => {
                 self.pointer = None;
@@ -49,7 +51,11 @@ impl App {
                 Effect::None
             }
         };
+        let activated = activates(&effect);
         self.apply(effect);
+        if let Some(before) = menu_before {
+            self.play_menu_cue(&before, activated);
+        }
         self.poll_solver();
         let effect = self.advance_finish();
         self.apply(effect);
@@ -134,7 +140,7 @@ impl App {
     }
 
     /// Whether `key` is typed text for the active screen, so that it is not a global shortcut.
-    fn types_text(&self, key: &KeyEvent) -> bool {
+    pub(super) fn types_text(&self, key: &KeyEvent) -> bool {
         self.captures_text() && is_text_key(key)
     }
 
