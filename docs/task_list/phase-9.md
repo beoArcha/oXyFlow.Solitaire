@@ -5,6 +5,7 @@ Goal: the final round before the plan ends. A UI/UX test plan with keyboard and 
 Exit criteria:
 
 - the U-03 table is filled in by the user, and every finding is fixed or listed as a known limitation in the player FAQ;
+- the third and fourth sets of music, P9-08 to P9-15, are DONE (decision T-55);
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
@@ -142,6 +143,85 @@ Micro cards in this phase (micro.md): M-28 and M-29 (E2E scenarios, DRAFT until 
   token, including the card faces, the aura, the 16-color fallback and the four-colour deck.
 - **Acceptance:** both themes selectable and remembered; the contrast tests pass for them; renders of the board in both
   themes; both locales.
+
+## Music: the third and fourth sets
+
+One PR per piece. The rules, the structure and the acceptance are in `phase-7.md`, section "Every piece"; the format is in
+`docs/tech/mst.md` (P7-38).
+
+### P9-08 — Jazz piece 3
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-02.
+- **Depends on:** P8-09 to P8-12
+- **Files:** `assets/audio/music/jazz_3.mst`, `assets/audio/music/jazz_3.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `jazz`; a title of its own; clearly different from the earlier jazz pieces.
+- **Acceptance:** as "Every piece" in `phase-7.md`.
+
+### P9-09 — Pop piece 3
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-02.
+- **Depends on:** P8-09 to P8-12
+- **Files:** `assets/audio/music/pop_3.mst`, `assets/audio/music/pop_3.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `pop`; a title of its own; clearly different from the earlier pop pieces.
+- **Acceptance:** as "Every piece" in `phase-7.md`.
+
+### P9-10 — Electro piece 3
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-02.
+- **Depends on:** P8-09 to P8-12
+- **Files:** `assets/audio/music/electro_3.mst`, `assets/audio/music/electro_3.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `electro`; a title of its own; clearly different from the earlier electro pieces.
+- **Acceptance:** as "Every piece" in `phase-7.md`.
+
+### P9-11 — Calm piece 3
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-02.
+- **Depends on:** P8-09 to P8-12
+- **Files:** `assets/audio/music/calm_3.mst`, `assets/audio/music/calm_3.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `calm`; a title of its own; clearly different from the earlier calm pieces.
+- **Acceptance:** as "Every piece" in `phase-7.md`.
+
+### P9-12 — Jazz piece 4
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-02.
+- **Depends on:** P8-09 to P8-12
+- **Files:** `assets/audio/music/jazz_4.mst`, `assets/audio/music/jazz_4.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `jazz`; a title of its own; clearly different from the earlier jazz pieces.
+- **Acceptance:** as "Every piece" in `phase-7.md`.
+
+### P9-13 — Pop piece 4
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-02.
+- **Depends on:** P8-09 to P8-12
+- **Files:** `assets/audio/music/pop_4.mst`, `assets/audio/music/pop_4.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `pop`; a title of its own; clearly different from the earlier pop pieces.
+- **Acceptance:** as "Every piece" in `phase-7.md`.
+
+### P9-14 — Electro piece 4
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-02.
+- **Depends on:** P8-09 to P8-12
+- **Files:** `assets/audio/music/electro_4.mst`, `assets/audio/music/electro_4.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `electro`; a title of its own; clearly different from the earlier electro pieces.
+- **Acceptance:** as "Every piece" in `phase-7.md`.
+
+### P9-15 — Calm piece 4
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-02.
+- **Depends on:** P8-09 to P8-12
+- **Files:** `assets/audio/music/calm_4.mst`, `assets/audio/music/calm_4.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `calm`; a title of its own; clearly different from the earlier calm pieces.
+- **Acceptance:** as "Every piece" in `phase-7.md`.
+
+## Polish, review and release
 
 ### P8-01 — Fixes and visual polish
 

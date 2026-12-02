@@ -603,20 +603,27 @@ colour and motion are never the only carrier of information.
 Terms used by every card:
 
 - **Sound style** stays what it is today (`assets/audio/<style>/style.toml`): the timbres and the cue files. A **music
-  genre** is a new, separate axis: jazz, pop, electro, calm, retro. "Music style" is not used anywhere.
+  genre** is a separate axis: jazz, pop, electro, calm (retro goes with P7-44). "Music style" is not used anywhere.
 - **Channels:** a **master** level and five channels, each with its own on/off switch and level: **music**, **game
   effects** (card and board cues), **win effects**, **menu effects** (menu and Settings navigation). Decision **T-54**
   (assigned to P7-14) records this model.
-- **Celebration:** one of seven win variants, fireworks 1-3, drum roll 1-2, trumpets 1-2; one id ties the animation and
-  its own win sound.
-- The sound is chiptune by design (T-17 stays: no SoundFont); P7-15 adds a noise source for drums and crackle.
+- **Celebration:** one of four win variants, drum roll 1-2 and trumpets 1-2 (P7-20 shipped seven; P7-44 reduces them);
+  one id ties the animation and its own win piece. Fireworks, seen and heard, belong to every win.
+- The sound is chiptune by design (T-17 stays: no SoundFont); P7-15 added a noise source for drums and crackle.
 
-Order of work:
+**Revised 2026-12-02 (owner, decision T-55).** Scores become `.mst` text with a manifest, instruments become roles that
+every sound style defines, and the sound code moves to three crates. The design, the findings behind it and the role table
+are in `docs/tech/sound.md`; read it with every card from P7-35 on. Dropped: P7-22, P7-26, P7-28, P7-30, P7-32, P7-33 and
+P7-34.
 
-1. Engine: P7-14 (channels) → P7-17 (catalog and playlist); P7-15 (noise) and P7-16 (score compiler) at any time.
-2. Settings: P7-18 after P7-14 and P7-17. Menu sounds: P7-19 after P7-14 and P7-16.
-3. Win: P7-20 after P7-14 → P7-21 after P7-20 and P7-18 → P7-22 (sounds) and P7-23, P7-24 (animations).
-4. Music pieces P7-25 to P7-34 after P7-16 and P7-17, one PR per piece, in any order.
+Order of work, at most three cards at once:
+
+1. Done: P7-14 to P7-18 and P7-20.
+2. P7-35 (a bug fix) and P7-36, then P7-37 and P7-38.
+3. P7-39 → P7-40 → P7-41 → P7-42, then P7-43 and P7-45.
+4. P7-44, and the pilots P7-25 and P7-47. **Stop: the owner listens.**
+5. The other seven pieces, alongside P7-21 and then P7-19 (they share app files).
+6. P7-23 → P7-24, and P7-51 after all nine pieces.
 
 ### P7-14 — Audio channels: master plus music, game, win and menu effects
 
@@ -726,20 +733,18 @@ Order of work:
 - **Acceptance:** tests for every row by keyboard and by mouse, the 5% steps and the bounds, typed values 0, 100, out of
   range and non-numeric, persistence after restart, and that every offered locale fits at 100 × 30.
 
-### P7-19 — Menu sounds: five new cues per sound style
+### P7-19 — Menu sounds: emit the existing cues, add five per sound style
 
-- **Owner:** Small
-- **Priority:** P3. Owner request 2026-12-01.
-- **Depends on:** P7-14, P7-16
-- **Files:** `assets/audio/{default,retro}/scores/*.txt` and `*.mid` (the new cues), `assets/audio/{default,retro}/
-  style.toml`, `crates/tui/src/audio.rs` (`SoundCue`), the screens that emit them (`crates/tui/src/screens/**`,
-  `crates/tui/src/widgets/overlay/**`), `src/audio/bank.rs`, `assets/audio/README.md`, tests
-- **Scope:** five new menu cues, all on the menu channel: **open** (a menu, a modal or a tab), **back** (close, Esc),
-  **toggle** (a switch changes), **step** (a slider or a value changes), **unavailable** (an inert row or a disabled
-  action). One original short score per cue and per sound style: 10 new MIDI files. Soft and short (under 0.3 s), never
-  louder than `menu_select`.
-- **Acceptance:** both styles map all twelve menu and game cues and load; tests that each new cue is emitted by its
-  action and plays on the menu channel only; every cue has a visible counterpart (sound is never the only feedback).
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-01, revised 2026-12-02.
+- **Depends on:** P7-44
+- **Files:** `assets/audio/default/*`, `assets/audio/retro/*`, `assets/audio/manifest.toml`, `crates/tui/src/audio.rs`, `crates/tui/src/app/**`, `crates/tui/src/screens/**`, `crates/tui/src/widgets/overlay/**`, `src/audio/**`
+- **Scope:** first emit `MenuMove` and `MenuSelect`, which no screen emits today. Then five new cues as `.mst`, all with the
+  tag `interface`: **open** (a menu, a modal or a tab), **back** (close, Esc), **toggle** (a switch changes), **step** (a
+  slider or a value changes; it plays on the channel being adjusted, so the new level is heard), **unavailable** (an inert
+  row or a disabled action). One short score per cue and per style, under 0.3 s, never louder than `menu_select`.
+- **Acceptance:** both styles define every cue; tests that each cue is emitted by its action and plays on its channel only;
+  every cue has a visible counterpart (sound is never the only feedback).
 
 ### P7-20 — Win celebrations: seven ids and a random choice
 
@@ -764,14 +769,13 @@ Order of work:
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-01.
-- **Depends on:** P7-20, P7-18 (the slider widget)
-- **Files:** `crates/tui/src/celebration/**`, `crates/tui/src/app/**`, `crates/tui/src/widgets/overlay/**`,
-  `crates/tui/src/input/table.rs`, `crates/tui/src/action.rs`, `locales/*/{common,help}.toml`, tests
+- **Depends on:** P7-44
+- **Files:** `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/app/**`, `crates/tui/src/widgets/overlay/**`, `crates/tui/src/input/table.rs`, `crates/tui/src/action.rs`, `locales/*/common.toml`, `locales/*/help.toml`
 - **Scope:**
-  - The celebration plays as short text frames on the existing 200 ms tick with the injected clock, then the win
-    dialog shows its buttons as today. The "You won" text stays visible throughout. **Skip** (a button and Esc) ends
-    the animation and stops the win sound.
-  - **Reduced motion** or animation off: the final static frame at once; the sound follows only its own switches.
+  - The celebration plays as short text frames on the existing 200 ms tick with the injected clock, for at most 4 s, then
+    stands still. The "You won" text and the buttons are there from the first frame; nothing waits for the win piece.
+    **Skip** (a button and Esc) ends the animation and stops the win sound; closing the dialog stops it too.
+  - **Reduced motion:** the final static frame at once; the sound follows only its own switches.
   - **Win-sound controls on the win screen**, each a button with a key shown in the help and the footer:
     - mute the win sound **now** (this game only, the setting is unchanged);
     - mute it **always** (turns the win channel off in Settings), and **on** again (the same key toggles back);
@@ -783,60 +787,225 @@ Order of work:
   reduced motion; every win-sound control by key and by mouse and its effect on the mixer and on Settings; core
   untouched; every offered locale fits at 100 × 30.
 
-### P7-22 — Win sounds: seven original pieces
+### P7-23 — Win animation: fireworks on every win
 
 - **Owner:** Small
-- **Priority:** P2. Owner request 2026-12-01.
-- **Depends on:** P7-20, P7-15, P7-16
-- **Files:** `assets/audio/win/scores/*.txt`, `assets/audio/win/*.mid`, `assets/audio/README.md`
-- **Scope:** one original score per celebration id, written for solitaire players: conventional and expected, no
-  surprise; fireworks with crackle and rising whistles, drum rolls ending in a cymbal-like hit, trumpet fanfares.
-  - **Shape:** starts quietly, louder in the middle, ends quietly (P7-16 dynamics), so there is time to mute it.
-  - **Not loud or shrill:** no sustained notes above C6, peak level at or below today's `win.mid`.
-  - Length 3-6 s each.
-- **Acceptance:** all seven compile and load with both sound styles; a test checks the length and that the first and the
-  last 0.5 s are quieter than the middle (rendered RMS); the README records that every piece is original.
-
-### P7-23 — Win animations: fireworks, three variants
-
-- **Owner:** Small
-- **Priority:** P3. Owner request 2026-12-01.
+- **Priority:** P3. Owner request 2026-12-01, revised 2026-12-02.
 - **Depends on:** P7-21
-- **Files:** `crates/tui/src/celebration/fireworks.rs` (new) and its tests, `locales/*/common.toml` (captions)
-- **Scope:** three visibly different frame sequences (for example a single burst, a volley, a fountain) in Unicode and
-  in ASCII, colours only through theme tokens, each with a final static frame for reduced motion.
-- **Acceptance:** deterministic snapshot tests at 100 × 30 and in the low-vision mode; the shape is readable without
-  colour.
+- **Files:** `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `locales/*/common.toml`
+- **Scope:** firework frames shown with each of the four celebrations, in Unicode and in ASCII, colours only through theme
+  tokens, with a final static frame for reduced motion.
+- **Acceptance:** deterministic snapshot tests at 100 × 30 and in the low-vision mode; readable without colour.
 
 ### P7-24 — Win animations: drum roll and trumpets, two variants each
 
 - **Owner:** Small
-- **Priority:** P3. Owner request 2026-12-01.
-- **Depends on:** P7-21
-- **Files:** `crates/tui/src/celebration/{drums,trumpets}.rs` (new) and their tests, `locales/*/common.toml`
-- **Scope and acceptance:** as P7-23, two variants of each family.
+- **Priority:** P3. Owner request 2026-12-01, revised 2026-12-02.
+- **Depends on:** P7-23 (same registry file)
+- **Files:** `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `locales/*/common.toml`
+- **Scope and acceptance:** opening frames for each of the four ids, before the fireworks; otherwise as P7-23.
 
-### P7-25 to P7-34 — Music pieces, one PR each
+### P7-35 — Sound output: survive device changes and small glitches
 
-- **Owner:** Small (each)
-- **Priority:** P3. Owner request 2026-12-01.
-- **Depends on:** P7-16, P7-17
-- **Files (each):** `assets/audio/music/scores/<id>.txt`, `assets/audio/music/<id>.mid`, `assets/audio/music.toml` (one
-  entry), `assets/audio/README.md` (one line)
-- **Scope (each):** one original piece, 45-90 s, made to loop without a click, in its genre, played through the
-  selected sound style; no recreation or quotation of an existing song. Calm and retro are new genres: their pieces are
-  new, next to the two old loops.
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** —
+- **Files:** `src/audio/output.rs`, `src/audio/mod.rs`, `crates/tui/src/audio.rs`, `crates/tui/src/app/event.rs`, `tests/integration/audio.rs`, `docs/tech/architecture.md`
+- **Scope:** `DeviceChanged`, `Xrun` and `RealtimeDenied` do not end the output. Any other error drops the stream. A new `Audio::tick` (default empty), called on `Input::Tick`, reopens the device at most every 2 s with the last settings.
+- **Acceptance:** tests of the error classification, and of reopening and throttling with a fake opener. A manual device switch on Windows is described in the PR.
 
-  | Card | Piece | Card | Piece |
-  |---|---|---|---|
-  | P7-25 | `jazz_1` | P7-30 | `electro_2` |
-  | P7-26 | `jazz_2` | P7-31 | `calm_1` |
-  | P7-27 | `pop_1` | P7-32 | `calm_2` |
-  | P7-28 | `pop_2` | P7-33 | `retro_1` |
-  | P7-29 | `electro_1` | P7-34 | `retro_2` |
+### P7-36 — Crate `oxysol-music`: sequence and synthesizer leave `src/`
 
-- **Acceptance (each):** the piece compiles, loads from the catalog in both sound styles and loops; the binary-size
-  change is stated in the PR; the README line says it is original.
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** —
+- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/music/**`, `src/audio/**`, `xtask/src/affected.rs`, `tests/architecture/main.rs`, `AGENTS.md`, `docs/tech/architecture.md`, `docs/tech/workflow.md`
+- **Scope:** a pure move, plus the `Role` and `Hit` enums with names and GM numbers. Also the dev `opt-level`, and narrower `assets/audio/` selection.
+- **Acceptance:** the moved tests pass unchanged; architecture tests pin the dependencies.
+
+### P7-37 — Synth for 4 to 8 parts
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-36
+- **Files:** `crates/music/src/**`, `src/audio/mixer.rs`, `src/audio/style.rs`, `assets/audio/README.md`, `docs/tech/architecture.md`
+- **Scope:** 32 voices; steal the quietest released voice, then the oldest; a 2 ms fade on every cut; band-limited saw; `sweep` and `sweep_time`; remove looping.
+- **Acceptance:** every shipped cue renders bit-identically from an idle synth. The sample step of finding 6 is at most 0.03. Saw C6 has at most −28 dB of non-harmonic energy. `fill` does not allocate.
+
+### P7-38 — Crate `oxysol-mst`: grammar, parser and MIDI compiler
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-36
+- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/mst/**`, `xtask/src/affected.rs`, `tests/architecture/main.rs`, `AGENTS.md`, `docs/tech/mst.md`, `docs/tech/architecture.md`, `docs/tech/workflow.md`
+- **Scope:** the format of `docs/tech/sound.md` without formatter and rules; the specification moves to `docs/tech/mst.md`.
+- **Acceptance:** the example compiles to the expected events. One run reports every problem with line and column. Random input never panics. Tempo limits are tested.
+
+### P7-39 — `.mst` formatter and checker rules
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-38
+- **Files:** `crates/mst/src/**`, `docs/tech/mst.md`
+- **Acceptance:** formatting is idempotent, keeps comments and never changes compiled bytes. Each rule has a passing and a failing sheet.
+
+### P7-40 — `cargo xtask mst`: fmt, build, check and the SHA-512 manifest
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-39
+- **Files:** `Cargo.toml`, `Cargo.lock`, `xtask/Cargo.toml`, `xtask/src/main.rs`, `xtask/src/error.rs`, `xtask/src/check.rs`, `xtask/src/mst/**`, `.gitattributes`, `assets/audio/manifest.toml`, `docs/tech/workflow.md`, `docs/tech/architecture.md`
+- **Scope:** `mst fmt [--check]`, `mst build`, `mst check`. `mst check` joins the static gates of every `cargo xtask check` mode. The new dependency is `sha2`, already in `Cargo.lock` at 0.10.9.
+- **Acceptance:** fixtures prove that a changed sheet, `.mid`, hash or title, and an orphan, each fail with the file named.
+
+### P7-41 — Roles in both styles; every score becomes `.mst`
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-37, P7-40
+- **Files:** `assets/audio/**`, `crates/music/src/**`, `crates/mst/src/rules.rs`, `src/audio/**`, `crates/tui/src/audio.rs`, `xtask/src/midi/**`, `xtask/src/main.rs`, `xtask/src/error.rs`, `.codacy.yml`, `docs/tech/architecture.md`
+- **Scope:** `Kit` replaces `Programs`. The 18 cues, two loops and placeholder become `.mst` next to their `.mid`. `scores/`, `xtask midi`, `SoundCue::Win` and both per-style `win` cues go, since no screen emits `Win`.
+- **Acceptance:** the PR quotes a one-off sample-by-sample comparison of all 18 cues. A permanent test pins each cue's notes and timbre. A style missing a role fails.
+
+### P7-42 — Crate `oxysol-audio`, part 1: library, tags, settings and engine
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-41
+- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/audio/**`, `xtask/src/affected.rs`, `tests/architecture/main.rs`, `AGENTS.md`, `docs/tech/architecture.md`, `docs/tech/workflow.md`
+- **Scope:** the `oxysol-audio` part of "Architecture" in `docs/tech/sound.md`, except the device. The game does not use it yet.
+- **Acceptance:** tests for tag rules and levels, playlist order by seed, and scenes. Also: a style change keeps piece and position, a win fades the music out and resumes it, or leaves it playing when that setting is off, 20 cues never cut a win, and `fill` does not allocate.
+
+### P7-43 — Crate `oxysol-audio`, part 2: device and switch-over
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-35, P7-42
+- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/audio/**`, `build.rs`, `src/audio/**`, `src/main.rs`, `tests/integration/audio.rs`, `tests/architecture/main.rs`, `assets/audio/music.toml`, `assets/audio/default/style.toml`, `assets/audio/retro/style.toml`, `docs/tech/architecture.md`
+- **Scope:** `Player` with the command queue, reopening from P7-35, and `build.rs` embedding what the manifest lists. The old mixer, bank, catalog and `[cues]` go. Check the sleep suspicion; if confirmed, pause the stream after 5 idle seconds.
+- **Acceptance:** every `SoundCue` resolves in every style; builds without `audio` still say `NotBuilt`; no mutex in the callback.
+
+### P7-44 — Sound settings: four genres, four celebrations, menu music
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-43
+- **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`, `crates/tui/src/app/celebration_tests.rs`, `src/audio/**`, `locales/*/audio.toml`, `locales/*/common.toml`, `locales/*/settings.toml`, `docs/tech/architecture.md`
+- **Scope:** remove the retro genre and the fireworks family; `CelebrationId` has 4 values. `music_place` keeps its saved values but now means "game only" or "game and main menu". Menu music covers every screen outside the board. "Win animation" goes and "Reduced motion" stays (they would do the same). New switch "Quiet music on a win", on by default: the music fades out for the win piece and returns after it.
+- **Acceptance:** old saves load, with "Quiet music on a win" on. The new switch works by keyboard and by mouse. A save that allowed only retro or only fireworks gets everything allowed. Every locale fits 100 × 30.
+
+### P7-45 — Hear and measure a sheet: `mst render`, piece tests, author guide
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-42
+- **Files:** `xtask/Cargo.toml`, `Cargo.lock`, `xtask/src/main.rs`, `xtask/src/mst/**`, `assets/audio/README.md`, `docs/tech/mst.md`, `docs/tech/workflow.md`
+- **Scope:** `mst render <file> [--style <id>]` writes a WAV under `target/audio/` and prints length, voices, peak and loudness per section. Tests render every piece in every style. The guide covers write, fmt, check, build, render.
+- **Acceptance:** tests require at most 32 voices, peak before the limiter at most 1.0, at most 4 dB between styles, and silence at the end.
+
+### Every piece: P7-25, P7-27, P7-29, P7-31, P7-46 to P7-50
+
+One PR per piece. The two pilots, P7-25 and P7-47, come first; the owner listens to both in both sound styles before the
+other seven start.
+
+- **Music structure:** intro, chorus, verse, chorus, verse, chorus, outro; 60-120 s; at least 4 instruments at once in
+  every chorus and verse.
+- **Win structure:** the solo instrument alone plays two short lines, then the rest joins for two main lines one after the
+  other (at least 4 instruments and fireworks), and the solo instrument alone closes. 8-15 s, quiet start and end.
+- **Sets:** a set is four in-game pieces, one per genre. This phase writes the first set, phase 8 the second (P8-09 to
+  P8-12) and phase 9 the third and fourth (P9-08 to P9-15).
+- **Original music**, no quotation of an existing tune. Titles are working titles until the owner accepts them.
+- **Acceptance (each):** `cargo xtask check --quick` and the piece tests pass; the PR attaches WAV files in both styles
+  and states the size change.
+
+### P7-25 — Jazz piece, the pilot
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-45
+- **Files:** `assets/audio/music/jazz_1.mst`, `assets/audio/music/jazz_1.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `jazz`; working title "Blue Tableau".
+- **Acceptance:** as "Every piece" above.
+
+### P7-27 — Pop piece
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-25 and P7-47 accepted by the owner
+- **Files:** `assets/audio/music/pop_1.mst`, `assets/audio/music/pop_1.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `pop`; working title "Open Columns".
+- **Acceptance:** as "Every piece" above.
+
+### P7-29 — Electro piece
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-25 and P7-47 accepted by the owner
+- **Files:** `assets/audio/music/electro_1.mst`, `assets/audio/music/electro_1.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `electro`; working title "Stock Pulse".
+- **Acceptance:** as "Every piece" above.
+
+### P7-31 — Calm piece
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-25 and P7-47 accepted by the owner
+- **Files:** `assets/audio/music/calm_1.mst`, `assets/audio/music/calm_1.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `in-game`, `calm`; working title "Quiet Foundation".
+- **Acceptance:** as "Every piece" above.
+
+### P7-46 — Main-menu piece
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-25 and P7-47 accepted by the owner; P7-44 to be heard in the game
+- **Files:** `assets/audio/music/menu_1.mst`, `assets/audio/music/menu_1.mid`, `assets/audio/manifest.toml`
+- **Scope:** music structure; tags `main-menu`; working title "First Deal".
+- **Acceptance:** as "Every piece" above.
+
+### P7-47 — Win piece: drum roll 1, the pilot
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-44, P7-45
+- **Files:** `assets/audio/win/drum_roll_1.mst`, `assets/audio/win/drum_roll_1.mid`, `assets/audio/manifest.toml`
+- **Scope:** win structure; solo snare roll; tag `drums`; working title "Full Table".
+- **Acceptance:** as "Every piece" above.
+
+### P7-48 — Win piece: drum roll 2
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-44; P7-25 and P7-47 accepted by the owner
+- **Files:** `assets/audio/win/drum_roll_2.mst`, `assets/audio/win/drum_roll_2.mid`, `assets/audio/manifest.toml`
+- **Scope:** win structure; solo snare roll; tag `drums`; working title "Last Card Home".
+- **Acceptance:** as "Every piece" above.
+
+### P7-49 — Win piece: trumpets 1
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-44; P7-25 and P7-47 accepted by the owner
+- **Files:** `assets/audio/win/trumpets_1.mst`, `assets/audio/win/trumpets_1.mid`, `assets/audio/manifest.toml`
+- **Scope:** win structure; solo trumpet (`brass`); tag `trumpets`; working title "Kings in Order".
+- **Acceptance:** as "Every piece" above.
+
+### P7-50 — Win piece: trumpets 2
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-44; P7-25 and P7-47 accepted by the owner
+- **Files:** `assets/audio/win/trumpets_2.mst`, `assets/audio/win/trumpets_2.mid`, `assets/audio/manifest.toml`
+- **Scope:** win structure; solo trumpet (`brass`); tag `trumpets`; working title "Royal Finish".
+- **Acceptance:** as "Every piece" above.
+
+### P7-51 — Remove the old loops and the placeholder
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** all nine pieces
+- **Files:** `assets/audio/music/default.mst`, `assets/audio/music/default.mid`, `assets/audio/music/retro.mst`, `assets/audio/music/retro.mid`, `assets/audio/win/fireworks_1.mst`, `assets/audio/win/fireworks_1.mid`, `assets/audio/manifest.toml`, `crates/mst/src/rules.rs`, `src/audio/**`, `docs/tech/architecture.md`, `docs/tech/sound.md`
+- **Acceptance:** the `LEGACY` list and the placeholder fallback no longer exist; all checks pass.
 
 ## Static analysis (Codacy, 2026-12-01)
 
