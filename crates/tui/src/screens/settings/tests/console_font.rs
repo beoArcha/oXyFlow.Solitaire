@@ -1,4 +1,4 @@
-//! The Console font row and the Symbols row that offers the oXySol font.
+//! The oXySol font row and the Symbols row that offers the oXySol font.
 
 use ratatui::crossterm::event::KeyCode;
 

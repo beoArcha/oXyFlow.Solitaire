@@ -54,14 +54,15 @@ key; it can also stay docked at the side of the screen (`d`).
 
 Settings has five tabs:
 
-- **Popular** opens first and gathers the settings changed most often: language, theme, low vision, card size, front
-  style, volume, music and auto-finish.
-- **Cards** holds everything about the cards: front and back styles, the card face, the four-color deck, the card back,
+- **Popular** opens first and gathers the settings changed most often: language, theme, low vision, card size, face
+  style, sound, music and auto-finish.
+- **Cards** holds everything about the cards: face and back styles, the face color, the four-color deck, the back color,
   card size, the table, the aura and target marks.
 - **Screen** holds everything about the window: language, low vision, theme, color vision, interface size, symbols,
-  colors, full screen and window size, the console font, the font face and size, and the process priority.
-- **Sound** holds the sound style, the overall volume, a switch and a level each for music, game, win and menu sounds,
-  the music genres, where music plays, and the win celebrations.
+  color depth, full screen and window size, the oXySol font, the font and its size, and the process priority.
+- **Sound** holds the timbre, the overall sound, a switch and a level each for music, game, win and menu effects,
+  the music genres, where it plays, and the win celebrations. The timbre changes how every effect and every piece
+  sounds; the genres choose which pieces play.
 - **Gameplay** holds the aids: the guide and moves panels, auto-finish, quick moves, the five game rules and clearing
   the history.
 
@@ -71,9 +72,9 @@ preview and center their list.
 ## Cards and table
 
 - **Seven front styles**: International, French, German, Italian, Spanish, Swiss and Hungarian, each with its own suit signs or court labels.
-- **Two back styles** (Lattice and Ornament) and back colors from the theme, Monokai or Dracula.
-- **Card face tint**: the theme's own, white, ivory, light grey or dark.
-- **Table**: the theme's color, green felt, blue, red, grey, brown or black, plain, felt or lined.
+- **Two back styles** (Lattice and Ornament) and the **back color** from the theme, Monokai or Dracula.
+- **Face color**: the theme's own, white, ivory, light gray or dark.
+- **Table color**: the theme's color, green felt, blue, red, gray, brown or black. **Table texture**: plain, felt or lined.
 - **Card size**: make the cards bigger with `]` and smaller with `[`; `0` goes back to the automatic size that fits
   the window. Long columns close up so their last card always stays fully visible, and the cards only get smaller when
   closing up is not enough.
