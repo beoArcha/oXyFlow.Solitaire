@@ -40,19 +40,19 @@ Jede Aktion funktioniert mit der Tastatur und mit der Maus. Klicke eine Karte an
 
 Die Einstellungen haben fünf Reiter:
 
-- **Beliebt** öffnet sich zuerst und sammelt die Einstellungen, die am häufigsten geändert werden: Sprache, Design, Sehhilfemodus, Kartengröße, Vorderseiten-Stil, Lautstärke, Musik und Automatisches Beenden.
-- **Karten** enthält alles über die Karten: Vorder- und Rückseiten-Stile, Kartenvorderseite, vierfarbiges Deck, Kartenrücken, Kartengröße, den Tisch, das Leuchten und Zielmarkierungen.
-- **Bildschirm** enthält alles über das Fenster: Sprache, Sehhilfemodus, Design, Farbsehen, Oberflächengröße, Symbole, Farben, Vollbild und Fenstergröße, die Konsolenschrift, Schriftart und -größe und die Prozesspriorität.
-- **Klang** enthält den Klangstil, die Gesamtlautstärke, je einen Schalter und Pegel für Musik sowie Spiel-, Gewinn- und Menüklänge, die Musikgenres, den Abspielort und die Gewinnfeiern.
+- **Beliebt** öffnet sich zuerst und sammelt die Einstellungen, die am häufigsten geändert werden: Sprache, Design, Sehhilfemodus, Kartengröße, Vorderseiten-Stil, Ton, Musik und Automatisches Beenden.
+- **Karten** enthält alles über die Karten: Vorder- und Rückseiten-Stile, Vorderseitenfarbe, vierfarbiges Deck, Rückseitenfarbe, Kartengröße, den Tisch, den Leuchtbereich und Zielmarkierungen.
+- **Bildschirm** enthält alles über das Fenster: Sprache, Sehhilfemodus, Design, Farbsehen, Oberflächengröße, Symbole, Farbtiefe, Vollbild und Fenstergröße, die oXySol-Schrift, die Schrift und ihre Größe und die Prozesspriorität.
+- **Ton** enthält die Klangfarbe, den Ton insgesamt, je einen Schalter und Pegel für Musik sowie Spiel-, Gewinn- und Menüklänge, die Musikgenres, den Abspielort und die Gewinnfeiern.
 - **Spielablauf** enthält die Hilfen: Leitfaden- und Züge-Leiste, Automatisches Beenden, schnelle Züge, die fünf Spielregeln und das Löschen des Verlaufs.
 
-Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst, auf Beliebt, Karten und Bildschirm. Klang und Spielablauf haben keine Vorschau und zentrieren ihre Liste.
+Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst, auf Beliebt, Karten und Bildschirm. Ton und Spielablauf haben keine Vorschau und zentrieren ihre Liste.
 
 ## Karten und Tisch
 
 - **Sieben Vorderseiten-Stile**: International, Französisch, Deutsch, Italienisch, Spanisch, Schweizer und Ungarisch, jeweils mit eigenen Farbzeichen oder Bildkarten-Kürzeln.
-- **Zwei Rückenstile** (Gitter und Ornament) und Rückenfarben aus dem Design, Monokai oder Dracula.
-- **Kartenfarbe**: die des Designs, Weiß, Elfenbein, Hellgrau oder Dunkel.
+- **Zwei Rückenstile** (Gitter und Ornament) und die Rückseitenfarbe aus dem Design, Monokai oder Dracula.
+- **Vorderseitenfarbe**: die des Designs, Weiß, Elfenbein, Hellgrau oder Dunkel.
 - **Tisch**: die Farbe des Designs, Grünfilz, Blau, Rot, Grau, Braun oder Schwarz, und die Oberfläche schlicht, Filz oder liniert.
 - **Kartengröße**: Mit `]` werden die Karten größer und mit `[` kleiner; `0` stellt die automatische Größe wieder her, die in das Fenster passt. Lange Spalten rücken enger zusammen, damit ihre letzte Karte immer ganz sichtbar bleibt; die Karten werden nur kleiner, wenn das Zusammenrücken nicht reicht.
 

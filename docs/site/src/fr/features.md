@@ -40,10 +40,10 @@ Chaque action fonctionne au clavier et à la souris. Cliquez une carte pour la p
 
 Les paramètres comportent cinq onglets :
 
-- **Populaires** s'ouvre en premier et rassemble les réglages les plus souvent modifiés : langue, thème, basse vision, taille des cartes, style de face, volume, musique et fin automatique.
-- **Cartes** regroupe tout ce qui touche aux cartes : styles de face et de dos, couleur des faces, jeu de quatre couleurs, dos des cartes, taille des cartes, la table, l'aura et les marques de cible.
-- **Écran** regroupe tout ce qui touche à la fenêtre : langue, basse vision, thème, vision des couleurs, taille de l'interface, symboles, couleurs, plein écran et taille de fenêtre, la police de la console, la police et sa taille, et la priorité du processus.
-- **Son** regroupe le style de son, le volume général, un interrupteur et un niveau pour la musique et les sons de jeu, de victoire et de menu, les genres musicaux, où la musique joue et les célébrations de victoire.
+- **Populaires** s'ouvre en premier et rassemble les réglages les plus souvent modifiés : langue, thème, basse vision, taille des cartes, style des faces, son, musique et fin automatique.
+- **Cartes** regroupe tout ce qui touche aux cartes : styles de face et de dos, couleur des faces, jeu de quatre couleurs, couleur des dos, taille des cartes, la table, la portée de l'aura et les marques de cible.
+- **Écran** regroupe tout ce qui touche à la fenêtre : langue, basse vision, thème, vision des couleurs, taille de l'interface, symboles, profondeur des couleurs, plein écran et taille de fenêtre, la police oXySol, la police et sa taille, et la priorité du processus.
+- **Son** regroupe le timbre, le son général, un interrupteur et un niveau pour la musique et les sons de jeu, de victoire et de menu, les genres musicaux, où la musique joue et les célébrations de victoire.
 - **Jouabilité** regroupe les aides : panneaux du guide et des coups possibles, fin automatique, coups rapides, les cinq règles de jeu et l'effacement de l'historique.
 
 Un aperçu à côté de la liste montre une modification avant que vous la gardiez sur Populaires, Cartes et Écran. Son et Jouabilité n'ont pas d'aperçu et centrent leur liste.
@@ -51,8 +51,8 @@ Un aperçu à côté de la liste montre une modification avant que vous la gardi
 ## Cartes et table
 
 - **Sept styles de faces** : International, Français, Allemand, Italien, Espagnol, Suisse et Hongrois, chacun avec ses propres symboles de couleur ou lettres des figures.
-- **Deux styles de dos** (Treillis et Ornement) et des couleurs de dos du thème, Monokai ou Dracula.
-- **Teinte du fond des cartes** : celle du thème, blanc, ivoire, gris clair ou sombre.
+- **Deux styles de dos** (Treillis et Ornement) et la couleur de dos du thème, Monokai ou Dracula.
+- **Couleur des faces** : celle du thème, blanc, ivoire, gris clair ou sombre.
 - **Table** : la couleur du thème, feutre vert, bleu, rouge, gris, brun ou noir, en surface unie, feutre ou lignée.
 - **Taille des cartes** : agrandissez les cartes avec `]` et réduisez-les avec `[` ; `0` revient à la taille automatique qui tient dans la fenêtre. Les colonnes longues se resserrent pour que leur dernière carte reste toujours entièrement visible, et les cartes ne deviennent plus petites que lorsque le resserrement ne suffit pas.
 

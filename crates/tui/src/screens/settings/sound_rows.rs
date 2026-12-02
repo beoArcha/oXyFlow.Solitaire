@@ -45,6 +45,20 @@ pub(super) fn description_key(field: Field) -> Option<&'static str> {
     }
 }
 
+const TIMBRE_DEFAULT: &str = "default";
+const TIMBRE_RETRO: &str = "retro";
+
+fn timbre_name(id: &str, sound_styles: &[StyleInfo]) -> String {
+    match id {
+        TIMBRE_DEFAULT => t("settings.timbre.default").into_owned(),
+        TIMBRE_RETRO => t("settings.timbre.retro").into_owned(),
+        _ => sound_styles
+            .iter()
+            .find(|style| style.id == id)
+            .map_or_else(|| id.to_owned(), |style| style.name.clone()),
+    }
+}
+
 fn switch_text(on: bool) -> String {
     t(if on {
         "settings.value.on"
@@ -61,12 +75,7 @@ pub(super) fn value(
 ) -> Option<String> {
     let audio = settings.audio;
     match field {
-        Field::SoundStyle => Some(
-            sound_styles
-                .iter()
-                .find(|style| style.id == settings.sound_style)
-                .map_or(settings.sound_style.clone(), |style| style.name.clone()),
-        ),
+        Field::SoundStyle => Some(timbre_name(&settings.sound_style, sound_styles)),
         Field::Genre(genre) => Some(switch_text(audio.genres.contains(genre))),
         Field::MusicPlace => Some(
             t(match audio.music_place {

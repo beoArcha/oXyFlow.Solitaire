@@ -2,9 +2,10 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::{Field, Step};
 use super::super::tabs::Tab;
-use super::{bare, changed, focus_in_tab, line_of, open_settings, row, value};
-use crate::audio::AudioChannel;
-use crate::i18n::t;
+use super::super::values::value_text;
+use super::{bare, changed, focus_in_tab, open_settings, row, value};
+use crate::audio::{AudioChannel, StyleInfo};
+use crate::i18n::{Locale, set_locale, t};
 use crate::settings::Settings;
 
 #[test]
@@ -85,15 +86,79 @@ fn volume_is_adjusted_with_the_arrows_and_clamped() {
         h.press(KeyCode::Right);
     }
     assert_eq!(h.app.settings().audio.master, 100);
-    assert!(bare(&line_of(&mut h, "Master volume")).ends_with("100%"));
+    let master = h
+        .lines_without_pane()
+        .into_iter()
+        .find(|line| line.contains("Sound") && line.contains('%'))
+        .unwrap_or_default();
+    assert!(bare(&master).ends_with("100%"), "{master}");
 }
 
 #[test]
 fn the_row_text_uses_the_line_format() {
     let base = Settings::default();
     let master = row(Field::Master, &base, true);
-    assert!(master.starts_with("Master volume "), "{master}");
+    assert!(master.starts_with("Sound "), "{master}");
     assert!(master.ends_with(" 70%"), "{master}");
     assert!(!master.contains("[70]"), "{master}");
     assert_eq!(t("settings.row.line"), "{label} {value}");
+}
+
+fn timbre(id: &str) -> Settings {
+    Settings {
+        sound_style: id.to_owned(),
+        ..Settings::default()
+    }
+}
+
+#[test]
+fn the_known_timbres_have_their_own_names_in_two_locales() {
+    let known = [
+        (Locale::EnUs, "Soft", "Retro"),
+        (Locale::PlPl, "Łagodne", "Retro"),
+    ];
+    for (locale, soft, retro) in known {
+        set_locale(locale);
+        assert_eq!(
+            value(Field::SoundStyle, &timbre("default")),
+            soft,
+            "{locale:?}"
+        );
+        assert_eq!(
+            value(Field::SoundStyle, &timbre("retro")),
+            retro,
+            "{locale:?}"
+        );
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn an_unknown_timbre_keeps_the_name_of_its_style_in_two_locales() {
+    let styles = vec![StyleInfo {
+        id: "mystery".to_owned(),
+        name: "Mystery".to_owned(),
+    }];
+    for locale in [Locale::EnUs, Locale::PlPl] {
+        set_locale(locale);
+        assert_eq!(
+            value_text(Field::SoundStyle, &timbre("mystery"), &styles),
+            "Mystery",
+            "{locale:?}"
+        );
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_quick_options_sound_row_has_the_settings_name_in_every_locale() {
+    for locale in Locale::ALL {
+        set_locale(locale);
+        assert_eq!(
+            t("board.options.sound"),
+            t("settings.row.master"),
+            "{locale:?}"
+        );
+    }
+    set_locale(Locale::EnUs);
 }

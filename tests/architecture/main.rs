@@ -51,6 +51,7 @@ fn tui_dependencies_contain_no_disallowed_crates() {
 
     let forbidden = [
         "oxysol",
+        "oxysol-audio",
         "oxysol-music",
         "serde_json",
         "directories",
@@ -94,6 +95,39 @@ fn music_dependencies_contain_only_midly_serde_and_thiserror() {
 }
 
 #[test]
+fn audio_dependencies_contain_only_allowed_crates() {
+    assert_allowed_dependencies(
+        "crates/audio/Cargo.toml",
+        &[
+            "oxysol-music",
+            "serde",
+            "toml",
+            "thiserror",
+            "tracing",
+            "cpal",
+        ],
+    );
+    let (_, parsed) = read_manifest("crates/audio/Cargo.toml");
+    for section in ["dev-dependencies", "build-dependencies"] {
+        assert!(
+            parsed.get(section).is_none(),
+            "crates/audio/Cargo.toml must not declare [{section}]"
+        );
+    }
+    if let Some(cpal) = parsed
+        .get("dependencies")
+        .and_then(|deps| deps.get("cpal"))
+        .and_then(toml::Value::as_table)
+    {
+        assert_eq!(
+            cpal.get("optional").and_then(toml::Value::as_bool),
+            Some(true),
+            "cpal in crates/audio/Cargo.toml must be optional"
+        );
+    }
+}
+
+#[test]
 fn mst_dependencies_contain_only_oxysol_music_midly_and_thiserror() {
     assert_allowed_dependencies(
         "crates/mst/Cargo.toml",
@@ -109,14 +143,16 @@ fn mst_dependencies_contain_only_oxysol_music_midly_and_thiserror() {
 }
 
 #[test]
-fn core_and_tui_do_not_depend_on_music() {
+fn core_and_tui_do_not_depend_on_music_or_audio() {
     for member in ["crates/core/Cargo.toml", "crates/tui/Cargo.toml"] {
         let (_, parsed) = read_manifest(member);
         for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
-            assert!(
-                !declares(parsed.get(section), "oxysol-music"),
-                "{member} [{section}] must not depend on oxysol-music"
-            );
+            for dep in ["oxysol-music", "oxysol-audio"] {
+                assert!(
+                    !declares(parsed.get(section), dep),
+                    "{member} [{section}] must not depend on {dep}"
+                );
+            }
         }
     }
 }
@@ -125,6 +161,7 @@ fn core_and_tui_do_not_depend_on_music() {
 fn game_packages_do_not_depend_on_mst() {
     for member in [
         "Cargo.toml",
+        "crates/audio/Cargo.toml",
         "crates/core/Cargo.toml",
         "crates/music/Cargo.toml",
         "crates/tui/Cargo.toml",
@@ -154,17 +191,23 @@ fn mst_source_contains_no_io_time_process_or_printing() {
     assert_no_forbidden_patterns("crates/mst/src");
 }
 
-fn assert_no_forbidden_patterns(relative_dir: &str) {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let src_dir = manifest_dir.join(relative_dir);
-    let mut files = Vec::new();
-    collect_rs_files(&src_dir, &mut files);
-    assert!(
-        !files.is_empty(),
-        "expected to find .rs files in {}",
-        src_dir.display()
+#[test]
+fn audio_source_contains_no_io_fs_env_net_process_or_printing() {
+    assert_no_forbidden_patterns_from(
+        "crates/audio/src",
+        &[
+            "std::fs",
+            "std::io",
+            "std::env",
+            "std::net",
+            "std::process",
+            "println!",
+            "eprintln!",
+        ],
     );
+}
 
+fn assert_no_forbidden_patterns(relative_dir: &str) {
     let forbidden_patterns = [
         "std::fs",
         "std::io",
@@ -176,6 +219,19 @@ fn assert_no_forbidden_patterns(relative_dir: &str) {
         "println!",
         "eprintln!",
     ];
+    assert_no_forbidden_patterns_from(relative_dir, &forbidden_patterns);
+}
+
+fn assert_no_forbidden_patterns_from(relative_dir: &str, forbidden_patterns: &[&str]) {
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let src_dir = manifest_dir.join(relative_dir);
+    let mut files = Vec::new();
+    collect_rs_files(&src_dir, &mut files);
+    assert!(
+        !files.is_empty(),
+        "expected to find .rs files in {}",
+        src_dir.display()
+    );
 
     for file in &files {
         let content = std::fs::read_to_string(file);
@@ -242,6 +298,7 @@ fn rusqlite_is_declared_only_by_the_root_package() {
     );
 
     for member in [
+        "crates/audio/Cargo.toml",
         "crates/core/Cargo.toml",
         "crates/mst/Cargo.toml",
         "crates/music/Cargo.toml",

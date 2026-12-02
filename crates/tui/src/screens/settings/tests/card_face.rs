@@ -1,4 +1,4 @@
-//! The Card face row (P3-33): the five tints in order, their localized names and the change shown at once.
+//! The Face color row (P3-33): the five tints in order, their localized names and the change shown at once.
 
 use ratatui::crossterm::event::KeyCode;
 

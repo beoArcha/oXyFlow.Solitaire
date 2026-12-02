@@ -38,7 +38,9 @@ fn replace_typed(h: &mut Harness, text: &str) {
 }
 
 fn track(h: &mut Harness, field: Field) -> (u16, u16, u16) {
-    let (_, row) = h.find(&t(field.label_key())).unwrap_or_default();
+    let (_, row) = h
+        .find(&format!("{} .", t(field.label_key())))
+        .unwrap_or_default();
     let lines = h.lines();
     let line = lines
         .get(usize::from(row))

@@ -40,10 +40,10 @@ Elke actie werkt met het toetsenbord en met de muis. Klik op een kaart om hem op
 
 De instellingen hebben vijf tabbladen:
 
-- **Populair** opent als eerste en verzamelt de instellingen die het vaakst veranderd worden: taal, thema, slechtziendheid, kaartgrootte, stijl van de voorkant, volume, muziek en automatisch voltooien.
-- **Kaarten** bevat alles over de kaarten: stijlen van voor- en achterkant, kleur van de voorkant, vierkleurenspel, kaartrug, kaartgrootte, de tafel, de gloed en doelmarkeringen.
-- **Scherm** bevat alles over het venster: taal, slechtziendheid, thema, kleurenzicht, interfacegrootte, symbolen, kleuren, volledig scherm en venstergrootte, het consolelettertype, het lettertype en de grootte en de procesprioriteit.
-- **Geluid** bevat de geluidsstijl, het totale volume, een schakelaar en een niveau voor muziek en spel-, winst- en menugeluiden, de muziekgenres, waar muziek speelt en de winstvieringen.
+- **Populair** opent als eerste en verzamelt de instellingen die het vaakst veranderd worden: taal, thema, slechtziendheid, kaartgrootte, voorkantstijl, geluid, muziek en automatisch voltooien.
+- **Kaarten** bevat alles over de kaarten: stijlen van voor- en achterkant, kleur van de voorkant, vierkleurenspel, kleur van de achterkant, kaartgrootte, de tafel, het auragebied en doelmarkeringen.
+- **Scherm** bevat alles over het venster: taal, slechtziendheid, thema, kleurenzicht, interfacegrootte, symbolen, kleurdiepte, volledig scherm en venstergrootte, het oXySol-lettertype, het lettertype en de grootte en de procesprioriteit.
+- **Geluid** bevat de klankkleur, het totale geluid, een schakelaar en een niveau voor muziek en spel-, winst- en menugeluiden, de muziekgenres, waar muziek speelt en de winstvieringen.
 - **Spel** bevat de hulpmiddelen: het gidspaneel en het zettenpaneel, automatisch voltooien, snelle zetten, de vijf spelregels en het wissen van de geschiedenis.
 
 Een voorbeeld naast de lijst toont een wijziging voordat je die behoudt op Populair, Kaarten en Scherm. Geluid en Spel hebben geen voorbeeld en centreren hun lijst.
@@ -51,8 +51,8 @@ Een voorbeeld naast de lijst toont een wijziging voordat je die behoudt op Popul
 ## Kaarten en tafel
 
 - **Zeven voorkantstijlen**: Internationaal, Frans, Duits, Italiaans, Spaans, Zwitsers en Hongaars, elk met zijn eigen kleurtekens of letters voor hofkaarten.
-- **Twee achterkantstijlen** (Rooster en Ornament) en kaartrugkleuren uit het thema, Monokai of Dracula.
-- **Kleurtint van de kaartvoorkant**: die van het thema, wit, ivoor, lichtgrijs of donker.
+- **Twee achterkantstijlen** (Rooster en Ornament) en kleur van de achterkant uit het thema, Monokai of Dracula.
+- **Kleur van de voorkant**: die van het thema, wit, ivoor, lichtgrijs of donker.
 - **Tafel**: de kleur van het thema, groen laken, blauw, rood, grijs, bruin of zwart, en het oppervlak effen, vilt of gelijnd.
 - **Kaartgrootte**: maak de kaarten groter met `]` en kleiner met `[`; `0` herstelt de automatische grootte die in het venster past. Lange kolommen sluiten dichter op elkaar zodat hun laatste kaart altijd volledig zichtbaar blijft, en de kaarten worden alleen kleiner als dichter op elkaar sluiten niet genoeg is.
 

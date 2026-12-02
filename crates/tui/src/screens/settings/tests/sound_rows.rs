@@ -22,7 +22,9 @@ fn send_mouse(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
 }
 
 fn track_start(h: &mut Harness, field: Field) -> (u16, u16) {
-    let (_, row) = h.find(&t(field.label_key())).unwrap_or_default();
+    let (_, row) = h
+        .find(&format!("{} .", t(field.label_key())))
+        .unwrap_or_default();
     let lines = h.lines();
     let line = lines
         .get(usize::from(row))
@@ -48,7 +50,7 @@ fn off_row_keeps_remembered_level_and_shows_light_track_in_unicode_and_ascii() {
     }
     h.press(KeyCode::Enter);
     focus_in_tab(&mut h, Tab::Sound, Field::Master);
-    let line = line_of(&mut h, &t(Field::Master.label_key()));
+    let line = line_of(&mut h, &format!("{} .", t(Field::Master.label_key())));
     assert!(line.contains("Off  [░░░░░░░░░░░░░░░░░░░░░]  70%"), "{line}");
     assert!(!line.contains("[70]"), "{line}");
 
@@ -65,7 +67,7 @@ fn off_row_keeps_remembered_level_and_shows_light_track_in_unicode_and_ascii() {
     }
     ascii.press(KeyCode::Enter);
     focus_in_tab(&mut ascii, Tab::Sound, Field::Master);
-    let ascii_line = line_of(&mut ascii, &t(Field::Master.label_key()));
+    let ascii_line = line_of(&mut ascii, &format!("{} .", t(Field::Master.label_key())));
     assert!(
         ascii_line.contains("Off  [:::::::::::::::::::::]  70%"),
         "{ascii_line}"
@@ -78,12 +80,14 @@ fn label_word_and_percentage_clicks_have_distinct_actions_for_on_and_off() {
     let mut h = open_settings();
     focus_in_tab(&mut h, Tab::Sound, Field::Master);
 
-    let (label_col, row) = h.find(&t(Field::Master.label_key())).expect("label");
+    let (label_col, row) = h
+        .find(&format!("{} .", t(Field::Master.label_key())))
+        .expect("label");
     h.click(label_col, row);
     assert!(!h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, 70);
 
-    let line = line_of(&mut h, &t(Field::Master.label_key()));
+    let line = line_of(&mut h, &format!("{} .", t(Field::Master.label_key())));
     let off = line.find("Off").expect("Off word");
     let word_col = u16::try_from(line[..off].chars().count()).unwrap_or_default();
     h.click(word_col, row);
@@ -170,13 +174,21 @@ fn popular_and_sound_rows_fit_100_by_30_in_every_locale() {
         let mut h = open_settings();
         h.resize(100, 30);
         focus_in_tab(&mut h, Tab::Popular, Field::Master);
-        let popular_master = bare(&line_of(&mut h, &t(Field::Master.label_key()))).to_owned();
+        let popular_master = bare(&line_of(
+            &mut h,
+            &format!("{} .", t(Field::Master.label_key())),
+        ))
+        .to_owned();
         assert!(
             popular_master.ends_with("70%"),
             "{locale:?}: {popular_master}"
         );
         focus_in_tab(&mut h, Tab::Sound, Field::Master);
-        let sound_master = bare(&line_of(&mut h, &t(Field::Master.label_key()))).to_owned();
+        let sound_master = bare(&line_of(
+            &mut h,
+            &format!("{} .", t(Field::Master.label_key())),
+        ))
+        .to_owned();
         assert!(sound_master.ends_with("70%"), "{locale:?}: {sound_master}");
     }
     set_locale(Locale::EnUs);
