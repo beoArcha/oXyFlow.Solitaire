@@ -8,16 +8,17 @@ Exit criteria:
 - P8-04 and P8-05 are DONE;
 - the layout linter and the MCP wrapper P8-06, P8-07 and P8-08 are DONE (decision T-44);
 - the second set of music, P8-09 to P8-12, is DONE (decision T-55);
-- the rest of the Settings review, O-148 and O-152, is DONE (decision T-56).
+- the rest of the Settings review, O-148 and O-152, is DONE (decision T-56);
+- the code review, P8-13 to P8-17, and the release files and installers, P8-18 to P8-21, are DONE (decision T-57).
 
-Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game last.
+Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21 come before P7-02, which describes them. The code review P8-13 to P8-17 comes last.
 
 Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT until P5-02 is merged, which phase 4 does).
 
 ### P7-02 — Player site and stable release procedure
 
 - **Owner:** Small
-- **Depends on:** P0-04, P5-01, M-30…M-33
+- **Depends on:** P0-04, P5-01, M-30…M-33, P8-21
 - **Files:** `docs/site/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`
 - **Scope:** the build, tag and release pipeline already exists (P0-04). Grow `docs/site/` into the
   player wiki (rules from `docs/wiki/rules/`, installation, controls, decks, accessibility, FAQ),
@@ -246,3 +247,117 @@ The findings are in `docs/tech/settings-review.md`. The other cards of the revie
 - **Scope:** the storage keeps the settings JSON it last read or wrote. A save reads the stored JSON in the same transaction, replaces only the keys that differ from the kept JSON (nested objects key by key, lists as a whole) and writes the result. Stored JSON that cannot be read is replaced as today.
 - **Out of scope:** refreshing the other running window; the saved game.
 - **Acceptance:** two storages on one file change different settings and both survive; the same key is won by the last writer; an unknown key survives a save; the first save into an empty database works.
+
+## Code review: Clean Code and Clean Architecture
+
+Owner request 2026-12-02, decision T-57. These cards run after the other code cards of this phase, because they touch
+every crate. They run one at a time, in this order: P8-13, P8-14, P8-15, P8-16, P8-17.
+
+Rules for P8-14 to P8-17:
+
+- **No behavior change.** No expected value in a test changes, no public contract changes, no new dependency.
+- **Comments:** remove each one that repeats the code, including `///` and `//!`. Keep what describes a public API, the meaning of a constant, the reason behind a non-trivial solution, a `// SAFETY:` or a TODO. Correct a kept comment that is no longer true.
+- **Magic numbers and strings:** a literal that carries a meaning becomes a constant named after the meaning, not after the value (`MIN_TERMINAL_COLUMNS`, never `ONE_HUNDRED`). A value used in more than one place has one constant. A literal that explains itself stays: 0, 1, an index, the halves of a centered box, a `tracing` message, test data.
+- **Names and functions:** a function that does several things is split only where the parts get clear names. No new layers, traits or helpers with one caller that only move lines.
+- A card that would pass about 600 changed lines becomes several PRs, one per directory, each compiling on its own.
+
+### P8-13 — Architecture review: dependencies, layers and responsibilities
+
+- **Owner:** Medium (analysis only, no cargo)
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P7-43
+- **Files:** `docs/tech/code-review.md` (new)
+- **Scope:**
+  - Compare the code with the boundaries in `AGENTS.md` and `architecture.md`: game rules outside `oxysol-core`, state changed outside `Session`, storage or audio details in the interface, types that know too much, modules that depend on each other in a circle, the same knowledge kept in two places.
+  - Rank the findings by the harm they do, each with file, line, the smallest fix and what it costs. Say also what is good and stays.
+  - Propose cards for the findings worth fixing. The orchestrator adds them; the owner decides about every change of a contract.
+- **Acceptance:** every finding names a real place in the code and a real consequence; nothing is proposed only because a book says so.
+
+### P8-14 — Clean code: `oxysol-core`
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P8-05, P8-13, O-138
+- **Files:** `crates/core/src/**`
+- **Scope:** the rules above, for the engine, the games and the solver.
+- **Acceptance:** all tests pass unchanged, with the same solver node counts; `solver_perf.rs` is at most 5% slower; the PR lists the comments that were wrong.
+
+### P8-15 — Clean code: the screens of `oxysol-tui`
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P8-14, P8-06, O-148
+- **Files:** `crates/tui/src/screens/**`
+- **Scope:** the rules above. Sizes and distances of the layout get names that say what they are for.
+- **Acceptance:** all tests pass unchanged, including the snapshots in every locale.
+
+### P8-16 — Clean code: the rest of `oxysol-tui`
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P8-15
+- **Files:** `crates/tui/src/**`
+- **Scope:** the rules above, for everything outside `screens/`: the application, widgets, themes, card styles, input, mouse and localization. Localization keys used in more than one place get one constant.
+- **Acceptance:** as P8-15.
+
+### P8-17 — Clean code: the application, the sound crates and `xtask`
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P8-16, O-152
+- **Files:** `src/**`, `crates/music/src/**`, `crates/mst/src/**`, `crates/audio/src/**`, `xtask/src/**`
+- **Scope:** the rules above. In the synthesizer a number says what it sets and in which unit; in the storage each table, column and key name exists once, and migrations that were released are not edited.
+- **Acceptance:** all tests pass unchanged; two renders of the same piece, before and after on the same machine, are identical; a database of 0.7 opens.
+
+## Release files and installers
+
+Owner request 2026-12-02, decision T-57. State of 0.6.23: each of the four targets has a normal and a `-portable` archive.
+They differ only in the file `oxysol.portable`. There is no installer. The order is P8-18, then P8-19, P8-20 and P8-21 one
+at a time, because they all change `release.yml`, and then P7-02, which describes the result.
+
+### P8-18 — Review of the release files
+
+- **Owner:** Medium (analysis only, no cargo)
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** none
+- **Files:** `docs/tech/release-files.md` (new)
+- **Scope:**
+  - Download the files of the latest release and check each: name, contents, size, licenses, fonts, checksum and attestation. Say which file a player of each system should take, and which files only make the list longer.
+  - Compare the installer tools with the present facts and their licenses. Windows: Inno Setup, WiX (MSI). Linux: `.deb`, `.rpm`, AppImage. macOS: `.pkg`, a Homebrew tap. The game runs in a terminal, so each one must say how the player starts it: a menu entry that opens a terminal, the PATH, or both.
+  - Answer these questions with a recommendation each, for the owner to decide:
+    1. Does the normal archive stay beside the installer and the portable archive?
+    2. Linux releases have no sound (T-18). A `.deb` and an `.rpm` can depend on the system's ALSA library. Do the packages get sound?
+    3. Is there a build for Macs with Intel processors?
+    4. Windows and macOS warn about unsigned files. What do the certificates cost, what does the player see without them, and is there a free way for an open-source project?
+- **Acceptance:** every statement about a released file comes from that file; every statement about a tool has a link and a date; the owner's answers are recorded in T-57 before P8-19 starts.
+
+### P8-19 — Windows: installer beside the portable version
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P8-18
+- **Files:** `packaging/windows/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/site/src/**`
+- **Scope:**
+  - An installer made with the tool chosen in P8-18. It installs for the current user without administrator rights, and adds a Start menu entry that opens the game in a terminal, an entry in "Installed apps" and, as options, the PATH and the card font.
+  - An update installs over the old version. Saved games, statistics and settings stay after an update and after removal, and the text of the uninstaller says where they are.
+  - The portable archive stays and never touches the system folders.
+  - The installer gets a checksum and an attestation like the other files.
+- **Acceptance:** CI installs silently, runs `oxysol --version` and removes the program, and the game's data is still there; the owner tries the installer on a real Windows before the stable release.
+
+### P8-20 — Linux: `.deb` and `.rpm` packages
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P8-19
+- **Files:** `packaging/linux/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/site/src/**`
+- **Scope:** packages for x86-64 and ARM64, or the formats chosen in P8-18: the program, a menu entry with `Terminal=true` and an icon, the licenses and the card font. With sound if the owner decides so. The static and the portable archives stay for other distributions.
+- **Acceptance:** CI installs each package in a clean container of its distribution, runs `oxysol --version` and removes it; the package names its dependencies correctly.
+
+### P8-21 — macOS: installer
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-02.
+- **Depends on:** P8-20
+- **Files:** `packaging/macos/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/site/src/**`
+- **Scope:** the form chosen in P8-18 (a `.pkg`, a Homebrew tap, or both). Without a certificate the installation page says what macOS shows and how the player opens the file. The portable archive stays.
+- **Acceptance:** CI installs it on a macOS runner, runs `oxysol --version` and removes it. Nobody here has a Mac, so the PR says plainly what was not tried by hand.
