@@ -28,6 +28,13 @@ engines:
       # Date: 2026-12-02. Revisit when the helper stops being test-only, or when Codacy offers
       # pattern-level config.
       - xtask/src/test_support.rs
+      # Rule: Detected 'unsafe' usage
+      # File: crates/audio/tests/support/counting_alloc.rs
+      # False positive: a test-only `GlobalAlloc` that delegates directly to `std::alloc::System` to
+      # count allocations and frees in `realtime.rs`; `unsafe` is required by the `GlobalAlloc` trait.
+      # Date: 2026-12-02. Revisit when `crates/audio/tests/realtime.rs` no longer needs a custom
+      # `GlobalAlloc` or when Codacy offers pattern-level config.
+      - crates/audio/tests/support/counting_alloc.rs
 
 # Dismissed in the UI (2026-12-01): four single findings of the same rule,
 # codacy.yaml.security.hard-coded-tokens ("Hardcoded tokens"). They are not isolated and not

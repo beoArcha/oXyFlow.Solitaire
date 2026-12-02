@@ -1396,6 +1396,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxysol-audio"
+version = "0.6.0"
+dependencies = [
+ "oxysol-music",
+ "serde",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
 name = "oxysol-core"
 version = "0.6.0"
 dependencies = [

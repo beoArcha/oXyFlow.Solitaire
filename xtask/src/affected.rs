@@ -7,6 +7,7 @@ use std::process::Command;
 
 use crate::error::XtaskError;
 
+pub const AUDIO: &str = "oxysol-audio";
 pub const CORE: &str = "oxysol-core";
 pub const MST: &str = "oxysol-mst";
 pub const MUSIC: &str = "oxysol-music";
@@ -23,10 +24,11 @@ const ALL_FILE_NAMES: [&str; 4] = [
     "clippy.toml",
 ];
 const ALL_PREFIXES: [&str; 4] = [".cargo/", ".github/", "locales/", "assets/"];
-const DEPENDENTS: [(&str, &[&str]); 6] = [
+const DEPENDENTS: [(&str, &[&str]); 7] = [
+    (AUDIO, &[]),
     (CORE, &[TUI, ROOT]),
     (MST, &[]),
-    (MUSIC, &[ROOT]),
+    (MUSIC, &[AUDIO, ROOT]),
     (TUI, &[ROOT]),
     (ROOT, &[]),
     (XTASK, &[]),
@@ -79,6 +81,8 @@ fn owners(path: &str) -> &'static [&'static str] {
         &[]
     } else if path == "metadata.toml" || path.starts_with(AUDIO_ASSETS_PREFIX) {
         &[XTASK, ROOT]
+    } else if path.starts_with("crates/audio/") {
+        &[AUDIO]
     } else if path.starts_with("crates/core/") {
         &[CORE]
     } else if path.starts_with("crates/mst/") {
@@ -204,10 +208,15 @@ mod tests {
     }
 
     #[test]
-    fn music_source_selects_music_and_root() {
+    fn audio_source_selects_audio_only() {
+        assert_eq!(select(["crates/audio/src/engine.rs"]), packages(&[AUDIO]));
+    }
+
+    #[test]
+    fn music_source_selects_music_audio_and_root() {
         assert_eq!(
             select(["crates/music/src/synth.rs"]),
-            packages(&[MUSIC, ROOT])
+            packages(&[AUDIO, MUSIC, ROOT])
         );
     }
 
