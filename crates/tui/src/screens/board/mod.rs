@@ -375,6 +375,7 @@ impl BoardScreen {
         self.buttons.action_at(cell)
     }
 
+    #[cfg(feature = "dev")]
     pub(crate) fn dev_state(&self) -> DevBoard {
         DevBoard {
             now: self.guidance().map(|guidance| guidance.now),
@@ -388,6 +389,7 @@ impl BoardScreen {
     }
 }
 
+#[cfg(feature = "dev")]
 #[derive(Debug, Clone)]
 pub(crate) struct DevBoard {
     pub now: Option<String>,

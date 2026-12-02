@@ -1,11 +1,48 @@
 //! The stage changes of the main menu: what a game list, a seed screen and the Back key do to the
 //! stage, and the start effect of a seed chosen on the seed screen.
 
+use oxysol_core::Variant;
+
+use super::banner::BannerButton;
 use super::seed_screen::{Outcome, SeedScreen};
 use super::{GameSelect, MainMenu, Stage};
 use crate::screens::{Effect, ViewCtx};
 
+const VIEW_ITEMS: usize = 0;
+const VIEW_LANGUAGE: usize = 1;
+const VIEW_GAME: usize = 2;
+const VIEW_VARIANTS: usize = 3;
+const VIEW_SEED: usize = 4;
+const ROW_LANGUAGE: usize = usize::MAX;
+const ROW_BANNER_YES: usize = usize::MAX - 1;
+const ROW_BANNER_NOT_NOW: usize = usize::MAX - 2;
+
 impl MainMenu {
+    /// The view open on the menu and the row focused in it, for the menu sounds: opening or closing
+    /// a view is an activation, moving between rows of one view is a move.
+    pub(crate) fn focus_place(&self, favourites: &[Variant]) -> (usize, usize) {
+        if self.picker.is_open() {
+            return (VIEW_LANGUAGE, self.picker.focus_index());
+        }
+        match &self.stage {
+            Stage::Items => (VIEW_ITEMS, self.items_row()),
+            Stage::Game(game) => (VIEW_GAME, game.focus_row(favourites)),
+            Stage::Variants { picker } => (VIEW_VARIANTS, picker.focus_row(favourites)),
+            Stage::Seed(screen) => (VIEW_SEED + screen.page_view(), screen.focus_row()),
+        }
+    }
+
+    fn items_row(&self) -> usize {
+        if self.selector_focus {
+            return ROW_LANGUAGE;
+        }
+        match self.banner_focus {
+            Some(BannerButton::Yes) => ROW_BANNER_YES,
+            Some(BannerButton::NotNow) => ROW_BANNER_NOT_NOW,
+            None => self.list.focus(),
+        }
+    }
+
     pub(super) fn leave_variants_on_start(&mut self, effect: Effect) -> Effect {
         if matches!(effect, Effect::Start { .. }) {
             self.stage = Stage::Items;

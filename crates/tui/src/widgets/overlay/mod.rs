@@ -424,6 +424,7 @@ pub fn handle_mouse_with_options(
 }
 
 /// Focused element target and optional index inside `modal`.
+#[cfg(feature = "dev")]
 pub(crate) fn dev_focus(modal: &Modal) -> (&'static str, Option<usize>) {
     match modal {
         Modal::Help(_) => ("help_keys", None),
@@ -466,7 +467,28 @@ pub(crate) fn dev_focus(modal: &Modal) -> (&'static str, Option<usize>) {
     }
 }
 
+/// The index of the focused element of `modal`: a button, a row or a tab, 0 when there is one element.
+pub(crate) fn focus_index(modal: &Modal) -> usize {
+    match modal {
+        Modal::Quick(s) => s.focus,
+        Modal::Moves(s) => s.focus,
+        Modal::Search(p) => p.focus,
+        Modal::Win { focus, .. } | Modal::NoMoves { focus, .. } => *focus,
+        Modal::Pause {
+            restart_focused, ..
+        } => usize::from(*restart_focused),
+        Modal::Confirm { yes_focused, .. } => usize::from(*yes_focused),
+        Modal::GraphicsCheck(check) => usize::from(check.yes_focused),
+        Modal::Help(_)
+        | Modal::HowToPlay(_)
+        | Modal::CommandLine(_)
+        | Modal::Guide(_)
+        | Modal::Alert { .. } => 0,
+    }
+}
+
 /// Outer frame rectangle of `modal` in `area` using the exact layout functions drawing uses.
+#[cfg(feature = "dev")]
 pub(crate) fn rect_for(
     area: Rect,
     modal: &Modal,

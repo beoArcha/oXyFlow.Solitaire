@@ -379,6 +379,7 @@ mod priority;
 mod quick;
 mod records;
 mod search;
+#[cfg(feature = "dev")]
 pub mod snapshot;
 
 #[cfg(test)]

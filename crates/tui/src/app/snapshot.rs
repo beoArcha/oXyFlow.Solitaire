@@ -1,5 +1,4 @@
-//! Read-only, serializable UI state snapshot for the headless dev bridge (decision T-42). The focus
-//! read here is also what the menu sounds compare.
+//! Read-only, serializable UI state snapshot for the headless dev bridge (decision T-42).
 
 use oxysol_core::{PileRef, Variant};
 use ratatui::layout::Rect;
@@ -132,7 +131,7 @@ pub enum OverlayKind {
 }
 
 impl OverlayKind {
-    pub(super) fn of(modal: &Modal) -> Self {
+    fn of(modal: &Modal) -> Self {
         match modal {
             Modal::Help(_) => Self::Help,
             Modal::HowToPlay(_) => Self::HowToPlay,
@@ -261,7 +260,11 @@ impl App {
             })
             .map(RectSnapshot::from);
         let data = self.screen_snapshot();
-        let focus = self.active_focus(data.focus);
+        let focus = if self.modal_takes_keys() {
+            self.modal.as_ref().map(modal_focus)
+        } else {
+            data.focus
+        };
         let last_error = data.last_error.or_else(|| match &self.modal {
             Some(Modal::Alert { message }) => Some(t(message).into_owned()),
             _ => None,
@@ -279,21 +282,6 @@ impl App {
             last_error,
             game_stats: self.game_stats_snapshot(),
             legal_actions: self.legal_actions_snapshot(),
-        }
-    }
-
-    /// The screen's mode and the focus the player sees: the open dialog's when it takes the keys.
-    pub(super) fn position(&self) -> (Option<String>, Option<FocusSnapshot>) {
-        let data = self.screen_snapshot();
-        let focus = self.active_focus(data.focus);
-        (data.mode, focus)
-    }
-
-    fn active_focus(&self, screen_focus: Option<FocusSnapshot>) -> Option<FocusSnapshot> {
-        if self.modal_takes_keys() {
-            self.modal.as_ref().map(modal_focus)
-        } else {
-            screen_focus
         }
     }
 

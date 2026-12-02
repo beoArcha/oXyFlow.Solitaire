@@ -231,3 +231,42 @@ fn scrolling_the_help_window_plays_nothing() {
     assert_eq!(key(&mut h, KeyCode::Down), []);
     assert_eq!(key(&mut h, KeyCode::PageDown), []);
 }
+
+#[test]
+fn the_language_selector_and_the_banner_buttons_move_one_cue_each() {
+    let mut h = Harness::new();
+    assert_eq!(key(&mut h, KeyCode::Up), [SoundCue::MenuMove]);
+    assert_eq!(key(&mut h, KeyCode::Down), [SoundCue::MenuMove]);
+    assert_eq!(key(&mut h, KeyCode::Left), [SoundCue::MenuMove]);
+    assert_eq!(key(&mut h, KeyCode::Right), [SoundCue::MenuMove]);
+}
+
+#[test]
+fn the_language_list_opens_and_closes_with_a_select_and_its_rows_move_with_a_move() {
+    let mut h = Harness::new();
+    assert_eq!(key(&mut h, KeyCode::Up), [SoundCue::MenuMove]);
+    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Down), [SoundCue::MenuMove]);
+    assert_eq!(key(&mut h, KeyCode::Esc), [SoundCue::MenuSelect]);
+}
+
+#[test]
+fn statistics_buttons_move_one_cue_each() {
+    let mut h = Harness::new();
+    for _ in 0..2 {
+        h.press(KeyCode::Down);
+    }
+    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuMove]);
+    assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuMove]);
+    assert_eq!(key(&mut h, KeyCode::BackTab), [SoundCue::MenuMove]);
+}
+
+#[test]
+fn the_seed_pages_open_with_a_select_and_their_stops_move_with_a_move() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Down);
+    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuMove]);
+    assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuMove]);
+}

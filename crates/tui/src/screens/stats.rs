@@ -82,6 +82,7 @@ pub struct StatsScreen {
     zone: Zone,
 }
 
+#[cfg(feature = "dev")]
 #[derive(Debug, Clone)]
 pub(crate) struct DevStats {
     pub focus_target: &'static str,
@@ -135,6 +136,21 @@ impl StatsScreen {
         self.records.get(self.list.selected())
     }
 
+    /// The focused element: the history list (section 0) by its selected row, or one button
+    /// (section 1) by its position in the button row.
+    pub(crate) fn focus_place(&self) -> (usize, usize) {
+        let button = match self.stop {
+            Stop::List => return (0, self.list.selected()),
+            Stop::Button(Button::Replay) => 0,
+            Stop::Button(Button::Copy) => 1,
+            Stop::Button(Button::Check) => 2,
+            Stop::Button(Button::CheckAll) => 3,
+            Stop::Button(Button::Back) => 4,
+        };
+        (1, button)
+    }
+
+    #[cfg(feature = "dev")]
     pub(crate) fn dev_state(&self) -> DevStats {
         use crate::i18n::{t, tf};
 
