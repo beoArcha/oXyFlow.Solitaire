@@ -131,11 +131,11 @@ pub enum MusicPlace {
     Everywhere,
 }
 
-/// The master level that means silence: the sound switch is off.
+/// The master level handed to the audio output while the sound is off.
 pub const SILENT: u8 = 0;
 
-/// The master level of a save that was made while the sound was off and did not remember it.
-pub const DEFAULT_MASTER: u8 = 70;
+/// The master level of a new player, and of an old save that kept only a level of 0.
+const DEFAULT_MASTER: u8 = 70;
 
 /// Master volume and the four content channels: music, game, win and menu effects, plus music
 /// repertoire and placement.

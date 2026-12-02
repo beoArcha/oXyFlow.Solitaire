@@ -40,7 +40,6 @@ const RING: usize = CLOSE + 1;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuickOptions {
     pub aids: Aids,
-    /// Whether all sound is on.
     pub enabled: bool,
     /// The master level the player set; it stays as it is while the sound is off.
     pub volume: u8,
@@ -60,12 +59,11 @@ impl QuickOptions {
         }
     }
 
-    /// The level the rows draw and step from: 0 while the sound is off.
     pub(super) fn shown_volume(&self) -> u8 {
         if self.enabled { self.volume } else { SILENT }
     }
 
-    /// Sets the level. A level above 0 switches the sound on; a level of 0 leaves the switch as it is.
+    /// A level above 0 switches the sound on; a level of 0 leaves the switch as it is.
     pub(super) fn set_volume(&mut self, value: u8) {
         let value = value.min(100);
         if value > SILENT {

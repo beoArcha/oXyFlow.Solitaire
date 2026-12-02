@@ -91,8 +91,7 @@ pub(super) fn value(
     }
 }
 
-/// The level a row shows and steps from. The master row is at 0 while the sound is off, so the
-/// switch and the level are never both active.
+/// The level a row shows and steps from, which is 0 on the master row while the sound is off.
 pub(super) fn level(field: Field, settings: &Settings) -> Option<u8> {
     match field {
         Field::Master if !settings.audio.enabled => Some(SILENT),
@@ -102,8 +101,7 @@ pub(super) fn level(field: Field, settings: &Settings) -> Option<u8> {
     }
 }
 
-/// The settings after a level input. A level above 0 switches the master sound on; a level of 0
-/// leaves the switch as it is.
+/// A master level above 0 also switches the sound on; a level of 0 leaves the switch as it is.
 pub(super) fn with_level(field: Field, settings: &Settings, value: u8) -> Option<Settings> {
     let mut next = settings.clone();
     match field {

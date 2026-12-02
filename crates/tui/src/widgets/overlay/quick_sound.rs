@@ -21,7 +21,6 @@ use crate::widgets::slider;
 /// Rows the two sound entries take in the dialog body.
 pub(super) const ROWS: u16 = 2;
 
-/// Switches all sound off, or back on at the level the player left it.
 pub(super) fn toggle(state: &mut QuickOptions) {
     state.enabled = !state.enabled;
 }
