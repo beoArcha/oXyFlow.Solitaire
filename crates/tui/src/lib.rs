@@ -26,6 +26,8 @@ pub mod widgets;
 
 #[cfg(test)]
 mod accessibility_tests;
+#[cfg(any(test, feature = "dev"))]
+mod test_doubles;
 #[cfg(test)]
 mod test_support;
 
