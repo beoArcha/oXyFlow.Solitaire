@@ -305,8 +305,24 @@ fn every_row_stays_reachable_at_100_by_30_in_every_offered_language() {
     for locale in Locale::offered() {
         set_locale(locale);
         for tab in Tab::ALL {
-            let mut h = open_settings();
-            h.resize(100, 30);
+            let mut settings = Settings {
+                locale,
+                ..Settings::default()
+            };
+            settings.audio.music.enabled = true;
+            let mut h = Harness::with(
+                crate::storage::memory::MemoryStorage {
+                    settings: Some(settings),
+                    ..Default::default()
+                },
+                crate::test_support::TRUE_COLOR,
+                100,
+                30,
+            );
+            for _ in 0..super::settings_menu_index() {
+                h.press(KeyCode::Down);
+            }
+            h.press(KeyCode::Enter);
             switch_to_tab(&mut h, tab);
             for (index, field) in tab.fields().iter().enumerate() {
                 let lines = h.lines();

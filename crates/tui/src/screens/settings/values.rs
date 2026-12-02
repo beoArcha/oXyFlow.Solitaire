@@ -3,6 +3,7 @@
 pub use super::change::changed_for_facts;
 #[cfg(test)]
 pub use super::change::{changed, changed_with_custom};
+use super::dependencies::blocking_switch;
 use super::font_rows;
 use super::game_option_rows;
 use super::options::{FIELDS, Field};
@@ -267,7 +268,8 @@ pub(super) fn line_for_draw(
     if field == Field::Priority {
         value = priority_row::value(settings, facts);
     }
-    if field == Field::WindowSize && is_unavailable(field, audio_available, facts) {
+    let unavailable = is_unavailable(field, audio_available, facts);
+    if field == Field::WindowSize && unavailable {
         value = t("settings.value.unavailable").into_owned();
     }
     if field.is_audio() && !audio_available {
@@ -276,14 +278,14 @@ pub(super) fn line_for_draw(
     if let Some(aid) = field.aid() {
         value = aid.value_for_size(&settings.aids(), columns, settings.interface_size);
     }
+    let blocked = blocking_switch(field, settings, audio_available, facts).is_some();
     let framed = match arrows {
         Some((left, right))
-            if !is_unavailable(field, audio_available, facts)
-                && !field.is_action()
-                && !field.is_sound_row() =>
+            if !blocked && !unavailable && !field.is_action() && !field.is_sound_row() =>
         {
             format!("{left} {value} {right}")
         }
+        _ if blocked => format!(" ({value})"),
         _ => format!("  {value}"),
     };
     let name = t(field.label_key()).into_owned();

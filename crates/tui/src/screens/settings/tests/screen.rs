@@ -131,18 +131,22 @@ fn a_click_changes_the_clicked_row_forward() {
 
 #[test]
 fn every_row_changes_by_mouse() {
-    let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
-    let ctx = fixture.ctx(AudioStatus::Ready);
     for tab in [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay] {
         for field in tab.fields().iter().copied().filter(|field| {
             !super::is_console_font_row(*field) && !field.is_action() && !field.is_sound_row()
         }) {
+            let mut settings = Settings::default();
+            if matches!(field, Field::MusicPlace | Field::Genre(_)) {
+                settings.audio.music.enabled = true;
+            }
+            let local_fixture = Fixture::new(settings.clone(), TRUE_COLOR);
+            let local_ctx = local_fixture.ctx(AudioStatus::Ready);
             let mut screen = SettingsScreen::new();
-            switch_screen_tab(&mut screen, &ctx, tab);
-            let lines = render(&mut screen, &ctx);
+            switch_screen_tab(&mut screen, &local_ctx, tab);
+            let lines = render(&mut screen, &local_ctx);
             let (column, row) = row_at(&lines, field);
-            let effect = screen.handle_mouse(&click(column, row), &ctx);
-            let next = changed(field, &fixture.settings, Step::Next);
+            let effect = screen.handle_mouse(&click(column, row), &local_ctx);
+            let next = changed(field, &settings, Step::Next);
             let expected = if field.is_interface() {
                 Effect::Preview(next)
             } else {

@@ -7,6 +7,7 @@ use ratatui::widgets::{Paragraph, Wrap};
 
 use super::FOOTER;
 use super::arrows::{Arrows, glyphs, locate};
+use super::dependencies::is_blocked;
 use super::options::Field;
 use super::typed_value::TypedValue;
 use super::values::{is_unavailable, line_for_draw, unavailable_reason_key};
@@ -160,20 +161,22 @@ pub(super) fn draw_list(
         }
         let index = first_shown + offset;
         let focused = index == focus;
+        let blocked = is_blocked(field, ctx);
         let text = row_text(field, focused, columns, typed, ctx);
         let cell = Rect::new(area.x, area.y + dy, row_width, 1);
         let style = if focused {
             ctx.theme.focus()
-        } else if is_unavailable_field(field, ctx) {
+        } else if blocked || is_unavailable_field(field, ctx) {
             ctx.theme.style(Token::TextMuted, Token::Background)
         } else {
             ctx.theme.base()
         };
-        if focused && !field.is_sound_row() {
+        if focused && !blocked && !field.is_sound_row() {
             drawn.arrows = locate(index, &text, cell, glyphs(ctx));
         }
         drawn.rows.push((index, cell));
         if let Some(slot) = field.sound_row_index()
+            && !blocked
             && let Some(row) = sound_rows.get_mut(slot)
         {
             row.draw(frame, cell, &text, style);
@@ -268,6 +271,11 @@ pub(super) fn footer_segments(
             Segment::plain("   "),
         ];
         segments.extend(footer::key_segments(&FOOTER[2..]));
+        return segments;
+    }
+    if focus.is_some_and(|field| is_unavailable_field(field, ctx)) {
+        let mut segments = vec![Segment::plain(tabs), Segment::plain("   ")];
+        segments.extend(footer::key_segments(&FOOTER[1..]));
         return segments;
     }
     if focus.is_some_and(Field::is_sound_row) {
