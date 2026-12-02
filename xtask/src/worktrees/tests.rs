@@ -8,6 +8,7 @@ use std::process::Command;
 use super::inspect::{Entry, Listing, State, inspect};
 use super::pulls::PullRequests;
 use super::{WorktreesError, remove_merged};
+use crate::test_support::TempDir;
 
 struct NoPulls;
 
@@ -26,26 +27,21 @@ impl PullRequests for Finished {
 }
 
 struct Fixture {
-    base: PathBuf,
+    base: TempDir,
 }
 
 impl Fixture {
     fn new(name: &str, with_origin: bool) -> Self {
-        let base =
-            std::env::temp_dir().join(format!("oxysol-worktrees-{}-{name}", std::process::id()));
-        if base.exists() {
-            fs::remove_dir_all(&base).expect("clean the old temporary folder");
-        }
-        fs::create_dir_all(&base).expect("create the temporary folder");
+        let base = TempDir::new(&format!("worktrees-{name}"));
         let fixture = Self { base };
         if with_origin {
             let origin = fixture.origin();
             git(
-                &fixture.base,
+                fixture.path(),
                 &["init", "-q", "--bare", "-b", "main", text(&origin)],
             );
         }
-        git(&fixture.base, &["init", "-q", "-b", "main", "repo"]);
+        git(fixture.path(), &["init", "-q", "-b", "main", "repo"]);
         git(&fixture.repo(), &["config", "user.name", "Test"]);
         git(
             &fixture.repo(),
@@ -62,17 +58,21 @@ impl Fixture {
         fixture
     }
 
+    fn path(&self) -> &Path {
+        self.base.path()
+    }
+
     fn repo(&self) -> PathBuf {
-        self.base.join("repo")
+        self.base.path().join("repo")
     }
 
     fn origin(&self) -> PathBuf {
-        self.base.join("origin.git")
+        self.base.path().join("origin.git")
     }
 
     /// A worktree beside the repository on a new branch from `main`, with one commit pushed upstream.
     fn feature(&self, branch: &str, folder: &str) -> PathBuf {
-        let path = self.base.join(folder);
+        let path = self.base.path().join(folder);
         git(
             &self.repo(),
             &["worktree", "add", "-q", "-b", branch, text(&path), "main"],
@@ -80,14 +80,6 @@ impl Fixture {
         commit(&path, &format!("{folder}.txt"));
         git(&path, &["push", "-q", "-u", "origin", branch]);
         path
-    }
-}
-
-impl Drop for Fixture {
-    fn drop(&mut self) {
-        if let Err(error) = fs::remove_dir_all(&self.base) {
-            eprintln!("warning: cannot remove `{}`: {error}", self.base.display());
-        }
     }
 }
 
@@ -129,7 +121,7 @@ fn set_up(name: &str) -> Fixture {
             "-q",
             "-b",
             "feat/fresh",
-            text(&fixture.base.join("wt-fresh")),
+            text(&fixture.path().join("wt-fresh")),
             "main",
         ],
     );
@@ -184,31 +176,35 @@ fn closed_or_merged_pull_request_marks_a_branch_merged() {
 #[test]
 fn merged_worktree_with_changes_is_kept() {
     let fixture = set_up("dirty");
-    fs::write(fixture.base.join("wt-ancestor").join("draft.txt"), "wip\n").expect("write");
+    fs::write(
+        fixture.path().join("wt-ancestor").join("draft.txt"),
+        "wip\n",
+    )
+    .expect("write");
     let listing = inspect(&fixture.repo(), &NoPulls).expect("inspect");
     let entry = find(&listing, "wt-ancestor");
     assert!(entry.dirty);
     assert!(!entry.is_removable());
     let failed = remove_merged(&fixture.repo(), &listing, false).expect("remove");
     assert_eq!(failed, 0);
-    assert!(fixture.base.join("wt-ancestor").exists());
-    assert!(!fixture.base.join("wt-squash").exists());
+    assert!(fixture.path().join("wt-ancestor").exists());
+    assert!(!fixture.path().join("wt-squash").exists());
 }
 
 #[test]
 fn remove_deletes_merged_worktrees_and_prunes_missing_folders() {
     let fixture = set_up("remove");
     fixture.feature("feat/vanished", "wt-vanished");
-    fs::remove_dir_all(fixture.base.join("wt-vanished")).expect("delete the folder");
+    fs::remove_dir_all(fixture.path().join("wt-vanished")).expect("delete the folder");
     let listing = inspect(&fixture.repo(), &NoPulls).expect("inspect");
     assert!(find(&listing, "wt-vanished").missing);
 
     let failed = remove_merged(&fixture.repo(), &listing, false).expect("remove");
 
     assert_eq!(failed, 0);
-    assert!(!fixture.base.join("wt-ancestor").exists());
-    assert!(!fixture.base.join("wt-squash").exists());
-    assert!(fixture.base.join("wt-open").exists());
+    assert!(!fixture.path().join("wt-ancestor").exists());
+    assert!(!fixture.path().join("wt-squash").exists());
+    assert!(fixture.path().join("wt-open").exists());
     let after = inspect(&fixture.repo(), &NoPulls).expect("inspect");
     assert!(!is_listed(&after, "wt-ancestor"));
     assert!(!is_listed(&after, "wt-vanished"));
@@ -224,10 +220,10 @@ fn unregistered_worktree_folders_are_orphans() {
     fs::create_dir_all(&ghost).expect("create the folder");
     let admin = format!("{main}/.git/worktrees/ghost");
     fs::write(ghost.join(".git"), format!("gitdir: {admin}\n")).expect("write the marker");
-    let stray = fixture.base.join("stray");
+    let stray = fixture.path().join("stray");
     fs::create_dir_all(&stray).expect("create the folder");
     fs::write(stray.join(".git"), "gitdir: /nowhere/.git/worktrees/x\n").expect("write the marker");
-    let plain = fixture.base.join("plain");
+    let plain = fixture.path().join("plain");
     fs::create_dir_all(plain.join(".git")).expect("create a repository folder");
 
     let listing = inspect(&repo, &NoPulls).expect("inspect");

@@ -25,6 +25,17 @@ engines:
       # Date: 2026-12-01. Revisit when the score syntax changes, or when Codacy offers
       # pattern-level config.
       - xtask/src/midi/error.rs
+      # Rule: Codacy "std::env::temp_dir() should not be used for security operations"
+      # (HIGH, CWE-377), group C of the 2026-12-01 findings; the exact slug is confirmed in the UI
+      # like the engine key above.
+      # File: xtask/src/test_support.rs
+      # False positive: this `#[cfg(test)]` helper only places test fixtures; no runtime code and no
+      # trust decision reads the temporary root. The name combines the process id with an atomic
+      # counter, `create_dir` retries a taken name instead of reusing the directory, and the guard
+      # removes the tree when the test ends, also after a failure.
+      # Date: 2026-12-02. Revisit when the helper stops being test-only, or when Codacy offers
+      # pattern-level config.
+      - xtask/src/test_support.rs
 
 # Dismissed in the UI (2026-12-01): four single findings of the same rule,
 # codacy.yaml.security.hard-coded-tokens ("Hardcoded tokens"). They are not isolated and not

@@ -11,6 +11,8 @@ pub mod rng;
 pub mod rules;
 pub mod session;
 pub mod solver;
+#[cfg(test)]
+mod test_support;
 
 pub use card::{Card, CardId, Color, Rank, Suit};
 pub use game::{

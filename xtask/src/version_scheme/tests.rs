@@ -1,12 +1,12 @@
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
-use std::sync::atomic::{AtomicU32, Ordering};
 
 use super::{
     GitError, Semver, assemble, build_version, effective_version, merges_since_version_change,
     parse_semver, release_tag, source_fallback, watched_files, windows_file_version,
 };
+use crate::test_support::TempDir;
 
 #[test]
 fn the_merge_count_is_added_to_the_patch() {
@@ -58,18 +58,15 @@ fn the_windows_file_version_packs_sixteen_bits_per_part() {
     assert_eq!(windows_file_version("nope"), None);
 }
 
-static COUNTER: AtomicU32 = AtomicU32::new(0);
-
 struct TempRepo {
-    path: PathBuf,
+    temp: TempDir,
 }
 
 impl TempRepo {
     fn new() -> Option<Self> {
-        let id = COUNTER.fetch_add(1, Ordering::SeqCst);
-        let path = std::env::temp_dir().join(format!("oxysol-version-{}-{id}", std::process::id()));
-        fs::create_dir_all(&path).ok()?;
-        let repo = Self { path };
+        let repo = Self {
+            temp: TempDir::new("version"),
+        };
         repo.git(&["init", "-q", "-b", "main"])?;
         Some(repo)
     }
@@ -84,14 +81,14 @@ impl TempRepo {
             ])
             .args(["-c", "commit.gpgsign=false"])
             .args(args)
-            .current_dir(&self.path)
+            .current_dir(self.temp.path())
             .status()
             .ok()?;
         status.success().then_some(())
     }
 
     fn commit(&self, file: &str, text: &str) -> Option<()> {
-        fs::write(self.path.join(file), text).ok()?;
+        fs::write(self.temp.path().join(file), text).ok()?;
         self.git(&["add", "-A"])?;
         self.git(&["commit", "-q", "-m", file])
     }
@@ -102,14 +99,8 @@ impl TempRepo {
     }
 }
 
-impl Drop for TempRepo {
-    fn drop(&mut self) {
-        fs::remove_dir_all(&self.path).ok();
-    }
-}
-
 fn root(repo: &TempRepo) -> &Path {
-    &repo.path
+    repo.temp.path()
 }
 
 #[test]
