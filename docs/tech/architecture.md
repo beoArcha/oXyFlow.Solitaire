@@ -337,6 +337,7 @@ pub trait Audio {
     fn play(&mut self, cue: SoundCue);
     fn stop(&mut self, channel: AudioChannel);           // stop now, without changing the channel settings
     fn set_in_game(&mut self, _in_game: bool) {}         // default empty; App updates on screen changes
+    fn tick(&mut self, _now: Instant) {}                 // default empty; called on Input::Tick to reopen a lost device
 }
 pub struct NullAudio { status: AudioStatus }             // silent; reports the status it was built with (`NullAudio::new`)
 
@@ -982,8 +983,14 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   feature off (`NotBuilt`), no working device (`NoDevice`), selected style does not load
   (`StyleFailed`), otherwise `Ready`. A `NullAudio` carries the reason. The settings show the reason
   text from `settings.audio.*`. Changing the style builds the new `Mixer` before the output lock is
-  taken and swaps it in under the lock (`Output::replace_mixer`). Linux release builds are made with
-  `--no-default-features` and report `NotBuilt` (T-18).
+  taken and swaps it in under the lock (`Output::replace_mixer`).
+  Transient `cpal` stream notices (`DeviceChanged`, `Xrun`, `RealtimeDenied`) leave the output stream
+  running; any other error marks the stream stopped and logs once per loss. `Audio::tick`, called on
+  `Input::Tick` with the current `Instant`, drops a stopped stream (preserving playlist state) and
+  reopens the device at most every 2 seconds with the last settings and in-game state, reloading the
+  sound style, music catalog and win sounds when the reopened device uses a different sample rate.
+  Remote sessions and builds without the `audio` feature use `NullAudio` and never try to reopen.
+  Linux release builds are made with `--no-default-features` and report `NotBuilt` (T-18).
 
 ## Errors and logging
 
