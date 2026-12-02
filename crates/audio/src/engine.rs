@@ -115,17 +115,20 @@ impl Engine {
         self.playlist.epoch()
     }
 
-    /// True when all synthesizers are idle (music, win and all effect voices) with no next music
-    /// piece scheduled, or when master gain is settled at zero.
+    /// True when all synthesizers are idle or silent (master or music gain settled at zero).
     pub fn is_silent(&self) -> bool {
         if self.master_gain.is_settled_zero() {
             return true;
         }
-        let music_idle =
-            self.music.is_finished() && (self.current_music.is_none() || self.playlist.len() == 0);
-        let win_idle = self.win.is_finished();
-        let effects_idle = self.effects.iter().all(|voice| voice.synth.is_finished());
-        music_idle && win_idle && effects_idle
+        let music_active = !self.music_gain.is_settled_zero()
+            && (!self.music.is_finished()
+                || (self.current_music.is_some() && self.playlist.len() > 0));
+        let win_active = !self.win.is_finished() && !self.win_gain.is_settled_zero();
+        let effects_active = self
+            .effects
+            .iter()
+            .any(|voice| !voice.synth.is_finished() && !voice.gain.is_settled_zero());
+        !music_active && !win_active && !effects_active
     }
 
     pub fn apply(&mut self, command: Command) {

@@ -1,5 +1,5 @@
 #[path = "fake_device.rs"]
-mod fake_device;
+pub(super) mod fake_device;
 
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Barrier, Mutex};
@@ -8,10 +8,11 @@ use std::time::{Duration, Instant};
 use fake_device::{FakeScript, FakeStream, ScriptOpener, bundle_loader};
 
 use super::Player;
+use super::active::IDLE_PAUSE_DELAY;
 use super::shared::NoticeKind;
 use crate::test_support::{RATE, settings_with};
 
-fn finish_reopen(player: &mut Player<FakeStream>, now: Instant) {
+pub(super) fn finish_reopen(player: &mut Player<FakeStream>, now: Instant) {
     let deadline = Instant::now() + Duration::from_secs(2);
     while player.is_reopening() && Instant::now() < deadline {
         std::thread::yield_now();
@@ -21,7 +22,7 @@ fn finish_reopen(player: &mut Player<FakeStream>, now: Instant) {
 }
 
 #[test]
-fn reopen_is_nonblocking_throttled_and_reloads_on_sample_rate_change() {
+fn reopen_is_nonblocking_throttles_and_reloads_on_sample_rate_change() {
     let script = FakeScript::default();
     script.push_ok(RATE);
     let load_calls = Arc::new(Mutex::new(Vec::new()));
@@ -40,13 +41,13 @@ fn reopen_is_nonblocking_throttled_and_reloads_on_sample_rate_change() {
     let block = first.pull(512);
     assert!(block.iter().any(|s| s.abs() > 1e-4));
 
-    first.emit_error(NoticeKind::DeviceChanged);
+    first.emit_error(NoticeKind::DeviceChanged, None);
     let t0 = Instant::now();
     player.tick(t0);
     assert!(player.is_running());
     assert_eq!(script.attempts(), 1);
 
-    first.emit_error(NoticeKind::DeviceNotAvailable);
+    first.emit_error(NoticeKind::DeviceNotAvailable, Some("device lost"));
     script.push_err();
     player.tick(t0);
     assert!(!player.is_running());
@@ -81,7 +82,7 @@ fn reopen_is_nonblocking_throttled_and_reloads_on_sample_rate_change() {
 }
 
 #[test]
-fn idle_stream_pauses_after_five_seconds_and_resumes_without_losing_first_sound() {
+fn idle_stream_pauses_after_delay_and_resumes_without_losing_first_sound() {
     let script = FakeScript::default();
     script.push_ok(RATE);
     let load_calls = Arc::new(Mutex::new(Vec::new()));
@@ -101,9 +102,9 @@ fn idle_stream_pauses_after_five_seconds_and_resumes_without_losing_first_sound(
     player.tick(t0);
     player.tick(t0 + Duration::from_millis(100));
     assert!(!player.is_paused());
-    player.tick(t0 + Duration::from_millis(5_099));
+    player.tick(t0 + Duration::from_millis(100) + IDLE_PAUSE_DELAY - Duration::from_millis(1));
     assert!(!player.is_paused());
-    player.tick(t0 + Duration::from_millis(5_100));
+    player.tick(t0 + Duration::from_millis(100) + IDLE_PAUSE_DELAY);
     assert!(player.is_paused());
     assert!(handle.is_paused());
     assert_eq!(handle.pause_count(), 1);
@@ -120,31 +121,32 @@ fn idle_stream_pauses_after_five_seconds_and_resumes_without_losing_first_sound(
         "first sound after idle pause was lost"
     );
 
-    let t1 = t0 + Duration::from_secs(10);
+    let settle = Duration::from_secs(2);
+    let t1 = t0 + IDLE_PAUSE_DELAY + settle;
     player.tick(t1);
-    player.tick(t1 + Duration::from_secs(6));
+    player.tick(t1 + IDLE_PAUSE_DELAY + settle);
     assert!(!player.is_paused());
 
     let _ = handle.pull(RATE as usize * 2);
-    let t2 = t1 + Duration::from_secs(7);
+    let t2 = t1 + IDLE_PAUSE_DELAY + settle + Duration::from_secs(1);
     player.tick(t2);
     assert!(!player.is_paused());
-    player.tick(t2 + Duration::from_secs(5));
+    player.tick(t2 + IDLE_PAUSE_DELAY);
     assert!(player.is_paused());
 
     player.play("drum_roll_1");
     assert!(!player.is_paused());
     let win_block = handle.pull(512);
     assert!(win_block.iter().any(|s| s.abs() > 1e-4));
-    let t3 = t2 + Duration::from_secs(6);
+    let t3 = t2 + IDLE_PAUSE_DELAY + Duration::from_secs(1);
     player.tick(t3);
-    player.tick(t3 + Duration::from_secs(6));
+    player.tick(t3 + IDLE_PAUSE_DELAY);
     assert!(!player.is_paused(), "win sound must prevent idle pause");
 
     let _ = handle.pull(RATE as usize * 2);
-    let t4 = t3 + Duration::from_secs(7);
+    let t4 = t3 + IDLE_PAUSE_DELAY + Duration::from_secs(1);
     player.tick(t4);
-    player.tick(t4 + Duration::from_secs(5));
+    player.tick(t4 + IDLE_PAUSE_DELAY);
     assert!(player.is_paused());
 }
 
@@ -166,7 +168,7 @@ fn start_with_recovers_from_initial_failure_and_handles_unsupported_pause() {
     let handle = script.handle(0);
     let _ = handle.pull(64);
     player.tick(t0 + Duration::from_secs(1));
-    player.tick(t0 + Duration::from_secs(7));
+    player.tick(t0 + Duration::from_secs(1) + IDLE_PAUSE_DELAY);
     assert!(!player.is_paused());
     assert_eq!(handle.pause_count(), 0);
 }

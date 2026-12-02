@@ -1,6 +1,6 @@
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
-use std::thread::{self, JoinHandle};
+use std::thread;
 
 use super::device::{AudioOpener, AudioStream, PlayerError, RenderCallback};
 use super::queue::{CallbackProcessor, CommandSender, QUEUE_CAPACITY, command_channel};
@@ -30,18 +30,13 @@ pub(super) fn open_with_cache<O: AudioOpener>(
     let err_slot = Arc::clone(&shared_for_err);
     let mut prepare = |sample_rate: u32| -> Result<RenderCallback, PlayerError> {
         let library = load_or_reuse(load, cached, sample_rate)?;
-        let (sender, rx, mailbox) = command_channel(QUEUE_CAPACITY, 1);
+        let (sender, rx) = command_channel(QUEUE_CAPACITY);
         let engine = Engine::with_playlist_state(Arc::clone(&library), playlist_state);
-        let mut processor = CallbackProcessor::new(
-            engine,
-            rx,
-            Arc::clone(&mailbox),
-            Arc::clone(&shared_for_err),
-        );
+        let mut processor = CallbackProcessor::new(engine, rx, Arc::clone(&shared_for_err));
         prepared = Some((library, sender, Arc::clone(&shared_for_err)));
         Ok(Box::new(move |out| processor.render(out)))
     };
-    let on_error = Box::new(move |kind| err_slot.record_notice(kind));
+    let on_error = Box::new(move |kind, msg: Option<&str>| err_slot.record_notice(kind, msg));
     let (sample_rate, stream) = opener.open(&mut prepare, on_error)?;
     let (library, sender, shared) = prepared.ok_or(PlayerError::NoDevice)?;
     Ok(OpenedOutput {
@@ -71,7 +66,7 @@ fn load_or_reuse(
 pub(super) struct ReopenWorker<S: AudioStream> {
     req_tx: Option<Sender<PlaylistState>>,
     res_rx: Receiver<Result<OpenedOutput<S>, PlayerError>>,
-    handle: Option<JoinHandle<()>>,
+    spawned: bool,
 }
 
 impl<S: AudioStream + 'static> ReopenWorker<S> {
@@ -92,35 +87,34 @@ impl<S: AudioStream + 'static> ReopenWorker<S> {
                     }
                 }
             });
-        let handle = match handle {
-            Ok(join) => Some(join),
+        let spawned = match handle {
+            Ok(_detached) => true,
             Err(error) => {
                 tracing::warn!(%error, "cannot spawn audio reopen worker thread");
-                None
+                false
             }
         };
         Self {
             req_tx: Some(req_tx),
             res_rx,
-            handle,
+            spawned,
         }
     }
 
     pub(super) fn request(&self, state: PlaylistState) -> bool {
+        if !self.spawned {
+            return false;
+        }
         let Some(tx) = &self.req_tx else {
             return false;
         };
-        if self.handle.is_none() {
-            return false;
-        }
         tx.send(state).is_ok()
     }
 
     pub(super) fn try_recv(&self) -> Option<Result<OpenedOutput<S>, PlayerError>> {
         match self.res_rx.try_recv() {
             Ok(result) => Some(result),
-            Err(TryRecvError::Empty) => None,
-            Err(TryRecvError::Disconnected) => None,
+            Err(TryRecvError::Empty | TryRecvError::Disconnected) => None,
         }
     }
 }
@@ -128,10 +122,5 @@ impl<S: AudioStream + 'static> ReopenWorker<S> {
 impl<S: AudioStream> Drop for ReopenWorker<S> {
     fn drop(&mut self) {
         drop(self.req_tx.take());
-        if let Some(handle) = self.handle.take()
-            && let Err(panic) = handle.join()
-        {
-            tracing::warn!(?panic, "audio reopen worker thread panicked");
-        }
     }
 }

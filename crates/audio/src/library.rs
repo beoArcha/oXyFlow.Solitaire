@@ -109,38 +109,6 @@ impl Default for Mix {
 }
 
 impl Mix {
-    #[cfg(feature = "device")]
-    pub(crate) fn from_parts(
-        style: Option<u16>,
-        master: f32,
-        fades_on_win: bool,
-        gains: [f32; MAX_SOUNDS],
-        enabled: [bool; MAX_SOUNDS],
-    ) -> Self {
-        Self {
-            style,
-            master,
-            fades_on_win,
-            gains,
-            enabled,
-        }
-    }
-
-    #[cfg(feature = "device")]
-    pub(crate) fn raw_style(&self) -> Option<u16> {
-        self.style
-    }
-
-    #[cfg(feature = "device")]
-    pub(crate) fn raw_gains(&self) -> &[f32; MAX_SOUNDS] {
-        &self.gains
-    }
-
-    #[cfg(feature = "device")]
-    pub(crate) fn raw_enabled(&self) -> &[bool; MAX_SOUNDS] {
-        &self.enabled
-    }
-
     pub(crate) fn style(&self) -> Option<usize> {
         self.style.map(usize::from)
     }
@@ -222,7 +190,8 @@ impl Library {
         self.style_index.contains_key(id)
     }
 
-    pub fn resolves(&self, id: &str, style: &str) -> bool {
+    #[cfg(test)]
+    pub(crate) fn resolves(&self, id: &str, style: &str) -> bool {
         let Some(style_idx) = self.style_index.get(style).copied() else {
             return false;
         };
@@ -234,6 +203,43 @@ impl Library {
             Some(SoundKind::Effect) => self.effect_entry(key, style_idx).is_some(),
             None => false,
         }
+    }
+
+    #[cfg(feature = "device")]
+    pub(crate) fn is_mix_audible(&self, mix: &Mix) -> bool {
+        mix.style().is_some()
+            && mix.master() > 0.0
+            && (0..self.entries.len()).any(|idx| mix.is_on(idx) && mix.gain(idx) > 0.0)
+    }
+
+    #[cfg(feature = "device")]
+    pub(crate) fn is_scene_audible(&self, tag: Option<Tag>, mix: &Mix) -> bool {
+        let Some(tag) = tag else {
+            return false;
+        };
+        mix.style().is_some()
+            && mix.master() > 0.0
+            && self
+                .music_entries
+                .iter()
+                .copied()
+                .any(|idx| self.entry_has_tag(idx, tag) && mix.is_on(idx) && mix.gain(idx) > 0.0)
+    }
+
+    #[cfg(feature = "device")]
+    pub(crate) fn is_sound_audible(&self, key: SoundKey, mix: &Mix) -> bool {
+        let Some(style_idx) = mix.style() else {
+            return false;
+        };
+        if mix.master() <= 0.0 {
+            return false;
+        }
+        let entry = match self.sound_kind(key) {
+            Some(SoundKind::Effect) => self.effect_entry(key, style_idx),
+            Some(SoundKind::Music | SoundKind::Win) => self.shared_entry(key),
+            None => None,
+        };
+        entry.is_some_and(|idx| mix.is_on(idx) && mix.gain(idx) > 0.0)
     }
 
     pub fn tag(&self, name: &str) -> Option<Tag> {

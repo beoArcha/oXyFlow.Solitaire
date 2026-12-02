@@ -27,8 +27,8 @@ impl FakeHandle {
         out
     }
 
-    pub(super) fn emit_error(&self, kind: NoticeKind) {
-        (self.on_error)(kind);
+    pub(super) fn emit_error(&self, kind: NoticeKind, message: Option<&str>) {
+        (self.on_error)(kind, message);
     }
 
     pub(super) fn is_paused(&self) -> bool {
@@ -51,19 +51,30 @@ impl FakeHandle {
 pub(super) struct FakeStream {
     paused: Arc<AtomicBool>,
     dropped: Arc<AtomicBool>,
+    dropped_count: Arc<AtomicUsize>,
     play_count: Arc<AtomicUsize>,
     pause_count: Arc<AtomicUsize>,
     unsupported_pause: Arc<AtomicBool>,
+    play_errors: Arc<Mutex<VecDeque<StreamOpError>>>,
 }
 
 impl Drop for FakeStream {
     fn drop(&mut self) {
         self.dropped.store(true, Ordering::Relaxed);
+        self.dropped_count.fetch_add(1, Ordering::Relaxed);
     }
 }
 
 impl AudioStream for FakeStream {
     fn play(&self) -> Result<(), StreamOpError> {
+        if let Some(err) = self
+            .play_errors
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .pop_front()
+        {
+            return Err(err);
+        }
         self.play_count.fetch_add(1, Ordering::Relaxed);
         self.paused.store(false, Ordering::Relaxed);
         Ok(())
@@ -83,8 +94,10 @@ impl AudioStream for FakeStream {
 pub(super) struct FakeScript {
     results: Arc<Mutex<VecDeque<Result<u32, ()>>>>,
     attempts: Arc<AtomicUsize>,
+    dropped_count: Arc<AtomicUsize>,
     handles: Arc<Mutex<Vec<FakeHandle>>>,
     gate: Arc<Mutex<Option<Arc<Barrier>>>>,
+    play_errors: Arc<Mutex<VecDeque<StreamOpError>>>,
     pub(super) unsupported_pause: Arc<AtomicBool>,
 }
 
@@ -103,12 +116,23 @@ impl FakeScript {
             .push_back(Err(()));
     }
 
+    pub(super) fn push_play_error(&self, err: StreamOpError) {
+        self.play_errors
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push_back(err);
+    }
+
     pub(super) fn set_gate(&self, barrier: Arc<Barrier>) {
         *self.gate.lock().unwrap_or_else(PoisonError::into_inner) = Some(barrier);
     }
 
     pub(super) fn attempts(&self) -> usize {
         self.attempts.load(Ordering::Relaxed)
+    }
+
+    pub(super) fn dropped_count(&self) -> usize {
+        self.dropped_count.load(Ordering::Relaxed)
     }
 
     pub(super) fn handle(&self, index: usize) -> FakeHandle {
@@ -171,9 +195,11 @@ impl AudioOpener for ScriptOpener {
             FakeStream {
                 paused,
                 dropped,
+                dropped_count: Arc::clone(&self.0.dropped_count),
                 play_count,
                 pause_count,
                 unsupported_pause: Arc::clone(&self.0.unsupported_pause),
+                play_errors: Arc::clone(&self.0.play_errors),
             },
         ))
     }
@@ -193,6 +219,23 @@ pub(super) fn bundle_loader(calls: Arc<Mutex<Vec<u32>>>) -> Loader {
                 manifest: crate::test_support::sample_manifest(),
                 styles: &styles,
                 files: &files,
+            },
+            sample_rate,
+        )
+    })
+}
+
+pub(super) fn broken_loader(calls: Arc<Mutex<Vec<u32>>>) -> Loader {
+    Box::new(move |sample_rate| {
+        calls
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(sample_rate);
+        crate::Library::load(
+            &crate::Assets {
+                manifest: "not valid toml = [",
+                styles: &[],
+                files: &[],
             },
             sample_rate,
         )

@@ -216,8 +216,8 @@ fn scenes_switch_between_in_game_main_menu_and_silent() {
 #[test]
 fn style_change_keeps_piece_and_exact_sample_position() {
     let bundle = TestBundle::new();
-    let identical_a = kit_toml(Some("A"), "", false);
-    let identical_b = kit_toml(Some("B"), "", false);
+    let identical_a = kit_toml(Some("A"), "");
+    let identical_b = kit_toml(Some("B"), "");
     let styles = [
         StyleAsset {
             id: "default",

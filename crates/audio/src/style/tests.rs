@@ -6,11 +6,11 @@ use super::*;
 use crate::test_support::kit_toml;
 
 fn with_lead(body: &str) -> String {
-    kit_toml(None, body, false)
+    kit_toml(None, body)
 }
 
 fn with_snare(body: &str) -> String {
-    let mut text = kit_toml(None, "", false);
+    let mut text = kit_toml(None, "");
     text = text.replace(
         "[hit.snare]\nwaveform = \"noise\"\nattack = 0.001\ndecay = 0.05\nsustain = 0.0\nrelease = 0.02\ngain = 0.3\n",
         &format!("[hit.snare]\n{body}"),
@@ -23,7 +23,6 @@ fn parses_the_full_schema_and_name() {
     let mut text = kit_toml(
         Some("Default"),
         "waveform = \"square\"\nattack = 0.01\ndecay = 0.1\nsustain = 0.5\nrelease = 0.2\ngain = 0.8\n",
-        true,
     );
     text = text.replace(
         "[role.bell]\nwaveform = \"sine\"\nattack = 0.005\ndecay = 0.0\nsustain = 1.0\nrelease = 0.05\ngain = 0.4\n",
@@ -109,14 +108,14 @@ fn integers_are_accepted_for_numeric_fields() {
 #[test]
 fn unknown_or_unpitched_role_and_unknown_hit_are_errors() {
     for key in ["drums", "fireworks", "piano"] {
-        let text = format!("[role.{key}]\n\n{}", kit_toml(None, "", false));
+        let text = format!("[role.{key}]\n\n{}", kit_toml(None, ""));
         let result = Style::parse(&text);
         assert!(
             matches!(result, Err(StyleError::UnknownRole(ref found)) if found == key),
             "{key}: {result:?}"
         );
     }
-    let text = format!("[hit.cowbell]\n\n{}", kit_toml(None, "", false));
+    let text = format!("[hit.cowbell]\n\n{}", kit_toml(None, ""));
     let result = Style::parse(&text);
     assert!(matches!(result, Err(StyleError::UnknownHit(ref found)) if found == "cowbell"));
 }

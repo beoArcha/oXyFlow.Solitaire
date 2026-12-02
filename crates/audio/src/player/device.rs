@@ -11,7 +11,7 @@ const MONO_BLOCK_FRAMES: usize = 512;
 pub type RenderCallback = Box<dyn FnMut(&mut [f32]) + Send>;
 
 /// Error notification callback executed by the audio backend without locks or allocations.
-pub type ErrorCallback = Box<dyn Fn(NoticeKind) + Send + Sync>;
+pub type ErrorCallback = Box<dyn Fn(NoticeKind, Option<&str>) + Send + Sync>;
 
 /// Failure opening a sound output device or loading its audio library.
 #[derive(Debug, Error)]
@@ -35,8 +35,6 @@ pub enum PlayerError {
 pub enum StreamOpError {
     #[error("stream operation is not supported by this device")]
     Unsupported,
-    #[error("stream operation failed ({0:?})")]
-    Notice(NoticeKind),
     #[error("stream operation failed")]
     Cpal(#[from] cpal::Error),
 }
@@ -49,7 +47,6 @@ impl StreamOpError {
     pub(super) fn notice_kind(&self) -> NoticeKind {
         match self {
             Self::Unsupported => NoticeKind::UnsupportedOperation,
-            Self::Notice(kind) => *kind,
             Self::Cpal(err) => classify_cpal_error(err.kind()),
         }
     }
@@ -72,7 +69,6 @@ pub trait AudioOpener: Send + 'static {
     ) -> Result<(u32, Self::Stream), PlayerError>;
 }
 
-/// Classifies a `cpal::ErrorKind` into our backend-independent [`NoticeKind`].
 pub const fn classify_cpal_error(kind: cpal::ErrorKind) -> NoticeKind {
     match kind {
         cpal::ErrorKind::DeviceChanged => NoticeKind::DeviceChanged,
@@ -92,11 +88,9 @@ pub const fn classify_cpal_error(kind: cpal::ErrorKind) -> NoticeKind {
     }
 }
 
-/// Production [`AudioOpener`] backed by `cpal`.
 #[derive(Debug, Default)]
 pub struct CpalOpener;
 
-/// Production [`AudioStream`] wrapping a `cpal::Stream`.
 pub struct CpalStream(cpal::Stream);
 
 impl AudioStream for CpalStream {
@@ -180,7 +174,7 @@ where
         .build_output_stream::<T, _, _>(
             config,
             move |data: &mut [T], _| write_frames(data, channels, &mut *render, &mut mono),
-            move |error| on_error(classify_cpal_error(error.kind())),
+            move |error| on_error(classify_cpal_error(error.kind()), error.message()),
             None,
         )
         .map_err(PlayerError::Build)

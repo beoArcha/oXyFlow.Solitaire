@@ -279,14 +279,14 @@ fn player_callback_does_not_allocate_or_free_including_overflow() {
 
     let cb_slot: Arc<Mutex<Option<RenderCallback>>> = Arc::new(Mutex::new(None));
     let loader: Loader = Box::new(|_rate| build_raw_test_library());
-    let mut player = Player::open_with(
+    let mut player = Player::start_with(
         TestOpener {
             slot: Arc::clone(&cb_slot),
         },
         loader,
         42,
-    )
-    .expect("test player opens");
+    );
+    assert!(player.is_running());
 
     player.configure(&Settings::default());
     player.scene(Some("in-game"));

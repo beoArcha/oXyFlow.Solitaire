@@ -5,7 +5,7 @@ use cpal::ErrorKind;
 use tracing::Level;
 
 use super::device::classify_cpal_error;
-use super::queue::{CallbackProcessor, QUEUE_CAPACITY, command_channel};
+use super::queue::{CallbackProcessor, ChannelDisconnected, QUEUE_CAPACITY, command_channel};
 use super::shared::CallbackShared;
 use crate::engine::{Command, Engine, PlaylistState};
 use crate::test_support::{RATE, TestBundle, load_bundle, settings_with};
@@ -59,7 +59,7 @@ impl tracing::Subscriber for ErrorCounter {
 }
 
 #[test]
-fn full_queue_never_loses_last_configure_scene_or_stop() {
+fn full_queue_keeps_newest_configure_scene_and_stop_and_flushes_in_order() {
     let bundle = TestBundle::new();
     let lib = Arc::new(load_bundle(&bundle));
     let in_game = lib.tag("in-game").unwrap();
@@ -69,30 +69,36 @@ fn full_queue_never_loses_last_configure_scene_or_stop() {
     let pick = lib.sound("card_pick").unwrap();
     let drum = lib.sound("drum_roll_1").unwrap();
 
-    let (mut sender, rx, mailbox) = command_channel(QUEUE_CAPACITY, 1);
+    let (mut sender, rx) = command_channel(QUEUE_CAPACITY);
     let shared = Arc::new(CallbackShared::new(PlaylistState::new(7)));
     let mut engine = Engine::new(Arc::clone(&lib), 7);
     let init_mix = lib.mix(&settings_with("default", 100, true, &[]));
     engine.apply(Command::Configure(init_mix));
     engine.apply(Command::Play(drum));
     engine.apply(Command::Play(pick));
-    let mut processor = CallbackProcessor::new(engine, rx, mailbox, Arc::clone(&shared));
+    let mut processor = CallbackProcessor::new(engine, rx, Arc::clone(&shared));
 
     for _ in 0..QUEUE_CAPACITY {
-        sender.send(Command::Play(pick));
+        sender.send(Command::Play(pick)).unwrap();
     }
 
     let first_mix = lib.mix(&settings_with("default", 50, true, &[]));
     let final_mix = lib.mix(&settings_with("retro", 0, true, &[]));
-    sender.send(Command::Configure(first_mix));
-    sender.send(Command::Scene(Some(in_game)));
-    sender.send(Command::Stop(board));
-    sender.send(Command::Stop(win_tag));
-    sender.send(Command::Configure(final_mix));
-    sender.send(Command::Scene(Some(main_menu)));
-    sender.send(Command::Play(pick));
+    sender.send(Command::Configure(first_mix)).unwrap();
+    sender.send(Command::Scene(Some(in_game))).unwrap();
+    sender.send(Command::Stop(board)).unwrap();
+    sender.send(Command::Stop(win_tag)).unwrap();
+    sender.send(Command::Configure(final_mix)).unwrap();
+    sender.send(Command::Scene(Some(main_menu))).unwrap();
+    sender.send(Command::Play(pick)).unwrap();
+    assert_eq!(sender.backlog_len(), 4);
 
     let mut buf = [0.0_f32; 512];
+    processor.render(&mut buf);
+    assert_eq!(sender.backlog_len(), 4);
+
+    sender.flush().unwrap();
+    assert_eq!(sender.backlog_len(), 0);
     processor.render(&mut buf);
 
     assert!(shared.is_silent());
@@ -104,39 +110,91 @@ fn full_queue_never_loses_last_configure_scene_or_stop() {
 }
 
 #[test]
-fn full_queue_preserves_causal_order_when_channel_partially_drains() {
+fn partial_drain_preserves_order_and_drops_play_while_backlog_exists() {
     let bundle = TestBundle::new();
     let lib = Arc::new(load_bundle(&bundle));
     let board = lib.tag("board").unwrap();
     let in_game = lib.tag("in-game").unwrap();
+    let main_menu = lib.tag("main-menu").unwrap();
     let pick = lib.sound("card_pick").unwrap();
 
-    let (mut sender, rx, mailbox) = command_channel(2, 1);
+    let (mut sender, rx) = command_channel(2);
+    let active_mix = lib.mix(&settings_with("default", 100, true, &[]));
+
+    sender.send(Command::Configure(active_mix)).unwrap();
+    sender.send(Command::Play(pick)).unwrap();
+    sender.send(Command::Scene(Some(in_game))).unwrap();
+    sender.send(Command::Stop(board)).unwrap();
+    sender.send(Command::Scene(Some(main_menu))).unwrap();
+    sender.send(Command::Play(pick)).unwrap();
+    assert_eq!(sender.backlog_len(), 2);
+
+    assert!(matches!(rx.try_recv(), Ok(Command::Configure(_))));
+    assert_eq!(sender.backlog_len(), 2);
+
+    sender.flush().unwrap();
+    assert_eq!(sender.backlog_len(), 1);
+    assert!(matches!(rx.try_recv(), Ok(Command::Play(_))));
+    assert!(matches!(rx.try_recv(), Ok(Command::Stop(tag)) if tag == board));
+
+    sender.flush().unwrap();
+    assert_eq!(sender.backlog_len(), 0);
+    assert!(matches!(rx.try_recv(), Ok(Command::Scene(Some(tag))) if tag == main_menu));
+    assert!(rx.try_recv().is_err());
+
+    sender.send(Command::Play(pick)).unwrap();
+    sender.send(Command::Play(pick)).unwrap();
+    sender.send(Command::Stop(board)).unwrap();
+    assert_eq!(sender.backlog_len(), 1);
+    sender.send(Command::Play(pick)).unwrap();
+    assert_eq!(sender.backlog_len(), 1);
+
     let shared = Arc::new(CallbackShared::new(PlaylistState::new(1)));
     let mut engine = Engine::new(Arc::clone(&lib), 1);
-    let active_mix = lib.mix(&settings_with("default", 100, true, &[]));
     engine.apply(Command::Configure(active_mix));
-    let mut processor = CallbackProcessor::new(engine, rx, mailbox, Arc::clone(&shared));
-
-    sender.send(Command::Scene(Some(in_game)));
-    sender.send(Command::Play(pick));
-    sender.send(Command::Stop(board));
-
-    let _ = processor.engine().is_silent();
-    let mut buf = [0.0_f32; 64];
-    processor.render(&mut buf);
-    assert!(!shared.is_silent());
-
-    sender.send(Command::Play(pick));
-    sender.send(Command::Play(pick));
-    sender.send(Command::Stop(board));
-    sender.send(Command::Scene(None));
+    let mut processor = CallbackProcessor::new(engine, rx, Arc::clone(&shared));
     processor.process_commands();
-
-    assert_eq!(processor.engine().current_music(), None);
     let mut silence = [0.0_f32; RATE as usize / 2];
     processor.render(&mut silence);
     assert!(shared.is_silent());
+}
+
+#[test]
+fn backlog_stays_bounded_under_repeated_commands() {
+    let bundle = TestBundle::new();
+    let lib = Arc::new(load_bundle(&bundle));
+    let board = lib.tag("board").unwrap();
+    let win_tag = lib.tag("win").unwrap();
+    let in_game = lib.tag("in-game").unwrap();
+    let pick = lib.sound("card_pick").unwrap();
+    let mix = lib.mix(&settings_with("default", 100, true, &[]));
+
+    let (mut sender, _rx) = command_channel(1);
+    sender.send(Command::Play(pick)).unwrap();
+    for _ in 0..500 {
+        sender.send(Command::Configure(mix)).unwrap();
+        sender.send(Command::Scene(Some(in_game))).unwrap();
+        sender.send(Command::Stop(board)).unwrap();
+        sender.send(Command::Stop(win_tag)).unwrap();
+        sender.send(Command::Play(pick)).unwrap();
+    }
+    assert_eq!(sender.backlog_len(), 4);
+}
+
+#[test]
+fn closed_channel_reports_disconnected_on_send_and_flush() {
+    let bundle = TestBundle::new();
+    let lib = Arc::new(load_bundle(&bundle));
+    let pick = lib.sound("card_pick").unwrap();
+    let (mut sender, rx) = command_channel(1);
+    sender.send(Command::Play(pick)).unwrap();
+    sender.send(Command::Scene(None)).unwrap();
+    assert_eq!(sender.backlog_len(), 1);
+
+    drop(rx);
+    assert_eq!(sender.flush(), Err(ChannelDisconnected));
+    assert_eq!(sender.backlog_len(), 0);
+    assert_eq!(sender.send(Command::Play(pick)), Err(ChannelDisconnected));
 }
 
 #[test]
@@ -150,7 +208,7 @@ fn transient_notices_keep_stream_and_callback_never_logs() {
             events: Arc::clone(&events),
         };
         tracing::subscriber::with_default(subscriber, || {
-            shared.record_notice(classified);
+            shared.record_notice(classified, Some("transient detail"));
         });
         assert!(!shared.is_failed(), "{kind:?} must not fail");
         assert_eq!(events.load(Ordering::Relaxed), 0, "{kind:?} logged");
@@ -158,7 +216,7 @@ fn transient_notices_keep_stream_and_callback_never_logs() {
 }
 
 #[test]
-fn fatal_notices_mark_failed_and_callback_never_logs() {
+fn fatal_notices_mark_failed_with_message_and_callback_never_logs() {
     for kind in FATAL_KINDS {
         let classified = classify_cpal_error(kind);
         assert!(!classified.keeps_stream(), "{kind:?} must be fatal");
@@ -168,11 +226,12 @@ fn fatal_notices_mark_failed_and_callback_never_logs() {
             events: Arc::clone(&events),
         };
         tracing::subscriber::with_default(subscriber, || {
-            shared.record_notice(classified);
-            shared.record_notice(classified);
+            shared.record_notice(classified, Some("device unplugged"));
+            shared.record_notice(classified, Some("second ignored"));
         });
         assert!(shared.is_failed(), "{kind:?} must fail");
         assert_eq!(shared.fatal_kind(), Some(classified));
+        assert_eq!(shared.fatal_error(), (classified, "device unplugged".to_owned()));
         assert_eq!(
             events.load(Ordering::Relaxed),
             0,
