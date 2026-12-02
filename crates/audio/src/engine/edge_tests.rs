@@ -266,44 +266,6 @@ fn master_scales_clamps_to_100_and_cues_with_music_stay_in_unit_range() {
 }
 
 #[test]
-fn cue_stops_after_note_missing_effect_in_style_is_silent_and_is_silent_tracks_all_voices() {
-    let bundle = TestBundle::new();
-    let lib = Arc::new(load_bundle(&bundle));
-
-    let mut engine = Engine::new(Arc::clone(&lib), 1);
-    engine.apply(Command::Configure(lib.mix(&settings_with(
-        "default",
-        100,
-        true,
-        &[("music", false, 100)],
-    ))));
-    assert!(engine.is_silent());
-
-    engine.apply(Command::Play(lib.sound("card_pick").unwrap()));
-    assert!(!engine.is_silent());
-    let sounding = render(&mut engine, SECOND / 4);
-    assert!(peak(&sounding) > 0.05);
-    let after = render(&mut engine, SECOND);
-    assert_eq!(peak(&after[SECOND / 2..]), 0.0);
-    assert!(engine.is_silent());
-
-    engine.apply(Command::Play(lib.sound("drum_roll_1").unwrap()));
-    assert!(!engine.is_silent());
-    let _ = render(&mut engine, SECOND);
-    assert!(engine.is_silent());
-
-    engine.apply(Command::Configure(lib.mix(&settings_with(
-        "retro",
-        100,
-        true,
-        &[("music", false, 100)],
-    ))));
-    engine.apply(Command::Play(lib.sound("menu_select").unwrap()));
-    assert!(engine.is_silent());
-    assert!(render(&mut engine, SECOND / 4).iter().all(|s| *s == 0.0));
-}
-
-#[test]
 fn playlist_state_handover_preserves_rng_and_avoids_immediate_repeat() {
     let bundle = TestBundle::new();
     let lib = Arc::new(load_bundle(&bundle));
@@ -322,56 +284,5 @@ fn playlist_state_handover_preserves_rng_and_avoids_immediate_repeat() {
         second.apply(Command::Scene(Some(in_game)));
         let piece_2 = second.current_music().unwrap().to_owned();
         assert_ne!(piece_1, piece_2, "seed {seed} repeated across handover");
-    }
-}
-
-#[test]
-fn is_silent_treats_zero_level_music_as_idle_but_keeps_win_faded_music_active() {
-    let bundle = TestBundle::new();
-    let lib = Arc::new(load_bundle(&bundle));
-    let in_game = lib.tag("in-game").unwrap();
-
-    let mut level_zero = Engine::new(Arc::clone(&lib), 1);
-    level_zero.apply(Command::Configure(lib.mix(&settings_with(
-        "default",
-        100,
-        true,
-        &[("music", true, 0)],
-    ))));
-    level_zero.apply(Command::Scene(Some(in_game)));
-    assert!(level_zero.current_music().is_some());
-    assert!(level_zero.is_silent());
-
-    let mut fade_to_zero = Engine::new(Arc::clone(&lib), 1);
-    fade_to_zero.apply(Command::Configure(lib.mix(&settings_with(
-        "default",
-        100,
-        true,
-        &[("music", true, 60)],
-    ))));
-    fade_to_zero.apply(Command::Scene(Some(in_game)));
-    assert!(!fade_to_zero.is_silent());
-    fade_to_zero.apply(Command::Configure(lib.mix(&settings_with(
-        "default",
-        100,
-        true,
-        &[("music", true, 0)],
-    ))));
-    let _ = render(&mut fade_to_zero, SECOND / 20);
-    assert!(fade_to_zero.is_silent());
-
-    let mut win_fade = Engine::new(Arc::clone(&lib), 1);
-    win_fade.apply(Command::Configure(lib.mix(&settings_with(
-        "default",
-        100,
-        true,
-        &[("music", true, 80)],
-    ))));
-    win_fade.apply(Command::Scene(Some(in_game)));
-    let _ = render(&mut win_fade, 512);
-    win_fade.apply(Command::Play(lib.sound("drum_roll_1").unwrap()));
-    for _ in 0..80 {
-        let _ = render(&mut win_fade, 512);
-        assert!(!win_fade.is_silent());
     }
 }

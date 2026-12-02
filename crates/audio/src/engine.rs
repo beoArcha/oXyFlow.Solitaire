@@ -10,6 +10,8 @@ mod edge_tests;
 #[cfg(test)]
 mod fade_tests;
 #[cfg(test)]
+mod silence_tests;
+#[cfg(test)]
 mod tests;
 
 use std::sync::Arc;
@@ -115,7 +117,8 @@ impl Engine {
         self.playlist.epoch()
     }
 
-    /// True when all synthesizers are idle or silent (master or music gain settled at zero).
+    /// True when nothing can be heard now or later without a new command. A voice at gain zero
+    /// counts as idle; music that a win holds back or fades out does not.
     pub fn is_silent(&self) -> bool {
         if self.master_gain.is_settled_zero() {
             return true;
