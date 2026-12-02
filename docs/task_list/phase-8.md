@@ -311,53 +311,65 @@ Rules for P8-14 to P8-17:
 
 ## Release files and installers
 
-Owner request 2026-12-02, decision T-57. State of 0.6.23: each of the four targets has a normal and a `-portable` archive.
-They differ only in the file `oxysol.portable`. There is no installer. The order is P8-18, then P8-19, P8-20 and P8-21 one
-at a time, because they all change `release.yml`, and then P7-02, which describes the result.
+Owner request 2026-12-02, decision T-57. State of 0.6.23: four targets, each with a normal and a `-portable` archive that
+differ only in the file `oxysol.portable`, and no installer. The order is P8-18, then P8-19, P8-20 and P8-21 one at a time,
+because they all change `release.yml`, and then P7-02, which describes the result.
 
-### P8-18 — Review of the release files
+Files of a release after these cards (owner 2026-12-02):
+
+| System | Processors | Installer | Portable archive |
+|---|---|---|---|
+| Windows | x86-64, ARM64 (new) | yes | yes |
+| Linux | x86-64, ARM64 | `.deb` and `.rpm`, with sound | yes, static, without sound (T-18) |
+| macOS | ARM64 only | yes | yes |
+
+Beside them stay `SHA256SUMS`, the attestations and the SBOM files. The normal archive repeats the portable one, so each of
+the cards P8-19 to P8-21 removes it for its system, together with its links on the site and in the README.
+
+### P8-18 — Review of the release files and choice of the tools
 
 - **Owner:** Medium (analysis only, no cargo)
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** none
 - **Files:** `docs/tech/release-files.md` (new)
 - **Scope:**
-  - Download the files of the latest release and check each: name, contents, size, licenses, fonts, checksum and attestation. Say which file a player of each system should take, and which files only make the list longer.
-  - Compare the installer tools with the present facts and their licenses. Windows: Inno Setup, WiX (MSI). Linux: `.deb`, `.rpm`, AppImage. macOS: `.pkg`, a Homebrew tap. The game runs in a terminal, so each one must say how the player starts it: a menu entry that opens a terminal, the PATH, or both.
-  - Answer these questions with a recommendation each, for the owner to decide:
-    1. Does the normal archive stay beside the installer and the portable archive?
-    2. Linux releases have no sound (T-18). A `.deb` and an `.rpm` can depend on the system's ALSA library. Do the packages get sound?
-    3. Is there a build for Macs with Intel processors?
-    4. Windows and macOS warn about unsigned files. What do the certificates cost, what does the player see without them, and is there a free way for an open-source project?
-- **Acceptance:** every statement about a released file comes from that file; every statement about a tool has a link and a date; the owner's answers are recorded in T-57 before P8-19 starts.
+  - Download the files of the latest release and check each: name, contents, size, licenses, fonts, checksum and attestation. Say how the list can get shorter and clearer for a player, for example where the SBOM files go.
+  - Choose the tools, with the present facts and licenses. Windows: Inno Setup or WiX (MSI). Linux: `.deb` and `.rpm`. macOS: `.pkg`, a Homebrew tap, or both. The game runs in a terminal, so each choice says how the player starts it: a menu entry that opens a terminal, the PATH, or both.
+  - **Signing costs nothing and needs little work (owner).** Windows: check whether the project can get free signing for open source, such as the SignPath Foundation, what it asks for and what the work in CI is. macOS: check what is possible without the paid Apple program, what the player then sees, and whether a Homebrew tap avoids the warning. Where nothing is free, the file stays unsigned and the installation page says what the player sees.
+  - Check that GitHub's free runners build and test Windows on ARM64.
+- **Acceptance:** every statement about a released file comes from that file; every statement about a tool or a service has a link and a date; the choices are recorded in T-57 before P8-19 starts.
 
-### P8-19 — Windows: installer beside the portable version
+### P8-19 — Windows: ARM64 build and installers
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P8-18
-- **Files:** `packaging/windows/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/site/src/**`
+- **Files:** `packaging/windows/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`
 - **Scope:**
-  - An installer made with the tool chosen in P8-18. It installs for the current user without administrator rights, and adds a Start menu entry that opens the game in a terminal, an entry in "Installed apps" and, as options, the PATH and the card font.
+  - A new target `aarch64-pc-windows-msvc` in the release matrix, built with sound like x86-64 (updates T-25).
+  - An installer for each processor, made with the tool chosen in P8-18. It installs for the current user without administrator rights, and adds a Start menu entry that opens the game in a terminal, an entry in "Installed apps" and, as options, the PATH and the card font.
   - An update installs over the old version. Saved games, statistics and settings stay after an update and after removal, and the text of the uninstaller says where they are.
-  - The portable archive stays and never touches the system folders.
-  - The installer gets a checksum and an attestation like the other files.
-- **Acceptance:** CI installs silently, runs `oxysol --version` and removes the program, and the game's data is still there; the owner tries the installer on a real Windows before the stable release.
+  - The portable archive stays and never touches the system folders. The normal archive goes.
+  - Checksums and attestations like the other files, and signing if P8-18 found a free way.
+- **Acceptance:** CI installs silently on both processors, runs `oxysol --version` and removes the program, and the game's data is still there; the owner tries the x86-64 installer on a real Windows before the stable release.
 
-### P8-20 — Linux: `.deb` and `.rpm` packages
+### P8-20 — Linux: `.deb` and `.rpm` packages with sound
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P8-19
-- **Files:** `packaging/linux/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/site/src/**`
-- **Scope:** packages for x86-64 and ARM64, or the formats chosen in P8-18: the program, a menu entry with `Terminal=true` and an icon, the licenses and the card font. With sound if the owner decides so. The static and the portable archives stay for other distributions.
-- **Acceptance:** CI installs each package in a clean container of its distribution, runs `oxysol --version` and removes it; the package names its dependencies correctly.
+- **Files:** `packaging/linux/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`
+- **Scope:**
+  - Packages for x86-64 and ARM64 with the program, a menu entry with `Terminal=true` and an icon, the licenses and the card font.
+  - The packages have sound (updates T-18): a glibc build that depends on the system's ALSA library, built on a system old enough for the supported versions of Debian, Ubuntu and Fedora. The PR names the oldest ones.
+  - The static portable archive stays for other distributions, still without sound, and the installation page says so. The normal archive goes.
+- **Acceptance:** CI installs each package in a clean container of its distribution, runs `oxysol --version` and removes it; the package names its dependencies correctly; without a sound device the game starts and shows that sound is not available.
 
 ### P8-21 — macOS: installer
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P8-20
-- **Files:** `packaging/macos/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/site/src/**`
-- **Scope:** the form chosen in P8-18 (a `.pkg`, a Homebrew tap, or both). Without a certificate the installation page says what macOS shows and how the player opens the file. The portable archive stays.
+- **Files:** `packaging/macos/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/site/src/**`, `README.md`
+- **Scope:** the form chosen in P8-18, for ARM64 only. Without a paid certificate the installation page says what macOS shows and how the player opens the file. The portable archive stays, the normal archive goes.
 - **Acceptance:** CI installs it on a macOS runner, runs `oxysol --version` and removes it. Nobody here has a Mac, so the PR says plainly what was not tried by hand.

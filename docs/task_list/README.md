@@ -461,9 +461,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-15 | Clean code: the screens of `oxysol-tui` | Medium | P8-14, P8-06, O-148 | TODO |
 | P8-16 | Clean code: the rest of `oxysol-tui` | Medium | P8-15 | TODO |
 | P8-17 | Clean code: the application, the sound crates and `xtask` | Medium | P8-16, O-152 | TODO |
-| P8-18 | Review of the release files | Medium | — | TODO |
-| P8-19 | Windows: installer beside the portable version | Medium | P8-18 | TODO |
-| P8-20 | Linux: `.deb` and `.rpm` packages | Medium | P8-19 | TODO |
+| P8-18 | Review of the release files and choice of the tools | Medium | — | TODO |
+| P8-19 | Windows: ARM64 build and installers | Medium | P8-18 | TODO |
+| P8-20 | Linux: `.deb` and `.rpm` packages with sound | Medium | P8-19 | TODO |
 | P8-21 | macOS: installer | Medium | P8-20 | TODO |
 
 ### Phase 9 (0.9.x) — Final tests and the stable release
