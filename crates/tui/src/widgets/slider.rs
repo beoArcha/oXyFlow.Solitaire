@@ -18,7 +18,7 @@ const VALUE_COLUMNS: u16 = 7;
 pub const FULL_WIDTH: u16 = 100 / STEP as u16 + 1 + VALUE_COLUMNS;
 
 /// Draw state and the last track rectangle of a slider.
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Slider {
     track: Rect,
     dragging: bool,

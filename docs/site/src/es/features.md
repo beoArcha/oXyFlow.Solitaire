@@ -48,7 +48,7 @@ Una vista previa junto a la lista muestra un cambio antes de que lo conserves.
 
 ## Cartas y mesa
 
-- **Seis estilos de caras**: Internacional, Francés, Alemán, Italiano, Español y Suizo, cada uno con sus propios signos de palo o letras de figuras.
+- **Siete estilos de caras**: Internacional, Francés, Alemán, Italiano, Español, Suizo y Húngaro, cada uno con sus propios signos de palo o letras de figuras.
 - **Dos estilos de reverso** (Celosía y Ornamento) y colores de reverso del tema, Monokai o Dracula.
 - **Tono de la cara de la carta**: el del propio tema, blanco, marfil, gris claro u oscuro.
 - **Mesa**: el color del tema, fieltro verde, azul, rojo, gris, marrón o negro, y la textura lisa, de fieltro o rayada.

@@ -35,7 +35,7 @@ still arriving.
 - **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; five themes,
   including High contrast, and your own colors in a `theme.toml`; color-vision modes for protanopia, deuteranopia,
   tritanopia and monochrome; a four-color deck; and focus that is always marked by a symbol, never by color alone.
-- **Cards your way.** Six front styles (International, French, German, Italian, Spanish and Swiss), two back styles,
+- **Cards your way.** Seven front styles (International, French, German, Italian, Spanish, Swiss and Hungarian), two back styles,
   table colors and textures, card face tints, four card sizes that follow the window, and an interface size (S, M, L,
   XL) that scales cards, spacing, panels and windows together.
 - **Statistics and history.** Wins, streaks, personal bests and every game you played, in your local time, with a mark
@@ -174,6 +174,7 @@ oXySol is a Rust workspace:
 | Part | What it is |
 |---|---|
 | `crates/core` | `oxysol-core`: the engine, the games and the solver. No terminal, no files, no clock |
+| `crates/music` | `oxysol-music`: note sequences and the synthesizer. No files, no device |
 | `crates/tui` | `oxysol-tui`: rendering, input, themes and localization |
 | `src/` | `oxysol`: the program that wires it together: storage, audio, logging, arguments |
 | `xtask/` | `cargo xtask`: quality gates, release tooling, the screenshot and curated-seed generators |

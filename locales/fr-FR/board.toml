@@ -215,6 +215,9 @@ title = "Options rapides"
 note = "Ces choix s'appliquent immédiatement à cette partie."
 save = "Enregistrer par défaut"
 footer = "{up}/{down} : choisir   {left}/{right} : changer   {select} : basculer"
+sound = "Son"
+sound_desc = "Coupe ou rétablit tout le son. Enregistré aussitôt pour chaque partie."
+volume_desc = "Volume général, par pas de 5 %. Enregistré aussitôt pour chaque partie."
 
 [moves]
 title = "Coups possibles ({key} : masquer)"

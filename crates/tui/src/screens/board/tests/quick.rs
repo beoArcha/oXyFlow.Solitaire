@@ -15,7 +15,8 @@ use crate::theme::Token;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const WIDE: (u16, u16) = (140, 40);
-const SAVE: usize = Aid::ALL.len();
+const SOUND_ROWS: usize = 2;
+const SAVE: usize = Aid::ALL.len() + SOUND_ROWS;
 const CLOSE: usize = SAVE + 1;
 
 fn game_with(settings: Settings, caps: crate::caps::TerminalCaps, size: (u16, u16)) -> Harness {

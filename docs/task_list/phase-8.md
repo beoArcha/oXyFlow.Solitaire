@@ -7,7 +7,8 @@ Exit criteria:
 - P7-02 and P7-03 are DONE, and the micro cards M-30, M-31, M-32 and M-33 are DONE (M-32 covers the card styles);
 - P8-04 and P8-05 are DONE;
 - the layout linter and the MCP wrapper P8-06, P8-07 and P8-08 are DONE (decision T-44);
-- the second set of music, P8-09 to P8-12, is DONE (decision T-55).
+- the second set of music, P8-09 to P8-12, is DONE (decision T-55);
+- the rest of the Settings review, O-148 and O-152, is DONE (decision T-56).
 
 Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game last.
 
@@ -217,3 +218,31 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/calm_2.mst`, `assets/audio/music/calm_2.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `calm`; a title of its own; clearly different from the earlier calm pieces.
 - **Acceptance:** as "Every piece" in `phase-7.md`.
+
+## Settings: the rest of the review of 2026-12-02
+
+The findings are in `docs/tech/settings-review.md`. The other cards of the review are in phase 7.
+
+### O-148 — Settings: a list that stays in place and notes that fit
+
+- **Owner:** Small
+- **Priority:** P3.
+- **Depends on:** O-147
+- **Files:** `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `locales/*/settings.toml`
+- **Scope:**
+  - The label column is as wide as the longest label of the active tab.
+  - The list width uses the widest value each row can take, so the list and the pane stay still while a value changes.
+  - "(low contrast)" moves from the value of the table color to the reason line. That note has at most 100 columns in every locale.
+  - The "sound is not available" line shows only while a sound row has the focus.
+- **Acceptance:** a test steps every row of every tab through its values and the list does not move; no note is cut at 100 × 30 in any locale; the preview stands beside the Cards list at 100 × 30 where it fits.
+
+### O-152 — Storage: two windows keep each other's settings
+
+- **Owner:** Small
+- **Priority:** P3.
+- **Depends on:** none
+- **Files:** `src/storage/mod.rs`, `src/storage/sqlite.rs`, `src/storage/settings_merge.rs`, `docs/tech/architecture.md`
+- **Problem:** every change writes all settings, so a second window restores its old values over the first window's change, and an older version drops newer fields.
+- **Scope:** the storage keeps the settings JSON it last read or wrote. A save reads the stored JSON in the same transaction, replaces only the keys that differ from the kept JSON (nested objects key by key, lists as a whole) and writes the result. Stored JSON that cannot be read is replaced as today.
+- **Out of scope:** refreshing the other running window; the saved game.
+- **Acceptance:** two storages on one file change different settings and both survive; the same key is won by the last writer; an unknown key survives a save; the first save into an empty database works.

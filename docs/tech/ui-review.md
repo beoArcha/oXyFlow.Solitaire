@@ -6,7 +6,7 @@ the launcher only, no screen), both locales, both glyph modes, the four terminal
 named. No product code was changed; this document and the refined task cards are the deliverable.
 
 Method: a throwaway example (not committed) drove `App` on a Ratatui `TestBackend` through the
-public API, the way the test harness in `crates/tui/src/test_support.rs` does, and printed the
+public API, the way the test harness in `crates/tui/src/test_support/` does, and printed the
 text buffer of every screen at 80 × 24, 100 × 30, 130 × 40 and 200 × 60, in en-US and pl-PL, in
 Unicode and ASCII mode: main menu, game selection, seed entry, Klondike/Spider/FreeCell/Pyramid
 mid-game (browsing, hint, carrying, after two draws, panel hidden, paused, confirm dialog),

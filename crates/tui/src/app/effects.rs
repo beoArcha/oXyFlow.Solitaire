@@ -152,7 +152,8 @@ impl App {
         self.board.announce_copy(seed, copied);
     }
 
-    pub(super) fn open_modal(&mut self, modal: Modal) {
+    pub(super) fn open_modal(&mut self, mut modal: Modal) {
+        self.prepare_quick(&mut modal);
         let modal = self.with_personal_best(modal);
         let modal = self.with_win_celebration(modal);
         self.dock = DockState::default();
