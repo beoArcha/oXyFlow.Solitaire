@@ -14,11 +14,13 @@ art = ["dep:oxysol-core", "dep:oxysol-tui", "dep:ratatui", "dep:resvg"]
 [dependencies]
 midly.workspace = true
 oxysol-core = { workspace = true, optional = true }
+oxysol-mst.workspace = true
 oxysol-tui = { workspace = true, optional = true }
 proc-macro2.workspace = true
 ratatui = { workspace = true, optional = true }
 ra-ap-rustc_lexer.workspace = true
 resvg = { workspace = true, optional = true }
+sha2.workspace = true
 syn.workspace = true
 thiserror.workspace = true
 toml.workspace = true
