@@ -40,7 +40,7 @@ Ogni azione funziona con la tastiera e con il mouse. Clicca una carta per prende
 
 Le impostazioni hanno cinque schede:
 
-- **Popolari** si apre per prima e raccoglie le impostazioni cambiate più spesso: lingua, tema, ipovisione, dimensione delle carte, disegno delle facce, audio, musica e completamento automatico.
+- **Popolari** si apre per prima e raccoglie le impostazioni cambiate più spesso: lingua, tema, ipovisione, dimensione delle carte, stile facce, audio, musica e completamento automatico.
 - **Carte** contiene tutto ciò che riguarda le carte: stili di facce e dorsi, colore delle facce, mazzo a quattro colori, colore dei dorsi, dimensione delle carte, il tavolo, l'ambito dell'aura e gli indicatori di destinazione.
 - **Schermo** contiene tutto ciò che riguarda la finestra: lingua, ipovisione, tema, visione dei colori, dimensione dell'interfaccia, simboli, profondità colore, schermo intero e dimensione della finestra, il carattere oXySol, il carattere e la sua dimensione e la priorità del processo.
 - **Audio** contiene il timbro, l'audio generale, un interruttore e un livello per la musica e i suoni di gioco, vittoria e menu, i generi musicali, dove suona la musica e le celebrazioni di vittoria.

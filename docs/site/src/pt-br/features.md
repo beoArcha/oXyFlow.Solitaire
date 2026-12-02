@@ -40,7 +40,7 @@ Cada ação funciona com o teclado e com o mouse. Clique em uma carta para pegá
 
 As configurações têm cinco abas:
 
-- **Populares** abre primeiro e reúne as configurações mais alteradas: idioma, tema, baixa visão, tamanho das cartas, desenho das faces, som, música e conclusão automática.
+- **Populares** abre primeiro e reúne as configurações mais alteradas: idioma, tema, baixa visão, tamanho das cartas, estilo das faces, som, música e conclusão automática.
 - **Cartas** reúne tudo sobre as cartas: estilos de face e verso, cor das faces, baralho de quatro cores, cor dos versos, tamanho das cartas, a mesa, o alcance da aura e as marcas de destino.
 - **Tela** reúne tudo sobre a janela: idioma, baixa visão, tema, visão de cores, tamanho da interface, símbolos, profundidade de cor, tela cheia e tamanho da janela, a fonte oXySol, a fonte e seu tamanho e a prioridade do processo.
 - **Som** reúne o timbre, o som geral, um interruptor e um nível para a música e os sons de jogo, vitória e menu, os gêneros musicais, onde a música toca e as celebrações de vitória.

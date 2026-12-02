@@ -40,7 +40,7 @@ Cada acción funciona con el teclado y con el ratón. Haz clic en una carta para
 
 Los ajustes tienen cinco pestañas:
 
-- **Populares** se abre primero y reúne los ajustes que más se cambian: idioma, tema, baja visión, tamaño de cartas, diseño de las caras, sonido, música y autoterminar.
+- **Populares** se abre primero y reúne los ajustes que más se cambian: idioma, tema, baja visión, tamaño de cartas, estilo de caras, sonido, música y autoterminar.
 - **Cartas** contiene todo lo relativo a las cartas: estilos de anverso y reverso, color de las caras, baraja de cuatro colores, color de los reversos, tamaño de cartas, la mesa, el alcance del aura y las marcas de destino.
 - **Pantalla** contiene todo lo relativo a la ventana: idioma, baja visión, tema, visión del color, tamaño de la interfaz, símbolos, profundidad de color, pantalla completa y tamaño de ventana, la fuente oXySol, el tipo de letra y su tamaño y la prioridad del proceso.
 - **Sonido** contiene el timbre, el sonido general, un interruptor y un nivel para la música y los sonidos de juego, victoria y menú, los géneros musicales, dónde suena la música y las celebraciones de victoria.

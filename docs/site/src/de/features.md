@@ -40,13 +40,13 @@ Jede Aktion funktioniert mit der Tastatur und mit der Maus. Klicke eine Karte an
 
 Die Einstellungen haben fünf Reiter:
 
-- **Beliebt** öffnet sich zuerst und sammelt die Einstellungen, die am häufigsten geändert werden: Sprache, Design, Sehhilfemodus, Kartengröße, Stil der Vorderseiten, Klang, Musik und Automatisches Beenden.
+- **Beliebt** öffnet sich zuerst und sammelt die Einstellungen, die am häufigsten geändert werden: Sprache, Design, Sehhilfemodus, Kartengröße, Vorderseiten-Stil, Ton, Musik und Automatisches Beenden.
 - **Karten** enthält alles über die Karten: Vorder- und Rückseiten-Stile, Vorderseitenfarbe, vierfarbiges Deck, Rückseitenfarbe, Kartengröße, den Tisch, den Leuchtbereich und Zielmarkierungen.
 - **Bildschirm** enthält alles über das Fenster: Sprache, Sehhilfemodus, Design, Farbsehen, Oberflächengröße, Symbole, Farbtiefe, Vollbild und Fenstergröße, die oXySol-Schrift, die Schrift und ihre Größe und die Prozesspriorität.
-- **Klang** enthält die Klangfarbe, den Klang insgesamt, je einen Schalter und Pegel für Musik sowie Spiel-, Gewinn- und Menüklänge, die Musikgenres, den Abspielort und die Gewinnfeiern.
+- **Ton** enthält die Klangfarbe, den Ton insgesamt, je einen Schalter und Pegel für Musik sowie Spiel-, Gewinn- und Menüklänge, die Musikgenres, den Abspielort und die Gewinnfeiern.
 - **Spielablauf** enthält die Hilfen: Leitfaden- und Züge-Leiste, Automatisches Beenden, schnelle Züge, die fünf Spielregeln und das Löschen des Verlaufs.
 
-Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst, auf Beliebt, Karten und Bildschirm. Klang und Spielablauf haben keine Vorschau und zentrieren ihre Liste.
+Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst, auf Beliebt, Karten und Bildschirm. Ton und Spielablauf haben keine Vorschau und zentrieren ihre Liste.
 
 ## Karten und Tisch
 

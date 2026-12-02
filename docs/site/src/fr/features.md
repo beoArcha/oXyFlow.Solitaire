@@ -40,7 +40,7 @@ Chaque action fonctionne au clavier et à la souris. Cliquez une carte pour la p
 
 Les paramètres comportent cinq onglets :
 
-- **Populaires** s'ouvre en premier et rassemble les réglages les plus souvent modifiés : langue, thème, basse vision, taille des cartes, apparence des faces, son, musique et fin automatique.
+- **Populaires** s'ouvre en premier et rassemble les réglages les plus souvent modifiés : langue, thème, basse vision, taille des cartes, style des faces, son, musique et fin automatique.
 - **Cartes** regroupe tout ce qui touche aux cartes : styles de face et de dos, couleur des faces, jeu de quatre couleurs, couleur des dos, taille des cartes, la table, la portée de l'aura et les marques de cible.
 - **Écran** regroupe tout ce qui touche à la fenêtre : langue, basse vision, thème, vision des couleurs, taille de l'interface, symboles, profondeur des couleurs, plein écran et taille de fenêtre, la police oXySol, la police et sa taille, et la priorité du processus.
 - **Son** regroupe le timbre, le son général, un interrupteur et un niveau pour la musique et les sons de jeu, de victoire et de menu, les genres musicaux, où la musique joue et les célébrations de victoire.

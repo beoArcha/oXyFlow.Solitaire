@@ -40,7 +40,7 @@ Elke actie werkt met het toetsenbord en met de muis. Klik op een kaart om hem op
 
 De instellingen hebben vijf tabbladen:
 
-- **Populair** opent als eerste en verzamelt de instellingen die het vaakst veranderd worden: taal, thema, slechtziendheid, kaartgrootte, ontwerp van de voorkant, geluid, muziek en automatisch voltooien.
+- **Populair** opent als eerste en verzamelt de instellingen die het vaakst veranderd worden: taal, thema, slechtziendheid, kaartgrootte, voorkantstijl, geluid, muziek en automatisch voltooien.
 - **Kaarten** bevat alles over de kaarten: stijlen van voor- en achterkant, kleur van de voorkant, vierkleurenspel, kleur van de achterkant, kaartgrootte, de tafel, het auragebied en doelmarkeringen.
 - **Scherm** bevat alles over het venster: taal, slechtziendheid, thema, kleurenzicht, interfacegrootte, symbolen, kleurdiepte, volledig scherm en venstergrootte, het oXySol-lettertype, het lettertype en de grootte en de procesprioriteit.
 - **Geluid** bevat de klankkleur, het totale geluid, een schakelaar en een niveau voor muziek en spel-, winst- en menugeluiden, de muziekgenres, waar muziek speelt en de winstvieringen.
