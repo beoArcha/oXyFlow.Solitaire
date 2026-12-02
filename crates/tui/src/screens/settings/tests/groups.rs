@@ -24,7 +24,7 @@ fn the_performance_heading_is_gone_in_every_locale() {
         let row = crate::i18n::t(Field::Priority.label_key());
         let priority = lines.iter().position(|line| line.contains(&*row));
         assert!(priority.is_some(), "{locale:?}");
-        let prev_row = crate::i18n::t(Field::Volume.label_key());
+        let prev_row = crate::i18n::t(Field::AuraSize.label_key());
         assert_eq!(
             priority,
             lines

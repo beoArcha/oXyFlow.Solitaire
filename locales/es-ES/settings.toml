@@ -27,9 +27,6 @@ interface_size = "Tamaño de interfaz"
 full_screen = "Pantalla completa"
 window_size = "Tamaño de ventana"
 sound_style = "Estilo de sonido"
-cues = "Efectos de sonido"
-music = "Música"
-volume = "Volumen"
 guide_panel = "Panel de guía"
 moves_panel = "Panel de jugadas posibles"
 target_marks = "Marcas de destino"
@@ -43,10 +40,28 @@ priority = "Prioridad del proceso"
 clear_history = "Borrar historial y estadísticas"
 line = "{label} {value}"
 
+master = "Volumen general"
+music_enabled = "Música"
+music_level = "Volumen de música"
+game_enabled = "Efectos del juego"
+game_level = "Volumen de efectos del juego"
+win_enabled = "Efectos de victoria"
+win_level = "Volumen de efectos de victoria"
+menu_enabled = "Efectos del menú"
+menu_level = "Volumen de efectos del menú"
+music_place = "Reproducción de música"
+fireworks = "Fuegos artificiales"
+drum_roll = "Redobles"
+trumpets = "Fanfarrias"
+win_animation = "Animación de victoria"
+reduced_motion = "Movimiento reducido"
+
 [tab]
 audio_visual = "Audio y visual"
 popular = "Populares"
 gameplay = "Juego"
+
+sound = "Sonido"
 
 [style]
 international = "Internacional"
@@ -98,9 +113,6 @@ window_size_full_screen = "La pantalla completa está activa; este tamaño se ap
 window_size_not_owned = "Las ventanas de consola existentes conservan su tamaño. Inicia con --new-window o doble clic para cambiarlo."
 window_size_terminal = "Este terminal conserva su propio tamaño de ventana y el juego no puede cambiarlo."
 sound_style = "El sonido de los efectos y de la música."
-cues = "Sonidos breves para jugadas, victoria y navegación por los menús."
-music = "Música de fondo mientras juegas."
-volume = "Volumen general de efectos y música, en pasos del 10%."
 auto_finish = "Juega los últimos movimientos cuando la victoria es segura."
 quick_move = "Desactivada: a, e y el doble clic no hacen nada; la ventana de jugadas (v) indica el motivo."
 aura = "Aura: Completa resalta foco, cartas y destinos; Solo foco, el foco."
@@ -112,6 +124,16 @@ guide_panel = "Panel lateral con pistas sobre la carta enfocada y las teclas."
 moves_panel = "Panel lateral con todas las acciones y sus teclas, activas o no."
 priority = "Cuánto tiempo de procesador pide el juego. En Linux y macOS, subirla requiere privilegios."
 clear_history = "Borra el historial de partidas, estadísticas, semillas jugadas y comprobaciones. Conserva la partida guardada en curso."
+
+master = "Volumen general del sonido. Pasos del 5% o valor escrito de 0 a 100."
+music_enabled = "Activa o desactiva la música de fondo."
+channel_enabled = "Activa o desactiva este canal de efectos independientemente."
+channel_level = "Volumen del canal. Pasos del 5% o valor escrito de 0 a 100."
+genre = "Permite este género en la lista musical aleatoria."
+music_place = "Música solo durante el juego o en toda la aplicación."
+celebration = "Permite esta familia al ganar. Al menos una sigue activa."
+win_animation = "Muestra la animación de victoria. El sonido tiene controles propios."
+reduced_motion = "Muestra el último fotograma de inmediato, sin animación."
 
 [value]
 on = "Sí"
@@ -130,6 +152,10 @@ font_keys_macos = "Cmd+= / Cmd+-"
 needs_columns = "{value} (requiere {needed} columnas, actual {now})"
 
 needs_privileges = "requiere privilegios"
+in_game_only = "Solo en el juego"
+everywhere = "En todas partes"
+invalid_level = "Escribe un número entero de 0 a 100."
+
 [full_screen]
 auto = "Auto"
 
@@ -199,6 +225,9 @@ style_failed = "Sonido no disponible: no se pudo cargar el estilo de sonido sele
 change = "Cambiar"
 arrows = "{arrows} Cambiar"
 tabs = "{prev} / {next}: pestaña"
+
+slider = "Izquierda/Derecha: 5%  Inicio/Fin: 0/100  Intro: escribir"
+editing = "Intro: aplicar  Esc: cancelar"
 
 [graphics]
 title = "Comprobación gráfica"

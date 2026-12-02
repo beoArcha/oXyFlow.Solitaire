@@ -4,40 +4,45 @@
 
 mod arrows;
 mod change;
+mod controls;
+mod descriptions;
 mod font_rows;
 mod game_option_rows;
 mod list;
+mod mouse_controls;
 pub(crate) mod options;
 mod plan;
 mod preview;
 mod priority_row;
+mod sound_rows;
+mod tab_fields;
 pub(crate) mod tabs;
 #[cfg(test)]
 mod tests;
+mod typed_value;
 mod values;
 mod view;
 
 use ratatui::Frame;
-use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 
 use self::arrows::Arrows;
-use self::list::{first_shown, nearest_visible};
+use self::list::first_shown;
 use self::options::{Field, Step};
 use self::plan::{Pane, Places, list_box_width, plan};
 use self::tabs::{Tab, TabBar, draw_tabs};
+use self::typed_value::TypedValue;
 use self::values::changed_for_facts;
 use self::view::{
-    CHROME_ROWS, draw_description, draw_list, draw_reason, draw_title, footer_segments,
+    CHROME_ROWS, ListView, draw_description, draw_list, draw_reason, draw_title, footer_segments,
     is_unavailable_field, list_width,
 };
 use super::focus::step;
 use super::{Effect, ViewCtx};
 use crate::action::Action;
-use crate::app::{Modal, Screen};
-use crate::mouse::{contains, left_press, wheel_action};
+use crate::app::Modal;
 use crate::widgets::footer::{self, FooterMap, KeyHint};
-use crate::widgets::scrollbar::{self, Metrics};
+use crate::widgets::slider::Slider;
 
 pub(crate) const FOOTER: [KeyHint; 3] = [
     (Action::Select, "settings.footer.change"),
@@ -58,6 +63,8 @@ pub struct SettingsScreen {
     track: Rect,
     drag: Option<u16>,
     footer: FooterMap,
+    typed: Option<TypedValue>,
+    sliders: [Slider; 5],
 }
 
 fn change_field(field: Option<Field>, step: Step, ctx: &ViewCtx<'_>) -> Effect {
@@ -131,6 +138,10 @@ impl SettingsScreen {
         self.arrows = None;
         self.track = Rect::default();
         self.drag = None;
+        self.typed = None;
+        for slider in &mut self.sliders {
+            slider.clear_track();
+        }
     }
 
     fn move_focus(&mut self, forward: bool) {
@@ -139,118 +150,11 @@ impl SettingsScreen {
         self.focus[self.tab.index()] = step(current, len, forward);
     }
 
-    /// Handles a key press mapped to `action`. `Tab` and `Shift+Tab` (and `[` / `]`) switch tabs,
-    /// `Up` and `Down` move focus between rows of the active tab, `Left` and `Right` change the
-    /// focused row, `Enter` and `Space` step forward, and `Esc` returns to the main menu.
-    pub fn handle(&mut self, _key: &KeyEvent, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
-        match action {
-            Some(Action::Back) => Effect::Goto(Screen::MainMenu),
-            Some(Action::Left) => change_field(self.focused_field(), Step::Previous, ctx),
-            Some(Action::Right) => change_field(self.focused_field(), Step::Next, ctx),
-            Some(Action::Select) => activate_field(self.focused_field(), ctx),
-            Some(Action::FocusNext) | Some(Action::ZoomIn) => {
-                self.switch_tab(self.tab.next());
-                Effect::None
-            }
-            Some(Action::FocusPrevious) | Some(Action::ZoomOut) => {
-                self.switch_tab(self.tab.previous());
-                Effect::None
-            }
-            Some(Action::Down) => {
-                self.move_focus(true);
-                Effect::None
-            }
-            Some(Action::Up) => {
-                self.move_focus(false);
-                Effect::None
-            }
-            _ => Effect::None,
-        }
-    }
-
-    /// The footer button under `cell`, if any.
-    pub fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
-        self.footer.action_at(cell)
-    }
-
-    fn scroll_with_mouse(&mut self, event: &MouseEvent) -> bool {
-        let tab_index = self.tab.index();
-        let total = self.active_fields().len();
-        let view = usize::from(self.track.height);
-        let metrics = Metrics {
-            total,
-            view,
-            offset: self.first_shown[tab_index],
-        };
-        if !metrics.scrolls() {
-            self.drag = None;
-            return false;
-        }
-        let was_dragging = self.drag.is_some();
-        if let Some(offset) = scrollbar::handle_mouse(event, self.track, metrics, &mut self.drag) {
-            self.first_shown[tab_index] = offset.min(total.saturating_sub(view));
-            self.focus[tab_index] =
-                nearest_visible(total, self.first_shown[tab_index], view, self.focus_index());
-            return true;
-        }
-        !was_dragging && self.drag.is_some()
-    }
-
-    /// Handles a mouse event: wheel moves row focus, scroll bar clicks page and drags scroll,
-    /// clicks on tab labels or arrows switch tabs, clicks on row arrows step back or forward, and
-    /// clicks on a row step forward.
-    pub fn handle_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Effect {
-        if let Some(action) = wheel_action(event) {
-            self.move_focus(action == Action::Down);
-            return Effect::None;
-        }
-        if self.scroll_with_mouse(event) {
-            return Effect::None;
-        }
-        let Some(cell) = left_press(event) else {
-            return Effect::None;
-        };
-        if let Some(tab) = self.tab_hit(cell) {
-            self.switch_tab(tab);
-            return Effect::None;
-        }
-        if let Some(hit) = self.arrows {
-            if contains(hit.left, cell) {
-                return self.step_row(hit.row, Step::Previous, ctx);
-            }
-            if contains(hit.right, cell) {
-                return self.step_row(hit.row, Step::Next, ctx);
-            }
-        }
-        match self.rows.iter().find(|(_, area)| contains(*area, cell)) {
-            Some((index, _)) => self.activate_row(*index, ctx),
-            None => Effect::None,
-        }
-    }
-
-    fn tab_hit(&self, cell: (u16, u16)) -> Option<Tab> {
-        let bar = self.tab_bar?;
-        bar.arrow_target(self.tab, cell)
-            .or_else(|| bar.tab_at(cell))
-    }
-
-    fn step_row(&mut self, index: usize, step: Step, ctx: &ViewCtx<'_>) -> Effect {
-        self.focus[self.tab.index()] = index;
-        let field = self.active_fields().get(index).copied();
-        change_field(field, step, ctx)
-    }
-
-    fn activate_row(&mut self, index: usize, ctx: &ViewCtx<'_>) -> Effect {
-        self.focus[self.tab.index()] = index;
-        let field = self.active_fields().get(index).copied();
-        activate_field(field, ctx)
-    }
-
     /// Draws the title, the tab bar, the active tab's rows, the preview pane (or hidden note), the
     /// description, the status/preview note, and the key hints.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         let fields = self.active_fields();
-        let content_width = list_width(fields, area.width, ctx);
+        let content_width = list_width(fields, area.width, self.typed.as_ref(), ctx);
         let body_rows = area.height.saturating_sub(CHROME_ROWS);
         let plan = plan(area.width, body_rows, content_width, fields.len());
         let (band_rows, below_rows) = match plan.pane {
@@ -312,10 +216,14 @@ impl SettingsScreen {
                 height: plan.list_rows.min(places.list.height),
                 ..places.list
             },
-            fields,
-            focus,
-            self.first_shown[tab_index],
-            area.width,
+            ListView {
+                fields,
+                focus,
+                first_shown: self.first_shown[tab_index],
+                columns: area.width,
+                typed: self.typed.as_ref(),
+            },
+            &mut self.sliders,
             ctx,
         );
         self.rows = drawn.rows;
@@ -335,12 +243,13 @@ impl SettingsScreen {
             reason_area,
             self.previewing,
             self.focused_field(),
+            self.typed.as_ref(),
             ctx,
         );
         self.footer = footer::draw(
             frame,
             footer_area,
-            &footer_segments(ctx),
+            &footer_segments(ctx, self.focused_field(), self.typed.as_ref()),
             Alignment::Center,
             footer::key_style(ctx),
             ctx,

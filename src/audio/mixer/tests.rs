@@ -64,10 +64,12 @@ fn catalog() -> MusicCatalog {
 }
 
 fn options(master: u8, music: bool) -> AudioOptions {
-    let mut options = AudioOptions::default();
-    options.master = master;
+    let mut options = AudioOptions {
+        master,
+        music_place: MusicPlace::Everywhere,
+        ..AudioOptions::default()
+    };
     options.music.enabled = music;
-    options.music_place = MusicPlace::Everywhere;
     options
 }
 
@@ -325,8 +327,10 @@ fn one_allowed_piece_repeats_and_none_allowed_is_silent() {
 
 #[test]
 fn genre_and_place_changes_apply_at_once() {
-    let mut settings = AudioOptions::default();
-    settings.master = 100;
+    let mut settings = AudioOptions {
+        master: 100,
+        ..AudioOptions::default()
+    };
     settings.music.enabled = true;
     assert_eq!(settings.music_place, MusicPlace::InGameOnly);
 

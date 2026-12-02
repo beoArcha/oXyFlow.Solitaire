@@ -96,7 +96,10 @@ fn changing_the_setting_applies_at_once_and_ends_the_flag() {
 fn an_unchanged_level_is_not_asked_again_on_other_changes() {
     let (mut h, asked) = harness(ProcessPriority::Normal, None, PriorityOutcome::Applied);
     let next = Settings {
-        volume: 20,
+        audio: crate::audio::AudioOptions {
+            master: 20,
+            ..h.app.settings.audio
+        },
         ..h.app.settings.clone()
     };
     h.app.apply_settings(next);

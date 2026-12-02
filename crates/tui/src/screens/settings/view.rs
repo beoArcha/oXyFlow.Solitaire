@@ -8,6 +8,7 @@ use ratatui::widgets::{Paragraph, Wrap};
 use super::FOOTER;
 use super::arrows::{Arrows, glyphs, locate};
 use super::options::Field;
+use super::typed_value::TypedValue;
 use super::values::{is_unavailable, line_with_custom, unavailable_reason_key};
 use crate::action::Action;
 use crate::i18n::{t, tf};
@@ -18,6 +19,7 @@ use crate::theme::table::{felt, felt_for, hex};
 use crate::theme::{ThemeId, Token};
 use crate::widgets::footer::{self, Segment};
 use crate::widgets::scrollbar::{self, Metrics};
+use crate::widgets::slider::Slider;
 
 /// Rows of the screen outside the list band: title, gaps, tab bar, hidden-pane note, two lines of
 /// description, reason line and footer.
@@ -29,6 +31,14 @@ pub(super) struct DrawnList {
     pub track: Rect,
 }
 
+pub(super) struct ListView<'a> {
+    pub fields: &'a [Field],
+    pub focus: usize,
+    pub first_shown: usize,
+    pub columns: u16,
+    pub typed: Option<&'a TypedValue>,
+}
+
 pub(super) fn is_unavailable_field(field: Field, ctx: &ViewCtx<'_>) -> bool {
     is_unavailable(field, ctx.audio_status.is_ready(), ctx.font)
 }
@@ -37,8 +47,14 @@ fn text_width(text: &str) -> u16 {
     u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
 }
 
-fn row_text(field: Field, focused: bool, columns: u16, ctx: &ViewCtx<'_>) -> String {
-    let text = line_with_custom(
+fn row_text(
+    field: Field,
+    focused: bool,
+    columns: u16,
+    typed: Option<&TypedValue>,
+    ctx: &ViewCtx<'_>,
+) -> String {
+    let mut text = line_with_custom(
         field,
         ctx.settings,
         ctx.audio_status.is_ready(),
@@ -47,14 +63,31 @@ fn row_text(field: Field, focused: bool, columns: u16, ctx: &ViewCtx<'_>) -> Str
         focused.then(|| glyphs(ctx)),
         ctx.theme.custom_palette(),
     );
+    if field.is_slider() && !ctx.glyphs.unicode {
+        text = text.replace('█', "#").replace('─', "-");
+    }
+    if let Some(typed) = typed.filter(|typed| typed.field() == field) {
+        let edited = format!("[{}_]", typed.text());
+        if let Some(start) = text.rfind('[')
+            && let Some(end) = text.rfind(']')
+            && start < end
+        {
+            text.replace_range(start..=end, &edited);
+        }
+    }
     format!("{} {text}", marker(ctx, focused))
 }
 
 /// The columns of the widest row of `fields`, never more than `columns`.
-pub(super) fn list_width(fields: &[Field], columns: u16, ctx: &ViewCtx<'_>) -> u16 {
+pub(super) fn list_width(
+    fields: &[Field],
+    columns: u16,
+    typed: Option<&TypedValue>,
+    ctx: &ViewCtx<'_>,
+) -> u16 {
     fields
         .iter()
-        .map(|field| text_width(&row_text(*field, true, columns, ctx)))
+        .map(|field| text_width(&row_text(*field, true, columns, typed, ctx)))
         .max()
         .unwrap_or_default()
         .min(columns)
@@ -86,12 +119,20 @@ pub(super) fn draw_title(
 pub(super) fn draw_list(
     frame: &mut Frame,
     area: Rect,
-    fields: &[Field],
-    focus: usize,
-    first_shown: usize,
-    columns: u16,
+    view: ListView<'_>,
+    sliders: &mut [Slider; 5],
     ctx: &ViewCtx<'_>,
 ) -> DrawnList {
+    let ListView {
+        fields,
+        focus,
+        first_shown,
+        columns,
+        typed,
+    } = view;
+    for slider in sliders.iter_mut() {
+        slider.prepare_draw();
+    }
     let metrics = Metrics {
         total: fields.len(),
         view: usize::from(area.height),
@@ -123,7 +164,7 @@ pub(super) fn draw_list(
         }
         let index = first_shown + offset;
         let focused = index == focus;
-        let text = row_text(field, focused, columns, ctx);
+        let text = row_text(field, focused, columns, typed, ctx);
         let cell = Rect::new(area.x, area.y + dy, row_width, 1);
         let style = if focused {
             ctx.theme.focus()
@@ -132,11 +173,19 @@ pub(super) fn draw_list(
         } else {
             ctx.theme.base()
         };
-        if focused {
+        if focused && !field.is_slider() {
             drawn.arrows = locate(index, &text, cell, glyphs(ctx));
+        }
+        if let Some(slot) = field.slider_index()
+            && let Some(slider) = sliders.get_mut(slot)
+        {
+            slider.record_track(&text, cell);
         }
         drawn.rows.push((index, cell));
         frame.render_widget(Paragraph::new(Line::styled(text, style)), cell);
+    }
+    for slider in sliders.iter_mut() {
+        slider.finish_draw();
     }
     scrollbar::draw(frame, track, metrics, ctx);
     drawn
@@ -166,9 +215,12 @@ pub(super) fn draw_reason(
     area: Rect,
     previewing: bool,
     focus: Option<Field>,
+    typed: Option<&TypedValue>,
     ctx: &ViewCtx<'_>,
 ) {
-    let text = if previewing {
+    let text = if typed.is_some_and(TypedValue::invalid) {
+        t("settings.value.invalid_level").into_owned()
+    } else if previewing {
         t("settings.preview.note").into_owned()
     } else if let Some(note) = table_note(focus, ctx) {
         note
@@ -200,7 +252,11 @@ fn table_note(focus: Option<Field>, ctx: &ViewCtx<'_>) -> Option<String> {
     })
 }
 
-pub(super) fn footer_segments(ctx: &ViewCtx<'_>) -> Vec<Segment> {
+pub(super) fn footer_segments(
+    ctx: &ViewCtx<'_>,
+    focus: Option<Field>,
+    typed: Option<&TypedValue>,
+) -> Vec<Segment> {
     let (left, right) = glyphs(ctx);
     let arrows = tf(
         "settings.footer.arrows",
@@ -209,12 +265,27 @@ pub(super) fn footer_segments(ctx: &ViewCtx<'_>) -> Vec<Segment> {
     let prev = primary_key(Action::FocusPrevious).unwrap_or_default();
     let next = primary_key(Action::FocusNext).unwrap_or_default();
     let tabs = tf("settings.footer.tabs", &[("prev", &prev), ("next", &next)]);
-    let mut segments = vec![
-        Segment::plain(arrows),
-        Segment::plain("   "),
-        Segment::plain(tabs),
-        Segment::plain("   "),
-    ];
+    if typed.is_some() {
+        let mut segments = vec![
+            Segment::plain(t("settings.footer.editing")),
+            Segment::plain("   "),
+        ];
+        segments.extend(footer::key_segments(&FOOTER[2..]));
+        return segments;
+    }
+    let mut segments = if focus.is_some_and(|field| field.is_slider()) {
+        vec![
+            Segment::plain(t("settings.footer.slider")),
+            Segment::plain("   "),
+        ]
+    } else {
+        vec![
+            Segment::plain(arrows),
+            Segment::plain("   "),
+            Segment::plain(tabs),
+            Segment::plain("   "),
+        ]
+    };
     segments.extend(footer::key_segments(&FOOTER));
     segments
 }
