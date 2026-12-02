@@ -3,6 +3,7 @@
 
 use super::{COLUMNS, Column, FOUNDATIONS, Yukon};
 use crate::card::{Card, Rank};
+use crate::games::{check_pile_transfer, split_transfer};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::rules;
@@ -74,21 +75,13 @@ impl Yukon {
         to: PileRef,
         count: u8,
     ) -> Result<(), MoveError> {
-        for pile in [from, to] {
-            if !self.exists(pile) {
-                return Err(MoveError::NoSuchPile(pile));
-            }
-        }
-        let movable = self.movable(from)?;
-        if movable.is_empty() {
-            return Err(MoveError::EmptySource(from));
-        }
-        let group = movable
-            .len()
-            .checked_sub(usize::from(count))
-            .and_then(|at| movable.get(at..))
-            .filter(|group| !group.is_empty())
-            .ok_or(MoveError::CountOutOfRange { count })?;
+        let group = check_pile_transfer(
+            from,
+            to,
+            count,
+            |pile| self.exists(pile),
+            |pile| self.movable(pile),
+        )?;
         self.accepts(from, to, group)
     }
 
@@ -96,31 +89,42 @@ impl Yukon {
         let [bottom, ..] = *group else {
             return Err(MoveError::TargetRejects);
         };
-        let fits = match to {
-            _ if to == from => false,
-            PileRef::Foundation(i) => {
-                if group.len() != 1 {
-                    return Err(MoveError::CountOutOfRange {
-                        count: u8::try_from(group.len()).unwrap_or(u8::MAX),
-                    });
-                }
-                let pile = self.foundations.get(usize::from(i)).map(Vec::as_slice);
-                !matches!(from, PileRef::Foundation(_))
-                    && pile.is_some_and(|pile| rules::builds_foundation_up(pile, bottom))
-            }
-            PileRef::Tableau(_) => self
-                .column(to)
-                .is_some_and(|column| match column.up.last() {
-                    Some(&top) => self.rules.build().fits(top, bottom),
-                    None => bottom.rank == Rank::King,
-                }),
-            _ => false,
-        };
-        if fits {
-            Ok(())
-        } else {
-            Err(MoveError::TargetRejects)
+        if to == from {
+            return Err(MoveError::TargetRejects);
         }
+        match to {
+            PileRef::Foundation(i) => self.accepts_foundation(from, i, bottom, group.len()),
+            PileRef::Tableau(_) => self.accepts_tableau(to, bottom),
+            _ => Err(MoveError::TargetRejects),
+        }
+    }
+
+    fn accepts_foundation(
+        &self,
+        from: PileRef,
+        index: u8,
+        bottom: Card,
+        count: usize,
+    ) -> Result<(), MoveError> {
+        if count != 1 {
+            return Err(MoveError::CountOutOfRange {
+                count: u8::try_from(count).unwrap_or(u8::MAX),
+            });
+        }
+        let pile = self.foundations.get(usize::from(index)).map(Vec::as_slice);
+        let fits = !matches!(from, PileRef::Foundation(_))
+            && pile.is_some_and(|pile| rules::builds_foundation_up(pile, bottom));
+        fits.then_some(()).ok_or(MoveError::TargetRejects)
+    }
+
+    fn accepts_tableau(&self, to: PileRef, bottom: Card) -> Result<(), MoveError> {
+        let fits = self
+            .column(to)
+            .is_some_and(|column| match column.up.last() {
+                Some(&top) => self.rules.build().fits(top, bottom),
+                None => bottom.rank == Rank::King,
+            });
+        fits.then_some(()).ok_or(MoveError::TargetRejects)
     }
 
     fn open_mut(&mut self, pile: PileRef) -> Option<&mut Vec<Card>> {
@@ -134,13 +138,7 @@ impl Yukon {
 
     fn transfer(&mut self, from: PileRef, to: PileRef, count: u8) -> Result<(), MoveError> {
         self.check_transfer(from, to, count)?;
-        let cards = self.open_mut(from).map_or_else(Vec::new, |open| {
-            let at = open.len().saturating_sub(usize::from(count));
-            open.split_off(at)
-        });
-        if let Some(open) = self.open_mut(to) {
-            open.extend(cards);
-        }
+        split_transfer(self, from, to, count, Self::open_mut);
         self.flip_exposed(from);
         Ok(())
     }
