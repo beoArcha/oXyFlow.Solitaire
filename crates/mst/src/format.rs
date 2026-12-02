@@ -5,8 +5,16 @@ use crate::problems::Problem;
 use crate::tokens::{CommentedStatement, Token, TokenKind, tokenize_with_comments};
 
 const MAX_LINE_COLUMNS: usize = 100;
-const HEADER_ORDER: [&str; 8] = [
-    "mst", "title", "kind", "tags", "tempo", "time", "parts", "order",
+const HEADER_ORDER: [&str; 9] = [
+    "mst",
+    "title",
+    "description",
+    "kind",
+    "tags",
+    "tempo",
+    "time",
+    "parts",
+    "order",
 ];
 
 /// Formats valid `.mst` text canonically while preserving comments and item spellings.

@@ -1,6 +1,7 @@
 //! Unit and integration tests for `oxysol-mst`.
 
 mod body_problems;
+mod description;
 mod example;
 mod format;
 mod fuzz;
@@ -17,6 +18,7 @@ use super::*;
 pub(crate) const EXAMPLE_SHEET: &str = "\
 mst 1
 title \"Full Table\"
+description \"A test sheet that checks the parser and its rules.\"
 kind win
 tags drums
 tempo 138
@@ -149,6 +151,7 @@ fn sequencer_reads_lead_2_and_fireworks_with_right_roles() {
     let text = "\
 mst 1
 title \"Duet\"
+description \"A test sheet that checks the parser and its rules.\"
 kind music
 tags in-game jazz
 tempo 120
