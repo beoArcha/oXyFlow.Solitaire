@@ -1,0 +1,171 @@
+use super::EXAMPLE_SHEET;
+use crate::{Problem, ProblemKind, check, parse};
+
+fn check_text(text: &str) -> Vec<Problem> {
+    let sheet = parse(text).expect("test sheet must parse");
+    check(&sheet)
+}
+
+fn valid_music_sheet(
+    order: &str,
+    bars_per_section: usize,
+    extra_sections: &str,
+    tempo: u16,
+) -> String {
+    let bar = "C4:1";
+    let bars = vec![bar; bars_per_section].join(" | ");
+    let drum_bars = vec!["k:1"; bars_per_section].join(" | ");
+    let fw_bars = vec!["b:1"; bars_per_section].join(" | ");
+    format!(
+        "mst 1\n\
+         title \"Music\"\n\
+         kind music\n\
+         tags in-game jazz\n\
+         tempo {tempo}\n\
+         time 4/4\n\
+         parts lead keys bass drums fireworks\n\
+         order {order}\n\
+         \n\
+         section intro\n\
+         lead | {bars} |\n\
+         \n\
+         section chorus\n\
+         lead      | {bars} |\n\
+         keys      | {bars} |\n\
+         bass      | {bars} |\n\
+         drums     | {drum_bars} |\n\
+         fireworks | {fw_bars} |\n\
+         \n\
+         section verse\n\
+         lead  | {bars} |\n\
+         keys  | {bars} |\n\
+         bass  | {bars} |\n\
+         drums | {drum_bars} |\n\
+         \n\
+         section outro\n\
+         lead | {bars} |\n\
+         {extra_sections}"
+    )
+}
+
+#[test]
+fn example_sheet_passes_all_checker_rules() {
+    assert_eq!(check_text(EXAMPLE_SHEET), Vec::new());
+}
+
+#[test]
+fn unused_section_reports_exact_section_name_position() {
+    let text = "\
+mst 1
+title \"Unused\"
+kind effect
+tags board
+tempo 240
+time 4/4
+parts blip
+order used
+
+section used
+blip | C4:4 R:2. |
+
+section spare
+blip | C4:1 |
+";
+    assert_eq!(
+        check_text(text),
+        vec![Problem::new(
+            13,
+            9,
+            ProblemKind::UnusedSection {
+                name: "spare".to_owned(),
+            }
+        )]
+    );
+}
+
+#[test]
+fn music_order_suffix_rule_and_held_notes_across_bars() {
+    let extra = "\nsection chorus_2\nlead | C4:1 | C4:1 | C4:1 | C4:1 |\nkeys | C4:1 | C4:1 | C4:1 | C4:1 |\nbass | C4:1 | C4:1 | C4:1 | C4:1 |\ndrums | k:1 | k:1 | k:1 | k:1 |\n\nsection verse_2\nlead | C4:1 | C4:1 | C4:1 | C4:1 |\nkeys | C4:1 | C4:1 | C4:1 | C4:1 |\nbass | C4:1 | C4:1 | C4:1 | C4:1 |\ndrums | k:1 | k:1 | k:1 | k:1 |\n";
+    let ok_music = valid_music_sheet(
+        "intro chorus verse chorus_2 verse_2 chorus outro",
+        4,
+        extra,
+        96,
+    );
+    assert_eq!(check_text(&ok_music), Vec::new());
+
+    let bad_chorus_2 = ok_music.replace(
+        "section chorus_2\nlead | C4:1 | C4:1 | C4:1 | C4:1 |\nkeys | C4:1 | C4:1 | C4:1 | C4:1 |",
+        "section chorus_2\nlead | C4:1 | R:1 | C4:1 | C4:1 |\nkeys | C4:1 | C4:1 | C4:1 | C4:1 |",
+    );
+    assert_eq!(
+        check_text(&bad_chorus_2),
+        vec![Problem::new(
+            29,
+            9,
+            ProblemKind::TooFewPartsInBar {
+                section: "chorus_2".to_owned(),
+                bar: 2,
+                count: 3,
+                min: 4,
+            }
+        )]
+    );
+
+    let bad_order = valid_music_sheet("intro verse chorus chorus verse chorus outro", 4, "", 96);
+    assert_eq!(
+        check_text(&bad_order),
+        vec![Problem::new(
+            8,
+            13,
+            ProblemKind::InvalidOrderForKind {
+                kind: "music",
+                expected: "intro chorus verse chorus verse chorus outro".to_owned(),
+            }
+        )]
+    );
+
+    let held_note_sheet = "\
+mst 1
+title \"Held\"
+kind music
+tags main-menu
+tempo 96
+time 4/4
+parts lead lead_2 keys bass drums fireworks
+order intro chorus verse chorus verse chorus outro
+
+section intro
+lead | C4:1 | C4:1 | C4:1 | C4:1 |
+
+section chorus
+lead      | C4:1~ | C4:2 R:2 | C4:1 | C4:1 |
+keys      | C4:1 | C4:1 | C4:1 | C4:1 |
+bass      | C4:1 | C4:1 | C4:1 | C4:1 |
+drums     | k:1 | k:1 | k:1 | k:1 |
+fireworks | b:1 | b:1 | b:1 | b:1 |
+
+section verse
+lead   | C4:1 | R:1 | C4:1 | C4:1 |
+lead_2 | C4:1 | C4:1 | C4:1 | C4:1 |
+keys   | C4:1 | C4:1 | C4:1 | C4:1 |
+bass   | C4:1 | R:1 | C4:1 | C4:1 |
+drums  | k:1 | k:1 | k:1 | k:1 |
+
+section outro
+lead | C4:1 | C4:1 | C4:1 | C4:1 |
+";
+    assert_eq!(
+        check_text(held_note_sheet),
+        vec![Problem::new(
+            20,
+            9,
+            ProblemKind::TooFewPartsInBar {
+                section: "verse".to_owned(),
+                bar: 2,
+                count: 3,
+                min: 4,
+            }
+        )]
+    );
+}

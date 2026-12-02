@@ -39,6 +39,18 @@ pub(crate) struct Statement {
     pub tokens: Vec<Token>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct CommentedStatement {
+    pub stmt: Statement,
+    pub leading_comments: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Tokenized {
+    pub statements: Vec<CommentedStatement>,
+    pub trailing_comments: Vec<String>,
+}
+
 /// Splits `text` into non-empty, non-comment statement lines with 1-based character columns.
 pub(crate) fn tokenize(text: &str) -> Vec<Statement> {
     let mut statements = Vec::new();
@@ -50,6 +62,35 @@ pub(crate) fn tokenize(text: &str) -> Vec<Statement> {
         }
     }
     statements
+}
+
+/// Splits `text` into statements while keeping full-line `#` comments attached to the following
+/// statement (or as trailing comments at the end of the file).
+pub(crate) fn tokenize_with_comments(text: &str) -> Tokenized {
+    let mut statements = Vec::new();
+    let mut pending_comments = Vec::new();
+    for (index, raw_line) in text.split('\n').enumerate() {
+        let line_num = index + 1;
+        let line = raw_line.strip_suffix('\r').unwrap_or(raw_line);
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if trimmed.starts_with('#') {
+            pending_comments.push(trimmed.to_owned());
+            continue;
+        }
+        if let Some(stmt) = tokenize_line(line_num, line) {
+            statements.push(CommentedStatement {
+                stmt,
+                leading_comments: std::mem::take(&mut pending_comments),
+            });
+        }
+    }
+    Tokenized {
+        statements,
+        trailing_comments: pending_comments,
+    }
 }
 
 fn tokenize_line(line_num: usize, line: &str) -> Option<Statement> {
