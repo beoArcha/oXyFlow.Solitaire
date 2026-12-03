@@ -10,7 +10,6 @@ use super::*;
 use crate::audio::{AudioChannel, SoundCue};
 use crate::i18n::t;
 use crate::input::Input;
-use crate::settings::Aid;
 use crate::test_support::Harness;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
@@ -126,9 +125,6 @@ fn settings_moves_tabs_and_changes_values_with_one_cue_each() {
 fn a_value_at_its_limit_and_a_help_scroll_at_its_end_play_nothing() {
     let mut h = playing();
     h.type_char('o');
-    for _ in 0..Aid::ALL.len() {
-        h.press(KeyCode::Down);
-    }
     assert_eq!(key(&mut h, KeyCode::Home), [SoundCue::MenuSelect]);
     assert_eq!(key(&mut h, KeyCode::Left), []);
     h.press(KeyCode::Esc);

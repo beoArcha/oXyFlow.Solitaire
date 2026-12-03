@@ -1,5 +1,5 @@
 //! The Sound and Music rows of the quick options dialog. Both change the settings at once and are
-//! saved for every game, unlike the aids, which are choices of the running game.
+//! saved for all games, reusing Settings' dependency and unavailability rules.
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
@@ -7,13 +7,15 @@ use ratatui::layout::Rect;
 
 use super::quick_options::{MUSIC, QuickOptions, SOUND, leaders, row_style};
 use crate::action::Action;
-use crate::audio::{AudioChannel, AudioStatus, ChannelSettings};
+use crate::app::FontFacts;
+use crate::audio::{AudioChannel, ChannelSettings};
 use crate::i18n::t;
 use crate::mouse::{self, contains};
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
-use crate::screens::settings::dependencies::dependent_switch;
+use crate::screens::settings::dependencies::blocking_switch_parts;
 use crate::screens::settings::options::Field;
+use crate::screens::settings::unavailable_reason_key;
 use crate::settings::AuraStyle;
 use crate::theme::Token;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
@@ -23,11 +25,11 @@ pub(super) const ROWS: u16 = 2;
 const PAREN_COLS: usize = 2;
 
 pub(super) fn is_music_blocked(state: &QuickOptions) -> bool {
-    dependent_switch(
+    blocking_switch_parts(
         Field::Channel(AudioChannel::Music),
-        state.sound.enabled,
-        state.music.enabled,
-        AuraStyle::Halo,
+        (state.sound.enabled, state.music.enabled, AuraStyle::Halo),
+        state.audio_available,
+        FontFacts::default(),
     )
     .is_some()
 }
@@ -35,7 +37,7 @@ pub(super) fn is_music_blocked(state: &QuickOptions) -> bool {
 /// Handles a key that belongs to the Sound or Music row; `false` leaves it to the rest of the
 /// dialog.
 pub(super) fn key(state: &mut QuickOptions, key: &KeyEvent, action: Option<Action>) -> bool {
-    if state.focus == MUSIC && is_music_blocked(state) {
+    if !state.audio_available || (state.focus == MUSIC && is_music_blocked(state)) {
         return false;
     }
     let target = match state.focus {
@@ -81,6 +83,19 @@ pub(super) fn mouse(
     music: Rect,
     event: &MouseEvent,
 ) -> bool {
+    if !state.audio_available {
+        if let Some(cell) = mouse::left_press(event) {
+            if contains(sound, cell) {
+                state.focus = SOUND;
+                return true;
+            }
+            if contains(music, cell) {
+                state.focus = MUSIC;
+                return true;
+            }
+        }
+        return false;
+    }
     let blocked = is_music_blocked(state);
     let [sound_row, music_row] = &mut state.sound_rows;
     if handle_row(
@@ -122,17 +137,7 @@ pub(super) fn description(focus: usize, ctx: &ViewCtx<'_>) -> Option<String> {
         MUSIC => "board.options.music_desc",
         _ => return None,
     };
-    Some(t(unavailable_reason(ctx.audio_status).unwrap_or(key)).into_owned())
-}
-
-const fn unavailable_reason(status: AudioStatus) -> Option<&'static str> {
-    match status {
-        AudioStatus::Ready => None,
-        AudioStatus::RemoteSession => Some("settings.audio.remote"),
-        AudioStatus::NotBuilt => Some("settings.audio.not_built"),
-        AudioStatus::NoDevice => Some("settings.audio.no_device"),
-        AudioStatus::StyleFailed => Some("settings.audio.style_failed"),
-    }
+    Some(t(unavailable_reason_key(ctx.audio_status).unwrap_or(key)).into_owned())
 }
 
 fn row_text(
@@ -165,20 +170,22 @@ pub(super) fn draw(
     state: &QuickOptions,
     ctx: &ViewCtx<'_>,
 ) {
+    let available = state.audio_available && ctx.audio_status.is_ready();
+    let sound_focused = state.focus == SOUND;
     let sound_text = row_text(
         "board.options.sound",
         state.sound,
         sound.width,
-        marker(ctx, state.focus == SOUND),
+        marker(ctx, sound_focused),
         ctx.glyphs.unicode,
         false,
     );
-    sound_row::draw(
-        frame,
-        sound,
-        &sound_text,
-        row_style(state.focus == SOUND, ctx),
-    );
+    let sound_style = if !available && !sound_focused {
+        ctx.theme.style(Token::TextMuted, Token::Surface)
+    } else {
+        row_style(sound_focused, ctx)
+    };
+    sound_row::draw(frame, sound, &sound_text, sound_style);
     let blocked = is_music_blocked(state);
     let music_focused = !blocked && state.focus == MUSIC;
     let music_text = row_text(
@@ -189,7 +196,7 @@ pub(super) fn draw(
         ctx.glyphs.unicode,
         blocked,
     );
-    let music_style = if blocked {
+    let music_style = if blocked || (!available && !music_focused) {
         ctx.theme.style(Token::TextMuted, Token::Surface)
     } else {
         row_style(music_focused, ctx)

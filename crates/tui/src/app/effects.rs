@@ -50,8 +50,6 @@ impl App {
             Effect::LeaveSettings { keep, to } => self.leave_settings(keep, to),
             Effect::Open(modal) => self.open_modal(modal),
             Effect::CardSize(size) => self.set_card_size(size),
-            Effect::Quick(aids) => self.set_quick(aids),
-            Effect::SaveAids => self.save_quick(),
             Effect::Board(action) => self.run_board_action(action),
             Effect::HowToPlay => self.open_how_to_play(),
             Effect::CopySeed(seed) => self.copy_seed(seed),
@@ -252,7 +250,6 @@ impl App {
             elapsed: Duration::ZERO,
             undo_allowed,
         };
-        self.reset_quick();
         self.board.begin(
             Session::with_options(variant, seed, options),
             start,
@@ -290,9 +287,6 @@ impl App {
                 };
                 let (variant, seed) = (session.variant(), session.seed());
                 let solvable = solver_covers(variant, session.options());
-                if self.board.game_id() != Some(id) {
-                    self.reset_quick();
-                }
                 self.board.begin(session, start, self.now);
                 let counters = self.stored_counters(id);
                 self.board.set_assist(counters.assist);
@@ -313,7 +307,7 @@ impl App {
         }
     }
 
-    /// Changes the card size alone, so the quick choices of the running game are not saved with it.
+    /// Changes the card size and saves it with the settings.
     fn set_card_size(&mut self, card_size: CardSizeSetting) {
         let settings = Settings {
             card_size,
@@ -358,7 +352,6 @@ impl App {
         if check {
             self.open_graphics_check();
         }
-        self.refresh_running();
         self.refresh_view();
     }
 

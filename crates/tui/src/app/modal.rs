@@ -21,7 +21,7 @@ pub enum Modal {
     Guide(GuideWindow),
     /// The entries of the possible moves panel as a window, on a screen too narrow for the panel.
     Moves(MovesWindow),
-    /// The aids of the running game, switched at once; "Save as default" keeps them for new games.
+    /// Quick options: sound, music and board aids, applied and saved at once for all games.
     Quick(QuickOptions),
     /// The pause dialog; `restart_focused` is true when the Restart button has focus.
     Pause {

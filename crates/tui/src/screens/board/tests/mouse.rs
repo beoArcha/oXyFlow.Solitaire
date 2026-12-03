@@ -11,7 +11,7 @@ use super::*;
 use crate::app::Screen;
 use crate::input::Input;
 use crate::layout::{BoardGeometry, Hit};
-use crate::settings::{Aids, Settings};
+use crate::settings::Settings;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const RELAXED: Variant = Variant::Pyramid(PyramidRules::Relaxed);
@@ -177,9 +177,9 @@ fn a_double_click_on_a_card_quick_moves_it() {
 #[test]
 fn a_double_click_does_nothing_when_quick_move_is_off() {
     let mut h = start(KLONDIKE, 5);
-    h.app.apply(Effect::Quick(Aids {
+    h.app.apply(Effect::Apply(Settings {
         quick_move: false,
-        ..Settings::default().aids()
+        ..Settings::default()
     }));
     let (from, _, count) = first_move(&h);
     let before = pile_len(&h, from);

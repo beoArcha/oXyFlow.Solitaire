@@ -43,9 +43,6 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
         undo_allowed: true,
     });
     h.type_char('o');
-    for _ in 0..Aid::ALL.len() {
-        h.press(KeyCode::Down);
-    }
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().audio.enabled);
 
@@ -59,7 +56,7 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
     h.audio.borrow_mut().cues.clear();
     h.press(KeyCode::Down);
     assert_eq!(h.audio.borrow().cues, [SoundCue::MenuMove]);
-    assert_eq!(quick_focus(&h), Some(Aid::ALL.len() + 2));
+    assert_eq!(quick_focus(&h), Some(2));
 
     let track_x = u16::try_from(
         music_line[..music_line.find('[').expect("track")]
@@ -72,11 +69,11 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
     h.audio.borrow_mut().cues.clear();
     h.click(track_x, music_row);
     assert_eq!(h.audio.borrow().cues, [SoundCue::MenuMove]);
-    assert_eq!(quick_focus(&h), Some(Aid::ALL.len()));
+    assert_eq!(quick_focus(&h), Some(0));
     assert!(!h.app.settings().audio.music.enabled);
 
     h.press(KeyCode::BackTab);
-    assert_eq!(quick_focus(&h), Some(Aid::ALL.len() - 1));
+    assert_eq!(quick_focus(&h), Some(Aid::ALL.len() + 2));
 
     let board = BoardScreen::new();
     for locale in Locale::ALL {
@@ -90,7 +87,7 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
             };
             settings.audio.enabled = false;
             let glyphs = Glyphs::new(settings.glyph_mode);
-            let modal = Modal::Quick(QuickOptions::new(&settings));
+            let modal = Modal::Quick(QuickOptions::new(&settings, true));
             let ctx = ViewCtx {
                 theme: &theme,
                 glyphs: &glyphs,

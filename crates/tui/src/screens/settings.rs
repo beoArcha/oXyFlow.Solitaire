@@ -33,6 +33,7 @@ use self::options::Field;
 use self::plan::{Pane, Places, list_box_width, plan};
 use self::tabs::{Tab, TabBar, draw_tabs};
 use self::typed_value::TypedValue;
+pub(crate) use self::values::unavailable_reason_key;
 use self::view::{
     CHROME_ROWS, ListView, draw_description, draw_list, draw_reason, draw_title, footer_segments,
     list_width,
