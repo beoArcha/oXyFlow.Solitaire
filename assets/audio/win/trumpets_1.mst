@@ -1,0 +1,39 @@
+mst 1
+title "Kings in Order"
+description "A royal court takes its places one by one: solemn, dignified, and proud of the order."
+kind win
+tags trumpets
+tempo 92
+time 3/4
+parts brass answer keys pad bell bass drums fireworks
+order intro main_1 main_2 outro
+
+# Solo trumpet calls the court together; the second line answers a step higher.
+section intro
+brass     | p D4:4.@34 G4:8@38 A4:8@40 R:8 | mp E4:4.@46 A4:8@52 B4:8@56 R:8 |
+
+# The court takes its places one by one (G - D/F# | Em7 - D).
+section main_1
+brass     | f B4+D5:4.@98 G4+E5:8@102 F#4+D5:4@96 | G4+B4:4.@96 E4+G4:8@92 F#4+A4:4@94 |
+answer    | mp R:2. | D5:4@46 B4:4@44 A4:4@44 |
+keys      | mp G3+B3+D4:2@40 F#3+A3+D4:4@38 | E3+G3+B3:2@40 F#3+A3+D4:4@38 |
+pad       | p R:4 G3+D4:4@26 A3+D4:4@26 | E3+B3:2@26 F#3+D4:4@26 |
+bell      | p R:2. | R:2 D5:4@36 |
+bass      | mf G2:2@64 F#2:4@60 | E2:2@62 D2:4@60 |
+drums     | mf k+c:4.@82 s:8@44 t:4@54 | k:4.@66 s:8@44 t:8@52 s:8@42 |
+fireworks | mp b:4@48 R:2 | R:2 r:4@42 |
+
+# Full court answers higher, crests on G5, and lands on a resolved G chord (C - D7 | G).
+section main_2
+brass     | f G4+C5:4.@102 C5+E5:8@106 D5+F#5:4@108 | B4+G5:2@112 R:4 |
+answer    | mp G4:4@46 C5:4@50 A4:4@48 | D5:2@50 R:4 |
+keys      | mp G3+C4+E4:2@42 A3+C4+F#4:4@42 | G3+B3+D4:2@44 R:4 |
+pad       | p G3+C4:2@28 A3+D4:4@28 | G3+D4:2@30 R:4 |
+bell      | p C5:4@38 R:4 D5:4@38 | G5:2@42 R:4 |
+bass      | mf C3:2@68 D3:4@66 | G2:2@70 R:4 |
+drums     | mf k+c:4.@82 s:8@46 k:8@60 s:8@48 | k+c:2@86 R:4 |
+fireworks | mp b:4@50 R:4 r:4@44 | mf b:2@58 R:4 |
+
+# Solo trumpets close quietly and leave the court in peace.
+section outro
+brass     | p > B4+D5:4 F#4+A4:4 pp G4:8 R:8 |
