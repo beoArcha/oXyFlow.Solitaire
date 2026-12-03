@@ -11,7 +11,7 @@ use crate::audio::SoundCue;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::screens::board::status;
-use crate::settings::{Aids, Settings};
+use crate::settings::Settings;
 
 fn game_in(locale: Locale, variant: Variant, seed: u64, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
@@ -34,9 +34,9 @@ fn game_in(locale: Locale, variant: Variant, seed: u64, size: (u16, u16)) -> Har
 }
 
 fn set_quick_move(h: &mut Harness, quick_move: bool) {
-    h.app.apply(Effect::Quick(Aids {
+    h.app.apply(Effect::Apply(Settings {
         quick_move,
-        ..Settings::default().aids()
+        ..h.app.settings().clone()
     }));
 }
 

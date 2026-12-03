@@ -39,6 +39,19 @@ pub(crate) const fn dependent_switch(
     }
 }
 
+/// The switch row that blocks `field` from raw switch values and device capabilities.
+pub(crate) fn blocking_switch_parts(
+    field: Field,
+    (sound_enabled, music_enabled, aura_style): (bool, bool, AuraStyle),
+    audio_available: bool,
+    facts: FontFacts,
+) -> Option<Field> {
+    if is_unavailable(field, audio_available, facts) {
+        return None;
+    }
+    dependent_switch(field, sound_enabled, music_enabled, aura_style)
+}
+
 /// The switch row that blocks `field` under these settings and device capabilities. Unavailable
 /// rows stay reachable so their description explains why and are never blocked at the same time.
 pub(super) fn blocking_switch(
@@ -47,14 +60,15 @@ pub(super) fn blocking_switch(
     audio_available: bool,
     facts: FontFacts,
 ) -> Option<Field> {
-    if is_unavailable(field, audio_available, facts) {
-        return None;
-    }
-    dependent_switch(
+    blocking_switch_parts(
         field,
-        settings.audio.enabled,
-        settings.audio.music.enabled,
-        settings.aura_style,
+        (
+            settings.audio.enabled,
+            settings.audio.music.enabled,
+            settings.aura_style,
+        ),
+        audio_available,
+        facts,
     )
 }
 

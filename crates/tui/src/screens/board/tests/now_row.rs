@@ -37,14 +37,14 @@ fn game_in(locale: Locale, seed: u64, (width, height): (u16, u16)) -> Harness {
 }
 
 fn open_panels(h: &mut Harness, (guide, moves): (bool, bool)) {
-    if h.app.aids().guide_panel != guide {
+    if h.app.settings().guide_panel != guide {
         h.type_char('g');
     }
-    if h.app.aids().moves_panel != moves {
+    if h.app.settings().moves_panel != moves {
         h.type_char('v');
     }
-    assert_eq!(h.app.aids().guide_panel, guide);
-    assert_eq!(h.app.aids().moves_panel, moves);
+    assert_eq!(h.app.settings().guide_panel, guide);
+    assert_eq!(h.app.settings().moves_panel, moves);
 }
 
 /// Picks up the `which`-th tableau card that can move and drops it where it cannot go, so that the

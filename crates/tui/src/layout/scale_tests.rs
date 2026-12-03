@@ -246,7 +246,7 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
 
                 h.type_char('o');
                 assert!(
-                    h.text().contains(&*t("board.options.save")),
+                    h.text().contains(&close_label),
                     "QuickOptions {locale:?} {step:?} {size:?}"
                 );
                 h.press(KeyCode::Esc);

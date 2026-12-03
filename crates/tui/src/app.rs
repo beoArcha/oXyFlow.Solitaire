@@ -26,7 +26,7 @@ use crate::screens::game_select::GameSelect;
 use crate::screens::main_menu::MainMenu;
 use crate::screens::settings::SettingsScreen;
 use crate::screens::stats::StatsScreen;
-use crate::settings::{Aids, DEFAULT_SOUND_STYLE, Settings};
+use crate::settings::{DEFAULT_SOUND_STYLE, Settings};
 use crate::solver::Solver;
 use crate::storage::{AssistCounters, GameId, SavedGame, Storage, StorageError};
 use crate::theme::{Theme, ThemeId, UserTheme};
@@ -57,11 +57,7 @@ macro_rules! view_ctx {
         ViewCtx {
             theme: &$app.theme,
             glyphs: &$app.glyphs,
-            settings: if $app.screen == Screen::Board {
-                &$app.running
-            } else {
-                &$app.settings
-            },
+            settings: &$app.settings,
             caps: &$app.caps,
             audio_status: $app.audio.status(),
             sound_styles: &$app.sound_styles,
@@ -91,8 +87,6 @@ pub struct App {
     user_theme: UserTheme,
     settings: Settings,
     interface_baseline: Option<Settings>,
-    quick: Aids,
-    running: Settings,
     theme: Theme,
     glyphs: Glyphs,
     saved: Option<SavedGame>,
@@ -164,8 +158,6 @@ impl App {
                 &settings.front_style,
                 &settings.back_style,
             ),
-            quick: settings.aids(),
-            running: settings.clone(),
             interface_baseline: None,
             settings,
             saved: None,
@@ -197,7 +189,6 @@ impl App {
         app.sync_full_screen();
         app.sync_window_size();
         app.sync_priority();
-        app.reset_quick();
         app.refresh_view();
         app
     }

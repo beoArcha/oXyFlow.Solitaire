@@ -263,7 +263,7 @@ fn clicking_close_at_non_default_scale_hits_scaled_button_across_every_overlay()
             Modal::CommandLine(CommandLine::new()),
             Modal::Guide(GuideWindow::new(40)),
             Modal::Moves(MovesWindow::new(vec![entry.clone()])),
-            Modal::Quick(QuickOptions::new(&settings)),
+            Modal::Quick(QuickOptions::new(&settings, true)),
         ];
         for modal in &mut modals {
             let geom = geometry_for(area, modal, &board, now, step);
