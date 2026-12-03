@@ -9,8 +9,10 @@ use crate::solver::hash::{PositionHash, column_hash, feed_unordered};
 pub(super) const COLUMNS: usize = 7;
 pub(super) const SUITS: usize = 4;
 pub(super) const DECK: u8 = 52;
+/// The draw count of a draw-1 talon.
+pub(super) const DRAW_ONE: usize = 1;
 const COLUMN_CAPACITY: usize = 20;
-const TALON_CAPACITY: usize = 24;
+pub(super) const TALON_CAPACITY: usize = 24;
 
 /// The stock (top last) and the waste (top last).
 #[derive(Clone)]
@@ -62,6 +64,26 @@ impl Talon {
         }
     }
 
+    /// The cards in the order they are drawn from the start of a pass, and how many of them are in
+    /// the waste. Plays take cards out of this order and never change it.
+    pub(super) fn in_order(&self) -> (impl Iterator<Item = Face> + '_, usize) {
+        let waste = self.waste[..self.waste_len].iter();
+        let stock = self.stock[..self.stock_len].iter().rev();
+        (waste.chain(stock).copied(), self.waste_len)
+    }
+
+    /// The talon whose [`Talon::in_order`] is `cards` with the first `drawn` of them in the waste.
+    pub(super) fn from_order(cards: &[Face], drawn: usize) -> Option<Self> {
+        let (waste, stock) = cards.split_at_checked(drawn)?;
+        let mut talon = Self::empty();
+        talon.waste.get_mut(..drawn)?.copy_from_slice(waste);
+        talon.waste_len = drawn;
+        talon.stock.get_mut(..stock.len())?.copy_from_slice(stock);
+        talon.stock[..stock.len()].reverse();
+        talon.stock_len = stock.len();
+        Some(talon)
+    }
+
     pub(super) fn same(&self, other: &Self) -> bool {
         self.stock_len == other.stock_len
             && self.waste_len == other.waste_len
@@ -72,6 +94,19 @@ impl Talon {
     fn feed(&self, hash: &mut PositionHash) {
         hash.feed_bytes(&self.stock[..self.stock_len]);
         hash.feed_bytes(&self.waste[..self.waste_len]);
+    }
+
+    /// Feeds the cards as one set. A draw-1 talon has no pass limit and a play takes its card out
+    /// without reordering the rest, so any card left stays reachable and the split between the
+    /// stock and the waste says nothing about the future.
+    fn feed_set(&self, hash: &mut PositionHash) {
+        let stock = &self.stock[..self.stock_len];
+        let waste = &self.waste[..self.waste_len];
+        let set = stock
+            .iter()
+            .chain(waste)
+            .fold(0, |set, card| set | 1_u64 << card);
+        hash.feed(set);
     }
 }
 
@@ -91,7 +126,7 @@ impl Position {
     pub(in crate::solver) fn from_piles(draw: DrawCount, piles: &[PileSnapshot]) -> Option<Self> {
         let mut position = Self {
             draw: match draw {
-                DrawCount::One => 1,
+                DrawCount::One => DRAW_ONE,
                 DrawCount::Three => 3,
             },
             cols: [[NONE; COLUMN_CAPACITY]; COLUMNS],
@@ -209,6 +244,16 @@ impl Position {
         self.flip(from);
     }
 
+    /// Whether every pile holds the same cards as in `other`, column by column.
+    pub(super) fn same(&self, other: &Self) -> bool {
+        self.draw == other.draw
+            && self.found == other.found
+            && self.hidden == other.hidden
+            && self.len == other.len
+            && (0..COLUMNS).all(|i| self.cols[i][..self.len[i]] == other.cols[i][..other.len[i]])
+            && self.talon.same(&other.talon)
+    }
+
     pub(super) fn is_won(&self) -> bool {
         self.found.iter().copied().sum::<u8>() == DECK
     }
@@ -223,7 +268,11 @@ impl Position {
         let mut hash = PositionHash::new();
         feed_unordered(&mut hash, &mut columns);
         hash.feed_bytes(&self.found);
-        self.talon.feed(&mut hash);
+        if self.draw == DRAW_ONE {
+            self.talon.feed_set(&mut hash);
+        } else {
+            self.talon.feed(&mut hash);
+        }
         hash.key()
     }
 }

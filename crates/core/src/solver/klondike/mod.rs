@@ -6,6 +6,8 @@
 
 #[cfg(test)]
 mod exhaustive;
+mod heuristic;
+mod layout;
 mod position;
 mod steps;
 #[cfg(test)]
@@ -16,12 +18,14 @@ pub(in crate::solver) use position::Position;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, rank, suit};
-use crate::solver::search::Model;
-use position::{COLUMNS, SUITS};
+use crate::solver::search::{Finisher, Model, Searched, run_stored};
+use layout::Layout;
+use position::{COLUMNS, DRAW_ONE, SUITS};
 use steps::{Dest, Step};
 
-/// How many ranks the foundation of the same-color suit may trail a safe card. The one card it
-/// then lacks that could still be stacked there is its next one, which can always go home instead.
+/// A card of rank `r`, ace = 0, is safe only when the other foundation of its color holds at least
+/// `r - PARTNER_LAG` cards. The one card it then lacks that could still be stacked there is its next
+/// one, which can always go home instead.
 const PARTNER_LAG: u8 = 2;
 
 fn tableau(column: usize) -> PileRef {
@@ -34,6 +38,10 @@ fn transfer(from: PileRef, to: PileRef, count: usize) -> Move {
         to,
         count: u8::try_from(count).unwrap_or(u8::MAX),
     }
+}
+
+pub(in crate::solver) fn search(start: &Position, budget: u64, finish: Finisher) -> Searched {
+    run_stored(start, Layout::of, budget, finish)
 }
 
 impl Position {
@@ -58,7 +66,7 @@ impl Position {
     }
 
     fn settle_once(&mut self, moves: &mut Vec<Move>) -> bool {
-        if self.draw == 1
+        if self.draw == DRAW_ONE
             && let Some(card) = self.talon.waste_top()
             && self.foundation_accepts(card)
             && self.is_safe(card)
@@ -144,6 +152,8 @@ impl Position {
 impl Model for Position {
     type Step = Step;
 
+    const STEP_PENALTY: u32 = heuristic::PER_STEP_TAKEN;
+
     fn is_won(&self) -> bool {
         Position::is_won(self)
     }
@@ -163,6 +173,10 @@ impl Model for Position {
 
     fn settle(&mut self, moves: &mut Vec<Move>) {
         while self.settle_once(moves) {}
+    }
+
+    fn score(&self) -> u32 {
+        self.work_left()
     }
 
     fn may_finish(&self) -> bool {

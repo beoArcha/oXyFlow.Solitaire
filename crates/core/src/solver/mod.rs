@@ -17,6 +17,7 @@ mod freecell;
 mod golf;
 mod hash;
 mod klondike;
+mod packed;
 mod pyramid;
 mod search;
 mod spider;
@@ -129,12 +130,10 @@ fn search_deal(variant: Variant, seed: u64, budget: SolveBudget) -> Searched {
     let piles = game.piles();
     let finish = |moves: &[Move]| finishing_tail(variant, seed, moves);
     match variant {
-        Variant::Klondike(draw) => solve_model(
-            Strategy::DepthFirst,
-            klondike::Position::from_piles(draw, &piles),
-            budget,
-            &finish,
-        ),
+        Variant::Klondike(draw) => match klondike::Position::from_piles(draw, &piles) {
+            Some(start) => klondike::search(&start, budget.nodes, &finish),
+            None => unknown(),
+        },
         Variant::FreeCell => solve_model(
             Strategy::BestFirst,
             freecell::Position::from_piles(&piles),

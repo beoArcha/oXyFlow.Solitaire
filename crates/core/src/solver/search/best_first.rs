@@ -1,6 +1,6 @@
-//! Greedy best-first search: the open position with the lowest [`Model::score`] is expanded next,
-//! the newest first among equals. Every generated position stays in memory, so the budget also
-//! bounds the memory.
+//! Best-first search: the open position with the lowest [`Model::score`], plus
+//! [`Model::STEP_PENALTY`] for every step taken, is expanded next, the newest first among equals.
+//! Every generated position stays in memory, so the budget also bounds the memory.
 
 use super::{Finisher, Model, Outcome, Searched, path_to, solution};
 use crate::moves::Move;
@@ -8,35 +8,129 @@ use crate::solver::hash::seen_with_budget;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
-struct Node<M: Model> {
-    state: M,
-    parent: usize,
-    step: Option<M::Step>,
+/// How the search keeps a position until it is expanded. `None` from either side means that the
+/// position is lost, so the search can no longer prove anything and gives up.
+pub(in crate::solver) trait Store<M> {
+    type Kept;
+
+    fn keep(&self, position: M) -> Option<Self::Kept>;
+
+    fn restore(&self, kept: &Self::Kept) -> Option<M>;
 }
 
-type Open = BinaryHeap<Reverse<(u32, Reverse<usize>)>>;
+pub(super) struct Whole;
 
-pub(super) fn search<M: Model>(
+impl<M: Clone> Store<M> for Whole {
+    type Kept = M;
+
+    fn keep(&self, position: M) -> Option<M> {
+        Some(position)
+    }
+
+    fn restore(&self, kept: &M) -> Option<M> {
+        Some(kept.clone())
+    }
+}
+
+struct Node<K, S> {
+    kept: K,
+    parent: u32,
+    step: Option<S>,
+    depth: u32,
+}
+
+const CHUNK: usize = 4096;
+
+/// A list that only grows, in chunks: a `Vec` holds the old and the new copy while it grows.
+struct Chunks<T> {
+    chunks: Vec<Vec<T>>,
+    len: usize,
+}
+
+impl<T> Chunks<T> {
+    fn push(&mut self, value: T) {
+        if self.len.is_multiple_of(CHUNK) {
+            self.chunks.push(Vec::with_capacity(CHUNK));
+        }
+        if let Some(last) = self.chunks.last_mut() {
+            last.push(value);
+            self.len += 1;
+        }
+    }
+
+    fn get(&self, at: usize) -> Option<&T> {
+        self.chunks.get(at / CHUNK)?.get(at % CHUNK)
+    }
+}
+
+struct Tree<'a, M: Model, S: Store<M>> {
+    store: &'a S,
+    nodes: Chunks<Node<S::Kept, M::Step>>,
+    open: BinaryHeap<Reverse<(u32, Reverse<u32>)>>,
+}
+
+impl<M: Model, S: Store<M>> Tree<'_, M, S> {
+    fn add(&mut self, position: M, parent: u32, step: Option<M::Step>, depth: u32) -> Option<()> {
+        let id = u32::try_from(self.nodes.len).ok()?;
+        let priority = M::STEP_PENALTY
+            .saturating_mul(depth)
+            .saturating_add(position.score());
+        self.nodes.push(Node {
+            kept: self.store.keep(position)?,
+            parent,
+            step,
+            depth,
+        });
+        self.open.push(Reverse((priority, Reverse(id))));
+        Some(())
+    }
+
+    fn restore(&self, id: u32) -> Option<(M, u32)> {
+        let node = self.nodes.get(usize::try_from(id).ok()?)?;
+        Some((self.store.restore(&node.kept)?, node.depth))
+    }
+
+    fn path(&self, id: u32) -> Vec<M::Step> {
+        path_to(usize::try_from(id).unwrap_or(usize::MAX), |at| {
+            let node = self.nodes.get(at)?;
+            Some((usize::try_from(node.parent).ok()?, node.step))
+        })
+    }
+
+    fn end(&self, outcome: Outcome) -> Searched {
+        Searched {
+            outcome,
+            nodes: self.nodes.len as u64,
+        }
+    }
+}
+
+pub(super) fn search<M: Model, S: Store<M>>(
     root: &M,
     prefix: &[Move],
+    store: &S,
     budget: u64,
     finish: Finisher,
 ) -> Searched {
     let mut seen = seen_with_budget(budget);
     seen.insert(root.key());
-    let mut nodes = vec![Node {
-        state: root.clone(),
-        parent: 0,
-        step: None,
-    }];
-    let mut open = Open::new();
-    open.push(Reverse((root.score(), Reverse(0))));
+    let mut tree = Tree {
+        store,
+        nodes: Chunks {
+            chunks: Vec::new(),
+            len: 0,
+        },
+        open: BinaryHeap::new(),
+    };
+    if tree.add(root.clone(), 0, None, 0).is_none() {
+        return tree.end(Outcome::OutOfBudget);
+    }
     let mut sink = Vec::new();
     let mut steps = Vec::new();
-    while let Some(Reverse((_, Reverse(id)))) = open.pop() {
+    while let Some(Reverse((_, Reverse(id)))) = tree.open.pop() {
         steps.clear();
-        let Some(parent) = nodes.get(id).map(|node| node.state.clone()) else {
-            continue;
+        let Some((parent, depth)) = tree.restore(id) else {
+            return tree.end(Outcome::OutOfBudget);
         };
         parent.steps(&mut steps);
         for &step in &steps {
@@ -46,32 +140,24 @@ pub(super) fn search<M: Model>(
             if !seen.insert(child.key()) {
                 continue;
             }
-            if nodes.len() as u64 >= budget {
-                return Searched {
-                    outcome: Outcome::OutOfBudget,
-                    nodes: nodes.len() as u64,
-                };
+            if tree.nodes.len as u64 >= budget {
+                return tree.end(Outcome::OutOfBudget);
             }
             if child.is_won() || child.may_finish() {
-                let mut path = path_to(id, |at| nodes.get(at).map(|node| (node.parent, node.step)));
+                let mut path = tree.path(id);
                 path.push(step);
                 if let Some(moves) = solution(root, prefix, &path, &child, finish) {
                     return Searched {
                         outcome: Outcome::Won(moves),
-                        nodes: nodes.len() as u64 + 1,
+                        nodes: tree.nodes.len as u64 + 1,
                     };
                 }
             }
-            open.push(Reverse((child.score(), Reverse(nodes.len()))));
-            nodes.push(Node {
-                state: child,
-                parent: id,
-                step: Some(step),
-            });
+            let child_depth = depth.saturating_add(1);
+            if tree.add(child, id, Some(step), child_depth).is_none() {
+                return tree.end(Outcome::OutOfBudget);
+            }
         }
     }
-    Searched {
-        outcome: Outcome::Exhausted,
-        nodes: nodes.len() as u64,
-    }
+    tree.end(Outcome::Exhausted)
 }
