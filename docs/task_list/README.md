@@ -20,7 +20,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver (with its review), hint and interface cards moved from phase 6 | in progress (now) | 51 | 31 |
+| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver (with its review), hint and interface cards moved from phase 6 | in progress (now) | 52 | 30 |
 | 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper, installers, code review | planned | 0 | 23 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 21 |
 
@@ -93,7 +93,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
 7. Phase 7 (0.7, now): P7-04 (Small) → P7-05 (Medium, after its DRAFT is final); the dev screenshots P7-06 → P7-07 →
    P7-08 → P7-09 (Medium). **Milestone: 0.7.** Alongside, the cards moved from phase 6, in this order (phase-7.md,
    "Moved from phase 6"): O-116 → O-117; O-120 → O-121; P6-14 and P8-23, then P7-55 → P6-16 → P7-56 → P6-15 → P6-17 → P7-13 → O-137 (T-60);
-   P6-11 → O-115 → O-119; P6-10. Sound (phase-7.md, "Order of work"): P7-35, P7-36 → … → P7-45, the pilots P7-25 and P7-47, then the other pieces, P7-21, P7-19, P7-23, P7-24 and P7-51; Settings and quick options (phase-7.md, the section of that name): O-143 → O-145 → O-146 → O-147, then O-150 and O-149, O-151 alongside, O-144 after P7-44; code quality: O-128, O-129, O-130 … O-141, with O-133 … O-136 before the solver cards and O-137 after them; test review: P7-53 → P7-54.
+   P6-11 → O-115 → O-119; P6-10. Sound (phase-7.md, "Order of work"): P7-35, P7-36 → … → P7-45, the nine pieces (done), P7-21 → P7-23 → P7-24 and P7-51 → P7-19; Settings and quick options (phase-7.md, the section of that name): O-143 → O-145 → O-146 → O-147, then O-150 and O-149, O-151 alongside, O-144 after P7-44; code quality: O-128, O-129, O-130 … O-141, with O-133 … O-136 before the solver cards and O-137 after them; test review: P7-53 → P7-54.
 8. Phase 8 (0.8): P7-02 and P7-03 (Small) with the micro cards M-30…M-33 alongside; P8-04 (Small) → P8-05 (Medium, after its DRAFT is
    final); the layout linter P8-06 (Medium) → P8-07 (Small), and the MCP wrapper P8-08 (Medium). The second music set P8-09 to P8-12 and the Settings cards O-148 and O-152 run alongside. Release files and installers: P8-18 → P8-19 → P8-20 → P8-21, then P7-02. Tests: P8-22 before P8-14. Code review last: P8-13 → P8-14 → P8-15 → P8-16 → P8-17. **Milestone: 0.8.**
 9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-03 (Small) and P9-04 (Medium) → U-03 (User) →
@@ -398,7 +398,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-47 | Win piece: drum roll 1, the pilot | Small | P7-44, P7-45, P7-52 | DONE |
 | P7-48 | Win piece: drum roll 2 | Small | P7-44; P7-25 and P7-47 accepted by the owner | DONE |
 | P7-49 | Win piece: trumpets 1 | Small | P7-44; P7-25 and P7-47 accepted by the owner | DONE |
-| P7-50 | Win piece: trumpets 2 | Small | P7-44; P7-25 and P7-47 accepted by the owner; P7-49 | TODO |
+| P7-50 | Win piece: trumpets 2 | Small | P7-44; P7-25 and P7-47 accepted by the owner; P7-49 | DONE |
 | P7-52 | `.mst`: every piece says what it conveys | Small | P7-41 | DONE |
 | P7-51 | Remove the old loops and the placeholder | Small | all nine pieces | TODO |
 | P7-04 | Card style: Hungarian suits (Unicode) | Small | P6-04 | DONE |
