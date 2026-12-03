@@ -8,15 +8,21 @@ mod weighted_best_first;
 
 pub(super) use beam::BeamConfig;
 pub(super) use beam::search as beam_search;
+pub(super) use best_first::Store;
 pub(super) use weighted_best_first::WeightedConfig;
 pub(super) use weighted_best_first::search as weighted_best_first_search;
 
 use crate::moves::Move;
+use best_first::Whole;
 
 /// One game as the solver sees it. Positions are small, `Clone` and hashed canonically.
 pub(super) trait Model: Clone {
     /// One edge of the search; may stand for several engine moves (a stock draw run and a play).
     type Step: Copy;
+
+    /// What every step on the way to a position adds to its [`Model::score`] in the best-first
+    /// search. With 0 the search is greedy; more makes it prefer short lines.
+    const STEP_PENALTY: u32 = 0;
 
     fn is_won(&self) -> bool;
 
@@ -83,6 +89,20 @@ pub(super) enum Strategy {
 /// Moves that finish the game after `moves`, when the engine says the rest is a certain win.
 pub(super) type Finisher<'a> = &'a dyn Fn(&[Move]) -> Option<Vec<Move>>;
 
+/// `start` after its safe moves, and those moves, or the answer when that is already a win.
+fn settled<M: Model>(start: &M, finish: Finisher) -> Result<(M, Vec<Move>), Searched> {
+    let mut root = start.clone();
+    let mut prefix = Vec::new();
+    root.settle(&mut prefix);
+    match solution(&root, &prefix, &[], &root, finish) {
+        Some(moves) => Err(Searched {
+            outcome: Outcome::Won(moves),
+            nodes: 1,
+        }),
+        None => Ok((root, prefix)),
+    }
+}
+
 /// Searches from `start` with at most `budget` positions generated (the first one included).
 pub(super) fn run<M: Model>(
     strategy: Strategy,
@@ -90,18 +110,31 @@ pub(super) fn run<M: Model>(
     budget: u64,
     finish: Finisher,
 ) -> Searched {
-    let mut root = start.clone();
-    let mut prefix = Vec::new();
-    root.settle(&mut prefix);
-    if let Some(moves) = solution(&root, &prefix, &[], &root, finish) {
-        return Searched {
-            outcome: Outcome::Won(moves),
-            nodes: 1,
-        };
-    }
+    let (root, prefix) = match settled(start, finish) {
+        Ok(settled) => settled,
+        Err(won) => return won,
+    };
     match strategy {
         Strategy::DepthFirst => depth_first::search(&root, &prefix, budget, finish),
-        Strategy::BestFirst => best_first::search(&root, &prefix, budget, finish),
+        Strategy::BestFirst => best_first::search(&root, &prefix, &Whole, budget, finish),
+    }
+}
+
+/// The best-first search with its positions in the store `store_for` makes for the settled root.
+/// A root it has no store for is searched with whole positions: more memory, the same answer.
+pub(super) fn run_stored<M: Model, S: Store<M>>(
+    start: &M,
+    store_for: impl FnOnce(&M) -> Option<S>,
+    budget: u64,
+    finish: Finisher,
+) -> Searched {
+    let (root, prefix) = match settled(start, finish) {
+        Ok(settled) => settled,
+        Err(won) => return won,
+    };
+    match store_for(&root) {
+        Some(store) => best_first::search(&root, &prefix, &store, budget, finish),
+        None => best_first::search(&root, &prefix, &Whole, budget, finish),
     }
 }
 
