@@ -1,6 +1,14 @@
 version = 1
 
 [[sound]]
+id = "calm_1"
+kind = "music"
+title = "Quiet Foundation"
+tags = ["in-game", "calm"]
+file = "music/calm_1.mid"
+sha512 = "101b5fd0c95b393942d3a8b48506c6fc7be0b9f3429bc807a9c5f7a5ff1fc1827704154d56c6a11063e7a1e94814dca7f9cfae0d8c13c41c97850636b64ff56b"
+
+[[sound]]
 id = "default"
 kind = "music"
 title = "Calm loop"
