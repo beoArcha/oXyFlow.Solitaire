@@ -1,0 +1,174 @@
+use super::*;
+
+#[test]
+fn electro_switch_controls_the_retro_loop() {
+    let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
+
+    let mut only_electro = AudioOptions {
+        master: 100,
+        genres: MusicGenres {
+            electro: true,
+            ..MusicGenres::NONE
+        },
+        ..AudioOptions::default()
+    };
+    only_electro.music.enabled = true;
+    let mut electro_eng = configured_engine(&lib, "default", only_electro, 1);
+    electro_eng.apply(Command::Scene(lib.tag("in-game")));
+    assert_eq!(electro_eng.current_music(), Some("retro"));
+
+    let mut only_calm = only_electro;
+    only_calm.genres = MusicGenres {
+        calm: true,
+        ..MusicGenres::NONE
+    };
+    let mut calm_eng = configured_engine(&lib, "default", only_calm, 1);
+    calm_eng.apply(Command::Scene(lib.tag("in-game")));
+    assert_eq!(calm_eng.current_music(), Some("default"));
+}
+
+#[cfg(feature = "audio")]
+mod runner_scene_tests {
+    use std::sync::{Arc, Mutex, PoisonError};
+
+    use oxysol_audio::player::device::{
+        AudioOpener, AudioStream, ErrorCallback, RenderCallback, StreamOpError,
+    };
+    use oxysol_audio::{Assets, FileAsset, PlayerError, StyleAsset};
+
+    use super::*;
+
+    struct DummyStream;
+    impl AudioStream for DummyStream {
+        fn play(&self) -> Result<(), StreamOpError> {
+            Ok(())
+        }
+        fn pause(&self) -> Result<(), StreamOpError> {
+            Ok(())
+        }
+    }
+
+    struct CaptureOpener {
+        render: Arc<Mutex<Option<RenderCallback>>>,
+    }
+
+    impl AudioOpener for CaptureOpener {
+        type Stream = DummyStream;
+        fn open(
+            &mut self,
+            prepare: &mut dyn FnMut(u32) -> Result<RenderCallback, PlayerError>,
+            _on_error: ErrorCallback,
+        ) -> Result<(u32, Self::Stream), PlayerError> {
+            let cb = prepare(RATE)?;
+            *self.render.lock().unwrap_or_else(PoisonError::into_inner) = Some(cb);
+            Ok((RATE, DummyStream))
+        }
+    }
+
+    fn pull(slot: &Arc<Mutex<Option<RenderCallback>>>, samples: usize) -> Vec<f32> {
+        let mut out = vec![0.0_f32; samples];
+        if let Some(cb) = slot.lock().unwrap_or_else(PoisonError::into_inner).as_mut() {
+            cb(&mut out);
+        }
+        out
+    }
+
+    #[test]
+    fn without_main_menu_piece_everywhere_plays_in_game_uninterrupted_between_menu_and_board() {
+        let slot = Arc::new(Mutex::new(None));
+        let mut runner = RunnerAudio::new(Player::start_with(
+            CaptureOpener {
+                render: Arc::clone(&slot),
+            },
+            loader(),
+            7,
+        ));
+        let mut opts = settings();
+        opts.audio.master = 100;
+        opts.audio.music.enabled = true;
+        opts.audio.music_place = MusicPlace::Everywhere;
+        runner.configure(&opts);
+        let first = pull(&slot, SECOND / 2);
+        assert!(peak(&first) > 1e-4);
+
+        runner.set_in_game(true);
+        let second = pull(&slot, SECOND / 2);
+        runner.set_in_game(false);
+        let third = pull(&slot, SECOND / 2);
+
+        let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets"));
+        let mut ref_eng = configured_engine(&lib, "default", opts.audio, 7);
+        ref_eng.apply(Command::Scene(lib.tag("in-game")));
+        let ref_first = render_engine(&mut ref_eng, SECOND / 2);
+        let ref_second = render_engine(&mut ref_eng, SECOND / 2);
+        let ref_third = render_engine(&mut ref_eng, SECOND / 2);
+
+        assert_eq!(first, ref_first);
+        assert_eq!(second, ref_second);
+        assert_eq!(third, ref_third);
+    }
+
+    #[test]
+    fn with_main_menu_piece_outside_board_uses_main_menu_tag_and_board_uses_in_game() {
+        const MENU_MANIFEST: &str = concat!(
+            "version = 1\n",
+            "[[sound]]\nid = \"game_1\"\nkind = \"music\"\ntitle = \"G\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/default.mid\"\n",
+            "[[sound]]\nid = \"menu_1\"\nkind = \"music\"\ntitle = \"M\"\ntags = [\"main-menu\"]\nfile = \"music/retro.mid\"\n",
+        );
+        const DEFAULT_TOML: &str = include_str!("../../../assets/audio/default/style.toml");
+        const DEFAULT_MID: &[u8] = include_bytes!("../../../assets/audio/music/default.mid");
+        const RETRO_MID: &[u8] = include_bytes!("../../../assets/audio/music/retro.mid");
+        const STYLES: [StyleAsset<'static>; 1] = [StyleAsset {
+            id: "default",
+            toml: DEFAULT_TOML,
+        }];
+        const FILES: [FileAsset<'static>; 2] = [
+            FileAsset {
+                path: "music/default.mid",
+                bytes: DEFAULT_MID,
+            },
+            FileAsset {
+                path: "music/retro.mid",
+                bytes: RETRO_MID,
+            },
+        ];
+        const ASSETS: Assets<'static> = Assets {
+            manifest: MENU_MANIFEST,
+            styles: &STYLES,
+            files: &FILES,
+        };
+
+        let slot = Arc::new(Mutex::new(None));
+        let mut runner = RunnerAudio::new(Player::start_with(
+            CaptureOpener {
+                render: Arc::clone(&slot),
+            },
+            Box::new(|rate| Library::load(&ASSETS, rate)),
+            1,
+        ));
+        let mut opts = settings();
+        opts.audio.master = 100;
+        opts.audio.music.enabled = true;
+        opts.audio.music_place = MusicPlace::Everywhere;
+        runner.configure(&opts);
+
+        let lib = Arc::new(Library::load(&ASSETS, RATE).expect("custom assets"));
+        let mut ref_eng = configured_engine(&lib, "default", opts.audio, 1);
+        ref_eng.apply(Command::Scene(lib.tag("main-menu")));
+        let expected_menu = render_engine(&mut ref_eng, SECOND / 4);
+        assert_eq!(pull(&slot, SECOND / 4), expected_menu);
+
+        runner.set_in_game(true);
+        ref_eng.apply(Command::Scene(lib.tag("in-game")));
+        let expected_game = render_engine(&mut ref_eng, SECOND / 4);
+        let board_audio = pull(&slot, SECOND / 4);
+        assert_eq!(board_audio, expected_game);
+        assert_ne!(board_audio, expected_menu);
+
+        runner.set_in_game(false);
+        opts.audio.music_place = MusicPlace::InGameOnly;
+        runner.configure(&opts);
+        drop(pull(&slot, SECOND / 4));
+        assert!(pull(&slot, SECOND / 4).iter().all(|s| *s == 0.0));
+    }
+}

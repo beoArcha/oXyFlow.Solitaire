@@ -7,8 +7,7 @@ use super::sound_rows;
 use crate::audio::{AudioChannel, MusicGenre};
 use crate::card_style::CardStyles;
 use crate::settings::{
-    Aid, AuraColour, AuraSize, AuraStyle, CardBack, CelebrationFamily, ColorMode, FullScreen,
-    GlyphMode, WindowSize,
+    Aid, AuraColour, AuraSize, AuraStyle, CardBack, ColorMode, FullScreen, GlyphMode, WindowSize,
 };
 use crate::theme::ThemeId;
 
@@ -44,7 +43,8 @@ pub enum Field {
     Channel(AudioChannel),
     Genre(MusicGenre),
     MusicPlace,
-    Celebration(CelebrationFamily),
+    FadesOnWin,
+    Celebration,
     Aura,
     TargetMarks,
     GuidePanel,
@@ -60,7 +60,7 @@ pub enum Field {
 }
 
 /// Every setting, in canonical tab order (Cards, Screen, Sound, then Gameplay).
-pub const FIELDS: [Field; 51] = [
+pub const FIELDS: [Field; 49] = [
     Field::FrontStyle,
     Field::CardFace,
     Field::FourColorDeck,
@@ -95,13 +95,11 @@ pub const FIELDS: [Field; 51] = [
     Field::Genre(MusicGenre::Pop),
     Field::Genre(MusicGenre::Electro),
     Field::Genre(MusicGenre::Calm),
-    Field::Genre(MusicGenre::Retro),
+    Field::FadesOnWin,
     Field::Channel(AudioChannel::Game),
     Field::Channel(AudioChannel::Win),
     Field::Channel(AudioChannel::Menu),
-    Field::Celebration(CelebrationFamily::Fireworks),
-    Field::Celebration(CelebrationFamily::DrumRoll),
-    Field::Celebration(CelebrationFamily::Trumpets),
+    Field::Celebration,
     Field::GuidePanel,
     Field::MovesPanel,
     Field::AutoFinish,
@@ -189,7 +187,8 @@ impl Field {
             | Field::AuraSize
             | Field::Aura
             | Field::MusicPlace
-            | Field::Genre(_) => 2,
+            | Field::Genre(_)
+            | Field::FadesOnWin => 2,
             _ => 0,
         }
     }

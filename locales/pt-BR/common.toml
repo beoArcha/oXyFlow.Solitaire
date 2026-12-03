@@ -76,9 +76,6 @@ settings_load = "Não foi possível ler as configurações salvas. Os padrões s
 resume = "Não foi possível restaurar o jogo salvo."
 
 [celebration]
-fireworks_1 = "Fogos no céu"
-fireworks_2 = "Salva de faíscas"
-fireworks_3 = "Fonte de luz"
 drum_roll_1 = "Rufo de tambor"
 drum_roll_2 = "Grande prato final"
 trumpets_1 = "Fanfarra brilhante"

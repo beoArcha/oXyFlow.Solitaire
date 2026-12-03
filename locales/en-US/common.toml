@@ -76,9 +76,6 @@ settings_load = "Stored settings could not be read. Defaults are used."
 resume = "The saved game could not be restored."
 
 [celebration]
-fireworks_1 = "Fireworks burst overhead"
-fireworks_2 = "Volley of sparks"
-fireworks_3 = "Fountain of light"
 drum_roll_1 = "Steady drum roll"
 drum_roll_2 = "Grand cymbal crash"
 trumpets_1 = "Bright fanfare"

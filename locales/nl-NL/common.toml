@@ -76,9 +76,6 @@ settings_load = "Opgeslagen instellingen konden niet worden gelezen. Standaardwa
 resume = "Het opgeslagen spel kon niet worden hersteld."
 
 [celebration]
-fireworks_1 = "Vuurwerk in de lucht"
-fireworks_2 = "Vonkenregen"
-fireworks_3 = "Fontein van licht"
 drum_roll_1 = "Strak tromgeroffel"
 drum_roll_2 = "Grote bekkenslag"
 trumpets_1 = "Heldere fanfare"

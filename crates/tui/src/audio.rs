@@ -1,9 +1,9 @@
 //! The audio contract. The application (`oxysol`) implements it; the TUI only emits cues.
 
+mod genres;
 mod options;
-pub use options::{
-    AudioOptions, AudioSettings, ChannelSettings, MusicGenre, MusicGenres, MusicPlace, SILENT,
-};
+pub use genres::{MusicGenre, MusicGenres, MusicPlace};
+pub use options::{AudioOptions, AudioSettings, ChannelSettings, SILENT};
 
 use std::time::Instant;
 
@@ -141,7 +141,7 @@ mod tests {
     fn null_audio_is_unavailable_with_the_status_it_was_given_and_accepts_everything() {
         let mut audio = NullAudio::new(AudioStatus::NotBuilt);
         audio.configure(&settings());
-        audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
+        audio.play(SoundCue::Celebration(CelebrationId::DrumRoll1));
         audio.stop(AudioChannel::Win);
         audio.stop(AudioChannel::Music);
         audio.set_in_game(true);

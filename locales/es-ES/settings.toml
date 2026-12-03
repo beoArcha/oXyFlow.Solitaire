@@ -46,9 +46,8 @@ game_enabled = "Efectos del juego"
 win_enabled = "Efectos de victoria"
 menu_enabled = "Efectos del menú"
 music_place = "Dónde suena"
-fireworks = "Fuegos artificiales"
-drum_roll = "Redobles"
-trumpets = "Fanfarrias"
+fades_on_win = "Baja al ganar"
+win_celebration = "Celebración"
 
 [tab]
 popular = "Populares"
@@ -123,9 +122,10 @@ clear_history = "Borra el historial de partidas, estadísticas, semillas jugadas
 master = "Todo el sonido; desactivarlo bloquea las opciones de sonido debajo. Intro alterna, Izq./Der. 5%, 0–100; recuerda el nivel."
 music_enabled = "Música de fondo; desactivarla bloquea sus opciones debajo. Intro alterna, Izq./Der. 5%, 0–100; recuerda el nivel."
 channel_enabled = "Este canal de efectos. Intro activa/desactiva; Izquierda/Derecha 5%, dígitos escriben 0–100. Se recuerda el nivel."
-genre = "Permite este género en la lista musical aleatoria."
-music_place = "Música solo durante el juego o en toda la aplicación."
-celebration = "Permite esta familia al ganar. Al menos una sigue activa."
+genre = "Permite este género en la lista musical aleatoria. Al menos uno sigue activo."
+music_place = "Música solo durante la partida o también en el menú principal y otras pantallas."
+fades_on_win = "Atenúa la música de fondo mientras suena la pieza de victoria y luego vuelve."
+celebration = "Elige la celebración al ganar: Aleatoria, Redobles o Fanfarrias."
 
 [value]
 on = "Sí"
@@ -144,9 +144,10 @@ font_keys_macos = "Cmd+= / Cmd+-"
 needs_columns = "{value} (requiere {needed} columnas, actual {now})"
 
 needs_privileges = "requiere privilegios"
-in_game_only = "Solo en el juego"
-everywhere = "En todas partes"
+in_game_only = "Solo partida"
+everywhere = "Partida y menú principal"
 invalid_level = "Escribe un número entero de 0 a 100."
+last_genre = "Debe quedar al menos un género activo."
 
 [full_screen]
 auto = "Auto"
@@ -315,3 +316,8 @@ nothing_follows = "Nada (más difícil)"
 [timbre]
 default = "Suave"
 retro = "Retro"
+
+[celebration]
+random = "Aleatoria"
+drum_roll = "Redobles"
+trumpets = "Fanfarrias"

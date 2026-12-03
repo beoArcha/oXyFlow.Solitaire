@@ -22,11 +22,12 @@ pub(crate) const fn dependent_switch(
         )
         | Field::MusicPlace
         | Field::Genre(_)
+        | Field::FadesOnWin
             if !sound_enabled =>
         {
             Some(Field::Master)
         }
-        Field::MusicPlace | Field::Genre(_) if !music_enabled => {
+        Field::MusicPlace | Field::Genre(_) | Field::FadesOnWin if !music_enabled => {
             Some(Field::Channel(AudioChannel::Music))
         }
         Field::AuraColour | Field::AuraSize | Field::Aura

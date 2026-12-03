@@ -76,9 +76,6 @@ settings_load = "Impossibile leggere le impostazioni salvate. Si usano i valori 
 resume = "Impossibile ripristinare la partita salvata."
 
 [celebration]
-fireworks_1 = "Fuochi d’artificio"
-fireworks_2 = "Salva di scintille"
-fireworks_3 = "Fontana di luce"
 drum_roll_1 = "Rullo di tamburo"
 drum_roll_2 = "Gran colpo di piatti"
 trumpets_1 = "Squillo di fanfara"

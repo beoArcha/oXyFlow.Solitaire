@@ -60,7 +60,6 @@ pub(super) struct SettingsFile {
     game_options: Option<GameOptions>,
     folded_families: Option<Vec<GameGroup>>,
     celebrations: Option<CelebrationFamilies>,
-    win_animation: Option<bool>,
     reduced_motion: Option<bool>,
 }
 
@@ -119,7 +118,6 @@ impl From<SettingsFile> for Settings {
             game_options: file.game_options.unwrap_or(defaults.game_options),
             folded_families: file.folded_families.unwrap_or(defaults.folded_families),
             celebrations: file.celebrations.unwrap_or(defaults.celebrations),
-            win_animation: file.win_animation.unwrap_or(defaults.win_animation),
             reduced_motion: file.reduced_motion.unwrap_or(defaults.reduced_motion),
         }
     }

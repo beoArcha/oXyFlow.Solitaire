@@ -76,9 +76,6 @@ settings_load = "Nie udało się odczytać zapisanych ustawień. Zastosowano dom
 resume = "Nie udało się przywrócić zapisanej gry."
 
 [celebration]
-fireworks_1 = "Fajerwerki rozbłyskują"
-fireworks_2 = "Salwa iskier"
-fireworks_3 = "Fontanna światła"
 drum_roll_1 = "Równy werbel"
 drum_roll_2 = "Wielki finał na talerzu"
 trumpets_1 = "Jasna fanfara"

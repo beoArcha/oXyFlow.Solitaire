@@ -103,7 +103,6 @@ fn fixed_celebration_seed_drives_exact_sequence_independent_of_deals_and_audio()
 fn app_respects_allowed_families_and_handles_all_off_without_panic() {
     let only_drums = Settings {
         celebrations: CelebrationFamilies {
-            fireworks: false,
             drum_roll: true,
             trumpets: false,
         },
@@ -127,7 +126,6 @@ fn app_respects_allowed_families_and_handles_all_off_without_panic() {
 
     let all_off = Settings {
         celebrations: CelebrationFamilies {
-            fireworks: false,
             drum_roll: false,
             trumpets: false,
         },

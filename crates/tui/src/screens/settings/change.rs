@@ -158,7 +158,8 @@ pub fn changed_for_facts(
         | Field::Channel(_)
         | Field::Genre(_)
         | Field::MusicPlace
-        | Field::Celebration(_) => {}
+        | Field::FadesOnWin
+        | Field::Celebration => {}
     }
     next
 }

@@ -12,7 +12,7 @@ sha512 = "da170d5900659dfa46af50406e815d89fe9116322b4f152f77d34c023abfa033ed5c67
 id = "retro"
 kind = "music"
 title = "Retro loop"
-tags = ["in-game", "retro"]
+tags = ["in-game", "electro"]
 file = "music/retro.mid"
 sha512 = "68facd1e41b6894ae1c85d90707ab35396fa67ef2c12876b0bed768ec57aa05154ce018ed596cba9f37773b9265289cc99fa79391c17529c3c6dd92a91776721"
 

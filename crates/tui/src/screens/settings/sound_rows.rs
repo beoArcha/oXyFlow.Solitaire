@@ -4,14 +4,19 @@ use super::change::{cycle, cycle_str};
 use super::options::{Field, Step};
 use crate::audio::{AudioChannel, ChannelSettings, MusicPlace, StyleInfo};
 use crate::i18n::t;
-use crate::settings::Settings;
+use crate::settings::{CelebrationChoice, Settings};
 use crate::widgets::slider::TRACK_WIDTH;
 use crate::widgets::sound_row;
 
 pub(super) fn needs_output(field: Field) -> bool {
     matches!(
         field,
-        Field::SoundStyle | Field::Master | Field::Channel(_) | Field::Genre(_) | Field::MusicPlace
+        Field::SoundStyle
+            | Field::Master
+            | Field::Channel(_)
+            | Field::Genre(_)
+            | Field::MusicPlace
+            | Field::FadesOnWin
     )
 }
 
@@ -27,7 +32,8 @@ pub(super) fn label_key(field: Field) -> Option<&'static str> {
         }),
         Field::Genre(genre) => Some(genre.label_key()),
         Field::MusicPlace => Some("settings.row.music_place"),
-        Field::Celebration(family) => Some(family.label_key()),
+        Field::FadesOnWin => Some("settings.row.fades_on_win"),
+        Field::Celebration => Some("settings.row.win_celebration"),
         _ => None,
     }
 }
@@ -40,7 +46,8 @@ pub(super) fn description_key(field: Field) -> Option<&'static str> {
         Field::Channel(_) => Some("settings.desc.channel_enabled"),
         Field::Genre(_) => Some("settings.desc.genre"),
         Field::MusicPlace => Some("settings.desc.music_place"),
-        Field::Celebration(_) => Some("settings.desc.celebration"),
+        Field::FadesOnWin => Some("settings.desc.fades_on_win"),
+        Field::Celebration => Some("settings.desc.celebration"),
         _ => None,
     }
 }
@@ -84,7 +91,10 @@ pub(super) fn value(
             })
             .into_owned(),
         ),
-        Field::Celebration(family) => Some(switch_text(settings.celebrations.contains(family))),
+        Field::FadesOnWin => Some(switch_text(audio.fades_on_win)),
+        Field::Celebration => Some(
+            t(CelebrationChoice::from_families(settings.celebrations).label_key()).into_owned(),
+        ),
         _ => None,
     }
 }
@@ -150,8 +160,7 @@ pub(super) fn changed(
             return with_channel_settings(field, settings, updated);
         }
         Field::Genre(genre) => {
-            let enabled = !next.audio.genres.contains(genre);
-            next.audio.genres.set(genre, enabled);
+            next.audio.genres = settings.audio.genres.toggled(genre);
         }
         Field::MusicPlace => {
             next.audio.music_place = cycle(
@@ -160,7 +169,11 @@ pub(super) fn changed(
                 step,
             );
         }
-        Field::Celebration(family) => next.celebrations = next.celebrations.toggled(family),
+        Field::FadesOnWin => next.audio.fades_on_win = !settings.audio.fades_on_win,
+        Field::Celebration => {
+            let current = CelebrationChoice::from_families(settings.celebrations);
+            next.celebrations = cycle(&CelebrationChoice::ALL, current, step).to_families();
+        }
         _ => return None,
     }
     Some(next)

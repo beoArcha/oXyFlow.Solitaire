@@ -46,9 +46,8 @@ game_enabled = "Effets du jeu"
 win_enabled = "Effets de victoire"
 menu_enabled = "Effets du menu"
 music_place = "Où elle joue"
-fireworks = "Feux d’artifice"
-drum_roll = "Roulements de tambour"
-trumpets = "Fanfares"
+fades_on_win = "Baisse à la victoire"
+win_celebration = "Célébration"
 
 [tab]
 popular = "Populaires"
@@ -123,9 +122,10 @@ clear_history = "Efface l'historique des parties, les statistiques, les graines 
 master = "Tout le son ; coupé, désactive les options sonores dessous. Entrée bascule, Gauche/Droite 5 %, 0–100 ; niveau mémorisé."
 music_enabled = "Musique de fond ; coupée, désactive ses options dessous. Entrée bascule, Gauche/Droite 5 %, 0–100 ; niveau mémorisé."
 channel_enabled = "Ce canal d’effets. Entrée active/coupe ; Gauche/Droite 5 %, chiffres 0–100. Le niveau reste mémorisé."
-genre = "Autorise ce genre dans la liste musicale aléatoire."
-music_place = "Musique seulement en jeu ou dans toute l’application."
-celebration = "Autorise cette famille à la victoire. Au moins une famille reste active."
+genre = "Autorise ce genre dans la liste musicale aléatoire. Au moins un genre reste actif."
+music_place = "Musique seulement en partie, ou aussi au menu principal et sur les autres écrans."
+fades_on_win = "Baisse la musique de fond pendant le morceau de victoire puis la rétablit."
+celebration = "Choisit la célébration à la victoire : Aléatoire, Roulements de tambour ou Fanfares."
 
 [value]
 on = "Oui"
@@ -145,8 +145,9 @@ needs_columns = "{value} ({needed} colonnes requises, actuel {now})"
 
 needs_privileges = "privilèges requis"
 in_game_only = "En jeu seulement"
-everywhere = "Partout"
+everywhere = "Jeu et menu principal"
 invalid_level = "Saisissez un nombre entier de 0 à 100."
+last_genre = "Au moins un genre doit rester actif."
 
 [full_screen]
 auto = "Auto"
@@ -315,3 +316,8 @@ nothing_follows = "Rien (plus dur)"
 [timbre]
 default = "Doux"
 retro = "Rétro"
+
+[celebration]
+random = "Aléatoire"
+drum_roll = "Roulements de tambour"
+trumpets = "Fanfares"

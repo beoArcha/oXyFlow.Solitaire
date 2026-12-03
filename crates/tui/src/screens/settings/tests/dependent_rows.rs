@@ -15,7 +15,7 @@ use crate::audio::{AudioChannel, MusicGenre, SoundCue};
 use crate::caps::ColorDepth;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
-use crate::settings::{AuraStyle, CelebrationFamily, Settings};
+use crate::settings::{AuraStyle, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR, sound_styles};
 use crate::theme::{Theme, ThemeId, Token};
@@ -67,6 +67,7 @@ fn one_rule_defines_every_dependency_and_unavailable_rows_are_never_blocked() {
         Field::Channel(AudioChannel::Music),
         Field::MusicPlace,
         Field::Genre(MusicGenre::Jazz),
+        Field::FadesOnWin,
         Field::Channel(AudioChannel::Game),
         Field::Channel(AudioChannel::Win),
         Field::Channel(AudioChannel::Menu),
@@ -82,19 +83,16 @@ fn one_rule_defines_every_dependency_and_unavailable_rows_are_never_blocked() {
             "{field:?} unavailable"
         );
     }
-    for family in CelebrationFamily::ALL {
-        assert_eq!(
-            blocking_switch(
-                Field::Celebration(family),
-                &sound_off,
-                true,
-                FontFacts::default()
-            ),
-            None
-        );
-    }
+    assert_eq!(
+        blocking_switch(Field::Celebration, &sound_off, true, FontFacts::default()),
+        None
+    );
     let music_off = Settings::default();
-    for field in [Field::MusicPlace, Field::Genre(MusicGenre::Calm)] {
+    for field in [
+        Field::MusicPlace,
+        Field::Genre(MusicGenre::Calm),
+        Field::FadesOnWin,
+    ] {
         assert_eq!(
             blocking_switch(field, &music_off, true, FontFacts::default()),
             Some(Field::Channel(AudioChannel::Music))
@@ -127,18 +125,11 @@ fn active_blocked_and_unavailable_are_distinct_without_color_and_aligned() {
     sound_off.audio.enabled = false;
     let styles = sound_styles();
     let facts = (200, FontFacts::default());
-    let active = line(
-        Field::Celebration(CelebrationFamily::Fireworks),
-        &sound_off,
-        true,
-        &styles,
-        facts,
-        None,
-    );
+    let active = line(Field::Celebration, &sound_off, true, &styles, facts, None);
     let blocked = line(Field::SoundStyle, &sound_off, true, &styles, facts, None);
     let unavailable = line(Field::SoundStyle, &sound_off, false, &styles, facts, None);
 
-    assert!(active.ends_with("  On"), "{active}");
+    assert!(active.ends_with("  Random"), "{active}");
     assert!(blocked.ends_with(" (Soft)"), "{blocked}");
     assert!(unavailable.ends_with(" (unavailable)"), "{unavailable}");
     assert!(!unavailable.ends_with("))"), "{unavailable}");
@@ -153,9 +144,7 @@ fn active_blocked_and_unavailable_are_distinct_without_color_and_aligned() {
         .expect("sound style");
     assert_eq!(Some(h.terminal.backend().buffer()[(col, row)].fg), muted);
     let (cel_col, cel_row) = h
-        .find(&t(
-            Field::Celebration(CelebrationFamily::Fireworks).label_key()
-        ))
+        .find(&t(Field::Celebration.label_key()))
         .expect("celebration");
     assert_ne!(
         Some(h.terminal.backend().buffer()[(cel_col, cel_row)].fg),
@@ -171,24 +160,14 @@ fn keyboard_and_wheel_skip_blocked_rows_in_both_directions_and_wrap() {
     switch_to_tab(&mut h, Tab::Sound);
     assert_eq!(focused_field_of(&mut h, Tab::Sound), Some(Field::Master));
 
-    for expected in [
-        Field::Celebration(CelebrationFamily::Fireworks),
-        Field::Celebration(CelebrationFamily::DrumRoll),
-        Field::Celebration(CelebrationFamily::Trumpets),
-        Field::Master,
-    ] {
+    for expected in [Field::Celebration, Field::Master] {
         assert_eq!(
             cues_for(&mut h, |h| h.press(KeyCode::Down)),
             [SoundCue::MenuMove]
         );
         assert_eq!(focused_field_of(&mut h, Tab::Sound), Some(expected));
     }
-    for expected in [
-        Field::Celebration(CelebrationFamily::Trumpets),
-        Field::Celebration(CelebrationFamily::DrumRoll),
-        Field::Celebration(CelebrationFamily::Fireworks),
-        Field::Master,
-    ] {
+    for expected in [Field::Celebration, Field::Master] {
         let cues = cues_for(&mut h, |h| send_mouse(h, MouseEventKind::ScrollUp, 20, 10));
         assert_eq!(cues, [SoundCue::MenuMove]);
         assert_eq!(focused_field_of(&mut h, Tab::Sound), Some(expected));
@@ -199,7 +178,7 @@ fn keyboard_and_wheel_skip_blocked_rows_in_both_directions_and_wrap() {
     assert_eq!(cues, [SoundCue::MenuMove]);
     assert_eq!(
         focused_field_of(&mut h, Tab::Sound),
-        Some(Field::Celebration(CelebrationFamily::Fireworks))
+        Some(Field::Celebration)
     );
 
     let marks_only = Settings {
@@ -279,9 +258,10 @@ fn switching_off_keeps_focus_and_celebrations_stay_editable_with_sound_off() {
     h.press(KeyCode::Down);
     assert_eq!(
         focused_field_of(&mut h, Tab::Sound),
-        Some(Field::Celebration(CelebrationFamily::Fireworks))
+        Some(Field::Celebration)
     );
     h.press(KeyCode::Enter);
-    assert!(!h.app.settings().celebrations.fireworks);
-    assert!(bare(&line_of(&mut h, &t("settings.row.fireworks"))).ends_with("Off"));
+    assert!(h.app.settings().celebrations.drum_roll);
+    assert!(!h.app.settings().celebrations.trumpets);
+    assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Drum roll"));
 }

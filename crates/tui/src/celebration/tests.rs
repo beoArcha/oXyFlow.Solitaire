@@ -4,7 +4,6 @@ use crate::settings::{CelebrationFamilies, CelebrationFamily};
 
 fn empty_families() -> CelebrationFamilies {
     CelebrationFamilies {
-        fireworks: false,
         drum_roll: false,
         trumpets: false,
     }
@@ -17,18 +16,15 @@ fn single_family(only: CelebrationFamily) -> CelebrationFamilies {
 }
 
 #[test]
-fn registry_covers_all_seven_ids_with_valid_frames_and_keys() {
+fn registry_covers_all_four_ids_with_valid_frames_and_keys() {
     let mut seen_ids = std::collections::HashSet::new();
-    let mut seen_sounds = std::collections::HashSet::new();
     for (idx, id) in CelebrationId::ALL.into_iter().enumerate() {
         assert_eq!(id.index(), idx);
         assert_eq!(CelebrationId::from_id(id.id()), Some(id));
         assert!(seen_ids.insert(id.id()));
-        assert!(seen_sounds.insert(id.sound_file()));
 
         let entry = spec(id);
         assert_eq!(entry.id, id);
-        assert_eq!(entry.sound_file, id.sound_file());
         assert!(entry.caption_key.starts_with("common.celebration."));
         assert!(!entry.frames.is_empty());
 

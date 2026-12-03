@@ -136,7 +136,10 @@ fn every_row_changes_by_mouse() {
             !super::is_console_font_row(*field) && !field.is_action() && !field.is_sound_row()
         }) {
             let mut settings = Settings::default();
-            if matches!(field, Field::MusicPlace | Field::Genre(_)) {
+            if matches!(
+                field,
+                Field::MusicPlace | Field::Genre(_) | Field::FadesOnWin
+            ) {
                 settings.audio.music.enabled = true;
             }
             let local_fixture = Fixture::new(settings.clone(), TRUE_COLOR);
