@@ -5,14 +5,16 @@ use std::time::Instant;
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
-use ratatui::layout::Rect;
+use ratatui::layout::{Alignment, Rect};
+use ratatui::text::Line;
+use ratatui::widgets::Paragraph;
 
 use super::dialog::{self, Button, Geometry};
 use super::win_controls::{
     draw_inline_button, draw_muted_wrapped, draw_slider_row, handle_mouse_controls,
     handle_shortcuts, handle_slider_key, mute_always_label, mute_now_label, skip_label,
 };
-use super::win_layout::{layout_for, main_buttons};
+use super::win_layout::{WinLayout, layout_for, main_buttons};
 use crate::action::Action;
 use crate::app::{Modal, Screen};
 use crate::i18n::t;
@@ -20,6 +22,7 @@ use crate::layout::InterfaceSize;
 use crate::screens::board::BoardScreen;
 use crate::screens::focus::tab_forward;
 use crate::screens::{Effect, ViewCtx};
+use crate::theme::Token;
 
 pub use super::win_sound::WinState;
 
@@ -95,6 +98,17 @@ pub(super) fn dev_focus(focus: usize) -> (&'static str, Option<usize>) {
     (NAMES.get(focus).copied().unwrap_or("menu"), Some(focus))
 }
 
+/// Not part of [`dialog::draw_lines`], whose word wrap drops leading blanks and would shift the picture.
+fn draw_picture(frame: &mut Frame, layout: &WinLayout, ctx: &ViewCtx<'_>) {
+    let lines: Vec<Line> = layout.picture.iter().map(|line| Line::raw(*line)).collect();
+    frame.render_widget(
+        Paragraph::new(lines)
+            .alignment(Alignment::Center)
+            .style(ctx.theme.style(Token::Accent, Token::Surface)),
+        layout.picture_rect,
+    );
+}
+
 /// Draws the win dialog over `area`.
 pub(super) fn draw(
     frame: &mut Frame,
@@ -125,6 +139,7 @@ pub(super) fn draw(
     );
     dialog::draw_box(frame, &layout.geometry, &t("common.dialog.win_title"), ctx);
     dialog::draw_lines(frame, layout.text_rect, &layout.text_lines, ctx);
+    draw_picture(frame, &layout, ctx);
     draw_slider_row(
         frame,
         layout.controls.slider,

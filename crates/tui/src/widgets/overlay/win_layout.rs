@@ -61,6 +61,8 @@ pub(super) struct WinLayout {
     pub geometry: Geometry,
     pub text_lines: Vec<String>,
     pub text_rect: Rect,
+    pub picture: &'static [&'static str],
+    pub picture_rect: Rect,
     pub controls: ControlRects,
     pub reason_rect: Option<Rect>,
     pub footer_rect: Rect,
@@ -90,15 +92,11 @@ fn body_lines(
     celebration: CelebrationId,
     win: &WinState,
     unicode: bool,
+    picture_rows: usize,
 ) -> (Vec<String>, u16) {
     let spec = celebration::spec(celebration);
     let mut lines = vec![t("common.dialog.win_body").into_owned()];
-    lines.extend(
-        win.current_frame(celebration)
-            .lines(unicode)
-            .iter()
-            .map(|line| (*line).to_owned()),
-    );
+    lines.extend(std::iter::repeat_n(String::new(), picture_rows));
     lines.push(t(spec.caption_key).into_owned());
     lines.push(tf(
         "help.overlay.win_time",
@@ -160,6 +158,7 @@ pub(super) fn layout_for(
     let (moves, variant) = board
         .session()
         .map_or((0, None), |s| (s.moves_made(), Some(s.variant())));
+    let picture = win.current_frame(celebration).lines(unicode);
     let (text_lines, widest_lines) = body_lines(
         board.elapsed(now),
         moves,
@@ -168,6 +167,7 @@ pub(super) fn layout_for(
         celebration,
         win,
         unicode,
+        picture.len(),
     );
     let buttons = main_buttons(focus);
     let title = t("common.dialog.win_title");
@@ -218,6 +218,16 @@ pub(super) fn layout_for(
     let inner = geometry.body.inner(Margin::new(1, 0));
     let mut y = inner.y;
     let text_rect = Rect::new(inner.x, y, inner.width, text_rows).intersection(geometry.body);
+    let heading_rows = text_lines
+        .first()
+        .map_or(0, |line| dialog::wrapped_rows(line, text_width));
+    let picture_rect = Rect::new(
+        inner.x,
+        y.saturating_add(heading_rows),
+        inner.width,
+        u16::try_from(picture.len()).unwrap_or(u16::MAX),
+    )
+    .intersection(text_rect);
     y = y.saturating_add(text_rows + 1);
     let slider = Rect::new(inner.x, y, inner.width, 1).intersection(geometry.body);
     y = y.saturating_add(1);
@@ -252,6 +262,8 @@ pub(super) fn layout_for(
         geometry,
         text_lines,
         text_rect,
+        picture,
+        picture_rect,
         controls: ControlRects {
             slider,
             mute_now: mute_rects.first().copied().unwrap_or_default(),

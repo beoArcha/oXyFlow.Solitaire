@@ -2,7 +2,7 @@
 
 Status: the crates, the `.mst` tools, the role kits, the device output and the sound settings are implemented (P7-35 to
 P7-45, P7-52); their contracts are in `mst.md` and `architecture.md`. Still open: P7-51, which removes
-the two old loops and the placeholder; five more menu cues in P7-19, the celebration visuals in P7-23 and P7-24, and the samples O-144 (P7-21 win screen is implemented).
+the two old loops and the placeholder; five more menu cues in P7-19, the opening frames of the celebrations in P7-24, and the samples O-144 (the win screen of P7-21 and the fireworks of P7-23 are implemented).
 Review of 2026-12-02 (Opus, very high effort), decision T-55. The cards are in `docs/task_list/phase-7.md`, section "Sound".
 
 In short: three crates (`oxysol-music`, `oxysol-mst`, `oxysol-audio`), scores as `.mst` text with parts named by role, a
