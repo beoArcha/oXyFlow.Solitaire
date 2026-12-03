@@ -1,7 +1,7 @@
 # Sound and music design
 
 Status: the crates, the `.mst` tools, the role kits, the device output and the sound settings are implemented (P7-35 to
-P7-45, P7-52); their contracts are in `mst.md` and `architecture.md`. Still open: the win piece P7-50; P7-51, which removes
+P7-45, P7-52); their contracts are in `mst.md` and `architecture.md`. Still open: P7-51, which removes
 the two old loops and the placeholder; five more menu cues in P7-19, the win screen P7-21, P7-23 and P7-24, and the samples O-144.
 Review of 2026-12-02 (Opus, very high effort), decision T-55. The cards are in `docs/task_list/phase-7.md`, section "Sound".
 
