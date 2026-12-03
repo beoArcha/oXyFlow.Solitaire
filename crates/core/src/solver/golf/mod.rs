@@ -15,8 +15,8 @@ use crate::pile::PileRef;
 use crate::solver::search::Model;
 use steps::Step;
 
-fn tableau(column: usize) -> PileRef {
-    PileRef::Tableau(u8::try_from(column).unwrap_or(u8::MAX))
+fn tableau(column: u8) -> PileRef {
+    PileRef::Tableau(column)
 }
 
 impl Position {
@@ -32,7 +32,7 @@ impl Position {
                     to: PileRef::Waste,
                     count: 1,
                 });
-                self.play(column);
+                self.play(usize::from(column));
             }
         }
     }
@@ -48,12 +48,13 @@ impl Position {
 
 impl Model for Position {
     type Step = Step;
+    type Key = u64;
 
     fn is_won(&self) -> bool {
         Position::is_won(self)
     }
 
-    fn key(&self) -> u128 {
+    fn key(&self) -> u64 {
         Position::key(self)
     }
 

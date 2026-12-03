@@ -4,11 +4,20 @@
 use crate::games::tripeaks::{POSITIONS, ROW_LENS, ROWS, children_of, ranks_adjacent};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::{self, NONE, cards_of, rank};
-use crate::solver::hash::PositionHash;
 
-const STOCK_CAPACITY: usize = 24;
+pub(super) const STOCK_CAPACITY: usize = 24;
 const RANKS: usize = 13;
 const ALL_RANKS: u16 = (1 << RANKS) - 1;
+/// Empty waste sentinel (`0..=12` are Ace..King).
+pub(super) const NO_WASTE: u8 = face::RANKS;
+#[cfg(test)]
+pub(super) const MASK_BITS: u32 = POSITIONS as u32;
+/// Stock count `0..=STOCK_CAPACITY` (`24 < 32`).
+pub(super) const STOCK_BITS: u32 = 5;
+/// Waste rank `0..=12` or `NO_WASTE` (`13 < 16`).
+pub(super) const WASTE_BITS: u32 = 4;
+#[cfg(test)]
+pub(super) const KEY_BITS: u32 = MASK_BITS + STOCK_BITS + WASTE_BITS;
 
 const fn row_start(row: usize) -> usize {
     let mut start = 0;
@@ -77,7 +86,7 @@ impl Position {
             mask: 0,
             stock: [NONE; STOCK_CAPACITY],
             stock_len: 0,
-            waste: ranks_of(piles, PileRef::Waste).last().unwrap_or(NONE),
+            waste: ranks_of(piles, PileRef::Waste).last().unwrap_or(NO_WASTE),
         };
         let stock: Vec<u8> = ranks_of(piles, PileRef::Stock).collect();
         position
@@ -104,7 +113,7 @@ impl Position {
     }
 
     pub(super) fn can_play(&self, at: usize) -> bool {
-        self.is_free(at) && self.waste != NONE && ranks_adjacent(self.ranks[at], self.waste)
+        self.is_free(at) && self.waste != NO_WASTE && ranks_adjacent(self.ranks[at], self.waste)
     }
 
     pub(super) fn can_draw(&self) -> bool {
@@ -152,11 +161,10 @@ impl Position {
         components > self.stock_len + can_start_now
     }
 
-    pub(super) fn key(&self) -> u128 {
-        let packed =
-            (u64::from(self.mask) << 16) | ((self.stock_len as u64) << 8) | u64::from(self.waste);
-        let mut hash = PositionHash::new();
-        hash.feed(packed);
-        hash.key()
+    /// Peak cards only leave fixed root slots, the stock only shrinks without recycling, and only
+    /// the waste top's rank governs future plays, so these fields are the whole position.
+    pub(super) fn key(&self) -> u64 {
+        let with_stock = (u64::from(self.mask) << STOCK_BITS) | (self.stock_len as u64);
+        (with_stock << WASTE_BITS) | u64::from(self.waste)
     }
 }
