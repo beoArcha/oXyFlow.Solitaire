@@ -118,6 +118,15 @@ impl WinState {
         true
     }
 
+    /// Updates the cached audio device status and repairs focus if a control became unreachable.
+    pub fn set_audio_status(&mut self, status: AudioStatus, focus: &mut usize) {
+        if status == self.audio_status {
+            return;
+        }
+        self.audio_status = status;
+        self.repair_focus(focus);
+    }
+
     pub fn sound_controls_active(&self) -> bool {
         self.audio_status.is_ready() && self.sound_enabled
     }

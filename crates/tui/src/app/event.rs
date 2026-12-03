@@ -48,8 +48,10 @@ impl App {
             }
             Input::Tick => {
                 self.audio.tick(now);
+                let audio_status = self.audio.status();
                 if let Some(Modal::Win { focus, win, .. }) = &mut self.modal {
                     win.tick(now, focus);
+                    win.set_audio_status(audio_status, focus);
                 }
                 Effect::None
             }
