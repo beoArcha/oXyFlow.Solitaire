@@ -10,16 +10,17 @@ Exit criteria:
 - the second set of music, P8-09 to P8-12, is DONE (decision T-55);
 - the rest of the Settings review, O-148 and O-152, is DONE (decision T-56);
 - the code review, P8-13 to P8-17, and the release files and installers, P8-18 to P8-21, are DONE (decision T-57);
+- the build scripts and the download page, P8-24 and P8-25, are DONE (decision T-61);
 - the changes to the architecture, e2e and integration tests, P8-22, are DONE (decision T-58).
 
-Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21 come before P7-02, which describes them. P8-22 comes before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
+Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21, the build scripts P8-24 and the download page P8-25 come before P7-02, which describes them. P8-22 comes before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
 
 Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT until P5-02 is merged, which phase 4 does).
 
 ### P7-02 — Player site and stable release procedure
 
 - **Owner:** Small
-- **Depends on:** P0-04, P5-01, M-30…M-33, P8-21
+- **Depends on:** P0-04, P5-01, M-30…M-33, P8-25
 - **Files:** `docs/site/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`
 - **Scope:** the build, tag and release pipeline already exists (P0-04). Grow `docs/site/` into the
   player wiki (rules from `docs/wiki/rules/`, installation, controls, decks, accessibility, FAQ),
@@ -319,18 +320,18 @@ Rules for P8-14 to P8-17:
 ### P8-22 — Tests: apply the review to the architecture, e2e and integration tests
 
 - **Owner:** Medium
-- **Status:** DRAFT (the orchestrator writes the final scope from `docs/tech/test-review.md`, and the owner confirms what is removed)
+- **Status:** DRAFT (the scope is the section "Proposed Scope for P8-22" of `docs/tech/test-review.md`; the owner still confirms what is removed)
 - **Priority:** P2. Owner request 2026-12-03, decision T-58.
 - **Depends on:** P7-53
 - **Files:** `tests/**`, `crates/core/tests/**`, `docs/tech/test-review.md`
-- **Scope:** the accepted points of the review: add what is missing, improve, merge and remove. One PR per suite. No change outside the tests; a fault found on the way becomes its own card.
+- **Scope:** the accepted points of the review: add what is missing, improve, merge and remove. One PR per suite: integration, core, architecture, e2e. No change outside the tests; a fault found on the way becomes its own card.
 - **Acceptance:** for every removed test the PR breaks the code on purpose once and shows which other test fails; the same is shown for every new test; the number of tests and their time before and after.
 
 ## Release files and installers
 
 Owner request 2026-12-02, decision T-57. State of 0.6.23: four targets, each with a normal and a `-portable` archive that
 differ only in the file `oxysol.portable`, and no installer. The order is P8-18, then P8-19, P8-20 and P8-21 one at a time,
-because they all change `release.yml`, and then P7-02, which describes the result.
+because they all change `release.yml`, then P8-24 and P8-25 (T-61), and then P7-02, which describes the result.
 
 Files of a release after these cards (owner 2026-12-02):
 
@@ -350,7 +351,7 @@ the cards P8-19 to P8-21 removes it for its system, together with its links on t
 - **Depends on:** none
 - **Files:** `docs/tech/release-files.md` (new)
 - **Scope:**
-  - Download the files of the latest release and check each: name, contents, size, licenses, fonts, checksum and attestation. Say how the list can get shorter and clearer for a player, for example where the SBOM files go.
+  - Download the files of the latest release and check each: name, contents, size, licenses, fonts, checksum and attestation. Say how the list can get shorter and clearer for a player, for example where the SBOM files go. The goal is an installer and a portable build for each of the five systems (T-61): Windows, Linux and macOS on ARM64, Windows and Linux on x86-64.
   - Choose the tools, with the present facts and licenses. Windows: Inno Setup or WiX (MSI). Linux: `.deb` and `.rpm`. macOS: `.pkg`, a Homebrew tap, or both. The game runs in a terminal, so each choice says how the player starts it: a menu entry that opens a terminal, the PATH, or both.
   - **Signing costs nothing and needs little work (owner).** Windows: check whether the project can get free signing for open source, such as the SignPath Foundation, what it asks for and what the work in CI is. macOS: check what is possible without the paid Apple program, what the player then sees, and whether a Homebrew tap avoids the warning. Where nothing is free, the file stays unsigned and the installation page says what the player sees.
   - Check that GitHub's free runners build and test Windows on ARM64.
@@ -390,3 +391,46 @@ the cards P8-19 to P8-21 removes it for its system, together with its links on t
 - **Files:** `packaging/macos/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/site/src/**`, `README.md`
 - **Scope:** the form chosen in P8-18, for ARM64 only. Without a paid certificate the installation page says what macOS shows and how the player opens the file. The portable archive stays, the normal archive goes.
 - **Acceptance:** CI installs it on a macOS runner, runs `oxysol --version` and removes it. Nobody here has a Mac, so the PR says plainly what was not tried by hand.
+
+### P8-24 — Build scripts: every portable build, also for systems without a release
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-03, decision T-61.
+- **Depends on:** P8-21
+- **Files:** `build/**`, `.github/workflows/{release,main}.yml`, `docs/tech/workflow.md`, `docs/site/src/**`
+- **Scope:**
+  - `build/install.sh` and `build/install.ps1` already check the dependencies. The check grows: the Rust version is the one
+    in `rust-toolchain.toml`, the chosen target is installed, and everything else that target needs is there (C compiler,
+    linker, ALSA headers, musl tools). It names each missing part and the command that installs it.
+  - New scripts `build/portable.sh` and `build/portable.ps1` make the portable archive for a named target. Targets: the five
+    released ones, and three that are never released: macOS on x86-64, Windows on 32-bit x86 and FreeBSD on x86-64. Each
+    script builds what its system can build and says for the others which system is needed.
+  - `release.yml` makes its portable archives with the same scripts, so the contents are described in one place.
+  - `build/README.md` is written for someone who has never built a program: which script for which system, what the check
+    prints, how long it takes, where the result is, a table of all eight targets (released or not, sound or not, tested or
+    not), and the usual errors with their solutions.
+- **Acceptance:** CI builds the five released targets with the scripts and starts each program with `--version`; macOS on
+  x86-64 and 32-bit Windows are built in CI at least once, and FreeBSD in a virtual machine if a free one is available. The
+  README says for each target what was really tested. A missing dependency gives a clear message and a non-zero exit code.
+
+### P8-25 — Player site: a download page for people who have never used a terminal
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-03, decision T-61.
+- **Depends on:** P8-24
+- **Files:** `docs/site/**`, `.github/workflows/release.yml`, `README.md`, `docs/tech/workflow.md`
+- **Scope:**
+  - The landing page has a download link. The download page shows first the file for the visitor's system, with all
+    others below it; without JavaScript the full list is there. Where the browser does not tell the processor, the page
+    helps the visitor to choose.
+  - Every button downloads the file itself, not the release page. The release workflow inserts the version into the links
+    and fails when a linked file is not in the release.
+  - Two choices in plain words: "Install" (the game appears among the programs and is removed like any other) and
+    "Without installing" (unpack the folder and start the game; everything stays in that folder, also on a USB stick).
+    Target names such as `x86_64-pc-windows-msvc` are not in the text.
+  - For each system: numbered steps from the click to the first game, with the warning the system shows for this file and
+    what to do then, how to update and how to remove. Linux says which package fits which distribution and that the
+    portable build has no sound.
+  - The part about building from source moves to its own page and links to `build/README.md`. All nine languages.
+- **Acceptance:** every link is checked against a real release; the page works with the keyboard and at phone width; the
+  owner follows the Windows steps on a real computer.

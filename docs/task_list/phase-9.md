@@ -6,10 +6,11 @@ Exit criteria:
 
 - the U-03 table is filled in by the user, and every finding is fixed or listed as a known limitation in the player FAQ;
 - the third and fourth sets of music, P9-08 to P9-15, are DONE (decision T-55);
+- the seven new languages, P9-16 to P9-25, are DONE (decision T-62);
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
-Order of work: the test plan first; then the E2E scenarios and the journeys; the fit and accessibility audits; the terminal matrix; the last card style, game and themes; then the fixes and polish, the final review, and the release.
+Order of work: the test plan first; then the E2E scenarios and the journeys; the accessibility audit; the last card style, game and themes; the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
 
 Micro cards in this phase (micro.md): M-28 and M-29 (E2E scenarios, DRAFT until P7-01 is merged).
 
@@ -22,7 +23,7 @@ Micro cards in this phase (micro.md): M-28 and M-29 (E2E scenarios, DRAFT until 
   sections, How to play with its three tabs, Statistics, the overlays: pause, win, dialogs and confirmations, the size
   notice) and for every game, write journeys with an ID (J-…): the start state, the keys, the clicks, the expected
   result. Each action that exists by keyboard and by mouse gets both paths. Each journey is marked automated (P9-02)
-  or manual (U-03). The plan also names the minimum size (100 × 30), the 130 × 40 and 200 × 60 sizes, the nine locales
+  or manual (U-03). The plan also names the minimum size (100 × 30), the 130 × 40 and 200 × 60 sizes, the sixteen locales
   (P9-03) and the accessibility audit items (P9-04).
 - **Acceptance:** the plan lists every screen and every game; every journey has an ID, a start state and an expected
   result; Opus reviews it before P7-01 and P9-02 start.
@@ -57,13 +58,13 @@ Micro cards in this phase (micro.md): M-28 and M-29 (E2E scenarios, DRAFT until 
 - **Acceptance:** every automated journey of the plan passes in `cargo xtask check` on the three systems; no journey
   depends on real time or on the home directory.
 
-### P9-03 — Locale fit at the minimum size, all nine languages
+### P9-03 — Locale fit at the minimum size, all sixteen languages
 
 - **Owner:** Small
-- **Depends on:** P9-01, O-57
+- **Depends on:** P9-01, O-57, P9-18 to P9-24
 - **Files:** `crates/tui/src/**/tests*` (layout tests over every complete locale), `locales/*/*.toml` (text fit only)
 - **Shared files:** `locales/en-US/*.toml`, `locales/pl-PL/*.toml` (only if the source text itself must change)
-- **Scope:** every screen and overlay of the plan is drawn at 100 × 30 in each of the nine complete locales and checked for
+- **Scope:** every screen and overlay of the plan is drawn at 100 × 30 in each of the sixteen complete locales and checked for
   truncation, overflow and overlapping labels. A fix shortens the text of that locale only, as O-42…O-48 did; a change to
   the English source is named in the PR and must not change the meaning.
 - **Acceptance:** a test covers every complete locale on every screen of the plan; the PR lists each fix per locale;
@@ -86,7 +87,7 @@ Micro cards in this phase (micro.md): M-28 and M-29 (E2E scenarios, DRAFT until 
 ### U-03 — Terminal matrix
 
 - **Owner:** User
-- **Depends on:** P7-01
+- **Depends on:** P7-01, P9-03
 - **Scope:** run the game in each environment and record the result (OK, or the problem with a
   screenshot). Agents cannot verify this.
 
@@ -228,6 +229,127 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Scope:** music structure; tags `in-game`, `calm`; a title of its own.
 - **Description:** "A field under the stars: wonder, distance, and a lot of silence between the notes."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
+
+## Seven new languages
+
+Owner decision 2026-12-03, T-62. Swedish also serves readers of Danish and Norwegian. The translations start when the last
+texts of the game are in (P9-05 to P9-07), so nothing is translated twice; P9-16 and P9-17 can run earlier.
+
+### P9-16 — Text width: characters that take two cells
+
+- **Owner:** Medium
+- **Depends on:** none
+- **Files:** `crates/tui/src/**`, `docs/tech/architecture.md`
+- **Scope:**
+  - Chinese and Japanese characters take two cells in a terminal. About 75 places in `crates/tui/src` outside the tests count
+    a character as one cell (`chars().count()`). One helper measures text in cells, with the width that Ratatui uses, so
+    what is measured is what is drawn.
+  - Each place that measures, centres, pads, cuts or wraps shown text uses it. Places that count characters for another
+    reason stay.
+  - Cutting never splits a wide character, text without spaces wraps between characters, and mouse targets and the text
+    cursor follow the cells.
+- **Acceptance:** a test locale with wide characters (tests only) is drawn on every screen at 100 × 30: nothing overlaps,
+  frames stay straight and a click hits the button drawn there. No snapshot of the present languages changes.
+
+### P9-17 — Seven new languages: the list, plural rules and flags
+
+- **Owner:** Small
+- **Depends on:** none
+- **Files:** `crates/tui/src/i18n/**`, `crates/tui/src/widgets/language_picker/**`, `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO,zh-CN,ja-JP}/**` (new),
+  `crates/tui/src/glyphs/wgl4.rs` (tests), `docs/tech/architecture.md`
+- **Scope:**
+  - The seven locales as incomplete copies of `en-US`, as T-36 describes, with the CLDR plural rules for whole numbers: Czech
+    one/few/other, Romanian one/few/other with its own ranges, Swedish and Turkish one/other, Indonesian, Chinese and
+    Japanese only other.
+  - Flags and two-letter codes. The language list holds sixteen entries at 100 × 30 and scrolls where it must.
+  - The language of the system: `zh` with a traditional script or region (`zh-TW`, `zh-HK`, `zh-Hant`) does not choose
+    Simplified Chinese.
+  - The search in the game list works with the Turkish dotted and dotless i.
+  - Say in the report which letters of the seven languages the fonts of the classic Windows console lack (Romanian ș and ț,
+    Chinese, Japanese), what the player sees there, and how the game can warn before such a language is chosen.
+- **Acceptance:** tests for each plural rule at its borders and for the choice by system language; none of the seven is
+  offered yet.
+
+### P9-18 — Translation: Czech (`cs-CZ`)
+
+- **Owner:** Small (translation), Medium (review by another model)
+- **Depends on:** P9-17, P9-05 to P9-07
+- **Files:** `locales/cs-CZ/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
+- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
+  texts in natural language, not word by word, and `complete = true`.
+- **Acceptance:** `cargo xtask locale-diff cs-CZ` reports no difference; the fit tests pass; a second model reviews every text
+  against the glossary and the English meaning, and the PR lists what it changed.
+
+### P9-19 — Translation: Swedish (`sv-SE`)
+
+- **Owner:** Small (translation), Medium (review by another model)
+- **Depends on:** P9-17, P9-05 to P9-07
+- **Files:** `locales/sv-SE/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
+- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
+  texts in natural language, not word by word, and `complete = true`. Plain words that readers of Danish and Norwegian know too, where Swedish offers the choice.
+- **Acceptance:** `cargo xtask locale-diff sv-SE` reports no difference; the fit tests pass; a second model reviews every text
+  against the glossary and the English meaning, and the PR lists what it changed.
+
+### P9-20 — Translation: Turkish (`tr-TR`)
+
+- **Owner:** Small (translation), Medium (review by another model)
+- **Depends on:** P9-17, P9-05 to P9-07
+- **Files:** `locales/tr-TR/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
+- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
+  texts in natural language, not word by word, and `complete = true`.
+- **Acceptance:** `cargo xtask locale-diff tr-TR` reports no difference; the fit tests pass; a second model reviews every text
+  against the glossary and the English meaning, and the PR lists what it changed.
+
+### P9-21 — Translation: Indonesian (`id-ID`)
+
+- **Owner:** Small (translation), Medium (review by another model)
+- **Depends on:** P9-17, P9-05 to P9-07
+- **Files:** `locales/id-ID/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
+- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
+  texts in natural language, not word by word, and `complete = true`.
+- **Acceptance:** `cargo xtask locale-diff id-ID` reports no difference; the fit tests pass; a second model reviews every text
+  against the glossary and the English meaning, and the PR lists what it changed.
+
+### P9-22 — Translation: Romanian (`ro-RO`)
+
+- **Owner:** Small (translation), Medium (review by another model)
+- **Depends on:** P9-17, P9-05 to P9-07
+- **Files:** `locales/ro-RO/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
+- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
+  texts in natural language, not word by word, and `complete = true`. Use ș and ț with a comma below, not with a cedilla.
+- **Acceptance:** `cargo xtask locale-diff ro-RO` reports no difference; the fit tests pass; a second model reviews every text
+  against the glossary and the English meaning, and the PR lists what it changed.
+
+### P9-23 — Translation: Simplified Chinese (`zh-CN`)
+
+- **Owner:** Small (translation), Medium (review by another model)
+- **Depends on:** P9-16, P9-17, P9-05 to P9-07
+- **Files:** `locales/zh-CN/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
+- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
+  texts in natural language, not word by word, and `complete = true`. Use the card and solitaire terms of the region; texts stay within the cells, not the characters, of the English layout.
+- **Acceptance:** `cargo xtask locale-diff zh-CN` reports no difference; the fit tests pass; a second model reviews every text
+  against the glossary and the English meaning, and the PR lists what it changed.
+
+### P9-24 — Translation: Japanese (`ja-JP`)
+
+- **Owner:** Small (translation), Medium (review by another model)
+- **Depends on:** P9-16, P9-17, P9-05 to P9-07
+- **Files:** `locales/ja-JP/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
+- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
+  texts in natural language, not word by word, and `complete = true`. Use the polite form (です/ます) in sentences and short noun forms on buttons; texts stay within the cells, not the characters, of the English layout.
+- **Acceptance:** `cargo xtask locale-diff ja-JP` reports no difference; the fit tests pass; a second model reviews every text
+  against the glossary and the English meaning, and the PR lists what it changed.
+
+### P9-25 — Player site in the seven new languages
+
+- **Owner:** Medium
+- **Depends on:** P8-25, P9-18 to P9-24
+- **Files:** `docs/site/**`
+- **Scope:** the pages the present languages have, in the seven new ones, with the glossaries of the game. The landing page
+  shows sixteen languages without getting crowded, also at phone width. Every language page asks, in that language, for
+  corrections of the translation and links to the issue form, because the project has no native reviewer for most of them.
+- **Acceptance:** `node docs/site/landing.test.js` and the site build pass; every page exists in every language; the PR shows the
+  landing page at desktop and phone width.
 
 ## Polish, review and release
 
