@@ -89,6 +89,14 @@ file = "win/trumpets_1.mid"
 sha512 = "89325cda8fabb4dce30458ef9b7be01db841af78b8462c0c4c01f5a8c7e29285a3454f5a3722d4b3c4bf77217f76d5ecb73b9ab66b8fcc13e7c4f53040484032"
 
 [[sound]]
+id = "trumpets_2"
+kind = "win"
+title = "Royal Finish"
+tags = ["trumpets"]
+file = "win/trumpets_2.mid"
+sha512 = "8ff7b738cef49fdc1795b6f03c39adad1cf85903f1ac94fff7fc7569cb5191ae017e052d10f3ba54d4b034d154b75ecfca0a25ebdc15e0f46a405e621f56a417"
+
+[[sound]]
 id = "card_flip"
 style = "default"
 kind = "effect"
