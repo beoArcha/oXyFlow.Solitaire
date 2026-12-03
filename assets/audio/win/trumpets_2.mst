@@ -1,0 +1,62 @@
+mst 1
+title "Royal Finish"
+description "Riders cross the finish line side by side: fast, out of breath, and laughing."
+kind win
+tags trumpets
+tempo 192
+time 6/8
+parts brass brass_2 pluck keys bass drums fireworks
+order intro main_1 main_2 outro
+
+# Solo trumpets: two short lines as riders come into sight, the second closer and more urgent.
+section intro
+brass     | pp A4:8 B4:16 A4:16 F#4:8 D5:8 R:4 | R:2. | p < D5:8 E5:16 D5:16 B4:8 G5:8 F#5:8 E5:8 |
+brass     | F#5:8 G5:16 F#5:16 D5:8 mf A5:8 R:8 G5:8 |
+brass_2   | R:4. pp F#4:8 G4:16 F#4:16 D4:8 | A4:8 R:8 R:2 |
+brass_2   | p < B4:8 C#5:16 B4:16 G4:8 E5:8 D5:8 C#5:8 | D5:8 E5:16 D5:16 B4:8 mf F#5:8 R:8 E5:8 |
+
+# First main line: the last stretch (D | G - A7 | Bm - F#m | Em7 - A7).
+section main_1
+brass     | f F#5:8@88 G5:16@84 F#5:16@86 D5:8@84 A5:8@94 R:8 A5:8@90 |
+brass     | B5:4@94 G5:4@90 A5:8@90 E5:8@86 |
+brass     | F#5:8@88 D5:16@84 E5:16@86 F#5:8@88 A5:8@94 R:8 F#5:8@90 |
+brass     | G5:8@90 E5:16@86 F#5:16@88 G5:8@90 E5:8@88 R:8 G5:8@92 |
+brass_2   | f D5:8@82 E5:16@78 D5:16@80 A4:8@78 F#5:8@86 R:8 F#5:8@84 |
+brass_2   | G5:4@86 D5:4@82 C#5:8@84 A4:8@80 |
+brass_2   | D5:8@82 B4:16@78 C#5:16@80 D5:8@82 C#5:8@84 A4:16@80 B4:16@82 C#5:8@84 |
+brass_2   | E5:8@84 B4:16@80 D5:16@82 E5:8@84 C#5:8@82 R:8 E5:8@86 |
+pluck     | mp R:8 D4:8@40 A4:8@42 R:8 D5:8@44 R:8 | R:8 G4:8@40 D5:8@42 R:8 E4:8@40 A4:8@42 |
+pluck     | R:8 B4:8@40 F#4:8@40 R:8 A4:8@40 C#5:8@42 | R:8 G4:8@40 B4:8@42 R:8 C#5:8@40 E5:8@42 |
+keys      | mp D4+F#4+A4:8@42 R:4 D4+F#4+A4:8@40 R:4 | G3+B3+D4:8@42 R:4 A3+C#4+E4+G4:8@40 R:4 |
+keys      | B3+D4+F#4:8@42 R:4 A3+C#4+F#4:8@40 R:4 | G3+B3+D4+E4:8@42 R:4 A3+C#4+E4+G4:8@42 R:4 |
+bass      | mf D3:4@68 A2:8@62 D3:8@66 F#2:8@62 A2:8@64 | G2:4@68 D3:8@62 A2:4@66 E2:8@62 |
+bass      | B2:4@66 F#2:8@60 F#2:4@64 C#3:8@60 | E2:4@66 B2:8@60 A2:8@64 E3:8@62 A2:8@66 |
+drums     | mf k+c:8@80 s:16@36 s:16@40 k+h:8@64 k+h:8@64 h:8@40 s:8@44 |
+drums     | k+h:8@66 h:8@38 k+h:8@64 s:8@46 h:8@38 s:16@38 t:16@48 |
+drums     | k+h:8@66 s:16@36 s:16@40 k+h:8@64 k+h:8@64 h:8@40 s:8@44 |
+drums     | k+h:8@66 h:8@38 s:8@44 k+h:8@64 R:8 s:16@40 t:16@50 |
+fireworks | mp b:4.@48 R:4. | R:2. | R:4. r:4.@42 | b:4.@46 R:4. |
+
+# Second main line: final sprint, cresting on D6 at the finish line (D - D/F# | G - E7/G# | D/A - A7 | D).
+section main_2
+brass     | f F#5:8@92 G5:16@88 F#5:16@90 D5:8@88 A5:8@96 B5:16@94 A5:16@94 F#5:8@92 |
+brass     | G5:8@92 A5:16@90 G5:16@92 B5:8@98 G#5:8@96 B5:16@98 A5:16@98 B5:8@102 |
+brass     | ff D6:4.@108 A5:8@98 G5:16@94 F#5:16@92 E5:8@94 | f F#5:4.@94 R:4. |
+brass_2   | f D5:8@86 E5:16@82 D5:16@84 A4:8@82 F#5:8@88 G5:16@86 F#5:16@86 D5:8@86 |
+brass_2   | D5:8@86 E5:16@84 D5:16@86 G5:8@90 E5:8@90 G#5:16@92 F#5:16@92 G#5:8@96 |
+brass_2   | ff F#5:4.@98 E5:8@90 E5:16@88 D5:16@86 C#5:8@88 | f D5:4.@88 R:4. |
+pluck     | mp R:8 D4:8@42 A4:8@44 R:8 F#4:8@42 D5:8@44 | R:8 G4:8@42 D5:8@44 R:8 E4:8@42 B4:8@44 |
+pluck     | R:8 A4:8@44 F#5:8@46 R:8 C#5:8@44 A4:8@44 | D4:8@44 A4:8@42 D5:8@44 R:4. |
+keys      | mp D4+F#4+A4:8@44 R:4 D4+F#4+A4:8@42 R:4 | G3+B3+D4:8@44 R:4 G#3+B3+D4+E4:8@44 R:4 |
+keys      | mf D4+F#4+A4:4.@48 A3+C#4+E4+G4:8@46 R:4 | D4+F#4+A4:4.@46 R:4. |
+bass      | mf D3:4@70 A2:8@64 F#2:4@68 A2:8@64 | G2:4@70 D3:8@64 G#2:4@70 B2:8@66 |
+bass      | A2:4@72 D3:8@68 A2:4@70 E2:8@64 | D3:4.@72 R:4. |
+drums     | mf k+h:8@66 s:16@38 s:16@42 k+h:8@64 k+h:8@64 h:8@40 s:8@46 |
+drums     | k+h:8@68 s:16@38 s:16@42 k+h:8@66 k+h:8@66 s:16@40 s:16@44 t:8@52 |
+drums     | k+c:4.@84 k+h:8@66 s:8@48 s:16@40 s:16@44 | k+c:4.@82 R:4. |
+fireworks | mp R:2. | R:4. r:4.@44 | mf r+b:4.@56 R:4. | b:4.@50 R:4. |
+
+# Solo trumpets again, out of breath and smiling, fading out quietly.
+section outro
+brass     | p > A4:8 R:8 F#4:8 R:8 D5:8 R:8 | pp F#4:8 D4:8 F#4:8@12 R:4. |
+brass_2   | p > R:8 F#4:8 R:8 D4:8 R:8 A4:8 | pp D4:8 A3:8 D4:8@12 R:4. |
