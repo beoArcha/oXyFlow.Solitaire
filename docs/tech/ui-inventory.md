@@ -228,8 +228,8 @@ and XL. Everything that it changes is in `SCALES` (`layout/scale_table.rs`); whe
 
 ### 3.2 Fan steps (`layout/fan.rs`, `layout/scale.rs`)
 
-- Step of face-up cards: half the card height, at least 2, then −1 / 0 / +1 / +2. Face-down cards: half of that, at least 1,
-  then −1 / 0 / 0 / +1. Waste: −1 / 0 / +1 / +2 against the table above.
+- Step of face-up cards: half the card height plus −1 / 0 / +1 / +2, at least 2. Face-down cards: half of the face-up step
+  of M plus −1 / 0 / 0 / +1, at least 1. Waste: the table value plus −1 / 0 / +1 / +2, at least 4.
 - With spare rows the face-up step grows by one. Without room, face-down steps shrink first, then face-up steps, then the
   leading face-down cards become one counted row. The last resort is one row per card, with the newest cards visible.
 - Low vision uses a step one larger where there is room.
@@ -359,7 +359,7 @@ shapes differ in both. The logo (`widgets/logo.rs`) has one form for each set.
 ### 4.3 Fonts: what the game can change
 
 - **Most terminals: nothing.** The terminal decides the font and its size (T-13). The Settings rows then say so, with the zoom
-  keys of the terminal (`settings/font_rows.rs`).
+  keys of the terminal (`screens/settings/font_rows.rs`).
 - **Classic Windows console: font and size.** `FontZoom` in `src/console/font.rs` of the package `oxysol` uses the Windows calls
   `GetCurrentConsoleFontEx` and `SetCurrentConsoleFontEx`. The font found at the start comes back at exit.
   - Ctrl+Plus and Ctrl+Minus change the size by 2 pixels, from 8 to 72; Ctrl+0 resets it (P3-16).
