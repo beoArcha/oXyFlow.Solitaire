@@ -220,7 +220,7 @@ Rules of the `Game` contract:
   from `piles()`; the search never calls the engine except for the replay and for `forced_finish`,
   which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid,
   Golf, TriPeaks and the Yukon family use a depth-first search, Klondike and FreeCell a best-first search; Golf and TriPeaks
-  keep exact 64-bit keys in the visited set (the whole position in fixed bit fields), and the other games
+  keep exact 64-bit keys in the visited set (the whole position relative to the root of the search, in fixed bit fields), and the other games
   keep 128-bit canonical keys (column and cell order ignored). The best-first search keeps every
   generated position through a `Store`: FreeCell whole, Klondike packed into one `u128` relative to the root
   (`solver/packed.rs` writes and checks the fields, `solver/klondike/layout.rs` lists them). A Klondike root that does not
