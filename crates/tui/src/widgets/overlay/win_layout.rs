@@ -92,10 +92,10 @@ fn body_lines(
     celebration: CelebrationId,
     win: &WinState,
     unicode: bool,
-    picture_rows: usize,
 ) -> (Vec<String>, u16) {
     let spec = celebration::spec(celebration);
     let mut lines = vec![t("common.dialog.win_body").into_owned()];
+    let picture_rows = win.current_frame(celebration).lines(unicode).len();
     lines.extend(std::iter::repeat_n(String::new(), picture_rows));
     lines.push(t(spec.caption_key).into_owned());
     lines.push(tf(
@@ -158,7 +158,6 @@ pub(super) fn layout_for(
     let (moves, variant) = board
         .session()
         .map_or((0, None), |s| (s.moves_made(), Some(s.variant())));
-    let picture = win.current_frame(celebration).lines(unicode);
     let (text_lines, widest_lines) = body_lines(
         board.elapsed(now),
         moves,
@@ -167,7 +166,6 @@ pub(super) fn layout_for(
         celebration,
         win,
         unicode,
-        picture.len(),
     );
     let buttons = main_buttons(focus);
     let title = t("common.dialog.win_title");
@@ -221,6 +219,7 @@ pub(super) fn layout_for(
     let heading_rows = text_lines
         .first()
         .map_or(0, |line| dialog::wrapped_rows(line, text_width));
+    let picture = win.current_frame(celebration).lines(unicode);
     let picture_rect = Rect::new(
         inner.x,
         y.saturating_add(heading_rows),
