@@ -1,0 +1,37 @@
+mst 1
+title "Last Card Home"
+description "A parade turns into its home street: relief and pride after a long way."
+kind win
+tags drums
+tempo 122
+time 4/4
+parts lead answer brass pad bass drums fireworks
+order intro main_1 main_2 outro
+
+# Two short solo snare lines: a distant marching cadence coming closer.
+section intro
+drums     | pp < s:4 s:8 s:16 s:16 s:4 p R:4 | p s:4 s:8 s:16 s:16 < s:8 s:8 s:32*7 f s:32 |
+
+# First main line: the band turns into the street (Bb - Gm7 - Eb - F7).
+section main_1
+lead      | f D5:4.@100 C5:8@94 Bb4:4@96 F5:4@102 | Eb5:4.@102 D5:8@96 C5:2@98 |
+answer    | mp R:1 | R:2 F4:4@44 A4:4@48 |
+brass     | p Bb3+D4+F4:2@38 G3+Bb3+D4:2@38 | G3+Bb3+Eb4:2@38 A3+C4+Eb4:4@36 R:4 |
+pad       | p Bb3+F4:2@28 G3+D4:2@28 | Eb3+Bb3:2@28 F3+C4:2@28 |
+bass      | mf Bb2:4@66 F2:4@60 G2:4@64 D3:4@60 | Eb2:4@66 Bb2:4@60 F2:4@64 C3:4@60 |
+drums     | mf k+c:4@84 s:4@56 k:4@66 s:8@54 s:16@48 s:16@54 | k:4@66 s:4@56 k:4@64 s:8@54 t:8@58 |
+fireworks | mp b:4@50 R:2 r:4@44 | b:4@48 R:2. |
+
+# Second main line: climbs to Bb5 and settles warmly home (Bb/D - Eb - F7 - Bb).
+section main_2
+lead      | f F5:4.@104 G5:8@106 Bb5:4@112 G5:4@104 | C5:4@98 F5:4@102 Bb4:4.@100 R:8 |
+answer    | mp R:4 Bb4:4@44 Eb5:2@48 | A4:4@46 R:4 F4:4.@44 R:8 |
+brass     | p Bb3+D4+F4:2@40 Bb3+Eb4+G4:2@42 | A3+C4+Eb4:2@38 Bb3+D4+F4:4.@42 R:8 |
+pad       | p Bb3+F4:2@30 G3+Eb4:2@30 | F3+C4:2@28 Bb3+F4:4.@30 R:8 |
+bass      | mf D3:4@66 Bb2:4@62 Eb3:4@68 Bb2:4@62 | F2:4@66 C3:4@62 Bb2:4.@68 R:8 |
+drums     | mf k+c:4@80 s:4@58 k:4@66 s:8@54 s:16@48 s:16@54 | k:4@66 s:4@56 k+c:4.@82 R:8 |
+fireworks | mp R:4 r:4@46 b:4@54 R:4 | R:2 mf b:4.@62 R:8 |
+
+# Solo snare again, fading out as the parade passes.
+section outro
+drums     | mf > s:4 s:8 s:16 s:16 pp s:4 R:4 |
