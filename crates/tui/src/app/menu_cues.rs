@@ -3,11 +3,15 @@
 
 mod changes;
 #[cfg(test)]
+mod passage_tests;
+#[cfg(test)]
+mod refusal_tests;
+#[cfg(test)]
 mod tests;
 
 use std::mem::{Discriminant, discriminant};
 
-use ratatui::crossterm::event::{KeyEventKind, MouseEventKind};
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, MouseEventKind};
 
 use self::changes::settings_cue;
 use super::{App, Modal, Screen, SearchCommand};
@@ -63,12 +67,14 @@ pub(super) fn menu_cue(before: &Place, after: &Place, outcome: Outcome) -> Optio
         .or_else(|| outcome.refused.then_some(SoundCue::MenuUnavailable))
 }
 
-/// The cue of an input that opened or closed something. A button that closes its dialog and acts is
-/// a `MenuSelect`, and so is every way into a game.
+/// The cue of an input that opened or closed something. A button that closes its dialog and acts or
+/// changes a setting is a `MenuSelect`, and so is every way into a game. A list that closes because a
+/// value was chosen in it leaves the cue to the changed setting.
 fn passage_cue(before: &Place, after: &Place, acted: bool) -> Option<SoundCue> {
     if after.modal.is_some() && after.modal != before.modal {
         return Some(SoundCue::MenuOpen);
     }
+    let changed = after.settings != before.settings;
     if after.screen != before.screen {
         return Some(match after.screen {
             Screen::MainMenu => SoundCue::MenuBack,
@@ -77,7 +83,7 @@ fn passage_cue(before: &Place, after: &Place, acted: bool) -> Option<SoundCue> {
         });
     }
     if after.modal != before.modal {
-        return Some(if acted {
+        return Some(if acted || changed {
             SoundCue::MenuSelect
         } else {
             SoundCue::MenuBack
@@ -88,6 +94,7 @@ fn passage_cue(before: &Place, after: &Place, acted: bool) -> Option<SoundCue> {
     }
     let (from, to) = (before.focus.0, after.focus.0);
     match after.screen {
+        Screen::MainMenu if to < from && changed => None,
         Screen::MainMenu if to < from => Some(SoundCue::MenuBack),
         Screen::MainMenu | Screen::Settings if to != from => Some(SoundCue::MenuOpen),
         _ => None,
@@ -113,11 +120,11 @@ impl App {
     }
 
     fn take_refused(&mut self) -> bool {
-        if let Some(modal) = &mut self.modal {
-            return overlay::take_refused(modal);
+        if self.modal_takes_keys() {
+            return self.modal.as_mut().is_some_and(overlay::take_refused);
         }
         match self.screen {
-            Screen::MainMenu => self.menu.refused(),
+            Screen::MainMenu => self.menu.take_refused(),
             Screen::Settings => self.settings_screen.take_refused(),
             Screen::Stats => self.stats.take_refused(),
             Screen::GameSelect | Screen::Board => false,
@@ -126,10 +133,16 @@ impl App {
 
     fn is_menu_input(&self, input: &Input) -> bool {
         match input {
-            Input::Key(key) => key.kind != KeyEventKind::Release && !self.types_text(key),
+            Input::Key(key) => key.kind != KeyEventKind::Release && !self.edits_text(key),
             Input::Mouse(event) => event.kind != MouseEventKind::Moved,
             Input::Resize(..) | Input::Tick => false,
         }
+    }
+
+    /// Whether `key` types into the open text field of the screen or deletes from it.
+    fn edits_text(&self, key: &KeyEvent) -> bool {
+        !self.modal_takes_keys()
+            && (self.types_text(key) || (self.captures_text() && key.code == KeyCode::Backspace))
     }
 
     fn place(&self) -> Place {

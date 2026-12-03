@@ -111,6 +111,7 @@ impl StatsScreen {
         self.list = ListState::default();
         self.stop = Stop::List;
         self.load_failed = false;
+        self.refused = false;
         self.notice = None;
         self.run = None;
         self.drag = None;

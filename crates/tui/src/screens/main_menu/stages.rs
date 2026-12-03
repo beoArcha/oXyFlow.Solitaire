@@ -18,9 +18,13 @@ const ROW_BANNER_YES: usize = usize::MAX - 1;
 const ROW_BANNER_NOT_NOW: usize = usize::MAX - 2;
 
 impl MainMenu {
-    /// Whether the last input chose an option of the seed screen that cannot open now.
-    pub(crate) fn refused(&self) -> bool {
-        matches!(&self.stage, Stage::Seed(screen) if screen.refused())
+    /// Whether the last input chose an option of the seed screen that cannot open now; reading it
+    /// forgets it.
+    pub(crate) fn take_refused(&mut self) -> bool {
+        match &mut self.stage {
+            Stage::Seed(screen) => screen.take_refused(),
+            _ => false,
+        }
     }
 
     /// The view open on the menu and the row focused in it, for the menu sounds. A view has a

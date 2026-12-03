@@ -10,7 +10,7 @@ use crate::audio::{AudioChannel, SoundCue};
 use crate::i18n::t;
 use crate::screens::stats::Target;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{AudioCall, Harness, TRUE_COLOR};
 use crate::widgets::overlay::QuickOptions;
 
 const MENU_STEP: SoundCue = SoundCue::MenuStep(AudioChannel::Menu);
@@ -127,10 +127,14 @@ fn a_step_names_the_adjusted_channel_and_comes_after_the_new_settings() {
         click_label(&mut h, &dotted);
         h.press(KeyCode::End);
         h.press(KeyCode::Right);
-        let configured = h.audio.borrow().configured.len();
+        h.audio.borrow_mut().calls.clear();
         let step = SoundCue::MenuStep(channel);
         assert_eq!(key(&mut h, KeyCode::Left), [step], "{label}");
-        assert_eq!(h.audio.borrow().configured.len(), configured + 1);
+        let new_settings = AudioCall::Configure(h.app.settings().audio());
+        assert_eq!(
+            h.audio.borrow().calls,
+            [new_settings, AudioCall::Play(step)]
+        );
 
         let (_, row) = h.find(&dotted).expect("sound row");
         let line = h.lines().remove(usize::from(row));

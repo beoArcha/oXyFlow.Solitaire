@@ -107,6 +107,7 @@ pub struct SeedScreen {
     played: Played,
     /// Localization key of the message under the list, shown until the next key or click.
     notice: Option<&'static str>,
+    refused: bool,
     list: MenuList,
     footer: FooterMap,
 }
@@ -126,6 +127,7 @@ impl SeedScreen {
             page: Page::Options,
             played,
             notice: None,
+            refused: false,
             list: MenuList::new(),
             footer: FooterMap::default(),
         }
@@ -136,9 +138,14 @@ impl SeedScreen {
         matches!(&self.page, Page::Typing(field) if field.captures_text())
     }
 
-    /// Whether the last input chose an option that cannot open now; the notice says why.
-    pub(super) fn refused(&self) -> bool {
-        self.notice.is_some()
+    /// Whether the last input chose an option that cannot open now; reading it forgets it.
+    pub(super) fn take_refused(&mut self) -> bool {
+        std::mem::take(&mut self.refused)
+    }
+
+    fn refuse(&mut self, notice: &'static str) {
+        self.notice = Some(notice);
+        self.refused = true;
     }
 
     /// The page shown, as its position among the four pages.
@@ -302,7 +309,7 @@ impl SeedScreen {
                 let entries = seed_levels::entries(self.variant, self.lookup);
                 self.show(Page::Levels(entries));
             }
-            Some(Choice::Levels) => self.notice = Some(LEVELS_STANDARD_KEY),
+            Some(Choice::Levels) => self.refuse(LEVELS_STANDARD_KEY),
             None => {}
         }
         Outcome::Stay
@@ -329,7 +336,7 @@ impl SeedScreen {
 
     fn show_played(&mut self) {
         if self.played.is_empty() {
-            self.notice = Some(self.empty_notice());
+            self.refuse(self.empty_notice());
         } else {
             self.show(Page::Played);
         }
@@ -339,7 +346,7 @@ impl SeedScreen {
         match self.played.random_game() {
             Some(game) => replay_of(game),
             None => {
-                self.notice = Some(self.empty_notice());
+                self.refuse(self.empty_notice());
                 Outcome::Stay
             }
         }

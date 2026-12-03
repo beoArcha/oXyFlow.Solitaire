@@ -135,7 +135,7 @@ impl App {
     }
 
     /// Whether the active screen is typing into a text field.
-    fn captures_text(&self) -> bool {
+    pub(super) fn captures_text(&self) -> bool {
         match self.screen {
             Screen::MainMenu => self.menu.captures_text(),
             Screen::GameSelect => self.select.captures_text(),

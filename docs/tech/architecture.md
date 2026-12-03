@@ -369,10 +369,10 @@ pub struct NullClipboard;                                // every copy fails wit
   `MenuStep(Game)` and `MenuStep(Win)` to the channel they name, and every other cue to `Game`; no cue belongs to more than one channel. `app/menu_cues.rs` emits the menu cues
   (O-151): `App::handle` compares what the player sees before and after one key press, mouse press, drag or wheel turn that
   reaches a menu (any screen but the board, or a dialog taking the keys), and plays at most one cue, never for a mouse
-  move, a key release, typed text or a board input. The first that fits wins (P7-19):
+  move, a key release, typed text, Backspace in a text field or a board input. The first that fits wins (P7-19):
   1. The place changed: a dialog, a screen, a deeper main-menu view or a Settings tab opened is `MenuOpen`; going back to
      the main menu or its parent view, or closing a dialog, is `MenuBack`. Entering a game, and a button that closes its
-     dialog and acts, are `MenuSelect`.
+     dialog and acts or changes a setting, are `MenuSelect`. A new language closes its list with the cue of rule 2.
   2. A setting changed: a level is `MenuStep` of its channel (`Menu` for the master level), a switch, a favourite or a
      folded group is `MenuToggle`, "Not now" on the low vision offer is `MenuBack`, any other value is `MenuStep(Menu)`.
   3. A button or row acted: `MenuSelect`.
