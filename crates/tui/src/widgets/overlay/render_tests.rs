@@ -431,7 +431,7 @@ fn win_offers_same_seed_in_both_locales_with_its_focus() {
 }
 
 #[test]
-fn all_seven_celebrations_fit_100_by_30_in_every_locale_and_glyph_set() {
+fn all_four_celebrations_fit_100_by_30_in_every_locale_and_glyph_set() {
     use crate::celebration::{self, CelebrationId};
     use crate::glyphs::is_wgl4;
 

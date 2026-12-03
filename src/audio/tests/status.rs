@@ -33,7 +33,7 @@ fn a_failing_device_is_silent_and_reports_no_device() {
     let mut audio = with_opener(FailingOpener, 42);
     audio.set_in_game(true);
     audio.configure(&settings());
-    audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
+    audio.play(SoundCue::Celebration(CelebrationId::DrumRoll1));
     assert_eq!(audio.status(), AudioStatus::NoDevice);
     assert!(!audio.available());
 }

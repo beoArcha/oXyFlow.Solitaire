@@ -77,12 +77,49 @@ fn genres_default_to_all_and_place_defaults_to_in_game_only() {
 #[test]
 fn genres_and_music_place_round_trip() {
     let mut settings = Settings::default();
-    settings.audio.genres.set(MusicGenre::Retro, false);
+    settings.audio.genres.set(MusicGenre::Electro, false);
     settings.audio.genres.set(MusicGenre::Pop, false);
     settings.audio.music_place = MusicPlace::Everywhere;
+    settings.audio.fades_on_win = false;
     let saved = toml::to_string(&settings).unwrap_or_default();
     let reparsed = toml::from_str::<Settings>(&saved);
     assert!(matches!(reparsed, Ok(ref next) if *next == settings));
+}
+
+#[test]
+fn old_genre_and_fade_saves_migrate_cleanly() {
+    let pre_fade = toml::from_str::<Settings>("[audio]\nmaster = 60\n").expect("pre-fade save");
+    assert!(pre_fade.audio.fades_on_win);
+
+    let legacy = toml::from_str::<Settings>("volume = 40\ncues = true\nmusic = true\n")
+        .expect("legacy save");
+    assert!(legacy.audio.fades_on_win);
+
+    let retro_only = toml::from_str::<Settings>(
+        "[audio.genres]\njazz = false\npop = false\nelectro = false\ncalm = false\nretro = true\n",
+    )
+    .expect("retro-only TOML save");
+    assert_eq!(retro_only.audio.genres, MusicGenres::ALL);
+
+    let retro_and_jazz = toml::from_str::<Settings>(
+        "[audio.genres]\njazz = true\npop = false\nelectro = false\ncalm = false\nretro = true\n",
+    )
+    .expect("retro-plus-jazz TOML save");
+    assert_eq!(
+        retro_and_jazz.audio.genres,
+        MusicGenres {
+            jazz: true,
+            pop: false,
+            electro: false,
+            calm: false,
+        }
+    );
+
+    let none_on = toml::from_str::<Settings>(
+        "[audio.genres]\njazz = false\npop = false\nelectro = false\ncalm = false\n",
+    )
+    .expect("empty genres TOML save");
+    assert_eq!(none_on.audio.genres, MusicGenres::ALL);
 }
 
 #[test]

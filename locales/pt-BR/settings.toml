@@ -46,9 +46,8 @@ game_enabled = "Efeitos do jogo"
 win_enabled = "Efeitos de vitória"
 menu_enabled = "Efeitos do menu"
 music_place = "Onde toca"
-fireworks = "Fogos de artifício"
-drum_roll = "Rufos de tambor"
-trumpets = "Fanfarras"
+fades_on_win = "Suaviza na vitória"
+win_celebration = "Celebração"
 
 [tab]
 popular = "Populares"
@@ -123,9 +122,10 @@ clear_history = "Limpa histórico, estatísticas, sementes jogadas e verificaç�
 master = "Todo o som; Desligado bloqueia as opções de som abaixo. Enter alterna, Esquerda/Direita 5%, 0–100; nível guardado."
 music_enabled = "Música de fundo; Desligado bloqueia suas opções abaixo. Enter alterna, Esquerda/Direita 5%, 0–100; nível guardado."
 channel_enabled = "Este canal de efeitos. Enter liga/desliga; Esquerda/Direita 5%, dígitos 0–100. O nível fica guardado."
-genre = "Permite este gênero na playlist musical aleatória."
-music_place = "Música somente no jogo ou em todo o aplicativo."
-celebration = "Permite esta família na vitória. Pelo menos uma fica ativa."
+genre = "Permite este gênero na playlist musical aleatória. Pelo menos um fica ativo."
+music_place = "Música somente na partida ou também no menu principal e em outras telas."
+fades_on_win = "Suaviza a música de fundo durante a música de vitória e volta depois."
+celebration = "Escolhe a celebração na vitória: Aleatória, Rufos de tambor ou Fanfarras."
 
 [value]
 on = "Ligado"
@@ -145,8 +145,9 @@ needs_columns = "{value} (precisa de {needed} colunas, agora {now})"
 
 needs_privileges = "exige privilégios"
 in_game_only = "Somente no jogo"
-everywhere = "Em todo lugar"
+everywhere = "Jogo e menu principal"
 invalid_level = "Digite um número inteiro de 0 a 100."
+last_genre = "Pelo menos um gênero deve permanecer ativo."
 
 [full_screen]
 auto = "Automático"
@@ -315,3 +316,8 @@ nothing_follows = "Nada (mais difícil)"
 [timbre]
 default = "Suave"
 retro = "Retrô"
+
+[celebration]
+random = "Aleatória"
+drum_roll = "Rufos de tambor"
+trumpets = "Fanfarras"

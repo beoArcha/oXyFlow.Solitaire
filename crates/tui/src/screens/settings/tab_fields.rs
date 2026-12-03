@@ -1,6 +1,5 @@
 use super::options::Field;
 use crate::audio::{AudioChannel, MusicGenre};
-use crate::settings::CelebrationFamily;
 
 pub(super) const POPULAR_FIELDS: [Field; 8] = [
     Field::Language,
@@ -45,7 +44,7 @@ pub(super) const SCREEN_FIELDS: [Field; 13] = [
     Field::Priority,
 ];
 
-pub(super) const SOUND_FIELDS: [Field; 15] = [
+pub(super) const SOUND_FIELDS: [Field; 13] = [
     Field::Master,
     Field::SoundStyle,
     Field::Channel(AudioChannel::Music),
@@ -54,13 +53,11 @@ pub(super) const SOUND_FIELDS: [Field; 15] = [
     Field::Genre(MusicGenre::Pop),
     Field::Genre(MusicGenre::Electro),
     Field::Genre(MusicGenre::Calm),
-    Field::Genre(MusicGenre::Retro),
+    Field::FadesOnWin,
     Field::Channel(AudioChannel::Game),
     Field::Channel(AudioChannel::Win),
     Field::Channel(AudioChannel::Menu),
-    Field::Celebration(CelebrationFamily::Fireworks),
-    Field::Celebration(CelebrationFamily::DrumRoll),
-    Field::Celebration(CelebrationFamily::Trumpets),
+    Field::Celebration,
 ];
 
 pub(super) const GAMEPLAY_FIELDS: [Field; 10] = [

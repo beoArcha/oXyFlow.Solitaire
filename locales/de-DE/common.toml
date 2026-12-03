@@ -76,9 +76,6 @@ settings_load = "Gespeicherte Einstellungen konnten nicht gelesen werden. Standa
 resume = "Das gespeicherte Spiel konnte nicht wiederhergestellt werden."
 
 [celebration]
-fireworks_1 = "Feuerwerk am Himmel"
-fireworks_2 = "Funkenregen"
-fireworks_3 = "Lichtfontäne"
 drum_roll_1 = "Fester Trommelwirbel"
 drum_roll_2 = "Großer Beckenschlag"
 trumpets_1 = "Helle Fanfare"

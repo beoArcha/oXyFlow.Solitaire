@@ -29,18 +29,16 @@ use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use self::arrows::Arrows;
 use self::dependencies::is_blocked;
 use self::list::{first_shown, repair_focus, step_reachable};
-use self::options::{Field, Step};
+use self::options::Field;
 use self::plan::{Pane, Places, list_box_width, plan};
 use self::tabs::{Tab, TabBar, draw_tabs};
 use self::typed_value::TypedValue;
-use self::values::changed_for_facts;
 use self::view::{
     CHROME_ROWS, ListView, draw_description, draw_list, draw_reason, draw_title, footer_segments,
-    is_unavailable_field, list_width,
+    list_width,
 };
-use super::{Effect, ViewCtx};
+use super::ViewCtx;
 use crate::action::Action;
-use crate::app::Modal;
 use crate::widgets::footer::{self, FooterMap, KeyHint};
 use crate::widgets::sound_row::SoundRow;
 
@@ -64,40 +62,8 @@ pub struct SettingsScreen {
     drag: Option<u16>,
     footer: FooterMap,
     typed: Option<TypedValue>,
+    genre_refused: bool,
     sound_rows: [SoundRow; 5],
-}
-
-fn change_field(field: Option<Field>, step: Step, ctx: &ViewCtx<'_>) -> Effect {
-    let Some(field) = field else {
-        return Effect::None;
-    };
-    if field.is_action() || is_unavailable_field(field, ctx) || is_blocked(field, ctx) {
-        return Effect::None;
-    }
-    let settings = changed_for_facts(
-        field,
-        ctx.settings,
-        step,
-        ctx.sound_styles,
-        ctx.font,
-        ctx.theme.has_custom(),
-    );
-    if field.is_interface() {
-        Effect::Preview(settings)
-    } else {
-        Effect::Apply(settings)
-    }
-}
-
-fn activate_field(field: Option<Field>, ctx: &ViewCtx<'_>) -> Effect {
-    match field {
-        Some(field) if is_blocked(field, ctx) => Effect::None,
-        Some(Field::ClearHistory) => Effect::Open(Modal::confirm(
-            "settings.confirm.clear_history",
-            Effect::ClearHistory,
-        )),
-        _ => change_field(field, Step::Next, ctx),
-    }
 }
 
 impl SettingsScreen {
@@ -145,6 +111,7 @@ impl SettingsScreen {
         self.track = Rect::default();
         self.drag = None;
         self.typed = None;
+        self.genre_refused = false;
         for row in &mut self.sound_rows {
             row.clear();
         }
@@ -299,6 +266,7 @@ impl SettingsScreen {
             frame,
             reason_area,
             self.previewing,
+            self.genre_refused,
             self.focused_field(),
             self.typed.as_ref(),
             ctx,

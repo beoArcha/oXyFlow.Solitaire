@@ -54,7 +54,7 @@ impl CelebrationPicker {
         } else {
             allowed
         };
-        let mut candidates = [CelebrationId::Fireworks1; CelebrationId::ALL.len()];
+        let mut candidates = [CelebrationId::DrumRoll1; CelebrationId::ALL.len()];
         let mut count = 0;
         for id in CelebrationId::ALL {
             if effective.contains(id.family()) {

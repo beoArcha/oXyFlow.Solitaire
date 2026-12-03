@@ -214,12 +214,15 @@ pub(super) fn draw_reason(
     frame: &mut Frame,
     area: Rect,
     previewing: bool,
+    genre_refused: bool,
     focus: Option<Field>,
     typed: Option<&TypedValue>,
     ctx: &ViewCtx<'_>,
 ) {
     let text = if typed.is_some_and(TypedValue::invalid) {
         t("settings.value.invalid_level").into_owned()
+    } else if genre_refused {
+        t("settings.value.last_genre").into_owned()
     } else if previewing {
         t("settings.preview.note").into_owned()
     } else if let Some(note) = table_note(focus, ctx) {

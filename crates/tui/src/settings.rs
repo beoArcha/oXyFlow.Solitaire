@@ -22,7 +22,7 @@ pub use aids::{Aid, Aids};
 pub use card_back::CardBack;
 pub use card_face::CardFaceTint;
 pub use card_size::{CardSizeSetting, Zoom, Zoomed, step as zoom_step};
-pub use celebration::{CelebrationFamilies, CelebrationFamily};
+pub use celebration::{CelebrationChoice, CelebrationFamilies, CelebrationFamily};
 pub use color_vision::ColorVision;
 pub use console_face::{CONSOLE_FONT_SIZES, ConsoleFace};
 pub use dock::DockSide;
@@ -110,10 +110,8 @@ pub struct Settings {
     pub color_mode: ColorMode,
     pub sound_style: String,
     pub audio: AudioOptions,
-    /// Which celebration families the win screen may choose. P7-20 consumes this setting.
+    /// Which celebration families the win screen may choose.
     pub celebrations: CelebrationFamilies,
-    /// Whether the win celebration animates. P7-21 consumes this setting.
-    pub win_animation: bool,
     /// Whether celebrations show a static frame instead of motion. P7-21 consumes this setting.
     pub reduced_motion: bool,
     /// Whether the board shows the guide panel beside it (when the terminal is wide enough).
@@ -212,7 +210,6 @@ impl Default for Settings {
             sound_style: DEFAULT_SOUND_STYLE.to_owned(),
             audio: AudioOptions::default(),
             celebrations: CelebrationFamilies::ALL,
-            win_animation: true,
             reduced_motion: false,
             guide_panel: true,
             moves_panel: true,

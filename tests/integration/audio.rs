@@ -295,7 +295,7 @@ mod device_tests {
         assert!(audio.available());
         audio.play(SoundCue::CardPick);
         std::thread::sleep(Duration::from_millis(800));
-        audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
+        audio.play(SoundCue::Celebration(CelebrationId::DrumRoll1));
         std::thread::sleep(Duration::from_millis(2_000));
         assert!(audio.available());
     }
@@ -342,7 +342,7 @@ mod device_tests {
         script.push_ok(44_100);
         let mut audio = audio::with_opener(script.opener(), 77);
         let mut genres = MusicGenres::NONE;
-        genres.set(MusicGenre::Retro, true);
+        genres.set(MusicGenre::Electro, true);
         let mut opts = AudioOptions {
             master: 75,
             genres,
@@ -397,11 +397,11 @@ mod device_tests {
             lib_44k.mix(&to_runner_settings(&chosen)),
         ));
         ref_win.apply(Command::Play(
-            lib_44k.sound("fireworks_1").expect("fireworks_1 resolves"),
+            lib_44k.sound("drum_roll_1").expect("drum_roll_1 resolves"),
         ));
-        let blocks_44k = active_blocks(|out| ref_win.fill(out), 400);
-        audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
-        let blocks_88k = active_blocks(|out| second.fill(out), 800);
+        let blocks_44k = active_blocks(|out| ref_win.fill(out), 1_300);
+        audio.play(SoundCue::Celebration(CelebrationId::DrumRoll1));
+        let blocks_88k = active_blocks(|out| second.fill(out), 2_600);
         assert!(blocks_44k > 0 && (blocks_44k * 2 - 2..=blocks_44k * 2 + 2).contains(&blocks_88k));
 
         let mut cue_opts = opts;

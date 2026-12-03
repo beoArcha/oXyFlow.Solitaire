@@ -8,7 +8,7 @@ use crate::audio::{AudioChannel, MusicGenre, MusicPlace, SILENT};
 use crate::i18n::t;
 use crate::input::Input;
 use crate::screens::Effect;
-use crate::settings::{CelebrationFamily, Settings};
+use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 
@@ -68,7 +68,7 @@ fn drag(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
 
 #[test]
 fn sound_owns_every_audio_row_and_the_other_canonical_tabs_own_none() {
-    assert_eq!(Tab::Sound.fields().len(), 15);
+    assert_eq!(Tab::Sound.fields().len(), 13);
     for tab in [Tab::Cards, Tab::Screen, Tab::Gameplay] {
         assert!(
             tab.fields().iter().all(|field| !field.is_audio()),
@@ -78,9 +78,8 @@ fn sound_owns_every_audio_row_and_the_other_canonical_tabs_own_none() {
     for field in SOUND_ROWS {
         assert!(Tab::Sound.fields().contains(&field));
     }
-    for family in CelebrationFamily::ALL {
-        assert!(Tab::Sound.fields().contains(&Field::Celebration(family)));
-    }
+    assert!(Tab::Sound.fields().contains(&Field::FadesOnWin));
+    assert!(Tab::Sound.fields().contains(&Field::Celebration));
 }
 
 #[test]
@@ -259,23 +258,6 @@ fn clicking_another_row_cancels_the_typed_field() {
 }
 
 #[test]
-fn the_last_celebration_family_cannot_be_switched_off() {
-    let mut h = open_settings();
-    for family in [
-        CelebrationFamily::DrumRoll,
-        CelebrationFamily::Trumpets,
-        CelebrationFamily::Fireworks,
-    ] {
-        focus_in_tab(&mut h, Tab::Sound, Field::Celebration(family));
-        h.press(KeyCode::Enter);
-    }
-    assert!(h.app.settings().celebrations.fireworks);
-    let (column, row) = h.find(&t("settings.row.fireworks")).unwrap_or_default();
-    h.click(column, row);
-    assert!(h.app.settings().celebrations.fireworks);
-}
-
-#[test]
 fn sound_settings_persist_into_a_new_app_instance() {
     let mut h = open_settings();
     focus_in_tab(&mut h, Tab::Sound, Field::Master);
@@ -286,6 +268,10 @@ fn sound_settings_persist_into_a_new_app_instance() {
     h.press(KeyCode::Enter);
     focus_in_tab(&mut h, Tab::Sound, Field::MusicPlace);
     h.press(KeyCode::Enter);
+    focus_in_tab(&mut h, Tab::Sound, Field::FadesOnWin);
+    h.press(KeyCode::Enter);
+    focus_in_tab(&mut h, Tab::Sound, Field::Celebration);
+    h.press(KeyCode::Right);
 
     let saved = MemoryStorage {
         settings: h.storage.borrow().settings.clone(),
@@ -297,4 +283,7 @@ fn sound_settings_persist_into_a_new_app_instance() {
     assert!(settings.audio.music.enabled);
     assert!(!settings.audio.genres.jazz);
     assert_eq!(settings.audio.music_place, MusicPlace::Everywhere);
+    assert!(!settings.audio.fades_on_win);
+    assert!(settings.celebrations.drum_roll);
+    assert!(!settings.celebrations.trumpets);
 }

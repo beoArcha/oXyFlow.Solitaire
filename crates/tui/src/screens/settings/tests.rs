@@ -24,6 +24,7 @@ mod preview;
 mod screen;
 mod scrollbar;
 mod sound;
+mod sound_options;
 mod sound_rows;
 mod sound_values;
 mod styles;
@@ -386,10 +387,9 @@ fn the_dev_snapshot_reports_the_five_tab_ids() {
 }
 
 #[test]
-fn a_save_with_the_two_hidden_rows_keeps_them_and_opens_the_five_tabs() {
+fn a_save_with_the_hidden_row_keeps_it_and_opens_the_five_tabs() {
     let mut storage = MemoryStorage::new();
     storage.settings = Some(Settings {
-        win_animation: false,
         reduced_motion: true,
         ..Settings::default()
     });
@@ -397,7 +397,6 @@ fn a_save_with_the_two_hidden_rows_keeps_them_and_opens_the_five_tabs() {
     move_down(&mut h, settings_menu_index());
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Settings);
-    assert!(!h.app.settings().win_animation);
     assert!(h.app.settings().reduced_motion);
     for tab in Tab::ALL {
         switch_to_tab(&mut h, tab);

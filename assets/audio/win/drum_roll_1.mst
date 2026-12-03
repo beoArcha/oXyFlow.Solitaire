@@ -1,0 +1,43 @@
+mst 1
+title "Full Table"
+description "A circus tent holds its breath, then the whole audience jumps up and cheers."
+kind win
+tags drums
+tempo 132
+time 2/4
+parts lead answer brass keys bass drums fireworks
+order intro main_1 main_2 outro
+
+# Solo snare: two short lines that hold the tent's breath and tighten into the release.
+section intro
+drums     | pp s:16*4 R:4 | p s:16*4 R:8 s:8 | < s:16*8 | s:32*8 s:32t*11 f s:32t |
+
+# First main line: the full band and crowd erupt together (C - F - D7 - G7).
+section main_1
+lead      | f G5:8 A5:16 G5:16 E5:8 G5:8 | A5:4 F5:8 C5:8 | F#5:8 G5:16 F#5:16 D5:8 A5:8 |
+lead      | G5:8 F5:8 D5:4 |
+answer    | mf R:4 C5:8 G4:8 | R:8 F4:8 A4:8 C5:8 | R:4 A4:8 C5:8 | R:8 D5:8 B4:8 G4:8 |
+brass     | mp C4+E4+G4:8 R:8 E4+G4:8 R:8 | C4+F4+A4:8 R:4. | D4+F#4+A4:8 R:8 C4+F#4:8 R:8 |
+brass     | G3+B3+F4:4 R:8 G4:8 |
+keys      | mp R:8 E4+G4+C5:8 R:8 E4+G4+C5:8 | R:8 F4+A4+C5:8 R:8 F4+A4+C5:8 |
+keys      | R:8 D4+F#4+C5:8 R:8 D4+F#4+C5:8 | R:8 D4+F4+B4:8 R:8 D4+F4+B4:8 |
+bass      | mf C3:8 R:8 G2:8 R:8 | F2:8 R:8 C3:8 R:8 | D3:8 R:8 A2:8 R:8 | G2:8 R:8 D3:8 B2:8 |
+drums     | mf k+c:8 h:8 s+h:8 h:8 | k+h:8 h:8 s+h:8 h:8 | % | k+h:8 h:8 s:16 s:16 t:8 |
+fireworks | mp b:4 R:4 | R:2 | R:4 r:4 | b:4 R:4 |
+
+# Second main line: answers higher, peaks on E6, and lands on a resolved C chord.
+section main_2
+lead      | f E5:8 G5:16 E5:16 C6:8 G5:8 | A5:8 C6:16 A5:16 F5:8 A5:8 | ff E6:8 C6:8 D6:8 B5:8 |
+lead      | C6:4. R:8 |
+answer    | mf R:4 E5:8 C5:8 | R:4 C5:8 F5:8 | G5:8 E5:8 F5:8 D5:8 | E5:4. R:8 |
+brass     | mp C4+E4+G4:8 R:8 E4+G4+C5:8 R:8 | F4+A4+C5:8 R:8 A4+C5:8 R:8 | E4+G4+C5:4 D4+F4+B4:4 |
+brass     | mf C4+E4+G4:4. R:8 |
+keys      | mp R:8 E4+G4+C5:8 R:8 E4+G4+C5:8 | R:8 F4+A4+C5:8 R:8 F4+A4+C5:8 |
+keys      | R:8 E4+G4+C5:8 R:8 D4+F4+B4:8 | E4+G4+C5:4. R:8 |
+bass      | mf C3:8 R:8 G2:8 R:8 | F2:8 R:8 C3:8 R:8 | G2:8 R:8 G2:8 B2:8 | C3:4. R:8 |
+drums     | mf k+c:8 h:8 s+h:8 h:8 | k+h:8 h:8 s+h:8 h:8 | k+h:8 s:8 s:16 s:16 t:8 | k+c:4 R:4 |
+fireworks | mp R:2 | R:4 r:4 | b:4 R:4 | mf r+b:4 R:4 |
+
+# Solo snare fades out quietly.
+section outro
+drums     | mf > s:16*4 s:8 s:8 | p s:8 pp s:8 R:4 |

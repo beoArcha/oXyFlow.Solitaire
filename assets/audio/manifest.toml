@@ -9,12 +9,28 @@ file = "music/default.mid"
 sha512 = "da170d5900659dfa46af50406e815d89fe9116322b4f152f77d34c023abfa033ed5c67f0e9b0e643f17f008caaab2135777a67607f838f631dd374b91a95cd1e"
 
 [[sound]]
+id = "jazz_1"
+kind = "music"
+title = "Blue Tableau"
+tags = ["in-game", "jazz"]
+file = "music/jazz_1.mid"
+sha512 = "edd057f1c20bfb042e2fcc5246915446853018a208ed8d43b9946b77bbda82c9e84b3891792aa0cebfd9ba49edd87e55a71376bea4b0d7ec036c0252e85356c9"
+
+[[sound]]
 id = "retro"
 kind = "music"
 title = "Retro loop"
-tags = ["in-game", "retro"]
+tags = ["in-game", "electro"]
 file = "music/retro.mid"
 sha512 = "68facd1e41b6894ae1c85d90707ab35396fa67ef2c12876b0bed768ec57aa05154ce018ed596cba9f37773b9265289cc99fa79391c17529c3c6dd92a91776721"
+
+[[sound]]
+id = "drum_roll_1"
+kind = "win"
+title = "Full Table"
+tags = ["drums"]
+file = "win/drum_roll_1.mid"
+sha512 = "b14292014620f255ea7175333ec50c3508496f509931b86b039328c42f6af31a74230ba4d160ef2c69447758834473e511c7ca82fe452013c9622a9153f262c1"
 
 [[sound]]
 id = "fireworks_1"
