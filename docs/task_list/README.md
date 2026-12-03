@@ -22,7 +22,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver (with its review), hint and interface cards moved from phase 6 | in progress (now) | 60 | 25 |
 | 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper, installers, code review | planned | 0 | 25 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 21 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 31 |
 
 ## Roles
 
@@ -96,8 +96,9 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    P6-11 → O-115 → O-119; P6-10. Sound (phase-7.md, "Order of work"): done, except O-144; Settings and quick options (phase-7.md, the section of that name): done, except O-144; code quality: done, except O-137 after the solver cards; test review: P7-54, alone, because it measures time; interface inventory: O-153, then O-154; O-155 at any point.
 8. Phase 8 (0.8): P7-02 and P7-03 (Small) with the micro cards M-30…M-33 alongside; P8-04 (Small) → P8-05 (Medium, after its DRAFT is
    final); the layout linter P8-06 (Medium) → P8-07 (Small), and the MCP wrapper P8-08 (Medium). The second music set P8-09 to P8-12 and the Settings cards O-148 and O-152 run alongside. Release files and installers: P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, then P7-02. Tests: P8-22 before P8-14. Code review last: P8-13 → P8-14 → P8-15 → P8-16 → P8-17. **Milestone: 0.8.**
-9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-03 (Small) and P9-04 (Medium) → U-03 (User) →
-   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 alongside → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
+9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-04 (Medium) →
+   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 alongside →
+   seven languages (T-62): P9-16 and P9-17 at any point before, then P9-18 to P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
 
 Micro tasks run alongside; `micro.md` lists what each one waits for. Fifteen of them need only P0-01.
@@ -483,9 +484,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-01 | UI/UX test plan | Medium | P8-04, P8-05, P7-03 | TODO |
 | P7-01 | E2E harness and core scenarios | Small | P3-09, P4-02 | TODO |
 | P9-02 | Keyboard and mouse journeys per screen and per game | Medium | P9-01, P7-01 | TODO |
-| P9-03 | Locale fit at the minimum size, all nine languages | Small | P9-01, O-57 | TODO |
+| P9-03 | Locale fit at the minimum size, all sixteen languages | Small | P9-01, O-57, P9-18 to P9-24 | TODO |
 | P9-04 | Accessibility audit | Medium | P9-01, P3-34, P3-35 | TODO |
-| U-03 | Terminal matrix | User | P7-01 | TODO |
+| U-03 | Terminal matrix | User | P7-01, P9-03 | TODO |
 | P9-05 | Card style: Portuguese suits (Unicode) | Small | P8-04 | TODO |
 | P9-06 | Game: La Belle Lucie | Medium | P8-05 | DRAFT |
 | P9-07 | New themes | Small | P3-36 | DRAFT |
@@ -497,6 +498,16 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-13 | Pop piece 4 | Medium | P8-09 to P8-12, P9-09 | TODO |
 | P9-14 | Electro piece 4 | Medium | P8-09 to P8-12, P9-10 | TODO |
 | P9-15 | Calm piece 4 | Medium | P8-09 to P8-12, P9-11 | TODO |
+| P9-16 | Text width: characters that take two cells | Medium | — | TODO |
+| P9-17 | Seven new languages: the list, plural rules and flags | Small | — | TODO |
+| P9-18 | Translation: Czech (`cs-CZ`) | Small | P9-17, P9-05 to P9-07 | TODO |
+| P9-19 | Translation: Swedish (`sv-SE`) | Small | P9-17, P9-05 to P9-07 | TODO |
+| P9-20 | Translation: Turkish (`tr-TR`) | Small | P9-17, P9-05 to P9-07 | TODO |
+| P9-21 | Translation: Indonesian (`id-ID`) | Small | P9-17, P9-05 to P9-07 | TODO |
+| P9-22 | Translation: Romanian (`ro-RO`) | Small | P9-17, P9-05 to P9-07 | TODO |
+| P9-23 | Translation: Simplified Chinese (`zh-CN`) | Small | P9-16, P9-17, P9-05 to P9-07 | TODO |
+| P9-24 | Translation: Japanese (`ja-JP`) | Small | P9-16, P9-17, P9-05 to P9-07 | TODO |
+| P9-25 | Player site in the seven new languages | Medium | P8-25, P9-18 to P9-24 | TODO |
 | P8-01 | Fixes and visual polish | Medium | U-03 | TODO |
 | P8-02 | Final review | Medium | P8-01 | TODO |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |
