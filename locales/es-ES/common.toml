@@ -93,5 +93,5 @@ resume = "No se pudo restaurar la partida guardada."
 [celebration]
 drum_roll_1 = "Redoble de tambor"
 drum_roll_2 = "Gran golpe de platillo"
-trumpets_1 = "Fanfarria brillante"
-trumpets_2 = "Toque de trompetas"
+trumpets_1 = "Toque de trompetas"
+trumpets_2 = "Fanfarria brillante"

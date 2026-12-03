@@ -114,7 +114,7 @@ fn kings_in_order_opening_at_100_by_30() {
 ║                     │\▲/│ │\▲/│                                ║
 ║                     │ ♠ │ │ ♥ │                                ║
 ║                     └───┘ └───┘                                ║
-║                         Bright fanfare                         ║
+║                      Royal trumpet salute                      ║
 ║                           Time: 1:15                           ║
 ║                            Moves: 0                            ║
 ║                 Best time for Klondike, Draw 1!                ║
@@ -143,7 +143,7 @@ fn royal_finish_opening_at_100_by_30() {
 ║                  ○  /▬       ○  /▬          │                  ║
 ║               ~▄▄█▄▄/     ~▄▄█▄▄/           │                  ║
 ║                /   \        \ /             │                  ║
-║                      Royal trumpet salute                      ║
+║                         Bright fanfare                         ║
 ║                           Time: 1:15                           ║
 ║                            Moves: 0                            ║
 ║                 Best time for Klondike, Draw 1!                ║
@@ -172,7 +172,7 @@ fn opening_in_low_vision_mode() {
 ║                     │\▲/│ │\▲/│                                ║
 ║                     │ ♠ │ │ ♥ │                                ║
 ║                     └───┘ └───┘                                ║
-║                         Bright fanfare                         ║
+║                      Royal trumpet salute                      ║
 ║                           Time: 1:15                           ║
 ║                            Moves: 0                            ║
 ║                 Best time for Klondike, Draw 1!                ║
