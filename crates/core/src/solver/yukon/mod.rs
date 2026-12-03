@@ -124,6 +124,7 @@ impl Position {
 
 impl Model for Position {
     type Step = Step;
+    type Key = u128;
 
     fn is_won(&self) -> bool {
         Position::is_won(self)

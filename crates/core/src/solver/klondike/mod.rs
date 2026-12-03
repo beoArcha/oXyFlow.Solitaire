@@ -155,6 +155,7 @@ impl Position {
 
 impl Model for Position {
     type Step = Step;
+    type Key = u128;
 
     const STEP_PENALTY: u32 = heuristic::PER_STEP_TAKEN;
 

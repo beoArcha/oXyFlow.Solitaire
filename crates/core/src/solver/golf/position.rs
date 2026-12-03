@@ -5,9 +5,18 @@
 use crate::games::golf::{COLUMN_CARDS, COLUMNS, ranks_adjacent};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::{self, NONE, cards_of, rank};
-use crate::solver::hash::PositionHash;
 
-const STOCK_CAPACITY: usize = 24;
+pub(super) const STOCK_CAPACITY: usize = 24;
+/// Empty waste sentinel (`0..=12` are Ace..King).
+pub(super) const NO_WASTE: u8 = face::RANKS;
+/// Column height `0..=COLUMN_CARDS` (`5 < 8`).
+pub(super) const HEIGHT_BITS: u32 = 3;
+/// Stock count `0..=STOCK_CAPACITY` (`24 < 32`).
+pub(super) const STOCK_BITS: u32 = 5;
+/// Waste rank `0..=12` or `NO_WASTE` (`13 < 16`).
+pub(super) const WASTE_BITS: u32 = 4;
+#[cfg(test)]
+pub(super) const KEY_BITS: u32 = COLUMNS as u32 * HEIGHT_BITS + STOCK_BITS + WASTE_BITS;
 
 #[derive(Clone)]
 pub(in crate::solver) struct Position {
@@ -32,7 +41,7 @@ impl Position {
             heights: [0; COLUMNS],
             stock: [NONE; STOCK_CAPACITY],
             stock_len: 0,
-            waste: ranks_of(piles, PileRef::Waste).last().unwrap_or(NONE),
+            waste: ranks_of(piles, PileRef::Waste).last().unwrap_or(NO_WASTE),
         };
         for column in 0..COLUMNS {
             let pile = PileRef::Tableau(u8::try_from(column).ok()?);
@@ -73,7 +82,7 @@ impl Position {
 
     pub(super) fn can_play(&self, column: usize) -> bool {
         self.top(column)
-            .is_some_and(|top| self.waste != NONE && ranks_adjacent(top, self.waste))
+            .is_some_and(|top| self.waste != NO_WASTE && ranks_adjacent(top, self.waste))
     }
 
     pub(super) fn height(&self, column: usize) -> usize {
@@ -104,14 +113,14 @@ impl Position {
         self.heights.iter().all(|&height| height == 0)
     }
 
-    pub(super) fn key(&self) -> u128 {
-        let heights = self
-            .heights
-            .iter()
-            .fold(0u64, |packed, &height| (packed << 3) | height as u64);
-        let mut hash = PositionHash::new();
-        hash.feed(heights);
-        hash.feed(((self.stock_len as u64) << 8) | u64::from(self.waste));
-        hash.key()
+    /// Columns and the stock only lose cards from their fixed root order without recycling, and
+    /// only the waste top's rank governs future plays, so these fields are the whole position.
+    pub(super) fn key(&self) -> u64 {
+        let mut packed = 0u64;
+        for &height in &self.heights {
+            packed = (packed << HEIGHT_BITS) | (height as u64);
+        }
+        packed = (packed << STOCK_BITS) | (self.stock_len as u64);
+        (packed << WASTE_BITS) | u64::from(self.waste)
     }
 }
