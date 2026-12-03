@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn electro_switch_controls_the_retro_loop() {
+fn electro_switch_controls_the_electro_piece() {
     let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
 
     let mut only_electro = AudioOptions {
@@ -15,7 +15,7 @@ fn electro_switch_controls_the_retro_loop() {
     only_electro.music.enabled = true;
     let mut electro_eng = configured_engine(&lib, "default", only_electro, 1);
     electro_eng.apply(Command::Scene(lib.tag("in-game")));
-    assert_eq!(electro_eng.current_music(), Some("retro"));
+    assert_eq!(electro_eng.current_music(), Some("electro_1"));
 
     let mut only_calm = only_electro;
     only_calm.genres = MusicGenres {
@@ -24,7 +24,7 @@ fn electro_switch_controls_the_retro_loop() {
     };
     let mut calm_eng = configured_engine(&lib, "default", only_calm, 1);
     calm_eng.apply(Command::Scene(lib.tag("in-game")));
-    assert_eq!(calm_eng.current_music(), Some("default"));
+    assert_eq!(calm_eng.current_music(), Some("calm_1"));
 }
 
 #[cfg(feature = "audio")]
@@ -74,7 +74,7 @@ mod runner_scene_tests {
     }
 
     const DEFAULT_TOML: &str = include_str!("../../../assets/audio/default/style.toml");
-    const DEFAULT_MID: &[u8] = include_bytes!("../../../assets/audio/music/default.mid");
+    const CALM_MID: &[u8] = include_bytes!("../../../assets/audio/music/calm_1.mid");
     const STYLES: [StyleAsset<'static>; 1] = [StyleAsset {
         id: "default",
         toml: DEFAULT_TOML,
@@ -84,11 +84,11 @@ mod runner_scene_tests {
     fn without_main_menu_piece_everywhere_plays_in_game_uninterrupted_between_menu_and_board() {
         const NO_MENU_MANIFEST: &str = concat!(
             "version = 1\n",
-            "[[sound]]\nid = \"game_1\"\nkind = \"music\"\ntitle = \"G\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/default.mid\"\n",
+            "[[sound]]\nid = \"game_1\"\nkind = \"music\"\ntitle = \"G\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/calm_1.mid\"\n",
         );
         const FILES: [FileAsset<'static>; 1] = [FileAsset {
-            path: "music/default.mid",
-            bytes: DEFAULT_MID,
+            path: "music/calm_1.mid",
+            bytes: CALM_MID,
         }];
         const ASSETS: Assets<'static> = Assets {
             manifest: NO_MENU_MANIFEST,
@@ -133,18 +133,18 @@ mod runner_scene_tests {
     fn with_main_menu_piece_outside_board_uses_main_menu_tag_and_board_uses_in_game() {
         const MENU_MANIFEST: &str = concat!(
             "version = 1\n",
-            "[[sound]]\nid = \"game_1\"\nkind = \"music\"\ntitle = \"G\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/default.mid\"\n",
-            "[[sound]]\nid = \"menu_1\"\nkind = \"music\"\ntitle = \"M\"\ntags = [\"main-menu\"]\nfile = \"music/retro.mid\"\n",
+            "[[sound]]\nid = \"game_1\"\nkind = \"music\"\ntitle = \"G\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/calm_1.mid\"\n",
+            "[[sound]]\nid = \"menu_1\"\nkind = \"music\"\ntitle = \"M\"\ntags = [\"main-menu\"]\nfile = \"music/menu_1.mid\"\n",
         );
-        const RETRO_MID: &[u8] = include_bytes!("../../../assets/audio/music/retro.mid");
+        const MENU_MID: &[u8] = include_bytes!("../../../assets/audio/music/menu_1.mid");
         const FILES: [FileAsset<'static>; 2] = [
             FileAsset {
-                path: "music/default.mid",
-                bytes: DEFAULT_MID,
+                path: "music/calm_1.mid",
+                bytes: CALM_MID,
             },
             FileAsset {
-                path: "music/retro.mid",
-                bytes: RETRO_MID,
+                path: "music/menu_1.mid",
+                bytes: MENU_MID,
             },
         ];
         const ASSETS: Assets<'static> = Assets {

@@ -9,14 +9,6 @@ file = "music/calm_1.mid"
 sha512 = "101b5fd0c95b393942d3a8b48506c6fc7be0b9f3429bc807a9c5f7a5ff1fc1827704154d56c6a11063e7a1e94814dca7f9cfae0d8c13c41c97850636b64ff56b"
 
 [[sound]]
-id = "default"
-kind = "music"
-title = "Calm loop"
-tags = ["in-game", "calm"]
-file = "music/default.mid"
-sha512 = "da170d5900659dfa46af50406e815d89fe9116322b4f152f77d34c023abfa033ed5c67f0e9b0e643f17f008caaab2135777a67607f838f631dd374b91a95cd1e"
-
-[[sound]]
 id = "electro_1"
 kind = "music"
 title = "Stock Pulse"
@@ -49,14 +41,6 @@ file = "music/pop_1.mid"
 sha512 = "893364e19afaf922c783a2db210f94bf4491bf8c94d216da41b540c7ae1b184996e969f12e9ebcca6a25c6aa940344d7c0c47da7f430a9dce53808d43998687e"
 
 [[sound]]
-id = "retro"
-kind = "music"
-title = "Retro loop"
-tags = ["in-game", "electro"]
-file = "music/retro.mid"
-sha512 = "68facd1e41b6894ae1c85d90707ab35396fa67ef2c12876b0bed768ec57aa05154ce018ed596cba9f37773b9265289cc99fa79391c17529c3c6dd92a91776721"
-
-[[sound]]
 id = "drum_roll_1"
 kind = "win"
 title = "Full Table"
@@ -71,14 +55,6 @@ title = "Last Card Home"
 tags = ["drums"]
 file = "win/drum_roll_2.mid"
 sha512 = "13578f96abb2a8b5754736d2925ce74dfe61bd7d53812ba811a41976cd0999e57ea2c30bf9fd7d1a617caab535f8a8590532f79100d0d5103393ace9d5ce71aa"
-
-[[sound]]
-id = "fireworks_1"
-kind = "win"
-title = "Fireworks 1"
-tags = ["drums"]
-file = "win/fireworks_1.mid"
-sha512 = "e3321fdb06f6fa0174927d55ef180450e4f3430bcaa23ccf1e5d16ecf49ac424283daaaa798502d481f41d671eed53a352669068018b7ef2b0f635f1f5efad70"
 
 [[sound]]
 id = "trumpets_1"

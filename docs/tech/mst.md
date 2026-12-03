@@ -172,7 +172,6 @@ assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4
 - **Section suffix rule (`music`):** `verse` or `verse_<n>` (`n >= 1`, no leading zeros) counts as `verse`, and `chorus` or `chorus_<n>` (`n >= 1`, no leading zeros) counts as `chorus`, both in `order` and when checking `chorus` and `verse` bars; `intro` and `outro` match literally.
 - **At least 4 parts sounding:** counts distinct `Role`s (excluding `fireworks`) that have at least one note overlapping the bar's tick range `[bar_start, bar_end)`, including notes held (tied) from an earlier bar. Multiple parts of the same role (such as `lead` and `lead_2`) count as one role; `drums` counts as one instrument; `fireworks` counts as none.
 - **`win` solo and fireworks:** `intro` and `outro` may contain only parts of the solo role matching the tag (`drums` → `drums`, `trumpets` → `brass`), never `fireworks` or other roles, and each must have at least one sounding note of that role; `main_1` and `main_2` must each include a sounding `fireworks` part.
-- **`LEGACY` exemption:** `oxysol-mst` knows no file names, so any `LEGACY` list (such as exempting the two legacy loops and the placeholder until P7-51) belongs to the caller (for example `cargo xtask mst`). The list in `xtask/src/mst` holds exactly `assets/audio/music/default.mst`, `assets/audio/music/retro.mst` and `assets/audio/win/fireworks_1.mst`; those three are formatted and compiled but skip the checker rules, and every other sheet is checked in full.
 
 ### Tags
 
