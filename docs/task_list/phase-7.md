@@ -601,10 +601,9 @@ mock-ups, the row states and the place of every setting is in `docs/tech/setting
 
 Order of work:
 
-1. Done: O-143, O-145, O-146 and O-151. Next O-147; the cards that share `screens/settings/**` run one at a time.
+1. Done: O-143, O-145, O-146, O-147, O-149 and O-151. The cards that share `screens/settings/**` run one at a time.
 2. O-150, then O-117, O-119 and P6-10, one after another: they share the quick options window.
-3. O-149 after O-147.
-4. P7-44, then O-144 and P7-21.
+3. P7-44, then O-144 and P7-21.
 
 Sound and the general settings are in this phase; O-148 (layout faults) and O-152 (two windows) are in phase 8 (owner,
 2026-12-02).
@@ -740,11 +739,10 @@ P7-34.
 Order of work, at most three cards at once:
 
 1. Done: P7-14 to P7-18 and P7-20.
-2. Done: P7-35 to P7-41 and P7-52. Next P7-42.
-3. P7-42, then P7-43 and P7-45.
-4. P7-44 (after O-147, see "Settings and quick options"), and the pilots P7-25 and P7-47. **Stop: the owner listens.**
-5. O-144, and the other seven pieces, alongside P7-21 and then P7-19 (they share app files).
-6. P7-23 → P7-24, and P7-51 after all nine pieces.
+2. Done: P7-35 to P7-43, P7-45 and P7-52.
+3. Next: P7-44, and the pilots P7-25 and P7-47. **Stop: the owner listens.**
+4. O-144, and the other seven pieces, alongside P7-21 and then P7-19 (they share app files).
+5. P7-23 → P7-24, and P7-51 after all nine pieces.
 
 ### P7-14 — Audio channels: master plus music, game, win and menu effects
 
@@ -1003,8 +1001,8 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-35, P7-42
-- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/audio/**`, `build.rs`, `src/audio/**`, `src/main.rs`, `tests/integration/audio.rs`, `tests/architecture/main.rs`, `assets/audio/music.toml`, `assets/audio/default/style.toml`, `assets/audio/retro/style.toml`, `docs/tech/architecture.md`
-- **Scope:** `Player` with the command queue, reopening from P7-35, and `build.rs` embedding what the manifest lists. The old mixer, bank, catalog and `[cues]` go. Check the sleep suspicion; if confirmed, pause the stream after 5 idle seconds. Reopening the device must not block the interface thread; check repeated reopening without a device on Linux.
+- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/audio/**`, `build.rs`, `src/audio/**`, `src/main.rs`, `tests/integration/audio.rs`, `tests/architecture/main.rs`, `assets/audio/music.toml`, `assets/audio/default/style.toml`, `assets/audio/retro/style.toml`, `assets/audio/README.md`, `xtask/src/affected.rs`, `xtask/src/check.rs`, `AGENTS.md`, `docs/tech/architecture.md`, `docs/tech/workflow.md`
+- **Scope:** `Player` with the command queue, reopening from P7-35, and `build.rs` embedding what the manifest lists. The old mixer, bank, catalog and `[cues]` go. Check the sleep suspicion; if confirmed, pause the stream after 60 idle seconds (5 in the first version of this card; a Bluetooth or HDMI output may wake slowly and cut the start of a cue). Reopening the device must not block the interface thread; check repeated reopening without a device on Linux.
 - **Acceptance:** every `SoundCue` resolves in every style; builds without `audio` still say `NotBuilt`; no mutex in the callback.
 
 ### P7-44 — Sound settings: four genres, four celebrations, menu music
@@ -1021,7 +1019,7 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-42
-- **Files:** `xtask/Cargo.toml`, `Cargo.lock`, `xtask/src/main.rs`, `xtask/src/mst/**`, `assets/audio/README.md`, `docs/tech/mst.md`, `docs/tech/workflow.md`
+- **Files:** `xtask/Cargo.toml`, `Cargo.lock`, `xtask/src/main.rs`, `xtask/src/affected.rs`, `xtask/src/mst/**`, `assets/audio/README.md`, `AGENTS.md`, `docs/tech/architecture.md`, `docs/tech/mst.md`, `docs/tech/workflow.md`
 - **Scope:** `mst render <file> [--style <id>]` writes a WAV under `target/audio/` and prints length, voices, peak and loudness per section. Tests render every piece in every style. The guide covers write, fmt, check, build, render.
 - **Acceptance:** tests require at most 32 voices, peak before the limiter at most 1.0, at most 4 dB between styles, and silence at the end.
 
@@ -1524,6 +1522,43 @@ Order of work:
 - **Acceptance:**
   - `cargo xtask check --quick` passes; core unit-test and integration-test counts unchanged; the listed deal and flow
     clone pairs are removed; 0 lint warnings.
+
+## Test review (2026-12-03)
+
+Owner request 2026-12-03, decision T-58. This phase only reviews and measures; no test and no code changes. Phase 8 changes
+the architecture, e2e and integration tests (P8-22). What happens to the unit tests is decided after P7-54.
+
+State on 2026-12-03, counted by `#[test]`: 16 architecture tests, 6 e2e tests and 48 integration tests in `tests/`, of about
+2,760 in the repository. About 1,690 are in `crates/tui` (845 in `screens/`, 311 in `widgets/`, 174 in `app/`) and about 500
+in `crates/core`.
+
+### P7-53 — Test review: architecture, e2e and integration tests
+
+- **Owner:** Medium (analysis only, no cargo)
+- **Priority:** P2. Owner request 2026-12-03.
+- **Depends on:** P7-43
+- **Files:** `docs/tech/test-review.md` (new)
+- **Scope:** every test in `tests/architecture`, `tests/e2e`, `tests/integration` and `crates/core/tests`.
+  - For each test: what fault it catches, and one verdict: keep, improve, merge, move to another level, or remove. "Remove" names the test that catches the same fault.
+  - What is missing: the boundaries in `AGENTS.md` and `architecture.md` that no architecture test holds; the paths from the start of the program to a saved and resumed game that no e2e or integration test covers; the migrations and errors of the storage.
+  - Tests that can fail by chance: real time, threads, order, shared files, the machine.
+  - The E2E harness P7-01 stays in phase 9. The review says which gaps wait for it and which do not.
+  - Rules for the later review of the unit tests: when a test is kept, merged or removed.
+- **Acceptance:** every test has a verdict with a reason; every gap names a fault a player or a developer would meet; the proposed changes are ordered by value and are ready to become the scope of P8-22.
+
+### P7-54 — Test review: where the time of the unit tests goes
+
+- **Owner:** Medium (the only card that runs cargo at that time, or the measurements are worthless)
+- **Priority:** P2. Owner request 2026-12-03.
+- **Depends on:** P7-53
+- **Files:** `docs/tech/test-review.md`
+- **Scope:**
+  - Split the time of `cargo xtask check --quick` and of `check --pr` in CI: compiling, linking, running. Do the same for each package and each test binary. Compare a first build with a build after a small change in `core`, `tui` and `audio`.
+  - The time of the single tests: the slowest 50, and the sum per module. Measure in the dev profile that `check` uses, three runs, with the machine, the number of threads and the spread.
+  - Why the slow ones are slow: repeated renders, every locale times every theme times every size, solver searches, synthesis, waiting, files. Say which of them test different things and which repeat the same one.
+  - The e2e, architecture and integration tests get their times in the table of P7-53.
+  - Proposals with the expected gain in seconds and what is lost: fewer combinations, a shared fixture, another profile, fewer test binaries, tests that run only in CI.
+- **Acceptance:** every number comes from a command that is named; the proposals are ordered by seconds saved; none removes the only test of a fault; the report says how much can be gained without removing any test.
 
 ## Done before the 2026-11 replan
 

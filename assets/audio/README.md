@@ -1,12 +1,13 @@
 # Audio and Sound Styles
 
 Audio in oXySol is organized into sound styles under `assets/audio/<style>/`. Each style folder contains:
-- `style.toml`: style metadata, sound cue mappings, and one timbre for every role and hit.
+- `style.toml`: style metadata and one timbre for every role and hit.
 - `*.mst`: text music sheets, the source of every sound.
 - `*.mid`: Standard MIDI Files compiled from the sheets and committed next to them.
 
-The shared folders `assets/audio/music/` and `assets/audio/win/` hold music pieces and win celebrations; `build.rs`
-embeds them too and never treats them as sound styles. `assets/audio/manifest.toml` is generated.
+The shared folders `assets/audio/music/` and `assets/audio/win/` hold music pieces and win celebrations listed in
+`assets/audio/manifest.toml`; `build.rs` embeds only the files in `manifest.toml` and each style's `style.toml`, and
+never treats `music/` or `win/` as sound styles. `assets/audio/manifest.toml` is generated.
 
 ## Sheets
 
@@ -18,20 +19,17 @@ cargo xtask mst build
 
 `cargo xtask mst check` verifies the formatting, the rules, the compiled bytes, the SHA-512 hashes in
 `assets/audio/manifest.toml` and that no `.mid` is orphaned, without writing anything. `cargo xtask mst fmt`
-rewrites the sheets and `--check` only reports them. The grammar, the meaning of every item, the MIDI output and
-the formatter and checker rules are in [`docs/tech/mst.md`](../../docs/tech/mst.md).
+rewrites the sheets and `--check` only reports them. The grammar, the meaning of every item, the MIDI output,
+the formatter and checker rules, and the authoring guide (`mst render` and balance checks) are in
+[`docs/tech/mst.md`](../../docs/tech/mst.md).
 
 ## `style.toml` Schema
 
-`style.toml` is parsed by `src/audio/style.rs`. Unknown top-level keys (for example `name`) are ignored; unknown
-keys inside `[role.<name>]`, `[hit.<name>]` and a role or hit name are errors. File names are relative to the
-style folder.
+`style.toml` is parsed by `crates/audio/src/style.rs`. Unknown top-level keys (for example `name`) are ignored;
+unknown keys inside `[role.<name>]` and `[hit.<name>]`, or an unknown role or hit name, are errors.
 
 ```toml
 name = "Default"
-
-[cues]
-card_pick = "card_pick.mid"
 
 [role.blip]
 waveform = "sine"
@@ -50,12 +48,13 @@ release = 0.04
 gain = 0.70
 ```
 
-### `[cues]`
+### Sound selection and fallback
 
-Maps a sound cue to a `.mid` file. A cue that is not listed is silent. The keys are:
-`card_pick`, `card_place`, `card_flip`, `stock_deal`, `illegal`, `undo`, `hint`, `menu_move`, `menu_select`.
-Any other key is an error. Win celebrations are not style cues: they play the files in `assets/audio/win/`, and a
-celebration whose own file does not exist yet plays `fireworks_1.mid`.
+Sound cues map to sound ids in `src/audio/mod.rs` and play through `oxysol-audio`, resolved per `id` and tag rules in
+`assets/audio/manifest.toml`. The effects of every style load at the start and the selected style folder decides which
+ones play; win celebrations play the shared files in
+`assets/audio/win/`, and a celebration whose own file does not exist yet in `manifest.toml` falls back to `fireworks_1`
+in `src/audio/mod.rs`.
 
 ### `[role.<name>]`
 

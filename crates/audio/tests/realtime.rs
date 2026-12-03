@@ -2,20 +2,23 @@
 
 #[path = "support/counting_alloc.rs"]
 mod counting_alloc;
+#[cfg(feature = "device")]
+#[path = "realtime/player.rs"]
+mod player;
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use counting_alloc::{CountingAllocator, measure};
 use oxysol_audio::{
-    Assets, BLOCK_FRAMES, Command, Engine, FileAsset, Library, LibraryError, Rule, Settings,
-    StyleAsset,
+    Assets, Command, Engine, FileAsset, Library, LibraryError, Rule, Settings, StyleAsset,
 };
 use oxysol_music::{Hit, Role};
 
 #[global_allocator]
 static GLOBAL: CountingAllocator = CountingAllocator;
 
+const BLOCK_FRAMES: usize = 512;
 const RATE: u32 = 44_100;
 const LEAD_PROGRAM: u8 = 73;
 const TICKS_PER_QUARTER: u16 = 480;
@@ -77,7 +80,7 @@ fn style_toml(waveform: &str) -> String {
     out
 }
 
-fn build_test_library() -> Result<Arc<Library>, LibraryError> {
+fn build_raw_test_library() -> Result<Library, LibraryError> {
     let default_toml = style_toml("sine");
     let retro_toml = style_toml("square");
     let jazz = note_midi(48, 240);
@@ -134,7 +137,10 @@ fn build_test_library() -> Result<Arc<Library>, LibraryError> {
         },
         RATE,
     )
-    .map(Arc::new)
+}
+
+fn build_test_library() -> Result<Arc<Library>, LibraryError> {
+    build_raw_test_library().map(Arc::new)
 }
 
 #[test]
@@ -187,6 +193,8 @@ fn apply_and_fill_do_not_allocate_or_free_across_transitions() {
     let mut block = [0.0f32; BLOCK_FRAMES];
 
     let (allocs, deallocs) = measure(|| {
+        let _ = engine.is_silent();
+        let _ = engine.playlist_state();
         engine.apply(Command::Configure(default_mix));
         engine.apply(Command::Scene(Some(in_game)));
         for _ in 0..80 {

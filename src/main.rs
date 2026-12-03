@@ -146,7 +146,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
         seeds: Box::new(seed::fresh),
         celebration_seed: seed::fresh(),
         start_seed: args.seed,
-        sound_styles: audio::bank::style_list(),
+        sound_styles: audio::style_list(),
         user_theme,
         solver: start_solver(Arc::clone(&native)),
         display: display_deps(args, native),

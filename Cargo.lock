@@ -1377,9 +1377,9 @@ name = "oxysol"
 version = "0.6.0"
 dependencies = [
  "arboard",
- "cpal",
  "directories",
  "midly",
+ "oxysol-audio",
  "oxysol-core",
  "oxysol-music",
  "oxysol-tui",
@@ -1399,10 +1399,12 @@ dependencies = [
 name = "oxysol-audio"
 version = "0.6.0"
 dependencies = [
+ "cpal",
  "oxysol-music",
  "serde",
  "thiserror 2.0.21",
  "toml",
+ "tracing",
 ]
 
 [[package]]
@@ -3038,8 +3040,10 @@ name = "xtask"
 version = "0.6.0"
 dependencies = [
  "midly",
+ "oxysol-audio",
  "oxysol-core",
  "oxysol-mst",
+ "oxysol-music",
  "oxysol-tui",
  "proc-macro2",
  "ra-ap-rustc_lexer",

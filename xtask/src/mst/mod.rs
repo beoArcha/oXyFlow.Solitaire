@@ -5,19 +5,27 @@ pub mod error;
 mod fmt;
 mod manifest;
 mod pipeline;
+mod render;
 mod scan;
 #[cfg(test)]
 mod tests;
+mod wav;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub use error::{Diagnostic, MstError};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
-    Fmt { check: bool },
+    Fmt {
+        check: bool,
+    },
     Build,
     Check,
+    Render {
+        file: PathBuf,
+        style: Option<String>,
+    },
 }
 
 pub fn parse_command(flags: &[String]) -> Option<Command> {
@@ -26,6 +34,32 @@ pub fn parse_command(flags: &[String]) -> Option<Command> {
         [sub, flag] if sub == "fmt" && flag == "--check" => Some(Command::Fmt { check: true }),
         [sub] if sub == "build" => Some(Command::Build),
         [sub] if sub == "check" => Some(Command::Check),
+        [sub, file] if sub == "render" && !file.starts_with("--") => Some(Command::Render {
+            file: PathBuf::from(file),
+            style: None,
+        }),
+        [sub, file, flag, style]
+            if sub == "render"
+                && flag == "--style"
+                && !file.starts_with("--")
+                && !style.starts_with("--") =>
+        {
+            Some(Command::Render {
+                file: PathBuf::from(file),
+                style: Some(style.clone()),
+            })
+        }
+        [sub, flag, style, file]
+            if sub == "render"
+                && flag == "--style"
+                && !style.starts_with("--")
+                && !file.starts_with("--") =>
+        {
+            Some(Command::Render {
+                file: PathBuf::from(file),
+                style: Some(style.clone()),
+            })
+        }
         _ => None,
     }
 }
@@ -35,6 +69,7 @@ pub fn run(root: &Path, command: Command) -> Result<(), MstError> {
         Command::Fmt { check } => run_fmt(root, check),
         Command::Build => run_build(root),
         Command::Check => check(root),
+        Command::Render { file, style } => run_render(root, &file, style.as_deref()),
     }
 }
 
@@ -94,4 +129,10 @@ fn print_diagnostics(diagnostics: &[Diagnostic]) {
     for diag in diagnostics {
         eprintln!("{diag}");
     }
+}
+
+fn run_render(root: &Path, file: &Path, style: Option<&str>) -> Result<(), MstError> {
+    let report = render::render_at(root, file, style, true)?;
+    render::print_report(root, &report);
+    Ok(())
 }

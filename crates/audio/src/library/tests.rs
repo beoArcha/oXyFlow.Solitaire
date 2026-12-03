@@ -54,11 +54,14 @@ fn loads_valid_bundle_with_styles_and_automatic_kind_tags() {
     }
     assert!(lib.tag("unknown-tag").is_none());
     assert!(lib.sound("card_pick").is_some());
+    assert!(lib.resolves("card_pick", "default"));
+    assert!(!lib.resolves("menu_select", "retro"));
+    assert!(lib.resolves("jazz_1", "retro"));
 }
 
 #[test]
 fn missing_or_blank_style_name_falls_back_to_id() {
-    let unnamed = kit_toml(None, "", false);
+    let unnamed = kit_toml(None, "");
     let styles = [StyleAsset {
         id: "custom",
         toml: &unnamed,

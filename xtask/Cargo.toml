@@ -13,8 +13,10 @@ art = ["dep:oxysol-core", "dep:oxysol-tui", "dep:ratatui", "dep:resvg"]
 
 [dependencies]
 midly.workspace = true
+oxysol-audio = { workspace = true, default-features = false }
 oxysol-core = { workspace = true, optional = true }
 oxysol-mst.workspace = true
+oxysol-music.workspace = true
 oxysol-tui = { workspace = true, optional = true }
 proc-macro2.workspace = true
 ratatui = { workspace = true, optional = true }
