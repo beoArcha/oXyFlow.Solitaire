@@ -11,7 +11,7 @@ use crate::solver::hash::{PositionHash, column_hash, feed_unordered};
 
 pub(super) const COLUMNS: usize = 7;
 pub(super) const SUITS: usize = 4;
-const DECK: u8 = 52;
+pub(super) const DECK: u8 = 52;
 const COLUMN_CAPACITY: usize = 52;
 const TALON_CAPACITY: usize = 24;
 
@@ -21,6 +21,15 @@ fn card_of(face: Face) -> Option<Card> {
         suit: *Suit::ALL.get(usize::from(suit(face)))?,
         rank: *Rank::ALL.get(usize::from(rank(face)))?,
     })
+}
+
+/// The cards one rank away from `card`, the only ones a building rule can put next to it.
+fn neighbours(card: Face) -> impl Iterator<Item = Face> {
+    [rank(card).checked_sub(1), Some(rank(card) + 1)]
+        .into_iter()
+        .flatten()
+        .filter(|&near| near < RANKS)
+        .flat_map(|near| (0..4u8).map(move |suit| suit * RANKS + near))
 }
 
 /// The stock (top last) and the waste (top last). The stock is drawn once, one card at a time.
@@ -156,16 +165,21 @@ impl Position {
         self.found[usize::from(suit(card))] > rank(card)
     }
 
-    /// A card may go to its foundation for good when every card that could still be built onto
-    /// it is home already (the T-29 rule of Klondike, read through the building rule).
+    /// Whether every card that could be built onto `base` is home, not counting `except`.
+    fn hosts_nothing(&self, base: Face, except: Face) -> bool {
+        neighbours(base)
+            .all(|other| self.is_home(other) || other == except || !self.fits(base, other))
+    }
+
+    /// A card may go to its foundation for good when every card that could be built onto it is home
+    /// and would never have to come back: every card that could be built onto those is home too.
+    /// Being next on its foundation is not enough for the latter, as it is in Klondike (T-29): here
+    /// a card moves with any cards on top of it, so it may need a base before it can go home.
     pub(super) fn is_safe(&self, card: Face) -> bool {
-        let neighbours = [rank(card).checked_sub(1), Some(rank(card) + 1)];
-        neighbours
-            .into_iter()
-            .flatten()
-            .filter(|&near| near < RANKS)
-            .flat_map(|near| (0..4u8).map(move |s| s * RANKS + near))
-            .all(|other| self.is_home(other) || !self.fits(card, other))
+        self.hosts_nothing(card, card)
+            && neighbours(card)
+                .filter(|&near| self.fits(card, near))
+                .all(|near| self.hosts_nothing(near, card))
     }
 
     pub(super) fn foundation_accepts(&self, card: Face) -> bool {

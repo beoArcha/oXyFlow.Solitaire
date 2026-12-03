@@ -32,7 +32,7 @@ const WINNABLE: [(Variant, u64, u64); 21] = [
     (CLASSIC, 113, 180),
     (CLASSIC, 160, 413),
     (YUKON, 1, 44),
-    (YUKON, 7, 4251),
+    (YUKON, 7, 4254),
     (RUSSIAN, 18, 23),
     (ALASKA, 13, 94),
     (MOOSEHIDE, 4, 49),

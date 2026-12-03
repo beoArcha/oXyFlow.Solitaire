@@ -6,8 +6,6 @@
 
 #[cfg(test)]
 mod exhaustive;
-#[cfg(test)]
-mod naive;
 mod position;
 mod steps;
 #[cfg(test)]

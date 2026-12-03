@@ -1,5 +1,6 @@
 //! Checks of a solver model against the real engine along random playouts.
 
+use super::naive::{Naive, NaiveRules};
 use crate::game::{Game, Variant, deal};
 use crate::moves::Move;
 use crate::rng::SplitMix64;
@@ -66,5 +67,27 @@ pub(in crate::solver) fn check_steps<M: Model>(
                 history.len()
             );
         }
+    });
+}
+
+/// Along random playouts of `variant`: the naive search has exactly the moves of the engine.
+pub(in crate::solver) fn check_naive_rules(variant: Variant, rules: NaiveRules) {
+    walk(variant, |game, seed, history| {
+        let naive: HashSet<Naive> = Naive::from_piles(&game.piles())
+            .successors(rules)
+            .into_iter()
+            .collect();
+        let engine: HashSet<Naive> = game
+            .legal_moves()
+            .into_iter()
+            .map(|mv| {
+                let mut next = deal(variant, seed);
+                for &played in history.iter().chain(std::iter::once::<&Move>(&mv)) {
+                    next.apply(played).unwrap();
+                }
+                Naive::from_piles(&next.piles())
+            })
+            .collect();
+        assert!(naive == engine, "{variant:?} seed {seed}");
     });
 }

@@ -203,7 +203,8 @@ Rules of the `Game` contract:
 
   Every variant has a model. The Yukon family (P4-10f, decision T-41) is one model for all five rule
   sets, which reads the building rule from `games/yukon` (`BuildRule`, re-exported by the module): a
-  card goes home at once when every card the rule lets onto it is home, Australian Patience plays a
+  card goes home at once when every card the rule lets onto it is home, and every card the rule lets
+  onto those, Australian Patience plays a
   waste card together with the stock draws before it (one pass), and moves back from a foundation stay
   in the search for completeness. Golf (P5-04, decision T-45) is a depth-first model whose position is
   the column heights, the stock size and the rank of the waste top; no move is safe to make at once, so

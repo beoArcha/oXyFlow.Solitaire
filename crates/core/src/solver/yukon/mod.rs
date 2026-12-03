@@ -1,10 +1,12 @@
 //! The Yukon family for the solver: Yukon, Russian Solitaire, Alaska, Moosehide and Australian
 //! Patience. The solver knows the face-down cards and the stock order, so it solves the deal as
 //! dealt, as the Klondike solver does (T-29). Any face-up card moves with every card above it; a
-//! card goes to its foundation at once when no card that could still be built onto it is out
-//! (the building rule decides which cards those are). Australian Patience plays a waste card
+//! safe card (see `is_safe`) goes to its foundation at once; the building rule decides which cards
+//! those are. Australian Patience plays a waste card
 //! together with the stock draws that bring it to the waste top, and never redeals.
 
+#[cfg(test)]
+mod exhaustive;
 mod position;
 mod steps;
 #[cfg(test)]

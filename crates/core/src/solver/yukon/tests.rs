@@ -1,11 +1,13 @@
+use super::position::{DECK, SUITS};
 use super::*;
 use crate::game::{Variant, YukonRules};
 use crate::pile::PileSnapshot;
+use crate::solver::face::{KING, RANKS, rank, suit};
 use crate::solver::search::{Outcome, Strategy, run};
 use crate::solver::tests::{check_steps, no_finish, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
 
-const FAMILY: [YukonRules; 5] = [
+pub(super) const FAMILY: [YukonRules; 5] = [
     YukonRules::Classic,
     YukonRules::Russian,
     YukonRules::Alaska,
@@ -60,7 +62,7 @@ fn other_suits_home() -> Vec<PileSnapshot> {
 }
 
 /// Every card but the spades home; the ace lies under the two, and the three under a group whose
-/// bottom fits nowhere, so no card can ever move.
+/// bottom fits on no spade.
 fn buried_ace() -> Vec<PileSnapshot> {
     let mut piles = other_suits_home();
     piles.push(pile(PileRef::Tableau(0), "", "AS 2S"));
@@ -74,10 +76,19 @@ fn buried_ace() -> Vec<PileSnapshot> {
 
 #[test]
 fn a_position_with_no_way_out_is_exhausted() {
-    for rules in [YukonRules::Classic, YukonRules::Russian] {
+    for rules in [YukonRules::Russian, YukonRules::Australian] {
         let position = Position::from_piles(rules, &buried_ace()).unwrap();
         let searched = run(Strategy::DepthFirst, &position, 1_000, &no_finish);
         assert!(matches!(searched.outcome, Outcome::Exhausted), "{rules:?}");
+    }
+}
+
+#[test]
+fn kings_and_queens_back_from_their_foundations_free_the_buried_ace() {
+    for rules in [YukonRules::Classic, YukonRules::Moosehide] {
+        let position = Position::from_piles(rules, &buried_ace()).unwrap();
+        let searched = run(Strategy::DepthFirst, &position, 1_000, &no_finish);
+        assert!(matches!(searched.outcome, Outcome::Won(_)), "{rules:?}");
     }
 }
 
@@ -169,4 +180,42 @@ fn column_order_does_not_change_the_key() {
         pile(PileRef::Tableau(1), "", "5C"),
     ];
     assert_ne!(key(&a), key(&c));
+}
+
+/// The lowest foundations that make the next card of suit `own` safe. `None` when none do.
+fn lowest_safe_foundations(rules: YukonRules, own: usize, next: u8) -> Option<[u8; SUITS]> {
+    if rules == YukonRules::Alaska && next != KING {
+        return None;
+    }
+    let same_color = SUITS - 1 - own;
+    Some(std::array::from_fn(|suit| match rules {
+        _ if suit == own => next,
+        YukonRules::Classic if suit == same_color => next.saturating_sub(1),
+        YukonRules::Classic | YukonRules::Moosehide => next,
+        YukonRules::Russian | YukonRules::Australian | YukonRules::Alaska => 0,
+    }))
+}
+
+#[test]
+fn a_card_is_safe_exactly_when_the_other_foundations_are_high_enough() {
+    for rules in FAMILY {
+        let mut position = Position::from_piles(rules, &[]).unwrap();
+        for card in 0..DECK {
+            let own = usize::from(suit(card));
+            let Some(lowest) = lowest_safe_foundations(rules, own, rank(card)) else {
+                position.found = [RANKS; SUITS];
+                position.found[own] = rank(card);
+                assert!(!position.is_safe(card), "{rules:?} {card}");
+                continue;
+            };
+            position.found = lowest;
+            assert!(position.is_safe(card), "{rules:?} {card} {lowest:?}");
+            for other in (0..SUITS).filter(|&s| s != own && lowest[s] > 0) {
+                position.found = lowest;
+                position.found[other] -= 1;
+                let found = position.found;
+                assert!(!position.is_safe(card), "{rules:?} {card} {found:?}");
+            }
+        }
+    }
 }
