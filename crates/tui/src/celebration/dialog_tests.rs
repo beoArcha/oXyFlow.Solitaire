@@ -7,7 +7,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
 use super::fireworks::FIREWORKS;
-use super::{CelebrationFrame, CelebrationId, FRAME_STEP};
+use super::{CelebrationFrame, CelebrationId, FRAME_STEP, spec};
 use crate::app::Modal;
 use crate::audio::AudioStatus;
 use crate::glyphs::Glyphs;
@@ -66,6 +66,7 @@ pub(super) fn low_vision() -> Settings {
 }
 
 pub(super) fn show(
+    celebration: CelebrationId,
     frames: &'static [CelebrationFrame],
     index: usize,
     settings: &Settings,
@@ -94,7 +95,7 @@ pub(super) fn show(
             time: true,
             moves: true,
         },
-        celebration: CelebrationId::DrumRoll1,
+        celebration,
         win,
     };
     let theme = Theme::for_settings(settings.theme, None, settings.color_depth(&TRUE_COLOR))
@@ -145,32 +146,46 @@ fn reduced_motion_opens_on_the_final_frame() {
         reduced_motion: true,
         ..Settings::default()
     };
-    let text = show(&FIREWORKS, 0, &settings, true, AudioStatus::Ready)
-        .rows()
-        .join("\n");
-    for line in FIREWORKS[LAST].unicode {
-        assert!(text.contains(line), "{line:?} missing in\n{text}");
+    for id in CelebrationId::ALL {
+        let text = show(id, spec(id).frames, 0, &settings, true, AudioStatus::Ready)
+            .rows()
+            .join("\n");
+        for line in FIREWORKS[LAST].unicode {
+            assert!(text.contains(line), "{id:?}: {line:?} missing in\n{text}");
+        }
     }
 }
 
 #[test]
 fn every_frame_keeps_the_dialog_and_the_picture_in_place() {
     i18n::set_locale(Locale::EnUs);
-    for settings in [Settings::default(), low_vision()] {
-        for unicode in [true, false] {
-            let expected = show(&FIREWORKS, LAST, &settings, unicode, AudioStatus::Ready);
-            let (left, top) = expected.place_of(FIREWORKS[LAST].lines(unicode)[0]);
-            let caption = t("common.celebration.drum_roll_1");
-            let caption_place = expected.place_of(&caption);
-            for (index, frame) in FIREWORKS.iter().enumerate() {
-                let shown = show(&FIREWORKS, index, &settings, unicode, AudioStatus::Ready);
-                assert_eq!(shown.rect, expected.rect, "frame {index}");
-                assert_eq!(shown.place_of(&caption), caption_place, "frame {index}");
-                for (line, row) in frame.lines(unicode).iter().zip(&shown.rows()[top..]) {
-                    let drawn: String = row.chars().skip(left).take(line.chars().count()).collect();
-                    assert_eq!(drawn, *line, "frame {index}");
-                }
+    for id in CelebrationId::ALL {
+        for settings in [Settings::default(), low_vision()] {
+            for unicode in [true, false] {
+                assert_frames_stay_in_place(id, &settings, unicode);
             }
+        }
+    }
+}
+
+fn assert_frames_stay_in_place(id: CelebrationId, settings: &Settings, unicode: bool) {
+    let frames = spec(id).frames;
+    let show_at = |index| show(id, frames, index, settings, unicode, AudioStatus::Ready);
+    let expected = show_at(frames.len() - 1);
+    let (left, top) = expected.place_of(spec(id).static_frame().lines(unicode)[0]);
+    let caption = t(spec(id).caption_key);
+    let caption_place = expected.place_of(&caption);
+    for (index, frame) in frames.iter().enumerate() {
+        let shown = show_at(index);
+        assert_eq!(shown.rect, expected.rect, "{id:?} frame {index}");
+        assert_eq!(
+            shown.place_of(&caption),
+            caption_place,
+            "{id:?} frame {index}"
+        );
+        for (line, row) in frame.lines(unicode).iter().zip(&shown.rows()[top..]) {
+            let drawn: String = row.chars().skip(left).take(line.chars().count()).collect();
+            assert_eq!(drawn, *line, "{id:?} frame {index}");
         }
     }
 }
@@ -190,8 +205,22 @@ fn fireworks_fit_every_locale_size_and_sound_state_without_widening_the_dialog()
                     ..low_vision()
                 };
                 let case = format!("{locale:?} {size:?} {status:?}");
-                let shown = show(&FIREWORKS, 0, &settings, true, status);
-                let narrow = show(ONE_CELL, 0, &settings, true, status);
+                let shown = show(
+                    CelebrationId::DrumRoll1,
+                    &FIREWORKS,
+                    0,
+                    &settings,
+                    true,
+                    status,
+                );
+                let narrow = show(
+                    CelebrationId::DrumRoll1,
+                    ONE_CELL,
+                    0,
+                    &settings,
+                    true,
+                    status,
+                );
                 assert_eq!(shown.rect.width, narrow.rect.width, "{case}");
                 let extra_rows = u16::try_from(FIREWORKS[0].unicode.len() - 1).expect("few rows");
                 assert_eq!(shown.rect.height, narrow.rect.height + extra_rows, "{case}");
@@ -206,7 +235,14 @@ fn fireworks_fit_every_locale_size_and_sound_state_without_widening_the_dialog()
 fn picture_uses_the_accent_of_the_theme() {
     i18n::set_locale(Locale::EnUs);
     let settings = Settings::default();
-    let shown = show(&FIREWORKS, LAST, &settings, true, AudioStatus::Ready);
+    let shown = show(
+        CelebrationId::DrumRoll1,
+        &FIREWORKS,
+        LAST,
+        &settings,
+        true,
+        AudioStatus::Ready,
+    );
     let theme = Theme::for_settings(settings.theme, None, settings.color_depth(&TRUE_COLOR));
     let star = shown
         .buffer
