@@ -1600,6 +1600,18 @@ Found when `docs/tech/ui-inventory.md` was compared with the code (#385). O-153 
 - **Acceptance:** the report lists every difference between `is_wgl4` and the published table; no behavior change apart
   from replaced characters.
 
+### O-155 — Seed screen: the reason stays after a mouse click
+
+- **Owner:** Small
+- **Priority:** P3. Found in the review of P7-19 (#384).
+- **Depends on:** P7-19
+- **Files:** `crates/tui/src/screens/main_menu/seed_screen.rs`, `crates/tui/src/screens/main_menu/seed_flow_tests.rs`
+- **Scope:** an option of the seed screen that cannot open says why under the list. Every mouse event clears this text, also
+  the release of the button, so after a click the reason shows only while the button is held. Only the next key press,
+  button press or wheel turn clears it; a release or a move does not.
+- **Acceptance:** a test clicks "Played seeds" without any played game (press and release) and moves the mouse: the reason
+  is still there, and the next key clears it. The test fails before the change.
+
 ## Test review (2026-12-03)
 
 Owner request 2026-12-03, decision T-58. This phase only reviews and measures; no test and no code changes. Phase 8 changes
