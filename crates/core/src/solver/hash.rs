@@ -1,10 +1,9 @@
-//! A 128-bit position hash for the visited-position sets. Two independent 64-bit lanes make an
-//! accidental collision between two different positions negligible for the node budgets used here
-//! (below 2^-80 for a million positions), which is what lets an exhausted search be reported as
-//! "unwinnable".
+//! Position hashing and the visited-position set. [`PositionHash`] produces a 128-bit hash
+//! whose collision chance is negligible for our budgets (< 2^-80 at a million positions), while
+//! [`Seen`] is generic so models whose full state fits in 64 bits can use exact `u64` keys.
 
 use std::collections::HashSet;
-use std::hash::{BuildHasherDefault, Hasher};
+use std::hash::{BuildHasherDefault, Hash, Hasher};
 
 const GOLDEN: u64 = 0x9E37_79B9_7F4A_7C15;
 
@@ -70,7 +69,8 @@ pub(super) fn feed_unordered(hash: &mut PositionHash, hashes: &mut [u64]) {
     }
 }
 
-/// Passes an already well mixed 128-bit key through as the 64-bit table hash.
+/// Reduces a 128-bit hash by XOR and mixes a 64-bit key so the hash table's top fingerprint bits
+/// spread evenly even when the upper bits of an exact `u64` key are zero.
 #[derive(Default)]
 pub(super) struct KeyHasher(u64);
 
@@ -85,6 +85,10 @@ impl Hasher for KeyHasher {
         }
     }
 
+    fn write_u64(&mut self, value: u64) {
+        self.0 = mix(value);
+    }
+
     fn write_u128(&mut self, value: u128) {
         let low = u64::try_from(value & u128::from(u64::MAX)).unwrap_or(0);
         let high = u64::try_from(value >> 64).unwrap_or(0);
@@ -93,13 +97,13 @@ impl Hasher for KeyHasher {
 }
 
 /// The set of positions already generated.
-pub(super) type Seen = HashSet<u128, BuildHasherDefault<KeyHasher>>;
+pub(super) type Seen<K> = HashSet<K, BuildHasherDefault<KeyHasher>>;
 
 /// The most keys a search reserves room for up front; a larger search grows the set as before.
 const SEEN_RESERVE_CAP: u64 = 1 << 18;
 
 /// An empty visited set with room for `budget` keys, at most [`SEEN_RESERVE_CAP`].
-pub(super) fn seen_with_budget(budget: u64) -> Seen {
+pub(super) fn seen_with_budget<K: Eq + Hash>(budget: u64) -> Seen<K> {
     let reserve = usize::try_from(budget.min(SEEN_RESERVE_CAP)).unwrap_or(0);
     Seen::with_capacity_and_hasher(reserve, BuildHasherDefault::default())
 }
@@ -125,5 +129,17 @@ mod tests {
         assert_ne!(column_hash(0, &[1, 2]), column_hash(0, &[2, 1]));
         assert_ne!(column_hash(0, &[1, 2]), column_hash(1, &[1, 2]));
         assert_ne!(column_hash(0, &[1]), column_hash(0, &[1, 0]));
+    }
+
+    #[test]
+    fn write_u64_mixes_keys_with_zero_high_bits() {
+        let hash = |key: u64| {
+            let mut hasher = KeyHasher::default();
+            hasher.write_u64(key);
+            hasher.finish()
+        };
+        assert_ne!(hash(1) >> 57, 0);
+        assert_ne!(hash(1), hash(2));
+        assert_ne!(hash(0), hash(1));
     }
 }

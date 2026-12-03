@@ -6,6 +6,7 @@ game = "Game"
 general = "App"
 mouse = "Mouse"
 game_menu = "Game menu"
+win = "Win screen"
 
 [action]
 up = "Up"
@@ -76,6 +77,12 @@ click_stock = "Draw from the stock"
 double_click = "Quick move to a target"
 right_click = "Cancel the pick"
 drag = "Move a card onto its target"
+
+[win]
+mute_now = "Mute win sound now"
+mute_always = "Toggle win sound on or off"
+volume = "Win sound volume"
+skip = "Skip win animation"
 
 [overlay]
 continue = "Continue"

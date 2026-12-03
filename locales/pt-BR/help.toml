@@ -6,6 +6,7 @@ game = "Jogo"
 general = "Aplicativo"
 mouse = "Mouse"
 game_menu = "Menu de jogo"
+win = "Tela de vitória"
 
 [action]
 up = "Cima"
@@ -76,6 +77,12 @@ click_stock = "Comprar do monte"
 double_click = "Jogada rápida para um destino"
 right_click = "Cancelar a seleção"
 drag = "Mover uma carta para o destino"
+
+[win]
+mute_now = "Silenciar som agora"
+mute_always = "Alternar som de vitória"
+volume = "Volume da vitória"
+skip = "Pular animação"
 
 [overlay]
 continue = "Continuar"

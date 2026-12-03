@@ -75,6 +75,7 @@ pub(super) fn draw_rule(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
 }
 
 mod game_menu;
+mod win;
 const GESTURES: [(&str, &str); 5] = [
     ("help.mouse_keys.click_card", "help.mouse.click_card"),
     ("help.mouse_keys.click_stock", "help.mouse.click_stock"),
@@ -140,6 +141,7 @@ pub fn sections() -> Vec<Section> {
             })
             .collect(),
     });
+    sections.push(win::section());
     sections
 }
 
@@ -157,7 +159,10 @@ impl Columns {
 
     pub(super) fn new_for(key_padding: usize) -> Self {
         let mut sections = sections();
-        let right = sections.split_off(LEFT_TOPICS.min(sections.len()));
+        let mut right = sections.split_off(LEFT_TOPICS.min(sections.len()));
+        if let Some(win) = right.pop() {
+            sections.push(win);
+        }
         let key_width = sections
             .iter()
             .chain(&right)

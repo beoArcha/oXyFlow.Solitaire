@@ -48,13 +48,12 @@ release = 0.04
 gain = 0.70
 ```
 
-### Sound selection and fallback
+### Sound selection
 
 Sound cues map to sound ids in `src/audio/mod.rs` and play through `oxysol-audio`, resolved per `id` and tag rules in
 `assets/audio/manifest.toml`. The effects of every style load at the start and the selected style folder decides which
-ones play; win celebrations play the shared files in
-`assets/audio/win/`, and a celebration whose own file does not exist yet in `manifest.toml` falls back to `fireworks_1`
-in `src/audio/mod.rs`.
+ones play; win celebrations play the shared files in `assets/audio/win/`, one for each celebration id. A missing
+celebration file fails a test, and a music genre without an in-game piece fails the build.
 
 ### `[role.<name>]`
 

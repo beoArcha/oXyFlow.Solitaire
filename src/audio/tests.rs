@@ -8,6 +8,7 @@ use oxysol_tui::{AudioSettings, SoundCue, StyleInfo};
 
 use super::*;
 
+mod genres;
 mod pinned;
 mod scene;
 mod status;
@@ -131,10 +132,13 @@ fn every_sound_cue_resolves_in_every_style() {
         let mix = lib.mix(&to_runner_settings(&opts));
 
         for &cue in &all_cues {
-            let resolved_id = cue_sound_id(cue, |name| lib.sound(name).is_some());
+            let resolved_id = cue_sound_id(cue);
+            let key = lib
+                .sound(resolved_id)
+                .unwrap_or_else(|| panic!("{cue:?} has no sound `{resolved_id}`"));
             let mut engine = Engine::new(Arc::clone(&lib), 1);
             engine.apply(Command::Configure(mix));
-            engine.apply(Command::Play(lib.sound(resolved_id).unwrap()));
+            engine.apply(Command::Play(key));
             let out = render_engine(&mut engine, SECOND / 4);
             assert!(
                 peak(&out) > 1e-4,
@@ -157,7 +161,7 @@ fn failed_style_silences_all_channels_including_music() {
     let mut engine = configured_engine(&lib, "no-such-style", opts.audio, 12_345);
     engine.apply(Command::Scene(lib.tag("in-game")));
     engine.apply(Command::Play(lib.sound("card_pick").unwrap()));
-    engine.apply(Command::Play(lib.sound("fireworks_1").unwrap()));
+    engine.apply(Command::Play(lib.sound("drum_roll_1").unwrap()));
     assert_eq!(engine.current_music(), None);
     assert!(!engine.is_win_playing());
 
@@ -166,7 +170,7 @@ fn failed_style_silences_all_channels_including_music() {
 }
 
 #[test]
-fn celebration_plays_on_win_channel_with_selected_style_fallback_and_soft_shape() {
+fn celebration_plays_on_win_channel_with_selected_style_and_soft_shape() {
     let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
     let mut opts = AudioOptions {
         master: 100,
@@ -174,40 +178,30 @@ fn celebration_plays_on_win_channel_with_selected_style_fallback_and_soft_shape(
     };
     opts.music.enabled = false;
 
-    let def_id = cue_sound_id(SoundCue::Celebration(CelebrationId::DrumRoll1), |name| {
-        lib.sound(name).is_some()
-    });
-    let trumpets2_id = cue_sound_id(SoundCue::Celebration(CelebrationId::Trumpets2), |name| {
-        lib.sound(name).is_some()
-    });
-    let fallback_id = cue_sound_id(SoundCue::Celebration(CelebrationId::Trumpets2), |_| false);
+    let def_id = cue_sound_id(SoundCue::Celebration(CelebrationId::DrumRoll1));
+    let trumpets2_id = cue_sound_id(SoundCue::Celebration(CelebrationId::Trumpets2));
     assert_eq!(def_id, "drum_roll_1");
     assert_eq!(trumpets2_id, "trumpets_2");
-    assert_eq!(fallback_id, "fireworks_1");
 
     let mut def_eng = configured_engine(&lib, "default", opts, 1);
     def_eng.apply(Command::Play(lib.sound(def_id).unwrap()));
-    let default_out = render_engine(&mut def_eng, 4 * SECOND);
+    let default_out = render_engine(&mut def_eng, 12 * SECOND);
 
     let mut ret_eng = configured_engine(&lib, "retro", opts, 1);
     ret_eng.apply(Command::Play(lib.sound(def_id).unwrap()));
-    let retro_out = render_engine(&mut ret_eng, 4 * SECOND);
+    let retro_out = render_engine(&mut ret_eng, 12 * SECOND);
 
     assert!(peak(&default_out) > 0.01 && peak(&retro_out) > 0.01 && default_out != retro_out);
 
-    let mut fallback_eng = configured_engine(&lib, "default", opts, 1);
-    fallback_eng.apply(Command::Play(lib.sound(fallback_id).unwrap()));
-    let fallback_out = render_engine(&mut fallback_eng, 4 * SECOND);
-    let half = SECOND / 2;
-    let start_rms = rms(&fallback_out[..half]);
-    let mid_rms = rms(&fallback_out[SECOND..2 * SECOND]);
-    let end_rms = rms(&fallback_out[3 * SECOND..3 * SECOND + half]);
+    let start_rms = rms(&default_out[..SECOND]);
+    let mid_rms = rms(&default_out[6 * SECOND..7 * SECOND]);
+    let end_rms = rms(&default_out[11 * SECOND..]);
     assert!(start_rms < mid_rms && end_rms < mid_rms);
 
     let mut disabled = opts;
     disabled.win.enabled = false;
     let mut silent_eng = configured_engine(&lib, "default", disabled, 1);
-    silent_eng.apply(Command::Play(lib.sound("fireworks_1").unwrap()));
+    silent_eng.apply(Command::Play(lib.sound("drum_roll_1").unwrap()));
     assert!(
         render_engine(&mut silent_eng, SECOND)
             .iter()

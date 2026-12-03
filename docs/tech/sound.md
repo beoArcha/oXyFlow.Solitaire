@@ -1,13 +1,17 @@
 # Sound and music design
 
-Status: design for phase 7, partly implemented; the `.mst` format and the role kits have their contracts in `mst.md`
-and `architecture.md`. Review of 2026-12-02 (Opus, very high effort), decision T-55. The cards are in
-`docs/task_list/phase-7.md`, section "Sound". The last card, P7-51, removes what is left here.
+Status: the crates, the `.mst` tools, the role kits, the device output and the sound settings are implemented (P7-35 to
+P7-45, P7-52), the win screen plays the celebration (P7-21), and the old loops and the placeholder are gone (P7-51); their
+contracts are in `mst.md` and `architecture.md`. Still open: five more menu cues in P7-19, the celebration visuals in P7-23
+and P7-24, and the samples O-144.
+Review of 2026-12-02 (Opus, very high effort), decision T-55. The cards are in `docs/task_list/phase-7.md`, section "Sound".
 
 In short: three crates (`oxysol-music`, `oxysol-mst`, `oxysol-audio`), scores as `.mst` text with parts named by role, a
 generated manifest with the SHA-512 of every MIDI file, and tags that decide which switch and level a sound obeys.
 
 ## Findings in the code of 2026-12-02
+
+The paths and line numbers are those of that day; many of these files no longer exist.
 
 ### Confirmed
 
@@ -16,27 +20,27 @@ generated manifest with the SHA-512 of every MIDI file, and tags that decide whi
 | # | Severity | Where | Failure | Evidence |
 |---|---|---|---|---|
 | 1 | High | `src/audio/output.rs:137-141`, `crates/tui/src/screens/settings/values.rs:207-208`, `settings.rs:74` | Every cpal error is treated as fatal. If the default device changes on Windows, cpal reports `StreamInvalidated` but keeps playing on the old device. On macOS it reports `DeviceChanged`, where "no rebuild is required", and `Xrun`. The game then shows "no device" until restart and the sound rows are inert, so the player cannot mute sound that is still playing. **Fixed by P7-35.** | Read in our code and the cpal 0.18.2 source; not reproduced on hardware |
-| 2 | High for the goal | `src/audio/style.rs:142-144`, `assets/audio/default/style.toml` | Default defines programs 0–2, but the retro loop uses 5 and falls back to a loud sine. | Measured: peak 0.30 against 0.09, RMS 0.100 against 0.033 |
-| 3 | Medium | `crates/tui/src/audio.rs:22-23`, `screens/settings/tab_fields.rs` (the Menu rows of `SOUND_FIELDS`) | No screen emits `MenuMove` or `MenuSelect`. The "Menu effects" switch, its level and four `.mid` files do nothing. P7-19 does not mention this. | Searched the code |
+| 2 | High for the goal | `src/audio/style.rs:142-144`, `assets/audio/default/style.toml` | Default defines programs 0–2, but the retro loop uses 5 and falls back to a loud sine. **Fixed by P7-41.** | Measured: peak 0.30 against 0.09, RMS 0.100 against 0.033 |
+| 3 | Medium | `crates/tui/src/audio.rs:22-23`, `screens/settings/tab_fields.rs` (the Menu rows of `SOUND_FIELDS`) | No screen emits `MenuMove` or `MenuSelect`. The "Menu effects" switch, its level and four `.mid` files do nothing. P7-19 does not mention this. **Fixed by O-151.** | Searched the code |
 | 4 | Medium | `src/audio/synth.rs:14,162-175` | 16 voices, and the oldest is stolen first, so held pads and bass go before released notes. **Fixed by P7-37.** | Measured: 8 parts peak at 20 voices; the limit removes signal at −14.7 dB (6 parts: −20.8 dB) |
-| 5 | Medium | `src/audio/mixer.rs:325-332` | A win sound shares the 8 cue voices. Eight quick cues cut it off. | Measured: silent after 8 cues, intact after 7 |
+| 5 | Medium | `src/audio/mixer.rs:325-332` | A win sound shares the 8 cue voices. Eight quick cues cut it off. **Fixed by P7-43.** | Measured: silent after 8 cues, intact after 7 |
 | 6 | Medium | `src/audio/synth.rs:65`, `synth/voice.rs` `start` | Clicks when a voice is stolen, a genre is switched off mid-piece or a style changes. **Fixed by P7-37.** | Measured: sample step 0.245 against 0.018 normally |
-| 7 | Medium | `crates/tui/src/app/effects.rs:170`, `src/audio/mixer.rs:303-323` | The win sound plays on top of the background music. With full arrangements that is two pieces in two keys. | Measured: the music does not pause |
-| 8 | Medium | `src/audio/output.rs:89-95,147-150` | A cue is dropped if the callback holds the lock, and a whole buffer goes silent if the UI holds it. A lost card tick is harmless; a lost 12 s win piece is not. | Read. The lock is held about 1.1% of the time with a full load |
-| 9 | Medium | `src/audio/mod.rs:168-181` | Changing the style restarts music with a different piece, so styles cannot be compared. | Measured |
-| 10 | Medium | `xtask/src/midi/parse.rs`, `write.rs` | No bar check and no check that parts end together. One missing eighth shifts the rest of that part silently. | Read |
-| 11 | Low | `xtask/src/midi/parse.rs:389`, `write.rs:20` | Tempo 1–3 overflows 24 bits; `tempo 3` becomes about 18.6 bpm. | Read and calculated |
-| 12 | Low | `xtask/src/midi/tests.rs` | Orphaned `.mid` files are not found. | Read |
-| 13 | Low | `assets/audio/README.md:137,146,164-166` | Still documents `[music]` in `style.toml`, which is now silently ignored. | Read |
-| 14 | Low | `build.rs:36,156-266`, `celebration.rs:81-91,150-193` | The genre list, catalog validation and win file names each exist twice. | Read |
+| 7 | Medium | `crates/tui/src/app/effects.rs:170`, `src/audio/mixer.rs:303-323` | The win sound plays on top of the background music. With full arrangements that is two pieces in two keys. **Fixed by P7-43; P7-44 added the switch.** | Measured: the music does not pause |
+| 8 | Medium | `src/audio/output.rs:89-95,147-150` | A cue is dropped if the callback holds the lock, and a whole buffer goes silent if the UI holds it. A lost card tick is harmless; a lost 12 s win piece is not. **Fixed by P7-43.** | Read. The lock is held about 1.1% of the time with a full load |
+| 9 | Medium | `src/audio/mod.rs:168-181` | Changing the style restarts music with a different piece, so styles cannot be compared. **Fixed by P7-43.** | Measured |
+| 10 | Medium | `xtask/src/midi/parse.rs`, `write.rs` | No bar check and no check that parts end together. One missing eighth shifts the rest of that part silently. **Fixed by P7-38.** | Read |
+| 11 | Low | `xtask/src/midi/parse.rs:389`, `write.rs:20` | Tempo 1–3 overflows 24 bits; `tempo 3` becomes about 18.6 bpm. **Fixed by P7-38.** | Read and calculated |
+| 12 | Low | `xtask/src/midi/tests.rs` | Orphaned `.mid` files are not found. **Fixed by P7-40.** | Read |
+| 13 | Low | `assets/audio/README.md:137,146,164-166` | Still documents `[music]` in `style.toml`, which is now silently ignored. **Fixed by P7-41.** | Read |
+| 14 | Low | `build.rs:36,156-266`, `celebration.rs:81-91,150-193` | The genre list, catalog validation and win file names each exist twice. **Fixed by P7-43** in `build.rs`; the genre names are still both in the tag rules of `oxysol-mst` and in the TUI, and since P7-51 in the genre check of `build.rs`, which can link neither; a test keeps that list equal to the one in the TUI. | Read |
 | 15 | Low | `src/audio/synth.rs:28,58,124` | Looping is used only by tests. **Fixed by P7-37.** | Read |
-| 16 | Low | P7-21 text, `sound_rows.rs:40-41` | "Win animation" off and "Reduced motion" on are specified to do the same thing. | Read |
+| 16 | Low | P7-21 text, `sound_rows.rs:40-41` | "Win animation" off and "Reduced motion" on are specified to do the same thing. **Fixed by P7-44**, which removed "Win animation". | Read |
 | 17 | Low | `xtask/src/preflight/card.rs:50-62`, `glob.rs` | Preflight reads only the first physical line of `Files:` and does not expand `{a,b}`. | Read |
 
 ### Suspected, not verified
 
-- The stream runs even when nothing sounds. On Windows an open stream can block automatic sleep. Check with `powercfg /requests` in P7-43.
-- `crates/tui/src/audio.rs` promises that audio never blocks, but `with_mixer` waits for the callback. The wait should be short.
+- The stream runs even when nothing sounds. On Windows an open stream can block automatic sleep. Check with `powercfg /requests` in P7-43. **P7-43 pauses the stream after 60 silent seconds**; the suspicion itself has no recorded check.
+- `crates/tui/src/audio.rs` promises that audio never blocks, but `with_mixer` waits for the callback. The wait should be short. **Fixed by P7-43:** the interface thread sends commands and never waits for the callback.
 
 ### Not a problem
 
@@ -69,7 +73,7 @@ xtask         -> oxysol-audio (without `device`)
 
 **Cost of the splits**
 - `oxysol-mst` and `oxysol-audio` pay for themselves. The first stays out of the game; the second isolates cpal and lets xtask render audio.
-- `oxysol-music` as a separate crate is only about 650 lines. A module would give nearly the same purity. It costs one manifest and a few table rows, so follow the owner's request.
+- `oxysol-music` as a separate crate was only about 650 lines at the split. A module would give nearly the same purity. It costs one manifest and a few table rows, so follow the owner's request.
 - Do not move `AudioOptions` into `oxysol-audio`. The TUI would then depend on the sound engine, which costs more than it gives. The runner has its own broad `Settings`, and `src/audio` translates.
 
 ```rust
@@ -94,8 +98,11 @@ pub fn compile(sheet: &Sheet) -> Vec<u8>;
 pub struct Problem { pub line: usize, pub column: usize, pub kind: ProblemKind }
 
 // oxysol-audio
-pub struct Settings { pub style: String, pub master: u8, pub rules: BTreeMap<String, Rule> }
+pub struct Settings { pub style: String, pub master: u8, pub fades_on_win: bool, pub rules: BTreeMap<String, Rule> }
 pub struct Rule { pub on: bool, pub level: u8 }           // a tag without a rule is on at 100
+pub struct Assets<'a> { pub manifest: &'a str, pub styles: &'a [StyleAsset<'a>], pub files: &'a [FileAsset<'a>] }
+pub struct StyleAsset<'a> { pub id: &'a str, pub toml: &'a str }
+pub struct FileAsset<'a> { pub path: &'a str, pub bytes: &'a [u8] }  // path as in the manifest
 impl Library {
     pub fn load(assets: &Assets<'_>, sample_rate: u32) -> Result<Self, LibraryError>;
     pub fn mix(&self, settings: &Settings) -> Mix;        // fixed-size Copy value
@@ -107,8 +114,10 @@ impl Engine {                                             // pure: no device, no
     pub fn fill(&mut self, out: &mut [f32]);
 }
 #[cfg(feature = "device")]
+pub type Loader = Box<dyn FnMut(u32) -> Result<Library, LibraryError> + Send>;
+#[cfg(feature = "device")]
 impl Player {
-    pub fn open(load: Loader, music_seed: u64) -> Result<Self, PlayerError>;
+    pub fn start(load: Loader, music_seed: u64) -> Self;  // without a device: silent, `tick` tries again
     pub fn configure(&mut self, settings: &Settings);
     pub fn scene(&mut self, tag: Option<&str>);
     pub fn play(&mut self, id: &str);
@@ -120,15 +129,15 @@ impl Player {
 
 **Real-time design**
 - The callback owns the `Engine`. The UI sends `Copy` commands through a bounded `std::sync::mpsc::sync_channel`.
-- All styles and sequences are preloaded in one `Arc<Library>`, so the callback never locks, allocates or frees. This replaces the mutex, `StyleSwitcher` and `replace_mixer`.
+- All styles and sequences are preloaded in one `Arc<Library>`, so the callback never locks, allocates or frees. This replaced the mutex, `StyleSwitcher` and `replace_mixer` (P7-43).
 - The engine has one synth for music, one for win pieces and eight for effects.
 - Music fades out and holds its position while a win piece plays, then returns. The setting "Fades on a win"
   (on by default) controls this; when it is off, the music plays on.
 
 **Features and gates**
 - Root `audio = ["oxysol-audio/device"]`. Builds without it keep today's `NotBuilt` status.
-- Add `[profile.dev.package.oxysol-music] opt-level = 2`, as core has. Rendering nine pieces in two styles would take about 55 s in a debug test, against about 12 s optimised (calculated from the measured speeds).
-- `xtask/src/affected.rs:24` runs every test for any `assets/` change. Narrow `assets/audio/` to the audio crates, root and xtask, or nine piece PRs each run the full TUI and core suites.
+- `[profile.dev.package.oxysol-music]` has `opt-level = 2`, as core has (done in P7-36). Rendering nine pieces in two styles would take about 55 s in a debug test, against about 12 s optimised (calculated from the measured speeds).
+- `xtask/src/affected.rs` runs every test for an `assets/` change, but only those of root and xtask for `assets/audio/` (done in P7-36). Otherwise nine piece PRs would each run the full TUI and core suites.
 - Architecture tests pin the allowed dependencies above. They also check that the TUI and core use no audio crate, and that the root does not depend on `oxysol-mst`.
 
 ## The `.mst` format, version 1
@@ -162,7 +171,7 @@ sha512 = "<128 hex digits>"
 
 - The hash alone does not prove that a `.mid` matches its sheet. The check therefore recompiles, compares bytes, compares hashes and rejects orphans.
 - Parallel piece PRs will conflict in this file. Resolve by merging `main` and running `mst build`.
-- The repository has no `.gitattributes`. Add one (`*.mst text eol=lf`, `*.mid binary`) or Windows CI may see CRLF sheets.
+- `.gitattributes` has `*.mst text eol=lf` and `*.mid binary` (done in P7-40). Otherwise Windows CI may see CRLF sheets.
 
 ### Tags
 
@@ -173,11 +182,11 @@ sha512 = "<128 hex digits>"
 | `effect` | `board`, `interface` | `move`, `notice` |
 
 **Settings the person needs**
-- Sound style and master.
-- A switch and level for music (`music`), game effects (`board`), win (`win`) and menu effects (`interface`).
-- Four genres, music in the main menu, drum roll and trumpets, and one motion switch.
-- "Fades on a win", on by default (owner, 2026-12-02).
-- That is 19 rows instead of 21. Per-genre levels, `move` and `notice` stay API-only.
+- Sound (the master) and Timbre (Soft, Retro). Timbre is the sound style; code and files still say `style`.
+- One row each, with a switch and a level, for music (`music`), game effects (`board`), win effects (`win`) and menu effects (`interface`).
+- Under Music: where it plays (game only, or game and main menu), four genres, and "Fades on a win", on by default (owner, 2026-12-02).
+- Win celebration: Random, Drum roll or Trumpets.
+- That is 13 rows on the Sound tab. Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Screen tab (added in P7-21).
 
 ## Roles and how both styles define them
 
@@ -222,4 +231,4 @@ The example sheet (with those notes) rendered with these values and no sweep:
 - Retro: −25.4 dB RMS, peak 0.40.
 - At most 11 voices in both.
 
-The balance is good on paper, but nobody has listened. The example does not use answer, brass, pad, pluck, bell or tom.
+The balance of this example is only measured. The pilot pieces P7-25 and P7-47 were the listening test. The example does not use answer, brass, pad, pluck, bell or tom.

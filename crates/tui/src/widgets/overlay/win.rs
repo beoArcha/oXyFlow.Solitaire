@@ -1,24 +1,42 @@
-//! The win screen: the solved game, its elapsed time, its move count, a line for each personal best
-//! and the choice of "New game", "Same seed" or "Menu".
+//! The win screen: celebration animation, Skip, win-sound controls, elapsed time, move count,
+//! personal bests, and "New game", "Same seed" or "Menu".
 
-use std::time::Duration;
+use std::time::Instant;
 
-use oxysol_core::Variant;
+use ratatui::Frame;
+use ratatui::crossterm::event::{KeyEvent, MouseEvent};
+use ratatui::layout::Rect;
 
-use super::dialog::{Button, Text};
-use crate::celebration::{self, CelebrationId};
-use crate::clock::format_elapsed;
-use crate::i18n::{t, tf};
-use crate::screens::variant_label_key;
+use super::dialog::{self, Button, Geometry};
+use super::win_controls::{
+    draw_inline_button, draw_muted_wrapped, draw_slider_row, handle_mouse_controls,
+    handle_shortcuts, handle_slider_key, mute_always_label, mute_now_label, skip_label,
+};
+use super::win_layout::{layout_for, main_buttons};
+use crate::action::Action;
+use crate::app::{Modal, Screen};
+use crate::i18n::t;
+use crate::layout::InterfaceSize;
+use crate::screens::board::BoardScreen;
+use crate::screens::focus::tab_forward;
+use crate::screens::{Effect, ViewCtx};
 
-/// The buttons of the win screen, left to right.
-pub const BUTTONS: usize = 3;
+pub use super::win_sound::WinState;
+
 /// The index of "New game".
 pub const NEW_GAME: usize = 0;
 /// The index of "Same seed".
 pub const SAME_SEED: usize = 1;
 /// The index of "Menu".
 pub const MENU: usize = 2;
+/// Focus index for the Skip button while the animation runs.
+pub const SKIP: usize = 3;
+/// Focus index for the win-volume slider row.
+pub const WIN_SLIDER: usize = 4;
+/// Focus index for the "Mute now" button.
+pub const MUTE_NOW: usize = 5;
+/// Focus index for the "Mute always" / "Win sound on" button.
+pub const MUTE_ALWAYS: usize = 6;
 
 /// Whether the time and the move count of the game beat its variant's earlier wins.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -27,57 +45,214 @@ pub struct PersonalBest {
     pub moves: bool,
 }
 
-/// The win screen of the game `variant` (`None` without a game, which has no personal best);
-/// `focus` is the index of the focused button, `celebration` picks the static frame and caption,
-/// and `unicode` selects Unicode (WGL4) or ASCII art.
-pub fn text(
-    elapsed: Duration,
-    moves: usize,
-    variant: Option<Variant>,
-    focus: usize,
-    best: PersonalBest,
-    celebration: CelebrationId,
-    unicode: bool,
-) -> Text {
-    let spec = celebration::spec(celebration);
-    let mut lines = vec![t("common.dialog.win_body").into_owned()];
-    lines.extend(
-        spec.static_frame()
-            .lines(unicode)
-            .iter()
-            .map(|line| (*line).to_owned()),
+/// Outer box and main button geometry for the win screen.
+pub(super) fn geometry_for(
+    area: Rect,
+    board: &BoardScreen,
+    now: Instant,
+    modal: &Modal,
+    size: InterfaceSize,
+) -> Geometry {
+    let Modal::Win {
+        focus,
+        best,
+        celebration,
+        win,
+    } = modal
+    else {
+        return Geometry {
+            frame: Rect::default(),
+            body: Rect::default(),
+            buttons: Vec::new(),
+        };
+    };
+    layout_for(
+        area,
+        board,
+        now,
+        *focus,
+        *best,
+        *celebration,
+        win,
+        true,
+        size,
+    )
+    .geometry
+}
+
+/// Focused control target name and optional index for `dev` snapshots.
+#[cfg(feature = "dev")]
+pub(super) fn dev_focus(focus: usize) -> (&'static str, Option<usize>) {
+    const NAMES: [&str; 7] = [
+        "new_game",
+        "same_seed",
+        "menu",
+        "skip",
+        "win_volume",
+        "mute_now",
+        "mute_always",
+    ];
+    (NAMES.get(focus).copied().unwrap_or("menu"), Some(focus))
+}
+
+/// Draws the win dialog over `area`.
+pub(super) fn draw(
+    frame: &mut Frame,
+    area: Rect,
+    board: &BoardScreen,
+    modal: &Modal,
+    ctx: &ViewCtx<'_>,
+) {
+    let Modal::Win {
+        focus,
+        best,
+        celebration,
+        win,
+    } = modal
+    else {
+        return;
+    };
+    let layout = layout_for(
+        area,
+        board,
+        ctx.now,
+        *focus,
+        *best,
+        *celebration,
+        win,
+        ctx.glyphs.unicode,
+        ctx.settings.interface_size,
     );
-    lines.push(t(spec.caption_key).into_owned());
-    lines.push(tf(
-        "help.overlay.win_time",
-        &[("time", &format_elapsed(elapsed))],
-    ));
-    lines.push(tf(
-        "common.dialog.win_moves",
-        &[("moves", &moves.to_string())],
-    ));
-    if let Some(variant) = variant {
-        let game = t(variant_label_key(variant)).into_owned();
-        if best.time {
-            lines.push(tf("help.overlay.best_time", &[("game", &game)]));
-        }
-        if best.moves {
-            lines.push(tf("help.overlay.best_moves", &[("game", &game)]));
-        }
+    dialog::draw_box(frame, &layout.geometry, &t("common.dialog.win_title"), ctx);
+    dialog::draw_lines(frame, layout.text_rect, &layout.text_lines, ctx);
+    draw_slider_row(
+        frame,
+        layout.controls.slider,
+        win,
+        *focus == WIN_SLIDER,
+        ctx,
+    );
+    let mute_now = Button {
+        label: mute_now_label(win),
+        focused: *focus == MUTE_NOW,
+    };
+    let mute_always = Button {
+        label: mute_always_label(win),
+        focused: *focus == MUTE_ALWAYS,
+    };
+    draw_inline_button(
+        frame,
+        layout.controls.mute_now,
+        &mute_now,
+        win.can_mute_now(),
+        ctx,
+    );
+    draw_inline_button(
+        frame,
+        layout.controls.mute_always,
+        &mute_always,
+        win.sound_controls_active(),
+        ctx,
+    );
+    if let Some(skip_rect) = layout.controls.skip {
+        let skip = Button {
+            label: skip_label(),
+            focused: *focus == SKIP,
+        };
+        draw_inline_button(frame, skip_rect, &skip, true, ctx);
     }
-    Text {
-        title: t("common.dialog.win_title").into_owned(),
-        lines,
-        buttons: [
-            ("help.overlay.new_game", NEW_GAME),
-            ("help.overlay.same_seed", SAME_SEED),
-            ("help.overlay.menu", MENU),
-        ]
-        .into_iter()
-        .map(|(key, index)| Button {
-            label: t(key).into_owned(),
-            focused: index == focus,
-        })
-        .collect(),
+    if let (Some(rect), Some(reason)) = (layout.reason_rect, &layout.reason) {
+        draw_muted_wrapped(frame, rect, reason, ctx);
     }
+    draw_muted_wrapped(frame, layout.footer_rect, &layout.footer, ctx);
+    dialog::draw_buttons(frame, &layout.geometry, &main_buttons(*focus), ctx);
+}
+
+fn press_main(index: usize) -> Effect {
+    match index {
+        NEW_GAME => Effect::Goto(Screen::GameSelect),
+        SAME_SEED => Effect::SameSeed,
+        _ => Effect::Goto(Screen::MainMenu),
+    }
+}
+
+fn press_focused(focus: &mut usize, win: &mut WinState) -> Option<Effect> {
+    match *focus {
+        NEW_GAME | SAME_SEED | MENU => Some(press_main(*focus)),
+        SKIP => {
+            win.skip(focus);
+            None
+        }
+        MUTE_NOW => {
+            win.mute_now(focus);
+            None
+        }
+        MUTE_ALWAYS => {
+            win.toggle_always(focus);
+            None
+        }
+        _ => None,
+    }
+}
+
+/// Handles a key press while the win dialog is open.
+pub(super) fn handle(modal: &mut Modal, key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
+    let Modal::Win { focus, win, .. } = modal else {
+        return None;
+    };
+    win.repair_focus(focus);
+    if handle_shortcuts(focus, win, key, action) {
+        return None;
+    }
+    if handle_slider_key(focus, win, key, action) {
+        return None;
+    }
+    let action = action?;
+    if let Some(forward) = tab_forward(action) {
+        win.step_focus(focus, forward);
+        return None;
+    }
+    match action {
+        Action::Left | Action::Up => win.step_focus(focus, false),
+        Action::Right | Action::Down => win.step_focus(focus, true),
+        Action::Select => return press_focused(focus, win),
+        Action::Back => {
+            if win.is_animating() {
+                win.skip(focus);
+            } else {
+                return Some(Effect::None);
+            }
+        }
+        _ => {}
+    }
+    None
+}
+
+/// Handles a mouse event while the win dialog is open.
+pub(super) fn handle_mouse(
+    area: Rect,
+    board: &BoardScreen,
+    now: Instant,
+    modal: &mut Modal,
+    event: &MouseEvent,
+    size: InterfaceSize,
+) -> Option<Effect> {
+    let Modal::Win {
+        focus,
+        best,
+        celebration,
+        win,
+    } = modal
+    else {
+        return None;
+    };
+    let (best, celebration) = (*best, *celebration);
+    win.repair_focus(focus);
+    let layout = layout_for(area, board, now, *focus, best, celebration, win, true, size);
+    if handle_mouse_controls(focus, win, &layout.controls, event) {
+        return None;
+    }
+    let cell = crate::mouse::left_press(event)?;
+    let index = dialog::button_at(&layout.geometry, cell)?;
+    Some(press_main(index))
 }

@@ -1,8 +1,10 @@
 use super::*;
 use crate::game::{Game, Variant};
+use crate::games::tripeaks::POSITIONS;
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, Strategy, run};
 use crate::solver::tests::{check_steps, no_finish, pile, same_moves, walk};
+use std::collections::HashSet;
 
 fn make(game: &dyn Game) -> Option<Position> {
     Position::from_piles(&game.piles())
@@ -93,4 +95,72 @@ fn plays_come_before_the_stock_turn() {
     let mut steps = Vec::new();
     position.steps(&mut steps);
     assert_eq!(steps, vec![Step::Play(18), Step::Draw]);
+}
+
+fn repeated_cards(card: &str, count: usize) -> String {
+    std::iter::repeat_n(card, count)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+#[test]
+fn key_widths_fit_in_u64_and_cover_every_field() {
+    const {
+        assert!(position::KEY_BITS <= u64::BITS);
+        assert!(position::MASK_BITS as usize == POSITIONS);
+        assert!(position::STOCK_CAPACITY < (1 << position::STOCK_BITS));
+        assert!((position::NO_WASTE as u32) < (1 << position::WASTE_BITS));
+    }
+}
+
+#[test]
+fn equal_positions_have_equal_keys_and_different_positions_differ() {
+    let full_stock = repeated_cards("4H", position::STOCK_CAPACITY);
+    let full_stock_alt = repeated_cards("5S", position::STOCK_CAPACITY);
+    let slots_a: Vec<_> = PLACES.iter().map(|&slot| (slot, "AC")).collect();
+    let slots_b: Vec<_> = PLACES.iter().map(|&slot| (slot, "AD")).collect();
+
+    let full_a = Position::from_piles(&table(&slots_a, &full_stock, "KH")).unwrap();
+    let full_b = Position::from_piles(&table(&slots_b, &full_stock_alt, "KS")).unwrap();
+    assert_eq!(full_a.key(), full_b.key());
+
+    let base_key = Position::from_piles(&table(&slots_a, &full_stock, ""))
+        .unwrap()
+        .key();
+    let mut keys = HashSet::from([base_key]);
+
+    for removed in 0..POSITIONS {
+        let subset: Vec<_> = slots_a
+            .iter()
+            .enumerate()
+            .filter(|&(index, _)| index != removed)
+            .map(|(_, &slot)| slot)
+            .collect();
+        let key = Position::from_piles(&table(&subset, &full_stock, ""))
+            .unwrap()
+            .key();
+        assert!(keys.insert(key), "peak slot {removed} collided");
+    }
+
+    for stock_len in [position::STOCK_CAPACITY - 1, 0] {
+        let stock = repeated_cards("4H", stock_len);
+        let key = Position::from_piles(&table(&slots_a, &stock, ""))
+            .unwrap()
+            .key();
+        assert!(keys.insert(key), "stock_len {stock_len} collided");
+    }
+
+    for rank in [
+        "AC", "2C", "3C", "4C", "5C", "6C", "7C", "8C", "9C", "10C", "JC", "QC", "KC",
+    ] {
+        let key = Position::from_piles(&table(&slots_a, &full_stock, rank))
+            .unwrap()
+            .key();
+        assert!(keys.insert(key), "waste {rank} collided");
+    }
+
+    assert_eq!(keys.len(), 1 + POSITIONS + 2 + 13);
+
+    let overfull_stock = repeated_cards("4H", position::STOCK_CAPACITY + 1);
+    assert!(Position::from_piles(&table(&slots_a, &overfull_stock, "")).is_none());
 }
