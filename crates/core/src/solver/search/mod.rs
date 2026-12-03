@@ -122,6 +122,7 @@ pub(super) fn run<M: Model>(
 
 /// The best-first search with its positions in the store `store_for` makes for the settled root.
 /// A root it has no store for is searched with whole positions: more memory, the same answer.
+#[cfg(test)]
 pub(super) fn run_stored<M: Model, S: Store<M>>(
     start: &M,
     store_for: impl FnOnce(&M) -> Option<S>,
@@ -132,9 +133,45 @@ pub(super) fn run_stored<M: Model, S: Store<M>>(
         Ok(settled) => settled,
         Err(won) => return won,
     };
-    match store_for(&root) {
-        Some(store) => best_first::search(&root, &prefix, &store, budget, finish),
-        None => best_first::search(&root, &prefix, &Whole, budget, finish),
+    run_stored_settled(&root, &prefix, store_for, budget, finish)
+}
+
+/// Runs a short depth-first pass of at most `dfs_budget` positions before the stored best-first
+/// search, sharing `budget` and freeing the pass's visited set before best-first starts.
+pub(super) fn run_depth_first_then_stored<M: Model, S: Store<M>>(
+    start: &M,
+    dfs_budget: u64,
+    store_for: impl FnOnce(&M) -> Option<S>,
+    budget: u64,
+    finish: Finisher,
+) -> Searched {
+    let (root, prefix) = match settled(start, finish) {
+        Ok(settled) => settled,
+        Err(won) => return won,
+    };
+    let probe = depth_first::search(&root, &prefix, budget.min(dfs_budget), finish);
+    if !matches!(probe.outcome, Outcome::OutOfBudget) {
+        return probe;
+    }
+    let remaining = budget.saturating_sub(probe.nodes);
+    if remaining == 0 {
+        return probe;
+    }
+    let mut best = run_stored_settled(&root, &prefix, store_for, remaining, finish);
+    best.nodes += probe.nodes;
+    best
+}
+
+fn run_stored_settled<M: Model, S: Store<M>>(
+    root: &M,
+    prefix: &[Move],
+    store_for: impl FnOnce(&M) -> Option<S>,
+    budget: u64,
+    finish: Finisher,
+) -> Searched {
+    match store_for(root) {
+        Some(store) => best_first::search(root, prefix, &store, budget, finish),
+        None => best_first::search(root, prefix, &Whole, budget, finish),
     }
 }
 

@@ -18,7 +18,7 @@ pub(in crate::solver) use position::Position;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, rank, suit};
-use crate::solver::search::{Finisher, Model, Searched, run_stored};
+use crate::solver::search::{Finisher, Model, Searched, run_depth_first_then_stored};
 use layout::Layout;
 use position::{COLUMNS, DRAW_ONE, SUITS};
 use steps::{Dest, Step};
@@ -40,8 +40,12 @@ fn transfer(from: PileRef, to: PileRef, count: usize) -> Move {
     }
 }
 
+/// Positions given to the depth-first pass before best-first starts: 5,000 solves easy deals
+/// without building the best-first heap and lowers Unknown on seeds 0-199 more than 2k or 10k.
+const DFS_PASS_NODES: u64 = 5_000;
+
 pub(in crate::solver) fn search(start: &Position, budget: u64, finish: Finisher) -> Searched {
-    run_stored(start, Layout::of, budget, finish)
+    run_depth_first_then_stored(start, DFS_PASS_NODES, Layout::of, budget, finish)
 }
 
 impl Position {

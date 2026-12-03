@@ -235,3 +235,36 @@ fn draw_three_talon_plays_offer_no_step_twice() {
         assert_eq!(talon_steps, expected_steps, "waste_len={waste_len}");
     }
 }
+
+#[test]
+fn depth_first_pass_shares_budget_with_best_first() {
+    use crate::game::deal;
+    use crate::solver::search::run_depth_first_then_stored;
+
+    let piles = deal(Variant::Klondike(DrawCount::One), 1).piles();
+    let position = Position::from_piles(DrawCount::One, &piles).unwrap();
+    let dfs_cap = 5_u64;
+
+    let capped = run_depth_first_then_stored(&position, dfs_cap, Layout::of, dfs_cap, &no_finish);
+    assert!(matches!(capped.outcome, Outcome::OutOfBudget));
+    assert_eq!(capped.nodes, dfs_cap);
+
+    let won = run_depth_first_then_stored(&position, dfs_cap, Layout::of, 20_000, &no_finish);
+    let Outcome::Won(moves) = won.outcome else {
+        panic!("seed 1 should win after the depth-first pass");
+    };
+    assert!(won.nodes > dfs_cap);
+
+    let short = run_depth_first_then_stored(
+        &position,
+        dfs_cap,
+        Layout::of,
+        won.nodes - 1,
+        &no_finish,
+    );
+    assert!(matches!(short.outcome, Outcome::OutOfBudget));
+    assert_eq!(short.nodes, won.nodes - 1);
+
+    let mut game = deal(Variant::Klondike(DrawCount::One), 1);
+    assert!(moves.iter().all(|&mv| game.apply(mv).is_ok()) && game.is_won());
+}
