@@ -48,14 +48,8 @@ impl App {
             }
             Input::Tick => {
                 self.audio.tick(now);
-                if let Some(Modal::Win {
-                    focus,
-                    celebration,
-                    win,
-                    ..
-                }) = &mut self.modal
-                {
-                    win.tick(*celebration, now, focus);
+                if let Some(Modal::Win { focus, win, .. }) = &mut self.modal {
+                    win.tick(now, focus);
                 }
                 Effect::None
             }

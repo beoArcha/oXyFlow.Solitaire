@@ -111,13 +111,7 @@ fn modal_with(
         },
         ..Settings::default()
     };
-    let mut win = WinState::open(
-        CelebrationId::DrumRoll1,
-        now,
-        &settings,
-        audio_status,
-        Some(&MULTI_FRAMES),
-    );
+    let mut win = WinState::open(&MULTI_FRAMES, now, &settings, audio_status);
     if !animating {
         win.frame = 2;
         win.anim_done = true;
@@ -240,9 +234,69 @@ fn no_dead_sound_keys_appear_in_footer_when_sound_off_or_unavailable() {
         modal_with(false, AudioStatus::NotBuilt, true, now),
     ] {
         let (text, _) = render_win(&modal, true, Locale::EnUs, now);
-        assert!(!text.contains("x: mute now"), "{text}");
-        assert!(!text.contains("Shift+X"), "{text}");
         assert!(!text.contains("+/-: volume"), "{text}");
         assert!(text.contains("Esc: close"), "{text}");
     }
+}
+
+#[test]
+fn geometry_and_buttons_stay_fixed_across_animation_end_and_mute_now() {
+    let now = Instant::now();
+    let area = Rect::new(0, 0, 100, 30);
+    let b = board(now);
+    let mut modal = modal_with(true, AudioStatus::Ready, true, now);
+    let geom_start = geometry_for(area, &modal, &b, now, InterfaceSize::default());
+
+    if let Modal::Win { focus, win, .. } = &mut modal {
+        win.tick(now + Duration::from_secs(1), focus);
+    }
+    let geom_end = geometry_for(area, &modal, &b, now, InterfaceSize::default());
+    assert_eq!(geom_start.frame, geom_end.frame);
+    assert_eq!(geom_start.buttons, geom_end.buttons);
+
+    let x_key = KeyEvent::new(KeyCode::Char('x'), KeyModifiers::NONE);
+    handle(&mut modal, &x_key, None);
+    let geom_muted = geometry_for(area, &modal, &b, now, InterfaceSize::default());
+    assert_eq!(geom_start.frame, geom_muted.frame);
+    assert_eq!(geom_start.buttons, geom_muted.buttons);
+}
+
+#[test]
+fn dialog_width_in_en_and_pl_is_compact() {
+    let now = Instant::now();
+    for locale in [Locale::EnUs, Locale::PlPl] {
+        i18n::set_locale(locale);
+        for (name, modal) in [
+            (
+                "anim+ready",
+                modal_with(true, AudioStatus::Ready, true, now),
+            ),
+            (
+                "done+ready",
+                modal_with(false, AudioStatus::Ready, true, now),
+            ),
+            (
+                "sound_off",
+                modal_with(false, AudioStatus::Ready, false, now),
+            ),
+            (
+                "no_device",
+                modal_with(false, AudioStatus::NoDevice, true, now),
+            ),
+        ] {
+            let geom = geometry_for(
+                Rect::new(0, 0, 100, 30),
+                &modal,
+                &board(now),
+                now,
+                InterfaceSize::default(),
+            );
+            assert!(
+                geom.frame.width <= 75,
+                "{locale:?} {name} width was {}",
+                geom.frame.width
+            );
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
 }

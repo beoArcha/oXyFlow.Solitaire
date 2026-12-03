@@ -10,13 +10,8 @@ pub const FRAME_STEP: Duration = Duration::from_millis(200);
 
 /// Total duration of a celebration with `frame_count` frames, capped at [`MAX_DURATION`].
 pub fn duration(frame_count: usize) -> Duration {
-    if frame_count <= 1 {
-        return Duration::ZERO;
-    }
-    let transitions = u64::try_from(frame_count - 1).unwrap_or(u64::MAX);
-    let step_ms = u64::try_from(FRAME_STEP.as_millis()).unwrap_or(200);
-    let max_ms = u64::try_from(MAX_DURATION.as_millis()).unwrap_or(4_000);
-    Duration::from_millis(transitions.saturating_mul(step_ms).min(max_ms))
+    let transitions = u32::try_from(frame_count.saturating_sub(1)).unwrap_or(u32::MAX);
+    FRAME_STEP.saturating_mul(transitions).min(MAX_DURATION)
 }
 
 /// Returns `(frame_index, finished)` for `frame_count` at `elapsed` time since opening.
@@ -30,9 +25,7 @@ pub fn frame_at(frame_count: usize, elapsed: Duration, reduced_motion: bool) -> 
     if elapsed >= total {
         return (last, true);
     }
-    let total_ms = total.as_millis();
-    let elapsed_ms = elapsed.as_millis();
-    let index =
-        usize::try_from(elapsed_ms * u128::try_from(last).unwrap_or(0) / total_ms).unwrap_or(last);
+    let scaled = u128::from(u64::try_from(last).unwrap_or(u64::MAX));
+    let index = usize::try_from(elapsed.as_nanos() * scaled / total.as_nanos()).unwrap_or(last);
     (index.min(last), false)
 }

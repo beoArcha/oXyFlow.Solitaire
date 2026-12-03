@@ -9,10 +9,10 @@ use ratatui::widgets::{Paragraph, Wrap};
 
 use super::dialog::{self, Button};
 use super::win::{MUTE_ALWAYS, WIN_SLIDER};
-use super::win_sound::{MUTE_BUTTON_GAP, WinState};
+use super::win_layout::ControlRects;
+use super::win_sound::WinState;
 use crate::action::Action;
 use crate::audio::ChannelSettings;
-use crate::celebration::CelebrationId;
 use crate::i18n::{t, tf};
 use crate::input::{KeySpec, primary_key};
 use crate::mouse::{self, contains};
@@ -22,9 +22,17 @@ use crate::theme::Token;
 use crate::widgets::slider::TRACK_WIDTH;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome};
 
+pub(super) const MUTE_BUTTON_GAP: u16 = 2;
+
 pub(super) fn slider_text(win: &WinState, focused: bool, unicode: bool, width: u16) -> String {
     let active = win.sound_controls_active();
-    let mark = marker_text(unicode, active && focused);
+    let mark = if !active || !focused {
+        " "
+    } else if unicode {
+        "►"
+    } else {
+        ">"
+    };
     let name = t("settings.row.win_enabled");
     let used = u16::try_from(name.chars().count() + 6).unwrap_or(u16::MAX);
     let track_width = sound_row::track_width_for(width.saturating_sub(used));
@@ -41,16 +49,6 @@ pub(super) fn slider_wanted_width() -> u16 {
     let name = t("settings.row.win_enabled");
     let sample = sound_row::value_text(ChannelSettings::default(), TRACK_WIDTH, true, None);
     u16::try_from(name.chars().count() + sample.chars().count() + 8).unwrap_or(u16::MAX)
-}
-
-fn marker_text(unicode: bool, focused: bool) -> &'static str {
-    if !focused {
-        " "
-    } else if unicode {
-        "►"
-    } else {
-        ">"
-    }
 }
 
 pub(super) fn mute_now_label(win: &WinState) -> String {
@@ -79,12 +77,32 @@ pub(super) fn skip_label() -> String {
     tf("common.dialog.win_skip", &[("key", &esc)])
 }
 
-pub(super) fn mute_row_wanted_width(win: &WinState, marker_columns: u16) -> u16 {
-    let left =
-        u16::try_from(mute_now_label(win).chars().count()).unwrap_or(u16::MAX) + marker_columns;
-    let right =
-        u16::try_from(mute_always_label(win).chars().count()).unwrap_or(u16::MAX) + marker_columns;
-    left.saturating_add(MUTE_BUTTON_GAP).saturating_add(right)
+fn cols(text: &str) -> u16 {
+    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
+}
+
+pub(super) fn mute_row_max_width(win: &WinState, marker_columns: u16) -> u16 {
+    let shift_x = KeySpec::ch('X').display();
+    let left_max = if win.sound_controls_active() {
+        cols(&tf("common.dialog.win_mute_now", &[("key", "x")]))
+            .max(cols(&t("common.dialog.win_muted_now")))
+            .max(cols(&t("common.dialog.win_mute_now_plain")))
+    } else {
+        cols(&t("common.dialog.win_mute_now_plain"))
+    };
+    let right_max = if win.sound_controls_active() {
+        cols(&tf("common.dialog.win_mute_always", &[("key", &shift_x)])).max(cols(&tf(
+            "common.dialog.win_sound_on",
+            &[("key", &shift_x)],
+        )))
+    } else {
+        cols(&t("common.dialog.win_mute_always_plain"))
+    };
+    left_max
+        .saturating_add(marker_columns)
+        .saturating_add(MUTE_BUTTON_GAP)
+        .saturating_add(right_max)
+        .saturating_add(marker_columns)
 }
 
 pub(super) fn reason_text(win: &WinState) -> Option<String> {
@@ -97,17 +115,12 @@ pub(super) fn reason_text(win: &WinState) -> Option<String> {
     }
 }
 
-pub(super) fn footer_text(
-    celebration: CelebrationId,
-    win: &WinState,
-    focus: usize,
-    unicode: bool,
-) -> String {
+fn build_footer(win: &WinState, slider_focused: bool, unicode: bool, animating: bool) -> String {
     let mut parts = Vec::new();
     let tab = primary_key(Action::FocusNext).unwrap_or_default();
     let enter = primary_key(Action::Select).unwrap_or_default();
     let arrows = if unicode { "◄ ►" } else { "< >" };
-    if focus == WIN_SLIDER && win.sound_controls_active() {
+    if slider_focused && win.sound_controls_active() {
         let up = primary_key(Action::Up).unwrap_or_default();
         let down = primary_key(Action::Down).unwrap_or_default();
         parts.push(tf(
@@ -124,22 +137,12 @@ pub(super) fn footer_text(
             &[("keys", &format!("{arrows}/{tab}"))],
         ));
         parts.push(tf("common.dialog.win_footer_select", &[("key", &enter)]));
-    }
-    if win.sound_controls_active() {
-        if win.can_mute_now() {
-            parts.push(tf("common.dialog.win_footer_mute_now", &[("key", "x")]));
+        if win.sound_controls_active() {
+            parts.push(tf("common.dialog.win_footer_volume", &[("keys", "+/-")]));
         }
-        let shift_x = KeySpec::ch('X').display();
-        let always_key = if win.win_channel.enabled {
-            "common.dialog.win_footer_mute_always"
-        } else {
-            "common.dialog.win_footer_sound_on"
-        };
-        parts.push(tf(always_key, &[("key", &shift_x)]));
-        parts.push(tf("common.dialog.win_footer_volume", &[("keys", "+/-")]));
     }
     let esc = primary_key(Action::Back).unwrap_or_default();
-    let esc_key = if win.is_animating(celebration) {
+    let esc_key = if animating {
         "common.dialog.win_footer_skip"
     } else {
         "common.dialog.win_footer_close"
@@ -148,42 +151,22 @@ pub(super) fn footer_text(
     parts.join("   ")
 }
 
-pub(super) fn max_footer_width(celebration: CelebrationId, win: &WinState, unicode: bool) -> u16 {
-    let slider_len = footer_text(celebration, win, WIN_SLIDER, unicode)
-        .chars()
-        .count();
-    let other_len = footer_text(celebration, win, super::win::NEW_GAME, unicode)
-        .chars()
-        .count();
-    u16::try_from(slider_len.max(other_len)).unwrap_or(u16::MAX)
+pub(super) fn footer_text(win: &WinState, focus: usize, unicode: bool) -> String {
+    build_footer(win, focus == WIN_SLIDER, unicode, win.is_animating())
 }
 
-pub(super) fn centered_button_rects(
-    area: Rect,
-    labels: &[(String, bool)],
-    marker_columns: u16,
-    gap: u16,
-) -> Vec<Rect> {
-    let widths: Vec<u16> = labels
-        .iter()
-        .map(|(label, _)| {
-            u16::try_from(label.chars().count())
-                .unwrap_or(u16::MAX)
-                .saturating_add(marker_columns)
-        })
-        .collect();
-    let total: u16 = widths.iter().copied().sum::<u16>().saturating_add(
-        gap.saturating_mul(u16::try_from(widths.len().saturating_sub(1)).unwrap_or(0)),
-    );
-    let mut x = area.x.saturating_add(area.width.saturating_sub(total) / 2);
-    widths
+pub(super) fn max_footer_width(win: &WinState, unicode: bool) -> u16 {
+    let cases = [
+        (true, win.has_animation),
+        (true, false),
+        (false, win.has_animation),
+        (false, false),
+    ];
+    cases
         .into_iter()
-        .map(|w| {
-            let rect = Rect::new(x, area.y, w, 1).intersection(area);
-            x = x.saturating_add(w).saturating_add(gap);
-            rect
-        })
-        .collect()
+        .map(|(slider_focus, anim)| cols(&build_footer(win, slider_focus, unicode, anim)))
+        .max()
+        .unwrap_or(0)
 }
 
 pub(super) fn draw_inline_button(
@@ -243,7 +226,6 @@ pub(super) fn draw_muted_wrapped(frame: &mut Frame, area: Rect, text: &str, ctx:
 }
 
 pub(super) fn handle_shortcuts(
-    celebration: CelebrationId,
     focus: &mut usize,
     win: &mut WinState,
     key: &KeyEvent,
@@ -252,11 +234,11 @@ pub(super) fn handle_shortcuts(
     if !key.modifiers.contains(KeyModifiers::CONTROL) {
         match key.code {
             KeyCode::Char('x') => {
-                win.mute_now(celebration, focus);
+                win.mute_now(focus);
                 return true;
             }
             KeyCode::Char('X') => {
-                win.toggle_always(celebration, focus);
+                win.toggle_always(focus);
                 return true;
             }
             _ => {}
@@ -276,7 +258,6 @@ pub(super) fn handle_shortcuts(
 }
 
 pub(super) fn handle_slider_key(
-    celebration: CelebrationId,
     focus: &mut usize,
     win: &mut WinState,
     key: &KeyEvent,
@@ -287,11 +268,7 @@ pub(super) fn handle_slider_key(
     }
     match sound_row::handle_key(key, action, win.win_channel, false) {
         KeyOutcome::Changed(next) => {
-            win.win_channel = next;
-            if !next.enabled {
-                win.muted_now = true;
-            }
-            win.repair_focus(celebration, focus);
+            win.apply_win_channel(focus, next);
             true
         }
         KeyOutcome::Consumed => true,
@@ -299,15 +276,7 @@ pub(super) fn handle_slider_key(
     }
 }
 
-pub(super) struct ControlRects {
-    pub slider: Rect,
-    pub mute_now: Rect,
-    pub mute_always: Rect,
-    pub skip: Option<Rect>,
-}
-
 pub(super) fn handle_mouse_controls(
-    celebration: CelebrationId,
     focus: &mut usize,
     win: &mut WinState,
     rects: &ControlRects,
@@ -321,11 +290,7 @@ pub(super) fn handle_mouse_controls(
         {
             *focus = WIN_SLIDER;
             if let Some(next) = changed {
-                win.win_channel = next;
-                if !next.enabled {
-                    win.muted_now = true;
-                }
-                win.repair_focus(celebration, focus);
+                win.apply_win_channel(focus, next);
             }
             return true;
         }
@@ -334,16 +299,16 @@ pub(super) fn handle_mouse_controls(
         return false;
     };
     if rects.skip.is_some_and(|rect| contains(rect, cell)) {
-        win.skip(celebration, focus);
+        win.skip(focus);
         return true;
     }
     if win.can_mute_now() && contains(rects.mute_now, cell) {
-        win.mute_now(celebration, focus);
+        win.mute_now(focus);
         return true;
     }
     if win.sound_controls_active() && contains(rects.mute_always, cell) {
         *focus = MUTE_ALWAYS;
-        win.toggle_always(celebration, focus);
+        win.toggle_always(focus);
         return true;
     }
     false

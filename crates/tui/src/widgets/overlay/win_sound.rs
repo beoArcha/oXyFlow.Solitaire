@@ -18,15 +18,14 @@ const FOCUS_ORDER: [usize; 7] = [
     MENU,
 ];
 
-pub(super) const MUTE_BUTTON_GAP: u16 = 2;
-
 /// Playback and win-sound state owned by `Modal::Win`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WinState {
+    pub frames: &'static [CelebrationFrame],
     pub frame: usize,
     pub anim_done: bool,
+    pub has_animation: bool,
     pub started_at: Option<Instant>,
-    pub reduced_motion: bool,
     pub audio_status: AudioStatus,
     pub sound_enabled: bool,
     pub win_channel: ChannelSettings,
@@ -34,17 +33,16 @@ pub struct WinState {
     pub muted_now: bool,
     pub stop_sound: bool,
     pub sound_row: SoundRow,
-    #[cfg(test)]
-    pub frames_override: Option<&'static [CelebrationFrame]>,
 }
 
 impl Default for WinState {
     fn default() -> Self {
         Self {
+            frames: celebration::spec(CelebrationId::default()).frames,
             frame: 0,
             anim_done: true,
+            has_animation: false,
             started_at: None,
-            reduced_motion: false,
             audio_status: AudioStatus::NoDevice,
             sound_enabled: false,
             win_channel: ChannelSettings::default(),
@@ -52,8 +50,6 @@ impl Default for WinState {
             muted_now: false,
             stop_sound: false,
             sound_row: SoundRow::default(),
-            #[cfg(test)]
-            frames_override: None,
         }
     }
 }
@@ -61,27 +57,13 @@ impl Default for WinState {
 impl WinState {
     /// Initializes playback and win-sound state when opening the win screen.
     pub fn open(
-        celebration: CelebrationId,
+        frames: &'static [CelebrationFrame],
         now: Instant,
         settings: &Settings,
         audio_status: AudioStatus,
-        #[cfg(test)] frames_override: Option<&'static [CelebrationFrame]>,
     ) -> Self {
-        let count = {
-            #[cfg(test)]
-            {
-                frames_override.map_or_else(
-                    || celebration::spec(celebration).frames.len(),
-                    <[CelebrationFrame]>::len,
-                )
-            }
-            #[cfg(not(test))]
-            {
-                celebration::spec(celebration).frames.len()
-            }
-        };
         let (frame, anim_done) =
-            celebration::frame_at(count, Duration::ZERO, settings.reduced_motion);
+            celebration::frame_at(frames.len(), Duration::ZERO, settings.reduced_motion);
         let win_channel = settings.audio.win.clamped();
         let sound_enabled = settings.audio.enabled;
         let can_mute_now = audio_status.is_ready()
@@ -90,10 +72,11 @@ impl WinState {
             && settings.audio.master > 0
             && win_channel.level > 0;
         Self {
+            frames,
             frame,
             anim_done,
+            has_animation: !anim_done,
             started_at: (!anim_done).then_some(now),
-            reduced_motion: settings.reduced_motion,
             audio_status,
             sound_enabled,
             win_channel,
@@ -101,47 +84,36 @@ impl WinState {
             muted_now: false,
             stop_sound: false,
             sound_row: SoundRow::default(),
-            #[cfg(test)]
-            frames_override,
         }
-    }
-
-    pub fn frames(&self, celebration: CelebrationId) -> &'static [CelebrationFrame] {
-        #[cfg(test)]
-        if let Some(frames) = self.frames_override {
-            return frames;
-        }
-        celebration::spec(celebration).frames
     }
 
     pub fn current_frame(&self, celebration: CelebrationId) -> &'static CelebrationFrame {
-        self.frames(celebration)
+        self.frames
             .get(self.frame)
             .unwrap_or_else(|| celebration::spec(celebration).static_frame())
     }
 
-    pub fn is_animating(&self, celebration: CelebrationId) -> bool {
-        !self.anim_done && !self.reduced_motion && self.frames(celebration).len() > 1
+    pub fn is_animating(&self) -> bool {
+        !self.anim_done
     }
 
     /// Advances the frame at `now`. Returns `true` only when the visible frame or done state
     /// changes.
-    pub fn tick(&mut self, celebration: CelebrationId, now: Instant, focus: &mut usize) -> bool {
+    pub fn tick(&mut self, now: Instant, focus: &mut usize) -> bool {
         if self.anim_done {
             return false;
         }
-        let count = self.frames(celebration).len();
         let elapsed = self
             .started_at
             .map_or(Duration::ZERO, |start| now.saturating_duration_since(start));
-        let (next, done) = celebration::frame_at(count, elapsed, self.reduced_motion);
+        let (next, done) = celebration::frame_at(self.frames.len(), elapsed, false);
         if next == self.frame && done == self.anim_done {
             return false;
         }
         self.frame = next;
         self.anim_done = done;
         if done {
-            self.repair_focus(celebration, focus);
+            self.repair_focus(focus);
         }
         true
     }
@@ -157,28 +129,28 @@ impl WinState {
             && !self.muted_now
     }
 
-    pub fn is_reachable(&self, celebration: CelebrationId, index: usize) -> bool {
+    pub fn is_reachable(&self, index: usize) -> bool {
         match index {
             NEW_GAME | SAME_SEED | MENU => true,
-            SKIP => self.is_animating(celebration),
+            SKIP => self.is_animating(),
             WIN_SLIDER | MUTE_ALWAYS => self.sound_controls_active(),
             MUTE_NOW => self.can_mute_now(),
             _ => false,
         }
     }
 
-    pub fn repair_focus(&self, celebration: CelebrationId, focus: &mut usize) {
-        if !self.is_reachable(celebration, *focus) {
+    pub fn repair_focus(&self, focus: &mut usize) {
+        if !self.is_reachable(*focus) {
             *focus = NEW_GAME;
         }
     }
 
-    pub fn step_focus(&self, celebration: CelebrationId, focus: &mut usize, forward: bool) {
-        self.repair_focus(celebration, focus);
-        let pos = FOCUS_ORDER
-            .iter()
-            .position(|item| *item == *focus)
-            .unwrap_or(4);
+    pub fn step_focus(&self, focus: &mut usize, forward: bool) {
+        self.repair_focus(focus);
+        let Some(pos) = FOCUS_ORDER.iter().position(|item| *item == *focus) else {
+            *focus = NEW_GAME;
+            return;
+        };
         let len = FOCUS_ORDER.len();
         for offset in 1..=len {
             let next_pos = if forward {
@@ -187,39 +159,47 @@ impl WinState {
                 (pos + len - offset % len) % len
             };
             let candidate = FOCUS_ORDER[next_pos];
-            if self.is_reachable(celebration, candidate) {
+            if self.is_reachable(candidate) {
                 *focus = candidate;
                 return;
             }
         }
     }
 
-    pub fn skip(&mut self, celebration: CelebrationId, focus: &mut usize) {
-        self.frame = self.frames(celebration).len().saturating_sub(1);
+    pub fn skip(&mut self, focus: &mut usize) {
+        self.frame = self.frames.len().saturating_sub(1);
         self.anim_done = true;
         self.muted_now = true;
         self.stop_sound = true;
-        self.repair_focus(celebration, focus);
+        self.repair_focus(focus);
     }
 
-    pub fn mute_now(&mut self, celebration: CelebrationId, focus: &mut usize) {
+    pub fn mute_now(&mut self, focus: &mut usize) {
         if self.can_mute_now() {
             self.muted_now = true;
             self.stop_sound = true;
-            self.repair_focus(celebration, focus);
+            self.repair_focus(focus);
         }
     }
 
-    pub fn toggle_always(&mut self, celebration: CelebrationId, focus: &mut usize) {
-        if !self.sound_controls_active() {
-            return;
-        }
-        self.win_channel.enabled = !self.win_channel.enabled;
-        if !self.win_channel.enabled {
+    pub fn apply_win_channel(&mut self, focus: &mut usize, next: ChannelSettings) {
+        self.win_channel = next;
+        if !next.enabled {
             self.muted_now = true;
             self.stop_sound = true;
         }
-        self.repair_focus(celebration, focus);
+        self.repair_focus(focus);
+    }
+
+    pub fn toggle_always(&mut self, focus: &mut usize) {
+        if !self.sound_controls_active() {
+            return;
+        }
+        let next = ChannelSettings {
+            enabled: !self.win_channel.enabled,
+            ..self.win_channel
+        };
+        self.apply_win_channel(focus, next);
     }
 
     pub fn step_volume(&mut self, forward: bool) {

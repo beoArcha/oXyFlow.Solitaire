@@ -9,6 +9,7 @@ use super::deals::Origin;
 use super::{App, Modal, Screen};
 use crate::action::Action;
 use crate::audio::{AudioChannel, SoundCue};
+use crate::celebration;
 use crate::input::primary_key_event;
 use crate::screens::Effect;
 use crate::screens::board::Start;
@@ -167,12 +168,10 @@ impl App {
                 let celebration = self.celebrations.pick(self.settings.celebrations);
                 self.audio.play(SoundCue::Celebration(celebration));
                 let win = WinState::open(
-                    celebration,
+                    celebration::spec(celebration).frames,
                     self.now,
                     &self.settings,
                     self.audio.status(),
-                    #[cfg(test)]
-                    self.test_celebration_frames,
                 );
                 Modal::Win {
                     focus,

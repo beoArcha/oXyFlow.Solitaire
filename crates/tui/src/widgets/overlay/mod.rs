@@ -44,6 +44,7 @@ mod tabs;
 mod tests;
 mod win;
 mod win_controls;
+mod win_layout;
 mod win_sound;
 #[cfg(test)]
 mod win_tests;
