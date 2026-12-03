@@ -8,8 +8,6 @@
 mod exhaustive;
 mod heuristic;
 mod layout;
-#[cfg(test)]
-mod naive;
 mod position;
 mod steps;
 #[cfg(test)]
