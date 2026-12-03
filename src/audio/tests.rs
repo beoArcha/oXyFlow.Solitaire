@@ -177,10 +177,12 @@ fn celebration_plays_on_win_channel_with_selected_style_fallback_and_soft_shape(
     let def_id = cue_sound_id(SoundCue::Celebration(CelebrationId::DrumRoll1), |name| {
         lib.sound(name).is_some()
     });
-    let fallback_id = cue_sound_id(SoundCue::Celebration(CelebrationId::Trumpets2), |name| {
+    let trumpets2_id = cue_sound_id(SoundCue::Celebration(CelebrationId::Trumpets2), |name| {
         lib.sound(name).is_some()
     });
+    let fallback_id = cue_sound_id(SoundCue::Celebration(CelebrationId::Trumpets2), |_| false);
     assert_eq!(def_id, "drum_roll_1");
+    assert_eq!(trumpets2_id, "trumpets_2");
     assert_eq!(fallback_id, "fireworks_1");
 
     let mut def_eng = configured_engine(&lib, "default", opts, 1);
