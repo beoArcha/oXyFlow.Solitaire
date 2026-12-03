@@ -47,7 +47,7 @@ Order of work: the card style, then the game.
 - **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a cited public-domain rules source)
 - **Priority:** P2. Owner request 2026-11-26 (the FreeCell family has a single game).
 - **Depends on:** P6-05 (the pattern of a new variant), P6-12
-- **Refactor:** runs after O-136, O-137 and O-138.
+- **Refactor:** runs after O-136 and O-137.
 - **Files:** `crates/core/src/games/freecell/**` (the rules parameter), `crates/core/src/solver/freecell/**`, the
   variant list of `oxysol-core`, `crates/tui/src/screens/game_select/catalog.rs`, `locales/*/{menu,rules}.toml`,
   `docs/wiki/rules/freecell.md`, `docs/tech/architecture.md` (the games list), tests
@@ -69,7 +69,7 @@ Order of work: the card style, then the game.
 - **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a cited public-domain rules source)
 - **Priority:** P2. Owner request 2026-11-26.
 - **Depends on:** P7-10
-- **Refactor:** runs after O-136, O-137 and O-138.
+- **Refactor:** runs after O-136 and O-137.
 - **Files:** as P7-10, plus `crates/tui/src/layout/columns.rs` (eight cells or ten columns), tests
 - **Scope:**
   - **Eight Off:** eight columns of six cards, eight cells of which four start filled, columns built down in suit, only a
@@ -104,16 +104,17 @@ Order of work: the card style, then the game.
 
 - **Owner:** Medium
 - **Priority:** P2. Follow-up of P6-06 (owner rule 2026-11-25: new solver features go to the next phase).
-- **Depends on:** P6-06, P6-14
-- **Refactor:** runs after O-134, P6-14 and P6-16, and before O-137 and O-138.
+- **Depends on:** P6-06, P6-14, P6-16, P6-17, P7-55, P7-56
+- **Refactor:** runs before O-137.
 - **Files:** `crates/core/src/solver/{klondike,spider,golf}/**`, `crates/core/src/solver/mod.rs` (the entry with
   options), `crates/tui/src/app/deals.rs`, `crates/tui/src/screens/game_select/**` (the "winnable search is off" note
   goes away for options the solver covers), `crates/core/tests/solver_perf.rs`, `docs/tech/decisions.md` (T-29), tests
 - **Scope:** the solver models every option of `GameOptions` (Klondike passes through the stock and any card on an
   empty column, Spider deal with an empty column, Golf King-to-Ace wrap and a Queen on a King), so the winnable-deals
   search, the winnable check and the solver hints work for non-default options too. Curated seeds stay for the default
-  options only. With any card on an empty column a Klondike position no longer fits the packed layout of P6-14, so
-  `Layout::of` returns `None` and the search keeps whole positions.
+  options only. Limited passes add 2 bits to the Klondike position, so it still fits 128 bits (119). Any card on an
+  empty column does not fit: it uses the 192-bit word of P7-56, or whole positions if the PR shows that this is simpler
+  and stays below 32 MiB.
 - **Acceptance:** model tests against the engine move by move for every option; the solver table for seeds 0-49 per
   option recorded in T-29; the game choice offers the winnable search for every option the solver covers.
 
@@ -124,9 +125,10 @@ phase 7 either and run alongside the cards above, in this order. Each step of th
 one cheaper to measure and needs no rework later.
 
 1. Interface, no solver: O-116 → O-117; O-120 → O-121 (O-121 is a DRAFT with the owner's open questions).
-2. Solver speed and quality: P6-14 → P6-16 → P7-13 (P7-13 needs P6-14; its Golf part changes the rank-group dead test
-   of P6-16 for the wrap option, and its Klondike part drops the talon key as a set when the passes are limited, as the
-   P6-14 card states). P6-13 and P6-17 at any point, P6-15 after P6-14.
+2. Solver speed, memory and quality (decision T-60, reasons and numbers in `docs/tech/solver-review.md`): P6-14 and
+   P8-23 are done, then P7-55 → P6-16 → P7-56 → P6-15 → P6-17 → P7-13 → O-137. P7-13 changes the rank-group dead test of
+   P6-16 for the wrap option, and its Klondike part drops the talon key as a set when the passes are limited, as the
+   P6-14 card states.
 3. In-play solver and hints: P6-11 → O-115 → O-119; P6-10 last.
 
 ### O-116 — The bottom bar: `a`, `e` and `s` by preference, only the ones that are available
@@ -252,7 +254,7 @@ one cheaper to measure and needs no rework later.
 - **Owner:** Medium
 - **Priority:** P2. Solver review 2026-11-25 (item 6, Klondike part).
 - **Depends on:** P6-12
-- **Refactor:** runs after O-134; O-137 and O-138 follow this card.
+- **Refactor:** runs after O-134; O-137 follows this card.
 - **Files:** `crates/core/src/solver/klondike/{mod,position,steps}.rs` (161, 231, 184; add `heuristic.rs` rather than
   grow `position.rs`), `crates/core/src/solver/mod.rs` (strategy choice), `solver/tests/api.rs`,
   `docs/tech/decisions.md` (T-29), tests
@@ -271,53 +273,93 @@ one cheaper to measure and needs no rework later.
   (target on seeds 0-49 at 100k: draw 1 below 15 %, draw 3 below 18 %); every `Winnable` replays; pinned node counts
   updated knowingly; best-first memory at 100k nodes reported.
 
-### P6-16 — Golf solver: a proof by rank groups, a packed key, a lower budget
+### P8-23 — Solver review: every game, and the packed position where it fits
 
 - **Owner:** Medium
-- **Priority:** P3. Solver review 2026-11-25 (item 7, Golf part).
+- **Priority:** P2. Owner request 2026-12-03, decisions T-59 and T-60 (moved from phase 8, the ID stays).
+- **Depends on:** P6-14
+- **Files:** `docs/tech/solver-review.md` (new), `crates/core/src/solver/**`, `crates/core/tests/**`,
+  `docs/tech/architecture.md`, `docs/tech/decisions.md`
+- **Scope:** the analysis of stored positions, memory and processor load of every solver. The changes it proposes belong
+  to the cards P7-55, P6-16, P7-56, P6-15, P6-17, P7-13 and O-137.
+- **Acceptance:** `docs/tech/solver-review.md` says for every game what is calculated and what is measured.
+
+### P7-55 — Klondike solver: no repeated talon steps, a short depth-first pass
+
+- **Owner:** Small
+- **Priority:** P2. Solver review P8-23, decision T-60.
+- **Depends on:** P6-14
+- **Files:** `crates/core/src/solver/klondike/{mod,steps}.rs`, `crates/core/src/solver/tests/**`,
+  `crates/core/tests/**`, `docs/tech/decisions.md` (T-29), tests
+- **Scope:**
+  - In draw 3 `talon_plays` makes the same step many times when `waste_len % 3 != 0`. A `u32` mask over `waste_len` ends
+    that; the order of the remaining steps stays.
+  - A short depth-first pass before the best-first search, inside the same budget. Its length is measured on seeds 0-199
+    (2k, 5k and 10k positions) and only the best one is kept; if none lowers Unknown, the pass is not added.
+- **Acceptance:** the mask alone changes no verdict, node count or move; with the pass no verdict flips between
+  `Winnable` and `Unwinnable` and Unknown falls (target in draw 3 on seeds 0-49: below 18 %); every `Winnable` replays;
+  time and Unknown before and after are in the PR.
+
+### P6-16 — Golf and TriPeaks solvers: exact 64-bit keys, a proof by rank groups, lower budgets
+
+- **Owner:** Medium
+- **Priority:** P3. Solver review 2026-11-25 (item 7, Golf part) and P8-23, decision T-60.
 - **Depends on:** P6-12
-- **Refactor:** runs before O-138; share rank-group counting with tripeaks in `crates/core/src/solver/face.rs`.
-- **Files:** `crates/core/src/solver/golf/{mod,position,steps}.rs` (69, 117, 65), `crates/core/src/solver/mod.rs`
-  (`DEFAULT_GOLF_NODES`), `docs/tech/decisions.md` (T-45), tests
-- **Fix:** a position is dead when the remaining tableau ranks form more contiguous rank groups than chains can still
-  start (`groups > stock_len + can_start_now`, where `can_start_now` is 1 when the current waste rank is adjacent to some
-  rank still on the table, else 0): a chain plays ranks one apart, so it stays inside one group, and each chain starts
-  from the waste or a stock card. Rank groups follow the engine's `games::golf::ranks_adjacent`: in oXySol a king and an
-  ace are **not** adjacent (T-45), so groups do not wrap from king to ace. Pack the key (seven heights, stock size, waste rank) into one `u64`.
+- **Refactor:** runs before O-137; share rank-group counting with tripeaks in `crates/core/src/solver/face.rs`.
+- **Files:** `crates/core/src/solver/{golf,tripeaks}/**`, `crates/core/src/solver/{hash,face,mod}.rs`,
+  `crates/core/src/solver/search/**`, `docs/tech/decisions.md` (T-45), tests
+- **Scope:**
+  - **Keys, as the first PR:** the visited set holds the whole position in one exact `u64` (Golf 30 bits, TriPeaks 37)
+    instead of a 128-bit hash. Verdicts, node counts and moves stay the same.
+  - **Dead test of Golf:** a position is dead when the remaining tableau ranks form more contiguous rank groups than
+    chains can still start (`groups > stock_len + can_start_now`, where `can_start_now` is 1 when the current waste rank
+    is adjacent to some rank still on the table, else 0): a chain plays ranks one apart, so it stays inside one group,
+    and each chain starts from the waste or a stock card. Rank groups follow the engine's `games::golf::ranks_adjacent`:
+    in oXySol a king and an ace are **not** adjacent (T-45), so groups do not wrap from king to ace.
+  - **Budgets:** the lowest default budgets of Golf and TriPeaks that keep their results.
 - **Acceptance:** the dead test checked against an exhaustive engine search on 50 small constructed positions; seeds
-  0-999 give the same verdicts as today with fewer nodes; the default budget lowered so seeds 0-49 stay at 0 % Unknown.
+  0-999 give the same verdicts as today, Golf with fewer nodes; with the lower budgets seeds 0-49 stay at 0 % Unknown;
+  time and peak memory before and after are in the PR (calculated target: at most 13.5 MiB each).
 
-### P6-13 — Winnable deals: a small thread pool, same seed as one thread
+### P7-56 — Solver: one trait for packed words, 192 bits for FreeCell
 
 - **Owner:** Medium
-- **Priority:** P2. Solver review 2026-11-25 (item 4).
-- **Depends on:** —
-- **Files:** `src/solver.rs` (225), `crates/tui/src/app/deals.rs` (221), `crates/tui/src/solver.rs` (144), tests
-- **Problem:** one worker solves up to 40 seeds (`SEED_CAP`) one after another for "winnable deals only".
-- **Fix:** `ThreadSolver` runs `min(available_parallelism - 1, 4)` workers (at least one) on `std::thread`, sharing the
-  generation counter; answers carry their query id; the TUI accepts the first `Winnable` **in submission order**,
-  waiting for earlier queries still running, so the chosen seed is exactly the one-thread result. No change in
-  `crates/core`.
-- **Memory check (review 2026-11-25):** once P6-15 has made Australian Patience best-first, measure the peak memory
-  of four workers each running best-first at 300k positions; record it here and cap the pool if it is too high.
-- **Acceptance:** a test with a stub solver that answers out of order picks the same seed as in order; cancel drops
-  every worker's pending jobs; time to a proven deal for Spider 4 suits, Yukon and Australian Patience (20 searches
-  each) measured before and after.
+- **Priority:** P2. Solver review P8-23, decision T-60.
+- **Depends on:** P6-14
+- **Files:** `crates/core/src/solver/packed.rs`, `crates/core/src/solver/klondike/**`,
+  `crates/core/src/solver/freecell/**` (new `layout.rs`), `crates/core/src/solver/search/**`,
+  `docs/tech/architecture.md`, `docs/tech/decisions.md` (T-29), tests
+- **Scope:**
+  - The trait `Word` (`BITS`, `ZERO`, `get`, `set`) from `docs/tech/solver-review.md` with one implementation each for
+    `u64`, `[u64; 2]` and `[u64; 3]`; `Packed`, `Writer` and `Reader` are generic over it. There is no 256-bit word:
+    Spider needs at least 523 bits and gets its own store in P6-17.
+  - Klondike moves from `u128` to `[u64; 2]`, the same bits at the same places.
+  - FreeCell (132 bits) keeps its best-first positions in 192 bits, the rest are check bits.
+  - A word size that no solver uses yet is added by the card that needs it.
+- **Acceptance:** the same verdicts, node counts and moves on seeds 0-199 for Klondike and FreeCell; a round trip of
+  every position met on these seeds; a wrong bit is found by the check bits; peak memory of FreeCell measured (30.8 MiB
+  before, calculated target 7.5 MiB); the time is at most 5 % worse.
 
 ### P6-15 — Yukon family and Pyramid Relaxed: best-first and complete pruning
 
 - **Owner:** Medium
 - **Priority:** P2. Solver review 2026-11-25 (item 6, Yukon and Pyramid part).
-- **Depends on:** P6-12, P6-14 (same approach)
-- **Refactor:** O-137 and O-138 follow this card.
-- **Files:** `crates/core/src/solver/yukon/{mod,position,steps}.rs` (153, 264, 180; new `heuristic.rs`),
-  `crates/core/src/solver/pyramid/{mod,steps}.rs` (99, 137), `crates/core/src/solver/mod.rs`, `solver/tests/api.rs`,
+- **Depends on:** P6-12, P6-14 (same approach), P7-56 (the packed words)
+- **Refactor:** O-137 follows this card.
+- **Files:** `crates/core/src/solver/yukon/**` (new `heuristic.rs`, `layout.rs`), `crates/core/src/solver/pyramid/**`,
+  `crates/core/src/solver/{packed,hash,mod}.rs`, `crates/core/src/solver/search/**`, `solver/tests/api.rs`,
   `docs/tech/decisions.md` (T-29, T-41), tests
 - **Fix:** `score()` and `BestFirst` where it lowers Unknown; drop the `Down` step in the same-suit-down variants
   (Russian Solitaire, Australian Patience: a card moved back could only take the lower card of its suit, which is
-  already home); keep `Down` in Yukon, Alaska and Moosehide, where a group can build onto it.
+  already home); keep `Down` in Yukon, Alaska and Moosehide, where a group can build onto it, but not for a card that is
+  safe at home.
+- **Memory and load (P8-23, T-60):** best-first never keeps whole positions. Yukon Classic and Australian Patience use a
+  128-bit store, Pyramid an exact `u64` key and a packed store; its position first has to know the root order of the
+  talon. The PR decides by measurement whether Pyramid stores 64 bits (5 check bits) or 128. `fits()` of Yukon becomes
+  one integer comparison. The budgets are set again.
 - **Acceptance:** seeds 0-199: no verdict flips; Unknown on seeds 0-49 lower for Yukon (32 %), Australian Patience
-  (34 %) and Pyramid Relaxed (22 %); T-29 and T-41 tables replaced.
+  (34 %) and Pyramid Relaxed (22 %); no solver of this card needs more than 32 MiB; time and peak memory before and
+  after are in the PR; T-29 and T-41 tables replaced.
 
 ### P6-17 — Spider 2 and 4 suits: a beam stratified by deals left
 
@@ -326,10 +368,14 @@ one cheaper to measure and needs no rework later.
 - **Depends on:** —
 - **Refactor:** runs after O-134 and O-135 (uses the shared `beam` driver instead of a new `spider/beam.rs`).
 - **Files:** `crates/core/src/solver/spider/multi.rs` (306 LOC, already over the warning: move the beam into
-  `spider/beam.rs`), `crates/core/src/solver/spider/multi_moves.rs` (178), `solver/tests/api.rs`,
+  `spider/beam.rs`), `crates/core/src/solver/spider/multi_moves.rs` (178), `crates/core/src/solver/spider/layout.rs`
+  (new), `crates/core/src/solver/search/weighted_best_first.rs`, `solver/tests/api.rs`,
   `docs/tech/decisions.md` (T-29), tests
 - **Fix:** the beam keeps its width per stratum of deals left (`stock_len / 10`), so positions that dealt early do not
   crowd out ones that still hold the stock. Spider 2/4 still never answers `Unwinnable`.
+- **Memory (P8-23, T-60), as the first PR:** `weighted_best_first.rs` keeps its positions in `Chunks`, with `u32` indices
+  and a flat store of 96 bytes per position, so Spider with 4 suits falls from 244-486 MiB to about 20 MiB (calculated).
+  The search order, the verdicts and the node counts stay the same; the peak is measured before and after.
 - **Acceptance:** seeds 0-49 at 150k: Spider 4 suits Winnable up from 80 % (target about 90 %), Spider 2 stays 100 %,
   average time not higher than today; pinned node counts updated knowingly.
 
@@ -1283,10 +1329,8 @@ Order of work:
    helpers), O-134 (`solver/mod.rs` dispatch, search path/solution helpers and Spider scoring) → O-135
    (`WeightedBestFirst` and stratified `Beam` in `solver/search/` before P6-17), and O-136 (engine transfer, hint and
    adjacency helpers before P7-10..P7-12).
-3. Phase-6/7 solver cards: P6-14 → P6-16 → P7-13, P6-15 after P6-14, and P6-17 after O-134 and O-135.
-4. Solver refactor Wave 2 (after P6-14, P6-15, P6-16 and P7-13, and before P7-10/P7-11): O-137 (shared `Foundations`,
-   `is_safe` and `from_piles` loaders) → O-138 (const-generic `Columns`, `Talon`, `covers` table and Klondike/Yukon
-   step builders), then P7-10 → P7-11.
+3. Solver cards: the order in "Moved from phase 6", step 2 (decision T-60).
+4. Solver refactor Wave 2 (after all solver cards, and before P7-10/P7-11): O-137, then P7-10 → P7-11.
 
 ### O-130 — xtask tests: one helper for unique temp directories
 
@@ -1432,43 +1476,33 @@ Order of work:
   - `cargo xtask check --quick` passes (including `flows/*` and `playout.rs`); identical `legal_moves()`, `apply()`
     errors and `hint()` on seeds 0-49; all `rules.rs` max function CCN ≤ 7.
 
-### O-137 — Solver: share `Foundations`, `is_safe` and `from_piles` loaders
+### O-137 — Solver: shared parts, smaller positions, the curated table again
 
 - **Owner:** Medium
-- **Priority:** P3. Code quality and solver refactor (Wave 2 — after `P6-14`, `P6-15`, `P7-13`; before `P7-10`).
-- **Depends on:** O-134, P6-14, P6-15, P7-13
-- **Files:** `crates/core/src/solver/{foundations,face}.rs` (`foundations.rs` new),
-  `crates/core/src/solver/{klondike,freecell,yukon}/{mod,position}.rs`
-- **Scope:**
-  - Extract `Foundations` (`from_piles`, `accepts`, `top`, `slot`, `index_for`, `place`, `lift`, `is_safe_alternating`,
-    `is_safe_by`) in `crates/core/src/solver/foundations.rs` and `load_columns` in `crates/core/src/solver/face.rs`.
-  - Unify `settle_once` column and cell loops across `solver/{klondike,freecell,yukon}`, keeping exact loop order and
-    `is_safe` semantics.
-  - No behaviour change.
-- **Acceptance:**
-  - `cargo xtask check --quick` passes; identical verdicts and exact node counts on the recorded seeds (`T-29`, `T-41`,
-    `P6-14`, `P6-15`, `P7-13`); `size_of::<Position>()` unchanged; `solver_perf.rs` average time not slower than +5%;
-    `from_piles` and `settle_once` CCN ≤ 6.
-
-### O-138 — Solver: const-generic `Columns`, `Talon`, `covers` table and Klondike/Yukon step builders
-
-- **Owner:** Medium
-- **Priority:** P3. Code quality and solver refactor (Wave 2 — after `O-137` and `P6-16`; before `P7-10..P7-11`).
-- **Depends on:** O-137, P6-14, P6-15, P6-16, P7-13
-- **Files:** `crates/core/src/solver/board.rs` (new),
+- **Priority:** P3. Code quality and solver refactor (Wave 2, the last solver card; before `P7-10..P7-11`). It takes in
+  the former O-138 (decision T-60).
+- **Depends on:** O-134, P6-14, P6-15, P6-16, P6-17, P7-13, P7-55, P7-56
+- **Files:** `crates/core/src/solver/{foundations,board}.rs` (new), `crates/core/src/solver/face.rs`,
   `crates/core/src/solver/{klondike,yukon,freecell}/{mod,position,steps}.rs`,
-  `crates/core/src/solver/{pyramid,tripeaks}/position.rs`
-- **Scope:**
-  - Extract const-generic `Columns<const COLS: usize, const CAP: usize>` and `Talon<const CAP: usize>` into
-    `crates/core/src/solver/board.rs`, keeping per-game capacities (`20` Klondike, `24` FreeCell, `52` Yukon) so
-    `Position` byte size does not grow.
-  - Share Klondike/Yukon step builders (`direct`, `placements`, `retreats`) and the `pyramid`/`tripeaks` `covers` table
-    generator.
-  - No behaviour change.
+  `crates/core/src/solver/{pyramid,tripeaks}/position.rs`, `crates/core/src/curated/table.rs`,
+  `crates/core/tests/curated_seeds.rs`, tests
+- **Scope:** three PRs.
+  - **Shared loading and foundations:** `Foundations` (`from_piles`, `accepts`, `top`, `slot`, `index_for`, `place`,
+    `lift`, `is_safe_alternating`, `is_safe_by`) in `foundations.rs` and `load_columns` in `face.rs`. One `settle_once`
+    for the column and cell loops of Klondike, FreeCell and Yukon, with the same loop order and `is_safe` semantics.
+  - **Shared columns and steps:** const-generic `Columns<const COLS: usize, const CAP: usize>` and
+    `Talon<const CAP: usize>` in `board.rs` with the capacities of each game (`20` Klondike, `24` FreeCell, `52` Yukon)
+    and `u8` lengths; the step builders of Klondike and Yukon (`direct`, `placements`, `retreats`) and the `covers` table
+    generator of Pyramid and TriPeaks. Steps are sorted in the output buffer, without extra allocations.
+  - **Curated table:** generated again with the final solvers, because draw 3 seed 22 ("easy") needs 33 times the default
+    budget. Then `PROOF_BUDGET_FACTOR` in `curated_seeds.rs` goes away.
 - **Acceptance:**
-  - `cargo xtask check --quick` passes; identical verdicts and exact node counts across all variants and options on the
-    recorded seeds; `size_of::<Position>()` unchanged (asserted in tests); `solver_perf.rs` average time not slower than
-    +5%; every `solver/*` file sum-CCN ≤ 30, max function CCN ≤ 8, cross-module duplication < 15%.
+  - The first two PRs change no behaviour: identical verdicts and exact node counts across all variants and options on
+    the recorded seeds; `size_of::<Position>()` not larger than before (asserted in tests); `solver_perf.rs` average time
+    not slower than +5%.
+  - Every `solver/*` file sum-CCN ≤ 30, max function CCN ≤ 8, `from_piles` and `settle_once` CCN ≤ 6, cross-module
+    duplication < 15%.
+  - Every curated deal is proven at the default budget.
 
 ### O-139 — TUI test support: split the file and remove the copy in `headless`
 

@@ -10,10 +10,9 @@ Exit criteria:
 - the second set of music, P8-09 to P8-12, is DONE (decision T-55);
 - the rest of the Settings review, O-148 and O-152, is DONE (decision T-56);
 - the code review, P8-13 to P8-17, and the release files and installers, P8-18 to P8-21, are DONE (decision T-57);
-- the changes to the architecture, e2e and integration tests, P8-22, are DONE (decision T-58);
-- the solver review, P8-23, is DONE (decision T-59).
+- the changes to the architecture, e2e and integration tests, P8-22, are DONE (decision T-58).
 
-Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21 come before P7-02, which describes them. P8-22 and P8-23 come before P8-14, so that the code review relies on the better tests and cleans the final solvers. The code review P8-13 to P8-17 comes last.
+Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21 come before P7-02, which describes them. P8-22 comes before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
 
 Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT until P5-02 is merged, which phase 4 does).
 
@@ -283,7 +282,7 @@ Rules for P8-14 to P8-17:
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-05, P8-13, P8-23, O-138
+- **Depends on:** P8-05, P8-13, O-137
 - **Files:** `crates/core/src/**`
 - **Scope:** the rules above, for the engine, the games and the solver.
 - **Acceptance:** all tests pass unchanged, with the same solver node counts; `solver_perf.rs` is at most 5% slower; the PR lists the comments that were wrong.
@@ -314,28 +313,6 @@ Rules for P8-14 to P8-17:
 - **Files:** `src/**`, `crates/music/src/**`, `crates/mst/src/**`, `crates/audio/src/**`, `xtask/src/**`
 - **Scope:** the rules above. In the synthesizer a number says what it sets and in which unit; in the storage each table, column and key name exists once, and migrations that were released are not edited.
 - **Acceptance:** all tests pass unchanged; two renders of the same piece, before and after on the same machine, are identical; a database of 0.7 opens.
-
-## Solvers
-
-### P8-23 — Solver review: every game, and the packed position where it fits
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-03, decision T-59.
-- **Depends on:** P6-14, P6-16, P7-13, P8-05
-- **Files:** `docs/tech/solver-review.md` (new), `crates/core/src/solver/**`, `crates/core/tests/**`, `crates/core/src/curated/table.rs`, `docs/tech/architecture.md`, `docs/tech/decisions.md`
-- **Scope:** the review first, as its own PR, then one PR per solver that changes.
-  - For every game: the share of Unknown, the time and the peak memory on seeds 0-199; whether each rule that forces or
-    skips a move is sound, checked against a naive search as P6-14 did for Klondike and Yukon.
-  - The packed 128-bit position (`solver/packed.rs`) for the other games. By estimate, not tried: Golf, TriPeaks and
-    Pyramid fit, FreeCell is borderline, the Yukon family and Spider do not. A solver gets it only where the numbers show
-    a gain in memory or time.
-  - Klondike, left over from P6-14: 8 deals in draw 1 and 15 in draw 3 that the depth-first search solved are Unknown now,
-    so try a short depth-first pass before the best-first one. In draw 3 `talon_plays` makes up to 70 duplicate talon
-    steps per position. Draw 3 is at exactly 18 % Unknown on seeds 0-49; the target was below 18 %.
-  - Last, the curated table is generated again, because draw 3 seed 22 ("easy") needs 33 times the default budget. Then
-    `PROOF_BUDGET_FACTOR` in `crates/core/tests/curated_seeds.rs` goes away.
-- **Acceptance:** no verdict flips between `Winnable` and `Unwinnable` without a proven fault; every `Winnable` replays;
-  every PR gives Unknown, time and peak memory before and after; every curated deal is proven at the default budget.
 
 ## Tests
 
