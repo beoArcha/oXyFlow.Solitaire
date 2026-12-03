@@ -60,6 +60,7 @@ pub(super) struct ControlRects {
 pub(super) struct WinLayout {
     pub geometry: Geometry,
     pub text_lines: Vec<String>,
+    /// With the margin that [`dialog::draw_lines`] takes off on each side.
     pub text_rect: Rect,
     pub picture: &'static [&'static str],
     pub picture_rect: Rect,
@@ -215,7 +216,11 @@ pub(super) fn layout_for(
     let geometry = dialog::boxed_for(area, wanted, body_rows, &buttons, resolved);
     let inner = geometry.body.inner(Margin::new(1, 0));
     let mut y = inner.y;
-    let text_rect = Rect::new(inner.x, y, inner.width, text_rows).intersection(geometry.body);
+    let text_rect = Rect {
+        height: text_rows,
+        ..geometry.body
+    }
+    .intersection(geometry.body);
     let heading_rows = text_lines
         .first()
         .map_or(0, |line| dialog::wrapped_rows(line, text_width));

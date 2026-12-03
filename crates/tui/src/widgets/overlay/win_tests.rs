@@ -4,9 +4,10 @@ use oxysol_core::{DrawCount, Session, Variant};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use ratatui::layout::Rect;
+use ratatui::layout::{Margin, Rect};
 
 use super::win::{MENU, MUTE_ALWAYS, MUTE_NOW, NEW_GAME, SAME_SEED, SKIP, WIN_SLIDER};
+use super::win_layout::layout_for;
 use super::{PersonalBest, WinState, draw, focus_index, geometry_for, handle};
 use crate::app::Modal;
 use crate::audio::{AudioOptions, AudioStatus};
@@ -259,6 +260,25 @@ fn geometry_and_buttons_stay_fixed_across_animation_end_and_mute_now() {
     let geom_muted = geometry_for(area, &modal, &b, now, InterfaceSize::default());
     assert_eq!(geom_start.frame, geom_muted.frame);
     assert_eq!(geom_start.buttons, geom_muted.buttons);
+}
+
+#[test]
+fn text_is_drawn_in_the_width_it_was_measured_for() {
+    let now = Instant::now();
+    let layout = layout_for(
+        Rect::new(0, 0, 100, 30),
+        &board(now),
+        now,
+        NEW_GAME,
+        PersonalBest::default(),
+        CelebrationId::DrumRoll1,
+        &WinState::default(),
+        true,
+        InterfaceSize::default(),
+    );
+    let drawn = layout.text_rect.inner(Margin::new(1, 0));
+    assert_eq!(drawn.width, layout.footer_rect.width);
+    assert_eq!(drawn.x, layout.footer_rect.x);
 }
 
 #[test]
