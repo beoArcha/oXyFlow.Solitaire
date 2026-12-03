@@ -1,0 +1,7 @@
+mst 1
+title "Menu step"
+kind effect
+tags interface move
+tempo 300
+parts tick
+tick A5:32@56

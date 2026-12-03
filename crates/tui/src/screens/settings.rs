@@ -64,6 +64,7 @@ pub struct SettingsScreen {
     footer: FooterMap,
     typed: Option<TypedValue>,
     genre_refused: bool,
+    refused: bool,
     sound_rows: [SoundRow; 5],
 }
 
@@ -78,7 +79,12 @@ impl SettingsScreen {
         self.previewing = previewing;
     }
 
-    /// The tab and the focused row of that tab: a tab change is a move, not an activation.
+    /// Whether the last input hit an inert row; reading it forgets it.
+    pub(crate) fn take_refused(&mut self) -> bool {
+        std::mem::take(&mut self.refused)
+    }
+
+    /// The tab and the focused row of that tab.
     pub(crate) fn focus_place(&self) -> (usize, usize) {
         (self.tab.index(), self.focus_index())
     }

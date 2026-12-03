@@ -1,0 +1,7 @@
+mst 1
+title "Menu step"
+kind effect
+tags interface move
+tempo 300
+parts bass
+bass A5:32@26

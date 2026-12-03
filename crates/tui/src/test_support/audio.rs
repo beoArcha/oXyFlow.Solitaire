@@ -5,11 +5,19 @@ use std::rc::Rc;
 
 use crate::audio::{Audio, AudioChannel, AudioSettings, AudioStatus, SoundCue};
 
-/// What the recording audio double was asked to do.
+/// One call to the recording audio double.
+#[derive(Debug, Clone, PartialEq)]
+pub enum AudioCall {
+    Configure(AudioSettings),
+    Play(SoundCue),
+}
+
+/// What the recording audio double was asked to do; `calls` keeps the order of both lists.
 #[derive(Debug, Default)]
 pub struct AudioLog {
     pub cues: Vec<SoundCue>,
     pub configured: Vec<AudioSettings>,
+    pub calls: Vec<AudioCall>,
 }
 
 /// Audio double that records cues and configurations and reports itself ready.
@@ -21,11 +29,15 @@ impl Audio for RecordingAudio {
     }
 
     fn configure(&mut self, settings: &AudioSettings) {
-        self.0.borrow_mut().configured.push(settings.clone());
+        let mut log = self.0.borrow_mut();
+        log.configured.push(settings.clone());
+        log.calls.push(AudioCall::Configure(settings.clone()));
     }
 
     fn play(&mut self, cue: SoundCue) {
-        self.0.borrow_mut().cues.push(cue);
+        let mut log = self.0.borrow_mut();
+        log.cues.push(cue);
+        log.calls.push(AudioCall::Play(cue));
     }
 
     fn stop(&mut self, _channel: AudioChannel) {}

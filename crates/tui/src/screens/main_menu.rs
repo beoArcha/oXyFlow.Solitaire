@@ -206,7 +206,7 @@ impl MainMenu {
         }
     }
 
-    fn searching_games(&self) -> bool {
+    pub(crate) fn searching_games(&self) -> bool {
         matches!(&self.stage, Stage::Game(picker) | Stage::Variants { picker, .. } if picker.searching())
     }
 

@@ -28,6 +28,7 @@ use crate::widgets::moves::{MoveEntry, available_first, entry_style, row_text};
 pub struct MovesWindow {
     pub entries: Vec<MoveEntry>,
     pub focus: usize,
+    pub(super) refused: bool,
 }
 
 impl MovesWindow {
@@ -36,6 +37,7 @@ impl MovesWindow {
         Self {
             entries: available_first(&entries),
             focus: 0,
+            refused: false,
         }
     }
 
@@ -47,9 +49,10 @@ impl MovesWindow {
         self.focus = step(self.focus, self.entries.len(), step_forward);
     }
 
-    fn run_focused(&self) -> Option<Effect> {
-        let entry = self.entries.get(self.focus).filter(|entry| entry.active)?;
-        Some(Effect::Board(entry.action))
+    fn run_focused(&mut self) -> Option<Effect> {
+        let entry = self.entries.get(self.focus)?;
+        self.refused = !entry.active;
+        entry.active.then_some(Effect::Board(entry.action))
     }
 }
 

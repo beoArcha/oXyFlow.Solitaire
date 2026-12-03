@@ -118,6 +118,15 @@ file = "default/illegal.mid"
 sha512 = "25b7caec2441922d6c08c0ef974d7d98ebacb34e7d7aa3c03fc30921a2b2487adb61ca007465d729f31305a5772826479e9772995bec2100188a9327b48540f8"
 
 [[sound]]
+id = "menu_back"
+style = "default"
+kind = "effect"
+title = "Menu back"
+tags = ["interface", "notice"]
+file = "default/menu_back.mid"
+sha512 = "cfd9f199fe2cec0e7190d4a810b9d8c35e59e3ac2dd1e2d5e159afbc9ff0a5c25ee80be6fa2da79ae05205639ecd51ef5ae87c91139cd2d23f1f4bad7c255d56"
+
+[[sound]]
 id = "menu_move"
 style = "default"
 kind = "effect"
@@ -127,6 +136,15 @@ file = "default/menu_move.mid"
 sha512 = "9f706c905a1797536235f0192797aa8bcb0e5996bd6a536ebaebf4ca8f90260060ad220e92f84bc6f5071755ee768bf066650bdcc9517480281ea0d9162d164f"
 
 [[sound]]
+id = "menu_open"
+style = "default"
+kind = "effect"
+title = "Menu open"
+tags = ["interface", "notice"]
+file = "default/menu_open.mid"
+sha512 = "d7b3a9a3aab7b308e8b782ca550f9c24f75e2d9fb0086ab98108a1c1cd3f961893d6a384a66dcc67e12fe99ee32adeef7beddd8134fc5718a3fee01d887084cd"
+
+[[sound]]
 id = "menu_select"
 style = "default"
 kind = "effect"
@@ -134,6 +152,33 @@ title = "Menu select"
 tags = ["interface", "notice"]
 file = "default/menu_select.mid"
 sha512 = "7b958b24736298fe213cb46d2d55a2d260faf520771f5ed6164f2b0be6d98ce68c91afcc8ab6371161bf7bbc6a05497e066adf6613d3fb500c0f2a4f7171a9e5"
+
+[[sound]]
+id = "menu_step"
+style = "default"
+kind = "effect"
+title = "Menu step"
+tags = ["interface", "move"]
+file = "default/menu_step.mid"
+sha512 = "cd274f9a3313f946c850f3976d07aaa23141aa7ef6defc6628f7f5e5a606ee86e3d974433df2ef0838aa8c067c78cd47663b3e3d4afa561a0510965abbcf5d9a"
+
+[[sound]]
+id = "menu_toggle"
+style = "default"
+kind = "effect"
+title = "Menu toggle"
+tags = ["interface", "notice"]
+file = "default/menu_toggle.mid"
+sha512 = "a02d3f1b05db51387d4c04bafdd3b0fbcc024cf650102bd65c42552d5a5f72517eace676d7266d74bc6d0cbc4022a1064c35d0f20e758c0393e5cd8dda113985"
+
+[[sound]]
+id = "menu_unavailable"
+style = "default"
+kind = "effect"
+title = "Menu unavailable"
+tags = ["interface", "notice"]
+file = "default/menu_unavailable.mid"
+sha512 = "2b72eb0f3fb5ce5ea9e997cabeadae860d83d692932ca8cd15d920e1c57a08efed50b50a77f80b33ced441173d22f33b2f8cc6c3e9ee811c081622f828e46dee"
 
 [[sound]]
 id = "stock_deal"
@@ -199,6 +244,15 @@ file = "retro/illegal.mid"
 sha512 = "6fb9ba0fe53fa2acdab9a0d2e438d6e67aedd5c43008f7dd660f738501e16a39c499ff44441798ff314b05ce69cb48225f41436027864afe7c51bda0416caaa5"
 
 [[sound]]
+id = "menu_back"
+style = "retro"
+kind = "effect"
+title = "Menu back"
+tags = ["interface", "notice"]
+file = "retro/menu_back.mid"
+sha512 = "072890ca417817633c45d37646ccda12df8818abcd24443c07a4bc1063d6c86d56b42d2c77a993cb6e3ebe1edc9b2ee87ead83cc7e66f54df37d35aa1496d6b3"
+
+[[sound]]
 id = "menu_move"
 style = "retro"
 kind = "effect"
@@ -208,6 +262,15 @@ file = "retro/menu_move.mid"
 sha512 = "6a7ba593caabc02a45b34aa45b55deeeeed799ceb80b9df2c2f1ee6bde91d711ca88d3df5f207b2e1b3cc36bd8711507eb210ad61f2b9283fbf781a4efa23525"
 
 [[sound]]
+id = "menu_open"
+style = "retro"
+kind = "effect"
+title = "Menu open"
+tags = ["interface", "notice"]
+file = "retro/menu_open.mid"
+sha512 = "4402a28d68da4f34f8835e1ac0e2864acf9e5fe5f150fddd83a51ac70ec75c4ab0831d7fc2e4e343b8e9bc7b52f4a235ad299898294d657b7c93a6fa85a17529"
+
+[[sound]]
 id = "menu_select"
 style = "retro"
 kind = "effect"
@@ -215,6 +278,33 @@ title = "Menu select"
 tags = ["interface", "notice"]
 file = "retro/menu_select.mid"
 sha512 = "321bda6eface1858199b26f2a838f6a6d8de28b23689cee7947f992696c218c416265f400d335d2b536c6ce040184b2142388ccafced6ef76f61210dd31bf064"
+
+[[sound]]
+id = "menu_step"
+style = "retro"
+kind = "effect"
+title = "Menu step"
+tags = ["interface", "move"]
+file = "retro/menu_step.mid"
+sha512 = "1299d869a840b51cf7fa63aa045983c12199cf5a86af65c104fea7d238c0e9490153a365b8c4de2ac54e4e64bbb84bae4d8660869fd594956d62470913372839"
+
+[[sound]]
+id = "menu_toggle"
+style = "retro"
+kind = "effect"
+title = "Menu toggle"
+tags = ["interface", "notice"]
+file = "retro/menu_toggle.mid"
+sha512 = "fbb74a0716a517111a6581e65e4968add3d61ccf449a50a3e073d595d2001d3306b8e5a8898216ff56a27508ab530a33c7d9aab6691c0a4082efc640e09e7a23"
+
+[[sound]]
+id = "menu_unavailable"
+style = "retro"
+kind = "effect"
+title = "Menu unavailable"
+tags = ["interface", "notice"]
+file = "retro/menu_unavailable.mid"
+sha512 = "164797a28f84fb02e13b65cea7049c33aef0f6fd14e63ddf9b8d513db90aceff3862feb5849b72a334659e8bd4cc43d1565c6c9c145b4fb2432755ce13dca152"
 
 [[sound]]
 id = "stock_deal"

@@ -1,0 +1,7 @@
+mst 1
+title "Menu unavailable"
+kind effect
+tags interface notice
+tempo 240
+parts ping
+ping G3:16@64

@@ -6,6 +6,8 @@
 pub mod assets;
 #[cfg(test)]
 mod genre_pieces;
+#[cfg(any(feature = "audio", test))]
+mod step;
 
 use std::collections::BTreeMap;
 #[cfg(feature = "audio")]
@@ -14,7 +16,7 @@ use std::time::Instant;
 #[cfg(feature = "audio")]
 use oxysol_audio::player::{AudioOpener, AudioStream, CpalStream};
 #[cfg(feature = "audio")]
-use oxysol_audio::{Library, Loader, Player};
+use oxysol_audio::{Loader, Player};
 use oxysol_audio::{MAX_LEVEL, Rule, Settings};
 #[cfg(any(feature = "audio", test))]
 use oxysol_tui::SoundCue;
@@ -80,7 +82,7 @@ where
 
 #[cfg(feature = "audio")]
 fn loader() -> Loader {
-    Box::new(|sample_rate| Library::load(assets::embedded(), sample_rate))
+    Box::new(step::load_library)
 }
 
 /// The status of a device output. The library loads as a whole, so a failed load leaves the
@@ -185,6 +187,11 @@ pub(crate) const fn cue_sound_id(cue: SoundCue) -> &'static str {
         SoundCue::Hint => "hint",
         SoundCue::MenuMove => "menu_move",
         SoundCue::MenuSelect => "menu_select",
+        SoundCue::MenuOpen => "menu_open",
+        SoundCue::MenuBack => "menu_back",
+        SoundCue::MenuToggle => "menu_toggle",
+        SoundCue::MenuStep(channel) => step::sound_id(channel),
+        SoundCue::MenuUnavailable => "menu_unavailable",
         SoundCue::Celebration(id) => id.id(),
     }
 }

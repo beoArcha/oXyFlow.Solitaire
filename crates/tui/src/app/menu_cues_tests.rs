@@ -17,17 +17,17 @@ const MENU_ITEM_STEPS: usize = 3;
 const MENU_LAST_ITEM_STEPS: usize = 6;
 const QUICK_ROWS_UPPER_BOUND: usize = 30;
 
-fn cues_of(h: &mut Harness, step: impl FnOnce(&mut Harness)) -> Vec<SoundCue> {
+pub(super) fn cues_of(h: &mut Harness, step: impl FnOnce(&mut Harness)) -> Vec<SoundCue> {
     h.audio.borrow_mut().cues.clear();
     step(h);
     h.audio.borrow().cues.clone()
 }
 
-fn key(h: &mut Harness, code: KeyCode) -> Vec<SoundCue> {
+pub(super) fn key(h: &mut Harness, code: KeyCode) -> Vec<SoundCue> {
     cues_of(h, |h| h.press(code))
 }
 
-fn mouse(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) -> Vec<SoundCue> {
+pub(super) fn mouse(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) -> Vec<SoundCue> {
     cues_of(h, |h| {
         h.send(Input::Mouse(MouseEvent {
             kind,
@@ -38,12 +38,12 @@ fn mouse(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) -> Vec<So
     })
 }
 
-fn click_label(h: &mut Harness, label: &str) -> Vec<SoundCue> {
+pub(super) fn click_label(h: &mut Harness, label: &str) -> Vec<SoundCue> {
     let (column, row) = h.find(label).expect("label on screen");
     mouse(h, MouseEventKind::Down(MouseButton::Left), column, row)
 }
 
-fn playing() -> Harness {
+pub(super) fn playing() -> Harness {
     let mut h = Harness::new();
     h.app.apply(Effect::Start {
         variant: KLONDIKE,
@@ -62,9 +62,9 @@ fn main_menu_at_settings() -> Harness {
     h
 }
 
-fn settings_screen() -> Harness {
+pub(super) fn settings_screen() -> Harness {
     let mut h = main_menu_at_settings();
-    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuOpen]);
     h
 }
 
@@ -83,18 +83,18 @@ fn main_menu_arrows_move_the_focus_one_row_at_a_time_and_wrap_at_the_end() {
 }
 
 #[test]
-fn enter_on_a_main_menu_row_opens_it_with_one_select() {
+fn enter_on_a_main_menu_row_opens_it_with_one_cue() {
     let mut h = main_menu_at_settings();
-    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuOpen]);
     assert_eq!(h.app.screen(), Screen::Settings);
 }
 
 #[test]
-fn a_click_on_another_row_plays_only_the_select() {
+fn a_click_on_another_row_plays_only_the_open() {
     let mut h = Harness::new();
     assert_eq!(
         click_label(&mut h, &t("common.menu.settings")),
-        [SoundCue::MenuSelect]
+        [SoundCue::MenuOpen]
     );
     assert_eq!(h.app.screen(), Screen::Settings);
 }
@@ -116,16 +116,25 @@ fn inputs_that_change_nothing_play_nothing() {
 fn settings_moves_tabs_and_changes_values_with_one_cue_each() {
     let mut h = settings_screen();
     assert_eq!(key(&mut h, KeyCode::Down), [SoundCue::MenuMove]);
-    assert_eq!(key(&mut h, KeyCode::Right), [SoundCue::MenuSelect]);
-    assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuMove]);
-    assert_eq!(key(&mut h, KeyCode::Left), [SoundCue::MenuSelect]);
+    assert_eq!(
+        key(&mut h, KeyCode::Right),
+        [SoundCue::MenuStep(AudioChannel::Menu)]
+    );
+    assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuOpen]);
+    assert_eq!(
+        key(&mut h, KeyCode::Left),
+        [SoundCue::MenuStep(AudioChannel::Menu)]
+    );
 }
 
 #[test]
 fn a_value_at_its_limit_and_a_help_scroll_at_its_end_play_nothing() {
     let mut h = playing();
     h.type_char('o');
-    assert_eq!(key(&mut h, KeyCode::Home), [SoundCue::MenuSelect]);
+    assert_eq!(
+        key(&mut h, KeyCode::Home),
+        [SoundCue::MenuStep(AudioChannel::Menu)]
+    );
     assert_eq!(key(&mut h, KeyCode::Left), []);
     h.press(KeyCode::Esc);
     h.app.apply(Effect::Open(Modal::help()));
@@ -136,12 +145,12 @@ fn a_value_at_its_limit_and_a_help_scroll_at_its_end_play_nothing() {
 }
 
 #[test]
-fn statistics_opens_with_one_select_and_an_empty_list_plays_nothing() {
+fn statistics_opens_with_one_cue_and_an_empty_list_plays_nothing() {
     let mut h = Harness::new();
     for _ in 0..2 {
         h.press(KeyCode::Down);
     }
-    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuOpen]);
     assert_eq!(h.app.screen(), Screen::Stats);
     assert_eq!(key(&mut h, KeyCode::Down), []);
     assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuMove]);
@@ -150,10 +159,10 @@ fn statistics_opens_with_one_select_and_an_empty_list_plays_nothing() {
 #[test]
 fn game_selection_moves_toggles_and_starts_a_game_with_one_cue_each() {
     let mut h = Harness::new();
-    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuOpen]);
     assert_eq!(h.app.screen(), Screen::GameSelect);
     assert_eq!(key(&mut h, KeyCode::Down), [SoundCue::MenuMove]);
-    assert_eq!(key(&mut h, KeyCode::Char('u')), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Char('u')), [SoundCue::MenuToggle]);
     assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
     assert_eq!(h.app.screen(), Screen::Board);
 }
@@ -165,7 +174,7 @@ fn quick_options_open_silently_from_the_board_and_then_follow_the_menu_rules() {
     assert!(matches!(h.app.modal(), Some(Modal::Quick(_))));
     assert_eq!(key(&mut h, KeyCode::Down), [SoundCue::MenuMove]);
     assert_eq!(key(&mut h, KeyCode::Up), [SoundCue::MenuMove]);
-    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuToggle]);
 }
 
 #[test]
@@ -180,7 +189,7 @@ fn a_drag_on_the_quick_sound_track_plays_once_per_changed_step() {
     let right = u16::try_from(line[..end].chars().count()).expect("column") - 1;
     assert_eq!(
         mouse(&mut h, MouseEventKind::Down(MouseButton::Left), left, row),
-        [SoundCue::MenuSelect]
+        [SoundCue::MenuStep(AudioChannel::Menu)]
     );
     assert_eq!(
         mouse(&mut h, MouseEventKind::Drag(MouseButton::Left), left, row),
@@ -188,7 +197,7 @@ fn a_drag_on_the_quick_sound_track_plays_once_per_changed_step() {
     );
     assert_eq!(
         mouse(&mut h, MouseEventKind::Drag(MouseButton::Left), right, row),
-        [SoundCue::MenuSelect]
+        [SoundCue::MenuStep(AudioChannel::Menu)]
     );
     assert_eq!(
         mouse(&mut h, MouseEventKind::Drag(MouseButton::Left), right, row),
@@ -197,7 +206,7 @@ fn a_drag_on_the_quick_sound_track_plays_once_per_changed_step() {
 }
 
 #[test]
-fn a_confirmation_moves_its_buttons_and_closes_with_one_select() {
+fn a_confirmation_moves_its_buttons_and_closes_with_a_back() {
     let mut h = playing();
     h.app.apply(Effect::Open(Modal::confirm(
         "board.confirm.quit",
@@ -205,7 +214,7 @@ fn a_confirmation_moves_its_buttons_and_closes_with_one_select() {
     )));
     assert_eq!(key(&mut h, KeyCode::Left), [SoundCue::MenuMove]);
     assert_eq!(key(&mut h, KeyCode::Right), [SoundCue::MenuMove]);
-    assert_eq!(key(&mut h, KeyCode::Esc), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Esc), [SoundCue::MenuBack]);
     assert!(h.app.modal().is_none());
 }
 
@@ -217,7 +226,7 @@ fn board_moves_and_opening_the_pause_dialog_play_no_menu_cue() {
     assert_eq!(key(&mut h, KeyCode::Char('p')), []);
     assert!(matches!(h.app.modal(), Some(Modal::Pause { .. })));
     assert_eq!(key(&mut h, KeyCode::Down), [SoundCue::MenuMove]);
-    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuOpen]);
 }
 
 #[test]
@@ -238,12 +247,12 @@ fn the_language_selector_and_the_banner_buttons_move_one_cue_each() {
 }
 
 #[test]
-fn the_language_list_opens_and_closes_with_a_select_and_its_rows_move_with_a_move() {
+fn the_language_list_opens_and_closes_with_its_cues_and_its_rows_move_with_a_move() {
     let mut h = Harness::new();
     assert_eq!(key(&mut h, KeyCode::Up), [SoundCue::MenuMove]);
-    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuOpen]);
     assert_eq!(key(&mut h, KeyCode::Down), [SoundCue::MenuMove]);
-    assert_eq!(key(&mut h, KeyCode::Esc), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Esc), [SoundCue::MenuBack]);
 }
 
 #[test]
@@ -252,17 +261,17 @@ fn statistics_buttons_move_one_cue_each() {
     for _ in 0..2 {
         h.press(KeyCode::Down);
     }
-    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuOpen]);
     assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuMove]);
     assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuMove]);
     assert_eq!(key(&mut h, KeyCode::BackTab), [SoundCue::MenuMove]);
 }
 
 #[test]
-fn the_seed_pages_open_with_a_select_and_their_stops_move_with_a_move() {
+fn the_seed_pages_open_with_an_open_and_their_stops_move_with_a_move() {
     let mut h = Harness::new();
     h.press(KeyCode::Down);
-    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuSelect]);
+    assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuOpen]);
     assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuMove]);
     assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuMove]);
 }

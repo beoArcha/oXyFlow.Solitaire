@@ -21,7 +21,18 @@ pub enum SoundCue {
     Hint,
     Celebration(CelebrationId),
     MenuMove,
+    /// A button or a row was activated that is none of the five cases below.
     MenuSelect,
+    /// A menu, a dialog or a Settings tab opened.
+    MenuOpen,
+    /// A menu, a dialog or a field closed, or the parent view came back.
+    MenuBack,
+    /// A switch changed.
+    MenuToggle,
+    /// A level or another value changed; the channel is the one being adjusted.
+    MenuStep(AudioChannel),
+    /// The input hit an inert row or a disabled action and changed nothing.
+    MenuUnavailable,
 }
 
 /// One independently controlled audio channel.
@@ -38,11 +49,19 @@ impl AudioChannel {
 }
 
 impl SoundCue {
-    /// The effects channel that owns this cue.
+    /// The effects channel that plays this cue. A level step is heard on the channel it adjusts, but
+    /// the music already plays its new level, so a step of the music sounds in the menu.
     pub const fn channel(self) -> AudioChannel {
         match self {
             Self::Celebration(_) => AudioChannel::Win,
-            Self::MenuMove | Self::MenuSelect => AudioChannel::Menu,
+            Self::MenuStep(channel @ (AudioChannel::Game | AudioChannel::Win)) => channel,
+            Self::MenuMove
+            | Self::MenuSelect
+            | Self::MenuOpen
+            | Self::MenuBack
+            | Self::MenuToggle
+            | Self::MenuStep(AudioChannel::Music | AudioChannel::Menu)
+            | Self::MenuUnavailable => AudioChannel::Menu,
             Self::CardPick
             | Self::CardPlace
             | Self::CardFlip
@@ -182,6 +201,14 @@ mod tests {
             (SoundCue::Hint, AudioChannel::Game),
             (SoundCue::MenuMove, AudioChannel::Menu),
             (SoundCue::MenuSelect, AudioChannel::Menu),
+            (SoundCue::MenuOpen, AudioChannel::Menu),
+            (SoundCue::MenuBack, AudioChannel::Menu),
+            (SoundCue::MenuToggle, AudioChannel::Menu),
+            (SoundCue::MenuUnavailable, AudioChannel::Menu),
+            (SoundCue::MenuStep(AudioChannel::Menu), AudioChannel::Menu),
+            (SoundCue::MenuStep(AudioChannel::Music), AudioChannel::Menu),
+            (SoundCue::MenuStep(AudioChannel::Game), AudioChannel::Game),
+            (SoundCue::MenuStep(AudioChannel::Win), AudioChannel::Win),
         ];
         for (cue, channel) in cues {
             assert_eq!(cue.channel(), channel);

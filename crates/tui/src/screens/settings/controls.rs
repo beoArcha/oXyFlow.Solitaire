@@ -23,7 +23,11 @@ impl SettingsScreen {
         let Some(field) = field else {
             return Effect::None;
         };
-        if field.is_action() || is_unavailable_field(field, ctx) || is_blocked(field, ctx) {
+        if field.is_action() {
+            return Effect::None;
+        }
+        if is_unavailable_field(field, ctx) || is_blocked(field, ctx) {
+            self.refused = true;
             return Effect::None;
         }
         let settings = changed_for_facts(
@@ -36,6 +40,7 @@ impl SettingsScreen {
         );
         if matches!(field, Field::Genre(_)) && settings == *ctx.settings {
             self.genre_refused = true;
+            self.refused = true;
             return Effect::None;
         }
         if field.is_interface() {

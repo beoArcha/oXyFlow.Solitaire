@@ -1,0 +1,7 @@
+mst 1
+title "Menu open"
+kind effect
+tags interface notice
+tempo 240
+parts blip
+blip G4:32@72 B4:32@72 D5:32@72

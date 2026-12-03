@@ -58,7 +58,7 @@ impl StatsScreen {
     /// options the solver does not model (T-53). Nothing starts while a check runs.
     pub(super) fn check(&mut self, all: bool) -> Effect {
         if self.run.is_some() || self.records.is_empty() {
-            return Effect::None;
+            return self.refuse();
         }
         let picked: Vec<&GameRecord> = if all {
             self.records.iter().collect()
@@ -78,7 +78,7 @@ impl StatsScreen {
             } else {
                 Notice::AlreadyChecked
             });
-            return Effect::None;
+            return self.refuse();
         }
         self.notice = None;
         Effect::CheckWinnable(targets)

@@ -136,6 +136,7 @@ impl SettingsScreen {
         let field = self.active_fields().get(index).copied();
         if let Some(switch) = field.and_then(|field| blocking_switch_for(field, ctx)) {
             self.focus_field(switch);
+            self.refused = true;
             return Effect::None;
         }
         self.focus[self.tab.index()] = index;
@@ -146,6 +147,7 @@ impl SettingsScreen {
         let field = self.active_fields().get(index).copied();
         if let Some(switch) = field.and_then(|field| blocking_switch_for(field, ctx)) {
             self.focus_field(switch);
+            self.refused = true;
             return Effect::None;
         }
         self.focus[self.tab.index()] = index;

@@ -5,7 +5,7 @@ use std::time::Instant;
 use ratatui::crossterm::event::{KeyEvent, KeyEventKind, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
-use super::menu_cues::activates;
+use super::menu_cues::acts;
 use super::{App, Modal, Screen};
 use crate::action::Action;
 use crate::input::{Input, action_for_key, is_text_key, primary_key_event};
@@ -56,10 +56,10 @@ impl App {
                 Effect::None
             }
         };
-        let activated = activates(&effect);
+        let acted = acts(&effect);
         self.apply(effect);
         if let Some(before) = menu_before {
-            self.play_menu_cue(&before, activated);
+            self.play_menu_cue(&before, acted);
         }
         self.poll_solver();
         let effect = self.advance_finish();
@@ -135,7 +135,7 @@ impl App {
     }
 
     /// Whether the active screen is typing into a text field.
-    fn captures_text(&self) -> bool {
+    pub(super) fn captures_text(&self) -> bool {
         match self.screen {
             Screen::MainMenu => self.menu.captures_text(),
             Screen::GameSelect => self.select.captures_text(),

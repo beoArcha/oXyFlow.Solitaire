@@ -87,10 +87,12 @@ pub(super) fn mouse(
         if let Some(cell) = mouse::left_press(event) {
             if contains(sound, cell) {
                 state.focus = SOUND;
+                state.refused = true;
                 return true;
             }
             if contains(music, cell) {
                 state.focus = MUSIC;
+                state.refused = true;
                 return true;
             }
         }
@@ -113,6 +115,7 @@ pub(super) fn mouse(
             && contains(music, cell)
         {
             state.focus = SOUND;
+            state.refused = true;
             return true;
         }
         return false;

@@ -302,13 +302,19 @@ pub(super) fn handle_mouse_controls(
         win.skip(focus);
         return true;
     }
-    if win.can_mute_now() && contains(rects.mute_now, cell) {
+    if contains(rects.mute_now, cell) {
         win.mute_now(focus);
         return true;
     }
-    if win.sound_controls_active() && contains(rects.mute_always, cell) {
-        *focus = MUTE_ALWAYS;
+    if contains(rects.mute_always, cell) {
+        if win.sound_controls_active() {
+            *focus = MUTE_ALWAYS;
+        }
         win.toggle_always(focus);
+        return true;
+    }
+    if contains(rects.slider, cell) {
+        win.refused = true;
         return true;
     }
     false
