@@ -1,11 +1,25 @@
-//! Syncing the open quick options dialog to the settings: every row changes the settings at once
-//! and saves them for all games.
+//! Syncing the open quick options or win dialog to settings and audio: every change applies
+//! and saves at once.
 
 use super::{App, Modal};
+use crate::audio::AudioChannel;
 
 impl App {
-    /// Applies and saves changes from an open quick options dialog when any row changed.
+    /// Applies and saves changes from an open quick options or win dialog when any setting changed.
     pub(super) fn sync_quick(&mut self) {
+        if let Some(Modal::Win { win, .. }) = &mut self.modal {
+            if win.stop_sound {
+                win.stop_sound = false;
+                self.audio.stop(AudioChannel::Win);
+            }
+            let next_win = win.win_channel.clamped();
+            if next_win != self.settings.audio.win.clamped() {
+                let mut settings = self.settings.clone();
+                settings.audio.win = next_win;
+                self.apply_settings(settings);
+            }
+            return;
+        }
         let Some(Modal::Quick(state)) = &self.modal else {
             return;
         };

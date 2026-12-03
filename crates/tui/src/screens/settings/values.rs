@@ -161,6 +161,7 @@ fn value_text_with(
         Field::Colors => t(color_key(settings.color_mode)).into_owned(),
         Field::CardSize => t(settings.card_size.label_key()).into_owned(),
         Field::InterfaceSize => t(settings.interface_size.label_key()).into_owned(),
+        Field::ReducedMotion => switch_text(settings.reduced_motion),
         Field::AuraColour => t(settings.aura_colour.label_key()).into_owned(),
         Field::AuraStyle => t(settings.aura_style.label_key()).into_owned(),
         Field::AuraSize => t(settings.aura_size.label_key()).into_owned(),
