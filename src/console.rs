@@ -163,7 +163,7 @@ mod win {
 
     impl Drop for OwnedHandle {
         fn drop(&mut self) {
-            // SAFETY: `self.0` is a valid handle returned by `CreateFileW`.
+            // SAFETY: `self.0` is the open handle `CreateFileW` returned; only this drop closes it.
             unsafe {
                 let _ = CloseHandle(self.0);
             }
@@ -192,7 +192,7 @@ mod win {
     }
 
     pub(super) fn query_console() -> Option<ConsoleHandle> {
-        // SAFETY: `CONOUT` is null-terminated UTF-16 `"CONOUT$"` and all flags are valid constants.
+        // SAFETY: `CONOUT` is null-terminated UTF-16 `"CONOUT$"`, the flags are valid constants, both other pointers may be null.
         let raw = unsafe {
             CreateFileW(
                 CONOUT.as_ptr(),
@@ -210,13 +210,13 @@ mod win {
         }
         let stdout = OwnedHandle(raw);
         let mut info = ConsoleScreenBufferInfo::default();
-        // SAFETY: stdout.0 is valid and info points to stack memory.
+        // SAFETY: `stdout.0` is open until `stdout` drops; `info` is a writable CONSOLE_SCREEN_BUFFER_INFO that outlives the call.
         if unsafe { GetConsoleScreenBufferInfo(stdout.0, &mut info) } == 0 {
             tracing::debug!("failed to read console screen buffer info");
             return None;
         }
         let current = window_size_of(&info)?;
-        // SAFETY: stdout.0 is a valid console handle.
+        // SAFETY: `stdout.0` is an open console handle; the COORD comes back by value, (0, 0) on failure.
         let max = unsafe { GetLargestConsoleWindowSize(stdout.0) };
         let largest = u16_pair(i32::from(max.x), i32::from(max.y))?;
         Some(ConsoleHandle {
@@ -228,7 +228,7 @@ mod win {
     }
 
     fn set_buffer(stdout: *mut c_void, size: Coord) -> bool {
-        // SAFETY: stdout is a valid console handle and size holds positive dimensions.
+        // SAFETY: `stdout` is the open handle of the caller's `ConsoleHandle`; `size` goes by value and a bad one only fails.
         let ok = unsafe { SetConsoleScreenBufferSize(stdout, size) } != 0;
         if !ok {
             tracing::debug!(
@@ -242,20 +242,21 @@ mod win {
 
     fn resize_with_vt(stdout: *mut c_void, target: (u16, u16)) -> bool {
         let mut mode = 0_u32;
-        // SAFETY: stdout is a valid console handle and mode is stack-allocated.
+        // SAFETY: `stdout` is the open handle of the caller's `ConsoleHandle`; `mode` is a writable u32 that outlives the call.
         if unsafe { GetConsoleMode(stdout, &mut mode) } == 0 {
             return false;
         }
-        if mode & ENABLE_VIRTUAL_TERMINAL_PROCESSING == 0 {
-            // SAFETY: stdout is a valid console handle and mode adds VT processing.
-            let _ = unsafe { SetConsoleMode(stdout, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING) };
+        let vt_mode = mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING;
+        // SAFETY: `stdout` is the same open handle; `vt_mode` only adds a documented output flag.
+        if vt_mode != mode && unsafe { SetConsoleMode(stdout, vt_mode) } == 0 {
+            return false;
         }
         let seq = format!("\x1b[8;{};{}t", target.1, target.0);
         let Ok(len) = u32::try_from(seq.len()) else {
             return false;
         };
         let mut written = 0_u32;
-        // SAFETY: stdout is a valid console handle and seq.as_ptr() is valid for len bytes.
+        // SAFETY: `stdout` is the same open handle, `seq` is valid for `len` bytes, `written` is a writable u32, the last pointer must be null.
         if unsafe {
             WriteConsoleA(
                 stdout,
@@ -269,7 +270,7 @@ mod win {
             return false;
         }
         let mut info = ConsoleScreenBufferInfo::default();
-        // SAFETY: stdout is valid and info points to stack memory.
+        // SAFETY: `stdout` is the same open handle; `info` is a writable CONSOLE_SCREEN_BUFFER_INFO that outlives the call.
         if unsafe { GetConsoleScreenBufferInfo(stdout, &mut info) } == 0 {
             return false;
         }
@@ -298,13 +299,13 @@ mod win {
             right: target_x - 1,
             bottom: target_y - 1,
         };
-        // SAFETY: stdout.0 is a valid handle and rect fits within safe_buffer.
-        if unsafe { SetConsoleWindowInfo(handle.stdout.0, 1, &rect) } == 0
-            && !resize_with_vt(handle.stdout.0, target)
-        {
+        // SAFETY: `handle` keeps `stdout.0` open; `rect` is a SMALL_RECT that outlives the call and fits within `safe_buffer`.
+        if unsafe { SetConsoleWindowInfo(handle.stdout.0, 1, &rect) } == 0 {
             let error = std::io::Error::last_os_error();
-            tracing::debug!(target_x, target_y, %error, "failed to resize console window");
-            return false;
+            if !resize_with_vt(handle.stdout.0, target) {
+                tracing::debug!(target_x, target_y, %error, "failed to resize console window");
+                return false;
+            }
         }
         let exact = Coord {
             x: target_x,

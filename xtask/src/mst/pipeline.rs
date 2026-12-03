@@ -13,13 +13,6 @@ use super::scan::{
     forward_slash_path, manifest_path,
 };
 
-/// Legacy sheets exempt from `oxysol_mst::check` rules until P7-51 removes them.
-const LEGACY: [&str; 3] = [
-    "assets/audio/music/default.mst",
-    "assets/audio/music/retro.mst",
-    "assets/audio/win/fireworks_1.mst",
-];
-
 #[derive(Debug, Default)]
 pub(super) struct BuildOutcome {
     pub diagnostics: Vec<Diagnostic>,
@@ -145,10 +138,7 @@ fn evaluate_sheet(
             "sheet is not formatted; run `cargo xtask mst fmt`",
         ));
     }
-    if !LEGACY.contains(&mst_rel_root.as_str()) {
-        let rule_problems = oxysol_mst::check(&sheet);
-        push_mst_problems(&mst_rel_root, &rule_problems, diagnostics);
-    }
+    push_mst_problems(&mst_rel_root, &oxysol_mst::check(&sheet), diagnostics);
 
     let identity = match derive_sound_identity(audio_root, mst_path, sheet.kind) {
         Ok(id) => id,

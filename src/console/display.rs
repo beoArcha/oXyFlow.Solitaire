@@ -123,7 +123,7 @@ mod platform {
         };
         let mut dimensions = Coord { x: 0, y: 0 };
         let output = io::stdout().as_raw_handle();
-        // SAFETY: `output` is the live stdout handle, `dimensions` is a valid COORD that outlives the call.
+        // SAFETY: `output` is the process's stdout handle (null or redirected only fails); `dimensions` is a writable COORD that outlives the call.
         let accepted = unsafe { SetConsoleDisplayMode(output, flags, &mut dimensions) };
         if accepted == 0 {
             return Err(io::Error::last_os_error());
@@ -149,7 +149,7 @@ mod platform {
         }
         let down = ALT_CONTEXT | ENTER_SCAN_CODE | 1;
         let up = KEY_UP_FLAGS | down;
-        // SAFETY: `window` is the handle just returned and the messages carry plain integers.
+        // SAFETY: `window` is the non-null handle just returned (a closed window only fails) and the messages carry plain integers.
         let posted = unsafe {
             PostMessageW(window, WM_SYSKEYDOWN, VK_RETURN, down) != 0
                 && PostMessageW(window, WM_SYSKEYUP, VK_RETURN, up) != 0
