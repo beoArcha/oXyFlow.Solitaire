@@ -2,6 +2,9 @@
 //! and the random picker backed by its own entertainment RNG.
 
 mod picker;
+mod playback;
+#[cfg(test)]
+mod playback_tests;
 #[cfg(test)]
 mod tests;
 
@@ -10,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::settings::CelebrationFamily;
 
 pub use picker::CelebrationPicker;
+pub use playback::{FRAME_STEP, MAX_DURATION, duration, frame_at};
 
 /// One of the four win celebrations shared by visuals and audio (decision T-55).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
@@ -88,13 +92,25 @@ pub struct CelebrationSpec {
 }
 
 impl CelebrationSpec {
-    /// The static frame shown when animations are off, reduced motion is active, or before
-    /// frame playback is added.
+    /// The static frame shown when animations are off, reduced motion is active, or once
+    /// playback ends.
     pub const fn static_frame(&self) -> &'static CelebrationFrame {
         match self.frames.last() {
             Some(frame) => frame,
             None => &PLACEHOLDER_FRAME,
         }
+    }
+
+    /// Zero-based index of [`Self::static_frame`].
+    pub const fn static_index(&self) -> usize {
+        self.frames.len().saturating_sub(1)
+    }
+
+    /// The frame at `index`, falling back to [`Self::static_frame`] if out of bounds.
+    pub fn frame(&self, index: usize) -> &'static CelebrationFrame {
+        self.frames
+            .get(index)
+            .unwrap_or_else(|| self.static_frame())
     }
 }
 

@@ -119,6 +119,7 @@ pub fn changed_for_facts(
         Field::InterfaceSize => {
             next.interface_size = cycle(&InterfaceSize::ALL, settings.interface_size, step);
         }
+        Field::ReducedMotion => next.reduced_motion = !settings.reduced_motion,
         Field::FontFace => {
             next.console_face = cycle(&ConsoleFace::ALL, settings.console_face, step)
         }

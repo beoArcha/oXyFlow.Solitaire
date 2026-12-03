@@ -283,7 +283,7 @@ pub struct Deps {
 }
 pub enum Input { Key(KeyEvent), Mouse(MouseEvent), Resize(u16, u16), Tick }
 pub enum Screen { MainMenu, GameSelect, Board, Settings, Stats }
-pub enum Modal { Help, HowToPlay(HowToPlay), Quick(QuickOptions), Pause, Confirm { prompt, on_yes: Box<Effect>, yes_focused }, Alert { message }, Win { focus, best: PersonalBest { time, moves }, celebration: CelebrationId }, NoMoves { can_undo, focus } }
+pub enum Modal { Help, HowToPlay(HowToPlay), Quick(QuickOptions), Pause, Confirm { prompt, on_yes: Box<Effect>, yes_focused }, Alert { message }, Win { focus, best: PersonalBest { time, moves }, celebration: CelebrationId, win: WinState }, NoMoves { can_undo, focus } }
 
 impl App {
     pub fn new(deps: Deps) -> Self;                         // loads settings and the saved game from `Storage`

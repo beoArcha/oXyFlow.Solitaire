@@ -446,7 +446,7 @@ Logo: Unicode logo uses ▄ ▀ █ (`widgets/logo.rs:11-17`); ASCII logo (`:3-9
 ## 6. Configurable today (Settings screen)
 
 Source: `screens/settings/tab_fields.rs` (rows of each tab), `locales/en-US/settings.toml` (names), `settings.rs` and
-`audio/options.rs` (defaults). The table has every row of the Sound tab and the older rows of the other tabs; all 49 rows
+`audio/options.rs` (defaults). The table has every row of the Sound tab and the older rows of the other tabs; all 50 rows
 are in `FIELDS` (`screens/settings/options.rs`). A row changes with ←/→ or Enter. Rows that need the sound output are locked
 when it is unavailable (`is_unavailable` in `screens/settings/values.rs`), and rows under a switch that is off are
 skipped (`screens/settings/dependencies.rs`).
@@ -458,6 +458,7 @@ skipped (`screens/settings/dependencies.rs`).
 | Face style | the folders of `assets/cards/fronts/` (seven) | International | tabs Popular and Cards | `card_style.rs`; `settings.rs` | card face |
 | Back style | Lattice, Ornament (`assets/cards/backs/`) | Lattice | tab Cards | `card_style.rs`; `settings.rs` | card back |
 | Symbols | Unicode, ASCII, oXySol font | Unicode | tab Screen; the font draws as Unicode until it is confirmed (`drawn_glyph_mode`) | `options.rs`; `settings.rs` | glyphs |
+| Reduced motion | on / off | off | tab Screen, after Interface size; shows final static celebration frame at once | `options.rs`; `settings.rs` | own setting (`reduced_motion`) |
 | Color depth | Auto, 16, 256, True color | Auto | tab Screen; Auto = detected; Windows detects TrueColor (`caps.rs:41`) | `options.rs`; `settings.rs` | own setting (color mode) |
 | Sound | on / off and 0–100 in steps of 5, or typed | on, 70 | tabs Popular and Sound; the master of all sound | `audio/options.rs` | own setting (sound) |
 | Timbre | Soft, Retro (the folders of `assets/audio/` with a `style.toml`) | Soft | tab Sound; `sound_style` in the code, Soft is `default` | `settings.rs`; `screens/settings/sound_rows.rs` | own setting (sound) |
@@ -473,7 +474,7 @@ skipped (`screens/settings/dependencies.rs`).
 Quick options (`o` on the board) has Sound, Music, Aura scope, Target marks, Guide panel, Possible moves panel, Auto-finish
 and Quick move. A change there works at once and is saved for all games (`widgets/overlay/quick_options.rs`).
 
-`reduced_motion` (default off) is saved but has no row until P7-21. Saved in `Settings` but not on this screen:
+Saved in `Settings` but not on this screen:
 `undo_allowed` (default on), `winnable_only` (default off), and `folded_families` (default empty — every
 family open, `settings.rs`); they are offered in the game selection, where group headings carry
 `[-]` (open) or `[+]` (folded, with game count) in both Unicode and ASCII modes, and the list

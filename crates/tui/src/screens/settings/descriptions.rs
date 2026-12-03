@@ -90,6 +90,7 @@ impl Field {
             Field::Colors => "settings.desc.colors",
             Field::CardSize => "settings.desc.card_size",
             Field::InterfaceSize => "settings.desc.interface_size",
+            Field::ReducedMotion => "settings.desc.reduced_motion",
             Field::AuraColour => "settings.desc.aura_colour",
             Field::AuraStyle => "settings.desc.aura_style",
             Field::AuraSize => "settings.desc.aura_size",
