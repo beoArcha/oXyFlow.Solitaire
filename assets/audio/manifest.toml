@@ -81,6 +81,14 @@ file = "win/fireworks_1.mid"
 sha512 = "e3321fdb06f6fa0174927d55ef180450e4f3430bcaa23ccf1e5d16ecf49ac424283daaaa798502d481f41d671eed53a352669068018b7ef2b0f635f1f5efad70"
 
 [[sound]]
+id = "trumpets_1"
+kind = "win"
+title = "Kings in Order"
+tags = ["trumpets"]
+file = "win/trumpets_1.mid"
+sha512 = "89325cda8fabb4dce30458ef9b7be01db841af78b8462c0c4c01f5a8c7e29285a3454f5a3722d4b3c4bf77217f76d5ecb73b9ab66b8fcc13e7c4f53040484032"
+
+[[sound]]
 id = "card_flip"
 style = "default"
 kind = "effect"
