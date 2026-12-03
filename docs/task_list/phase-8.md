@@ -319,11 +319,11 @@ Rules for P8-14 to P8-17:
 ### P8-22 — Tests: apply the review to the architecture, e2e and integration tests
 
 - **Owner:** Medium
-- **Status:** DRAFT (the orchestrator writes the final scope from `docs/tech/test-review.md`, and the owner confirms what is removed)
+- **Status:** DRAFT (the scope is the section "Proposed Scope for P8-22" of `docs/tech/test-review.md`; the owner still confirms what is removed)
 - **Priority:** P2. Owner request 2026-12-03, decision T-58.
 - **Depends on:** P7-53
 - **Files:** `tests/**`, `crates/core/tests/**`, `docs/tech/test-review.md`
-- **Scope:** the accepted points of the review: add what is missing, improve, merge and remove. One PR per suite. No change outside the tests; a fault found on the way becomes its own card.
+- **Scope:** the accepted points of the review: add what is missing, improve, merge and remove. One PR per suite: integration, core, architecture, e2e. No change outside the tests; a fault found on the way becomes its own card.
 - **Acceptance:** for every removed test the PR breaks the code on purpose once and shows which other test fails; the same is shown for every new test; the number of tests and their time before and after.
 
 ## Release files and installers

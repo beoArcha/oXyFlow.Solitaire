@@ -125,8 +125,8 @@ phase 7 either and run alongside the cards above, in this order. Each step of th
 one cheaper to measure and needs no rework later.
 
 1. Interface, no solver: O-116 → O-117; O-120 → O-121 (O-121 is a DRAFT with the owner's open questions).
-2. Solver speed, memory and quality (decision T-60, reasons and numbers in `docs/tech/solver-review.md`): P6-14 and
-   P8-23 are done, then P7-55 → P6-16 → P7-56 → P6-15 → P6-17 → P7-13 → O-137. P7-13 changes the rank-group dead test of
+2. Solver speed, memory and quality (decision T-60, reasons and numbers in `docs/tech/solver-review.md`): P6-14,
+   P8-23, P7-55 and the keys of P6-16 are done, then the rest of P6-16 → P7-56 → P6-15 → P6-17 → P7-13 → O-137. P7-13 changes the rank-group dead test of
    P6-16 for the wrap option, and its Klondike part drops the talon key as a set when the passes are limited, as the
    P6-14 card states.
 3. In-play solver and hints: P6-11 → O-115 → O-119; P6-10 last.
@@ -309,7 +309,7 @@ one cheaper to measure and needs no rework later.
 - **Files:** `crates/core/src/solver/{golf,tripeaks}/**`, `crates/core/src/solver/{hash,face,mod}.rs`,
   `crates/core/src/solver/search/**`, `docs/tech/decisions.md` (T-45), tests
 - **Scope:**
-  - **Keys, as the first PR:** the visited set holds the whole position in one exact `u64` (Golf 30 bits, TriPeaks 37)
+  - **Keys, as the first PR (done 2026-12-03, #379):** the visited set holds the whole position in one exact `u64` (Golf 30 bits, TriPeaks 37)
     instead of a 128-bit hash. Verdicts, node counts and moves stay the same.
   - **Dead test of Golf:** a position is dead when the remaining tableau ranks form more contiguous rank groups than
     chains can still start (`groups > stock_len + can_start_now`, where `can_start_now` is 1 when the current waste rank
@@ -652,7 +652,7 @@ Order of work:
 
 1. Done: O-143, O-145, O-146, O-147, O-149 and O-151. The cards that share `screens/settings/**` run one at a time.
 2. O-117, O-119 and P6-10, one after another: they share the quick options window.
-3. Done: P7-44 and O-150. Next: O-144 and P7-21.
+3. Done: P7-44, O-150 and P7-21. Next: O-144.
 
 Sound and the general settings are in this phase; O-148 (layout faults) and O-152 (two windows) are in phase 8 (owner,
 2026-12-02).
@@ -789,8 +789,7 @@ Order of work, at most three cards at once:
 
 1. Done: P7-14 to P7-18 and P7-20.
 2. Done: P7-35 to P7-45, P7-52 and all nine pieces.
-3. Next: P7-21 → P7-23 → P7-24 (they share the celebration registry).
-4. P7-51 → P7-19 (both change `manifest.toml`); P7-19 after P7-21 (they share app files). O-144 at any point after P7-21.
+3. Done: P7-21, P7-23, P7-24, P7-51 and P7-19. Next: O-144.
 
 ### P7-14 — Audio channels: master plus music, game, win and menu effects
 
@@ -1494,7 +1493,9 @@ Order of work:
     and `u8` lengths; the step builders of Klondike and Yukon (`direct`, `placements`, `retreats`) and the `covers` table
     generator of Pyramid and TriPeaks. Steps are sorted in the output buffer, without extra allocations.
   - **Curated table:** generated again with the final solvers, because draw 3 seed 22 ("easy") needs 33 times the default
-    budget. Then `PROOF_BUDGET_FACTOR` in `curated_seeds.rs` goes away.
+    budget, and because the depth-first pass of P7-55 changes both measures of the score in T-49: the positions (E) and
+    the length of the solution (L). Check on some deals of each level that the order still makes sense to a player; if
+    it does not, propose another measure in the report instead of changing T-49. Then `PROOF_BUDGET_FACTOR` in `curated_seeds.rs` goes away.
 - **Acceptance:**
   - The first two PRs change no behaviour: identical verdicts and exact node counts across all variants and options on
     the recorded seeds; `size_of::<Position>()` not larger than before (asserted in tests); `solver_perf.rs` average time
@@ -1558,6 +1559,46 @@ Order of work:
 - **Acceptance:**
   - `cargo xtask check --quick` passes; core unit-test and integration-test counts unchanged; the listed deal and flow
     clone pairs are removed; 0 lint warnings.
+
+## Interface inventory (2026-12-03)
+
+Found when `docs/tech/ui-inventory.md` was compared with the code (#385). O-153 first; both change code of the theme.
+
+### O-153 — Light theme with color vision: a focus frame that is visible on dialogs
+
+- **Owner:** Small
+- **Priority:** P2. Accessibility: the frame is nearly invisible for the players the modes are made for.
+- **Depends on:** none
+- **Files:** `crates/tui/src/theme/**`, `assets/themes/light.toml`, `docs/tech/ui-inventory.md`, snapshots
+- **Scope:**
+  - In the light theme the color vision modes set `BorderFocus` to a light yellow or pink (`theme/vision.rs`). On the white
+    `Surface` this is about 1.2:1 to 1.7:1. It is the frame of every dialog, of the docked windows, of the language list
+    and of the focused card.
+  - Add `BorderFocus` on `Surface` to `MARK_PAIRS`, so every theme and every color vision mode is tested at 3:1, then choose
+    colors that reach 3:1 on `Surface` and on `Table`. The normal light theme already has such a color.
+  - `Border` on `Background` is 2.88:1 in the light theme and no test covers it. Find where it is drawn. If it carries
+    information there, raise it to 3:1 and test it; if not, say so in the report.
+- **Acceptance:** the new pair fails before the color change and passes after it; the minimum color difference between
+  the marks (`simulated_meaning_tokens_maintain_minimum_color_difference`) still holds; user themes that pass today are
+  checked on the new pair, and the report says what a player sees when one fails.
+
+### O-154 — WGL4 test: the real character set; old comments of the interface code
+
+- **Owner:** Small
+- **Priority:** P3.
+- **Depends on:** O-153
+- **Files:** `crates/tui/src/glyphs/**`, `crates/tui/src/glyphs.rs`, `crates/tui/src/celebration/**`,
+  `crates/tui/src/settings.rs`, `crates/tui/src/settings/aids.rs`, `crates/tui/src/theme/{contrast,ansi}.rs`,
+  `crates/tui/src/widgets/card/**`, `crates/tui/src/widgets/guide/legend.rs`, `docs/tech/ui-inventory.md`, snapshots
+- **Scope:**
+  - `is_wgl4` accepts `✓`, `✗` and `★`. Compare the whole list with the published WGL4 table and remove what is not in it.
+    Replace such a character where the game draws it as text, unless the classic Windows console fonts are shown to have
+    it; then name the exception and its reason in the test.
+  - Comments that describe older code: `///` in `aids.rs`, the module comments of `contrast.rs` and `ansi.rs`, "P7-21
+    consumes this setting" in `settings.rs`, the mosaic comments of the card backs, the count of marks in `legend.rs`.
+    Delete a comment that only repeats the code.
+- **Acceptance:** the report lists every difference between `is_wgl4` and the published table; no behavior change apart
+  from replaced characters.
 
 ## Test review (2026-12-03)
 
