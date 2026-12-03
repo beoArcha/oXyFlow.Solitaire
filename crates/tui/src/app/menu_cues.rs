@@ -9,7 +9,7 @@ use super::{App, Modal, Screen};
 use crate::audio::SoundCue;
 use crate::input::Input;
 use crate::screens::Effect;
-use crate::settings::{Aids, Settings};
+use crate::settings::Settings;
 use crate::widgets::overlay;
 
 /// What the player sees of a menu. `focus` is `(view, row)` from the screen; on the main menu a
@@ -20,7 +20,6 @@ pub(super) struct Place {
     modal: Option<Discriminant<Modal>>,
     focus: (usize, usize),
     settings: Settings,
-    quick: Aids,
 }
 
 pub(super) fn activates(effect: &Effect) -> bool {
@@ -35,8 +34,7 @@ pub(super) fn menu_cue(before: &Place, after: &Place, activated: bool) -> Option
         || view_changed
         || before.screen != after.screen
         || before.modal != after.modal
-        || before.settings != after.settings
-        || before.quick != after.quick;
+        || before.settings != after.settings;
     if opened {
         Some(SoundCue::MenuSelect)
     } else if before.focus != after.focus {
@@ -75,7 +73,6 @@ impl App {
             modal: self.modal.as_ref().map(discriminant),
             focus: self.focus_now(),
             settings: self.settings.clone(),
-            quick: self.quick,
         }
     }
 

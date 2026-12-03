@@ -1,5 +1,5 @@
-//! The quick options dialog (`o`): the aids of the running game from the board, applied at once,
-//! kept apart from the defaults of the settings until "Save as default".
+//! The quick options dialog (`o`): Sound, Music and the board aids, applied at once and saved
+//! for all games through the same settings path as the Settings screen.
 
 use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;
@@ -7,17 +7,19 @@ use ratatui::crossterm::event::KeyCode;
 use super::aura::painted;
 use super::finish::{KLONDIKE_SEED, at_forced_win, is_won};
 use super::*;
-use crate::app::Modal;
+use crate::app::{App, Deps, DisplayDeps, Modal, Screen, Zone};
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{Aid, Aids, AuraMode, Settings};
-use crate::test_support::PLAIN;
-use crate::theme::Token;
+use crate::test_doubles::{ClipboardLog, RecordingClipboard, SharedStorage, sound_styles};
+use crate::test_support::{AudioLog, PLAIN, RecordingAudio, StubSolver, StubState, TEST_VERSION};
+use crate::theme::{Token, UserTheme};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const WIDE: (u16, u16) = (140, 40);
-const SOUND_ROWS: usize = 2;
-const SAVE: usize = Aid::ALL.len() + SOUND_ROWS;
-const CLOSE: usize = SAVE + 1;
+const SOUND: usize = 0;
+const MUSIC: usize = 1;
+const AID_START: usize = 2;
+const CLOSE: usize = AID_START + Aid::ALL.len();
 
 fn game_with(settings: Settings, caps: crate::caps::TerminalCaps, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
@@ -72,27 +74,31 @@ fn click_text(h: &mut Harness, text: &str) {
     h.click(column + 1, row);
 }
 
-fn click_row(h: &mut Harness, aid: Aid) {
-    let label = t(aid.label_key()).into_owned();
+fn click_row(h: &mut Harness, label_key: &str) {
+    let label = t(label_key).into_owned();
     click_text(h, &format!("{label} ."));
 }
 
 #[test]
-fn o_opens_the_dialog_with_the_running_choices_and_esc_closes_it_keeping_them() {
+fn o_opens_the_dialog_on_sound_with_close_as_only_button_and_esc_closes() {
     let mut h = game();
     open(&mut h);
+    assert_eq!(dialog_focus(&h), Some(SOUND));
     let text = h.text();
     assert!(text.contains("Quick options"), "{text}");
+    assert!(text.contains(&*t("board.options.note")), "{text}");
+    assert!(text.contains(&*t("board.options.sound")), "{text}");
+    assert!(text.contains(&*t("settings.row.music_enabled")), "{text}");
     for aid in Aid::ALL {
         assert!(text.contains(&t(aid.label_key()).into_owned()), "{aid:?}");
     }
-    assert!(text.contains("Save as default"));
+    assert!(!text.contains("Save as default"));
     assert!(text.contains("Close [Esc]"));
-    focus(&mut h, 0);
+    focus(&mut h, AID_START);
     h.press(KeyCode::Enter);
     h.press(KeyCode::Esc);
     assert!(!is_open(&h));
-    assert_eq!(h.app.aids().aura, AuraMode::FocusOnly);
+    assert_eq!(h.app.settings().aura, AuraMode::FocusOnly);
 }
 
 #[test]
@@ -112,34 +118,88 @@ fn the_footer_button_opens_the_dialog() {
 }
 
 #[test]
-fn every_aid_switches_from_the_dialog_by_keyboard_for_the_running_game_only() {
-    for (index, aid) in Aid::ALL.into_iter().enumerate() {
+fn every_row_switches_by_keyboard_and_saves_to_settings_and_storage() {
+    let mut h = game();
+    open(&mut h);
+    assert_eq!(dialog_focus(&h), Some(SOUND));
+    h.press(KeyCode::Enter);
+    assert!(!h.app.settings().audio.enabled);
+    assert!(
+        h.storage
+            .borrow()
+            .settings
+            .as_ref()
+            .is_some_and(|s| !s.audio.enabled)
+    );
+    h.press(KeyCode::Enter);
+    assert!(h.app.settings().audio.enabled);
+
+    focus(&mut h, MUSIC);
+    h.press(KeyCode::Enter);
+    assert!(h.app.settings().audio.music.enabled);
+    assert!(
+        h.storage
+            .borrow()
+            .settings
+            .as_ref()
+            .is_some_and(|s| s.audio.music.enabled)
+    );
+    h.press(KeyCode::Enter);
+    assert!(!h.app.settings().audio.music.enabled);
+    h.press(KeyCode::Esc);
+
+    for (offset, aid) in Aid::ALL.into_iter().enumerate() {
         let mut h = game();
         open(&mut h);
-        focus(&mut h, index);
+        focus(&mut h, AID_START + offset);
         h.press(KeyCode::Enter);
         assert!(is_open(&h), "{aid:?}");
-        assert_eq!(h.app.aids(), aid.toggled(&defaults()), "{aid:?}");
-        assert_eq!(h.app.settings().aids(), defaults(), "{aid:?}");
+        assert_eq!(h.app.settings().aids(), aid.toggled(&defaults()), "{aid:?}");
+        assert_eq!(
+            h.storage.borrow().settings.as_ref().map(Settings::aids),
+            Some(aid.toggled(&defaults())),
+            "{aid:?} saved"
+        );
         h.press(KeyCode::Right);
-        assert_eq!(h.app.aids(), defaults(), "{aid:?} switches back");
+        assert_eq!(h.app.settings().aids(), defaults(), "{aid:?} switches back");
     }
 }
 
 #[test]
-fn every_aid_switches_by_a_click_on_its_row() {
+fn every_row_switches_by_mouse_and_saves_to_settings_and_storage() {
+    let mut h = game();
+    open(&mut h);
+    click_row(&mut h, "board.options.sound");
+    assert!(!h.app.settings().audio.enabled);
+    click_row(&mut h, "board.options.sound");
+    assert!(h.app.settings().audio.enabled);
+    click_row(&mut h, "settings.row.music_enabled");
+    assert!(h.app.settings().audio.music.enabled);
+    assert!(
+        h.storage
+            .borrow()
+            .settings
+            .as_ref()
+            .is_some_and(|s| s.audio.music.enabled)
+    );
+    h.press(KeyCode::Esc);
+
     for aid in Aid::ALL {
         let mut h = game();
         open(&mut h);
-        click_row(&mut h, aid);
-        assert_eq!(h.app.aids(), aid.toggled(&defaults()), "{aid:?}");
-        assert_eq!(h.app.settings().aids(), defaults(), "{aid:?}");
+        click_row(&mut h, aid.label_key());
+        assert_eq!(h.app.settings().aids(), aid.toggled(&defaults()), "{aid:?}");
+        assert_eq!(
+            h.storage.borrow().settings.as_ref().map(Settings::aids),
+            Some(aid.toggled(&defaults())),
+            "{aid:?} saved"
+        );
         assert!(is_open(&h));
     }
 }
 
 #[test]
-fn tab_walks_the_rows_then_both_buttons_and_wraps_both_ways() {
+fn tab_walks_the_rows_then_close_and_wraps_both_ways() {
     let mut h = game();
     open(&mut h);
     for expected in 1..=CLOSE {
@@ -147,30 +207,32 @@ fn tab_walks_the_rows_then_both_buttons_and_wraps_both_ways() {
         assert_eq!(dialog_focus(&h), Some(expected));
     }
     h.press(KeyCode::Tab);
-    assert_eq!(dialog_focus(&h), Some(0));
+    assert_eq!(dialog_focus(&h), Some(SOUND));
     h.press(KeyCode::BackTab);
     assert_eq!(dialog_focus(&h), Some(CLOSE));
     h.press(KeyCode::BackTab);
-    assert_eq!(dialog_focus(&h), Some(SAVE));
+    assert_eq!(dialog_focus(&h), Some(CLOSE - 1));
 }
 
 #[test]
-fn left_and_right_move_between_the_two_buttons() {
+fn left_and_right_on_close_do_nothing() {
     let mut h = game();
     open(&mut h);
-    focus(&mut h, SAVE);
+    h.press(KeyCode::Up);
+    assert_eq!(dialog_focus(&h), Some(CLOSE));
     h.press(KeyCode::Right);
     assert_eq!(dialog_focus(&h), Some(CLOSE));
     h.press(KeyCode::Left);
-    assert_eq!(dialog_focus(&h), Some(SAVE));
-    assert_eq!(h.app.aids(), defaults());
+    assert_eq!(dialog_focus(&h), Some(CLOSE));
+    assert_eq!(h.app.settings().aids(), defaults());
 }
 
 #[test]
 fn the_close_button_and_the_back_key_close_the_dialog() {
     let mut h = game();
     open(&mut h);
-    focus(&mut h, CLOSE);
+    h.press(KeyCode::Up);
+    assert_eq!(dialog_focus(&h), Some(CLOSE));
     h.press(KeyCode::Enter);
     assert!(!is_open(&h));
     open(&mut h);
@@ -183,16 +245,21 @@ fn the_focused_row_is_marked_without_color_and_explained() {
     let mut h = game();
     open(&mut h);
     let lines = h.lines();
-    let aura = lines.iter().find(|line| line.contains("Aura scope ."));
-    assert!(aura.is_some_and(|line| line.contains('►')), "{lines:?}");
-    assert!(h.text().contains(&t(Aid::Aura.description_key())[..20]));
+    let sound = lines.iter().find(|line| line.contains("Sound ."));
+    assert!(sound.is_some_and(|line| line.contains('►')), "{lines:?}");
+    assert!(h.text().contains(&t("board.options.sound_desc")[..20]));
+
+    h.press(KeyCode::Down);
+    assert!(h.text().contains(&t("board.options.music_desc")[..20]));
+
     h.press(KeyCode::Down);
     let lines = h.lines();
     let marked: Vec<&String> = lines.iter().filter(|line| line.contains("► ")).collect();
     assert!(
-        marked.iter().any(|line| line.contains("Target marks")),
+        marked.iter().any(|line| line.contains("Aura scope")),
         "{marked:?}"
     );
+    assert!(h.text().contains(&t(Aid::Aura.description_key())[..20]));
 }
 
 #[test]
@@ -201,7 +268,7 @@ fn the_guide_and_the_moves_panel_follow_the_dialog_at_once() {
     assert!(h.text().contains("Guide (g: hide)"));
     assert!(h.text().contains("Possible moves (v: hide)"));
     open(&mut h);
-    focus(&mut h, 2);
+    focus(&mut h, AID_START + 2);
     h.press(KeyCode::Enter);
     assert!(!h.text().contains("Guide (g: hide)"), "{}", h.text());
     assert!(h.text().contains("Possible moves (v: hide)"));
@@ -209,7 +276,7 @@ fn the_guide_and_the_moves_panel_follow_the_dialog_at_once() {
     h.press(KeyCode::Enter);
     assert!(!h.text().contains("Possible moves (v: hide)"));
     h.press(KeyCode::Esc);
-    assert!(!h.app.aids().guide_panel && !h.app.aids().moves_panel);
+    assert!(!h.app.settings().guide_panel && !h.app.settings().moves_panel);
 }
 
 #[test]
@@ -223,7 +290,7 @@ fn target_marks_off_leave_a_carried_run_without_target_marks_at_once() {
     assert!(!board(&h).marks().targets.is_empty());
     assert!(!painted(&mut h, "·", Token::Target).is_empty());
     open(&mut h);
-    focus(&mut h, 1);
+    focus(&mut h, AID_START + 1);
     h.press(KeyCode::Enter);
     h.lines();
     assert!(board(&h).marks().targets.is_empty());
@@ -244,6 +311,7 @@ fn the_focus_only_aura_drops_the_carry_halo_at_once() {
     h.press(KeyCode::Enter);
     assert!(!painted(&mut h, "▓", Token::AuraCarry).is_empty());
     open(&mut h);
+    focus(&mut h, AID_START);
     h.press(KeyCode::Enter);
     assert!(painted(&mut h, "▓", Token::AuraCarry).is_empty());
     assert!(!painted(&mut h, "░", Token::AuraFocus).is_empty());
@@ -253,10 +321,9 @@ fn the_focus_only_aura_drops_the_carry_halo_at_once() {
 fn auto_finish_off_in_the_dialog_leaves_the_forced_win_to_the_player() {
     let (mut h, base, _) = at_forced_win(KLONDIKE, KLONDIKE_SEED, true);
     open(&mut h);
-    focus(&mut h, 4);
+    focus(&mut h, AID_START + 4);
     h.press(KeyCode::Enter);
-    assert!(!h.app.aids().auto_finish);
-    assert!(h.app.settings().auto_finish);
+    assert!(!h.app.settings().auto_finish);
     h.press(KeyCode::Esc);
     h.advance(10);
     assert_eq!(moves_made(&h), base);
@@ -264,14 +331,13 @@ fn auto_finish_off_in_the_dialog_leaves_the_forced_win_to_the_player() {
 }
 
 #[test]
-fn auto_finish_on_in_the_dialog_plays_the_win_out_although_the_default_is_off() {
+fn auto_finish_on_in_the_dialog_plays_the_win_out() {
     let (mut h, base, _) = at_forced_win(KLONDIKE, KLONDIKE_SEED, false);
-    assert!(!h.app.aids().auto_finish);
-    open(&mut h);
-    focus(&mut h, 4);
-    h.press(KeyCode::Enter);
-    assert!(h.app.aids().auto_finish);
     assert!(!h.app.settings().auto_finish);
+    open(&mut h);
+    focus(&mut h, AID_START + 4);
+    h.press(KeyCode::Enter);
+    assert!(h.app.settings().auto_finish);
     h.press(KeyCode::Esc);
     for _ in 0..40 {
         h.advance(1);
@@ -280,118 +346,114 @@ fn auto_finish_on_in_the_dialog_plays_the_win_out_although_the_default_is_off() 
 }
 
 #[test]
-fn save_as_default_keeps_the_choices_in_the_settings_and_in_storage() {
-    let mut h = game();
-    open(&mut h);
-    h.press(KeyCode::Enter);
-    h.press(KeyCode::Down);
-    h.press(KeyCode::Down);
-    h.press(KeyCode::Enter);
-    let chosen = h.app.aids();
-    assert_ne!(chosen, defaults());
-    assert_eq!(h.app.settings().aids(), defaults());
-    focus_save(&mut h);
-    h.press(KeyCode::Enter);
-    assert!(!is_open(&h));
-    assert_eq!(h.app.settings().aids(), chosen);
-    assert_eq!(h.app.aids(), chosen);
-    let saved = h.storage.borrow().settings.clone();
-    assert!(saved.is_some_and(|settings| settings.aids() == chosen));
-    assert_eq!(status(&h), Some("board.status.defaults_saved"));
-    assert!(h.text().contains("Saved as default for new games."));
-}
-
-fn focus_save(h: &mut Harness) {
-    while dialog_focus(h) != Some(SAVE) {
-        h.press(KeyCode::Tab);
-    }
-}
-
-#[test]
-fn save_as_default_works_by_a_click() {
-    let mut h = game();
-    open(&mut h);
-    click_row(&mut h, Aid::TargetMarks);
-    click_text(&mut h, "Save as default");
-    assert!(!is_open(&h));
-    assert!(!h.app.settings().target_marks);
-    let saved = h.storage.borrow().settings.clone();
-    assert!(saved.is_some_and(|settings| !settings.target_marks));
-}
-
-#[test]
-fn the_defaults_apply_to_a_new_game() {
-    let mut h = game();
-    h.app.apply(Effect::Apply(Settings {
-        guide_panel: false,
-        aura: AuraMode::FocusOnly,
-        ..Settings::default()
-    }));
-    h.app.apply(Effect::Start {
-        variant: KLONDIKE,
-        seed: Some(6),
-        undo_allowed: true,
-    });
-    assert!(!h.app.aids().guide_panel);
-    assert_eq!(h.app.aids().aura, AuraMode::FocusOnly);
-    assert!(!h.text().contains("Guide (g: hide)"));
-}
-
-#[test]
-fn changing_a_default_does_not_change_the_running_game() {
-    let mut h = game();
-    open(&mut h);
-    h.press(KeyCode::Enter);
-    h.press(KeyCode::Esc);
-    let running = h.app.aids();
-    h.app.apply(Effect::Apply(Settings {
-        guide_panel: false,
-        auto_finish: false,
-        target_marks: false,
-        ..Settings::default()
-    }));
-    assert_eq!(h.app.aids(), running);
-    assert!(h.text().contains("Guide (g: hide)"));
-}
-
-#[test]
-fn a_restart_keeps_the_quick_choices_and_a_new_game_takes_the_defaults_again() {
-    let mut h = game();
-    h.type_char('g');
-    assert!(!h.app.aids().guide_panel);
-    h.app.apply(Effect::Restart);
-    assert!(!h.app.aids().guide_panel);
-    h.app.apply(Effect::Start {
-        variant: KLONDIKE,
-        seed: Some(7),
-        undo_allowed: true,
-    });
-    assert!(h.app.aids().guide_panel);
-}
-
-#[test]
-fn the_board_toggles_g_and_v_are_quick_choices_and_save_nothing() {
+fn g_and_v_save_immediately_and_survive_a_restart() {
     let mut h = game();
     h.type_char('g');
     h.type_char('v');
-    assert!(!h.app.aids().guide_panel && !h.app.aids().moves_panel);
-    assert_eq!(h.app.settings().aids(), defaults());
-    assert_eq!(
-        h.storage.borrow().settings.as_ref().map(Settings::aids),
-        Some(defaults())
-    );
-    open(&mut h);
-    focus_save(&mut h);
+    assert!(!h.app.settings().guide_panel);
+    assert!(!h.app.settings().moves_panel);
+    let stored = h.storage.borrow().settings.clone().expect("saved settings");
+    assert!(!stored.guide_panel && !stored.moves_panel);
+
+    let storage = std::rc::Rc::new(std::cell::RefCell::new(MemoryStorage {
+        settings: Some(stored),
+        game: h.storage.borrow().game.clone(),
+        ..MemoryStorage::default()
+    }));
+    let clipboard = std::rc::Rc::new(std::cell::RefCell::new(ClipboardLog::default()));
+    let audio = std::rc::Rc::new(std::cell::RefCell::new(AudioLog::default()));
+    let mut restarted = App::new(Deps {
+        storage: Box::new(SharedStorage(std::rc::Rc::clone(&storage))),
+        audio: Box::new(RecordingAudio(audio)),
+        clipboard: Box::new(RecordingClipboard(clipboard)),
+        caps: TRUE_COLOR,
+        seeds: Box::new(|| 5),
+        celebration_seed: 0,
+        start_seed: None,
+        sound_styles: sound_styles(),
+        user_theme: UserTheme::Missing,
+        solver: Box::new(StubSolver(std::rc::Rc::new(std::cell::RefCell::new(
+            StubState::default(),
+        )))),
+        display: DisplayDeps::none(),
+        version: TEST_VERSION,
+        zone: Zone::Utc,
+    });
+    restarted.apply(Effect::Resume);
+    assert!(!restarted.settings().guide_panel);
+    assert!(!restarted.settings().moves_panel);
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(WIDE.0, WIDE.1))
+        .unwrap_or_else(|never| match never {});
+    term.draw(|frame| restarted.draw(frame))
+        .unwrap_or_else(|never| match never {});
+    let buf = term.backend().buffer();
+    let text: String = (0..buf.area.height)
+        .map(|y| {
+            (0..buf.area.width)
+                .map(|x| buf[(x, y)].symbol())
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(!text.contains("Guide (g: hide)"), "{text}");
+    assert!(!text.contains("Possible moves (v: hide)"), "{text}");
+}
+
+#[test]
+fn changing_an_aid_in_settings_reaches_the_same_game_when_resumed() {
+    let mut h = game();
+    assert!(h.text().contains("Guide (g: hide)"));
+    h.press(KeyCode::Esc);
+    assert_eq!(h.app.screen(), Screen::MainMenu);
+
+    let (col, row) = h.find(&t("common.menu.settings")).expect("settings item");
+    h.click(col, row);
+    assert_eq!(h.app.screen(), Screen::Settings);
+    h.press(KeyCode::BackTab);
     h.press(KeyCode::Enter);
-    let saved = h.storage.borrow().settings.clone();
-    assert!(saved.is_some_and(|s| !s.guide_panel && !s.moves_panel));
+    assert!(!h.app.settings().guide_panel);
+
+    h.press(KeyCode::Esc);
+    assert_eq!(h.app.screen(), Screen::MainMenu);
+    click_text(&mut h, &t("menu.resume"));
+    assert_eq!(h.app.screen(), Screen::Board);
+    assert!(!h.text().contains("Guide (g: hide)"), "{}", h.text());
+}
+
+#[test]
+fn changing_a_setting_on_the_board_preserves_selection_focus_hint_and_timer() {
+    let mut h = game();
+    let Some((from, _, _)) = first_transfer(&h) else {
+        unreachable!("seed 5 has a transfer")
+    };
+    h.type_char('h');
+    put_cursor(&mut h, from);
+    h.press(KeyCode::Enter);
+    h.advance(15);
+    assert!(board(&h).carrying());
+    let before_cursor = cursor(&h);
+    let before_marks = board(&h).marks();
+    assert!(!before_marks.hints.is_empty());
+
+    h.type_char('g');
+    h.type_char('v');
+    open(&mut h);
+    focus(&mut h, AID_START);
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Esc);
+
+    assert!(board(&h).carrying());
+    assert_eq!(cursor(&h), before_cursor);
+    assert_eq!(board(&h).marks().hints, before_marks.hints);
+    assert_eq!(board(&h).elapsed(h.now).as_secs(), 15);
+    assert!(h.text().contains("Time 0:15"), "{}", h.text());
 }
 
 #[test]
 fn the_dialog_renders_in_both_locales_and_glyph_sets_at_100_by_30() {
-    for (locale, title, save) in [
-        (Locale::EnUs, "Quick options", "Save as default"),
-        (Locale::PlPl, "Szybkie opcje", "Zapisz jako domyślne"),
+    for (locale, title) in [
+        (Locale::EnUs, "Quick options"),
+        (Locale::PlPl, "Szybkie opcje"),
     ] {
         for caps in [TRUE_COLOR, PLAIN] {
             let settings = Settings {
@@ -402,7 +464,6 @@ fn the_dialog_renders_in_both_locales_and_glyph_sets_at_100_by_30() {
             open(&mut h);
             let text = h.text();
             assert!(text.contains(title), "{locale:?}: {text}");
-            assert!(text.contains(save), "{locale:?}");
             for aid in Aid::ALL {
                 assert!(text.contains(&t(aid.label_key()).into_owned()), "{aid:?}");
             }

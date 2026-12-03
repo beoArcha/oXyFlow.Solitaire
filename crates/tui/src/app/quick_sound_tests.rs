@@ -7,17 +7,25 @@ use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, 
 
 use super::*;
 use crate::action::Action;
-use crate::audio::{AudioOptions, AudioSettings, SILENT};
+use crate::app::{Deps, DisplayDeps, Zone};
+use crate::audio::{AudioOptions, AudioSettings, AudioStatus, NullAudio, SILENT};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::{Input, primary_key};
 use crate::layout::InterfaceSize;
-use crate::settings::{Aid, AuraMode, Settings};
+use crate::settings::{Aid, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_doubles::{ClipboardLog, RecordingClipboard, SharedStorage, sound_styles};
+use crate::test_support::{Harness, PLAIN, StubSolver, StubState, TRUE_COLOR};
+use crate::theme::{Theme, Token};
+use ratatui::Terminal;
+use ratatui::backend::TestBackend;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
-const SOUND: usize = Aid::ALL.len();
-const MUSIC: usize = SOUND + 1;
+const SOUND: usize = 0;
+const MUSIC: usize = 1;
+const AURA: usize = 2;
 
 fn game(settings: Settings, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
@@ -229,21 +237,147 @@ fn label_click_toggles_and_same_step_drag_writes_nothing() {
 }
 
 #[test]
-fn a_sound_change_keeps_the_aids_of_the_running_game_out_of_the_saved_settings() {
-    let mut h = game(Settings::default(), (100, 30));
+fn o_enter_mutes_and_o_enter_again_restores_the_level() {
+    let mut settings = Settings::default();
+    settings.audio.master = 55;
+    let mut h = game(settings, (100, 30));
+
     open(&mut h);
+    assert_eq!(dialog_focus(&h), Some(SOUND));
     h.press(KeyCode::Enter);
-    let running = h.app.aids();
-    assert_eq!(running.aura, AuraMode::FocusOnly);
-    focus(&mut h, MUSIC);
+    assert!(!h.app.settings().audio.enabled);
+    assert_eq!(h.app.settings().audio.master, 55);
+    assert_eq!(configured(&h).map(|s| s.audio.master), Some(SILENT));
+
+    h.type_char('o');
+    assert!(dialog_focus(&h).is_none());
+
+    open(&mut h);
+    assert_eq!(dialog_focus(&h), Some(SOUND));
     h.press(KeyCode::Enter);
-    h.press(KeyCode::Left);
-    assert_eq!(h.app.settings().audio.music.level, 95);
-    assert_eq!(h.app.aids(), running);
-    assert_eq!(h.app.settings().aids(), Settings::default().aids());
-    let stored = saved(&h).expect("saved settings");
-    assert_eq!(stored.aids(), Settings::default().aids());
-    assert_eq!(stored.audio.music.level, 95);
+    assert!(h.app.settings().audio.enabled);
+    assert_eq!(h.app.settings().audio.master, 55);
+    assert_eq!(configured(&h).map(|s| s.audio.master), Some(55));
+}
+
+#[test]
+fn without_a_sound_device_sound_rows_are_dimmed_show_reason_and_focus_starts_on_aura() {
+    let storage = Rc::new(RefCell::new(MemoryStorage::new()));
+    let clipboard = Rc::new(RefCell::new(ClipboardLog::default()));
+    let mut app = App::new(Deps {
+        storage: Box::new(SharedStorage(Rc::clone(&storage))),
+        audio: Box::new(NullAudio::new(AudioStatus::NoDevice)),
+        clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
+        caps: TRUE_COLOR,
+        seeds: Box::new(|| 5),
+        celebration_seed: 0,
+        start_seed: None,
+        sound_styles: sound_styles(),
+        user_theme: crate::theme::UserTheme::Missing,
+        solver: Box::new(StubSolver(Rc::new(RefCell::new(StubState::default())))),
+        display: DisplayDeps::none(),
+        version: crate::test_support::TEST_VERSION,
+        zone: Zone::Utc,
+    });
+    app.apply(Effect::Start {
+        variant: KLONDIKE,
+        seed: Some(5),
+        undo_allowed: true,
+    });
+    let mut term = Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
+    let draw = |app: &mut App, term: &mut Terminal<TestBackend>| {
+        term.draw(|frame| app.draw(frame))
+            .unwrap_or_else(|never| match never {});
+        let buf = term.backend().buffer().clone();
+        let text: Vec<String> = (0..buf.area.height)
+            .map(|y| (0..buf.area.width).map(|x| buf[(x, y)].symbol()).collect())
+            .collect();
+        (buf, text)
+    };
+
+    app.handle(
+        Input::Key(ratatui::crossterm::event::KeyEvent::new(
+            KeyCode::Char('o'),
+            KeyModifiers::NONE,
+        )),
+        std::time::Instant::now(),
+    );
+    assert!(matches!(
+        app.modal(),
+        Some(Modal::Quick(state)) if state.focus == AURA
+    ));
+    let (buf, lines) = draw(&mut app, &mut term);
+    let theme = Theme::new(app.settings().theme, TRUE_COLOR.color);
+    let muted = theme.color(Token::TextMuted);
+    let surface = theme.color(Token::Surface);
+    for label_key in ["board.options.sound", "settings.row.music_enabled"] {
+        let needle = format!("{} .", t(label_key));
+        let (col, row) = lines
+            .iter()
+            .enumerate()
+            .find_map(|(r, line)| {
+                let b = line.find(&needle)?;
+                Some((
+                    u16::try_from(line[..b].chars().count()).ok()?,
+                    u16::try_from(r).ok()?,
+                ))
+            })
+            .expect("sound row drawn");
+        let cell = &buf[(col, row)];
+        assert_eq!((cell.fg, cell.bg), (muted, surface), "{label_key}");
+    }
+
+    let (music_col, music_row) = lines
+        .iter()
+        .enumerate()
+        .find_map(|(r, line)| {
+            let b = line.find(&*t("settings.row.music_enabled"))?;
+            Some((
+                u16::try_from(line[..b].chars().count()).ok()?,
+                u16::try_from(r).ok()?,
+            ))
+        })
+        .expect("music row");
+    storage.borrow_mut().settings = None;
+    app.handle(
+        Input::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: music_col,
+            row: music_row,
+            modifiers: KeyModifiers::NONE,
+        }),
+        std::time::Instant::now(),
+    );
+    assert!(matches!(
+        app.modal(),
+        Some(Modal::Quick(state)) if state.focus == MUSIC
+    ));
+    let (_, lines) = draw(&mut app, &mut term);
+    let joined = lines.join("\n");
+    assert!(joined.contains(&*t("settings.audio.no_device")), "{joined}");
+
+    app.handle(
+        Input::Key(ratatui::crossterm::event::KeyEvent::new(
+            KeyCode::Enter,
+            KeyModifiers::NONE,
+        )),
+        std::time::Instant::now(),
+    );
+    app.handle(
+        Input::Key(ratatui::crossterm::event::KeyEvent::new(
+            KeyCode::Up,
+            KeyModifiers::NONE,
+        )),
+        std::time::Instant::now(),
+    );
+    assert!(matches!(
+        app.modal(),
+        Some(Modal::Quick(state)) if state.focus == SOUND
+    ));
+    let (_, lines) = draw(&mut app, &mut term);
+    let joined = lines.join("\n");
+    assert!(joined.contains(&*t("settings.audio.no_device")), "{joined}");
+    assert!(storage.borrow().settings.is_none());
 }
 
 #[test]
@@ -269,12 +403,25 @@ fn quick_options_fit_100_by_30_in_every_locale_and_interface_size_and_ascii_work
                 "{locale:?} {size:?}"
             );
             let text = lines.join("\n");
+            for word in t("board.options.sound_desc").split_whitespace() {
+                assert!(text.contains(word), "{locale:?} {size:?}: {word}");
+            }
             assert!(
                 text.contains(&*t("board.options.sound")),
                 "{locale:?} {size:?}"
             );
             assert!(
                 text.contains(&*t("settings.row.music_enabled")),
+                "{locale:?} {size:?}"
+            );
+            for aid in Aid::ALL {
+                assert!(
+                    text.contains(&*t(aid.label_key())),
+                    "{locale:?} {size:?} {aid:?}"
+                );
+            }
+            assert!(
+                text.contains(&*t("board.options.note")),
                 "{locale:?} {size:?}"
             );
             assert!(text.contains("]  70%"), "{locale:?} {size:?}");

@@ -12,7 +12,7 @@ use crate::app::Modal;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::screens::board::cursor::Cursor;
-use crate::settings::{Aids, Settings};
+use crate::settings::Settings;
 use crate::widgets::moves::MoveEntry;
 
 const KLONDIKE_ONE: Variant = Variant::Klondike(DrawCount::One);
@@ -24,20 +24,22 @@ const WASTE_VARIANTS: [Variant; 4] = [KLONDIKE_ONE, KLONDIKE_THREE, PYRAMID_RELA
 
 fn game_in(locale: Locale, variant: Variant, seed: u64, (w, h): (u16, u16)) -> Harness {
     let mut harness = board_game(locale, variant, seed, w, h);
-    let mut aids = Settings::default().aids();
-    aids.moves_panel = false;
-    harness.app.apply(Effect::Quick(aids));
+    let settings = Settings {
+        moves_panel: false,
+        ..harness.app.settings().clone()
+    };
+    harness.app.apply(Effect::Apply(settings));
     set_locale(locale);
     harness.lines();
     harness
 }
 
 fn set_quick_move(h: &mut Harness, quick_move: bool) {
-    let aids = Aids {
+    let settings = Settings {
         quick_move,
-        ..Settings::default().aids()
+        ..h.app.settings().clone()
     };
-    h.app.apply(Effect::Quick(aids));
+    h.app.apply(Effect::Apply(settings));
     h.lines();
 }
 
@@ -228,7 +230,10 @@ fn moves_panel_and_window_list_e_when_available_and_explain_when_unavailable() {
 
     let (mut h, _) = find_playable_waste(KLONDIKE_ONE);
     h.resize(130, 40);
-    h.app.apply(Effect::Quick(Settings::default().aids()));
+    h.app.apply(Effect::Apply(Settings {
+        moves_panel: h.app.settings().moves_panel,
+        ..Settings::default()
+    }));
     let active_entry = waste_entry(&h);
     assert!(active_entry.active && active_entry.reason.is_none());
     let label = active_entry.label;

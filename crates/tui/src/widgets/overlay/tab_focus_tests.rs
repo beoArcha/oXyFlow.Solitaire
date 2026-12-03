@@ -204,7 +204,6 @@ fn docked_help_active_tab_and_close_button_differ_without_color() {
 #[test]
 fn quick_options_keyboard_and_mouse_focus_update_buttons_distinctly() {
     i18n::set_locale(Locale::EnUs);
-    let save = t("board.options.save").into_owned();
     let close = tf("help.rules.close", &[("key", "Esc")]);
     for unicode in [true, false] {
         let mut h = harness(
@@ -217,18 +216,12 @@ fn quick_options_keyboard_and_mouse_focus_update_buttons_distinctly() {
         h.press(KeyCode::Enter);
         h.type_char('o');
         assert!(matches!(h.app.modal(), Some(Modal::Quick(_))));
-        assert!(h.text().contains(&format!("  {save}  ")));
         assert!(h.text().contains(&format!("  {close}  ")));
 
         h.press(KeyCode::Up);
         assert_focused_button(&mut h, unicode, &close, "quick close");
-        assert!(h.text().contains(&format!("  {save}  ")));
 
-        h.press(KeyCode::Left);
-        assert_focused_button(&mut h, unicode, &save, "quick save");
-        assert!(h.text().contains(&format!("  {close}  ")));
-
-        let (col, row) = h.find(&save).expect("save button");
+        let (col, row) = h.find(&close).expect("close button");
         h.click(col, row);
         assert!(h.app.modal().is_none());
     }

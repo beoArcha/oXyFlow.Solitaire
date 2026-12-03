@@ -43,7 +43,6 @@ pub(super) const RESTARTED: &str = "board.status.restarted";
 pub(super) const FINISHING: &str = "board.status.finishing";
 pub(super) const NO_FINISH: &str = "board.status.no_finish";
 pub(super) const NOT_POSSIBLE: &str = "board.status.not_possible";
-pub(super) const DEFAULTS_SAVED: &str = "board.status.defaults_saved";
 pub(super) const ZOOM_LARGEST: &str = "board.status.zoom_largest";
 pub(super) const ZOOM_SMALLEST: &str = "board.status.zoom_smallest";
 pub(super) const ZOOM_AUTO: &str = "board.status.zoom_auto";
@@ -109,11 +108,6 @@ impl BoardScreen {
             }
             None => self.status.map(|key| (t(key).into_owned(), tone_of(key))),
         }
-    }
-
-    /// Tells the player that the quick choices were saved as the defaults for new games.
-    pub fn announce_defaults_saved(&mut self) {
-        self.status = Some(DEFAULTS_SAVED);
     }
 
     /// Puts the full-screen hint, the localization key of a sentence naming the terminal's own

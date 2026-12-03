@@ -219,11 +219,11 @@ fn the_moves_button_opens_the_moves_window_at_100_columns() {
 #[test]
 fn the_moves_button_toggles_the_moves_panel_at_130_columns() {
     let mut h = board_at(130, 40);
-    assert!(h.app.aids().moves_panel);
+    assert!(h.app.settings().moves_panel);
     click_button(&mut h, Action::Moves, "board.action.moves");
-    assert!(!h.app.aids().moves_panel);
+    assert!(!h.app.settings().moves_panel);
     click_button(&mut h, Action::Moves, "board.action.moves");
-    assert!(h.app.aids().moves_panel);
+    assert!(h.app.settings().moves_panel);
 }
 
 /// The text of a row template before its `{text}` slot, read from the locale of the running test.

@@ -109,10 +109,13 @@ pub struct BoardScreen {
     moves_map: PanelMap,
 }
 
-/// The request to show the guide panel when it is hidden and to hide it when it is shown. It is a
-/// quick choice of the running game; "Save as default" in the quick options keeps it.
+/// The request to show the guide panel when it is hidden and to hide it when it is shown, saved
+/// with the settings for all games.
 fn toggle_guide(ctx: &ViewCtx<'_>) -> Effect {
-    Effect::Quick(Aid::GuidePanel.toggled(&ctx.settings.aids()))
+    Effect::Apply(
+        ctx.settings
+            .with_aids(Aid::GuidePanel.toggled(&ctx.settings.aids())),
+    )
 }
 
 impl Default for BoardScreen {
@@ -330,9 +333,8 @@ impl BoardScreen {
         Some(facts.with_card_size(self.card_size_note()))
     }
 
-    /// Takes over the aids of the running game, which the application hands over as the settings,
-    /// and the frame of the theme. They decide the screen split, so that drawing, the mouse and the
-    /// commands all use the same [`layout::Chrome`].
+    /// Takes over the settings and the theme frame. They decide the screen split, so that drawing,
+    /// the mouse and the commands all use the same [`layout::Chrome`].
     pub(super) fn follow(&mut self, ctx: &ViewCtx<'_>) {
         self.guide_panel = ctx.settings.guide_panel;
         self.moves_panel = ctx.settings.moves_panel;
@@ -351,7 +353,10 @@ impl BoardScreen {
         match action {
             Some(Action::Guide) if self.panel_unavailable() => self.open_guide_window(ctx),
             Some(Action::Guide) => toggle_guide(ctx),
-            Some(Action::Options) => Effect::Open(Modal::Quick(QuickOptions::new(ctx.settings))),
+            Some(Action::Options) => Effect::Open(Modal::Quick(QuickOptions::new(
+                ctx.settings,
+                ctx.audio_status.is_ready(),
+            ))),
             Some(Action::Moves) if self.panel_unavailable() => self.open_moves_window(),
             Some(Action::Moves) => moves_panel::toggle_moves(ctx),
             Some(action) => self

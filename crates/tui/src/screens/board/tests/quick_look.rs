@@ -17,8 +17,7 @@ use crate::theme::{Theme, ThemeId, Token};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const WIDE: (u16, u16) = (140, 40);
-const SOUND_ROWS: usize = 2;
-const SAVE: usize = Aid::ALL.len() + SOUND_ROWS;
+const CLOSE: usize = 2 + Aid::ALL.len();
 
 fn game_with(settings: Settings, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
@@ -55,6 +54,10 @@ fn cell_at(h: &mut Harness, needle: &str) -> Cell {
     h.terminal.backend().buffer()[(column, row)].clone()
 }
 
+fn sound_row(h: &mut Harness) -> Cell {
+    cell_at(h, &format!("{} .", t("board.options.sound")))
+}
+
 fn aura_row(h: &mut Harness) -> Cell {
     cell_at(h, &format!("{} .", t(Aid::Aura.label_key())))
 }
@@ -68,12 +71,14 @@ fn the_focused_row_is_drawn_in_the_selection_style_of_the_other_lists() {
     let mut h = game_with(Settings::default(), WIDE);
     open(&mut h);
     let theme = theme_of(&h);
-    let focused = aura_row(&mut h);
+    let focused = sound_row(&mut h);
     assert_eq!(focused.bg, theme.color(Token::FocusBg));
     assert_eq!(focused.fg, theme.color(Token::FocusFg));
-    let other = target_row(&mut h);
-    assert_eq!(other.bg, theme.color(Token::Surface));
+    assert_eq!(aura_row(&mut h).bg, theme.color(Token::Surface));
 
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Down);
+    assert_eq!(aura_row(&mut h).bg, theme.color(Token::FocusBg));
     h.press(KeyCode::Down);
     assert_eq!(target_row(&mut h).bg, theme.color(Token::FocusBg));
     assert_eq!(aura_row(&mut h).bg, theme.color(Token::Surface));
@@ -90,7 +95,7 @@ fn the_focused_row_is_drawn_with_the_settings_selection_colour_in_every_theme() 
         open(&mut h);
         let theme = theme_of(&h);
         assert_eq!(
-            aura_row(&mut h).bg,
+            sound_row(&mut h).bg,
             theme.color(Token::FocusBg),
             "{theme_id:?}"
         );
@@ -101,31 +106,22 @@ fn the_focused_row_is_drawn_with_the_settings_selection_colour_in_every_theme() 
 fn the_focused_button_is_framed_and_drawn_in_the_focused_button_style() {
     let mut h = game_with(Settings::default(), (100, 30));
     open(&mut h);
-    for _ in 0..SAVE {
+    for _ in 0..CLOSE {
         h.press(KeyCode::Tab);
     }
     let theme = theme_of(&h);
-    let save = t("board.options.save").into_owned();
     let close = tf("help.rules.close", &[("key", "Esc")]);
     let text = h.text();
-    let framed = [format!("► {save} ◄"), format!("> {save} <")];
+    let framed = [format!("► {close} ◄"), format!("> {close} <")];
     assert!(framed.iter().any(|mark| text.contains(mark)), "{text}");
-    assert_eq!(cell_at(&mut h, &save).fg, theme.color(Token::FocusBg));
-    assert_ne!(cell_at(&mut h, &close).fg, theme.color(Token::FocusBg));
+    assert_eq!(cell_at(&mut h, &close).fg, theme.color(Token::FocusBg));
 }
 
 #[test]
 fn the_dialog_buttons_are_pressed_by_keyboard_and_by_mouse() {
     let mut h = game_with(Settings::default(), WIDE);
     open(&mut h);
-    for _ in 0..SAVE {
-        h.press(KeyCode::Tab);
-    }
-    h.press(KeyCode::Enter);
-    assert!(h.app.modal().is_none(), "{}", h.text());
-
-    open(&mut h);
-    for _ in 0..=SAVE {
+    for _ in 0..CLOSE {
         h.press(KeyCode::Tab);
     }
     h.press(KeyCode::Enter);
@@ -154,11 +150,11 @@ fn every_complete_locale_keeps_the_dialog_text_at_100_by_30_and_100_by_60() {
                 let label = t(aid.label_key()).into_owned();
                 assert!(text.contains(&label), "{context}: {label:?}\n{text}");
             }
-            let save = t("board.options.save").into_owned();
             let close = tf("help.rules.close", &[("key", "Esc")]);
-            assert!(text.contains(&save), "{context}: {save:?}\n{text}");
             assert!(text.contains(&close), "{context}: {close:?}\n{text}");
-            let description = t(Aid::Aura.description_key()).into_owned();
+            let note = t("board.options.note").into_owned();
+            assert!(text.contains(&note), "{context}: {note:?}\n{text}");
+            let description = t("board.options.sound_desc").into_owned();
             for word in description.split_whitespace() {
                 assert!(text.contains(word), "{context}: {word:?}\n{text}");
             }

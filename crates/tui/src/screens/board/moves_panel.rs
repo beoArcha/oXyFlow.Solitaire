@@ -20,9 +20,13 @@ use crate::settings::Aid;
 use crate::widgets::moves::MoveEntry;
 use crate::widgets::overlay::MovesWindow;
 
-/// The request to show the moves panel when it is hidden and to hide it when it is shown.
+/// The request to show the moves panel when it is hidden and to hide it when it is shown, saved
+/// with the settings for all games.
 pub(super) fn toggle_moves(ctx: &ViewCtx<'_>) -> Effect {
-    Effect::Quick(Aid::MovesPanel.toggled(&ctx.settings.aids()))
+    Effect::Apply(
+        ctx.settings
+            .with_aids(Aid::MovesPanel.toggled(&ctx.settings.aids())),
+    )
 }
 
 const BOARD_ACTIONS: [Action; 11] = [
