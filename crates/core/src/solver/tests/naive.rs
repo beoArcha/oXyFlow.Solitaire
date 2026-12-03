@@ -1,12 +1,21 @@
-//! A second, naive search of the Klondike rules that forces no move and prunes none, so that a
-//! mistake in the model cannot hide in both.
+//! A second, naive search of Klondike and the Yukon family that forces no move and prunes none, so
+//! that a mistake in a model cannot hide in both. Every face-up card moves with the cards above it;
+//! in Klondike these always make a run.
 
-use super::position::DECK;
 use crate::pile::{PileRef, PileSnapshot, TableCard};
-use crate::solver::face::{self, Face, KING, RANKS, fits_alternating, rank, suit};
+use crate::solver::face::{self, Face, KING, RANKS, rank, suit};
 use std::collections::{BinaryHeap, HashSet};
 
-const NAIVE_LIMIT: usize = 1_000_000;
+const DECK: u8 = 52;
+
+#[derive(Clone, Copy)]
+pub(in crate::solver) struct NaiveRules<'a> {
+    /// Whether the second card may be built onto the first.
+    pub(in crate::solver) fits: &'a dyn Fn(Face, Face) -> bool,
+    /// The cards one stock move turns over.
+    pub(in crate::solver) draw: usize,
+    pub(in crate::solver) redeals: bool,
+}
 
 #[derive(Clone, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
 struct Column {
@@ -15,9 +24,9 @@ struct Column {
 }
 
 impl Column {
-    fn takes(&self, card: Face) -> bool {
+    fn takes(&self, card: Face, rules: NaiveRules) -> bool {
         match self.up.last() {
-            Some(&top) => fits_alternating(top, card),
+            Some(&top) => (rules.fits)(top, card),
             None => rank(card) == KING,
         }
     }
@@ -34,7 +43,7 @@ impl Column {
 
 /// The columns are sorted: the rules treat them alike.
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub(super) struct Naive {
+pub(in crate::solver) struct Naive {
     columns: [Column; 7],
     stock: Vec<Face>,
     waste: Vec<Face>,
@@ -46,7 +55,7 @@ fn faces<'a>(cards: impl Iterator<Item = &'a TableCard>) -> Vec<Face> {
 }
 
 impl Naive {
-    pub(super) fn from_piles(piles: &[PileSnapshot]) -> Self {
+    pub(in crate::solver) fn from_piles(piles: &[PileSnapshot]) -> Self {
         let mut found = [0; 4];
         for i in 0..4 {
             let cards = face::cards_of(piles, PileRef::Foundation(i));
@@ -71,14 +80,14 @@ impl Naive {
         naive
     }
 
-    pub(super) fn successors(&self, draw: usize) -> Vec<Self> {
+    pub(in crate::solver) fn successors(&self, rules: NaiveRules) -> Vec<Self> {
         let mut out = Vec::new();
-        self.turn_stock(draw, &mut out);
+        self.turn_stock(rules, &mut out);
         if let Some(&card) = self.waste.last() {
             let mut rest = self.clone();
             rest.waste.pop();
             rest.place_home(card, &mut out);
-            rest.place_on_columns(&[card], None, &mut out);
+            rest.place_on_columns(&[card], None, rules, &mut out);
         }
         for from in 0..self.columns.len() {
             let up = &self.columns[from].up;
@@ -88,28 +97,28 @@ impl Naive {
                 if let [card] = run[..] {
                     rest.place_home(card, &mut out);
                 }
-                rest.place_on_columns(&run, Some(from), &mut out);
+                rest.place_on_columns(&run, Some(from), rules, &mut out);
             }
         }
         for s in (0..4_u8).filter(|&s| self.found[usize::from(s)] > 0) {
             let mut rest = self.clone();
             rest.found[usize::from(s)] -= 1;
             let card = s * RANKS + rest.found[usize::from(s)];
-            rest.place_on_columns(&[card], None, &mut out);
+            rest.place_on_columns(&[card], None, rules, &mut out);
         }
         out
     }
 
-    fn turn_stock(&self, draw: usize, out: &mut Vec<Self>) {
+    fn turn_stock(&self, rules: NaiveRules, out: &mut Vec<Self>) {
         let mut next = self.clone();
         if next.stock.is_empty() {
-            if next.waste.is_empty() {
+            if next.waste.is_empty() || !rules.redeals {
                 return;
             }
             next.stock = std::mem::take(&mut next.waste);
             next.stock.reverse();
         } else {
-            for _ in 0..draw {
+            for _ in 0..rules.draw {
                 next.waste.extend(next.stock.pop());
             }
         }
@@ -125,9 +134,15 @@ impl Naive {
         }
     }
 
-    fn place_on_columns(&self, run: &[Face], from: Option<usize>, out: &mut Vec<Self>) {
+    fn place_on_columns(
+        &self,
+        run: &[Face],
+        from: Option<usize>,
+        rules: NaiveRules,
+        out: &mut Vec<Self>,
+    ) {
         for to in (0..self.columns.len()).filter(|&to| Some(to) != from) {
-            if self.columns[to].takes(run[0]) {
+            if self.columns[to].takes(run[0], rules) {
                 let mut next = self.clone();
                 next.columns[to].up.extend(run);
                 next.columns.sort();
@@ -140,21 +155,24 @@ impl Naive {
         self.found.iter().sum()
     }
 
-    /// Takes the position with the most cards home first, which only finds a win sooner.
-    pub(super) fn can_win(self, draw: usize) -> bool {
+    /// Takes the position with the most cards home first, which only finds a win sooner. `None` when
+    /// more than `limit` positions would be needed.
+    pub(in crate::solver) fn can_win(self, rules: NaiveRules, limit: usize) -> Option<bool> {
         let mut seen = HashSet::from([self.clone()]);
         let mut open = BinaryHeap::from([(self.home_count(), self)]);
         while let Some((home, position)) = open.pop() {
             if home == DECK {
-                return true;
+                return Some(true);
             }
-            for next in position.successors(draw) {
+            for next in position.successors(rules) {
                 if seen.insert(next.clone()) {
                     open.push((next.home_count(), next));
                 }
             }
-            assert!(seen.len() < NAIVE_LIMIT, "the position is too large");
+            if seen.len() > limit {
+                return None;
+            }
         }
-        false
+        Some(false)
     }
 }
