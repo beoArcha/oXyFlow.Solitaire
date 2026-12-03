@@ -18,8 +18,14 @@ fn low_bits(width: u32) -> u128 {
     1_u128.checked_shl(width).map_or(u128::MAX, |bit| bit - 1)
 }
 
-fn check(payload: u128, payload_bits: u32) -> u128 {
-    let width = u128::BITS - payload_bits;
+/// The bits a payload leaves for the check, or `None` when it leaves none.
+fn check_width(payload_bits: u32) -> Option<u32> {
+    u128::BITS
+        .checked_sub(payload_bits)
+        .filter(|&width| width > 0)
+}
+
+fn check(payload: u128, width: u32) -> u128 {
     let mut rest = payload;
     let mut sum = CHECK_SEED;
     while rest != 0 {
@@ -30,10 +36,12 @@ fn check(payload: u128, payload_bits: u32) -> u128 {
 }
 
 impl Packed {
-    /// The fields of a word whose payload has `payload_bits`, or `None` when its check is wrong.
+    /// The fields of a word whose payload has `payload_bits`, or `None` when its check is wrong or
+    /// the payload leaves no room for one.
     pub(super) fn open(self, payload_bits: u32) -> Option<Reader> {
+        let width = check_width(payload_bits)?;
         let payload = self.0 & low_bits(payload_bits);
-        (self.0 >> payload_bits == check(payload, payload_bits)).then_some(Reader { rest: payload })
+        (self.0 >> payload_bits == check(payload, width)).then_some(Reader { rest: payload })
     }
 
     #[cfg(test)]
@@ -60,11 +68,12 @@ impl Writer {
         }
     }
 
-    /// The word with its check, or `None` when a value did not fit or the fields do not add up to
-    /// `payload_bits`.
+    /// The word with its check, or `None` when a value did not fit, the fields do not add up to
+    /// `payload_bits` or they leave no room for a check.
     pub(super) fn seal(self, payload_bits: u32) -> Option<Packed> {
+        let width = check_width(payload_bits)?;
         (!self.overflow && self.used == payload_bits)
-            .then(|| Packed(self.bits | check(self.bits, payload_bits) << payload_bits))
+            .then(|| Packed(self.bits | check(self.bits, width) << payload_bits))
     }
 }
 
@@ -142,6 +151,17 @@ mod tests {
                 let twice = word.with_flipped_bit(bit).with_flipped_bit(bit + width);
                 assert!(twice.open(PAYLOAD_BITS).is_some());
             }
+        }
+    }
+
+    #[test]
+    fn a_payload_without_room_for_a_check_is_neither_sealed_nor_opened() {
+        for payload_bits in [u128::BITS, u128::BITS + 1] {
+            let mut full = Writer::default();
+            full.put(64, 1);
+            full.put(64, 1);
+            assert_eq!(full.seal(payload_bits), None);
+            assert!(Packed(1).open(payload_bits).is_none());
         }
     }
 

@@ -72,7 +72,9 @@ struct Tree<'a, M: Model, S: Store<M>> {
 impl<M: Model, S: Store<M>> Tree<'_, M, S> {
     fn add(&mut self, position: M, parent: u32, step: Option<M::Step>, depth: u32) -> Option<()> {
         let id = u32::try_from(self.nodes.len).ok()?;
-        let priority = position.score() + M::STEP_PENALTY * depth;
+        let priority = M::STEP_PENALTY
+            .saturating_mul(depth)
+            .saturating_add(position.score());
         self.nodes.push(Node {
             kept: self.store.keep(position)?,
             parent,
@@ -151,7 +153,8 @@ pub(super) fn search<M: Model, S: Store<M>>(
                     };
                 }
             }
-            if tree.add(child, id, Some(step), depth + 1).is_none() {
+            let child_depth = depth.saturating_add(1);
+            if tree.add(child, id, Some(step), child_depth).is_none() {
                 return tree.end(Outcome::OutOfBudget);
             }
         }

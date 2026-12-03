@@ -1,11 +1,15 @@
+mod damage;
+
 use super::*;
 use crate::game::{DrawCount, Variant, deal};
+use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::solver::klondike;
-use crate::solver::search::{Model, Outcome, Searched, run_stored};
+use crate::solver::search::{Model, Outcome, Searched, Strategy, run};
 use crate::solver::tests::{no_finish, pile, run_of, walk};
-use std::cell::Cell;
+use std::collections::HashSet;
+use std::mem::discriminant;
 
 const DRAWS: [DrawCount; 2] = [DrawCount::One, DrawCount::Three];
 const SEEDS: u64 = 100;
@@ -17,6 +21,8 @@ const STEPS_TO_PICK_FROM: usize = 3;
 const BUDGET: u64 = 100_000;
 /// A draw-1 deal whose whole space is exhausted.
 const UNWINNABLE_SEED: u64 = 20;
+const COMPARED_SEEDS: u64 = 8;
+const COMPARED_BUDGET: u64 = 20_000;
 
 fn settled(draw: DrawCount, piles: &[PileSnapshot]) -> Position {
     let mut position = Position::from_piles(draw, piles).unwrap();
@@ -163,31 +169,10 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
     }
 }
 
-#[test]
-fn a_flipped_bit_anywhere_is_never_taken_for_a_position() {
-    for draw in DRAWS {
-        let root = dealt(draw, 3);
-        let layout = Layout::of(&root).unwrap();
-        let packed = layout.pack(&root).unwrap();
-        for bit in 0..u128::BITS {
-            assert!(
-                layout.unpack(packed.with_flipped_bit(bit)).is_none(),
-                "{bit}"
-            );
-        }
-    }
-}
-
-#[test]
-fn a_damaged_payload_with_a_right_check_is_refused_or_read_without_a_panic() {
-    let mut rng = SplitMix64::new(4);
-    let layout = Layout::of(&dealt(DrawCount::Three, 4)).unwrap();
-    for _ in 0..100_000 {
-        let mut writer = Writer::default();
-        writer.put(64, rng.next_u64());
-        let rest = PAYLOAD_BITS - 64;
-        writer.put(rest, rng.next_u64() >> (64 - rest));
-        assert!(layout.unpack(writer.seal(PAYLOAD_BITS).unwrap()).is_none());
+fn won_moves(outcome: &Outcome) -> Option<&[Move]> {
+    match outcome {
+        Outcome::Won(moves) => Some(moves),
+        Outcome::Exhausted | Outcome::OutOfBudget => None,
     }
 }
 
@@ -222,44 +207,25 @@ fn a_root_that_cannot_be_packed_is_still_solved() {
     }
 }
 
-/// Damages the word of one restored position.
-struct Damaging {
-    layout: Layout,
-    restores_left: Cell<u32>,
-}
-
-impl Store<Position> for Damaging {
-    type Kept = Packed;
-
-    fn keep(&self, position: Position) -> Option<Packed> {
-        self.layout.keep(position)
-    }
-
-    fn restore(&self, kept: &Packed) -> Option<Position> {
-        let left = self.restores_left.get();
-        self.restores_left.set(left.wrapping_sub(1));
-        let kept = if left == 0 {
-            kept.with_flipped_bit(0)
-        } else {
-            *kept
-        };
-        self.layout.restore(&kept)
-    }
-}
-
 #[test]
-fn a_damaged_position_ends_the_search_without_a_proof() {
-    let root = dealt(DrawCount::One, UNWINNABLE_SEED);
-    assert!(matches!(search(&root).outcome, Outcome::Exhausted));
-    for restores_left in [0, 1, 50] {
-        let damaging = |root: &Position| {
-            Some(Damaging {
-                layout: Layout::of(root)?,
-                restores_left: Cell::new(restores_left),
-            })
-        };
-        let searched = run_stored(&root, damaging, BUDGET, &no_finish);
-        assert!(matches!(searched.outcome, Outcome::OutOfBudget));
-        assert!(searched.nodes < BUDGET);
+fn the_packed_and_the_whole_search_are_the_same_search() {
+    let mut ends = HashSet::new();
+    for draw in DRAWS {
+        for seed in (0..COMPARED_SEEDS).chain([UNWINNABLE_SEED]) {
+            let root = dealt(draw, seed);
+            assert!(Layout::of(&root).is_some(), "{draw:?} seed {seed}");
+            let whole = run(Strategy::BestFirst, &root, COMPARED_BUDGET, &no_finish);
+            let packed = klondike::search(&root, COMPARED_BUDGET, &no_finish);
+            assert_eq!(packed.nodes, whole.nodes, "{draw:?} seed {seed}");
+            assert_eq!(
+                won_moves(&packed.outcome),
+                won_moves(&whole.outcome),
+                "{draw:?} seed {seed}"
+            );
+            let end = discriminant(&packed.outcome);
+            assert_eq!(end, discriminant(&whole.outcome), "{draw:?} seed {seed}");
+            ends.insert(end);
+        }
     }
+    assert_eq!(ends.len(), 3, "a win, a proof and a spent budget");
 }

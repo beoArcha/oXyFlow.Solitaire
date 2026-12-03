@@ -25,8 +25,9 @@ use layout::Layout;
 use position::{COLUMNS, DRAW_ONE, SUITS};
 use steps::{Dest, Step};
 
-/// How many ranks the foundation of the same-color suit may trail a safe card. The one card it
-/// then lacks that could still be stacked there is its next one, which can always go home instead.
+/// A card of rank `r`, ace = 0, is safe only when the other foundation of its color holds at least
+/// `r - PARTNER_LAG` cards. The one card it then lacks that could still be stacked there is its next
+/// one, which can always go home instead.
 const PARTNER_LAG: u8 = 2;
 
 fn tableau(column: usize) -> PileRef {

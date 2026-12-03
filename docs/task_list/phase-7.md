@@ -262,7 +262,7 @@ one cheaper to measure and needs no rework later.
     talon card stays reachable and a play does not reorder the others. Draw 3 keeps the full order.
   - No `Down` step for a card that `is_safe`. The rule on `main` was too weak for that (and for sending the card home at
     once): a card coming back from a foundation could need the safe card as a base. The corrected rule also asks for the
-    other foundation of its own color to be at most two ranks behind (T-29).
+    other foundation of its own color to hold at least `r - 2` cards for a card of rank `r`, ace = 0 (T-29).
 - **Check while implementing (review 2026-11-25):** confirm that Klondike draw 1 has no hidden limit on passes
   through the stock (today `stock_status().recycles_left` is `None`, so unlimited); the talon key as a set of cards is
   only correct under that condition.
