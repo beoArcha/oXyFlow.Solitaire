@@ -1,0 +1,219 @@
+use std::time::{Duration, Instant};
+
+use oxysol_core::{DrawCount, Session, Variant};
+use ratatui::Terminal;
+use ratatui::backend::TestBackend;
+use ratatui::buffer::Buffer;
+use ratatui::layout::Rect;
+
+use super::fireworks::FIREWORKS;
+use super::{CelebrationFrame, CelebrationId, FRAME_STEP};
+use crate::app::Modal;
+use crate::audio::AudioStatus;
+use crate::glyphs::Glyphs;
+use crate::i18n::{self, Locale, t};
+use crate::layout::InterfaceSize;
+use crate::screens::ViewCtx;
+use crate::screens::board::{BoardScreen, Start};
+use crate::settings::{GlyphMode, Settings};
+use crate::test_support::TRUE_COLOR;
+use crate::theme::{Theme, Token};
+use crate::widgets::overlay::{self, PersonalBest, WinState};
+
+const AREA: Rect = Rect::new(0, 0, 100, 30);
+pub(super) const LAST: usize = FIREWORKS.len() - 1;
+const ONE_CELL: &[CelebrationFrame] = &[
+    CelebrationFrame {
+        unicode: &["*"],
+        ascii: &["*"],
+    },
+    CelebrationFrame {
+        unicode: &["*"],
+        ascii: &["*"],
+    },
+];
+
+pub(super) struct Shown {
+    buffer: Buffer,
+    rect: Rect,
+}
+
+impl Shown {
+    pub(super) fn rows(&self) -> Vec<String> {
+        (self.rect.top()..self.rect.bottom())
+            .map(|y| {
+                (self.rect.left()..self.rect.right())
+                    .map(|x| self.buffer[(x, y)].symbol())
+                    .collect()
+            })
+            .collect()
+    }
+
+    fn place_of(&self, text: &str) -> (usize, usize) {
+        let rows = self.rows();
+        let find = |(y, row): (usize, &String)| {
+            row.find(text).map(|byte| (row[..byte].chars().count(), y))
+        };
+        rows.iter().enumerate().find_map(find).expect("drawn text")
+    }
+}
+
+pub(super) fn low_vision() -> Settings {
+    Settings {
+        interface_size: InterfaceSize::XL,
+        ..Settings::default().with_low_vision(true, false)
+    }
+}
+
+pub(super) fn show(
+    frames: &'static [CelebrationFrame],
+    index: usize,
+    settings: &Settings,
+    unicode: bool,
+    status: AudioStatus,
+) -> Shown {
+    let now = Instant::now();
+    let mut board = BoardScreen::new();
+    let start = Start {
+        id: None,
+        elapsed: Duration::from_secs(75),
+        undo_allowed: true,
+    };
+    board.begin(
+        Session::new(Variant::Klondike(DrawCount::One), 42),
+        start,
+        now,
+    );
+    let mut focus = 0;
+    let mut win = WinState::open(frames, now, settings, status);
+    let steps = u32::try_from(index).expect("small index");
+    win.tick(now + FRAME_STEP * steps, &mut focus);
+    let modal = Modal::Win {
+        focus,
+        best: PersonalBest {
+            time: true,
+            moves: true,
+        },
+        celebration: CelebrationId::DrumRoll1,
+        win,
+    };
+    let theme = Theme::for_settings(settings.theme, None, settings.color_depth(&TRUE_COLOR))
+        .with_low_vision(settings.low_vision);
+    let glyphs = Glyphs::new(if unicode {
+        GlyphMode::Unicode
+    } else {
+        GlyphMode::Ascii
+    });
+    let ctx = ViewCtx {
+        theme: &theme,
+        glyphs: &glyphs,
+        settings,
+        caps: &TRUE_COLOR,
+        audio_status: status,
+        sound_styles: &[],
+        saved: None,
+        pointer: None,
+        now,
+        font: Default::default(),
+    };
+    let mut terminal =
+        Terminal::new(TestBackend::new(AREA.width, AREA.height)).expect("test terminal");
+    terminal
+        .draw(|frame| {
+            overlay::draw(frame, AREA, &modal, &board, &ctx);
+        })
+        .expect("draw");
+    let buffer = terminal.backend().buffer().clone();
+    let rect = dialog_rect(&buffer, unicode);
+    Shown { buffer, rect }
+}
+
+fn dialog_rect(buffer: &Buffer, unicode: bool) -> Rect {
+    let (first, last) = if unicode { ("╔", "╝") } else { ("+", "+") };
+    let cells = buffer.content();
+    let start = cells.iter().position(|cell| cell.symbol() == first);
+    let end = cells.iter().rposition(|cell| cell.symbol() == last);
+    let (left, top) = buffer.pos_of(start.expect("top left corner"));
+    let (right, bottom) = buffer.pos_of(end.expect("bottom right corner"));
+    Rect::new(left, top, right - left + 1, bottom - top + 1)
+}
+
+#[test]
+fn reduced_motion_opens_on_the_final_frame() {
+    i18n::set_locale(Locale::EnUs);
+    let settings = Settings {
+        reduced_motion: true,
+        ..Settings::default()
+    };
+    let text = show(&FIREWORKS, 0, &settings, true, AudioStatus::Ready)
+        .rows()
+        .join("\n");
+    for line in FIREWORKS[LAST].unicode {
+        assert!(text.contains(line), "{line:?} missing in\n{text}");
+    }
+}
+
+#[test]
+fn every_frame_keeps_the_dialog_and_the_picture_in_place() {
+    i18n::set_locale(Locale::EnUs);
+    for settings in [Settings::default(), low_vision()] {
+        for unicode in [true, false] {
+            let expected = show(&FIREWORKS, LAST, &settings, unicode, AudioStatus::Ready);
+            let (left, top) = expected.place_of(FIREWORKS[LAST].lines(unicode)[0]);
+            let caption = t("common.celebration.drum_roll_1");
+            let caption_place = expected.place_of(&caption);
+            for (index, frame) in FIREWORKS.iter().enumerate() {
+                let shown = show(&FIREWORKS, index, &settings, unicode, AudioStatus::Ready);
+                assert_eq!(shown.rect, expected.rect, "frame {index}");
+                assert_eq!(shown.place_of(&caption), caption_place, "frame {index}");
+                for (line, row) in frame.lines(unicode).iter().zip(&shown.rows()[top..]) {
+                    let drawn: String = row.chars().skip(left).take(line.chars().count()).collect();
+                    assert_eq!(drawn, *line, "frame {index}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn fireworks_fit_every_locale_size_and_sound_state_without_widening_the_dialog() {
+    for locale in Locale::offered() {
+        i18n::set_locale(locale);
+        for size in InterfaceSize::ALL {
+            for status in [
+                AudioStatus::Ready,
+                AudioStatus::NoDevice,
+                AudioStatus::NotBuilt,
+            ] {
+                let settings = Settings {
+                    interface_size: size,
+                    ..low_vision()
+                };
+                let case = format!("{locale:?} {size:?} {status:?}");
+                let shown = show(&FIREWORKS, 0, &settings, true, status);
+                let narrow = show(ONE_CELL, 0, &settings, true, status);
+                assert_eq!(shown.rect.width, narrow.rect.width, "{case}");
+                let extra_rows = u16::try_from(FIREWORKS[0].unicode.len() - 1).expect("few rows");
+                assert_eq!(shown.rect.height, narrow.rect.height + extra_rows, "{case}");
+                assert!(shown.rect.height < AREA.height, "{case}");
+            }
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn picture_uses_the_accent_of_the_theme() {
+    i18n::set_locale(Locale::EnUs);
+    let settings = Settings::default();
+    let shown = show(&FIREWORKS, LAST, &settings, true, AudioStatus::Ready);
+    let theme = Theme::for_settings(settings.theme, None, settings.color_depth(&TRUE_COLOR));
+    let star = shown
+        .buffer
+        .content()
+        .iter()
+        .find(|cell| cell.symbol() == "★")
+        .expect("star of a burst");
+    assert_eq!(star.fg, theme.color(Token::Accent));
+    assert_eq!(star.bg, theme.color(Token::Surface));
+}

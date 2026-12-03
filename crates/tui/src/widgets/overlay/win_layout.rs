@@ -60,7 +60,10 @@ pub(super) struct ControlRects {
 pub(super) struct WinLayout {
     pub geometry: Geometry,
     pub text_lines: Vec<String>,
+    /// With the margin that [`dialog::draw_lines`] takes off on each side.
     pub text_rect: Rect,
+    pub picture: &'static [&'static str],
+    pub picture_rect: Rect,
     pub controls: ControlRects,
     pub reason_rect: Option<Rect>,
     pub footer_rect: Rect,
@@ -93,12 +96,8 @@ fn body_lines(
 ) -> (Vec<String>, u16) {
     let spec = celebration::spec(celebration);
     let mut lines = vec![t("common.dialog.win_body").into_owned()];
-    lines.extend(
-        win.current_frame(celebration)
-            .lines(unicode)
-            .iter()
-            .map(|line| (*line).to_owned()),
-    );
+    let picture_rows = win.current_frame(celebration).lines(unicode).len();
+    lines.extend(std::iter::repeat_n(String::new(), picture_rows));
     lines.push(t(spec.caption_key).into_owned());
     lines.push(tf(
         "help.overlay.win_time",
@@ -217,7 +216,22 @@ pub(super) fn layout_for(
     let geometry = dialog::boxed_for(area, wanted, body_rows, &buttons, resolved);
     let inner = geometry.body.inner(Margin::new(1, 0));
     let mut y = inner.y;
-    let text_rect = Rect::new(inner.x, y, inner.width, text_rows).intersection(geometry.body);
+    let text_rect = Rect {
+        height: text_rows,
+        ..geometry.body
+    }
+    .intersection(geometry.body);
+    let heading_rows = text_lines
+        .first()
+        .map_or(0, |line| dialog::wrapped_rows(line, text_width));
+    let picture = win.current_frame(celebration).lines(unicode);
+    let picture_rect = Rect::new(
+        inner.x,
+        y.saturating_add(heading_rows),
+        inner.width,
+        u16::try_from(picture.len()).unwrap_or(u16::MAX),
+    )
+    .intersection(text_rect);
     y = y.saturating_add(text_rows + 1);
     let slider = Rect::new(inner.x, y, inner.width, 1).intersection(geometry.body);
     y = y.saturating_add(1);
@@ -252,6 +266,8 @@ pub(super) fn layout_for(
         geometry,
         text_lines,
         text_rect,
+        picture,
+        picture_rect,
         controls: ControlRects {
             slider,
             mute_now: mute_rects.first().copied().unwrap_or_default(),
