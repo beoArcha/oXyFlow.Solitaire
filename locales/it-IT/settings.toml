@@ -46,9 +46,8 @@ game_enabled = "Effetti di gioco"
 win_enabled = "Effetti vittoria"
 menu_enabled = "Effetti menu"
 music_place = "Dove suona"
-fireworks = "Fuochi d’artificio"
-drum_roll = "Rulli di tamburo"
-trumpets = "Fanfare"
+fades_on_win = "Sfuma alla vittoria"
+win_celebration = "Celebrazione"
 
 [tab]
 popular = "Popolari"
@@ -123,9 +122,10 @@ clear_history = "Cancella cronologia, statistiche, seed giocati e verifiche di v
 master = "Tutto l'audio; disattivarlo blocca le opzioni audio sotto. Invio commuta, Sinistra/Destra 5%, 0–100; livello ricordato."
 music_enabled = "Musica di fondo; disattivarla blocca le sue opzioni sotto. Invio commuta, Sinistra/Destra 5%, 0–100; livello ricordato."
 channel_enabled = "Questo canale effetti. Invio attiva/disattiva; Sinistra/Destra 5%, cifre 0–100. Il livello resta memorizzato."
-genre = "Consente questo genere nella playlist musicale casuale."
-music_place = "Musica solo durante il gioco o in tutta l’applicazione."
-celebration = "Consente questa famiglia alla vittoria. Almeno una resta attiva."
+genre = "Consente questo genere nella playlist musicale casuale. Almeno uno resta attivo."
+music_place = "Musica solo in partita o anche nel menu principale e nelle altre schermate."
+fades_on_win = "Abbassa la musica di sottofondo durante il brano della vittoria e poi la riprende."
+celebration = "Sceglie la celebrazione alla vittoria: Casuale, Rulli di tamburo o Fanfare."
 
 [value]
 on = "Sì"
@@ -145,8 +145,9 @@ needs_columns = "{value} (richiede {needed} colonne, ora {now})"
 
 needs_privileges = "richiede privilegi"
 in_game_only = "Solo in gioco"
-everywhere = "Ovunque"
+everywhere = "Gioco e menu principale"
 invalid_level = "Inserisci un numero intero da 0 a 100."
+last_genre = "Almeno un genere deve restare attivo."
 
 [full_screen]
 auto = "Auto"
@@ -315,3 +316,8 @@ nothing_follows = "Niente (più difficile)"
 [timbre]
 default = "Dolce"
 retro = "Retro"
+
+[celebration]
+random = "Casuale"
+drum_roll = "Rulli di tamburo"
+trumpets = "Fanfare"

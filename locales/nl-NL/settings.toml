@@ -46,9 +46,8 @@ game_enabled = "Speleffecten"
 win_enabled = "Winsteffecten"
 menu_enabled = "Menueffecten"
 music_place = "Waar het speelt"
-fireworks = "Vuurwerk"
-drum_roll = "Tromgeroffel"
-trumpets = "Fanfares"
+fades_on_win = "Dempt bij winst"
+win_celebration = "Winstviering"
 
 [tab]
 popular = "Populair"
@@ -123,9 +122,10 @@ clear_history = "Wist spelgeschiedenis, statistieken, gespeelde seeds en oplosba
 master = "Al het geluid; Uit schakelt ook de geluidsopties eronder uit. Enter wisselt, Links/Rechts 5%, 0–100; niveau bewaard."
 music_enabled = "Achtergrondmuziek; Uit schakelt ook de opties eronder uit. Enter wisselt, Links/Rechts 5%, 0–100; niveau bewaard."
 channel_enabled = "Dit effectenkanaal. Enter schakelt aan/uit; Links/Rechts 5%, cijfers typen 0–100. Het niveau blijft bewaard."
-genre = "Sta dit genre toe in de willekeurige muzieklijst."
-music_place = "Muziek alleen in het spel of in de hele applicatie."
-celebration = "Sta deze familie toe bij winst. Minstens één blijft aan."
+genre = "Sta dit genre toe in de willekeurige muzieklijst. Minstens één blijft aan."
+music_place = "Muziek alleen tijdens het spel, of ook in het hoofdmenu en op andere schermen."
+fades_on_win = "Dempt achtergrondmuziek tijdens het winststuk en keert daarna terug."
+celebration = "Kiest de viering bij winst: Willekeurig, Tromgeroffel of Fanfares."
 
 [value]
 on = "Aan"
@@ -145,8 +145,9 @@ needs_columns = "{value} (vereist {needed} kolommen, nu {now})"
 
 needs_privileges = "vereist rechten"
 in_game_only = "Alleen in spel"
-everywhere = "Overal"
+everywhere = "Spel en hoofdmenu"
 invalid_level = "Voer een geheel getal van 0 tot 100 in."
+last_genre = "Minstens één genre moet ingeschakeld blijven."
 
 [full_screen]
 auto = "Auto"
@@ -315,3 +316,8 @@ nothing_follows = "Niets (moeilijker)"
 [timbre]
 default = "Zacht"
 retro = "Retro"
+
+[celebration]
+random = "Willekeurig"
+drum_roll = "Tromgeroffel"
+trumpets = "Fanfares"

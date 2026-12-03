@@ -46,9 +46,8 @@ game_enabled = "Spieleffekte"
 win_enabled = "Gewinneffekte"
 menu_enabled = "Menüeffekte"
 music_place = "Wo sie spielt"
-fireworks = "Feuerwerk"
-drum_roll = "Trommelwirbel"
-trumpets = "Fanfaren"
+fades_on_win = "Leiser bei Gewinn"
+win_celebration = "Gewinnfeier"
 
 [tab]
 popular = "Beliebt"
@@ -123,9 +122,10 @@ clear_history = "Löscht Spielverlauf, Statistik, gespielte Seeds und Lösbarkei
 master = "Gesamter Spielton; Aus sperrt auch die Tonzeilen darunter. Eingabe schaltet um, Links/Rechts 5%, Ziffern 0–100; Pegel bleibt."
 music_enabled = "Hintergrundmusik; Aus sperrt auch die Zeilen darunter. Eingabe schaltet um, Links/Rechts 5%, Ziffern 0–100; Pegel bleibt."
 channel_enabled = "Dieser Effektkanal. Eingabe schaltet ein/aus; Links/Rechts 5%, Ziffern tippen 0–100. Der Pegel bleibt gemerkt."
-genre = "Dieses Genre in der zufälligen Musikplaylist zulassen."
-music_place = "Musik nur im Spiel oder in der ganzen Anwendung abspielen."
-celebration = "Diese Familie auf dem Gewinnbildschirm zulassen. Eine bleibt immer aktiv."
+genre = "Dieses Genre in der zufälligen Musikplaylist zulassen. Mindestens eines bleibt aktiv."
+music_place = "Musik nur im Spiel oder auch im Hauptmenü und auf anderen Bildschirmen."
+fades_on_win = "Blendet die Hintergrundmusik während des Gewinnstücks aus und danach wieder ein."
+celebration = "Wählt die Feier auf dem Gewinnbildschirm: Zufällig, Trommelwirbel oder Fanfaren."
 
 [value]
 on = "Ein"
@@ -145,8 +145,9 @@ needs_columns = "{value} (benötigt {needed} Spalten, aktuell {now})"
 
 needs_privileges = "braucht Rechte"
 in_game_only = "Nur im Spiel"
-everywhere = "Überall"
+everywhere = "Spiel und Hauptmenü"
 invalid_level = "Ganze Zahl von 0 bis 100 eingeben."
+last_genre = "Mindestens ein Genre muss aktiv bleiben."
 
 [full_screen]
 auto = "Auto"
@@ -315,3 +316,8 @@ nothing_follows = "Nichts (schwerer)"
 [timbre]
 default = "Sanft"
 retro = "Retro"
+
+[celebration]
+random = "Zufällig"
+drum_roll = "Trommelwirbel"
+trumpets = "Fanfaren"

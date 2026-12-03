@@ -9,6 +9,7 @@ use oxysol_tui::{AudioSettings, SoundCue, StyleInfo};
 use super::*;
 
 mod pinned;
+mod scene;
 mod status;
 
 const RATE: u32 = 44_100;
@@ -62,7 +63,7 @@ fn configured_engine(lib: &Arc<Library>, style: &str, audio: AudioOptions, seed:
 fn a_remote_session_is_silent_and_says_so() {
     let mut audio = create(&REMOTE);
     audio.configure(&settings());
-    audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
+    audio.play(SoundCue::Celebration(CelebrationId::DrumRoll1));
     assert_eq!(audio.status(), AudioStatus::RemoteSession);
     assert!(!audio.available());
 }
@@ -173,7 +174,7 @@ fn celebration_plays_on_win_channel_with_selected_style_fallback_and_soft_shape(
     };
     opts.music.enabled = false;
 
-    let def_id = cue_sound_id(SoundCue::Celebration(CelebrationId::Fireworks1), |name| {
+    let def_id = cue_sound_id(SoundCue::Celebration(CelebrationId::DrumRoll1), |name| {
         lib.sound(name).is_some()
     });
     let fallback_id = cue_sound_id(SoundCue::Celebration(CelebrationId::Trumpets2), |name| {
@@ -210,7 +211,7 @@ fn celebration_plays_on_win_channel_with_selected_style_fallback_and_soft_shape(
 }
 
 #[test]
-fn settings_translation_maps_channels_genres_and_place() {
+fn settings_translation_maps_channels_genres_fades_and_scene() {
     let mut genres = MusicGenres::NONE;
     genres.set(MusicGenre::Jazz, true);
     let runner = to_runner_settings(&AudioSettings {
@@ -219,6 +220,7 @@ fn settings_translation_maps_channels_genres_and_place() {
             enabled: false,
             master: 80,
             genres,
+            fades_on_win: true,
             ..AudioOptions::default()
         },
     });
@@ -227,12 +229,38 @@ fn settings_translation_maps_channels_genres_and_place() {
     assert!(runner.fades_on_win);
     assert!(runner.rules["jazz"].on);
     assert!(!runner.rules["calm"].on);
+    assert!(!runner.rules.contains_key("retro"));
 
-    assert_eq!(desired_scene(false, MusicPlace::InGameOnly), None);
-    assert_eq!(desired_scene(true, MusicPlace::InGameOnly), Some("in-game"));
+    let no_fade = to_runner_settings(&AudioSettings {
+        style: "default".to_owned(),
+        audio: AudioOptions {
+            fades_on_win: false,
+            ..AudioOptions::default()
+        },
+    });
+    assert!(!no_fade.fades_on_win);
+
+    for has_main_menu in [false, true] {
+        assert_eq!(
+            desired_scene(false, MusicPlace::InGameOnly, has_main_menu),
+            None
+        );
+        assert_eq!(
+            desired_scene(true, MusicPlace::InGameOnly, has_main_menu),
+            Some("in-game")
+        );
+        assert_eq!(
+            desired_scene(true, MusicPlace::Everywhere, has_main_menu),
+            Some("in-game")
+        );
+    }
     assert_eq!(
-        desired_scene(false, MusicPlace::Everywhere),
+        desired_scene(false, MusicPlace::Everywhere, false),
         Some("in-game")
+    );
+    assert_eq!(
+        desired_scene(false, MusicPlace::Everywhere, true),
+        Some("main-menu")
     );
     assert_eq!(channel_tag(AudioChannel::Music), "music");
     assert_eq!(channel_tag(AudioChannel::Game), "board");
@@ -249,7 +277,7 @@ fn without_the_feature_sound_is_not_built() {
     };
     let mut audio = create(&local);
     audio.configure(&settings());
-    audio.play(SoundCue::Celebration(CelebrationId::Fireworks1));
+    audio.play(SoundCue::Celebration(CelebrationId::DrumRoll1));
     assert_eq!(audio.status(), AudioStatus::NotBuilt);
     assert!(!audio.available());
 }

@@ -182,9 +182,11 @@ fn value_text_with(
         | Field::GolfWrap
         | Field::GolfKingStops => game_option_rows::value(field, settings.game_options),
         Field::ClearHistory => t("settings.value.clear").into_owned(),
-        Field::SoundStyle | Field::Genre(_) | Field::MusicPlace | Field::Celebration(_) => {
-            String::new()
-        }
+        Field::SoundStyle
+        | Field::Genre(_)
+        | Field::MusicPlace
+        | Field::FadesOnWin
+        | Field::Celebration => String::new(),
     }
 }
 

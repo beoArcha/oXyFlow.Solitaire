@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::AudioChannel;
+use super::genres::{MusicGenres, MusicPlace};
 
 /// The switch and level of one channel. Level is a percentage, clamped to 100 when applied.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -26,118 +27,6 @@ impl Default for ChannelSettings {
     }
 }
 
-/// A music genre in the shared music catalog.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum MusicGenre {
-    Jazz,
-    Pop,
-    Electro,
-    Calm,
-    Retro,
-}
-
-impl MusicGenre {
-    pub const ALL: [Self; 5] = [
-        Self::Jazz,
-        Self::Pop,
-        Self::Electro,
-        Self::Calm,
-        Self::Retro,
-    ];
-
-    pub const fn id(self) -> &'static str {
-        match self {
-            Self::Jazz => "jazz",
-            Self::Pop => "pop",
-            Self::Electro => "electro",
-            Self::Calm => "calm",
-            Self::Retro => "retro",
-        }
-    }
-
-    pub fn from_id(id: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|genre| genre.id() == id)
-    }
-
-    pub const fn label_key(self) -> &'static str {
-        match self {
-            Self::Jazz => "audio.genre.jazz",
-            Self::Pop => "audio.genre.pop",
-            Self::Electro => "audio.genre.electro",
-            Self::Calm => "audio.genre.calm",
-            Self::Retro => "audio.genre.retro",
-        }
-    }
-}
-
-/// Which music genres may play. All genres are allowed by default; none allowed gives silence.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct MusicGenres {
-    pub jazz: bool,
-    pub pop: bool,
-    pub electro: bool,
-    pub calm: bool,
-    pub retro: bool,
-}
-
-impl MusicGenres {
-    pub const ALL: Self = Self {
-        jazz: true,
-        pop: true,
-        electro: true,
-        calm: true,
-        retro: true,
-    };
-    pub const NONE: Self = Self {
-        jazz: false,
-        pop: false,
-        electro: false,
-        calm: false,
-        retro: false,
-    };
-
-    pub const fn contains(self, genre: MusicGenre) -> bool {
-        match genre {
-            MusicGenre::Jazz => self.jazz,
-            MusicGenre::Pop => self.pop,
-            MusicGenre::Electro => self.electro,
-            MusicGenre::Calm => self.calm,
-            MusicGenre::Retro => self.retro,
-        }
-    }
-
-    pub fn set(&mut self, genre: MusicGenre, enabled: bool) {
-        match genre {
-            MusicGenre::Jazz => self.jazz = enabled,
-            MusicGenre::Pop => self.pop = enabled,
-            MusicGenre::Electro => self.electro = enabled,
-            MusicGenre::Calm => self.calm = enabled,
-            MusicGenre::Retro => self.retro = enabled,
-        }
-    }
-
-    pub const fn is_empty(self) -> bool {
-        !(self.jazz || self.pop || self.electro || self.calm || self.retro)
-    }
-}
-
-impl Default for MusicGenres {
-    fn default() -> Self {
-        Self::ALL
-    }
-}
-
-/// Where background music plays when enabled.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum MusicPlace {
-    #[default]
-    InGameOnly,
-    Everywhere,
-}
-
 /// The master level handed to the audio output while the sound is off.
 pub const SILENT: u8 = 0;
 
@@ -145,7 +34,7 @@ pub const SILENT: u8 = 0;
 const DEFAULT_MASTER: u8 = 70;
 
 /// Master volume and the four content channels: music, game, win and menu effects, plus music
-/// repertoire and placement.
+/// repertoire, placement and win fade behavior.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(from = "AudioOptionsFile")]
 pub struct AudioOptions {
@@ -159,6 +48,7 @@ pub struct AudioOptions {
     pub menu: ChannelSettings,
     pub genres: MusicGenres,
     pub music_place: MusicPlace,
+    pub fades_on_win: bool,
 }
 
 /// On-disk form: every field optional, so a save from before a field loads with the field's default.
@@ -178,6 +68,7 @@ struct AudioOptionsFile {
     menu: ChannelSettings,
     genres: MusicGenres,
     music_place: MusicPlace,
+    fades_on_win: bool,
 }
 
 impl Default for AudioOptionsFile {
@@ -192,6 +83,7 @@ impl Default for AudioOptionsFile {
             menu: defaults.menu,
             genres: defaults.genres,
             music_place: defaults.music_place,
+            fades_on_win: defaults.fades_on_win,
         }
     }
 }
@@ -210,6 +102,7 @@ impl From<AudioOptionsFile> for AudioOptions {
             menu: file.menu,
             genres: file.genres,
             music_place: file.music_place,
+            fades_on_win: file.fades_on_win,
         }
     }
 }
@@ -270,6 +163,7 @@ impl Default for AudioOptions {
             menu: ChannelSettings::default(),
             genres: MusicGenres::default(),
             music_place: MusicPlace::default(),
+            fades_on_win: true,
         }
     }
 }
@@ -294,6 +188,7 @@ impl AudioOptions {
             menu: effects,
             genres: MusicGenres::ALL,
             music_place: MusicPlace::InGameOnly,
+            fades_on_win: true,
         }
     }
 

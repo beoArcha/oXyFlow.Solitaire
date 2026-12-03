@@ -1,12 +1,12 @@
 use ratatui::crossterm::event::MouseEvent;
 
+use super::SettingsScreen;
 use super::dependencies::{blocking_switch_for, is_blocked};
 use super::list::nearest_visible;
 use super::options::Step;
 use super::sound_rows;
 use super::tabs::Tab;
 use super::view::is_unavailable_field;
-use super::{SettingsScreen, activate_field, change_field};
 use crate::action::Action;
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::{Effect, ViewCtx};
@@ -53,6 +53,7 @@ impl SettingsScreen {
         self.repair_focus(ctx);
         if left_press(event).is_some() || wheel_action(event).is_some() {
             self.typed = None;
+            self.genre_refused = false;
         }
         if let Some(effect) = self.sound_row_mouse(event, ctx) {
             return effect;
@@ -138,7 +139,7 @@ impl SettingsScreen {
             return Effect::None;
         }
         self.focus[self.tab.index()] = index;
-        change_field(field, step, ctx)
+        self.change_field(field, step, ctx)
     }
 
     fn activate_row(&mut self, index: usize, ctx: &ViewCtx<'_>) -> Effect {
@@ -148,6 +149,6 @@ impl SettingsScreen {
             return Effect::None;
         }
         self.focus[self.tab.index()] = index;
-        activate_field(field, ctx)
+        self.activate_field(field, ctx)
     }
 }

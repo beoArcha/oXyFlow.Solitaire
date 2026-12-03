@@ -30,6 +30,8 @@ const DEFAULT_STYLE: &str = "default";
 const WIN_PLACEHOLDER_ID: &str = "fireworks_1";
 #[cfg(any(feature = "audio", test))]
 const SCENE_IN_GAME: &str = "in-game";
+#[cfg(any(feature = "audio", test))]
+const SCENE_MAIN_MENU: &str = "main-menu";
 const TAG_MUSIC: &str = "music";
 const TAG_BOARD: &str = "board";
 const TAG_WIN: &str = "win";
@@ -142,15 +144,21 @@ pub fn to_runner_settings(settings: &AudioSettings) -> Settings {
     Settings {
         style: settings.style.clone(),
         master,
-        fades_on_win: true,
+        fades_on_win: opts.fades_on_win,
         rules,
     }
 }
 
 #[cfg(any(feature = "audio", test))]
-pub(crate) const fn desired_scene(in_game: bool, place: MusicPlace) -> Option<&'static str> {
+pub(crate) const fn desired_scene(
+    in_game: bool,
+    place: MusicPlace,
+    has_main_menu: bool,
+) -> Option<&'static str> {
     match (in_game, place) {
-        (true, _) | (false, MusicPlace::Everywhere) => Some(SCENE_IN_GAME),
+        (true, _) => Some(SCENE_IN_GAME),
+        (false, MusicPlace::Everywhere) if has_main_menu => Some(SCENE_MAIN_MENU),
+        (false, MusicPlace::Everywhere) => Some(SCENE_IN_GAME),
         (false, MusicPlace::InGameOnly) => None,
     }
 }
@@ -206,6 +214,20 @@ impl<S: AudioStream + 'static> RunnerAudio<S> {
             music_place: MusicPlace::InGameOnly,
         }
     }
+
+    fn has_main_menu(&self) -> bool {
+        self.player
+            .library()
+            .is_some_and(|lib| lib.tag(SCENE_MAIN_MENU).is_some())
+    }
+
+    fn sync_scene(&mut self) {
+        self.player.scene(desired_scene(
+            self.in_game,
+            self.music_place,
+            self.has_main_menu(),
+        ));
+    }
 }
 
 #[cfg(feature = "audio")]
@@ -222,8 +244,7 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
         self.last_style = settings.style.clone();
         self.music_place = settings.audio.music_place;
         self.player.configure(&to_runner_settings(settings));
-        self.player
-            .scene(desired_scene(self.in_game, self.music_place));
+        self.sync_scene();
     }
 
     fn play(&mut self, cue: SoundCue) {
@@ -241,12 +262,15 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
 
     fn set_in_game(&mut self, in_game: bool) {
         self.in_game = in_game;
-        self.player
-            .scene(desired_scene(self.in_game, self.music_place));
+        self.sync_scene();
     }
 
     fn tick(&mut self, now: Instant) {
+        let had_library = self.player.library().is_some();
         self.player.tick(now);
+        if !had_library && self.player.library().is_some() {
+            self.sync_scene();
+        }
     }
 }
 

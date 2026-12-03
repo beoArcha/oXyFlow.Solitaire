@@ -46,9 +46,8 @@ game_enabled = "Game effects"
 win_enabled = "Win effects"
 menu_enabled = "Menu effects"
 music_place = "Where it plays"
-fireworks = "Fireworks"
-drum_roll = "Drum roll"
-trumpets = "Trumpets"
+fades_on_win = "Fades on a win"
+win_celebration = "Win celebration"
 
 [tab]
 popular = "Popular"
@@ -123,9 +122,10 @@ clear_history = "Clears all game history, statistics, played seeds and winnabili
 master = "All game sound; Off also disables the sound rows below. Enter toggles, Left/Right 5%, digits 0–100; level is kept."
 music_enabled = "Background music; Off also disables its rows below. Enter toggles, Left/Right 5%, digits 0–100; level is kept."
 channel_enabled = "This effects channel. Enter switches on or off; Left/Right 5%, digits type 0–100. Its level stays remembered."
-genre = "Allow this genre in the random music playlist."
-music_place = "Play music only during a game or throughout the application."
-celebration = "Allow this family on the win screen. At least one family stays on."
+genre = "Allow this genre in the random music playlist. At least one genre stays on."
+music_place = "Play music only during a game, or in the main menu and other screens too."
+fades_on_win = "Fade background music out while a win celebration plays, then fade it back in."
+celebration = "Choose which celebration plays on the win screen: Random, Drum roll or Trumpets."
 
 [value]
 on = "On"
@@ -144,9 +144,10 @@ font_keys_macos = "Cmd+= / Cmd+-"
 needs_columns = "{value} (needs {needed} columns, now {now})"
 
 needs_privileges = "needs privileges"
-in_game_only = "In game only"
-everywhere = "Everywhere"
+in_game_only = "Game only"
+everywhere = "Game and main menu"
 invalid_level = "Enter a whole number from 0 to 100."
+last_genre = "At least one genre must stay on."
 
 [full_screen]
 auto = "Auto"
@@ -315,3 +316,8 @@ nothing_follows = "Nothing (harder)"
 [timbre]
 default = "Soft"
 retro = "Retro"
+
+[celebration]
+random = "Random"
+drum_roll = "Drum roll"
+trumpets = "Trumpets"

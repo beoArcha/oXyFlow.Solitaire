@@ -76,9 +76,6 @@ settings_load = "Impossible de lire les paramètres enregistrés. Valeurs par d�
 resume = "Impossible de restaurer la partie sauvegardée."
 
 [celebration]
-fireworks_1 = "Feu d’artifice dans le ciel"
-fireworks_2 = "Salve d’étincelles"
-fireworks_3 = "Fontaine de lumière"
 drum_roll_1 = "Roulement de tambour"
 drum_roll_2 = "Grand coup de cymbale"
 trumpets_1 = "Fanfare éclatante"
