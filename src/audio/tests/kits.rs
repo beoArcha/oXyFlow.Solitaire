@@ -249,8 +249,8 @@ fn both_shipped_styles_render_the_unchanged_path_only() {
     }
     let single_manifest = concat!(
         "version = 1\n",
-        "[[sound]]\nid = \"default\"\nkind = \"music\"\ntitle = \"Calm\"\n",
-        "tags = [\"in-game\", \"calm\"]\nfile = \"music/default.mid\"\n",
+        "[[sound]]\nid = \"calm_1\"\nkind = \"music\"\ntitle = \"Calm\"\n",
+        "tags = [\"in-game\", \"calm\"]\nfile = \"music/calm_1.mid\"\n",
     );
     let lib = Library::load(
         &Assets {
@@ -261,7 +261,7 @@ fn both_shipped_styles_render_the_unchanged_path_only() {
         44_100,
     )
     .expect("minimal library loads");
-    assert!(lib.sound("default").is_some());
+    assert!(lib.sound("calm_1").is_some());
 
     let full = Library::load(embedded, 44_100).expect("full library loads");
     for style_asset in embedded.styles {

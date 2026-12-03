@@ -18,6 +18,9 @@ use toml::Value;
 )]
 mod version_scheme;
 
+#[path = "src/audio/genre_pieces.rs"]
+mod genre_pieces;
+
 const ICON_PATH: &str = "assets/icon/generated/oxysol.ico";
 const AUDIO_DIR: &str = "assets/audio";
 const AUDIO_TABLE: &str = "audio_assets.rs";
@@ -117,14 +120,22 @@ fn listed_manifest_files(
 ) -> Result<Vec<(String, PathBuf)>, String> {
     let table: toml::Table = toml::from_str(manifest_text)
         .map_err(|error| format!("assets/audio/{AUDIO_MANIFEST} is invalid: {error}"))?;
-    let Some(sounds) = table.get("sound") else {
-        return Ok(Vec::new());
+    let items = match table.get("sound") {
+        None => &[],
+        Some(Value::Array(items)) => items.as_slice(),
+        Some(_) => {
+            return Err(format!(
+                "assets/audio/{AUDIO_MANIFEST} `sound` must be an array of tables"
+            ));
+        }
     };
-    let Some(items) = sounds.as_array() else {
+    let missing = genre_pieces::genres_without_piece(items);
+    if !missing.is_empty() {
         return Err(format!(
-            "assets/audio/{AUDIO_MANIFEST} `sound` must be an array of tables"
+            "assets/audio/{AUDIO_MANIFEST} has no in-game music piece for genre: {}",
+            missing.join(", ")
         ));
-    };
+    }
     let mut seen = BTreeSet::new();
     let mut files = Vec::new();
     for (index, item) in items.iter().enumerate() {

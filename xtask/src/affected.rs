@@ -233,8 +233,8 @@ mod tests {
         for path in [
             "assets/audio/default/style.toml",
             "assets/audio/manifest.toml",
-            "assets/audio/music/default.mid",
-            "assets/audio/win/fireworks_1.mid",
+            "assets/audio/music/calm_1.mid",
+            "assets/audio/win/drum_roll_1.mid",
         ] {
             assert_eq!(select([path]), packages(&[ROOT, XTASK]), "{path}");
         }
