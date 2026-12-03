@@ -20,8 +20,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 39 | 42 |
-| 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper, installers, code review | planned | 0 | 23 |
+| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver, hint and interface cards moved from phase 6 | in progress (now) | 44 | 37 |
+| 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper, installers, solver review, code review | planned | 0 | 24 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 21 |
 
 ## Roles
@@ -95,7 +95,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    "Moved from phase 6"): O-116 → O-117; O-120 → O-121; P6-14 → P6-16 → P7-13, with P6-13, P6-15 and P6-17;
    P6-11 → O-115 → O-119; P6-10. Sound (phase-7.md, "Order of work"): P7-35, P7-36 → … → P7-45, the pilots P7-25 and P7-47, then the other pieces, P7-21, P7-19, P7-23, P7-24 and P7-51; Settings and quick options (phase-7.md, the section of that name): O-143 → O-145 → O-146 → O-147, then O-150 and O-149, O-151 alongside, O-144 after P7-44; code quality: O-128, O-129, O-130 … O-141, with O-133 … O-136 before the solver cards and O-137, O-138 after them; test review: P7-53 → P7-54.
 8. Phase 8 (0.8): P7-02 and P7-03 (Small) with the micro cards M-30…M-33 alongside; P8-04 (Small) → P8-05 (Medium, after its DRAFT is
-   final); the layout linter P8-06 (Medium) → P8-07 (Small), and the MCP wrapper P8-08 (Medium). The second music set P8-09 to P8-12 and the Settings cards O-148 and O-152 run alongside. Release files and installers: P8-18 → P8-19 → P8-20 → P8-21, then P7-02. Tests: P8-22 before P8-14. Code review last: P8-13 → P8-14 → P8-15 → P8-16 → P8-17. **Milestone: 0.8.**
+   final); the layout linter P8-06 (Medium) → P8-07 (Small), and the MCP wrapper P8-08 (Medium). The second music set P8-09 to P8-12 and the Settings cards O-148 and O-152 run alongside. Release files and installers: P8-18 → P8-19 → P8-20 → P8-21, then P7-02. Solver review: P8-23 before P8-14. Tests: P8-22 before P8-14. Code review last: P8-13 → P8-14 → P8-15 → P8-16 → P8-17. **Milestone: 0.8.**
 9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-03 (Small) and P9-04 (Medium) → U-03 (User) →
    P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 alongside → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
@@ -379,23 +379,23 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-41 | Roles in both styles; every score becomes `.mst` | Medium | P7-37, P7-40 | DONE |
 | P7-42 | Crate `oxysol-audio`, part 1: library, tags, settings and engine | Medium | P7-41 | DONE |
 | P7-43 | Crate `oxysol-audio`, part 2: device and switch-over | Medium | P7-35, P7-42 | DONE |
-| P7-44 | Sound settings: four genres, four celebrations, menu music | Medium | P7-43, O-147 | TODO |
+| P7-44 | Sound settings: four genres, four celebrations, menu music | Medium | P7-43, O-147 | DONE |
 | O-142 | Quick options: volume and sound off | Small | — | DONE |
 | O-143 | Settings: five tabs, no card preview on Sound and Gameplay | Medium | — | DONE |
 | O-145 | Sound: a saved switch for all sound | Small | O-142 | DONE |
 | O-146 | Settings and quick options: one row per sound | Medium | O-143, O-145 | DONE |
 | O-147 | Settings: rows that depend on a switch | Medium | O-146 | DONE |
 | O-149 | Settings: clear names and descriptions | Small | O-147 | DONE |
-| O-150 | Quick options: one rule, saved for all games | Medium | O-146 | TODO |
+| O-150 | Quick options: one rule, saved for all games | Medium | O-146 | DONE |
 | O-151 | Menu sounds: emit the two existing cues | Small | — | DONE |
 | O-144 | Settings: listen to a sample on the Sound tab | Medium | O-147, P7-44 | TODO |
 | P7-45 | Hear and measure a sheet: `mst render`, piece tests, author guide | Medium | P7-42 | DONE |
-| P7-25 | Jazz piece, the pilot | Medium | P7-45, P7-52 | TODO |
+| P7-25 | Jazz piece, the pilot | Medium | P7-45, P7-52 | DONE |
 | P7-27 | Pop piece | Medium | P7-25 and P7-47 accepted by the owner | TODO |
 | P7-29 | Electro piece | Medium | P7-25 and P7-47 accepted by the owner | TODO |
 | P7-31 | Calm piece | Medium | P7-25 and P7-47 accepted by the owner | TODO |
 | P7-46 | Main-menu piece | Medium | P7-25 and P7-47 accepted by the owner; P7-44 to be heard in the game | TODO |
-| P7-47 | Win piece: drum roll 1, the pilot | Small | P7-44, P7-45, P7-52 | TODO |
+| P7-47 | Win piece: drum roll 1, the pilot | Small | P7-44, P7-45, P7-52 | DONE |
 | P7-48 | Win piece: drum roll 2 | Small | P7-44; P7-25 and P7-47 accepted by the owner | TODO |
 | P7-49 | Win piece: trumpets 1 | Small | P7-44; P7-25 and P7-47 accepted by the owner | TODO |
 | P7-50 | Win piece: trumpets 2 | Small | P7-44; P7-25 and P7-47 accepted by the owner; P7-49 | TODO |
@@ -411,7 +411,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-117 | A setting for `e`: off, semi-automatic (to the focused pile) or automatic | Medium | O-116, O-150 | TODO |
 | O-120 | Settings: clear game history and statistics (soft delete) | Medium | — | DONE |
 | O-121 | Achievements: a menu entry and the latest one in the top right corner | Medium | O-120 | DRAFT |
-| P6-14 | Klondike solver: best-first, a canonical draw-1 talon, safe cards stay home | Medium | P6-12 | TODO |
+| P6-14 | Klondike solver: best-first, a canonical draw-1 talon, safe cards stay home | Medium | P6-12 | DONE |
 | P6-16 | Golf solver: a proof by rank groups, a packed key, a lower budget | Medium | P6-12 | TODO |
 | P6-13 | Winnable deals: a small thread pool, same seed as one thread | Medium | — | TODO |
 | P6-15 | Yukon family and Pyramid Relaxed: best-first and complete pruning | Medium | P6-12, P6-14 | TODO |
@@ -460,7 +460,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-148 | Settings: a list that stays in place and notes that fit | Small | O-147 | TODO |
 | O-152 | Storage: two windows keep each other's settings | Small | — | TODO |
 | P8-13 | Architecture review: dependencies, layers and responsibilities | Medium | P7-43 | TODO |
-| P8-14 | Clean code: `oxysol-core` | Medium | P8-05, P8-13, O-138 | TODO |
+| P8-14 | Clean code: `oxysol-core` | Medium | P8-05, P8-13, P8-23, O-138 | TODO |
 | P8-15 | Clean code: the screens of `oxysol-tui` | Medium | P8-14, P8-06, O-148 | TODO |
 | P8-16 | Clean code: the rest of `oxysol-tui` | Medium | P8-15 | TODO |
 | P8-17 | Clean code: the application, the sound crates and `xtask` | Medium | P8-16, O-152 | TODO |
@@ -469,6 +469,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-20 | Linux: `.deb` and `.rpm` packages with sound | Medium | P8-19 | TODO |
 | P8-21 | macOS: installer | Medium | P8-20 | TODO |
 | P8-22 | Tests: apply the review to the architecture, e2e and integration tests | Medium | P7-53 | DRAFT |
+| P8-23 | Solver review: every game, and the packed position where it fits | Medium | P6-14, P6-16, P7-13, P8-05 | TODO |
 
 ### Phase 9 (0.9.x) — Final tests and the stable release
 

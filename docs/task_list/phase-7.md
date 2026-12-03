@@ -112,7 +112,8 @@ Order of work: the card style, then the game.
 - **Scope:** the solver models every option of `GameOptions` (Klondike passes through the stock and any card on an
   empty column, Spider deal with an empty column, Golf King-to-Ace wrap and a Queen on a King), so the winnable-deals
   search, the winnable check and the solver hints work for non-default options too. Curated seeds stay for the default
-  options only.
+  options only. With any card on an empty column a Klondike position no longer fits the packed layout of P6-14, so
+  `Layout::of` returns `None` and the search keeps whole positions.
 - **Acceptance:** model tests against the engine move by move for every option; the solver table for seeds 0-49 per
   option recorded in T-29; the game choice offers the winnable search for every option the solver covers.
 
