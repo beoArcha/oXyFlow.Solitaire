@@ -17,6 +17,14 @@ file = "music/jazz_1.mid"
 sha512 = "edd057f1c20bfb042e2fcc5246915446853018a208ed8d43b9946b77bbda82c9e84b3891792aa0cebfd9ba49edd87e55a71376bea4b0d7ec036c0252e85356c9"
 
 [[sound]]
+id = "pop_1"
+kind = "music"
+title = "Open Columns"
+tags = ["in-game", "pop"]
+file = "music/pop_1.mid"
+sha512 = "893364e19afaf922c783a2db210f94bf4491bf8c94d216da41b540c7ae1b184996e969f12e9ebcca6a25c6aa940344d7c0c47da7f430a9dce53808d43998687e"
+
+[[sound]]
 id = "retro"
 kind = "music"
 title = "Retro loop"
