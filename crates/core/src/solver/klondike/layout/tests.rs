@@ -6,7 +6,7 @@ use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::solver::klondike;
-use crate::solver::search::{Model, Outcome, Searched, Strategy, run};
+use crate::solver::search::{Model, Outcome, Searched, Strategy, run, run_stored};
 use crate::solver::tests::{no_finish, pile, run_of, walk};
 use std::collections::HashSet;
 use std::mem::discriminant;
@@ -215,7 +215,7 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
             let root = dealt(draw, seed);
             assert!(Layout::of(&root).is_some(), "{draw:?} seed {seed}");
             let whole = run(Strategy::BestFirst, &root, COMPARED_BUDGET, &no_finish);
-            let packed = klondike::search(&root, COMPARED_BUDGET, &no_finish);
+            let packed = run_stored(&root, Layout::of, COMPARED_BUDGET, &no_finish);
             assert_eq!(packed.nodes, whole.nodes, "{draw:?} seed {seed}");
             assert_eq!(
                 won_moves(&packed.outcome),

@@ -27,20 +27,61 @@ fn registry_covers_all_four_ids_with_valid_frames_and_keys() {
         assert_eq!(entry.id, id);
         assert!(entry.caption_key.starts_with("common.celebration."));
         assert!(!entry.frames.is_empty());
-
-        let frame = entry.static_frame();
-        assert!(!frame.unicode.is_empty());
-        assert_eq!(frame.unicode.len(), frame.ascii.len());
-        for (u_line, a_line) in frame.unicode.iter().zip(frame.ascii.iter()) {
-            assert_eq!(u_line.chars().count(), a_line.chars().count());
-            assert!(
-                u_line.chars().all(|ch| ch.is_ascii() || is_wgl4(ch)),
-                "{id:?}: non-WGL4 char in {u_line:?}"
-            );
-            assert!(a_line.is_ascii(), "{id:?}: non-ASCII char in {a_line:?}");
-        }
     }
     assert_eq!(CelebrationId::from_id("unknown"), None);
+}
+
+#[test]
+fn every_frame_has_one_size_and_only_the_characters_of_its_mode() {
+    for id in CelebrationId::ALL {
+        let frames = spec(id).frames;
+        let height = frames[0].unicode.len();
+        let width = frames[0].unicode[0].chars().count();
+        for (index, frame) in frames.iter().enumerate() {
+            for unicode in [true, false] {
+                let lines = frame.lines(unicode);
+                assert_eq!(lines.len(), height, "{id:?} frame {index}");
+                for line in lines {
+                    assert_eq!(
+                        line.chars().count(),
+                        width,
+                        "{id:?} frame {index}: {line:?}"
+                    );
+                    assert!(
+                        line.chars()
+                            .all(|ch| ch.is_ascii() || (unicode && is_wgl4(ch))),
+                        "{id:?} frame {index}: {line:?}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn neighbouring_frames_differ_and_playback_is_not_squeezed() {
+    for id in CelebrationId::ALL {
+        let frames = spec(id).frames;
+        for (index, pair) in frames.windows(2).enumerate() {
+            assert_ne!(pair[0].unicode, pair[1].unicode, "{id:?} frame {index}");
+            assert_ne!(pair[0].ascii, pair[1].ascii, "{id:?} frame {index}");
+        }
+        let steps = u32::try_from(frames.len() - 1).expect("few frames");
+        assert!(FRAME_STEP * steps <= MAX_DURATION, "{id:?}");
+    }
+}
+
+#[test]
+fn final_frame_is_the_fullest_one() {
+    let ink = |frame: &CelebrationFrame| {
+        let chars = frame.unicode.iter().flat_map(|line| line.chars());
+        chars.filter(|ch| *ch != ' ').count()
+    };
+    for id in CelebrationId::ALL {
+        let entry = spec(id);
+        let fullest = entry.frames.iter().map(ink).max();
+        assert_eq!(Some(ink(entry.static_frame())), fullest, "{id:?}");
+    }
 }
 
 #[test]

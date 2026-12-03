@@ -56,4 +56,60 @@ engines:
 # - docs/site/landing.js:80 — `var data = LANGUAGES[language];`. `LANGUAGES` is a null-prototype
 #   object and `language` is checked with `Object.prototype.hasOwnProperty.call(LANGUAGES, code)`
 #   (falling back to the default language) on the line before, so no inherited or unknown key can be
-#   read. Revisit if the lookup or the guard changes. O-132 records the other landing.js entry.
+#   read. Revisit if the lookup or the guard changes.
+# - docs/site/landing.js:91 (added 2026-12-03, O-132) — `anchor.href = data.pages[index];`. `index`
+#   is the counter of `data.links.forEach`, never input, and `pages` is a fixed array of local page
+#   paths in the same file. The value is only read. Revisit if `links` or `pages` stop being literals.
+
+# Dismissed in the UI (2026-12-03, O-132): the Python XML rules on xtask/fonts/build_font.py (Bandit
+# B405 and B314, `use-defused-xml`), group A of the 2026-12-01 findings. A developer-only tool that
+# parses the glyph SVGs of this repository; `defusedxml` would be a new dependency for no gain.
+# - xtask/fonts/build_font.py:14 — `import xml.etree.ElementTree as ET`. The import alone parses
+#   nothing; the one parse is the next entry.
+# - xtask/fonts/build_font.py:90 — `ET.parse(io.BytesIO(data))` in `read_root`. `reject_declarations`
+#   (lines 76-83) refuses `<!DOCTYPE` and `<!ENTITY` in the same bytes before the parse (O-128), so
+#   there is no entity to expand or fetch. Revisit if the tool reads a file from outside the
+#   repository or the check before the parse changes.
+
+# Dismissed in the UI (2026-12-03, O-132): rule "Detected 'unsafe' usage", group B of the 2026-12-01
+# findings. The crate declares these system calls by hand and has no binding crate, so each call needs
+# `unsafe`. Every block was audited against Microsoft Learn or the man pages: pointers, sizes, struct
+# layout, handle lifetime and return value; its `// SAFETY:` text holds the contract. These files are
+# functional code and are never path-excluded. Revisit an entry when its block changes.
+# - src/console.rs:69 — `GetConsoleProcessList`: the buffer and the count passed are both two.
+# - src/console.rs:167 — `CloseHandle`: the handle has one owner and is closed once, on drop.
+# - src/console.rs:196 — `CreateFileW`: constant null-terminated name; a failed open is rejected.
+# - src/console.rs:214 — `GetConsoleScreenBufferInfo` in `query_console`: owned handle, local struct
+#   with the C layout, return value checked.
+# - src/console.rs:220 — `GetLargestConsoleWindowSize`: no pointer; the (0, 0) of a failure is rejected.
+# - src/console.rs:232 — `SetConsoleScreenBufferSize`: no pointer; return value checked.
+# - src/console.rs:246 — `GetConsoleMode`: local u32, return value checked.
+# - src/console.rs:251 — `SetConsoleMode`: no pointer; return value checked.
+# - src/console.rs:260 — `WriteConsoleA`: pointer and length come from one live string; return value
+#   checked.
+# - src/console.rs:274 — `GetConsoleScreenBufferInfo` in `resize_with_vt`: as line 214.
+# - src/console.rs:303 — `SetConsoleWindowInfo`: local rectangle, only read; return value checked.
+# - src/console/display.rs:127 — `SetConsoleDisplayMode`: local COORD, return value checked.
+# - src/console/display.rs:137 — `GetConsoleDisplayMode`: local u32, return value checked.
+# - src/console/display.rs:146 — `GetConsoleWindow`: no arguments; a null window is rejected.
+# - src/console/display.rs:153 — `PostMessageW`, twice: non-null window, plain integers, both return
+#   values checked.
+# - src/console/font.rs:250 — `GetCurrentConsoleFontEx`: local struct with the C layout and its size
+#   field set, return value checked.
+# - src/console/font.rs:277 — `SetCurrentConsoleFontEx`: as line 250, and the struct is only read.
+# - src/priority/system.rs:50 — `SetPriorityClass` on the pseudo handle of this process: no pointer
+#   into our memory; return value checked.
+# - src/priority/system.rs:60 — `SetThreadPriority` on the pseudo handle of this thread: as line 50.
+# - src/priority/system.rs:99 — `setpriority` (Linux and macOS): three integers; return value checked.
+
+# Dismissed in the UI (2026-12-03, O-132): rules "current_exe / args should not be used for security
+# operations", group D of the 2026-12-01 findings; the exact slugs are confirmed in the UI. No trust
+# decision reads these values. Revisit an entry if one ever does.
+# - src/paths.rs:89 — `std::env::current_exe()` in `executable_dir`. Only finds the directory that may
+#   hold the portable marker, which picks where saves and settings live.
+# - src/new_window.rs:88 — `std::env::current_exe()` in `Context::current`. The game starts itself
+#   again in a new window, as the same user and with no added rights.
+# - src/main.rs:32 — `std::env::args().skip(1)`. The options the player typed, parsed by `cli::parse`;
+#   the program name is skipped.
+# - xtask/src/main.rs:45 — `env::args().skip(1)`. The subcommand of a developer tool; the program name
+#   is skipped.

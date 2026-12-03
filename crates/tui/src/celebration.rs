@@ -1,10 +1,15 @@
-//! Win celebration ids, their registry (static frames and caption keys),
+//! Win celebration ids, their registry (frames and caption keys),
 //! and the random picker backed by its own entertainment RNG.
 
+#[cfg(test)]
+mod dialog_tests;
+mod fireworks;
 mod picker;
 mod playback;
 #[cfg(test)]
 mod playback_tests;
+#[cfg(test)]
+mod snapshot_tests;
 #[cfg(test)]
 mod tests;
 
@@ -97,7 +102,7 @@ impl CelebrationSpec {
     pub const fn static_frame(&self) -> &'static CelebrationFrame {
         match self.frames.last() {
             Some(frame) => frame,
-            None => &PLACEHOLDER_FRAME,
+            None => &fireworks::FULL_BURST,
         }
     }
 
@@ -114,45 +119,26 @@ impl CelebrationSpec {
     }
 }
 
-const PLACEHOLDER_FRAME: CelebrationFrame = CelebrationFrame {
-    unicode: &[
-        "·   *   ·",
-        "•  \\  │  /  •",
-        "· ── ★ · ★ ── ·",
-        "•  /  │  \\  •",
-        "·   *   ·",
-    ],
-    ascii: &[
-        ".   *   .",
-        "o  \\  |  /  o",
-        ". -- * . * -- .",
-        "o  /  |  \\  o",
-        ".   *   .",
-    ],
-};
-
-const PLACEHOLDER_FRAMES: [CelebrationFrame; 1] = [PLACEHOLDER_FRAME];
-
 const REGISTRY: [CelebrationSpec; 4] = [
     CelebrationSpec {
         id: CelebrationId::DrumRoll1,
         caption_key: "common.celebration.drum_roll_1",
-        frames: &PLACEHOLDER_FRAMES,
+        frames: &fireworks::FIREWORKS,
     },
     CelebrationSpec {
         id: CelebrationId::DrumRoll2,
         caption_key: "common.celebration.drum_roll_2",
-        frames: &PLACEHOLDER_FRAMES,
+        frames: &fireworks::FIREWORKS,
     },
     CelebrationSpec {
         id: CelebrationId::Trumpets1,
         caption_key: "common.celebration.trumpets_1",
-        frames: &PLACEHOLDER_FRAMES,
+        frames: &fireworks::FIREWORKS,
     },
     CelebrationSpec {
         id: CelebrationId::Trumpets2,
         caption_key: "common.celebration.trumpets_2",
-        frames: &PLACEHOLDER_FRAMES,
+        frames: &fireworks::FIREWORKS,
     },
 ];
 

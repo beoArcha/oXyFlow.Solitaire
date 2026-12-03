@@ -46,7 +46,7 @@ mod call {
     )]
     pub(super) fn set_process(value: i32) -> Result<(), PriorityError> {
         let class = u32::try_from(value).map_err(|_error| PriorityError::Unsupported)?;
-        // SAFETY: the pseudo handle needs no closing; the class is a documented non-real-time one.
+        // SAFETY: the pseudo handle has all access and needs no closing; the class goes by value and an unknown one only fails.
         let done = unsafe { SetPriorityClass(GetCurrentProcess(), class) };
         if done == 0 { Err(failure()) } else { Ok(()) }
     }

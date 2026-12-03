@@ -190,3 +190,74 @@ fn a_draw_one_key_takes_the_talon_as_a_set_and_a_draw_three_key_as_an_order() {
         );
     }
 }
+
+#[test]
+fn draw_three_talon_plays_offer_no_step_twice() {
+    let talon_cards = ["QC", "10D", "8C", "6D", "4C", "2D", "QS", "10H", "8S", "KS"];
+    for (waste_len, expected_steps) in [(3_usize, 4), (1, 7), (2, 7)] {
+        let waste = talon_cards[..waste_len].join(" ");
+        let stock: Vec<&str> = talon_cards[waste_len..].iter().copied().rev().collect();
+        let piles = [
+            pile(PileRef::Stock, &stock.join(" "), ""),
+            pile(PileRef::Waste, "", &waste),
+            pile(PileRef::Tableau(0), "", "KD"),
+            pile(PileRef::Tableau(1), "", "JC"),
+            pile(PileRef::Tableau(2), "", "9D"),
+            pile(PileRef::Tableau(3), "", "7C"),
+            pile(PileRef::Tableau(4), "", "5D"),
+            pile(PileRef::Tableau(5), "", "3C"),
+        ];
+        let position = Position::from_piles(DrawCount::Three, &piles).unwrap();
+        let mut steps = Vec::new();
+        position.ordered(&mut steps);
+        let mut seen = std::collections::HashSet::new();
+        let mut talon_steps = 0;
+        for step in steps {
+            if let Step::Talon { draws, to } = step {
+                talon_steps += 1;
+                let mut copy = position.talon.clone();
+                for _ in 0..draws {
+                    copy.draw(position.draw);
+                }
+                let played = copy.waste_top().unwrap();
+                let dest = match to {
+                    Dest::Foundation => None,
+                    Dest::Column(c) => Some(c),
+                };
+                assert!(
+                    seen.insert((played, dest)),
+                    "duplicate talon step {step:?} for waste_len={waste_len}"
+                );
+            }
+        }
+        assert_eq!(talon_steps, expected_steps, "waste_len={waste_len}");
+    }
+}
+
+#[test]
+fn depth_first_pass_shares_budget_with_best_first() {
+    use crate::game::deal;
+    use crate::solver::search::run_depth_first_then_stored;
+
+    let piles = deal(Variant::Klondike(DrawCount::One), 1).piles();
+    let position = Position::from_piles(DrawCount::One, &piles).unwrap();
+    let dfs_cap = 5_u64;
+
+    let capped = run_depth_first_then_stored(&position, dfs_cap, Layout::of, dfs_cap, &no_finish);
+    assert!(matches!(capped.outcome, Outcome::OutOfBudget));
+    assert_eq!(capped.nodes, dfs_cap);
+
+    let won = run_depth_first_then_stored(&position, dfs_cap, Layout::of, 20_000, &no_finish);
+    let Outcome::Won(moves) = won.outcome else {
+        panic!("seed 1 should win after the depth-first pass");
+    };
+    assert!(won.nodes > dfs_cap);
+
+    let short =
+        run_depth_first_then_stored(&position, dfs_cap, Layout::of, won.nodes - 1, &no_finish);
+    assert!(matches!(short.outcome, Outcome::OutOfBudget));
+    assert_eq!(short.nodes, won.nodes - 1);
+
+    let mut game = deal(Variant::Klondike(DrawCount::One), 1);
+    assert!(moves.iter().all(|&mv| game.apply(mv).is_ok()) && game.is_won());
+}
