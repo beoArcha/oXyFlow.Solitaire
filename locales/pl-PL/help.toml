@@ -6,6 +6,7 @@ game = "Gra"
 general = "Aplikacja"
 mouse = "Mysz"
 game_menu = "Menu gry"
+win = "Ekran wygranej"
 
 [action]
 up = "Góra"
@@ -76,6 +77,12 @@ click_stock = "Dobierz kartę z talii"
 double_click = "Szybki ruch na cel"
 right_click = "Odłóż karty"
 drag = "Przenieś kartę na cel"
+
+[win]
+mute_now = "Wycisz dźwięk teraz"
+mute_always = "Przełącz dźwięk wygranej"
+volume = "Głośność wygranej"
+skip = "Pomiń animację wygranej"
 
 [overlay]
 continue = "Kontynuuj"

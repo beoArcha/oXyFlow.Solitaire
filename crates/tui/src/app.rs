@@ -418,3 +418,8 @@ mod dock_tests;
 
 #[cfg(test)]
 mod user_theme_tests;
+
+#[cfg(test)]
+mod win_status_tests;
+#[cfg(test)]
+mod win_tests;

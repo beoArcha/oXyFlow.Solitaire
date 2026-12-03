@@ -28,12 +28,13 @@ pub(super) const CARDS_FIELDS: [Field; 13] = [
     Field::TargetMarks,
 ];
 
-pub(super) const SCREEN_FIELDS: [Field; 13] = [
+pub(super) const SCREEN_FIELDS: [Field; 14] = [
     Field::Language,
     Field::LowVision,
     Field::Theme,
     Field::ColorVision,
     Field::InterfaceSize,
+    Field::ReducedMotion,
     Field::Glyphs,
     Field::Colors,
     Field::FullScreen,

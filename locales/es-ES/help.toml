@@ -6,6 +6,7 @@ game = "Juego"
 general = "Aplicación"
 mouse = "Ratón"
 game_menu = "Menú de juego"
+win = "Pantalla de victoria"
 
 [action]
 up = "Arriba"
@@ -76,6 +77,12 @@ click_stock = "Robar del mazo"
 double_click = "Jugada rápida a un destino"
 right_click = "Cancelar selección"
 drag = "Mover una carta a su destino"
+
+[win]
+mute_now = "Silenciar sonido ahora"
+mute_always = "Activar o silenciar sonido"
+volume = "Volumen de victoria"
+skip = "Saltar animación"
 
 [overlay]
 continue = "Continuar"

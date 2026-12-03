@@ -53,11 +53,15 @@ impl App {
     pub(super) fn with_personal_best(&self, modal: Modal) -> Modal {
         match modal {
             Modal::Win {
-                focus, celebration, ..
+                focus,
+                celebration,
+                win,
+                ..
             } => Modal::Win {
                 focus,
                 best: self.personal_best(),
                 celebration,
+                win,
             },
             other => other,
         }

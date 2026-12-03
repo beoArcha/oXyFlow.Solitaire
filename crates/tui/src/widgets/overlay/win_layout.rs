@@ -1,0 +1,266 @@
+//! Layout calculation for the win screen so every state keeps frame and button positions fixed.
+
+use std::time::{Duration, Instant};
+
+use oxysol_core::Variant;
+use ratatui::layout::{Margin, Rect};
+
+use super::dialog::{self, Button, Geometry};
+use super::win::{MENU, NEW_GAME, PersonalBest, SAME_SEED};
+use super::win_controls::{
+    MUTE_BUTTON_GAP, footer_text, max_footer_width, mute_always_label, mute_now_label,
+    mute_row_max_width, reason_text, skip_label, slider_wanted_width,
+};
+use super::win_sound::WinState;
+use crate::celebration::{self, CelebrationId};
+use crate::clock::format_elapsed;
+use crate::i18n::{t, tf};
+use crate::layout::{DialogScale, InterfaceSize};
+use crate::screens::board::BoardScreen;
+use crate::screens::variant_label_key;
+
+fn columns_of(text: &str) -> u16 {
+    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
+}
+
+fn centered_button_rects(
+    area: Rect,
+    labels: &[String],
+    marker_columns: u16,
+    gap: u16,
+) -> Vec<Rect> {
+    let widths: Vec<u16> = labels
+        .iter()
+        .map(|label| columns_of(label).saturating_add(marker_columns))
+        .collect();
+    let gaps = u16::try_from(widths.len().saturating_sub(1)).unwrap_or(0);
+    let total: u16 = widths
+        .iter()
+        .copied()
+        .sum::<u16>()
+        .saturating_add(gap.saturating_mul(gaps));
+    let mut x = area.x.saturating_add(area.width.saturating_sub(total) / 2);
+    widths
+        .into_iter()
+        .map(|w| {
+            let rect = Rect::new(x, area.y, w, 1).intersection(area);
+            x = x.saturating_add(w).saturating_add(gap);
+            rect
+        })
+        .collect()
+}
+
+pub(super) struct ControlRects {
+    pub slider: Rect,
+    pub mute_now: Rect,
+    pub mute_always: Rect,
+    pub skip: Option<Rect>,
+}
+
+pub(super) struct WinLayout {
+    pub geometry: Geometry,
+    pub text_lines: Vec<String>,
+    pub text_rect: Rect,
+    pub controls: ControlRects,
+    pub reason_rect: Option<Rect>,
+    pub footer_rect: Rect,
+    pub footer: String,
+    pub reason: Option<String>,
+}
+
+pub(super) fn main_buttons(focus: usize) -> Vec<Button> {
+    [
+        ("help.overlay.new_game", NEW_GAME),
+        ("help.overlay.same_seed", SAME_SEED),
+        ("help.overlay.menu", MENU),
+    ]
+    .into_iter()
+    .map(|(key, index)| Button {
+        label: t(key).into_owned(),
+        focused: index == focus,
+    })
+    .collect()
+}
+
+fn body_lines(
+    elapsed: Duration,
+    moves: usize,
+    variant: Option<Variant>,
+    best: PersonalBest,
+    celebration: CelebrationId,
+    win: &WinState,
+    unicode: bool,
+) -> (Vec<String>, u16) {
+    let spec = celebration::spec(celebration);
+    let mut lines = vec![t("common.dialog.win_body").into_owned()];
+    lines.extend(
+        win.current_frame(celebration)
+            .lines(unicode)
+            .iter()
+            .map(|line| (*line).to_owned()),
+    );
+    lines.push(t(spec.caption_key).into_owned());
+    lines.push(tf(
+        "help.overlay.win_time",
+        &[("time", &format_elapsed(elapsed))],
+    ));
+    lines.push(tf(
+        "common.dialog.win_moves",
+        &[("moves", &moves.to_string())],
+    ));
+    if let Some(variant) = variant {
+        let game = t(variant_label_key(variant)).into_owned();
+        if best.time {
+            lines.push(tf("help.overlay.best_time", &[("game", &game)]));
+        }
+        if best.moves {
+            lines.push(tf("help.overlay.best_moves", &[("game", &game)]));
+        }
+    }
+    let widest_frame = win
+        .frames
+        .iter()
+        .flat_map(|f| f.lines(unicode).iter())
+        .map(|l| columns_of(l))
+        .max()
+        .unwrap_or(0);
+    let widest = lines
+        .iter()
+        .map(|l| columns_of(l))
+        .max()
+        .unwrap_or(0)
+        .max(widest_frame);
+    (lines, widest)
+}
+
+fn buttons_width(buttons: &[Button], scale: DialogScale) -> u16 {
+    let labels: u16 = buttons
+        .iter()
+        .map(|b| columns_of(&b.label).saturating_add(scale.marker_columns))
+        .sum();
+    let gaps = u16::try_from(buttons.len().saturating_sub(1)).unwrap_or(0);
+    labels.saturating_add(scale.button_gap.saturating_mul(gaps))
+}
+
+#[allow(
+    clippy::too_many_arguments,
+    reason = "computes unified win-dialog geometry for both draw and mouse hit-testing"
+)]
+pub(super) fn layout_for(
+    area: Rect,
+    board: &BoardScreen,
+    now: Instant,
+    focus: usize,
+    best: PersonalBest,
+    celebration: CelebrationId,
+    win: &WinState,
+    unicode: bool,
+    size: InterfaceSize,
+) -> WinLayout {
+    let (moves, variant) = board
+        .session()
+        .map_or((0, None), |s| (s.moves_made(), Some(s.variant())));
+    let (text_lines, widest_lines) = body_lines(
+        board.elapsed(now),
+        moves,
+        variant,
+        best,
+        celebration,
+        win,
+        unicode,
+    );
+    let buttons = main_buttons(focus);
+    let title = t("common.dialog.win_title");
+    let reason = reason_text(win);
+    let footer = footer_text(win, focus, unicode);
+    let animating = win.is_animating();
+
+    let resolved = size.fit(|scale| {
+        let min_inner = buttons_width(&buttons, scale.dialog)
+            .max(mute_row_max_width(win, scale.dialog.marker_columns))
+            .max(columns_of(&title).saturating_add(2))
+            .max(scale.dialog.min_columns);
+        min_inner.saturating_add(scale.dialog.chrome_columns) <= area.width
+    });
+    let scale = resolved.scale().dialog;
+    let widest_body = widest_lines.min(scale.max_text_columns);
+    let skip_width = if win.has_animation {
+        columns_of(&skip_label()).saturating_add(scale.marker_columns)
+    } else {
+        0
+    };
+    let footer_target =
+        max_footer_width(win, unicode).min(area.width.saturating_sub(scale.chrome_columns));
+    let wanted_inner = widest_body
+        .max(buttons_width(&buttons, scale))
+        .max(slider_wanted_width())
+        .max(mute_row_max_width(win, scale.marker_columns))
+        .max(skip_width)
+        .max(footer_target)
+        .max(columns_of(&title).saturating_add(2))
+        .max(scale.min_columns);
+    let wanted = wanted_inner
+        .saturating_add(scale.chrome_columns)
+        .min(area.width);
+    let text_width = wanted.saturating_sub(scale.chrome_columns).max(1);
+    let text_rows: u16 = text_lines
+        .iter()
+        .map(|l| dialog::wrapped_rows(l, text_width))
+        .sum();
+    let skip_rows = u16::from(win.has_animation);
+    let reason_rows = reason
+        .as_ref()
+        .map_or(0, |text| dialog::wrapped_rows(text, text_width));
+    let footer_rows = dialog::wrapped_rows(&footer, text_width);
+    let body_rows = text_rows + 1 + 1 + 1 + skip_rows + reason_rows + footer_rows;
+
+    let geometry = dialog::boxed_for(area, wanted, body_rows, &buttons, resolved);
+    let inner = geometry.body.inner(Margin::new(1, 0));
+    let mut y = inner.y;
+    let text_rect = Rect::new(inner.x, y, inner.width, text_rows).intersection(geometry.body);
+    y = y.saturating_add(text_rows + 1);
+    let slider = Rect::new(inner.x, y, inner.width, 1).intersection(geometry.body);
+    y = y.saturating_add(1);
+    let mute_row = Rect::new(inner.x, y, inner.width, 1).intersection(geometry.body);
+    let mute_rects = centered_button_rects(
+        mute_row,
+        &[mute_now_label(win), mute_always_label(win)],
+        scale.marker_columns,
+        MUTE_BUTTON_GAP,
+    );
+    y = y.saturating_add(1);
+    let skip = if win.has_animation {
+        let row = Rect::new(inner.x, y, inner.width, 1).intersection(geometry.body);
+        y = y.saturating_add(1);
+        animating.then(|| {
+            centered_button_rects(row, &[skip_label()], scale.marker_columns, 0)
+                .into_iter()
+                .next()
+                .unwrap_or_default()
+        })
+    } else {
+        None
+    };
+    let reason_rect = (reason_rows > 0).then(|| {
+        let rect = Rect::new(inner.x, y, inner.width, reason_rows).intersection(geometry.body);
+        y = y.saturating_add(reason_rows);
+        rect
+    });
+    let footer_rect = Rect::new(inner.x, y, inner.width, footer_rows).intersection(geometry.body);
+
+    WinLayout {
+        geometry,
+        text_lines,
+        text_rect,
+        controls: ControlRects {
+            slider,
+            mute_now: mute_rects.first().copied().unwrap_or_default(),
+            mute_always: mute_rects.get(1).copied().unwrap_or_default(),
+            skip,
+        },
+        reason_rect,
+        footer_rect,
+        footer,
+        reason,
+    }
+}

@@ -6,6 +6,7 @@ game = "Partita"
 general = "App"
 mouse = "Mouse"
 game_menu = "Menu partite"
+win = "Schermata vittoria"
 
 [action]
 up = "Su"
@@ -76,6 +77,12 @@ click_stock = "Pesca dal mazzo"
 double_click = "Mossa rapida sulla meta"
 right_click = "Annulla la presa"
 drag = "Sposta la carta sulla meta"
+
+[win]
+mute_now = "Silenzia ora il suono"
+mute_always = "Attiva/disattiva suono"
+volume = "Volume vittoria"
+skip = "Salta l'animazione"
 
 [overlay]
 continue = "Continua"

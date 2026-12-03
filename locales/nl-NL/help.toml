@@ -6,6 +6,7 @@ game = "Spel"
 general = "Programma"
 mouse = "Muis"
 game_menu = "Spelmenu"
+win = "Winstscherm"
 
 [action]
 up = "Omhoog"
@@ -76,6 +77,12 @@ click_stock = "Trek van de stapel"
 double_click = "Snelle zet naar een doel"
 right_click = "Pakken annuleren"
 drag = "Sleep een kaart naar het doel"
+
+[win]
+mute_now = "Winstgeluid nu dempen"
+mute_always = "Winstgeluid aan/uit"
+volume = "Winstvolume"
+skip = "Animatie overslaan"
 
 [overlay]
 continue = "Doorgaan"

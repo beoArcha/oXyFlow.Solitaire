@@ -34,6 +34,7 @@ pub enum Field {
     FontSize,
     CardSize,
     InterfaceSize,
+    ReducedMotion,
     AuraColour,
     AuraStyle,
     AuraSize,
@@ -60,7 +61,7 @@ pub enum Field {
 }
 
 /// Every setting, in canonical tab order (Cards, Screen, Sound, then Gameplay).
-pub const FIELDS: [Field; 49] = [
+pub const FIELDS: [Field; 50] = [
     Field::FrontStyle,
     Field::CardFace,
     Field::FourColorDeck,
@@ -79,6 +80,7 @@ pub const FIELDS: [Field; 49] = [
     Field::Theme,
     Field::ColorVision,
     Field::InterfaceSize,
+    Field::ReducedMotion,
     Field::Glyphs,
     Field::Colors,
     Field::FullScreen,
@@ -276,6 +278,7 @@ impl Field {
             Field::Colors => "settings.row.colors",
             Field::CardSize => "settings.row.card_size",
             Field::InterfaceSize => "settings.row.interface_size",
+            Field::ReducedMotion => "settings.row.reduced_motion",
             Field::AuraColour => "settings.row.aura_colour",
             Field::AuraStyle => "settings.row.aura_style",
             Field::AuraSize => "settings.row.aura_size",
