@@ -6,6 +6,7 @@ game = "Spiel"
 general = "Programm"
 mouse = "Maus"
 game_menu = "Spielmenü"
+win = "Siegesbildschirm"
 
 [action]
 up = "Hoch"
@@ -76,6 +77,12 @@ click_stock = "Vom Talon ziehen"
 double_click = "Schneller Zug auf Ziel"
 right_click = "Aufnahme abbrechen"
 drag = "Karte auf Ziel ziehen"
+
+[win]
+mute_now = "Siegeston jetzt stumm"
+mute_always = "Siegeston ein/aus"
+volume = "Lautstärke Siegeston"
+skip = "Animation überspringen"
 
 [overlay]
 continue = "Fortsetzen"

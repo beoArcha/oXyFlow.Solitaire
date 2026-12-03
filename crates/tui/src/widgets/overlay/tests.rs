@@ -3,6 +3,7 @@ use std::time::Instant;
 use super::help::Row;
 use super::*;
 use crate::action::HelpGroup;
+use crate::app::Screen;
 use crate::i18n::t;
 use crate::input::{KEY_TABLE, KeySpec};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEventKind};
@@ -175,10 +176,11 @@ fn help_sections_list_every_binding_of_the_key_table_once() {
         .collect();
     let game_menu = 6;
     let gestures = 5;
+    let win = 4;
     let terminal_zoom = 1;
     assert_eq!(
         rows.len(),
-        KEY_TABLE.len() + game_menu + gestures + terminal_zoom
+        KEY_TABLE.len() + game_menu + gestures + win + terminal_zoom
     );
     for binding in KEY_TABLE.iter() {
         let keys = binding
@@ -208,6 +210,7 @@ fn help_topics_follow_the_help_groups_then_the_game_menu_and_the_mouse() {
         .collect();
     expected.push(t("help.group.game_menu").into_owned());
     expected.push(t("help.group.mouse").into_owned());
+    expected.push(t("help.group.win").into_owned());
     assert_eq!(titles, expected);
 }
 

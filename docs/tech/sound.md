@@ -1,8 +1,9 @@
 # Sound and music design
 
 Status: the crates, the `.mst` tools, the role kits, the device output and the sound settings are implemented (P7-35 to
-P7-45, P7-52) and the old loops and the placeholder are gone (P7-51); their contracts are in `mst.md` and
-`architecture.md`. Still open: five more menu cues in P7-19, the win screen P7-21, P7-23 and P7-24, and the samples O-144.
+P7-45, P7-52), the win screen plays the celebration (P7-21), and the old loops and the placeholder are gone (P7-51); their
+contracts are in `mst.md` and `architecture.md`. Still open: five more menu cues in P7-19, the celebration visuals in P7-23
+and P7-24, and the samples O-144.
 Review of 2026-12-02 (Opus, very high effort), decision T-55. The cards are in `docs/task_list/phase-7.md`, section "Sound".
 
 In short: three crates (`oxysol-music`, `oxysol-mst`, `oxysol-audio`), scores as `.mst` text with parts named by role, a
@@ -185,7 +186,7 @@ sha512 = "<128 hex digits>"
 - One row each, with a switch and a level, for music (`music`), game effects (`board`), win effects (`win`) and menu effects (`interface`).
 - Under Music: where it plays (game only, or game and main menu), four genres, and "Fades on a win", on by default (owner, 2026-12-02).
 - Win celebration: Random, Drum roll or Trumpets.
-- That is 13 rows on the Sound tab. Per-genre levels, `move` and `notice` stay API-only. The row for reduced motion comes with P7-21, on the Screen tab.
+- That is 13 rows on the Sound tab. Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Screen tab (added in P7-21).
 
 ## Roles and how both styles define them
 

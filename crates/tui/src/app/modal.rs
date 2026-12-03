@@ -5,7 +5,7 @@ use crate::celebration::CelebrationId;
 use crate::screens::Effect;
 use crate::widgets::overlay::{
     CommandLine, GraphicsCheck, GuideWindow, HelpKeys, HowToPlay, MovesWindow, PersonalBest,
-    QuickOptions,
+    QuickOptions, WinState,
 };
 
 /// A dialog over the current screen. While one is open it takes all input and the clock stops.
@@ -42,12 +42,14 @@ pub enum Modal {
     Alert { message: &'static str },
     /// The search for a winnable deal: progress, then the choices once the cap is reached.
     Search(SearchProgress),
-    /// The win screen; `focus` is the index of the focused button, `best` the personal bests
-    /// the game set, and `celebration` the chosen celebration id (filled in when the dialog opens).
+    /// The win screen; `focus` is the index of the focused control, `best` the personal bests
+    /// the game set, `celebration` the chosen celebration id, and `win` the animation and sound
+    /// state (filled in when the dialog opens).
     Win {
         focus: usize,
         best: PersonalBest,
         celebration: CelebrationId,
+        win: WinState,
     },
     /// The no-moves-left dialog; `can_undo` includes the Undo button when undo is allowed and
     /// possible, and `focus` is the index of the focused button.
@@ -79,6 +81,7 @@ impl Modal {
             focus: 0,
             best: PersonalBest::default(),
             celebration: CelebrationId::default(),
+            win: WinState::default(),
         }
     }
 

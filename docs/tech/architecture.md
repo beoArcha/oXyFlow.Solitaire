@@ -219,8 +219,9 @@ Rules of the `Game` contract:
   order), so "winnable" means thoroughly solvable. Each game has a compact model of its rules built
   from `piles()`; the search never calls the engine except for the replay and for `forced_finish`,
   which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid,
-  Golf, TriPeaks and the Yukon family use a depth-first search, Klondike and FreeCell a best-first search; every search
-  keeps a visited set of 128-bit canonical keys (column and cell order ignored). The best-first search keeps every
+  Golf, TriPeaks and the Yukon family use a depth-first search, Klondike and FreeCell a best-first search; Golf and TriPeaks
+  keep exact 64-bit keys in the visited set (the whole position relative to the root of the search, in fixed bit fields), and the other games
+  keep 128-bit canonical keys (column and cell order ignored). The best-first search keeps every
   generated position through a `Store`: FreeCell whole, Klondike packed into one `u128` relative to the root
   (`solver/packed.rs` writes and checks the fields, `solver/klondike/layout.rs` lists them). A Klondike root that does not
   fit the layout is searched with whole positions, and a packed position whose check fails ends the search as `Unknown`. Spider with 2 and 4 suits mostly answers
@@ -282,7 +283,7 @@ pub struct Deps {
 }
 pub enum Input { Key(KeyEvent), Mouse(MouseEvent), Resize(u16, u16), Tick }
 pub enum Screen { MainMenu, GameSelect, Board, Settings, Stats }
-pub enum Modal { Help, HowToPlay(HowToPlay), Quick(QuickOptions), Pause, Confirm { prompt, on_yes: Box<Effect>, yes_focused }, Alert { message }, Win { focus, best: PersonalBest { time, moves }, celebration: CelebrationId }, NoMoves { can_undo, focus } }
+pub enum Modal { Help, HowToPlay(HowToPlay), Quick(QuickOptions), Pause, Confirm { prompt, on_yes: Box<Effect>, yes_focused }, Alert { message }, Win { focus, best: PersonalBest { time, moves }, celebration: CelebrationId, win: WinState }, NoMoves { can_undo, focus } }
 
 impl App {
     pub fn new(deps: Deps) -> Self;                         // loads settings and the saved game from `Storage`

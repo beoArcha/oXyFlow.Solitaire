@@ -60,9 +60,8 @@ pub(in crate::solver) fn check_steps<M: Model>(
                 fresh.apply(mv).unwrap();
             }
             assert_eq!(child.is_won(), fresh.is_won(), "{variant:?} seed {seed}");
-            assert_eq!(
-                child.key(),
-                make(fresh.as_ref()).unwrap().key(),
+            assert!(
+                child.key() == make(fresh.as_ref()).unwrap().key(),
                 "{variant:?} seed {seed} after {} moves",
                 history.len()
             );

@@ -11,7 +11,7 @@ pub(in crate::solver) enum Step {
     /// Turn the top stock card onto the waste.
     Draw,
     /// Play the top card of a column onto the waste.
-    Play(usize),
+    Play(u8),
 }
 
 impl Position {
@@ -23,7 +23,7 @@ impl Position {
         out.extend(
             (0..COLUMNS)
                 .filter(|&column| self.can_play(column))
-                .map(Step::Play),
+                .filter_map(|column| u8::try_from(column).ok().map(Step::Play)),
         );
     }
 
@@ -50,7 +50,7 @@ impl Position {
     fn score_step(&self, step: Step) -> Option<(usize, usize)> {
         match step {
             Step::Draw => None,
-            Step::Play(column) => Some(self.score(column)),
+            Step::Play(column) => Some(self.score(usize::from(column))),
         }
     }
 

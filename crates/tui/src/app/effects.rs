@@ -9,13 +9,14 @@ use super::deals::Origin;
 use super::{App, Modal, Screen};
 use crate::action::Action;
 use crate::audio::{AudioChannel, SoundCue};
+use crate::celebration;
 use crate::input::primary_key_event;
 use crate::screens::Effect;
 use crate::screens::board::Start;
 use crate::settings::{CardSizeSetting, Settings};
 use crate::solver::{DealCheck, Proof};
 use crate::widgets::overlay::dock::DockState;
-use crate::widgets::overlay::{HowToPlay, Rules};
+use crate::widgets::overlay::{HowToPlay, Rules, WinState};
 
 /// Whether the solver models `variant` under `options`: only the default rules (T-53).
 pub(super) fn solver_covers(variant: Variant, options: GameOptions) -> bool {
@@ -166,10 +167,17 @@ impl App {
                 self.play_board_cues();
                 let celebration = self.celebrations.pick(self.settings.celebrations);
                 self.audio.play(SoundCue::Celebration(celebration));
+                let win = WinState::open(
+                    celebration::spec(celebration).frames,
+                    self.now,
+                    &self.settings,
+                    self.audio.status(),
+                );
                 Modal::Win {
                     focus,
                     best,
                     celebration,
+                    win,
                 }
             }
             other => other,
