@@ -390,9 +390,9 @@ pub struct NullClipboard;                                // every copy fails wit
   The mixer applies the owning channel's level (plus the existing 0.5 music trim), then master, then soft clipping. Switching a channel off and
   `Audio::stop` stop only that channel. `Settings::audio` is the nested `AudioOptions` and the only runtime audio
   state. `AudioOptions::enabled` switches all sound and is on by default; the master level keeps the player's value
-  while it is off, and `Settings::audio` hands master 0 while it is off, so the mixer and every other consumer of
-  `AudioSettings` see silence without a second check. A save without the field loads as sound on when its master
-  level is above 0, and as sound off with the default level (70) when its master level is 0. Loading a pre-P7-18 save
+  while it is off, and `Settings::audio` hands master 0 while it is off, so the audio output and every other consumer
+  of `AudioSettings` see silence without a second check; the mixer in `oxysol-audio` gets only
+  the levels made from them. A save without the field loads as sound on when its master level is above 0, and as sound off with the default level (70) when its master level is 0. Loading a pre-P7-18 save
   reconstructs master from `volume`, the three effects switches from `cues`, the music
   switch from `music`, and every channel level as 100; saving writes only the nested object, never the legacy fields.
   A partial `audio.music` object takes the same disabled switch and level 100 defaults as a missing object. No SQLite

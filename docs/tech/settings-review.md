@@ -1,8 +1,8 @@
 # Settings and quick options: UX and code review
 
-Status: accepted by the owner on 2026-12-02, decision T-56; not implemented yet. The owner answered yes to all six questions
-in section 12. The cards in `docs/task_list/phase-7.md`, section "Settings and quick options", and O-148 and O-152 in `phase-8.md` are
-the specification; the
+Status: accepted by the owner on 2026-12-02, decision T-56. The cards are implemented, except O-144 (phase 7), O-148 and
+O-152 (phase 8). The owner answered yes to all six questions in section 12. The cards in
+`docs/task_list/phase-7.md`, section "Settings and quick options", and O-148 and O-152 in `phase-8.md` are the specification; the
 card texts in section 10 are kept as the review proposed them, with their final ids.
 
 Date 2026-12-02. Author: Opus, very high effort. Base: `main` at c5514b1 (#333 landed later and changes test support only). O-142 was read on its

@@ -1,5 +1,5 @@
-//! The board aids: visual hints and auto-finish. The settings keep their defaults for a new game;
-//! the running game keeps its own copy (the quick options), which starts as the defaults.
+//! The board aids: visual hints, side panels, auto-finish and quick move. Settings and the quick
+//! options change the same values: a change works at once and is saved for all games.
 
 use super::{AuraMode, Settings};
 use crate::i18n::{t, tf};
