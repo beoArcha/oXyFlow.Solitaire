@@ -93,5 +93,5 @@ resume = "The saved game could not be restored."
 [celebration]
 drum_roll_1 = "Steady drum roll"
 drum_roll_2 = "Grand cymbal crash"
-trumpets_1 = "Bright fanfare"
-trumpets_2 = "Royal trumpet salute"
+trumpets_1 = "Royal trumpet salute"
+trumpets_2 = "Bright fanfare"

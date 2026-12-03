@@ -1,3 +1,4 @@
+use super::CelebrationId;
 use super::dialog_tests::{LAST, low_vision, show};
 use super::fireworks::FIREWORKS;
 use crate::audio::AudioStatus;
@@ -8,7 +9,14 @@ const MIDDLE: usize = 5;
 
 fn snapshot(index: usize, settings: &Settings, unicode: bool) -> String {
     i18n::set_locale(Locale::EnUs);
-    let shown = show(&FIREWORKS, index, settings, unicode, AudioStatus::Ready);
+    let shown = show(
+        CelebrationId::DrumRoll1,
+        &FIREWORKS,
+        index,
+        settings,
+        unicode,
+        AudioStatus::Ready,
+    );
     format!("\n{}\n", shown.rows().join("\n"))
 }
 
