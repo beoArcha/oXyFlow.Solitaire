@@ -3,7 +3,10 @@
 
 #[cfg(test)]
 mod dialog_tests;
+mod drums;
 mod fireworks;
+#[cfg(test)]
+mod opening_tests;
 mod picker;
 mod playback;
 #[cfg(test)]
@@ -12,9 +15,11 @@ mod playback_tests;
 mod snapshot_tests;
 #[cfg(test)]
 mod tests;
+mod trumpets;
 
 use serde::{Deserialize, Serialize};
 
+use self::fireworks::FIREWORKS;
 use crate::settings::CelebrationFamily;
 
 pub use picker::CelebrationPicker;
@@ -119,26 +124,52 @@ impl CelebrationSpec {
     }
 }
 
+/// Puts `opening` before the fireworks; `TOTAL` is the length of both.
+const fn with_fireworks<const OPENING: usize, const TOTAL: usize>(
+    opening: &[CelebrationFrame; OPENING],
+) -> [CelebrationFrame; TOTAL] {
+    let mut frames = [fireworks::FULL_BURST; TOTAL];
+    let mut index = 0;
+    while index < TOTAL {
+        frames[index] = if index < OPENING {
+            opening[index]
+        } else {
+            FIREWORKS[index - OPENING]
+        };
+        index += 1;
+    }
+    frames
+}
+
+const DRUM_ROLL_1: [CelebrationFrame; drums::FULL_TABLE.len() + FIREWORKS.len()] =
+    with_fireworks(&drums::FULL_TABLE);
+const DRUM_ROLL_2: [CelebrationFrame; drums::LAST_CARD_HOME.len() + FIREWORKS.len()] =
+    with_fireworks(&drums::LAST_CARD_HOME);
+const TRUMPETS_1: [CelebrationFrame; trumpets::KINGS_IN_ORDER.len() + FIREWORKS.len()] =
+    with_fireworks(&trumpets::KINGS_IN_ORDER);
+const TRUMPETS_2: [CelebrationFrame; trumpets::ROYAL_FINISH.len() + FIREWORKS.len()] =
+    with_fireworks(&trumpets::ROYAL_FINISH);
+
 const REGISTRY: [CelebrationSpec; 4] = [
     CelebrationSpec {
         id: CelebrationId::DrumRoll1,
         caption_key: "common.celebration.drum_roll_1",
-        frames: &fireworks::FIREWORKS,
+        frames: &DRUM_ROLL_1,
     },
     CelebrationSpec {
         id: CelebrationId::DrumRoll2,
         caption_key: "common.celebration.drum_roll_2",
-        frames: &fireworks::FIREWORKS,
+        frames: &DRUM_ROLL_2,
     },
     CelebrationSpec {
         id: CelebrationId::Trumpets1,
         caption_key: "common.celebration.trumpets_1",
-        frames: &fireworks::FIREWORKS,
+        frames: &TRUMPETS_1,
     },
     CelebrationSpec {
         id: CelebrationId::Trumpets2,
         caption_key: "common.celebration.trumpets_2",
-        frames: &fireworks::FIREWORKS,
+        frames: &TRUMPETS_2,
     },
 ];
 

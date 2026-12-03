@@ -72,16 +72,13 @@ fn neighbouring_frames_differ_and_playback_is_not_squeezed() {
 }
 
 #[test]
-fn final_frame_is_the_fullest_one() {
+fn final_burst_is_the_fullest_firework_frame() {
     let ink = |frame: &CelebrationFrame| {
         let chars = frame.unicode.iter().flat_map(|line| line.chars());
         chars.filter(|ch| *ch != ' ').count()
     };
-    for id in CelebrationId::ALL {
-        let entry = spec(id);
-        let fullest = entry.frames.iter().map(ink).max();
-        assert_eq!(Some(ink(entry.static_frame())), fullest, "{id:?}");
-    }
+    let fullest = FIREWORKS.iter().map(ink).max();
+    assert_eq!(Some(ink(&fireworks::FULL_BURST)), fullest);
 }
 
 #[test]
