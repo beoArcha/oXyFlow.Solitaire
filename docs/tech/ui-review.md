@@ -241,6 +241,10 @@ Evidence, 100 × 30:
                                      Guide panel: On
 ```
 
+Names since then (T-56): "Front style" is "Face style", "Colors" is "Color depth", "Sound style" is "Timbre" (Soft, Retro),
+"Volume" is the level of "Sound", and "Sound cues" became "Game effects", "Win effects" and "Menu effects". "Aura" below is
+"Aura scope". Five tabs replaced the groups.
+
 | Problem | Cause | Fix | Impact / effort |
 |---|---|---|---|
 | Values are not aligned, there are no groups, and nothing says that Left/Right change a value (only Enter cycles forward). | `settings.rs::draw`, `options.rs::line`. | Two columns (`Language ……… ◄ English ►`), groups `Display`, `Sound`, `Board`, and a description row for the focused option. New rows from this review: `Card size: Auto` (P3-16), `Aura: Full / Focus only` (P3-21), `Full screen: Off` (O-16). The `Guide panel` row says `On (needs 130 columns)` when the terminal is narrower (P3-18). | Medium / small |
