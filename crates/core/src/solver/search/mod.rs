@@ -14,11 +14,14 @@ pub(super) use weighted_best_first::search as weighted_best_first_search;
 
 use crate::moves::Move;
 use best_first::Whole;
+use std::hash::Hash;
 
 /// One game as the solver sees it. Positions are small, `Clone` and hashed canonically.
 pub(super) trait Model: Clone {
     /// One edge of the search; may stand for several engine moves (a stock draw run and a play).
     type Step: Copy;
+
+    type Key: Eq + Hash;
 
     /// What every step on the way to a position adds to its [`Model::score`] in the best-first
     /// search. With 0 the search is greedy; more makes it prefer short lines.
@@ -27,7 +30,7 @@ pub(super) trait Model: Clone {
     fn is_won(&self) -> bool;
 
     /// The canonical key: equal for positions that differ only by equivalent permutations.
-    fn key(&self) -> u128;
+    fn key(&self) -> Self::Key;
 
     /// The steps worth trying, best first. Complete: no winning line is ever left out, only
     /// reordered, so an exhausted search proves the position unwinnable.

@@ -48,12 +48,13 @@ impl Position {
 
 impl Model for Position {
     type Step = Step;
+    type Key = u64;
 
     fn is_won(&self) -> bool {
         Position::is_won(self)
     }
 
-    fn key(&self) -> u128 {
+    fn key(&self) -> u64 {
         Position::key(self)
     }
 

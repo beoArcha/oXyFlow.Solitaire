@@ -39,7 +39,7 @@ struct Beam<'a, M: Model> {
     limit: u64,
     config: BeamConfig<M>,
     finish: Finisher<'a>,
-    seen: Seen,
+    seen: Seen<M::Key>,
     history: Vec<HistoryEntry<M::Step>>,
     candidates: Vec<(u32, M::Step)>,
     sink: Vec<Move>,
