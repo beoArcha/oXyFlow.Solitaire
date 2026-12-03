@@ -246,7 +246,7 @@ mod platform {
             face: [0; 32],
         };
         let output = io::stdout().as_raw_handle();
-        // SAFETY: `output` is the live stdout handle and `raw` is a sized CONSOLE_FONT_INFOEX that outlives the call.
+        // SAFETY: `output` is the process's stdout handle (null or redirected only fails); `raw` is a writable, sized CONSOLE_FONT_INFOEX that outlives the call.
         let read = unsafe { GetCurrentConsoleFontEx(output, 0, &mut raw) };
         if read == 0 {
             return Err(io::Error::last_os_error());
@@ -273,7 +273,7 @@ mod platform {
         };
         io::stdout().flush()?;
         let output = io::stdout().as_raw_handle();
-        // SAFETY: `output` is the live stdout handle and `raw` is a fully initialized CONSOLE_FONT_INFOEX that outlives the call.
+        // SAFETY: `output` is the process's stdout handle (null or redirected only fails); `raw` is a sized, fully initialized CONSOLE_FONT_INFOEX that outlives the call.
         let accepted = unsafe { SetCurrentConsoleFontEx(output, 0, &raw) };
         if accepted == 0 {
             return Err(io::Error::last_os_error());
