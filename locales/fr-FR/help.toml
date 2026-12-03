@@ -6,6 +6,7 @@ game = "Jeu"
 general = "App"
 mouse = "Souris"
 game_menu = "Menu de jeu"
+win = "Écran de victoire"
 
 [action]
 up = "Haut"
@@ -76,6 +77,12 @@ click_stock = "Tirer de la pioche"
 double_click = "Coup rapide"
 right_click = "Annuler la prise"
 drag = "Déplacer sur cible"
+
+[win]
+mute_now = "Couper le son"
+mute_always = "Son victoire on/off"
+volume = "Volume victoire"
+skip = "Passer l'animation"
 
 [overlay]
 continue = "Continuer"

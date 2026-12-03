@@ -43,6 +43,10 @@ mod tabs;
 #[cfg(test)]
 mod tests;
 mod win;
+mod win_controls;
+mod win_sound;
+#[cfg(test)]
+mod win_tests;
 
 use std::time::Instant;
 
@@ -61,9 +65,9 @@ pub use self::how_to_play::{HowToPlay, Rules, RulesContext};
 pub use self::moves_window::MovesWindow;
 pub use self::quick_options::QuickOptions;
 pub use self::tabs::{HelpTab, TopTabs};
-pub use self::win::PersonalBest;
+pub use self::win::{PersonalBest, WinState};
 use crate::action::Action;
-use crate::app::{Modal, Screen, SearchCommand};
+use crate::app::{Modal, SearchCommand};
 use crate::i18n::t;
 use crate::layout::{InterfaceSize, chrome};
 use crate::mouse;
@@ -72,41 +76,20 @@ use crate::screens::focus::{step, tab_forward};
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::footer::FooterMap;
 
-fn text_of(modal: &Modal, board: &BoardScreen, now: Instant) -> Option<Text> {
-    text_for(modal, board, now, true)
-}
-
-fn text_for(modal: &Modal, board: &BoardScreen, now: Instant, unicode: bool) -> Option<Text> {
+fn text_of(modal: &Modal) -> Option<Text> {
     match modal {
         Modal::Help(_)
         | Modal::HowToPlay(_)
         | Modal::CommandLine(_)
         | Modal::Guide(_)
         | Modal::Moves(_)
-        | Modal::Quick(_) => None,
+        | Modal::Quick(_)
+        | Modal::Win { .. } => None,
         Modal::Pause {
             restart_focused, ..
         } => Some(pause::text(*restart_focused)),
         Modal::Search(progress) => Some(search::text(progress)),
         Modal::GraphicsCheck(check) => Some(check.text()),
-        Modal::Win {
-            focus,
-            best,
-            celebration,
-        } => {
-            let (moves, variant) = board.session().map_or((0, None), |session| {
-                (session.moves_made(), Some(session.variant()))
-            });
-            Some(win::text(
-                board.elapsed(now),
-                moves,
-                variant,
-                *focus,
-                *best,
-                *celebration,
-                unicode,
-            ))
-        }
         Modal::NoMoves { can_undo, focus } => Some(no_moves::text(*can_undo, *focus)),
         Modal::Confirm {
             prompt,
@@ -149,12 +132,13 @@ fn geometry_for(
     now: Instant,
     size: InterfaceSize,
 ) -> Geometry {
-    match (modal, text_of(modal, board, now)) {
+    match (modal, text_of(modal)) {
         (_, Some(text)) => text.geometry_for(area, size),
         (Modal::HowToPlay(_), None) => how_to_play::geometry_for(area, size),
         (Modal::Guide(_), None) => guide_window::geometry_for(area, size),
         (Modal::Moves(state), None) => moves_window::geometry_for(area, state, size),
         (Modal::Quick(state), None) => quick_options::geometry_for(area, state, size),
+        (Modal::Win { .. }, None) => win::geometry_for(area, board, now, modal, size),
         (_, None) => help::geometry_for(area, size),
     }
 }
@@ -173,7 +157,7 @@ pub fn draw(
         frame.render_widget(Clear, body);
         frame.render_widget(Block::new().style(ctx.theme.base()), body);
     }
-    match (modal, text_for(modal, board, ctx.now, ctx.glyphs.unicode)) {
+    match (modal, text_of(modal)) {
         (_, Some(text)) => {
             let geometry = text.geometry_for(area, ctx.settings.interface_size);
             text.draw(frame, &geometry, ctx);
@@ -185,6 +169,10 @@ pub fn draw(
         (Modal::Moves(state), None) => moves_window::draw(frame, area, state, ctx),
         (Modal::Quick(state), None) => {
             quick_options::draw(frame, area, state, ctx);
+            FooterMap::default()
+        }
+        (Modal::Win { .. }, None) => {
+            win::draw(frame, area, board, modal, ctx);
             FooterMap::default()
         }
         (Modal::Help(state), None) => help::draw(frame, area, state, ctx),
@@ -212,10 +200,6 @@ fn step_focus(modal: &mut Modal, forward: bool) -> bool {
             check.yes_focused = !check.yes_focused;
             true
         }
-        Modal::Win { focus, .. } => {
-            *focus = step(*focus, win::BUTTONS, forward);
-            true
-        }
         Modal::NoMoves { can_undo, focus } => {
             *focus = step(*focus, no_moves::button_count(*can_undo), forward);
             true
@@ -231,7 +215,6 @@ fn focused_index(modal: &Modal) -> usize {
         } => usize::from(*restart_focused),
         Modal::Confirm { yes_focused, .. } => usize::from(!yes_focused),
         Modal::GraphicsCheck(check) => usize::from(!check.yes_focused),
-        Modal::Win { focus, .. } => *focus,
         Modal::NoMoves { focus, .. } => *focus,
         Modal::Search(progress) => progress.focus,
         _ => 0,
@@ -254,9 +237,6 @@ fn press(modal: &Modal, index: usize) -> Effect {
             };
             Effect::Open(Modal::confirm(prompt, Effect::Restart))
         }
-        Modal::Win { .. } if index == win::NEW_GAME => Effect::Goto(Screen::GameSelect),
-        Modal::Win { .. } if index == win::SAME_SEED => Effect::SameSeed,
-        Modal::Win { .. } if index == win::MENU => Effect::Goto(Screen::MainMenu),
         Modal::NoMoves { can_undo, .. } => no_moves::effect_at(*can_undo, index),
         Modal::Search(progress) => Effect::SearchStep(search::command_at(progress, index)),
         _ => Effect::None,
@@ -323,6 +303,9 @@ pub fn handle_for_size(
     }
     if let Modal::Quick(state) = modal {
         return quick_options::handle(state, key, action);
+    }
+    if matches!(modal, Modal::Win { .. }) {
+        return win::handle(modal, key, action);
     }
     if nav::tab_of(modal).is_some() {
         if let Some(target) = nav::target(modal, key, action) {
@@ -405,6 +388,9 @@ pub fn handle_mouse_with_options(
     if let Modal::Quick(state) = modal {
         return quick_options::handle_mouse_for(state, area, event, size);
     }
+    if matches!(modal, Modal::Win { .. }) {
+        return win::handle_mouse(area, board, now, modal, event, size);
+    }
     if nav::tab_of(modal).is_some() {
         let body = geometry_for(area, modal, board, now, size).body;
         if let Some(target) = nav::clicked_tab(modal, body, event) {
@@ -447,13 +433,7 @@ pub(crate) fn dev_focus(modal: &Modal) -> (&'static str, Option<usize>) {
         Modal::GraphicsCheck(c) => (if c.yes_focused { "yes" } else { "no" }, None),
         Modal::Alert { .. } => ("ok", None),
         Modal::Search(p) => ("search_button", Some(p.focus)),
-        Modal::Win { focus, .. } => (
-            ["new_game", "same_seed", "menu"]
-                .get(*focus)
-                .copied()
-                .unwrap_or("menu"),
-            Some(*focus),
-        ),
+        Modal::Win { focus, .. } => win::dev_focus(*focus),
         Modal::NoMoves {
             can_undo, focus, ..
         } => {

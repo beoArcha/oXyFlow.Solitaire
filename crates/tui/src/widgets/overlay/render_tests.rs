@@ -271,6 +271,7 @@ fn win_moves_the_focus_to_menu() {
         focus: 2,
         best: Default::default(),
         celebration: Default::default(),
+        win: Default::default(),
     };
     let terminal = render(&modal, caps(true), Locale::EnUs, (100, 30), now);
     assert!(text_of(&terminal).contains(&focused(true, "Menu")));
@@ -367,6 +368,7 @@ fn win_names_only_the_personal_bests_it_has() {
             moves: false,
         },
         celebration: Default::default(),
+        win: Default::default(),
     };
     let text = text_of(&render(&time, caps(true), Locale::EnUs, (100, 30), now));
     assert!(text.contains("Best time for"), "{text}");
@@ -378,6 +380,7 @@ fn win_names_only_the_personal_bests_it_has() {
             moves: true,
         },
         celebration: Default::default(),
+        win: Default::default(),
     };
     let text = text_of(&render(&both, caps(true), Locale::EnUs, (100, 30), now));
     assert!(text.contains("Fewest moves for"), "{text}");
@@ -399,6 +402,7 @@ fn win_offers_same_seed_in_both_locales_with_its_focus() {
         focus: 1,
         best: PersonalBest::default(),
         celebration: Default::default(),
+        win: Default::default(),
     };
     let en = text_of(&render(
         &same_seed,
@@ -424,6 +428,7 @@ fn win_offers_same_seed_in_both_locales_with_its_focus() {
             moves: true,
         },
         celebration: Default::default(),
+        win: Default::default(),
     };
     let pl = text_of(&render(&best, caps(true), Locale::PlPl, (100, 30), now));
     assert!(pl.contains("Najlepszy czas:"), "{pl}");
@@ -444,6 +449,7 @@ fn all_four_celebrations_fit_100_by_30_in_every_locale_and_glyph_set() {
                 moves: true,
             },
             celebration: id,
+            win: Default::default(),
         };
         for locale in Locale::offered() {
             for unicode in [true, false] {

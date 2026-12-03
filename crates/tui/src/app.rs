@@ -17,7 +17,10 @@ use self::search::Search;
 use crate::audio::{Audio, StyleInfo};
 use crate::caps::TerminalCaps;
 use crate::card_style::{CardStyles, DEFAULT_BACK, DEFAULT_FRONT};
+#[cfg(not(test))]
 use crate::celebration::CelebrationPicker;
+#[cfg(test)]
+use crate::celebration::{CelebrationFrame, CelebrationPicker};
 use crate::clipboard::Clipboard;
 use crate::glyphs::Glyphs;
 use crate::i18n;
@@ -76,6 +79,8 @@ pub struct App {
     clipboard: Box<dyn Clipboard>,
     seeds: Box<dyn FnMut() -> u64>,
     celebrations: CelebrationPicker,
+    #[cfg(test)]
+    test_celebration_frames: Option<&'static [CelebrationFrame]>,
     solver: Box<dyn Solver>,
     full_screen: FullScreenState,
     priority: PriorityState,
@@ -137,6 +142,8 @@ impl App {
             clipboard,
             seeds,
             celebrations: CelebrationPicker::new(celebration_seed),
+            #[cfg(test)]
+            test_celebration_frames: None,
             solver,
             full_screen: FullScreenState::new(display),
             priority: PriorityState::new(priority),
@@ -347,6 +354,11 @@ impl App {
         self.user_theme.palette().copied()
     }
 
+    #[cfg(test)]
+    pub(crate) fn set_celebration_frames(&mut self, frames: Option<&'static [CelebrationFrame]>) {
+        self.test_celebration_frames = frames;
+    }
+
     /// Whether the player asked to quit; the event loop ends when this is true.
     pub fn should_quit(&self) -> bool {
         self.quit
@@ -418,3 +430,6 @@ mod dock_tests;
 
 #[cfg(test)]
 mod user_theme_tests;
+
+#[cfg(test)]
+mod win_tests;
