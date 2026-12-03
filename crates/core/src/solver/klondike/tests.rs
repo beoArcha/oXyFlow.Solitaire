@@ -1,3 +1,4 @@
+use super::position::DECK;
 use super::*;
 use crate::game::{DrawCount, Variant};
 use crate::pile::PileSnapshot;
@@ -137,4 +138,31 @@ fn drawing_matches_the_engine_order() {
     assert_eq!(position.talon.waste_top(), Some(0));
     position.talon.draw(3);
     assert!(position.talon.waste_top().is_none());
+}
+
+#[test]
+fn a_card_is_safe_exactly_when_the_other_foundations_are_high_enough() {
+    let mut position = Position::from_piles(DrawCount::One, &[]).unwrap();
+    for card in 0..DECK {
+        let needed = rank(card);
+        if needed <= 1 {
+            position.found = [0; SUITS];
+            assert!(position.is_safe(card), "{card}");
+            continue;
+        }
+        let own = usize::from(suit(card));
+        let partner = [3, 2, 1, 0][own];
+        let least: [u8; SUITS] = std::array::from_fn(|s| match s {
+            s if s == own => 0,
+            s if s == partner => needed - 2,
+            _ => needed,
+        });
+        position.found = least;
+        assert!(position.is_safe(card), "{card} {least:?}");
+        for s in (0..SUITS).filter(|&s| least[s] > 0) {
+            position.found = least;
+            position.found[s] -= 1;
+            assert!(!position.is_safe(card), "{card} {:?}", position.found);
+        }
+    }
 }
