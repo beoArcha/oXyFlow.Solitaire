@@ -73,14 +73,35 @@ mod runner_scene_tests {
         out
     }
 
+    const DEFAULT_TOML: &str = include_str!("../../../assets/audio/default/style.toml");
+    const DEFAULT_MID: &[u8] = include_bytes!("../../../assets/audio/music/default.mid");
+    const STYLES: [StyleAsset<'static>; 1] = [StyleAsset {
+        id: "default",
+        toml: DEFAULT_TOML,
+    }];
+
     #[test]
     fn without_main_menu_piece_everywhere_plays_in_game_uninterrupted_between_menu_and_board() {
+        const NO_MENU_MANIFEST: &str = concat!(
+            "version = 1\n",
+            "[[sound]]\nid = \"game_1\"\nkind = \"music\"\ntitle = \"G\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/default.mid\"\n",
+        );
+        const FILES: [FileAsset<'static>; 1] = [FileAsset {
+            path: "music/default.mid",
+            bytes: DEFAULT_MID,
+        }];
+        const ASSETS: Assets<'static> = Assets {
+            manifest: NO_MENU_MANIFEST,
+            styles: &STYLES,
+            files: &FILES,
+        };
+
         let slot = Arc::new(Mutex::new(None));
         let mut runner = RunnerAudio::new(Player::start_with(
             CaptureOpener {
                 render: Arc::clone(&slot),
             },
-            loader(),
+            Box::new(|rate| Library::load(&ASSETS, rate)),
             7,
         ));
         let mut opts = settings();
@@ -96,7 +117,7 @@ mod runner_scene_tests {
         runner.set_in_game(false);
         let third = pull(&slot, SECOND / 2);
 
-        let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets"));
+        let lib = Arc::new(Library::load(&ASSETS, RATE).expect("custom assets"));
         let mut ref_eng = configured_engine(&lib, "default", opts.audio, 7);
         ref_eng.apply(Command::Scene(lib.tag("in-game")));
         let ref_first = render_engine(&mut ref_eng, SECOND / 2);
@@ -115,13 +136,7 @@ mod runner_scene_tests {
             "[[sound]]\nid = \"game_1\"\nkind = \"music\"\ntitle = \"G\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/default.mid\"\n",
             "[[sound]]\nid = \"menu_1\"\nkind = \"music\"\ntitle = \"M\"\ntags = [\"main-menu\"]\nfile = \"music/retro.mid\"\n",
         );
-        const DEFAULT_TOML: &str = include_str!("../../../assets/audio/default/style.toml");
-        const DEFAULT_MID: &[u8] = include_bytes!("../../../assets/audio/music/default.mid");
         const RETRO_MID: &[u8] = include_bytes!("../../../assets/audio/music/retro.mid");
-        const STYLES: [StyleAsset<'static>; 1] = [StyleAsset {
-            id: "default",
-            toml: DEFAULT_TOML,
-        }];
         const FILES: [FileAsset<'static>; 2] = [
             FileAsset {
                 path: "music/default.mid",
