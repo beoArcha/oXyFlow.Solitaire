@@ -33,10 +33,6 @@ impl Talon {
         }
     }
 
-    pub(super) fn len(&self) -> usize {
-        self.stock_len + self.waste_len
-    }
-
     pub(super) fn is_empty(&self) -> bool {
         self.stock_len == 0 && self.waste_len == 0
     }
@@ -84,14 +80,13 @@ impl Talon {
     /// without reordering the rest, so any card left stays reachable and the split between the
     /// stock and the waste says nothing about the future.
     fn feed_set(&self, hash: &mut PositionHash) {
-        let mut set = 0_u64;
-        for &card in &self.stock[..self.stock_len] {
-            set |= 1_u64 << card;
-        }
-        for &card in &self.waste[..self.waste_len] {
-            set |= 1_u64 << card;
-        }
-        hash.feed_bytes(&set.to_le_bytes());
+        let stock = &self.stock[..self.stock_len];
+        let waste = &self.waste[..self.waste_len];
+        let set = stock
+            .iter()
+            .chain(waste)
+            .fold(0, |set, card| set | 1_u64 << card);
+        hash.feed(set);
     }
 }
 
@@ -103,8 +98,6 @@ pub(in crate::solver) struct Position {
     pub(super) hidden: [usize; COLUMNS],
     pub(super) talon: Talon,
     pub(super) found: [u8; SUITS],
-    /// The search steps played to reach this position; an ordering hint only, never part of the key.
-    pub(super) depth: u32,
     slot: [u8; SUITS],
 }
 
@@ -121,7 +114,6 @@ impl Position {
             hidden: [0; COLUMNS],
             talon: Talon::empty(),
             found: [0; SUITS],
-            depth: 0,
             slot: [NONE; SUITS],
         };
         let stock = face::cards_of(piles, PileRef::Stock);

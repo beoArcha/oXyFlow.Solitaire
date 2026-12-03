@@ -18,6 +18,10 @@ pub(super) trait Model: Clone {
     /// One edge of the search; may stand for several engine moves (a stock draw run and a play).
     type Step: Copy;
 
+    /// What every step on the way to a position adds to its [`Model::score`] in the best-first
+    /// search. With 0 the search is greedy; more makes it prefer short lines.
+    const STEP_PENALTY: u32 = 0;
+
     fn is_won(&self) -> bool;
 
     /// The canonical key: equal for positions that differ only by equivalent permutations.

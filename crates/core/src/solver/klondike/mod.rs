@@ -7,6 +7,8 @@
 #[cfg(test)]
 mod exhaustive;
 mod heuristic;
+#[cfg(test)]
+mod naive;
 mod position;
 mod steps;
 #[cfg(test)]
@@ -145,6 +147,8 @@ impl Position {
 impl Model for Position {
     type Step = Step;
 
+    const STEP_PENALTY: u32 = heuristic::PER_STEP_TAKEN;
+
     fn is_won(&self) -> bool {
         Position::is_won(self)
     }
@@ -159,7 +163,6 @@ impl Model for Position {
 
     fn apply(&mut self, step: Step, moves: &mut Vec<Move>) {
         self.play(step, moves);
-        self.depth = self.depth.saturating_add(1);
         self.settle(moves);
     }
 
@@ -168,7 +171,7 @@ impl Model for Position {
     }
 
     fn score(&self) -> u32 {
-        Position::score(self)
+        self.work_left()
     }
 
     fn may_finish(&self) -> bool {

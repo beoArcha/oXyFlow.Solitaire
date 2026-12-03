@@ -1,5 +1,5 @@
-//! Greedy best-first search: the open position with the lowest [`Model::score`] is expanded next,
-//! the newest first among equals. Every generated position stays in memory, so the budget also
+//! Best-first search: the open position with the lowest [`Model::score`], plus
+//! [`Model::STEP_PENALTY`] for every step taken, is expanded next, the newest first among equals. Every generated position stays in memory, so the budget also
 //! bounds the memory.
 
 use super::{Finisher, Model, Outcome, Searched, path_to, solution};
@@ -12,6 +12,7 @@ struct Node<M: Model> {
     state: M,
     parent: usize,
     step: Option<M::Step>,
+    depth: u32,
 }
 
 type Open = BinaryHeap<Reverse<(u32, Reverse<usize>)>>;
@@ -28,6 +29,7 @@ pub(super) fn search<M: Model>(
         state: root.clone(),
         parent: 0,
         step: None,
+        depth: 0,
     }];
     let mut open = Open::new();
     open.push(Reverse((root.score(), Reverse(0))));
@@ -35,7 +37,10 @@ pub(super) fn search<M: Model>(
     let mut steps = Vec::new();
     while let Some(Reverse((_, Reverse(id)))) = open.pop() {
         steps.clear();
-        let Some(parent) = nodes.get(id).map(|node| node.state.clone()) else {
+        let Some((parent, depth)) = nodes
+            .get(id)
+            .map(|node| (node.state.clone(), node.depth + 1))
+        else {
             continue;
         };
         parent.steps(&mut steps);
@@ -62,11 +67,13 @@ pub(super) fn search<M: Model>(
                     };
                 }
             }
-            open.push(Reverse((child.score(), Reverse(nodes.len()))));
+            let priority = child.score() + M::STEP_PENALTY * depth;
+            open.push(Reverse((priority, Reverse(nodes.len()))));
             nodes.push(Node {
                 state: child,
                 parent: id,
                 step: Some(step),
+                depth,
             });
         }
     }
