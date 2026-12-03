@@ -21,9 +21,9 @@ const TRIPEAKS: Variant = Variant::TriPeaks;
 
 /// Deals the solver wins, with the positions that win them.
 const WINNABLE: [(Variant, u64, u64); 22] = [
-    (KLONDIKE_1, 71, 17576),
-    (KLONDIKE_1, 111, 5750),
-    (KLONDIKE_3, 156, 490),
+    (KLONDIKE_1, 71, 42),
+    (KLONDIKE_1, 111, 63),
+    (KLONDIKE_3, 156, 45),
     (SPIDER_1, 160, 160),
     (SPIDER_2, 286, 3579),
     (SPIDER_4, 45, 12756),

@@ -114,15 +114,24 @@ impl Position {
     /// stock moves each needs. Drawing without playing is never a step of its own: it can always
     /// be postponed until the play it prepares.
     fn talon_plays(&self, out: &mut Vec<Step>) {
+        let waste_mask = |talon: &super::position::Talon| -> u32 {
+            u32::try_from(talon.in_order().1)
+                .ok()
+                .and_then(|len| 1_u32.checked_shl(len))
+                .unwrap_or(0)
+        };
+        let mut seen = waste_mask(&self.talon);
         let mut talon = self.talon.clone();
         for draws in 1..=MAX_DRAWS {
             if talon.is_empty() {
                 return;
             }
             talon.draw(self.draw);
-            if talon.same(&self.talon) {
+            let bit = waste_mask(&talon);
+            if seen & bit != 0 {
                 return;
             }
+            seen |= bit;
             if let Some(card) = talon.waste_top() {
                 self.placements(card, draws, out);
             }
