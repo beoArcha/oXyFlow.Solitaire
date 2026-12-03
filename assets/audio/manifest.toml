@@ -9,6 +9,14 @@ file = "music/default.mid"
 sha512 = "da170d5900659dfa46af50406e815d89fe9116322b4f152f77d34c023abfa033ed5c67f0e9b0e643f17f008caaab2135777a67607f838f631dd374b91a95cd1e"
 
 [[sound]]
+id = "jazz_1"
+kind = "music"
+title = "Blue Tableau"
+tags = ["in-game", "jazz"]
+file = "music/jazz_1.mid"
+sha512 = "edd057f1c20bfb042e2fcc5246915446853018a208ed8d43b9946b77bbda82c9e84b3891792aa0cebfd9ba49edd87e55a71376bea4b0d7ec036c0252e85356c9"
+
+[[sound]]
 id = "retro"
 kind = "music"
 title = "Retro loop"
