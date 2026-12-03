@@ -651,8 +651,8 @@ mock-ups, the row states and the place of every setting is in `docs/tech/setting
 Order of work:
 
 1. Done: O-143, O-145, O-146, O-147, O-149 and O-151. The cards that share `screens/settings/**` run one at a time.
-2. O-150, then O-117, O-119 and P6-10, one after another: they share the quick options window.
-3. P7-44, then O-144 and P7-21.
+2. O-117, O-119 and P6-10, one after another: they share the quick options window.
+3. Done: P7-44 and O-150. Next: O-144 and P7-21.
 
 Sound and the general settings are in this phase; O-148 (layout faults) and O-152 (two windows) are in phase 8 (owner,
 2026-12-02).
@@ -788,10 +788,9 @@ P7-34.
 Order of work, at most three cards at once:
 
 1. Done: P7-14 to P7-18 and P7-20.
-2. Done: P7-35 to P7-43, P7-45 and P7-52.
-3. Next: P7-44, and the pilots P7-25 and P7-47. **Stop: the owner listens.**
-4. O-144, and the other seven pieces, alongside P7-21 and then P7-19 (they share app files).
-5. P7-23 → P7-24, and P7-51 after all nine pieces.
+2. Done: P7-35 to P7-45, P7-52 and all nine pieces.
+3. Next: P7-21 → P7-23 → P7-24 (they share the celebration registry).
+4. P7-51 → P7-19 (both change `manifest.toml`); P7-19 after P7-21 (they share app files). O-144 at any point after P7-21.
 
 ### P7-14 — Audio channels: master plus music, game, win and menu effects
 
@@ -1197,7 +1196,7 @@ other seven start.
 - **Owner:** Small
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** all nine pieces
-- **Files:** `assets/audio/music/default.mst`, `assets/audio/music/default.mid`, `assets/audio/music/retro.mst`, `assets/audio/music/retro.mid`, `assets/audio/win/fireworks_1.mst`, `assets/audio/win/fireworks_1.mid`, `assets/audio/manifest.toml`, `crates/mst/src/rules.rs`, `src/audio/**`, `docs/tech/architecture.md`, `docs/tech/sound.md`
+- **Files:** `assets/audio/music/default.mst`, `assets/audio/music/default.mid`, `assets/audio/music/retro.mst`, `assets/audio/music/retro.mid`, `assets/audio/win/fireworks_1.mst`, `assets/audio/win/fireworks_1.mid`, `assets/audio/manifest.toml`, `assets/audio/README.md`, `build.rs`, `src/audio/**`, `crates/audio/src/library.rs` (the doc example), `xtask/src/mst/**`, `xtask/src/affected.rs`, `docs/tech/architecture.md`, `docs/tech/mst.md`, `docs/tech/sound.md`, `docs/tech/workflow.md`
 - **Scope:** the old loops and the placeholder go, and the build fails when a music genre has no in-game piece.
 - **Acceptance:** the `LEGACY` list and the placeholder fallback no longer exist; all checks pass.
 
