@@ -1,0 +1,7 @@
+mst 1
+title "Menu toggle"
+kind effect
+tags interface notice
+tempo 240
+parts tick
+tick B4:32@88 B4:32@88

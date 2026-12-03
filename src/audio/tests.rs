@@ -9,6 +9,7 @@ use oxysol_tui::{AudioSettings, SoundCue, StyleInfo};
 use super::*;
 
 mod genres;
+mod menu;
 mod pinned;
 mod scene;
 mod status;
@@ -107,7 +108,7 @@ fn every_embedded_style_loads_at_the_output_rate() {
 
 #[test]
 fn every_sound_cue_resolves_in_every_style() {
-    let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
+    let lib = Arc::new(step::load_library(RATE).expect("embedded assets load"));
     let mut all_cues = vec![
         SoundCue::CardPick,
         SoundCue::CardPlace,
@@ -118,7 +119,12 @@ fn every_sound_cue_resolves_in_every_style() {
         SoundCue::Hint,
         SoundCue::MenuMove,
         SoundCue::MenuSelect,
+        SoundCue::MenuOpen,
+        SoundCue::MenuBack,
+        SoundCue::MenuToggle,
+        SoundCue::MenuUnavailable,
     ];
+    all_cues.extend(AudioChannel::ALL.map(SoundCue::MenuStep));
     for id in CelebrationId::ALL {
         all_cues.push(SoundCue::Celebration(id));
     }

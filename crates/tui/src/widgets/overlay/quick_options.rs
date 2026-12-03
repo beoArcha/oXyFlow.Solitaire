@@ -41,6 +41,7 @@ pub struct QuickOptions {
     pub music: ChannelSettings,
     pub audio_available: bool,
     pub focus: usize,
+    pub(super) refused: bool,
     pub(super) sound_rows: [SoundRow; 2],
 }
 
@@ -53,6 +54,7 @@ impl QuickOptions {
             music: settings.audio.music.clamped(),
             audio_available,
             focus: if audio_available { SOUND } else { AID_START },
+            refused: false,
             sound_rows: Default::default(),
         }
     }
@@ -74,7 +76,10 @@ impl QuickOptions {
 
     fn press(&mut self) -> Option<Effect> {
         match self.focus {
-            SOUND | MUSIC => None,
+            SOUND | MUSIC => {
+                self.refused = !self.audio_available;
+                None
+            }
             CLOSE => Some(Effect::None),
             index => {
                 self.switch(index);
@@ -85,7 +90,8 @@ impl QuickOptions {
 
     fn sideways(&mut self) {
         match self.focus {
-            SOUND | MUSIC | CLOSE => {}
+            SOUND | MUSIC => self.refused = !self.audio_available,
+            CLOSE => {}
             index => self.switch(index),
         }
     }

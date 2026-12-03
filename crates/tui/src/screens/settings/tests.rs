@@ -6,6 +6,7 @@ mod card_face;
 mod card_size;
 mod clear_history;
 mod console_font;
+mod cues;
 mod custom_theme;
 mod dependent_rows;
 mod dependent_rows_fit;

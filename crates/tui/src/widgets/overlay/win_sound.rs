@@ -32,6 +32,7 @@ pub struct WinState {
     pub can_mute_now: bool,
     pub muted_now: bool,
     pub stop_sound: bool,
+    pub refused: bool,
     pub sound_row: SoundRow,
 }
 
@@ -49,6 +50,7 @@ impl Default for WinState {
             can_mute_now: false,
             muted_now: false,
             stop_sound: false,
+            refused: false,
             sound_row: SoundRow::default(),
         }
     }
@@ -83,6 +85,7 @@ impl WinState {
             can_mute_now,
             muted_now: false,
             stop_sound: false,
+            refused: false,
             sound_row: SoundRow::default(),
         }
     }
@@ -184,11 +187,13 @@ impl WinState {
     }
 
     pub fn mute_now(&mut self, focus: &mut usize) {
-        if self.can_mute_now() {
-            self.muted_now = true;
-            self.stop_sound = true;
-            self.repair_focus(focus);
+        if !self.can_mute_now() {
+            self.refused = true;
+            return;
         }
+        self.muted_now = true;
+        self.stop_sound = true;
+        self.repair_focus(focus);
     }
 
     pub fn apply_win_channel(&mut self, focus: &mut usize, next: ChannelSettings) {
@@ -202,6 +207,7 @@ impl WinState {
 
     pub fn toggle_always(&mut self, focus: &mut usize) {
         if !self.sound_controls_active() {
+            self.refused = true;
             return;
         }
         let next = ChannelSettings {
@@ -212,8 +218,10 @@ impl WinState {
     }
 
     pub fn step_volume(&mut self, forward: bool) {
-        if self.sound_controls_active() {
-            self.win_channel = sound_row::step_value(self.win_channel, forward);
+        if !self.sound_controls_active() {
+            self.refused = true;
+            return;
         }
+        self.win_channel = sound_row::step_value(self.win_channel, forward);
     }
 }

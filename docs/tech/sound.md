@@ -1,8 +1,8 @@
 # Sound and music design
 
 Status: the crates, the `.mst` tools, the role kits, the device output and the sound settings are implemented (P7-35 to
-P7-45, P7-52), the win screen plays the celebration (P7-21), and the old loops and the placeholder are gone (P7-51); their
-contracts are in `mst.md` and `architecture.md`. Still open: five more menu cues in P7-19, the celebration visuals in P7-23
+P7-45, P7-52), the win screen plays the celebration (P7-21), the menus have seven cues (O-151, P7-19), and the old loops and the placeholder are gone (P7-51); their
+contracts are in `mst.md` and `architecture.md`. Still open: the celebration visuals in P7-23
 and P7-24, and the samples O-144.
 Review of 2026-12-02 (Opus, very high effort), decision T-55. The cards are in `docs/task_list/phase-7.md`, section "Sound".
 

@@ -1,0 +1,7 @@
+mst 1
+title "Menu back"
+kind effect
+tags interface notice
+tempo 240
+parts tick
+tick G5:16@80 C5:16@80

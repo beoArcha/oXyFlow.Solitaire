@@ -1,0 +1,7 @@
+mst 1
+title "Menu unavailable"
+kind effect
+tags interface notice
+tempo 240
+parts tick
+tick G3:16@64

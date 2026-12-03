@@ -18,8 +18,13 @@ const ROW_BANNER_YES: usize = usize::MAX - 1;
 const ROW_BANNER_NOT_NOW: usize = usize::MAX - 2;
 
 impl MainMenu {
-    /// The view open on the menu and the row focused in it, for the menu sounds: opening or closing
-    /// a view is an activation, moving between rows of one view is a move.
+    /// Whether the last input chose an option of the seed screen that cannot open now.
+    pub(crate) fn refused(&self) -> bool {
+        matches!(&self.stage, Stage::Seed(screen) if screen.refused())
+    }
+
+    /// The view open on the menu and the row focused in it, for the menu sounds. A view has a
+    /// greater number than the view it opens from.
     pub(crate) fn focus_place(&self, favourites: &[Variant]) -> (usize, usize) {
         if self.picker.is_open() {
             return (VIEW_LANGUAGE, self.picker.focus_index());

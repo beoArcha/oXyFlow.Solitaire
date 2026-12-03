@@ -1,0 +1,7 @@
+mst 1
+title "Menu open"
+kind effect
+tags interface notice
+tempo 240
+parts tick
+tick C5:16@80 G5:16@80

@@ -468,6 +468,16 @@ pub(crate) fn focus_index(modal: &Modal) -> usize {
     }
 }
 
+/// Whether the last input in `modal` hit an inert row or a disabled button; reading it forgets it.
+pub(crate) fn take_refused(modal: &mut Modal) -> bool {
+    match modal {
+        Modal::Quick(state) => std::mem::take(&mut state.refused),
+        Modal::Moves(state) => std::mem::take(&mut state.refused),
+        Modal::Win { win, .. } => std::mem::take(&mut win.refused),
+        _ => false,
+    }
+}
+
 /// Outer frame rectangle of `modal` in `area` using the exact layout functions drawing uses.
 #[cfg(feature = "dev")]
 pub(crate) fn rect_for(

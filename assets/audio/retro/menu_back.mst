@@ -1,0 +1,7 @@
+mst 1
+title "Menu back"
+kind effect
+tags interface notice
+tempo 240
+parts blip
+blip D5:32@72 B4:32@72 G4:32@72

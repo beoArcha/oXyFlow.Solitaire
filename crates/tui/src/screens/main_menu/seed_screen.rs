@@ -136,6 +136,11 @@ impl SeedScreen {
         matches!(&self.page, Page::Typing(field) if field.captures_text())
     }
 
+    /// Whether the last input chose an option that cannot open now; the notice says why.
+    pub(super) fn refused(&self) -> bool {
+        self.notice.is_some()
+    }
+
     /// The page shown, as its position among the four pages.
     pub(super) fn page_view(&self) -> usize {
         match &self.page {
@@ -297,7 +302,8 @@ impl SeedScreen {
                 let entries = seed_levels::entries(self.variant, self.lookup);
                 self.show(Page::Levels(entries));
             }
-            Some(Choice::Levels) | None => {}
+            Some(Choice::Levels) => self.notice = Some(LEVELS_STANDARD_KEY),
+            None => {}
         }
         Outcome::Stay
     }

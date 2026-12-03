@@ -71,6 +71,7 @@ pub struct StatsScreen {
     show_modes: bool,
     list: ListState,
     load_failed: bool,
+    refused: bool,
     notice: Option<Notice>,
     run: Option<Run>,
     stop: Stop,
@@ -136,6 +137,16 @@ impl StatsScreen {
         self.records.get(self.list.selected())
     }
 
+    /// Whether the last input asked for something that cannot be done now; reading it forgets it.
+    pub(crate) fn take_refused(&mut self) -> bool {
+        std::mem::take(&mut self.refused)
+    }
+
+    fn refuse(&mut self) -> Effect {
+        self.refused = true;
+        Effect::None
+    }
+
     /// The focused element: the history list (section 0) by its selected row, or one button
     /// (section 1) by its position in the button row.
     pub(crate) fn focus_place(&self) -> (usize, usize) {
@@ -186,19 +197,23 @@ impl StatsScreen {
         }
     }
 
-    fn replay(&self) -> Effect {
-        self.selected()
-            .map_or(Effect::None, |record| Effect::Replay {
-                variant: record.variant,
-                seed: record.seed,
-                options: record.options,
-                undo_allowed: record.undo_allowed,
-            })
+    fn replay(&mut self) -> Effect {
+        let Some(record) = self.selected() else {
+            return self.refuse();
+        };
+        Effect::Replay {
+            variant: record.variant,
+            seed: record.seed,
+            options: record.options,
+            undo_allowed: record.undo_allowed,
+        }
     }
 
-    fn copy(&self) -> Effect {
-        self.selected()
-            .map_or(Effect::None, |record| Effect::CopySeed(record.seed))
+    fn copy(&mut self) -> Effect {
+        match self.selected() {
+            Some(record) => Effect::CopySeed(record.seed),
+            None => self.refuse(),
+        }
     }
 
     /// The buttons in the order Tab visits them: the game buttons only when a game can be acted on.
