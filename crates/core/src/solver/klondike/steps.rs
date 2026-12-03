@@ -28,6 +28,9 @@ pub(in crate::solver) enum Step {
 /// More stock moves than a full pass through the talon can need.
 const MAX_DRAWS: u8 = 64;
 
+/// More steps than most positions have, so that the list of them seldom grows.
+const ROOM_FOR_STEPS: usize = 32;
+
 fn index(value: usize) -> u8 {
     u8::try_from(value).unwrap_or(u8::MAX)
 }
@@ -130,13 +133,14 @@ impl Position {
     /// column to an empty column only swaps two columns, and a safe card never has to come back
     /// from its foundation (T-29).
     pub(super) fn ordered(&self, out: &mut Vec<Step>) {
-        let mut all = Vec::new();
+        let mut all = Vec::with_capacity(ROOM_FOR_STEPS);
         self.direct(&mut all);
         self.talon_plays(&mut all);
-        let mut scored: Vec<(u32, Step)> = all
-            .into_iter()
-            .filter_map(|step| self.score_step(step).map(|score| (score, step)))
-            .collect();
+        let mut scored: Vec<(u32, Step)> = Vec::with_capacity(all.len());
+        scored.extend(
+            all.into_iter()
+                .filter_map(|step| self.score_step(step).map(|score| (score, step))),
+        );
         scored.sort_by_key(|&(score, _)| Reverse(score));
         out.extend(scored.into_iter().map(|(_, step)| step));
     }

@@ -12,7 +12,7 @@ pub(super) const DECK: u8 = 52;
 /// The draw count of a draw-1 talon.
 pub(super) const DRAW_ONE: usize = 1;
 const COLUMN_CAPACITY: usize = 20;
-const TALON_CAPACITY: usize = 24;
+pub(super) const TALON_CAPACITY: usize = 24;
 
 /// The stock (top last) and the waste (top last).
 #[derive(Clone)]
@@ -62,6 +62,26 @@ impl Talon {
             self.waste[self.waste_len] = self.stock[self.stock_len];
             self.waste_len += 1;
         }
+    }
+
+    /// The cards in the order they are drawn from the start of a pass, and how many of them are in
+    /// the waste. Plays take cards out of this order and never change it.
+    pub(super) fn in_order(&self) -> (impl Iterator<Item = Face> + '_, usize) {
+        let waste = self.waste[..self.waste_len].iter();
+        let stock = self.stock[..self.stock_len].iter().rev();
+        (waste.chain(stock).copied(), self.waste_len)
+    }
+
+    /// The talon whose [`Talon::in_order`] is `cards` with the first `drawn` of them in the waste.
+    pub(super) fn from_order(cards: &[Face], drawn: usize) -> Option<Self> {
+        let (waste, stock) = cards.split_at_checked(drawn)?;
+        let mut talon = Self::empty();
+        talon.waste.get_mut(..drawn)?.copy_from_slice(waste);
+        talon.waste_len = drawn;
+        talon.stock.get_mut(..stock.len())?.copy_from_slice(stock);
+        talon.stock[..stock.len()].reverse();
+        talon.stock_len = stock.len();
+        Some(talon)
     }
 
     pub(super) fn same(&self, other: &Self) -> bool {
@@ -222,6 +242,16 @@ impl Position {
         }
         self.len[from] = start;
         self.flip(from);
+    }
+
+    /// Whether every pile holds the same cards as in `other`, column by column.
+    pub(super) fn same(&self, other: &Self) -> bool {
+        self.draw == other.draw
+            && self.found == other.found
+            && self.hidden == other.hidden
+            && self.len == other.len
+            && (0..COLUMNS).all(|i| self.cols[i][..self.len[i]] == other.cols[i][..other.len[i]])
+            && self.talon.same(&other.talon)
     }
 
     pub(super) fn is_won(&self) -> bool {

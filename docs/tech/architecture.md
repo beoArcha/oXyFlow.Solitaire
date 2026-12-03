@@ -32,7 +32,7 @@ crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/error
 crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ golf/ tripeaks/
                          (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ adds setup.rs)
-crates/core/src/solver/  mod.rs (API) face.rs hash.rs search/ (depth-first, best-first) klondike/ spider/
+crates/core/src/solver/  mod.rs (API) face.rs hash.rs packed.rs search/ (depth-first, best-first) klondike/ spider/
                          freecell/ pyramid/ yukon/ golf/ tripeaks/ (each: mod.rs position.rs steps.rs tests.rs) tests/
 crates/core/tests/       playout.rs (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)
@@ -217,9 +217,12 @@ Rules of the `Game` contract:
   win could need); otherwise `Unknown`. The solver sees the whole deal (face-down cards and stock
   order), so "winnable" means thoroughly solvable. Each game has a compact model of its rules built
   from `piles()`; the search never calls the engine except for the replay and for `forced_finish`,
-  which ends the search early when a model predicts a certain win. Klondike, Spider and Pyramid use a
-  depth-first search (and the Yukon family), FreeCell a greedy best-first search; every search keeps a visited set of
-  128-bit canonical keys (column and cell order ignored). Spider with 2 and 4 suits mostly answers
+  which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid,
+  Golf, TriPeaks and the Yukon family use a depth-first search, Klondike and FreeCell a best-first search; every search
+  keeps a visited set of 128-bit canonical keys (column and cell order ignored). The best-first search keeps every
+  generated position through a `Store`: FreeCell whole, Klondike packed into one `u128` relative to the root
+  (`solver/packed.rs` writes and checks the fields, `solver/klondike/layout.rs` lists them). A Klondike root that does not
+  fit the layout is searched with whole positions, and a packed position whose check fails ends the search as `Unknown`. Spider with 2 and 4 suits mostly answers
   `Unknown`. `SolveBudget::default_for` is tuned to about half a second per deal in a release build.
 - Serialized names are snake_case: `{"klondike":"three"}`, `"free_cell"`, `{"pyramid":"classic"}`,
   `{"yukon":"classic"}`, `{"yukon":"russian"}`, `{"yukon":"alaska"}`, `{"yukon":"moosehide"}`, `{"yukon":"australian"}`, `"golf"`, `"tri_peaks"`.

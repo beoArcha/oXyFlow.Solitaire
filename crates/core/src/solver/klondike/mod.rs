@@ -7,6 +7,7 @@
 #[cfg(test)]
 mod exhaustive;
 mod heuristic;
+mod layout;
 #[cfg(test)]
 mod naive;
 mod position;
@@ -19,7 +20,8 @@ pub(in crate::solver) use position::Position;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, rank, suit};
-use crate::solver::search::Model;
+use crate::solver::search::{Finisher, Model, Searched, run_stored};
+use layout::Layout;
 use position::{COLUMNS, DRAW_ONE, SUITS};
 use steps::{Dest, Step};
 
@@ -37,6 +39,10 @@ fn transfer(from: PileRef, to: PileRef, count: usize) -> Move {
         to,
         count: u8::try_from(count).unwrap_or(u8::MAX),
     }
+}
+
+pub(in crate::solver) fn search(start: &Position, budget: u64, finish: Finisher) -> Searched {
+    run_stored(start, Layout::of, budget, finish)
 }
 
 impl Position {
