@@ -3,7 +3,7 @@ use super::*;
 use crate::game::{DrawCount, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::DEFAULT_KLONDIKE_NODES;
-use crate::solver::search::{Outcome, Strategy, run};
+use crate::solver::search::Outcome;
 use crate::solver::tests::{check_steps, no_finish, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
 
@@ -67,7 +67,7 @@ fn blocked_spades() -> Vec<PileSnapshot> {
 fn a_position_with_no_move_that_helps_is_exhausted() {
     for draw in [DrawCount::One, DrawCount::Three] {
         let position = Position::from_piles(draw, &blocked_spades()).unwrap();
-        let searched = run(Strategy::BestFirst, &position, 1_000, &no_finish);
+        let searched = search(&position, 1_000, &no_finish);
         assert!(matches!(searched.outcome, Outcome::Exhausted), "{draw:?}");
     }
 }
@@ -79,12 +79,7 @@ fn a_free_column_turns_the_blocked_position_into_a_win() {
     piles.push(pile(PileRef::Stock, "3S 4S 5S 6S 7S 8S", ""));
     piles.retain(|snapshot| snapshot.pile != PileRef::Stock || snapshot.cards.len() == 6);
     let position = Position::from_piles(DrawCount::One, &piles).unwrap();
-    let searched = run(
-        Strategy::BestFirst,
-        &position,
-        DEFAULT_KLONDIKE_NODES,
-        &no_finish,
-    );
+    let searched = search(&position, DEFAULT_KLONDIKE_NODES, &no_finish);
     assert!(matches!(searched.outcome, Outcome::Won(_)));
 }
 

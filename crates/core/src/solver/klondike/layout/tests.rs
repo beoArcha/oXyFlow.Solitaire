@@ -2,6 +2,7 @@ use super::*;
 use crate::game::{DrawCount, Variant, deal};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
+use crate::solver::klondike;
 use crate::solver::search::{Model, Outcome, Searched, run_stored};
 use crate::solver::tests::{no_finish, pile, run_of, walk};
 use std::cell::Cell;
@@ -191,7 +192,7 @@ fn a_damaged_payload_with_a_right_check_is_refused_or_read_without_a_panic() {
 }
 
 fn search(position: &Position) -> Searched {
-    super::super::search(position, BUDGET, &no_finish)
+    klondike::search(position, BUDGET, &no_finish)
 }
 
 #[test]
