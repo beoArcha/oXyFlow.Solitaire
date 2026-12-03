@@ -193,9 +193,7 @@ fn a_draw_one_key_takes_the_talon_as_a_set_and_a_draw_three_key_as_an_order() {
 
 #[test]
 fn draw_three_talon_plays_offer_no_step_twice() {
-    let talon_cards = [
-        "QC", "10D", "8C", "6D", "4C", "2D", "QS", "10H", "8S", "KS",
-    ];
+    let talon_cards = ["QC", "10D", "8C", "6D", "4C", "2D", "QS", "10H", "8S", "KS"];
     for (waste_len, expected_steps) in [(3_usize, 4), (1, 7), (2, 7)] {
         let waste = talon_cards[..waste_len].join(" ");
         let stock: Vec<&str> = talon_cards[waste_len..].iter().copied().rev().collect();
@@ -255,13 +253,8 @@ fn depth_first_pass_shares_budget_with_best_first() {
     };
     assert!(won.nodes > dfs_cap);
 
-    let short = run_depth_first_then_stored(
-        &position,
-        dfs_cap,
-        Layout::of,
-        won.nodes - 1,
-        &no_finish,
-    );
+    let short =
+        run_depth_first_then_stored(&position, dfs_cap, Layout::of, won.nodes - 1, &no_finish);
     assert!(matches!(short.outcome, Outcome::OutOfBudget));
     assert_eq!(short.nodes, won.nodes - 1);
 
