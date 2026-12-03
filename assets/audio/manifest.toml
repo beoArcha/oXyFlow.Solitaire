@@ -25,6 +25,14 @@ file = "music/retro.mid"
 sha512 = "68facd1e41b6894ae1c85d90707ab35396fa67ef2c12876b0bed768ec57aa05154ce018ed596cba9f37773b9265289cc99fa79391c17529c3c6dd92a91776721"
 
 [[sound]]
+id = "drum_roll_1"
+kind = "win"
+title = "Full Table"
+tags = ["drums"]
+file = "win/drum_roll_1.mid"
+sha512 = "b14292014620f255ea7175333ec50c3508496f509931b86b039328c42f6af31a74230ba4d160ef2c69447758834473e511c7ca82fe452013c9622a9153f262c1"
+
+[[sound]]
 id = "fireworks_1"
 kind = "win"
 title = "Fireworks 1"

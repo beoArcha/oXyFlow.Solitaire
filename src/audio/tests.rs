@@ -180,7 +180,7 @@ fn celebration_plays_on_win_channel_with_selected_style_fallback_and_soft_shape(
     let fallback_id = cue_sound_id(SoundCue::Celebration(CelebrationId::Trumpets2), |name| {
         lib.sound(name).is_some()
     });
-    assert_eq!(def_id, "fireworks_1");
+    assert_eq!(def_id, "drum_roll_1");
     assert_eq!(fallback_id, "fireworks_1");
 
     let mut def_eng = configured_engine(&lib, "default", opts, 1);
@@ -188,15 +188,18 @@ fn celebration_plays_on_win_channel_with_selected_style_fallback_and_soft_shape(
     let default_out = render_engine(&mut def_eng, 4 * SECOND);
 
     let mut ret_eng = configured_engine(&lib, "retro", opts, 1);
-    ret_eng.apply(Command::Play(lib.sound(fallback_id).unwrap()));
+    ret_eng.apply(Command::Play(lib.sound(def_id).unwrap()));
     let retro_out = render_engine(&mut ret_eng, 4 * SECOND);
 
     assert!(peak(&default_out) > 0.01 && peak(&retro_out) > 0.01 && default_out != retro_out);
 
+    let mut fallback_eng = configured_engine(&lib, "default", opts, 1);
+    fallback_eng.apply(Command::Play(lib.sound(fallback_id).unwrap()));
+    let fallback_out = render_engine(&mut fallback_eng, 4 * SECOND);
     let half = SECOND / 2;
-    let start_rms = rms(&default_out[..half]);
-    let mid_rms = rms(&default_out[SECOND..2 * SECOND]);
-    let end_rms = rms(&default_out[3 * SECOND..3 * SECOND + half]);
+    let start_rms = rms(&fallback_out[..half]);
+    let mid_rms = rms(&fallback_out[SECOND..2 * SECOND]);
+    let end_rms = rms(&fallback_out[3 * SECOND..3 * SECOND + half]);
     assert!(start_rms < mid_rms && end_rms < mid_rms);
 
     let mut disabled = opts;

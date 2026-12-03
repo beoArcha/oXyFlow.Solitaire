@@ -397,11 +397,11 @@ mod device_tests {
             lib_44k.mix(&to_runner_settings(&chosen)),
         ));
         ref_win.apply(Command::Play(
-            lib_44k.sound("fireworks_1").expect("fireworks_1 resolves"),
+            lib_44k.sound("drum_roll_1").expect("drum_roll_1 resolves"),
         ));
-        let blocks_44k = active_blocks(|out| ref_win.fill(out), 400);
+        let blocks_44k = active_blocks(|out| ref_win.fill(out), 1_300);
         audio.play(SoundCue::Celebration(CelebrationId::DrumRoll1));
-        let blocks_88k = active_blocks(|out| second.fill(out), 800);
+        let blocks_88k = active_blocks(|out| second.fill(out), 2_600);
         assert!(blocks_44k > 0 && (blocks_44k * 2 - 2..=blocks_44k * 2 + 2).contains(&blocks_88k));
 
         let mut cue_opts = opts;
