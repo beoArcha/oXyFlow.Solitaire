@@ -4,6 +4,8 @@
 //! reports why in [`AudioStatus`].
 
 pub mod assets;
+#[cfg(test)]
+mod genre_pieces;
 
 use std::collections::BTreeMap;
 #[cfg(feature = "audio")]
@@ -26,8 +28,6 @@ pub use assets::style_list;
 
 #[cfg(feature = "audio")]
 const DEFAULT_STYLE: &str = "default";
-#[cfg(any(feature = "audio", test))]
-const WIN_PLACEHOLDER_ID: &str = "fireworks_1";
 #[cfg(any(feature = "audio", test))]
 const SCENE_IN_GAME: &str = "in-game";
 #[cfg(any(feature = "audio", test))]
@@ -174,7 +174,7 @@ pub(crate) const fn channel_tag(channel: AudioChannel) -> &'static str {
 }
 
 #[cfg(any(feature = "audio", test))]
-pub(crate) fn cue_sound_id(cue: SoundCue, has_sound: impl FnOnce(&str) -> bool) -> &'static str {
+pub(crate) const fn cue_sound_id(cue: SoundCue) -> &'static str {
     match cue {
         SoundCue::CardPick => "card_pick",
         SoundCue::CardPlace => "card_place",
@@ -185,14 +185,7 @@ pub(crate) fn cue_sound_id(cue: SoundCue, has_sound: impl FnOnce(&str) -> bool) 
         SoundCue::Hint => "hint",
         SoundCue::MenuMove => "menu_move",
         SoundCue::MenuSelect => "menu_select",
-        SoundCue::Celebration(id) => {
-            let candidate = id.id();
-            if has_sound(candidate) {
-                candidate
-            } else {
-                WIN_PLACEHOLDER_ID
-            }
-        }
+        SoundCue::Celebration(id) => id.id(),
     }
 }
 
@@ -248,12 +241,7 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
     }
 
     fn play(&mut self, cue: SoundCue) {
-        let id = cue_sound_id(cue, |name| {
-            self.player
-                .library()
-                .is_some_and(|lib| lib.sound(name).is_some())
-        });
-        self.player.play(id);
+        self.player.play(cue_sound_id(cue));
     }
 
     fn stop(&mut self, channel: AudioChannel) {

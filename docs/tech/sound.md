@@ -1,8 +1,8 @@
 # Sound and music design
 
 Status: the crates, the `.mst` tools, the role kits, the device output and the sound settings are implemented (P7-35 to
-P7-45, P7-52); their contracts are in `mst.md` and `architecture.md`. Still open: P7-51, which removes
-the two old loops and the placeholder; five more menu cues in P7-19, the win screen P7-21, P7-23 and P7-24, and the samples O-144.
+P7-45, P7-52) and the old loops and the placeholder are gone (P7-51); their contracts are in `mst.md` and
+`architecture.md`. Still open: five more menu cues in P7-19, the win screen P7-21, P7-23 and P7-24, and the samples O-144.
 Review of 2026-12-02 (Opus, very high effort), decision T-55. The cards are in `docs/task_list/phase-7.md`, section "Sound".
 
 In short: three crates (`oxysol-music`, `oxysol-mst`, `oxysol-audio`), scores as `.mst` text with parts named by role, a
@@ -31,7 +31,7 @@ The paths and line numbers are those of that day; many of these files no longer 
 | 11 | Low | `xtask/src/midi/parse.rs:389`, `write.rs:20` | Tempo 1–3 overflows 24 bits; `tempo 3` becomes about 18.6 bpm. **Fixed by P7-38.** | Read and calculated |
 | 12 | Low | `xtask/src/midi/tests.rs` | Orphaned `.mid` files are not found. **Fixed by P7-40.** | Read |
 | 13 | Low | `assets/audio/README.md:137,146,164-166` | Still documents `[music]` in `style.toml`, which is now silently ignored. **Fixed by P7-41.** | Read |
-| 14 | Low | `build.rs:36,156-266`, `celebration.rs:81-91,150-193` | The genre list, catalog validation and win file names each exist twice. **Fixed by P7-43** in `build.rs`; the genre names are still both in the tag rules of `oxysol-mst` and in the TUI. | Read |
+| 14 | Low | `build.rs:36,156-266`, `celebration.rs:81-91,150-193` | The genre list, catalog validation and win file names each exist twice. **Fixed by P7-43** in `build.rs`; the genre names are still both in the tag rules of `oxysol-mst` and in the TUI, and since P7-51 in the genre check of `build.rs`, which can link neither; a test keeps that list equal to the one in the TUI. | Read |
 | 15 | Low | `src/audio/synth.rs:28,58,124` | Looping is used only by tests. **Fixed by P7-37.** | Read |
 | 16 | Low | P7-21 text, `sound_rows.rs:40-41` | "Win animation" off and "Reduced motion" on are specified to do the same thing. **Fixed by P7-44**, which removed "Win animation". | Read |
 | 17 | Low | `xtask/src/preflight/card.rs:50-62`, `glob.rs` | Preflight reads only the first physical line of `Files:` and does not expand `{a,b}`. | Read |

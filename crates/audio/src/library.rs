@@ -38,7 +38,7 @@ pub struct StyleAsset<'a> {
     pub toml: &'a str,
 }
 
-/// One MIDI file keyed by its manifest `file` path (e.g. `"music/default.mid"`).
+/// One MIDI file keyed by its manifest `file` path (e.g. `"music/calm_1.mid"`).
 #[derive(Debug, Clone, Copy)]
 pub struct FileAsset<'a> {
     pub path: &'a str,

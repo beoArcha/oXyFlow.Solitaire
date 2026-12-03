@@ -23,7 +23,7 @@ R-17, T-19, T-21, T-22, T-23). Gates: `architecture.md`, section "Quality gates"
 | `cargo xtask check` | everything: `mst check` in static gates, all default test targets, `--features oxysol/dev-bridge` build and tests (`oxysol` and `oxysol-tui`), then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
 | `cargo xtask mst fmt [--check]` | formats every `.mst` sheet under `assets/audio/`; `--check` writes nothing, names each unformatted file and fails | authoring |
 | `cargo xtask mst build` | parses and checks every `.mst` sheet, writes sibling `.mid` files and regenerates `assets/audio/manifest.toml` (writes nothing on error; idempotent) | authoring |
-| `cargo xtask mst check` | checks `.mst` formatting, rules (skipping the `LEGACY` sheets that `xtask/src/mst` names), compiled `.mid` bytes, SHA-512 hashes, `assets/audio/manifest.toml` and orphans without writing | static gate of every `check` mode |
+| `cargo xtask mst check` | checks `.mst` formatting, rules, compiled `.mid` bytes, SHA-512 hashes, `assets/audio/manifest.toml` and orphans without writing | static gate of every `check` mode |
 | `cargo xtask mst render <file.mst> [--style <id>]` | renders the sheet in every style (or `--style <id>`) to 16-bit 44100 Hz mono WAV under `target/audio/` and prints per-file and per-section metrics | authoring |
 | `cargo xtask affected --base origin/main` | prints the affected packages (`*` means all) | used by `check --pr` |
 | `cargo xtask report` | prints the last check result as Markdown; paste it into the PR's "Check result" section | run after `check` |
