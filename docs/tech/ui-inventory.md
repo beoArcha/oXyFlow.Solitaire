@@ -364,7 +364,7 @@ Other numeric constants with a visual effect: `widgets/guide/mod.rs` (panel fram
   using `caps.unicode`).
 - Unicode detection (`caps.rs:69-86`): always true on Windows (`caps.rs:70-71`); elsewhere the first
   non-empty of `LC_ALL`, `LC_CTYPE`, `LANG` must contain `utf-8` or `utf8`.
-- Settings row (`screens/settings/options.rs:56,108-114`): cycles Font → Unicode → Ascii.
+- Settings row "Symbols" (`GLYPH_MODES` in `screens/settings/options.rs`): cycles Unicode → ASCII → oXySol font.
 
 ### 4.2 The symbol sets
 
@@ -445,26 +445,36 @@ Logo: Unicode logo uses ▄ ▀ █ (`widgets/logo.rs:11-17`); ASCII logo (`:3-9
 
 ## 6. Configurable today (Settings screen)
 
-Source: `screens/settings/options.rs:29-42` (rows), `settings.rs:33-80` (struct and defaults). A row
-changes with ←/→ or Enter; audio rows are locked when sound is unavailable (`screens/settings.rs:36-38`).
+Source: `screens/settings/tab_fields.rs` (rows of each tab), `locales/en-US/settings.toml` (names), `settings.rs` and
+`audio/options.rs` (defaults). The table has every row of the Sound tab and the older rows of the other tabs; all 49 rows
+are in `FIELDS` (`screens/settings/options.rs`). A row changes with ←/→ or Enter. Rows that need the sound output are locked
+when it is unavailable (`is_unavailable` in `screens/settings/values.rs`), and rows under a switch that is off are
+skipped (`screens/settings/dependencies.rs`).
 
 | Row (`Field`) | Options | Default | Notes | Source | Changed by |
 |---|---|---|---|---|---|
-| Language | en-US, pl-PL | en-US | `options.rs:93-98` | `settings.rs:64` | own setting (language) |
-| Theme | Dark, Light, High Contrast, Monokai, Dracula, Custom (when `theme.toml` valid) | Dark | `assets/themes/*.toml` + optional `theme.toml` | `options.rs`, `settings.rs` | theme |
-| Front style | `international` (only one) | international | `options.rs:52` | `settings.rs:66` | card face |
-| Back style | `default` (only one) | default | `options.rs:54` | `settings.rs:67` | card back |
-| Glyphs | Font, Unicode, Ascii | Unicode | Font renders as Unicode today (`glyphs.rs:85`) | `options.rs:56,108-114`; `settings.rs:68` | glyphs |
-| Colors | Auto, 16, 256, True color | Auto | Auto = detected; Windows detects TrueColor (`caps.rs:41`) | `options.rs:57-62,116-123`; `settings.rs:69` | own setting (color mode) |
-| Sound style | list from the audio folders | default | | `settings.rs:70` | own setting (sound) |
-| Cues | on / off | on | | `settings.rs:71` | own setting (sound) |
-| Music | on / off | off | | `settings.rs:72` | own setting (sound) |
-| Volume | 0–100 in steps of 10 | 70 | `options.rs:63,218-220` | `settings.rs:73` | own setting (sound) |
-| Auto-finish | on / off | on | a forced win plays out | `settings.rs:77` | own setting (gameplay) |
-| Guide panel | on / off | on | beside the board when wide enough | `settings.rs:74` | own setting (guide panel) |
+| Language | nine locales | en-US | tabs Popular and Screen | `i18n/locale.rs` (`offered`); `settings.rs` | own setting (language) |
+| Theme | Dark, Light, High Contrast, Monokai, Dracula, Custom (when `theme.toml` valid) | Dark | tabs Popular and Screen; `assets/themes/*.toml` + optional `theme.toml` | `options.rs`, `settings.rs` | theme |
+| Face style | the folders of `assets/cards/fronts/` (seven) | International | tabs Popular and Cards | `card_style.rs`; `settings.rs` | card face |
+| Back style | Lattice, Ornament (`assets/cards/backs/`) | Lattice | tab Cards | `card_style.rs`; `settings.rs` | card back |
+| Symbols | Unicode, ASCII, oXySol font | Unicode | tab Screen; the font draws as Unicode until it is confirmed (`drawn_glyph_mode`) | `options.rs`; `settings.rs` | glyphs |
+| Color depth | Auto, 16, 256, True color | Auto | tab Screen; Auto = detected; Windows detects TrueColor (`caps.rs:41`) | `options.rs`; `settings.rs` | own setting (color mode) |
+| Sound | on / off and 0–100 in steps of 5, or typed | on, 70 | tabs Popular and Sound; the master of all sound | `audio/options.rs` | own setting (sound) |
+| Timbre | Soft, Retro (the folders of `assets/audio/` with a `style.toml`) | Soft | tab Sound; `sound_style` in the code, Soft is `default` | `settings.rs`; `screens/settings/sound_rows.rs` | own setting (sound) |
+| Music | as Sound | off, 100 | tabs Popular and Sound | `audio/options.rs` | own setting (sound) |
+| Where it plays | Game only, Game and main menu | Game only | tab Sound, under Music | `audio/genres.rs` | own setting (sound) |
+| Jazz, Pop, Electro, Calm | on / off each | all on | tab Sound, under Music; at least one stays on | `audio/genres.rs` | own setting (sound) |
+| Fades on a win | on / off | on | tab Sound, under Music | `audio/options.rs` | own setting (sound) |
+| Game effects, Win effects, Menu effects | as Sound, one row each | on, 100 | tab Sound | `audio/options.rs` | own setting (sound) |
+| Win celebration | Random, Drum roll, Trumpets | Random | tab Sound; needs no sound output | `settings/celebration.rs` | own setting (sound) |
+| Auto-finish | on / off | on | tabs Popular and Gameplay; a forced win plays out | `settings.rs` | own setting (gameplay) |
+| Guide panel | on / off | on | tab Gameplay; beside the board when wide enough | `settings.rs` | own setting (guide panel) |
 
-Saved in `Settings` but not on this screen: `undo_allowed` (default on, `settings.rs:75`),
-`winnable_only` (default off, `settings.rs:76`), and `folded_families` (default empty — every
+Quick options (`o` on the board) has Sound, Music, Aura scope, Target marks, Guide panel, Possible moves panel, Auto-finish
+and Quick move. A change there works at once and is saved for all games (`widgets/overlay/quick_options.rs`).
+
+`reduced_motion` (default off) is saved but has no row until P7-21. Saved in `Settings` but not on this screen:
+`undo_allowed` (default on), `winnable_only` (default off), and `folded_families` (default empty — every
 family open, `settings.rs`); they are offered in the game selection, where group headings carry
 `[-]` (open) or `[+]` (folded, with game count) in both Unicode and ASCII modes, and the list
 scrolls by mouse wheel (3 rows), `PageUp`/`PageDown`, `Home`/`End`, and the shared vertical
@@ -472,9 +482,9 @@ scroll bar (`widgets/scrollbar`, Unicode `█`/`░`, ASCII `#`/`:`, track click
 scrolls) at its right edge whenever the list is longer than the view. The Settings list uses the
 same shared scroll bar at its right edge whenever the active tab is longer than the view.
 
-**Not configurable (no setting or code path found):** card size (automatic, section 3.1), spacing and
-margins, fan steps, per-token colors in the UI (a user `theme.toml` in `AppPaths::data_dir()` supplies a Custom theme, section 1.1), the
-terminal font and font size (section 4.3), aura and frame glyphs, zoom (planned as P3-16 only).
+**Not configurable (no setting or code path found):** single spacings and fan steps (Interface size
+changes them together), margins, per-token colors in the UI (a user `theme.toml` in `AppPaths::data_dir()` supplies a Custom theme, section 1.1), the
+font and font size outside the classic Windows console, single aura and frame glyphs.
 
 ---
 
@@ -522,8 +532,8 @@ terminal font and font size (section 4.3), aura and frame glyphs, zoom (planned 
 11. **Suit pictograms are small.** At 9×7 the pictogram is 5×2 and at 7×5 only one suit character remains
     (`art.rs:18-32`, `face.rs:67-70`). The rank appears in the corner labels and, at 9×7 and up, in the
     centre text row. At 7×5 only the corner labels carry the rank (`widgets/card/rows.rs:31-33`).
-12. **No text scale.** Text size is the terminal's. The program has no zoom or font setting (section 4.3;
-    P3-16 is planned, `docs/task_list/phase-3.md:296`). The minimum terminal is 100×30
+12. **No text scale.** Text size is the terminal's. Settings now has Card size (P3-16), Interface size (P6-18) and, for the
+    classic Windows console only, Font and Font size (P3-29). The minimum terminal is 100×30
     (`widgets/too_small.rs:13,15`), so a large font on a small window can trigger the "too small" notice.
 13. **Shape-only fallback in ASCII.** The ASCII set keeps the same meaning with `c d h s` suits and `> <`
     markers, all one character. `ASCII` card frames use `~ !` for target and `. :` for hint
