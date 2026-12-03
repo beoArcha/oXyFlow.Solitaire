@@ -308,6 +308,7 @@ mod device_tests {
         let mut opts = settings();
         opts.audio.music.enabled = true;
         opts.audio.music_place = MusicPlace::Everywhere;
+        audio.set_in_game(true);
         audio.configure(&opts);
         assert_eq!(audio.status(), AudioStatus::Ready);
         let first = script.handle(0);
