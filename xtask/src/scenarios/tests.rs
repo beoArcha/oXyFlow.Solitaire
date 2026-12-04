@@ -9,6 +9,7 @@ use super::runner::{RunRow, summarize_output};
 use super::summary::{CargoLine, extract_cargo_line, parse_manifest};
 use super::{ScenariosError, Viewport, discover_scenarios, parse_options, select_scenarios};
 use crate::check::workspace_root;
+use crate::test_support::TempDir;
 
 fn strings(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| (*s).to_owned()).collect()
@@ -149,18 +150,15 @@ fn broken_manifest_missing_frames_or_errors_is_an_error() {
 
 #[test]
 fn failed_process_ignores_stale_manifest_frames_and_uses_stderr() {
-    let dir = std::env::temp_dir().join(format!("oxysol-scenarios-test-{}", std::process::id()));
-    if dir.exists() {
-        fs::remove_dir_all(&dir).expect("clean temp dir");
-    }
-    fs::create_dir_all(&dir).expect("create temp dir");
+    let temp = TempDir::new("scenarios");
+    let dir = temp.path();
     let vp = Viewport {
         cols: 100,
         rows: 30,
     };
     let failing = failed_output("output folder refused");
     assert_eq!(
-        summarize_output(&dir, "menu", vp, &failing).expect("missing manifest"),
+        summarize_output(dir, "menu", vp, &failing).expect("missing manifest"),
         RunRow {
             scenario: "menu".to_owned(),
             viewport: vp,
@@ -176,7 +174,7 @@ fn failed_process_ignores_stale_manifest_frames_and_uses_stderr() {
     )
     .expect("write stale manifest");
     assert_eq!(
-        summarize_output(&dir, "menu", vp, &failing).expect("stale manifest"),
+        summarize_output(dir, "menu", vp, &failing).expect("stale manifest"),
         RunRow {
             scenario: "menu".to_owned(),
             viewport: vp,
@@ -187,8 +185,7 @@ fn failed_process_ignores_stale_manifest_frames_and_uses_stderr() {
     );
 
     let quiet_fail = failed_output("");
-    let row = summarize_output(&dir, "menu", vp, &quiet_fail).expect("quiet fail");
-    fs::remove_dir_all(&dir).expect("clean temp dir");
+    let row = summarize_output(dir, "menu", vp, &quiet_fail).expect("quiet fail");
     assert_eq!(row.frames, 0);
     assert_eq!(row.errors, 1);
     assert!(
