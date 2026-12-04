@@ -151,7 +151,7 @@ fn the_music_waits_and_goes_on_from_where_it_paused() {
             engine.apply(audition(&lib, 1, &["card_pick"]));
             render(&mut engine, LONGEST_FRAMES / 2);
             if ends_itself {
-                render(&mut engine, LONGEST_FRAMES);
+                render(&mut engine, LONGEST_FRAMES / 2 + INTERNAL_BLOCK);
             } else {
                 engine.apply(Command::EndAudition);
             }

@@ -102,6 +102,7 @@ impl SettingsScreen {
         }
         match action {
             Some(Action::Back) => Effect::Goto(Screen::MainMenu),
+            Some(Action::Pause) => self.listen(ctx),
             Some(Action::Left) => self.change_field(Some(field), Step::Previous, ctx),
             Some(Action::Right) => self.change_field(Some(field), Step::Next, ctx),
             Some(Action::Select) => self.activate_field(Some(field), ctx),

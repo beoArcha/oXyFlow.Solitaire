@@ -64,6 +64,7 @@ impl App {
         self.poll_solver();
         let effect = self.advance_finish();
         self.apply(effect);
+        self.settle_sample();
         self.play_board_cues();
     }
 

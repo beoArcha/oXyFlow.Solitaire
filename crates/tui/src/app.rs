@@ -14,7 +14,7 @@ use self::deals::Check;
 use self::display::FullScreenState;
 use self::priority::PriorityState;
 use self::search::Search;
-use crate::audio::{Audio, StyleInfo};
+use crate::audio::{Audio, SoundSample, StyleInfo};
 use crate::caps::TerminalCaps;
 use crate::card_style::{CardStyles, DEFAULT_BACK, DEFAULT_FRONT};
 use crate::celebration::CelebrationPicker;
@@ -25,6 +25,7 @@ use crate::screens::board::BoardScreen;
 use crate::screens::game_select::GameSelect;
 use crate::screens::main_menu::MainMenu;
 use crate::screens::settings::SettingsScreen;
+use crate::screens::settings::options::Field;
 use crate::screens::stats::StatsScreen;
 use crate::settings::{DEFAULT_SOUND_STYLE, Settings};
 use crate::solver::Solver;
@@ -100,6 +101,7 @@ pub struct App {
     zone: Zone,
     select: GameSelect,
     settings_screen: SettingsScreen,
+    sample: Option<(Field, SoundSample)>,
     stats: StatsScreen,
     board: BoardScreen,
     modal_footer: FooterMap,
@@ -171,6 +173,7 @@ impl App {
             zone,
             select: GameSelect::new(),
             settings_screen: SettingsScreen::new(),
+            sample: None,
             stats: StatsScreen::new(zone),
             board: BoardScreen::new(),
             area: None,
@@ -363,6 +366,7 @@ mod event;
 mod finish;
 mod font;
 mod interface;
+mod listen;
 mod menu_cues;
 mod modal;
 mod persist;
@@ -384,6 +388,8 @@ mod display_tests;
 #[cfg(test)]
 mod font_tests;
 
+#[cfg(test)]
+mod listen_tests;
 #[cfg(test)]
 mod menu_cues_tests;
 #[cfg(test)]

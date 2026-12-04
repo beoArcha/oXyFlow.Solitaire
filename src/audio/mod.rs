@@ -7,6 +7,8 @@ pub mod assets;
 #[cfg(test)]
 mod genre_pieces;
 #[cfg(any(feature = "audio", test))]
+mod sample;
+#[cfg(any(feature = "audio", test))]
 mod step;
 
 use std::collections::BTreeMap;
@@ -21,6 +23,8 @@ use oxysol_audio::{MAX_LEVEL, Rule, Settings};
 #[cfg(any(feature = "audio", test))]
 use oxysol_tui::SoundCue;
 use oxysol_tui::audio::MusicGenre;
+#[cfg(feature = "audio")]
+use oxysol_tui::audio::SoundSample;
 #[cfg(any(feature = "audio", test))]
 use oxysol_tui::audio::{AudioChannel, MusicPlace};
 use oxysol_tui::caps::TerminalCaps;
@@ -59,7 +63,10 @@ fn silent(status: AudioStatus) -> Box<dyn Audio> {
 
 #[cfg(feature = "audio")]
 fn open_device(music_seed: u64) -> Box<dyn Audio> {
-    Box::new(RunnerAudio::new(Player::start(loader(), music_seed)))
+    Box::new(RunnerAudio::new(
+        Player::start(loader(), music_seed),
+        music_seed,
+    ))
 }
 
 #[cfg(not(feature = "audio"))]
@@ -73,11 +80,10 @@ pub fn with_opener<O>(opener: O, music_seed: u64) -> Box<dyn Audio>
 where
     O: AudioOpener + 'static,
 {
-    Box::new(RunnerAudio::new(Player::start_with(
-        opener,
-        loader(),
+    Box::new(RunnerAudio::new(
+        Player::start_with(opener, loader(), music_seed),
         music_seed,
-    )))
+    ))
 }
 
 #[cfg(feature = "audio")]
@@ -202,16 +208,18 @@ struct RunnerAudio<S: AudioStream = CpalStream> {
     last_style: String,
     in_game: bool,
     music_place: MusicPlace,
+    sample_turn: u64,
 }
 
 #[cfg(feature = "audio")]
 impl<S: AudioStream + 'static> RunnerAudio<S> {
-    fn new(player: Player<S>) -> Self {
+    fn new(player: Player<S>, first_sample: u64) -> Self {
         Self {
             player,
             last_style: DEFAULT_STYLE.to_owned(),
             in_game: false,
             music_place: MusicPlace::InGameOnly,
+            sample_turn: first_sample,
         }
     }
 
@@ -253,6 +261,23 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
 
     fn stop(&mut self, channel: AudioChannel) {
         self.player.stop(channel_tag(channel));
+    }
+
+    fn start_sample(&mut self, sample: SoundSample) {
+        let Some(library) = self.player.library().cloned() else {
+            return;
+        };
+        let clips = sample::clips(sample, &library, self.sample_turn);
+        self.sample_turn = self.sample_turn.wrapping_add(1);
+        self.player.audition(&clips);
+    }
+
+    fn stop_sample(&mut self) {
+        self.player.end_audition();
+    }
+
+    fn sample_playing(&self) -> bool {
+        self.player.is_auditioning()
     }
 
     fn set_in_game(&mut self, in_game: bool) {

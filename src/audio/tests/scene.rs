@@ -97,13 +97,16 @@ mod runner_scene_tests {
         };
 
         let slot = Arc::new(Mutex::new(None));
-        let mut runner = RunnerAudio::new(Player::start_with(
-            CaptureOpener {
-                render: Arc::clone(&slot),
-            },
-            Box::new(|rate| Library::load(&ASSETS, rate)),
-            7,
-        ));
+        let mut runner = RunnerAudio::new(
+            Player::start_with(
+                CaptureOpener {
+                    render: Arc::clone(&slot),
+                },
+                Box::new(|rate| Library::load(&ASSETS, rate)),
+                7,
+            ),
+            0,
+        );
         let mut opts = settings();
         opts.audio.master = 100;
         opts.audio.music.enabled = true;
@@ -154,13 +157,16 @@ mod runner_scene_tests {
         };
 
         let slot = Arc::new(Mutex::new(None));
-        let mut runner = RunnerAudio::new(Player::start_with(
-            CaptureOpener {
-                render: Arc::clone(&slot),
-            },
-            Box::new(|rate| Library::load(&ASSETS, rate)),
-            1,
-        ));
+        let mut runner = RunnerAudio::new(
+            Player::start_with(
+                CaptureOpener {
+                    render: Arc::clone(&slot),
+                },
+                Box::new(|rate| Library::load(&ASSETS, rate)),
+                1,
+            ),
+            0,
+        );
         let mut opts = settings();
         opts.audio.master = 100;
         opts.audio.music.enabled = true;
