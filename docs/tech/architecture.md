@@ -581,8 +581,8 @@ pub struct NullClipboard;                                // every copy fails wit
   `screens/board/moves_panel.rs` (entries, focus, clicks) and `widgets/overlay/moves_window.rs`. Every board
   action (stock draw, deal or recycle, pick up or drop, quick move or send to foundation, put back, hint, undo,
   redo, finish, restart, new game) is one button; `BoardScreen::move_entries` takes "active" from
-  `Guidance::usable`, the same source as the `Do:` row, so the panel never decides a rule. A game with a reserve
-  (Three Blind Mice) has no stock entry. An inactive entry stays
+  `Guidance::usable`, the same source as the `Do:` row, so the panel never decides a rule. An action for a stock
+  or a waste the game does not have is left out. Any other inactive entry stays
   listed, dimmed and marked `×` (ASCII `x`; active `•`, ASCII `o`: `Glyphs::entry_on/entry_off`), and carries a
   short reason (`board.moves.reason.*`) that is drawn under it when every reason fits in the panel. Key `v`
   (`Action::Moves`, help group Moves) and a click on the title toggle `Settings::moves_panel` (default `true`; an

@@ -2,7 +2,7 @@
 //! `Do:` row (so both always agree), its place in the Tab order, and the window that replaces it
 //! on a Compact screen. The legal moves come from the engine; nothing is decided here.
 
-use oxysol_core::{PileRef, Session, Variant};
+use oxysol_core::{PileRef, PileSnapshot, Session, Variant};
 
 use super::BoardScreen;
 use super::choices::{quick, waste_quick};
@@ -91,6 +91,15 @@ fn pile_len(session: &Session, pile: PileRef) -> usize {
         .map_or(0, |snapshot| snapshot.cards.len())
 }
 
+fn needs_missing_pile(action: Action, piles: &[PileSnapshot]) -> bool {
+    let needed = match action {
+        Action::Stock => PileRef::Stock,
+        Action::WasteQuickMove => PileRef::Waste,
+        _ => return false,
+    };
+    !piles.iter().any(|snapshot| snapshot.pile == needed)
+}
+
 fn stock_label(session: &Session) -> &'static str {
     match session.variant() {
         Variant::Spider(_) | Variant::Scorpion(_) => "board.moves.label.deal",
@@ -106,16 +115,17 @@ impl BoardScreen {
             && Class::of_for(self.screen, &self.interface_size.scale().chrome) != Class::Compact
     }
 
-    /// Every board action as an entry, active when the guidance lists it as usable; a game with a
-    /// reserve instead of a stock has no stock entry. Empty without a game and while the board is
-    /// covered.
+    /// Every board action as an entry, active when the guidance lists it as usable; an action for a
+    /// stock or a waste the game does not have is left out. Empty without a game and while the board
+    /// is covered.
     pub fn move_entries(&self) -> Vec<MoveEntry> {
         let (Some(session), Some(guidance)) = (self.session.as_ref(), self.guidance()) else {
             return Vec::new();
         };
+        let piles = self.piles();
         BOARD_ACTIONS
             .into_iter()
-            .filter(|action| *action != Action::Stock || !session.variant().has_reserve())
+            .filter(|action| !needs_missing_pile(*action, &piles))
             .map(|action| {
                 let active = guidance.usable.contains(&action);
                 let label = self.entry_label(session, action);
