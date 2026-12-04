@@ -84,7 +84,7 @@ midly = "0.5.3"
 cpal = "0.18.2"
 arboard = { version = "3.7.0", default-features = false }
 resvg = { version = "0.50.0", default-features = false }
-sha2 = "0.10.9"
+sha2 = "0.11.3"
 winresource = "0.1.34"
 
 [profile.dev.package.oxysol-core]
