@@ -1,8 +1,49 @@
-# Test Review: Architecture, E2E and Integration Suites (P7-53)
+# Test Review and Timing Analysis (P7-53, P7-54)
 
-Status: analysis only at commit `e301feb` on `main` (no `cargo` run, no test or code changed). Decision T-58. Measured timings and runtime flakiness are deferred to P7-54.
+Status: suite review at commit `e301feb` (P7-53) and timing measurements at commit `70fb31d` (P7-54) on `main`. Decision T-58.
 
-## Result
+## Abstract: Main Results and What to Do
+
+**Suite quality (P7-53, 102 tests across `architecture`, `e2e`, `integration`, `crates/core/tests`):**
+- Verdicts: 70 keep, 22 improve, 3 merge, 1 move, 6 remove (every removal/merge names the surviving assertion).
+- Key defects and gaps: 10 silent-pass or hollow-assertion tests (`e2e`, `sqlite_storage`, `autosave`, `tripeaks`), untested corrupt SQLite rows and failed-migration rollback, 4 missing Yukon golden deals, and an incomplete `crates/tui` dependency blocklist. All approved for Phase 8 cards `P8-22`, `P8-26`, `P8-27`, and `P8-28` (decision T-64).
+
+**Where the time goes (P7-54, 2,940 tests, `cargo xtask check --quick` = 271.09 s no-op; CI `main` = 315–416 s, `pr` = 359–493 s):**
+- **Duplicate gate work is the #1 waste (124.16 s = 45.8 % of local `check --quick`; ~80–120 s in CI):** `dev-bridge` re-runs all 1,804 `oxysol-tui` tests (already run with `dev` via `xtask/art`) plus 191 non-bridge `oxysol` tests, and drops `xtask` feature unification (rebuilding 63 crates cold = 86.22 s, +8–17 s per edit), while only **12 tests** (1.39 s) depend on `dev-bridge`. Linux CI repeats `oxysol` a third time for 2 `not(feature = "audio")` tests (27.5–30.0 s), and `pr.yml` builds `xtask` uncached before `rust-cache` (24–38 s).
+- **1.7 % of tests take 70.7 % of all CPU:** the top 50 tests consume 224.14 s of 316.84 s (1t). Three single-test stragglers dominate wall time and defeat parallelism: `yukon_hints` (#1: 40.52 s of `oxysol-tui`'s 72.20 s), `xtask` `pieces` (#2: 24.86 s of `xtask`'s 26.00 s), and `oxysol` `kits` (#3: 15.72 s of `oxysol`'s 16.01 s).
+- **Root causes in `oxysol-tui` (68.1 % of test CPU):** navigation helpers (`settings_menu_index`, `switch_to_tab`, `focus_in_tab`) and naive loops (`yukon_hints`, `accessibility_tests::board`, `face_down`, `now_row`, `dock::keys_tests`) trigger tens of thousands of redundant full-screen `TestBackend` draws, plus orthogonal cross-products (`locales × fronts`, `themes × visions × depths`).
+- **Build & link levers:** switching Windows linker to `lld-link` brings nothing (1.17 s vs 1.08 s on `oxysol.exe`; linking is only 22.94 s across 18 targets). Setting `opt-level = 1` on `oxysol-tui` is a net loss (+33.6 s build vs -19.8 s run). By contrast, `debug = "line-tables-only"` cuts `oxysol-tui` full compile+link by 41 % (57.91 s → 34.29 s) while keeping file:line backtraces.
+
+**What to do first:**
+1. **Zero-weakening wins (~160–175 s estimate saved locally on `check --quick`, from 271 s to ~95–110 s; ~140–185 s estimate in CI):** run `oxysol-tui` once and filter `dev-bridge` to its 12 `oxysol` tests (measured: 124.16 s → 8.91 s / 2.17 s warm), parallelise `xtask` `pieces` + skip unused WAV encoding + parse AST once in `xtask lint`, fix Linux `--no-default-features` and `pr.yml` docs-only detection, and remove redundant helper/BFS/loop renders in `oxysol-tui` without shrinking any test matrix.
+2. **T-58-safe combination reductions (~55–65 s estimate further locally):** trim redundant repetitions in `yukon_hints`, `now_row`, `kits.rs`, `tab_focus_tests`, `card::styles`, and settings/board fit tests where the code does not branch on the multiplied axis, bringing local `check --quick` down to **~35–50 s estimate**.
+
+## Table of Contents
+
+- [Abstract: Main Results and What to Do](#abstract-main-results-and-what-to-do)
+- [P7-53 Quality Review: Summary of the Four Suites](#p7-53-quality-review-summary-of-the-four-suites)
+- [Suite 1: `tests/architecture` (16 Tests, 0.04 s)](#suite-1-testsarchitecture-16-tests-004-s)
+- [Suite 2: `tests/e2e` (6 Tests, 0.11 s)](#suite-2-testse2e-6-tests-011-s)
+- [Suite 3: `tests/integration` (48 Tests, 1.80 s + 1.30 s `dev-bridge`)](#suite-3-testsintegration-48-tests-180-s--130-s-dev-bridge)
+- [Suite 4: `crates/core/tests` (32 Tests, 7.73 s `playout` + 0.02 s `flows`)](#suite-4-cratescoretests-32-tests-773-s-playout--002-s-flows)
+- [Ignored and Slow Targets Across Workflows](#ignored-and-slow-targets-across-workflows)
+- [Chance Failures and Runtime Risks](#chance-failures-and-runtime-risks)
+- [Coverage Gaps Ordered by Harm](#coverage-gaps-ordered-by-harm)
+- [Rules for Reviewing Unit Tests](#rules-for-reviewing-unit-tests)
+- [Approved Scope for Phase 8 Cleanup (P8-22, P8-26 to P8-28)](#approved-scope-for-phase-8-cleanup-p8-22-p8-26-to-p8-28)
+- [P7-54 Measurement Conditions and Commands](#p7-54-measurement-conditions-and-commands)
+- [Build, Link, and `check --quick` Timings](#build-link-and-check---quick-timings)
+- [Per-Binary Compile, Link, and Run Timings](#per-binary-compile-link-and-run-timings)
+- [CI Timings Across the Last Ten Successful Runs](#ci-timings-across-the-last-ten-successful-runs)
+- [Slowest 50 Tests Across the Workspace](#slowest-50-tests-across-the-workspace)
+- [One-Thread Time Sum by Package and Module](#one-thread-time-sum-by-package-and-module)
+- [Why the Time Goes Where It Does](#why-the-time-goes-where-it-does)
+- [Proposals Ordered by Seconds Saved](#proposals-ordered-by-seconds-saved)
+- [Evaluation of Every Candidate Lever](#evaluation-of-every-candidate-lever)
+- [Gain Without Removing or Weakening Any Test](#gain-without-removing-or-weakening-any-test)
+- [Proposed Pull-Request Cards (List Only, Not in `docs/task_list`)](#proposed-pull-request-cards-list-only-not-in-docstask_list)
+
+## P7-53 Quality Review: Summary of the Four Suites
 
 1. Reviewed all 102 tests across four suites: 16 in `tests/architecture`, 6 in `tests/e2e`, 48 in `tests/integration`, and 32 in `crates/core/tests` (102 rows in the tables below matching 102 `#[test]` attributes in the files).
 2. Verdicts across the 102 tests: 70 keep, 22 improve, 3 merge, 1 move, and 6 remove.
@@ -15,7 +56,7 @@ Status: analysis only at commit `e301feb` on `main` (no `cargo` run, no test or 
 9. All four ignored core/audio suites (`curated_seeds`, `solver_perf`, `hint_perf`, and hardware audio) run in neither `.github/workflows` nor `xtask`; only `playout` runs automatically.
 10. Suite counts check: 16 + 6 + 48 + 32 = 102 table rows against 102 `#[test]` attributes across the 17 test files with tests (plus 3 helper/module files with 0 tests).
 
-## Suite 1: `tests/architecture` (16 table rows, 16 `#[test]`)
+## Suite 1: `tests/architecture` (16 Tests, 0.04 s)
 
 | Test | File and line | Time s (1t / 4t) | Fault it catches | Verdict | Reason |
 |---|---|---|---|---|---|
@@ -36,7 +77,7 @@ Status: analysis only at commit `e301feb` on `main` (no `cargo` run, no test or 
 | `main_installs_the_panic_hook_before_the_terminal_starts` | `tests/architecture/main.rs:341` | 0.00 / 0.00 | `src/main.rs` calling `oxysol_tui::run` before `panic_hook::install` | keep | Guards terminal restoration on panic; note that `str::find` scans the whole file so a comment mentioning either name could mislead it. |
 | `the_binary_uses_the_console_subsystem_and_no_console_api` | `tests/architecture/main.rs:354` | 0.01 / 0.01 | `src/` mentioning `windows_subsystem`, `AttachConsole`, or `AllocConsole` | keep | Enforces decision T-10 across all root source files so double-click and console launch stay intact. |
 
-## Suite 2: `tests/e2e` (6 table rows, 6 `#[test]`)
+## Suite 2: `tests/e2e` (6 Tests, 0.11 s)
 
 | Test | File and line | Time s (1t / 4t) | Fault it catches | Verdict | Reason |
 |---|---|---|---|---|---|
@@ -47,7 +88,7 @@ Status: analysis only at commit `e301feb` on `main` (no `cargo` run, no test or 
 | `default_build_rejects_dev_bridge_and_hides_it_from_help` | `tests/e2e/main.rs:120` | 0.07 / 0.10 | Default build accepting `--dev-bridge`/`--dev-log` or listing them in `--help` | improve | Fail on `tempdir()` error; otherwise catches a real release-binary boundary (T-42) that unit tests in `src/cli.rs` cannot prove on the executable. |
 | `a_panic_leaves_a_log_record_and_a_failing_exit_code` | `tests/e2e/main.rs:140` | 0.03 / 0.05 | Panic hook failing to log `oxysol::critical`, name `oxysol.log` on stderr, or exit non-zero | improve | Fail on `tempdir()` error; otherwise high value as the sole child-process test of the real panic hook. |
 
-## Suite 3: `tests/integration` (48 table rows, 48 `#[test]`)
+## Suite 3: `tests/integration` (48 Tests, 1.80 s + 1.30 s `dev-bridge`)
 
 | Test | File and line | Time s (1t / 4t) | Fault it catches | Verdict | Reason |
 |---|---|---|---|---|---|
@@ -100,7 +141,7 @@ Status: analysis only at commit `e301feb` on `main` (no `cargo` run, no test or 
 | `clear_history_soft_deletes_rows_keeps_saved_game_and_records_new_games` | `tests/integration/sqlite_storage.rs:324` | 0.10 / 0.20 | `clear_history` hard-deleting rows, removing `saved_game`, or blocking new games | improve | Replace the five silent `let Ok(...) = ... else { return; }` guards (lines 327, 338, 364, 374, 382) with assertions so errors fail the test instead of passing silently. |
 | `a_saved_game_resumed_after_clearing_history_counts_when_finished` | `tests/integration/sqlite_storage.rs:394` | 0.07 / 0.14 | Finishing a soft-deleted active game failing to restore `is_deleted = 0` in `history()` | improve | Replace the three silent `let Ok(...) = ... else { return; }` guards (lines 397, 401, 414) with assertions so errors fail instead of passing silently. |
 
-## Suite 4: `crates/core/tests` (32 table rows, 32 `#[test]`)
+## Suite 4: `crates/core/tests` (32 Tests, 7.73 s `playout` + 0.02 s `flows`)
 
 | Test | File and line | Time s (1t / 4t) | Fault it catches | Verdict | Reason |
 |---|---|---|---|---|---|
@@ -137,7 +178,7 @@ Status: analysis only at commit `e301feb` on `main` (no `cargo` run, no test or 
 | `the_stock_is_one_pass_and_survives_undo_and_restore` | `crates/core/tests/flows/tripeaks.rs:52` | 0.00 / 0.00 | TriPeaks 23-card stock drain, covered-card `Blocked` rejection, undo, and restore | keep | Covers full TriPeaks stock drain, covered-card rejection, and `Session::restore`. |
 | `the_variant_is_saved_by_name` | `crates/core/tests/flows/tripeaks.rs:63` | 0.00 / 0.00 | `Variant::TriPeaks` serializing under a name other than `"tri_peaks"` in `SessionRecord` | remove | `crates/core/src/game.rs:279` (`variant_json_is_stable`, lines 316 and 320) pins `Variant::TriPeaks` to `"tri_peaks"`, and `crates/core/tests/flows/record.rs:31` (line 33) pins `SessionRecord`'s `"variant"` key. |
 
-## Ignored and Slow Tests
+## Ignored and Slow Targets Across Workflows
 
 Inspection of `.github/workflows/{pr,main,release,site}.yml` and `xtask/src/check.rs` shows that no automated workflow or `xtask` gate passes `--ignored` or `--release` to `cargo test`:
 
@@ -153,7 +194,7 @@ Inspection of `.github/workflows/{pr,main,release,site}.yml` and `xtask/src/chec
 | `crates/core/tests/playout.rs` (not ignored) | Runs automatically in `check --quick`, `main.yml`, `release.yml`, and any PR touching `oxysol-core` or `All`. | Nothing is skipped today, though it plays 15 variants x 50 seeds x up to 200 steps in dev profile (`oxysol-core` lib is `opt-level = 2` via `Cargo.toml:89-90`, while the test crate itself is unoptimized). Its actual runtime is unmeasured and goes to P7-54. |
 | `tests/integration/audio.rs:292` (`#[ignore]`) | Manual only on a machine with a sound output device. | Real `cpal` hardware playback stays verified only by hand (U-03) because headless CI runners lack an audio device. |
 
-## Chance Failures and What Only a Run Can Decide (P7-54)
+## Chance Failures and Runtime Risks
 
 Code-level risks that can fail or hide failures by chance:
 
@@ -169,7 +210,7 @@ What only a run can decide (left to P7-54, no times invented here):
 - Whether `crates/core/tests/playout.rs:141` is fast enough for `check --quick` or dominates `oxysol-core` test time.
 - Whether `tick_until` in `tests/integration/audio.rs` shows real timeout variance across repeated runs, and whether child-process spawns in `tests/e2e` and `tests/integration/dev_bridge.rs` dominate integration time on Windows.
 
-## Gaps Ordered by Harm
+## Coverage Gaps Ordered by Harm
 
 | Rank | Gap and harm | Smallest closing test | Level | Waits for P7-01 |
 |---|---|---|---|---|
@@ -184,7 +225,7 @@ What only a run can decide (left to P7-54, no times invented here):
 | 9 | Quarantine when `oxysol.db.corrupt` already exists (`src/storage/open.rs:23`, OS-sensitive rename) and an orphaned `saved_game` row (`game_id` absent from `games`, `src/storage/sqlite.rs:48`) are untested. | Add two tests in `tests/integration/sqlite_storage.rs`: corrupt DB with a pre-existing `.corrupt` file, and `saved_game` referencing a missing `game_id` loading with `undo_allowed == true`. | integration | No (P8-22) |
 | 10 | Because `curated_seeds.rs` is ignored in every workflow, none of the 225 curated seeds is verified in CI. | After T-60 regenerates the curated table at default budget, add one fast non-ignored smoke test in `crates/core/tests/curated_seeds.rs` checking 1 `VeryEasy` seed per variant (15 deals) while keeping the full 225-deal run ignored or release-only. | core integration | No (after T-60) |
 
-## Rules for the Later Review of Unit Tests
+## Rules for Reviewing Unit Tests
 
 Apply these rules from a test's text without guessing intent:
 
@@ -196,7 +237,7 @@ Apply these rules from a test's text without guessing intent:
 6. Move a test when an integration test only exercises one crate's pure logic with no cross-crate seam, or when a unit test duplicates a full cross-crate integration scenario.
 7. Never remove or narrow a test for speed alone before P7-54 measures its runtime and confirms another test catches the same fault.
 
-## Proposed Scope for P8-22 (Ordered by Value, One PR per Suite)
+## Approved Scope for Phase 8 Cleanup (P8-22, P8-26 to P8-28)
 
 1. PR 1 (`tests/integration`): fix silent early returns in `sqlite_storage.rs:324,394`, add corrupt-row (`settings` and `games`), failed-migration rollback, saved-game/settings migration survival, orphan `saved_game`, and `.corrupt`-exists tests, fix `autosave.rs:366` to test invalid/low-contrast `theme.toml` alerts, add `App` + `ThreadSolver` + `SqliteStorage` proof-recording test, move `audio.rs:26` into `sqlite_storage.rs`, merge `audio.rs:84`, `audio.rs:280`, and `guide_setting.rs:41`, remove `guide_setting.rs:23`, and delete `guide_setting.rs` (also update stale doc comments in `migration.rs:1` and `autosave.rs`).
 2. PR 2 (`crates/core/tests`): pin the 4 missing Yukon golden deals (including Australian Patience) with a `Variant::ALL` check, fix `flows/tripeaks.rs:22` to assert parent uncovering and re-covering, extend `flows/record.rs` to pin `Move::Remove` and `PileRef::{Cell, Waste, Pyramid}`, extend `playout.rs:141` for non-default `GameOptions` and `forced_finish()`, fix the stale "210 deals" count in `curated_seeds.rs`, and remove the 5 proven duplicates (`playout.rs:150`, `flows/golf.rs:48`, `flows/stock.rs:85`, `flows/stock.rs:110`, `flows/tripeaks.rs:63`).
@@ -204,18 +245,14 @@ Apply these rules from a test's text without guessing intent:
 4. PR 4 (`tests/e2e`): remove the 6 silent `tempdir()` early returns, clear host locale env vars in `run_oxysol`, expand `--help` and invalid-value checks, and add the binary tests for an unwritable `OXYSOL_HOME` (exit 1) and for portable mode (leaving the interactive `TestBackend` harness to P7-01 in phase 9).
 ---
 
-# Test Time Measurement and Analysis (P7-54)
-
-Status: measurements at commit `70fb31d` on `main` (decision T-58). Part 1 records plain measurements; reasons and proposals follow in parts 2 and 3.
-
-## Measurement Conditions and Commands
+## P7-54 Measurement Conditions and Commands
 
 - **Hardware and OS:** 4-core / 4-thread x86-64 desktop CPU (3.50 GHz), 16 GB RAM, NVMe SSD, Windows 10 64-bit.
 - **Toolchain and profiles:** `rustc 1.99.1`, `cargo 1.99.1`, default MSVC `link.exe`; `dev`/`test` profile with `[profile.dev.package.oxysol-core] opt-level = 2` and `[profile.dev.package.oxysol-music] opt-level = 2` (`Cargo.toml:89-93`); default test harness threads = 4.
 - **Isolation:** dedicated `CARGO_TARGET_DIR` inside the worktree; one command run at a time, nothing beside it; `RUSTC_BOOTSTRAP=1` set only when invoking already-built test binaries with `-Z unstable-options --report-time` (never when invoking `cargo`). `check --quick` recorded `-dirty` solely because the untracked target directory sat in the worktree (no tracked file was changed).
 - **Commands:** cold/incremental builds via `cargo test --workspace --features xtask/art --tests --no-run --timings` and `cargo test -p oxysol -p oxysol-tui --features oxysol/dev-bridge --tests --no-run --timings`; link times via `CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER` wrapping `link.exe` during a full `--tests --no-run` build; gate times via `cargo xtask check --quick`; per-test times via 3 default-thread runs and 1 `--test-threads=1` run of each built binary; CI times from the last 10 successful runs via `gh run view --json jobs`.
 
-## Build, Link, and `check --quick` Times
+## Build, Link, and `check --quick` Timings
 
 | Build | Wall s | Units | Frontend s | Codegen s | Notes |
 |---|---:|---:|---:|---:|---|
@@ -239,7 +276,7 @@ Link calls measured by the linker-wrapped full `--tests --no-run` build (111.22 
 | `dev-bridge` (`-p oxysol -p oxysol-tui --features oxysol/dev-bridge --tests`) | 124.16 | 107.94 | 45.8 % |
 | **Sum** | **271.09** | **353.03** | **100.0 %** |
 
-## Test Binaries (Compile, Link, and Run)
+## Per-Binary Compile, Link, and Run Timings
 
 | Binary | Tests (ign) | Cold build s | Link s | Run 4t med (min–max) s | Run 1t s |
 |---|---:|---:|---:|---:|---:|
@@ -261,7 +298,7 @@ Link calls measured by the linker-wrapped full `--tests --no-run` build (111.22 
 | `oxysol-core` `flows` | 27 (0) | 8.39 | 0.45 | 0.02 (0.02–0.29) | 0.03 |
 | `oxysol-core` `hint_perf` / `solver_perf` / `curated_seeds` | 3 (3) | 2.21 / 1.28 / 0.75 | 0.39 / 0.43 / 0.30 | 0.01 each (0.01–0.24) | 0.02 each |
 
-## CI Timings (Last 10 Successful Runs)
+## CI Timings Across the Last Ten Successful Runs
 
 | Workflow | Job | Job s med (min–max) | Steps > 5 s: median (min–max), runs |
 |---|---|---:|---|
@@ -271,7 +308,7 @@ Link calls measured by the linker-wrapped full `--tests --no-run` build (111.22 
 | `pr.yml` | `check` (ubuntu, 9 code + 1 docs) | 358.5 (32–423) | `Check PR` 284.0 (0–339), `Test without audio` 30.0 (20–37, n=9), `Detect docs-only` 24.0 (18–25), `rust-cache` 6.0 (5–18, n=9) |
 | `pr.yml` | `check-windows` (9 code + 1 docs) | 492.5 (51–625) | `Check PR` 435.0 (1–564), `Detect docs-only` 38.0 (30–44), `checkout` 7.0 (5–12), `rust-cache` 6.0 (4–7, n=9) |
 
-## Slowest 50 Tests (Ordered by One-Thread Time)
+## Slowest 50 Tests Across the Workspace
 
 2,940 passing tests sum to 316.84 s (1t CPU). The top 10 take 122.24 s (38.6 %); the top 50 take 224.14 s (70.7 %).
 
@@ -328,7 +365,7 @@ Link calls measured by the linker-wrapped full `--tests --no-run` build (111.22 
 | 49 | `oxysol-tui` lib | `screens::settings::tests::clear_history::clear_history_row_and_confirm_modal_fit_100_by_30_in_every_offered_locale` | 1.10 (1.10–1.30) | 1.03 |
 | 50 | `oxysol-core` lib | `solver::spider::tests::steps_play_legally_and_reach_the_engine_position` | 1.30 (1.18–1.31) | 1.00 |
 
-## Sum per Module (One Thread)
+## One-Thread Time Sum by Package and Module
 
 By package (2,940 tests, 316.84 s sum): `oxysol-tui` 215.61 s (68.1 %, 1,804), `xtask` 46.85 s (14.8 %, 206), `oxysol-core` 29.18 s (9.2 %, 556), `oxysol` 21.84 s (6.9 %, 202), `oxysol` (`dev-bridge`) 1.37 s (0.4 %, 11), `oxysol-audio` 0.95 s (0.3 %, 80), `oxysol-mst` 0.83 s (0.3 %, 37), `oxysol-music` 0.21 s (0.1 %, 44).
 
@@ -420,4 +457,71 @@ Every call to `Harness::lines()`, `Harness::text()`, `Harness::find()`, or `Harn
   - `games::yukon::tests::moosehide::following_the_hints_never_repeats_a_position` (#37, 1.35 s): linear `Vec::contains` over `Vec<PileSnapshot>` histories per step; using a `HashSet` of position keys removes quadratic comparisons.
 - **SQLite fsync & child processes in `tests/integration` (3.13 s + 1.32 s local; ~11 s Windows CI) and `tests/e2e` (0.23 s local):** already covered by **P8-22** (shared SQLite template copy + event-driven `tick_until`) and **P8-26** (fewer child processes in `e2e`). Note that across 3 local runs, `tick_until` in `tests/integration/audio.rs` showed tight timings (`0.02–0.04 s` for `app_tick` and `fatal_loss`; `0.43–0.57 s` for 88.2 kHz reload) with zero timeouts.
 - **Linking and ignored test binaries:** total MSVC `link.exe` across all 18 test/bin targets is **22.94 s CPU** (only ~3.4 % of cold build CPU, ~6–8 s wall on incremental `core` edits). Three `#[ignore]` core benchmark targets (`curated_seeds`, `hint_perf`, `solver_perf`) compile and link on every `crates/core` edit (4.24 s cold, 1.12 s link) despite running 0 tests in `check`.
+
+## Proposals Ordered by Seconds Saved
+
+Proposals below exclude work already assigned to `P8-22`, `P8-26`, `P8-27`, and `P8-28`. Every unmeasured projection is marked **estimate**; measured trials were run in the isolated target directory and reverted afterwards.
+
+| # | Proposal and files | Local `check --quick` gain | CI (`main` / `pr`) gain | What can no longer be found | Effort | Risk |
+|---:|---|---|---|---|---|---|
+| 1 | **Stop re-running `oxysol-tui` and non-bridge `oxysol` tests in `dev-bridge`** (`xtask/src/check.rs:160-174`): in `check --quick`/`check`, `test --workspace --features xtask/art` already runs all 1,804 `oxysol-tui` tests with `dev` enabled; filter `dev-bridge` to `cargo test -p oxysol --features dev-bridge --lib --test integration -- dev_bridge test_no_arguments` (12 tests). Add a 1 s `cargo check -p oxysol-tui --all-targets` in `check` so default-feature compilation of `oxysol-tui` (without `dev`) stays verified. In `pr_tests`, run `oxysol-tui` once with `--features dev` instead of twice. | **115–122 s measured** (trial: `dev-bridge` 124.16 s → 8.91 s incl. 5.34 s compile / 2.17 s warm) | **80–120 s estimate** (`ubuntu` ~80 s, `windows` ~115 s) | **Nothing.** Zero `oxysol-tui` behaviour changes under `dev`, and zero non-bridge `oxysol` modules depend on `dev-bridge`. | Small | Low (verify default-feature `oxysol-tui` compilation via `cargo check`) |
+| 2 | **Trim redundant renders in `yukon_hints` and `now_row`** (`crates/tui/src/screens/board/tests/{yukon_hints,now_row}.rs`): in `yukon_hints`, inspect `board(&h).guidance()` directly (with 1–2 full-frame smoke draws per variant) and stop after verifying a face-down, a blocked face-up, and a movable card per variant (instead of 40 seeds × all 52 cards = ~10,400 full draws). In `now_row`, merge the two identical 864-case `each_case()` loops into one pass and test `guidance.now_line(width)` directly with a full-frame render on 1–2 seeds per locale. | **35–42 s estimate** (`yukon_hints` alone is 40.52 s wall / 35.77 s 1t; `now_row` 14.03 s 1t) | **20–35 s estimate** | Seed-specific `Do:`/`Now:` formatting quirks beyond the checked seeds; every Yukon rule, card state, locale, and panel layout stays covered. | Small | Low (keep at least one full `Harness::lines()` check per variant/locale) |
+| 3 | **Eliminate redundant renders in `settings` helpers and `accessibility_tests::board` / `face_down` / `fold_scroll_tests` / `dock::keys_tests`** (`crates/tui/src/screens/settings/tests.rs`, `tests/{preview,sound_options,tabs,scrollbar,hints,interface,cues,game_options,window_size}.rs`, `accessibility_tests/board.rs`, `screens/board/tests/face_down.rs`, `screens/game_select/fold_scroll_tests.rs`, `widgets/overlay/dock/keys_tests.rs`): cache `settings_menu_index` via `OnceLock` (or jump via `Effect::Goto(Screen::Settings)`), navigate tabs/rows by state instead of drawing on every `Tab`/`Down`, reuse one `Board` for BFS in `accessibility_tests::board` (inspecting `cursor` directly instead of creating ~2,000 harnesses), advance one `Harness` in `face_down` instead of replaying `resumed()` 2,040 times, hoist `h.lines()` out of `bar_column` loops in `fold_scroll_tests`, and step by page height on one `Terminal` in `dock::keys_tests`. | **25–32 s estimate** (~70–90 s 1t CPU across 4 threads) | **15–28 s estimate** | **Nothing** for helper/BFS/`Harness`/scroll reuse (exact same assertions, zero matrix reduction). | Medium | Low (keep one test verifying menu-index navigation from `MainMenu`) |
+| 4 | **Parallelise `xtask` `pieces`, skip unused WAV encoding, and parse AST once in `xtask lint`** (`xtask/src/mst/tests/pieces.rs`, `xtask/src/mst/render.rs:79`, `xtask/src/lint/mod.rs` and `lint/{nesting,comments,err_arms,err_types}.rs`): encode WAV only when `write_wav` or a WAV-specific test asks for it, parallelise the 9 pieces across `std::thread::scope` (or per-piece tests), and parse each `.rs` file once into `&syn::File` shared across the 4 AST lint rules (plus optional `[profile.dev.package.xtask] opt-level = 2` if `xtask` cold compile trade-off is acceptable — trial: `pieces` 24.86 s → 14.96 s single-threaded). | **25–30 s estimate** (`pieces` 24.86 s → ~4–6 s; `lint` 17.12 s → ~5–6 s) | **15–25 s estimate** | **Nothing.** Every piece × style balance check and every lint rule runs unchanged. | Medium | Low (`syn::File` is read-only across rules; pieces have no shared mutable state) |
+| 5 | **Eliminate redundant full-track renders in `src/audio/tests/kits.rs:231`** (`src/audio/tests/kits.rs`): stop rendering all 37 embedded `.mid` files × 2 styles × 2 passes (148 full-length renders) to re-prove synth determinism already tested in `crates/music/src/synth/tests.rs:52`. Parse every `.mid` file and verify `Library::load`, then check determinism on one short cue per style (or a short block prefix of each track). | **14–15 s estimate** (15.72 s → <1 s; saves 2× = ~30 s if proposal #1 were not applied) | **15–18 s estimate** (plus 18 s on Linux `--no-default-features` if proposal #8 not applied) | A hypothetical non-determinism triggered only deep inside a long music track; synth determinism is structurally proved in `oxysol-music`. | Small | Low |
+| 6 | **Trim orthogonal cross-products in TUI fit and card tests** (`crates/tui/src/layout/scale_tests.rs`, `screens/board/tests/{footer,layout}.rs`, `widgets/overlay/tab_focus_tests.rs`, `widgets/card/tests/styles.rs`): test `tab_focus_tests` over 2 glyph modes × 3 tabs (6 frames, reusing 1 draw per state) plus 1 theme/vision spot check instead of 100 combos × 10 draws; test `card::styles` over `international` × 9 locales + 6 hardcoded-rank fronts × 1 locale (15 pairs instead of 63) and boundary heights (`1`, `height - 1`); decouple `locales` from `17 variants` in `footer.rs` and from `5 sizes` in `layout.rs` (also drop duplicate `h.lines()` after `shown()`). | **6–9 s estimate** (~20–25 s 1t CPU across 4 threads) | **5–8 s estimate** | Multi-way interaction bugs between axes that production code does not combine (e.g., German front × Ukrainian locale when German hardcodes `[ranks]`). | Small | Low (follows T-58 rule 4) |
+| 7 | **Share git template repo in `xtask::worktrees::tests`** (`xtask/src/worktrees/tests.rs:111-139`): build the bare-origin + 4-worktree fixture once per test binary (or share one read-only repo for the non-mutating `inspect` tests) and copy it for mutating tests instead of spawning ~28 `git.exe` processes 4 separate times. | **3–5 s estimate** (~12 s 1t CPU; becomes the new `xtask` wall bottleneck once `pieces` drops below 6 s) | **2–6 s estimate** (mostly Windows) | **Nothing.** Every git state (`Main`, `Ancestor`, `Squash`, `Open`, `Fresh`, `Orphan`) is still tested against real `git`. | Small | Low |
+| 8 | **CI-only workflow fixes: docs-only check before `rust-cache` and Linux `--no-default-features` filter** (`.github/workflows/pr.yml`, `.github/workflows/main.yml`): replace `cargo xtask affected` in the pre-cache `Detect a documentation-only change` step with a shell `git diff --name-only` matching `xtask/src/affected.rs:63-68` (or run `rust-cache` before it), and run `cargo test --no-default-features -p oxysol --lib -- audio::tests` (covering both `#[cfg(not(feature = "audio"))]` tests while `clippy --no-default-features --all-targets` already compiles everything). | **0 s** (CI only) | **`pr.yml`: 24 s Ubuntu / 38 s Windows** (measured step medians) + **24–27 s Ubuntu** (`main` & `pr` no-audio test) | Only that non-audio tests of `oxysol` still pass with `--no-default-features` (zero non-audio tests branch on `feature = "audio"`). | Small | Low (keep `xtask affected` unit test matching the shell pattern, or restore cache unconditionally) |
+| 9 | **Lower debug info in dev/test profile (`debug = "line-tables-only"`)** (`Cargo.toml`): cuts full `oxysol-tui` compile+link from **57.91 s → 34.29 s measured (-23.6 s, -41 %)** while preserving file names and line numbers in panic backtraces. | **0 s no-op; ~15–40 s estimate** on cold builds & **~2–6 s estimate** on incremental edits | **15–35 s estimate** on cache-miss / compile steps | Local-variable inspection in a native debugger (`cdb`/`gdb`/`lldb`) on `cargo test` binaries unless overridden locally via `CARGO_PROFILE_DEV_DEBUG=2`. | Small | Low |
+| 10 | **Speed up `oxysol-core` unit tests (`pyramid::legal`, `yukon::exhaustive`, `moosehide` hints)** (`crates/core/src/games/pyramid/tests/legal.rs`, `solver/{yukon,klondike}/exhaustive.rs`, `games/yukon/tests/moosehide.rs`): use `HashSet` instead of `Vec::contains` in `moosehide` hints, avoid cloning `Pyramid` on clearly invalid `Move::Transfer` candidates in `pyramid::legal`, and optionally split `yukon::exhaustive` per `YukonRules` variant so 4 threads share the 5 rules. | **2–4 s estimate** (cores already parallelise `oxysol-core` to 9.00 s 4t) | **2–3 s estimate** | **Nothing** (same positions and assertions). | Small | Low |
+
+## Evaluation of Every Candidate Lever
+
+Each lever named in the P7-54 brief was evaluated against the measurements and trials:
+
+1. **Optimised profile for test dependencies or workspace crates (`oxysol-core`, `oxysol-music`, `oxysol-tui`, `xtask`):**
+   - `oxysol-core` and `oxysol-music` are **already** at `opt-level = 2` (`Cargo.toml:89-93`, verified via `--message-format=json` to apply to both libraries and their test targets).
+   - **Trial (`ratatui = 2`, keeping `oxysol-tui = 0`):** cut `oxysol-tui` tests only from **72.20 s → 62.93 s (-9.3 s)**, because `ratatui 0.30` delegates buffer/widget loops to separate crates (`ratatui-core`, `ratatui-widgets`, `unicode-width`) and most time is inside `oxysol-tui`'s own test loops.
+   - **Trial (`oxysol-tui = 1` + `ratatui = 2`):** **net negative on incremental edit-test cycles** — build time rose **57.91 s → 91.55 s (+33.6 s)** while test run dropped **72.20 s → 52.40 s (-19.8 s)**. Do **not** optimise `oxysol-tui` in `dev`; fix the redundant renders instead.
+   - **Trial (`xtask = 2` + `syn = 2`):** cut `xtask` `pieces` from **24.86 s → 14.96 s (-9.9 s)**, at a one-time cold compile cost (+~30 s). Useful only if `pieces` is not already parallelised and WAV-trimmed (Proposal #4 alone gives a larger win without increasing `xtask` build time).
+   - `[profile.dev.package."*"] opt-level = 2` (optimising all third-party deps including `ratatui-core`/`syn` once in cache while keeping workspace crates at `opt-level = 0`) was not benchmarked end-to-end; it would add cold-build time on cache miss while cutting `ratatui-core`/`syn` runtime without hurting incremental workspace compiles, and is only worth considering if TUI/lint times remain high after Proposals #1–#4.
+2. **Debug information (`debug = "line-tables-only"`):** **Worth doing (Proposal #9).** Measured trial on `oxysol-tui`: full test compile+link dropped from **57.91 s → 34.29 s (-41 %)** while preserving file:line panic backtraces. Setting `debug = 0` would lose line numbers in panics for minimal extra gain over `line-tables-only`.
+3. **Alternative linker (`lld-link.exe` vs MSVC `link.exe` on Windows):** **Brings nothing.** Bundled `lld-link.exe` was measured via the same linker wrapper at **1.17 s** vs **1.08 s** (`link.exe`) on `oxysol.exe` and **3.11 s** vs **2.26 s** on `integration`. Moreover, all 18 test/bin links total only **22.94 s CPU** (3.4 % of cold build). Do not switch linkers.
+4. **Fewer test binaries:** **Brings very little for active suites.** All 18 test/bin links sum to 22.94 s CPU (0.30–2.88 s each). Merging `tests/architecture` (0.36 s link) or `tests/e2e` (1.99 s link) would muddle `check --pr` scoping for < 2 s gain. The one worthwhile exception is the three `#[ignore]` core benchmark targets (`curated_seeds`, `hint_perf`, `solver_perf`, 4.24 s cold compile / 1.12 s link on every `crates/core` edit despite running 0 tests): `P8-28` already plans merging `solver_perf`/`hint_perf` helpers and adding a fast `curated_seeds` smoke check.
+5. **Shared fixtures:** **High value (Proposals #3 and #7, plus P8-22).** Reusing `settings_menu_index`, one `Board`/`Harness` in `accessibility_tests::board` and `face_down`, and one git template repo in `xtask::worktrees` eliminates tens of seconds of repeated setup without changing any assertion.
+6. **Fewer combinations with the same proof:** **High value (Proposals #2, #5, #6).** Removing orthogonal multiplications (`yukon_hints` 40 seeds, `now_row` duplicate loop, `kits.rs` 148 renders, `tab_focus_tests` color-stripped × themes/visions, `card::styles` 6 hardcoded fronts × 9 locales) saves ~55–65 s estimate locally while keeping every distinct fault covered under T-58.
+7. **Splitting one giant test so threads share it:** **High value where work cannot be shrunk (Proposal #4 for `xtask` `pieces`, and P8-28 for `playout`).** On a 4-core CPU, splitting `pieces` across pieces cuts ~20 s wall time with zero reduction in audio checks. Splitting `yukon_hints` alone helps less than removing its ~10,400 full renders first.
+8. **Moving tests to CI-only:** **Not needed.** After Proposals #1–#7, local `cargo xtask check --quick` drops from 271 s to **~35–50 s estimate**, fast enough to keep every active test in `check --quick`. Keep only the existing heavy benchmarks (`curated_seeds` full 225 deals, `solver_perf`, `hint_perf`) manual/CI-scheduled (as in P8-28).
+9. **Order of steps of `check` and removing duplicate work:** **Highest single lever (Proposals #1 and #8).** In `xtask/src/check.rs:103-127`, moving `mst` (0.15 s) before `clippy` and `lint` fails fast on stale `.mid` files in 0.15 s instead of waiting for `clippy` (67 s warm-up) and `lint` (17 s). Eliminating duplicate `dev-bridge` and `--no-default-features` test runs saves more time than every other lever combined.
+10. **Alternative test runner (`cargo-nextest`, opinion only — not added):** **Not recommended now.** `cargo-nextest` runs test binaries in parallel and isolates each test in its own process, which helps when many medium-sized binaries sit behind one another. Here, however, wall time is dominated by **three single-test stragglers** (`yukon_hints` 40.5 s, `pieces` 24.9 s, `kits` 15.7 s) that `nextest` cannot split, plus **duplicate `dev-bridge` runs** (124 s) that `nextest` would still run twice. Worse, spawning ~2,940 separate Windows processes adds significant OS process-creation overhead (~15–30 s estimate on Windows for thousands of 0 ms unit tests) and adds a CI install step. Fix Proposals #1–#7 first; revisit `nextest` only if multi-binary wall time ever dominates after single-test bottlenecks are gone.
+
+## Gain Without Removing or Weakening Any Test
+
+Counting **only** changes that execute the exact same assertions on the exact same inputs (Proposals #1, #3, #4, #7, #8's `pr.yml` docs-only step, #9, and #10):
+
+- **Local `cargo xtask check --quick` (no-op baseline 271.09 s):**
+  - Proposal #1 (`dev-bridge` deduplication): **~115–122 s measured**
+  - Proposal #4 (`xtask` `pieces` parallel + skip unused WAV + `lint` single AST parse): **~25–30 s estimate**
+  - Proposal #3 (`oxysol-tui` helper/BFS/`Harness`/scroll reuse without matrix changes): **~15–22 s estimate** (bounded by #1 `yukon_hints` 40 s straggler until Proposal #2 lands; once `yukon_hints` uses `guidance()`, the full ~25–32 s unlocks)
+  - Proposal #7 (`xtask::worktrees` shared git fixture): **~3–5 s estimate**
+  - Proposal #10 (`oxysol-core` `HashSet`/clone avoidance): **~2–4 s estimate**
+  - **Total local zero-weakening gain:** **~160–175 s estimate** (`check --quick` drops from **271.09 s → ~95–110 s estimate**, a **~60 % reduction** with zero tests removed or narrowed; plus **~23.6 s measured** saved on full `oxysol-tui` builds from Proposal #9 `line-tables-only`).
+- **CI (`main.yml` baseline 315–416 s, `pr.yml` baseline 359–493 s):**
+  - Proposals #1 + #3 + #4 + #7 + #8 (`pr.yml` docs-only before cache) + #9: **~130–185 s estimate** saved per run with zero tests removed or weakened.
+- **Adding T-58-safe combination reductions (Proposals #2, #5, #6, plus #8 Linux `--no-default-features` filter):** saves another **~55–65 s estimate** locally, bringing `cargo xtask check --quick` down to **~35–50 s estimate** (~5–7× faster than today).
+
+## Proposed Pull-Request Cards (List Only, Not in `docs/task_list`)
+
+Ordered by return per line changed; independent of `P8-22`, `P8-26`, `P8-27`, and `P8-28`:
+
+| Order | Proposed card name | Files | Gain (local / CI) | Size |
+|---:|---|---|---|---|
+| 1 | `check`: run `oxysol-tui` once, filter `dev-bridge` to its 12 tests, fail fast on `mst` | `xtask/src/check.rs` | 115–122 s measured / 80–120 s estimate | Small |
+| 2 | CI workflows: shell docs-only check before `rust-cache`, filter Linux `--no-default-features` test | `.github/workflows/{pr,main}.yml` | 0 s / 24–38 s measured (`pr`) + 24–27 s estimate (Linux) | Small |
+| 3 | `xtask`: parallelise `mst` `pieces`, skip unused WAV encoding, parse AST once in `lint`, share `worktrees` fixture | `xtask/src/mst/{render.rs,tests/pieces.rs}`, `xtask/src/lint/**`, `xtask/src/worktrees/tests.rs` | 28–35 s estimate / 17–31 s estimate | Medium |
+| 4 | `oxysol`: remove 148 redundant full-track determinism renders in `audio/tests/kits.rs` | `src/audio/tests/kits.rs` | 14–15 s estimate / 15–18 s estimate | Small |
+| 5 | `oxysol-tui` board & accessibility: `guidance()` in `yukon_hints`/`now_row`, single-`Board` BFS and `Harness` reuse | `crates/tui/src/screens/board/tests/{yukon_hints,now_row,face_down,footer,layout}.rs`, `crates/tui/src/accessibility_tests/board.rs` | 45–55 s estimate / 28–45 s estimate | Medium |
+| 6 | `oxysol-tui` settings & widgets: stop rendering in navigation helpers, trim orthogonal fit/card/dock matrices | `crates/tui/src/screens/settings/tests.rs`, `crates/tui/src/screens/settings/tests/**`, `crates/tui/src/screens/game_select/fold_scroll_tests.rs`, `crates/tui/src/layout/scale_tests.rs`, `crates/tui/src/widgets/{card/tests/styles,overlay/tab_focus_tests,overlay/dock/keys_tests}.rs` | 20–28 s estimate / 15–25 s estimate | Medium |
+| 7 | Profile & core micro-wins: `debug = "line-tables-only"` in `[profile.dev]`, `HashSet` in `moosehide` hints and `pyramid::legal` clone trim | `Cargo.toml`, `crates/core/src/games/{pyramid/tests/legal,yukon/tests/moosehide}.rs`, `crates/core/src/solver/yukon/exhaustive.rs` | 2–4 s run + 23.6 s measured `tui` build / 17–38 s estimate | Small |
+
 
