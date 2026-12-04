@@ -173,12 +173,13 @@ These cards were planned for phase 6 and were not its exit criteria; they keep t
 phase 7 either and run alongside the cards above, in this order. Each step of the solver and hint order makes the next
 one cheaper to measure and needs no rework later.
 
-1. Interface, no solver: O-116 → O-117; O-120 → O-121.
+1. Interface, no solver: O-116, O-117 and O-120 are done; O-121 waits for the owner, after O-115 and O-119.
 2. Solver speed, memory and quality (decision T-60, reasons and numbers in `docs/tech/solver-review.md`): P6-14,
    P8-23, P7-55 and the keys of P6-16 are done, then the rest of P6-16 → P7-56 → P6-15 → P6-17 → P7-13 → O-137. P7-13 changes the rank-group dead test of
    P6-16 for the wrap option, and its Klondike part drops the talon key as a set when the passes are limited, as the
    P6-14 card states.
-3. In-play solver and hints: P6-11 → O-115 → O-119; P6-10 last.
+3. In-play solver and hints: O-115 (the engine part is done, #403; the interface part is the next task) → O-119; P6-11 and
+   P6-10 last.
 
 ### O-116 — The bottom bar: `a`, `e` and `s` by preference, only the ones that are available
 
@@ -496,6 +497,9 @@ one cheaper to measure and needs no rework later.
     cannot see the face-down cards.
 - **Statistics (owner, 2026-12-04, T-67):** the check is general information. It does not mark the game and does not count as a
   hint.
+- **State (2026-12-04):** part A, the engine (`solve_from`, `search_from_piles`), is merged in #403. Part B, the interface with
+  the key `w`, is open. `solve_from` knows the default rules only, so the interface asks `solver_covers` first and says that
+  the check is not available for a game with changed rules.
 - **Plan (solver review 2026-11-25):** a core entry point `solve_from(variant, seed, played: &[Move], budget)`:
   deal, replay `played`, build the model from `piles()` (plus `stock_status()` for the Pyramid recycles; nothing else is
   missing: Klondike foundation slots and the talon order are in the piles), search, and verify by replaying `played`
@@ -750,7 +754,7 @@ mock-ups, the row states and the place of every setting is in `docs/tech/setting
 Order of work:
 
 1. Done: O-143, O-145, O-146, O-147, O-149 and O-151. The cards that share `screens/settings/**` run one at a time.
-2. O-117, O-119 and P6-10, one after another: they share the quick options window.
+2. O-117 (done), O-119 and P6-10, one after another: they share the quick options window.
 3. Done: P7-44, O-150 and P7-21. Next: O-144.
 
 Sound and the general settings are in this phase; O-148 (layout faults) and O-152 (two windows) are in phase 8 (owner,
@@ -1658,6 +1662,23 @@ Order of work:
 - **Acceptance:**
   - `cargo xtask check --quick` passes; core unit-test and integration-test counts unchanged; the listed deal and flow
     clone pairs are removed; 0 lint warnings.
+
+### O-157 — Settings: `p` on "Fades on a win" plays the fade itself
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-04.
+- **Depends on:** O-144
+- **Files:** `crates/tui/src/screens/settings/listen.rs`, `crates/tui/src/audio/**`, `crates/audio/src/**`, `src/` (the sound adapter),
+  `locales/*/settings.toml` (only if the description changes), tests
+- **Problem:** the row "Fades on a win" decides how the music and the win piece meet, and the player cannot hear that without
+  winning a game.
+- **Scope:**
+  - `p` on the row plays a short sequence: music, its fade, the win piece, and the music that fades in again. With the setting
+    off, it plays the same sequence without the fades, so both can be compared.
+  - It uses the same fade code as a real win, not a copy. Leaving the row or the screen, or `p` again, stops it, and the music
+    of the game is then as it was before.
+- **Acceptance:** tests of the order of the sequence with the setting on and off, and of the stop. The PR names the steps with
+  which the owner can listen to it.
 
 ## Interface inventory (2026-12-03)
 

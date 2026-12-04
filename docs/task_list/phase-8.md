@@ -16,7 +16,8 @@ Exit criteria:
 - the question before Ctrl+C quits, P8-52, is DONE (decision T-67);
 - the hints and the end of a game, P8-29 to P8-33, are DONE (decision T-64);
 - the JSON snapshot, P8-34 to P8-42, and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
-- the rest of the interface inventory, O-153 to O-155, is DONE.
+- the rest of the interface inventory, O-153 to O-155, is DONE;
+- the owner's remarks on the settings and on new games, P8-53 to P8-56, and the faults from the scenario pictures, P8-57, are DONE.
 
 Order of work: P8-45 before everything else, because it makes every check of the phase shorter; the other faster checks P8-46 to P8-51 follow early. Then the documentation cards, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21, the build scripts P8-24 and the download page P8-25 come before P7-02, which describes them. The hints P8-29 to P8-33 come early, because they change what the documentation describes. The JSON snapshot P8-34 to P8-42 runs as one chain alongside. The reviews P8-43 and P8-44 come after P8-13 and before P8-14. The test cards P8-22 and P8-26 to P8-28 come before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
 
@@ -892,6 +893,96 @@ O-154, because both change code of the theme; O-155 at any point.
   button press or wheel turn clears it; a release or a move does not.
 - **Acceptance:** a test clicks "Played seeds" without any played game (press and release) and moves the mouse: the reason
   is still there, and the next key clears it. The test fails before the change.
+
+## Settings, new games and the scenario pictures (2026-12-04)
+
+Remarks of the owner while playing, and faults seen in the pictures of `cargo xtask scenarios` (P7-09). The cards run at any
+point of the phase. P8-53 and P8-54 share `crates/tui/src/screens/settings/**` with O-148 and P8-56, so these four run one
+after another.
+
+### P8-53 — Settings, Sound: an icon to listen to every sample
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-04.
+- **Depends on:** O-148
+- **Files:** `crates/tui/src/screens/settings/**`, `crates/tui/src/widgets/sound_row.rs`, `crates/tui/src/glyphs.rs` and `crates/tui/src/glyphs/**`,
+  `locales/*/{settings,help}.toml`, `docs/tech/ui-inventory.md`, tests
+- **Problem:** a sample plays only with `p`, which the footer names. A player with a mouse has nothing to click, and nothing on
+  the screen says that a sample is playing.
+- **Scope:**
+  - Every row of the Sound tab that has a sample shows a listen icon. A click on it plays the sample, as `p` does.
+  - While the sample plays, the icon changes its color and its shape, or moves. It never changes by color alone, and the ASCII
+    set has its own two forms. With reduced motion it only changes its shape.
+  - A second click, or `p` again, stops the sample. At its end the icon returns to the first form by itself.
+  - A row that is not available, or a build without sound, shows no icon that can be clicked.
+- **Acceptance:** tests for click, `p`, stop, the end of the sample, another row while one plays, ASCII and a build without
+  sound. Every symbol is in the character set that the glyph tests allow. Pictures of both states are in the PR.
+
+### P8-54 — Settings: the preview follows the table color and the table feel
+
+- **Owner:** Small
+- **Priority:** P2. Fault reported by the owner 2026-12-04.
+- **Depends on:** none
+- **Files:** `crates/tui/src/screens/settings/preview.rs`, `crates/tui/src/screens/settings/tests/preview.rs`
+- **Problem:** after a change of the table color the cards of the preview stay on green.
+- **Cause:** `preview.rs::draw` never calls `Theme::with_table(settings.table_colour)`, as `screens/board/view.rs` does, and does
+  not draw the table feel (`table_feel::draw`). The list `PREVIEWED` of the tests has neither `TableColour` nor `TableFeel`.
+- **Scope:** the preview draws its table through the same code as the board. Both fields join `PREVIEWED`.
+- **Acceptance:** the test fails without the fix; pictures of two colors and two feels are in the PR.
+
+### P8-55 — New game: the search dialog does not flash
+
+- **Owner:** Small
+- **Priority:** P2. Owner report 2026-12-04.
+- **Depends on:** none
+- **Files:** `crates/tui/src/app/deals.rs`, `crates/tui/src/app/**` (tests), `docs/tech/architecture.md` (only if it describes the dialog)
+- **Problem:** with "Winnable deals only" on, a new game opens the search dialog at once and closes it with the first proven
+  deal. Mostly that takes a moment, so the dialog flashes and nobody can read it.
+- **Scope:**
+  - The dialog opens only when the search lasts longer than about 0.5 seconds. Once open, it stays for at least about 1 second,
+    also when the deal is found earlier.
+  - Esc cancels the search before the dialog opens, too. Other keys and clicks of this time do not reach the old game.
+  - Both times are named constants and come from the clock that the tests control.
+- **Acceptance:** tests for a quick search (no dialog), a slow one, one that ends just after the dialog opened, Esc before and
+  after it opened, and a key pressed in between.
+
+### P8-56 — "Winnable deals only": a row in the settings and a readable switch
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-04.
+- **Depends on:** O-148
+- **Files:** `crates/tui/src/screens/settings/**`, `crates/tui/src/screens/game_select/**`, `locales/*/{settings,menu}.toml`,
+  `docs/tech/ui-inventory.md`, tests
+- **Problem:** the setting `winnable_only` is saved but can be changed only in "Choose a game". There it reads
+  `[ w Winnable deals only: off ]`: the key looks like a part of the name, and nothing shows that this is a switch.
+- **Scope:**
+  - Settings, Gameplay gets the row "Winnable deals only" with On and Off. Its description says that every new game is then
+    checked by the solver, that a typed seed is dealt as typed, and that games with changed rules are not searched.
+  - It is the same value as in "Choose a game": a change in one place shows in the other.
+  - "Choose a game" shows a switch with both answers and its key, for example `Winnable deals only (w):  [Yes]  No`. The chosen
+    answer is marked by its shape too, not by color alone. The switch for undo above it gets the same look.
+  - The same words for the two states in both places, in every language.
+- **Acceptance:** tests for keyboard and mouse in both places, for the shared value, for ASCII, for the longest translation at
+  the smallest supported size, and for a game with changed rules. Pictures of both screens are in the PR.
+
+### P8-57 — Six faults from the scenario pictures
+
+- **Owner:** Small
+- **Priority:** P3. Found in the pictures of P7-09, accepted by the owner 2026-12-04.
+- **Depends on:** P7-09
+- **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/widgets/card/rows.rs`, `crates/tui/src/screens/board/**`, tests
+- **Scope:** each fault can be seen with the named scenario of `dev/scenarios/`.
+  1. `help` at 160x50, docked, Command line: the descriptions of the options lose their column, and lines that were already
+     wrapped wrap again, so single words stand alone. The text wraps once, to the real width.
+  2. `help` at 100x30: the centered window covers the row `Now` and leaves a fragment of it beside the frame.
+  3. `help` at 100x30 and 120x40: the title says "Dock: right" although the window stays centered, because docking needs 130
+     columns. The title names what is on the screen.
+  4. `help`, Rules: the active tab has brackets only, without the color and the underline that Keys and Command line have.
+  5. `board_windows` at 120x40, possible moves: no space between the arrow of the focus and the bullet, and the row and the
+     button Close look focused at the same time.
+  6. `klondike` at 100x30: a column with one face-down card has no label `x1`, while the others have `x2`, `x3` and so on.
+- **Acceptance:** one test per fault that fails without its fix, and the pictures before and after in the PR. A fault that turns
+  out to be intended is left as it is, and the PR says why.
 
 ## Release files and installers
 
