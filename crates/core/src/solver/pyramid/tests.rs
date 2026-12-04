@@ -95,3 +95,13 @@ fn kings_are_removed_at_once() {
     assert_eq!(moves.len(), 1);
     assert_eq!(position.mask.count_ones(), 2);
 }
+
+#[test]
+fn a_king_that_the_winning_removal_uncovers_stays() {
+    let slot = PileRef::Pyramid { row: 0, index: 0 };
+    let piles = vec![pile(slot, "", "6S"), pile(PileRef::Stock, "", "KD 7C")];
+    let Outcome::Won(moves) = search(&piles) else {
+        panic!("the pair clears the pyramid");
+    };
+    assert_eq!(moves.len(), 1);
+}
