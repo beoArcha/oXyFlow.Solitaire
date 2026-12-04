@@ -142,3 +142,20 @@ fn a_key_step_changes_the_svg_of_the_frame() {
     headless.step(Input::Key(key)).expect("key step");
     assert_ne!(before, images::svg_of(&headless));
 }
+
+#[test]
+fn bold_and_italic_text_is_drawn_with_the_regular_face() {
+    let svg = concat!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 9 19\" width=\"9\" height=\"19\">",
+        "<rect width=\"9\" height=\"19\" fill=\"#000000\"/>",
+        "<text x=\"0\" y=\"14\" fill=\"#ffffff\" font-family=\"'oXySol Mono',monospace\"",
+        " font-size=\"15\" font-weight=\"bold\" font-style=\"italic\">W</text></svg>"
+    );
+    let png = images::png_of(svg, 1).expect("png of bold italic text");
+    let pixmap = decode(&png.bytes);
+    let lit = (0..9)
+        .flat_map(|x| (0..19).map(move |y| (x, y)))
+        .filter(|&(x, y)| pixel(&pixmap, x, y)[0] > 0)
+        .count();
+    assert!(lit >= MIN_LETTER_PIXELS, "only {lit} lit pixels");
+}
