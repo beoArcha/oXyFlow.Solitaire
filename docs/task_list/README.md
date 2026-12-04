@@ -20,7 +20,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver (with its review), hint and interface cards moved from phase 6 | in progress (now) | 60 | 25 |
+| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver (with its review), hint and interface cards moved from phase 6 | in progress (now) | 60 | 26 |
 | 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper, installers, code review | planned | 0 | 25 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 31 |
 
@@ -90,7 +90,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    (Medium) in parallel. **Milestone: 0.5.**
 6. Phase 6 (0.6): done, gate passed 2026-11-27. **Milestone: 0.6.** The other open phase 6 cards moved to phase 7
    (review 2026-11-26).
-7. Phase 7 (0.7, now): P7-04 (Small) → P7-05 (Medium, after its DRAFT is final); the dev screenshots P7-06 → P7-07 →
+7. Phase 7 (0.7, now): P7-04 (Small) → P7-05 → P7-57 (Medium); the dev screenshots P7-06 → P7-07 →
    P7-08 → P7-09 (Medium). **Milestone: 0.7.** Alongside, the cards moved from phase 6, in this order (phase-7.md,
    "Moved from phase 6"): O-116 → O-117; O-120 → O-121; P6-14, P8-23 and P7-55 (done), then P6-16 → P7-56 → P6-15 → P6-17 → P7-13 → O-137 (T-60);
    P6-11 → O-115 → O-119; P6-10. Sound (phase-7.md, "Order of work"): done, except O-144; Settings and quick options (phase-7.md, the section of that name): done, except O-144; code quality: done, except O-137 after the solver cards; test review: P7-54, alone, because it measures time; interface inventory: O-153, then O-154; O-155 at any point.
@@ -403,15 +403,16 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-52 | `.mst`: every piece says what it conveys | Small | P7-41 | DONE |
 | P7-51 | Remove the old loops and the placeholder | Small | all nine pieces | DONE |
 | P7-04 | Card style: Hungarian suits (Unicode) | Small | P6-04 | DONE |
-| P7-05 | Game: Scorpion | Medium | P6-05 | DRAFT |
-| P7-10 | FreeCell family: Baker's Game and a choice of 1 to 4 cells | Medium | P6-05, P6-12 | DRAFT |
-| P7-11 | FreeCell family: Eight Off and Seahaven Towers | Medium | P7-10 | DRAFT |
-| P7-12 | TriPeaks family: no K–A wrap, and Four Peaks | Medium | P6-05 | DRAFT |
-| P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-55, P7-56 | TODO |
+| P7-05 | Games: Scorpion and Wasp | Medium | P6-05 | TODO |
+| P7-57 | Game: Three Blind Mice | Medium | P7-05 | TODO |
+| P7-10 | FreeCell family: Baker's Game and a choice of 1 to 4 cells | Medium | P6-05, P6-12 | TODO |
+| P7-11 | FreeCell family: Eight Off and Seahaven Towers | Medium | P7-10 | TODO |
+| P7-12 | TriPeaks: an option without the King–Ace wrap | Small | P6-05 | TODO |
+| P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56 | TODO |
 | O-116 | The bottom bar: `a`, `e` and `s` by preference, only the ones that are available | Medium | O-110 | DONE |
 | O-117 | A setting for `e`: off, semi-automatic (to the focused pile) or automatic | Medium | O-116, O-150 | TODO |
 | O-120 | Settings: clear game history and statistics (soft delete) | Medium | — | DONE |
-| O-121 | Achievements: a menu entry and the latest one in the top right corner | Medium | O-120 | DRAFT |
+| O-121 | Achievements: a menu entry and the latest one in the top right corner | Medium | O-120 | TODO |
 | P6-14 | Klondike solver: best-first, a canonical draw-1 talon, safe cards stay home | Medium | P6-12 | DONE |
 | P8-23 | Solver review: every game, and the packed position where it fits | Medium | P6-14 | DONE |
 | P7-55 | Klondike solver: no repeated talon steps, a short depth-first pass | Small | P6-14 | DONE |
