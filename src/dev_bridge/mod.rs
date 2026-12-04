@@ -103,21 +103,22 @@ pub fn run_with_options<R: BufRead, W: Write>(
             continue;
         }
         let was_started = session.headless.is_some();
-        let (response, cmd_name, stop) = session.process_line(trimmed);
+        let outcome = session.process_line(trimmed);
         if let Some(log) = dev_log.as_deref_mut() {
             let after = session.snapshot();
             log.record_step(
                 trimmed,
-                cmd_name.as_deref(),
+                outcome.cmd.as_deref(),
                 was_started,
+                outcome.ran,
                 after.as_ref(),
-                &response,
+                &outcome.response,
             )?;
         }
-        let json = serde_json::to_string(&response).map_err(io::Error::other)?;
+        let json = serde_json::to_string(&outcome.response).map_err(io::Error::other)?;
         writeln!(writer, "{json}")?;
         writer.flush()?;
-        if stop {
+        if outcome.stop {
             break;
         }
     }
@@ -145,7 +146,7 @@ impl BridgeSession {
         self.headless.as_ref().map(Headless::snapshot)
     }
 
-    fn process_line(&mut self, line: &str) -> (Response, Option<String>, bool) {
+    fn process_line(&mut self, line: &str) -> Outcome {
         let cmd = match parse_command(line) {
             Ok(cmd) => cmd,
             Err(err) => {
@@ -153,24 +154,26 @@ impl BridgeSession {
                     ProtocolError::UnknownCommand(name) => Some(name.clone()),
                     _ => None,
                 };
-                return (
-                    Response::error(self.frame_id(), err.to_string()),
-                    cmd_name,
-                    false,
-                );
+                return Outcome::refused(self.frame_id(), &err, cmd_name);
             }
         };
         let cmd_name = Some(command_name(&cmd).to_owned());
         if matches!(cmd, Command::Quit) {
-            return (self.handle_quit(), cmd_name, true);
+            return Outcome {
+                response: self.handle_quit(),
+                cmd: cmd_name,
+                stop: true,
+                ran: false,
+            };
         }
         match self.execute(cmd) {
-            Ok(response) => (response, cmd_name, false),
-            Err(err) => (
-                Response::error(self.frame_id(), err.to_string()),
-                cmd_name,
-                false,
-            ),
+            Ok(response) => Outcome {
+                response,
+                cmd: cmd_name,
+                stop: false,
+                ran: true,
+            },
+            Err(err) => Outcome::refused(self.frame_id(), &err, cmd_name),
         }
     }
 
@@ -185,6 +188,42 @@ impl BridgeSession {
             Command::Quit => unreachable!(),
         }
     }
+}
+
+/// What one input line did: its response, its command name, whether the bridge stops, and whether
+/// the command ran (a refused line, such as a bad scale or unknown field, did not).
+struct Outcome {
+    response: Response,
+    cmd: Option<String>,
+    stop: bool,
+    ran: bool,
+}
+
+impl Outcome {
+    fn refused(frame_id: Option<u64>, err: &ProtocolError, cmd: Option<String>) -> Self {
+        Self {
+            response: Response::error(frame_id, describe(err)),
+            cmd,
+            stop: false,
+            ran: false,
+        }
+    }
+}
+
+/// The message of `error` followed by the messages of its sources, skipping any source whose
+/// message the text already contains.
+fn describe(error: &dyn std::error::Error) -> String {
+    let mut text = error.to_string();
+    let mut source = error.source();
+    while let Some(cause) = source {
+        let message = cause.to_string();
+        if !text.contains(&message) {
+            text.push_str(": ");
+            text.push_str(&message);
+        }
+        source = cause.source();
+    }
+    text
 }
 
 fn command_name(cmd: &Command) -> &'static str {

@@ -4,12 +4,31 @@ use std::path::{Path, PathBuf, absolute};
 
 use oxysol_tui::Headless;
 
+use serde::Serialize;
+
 use super::ProtocolError;
 use super::images::{self, ImageError, MAX_SCALE};
-use super::protocol::{CaptureArgs, ImageFormat, ImageInfo};
+use super::protocol::CaptureArgs;
 
 const DEFAULT_SCALE: u32 = 1;
 const MIN_SCALE: u32 = 1;
+
+/// Format of an image file written by `capture` or `snapshot`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ImageFormat {
+    Svg,
+    Png,
+}
+
+/// One image file written for the current frame; `width` and `height` are in pixels.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ImageInfo {
+    pub path: String,
+    pub format: ImageFormat,
+    pub width: u32,
+    pub height: u32,
+}
 
 /// Refuses a scale outside `1..=MAX_SCALE` before the command runs.
 pub fn validate(capture: Option<&CaptureArgs>) -> Result<(), ProtocolError> {

@@ -3,6 +3,8 @@
 use oxysol_tui::{CellPos, FocusSnapshot, OverlayKind, ScreenKind, UiSnapshot};
 use serde::{Deserialize, Serialize};
 
+use super::capture::ImageInfo;
+
 const fn default_cols() -> u16 {
     120
 }
@@ -29,6 +31,7 @@ fn default_theme() -> String {
 
 /// Optional image files written after a step (`capture` field) or by `snapshot` (flattened fields).
 #[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct CaptureArgs {
     pub svg_path: Option<String>,
     pub png_path: Option<String>,
@@ -37,6 +40,7 @@ pub struct CaptureArgs {
 
 /// Parameters of the `start` command.
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct StartArgs {
     #[serde(default = "default_cols")]
     pub cols: u16,
@@ -61,6 +65,7 @@ pub struct StartArgs {
 
 /// Parameters of the `key` command.
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct KeyArgs {
     pub key: String,
     #[serde(default)]
@@ -74,6 +79,7 @@ pub struct KeyArgs {
 
 /// Parameters of the `mouse` command.
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct MouseArgs {
     pub action: String,
     pub x: u16,
@@ -89,6 +95,7 @@ pub struct MouseArgs {
 
 /// Parameters of the `resize` command.
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ResizeArgs {
     pub cols: u16,
     pub rows: u16,
@@ -101,6 +108,7 @@ pub struct ResizeArgs {
 
 /// Parameters of the `tick` command.
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct TickArgs {
     #[serde(default)]
     pub ms: u64,
@@ -113,13 +121,26 @@ pub struct TickArgs {
 
 /// Parameters of the `snapshot` command.
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct SnapshotArgs {
     #[serde(default = "default_true")]
     pub include_text: bool,
     #[serde(default = "default_true")]
     pub include_state: bool,
-    #[serde(flatten)]
-    pub capture: CaptureArgs,
+    pub svg_path: Option<String>,
+    pub png_path: Option<String>,
+    pub scale: Option<u32>,
+}
+
+impl SnapshotArgs {
+    /// The `capture` fields of this `snapshot` command, as the same type the other commands use.
+    pub fn capture(&self) -> CaptureArgs {
+        CaptureArgs {
+            svg_path: self.svg_path.clone(),
+            png_path: self.png_path.clone(),
+            scale: self.scale,
+        }
+    }
 }
 
 /// Incoming JSON-line command.
@@ -174,23 +195,6 @@ pub enum BridgeEvent {
         rows: u16,
     },
     Quit,
-}
-
-/// Format of an image file written by `capture` or `snapshot`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum ImageFormat {
-    Svg,
-    Png,
-}
-
-/// One image file written for the current frame; `width` and `height` are in pixels.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct ImageInfo {
-    pub path: String,
-    pub format: ImageFormat,
-    pub width: u32,
-    pub height: u32,
 }
 
 /// Outgoing JSON-line response.

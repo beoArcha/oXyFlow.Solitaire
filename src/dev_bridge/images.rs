@@ -16,6 +16,10 @@ use thiserror::Error;
 /// Largest integer scale accepted for PNG output.
 pub const MAX_SCALE: u32 = 4;
 
+/// Largest number of pixels (width times height) of one PNG; a larger frame is refused before
+/// its pixel buffer is allocated.
+pub const MAX_PIXELS: u64 = 100_000_000;
+
 const FONT_BYTES: &[u8] = include_bytes!("../../assets/fonts/oXySolMono-Regular.ttf");
 const FONT_FAMILY: &str = "oXySol Mono";
 const TEMP_PREFIX: &str = ".";
@@ -30,8 +34,12 @@ static TEMP_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 pub enum ImageError {
     #[error("cannot parse the SVG of the frame")]
     Svg(#[source] usvg::Error),
-    #[error("cannot allocate a {width}x{height} pixel canvas")]
+    #[error("a {width}x{height} pixel image is too large (at most {max} pixels)", max = MAX_PIXELS)]
     Canvas { width: u32, height: u32 },
+    #[error("`{path}` has no file name")]
+    NoFileName { path: PathBuf },
+    #[error("the folder of `{path}` does not exist")]
+    MissingFolder { path: PathBuf },
     #[error("cannot encode the PNG")]
     Encode(#[source] io::Error),
     #[error("cannot write `{path}`")]
@@ -76,6 +84,7 @@ pub fn png_of(svg: &str, scale: u32) -> Result<Png, ImageError> {
     let size = tree.size();
     let width = scaled_pixels(size.width(), scale);
     let height = scaled_pixels(size.height(), scale);
+    check_canvas(width, height)?;
     let mut pixmap = Pixmap::new(width, height).ok_or(ImageError::Canvas { width, height })?;
     let zoom = scale as f32;
     resvg::render(
@@ -94,8 +103,19 @@ pub fn png_of(svg: &str, scale: u32) -> Result<Png, ImageError> {
 }
 
 /// Writes `bytes` to `path` through a temporary file in the same folder, then renames it over
-/// `path`. The folder must exist; on failure no temporary file is left behind.
+/// `path`. The path must name a file in an existing folder, which is checked before anything is
+/// written; on failure no temporary file is left behind.
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), ImageError> {
+    if path.file_name().is_none() {
+        return Err(ImageError::NoFileName {
+            path: path.to_path_buf(),
+        });
+    }
+    if !folder_of(path).is_dir() {
+        return Err(ImageError::MissingFolder {
+            path: path.to_path_buf(),
+        });
+    }
     let temp = temp_path_for(path);
     let mut file = create_new(&temp).map_err(|source| write_error(path, source))?;
     let written = file.write_all(bytes).and_then(|()| file.sync_all());
@@ -123,6 +143,21 @@ fn font_database() -> Arc<fontdb::Database> {
 
 fn scaled_pixels(value: f32, scale: u32) -> u32 {
     (value * scale as f32).round() as u32
+}
+
+pub(super) fn check_canvas(width: u32, height: u32) -> Result<(), ImageError> {
+    if u64::from(width) * u64::from(height) > MAX_PIXELS {
+        Err(ImageError::Canvas { width, height })
+    } else {
+        Ok(())
+    }
+}
+
+fn folder_of(path: &Path) -> &Path {
+    match path.parent() {
+        Some(folder) if !folder.as_os_str().is_empty() => folder,
+        _ => Path::new("."),
+    }
 }
 
 fn temp_path_for(path: &Path) -> PathBuf {

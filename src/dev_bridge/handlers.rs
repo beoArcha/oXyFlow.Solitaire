@@ -7,6 +7,7 @@ use oxysol_tui::{Headless, Input, UiSnapshot};
 use super::BridgeSession;
 use super::ProtocolError;
 use super::capture;
+use super::describe;
 use super::input_map::{StartTarget, build_start_config, parse_key_event, parse_mouse_inputs};
 use super::protocol::{
     BridgeEvent, CaptureArgs, KeyArgs, MouseArgs, ResizeArgs, Response, SnapshotArgs, StartArgs,
@@ -102,10 +103,11 @@ impl BridgeSession {
     }
 
     pub(super) fn handle_snapshot(&self, args: SnapshotArgs) -> Result<Response, ProtocolError> {
-        capture::validate(Some(&args.capture))?;
+        let capture = args.capture();
+        capture::validate(Some(&capture))?;
         let headless = self.headless.as_ref().ok_or(ProtocolError::NotStarted)?;
         let response = response_of(headless, Vec::new(), args.include_text, args.include_state);
-        self.finish(response, Some(&args.capture))
+        self.finish(response, Some(&capture))
     }
 
     pub(super) fn handle_quit(&self) -> Response {
@@ -127,13 +129,21 @@ impl BridgeSession {
         self.headless.as_mut().ok_or(ProtocolError::NotStarted)
     }
 
+    /// Writes the frame named by `capture`. A failed write keeps the step's response (its
+    /// `frame_id`, `events` and requested `state`/`text_frame`) and marks it `ok: false`.
     fn finish(
         &self,
         mut response: Response,
         capture: Option<&CaptureArgs>,
     ) -> Result<Response, ProtocolError> {
         let headless = self.headless.as_ref().ok_or(ProtocolError::NotStarted)?;
-        response.images = capture::write_frame(headless, capture)?;
+        match capture::write_frame(headless, capture) {
+            Ok(images) => response.images = images,
+            Err(err) => {
+                response.ok = false;
+                response.error = Some(describe(&err));
+            }
+        }
         Ok(response)
     }
 }

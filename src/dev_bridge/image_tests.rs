@@ -130,8 +130,9 @@ fn write_atomic_into_a_missing_folder_is_an_error_and_creates_nothing() {
     let missing = dir.path().join("missing");
     let target = missing.join("frame.png");
     let result = images::write_atomic(&target, b"bytes");
-    assert!(matches!(result, Err(ImageError::Write { .. })));
+    assert!(matches!(result, Err(ImageError::MissingFolder { .. })));
     assert!(!missing.exists());
+    assert!(!dir.path().join(".frame.png").exists());
 }
 
 #[test]
@@ -158,4 +159,56 @@ fn bold_and_italic_text_is_drawn_with_the_regular_face() {
         .filter(|&(x, y)| pixel(&pixmap, x, y)[0] > 0)
         .count();
     assert!(lit >= MIN_LETTER_PIXELS, "only {lit} lit pixels");
+}
+
+#[test]
+fn write_atomic_refuses_a_path_without_a_file_name() {
+    let dir = tempfile::tempdir().expect("temporary folder");
+    let result = images::write_atomic(&dir.path().join(".."), b"bytes");
+    assert!(matches!(result, Err(ImageError::NoFileName { .. })));
+    let names: Vec<_> = std::fs::read_dir(dir.path())
+        .expect("list folder")
+        .collect();
+    assert!(names.is_empty());
+}
+
+#[test]
+fn the_pixel_limit_is_checked_without_allocating() {
+    assert!(images::check_canvas(10_000, 10_000).is_ok());
+    assert!(images::check_canvas(10_001, 10_000).is_err());
+    assert!(matches!(
+        images::check_canvas(u32::MAX, u32::MAX),
+        Err(ImageError::Canvas { .. })
+    ));
+}
+
+#[test]
+fn a_frame_above_the_pixel_limit_is_refused_before_rasterizing() {
+    let svg = concat!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100000 100000\"",
+        " width=\"100000\" height=\"100000\"><rect width=\"1\" height=\"1\"/></svg>"
+    );
+    let result = images::png_of(svg, 4);
+    assert!(matches!(
+        result,
+        Err(ImageError::Canvas {
+            width: 400_000,
+            height: 400_000
+        })
+    ));
+}
+
+#[test]
+fn a_failed_write_message_carries_the_cause_once() {
+    let cause = std::io::Error::other("the system cannot find the path");
+    let error = ImageError::Write {
+        path: std::path::PathBuf::from("frame.svg"),
+        source: cause,
+    };
+    assert_eq!(
+        super::describe(&error),
+        "cannot write `frame.svg`: the system cannot find the path"
+    );
+    let encode = ImageError::Encode(std::io::Error::other("cannot encode the PNG"));
+    assert_eq!(super::describe(&encode), "cannot encode the PNG");
 }

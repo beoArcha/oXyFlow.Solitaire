@@ -72,12 +72,15 @@ impl DevLog {
         })
     }
 
-    /// Appends structured entries for one processed command and its response, then flushes.
+    /// Appends structured entries for one processed command and its response, then flushes. A
+    /// `start` that ran is recorded even when its response is `ok: false` (a failed capture), and
+    /// the events of a step are recorded whatever the response's `ok`.
     pub fn record_step(
         &mut self,
         raw: &str,
         cmd: Option<&str>,
         was_started: bool,
+        ran: bool,
         after_state: Option<&UiSnapshot>,
         response: &Response,
     ) -> io::Result<()> {
@@ -100,7 +103,7 @@ impl DevLog {
         let Some(frame_id) = response.frame_id else {
             return self.writer.flush();
         };
-        if cmd == Some("start") && response.ok {
+        if cmd == Some("start") && ran {
             self.record_start(
                 frame_id,
                 was_started,

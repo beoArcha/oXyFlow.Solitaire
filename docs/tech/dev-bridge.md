@@ -21,6 +21,8 @@ Optional flags valid alongside `--dev-bridge`:
 
 Send one compact JSON object per line. Blank lines are ignored; EOF or `{"cmd":"quit"}` ends the session cleanly.
 
+Unknown fields are refused: a command with a field that no command takes (a misspelled `capture` key, or `png_path` placed directly on `key`) returns `ok: false` with an `error` that names the field (`unknown field `png_path`, expected one of ...`), and the step does not run. `quit` takes no fields.
+
 | `cmd` | Parameters (`defaults`) | Description |
 |---|---|---|
 | `start` | `cols` (`120`), `rows` (`40`), `game` (`"menu"` or variant slug), `seed`, `ascii` (`false`), `colors` (`"truecolor"`), `lang` (`"en-US"`), `theme` (`"dark"`), `include_text` (`false`), `include_state` (`true`), `capture` | Creates or replaces the headless session at `frame_id: 0`. Game slugs include `klondike`, `klondike_three`, `spider`, `spider_two`, `spider_four`, `freecell`, `pyramid`, `pyramid_classic`, `yukon`, `yukon_russian`, `yukon_alaska`, `yukon_moosehide`, `yukon_australian`, `golf`, `tripeaks`. |
@@ -39,7 +41,9 @@ Every command that makes a frame (`start`, `key`, `mouse`, `resize`, `tick`) acc
 - `png_path`: writes a PNG rasterized from that SVG with `resvg`.
 - `scale`: integer `1` to `4` (default `1`), applied to the PNG only. Any other value is refused with `ok: false` before the step runs.
 
-Both paths are resolved to absolute paths. Each file is written to a temporary file in the same folder and renamed over the target, so an existing file is replaced and a reader never sees a half-written image. The folder must exist; it is never created.
+A PNG may not have more than 100 000 000 pixels (width times height). A larger one, such as a grid at scale 4 whose PNG would exceed that, is refused with `ok: false` before any pixel memory is allocated; no file is written.
+
+Both paths are resolved to absolute paths. The path must name a file (not a folder, and not a path ending in `..`), and its folder must exist; both are checked before anything is written, and the folder is never created. Each file is written to a temporary file in the same folder and renamed over the target, so an existing file is replaced and a reader never sees a half-written image.
 
 The PNG uses only the embedded `oXySol Mono` font (`assets/fonts/oXySolMono-Regular.ttf`, compiled into the binary). System fonts are never loaded, so the same frame gives the same pixels on every OS. Bold and italic text use the same regular face. If a PNG shows letters as empty boxes or shows no text at all, the embedded font did not load; that is a bug, not a missing system font.
 
@@ -52,7 +56,12 @@ Example: start Klondike on a fixed deal, then take a PNG at scale 2 after one ke
 
 The second response has `"frame_id":1` and an `images` list with `path`, `format` (`"svg"` or `"png"`), and `width` and `height` in pixels (for the example, `2160` × `1520`).
 
-A file that cannot be written (for example, a missing folder) returns `ok: false` with an `error` that names the path. The session stays alive and the step has already happened, so `frame_id` is the new frame. That response carries no `images` and no `events`, and any SVG written before the failing PNG stays on disk.
+A file that cannot be written returns `ok: false`, and the session stays alive. The step has already happened, so the response is the step's own response: `frame_id` is the new frame, `events` are the events of that step, and `state` and `text_frame` are included when requested. Only `images` is missing. The `error` names the path and the cause:
+
+- a missing folder: ``the folder of `C:\out\deal.svg` does not exist``;
+- an operating-system failure: ``cannot write `C:\out\deal.svg`: <system message>`` (the system message is the source error, added once).
+
+Any SVG written before a failing PNG stays on disk.
 
 ## Responses (`stdout`) and `--dev-log`
 
@@ -71,4 +80,6 @@ When `--dev-log <path>` is active, each processed step appends JSON lines tagged
 - `transition`: screen/mode/overlay/hover/status/resize/win/quit transitions (`"event"`, optional `"from"`, `"to"`, `"cols"`, `"rows"`)
 - `focus`: keyboard/UI focus changes (`"from"`, `"to"`)
 - `move`: accepted or rejected move outcomes (`"accepted"`, optional `"moves"`, optional `"message"`)
-- `error`: `"source": "engine"` on move/UI errors and `"source": "protocol"` on invalid commands
+- `error`: `"source": "engine"` on move/UI errors and `"source": "protocol"` on invalid commands and failed writes
+
+A `start` that ran is recorded (`started` or `restarted`) even when its response is `ok: false` because a file could not be written, and the events of every step are recorded with that step's `frame_id`, also for `ok: false` responses. A step refused before it ran (bad scale, unknown field, no session) writes only its `command` and `error` entries.
