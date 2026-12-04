@@ -1621,55 +1621,7 @@ Order of work:
 
 ## Interface inventory (2026-12-03)
 
-Found when `docs/tech/ui-inventory.md` was compared with the code (#385). O-153 first; both change code of the theme.
-
-### O-153 — Light theme with color vision: a focus frame that is visible on dialogs
-
-- **Owner:** Small
-- **Priority:** P2. Accessibility: the frame is nearly invisible for the players the modes are made for.
-- **Depends on:** none
-- **Files:** `crates/tui/src/theme/**`, `assets/themes/light.toml`, `docs/tech/ui-inventory.md`, snapshots
-- **Scope:**
-  - In the light theme the color vision modes set `BorderFocus` to a light yellow or pink (`theme/vision.rs`). On the white
-    `Surface` this is about 1.2:1 to 1.7:1. It is the frame of every dialog, of the docked windows, of the language list
-    and of the focused card.
-  - Add `BorderFocus` on `Surface` to `MARK_PAIRS`, so every theme and every color vision mode is tested at 3:1, then choose
-    colors that reach 3:1 on `Surface` and on `Table`. The normal light theme already has such a color.
-  - `Border` on `Background` is 2.88:1 in the light theme and no test covers it. Find where it is drawn. If it carries
-    information there, raise it to 3:1 and test it; if not, say so in the report.
-- **Acceptance:** the new pair fails before the color change and passes after it; the minimum color difference between
-  the marks (`simulated_meaning_tokens_maintain_minimum_color_difference`) still holds; user themes that pass today are
-  checked on the new pair, and the report says what a player sees when one fails.
-
-### O-154 — WGL4 test: the real character set; old comments of the interface code
-
-- **Owner:** Small
-- **Priority:** P3.
-- **Depends on:** O-153
-- **Files:** `crates/tui/src/glyphs/**`, `crates/tui/src/glyphs.rs`, `crates/tui/src/celebration/**`,
-  `crates/tui/src/settings.rs`, `crates/tui/src/settings/aids.rs`, `crates/tui/src/theme/{contrast,ansi}.rs`,
-  `crates/tui/src/widgets/card/**`, `crates/tui/src/widgets/guide/legend.rs`, `docs/tech/ui-inventory.md`, snapshots
-- **Scope:**
-  - `is_wgl4` accepts `✓`, `✗` and `★`. Compare the whole list with the published WGL4 table and remove what is not in it.
-    Replace such a character where the game draws it as text, unless the classic Windows console fonts are shown to have
-    it; then name the exception and its reason in the test.
-  - Comments that describe older code: `///` in `aids.rs`, the module comments of `contrast.rs` and `ansi.rs`, "P7-21
-    consumes this setting" in `settings.rs`, the mosaic comments of the card backs, the count of marks in `legend.rs`.
-    Delete a comment that only repeats the code.
-- **Acceptance:** the report lists every difference between `is_wgl4` and the published table; no behavior change apart
-  from replaced characters.
-
-### O-155 — Seed screen: the reason stays after a mouse click
-
-- **Owner:** Small
-- **Priority:** P3. Found in the review of P7-19 (#384).
-- **Depends on:** P7-19
-- **Files:** `crates/tui/src/screens/main_menu/seed_screen.rs`, `crates/tui/src/screens/main_menu/seed_flow_tests.rs`
-- **Scope:** an option of the seed screen that cannot open says why under the list. Every mouse event clears this text, also
-  the release of the button, so after a click the reason shows only while the button is held. Only the next key press,
-  button press or wheel turn clears it; a release or a move does not.
-- **Acceptance:** a test clicks "Played seeds" without any played game (press and release) and moves the mouse: the reason
-  is still there, and the next key clears it. The test fails before the change.
+O-153, O-154 and O-155 moved to phase 8 on 2026-12-04 and keep their IDs.
 
 ### O-156 — Shortcuts work with Caps Lock on
 
