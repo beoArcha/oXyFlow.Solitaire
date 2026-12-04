@@ -1,6 +1,6 @@
 //! Command handlers of the bridge session. A handler runs its step on the headless session, then
 //! builds the response; `capture` writes the frame after the step and is refused before it when
-//! its scale is invalid.
+//! its scale is invalid or when the session is a script, which writes its own frames.
 
 use oxysol_tui::{Headless, Input, UiSnapshot};
 
@@ -16,13 +16,23 @@ use super::protocol::{
 
 impl BridgeSession {
     pub(super) fn handle_start(&mut self, args: StartArgs) -> Result<Response, ProtocolError> {
-        capture::validate(args.capture.as_ref())?;
+        self.check_capture(args.capture.as_ref())?;
         let include_text = args.include_text;
         let include_state = args.include_state;
-        let (config, target) = build_start_config(&args, self.default_seed)?;
+        let (config, target) = build_start_config(&args, self.default_seed, self.default_size)?;
+        let size = (config.cols, config.rows);
         let mut headless = Headless::new(config)?;
         if let StartTarget::Game(variant) = target {
             headless.start_game(variant, args.seed.or(self.default_seed), true);
+        }
+        if self.script.is_enabled() {
+            let seed = headless
+                .snapshot()
+                .game_stats
+                .map(|stats| stats.seed)
+                .or(args.seed)
+                .or(self.default_seed);
+            self.script.note_start(seed, size);
         }
         let response = response_of(&headless, Vec::new(), include_text, include_state);
         self.headless = Some(headless);
@@ -30,7 +40,7 @@ impl BridgeSession {
     }
 
     pub(super) fn handle_key(&mut self, args: KeyArgs) -> Result<Response, ProtocolError> {
-        capture::validate(args.capture.as_ref())?;
+        self.check_capture(args.capture.as_ref())?;
         let key_event = parse_key_event(&args.key, &args.modifiers)?;
         let headless = self.headless_mut()?;
         let before = headless.snapshot();
@@ -46,7 +56,7 @@ impl BridgeSession {
     }
 
     pub(super) fn handle_mouse(&mut self, args: MouseArgs) -> Result<Response, ProtocolError> {
-        capture::validate(args.capture.as_ref())?;
+        self.check_capture(args.capture.as_ref())?;
         let inputs = parse_mouse_inputs(&args.action, args.x, args.y, &args.modifiers)?;
         let headless = self.headless_mut()?;
         let before = headless.snapshot();
@@ -64,7 +74,7 @@ impl BridgeSession {
     }
 
     pub(super) fn handle_resize(&mut self, args: ResizeArgs) -> Result<Response, ProtocolError> {
-        capture::validate(args.capture.as_ref())?;
+        self.check_capture(args.capture.as_ref())?;
         if args.cols == 0 || args.rows == 0 {
             return Err(ProtocolError::InvalidDimensions {
                 cols: args.cols,
@@ -84,11 +94,12 @@ impl BridgeSession {
             args.include_text,
             args.include_state,
         );
+        self.script.note_viewport((args.cols, args.rows));
         self.finish(response, args.capture.as_ref())
     }
 
     pub(super) fn handle_tick(&mut self, args: TickArgs) -> Result<Response, ProtocolError> {
-        capture::validate(args.capture.as_ref())?;
+        self.check_capture(args.capture.as_ref())?;
         let headless = self.headless_mut()?;
         let before = headless.snapshot();
         headless.tick(args.ms)?;
@@ -99,10 +110,23 @@ impl BridgeSession {
             args.include_text,
             args.include_state,
         );
+        self.script.add_elapsed(args.ms);
         self.finish(response, args.capture.as_ref())
     }
 
-    pub(super) fn handle_snapshot(&self, args: SnapshotArgs) -> Result<Response, ProtocolError> {
+    pub(super) fn handle_snapshot(
+        &mut self,
+        args: SnapshotArgs,
+    ) -> Result<Response, ProtocolError> {
+        if self.script.is_enabled() {
+            let headless = self.headless.as_ref().ok_or(ProtocolError::NotStarted)?;
+            let plan = self.script.plan_frame(&args)?;
+            let response = response_of(headless, Vec::new(), args.include_text, args.include_state);
+            return Ok(self.script.write_frame(headless, plan, response));
+        }
+        if args.name.is_some() {
+            return Err(ProtocolError::NameOutsideScript);
+        }
         let capture = args.capture();
         capture::validate(Some(&capture))?;
         let headless = self.headless.as_ref().ok_or(ProtocolError::NotStarted)?;
@@ -127,6 +151,14 @@ impl BridgeSession {
 
     pub(super) fn headless_mut(&mut self) -> Result<&mut Headless, ProtocolError> {
         self.headless.as_mut().ok_or(ProtocolError::NotStarted)
+    }
+
+    /// Refuses `capture` in a script, then checks its scale as for any session.
+    fn check_capture(&self, capture: Option<&CaptureArgs>) -> Result<(), ProtocolError> {
+        if self.script.is_enabled() && capture.is_some() {
+            return Err(ProtocolError::ScriptOutputField("capture"));
+        }
+        capture::validate(capture)
     }
 
     /// Writes the frame named by `capture`. A failed write keeps the step's response (its
