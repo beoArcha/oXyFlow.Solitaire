@@ -133,10 +133,14 @@ pub fn parse_modifiers(names: &[String]) -> Result<KeyModifiers, ProtocolError> 
     Ok(mods)
 }
 
-/// Maps a key name and modifier list to a crossterm [`KeyEvent`].
+/// Maps a key name and modifier list to a crossterm [`KeyEvent`]. An upper-case letter without
+/// modifiers gets Shift, as a terminal reports it.
 pub fn parse_key_event(key: &str, modifier_names: &[String]) -> Result<KeyEvent, ProtocolError> {
-    let modifiers = parse_modifiers(modifier_names)?;
+    let mut modifiers = parse_modifiers(modifier_names)?;
     let code = parse_key_code(key, modifiers)?;
+    if modifiers.is_empty() && matches!(code, KeyCode::Char(c) if c.is_uppercase()) {
+        modifiers = KeyModifiers::SHIFT;
+    }
     Ok(KeyEvent::new(code, modifiers))
 }
 
