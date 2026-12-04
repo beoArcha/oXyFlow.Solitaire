@@ -106,6 +106,8 @@ impl Scorpion {
         let Some(target) = self.column(to) else {
             return false;
         };
-        target.up.is_empty() && !self.is_whole_column(from, count) && !self.rests_on_fit(from, count)
+        target.up.is_empty()
+            && !self.is_whole_column(from, count)
+            && !self.rests_on_fit(from, count)
     }
 }

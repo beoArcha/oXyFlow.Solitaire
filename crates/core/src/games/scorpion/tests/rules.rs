@@ -1,6 +1,8 @@
 use super::*;
 use crate::game::{ScorpionRules, StockStatus, Variant};
-use crate::moves::MoveError::{CountOutOfRange, EmptySource, NoSuchPile, StockEmpty, TargetRejects, Unsupported};
+use crate::moves::MoveError::{
+    CountOutOfRange, EmptySource, NoSuchPile, StockEmpty, TargetRejects, Unsupported,
+};
 use crate::rng::SplitMix64;
 use crate::session::Session;
 
@@ -194,7 +196,11 @@ fn foundations_and_stock_reject_transfers_and_win_closes_the_game() {
     assert_rejected(&game, transfer(PileRef::Stock, tab(2), 1), Unsupported);
     assert_rejected(&game, transfer(tab(0), PileRef::Stock, 1), TargetRejects);
     assert_rejected(&game, transfer(tab(2), tab(0), 1), EmptySource(tab(2)));
-    assert_rejected(&game, transfer(tab(0), tab(1), 0), CountOutOfRange { count: 0 });
+    assert_rejected(
+        &game,
+        transfer(tab(0), tab(1), 0),
+        CountOutOfRange { count: 0 },
+    );
     assert_rejected(&game, transfer(tab(9), tab(0), 1), NoSuchPile(tab(9)));
 
     assert_accepted(&mut game, transfer(tab(1), tab(0), 1));

@@ -67,7 +67,9 @@ impl StatsScreen {
         };
         let targets: Vec<Target> = picked
             .into_iter()
-            .filter(|record| record.proof.is_none() && solver_covers(record.variant, record.options))
+            .filter(|record| {
+                record.proof.is_none() && solver_covers(record.variant, record.options)
+            })
             .map(Target::of)
             .collect();
         if targets.is_empty() {
