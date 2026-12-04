@@ -1,4 +1,5 @@
 use std::collections::VecDeque;
+use std::ops::RangeBounds;
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
 
@@ -14,8 +15,9 @@ pub(super) struct ChannelDisconnected;
 
 /// The interface thread's end of the command queue. What does not fit waits here, so the callback
 /// needs no lock: a `Play` is dropped, and a newer `Configure`, `Scene` or `Stop` of the same tag
-/// replaces the older one, as the newest start or end of an audition does, which keeps the backlog
-/// bounded.
+/// replaces the older one, as the newest start or end of an audition does. An audition starts with
+/// the mix before it, so a `Configure` ahead of a waiting one stays there. That keeps the backlog
+/// bounded: at most two `Configure`, one `Scene`, one `Stop` per tag and one audition command.
 pub(super) struct CommandSender {
     tx: SyncSender<Command>,
     backlog: VecDeque<Command>,
@@ -68,8 +70,8 @@ impl CommandSender {
         match cmd {
             Command::Play(_) => {}
             Command::Configure(_) => {
-                self.backlog
-                    .retain(|queued| !matches!(queued, Command::Configure(_)));
+                let audition = self.backlog.iter().position(is_audition);
+                self.drop_configures(audition.unwrap_or(0)..);
                 self.backlog.push_back(cmd);
             }
             Command::Scene(_) => {
@@ -83,14 +85,29 @@ impl CommandSender {
             }
             Command::Audition(_) | Command::EndAudition => {
                 self.backlog.retain(|queued| !is_audition(queued));
+                let newest = self.backlog.iter().rposition(is_configure);
+                self.drop_configures(..newest.unwrap_or(0));
                 self.backlog.push_back(cmd);
             }
         }
+    }
+
+    fn drop_configures(&mut self, places: impl RangeBounds<usize>) {
+        let mut place = 0;
+        self.backlog.retain(|queued| {
+            let dropped = places.contains(&place) && is_configure(queued);
+            place += 1;
+            !dropped
+        });
     }
 }
 
 fn same_stop(queued: &Command, tag: Tag) -> bool {
     matches!(queued, Command::Stop(existing) if *existing == tag)
+}
+
+fn is_configure(queued: &Command) -> bool {
+    matches!(queued, Command::Configure(_))
 }
 
 fn is_audition(queued: &Command) -> bool {

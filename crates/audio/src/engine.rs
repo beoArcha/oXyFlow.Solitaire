@@ -239,6 +239,9 @@ impl Engine {
             return;
         }
         self.current_music = Some(entry);
+        if self.audition.is_active() {
+            self.music_fade = 0.0;
+        }
         if was_finished {
             self.music_gain.snap(target_gain);
         } else {

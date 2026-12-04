@@ -4,13 +4,16 @@
 use oxysol_music::{Kit, Synth};
 
 use super::render::GainRamp;
-use super::{Engine, MUSIC_GAIN};
+use super::{Engine, INTERNAL_BLOCK, MUSIC_GAIN};
 use crate::library::{SoundKey, SoundKind};
 
 /// The most sounds one audition plays one after another.
 pub const MAX_CLIPS: usize = 2;
 /// The end of a clip that is longer than its limit fades out over this time, inside the limit.
 const CUT_FADE_SECONDS: f32 = 0.25;
+/// A stopped synthesizer sounds for 2 ms more. A cut clip stops this long before its limit, so that
+/// the next clip, whose gain is not faded, starts without the voices of the cut one.
+const CUT_TAIL_SECONDS: f32 = 0.003;
 
 /// One sound of an [`Audition`] and the most frames of it that are rendered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,6 +36,7 @@ pub(super) struct AuditionVoice {
     entry: Option<usize>,
     frames_left: u32,
     cut_fade_frames: f32,
+    cut_tail_frames: u32,
     waiting: [Option<Clip>; MAX_CLIPS],
     id: u32,
     finished: u32,
@@ -46,6 +50,7 @@ impl AuditionVoice {
             entry: None,
             frames_left: 0,
             cut_fade_frames: (CUT_FADE_SECONDS * sample_rate as f32).max(1.0),
+            cut_tail_frames: (CUT_TAIL_SECONDS * sample_rate as f32) as u32 + INTERNAL_BLOCK as u32,
             waiting: [None; MAX_CLIPS],
             id: 0,
             finished: 0,
@@ -69,6 +74,12 @@ impl AuditionVoice {
 
     fn clip_is_over(&self) -> bool {
         self.frames_left == 0 || self.synth.is_finished()
+    }
+
+    fn stop_before_limit(&mut self) {
+        if self.is_active() && self.frames_left <= self.cut_tail_frames {
+            self.synth.stop();
+        }
     }
 
     fn mix_into(&mut self, block: &mut [f32], scratch: &mut [f32]) {
@@ -108,6 +119,7 @@ impl Engine {
         if self.audition.is_active() && self.audition.clip_is_over() {
             self.start_next_clip();
         }
+        self.audition.stop_before_limit();
         if !self.audition.synth.is_finished() {
             let scratch = &mut self.scratch[..block.len()];
             self.audition.mix_into(block, scratch);

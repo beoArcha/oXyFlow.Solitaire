@@ -8,6 +8,8 @@ use crate::test_support::{RATE, TestBundle, load_bundle, settings_with};
 const SECOND: usize = RATE as usize;
 const LONGEST: Duration = Duration::from_millis(400);
 const LONGEST_FRAMES: usize = SECOND * 2 / 5;
+/// Each note of `jazz_1` in the test bundle.
+const JAZZ_NOTE_FRAMES: usize = SECOND / 2;
 /// A cut voice and a gain ramp are over by then.
 const SETTLED: usize = SECOND / 50;
 
@@ -126,15 +128,80 @@ fn a_new_level_is_heard_at_once_without_a_restart() {
 #[test]
 fn another_style_is_heard_at_once_without_a_restart() {
     let lib = library();
-    let mut engine = engine_with(&lib, &quiet());
-    engine.apply(audition(&lib, 1, &["jazz_1"]));
-    render(&mut engine, SECOND / 10);
     let retro = settings_with("retro", 100, true, &[("music", false, 100)]);
-    engine.apply(Command::Configure(lib.mix(&retro)));
-    render(&mut engine, SECOND / 10);
-    assert_eq!(engine.finished_audition(), 0);
-    render(&mut engine, LONGEST_FRAMES);
-    assert_eq!(engine.finished_audition(), 1);
+    let start = |settings: &Settings| {
+        let mut engine = engine_with(&lib, settings);
+        let mut clips = [None; MAX_CLIPS];
+        clips[0] = lib.clip("jazz_1", Duration::from_secs(2));
+        engine.apply(Command::Audition(Audition { id: 1, clips }));
+        render(&mut engine, SECOND / 10);
+        engine
+    };
+    let mut kept = start(&quiet());
+    let mut changed = start(&quiet());
+    let mut retro_from_the_start = start(&retro);
+    changed.apply(Command::Configure(lib.mix(&retro)));
+
+    let first_note = JAZZ_NOTE_FRAMES - SECOND / 10;
+    assert_eq!(
+        render(&mut changed, first_note),
+        render(&mut kept, first_note)
+    );
+    render(&mut retro_from_the_start, first_note);
+
+    let second_note = render(&mut changed, JAZZ_NOTE_FRAMES);
+    assert!(peak(&second_note) > 0.01);
+    assert_ne!(second_note, render(&mut kept, JAZZ_NOTE_FRAMES));
+    let retro_note = render(&mut retro_from_the_start, JAZZ_NOTE_FRAMES);
+    assert_eq!(
+        second_note[JAZZ_NOTE_FRAMES / 2..],
+        retro_note[JAZZ_NOTE_FRAMES / 2..]
+    );
+    assert_eq!(changed.finished_audition(), 0);
+}
+
+#[test]
+fn the_clip_after_a_cut_one_starts_without_its_voices() {
+    let lib = library();
+    let mut engine = engine_with(&lib, &quiet());
+    engine.apply(audition(&lib, 1, &["jazz_1", "card_pick"]));
+    let both = render(&mut engine, LONGEST_FRAMES + SECOND / 10);
+    let mut alone = engine_with(&lib, &quiet());
+    alone.apply(audition(&lib, 1, &["card_pick"]));
+    let second = render(&mut alone, SETTLED);
+    assert!(both.windows(SETTLED).any(|window| window == second));
+}
+
+#[test]
+fn music_that_starts_during_an_audition_is_silent_until_its_end() {
+    let lib = library();
+    let on = Settings::default();
+    let in_game = Command::Scene(lib.tag("in-game"));
+    for (first, settings, starts_music) in [
+        (in_game, quiet(), Command::Configure(lib.mix(&on))),
+        (Command::Scene(None), on.clone(), in_game),
+    ] {
+        let mut engine = engine_with(&lib, &settings);
+        engine.apply(first);
+        engine.apply(audition(&lib, 1, &["card_pick"]));
+        engine.apply(starts_music);
+        assert!(engine.current_music().is_some());
+        let mut alone = engine_with(&lib, &settings);
+        alone.apply(audition(&lib, 1, &["card_pick"]));
+        assert_eq!(
+            render(&mut engine, LONGEST_FRAMES / 2),
+            render(&mut alone, LONGEST_FRAMES / 2)
+        );
+
+        engine.apply(Command::EndAudition);
+        let faded_in = SECOND / 4;
+        render(&mut engine, faded_in);
+        assert_eq!(
+            render(&mut engine, 512),
+            music_alone(&lib, faded_in, 512),
+            "the music starts from its first frame"
+        );
+    }
 }
 
 #[test]

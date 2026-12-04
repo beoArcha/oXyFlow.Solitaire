@@ -5,7 +5,9 @@ mod ends;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use ratatui::crossterm::event::{
+    KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
+};
 
 use super::{Modal, Screen};
 use crate::action::Action;

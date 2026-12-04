@@ -26,7 +26,7 @@ fn wheel_down(h: &mut Harness) {
 #[test]
 fn every_way_out_of_the_row_ends_the_sample_once() {
     type Way = (&'static str, fn(&mut Harness));
-    let ways: [Way; 11] = [
+    let ways: [Way; 12] = [
         ("p again", press_listen),
         ("the button again", |h| click_text(h, &button())),
         ("another row by key", |h| h.press(KeyCode::Down)),
@@ -45,6 +45,13 @@ fn every_way_out_of_the_row_ends_the_sample_once() {
         ("the sound switched off by mouse", |h| {
             click_row(h, Field::Master);
             assert!(!h.app.settings().audio.enabled);
+        }),
+        ("quitting", |h| {
+            h.send(Input::Key(KeyEvent::new(
+                KeyCode::Char('c'),
+                KeyModifiers::CONTROL,
+            )));
+            assert!(h.app.should_quit());
         }),
     ];
     for (name, way) in ways {

@@ -36,8 +36,10 @@ impl App {
     }
 
     fn wanted_sample(&self) -> Option<(Field, SoundSample)> {
-        let in_reach =
-            self.screen == Screen::Settings && !self.modal_takes_keys() && !self.too_small();
+        let in_reach = !self.quit
+            && self.screen == Screen::Settings
+            && !self.modal_takes_keys()
+            && !self.too_small();
         in_reach
             .then(|| {
                 self.settings_screen

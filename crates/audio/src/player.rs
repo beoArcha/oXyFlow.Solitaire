@@ -162,9 +162,11 @@ impl<S: AudioStream + 'static> Player<S> {
     /// Whether an audition is waiting to start or playing. It ends by itself, with
     /// [`Player::end_audition`], or with its output: a reopened one does not take it up again.
     pub fn is_auditioning(&self) -> bool {
-        self.stream
-            .as_ref()
-            .is_some_and(ActiveStream::is_auditioning)
+        self.is_running()
+            && self
+                .stream
+                .as_ref()
+                .is_some_and(ActiveStream::is_auditioning)
     }
 
     /// Call regularly: delivers waiting commands, drops a lost output and reopens it, and pauses an
