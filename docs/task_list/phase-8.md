@@ -569,6 +569,9 @@ P8-34 → P8-35 → P8-36 → P8-37 → P8-38 → P8-39 → P8-40 → P8-41 → 
   - **The JSON:** names, order, types, what is optional, the version of the format and the rule for changing it. The counters
     (recycles, deals left, time, moves), the options of the rules, the legal moves.
   - **The meta file of a game:** piles, goal, rules, kinds of moves, what each field means there, rule options.
+  - **The packed code:** the layout in one line uses the packed words of the solver (64, 128 or 192 bits, `solver/packed.rs`, P7-56)
+    and no new packing. For every game: which field list, which word, what the solver leaves out because it plays safe cards at
+    once, and the flat form over several 64-bit words for what does not fit.
   - **The code as a quick save:** a layout alone has no history, and `Session` rebuilds a game from its seed and moves (T-03).
     Compare a code of seed, options and moves with a code of the layout: length in real games, what undo, statistics, the
     solver and achievements can do after loading. Recommend one or both.
@@ -591,16 +594,24 @@ P8-34 → P8-35 → P8-36 → P8-37 → P8-38 → P8-39 → P8-40 → P8-41 → 
 - **Acceptance:** every card, pile and move is read back as it was written; no two things share a code; wrong text gives an
   error and never a panic.
 
-### P8-36 — Snapshot: a whole layout in one line
+### P8-36 — Snapshot: a whole layout as a packed code
 
 - **Owner:** Small
-- **Depends on:** P8-35
-- **Files:** `crates/core/src/notation/**`, tests
-- **Scope:** the one-line code of a layout, written from the piles of a game and read back into piles, with the number of the
-  format and a check that finds a wrong or missing character. Reading says also when a layout is impossible for its game (a
-  missing or a double card, too many piles).
-- **Acceptance:** the code of every position of a random playout in every variant is read back as the same piles; one changed
-  character is found; the examples of P8-34 are tests.
+- **Depends on:** P8-35, O-137
+- **Files:** `crates/core/src/solver/packed.rs` (moves to a place that both use), `crates/core/src/solver/*/layout.rs`,
+  `crates/core/src/notation/**`, `docs/tech/architecture.md`, tests
+- **Scope:**
+  - The code uses the packed positions that the solver has (T-60): the trait `Word` of 64, 128 and 192 bits, `Writer`, `Reader`,
+    the check bits and the field lists of the games. The smallest word that the game needs is taken. There is no second
+    packing and no copy of a field list; the shared part moves out of the solver and the solver uses it from there.
+  - A solver layout is relative to the deal it started from. The code therefore names its format, the game, the rule options and
+    the seed, and then holds the word relative to the dealt layout.
+  - Where one word is not enough (Spider needs 523 bits and more, and a position that a solver layout does not take, such as an
+    ace left on a column), the same `Writer` fills several words of 64 bits with the flat form that P8-34 defines.
+  - The words are written as text in the character set of P8-34, with the check that finds a wrong or missing character.
+- **Acceptance:** the code of every position of a random playout in every variant and with every rule option is read back as the
+  same piles in the same order; one changed character is found; the solver table of seeds 0-49 is unchanged and not slower; the
+  PR shows the length of the code per game; the examples of P8-34 are tests.
 
 ### P8-37 — Snapshot: the JSON of a game
 
@@ -629,10 +640,12 @@ P8-34 → P8-35 → P8-36 → P8-37 → P8-38 → P8-39 → P8-40 → P8-41 → 
 - **Files:** `assets/snapshot/schema.json`, `assets/snapshot/guide.md` (new), `src/cli.rs`, `src/main.rs`, `src/snapshot/**`,
   `locales/*/cli.toml`, `docs/tech/snapshot.md`, tests
 - **Scope:** command-line options that print the schema, the meta file of a game and the instructions to standard output and
-  end. The instructions tell an AI what the codes mean, how to read a layout, how to name a move and what it cannot know. The
-  fullest level puts all of it into the snapshot.
+  end. The instructions contain a ready prompt that can be given to an AI together with a snapshot: it explains how the format
+  works, what the codes mean, how to read a layout, how to name a move, how the packed code is built and that the readable fields
+  are to be used instead of unpacking it, and what the AI cannot know. The fullest level puts all of it into the snapshot.
 - **Acceptance:** every snapshot of the tests is valid against the schema, and a snapshot with a wrong field is not; each code of
-  P8-35 occurs in the instructions; the help text in every offered locale names the options.
+  P8-35 occurs in the instructions; the PR shows the answers of two different AI models that got only the prompt and a snapshot
+  and were asked for the top cards, the legal moves and the layout after one move, checked against the engine; the help text in every offered locale names the options.
 
 ### P8-40 — Snapshot: save and copy it in the game
 

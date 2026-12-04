@@ -20,7 +20,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver (with its review), hint and interface cards moved from phase 6 | in progress (now) | 60 | 24 |
+| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver (with its review), hint and interface cards moved from phase 6 | in progress (now) | 61 | 23 |
 | 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, better hints, JSON snapshot, dev layout linter and MCP wrapper, better tests, installers, code review | planned | 0 | 47 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 31 |
 
@@ -443,7 +443,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-141 | Core tests: shared deal and flow helpers | Small | O-133 | DONE |
 | P7-53 | Test review: architecture, e2e and integration tests | Medium | P7-43 | DONE |
 | P7-54 | Test review: where the time of the unit tests goes | Medium | P7-53 | TODO |
-| O-156 | Shortcuts work with Caps Lock on | Medium | — | TODO |
+| O-156 | Shortcuts work with Caps Lock on | Medium | — | DONE |
 | O-30 | Player site: screenshots, both languages, latest release, build from source | Sonnet | — | DONE |
 
 ### Phase 8 (0.8.x) — Player documentation, Russian cards, Canfield
@@ -485,7 +485,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-33 | Settings: the "No moves left" dialog can be switched off | Small | — | TODO |
 | P8-34 | Snapshot: the language, the levels and the files (analysis) | Medium | — | TODO |
 | P8-35 | Snapshot: codes of cards, piles and moves | Small | P8-34 | TODO |
-| P8-36 | Snapshot: a whole layout in one line | Small | P8-35 | TODO |
+| P8-36 | Snapshot: a whole layout as a packed code | Small | P8-35, O-137 | TODO |
 | P8-37 | Snapshot: the JSON of a game | Small | P8-36 | TODO |
 | P8-38 | Snapshot: a meta file for every game | Small | P8-37 | TODO |
 | P8-39 | Snapshot: JSON Schema and instructions, printed by the program | Small | P8-38 | TODO |
