@@ -6,7 +6,8 @@ hint and interface cards moved from phase 6. Version 0.7.x.
 Exit criteria:
 
 - P7-04 and P7-05 are DONE, each with its rules confirmed by Opus and its names checked against a cited source;
-- the screenshot renderer and batch runner P7-06 to P7-09 are DONE (decision T-43).
+- the screenshot renderer and batch runner P7-06 to P7-09 are DONE (decision T-43);
+- the layout linter P8-06 is DONE (decision T-44).
 
 The cards moved from phase 6 (see "Moved from phase 6") are not exit criteria.
 
@@ -161,7 +162,8 @@ Order of work: the card style, then the game.
   search, the winnable check and the solver hints work for non-default options too. Curated seeds stay for the default
   options only. Limited passes add 2 bits to the Klondike position, so it still fits 128 bits (119). Any card on an
   empty column does not fit: it uses the 192-bit word of P7-56, or whole positions if the PR shows that this is simpler
-  and stays below 32 MiB.
+  and stays below 32 MiB. The option of P7-12 is `GameOptions::tripeaks_no_wrap`. `Model::is_dead` of TriPeaks saves about 11 %
+  of the positions (measured in P6-16); with the option it must follow the rule without the wrap.
 - **Acceptance:** model tests against the engine move by move for every option; the solver table for seeds 0-49 per
   option recorded in T-29; the game choice offers the winnable search for every option the solver covers.
 
@@ -492,8 +494,8 @@ one cheaper to measure and needs no rework later.
     board. The button and the key are listed in the guide, the help keys and the footer hints where they fit.
   - The text says that "winnable" means solvable with every card known (T-29), so it is not a promise for a player who
     cannot see the face-down cards.
-- **Open question for the owner (before dispatch):** does using the check mark the game in statistics (like a hint), or
-  not at all?
+- **Statistics (owner, 2026-12-04, T-67):** the check is general information. It does not mark the game and does not count as a
+  hint.
 - **Plan (solver review 2026-11-25):** a core entry point `solve_from(variant, seed, played: &[Move], budget)`:
   deal, replay `played`, build the model from `piles()` (plus `stock_status()` for the Pyramid recycles; nothing else is
   missing: Klondike foundation slots and the talon order are in the piles), search, and verify by replaying `played`
@@ -701,6 +703,44 @@ the renderer into the dev feature and make `xtask` use it and `Headless`. Nothin
   - A test runs one scenario at one viewport and checks its manifest.
   - Running the pack twice gives identical SVG files.
   - The README lists every scenario and what it shows.
+
+### P8-06 — Layout linter: frame trace and the six rules
+
+- **Owner:** Medium
+- **Priority:** P1. Moved from phase 8 on 2026-12-04 (decision T-67); decision T-44.
+- **Depends on:** P6-09
+- **Files:**
+  - `crates/tui/src/headless/lint/**` (new, feature `dev`);
+  - `crates/tui/src/headless/trace.rs` (new, feature `dev`);
+  - the draw calls that record into the trace: footer, status line (`Now:` row), card columns, overlays, docked panes
+    and the language tooltip, each with `#[cfg(feature = "dev")]` and nothing else changed;
+  - `src/dev_bridge/**` (the `warnings` field);
+  - `docs/tech/architecture.md`;
+  - tests.
+- **Scope:**
+  - A dev-only `LayoutTrace` is filled during each draw. Each widget records its assigned `Rect`, the width of the text
+    it wanted to draw, whether it shows a primary focus highlight, and its role (footer, status, column, modal,
+    tooltip, pane). With the feature off the calls compile to nothing.
+  - After each step the linter reads four inputs: the trace, the `UiSnapshot`, the buffer and the previous frame's
+    snapshot. From these it returns warnings, each shaped as `{code, severity, message, rect, frame_id}`.
+  - The rules:
+    - `OVERLAY_TOOLTIP_LEAK`: a tooltip or hover element of the background is visible while an overlay is active.
+    - `DUAL_ACTIVE_FOCUS`: two independent panes, such as the main view and docked Help, both draw a primary focus
+      highlight.
+    - `RECT_CLIP_OR_OVERFLOW`: a widget's text or cells do not fit its assigned `Rect` or the viewport. Typical
+      offenders are the footer, the status line, a card column and a modal.
+    - `MODAL_GEOMETRY_JUMP`: switching tabs inside the same modal changes its outer `Rect`.
+    - `STICKY_HOVER_AFTER_KEY`: a mouse hover highlight is still drawn after a later keyboard navigation step.
+    - `STATUS_FOOTER_COLLISION`: status or error text and footer shortcuts overlap, or bleed onto the wrong row.
+  - Severity is `error` or `warning`, fixed per rule and documented. Warnings appear in every bridge response, in the
+    `--dev-log` and, for batch runs, in `manifest.json`.
+- **Acceptance:**
+  - For each rule, a test feeds a crafted trace and snapshot and finds exactly that code. Where it is reproducible
+    through the bridge, a scenario gives the same result. The pre-fix behaviour of O-69, O-70, O-73 and O-84 serves as
+    the reference cases.
+  - The baseline scenario pack (P7-09) runs with no `error`-level warnings, or each remaining one is listed in the PR
+    as a new visual-fix card. When this card comes before P7-09, the PR of P7-09 shows it.
+  - A default build contains no trace code.
 
 ## Settings and quick options (review 2026-12-02)
 
