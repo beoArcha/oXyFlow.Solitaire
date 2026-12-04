@@ -1,6 +1,6 @@
 # Phase 7 (0.7) — Hungarian cards and Scorpion
 
-Goal: the third new card style after phase 4 (Hungarian suits) and the next new game (Scorpion); alongside, the solver,
+Goal: the third new card style after phase 4 (Hungarian suits) and the next new games (Scorpion and Wasp); alongside, the solver,
 hint and interface cards moved from phase 6. Version 0.7.x.
 
 Exit criteria:
@@ -26,91 +26,138 @@ Order of work: the card style, then the game.
 - **Acceptance:** the same tests as P4-08 for this style; the cited source for every name is in the PR description; both
   locales carry the style name.
 
-### P7-05 — Game: Scorpion
+### P7-05 — Games: Scorpion and Wasp
 
 - **Owner:** Medium
-- **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a public-domain rules source the owner names)
+- **Status:** rules confirmed 2026-12-04 (decision T-63)
 - **Depends on:** P6-05
-- **Files:** `crates/core/src/games/mod.rs`, `crates/core/src/games/scorpion/**`, the variant list of `oxysol-core`
-  where the games are matched, `crates/tui/src/screens/main_menu/**` (the entry only), `locales/*/rules.toml`,
-  `locales/*/menu.toml`, `docs/wiki/rules/scorpion.md` (new), `docs/tech/architecture.md` (the games list)
-- **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
-- **Scope:** Scorpion as a module of `oxysol-core` on the game contract, the rules as in the confirmed rules text, the
-  entry in the game menu, the rules tab and the rules page. A solver is out of this card; the winnable option stays off
-  for Scorpion until a solver card exists.
-- **Acceptance:** engine tests on scripted deals (legal and illegal moves, the face-down cards, the foundations); the
-  same seed gives the same deal; the variant is stored and read back; the menu entry and the rules tab in both locales.
+- **Files:** `crates/core/src/games/mod.rs`, `crates/core/src/games/scorpion/**` (new), `crates/core/src/game.rs`
+  (`Variant::Scorpion(ScorpionRules)`) and every `match` on `Variant` the compiler points at,
+  `crates/tui/src/screens/game_select/catalog.rs` (a new family), `crates/tui/src/layout/**` (seven columns, the stock
+  and four foundations), `locales/*/{common,menu,rules}.toml`, `docs/wiki/rules/scorpion.md` (new),
+  `docs/tech/architecture.md` (the games list), tests
+- **Rules sources:** [Scorpion](https://en.wikipedia.org/wiki/Scorpion_(solitaire)) (with Wasp), PySolFC
+  [Scorpion](https://pysolfc.sourceforge.io/doc/rules/scorpion.html) and [Wasp](https://pysolfc.sourceforge.io/doc/rules/wasp.html).
+- **Rules:**
+  - **Deal:** one deck, seven columns of seven cards. The first four columns have three face-down cards under four
+    face-up ones, the other three columns are all face up. Three cards stay in the stock.
+  - **Moves:** columns are built down in suit. Any face-up card may be moved together with all the cards on top of it,
+    in any order; only the bottom card of the group has to fit. Nothing goes onto an ace. An exposed face-down card
+    turns over.
+  - **Empty column:** Scorpion takes only a king or a group with a king at the bottom; Wasp takes any card or group.
+    This is the only difference between the two.
+  - **Stock:** one deal of the three cards, face up, onto the first three columns. It is allowed at any time, also with
+    an empty column (Wikipedia deals only when no move is left; PySolFC leaves the moment to the player, and so do we).
+  - **Foundations:** a complete run of one suit from king to ace at the end of a column goes to a foundation by itself,
+    as in Spider. No other move to or from a foundation.
+  - **Win:** four runs on the foundations.
+- **Scope:** one engine module with a rules parameter, not a copy per game, ready for the third member (P7-57); the menu
+  family, the rules tab and the rules page. A solver is out of this card: everything that needs one (winnable search,
+  curated seeds, the check of a deal) is off for the family, with the note the interface already uses for rule options.
+- **Acceptance:** engine tests on scripted deals (legal and illegal moves, a group out of order, the face-down cards, the
+  empty column in both games, the stock deal onto an empty column and one that completes a run, the foundations); the
+  same seed gives the same deal; the variant is stored and read back; layout without overflow at 100 × 30, 130 × 40 and
+  200 × 60; menu entry and rules tab in every offered locale.
+
+### P7-57 — Game: Three Blind Mice
+
+- **Owner:** Medium
+- **Priority:** P2. Owner choice 2026-12-04 (decision T-63). Not an exit criterion of the phase.
+- **Depends on:** P7-05
+- **Files:** as P7-05
+- **Rules sources:** [Scorpion, section Variants](https://en.wikipedia.org/wiki/Scorpion_(solitaire)), PySolFC
+  [Three Blind Mice](https://pysolfc.sourceforge.io/doc/rules/threeblindmice.html).
+- **Rules:** as Scorpion (a king only on an empty column), except:
+  - **Deal:** ten columns of five cards. The last three columns have three face-down cards under two face-up ones, the
+    other seven are all face up.
+  - **Reserve:** the two cards that remain lie face up in two reserve places. Each may be played onto a column that takes
+    it at any time. Nothing may be put into a reserve place.
+  - There is no stock.
+- **Scope:** a third value of `ScorpionRules`; the reserve is shown as `PileRef::Cell`, which accepts no card here; the
+  layout with ten columns, two reserve places and four foundations.
+- **Acceptance:** as P7-05, with tests that a reserve card can be played and that a reserve place refuses every card.
 
 ### P7-10 — FreeCell family: Baker's Game and a choice of 1 to 4 cells
 
 - **Owner:** Medium
-- **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a cited public-domain rules source)
+- **Status:** rules confirmed 2026-12-04 (decision T-63)
 - **Priority:** P2. Owner request 2026-11-26 (the FreeCell family has a single game).
 - **Depends on:** P6-05 (the pattern of a new variant), P6-12
 - **Refactor:** runs after O-136 and O-137.
 - **Files:** `crates/core/src/games/freecell/**` (the rules parameter), `crates/core/src/solver/freecell/**`, the
-  variant list of `oxysol-core`, `crates/tui/src/screens/game_select/catalog.rs`, `locales/*/{menu,rules}.toml`,
+  variant list of `oxysol-core`, `crates/tui/src/screens/game_select/catalog.rs`,
+  `crates/tui/src/screens/settings/{options,game_option_rows,descriptions}.rs`,
+  `crates/tui/src/screens/board/header.rs`, `locales/*/{common,menu,rules,settings,board}.toml`,
   `docs/wiki/rules/freecell.md`, `docs/tech/architecture.md` (the games list), tests
+- **Rules sources:** [Baker's Game](https://en.wikipedia.org/wiki/Baker%27s_Game), PySolFC [Baker's Game](https://pysolfc.sourceforge.io/doc/rules/bakersgame.html).
+- **Rules:**
+  - **Baker's Game:** the deal, cells, foundations and win of FreeCell; columns are built down **in the same suit**. An
+    empty column takes any card or run, as in FreeCell.
+  - **Cells:** FreeCell and Baker's Game are played with 1, 2, 3 or 4 cells, 4 by default.
+  - **Run limit:** as today, (free cells + 1) × 2^(empty columns), an empty target column not counted.
 - **Scope:**
-  - **Baker's Game:** FreeCell with columns built down **in the same suit** (traditional, the ancestor of FreeCell); one
-    rules parameter of the FreeCell engine and solver, not a copy.
-  - **Cells:** a variant option for FreeCell and Baker's Game with 1, 2, 3 or 4 free cells (4 by default); the maximum
-    run that may be moved follows the number of free cells and empty columns as today.
-- **Options (phase 6 review 2026-11-26):** the cell count is a field of `GameOptions` (T-53) with its Settings row, the
-  board header and the history column, like the P6-06 options; no separate per-variant mechanism.
-  - Rules tab, menu entry under the FreeCell family, curated seeds (P5-06) and the solver table for seeds 0-49 per
-    variant and cell count in the PR.
+  - One rules parameter of the FreeCell engine and solver, not a copy.
+  - The cell count is a field of `GameOptions` (T-53) with its Settings row, the board header and the history column,
+    like the P6-06 options; no separate per-variant mechanism.
+  - Rules tab, menu entry under the FreeCell family, curated seeds (P5-06) for the default cell count, and the solver
+    table for seeds 0-49 per variant and cell count in the PR.
 - **Acceptance:** engine tests for same-suit building and for each cell count (including the run limit); the same seed
-  gives the same deal; the solver verdicts for seeds 0-49 recorded in T-29; menu and rules in every offered locale.
+  gives the same deal; the solver verdicts for seeds 0-49 recorded in T-29 (for comparison: Wikipedia quotes 74.3 %
+  winnable of 10 million Baker's Game deals with four cells); menu and rules in every offered locale.
 
 ### P7-11 — FreeCell family: Eight Off and Seahaven Towers
 
 - **Owner:** Medium
-- **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a cited public-domain rules source)
+- **Status:** rules confirmed 2026-12-04 (decision T-63)
 - **Priority:** P2. Owner request 2026-11-26.
 - **Depends on:** P7-10
 - **Refactor:** runs after O-136 and O-137.
 - **Files:** as P7-10, plus `crates/tui/src/layout/columns.rs` (eight cells or ten columns), tests
-- **Scope:**
-  - **Eight Off:** eight columns of six cards, eight cells of which four start filled, columns built down in suit, only a
-    King on an empty column.
-  - **Seahaven Towers:** ten columns of five cards, four cells of which two start filled, columns built down in suit,
-    only a King on an empty column.
-  - Both on the FreeCell engine with its rules parameters (cells, columns, the starting cells, the empty-column rule);
-    layout of the extra cells or columns at 100 × 30 and wider.
-- **Acceptance:** engine tests for each rule above; deals by seed; layout without overflow at 100 × 30, 130 × 40 and
-  200 × 60; solver table for seeds 0-49; menu and rules in every offered locale.
+- **Rules sources:** [Eight Off](https://en.wikipedia.org/wiki/Eight_Off), [Seahaven Towers](https://en.wikipedia.org/wiki/Seahaven_Towers), PySolFC
+  [Eight Off](https://pysolfc.sourceforge.io/doc/rules/eightoff.html) and [Seahaven Towers](https://pysolfc.sourceforge.io/doc/rules/seahaventowers.html).
+- **Rules:**
+  - **Eight Off:** eight columns of six cards, all face up; eight cells, of which the first four start filled.
+  - **Seahaven Towers:** ten columns of five cards, all face up; four cells, of which the two in the middle start filled.
+  - **Both:** columns are built down in suit; an empty column takes only a king or a run that starts with a king; the
+    foundations and the win are those of FreeCell.
+  - **Run limit:** free cells + 1. Empty columns do not raise it, because only a king may be put there; the FreeCell
+    formula would allow moves that cannot be made card by card.
+- **Scope:** both on the FreeCell engine with its rules parameters (cells, columns, the starting cells, the empty-column
+  rule, the run limit); the cell count option of P7-10 does not apply to them; layout of the extra cells or columns at
+  100 × 30 and wider.
+- **Acceptance:** engine tests for each rule above, the run limit with an empty column included; deals by seed; layout
+  without overflow at 100 × 30, 130 × 40 and 200 × 60; solver table for seeds 0-49; menu and rules in every offered
+  locale.
 
-### P7-12 — TriPeaks family: no K–A wrap, and Four Peaks
+### P7-12 — TriPeaks: an option without the King–Ace wrap
 
-- **Owner:** Medium
-- **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a cited public-domain rules source)
-- **Priority:** P2. Owner request 2026-11-26 (the TriPeaks family has a single game).
+- **Owner:** Small
+- **Status:** scope confirmed 2026-12-04 (decision T-63: Four Peaks is dropped)
+- **Priority:** P2. Owner request 2026-11-26.
 - **Depends on:** P6-05
-- **Files:** `crates/core/src/games/tripeaks/**`, `crates/core/src/solver/tripeaks*`, the variant list of `oxysol-core`,
-  `crates/tui/src/layout/tripeaks.rs`, `crates/tui/src/screens/game_select/catalog.rs`, `locales/*/{menu,rules}.toml`,
-  `docs/wiki/rules/tripeaks.md`, tests
-- **Scope:**
-  - **No wrap:** a TriPeaks option where a King and an Ace are not adjacent (harder); the default stays as today.
-  - **Four Peaks:** four peaks dealt in the same pattern, with the stock and waste of TriPeaks; the layout fits at
-    100 × 30 with the card size falling back as today.
-  - One engine with a rules parameter (wrap, peak count), not a copy.
-- **Options (phase 6 review 2026-11-26):** the no-wrap rule is a field of `GameOptions` (T-53) with its Settings row, the
-  board header and the history column, like the P6-06 options; no separate per-variant mechanism.
-- **Acceptance:** engine tests for the wrap rule and the four-peak deal; deals by seed; the solver table for seeds 0-49
-  per variant; layout without overflow at 100 × 30, 130 × 40 and 200 × 60; menu and rules in every offered locale.
+- **Files:** `crates/core/src/game.rs` (`GameOptions`), `crates/core/src/games/tripeaks/**`,
+  `crates/tui/src/screens/settings/{options,game_option_rows,descriptions}.rs`,
+  `crates/tui/src/screens/board/header.rs`, `crates/tui/src/widgets/overlay/how_to_play/**`,
+  `locales/*/{settings,board,rules}.toml`, `docs/wiki/rules/tripeaks.md`, `docs/tech/architecture.md`, tests
+- **Scope:** an option of TriPeaks where a king and an ace are not adjacent, which is harder; the default stays as today
+  (they are adjacent). It is a field of `GameOptions` (T-53) with its Settings row, the board header and the history
+  column, like the Golf options of P6-06, and replaces the constant `KING_ACE_ADJACENT` of TriPeaks. The solver-based
+  aids are off for the option, as T-53 says, until P7-13 covers it.
+- **Acceptance:** engine tests for both values (king on ace and ace on king); a game stored before the option reads back
+  with the default; the rules tab follows the option; texts in every offered locale.
 
 ### P7-13 — Solver for the game options of P6-06
 
 - **Owner:** Medium
 - **Priority:** P2. Follow-up of P6-06 (owner rule 2026-11-25: new solver features go to the next phase).
-- **Depends on:** P6-06, P6-14, P6-16, P6-17, P7-55, P7-56
+- **Depends on:** P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56
 - **Refactor:** runs before O-137.
-- **Files:** `crates/core/src/solver/{klondike,spider,golf}/**`, `crates/core/src/solver/mod.rs` (the entry with
+- **Files:** `crates/core/src/solver/{klondike,spider,golf,tripeaks}/**`, `crates/core/src/solver/mod.rs` (the entry with
   options), `crates/tui/src/app/deals.rs`, `crates/tui/src/screens/game_select/**` (the "winnable search is off" note
   goes away for options the solver covers), `crates/core/tests/solver_perf.rs`, `docs/tech/decisions.md` (T-29), tests
 - **Scope:** the solver models every option of `GameOptions` (Klondike passes through the stock and any card on an
-  empty column, Spider deal with an empty column, Golf King-to-Ace wrap and a Queen on a King), so the winnable-deals
+  empty column, Spider deal with an empty column, Golf King-to-Ace wrap and a Queen on a King, TriPeaks without the
+  King–Ace wrap), so the winnable-deals
   search, the winnable check and the solver hints work for non-default options too. Curated seeds stay for the default
   options only. Limited passes add 2 bits to the Klondike position, so it still fits 128 bits (119). Any card on an
   empty column does not fit: it uses the 192-bit word of P7-56, or whole positions if the PR shows that this is simpler
@@ -124,7 +171,7 @@ These cards were planned for phase 6 and were not its exit criteria; they keep t
 phase 7 either and run alongside the cards above, in this order. Each step of the solver and hint order makes the next
 one cheaper to measure and needs no rework later.
 
-1. Interface, no solver: O-116 → O-117; O-120 → O-121 (O-121 is a DRAFT with the owner's open questions).
+1. Interface, no solver: O-116 → O-117; O-120 → O-121.
 2. Solver speed, memory and quality (decision T-60, reasons and numbers in `docs/tech/solver-review.md`): P6-14,
    P8-23, P7-55 and the keys of P6-16 are done, then the rest of P6-16 → P7-56 → P6-15 → P6-17 → P7-13 → O-137. P7-13 changes the rank-group dead test of
    P6-16 for the wrap option, and its Klondike part drops the talon key as a set when the passes are limited, as the
@@ -215,8 +262,9 @@ one cheaper to measure and needs no rework later.
 - **Priority:** P2. Owner request 2026-11-26.
 - **Depends on:** O-120 (deleted games do not count)
 - **Decision:** T-50 (the implementer completes the row with the trait, the storage and the list)
-- **Files:** `crates/core/src/achievements/**` (new: the rules, pure, no clock or files), `src/storage/{schema,sqlite}.rs`
-  (a new table), `crates/tui/src/screens/achievements.rs` (new), `crates/tui/src/screens/{mod,main_menu}.rs` (the menu
+- **Files:** `crates/core/src/achievements/**` (new: the rules, pure, no clock or files), `src/storage/{schema,sqlite,history}.rs`
+  (a new table and the counters), `crates/tui/src/storage.rs` and `crates/tui/src/storage/**`,
+  `crates/tui/src/screens/board/**` (counting hints, undos and restarts), `crates/tui/src/screens/achievements.rs` (new), `crates/tui/src/screens/{mod,main_menu}.rs` (the menu
   entry), `crates/tui/src/screens/board/header.rs` and `crates/tui/src/screens/main_menu.rs` (the latest one in the top
   right corner), `locales/*/achievements.toml` (new), `docs/tech/architecture.md`, `docs/tech/decisions.md` (T-50), tests
 - **Problem:** the game has no achievements.
@@ -230,22 +278,33 @@ one cheaper to measure and needs no rework later.
   - When a rule is met for the first time, the achievement is **stored** with its time in a new table
     `achievements (id TEXT PRIMARY KEY, earned_at INTEGER NOT NULL)` and is never earned twice. Clearing the history
     (O-120) does not remove earned achievements.
-  - **First list:**
+  - **List** (owner, 2026-12-04):
     - **First game:** the first game started.
     - **First win:** the first game won.
     - **Every game of a group won:** one achievement per game family (Klondike, Spider, FreeCell, Pyramid, the Yukon
       family, Golf, …) for winning each of its variants at least once.
     - **Every game started:** every variant started at least once.
     - **Restart:** the first restarted game.
+    - **Win after a restart:** a game won after it was restarted.
+    - **Win without help:** a game won without a hint and without an undo.
+    - **Wins in a row:** 3, 5 and 10, over all variants. An abandoned game ends the row, unless no move was made in it.
+    - **Wins in total:** 10, 50, 100 and 500, over all variants.
+  - **What counts as a win:** every win. Hints, undo, automatic moves and deals checked by the solver do not matter,
+    except for "Win without help".
+  - **New counters of a game:** hints shown, undos made and restarts in every undo mode (today's `restarts` counts only
+    games without undo and keeps its meaning). They are stored with the history row and survive a resume of the saved
+    game. Rows and saved games from before have no value, and such a game never earns "Win without help".
+  - **History from before this card:** on the first start the stored games go through the same checker, oldest first, and
+    an achievement gets the time of the game that earned it. They are announced together in one line. Deleted games
+    (O-120) do not count.
+  - **More games later:** an achievement stays earned when its family gets another variant.
   - **Menu:** an **Achievements** entry in the main menu opens a screen with every achievement: earned ones with the
     date, the others with what is needed. Earned and not earned differ by a sign as well as colour.
   - **Top right corner:** the latest earned achievement (sign and name) stands in the top right corner of the main menu
     and the board header when there is room, and is the first thing dropped when there is not. A new one is also
     announced once on the status line.
-- **Open questions for the owner (before dispatch):** the rest of the list (the last item of the request was left
-  blank); whether a game won with hints, the winnable check or undo counts as a win; whether clearing the history should
-  also clear achievements.
-- **Acceptance:** core tests per rule; adding a rule in a test needs no change to the checker; an achievement is stored
+- **Acceptance:** core tests per rule; a resumed game keeps its counters; a database from before the card is migrated and
+  its history is evaluated once; adding a rule in a test needs no change to the checker; an achievement is stored
   once and survives a restart of the app; the screen lists earned and not earned with signs; the corner shows the latest
   and is dropped first at 100 × 30; every offered locale fits.
 
