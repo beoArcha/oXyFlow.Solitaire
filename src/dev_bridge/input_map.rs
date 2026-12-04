@@ -83,6 +83,9 @@ pub fn parse_game(game: Option<&str>) -> Result<StartTarget, ProtocolError> {
         "yukon_australian" | "australian" => Variant::Yukon(YukonRules::Australian),
         "scorpion" | "scorpion_classic" => Variant::Scorpion(ScorpionRules::Classic),
         "wasp" | "scorpion_wasp" => Variant::Scorpion(ScorpionRules::Wasp),
+        "three_blind_mice" | "scorpion_three_blind_mice" => {
+            Variant::Scorpion(ScorpionRules::ThreeBlindMice)
+        }
         "golf" => Variant::Golf,
         "tripeaks" | "tri_peaks" => Variant::TriPeaks,
         _ => return Err(ProtocolError::InvalidGame(raw.to_owned())),

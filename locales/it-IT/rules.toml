@@ -25,12 +25,14 @@ select_pair = "Scegli una carta libera, poi scegline una seconda per eliminare l
 back = "Riponi le carte prese, o esci dalla partita."
 stock = "Pesca una carta dal mazzo."
 deal = "Distribuisci una nuova riga dal mazzo."
+deal_scorpion = "A Scorpione e Vespa: distribuisci le tre carte del mazzo."
 run = "Prendi più o meno carte da una colonna."
 quick_move = "Invia le carte sotto il cursore alla meta migliore."
 waste_quick_move = "Invia la carta in cima agli scarti alla sua meta migliore da qualsiasi punto, senza spostare il cursore."
 undo = "Annulla l'ultima mossa."
 hint = "Evidenzia una mossa disponibile."
 mouse = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore; clicca sul mazzo per pescare."
+mouse_scorpion = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore. A Scorpione e Vespa, clicca sul mazzo per distribuire."
 
 [klondike]
 goal = "Sposta tutte le 52 carte sulle quattro fondazioni. Ogni fondazione cresce per seme, dall'asso al re."
@@ -114,17 +116,19 @@ tips_4 = "Bloccato? Premi {hint} per un suggerimento, o {undo} per annullare una
 
 [scorpion]
 goal = "Costruisci quattro sequenze complete di un seme, dal re all'asso. Ogni sequenza completata va in una fondazione."
-layout_1 = "Sette colonne di sette carte. Le prime quattro hanno 3 carte coperte sotto 4 scoperte; le altre tre sono tutte scoperte."
-layout_2 = "Le tre carte rimanenti formano il mazzo. Ci sono quattro fondazioni e nessun pozzo degli scarti."
-layout_3 = "Vespa distribuisce allo stesso modo, ma qualsiasi carta o gruppo può andare su una colonna vuota."
+layout_1 = "Scorpione e Vespa: sette colonne di sette carte. Le prime quattro hanno 3 carte coperte sotto 4 scoperte; le altre tre sono tutte scoperte."
+layout_2 = "Le tre carte rimanenti formano il mazzo di Scorpione e Vespa. Ci sono quattro fondazioni e nessun pozzo degli scarti."
+layout_3 = "Tre topolini ciechi: dieci colonne di cinque carte. Le ultime tre hanno 3 carte coperte sotto 2 scoperte; le altre sette sono tutte scoperte."
+layout_4 = "Le due carte rimanenti di Tre topolini ciechi stanno scoperte in due posti di riserva. Questo gioco non ha mazzo."
 moves_1 = "Costruisci le colonne in ordine decrescente nello stesso seme, ad esempio un 6 di picche su un 7 di picche. Nulla va su un asso."
 moves_2 = "Ogni carta scoperta si sposta con tutte le carte sopra, anche non in ordine. Solo la carta in basso deve combinare."
-moves_3 = "A Scorpione, solo un re o un gruppo che inizia con un re va su una colonna vuota. A Vespa, qualsiasi carta o gruppo."
-moves_4 = "Il mazzo distribuisce le sue tre carte scoperte sulle prime tre colonne in qualsiasi momento, anche con colonne vuote. Nessuna ridistribuzione."
+moves_3 = "A Scorpione e Tre topolini ciechi, solo un re o un gruppo che inizia con un re va su una colonna vuota. A Vespa, qualsiasi carta o gruppo."
+moves_4 = "A Scorpione e Vespa, il mazzo distribuisce le sue tre carte scoperte sulle prime tre colonne in qualsiasi momento, anche con colonne vuote. Nessuna ridistribuzione."
 moves_5 = "Una sequenza completa da re ad asso dello stesso seme va da sola in una fondazione. Le carte coperte scoperte si girano."
-tips_1 = "Scopri presto le carte coperte nelle prime quattro colonne."
+moves_6 = "A Tre topolini ciechi, una carta di riserva va in qualsiasi momento su ogni colonna adatta. Nessuna carta va in un posto di riserva."
+tips_1 = "Scopri presto le carte coperte."
 tips_2 = "Evita di mettere carte su un asso: non si può costruire nulla sopra."
-tips_3 = "Conserva il mazzo finché non ti servono mosse, o usalo per liberare una colonna."
+tips_3 = "A Scorpione e Vespa, conserva il mazzo finché non ti servono mosse, o usalo per liberare una colonna."
 tips_4 = "Bloccato? Premi {hint} per un suggerimento, o {undo} per annullare una mossa."
 
 [golf]

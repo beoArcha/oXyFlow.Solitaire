@@ -13,6 +13,7 @@ use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::settings::Settings;
 
+const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const NARROWEST_SIZES: [(u16, u16); 2] = [(100, 30), (130, 40)];
 const PANELS: [(bool, bool); 3] = [(true, false), (false, true), (true, true)];
 const SEEDS: [u64; 8] = [5, 6, 7, 8, 9, 10, 11, 12];
@@ -27,7 +28,7 @@ fn game_in(locale: Locale, seed: u64, (width, height): (u16, u16)) -> Harness {
     };
     let mut h = Harness::with(storage, TRUE_COLOR, width, height);
     h.app.apply(Effect::Start {
-        variant: Variant::Klondike(DrawCount::One),
+        variant: KLONDIKE,
         seed: Some(seed),
         undo_allowed: true,
     });
@@ -93,7 +94,7 @@ fn hint_text(action: Action, key: &str) -> String {
 
 fn short_name(pile: PileRef) -> String {
     let PileRef::Tableau(index) = pile else {
-        return pile_name(pile);
+        return pile_name(KLONDIKE, pile);
     };
     tf(
         "board.name.tableau_short",
@@ -151,7 +152,7 @@ fn the_now_row_holds_no_footer_text_while_carrying_with_a_refusal() {
 fn the_source_column_stays_visible_while_carrying_with_a_refusal() {
     each_case(|locale, size, panels, h, from| {
         let (now, _) = controls(h);
-        let long = pile_name(from);
+        let long = pile_name(KLONDIKE, from);
         let short = short_name(from);
         assert!(
             now.contains(&long) || now.contains(&short),
@@ -171,7 +172,7 @@ fn a_narrow_now_row_uses_the_compact_column_name_before_it_cuts_anything() {
     let Some(guidance) = board(&h).guidance() else {
         panic!("a carried card has guidance");
     };
-    let long = pile_name(from);
+    let long = pile_name(KLONDIKE, from);
     let short = short_name(from);
     let full = guidance.now_line(200);
     assert!(full.contains(&long), "{full}");

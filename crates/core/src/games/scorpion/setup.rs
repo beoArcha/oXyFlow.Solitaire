@@ -7,7 +7,7 @@ use crate::game::ScorpionRules;
 /// Which card may start an empty column.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum EmptyColumn {
-    /// Only a king, or a group with a king at the bottom (Scorpion).
+    /// Only a king, or a group with a king at the bottom (Scorpion, Three Blind Mice).
     KingOnly,
     /// Any face-up card or group (Wasp).
     Any,
@@ -33,11 +33,20 @@ const CLASSIC_DEAL: Deal = Deal {
     reserves: 0,
 };
 
+/// Three Blind Mice: ten columns of five cards (the last three hold three face-down cards under two
+/// face-up ones; the other seven are all face up), and two cards in the reserve.
+const THREE_BLIND_MICE_DEAL: Deal = Deal {
+    down: &[0, 0, 0, 0, 0, 0, 0, 3, 3, 3],
+    up: &[5, 5, 5, 5, 5, 5, 5, 2, 2, 2],
+    stock: 0,
+    reserves: 2,
+};
+
 impl ScorpionRules {
     /// What may be moved onto an empty column.
     pub(crate) const fn empty_column(self) -> EmptyColumn {
         match self {
-            ScorpionRules::Classic => EmptyColumn::KingOnly,
+            ScorpionRules::Classic | ScorpionRules::ThreeBlindMice => EmptyColumn::KingOnly,
             ScorpionRules::Wasp => EmptyColumn::Any,
         }
     }
@@ -46,11 +55,17 @@ impl ScorpionRules {
     pub(crate) const fn deal_plan(self) -> Deal {
         match self {
             ScorpionRules::Classic | ScorpionRules::Wasp => CLASSIC_DEAL,
+            ScorpionRules::ThreeBlindMice => THREE_BLIND_MICE_DEAL,
         }
     }
 
     /// Whether the deal leaves cards in a stock.
     pub(crate) const fn has_stock(self) -> bool {
         self.deal_plan().stock > 0
+    }
+
+    /// Whether the deal puts cards into reserve cells.
+    pub(crate) const fn has_reserve(self) -> bool {
+        self.deal_plan().reserves > 0
     }
 }

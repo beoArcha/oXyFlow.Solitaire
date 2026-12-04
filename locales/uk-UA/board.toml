@@ -38,10 +38,12 @@ waste = "Скид"
 tableau = "Стовпець {number}"
 foundation = "База {number}"
 free_cell = "Вільна комірка {number}"
+reserve = "Резерв {number}"
 pyramid = "Ряд {row}, карта {position}"
 tableau_short = "С{number}"
 foundation_short = "Б{number}"
 free_cell_short = "ВК{number}"
+reserve_short = "РЗ{number}"
 pyramid_short = "Р{row}.{position}"
 
 [word]

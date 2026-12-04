@@ -25,12 +25,14 @@ select_pair = "Choisis une carte libre, puis une deuxième carte libre pour reti
 back = "Repose les cartes prises, ou quitte la partie."
 stock = "Tire une carte de la pioche."
 deal = "Distribue une nouvelle rangée depuis la pioche."
+deal_scorpion = "Au Scorpion et à Guêpe : distribue les trois cartes de la pioche."
 run = "Prends plus ou moins de cartes d'une colonne."
 quick_move = "Envoie les cartes sous le curseur vers la meilleure cible."
 waste_quick_move = "Envoie la carte du dessus de la défausse vers sa meilleure cible, de n'importe où, sans déplacer le curseur."
 undo = "Annule le dernier coup."
 hint = "Met en surbrillance un coup possible."
 mouse = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible ; clique sur la pioche pour tirer."
+mouse_scorpion = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible. Au Scorpion et à Guêpe, clique sur la pioche pour distribuer."
 
 [klondike]
 goal = "Déplace les 52 cartes sur les quatre fondations. Chaque fondation est construite par couleur, de l'as au roi."
@@ -114,17 +116,19 @@ tips_4 = "Bloqué ? Appuie sur {hint} pour un indice, ou sur {undo} pour annuler
 
 [scorpion]
 goal = "Forme quatre suites complètes d'une couleur, du roi à l'as. Chaque suite terminée va sur une fondation."
-layout_1 = "Sept colonnes de sept cartes. Les quatre premières ont 3 cartes cachées sous 4 visibles ; les trois autres sont entièrement visibles."
-layout_2 = "Les trois cartes restantes forment la pioche. Il y a quatre fondations et pas de défausse."
-layout_3 = "Guêpe distribue de même, mais toute carte ou groupe peut aller sur une colonne vide."
+layout_1 = "Scorpion et Guêpe : sept colonnes de sept cartes. Les quatre premières ont 3 cartes cachées sous 4 visibles ; les trois autres sont entièrement visibles."
+layout_2 = "Les trois cartes restantes forment la pioche de Scorpion et de Guêpe. Il y a quatre fondations et pas de défausse."
+layout_3 = "Trois souris aveugles : dix colonnes de cinq cartes. Les trois dernières ont 3 cartes cachées sous 2 visibles ; les sept autres sont entièrement visibles."
+layout_4 = "Les deux cartes restantes de Trois souris aveugles sont visibles sur deux places de réserve. Ce jeu n'a pas de pioche."
 moves_1 = "Construis les colonnes en descendant dans la même couleur, par exemple un 6 de pique sur un 7 de pique. Rien ne va sur un as."
 moves_2 = "Toute carte visible se déplace avec toutes les cartes posées dessus, même en désordre. Seule la carte du bas doit convenir."
-moves_3 = "Au Scorpion, seul un roi ou un groupe commençant par un roi va sur une colonne vide. À Guêpe, toute carte ou groupe."
-moves_4 = "La pioche distribue ses trois cartes face visible sur les trois premières colonnes à tout moment, même sur une colonne vide. Pas de seconde donne."
+moves_3 = "Au Scorpion et à Trois souris aveugles, seul un roi ou un groupe commençant par un roi va sur une colonne vide. À Guêpe, toute carte ou groupe."
+moves_4 = "Au Scorpion et à Guêpe, la pioche distribue ses trois cartes face visible sur les trois premières colonnes à tout moment, même sur une colonne vide. Pas de seconde donne."
 moves_5 = "Une suite complète du roi à l'as d'une couleur part d'elle-même vers une fondation. Une carte cachée découverte se retourne."
-tips_1 = "Découvre tôt les cartes cachées des quatre premières colonnes."
+moves_6 = "À Trois souris aveugles, une carte de réserve va à tout moment sur toute colonne où elle convient. Aucune carte ne va sur une place de réserve."
+tips_1 = "Découvre tôt les cartes cachées."
 tips_2 = "Évite de poser des cartes sur un as : rien ne peut être bâti dessus."
-tips_3 = "Garde la pioche pour quand tu as besoin de jeu ou pour ouvrir une colonne."
+tips_3 = "Au Scorpion et à Guêpe, garde la pioche pour quand tu as besoin de jeu ou pour ouvrir une colonne."
 tips_4 = "Bloqué ? Appuie sur {hint} pour un indice, ou sur {undo} pour annuler un coup."
 
 [golf]

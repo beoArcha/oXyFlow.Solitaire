@@ -18,7 +18,9 @@ fn difficulty_key(variant: Variant) -> &'static str {
         | Variant::Golf => "menu.difficulty.medium",
         Variant::Spider(SuitCount::Four)
         | Variant::Pyramid(PyramidRules::Classic)
-        | Variant::Scorpion(ScorpionRules::Classic) => "menu.difficulty.hard",
+        | Variant::Scorpion(ScorpionRules::Classic | ScorpionRules::ThreeBlindMice) => {
+            "menu.difficulty.hard"
+        }
     }
 }
 
@@ -31,6 +33,7 @@ const fn game_hint_key(variant: Variant) -> &'static str {
         Variant::Yukon(_) => "menu.game_hint.yukon",
         Variant::Scorpion(ScorpionRules::Classic) => "menu.game_hint.scorpion",
         Variant::Scorpion(ScorpionRules::Wasp) => "menu.game_hint.wasp",
+        Variant::Scorpion(ScorpionRules::ThreeBlindMice) => "menu.game_hint.three_blind_mice",
         Variant::Golf => "menu.game_hint.golf",
         Variant::TriPeaks => "menu.game_hint.tripeaks",
     }

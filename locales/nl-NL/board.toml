@@ -38,10 +38,12 @@ waste = "Aflegstapel"
 tableau = "Kolom {number}"
 foundation = "Basis {number}"
 free_cell = "Vrije cel {number}"
+reserve = "Reserve {number}"
 pyramid = "Rij {row}, kaart {position}"
 tableau_short = "K{number}"
 foundation_short = "B{number}"
 free_cell_short = "VC{number}"
+reserve_short = "R{number}"
 pyramid_short = "R{row}.{position}"
 
 [word]

@@ -32,6 +32,7 @@ mod quick_off;
 mod recycle;
 mod restarts;
 mod run_wrap;
+mod three_blind_mice;
 mod tripeaks;
 mod waste_quick;
 mod waste_quick_hints;

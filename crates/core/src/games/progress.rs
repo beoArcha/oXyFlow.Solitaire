@@ -12,7 +12,7 @@ const HOME: i32 = 100;
 const HIDDEN: i32 = 25;
 /// An empty tableau column.
 const EMPTY_COLUMN: i32 = 6;
-/// An empty free cell.
+/// An empty free cell, or a reserve place whose card is in play.
 const FREE_CELL: i32 = 3;
 /// A face-up card resting on the next higher rank.
 const LINKED: i32 = 4;

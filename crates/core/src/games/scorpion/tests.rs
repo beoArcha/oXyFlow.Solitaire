@@ -3,6 +3,7 @@
 mod deal;
 mod finish;
 mod hints;
+mod reserve;
 mod rules;
 
 use super::{Column, Scorpion};
@@ -11,6 +12,12 @@ use crate::game::{Game, ScorpionRules};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::test_support::cards;
+
+const FAMILY: [ScorpionRules; 3] = [
+    ScorpionRules::Classic,
+    ScorpionRules::Wasp,
+    ScorpionRules::ThreeBlindMice,
+];
 
 const SPADES_RUN: &str = "KS QS JS 10S 9S 8S 7S 6S 5S 4S 3S 2S AS";
 const HEARTS_RUN: &str = "KH QH JH 10H 9H 8H 7H 6H 5H 4H 3H 2H AH";
@@ -34,6 +41,10 @@ fn transfer(from: PileRef, to: PileRef, count: u8) -> Move {
 
 fn tab(index: u8) -> PileRef {
     PileRef::Tableau(index)
+}
+
+fn cell(index: u8) -> PileRef {
+    PileRef::Cell(index)
 }
 
 fn found(index: u8) -> PileRef {

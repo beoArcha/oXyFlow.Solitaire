@@ -38,10 +38,12 @@ waste = "Ablagestapel"
 tableau = "Spalte {number}"
 foundation = "Fundament {number}"
 free_cell = "Freie Zelle {number}"
+reserve = "Reserve {number}"
 pyramid = "Reihe {row}, Karte {position}"
 tableau_short = "S{number}"
 foundation_short = "F{number}"
 free_cell_short = "Z{number}"
+reserve_short = "R{number}"
 pyramid_short = "R{row}.{position}"
 
 [word]

@@ -106,14 +106,15 @@ impl BoardScreen {
             && Class::of_for(self.screen, &self.interface_size.scale().chrome) != Class::Compact
     }
 
-    /// Every board action as an entry, active when the guidance lists it as usable. Empty without
-    /// a game and while the board is covered.
+    /// Every board action the game has as an entry (no stock entry without a stock), active when the
+    /// guidance lists it as usable. Empty without a game and while the board is covered.
     pub fn move_entries(&self) -> Vec<MoveEntry> {
         let (Some(session), Some(guidance)) = (self.session.as_ref(), self.guidance()) else {
             return Vec::new();
         };
         BOARD_ACTIONS
             .into_iter()
+            .filter(|action| *action != Action::Stock || session.variant().has_stock())
             .map(|action| {
                 let active = guidance.usable.contains(&action);
                 let label = self.entry_label(session, action);

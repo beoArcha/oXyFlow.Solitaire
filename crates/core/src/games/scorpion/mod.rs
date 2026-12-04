@@ -1,6 +1,6 @@
 //! Scorpion and its family: columns built down in suit where any face-up card moves with every
-//! card above it, a one-time stock deal onto the first three columns, and complete king-to-ace
-//! runs collected automatically into the four foundations.
+//! card above it, a one-time stock deal onto the first three columns or a reserve whose cards only
+//! leave it, and complete king-to-ace runs collected automatically into the four foundations.
 
 mod finish;
 mod moves;

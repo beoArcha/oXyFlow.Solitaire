@@ -57,7 +57,8 @@ pub enum YukonRules {
     Australian,
 }
 
-/// Rule set of the Scorpion family (P7-05): same deal and moves; only the empty-column rule differs.
+/// Rule set of the Scorpion family (P7-05, P7-57): the same moves; the deal and the empty-column rule
+/// differ (`games::scorpion::setup`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ScorpionRules {
@@ -65,6 +66,9 @@ pub enum ScorpionRules {
     Classic,
     /// Wasp: an empty column accepts any face-up card or group.
     Wasp,
+    /// Three Blind Mice: ten columns, two reserve cards instead of a stock; the empty-column rule of
+    /// Scorpion.
+    ThreeBlindMice,
 }
 
 /// The state of a game's stock, read-only. A recycle turns the waste back into the stock and
@@ -172,7 +176,7 @@ pub enum Variant {
 
 impl Variant {
     /// Every concrete variant the menu can offer.
-    pub const ALL: [Variant; 17] = [
+    pub const ALL: [Variant; 18] = [
         Variant::Klondike(DrawCount::One),
         Variant::Klondike(DrawCount::Three),
         Variant::Spider(SuitCount::One),
@@ -188,17 +192,28 @@ impl Variant {
         Variant::Yukon(YukonRules::Australian),
         Variant::Scorpion(ScorpionRules::Classic),
         Variant::Scorpion(ScorpionRules::Wasp),
+        Variant::Scorpion(ScorpionRules::ThreeBlindMice),
         Variant::Golf,
         Variant::TriPeaks,
     ];
 
-    /// Whether the variant deals part of the deck to a stock: every game except FreeCell and the
-    /// Yukon family, where only Australian Patience has one.
+    /// Whether the variant deals part of the deck to a stock: every game except FreeCell, Three Blind
+    /// Mice and the Yukon family, where only Australian Patience has one.
     pub const fn has_stock(self) -> bool {
         match self {
             Variant::FreeCell => false,
             Variant::Yukon(rules) => matches!(rules, YukonRules::Australian),
+            Variant::Scorpion(rules) => rules.has_stock(),
             _ => true,
+        }
+    }
+
+    /// Whether the cells of the variant are a reserve: dealt cards leave them and no card enters, unlike
+    /// the free cells of FreeCell.
+    pub const fn has_reserve(self) -> bool {
+        match self {
+            Variant::Scorpion(rules) => rules.has_reserve(),
+            _ => false,
         }
     }
 }
@@ -221,7 +236,7 @@ pub trait Game {
     /// Read-only view of every pile, cards bottom to top.
     fn piles(&self) -> Vec<PileSnapshot>;
 
-    /// The stock counters, or `None` for a game without a stock (FreeCell).
+    /// The stock counters, or `None` for a game without a stock ([`Variant::has_stock`]).
     fn stock_status(&self) -> Option<StockStatus>;
 
     /// The moves that finish the game when the rest of it is a certain win, otherwise `None`.
@@ -287,9 +302,9 @@ mod tests {
     }
 
     #[test]
-    fn all_lists_seventeen_distinct_variants() {
+    fn all_lists_eighteen_distinct_variants() {
         let unique: HashSet<_> = Variant::ALL.iter().collect();
-        assert_eq!(unique.len(), 17);
+        assert_eq!(unique.len(), 18);
     }
 
     #[test]
@@ -337,6 +352,10 @@ mod tests {
                 Variant::Scorpion(ScorpionRules::Wasp),
                 r#"{"scorpion":"wasp"}"#,
             ),
+            (
+                Variant::Scorpion(ScorpionRules::ThreeBlindMice),
+                r#"{"scorpion":"three_blind_mice"}"#,
+            ),
             (Variant::Golf, r#""golf""#),
             (Variant::TriPeaks, r#""tri_peaks""#),
         ];
@@ -360,10 +379,15 @@ mod tests {
     }
 
     #[test]
-    fn only_freecell_and_yukon_without_a_stock_have_no_stock() {
+    fn has_stock_and_has_reserve_match_the_deal() {
         for variant in Variant::ALL {
             let stock = deal(variant, 3).stock_status().is_some();
             assert_eq!(variant.has_stock(), stock, "{variant:?}");
+            let reserve = deal(variant, 3)
+                .piles()
+                .iter()
+                .any(|pile| matches!(pile.pile, PileRef::Cell(_)) && !pile.cards.is_empty());
+            assert_eq!(variant.has_reserve(), reserve, "{variant:?}");
         }
     }
 

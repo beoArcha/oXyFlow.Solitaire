@@ -25,12 +25,14 @@ select_pair = "Wähle eine freie Karte und dann eine zweite freie Karte, um das 
 back = "Nimm aufgenommene Karten zurück oder verlasse das Spiel."
 stock = "Ziehe eine Karte vom Talon."
 deal = "Teile eine neue Reihe vom Talon aus."
+deal_scorpion = "Bei Skorpion und Wespe: Teile die drei Karten des Talons aus."
 run = "Nimm mehr oder weniger Karten einer Spalte auf."
 quick_move = "Bringe die Karten unter dem Cursor auf das beste Ziel."
 waste_quick_move = "Bringe die oberste Karte des Ablagestapels von überall auf das beste Ziel, ohne den Cursor zu bewegen."
 undo = "Nimm den letzten Zug zurück."
 hint = "Hebe einen möglichen Zug hervor."
 mouse = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel; Klick auf den Talon zieht."
+mouse_scorpion = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel. Bei Skorpion und Wespe teilt ein Klick auf den Talon aus."
 
 [klondike]
 goal = "Bewege alle 52 Karten auf die vier Fundamente. Jedes Fundament wird nach Farbe von Ass bis König aufgebaut."
@@ -114,17 +116,19 @@ tips_4 = "Kommst du nicht weiter? Drücke {hint} für einen Hinweis oder {undo},
 
 [scorpion]
 goal = "Bilde vier vollständige Folgen einer Farbe von König bis Ass. Jede fertige Folge wandert auf ein Fundament."
-layout_1 = "Sieben Spalten zu je sieben Karten. Die ersten vier haben 3 verdeckte unter 4 offenen Karten; die anderen drei liegen ganz offen."
-layout_2 = "Die übrigen drei Karten bilden den Talon. Es gibt vier Fundamente und keinen Ablagestapel."
-layout_3 = "Wespe teilt genauso aus, erlaubt aber jede Karte oder Gruppe auf einer leeren Spalte."
+layout_1 = "Skorpion und Wespe: sieben Spalten zu je sieben Karten. Die ersten vier haben 3 verdeckte unter 4 offenen Karten; die anderen drei liegen ganz offen."
+layout_2 = "Die übrigen drei Karten bilden bei Skorpion und Wespe den Talon. Es gibt vier Fundamente und keinen Ablagestapel."
+layout_3 = "Drei blinde Mäuse: zehn Spalten zu je fünf Karten. Die letzten drei haben 3 verdeckte unter 2 offenen Karten; die anderen sieben liegen ganz offen."
+layout_4 = "Die übrigen zwei Karten liegen bei Drei blinde Mäuse offen auf zwei Reserveplätzen. Dieses Spiel hat keinen Talon."
 moves_1 = "Baue Spalten absteigend in derselben Farbe, etwa eine Pik-6 auf einer Pik-7. Auf ein Ass passt nichts."
 moves_2 = "Jede offene Karte bewegt sich mit allen Karten darauf, auch ungeordnet. Nur die unterste Karte der Gruppe muss passen."
-moves_3 = "Bei Skorpion darf nur ein König oder eine Gruppe mit König unten auf eine leere Spalte. Bei Wespe jede Karte oder Gruppe."
-moves_4 = "Der Talon teilt jederzeit seine drei Karten offen auf die ersten drei Spalten aus, auch bei leeren Spalten. Kein zweiter Durchgang."
+moves_3 = "Bei Skorpion und Drei blinde Mäuse darf nur ein König oder eine Gruppe mit König unten auf eine leere Spalte. Bei Wespe jede Karte oder Gruppe."
+moves_4 = "Bei Skorpion und Wespe teilt der Talon jederzeit seine drei Karten offen auf die ersten drei Spalten aus, auch bei leeren Spalten. Kein zweiter Durchgang."
 moves_5 = "Eine vollständige Folge von König bis Ass in einer Farbe wandert von selbst auf ein Fundament. Freigelegte Karten werden umgedreht."
-tips_1 = "Decke früh die verdeckten Karten in den ersten vier Spalten auf."
+moves_6 = "Bei Drei blinde Mäuse darf eine Reservekarte jederzeit auf jede Spalte, auf die sie passt. Auf einen Reserveplatz darf keine Karte."
+tips_1 = "Decke die verdeckten Karten früh auf."
 tips_2 = "Lege möglichst keine Karten auf ein Ass: Darauf lässt sich nichts bauen."
-tips_3 = "Hebe den Talon auf, bis du weitere Karten brauchst oder eine Spalte öffnen willst."
+tips_3 = "Hebe bei Skorpion und Wespe den Talon auf, bis du weitere Karten brauchst oder eine Spalte öffnen willst."
 tips_4 = "Kommst du nicht weiter? Drücke {hint} für einen Hinweis oder {undo}, um einen Zug zurückzunehmen."
 
 [golf]

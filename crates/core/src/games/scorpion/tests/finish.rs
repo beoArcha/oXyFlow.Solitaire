@@ -17,7 +17,7 @@ fn with_runs(rules: ScorpionRules, complete: &[&str], columns: &[&str]) -> Scorp
 
 #[test]
 fn single_same_suit_runs_without_stock_or_face_down_cards_finish_automatically() {
-    for rules in [ScorpionRules::Classic, ScorpionRules::Wasp] {
+    for rules in FAMILY {
         let mut game = with_runs(
             rules,
             &[HEARTS_RUN, CLUBS_RUN, DIAMONDS_RUN],

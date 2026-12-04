@@ -38,10 +38,12 @@ waste = "Descarte"
 tableau = "Coluna {number}"
 foundation = "Fundação {number}"
 free_cell = "Célula livre {number}"
+reserve = "Reserva {number}"
 pyramid = "Linha {row}, carta {position}"
 tableau_short = "C{number}"
 foundation_short = "F{number}"
 free_cell_short = "CL{number}"
+reserve_short = "R{number}"
 pyramid_short = "L{row}.{position}"
 
 [word]
