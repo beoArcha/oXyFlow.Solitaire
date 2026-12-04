@@ -17,6 +17,7 @@ undo_hint = "{key} lub kliknięcie przełącza cofanie w następnej grze"
 winnable = "[ Tylko do wygrania: {state} ]"
 winnable_hint = "Nowa gra szuka rozdania możliwego do wygrania; wpisane ziarno zostaje bez zmian"
 slow_search = "{variant}  (szukanie może długo trwać)"
+no_search = "{variant}  (bez szukania rozdań do wygrania)"
 
 [variant]
 klondike_one = "Klondike, 1 karta"
@@ -32,6 +33,8 @@ yukon_russian = "Rosyjski pasjans"
 yukon_alaska = "Alaska"
 yukon_moosehide = "Moosehide"
 yukon_australian = "Australijski"
+scorpion_classic = "Skorpion"
+scorpion_wasp = "Osa"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 

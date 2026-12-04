@@ -1,7 +1,7 @@
 //! The winnability checks of the statistics screen: the header and the legend at 100 by 30 in every
 //! offered locale, the keys and buttons that start a check, its progress, and what it stores.
 
-use oxysol_core::{SolveBudget, Variant, Verdict, YukonRules, solve};
+use oxysol_core::{ScorpionRules, SolveBudget, Variant, Verdict, YukonRules, solve};
 use ratatui::crossterm::event::KeyCode;
 
 use super::support::{click_text, open_stats, three_games};
@@ -300,4 +300,34 @@ fn a_check_of_every_game_skips_the_games_played_with_changed_rules() {
         "{}",
         h.text()
     );
+}
+
+#[test]
+fn checking_skips_scorpion_and_wasp_deals_without_submitting_or_storing_a_proof() {
+    for rules in [ScorpionRules::Classic, ScorpionRules::Wasp] {
+        let variant = Variant::Scorpion(rules);
+        let storage = MemoryStorage {
+            history: vec![
+                HistoryRow::finished(1, variant, 10, Outcome::Abandoned, 10_000),
+                HistoryRow::finished(2, FREECELL, 20, Outcome::Abandoned, 10_000),
+            ],
+            ..MemoryStorage::new()
+        };
+        let mut h = open_stats(storage, WIDTH, HEIGHT);
+        h.press(KeyCode::Down);
+        h.type_char('w');
+        assert!(h.solver.borrow().submitted.is_empty(), "{rules:?}");
+        assert_eq!(proof_of(&h, 1), None, "{rules:?}");
+
+        h.solver.borrow_mut().held = true;
+        h.type_char('W');
+        let submitted: Vec<Variant> = h
+            .solver
+            .borrow()
+            .submitted
+            .iter()
+            .map(|q| q.variant)
+            .collect();
+        assert_eq!(submitted, vec![FREECELL], "{rules:?}");
+    }
 }

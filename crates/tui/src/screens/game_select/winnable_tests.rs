@@ -1,4 +1,4 @@
-use oxysol_core::{Variant, YukonRules};
+use oxysol_core::{ScorpionRules, Session, Variant, YukonRules};
 use ratatui::crossterm::event::KeyCode;
 
 use crate::app::Screen;
@@ -146,4 +146,67 @@ fn the_polish_texts_exist_for_the_option_and_the_note() {
     let text = h.text();
     assert!(text.contains(&on()), "{text}");
     assert!(text.contains("szukanie może długo trwać"), "{text}");
+}
+
+#[test]
+fn scorpion_and_wasp_skip_winnable_search_chosen_check_and_resume_check() {
+    for rules in [ScorpionRules::Classic, ScorpionRules::Wasp] {
+        let variant = Variant::Scorpion(rules);
+        let storage = MemoryStorage {
+            settings: Some(Settings {
+                winnable_only: true,
+                ..Settings::default()
+            }),
+            ..MemoryStorage::default()
+        };
+        let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+        h.press(KeyCode::Enter);
+        h.focus_game_variant(variant);
+        assert!(
+            h.text().contains("(no search for winnable deals)"),
+            "{rules:?}"
+        );
+        h.press(KeyCode::Enter);
+        assert_eq!(h.app.screen(), Screen::Board, "{rules:?}");
+        assert!(h.app.modal().is_none(), "{rules:?}");
+        assert!(h.solver.borrow().submitted.is_empty(), "{rules:?}");
+        assert_eq!(
+            h.app.board().deal(),
+            crate::solver::DealCheck::Unchecked,
+            "{rules:?}"
+        );
+
+        h.app.apply(crate::screens::Effect::Start {
+            variant,
+            seed: Some(42),
+            undo_allowed: true,
+        });
+        assert!(h.solver.borrow().submitted.is_empty(), "{rules:?}");
+        assert_eq!(
+            h.app.board().deal(),
+            crate::solver::DealCheck::Unchecked,
+            "{rules:?}"
+        );
+
+        let record = Session::new(variant, 7).record();
+        let saved_storage = MemoryStorage {
+            game: Some(crate::storage::SavedGame {
+                id: crate::storage::GameId(1),
+                record,
+                elapsed_ms: 1_000,
+                undo_allowed: true,
+            }),
+            history: vec![crate::storage::memory::HistoryRow::open(1, variant, 7)],
+            ..MemoryStorage::default()
+        };
+        let mut h2 = Harness::with(saved_storage, TRUE_COLOR, 120, 40);
+        h2.app.apply(crate::screens::Effect::Resume);
+        assert_eq!(h2.app.screen(), Screen::Board, "{rules:?}");
+        assert!(h2.solver.borrow().submitted.is_empty(), "{rules:?}");
+        assert_eq!(
+            h2.app.board().deal(),
+            crate::solver::DealCheck::Unchecked,
+            "{rules:?}"
+        );
+    }
 }

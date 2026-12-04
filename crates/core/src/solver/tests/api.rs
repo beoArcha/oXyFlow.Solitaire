@@ -1,7 +1,7 @@
 //! The public contract: pinned winnable and unwinnable deals, verified move lists, the budget and
 //! determinism. Seeds were found with the solver itself; the node counts are the cost of the pin.
 
-use crate::game::{DrawCount, PyramidRules, SuitCount, Variant, YukonRules, deal};
+use crate::game::{DrawCount, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules, deal};
 use crate::solver::{SolveBudget, Verdict, has_model, replays_to_win, solve, solve_report};
 
 const KLONDIKE_1: Variant = Variant::Klondike(DrawCount::One);
@@ -181,8 +181,21 @@ fn default_budgets_are_set_for_every_variant_with_a_model() {
 }
 
 #[test]
-fn every_variant_has_a_model_and_the_yukon_family_spends_nodes() {
-    assert!(Variant::ALL.into_iter().all(has_model));
+fn variants_without_a_model_answer_unknown_at_zero_nodes_and_yukon_spends_nodes() {
+    for rules in [ScorpionRules::Classic, ScorpionRules::Wasp] {
+        let variant = Variant::Scorpion(rules);
+        assert!(!has_model(variant), "{rules:?}");
+        assert_eq!(SolveBudget::default_for(variant).nodes, 0, "{rules:?}");
+        let report = solve_report(variant, 1, SolveBudget::nodes(1_000));
+        assert_eq!(report.verdict, Verdict::Unknown, "{rules:?}");
+        assert_eq!(report.nodes, 0, "{rules:?}");
+    }
+    for variant in Variant::ALL
+        .into_iter()
+        .filter(|v| !matches!(v, Variant::Scorpion(_)))
+    {
+        assert!(has_model(variant), "{variant:?}");
+    }
     for rules in [
         YukonRules::Classic,
         YukonRules::Russian,

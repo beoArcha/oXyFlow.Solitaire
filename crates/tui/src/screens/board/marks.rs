@@ -9,7 +9,7 @@ use crate::widgets::pile::{CardPos, Completion, Marks};
 /// What the foundations of `variant` collect, which decides the mark of an empty one.
 pub(super) fn completion(variant: Variant) -> Completion {
     match variant {
-        Variant::Spider(_) => Completion::King,
+        Variant::Spider(_) | Variant::Scorpion(_) => Completion::King,
         Variant::Pyramid(_) => Completion::Thirteen,
         Variant::Klondike(_)
         | Variant::FreeCell

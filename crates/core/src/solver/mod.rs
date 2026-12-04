@@ -9,8 +9,8 @@
 //! included, so it decides whether the deal as dealt can be won (the "thoroughly solvable"
 //! notion of the Klondike literature), not whether a player without that knowledge could win it.
 //!
-//! A game without a model ([`has_model`] is false) would answer `Unknown` for every deal at once,
-//! with no nodes spent; every variant has one now.
+//! A game without a model ([`has_model`] is false) answers `Unknown` for every deal at once,
+//! with no nodes spent.
 
 mod face;
 mod freecell;
@@ -62,6 +62,7 @@ impl SolveBudget {
             Variant::Pyramid(_) => DEFAULT_PYRAMID_NODES,
             Variant::Yukon(YukonRules::Australian) => DEFAULT_AUSTRALIAN_NODES,
             Variant::Yukon(_) => DEFAULT_YUKON_NODES,
+            Variant::Scorpion(_) => 0,
             Variant::Golf => DEFAULT_GOLF_NODES,
             Variant::TriPeaks => DEFAULT_TRIPEAKS_NODES,
         })
@@ -79,6 +80,7 @@ pub const fn has_model(variant: Variant) -> bool {
         | Variant::Yukon(_)
         | Variant::Golf
         | Variant::TriPeaks => true,
+        Variant::Scorpion(_) => false,
     }
 }
 
@@ -158,6 +160,7 @@ fn search_deal(variant: Variant, seed: u64, budget: SolveBudget) -> Searched {
             budget,
             &finish,
         ),
+        Variant::Scorpion(_) => unknown(),
         Variant::Golf => solve_model(
             Strategy::DepthFirst,
             golf::Position::from_piles(&piles),
