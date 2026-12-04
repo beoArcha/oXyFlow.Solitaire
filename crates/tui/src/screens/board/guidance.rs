@@ -78,16 +78,16 @@ impl BoardScreen {
         }
         let piles = game.piles();
         Some(match &self.pick {
-            Some(pick) => carrying(&piles, pick, self.quick_move),
+            Some(pick) => carrying(session.variant(), &piles, pick, self.quick_move),
             None => self.browsing(&piles, &legal, session),
         })
     }
 
-    fn now_text(&self, piles: &[PileSnapshot]) -> String {
+    fn now_text(&self, variant: Variant, piles: &[PileSnapshot]) -> String {
         let hint = self.hint.filter(|_| self.hint_note);
         match hint {
-            Some(mv) => now::hint(piles, mv),
-            None => now::browsing(piles, self.cursor.pile, self.cursor.depth),
+            Some(mv) => now::hint(variant, piles, mv),
+            None => now::browsing(variant, piles, self.cursor.pile, self.cursor.depth),
         }
     }
 
@@ -157,7 +157,7 @@ impl BoardScreen {
         possible.push(part(Action::Rules, "board.action.rules", priority::RULES));
         usable.extend(ALWAYS);
         Guidance {
-            now: self.now_text(piles),
+            now: self.now_text(variant, piles),
             shorter: Vec::new(),
             possible,
             tail: tail(true),
@@ -166,7 +166,7 @@ impl BoardScreen {
     }
 }
 
-fn carrying(piles: &[PileSnapshot], pick: &Pick, quick_move: bool) -> Guidance {
+fn carrying(variant: Variant, piles: &[PileSnapshot], pick: &Pick, quick_move: bool) -> Guidance {
     let targets = pick
         .choices
         .iter()
@@ -184,8 +184,8 @@ fn carrying(piles: &[PileSnapshot], pick: &Pick, quick_move: bool) -> Guidance {
     }
     usable.extend(ALWAYS);
     Guidance {
-        now: now::carrying(piles, pick.source, pick.count, targets),
-        shorter: now::carrying_shorter(piles, pick.source, pick.count, targets),
+        now: now::carrying(variant, piles, pick.source, pick.count, targets),
+        shorter: now::carrying_shorter(variant, piles, pick.source, pick.count, targets),
         possible,
         tail: tail(false),
         usable,

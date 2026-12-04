@@ -25,12 +25,14 @@ select_pair = "Escolha uma carta livre e depois uma segunda carta livre para rem
 back = "Cancele as cartas que você pegou ou saia do jogo."
 stock = "Compre uma carta do monte."
 deal = "Distribua uma nova linha do monte."
+deal_scorpion = "Em Escorpião e Vespa: distribua as três cartas do monte."
 run = "Pegue mais ou menos cartas de uma coluna."
 quick_move = "Envie as cartas sob o cursor para o melhor destino."
 waste_quick_move = "Envie a carta do topo do descarte para o melhor destino, de qualquer lugar, sem mover o cursor."
 undo = "Desfaça a última jogada."
 hint = "Destaque uma jogada que você pode fazer."
 mouse = "Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino; clique no monte para comprar."
+mouse_scorpion = "Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino. Em Escorpião e Vespa, clique no monte para distribuir."
 
 [klondike]
 goal = "Mova todas as 52 cartas para as quatro fundações. Cada fundação é construída por naipe, do ás ao rei."
@@ -114,17 +116,19 @@ tips_4 = "Travou? Pressione {hint} para uma dica ou {undo} para desfazer uma jog
 
 [scorpion]
 goal = "Monte quatro sequências completas de um naipe, do rei ao ás. Cada sequência pronta vai para uma fundação."
-layout_1 = "Sete colunas de sete cartas. As quatro primeiras têm 3 cartas ocultas sob 4 abertas; as outras três ficam todas abertas."
-layout_2 = "As três cartas restantes formam o monte. Há quatro fundações e não há descarte."
-layout_3 = "Vespa distribui do mesmo modo, mas qualquer carta ou grupo pode ir para uma coluna vazia."
+layout_1 = "Escorpião e Vespa: sete colunas de sete cartas. As quatro primeiras têm 3 cartas ocultas sob 4 abertas; as outras três ficam todas abertas."
+layout_2 = "As três cartas restantes formam o monte de Escorpião e Vespa. Há quatro fundações e não há descarte."
+layout_3 = "Três ratos cegos: dez colunas de cinco cartas. As três últimas têm 3 cartas ocultas sob 2 abertas; as outras sete ficam todas abertas."
+layout_4 = "As duas cartas restantes de Três ratos cegos ficam abertas em dois lugares de reserva. Esse jogo não tem monte."
 moves_1 = "Construa colunas em ordem decrescente no mesmo naipe, por exemplo um 6 de espadas sobre um 7 de espadas. Nada vai sobre um ás."
 moves_2 = "Qualquer carta aberta se move com todas as cartas sobre ela, mesmo fora de ordem. Só a carta de baixo precisa servir."
-moves_3 = "Em Escorpião, só um rei ou grupo começando com rei vai para uma coluna vazia. Em Vespa, qualquer carta ou grupo."
-moves_4 = "O monte distribui suas três cartas abertas nas três primeiras colunas a qualquer momento, mesmo com coluna vazia. Sem nova distribuição."
+moves_3 = "Em Escorpião e Três ratos cegos, só um rei ou grupo começando com rei vai para uma coluna vazia. Em Vespa, qualquer carta ou grupo."
+moves_4 = "Em Escorpião e Vespa, o monte distribui suas três cartas abertas nas três primeiras colunas a qualquer momento, mesmo com coluna vazia. Sem nova distribuição."
 moves_5 = "Uma sequência completa de rei a ás do mesmo naipe vai sozinha para uma fundação. Cartas ocultas descobertas viram."
-tips_1 = "Revele cedo as cartas ocultas nas quatro primeiras colunas."
+moves_6 = "Em Três ratos cegos, uma carta de reserva vai a qualquer momento para qualquer coluna em que sirva. Nenhuma carta vai para um lugar de reserva."
+tips_1 = "Revele cedo as cartas ocultas."
 tips_2 = "Evite colocar cartas sobre um ás: nada pode ser montado nele."
-tips_3 = "Guarde o monte até precisar de mais jogadas ou use-o para abrir uma coluna."
+tips_3 = "Em Escorpião e Vespa, guarde o monte até precisar de mais jogadas ou use-o para abrir uma coluna."
 tips_4 = "Travou? Pressione {hint} para uma dica ou {undo} para desfazer uma jogada."
 
 [golf]

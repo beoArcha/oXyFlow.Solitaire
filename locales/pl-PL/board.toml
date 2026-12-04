@@ -38,10 +38,12 @@ waste = "Odrzucone"
 tableau = "Kolumna {number}"
 foundation = "Stos końcowy {number}"
 free_cell = "Wolna komórka {number}"
+reserve = "Rezerwa {number}"
 pyramid = "Rząd {row}, karta {position}"
 tableau_short = "K{number}"
 foundation_short = "S{number}"
 free_cell_short = "W{number}"
+reserve_short = "R{number}"
 pyramid_short = "R{row}.{position}"
 
 [word]

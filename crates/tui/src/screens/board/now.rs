@@ -2,7 +2,7 @@
 //! `{pile}: {what}`. A pile name is never the object of a verb, so a language can decline the rest
 //! of the sentence freely. The row is also what a screen reader reads.
 
-use oxysol_core::{Move, PileRef, PileSnapshot};
+use oxysol_core::{Move, PileRef, PileSnapshot, Variant};
 
 use super::status::look_at;
 use crate::announce::{Look, look_text, pile_name, targets_text};
@@ -25,9 +25,14 @@ fn what_of(piles: &[PileSnapshot], pile: PileRef, count: usize) -> String {
 }
 
 /// The row while the cursor browses `pile`, `depth` cards from its top.
-pub(super) fn browsing(piles: &[PileSnapshot], pile: PileRef, depth: usize) -> String {
+pub(super) fn browsing(
+    variant: Variant,
+    piles: &[PileSnapshot],
+    pile: PileRef,
+    depth: usize,
+) -> String {
     let what = look_text(snapshot_of(piles, pile).map_or(Look::Empty, |s| look_at(s, depth)));
-    let name = pile_name(pile);
+    let name = pile_name(variant, pile);
     if depth > 1 {
         return tf(
             "board.action.browsing_run",
@@ -43,6 +48,7 @@ pub(super) fn browsing(piles: &[PileSnapshot], pile: PileRef, depth: usize) -> S
 
 /// The row while `count` cards of `source` are picked up and `targets` piles accept them.
 pub(super) fn carrying(
+    variant: Variant,
     piles: &[PileSnapshot],
     source: PileRef,
     count: u8,
@@ -52,14 +58,14 @@ pub(super) fn carrying(
         "board.action.carrying",
         &[
             ("what", &what_of(piles, source, usize::from(count))),
-            ("pile", &pile_name(source)),
+            ("pile", &pile_name(variant, source)),
             ("targets", &targets_text(targets)),
         ],
     )
 }
 
 /// The compact name of a pile, such as `T5`; the piles that are never crowded keep their name.
-fn short_pile_name(pile: PileRef) -> String {
+fn short_pile_name(variant: Variant, pile: PileRef) -> String {
     let ordinal = |index: u8| (u16::from(index) + 1).to_string();
     match pile {
         PileRef::Tableau(index) => tf("board.name.tableau_short", &[("number", &ordinal(index))]),
@@ -67,25 +73,29 @@ fn short_pile_name(pile: PileRef) -> String {
             "board.name.foundation_short",
             &[("number", &ordinal(index))],
         ),
+        PileRef::Cell(index) if variant.has_reserve() => {
+            tf("board.name.reserve_short", &[("number", &ordinal(index))])
+        }
         PileRef::Cell(index) => tf("board.name.free_cell_short", &[("number", &ordinal(index))]),
         PileRef::Pyramid { row, index } => tf(
             "board.name.pyramid_short",
             &[("row", &ordinal(row)), ("position", &ordinal(index))],
         ),
-        PileRef::Stock | PileRef::Waste => pile_name(pile),
+        PileRef::Stock | PileRef::Waste => pile_name(variant, pile),
     }
 }
 
 /// The wordings of [`carrying`] for a narrow row, longest first: the compact column name with the
 /// targets, then without them. The source column stays in every one of them.
 pub(super) fn carrying_shorter(
+    variant: Variant,
     piles: &[PileSnapshot],
     source: PileRef,
     count: u8,
     targets: usize,
 ) -> Vec<String> {
     let what = what_of(piles, source, usize::from(count));
-    let pile = short_pile_name(source);
+    let pile = short_pile_name(variant, source);
     vec![
         tf(
             "board.action.carrying",
@@ -103,14 +113,14 @@ pub(super) fn carrying_shorter(
 }
 
 /// The row after a hint: the move it suggests, named in words.
-pub(super) fn hint(piles: &[PileSnapshot], mv: Move) -> String {
+pub(super) fn hint(variant: Variant, piles: &[PileSnapshot], mv: Move) -> String {
     match mv {
         Move::Stock => t("board.action.hint_stock").into_owned(),
         Move::Transfer { from, to, count } => tf(
             "board.action.hint_move",
             &[
                 ("what", &what_of(piles, from, usize::from(count))),
-                ("pile", &pile_name(to)),
+                ("pile", &pile_name(variant, to)),
             ],
         ),
         Move::Remove {

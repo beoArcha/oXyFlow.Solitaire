@@ -31,7 +31,7 @@ pub(crate) fn cards(codes: &str) -> Vec<Card> {
 /// `mv` with its destination written the way a solver model writes it: any foundation becomes
 /// foundation 0, a card that fills an empty column goes to the first empty column of `columns`
 /// (the length of every column), and a card moved to a cell goes to `free_cell`, the first free one
-/// (`0` when every cell is taken). Only FreeCell has cells.
+/// (`0` when every cell is taken). Only FreeCell has cells that take cards.
 pub(crate) fn normalized(mv: Move, columns: &[usize], free_cell: Option<usize>) -> Move {
     let Move::Transfer { from, to, count } = mv else {
         return mv;

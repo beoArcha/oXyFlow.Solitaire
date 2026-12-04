@@ -124,6 +124,9 @@ pub const fn variant_label_key(variant: Variant) -> &'static str {
         Variant::Yukon(YukonRules::Australian) => "common.variant.yukon_australian",
         Variant::Scorpion(ScorpionRules::Classic) => "common.variant.scorpion_classic",
         Variant::Scorpion(ScorpionRules::Wasp) => "common.variant.scorpion_wasp",
+        Variant::Scorpion(ScorpionRules::ThreeBlindMice) => {
+            "common.variant.scorpion_three_blind_mice"
+        }
         Variant::Golf => "common.variant.golf",
         Variant::TriPeaks => "common.variant.tri_peaks",
     }

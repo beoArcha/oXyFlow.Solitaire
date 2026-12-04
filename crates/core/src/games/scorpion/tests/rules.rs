@@ -193,7 +193,7 @@ fn foundations_and_stock_reject_transfers_and_win_closes_the_game() {
 
 #[test]
 fn card_count_stays_52_throughout_random_playouts() {
-    for rules in [ScorpionRules::Classic, ScorpionRules::Wasp] {
+    for rules in FAMILY {
         for seed in 0..20u64 {
             let mut game = Scorpion::deal(rules, seed);
             let mut rng = SplitMix64::new(seed + 100);

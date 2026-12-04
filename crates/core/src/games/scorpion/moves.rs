@@ -25,7 +25,7 @@ impl Scorpion {
     }
 
     /// Every move [`Scorpion::execute`] accepts: the stock deal when the stock has cards, then each
-    /// valid transfer onto any tableau column.
+    /// valid transfer of a reserve card or a group onto any tableau column.
     pub(super) fn enumerate_moves(&self) -> Vec<Move> {
         let stock = (self.rules.has_stock() && !self.stock.is_empty()).then_some(Move::Stock);
         let sources = self.cells().chain(self.columns());

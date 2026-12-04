@@ -30,6 +30,7 @@ pyramid = "Remova pares que somam 13; o rei é removido sozinho."
 yukon = "Qualquer carta aberta se move com as cartas sobre ela; não há monte."
 scorpion = "Monte quatro sequências de rei a ás no mesmo naipe; colunas vazias só para reis."
 wasp = "Monte quatro sequências de rei a ás no mesmo naipe; qualquer carta vai em coluna vazia."
+three_blind_mice = "Monte quatro sequências de rei a ás; dez colunas, duas cartas de reserva e sem monte."
 golf = "Jogue cartas das colunas no descarte quando forem um valor acima ou abaixo."
 tripeaks = "Limpe os três picos no descarte jogando cartas um valor acima ou abaixo."
 

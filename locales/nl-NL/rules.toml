@@ -25,12 +25,14 @@ select_pair = "Kies een vrije kaart en kies dan een tweede vrije kaart om het pa
 back = "Annuleer de opgepakte kaarten of verlaat het spel."
 stock = "Trek een kaart van de stapel."
 deal = "Deel een nieuwe rij vanaf de stapel."
+deal_scorpion = "In Schorpioen en Wesp: deel de drie kaarten van de stapel."
 run = "Pak meer of minder kaarten van een kolom op."
 quick_move = "Stuur de kaarten onder de cursor naar het beste doel."
 waste_quick_move = "Stuur de bovenste kaart van de aflegstapel vanaf elke plek naar het beste doel, zonder de cursor te verplaatsen."
 undo = "Maak de laatste zet ongedaan."
 hint = "Licht een mogelijke zet op."
 mouse = "Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel; klik op de stapel om te trekken."
+mouse_scorpion = "Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel. In Schorpioen en Wesp deelt een klik op de stapel."
 
 [klondike]
 goal = "Verplaats alle 52 kaarten naar de vier fundamenten. Elk fundament wordt opgebouwd per kleur, van aas tot koning."
@@ -114,17 +116,19 @@ tips_4 = "Zit je vast? Druk op {hint} voor een hint of op {undo} om een zet teru
 
 [scorpion]
 goal = "Bouw vier volledige reeksen van één kleur, van koning tot aas. Elke voltooide reeks gaat naar een fundering."
-layout_1 = "Zeven kolommen van zeven kaarten. De eerste vier hebben 3 dichte kaarten onder 4 open kaarten; de andere drie liggen geheel open."
-layout_2 = "De overige drie kaarten vormen de stapel. Er zijn vier funderingen en geen aflegstapel."
-layout_3 = "Wesp deelt op dezelfde manier, behalve dat elke kaart of groep op een lege kolom mag."
+layout_1 = "Schorpioen en Wesp: zeven kolommen van zeven kaarten. De eerste vier hebben 3 dichte kaarten onder 4 open kaarten; de andere drie liggen geheel open."
+layout_2 = "De overige drie kaarten vormen de stapel van Schorpioen en Wesp. Er zijn vier funderingen en geen aflegstapel."
+layout_3 = "Drie blinde muizen: tien kolommen van vijf kaarten. De laatste drie hebben 3 dichte kaarten onder 2 open kaarten; de andere zeven liggen geheel open."
+layout_4 = "De overige twee kaarten van Drie blinde muizen liggen open op twee reserveplaatsen. Dat spel heeft geen stapel."
 moves_1 = "Bouw kolommen omlaag in dezelfde kleur, bijvoorbeeld een schoppen 6 op een schoppen 7. Op een aas past niets."
 moves_2 = "Elke open kaart verhuist met alle kaarten erboven, ook zonder volgorde. Alleen de onderste kaart van de groep moet passen."
-moves_3 = "In Schorpioen mag alleen een koning of een groep met een koning onderop naar een lege kolom. In Wesp elke kaart of groep."
-moves_4 = "De stapel deelt zijn drie kaarten open op de eerste drie kolommen op elk moment, ook bij lege kolommen. Geen nieuwe deling."
+moves_3 = "In Schorpioen en Drie blinde muizen mag alleen een koning of een groep met een koning onderop naar een lege kolom. In Wesp elke kaart of groep."
+moves_4 = "In Schorpioen en Wesp deelt de stapel zijn drie kaarten open op de eerste drie kolommen op elk moment, ook bij lege kolommen. Geen nieuwe deling."
 moves_5 = "Een volledige reeks van koning tot aas in één kleur verhuist vanzelf naar een fundering. Vrijgekomen dichte kaarten draaien om."
-tips_1 = "Draai de dichte kaarten in de eerste vier kolommen vroeg om."
+moves_6 = "In Drie blinde muizen mag een reservekaart op elk moment naar elke kolom waarop ze past. Op een reserveplaats mag geen kaart."
+tips_1 = "Draai de dichte kaarten vroeg om."
 tips_2 = "Zet liever geen kaarten op een aas: er kan niets op worden gebouwd."
-tips_3 = "Bewaar de stapel tot je meer zetten nodig hebt, of gebruik hem om een kolom vrij te maken."
+tips_3 = "Bewaar in Schorpioen en Wesp de stapel tot je meer zetten nodig hebt, of gebruik hem om een kolom vrij te maken."
 tips_4 = "Zit je vast? Druk op {hint} voor een hint of op {undo} om een zet terug te nemen."
 
 [golf]

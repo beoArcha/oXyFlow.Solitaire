@@ -303,8 +303,12 @@ fn a_check_of_every_game_skips_the_games_played_with_changed_rules() {
 }
 
 #[test]
-fn checking_skips_scorpion_and_wasp_deals_without_submitting_or_storing_a_proof() {
-    for rules in [ScorpionRules::Classic, ScorpionRules::Wasp] {
+fn checking_skips_the_scorpion_family_without_submitting_or_storing_a_proof() {
+    for rules in [
+        ScorpionRules::Classic,
+        ScorpionRules::Wasp,
+        ScorpionRules::ThreeBlindMice,
+    ] {
         let variant = Variant::Scorpion(rules);
         let storage = MemoryStorage {
             history: vec![

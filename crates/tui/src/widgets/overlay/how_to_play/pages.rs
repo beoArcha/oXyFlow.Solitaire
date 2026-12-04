@@ -48,6 +48,10 @@ const DEAL: Control = Control {
     actions: &[Action::Stock],
     text: "rules.control.deal",
 };
+const DEAL_SCORPION: Control = Control {
+    actions: &[Action::Stock],
+    text: "rules.control.deal_scorpion",
+};
 const RUN: Control = Control {
     actions: &[Action::RunMore, Action::RunLess],
     text: "rules.control.run",
@@ -212,6 +216,7 @@ const SCORPION: Page = Page {
         "rules.scorpion.layout_1",
         "rules.scorpion.layout_2",
         "rules.scorpion.layout_3",
+        "rules.scorpion.layout_4",
     ],
     moves: &[
         "rules.scorpion.moves_1",
@@ -219,9 +224,19 @@ const SCORPION: Page = Page {
         "rules.scorpion.moves_3",
         "rules.scorpion.moves_4",
         "rules.scorpion.moves_5",
+        "rules.scorpion.moves_6",
     ],
-    controls: &[NAVIGATE, SELECT, BACK, DEAL, RUN, QUICK_MOVE, UNDO, HINT],
-    controls_note: "rules.control.mouse",
+    controls: &[
+        NAVIGATE,
+        SELECT,
+        BACK,
+        DEAL_SCORPION,
+        RUN,
+        QUICK_MOVE,
+        UNDO,
+        HINT,
+    ],
+    controls_note: "rules.control.mouse_scorpion",
     tips: &[
         "rules.scorpion.tips_1",
         "rules.scorpion.tips_2",
