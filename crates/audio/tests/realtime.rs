@@ -8,10 +8,11 @@ mod player;
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
+use std::time::Duration;
 
 use counting_alloc::{CountingAllocator, measure};
 use oxysol_audio::{
-    Assets, Command, Engine, FileAsset, Library, LibraryError, Rule, Settings, StyleAsset,
+    Assets, Audition, Command, Engine, FileAsset, Library, LibraryError, Rule, Settings, StyleAsset,
 };
 use oxysol_music::{Hit, Role};
 
@@ -189,6 +190,13 @@ fn apply_and_fill_do_not_allocate_or_free_across_transitions() {
         rules: BTreeMap::new(),
     });
 
+    let audition = |id| {
+        let longest = Duration::from_millis(50);
+        let clips = [lib.clip("pick", longest), lib.clip("win_1", longest)];
+        Command::Audition(Audition { id, clips })
+    };
+    let (first_audition, second_audition) = (audition(1), audition(2));
+
     let mut engine = Engine::new(Arc::clone(&lib), 42);
     let mut block = [0.0f32; BLOCK_FRAMES];
 
@@ -222,6 +230,15 @@ fn apply_and_fill_do_not_allocate_or_free_across_transitions() {
         for _ in 0..20 {
             engine.fill(&mut block);
         }
+
+        engine.apply(first_audition);
+        for _ in 0..20 {
+            engine.fill(&mut block);
+        }
+        engine.apply(second_audition);
+        engine.fill(&mut block);
+        engine.apply(Command::EndAudition);
+        engine.fill(&mut block);
 
         engine.apply(Command::Stop(music_tag));
         engine.fill(&mut block);

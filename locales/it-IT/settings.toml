@@ -215,6 +215,7 @@ no_device = "Audio non disponibile: nessun dispositivo audio funzionante trovato
 remote = "Audio non disponibile: sessione remota."
 not_built = "L'audio non è incluso in questa versione."
 style_failed = "Audio non disponibile: impossibile caricare il timbro scelto."
+off = "L'audio è disattivato: attivalo per ascoltare."
 
 [footer]
 change = "Cambia"
@@ -222,6 +223,7 @@ arrows = "{arrows} Cambia"
 tabs = "{prev} / {next}: scheda"
 
 toggle = "Sì/No"
+listen = "Ascolta"
 editing = "Invio: applica  Esc: annulla"
 
 [graphics]

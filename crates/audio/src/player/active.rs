@@ -20,6 +20,8 @@ pub(super) struct ActiveStream<S: AudioStream> {
     pub sender: CommandSender,
     pub shared: Arc<CallbackShared>,
     pub paused: bool,
+    audition: Option<u32>,
+    auditions_started: u32,
     resume_pending: bool,
     pause_supported: bool,
     silent_since: Option<Instant>,
@@ -37,12 +39,31 @@ impl<S: AudioStream> ActiveStream<S> {
             sender: opened.sender,
             shared: opened.shared,
             paused: true,
+            audition: None,
+            auditions_started: 0,
             resume_pending: false,
             pause_supported: true,
             silent_since: None,
             working_since: None,
             last_transient_count: 0,
         }
+    }
+
+    /// The number of a new audition, which is now the running one.
+    pub(super) fn begin_audition(&mut self) -> u32 {
+        self.auditions_started = self.auditions_started.wrapping_add(1);
+        self.audition = Some(self.auditions_started);
+        self.auditions_started
+    }
+
+    /// Forgets the running audition; false when there is none.
+    pub(super) fn forget_audition(&mut self) -> bool {
+        self.audition.take().is_some()
+    }
+
+    pub(super) fn is_auditioning(&self) -> bool {
+        self.audition
+            .is_some_and(|id| id != self.shared.finished_audition())
     }
 
     pub(super) fn log_transient_notices(&mut self) {

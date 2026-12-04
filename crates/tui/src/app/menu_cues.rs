@@ -41,14 +41,15 @@ pub(super) struct Outcome {
     pub refused: bool,
 }
 
-/// Whether `effect` does more than change the settings or close a dialog: those two are seen in the
-/// places.
+/// Whether `effect` does more than change the settings or close a dialog, which are seen in the
+/// places, or play a sample, which is heard instead of a cue.
 pub(super) fn acts(effect: &Effect) -> bool {
     !matches!(
         effect,
         Effect::None
             | Effect::Apply(_)
             | Effect::Preview(_)
+            | Effect::Listen
             | Effect::SearchStep(SearchCommand::Cancel)
     )
 }

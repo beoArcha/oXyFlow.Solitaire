@@ -1,32 +1,21 @@
-//! Drawing helpers for the settings screen: title, row list, description, notes and footer.
+//! Drawing helpers for the settings screen: title, row list and description.
 
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Wrap};
 
-use super::FOOTER;
 use super::arrows::{Arrows, glyphs, locate};
 use super::dependencies::is_blocked;
 use super::options::Field;
 use super::typed_value::TypedValue;
-use super::values::{is_unavailable, line_for_draw, unavailable_reason_key};
-use crate::action::Action;
+use super::values::{is_unavailable, line_for_draw};
 use crate::i18n::{t, tf};
-use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
-use crate::theme::table::{felt, felt_for, hex};
-use crate::theme::{ThemeId, Token};
-use crate::widgets::footer::{self, KeyHint, Segment};
+use crate::theme::Token;
 use crate::widgets::scrollbar::{self, Metrics};
 use crate::widgets::sound_row::SoundRow;
-
-const SOUND_FOOTER: [KeyHint; 3] = [
-    (Action::Select, "settings.footer.toggle"),
-    (Action::Back, "help.action.back"),
-    (Action::Help, "help.action.help"),
-];
 
 /// Rows of the screen outside the list band: title, gaps, tab bar, hidden-pane note, two lines of
 /// description, reason line and footer.
@@ -208,99 +197,4 @@ pub(super) fn draw_description(
             .wrap(Wrap { trim: true }),
         area,
     );
-}
-
-pub(super) fn draw_reason(
-    frame: &mut Frame,
-    area: Rect,
-    previewing: bool,
-    genre_refused: bool,
-    focus: Option<Field>,
-    typed: Option<&TypedValue>,
-    ctx: &ViewCtx<'_>,
-) {
-    let text = if typed.is_some_and(TypedValue::invalid) {
-        t("settings.value.invalid_level").into_owned()
-    } else if genre_refused {
-        t("settings.value.last_genre").into_owned()
-    } else if previewing {
-        t("settings.preview.note").into_owned()
-    } else if let Some(note) = table_note(focus, ctx) {
-        note
-    } else if let Some(key) = unavailable_reason_key(ctx.audio_status) {
-        t(key).into_owned()
-    } else {
-        return;
-    };
-    let style = ctx.theme.style(Token::TextMuted, Token::Background);
-    let line = Line::styled(text, style);
-    frame.render_widget(Paragraph::new(line).alignment(Alignment::Center), area);
-}
-
-fn table_note(focus: Option<Field>, ctx: &ViewCtx<'_>) -> Option<String> {
-    if focus != Some(Field::TableColour) {
-        return None;
-    }
-    let choice = match (ctx.settings.theme, ctx.theme.custom_palette()) {
-        (ThemeId::Custom, Some(palette)) => {
-            felt(ThemeId::Custom, palette, ctx.settings.table_colour)
-        }
-        _ => felt_for(ctx.settings.theme, ctx.settings.table_colour),
-    };
-    choice.shifted.then(|| {
-        tf(
-            "settings.table.reason",
-            &[("shade", &hex(choice.swatch.rgb))],
-        )
-    })
-}
-
-pub(super) fn footer_segments(
-    ctx: &ViewCtx<'_>,
-    focus: Option<Field>,
-    typed: Option<&TypedValue>,
-) -> Vec<Segment> {
-    let (left, right) = glyphs(ctx);
-    let arrows = tf(
-        "settings.footer.arrows",
-        &[("arrows", &format!("{left} {right}"))],
-    );
-    let prev = primary_key(Action::FocusPrevious).unwrap_or_default();
-    let next = primary_key(Action::FocusNext).unwrap_or_default();
-    let tabs = tf("settings.footer.tabs", &[("prev", &prev), ("next", &next)]);
-    if typed.is_some() {
-        let mut segments = vec![
-            Segment::plain(t("settings.footer.editing")),
-            Segment::plain("   "),
-        ];
-        segments.extend(footer::key_segments(&FOOTER[2..]));
-        return segments;
-    }
-    if focus.is_some_and(|field| is_unavailable_field(field, ctx)) {
-        let mut segments = vec![Segment::plain(tabs), Segment::plain("   ")];
-        segments.extend(footer::key_segments(&FOOTER[1..]));
-        return segments;
-    }
-    if focus.is_some_and(Field::is_sound_row) {
-        let mut segments = vec![
-            Segment::plain(arrows),
-            Segment::plain("   "),
-            Segment::plain(tabs),
-            Segment::plain("   "),
-        ];
-        segments.extend(footer::key_segments(&SOUND_FOOTER));
-        return segments;
-    }
-    let mut segments = if focus == Some(Field::ClearHistory) {
-        vec![Segment::plain(tabs), Segment::plain("   ")]
-    } else {
-        vec![
-            Segment::plain(arrows),
-            Segment::plain("   "),
-            Segment::plain(tabs),
-            Segment::plain("   "),
-        ]
-    };
-    segments.extend(footer::key_segments(&FOOTER));
-    segments
 }

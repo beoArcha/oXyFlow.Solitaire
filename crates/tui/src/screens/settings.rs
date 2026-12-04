@@ -8,8 +8,11 @@ pub(crate) mod dependencies;
 mod descriptions;
 mod font_rows;
 mod game_option_rows;
+mod key_line;
 mod list;
+mod listen;
 mod mouse_controls;
+mod notes;
 pub(crate) mod options;
 mod plan;
 mod preview;
@@ -34,11 +37,8 @@ use self::plan::{Pane, Places, list_box_width, plan};
 use self::tabs::{Tab, TabBar, draw_tabs};
 use self::typed_value::TypedValue;
 pub(crate) use self::values::unavailable_reason_key;
-use self::view::{
-    CHROME_ROWS, ListView, draw_description, draw_list, draw_reason, draw_title, footer_segments,
-    list_width,
-};
-use super::ViewCtx;
+use self::view::{CHROME_ROWS, ListView, draw_description, draw_list, draw_title, list_width};
+use super::{Effect, ViewCtx};
 use crate::action::Action;
 use crate::widgets::footer::{self, FooterMap, KeyHint};
 use crate::widgets::sound_row::SoundRow;
@@ -269,19 +269,11 @@ impl SettingsScreen {
             None => {}
         }
         draw_description(frame, description_area, self.focused_field(), ctx);
-        draw_reason(
-            frame,
-            reason_area,
-            self.previewing,
-            self.genre_refused,
-            self.focused_field(),
-            self.typed.as_ref(),
-            ctx,
-        );
+        self.draw_reason(frame, reason_area, ctx);
         self.footer = footer::draw(
             frame,
             footer_area,
-            &footer_segments(ctx, self.focused_field(), self.typed.as_ref()),
+            &self.key_line(ctx),
             Alignment::Center,
             footer::key_style(ctx),
             ctx,

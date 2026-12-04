@@ -1,4 +1,5 @@
-//! Sample rendering, gain ramping, soft clipping and win music fade/pause logic.
+//! Sample rendering, gain ramping, soft clipping, and the fade and pause of the music under a win
+//! or an audition.
 
 use oxysol_music::{Kit, Synth};
 
@@ -102,6 +103,7 @@ impl Engine {
                 &mut self.win_gain,
             );
         }
+        self.render_audition(block);
         self.render_music(block);
         for sample in block.iter_mut() {
             *sample = (*sample * self.master_gain.next()).tanh();
@@ -109,8 +111,9 @@ impl Engine {
     }
 
     fn render_music(&mut self, block: &mut [f32]) {
-        let suppress =
+        let win_holds =
             self.mix.fades_on_win() && !self.win.is_finished() && self.win_gain.target() > 0.0;
+        let suppress = win_holds || self.audition.is_active();
         if self.current_music.is_some()
             && self.playlist.len() > 0
             && self.music.is_finished()

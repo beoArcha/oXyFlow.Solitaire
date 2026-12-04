@@ -2,8 +2,10 @@
 
 mod genres;
 mod options;
+mod sample;
 pub use genres::{MusicGenre, MusicGenres, MusicPlace};
 pub use options::{AudioOptions, AudioSettings, ChannelSettings, SILENT};
+pub use sample::SoundSample;
 
 use std::time::Instant;
 
@@ -114,6 +116,16 @@ pub trait Audio {
     fn play(&mut self, cue: SoundCue);
     /// Stops the sound of one channel immediately without changing its settings.
     fn stop(&mut self, channel: AudioChannel);
+    /// Plays `sample` in place of the one that plays. Its row may be switched off; levels and timbre
+    /// are those of the last [`Audio::configure`], also when they change meanwhile. The background
+    /// music waits and goes on when the sample ends.
+    fn start_sample(&mut self, _sample: SoundSample) {}
+    /// Ends the sample that plays, if any.
+    fn stop_sample(&mut self) {}
+    /// Whether a sample plays; it also ends by itself and with the output device.
+    fn sample_playing(&self) -> bool {
+        false
+    }
     /// Updates whether the player is currently in a game.
     fn set_in_game(&mut self, _in_game: bool) {}
     /// Checks the output device and reopens it when needed; called on ticks with the current clock.
