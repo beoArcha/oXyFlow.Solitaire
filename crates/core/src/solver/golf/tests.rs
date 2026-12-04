@@ -192,3 +192,42 @@ fn equal_positions_have_equal_keys_and_different_positions_differ() {
     let overfull_stock = repeated_cards("4H", position::STOCK_CAPACITY + 1);
     assert!(Position::from_piles(&table(&max_waste_base, &overfull_stock, "")).is_none());
 }
+
+#[test]
+fn dead_test_handles_boundary_cases() {
+    let is_dead = |cols: &[&str], stock: &str, waste: &str| {
+        Position::from_piles(&table(cols, stock, waste))
+            .unwrap()
+            .is_dead()
+    };
+
+    assert!(!is_dead(&[], "", "6D"));
+    assert!(!is_dead(&[], "2C", ""));
+
+    assert!(!is_dead(&["4C 5H"], "", "6D"));
+    assert!(is_dead(&["5H 4C"], "", "6D"));
+    assert!(!is_dead(&["4C 5H 6S"], "", "5D"));
+    assert!(is_dead(&["5H"], "", "5D"));
+    assert!(is_dead(&["4C", "6S"], "", "5D"));
+    assert!(is_dead(&["4C 5H"], "", "9D"));
+    assert!(is_dead(&["AS", "KH"], "", "2D"));
+
+    assert!(!is_dead(&["5H 4C"], "9C", "6D"));
+    assert!(!is_dead(&["4C 5H"], "9C", "9D"));
+    assert!(!is_dead(&["AS", "KH"], "9C", "2D"));
+    assert!(is_dead(&["AS", "KH"], "9C", "6D"));
+    assert!(is_dead(&["AS", "5H", "KH"], "9C", "2D"));
+
+    assert!(is_dead(&["4C"], "", ""));
+    assert!(!is_dead(&["4C"], "5C", ""));
+}
+
+#[test]
+fn dead_root_position_exhausts_at_once() {
+    let piles = table(&["AS", "KH"], "", "2D");
+    let position = Position::from_piles(&piles).unwrap();
+    assert!(position.is_dead());
+    let searched = run(Strategy::DepthFirst, &position, 100_000, &no_finish);
+    assert!(matches!(searched.outcome, Outcome::Exhausted));
+    assert_eq!(searched.nodes, 1);
+}

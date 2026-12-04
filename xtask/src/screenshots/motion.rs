@@ -3,14 +3,14 @@
 use oxysol_core::solver::{SolveBudget, Verdict, solve};
 use oxysol_core::{DrawCount, Session, Variant};
 use oxysol_tui::crossterm::event::KeyCode;
+use oxysol_tui::headless::svg::{Grid, Options};
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::storage::GameId;
 use oxysol_tui::theme::ThemeId;
-use oxysol_tui::{Modal, SavedGame, Settings};
+use oxysol_tui::{Headless, Modal, SavedGame};
 
-use super::driver::{Driver, Setup};
 use super::svg::Frame;
-use super::{Body, Image, ScreenshotError};
+use super::{Body, Image, ScreenshotError, headless, press, press_all};
 
 const SIZE: (u16, u16) = (120, 34);
 const MOVE_SEED: u64 = 7;
@@ -28,7 +28,7 @@ pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {
     let split = finish.len().saturating_sub(WIN_FRAMES);
     let win = finish.split_off(split);
     Ok(vec![
-        animation("anim-move", moving_frames(locale)),
+        animation("anim-move", moving_frames(locale)?),
         animation("anim-auto-finish", finish),
         animation("anim-win", win),
     ])
@@ -44,55 +44,46 @@ fn animation(name: &'static str, mut frames: Vec<Frame>) -> Image {
     }
 }
 
-fn driver(locale: Locale, saved: Option<SavedGame>) -> Driver {
-    Driver::new(Setup {
-        settings: Settings {
-            locale,
-            theme: ThemeId::Dark,
-            ..Settings::default()
-        },
-        seed: MOVE_SEED,
-        saved,
-        width: SIZE.0,
-        height: SIZE.1,
-    })
+fn session(locale: Locale, saved: Option<SavedGame>) -> Result<Headless, ScreenshotError> {
+    Ok(headless(locale, ThemeId::Dark, SIZE, MOVE_SEED, saved)?)
 }
 
-fn snap(driver: &mut Driver, millis: u32) -> Frame {
+fn snap(headless: &Headless, millis: u32) -> Frame {
+    let opts = Options::default().with_theme(headless.theme());
     Frame {
-        grid: driver.frame(),
+        grid: Grid::from_buffer(headless.buffer(), opts.default_fg, opts.default_bg),
         millis,
     }
 }
 
-fn moving_frames(locale: Locale) -> Vec<Frame> {
-    let mut d = driver(locale, None);
-    d.keys(&[KeyCode::Enter, KeyCode::Enter]);
-    let mut frames = vec![snap(&mut d, 900)];
+fn moving_frames(locale: Locale) -> Result<Vec<Frame>, ScreenshotError> {
+    let mut h = session(locale, None)?;
+    press_all(&mut h, &[KeyCode::Enter, KeyCode::Enter])?;
+    let mut frames = vec![snap(&h, 900)];
     for _ in 0..2 {
-        d.keys(&[KeyCode::Right; 3]);
-        frames.push(snap(&mut d, 260));
+        press_all(&mut h, &[KeyCode::Right; 3])?;
+        frames.push(snap(&h, 260));
     }
-    d.key(KeyCode::Enter);
-    frames.push(snap(&mut d, 900));
+    press(&mut h, KeyCode::Enter)?;
+    frames.push(snap(&h, 900));
     for key in [KeyCode::Right, KeyCode::Up] {
-        d.key(key);
-        frames.push(snap(&mut d, 600));
+        press(&mut h, key)?;
+        frames.push(snap(&h, 600));
     }
-    d.key(KeyCode::Enter);
-    frames.push(snap(&mut d, HOLD_MS));
-    frames
+    press(&mut h, KeyCode::Enter)?;
+    frames.push(snap(&h, HOLD_MS));
+    Ok(frames)
 }
 
 fn finishing_frames(locale: Locale) -> Result<Vec<Frame>, ScreenshotError> {
-    let mut d = driver(locale, Some(forced_win_save()?));
-    d.key(KeyCode::Enter);
-    let mut frames = vec![snap(&mut d, 900)];
+    let mut h = session(locale, Some(forced_win_save()?))?;
+    press(&mut h, KeyCode::Enter)?;
+    let mut frames = vec![snap(&h, 900)];
     let mut after_win = 0;
     for _ in 0..MAX_STEPS {
-        d.wait(CLOCK_STEP_MS);
-        frames.push(snap(&mut d, STEP_FRAME_MS));
-        if matches!(d.app().modal(), Some(Modal::Win { .. })) {
+        h.tick(CLOCK_STEP_MS)?;
+        frames.push(snap(&h, STEP_FRAME_MS));
+        if matches!(h.app().modal(), Some(Modal::Win { .. })) {
             after_win += 1;
             if after_win > AFTER_WIN_STEPS {
                 break;

@@ -1,8 +1,11 @@
 //! Golf for the solver (T-45). A position is just the column heights, the stock size and the rank
 //! of the waste top, so the state space is small and the depth-first search often exhausts it:
 //! a deal is then proven unwinnable. Every play and the stock turn are steps, plays first; no
-//! move is safe to make at once, because each play changes the waste top.
+//! move is safe to make at once, because each play changes the waste top. A rank-group count
+//! proves dead positions without losing completeness.
 
+#[cfg(test)]
+mod exhaustive;
 mod position;
 mod steps;
 #[cfg(test)]
@@ -67,4 +70,8 @@ impl Model for Position {
     }
 
     fn settle(&mut self, _moves: &mut Vec<Move>) {}
+
+    fn is_dead(&self) -> bool {
+        Position::is_dead(self)
+    }
 }

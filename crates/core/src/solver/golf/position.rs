@@ -4,7 +4,7 @@
 
 use crate::games::golf::{COLUMN_CARDS, COLUMNS, ranks_adjacent};
 use crate::pile::{PileRef, PileSnapshot};
-use crate::solver::face::{self, NONE, cards_of, rank};
+use crate::solver::face::{self, NONE, cards_of, rank, rank_groups};
 
 pub(super) const STOCK_CAPACITY: usize = 24;
 /// Empty waste sentinel (`0..=12` are Ace..King).
@@ -111,6 +111,25 @@ impl Position {
 
     pub(super) fn is_won(&self) -> bool {
         self.heights.iter().all(|&height| height == 0)
+    }
+
+    /// True when the remaining tableau ranks form more contiguous rank groups than chains can
+    /// still start. Each chain starts at the waste or at a stock card and stays inside one
+    /// contiguous group of ranks, so a position with more groups than `stock_len + can_start_now`
+    /// cannot be won.
+    pub(super) fn is_dead(&self) -> bool {
+        let mut rank_bits = 0u16;
+        for (column, &height) in self.columns.iter().zip(&self.heights) {
+            for &card in column.iter().take(height) {
+                rank_bits |= 1 << card;
+            }
+        }
+        if rank_bits == 0 {
+            return false;
+        }
+        let groups = rank_groups(rank_bits, ranks_adjacent);
+        let can_start_now = usize::from((0..COLUMNS).any(|column| self.can_play(column)));
+        groups > self.stock_len + can_start_now
     }
 
     /// Columns and the stock only lose cards from their fixed root order without recycling, and
