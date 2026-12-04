@@ -26,6 +26,9 @@ const fn choice_key(field: Field, on: bool) -> &'static str {
         (Field::GolfWrap, false) => "settings.game_option.not_adjacent",
         (Field::GolfWrap, true) => "settings.game_option.adjacent",
         (Field::GolfKingStops, false) => "settings.game_option.queen_follows",
+        (Field::GolfKingStops, true) => "settings.game_option.nothing_follows",
+        (Field::TriPeaksWrap, false) => "settings.game_option.adjacent",
+        (Field::TriPeaksWrap, true) => "settings.game_option.not_adjacent",
         (_, _) => "settings.game_option.nothing_follows",
     }
 }
@@ -35,7 +38,9 @@ fn switch_of(field: Field, options: GameOptions) -> bool {
         Field::KlondikeEmptyColumn => options.klondike_any_empty,
         Field::SpiderDeal => options.spider_deal_empty,
         Field::GolfWrap => options.golf_wrap,
-        _ => options.golf_king_stops,
+        Field::GolfKingStops => options.golf_king_stops,
+        Field::TriPeaksWrap => options.tripeaks_no_wrap,
+        _ => false,
     }
 }
 
@@ -58,6 +63,7 @@ pub(super) fn changed(field: Field, options: GameOptions, step: Step) -> GameOpt
         Field::SpiderDeal => next.spider_deal_empty = !options.spider_deal_empty,
         Field::GolfWrap => next.golf_wrap = !options.golf_wrap,
         Field::GolfKingStops => next.golf_king_stops = !options.golf_king_stops,
+        Field::TriPeaksWrap => next.tripeaks_no_wrap = !options.tripeaks_no_wrap,
         _ => {}
     }
     next
@@ -67,12 +73,13 @@ pub(super) fn changed(field: Field, options: GameOptions, step: Step) -> GameOpt
 mod tests {
     use super::*;
 
-    const ROWS: [Field; 5] = [
+    const ROWS: [Field; 6] = [
         Field::KlondikePasses,
         Field::KlondikeEmptyColumn,
         Field::SpiderDeal,
         Field::GolfWrap,
         Field::GolfKingStops,
+        Field::TriPeaksWrap,
     ];
 
     #[test]

@@ -39,6 +39,7 @@ fn the_aid_rows_and_then_the_game_options_sit_in_their_tabs_in_this_order() {
         Field::SpiderDeal,
         Field::GolfWrap,
         Field::GolfKingStops,
+        Field::TriPeaksWrap,
         Field::ClearHistory,
     ];
     assert!(gameplay.ends_with(&game_options));

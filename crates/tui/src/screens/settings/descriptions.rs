@@ -102,6 +102,7 @@ impl Field {
             Field::SpiderDeal => "settings.desc.spider_deal",
             Field::GolfWrap => "settings.desc.golf_wrap",
             Field::GolfKingStops => "settings.desc.golf_king_stops",
+            Field::TriPeaksWrap => "settings.desc.tripeaks_wrap",
             Field::ClearHistory => "settings.desc.clear_history",
             _ => "settings.desc.language",
         }
