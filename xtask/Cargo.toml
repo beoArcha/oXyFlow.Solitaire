@@ -9,7 +9,7 @@ repository.workspace = true
 publish = false
 
 [features]
-art = ["dep:oxysol-core", "dep:oxysol-tui", "dep:ratatui", "dep:resvg"]
+art = ["dep:oxysol-core", "dep:oxysol-tui", "oxysol-tui/dev", "dep:ratatui", "dep:resvg"]
 
 [dependencies]
 midly.workspace = true

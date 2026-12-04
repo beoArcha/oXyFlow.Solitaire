@@ -41,7 +41,7 @@ crates/mst/src/          lib.rs problems.rs tokens.rs headers.rs (+ headers/fiel
 crates/music/src/        lib.rs role.rs sequence.rs synth.rs (+ synth/voice.rs) timbre.rs
 crates/tui/build.rs      embeds assets/cards/{fronts,backs}/*/style.toml and codepoints.toml (reruns only on assets/cards)
 crates/tui/src/          lib.rs terminal.rs app.rs (snapshot.rs under feature `dev`) action.rs input.rs mouse.rs caps.rs clock.rs glyphs.rs card_style.rs (+ card_style/manifest.rs) celebration.rs (+ celebration/picker.rs playback.rs fireworks.rs drums.rs trumpets.rs)
-                         headless/ (under feature `dev`) i18n.rs (+ i18n/locale.rs i18n/plural.rs i18n/flags.rs) settings.rs solver.rs storage.rs (+ storage/memory.rs) audio.rs clipboard.rs announce.rs
+                         headless/ (mod.rs, svg/, under feature `dev`) i18n.rs (+ i18n/locale.rs i18n/plural.rs i18n/flags.rs) settings.rs solver.rs storage.rs (+ storage/memory.rs) audio.rs clipboard.rs announce.rs
                          theme/ layout/ widgets/ screens/
 locales/<lang>/          meta.toml common.toml menu.toml board.toml settings.toml help.toml cards.toml cli.toml
                          audio.toml rules.toml stats.toml
@@ -926,7 +926,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   `announce` supplies the localized names. The `Unicode` glyph set
   uses only WGL4 symbols (no `▶ ◀`, rounded, heavy, dashed or dotted lines). Sound cues duplicate,
   never replace, visible feedback.
-- **Clock:** `GameClock` computes elapsed time from a passed-in `Instant`; pause and modals stop it. `Clock` abstracts the time source: `SystemClock` runs in every build (`terminal::run` passes it to `terminal::drive`); under feature `dev`, `VirtualClock` holds a fixed base `Instant` plus an offset that advances only when stepped, and `Headless` (`crates/tui/src/headless/`, single-threaded over `TestBackend`, `MemoryStorage`, `NullAudio`, a recording clipboard, a sequential seed counter and `SyncSolver`) shares `terminal::step` with `terminal::drive` (decision T-42).
+- **Clock:** `GameClock` computes elapsed time from a passed-in `Instant`; pause and modals stop it. `Clock` abstracts the time source: `SystemClock` runs in every build (`terminal::run` passes it to `terminal::drive`); under feature `dev`, `VirtualClock` holds a fixed base `Instant` plus an offset that advances only when stepped, and `Headless` (`crates/tui/src/headless/`, single-threaded over `TestBackend`, `MemoryStorage`, `NullAudio`, a recording clipboard, a sequential seed counter and `SyncSolver`) shares `terminal::step` with `terminal::drive` (decision T-42). Under the same `dev` feature, `headless::svg::render(buffer, options)` is a pure, deterministic SVG renderer of `Buffer` frames (truecolor, 256-color and 16-color resolution, `bold`/`dim`/`italic`/`underline`/`reversed`, box-drawing and block shapes, XML-escaped text and optional title, defaulting to `"oXySol Mono"` with monospace fallbacks); `xtask` feature `art` enables `oxysol-tui/dev` so `cargo xtask-art screenshots` drives `Headless` and shares this renderer for stills and frame-by-frame animations.
 
 - **Autosave (P4-03):** `app/persist.rs`. A new game calls `Storage::start_game` and logs the deal at
   `info`. After every session change, when leaving the board and on quit, `App` writes

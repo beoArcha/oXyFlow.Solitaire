@@ -2,6 +2,8 @@
 //! Single-threaded and deterministic: in-memory storage, silent audio, recording clipboard,
 //! sequential seed counter and synchronous solver.
 
+pub mod svg;
+
 #[cfg(test)]
 mod snapshot_tests;
 #[cfg(test)]
@@ -25,10 +27,11 @@ use crate::clock::{Clock, VirtualClock};
 use crate::input::Input;
 use crate::settings::Settings;
 use crate::solver::SyncSolver;
+use crate::storage::SavedGame;
 use crate::storage::memory::MemoryStorage;
 use crate::terminal;
 use crate::test_doubles::{ClipboardLog, RecordingClipboard, SharedStorage, sound_styles};
-use crate::theme::UserTheme;
+use crate::theme::{Theme, UserTheme};
 
 /// Configuration for building a [`Headless`] session.
 #[derive(Debug, Clone)]
@@ -37,6 +40,8 @@ pub struct HeadlessConfig {
     pub rows: u16,
     pub caps: TerminalCaps,
     pub settings: Option<Settings>,
+    pub saved: Option<SavedGame>,
+    pub audio_status: AudioStatus,
     pub start_seed: Option<u64>,
     pub seed_start: u64,
     pub celebration_seed: u64,
@@ -57,6 +62,8 @@ impl Default for HeadlessConfig {
                 remote: false,
             },
             settings: None,
+            saved: None,
+            audio_status: AudioStatus::NotBuilt,
             start_seed: None,
             seed_start: 1,
             celebration_seed: 1,
@@ -83,6 +90,7 @@ impl Headless {
     pub fn new(config: HeadlessConfig) -> io::Result<Self> {
         let mut memory = MemoryStorage::new();
         memory.settings = config.settings;
+        memory.game = config.saved;
         let storage = Rc::new(RefCell::new(memory));
         let clipboard = Rc::new(RefCell::new(ClipboardLog::default()));
         let mut next_seed = config.seed_start;
@@ -91,7 +99,7 @@ impl Headless {
             .map_or_else(VirtualClock::new, VirtualClock::from_instant);
         let mut app = App::new(Deps {
             storage: Box::new(SharedStorage(Rc::clone(&storage))),
-            audio: Box::new(NullAudio::new(AudioStatus::NotBuilt)),
+            audio: Box::new(NullAudio::new(config.audio_status)),
             clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
             caps: config.caps,
             seeds: Box::new(move || {
@@ -207,6 +215,11 @@ impl Headless {
     /// The underlying application.
     pub fn app(&self) -> &App {
         &self.app
+    }
+
+    /// Resolved theme of the application.
+    pub fn theme(&self) -> &Theme {
+        self.app.theme()
     }
 
     /// Mutable access to the underlying application.

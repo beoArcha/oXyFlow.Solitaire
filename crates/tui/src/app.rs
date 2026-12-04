@@ -332,6 +332,11 @@ impl App {
         &self.settings
     }
 
+    /// The resolved theme in effect.
+    pub fn theme(&self) -> &Theme {
+        &self.theme
+    }
+
     /// The board screen, with the running session and the clock.
     pub fn board(&self) -> &BoardScreen {
         &self.board

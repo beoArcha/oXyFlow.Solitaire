@@ -1,23 +1,26 @@
 //! `cargo xtask screenshots`: renders scripted scenes of the real TUI to SVG for the player site.
 
-mod driver;
-mod grid;
 mod labels;
 mod motion;
-mod shapes;
 mod stills;
 mod svg;
 #[cfg(test)]
 mod tests;
 
 use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
 
 use oxysol_core::MoveError;
+use oxysol_tui::audio::AudioStatus;
+use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use oxysol_tui::headless::svg as tui_svg;
 use oxysol_tui::i18n::Locale;
+use oxysol_tui::theme::ThemeId;
+use oxysol_tui::{Headless, HeadlessConfig, Input, SavedGame, Settings};
+use ratatui::buffer::Buffer;
 use thiserror::Error;
 
-use grid::Grid;
 use svg::Frame;
 
 const IMAGE_DIR: &str = "docs/site/src/img";
@@ -28,8 +31,10 @@ pub enum ScreenshotError {
     Write {
         path: PathBuf,
         #[source]
-        source: std::io::Error,
+        source: io::Error,
     },
+    #[error("headless driver failed")]
+    Headless(#[from] io::Error),
     #[error("deal {seed} of {variant} has no winning line to play out")]
     NoWinningLine { variant: &'static str, seed: u64 },
     #[error("the winning line of the scene is not legal")]
@@ -39,7 +44,10 @@ pub enum ScreenshotError {
 }
 
 pub enum Body {
-    Still(Grid),
+    Still {
+        buffer: Buffer,
+        options: tui_svg::Options,
+    },
     Animation(Vec<Frame>),
 }
 
@@ -52,12 +60,57 @@ impl Image {
     fn svg(&self, locale: Locale) -> Result<String, ScreenshotError> {
         let label = labels::label(self.name, locale);
         match &self.body {
-            Body::Still(grid) => Ok(svg::still(grid, label)),
+            Body::Still { buffer, options } => {
+                let mut opts = options.clone();
+                opts.title = Some(label.to_owned());
+                Ok(tui_svg::render(buffer, &opts))
+            }
             Body::Animation(frames) => {
                 svg::animation(frames, label).ok_or(ScreenshotError::NoFrames { name: self.name })
             }
         }
     }
+}
+
+pub(super) fn headless(
+    locale: Locale,
+    theme: ThemeId,
+    size: (u16, u16),
+    seed: u64,
+    saved: Option<SavedGame>,
+) -> io::Result<Headless> {
+    Headless::new(HeadlessConfig {
+        cols: size.0,
+        rows: size.1,
+        settings: Some(Settings {
+            locale,
+            theme,
+            ..Settings::default()
+        }),
+        saved,
+        audio_status: AudioStatus::Ready,
+        seed_start: seed,
+        celebration_seed: 0,
+        ..HeadlessConfig::default()
+    })
+}
+
+pub(super) fn press(headless: &mut Headless, code: KeyCode) -> io::Result<()> {
+    headless.step(Input::Key(KeyEvent::new(code, KeyModifiers::NONE)))
+}
+
+pub(super) fn press_all(headless: &mut Headless, codes: &[KeyCode]) -> io::Result<()> {
+    for code in codes {
+        press(headless, *code)?;
+    }
+    Ok(())
+}
+
+pub(super) fn type_text(headless: &mut Headless, text: &str) -> io::Result<()> {
+    for c in text.chars() {
+        press(headless, KeyCode::Char(c))?;
+    }
+    Ok(())
 }
 
 /// Folder name of a language under the image directory: the site's language code.
@@ -72,7 +125,7 @@ pub fn run(root: &Path) -> Result<(), ScreenshotError> {
             path: dir.clone(),
             source,
         })?;
-        let mut images = stills::all(locale);
+        let mut images = stills::all(locale)?;
         images.extend(motion::all(locale)?);
         for image in images {
             let path = dir.join(format!("{}.svg", image.name));

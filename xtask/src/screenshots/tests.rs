@@ -1,9 +1,8 @@
+use oxysol_tui::headless::svg::{Grid, Rgb};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
 
-use super::grid::{Grid, Rgb};
-use super::shapes;
 use super::svg::{self, Frame};
 
 const FG: Rgb = Rgb(200, 200, 200);
@@ -20,42 +19,6 @@ fn grid_of(rows: &[&str]) -> Grid {
         buffer.set_string(0, y as u16, row, Style::new().fg(Color::Rgb(1, 2, 3)));
     }
     Grid::from_buffer(&buffer, FG, BG)
-}
-
-#[test]
-fn reset_colors_resolve_to_the_theme_defaults() {
-    let grid = grid_of(&["a"]);
-    let cell = &grid.row(0)[0];
-    assert_eq!(cell.fg, Rgb(1, 2, 3));
-    assert_eq!(cell.bg, BG);
-}
-
-#[test]
-fn a_still_positions_every_glyph_and_escapes_markup() {
-    let svg = svg::still(&grid_of(&["a<b"]), "label & more");
-    assert!(svg.contains("x=\"0 9 18\""));
-    assert!(svg.contains(">a&lt;b</text>"));
-    assert!(svg.contains("aria-label=\"label &amp; more\""));
-}
-
-#[test]
-fn blanks_are_not_written_as_text() {
-    let svg = svg::still(&grid_of(&["a  b"]), "x");
-    assert!(svg.contains("x=\"0\""));
-    assert!(svg.contains("x=\"27\""));
-    assert!(!svg.contains(">a  b<"));
-}
-
-#[test]
-fn box_and_block_characters_become_paths_not_text() {
-    assert!(shapes::is_drawn("█"));
-    assert!(shapes::is_drawn("─"));
-    assert!(shapes::is_drawn("╔"));
-    assert!(!shapes::is_drawn("A"));
-    assert!(!shapes::is_drawn("♠"));
-    let svg = svg::still(&grid_of(&["┌─┐"]), "x");
-    assert!(svg.contains("<path fill=\"#010203\""));
-    assert!(!svg.contains(">┌─┐<"));
 }
 
 #[test]
