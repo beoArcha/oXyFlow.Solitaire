@@ -13,9 +13,10 @@ Exit criteria:
 - the build scripts and the download page, P8-24 and P8-25, are DONE (decision T-61);
 - the changes to the integration, e2e, architecture and engine tests, P8-22 and P8-26 to P8-28, are DONE (decisions T-58 and T-64);
 - the hints and the end of a game, P8-29 to P8-33, are DONE (decision T-64);
+- the JSON snapshot, P8-34 to P8-42, and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
 - the rest of the interface inventory, O-153 to O-155, is DONE.
 
-Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21, the build scripts P8-24 and the download page P8-25 come before P7-02, which describes them. The hints P8-29 to P8-33 come early, because they change what the documentation describes. The test cards P8-22 and P8-26 to P8-28 come before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
+Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21, the build scripts P8-24 and the download page P8-25 come before P7-02, which describes them. The hints P8-29 to P8-33 come early, because they change what the documentation describes. The JSON snapshot P8-34 to P8-42 runs as one chain alongside. The reviews P8-43 and P8-44 come after P8-13 and before P8-14. The test cards P8-22 and P8-26 to P8-28 come before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
 
 Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT until P5-02 is merged, which phase 4 does).
 
@@ -285,7 +286,7 @@ Rules for P8-14 to P8-17:
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-05, P8-13, O-137
+- **Depends on:** P8-05, P8-13, O-137, P8-44
 - **Files:** `crates/core/src/**`
 - **Scope:** the rules above, for the engine, the games and the solver.
 - **Acceptance:** all tests pass unchanged, with the same solver node counts; `solver_perf.rs` is at most 5% slower; the PR lists the comments that were wrong.
@@ -500,8 +501,9 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 a
 - **Priority:** P2. Owner request 2026-12-04.
 - **Depends on:** P8-30, P8-31
 - **Files:** `crates/tui/src/app/**` (the question to the solver), `crates/tui/src/solver.rs`, `src/solver.rs`,
+  `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`,
   `crates/tui/src/{action,input}.rs`, `crates/tui/src/input/**`, `crates/tui/src/screens/board/**`,
-  `crates/tui/src/widgets/{guide,overlay}/**`, `locales/*/{board,help}.toml`, `docs/tech/architecture.md`, tests
+  `crates/tui/src/widgets/{guide,overlay}/**`, `locales/*/{board,help,settings}.toml`, `docs/tech/architecture.md`, tests
 - **Scope:**
   - A new action **Best move** on the key `b` (free today), in the guide, in the help and as a button of the quick options. It
     solves the current position with the search of O-115, in the background, with the animation and the stop of P8-31.
@@ -512,10 +514,12 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 a
   - It knows every card, also the face-down ones, so the text says that it looks at the hidden cards. It counts as a hint
     everywhere a hint counts (O-121, "Win without help").
   - A game or rule option without a solver says that the best move is not available, and the normal hint still works.
+  - A switch **Best move** in Settings (Gameplay) and in the quick options, on by default. Off: the key is refused with a line
+    that names the setting, the action leaves the guide, the help hints and the quick options, and no search starts.
   - The full knowledge of P6-10 and this action share one path to the solver. There is no second one.
 - **Acceptance:** following only best moves wins every deal of seeds 0-49 that the solver proves winnable, in every variant with
-  a solver; tests for each answer, for following and leaving the line, for a move while it thinks, for the stop, and for a
-  variant without a solver; every offered locale fits at 100 × 30.
+  a solver; tests for each answer, for following and leaving the line, for a move while it thinks, for the stop, for the
+  switch off, and for a variant without a solver; an old settings file reads as on; every offered locale fits at 100 × 30.
 
 ### P8-33 — Settings: the "No moves left" dialog can be switched off
 
@@ -532,6 +536,184 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 a
   - The switch changes only what opens by itself; the answer of P8-30 to a hint always comes.
 - **Acceptance:** tests for both values in a game without legal moves, with and without undo; an old settings file reads as on;
   nothing is said by color alone; every offered locale fits at 100 × 30.
+
+## JSON snapshot: the state of a game as text
+
+Owner request 2026-12-04, decision T-65. Beside the picture of the screen there is a snapshot of the game as JSON: the layout
+at this moment, and if wanted the moves so far and the layout at the start. A person can read it, but it is written for an AI,
+which can then explain a position, look for a move or reproduce a fault. Everything in it is in English only.
+
+A fixed language of codes stands behind it: every card, suit, pile and move has one code and one description. The same codes
+write a whole layout in one line, which also works as a quick save. Two kinds of files explain a snapshot to somebody who has
+never seen the game: a meta file per game, and a JSON Schema with instructions, both printed by the program.
+
+Only the first card is large. It decides everything, so that the others are small and run one after another:
+P8-34 → P8-35 → P8-36 → P8-37 → P8-38 → P8-39 → P8-40 → P8-41 → P8-42.
+
+### P8-34 — Snapshot: the language, the levels and the files (analysis)
+
+- **Owner:** Medium, at high effort (analysis only, no cargo)
+- **Priority:** P2. Owner request 2026-12-04.
+- **Depends on:** none
+- **Files:** `docs/tech/snapshot.md` (new)
+- **Scope:** the complete specification, with one finished example for each game of the menu, taken from a real seed:
+  - **Codes** for suits, ranks, cards (`AS`, `TH`), a face-down card, an empty place, every pile and every move, each with its
+    description. One character set for all: ASCII, safe in a shell, a URL and a chat. Compare with the codes of
+    `crates/core/tests/flows/common.rs` and with the usual notations, and say why each was chosen. Spider has the same card
+    twice.
+  - **Levels:** what each prints. At least: the state; the state with the moves and the layout at the start; all of it with the
+    schema and the instructions inside, for an AI that has no other file. Which is the default.
+  - **Hidden cards:** what the snapshot of a running game says about face-down cards and the stock. An AI that helps the player
+    must not see them by accident, and a fault report needs them. Propose a view for the player and a full view, and say what
+    the one-line code does in each. A seed gives the whole deal away.
+  - **The JSON:** names, order, types, what is optional, the version of the format and the rule for changing it. The counters
+    (recycles, deals left, time, moves), the options of the rules, the legal moves.
+  - **The meta file of a game:** piles, goal, rules, kinds of moves, what each field means there, rule options.
+  - **The code as a quick save:** a layout alone has no history, and `Session` rebuilds a game from its seed and moves (T-03).
+    Compare a code of seed, options and moves with a code of the layout: length in real games, what undo, statistics, the
+    solver and achievements can do after loading. Recommend one or both.
+  - **Where it lives:** which part belongs to `oxysol-core` (codes, no JSON, no files) and which to `oxysol`, without a new
+    dependency direction. Whether the schema is written by hand or generated, how a test checks a snapshot against it, and
+    whether that needs a new dev dependency.
+  - **In the game:** the key or button, where the file goes, its name, copying to the clipboard, the settings.
+- **Acceptance:** the examples are complete and agree with each other; a reader who knows only the document can write the next
+  layout after a given move; each later card finds its contract here; open questions for the owner are listed with a proposal.
+  The orchestrator corrects the cards P8-35 to P8-42 after the owner's answers.
+
+### P8-35 — Snapshot: codes of cards, piles and moves
+
+- **Owner:** Small
+- **Depends on:** P8-34
+- **Files:** `crates/core/src/notation.rs` and `crates/core/src/notation/**` (new), `crates/core/src/lib.rs`,
+  `crates/core/tests/flows/common.rs`, `docs/tech/architecture.md`, tests
+- **Scope:** writing and reading of every code of P8-34, with its description, and an error type that names the wrong place in
+  the text. The golden deals of the tests use these codes instead of their own where they are the same.
+- **Acceptance:** every card, pile and move is read back as it was written; no two things share a code; wrong text gives an
+  error and never a panic.
+
+### P8-36 — Snapshot: a whole layout in one line
+
+- **Owner:** Small
+- **Depends on:** P8-35
+- **Files:** `crates/core/src/notation/**`, tests
+- **Scope:** the one-line code of a layout, written from the piles of a game and read back into piles, with the number of the
+  format and a check that finds a wrong or missing character. Reading says also when a layout is impossible for its game (a
+  missing or a double card, too many piles).
+- **Acceptance:** the code of every position of a random playout in every variant is read back as the same piles; one changed
+  character is found; the examples of P8-34 are tests.
+
+### P8-37 — Snapshot: the JSON of a game
+
+- **Owner:** Small
+- **Depends on:** P8-36
+- **Files:** `src/snapshot.rs` and `src/snapshot/**` (new), `src/lib.rs`, `docs/tech/architecture.md`, tests
+- **Scope:** a pure function that makes the JSON from a `Session`, a level and a view, with the moves and the layout at the start
+  where the level has them. Stable order of the fields; the same game gives the same bytes.
+- **Acceptance:** the examples of P8-34 are golden files; the view for the player contains no hidden card in any field, checked
+  by comparing two deals that differ only in hidden cards; the moves replayed from the start give the state.
+
+### P8-38 — Snapshot: a meta file for every game
+
+- **Owner:** Small
+- **Depends on:** P8-37
+- **Files:** `assets/snapshot/games/**` (new), `src/snapshot/**`, tests
+- **Scope:** one fixed file per game of the menu as P8-34 defines it, built into the program. The rules come from
+  `docs/wiki/rules/**` and not from memory.
+- **Acceptance:** a variant without a meta file fails a test; the piles, their numbers and the rule options in the file are
+  compared with the engine; every pile and kind of move that occurs in a playout is described.
+
+### P8-39 — Snapshot: JSON Schema and instructions, printed by the program
+
+- **Owner:** Small
+- **Depends on:** P8-38
+- **Files:** `assets/snapshot/schema.json`, `assets/snapshot/guide.md` (new), `src/cli.rs`, `src/main.rs`, `src/snapshot/**`,
+  `locales/*/cli.toml`, `docs/tech/snapshot.md`, tests
+- **Scope:** command-line options that print the schema, the meta file of a game and the instructions to standard output and
+  end. The instructions tell an AI what the codes mean, how to read a layout, how to name a move and what it cannot know. The
+  fullest level puts all of it into the snapshot.
+- **Acceptance:** every snapshot of the tests is valid against the schema, and a snapshot with a wrong field is not; each code of
+  P8-35 occurs in the instructions; the help text in every offered locale names the options.
+
+### P8-40 — Snapshot: save and copy it in the game
+
+- **Owner:** Small
+- **Depends on:** P8-39
+- **Files:** `crates/tui/src/{action,input,settings,storage}.rs`, `crates/tui/src/input/**`, `crates/tui/src/settings/**`,
+  `crates/tui/src/app/**`, `crates/tui/src/screens/{board,settings}/**`, `crates/tui/src/widgets/overlay/**`, `src/**` (the file),
+  `locales/*/{board,help,settings}.toml`, tests
+- **Scope:** an action on the board that writes the snapshot to a file or copies it, as P8-34 decides, with a line that says where
+  it is. The level, the view and the moves are settings. The interface asks through a trait and knows neither files nor JSON.
+- **Acceptance:** tests by key and by mouse; a folder that cannot be written gives a message and the game goes on; an existing
+  file is never overwritten; every offered locale fits at 100 × 30.
+
+### P8-41 — Snapshot: JSON beside the pictures of the developer tools
+
+- **Owner:** Small
+- **Depends on:** P8-37, P7-08
+- **Files:** `src/dev_bridge/**`, `docs/tech/dev-bridge.md`, `tests/integration/dev_bridge.rs`
+- **Scope:** `snapshot` of the bridge accepts `json_path` beside `svg_path` and `png_path`, with the level and the view, and a
+  batch run writes a `.json` with the same name beside each picture and lists it in the manifest.
+- **Acceptance:** the JSON and the picture of one frame belong to the same `frame_id`; two runs give identical files; a path that
+  cannot be written gives `ok: false`.
+
+### P8-42 — Snapshot: the code as a quick save
+
+- **Owner:** Small
+- **Depends on:** P8-40
+- **Files:** `crates/core/src/notation/**`, `crates/core/src/session.rs`, `crates/tui/src/screens/main_menu/**` (the seed screen),
+  `crates/tui/src/app/**`, `src/cli.rs`, `locales/*/{menu,cli}.toml`, `docs/tech/architecture.md`, tests
+- **Scope:** the code that P8-34 recommends for saving is in every snapshot, can be copied alone, and opens the game again: typed
+  or pasted on the seed screen, or given on the command line. What such a game can do (undo, statistics) follows P8-34. It is
+  an addition; the automatic save stays as it is.
+- **Acceptance:** for every variant a game in the middle is copied, opened again and has the same layout, options and counters; a
+  wrong, cut or newer code is refused with the reason and changes nothing; a running game is not lost without a question.
+
+## Errors and logging
+
+Owner request 2026-12-04, decision T-65. Each card first writes its review as a document and then fixes what it found, in
+separate PRs. The orchestrator confirms the list before the fixes start; the owner decides about texts for the player and about
+every change of a contract. Both run before the clean code cards P8-14 to P8-17, which change no behavior.
+
+### P8-43 — Review of the error handling
+
+- **Owner:** Medium
+- **Priority:** P2.
+- **Depends on:** P8-13
+- **Files:** `docs/tech/error-review.md` (new); for the fixes `src/**`, `crates/*/src/**`, `locales/*/common.toml`,
+  `docs/tech/architecture.md`, tests
+- **Scope:**
+  - **Every error from its source to its end:** database, files, audio device, clipboard, console, fonts, solver thread, command
+    line, themes, music files, the panic hook. Who decides, what the player sees, what is logged, and whether the game goes on
+    with correct data.
+  - **Lost errors:** `.ok()`, `let _ =`, `unwrap_or_default()` and empty arms outside the tests (about 160 places). Each is
+    intended and harmless, or a finding.
+  - **Types:** one concrete type per module with its `source`, no text as an error, no variant that nobody produces or
+    tells apart.
+  - **Messages:** does the player learn what happened, what it means for the game and what to do? An alert that repeats, or one
+    for something without consequence, is a finding.
+  - **Missing tests:** an error path with harm for the player that no test covers.
+- **Acceptance:** every finding has file, line, how to cause it and what the player loses; they are ordered by harm; after the
+  fixes each has a test that failed before. What stays as it is has a reason.
+
+### P8-44 — Review of the logging
+
+- **Owner:** Medium
+- **Priority:** P2.
+- **Depends on:** P8-43
+- **Files:** `docs/tech/logging-review.md` (new); for the fixes `src/logging.rs`, `src/panic_hook.rs` and the log calls in `src/**`
+  and `crates/*/src/**`, `docs/tech/architecture.md`, tests
+- **Scope:**
+  - **Is a fault report enough?** Take five real faults (a game that does not resume, no sound, a wrong font, a crash, a slow
+    solver) and say for each whether `oxysol.log` at the normal level shows the cause.
+  - **Levels and places:** an error is logged once, where it is decided; an illegal move is never an error; nothing repeats on
+    every tick or redraw; the same thing has the same field names.
+  - **Size:** the file is emptied only at the start and only above 1 MB. A long run can grow without a limit, and a start after a
+    crash can throw away the log of that crash. Propose the smallest rule that keeps the last run.
+  - **Privacy:** what the log says about the computer and the player (paths with the user name, terminal, devices), because
+    people attach it to a public report.
+  - **Cost:** a log call that computes its values although its level is off.
+- **Acceptance:** as P8-43; a test shows that the log of a crashed run is still there after the next start, and one that the size
+  stays limited during a run.
 
 ## Interface inventory (moved from phase 7)
 
