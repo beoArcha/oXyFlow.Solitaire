@@ -78,7 +78,7 @@ fn the_reserve_and_the_foundations_stand_over_evenly_spaced_columns() {
 }
 
 #[test]
-fn the_moves_panel_has_no_stock_entry_only_without_a_stock() {
+fn the_moves_panel_has_no_stock_entry_and_scorpion_keeps_it() {
     let has_stock_entry = |h: &Harness| {
         let entries = board(h).move_entries();
         assert!(!entries.is_empty());
@@ -113,7 +113,6 @@ fn an_emptied_reserve_place_is_never_a_target_and_refuses_a_drop() {
     put_cursor(&mut h, from);
     assert!(h.text().contains(": empty"), "{}", h.text());
 
-    let (source, _, _) = first_transfer(&h).expect("a move after the reserve card");
     let sources: Vec<(PileRef, u8)> = legal(&h)
         .into_iter()
         .filter_map(|mv| match mv {
@@ -121,6 +120,7 @@ fn an_emptied_reserve_place_is_never_a_target_and_refuses_a_drop() {
             _ => None,
         })
         .collect();
+    assert!(!sources.is_empty());
     for (pile, count) in sources {
         h.app.board_mut().cursor = Cursor {
             pile,
@@ -136,7 +136,7 @@ fn an_emptied_reserve_place_is_never_a_target_and_refuses_a_drop() {
         );
         put_cursor(&mut h, from);
         h.press(KeyCode::Enter);
-        assert_eq!(moves_made(&h), 1, "{source:?}");
+        assert_eq!(moves_made(&h), 1, "{pile:?}");
         assert_eq!(pile_len(&h, from), 0);
         h.press(KeyCode::Esc);
     }
