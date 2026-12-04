@@ -6,7 +6,6 @@ mod shapes;
 mod tests;
 
 use std::collections::BTreeMap;
-use std::fmt::Write as _;
 
 use ratatui::buffer::Buffer;
 
@@ -122,12 +121,11 @@ pub fn render_span(
         if paint_all || cell.bg != grid.background {
             let x = (start + from) as u32 * options.cell_width;
             let width = (to - from) as u32 * options.cell_width;
-            let _ = writeln!(
-                out,
-                "<rect x=\"{x}\" y=\"{top}\" width=\"{width}\" height=\"{}\" fill=\"{}\"/>",
+            out.push_str(&format!(
+                "<rect x=\"{x}\" y=\"{top}\" width=\"{width}\" height=\"{}\" fill=\"{}\"/>\n",
                 options.cell_height,
                 cell.bg.hex()
-            );
+            ));
         }
     }
     let mut paths: BTreeMap<String, String> = BTreeMap::new();
@@ -145,7 +143,7 @@ pub fn render_span(
         }
     }
     for (fill, data) in paths {
-        let _ = writeln!(out, "<path fill=\"{fill}\" d=\"{data}\"/>");
+        out.push_str(&format!("<path fill=\"{fill}\" d=\"{data}\"/>\n"));
     }
     for (from, to, cell) in runs(cells, same_text_style) {
         out.push_str(&text_markup(

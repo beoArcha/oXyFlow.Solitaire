@@ -1,7 +1,5 @@
 //! Animated SVGs built frame by frame using the shared `oxysol_tui::headless::svg` renderer.
 
-use std::fmt::Write as _;
-
 use oxysol_tui::headless::svg::{Grid, Options, render_document, render_span};
 
 const MERGE_GAP: usize = 6;
@@ -36,7 +34,9 @@ pub fn animation(frames: &[Frame], label: &str) -> Option<String> {
         let [before, after] = pair else { continue };
         let spans = changed_spans(&before.grid, &after.grid);
         if !spans.is_empty() {
-            let _ = write!(body, "<g class=\"d\" style=\"animation-name:k{number}\">");
+            body.push_str(&format!(
+                "<g class=\"d\" style=\"animation-name:k{number}\">"
+            ));
             for (y, start, end) in spans {
                 body.push_str(&render_span(&after.grid, y, start, end, true, &options));
             }
