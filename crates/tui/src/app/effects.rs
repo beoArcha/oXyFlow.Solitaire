@@ -148,12 +148,7 @@ impl App {
 
     pub(super) fn open_modal(&mut self, modal: Modal) {
         let mut modal = self.with_personal_best(modal);
-        let waste_key = self.settings.waste_key.effective(self.settings.quick_move);
-        match &mut modal {
-            Modal::Help(state) => state.waste_key = waste_key,
-            Modal::HowToPlay(state) => state.waste_key = waste_key,
-            _ => {}
-        }
+        modal.set_waste_key(self.settings.effective_waste_key());
         let modal = self.with_win_celebration(modal);
         self.dock = DockState::default();
         self.board.set_covered(matches!(modal, Modal::Pause { .. }));
@@ -345,11 +340,9 @@ impl App {
         }
         let was_full_screen = self.full_screen.active;
         self.settings = settings;
-        let waste_key = self.settings.waste_key.effective(self.settings.quick_move);
-        match &mut self.modal {
-            Some(Modal::Help(state)) => state.waste_key = waste_key,
-            Some(Modal::HowToPlay(state)) => state.waste_key = waste_key,
-            _ => {}
+        let waste_key = self.settings.effective_waste_key();
+        if let Some(modal) = &mut self.modal {
+            modal.set_waste_key(waste_key);
         }
         if full_screen_changed {
             self.full_screen_setting_changed();

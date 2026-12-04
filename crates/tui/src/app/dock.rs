@@ -122,7 +122,7 @@ impl App {
             self.focus_dock(true);
         }
         let rules = overlay::rules_context(&self.board, self.settings.game_options)
-            .with_waste_key(self.settings.waste_key.effective(self.settings.quick_move));
+            .with_waste_key(self.settings.effective_waste_key());
         let outcome = match self.modal.as_mut() {
             Some(modal) => overlay::dock::handle_mouse(&mut self.dock, modal, rect, rules, event),
             None => None,
@@ -156,7 +156,7 @@ impl App {
     /// handler, a centred modal those of the overlay.
     pub(super) fn on_modal_key(&mut self, key: &KeyEvent, action: Option<Action>) -> Effect {
         let rules = overlay::rules_context(&self.board, self.settings.game_options)
-            .with_waste_key(self.settings.waste_key.effective(self.settings.quick_move));
+            .with_waste_key(self.settings.effective_waste_key());
         let docked = self.dock_split().map(|(rect, _)| rect);
         let area = self.screen_rect();
         let outcome = match (self.modal.as_mut(), docked) {

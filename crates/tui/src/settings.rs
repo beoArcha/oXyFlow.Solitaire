@@ -244,6 +244,11 @@ impl Settings {
         }
     }
 
+    /// Effective waste-key mode: `Off` whenever quick move is disabled.
+    pub const fn effective_waste_key(&self) -> WasteKey {
+        self.waste_key.effective(self.quick_move)
+    }
+
     /// The part of the settings the audio output needs. While the sound is off the master level is 0,
     /// so nothing that plays has to look at the switch.
     pub fn audio(&self) -> AudioSettings {

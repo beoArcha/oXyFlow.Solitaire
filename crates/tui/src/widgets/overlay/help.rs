@@ -236,21 +236,13 @@ fn width_for_scale(columns: &Columns, scale: &HelpScale) -> u16 {
 
 /// The resolved scale step for the help window inside `area` (falls back if narrower than `area`).
 pub(super) fn scale_in(area: Rect, size: InterfaceSize) -> &'static Scale {
-    scale_in_mode(area, size, WasteKey::Automatic)
-}
-
-pub(super) fn scale_in_mode(
-    area: Rect,
-    size: InterfaceSize,
-    waste_key: WasteKey,
-) -> &'static Scale {
     size.fit(|scale| {
         if scale.help.min_width > area.width {
             return false;
         }
         scale.size <= InterfaceSize::M
             || width_for_scale(
-                &Columns::new_with(scale.help.key_padding, waste_key),
+                &Columns::new_with(scale.help.key_padding, WasteKey::Automatic),
                 &scale.help,
             ) <= area.width
     })
@@ -265,13 +257,8 @@ pub(super) fn geometry(area: Rect) -> Geometry {
 
 /// The box of the help window, centered in `area` at `size`.
 pub(super) fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
-    geometry_for_mode(area, size, WasteKey::Automatic)
-}
-
-/// The box of the help window, centered in `area` at `size` for `waste_key`.
-pub(super) fn geometry_for_mode(area: Rect, size: InterfaceSize, waste_key: WasteKey) -> Geometry {
-    let scale = scale_in_mode(area, size, waste_key);
-    let columns = Columns::new_with(scale.help.key_padding, waste_key);
+    let scale = scale_in(area, size);
+    let columns = Columns::new_with(scale.help.key_padding, WasteKey::Automatic);
     let width = width_for_scale(&columns, &scale.help);
     dialog::boxed_for(
         area,
@@ -284,8 +271,8 @@ pub(super) fn geometry_for_mode(area: Rect, size: InterfaceSize, waste_key: Wast
 
 /// Draws the help window over `area` and returns its footer buttons.
 pub fn draw(frame: &mut Frame, area: Rect, state: &HelpKeys, ctx: &ViewCtx<'_>) -> FooterMap {
-    let scale = scale_in_mode(area, ctx.settings.interface_size, state.waste_key);
-    let geometry = geometry_for_mode(area, ctx.settings.interface_size, state.waste_key);
+    let scale = scale_in(area, ctx.settings.interface_size);
+    let geometry = geometry_for(area, ctx.settings.interface_size);
     dialog::draw_box(frame, &geometry, &t("common.dialog.help_title"), ctx);
     let columns = Columns::new_with(scale.help.key_padding, state.waste_key);
     let (top_tab_row, text, rule, footer) = parts(geometry.body);

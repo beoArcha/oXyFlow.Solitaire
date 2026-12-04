@@ -3,6 +3,7 @@
 use super::search::SearchProgress;
 use crate::celebration::CelebrationId;
 use crate::screens::Effect;
+use crate::settings::WasteKey;
 use crate::widgets::overlay::{
     CommandLine, GraphicsCheck, GuideWindow, HelpKeys, HowToPlay, MovesWindow, PersonalBest,
     QuickOptions, WinState,
@@ -107,6 +108,24 @@ impl Modal {
             on_yes: Box::new(on_yes),
             on_no: Some(Box::new(on_no)),
             yes_focused: false,
+        }
+    }
+
+    /// The effective waste-key mode stored by Help or How to play, if this modal carries one.
+    pub const fn waste_key(&self) -> Option<WasteKey> {
+        match self {
+            Modal::Help(state) => Some(state.waste_key),
+            Modal::HowToPlay(state) => Some(state.waste_key),
+            _ => None,
+        }
+    }
+
+    /// Sets the effective waste-key mode on Help or How to play modals.
+    pub fn set_waste_key(&mut self, waste_key: WasteKey) {
+        match self {
+            Modal::Help(state) => state.waste_key = waste_key,
+            Modal::HowToPlay(state) => state.waste_key = waste_key,
+            _ => {}
         }
     }
 }

@@ -14,7 +14,6 @@ use super::state::{HowToPlay, Rules};
 use crate::i18n::t;
 use crate::layout::{HowToPlayScale, InterfaceSize, Scale};
 use crate::screens::ViewCtx;
-use crate::settings::WasteKey;
 use crate::theme::Token;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay::dialog::{self, Geometry};
@@ -59,11 +58,6 @@ pub fn geometry(area: Rect) -> Geometry {
 /// switching tabs does not move the window.
 pub fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
     help::geometry_for(area, size)
-}
-
-/// The box of the window for `waste_key`, centered in `area` at `size`.
-pub fn geometry_for_mode(area: Rect, size: InterfaceSize, waste_key: WasteKey) -> Geometry {
-    help::geometry_for_mode(area, size, waste_key)
 }
 
 /// Text rows the box shows at `area` and `size`: the box less the rows of the tabs and the footer.

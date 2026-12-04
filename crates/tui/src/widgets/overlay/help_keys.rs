@@ -5,7 +5,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
 use super::dialog;
-use super::help::{Columns, Section, VIEW_ROWS, geometry_for_mode, parts, view_rows_for};
+use super::help::{Columns, Section, VIEW_ROWS, geometry_for, parts, view_rows_for};
 use super::nav;
 use crate::action::Action;
 use crate::layout::InterfaceSize;
@@ -125,7 +125,7 @@ pub fn handle_mouse_for(
     event: &MouseEvent,
     size: InterfaceSize,
 ) -> Option<Effect> {
-    let geometry = geometry_for_mode(area, size, state.waste_key);
+    let geometry = geometry_for(area, size);
     let (_, text, _, _) = parts(geometry.body);
     state.set_view(text.height);
     match mouse::wheel_action(event) {

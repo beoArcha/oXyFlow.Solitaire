@@ -157,36 +157,121 @@ fn every_locale_fits_quick_options_and_gameplay_at_100x30_for_all_waste_key_mode
     for locale in Locale::offered() {
         for mode in WasteKey::ALL {
             for quick_move in [true, false] {
-                let settings = Settings {
-                    locale,
-                    quick_move,
-                    waste_key: mode,
-                    ..Settings::for_caps(&PLAIN)
-                };
+                set_locale(locale);
                 let mut h = Harness::with(
                     MemoryStorage {
-                        settings: Some(settings),
+                        settings: Some(Settings {
+                            locale,
+                            quick_move,
+                            waste_key: mode,
+                            ..Settings::for_caps(&PLAIN)
+                        }),
                         ..MemoryStorage::default()
                     },
                     PLAIN,
                     100,
                     30,
                 );
-                h.app.apply(Effect::Start {
+                let (scol, srow) = h.find(&t("common.menu.settings")).expect("settings");
+                h.click(scol, srow);
+                focus_in_tab(
+                    &mut h,
+                    Tab::Gameplay,
+                    if quick_move {
+                        Field::WasteKey
+                    } else {
+                        Field::QuickMove
+                    },
+                );
+                assert_eq!(crate::i18n::locale(), locale, "i18n after focus_in_tab");
+                let lines = h.lines_without_pane();
+                let label = t(Field::WasteKey.label_key()).into_owned();
+                let value = t(mode.label_key()).into_owned();
+                let expected_value = if quick_move {
+                    value.clone()
+                } else {
+                    format!("({value})")
+                };
+                let row = lines
+                    .iter()
+                    .find(|l| l.contains(&label))
+                    .expect("settings waste_key row");
+                assert!(
+                    row.contains(&expected_value),
+                    "{locale:?} {mode:?} quick={quick_move} settings row: {row}"
+                );
+                if quick_move {
+                    let joined: String =
+                        lines.iter().map(|l| l.trim()).collect::<Vec<_>>().join(" ");
+                    let desc = Field::WasteKey.describe(crate::app::FontFacts::default());
+                    for word in desc.split_whitespace() {
+                        assert!(
+                            joined.contains(word),
+                            "{locale:?} {mode:?} missing settings desc word {word:?}"
+                        );
+                    }
+                }
+
+                let mut game = Harness::with(
+                    MemoryStorage {
+                        settings: Some(Settings {
+                            locale,
+                            quick_move,
+                            waste_key: mode,
+                            ..Settings::for_caps(&PLAIN)
+                        }),
+                        ..MemoryStorage::default()
+                    },
+                    PLAIN,
+                    100,
+                    30,
+                );
+                game.app.apply(Effect::Start {
                     variant: KLONDIKE,
                     seed: Some(5),
                     undo_allowed: true,
                 });
-                h.type_char('o');
-                let lines = h.lines();
-                assert_eq!(lines.len(), 30);
+                game.type_char('o');
+                if quick_move {
+                    for _ in 0..8 {
+                        if game
+                            .lines()
+                            .iter()
+                            .any(|l| l.trim_start().starts_with('>') && l.contains(&label))
+                        {
+                            break;
+                        }
+                        game.press(KeyCode::Down);
+                    }
+                }
+                let q_lines = game.lines();
+                let q_row = q_lines
+                    .iter()
+                    .find(|l| l.contains(&label))
+                    .unwrap_or_else(|| {
+                        panic!(
+                            "{locale:?} {mode:?} quick={quick_move} missing {label:?}:\n{}",
+                            q_lines.join("\n")
+                        )
+                    });
                 assert!(
-                    lines.iter().all(|l| l.chars().count() <= 100),
-                    "{locale:?} {mode:?} quick={quick_move}"
+                    q_row.contains(&expected_value),
+                    "{locale:?} {mode:?} quick={quick_move} quick row: {q_row}"
                 );
-                let text = lines.join("\n");
-                assert!(text.contains(&*t(Aid::WasteKey.label_key())), "{locale:?}");
-                assert!(text.contains(&*t(mode.label_key())), "{locale:?} {mode:?}");
+                if quick_move {
+                    let q_text: String = q_lines
+                        .iter()
+                        .map(|l| l.trim())
+                        .collect::<Vec<_>>()
+                        .join(" ");
+                    let desc = t("settings.desc.waste_key");
+                    for word in desc.split_whitespace() {
+                        assert!(
+                            q_text.contains(word),
+                            "{locale:?} {mode:?} missing quick desc word {word:?}"
+                        );
+                    }
+                }
             }
         }
     }

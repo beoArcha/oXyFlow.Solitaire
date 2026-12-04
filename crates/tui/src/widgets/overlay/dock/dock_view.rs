@@ -343,10 +343,8 @@ pub fn centred_frame(modal: &Modal, area: Rect) -> Option<Rect> {
 /// The box of a dockable modal drawn centred in `area` at `size`; `None` for any other modal.
 pub fn centred_frame_for(modal: &Modal, area: Rect, size: InterfaceSize) -> Option<Rect> {
     match modal {
-        Modal::Help(state) => Some(help::geometry_for_mode(area, size, state.waste_key).frame),
-        Modal::HowToPlay(state) => {
-            Some(how_to_play::geometry_for_mode(area, size, state.waste_key).frame)
-        }
+        Modal::Help(_) => Some(help::geometry_for(area, size).frame),
+        Modal::HowToPlay(_) => Some(how_to_play::geometry_for(area, size).frame),
         Modal::CommandLine(_) => Some(command_line::geometry_for(area, size).frame),
         _ => None,
     }

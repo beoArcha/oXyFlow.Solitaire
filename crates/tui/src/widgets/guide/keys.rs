@@ -196,7 +196,7 @@ pub(super) fn goal(variant: Variant, width: usize, ctx: &ViewCtx<'_>) -> Vec<Lin
 
 /// The lines of the `Keys` section below its heading, the `n` row last.
 pub(super) fn keys(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
-    let waste_key = ctx.settings.waste_key.effective(ctx.settings.quick_move);
+    let waste_key = ctx.settings.effective_waste_key();
     let rows = entries(
         guide.variant,
         guide.undo_allowed,

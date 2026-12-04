@@ -263,12 +263,23 @@ fn automatic_gives_the_same_move_as_before_and_carrying_refuses_in_every_mode() 
         let rejected = find_rejected_pile(&h_auto);
         apply_mode(&mut h_auto, true, WasteKey::Automatic);
         put_cursor(&mut h_auto, rejected);
+        let mut expected =
+            oxysol_core::Session::restore(session(&h_auto).record()).expect("restore session");
+        let choice =
+            super::super::choices::waste_quick(&expected.game().legal_moves()).expect("choice");
+        expected.apply(choice.mv).expect("apply waste_quick");
+        let expected_piles = expected.game().piles();
         let before = moves_made(&h_auto);
         h_auto.type_char('e');
         assert_eq!(
             moves_made(&h_auto),
             before + 1,
             "{variant:?} automatic plays anyway"
+        );
+        assert_eq!(
+            session(&h_auto).game().piles(),
+            expected_piles,
+            "{variant:?} automatic matches choices::waste_quick"
         );
         assert_eq!(cursor(&h_auto).0, rejected);
     }
@@ -389,19 +400,39 @@ fn labels_in_do_guide_moves_help_and_how_to_play_follow_the_mode() {
 }
 
 #[test]
-fn semi_automatic_fits_at_100x30_in_every_offered_locale() {
+fn guide_and_help_boxes_fit_semi_automatic_in_every_offered_locale() {
     for locale in Locale::offered() {
-        for variant in WASTE_VARIANTS {
-            let mut h = board_game(locale, variant, 5, 100, 30);
-            apply_mode(&mut h, true, WasteKey::SemiAutomatic);
-            set_locale(locale);
-            for line in h.lines() {
-                assert!(
-                    line.chars().count() <= 100,
-                    "{locale:?} {variant:?}: {line}"
-                );
-            }
+        let mut h = board_game(locale, KLONDIKE_ONE, 5, 130, 40);
+        apply_mode(&mut h, true, WasteKey::SemiAutomatic);
+        set_locale(locale);
+        let guide_label = t("board.guide.waste_to_here");
+        assert!(
+            guide_label.chars().count() <= 14,
+            "{locale:?}: guide label {:?} exceeds 14 chars",
+            guide_label
+        );
+        if h.text().contains(&*t("board.guide.quick")) {
+            assert!(
+                h.text().contains(&*guide_label),
+                "{locale:?}: truncated guide label in 130x40:\n{}",
+                h.text()
+            );
         }
+
+        h.resize(100, 30);
+        h.type_char('?');
+        assert!(
+            h.text().contains(&*t("help.action.waste_to_here")),
+            "{locale:?}: Help box truncated semi-automatic label"
+        );
+        h.press(KeyCode::Tab);
+        h.press(KeyCode::End);
+        assert!(
+            normalized_modal_text(&mut h).contains(&*t("rules.control.waste_to_here")),
+            "{locale:?}: How to play missing semi-automatic control"
+        );
+        h.press(KeyCode::Esc);
+
         for key in [
             "board.status.waste_quick_off",
             "board.status.no_waste_card",

@@ -136,14 +136,10 @@ fn geometry_for(
 ) -> Geometry {
     match (modal, text_of(modal)) {
         (_, Some(text)) => text.geometry_for(area, size),
-        (Modal::HowToPlay(state), None) => {
-            how_to_play::geometry_for_mode(area, size, state.waste_key)
-        }
         (Modal::Guide(_), None) => guide_window::geometry_for(area, size),
         (Modal::Moves(state), None) => moves_window::geometry_for(area, state, size),
         (Modal::Quick(state), None) => quick_options::geometry_for(area, state, size),
         (Modal::Win { .. }, None) => win::geometry_for(area, board, now, modal, size),
-        (Modal::Help(state), None) => help::geometry_for_mode(area, size, state.waste_key),
         (_, None) => help::geometry_for(area, size),
     }
 }
@@ -399,11 +395,9 @@ pub fn handle_mouse_with_options(
     if nav::tab_of(modal).is_some() {
         let body = geometry_for(area, modal, board, now, size).body;
         if let Some(target) = nav::clicked_tab(modal, body, event) {
-            let waste_key = match modal {
-                Modal::Help(state) => state.waste_key,
-                Modal::HowToPlay(state) => state.waste_key,
-                _ => crate::settings::WasteKey::Automatic,
-            };
+            let waste_key = modal
+                .waste_key()
+                .unwrap_or(crate::settings::WasteKey::Automatic);
             *modal = nav::modal_for(
                 target,
                 rules_context(board, settings).with_waste_key(waste_key),
