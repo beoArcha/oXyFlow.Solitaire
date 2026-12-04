@@ -1,7 +1,7 @@
 <h1 align="center">oXySol</h1>
 
-<p align="center"><strong>Fifteen solitaire games in your terminal, playable by keyboard or mouse.</strong><br>
-Klondike, Spider, FreeCell, Pyramid, the Yukon family, Golf and TriPeaks, in one small program.</p>
+<p align="center"><strong>Eighteen solitaire games in your terminal, playable by keyboard or mouse.</strong><br>
+Klondike, Spider, FreeCell, Pyramid, the Yukon family, the Scorpion family, Golf and TriPeaks, in one small program.</p>
 
 <p align="center">
   <a href="https://github.com/beoArcha/oXyFlow.Solitaire/actions/workflows/main.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/beoArcha/oXyFlow.Solitaire/main.yml?branch=main&label=CI"></a>
@@ -22,13 +22,13 @@ still arriving.
 
 ## Highlights
 
-- **Fifteen games in seven families.** Klondike (draw 1 and draw 3), Spider (1, 2 and 4 suits), FreeCell, Pyramid
-  (Relaxed and Classic), the Yukon family (Yukon, Russian Solitaire, Alaska, Moosehide and Australian Patience), Golf
-  and TriPeaks. The game menu groups them by family, stars the popular ones, keeps your favorites and finds a game as
-  you type its name.
+- **Eighteen games in eight families.** Klondike (draw 1 and draw 3), Spider (1, 2 and 4 suits), FreeCell, Pyramid
+  (Relaxed and Classic), the Yukon family (Yukon, Russian Solitaire, Alaska, Moosehide and Australian Patience), the
+  Scorpion family (Scorpion, Wasp and Three Blind Mice), Golf and TriPeaks. The game menu groups them by family, stars
+  the popular ones, keeps your favorites and finds a game as you type its name.
 - **Deals you can trust.** Every deal has a seed you can copy and replay. A new game can wait for a deal that a solver
-  has proven winnable, and "New game from seed" offers three curated deals for each of five difficulty levels in every
-  game.
+  has proven winnable, and "New game from seed" offers three curated deals for each of five difficulty levels. Both
+  work in every game except the Scorpion family.
 - **Help when you want it.** Hints that never peek at face-down cards, a guide panel, a list of possible moves,
   undo and redo, quick moves (`a` for the card under the cursor, `e` for the waste card) and auto-finish once the
   win is certain.

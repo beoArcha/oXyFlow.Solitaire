@@ -50,6 +50,11 @@ with Klondike, Spider, FreeCell and Pyramid. Do not rename the product or binary
 - Log a technical error once, at the place that decides how to handle it (`tracing`).
 - Choose the simplest solution that satisfies the card. No speculative abstractions.
 
+## Document rules
+
+- The limits for file size are for code. A document is as long as its content needs, without repetition.
+- A long document starts with an abstract and a table of contents with links, and its section titles say what is in them.
+
 ## Product rules
 
 - User-facing text only through localization keys in `locales/`. Colors only through theme tokens.
@@ -72,6 +77,8 @@ with Klondike, Spider, FreeCell and Pyramid. Do not rename the product or binary
 - Decision IDs (`R-`, `T-`, `D-`) in `docs/tech/decisions.md` are assigned by the orchestrator in your
   card. Never pick the next free number yourself; if the card names none, ask in the report.
 - Tests are written together with the feature.
+- After a change to the interface, look at the real screens: drive the game with `--dev-bridge`, as described in
+  `docs/tech/dev-bridge.md`, and say in the report what you checked.
 - Before opening the PR run `cargo xtask preflight --card <ID>` (branch against `origin/main`, lints, card files), then `cargo xtask check --quick` in the foreground and wait for it. It must pass.
   Never end your turn while a check runs in the background.
 - Do not edit the task list; status is updated by the phase gate.
