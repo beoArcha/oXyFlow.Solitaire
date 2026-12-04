@@ -32,7 +32,7 @@ crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audib
 crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
                          (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ and scorpion/ add setup.rs)
-crates/core/src/solver/  mod.rs (API) face.rs hash.rs packed.rs search/ (depth-first, best-first) klondike/ spider/
+crates/core/src/solver/  mod.rs (API) position_search.rs face.rs hash.rs packed.rs search/ (depth-first, best-first) klondike/ spider/
                          freecell/ pyramid/ yukon/ golf/ tripeaks/ (each: mod.rs position.rs steps.rs tests.rs) tests/
 crates/core/tests/       playout.rs (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)
@@ -207,7 +207,8 @@ Rules of the `Game` contract:
   waste with no redeal (`recycles_left: Some(0)`). Cards never leave the waste. Won when all 28 peak
   cards are cleared. The hint prefers a play that uncovers a parent card or opens follow-up plays,
   else the stock turn.
-- The solver (P2-08, `crate::solver`, decision T-29) answers for one deal whether it can be won:
+- The solver (P2-08, `crate::solver`, decision T-29) answers whether a deal, or a position of a game of it,
+  can be won:
 
   ```rust
   pub enum Verdict { Winnable { moves: Vec<Move> }, Unwinnable, Unknown }
@@ -215,6 +216,7 @@ Rules of the `Game` contract:
   impl SolveBudget { pub const fn nodes(n: u64) -> Self; pub const fn default_for(v: Variant) -> Self }
   pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict;
   pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used
+  pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Verdict;  // O-115
   pub const fn has_model(variant: Variant) -> bool;          // false for Scorpion; true for every other variant; false: Unknown at once, 0 nodes
   ```
 
@@ -229,12 +231,19 @@ Rules of the `Game` contract:
   are exhausted. TriPeaks (P6-05) is a depth-first model whose position is the 28-bit peak mask, the
   stock size and the rank of the waste top, with a circular rank-group dead-position check.
 
-  Pure and deterministic: the same input gives the same verdict, moves and node count. `Winnable`
-  moves are replayed on a fresh `deal` and must end in `is_won()`, otherwise the answer is `Unknown`.
+  `solve_from` (O-115, T-47) judges the position reached by `played` on a fresh `deal`, so with the
+  default `GameOptions`: a caller must not ask about a game with other rules. Its `Winnable` moves
+  start at that position, without `played`; a won position gives `Winnable` with no moves, and an
+  illegal move in `played` gives `Unknown`. `solve` is the case with nothing played. The search itself
+  (`solver/position_search.rs`, `search_from_piles`) takes only `piles()` and `stock_status()`.
+
+  Pure and deterministic: the same input gives the same verdict, moves and node count. `played` and
+  then the `Winnable` moves are replayed on a fresh `deal` and must end in `is_won()`, otherwise the
+  answer is `Unknown`.
   `Unwinnable` only when the search space was exhausted within the budget (no pruning drops a line a
   win could need); otherwise `Unknown`. The solver sees the whole deal (face-down cards and stock
   order), so "winnable" means thoroughly solvable. Each game has a compact model of its rules built
-  from `piles()`; the search never calls the engine except for the replay and for `forced_finish`,
+  from `piles()`; the search never calls the engine except for the replays and for `forced_finish`,
   which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid,
   Golf, TriPeaks and the Yukon family use a depth-first search, Klondike and FreeCell a best-first search; Golf and TriPeaks
   keep exact 64-bit keys in the visited set (the whole position relative to the root of the search, in fixed bit fields), and the other games
@@ -969,7 +978,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   `StorageError::Corrupt` and is renamed to `*.corrupt`. A missing row is `Ok(None)`. The TUI decides
   how to react (alert, defaults) and logs there.
 - **Command line (T-10, T-28):** `src/cli.rs` parses `--version`, `--help` / `-h`, `--ascii`, `--colors`, `--seed`,
-  `--fullscreen` / `-fs`, `--no-fullscreen` (the last full-screen flag wins), `--priority <level>` and `--new-window` / `-n` by hand (`Cli::new_window`). Under feature `dev-bridge` (`dev-bridge = ["oxysol-tui/dev", "dep:resvg"]`, off by default), `--dev-bridge` (with optional `--dev-log <path>`) starts the synchronous JSON-lines bridge (`src/dev_bridge/`, decision T-42; see `docs/tech/dev-bridge.md`) over `stdin`/`stdout` without touching SQLite or the terminal. The bridge writes frame images (P7-07, `src/dev_bridge/images.rs` and `capture.rs`): the SVG of `oxysol-tui`'s headless renderer, and a PNG that `resvg` rasterizes with a font database holding only the embedded `oXySol Mono` (never system fonts), each file written atomically (temporary file in the same folder, then rename); default builds reject both flags as unknown and `--help` never lists them. `--version` prints two lines from `src/about.rs`: the effective version (`OXYSOL_VERSION`, T-21, R-23: the metadata version with the patch derived from git, `<version>+src` without git history; computed only by the root `build.rs` with `xtask/src/version_scheme.rs`; the binary gives it to the TUI as `Deps::version` for the main menu label, so `oxysol-tui` has no build script and does not rebuild after a commit; it is also the Windows file version) and the
+  `--fullscreen` / `-fs`, `--no-fullscreen` (the last full-screen flag wins), `--priority <level>` and `--new-window` / `-n` by hand (`Cli::new_window`). Under feature `dev-bridge` (`dev-bridge = ["oxysol-tui/dev", "dep:resvg"]`, off by default), `--dev-bridge` (with optional `--dev-log <path>`) starts the synchronous JSON-lines bridge (`src/dev_bridge/`, decision T-42; see `docs/tech/dev-bridge.md`) over `stdin`/`stdout` without touching SQLite or the terminal. The bridge writes frame images (P7-07, `src/dev_bridge/images.rs` and `capture.rs`): the SVG of `oxysol-tui`'s headless renderer, and a PNG that `resvg` rasterizes with a font database holding only the embedded `oXySol Mono` (never system fonts), each file written atomically (temporary file in the same folder, then rename); default builds reject both flags as unknown and `--help` never lists them. `--dev-script <file> --dev-out <dir>` (P7-08, `src/dev_bridge/script.rs`, `manifest.rs`, `entry.rs`; `--dev-viewport <cols>x<rows>` sizes a `start` that names none) runs a scenario file through the same session and log as the bridge, with no `stdin` or terminal: `snapshot` writes numbered frames, and `logs.jsonl` and `manifest.json` go into the output folder. A failing command is recorded, the run goes on, and the exit code is 1; the flags, the folder rules and the manifest are in `docs/tech/dev-bridge.md`. `--version` prints two lines from `src/about.rs`: the effective version (`OXYSOL_VERSION`, T-21, R-23: the metadata version with the patch derived from git, `<version>+src` without git history; computed only by the root `build.rs` with `xtask/src/version_scheme.rs`; the binary gives it to the TUI as `Deps::version` for the main menu label, so `oxysol-tui` has no build script and does not rebuild after a commit; it is also the Windows file version) and the
   copyright with the license, built from `CARGO_PKG_AUTHORS` and `CARGO_PKG_LICENSE` through `cli.version_legal`. With `--new-window`, `main` starts only the log and calls
   `new_window::open`, which tries the plans of `new_window::plans(&Context)` in order and returns; the parent exits
   with 0, or with 2 (`AppError::NewWindow`) when no console could be started. `Context` holds the OS

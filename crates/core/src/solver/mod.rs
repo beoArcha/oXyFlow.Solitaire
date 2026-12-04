@@ -1,11 +1,11 @@
-//! A bounded solver: for a deal it answers "winnable" with the winning moves, "unwinnable", or
-//! "unknown within the budget". The budget is a count of generated positions, never time, so the
+//! A bounded solver: for a deal, or a position of a game of that deal, it answers "winnable" with
+//! the winning moves, "unwinnable", or "unknown within the budget". The budget is a count of generated positions, never time, so the
 //! core stays clock-free and the answer for one input never changes.
 //!
-//! Every game has its own compact model of the rules ([`search::Model`]) built from the dealt
-//! game's piles. The search walks the models, so it is fast; the engine is used only to check the
-//! result: a winning move list is replayed on a fresh deal and must end in `is_won()`, otherwise
-//! the answer is `Unknown`. The solver sees the whole deal, face-down cards and stock order
+//! Every game has its own compact model of the rules ([`search::Model`]) built from the game's
+//! piles. The search walks the models, so it is fast; the engine is used to reach the position and
+//! to check the result: the moves played and the winning line are replayed on a fresh deal and
+//! must end in `is_won()`, otherwise the answer is `Unknown`. The solver sees the whole deal, face-down cards and stock order
 //! included, so it decides whether the deal as dealt can be won (the "thoroughly solvable"
 //! notion of the Klondike literature), not whether a player without that knowledge could win it.
 //!
@@ -18,6 +18,7 @@ mod golf;
 mod hash;
 mod klondike;
 mod packed;
+mod position_search;
 mod pyramid;
 mod search;
 mod spider;
@@ -26,14 +27,15 @@ mod tests;
 mod tripeaks;
 mod yukon;
 
-use crate::game::{SuitCount, Variant, YukonRules, deal};
+use crate::game::{Game, SuitCount, Variant, YukonRules, deal};
 use crate::moves::Move;
-use search::{Finisher, Model, Outcome, Searched, Strategy};
+use position_search::search_from_piles;
+use search::Outcome;
 
-/// What the solver found out about a deal.
+/// What the solver found out about a deal or a position.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Verdict {
-    /// The deal can be won; `moves` win it when applied in order to a fresh deal.
+    /// It can be won; `moves` win it when applied in order to the deal or position asked about.
     Winnable { moves: Vec<Move> },
     /// The search space was exhausted within the budget and holds no win.
     Unwinnable,
@@ -101,123 +103,75 @@ pub struct Report {
     pub nodes: u64,
 }
 
-/// Solves the deal of `variant` and `seed` within `budget`.
+/// Solves the deal of `variant` and `seed`, with the default rules, within `budget`.
 pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict {
-    solve_report(variant, seed, budget).verdict
+    solve_from(variant, seed, &[], budget)
 }
 
 /// Like [`solve`], and also reports how many positions were generated (at most `budget.nodes`
 /// unless the deal is won at once).
 pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report {
-    let searched = search_deal(variant, seed, budget);
-    let nodes = searched.nodes;
+    report_from(variant, seed, &[], budget)
+}
+
+/// Solves the position reached by `played` on the deal of `variant` and `seed`, with the default
+/// rules. The moves of `Winnable` start at that position, so there are none when it is already won.
+/// A move of `played` that is not legal gives `Unknown`.
+pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Verdict {
+    report_from(variant, seed, played, budget).verdict
+}
+
+fn report_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Report {
+    let at_once = |verdict| Report { verdict, nodes: 0 };
+    let Some(game) = replayed(variant, seed, played) else {
+        return at_once(Verdict::Unknown);
+    };
+    if game.is_won() {
+        return at_once(Verdict::Winnable { moves: Vec::new() });
+    }
+    let finish = |moves: &[Move]| finishing_tail(variant, seed, played, moves);
+    let searched = search_from_piles(variant, &game.piles(), game.stock_status(), budget, &finish);
     let verdict = match searched.outcome {
-        Outcome::Won(moves) if replays_to_win(variant, seed, &moves) => Verdict::Winnable { moves },
+        Outcome::Won(moves) if replays_to_win(variant, seed, played.iter().chain(&moves)) => {
+            Verdict::Winnable { moves }
+        }
         Outcome::Exhausted => Verdict::Unwinnable,
         Outcome::Won(_) | Outcome::OutOfBudget => Verdict::Unknown,
     };
-    Report { verdict, nodes }
-}
-
-fn unknown() -> Searched {
-    Searched {
-        outcome: Outcome::OutOfBudget,
-        nodes: 0,
+    Report {
+        verdict,
+        nodes: searched.nodes,
     }
 }
 
-/// The unverified search of a deal; `Unknown` work when the dealt piles are not understood.
-fn search_deal(variant: Variant, seed: u64, budget: SolveBudget) -> Searched {
-    let game = deal(variant, seed);
-    let piles = game.piles();
-    let finish = |moves: &[Move]| finishing_tail(variant, seed, moves);
-    match variant {
-        Variant::Klondike(draw) => match klondike::Position::from_piles(draw, &piles) {
-            Some(start) => klondike::search(&start, budget.nodes, &finish),
-            None => unknown(),
-        },
-        Variant::FreeCell => solve_model(
-            Strategy::BestFirst,
-            freecell::Position::from_piles(&piles),
-            budget,
-            &finish,
-        ),
-        Variant::Spider(suits) => {
-            solve_spider(suits, spider::Position::from_piles(&piles), budget, &finish)
-        }
-        Variant::Pyramid(rules) => {
-            let recycles = game.stock_status().and_then(|status| status.recycles_left);
-            solve_model(
-                Strategy::DepthFirst,
-                pyramid::Position::from_piles(rules, &piles, recycles.unwrap_or(0)),
-                budget,
-                &finish,
-            )
-        }
-        Variant::Yukon(rules) => solve_model(
-            Strategy::DepthFirst,
-            yukon::Position::from_piles(rules, &piles),
-            budget,
-            &finish,
-        ),
-        Variant::Scorpion(_) => unknown(),
-        Variant::Golf => solve_model(
-            Strategy::DepthFirst,
-            golf::Position::from_piles(&piles),
-            budget,
-            &finish,
-        ),
-        Variant::TriPeaks => solve_model(
-            Strategy::DepthFirst,
-            tripeaks::Position::from_piles(&piles),
-            budget,
-            &finish,
-        ),
-    }
-}
-
-/// Searches from `start` with `strategy`, or answers `Unknown` when the dealt piles do not fit the
-/// model at all.
-fn solve_model<M: Model>(
-    strategy: Strategy,
-    start: Option<M>,
-    budget: SolveBudget,
-    finish: Finisher,
-) -> Searched {
-    match start {
-        Some(start) => search::run(strategy, &start, budget.nodes, finish),
-        None => unknown(),
-    }
-}
-
-/// Spider: the plain depth-first search for one suit, the pruned multi-phase search for two and
-/// four suits.
-fn solve_spider(
-    suits: SuitCount,
-    start: Option<spider::Position>,
-    budget: SolveBudget,
-    finish: Finisher,
-) -> Searched {
-    let Some(start) = start else {
-        return unknown();
-    };
-    match suits {
-        SuitCount::One => search::run(Strategy::DepthFirst, &start, budget.nodes, finish),
-        SuitCount::Two | SuitCount::Four => spider::search_multi(&start, budget.nodes, finish),
-    }
-}
-
-/// The engine's own finishing moves after `moves` on a fresh deal, when it knows a certain win.
-fn finishing_tail(variant: Variant, seed: u64, moves: &[Move]) -> Option<Vec<Move>> {
+/// A fresh deal after `moves`, or `None` when one of them is not legal.
+fn replayed<'a>(
+    variant: Variant,
+    seed: u64,
+    moves: impl IntoIterator<Item = &'a Move>,
+) -> Option<Box<dyn Game>> {
     let mut game = deal(variant, seed);
     for &mv in moves {
         game.apply(mv).ok()?;
     }
-    game.forced_finish()
+    Some(game)
+}
+
+/// The engine's own finishing moves after `played` and `moves`, when it knows a certain win.
+fn finishing_tail(
+    variant: Variant,
+    seed: u64,
+    played: &[Move],
+    moves: &[Move],
+) -> Option<Vec<Move>> {
+    replayed(variant, seed, played.iter().chain(moves))?.forced_finish()
 }
 
 /// Whether `moves` are all legal on a fresh deal and the last one wins.
-pub(crate) fn replays_to_win(variant: Variant, seed: u64, moves: &[Move]) -> bool {
-    let mut game = deal(variant, seed);
-    moves.iter().all(|&mv| game.apply(mv).is_ok()) && game.is_won()
+pub(crate) fn replays_to_win<'a>(
+    variant: Variant,
+    seed: u64,
+    moves: impl IntoIterator<Item = &'a Move>,
+) -> bool {
+    replayed(variant, seed, moves).is_some_and(|game| game.is_won())
 }

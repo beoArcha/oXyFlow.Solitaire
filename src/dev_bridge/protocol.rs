@@ -5,13 +5,10 @@ use serde::{Deserialize, Serialize};
 
 use super::capture::ImageInfo;
 
-const fn default_cols() -> u16 {
-    120
-}
-
-const fn default_rows() -> u16 {
-    40
-}
+/// Columns of a `start` that names none, and of the bridge's own default session.
+pub const DEFAULT_COLS: u16 = 120;
+/// Rows of a `start` that names none, and of the bridge's own default session.
+pub const DEFAULT_ROWS: u16 = 40;
 
 const fn default_true() -> bool {
     true
@@ -42,10 +39,8 @@ pub struct CaptureArgs {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StartArgs {
-    #[serde(default = "default_cols")]
-    pub cols: u16,
-    #[serde(default = "default_rows")]
-    pub rows: u16,
+    pub cols: Option<u16>,
+    pub rows: Option<u16>,
     pub game: Option<String>,
     pub seed: Option<u64>,
     #[serde(default)]
@@ -130,6 +125,7 @@ pub struct SnapshotArgs {
     pub svg_path: Option<String>,
     pub png_path: Option<String>,
     pub scale: Option<u32>,
+    pub name: Option<String>,
 }
 
 impl SnapshotArgs {

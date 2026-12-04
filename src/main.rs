@@ -33,8 +33,11 @@ fn main() -> ExitCode {
     match cli::parse(raw.iter().cloned()) {
         Ok(args) => {
             #[cfg(feature = "dev-bridge")]
-            if !args.show_help && !args.show_version && args.dev_bridge {
-                return run_dev_bridge(&args);
+            if !args.show_help
+                && !args.show_version
+                && (args.dev_bridge || args.dev_script.is_some())
+            {
+                return oxysol::dev_bridge::entry::run_cli(&args);
             }
             finish(launch(&args, &raw))
         }
@@ -51,23 +54,6 @@ fn finish(outcome: Result<(), AppError>) -> ExitCode {
                 console::wait_for_enter();
             }
             code
-        }
-    }
-}
-
-#[cfg(feature = "dev-bridge")]
-fn run_dev_bridge(args: &Cli) -> ExitCode {
-    use std::error::Error as _;
-
-    match oxysol::dev_bridge::run(args.seed, args.dev_log.as_deref()) {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(error) => {
-            let message = match error.source() {
-                Some(source) => format!("{error}: {source}"),
-                None => error.to_string(),
-            };
-            write_stderr(&message);
-            ExitCode::FAILURE
         }
     }
 }

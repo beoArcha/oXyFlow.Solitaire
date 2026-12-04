@@ -23,4 +23,4 @@ pub use moves::{Move, MoveError};
 pub use pile::{PileRef, PileSnapshot, TableCard};
 pub use rng::SplitMix64;
 pub use session::{RestoreError, Session, SessionRecord};
-pub use solver::{SolveBudget, Verdict, solve};
+pub use solver::{SolveBudget, Verdict, solve, solve_from};
