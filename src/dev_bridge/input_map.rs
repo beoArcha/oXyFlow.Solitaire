@@ -20,16 +20,17 @@ pub enum StartTarget {
     Game(Variant),
 }
 
-/// Builds a [`HeadlessConfig`] and [`StartTarget`] from validated `start` arguments.
+/// Builds a [`HeadlessConfig`] and [`StartTarget`] from `start` arguments. A missing `cols` or
+/// `rows` takes the matching value of `default_size`.
 pub fn build_start_config(
     args: &StartArgs,
     default_seed: Option<u64>,
+    default_size: (u16, u16),
 ) -> Result<(HeadlessConfig, StartTarget), ProtocolError> {
-    if args.cols == 0 || args.rows == 0 {
-        return Err(ProtocolError::InvalidDimensions {
-            cols: args.cols,
-            rows: args.rows,
-        });
+    let cols = args.cols.unwrap_or(default_size.0);
+    let rows = args.rows.unwrap_or(default_size.1);
+    if cols == 0 || rows == 0 {
+        return Err(ProtocolError::InvalidDimensions { cols, rows });
     }
     let target = parse_game(args.game.as_deref())?;
     let (color_depth, color_mode) = parse_colors(&args.colors)?;
@@ -50,8 +51,8 @@ pub fn build_start_config(
         GlyphMode::Unicode
     };
     let config = HeadlessConfig {
-        cols: args.cols,
-        rows: args.rows,
+        cols,
+        rows,
         caps,
         settings: Some(settings),
         seed_start: args.seed.or(default_seed).unwrap_or(1),
