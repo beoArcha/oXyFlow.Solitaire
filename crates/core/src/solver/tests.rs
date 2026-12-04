@@ -2,6 +2,8 @@
 
 mod api;
 mod cards;
+mod from_position;
+mod late_positions;
 mod naive;
 mod small_positions;
 mod walk;

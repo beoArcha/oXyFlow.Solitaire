@@ -20,7 +20,7 @@ const GOLF: Variant = Variant::Golf;
 const TRIPEAKS: Variant = Variant::TriPeaks;
 
 /// Deals the solver wins, with the positions that win them.
-const WINNABLE: [(Variant, u64, u64); 22] = [
+pub(super) const WINNABLE: [(Variant, u64, u64); 22] = [
     (KLONDIKE_1, 71, 42),
     (KLONDIKE_1, 111, 63),
     (KLONDIKE_3, 156, 45),
