@@ -2,7 +2,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
 
-use super::{DEFAULT_FONT_FAMILY, Options, Rgb, is_drawn, render};
+use super::{Options, Rgb, is_drawn, render};
 
 fn opts(title: Option<&str>) -> Options {
     Options {
@@ -44,8 +44,7 @@ fn svg_has_exact_cols_by_rows_geometry_and_cell_size() {
 #[test]
 fn defaults_include_oxysol_mono_and_omit_title_when_none() {
     let svg = render(&buffer_of(&["A"]), &opts(None));
-    assert!(svg.contains(DEFAULT_FONT_FAMILY));
-    assert!(svg.contains("'oXySol Mono'"));
+    assert!(svg.contains("font-family=\"&apos;oXySol Mono&apos;,"));
     assert!(!svg.contains("<title>"));
     assert!(!svg.contains("aria-label="));
 }

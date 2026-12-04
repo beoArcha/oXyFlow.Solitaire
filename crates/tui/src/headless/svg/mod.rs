@@ -88,7 +88,7 @@ pub fn render_document(grid: &Grid, style: &str, body: &str, options: &Options) 
     let width = u32::from(grid.width) * options.cell_width;
     let height = u32::from(grid.height) * options.cell_height;
     let background = grid.background.hex();
-    let font_family = escape_attr_value(&options.font_family);
+    let font_family = escape(&options.font_family);
     let font_size = font_size_for(options.cell_height);
     let (title_attrs, title_tag) = match &options.title {
         Some(title) => {
@@ -240,20 +240,6 @@ fn escape(text: &str) -> String {
             '>' => out.push_str("&gt;"),
             '"' => out.push_str("&quot;"),
             '\'' => out.push_str("&apos;"),
-            _ => out.push(c),
-        }
-    }
-    out
-}
-
-fn escape_attr_value(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for c in text.chars() {
-        match c {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
             _ => out.push(c),
         }
     }
