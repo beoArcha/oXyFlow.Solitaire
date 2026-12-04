@@ -1,0 +1,159 @@
+//! The audition: sounds the listener tries out. It has its own synthesizer, so nothing else can cut
+//! it, it ignores the switches but follows the levels, and the music waits while it plays.
+
+use oxysol_music::{Kit, Synth};
+
+use super::render::GainRamp;
+use super::{Engine, MUSIC_GAIN};
+use crate::library::{SoundKey, SoundKind};
+
+/// The most sounds one audition plays one after another.
+pub const MAX_CLIPS: usize = 2;
+/// The end of a clip that is longer than its limit fades out over this time, inside the limit.
+const CUT_FADE_SECONDS: f32 = 0.25;
+
+/// One sound of an [`Audition`] and the most frames of it that are rendered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Clip {
+    pub sound: SoundKey,
+    pub frames: u32,
+}
+
+/// Clips played in order. The caller numbers its auditions from 1, so that
+/// [`Engine::finished_audition`] can name the one that ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Audition {
+    pub id: u32,
+    pub clips: [Option<Clip>; MAX_CLIPS],
+}
+
+pub(super) struct AuditionVoice {
+    synth: Synth,
+    gain: GainRamp,
+    entry: Option<usize>,
+    frames_left: u32,
+    cut_fade_frames: f32,
+    waiting: [Option<Clip>; MAX_CLIPS],
+    id: u32,
+    finished: u32,
+}
+
+impl AuditionVoice {
+    pub(super) fn new(sample_rate: u32, kit: Kit) -> Self {
+        Self {
+            synth: Synth::new(sample_rate, kit),
+            gain: GainRamp::new(0.0),
+            entry: None,
+            frames_left: 0,
+            cut_fade_frames: (CUT_FADE_SECONDS * sample_rate as f32).max(1.0),
+            waiting: [None; MAX_CLIPS],
+            id: 0,
+            finished: 0,
+        }
+    }
+
+    pub(super) fn is_active(&self) -> bool {
+        self.entry.is_some()
+    }
+
+    pub(super) fn set_kit(&mut self, kit: Kit) {
+        self.synth.set_kit(kit);
+    }
+
+    pub(super) fn end(&mut self) {
+        self.synth.stop();
+        self.entry = None;
+        self.waiting = [None; MAX_CLIPS];
+        self.finished = self.id;
+    }
+
+    fn clip_is_over(&self) -> bool {
+        self.frames_left == 0 || self.synth.is_finished()
+    }
+
+    fn mix_into(&mut self, block: &mut [f32], scratch: &mut [f32]) {
+        self.synth.fill(scratch);
+        for (dst, src) in block.iter_mut().zip(scratch.iter()) {
+            let cut = (self.frames_left as f32 / self.cut_fade_frames).min(1.0);
+            *dst += *src * self.gain.next() * cut;
+            if self.entry.is_some() {
+                self.frames_left = self.frames_left.saturating_sub(1);
+            }
+        }
+    }
+}
+
+impl Engine {
+    /// The id of the last audition that ended, by itself or by [`super::Command::EndAudition`]; 0
+    /// before the first.
+    pub fn finished_audition(&self) -> u32 {
+        self.audition.finished
+    }
+
+    pub(super) fn start_audition(&mut self, audition: Audition) {
+        self.audition.end();
+        self.audition.id = audition.id;
+        self.audition.waiting = audition.clips;
+        self.start_next_clip();
+    }
+
+    pub(super) fn follow_audition_level(&mut self) {
+        if let Some(entry) = self.audition.entry {
+            let gain = self.clip_gain(entry);
+            self.audition.gain.ramp_to(gain, self.gain_ramp_samples);
+        }
+    }
+
+    pub(super) fn render_audition(&mut self, block: &mut [f32]) {
+        if self.audition.is_active() && self.audition.clip_is_over() {
+            self.start_next_clip();
+        }
+        if !self.audition.synth.is_finished() {
+            let scratch = &mut self.scratch[..block.len()];
+            self.audition.mix_into(block, scratch);
+        }
+    }
+
+    fn start_next_clip(&mut self) {
+        while let Some(clip) = self.audition.waiting.iter_mut().find_map(Option::take) {
+            if self.start_clip(clip) {
+                return;
+            }
+        }
+        self.audition.end();
+    }
+
+    fn start_clip(&mut self, clip: Clip) -> bool {
+        let Some(entry) = self.resolve_entry(clip.sound) else {
+            return false;
+        };
+        let Some(sequence) = self.library.entry_sequence(entry) else {
+            return false;
+        };
+        if clip.frames == 0 || self.audition.synth.start(sequence).is_err() {
+            return false;
+        }
+        let gain = self.clip_gain(entry);
+        self.audition.gain.snap(gain);
+        self.audition.entry = Some(entry);
+        self.audition.frames_left = clip.frames;
+        true
+    }
+
+    fn resolve_entry(&self, sound: SoundKey) -> Option<usize> {
+        let style = self.mix.style()?;
+        match self.library.sound_kind(sound)? {
+            SoundKind::Effect => self.library.effect_entry(sound, style),
+            SoundKind::Music | SoundKind::Win => self.library.shared_entry(sound),
+        }
+    }
+
+    fn clip_gain(&self, entry: usize) -> f32 {
+        let trim = if self.library.music_entries().contains(&entry) {
+            MUSIC_GAIN
+        } else {
+            1.0
+        };
+        trim * self.mix.gain(entry)
+    }
+}

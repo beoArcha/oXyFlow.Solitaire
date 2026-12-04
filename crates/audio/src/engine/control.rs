@@ -1,7 +1,55 @@
 use super::{EFFECT_VOICES, Engine};
-use crate::library::Tag;
+use crate::library::{SoundKey, SoundKind, Tag};
 
 impl Engine {
+    pub(super) fn play(&mut self, key: SoundKey) {
+        let Some(style_idx) = self.mix.style() else {
+            return;
+        };
+        let Some(kind) = self.library.sound_kind(key) else {
+            return;
+        };
+        match kind {
+            SoundKind::Music => {}
+            SoundKind::Win => self.play_win(key),
+            SoundKind::Effect => self.play_effect(key, style_idx),
+        }
+    }
+
+    fn play_win(&mut self, key: SoundKey) {
+        let Some(entry) = self.library.shared_entry(key) else {
+            return;
+        };
+        if !self.mix.is_on(entry) {
+            return;
+        }
+        let Some(seq) = self.library.entry_sequence(entry) else {
+            return;
+        };
+        if self.win.start(seq).is_ok() {
+            self.win_entry = Some(entry);
+            self.win_gain.snap(self.mix.gain(entry));
+        }
+    }
+
+    fn play_effect(&mut self, key: SoundKey, style_idx: usize) {
+        let Some(entry) = self.library.effect_entry(key, style_idx) else {
+            return;
+        };
+        if !self.mix.is_on(entry) {
+            return;
+        }
+        let Some(seq) = self.library.entry_sequence(entry) else {
+            return;
+        };
+        let slot = self.next_effect_slot();
+        let voice = &mut self.effects[slot];
+        if voice.synth.start(seq).is_ok() {
+            voice.entry = Some(entry);
+            voice.gain.snap(self.mix.gain(entry));
+        }
+    }
+
     pub(super) fn stop_tag(&mut self, tag: Tag) {
         for voice in &mut self.effects {
             if voice
@@ -30,6 +78,7 @@ impl Engine {
         if let Some(kit) = self.library.kit_by_index(style_idx) {
             self.music.set_kit(kit.clone());
             self.win.set_kit(kit.clone());
+            self.audition.set_kit(kit.clone());
             for voice in &mut self.effects {
                 voice.synth.set_kit(kit.clone());
             }
@@ -65,6 +114,7 @@ impl Engine {
         self.stop_music();
         self.win.stop();
         self.win_entry = None;
+        self.audition.end();
         for voice in &mut self.effects {
             voice.stop();
         }

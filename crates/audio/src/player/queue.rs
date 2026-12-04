@@ -14,7 +14,8 @@ pub(super) struct ChannelDisconnected;
 
 /// The interface thread's end of the command queue. What does not fit waits here, so the callback
 /// needs no lock: a `Play` is dropped, and a newer `Configure`, `Scene` or `Stop` of the same tag
-/// replaces the older one, which keeps the backlog bounded.
+/// replaces the older one, as the newest start or end of an audition does, which keeps the backlog
+/// bounded.
 pub(super) struct CommandSender {
     tx: SyncSender<Command>,
     backlog: VecDeque<Command>,
@@ -80,12 +81,20 @@ impl CommandSender {
                 self.backlog.retain(|queued| !same_stop(queued, tag));
                 self.backlog.push_back(cmd);
             }
+            Command::Audition(_) | Command::EndAudition => {
+                self.backlog.retain(|queued| !is_audition(queued));
+                self.backlog.push_back(cmd);
+            }
         }
     }
 }
 
 fn same_stop(queued: &Command, tag: Tag) -> bool {
     matches!(queued, Command::Stop(existing) if *existing == tag)
+}
+
+fn is_audition(queued: &Command) -> bool {
+    matches!(queued, Command::Audition(_) | Command::EndAudition)
 }
 
 pub(super) fn command_channel(capacity: usize) -> (CommandSender, Receiver<Command>) {
@@ -119,6 +128,8 @@ impl CallbackProcessor {
         self.process_commands();
         self.engine.fill(out);
         self.shared.set_silent(self.engine.is_silent());
+        self.shared
+            .set_finished_audition(self.engine.finished_audition());
         let epoch = self.engine.playlist_epoch();
         if epoch != self.last_playlist_epoch {
             self.shared.sync_playlist(self.engine.playlist_state());

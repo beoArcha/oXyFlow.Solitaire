@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use oxysol_audio::player::device::{
     AudioOpener, AudioStream, ErrorCallback, RenderCallback, StreamOpError,
@@ -60,6 +61,7 @@ fn player_callback_does_not_allocate_or_free_including_overflow() {
         rules: BTreeMap::new(),
     });
     player.stop("board");
+    player.audition(&[("pick", Duration::from_secs(1))]);
 
     let mut render = cb_slot
         .lock()

@@ -10,7 +10,7 @@ pub mod style;
 #[cfg(test)]
 mod test_support;
 
-pub use engine::{Command, EFFECT_VOICES, Engine, PlaylistState};
+pub use engine::{Audition, Clip, Command, EFFECT_VOICES, Engine, MAX_CLIPS, PlaylistState};
 pub use library::{
     Assets, FileAsset, Library, LibraryError, MAX_SOUNDS, MAX_TAGS, Mix, SoundKey, StyleAsset,
     StyleInfo, Tag,
