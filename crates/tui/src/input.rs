@@ -2,7 +2,10 @@
 
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 
+mod caps_lock;
 mod table;
+
+pub(crate) use caps_lock::without_caps_lock;
 
 pub use table::{
     Binding, KEY_TABLE, KeySpec, action_for_key, binding_for, is_text_key, primary_key,

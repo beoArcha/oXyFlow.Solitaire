@@ -374,6 +374,8 @@ mod search;
 pub mod snapshot;
 
 #[cfg(test)]
+mod caps_lock_tests;
+#[cfg(test)]
 mod card_font_tests;
 #[cfg(test)]
 mod celebration_tests;

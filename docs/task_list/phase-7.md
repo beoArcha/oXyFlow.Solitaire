@@ -1671,6 +1671,27 @@ Found when `docs/tech/ui-inventory.md` was compared with the code (#385). O-153 
 - **Acceptance:** a test clicks "Played seeds" without any played game (press and release) and moves the mouse: the reason
   is still there, and the next key clears it. The test fails before the change.
 
+### O-156 — Shortcuts work with Caps Lock on
+
+- **Owner:** Medium
+- **Priority:** P1. Owner report 2026-12-03.
+- **Depends on:** none
+- **Files:** `crates/tui/src/input.rs`, `crates/tui/src/input/**`, `crates/tui/src/app.rs`,
+  `crates/tui/src/app/{event,menu_cues,caps_lock_tests}.rs`, `crates/tui/src/screens/game_select.rs`,
+  `crates/tui/src/test_support/**`, `src/dev_bridge/input_map.rs`, `tests/integration/**`, `docs/tech/architecture.md`,
+  `docs/tech/dev-bridge.md`, `docs/task_list/{phase-7,README}.md`
+- **Problem:** a key is compared with its case. With Caps Lock on, `h` arrives as `H` and does nothing, and `r` arrives as
+  `R` and means Restart instead of Redo.
+- **Scope:**
+  - Before a key is looked up, its letter follows Shift and not Caps Lock: upper case with Shift for the letters that have
+    an own meaning with Shift (`R`, `W`, `X`), lower case otherwise. Ctrl+Shift stays as it is.
+  - Typed text (search, seed) keeps its case.
+  - The test helpers and the dev bridge send Shift with an upper-case letter, as a terminal does.
+  - Limit, to be named in the documentation: a Unix terminal reports only the letter, so there `r`, `w` and `x` with
+    Caps Lock on still act as with Shift.
+- **Acceptance:** tests on the board (`H` without Shift is a hint, `R` without Shift is redo, `R` with Shift is restart),
+  in the statistics (`w` and `W`), in the win dialog (`x` and `X`) and in a text field (the case is kept).
+
 ## Test review (2026-12-03)
 
 Owner request 2026-12-03, decision T-58. This phase only reviews and measures; no test and no code changes. Phase 8 changes
