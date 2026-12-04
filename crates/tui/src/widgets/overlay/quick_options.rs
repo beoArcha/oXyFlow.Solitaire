@@ -11,14 +11,14 @@ use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Wrap};
 
 use super::dialog::{self, Button, Geometry};
-use super::quick_sound;
+use super::{quick_aids, quick_sound};
 use crate::action::Action;
 use crate::audio::ChannelSettings;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
 use crate::mouse::{self, contains};
-use crate::screens::focus::{marker, step, tab_forward};
+use crate::screens::focus::{step, tab_forward};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, Aids, Settings};
 use crate::theme::Token;
@@ -29,7 +29,7 @@ const DESCRIPTION_ROWS: u16 = 2;
 const BODY_ROWS: u16 = 1 + 1 + quick_sound::ROWS + AID_ROWS + 1 + DESCRIPTION_ROWS + 1;
 pub(super) const SOUND: usize = 0;
 pub(super) const MUSIC: usize = 1;
-const AID_START: usize = 2;
+pub(super) const AID_START: usize = 2;
 const CLOSE: usize = AID_START + Aid::ALL.len();
 const RING: usize = CLOSE + 1;
 
@@ -60,18 +60,7 @@ impl QuickOptions {
     }
 
     fn aid(&self) -> Option<Aid> {
-        self.focus
-            .checked_sub(AID_START)
-            .and_then(|index| Aid::ALL.get(index).copied())
-    }
-
-    fn switch(&mut self, index: usize) {
-        if let Some(aid) = index
-            .checked_sub(AID_START)
-            .and_then(|aid| Aid::ALL.get(aid))
-        {
-            self.aids = aid.toggled(&self.aids);
-        }
+        quick_aids::aid_at(self.focus)
     }
 
     fn press(&mut self) -> Option<Effect> {
@@ -82,27 +71,30 @@ impl QuickOptions {
             }
             CLOSE => Some(Effect::None),
             index => {
-                self.switch(index);
+                quick_aids::step(self, index, true);
                 None
             }
         }
     }
 
-    fn sideways(&mut self) {
+    fn sideways(&mut self, forward: bool) {
         match self.focus {
             SOUND | MUSIC => self.refused = !self.audio_available,
             CLOSE => {}
-            index => self.switch(index),
+            index => quick_aids::step(self, index, forward),
         }
     }
 
     fn is_blocked(&self, index: usize) -> bool {
-        index == MUSIC && quick_sound::is_music_blocked(self)
+        (index == MUSIC && quick_sound::is_music_blocked(self))
+            || quick_aids::is_blocked(&self.aids, index)
     }
 
     fn repair_focus(&mut self) {
-        if self.is_blocked(self.focus) {
+        if self.focus == MUSIC && quick_sound::is_music_blocked(self) {
             self.focus = SOUND;
+        } else if let Some(blocker) = quick_aids::blocking_index(&self.aids, self.focus) {
+            self.focus = blocker;
         }
     }
 
@@ -186,19 +178,6 @@ pub(super) fn leaders(name: &str) -> String {
     ".".repeat(label_width().saturating_sub(name.chars().count()) + 2)
 }
 
-fn row_text(
-    aid: Aid,
-    state: &QuickOptions,
-    focused: bool,
-    columns: u16,
-    ctx: &ViewCtx<'_>,
-) -> String {
-    let name = t(aid.label_key()).into_owned();
-    let leaders = leaders(&name);
-    let value = aid.value_for_size(&state.aids, columns, ctx.settings.interface_size);
-    format!("{} {name} {leaders} {value}", marker(ctx, focused))
-}
-
 /// The focused row takes the selection style of the other lists (`Theme::focus`), the others the
 /// dialog's text.
 pub(super) fn row_style(focused: bool, ctx: &ViewCtx<'_>) -> Style {
@@ -236,19 +215,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &QuickOptions, ctx: &ViewCtx<'
     if let (Some(&sound), Some(&music)) = (parts.rows.get(SOUND), parts.rows.get(MUSIC)) {
         quick_sound::draw(frame, sound, music, state, ctx);
     }
-    for (offset, (aid, row)) in Aid::ALL
-        .iter()
-        .zip(parts.rows.iter().skip(AID_START))
-        .enumerate()
-    {
-        let index = AID_START + offset;
-        let focused = index == state.focus;
-        let text = row_text(*aid, state, focused, area.width, ctx);
-        frame.render_widget(
-            Paragraph::new(Line::styled(text, row_style(focused, ctx))),
-            *row,
-        );
-    }
+    quick_aids::draw(frame, &parts.rows, state, area.width, ctx);
     let description = quick_sound::description(state.focus, ctx)
         .or_else(|| state.aid().map(|aid| t(aid.description_key()).into_owned()));
     if let Some(description) = description {
@@ -280,7 +247,8 @@ pub fn handle(state: &mut QuickOptions, key: &KeyEvent, action: Option<Action>) 
     match action {
         Action::Up => state.step_focus(false),
         Action::Down => state.step_focus(true),
-        Action::Left | Action::Right => state.sideways(),
+        Action::Left => state.sideways(false),
+        Action::Right => state.sideways(true),
         Action::Select => return state.press(),
         Action::Back | Action::Options => return Some(Effect::None),
         _ => {}
@@ -315,7 +283,6 @@ pub fn handle_mouse_for(
         .take(Aid::ALL.len())
         .position(|row| contains(*row, cell))?;
     let index = AID_START + offset;
-    state.focus = index;
-    state.switch(index);
+    quick_aids::click(state, index);
     None
 }

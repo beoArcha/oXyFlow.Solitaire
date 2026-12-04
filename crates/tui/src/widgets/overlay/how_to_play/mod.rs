@@ -31,10 +31,15 @@ use crate::action::Action;
 use crate::layout::InterfaceSize;
 use crate::mouse;
 use crate::screens::Effect;
+use crate::settings::WasteKey;
 use crate::widgets::scrollbar;
 
 const PAGE_LINES: i32 = 19;
 const WHEEL_LINES: i32 = 3;
+
+pub fn geometry_for_mode(area: Rect, size: InterfaceSize, waste_key: WasteKey) -> dialog::Geometry {
+    view::geometry_for_mode(area, size, waste_key)
+}
 
 /// Handles a key while the window is open at the default scale.
 #[cfg(test)]

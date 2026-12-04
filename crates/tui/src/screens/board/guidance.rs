@@ -5,13 +5,14 @@
 
 use oxysol_core::{Move, PileRef, PileSnapshot, Session, Variant};
 
-use super::choices::{Choice, quick, waste_quick};
+use super::choices::{Choice, quick};
 use super::cursor::max_depth;
 use super::guidance_parts::{ALWAYS, plain, run_part, stuck, tail, won};
 pub(super) use super::guidance_parts::{Guidance, Part, part};
 use super::priority;
 use super::{BoardScreen, Pick, now};
 use crate::action::Action;
+use crate::settings::WasteKey;
 
 fn quick_part(best: Choice, drop_order: u8) -> Part {
     let key = match best.target {
@@ -21,12 +22,13 @@ fn quick_part(best: Choice, drop_order: u8) -> Part {
     part(Action::QuickMove, key, drop_order)
 }
 
-fn waste_quick_part(best: Choice, drop_order: u8) -> Part {
+fn waste_quick_part(best: Choice, mode: WasteKey, drop_order: u8) -> Option<Part> {
+    let display = mode.display()?;
     let key = match best.target {
-        Some(PileRef::Foundation(_)) => "board.action.waste_quick_foundation",
-        _ => "board.action.waste_quick",
+        Some(PileRef::Foundation(_)) => display.do_foundation_key,
+        _ => display.do_key,
     };
-    part(Action::WasteQuickMove, key, drop_order)
+    Some(part(Action::WasteQuickMove, key, drop_order))
 }
 
 const fn stock_key(variant: Variant) -> &'static str {
@@ -100,7 +102,7 @@ impl BoardScreen {
         let direct = self.candidates(cursor.pile, cursor.depth).ok();
         let found = direct.as_ref().filter(|_| !on_stock);
         let best = direct.as_ref().and_then(|(_, found)| quick(found));
-        let waste_best = waste_quick(legal).filter(|_| self.quick_move);
+        let waste_best = self.waste_move(legal);
         let runs = snapshot.is_some_and(|snapshot| max_depth(snapshot) > 1);
         let hint = session.game().hint().is_some();
         let variant = session.variant();
@@ -126,8 +128,11 @@ impl BoardScreen {
         if let Some(waste_best) = waste_best {
             let duplicate = on_waste
                 || active_quick.is_some_and(|quick_best| same_move(quick_best.mv, waste_best.mv));
-            if !duplicate {
-                possible.push(waste_quick_part(waste_best, priority::WASTE_QUICK));
+            if !duplicate
+                && let Some(segment) =
+                    waste_quick_part(waste_best, self.waste_key, priority::WASTE_QUICK)
+            {
+                possible.push(segment);
             }
             usable.push(Action::WasteQuickMove);
         }

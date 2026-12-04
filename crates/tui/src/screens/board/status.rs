@@ -33,6 +33,9 @@ pub(super) const NOTHING_TO_REDO: &str = "board.status.nothing_to_redo";
 pub(super) const NO_HINT: &str = "board.status.no_hint";
 pub(super) const UNDO_OFF: &str = "board.status.undo_off";
 pub(super) const QUICK_OFF: &str = "board.status.quick_off";
+pub(super) const WASTE_QUICK_OFF: &str = "board.status.waste_quick_off";
+pub(super) const NO_WASTE_CARD: &str = "board.status.no_waste_card";
+pub(super) const WASTE_TARGET_REJECTS: &str = "board.status.waste_target_rejects";
 pub(super) const SOLVED: &str = "board.status.solved";
 pub(super) const MOVED: &str = "board.status.moved";
 pub(super) const DEALT: &str = "board.status.dealt";
@@ -74,13 +77,16 @@ pub(super) enum Tone {
     Error,
 }
 
-const REFUSALS: [&str; 8] = [
+const REFUSALS: [&str; 11] = [
     NO_TARGETS,
     NOTHING_TO_UNDO,
     NOTHING_TO_REDO,
     NO_HINT,
     UNDO_OFF,
     QUICK_OFF,
+    WASTE_QUICK_OFF,
+    NO_WASTE_CARD,
+    WASTE_TARGET_REJECTS,
     ZOOM_LARGEST,
     ZOOM_SMALLEST,
 ];

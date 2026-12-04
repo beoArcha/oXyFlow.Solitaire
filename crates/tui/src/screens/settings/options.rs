@@ -52,6 +52,7 @@ pub enum Field {
     MovesPanel,
     AutoFinish,
     QuickMove,
+    WasteKey,
     KlondikePasses,
     KlondikeEmptyColumn,
     SpiderDeal,
@@ -62,7 +63,7 @@ pub enum Field {
 }
 
 /// Every setting, in canonical tab order (Cards, Screen, Sound, then Gameplay).
-pub const FIELDS: [Field; 51] = [
+pub const FIELDS: [Field; 52] = [
     Field::FrontStyle,
     Field::CardFace,
     Field::FourColorDeck,
@@ -107,6 +108,7 @@ pub const FIELDS: [Field; 51] = [
     Field::MovesPanel,
     Field::AutoFinish,
     Field::QuickMove,
+    Field::WasteKey,
     Field::KlondikePasses,
     Field::KlondikeEmptyColumn,
     Field::SpiderDeal,
@@ -179,6 +181,7 @@ impl Field {
             Field::MovesPanel => Some(Aid::MovesPanel),
             Field::AutoFinish => Some(Aid::AutoFinish),
             Field::QuickMove => Some(Aid::QuickMove),
+            Field::WasteKey => Some(Aid::WasteKey),
             _ => None,
         }
     }

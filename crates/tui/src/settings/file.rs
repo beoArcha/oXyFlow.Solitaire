@@ -5,7 +5,7 @@ use super::{
     AuraColour, AuraMode, AuraSize, AuraStyle, CardBack, CardFaceTint, CardSizeSetting,
     CelebrationFamilies, ColorMode, ColorVision, ConsoleFace, DockSide, FullScreen, GameGroup,
     GlyphMode, InterfaceSize, LowVisionBackup, ProcessPriority, Settings, TableColour, TableFeel,
-    WindowSize,
+    WasteKey, WindowSize,
 };
 use crate::audio::AudioOptions;
 use crate::i18n::Locale;
@@ -37,6 +37,7 @@ pub(super) struct SettingsFile {
     winnable_only: Option<bool>,
     auto_finish: Option<bool>,
     quick_move: Option<bool>,
+    waste_key: Option<WasteKey>,
     aura: Option<AuraMode>,
     target_marks: Option<bool>,
     full_screen: Option<FullScreen>,
@@ -93,6 +94,7 @@ impl From<SettingsFile> for Settings {
             winnable_only: file.winnable_only.unwrap_or(defaults.winnable_only),
             auto_finish: file.auto_finish.unwrap_or(defaults.auto_finish),
             quick_move: file.quick_move.unwrap_or(defaults.quick_move),
+            waste_key: file.waste_key.unwrap_or(defaults.waste_key),
             aura: file.aura.unwrap_or(defaults.aura),
             target_marks: file.target_marks.unwrap_or(defaults.target_marks),
             full_screen: file.full_screen.unwrap_or(defaults.full_screen),

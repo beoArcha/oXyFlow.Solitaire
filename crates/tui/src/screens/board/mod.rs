@@ -43,7 +43,7 @@ use crate::action::Action;
 use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::clock::GameClock;
-use crate::settings::{Aid, CardSizeSetting, InterfaceSize};
+use crate::settings::{Aid, CardSizeSetting, InterfaceSize, WasteKey};
 use crate::solver::DealCheck;
 use crate::storage::GameId;
 
@@ -95,6 +95,7 @@ pub struct BoardScreen {
     interface_size: InterfaceSize,
     auto_finish: bool,
     quick_move: bool,
+    waste_key: WasteKey,
     forced: Option<Vec<Move>>,
     finishing: Option<Finishing>,
     declined: bool,
@@ -147,6 +148,7 @@ impl Default for BoardScreen {
             interface_size: InterfaceSize::M,
             auto_finish: true,
             quick_move: true,
+            waste_key: WasteKey::Automatic,
             forced: None,
             finishing: None,
             declined: false,
@@ -345,6 +347,7 @@ impl BoardScreen {
         self.interface_size = ctx.settings.interface_size;
         self.auto_finish = ctx.settings.auto_finish;
         self.quick_move = ctx.settings.quick_move;
+        self.waste_key = ctx.settings.waste_key;
     }
 
     /// Handles a key press mapped to `action`; the effect is for the application to apply.

@@ -1,7 +1,7 @@
 //! The board aids: visual hints, side panels, auto-finish and quick move. Settings and the quick
 //! options change the same values: a change works at once and is saved for all games.
 
-use super::{AuraMode, Settings};
+use super::{AuraMode, Settings, WasteKey};
 use crate::i18n::{t, tf};
 use crate::layout::InterfaceSize;
 
@@ -14,6 +14,7 @@ pub struct Aids {
     pub moves_panel: bool,
     pub auto_finish: bool,
     pub quick_move: bool,
+    pub waste_key: WasteKey,
 }
 
 /// One aid, as a row of the "Hints and help" group and of the quick options dialog.
@@ -25,17 +26,19 @@ pub enum Aid {
     MovesPanel,
     AutoFinish,
     QuickMove,
+    WasteKey,
 }
 
 impl Aid {
     /// Every aid, top to bottom.
-    pub const ALL: [Aid; 6] = [
+    pub const ALL: [Aid; 7] = [
         Aid::Aura,
         Aid::TargetMarks,
         Aid::GuidePanel,
         Aid::MovesPanel,
         Aid::AutoFinish,
         Aid::QuickMove,
+        Aid::WasteKey,
     ];
 
     /// Localization key of the row label.
@@ -47,6 +50,7 @@ impl Aid {
             Aid::MovesPanel => "settings.row.moves_panel",
             Aid::AutoFinish => "settings.row.auto_finish",
             Aid::QuickMove => "settings.row.quick_move",
+            Aid::WasteKey => "settings.row.waste_key",
         }
     }
 
@@ -59,6 +63,7 @@ impl Aid {
             Aid::MovesPanel => "settings.desc.moves_panel",
             Aid::AutoFinish => "settings.desc.auto_finish",
             Aid::QuickMove => "settings.desc.quick_move",
+            Aid::WasteKey => "settings.desc.waste_key",
         }
     }
 
@@ -76,6 +81,7 @@ impl Aid {
             Aid::MovesPanel => aids.moves_panel,
             Aid::AutoFinish => aids.auto_finish,
             Aid::QuickMove => aids.quick_move,
+            Aid::WasteKey => !matches!(aids.waste_key, WasteKey::Off),
         }
     }
 
@@ -84,6 +90,7 @@ impl Aid {
         let key = match (self, self.is_on(aids)) {
             (Aid::Aura, true) => "settings.aura.full",
             (Aid::Aura, false) => "settings.aura.focus_only",
+            (Aid::WasteKey, _) => aids.waste_key.label_key(),
             (_, true) => "settings.value.on",
             (_, false) => "settings.value.off",
         };
@@ -119,8 +126,8 @@ impl Aid {
         value
     }
 
-    /// The aids after this one was switched; the others stay as they were.
-    pub fn toggled(self, aids: &Aids) -> Aids {
+    /// The aids after this one was stepped (`forward` or backward); the others stay as they were.
+    pub fn stepped(self, aids: &Aids, forward: bool) -> Aids {
         let mut next = *aids;
         match self {
             Aid::Aura => {
@@ -134,8 +141,14 @@ impl Aid {
             Aid::MovesPanel => next.moves_panel = !aids.moves_panel,
             Aid::AutoFinish => next.auto_finish = !aids.auto_finish,
             Aid::QuickMove => next.quick_move = !aids.quick_move,
+            Aid::WasteKey => next.waste_key = aids.waste_key.stepped(forward),
         }
         next
+    }
+
+    /// The aids after this one was switched one step forward; the others stay as they were.
+    pub fn toggled(self, aids: &Aids) -> Aids {
+        self.stepped(aids, true)
     }
 }
 
@@ -149,6 +162,7 @@ impl Settings {
             moves_panel: self.moves_panel,
             auto_finish: self.auto_finish,
             quick_move: self.quick_move,
+            waste_key: self.waste_key,
         }
     }
 
@@ -161,6 +175,7 @@ impl Settings {
             moves_panel: aids.moves_panel,
             auto_finish: aids.auto_finish,
             quick_move: aids.quick_move,
+            waste_key: aids.waste_key,
             ..self.clone()
         }
     }
@@ -179,6 +194,7 @@ mod tests {
             moves_panel: false,
             auto_finish: false,
             quick_move: false,
+            waste_key: WasteKey::SemiAutomatic,
         };
         let settings = Settings::default().with_aids(aids);
         assert_eq!(settings.aids(), aids);
@@ -191,8 +207,11 @@ mod tests {
         for aid in Aid::ALL {
             let once = aid.toggled(&base);
             assert_ne!(once, base, "{aid:?}");
-            assert_eq!(aid.is_on(&once), !aid.is_on(&base), "{aid:?}");
-            assert_eq!(aid.toggled(&once), base, "{aid:?}");
+            assert_eq!(aid.stepped(&once, false), base, "{aid:?}");
+            if aid != Aid::WasteKey {
+                assert_eq!(aid.is_on(&once), !aid.is_on(&base), "{aid:?}");
+                assert_eq!(aid.toggled(&once), base, "{aid:?}");
+            }
         }
     }
 }

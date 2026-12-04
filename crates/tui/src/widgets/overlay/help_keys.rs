@@ -5,12 +5,13 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
 use super::dialog;
-use super::help::{Columns, Section, VIEW_ROWS, geometry_for, parts, view_rows_for};
+use super::help::{Columns, Section, VIEW_ROWS, geometry_for_mode, parts, view_rows_for};
 use super::nav;
 use crate::action::Action;
 use crate::layout::InterfaceSize;
 use crate::mouse;
 use crate::screens::Effect;
+use crate::settings::WasteKey;
 use crate::widgets::scrollbar::{self, Metrics};
 
 const WHEEL_LINES: i32 = 3;
@@ -24,6 +25,7 @@ pub struct HelpKeys {
     pub scroll: u16,
     drag: Option<u16>,
     view: u16,
+    pub waste_key: WasteKey,
 }
 
 impl Default for HelpKeys {
@@ -32,6 +34,7 @@ impl Default for HelpKeys {
             scroll: 0,
             drag: None,
             view: VIEW_ROWS as u16,
+            waste_key: WasteKey::Automatic,
         }
     }
 }
@@ -42,15 +45,24 @@ fn height(sections: &[Section]) -> usize {
 }
 
 impl HelpKeys {
+    /// Sets the effective waste-key mode shown in the Keys list.
+    pub const fn with_waste_key(mut self, waste_key: WasteKey) -> Self {
+        self.waste_key = waste_key;
+        self
+    }
+
     /// The lines of the taller column, the scroll bar's total.
-    fn total() -> usize {
-        let columns = Columns::new();
+    fn total(&self) -> usize {
+        let columns = Columns::new_with(
+            InterfaceSize::default().scale().help.key_padding,
+            self.waste_key,
+        );
         height(&columns.left).max(height(&columns.right))
     }
 
     /// The largest scroll: the taller column ends on the last text row.
     pub fn max_scroll(&self) -> u16 {
-        u16::try_from(Self::total().saturating_sub(usize::from(self.view))).unwrap_or(u16::MAX)
+        u16::try_from(self.total().saturating_sub(usize::from(self.view))).unwrap_or(u16::MAX)
     }
 
     /// Takes the number of text rows the box shows at the current size.
@@ -75,7 +87,7 @@ impl HelpKeys {
 
     pub(super) fn metrics(&self) -> Metrics {
         Metrics {
-            total: Self::total(),
+            total: self.total(),
             view: usize::from(self.view),
             offset: usize::from(self.scroll),
         }
@@ -113,7 +125,7 @@ pub fn handle_mouse_for(
     event: &MouseEvent,
     size: InterfaceSize,
 ) -> Option<Effect> {
-    let geometry = geometry_for(area, size);
+    let geometry = geometry_for_mode(area, size, state.waste_key);
     let (_, text, _, _) = parts(geometry.body);
     state.set_view(text.height);
     match mouse::wheel_action(event) {

@@ -29,6 +29,7 @@ deal_scorpion = "Au Scorpion et à Guêpe : distribue les trois cartes de la pio
 run = "Prends plus ou moins de cartes d'une colonne."
 quick_move = "Envoie les cartes sous le curseur vers la meilleure cible."
 waste_quick_move = "Envoie la carte du dessus de la défausse vers sa meilleure cible, de n'importe où, sans déplacer le curseur."
+waste_to_here = "Envoie la carte du dessus de la défausse sur la pile sous le curseur."
 undo = "Annule le dernier coup."
 hint = "Met en surbrillance un coup possible."
 mouse = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible ; clique sur la pioche pour tirer."

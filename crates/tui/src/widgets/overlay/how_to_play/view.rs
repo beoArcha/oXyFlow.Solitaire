@@ -14,6 +14,7 @@ use super::state::{HowToPlay, Rules};
 use crate::i18n::t;
 use crate::layout::{HowToPlayScale, InterfaceSize, Scale};
 use crate::screens::ViewCtx;
+use crate::settings::WasteKey;
 use crate::theme::Token;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay::dialog::{self, Geometry};
@@ -58,6 +59,11 @@ pub fn geometry(area: Rect) -> Geometry {
 /// switching tabs does not move the window.
 pub fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
     help::geometry_for(area, size)
+}
+
+/// The box of the window for `waste_key`, centered in `area` at `size`.
+pub fn geometry_for_mode(area: Rect, size: InterfaceSize, waste_key: WasteKey) -> Geometry {
+    help::geometry_for_mode(area, size, waste_key)
 }
 
 /// Text rows the box shows at `area` and `size`: the box less the rows of the tabs and the footer.
@@ -171,7 +177,12 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &HowToPlay, ctx: &ViewCtx<'_>)
     let parts = parts(geometry.body);
     draw_top_tabs(frame, parts.top_tabs, HelpTab::Rules, false, ctx);
     draw_tabs(frame, parts.game_tabs, state, &scale.how_to_play, ctx);
-    let rows = content::rows_for_options(state.rules, state.options, scale.how_to_play.text_width);
+    let rows = content::rows_for_mode(
+        state.rules,
+        state.options,
+        state.waste_key,
+        scale.how_to_play.text_width,
+    );
     let first = usize::from(state.scroll);
     let lines: Vec<Line> = rows
         .iter()

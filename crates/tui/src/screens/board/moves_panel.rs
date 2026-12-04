@@ -5,7 +5,7 @@
 use oxysol_core::{PileRef, PileSnapshot, Session, Variant};
 
 use super::BoardScreen;
-use super::choices::{quick, waste_quick};
+use super::choices::quick;
 use super::cursor::{Cursor, cycle_edge, end_pile};
 use super::status;
 use crate::action::Action;
@@ -16,7 +16,7 @@ use crate::input::primary_key;
 use crate::layout::Class;
 use crate::screens::focus::step;
 use crate::screens::{Effect, ViewCtx};
-use crate::settings::Aid;
+use crate::settings::{Aid, WasteKey};
 use crate::widgets::moves::MoveEntry;
 use crate::widgets::overlay::MovesWindow;
 
@@ -59,6 +59,8 @@ const fn reason_key(name: Reason) -> &'static str {
         Reason::NoRedo => "board.moves.reason.no_redo",
         Reason::UndoOff => "board.moves.reason.undo_off",
         Reason::QuickOff => "board.moves.reason.quick_off",
+        Reason::NoWasteCard => "board.moves.reason.no_waste_card",
+        Reason::TargetRejects => "board.moves.reason.target_rejects",
         Reason::NoFinish => "board.moves.reason.no_finish",
     }
 }
@@ -79,6 +81,8 @@ enum Reason {
     NoRedo,
     UndoOff,
     QuickOff,
+    NoWasteCard,
+    TargetRejects,
     NoFinish,
 }
 
@@ -125,7 +129,10 @@ impl BoardScreen {
         let piles = self.piles();
         BOARD_ACTIONS
             .into_iter()
-            .filter(|action| !needs_missing_pile(*action, &piles))
+            .filter(|action| {
+                !needs_missing_pile(*action, &piles)
+                    && (*action != Action::WasteQuickMove || self.waste_key != WasteKey::Off)
+            })
             .map(|action| {
                 let active = guidance.usable.contains(&action);
                 let label = self.entry_label(session, action);
@@ -151,12 +158,13 @@ impl BoardScreen {
                 "board.moves.label.foundation"
             }
             Action::QuickMove => "board.moves.label.quick",
-            Action::WasteQuickMove
-                if self.quick_move && self.waste_quick_to_foundation(session) =>
-            {
-                "board.moves.label.waste_foundation"
-            }
-            Action::WasteQuickMove => "board.moves.label.waste_quick",
+            Action::WasteQuickMove => match self.waste_key.display() {
+                Some(display) if self.quick_move && self.waste_quick_to_foundation(session) => {
+                    display.moves_foundation_key
+                }
+                Some(display) => display.moves_key,
+                None => "board.moves.label.waste_quick",
+            },
             Action::Back => "board.moves.label.put_back",
             Action::Hint => "board.moves.label.hint",
             Action::Undo => "board.moves.label.undo",
@@ -179,9 +187,8 @@ impl BoardScreen {
     }
 
     fn waste_quick_to_foundation(&self, session: &Session) -> bool {
-        self.pick.is_none()
-            && waste_quick(&session.game().legal_moves())
-                .is_some_and(|choice| matches!(choice.target, Some(PileRef::Foundation(_))))
+        self.waste_move(&session.game().legal_moves())
+            .is_some_and(|choice| matches!(choice.target, Some(PileRef::Foundation(_))))
     }
 
     fn reason_of(&self, session: &Session, action: Action) -> Reason {
@@ -197,7 +204,16 @@ impl BoardScreen {
             Action::QuickMove => Reason::NoQuick,
             Action::WasteQuickMove if !self.quick_move => Reason::QuickOff,
             Action::WasteQuickMove if carrying => Reason::Carrying,
-            Action::WasteQuickMove if pile_len(session, PileRef::Waste) == 0 => Reason::Blocked,
+            Action::WasteQuickMove if pile_len(session, PileRef::Waste) == 0 => {
+                if self.waste_key == WasteKey::SemiAutomatic {
+                    Reason::NoWasteCard
+                } else {
+                    Reason::Blocked
+                }
+            }
+            Action::WasteQuickMove if self.waste_key == WasteKey::SemiAutomatic => {
+                Reason::TargetRejects
+            }
             Action::WasteQuickMove => Reason::NoQuick,
             Action::Back => Reason::NotCarrying,
             Action::Hint if carrying => Reason::Carrying,

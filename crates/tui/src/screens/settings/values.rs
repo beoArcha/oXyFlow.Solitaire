@@ -176,7 +176,8 @@ fn value_text_with(
         | Field::GuidePanel
         | Field::MovesPanel
         | Field::AutoFinish
-        | Field::QuickMove => aid_text(field, settings),
+        | Field::QuickMove
+        | Field::WasteKey => aid_text(field, settings),
         Field::KlondikePasses
         | Field::KlondikeEmptyColumn
         | Field::SpiderDeal

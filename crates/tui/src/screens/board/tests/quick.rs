@@ -160,7 +160,7 @@ fn every_row_switches_by_keyboard_and_saves_to_settings_and_storage() {
             Some(aid.toggled(&defaults())),
             "{aid:?} saved"
         );
-        h.press(KeyCode::Right);
+        h.press(KeyCode::Left);
         assert_eq!(h.app.settings().aids(), defaults(), "{aid:?} switches back");
     }
 }

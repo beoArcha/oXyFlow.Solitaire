@@ -3,6 +3,7 @@
 use oxysol_core::{GameOptions, Variant};
 
 use super::content;
+use crate::settings::WasteKey;
 use crate::widgets::scrollbar::Metrics;
 
 /// A game's rules page paired with the rule options in force for it.
@@ -10,12 +11,23 @@ use crate::widgets::scrollbar::Metrics;
 pub struct RulesContext {
     pub rules: Rules,
     pub options: GameOptions,
+    pub waste_key: WasteKey,
 }
 
 impl RulesContext {
     /// Pairs `rules` with `options`.
     pub const fn new(rules: Rules, options: GameOptions) -> Self {
-        Self { rules, options }
+        Self {
+            rules,
+            options,
+            waste_key: WasteKey::Automatic,
+        }
+    }
+
+    /// Sets the effective waste-key mode shown in the controls list.
+    pub const fn with_waste_key(mut self, waste_key: WasteKey) -> Self {
+        self.waste_key = waste_key;
+        self
     }
 
     /// The page and `options` of `variant`.
@@ -97,6 +109,7 @@ impl Rules {
 pub struct HowToPlay {
     pub rules: Rules,
     pub options: GameOptions,
+    pub waste_key: WasteKey,
     pub scroll: u16,
     pub from_help: bool,
     pub(super) drag: Option<u16>,
@@ -115,6 +128,7 @@ impl HowToPlay {
         Self {
             rules,
             options,
+            waste_key: WasteKey::Automatic,
             scroll: 0,
             from_help: false,
             drag: None,
@@ -123,9 +137,15 @@ impl HowToPlay {
         }
     }
 
+    /// Sets the effective waste-key mode shown in the controls list.
+    pub const fn with_waste_key(mut self, waste_key: WasteKey) -> Self {
+        self.waste_key = waste_key;
+        self
+    }
+
     /// The window's active game and rule options.
     pub const fn context(self) -> RulesContext {
-        RulesContext::new(self.rules, self.options)
+        RulesContext::new(self.rules, self.options).with_waste_key(self.waste_key)
     }
 
     /// The same window, reached from the Help window through its tabs.
@@ -179,7 +199,8 @@ impl HowToPlay {
         let view = self.view;
         let text_width = self.text_width;
         let options = self.options;
-        *self = Self::with_options(rules, options);
+        let waste_key = self.waste_key;
+        *self = Self::with_options(rules, options).with_waste_key(waste_key);
         self.from_help = from_help;
         self.view = view;
         self.text_width = text_width;
@@ -187,7 +208,13 @@ impl HowToPlay {
 
     /// The largest value of `scroll` for the current game: the last line sits on the last row.
     pub fn max_scroll(&self) -> u16 {
-        let lines = content::rows_for_options(self.rules, self.options, self.text_width).len();
+        let lines = content::rows_for_mode(
+            self.rules,
+            self.options,
+            self.waste_key,
+            self.text_width,
+        )
+        .len();
         u16::try_from(lines.saturating_sub(usize::from(self.view))).unwrap_or(u16::MAX)
     }
 
@@ -212,7 +239,8 @@ impl HowToPlay {
     /// The scroll bar's view of the text wrapped to `text_width` columns.
     pub fn metrics_for(&self, view: u16, text_width: usize) -> Metrics {
         Metrics {
-            total: content::rows_for_options(self.rules, self.options, text_width).len(),
+            total: content::rows_for_mode(self.rules, self.options, self.waste_key, text_width)
+                .len(),
             view: usize::from(view),
             offset: usize::from(self.scroll),
         }

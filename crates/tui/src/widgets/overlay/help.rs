@@ -17,6 +17,7 @@ use crate::i18n::{t, tf};
 use crate::input::{KEY_TABLE, KeySpec, primary_key};
 use crate::layout::{HelpScale, InterfaceSize, Scale};
 use crate::screens::ViewCtx;
+use crate::settings::WasteKey;
 use crate::theme::Token;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::scrollbar;
@@ -110,6 +111,11 @@ fn terminal_zoom(group: HelpGroup) -> Option<Row> {
 
 /// Every topic: the key table grouped by [`HelpGroup`], then the game menu keys and the mouse gestures.
 pub fn sections() -> Vec<Section> {
+    sections_for(WasteKey::Automatic)
+}
+
+/// Every topic for the effective `waste_key` mode.
+pub fn sections_for(waste_key: WasteKey) -> Vec<Section> {
     let mut sections: Vec<Section> = HelpGroup::ALL
         .into_iter()
         .map(|group| Section {
@@ -117,14 +123,21 @@ pub fn sections() -> Vec<Section> {
             rows: KEY_TABLE
                 .iter()
                 .filter(|binding| binding.group == group)
-                .map(|binding| Row {
-                    keys: binding
-                        .keys
-                        .iter()
-                        .map(KeySpec::display)
-                        .collect::<Vec<_>>()
-                        .join(" / "),
-                    text: t(binding.action.label_key()).into_owned(),
+                .filter_map(|binding| {
+                    let label_key = if binding.action == Action::WasteQuickMove {
+                        waste_key.display()?.help_key
+                    } else {
+                        binding.action.label_key()
+                    };
+                    Some(Row {
+                        keys: binding
+                            .keys
+                            .iter()
+                            .map(KeySpec::display)
+                            .collect::<Vec<_>>()
+                            .join(" / "),
+                        text: t(label_key).into_owned(),
+                    })
                 })
                 .chain(terminal_zoom(group))
                 .collect(),
@@ -153,12 +166,8 @@ pub(super) struct Columns {
 }
 
 impl Columns {
-    pub(super) fn new() -> Self {
-        Self::new_for(InterfaceSize::default().scale().help.key_padding)
-    }
-
-    pub(super) fn new_for(key_padding: usize) -> Self {
-        let mut sections = sections();
+    pub(super) fn new_with(key_padding: usize, waste_key: WasteKey) -> Self {
+        let mut sections = sections_for(waste_key);
         let mut right = sections.split_off(LEFT_TOPICS.min(sections.len()));
         if let Some(win) = right.pop() {
             sections.push(win);
@@ -226,12 +235,19 @@ fn width_for_scale(columns: &Columns, scale: &HelpScale) -> u16 {
 
 /// The resolved scale step for the help window inside `area` (falls back if narrower than `area`).
 pub(super) fn scale_in(area: Rect, size: InterfaceSize) -> &'static Scale {
+    scale_in_mode(area, size, WasteKey::Automatic)
+}
+
+pub(super) fn scale_in_mode(area: Rect, size: InterfaceSize, waste_key: WasteKey) -> &'static Scale {
     size.fit(|scale| {
         if scale.help.min_width > area.width {
             return false;
         }
         scale.size <= InterfaceSize::M
-            || width_for_scale(&Columns::new_for(scale.help.key_padding), &scale.help) <= area.width
+            || width_for_scale(
+                &Columns::new_with(scale.help.key_padding, waste_key),
+                &scale.help,
+            ) <= area.width
     })
     .scale()
 }
@@ -244,8 +260,17 @@ pub(super) fn geometry(area: Rect) -> Geometry {
 
 /// The box of the help window, centered in `area` at `size`.
 pub(super) fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
-    let scale = scale_in(area, size);
-    let columns = Columns::new_for(scale.help.key_padding);
+    geometry_for_mode(area, size, WasteKey::Automatic)
+}
+
+/// The box of the help window, centered in `area` at `size` for `waste_key`.
+pub(super) fn geometry_for_mode(
+    area: Rect,
+    size: InterfaceSize,
+    waste_key: WasteKey,
+) -> Geometry {
+    let scale = scale_in_mode(area, size, waste_key);
+    let columns = Columns::new_with(scale.help.key_padding, waste_key);
     let width = width_for_scale(&columns, &scale.help);
     dialog::boxed_for(
         area,
@@ -258,10 +283,10 @@ pub(super) fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
 
 /// Draws the help window over `area` and returns its footer buttons.
 pub fn draw(frame: &mut Frame, area: Rect, state: &HelpKeys, ctx: &ViewCtx<'_>) -> FooterMap {
-    let scale = scale_in(area, ctx.settings.interface_size);
-    let geometry = geometry_for(area, ctx.settings.interface_size);
+    let scale = scale_in_mode(area, ctx.settings.interface_size, state.waste_key);
+    let geometry = geometry_for_mode(area, ctx.settings.interface_size, state.waste_key);
     dialog::draw_box(frame, &geometry, &t("common.dialog.help_title"), ctx);
-    let columns = Columns::new_for(scale.help.key_padding);
+    let columns = Columns::new_with(scale.help.key_padding, state.waste_key);
     let (top_tab_row, text, rule, footer) = parts(geometry.body);
     draw_top_tabs(frame, top_tab_row, HelpTab::Keys, true, ctx);
     let body = Rect {
