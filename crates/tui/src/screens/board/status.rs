@@ -77,13 +77,14 @@ pub(super) enum Tone {
     Error,
 }
 
-const REFUSALS: [&str; 11] = [
+const REFUSALS: [&str; 12] = [
     NO_TARGETS,
     NOTHING_TO_UNDO,
     NOTHING_TO_REDO,
     NO_HINT,
     UNDO_OFF,
     QUICK_OFF,
+    NOT_POSSIBLE,
     WASTE_QUICK_OFF,
     NO_WASTE_CARD,
     WASTE_TARGET_REJECTS,

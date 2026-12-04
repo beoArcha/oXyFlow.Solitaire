@@ -296,6 +296,7 @@ fn automatic_gives_the_same_move_as_before_and_carrying_refuses_in_every_mode() 
     assert_eq!(moves_made(&h_carry), before);
     assert!(board(&h_carry).carrying());
     assert_eq!(status(&h_carry), Some(status::NOT_POSSIBLE));
+    assert_eq!(status::tone_of(status::NOT_POSSIBLE), status::Tone::Error);
     assert_eq!(cues(&h_carry).last(), Some(&SoundCue::Illegal));
 }
 
