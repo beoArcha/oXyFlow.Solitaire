@@ -217,6 +217,7 @@ no_device = "Áudio indisponível: nenhum dispositivo de som foi encontrado."
 remote = "Áudio indisponível: esta é uma sessão remota."
 not_built = "Áudio não incluído nesta versão."
 style_failed = "Áudio indisponível: o timbre selecionado não pôde ser carregado."
+off = "O som está desligado: ligue-o para ouvir."
 
 [footer]
 change = "Mudar"
@@ -224,6 +225,7 @@ arrows = "{arrows} Mudar"
 tabs = "{prev} / {next}: aba"
 
 toggle = "Ligado/Desligado"
+listen = "Ouvir"
 editing = "Enter: aplicar  Esc: cancelar"
 
 [graphics]

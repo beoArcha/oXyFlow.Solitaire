@@ -1,10 +1,14 @@
 //! Pure, real-time-safe audio mixing engine: no device, no clock, no allocations in `apply` or
 //! `fill`.
 
+mod audition;
+mod command;
 mod control;
 mod playlist;
 mod render;
 
+#[cfg(test)]
+mod audition_tests;
 #[cfg(test)]
 mod edge_tests;
 #[cfg(test)]
@@ -18,7 +22,10 @@ use std::sync::Arc;
 
 use oxysol_music::{Kit, Synth, Timbre};
 
-use crate::library::{Library, Mix, SoundKey, SoundKind, Tag};
+use crate::library::{Library, Mix, Tag};
+use audition::AuditionVoice;
+pub use audition::{Audition, Clip, MAX_CLIPS};
+pub use command::Command;
 use playlist::Playlist;
 pub use playlist::PlaylistState;
 use render::{EffectVoice, GainRamp};
@@ -31,20 +38,8 @@ const WIN_FADE_OUT_SECONDS: f32 = 0.05;
 const WIN_FADE_IN_SECONDS: f32 = 0.10;
 const GAIN_RAMP_SECONDS: f32 = 0.01;
 
-/// Copy-only control command processed by [`Engine::apply`].
-#[derive(Debug, Clone, Copy, PartialEq)]
-#[allow(
-    clippy::large_enum_variant,
-    reason = "Command must stay Copy for allocation-free real-time delivery; boxing Mix would allocate"
-)]
-pub enum Command {
-    Configure(Mix),
-    Scene(Option<Tag>),
-    Play(SoundKey),
-    Stop(Tag),
-}
-
-/// Real-time audio engine: one synth for music, one for wins and eight for effects.
+/// Real-time audio engine: one synth for music, one for wins, one for auditions and
+/// eight for effects.
 pub struct Engine {
     library: Arc<Library>,
     mix: Mix,
@@ -62,6 +57,7 @@ pub struct Engine {
     win: Synth,
     win_entry: Option<usize>,
     win_gain: GainRamp,
+    audition: AuditionVoice,
     effects: [EffectVoice; EFFECT_VOICES],
     next_steal: usize,
     scratch: [f32; INTERNAL_BLOCK],
@@ -98,9 +94,10 @@ impl Engine {
             fade_out_step: 1.0 / (WIN_FADE_OUT_SECONDS * sr).max(1.0),
             fade_in_step: 1.0 / (WIN_FADE_IN_SECONDS * sr).max(1.0),
             music: Synth::new(sample_rate, initial_kit.clone()),
-            win: Synth::new(sample_rate, initial_kit),
+            win: Synth::new(sample_rate, initial_kit.clone()),
             win_entry: None,
             win_gain: GainRamp::new(0.0),
+            audition: AuditionVoice::new(sample_rate, initial_kit),
             effects,
             next_steal: 0,
             scratch: [0.0; INTERNAL_BLOCK],
@@ -118,7 +115,7 @@ impl Engine {
     }
 
     /// True when nothing can be heard now or later without a new command. A voice at gain zero
-    /// counts as idle; music that a win holds back or fades out does not.
+    /// counts as idle; an audition, and music that it or a win holds back or fades out, does not.
     pub fn is_silent(&self) -> bool {
         if self.master_gain.is_settled_zero() {
             return true;
@@ -131,7 +128,7 @@ impl Engine {
             .effects
             .iter()
             .any(|voice| !voice.synth.is_finished() && !voice.gain.is_settled_zero());
-        !music_active && !win_active && !effects_active
+        !music_active && !win_active && !effects_active && !self.audition.is_active()
     }
 
     pub fn apply(&mut self, command: Command) {
@@ -140,6 +137,8 @@ impl Engine {
             Command::Scene(scene) => self.set_scene(scene),
             Command::Play(key) => self.play(key),
             Command::Stop(tag) => self.stop_tag(tag),
+            Command::Audition(audition) => self.start_audition(audition),
+            Command::EndAudition => self.audition.end(),
         }
     }
 
@@ -179,6 +178,7 @@ impl Engine {
             self.apply_style(style_idx);
         }
         self.prune_disabled_voices();
+        self.follow_audition_level();
         self.playlist.rebuild(&self.library, &self.mix, self.scene);
         let now_allowed = self.playlist.len() > 0;
         if !now_allowed {
@@ -213,54 +213,6 @@ impl Engine {
         }
     }
 
-    fn play(&mut self, key: SoundKey) {
-        let Some(style_idx) = self.mix.style() else {
-            return;
-        };
-        let Some(kind) = self.library.sound_kind(key) else {
-            return;
-        };
-        match kind {
-            SoundKind::Music => {}
-            SoundKind::Win => self.play_win(key),
-            SoundKind::Effect => self.play_effect(key, style_idx),
-        }
-    }
-
-    fn play_win(&mut self, key: SoundKey) {
-        let Some(entry) = self.library.shared_entry(key) else {
-            return;
-        };
-        if !self.mix.is_on(entry) {
-            return;
-        }
-        let Some(seq) = self.library.entry_sequence(entry) else {
-            return;
-        };
-        if self.win.start(seq).is_ok() {
-            self.win_entry = Some(entry);
-            self.win_gain.snap(self.mix.gain(entry));
-        }
-    }
-
-    fn play_effect(&mut self, key: SoundKey, style_idx: usize) {
-        let Some(entry) = self.library.effect_entry(key, style_idx) else {
-            return;
-        };
-        if !self.mix.is_on(entry) {
-            return;
-        }
-        let Some(seq) = self.library.entry_sequence(entry) else {
-            return;
-        };
-        let slot = self.next_effect_slot();
-        let voice = &mut self.effects[slot];
-        if voice.synth.start(seq).is_ok() {
-            voice.entry = Some(entry);
-            voice.gain.snap(self.mix.gain(entry));
-        }
-    }
-
     fn stop_music(&mut self) {
         self.music.stop();
         self.current_music = None;
@@ -287,6 +239,9 @@ impl Engine {
             return;
         }
         self.current_music = Some(entry);
+        if self.audition.is_active() {
+            self.music_fade = 0.0;
+        }
         if was_finished {
             self.music_gain.snap(target_gain);
         } else {

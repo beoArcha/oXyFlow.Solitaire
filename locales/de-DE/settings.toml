@@ -217,6 +217,7 @@ no_device = "Ton nicht verfügbar: Kein funktionierendes Audiogerät gefunden."
 remote = "Ton nicht verfügbar: Dies ist eine Remote-Sitzung."
 not_built = "Ton ist in dieser Version nicht enthalten."
 style_failed = "Ton nicht verfügbar: Die gewählte Klangfarbe kann nicht geladen werden."
+off = "Der Ton ist aus: zum Anhören einschalten."
 
 [footer]
 change = "Ändern"
@@ -224,6 +225,7 @@ arrows = "{arrows} Ändern"
 tabs = "{prev} / {next}: Reiter"
 
 toggle = "Ein/Aus"
+listen = "Anhören"
 editing = "Eingabe: anwenden  Esc: abbrechen"
 
 [graphics]

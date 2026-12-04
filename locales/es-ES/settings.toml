@@ -217,6 +217,7 @@ no_device = "Sonido no disponible: no se encontró ningún dispositivo de audio.
 remote = "Sonido no disponible: esta es una sesión remota."
 not_built = "El sonido no está incluido en esta versión."
 style_failed = "Sonido no disponible: no se pudo cargar el timbre seleccionado."
+off = "El sonido está desactivado: actívalo para escuchar."
 
 [footer]
 change = "Cambiar"
@@ -224,6 +225,7 @@ arrows = "{arrows} Cambiar"
 tabs = "{prev} / {next}: pestaña"
 
 toggle = "Sí/No"
+listen = "Escuchar"
 editing = "Intro: aplicar  Esc: cancelar"
 
 [graphics]

@@ -217,6 +217,7 @@ no_device = "Son indisponible : aucun périphérique audio fonctionnel trouvé."
 remote = "Son indisponible : session distante."
 not_built = "Le son n'est pas inclus dans cette version."
 style_failed = "Son indisponible : impossible de charger le timbre sélectionné."
+off = "Le son est coupé : activez-le pour écouter."
 
 [footer]
 change = "Modifier"
@@ -224,6 +225,7 @@ arrows = "{arrows} Modifier"
 tabs = "{prev} / {next} : onglet"
 
 toggle = "Oui/Non"
+listen = "Écouter"
 editing = "Entrée : appliquer  Échap : annuler"
 
 [graphics]

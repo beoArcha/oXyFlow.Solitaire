@@ -217,6 +217,7 @@ no_device = "Sound is unavailable: no working audio device was found."
 remote = "Sound is unavailable: this is a remote session."
 not_built = "Sound is not included in this build."
 style_failed = "Sound is unavailable: the selected timbre cannot be loaded."
+off = "Sound is off: switch it on to listen."
 
 [footer]
 change = "Change"
@@ -224,6 +225,7 @@ arrows = "{arrows} Change"
 tabs = "{prev} / {next}: tab"
 
 toggle = "On/Off"
+listen = "Listen"
 editing = "Enter: apply  Esc: cancel"
 
 [graphics]

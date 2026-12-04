@@ -47,6 +47,7 @@ impl App {
             Effect::CardSize(size) => self.set_card_size(size),
             Effect::Board(action) => self.run_board_action(action),
             Effect::HowToPlay => self.open_how_to_play(),
+            Effect::Listen => self.toggle_sample(),
             Effect::CopySeed(seed) => self.copy_seed(seed),
             Effect::CheckWinnable(targets) => self.start_stats_check(targets),
             Effect::ClearHistory => self.clear_history(),
