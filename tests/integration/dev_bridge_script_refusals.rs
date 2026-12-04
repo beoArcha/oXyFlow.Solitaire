@@ -155,3 +155,59 @@ fn the_stdin_bridge_refuses_a_name_and_the_script_arguments_are_checked() -> Res
     );
     Ok(())
 }
+
+#[test]
+fn a_snapshot_before_start_does_not_take_a_frame_number() -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let scenario = write_scenario(
+        dir.path(),
+        "early.jsonl",
+        &[
+            r#"{"cmd":"snapshot","name":"early"}"#,
+            r#"{"cmd":"start","game":"menu"}"#,
+            r#"{"cmd":"snapshot","name":"menu"}"#,
+            r#"{"cmd":"quit"}"#,
+        ],
+    )?;
+    let out = dir.path().join("out");
+    let output = run_script(&scenario, &out, &[])?;
+    assert_eq!(output.status.code(), Some(1));
+    let manifest = read_json(&out.join("manifest.json"))?;
+    assert_eq!(manifest["errors"][0]["line"], 1);
+    assert!(
+        manifest["errors"][0]["message"]
+            .as_str()
+            .is_some_and(|text| text.contains("no session started"))
+    );
+    assert_eq!(frame_files(&out)?, ["0001-menu.png", "0001-menu.svg"]);
+    Ok(())
+}
+
+#[test]
+fn an_error_names_the_command_unless_the_name_is_unknown_or_missing() -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let scenario = write_scenario(
+        dir.path(),
+        "names.jsonl",
+        &[
+            "{bad json",
+            r#"{"cmd":"start","game":"menu"}"#,
+            r#"{"cmd":"key"}"#,
+            r#"{"cmd":"nope"}"#,
+        ],
+    )?;
+    let out = dir.path().join("out");
+    assert_eq!(run_script(&scenario, &out, &[])?.status.code(), Some(1));
+    let manifest = read_json(&out.join("manifest.json"))?;
+    let errors = manifest["errors"]
+        .as_array()
+        .ok_or("errors is not a list")?;
+    assert_eq!(errors.len(), 3);
+    assert_eq!(errors[0]["line"], 1);
+    assert_eq!(errors[0]["cmd"], Value::Null);
+    assert_eq!(errors[1]["line"], 3);
+    assert_eq!(errors[1]["cmd"], "key");
+    assert_eq!(errors[2]["line"], 4);
+    assert_eq!(errors[2]["cmd"], Value::Null);
+    Ok(())
+}

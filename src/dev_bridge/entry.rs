@@ -8,7 +8,7 @@ use std::process::ExitCode;
 use crate::cli::Cli;
 
 use super::script;
-use super::{BridgeError, run};
+use super::{describe, run};
 
 /// Runs the mode the arguments choose and returns the process exit code.
 pub fn run_cli(args: &Cli) -> ExitCode {
@@ -22,7 +22,7 @@ fn run_stdin(args: &Cli) -> ExitCode {
     match run(args.seed, args.dev_log.as_deref()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            write_stderr(&message_of(&error));
+            write_stderr(&describe(&error));
             ExitCode::FAILURE
         }
     }
@@ -41,18 +41,9 @@ fn run_script(args: &Cli, scenario: &Path, out: &Path) -> ExitCode {
             ExitCode::FAILURE
         }
         Err(error) => {
-            write_stderr(&message_of(&error));
+            write_stderr(&describe(&error));
             ExitCode::FAILURE
         }
-    }
-}
-
-fn message_of(error: &BridgeError) -> String {
-    use std::error::Error as _;
-
-    match error.source() {
-        Some(source) => format!("{error}: {source}"),
-        None => error.to_string(),
     }
 }
 

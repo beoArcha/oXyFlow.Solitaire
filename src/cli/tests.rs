@@ -263,3 +263,15 @@ fn test_unknown_argument() {
     let err = parse(to_args(&["--unknown"])).unwrap_err();
     assert_eq!(err, CliError::UnknownArgument("--unknown".to_string()));
 }
+
+#[test]
+#[cfg(not(feature = "dev-bridge"))]
+fn script_flags_are_unknown_arguments_without_the_feature() {
+    for flag in ["--dev-script", "--dev-out", "--dev-viewport"] {
+        assert_eq!(
+            parse(to_args(&[flag])).unwrap_err(),
+            CliError::UnknownArgument(flag.to_owned()),
+            "{flag}"
+        );
+    }
+}

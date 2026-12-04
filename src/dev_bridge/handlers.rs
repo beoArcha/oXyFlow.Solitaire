@@ -119,8 +119,8 @@ impl BridgeSession {
         args: SnapshotArgs,
     ) -> Result<Response, ProtocolError> {
         if self.script.is_enabled() {
-            let plan = self.script.plan_frame(&args)?;
             let headless = self.headless.as_ref().ok_or(ProtocolError::NotStarted)?;
+            let plan = self.script.plan_frame(&args)?;
             let response = response_of(headless, Vec::new(), args.include_text, args.include_state);
             return Ok(self.script.write_frame(headless, plan, response));
         }

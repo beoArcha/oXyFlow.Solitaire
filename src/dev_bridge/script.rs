@@ -11,17 +11,21 @@ use oxysol_tui::Headless;
 
 use super::capture::{self, ImageFormat, ImageInfo};
 use super::describe;
+use super::images::ImageError;
 use super::log::DevLog;
 use super::manifest::{self, ErrorEntry, FrameEntry, MANIFEST_FILE, Manifest, Viewport};
 use super::protocol::{CaptureArgs, DEFAULT_COLS, DEFAULT_ROWS, Response, SnapshotArgs};
-use super::{BridgeError, BridgeSession, Outcome, ProtocolError, step_line};
+use super::{BridgeError, BridgeSession, COMMANDS, Outcome, ProtocolError, step_line};
 
 /// Name of the structured log in the output folder.
 pub const LOG_FILE: &str = "logs.jsonl";
 const FRAMES_DIR: &str = "frames";
 const DEFAULT_FRAME_PREFIX: &str = "frame-";
 const MAX_NAME_LEN: usize = 64;
-const EARLIER_RUN_FILES: [&str; 3] = [FRAMES_DIR, LOG_FILE, MANIFEST_FILE];
+/// Empty file that marks an output folder as the output of a run; the run writes it first.
+pub const MARKER_FILE: &str = ".oxysol-dev-out";
+const OUTPUT_FILES: [&str; 4] = [MARKER_FILE, FRAMES_DIR, LOG_FILE, MANIFEST_FILE];
+const FRAME_DIGITS: usize = 4;
 
 /// What a finished run left behind: how many commands failed, and where the manifest is.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -37,7 +41,6 @@ pub struct ScriptRun {
     enabled: bool,
     out_dir: PathBuf,
     snapshots: u32,
-    started: bool,
     seed: Option<u64>,
     viewports: Vec<Viewport>,
     frames: Vec<FrameEntry>,
@@ -68,8 +71,7 @@ impl ScriptRun {
         if !self.enabled {
             return;
         }
-        if !self.started {
-            self.started = true;
+        if self.seed.is_none() {
             self.seed = seed;
         }
         self.note_viewport(size);
@@ -134,7 +136,7 @@ impl ScriptRun {
             }
             Err(err) => {
                 response.ok = false;
-                response.error = Some(describe(&err));
+                response.error = Some(frame_failure_message(&err));
             }
         }
         response
@@ -205,7 +207,9 @@ pub fn run(
         if !response.ok {
             errors.push(ErrorEntry {
                 line: index + 1,
-                cmd,
+                cmd: cmd
+                    .filter(|name| COMMANDS.contains(&name.as_str()))
+                    .or_else(|| known_command_of(line)),
                 message: response.error.unwrap_or_default(),
             });
         }
@@ -236,8 +240,38 @@ pub(super) fn validate_name(name: &str) -> Result<(), ProtocolError> {
     }
 }
 
-/// Creates the output folder, or clears an earlier run's files in it. A folder with anything else
-/// in it is refused before any file is touched.
+/// The message of a frame that cannot be written. A path in it is shown as `frames/<file>`, so the
+/// log and the manifest never hold an absolute path; the cause is the operating system's message.
+pub(super) fn frame_failure_message(err: &ProtocolError) -> String {
+    match err {
+        ProtocolError::Image(ImageError::Write { path, source }) => {
+            format!("cannot write `{}`: {}", frame_path(path), describe(source))
+        }
+        ProtocolError::Image(ImageError::MissingFolder { path }) => {
+            format!("the folder of `{}` does not exist", frame_path(path))
+        }
+        other => describe(other),
+    }
+}
+
+fn frame_path(path: &Path) -> String {
+    let file = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    format!("{FRAMES_DIR}/{file}")
+}
+
+/// The known command name in a line that failed to parse, such as a `key` without its `key`.
+fn known_command_of(line: &str) -> Option<String> {
+    let value: serde_json::Value = serde_json::from_str(line).ok()?;
+    let name = value.get("cmd")?.as_str()?;
+    COMMANDS.contains(&name).then(|| name.to_owned())
+}
+
+/// Creates the output folder, or clears the output of an earlier run in it, and writes the marker
+/// first. A folder that is not empty and not the output of a run is refused before anything in it
+/// is touched.
 fn prepare_output(out: &Path) -> Result<(), BridgeError> {
     let folder_error = |source: io::Error| BridgeError::OutputFolder {
         path: out.display().to_string(),
@@ -245,13 +279,18 @@ fn prepare_output(out: &Path) -> Result<(), BridgeError> {
     };
     if out.exists() {
         let names = folder_names(out).map_err(folder_error)?;
-        if !is_earlier_run(&names) {
+        let ours = names.is_empty()
+            || (is_ours(&names) && frames_hold_only_frames(out).map_err(folder_error)?);
+        if !ours {
             return Err(BridgeError::OutputNotEmpty {
                 path: out.display().to_string(),
             });
         }
         clear_earlier_run(out).map_err(folder_error)?;
+    } else {
+        fs::create_dir_all(out).map_err(folder_error)?;
     }
+    fs::write(out.join(MARKER_FILE), b"").map_err(folder_error)?;
     fs::create_dir_all(out.join(FRAMES_DIR)).map_err(folder_error)
 }
 
@@ -261,14 +300,35 @@ fn folder_names(out: &Path) -> io::Result<Vec<OsString>> {
         .collect()
 }
 
-pub(super) fn is_earlier_run(names: &[OsString]) -> bool {
-    names.is_empty()
-        || (names.iter().any(|name| name == OsStr::new(MANIFEST_FILE))
-            && names.iter().all(|name| {
-                EARLIER_RUN_FILES
-                    .iter()
-                    .any(|known| name == OsStr::new(known))
-            }))
+/// A folder is the output of a run when it holds the marker and nothing except the marker, `frames`,
+/// `logs.jsonl` and `manifest.json`.
+pub(super) fn is_ours(names: &[OsString]) -> bool {
+    names.iter().any(|name| name == OsStr::new(MARKER_FILE))
+        && names
+            .iter()
+            .all(|name| OUTPUT_FILES.iter().any(|known| name == OsStr::new(known)))
+}
+
+/// `frames/` may be cleared only when every entry in it is a frame file of a run.
+fn frames_hold_only_frames(out: &Path) -> io::Result<bool> {
+    let frames = out.join(FRAMES_DIR);
+    if !frames.exists() {
+        return Ok(true);
+    }
+    if !frames.is_dir() {
+        return Ok(false);
+    }
+    Ok(folder_names(&frames)?
+        .iter()
+        .all(|name| name.to_str().is_some_and(is_frame_file)))
+}
+
+/// `NNNN-<name>.svg` or `.png`, the names a run gives its frames.
+pub(super) fn is_frame_file(file: &str) -> bool {
+    let digits = file.bytes().take_while(u8::is_ascii_digit).count();
+    digits >= FRAME_DIGITS
+        && file[digits..].starts_with('-')
+        && (file.ends_with(".svg") || file.ends_with(".png"))
 }
 
 fn clear_earlier_run(out: &Path) -> io::Result<()> {

@@ -163,3 +163,51 @@ fn a_failing_command_is_recorded_and_the_run_goes_on() -> Result<(), String> {
     assert_eq!(manifest["frames"][1]["name"], "after");
     Ok(())
 }
+
+#[test]
+fn the_manifest_seed_is_the_first_known_seed() -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let scenario = write_scenario(
+        dir.path(),
+        "seed.jsonl",
+        &[
+            r#"{"cmd":"start","game":"menu"}"#,
+            r#"{"cmd":"start","game":"klondike","seed":5}"#,
+            r#"{"cmd":"quit"}"#,
+        ],
+    )?;
+    let out = dir.path().join("out");
+    assert_eq!(run_script(&scenario, &out, &[])?.status.code(), Some(0));
+    assert_eq!(read_json(&out.join("manifest.json"))?["seed"], 5);
+    Ok(())
+}
+
+#[test]
+fn a_resize_adds_its_size_to_the_viewports() -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let scenario = write_scenario(
+        dir.path(),
+        "resize.jsonl",
+        &[
+            r#"{"cmd":"start","game":"menu"}"#,
+            r#"{"cmd":"resize","cols":80,"rows":24}"#,
+            r#"{"cmd":"snapshot","name":"small"}"#,
+        ],
+    )?;
+    let out = dir.path().join("out");
+    let output = run_script(&scenario, &out, &[])?;
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        stderr_of(&output)
+    );
+    let manifest = read_json(&out.join("manifest.json"))?;
+    assert_eq!(
+        manifest["viewports"],
+        json!([{"cols": 120, "rows": 40}, {"cols": 80, "rows": 24}])
+    );
+    assert_eq!(manifest["frames"][0]["cols"], 80);
+    assert_eq!(manifest["frames"][0]["rows"], 24);
+    Ok(())
+}

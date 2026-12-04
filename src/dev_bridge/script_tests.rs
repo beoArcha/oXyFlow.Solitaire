@@ -1,8 +1,13 @@
 use std::ffi::OsString;
-use std::path::Path;
+use std::io;
+use std::path::{Path, PathBuf};
 
+use super::ProtocolError;
+use super::images::ImageError;
 use super::manifest::{Manifest, Viewport};
-use super::script::{is_earlier_run, scenario_text, validate_name};
+use super::script::{
+    MARKER_FILE, frame_failure_message, is_frame_file, is_ours, scenario_text, validate_name,
+};
 
 fn names(list: &[&str]) -> Vec<OsString> {
     list.iter().map(OsString::from).collect()
@@ -19,17 +24,55 @@ fn frame_names_take_letters_digits_dash_and_underscore_up_to_64() {
 }
 
 #[test]
-fn an_output_folder_is_reused_only_when_empty_or_from_an_earlier_run() {
-    assert!(is_earlier_run(&[]));
-    assert!(is_earlier_run(&names(&["manifest.json"])));
-    assert!(is_earlier_run(&names(&[
-        "manifest.json",
-        "logs.jsonl",
+fn a_folder_is_ours_only_with_the_marker_and_the_run_files() {
+    assert!(is_ours(&names(&[MARKER_FILE])));
+    assert!(is_ours(&names(&[
+        MARKER_FILE,
         "frames",
+        "logs.jsonl",
+        "manifest.json",
     ])));
-    assert!(!is_earlier_run(&names(&["manifest.json", "notes.txt"])));
-    assert!(!is_earlier_run(&names(&["logs.jsonl", "frames"])));
-    assert!(!is_earlier_run(&names(&["notes.txt"])));
+    assert!(
+        !is_ours(&names(&["manifest.json"])),
+        "a foreign manifest is not ours"
+    );
+    assert!(!is_ours(&names(&["logs.jsonl", "frames"])), "no marker");
+    assert!(!is_ours(&names(&[MARKER_FILE, "notes.txt"])));
+}
+
+#[test]
+fn frames_are_cleared_only_when_every_entry_is_a_frame_file() {
+    assert!(is_frame_file("0001-menu.svg"));
+    assert!(is_frame_file("12345-frame-7.png"));
+    assert!(!is_frame_file("notes.txt"));
+    assert!(!is_frame_file("001-menu.svg"));
+    assert!(!is_frame_file("0001-menu.txt"));
+}
+
+#[test]
+fn a_frame_that_cannot_be_written_is_named_relative_with_the_os_cause() {
+    let path = PathBuf::from("C:/work/out/frames/0001-menu.png");
+    let err = ProtocolError::Image(ImageError::Write {
+        path,
+        source: io::Error::other("Access is denied"),
+    });
+    let message = frame_failure_message(&err);
+    assert_eq!(
+        message,
+        "cannot write `frames/0001-menu.png`: Access is denied"
+    );
+    assert!(!message.contains("C:"));
+}
+
+#[test]
+fn a_missing_frame_folder_is_named_relative() {
+    let err = ProtocolError::Image(ImageError::MissingFolder {
+        path: PathBuf::from("out/frames/0002-x.svg"),
+    });
+    assert_eq!(
+        frame_failure_message(&err),
+        "the folder of `frames/0002-x.svg` does not exist"
+    );
 }
 
 #[test]

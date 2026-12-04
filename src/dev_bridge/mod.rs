@@ -223,10 +223,13 @@ fn command_name(cmd: &Command) -> &'static str {
     }
 }
 
+/// The names of the commands of the protocol.
+pub(super) const COMMANDS: [&str; 7] = [
+    "start", "key", "mouse", "resize", "tick", "snapshot", "quit",
+];
+
 fn parse_command(line: &str) -> Result<Command, ProtocolError> {
-    let known = [
-        "start", "key", "mouse", "resize", "tick", "snapshot", "quit",
-    ];
+    let known = COMMANDS;
     match serde_json::from_str::<Command>(line) {
         Ok(cmd) => Ok(cmd),
         Err(err) => {
