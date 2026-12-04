@@ -1,0 +1,15 @@
+{"cmd":"start","game":"menu","include_state":false}
+{"cmd":"key","key":"Down","include_state":false}
+{"cmd":"key","key":"Down","include_state":false}
+{"cmd":"key","key":"Down","include_state":false}
+{"cmd":"key","key":"Enter","include_state":false}
+{"cmd":"snapshot","name":"popular","include_text":false,"include_state":false}
+{"cmd":"key","key":"Tab","include_state":false}
+{"cmd":"snapshot","name":"cards","include_text":false,"include_state":false}
+{"cmd":"key","key":"Tab","include_state":false}
+{"cmd":"snapshot","name":"screen","include_text":false,"include_state":false}
+{"cmd":"key","key":"Tab","include_state":false}
+{"cmd":"snapshot","name":"sound","include_text":false,"include_state":false}
+{"cmd":"key","key":"Tab","include_state":false}
+{"cmd":"snapshot","name":"gameplay","include_text":false,"include_state":false}
+{"cmd":"quit"}

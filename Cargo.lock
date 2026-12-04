@@ -3258,6 +3258,8 @@ dependencies = [
  "ra-ap-rustc_lexer",
  "ratatui",
  "resvg",
+ "serde",
+ "serde_json",
  "sha2 0.11.3",
  "syn 3.0.10",
  "thiserror 2.0.21",
