@@ -27,6 +27,14 @@ fn default_theme() -> String {
     "dark".to_owned()
 }
 
+/// Optional image files written after a step (`capture` field) or by `snapshot` (flattened fields).
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct CaptureArgs {
+    pub svg_path: Option<String>,
+    pub png_path: Option<String>,
+    pub scale: Option<u32>,
+}
+
 /// Parameters of the `start` command.
 #[derive(Debug, Clone, Deserialize)]
 pub struct StartArgs {
@@ -48,6 +56,7 @@ pub struct StartArgs {
     pub include_text: bool,
     #[serde(default = "default_true")]
     pub include_state: bool,
+    pub capture: Option<CaptureArgs>,
 }
 
 /// Parameters of the `key` command.
@@ -60,6 +69,7 @@ pub struct KeyArgs {
     pub include_text: bool,
     #[serde(default = "default_true")]
     pub include_state: bool,
+    pub capture: Option<CaptureArgs>,
 }
 
 /// Parameters of the `mouse` command.
@@ -74,6 +84,7 @@ pub struct MouseArgs {
     pub include_text: bool,
     #[serde(default = "default_true")]
     pub include_state: bool,
+    pub capture: Option<CaptureArgs>,
 }
 
 /// Parameters of the `resize` command.
@@ -85,6 +96,7 @@ pub struct ResizeArgs {
     pub include_text: bool,
     #[serde(default = "default_true")]
     pub include_state: bool,
+    pub capture: Option<CaptureArgs>,
 }
 
 /// Parameters of the `tick` command.
@@ -96,6 +108,7 @@ pub struct TickArgs {
     pub include_text: bool,
     #[serde(default = "default_true")]
     pub include_state: bool,
+    pub capture: Option<CaptureArgs>,
 }
 
 /// Parameters of the `snapshot` command.
@@ -105,6 +118,8 @@ pub struct SnapshotArgs {
     pub include_text: bool,
     #[serde(default = "default_true")]
     pub include_state: bool,
+    #[serde(flatten)]
+    pub capture: CaptureArgs,
 }
 
 /// Incoming JSON-line command.
@@ -161,6 +176,23 @@ pub enum BridgeEvent {
     Quit,
 }
 
+/// Format of an image file written by `capture` or `snapshot`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ImageFormat {
+    Svg,
+    Png,
+}
+
+/// One image file written for the current frame; `width` and `height` are in pixels.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ImageInfo {
+    pub path: String,
+    pub format: ImageFormat,
+    pub width: u32,
+    pub height: u32,
+}
+
 /// Outgoing JSON-line response.
 #[derive(Debug, Clone, Serialize)]
 pub struct Response {
@@ -173,6 +205,8 @@ pub struct Response {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text_frame: Option<String>,
     pub events: Vec<BridgeEvent>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub images: Vec<ImageInfo>,
 }
 
 impl Response {
@@ -184,6 +218,7 @@ impl Response {
             state: None,
             text_frame: None,
             events: Vec::new(),
+            images: Vec::new(),
         }
     }
 }

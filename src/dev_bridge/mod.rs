@@ -1,6 +1,11 @@
 //! Synchronous JSON-lines developer bridge (`--dev-bridge`, feature `dev-bridge`).
 //! Reads one JSON command per line from `stdin` and writes one JSON response per line to `stdout`.
 
+mod capture;
+mod handlers;
+#[cfg(test)]
+mod image_tests;
+mod images;
 mod input_map;
 pub mod log;
 pub mod protocol;
@@ -10,15 +15,12 @@ mod tests;
 use std::io::{self, BufRead, BufReader, BufWriter, Write};
 use std::path::Path;
 
-use oxysol_tui::{Headless, Input, UiSnapshot};
+use oxysol_tui::{Headless, UiSnapshot};
 use thiserror::Error;
 
-use self::input_map::{StartTarget, build_start_config, parse_key_event, parse_mouse_inputs};
+use self::images::ImageError;
 use self::log::DevLog;
-use self::protocol::{
-    BridgeEvent, Command, KeyArgs, MouseArgs, ResizeArgs, Response, SnapshotArgs, StartArgs,
-    TickArgs, diff_events,
-};
+use self::protocol::{Command, Response};
 
 /// Fatal I/O or start-up error on the bridge stream or dev log.
 #[derive(Debug, Error)]
@@ -58,6 +60,10 @@ pub enum ProtocolError {
     InvalidModifier(String),
     #[error("unknown mouse action `{0}`")]
     InvalidMouseAction(String),
+    #[error("scale must be from 1 to {max}, got {scale}", max = images::MAX_SCALE)]
+    InvalidScale { scale: u32 },
+    #[error(transparent)]
+    Image(#[from] ImageError),
     #[error("headless step failed")]
     HeadlessIo(#[from] io::Error),
 }
@@ -178,151 +184,6 @@ impl BridgeSession {
             Command::Snapshot(args) => self.handle_snapshot(args),
             Command::Quit => unreachable!(),
         }
-    }
-
-    fn handle_start(&mut self, args: StartArgs) -> Result<Response, ProtocolError> {
-        let include_text = args.include_text;
-        let include_state = args.include_state;
-        let (config, target) = build_start_config(&args, self.default_seed)?;
-        let mut headless = Headless::new(config)?;
-        if let StartTarget::Game(variant) = target {
-            headless.start_game(variant, args.seed.or(self.default_seed), true);
-        }
-        let response = response_of(&headless, Vec::new(), include_text, include_state);
-        self.headless = Some(headless);
-        Ok(response)
-    }
-
-    fn handle_key(&mut self, args: KeyArgs) -> Result<Response, ProtocolError> {
-        let key_event = parse_key_event(&args.key, &args.modifiers)?;
-        let headless = self.headless_mut()?;
-        let before = headless.snapshot();
-        headless.step(Input::Key(key_event))?;
-        Ok(step_response(
-            headless,
-            &before,
-            Vec::new(),
-            args.include_text,
-            args.include_state,
-        ))
-    }
-
-    fn handle_mouse(&mut self, args: MouseArgs) -> Result<Response, ProtocolError> {
-        let inputs = parse_mouse_inputs(&args.action, args.x, args.y, &args.modifiers)?;
-        let headless = self.headless_mut()?;
-        let before = headless.snapshot();
-        for input in inputs {
-            headless.step(input)?;
-        }
-        Ok(step_response(
-            headless,
-            &before,
-            Vec::new(),
-            args.include_text,
-            args.include_state,
-        ))
-    }
-
-    fn handle_resize(&mut self, args: ResizeArgs) -> Result<Response, ProtocolError> {
-        if args.cols == 0 || args.rows == 0 {
-            return Err(ProtocolError::InvalidDimensions {
-                cols: args.cols,
-                rows: args.rows,
-            });
-        }
-        let headless = self.headless_mut()?;
-        let before = headless.snapshot();
-        headless.resize(args.cols, args.rows)?;
-        Ok(step_response(
-            headless,
-            &before,
-            vec![BridgeEvent::Resized {
-                cols: args.cols,
-                rows: args.rows,
-            }],
-            args.include_text,
-            args.include_state,
-        ))
-    }
-
-    fn handle_tick(&mut self, args: TickArgs) -> Result<Response, ProtocolError> {
-        let headless = self.headless_mut()?;
-        let before = headless.snapshot();
-        headless.tick(args.ms)?;
-        Ok(step_response(
-            headless,
-            &before,
-            Vec::new(),
-            args.include_text,
-            args.include_state,
-        ))
-    }
-
-    fn handle_snapshot(&self, args: SnapshotArgs) -> Result<Response, ProtocolError> {
-        let headless = self.headless.as_ref().ok_or(ProtocolError::NotStarted)?;
-        Ok(response_of(
-            headless,
-            Vec::new(),
-            args.include_text,
-            args.include_state,
-        ))
-    }
-
-    fn handle_quit(&self) -> Response {
-        match &self.headless {
-            Some(headless) => response_of(headless, vec![BridgeEvent::Quit], false, true),
-            None => Response {
-                frame_id: None,
-                ok: true,
-                error: None,
-                state: None,
-                text_frame: None,
-                events: vec![BridgeEvent::Quit],
-            },
-        }
-    }
-
-    fn headless_mut(&mut self) -> Result<&mut Headless, ProtocolError> {
-        self.headless.as_mut().ok_or(ProtocolError::NotStarted)
-    }
-}
-
-fn step_response(
-    headless: &Headless,
-    before: &UiSnapshot,
-    mut extra: Vec<BridgeEvent>,
-    include_text: bool,
-    include_state: bool,
-) -> Response {
-    let after = headless.snapshot();
-    let mut events = diff_events(before, &after);
-    events.append(&mut extra);
-    if headless.should_quit() {
-        events.push(BridgeEvent::Quit);
-    }
-    Response {
-        frame_id: Some(headless.frame_id()),
-        ok: true,
-        error: None,
-        state: include_state.then_some(after),
-        text_frame: include_text.then(|| headless.text_frame()),
-        events,
-    }
-}
-
-fn response_of(
-    headless: &Headless,
-    events: Vec<BridgeEvent>,
-    include_text: bool,
-    include_state: bool,
-) -> Response {
-    Response {
-        frame_id: Some(headless.frame_id()),
-        ok: true,
-        error: None,
-        state: include_state.then(|| headless.snapshot()),
-        text_frame: include_text.then(|| headless.text_frame()),
-        events,
     }
 }
 
