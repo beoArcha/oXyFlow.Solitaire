@@ -2,7 +2,8 @@
 //! anything itself: a [`Solver`] runs queries off the UI thread (the binary wires a worker thread,
 //! tests a stub) and the application collects the [`Answer`]s on every input and tick.
 
-use oxysol_core::{PyramidRules, Variant, YukonRules};
+use oxysol_core::solver::has_model;
+use oxysol_core::{GameOptions, PyramidRules, Variant, YukonRules};
 #[cfg(feature = "dev")]
 use oxysol_core::{SolveBudget, Verdict, solve};
 use serde::{Deserialize, Serialize};
@@ -123,6 +124,12 @@ impl Solver for SyncSolver {
     fn poll(&mut self) -> Vec<Answer> {
         std::mem::take(&mut self.answers)
     }
+}
+
+/// Whether the solver models `variant` under `options`: only variants with a solver model
+/// under their default rules (T-53).
+pub(crate) fn solver_covers(variant: Variant, options: GameOptions) -> bool {
+    has_model(variant) && options.is_default_for(variant)
 }
 
 /// Variants of which the solver proves only a small share of the deals winnable (decision T-29:

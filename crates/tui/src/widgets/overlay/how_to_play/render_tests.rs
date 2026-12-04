@@ -133,6 +133,9 @@ fn left_and_right_switch_between_the_games() {
     assert!(h.text().contains("[Yukon]"));
     assert!(h.text().contains("no redeal"));
     h.press(KeyCode::Right);
+    assert!(h.text().contains("[Scorpion]"));
+    assert!(h.text().contains("king down to ace"));
+    h.press(KeyCode::Right);
     assert!(h.text().contains("[Golf]"));
     assert!(h.text().contains("no foundation"));
     h.press(KeyCode::Right);

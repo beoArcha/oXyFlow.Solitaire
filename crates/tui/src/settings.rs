@@ -81,6 +81,7 @@ pub enum GameGroup {
     FreeCell,
     Pyramid,
     Yukon,
+    Scorpion,
     Golf,
     TriPeaks,
 }

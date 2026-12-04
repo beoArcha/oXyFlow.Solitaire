@@ -63,6 +63,7 @@ fn scan_all() -> Result<Vec<scan::VariantScan>, CuratedSeedsError> {
     std::thread::scope(|scope| {
         let handles: Vec<_> = Variant::ALL
             .into_iter()
+            .filter(|&variant| oxysol_core::solver::has_model(variant))
             .map(|variant| (variant, scope.spawn(move || scan::variant(variant))))
             .collect();
         handles

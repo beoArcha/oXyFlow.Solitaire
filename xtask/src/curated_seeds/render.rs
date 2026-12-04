@@ -42,6 +42,7 @@ fn variant_expr(variant: Variant) -> String {
         Variant::FreeCell => "Variant::FreeCell".to_owned(),
         Variant::Pyramid(rules) => format!("Variant::Pyramid(PyramidRules::{rules:?})"),
         Variant::Yukon(rules) => format!("Variant::Yukon(YukonRules::{rules:?})"),
+        Variant::Scorpion(rules) => format!("Variant::Scorpion(ScorpionRules::{rules:?})"),
         Variant::Golf => "Variant::Golf".to_owned(),
         Variant::TriPeaks => "Variant::TriPeaks".to_owned(),
     }
