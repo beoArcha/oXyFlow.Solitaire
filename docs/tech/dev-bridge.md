@@ -17,6 +17,8 @@ Optional flags valid alongside `--dev-bridge`:
 - `--seed <u64>`: default starting seed used by `start` when `seed` is omitted in JSON (and initial seed counter for games dealt from the menu).
 - `--dev-log <path>`: append-only JSON-lines trace file recording every command, state transition, focus change, move result, and engine/protocol error with `frame_id`. Fails immediately at start-up with a non-zero exit code if `<path>` cannot be opened. Passing `--dev-log` without `--dev-bridge` exits with code 2.
 
+To run a whole scenario file instead of typing commands, see [Running a script](#running-a-script-dev-script).
+
 ## Protocol commands (`stdin`)
 
 Send one compact JSON object per line. Blank lines are ignored; EOF or `{"cmd":"quit"}` ends the session cleanly.
@@ -25,12 +27,12 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 
 | `cmd` | Parameters (`defaults`) | Description |
 |---|---|---|
-| `start` | `cols` (`120`), `rows` (`40`), `game` (`"menu"` or variant slug), `seed`, `ascii` (`false`), `colors` (`"truecolor"`), `lang` (`"en-US"`), `theme` (`"dark"`), `include_text` (`false`), `include_state` (`true`), `capture` | Creates or replaces the headless session at `frame_id: 0`. Game slugs include `klondike`, `klondike_three`, `spider`, `spider_two`, `spider_four`, `freecell`, `pyramid`, `pyramid_classic`, `yukon`, `yukon_russian`, `yukon_alaska`, `yukon_moosehide`, `yukon_australian`, `golf`, `tripeaks`. |
+| `start` | `cols` and `rows` (`120` and `40`; in a script, the `--dev-viewport` size when given), `game` (`"menu"` or variant slug), `seed`, `ascii` (`false`), `colors` (`"truecolor"`), `lang` (`"en-US"`), `theme` (`"dark"`), `include_text` (`false`), `include_state` (`true`), `capture` | Creates or replaces the headless session at `frame_id: 0`. Game slugs include `klondike`, `klondike_three`, `spider`, `spider_two`, `spider_four`, `freecell`, `pyramid`, `pyramid_classic`, `yukon`, `yukon_russian`, `yukon_alaska`, `yukon_moosehide`, `yukon_australian`, `golf`, `tripeaks`. |
 | `key` | `key`, `modifiers` (`[]`: `"shift"`, `"ctrl"`, `"alt"`), `include_text` (`false`), `include_state` (`true`), `capture` | Sends a single key event and steps one frame. Named keys: `Enter`, `Esc`, `Tab`, `BackTab`, `Space`, `Backspace`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Delete`, `Insert`, `F1`–`F12`, or any single character. An upper-case letter without modifiers is sent with Shift, so `"R"` is Restart and `"r"` is Redo. |
 | `mouse` | `action` (`"move"`, `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`), `x`, `y`, `modifiers` (`[]`), `include_text` (`false`), `include_state` (`true`), `capture` | Dispatches mouse events in a single command without wall-clock waits. |
 | `resize` | `cols`, `rows`, `include_text` (`false`), `include_state` (`true`), `capture` | Resizes `TestBackend` and emits a `resized` event. |
 | `tick` | `ms` (`0`), `include_text` (`false`), `include_state` (`true`), `capture` | Advances `VirtualClock` deterministically and steps one tick. |
-| `snapshot` | `include_text` (`true`), `include_state` (`true`), `svg_path`, `png_path`, `scale` (`1`) | Returns the current `frame_id`, optional rendered screen text, and `UiSnapshot` without advancing state; with `svg_path` or `png_path` it also writes the frame (see [Image files](#image-files)). |
+| `snapshot` | `include_text` (`true`), `include_state` (`true`), `svg_path`, `png_path`, `scale` (`1`), `name` | Returns the current `frame_id`, optional rendered screen text, and `UiSnapshot` without advancing state; with `svg_path` or `png_path` it also writes the frame (see [Image files](#image-files)). `name` is only for a script run (see [Running a script](#running-a-script-dev-script)). |
 | `quit` | — | Emits a `quit` event and terminates the bridge loop cleanly. |
 
 ## Image files
@@ -83,3 +85,130 @@ When `--dev-log <path>` is active, each processed step appends JSON lines tagged
 - `error`: `"source": "engine"` on move/UI errors and `"source": "protocol"` on invalid commands and failed writes
 
 A `start` that ran is recorded (`started` or `restarted`) even when its response is `ok: false` because a file could not be written, and the events of every step are recorded with that step's `frame_id`, also for `ok: false` responses. A step refused before it ran (bad scale, unknown field, no session) writes only its `command` and `error` entries.
+
+## Running a script (`--dev-script`)
+
+`--dev-script <file> --dev-out <dir>` runs a scenario file through the same session and log as `--dev-bridge` (`src/dev_bridge/script.rs`), with no `stdin`, no terminal and nothing on `stdout`. It is built only with the feature `dev-bridge`.
+
+Contents:
+
+- [Arguments](#arguments)
+- [The scenario file](#the-scenario-file)
+- [The output folder](#the-output-folder)
+- [Frames and the manifest](#frames-and-the-manifest)
+- [Exit codes](#exit-codes)
+- [Example](#example)
+
+### Arguments
+
+| Flag | Meaning |
+|---|---|
+| `--dev-script <file>` | The scenario: one protocol command per line, as for `--dev-bridge`. |
+| `--dev-out <dir>` | The output folder. Both flags are needed together. |
+| `--dev-viewport <cols>x<rows>` | The size of a `start` that names neither `cols` nor `rows`, for example `100x30`. Only with `--dev-script`. Without it the size is 120 × 40. |
+| `--seed <u64>` | As for the bridge. |
+
+`--dev-script` with `--dev-bridge` or `--dev-log` exits with code 2 (`cannot be used with`). `--dev-out` alone, `--dev-script` alone, `--dev-viewport` without `--dev-script`, an empty value, or a viewport that is not two non-zero numbers joined by `x` exit with code 2 too.
+
+### The scenario file
+
+- Blank lines are skipped. The line numbers in the manifest count them.
+- `quit` ends the run, and so does the end of the file.
+- A command that fails is recorded and the run goes on with the next line.
+- A script refuses `svg_path`, `png_path` and `capture`, because the runner chooses the frame files: `` `svg_path` is not allowed in a script: the runner chooses the frame files ``.
+- `name` in a snapshot names the frame. It has 1 to 64 characters of `a-z`, `0-9`, `-` and `_`; any other name is the error ``frame name `…` must be 1 to 64 characters of a-z, 0-9, `-` and `_` ``. Outside a script `name` is refused: ``` `name` is only for a script run (`--dev-script`) ```.
+
+### The output folder
+
+- A missing folder is created, with its parents.
+- An empty folder is used. So is a folder that holds a `manifest.json` from an earlier run and nothing else but `logs.jsonl` and `frames/`; those three are removed first, so no frame of the earlier run survives.
+- Any other folder that is not empty is refused, with ``output folder `…` is not empty and is not the output of an earlier run``, and nothing in it is touched. A folder that cannot be created or read is refused with ``cannot use output folder `…` `` and its cause.
+- `logs.jsonl` is the structured log of `--dev-log`. It holds no times and no paths, so two runs of one scenario give the same file.
+
+### Frames and the manifest
+
+Every valid `snapshot` writes `frames/NNNN-<name>.svg` and `frames/NNNN-<name>.png`. `NNNN` counts the snapshots of the script from `0001`. `<name>` is the `name` field, else `frame-<frame_id>`. `scale` works as usual for the PNG.
+
+`manifest.json` is written last, atomically, pretty-printed with a final line break. Every path in it is relative to the output folder and uses `/`.
+
+| Field | Meaning |
+|---|---|
+| `version` | The build version (`CARGO_PKG_VERSION`). |
+| `scenario` | The scenario path as given, with `/` as separator. |
+| `seed` | The seed of the first `start` that ran: the seed of the game dealt, else `--seed`, else `null`. |
+| `viewports` | The different sizes of `start` and `resize`, in order of first appearance. |
+| `elapsed_ms` | The sum of the `ms` of every `tick` that ran (the virtual time). |
+| `frames` | One entry per written frame: `name`, `svg`, `png`, `frame_id`, `cols`, `rows`, and `width` and `height` of the PNG in pixels. |
+| `errors` | One entry per failed command: `line` (from 1), `cmd` (`null` when the command name is unknown) and `message`. |
+
+Two runs of one scenario with one seed and one viewport give identical SVG files, log and manifest; the PNG bytes are only required to keep their dimensions.
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Every command ran. |
+| `1` | At least one command failed (a short line on `stderr` gives the number and the manifest path), or the script cannot be read, the output folder cannot be used or refused, the dev log or the manifest cannot be written. |
+| `2` | The arguments are wrong. |
+
+### Example
+
+`menu.jsonl`:
+
+```json
+{"cmd":"start","game":"menu"}
+{"cmd":"snapshot","name":"menu"}
+{"cmd":"start","game":"klondike","seed":12345}
+{"cmd":"key","key":"o"}
+{"cmd":"snapshot","name":"quick-options"}
+{"cmd":"tick","ms":1200}
+{"cmd":"quit"}
+```
+
+Run it with the dev build:
+
+```sh
+cargo run --features dev-bridge -- --dev-script menu.jsonl --dev-out out/menu --dev-viewport 100x30 --seed 12345
+```
+
+It writes `out/menu/frames/0001-menu.svg`, `0001-menu.png`, `0002-quick-options.svg`, `0002-quick-options.png`, `out/menu/logs.jsonl` and `out/menu/manifest.json`. The manifest of that run:
+
+```json
+{
+  "version": "0.6.0",
+  "scenario": "menu.jsonl",
+  "seed": 12345,
+  "viewports": [
+    {
+      "cols": 100,
+      "rows": 30
+    }
+  ],
+  "elapsed_ms": 1200,
+  "frames": [
+    {
+      "name": "menu",
+      "svg": "frames/0001-menu.svg",
+      "png": "frames/0001-menu.png",
+      "frame_id": 0,
+      "cols": 100,
+      "rows": 30,
+      "width": 900,
+      "height": 570
+    },
+    {
+      "name": "quick-options",
+      "svg": "frames/0002-quick-options.svg",
+      "png": "frames/0002-quick-options.png",
+      "frame_id": 1,
+      "cols": 100,
+      "rows": 30,
+      "width": 900,
+      "height": 570
+    }
+  ],
+  "errors": []
+}
+```
+
+The exit code of that run is `0`. The `scenario` field shows the path as it was given on the command line.
