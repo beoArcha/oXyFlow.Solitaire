@@ -91,7 +91,7 @@ pub const DEFAULT_SPIDER_MULTI_NODES: u64 = 150_000;
 pub const DEFAULT_PYRAMID_NODES: u64 = 500_000;
 pub const DEFAULT_YUKON_NODES: u64 = 100_000;
 pub const DEFAULT_AUSTRALIAN_NODES: u64 = 300_000;
-pub const DEFAULT_GOLF_NODES: u64 = 1_400_000;
+pub const DEFAULT_GOLF_NODES: u64 = 1_600_000;
 pub const DEFAULT_TRIPEAKS_NODES: u64 = 600_000;
 
 /// A verdict together with the positions it cost.
