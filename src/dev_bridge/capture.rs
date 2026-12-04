@@ -1,0 +1,90 @@
+//! Writes the frame of a command to the image files named in its `capture` fields.
+
+use std::path::{Path, PathBuf, absolute};
+
+use oxysol_tui::Headless;
+
+use serde::Serialize;
+
+use super::ProtocolError;
+use super::images::{self, ImageError, MAX_SCALE};
+use super::protocol::CaptureArgs;
+
+const DEFAULT_SCALE: u32 = 1;
+const MIN_SCALE: u32 = 1;
+
+/// Format of an image file written by `capture` or `snapshot`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ImageFormat {
+    Svg,
+    Png,
+}
+
+/// One image file written for the current frame; `width` and `height` are in pixels.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ImageInfo {
+    pub path: String,
+    pub format: ImageFormat,
+    pub width: u32,
+    pub height: u32,
+}
+
+/// Refuses a scale outside `1..=MAX_SCALE` before the command runs.
+pub fn validate(capture: Option<&CaptureArgs>) -> Result<(), ProtocolError> {
+    let Some(scale) = capture.and_then(|args| args.scale) else {
+        return Ok(());
+    };
+    if (MIN_SCALE..=MAX_SCALE).contains(&scale) {
+        Ok(())
+    } else {
+        Err(ProtocolError::InvalidScale { scale })
+    }
+}
+
+/// Writes the current frame to every file `capture` names and describes the files written.
+pub fn write_frame(
+    headless: &Headless,
+    capture: Option<&CaptureArgs>,
+) -> Result<Vec<ImageInfo>, ProtocolError> {
+    let mut images_written = Vec::new();
+    let Some(capture) = capture else {
+        return Ok(images_written);
+    };
+    if capture.svg_path.is_none() && capture.png_path.is_none() {
+        return Ok(images_written);
+    }
+    let svg = images::svg_of(headless);
+    let (svg_width, svg_height) = images::svg_size(headless);
+    if let Some(path) = &capture.svg_path {
+        let path = resolve(path)?;
+        images::write_atomic(&path, svg.as_bytes())?;
+        images_written.push(info(&path, ImageFormat::Svg, svg_width, svg_height));
+    }
+    if let Some(path) = &capture.png_path {
+        let scale = capture.scale.unwrap_or(DEFAULT_SCALE);
+        let png = images::png_of(&svg, scale)?;
+        let path = resolve(path)?;
+        images::write_atomic(&path, &png.bytes)?;
+        images_written.push(info(&path, ImageFormat::Png, png.width, png.height));
+    }
+    Ok(images_written)
+}
+
+fn resolve(path: &str) -> Result<PathBuf, ProtocolError> {
+    absolute(path).map_err(|source| {
+        ProtocolError::Image(ImageError::Write {
+            path: PathBuf::from(path),
+            source,
+        })
+    })
+}
+
+fn info(path: &Path, format: ImageFormat, width: u32, height: u32) -> ImageInfo {
+    ImageInfo {
+        path: path.to_string_lossy().into_owned(),
+        format,
+        width,
+        height,
+    }
+}
