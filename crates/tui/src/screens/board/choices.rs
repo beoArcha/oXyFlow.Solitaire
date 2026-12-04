@@ -67,6 +67,17 @@ pub(super) fn waste_quick(legal: &[Move]) -> Option<Choice> {
     quick(&choices(legal, PileRef::Waste, 1))
 }
 
+/// The legal move from the exposed top card of the waste pile onto `target`, if any. Where one
+/// pair of piles has several legal moves, follows the order dropping a carried card uses.
+pub(super) fn waste_to(legal: &[Move], target: PileRef) -> Option<Choice> {
+    if target == PileRef::Waste {
+        return None;
+    }
+    choices(legal, PileRef::Waste, 1)
+        .into_iter()
+        .find(|choice| choice.target == Some(target))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

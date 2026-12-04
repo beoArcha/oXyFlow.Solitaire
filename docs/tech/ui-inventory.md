@@ -431,12 +431,14 @@ The other rows that change the look:
 | Table texture | Plain, Felt, Lined | Plain | Cards |
 | Aura style, color, size, scope | section 5 | Halo, Theme, Thin, Full | Cards |
 | Target marks | on / off | on | Cards |
+| Quick move | on / off | on | Gameplay, Quick options |
+| Waste key (`e`) | Off, Semi-automatic, Automatic | Automatic | Gameplay, Quick options |
 | Full screen | Auto, On, Off | Auto | Screen |
 | Window size (own console window only) | 130×40, 195×60, 260×80 | 130×40 | Screen |
 | oXySol font, Font, Font size | section 4.3 | off, Default, Default | Screen |
 
-Quick options (`o` on the board) has Sound, Music, Aura scope, Target marks, Guide panel, Possible moves panel, Auto-finish
-and Quick move. A change there works at once and is saved for all games (`widgets/overlay/quick_options.rs`).
+Quick options (`o` on the board) has Sound, Music, Aura scope, Target marks, Guide panel, Possible moves panel, Auto-finish,
+Quick move and Waste key (`e`) (blocked when Quick move is off). A change there works at once and is saved for all games (`widgets/overlay/quick_options.rs`, `widgets/overlay/quick_aids.rs`).
 
 Saved in `Settings` but not on this screen:
 `undo_allowed` (default on), `winnable_only` (default off), and `folded_families` (default empty — every

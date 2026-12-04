@@ -15,8 +15,10 @@ mod file;
 mod full_screen;
 mod interface;
 mod low_vision;
+mod modes;
 mod priority;
 mod table;
+mod waste_key;
 mod window_size;
 pub use aids::{Aid, Aids};
 pub use card_back::CardBack;
@@ -29,8 +31,10 @@ pub use dock::DockSide;
 pub use full_screen::{Decision, FullScreen, TerminalKind, decide};
 pub use interface::{AuraColour, AuraSize, AuraStyle, InterfaceSize};
 pub use low_vision::{LOW_VISION_MIN_FONT_SIZE, LowVisionBackup};
+pub use modes::{AuraMode, ColorMode, GameGroup, GlyphMode};
 pub use priority::ProcessPriority;
 pub use table::{TableColour, TableFeel};
+pub use waste_key::{WasteKey, WasteKeyDisplay};
 pub use window_size::WindowSize;
 
 use crate::audio::{AudioOptions, AudioSettings, SILENT};
@@ -42,49 +46,6 @@ use file::SettingsFile;
 
 /// The sound style used when none is saved or the saved one no longer exists.
 pub const DEFAULT_SOUND_STYLE: &str = "default";
-
-/// How cards and markers are drawn.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum GlyphMode {
-    Font,
-    Unicode,
-    Ascii,
-}
-
-/// Color mode: detected from the terminal or forced by the player.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ColorMode {
-    Auto,
-    Ansi16,
-    Ansi256,
-    TrueColor,
-}
-
-/// Which halos the board draws: all three (focus, carried run, drop targets), or only the focus.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum AuraMode {
-    #[default]
-    Full,
-    FocusOnly,
-}
-
-/// A collapsible group in the game menu: the favourites group or a game family.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum GameGroup {
-    Favourites,
-    Klondike,
-    Spider,
-    FreeCell,
-    Pyramid,
-    Yukon,
-    Scorpion,
-    Golf,
-    TriPeaks,
-}
 
 /// Everything the player can change in the settings screen. Styles are folder ids.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -135,6 +96,9 @@ pub struct Settings {
     /// Whether `a` and a double click move a card to its best target (quick move). When off they do
     /// nothing and the moves window says why. An older saved value without the field loads as `true`.
     pub quick_move: bool,
+    /// What `e` does on the board: off, semi-automatic (to the focused pile), or automatic. An
+    /// older saved value without the field loads as `Automatic`.
+    pub waste_key: WasteKey,
     /// Which halos the board draws. An older saved value without the field loads as `Full`.
     pub aura: AuraMode,
     /// Whether the board marks the places a carried run can go (`+` and the target halo). An older
@@ -219,6 +183,7 @@ impl Default for Settings {
             winnable_only: false,
             auto_finish: true,
             quick_move: true,
+            waste_key: WasteKey::Automatic,
             aura: AuraMode::Full,
             target_marks: true,
             full_screen: FullScreen::Auto,
@@ -277,6 +242,11 @@ impl Settings {
             ColorMode::Ansi256 => ColorDepth::Ansi256,
             ColorMode::TrueColor => ColorDepth::TrueColor,
         }
+    }
+
+    /// Effective waste-key mode: `Off` whenever quick move is disabled.
+    pub const fn effective_waste_key(&self) -> WasteKey {
+        self.waste_key.effective(self.quick_move)
     }
 
     /// The part of the settings the audio output needs. While the sound is off the master level is 0,

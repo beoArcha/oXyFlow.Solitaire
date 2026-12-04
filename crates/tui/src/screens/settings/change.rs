@@ -30,10 +30,10 @@ pub(super) fn cycle_str(options: &[&str], current: &str, step: Step) -> String {
     cycle(options, current, step).to_owned()
 }
 
-fn toggled_aid(field: Field, settings: &Settings) -> Settings {
+fn changed_aid(field: Field, settings: &Settings, step: Step) -> Settings {
     field.aid().map_or_else(
         || settings.clone(),
-        |aid| settings.with_aids(aid.toggled(&settings.aids())),
+        |aid| settings.with_aids(aid.stepped(&settings.aids(), step == Step::Next)),
     )
 }
 
@@ -145,7 +145,8 @@ pub fn changed_for_facts(
         | Field::GuidePanel
         | Field::MovesPanel
         | Field::AutoFinish
-        | Field::QuickMove => return toggled_aid(field, settings),
+        | Field::QuickMove
+        | Field::WasteKey => return changed_aid(field, settings, step),
         Field::KlondikePasses
         | Field::KlondikeEmptyColumn
         | Field::SpiderDeal

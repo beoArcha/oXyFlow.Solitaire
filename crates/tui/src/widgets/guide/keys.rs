@@ -12,6 +12,7 @@ use crate::action::Action;
 use crate::i18n::t;
 use crate::input::{binding_for, primary_key};
 use crate::screens::ViewCtx;
+use crate::settings::WasteKey;
 use crate::theme::Token;
 use crate::widgets::text::{clip, wrap};
 
@@ -38,7 +39,12 @@ const fn has_waste_moves(variant: Variant) -> bool {
     )
 }
 
-fn entries(variant: Variant, undo_allowed: bool, quick_move: bool) -> Vec<Entry> {
+fn entries(
+    variant: Variant,
+    undo_allowed: bool,
+    quick_move: bool,
+    waste_key: WasteKey,
+) -> Vec<Entry> {
     let pyramid = matches!(variant, Variant::Pyramid(_));
     let no_runs = matches!(variant, Variant::Pyramid(_) | Variant::TriPeaks);
     let mut rows = vec![
@@ -57,13 +63,18 @@ fn entries(variant: Variant, undo_allowed: bool, quick_move: bool) -> Vec<Entry>
         entry(&[Action::Back], "board.guide.back"),
     ];
     if quick_move {
-        if has_waste_moves(variant) {
-            rows.push(entry(
-                &[Action::QuickMove, Action::WasteQuickMove],
-                "board.guide.quick_waste",
-            ));
-        } else {
-            rows.push(entry(&[Action::QuickMove], "board.guide.quick"));
+        match (has_waste_moves(variant), waste_key.display()) {
+            (true, Some(display)) if waste_key == WasteKey::SemiAutomatic => {
+                rows.push(entry(&[Action::QuickMove], "board.guide.quick"));
+                rows.push(entry(&[Action::WasteQuickMove], display.guide_key));
+            }
+            (true, Some(display)) => {
+                rows.push(entry(
+                    &[Action::QuickMove, Action::WasteQuickMove],
+                    display.guide_key,
+                ));
+            }
+            _ => rows.push(entry(&[Action::QuickMove], "board.guide.quick")),
         }
     }
     if !no_runs {
@@ -185,7 +196,13 @@ pub(super) fn goal(variant: Variant, width: usize, ctx: &ViewCtx<'_>) -> Vec<Lin
 
 /// The lines of the `Keys` section below its heading, the `n` row last.
 pub(super) fn keys(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
-    let rows = entries(guide.variant, guide.undo_allowed, ctx.settings.quick_move);
+    let waste_key = ctx.settings.effective_waste_key();
+    let rows = entries(
+        guide.variant,
+        guide.undo_allowed,
+        ctx.settings.quick_move,
+        waste_key,
+    );
     let key_width = rows
         .iter()
         .map(|entry| keys_text(entry.actions).chars().count())

@@ -34,6 +34,7 @@ fn the_aid_rows_and_then_the_game_options_sit_in_their_tabs_in_this_order() {
     assert_eq!(gameplay.first(), Some(&Field::GuidePanel));
     let game_options = [
         Field::QuickMove,
+        Field::WasteKey,
         Field::KlondikePasses,
         Field::KlondikeEmptyColumn,
         Field::SpiderDeal,

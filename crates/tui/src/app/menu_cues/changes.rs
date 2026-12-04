@@ -49,7 +49,7 @@ fn switches(settings: &Settings) -> impl PartialEq + use<> {
         ],
         AudioChannel::ALL.map(|channel| audio.channel(channel).enabled),
         audio.genres,
-        Aid::ALL.map(|aid| aid.is_on(&aids)),
+        Aid::ALL.map(|aid| aid != Aid::WasteKey && aid.is_on(&aids)),
     )
 }
 

@@ -2,12 +2,13 @@
 
 use oxysol_core::{Move, MoveError, PileRef, PileSnapshot, Variant};
 
-use super::choices::{Choice, choices, quick, waste_quick};
+use super::choices::{Choice, choices, quick, waste_quick, waste_to};
 use super::status::{self, error_key};
 use super::{BoardScreen, Pick};
 use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::screens::Effect;
+use crate::settings::WasteKey;
 use crate::storage::counters::MoveSource;
 
 /// Why the cards under the cursor cannot be picked up.
@@ -43,10 +44,28 @@ impl BoardScreen {
         }
     }
 
+    /// The waste move `e` plays in the current mode when not carrying, or `None` when off or
+    /// illegal now.
+    pub(super) fn waste_move(&self, legal: &[Move]) -> Option<Choice> {
+        if self.pick.is_some() {
+            return None;
+        }
+        match self.waste_key.effective(self.quick_move) {
+            WasteKey::Off => None,
+            WasteKey::SemiAutomatic => waste_to(legal, self.cursor.pile),
+            WasteKey::Automatic => waste_quick(legal),
+        }
+    }
+
     /// Quick-moves the exposed top card of the waste pile without moving the cursor.
     pub(super) fn waste_quick_move(&mut self) -> Effect {
         if !self.quick_move {
             return self.refuse_quick_off();
+        }
+        if self.waste_key == WasteKey::Off {
+            self.status = Some(status::WASTE_QUICK_OFF);
+            self.cue(SoundCue::Illegal);
+            return Effect::None;
         }
         let Some(session) = self.session.as_ref() else {
             return Effect::None;
@@ -56,9 +75,31 @@ impl BoardScreen {
             self.cue(SoundCue::Illegal);
             return Effect::None;
         }
-        match waste_quick(&session.game().legal_moves()) {
-            Some(choice) => self.play_from(choice.mv, MoveSource::Quick),
-            None => self.refuse_quick(Refusal::NoTargets),
+        if self.pick.is_some() {
+            self.status = Some(status::NOT_POSSIBLE);
+            self.cue(SoundCue::Illegal);
+            return Effect::None;
+        }
+        let legal = session.game().legal_moves();
+        if let Some(choice) = self.waste_move(&legal) {
+            return self.play_from(choice.mv, MoveSource::Quick);
+        }
+        match self.waste_key {
+            WasteKey::Off => Effect::None,
+            WasteKey::SemiAutomatic => {
+                let has_waste =
+                    session.game().piles().iter().any(|snapshot| {
+                        snapshot.pile == PileRef::Waste && !snapshot.cards.is_empty()
+                    });
+                self.status = Some(if has_waste {
+                    status::WASTE_TARGET_REJECTS
+                } else {
+                    status::NO_WASTE_CARD
+                });
+                self.cue(SoundCue::Illegal);
+                Effect::None
+            }
+            WasteKey::Automatic => self.refuse_quick(Refusal::NoTargets),
         }
     }
 

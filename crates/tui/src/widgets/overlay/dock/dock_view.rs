@@ -25,7 +25,7 @@ use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
 use crate::screens::ViewCtx;
-use crate::settings::DockSide;
+use crate::settings::{DockSide, WasteKey};
 use crate::theme::Token;
 use crate::widgets::scrollbar::{self, Metrics};
 use crate::widgets::text::wrap;
@@ -38,9 +38,10 @@ const KEY_GAP: usize = 2;
 pub fn body(modal: &Modal, width: u16) -> Vec<Row> {
     let width = usize::from(width).max(1);
     match modal {
-        Modal::HowToPlay(state) => rules_body(state.rules, state.options, width),
+        Modal::HowToPlay(state) => rules_body(state.rules, state.options, state.waste_key, width),
         Modal::CommandLine(_) => command_body(width),
-        _ => keys_body(width),
+        Modal::Help(state) => keys_body(state.waste_key, width),
+        _ => keys_body(WasteKey::Automatic, width),
     }
 }
 
@@ -114,9 +115,9 @@ fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize) {
     }
 }
 
-fn keys_body(width: usize) -> Vec<Row> {
+fn keys_body(waste_key: WasteKey, width: usize) -> Vec<Row> {
     let mut rows = Vec::new();
-    for (index, section) in help::sections().iter().enumerate() {
+    for (index, section) in help::sections_for(waste_key).iter().enumerate() {
         if index > 0 {
             push(&mut rows, "", width, "", Kind::Body);
         }
@@ -128,10 +129,10 @@ fn keys_body(width: usize) -> Vec<Row> {
     rows
 }
 
-fn rules_body(rules: Rules, options: GameOptions, width: usize) -> Vec<Row> {
+fn rules_body(rules: Rules, options: GameOptions, waste_key: WasteKey, width: usize) -> Vec<Row> {
     let mut rows = Vec::new();
     let mut detail = false;
-    for row in content::rows_with_options(rules, options) {
+    for row in content::rows_for_mode(rules, options, waste_key, content::TEXT_WIDTH) {
         let blank_lead = row.lead.trim().is_empty();
         match row.kind {
             Kind::Key if !blank_lead => {

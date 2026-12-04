@@ -9,6 +9,7 @@ use crate::action::Action;
 use crate::i18n::{t, tf};
 use crate::input::{binding_for, primary_key};
 use crate::layout::InterfaceSize;
+use crate::settings::WasteKey;
 pub use crate::widgets::text::wrap;
 
 /// Rows of text visible at once at 100 by 30, the smallest window: the first value before any event.
@@ -122,16 +123,29 @@ fn push_paragraphs(
     }
 }
 
+fn control_text(control: &Control, waste_key: WasteKey) -> Option<&'static str> {
+    if control.actions == [Action::WasteQuickMove] {
+        waste_key.display().map(|display| display.rules_key)
+    } else {
+        Some(control.text)
+    }
+}
+
 fn push_controls(
     rows: &mut Vec<Row>,
     list: &[Control],
     note: &str,
+    waste_key: WasteKey,
     params: &[(&str, &str)],
     text_width: usize,
 ) {
-    let keys: Vec<String> = list
+    let entries: Vec<(&Control, &'static str)> = list
         .iter()
-        .map(|control| keys_of(control.actions))
+        .filter_map(|control| control_text(control, waste_key).map(|text| (control, text)))
+        .collect();
+    let keys: Vec<String> = entries
+        .iter()
+        .map(|(control, _)| keys_of(control.actions))
         .collect();
     let key_width = keys
         .iter()
@@ -139,15 +153,9 @@ fn push_controls(
         .max()
         .unwrap_or(0)
         + KEY_GAP;
-    for (control, keys) in list.iter().zip(&keys) {
+    for ((_, text), keys) in entries.iter().zip(&keys) {
         let lead = format!("{keys:<key_width$}");
-        push_led(
-            rows,
-            &lead,
-            Kind::Key,
-            &tf(control.text, params),
-            text_width,
-        );
+        push_led(rows, &lead, Kind::Key, &tf(text, params), text_width);
     }
     push_led(rows, "", Kind::Body, &tf(note, params), text_width);
 }
@@ -159,6 +167,7 @@ pub fn rows(rules: Rules) -> Vec<Row> {
 }
 
 /// Every row of the page of `rules` under `options` at the default interface scale.
+#[cfg(test)]
 pub fn rows_with_options(rules: Rules, options: GameOptions) -> Vec<Row> {
     rows_for_options(rules, options, TEXT_WIDTH)
 }
@@ -170,7 +179,18 @@ pub fn rows_for(rules: Rules, text_width: usize) -> Vec<Row> {
 }
 
 /// Every row of the page of `rules` under `options`, word-wrapped to `text_width` columns.
+#[cfg(test)]
 pub fn rows_for_options(rules: Rules, options: GameOptions, text_width: usize) -> Vec<Row> {
+    rows_for_mode(rules, options, WasteKey::Automatic, text_width)
+}
+
+/// Every row of the page of `rules` under `options` and `waste_key`, word-wrapped to `text_width`.
+pub fn rows_for_mode(
+    rules: Rules,
+    options: GameOptions,
+    waste_key: WasteKey,
+    text_width: usize,
+) -> Vec<Row> {
     let page = page(rules);
     let owned = placeholders();
     let params: Vec<(&str, &str)> = owned
@@ -201,6 +221,7 @@ pub fn rows_for_options(rules: Rules, options: GameOptions, text_width: usize) -
         &mut rows,
         page.controls,
         page.controls_note,
+        waste_key,
         &params,
         text_width,
     );

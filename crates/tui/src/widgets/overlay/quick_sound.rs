@@ -27,7 +27,12 @@ const PAREN_COLS: usize = 2;
 pub(super) fn is_music_blocked(state: &QuickOptions) -> bool {
     blocking_switch_parts(
         Field::Channel(AudioChannel::Music),
-        (state.sound.enabled, state.music.enabled, AuraStyle::Halo),
+        (
+            state.sound.enabled,
+            state.music.enabled,
+            AuraStyle::Halo,
+            true,
+        ),
         state.audio_available,
         FontFacts::default(),
     )

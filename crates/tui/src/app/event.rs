@@ -157,8 +157,9 @@ impl App {
 
     pub(super) fn on_modal_mouse(&mut self, event: &MouseEvent) -> Effect {
         let area = self.screen_rect();
+        let waste_key = self.settings.effective_waste_key();
         let outcome = self.modal.as_mut().and_then(|modal| {
-            overlay::handle_mouse_with_options(
+            let outcome = overlay::handle_mouse_with_options(
                 modal,
                 area,
                 &self.board,
@@ -166,7 +167,9 @@ impl App {
                 self.now,
                 event,
                 self.settings.interface_size,
-            )
+            );
+            modal.set_waste_key(waste_key);
+            outcome
         });
         self.sync_quick();
         self.finish_modal(outcome)

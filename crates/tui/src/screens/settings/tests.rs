@@ -32,6 +32,7 @@ mod styles;
 mod table;
 mod tabs;
 mod unavailable;
+mod waste_key;
 mod window_size;
 
 use super::options::{FIELDS, Field, Step};
