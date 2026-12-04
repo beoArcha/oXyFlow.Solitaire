@@ -110,6 +110,7 @@ fn terminal_zoom(group: HelpGroup) -> Option<Row> {
 }
 
 /// Every topic: the key table grouped by [`HelpGroup`], then the game menu keys and the mouse gestures.
+#[cfg(test)]
 pub fn sections() -> Vec<Section> {
     sections_for(WasteKey::Automatic)
 }

@@ -167,6 +167,7 @@ pub fn rows(rules: Rules) -> Vec<Row> {
 }
 
 /// Every row of the page of `rules` under `options` at the default interface scale.
+#[cfg(test)]
 pub fn rows_with_options(rules: Rules, options: GameOptions) -> Vec<Row> {
     rows_for_options(rules, options, TEXT_WIDTH)
 }
@@ -178,6 +179,7 @@ pub fn rows_for(rules: Rules, text_width: usize) -> Vec<Row> {
 }
 
 /// Every row of the page of `rules` under `options`, word-wrapped to `text_width` columns.
+#[cfg(test)]
 pub fn rows_for_options(rules: Rules, options: GameOptions, text_width: usize) -> Vec<Row> {
     rows_for_mode(rules, options, WasteKey::Automatic, text_width)
 }
