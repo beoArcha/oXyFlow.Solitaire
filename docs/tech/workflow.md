@@ -27,6 +27,7 @@ R-17, T-19, T-21, T-22, T-23). Gates: `architecture.md`, section "Quality gates"
 | `cargo xtask mst render <file.mst> [--style <id>]` | renders the sheet in every style (or `--style <id>`) to 16-bit 44100 Hz mono WAV under `target/audio/` and prints per-file and per-section metrics | authoring |
 | `cargo xtask affected --base origin/main` | prints the affected packages (`*` means all) | used by `check --pr` |
 | `cargo xtask report` | prints the last check result as Markdown; paste it into the PR's "Check result" section | run after `check` |
+| `cargo xtask scenarios [--viewport <cols>x<rows>]... [--out <dir>] [<name>...]` | builds `oxysol` with `--features dev-bridge` and runs `dev/scenarios/*.jsonl` at `80x24`, `100x30`, `120x40` and `160x50` into `target/scenarios/` | after a change to the interface |
 | `cargo xtask-art locale-diff [<lang>]` | missing, extra and placeholder-mismatched keys against `en-US` | translations |
 | `cargo xtask-art screenshots` | regenerates the SVG screenshots and animations of the player site (see "Player site") | run by hand; commit the result |
 | `cargo xtask preflight [--card <ID>] [--base <ref>] [--ci]` | fetches `origin`; reports how far the branch is behind and ahead of `origin/main` (a warning when behind); runs the conflict-marker and decision-ID lints; with `--card`, warns about changed files that the card's `Files` line does not name; `--ci` then runs `check --pr <base>` | run before `check --quick` (see "Before you open a PR") |
@@ -184,7 +185,9 @@ the first frame, then for each next frame only the changed runs of cells, shown 
 `prefers-reduced-motion` it shows the last frame and does not move).
 
 The scenes use fixed seeds and a fixed clock, so the output does not change between runs. Run the command after any
-change to the look of the game, and commit the files it writes. The scene scripts are in `xtask/src/screenshots/`
+change to the look of the game, and commit the files it writes. To inspect every screen and dialog across all four
+target viewports (`80x24`, `100x30`, `120x40`, `160x50`), run `cargo xtask scenarios` (see
+[the baseline scenario pack](../../dev/scenarios/README.md)); its output under `target/scenarios/` is local and not committed. The scene scripts are in `xtask/src/screenshots/`
 (`stills.rs`, `motion.rs`); alternative texts are in `labels.rs`. The command depends on `oxysol-tui`,
 `oxysol-core` and `ratatui`; the TUI exposes nothing extra for it.
 

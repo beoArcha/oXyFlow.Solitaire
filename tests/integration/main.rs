@@ -7,6 +7,8 @@ mod dev_bridge;
 #[cfg(feature = "dev-bridge")]
 mod dev_bridge_capture;
 #[cfg(feature = "dev-bridge")]
+mod dev_bridge_scenarios;
+#[cfg(feature = "dev-bridge")]
 mod dev_bridge_script;
 #[cfg(feature = "dev-bridge")]
 mod dev_bridge_script_folder;

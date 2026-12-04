@@ -1,0 +1,13 @@
+{"cmd":"start","game":"klondike","seed":12345,"include_state":false}
+{"cmd":"key","key":"n","include_state":false}
+{"cmd":"snapshot","name":"new-game","include_text":false,"include_state":false}
+{"cmd":"key","key":"Esc","include_state":false}
+{"cmd":"key","key":"R","include_state":false}
+{"cmd":"snapshot","name":"restart","include_text":false,"include_state":false}
+{"cmd":"key","key":"Esc","include_state":false}
+{"cmd":"key","key":"p","include_state":false}
+{"cmd":"snapshot","name":"pause","include_text":false,"include_state":false}
+{"cmd":"key","key":"Esc","include_state":false}
+{"cmd":"key","key":"q","include_state":false}
+{"cmd":"snapshot","name":"quit","include_text":false,"include_state":false}
+{"cmd":"quit"}

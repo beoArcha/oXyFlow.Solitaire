@@ -1,0 +1,7 @@
+{"cmd":"start","game":"klondike","seed":12345,"include_state":false}
+{"cmd":"key","key":"g","include_state":false}
+{"cmd":"snapshot","name":"guide","include_text":false,"include_state":false}
+{"cmd":"start","game":"klondike","seed":12345,"include_state":false}
+{"cmd":"key","key":"v","include_state":false}
+{"cmd":"snapshot","name":"moves","include_text":false,"include_state":false}
+{"cmd":"quit"}

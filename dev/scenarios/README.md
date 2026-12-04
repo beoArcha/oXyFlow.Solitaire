@@ -1,0 +1,44 @@
+# Baseline scenario pack
+
+Deterministic `--dev-script` scenarios covering the main screens, menus, help placements,
+dialogs and game boards across terminal sizes.
+
+## Running the pack
+
+Run every scenario at all four baseline viewports (`80x24`, `100x30`, `120x40`, `160x50`):
+
+```sh
+cargo xtask scenarios
+```
+
+Select viewports, an output folder, or specific scenarios by name (the file name without `.jsonl`):
+
+```sh
+cargo xtask scenarios --viewport 100x30 --viewport 120x40 --out target/scenarios menu help
+```
+
+Output is written to `<out>/<cols>x<rows>/<scenario>/` (by default
+`target/scenarios/<cols>x<rows>/<scenario>/`), containing `frames/NNNN-<name>.svg`,
+`frames/NNNN-<name>.png`, `logs.jsonl` and `manifest.json`. Running twice into the same folder
+replaces the earlier run's output.
+
+At `80x24`, every frame shows the too-small notice; at `100x30` and `120x40`, docked help stays
+centred because docking requires at least 130 columns, and `g` / `v` open modal windows instead
+of toggling side panels.
+
+## Scenarios
+
+| File | Frames | What to look at |
+|---|---|---|
+| `board_windows.jsonl` | `guide`, `moves` | Klondike guide (`g`) and possible moves (`v`) windows on compact screens (`100x30`, `120x40`), and side-panel toggles on wide screens (`160x50`) |
+| `dialogs.jsonl` | `new-game`, `restart`, `pause`, `quit` | Board confirmation and pause modals (`n`, `R`, `p`, `q`) over Klondike: button focus, prompt wrapping and board hiding under Pause |
+| `freecell.jsonl` | `board`, `quick-options` | FreeCell deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
+| `game_select.jsonl` | `choose-a-game` | Choose a game screen: family headings, badges, search box, toggles and footer |
+| `help.jsonl` | `centre-keys`, `centre-rules`, `centre-command-line`, `right-keys`, `right-rules`, `right-command-line`, `left-keys`, `left-rules`, `left-command-line` | Help overlay centred, docked right and docked left (`d`), across all three tabs (`Keys`, `Rules`, `Command line`) |
+| `klondike.jsonl` | `board`, `quick-options` | Klondike deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
+| `menu.jsonl` | `main-menu`, `language-list` | Plain main menu (logo, low-vision banner, items, language selector) and with the language dropdown open |
+| `pyramid.jsonl` | `board`, `quick-options` | Pyramid deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
+| `settings.jsonl` | `popular`, `cards`, `screen`, `sound`, `gameplay` | Every Settings tab (`Popular`, `Cards`, `Screen`, `Sound`, `Gameplay`), preview visibility, row alignment and descriptions |
+| `spider.jsonl` | `board`, `quick-options` | Spider deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
+| `stats.jsonl` | `statistics` | Statistics screen on a fresh session (empty history notice, action buttons, footer) |
+| `yukon.jsonl` | `board`, `quick-options` | Yukon deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
