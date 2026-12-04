@@ -1,0 +1,136 @@
+use std::collections::BTreeSet;
+use std::time::Duration;
+
+use oxysol_audio::{Audition, MAX_CLIPS};
+use oxysol_tui::audio::SoundSample;
+use oxysol_tui::settings::{CelebrationChoice, CelebrationFamilies};
+
+use super::sample::clips;
+use super::step::load_library;
+use super::*;
+
+const TURNS: u64 = 8;
+const LONGEST_WIN: Duration = Duration::from_secs(5);
+const LONGEST_MUSIC: Duration = Duration::from_secs(10);
+
+fn library() -> Arc<Library> {
+    Arc::new(load_library(RATE).expect("embedded assets load"))
+}
+
+fn every_sample() -> Vec<SoundSample> {
+    let mut samples = vec![
+        SoundSample::Overall,
+        SoundSample::Game,
+        SoundSample::Menu,
+        SoundSample::Win(CelebrationFamilies::ALL),
+        SoundSample::Music(MusicGenres::ALL),
+    ];
+    samples.extend(MusicGenre::ALL.map(|genre| SoundSample::Music(only(genre))));
+    samples
+}
+
+fn only(genre: MusicGenre) -> MusicGenres {
+    let mut genres = MusicGenres::NONE;
+    genres.set(genre, true);
+    genres
+}
+
+/// The sounds `sample` can start with over several turns.
+fn first_sounds(lib: &Library, sample: SoundSample) -> BTreeSet<&str> {
+    (0..TURNS)
+        .filter_map(|turn| clips(sample, lib, turn).first().map(|(id, _)| *id))
+        .collect()
+}
+
+fn all_off() -> AudioOptions {
+    let mut options = AudioOptions {
+        master: 100,
+        genres: MusicGenres::NONE,
+        ..AudioOptions::default()
+    };
+    for channel in [
+        &mut options.music,
+        &mut options.game,
+        &mut options.win,
+        &mut options.menu,
+    ] {
+        channel.enabled = false;
+    }
+    options
+}
+
+#[test]
+fn every_sample_is_heard_in_every_style_with_every_row_off_and_keeps_its_limit() {
+    let lib = library();
+    for style in style_list() {
+        for sample in every_sample() {
+            let parts = clips(sample, &lib, 0);
+            assert!((1..=MAX_CLIPS).contains(&parts.len()), "{sample:?}");
+            let longest: Duration = parts.iter().map(|(_, longest)| *longest).sum();
+            let mut resolved = [None; MAX_CLIPS];
+            for (slot, (id, longest)) in resolved.iter_mut().zip(&parts) {
+                *slot = lib.clip(id, *longest);
+                assert!(slot.is_some(), "{sample:?} has no sound {id}");
+            }
+            let mut engine = configured_engine(&lib, &style.id, all_off(), 1);
+            engine.apply(Command::Audition(Audition {
+                id: 1,
+                clips: resolved,
+            }));
+            let heard = render_engine(&mut engine, SECOND);
+            assert!(peak(&heard) > 1e-3, "{sample:?} in {}", style.id);
+            let rest = longest.as_secs() as usize + 1;
+            render_engine(&mut engine, rest * SECOND);
+            assert_eq!(engine.finished_audition(), 1, "{sample:?}");
+        }
+    }
+}
+
+#[test]
+fn the_sound_and_its_timbre_are_a_card_and_a_short_win_phrase() {
+    let lib = library();
+    let parts = clips(SoundSample::Overall, &lib, 0);
+    let [(card, _), (phrase, longest)] = parts[..] else {
+        panic!("two sounds expected: {parts:?}");
+    };
+    assert_eq!(card, "card_place");
+    assert!(CelebrationId::from_id(phrase).is_some());
+    assert!(longest < LONGEST_WIN);
+}
+
+#[test]
+fn a_win_sample_is_a_piece_of_the_chosen_celebration_for_at_most_five_seconds() {
+    let lib = library();
+    for choice in CelebrationChoice::ALL {
+        let families = choice.to_families();
+        let expected: BTreeSet<&str> = CelebrationId::ALL
+            .into_iter()
+            .filter(|id| families.contains(id.family()))
+            .map(CelebrationId::id)
+            .collect();
+        assert_eq!(first_sounds(&lib, SoundSample::Win(families)), expected);
+        let [(_, longest)] = clips(SoundSample::Win(families), &lib, 0)[..] else {
+            panic!("one piece expected");
+        };
+        assert_eq!(longest, LONGEST_WIN);
+    }
+}
+
+#[test]
+fn a_music_sample_is_a_piece_of_an_allowed_genre_for_at_most_ten_seconds() {
+    let lib = library();
+    for genre in MusicGenre::ALL {
+        let expected: BTreeSet<&str> = lib.music_with_tag(genre.id()).into_iter().collect();
+        assert!(!expected.is_empty());
+        assert_eq!(
+            first_sounds(&lib, SoundSample::Music(only(genre))),
+            expected
+        );
+    }
+    let all = first_sounds(&lib, SoundSample::Music(MusicGenres::ALL));
+    assert!(all.len() >= MusicGenre::ALL.len());
+    let [(_, longest)] = clips(SoundSample::Music(MusicGenres::ALL), &lib, 0)[..] else {
+        panic!("one piece expected");
+    };
+    assert_eq!(longest, LONGEST_MUSIC);
+}

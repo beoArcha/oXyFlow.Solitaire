@@ -6,6 +6,7 @@ klondike_empty_column = "Klondike: coluna vazia"
 spider_deal = "Spider: regra de distribuição"
 golf_wrap = "Golf: Rei e Ás"
 golf_king_stops = "Golf: sobre um Rei"
+tripeaks_wrap = "TriPeaks: Rei e Ás"
 language = "Idioma"
 low_vision = "Baixa visão"
 theme = "Tema"
@@ -73,6 +74,7 @@ klondike_empty_column = "O que pode ir para uma coluna vazia. Vale para o próxi
 spider_deal = "Se uma fileira pode ser distribuída com uma coluna vazia. Vale para o próximo jogo de Spider; só o padrão tem a busca."
 golf_wrap = "Se Rei e Ás contam como vizinhos. Vale para o próximo jogo de Golf; só o padrão tem a busca de distribuições vencíveis."
 golf_king_stops = "Se uma Dama pode ir sobre um Rei do descarte. Vale para o próximo jogo de Golf; só o padrão tem a busca."
+tripeaks_wrap = "Se Rei e Ás contam como vizinhos. Vale para o próximo jogo de TriPeaks; só o padrão tem a busca de distribuições vencíveis."
 language = "O idioma de todo o texto. Muda imediatamente."
 low_vision_console = "Alto contraste (7:1), maiores cartas, aura grossa, texto em negrito, leques largos, tamanho da fonte 24+ px."
 low_vision_wt = "Alto contraste (7:1), maiores cartas, aura grossa, texto em negrito, leques largos. Aumentar fonte: Ctrl+= / Ctrl+-."
@@ -215,6 +217,7 @@ no_device = "Áudio indisponível: nenhum dispositivo de som foi encontrado."
 remote = "Áudio indisponível: esta é uma sessão remota."
 not_built = "Áudio não incluído nesta versão."
 style_failed = "Áudio indisponível: o timbre selecionado não pôde ser carregado."
+off = "O som está desligado: ligue-o para ouvir."
 
 [footer]
 change = "Mudar"
@@ -222,6 +225,7 @@ arrows = "{arrows} Mudar"
 tabs = "{prev} / {next}: aba"
 
 toggle = "Ligado/Desligado"
+listen = "Ouvir"
 editing = "Enter: aplicar  Esc: cancelar"
 
 [graphics]

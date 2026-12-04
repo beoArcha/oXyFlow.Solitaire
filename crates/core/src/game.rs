@@ -112,6 +112,8 @@ pub struct GameOptions {
     pub golf_wrap: bool,
     /// Golf: whether a king on top of the waste ends the chain (nothing may be played onto a king).
     pub golf_king_stops: bool,
+    /// TriPeaks: whether a king and an ace are not adjacent (`true`); the default has them adjacent.
+    pub tripeaks_no_wrap: bool,
 }
 
 impl GameOptions {
@@ -122,6 +124,7 @@ impl GameOptions {
         spider_deal_empty: false,
         golf_wrap: false,
         golf_king_stops: false,
+        tripeaks_no_wrap: false,
     };
 
     /// Keeps only the options that apply to `variant`; resets every other field to its default.
@@ -141,11 +144,13 @@ impl GameOptions {
                 golf_king_stops: self.golf_king_stops,
                 ..Self::DEFAULT
             },
-            Variant::FreeCell
-            | Variant::Pyramid(_)
-            | Variant::Yukon(_)
-            | Variant::Scorpion(_)
-            | Variant::TriPeaks => Self::DEFAULT,
+            Variant::TriPeaks => Self {
+                tripeaks_no_wrap: self.tripeaks_no_wrap,
+                ..Self::DEFAULT
+            },
+            Variant::FreeCell | Variant::Pyramid(_) | Variant::Yukon(_) | Variant::Scorpion(_) => {
+                Self::DEFAULT
+            }
         }
     }
 
@@ -269,7 +274,7 @@ pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn G
         Variant::Yukon(rules) => Box::new(Yukon::deal(rules, seed)),
         Variant::Scorpion(rules) => Box::new(Scorpion::deal(rules, seed)),
         Variant::Golf => Box::new(Golf::deal_with(seed, options)),
-        Variant::TriPeaks => Box::new(TriPeaks::deal(seed)),
+        Variant::TriPeaks => Box::new(TriPeaks::deal_with(seed, options)),
     }
 }
 
@@ -413,6 +418,7 @@ mod tests {
             spider_deal_empty: true,
             golf_wrap: true,
             golf_king_stops: true,
+            tripeaks_no_wrap: true,
         };
         assert_eq!(
             all.for_variant(Variant::Klondike(DrawCount::One)),
@@ -437,18 +443,41 @@ mod tests {
                 ..GameOptions::DEFAULT
             }
         );
+        assert_eq!(
+            all.for_variant(Variant::TriPeaks),
+            GameOptions {
+                tripeaks_no_wrap: true,
+                ..GameOptions::DEFAULT
+            }
+        );
         for other in [
             Variant::FreeCell,
             Variant::Pyramid(PyramidRules::Relaxed),
             Variant::Yukon(YukonRules::Classic),
             Variant::Scorpion(ScorpionRules::Classic),
-            Variant::TriPeaks,
         ] {
             assert!(all.is_default_for(other), "{other:?}");
         }
         assert!(!all.is_default_for(Variant::Klondike(DrawCount::Three)));
         assert!(!all.is_default_for(Variant::Spider(SuitCount::One)));
         assert!(!all.is_default_for(Variant::Golf));
+        assert!(!all.is_default_for(Variant::TriPeaks));
+    }
+
+    #[test]
+    fn tripeaks_option_and_golf_options_do_not_leak_into_each_other() {
+        let golf_only = GameOptions {
+            golf_wrap: true,
+            golf_king_stops: true,
+            ..GameOptions::DEFAULT
+        };
+        assert!(golf_only.is_default_for(Variant::TriPeaks));
+        let tripeaks_only = GameOptions {
+            tripeaks_no_wrap: true,
+            ..GameOptions::DEFAULT
+        };
+        assert!(tripeaks_only.is_default_for(Variant::Golf));
+        assert!(!tripeaks_only.is_default_for(Variant::TriPeaks));
     }
 
     #[test]
@@ -463,6 +492,25 @@ mod tests {
                 golf_wrap: true,
                 ..GameOptions::DEFAULT
             }
+        );
+        let stored_before_option = serde_json::from_str::<GameOptions>(
+            r#"{"klondike_passes":"one","golf_wrap":true,"golf_king_stops":false}"#,
+        )
+        .expect("options stored before the TriPeaks option parse");
+        assert!(!stored_before_option.tripeaks_no_wrap);
+        assert!(stored_before_option.is_default_for(Variant::TriPeaks));
+    }
+
+    #[test]
+    fn tripeaks_no_wrap_round_trips_through_json() {
+        let options = GameOptions {
+            tripeaks_no_wrap: true,
+            ..GameOptions::DEFAULT
+        };
+        let json = serde_json::to_string(&options).expect("options serialize");
+        assert_eq!(
+            serde_json::from_str::<GameOptions>(&json).expect("options parse"),
+            options
         );
     }
 }

@@ -32,7 +32,7 @@ scorpion = "Build four runs from king down to ace in one suit; empty columns tak
 wasp = "Build four runs from king down to ace in one suit; any card goes on an empty column."
 three_blind_mice = "Build four suit runs from king to ace; ten columns, two reserve cards and no stock."
 golf = "Play column cards onto the waste when they are one rank higher or lower."
-tripeaks = "Clear the three peaks onto the waste by playing cards one rank higher or lower (K-A wraps)."
+tripeaks = "Clear the three peaks onto the waste by playing cards one rank higher or lower."
 
 
 [seed]

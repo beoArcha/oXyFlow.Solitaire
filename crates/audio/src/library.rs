@@ -1,5 +1,7 @@
 //! Immutable preloaded audio library: styles, tags, sequences and [`Mix`] evaluation.
 
+#[cfg(feature = "device")]
+mod audible;
 mod error;
 mod manifest;
 mod styles;
@@ -11,9 +13,11 @@ mod tests;
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
+use std::time::Duration;
 
 use oxysol_music::{Kit, Sequence};
 
+use crate::engine::Clip;
 use crate::settings::{Settings, level_gain};
 pub use error::LibraryError;
 use manifest::{LoadedStyle, LogicalSound, SoundEntry, build_library};
@@ -205,49 +209,33 @@ impl Library {
         }
     }
 
-    #[cfg(feature = "device")]
-    pub(crate) fn is_mix_audible(&self, mix: &Mix) -> bool {
-        mix.style().is_some()
-            && mix.master() > 0.0
-            && (0..self.entries.len()).any(|idx| mix.is_on(idx) && mix.gain(idx) > 0.0)
-    }
-
-    #[cfg(feature = "device")]
-    pub(crate) fn is_scene_audible(&self, tag: Option<Tag>, mix: &Mix) -> bool {
-        let Some(tag) = tag else {
-            return false;
-        };
-        mix.style().is_some()
-            && mix.master() > 0.0
-            && self
-                .music_entries
-                .iter()
-                .copied()
-                .any(|idx| self.entry_has_tag(idx, tag) && mix.is_on(idx) && mix.gain(idx) > 0.0)
-    }
-
-    #[cfg(feature = "device")]
-    pub(crate) fn is_sound_audible(&self, key: SoundKey, mix: &Mix) -> bool {
-        let Some(style_idx) = mix.style() else {
-            return false;
-        };
-        if mix.master() <= 0.0 {
-            return false;
-        }
-        let entry = match self.sound_kind(key) {
-            Some(SoundKind::Effect) => self.effect_entry(key, style_idx),
-            Some(SoundKind::Music | SoundKind::Win) => self.shared_entry(key),
-            None => None,
-        };
-        entry.is_some_and(|idx| mix.is_on(idx) && mix.gain(idx) > 0.0)
-    }
-
     pub fn tag(&self, name: &str) -> Option<Tag> {
         self.tag_index.get(name).copied()
     }
 
     pub fn sound(&self, id: &str) -> Option<SoundKey> {
         self.sound_index.get(id).copied()
+    }
+
+    /// The ids of the music pieces that have the tag `name`, in manifest order.
+    pub fn music_with_tag(&self, name: &str) -> Vec<&str> {
+        let Some(tag) = self.tag(name) else {
+            return Vec::new();
+        };
+        self.music_entries
+            .iter()
+            .filter(|&&entry| self.entry_has_tag(entry, tag))
+            .filter_map(|&entry| self.entry_id(entry))
+            .collect()
+    }
+
+    /// The sound `id` cut to `longest`.
+    pub fn clip(&self, id: &str, longest: Duration) -> Option<Clip> {
+        let frames = longest.as_secs_f64() * f64::from(self.sample_rate);
+        Some(Clip {
+            sound: self.sound(id)?,
+            frames: frames as u32,
+        })
     }
 
     pub(crate) fn kit_by_index(&self, idx: usize) -> Option<&Kit> {

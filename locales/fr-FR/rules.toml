@@ -152,6 +152,7 @@ layout_1 = "28 cartes forment trois pics qui se chevauchent en rangées de 3, 6,
 layout_2 = "Une carte commence la défausse ; les 23 autres forment la pioche. Il n'y a ni fondation ni nouvelle donne."
 moves_1 = "Joue une carte visible et dégagée d'un pic sur la défausse quand son rang est d'un cran plus haut ou plus bas que la carte du dessus de la défausse, dans n'importe quelle couleur : un 7 va sur un 6 ou un 8."
 moves_2 = "Le roi et l'as bouclent entre eux : un roi va sur un as et un as va sur un roi."
+moves_2_no_wrap = "Le roi et l'as ne sont pas voisins, donc pas de bouclage : seule une dame va sur un roi, et seul un 2 sur un as."
 moves_3 = "Chaque carte jouée devient la nouvelle carte du dessus de la défausse : une suite peut monter, descendre ou changer de sens."
 moves_4 = "Quand aucune carte des pics ne convient, retourne la carte suivante de la pioche sur la défausse. Pioche vide et aucune carte jouable : tu es bloqué."
 tips_1 = "Cherche de longues suites qui découvrent des cartes face cachée dans les pics."

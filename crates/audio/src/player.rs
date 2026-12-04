@@ -10,6 +10,8 @@ pub mod shared;
 mod worker;
 
 #[cfg(test)]
+mod audition_tests;
+#[cfg(test)]
 mod fake_device;
 #[cfg(test)]
 mod lifecycle_tests;
@@ -30,7 +32,7 @@ use loss::{Loss, LossLog};
 pub use worker::Loader;
 use worker::ReopenWorker;
 
-use crate::engine::{Command, PlaylistState};
+use crate::engine::{Audition, Command, MAX_CLIPS, PlaylistState};
 use crate::library::Library;
 use crate::settings::Settings;
 
@@ -127,6 +129,44 @@ impl<S: AudioStream + 'static> Player<S> {
             let resolved = active.library.tag(tag)?;
             Some((Command::Stop(resolved), false))
         });
+    }
+
+    /// Plays `clips`, at most [`MAX_CLIPS`] of them, one after another in place of a running
+    /// audition, each no longer than its time. Switches are ignored, levels are followed, and the
+    /// music waits until the end. An unknown sound is left out.
+    pub fn audition(&mut self, clips: &[(&str, Duration)]) {
+        self.deliver(|active| {
+            let mut resolved = [None; MAX_CLIPS];
+            let known = clips
+                .iter()
+                .filter_map(|&(id, longest)| active.library.clip(id, longest));
+            for (slot, clip) in resolved.iter_mut().zip(known) {
+                *slot = Some(clip);
+            }
+            let audition = Audition {
+                id: active.begin_audition(),
+                clips: resolved,
+            };
+            Some((Command::Audition(audition), true))
+        });
+    }
+
+    pub fn end_audition(&mut self) {
+        self.deliver(|active| {
+            active
+                .forget_audition()
+                .then_some((Command::EndAudition, false))
+        });
+    }
+
+    /// Whether an audition is waiting to start or playing. It ends by itself, with
+    /// [`Player::end_audition`], or with its output: a reopened one does not take it up again.
+    pub fn is_auditioning(&self) -> bool {
+        self.is_running()
+            && self
+                .stream
+                .as_ref()
+                .is_some_and(ActiveStream::is_auditioning)
     }
 
     /// Call regularly: delivers waiting commands, drops a lost output and reopens it, and pauses an

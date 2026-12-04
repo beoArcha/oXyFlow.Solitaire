@@ -302,9 +302,8 @@ pub fn resolve_key(rules: Rules, options: GameOptions, key: &'static str) -> Opt
         Rules::Klondike => resolve_klondike(options, key),
         Rules::Spider => resolve_spider(options, key),
         Rules::Golf => resolve_golf(options, key),
-        Rules::FreeCell | Rules::Pyramid | Rules::Yukon | Rules::Scorpion | Rules::TriPeaks => {
-            Some(key)
-        }
+        Rules::TriPeaks => resolve_tripeaks(options, key),
+        Rules::FreeCell | Rules::Pyramid | Rules::Yukon | Rules::Scorpion => Some(key),
     }
 }
 
@@ -328,6 +327,16 @@ fn resolve_spider(options: GameOptions, key: &'static str) -> Option<&'static st
         "rules.spider.moves_5" if options.spider_deal_empty => {
             Some("rules.spider.moves_5_deal_empty")
         }
+        _ => Some(key),
+    }
+}
+
+fn resolve_tripeaks(options: GameOptions, key: &'static str) -> Option<&'static str> {
+    match key {
+        "rules.tripeaks.moves_2" if options.tripeaks_no_wrap => {
+            Some("rules.tripeaks.moves_2_no_wrap")
+        }
+        "rules.tripeaks.tips_2" if options.tripeaks_no_wrap => None,
         _ => Some(key),
     }
 }

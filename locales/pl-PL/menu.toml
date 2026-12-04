@@ -32,7 +32,7 @@ scorpion = "Zbuduj cztery ciągi od króla do asa w jednym kolorze; puste kolumn
 wasp = "Zbuduj cztery ciągi od króla do asa w jednym kolorze; na pustą kolumnę dowolna karta."
 three_blind_mice = "Zbuduj cztery ciągi od króla do asa; dziesięć kolumn, dwie karty rezerwy, bez talii."
 golf = "Zagrywaj karty z kolumn na stos odrzuconych, gdy są o rangę wyższe lub niższe."
-tripeaks = "Opróżnij trzy szczyty na stos odrzuconych kartami o jedną rangę wyższymi lub niższymi (K-A łączy się)."
+tripeaks = "Opróżnij trzy szczyty na stos odrzuconych kartami o jedną rangę wyższymi lub niższymi."
 
 [seed]
 title_game = "Nowa gra z ziarna: {game}"

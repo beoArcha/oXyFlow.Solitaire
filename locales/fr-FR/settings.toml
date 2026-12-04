@@ -6,6 +6,7 @@ klondike_empty_column = "Klondike : colonne vide"
 spider_deal = "Spider : règle de donne"
 golf_wrap = "Golf : Roi et As"
 golf_king_stops = "Golf : sur un Roi"
+tripeaks_wrap = "TriPeaks : Roi et As"
 language = "Langue"
 low_vision = "Basse vision"
 theme = "Thème"
@@ -73,6 +74,7 @@ klondike_empty_column = "Ce qui peut aller sur une colonne vide. S'applique à l
 spider_deal = "Si une rangée peut être donnée avec une colonne vide. S'applique à la prochaine partie de Spider ; seule la valeur par défaut a la recherche."
 golf_wrap = "Si le Roi et l'As comptent comme voisins. S'applique à la prochaine partie de Golf ; seule la valeur par défaut a la recherche."
 golf_king_stops = "Si une Dame peut aller sur un Roi de la défausse. S'applique à la prochaine partie de Golf ; seule la valeur par défaut a la recherche."
+tripeaks_wrap = "Si le Roi et l'As comptent comme voisins. S'applique à la prochaine partie de TriPeaks ; seule la valeur par défaut a la recherche."
 language = "La langue de tous les textes. Changement immédiat."
 low_vision_console = "Contraste élevé (7:1), cartes maximales, aura épaisse, texte gras, éventails larges, taille de police 24+ px."
 low_vision_wt = "Contraste élevé (7:1), cartes maximales, aura épaisse, texte gras, éventails larges. Agrandir police : Ctrl+= / Ctrl+-."
@@ -215,6 +217,7 @@ no_device = "Son indisponible : aucun périphérique audio fonctionnel trouvé."
 remote = "Son indisponible : session distante."
 not_built = "Le son n'est pas inclus dans cette version."
 style_failed = "Son indisponible : impossible de charger le timbre sélectionné."
+off = "Le son est coupé : activez-le pour écouter."
 
 [footer]
 change = "Modifier"
@@ -222,6 +225,7 @@ arrows = "{arrows} Modifier"
 tabs = "{prev} / {next} : onglet"
 
 toggle = "Oui/Non"
+listen = "Écouter"
 editing = "Entrée : appliquer  Échap : annuler"
 
 [graphics]

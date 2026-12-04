@@ -6,6 +6,7 @@ klondike_empty_column = "Klondike: pusta kolumna"
 spider_deal = "Spider: zasada rozdania"
 golf_wrap = "Golf: Król i As"
 golf_king_stops = "Golf: na Króla"
+tripeaks_wrap = "TriPeaks: Król i As"
 language = "Język"
 low_vision = "Tryb słabowidzący"
 theme = "Motyw"
@@ -73,6 +74,7 @@ klondike_empty_column = "Co można położyć na pustej kolumnie. Dotyczy nastę
 spider_deal = "Czy można rozdać rząd, gdy kolumna jest pusta. Dotyczy następnej gry Spider; szukanie rozdań do wygrania tylko domyślnie."
 golf_wrap = "Czy Król i As sąsiadują rangą. Dotyczy następnej gry Golf; szukanie rozdań do wygrania tylko przy ustawieniu domyślnym."
 golf_king_stops = "Czy na Króla na stosie można zagrać Damę. Dotyczy następnej gry Golf; szukanie rozdań do wygrania tylko domyślnie."
+tripeaks_wrap = "Czy Król i As sąsiadują rangą. Dotyczy następnej gry TriPeaks; szukanie rozdań do wygrania tylko przy ustawieniu domyślnym."
 language = "Język wszystkich tekstów. Zmienia się od razu."
 low_vision_console = "Wysoki kontrast (7:1), największe karty, gruba aura, pogrubiony tekst, szersze wachlarze, czcionka 24+ px."
 low_vision_wt = "Wysoki kontrast (7:1), największe karty, gruba aura, pogrubiony tekst, szersze wachlarze. Powiększ czcionkę: Ctrl+= / Ctrl+-."
@@ -215,6 +217,7 @@ no_device = "Dźwięk jest niedostępny: nie znaleziono działającego urządzen
 remote = "Dźwięk jest niedostępny: sesja zdalna."
 not_built = "Ta wersja programu nie zawiera obsługi dźwięku."
 style_failed = "Dźwięk jest niedostępny: nie można wczytać wybranego brzmienia."
+off = "Dźwięk jest wyłączony: włącz go, aby posłuchać."
 
 [footer]
 change = "Zmień"
@@ -222,6 +225,7 @@ arrows = "{arrows} Zmień"
 tabs = "{prev} / {next}: zakładka"
 
 toggle = "Tak/Nie"
+listen = "Posłuchaj"
 editing = "Enter: zastosuj  Esc: anuluj"
 
 [graphics]

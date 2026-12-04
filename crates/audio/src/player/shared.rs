@@ -101,6 +101,7 @@ pub struct CallbackShared {
     transient_count: AtomicU32,
     transient_kind: AtomicU8,
     silent: AtomicBool,
+    finished_audition: AtomicU32,
     playlist_rng: AtomicU64,
     playlist_last: [AtomicU32; MAX_TAGS],
 }
@@ -124,6 +125,7 @@ impl CallbackShared {
             transient_count: AtomicU32::new(0),
             transient_kind: AtomicU8::new(0),
             silent: AtomicBool::new(true),
+            finished_audition: AtomicU32::new(0),
             playlist_rng: AtomicU64::new(initial.rng_state),
             playlist_last,
         }
@@ -202,6 +204,14 @@ impl CallbackShared {
 
     pub(super) fn set_silent(&self, silent: bool) {
         self.silent.store(silent, Ordering::Release);
+    }
+
+    pub(super) fn finished_audition(&self) -> u32 {
+        self.finished_audition.load(Ordering::Acquire)
+    }
+
+    pub(super) fn set_finished_audition(&self, id: u32) {
+        self.finished_audition.store(id, Ordering::Release);
     }
 
     pub(super) fn sync_playlist(&self, state: PlaylistState) {

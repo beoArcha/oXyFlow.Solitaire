@@ -6,6 +6,7 @@ klondike_empty_column = "Klondike empty column"
 spider_deal = "Spider deal rule"
 golf_wrap = "Golf King and Ace"
 golf_king_stops = "Golf on a King"
+tripeaks_wrap = "TriPeaks King and Ace"
 language = "Language"
 low_vision = "Low vision"
 theme = "Theme"
@@ -73,6 +74,7 @@ klondike_empty_column = "What may go on an empty column. Applies to the next Klo
 spider_deal = "Whether a row may be dealt while a column is empty. Applies to the next Spider game; the default has the winnable search."
 golf_wrap = "Whether a King and an Ace count as one rank apart. Applies to the next Golf game; the default has the winnable search."
 golf_king_stops = "Whether a Queen may be played on a King on the waste. Applies to the next Golf game; the default has the winnable search."
+tripeaks_wrap = "Whether a King and an Ace count as one rank apart. Applies to the next TriPeaks game; the default has the winnable search."
 language = "The language of all text. Changes at once."
 low_vision_console = "High contrast (7:1), largest cards, thick aura, bold text, wider fans, 24+ px font size."
 low_vision_wt = "High contrast (7:1), largest cards, thick aura, bold text, wider fans. Enlarge font: Ctrl+= / Ctrl+-."
@@ -215,6 +217,7 @@ no_device = "Sound is unavailable: no working audio device was found."
 remote = "Sound is unavailable: this is a remote session."
 not_built = "Sound is not included in this build."
 style_failed = "Sound is unavailable: the selected timbre cannot be loaded."
+off = "Sound is off: switch it on to listen."
 
 [footer]
 change = "Change"
@@ -222,6 +225,7 @@ arrows = "{arrows} Change"
 tabs = "{prev} / {next}: tab"
 
 toggle = "On/Off"
+listen = "Listen"
 editing = "Enter: apply  Esc: cancel"
 
 [graphics]

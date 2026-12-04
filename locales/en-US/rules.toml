@@ -152,6 +152,7 @@ layout_1 = "28 cards form three overlapping peaks in rows of 3, 6, 9 and 10. Onl
 layout_2 = "One card starts the waste; the other 23 form the stock. There is no foundation and no redeal."
 moves_1 = "Play an uncovered face-up peak card onto the waste when its rank is one higher or one lower than the waste top, in any suit: a 7 goes onto a 6 or an 8."
 moves_2 = "King and ace wrap around: a king plays onto an ace, and an ace plays onto a king."
+moves_2_no_wrap = "A king and an ace are not neighbors, so there is no wrap-around: only a queen goes onto a king, and only a 2 onto an ace."
 moves_3 = "Every card you play becomes the new top of the waste, so a run can go up, down, or change direction."
 moves_4 = "When no peak card fits, turn the next stock card onto the waste. With the stock empty and no card that fits, you are stuck."
 tips_1 = "Look for long chains that uncover face-down cards in the peaks."

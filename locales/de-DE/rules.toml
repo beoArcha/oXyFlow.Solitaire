@@ -152,6 +152,7 @@ layout_1 = "28 Karten bilden drei überlappende Gipfel in Reihen zu 3, 6, 9 und 
 layout_2 = "Eine Karte beginnt den Ablagestapel; die übrigen 23 bilden den Talon. Es gibt kein Fundament und kein erneutes Austeilen."
 moves_1 = "Spiele eine freie offene Gipfelkarte auf den Ablagestapel, wenn ihr Rang einen höher oder niedriger ist als die oberste Ablagekarte, in beliebiger Farbe: eine 7 passt auf eine 6 oder eine 8."
 moves_2 = "König und Ass gehen ineinander über: Ein König passt auf ein Ass und ein Ass auf einen König."
+moves_2_no_wrap = "König und Ass sind keine Nachbarn, es gibt also keinen Übergang: Auf einen König passt nur eine Dame, auf ein Ass nur eine 2."
 moves_3 = "Jede gespielte Karte wird zur neuen obersten Karte des Ablagestapels, sodass eine Folge aufwärts, abwärts oder in wechselnder Richtung laufen kann."
 moves_4 = "Passt keine Gipfelkarte, decke die nächste Karte des Talons auf. Ist der Talon leer und nichts passt, steckst du fest."
 tips_1 = "Suche lange Folgen, die verdeckte Karten in den Gipfeln freilegen."

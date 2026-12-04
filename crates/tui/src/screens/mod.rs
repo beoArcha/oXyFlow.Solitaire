@@ -95,6 +95,8 @@ pub enum Effect {
     Board(Action),
     /// Open the "How to play" window on the game being played, or on Klondike.
     HowToPlay,
+    /// Play the sample of the focused Sound row, or stop the one that plays.
+    Listen,
     /// Copy the seed to the clipboard and announce the result.
     CopySeed(u64),
     /// Ask the solver whether these games of the history were winnable; the answers are stored.

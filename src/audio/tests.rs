@@ -11,6 +11,7 @@ use super::*;
 mod genres;
 mod menu;
 mod pinned;
+mod samples;
 mod scene;
 mod status;
 

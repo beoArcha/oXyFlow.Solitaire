@@ -1,8 +1,9 @@
 //! TriPeaks: 28 cards dealt into three overlapping peaks (rows of 3, 6, 9, and 10), a stock,
 //! and one waste pile. Only the bottom row starts face up; a covered card turns face up when both
 //! cards covering it are gone. An uncovered peak card may be played onto the waste when its rank
-//! is one higher or one lower than the waste top, wrapping between king and ace. The stock turns
-//! one card onto the waste with no redeal. The game is won when all 28 peak cards are played.
+//! is one higher or one lower than the waste top. By default a king and an ace are adjacent too;
+//! the `tripeaks_no_wrap` option makes them not adjacent. The stock turns one card onto the waste
+//! with no redeal. The game is won when all 28 peak cards are played.
 
 mod finish;
 mod moves;
@@ -12,7 +13,7 @@ mod tests;
 
 use crate::card::Card;
 use crate::deck;
-use crate::game::{Game, StockStatus};
+use crate::game::{Game, GameOptions, StockStatus};
 use crate::games::progress::{self, HintProfile};
 use crate::games::{index_ref, ranks_adjacent_with};
 use crate::moves::{Move, MoveError};
@@ -22,12 +23,11 @@ pub(crate) const ROWS: usize = 4;
 pub(crate) const ROW_LENS: [usize; ROWS] = [3, 6, 9, 10];
 pub(crate) const POSITIONS: usize = 28;
 
-/// Whether a king and an ace count as adjacent ranks. Traditional TriPeaks: they do.
-pub(crate) const KING_ACE_ADJACENT: bool = true;
-
-/// Whether two ranks, given by [`crate::Rank::index`], are one apart under the TriPeaks rule.
+/// Whether two ranks, given by [`crate::Rank::index`], are one apart under the default TriPeaks rule,
+/// where a king and an ace are adjacent. The solver uses this default rule only; games with the
+/// `tripeaks_no_wrap` option use [`ranks_adjacent_with`] with their own setting.
 pub(crate) fn ranks_adjacent(a: u8, b: u8) -> bool {
-    ranks_adjacent_with(a, b, KING_ACE_ADJACENT)
+    ranks_adjacent_with(a, b, true)
 }
 
 /// Whether `(row, index)` is a valid peak slot.
@@ -52,15 +52,23 @@ pub(crate) const fn children_of(row: usize, index: usize) -> Option<[usize; 2]> 
 /// The top card of the stock and of the waste is the last element of its vector.
 #[derive(Debug, Clone)]
 pub(crate) struct TriPeaks {
+    wrap: bool,
     rows: [Vec<Option<TableCard>>; ROWS],
     stock: Vec<Card>,
     waste: Vec<Card>,
 }
 
 impl TriPeaks {
-    /// Deals a shuffled deck from `seed`: 28 cards to the three peaks (only row 3 face up), the
-    /// next card to the waste, and the remaining 23 to the stock.
+    /// Deals a shuffled deck from `seed` with default options.
+    #[cfg(test)]
     pub(crate) fn deal(seed: u64) -> Self {
+        Self::deal_with(seed, GameOptions::DEFAULT)
+    }
+
+    /// Deals a shuffled deck from `seed`: 28 cards to the three peaks (only row 3 face up), the
+    /// next card to the waste, and the remaining 23 to the stock. The options change only the rules,
+    /// never the deal.
+    pub(crate) fn deal_with(seed: u64, options: GameOptions) -> Self {
         let mut cards = deck::standard();
         deck::shuffle_with_seed(&mut cards, seed);
         let mut rest = cards.into_iter();
@@ -73,6 +81,7 @@ impl TriPeaks {
         });
         let waste = rest.by_ref().take(1).collect();
         Self {
+            wrap: !options.tripeaks_no_wrap,
             rows,
             stock: rest.collect(),
             waste,

@@ -152,6 +152,7 @@ layout_1 = "28 kart tworzy trzy zachodzące na siebie szczyty w rzędach po 3, 6
 layout_2 = "Jedna karta zaczyna stos odrzuconych; pozostałe 23 tworzą talię. Nie ma stosów bazowych ani ponownego rozdania."
 moves_1 = "Zagraj wolną odkrytą kartę ze szczytu na stos odrzuconych, gdy jej ranga jest o jeden wyższa lub niższa od wierzchniej karty stosu, w dowolnym kolorze: siódemka pasuje do szóstki i ósemki."
 moves_2 = "Król i as łączą się ze sobą: króla możesz zagrać na asa, a asa na króla."
+moves_2_no_wrap = "Król i as nie sąsiadują ze sobą, więc nie ma przejścia przez koniec: na króla pasuje tylko dama, a na asa tylko dwójka."
 moves_3 = "Każda zagrana karta staje się nową wierzchnią kartą stosu odrzuconych, więc ciąg może iść w górę, w dół albo zmienić kierunek."
 moves_4 = "Gdy żadna karta ze szczytów nie pasuje, odkryj następną kartę z talii. Gdy talia jest pusta i nic nie pasuje, utknąłeś."
 tips_1 = "Szukaj długich ciągów, które odsłaniają zakryte karty w szczytach."

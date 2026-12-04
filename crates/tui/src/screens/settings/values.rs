@@ -181,7 +181,8 @@ fn value_text_with(
         | Field::KlondikeEmptyColumn
         | Field::SpiderDeal
         | Field::GolfWrap
-        | Field::GolfKingStops => game_option_rows::value(field, settings.game_options),
+        | Field::GolfKingStops
+        | Field::TriPeaksWrap => game_option_rows::value(field, settings.game_options),
         Field::ClearHistory => t("settings.value.clear").into_owned(),
         Field::SoundStyle
         | Field::Genre(_)
