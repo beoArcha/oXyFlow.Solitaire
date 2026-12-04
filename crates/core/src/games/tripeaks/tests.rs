@@ -3,6 +3,7 @@
 mod deal;
 mod finish;
 mod hints;
+mod no_wrap;
 mod rules;
 
 use super::{ROW_LENS, ROWS, TriPeaks};
@@ -14,6 +15,7 @@ use crate::test_support::{card, cards};
 
 fn empty_game(waste: &str, stock: &str) -> TriPeaks {
     TriPeaks {
+        wrap: true,
         rows: std::array::from_fn(|row| vec![None; ROW_LENS[row]]),
         stock: cards(stock),
         waste: cards(waste),

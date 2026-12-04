@@ -2,7 +2,7 @@
 //! cards, what a position shows and how many targets a pick has. The `Now:` row of the controls
 //! strip is made of them; no color and no symbols, so the text reads the same to a screen reader.
 
-use oxysol_core::{Card, PileRef, Rank, Suit};
+use oxysol_core::{Card, PileRef, Rank, Suit, Variant};
 
 use crate::i18n::{t, tf, tn};
 
@@ -14,13 +14,16 @@ pub enum Look {
     Up(Card),
 }
 
-/// The localized name of a pile, numbered from one: `Tableau 3`, `Foundation 1`.
-pub fn pile_name(pile: PileRef) -> String {
+/// The localized name of a pile of `variant`, numbered from one: `Tableau 3`, `Foundation 1`.
+pub fn pile_name(variant: Variant, pile: PileRef) -> String {
     match pile {
         PileRef::Stock => t("board.name.stock").into_owned(),
         PileRef::Waste => t("board.name.waste").into_owned(),
         PileRef::Foundation(index) => tf("board.name.foundation", &[("number", &ordinal(index))]),
         PileRef::Tableau(index) => tf("board.name.tableau", &[("number", &ordinal(index))]),
+        PileRef::Cell(index) if variant.has_reserve() => {
+            tf("board.name.reserve", &[("number", &ordinal(index))])
+        }
         PileRef::Cell(index) => tf("board.name.free_cell", &[("number", &ordinal(index))]),
         PileRef::Pyramid { row, index } => tf(
             "board.name.pyramid",
@@ -88,14 +91,20 @@ pub fn targets_text(targets: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use oxysol_core::{PyramidRules, ScorpionRules};
+
     #[test]
     fn piles_are_numbered_from_one() {
-        assert_eq!(pile_name(PileRef::Tableau(2)), "Tableau 3");
-        assert_eq!(pile_name(PileRef::Foundation(0)), "Foundation 1");
-        assert_eq!(pile_name(PileRef::Cell(3)), "Free cell 4");
-        assert_eq!(pile_name(PileRef::Stock), "Stock");
+        let free_cell = |pile| pile_name(Variant::FreeCell, pile);
+        assert_eq!(free_cell(PileRef::Tableau(2)), "Tableau 3");
+        assert_eq!(free_cell(PileRef::Foundation(0)), "Foundation 1");
+        assert_eq!(free_cell(PileRef::Cell(3)), "Free cell 4");
+        let mice = Variant::Scorpion(ScorpionRules::ThreeBlindMice);
+        assert_eq!(pile_name(mice, PileRef::Cell(1)), "Reserve 2");
+        let pyramid = Variant::Pyramid(PyramidRules::Relaxed);
+        assert_eq!(pile_name(pyramid, PileRef::Stock), "Stock");
         assert_eq!(
-            pile_name(PileRef::Pyramid { row: 6, index: 0 }),
+            pile_name(pyramid, PileRef::Pyramid { row: 6, index: 0 }),
             "Row 7, card 1"
         );
     }

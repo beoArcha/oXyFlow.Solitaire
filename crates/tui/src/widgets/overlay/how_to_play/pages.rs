@@ -48,6 +48,10 @@ const DEAL: Control = Control {
     actions: &[Action::Stock],
     text: "rules.control.deal",
 };
+const DEAL_SCORPION: Control = Control {
+    actions: &[Action::Stock],
+    text: "rules.control.deal_scorpion",
+};
 const RUN: Control = Control {
     actions: &[Action::RunMore, Action::RunLess],
     text: "rules.control.run",
@@ -212,6 +216,7 @@ const SCORPION: Page = Page {
         "rules.scorpion.layout_1",
         "rules.scorpion.layout_2",
         "rules.scorpion.layout_3",
+        "rules.scorpion.layout_4",
     ],
     moves: &[
         "rules.scorpion.moves_1",
@@ -219,9 +224,19 @@ const SCORPION: Page = Page {
         "rules.scorpion.moves_3",
         "rules.scorpion.moves_4",
         "rules.scorpion.moves_5",
+        "rules.scorpion.moves_6",
     ],
-    controls: &[NAVIGATE, SELECT, BACK, DEAL, RUN, QUICK_MOVE, UNDO, HINT],
-    controls_note: "rules.control.mouse",
+    controls: &[
+        NAVIGATE,
+        SELECT,
+        BACK,
+        DEAL_SCORPION,
+        RUN,
+        QUICK_MOVE,
+        UNDO,
+        HINT,
+    ],
+    controls_note: "rules.control.mouse_scorpion",
     tips: &[
         "rules.scorpion.tips_1",
         "rules.scorpion.tips_2",
@@ -287,9 +302,8 @@ pub fn resolve_key(rules: Rules, options: GameOptions, key: &'static str) -> Opt
         Rules::Klondike => resolve_klondike(options, key),
         Rules::Spider => resolve_spider(options, key),
         Rules::Golf => resolve_golf(options, key),
-        Rules::FreeCell | Rules::Pyramid | Rules::Yukon | Rules::Scorpion | Rules::TriPeaks => {
-            Some(key)
-        }
+        Rules::TriPeaks => resolve_tripeaks(options, key),
+        Rules::FreeCell | Rules::Pyramid | Rules::Yukon | Rules::Scorpion => Some(key),
     }
 }
 
@@ -313,6 +327,16 @@ fn resolve_spider(options: GameOptions, key: &'static str) -> Option<&'static st
         "rules.spider.moves_5" if options.spider_deal_empty => {
             Some("rules.spider.moves_5_deal_empty")
         }
+        _ => Some(key),
+    }
+}
+
+fn resolve_tripeaks(options: GameOptions, key: &'static str) -> Option<&'static str> {
+    match key {
+        "rules.tripeaks.moves_2" if options.tripeaks_no_wrap => {
+            Some("rules.tripeaks.moves_2_no_wrap")
+        }
+        "rules.tripeaks.tips_2" if options.tripeaks_no_wrap => None,
         _ => Some(key),
     }
 }

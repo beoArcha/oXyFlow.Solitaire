@@ -30,8 +30,9 @@ pyramid = "Retire les paires dont la somme vaut 13 ; le roi se retire seul."
 yukon = "Toute carte visible se déplace avec les cartes posées dessus ; il n'y a pas de pioche."
 scorpion = "Forme quatre suites du roi à l'as dans une couleur ; colonnes vides réservées aux rois."
 wasp = "Forme quatre suites du roi à l'as dans une couleur ; toute carte va sur une colonne vide."
+three_blind_mice = "Forme quatre suites du roi à l'as ; dix colonnes, deux cartes de réserve, pas de pioche."
 golf = "Joue les cartes des colonnes sur la défausse quand elles sont d'un rang plus haut ou plus bas."
-tripeaks = "Vide les trois pics sur la défausse en jouant des cartes d'un rang plus haut ou plus bas (R-A boucle)."
+tripeaks = "Vide les trois pics sur la défausse en jouant des cartes d'un rang plus haut ou plus bas."
 
 [seed]
 title_game = "Nouvelle partie avec graine : {game}"

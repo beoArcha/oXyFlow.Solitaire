@@ -30,8 +30,9 @@ pyramid = "Kartenpaare mit Summe 13 abräumen; Könige zählen einzeln."
 yukon = "Jede offene Karte bewegt sich mit allen Karten darauf; es gibt keinen Talon."
 scorpion = "Bilde vier Folgen von König bis Ass in einer Farbe; leere Spalten nur für Könige."
 wasp = "Bilde vier Folgen von König bis Ass in einer Farbe; auf leere Spalten passt jede Karte."
+three_blind_mice = "Bilde vier Folgen von König bis Ass; zehn Spalten, zwei Reservekarten, kein Talon."
 golf = "Spiele Spaltenkarten auf den Ablagestapel, wenn sie einen Rang höher oder niedriger sind."
-tripeaks = "Räume die drei Gipfel auf den Ablagestapel ab, jeweils einen Rang höher oder tiefer (K-A verbindet)."
+tripeaks = "Räume die drei Gipfel auf den Ablagestapel ab, jeweils einen Rang höher oder tiefer."
 
 [seed]
 title_game = "Neues Spiel mit Seed: {game}"

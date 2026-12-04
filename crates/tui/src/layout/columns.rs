@@ -61,9 +61,11 @@ fn columns_for(counts: Counts, size: CardSize, (waste_step, gap): (u16, u16), fa
     counts.tableau.max(left + counts.foundations)
 }
 
-/// The extra width of the board: `gap` when the top row has both cells and foundations.
+/// The extra width of the board: `gap` when the top row has both cells and foundations and the
+/// columns leave no free place between the two groups.
 fn group_gap(counts: Counts, gap: u16) -> u16 {
-    if counts.cells > 0 && counts.foundations > 0 {
+    let groups_touch = counts.cells + counts.foundations >= counts.tableau;
+    if counts.cells > 0 && counts.foundations > 0 && groups_touch {
         gap
     } else {
         0

@@ -182,7 +182,11 @@ fn default_budgets_are_set_for_every_variant_with_a_model() {
 
 #[test]
 fn variants_without_a_model_answer_unknown_at_zero_nodes_and_yukon_spends_nodes() {
-    for rules in [ScorpionRules::Classic, ScorpionRules::Wasp] {
+    for rules in [
+        ScorpionRules::Classic,
+        ScorpionRules::Wasp,
+        ScorpionRules::ThreeBlindMice,
+    ] {
         let variant = Variant::Scorpion(rules);
         assert!(!has_model(variant), "{rules:?}");
         assert_eq!(SolveBudget::default_for(variant).nodes, 0, "{rules:?}");

@@ -30,8 +30,9 @@ pyramid = "Elimina le coppie la cui somma fa 13; il re si elimina da solo."
 yukon = "Ogni carta scoperta si sposta con tutte le carte sopra; non c'è mazzo."
 scorpion = "Crea quattro sequenze dal re all'asso dello stesso seme; colonne vuote solo ai re."
 wasp = "Crea quattro sequenze dal re all'asso dello stesso seme; qualsiasi carta su colonna vuota."
+three_blind_mice = "Crea quattro sequenze dal re all'asso; dieci colonne, due carte di riserva, niente mazzo."
 golf = "Gioca le carte delle colonne sugli scarti quando sono di un grado più alte o più basse."
-tripeaks = "Svuota i tre picchi sugli scarti giocando carte di un grado più alte o più basse (K-A continua)."
+tripeaks = "Svuota i tre picchi sugli scarti giocando carte di un grado più alte o più basse."
 
 [seed]
 title_game = "Nuova partita da seed: {game}"

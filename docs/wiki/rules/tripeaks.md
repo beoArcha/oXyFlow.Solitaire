@@ -20,8 +20,10 @@ Clear all 28 cards from the three overlapping peaks by playing them onto the was
 
 - **Peak to waste:** Any uncovered face-up peak card goes onto the waste when its rank is **one
   higher or one lower** than the top card of the waste, in any suit (a 7 goes onto a 6 or an 8).
-- **King and ace wrap around:** A king may be played onto an ace, and an ace may be played onto a
-  king. (The rule is one constant in the engine, `games::tripeaks::KING_ACE_ADJACENT`.)
+- **King and ace wrap around:** By default a king may be played onto an ace, and an ace onto a king.
+  The option `tripeaks_no_wrap` (Settings, Gameplay: "TriPeaks King and Ace") makes them not
+  adjacent: then only a queen goes onto a king and only a 2 onto an ace. The default is the one the
+  solver covers; with the option the solver-based aids are off.
 - **Stock:** Turn one card at a time onto the waste. One pass only, no redeal. Cards never leave the
   waste.
 

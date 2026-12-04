@@ -149,8 +149,12 @@ fn the_polish_texts_exist_for_the_option_and_the_note() {
 }
 
 #[test]
-fn scorpion_and_wasp_skip_winnable_search_chosen_check_and_resume_check() {
-    for rules in [ScorpionRules::Classic, ScorpionRules::Wasp] {
+fn the_scorpion_family_skips_winnable_search_chosen_check_and_resume_check() {
+    for rules in [
+        ScorpionRules::Classic,
+        ScorpionRules::Wasp,
+        ScorpionRules::ThreeBlindMice,
+    ] {
         let variant = Variant::Scorpion(rules);
         let storage = MemoryStorage {
             settings: Some(Settings {

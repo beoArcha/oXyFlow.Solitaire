@@ -150,7 +150,8 @@ pub fn changed_for_facts(
         | Field::KlondikeEmptyColumn
         | Field::SpiderDeal
         | Field::GolfWrap
-        | Field::GolfKingStops => {
+        | Field::GolfKingStops
+        | Field::TriPeaksWrap => {
             next.game_options = game_option_rows::changed(field, settings.game_options, step);
         }
         Field::ClearHistory

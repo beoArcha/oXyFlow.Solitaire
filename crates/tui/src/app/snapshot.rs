@@ -414,12 +414,13 @@ impl App {
                 label: entry.map(|e| e.label.clone()),
             });
         }
+        let variant = self.board.session()?.variant();
         let f = self.board.marks().focus?;
         Some(FocusSnapshot {
             area: "board".to_owned(),
             target: pile_name_id(f.pile),
             index: Some(f.index),
-            label: Some(crate::announce::pile_name(f.pile)),
+            label: Some(crate::announce::pile_name(variant, f.pile)),
         })
     }
 

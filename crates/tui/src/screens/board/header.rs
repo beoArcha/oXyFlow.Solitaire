@@ -60,6 +60,10 @@ fn option_facts(options: GameOptions) -> Vec<String> {
             options.golf_king_stops,
             "board.header.option.golf_king_stops",
         ),
+        (
+            options.tripeaks_no_wrap,
+            "board.header.option.tripeaks_no_wrap",
+        ),
     ];
     passes
         .into_iter()

@@ -88,7 +88,7 @@ fn browsing_names_the_place_and_the_actions_of_this_state() {
     put_cursor(&mut h, from);
     let card = top_card(&h, from);
     let now = row(&mut h, "Now:");
-    let expected = format!("Now: {}: {card}", pile_name(from));
+    let expected = format!("Now: {}: {card}", pile_name(session(&h).variant(), from));
     assert!(now.starts_with(&expected), "{now}");
     let possible = row(&mut h, "Do:");
     assert!(possible.starts_with("Do: Enter: pick up"), "{possible}");
@@ -134,7 +134,7 @@ fn carrying_names_the_cards_the_source_and_the_targets() {
     if count == 1 {
         let expected = format!(
             "Now: Carrying: {card} (from: {}), {}",
-            pile_name(from),
+            pile_name(session(&h).variant(), from),
             targets_text(targets)
         );
         assert!(now.starts_with(&expected), "{now}");

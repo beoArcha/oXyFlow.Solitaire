@@ -43,6 +43,7 @@ fn board_renders_cleanly_at_100x30_and_130x40_with_low_vision_on() {
         Variant::Yukon(YukonRules::Classic),
         Variant::Scorpion(ScorpionRules::Classic),
         Variant::Scorpion(ScorpionRules::Wasp),
+        Variant::Scorpion(ScorpionRules::ThreeBlindMice),
         Variant::Golf,
     ];
     for variant in variants {

@@ -1,7 +1,7 @@
 //! Move generation and the hint of TriPeaks.
 
-use super::{ROW_LENS, ROWS, TriPeaks, children_of, ranks_adjacent};
-use crate::games::index_ref;
+use super::{ROW_LENS, ROWS, TriPeaks, children_of};
+use crate::games::{index_ref, ranks_adjacent_with};
 use crate::moves::Move;
 use crate::pile::PileRef;
 
@@ -68,7 +68,7 @@ impl TriPeaks {
         self.slot(r, i).is_some_and(|slot| {
             slot.face_up
                 && !self.covered(r, i)
-                && ranks_adjacent(slot.card.rank.index(), waste_rank)
+                && ranks_adjacent_with(slot.card.rank.index(), waste_rank, self.wrap)
         })
     }
 

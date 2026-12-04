@@ -57,7 +57,8 @@ pub enum YukonRules {
     Australian,
 }
 
-/// Rule set of the Scorpion family (P7-05): same deal and moves; only the empty-column rule differs.
+/// Rule set of the Scorpion family (P7-05, P7-57): the same moves; the deal and the empty-column rule
+/// differ (`games::scorpion::setup`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ScorpionRules {
@@ -65,6 +66,9 @@ pub enum ScorpionRules {
     Classic,
     /// Wasp: an empty column accepts any face-up card or group.
     Wasp,
+    /// Three Blind Mice: ten columns, two reserve cards instead of a stock; the empty-column rule of
+    /// Scorpion.
+    ThreeBlindMice,
 }
 
 /// The state of a game's stock, read-only. A recycle turns the waste back into the stock and
@@ -108,6 +112,8 @@ pub struct GameOptions {
     pub golf_wrap: bool,
     /// Golf: whether a king on top of the waste ends the chain (nothing may be played onto a king).
     pub golf_king_stops: bool,
+    /// TriPeaks: whether a king and an ace are not adjacent (`true`); the default has them adjacent.
+    pub tripeaks_no_wrap: bool,
 }
 
 impl GameOptions {
@@ -118,6 +124,7 @@ impl GameOptions {
         spider_deal_empty: false,
         golf_wrap: false,
         golf_king_stops: false,
+        tripeaks_no_wrap: false,
     };
 
     /// Keeps only the options that apply to `variant`; resets every other field to its default.
@@ -137,11 +144,13 @@ impl GameOptions {
                 golf_king_stops: self.golf_king_stops,
                 ..Self::DEFAULT
             },
-            Variant::FreeCell
-            | Variant::Pyramid(_)
-            | Variant::Yukon(_)
-            | Variant::Scorpion(_)
-            | Variant::TriPeaks => Self::DEFAULT,
+            Variant::TriPeaks => Self {
+                tripeaks_no_wrap: self.tripeaks_no_wrap,
+                ..Self::DEFAULT
+            },
+            Variant::FreeCell | Variant::Pyramid(_) | Variant::Yukon(_) | Variant::Scorpion(_) => {
+                Self::DEFAULT
+            }
         }
     }
 
@@ -172,7 +181,7 @@ pub enum Variant {
 
 impl Variant {
     /// Every concrete variant the menu can offer.
-    pub const ALL: [Variant; 17] = [
+    pub const ALL: [Variant; 18] = [
         Variant::Klondike(DrawCount::One),
         Variant::Klondike(DrawCount::Three),
         Variant::Spider(SuitCount::One),
@@ -188,17 +197,28 @@ impl Variant {
         Variant::Yukon(YukonRules::Australian),
         Variant::Scorpion(ScorpionRules::Classic),
         Variant::Scorpion(ScorpionRules::Wasp),
+        Variant::Scorpion(ScorpionRules::ThreeBlindMice),
         Variant::Golf,
         Variant::TriPeaks,
     ];
 
-    /// Whether the variant deals part of the deck to a stock: every game except FreeCell and the
-    /// Yukon family, where only Australian Patience has one.
+    /// Whether the variant deals part of the deck to a stock: every game except FreeCell, Three Blind
+    /// Mice and the Yukon family, where only Australian Patience has one.
     pub const fn has_stock(self) -> bool {
         match self {
             Variant::FreeCell => false,
             Variant::Yukon(rules) => matches!(rules, YukonRules::Australian),
+            Variant::Scorpion(rules) => rules.has_stock(),
             _ => true,
+        }
+    }
+
+    /// Whether the cells of the variant are a reserve: dealt cards leave them and no card enters, unlike
+    /// the free cells of FreeCell.
+    pub const fn has_reserve(self) -> bool {
+        match self {
+            Variant::Scorpion(rules) => rules.has_reserve(),
+            _ => false,
         }
     }
 }
@@ -221,7 +241,7 @@ pub trait Game {
     /// Read-only view of every pile, cards bottom to top.
     fn piles(&self) -> Vec<PileSnapshot>;
 
-    /// The stock counters, or `None` for a game without a stock (FreeCell).
+    /// The stock counters, or `None` for a game without a stock ([`Variant::has_stock`]).
     fn stock_status(&self) -> Option<StockStatus>;
 
     /// The moves that finish the game when the rest of it is a certain win, otherwise `None`.
@@ -254,7 +274,7 @@ pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn G
         Variant::Yukon(rules) => Box::new(Yukon::deal(rules, seed)),
         Variant::Scorpion(rules) => Box::new(Scorpion::deal(rules, seed)),
         Variant::Golf => Box::new(Golf::deal_with(seed, options)),
-        Variant::TriPeaks => Box::new(TriPeaks::deal(seed)),
+        Variant::TriPeaks => Box::new(TriPeaks::deal_with(seed, options)),
     }
 }
 
@@ -287,9 +307,9 @@ mod tests {
     }
 
     #[test]
-    fn all_lists_seventeen_distinct_variants() {
+    fn all_lists_eighteen_distinct_variants() {
         let unique: HashSet<_> = Variant::ALL.iter().collect();
-        assert_eq!(unique.len(), 17);
+        assert_eq!(unique.len(), 18);
     }
 
     #[test]
@@ -337,6 +357,10 @@ mod tests {
                 Variant::Scorpion(ScorpionRules::Wasp),
                 r#"{"scorpion":"wasp"}"#,
             ),
+            (
+                Variant::Scorpion(ScorpionRules::ThreeBlindMice),
+                r#"{"scorpion":"three_blind_mice"}"#,
+            ),
             (Variant::Golf, r#""golf""#),
             (Variant::TriPeaks, r#""tri_peaks""#),
         ];
@@ -360,10 +384,15 @@ mod tests {
     }
 
     #[test]
-    fn only_freecell_and_yukon_without_a_stock_have_no_stock() {
+    fn has_stock_and_has_reserve_match_the_deal() {
         for variant in Variant::ALL {
             let stock = deal(variant, 3).stock_status().is_some();
             assert_eq!(variant.has_stock(), stock, "{variant:?}");
+            let reserve = deal(variant, 3)
+                .piles()
+                .iter()
+                .any(|pile| matches!(pile.pile, PileRef::Cell(_)) && !pile.cards.is_empty());
+            assert_eq!(variant.has_reserve(), reserve, "{variant:?}");
         }
     }
 
@@ -389,6 +418,7 @@ mod tests {
             spider_deal_empty: true,
             golf_wrap: true,
             golf_king_stops: true,
+            tripeaks_no_wrap: true,
         };
         assert_eq!(
             all.for_variant(Variant::Klondike(DrawCount::One)),
@@ -413,18 +443,41 @@ mod tests {
                 ..GameOptions::DEFAULT
             }
         );
+        assert_eq!(
+            all.for_variant(Variant::TriPeaks),
+            GameOptions {
+                tripeaks_no_wrap: true,
+                ..GameOptions::DEFAULT
+            }
+        );
         for other in [
             Variant::FreeCell,
             Variant::Pyramid(PyramidRules::Relaxed),
             Variant::Yukon(YukonRules::Classic),
             Variant::Scorpion(ScorpionRules::Classic),
-            Variant::TriPeaks,
         ] {
             assert!(all.is_default_for(other), "{other:?}");
         }
         assert!(!all.is_default_for(Variant::Klondike(DrawCount::Three)));
         assert!(!all.is_default_for(Variant::Spider(SuitCount::One)));
         assert!(!all.is_default_for(Variant::Golf));
+        assert!(!all.is_default_for(Variant::TriPeaks));
+    }
+
+    #[test]
+    fn tripeaks_option_and_golf_options_do_not_leak_into_each_other() {
+        let golf_only = GameOptions {
+            golf_wrap: true,
+            golf_king_stops: true,
+            ..GameOptions::DEFAULT
+        };
+        assert!(golf_only.is_default_for(Variant::TriPeaks));
+        let tripeaks_only = GameOptions {
+            tripeaks_no_wrap: true,
+            ..GameOptions::DEFAULT
+        };
+        assert!(tripeaks_only.is_default_for(Variant::Golf));
+        assert!(!tripeaks_only.is_default_for(Variant::TriPeaks));
     }
 
     #[test]
@@ -439,6 +492,25 @@ mod tests {
                 golf_wrap: true,
                 ..GameOptions::DEFAULT
             }
+        );
+        let stored_before_option = serde_json::from_str::<GameOptions>(
+            r#"{"klondike_passes":"one","golf_wrap":true,"golf_king_stops":false}"#,
+        )
+        .expect("options stored before the TriPeaks option parse");
+        assert!(!stored_before_option.tripeaks_no_wrap);
+        assert!(stored_before_option.is_default_for(Variant::TriPeaks));
+    }
+
+    #[test]
+    fn tripeaks_no_wrap_round_trips_through_json() {
+        let options = GameOptions {
+            tripeaks_no_wrap: true,
+            ..GameOptions::DEFAULT
+        };
+        let json = serde_json::to_string(&options).expect("options serialize");
+        assert_eq!(
+            serde_json::from_str::<GameOptions>(&json).expect("options parse"),
+            options
         );
     }
 }

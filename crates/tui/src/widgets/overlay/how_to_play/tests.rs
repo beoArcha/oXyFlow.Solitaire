@@ -188,6 +188,26 @@ fn only_games_with_a_stock_list_the_stock_key() {
 }
 
 #[test]
+fn the_scorpion_page_names_the_game_in_every_line_about_the_stock() {
+    i18n::set_locale(Locale::EnUs);
+    let page = page(Rules::Scorpion);
+    let controls = page.controls.iter().map(|control| control.text);
+    let lines: Vec<String> = [page.goal, page.layout, page.moves, page.tips]
+        .concat()
+        .into_iter()
+        .chain(controls)
+        .chain([page.controls_note])
+        .map(|key| i18n::t(key).into_owned())
+        .filter(|text| text.contains("stock"))
+        .collect();
+    assert!(!lines.is_empty());
+    for line in lines {
+        let named = line.contains("Scorpion and Wasp") || line.contains("Three Blind Mice");
+        assert!(named, "{line}");
+    }
+}
+
+#[test]
 fn tips_name_the_current_keys_instead_of_hard_coded_ones() {
     let text: String = content::rows(Rules::Klondike)
         .iter()

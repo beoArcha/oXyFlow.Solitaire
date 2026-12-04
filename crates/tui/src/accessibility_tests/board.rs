@@ -119,7 +119,7 @@ fn pile_names(variant: Variant) -> Vec<String> {
         .piles()
         .iter()
         .filter(|snapshot| pile_is_focusable(snapshot))
-        .map(|snapshot| pile_name(snapshot.pile))
+        .map(|snapshot| pile_name(variant, snapshot.pile))
         .collect()
 }
 

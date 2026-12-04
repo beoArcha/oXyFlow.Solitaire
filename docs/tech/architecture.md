@@ -90,14 +90,15 @@ pub enum MoveError { /* rejection reasons: Unsupported, NoSuchPile, EmptySource,
 
 pub enum Variant { Klondike(DrawCount), Spider(SuitCount), FreeCell, Pyramid(PyramidRules), Yukon(YukonRules), Scorpion(ScorpionRules), Golf, TriPeaks }
 impl Variant {
-    pub const ALL: [Variant; 17];                            // every concrete variant, menu order
-    pub const fn has_stock(self) -> bool;                   // false for FreeCell and Yukon except Australian Patience
+    pub const ALL: [Variant; 18];                            // every concrete variant, menu order
+    pub const fn has_stock(self) -> bool;                   // false for FreeCell, Three Blind Mice and Yukon except Australian Patience
+    pub const fn has_reserve(self) -> bool;                 // Three Blind Mice: cells whose cards leave and that take none
 }
 pub enum DrawCount { One, Three }
 pub enum SuitCount { One, Two, Four }
 pub enum PyramidRules { Relaxed, Classic }
 pub enum YukonRules { Classic, Russian, Alaska, Moosehide, Australian } // the Yukon family (P4-10a…e)
-pub enum ScorpionRules { Classic, Wasp }                     // the Scorpion family (P7-05)
+pub enum ScorpionRules { Classic, Wasp, ThreeBlindMice }     // the Scorpion family (P7-05, P7-57)
 
 /// Stock counters (P2-06). `recycles` counts waste turned back into the stock (Klondike, Pyramid;
 /// Spider is always 0). The first traversal is pass 1, so the pass in progress is `recycles + 1`.
@@ -111,7 +112,7 @@ pub trait Game {
     fn hint(&self) -> Option<Move>;
     fn is_won(&self) -> bool;
     fn piles(&self) -> Vec<PileSnapshot>;
-    fn stock_status(&self) -> Option<StockStatus>;       // None for FreeCell and Yukon (no stock)
+    fn stock_status(&self) -> Option<StockStatus>;       // None for a game without a stock (Variant::has_stock)
     fn forced_finish(&self) -> Option<Vec<Move>>;        // moves that finish a certain win, else None
     fn is_covered(&self, pile: PileRef) -> bool;         // default false; Pyramid: a card under a card still on the table
 }
@@ -120,7 +121,7 @@ pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn G
 pub enum StockPasses { Unlimited, Three, One }            // Klondike passes through the stock (default Unlimited)
 pub struct GameOptions {                                   // P6-06, T-53; Default = every rule as before, serde(default)
     pub klondike_passes: StockPasses, pub klondike_any_empty: bool, pub spider_deal_empty: bool,
-    pub golf_wrap: bool, pub golf_king_stops: bool,
+    pub golf_wrap: bool, pub golf_king_stops: bool, pub tripeaks_no_wrap: bool,
 }
 impl GameOptions { pub const DEFAULT: Self; pub const fn for_variant(self, variant: Variant) -> Self; pub fn is_default_for(self, variant: Variant) -> bool; }
 ```
@@ -148,7 +149,7 @@ Rules of the `Game` contract:
   empties the table; Spider — stock empty and every column one same-suit run, then whole runs are joined
   onto the run they continue; Pyramid — a depth-first search over removals only (no draw, no recycle)
   with a budget of 5000 positions; Yukon — no face-down card, then the closure of foundation moves from
-  the column tops empties the table; Scorpion — stock empty and every column one same-suit run, then
+  the column tops empties the table; Scorpion — stock and reserve empty and every column one same-suit run, then
   whole runs are joined onto the run they continue; Golf — the same kind of search over column plays only (no stock
   turn), budget 5000 positions; TriPeaks — the same kind of search over peak plays only (no stock
   turn), budget 5000 positions. `Session::forced_finish` delegates; nothing is applied until the
@@ -172,14 +173,20 @@ Rules of the `Game` contract:
   group that uncovers a face-down card, then a group that leaves a card it does not fit on (or empties
   a column), then the waste onto a column, and last the stock turn; it never moves a group that already
   rests on a card it fits, so following the hints cannot cycle.
-- **The Scorpion family (P7-05):** `games/scorpion/` plays Scorpion (`Classic`) and Wasp (`Wasp`) with
-  one engine (`setup.rs` holds `EmptyColumn` and `Deal`). Seven columns of seven cards (the first four
+- **The Scorpion family (P7-05, P7-57):** `games/scorpion/` plays Scorpion (`Classic`), Wasp (`Wasp`) and
+  Three Blind Mice (`ThreeBlindMice`) with one engine (`setup.rs` holds `EmptyColumn` and `Deal`).
+  Scorpion and Wasp: seven columns of seven cards (the first four
   hold 3 face-down cards under 4 face-up ones, the other three all face up) and 3 cards in the stock.
   Columns build down in the same suit; any face-up card moves with every card above it in any order
   (nothing goes onto an ace); exposed face-down cards flip. Scorpion takes only a king on an empty
   column; Wasp takes any card or group. `Move::Stock` deals the 3 stock cards face up onto the first
   three columns at any time (also with empty columns; `stock_status` reports `deals_left`). A complete
   king-to-ace same-suit run at the end of a column moves automatically to a foundation; won at 4 runs.
+  Three Blind Mice: ten columns of five cards (the last three hold 3 face-down cards under 2 face-up
+  ones, the other seven all face up), no stock, the empty-column rule of Scorpion, and the last two
+  cards face up in the reserve: `PileRef::Cell(0..2)`, whose card may go onto a column that takes it
+  and which refuses every card, also when empty (`MoveError::TargetRejects`). The interface names these
+  cells "Reserve 1" and "Reserve 2" (`Variant::has_reserve`, `announce::pile_name(variant, pile)`).
 - **Golf (P5-04):** `games/golf/`. Seven columns of five face-up cards (`PileRef::Tableau(0..7)`), a stock
   and one waste (`PileRef::Stock`, `PileRef::Waste`), no foundation. The deal turns the first stock card
   onto the waste, so 16 cards stay in the stock. The only card move is `Move::Transfer { from:
@@ -196,7 +203,7 @@ Rules of the `Game` contract:
   are gone), a stock of 23 and one waste started with 1 card (`PileRef::Stock`, `PileRef::Waste`), no
   foundation. `Move::Transfer { from: Pyramid { .. }, to: Waste, count: 1 }` is legal when the
   uncovered peak card is one rank higher or lower than the waste top in any suit, with King–Ace
-  wrapping (`games::tripeaks::KING_ACE_ADJACENT = true`). `Move::Stock` turns one card onto the
+  wrapping by default; `GameOptions::tripeaks_no_wrap` turns the wrap off per game (`TriPeaks.wrap`). `Move::Stock` turns one card onto the
   waste with no redeal (`recycles_left: Some(0)`). Cards never leave the waste. Won when all 28 peak
   cards are cleared. The hint prefers a play that uncovers a parent card or opens follow-up plays,
   else the stock turn.
@@ -237,7 +244,7 @@ Rules of the `Game` contract:
   fit the layout is searched with whole positions, and a packed position whose check fails ends the search as `Unknown`. Spider with 2 and 4 suits mostly answers
   `Unknown`. `SolveBudget::default_for` is tuned to about half a second per deal in a release build.
 - Serialized names are snake_case: `{"klondike":"three"}`, `"free_cell"`, `{"pyramid":"classic"}`,
-  `{"yukon":"classic"}`, `{"yukon":"russian"}`, `{"yukon":"alaska"}`, `{"yukon":"moosehide"}`, `{"yukon":"australian"}`, `{"scorpion":"classic"}`, `{"scorpion":"wasp"}`, `"golf"`, `"tri_peaks"`.
+  `{"yukon":"classic"}`, `{"yukon":"russian"}`, `{"yukon":"alaska"}`, `{"yukon":"moosehide"}`, `{"yukon":"australian"}`, `{"scorpion":"classic"}`, `{"scorpion":"wasp"}`, `{"scorpion":"three_blind_mice"}`, `"golf"`, `"tri_peaks"`.
 
 The session implements history by replaying the move log from the seed (decision T-03):
 
@@ -578,7 +585,8 @@ pub struct NullClipboard;                                // every copy fails wit
   `screens/board/moves_panel.rs` (entries, focus, clicks) and `widgets/overlay/moves_window.rs`. Every board
   action (stock draw, deal or recycle, pick up or drop, quick move or send to foundation, put back, hint, undo,
   redo, finish, restart, new game) is one button; `BoardScreen::move_entries` takes "active" from
-  `Guidance::usable`, the same source as the `Do:` row, so the panel never decides a rule. An inactive entry stays
+  `Guidance::usable`, the same source as the `Do:` row, so the panel never decides a rule. An action for a stock
+  or a waste the game does not have is left out. Any other inactive entry stays
   listed, dimmed and marked `×` (ASCII `x`; active `•`, ASCII `o`: `Glyphs::entry_on/entry_off`), and carries a
   short reason (`board.moves.reason.*`) that is drawn under it when every reason fits in the panel. Key `v`
   (`Action::Moves`, help group Moves) and a click on the title toggle `Settings::moves_panel` (default `true`; an

@@ -159,6 +159,7 @@ fn other_games_stay_unchanged_under_non_default_options() {
         spider_deal_empty: true,
         golf_wrap: true,
         golf_king_stops: true,
+        tripeaks_no_wrap: false,
     };
     for rules in [
         Rules::FreeCell,
@@ -184,6 +185,7 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
             spider_deal_empty: true,
             golf_wrap: true,
             golf_king_stops: false,
+            tripeaks_no_wrap: true,
         },
         GameOptions {
             klondike_passes: StockPasses::One,
@@ -196,6 +198,7 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
             spider_deal_empty: true,
             golf_wrap: true,
             golf_king_stops: true,
+            tripeaks_no_wrap: false,
         },
     ];
     for locale in Locale::offered() {
@@ -238,6 +241,7 @@ fn menu_and_tab_switching_follow_settings_options_when_no_game_is_running() {
         spider_deal_empty: true,
         golf_wrap: true,
         golf_king_stops: true,
+        tripeaks_no_wrap: false,
     };
     let mut h = harness_with(settings_options, DockSide::Centre, 100, 30);
     h.type_char('i');
@@ -363,4 +367,32 @@ fn docked_rules_tab_and_help_switch_keep_active_options() {
     h_spider.type_char('i');
     h_spider.press(KeyCode::F(6));
     assert!(collect_modal_text(&mut h_spider, 100).contains("even while a column is empty."));
+}
+
+#[test]
+fn tripeaks_option_swaps_the_king_ace_line_and_drops_its_tip() {
+    let default = joined(Rules::TriPeaks, GameOptions::DEFAULT);
+    assert!(default.contains(&*i18n::t("rules.tripeaks.moves_2")));
+    assert!(default.contains(&*i18n::t("rules.tripeaks.tips_2")));
+
+    let no_wrap = GameOptions {
+        tripeaks_no_wrap: true,
+        ..GameOptions::DEFAULT
+    };
+    let text = joined(Rules::TriPeaks, no_wrap);
+    assert!(text.contains(&*i18n::t("rules.tripeaks.moves_2_no_wrap")));
+    assert!(!text.contains(&*i18n::t("rules.tripeaks.moves_2")));
+    assert!(!text.contains(&*i18n::t("rules.tripeaks.tips_2")));
+}
+
+#[test]
+fn tripeaks_option_does_not_change_the_golf_rules_tab() {
+    let no_wrap = GameOptions {
+        tripeaks_no_wrap: true,
+        ..GameOptions::DEFAULT
+    };
+    assert_eq!(
+        joined(Rules::Golf, no_wrap),
+        joined(Rules::Golf, GameOptions::DEFAULT)
+    );
 }

@@ -10,12 +10,13 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
 use crate::settings::Settings;
 
-const ROWS: [Field; 5] = [
+const ROWS: [Field; 6] = [
     Field::KlondikePasses,
     Field::KlondikeEmptyColumn,
     Field::SpiderDeal,
     Field::GolfWrap,
     Field::GolfKingStops,
+    Field::TriPeaksWrap,
 ];
 
 #[test]

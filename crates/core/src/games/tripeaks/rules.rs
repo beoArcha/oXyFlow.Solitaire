@@ -1,7 +1,7 @@
 //! Validation and execution of TriPeaks moves: the stock turn and the play of an uncovered
 //! peak card onto the waste.
 
-use super::{KING_ACE_ADJACENT, ROW_LENS, TriPeaks, slot_exists};
+use super::{ROW_LENS, TriPeaks, slot_exists};
 use crate::card::Card;
 use crate::games::ranks_adjacent_with;
 use crate::moves::{Move, MoveError};
@@ -76,7 +76,7 @@ impl TriPeaks {
         self.waste
             .last()
             .is_some_and(|waste| {
-                ranks_adjacent_with(card.rank.index(), waste.rank.index(), KING_ACE_ADJACENT)
+                ranks_adjacent_with(card.rank.index(), waste.rank.index(), self.wrap)
             })
             .then_some(())
             .ok_or(MoveError::TargetRejects)

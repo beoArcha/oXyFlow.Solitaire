@@ -82,7 +82,13 @@ fn window_open(h: &Harness) -> bool {
 fn assert_entries_match_the_engine(h: &Harness) {
     let game = session(h).game();
     let legal = game.legal_moves();
-    assert_eq!(active(h, Action::Stock), legal.contains(&Move::Stock));
+    let stock = entries(h)
+        .into_iter()
+        .find(|entry| entry.action == Action::Stock);
+    assert_eq!(
+        stock.is_some_and(|entry| entry.active),
+        legal.contains(&Move::Stock)
+    );
     assert_eq!(active(h, Action::Hint), game.hint().is_some());
     assert_eq!(active(h, Action::Undo), session(h).can_undo());
     assert_eq!(active(h, Action::Redo), session(h).can_redo());
@@ -368,7 +374,25 @@ fn the_compact_do_row_keeps_working_and_the_key_is_in_help() {
 }
 
 #[test]
-fn spider_and_freecell_name_their_own_stock_entry() {
+fn a_game_lists_stock_and_waste_moves_only_for_piles_it_has() {
+    for variant in Variant::ALL {
+        let h = english(variant, STANDARD);
+        let piles = board(&h).piles();
+        let listed = |action| entries(&h).iter().any(|entry| entry.action == action);
+        for (action, pile) in [
+            (Action::Stock, PileRef::Stock),
+            (Action::WasteQuickMove, PileRef::Waste),
+        ] {
+            let dealt = piles.iter().any(|snapshot| snapshot.pile == pile);
+            assert_eq!(listed(action), dealt, "{variant:?}");
+        }
+    }
+    let freecell = english(Variant::FreeCell, STANDARD);
+    assert_eq!(entries(&freecell).len(), 9);
+}
+
+#[test]
+fn spider_and_klondike_name_their_own_stock_entry() {
     let spider = english(Variant::Spider(SuitCount::Two), STANDARD);
     assert_eq!(entry(&spider, Action::Stock).label, "Deal a row");
     let mut klondike = english(KLONDIKE, STANDARD);
