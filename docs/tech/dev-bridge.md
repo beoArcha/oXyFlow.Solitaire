@@ -17,7 +17,7 @@ Optional flags valid alongside `--dev-bridge`:
 - `--seed <u64>`: default starting seed used by `start` when `seed` is omitted in JSON (and initial seed counter for games dealt from the menu).
 - `--dev-log <path>`: append-only JSON-lines trace file recording every command, state transition, focus change, move result, and engine/protocol error with `frame_id`. Fails immediately at start-up with a non-zero exit code if `<path>` cannot be opened. Passing `--dev-log` without `--dev-bridge` exits with code 2.
 
-To run a whole scenario file instead of typing commands, see [Running a script](#running-a-script).
+To run a whole scenario file instead of typing commands, see [Running a script](#running-a-script). A baseline pack of scenarios for every screen and dialog lives in [the baseline scenario pack](../../dev/scenarios/README.md) and runs across viewports via `cargo xtask scenarios`.
 
 ## Protocol commands (`stdin`)
 

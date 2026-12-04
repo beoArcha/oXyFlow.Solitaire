@@ -13,7 +13,7 @@ Any contract change lands in this file in the same PR. Rationale: `decisions.md`
 | `oxysol-audio` | `crates/audio` | manifest and style loading into `Library`, tag `Settings`/`Rule` to `Mix`, playlist, scenes, win pause, real-time `Engine`, `Player` (`cpal` under feature `device`) | `oxysol-music`, `serde`, `toml`, `thiserror`, `tracing`, optional `cpal` (feature `device`) |
 | `oxysol-tui` | `crates/tui` | rendering, layout, input, themes, localization, screens, accessibility, the search for winnable deals (state only; the solving runs behind the `Solver` trait) | `oxysol-core`, `ratatui` (Crossterm via `ratatui::crossterm`), `serde`, `toml`, `thiserror`, `tracing` |
 | `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio asset embedding and TUI-to-audio adapter, clipboard, logging, panic hook | `oxysol-core`, `oxysol-audio`, `oxysol-tui`, `rusqlite` (`bundled`), `serde_json`, `directories`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror`, `resvg` (feature `dev-bridge` only, with `text`; `oxysol-music` in dev dependencies) |
-| `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `mst`, `version` | `oxysol-audio` (without `device`), `oxysol-mst`, `oxysol-music`, `midly`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer` |
+| `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `mst`, `scenarios`, `version` | `oxysol-audio` (without `device`), `oxysol-mst`, `oxysol-music`, `midly`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer` |
 
 `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-audio` → `oxysol-music`,
 `oxysol-mst` → `oxysol-music`, `xtask` → `oxysol-mst` and `xtask` → `oxysol-audio` (without feature
@@ -53,7 +53,7 @@ assets/audio/manifest.toml    generated sound manifest (version, [[sound]] entri
 assets/audio/music/            *.mst *.mid — shared music pieces
 assets/audio/win/              *.mst *.mid — shared win celebration sounds
 assets/audio/<style>/          style.toml *.mst *.mid
-xtask/src/               main.rs check.rs affected.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs mst/
+xtask/src/               main.rs check.rs affected.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs mst/ scenarios.rs scenarios/
 tests/                   architecture/ integration/ e2e/   (each with main.rs)
 docs/                    site/ wiki/ tech/ task_list/
 .github/workflows/       pr.yml main.yml release.yml
@@ -1087,6 +1087,7 @@ per-section start, length, peak voices, peak before the synth limiter and RMS lo
 | `cargo xtask affected --base <ref>` | the affected packages, `*` for all, `docs` when only `*.md`, `docs/**` (not `docs/site/**`), `LICENSE` or `.github/pull_request_template.md` changed | `pr.yml`, `check --pr` |
 | `cargo xtask check` | everything: `mst check` in static gates, all test targets and `sync-metadata --check` | `main.yml` and `release.yml` on three systems |
 | `cargo xtask report` | prints `target/check-result.txt` (written by every `check`) as Markdown for the PR body | local |
+| `cargo xtask scenarios` | builds `oxysol` with `dev-bridge` and runs `dev/scenarios/*.jsonl` at `80x24`, `100x30`, `120x40` and `160x50` | local, after interface changes |
 | `cargo xtask-art locale-diff [<lang>] [--ref <git-ref>]` | missing, extra and placeholder-mismatched keys of a locale against `en-US` (plural-aware) | local, translations |
 
 The commands that need the application crates or the SVG renderer (`icon`, `locale-diff`, `screenshots`) sit behind
