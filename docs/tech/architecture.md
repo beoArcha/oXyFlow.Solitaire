@@ -403,7 +403,7 @@ pub struct NullClipboard;                                // every copy fails wit
   migration is needed.
 - **Flow:** terminal event → `input` maps it to a semantic `Action` → `App` hands key and action to the
   current screen (or to the open modal) → the screen returns an `Effect` (`None`, `Goto`, `Start`, `Resume`,
-  `Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Open(Modal)`, `Board(Action)`, `HowToPlay`, `CopySeed(u64)`, `CheckWinnable(Vec<Target>)`, `ClearHistory`, `Quit`; `Start` is
+  `Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Open(Modal)`, `Board(Action)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `CheckWinnable(Vec<Target>)`, `ClearHistory`, `Quit`; `Start` is
   `{ variant, seed: Option<u64>, undo_allowed: bool }`) → `App` applies it. Screens read a `ViewCtx` (theme, glyphs,
   settings, caps, `audio_status`, `sound_styles`, `saved: Option<SavedSummary>` (variant, elapsed, moves of the saved game, for the Resume row), clock instant) and never change shared state or call `Storage` themselves.
   The key table `KEY_TABLE` in `input.rs` is the single source for mapping, the help overlay and the footer;
