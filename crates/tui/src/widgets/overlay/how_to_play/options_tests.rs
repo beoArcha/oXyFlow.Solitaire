@@ -185,7 +185,7 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
             spider_deal_empty: true,
             golf_wrap: true,
             golf_king_stops: false,
-            tripeaks_no_wrap: false,
+            tripeaks_no_wrap: true,
         },
         GameOptions {
             klondike_passes: StockPasses::One,

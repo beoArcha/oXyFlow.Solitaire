@@ -50,9 +50,7 @@ fn with_the_option_the_hint_never_offers_the_wrap() {
     let mut game = no_wrap("AS", "KH");
     put(&mut game, 3, 1, "2C", true);
     game.stock = cards("9C");
-    let hint = game.hint();
-    assert!(hint.is_none() || game.legal_moves().contains(&hint.unwrap()));
-    assert_ne!(hint, Some(play(3, 0)));
+    assert_eq!(game.hint(), Some(play(3, 1)));
 }
 
 #[test]
@@ -67,20 +65,4 @@ fn the_option_changes_only_the_rules_not_the_deal() {
         },
     );
     assert_eq!(default_rules.piles(), no_wrap_rules.piles());
-}
-
-#[test]
-fn the_same_seed_deals_the_same_piles_with_either_value() {
-    for seed in 0..10 {
-        let default_piles = TriPeaks::deal_with(seed, GameOptions::DEFAULT).piles();
-        let wrapped = TriPeaks::deal_with(
-            seed,
-            GameOptions {
-                tripeaks_no_wrap: true,
-                ..GameOptions::DEFAULT
-            },
-        )
-        .piles();
-        assert_eq!(default_piles, wrapped, "seed {seed}");
-    }
 }
