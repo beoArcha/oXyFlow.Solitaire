@@ -98,7 +98,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
    files share a pull request. **Milestone: 0.8.**
 9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-04 (Medium) →
-   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 and P9-26 alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → P7-02, done before U-03 →
+   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 and P9-26 alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, done before U-03 →
    seven languages (T-62): P9-16 and P9-17 at any point before, then P9-18 to P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
 
@@ -550,8 +550,8 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |
 | P8-03 | Stable 0.9 release that ends the plan | Small + User | F-03, P7-02 | TODO |
 
-Micro cards (`micro.md`, not in this index): open ones are M-30, M-31, M-33 (phase 8,
-READY) and M-32 (phase 8, DRAFT until P5-02 is merged), M-28 and M-29 (phase 9, DRAFT until P7-01 is merged).
+Micro cards (`micro.md`, not in this index): the list is closed, no new ones are added. Six are open, all in phase 9 and DRAFT:
+M-28 and M-29 (until P7-01 is merged) and M-30 to M-33 (until their sources are up to date).
 
 ## Start prompts
 

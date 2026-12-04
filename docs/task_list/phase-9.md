@@ -7,14 +7,14 @@ Exit criteria:
 - the U-03 table is filled in by the user, and every finding is fixed or listed as a known limitation in the player FAQ;
 - the third and fourth sets of music, P9-08 to P9-15, are DONE (decision T-55);
 - the seven new languages, P9-16 to P9-25, are DONE (decision T-62);
-- the release files and installers, P8-18 to P8-21, the build scripts P8-24, the download page P8-25 and the player site P7-02 are DONE (decisions T-57, T-61 and T-68);
+- the release files and installers, P8-18 to P8-21, the build scripts P8-24, the download page P8-25, the player documentation M-30 to M-33 and the player site P7-02 are DONE (decisions T-57, T-61 and T-68);
 - the winnable check says how hard the win is, P9-26 (decision T-67);
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
-Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → P7-02, and are done before the terminal matrix. The test plan first; then the E2E scenarios and the journeys; the accessibility audit; the last card style, game and themes; the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
+Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, and are done before the terminal matrix. The test plan first; then the E2E scenarios and the journeys; the accessibility audit; the last card style, game and themes; the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
 
-Micro cards in this phase (micro.md): M-28 and M-29 (E2E scenarios, DRAFT until P7-01 is merged).
+Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E scenarios, DRAFT until P7-01 is merged), and M-30 to M-33 (player documentation, DRAFT until the orchestrator has brought their sources up to date, after P8-25 and before P7-02).
 
 ### P9-01 — UI/UX test plan
 

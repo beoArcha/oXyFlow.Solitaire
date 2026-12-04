@@ -4,6 +4,9 @@ Small, self-contained cards for Beo, Oxy and Son; Dad may take any `READY` card 
 Read `AGENTS.md` and your card only. A `DRAFT` card is not workable yet: the task named under
 "Finalized by" fills in the exact interface and marks it `READY`. "Needs" must be merged first.
 
+**The list is closed (owner, 2026-12-04):** no new micro cards are added; small work is a Small card of a phase. Six cards are still
+open, M-28 to M-33, all in phase 9.
+
 | ID | Card | Lane | Needs | Status |
 |---|---|---|---|---|
 | M-01 | Lint rule: file length | Beo | P0-01 | DONE |
@@ -35,10 +38,10 @@ Read `AGENTS.md` and your card only. A `DRAFT` card is not workable yet: the tas
 | M-27 | Music loops | Son | P6-03 | DONE |
 | M-28 | E2E: Spider and FreeCell | Beo | P7-01 | DRAFT |
 | M-29 | E2E: Pyramid and settings | Oxy | P7-01 | DRAFT |
-| M-30 | Wiki: installation and requirements | Son | P3-09 | READY |
-| M-31 | Wiki: controls | Beo | P3-09 | READY |
-| M-32 | Wiki: decks, themes, sound | Oxy | P5-02, P6-02 | DRAFT |
-| M-33 | Wiki: accessibility and FAQ | Son | P3-09 | READY |
+| M-30 | Wiki: installation and requirements | Son | P8-25 | DRAFT |
+| M-31 | Wiki: controls | Beo | P8-25 | DRAFT |
+| M-32 | Wiki: decks, themes, sound | Oxy | P8-25 | DRAFT |
+| M-33 | Wiki: accessibility and FAQ | Son | P8-25 | DRAFT |
 | M-34 | Polish translation, part 2 (#62) | Beo | P5-02, P6-02 | DONE |
 | M-35 | Polish copy edit and glossary (external review of 2026-11-19) (#84) | Son | — | DONE |
 
@@ -429,8 +432,10 @@ Count: 12 suit glyphs + 3 court emblems + 10 back glyphs = **25 assigned**; rese
 
 ### M-30 … M-33 — Player documentation
 
-- **Status:** M-30, M-31 and M-33 READY (finalized by P3-09, 2026-11-20); M-32 DRAFT until P5-02 merges (the card
-  styles and the graphics check do not exist yet).
+- **Status:** DRAFT, phase 9 (moved from phase 8 on 2026-12-04, T-68) · **Finalized by:** the orchestrator, after P8-25
+- **The sources below are out of date.** They describe the game of 2026-11-20, before the color-vision modes, the low-vision mode,
+  the card styles, the card font and the five settings tabs, and `docs/wiki/accessibility.md` exists already. Before a card starts,
+  its sources are checked against the code, and M-30 describes the installers of P8-19 to P8-21.
 - **Branch:** `docs/M-XX-wiki-<page>` · **File:** one page under `docs/wiki/` (the Polish copy follows the
   glossary in `docs/tech/pl-glossary.md` when one is written)
 - **Cards:** M-30 installation and requirements; M-31 controls (keyboard and mouse, from the key table);

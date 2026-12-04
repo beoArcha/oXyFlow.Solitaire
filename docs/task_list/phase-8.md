@@ -4,7 +4,7 @@ Goal: the checks, the developer tools and the tests become faster and better; th
 
 Exit criteria:
 
-- P7-03 is DONE, and the micro cards M-30, M-31, M-32 and M-33 are DONE (M-32 covers the card styles);
+- P7-03 is DONE;
 - P8-04 and P8-05 are DONE;
 - the strict gate of the layout linter P8-07 and the MCP wrapper P8-08 are DONE (decision T-44);
 - the second set of music, P8-09 to P8-12, is DONE (decision T-55);
@@ -20,7 +20,7 @@ Exit criteria:
 
 Order of work: the section "Order of work and pairs" below (decision T-68).
 
-Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT until P5-02 is merged, which phase 4 does).
+This phase has no micro cards: M-30 to M-33 moved to phase 9 with the player site (T-68).
 
 ## Order of work and pairs
 
@@ -41,7 +41,7 @@ waits takes the next card of the list "Fillers".
 | 5. Clean code | P8-43 → P8-44 → P8-14 → P8-15 → P8-16 → P8-17 | P8-04 → **P8-09 + P8-10** → **P8-11 + P8-12** | the clean code changes all sources, so beside it run only cards that change none: a card style and music |
 | 6. End | P7-03, then the gate | | the documentation describes the final code |
 
-**Fillers**, for a lane that waits in step 1 to 4: O-152 (after P8-22), the cards of lane B in step 5, and the micro cards.
+**Fillers**, for a lane that waits in step 1 to 4: O-152 (after P8-22), and the cards of lane B in step 5.
 
 Rules for a pair:
 
