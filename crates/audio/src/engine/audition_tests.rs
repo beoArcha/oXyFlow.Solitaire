@@ -153,10 +153,8 @@ fn another_style_is_heard_at_once_without_a_restart() {
     assert!(peak(&second_note) > 0.01);
     assert_ne!(second_note, render(&mut kept, JAZZ_NOTE_FRAMES));
     let retro_note = render(&mut retro_from_the_start, JAZZ_NOTE_FRAMES);
-    assert_eq!(
-        second_note[JAZZ_NOTE_FRAMES / 2..],
-        retro_note[JAZZ_NOTE_FRAMES / 2..]
-    );
+    let half = JAZZ_NOTE_FRAMES / 2;
+    assert_eq!(second_note[half..], retro_note[half..]);
     assert_eq!(changed.finished_audition(), 0);
 }
 
@@ -196,11 +194,7 @@ fn music_that_starts_during_an_audition_is_silent_until_its_end() {
         engine.apply(Command::EndAudition);
         let faded_in = SECOND / 4;
         render(&mut engine, faded_in);
-        assert_eq!(
-            render(&mut engine, 512),
-            music_alone(&lib, faded_in, 512),
-            "the music starts from its first frame"
-        );
+        assert_eq!(render(&mut engine, 512), music_alone(&lib, faded_in, 512));
     }
 }
 
