@@ -162,6 +162,10 @@ fn scorpion_and_wasp_skip_winnable_search_chosen_check_and_resume_check() {
         let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
         h.press(KeyCode::Enter);
         h.focus_game_variant(variant);
+        assert!(
+            h.text().contains("(no search for winnable deals)"),
+            "{rules:?}"
+        );
         h.press(KeyCode::Enter);
         assert_eq!(h.app.screen(), Screen::Board, "{rules:?}");
         assert!(h.app.modal().is_none(), "{rules:?}");

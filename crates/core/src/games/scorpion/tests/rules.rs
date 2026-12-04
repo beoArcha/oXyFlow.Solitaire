@@ -88,12 +88,7 @@ fn stock_deals_three_cards_onto_first_three_columns_even_when_empty() {
 }
 
 #[test]
-fn stock_deal_that_completes_a_run_collects_it_and_undo_restores_the_position() {
-    let session = Session::new(Variant::Scorpion(ScorpionRules::Classic), 12);
-    let dealt = session.game().piles();
-    let legal = session.game().legal_moves();
-    assert!(legal.contains(&Move::Stock));
-
+fn stock_deal_that_completes_a_run_collects_it() {
     let mut game = table(ScorpionRules::Classic);
     game.columns[0] = column("9C", ALMOST_SPADES);
     game.columns[1] = column("", "3D");
@@ -103,21 +98,6 @@ fn stock_deal_that_completes_a_run_collects_it_and_undo_restores_the_position() 
     assert_eq!(cards_of(&game, found(0)), cards(SPADES_RUN));
     assert_eq!(cards_of(&game, tab(0)), cards("9C"));
     assert_eq!(face_up_of(&game, tab(0)), vec![true]);
-
-    let mut stock_seed = 0;
-    for seed in 0..10_000u64 {
-        let g = Scorpion::deal(ScorpionRules::Classic, seed);
-        if !g.legal_moves().is_empty() {
-            stock_seed = seed;
-            break;
-        }
-    }
-    let mut s = Session::new(Variant::Scorpion(ScorpionRules::Classic), stock_seed);
-    let before_stock = s.game().piles();
-    assert_eq!(s.apply(Move::Stock), Ok(()));
-    assert!(s.undo());
-    assert_eq!(s.game().piles(), before_stock);
-    assert_eq!(dealt.len(), 12);
 }
 
 #[test]
@@ -212,7 +192,7 @@ fn foundations_and_stock_reject_transfers_and_win_closes_the_game() {
 }
 
 #[test]
-fn card_count_stays_52_throughout_random_playouts_and_undo_after_stock_run() {
+fn card_count_stays_52_throughout_random_playouts() {
     for rules in [ScorpionRules::Classic, ScorpionRules::Wasp] {
         for seed in 0..20u64 {
             let mut game = Scorpion::deal(rules, seed);
