@@ -21,8 +21,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver (with its review), hint and interface cards moved from phase 6 | in progress (now) | 72 | 14 |
-| 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, better hints, JSON snapshot, dev layout linter and MCP wrapper, better tests, installers, code review | planned | 0 | 59 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 32 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | planned | 0 | 52 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
 
 ## Roles
 
@@ -95,10 +95,10 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    "Moved from phase 6"): the next task is O-115 (interface part), then O-119 and O-121 when the owner says so; O-116, O-117 and O-120 are done; P6-14, P8-23, P7-55 and P6-16 (done), then P7-56 → P6-15 → P6-17 → P7-13 → O-137 (T-60);
    P6-11 and P6-10; O-157 at any point. Sound (phase-7.md, "Order of work"): done; Settings and quick options (phase-7.md, the section of that name): done; code quality: done, except O-137 after the solver cards; test review: done.
 8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68): faster checks and developer tools → tests →
-   interface → engine and snapshot → clean code beside the release files → documentation. Small cards that touch the same
+   interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
    files share a pull request. **Milestone: 0.8.**
 9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-04 (Medium) →
-   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 and P9-26 alongside →
+   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 and P9-26 alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → P7-02, done before U-03 →
    seven languages (T-62): P9-16 and P9-17 at any point before, then P9-18 to P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
 
@@ -449,11 +449,10 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-157 | Settings: `p` on "Fades on a win" plays the fade itself | Small | O-144 | TODO |
 | O-30 | Player site: screenshots, both languages, latest release, build from source | Sonnet | — | DONE |
 
-### Phase 8 (0.8.x) — Player documentation, Russian cards, Canfield
+### Phase 8 (0.8.x) — Faster checks, better hints, Russian cards, Canfield
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| P7-02 | Player site and stable release procedure | Small | P0-04, P5-01, M-30…M-33, P8-25 | TODO |
 | P7-03 | Technical documentation and README | Small | P3-09 | TODO |
 | P8-04 | Card style: Russian suits (Unicode) | Small | P7-04 | TODO |
 | P8-05 | Game: Canfield | Medium | P7-05, P8-28 | DRAFT |
@@ -470,12 +469,6 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-15 | Clean code: the screens of `oxysol-tui` | Medium | P8-14, P8-06, O-148 | TODO |
 | P8-16 | Clean code: the rest of `oxysol-tui` | Medium | P8-15 | TODO |
 | P8-17 | Clean code: the application, the sound crates and `xtask` | Medium | P8-16, O-152 | TODO |
-| P8-18 | Review of the release files and choice of the tools | Medium | — | TODO |
-| P8-19 | Windows: ARM64 build and installers | Medium | P8-18 | TODO |
-| P8-20 | Linux: `.deb` and `.rpm` packages with sound | Medium | P8-19 | TODO |
-| P8-21 | macOS: installer | Medium | P8-20 | TODO |
-| P8-24 | Build scripts: every portable build, also for systems without a release | Medium | P8-21 | TODO |
-| P8-25 | Player site: a download page for people who have never used a terminal | Medium | P8-24 | TODO |
 | P8-22 | Integration tests: one shared harness, the missing storage tests | Medium | P7-53, P7-54 | TODO |
 | P8-26 | E2E tests of the binary: nothing passes silently, the missing error paths | Small | P8-22 | TODO |
 | P8-27 | Architecture tests: the rules as data, all boundaries of `AGENTS.md` | Medium | P8-22 | TODO |
@@ -522,7 +515,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-02 | Keyboard and mouse journeys per screen and per game | Medium | P9-01, P7-01 | TODO |
 | P9-03 | Locale fit at the minimum size, all sixteen languages | Small | P9-01, O-57, P9-18 to P9-24 | TODO |
 | P9-04 | Accessibility audit | Medium | P9-01, P3-34, P3-35 | TODO |
-| U-03 | Terminal matrix | User | P7-01, P9-03 | TODO |
+| U-03 | Terminal matrix | User | P7-01, P9-03, P8-21, P8-24 | TODO |
 | P9-05 | Card style: Portuguese suits (Unicode) | Small | P8-04 | TODO |
 | P9-06 | Game: La Belle Lucie | Medium | P8-05 | DRAFT |
 | P9-07 | New themes | Small | P3-36 | DRAFT |
@@ -545,6 +538,13 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-23 | Translation: Simplified Chinese (`zh-CN`) | Small | P9-16, P9-17, P9-05 to P9-07 | TODO |
 | P9-24 | Translation: Japanese (`ja-JP`) | Small | P9-16, P9-17, P9-05 to P9-07 | TODO |
 | P9-25 | Player site in the seven new languages | Medium | P8-25, P9-18 to P9-24 | TODO |
+| P8-18 | Review of the release files and choice of the tools | Medium | — | TODO |
+| P8-19 | Windows: ARM64 build and installers | Medium | P8-18 | TODO |
+| P8-20 | Linux: `.deb` and `.rpm` packages with sound | Medium | P8-19 | TODO |
+| P8-21 | macOS: installer | Medium | P8-20 | TODO |
+| P8-24 | Build scripts: every portable build, also for systems without a release | Medium | P8-21 | TODO |
+| P8-25 | Player site: a download page for people who have never used a terminal | Medium | P8-24 | TODO |
+| P7-02 | Player site and stable release procedure | Small | P0-04, P5-01, M-30…M-33, P8-25 | TODO |
 | P8-01 | Fixes and visual polish | Medium | U-03 | TODO |
 | P8-02 | Final review | Medium | P8-01 | TODO |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |

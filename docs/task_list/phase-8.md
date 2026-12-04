@@ -1,16 +1,15 @@
-# Phase 8 (0.8) — Player documentation, Russian cards and Canfield
+# Phase 8 (0.8) — Faster checks, better hints, Russian cards and Canfield
 
-Goal: the player documentation (the wiki pages and the player site) and the stable release procedure are written against the features built so far; the Russian card style and the Canfield game are added. Version 0.8.x.
+Goal: the checks, the developer tools and the tests become faster and better; the settings, the hints and the end of a game are improved; a JSON snapshot describes a game; the Russian card style and the Canfield game are added; the code is reviewed and cleaned, and the technical documentation describes it. The player site, the release files and the installers moved to phase 9 on 2026-12-04 (T-68). Version 0.8.x.
 
 Exit criteria:
 
-- P7-02 and P7-03 are DONE, and the micro cards M-30, M-31, M-32 and M-33 are DONE (M-32 covers the card styles);
+- P7-03 is DONE, and the micro cards M-30, M-31, M-32 and M-33 are DONE (M-32 covers the card styles);
 - P8-04 and P8-05 are DONE;
 - the strict gate of the layout linter P8-07 and the MCP wrapper P8-08 are DONE (decision T-44);
 - the second set of music, P8-09 to P8-12, is DONE (decision T-55);
 - the rest of the Settings review, O-148 and O-152, is DONE (decision T-56);
-- the code review, P8-13 to P8-17, and the release files and installers, P8-18 to P8-21, are DONE (decision T-57);
-- the build scripts and the download page, P8-24 and P8-25, are DONE (decision T-61);
+- the code review, P8-13 to P8-17, is DONE (decision T-57);
 - the changes to the integration, e2e, architecture and engine tests, P8-22 and P8-26 to P8-28, are DONE (decisions T-58 and T-64);
 - the faster checks, P8-45 to P8-51, are DONE (decision T-66);
 - the question before Ctrl+C quits, P8-52, is DONE (decision T-67);
@@ -27,10 +26,10 @@ Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT u
 
 Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. The cards that make every later card cheaper come
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
-the review and the CI cost the same for a small change as for a large one. The 59 cards become 46 pull requests.
+the review and the CI cost the same for a small change as for a large one. The 52 cards become 39 pull requests.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
-P8-34 and P8-18 during step 1, P8-13 during step 4. The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
+P8-34 during step 1, P8-13 during step 4. The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
 waits takes the next card of the list "Fillers".
 
 | Step | Lane A, in this order | Lane B, in this order | Why here |
@@ -39,10 +38,10 @@ waits takes the next card of the list "Fillers".
 | 2. Tests | P8-22 → P8-27 | after P8-22: P8-26 → P8-28 | later cards write their tests with the shared helpers |
 | 3. Interface | **O-148 + P8-54** → P8-53 → **P8-56 + P8-33** | **O-153 + O-154** → **P8-57 + O-155** → **P8-52 + P8-55** | small, visible, and before the super hint and the snapshot change the same screens |
 | 4. Engine and snapshot | P8-05 → P8-29 → P8-30 → P8-31 → P8-32 | **P8-35 + P8-36** → **P8-37 + P8-41** → **P8-38 + P8-39** → **P8-40 + P8-42** | Canfield first, so that the hints and the meta files know it |
-| 5. Clean code, release | P8-43 → P8-44 → P8-14 → P8-15 → P8-16 → P8-17 | P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → P7-02 | the clean code changes all sources, so beside it run only cards that change none |
+| 5. Clean code | P8-43 → P8-44 → P8-14 → P8-15 → P8-16 → P8-17 | P8-04 → **P8-09 + P8-10** → **P8-11 + P8-12** | the clean code changes all sources, so beside it run only cards that change none: a card style and music |
 | 6. End | P7-03, then the gate | | the documentation describes the final code |
 
-**Fillers**, for a lane that waits in step 1 to 4: O-152 (after P8-22), P8-04, **P8-09 + P8-10**, **P8-11 + P8-12**, and the micro cards.
+**Fillers**, for a lane that waits in step 1 to 4: O-152 (after P8-22), the cards of lane B in step 5, and the micro cards.
 
 Rules for a pair:
 
@@ -58,19 +57,6 @@ Never at the same time, although the lanes would allow it:
 - A measurement of a faster check and anything else that runs `cargo`. The other lane pauses for it.
 
 ## Documentation, card style and game
-
-### P7-02 — Player site and stable release procedure
-
-- **Owner:** Small
-- **Depends on:** P0-04, P5-01, M-30…M-33, P8-25
-- **Files:** `docs/site/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`
-- **Scope:** the build, tag and release pipeline already exists (P0-04). Grow `docs/site/` into the
-  player wiki (rules from `docs/wiki/rules/`, installation, controls, decks, accessibility, FAQ),
-  add the card fonts to the release assets, and describe the stable release procedure in
-  `workflow.md`: version in `metadata.toml` → `main` → promotion → `release.yml` with `stable: true`.
-- **Acceptance:** the site builds locally with mdBook; the font files appear in a pre-release made
-  from the PR's merge; state plainly what was observed on GitHub.
-- **Out of scope:** a browser version of the game.
 
 ### P7-03 — Technical documentation and README
 
@@ -1018,111 +1004,3 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
   6. `klondike` at 100x30: a column with one face-down card has no label `x1`, while the others have `x2`, `x3` and so on.
 - **Acceptance:** one test per fault that fails without its fix, and the pictures before and after in the PR. A fault that turns
   out to be intended is left as it is, and the PR says why.
-
-## Release files and installers
-
-Owner request 2026-12-02, decision T-57. State of 0.6.23: four targets, each with a normal and a `-portable` archive that
-differ only in the file `oxysol.portable`, and no installer. The order is P8-18, then P8-19, P8-20 and P8-21 one at a time,
-because they all change `release.yml`, then P8-24 and P8-25 (T-61), and then P7-02, which describes the result.
-
-Files of a release after these cards (owner 2026-12-02):
-
-| System | Processors | Installer | Portable archive |
-|---|---|---|---|
-| Windows | x86-64, ARM64 (new) | yes | yes |
-| Linux | x86-64, ARM64 | `.deb` and `.rpm`, with sound | yes, static, without sound (T-18) |
-| macOS | ARM64 only | yes | yes |
-
-Beside them stay `SHA256SUMS`, the attestations and the SBOM files. The normal archive repeats the portable one, so each of
-the cards P8-19 to P8-21 removes it for its system, together with its links on the site and in the README.
-
-### P8-18 — Review of the release files and choice of the tools
-
-- **Owner:** Medium (analysis only, no cargo)
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** none
-- **Files:** `docs/tech/release-files.md` (new)
-- **Scope:**
-  - Download the files of the latest release and check each: name, contents, size, licenses, fonts, checksum and attestation. Say how the list can get shorter and clearer for a player, for example where the SBOM files go. The goal is an installer and a portable build for each of the five systems (T-61): Windows, Linux and macOS on ARM64, Windows and Linux on x86-64.
-  - Choose the tools, with the present facts and licenses. Windows: Inno Setup or WiX (MSI). Linux: `.deb` and `.rpm`. macOS: `.pkg`, a Homebrew tap, or both. The game runs in a terminal, so each choice says how the player starts it: a menu entry that opens a terminal, the PATH, or both.
-  - **Signing costs nothing and needs little work (owner).** Windows: check whether the project can get free signing for open source, such as the SignPath Foundation, what it asks for and what the work in CI is. macOS: check what is possible without the paid Apple program, what the player then sees, and whether a Homebrew tap avoids the warning. Where nothing is free, the file stays unsigned and the installation page says what the player sees.
-  - Check that GitHub's free runners build and test Windows on ARM64.
-- **Acceptance:** every statement about a released file comes from that file; every statement about a tool or a service has a link and a date; the choices are recorded in T-57 before P8-19 starts.
-
-### P8-19 — Windows: ARM64 build and installers
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-18
-- **Files:** `packaging/windows/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`
-- **Scope:**
-  - A new target `aarch64-pc-windows-msvc` in the release matrix, built with sound like x86-64 (updates T-25).
-  - An installer for each processor, made with the tool chosen in P8-18. It installs for the current user without administrator rights, and adds a Start menu entry that opens the game in a terminal, an entry in "Installed apps" and, as options, the PATH and the card font.
-  - An update installs over the old version. Saved games, statistics and settings stay after an update and after removal, and the text of the uninstaller says where they are.
-  - The portable archive stays and never touches the system folders. The normal archive goes.
-  - Checksums and attestations like the other files, and signing if P8-18 found a free way.
-- **Acceptance:** CI installs silently on both processors, runs `oxysol --version` and removes the program, and the game's data is still there; the owner tries the x86-64 installer on a real Windows before the stable release.
-
-### P8-20 — Linux: `.deb` and `.rpm` packages with sound
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-19
-- **Files:** `packaging/linux/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`
-- **Scope:**
-  - Packages for x86-64 and ARM64 with the program, a menu entry with `Terminal=true` and an icon, the licenses and the card font.
-  - The packages have sound (updates T-18): a glibc build that depends on the system's ALSA library, built on a system old enough for the supported versions of Debian, Ubuntu and Fedora. The PR names the oldest ones.
-  - The static portable archive stays for other distributions, still without sound, and the installation page says so. The normal archive goes.
-- **Acceptance:** CI installs each package in a clean container of its distribution, runs `oxysol --version` and removes it; the package names its dependencies correctly; without a sound device the game starts and shows that sound is not available.
-
-### P8-21 — macOS: installer
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-20
-- **Files:** `packaging/macos/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/site/src/**`, `README.md`
-- **Scope:** the form chosen in P8-18, for ARM64 only. Without a paid certificate the installation page says what macOS shows and how the player opens the file. The portable archive stays, the normal archive goes.
-- **Acceptance:** CI installs it on a macOS runner, runs `oxysol --version` and removes it. Nobody here has a Mac, so the PR says plainly what was not tried by hand.
-
-### P8-24 — Build scripts: every portable build, also for systems without a release
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-03, decision T-61.
-- **Depends on:** P8-21
-- **Files:** `build/**`, `.github/workflows/{release,main}.yml`, `docs/tech/workflow.md`, `docs/site/src/**`
-- **Scope:**
-  - `build/install.sh` and `build/install.ps1` already check the dependencies. The check grows: the Rust version is the one
-    in `rust-toolchain.toml`, the chosen target is installed, and everything else that target needs is there (C compiler,
-    linker, ALSA headers, musl tools). It names each missing part and the command that installs it.
-  - New scripts `build/portable.sh` and `build/portable.ps1` make the portable archive for a named target. Targets: the five
-    released ones, and three that are never released: macOS on x86-64, Windows on 32-bit x86 and FreeBSD on x86-64. Each
-    script builds what its system can build and says for the others which system is needed.
-  - `release.yml` makes its portable archives with the same scripts, so the contents are described in one place.
-  - `build/README.md` is written for someone who has never built a program: which script for which system, what the check
-    prints, how long it takes, where the result is, a table of all eight targets (released or not, sound or not, tested or
-    not), and the usual errors with their solutions.
-- **Acceptance:** CI builds the five released targets with the scripts and starts each program with `--version`; macOS on
-  x86-64 and 32-bit Windows are built in CI at least once, and FreeBSD in a virtual machine if a free one is available. The
-  README says for each target what was really tested. A missing dependency gives a clear message and a non-zero exit code.
-
-### P8-25 — Player site: a download page for people who have never used a terminal
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-03, decision T-61.
-- **Depends on:** P8-24
-- **Files:** `docs/site/**`, `.github/workflows/release.yml`, `README.md`, `docs/tech/workflow.md`
-- **Scope:**
-  - The landing page has a download link. The download page shows first the file for the visitor's system, with all
-    others below it; without JavaScript the full list is there. Where the browser does not tell the processor, the page
-    helps the visitor to choose.
-  - Every button downloads the file itself, not the release page. The release workflow inserts the version into the links
-    and fails when a linked file is not in the release.
-  - Two choices in plain words: "Install" (the game appears among the programs and is removed like any other) and
-    "Without installing" (unpack the folder and start the game; everything stays in that folder, also on a USB stick).
-    Target names such as `x86_64-pc-windows-msvc` are not in the text.
-  - For each system: numbered steps from the click to the first game, with the warning the system shows for this file and
-    what to do then, how to update and how to remove. Linux says which package fits which distribution and that the
-    portable build has no sound.
-  - The part about building from source moves to its own page and links to `build/README.md`. All nine languages.
-- **Acceptance:** every link is checked against a real release; the page works with the keyboard and at phone width; the
-  owner follows the Windows steps on a real computer.
