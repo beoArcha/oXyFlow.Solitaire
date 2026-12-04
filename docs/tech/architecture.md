@@ -416,6 +416,9 @@ pub struct NullClipboard;                                // every copy fails wit
   each screen with a key line owns a `FOOTER` table of `(Action, label key)` pairs (O-29): it lists only the keys that work on
   that screen, and each is labelled in that screen's words (main menu: `Enter` Open, no `Esc`; settings: `◄ ►` Change and `Shift+Tab / Tab: tab` as plain text, then `Enter` Change, O-96, O-103).
   `Action::ForceQuit` (Ctrl+C) is handled by `App` on every screen, a key release maps to nothing.
+  Before the lookup `input::without_caps_lock` takes the case of a letter from Shift, so shortcuts work with Caps Lock on;
+  typed text keeps its case. A Unix terminal reports only the letter, so there `r`, `w` and `x` with Caps Lock on still act
+  as `R`, `W` and `X` (O-156).
   A screen that types text reports it through `captures_text` (the typing page of the seed screen, and the game search): then a typed
   character is text and not a global shortcut (`?` Help, `i` Rules), while F1 and Ctrl+C still work. Settings does
   the same while a sound row's typed field is open.

@@ -11,9 +11,12 @@ Exit criteria:
 - the rest of the Settings review, O-148 and O-152, is DONE (decision T-56);
 - the code review, P8-13 to P8-17, and the release files and installers, P8-18 to P8-21, are DONE (decision T-57);
 - the build scripts and the download page, P8-24 and P8-25, are DONE (decision T-61);
-- the changes to the architecture, e2e and integration tests, P8-22, are DONE (decision T-58).
+- the changes to the integration, e2e, architecture and engine tests, P8-22 and P8-26 to P8-28, are DONE (decisions T-58 and T-64);
+- the hints and the end of a game, P8-29 to P8-33, are DONE (decision T-64);
+- the JSON snapshot, P8-34 to P8-42, and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
+- the rest of the interface inventory, O-153 to O-155, is DONE.
 
-Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21, the build scripts P8-24 and the download page P8-25 come before P7-02, which describes them. P8-22 comes before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
+Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21, the build scripts P8-24 and the download page P8-25 come before P7-02, which describes them. The hints P8-29 to P8-33 come early, because they change what the documentation describes. The JSON snapshot P8-34 to P8-42 runs as one chain alongside. The reviews P8-43 and P8-44 come after P8-13 and before P8-14. The test cards P8-22 and P8-26 to P8-28 come before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
 
 Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT until P5-02 is merged, which phase 4 does).
 
@@ -283,7 +286,7 @@ Rules for P8-14 to P8-17:
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-05, P8-13, O-137
+- **Depends on:** P8-05, P8-13, O-137, P8-44
 - **Files:** `crates/core/src/**`
 - **Scope:** the rules above, for the engine, the games and the solver.
 - **Acceptance:** all tests pass unchanged, with the same solver node counts; `solver_perf.rs` is at most 5% slower; the PR lists the comments that were wrong.
@@ -317,15 +320,466 @@ Rules for P8-14 to P8-17:
 
 ## Tests
 
-### P8-22 — Tests: apply the review to the architecture, e2e and integration tests
+Owner requests 2026-12-03 and 2026-12-04, decisions T-58 and T-64. The findings are in `docs/tech/test-review.md`, the times
+in the part that P7-54 adds to it. The cards change the tests themselves, one suite at a time, in this order: P8-22, P8-26,
+P8-27, P8-28.
+
+Rules for all four:
+
+- **Two kinds of PR.** First the structure (shared helpers, deduplication, speed) with every assertion unchanged, then the
+  content (new, stricter, merged and removed tests). A card may have more PRs, never one that mixes the two.
+- **Removing:** the removals and merges of the review are approved (owner, 2026-12-04). Another test is removed only when a
+  named test catches the same fault. The PR breaks the code once and shows which test fails.
+- **A new or stricter test** is shown to fail once on broken code.
+- **No silent pass:** a helper that cannot prepare its data fails the test that called it. It neither returns early nor calls
+  `std::process::abort`, which kills the other tests of the binary and hides their results.
+- **Small improvements** on the way are welcome inside the files of the card: names that say what is proved, a doc comment
+  that became wrong, a wait on a condition instead of a wall clock.
+- No change outside the tests. A fault found in the game becomes its own card.
+- The PR gives the number of tests and the time of the suite before and after, measured as P7-54 did.
+
+### P8-22 — Integration tests: one shared harness, the missing storage tests
 
 - **Owner:** Medium
-- **Status:** DRAFT (the scope is the section "Proposed Scope for P8-22" of `docs/tech/test-review.md`; the owner still confirms what is removed)
-- **Priority:** P2. Owner request 2026-12-03, decision T-58.
-- **Depends on:** P7-53
-- **Files:** `tests/**`, `crates/core/tests/**`, `docs/tech/test-review.md`
-- **Scope:** the accepted points of the review: add what is missing, improve, merge and remove. One PR per suite: integration, core, architecture, e2e. No change outside the tests; a fault found on the way becomes its own card.
-- **Acceptance:** for every removed test the PR breaks the code on purpose once and shows which other test fails; the same is shown for every new test; the number of tests and their time before and after.
+- **Priority:** P2.
+- **Depends on:** P7-53, P7-54
+- **Files:** `tests/integration/**`, `docs/tech/test-review.md`
+- **Scope:**
+  - **Large improvement:** one module `tests/integration/support/` for what each file now writes for itself: the temporary
+    home with its paths and an open storage or connection (`autosave`, `sqlite_storage`, `migration`, `guide_setting`), the
+    `App` with test dependencies and the key presses (`autosave`, `audio`), and a step to a menu entry or a tab **by its
+    name**, so that a new menu entry (O-121) breaks no test that counts key presses.
+  - **Deduplication:** the databases of versions 1 to 6 in `migration.rs` come from one list of schema steps and one function
+    that stops at a version. What each version test checks stays.
+  - **From the review:** the two tests that return early; corrupt rows in `settings` and `games`; a migration that fails
+    half-way; a saved game and settings that survive the migration from version 1; an orphaned `saved_game`; a `.corrupt`
+    file that exists already; the invalid and the low-contrast `theme.toml`; `App` with `ThreadSolver` and `SqliteStorage`;
+    all three values of a proof. `guide_setting.rs` goes, with the merges and the removal of the review.
+  - **Optimization:** `tick_until` waits for the worker and not for two seconds of a busy machine; a database is written once
+    and copied where several tests start from the same one.
+- **Acceptance:** the rules above; no file of the suite has an own copy of a shared helper; no file above 300 lines.
+
+### P8-26 — E2E tests of the binary: nothing passes silently, the missing error paths
+
+- **Owner:** Small
+- **Priority:** P2.
+- **Depends on:** P8-22
+- **Files:** `tests/e2e/**`, `docs/tech/test-review.md`
+- **Scope:**
+  - **Deduplication and the silent pass:** all six tests start with the same lines, which pass when the temporary folder
+    cannot be made. One helper makes the home, starts the program, fails with a clear message and returns the exit code and
+    both outputs as text.
+  - The child process gets a fixed language and no variable of the host that the game reads.
+  - **Optimization:** the two `--version` tests become one, and one run of `--help` serves the checks on its text, so fewer
+    processes start.
+  - **From the review:** the other options in the help text; a wrong value (`--seed abc`, `--colors 8`) ends with code 2; a
+    home that cannot be written ends with code 1 and says why; a copy of the program beside `oxysol.portable` keeps its data
+    in that folder.
+  - The helper is written so that the journeys of P7-01 (phase 9) can use it. They are not built here.
+- **Acceptance:** the rules above; the suite passes on Windows and Linux in CI, also with `LANG` set to another language.
+
+### P8-27 — Architecture tests: the rules as data, all boundaries of `AGENTS.md`
+
+- **Owner:** Medium
+- **Priority:** P2.
+- **Depends on:** P8-22
+- **Files:** `tests/architecture/**`, `docs/tech/test-review.md`
+- **Scope:**
+  - **Large improvement:** one table per kind of rule instead of one function with its own reading and checking per crate: which
+    dependencies a crate may have in each section of its manifest, and which names its sources may not use. A new crate is
+    one row, and a crate of the workspace without a row fails the test.
+  - **From the review:** an allowlist for `oxysol-tui` instead of the list of eight forbidden crates; the dev and build
+    sections of `oxysol-core`; `xtask` uses `oxysol-audio` without `device`; `dev-bridge` is not a default feature; the
+    sources of `oxysol-tui` use no files, network, processes or printing, no raw colors outside the theme, and deal only
+    through `Session`; `print!`, `eprint!`, grouped imports and `pub use games` are found too.
+  - The check looks at code, not at comments, strings or test modules. It uses no new dependency; if it cannot be done
+    reliably without one, the report says so.
+  - **Optimization:** each source file is read once for all rules.
+- **Acceptance:** the rules above; every boundary named in `AGENTS.md` ("Architecture boundaries") is a row or is listed in
+  the report with the reason why it cannot be tested; a message names the file, the line and the rule.
+
+### P8-28 — Engine tests of `crates/core/tests`: every variant pinned, every option played
+
+- **Owner:** Medium
+- **Priority:** P2.
+- **Depends on:** P8-22, P8-05
+- **Files:** `crates/core/tests/**`, `docs/tech/test-review.md`
+- **Scope:**
+  - **From the review:** the golden deals cover `Variant::ALL`, and a variant without one fails the test; the TriPeaks flow
+    really checks that a card is uncovered and covered again; the saved JSON pins every kind of move and pile; the random
+    playout also plays with options that are not the default and replays `forced_finish()`; the stale numbers in
+    `curated_seeds.rs`; the five proven duplicates go.
+  - **Deduplication:** `golden.rs` is one list of variants and layouts with one test that names the variant in its message;
+    the two manual benchmarks `solver_perf` and `hint_perf` share their table and their timing.
+  - **Large improvement:** a fast check of curated deals that runs without `--ignored`: one very easy deal per variant is
+    solved and replayed. The full table stays a manual run.
+  - **Optimization:** the playout plays the fewest seeds and steps that still reach every kind of move in every variant;
+    the PR shows that with a count and the time.
+- **Acceptance:** the rules above; a new variant without a golden deal, or a new option without a playout, fails a test.
+
+## Hints and the end of a game
+
+Owner request 2026-12-04, decision T-64. In a Klondike game the win needed a card back from a foundation, but the hint only
+said to draw from the stock, where one card was left. The reasons are in the code: the ranked rules of Klondike never take a
+card off a foundation, the look ahead sees it as a loss of 100 points for the card and stops two moves later, and the stock is
+the answer whenever nothing else fits, also when turning it changes nothing.
+
+These cards build on P6-11 (ranked candidates, no repeated positions), O-115 (a check of the current position) and P6-10 (what
+a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 at any point.
+
+### P8-29 — Hints: a ranking per game, the stock last, cards back from a foundation
+
+- **Owner:** Medium
+- **Priority:** P1. Owner report 2026-12-04.
+- **Depends on:** P6-11, P6-10, O-137
+- **Files:** `crates/core/src/games/*/moves.rs`, `crates/core/src/games/progress.rs`, `crates/core/tests/hint_perf.rs`,
+  `docs/tech/decisions.md` (T-48), tests
+- **Scope:**
+  - **The stock is the lowest rank.** Drawing or turning the stock is offered only when no other candidate is of use. It is
+    of use itself only when it can bring a card that can be played now or after another move; otherwise it is no candidate.
+  - **A card back from a foundation** is a candidate when it makes a move possible that could not be made without it and that
+    gains something: a face-down card turns over, a column becomes empty, or a waste card finds a place. It ranks below every
+    move that gains directly and above the stock. The card that was just taken back is not offered to go home at once, and
+    the other way round.
+  - **A ranking per game:** for every game of the menu the list of its kinds of moves from best to worst, with the reason for
+    each place, in T-48. Moves that change nothing (a king between empty columns, a card back and forth) are no candidates.
+  - The ranking is measured, not guessed: the hints-only benchmark over seeds 0-199 before and after. A change stays only
+    when its game wins at least as many deals.
+- **Acceptance:** a test with the position of the report: one card in the stock that fits nowhere, a win only through a card
+  off a foundation; the hint offers that card and following the hints wins. The same with Yukon rules. No game wins fewer
+  deals than before, Klondike draw 1 and 3 win more; the table is in T-48. A hint stays below 5 ms in a release build.
+
+### P8-30 — Hints: say when the game can no longer be won
+
+- **Owner:** Medium
+- **Priority:** P1. Owner request 2026-12-04.
+- **Depends on:** P8-29
+- **Files:** `crates/core/src/session.rs`, `crates/core/src/games/progress.rs`, `crates/tui/src/screens/board/**` (the hint, the
+  status line, the guide), `locales/*/board.toml`, `docs/tech/architecture.md`, tests
+- **Scope:**
+  - Today the game sees a dead end only when no move is legal at all. With a stock that may be turned again, or a card that
+    can go back and forth, there is always a legal move.
+  - When the player asks for a hint and no candidate brings anything new, the engine follows all legal moves from here. If
+    they only lead round in a closed circle without a win, the hint says **No win is possible from here**, with undo, restart
+    and new game as the ways on, and marks no card.
+  - It is said only when the whole circle was searched. When the limit of positions is reached first, the hint offers its best
+    candidate as before and says nothing about winning. The limit is a named constant and keeps the answer below 50 ms in a
+    release build; the result is kept until the next move or undo.
+  - The search uses only what the player can know: a move that turns over an unknown card ends the circle, and then nothing is
+    claimed. A stock that has been turned through once is known.
+- **Acceptance:** tests with a closed circle over the stock, over two columns and over a foundation, and with positions where
+  one move out of twenty leads out of the circle; over seeds 0-199 of every variant no position that the solver can still
+  win is called lost; texts in every offered locale fit at 100 × 30.
+
+### P8-31 — Solver at work: an animation and a real stop
+
+- **Owner:** Medium
+- **Priority:** P1. Owner request 2026-12-04.
+- **Depends on:** O-115, O-137
+- **Files:** `crates/core/src/solver/**` (the stop signal only), `src/solver.rs`, `crates/tui/src/solver.rs`,
+  `crates/tui/src/app/{deals,search}.rs`, `crates/tui/src/widgets/overlay/**`, `crates/tui/src/screens/{board,stats}/**`,
+  `crates/tui/src/glyphs/**`, `locales/*/{board,stats,common}.toml`, `docs/tech/architecture.md` (the solver contract), tests
+- **Problem:** while the solver works the screen stands still, and cancelling only drops the answer: the running search goes
+  on to the end of its budget and the next question waits behind it.
+- **Scope:**
+  - **Stop:** the search asks a stop signal from time to time and ends as `Unknown`. The signal comes from outside, so the
+    engine still has no clock and no thread, and a search that is not stopped gives the same verdicts and the same numbers of
+    positions as before. A stopped search stores no proof.
+  - **Animation:** one small widget, the same at every place where the solver works: the search for a winnable deal, the check
+    of a chosen deal in the header, the check in the statistics, the check of O-115 and the best move of P8-32. It moves with
+    the tick of the interface (200 ms), in Unicode and ASCII, always with a word beside it. With reduced motion it is a still
+    sign with the text.
+  - **When it takes long:** after about one second the line also says how to stop it (`Esc` in a dialog; a key or button where
+    there is none) and how long it has worked. Stopping works at any time and by mouse too.
+- **Acceptance:** a stopped search ends within 100 ms in a release build and the next question starts at once; the solver table
+  of seeds 0-49 is unchanged and at most 2 % slower; tests with a held solver for every place: the animation moves, stands
+  still with reduced motion, the stop is offered and works by keyboard and mouse.
+
+### P8-32 — Super hint: the best move, found by the solver
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-04.
+- **Depends on:** P8-30, P8-31
+- **Files:** `crates/tui/src/app/**` (the question to the solver), `crates/tui/src/solver.rs`, `src/solver.rs`,
+  `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`,
+  `crates/tui/src/{action,input}.rs`, `crates/tui/src/input/**`, `crates/tui/src/screens/board/**`,
+  `crates/tui/src/widgets/{guide,overlay}/**`, `locales/*/{board,help,settings}.toml`, `docs/tech/architecture.md`, tests
+- **Scope:**
+  - A new action **Best move** on the key `b` (free today), in the guide, in the help and as a button of the quick options. It
+    solves the current position with the search of O-115, in the background, with the animation and the stop of P8-31.
+  - **Answers:** the first move of a proven winning line, marked like a hint; **No win is possible from here**, only after a
+    complete search; or **Not found**, when the budget ran out, and then the normal hint is offered.
+  - The winning line is kept: while the player follows it, the next best move comes at once without a new search. Another move,
+    an undo or a new game drops it.
+  - It knows every card, also the face-down ones, so the text says that it looks at the hidden cards. It counts as a hint
+    everywhere a hint counts (O-121, "Win without help").
+  - A game or rule option without a solver says that the best move is not available, and the normal hint still works.
+  - A switch **Best move** in Settings (Gameplay) and in the quick options, on by default. Off: the key is refused with a line
+    that names the setting, the action leaves the guide, the help hints and the quick options, and no search starts.
+  - The full knowledge of P6-10 and this action share one path to the solver. There is no second one.
+- **Acceptance:** following only best moves wins every deal of seeds 0-49 that the solver proves winnable, in every variant with
+  a solver; tests for each answer, for following and leaving the line, for a move while it thinks, for the stop, for the
+  switch off, and for a variant without a solver; an old settings file reads as on; every offered locale fits at 100 × 30.
+
+### P8-33 — Settings: the "No moves left" dialog can be switched off
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-04.
+- **Depends on:** none
+- **Files:** `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`,
+  `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/screens/board/{moves,guidance_parts}.rs`,
+  `locales/*/{settings,board}.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, tests
+- **Scope:**
+  - A switch **No moves dialog** in Settings (Gameplay) and in the quick options, on by default, saved for all games (T-56).
+  - Off: nothing opens by itself. The status line and the guide say that the game can no longer be won and name undo, restart
+    and new game, and the dialog opens when the player asks for a hint. The sound stays.
+  - The switch changes only what opens by itself; the answer of P8-30 to a hint always comes.
+- **Acceptance:** tests for both values in a game without legal moves, with and without undo; an old settings file reads as on;
+  nothing is said by color alone; every offered locale fits at 100 × 30.
+
+## JSON snapshot: the state of a game as text
+
+Owner request 2026-12-04, decision T-65. Beside the picture of the screen there is a snapshot of the game as JSON: the layout
+at this moment, and if wanted the moves so far and the layout at the start. A person can read it, but it is written for an AI,
+which can then explain a position, look for a move or reproduce a fault. Everything in it is in English only.
+
+A fixed language of codes stands behind it: every card, suit, pile and move has one code and one description. The same codes
+write a whole layout in one line, which also works as a quick save. Two kinds of files explain a snapshot to somebody who has
+never seen the game: a meta file per game, and a JSON Schema with instructions, both printed by the program.
+
+Only the first card is large. It decides everything, so that the others are small and run one after another:
+P8-34 → P8-35 → P8-36 → P8-37 → P8-38 → P8-39 → P8-40 → P8-41 → P8-42.
+
+### P8-34 — Snapshot: the language, the levels and the files (analysis)
+
+- **Owner:** Medium, at high effort (analysis only, no cargo)
+- **Priority:** P2. Owner request 2026-12-04.
+- **Depends on:** none
+- **Files:** `docs/tech/snapshot.md` (new)
+- **Scope:** the complete specification, with one finished example for each game of the menu, taken from a real seed:
+  - **Codes** for suits, ranks, cards (`AS`, `TH`), a face-down card, an empty place, every pile and every move, each with its
+    description. One character set for all: ASCII, safe in a shell, a URL and a chat. Compare with the codes of
+    `crates/core/tests/flows/common.rs` and with the usual notations, and say why each was chosen. Spider has the same card
+    twice.
+  - **Levels:** what each prints. At least: the state; the state with the moves and the layout at the start; all of it with the
+    schema and the instructions inside, for an AI that has no other file. Which is the default.
+  - **Hidden cards:** what the snapshot of a running game says about face-down cards and the stock. An AI that helps the player
+    must not see them by accident, and a fault report needs them. Propose a view for the player and a full view, and say what
+    the one-line code does in each. A seed gives the whole deal away.
+  - **The JSON:** names, order, types, what is optional, the version of the format and the rule for changing it. The counters
+    (recycles, deals left, time, moves), the options of the rules, the legal moves.
+  - **The meta file of a game:** piles, goal, rules, kinds of moves, what each field means there, rule options.
+  - **The packed code:** the layout in one line uses the packed words of the solver (64, 128 or 192 bits, `solver/packed.rs`, P7-56)
+    and no new packing. For every game: which field list, which word, what the solver leaves out because it plays safe cards at
+    once, and the flat form over several 64-bit words for what does not fit.
+  - **The code as a quick save:** a layout alone has no history, and `Session` rebuilds a game from its seed and moves (T-03).
+    Compare a code of seed, options and moves with a code of the layout: length in real games, what undo, statistics, the
+    solver and achievements can do after loading. Recommend one or both.
+  - **Where it lives:** which part belongs to `oxysol-core` (codes, no JSON, no files) and which to `oxysol`, without a new
+    dependency direction. Whether the schema is written by hand or generated, how a test checks a snapshot against it, and
+    whether that needs a new dev dependency.
+  - **In the game:** the key or button, where the file goes, its name, copying to the clipboard, the settings.
+- **Acceptance:** the examples are complete and agree with each other; a reader who knows only the document can write the next
+  layout after a given move; each later card finds its contract here; open questions for the owner are listed with a proposal.
+  The orchestrator corrects the cards P8-35 to P8-42 after the owner's answers.
+
+### P8-35 — Snapshot: codes of cards, piles and moves
+
+- **Owner:** Small
+- **Depends on:** P8-34
+- **Files:** `crates/core/src/notation.rs` and `crates/core/src/notation/**` (new), `crates/core/src/lib.rs`,
+  `crates/core/tests/flows/common.rs`, `docs/tech/architecture.md`, tests
+- **Scope:** writing and reading of every code of P8-34, with its description, and an error type that names the wrong place in
+  the text. The golden deals of the tests use these codes instead of their own where they are the same.
+- **Acceptance:** every card, pile and move is read back as it was written; no two things share a code; wrong text gives an
+  error and never a panic.
+
+### P8-36 — Snapshot: a whole layout as a packed code
+
+- **Owner:** Small
+- **Depends on:** P8-35, O-137
+- **Files:** `crates/core/src/solver/packed.rs` (moves to a place that both use), `crates/core/src/solver/*/layout.rs`,
+  `crates/core/src/notation/**`, `docs/tech/architecture.md`, tests
+- **Scope:**
+  - The code uses the packed positions that the solver has (T-60): the trait `Word` of 64, 128 and 192 bits, `Writer`, `Reader`,
+    the check bits and the field lists of the games. The smallest word that the game needs is taken. There is no second
+    packing and no copy of a field list; the shared part moves out of the solver and the solver uses it from there.
+  - A solver layout is relative to the deal it started from. The code therefore names its format, the game, the rule options and
+    the seed, and then holds the word relative to the dealt layout.
+  - Where one word is not enough (Spider needs 523 bits and more, and a position that a solver layout does not take, such as an
+    ace left on a column), the same `Writer` fills several words of 64 bits with the flat form that P8-34 defines.
+  - The words are written as text in the character set of P8-34, with the check that finds a wrong or missing character.
+- **Acceptance:** the code of every position of a random playout in every variant and with every rule option is read back as the
+  same piles in the same order; one changed character is found; the solver table of seeds 0-49 is unchanged and not slower; the
+  PR shows the length of the code per game; the examples of P8-34 are tests.
+
+### P8-37 — Snapshot: the JSON of a game
+
+- **Owner:** Small
+- **Depends on:** P8-36
+- **Files:** `src/snapshot.rs` and `src/snapshot/**` (new), `src/lib.rs`, `docs/tech/architecture.md`, tests
+- **Scope:** a pure function that makes the JSON from a `Session`, a level and a view, with the moves and the layout at the start
+  where the level has them. Stable order of the fields; the same game gives the same bytes.
+- **Acceptance:** the examples of P8-34 are golden files; the view for the player contains no hidden card in any field, checked
+  by comparing two deals that differ only in hidden cards; the moves replayed from the start give the state.
+
+### P8-38 — Snapshot: a meta file for every game
+
+- **Owner:** Small
+- **Depends on:** P8-37
+- **Files:** `assets/snapshot/games/**` (new), `src/snapshot/**`, tests
+- **Scope:** one fixed file per game of the menu as P8-34 defines it, built into the program. The rules come from
+  `docs/wiki/rules/**` and not from memory.
+- **Acceptance:** a variant without a meta file fails a test; the piles, their numbers and the rule options in the file are
+  compared with the engine; every pile and kind of move that occurs in a playout is described.
+
+### P8-39 — Snapshot: JSON Schema and instructions, printed by the program
+
+- **Owner:** Small
+- **Depends on:** P8-38
+- **Files:** `assets/snapshot/schema.json`, `assets/snapshot/guide.md` (new), `src/cli.rs`, `src/main.rs`, `src/snapshot/**`,
+  `locales/*/cli.toml`, `docs/tech/snapshot.md`, tests
+- **Scope:** command-line options that print the schema, the meta file of a game and the instructions to standard output and
+  end. The instructions contain a ready prompt that can be given to an AI together with a snapshot: it explains how the format
+  works, what the codes mean, how to read a layout, how to name a move, how the packed code is built and that the readable fields
+  are to be used instead of unpacking it, and what the AI cannot know. The fullest level puts all of it into the snapshot.
+- **Acceptance:** every snapshot of the tests is valid against the schema, and a snapshot with a wrong field is not; each code of
+  P8-35 occurs in the instructions; the PR shows the answers of two different AI models that got only the prompt and a snapshot
+  and were asked for the top cards, the legal moves and the layout after one move, checked against the engine; the help text in every offered locale names the options.
+
+### P8-40 — Snapshot: save and copy it in the game
+
+- **Owner:** Small
+- **Depends on:** P8-39
+- **Files:** `crates/tui/src/{action,input,settings,storage}.rs`, `crates/tui/src/input/**`, `crates/tui/src/settings/**`,
+  `crates/tui/src/app/**`, `crates/tui/src/screens/{board,settings}/**`, `crates/tui/src/widgets/overlay/**`, `src/**` (the file),
+  `locales/*/{board,help,settings}.toml`, tests
+- **Scope:** an action on the board that writes the snapshot to a file or copies it, as P8-34 decides, with a line that says where
+  it is. The level, the view and the moves are settings. The interface asks through a trait and knows neither files nor JSON.
+- **Acceptance:** tests by key and by mouse; a folder that cannot be written gives a message and the game goes on; an existing
+  file is never overwritten; every offered locale fits at 100 × 30.
+
+### P8-41 — Snapshot: JSON beside the pictures of the developer tools
+
+- **Owner:** Small
+- **Depends on:** P8-37, P7-08
+- **Files:** `src/dev_bridge/**`, `docs/tech/dev-bridge.md`, `tests/integration/dev_bridge.rs`
+- **Scope:** `snapshot` of the bridge accepts `json_path` beside `svg_path` and `png_path`, with the level and the view, and a
+  batch run writes a `.json` with the same name beside each picture and lists it in the manifest.
+- **Acceptance:** the JSON and the picture of one frame belong to the same `frame_id`; two runs give identical files; a path that
+  cannot be written gives `ok: false`.
+
+### P8-42 — Snapshot: the code as a quick save
+
+- **Owner:** Small
+- **Depends on:** P8-40
+- **Files:** `crates/core/src/notation/**`, `crates/core/src/session.rs`, `crates/tui/src/screens/main_menu/**` (the seed screen),
+  `crates/tui/src/app/**`, `src/cli.rs`, `locales/*/{menu,cli}.toml`, `docs/tech/architecture.md`, tests
+- **Scope:** the code that P8-34 recommends for saving is in every snapshot, can be copied alone, and opens the game again: typed
+  or pasted on the seed screen, or given on the command line. What such a game can do (undo, statistics) follows P8-34. It is
+  an addition; the automatic save stays as it is.
+- **Acceptance:** for every variant a game in the middle is copied, opened again and has the same layout, options and counters; a
+  wrong, cut or newer code is refused with the reason and changes nothing; a running game is not lost without a question.
+
+## Errors and logging
+
+Owner request 2026-12-04, decision T-65. Each card first writes its review as a document and then fixes what it found, in
+separate PRs. The orchestrator confirms the list before the fixes start; the owner decides about texts for the player and about
+every change of a contract. Both run before the clean code cards P8-14 to P8-17, which change no behavior.
+
+### P8-43 — Review of the error handling
+
+- **Owner:** Medium
+- **Priority:** P2.
+- **Depends on:** P8-13
+- **Files:** `docs/tech/error-review.md` (new); for the fixes `src/**`, `crates/*/src/**`, `locales/*/common.toml`,
+  `docs/tech/architecture.md`, tests
+- **Scope:**
+  - **Every error from its source to its end:** database, files, audio device, clipboard, console, fonts, solver thread, command
+    line, themes, music files, the panic hook. Who decides, what the player sees, what is logged, and whether the game goes on
+    with correct data.
+  - **Lost errors:** `.ok()`, `let _ =`, `unwrap_or_default()` and empty arms outside the tests (about 160 places). Each is
+    intended and harmless, or a finding.
+  - **Types:** one concrete type per module with its `source`, no text as an error, no variant that nobody produces or
+    tells apart.
+  - **Messages:** does the player learn what happened, what it means for the game and what to do? An alert that repeats, or one
+    for something without consequence, is a finding.
+  - **Missing tests:** an error path with harm for the player that no test covers.
+- **Acceptance:** every finding has file, line, how to cause it and what the player loses; they are ordered by harm; after the
+  fixes each has a test that failed before. What stays as it is has a reason.
+
+### P8-44 — Review of the logging
+
+- **Owner:** Medium
+- **Priority:** P2.
+- **Depends on:** P8-43
+- **Files:** `docs/tech/logging-review.md` (new); for the fixes `src/logging.rs`, `src/panic_hook.rs` and the log calls in `src/**`
+  and `crates/*/src/**`, `docs/tech/architecture.md`, tests
+- **Scope:**
+  - **Is a fault report enough?** Take five real faults (a game that does not resume, no sound, a wrong font, a crash, a slow
+    solver) and say for each whether `oxysol.log` at the normal level shows the cause.
+  - **Levels and places:** an error is logged once, where it is decided; an illegal move is never an error; nothing repeats on
+    every tick or redraw; the same thing has the same field names.
+  - **Size:** the file is emptied only at the start and only above 1 MB. A long run can grow without a limit, and a start after a
+    crash can throw away the log of that crash. Propose the smallest rule that keeps the last run.
+  - **Privacy:** what the log says about the computer and the player (paths with the user name, terminal, devices), because
+    people attach it to a public report.
+  - **Cost:** a log call that computes its values although its level is off.
+- **Acceptance:** as P8-43; a test shows that the log of a crashed run is still there after the next start, and one that the size
+  stays limited during a run.
+
+## Interface inventory (moved from phase 7)
+
+Found when `docs/tech/ui-inventory.md` was compared with the code (#385); moved from phase 7 on 2026-12-04. O-153 first, then
+O-154, because both change code of the theme; O-155 at any point.
+
+### O-153 — Light theme with color vision: a focus frame that is visible on dialogs
+
+- **Owner:** Small
+- **Priority:** P2. Accessibility: the frame is nearly invisible for the players the modes are made for.
+- **Depends on:** none
+- **Files:** `crates/tui/src/theme/**`, `assets/themes/light.toml`, `docs/tech/ui-inventory.md`, snapshots
+- **Scope:**
+  - In the light theme the color vision modes set `BorderFocus` to a light yellow or pink (`theme/vision.rs`). On the white
+    `Surface` this is about 1.2:1 to 1.7:1. It is the frame of every dialog, of the docked windows, of the language list
+    and of the focused card.
+  - Add `BorderFocus` on `Surface` to `MARK_PAIRS`, so every theme and every color vision mode is tested at 3:1, then choose
+    colors that reach 3:1 on `Surface` and on `Table`. The normal light theme already has such a color.
+  - `Border` on `Background` is 2.88:1 in the light theme and no test covers it. Find where it is drawn. If it carries
+    information there, raise it to 3:1 and test it; if not, say so in the report.
+- **Acceptance:** the new pair fails before the color change and passes after it; the minimum color difference between
+  the marks (`simulated_meaning_tokens_maintain_minimum_color_difference`) still holds; user themes that pass today are
+  checked on the new pair, and the report says what a player sees when one fails.
+
+### O-154 — WGL4 test: the real character set; old comments of the interface code
+
+- **Owner:** Small
+- **Priority:** P3.
+- **Depends on:** O-153
+- **Files:** `crates/tui/src/glyphs/**`, `crates/tui/src/glyphs.rs`, `crates/tui/src/celebration/**`,
+  `crates/tui/src/settings.rs`, `crates/tui/src/settings/aids.rs`, `crates/tui/src/theme/{contrast,ansi}.rs`,
+  `crates/tui/src/widgets/card/**`, `crates/tui/src/widgets/guide/legend.rs`, `docs/tech/ui-inventory.md`, snapshots
+- **Scope:**
+  - `is_wgl4` accepts `✓`, `✗` and `★`. Compare the whole list with the published WGL4 table and remove what is not in it.
+    Replace such a character where the game draws it as text, unless the classic Windows console fonts are shown to have
+    it; then name the exception and its reason in the test.
+  - Comments that describe older code: `///` in `aids.rs`, the module comments of `contrast.rs` and `ansi.rs`, "P7-21
+    consumes this setting" in `settings.rs`, the mosaic comments of the card backs, the count of marks in `legend.rs`.
+    Delete a comment that only repeats the code.
+- **Acceptance:** the report lists every difference between `is_wgl4` and the published table; no behavior change apart
+  from replaced characters.
+
+### O-155 — Seed screen: the reason stays after a mouse click
+
+- **Owner:** Small
+- **Priority:** P3. Found in the review of P7-19 (#384).
+- **Depends on:** P7-19
+- **Files:** `crates/tui/src/screens/main_menu/seed_screen.rs`, `crates/tui/src/screens/main_menu/seed_flow_tests.rs`
+- **Scope:** an option of the seed screen that cannot open says why under the list. Every mouse event clears this text, also
+  the release of the button, so after a click the reason shows only while the button is held. Only the next key press,
+  button press or wheel turn clears it; a release or a move does not.
+- **Acceptance:** a test clicks "Played seeds" without any played game (press and release) and moves the mouse: the reason
+  is still there, and the next key clears it. The test fails before the change.
 
 ## Release files and installers
 

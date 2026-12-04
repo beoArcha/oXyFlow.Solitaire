@@ -202,9 +202,15 @@ pub fn primary_key(action: Action) -> Option<String> {
 }
 
 /// The key press that performs `action` through its primary key: what a click on its footer
-/// button sends through the same path as the key.
+/// button sends through the same path as the key. An upper-case letter comes with Shift.
 pub fn primary_key_event(action: Action) -> Option<KeyEvent> {
     binding_for(action)
         .and_then(|binding| binding.keys.first())
-        .map(|spec| KeyEvent::new(spec.code, spec.modifiers))
+        .map(|spec| {
+            let shift = match spec.code {
+                KeyCode::Char(c) if c.is_uppercase() => KeyModifiers::SHIFT,
+                _ => KeyModifiers::NONE,
+            };
+            KeyEvent::new(spec.code, spec.modifiers | shift)
+        })
 }

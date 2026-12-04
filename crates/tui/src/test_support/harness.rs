@@ -159,8 +159,13 @@ impl Harness {
         self.app.handle(input, self.now);
     }
 
+    /// Presses `code`, with Shift for an upper-case letter as a terminal reports it.
     pub fn press(&mut self, code: KeyCode) {
-        self.send(Input::Key(KeyEvent::new(code, KeyModifiers::NONE)));
+        let modifiers = match code {
+            KeyCode::Char(c) if c.is_uppercase() => KeyModifiers::SHIFT,
+            _ => KeyModifiers::NONE,
+        };
+        self.send(Input::Key(KeyEvent::new(code, modifiers)));
     }
 
     pub fn type_char(&mut self, c: char) {

@@ -20,8 +20,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver (with its review), hint and interface cards moved from phase 6 | in progress (now) | 60 | 26 |
-| 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, dev layout linter and MCP wrapper, installers, code review | planned | 0 | 25 |
+| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver (with its review), hint and interface cards moved from phase 6 | in progress (now) | 61 | 23 |
+| 8 | 0.8.x | Player documentation, Russian cards, Canfield | Wiki and player site, release procedure, Russian suits, Canfield, better hints, JSON snapshot, dev layout linter and MCP wrapper, better tests, installers, code review | planned | 0 | 47 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 31 |
 
 ## Roles
@@ -93,9 +93,9 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
 7. Phase 7 (0.7, now): P7-04 (Small) → P7-05 → P7-57 (Medium); the dev screenshots P7-06 → P7-07 →
    P7-08 → P7-09 (Medium). **Milestone: 0.7.** Alongside, the cards moved from phase 6, in this order (phase-7.md,
    "Moved from phase 6"): O-116 → O-117; O-120 → O-121; P6-14, P8-23 and P7-55 (done), then P6-16 → P7-56 → P6-15 → P6-17 → P7-13 → O-137 (T-60);
-   P6-11 → O-115 → O-119; P6-10. Sound (phase-7.md, "Order of work"): done, except O-144; Settings and quick options (phase-7.md, the section of that name): done, except O-144; code quality: done, except O-137 after the solver cards; test review: P7-54, alone, because it measures time; interface inventory: O-153, then O-154; O-155 at any point.
+   P6-11 → O-115 → O-119; P6-10. Sound (phase-7.md, "Order of work"): done, except O-144; Settings and quick options (phase-7.md, the section of that name): done, except O-144; code quality: done, except O-137 after the solver cards; test review: P7-54, alone, because it measures time.
 8. Phase 8 (0.8): P7-02 and P7-03 (Small) with the micro cards M-30…M-33 alongside; P8-04 (Small) → P8-05 (Medium, after its DRAFT is
-   final); the layout linter P8-06 (Medium) → P8-07 (Small), and the MCP wrapper P8-08 (Medium). The second music set P8-09 to P8-12 and the Settings cards O-148 and O-152 run alongside. Release files and installers: P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, then P7-02. Tests: P8-22 before P8-14. Code review last: P8-13 → P8-14 → P8-15 → P8-16 → P8-17. **Milestone: 0.8.**
+   final); the layout linter P8-06 (Medium) → P8-07 (Small), and the MCP wrapper P8-08 (Medium). The second music set P8-09 to P8-12 and the Settings cards O-148 and O-152 run alongside. Release files and installers: P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, then P7-02. Hints: P8-29 → P8-30, P8-31, then P8-32; P8-33 at any point. JSON snapshot: P8-34 → … → P8-42, one after another. Errors and logging: P8-13 → P8-43 → P8-44 → P8-14. Interface inventory: O-153 → O-154; O-155 at any point. Tests: P8-22 → P8-26 → P8-27 → P8-28, before P8-14. Code review last: P8-13 (then P8-43 and P8-44) → P8-14 → P8-15 → P8-16 → P8-17. **Milestone: 0.8.**
 9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-04 (Medium) →
    P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 alongside →
    seven languages (T-62): P9-16 and P9-17 at any point before, then P9-18 to P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
@@ -443,9 +443,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-141 | Core tests: shared deal and flow helpers | Small | O-133 | DONE |
 | P7-53 | Test review: architecture, e2e and integration tests | Medium | P7-43 | DONE |
 | P7-54 | Test review: where the time of the unit tests goes | Medium | P7-53 | TODO |
-| O-153 | Light theme with color vision: a focus frame that is visible on dialogs | Small | — | TODO |
-| O-154 | WGL4 test: the real character set; old comments of the interface code | Small | O-153 | TODO |
-| O-155 | Seed screen: the reason stays after a mouse click | Small | P7-19 | TODO |
+| O-156 | Shortcuts work with Caps Lock on | Medium | — | DONE |
 | O-30 | Player site: screenshots, both languages, latest release, build from source | Sonnet | — | DONE |
 
 ### Phase 8 (0.8.x) — Player documentation, Russian cards, Canfield
@@ -466,7 +464,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-148 | Settings: a list that stays in place and notes that fit | Small | O-147 | TODO |
 | O-152 | Storage: two windows keep each other's settings | Small | — | TODO |
 | P8-13 | Architecture review: dependencies, layers and responsibilities | Medium | P7-43 | TODO |
-| P8-14 | Clean code: `oxysol-core` | Medium | P8-05, P8-13, O-137 | TODO |
+| P8-14 | Clean code: `oxysol-core` | Medium | P8-05, P8-13, O-137, P8-44 | TODO |
 | P8-15 | Clean code: the screens of `oxysol-tui` | Medium | P8-14, P8-06, O-148 | TODO |
 | P8-16 | Clean code: the rest of `oxysol-tui` | Medium | P8-15 | TODO |
 | P8-17 | Clean code: the application, the sound crates and `xtask` | Medium | P8-16, O-152 | TODO |
@@ -476,7 +474,29 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-21 | macOS: installer | Medium | P8-20 | TODO |
 | P8-24 | Build scripts: every portable build, also for systems without a release | Medium | P8-21 | TODO |
 | P8-25 | Player site: a download page for people who have never used a terminal | Medium | P8-24 | TODO |
-| P8-22 | Tests: apply the review to the architecture, e2e and integration tests | Medium | P7-53 | DRAFT |
+| P8-22 | Integration tests: one shared harness, the missing storage tests | Medium | P7-53, P7-54 | TODO |
+| P8-26 | E2E tests of the binary: nothing passes silently, the missing error paths | Small | P8-22 | TODO |
+| P8-27 | Architecture tests: the rules as data, all boundaries of `AGENTS.md` | Medium | P8-22 | TODO |
+| P8-28 | Engine tests of `crates/core/tests`: every variant pinned, every option played | Medium | P8-22, P8-05 | TODO |
+| P8-29 | Hints: a ranking per game, the stock last, cards back from a foundation | Medium | P6-11, P6-10, O-137 | TODO |
+| P8-30 | Hints: say when the game can no longer be won | Medium | P8-29 | TODO |
+| P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137 | TODO |
+| P8-32 | Super hint: the best move, found by the solver | Medium | P8-30, P8-31 | TODO |
+| P8-33 | Settings: the "No moves left" dialog can be switched off | Small | — | TODO |
+| P8-34 | Snapshot: the language, the levels and the files (analysis) | Medium | — | TODO |
+| P8-35 | Snapshot: codes of cards, piles and moves | Small | P8-34 | TODO |
+| P8-36 | Snapshot: a whole layout as a packed code | Small | P8-35, O-137 | TODO |
+| P8-37 | Snapshot: the JSON of a game | Small | P8-36 | TODO |
+| P8-38 | Snapshot: a meta file for every game | Small | P8-37 | TODO |
+| P8-39 | Snapshot: JSON Schema and instructions, printed by the program | Small | P8-38 | TODO |
+| P8-40 | Snapshot: save and copy it in the game | Small | P8-39 | TODO |
+| P8-41 | Snapshot: JSON beside the pictures of the developer tools | Small | P8-37, P7-08 | TODO |
+| P8-42 | Snapshot: the code as a quick save | Small | P8-40 | TODO |
+| P8-43 | Review of the error handling | Medium | P8-13 | TODO |
+| P8-44 | Review of the logging | Medium | P8-43 | TODO |
+| O-153 | Light theme with color vision: a focus frame that is visible on dialogs | Small | — | TODO |
+| O-154 | WGL4 test: the real character set; old comments of the interface code | Small | O-153 | TODO |
+| O-155 | Seed screen: the reason stays after a mouse click | Small | P7-19 | TODO |
 
 ### Phase 9 (0.9.x) — Final tests and the stable release
 

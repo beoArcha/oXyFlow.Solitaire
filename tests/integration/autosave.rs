@@ -78,7 +78,11 @@ fn launch(storage: Box<dyn Storage>) -> Player {
 
 impl Player {
     fn press(&mut self, code: KeyCode) {
-        let key = KeyEvent::new(code, KeyModifiers::NONE);
+        let modifiers = match code {
+            KeyCode::Char(c) if c.is_uppercase() => KeyModifiers::SHIFT,
+            _ => KeyModifiers::NONE,
+        };
+        let key = KeyEvent::new(code, modifiers);
         self.app.handle(Input::Key(key), self.now);
     }
 

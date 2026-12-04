@@ -310,7 +310,9 @@ impl GameSelect {
             self.open_search();
             return Effect::None;
         }
-        if key.code == KeyCode::Char(WINNABLE_KEY) && !self.captures_text() {
+        if matches!(key.code, KeyCode::Char(c) if c.eq_ignore_ascii_case(&WINNABLE_KEY))
+            && !self.captures_text()
+        {
             return if self.offers_winnable() {
                 Self::toggle_winnable(ctx)
             } else {

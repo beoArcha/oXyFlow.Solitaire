@@ -30,6 +30,9 @@ fn key_mapping_handles_named_keys_chars_and_modifiers() {
     let shift_r = parse_key_event("r", &["shift".to_owned()]).unwrap();
     assert_eq!(shift_r.code, KeyCode::Char('R'));
 
+    let upper_r = parse_key_event("R", &[]).unwrap();
+    assert_eq!(upper_r, shift_r);
+
     let ctrl_z = parse_key_event("z", &["ctrl".to_owned()]).unwrap();
     assert_eq!(ctrl_z.code, KeyCode::Char('z'));
     assert_eq!(ctrl_z.modifiers, KeyModifiers::CONTROL);

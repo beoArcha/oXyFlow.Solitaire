@@ -140,7 +140,7 @@ impl App {
     }
 
     /// Whether `key` types into the open text field of the screen or deletes from it.
-    fn edits_text(&self, key: &KeyEvent) -> bool {
+    pub(super) fn edits_text(&self, key: &KeyEvent) -> bool {
         !self.modal_takes_keys()
             && (self.types_text(key) || (self.captures_text() && key.code == KeyCode::Backspace))
     }
