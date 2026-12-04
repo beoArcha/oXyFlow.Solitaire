@@ -64,7 +64,7 @@ with Klondike, Spider, FreeCell and Pyramid. Do not rename the product or binary
 
 ## Workflow
 
-- One task = one branch from current `main`, named `<type>/<ID>-<slug>` with type `feat`, `fix`,
+- One task (a card, or a pair of cards that the task list names) = one branch from current `main`, named `<type>/<ID>-<slug>` with type `feat`, `fix`,
   `refactor`, `chore`, `docs`, `test` or `ci`. Example: `feat/M-02-lint-nesting`.
 - Keep a PR small: one logical piece of functionality that compiles and leaves a working program.
 - Open a pull request to `main`. Title: `<type>(<scope>): <summary> [<ID>]`. PRs are squash-merged by

@@ -1,39 +1,62 @@
-# Phase 8 (0.8) — Player documentation, Russian cards and Canfield
+# Phase 8 (0.8) — Faster checks, better hints, Russian cards and Canfield
 
-Goal: the player documentation (the wiki pages and the player site) and the stable release procedure are written against the features built so far; the Russian card style and the Canfield game are added. Version 0.8.x.
+Goal: the checks, the developer tools and the tests become faster and better; the settings, the hints and the end of a game are improved; a JSON snapshot describes a game; the Russian card style and the Canfield game are added; the code is reviewed and cleaned, and the technical documentation describes it. The player site, the release files and the installers moved to phase 9 on 2026-12-04 (T-68). Version 0.8.x.
 
 Exit criteria:
 
-- P7-02 and P7-03 are DONE, and the micro cards M-30, M-31, M-32 and M-33 are DONE (M-32 covers the card styles);
+- P7-03 is DONE;
 - P8-04 and P8-05 are DONE;
 - the strict gate of the layout linter P8-07 and the MCP wrapper P8-08 are DONE (decision T-44);
 - the second set of music, P8-09 to P8-12, is DONE (decision T-55);
 - the rest of the Settings review, O-148 and O-152, is DONE (decision T-56);
-- the code review, P8-13 to P8-17, and the release files and installers, P8-18 to P8-21, are DONE (decision T-57);
-- the build scripts and the download page, P8-24 and P8-25, are DONE (decision T-61);
+- the code review, P8-13 to P8-17, is DONE (decision T-57);
 - the changes to the integration, e2e, architecture and engine tests, P8-22 and P8-26 to P8-28, are DONE (decisions T-58 and T-64);
 - the faster checks, P8-45 to P8-51, are DONE (decision T-66);
 - the question before Ctrl+C quits, P8-52, is DONE (decision T-67);
 - the hints and the end of a game, P8-29 to P8-33, are DONE (decision T-64);
 - the JSON snapshot, P8-34 to P8-42, and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
-- the rest of the interface inventory, O-153 to O-155, is DONE.
+- the rest of the interface inventory, O-153 to O-155, is DONE;
+- the owner's remarks on the settings and on new games, P8-53 to P8-56, and the faults from the scenario pictures, P8-57, are DONE.
 
-Order of work: P8-45 before everything else, because it makes every check of the phase shorter; the other faster checks P8-46 to P8-51 follow early. Then the documentation cards, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21, the build scripts P8-24 and the download page P8-25 come before P7-02, which describes them. The hints P8-29 to P8-33 come early, because they change what the documentation describes. The JSON snapshot P8-34 to P8-42 runs as one chain alongside. The reviews P8-43 and P8-44 come after P8-13 and before P8-14. The test cards P8-22 and P8-26 to P8-28 come before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
+Order of work: the section "Order of work and pairs" below (decision T-68).
 
-Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT until P5-02 is merged, which phase 4 does).
+This phase has no micro cards: M-30 to M-33 moved to phase 9 with the player site (T-68).
 
-### P7-02 — Player site and stable release procedure
+## Order of work and pairs
 
-- **Owner:** Small
-- **Depends on:** P0-04, P5-01, M-30…M-33, P8-25
-- **Files:** `docs/site/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`
-- **Scope:** the build, tag and release pipeline already exists (P0-04). Grow `docs/site/` into the
-  player wiki (rules from `docs/wiki/rules/`, installation, controls, decks, accessibility, FAQ),
-  add the card fonts to the release assets, and describe the stable release procedure in
-  `workflow.md`: version in `metadata.toml` → `main` → promotion → `release.yml` with `stable: true`.
-- **Acceptance:** the site builds locally with mdBook; the font files appear in a pre-release made
-  from the PR's merge; state plainly what was observed on GitHub.
-- **Out of scope:** a browser version of the game.
+Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. The cards that make every later card cheaper come
+first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
+the review and the CI cost the same for a small change as for a large one. The 52 cards become 39 pull requests.
+
+**Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
+P8-34 during step 1, P8-13 during step 4. The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
+waits takes the next card of the list "Fillers".
+
+| Step | Lane A, in this order | Lane B, in this order | Why here |
+|---|---|---|---|
+| 1. Faster checks, developer tools | **P8-45 + P8-46** → P8-49 → P8-07 | after P8-45 + P8-46: P8-47 → **P8-48 + P8-51** → P8-50 → P8-08 | every later check is shorter; the strict linter and the MCP wrapper help every interface card |
+| 2. Tests | P8-22 → P8-27 | after P8-22: P8-26 → P8-28 | later cards write their tests with the shared helpers |
+| 3. Interface | **O-148 + P8-54** → P8-53 → **P8-56 + P8-33** | **O-153 + O-154** → **P8-57 + O-155** → **P8-52 + P8-55** | small, visible, and before the super hint and the snapshot change the same screens |
+| 4. Engine and snapshot | P8-05 → P8-29 → P8-30 → P8-31 → P8-32 | **P8-35 + P8-36** → **P8-37 + P8-41** → **P8-38 + P8-39** → **P8-40 + P8-42** | Canfield first, so that the hints and the meta files know it |
+| 5. Clean code | P8-43 → P8-44 → P8-14 → P8-15 → P8-16 → P8-17 | P8-04 → **P8-09 + P8-10** → **P8-11 + P8-12** | the clean code changes all sources, so beside it run only cards that change none: a card style and music |
+| 6. End | P7-03, then the gate | | the documentation describes the final code |
+
+**Fillers**, for a lane that waits in step 1 to 4: O-152 (after P8-22), and the cards of lane B in step 5.
+
+Rules for a pair:
+
+- One branch and one pull request, named after the first card; the title has both IDs. Each card is its own commit, and the report has
+  a part for each.
+- `cargo xtask preflight` runs once for each card. Its warnings about files of the other card are expected.
+- A card that gets stuck leaves the pair, and the other one is merged alone.
+
+Never at the same time, although the lanes would allow it:
+
+- P8-32 and P8-40 + P8-42: both change the keys, the settings and the board.
+- P8-30 and P8-42: both change `crates/core/src/session.rs`.
+- A measurement of a faster check and anything else that runs `cargo`. The other lane pauses for it.
+
+## Documentation, card style and game
 
 ### P7-03 — Technical documentation and README
 
@@ -65,7 +88,7 @@ Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT u
 
 - **Owner:** Medium
 - **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a public-domain rules source the owner names)
-- **Depends on:** P7-05
+- **Depends on:** P7-05, P8-28 (a new variant then needs its golden deal and its playout)
 - **Files:** `crates/core/src/games/mod.rs`, `crates/core/src/games/canfield/**`, `crates/core/src/solver/canfield*` (only if
   the solver is in this card), the variant list of `oxysol-core` where the games are matched,
   `crates/tui/src/screens/main_menu/**` (the entry only), `locales/*/rules.toml`, `locales/*/menu.toml`,
@@ -369,7 +392,7 @@ Rules for these four:
 
 - **Owner:** Medium
 - **Priority:** P2.
-- **Depends on:** P8-22, P8-05
+- **Depends on:** P8-22
 - **Files:** `crates/core/tests/**`, `docs/tech/test-review.md`
 - **Scope:**
   - **From the review:** the golden deals cover `Variant::ALL`, and a variant without one fails the test; the TriPeaks flow
@@ -388,7 +411,7 @@ Rules for these four:
 
 Owner decision 2026-12-04 (T-66), from the measurements of P7-54. The reasons, the numbers and the estimates are in
 `docs/tech/test-review.md`, first in its section "Decisions After the Review". Today `cargo xtask check --quick` takes 271 s
-with nothing changed; the aim is 50 to 70 s. Order: P8-45, then P8-46 to P8-51 in any order, two at a time where the files differ.
+with nothing changed; the aim is 50 to 70 s. The order is in "Order of work and pairs".
 
 Rules for all seven:
 
@@ -518,7 +541,7 @@ card off a foundation, the look ahead sees it as a loss of 100 points for the ca
 the answer whenever nothing else fits, also when turning it changes nothing.
 
 These cards build on P6-11 (ranked candidates, no repeated positions), O-115 (a check of the current position) and P6-10 (what
-a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 at any point.
+a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 goes with P8-56.
 
 ### P8-29 — Hints: a ranking per game, the stock last, cards back from a foundation
 
@@ -843,7 +866,7 @@ every change of a contract. Both run before the clean code cards P8-14 to P8-17,
 ## Interface inventory (moved from phase 7)
 
 Found when `docs/tech/ui-inventory.md` was compared with the code (#385); moved from phase 7 on 2026-12-04. O-153 first, then
-O-154, because both change code of the theme; O-155 at any point.
+O-154, because both change code of the theme; O-155 goes with P8-57.
 
 ### O-153 — Light theme with color vision: a focus frame that is visible on dialogs
 
@@ -893,110 +916,91 @@ O-154, because both change code of the theme; O-155 at any point.
 - **Acceptance:** a test clicks "Played seeds" without any played game (press and release) and moves the mouse: the reason
   is still there, and the next key clears it. The test fails before the change.
 
-## Release files and installers
+## Settings, new games and the scenario pictures (2026-12-04)
 
-Owner request 2026-12-02, decision T-57. State of 0.6.23: four targets, each with a normal and a `-portable` archive that
-differ only in the file `oxysol.portable`, and no installer. The order is P8-18, then P8-19, P8-20 and P8-21 one at a time,
-because they all change `release.yml`, then P8-24 and P8-25 (T-61), and then P7-02, which describes the result.
+Remarks of the owner while playing, and faults seen in the pictures of `cargo xtask scenarios` (P7-09). The cards that
+share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56) run in one lane.
 
-Files of a release after these cards (owner 2026-12-02):
+### P8-53 — Settings, Sound: an icon to listen to every sample
 
-| System | Processors | Installer | Portable archive |
-|---|---|---|---|
-| Windows | x86-64, ARM64 (new) | yes | yes |
-| Linux | x86-64, ARM64 | `.deb` and `.rpm`, with sound | yes, static, without sound (T-18) |
-| macOS | ARM64 only | yes | yes |
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-04.
+- **Depends on:** O-148
+- **Files:** `crates/tui/src/screens/settings/**`, `crates/tui/src/widgets/sound_row.rs`, `crates/tui/src/glyphs.rs` and `crates/tui/src/glyphs/**`,
+  `locales/*/{settings,help}.toml`, `docs/tech/ui-inventory.md`, tests
+- **Problem:** a sample plays only with `p`, which the footer names. A player with a mouse has nothing to click, and nothing on
+  the screen says that a sample is playing.
+- **Scope:**
+  - Every row of the Sound tab that has a sample shows a listen icon. A click on it plays the sample, as `p` does.
+  - While the sample plays, the icon changes its color and its shape, or moves. It never changes by color alone, and the ASCII
+    set has its own two forms. With reduced motion it only changes its shape.
+  - A second click, or `p` again, stops the sample. At its end the icon returns to the first form by itself.
+  - A row that is not available, or a build without sound, shows no icon that can be clicked.
+- **Acceptance:** tests for click, `p`, stop, the end of the sample, another row while one plays, ASCII and a build without
+  sound. Every symbol is in the character set that the glyph tests allow. Pictures of both states are in the PR.
 
-Beside them stay `SHA256SUMS`, the attestations and the SBOM files. The normal archive repeats the portable one, so each of
-the cards P8-19 to P8-21 removes it for its system, together with its links on the site and in the README.
+### P8-54 — Settings: the preview follows the table color and the table feel
 
-### P8-18 — Review of the release files and choice of the tools
-
-- **Owner:** Medium (analysis only, no cargo)
-- **Priority:** P2. Owner request 2026-12-02.
+- **Owner:** Small
+- **Priority:** P2. Fault reported by the owner 2026-12-04.
 - **Depends on:** none
-- **Files:** `docs/tech/release-files.md` (new)
-- **Scope:**
-  - Download the files of the latest release and check each: name, contents, size, licenses, fonts, checksum and attestation. Say how the list can get shorter and clearer for a player, for example where the SBOM files go. The goal is an installer and a portable build for each of the five systems (T-61): Windows, Linux and macOS on ARM64, Windows and Linux on x86-64.
-  - Choose the tools, with the present facts and licenses. Windows: Inno Setup or WiX (MSI). Linux: `.deb` and `.rpm`. macOS: `.pkg`, a Homebrew tap, or both. The game runs in a terminal, so each choice says how the player starts it: a menu entry that opens a terminal, the PATH, or both.
-  - **Signing costs nothing and needs little work (owner).** Windows: check whether the project can get free signing for open source, such as the SignPath Foundation, what it asks for and what the work in CI is. macOS: check what is possible without the paid Apple program, what the player then sees, and whether a Homebrew tap avoids the warning. Where nothing is free, the file stays unsigned and the installation page says what the player sees.
-  - Check that GitHub's free runners build and test Windows on ARM64.
-- **Acceptance:** every statement about a released file comes from that file; every statement about a tool or a service has a link and a date; the choices are recorded in T-57 before P8-19 starts.
+- **Files:** `crates/tui/src/screens/settings/preview.rs`, `crates/tui/src/screens/settings/tests/preview.rs`
+- **Problem:** after a change of the table color the cards of the preview stay on green.
+- **Cause:** `preview.rs::draw` never calls `Theme::with_table(settings.table_colour)`, as `screens/board/view.rs` does, and does
+  not draw the table feel (`table_feel::draw`). The list `PREVIEWED` of the tests has neither `TableColour` nor `TableFeel`.
+- **Scope:** the preview draws its table through the same code as the board. Both fields join `PREVIEWED`.
+- **Acceptance:** the test fails without the fix; pictures of two colors and two feels are in the PR.
 
-### P8-19 — Windows: ARM64 build and installers
+### P8-55 — New game: the search dialog does not flash
+
+- **Owner:** Small
+- **Priority:** P2. Owner report 2026-12-04.
+- **Depends on:** none
+- **Files:** `crates/tui/src/app/deals.rs`, `crates/tui/src/app/**` (tests), `docs/tech/architecture.md` (only if it describes the dialog)
+- **Problem:** with "Winnable deals only" on, a new game opens the search dialog at once and closes it with the first proven
+  deal. Mostly that takes a moment, so the dialog flashes and nobody can read it.
+- **Scope:**
+  - The dialog opens only when the search lasts longer than about 0.5 seconds. Once open, it stays for at least about 1 second,
+    also when the deal is found earlier.
+  - Esc cancels the search before the dialog opens, too. Other keys and clicks of this time do not reach the old game.
+  - Both times are named constants and come from the clock that the tests control.
+- **Acceptance:** tests for a quick search (no dialog), a slow one, one that ends just after the dialog opened, Esc before and
+  after it opened, and a key pressed in between.
+
+### P8-56 — "Winnable deals only": a row in the settings and a readable switch
 
 - **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-18
-- **Files:** `packaging/windows/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`
+- **Priority:** P2. Owner request 2026-12-04.
+- **Depends on:** O-148
+- **Files:** `crates/tui/src/screens/settings/**`, `crates/tui/src/screens/game_select/**`, `locales/*/{settings,menu}.toml`,
+  `docs/tech/ui-inventory.md`, tests
+- **Problem:** the setting `winnable_only` is saved but can be changed only in "Choose a game". There it reads
+  `[ w Winnable deals only: off ]`: the key looks like a part of the name, and nothing shows that this is a switch.
 - **Scope:**
-  - A new target `aarch64-pc-windows-msvc` in the release matrix, built with sound like x86-64 (updates T-25).
-  - An installer for each processor, made with the tool chosen in P8-18. It installs for the current user without administrator rights, and adds a Start menu entry that opens the game in a terminal, an entry in "Installed apps" and, as options, the PATH and the card font.
-  - An update installs over the old version. Saved games, statistics and settings stay after an update and after removal, and the text of the uninstaller says where they are.
-  - The portable archive stays and never touches the system folders. The normal archive goes.
-  - Checksums and attestations like the other files, and signing if P8-18 found a free way.
-- **Acceptance:** CI installs silently on both processors, runs `oxysol --version` and removes the program, and the game's data is still there; the owner tries the x86-64 installer on a real Windows before the stable release.
+  - Settings, Gameplay gets the row "Winnable deals only" with On and Off. Its description says that every new game is then
+    checked by the solver, that a typed seed is dealt as typed, and that games with changed rules are not searched.
+  - It is the same value as in "Choose a game": a change in one place shows in the other.
+  - "Choose a game" shows a switch with both answers and its key, for example `Winnable deals only (w):  [Yes]  No`. The chosen
+    answer is marked by its shape too, not by color alone. The switch for undo above it gets the same look.
+  - The same words for the two states in both places, in every language.
+- **Acceptance:** tests for keyboard and mouse in both places, for the shared value, for ASCII, for the longest translation at
+  the smallest supported size, and for a game with changed rules. Pictures of both screens are in the PR.
 
-### P8-20 — Linux: `.deb` and `.rpm` packages with sound
+### P8-57 — Six faults from the scenario pictures
 
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-19
-- **Files:** `packaging/linux/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`
-- **Scope:**
-  - Packages for x86-64 and ARM64 with the program, a menu entry with `Terminal=true` and an icon, the licenses and the card font.
-  - The packages have sound (updates T-18): a glibc build that depends on the system's ALSA library, built on a system old enough for the supported versions of Debian, Ubuntu and Fedora. The PR names the oldest ones.
-  - The static portable archive stays for other distributions, still without sound, and the installation page says so. The normal archive goes.
-- **Acceptance:** CI installs each package in a clean container of its distribution, runs `oxysol --version` and removes it; the package names its dependencies correctly; without a sound device the game starts and shows that sound is not available.
-
-### P8-21 — macOS: installer
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-20
-- **Files:** `packaging/macos/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/site/src/**`, `README.md`
-- **Scope:** the form chosen in P8-18, for ARM64 only. Without a paid certificate the installation page says what macOS shows and how the player opens the file. The portable archive stays, the normal archive goes.
-- **Acceptance:** CI installs it on a macOS runner, runs `oxysol --version` and removes it. Nobody here has a Mac, so the PR says plainly what was not tried by hand.
-
-### P8-24 — Build scripts: every portable build, also for systems without a release
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-03, decision T-61.
-- **Depends on:** P8-21
-- **Files:** `build/**`, `.github/workflows/{release,main}.yml`, `docs/tech/workflow.md`, `docs/site/src/**`
-- **Scope:**
-  - `build/install.sh` and `build/install.ps1` already check the dependencies. The check grows: the Rust version is the one
-    in `rust-toolchain.toml`, the chosen target is installed, and everything else that target needs is there (C compiler,
-    linker, ALSA headers, musl tools). It names each missing part and the command that installs it.
-  - New scripts `build/portable.sh` and `build/portable.ps1` make the portable archive for a named target. Targets: the five
-    released ones, and three that are never released: macOS on x86-64, Windows on 32-bit x86 and FreeBSD on x86-64. Each
-    script builds what its system can build and says for the others which system is needed.
-  - `release.yml` makes its portable archives with the same scripts, so the contents are described in one place.
-  - `build/README.md` is written for someone who has never built a program: which script for which system, what the check
-    prints, how long it takes, where the result is, a table of all eight targets (released or not, sound or not, tested or
-    not), and the usual errors with their solutions.
-- **Acceptance:** CI builds the five released targets with the scripts and starts each program with `--version`; macOS on
-  x86-64 and 32-bit Windows are built in CI at least once, and FreeBSD in a virtual machine if a free one is available. The
-  README says for each target what was really tested. A missing dependency gives a clear message and a non-zero exit code.
-
-### P8-25 — Player site: a download page for people who have never used a terminal
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-03, decision T-61.
-- **Depends on:** P8-24
-- **Files:** `docs/site/**`, `.github/workflows/release.yml`, `README.md`, `docs/tech/workflow.md`
-- **Scope:**
-  - The landing page has a download link. The download page shows first the file for the visitor's system, with all
-    others below it; without JavaScript the full list is there. Where the browser does not tell the processor, the page
-    helps the visitor to choose.
-  - Every button downloads the file itself, not the release page. The release workflow inserts the version into the links
-    and fails when a linked file is not in the release.
-  - Two choices in plain words: "Install" (the game appears among the programs and is removed like any other) and
-    "Without installing" (unpack the folder and start the game; everything stays in that folder, also on a USB stick).
-    Target names such as `x86_64-pc-windows-msvc` are not in the text.
-  - For each system: numbered steps from the click to the first game, with the warning the system shows for this file and
-    what to do then, how to update and how to remove. Linux says which package fits which distribution and that the
-    portable build has no sound.
-  - The part about building from source moves to its own page and links to `build/README.md`. All nine languages.
-- **Acceptance:** every link is checked against a real release; the page works with the keyboard and at phone width; the
-  owner follows the Windows steps on a real computer.
+- **Owner:** Small
+- **Priority:** P3. Found in the pictures of P7-09, accepted by the owner 2026-12-04.
+- **Depends on:** P7-09
+- **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/widgets/card/rows.rs`, `crates/tui/src/screens/board/**`, tests
+- **Scope:** each fault can be seen with the named scenario of `dev/scenarios/`.
+  1. `help` at 160x50, docked, Command line: the descriptions of the options lose their column, and lines that were already
+     wrapped wrap again, so single words stand alone. The text wraps once, to the real width.
+  2. `help` at 100x30: the centered window covers the row `Now` and leaves a fragment of it beside the frame.
+  3. `help` at 100x30 and 120x40: the title says "Dock: right" although the window stays centered, because docking needs 130
+     columns. The title names what is on the screen.
+  4. `help`, Rules: the active tab has brackets only, without the color and the underline that Keys and Command line have.
+  5. `board_windows` at 120x40, possible moves: no space between the arrow of the focus and the bullet, and the row and the
+     button Close look focused at the same time.
+  6. `klondike` at 100x30: a column with one face-down card has no label `x1`, while the others have `x2`, `x3` and so on.
+- **Acceptance:** one test per fault that fails without its fix, and the pictures before and after in the PR. A fault that turns
+  out to be intended is left as it is, and the PR says why.
