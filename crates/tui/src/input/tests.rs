@@ -200,7 +200,11 @@ fn tab_keys_are_named_for_help() {
 fn the_primary_key_event_maps_back_to_its_action() {
     for action in Action::ALL {
         if let Some(key) = primary_key_event(action) {
-            assert_eq!(action_for_key(&key), Some(action), "{action:?}");
+            assert_eq!(
+                action_for_key(&without_caps_lock(key)),
+                Some(action),
+                "{action:?}"
+            );
         }
     }
 }

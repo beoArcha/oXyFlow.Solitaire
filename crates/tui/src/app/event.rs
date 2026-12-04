@@ -8,7 +8,7 @@ use ratatui::layout::Rect;
 use super::menu_cues::acts;
 use super::{App, Modal, Screen};
 use crate::action::Action;
-use crate::input::{Input, action_for_key, is_text_key, primary_key_event};
+use crate::input::{Input, action_for_key, is_text_key, primary_key_event, without_caps_lock};
 use crate::mouse::left_press;
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::overlay;
@@ -82,6 +82,11 @@ impl App {
         {
             return Effect::None;
         }
+        let key = if self.edits_text(&key) {
+            key
+        } else {
+            without_caps_lock(key)
+        };
         let action = action_for_key(&key);
         self.run(key, action)
     }
