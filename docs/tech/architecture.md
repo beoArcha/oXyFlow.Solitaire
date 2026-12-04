@@ -32,7 +32,7 @@ crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audib
 crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
                          (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ and scorpion/ add setup.rs)
-crates/core/src/solver/  mod.rs (API) face.rs hash.rs packed.rs search/ (depth-first, best-first) klondike/ spider/
+crates/core/src/solver/  mod.rs (API) position_search.rs face.rs hash.rs packed.rs search/ (depth-first, best-first) klondike/ spider/
                          freecell/ pyramid/ yukon/ golf/ tripeaks/ (each: mod.rs position.rs steps.rs tests.rs) tests/
 crates/core/tests/       playout.rs (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)
@@ -207,7 +207,8 @@ Rules of the `Game` contract:
   waste with no redeal (`recycles_left: Some(0)`). Cards never leave the waste. Won when all 28 peak
   cards are cleared. The hint prefers a play that uncovers a parent card or opens follow-up plays,
   else the stock turn.
-- The solver (P2-08, `crate::solver`, decision T-29) answers for one deal whether it can be won:
+- The solver (P2-08, `crate::solver`, decision T-29) answers whether a deal, or a position of a game of it,
+  can be won:
 
   ```rust
   pub enum Verdict { Winnable { moves: Vec<Move> }, Unwinnable, Unknown }
@@ -215,6 +216,7 @@ Rules of the `Game` contract:
   impl SolveBudget { pub const fn nodes(n: u64) -> Self; pub const fn default_for(v: Variant) -> Self }
   pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict;
   pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used
+  pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Verdict;  // O-115
   pub const fn has_model(variant: Variant) -> bool;          // false for Scorpion; true for every other variant; false: Unknown at once, 0 nodes
   ```
 
@@ -229,12 +231,19 @@ Rules of the `Game` contract:
   are exhausted. TriPeaks (P6-05) is a depth-first model whose position is the 28-bit peak mask, the
   stock size and the rank of the waste top, with a circular rank-group dead-position check.
 
-  Pure and deterministic: the same input gives the same verdict, moves and node count. `Winnable`
-  moves are replayed on a fresh `deal` and must end in `is_won()`, otherwise the answer is `Unknown`.
+  `solve_from` (O-115, T-47) judges the position reached by `played` on a fresh `deal`, so with the
+  default `GameOptions`: a caller must not ask about a game with other rules. Its `Winnable` moves
+  start at that position, without `played`; a won position gives `Winnable` with no moves, and an
+  illegal move in `played` gives `Unknown`. `solve` is the case with nothing played. The search itself
+  (`solver/position_search.rs`, `search_from_piles`) takes only `piles()` and `stock_status()`.
+
+  Pure and deterministic: the same input gives the same verdict, moves and node count. `played` and
+  then the `Winnable` moves are replayed on a fresh `deal` and must end in `is_won()`, otherwise the
+  answer is `Unknown`.
   `Unwinnable` only when the search space was exhausted within the budget (no pruning drops a line a
   win could need); otherwise `Unknown`. The solver sees the whole deal (face-down cards and stock
   order), so "winnable" means thoroughly solvable. Each game has a compact model of its rules built
-  from `piles()`; the search never calls the engine except for the replay and for `forced_finish`,
+  from `piles()`; the search never calls the engine except for the replays and for `forced_finish`,
   which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid,
   Golf, TriPeaks and the Yukon family use a depth-first search, Klondike and FreeCell a best-first search; Golf and TriPeaks
   keep exact 64-bit keys in the visited set (the whole position relative to the root of the search, in fixed bit fields), and the other games
