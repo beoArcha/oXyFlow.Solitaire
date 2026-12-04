@@ -1,7 +1,7 @@
 //! The board screen per size class: where the game information, the controls strip and the guide
 //! panel are, that no fact is shown twice, and that every render stays inside WGL4 or ASCII.
 
-use oxysol_core::{DrawCount, PyramidRules, SuitCount, Variant};
+use oxysol_core::{DrawCount, PyramidRules, ScorpionRules, SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
@@ -302,4 +302,23 @@ fn the_pyramid_names_its_cards_by_row_and_card() {
     let now = h.lines()[28].clone();
     assert!(now.starts_with("Now: Row "), "{now}");
     assert!(now.contains(", card "), "{now}");
+}
+
+#[test]
+fn scorpion_and_wasp_draw_cleanly_at_100x30_130x40_and_200x60() {
+    for rules in [ScorpionRules::Classic, ScorpionRules::Wasp] {
+        let variant = Variant::Scorpion(rules);
+        for size in [(100, 30), (130, 40), (200, 60)] {
+            let mut h = shown(variant, size, Locale::EnUs, TRUE_COLOR);
+            let lines = h.lines();
+            assert_eq!(lines.len(), usize::from(size.1), "{rules:?} {size:?}");
+            assert!(
+                lines
+                    .iter()
+                    .all(|line| line.chars().count() == usize::from(size.0)),
+                "{rules:?} {size:?}"
+            );
+            assert!(h.text().contains("Deals left: 1"), "{rules:?} {size:?}");
+        }
+    }
 }

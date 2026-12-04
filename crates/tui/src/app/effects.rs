@@ -2,7 +2,6 @@
 
 use std::time::Duration;
 
-use oxysol_core::solver::has_model;
 use oxysol_core::{GameOptions, Session, Variant};
 
 use super::deals::Origin;
@@ -14,14 +13,9 @@ use crate::input::primary_key_event;
 use crate::screens::Effect;
 use crate::screens::board::Start;
 use crate::settings::{CardSizeSetting, Settings};
-use crate::solver::{DealCheck, Proof};
+use crate::solver::{DealCheck, Proof, solver_covers};
 use crate::widgets::overlay::dock::DockState;
 use crate::widgets::overlay::{HowToPlay, Rules, WinState};
-
-/// Whether the solver models `variant` under `options`: only the default rules (T-53).
-pub(super) fn solver_covers(variant: Variant, options: GameOptions) -> bool {
-    has_model(variant) && options.is_default_for(variant)
-}
 
 impl App {
     pub(crate) fn apply(&mut self, effect: Effect) {

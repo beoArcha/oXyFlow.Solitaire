@@ -17,6 +17,7 @@ undo_hint = "{key} або клацання перемикає скасуванн
 winnable = "[ Лише виграшні роздачі: {state} ]"
 winnable_hint = "Нова гра шукатиме виграшну роздачу; введене зерно роздається без змін"
 slow_search = "{variant}  (пошук може тривати довго)"
+no_search = "{variant}  (без пошуку виграшних роздач)"
 
 [variant]
 klondike_one = "Klondike, 1 карта"
@@ -32,6 +33,8 @@ yukon_russian = "Російський пасьянс"
 yukon_alaska = "Аляска"
 yukon_moosehide = "Moosehide"
 yukon_australian = "Австралійський"
+scorpion_classic = "Скорпіон"
+scorpion_wasp = "Оса"
 golf = "Гольф"
 tri_peaks = "TriPeaks"
 

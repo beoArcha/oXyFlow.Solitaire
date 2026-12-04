@@ -30,8 +30,8 @@ about.toml about.hbs     cargo-about configuration and template for THIRD-PARTY-
 src/                     main.rs lib.rs about.rs cli.rs new_window.rs console.rs console/display.rs paths.rs storage/ logging.rs panic_hook.rs error.rs clipboard.rs solver.rs audio/ (mod.rs assets.rs sample.rs step.rs) dev_bridge/ (under feature `dev-bridge`)
 crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audible.rs library/error.rs library/manifest.rs library/styles.rs) engine.rs (+ engine/audition.rs engine/command.rs engine/control.rs engine/playlist.rs engine/render.rs) player.rs (+ player/active.rs player/device.rs player/loss.rs player/queue.rs player/reopen.rs player/shared.rs player/worker.rs)
 crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs
-crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ golf/ tripeaks/
-                         (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ adds setup.rs)
+crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
+                         (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ and scorpion/ add setup.rs)
 crates/core/src/solver/  mod.rs (API) face.rs hash.rs packed.rs search/ (depth-first, best-first) klondike/ spider/
                          freecell/ pyramid/ yukon/ golf/ tripeaks/ (each: mod.rs position.rs steps.rs tests.rs) tests/
 crates/core/tests/       playout.rs (random playouts over Variant::ALL)
@@ -88,15 +88,16 @@ impl Move { pub fn source(&self) -> Option<PileRef>; pub fn target(&self) -> Opt
 pub enum MoveError { /* rejection reasons: Unsupported, NoSuchPile, EmptySource, FaceDown,
                         InvalidSequence, TargetRejects, StockEmpty, EmptyColumnBlocksDeal, … */ }
 
-pub enum Variant { Klondike(DrawCount), Spider(SuitCount), FreeCell, Pyramid(PyramidRules), Yukon(YukonRules), Golf, TriPeaks }
+pub enum Variant { Klondike(DrawCount), Spider(SuitCount), FreeCell, Pyramid(PyramidRules), Yukon(YukonRules), Scorpion(ScorpionRules), Golf, TriPeaks }
 impl Variant {
-    pub const ALL: [Variant; 15];                            // every concrete variant, menu order
+    pub const ALL: [Variant; 17];                            // every concrete variant, menu order
     pub const fn has_stock(self) -> bool;                   // false for FreeCell and Yukon except Australian Patience
 }
 pub enum DrawCount { One, Three }
 pub enum SuitCount { One, Two, Four }
 pub enum PyramidRules { Relaxed, Classic }
 pub enum YukonRules { Classic, Russian, Alaska, Moosehide, Australian } // the Yukon family (P4-10a…e)
+pub enum ScorpionRules { Classic, Wasp }                     // the Scorpion family (P7-05)
 
 /// Stock counters (P2-06). `recycles` counts waste turned back into the stock (Klondike, Pyramid;
 /// Spider is always 0). The first traversal is pass 1, so the pass in progress is `recycles + 1`.
@@ -147,7 +148,8 @@ Rules of the `Game` contract:
   empties the table; Spider — stock empty and every column one same-suit run, then whole runs are joined
   onto the run they continue; Pyramid — a depth-first search over removals only (no draw, no recycle)
   with a budget of 5000 positions; Yukon — no face-down card, then the closure of foundation moves from
-  the column tops empties the table; Golf — the same kind of search over column plays only (no stock
+  the column tops empties the table; Scorpion — stock empty and every column one same-suit run, then
+  whole runs are joined onto the run they continue; Golf — the same kind of search over column plays only (no stock
   turn), budget 5000 positions; TriPeaks — the same kind of search over peak plays only (no stock
   turn), budget 5000 positions. `Session::forced_finish` delegates; nothing is applied until the
   caller plays the moves through `Session::apply`.
@@ -170,6 +172,14 @@ Rules of the `Game` contract:
   group that uncovers a face-down card, then a group that leaves a card it does not fit on (or empties
   a column), then the waste onto a column, and last the stock turn; it never moves a group that already
   rests on a card it fits, so following the hints cannot cycle.
+- **The Scorpion family (P7-05):** `games/scorpion/` plays Scorpion (`Classic`) and Wasp (`Wasp`) with
+  one engine (`setup.rs` holds `EmptyColumn` and `Deal`). Seven columns of seven cards (the first four
+  hold 3 face-down cards under 4 face-up ones, the other three all face up) and 3 cards in the stock.
+  Columns build down in the same suit; any face-up card moves with every card above it in any order
+  (nothing goes onto an ace); exposed face-down cards flip. Scorpion takes only a king on an empty
+  column; Wasp takes any card or group. `Move::Stock` deals the 3 stock cards face up onto the first
+  three columns at any time (also with empty columns; `stock_status` reports `deals_left`). A complete
+  king-to-ace same-suit run at the end of a column moves automatically to a foundation; won at 4 runs.
 - **Golf (P5-04):** `games/golf/`. Seven columns of five face-up cards (`PileRef::Tableau(0..7)`), a stock
   and one waste (`PileRef::Stock`, `PileRef::Waste`), no foundation. The deal turns the first stock card
   onto the waste, so 16 cards stay in the stock. The only card move is `Move::Transfer { from:
@@ -198,10 +208,10 @@ Rules of the `Game` contract:
   impl SolveBudget { pub const fn nodes(n: u64) -> Self; pub const fn default_for(v: Variant) -> Self }
   pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict;
   pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used
-  pub const fn has_model(variant: Variant) -> bool;          // true for every variant; false: Unknown at once, 0 nodes
+  pub const fn has_model(variant: Variant) -> bool;          // false for Scorpion; true for every other variant; false: Unknown at once, 0 nodes
   ```
 
-  Every variant has a model. The Yukon family (P4-10f, decision T-41) is one model for all five rule
+  Every variant except the Scorpion family has a model. The Yukon family (P4-10f, decision T-41) is one model for all five rule
   sets, which reads the building rule from `games/yukon` (`BuildRule`, re-exported by the module): a
   card goes home at once when every card the rule lets onto it is home, and every card the rule lets
   onto those, Australian Patience plays a
@@ -227,7 +237,7 @@ Rules of the `Game` contract:
   fit the layout is searched with whole positions, and a packed position whose check fails ends the search as `Unknown`. Spider with 2 and 4 suits mostly answers
   `Unknown`. `SolveBudget::default_for` is tuned to about half a second per deal in a release build.
 - Serialized names are snake_case: `{"klondike":"three"}`, `"free_cell"`, `{"pyramid":"classic"}`,
-  `{"yukon":"classic"}`, `{"yukon":"russian"}`, `{"yukon":"alaska"}`, `{"yukon":"moosehide"}`, `{"yukon":"australian"}`, `"golf"`, `"tri_peaks"`.
+  `{"yukon":"classic"}`, `{"yukon":"russian"}`, `{"yukon":"alaska"}`, `{"yukon":"moosehide"}`, `{"yukon":"australian"}`, `{"scorpion":"classic"}`, `{"scorpion":"wasp"}`, `"golf"`, `"tri_peaks"`.
 
 The session implements history by replaying the move log from the seed (decision T-03):
 
@@ -483,7 +493,7 @@ pub struct NullClipboard;                                // every copy fails wit
   Tab / Shift+Tab (all tabs, wrapping), Left-Right (Keys and Command line), `?` and `i` and mouse clicks.
   The Command line tab (`overlay/command_line.rs`) shows the `cli.help` text, the same key `--help` prints, so
   the two cannot differ; it scrolls by Up/Down/PgUp/PgDn/Home/End and the wheel inside the box of the Keys tab. The rules tab (`widgets/overlay/how_to_play/`)
-  provides tabs for Klondike, Spider, FreeCell, Pyramid, Yukon, Golf and TriPeaks, sections Goal, Layout, Moves, Controls and Tips from
+  provides tabs for Klondike, Spider, FreeCell, Pyramid, Yukon, Scorpion, Golf and TriPeaks, sections Goal, Layout, Moves, Controls and Tips from
   `locales/*/rules.toml`, scrolling its text inside the dialog box. The Controls keys are read from `KEY_TABLE`;
   texts name keys through placeholders such as `{hint}`. It opens through `Effect::HowToPlay` (main-menu item
   "How to play", and `Action::Rules`, key `i`, handled by `App` on every screen like `Action::Help`); `App`
@@ -720,7 +730,7 @@ pub struct NullClipboard;                                // every copy fails wit
   "Keep searching" (another 40) and Cancel. In the game selection the variants that the solver rarely proves
   (`solver::slow_to_prove`: Spider with 2 and 4 suits, Pyramid Classic, decision T-29; Russian Solitaire, T-41) carry
   "(the search can take long)" while the option is on, and the dialog repeats it. A variant the solver has no model of
-  (`oxysol_core::solver::has_model` false; none since P4-10f) would be dealt from a fresh seed at once, without the
+  (`oxysol_core::solver::has_model` false: the Scorpion family) is dealt from a fresh seed at once, without the
   dialog, and a typed seed of it would not be queued for a check (the header says nothing). *Seeds the player chose are never replaced:* a typed seed
   (`Effect::Start` with `Some(seed)`: "New game from seed", `--seed`) and a replay from the statistics are dealt as
   they are and queued as one background query; a resumed game is checked again. The answer sets
@@ -839,7 +849,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   `BoardScreen` takes `interface_size` and the flags with the settings at every draw, key and mouse event (`follow`), so drawing,
   mouse hit-testing and `commands.rs` share one `chrome()` (`chrome_panels_for` with `guide`, `moves`, `frame`, `interface_size`).
   `Chrome { class, header: Option<Rect>, field, body, guide: Option<Rect>, moves: Option<Rect>, now, possible }`. The same result drives rendering and hit-testing. Two layouts:
-  columns (Klondike, Spider, FreeCell, Yukon, Golf) and pyramid/TriPeaks. Card size is the largest of 13×11, 11×9, 9×7, 7×5
+  columns (Klondike, Spider, FreeCell, Yukon, Scorpion, Golf) and pyramid/TriPeaks. Card size is the largest of 13×11, 11×9, 9×7, 7×5
   that fits the window and is not above `min(Settings::card_size, scale.card_cap)`; a step in `layout::SCALES`
   (`Settings::interface_size`: `S`, `M` default, `L`, `XL`; older saves without `interface_size` load as `M`, and
   it belongs to `Settings::with_interface_of` for Settings preview) jointly sets `card_cap`, gaps, fan steps,

@@ -5,6 +5,7 @@ use crate::games::freecell::FreeCell;
 use crate::games::golf::Golf;
 use crate::games::klondike::Klondike;
 use crate::games::pyramid::Pyramid;
+use crate::games::scorpion::Scorpion;
 use crate::games::spider::Spider;
 use crate::games::tripeaks::TriPeaks;
 use crate::games::yukon::Yukon;
@@ -54,6 +55,16 @@ pub enum YukonRules {
     /// Australian Patience: seven columns of four face-up cards, a stock turned once to a waste;
     /// columns build downward in the same suit.
     Australian,
+}
+
+/// Rule set of the Scorpion family (P7-05): same deal and moves; only the empty-column rule differs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ScorpionRules {
+    /// Scorpion: an empty column accepts only a king, or a group with a king at the bottom.
+    Classic,
+    /// Wasp: an empty column accepts any face-up card or group.
+    Wasp,
 }
 
 /// The state of a game's stock, read-only. A recycle turns the waste back into the stock and
@@ -126,9 +137,11 @@ impl GameOptions {
                 golf_king_stops: self.golf_king_stops,
                 ..Self::DEFAULT
             },
-            Variant::FreeCell | Variant::Pyramid(_) | Variant::Yukon(_) | Variant::TriPeaks => {
-                Self::DEFAULT
-            }
+            Variant::FreeCell
+            | Variant::Pyramid(_)
+            | Variant::Yukon(_)
+            | Variant::Scorpion(_)
+            | Variant::TriPeaks => Self::DEFAULT,
         }
     }
 
@@ -152,13 +165,14 @@ pub enum Variant {
     FreeCell,
     Pyramid(PyramidRules),
     Yukon(YukonRules),
+    Scorpion(ScorpionRules),
     Golf,
     TriPeaks,
 }
 
 impl Variant {
     /// Every concrete variant the menu can offer.
-    pub const ALL: [Variant; 15] = [
+    pub const ALL: [Variant; 17] = [
         Variant::Klondike(DrawCount::One),
         Variant::Klondike(DrawCount::Three),
         Variant::Spider(SuitCount::One),
@@ -172,6 +186,8 @@ impl Variant {
         Variant::Yukon(YukonRules::Alaska),
         Variant::Yukon(YukonRules::Moosehide),
         Variant::Yukon(YukonRules::Australian),
+        Variant::Scorpion(ScorpionRules::Classic),
+        Variant::Scorpion(ScorpionRules::Wasp),
         Variant::Golf,
         Variant::TriPeaks,
     ];
@@ -236,6 +252,7 @@ pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn G
         Variant::FreeCell => Box::new(FreeCell::deal(seed)),
         Variant::Pyramid(rules) => Box::new(Pyramid::deal(rules, seed)),
         Variant::Yukon(rules) => Box::new(Yukon::deal(rules, seed)),
+        Variant::Scorpion(rules) => Box::new(Scorpion::deal(rules, seed)),
         Variant::Golf => Box::new(Golf::deal_with(seed, options)),
         Variant::TriPeaks => Box::new(TriPeaks::deal(seed)),
     }
@@ -270,9 +287,9 @@ mod tests {
     }
 
     #[test]
-    fn all_lists_fifteen_distinct_variants() {
+    fn all_lists_seventeen_distinct_variants() {
         let unique: HashSet<_> = Variant::ALL.iter().collect();
-        assert_eq!(unique.len(), 15);
+        assert_eq!(unique.len(), 17);
     }
 
     #[test]
@@ -311,6 +328,14 @@ mod tests {
             (
                 Variant::Yukon(YukonRules::Australian),
                 r#"{"yukon":"australian"}"#,
+            ),
+            (
+                Variant::Scorpion(ScorpionRules::Classic),
+                r#"{"scorpion":"classic"}"#,
+            ),
+            (
+                Variant::Scorpion(ScorpionRules::Wasp),
+                r#"{"scorpion":"wasp"}"#,
             ),
             (Variant::Golf, r#""golf""#),
             (Variant::TriPeaks, r#""tri_peaks""#),
@@ -392,6 +417,7 @@ mod tests {
             Variant::FreeCell,
             Variant::Pyramid(PyramidRules::Relaxed),
             Variant::Yukon(YukonRules::Classic),
+            Variant::Scorpion(ScorpionRules::Classic),
             Variant::TriPeaks,
         ] {
             assert!(all.is_default_for(other), "{other:?}");

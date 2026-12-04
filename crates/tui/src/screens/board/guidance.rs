@@ -31,7 +31,7 @@ fn waste_quick_part(best: Choice, drop_order: u8) -> Part {
 
 const fn stock_key(variant: Variant) -> &'static str {
     match variant {
-        Variant::Spider(_) => "board.action.deal_row",
+        Variant::Spider(_) | Variant::Scorpion(_) => "board.action.deal_row",
         _ => "board.action.turn_stock",
     }
 }

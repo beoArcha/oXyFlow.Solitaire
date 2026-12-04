@@ -93,7 +93,7 @@ fn pile_len(session: &Session, pile: PileRef) -> usize {
 
 fn stock_label(session: &Session) -> &'static str {
     match session.variant() {
-        Variant::Spider(_) => "board.moves.label.deal",
+        Variant::Spider(_) | Variant::Scorpion(_) => "board.moves.label.deal",
         _ if pile_len(session, PileRef::Stock) == 0 => "board.moves.label.recycle",
         _ => "board.moves.label.draw",
     }

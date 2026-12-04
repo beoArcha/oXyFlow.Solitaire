@@ -17,6 +17,7 @@ undo_hint = "{key} or a click switches undo on or off for the next game"
 winnable = "[ Winnable deals only: {state} ]"
 winnable_hint = "A new game then searches for a deal proven winnable; a typed seed is dealt as typed"
 slow_search = "{variant}  (the search can take long)"
+no_search = "{variant}  (no search for winnable deals)"
 
 [variant]
 klondike_one = "Klondike, Draw 1"
@@ -32,6 +33,8 @@ yukon_russian = "Russian Solitaire"
 yukon_alaska = "Alaska"
 yukon_moosehide = "Moosehide"
 yukon_australian = "Australian"
+scorpion_classic = "Scorpion"
+scorpion_wasp = "Wasp"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 
