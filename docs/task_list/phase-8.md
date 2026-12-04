@@ -6,17 +6,19 @@ Exit criteria:
 
 - P7-02 and P7-03 are DONE, and the micro cards M-30, M-31, M-32 and M-33 are DONE (M-32 covers the card styles);
 - P8-04 and P8-05 are DONE;
-- the layout linter and the MCP wrapper P8-06, P8-07 and P8-08 are DONE (decision T-44);
+- the strict gate of the layout linter P8-07 and the MCP wrapper P8-08 are DONE (decision T-44);
 - the second set of music, P8-09 to P8-12, is DONE (decision T-55);
 - the rest of the Settings review, O-148 and O-152, is DONE (decision T-56);
 - the code review, P8-13 to P8-17, and the release files and installers, P8-18 to P8-21, are DONE (decision T-57);
 - the build scripts and the download page, P8-24 and P8-25, are DONE (decision T-61);
 - the changes to the integration, e2e, architecture and engine tests, P8-22 and P8-26 to P8-28, are DONE (decisions T-58 and T-64);
+- the faster checks, P8-45 to P8-51, are DONE (decision T-66);
+- the question before Ctrl+C quits, P8-52, is DONE (decision T-67);
 - the hints and the end of a game, P8-29 to P8-33, are DONE (decision T-64);
 - the JSON snapshot, P8-34 to P8-42, and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
 - the rest of the interface inventory, O-153 to O-155, is DONE.
 
-Order of work: the documentation cards first, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21, the build scripts P8-24 and the download page P8-25 come before P7-02, which describes them. The hints P8-29 to P8-33 come early, because they change what the documentation describes. The JSON snapshot P8-34 to P8-42 runs as one chain alongside. The reviews P8-43 and P8-44 come after P8-13 and before P8-14. The test cards P8-22 and P8-26 to P8-28 come before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
+Order of work: P8-45 before everything else, because it makes every check of the phase shorter; the other faster checks P8-46 to P8-51 follow early. Then the documentation cards, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21, the build scripts P8-24 and the download page P8-25 come before P7-02, which describes them. The hints P8-29 to P8-33 come early, because they change what the documentation describes. The JSON snapshot P8-34 to P8-42 runs as one chain alongside. The reviews P8-43 and P8-44 come after P8-13 and before P8-14. The test cards P8-22 and P8-26 to P8-28 come before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
 
 Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT until P5-02 is merged, which phase 4 does).
 
@@ -75,7 +77,9 @@ Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT u
 - **Acceptance:** engine tests for the reserve, the stock and the foundations; the same seed gives the same deal; the
   variant is stored and read back; both locales.
 
-## Developer testing infrastructure: layout linter and a thin MCP wrapper
+## Developer testing infrastructure: the strict gate and a thin MCP wrapper
+
+The linter itself, P8-06, moved to phase 7 on 2026-12-04 (decision T-67).
 
 Owner request 2026-11-21, built on the dev bridge (phase 6, P6-07 to P6-09) and the screenshots (phase 7, P7-06 to
 P7-09); decision T-44. Every dev frame is checked by structural lint rules that target the regression classes this
@@ -86,43 +90,6 @@ separate MCP server lets AI agents drive play sessions through `--dev-bridge`.
 The linter belongs to the dev-gated interface layer, `oxysol-tui` behind the `dev` feature, not to `oxysol-core`.
 The engine knows nothing about the screen (AGENTS.md, architecture boundaries). The MCP server is its own package, and
 the game binary never depends on it.
-
-### P8-06 — Layout linter: frame trace and the six rules
-
-- **Owner:** Medium
-- **Depends on:** P6-09
-- **Files:**
-  - `crates/tui/src/headless/lint/**` (new, feature `dev`);
-  - `crates/tui/src/headless/trace.rs` (new, feature `dev`);
-  - the draw calls that record into the trace: footer, status line (`Now:` row), card columns, overlays, docked panes
-    and the language tooltip, each with `#[cfg(feature = "dev")]` and nothing else changed;
-  - `src/dev_bridge/**` (the `warnings` field);
-  - `docs/tech/architecture.md`;
-  - tests.
-- **Scope:**
-  - A dev-only `LayoutTrace` is filled during each draw. Each widget records its assigned `Rect`, the width of the text
-    it wanted to draw, whether it shows a primary focus highlight, and its role (footer, status, column, modal,
-    tooltip, pane). With the feature off the calls compile to nothing.
-  - After each step the linter reads four inputs: the trace, the `UiSnapshot`, the buffer and the previous frame's
-    snapshot. From these it returns warnings, each shaped as `{code, severity, message, rect, frame_id}`.
-  - The rules:
-    - `OVERLAY_TOOLTIP_LEAK`: a tooltip or hover element of the background is visible while an overlay is active.
-    - `DUAL_ACTIVE_FOCUS`: two independent panes, such as the main view and docked Help, both draw a primary focus
-      highlight.
-    - `RECT_CLIP_OR_OVERFLOW`: a widget's text or cells do not fit its assigned `Rect` or the viewport. Typical
-      offenders are the footer, the status line, a card column and a modal.
-    - `MODAL_GEOMETRY_JUMP`: switching tabs inside the same modal changes its outer `Rect`.
-    - `STICKY_HOVER_AFTER_KEY`: a mouse hover highlight is still drawn after a later keyboard navigation step.
-    - `STATUS_FOOTER_COLLISION`: status or error text and footer shortcuts overlap, or bleed onto the wrong row.
-  - Severity is `error` or `warning`, fixed per rule and documented. Warnings appear in every bridge response, in the
-    `--dev-log` and, for batch runs, in `manifest.json`.
-- **Acceptance:**
-  - For each rule, a test feeds a crafted trace and snapshot and finds exactly that code. Where it is reproducible
-    through the bridge, a scenario gives the same result. The pre-fix behaviour of O-69, O-70, O-73 and O-84 serves as
-    the reference cases.
-  - The baseline scenario pack (P7-09) runs with no `error`-level warnings, or each remaining one is listed in the PR
-    as a new visual-fix card.
-  - A default build contains no trace code.
 
 ### P8-07 — Layout linter: `--dev-strict` gate
 
@@ -322,9 +289,9 @@ Rules for P8-14 to P8-17:
 
 Owner requests 2026-12-03 and 2026-12-04, decisions T-58 and T-64. The findings are in `docs/tech/test-review.md`, the times
 in the part that P7-54 adds to it. The cards change the tests themselves, one suite at a time, in this order: P8-22, P8-26,
-P8-27, P8-28.
+P8-27, P8-28. The cards that make the checks faster, P8-45 to P8-51, have their own section below.
 
-Rules for all four:
+Rules for these four:
 
 - **Two kinds of PR.** First the structure (shared helpers, deduplication, speed) with every assertion unchanged, then the
   content (new, stricter, merged and removed tests). A card may have more PRs, never one that mixes the two.
@@ -416,6 +383,132 @@ Rules for all four:
   - **Optimization:** the playout plays the fewest seeds and steps that still reach every kind of move in every variant;
     the PR shows that with a count and the time.
 - **Acceptance:** the rules above; a new variant without a golden deal, or a new option without a playout, fails a test.
+
+## Faster checks
+
+Owner decision 2026-12-04 (T-66), from the measurements of P7-54. The reasons, the numbers and the estimates are in
+`docs/tech/test-review.md`, first in its section "Decisions After the Review". Today `cargo xtask check --quick` takes 271 s
+with nothing changed; the aim is 50 to 70 s. Order: P8-45, then P8-46 to P8-51 in any order, two at a time where the files differ.
+
+Rules for all seven:
+
+- **Nothing is checked less** than the card says. A combination goes only when the code does not branch on it, and the PR
+  names the line that shows this. A test is removed only as in T-58.
+- A changed test is shown to fail once on broken code.
+- The PR gives the time before and after, three runs each on the same machine with nothing else running, and the number
+  of tests that ran.
+- An estimate that does not come true is reported, not forced by dropping more.
+
+### P8-45 — `check`: no test runs twice
+
+- **Owner:** Small
+- **Priority:** P1. The first card of the phase.
+- **Depends on:** P7-54
+- **Files:** `xtask/src/check.rs`, `docs/tech/workflow.md`
+- **Scope:**
+  - `test --workspace --features xtask/art` already runs the tests of `oxysol-tui` with the feature `dev`. The step
+    `dev-bridge` therefore runs only the tests of `oxysol` that depend on the feature `dev-bridge`: those of
+    `src/dev_bridge`, the three tests of the command line and `tests/integration/dev_bridge.rs`, twelve in all.
+  - A filter that matches nothing must not pass: the step fails when fewer tests ran than expected, or a test of `xtask`
+    fails when a test of the bridge would not be selected.
+  - A `cargo check -p oxysol-tui --all-targets` keeps proving that the package compiles without `dev`.
+  - `check --pr` with single packages runs `oxysol-tui` once, with `dev`.
+  - `mst check` runs before Clippy and the lint, because it takes 0.15 s.
+- **Acceptance:** the list of tests that run in `check --quick` before and after is the same when each test is counted once;
+  the step `dev-bridge` takes below 15 s with nothing changed; broken bridge code still fails the check.
+
+### P8-46 — CI: less work before and after the check
+
+- **Owner:** Small
+- **Priority:** P2.
+- **Depends on:** P8-45
+- **Files:** `.github/workflows/{pr,main}.yml`, `docs/tech/workflow.md`
+- **Scope:**
+  - `rust-cache` runs before "Detect a documentation-only change", so `xtask` is not built from nothing on every pull
+    request. The rule stays in `xtask/src/affected.rs`; no copy of it in a shell script.
+  - "Test without the audio feature" runs the tests of `src/audio` only. Two tests need this build; Clippy without the feature
+    still compiles everything.
+- **Acceptance:** a pull request with only documentation still skips the tests; the two tests without the feature `audio` are
+  in the log; the times of the steps before and after, from at least three runs each.
+
+### P8-47 — `xtask`: music pieces in parallel, the lint reads a file once
+
+- **Owner:** Medium
+- **Priority:** P2.
+- **Depends on:** P7-54
+- **Files:** `xtask/src/mst/render.rs`, `xtask/src/mst/render/**`, `xtask/src/mst/tests/**`, `xtask/src/lint/**`,
+  `xtask/src/worktrees/tests.rs`
+- **Scope:**
+  - The test of all pieces in all styles runs the pieces in parallel. Every piece is still checked in every style.
+  - A WAV file is encoded only when somebody wants it.
+  - The four lint rules that need a syntax tree share one, parsed once per file.
+  - The tests of `worktrees` build their Git repository once and copy it.
+- **Acceptance:** the lint reports the same findings on the repository and in its tests; the same pieces, styles and limits are
+  checked; `cargo xtask lint` takes below 8 s on the machine where it took 17 s.
+
+### P8-48 — Sound: no second proof that the synthesizer repeats itself
+
+- **Owner:** Small
+- **Priority:** P2.
+- **Depends on:** P7-54
+- **Files:** `src/audio/tests/kits.rs`
+- **Scope:** `both_shipped_styles_render_the_unchanged_path_only` renders all embedded files twice in both styles, 148 full
+  renders, to show that two renders are equal. `oxysol-music` proves that already (`output_is_deterministic`). What stays:
+  the checks of both style files, the library with all files, every file read as a sequence, and one short sound per style
+  rendered twice. The name of the test says what it proves.
+- **Acceptance:** a broken MIDI file, a style with a cutoff or a sweep, and a synthesizer that does not repeat itself each
+  still fail a named test; the test takes below 1 s.
+
+### P8-49 — Interface tests of the board: draw only what is checked
+
+- **Owner:** Medium
+- **Priority:** P2.
+- **Depends on:** P7-54
+- **Files:** `crates/tui/src/screens/board/tests/{yukon_hints,now_row,face_down,footer,layout}.rs`,
+  `crates/tui/src/accessibility_tests/board.rs`, shared helpers of these tests
+- **Scope:**
+  - `yukon_hints` keeps all 40 seeds and every card. It asks the guidance of the board, and draws the whole screen only for one
+    card of each kind (movable, blocked, face down) per variant.
+  - `now_row`: the two tests go through the same 864 cases, so they become one pass with both assertions.
+  - `accessibility_tests::board` searches on one board per variant instead of a new program for every step; `face_down` plays
+    its moves in one program instead of restoring the game after each.
+  - `footer` and `layout`: every variant, every language, every size and every glyph mode stays, but not each with each where
+    the code does not combine them. No second drawing of an unchanged screen.
+- **Acceptance:** the PR lists for each test the combinations before and after and the line of code behind each one that went;
+  the slowest of these tests takes below 5 s.
+
+### P8-50 — Interface tests of the settings and windows: move without drawing
+
+- **Owner:** Medium
+- **Priority:** P2.
+- **Depends on:** P7-54
+- **Files:** `crates/tui/src/screens/settings/tests.rs`, `crates/tui/src/screens/settings/tests/**`,
+  `crates/tui/src/screens/game_select/fold_scroll_tests.rs`, `crates/tui/src/layout/scale_tests.rs`,
+  `crates/tui/src/widgets/card/tests/styles.rs`, `crates/tui/src/widgets/overlay/tab_focus_tests.rs`,
+  `crates/tui/src/widgets/overlay/dock/keys_tests.rs`, shared helpers of these tests
+- **Scope:**
+  - The helpers that go to a tab or a row read the state instead of drawing the screen after every key. One test still goes
+    from the main menu to the settings by what is drawn.
+  - `fold_scroll_tests` draws an unchanged screen once; `dock::keys_tests` scrolls by pages and still sees every line.
+  - `tab_focus_tests` keeps every theme, color-vision mode, color depth and glyph mode; only repeated drawings go.
+  - `card::styles` and `scale_tests`: the combinations of the review that the code does not know (a front with fixed ranks in
+    every language, a window that does not depend on the game) go.
+- **Acceptance:** as in P8-49.
+
+### P8-51 — Smaller debug information, quicker engine tests
+
+- **Owner:** Small
+- **Priority:** P3.
+- **Depends on:** P7-54
+- **Files:** `Cargo.toml`, `crates/core/src/games/pyramid/tests/legal.rs`, `crates/core/src/games/yukon/tests/moosehide.rs`,
+  `crates/core/src/solver/yukon/exhaustive.rs`, `docs/tech/workflow.md`
+- **Scope:**
+  - `debug = "line-tables-only"` in the dev profile. A panic still names the file and the line. `workflow.md` says how to get the
+    full information back for a debugger (`CARGO_PROFILE_DEV_DEBUG=2`).
+  - The hint test of Moosehide looks up positions in a set; the Pyramid test clones the game only for moves that can be
+    legal, and still tries the illegal ones; the exhaustive Yukon test is one test per rule set.
+- **Acceptance:** a panic in a test shows file and line; the same positions and moves are checked; first build and build after a
+  small change, before and after.
 
 ## Hints and the end of a game
 
@@ -727,6 +820,25 @@ every change of a contract. Both run before the clean code cards P8-14 to P8-17,
   - **Cost:** a log call that computes its values although its level is off.
 - **Acceptance:** as P8-43; a test shows that the log of a crashed run is still there after the next start, and one that the size
   stays limited during a run.
+
+## Keyboard
+
+### P8-52 — Ctrl+C asks before it quits
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-04, decision T-67.
+- **Depends on:** none
+- **Files:** `crates/tui/src/app/event.rs`, `crates/tui/src/app/**` (tests), `crates/tui/src/widgets/overlay/**` (only if the dialog
+  must know the key), `locales/*/help.toml` (the text of the key), `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, tests
+- **Problem:** Ctrl+C ends the program at once, and the key lies beside those for undo (Ctrl+Z) and cut or paste.
+- **Scope:**
+  - Ctrl+C opens the existing dialog that asks whether to quit, on every screen and above every window, also while a text is
+    typed, cards are carried or an animation runs. Closing the dialog returns to exactly that state.
+  - Ctrl+C in this dialog quits, so the keyboard always leads out. In a window that is too small for a dialog it quits at once.
+  - Ctrl+Z stays undo, Ctrl+Y stays redo, Ctrl+X stays without a meaning. The same on Windows, macOS and Linux.
+  - Not part of the card: closing the terminal window and Ctrl+Break, which end the program from outside.
+- **Acceptance:** tests for the board, the main menu, the settings, an open window, a search field and the too small window; the
+  second Ctrl+C quits; the help names the new meaning in every offered language.
 
 ## Interface inventory (moved from phase 7)
 

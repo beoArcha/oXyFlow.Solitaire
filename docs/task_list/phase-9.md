@@ -7,10 +7,11 @@ Exit criteria:
 - the U-03 table is filled in by the user, and every finding is fixed or listed as a known limitation in the player FAQ;
 - the third and fourth sets of music, P9-08 to P9-15, are DONE (decision T-55);
 - the seven new languages, P9-16 to P9-25, are DONE (decision T-62);
+- the winnable check says how hard the win is, P9-26 (decision T-67);
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
-Order of work: the test plan first; then the E2E scenarios and the journeys; the accessibility audit; the last card style, game and themes; the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
+Order of work: the test plan first; then the E2E scenarios and the journeys; the accessibility audit; the last card style, game and themes; the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
 
 Micro cards in this phase (micro.md): M-28 and M-29 (E2E scenarios, DRAFT until P7-01 is merged).
 
@@ -229,6 +230,31 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Scope:** music structure; tags `in-game`, `calm`; a title of its own.
 - **Description:** "A field under the stars: wonder, distance, and a lot of silence between the notes."
 - **Acceptance:** as "Every piece" in `phase-7.md`.
+
+## Winnable check
+
+### P9-26 — Winnable check: how hard is the win?
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-04, decision T-67.
+- **Depends on:** O-115, O-137, P9-06
+- **Files:** `crates/core/src/solver/**` (the result carries the measures), `crates/core/src/curated/**`, a TOML file with the limits
+  per variant (its place is chosen in the PR: the engine reads no files, so it is embedded or turned into a table),
+  `xtask/src/**` (the command that measures and writes the file), `crates/tui/src/app/**`, `crates/tui/src/widgets/guide/**`,
+  `locales/*/board.toml`, `docs/tech/{architecture,decisions}.md`, tests
+- **Problem:** "winnable" says the same about a deal that is won in 150 moves and one that takes 1,000.
+- **Scope:**
+  - The answers of O-115, for the deal and for the current position, also name one of the five levels of the curated deals (T-49).
+  - The measures are those of T-49 where they fit: positions searched, length of the win that was found, and whether the hints
+    alone win. The PR shows on measured deals which of them separate easy from hard, also from the middle of a game, and drops the rest.
+  - The limits of the levels are different for each variant, stand in one TOML file with a comment on how they were measured, and
+    are written by a command, never by hand. A test checks that every variant with a solver has limits in rising order.
+  - The text gives the length as "a win in about N moves was found". The solver does not look for the shortest win, so the game
+    never says that N moves are needed.
+  - Not winnable and unknown have no level. A variant without a solver says what it says today.
+- **Acceptance:** tests for the limits of each level, for both answers and for the cases without a level; the curated deals get the level
+  they are listed under, or the PR explains each difference; the check does not get slower; the level is readable without color;
+  every offered language fits at 100 × 30.
 
 ## Seven new languages
 
