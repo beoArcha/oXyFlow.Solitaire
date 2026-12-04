@@ -19,9 +19,45 @@ Exit criteria:
 - the rest of the interface inventory, O-153 to O-155, is DONE;
 - the owner's remarks on the settings and on new games, P8-53 to P8-56, and the faults from the scenario pictures, P8-57, are DONE.
 
-Order of work: P8-45 before everything else, because it makes every check of the phase shorter; the other faster checks P8-46 to P8-51 follow early. Then the documentation cards, because they describe what the game does; the micro cards M-30…M-33 (`micro.md`) run alongside them. The card style and the game follow. The installers P8-18 to P8-21, the build scripts P8-24 and the download page P8-25 come before P7-02, which describes them. The hints P8-29 to P8-33 come early, because they change what the documentation describes. The JSON snapshot P8-34 to P8-42 runs as one chain alongside. The reviews P8-43 and P8-44 come after P8-13 and before P8-14. The test cards P8-22 and P8-26 to P8-28 come before P8-14, so that the code review relies on the better tests. The code review P8-13 to P8-17 comes last.
+Order of work: the section "Order of work and pairs" below (decision T-68).
 
 Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT until P5-02 is merged, which phase 4 does).
+
+## Order of work and pairs
+
+Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. The cards that make every later card cheaper come
+first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
+the review and the CI cost the same for a small change as for a large one. The 59 cards become 46 pull requests.
+
+**Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
+P8-34 and P8-18 during step 1, P8-13 during step 4. The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
+waits takes the next card of the list "Fillers".
+
+| Step | Lane A, in this order | Lane B, in this order | Why here |
+|---|---|---|---|
+| 1. Faster checks, developer tools | **P8-45 + P8-46** → P8-49 → P8-07 | after P8-45 + P8-46: P8-47 → **P8-48 + P8-51** → P8-50 → P8-08 | every later check is shorter; the strict linter and the MCP wrapper help every interface card |
+| 2. Tests | P8-22 → P8-27 | after P8-22: P8-26 → P8-28 | later cards write their tests with the shared helpers |
+| 3. Interface | **O-148 + P8-54** → P8-53 → **P8-56 + P8-33** | **O-153 + O-154** → **P8-57 + O-155** → **P8-52 + P8-55** | small, visible, and before the super hint and the snapshot change the same screens |
+| 4. Engine and snapshot | P8-05 → P8-29 → P8-30 → P8-31 → P8-32 | **P8-35 + P8-36** → **P8-37 + P8-41** → **P8-38 + P8-39** → **P8-40 + P8-42** | Canfield first, so that the hints and the meta files know it |
+| 5. Clean code, release | P8-43 → P8-44 → P8-14 → P8-15 → P8-16 → P8-17 | P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → P7-02 | the clean code changes all sources, so beside it run only cards that change none |
+| 6. End | P7-03, then the gate | | the documentation describes the final code |
+
+**Fillers**, for a lane that waits in step 1 to 4: O-152 (after P8-22), P8-04, **P8-09 + P8-10**, **P8-11 + P8-12**, and the micro cards.
+
+Rules for a pair:
+
+- One branch and one pull request, named after the first card; the title has both IDs. Each card is its own commit, and the report has
+  a part for each.
+- `cargo xtask preflight` runs once for each card. Its warnings about files of the other card are expected.
+- A card that gets stuck leaves the pair, and the other one is merged alone.
+
+Never at the same time, although the lanes would allow it:
+
+- P8-32 and P8-40 + P8-42: both change the keys, the settings and the board.
+- P8-30 and P8-42: both change `crates/core/src/session.rs`.
+- A measurement of a faster check and anything else that runs `cargo`. The other lane pauses for it.
+
+## Documentation, card style and game
 
 ### P7-02 — Player site and stable release procedure
 
@@ -66,7 +102,7 @@ Micro cards in this phase (micro.md): M-30, M-31 and M-33 (READY), M-32 (DRAFT u
 
 - **Owner:** Medium
 - **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a public-domain rules source the owner names)
-- **Depends on:** P7-05
+- **Depends on:** P7-05, P8-28 (a new variant then needs its golden deal and its playout)
 - **Files:** `crates/core/src/games/mod.rs`, `crates/core/src/games/canfield/**`, `crates/core/src/solver/canfield*` (only if
   the solver is in this card), the variant list of `oxysol-core` where the games are matched,
   `crates/tui/src/screens/main_menu/**` (the entry only), `locales/*/rules.toml`, `locales/*/menu.toml`,
@@ -370,7 +406,7 @@ Rules for these four:
 
 - **Owner:** Medium
 - **Priority:** P2.
-- **Depends on:** P8-22, P8-05
+- **Depends on:** P8-22
 - **Files:** `crates/core/tests/**`, `docs/tech/test-review.md`
 - **Scope:**
   - **From the review:** the golden deals cover `Variant::ALL`, and a variant without one fails the test; the TriPeaks flow
@@ -389,7 +425,7 @@ Rules for these four:
 
 Owner decision 2026-12-04 (T-66), from the measurements of P7-54. The reasons, the numbers and the estimates are in
 `docs/tech/test-review.md`, first in its section "Decisions After the Review". Today `cargo xtask check --quick` takes 271 s
-with nothing changed; the aim is 50 to 70 s. Order: P8-45, then P8-46 to P8-51 in any order, two at a time where the files differ.
+with nothing changed; the aim is 50 to 70 s. The order is in "Order of work and pairs".
 
 Rules for all seven:
 
@@ -519,7 +555,7 @@ card off a foundation, the look ahead sees it as a loss of 100 points for the ca
 the answer whenever nothing else fits, also when turning it changes nothing.
 
 These cards build on P6-11 (ranked candidates, no repeated positions), O-115 (a check of the current position) and P6-10 (what
-a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 at any point.
+a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 goes with P8-56.
 
 ### P8-29 — Hints: a ranking per game, the stock last, cards back from a foundation
 
@@ -844,7 +880,7 @@ every change of a contract. Both run before the clean code cards P8-14 to P8-17,
 ## Interface inventory (moved from phase 7)
 
 Found when `docs/tech/ui-inventory.md` was compared with the code (#385); moved from phase 7 on 2026-12-04. O-153 first, then
-O-154, because both change code of the theme; O-155 at any point.
+O-154, because both change code of the theme; O-155 goes with P8-57.
 
 ### O-153 — Light theme with color vision: a focus frame that is visible on dialogs
 
@@ -896,9 +932,8 @@ O-154, because both change code of the theme; O-155 at any point.
 
 ## Settings, new games and the scenario pictures (2026-12-04)
 
-Remarks of the owner while playing, and faults seen in the pictures of `cargo xtask scenarios` (P7-09). The cards run at any
-point of the phase. P8-53 and P8-54 share `crates/tui/src/screens/settings/**` with O-148 and P8-56, so these four run one
-after another.
+Remarks of the owner while playing, and faults seen in the pictures of `cargo xtask scenarios` (P7-09). The cards that
+share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56) run in one lane.
 
 ### P8-53 — Settings, Sound: an icon to listen to every sample
 

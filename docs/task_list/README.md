@@ -94,8 +94,9 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    P7-06 to P7-09, done; the layout linter P8-06 (Medium), before the larger interface cards. **Milestone: 0.7.** Alongside, the cards moved from phase 6, in this order (phase-7.md,
    "Moved from phase 6"): the next task is O-115 (interface part), then O-119 and O-121 when the owner says so; O-116, O-117 and O-120 are done; P6-14, P8-23, P7-55 and P6-16 (done), then P7-56 → P6-15 → P6-17 → P7-13 → O-137 (T-60);
    P6-11 and P6-10; O-157 at any point. Sound (phase-7.md, "Order of work"): done; Settings and quick options (phase-7.md, the section of that name): done; code quality: done, except O-137 after the solver cards; test review: done.
-8. Phase 8 (0.8): faster checks first, P8-45, then P8-46 to P8-51 (T-66); P7-02 and P7-03 (Small) with the micro cards M-30…M-33 alongside; P8-04 (Small) → P8-05 (Medium, after its DRAFT is
-   final); the strict gate of the layout linter P8-07 (Small), and the MCP wrapper P8-08 (Medium). The second music set P8-09 to P8-12 and the Settings cards O-148 and O-152 run alongside. Release files and installers: P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, then P7-02. Hints: P8-29 → P8-30, P8-31, then P8-32; P8-33 and P8-52 at any point. JSON snapshot: P8-34 → … → P8-42, one after another. Errors and logging: P8-13 → P8-43 → P8-44 → P8-14. Interface inventory: O-153 → O-154; O-155 at any point. Settings and new games: O-148 → P8-53 → P8-56; P8-54, P8-55 and P8-57 at any point. Tests: P8-22 → P8-26 → P8-27 → P8-28, before P8-14. Code review last: P8-13 (then P8-43 and P8-44) → P8-14 → P8-15 → P8-16 → P8-17. **Milestone: 0.8.**
+8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68): faster checks and developer tools → tests →
+   interface → engine and snapshot → clean code beside the release files → documentation. Small cards that touch the same
+   files share a pull request. **Milestone: 0.8.**
 9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-04 (Medium) →
    P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 and P9-26 alongside →
    seven languages (T-62): P9-16 and P9-17 at any point before, then P9-18 to P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
@@ -455,7 +456,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-02 | Player site and stable release procedure | Small | P0-04, P5-01, M-30…M-33, P8-25 | TODO |
 | P7-03 | Technical documentation and README | Small | P3-09 | TODO |
 | P8-04 | Card style: Russian suits (Unicode) | Small | P7-04 | TODO |
-| P8-05 | Game: Canfield | Medium | P7-05 | DRAFT |
+| P8-05 | Game: Canfield | Medium | P7-05, P8-28 | DRAFT |
 | P8-07 | Layout linter: `--dev-strict` gate | Small | P8-06, P7-08 | TODO |
 | P8-08 | Thin MCP wrapper over `--dev-bridge` | Medium | P8-06, P7-07 | TODO |
 | P8-09 | Jazz piece 2 | Medium | P7-51 | TODO |
@@ -478,7 +479,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-22 | Integration tests: one shared harness, the missing storage tests | Medium | P7-53, P7-54 | TODO |
 | P8-26 | E2E tests of the binary: nothing passes silently, the missing error paths | Small | P8-22 | TODO |
 | P8-27 | Architecture tests: the rules as data, all boundaries of `AGENTS.md` | Medium | P8-22 | TODO |
-| P8-28 | Engine tests of `crates/core/tests`: every variant pinned, every option played | Medium | P8-22, P8-05 | TODO |
+| P8-28 | Engine tests of `crates/core/tests`: every variant pinned, every option played | Medium | P8-22 | TODO |
 | P8-45 | `check`: no test runs twice | Small | P7-54 | TODO |
 | P8-46 | CI: less work before and after the check | Small | P8-45 | TODO |
 | P8-47 | `xtask`: music pieces in parallel, the lint reads a file once | Medium | P7-54 | TODO |
