@@ -1,18 +1,17 @@
-//! Extracts Cargo artifact paths and `--dev-script` manifest summaries from parsed JSON.
+//! Extracts Cargo artifact paths and `--dev-script` manifest summaries with `serde_json`.
 
 use std::path::PathBuf;
 
-use super::json::{JsonError, Value, parse};
+use serde::Deserialize;
+use serde_json::Value;
 
 pub enum CargoLine {
     Executable(PathBuf),
     Message(String),
 }
 
-/// Extracts either the compiled `oxysol` binary path or a rendered compiler message from one line
-/// of `cargo build --message-format=json`.
 pub fn extract_cargo_line(line: &str) -> Option<CargoLine> {
-    let value = parse(line).ok()?;
+    let value: Value = serde_json::from_str(line).ok()?;
     match value.get("reason")?.as_str()? {
         "compiler-artifact" => extract_executable(&value),
         "compiler-message" => value
@@ -41,6 +40,19 @@ fn extract_executable(value: &Value) -> Option<CargoLine> {
     (!path.is_empty()).then(|| CargoLine::Executable(PathBuf::from(path)))
 }
 
+#[derive(Deserialize)]
+struct RawManifest {
+    frames: Vec<Value>,
+    errors: Vec<RawError>,
+}
+
+#[derive(Deserialize)]
+struct RawError {
+    line: usize,
+    cmd: Option<String>,
+    message: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ManifestSummary {
     pub frames: usize,
@@ -48,34 +60,15 @@ pub struct ManifestSummary {
     pub first_error: Option<String>,
 }
 
-/// Summarizes the frame count, error count, and first error message from `manifest.json`.
-pub fn parse_manifest(text: &str) -> Result<ManifestSummary, JsonError> {
-    let root = parse(text)?;
-    let frames = root
-        .get("frames")
-        .and_then(Value::as_array)
-        .map_or(0, <[_]>::len);
-    let errors = root.get("errors").and_then(Value::as_array).unwrap_or(&[]);
-    let first_error = errors.first().map(format_manifest_error);
+pub fn parse_manifest(text: &str) -> Result<ManifestSummary, serde_json::Error> {
+    let manifest: RawManifest = serde_json::from_str(text)?;
+    let first_error = manifest.errors.first().map(|entry| {
+        let cmd = entry.cmd.as_deref().unwrap_or("unknown");
+        format!("line {} ({cmd}): {}", entry.line, entry.message)
+    });
     Ok(ManifestSummary {
-        frames,
-        errors: errors.len(),
+        frames: manifest.frames.len(),
+        errors: manifest.errors.len(),
         first_error,
     })
-}
-
-fn format_manifest_error(entry: &Value) -> String {
-    let line = entry
-        .get("line")
-        .and_then(Value::as_u64)
-        .map_or_else(|| "?".to_owned(), |n| n.to_string());
-    let cmd = entry
-        .get("cmd")
-        .and_then(Value::as_str)
-        .unwrap_or("unknown");
-    let message = entry
-        .get("message")
-        .and_then(Value::as_str)
-        .unwrap_or("command failed");
-    format!("line {line} ({cmd}): {message}")
 }

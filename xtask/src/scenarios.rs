@@ -1,7 +1,6 @@
 //! `cargo xtask scenarios`: builds the dev-bridge binary once and runs `dev/scenarios/*.jsonl`
 //! through `--dev-script` across the target viewports.
 
-mod json;
 mod runner;
 mod summary;
 #[cfg(test)]
@@ -50,6 +49,12 @@ pub enum ScenariosError {
         #[source]
         source: io::Error,
     },
+    #[error("cannot read output from `{program}`")]
+    ReadOutput {
+        program: String,
+        #[source]
+        source: io::Error,
+    },
     #[error("cannot wait for `{program}`")]
     Wait {
         program: String,
@@ -70,13 +75,12 @@ pub enum ScenariosError {
     Manifest {
         path: PathBuf,
         #[source]
-        source: json::JsonError,
+        source: serde_json::Error,
     },
     #[error("{count} scenario run(s) failed")]
     Failed { count: usize },
 }
 
-/// Terminal dimensions passed to `--dev-viewport`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Viewport {
     pub cols: u16,
@@ -91,11 +95,6 @@ impl Viewport {
         let rows = rows.parse::<u16>().ok().filter(|&n| n > 0)?;
         Some(Self { cols, rows })
     }
-
-    /// Formats the viewport as `<cols>x<rows>`.
-    pub fn label(self) -> String {
-        format!("{}x{}", self.cols, self.rows)
-    }
 }
 
 impl fmt::Display for Viewport {
@@ -104,7 +103,6 @@ impl fmt::Display for Viewport {
     }
 }
 
-/// Parsed flags for `cargo xtask scenarios`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Options {
     pub viewports: Vec<Viewport>,
@@ -112,7 +110,6 @@ pub struct Options {
     pub names: Vec<String>,
 }
 
-/// Parses `[--viewport <cols>x<rows>]... [--out <dir>] [<name>...]`.
 pub fn parse_options(flags: &[String]) -> Result<Options, XtaskError> {
     let mut viewports = Vec::new();
     let mut out_dir = None;
@@ -164,8 +161,6 @@ pub fn parse_options(flags: &[String]) -> Result<Options, XtaskError> {
     })
 }
 
-/// Discovers scenarios, builds `oxysol` with `dev-bridge`, runs each scenario at each viewport,
-/// and prints a summary table.
 pub fn run(root: &Path, options: &Options) -> Result<(), ScenariosError> {
     let known = discover_scenarios(root)?;
     let selected = select_scenarios(&known, &options.names)?;

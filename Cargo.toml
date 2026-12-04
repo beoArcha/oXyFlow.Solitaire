@@ -93,6 +93,9 @@ opt-level = 2
 [profile.dev.package.oxysol-music]
 opt-level = 2
 
+[profile.dev.package.png]
+opt-level = 2
+
 [workspace.lints.rust]
 unsafe_code = "deny"
 unused_must_use = "deny"
