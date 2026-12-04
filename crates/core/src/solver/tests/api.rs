@@ -39,8 +39,8 @@ const WINNABLE: [(Variant, u64, u64); 22] = [
     (MOOSEHIDE, 4, 49),
     (AUSTRALIAN, 22, 31),
     (AUSTRALIAN, 15, 3956),
-    (GOLF, 7, 2157),
-    (GOLF, 9, 5316),
+    (GOLF, 7, 1076),
+    (GOLF, 9, 2750),
     (TRIPEAKS, 0, 46),
     (TRIPEAKS, 8, 3824),
 ];

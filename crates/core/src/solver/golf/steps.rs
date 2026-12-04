@@ -55,11 +55,9 @@ impl Position {
     }
 
     /// The steps worth searching, best first: plays by [`Position::score`], the stock turn last.
-    /// Nothing is dropped, so an exhausted search proves the position unwinnable.
     pub(super) fn ordered(&self, out: &mut Vec<Step>) {
-        let mut all = Vec::new();
-        self.direct(&mut all);
-        all.sort_by_key(|&step| Reverse(self.score_step(step)));
-        out.extend(all);
+        let start = out.len();
+        self.direct(out);
+        out[start..].sort_by_key(|&step| Reverse(self.score_step(step)));
     }
 }
