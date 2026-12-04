@@ -83,8 +83,10 @@ impl Model for Position {
         self.settle(moves);
     }
 
+    /// Nothing is removed from a won table: the engine refuses every move then, even a king that
+    /// the winning removal uncovers.
     fn settle(&mut self, moves: &mut Vec<Move>) {
-        loop {
+        while !self.is_won() {
             let king = self
                 .available()
                 .items()
