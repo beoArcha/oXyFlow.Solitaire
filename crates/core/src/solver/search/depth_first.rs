@@ -48,6 +48,12 @@ pub(super) fn search<M: Model>(
     budget: u64,
     finish: Finisher,
 ) -> Searched {
+    if root.is_dead() {
+        return Searched {
+            outcome: Outcome::Exhausted,
+            nodes: 1,
+        };
+    }
     let mut seen = seen_with_budget(budget);
     seen.insert(root.key());
     let mut nodes = 1u64;
@@ -75,7 +81,7 @@ pub(super) fn search<M: Model>(
         let mut child = top.state.clone();
         sink.clear();
         child.apply(step, &mut sink);
-        if !seen.insert(child.key()) {
+        if child.is_dead() || !seen.insert(child.key()) {
             continue;
         }
         if nodes >= budget {

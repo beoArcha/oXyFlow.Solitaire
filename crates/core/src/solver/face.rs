@@ -62,10 +62,30 @@ pub(super) fn hidden_count(cards: &[TableCard]) -> Option<u8> {
     u8::try_from(cards.iter().take_while(|card| !card.face_up).count()).ok()
 }
 
+/// Number of contiguous rank groups in `rank_bits` (bit `r` set when rank `r` is present), using
+/// `adjacent` to tell whether neighboring ranks belong to the same group.
+pub(super) fn rank_groups(rank_bits: u16, adjacent: impl Fn(u8, u8) -> bool) -> usize {
+    let mut groups = 0;
+    for r in 0..RANKS {
+        let present = rank_bits & (1 << r) != 0;
+        let continues = r > 0 && rank_bits & (1 << (r - 1)) != 0 && adjacent(r - 1, r);
+        if present && !continues {
+            groups += 1;
+        }
+    }
+    let wraps = rank_bits & 1 != 0 && rank_bits & (1 << KING) != 0 && adjacent(0, KING);
+    if wraps && groups > 1 {
+        groups - 1
+    } else {
+        groups
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::card::{CardId, Rank};
+    use crate::games::{golf, tripeaks};
 
     fn card(suit: Suit, rank: Rank) -> Card {
         Card {
@@ -73,6 +93,30 @@ mod tests {
             suit,
             rank,
         }
+    }
+
+    fn remove_component(remaining: &mut u16, start: u8, adjacent: fn(u8, u8) -> bool) {
+        let mut stack = vec![start];
+        *remaining &= !(1 << start);
+        while let Some(node) = stack.pop() {
+            for other in 0..RANKS {
+                if *remaining & (1 << other) != 0 && adjacent(node, other) {
+                    *remaining &= !(1 << other);
+                    stack.push(other);
+                }
+            }
+        }
+    }
+
+    fn graph_components(rank_bits: u16, adjacent: fn(u8, u8) -> bool) -> usize {
+        let mut remaining = rank_bits & ((1 << RANKS) - 1);
+        let mut components = 0;
+        while remaining != 0 {
+            components += 1;
+            let start = u8::try_from(remaining.trailing_zeros()).unwrap();
+            remove_component(&mut remaining, start, adjacent);
+        }
+        components
     }
 
     #[test]
@@ -91,5 +135,21 @@ mod tests {
         assert!(fits_alternating(black_seven, red_six));
         assert!(!fits_alternating(black_seven, black_six));
         assert!(!fits_alternating(red_six, black_seven));
+    }
+
+    #[test]
+    fn rank_groups_matches_graph_components_for_every_mask() {
+        for mask in 0u16..(1 << RANKS) {
+            assert_eq!(
+                rank_groups(mask, golf::ranks_adjacent),
+                graph_components(mask, golf::ranks_adjacent),
+                "golf mask {mask:#06x}"
+            );
+            assert_eq!(
+                rank_groups(mask, tripeaks::ranks_adjacent),
+                graph_components(mask, tripeaks::ranks_adjacent),
+                "tripeaks mask {mask:#06x}"
+            );
+        }
     }
 }
