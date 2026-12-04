@@ -1,6 +1,6 @@
 //! Board rendering and contrast tests in low-vision mode at 100 x 30 and 130 x 40.
 
-use oxysol_core::{DrawCount, PyramidRules, SuitCount, Variant, YukonRules};
+use oxysol_core::{DrawCount, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules};
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
@@ -41,6 +41,8 @@ fn board_renders_cleanly_at_100x30_and_130x40_with_low_vision_on() {
         Variant::FreeCell,
         Variant::Pyramid(PyramidRules::Relaxed),
         Variant::Yukon(YukonRules::Classic),
+        Variant::Scorpion(ScorpionRules::Classic),
+        Variant::Scorpion(ScorpionRules::Wasp),
         Variant::Golf,
     ];
     for variant in variants {

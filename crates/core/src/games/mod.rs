@@ -6,11 +6,12 @@ pub(crate) mod golf;
 pub(crate) mod klondike;
 pub(crate) mod progress;
 pub(crate) mod pyramid;
+pub(crate) mod scorpion;
 pub(crate) mod spider;
 pub(crate) mod tripeaks;
 pub(crate) mod yukon;
 
-use crate::card::Card;
+use crate::card::{Card, Rank};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot, TableCard};
 
@@ -117,6 +118,41 @@ pub(crate) fn first_matching_hint<T>(
             transfer_parts(mv).is_some_and(|(from, to, count)| rule(state, from, to, count))
         })
     })
+}
+
+/// Turns the top face-down card of `down` onto `up` when `up` is empty.
+pub(crate) fn flip_exposed(down: &mut Vec<Card>, up: &mut Vec<Card>) {
+    if up.is_empty() {
+        up.extend(down.pop());
+    }
+}
+
+/// Whether `up` ends with a complete king-to-ace run in one suit.
+pub(crate) fn ends_with_complete_run(up: &[Card]) -> bool {
+    let Some(start) = up.len().checked_sub(usize::from(RANKS)) else {
+        return false;
+    };
+    let run = up.get(start..).unwrap_or_default();
+    run.first().is_some_and(|card| card.rank == Rank::King)
+        && crate::rules::descending_same_suit(run)
+}
+
+/// Moves a complete king-to-ace same-suit run at the top of `up` into the first empty foundation,
+/// then turns over an exposed face-down card in `down`.
+pub(crate) fn collect_complete_run(
+    down: &mut Vec<Card>,
+    up: &mut Vec<Card>,
+    foundations: &mut [Vec<Card>],
+) {
+    if !ends_with_complete_run(up) {
+        return;
+    }
+    let Some(foundation) = foundations.iter_mut().find(|cards| cards.is_empty()) else {
+        return;
+    };
+    let at = up.len().saturating_sub(usize::from(RANKS));
+    *foundation = up.split_off(at);
+    flip_exposed(down, up);
 }
 
 fn transfer_parts(mv: Move) -> Option<(PileRef, PileRef, u8)> {

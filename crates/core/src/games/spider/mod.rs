@@ -20,7 +20,6 @@ use crate::pile::{PileRef, PileSnapshot};
 const COLUMNS: usize = 10;
 const FOUNDATIONS: usize = 8;
 const DECK_SIZE: usize = 104;
-const RUN_SIZE: usize = 13;
 const TALL_COLUMNS: usize = 4;
 const TALL_SIZE: usize = 6;
 const SHORT_SIZE: usize = 5;

@@ -1,6 +1,6 @@
 //! Mapping JSON protocol fields (game names, colors, locales, themes, keys, mouse) to TUI types.
 
-use oxysol_core::{DrawCount, PyramidRules, SuitCount, Variant, YukonRules};
+use oxysol_core::{DrawCount, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules};
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -81,6 +81,8 @@ pub fn parse_game(game: Option<&str>) -> Result<StartTarget, ProtocolError> {
         "yukon_alaska" | "alaska" => Variant::Yukon(YukonRules::Alaska),
         "yukon_moosehide" | "moosehide" => Variant::Yukon(YukonRules::Moosehide),
         "yukon_australian" | "australian" => Variant::Yukon(YukonRules::Australian),
+        "scorpion" | "scorpion_classic" => Variant::Scorpion(ScorpionRules::Classic),
+        "wasp" | "scorpion_wasp" => Variant::Scorpion(ScorpionRules::Wasp),
         "golf" => Variant::Golf,
         "tripeaks" | "tri_peaks" => Variant::TriPeaks,
         _ => return Err(ProtocolError::InvalidGame(raw.to_owned())),

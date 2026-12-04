@@ -38,18 +38,20 @@ pub enum Rules {
     FreeCell,
     Pyramid,
     Yukon,
+    Scorpion,
     Golf,
     TriPeaks,
 }
 
 impl Rules {
     /// Every game, in tab order.
-    pub const ALL: [Rules; 7] = [
+    pub const ALL: [Rules; 8] = [
         Rules::Klondike,
         Rules::Spider,
         Rules::FreeCell,
         Rules::Pyramid,
         Rules::Yukon,
+        Rules::Scorpion,
         Rules::Golf,
         Rules::TriPeaks,
     ];
@@ -62,6 +64,7 @@ impl Rules {
             Variant::FreeCell => Rules::FreeCell,
             Variant::Pyramid(_) => Rules::Pyramid,
             Variant::Yukon(_) => Rules::Yukon,
+            Variant::Scorpion(_) => Rules::Scorpion,
             Variant::Golf => Rules::Golf,
             Variant::TriPeaks => Rules::TriPeaks,
         }
@@ -75,6 +78,7 @@ impl Rules {
             Rules::FreeCell => "rules.game.freecell",
             Rules::Pyramid => "rules.game.pyramid",
             Rules::Yukon => "rules.game.yukon",
+            Rules::Scorpion => "rules.game.scorpion",
             Rules::Golf => "rules.game.golf",
             Rules::TriPeaks => "rules.game.tripeaks",
         }

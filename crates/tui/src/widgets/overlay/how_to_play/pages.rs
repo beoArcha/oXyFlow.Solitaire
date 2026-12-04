@@ -206,6 +206,30 @@ const YUKON: Page = Page {
     ],
 };
 
+const SCORPION: Page = Page {
+    goal: &["rules.scorpion.goal"],
+    layout: &[
+        "rules.scorpion.layout_1",
+        "rules.scorpion.layout_2",
+        "rules.scorpion.layout_3",
+    ],
+    moves: &[
+        "rules.scorpion.moves_1",
+        "rules.scorpion.moves_2",
+        "rules.scorpion.moves_3",
+        "rules.scorpion.moves_4",
+        "rules.scorpion.moves_5",
+    ],
+    controls: &[NAVIGATE, SELECT, BACK, DEAL, RUN, QUICK_MOVE, UNDO, HINT],
+    controls_note: "rules.control.mouse",
+    tips: &[
+        "rules.scorpion.tips_1",
+        "rules.scorpion.tips_2",
+        "rules.scorpion.tips_3",
+        "rules.scorpion.tips_4",
+    ],
+};
+
 const GOLF: Page = Page {
     goal: &["rules.golf.goal"],
     layout: &["rules.golf.layout_1", "rules.golf.layout_2"],
@@ -250,6 +274,7 @@ pub const fn page(rules: Rules) -> Page {
         Rules::FreeCell => FREECELL,
         Rules::Pyramid => PYRAMID,
         Rules::Yukon => YUKON,
+        Rules::Scorpion => SCORPION,
         Rules::Golf => GOLF,
         Rules::TriPeaks => TRIPEAKS,
     }
@@ -262,7 +287,9 @@ pub fn resolve_key(rules: Rules, options: GameOptions, key: &'static str) -> Opt
         Rules::Klondike => resolve_klondike(options, key),
         Rules::Spider => resolve_spider(options, key),
         Rules::Golf => resolve_golf(options, key),
-        Rules::FreeCell | Rules::Pyramid | Rules::Yukon | Rules::TriPeaks => Some(key),
+        Rules::FreeCell | Rules::Pyramid | Rules::Yukon | Rules::Scorpion | Rules::TriPeaks => {
+            Some(key)
+        }
     }
 }
 

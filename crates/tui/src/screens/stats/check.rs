@@ -7,7 +7,7 @@ use oxysol_core::Variant;
 
 use super::{Notice, StatsScreen};
 use crate::screens::Effect;
-use crate::solver::Answer;
+use crate::solver::{Answer, solver_covers};
 use crate::storage::{GameId, GameRecord};
 
 /// A game the statistics screen asks the solver about: its history row and its deal.
@@ -67,9 +67,7 @@ impl StatsScreen {
         };
         let targets: Vec<Target> = picked
             .into_iter()
-            .filter(|record| {
-                record.proof.is_none() && record.options.is_default_for(record.variant)
-            })
+            .filter(|record| record.proof.is_none() && solver_covers(record.variant, record.options))
             .map(Target::of)
             .collect();
         if targets.is_empty() {
