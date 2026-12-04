@@ -35,6 +35,7 @@ mod runner_scene_tests {
         AudioOpener, AudioStream, ErrorCallback, RenderCallback, StreamOpError,
     };
     use oxysol_audio::{Assets, FileAsset, PlayerError, StyleAsset};
+    use oxysol_tui::settings::CelebrationFamilies;
 
     use super::*;
 
@@ -191,5 +192,44 @@ mod runner_scene_tests {
         runner.configure(&opts);
         drop(pull(&slot, SECOND / 4));
         assert!(pull(&slot, SECOND / 4).iter().all(|s| *s == 0.0));
+    }
+
+    #[test]
+    fn a_sample_interrupts_the_music_and_follows_the_levels_without_a_restart() {
+        let slot = Arc::new(Mutex::new(None));
+        let player = Player::start_with(
+            CaptureOpener {
+                render: Arc::clone(&slot),
+            },
+            loader(),
+            7,
+        );
+        let mut runner = RunnerAudio::new(player, 0);
+        let mut opts = settings();
+        opts.audio.master = 100;
+        opts.audio.music_place = MusicPlace::Everywhere;
+        runner.configure(&opts);
+        assert!(peak(&pull(&slot, 2 * SECOND)) > 1e-4);
+        assert!(!runner.sample_playing());
+
+        opts.audio.game.enabled = false;
+        runner.configure(&opts);
+        runner.start_sample(SoundSample::Win(CelebrationFamilies::ALL));
+        assert!(runner.sample_playing());
+        pull(&slot, SECOND);
+        opts.audio.win.level = 0;
+        runner.configure(&opts);
+        runner.play(SoundCue::MenuStep(AudioChannel::Win));
+        pull(&slot, SECOND / 10);
+        assert!(runner.sample_playing());
+        assert_eq!(peak(&pull(&slot, SECOND)), 0.0);
+
+        runner.stop_sample();
+        assert!(!runner.sample_playing());
+        assert!(peak(&pull(&slot, 2 * SECOND)) > 1e-4);
+
+        runner.start_sample(SoundSample::Game);
+        pull(&slot, 2 * SECOND);
+        assert!(!runner.sample_playing());
     }
 }
