@@ -1,8 +1,7 @@
 //! Box-drawing and block characters drawn as rectangles, so that cards and frames join without
-//! gaps whatever font the viewer's browser picks.
+//! gaps regardless of font metrics.
 
 use super::grid::{Cell, Rgb};
-use super::svg::{CELL_HEIGHT, CELL_WIDTH};
 
 /// Up, down, left and right weight of a box-drawing character: 1 light, 2 double.
 const LINES: [(char, [u8; 4]); 35] = [
@@ -46,9 +45,7 @@ const LINES: [(char, [u8; 4]); 35] = [
 /// Share of the foreground over the background, in quarters, of the shade characters.
 const SHADES: [(char, u16); 3] = [('░', 1), ('▒', 2), ('▓', 3)];
 
-const CENTER_X: f64 = 4.0;
-const CENTER_Y: f64 = 9.0;
-
+/// Returns whether `symbol` is rendered as vector shapes rather than font text.
 pub fn is_drawn(symbol: &str) -> bool {
     let mut chars = symbol.chars();
     match (chars.next(), chars.next()) {
@@ -62,15 +59,21 @@ pub fn is_drawn(symbol: &str) -> bool {
 }
 
 /// The shapes of one cell as `(fill, path data)` pairs.
-pub fn shapes(cell: &Cell, column: usize, top: u32) -> Vec<(String, String)> {
+pub fn shapes(
+    cell: &Cell,
+    column: usize,
+    top: u32,
+    cell_width: u32,
+    cell_height: u32,
+) -> Vec<(String, String)> {
     let Some(c) = cell.symbol.chars().next() else {
         return Vec::new();
     };
-    let x = column as f64 * f64::from(CELL_WIDTH);
+    let x = column as f64 * f64::from(cell_width);
     let y = f64::from(top);
     let fg = cell.fg.hex();
-    let width = f64::from(CELL_WIDTH);
-    let height = f64::from(CELL_HEIGHT);
+    let width = f64::from(cell_width);
+    let height = f64::from(cell_height);
     if let Some((_, quarters)) = SHADES.iter().find(|(known, _)| *known == c) {
         let color = blend(cell.fg, cell.bg, *quarters).hex();
         return vec![(color, rect(x, y, width, height))];
@@ -84,7 +87,9 @@ pub fn shapes(cell: &Cell, column: usize, top: u32) -> Vec<(String, String)> {
         _ => LINES
             .iter()
             .find(|(known, _)| *known == c)
-            .map_or_else(String::new, |(_, weights)| lines(x, y, *weights)),
+            .map_or_else(String::new, |(_, weights)| {
+                lines(x, y, width, height, *weights)
+            }),
     };
     vec![(fg, path)]
 }
@@ -94,34 +99,34 @@ fn blend(fg: Rgb, bg: Rgb, quarters: u16) -> Rgb {
     Rgb(mix(fg.0, bg.0), mix(fg.1, bg.1), mix(fg.2, bg.2))
 }
 
-fn lines(x: f64, y: f64, [up, down, left, right]: [u8; 4]) -> String {
-    let width = f64::from(CELL_WIDTH);
-    let height = f64::from(CELL_HEIGHT);
+fn lines(x: f64, y: f64, width: f64, height: f64, [up, down, left, right]: [u8; 4]) -> String {
+    let center_x = (width - 1.0) / 2.0;
+    let center_y = (height - 1.0) / 2.0;
     let mut out = String::new();
     for (weight, toward_start) in [(up, true), (down, false)] {
         for offset in offsets(weight) {
             let (from, length) = if toward_start {
-                (y, CENTER_Y + 1.0 + overshoot(weight))
+                (y, center_y + 1.0 + overshoot(weight))
             } else {
                 (
-                    y + CENTER_Y - overshoot(weight),
-                    height - CENTER_Y + overshoot(weight),
+                    y + center_y - overshoot(weight),
+                    height - center_y + overshoot(weight),
                 )
             };
-            out.push_str(&rect(x + CENTER_X + offset, from, 1.0, length));
+            out.push_str(&rect(x + center_x + offset, from, 1.0, length));
         }
     }
     for (weight, toward_start) in [(left, true), (right, false)] {
         for offset in offsets(weight) {
             let (from, length) = if toward_start {
-                (x, CENTER_X + 1.0 + overshoot(weight))
+                (x, center_x + 1.0 + overshoot(weight))
             } else {
                 (
-                    x + CENTER_X - overshoot(weight),
-                    width - CENTER_X + overshoot(weight),
+                    x + center_x - overshoot(weight),
+                    width - center_x + overshoot(weight),
                 )
             };
-            out.push_str(&rect(from, y + CENTER_Y + offset, length, 1.0));
+            out.push_str(&rect(from, y + center_y + offset, length, 1.0));
         }
     }
     out

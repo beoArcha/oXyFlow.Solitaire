@@ -9,6 +9,7 @@ use ratatui::style::Modifier;
 
 use super::{Headless, HeadlessConfig};
 use crate::app::Zone;
+use crate::audio::AudioStatus;
 use crate::clock::Clock;
 use crate::input::Input;
 use crate::screens::Effect;
@@ -30,6 +31,8 @@ fn fixed_config(base: Instant) -> HeadlessConfig {
         rows: 40,
         caps: TRUE_COLOR,
         settings: None,
+        saved: None,
+        audio_status: AudioStatus::NotBuilt,
         start_seed: None,
         seed_start: 42,
         celebration_seed: 1,

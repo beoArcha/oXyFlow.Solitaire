@@ -3,11 +3,9 @@
 
 use crate::games::tripeaks::{POSITIONS, ROW_LENS, ROWS, children_of, ranks_adjacent};
 use crate::pile::{PileRef, PileSnapshot};
-use crate::solver::face::{self, NONE, cards_of, rank};
+use crate::solver::face::{self, NONE, cards_of, rank, rank_groups};
 
 pub(super) const STOCK_CAPACITY: usize = 24;
-const RANKS: usize = 13;
-const ALL_RANKS: u16 = (1 << RANKS) - 1;
 /// Empty waste sentinel (`0..=12` are Ace..King).
 pub(super) const NO_WASTE: u8 = face::RANKS;
 #[cfg(test)]
@@ -147,16 +145,7 @@ impl Position {
                 rank_bits |= 1 << self.ranks[at];
             }
         }
-        let components = if rank_bits == ALL_RANKS {
-            1
-        } else {
-            (0..RANKS)
-                .filter(|&r| {
-                    let prev = (r + RANKS - 1) % RANKS;
-                    rank_bits & (1 << r) != 0 && rank_bits & (1 << prev) == 0
-                })
-                .count()
-        };
+        let components = rank_groups(rank_bits, ranks_adjacent);
         let can_start_now = usize::from((0..POSITIONS).any(|at| self.can_play(at)));
         components > self.stock_len + can_start_now
     }

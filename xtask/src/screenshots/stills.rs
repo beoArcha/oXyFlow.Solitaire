@@ -1,12 +1,12 @@
 //! The still screenshots: every screen, and the board in every theme.
 
-use oxysol_tui::Settings;
+use oxysol_tui::Headless;
 use oxysol_tui::crossterm::event::KeyCode;
+use oxysol_tui::headless::svg::Options;
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::theme::ThemeId;
 
-use super::driver::{Driver, Setup};
-use super::{Body, Image};
+use super::{Body, Image, ScreenshotError, headless, press, press_all, type_text};
 
 const SEED: u64 = 7;
 const BOARD: (u16, u16) = (140, 40);
@@ -24,81 +24,80 @@ const THEMES: [(&str, ThemeId); 5] = [
     ("theme-dracula", ThemeId::Dracula),
 ];
 
-pub fn all(locale: Locale) -> Vec<Image> {
+pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {
     let mut images = vec![
-        still("menu", menu(locale)),
-        still("klondike", board(locale, ThemeId::Dark, 0)),
-        still("spider", board(locale, ThemeId::Dark, SPIDER_TWO_SUITS)),
-        still("freecell", board(locale, ThemeId::Dark, FREECELL)),
-        still("pyramid", board(locale, ThemeId::Dark, PYRAMID_RELAXED)),
-        still("settings", settings(locale)),
-        still("help", help(locale)),
-        still("guide", hinted(locale, ThemeId::Dark)),
+        still("menu", menu(locale)?),
+        still("klondike", board(locale, ThemeId::Dark, 0)?),
+        still("spider", board(locale, ThemeId::Dark, SPIDER_TWO_SUITS)?),
+        still("freecell", board(locale, ThemeId::Dark, FREECELL)?),
+        still("pyramid", board(locale, ThemeId::Dark, PYRAMID_RELAXED)?),
+        still("settings", settings(locale)?),
+        still("help", help(locale)?),
+        still("guide", hinted(locale, ThemeId::Dark)?),
     ];
     for (name, theme) in THEMES {
-        images.push(still(name, opening(locale, theme)));
+        images.push(still(name, opening(locale, theme)?));
     }
-    images
+    Ok(images)
 }
 
-fn still(name: &'static str, mut driver: Driver) -> Image {
+fn still(name: &'static str, headless: Headless) -> Image {
     Image {
         name,
-        body: Body::Still(driver.frame()),
+        body: Body::Still {
+            buffer: headless.buffer().clone(),
+            options: Options::default().with_theme(headless.theme()),
+        },
     }
 }
 
-fn driver(locale: Locale, theme: ThemeId, size: (u16, u16)) -> Driver {
-    Driver::new(Setup {
-        settings: Settings {
-            locale,
-            theme,
-            ..Settings::default()
-        },
-        seed: SEED,
-        saved: None,
-        width: size.0,
-        height: size.1,
-    })
+fn session(locale: Locale, theme: ThemeId, size: (u16, u16)) -> Result<Headless, ScreenshotError> {
+    Ok(headless(locale, theme, size, SEED, None)?)
 }
 
-fn menu(locale: Locale) -> Driver {
-    driver(locale, ThemeId::Dark, SCREEN)
+fn menu(locale: Locale) -> Result<Headless, ScreenshotError> {
+    session(locale, ThemeId::Dark, SCREEN)
 }
 
-fn settings(locale: Locale) -> Driver {
-    let mut d = driver(locale, ThemeId::Dark, SCREEN);
-    d.keys(&[KeyCode::Down, KeyCode::Down, KeyCode::Down, KeyCode::Enter]);
-    d
+fn settings(locale: Locale) -> Result<Headless, ScreenshotError> {
+    let mut h = session(locale, ThemeId::Dark, SCREEN)?;
+    press_all(
+        &mut h,
+        &[KeyCode::Down, KeyCode::Down, KeyCode::Down, KeyCode::Enter],
+    )?;
+    Ok(h)
 }
 
-fn help(locale: Locale) -> Driver {
-    let mut d = driver(locale, ThemeId::Dark, SCREEN);
-    d.text("?");
-    d
+fn help(locale: Locale) -> Result<Headless, ScreenshotError> {
+    let mut h = session(locale, ThemeId::Dark, SCREEN)?;
+    type_text(&mut h, "?")?;
+    Ok(h)
 }
 
 /// A new game of the entry at `index` of the game selection, dealt from the fixed seed.
-fn board(locale: Locale, theme: ThemeId, index: usize) -> Driver {
-    let mut d = driver(locale, theme, BOARD);
-    d.key(KeyCode::Enter);
+fn board(locale: Locale, theme: ThemeId, index: usize) -> Result<Headless, ScreenshotError> {
+    let mut h = session(locale, theme, BOARD)?;
+    press(&mut h, KeyCode::Enter)?;
     for _ in 0..index {
-        d.key(KeyCode::Down);
+        press(&mut h, KeyCode::Down)?;
     }
-    d.key(KeyCode::Enter);
-    d
+    press(&mut h, KeyCode::Enter)?;
+    Ok(h)
 }
 
-fn hinted(locale: Locale, theme: ThemeId) -> Driver {
-    let mut d = board(locale, theme, 0);
-    d.text("h");
-    d
+fn hinted(locale: Locale, theme: ThemeId) -> Result<Headless, ScreenshotError> {
+    let mut h = board(locale, theme, 0)?;
+    type_text(&mut h, "h")?;
+    Ok(h)
 }
 
-fn opening(locale: Locale, theme: ThemeId) -> Driver {
-    let mut d = board(locale, theme, 0);
-    d.keys(&[KeyCode::Right; 6]);
-    d.keys(&[KeyCode::Enter, KeyCode::Right, KeyCode::Up, KeyCode::Enter]);
-    d.text("h");
-    d
+fn opening(locale: Locale, theme: ThemeId) -> Result<Headless, ScreenshotError> {
+    let mut h = board(locale, theme, 0)?;
+    press_all(&mut h, &[KeyCode::Right; 6])?;
+    press_all(
+        &mut h,
+        &[KeyCode::Enter, KeyCode::Right, KeyCode::Up, KeyCode::Enter],
+    )?;
+    type_text(&mut h, "h")?;
+    Ok(h)
 }
