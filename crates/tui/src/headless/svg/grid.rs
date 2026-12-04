@@ -1,8 +1,7 @@
-//! One frame of the terminal as plain cells with resolved colors, independent of Ratatui.
-
 use ratatui::buffer::Buffer;
 use ratatui::style::{Color, Modifier};
 
+/// Resolved 24-bit RGB color.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rgb(pub u8, pub u8, pub u8);
 
@@ -12,6 +11,7 @@ impl Rgb {
     }
 }
 
+/// One resolved terminal cell ready for SVG serialization.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Cell {
     pub symbol: String,
@@ -29,6 +29,7 @@ impl Cell {
     }
 }
 
+/// Resolved `width × height` cell grid of a single rendered frame.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Grid {
     pub width: u16,
@@ -43,7 +44,11 @@ impl Grid {
         let mut cells = Vec::with_capacity(usize::from(area.width) * usize::from(area.height));
         for y in 0..area.height {
             for x in 0..area.width {
-                cells.push(convert(&buffer[(x, y)], default_fg, default_bg));
+                cells.push(convert(
+                    &buffer[(area.x + x, area.y + y)],
+                    default_fg,
+                    default_bg,
+                ));
             }
         }
         Self {
@@ -81,7 +86,8 @@ fn convert(cell: &ratatui::buffer::Cell, default_fg: Rgb, default_bg: Rgb) -> Ce
     }
 }
 
-fn resolve(color: Color, default: Rgb) -> Rgb {
+/// Resolves a Ratatui color to RGB, falling back to `default` for `Color::Reset`.
+pub fn resolve(color: Color, default: Rgb) -> Rgb {
     match color {
         Color::Rgb(r, g, b) => Rgb(r, g, b),
         Color::Reset => default,
