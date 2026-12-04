@@ -2,13 +2,19 @@
 //! Reads one JSON command per line from `stdin` and writes one JSON response per line to `stdout`.
 
 mod capture;
+pub mod entry;
+mod error;
 mod handlers;
 #[cfg(test)]
 mod image_tests;
 mod images;
 mod input_map;
 pub mod log;
+mod manifest;
 pub mod protocol;
+pub mod script;
+#[cfg(test)]
+mod script_tests;
 #[cfg(test)]
 mod tests;
 
@@ -16,57 +22,11 @@ use std::io::{self, BufRead, BufReader, BufWriter, Write};
 use std::path::Path;
 
 use oxysol_tui::{Headless, UiSnapshot};
-use thiserror::Error;
 
-use self::images::ImageError;
+pub use self::error::{BridgeError, ProtocolError};
 use self::log::DevLog;
-use self::protocol::{Command, Response};
-
-/// Fatal I/O or start-up error on the bridge stream or dev log.
-#[derive(Debug, Error)]
-pub enum BridgeError {
-    #[error("dev bridge stream I/O failed")]
-    Io(#[from] io::Error),
-    #[error("cannot open dev log `{path}`")]
-    LogOpen {
-        path: String,
-        #[source]
-        source: io::Error,
-    },
-}
-
-/// Recoverable protocol or command error returned as `ok: false` in the JSON response.
-#[derive(Debug, Error)]
-pub enum ProtocolError {
-    #[error("malformed JSON command: {0}")]
-    InvalidJson(String),
-    #[error("unknown command `{0}`")]
-    UnknownCommand(String),
-    #[error("no session started; send `start` first")]
-    NotStarted,
-    #[error("invalid terminal dimensions {cols}x{rows}")]
-    InvalidDimensions { cols: u16, rows: u16 },
-    #[error("unknown game `{0}`")]
-    InvalidGame(String),
-    #[error("unknown color mode `{0}`")]
-    InvalidColors(String),
-    #[error("unknown language `{0}`")]
-    InvalidLocale(String),
-    #[error("unknown theme `{0}`")]
-    InvalidTheme(String),
-    #[error("unknown key `{0}`")]
-    InvalidKey(String),
-    #[error("unknown modifier `{0}`")]
-    InvalidModifier(String),
-    #[error("unknown mouse action `{0}`")]
-    InvalidMouseAction(String),
-    #[error("scale must be from 1 to {max}, got {scale}", max = images::MAX_SCALE)]
-    InvalidScale { scale: u32 },
-    #[error(transparent)]
-    Image(#[from] ImageError),
-    #[error("headless step failed")]
-    HeadlessIo(#[from] io::Error),
-}
+use self::protocol::{Command, DEFAULT_COLS, DEFAULT_ROWS, Response};
+use self::script::ScriptRun;
 
 /// Runs the dev bridge synchronously over `stdin` and `stdout`, optionally opening `--dev-log`.
 pub fn run(default_seed: Option<u64>, dev_log_path: Option<&Path>) -> Result<(), BridgeError> {
@@ -102,19 +62,7 @@ pub fn run_with_options<R: BufRead, W: Write>(
         if trimmed.is_empty() {
             continue;
         }
-        let was_started = session.headless.is_some();
-        let outcome = session.process_line(trimmed);
-        if let Some(log) = dev_log.as_deref_mut() {
-            let after = session.snapshot();
-            log.record_step(
-                trimmed,
-                outcome.cmd.as_deref(),
-                was_started,
-                outcome.ran,
-                after.as_ref(),
-                &outcome.response,
-            )?;
-        }
+        let outcome = step_line(&mut session, trimmed, dev_log.as_deref_mut())?;
         let json = serde_json::to_string(&outcome.response).map_err(io::Error::other)?;
         writeln!(writer, "{json}")?;
         writer.flush()?;
@@ -125,16 +73,53 @@ pub fn run_with_options<R: BufRead, W: Write>(
     Ok(())
 }
 
+/// Runs one non-blank line through `session` and appends it to `dev_log`. The stdin bridge and
+/// the script runner both go through here, so a command means the same in either.
+fn step_line(
+    session: &mut BridgeSession,
+    line: &str,
+    dev_log: Option<&mut DevLog>,
+) -> Result<Outcome, BridgeError> {
+    let was_started = session.headless.is_some();
+    let outcome = session.process_line(line);
+    if let Some(log) = dev_log {
+        let after = session.snapshot();
+        log.record_step(
+            line,
+            outcome.cmd.as_deref(),
+            was_started,
+            outcome.ran,
+            after.as_ref(),
+            &outcome.response,
+        )?;
+    }
+    Ok(outcome)
+}
+
+/// The state of one bridge session: the headless app, or none before `start`.
 struct BridgeSession {
     default_seed: Option<u64>,
+    default_size: (u16, u16),
     headless: Option<Headless>,
+    script: ScriptRun,
 }
 
 impl BridgeSession {
     fn new(default_seed: Option<u64>) -> Self {
         Self {
             default_seed,
+            default_size: (DEFAULT_COLS, DEFAULT_ROWS),
             headless: None,
+            script: ScriptRun::default(),
+        }
+    }
+
+    fn for_script(default_seed: Option<u64>, default_size: (u16, u16), script: ScriptRun) -> Self {
+        Self {
+            default_seed,
+            default_size,
+            headless: None,
+            script,
         }
     }
 
@@ -238,10 +223,13 @@ fn command_name(cmd: &Command) -> &'static str {
     }
 }
 
+/// The names of the commands of the protocol.
+pub(super) const COMMANDS: [&str; 7] = [
+    "start", "key", "mouse", "resize", "tick", "snapshot", "quit",
+];
+
 fn parse_command(line: &str) -> Result<Command, ProtocolError> {
-    let known = [
-        "start", "key", "mouse", "resize", "tick", "snapshot", "quit",
-    ];
+    let known = COMMANDS;
     match serde_json::from_str::<Command>(line) {
         Ok(cmd) => Ok(cmd),
         Err(err) => {

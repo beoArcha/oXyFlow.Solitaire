@@ -32,7 +32,12 @@ pub struct ImageInfo {
 
 /// Refuses a scale outside `1..=MAX_SCALE` before the command runs.
 pub fn validate(capture: Option<&CaptureArgs>) -> Result<(), ProtocolError> {
-    let Some(scale) = capture.and_then(|args| args.scale) else {
+    validate_scale(capture.and_then(|args| args.scale))
+}
+
+/// Refuses a PNG scale outside `1..=MAX_SCALE`; a missing scale is the default.
+pub fn validate_scale(scale: Option<u32>) -> Result<(), ProtocolError> {
+    let Some(scale) = scale else {
         return Ok(());
     };
     if (MIN_SCALE..=MAX_SCALE).contains(&scale) {

@@ -1,0 +1,76 @@
+//! Error types of the dev bridge: fatal errors of the stream and the dev log, and the recoverable
+//! errors that come back as `ok: false`.
+
+use std::io;
+
+use thiserror::Error;
+
+use super::images::{self, ImageError};
+
+/// Fatal I/O or start-up error on the bridge stream or dev log.
+#[derive(Debug, Error)]
+pub enum BridgeError {
+    #[error("dev bridge stream I/O failed")]
+    Io(#[from] io::Error),
+    #[error("cannot open dev log `{path}`")]
+    LogOpen {
+        path: String,
+        #[source]
+        source: io::Error,
+    },
+    #[error("cannot read script `{path}`")]
+    ScriptRead {
+        path: String,
+        #[source]
+        source: io::Error,
+    },
+    #[error("cannot use output folder `{path}`")]
+    OutputFolder {
+        path: String,
+        #[source]
+        source: io::Error,
+    },
+    #[error("output folder `{path}` is not empty and is not the output of an earlier run")]
+    OutputNotEmpty { path: String },
+    #[error("the manifest cannot be written")]
+    Manifest(#[source] ImageError),
+}
+
+/// Recoverable protocol or command error returned as `ok: false` in the JSON response.
+#[derive(Debug, Error)]
+pub enum ProtocolError {
+    #[error("malformed JSON command: {0}")]
+    InvalidJson(String),
+    #[error("unknown command `{0}`")]
+    UnknownCommand(String),
+    #[error("no session started; send `start` first")]
+    NotStarted,
+    #[error("invalid terminal dimensions {cols}x{rows}")]
+    InvalidDimensions { cols: u16, rows: u16 },
+    #[error("unknown game `{0}`")]
+    InvalidGame(String),
+    #[error("unknown color mode `{0}`")]
+    InvalidColors(String),
+    #[error("unknown language `{0}`")]
+    InvalidLocale(String),
+    #[error("unknown theme `{0}`")]
+    InvalidTheme(String),
+    #[error("unknown key `{0}`")]
+    InvalidKey(String),
+    #[error("unknown modifier `{0}`")]
+    InvalidModifier(String),
+    #[error("unknown mouse action `{0}`")]
+    InvalidMouseAction(String),
+    #[error("scale must be from 1 to {max}, got {scale}", max = images::MAX_SCALE)]
+    InvalidScale { scale: u32 },
+    #[error("`{0}` is not allowed in a script: the runner chooses the frame files")]
+    ScriptOutputField(&'static str),
+    #[error("`name` is only for a script run (`--dev-script`)")]
+    NameOutsideScript,
+    #[error("frame name `{0}` must be 1 to 64 characters of a-z, 0-9, `-` and `_`")]
+    InvalidFrameName(String),
+    #[error(transparent)]
+    Image(#[from] ImageError),
+    #[error("headless step failed")]
+    HeadlessIo(#[from] io::Error),
+}
