@@ -78,7 +78,9 @@ fn entries(variant: Variant, undo_allowed: bool, quick_move: bool) -> Vec<Entry>
     ));
     match variant {
         _ if !variant.has_stock() => {}
-        Variant::Spider(_) => rows.push(entry(&[Action::Stock], "board.guide.deal_row")),
+        Variant::Spider(_) | Variant::Scorpion(_) => {
+            rows.push(entry(&[Action::Stock], "board.guide.deal_row"))
+        }
         _ => rows.push(entry(&[Action::Stock], "board.guide.stock")),
     }
     if undo_allowed {
@@ -111,6 +113,7 @@ const fn goal_key(variant: Variant) -> &'static str {
         Variant::Spider(_) => "board.guide.goal.spider",
         Variant::FreeCell | Variant::Yukon(_) => "board.guide.goal.freecell",
         Variant::Pyramid(_) => "board.guide.goal.pyramid",
+        Variant::Scorpion(_) => "rules.scorpion.goal",
         Variant::Golf => "rules.golf.goal",
         Variant::TriPeaks => "rules.tripeaks.goal",
     }

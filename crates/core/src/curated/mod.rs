@@ -60,8 +60,14 @@ mod tests {
     }
 
     #[test]
-    fn every_variant_has_three_distinct_seeds_on_every_level() {
+    fn every_variant_with_a_solver_has_three_distinct_seeds_on_every_level() {
         for variant in Variant::ALL {
+            if !crate::solver::has_model(variant) {
+                for level in Difficulty::ALL {
+                    assert!(seeds(variant, level).is_empty(), "{variant:?} {level:?}");
+                }
+                continue;
+            }
             let all: Vec<u64> = Difficulty::ALL
                 .iter()
                 .flat_map(|&level| seeds(variant, level).iter().copied())
@@ -104,7 +110,11 @@ mod tests {
                 by_variant.entry(variant).or_default()[level].push(difficulty);
             }
         }
-        assert_eq!(by_variant.len(), Variant::ALL.len());
+        let expected = Variant::ALL
+            .into_iter()
+            .filter(|v| crate::solver::has_model(*v))
+            .count();
+        assert_eq!(by_variant.len(), expected);
         for (variant, levels) in &by_variant {
             let means: Vec<f64> = levels
                 .iter()

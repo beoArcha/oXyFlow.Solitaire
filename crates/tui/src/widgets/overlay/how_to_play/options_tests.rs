@@ -249,7 +249,7 @@ fn menu_and_tab_switching_follow_settings_options_when_no_game_is_running() {
     h.press(KeyCode::Right);
     assert!(collect_modal_text(&mut h, 0).contains("even while a column is empty."));
 
-    for _ in 0..4 {
+    for _ in 0..5 {
         h.press(KeyCode::Right);
     }
     assert!(

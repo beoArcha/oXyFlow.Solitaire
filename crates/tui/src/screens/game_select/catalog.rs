@@ -13,17 +13,19 @@ pub(super) enum Family {
     FreeCell,
     Pyramid,
     Yukon,
+    Scorpion,
     Golf,
     TriPeaks,
 }
 
 impl Family {
-    pub(super) const ALL: [Family; 7] = [
+    pub(super) const ALL: [Family; 8] = [
         Family::Klondike,
         Family::Spider,
         Family::FreeCell,
         Family::Pyramid,
         Family::Yukon,
+        Family::Scorpion,
         Family::Golf,
         Family::TriPeaks,
     ];
@@ -35,6 +37,7 @@ impl Family {
             Variant::FreeCell => Family::FreeCell,
             Variant::Pyramid(_) => Family::Pyramid,
             Variant::Yukon(_) => Family::Yukon,
+            Variant::Scorpion(_) => Family::Scorpion,
             Variant::Golf => Family::Golf,
             Variant::TriPeaks => Family::TriPeaks,
         }
@@ -47,6 +50,7 @@ impl Family {
             Family::FreeCell => "menu.family.free_cell",
             Family::Pyramid => "menu.family.pyramid",
             Family::Yukon => "menu.family.yukon",
+            Family::Scorpion => "menu.family.scorpion",
             Family::Golf => "menu.family.golf",
             Family::TriPeaks => "menu.family.tri_peaks",
         }
@@ -59,6 +63,7 @@ impl Family {
             Family::FreeCell => GameGroup::FreeCell,
             Family::Pyramid => GameGroup::Pyramid,
             Family::Yukon => GameGroup::Yukon,
+            Family::Scorpion => GameGroup::Scorpion,
             Family::Golf => GameGroup::Golf,
             Family::TriPeaks => GameGroup::TriPeaks,
         }

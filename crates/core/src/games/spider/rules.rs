@@ -1,9 +1,9 @@
 //! Validation and execution of Spider moves, including the automatic collection of complete runs
 //! and the flip of the face-down card that a removal exposes.
 
-use super::{COLUMNS, Column, FOUNDATIONS, RUN_SIZE, Spider};
-use crate::card::{Card, Rank};
-use crate::games::{check_pile_transfer, split_transfer};
+use super::{COLUMNS, Column, FOUNDATIONS, Spider};
+use crate::card::Card;
+use crate::games::{check_pile_transfer, collect_complete_run, flip_exposed, split_transfer};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::rules;
@@ -16,14 +16,6 @@ pub(super) fn run_len(up: &[Card]) -> usize {
         .take_while(|pair| rules::fits_same_suit(pair[0], pair[1]))
         .count();
     if up.is_empty() { 0 } else { linked + 1 }
-}
-
-fn ends_with_complete_run(up: &[Card]) -> bool {
-    let Some(start) = up.len().checked_sub(RUN_SIZE) else {
-        return false;
-    };
-    let run = up.get(start..).unwrap_or_default();
-    run.first().is_some_and(|card| card.rank == Rank::King) && rules::descending_same_suit(run)
 }
 
 impl Spider {
@@ -152,30 +144,16 @@ impl Spider {
     }
 
     fn flip_exposed(&mut self, index: usize) {
-        let Some(column) = self.columns.get_mut(index) else {
-            return;
-        };
-        if column.up.is_empty() {
-            column.up.extend(column.down.pop());
+        if let Some(column) = self.columns.get_mut(index) {
+            flip_exposed(&mut column.down, &mut column.up);
         }
     }
 
     /// Moves a complete king-to-ace run on top of column `index` to the first free foundation,
     /// then turns over the card it uncovered.
     fn collect_run(&mut self, index: usize) {
-        let Some(column) = self.columns.get(index) else {
-            return;
-        };
-        if !ends_with_complete_run(&column.up) {
-            return;
-        }
-        let Some(foundation) = self.foundations.iter_mut().find(|cards| cards.is_empty()) else {
-            return;
-        };
         if let Some(column) = self.columns.get_mut(index) {
-            let at = column.up.len().saturating_sub(RUN_SIZE);
-            *foundation = column.up.split_off(at);
+            collect_complete_run(&mut column.down, &mut column.up, &mut self.foundations);
         }
-        self.flip_exposed(index);
     }
 }

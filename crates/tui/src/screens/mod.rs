@@ -12,7 +12,9 @@ pub mod stats;
 
 use std::time::{Duration, Instant};
 
-use oxysol_core::{DrawCount, GameOptions, PyramidRules, SuitCount, Variant, YukonRules};
+use oxysol_core::{
+    DrawCount, GameOptions, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
+};
 
 use crate::action::Action;
 use crate::app::{FontFacts, Modal, Screen, SearchCommand};
@@ -118,6 +120,8 @@ pub const fn variant_label_key(variant: Variant) -> &'static str {
         Variant::Yukon(YukonRules::Alaska) => "common.variant.yukon_alaska",
         Variant::Yukon(YukonRules::Moosehide) => "common.variant.yukon_moosehide",
         Variant::Yukon(YukonRules::Australian) => "common.variant.yukon_australian",
+        Variant::Scorpion(ScorpionRules::Classic) => "common.variant.scorpion_classic",
+        Variant::Scorpion(ScorpionRules::Wasp) => "common.variant.scorpion_wasp",
         Variant::Golf => "common.variant.golf",
         Variant::TriPeaks => "common.variant.tri_peaks",
     }

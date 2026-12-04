@@ -17,6 +17,7 @@ undo_hint = "{key} ou un clic active/désactive l'annulation pour la prochaine p
 winnable = "[ Donnes gagnables uniquement : {state} ]"
 winnable_hint = "Une nouvelle partie cherchera une donne garantie gagnable ; une graine saisie est distribuée telle quelle"
 slow_search = "{variant}  (la recherche peut durer longtemps)"
+no_search = "{variant}  (pas de recherche de donnes gagnables)"
 
 [variant]
 klondike_one = "Klondike, 1 carte"
@@ -32,6 +33,8 @@ yukon_russian = "Solitaire russe"
 yukon_alaska = "Alaska"
 yukon_moosehide = "Moosehide"
 yukon_australian = "Australienne"
+scorpion_classic = "Scorpion"
+scorpion_wasp = "Guêpe"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 
