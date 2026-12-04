@@ -27,11 +27,7 @@ pub struct WasteKeyDisplay {
 
 impl WasteKey {
     /// Every value, in the order of the settings screen.
-    pub const ALL: [WasteKey; 3] = [
-        WasteKey::Off,
-        WasteKey::SemiAutomatic,
-        WasteKey::Automatic,
-    ];
+    pub const ALL: [WasteKey; 3] = [WasteKey::Off, WasteKey::SemiAutomatic, WasteKey::Automatic];
 
     /// Localization key of the value name.
     pub const fn label_key(self) -> &'static str {

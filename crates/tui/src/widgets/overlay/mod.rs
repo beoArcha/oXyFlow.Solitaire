@@ -136,7 +136,9 @@ fn geometry_for(
 ) -> Geometry {
     match (modal, text_of(modal)) {
         (_, Some(text)) => text.geometry_for(area, size),
-        (Modal::HowToPlay(state), None) => how_to_play::geometry_for_mode(area, size, state.waste_key),
+        (Modal::HowToPlay(state), None) => {
+            how_to_play::geometry_for_mode(area, size, state.waste_key)
+        }
         (Modal::Guide(_), None) => guide_window::geometry_for(area, size),
         (Modal::Moves(state), None) => moves_window::geometry_for(area, state, size),
         (Modal::Quick(state), None) => quick_options::geometry_for(area, state, size),
@@ -402,7 +404,10 @@ pub fn handle_mouse_with_options(
                 Modal::HowToPlay(state) => state.waste_key,
                 _ => crate::settings::WasteKey::Automatic,
             };
-            *modal = nav::modal_for(target, rules_context(board, settings).with_waste_key(waste_key));
+            *modal = nav::modal_for(
+                target,
+                rules_context(board, settings).with_waste_key(waste_key),
+            );
             return None;
         }
         return match modal {

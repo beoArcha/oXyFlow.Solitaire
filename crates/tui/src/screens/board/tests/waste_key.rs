@@ -184,8 +184,7 @@ fn semi_automatic_plays_to_legal_column_and_foundation_and_refuses_without_movin
         assert_eq!(pile_len(&h_col, col), col_before + 1);
         assert_eq!(cursor(&h_col).0, col, "{variant:?} cursor kept on column");
 
-        let (mut h_found, found) =
-            find_waste_to(variant, |p| matches!(p, PileRef::Foundation(_)));
+        let (mut h_found, found) = find_waste_to(variant, |p| matches!(p, PileRef::Foundation(_)));
         apply_mode(&mut h_found, true, WasteKey::SemiAutomatic);
         put_cursor(&mut h_found, found);
         let before_moves = moves_made(&h_found);
@@ -376,7 +375,10 @@ fn labels_in_do_guide_moves_help_and_how_to_play_follow_the_mode() {
 
     apply_mode(&mut h, true, WasteKey::Off);
     h.type_char('?');
-    assert!(!h.text().contains(&t("help.action.waste_quick_move").into_owned()));
+    assert!(
+        !h.text()
+            .contains(&t("help.action.waste_quick_move").into_owned())
+    );
     assert!(!h.text().contains(&here_help));
     h.press(KeyCode::Tab);
     assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
@@ -394,7 +396,10 @@ fn semi_automatic_fits_at_100x30_in_every_offered_locale() {
             apply_mode(&mut h, true, WasteKey::SemiAutomatic);
             set_locale(locale);
             for line in h.lines() {
-                assert!(line.chars().count() <= 100, "{locale:?} {variant:?}: {line}");
+                assert!(
+                    line.chars().count() <= 100,
+                    "{locale:?} {variant:?}: {line}"
+                );
             }
         }
         for key in [

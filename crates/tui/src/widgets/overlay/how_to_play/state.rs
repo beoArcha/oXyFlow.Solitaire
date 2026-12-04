@@ -208,13 +208,8 @@ impl HowToPlay {
 
     /// The largest value of `scroll` for the current game: the last line sits on the last row.
     pub fn max_scroll(&self) -> u16 {
-        let lines = content::rows_for_mode(
-            self.rules,
-            self.options,
-            self.waste_key,
-            self.text_width,
-        )
-        .len();
+        let lines =
+            content::rows_for_mode(self.rules, self.options, self.waste_key, self.text_width).len();
         u16::try_from(lines.saturating_sub(usize::from(self.view))).unwrap_or(u16::MAX)
     }
 

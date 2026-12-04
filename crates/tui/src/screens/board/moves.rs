@@ -87,11 +87,10 @@ impl BoardScreen {
         match self.waste_key {
             WasteKey::Off => Effect::None,
             WasteKey::SemiAutomatic => {
-                let has_waste = session
-                    .game()
-                    .piles()
-                    .iter()
-                    .any(|snapshot| snapshot.pile == PileRef::Waste && !snapshot.cards.is_empty());
+                let has_waste =
+                    session.game().piles().iter().any(|snapshot| {
+                        snapshot.pile == PileRef::Waste && !snapshot.cards.is_empty()
+                    });
                 self.status = Some(if has_waste {
                     status::WASTE_TARGET_REJECTS
                 } else {

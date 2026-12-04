@@ -239,7 +239,11 @@ pub(super) fn scale_in(area: Rect, size: InterfaceSize) -> &'static Scale {
     scale_in_mode(area, size, WasteKey::Automatic)
 }
 
-pub(super) fn scale_in_mode(area: Rect, size: InterfaceSize, waste_key: WasteKey) -> &'static Scale {
+pub(super) fn scale_in_mode(
+    area: Rect,
+    size: InterfaceSize,
+    waste_key: WasteKey,
+) -> &'static Scale {
     size.fit(|scale| {
         if scale.help.min_width > area.width {
             return false;
@@ -265,11 +269,7 @@ pub(super) fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
 }
 
 /// The box of the help window, centered in `area` at `size` for `waste_key`.
-pub(super) fn geometry_for_mode(
-    area: Rect,
-    size: InterfaceSize,
-    waste_key: WasteKey,
-) -> Geometry {
+pub(super) fn geometry_for_mode(area: Rect, size: InterfaceSize, waste_key: WasteKey) -> Geometry {
     let scale = scale_in_mode(area, size, waste_key);
     let columns = Columns::new_with(scale.help.key_padding, waste_key);
     let width = width_for_scale(&columns, &scale.help);

@@ -39,7 +39,12 @@ const fn has_waste_moves(variant: Variant) -> bool {
     )
 }
 
-fn entries(variant: Variant, undo_allowed: bool, quick_move: bool, waste_key: WasteKey) -> Vec<Entry> {
+fn entries(
+    variant: Variant,
+    undo_allowed: bool,
+    quick_move: bool,
+    waste_key: WasteKey,
+) -> Vec<Entry> {
     let pyramid = matches!(variant, Variant::Pyramid(_));
     let no_runs = matches!(variant, Variant::Pyramid(_) | Variant::TriPeaks);
     let mut rows = vec![
@@ -192,7 +197,12 @@ pub(super) fn goal(variant: Variant, width: usize, ctx: &ViewCtx<'_>) -> Vec<Lin
 /// The lines of the `Keys` section below its heading, the `n` row last.
 pub(super) fn keys(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
     let waste_key = ctx.settings.waste_key.effective(ctx.settings.quick_move);
-    let rows = entries(guide.variant, guide.undo_allowed, ctx.settings.quick_move, waste_key);
+    let rows = entries(
+        guide.variant,
+        guide.undo_allowed,
+        ctx.settings.quick_move,
+        waste_key,
+    );
     let key_width = rows
         .iter()
         .map(|entry| keys_text(entry.actions).chars().count())

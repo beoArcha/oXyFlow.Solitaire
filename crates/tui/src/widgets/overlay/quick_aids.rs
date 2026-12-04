@@ -68,11 +68,7 @@ fn row_text(
     let name = t(aid.label_key()).into_owned();
     let leaders = leaders(&name);
     let value = aid.value_for_size(&state.aids, columns, ctx.settings.interface_size);
-    let shown = if blocked {
-        format!("({value})")
-    } else {
-        value
-    };
+    let shown = if blocked { format!("({value})") } else { value };
     format!("{} {name} {leaders} {shown}", marker(ctx, focused))
 }
 

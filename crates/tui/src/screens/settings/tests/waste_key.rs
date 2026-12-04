@@ -78,7 +78,10 @@ fn waste_key_is_blocked_when_quick_move_is_off_in_settings_and_quick_options() {
         .find(&t(Field::WasteKey.label_key()))
         .expect("waste key row");
     h.click(col + 1, row);
-    assert_eq!(focused_field_of(&mut h, Tab::Gameplay), Some(Field::QuickMove));
+    assert_eq!(
+        focused_field_of(&mut h, Tab::Gameplay),
+        Some(Field::QuickMove)
+    );
     assert_eq!(h.app.settings().waste_key, WasteKey::SemiAutomatic);
 
     let mut game = Harness::with(
@@ -114,7 +117,8 @@ fn waste_key_is_blocked_when_quick_move_is_off_in_settings_and_quick_options() {
 }
 
 #[test]
-fn quick_options_waste_key_steps_by_keyboard_and_repairs_settings_focus_when_quick_move_turns_off() {
+fn quick_options_waste_key_steps_by_keyboard_and_repairs_settings_focus_when_quick_move_turns_off()
+{
     let mut h = open_settings();
     focus_in_tab(&mut h, Tab::Gameplay, Field::WasteKey);
     h.press(KeyCode::Esc);
@@ -142,7 +146,10 @@ fn quick_options_waste_key_steps_by_keyboard_and_repairs_settings_focus_when_qui
     h.click(scol, srow);
     assert_eq!(h.app.screen(), Screen::Settings);
     switch_to_tab(&mut h, Tab::Gameplay);
-    assert_eq!(focused_field_of(&mut h, Tab::Gameplay), Some(Field::QuickMove));
+    assert_eq!(
+        focused_field_of(&mut h, Tab::Gameplay),
+        Some(Field::QuickMove)
+    );
 }
 
 #[test]
