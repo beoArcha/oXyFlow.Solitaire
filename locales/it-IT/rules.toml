@@ -148,6 +148,7 @@ layout_1 = "28 carte formano tre picchi sovrapposti su file da 3, 6, 9 e 10. Sol
 layout_2 = "Una carta inizia gli scarti; le altre 23 formano il mazzo. Non ci sono fondazioni né nuova distribuzione."
 moves_1 = "Gioca una carta scoperta e libera di un picco sugli scarti quando il suo grado è di uno più alto o più basso della carta in cima agli scarti, di qualsiasi seme: un 7 va su un 6 o su un 8."
 moves_2 = "Re e asso si collegano a giro: un re va su un asso e un asso va su un re."
+moves_2_no_wrap = "Il re e l'asso non sono vicini, quindi non si torna da capo: sul re va solo una donna, sull'asso solo un 2."
 moves_3 = "Ogni carta giocata diventa la nuova carta in cima agli scarti, così una serie può salire, scendere o cambiare direzione."
 moves_4 = "Quando nessuna carta dei picchi si adatta, gira la carta successiva del mazzo sugli scarti. A mazzo vuoto e senza carte giocabili, sei bloccato."
 tips_1 = "Cerca serie lunghe che scoprano le carte coperte nei picchi."

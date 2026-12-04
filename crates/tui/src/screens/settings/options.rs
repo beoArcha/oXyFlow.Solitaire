@@ -57,11 +57,12 @@ pub enum Field {
     SpiderDeal,
     GolfWrap,
     GolfKingStops,
+    TriPeaksWrap,
     ClearHistory,
 }
 
 /// Every setting, in canonical tab order (Cards, Screen, Sound, then Gameplay).
-pub const FIELDS: [Field; 50] = [
+pub const FIELDS: [Field; 51] = [
     Field::FrontStyle,
     Field::CardFace,
     Field::FourColorDeck,
@@ -111,6 +112,7 @@ pub const FIELDS: [Field; 50] = [
     Field::SpiderDeal,
     Field::GolfWrap,
     Field::GolfKingStops,
+    Field::TriPeaksWrap,
     Field::ClearHistory,
 ];
 
@@ -290,6 +292,7 @@ impl Field {
             Field::SpiderDeal => "settings.row.spider_deal",
             Field::GolfWrap => "settings.row.golf_wrap",
             Field::GolfKingStops => "settings.row.golf_king_stops",
+            Field::TriPeaksWrap => "settings.row.tripeaks_wrap",
             Field::ClearHistory => "settings.row.clear_history",
             _ => "settings.row.language",
         }

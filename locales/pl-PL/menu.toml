@@ -31,7 +31,7 @@ yukon = "Przenoś dowolną odkrytą kartę razem z kartami na niej; nie ma talii
 scorpion = "Zbuduj cztery ciągi od króla do asa w jednym kolorze; puste kolumny tylko dla króli."
 wasp = "Zbuduj cztery ciągi od króla do asa w jednym kolorze; na pustą kolumnę dowolna karta."
 golf = "Zagrywaj karty z kolumn na stos odrzuconych, gdy są o rangę wyższe lub niższe."
-tripeaks = "Opróżnij trzy szczyty na stos odrzuconych kartami o jedną rangę wyższymi lub niższymi (K-A łączy się)."
+tripeaks = "Opróżnij trzy szczyty na stos odrzuconych kartami o jedną rangę wyższymi lub niższymi."
 
 [seed]
 title_game = "Nowa gra z ziarna: {game}"

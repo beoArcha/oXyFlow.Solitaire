@@ -148,6 +148,7 @@ layout_1 = "28 kaarten vormen drie overlappende pieken in rijen van 3, 6, 9 en 1
 layout_2 = "Eén kaart begint de aflegstapel; de overige 23 vormen de stapel. Er is geen fundering en geen nieuwe deling."
 moves_1 = "Speel een vrije open piekkaart op de aflegstapel als zijn rang één hoger of lager is dan de bovenste aflegkaart, in elke kleur: een 7 gaat op een 6 of een 8."
 moves_2 = "Heer en aas lopen door: een heer past op een aas en een aas op een heer."
+moves_2_no_wrap = "Een koning en een aas zijn geen buren, dus er is geen rondgang: op een koning gaat alleen een vrouw, op een aas alleen een 2."
 moves_3 = "Elke gespeelde kaart wordt de nieuwe bovenste kaart van de aflegstapel, dus een reeks kan omhoog, omlaag of van richting wisselen."
 moves_4 = "Past er geen piekkaart, draai dan de volgende kaart van de stapel om. Met een lege stapel en geen passende kaart zit je vast."
 tips_1 = "Zoek lange reeksen waarmee je dichte kaarten in de pieken vrijmaakt."

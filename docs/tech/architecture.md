@@ -120,7 +120,7 @@ pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn G
 pub enum StockPasses { Unlimited, Three, One }            // Klondike passes through the stock (default Unlimited)
 pub struct GameOptions {                                   // P6-06, T-53; Default = every rule as before, serde(default)
     pub klondike_passes: StockPasses, pub klondike_any_empty: bool, pub spider_deal_empty: bool,
-    pub golf_wrap: bool, pub golf_king_stops: bool,
+    pub golf_wrap: bool, pub golf_king_stops: bool, pub tripeaks_no_wrap: bool,
 }
 impl GameOptions { pub const DEFAULT: Self; pub const fn for_variant(self, variant: Variant) -> Self; pub fn is_default_for(self, variant: Variant) -> bool; }
 ```
@@ -196,7 +196,7 @@ Rules of the `Game` contract:
   are gone), a stock of 23 and one waste started with 1 card (`PileRef::Stock`, `PileRef::Waste`), no
   foundation. `Move::Transfer { from: Pyramid { .. }, to: Waste, count: 1 }` is legal when the
   uncovered peak card is one rank higher or lower than the waste top in any suit, with King–Ace
-  wrapping (`games::tripeaks::KING_ACE_ADJACENT = true`). `Move::Stock` turns one card onto the
+  wrapping by default; `GameOptions::tripeaks_no_wrap` turns the wrap off per game (`TriPeaks.wrap`). `Move::Stock` turns one card onto the
   waste with no redeal (`recycles_left: Some(0)`). Cards never leave the waste. Won when all 28 peak
   cards are cleared. The hint prefers a play that uncovers a parent card or opens follow-up plays,
   else the stock turn.
