@@ -1,0 +1,180 @@
+//! The listen: a sample of the fade on a win. A music piece plays, a win starts over it, and the music
+//! fades out and back in with the code of a real win (`render.rs`). With fades off the music is cut
+//! instead and returns at once when the win piece ends. When the listen ends, the music of the game
+//! is put back as it was.
+
+use std::time::Duration;
+
+use super::{Engine, MUSIC_GAIN};
+use crate::library::SoundKey;
+
+/// A listen named by its sounds and durations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ListenPlan<'a> {
+    pub music: &'a str,
+    pub win: &'a str,
+    pub fades: bool,
+    pub lead: Duration,
+    pub win_for: Duration,
+    pub tail: Duration,
+}
+
+/// A listen in frames. `id` numbers it as an audition is numbered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Listen {
+    pub id: u32,
+    pub music: SoundKey,
+    pub win: SoundKey,
+    pub fades: bool,
+    pub lead: u32,
+    pub win_frames: u32,
+    pub tail: u32,
+}
+
+/// The parts of a listen, in the order they play.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Phase {
+    Lead,
+    Win,
+    Cut,
+    Tail,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Running {
+    listen: Listen,
+    music_entry: usize,
+    saved_music: Option<usize>,
+    phase: Phase,
+    frames_left: u32,
+}
+
+#[derive(Debug, Default)]
+pub(super) struct ListenVoice {
+    running: Option<Running>,
+    finished: u32,
+}
+
+impl ListenVoice {
+    pub(super) fn finished(&self) -> u32 {
+        self.finished
+    }
+}
+
+impl Engine {
+    pub(super) fn listen_active(&self) -> bool {
+        self.listen.running.is_some()
+    }
+
+    pub(super) fn start_listen(&mut self, listen: Listen) {
+        self.end_listen();
+        self.audition.end();
+        let saved_music = self.current_music;
+        let Some(music_entry) = self.library.shared_entry(listen.music) else {
+            self.listen.finished = listen.id;
+            return;
+        };
+        if !self.start_music_entry(music_entry) {
+            self.listen.finished = listen.id;
+            return;
+        }
+        self.listen.running = Some(Running {
+            listen,
+            music_entry,
+            saved_music,
+            phase: Phase::Lead,
+            frames_left: listen.lead,
+        });
+    }
+
+    pub(super) fn end_listen(&mut self) {
+        let Some(running) = self.listen.running.take() else {
+            return;
+        };
+        self.music.stop();
+        self.win.stop();
+        self.win_entry = None;
+        self.listen.finished = running.listen.id;
+        match running.saved_music {
+            Some(entry) if self.playlist.contains(entry) && self.start_music_entry(entry) => {}
+            _ => self.stop_music(),
+        }
+    }
+
+    pub(super) fn follow_listen_level(&mut self) {
+        if let Some(running) = self.listen.running {
+            let target = MUSIC_GAIN * self.mix.gain(running.music_entry);
+            self.music_gain.ramp_to(target, self.gain_ramp_samples);
+        }
+    }
+
+    pub(super) fn advance_listen(&mut self, frames: u32) {
+        let Some(mut running) = self.listen.running else {
+            return;
+        };
+        running.frames_left = running.frames_left.saturating_sub(frames);
+        let spent = running.frames_left == 0;
+        match running.phase {
+            Phase::Lead if spent => self.start_listen_win(&mut running),
+            Phase::Win if self.win.is_finished() => self.end_listen_win(&mut running),
+            Phase::Win if spent => {
+                self.win_gain.ramp_to(0.0, self.gain_ramp_samples);
+                running.phase = Phase::Cut;
+            }
+            Phase::Cut if self.win.is_finished() || self.win_gain.is_settled_zero() => {
+                self.end_listen_win(&mut running);
+            }
+            Phase::Tail if spent => {
+                self.end_listen();
+                return;
+            }
+            _ => {}
+        }
+        self.listen.running = Some(running);
+    }
+
+    fn start_listen_win(&mut self, running: &mut Running) {
+        if let Some(entry) = self.library.shared_entry(running.listen.win) {
+            self.start_win(entry);
+        }
+        if !running.listen.fades {
+            self.music.stop();
+        }
+        running.phase = Phase::Win;
+        running.frames_left = running.listen.win_frames;
+    }
+
+    fn end_listen_win(&mut self, running: &mut Running) {
+        self.win.stop();
+        self.win_entry = None;
+        if !running.listen.fades {
+            self.start_music_entry(running.music_entry);
+        }
+        running.phase = Phase::Tail;
+        running.frames_left = running.listen.tail;
+    }
+
+    fn start_music_entry(&mut self, entry: usize) -> bool {
+        let Some(seq) = self.library.entry_sequence(entry) else {
+            return false;
+        };
+        let was_finished = self.music.is_finished();
+        if self.music.start(seq).is_err() {
+            return false;
+        }
+        self.current_music = Some(entry);
+        self.music_fade = 1.0;
+        let target_gain = MUSIC_GAIN * self.mix.gain(entry);
+        if was_finished {
+            self.music_gain.snap(target_gain);
+        } else {
+            self.music_gain.ramp_to(target_gain, self.gain_ramp_samples);
+        }
+        true
+    }
+
+    #[cfg(test)]
+    pub(super) fn listen_phase(&self) -> Option<Phase> {
+        self.listen.running.map(|running| running.phase)
+    }
+}

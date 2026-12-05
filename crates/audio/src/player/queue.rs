@@ -83,7 +83,7 @@ impl CommandSender {
                 self.backlog.retain(|queued| !same_stop(queued, tag));
                 self.backlog.push_back(cmd);
             }
-            Command::Audition(_) | Command::EndAudition => {
+            Command::Audition(_) | Command::Listen(_) | Command::EndAudition => {
                 self.backlog.retain(|queued| !is_audition(queued));
                 let newest = self.backlog.iter().rposition(is_configure);
                 self.drop_configures(..newest.unwrap_or(0));
@@ -111,7 +111,10 @@ fn is_configure(queued: &Command) -> bool {
 }
 
 fn is_audition(queued: &Command) -> bool {
-    matches!(queued, Command::Audition(_) | Command::EndAudition)
+    matches!(
+        queued,
+        Command::Audition(_) | Command::Listen(_) | Command::EndAudition
+    )
 }
 
 pub(super) fn command_channel(capacity: usize) -> (CommandSender, Receiver<Command>) {

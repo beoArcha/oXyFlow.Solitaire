@@ -23,6 +23,10 @@ impl Engine {
         if !self.mix.is_on(entry) {
             return;
         }
+        self.start_win(entry);
+    }
+
+    pub(super) fn start_win(&mut self, entry: usize) {
         let Some(seq) = self.library.entry_sequence(entry) else {
             return;
         };
@@ -110,6 +114,7 @@ impl Engine {
     }
 
     pub(super) fn silence_all(&mut self) {
+        self.end_listen();
         self.playlist.clear();
         self.stop_music();
         self.win.stop();

@@ -4,6 +4,7 @@
 mod audition;
 mod command;
 mod control;
+mod listen;
 mod playlist;
 mod render;
 
@@ -13,6 +14,8 @@ mod audition_tests;
 mod edge_tests;
 #[cfg(test)]
 mod fade_tests;
+#[cfg(test)]
+mod listen_tests;
 #[cfg(test)]
 mod silence_tests;
 #[cfg(test)]
@@ -26,6 +29,8 @@ use crate::library::{Library, Mix, Tag};
 use audition::AuditionVoice;
 pub use audition::{Audition, Clip, MAX_CLIPS};
 pub use command::Command;
+pub use listen::{Listen, ListenPlan};
+use listen::ListenVoice;
 use playlist::Playlist;
 pub use playlist::PlaylistState;
 use render::{EffectVoice, GainRamp};
@@ -58,6 +63,7 @@ pub struct Engine {
     win_entry: Option<usize>,
     win_gain: GainRamp,
     audition: AuditionVoice,
+    listen: ListenVoice,
     effects: [EffectVoice; EFFECT_VOICES],
     next_steal: usize,
     scratch: [f32; INTERNAL_BLOCK],
@@ -98,6 +104,7 @@ impl Engine {
             win_entry: None,
             win_gain: GainRamp::new(0.0),
             audition: AuditionVoice::new(sample_rate, initial_kit),
+            listen: ListenVoice::default(),
             effects,
             next_steal: 0,
             scratch: [0.0; INTERNAL_BLOCK],
@@ -128,7 +135,11 @@ impl Engine {
             .effects
             .iter()
             .any(|voice| !voice.synth.is_finished() && !voice.gain.is_settled_zero());
-        !music_active && !win_active && !effects_active && !self.audition.is_active()
+        !music_active
+            && !win_active
+            && !effects_active
+            && !self.audition.is_active()
+            && !self.listen_active()
     }
 
     pub fn apply(&mut self, command: Command) {
@@ -138,7 +149,11 @@ impl Engine {
             Command::Play(key) => self.play(key),
             Command::Stop(tag) => self.stop_tag(tag),
             Command::Audition(audition) => self.start_audition(audition),
-            Command::EndAudition => self.audition.end(),
+            Command::Listen(listen) => self.start_listen(listen),
+            Command::EndAudition => {
+                self.audition.end();
+                self.end_listen();
+            }
         }
     }
 
@@ -180,6 +195,10 @@ impl Engine {
         self.prune_disabled_voices();
         self.follow_audition_level();
         self.playlist.rebuild(&self.library, &self.mix, self.scene);
+        if self.listen_active() {
+            self.follow_listen_level();
+            return;
+        }
         let now_allowed = self.playlist.len() > 0;
         if !now_allowed {
             self.stop_music();
@@ -206,6 +225,9 @@ impl Engine {
             return;
         }
         self.playlist.rebuild(&self.library, &self.mix, self.scene);
+        if self.listen_active() {
+            return;
+        }
         if self.playlist.len() == 0 {
             self.stop_music();
         } else if !self.current_music_in_playlist() {

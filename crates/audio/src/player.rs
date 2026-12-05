@@ -32,7 +32,7 @@ use loss::{Loss, LossLog};
 pub use worker::Loader;
 use worker::ReopenWorker;
 
-use crate::engine::{Audition, Command, MAX_CLIPS, PlaylistState};
+use crate::engine::{Audition, Command, Listen, ListenPlan, MAX_CLIPS, PlaylistState};
 use crate::library::Library;
 use crate::settings::Settings;
 
@@ -148,6 +148,25 @@ impl<S: AudioStream + 'static> Player<S> {
                 clips: resolved,
             };
             Some((Command::Audition(audition), true))
+        });
+    }
+
+    /// Plays the listen of `plan` in place of a running audition or listen. An unknown sound leaves
+    /// nothing to play.
+    pub fn listen(&mut self, plan: &ListenPlan<'_>) {
+        self.deliver(|active| {
+            let music = active.library.sound(plan.music)?;
+            let win = active.library.sound(plan.win)?;
+            let listen = Listen {
+                id: active.begin_audition(),
+                music,
+                win,
+                fades: plan.fades,
+                lead: active.library.frames(plan.lead),
+                win_frames: active.library.frames(plan.win_for),
+                tail: active.library.frames(plan.tail),
+            };
+            Some((Command::Listen(listen), true))
         });
     }
 
