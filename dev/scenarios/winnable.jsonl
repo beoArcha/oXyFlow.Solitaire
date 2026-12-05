@@ -1,0 +1,11 @@
+{"cmd":"start","game":"klondike","seed":12345,"include_state":false}
+{"cmd":"snapshot","name":"before","include_text":false,"include_state":false}
+{"cmd":"key","key":"s","include_state":false}
+{"cmd":"key","key":"w","include_state":false}
+{"cmd":"snapshot","name":"answers","include_text":false,"include_state":false}
+{"cmd":"key","key":"s","include_state":false}
+{"cmd":"snapshot","name":"after-a-move","include_text":false,"include_state":false}
+{"cmd":"start","game":"scorpion","seed":12345,"include_state":false}
+{"cmd":"key","key":"w","include_state":false}
+{"cmd":"snapshot","name":"no-solver","include_text":false,"include_state":false}
+{"cmd":"quit"}

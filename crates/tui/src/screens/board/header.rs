@@ -1,22 +1,22 @@
 //! The game information of the board, in the one place the screen shows it: variant, seed, playing
 //! time, moves, the stock counter, in a game without undo the "No undo" badge and, once it has been
-//! restarted, the restart count, every rule option that differs from the default and, for a deal
-//! the solver was asked about, whether it is winnable. A Compact
+//! restarted, the restart count, every rule option that differs from the default and what the
+//! solver answered about the deal and, once asked, about the position. A Compact
 //! screen draws the facts in one header row, a Standard or Wide screen in the `Game` box of the
 //! side panel. The seed is a click target that copies it, so it is underlined in both places.
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use oxysol_core::{GameOptions, Session, StockPasses};
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 
-use super::counters;
+use super::{BoardScreen, counters};
 use crate::clock::format_elapsed;
+use crate::glyphs::Glyphs;
 use crate::i18n::{t, tf};
 use crate::screens::variant_label_key;
-use crate::solver::DealCheck;
 
 /// Index of the seed among the facts, and so the row of it in the `Game` box.
 pub(super) const SEED_ROW: u16 = 1;
@@ -28,6 +28,13 @@ pub(super) struct Facts {
     droppable: Vec<usize>,
     seed_at: usize,
     seed_len: usize,
+}
+
+/// What the solver answered, as the texts of the two facts about winnability.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(super) struct Answers {
+    pub deal: Option<String>,
+    pub here: Option<String>,
 }
 
 /// The header row: where it is drawn, what is drawn and the cells of the seed.
@@ -83,7 +90,7 @@ impl Facts {
         elapsed: Duration,
         undo_allowed: bool,
         restarts: u32,
-        deal: DealCheck,
+        answers: Answers,
     ) -> Self {
         let seed = session.seed().to_string();
         let seed_fact = tf("board.header.seed", &[("seed", &seed)]);
@@ -112,9 +119,9 @@ impl Facts {
             }
         }
         facts.extend(option_facts(session.options()));
-        if let Some(key) = deal.label_key() {
+        for answer in [answers.here, answers.deal].into_iter().flatten() {
             droppable.push(facts.len());
-            facts.push(t(key).into_owned());
+            facts.push(answer);
         }
         Self {
             facts,
@@ -146,8 +153,8 @@ impl Facts {
         self
     }
 
-    /// The facts that fit `width`: the stock counter goes first, the winnable mark next, so that
-    /// the no-undo badge and the restart count stay.
+    /// The facts that fit `width`: the stock counter goes first, the answer for the position and
+    /// the one for the deal next, so that the no-undo badge and the restart count stay.
     fn fitting(&self, width: usize) -> Vec<&String> {
         let mut kept: Vec<usize> = (0..self.facts.len()).collect();
         for dropped in &self.droppable {
@@ -157,6 +164,11 @@ impl Facts {
             kept.retain(|index| index != dropped);
         }
         self.shown(&kept)
+    }
+
+    /// Whether `text` is among the facts the header row of `width` columns shows.
+    pub(super) fn shows(&self, width: usize, text: &str) -> bool {
+        self.fitting(width).iter().any(|fact| fact.as_str() == text)
     }
 
     /// The header row for `area`: the facts that fit, centered, the seed underlined.
@@ -220,5 +232,20 @@ impl Facts {
         let start = u16::try_from(self.seed_at).unwrap_or(0);
         let len = u16::try_from(self.seed_len).unwrap_or(0);
         Rect::new(inner.x + start, inner.y + SEED_ROW, len, 1).intersection(inner)
+    }
+}
+
+impl BoardScreen {
+    /// The facts of the running game at `now`, with the card size note; `None` without a game.
+    pub(super) fn facts(&self, now: Instant, glyphs: &Glyphs) -> Option<Facts> {
+        let session = self.session.as_ref()?;
+        let facts = Facts::new(
+            session,
+            self.elapsed(now),
+            self.undo_allowed,
+            self.restarts,
+            self.answers(glyphs),
+        );
+        Some(facts.with_card_size(self.card_size_note()))
     }
 }

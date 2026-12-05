@@ -7,6 +7,7 @@ use oxysol_core::{PileRef, PileSnapshot, Session, Variant};
 use super::BoardScreen;
 use super::choices::quick;
 use super::cursor::{Cursor, cycle_edge, end_pile};
+use super::moves_reasons::{Reason, pile_len, reason_key, stock_reason};
 use super::status;
 use crate::action::Action;
 use crate::app::Modal;
@@ -29,71 +30,20 @@ pub(super) fn toggle_moves(ctx: &ViewCtx<'_>) -> Effect {
     )
 }
 
-const BOARD_ACTIONS: [Action; 11] = [
+const BOARD_ACTIONS: [Action; 12] = [
     Action::Stock,
     Action::Select,
     Action::QuickMove,
     Action::WasteQuickMove,
     Action::Back,
     Action::Hint,
+    Action::Winnable,
     Action::Undo,
     Action::Redo,
     Action::Finish,
     Action::Restart,
     Action::NewGame,
 ];
-
-const fn reason_key(name: Reason) -> &'static str {
-    match name {
-        Reason::Won => "board.moves.reason.won",
-        Reason::Carrying => "board.moves.reason.carrying",
-        Reason::NoStock => "board.moves.reason.no_stock",
-        Reason::NoPasses => "board.moves.reason.no_passes",
-        Reason::NoDeals => "board.moves.reason.no_deals",
-        Reason::Blocked => "board.moves.reason.blocked",
-        Reason::NothingHere => "board.moves.reason.nothing_here",
-        Reason::NoQuick => "board.moves.reason.no_quick",
-        Reason::NotCarrying => "board.moves.reason.not_carrying",
-        Reason::NoHint => "board.moves.reason.no_hint",
-        Reason::NoUndo => "board.moves.reason.no_undo",
-        Reason::NoRedo => "board.moves.reason.no_redo",
-        Reason::UndoOff => "board.moves.reason.undo_off",
-        Reason::QuickOff => "board.moves.reason.quick_off",
-        Reason::NoWasteCard => "board.moves.reason.no_waste_card",
-        Reason::TargetRejects => "board.moves.reason.target_rejects",
-        Reason::NoFinish => "board.moves.reason.no_finish",
-    }
-}
-
-#[derive(Debug, Clone, Copy)]
-enum Reason {
-    Won,
-    Carrying,
-    NoStock,
-    NoPasses,
-    NoDeals,
-    Blocked,
-    NothingHere,
-    NoQuick,
-    NotCarrying,
-    NoHint,
-    NoUndo,
-    NoRedo,
-    UndoOff,
-    QuickOff,
-    NoWasteCard,
-    TargetRejects,
-    NoFinish,
-}
-
-fn pile_len(session: &Session, pile: PileRef) -> usize {
-    session
-        .game()
-        .piles()
-        .iter()
-        .find(|snapshot| snapshot.pile == pile)
-        .map_or(0, |snapshot| snapshot.cards.len())
-}
 
 fn needs_missing_pile(action: Action, piles: &[PileSnapshot]) -> bool {
     let needed = match action {
@@ -167,6 +117,7 @@ impl BoardScreen {
             },
             Action::Back => "board.moves.label.put_back",
             Action::Hint => "board.moves.label.hint",
+            Action::Winnable => "board.moves.label.winnable",
             Action::Undo => "board.moves.label.undo",
             Action::Redo => "board.moves.label.redo",
             Action::Finish => "board.moves.label.finish",
@@ -218,6 +169,7 @@ impl BoardScreen {
             Action::Back => Reason::NotCarrying,
             Action::Hint if carrying => Reason::Carrying,
             Action::Hint => Reason::NoHint,
+            Action::Winnable => Reason::NoCheck,
             Action::Undo | Action::Redo if !self.undo_allowed => Reason::UndoOff,
             Action::Undo | Action::Redo if carrying => Reason::Carrying,
             Action::Undo => Reason::NoUndo,
@@ -328,19 +280,5 @@ impl BoardScreen {
             .moves
             .map(crate::widgets::moves::title_row)
             .is_some_and(|row| crate::mouse::contains(row, cell))
-    }
-}
-
-fn stock_reason(session: &Session) -> Reason {
-    let Some(stock) = session.game().stock_status() else {
-        return Reason::Blocked;
-    };
-    if stock.deals_left == Some(0) {
-        return Reason::NoDeals;
-    }
-    match (pile_len(session, PileRef::Stock), stock.recycles_left) {
-        (0, Some(0)) => Reason::NoPasses,
-        (0, _) => Reason::NoStock,
-        _ => Reason::Blocked,
     }
 }

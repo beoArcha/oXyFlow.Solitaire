@@ -83,7 +83,7 @@ const fn bind(action: Action, group: HelpGroup, keys: &'static [KeySpec]) -> Bin
 }
 
 /// Every key binding of the application. Order is the order of the help overlay.
-pub const KEY_TABLE: [Binding; 34] = [
+pub const KEY_TABLE: [Binding; 35] = [
     bind(
         Action::Up,
         HelpGroup::Navigation,
@@ -147,6 +147,7 @@ pub const KEY_TABLE: [Binding; 34] = [
         &[KeySpec::ch('r'), KeySpec::ctrl('y')],
     ),
     bind(Action::Hint, HelpGroup::Board, &[KeySpec::ch('h')]),
+    bind(Action::Winnable, HelpGroup::Board, &[KeySpec::ch('w')]),
     bind(Action::Finish, HelpGroup::Board, &[KeySpec::ch('f')]),
     bind(Action::Guide, HelpGroup::Board, &[KeySpec::ch('g')]),
     bind(Action::Moves, HelpGroup::Board, &[KeySpec::ch('v')]),

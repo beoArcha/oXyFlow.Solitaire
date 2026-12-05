@@ -46,7 +46,8 @@ pub(crate) const FOOTER: [KeyHint; 5] = [
     (Action::Undo, "help.action.undo"),
 ];
 
-/// The key of the winnable-deals toggle. It is not in the key table, so the screen reads it itself.
+/// The key of the winnable-deals toggle. The key table binds `w` to the check of the board, so
+/// this screen reads the key itself.
 pub(crate) const WINNABLE_KEY: char = 'w';
 
 /// The focus ring of the screen: the variants list, the undo toggle, the winnable-deals toggle.

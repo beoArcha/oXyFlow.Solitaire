@@ -102,6 +102,7 @@ fn entries(
     }
     rows.extend([
         entry(&[Action::Hint], "board.guide.hint"),
+        entry(&[Action::Winnable], "board.guide.winnable"),
         entry(&[Action::CopySeed], "board.guide.copy_seed"),
         entry(&[Action::Rules], "board.guide.rules"),
         entry(&[Action::Help], "board.guide.help"),
@@ -189,6 +190,15 @@ fn row(
 pub(super) fn goal(variant: Variant, width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
     let plain = ctx.theme.style(Token::Text, Token::Surface);
     wrap(&t(goal_key(variant)), width)
+        .into_iter()
+        .map(|text| Line::styled(text, plain))
+        .collect()
+}
+
+/// The lines of the section that says what "winnable" means, for the guide window.
+pub(super) fn winnable_note(width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
+    let plain = ctx.theme.style(Token::Text, Token::Surface);
+    wrap(&t("board.guide.winnable_note"), width)
         .into_iter()
         .map(|text| Line::styled(text, plain))
         .collect()

@@ -77,7 +77,7 @@ pub(super) enum Tone {
     Error,
 }
 
-const REFUSALS: [&str; 12] = [
+const REFUSALS: [&str; 17] = [
     NO_TARGETS,
     NOTHING_TO_UNDO,
     NOTHING_TO_REDO,
@@ -90,6 +90,11 @@ const REFUSALS: [&str; 12] = [
     WASTE_TARGET_REJECTS,
     ZOOM_LARGEST,
     ZOOM_SMALLEST,
+    super::winnable::NO_CHECK,
+    "board.status.winnable_deal_no",
+    "board.status.winnable_deal_unknown",
+    "board.status.winnable_here_no",
+    "board.status.winnable_here_unknown",
 ];
 
 /// The tone of the event with the localization key `key`.

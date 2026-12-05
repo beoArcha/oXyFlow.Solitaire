@@ -225,6 +225,7 @@ fn the_do_row_drops_its_hints_in_a_fixed_order() {
         .collect::<Vec<_>>()
         .join("/");
     let expected = vec![
+        hint_text(Action::Winnable, "board.action.winnable"),
         hint_text(Action::Rules, "board.action.rules"),
         t("board.action.move").into_owned(),
         hint_text(Action::Help, "board.action.help"),

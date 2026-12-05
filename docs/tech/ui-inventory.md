@@ -323,7 +323,7 @@ The sets are the constants `UNICODE` and `ASCII` in `glyphs.rs`. `every_unicode_
 | `edge` | │ | `\|` | separator between the Settings tabs |
 | `scroll_track`, `scroll_thumb` | ░, █ | `:`, `#` | scroll bars |
 | `entry_on`, `entry_off` | •, × | `o`, `x` | moves that can, or cannot, be made |
-| `proof_winnable`, `proof_unwinnable`, `proof_unknown`, `proof_unchecked` | ✓, ✗, `?`, · | `+`, `x`, `?`, `.` | result of the solver in the statistics |
+| `proof_winnable`, `proof_unwinnable`, `proof_unknown`, `proof_unchecked` | ✓, ✗, `?`, · | `+`, `x`, `?`, `.` | result of the solver in the statistics and in the facts `This deal` and `From here` of the board (O-115) |
 | `star` | ★ | `*` | popular game |
 | `favourite`, `not_favourite` | ♥, · | `!`, `.` | favourite game |
 | `border` | plain line | not used | frame of the low-vision banner |
