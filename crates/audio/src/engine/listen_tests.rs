@@ -67,22 +67,25 @@ fn run_until(engine: &mut Engine, wanted: Phase) {
 }
 
 #[test]
-fn a_listen_plays_lead_win_cut_and_tail_in_this_order_and_then_ends() {
+fn a_listen_plays_lead_win_cut_and_tail_in_this_order_with_fades_on_and_off() {
     let lib = library();
-    let mut engine = in_game_engine(&lib, &Settings::default());
-    engine.apply(listen(&lib, 1, true));
+    for fades in [true, false] {
+        let mut engine = in_game_engine(&lib, &Settings::default());
+        engine.apply(listen(&lib, 1, fades));
 
-    assert_eq!(
-        phases_until_over(&mut engine),
-        [
-            Some(Phase::Lead),
-            Some(Phase::Win),
-            Some(Phase::Cut),
-            Some(Phase::Tail),
-            None,
-        ]
-    );
-    assert_eq!(engine.finished_audition(), 1);
+        assert_eq!(
+            phases_until_over(&mut engine),
+            [
+                Some(Phase::Lead),
+                Some(Phase::Win),
+                Some(Phase::Cut),
+                Some(Phase::Tail),
+                None,
+            ],
+            "fades {fades}"
+        );
+        assert_eq!(engine.finished_audition(), 1);
+    }
 }
 
 #[test]

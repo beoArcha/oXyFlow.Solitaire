@@ -5,7 +5,7 @@ use oxysol_audio::{Audition, MAX_CLIPS};
 use oxysol_tui::audio::SoundSample;
 use oxysol_tui::settings::{CelebrationChoice, CelebrationFamilies};
 
-use super::sample::clips;
+use super::sample::{Playback, clips, playback};
 use super::step::load_library;
 use super::*;
 
@@ -133,4 +133,30 @@ fn a_music_sample_is_a_piece_of_an_allowed_genre_for_at_most_ten_seconds() {
         panic!("one piece expected");
     };
     assert_eq!(longest, LONGEST_MUSIC);
+}
+
+#[test]
+fn a_fade_on_win_sample_is_a_listen_of_an_allowed_piece_and_a_win_piece_with_the_setting() {
+    let lib = library();
+    let families = CelebrationChoice::Trumpets.to_families();
+    for fades in [true, false] {
+        let sample = SoundSample::FadeOnWin {
+            genres: only(MusicGenre::Jazz),
+            families,
+            fades,
+        };
+        for turn in 0..TURNS {
+            let Playback::Listen(plan) = playback(sample, &lib, turn) else {
+                panic!("a listen expected for {sample:?}");
+            };
+            assert!(lib.music_with_tag(MusicGenre::Jazz.id()).contains(&plan.music));
+            let win = CelebrationId::from_id(plan.win).expect("a win piece");
+            assert!(families.contains(win.family()));
+            assert_eq!(plan.fades, fades);
+            assert_eq!(plan.lead, Duration::from_secs(3));
+            assert_eq!(plan.win_for, Duration::from_secs(4));
+            assert_eq!(plan.tail, Duration::from_secs(2));
+            assert!(lib.sound(plan.music).is_some() && lib.sound(plan.win).is_some());
+        }
+    }
 }

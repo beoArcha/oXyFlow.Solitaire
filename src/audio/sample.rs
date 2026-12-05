@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use oxysol_audio::Library;
+use oxysol_audio::{Library, ListenPlan};
 use oxysol_tui::audio::{MusicGenre, MusicGenres, SoundSample};
 use oxysol_tui::settings::CelebrationFamilies;
 use oxysol_tui::{CelebrationId, SoundCue};
@@ -15,8 +15,50 @@ const WIN_PHRASE: (CelebrationId, Duration) =
     (CelebrationId::Trumpets1, Duration::from_millis(3_800));
 const LONGEST_WIN: Duration = Duration::from_secs(5);
 const LONGEST_MUSIC: Duration = Duration::from_secs(10);
+/// The music a listen of the fade on a win plays before the win starts.
+const LISTEN_LEAD: Duration = Duration::from_secs(3);
+/// The part of the win piece a listen plays; the rest is cut.
+const LISTEN_WIN: Duration = Duration::from_secs(4);
+/// The music a listen plays after the win, before it ends.
+const LISTEN_TAIL: Duration = Duration::from_secs(2);
 /// No effect is as long as this, so effects are never cut.
 const LONGEST_EFFECT: Duration = Duration::from_secs(2);
+
+/// What a sample plays: clips in order, or a listen of the fade on a win.
+pub(super) enum Playback<'a> {
+    Clips(Vec<(&'a str, Duration)>),
+    Listen(ListenPlan<'a>),
+}
+
+/// What `sample` plays. `turn` is the number of the sample.
+pub(super) fn playback(sample: SoundSample, library: &Library, turn: u64) -> Playback<'_> {
+    match sample {
+        SoundSample::FadeOnWin {
+            genres,
+            families,
+            fades,
+        } => listen_plan(genres, families, fades, library, turn)
+            .map_or_else(|| Playback::Clips(Vec::new()), Playback::Listen),
+        other => Playback::Clips(clips(other, library, turn)),
+    }
+}
+
+fn listen_plan(
+    genres: MusicGenres,
+    families: CelebrationFamilies,
+    fades: bool,
+    library: &Library,
+    turn: u64,
+) -> Option<ListenPlan<'_>> {
+    Some(ListenPlan {
+        music: pick(&music_pieces(genres, library), turn)?,
+        win: pick(&win_pieces(families), turn)?,
+        fades,
+        lead: LISTEN_LEAD,
+        win_for: LISTEN_WIN,
+        tail: LISTEN_TAIL,
+    })
+}
 
 /// The sounds of `sample` in order, with the longest time each may take. `turn` is the number of the
 /// sample.
@@ -30,7 +72,14 @@ pub(super) fn clips(sample: SoundSample, library: &Library, turn: u64) -> Vec<(&
         SoundSample::Menu => vec![effect(SoundCue::MenuSelect)],
         SoundSample::Win(families) => one_of(&win_pieces(families), LONGEST_WIN, turn),
         SoundSample::Music(genres) => one_of(&music_pieces(genres, library), LONGEST_MUSIC, turn),
+        SoundSample::FadeOnWin { .. } => Vec::new(),
     }
+}
+
+fn pick<'a>(pieces: &[&'a str], turn: u64) -> Option<&'a str> {
+    let count = u64::try_from(pieces.len()).unwrap_or(u64::MAX).max(1);
+    let index = usize::try_from(turn % count).ok()?;
+    pieces.get(index).copied()
 }
 
 const fn effect(cue: SoundCue) -> (&'static str, Duration) {
