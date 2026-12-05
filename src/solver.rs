@@ -15,6 +15,11 @@ use thiserror::Error;
 
 use crate::priority::{Native, SystemPriority, lower_solver_thread};
 
+/// The name of the thread of the deals lane.
+const DEALS_THREAD: &str = "oxysol-solver";
+/// The name of the thread of the position lane.
+const POSITION_THREAD: &str = "oxysol-solver-position";
+
 /// A worker thread could not be started.
 #[derive(Debug, Error)]
 #[error("the solver thread could not be started")]
@@ -129,8 +134,8 @@ impl ThreadSolver {
     /// Starts the worker threads; each lowers its own priority through `native` before it works.
     pub fn spawn_with(native: Arc<dyn Native>) -> Result<Self, SolverError> {
         Ok(Self {
-            deals: Worker::spawn("oxysol-solver", Arc::clone(&native))?,
-            position: Worker::spawn("oxysol-solver-position", native)?,
+            deals: Worker::spawn(DEALS_THREAD, Arc::clone(&native))?,
+            position: Worker::spawn(POSITION_THREAD, native)?,
         })
     }
 

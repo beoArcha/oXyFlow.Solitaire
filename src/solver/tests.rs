@@ -1,3 +1,4 @@
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use oxysol_core::{
@@ -5,8 +6,8 @@ use oxysol_core::{
 };
 
 use super::*;
-use crate::priority::Flavour;
 use crate::priority::fake::{Answer as FakeAnswer, FakeNative};
+use crate::priority::{Flavour, PriorityError};
 
 const WAIT: Duration = Duration::from_secs(120);
 const BATCH: u64 = 30;
@@ -35,6 +36,42 @@ fn near_the_win(id: u64) -> Query {
         played,
         ..query(id, variant, 0)
     }
+}
+
+/// Holds the thread of the deals lane at its start until the sender of `release` is dropped, so
+/// that no deal can be answered before then.
+struct HeldDeals {
+    release: Mutex<Receiver<()>>,
+}
+
+impl Native for HeldDeals {
+    fn flavour(&self) -> Flavour {
+        Flavour::Unix
+    }
+
+    fn set_process(&self, _value: i32) -> Result<(), PriorityError> {
+        Ok(())
+    }
+
+    fn lower_current_thread(&self) -> Result<(), PriorityError> {
+        if thread::current().name() == Some(DEALS_THREAD)
+            && let Ok(release) = self.release.lock()
+        {
+            while release.recv().is_ok() {}
+        }
+        Ok(())
+    }
+}
+
+fn with_deals_held() -> (Sender<()>, ThreadSolver) {
+    let (gate, release) = channel();
+    let native = Arc::new(HeldDeals {
+        release: Mutex::new(release),
+    });
+    let Ok(solver) = ThreadSolver::spawn_with(native) else {
+        panic!("the solver thread must start");
+    };
+    (gate, solver)
 }
 
 fn busy_with_deals(solver: &mut ThreadSolver) {
@@ -87,26 +124,26 @@ fn cancelling_drops_queued_jobs_and_keeps_the_worker_usable() {
 
 #[test]
 fn a_position_query_does_not_wait_behind_a_batch_of_deals() {
-    let Ok(mut solver) = ThreadSolver::spawn() else {
-        panic!("the solver thread must start");
-    };
+    let position = near_the_win(1000);
+    let (gate, mut solver) = with_deals_held();
     busy_with_deals(&mut solver);
-    solver.submit(near_the_win(1000));
+    solver.submit(position);
     let answers = collect(&mut solver, 1);
     solver.cancel(Lane::Deals);
+    drop(gate);
     let ids: Vec<u64> = answers.iter().map(|answer| answer.id).collect();
-    assert_eq!(ids, vec![1000], "the batch answered first: {answers:?}");
+    assert_eq!(ids, vec![1000]);
     assert_eq!(answers[0].proof, Proof::Winnable);
 }
 
 #[test]
 fn cancelling_the_deals_leaves_a_position_query_alone() {
-    let Ok(mut solver) = ThreadSolver::spawn() else {
-        panic!("the solver thread must start");
-    };
+    let position = near_the_win(1000);
+    let (gate, mut solver) = with_deals_held();
     busy_with_deals(&mut solver);
-    solver.submit(near_the_win(1000));
+    solver.submit(position);
     solver.cancel(Lane::Deals);
+    drop(gate);
     let answers = collect(&mut solver, 1);
     assert_eq!(answers.first().map(|answer| answer.id), Some(1000));
 }
