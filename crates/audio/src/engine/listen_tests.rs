@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use super::listen::Phase;
 use super::*;
+use crate::settings::Settings;
 use crate::test_support::{TestBundle, load_bundle, settings_with};
 
 const LEAD: u32 = 8_192;
@@ -11,7 +12,7 @@ const BLOCKS_LIMIT: usize = 2_000;
 /// A stopped synthesizer sounds for 2 ms, which is less than four blocks.
 const CUT_TAIL_BLOCKS: usize = 4;
 /// The block whose start ends the lead of a listen; the win starts there.
-const WIN_BLOCK: usize = LEAD as usize / INTERNAL_BLOCK - 1;
+const WIN_BLOCK: usize = LEAD as usize / INTERNAL_BLOCK;
 /// The blocks in which the win plays as a real win does, before the listen cuts it.
 const WIN_BLOCKS: usize = WIN_FRAMES as usize / INTERNAL_BLOCK;
 
@@ -234,4 +235,208 @@ fn changing_the_settings_during_a_listen_keeps_its_music() {
     engine.apply(Command::Configure(lib.mix(&music_off)));
     assert!(engine.listen_active());
     assert_eq!(engine.current_music(), Some("calm_1"));
+}
+
+fn peak(samples: &[f32]) -> f32 {
+    samples.iter().fold(0.0, |acc, s| acc.max(s.abs()))
+}
+
+fn render(engine: &mut Engine, blocks: usize) -> Vec<f32> {
+    (0..blocks).flat_map(|_| block(engine)).collect()
+}
+
+fn fades(on: bool) -> Settings {
+    settings_with("default", 100, on, &[])
+}
+
+#[test]
+fn each_timed_phase_lasts_its_configured_blocks() {
+    let lib = library();
+    let mut engine = engine_with(&lib, true);
+    engine.apply(listen(&lib, 1));
+
+    let (mut lead, mut win, mut tail) = (0, 0, 0);
+    for _ in 0..BLOCKS_LIMIT {
+        if !engine.listen_active() {
+            break;
+        }
+        block(&mut engine);
+        match engine.listen_phase() {
+            Some(Phase::Lead) => lead += 1,
+            Some(Phase::Win) => win += 1,
+            Some(Phase::Tail) => tail += 1,
+            _ => {}
+        }
+    }
+    assert_eq!(lead, LEAD as usize / INTERNAL_BLOCK);
+    assert_eq!(win, WIN_BLOCKS);
+    assert_eq!(tail, TAIL as usize / INTERNAL_BLOCK);
+}
+
+#[test]
+fn stopping_in_the_win_or_the_cut_restores_the_game_music_at_full_level() {
+    let lib = library();
+    for stop_in in [Phase::Win, Phase::Cut] {
+        let mut engine = engine_with(&lib, true);
+        engine.apply(listen(&lib, 1));
+        run_until(&mut engine, stop_in);
+        engine.apply(Command::EndAudition);
+
+        let after = render(&mut engine, 100);
+        assert!(!engine.listen_active(), "{stop_in:?}");
+        assert_eq!(engine.music_fade, 1.0, "{stop_in:?}");
+        assert!(!engine.is_win_playing(), "{stop_in:?}");
+        assert!(peak(&after[after.len() - 2048..]) > 1e-3, "{stop_in:?}");
+    }
+}
+
+#[test]
+fn a_natural_end_leaves_the_game_music_at_full_level_and_playing() {
+    let lib = library();
+    let mut engine = engine_with(&lib, true);
+    engine.apply(listen(&lib, 1));
+    phases_until_over(&mut engine);
+
+    let after = render(&mut engine, 100);
+    assert_eq!(engine.music_fade, 1.0);
+    assert!(!engine.is_win_playing());
+    assert!(peak(&after[after.len() - 2048..]) > 1e-3);
+}
+
+#[test]
+fn a_configure_during_the_win_with_the_win_channel_off_does_not_cut_the_win() {
+    let lib = library();
+    let mut engine = engine_with(&lib, true);
+    engine.apply(listen(&lib, 1));
+    run_until(&mut engine, Phase::Win);
+
+    let win_off = settings_with("default", 100, true, &[("win", false, 100)]);
+    engine.apply(Command::Configure(lib.mix(&win_off)));
+    block(&mut engine);
+    assert!(engine.is_win_playing());
+    assert_eq!(engine.listen_phase(), Some(Phase::Win));
+    assert_eq!(
+        phases_until_over(&mut engine),
+        [Some(Phase::Win), Some(Phase::Cut), Some(Phase::Tail), None]
+    );
+}
+
+#[test]
+fn a_configure_during_the_cut_does_not_lift_the_fade_out_of_the_win() {
+    let lib = library();
+    let mut engine = engine_with(&lib, true);
+    engine.apply(listen(&lib, 1));
+    run_until(&mut engine, Phase::Cut);
+
+    engine.apply(Command::Configure(lib.mix(&fades(true))));
+    assert_eq!(engine.win_gain.target(), 0.0);
+    for _ in 0..20 {
+        block(&mut engine);
+    }
+    assert_eq!(engine.listen_phase(), Some(Phase::Tail));
+}
+
+#[test]
+fn toggling_fades_during_the_win_follows_the_setting_without_cutting_the_music() {
+    let lib = library();
+    let mut engine = engine_with(&lib, true);
+    engine.apply(listen(&lib, 1));
+    run_until(&mut engine, Phase::Win);
+    render(&mut engine, 8);
+
+    engine.apply(Command::Configure(lib.mix(&fades(false))));
+    let mut phases = vec![engine.listen_phase()];
+    while engine.listen_active() {
+        block(&mut engine);
+        if matches!(engine.listen_phase(), Some(Phase::Win | Phase::Cut)) {
+            assert!(!engine.music.is_finished());
+        }
+        if phases.last() != Some(&engine.listen_phase()) {
+            phases.push(engine.listen_phase());
+        }
+    }
+    assert_eq!(
+        phases,
+        [Some(Phase::Win), Some(Phase::Cut), Some(Phase::Tail), None]
+    );
+}
+
+#[test]
+fn a_listen_that_ends_restores_the_playlist_when_the_game_piece_left_it() {
+    let lib = library();
+    let only_jazz = settings_with(
+        "default",
+        100,
+        true,
+        &[
+            ("calm", false, 100),
+            ("pop", false, 100),
+            ("electro", false, 100),
+        ],
+    );
+    let mut engine = Engine::new(Arc::clone(&lib), 9);
+    engine.apply(Command::Configure(lib.mix(&only_jazz)));
+    engine.apply(Command::Scene(lib.tag("in-game")));
+    assert_eq!(engine.current_music(), Some("jazz_1"));
+
+    engine.apply(listen(&lib, 1));
+    let only_calm = settings_with(
+        "default",
+        100,
+        true,
+        &[
+            ("jazz", false, 100),
+            ("pop", false, 100),
+            ("electro", false, 100),
+        ],
+    );
+    engine.apply(Command::Configure(lib.mix(&only_calm)));
+    engine.apply(Command::EndAudition);
+
+    assert_eq!(engine.current_music(), Some("calm_1"));
+    let after = render(&mut engine, 100);
+    assert!(peak(&after[after.len() - 2048..]) > 1e-3);
+}
+
+#[test]
+fn a_win_played_by_the_game_ends_a_listen() {
+    let lib = library();
+    let mut engine = engine_with(&lib, true);
+    engine.apply(listen(&lib, 1));
+    block(&mut engine);
+
+    engine.apply(Command::Play(lib.sound("trumpets_1").unwrap()));
+    assert!(!engine.listen_active());
+    assert!(engine.is_win_playing());
+}
+
+#[test]
+fn stopping_the_music_or_the_win_by_tag_ends_a_listen_and_other_tags_do_not() {
+    let lib = library();
+    let mut engine = engine_with(&lib, true);
+    engine.apply(listen(&lib, 1));
+    block(&mut engine);
+    engine.apply(Command::Stop(lib.tag("board").unwrap()));
+    assert!(engine.listen_active());
+    engine.apply(Command::Stop(lib.tag("music").unwrap()));
+    assert!(!engine.listen_active());
+
+    engine.apply(listen(&lib, 2));
+    run_until(&mut engine, Phase::Win);
+    engine.apply(Command::Stop(lib.tag("win").unwrap()));
+    assert!(!engine.listen_active());
+}
+
+#[test]
+fn a_real_win_still_sounding_when_a_listen_starts_is_stopped() {
+    let lib = library();
+    let mut engine = engine_with(&lib, true);
+    engine.apply(Command::Play(lib.sound("trumpets_1").unwrap()));
+    render(&mut engine, 2);
+    assert!(engine.is_win_playing());
+
+    engine.apply(listen(&lib, 1));
+    render(&mut engine, 4);
+    assert!(engine.listen_active());
+    assert!(!engine.is_win_playing());
 }

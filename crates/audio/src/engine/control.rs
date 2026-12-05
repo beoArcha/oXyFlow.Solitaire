@@ -11,7 +11,10 @@ impl Engine {
         };
         match kind {
             SoundKind::Music => {}
-            SoundKind::Win => self.play_win(key),
+            SoundKind::Win => {
+                self.end_listen();
+                self.play_win(key);
+            }
             SoundKind::Effect => self.play_effect(key, style_idx),
         }
     }
@@ -55,6 +58,9 @@ impl Engine {
     }
 
     pub(super) fn stop_tag(&mut self, tag: Tag) {
+        if self.listen_uses_tag(tag) {
+            self.end_listen();
+        }
         for voice in &mut self.effects {
             if voice
                 .entry
@@ -102,14 +108,26 @@ impl Engine {
                 voice.stop();
             }
         }
-        if let Some(entry) = self.win_entry {
-            if self.mix.is_on(entry) {
+        self.prune_win();
+    }
+
+    /// The win of a running listen follows the level while it plays and nothing else touches it, so
+    /// a switch cannot cut it or lift its fade-out.
+    fn prune_win(&mut self) {
+        let Some(entry) = self.win_entry else {
+            return;
+        };
+        if self.listen_active() {
+            if self.listen_in_win() {
                 self.win_gain
                     .ramp_to(self.mix.gain(entry), self.gain_ramp_samples);
-            } else {
-                self.win.stop();
-                self.win_entry = None;
             }
+        } else if self.mix.is_on(entry) {
+            self.win_gain
+                .ramp_to(self.mix.gain(entry), self.gain_ramp_samples);
+        } else {
+            self.win.stop();
+            self.win_entry = None;
         }
     }
 

@@ -16,6 +16,8 @@ mod fake_device;
 #[cfg(test)]
 mod lifecycle_tests;
 #[cfg(test)]
+mod listen_tests;
+#[cfg(test)]
 mod log_capture;
 #[cfg(test)]
 mod queue_tests;

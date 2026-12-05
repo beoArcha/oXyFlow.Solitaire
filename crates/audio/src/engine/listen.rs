@@ -6,7 +6,7 @@
 use std::time::Duration;
 
 use super::{Engine, MUSIC_GAIN};
-use crate::library::SoundKey;
+use crate::library::{SoundKey, Tag};
 
 /// A listen named by its sounds and durations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,9 +64,28 @@ impl Engine {
         self.listen.running.is_some()
     }
 
+    pub(super) fn listen_in_win(&self) -> bool {
+        self.listen
+            .running
+            .is_some_and(|running| running.phase == Phase::Win)
+    }
+
+    /// Whether `tag` names the music or the win of the running listen.
+    pub(super) fn listen_uses_tag(&self, tag: Tag) -> bool {
+        self.listen.running.is_some_and(|running| {
+            self.library.entry_has_tag(running.music_entry, tag)
+                || self
+                    .library
+                    .shared_entry(running.listen.win)
+                    .is_some_and(|entry| self.library.entry_has_tag(entry, tag))
+        })
+    }
+
     pub(super) fn start_listen(&mut self, listen: Listen) {
         self.end_listen();
         self.audition.end();
+        self.win.stop();
+        self.win_entry = None;
         let saved_music = self.current_music;
         let Some(music_entry) = self.library.shared_entry(listen.music) else {
             self.listen.finished = listen.id;
@@ -93,8 +112,10 @@ impl Engine {
         self.win.stop();
         self.win_entry = None;
         self.listen.finished = running.listen.id;
+        self.music_fade = 1.0;
         match running.saved_music {
             Some(entry) if self.playlist.contains(entry) && self.start_music_entry(entry) => {}
+            _ if self.playlist.len() > 0 => self.start_next_music(),
             _ => self.stop_music(),
         }
     }
@@ -106,11 +127,12 @@ impl Engine {
         }
     }
 
-    pub(super) fn advance_listen(&mut self, frames: u32) {
+    /// Moves the listen to its next phase at the start of a block, once the frames of the current one
+    /// have been rendered.
+    pub(super) fn advance_listen(&mut self) {
         let Some(mut running) = self.listen.running else {
             return;
         };
-        running.frames_left = running.frames_left.saturating_sub(frames);
         let spent = running.frames_left == 0;
         match running.phase {
             Phase::Lead if spent => self.start_listen_win(&mut running),
@@ -129,6 +151,13 @@ impl Engine {
             _ => {}
         }
         self.listen.running = Some(running);
+    }
+
+    /// Counts the frames rendered in the current phase of the listen.
+    pub(super) fn count_listen(&mut self, frames: u32) {
+        if let Some(running) = self.listen.running.as_mut() {
+            running.frames_left = running.frames_left.saturating_sub(frames);
+        }
     }
 
     fn start_listen_win(&mut self, running: &mut Running) {
