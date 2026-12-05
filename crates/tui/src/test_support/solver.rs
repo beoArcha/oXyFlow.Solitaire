@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, VecDeque};
 use std::rc::Rc;
 
-use crate::solver::{Answer, Proof, Query, Solver};
+use crate::solver::{Answer, Lane, Proof, Query, Solver};
 
 /// What the stub solver is told to do and what it was asked.
 #[derive(Debug, Default)]
@@ -20,6 +20,10 @@ pub struct StubState {
     pub held: bool,
     released: usize,
     pub cancels: u32,
+    /// The lanes cancelled so far, in order.
+    pub cancelled: Vec<Lane>,
+    /// The verdict for every query of a position in play; without it they are unknown.
+    pub position_proof: Option<Proof>,
 }
 
 impl StubState {
@@ -32,7 +36,10 @@ impl StubState {
         self.pending.len()
     }
 
-    fn verdict(&self, query: Query) -> Proof {
+    fn verdict(&self, query: &Query) -> Proof {
+        if query.lane() == Lane::Position {
+            return self.position_proof.unwrap_or(Proof::Unknown);
+        }
         if let Some(proof) = self.verdicts.get(&query.seed) {
             return *proof;
         }
@@ -55,14 +62,15 @@ pub struct StubSolver(pub Rc<RefCell<StubState>>);
 impl Solver for StubSolver {
     fn submit(&mut self, query: Query) {
         let mut state = self.0.borrow_mut();
-        state.submitted.push(query);
+        state.submitted.push(query.clone());
         state.pending.push_back(query);
     }
 
-    fn cancel(&mut self) {
+    fn cancel(&mut self, lane: Lane) {
         let mut state = self.0.borrow_mut();
-        state.pending.clear();
+        state.pending.retain(|query| query.lane() != lane);
         state.cancels += 1;
+        state.cancelled.push(lane);
     }
 
     fn poll(&mut self) -> Vec<Answer> {
@@ -79,7 +87,7 @@ impl Solver for StubSolver {
             .into_iter()
             .map(|query| Answer {
                 id: query.id,
-                proof: state.verdict(query),
+                proof: state.verdict(&query),
             })
             .collect()
     }

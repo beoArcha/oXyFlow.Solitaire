@@ -3,9 +3,9 @@
 //! tests a stub) and the application collects the [`Answer`]s on every input and tick.
 
 use oxysol_core::solver::has_model;
-use oxysol_core::{GameOptions, PyramidRules, Variant, YukonRules};
-#[cfg(feature = "dev")]
-use oxysol_core::{SolveBudget, Verdict, solve};
+use oxysol_core::{
+    GameOptions, Move, PyramidRules, SolveBudget, Variant, Verdict, YukonRules, solve_from,
+};
 use serde::{Deserialize, Serialize};
 
 /// What is known about one deal.
@@ -15,6 +15,16 @@ pub enum Proof {
     Winnable,
     Unwinnable,
     Unknown,
+}
+
+impl From<&Verdict> for Proof {
+    fn from(verdict: &Verdict) -> Self {
+        match verdict {
+            Verdict::Winnable { .. } => Proof::Winnable,
+            Verdict::Unwinnable => Proof::Unwinnable,
+            Verdict::Unknown => Proof::Unknown,
+        }
+    }
 }
 
 /// What the board knows about the running deal, for the header.
@@ -41,12 +51,58 @@ impl DealCheck {
     }
 }
 
-/// One deal to check. `id` is chosen by the application and comes back in the [`Answer`].
+/// The queue a query waits in. A solver works at most one search per lane at the same time, so
+/// the two lanes together never run more than two.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Lane {
+    /// Whole deals: the search for a winnable deal, the check of a chosen deal, the statistics.
+    Deals,
+    /// A position in play, which never waits behind the deals.
+    Position,
+}
+
+/// One deal, or one position of a deal, to check. `id` is chosen by the application and comes
+/// back in the [`Answer`]. `played` are the moves from the deal to the position, none for the
+/// deal itself.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Query {
     pub id: u64,
     pub variant: Variant,
     pub seed: u64,
+    pub played: Vec<Move>,
+}
+
+impl Query {
+    /// The query for the deal of `variant` and `seed`.
+    pub const fn deal(id: u64, variant: Variant, seed: u64) -> Self {
+        Self {
+            id,
+            variant,
+            seed,
+            played: Vec::new(),
+        }
+    }
+
+    /// The lane the query belongs to: a position in play has its own.
+    pub fn lane(&self) -> Lane {
+        if self.played.is_empty() {
+            Lane::Deals
+        } else {
+            Lane::Position
+        }
+    }
+}
+
+/// The proof for `query`, from the engine with the default budget of its variant. This is the
+/// work of a solver thread: it takes as long as the search does.
+pub fn prove(query: &Query) -> Proof {
+    let budget = SolveBudget::default_for(query.variant);
+    Proof::from(&solve_from(
+        query.variant,
+        query.seed,
+        &query.played,
+        budget,
+    ))
 }
 
 /// The verdict for the query with the same `id`.
@@ -60,9 +116,9 @@ pub struct Answer {
 pub trait Solver {
     /// Queues a query; its answer arrives through [`Solver::poll`] in submission order.
     fn submit(&mut self, query: Query);
-    /// Drops every query that has not started. An answer already in flight may still arrive and
-    /// is ignored by the application.
-    fn cancel(&mut self);
+    /// Drops every query of `lane` that has not started; the other lane is left alone. An answer
+    /// already in flight may still arrive and is ignored by the application.
+    fn cancel(&mut self, lane: Lane);
     /// The answers that arrived since the last call, oldest first.
     fn poll(&mut self) -> Vec<Answer>;
 }
@@ -71,58 +127,56 @@ pub trait Solver {
 /// worker is available.
 #[derive(Debug, Default)]
 pub struct NullSolver {
-    answers: Vec<Answer>,
+    answers: Vec<(Lane, Answer)>,
 }
 
 impl Solver for NullSolver {
     fn submit(&mut self, query: Query) {
-        self.answers.push(Answer {
+        let answer = Answer {
             id: query.id,
             proof: Proof::Unknown,
-        });
+        };
+        self.answers.push((query.lane(), answer));
     }
 
-    fn cancel(&mut self) {
-        self.answers.clear();
+    fn cancel(&mut self, lane: Lane) {
+        self.answers.retain(|(queued, _)| *queued != lane);
     }
 
     fn poll(&mut self) -> Vec<Answer> {
         std::mem::take(&mut self.answers)
+            .into_iter()
+            .map(|(_, answer)| answer)
+            .collect()
     }
 }
 
-/// A synchronous solver that runs [`oxysol_core::solve`] on submission with no threads.
+/// A synchronous solver that runs [`prove`] on submission with no threads.
 #[cfg(feature = "dev")]
 #[derive(Debug, Default)]
 pub struct SyncSolver {
-    answers: Vec<Answer>,
+    answers: Vec<(Lane, Answer)>,
 }
 
 #[cfg(feature = "dev")]
 impl Solver for SyncSolver {
     fn submit(&mut self, query: Query) {
-        let verdict = solve(
-            query.variant,
-            query.seed,
-            SolveBudget::default_for(query.variant),
-        );
-        let proof = match verdict {
-            Verdict::Winnable { .. } => Proof::Winnable,
-            Verdict::Unwinnable => Proof::Unwinnable,
-            Verdict::Unknown => Proof::Unknown,
-        };
-        self.answers.push(Answer {
+        let answer = Answer {
             id: query.id,
-            proof,
-        });
+            proof: prove(&query),
+        };
+        self.answers.push((query.lane(), answer));
     }
 
-    fn cancel(&mut self) {
-        self.answers.clear();
+    fn cancel(&mut self, lane: Lane) {
+        self.answers.retain(|(queued, _)| *queued != lane);
     }
 
     fn poll(&mut self) -> Vec<Answer> {
         std::mem::take(&mut self.answers)
+            .into_iter()
+            .map(|(_, answer)| answer)
+            .collect()
     }
 }
 
@@ -168,12 +222,8 @@ mod tests {
     #[test]
     fn the_null_solver_answers_unknown_and_forgets_on_cancel() {
         let mut solver = NullSolver::default();
-        let query = Query {
-            id: 5,
-            variant: Variant::FreeCell,
-            seed: 1,
-        };
-        solver.submit(query);
+        let query = Query::deal(5, Variant::FreeCell, 1);
+        solver.submit(query.clone());
         assert_eq!(
             solver.poll(),
             vec![Answer {
@@ -182,26 +232,38 @@ mod tests {
             }]
         );
         solver.submit(query);
-        solver.cancel();
+        solver.cancel(Lane::Deals);
         assert!(solver.poll().is_empty());
+    }
+
+    #[test]
+    fn cancelling_a_lane_keeps_the_answers_of_the_other_one() {
+        let mut solver = NullSolver::default();
+        let deal = Query::deal(1, Variant::FreeCell, 1);
+        let position = Query {
+            played: vec![Move::Stock],
+            ..Query::deal(2, Variant::FreeCell, 1)
+        };
+        assert_eq!(position.lane(), Lane::Position);
+        solver.submit(deal);
+        solver.submit(position);
+        solver.cancel(Lane::Deals);
+        let ids: Vec<u64> = solver.poll().iter().map(|answer| answer.id).collect();
+        assert_eq!(ids, vec![2]);
     }
 
     #[cfg(feature = "dev")]
     #[test]
     fn the_sync_solver_solves_synchronously_and_clears_on_cancel() {
         let mut solver = SyncSolver::default();
-        let query = Query {
-            id: 1,
-            variant: Variant::Klondike(DrawCount::One),
-            seed: 0,
-        };
-        solver.submit(query);
+        let query = Query::deal(1, Variant::Klondike(DrawCount::One), 0);
+        solver.submit(query.clone());
         let answers = solver.poll();
         assert_eq!(answers.len(), 1);
         assert_eq!(answers[0].id, 1);
         assert_eq!(answers[0].proof, Proof::Winnable);
         solver.submit(query);
-        solver.cancel();
+        solver.cancel(Lane::Deals);
         assert!(solver.poll().is_empty());
     }
 }
