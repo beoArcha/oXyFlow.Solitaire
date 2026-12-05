@@ -41,4 +41,5 @@ of toggling side panels.
 | `settings.jsonl` | `popular`, `cards`, `screen`, `sound`, `gameplay` | Every Settings tab (`Popular`, `Cards`, `Screen`, `Sound`, `Gameplay`), preview visibility, row alignment and descriptions |
 | `spider.jsonl` | `board`, `quick-options` | Spider deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
 | `stats.jsonl` | `statistics` | Statistics screen on a fresh session (empty history notice, action buttons, footer) |
+| `winnable.jsonl` | `before`, `answers`, `after-a-move`, `no-solver` | The winnable check (`w`) on Klondike (seed 12345): the deal fact before it is asked, both answers (the dev solver answers at once, so "checking" is not shown), the position answer gone after the next move, and the refusal in Scorpion, which the solver has no model of |
 | `yukon.jsonl` | `board`, `quick-options` | Yukon deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |

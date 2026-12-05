@@ -399,3 +399,12 @@ fn the_narrow_screen_says_every_answer_in_every_language() {
     }
     set_locale(Locale::EnUs);
 }
+
+#[test]
+fn the_checking_note_of_the_status_line_goes_when_the_facts_show_the_answer() {
+    let mut h = game(Proof::Winnable, Proof::Winnable, COMPACT);
+    ask_after_a_move(&mut h);
+    h.send(Input::Tick);
+    assert_ne!(status(&h), Some("board.status.winnable_asked"));
+    assert!(!h.text().contains("Checking if it is winnable"));
+}

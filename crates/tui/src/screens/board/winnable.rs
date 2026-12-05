@@ -126,6 +126,8 @@ impl BoardScreen {
             fact(question, check, glyphs).is_some_and(|text| self.fact_visible(&text, now, glyphs));
         if !shown {
             self.status = Some(answer_key(question, proof));
+        } else if self.status == Some(ASKED) {
+            self.status = None;
         }
     }
 
