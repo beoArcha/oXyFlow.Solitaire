@@ -138,7 +138,6 @@ fn every_row_plays_its_sample_by_key_and_by_button() {
     let fades = SoundSample::FadeOnWin {
         genres: settings.audio.genres,
         families: settings.celebrations,
-        fades: settings.audio.fades_on_win,
     };
     let expected = |field| match field {
         Field::Master | Field::SoundStyle => SoundSample::Overall,

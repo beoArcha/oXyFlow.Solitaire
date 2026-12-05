@@ -1,7 +1,7 @@
-//! The listen: a sample of the fade on a win. A music piece plays, a win starts over it, and the music
-//! fades out and back in with the code of a real win (`render.rs`). With fades off the music is cut
-//! instead and returns at once when the win piece ends. When the listen ends, the music of the game
-//! is put back as it was.
+//! The listen: a sample of a win over music. A music piece plays, then a win starts over it through
+//! the same path as a real win, so the music fades out and back in when "Fades on a win" is on, and
+//! plays on under the win when it is off. The win piece is cut after its short length. When the
+//! listen ends, the music of the game is put back as it was.
 
 use std::time::Duration;
 
@@ -13,7 +13,6 @@ use crate::library::SoundKey;
 pub struct ListenPlan<'a> {
     pub music: &'a str,
     pub win: &'a str,
-    pub fades: bool,
     pub lead: Duration,
     pub win_for: Duration,
     pub tail: Duration,
@@ -25,7 +24,6 @@ pub struct Listen {
     pub id: u32,
     pub music: SoundKey,
     pub win: SoundKey,
-    pub fades: bool,
     pub lead: u32,
     pub win_frames: u32,
     pub tail: u32,
@@ -137,9 +135,6 @@ impl Engine {
         if let Some(entry) = self.library.shared_entry(running.listen.win) {
             self.start_win(entry);
         }
-        if !running.listen.fades {
-            self.music.stop();
-        }
         running.phase = Phase::Win;
         running.frames_left = running.listen.win_frames;
     }
@@ -147,9 +142,6 @@ impl Engine {
     fn end_listen_win(&mut self, running: &mut Running) {
         self.win.stop();
         self.win_entry = None;
-        if !running.listen.fades {
-            self.start_music_entry(running.music_entry);
-        }
         running.phase = Phase::Tail;
         running.frames_left = running.listen.tail;
     }

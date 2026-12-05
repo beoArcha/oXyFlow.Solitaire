@@ -161,7 +161,6 @@ impl<S: AudioStream + 'static> Player<S> {
                 id: active.begin_audition(),
                 music,
                 win,
-                fades: plan.fades,
                 lead: active.library.frames(plan.lead),
                 win_frames: active.library.frames(plan.win_for),
                 tail: active.library.frames(plan.tail),

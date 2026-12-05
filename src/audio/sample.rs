@@ -33,11 +33,7 @@ pub(super) enum Playback<'a> {
 /// What `sample` plays. `turn` is the number of the sample.
 pub(super) fn playback(sample: SoundSample, library: &Library, turn: u64) -> Playback<'_> {
     match sample {
-        SoundSample::FadeOnWin {
-            genres,
-            families,
-            fades,
-        } => listen_plan(genres, families, fades, library, turn)
+        SoundSample::FadeOnWin { genres, families } => listen_plan(genres, families, library, turn)
             .map_or_else(|| Playback::Clips(Vec::new()), Playback::Listen),
         other => Playback::Clips(clips(other, library, turn)),
     }
@@ -46,14 +42,12 @@ pub(super) fn playback(sample: SoundSample, library: &Library, turn: u64) -> Pla
 fn listen_plan(
     genres: MusicGenres,
     families: CelebrationFamilies,
-    fades: bool,
     library: &Library,
     turn: u64,
 ) -> Option<ListenPlan<'_>> {
     Some(ListenPlan {
         music: pick(&music_pieces(genres, library), turn)?,
         win: pick(&win_pieces(families), turn)?,
-        fades,
         lead: LISTEN_LEAD,
         win_for: LISTEN_WIN,
         tail: LISTEN_TAIL,

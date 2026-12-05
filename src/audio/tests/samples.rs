@@ -136,30 +136,26 @@ fn a_music_sample_is_a_piece_of_an_allowed_genre_for_at_most_ten_seconds() {
 }
 
 #[test]
-fn a_fade_on_win_sample_is_a_listen_of_an_allowed_piece_and_a_win_piece_with_the_setting() {
+fn a_fade_on_win_sample_is_a_listen_of_an_allowed_piece_and_a_win_piece() {
     let lib = library();
     let families = CelebrationChoice::Trumpets.to_families();
-    for fades in [true, false] {
-        let sample = SoundSample::FadeOnWin {
-            genres: only(MusicGenre::Jazz),
-            families,
-            fades,
+    let sample = SoundSample::FadeOnWin {
+        genres: only(MusicGenre::Jazz),
+        families,
+    };
+    for turn in 0..TURNS {
+        let Playback::Listen(plan) = playback(sample, &lib, turn) else {
+            panic!("a listen expected for {sample:?}");
         };
-        for turn in 0..TURNS {
-            let Playback::Listen(plan) = playback(sample, &lib, turn) else {
-                panic!("a listen expected for {sample:?}");
-            };
-            assert!(
-                lib.music_with_tag(MusicGenre::Jazz.id())
-                    .contains(&plan.music)
-            );
-            let win = CelebrationId::from_id(plan.win).expect("a win piece");
-            assert!(families.contains(win.family()));
-            assert_eq!(plan.fades, fades);
-            assert_eq!(plan.lead, Duration::from_secs(3));
-            assert_eq!(plan.win_for, Duration::from_secs(4));
-            assert_eq!(plan.tail, Duration::from_secs(2));
-            assert!(lib.sound(plan.music).is_some() && lib.sound(plan.win).is_some());
-        }
+        assert!(
+            lib.music_with_tag(MusicGenre::Jazz.id())
+                .contains(&plan.music)
+        );
+        let win = CelebrationId::from_id(plan.win).expect("a win piece");
+        assert!(families.contains(win.family()));
+        assert_eq!(plan.lead, Duration::from_secs(3));
+        assert_eq!(plan.win_for, Duration::from_secs(4));
+        assert_eq!(plan.tail, Duration::from_secs(2));
+        assert!(lib.sound(plan.music).is_some() && lib.sound(plan.win).is_some());
     }
 }

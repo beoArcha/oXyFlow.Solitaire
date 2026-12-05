@@ -19,7 +19,6 @@ fn sample_of(field: Field, settings: &Settings) -> Option<SoundSample> {
         Field::FadesOnWin => Some(SoundSample::FadeOnWin {
             genres: settings.audio.genres,
             families: settings.celebrations,
-            fades: settings.audio.fades_on_win,
         }),
         Field::Genre(genre) => {
             let mut only = MusicGenres::NONE;
