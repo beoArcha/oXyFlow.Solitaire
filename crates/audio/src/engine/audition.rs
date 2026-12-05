@@ -98,10 +98,11 @@ impl Engine {
     /// The id of the last audition that ended, by itself or by [`super::Command::EndAudition`]; 0
     /// before the first.
     pub fn finished_audition(&self) -> u32 {
-        self.audition.finished
+        self.audition.finished.max(self.listen.finished())
     }
 
     pub(super) fn start_audition(&mut self, audition: Audition) {
+        self.end_listen();
         self.audition.end();
         self.audition.id = audition.id;
         self.audition.waiting = audition.clips;

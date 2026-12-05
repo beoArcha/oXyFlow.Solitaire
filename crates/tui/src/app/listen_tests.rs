@@ -135,12 +135,17 @@ fn every_row_plays_its_sample_by_key_and_by_button() {
     };
     let win = SoundSample::Win(settings.celebrations);
     let music = SoundSample::Music(settings.audio.genres);
+    let fades = SoundSample::FadeOnWin {
+        genres: settings.audio.genres,
+        families: settings.celebrations,
+    };
     let expected = |field| match field {
         Field::Master | Field::SoundStyle => SoundSample::Overall,
         Field::Channel(AudioChannel::Game) => SoundSample::Game,
         Field::Channel(AudioChannel::Menu) => SoundSample::Menu,
         Field::Channel(AudioChannel::Win) | Field::Celebration => win,
         Field::Genre(genre) => only(genre),
+        Field::FadesOnWin => fades,
         _ => music,
     };
     let (mut h, spy) = open_sound_tab(settings, AudioStatus::Ready);

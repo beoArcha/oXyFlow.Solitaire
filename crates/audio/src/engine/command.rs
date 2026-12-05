@@ -1,4 +1,5 @@
 use super::audition::Audition;
+use super::listen::Listen;
 use crate::library::{Mix, SoundKey, Tag};
 
 /// Copy-only control command processed by [`super::Engine::apply`].
@@ -13,5 +14,6 @@ pub enum Command {
     Play(SoundKey),
     Stop(Tag),
     Audition(Audition),
+    Listen(Listen),
     EndAudition,
 }

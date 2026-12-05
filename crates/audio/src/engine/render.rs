@@ -81,6 +81,7 @@ impl Engine {
     pub(super) fn render_block(&mut self, block: &mut [f32]) {
         block.fill(0.0);
         let count = block.len();
+        self.advance_listen();
         for voice in &mut self.effects {
             if voice.synth.is_finished() {
                 voice.entry = None;
@@ -108,6 +109,7 @@ impl Engine {
         for sample in block.iter_mut() {
             *sample = (*sample * self.master_gain.next()).tanh();
         }
+        self.count_listen(u32::try_from(count).unwrap_or(u32::MAX));
     }
 
     fn render_music(&mut self, block: &mut [f32]) {
@@ -118,6 +120,7 @@ impl Engine {
             && self.playlist.len() > 0
             && self.music.is_finished()
             && !suppress
+            && !self.listen_active()
         {
             self.start_next_music();
         }

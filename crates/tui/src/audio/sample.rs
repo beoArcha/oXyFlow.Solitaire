@@ -14,6 +14,12 @@ pub enum SoundSample {
     Win(CelebrationFamilies),
     /// The start of a music piece of one of these genres.
     Music(MusicGenres),
+    /// A win over music: a music piece of these genres, then a win piece of these families over it.
+    /// The fade is the setting "Fades on a win", as in a real win.
+    FadeOnWin {
+        genres: MusicGenres,
+        families: CelebrationFamilies,
+    },
 }
 
 impl SoundSample {

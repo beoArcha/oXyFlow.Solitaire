@@ -231,11 +231,15 @@ impl Library {
 
     /// The sound `id` cut to `longest`.
     pub fn clip(&self, id: &str, longest: Duration) -> Option<Clip> {
-        let frames = longest.as_secs_f64() * f64::from(self.sample_rate);
         Some(Clip {
             sound: self.sound(id)?,
-            frames: frames as u32,
+            frames: self.frames(longest),
         })
+    }
+
+    /// The number of frames `duration` lasts at the sample rate of this library.
+    pub fn frames(&self, duration: Duration) -> u32 {
+        (duration.as_secs_f64() * f64::from(self.sample_rate)) as u32
     }
 
     pub(crate) fn kit_by_index(&self, idx: usize) -> Option<&Kit> {

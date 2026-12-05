@@ -15,9 +15,11 @@ fn sample_of(field: Field, settings: &Settings) -> Option<SoundSample> {
     match field {
         Field::Master | Field::SoundStyle => Some(SoundSample::Overall),
         Field::Channel(channel) => Some(SoundSample::of_channel(channel, settings)),
-        Field::MusicPlace | Field::FadesOnWin => {
-            Some(SoundSample::of_channel(AudioChannel::Music, settings))
-        }
+        Field::MusicPlace => Some(SoundSample::of_channel(AudioChannel::Music, settings)),
+        Field::FadesOnWin => Some(SoundSample::FadeOnWin {
+            genres: settings.audio.genres,
+            families: settings.celebrations,
+        }),
         Field::Genre(genre) => {
             let mut only = MusicGenres::NONE;
             only.set(genre, true);
