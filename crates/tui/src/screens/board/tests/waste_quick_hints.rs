@@ -188,9 +188,8 @@ fn all_eleven_entries_and_guide_fit_at_130x40_with_both_panels_open() {
             let moves = chrome.moves.expect("moves panel at 130x40");
             let guide_text = panel[..usize::from(guide.height)].join("\n");
             let moves_text = panel[usize::from(moves.y)..].join("\n");
-            let last_key: String = t("board.guide.help").chars().take(8).collect();
             assert!(
-                guide_text.contains(&last_key),
+                guide_text.contains(" ?  "),
                 "{locale:?} {variant:?}: the keys are cut
 {guide_text}"
             );

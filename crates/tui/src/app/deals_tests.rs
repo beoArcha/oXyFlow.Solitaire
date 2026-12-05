@@ -200,7 +200,11 @@ fn the_marker_is_in_the_header_on_a_compact_screen_and_in_the_game_box_on_a_wide
         h.solver.borrow_mut().accept_nth = Some(1);
         start_first_game(&mut h);
         let text = h.text();
-        assert_eq!(text.matches("This deal: ✓ winnable").count(), 1, "{width}x{height}");
+        assert_eq!(
+            text.matches("This deal: ✓ winnable").count(),
+            1,
+            "{width}x{height}"
+        );
     }
 }
 

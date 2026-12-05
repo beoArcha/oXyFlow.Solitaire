@@ -175,6 +175,8 @@ impl App {
 
     /// The answer of the solver for the position asked about.
     pub(super) fn on_position_answer(&mut self, proof: Proof) {
+        let refuted = self.board.deal() == DealCheck::Known(Proof::Unwinnable);
+        let proof = if refuted { Proof::Unwinnable } else { proof };
         self.set_stage(Stage::Known(proof));
         if proof == Proof::Winnable {
             self.deal_follows_position();

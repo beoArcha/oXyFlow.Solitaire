@@ -24,12 +24,19 @@ pub struct StubState {
     pub cancelled: Vec<Lane>,
     /// The verdict for every query of a position in play; without it they are unknown.
     pub position_proof: Option<Proof>,
+    late: Vec<Answer>,
 }
 
 impl StubState {
     /// Lets the next `count` pending queries be answered by the next poll (with `held`).
     pub fn release(&mut self, count: usize) {
         self.released += count;
+    }
+
+    /// An answer the next poll returns whatever was cancelled, as a worker that was already busy
+    /// with the query does.
+    pub fn deliver(&mut self, answer: Answer) {
+        self.late.push(answer);
     }
 
     pub fn pending(&self) -> usize {
@@ -75,6 +82,7 @@ impl Solver for StubSolver {
 
     fn poll(&mut self) -> Vec<Answer> {
         let mut state = self.0.borrow_mut();
+        let late = std::mem::take(&mut state.late);
         let count = if state.held {
             let count = state.released.min(state.pending.len());
             state.released -= count;
@@ -83,12 +91,10 @@ impl Solver for StubSolver {
             state.pending.len()
         };
         let queries: Vec<Query> = state.pending.drain(..count).collect();
-        queries
-            .into_iter()
-            .map(|query| Answer {
-                id: query.id,
-                proof: state.verdict(&query),
-            })
-            .collect()
+        let answered = queries.into_iter().map(|query| Answer {
+            id: query.id,
+            proof: state.verdict(&query),
+        });
+        late.into_iter().chain(answered).collect()
     }
 }
