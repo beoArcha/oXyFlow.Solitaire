@@ -119,10 +119,9 @@ impl Facts {
             }
         }
         facts.extend(option_facts(session.options()));
-        for answer in [answers.here, answers.deal].into_iter().flatten() {
-            droppable.push(facts.len());
-            facts.push(answer);
-        }
+        let first_answer = facts.len();
+        facts.extend([answers.deal, answers.here].into_iter().flatten());
+        droppable.extend((first_answer..facts.len()).rev());
         Self {
             facts,
             droppable,
