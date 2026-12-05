@@ -6,17 +6,21 @@ Exit criteria:
 
 - P7-03 is DONE;
 - P8-04 and P8-05 are DONE;
-- the strict gate of the layout linter P8-07 and the MCP wrapper P8-08 are DONE (decision T-44);
+- the layout linter P8-06, its strict gate P8-07 and the MCP wrapper P8-08 are DONE (decision T-44);
 - the second set of music, P8-09 to P8-12, is DONE (decision T-55);
-- the rest of the Settings review, O-148 and O-152, is DONE (decision T-56);
+- the rest of the Settings review, O-148, is DONE (decision T-56);
 - the code review, P8-13 to P8-17, is DONE (decision T-57);
 - the changes to the integration, e2e, architecture and engine tests, P8-22 and P8-26 to P8-28, are DONE (decisions T-58 and T-64);
-- the faster checks, P8-45 to P8-51, are DONE (decision T-66);
-- the question before Ctrl+C quits, P8-52, is DONE (decision T-67);
+- the faster checks P8-47, P8-49 and P8-50 are DONE (decision T-66);
+- the solver and hint cards from phase 7, P6-15, P6-17, P7-13, O-137, P6-11 and P6-10, and O-119, are DONE (decisions
+  T-60 and T-69);
 - the hints and the end of a game, P8-29 to P8-33, are DONE (decision T-64);
 - the JSON snapshot, P8-34 to P8-42, and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
-- the rest of the interface inventory, O-153 to O-155, is DONE;
-- the owner's remarks on the settings and on new games, P8-53 to P8-56, and the faults from the scenario pictures, P8-57, are DONE.
+- the rest of the interface inventory, O-154 and O-155, is DONE;
+- the owner's remarks on the settings and on new games, P8-53, P8-54 and P8-56, are DONE.
+
+On 2026-12-05 (decision T-69) P8-45, P8-46, P8-48, P8-51, P8-52, P8-55, P8-57, O-152 and O-153 moved to phase 7, and
+P6-10, P6-11, P6-15, P6-17, P7-13, O-119, O-137 and P8-06 came here from phase 7.
 
 Order of work: the section "Order of work and pairs" below (decision T-68).
 
@@ -26,22 +30,26 @@ This phase has no micro cards: M-30 to M-33 moved to phase 9 with the player sit
 
 Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. The cards that make every later card cheaper come
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
-the review and the CI cost the same for a small change as for a large one. The 52 cards become 39 pull requests.
+the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
+2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase has 51 cards.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-34 during step 1, P8-13 during step 4. The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
 waits takes the next card of the list "Fillers".
 
+**Lane C**, from 2026-12-05 (T-69), on the faster computer when it is there: the solver and hint cards from phase 7 in the
+order of T-60, P6-15 → P6-17 → P7-13 → O-137 → P6-11 → P6-10, during steps 1 to 3. Lane A starts P8-29 only after them.
+
 | Step | Lane A, in this order | Lane B, in this order | Why here |
 |---|---|---|---|
-| 1. Faster checks, developer tools | **P8-45 + P8-46** → P8-49 → P8-07 | after P8-45 + P8-46: P8-47 → **P8-48 + P8-51** → P8-50 → P8-08 | every later check is shorter; the strict linter and the MCP wrapper help every interface card |
+| 1. Developer tools, lighter tests | P8-06 → P8-49 → P8-07 | P8-47 → P8-50 → P8-08 (after P8-06) | the layout linter with its strict gate, the MCP wrapper and lighter interface tests help every interface card |
 | 2. Tests | P8-22 → P8-27 | after P8-22: P8-26 → P8-28 | later cards write their tests with the shared helpers |
-| 3. Interface | **O-148 + P8-54** → P8-53 → **P8-56 + P8-33** | **O-153 + O-154** → **P8-57 + O-155** → **P8-52 + P8-55** | small, visible, and before the super hint and the snapshot change the same screens |
+| 3. Interface | **O-148 + P8-54** → P8-53 → **P8-56 + P8-33** | O-154 → O-155 → O-119 | small, visible, and before the super hint and the snapshot change the same screens |
 | 4. Engine and snapshot | P8-05 → P8-29 → P8-30 → P8-31 → P8-32 | **P8-35 + P8-36** → **P8-37 + P8-41** → **P8-38 + P8-39** → **P8-40 + P8-42** | Canfield first, so that the hints and the meta files know it |
 | 5. Clean code | P8-43 → P8-44 → P8-14 → P8-15 → P8-16 → P8-17 | P8-04 → **P8-09 + P8-10** → **P8-11 + P8-12** | the clean code changes all sources, so beside it run only cards that change none: a card style and music |
 | 6. End | P7-03, then the gate | | the documentation describes the final code |
 
-**Fillers**, for a lane that waits in step 1 to 4: O-152 (after P8-22), and the cards of lane B in step 5.
+**Fillers**, for a lane that waits in step 1 to 4: the cards of lane B in step 5.
 
 Rules for a pair:
 
@@ -54,7 +62,228 @@ Never at the same time, although the lanes would allow it:
 
 - P8-32 and P8-40 + P8-42: both change the keys, the settings and the board.
 - P8-30 and P8-42: both change `crates/core/src/session.rs`.
+- O-119 and P6-10: both change `quick_options.rs`; O-119 goes first.
 - A measurement of a faster check and anything else that runs `cargo`. The other lane pauses for it.
+
+## Moved from phase 7 (2026-12-05)
+
+Decision T-69. The cards keep their IDs and their text; P6-17 gave its memory part to P7-58, and P7-10 and P7-11 no longer
+wait for O-137. They run in lane C and in step 3 of "Order of work and pairs"; P8-06 runs in step 1 before its strict
+gate P8-07.
+
+### P8-06 — Layout linter: frame trace and the six rules
+
+- **Owner:** Medium
+- **Priority:** P1. Moved to phase 7 on 2026-12-04 (decision T-67) and back to phase 8 on 2026-12-05 (T-69); decision T-44.
+- **Depends on:** P6-09
+- **Files:**
+  - `crates/tui/src/headless/lint/**` (new, feature `dev`);
+  - `crates/tui/src/headless/trace.rs` (new, feature `dev`);
+  - the draw calls that record into the trace: footer, status line (`Now:` row), card columns, overlays, docked panes
+    and the language tooltip, each with `#[cfg(feature = "dev")]` and nothing else changed;
+  - `src/dev_bridge/**` (the `warnings` field);
+  - `docs/tech/architecture.md`;
+  - tests.
+- **Scope:**
+  - A dev-only `LayoutTrace` is filled during each draw. Each widget records its assigned `Rect`, the width of the text
+    it wanted to draw, whether it shows a primary focus highlight, and its role (footer, status, column, modal,
+    tooltip, pane). With the feature off the calls compile to nothing.
+  - After each step the linter reads four inputs: the trace, the `UiSnapshot`, the buffer and the previous frame's
+    snapshot. From these it returns warnings, each shaped as `{code, severity, message, rect, frame_id}`.
+  - The rules:
+    - `OVERLAY_TOOLTIP_LEAK`: a tooltip or hover element of the background is visible while an overlay is active.
+    - `DUAL_ACTIVE_FOCUS`: two independent panes, such as the main view and docked Help, both draw a primary focus
+      highlight.
+    - `RECT_CLIP_OR_OVERFLOW`: a widget's text or cells do not fit its assigned `Rect` or the viewport. Typical
+      offenders are the footer, the status line, a card column and a modal.
+    - `MODAL_GEOMETRY_JUMP`: switching tabs inside the same modal changes its outer `Rect`.
+    - `STICKY_HOVER_AFTER_KEY`: a mouse hover highlight is still drawn after a later keyboard navigation step.
+    - `STATUS_FOOTER_COLLISION`: status or error text and footer shortcuts overlap, or bleed onto the wrong row.
+  - Severity is `error` or `warning`, fixed per rule and documented. Warnings appear in every bridge response, in the
+    `--dev-log` and, for batch runs, in `manifest.json`.
+- **Acceptance:**
+  - For each rule, a test feeds a crafted trace and snapshot and finds exactly that code. Where it is reproducible
+    through the bridge, a scenario gives the same result. The pre-fix behaviour of O-69, O-70, O-73 and O-84 serves as
+    the reference cases.
+  - The baseline scenario pack (P7-09) runs with no `error`-level warnings, or each remaining one is listed in the PR
+    as a new visual-fix card. When this card comes before P7-09, the PR of P7-09 shows it.
+  - A default build contains no trace code.
+
+### O-119 — Quick options always offer New game, Restart and the winnable check
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-11-26.
+- **Depends on:** O-115 (the check), O-117 and O-150 (they edit the same dialog first)
+- **Files:** `crates/tui/src/widgets/overlay/quick_options.rs` (237 LOC; split the buttons out if it passes 300),
+  `crates/tui/src/widgets/overlay/{dialog,render_tests,focus_tests}.rs`, `crates/tui/src/screens/board/commands.rs`,
+  `locales/*/board.toml`, tests
+- **Problem:** the `Do:` row drops Restart and New game when it is narrow, and the quick options dialog (`o`) offers
+  only its settings and Close, so there is no one place where these are always reachable.
+- **Fix:** the quick options dialog always has three action buttons in one row with Close:
+  - **New game (`n`)**: the same confirmation as `n` on the board.
+  - **Restart (`R`)**: the same confirmation as `R` on the board (`r` is Redo).
+  - **Winnable? (`w`)**: the check of O-115, both questions at once: **this deal** (can the seed be won) and **from
+    here** (can the current position still be won). The answers appear in the dialog with their signs (`✓`, `✗`, `?` and
+    the ASCII forms) and the wording of O-115; a variant without a solver says the check is not available. The check
+    runs in the background and the dialog stays responsive; closing the dialog does not cancel it, a move does.
+  - The buttons join the focus ring (Tab, arrows) and have mouse targets; the keys `n`, `R` and `w` work while the
+    dialog is open.
+- **Acceptance:** tests: the three buttons are always present, at 100 × 30 too, in every variant; each starts the same
+  effect as its board key; the winnable answers appear for the deal and for the position with their signs; a variant
+  without a solver shows "not available"; focus order and mouse targets; every offered locale fits.
+
+### P6-15 — Yukon family and Pyramid Relaxed: best-first and complete pruning
+
+- **Owner:** Medium
+- **Priority:** P2. Solver review 2026-11-25 (item 6, Yukon and Pyramid part).
+- **Depends on:** P6-12, P6-14 (same approach), P7-56 (the packed words)
+- **Refactor:** O-137 follows this card.
+- **Files:** `crates/core/src/solver/yukon/**` (new `heuristic.rs`, `layout.rs`), `crates/core/src/solver/pyramid/**`,
+  `crates/core/src/solver/{packed,hash,mod}.rs`, `crates/core/src/solver/search/**`, `solver/tests/api.rs`,
+  `docs/tech/decisions.md` (T-29, T-41), tests
+- **Fix:** `score()` and `BestFirst` where it lowers Unknown; drop the `Down` step in the same-suit-down variants
+  (Russian Solitaire, Australian Patience: a card moved back could only take the lower card of its suit, which is
+  already home); keep `Down` in Yukon, Alaska and Moosehide, where a group can build onto it, but not for a card that is
+  safe at home.
+- **Memory and load (P8-23, T-60):** best-first never keeps whole positions. Yukon Classic and Australian Patience use a
+  128-bit store, Pyramid an exact `u64` key and a packed store; its position first has to know the root order of the
+  talon. The PR decides by measurement whether Pyramid stores 64 bits (5 check bits) or 128. `fits()` of Yukon becomes
+  one integer comparison. The budgets are set again.
+- **Acceptance:** seeds 0-199: no verdict flips; Unknown on seeds 0-49 lower for Yukon (32 %), Australian Patience
+  (34 %) and Pyramid Relaxed (22 %); no solver of this card needs more than 32 MiB; time and peak memory before and
+  after are in the PR; T-29 and T-41 tables replaced.
+
+### P6-17 — Spider 2 and 4 suits: a beam stratified by deals left
+
+- **Owner:** Medium
+- **Priority:** P3. Solver review 2026-11-25 (item 7, Spider part).
+- **Depends on:** P7-58 (the memory of the search)
+- **Refactor:** runs after O-134 and O-135 (uses the shared `beam` driver instead of a new `spider/beam.rs`).
+- **Files:** `crates/core/src/solver/spider/multi.rs` (306 LOC, already over the warning: move the beam into
+  `spider/beam.rs`), `crates/core/src/solver/spider/multi_moves.rs` (178), `crates/core/src/solver/spider/layout.rs`
+  (new), `crates/core/src/solver/search/weighted_best_first.rs`, `solver/tests/api.rs`,
+  `docs/tech/decisions.md` (T-29), tests
+- **Fix:** the beam keeps its width per stratum of deals left (`stock_len / 10`), so positions that dealt early do not
+  crowd out ones that still hold the stock. Spider 2/4 still never answers `Unwinnable`.
+- **Memory:** the first PR of this card became P7-58 in phase 7 (decision T-69); this card keeps the beam.
+- **Acceptance:** seeds 0-49 at 150k: Spider 4 suits Winnable up from 80 % (target about 90 %), Spider 2 stays 100 %,
+  average time not higher than today; pinned node counts updated knowingly.
+
+### P7-13 — Solver for the game options of P6-06
+
+- **Owner:** Medium
+- **Priority:** P2. Follow-up of P6-06 (owner rule 2026-11-25: new solver features go to the next phase).
+- **Depends on:** P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56
+- **Refactor:** runs before O-137.
+- **Files:** `crates/core/src/solver/{klondike,spider,golf,tripeaks}/**`, `crates/core/src/solver/mod.rs` (the entry with
+  options), `crates/tui/src/app/deals.rs`, `crates/tui/src/screens/game_select/**` (the "winnable search is off" note
+  goes away for options the solver covers), `crates/core/tests/solver_perf.rs`, `docs/tech/decisions.md` (T-29), tests
+- **Scope:** the solver models every option of `GameOptions` (Klondike passes through the stock and any card on an
+  empty column, Spider deal with an empty column, Golf King-to-Ace wrap and a Queen on a King, TriPeaks without the
+  King–Ace wrap), so the winnable-deals
+  search, the winnable check and the solver hints work for non-default options too. Curated seeds stay for the default
+  options only. Limited passes add 2 bits to the Klondike position, so it still fits 128 bits (119). Any card on an
+  empty column does not fit: it uses the 192-bit word of P7-56, or whole positions if the PR shows that this is simpler
+  and stays below 32 MiB. The option of P7-12 is `GameOptions::tripeaks_no_wrap`. `Model::is_dead` of TriPeaks saves about 11 %
+  of the positions (measured in P6-16); with the option it must follow the rule without the wrap.
+- **Acceptance:** model tests against the engine move by move for every option; the solver table for seeds 0-49 per
+  option recorded in T-29; the game choice offers the winnable search for every option the solver covers.
+
+### O-137 — Solver: shared parts, smaller positions, the curated table again
+
+- **Owner:** Medium
+- **Priority:** P3. Code quality and solver refactor (Wave 2, the last solver card; since T-69 after `P7-10..P7-11`, so it covers their variants too). It takes in
+  the former O-138 (decision T-60).
+- **Depends on:** O-134, P6-14, P6-15, P6-16, P6-17, P7-13, P7-55, P7-56
+- **Files:** `crates/core/src/solver/{foundations,board}.rs` (new), `crates/core/src/solver/face.rs`,
+  `crates/core/src/solver/{klondike,yukon,freecell}/{mod,position,steps}.rs`,
+  `crates/core/src/solver/{pyramid,tripeaks}/position.rs`, `crates/core/src/curated/table.rs`,
+  `crates/core/tests/curated_seeds.rs`, tests
+- **Scope:** three PRs.
+  - **Shared loading and foundations:** `Foundations` (`from_piles`, `accepts`, `top`, `slot`, `index_for`, `place`,
+    `lift`, `is_safe_alternating`, `is_safe_by`) in `foundations.rs` and `load_columns` in `face.rs`. One `settle_once`
+    for the column and cell loops of Klondike, FreeCell and Yukon, with the same loop order and `is_safe` semantics.
+  - **Shared columns and steps:** const-generic `Columns<const COLS: usize, const CAP: usize>` and
+    `Talon<const CAP: usize>` in `board.rs` with the capacities of each game (`20` Klondike, `24` FreeCell, `52` Yukon)
+    and `u8` lengths; the step builders of Klondike and Yukon (`direct`, `placements`, `retreats`) and the `covers` table
+    generator of Pyramid and TriPeaks. Steps are sorted in the output buffer, without extra allocations.
+  - **Curated table:** generated again with the final solvers, because draw 3 seed 22 ("easy") needs 33 times the default
+    budget, and because the depth-first pass of P7-55 changes both measures of the score in T-49: the positions (E) and
+    the length of the solution (L). Check on some deals of each level that the order still makes sense to a player; if
+    it does not, propose another measure in the report instead of changing T-49. Then `PROOF_BUDGET_FACTOR` in `curated_seeds.rs` goes away.
+- **Acceptance:**
+  - The first two PRs change no behaviour: identical verdicts and exact node counts across all variants and options on
+    the recorded seeds; `size_of::<Position>()` not larger than before (asserted in tests); `solver_perf.rs` average time
+    not slower than +5%.
+  - Every `solver/*` file sum-CCN ≤ 30, max function CCN ≤ 8, `from_piles` and `settle_once` CCN ≤ 6, cross-module
+    duplication < 15%.
+  - Every curated deal is proven at the default budget.
+
+### P6-11 — Hints off the redraw path, and no repeated positions
+
+- **Owner:** Medium
+- **Priority:** P2. Solver review 2026-11-25 (item 2).
+- **Depends on:** P5-07
+- **Files:** `crates/tui/src/screens/board/guidance.rs` (355 LOC, over the warning: split the hint part out),
+  `crates/tui/src/screens/board/{mod,commands}.rs`, `crates/core/src/session.rs` (205 LOC),
+  `crates/core/src/games/progress.rs` (270 LOC), tests
+- **Problem:** `Board::guidance()` runs on every redraw (`view.rs:119`) and calls `legal_moves()` and `hint()`
+  (`guidance.rs:246`, `:276`), so a hint must stay near a millisecond and can never use the solver. Following the hints
+  repeats positions (seeds 0-199: Klondike 103, FreeCell 113, Pyramid Relaxed 111 runs end in a repeat), mostly turning
+  the stock round with nothing to play.
+- **Fix:**
+  - The footer asks only whether a hint exists, cached per session revision (move count plus undo position); the hint
+    itself is computed when `h` is pressed or the revision changes, never per frame.
+  - `Session` keeps a short ring of recent position keys (the engine's `piles()` hashed), rolled back by undo;
+    `Game::hint` stays pure, and the session-level hint skips a move whose result is in the ring, falling back to the
+    next ranked move. A full stock cycle with no play in between counts as a repeat.
+- **Interface between `Game` and `Session` (review 2026-11-25):** `Game` stays stateless, but a single
+  `Option<Move>` is not enough: if `Session` rejects a looping move the player would get no hint although a second good
+  move exists. `Game` therefore offers its ranked candidates (`hint_candidates()`, best first; `hint()` is the first of
+  them), and `Session` takes the first candidate whose result is not in its ring of recent positions.
+- **Acceptance:** redraws call neither `hint()` nor `legal_moves()` more than once per revision (test with a counting
+  fake game); the hints-only benchmark (`crates/core/tests/hint_perf.rs`), driven through the `Session` hint with its filter (not `Game::hint` alone), shows repeats at most 5 of 200 per variant and
+  no variant wins fewer deals than in T-48; undo restores the ring.
+
+### P6-10 — Hint and in-play check knowledge: full, or the player's with a stock memory
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-11-25.
+- **Depends on:** P5-07 (hint profiles, `HintKnowledge`), O-115 (in-play winnable check), O-150 (the quick options window)
+- **Decision:** the orchestrator assigns one at dispatch
+- **Files:** `crates/core/src/games/progress.rs`, `crates/core/src/game.rs` (a hint call that takes the knowledge),
+  `crates/core/src/solver/**` (only the in-play position check of O-115), `crates/tui/src/settings.rs`,
+  `crates/tui/src/screens/settings/**` (Gameplay section), `crates/tui/src/widgets/overlay/quick_options.rs`,
+  the board hint call, `locales/*/{settings,board}.toml`, `docs/tech/architecture.md`, `docs/tech/decisions.md`, tests
+- **Shared files:** `crates/tui/src/settings.rs`, `crates/tui/src/screens/settings/**`, `locales/en-US/*.toml`
+- **Problem:** a hint in play (P5-07) always uses the player's knowledge with a fixed stock memory of 3; the owner wants
+  it to be a choice.
+- **Fix:**
+  - Judging a seed, before or after a game (winnable deals, statistics check, the "this deal" answer of O-115), always
+    uses full knowledge. Unchanged.
+  - In play (hints and the "from here" answer of O-115) a setting chooses: **full knowledge** (every card, stock order
+    included) or **the player's knowledge** with a **stock memory** of 1 to N cards (default 3): the hint may use the
+    identity of at most that many stock cards the player has already seen, and nothing else hidden.
+  - A stock with fewer cards than the memory, or no stock at all, is handled: the memory is capped by what was seen.
+  - The setting is in Settings (Gameplay) and Quick options; an old settings file reads as the player's knowledge, 3.
+    The stock memory stands under the knowledge row and is blocked for full knowledge (`docs/tech/settings-review.md`).
+- **Plan (solver review 2026-11-25):** depends also on P6-11. `Full` (and any position with nothing unknown, such
+  as FreeCell) asks `solve_from` with a small budget in the background and offers its first move.
+  `Player { stock_memory }`: the session keeps a FIFO of the last N stock cards the player saw (empty without a stock,
+  capped by a short stock); the hint samples K completions of the unknown cards with a deterministic PRNG seeded only by
+  a hash of the visible state (never the deal seed), solves each, and votes on the first move. Target: FreeCell hints
+  win most deals, Spider 2/4 above 0 %.
+- **Sampled worlds and stock memory (review 2026-11-25):**
+  - Each sampled world is searched with `search_from_piles` of O-115 on the determinised `Piles`; the voted first move is
+    checked against `game.legal_moves()` of the real game before it is offered.
+  - The session's `StockMemory` records, for each of the last N stock cards seen, its identity **and its position in the
+    talon**, so Klondike draw 3 keeps the phase of its triples when the unknown cards are sampled.
+  - Undo also rolls back `StockMemory` (a snapshot per move beside the position history), so undoing a stock draw never
+    leaves a card "from the future" in the memory; the no-leak test covers undo.
+- **Acceptance:** core tests: with the player's knowledge no hint depends on a face-down card or an unseen stock card
+  (two deals that differ only in hidden cards give the same hint); the memory of 1, 3 and N with a long, short and
+  empty stock; full knowledge may differ. TUI tests: the setting changes the hint; every complete locale. The hints-only
+  table of T-48 measured for both knowledge modes.
 
 ## Documentation, card style and game
 
@@ -236,17 +465,6 @@ The findings are in `docs/tech/settings-review.md`. The other cards of the revie
   - The "sound is not available" line shows only while a sound row has the focus.
 - **Acceptance:** a test steps every row of every tab through its values and the list does not move; no note is cut at 100 × 30 in any locale; the preview stands beside the Cards list at 100 × 30 where it fits.
 
-### O-152 — Storage: two windows keep each other's settings
-
-- **Owner:** Small
-- **Priority:** P3.
-- **Depends on:** none
-- **Files:** `src/storage/mod.rs`, `src/storage/sqlite.rs`, `src/storage/settings_merge.rs`, `docs/tech/architecture.md`
-- **Problem:** every change writes all settings, so a second window restores its old values over the first window's change, and an older version drops newer fields.
-- **Scope:** the storage keeps the settings JSON it last read or wrote. A save reads the stored JSON in the same transaction, replaces only the keys that differ from the kept JSON (nested objects key by key, lists as a whole) and writes the result. Stored JSON that cannot be read is replaced as today.
-- **Out of scope:** refreshing the other running window; the saved game.
-- **Acceptance:** two storages on one file change different settings and both survive; the same key is won by the last writer; an unknown key survives a save; the first save into an empty database works.
-
 ## Code review: Clean Code and Clean Architecture
 
 Owner request 2026-12-02, decision T-57. These cards run after the other code cards of this phase, because they touch
@@ -422,38 +640,6 @@ Rules for all seven:
   of tests that ran.
 - An estimate that does not come true is reported, not forced by dropping more.
 
-### P8-45 — `check`: no test runs twice
-
-- **Owner:** Small
-- **Priority:** P1. The first card of the phase.
-- **Depends on:** P7-54
-- **Files:** `xtask/src/check.rs`, `docs/tech/workflow.md`
-- **Scope:**
-  - `test --workspace --features xtask/art` already runs the tests of `oxysol-tui` with the feature `dev`. The step
-    `dev-bridge` therefore runs only the tests of `oxysol` that depend on the feature `dev-bridge`: those of
-    `src/dev_bridge`, the three tests of the command line and `tests/integration/dev_bridge.rs`, twelve in all.
-  - A filter that matches nothing must not pass: the step fails when fewer tests ran than expected, or a test of `xtask`
-    fails when a test of the bridge would not be selected.
-  - A `cargo check -p oxysol-tui --all-targets` keeps proving that the package compiles without `dev`.
-  - `check --pr` with single packages runs `oxysol-tui` once, with `dev`.
-  - `mst check` runs before Clippy and the lint, because it takes 0.15 s.
-- **Acceptance:** the list of tests that run in `check --quick` before and after is the same when each test is counted once;
-  the step `dev-bridge` takes below 15 s with nothing changed; broken bridge code still fails the check.
-
-### P8-46 — CI: less work before and after the check
-
-- **Owner:** Small
-- **Priority:** P2.
-- **Depends on:** P8-45
-- **Files:** `.github/workflows/{pr,main}.yml`, `docs/tech/workflow.md`
-- **Scope:**
-  - `rust-cache` runs before "Detect a documentation-only change", so `xtask` is not built from nothing on every pull
-    request. The rule stays in `xtask/src/affected.rs`; no copy of it in a shell script.
-  - "Test without the audio feature" runs the tests of `src/audio` only. Two tests need this build; Clippy without the feature
-    still compiles everything.
-- **Acceptance:** a pull request with only documentation still skips the tests; the two tests without the feature `audio` are
-  in the log; the times of the steps before and after, from at least three runs each.
-
 ### P8-47 — `xtask`: music pieces in parallel, the lint reads a file once
 
 - **Owner:** Medium
@@ -468,19 +654,6 @@ Rules for all seven:
   - The tests of `worktrees` build their Git repository once and copy it.
 - **Acceptance:** the lint reports the same findings on the repository and in its tests; the same pieces, styles and limits are
   checked; `cargo xtask lint` takes below 8 s on the machine where it took 17 s.
-
-### P8-48 — Sound: no second proof that the synthesizer repeats itself
-
-- **Owner:** Small
-- **Priority:** P2.
-- **Depends on:** P7-54
-- **Files:** `src/audio/tests/kits.rs`
-- **Scope:** `both_shipped_styles_render_the_unchanged_path_only` renders all embedded files twice in both styles, 148 full
-  renders, to show that two renders are equal. `oxysol-music` proves that already (`output_is_deterministic`). What stays:
-  the checks of both style files, the library with all files, every file read as a sequence, and one short sound per style
-  rendered twice. The name of the test says what it proves.
-- **Acceptance:** a broken MIDI file, a style with a cutoff or a sweep, and a synthesizer that does not repeat itself each
-  still fail a named test; the test takes below 1 s.
 
 ### P8-49 — Interface tests of the board: draw only what is checked
 
@@ -517,21 +690,6 @@ Rules for all seven:
   - `card::styles` and `scale_tests`: the combinations of the review that the code does not know (a front with fixed ranks in
     every language, a window that does not depend on the game) go.
 - **Acceptance:** as in P8-49.
-
-### P8-51 — Smaller debug information, quicker engine tests
-
-- **Owner:** Small
-- **Priority:** P3.
-- **Depends on:** P7-54
-- **Files:** `Cargo.toml`, `crates/core/src/games/pyramid/tests/legal.rs`, `crates/core/src/games/yukon/tests/moosehide.rs`,
-  `crates/core/src/solver/yukon/exhaustive.rs`, `docs/tech/workflow.md`
-- **Scope:**
-  - `debug = "line-tables-only"` in the dev profile. A panic still names the file and the line. `workflow.md` says how to get the
-    full information back for a debugger (`CARGO_PROFILE_DEV_DEBUG=2`).
-  - The hint test of Moosehide looks up positions in a set; the Pyramid test clones the game only for moves that can be
-    legal, and still tries the illegal ones; the exhaustive Yukon test is one test per rule set.
-- **Acceptance:** a panic in a test shows file and line; the same positions and moves are checked; first build and build after a
-  small change, before and after.
 
 ## Hints and the end of a game
 
@@ -844,47 +1002,10 @@ every change of a contract. Both run before the clean code cards P8-14 to P8-17,
 - **Acceptance:** as P8-43; a test shows that the log of a crashed run is still there after the next start, and one that the size
   stays limited during a run.
 
-## Keyboard
-
-### P8-52 — Ctrl+C asks before it quits
-
-- **Owner:** Small
-- **Priority:** P2. Owner request 2026-12-04, decision T-67.
-- **Depends on:** none
-- **Files:** `crates/tui/src/app/event.rs`, `crates/tui/src/app/**` (tests), `crates/tui/src/widgets/overlay/**` (only if the dialog
-  must know the key), `locales/*/help.toml` (the text of the key), `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, tests
-- **Problem:** Ctrl+C ends the program at once, and the key lies beside those for undo (Ctrl+Z) and cut or paste.
-- **Scope:**
-  - Ctrl+C opens the existing dialog that asks whether to quit, on every screen and above every window, also while a text is
-    typed, cards are carried or an animation runs. Closing the dialog returns to exactly that state.
-  - Ctrl+C in this dialog quits, so the keyboard always leads out. In a window that is too small for a dialog it quits at once.
-  - Ctrl+Z stays undo, Ctrl+Y stays redo, Ctrl+X stays without a meaning. The same on Windows, macOS and Linux.
-  - Not part of the card: closing the terminal window and Ctrl+Break, which end the program from outside.
-- **Acceptance:** tests for the board, the main menu, the settings, an open window, a search field and the too small window; the
-  second Ctrl+C quits; the help names the new meaning in every offered language.
-
 ## Interface inventory (moved from phase 7)
 
 Found when `docs/tech/ui-inventory.md` was compared with the code (#385); moved from phase 7 on 2026-12-04. O-153 first, then
 O-154, because both change code of the theme; O-155 goes with P8-57.
-
-### O-153 — Light theme with color vision: a focus frame that is visible on dialogs
-
-- **Owner:** Small
-- **Priority:** P2. Accessibility: the frame is nearly invisible for the players the modes are made for.
-- **Depends on:** none
-- **Files:** `crates/tui/src/theme/**`, `assets/themes/light.toml`, `docs/tech/ui-inventory.md`, snapshots
-- **Scope:**
-  - In the light theme the color vision modes set `BorderFocus` to a light yellow or pink (`theme/vision.rs`). On the white
-    `Surface` this is about 1.2:1 to 1.7:1. It is the frame of every dialog, of the docked windows, of the language list
-    and of the focused card.
-  - Add `BorderFocus` on `Surface` to `MARK_PAIRS`, so every theme and every color vision mode is tested at 3:1, then choose
-    colors that reach 3:1 on `Surface` and on `Table`. The normal light theme already has such a color.
-  - `Border` on `Background` is 2.88:1 in the light theme and no test covers it. Find where it is drawn. If it carries
-    information there, raise it to 3:1 and test it; if not, say so in the report.
-- **Acceptance:** the new pair fails before the color change and passes after it; the minimum color difference between
-  the marks (`simulated_meaning_tokens_maintain_minimum_color_difference`) still holds; user themes that pass today are
-  checked on the new pair, and the report says what a player sees when one fails.
 
 ### O-154 — WGL4 test: the real character set; old comments of the interface code
 
@@ -951,22 +1072,6 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
 - **Scope:** the preview draws its table through the same code as the board. Both fields join `PREVIEWED`.
 - **Acceptance:** the test fails without the fix; pictures of two colors and two feels are in the PR.
 
-### P8-55 — New game: the search dialog does not flash
-
-- **Owner:** Small
-- **Priority:** P2. Owner report 2026-12-04.
-- **Depends on:** none
-- **Files:** `crates/tui/src/app/deals.rs`, `crates/tui/src/app/**` (tests), `docs/tech/architecture.md` (only if it describes the dialog)
-- **Problem:** with "Winnable deals only" on, a new game opens the search dialog at once and closes it with the first proven
-  deal. Mostly that takes a moment, so the dialog flashes and nobody can read it.
-- **Scope:**
-  - The dialog opens only when the search lasts longer than about 0.5 seconds. Once open, it stays for at least about 1 second,
-    also when the deal is found earlier.
-  - Esc cancels the search before the dialog opens, too. Other keys and clicks of this time do not reach the old game.
-  - Both times are named constants and come from the clock that the tests control.
-- **Acceptance:** tests for a quick search (no dialog), a slow one, one that ends just after the dialog opened, Esc before and
-  after it opened, and a key pressed in between.
-
 ### P8-56 — "Winnable deals only": a row in the settings and a readable switch
 
 - **Owner:** Medium
@@ -986,21 +1091,3 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
 - **Acceptance:** tests for keyboard and mouse in both places, for the shared value, for ASCII, for the longest translation at
   the smallest supported size, and for a game with changed rules. Pictures of both screens are in the PR.
 
-### P8-57 — Six faults from the scenario pictures
-
-- **Owner:** Small
-- **Priority:** P3. Found in the pictures of P7-09, accepted by the owner 2026-12-04.
-- **Depends on:** P7-09
-- **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/widgets/card/rows.rs`, `crates/tui/src/screens/board/**`, tests
-- **Scope:** each fault can be seen with the named scenario of `dev/scenarios/`.
-  1. `help` at 160x50, docked, Command line: the descriptions of the options lose their column, and lines that were already
-     wrapped wrap again, so single words stand alone. The text wraps once, to the real width.
-  2. `help` at 100x30: the centered window covers the row `Now` and leaves a fragment of it beside the frame.
-  3. `help` at 100x30 and 120x40: the title says "Dock: right" although the window stays centered, because docking needs 130
-     columns. The title names what is on the screen.
-  4. `help`, Rules: the active tab has brackets only, without the color and the underline that Keys and Command line have.
-  5. `board_windows` at 120x40, possible moves: no space between the arrow of the focus and the bullet, and the row and the
-     button Close look focused at the same time.
-  6. `klondike` at 100x30: a column with one face-down card has no label `x1`, while the others have `x2`, `x3` and so on.
-- **Acceptance:** one test per fault that fails without its fix, and the pictures before and after in the PR. A fault that turns
-  out to be intended is left as it is, and the PR says why.
