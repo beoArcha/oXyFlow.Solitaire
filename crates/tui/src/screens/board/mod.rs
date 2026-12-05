@@ -194,6 +194,7 @@ impl BoardScreen {
         self.restarts = 0;
         self.assist = AssistTally::default();
         self.deal = DealCheck::Unchecked;
+        self.here = DealCheck::Unchecked;
         self.settle();
     }
 
@@ -238,6 +239,7 @@ impl BoardScreen {
         self.pointer = Pointer::default();
         self.finishing = None;
         self.assist = AssistTally::default();
+        self.here = DealCheck::Unchecked;
         self.clock = GameClock::stopped(Duration::ZERO);
         self.clock.resume(now);
         self.settle();

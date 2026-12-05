@@ -3,12 +3,12 @@
 //! be won from the position now, which has its own lane in the solver so it never waits behind a
 //! batch of deals.
 //!
-//! An answer belongs to a position: the variant, the seed and the moves played so far. After every
-//! input the position is compared with that of the running game, in [`App::follow_winnable`] and
-//! nowhere else; when it differs the answer is dropped and its query cancelled, so no command that
-//! moves cards has to know about the check. The two answers never contradict each other: a
-//! position that can be won makes the deal winnable, and a deal that cannot be won leaves no
-//! position to ask about.
+//! An answer belongs to a position of one game: the variant, the seed and the moves played so far.
+//! After every input the position is compared with that of the running game, in
+//! [`App::attend_solver`], so no command that moves cards has to know about the check; starting,
+//! resuming or restarting a game drops the answer too, as the new game may be at the same position.
+//! The two answers never contradict each other: a position that can be won makes the deal
+//! winnable, and a deal that cannot be won makes the position unwinnable.
 
 use oxysol_core::{Move, Session, Variant};
 
@@ -85,7 +85,13 @@ impl App {
         let stage = self.ask_position(&spot);
         self.winnable = Some(Asked { spot, stage });
         self.show_here();
-        self.board.announce_asked(self.now, &self.glyphs);
+        match self.settled_answer() {
+            Some((question, proof)) => {
+                self.board
+                    .announce_answer(question, proof, self.now, &self.glyphs);
+            }
+            None => self.board.announce_asked(self.now, &self.glyphs),
+        }
     }
 
     fn ask_position(&mut self, spot: &Spot) -> Stage {
@@ -105,16 +111,18 @@ impl App {
         Stage::Checking(id)
     }
 
-    fn repeat_winnable(&mut self) {
-        let answer = match (
-            self.winnable.as_ref().map(|asked| asked.stage),
-            self.board.deal(),
-        ) {
-            (Some(Stage::Known(proof)), _) => Some((Question::Here, proof)),
-            (Some(Stage::AtDeal), DealCheck::Known(proof)) => Some((Question::Deal, proof)),
+    /// The answer the question asked about already has: that of the position, or that of the deal
+    /// while nothing has been played.
+    fn settled_answer(&self) -> Option<(Question, Proof)> {
+        match (self.winnable.as_ref()?.stage, self.board.deal()) {
+            (Stage::Known(proof), _) => Some((Question::Here, proof)),
+            (Stage::AtDeal, DealCheck::Known(proof)) => Some((Question::Deal, proof)),
             _ => None,
-        };
-        if let Some((question, proof)) = answer {
+        }
+    }
+
+    fn repeat_winnable(&mut self) {
+        if let Some((question, proof)) = self.settled_answer() {
             self.board.repeat_answer(question, proof);
         }
     }
@@ -134,29 +142,28 @@ impl App {
         self.board.set_here(here);
     }
 
-    /// Called after every input, next to `poll_solver`: drops the answer when the running game is
-    /// no longer at the position it was asked about, and keeps the two answers consistent.
-    pub(super) fn follow_winnable(&mut self) {
+    /// Called after every input, once all its moves are made: an answer about a position the game
+    /// has left is dropped before the new answers of the solver are read.
+    pub(super) fn attend_solver(&mut self) {
+        self.follow_winnable();
+        self.poll_solver();
+    }
+
+    fn follow_winnable(&mut self) {
         let Some(asked) = self.winnable.as_ref() else {
             return;
         };
-        let moved = !self
+        let here = self
             .board
             .session()
             .is_some_and(|session| asked.spot.is_where(session));
-        if moved {
+        if !here {
             self.drop_winnable();
-            return;
         }
-        let refuted = self.board.deal() == DealCheck::Known(Proof::Unwinnable);
-        if refuted && matches!(asked.stage, Stage::Checking(_)) {
-            self.solver.cancel(Lane::Position);
-            self.set_stage(Stage::Known(Proof::Unwinnable));
-        }
-        self.show_here();
     }
 
-    fn drop_winnable(&mut self) {
+    /// Forgets the question and cancels its query.
+    pub(super) fn drop_winnable(&mut self) {
         if let Some(Asked {
             stage: Stage::Checking(_),
             ..
@@ -175,8 +182,6 @@ impl App {
 
     /// The answer of the solver for the position asked about.
     pub(super) fn on_position_answer(&mut self, proof: Proof) {
-        let refuted = self.board.deal() == DealCheck::Known(Proof::Unwinnable);
-        let proof = if refuted { Proof::Unwinnable } else { proof };
         self.set_stage(Stage::Known(proof));
         if proof == Proof::Winnable {
             self.deal_follows_position();
@@ -197,11 +202,26 @@ impl App {
         self.record_proof(Proof::Winnable);
     }
 
-    /// Tells the status line the answer for the deal, when a question is open.
-    pub(super) fn announce_deal(&mut self, proof: Proof) {
-        if self.winnable.is_some() {
+    /// The check of the deal has answered. While a question is open, a deal that cannot be won
+    /// settles a position that was being checked or was left unknown, and both answers are told.
+    pub(super) fn on_deal_answer(&mut self, proof: Proof) {
+        let Some(stage) = self.winnable.as_ref().map(|asked| asked.stage) else {
+            return;
+        };
+        let refutes = proof == Proof::Unwinnable
+            && matches!(stage, Stage::Checking(_) | Stage::Known(Proof::Unknown));
+        if refutes {
+            if matches!(stage, Stage::Checking(_)) {
+                self.solver.cancel(Lane::Position);
+            }
+            self.set_stage(Stage::Known(Proof::Unwinnable));
+        }
+        self.show_here();
+        self.board
+            .announce_answer(Question::Deal, proof, self.now, &self.glyphs);
+        if refutes {
             self.board
-                .announce_answer(Question::Deal, proof, self.now, &self.glyphs);
+                .announce_answer(Question::Here, proof, self.now, &self.glyphs);
         }
     }
 }

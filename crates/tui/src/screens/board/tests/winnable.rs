@@ -13,15 +13,15 @@ use crate::solver::{Answer, DealCheck, Lane, Proof};
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
-const SEED: u64 = 5;
-const STANDARD: (u16, u16) = (130, 40);
+pub(super) const SEED: u64 = 5;
+pub(super) const STANDARD: (u16, u16) = (130, 40);
 const COMPACT: (u16, u16) = (100, 30);
 
 const DEAL_YES: &str = "This deal: ✓ winnable";
 const HERE_YES: &str = "From here: ✓ winnable";
-const HERE_NO: &str = "From here: ✗ not winnable";
+pub(super) const HERE_NO: &str = "From here: ✗ not winnable";
 
-fn game(deal: Proof, here: Proof, size: (u16, u16)) -> Harness {
+pub(super) fn game(deal: Proof, here: Proof, size: (u16, u16)) -> Harness {
     let mut h = board_game(Locale::EnUs, KLONDIKE, SEED, size.0, size.1);
     {
         let mut solver = h.solver.borrow_mut();
@@ -33,7 +33,7 @@ fn game(deal: Proof, here: Proof, size: (u16, u16)) -> Harness {
 }
 
 /// A game whose header has room for one of the two answers only: the no-undo badge is in it too.
-fn crowded(locale: Locale, deal: Proof, here: Proof) -> Harness {
+pub(super) fn crowded(locale: Locale, deal: Proof, here: Proof) -> Harness {
     let mut h = board_game(locale, KLONDIKE, SEED, COMPACT.0, COMPACT.1);
     h.app.apply(Effect::Start {
         variant: KLONDIKE,
@@ -49,7 +49,7 @@ fn crowded(locale: Locale, deal: Proof, here: Proof) -> Harness {
     h
 }
 
-fn positions_asked(h: &Harness) -> usize {
+pub(super) fn positions_asked(h: &Harness) -> usize {
     h.solver
         .borrow()
         .submitted
@@ -58,11 +58,11 @@ fn positions_asked(h: &Harness) -> usize {
         .count()
 }
 
-fn status(h: &Harness) -> Option<&'static str> {
+pub(super) fn status(h: &Harness) -> Option<&'static str> {
     h.app.board().status_key()
 }
 
-fn ask_after_a_move(h: &mut Harness) {
+pub(super) fn ask_after_a_move(h: &mut Harness) {
     h.type_char('s');
     h.type_char('w');
 }

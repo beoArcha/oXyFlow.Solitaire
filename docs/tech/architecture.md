@@ -779,17 +779,20 @@ pub struct NullClipboard;                                // every copy fails wit
   no query is sent, and the possible moves entry is inactive with the reason `board.moves.reason.no_check`. While cards are
   carried the check works, the position being the same. The state lives in `app/winnable.rs`: `Asked { spot, stage }`, with
   `Spot` the variant, the seed and the moves played, and `Stage` `Checking(id)`, `AtDeal` (nothing played, so the position
-  is the deal and shows the deal's answer) or `Known(proof)`. `App::follow_winnable` runs after every input, next to
-  `poll_solver`, and nowhere else: when the running game is no longer at the `Spot` (a move, undo, redo, auto-finish,
-  restart, a new game, another saved game) the answer is dropped and the `Position` lane is cancelled, so no command that
-  moves cards knows about the check; an answer with an old id belongs to no stage and is ignored. `w` again at the same
-  position asks nothing: while it is checking nothing happens, with a result the status line repeats the answer. The two
-  answers never contradict each other: a winnable position makes the deal winnable (shown, and stored as for any proof), a
-  deal that is not winnable leaves no position to ask about and answers it as not winnable. The answers are the facts
-  `This deal: ...` and `From here: ...` (`Facts`, fed by `BoardScreen::answers`; the header drops the stock counter first, then
-  the `From here` fact, then the `This deal` fact); when the facts have no room for an answer, the status line (`event`)
-  tells it once when it arrives (`board.status.winnable_*`), and says "Checking..." while it works. "Winnable" means that every
-  card is known, face-down cards and stock included; that sentence stands in the guide window (`g`) and in "How to play", not
+  is the deal and shows the deal's answer) or `Known(proof)`. `App::attend_solver` runs after every
+  input, once the input and the auto-finish have made their moves: it drops the answer of a position the game has left (a
+  move, undo, redo, auto-finish, another game) and cancels the `Position` lane, and only then reads the solver's answers, so
+  an answer that is already waiting is never given to the new position. Starting, resuming and restarting a game drop the
+  answer too, because the new game may be at the same `Spot`. No command that moves cards knows about the check; an answer
+  with an old id belongs to no stage and is ignored. `w` again at the same position asks nothing: while it is checking
+  nothing happens, with a result the status line repeats the answer. The two answers never contradict each other: a
+  winnable position makes the deal winnable (shown, and stored as for any proof); a deal that is not winnable is the answer
+  for the position too: it is not asked, and a check of it that runs or has ended as unknown becomes not winnable. The
+  answers are the facts `This deal: ...` and `From here: ...`, in this order (`Facts`, fed by `BoardScreen::answers`; the
+  header drops the stock counter first, then the `From here` fact, then the `This deal` fact); when the facts have no room
+  for an answer, the status line (`event`) tells it once
+  when it arrives (`board.status.winnable_*`), and says "Checking..." only while a question is being checked. "Winnable"
+  means that every card is known, face-down cards and stock included; that sentence stands in the guide window (`g`) and in "How to play", not
   in the facts. The check marks nothing in the statistics and counts as no hint (T-67). The `Do:` row part is the first to
   go (`priority::WINNABLE`), the possible moves panel has one entry more (`moves_rows` grew by one row at every interface
   size), the guide panel one key row more (`w`), and a guide panel too short for its sections drops, in this order, the `n` row,

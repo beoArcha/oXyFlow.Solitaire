@@ -126,9 +126,13 @@ impl BoardScreen {
             fact(question, check, glyphs).is_some_and(|text| self.fact_visible(&text, now, glyphs));
         if !shown {
             self.status = Some(answer_key(question, proof));
-        } else if self.status == Some(ASKED) {
+        } else if self.status == Some(ASKED) && !self.checking() {
             self.status = None;
         }
+    }
+
+    fn checking(&self) -> bool {
+        [self.deal, self.here].contains(&DealCheck::Checking)
     }
 
     /// Puts "checking" in the status line when `w` was pressed and the facts cannot show it.

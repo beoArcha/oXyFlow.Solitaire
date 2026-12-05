@@ -202,7 +202,7 @@ impl App {
         }
         self.board.set_deal(DealCheck::Known(proof));
         self.record_proof(proof);
-        self.announce_deal(proof);
+        self.on_deal_answer(proof);
     }
 
     /// Writes what is known about the running deal to its history row. The mark is advisory, so a

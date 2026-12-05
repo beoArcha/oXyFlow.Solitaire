@@ -61,10 +61,9 @@ impl App {
         if let Some(before) = menu_before {
             self.play_menu_cue(&before, acted);
         }
-        self.poll_solver();
-        self.follow_winnable();
         let effect = self.advance_finish();
         self.apply(effect);
+        self.attend_solver();
         self.settle_sample();
         self.play_board_cues();
     }

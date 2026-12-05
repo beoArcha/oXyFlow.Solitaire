@@ -243,6 +243,7 @@ impl App {
     ) {
         let options = options.for_variant(variant);
         self.abandon_saved();
+        self.drop_winnable();
         self.solver.cancel(Lane::Deals);
         self.check = None;
         tracing::info!(?variant, seed, ?options, ?origin, "new game dealt");
@@ -292,6 +293,7 @@ impl App {
                 };
                 let (variant, seed) = (session.variant(), session.seed());
                 let solvable = solver_covers(variant, session.options());
+                self.drop_winnable();
                 self.board.begin(session, start, self.now);
                 let counters = self.stored_counters(id);
                 self.board.set_assist(counters.assist);

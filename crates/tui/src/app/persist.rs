@@ -95,6 +95,7 @@ impl App {
     /// Restarts the running game. In a game without undo the restart is counted and written at
     /// once to its history row, so a quit or a crash cannot lose it.
     pub(super) fn restart_game(&mut self) {
+        self.drop_winnable();
         if !self.board.restart(self.now) {
             return;
         }
