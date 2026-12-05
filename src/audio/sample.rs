@@ -24,22 +24,9 @@ const LISTEN_TAIL: Duration = Duration::from_secs(2);
 /// No effect is as long as this, so effects are never cut.
 const LONGEST_EFFECT: Duration = Duration::from_secs(2);
 
-/// What a sample plays: clips in order, or a listen of the fade on a win.
-pub(super) enum Playback<'a> {
-    Clips(Vec<(&'a str, Duration)>),
-    Listen(ListenPlan<'a>),
-}
-
-/// What `sample` plays. `turn` is the number of the sample.
-pub(super) fn playback(sample: SoundSample, library: &Library, turn: u64) -> Playback<'_> {
-    match sample {
-        SoundSample::FadeOnWin { genres, families } => listen_plan(genres, families, library, turn)
-            .map_or_else(|| Playback::Clips(Vec::new()), Playback::Listen),
-        other => Playback::Clips(clips(other, library, turn)),
-    }
-}
-
-fn listen_plan(
+/// The listen of a win over music of `genres` and win pieces of `families`, or `None` when no piece
+/// of them exists.
+pub(super) fn listen_plan(
     genres: MusicGenres,
     families: CelebrationFamilies,
     library: &Library,

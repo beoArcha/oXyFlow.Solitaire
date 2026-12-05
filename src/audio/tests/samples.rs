@@ -5,7 +5,7 @@ use oxysol_audio::{Audition, MAX_CLIPS};
 use oxysol_tui::audio::SoundSample;
 use oxysol_tui::settings::{CelebrationChoice, CelebrationFamilies};
 
-use super::sample::{Playback, clips, playback};
+use super::sample::{clips, listen_plan};
 use super::step::load_library;
 use super::*;
 
@@ -144,7 +144,7 @@ fn a_fade_on_win_sample_is_a_listen_of_an_allowed_piece_and_a_win_piece() {
         families,
     };
     for turn in 0..TURNS {
-        let Playback::Listen(plan) = playback(sample, &lib, turn) else {
+        let Some(plan) = listen_plan(only(MusicGenre::Jazz), families, &lib, turn) else {
             panic!("a listen expected for {sample:?}");
         };
         assert!(

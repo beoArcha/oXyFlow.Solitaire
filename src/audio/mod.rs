@@ -267,9 +267,16 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
         let Some(library) = self.player.library().cloned() else {
             return;
         };
-        match sample::playback(sample, &library, self.sample_turn) {
-            sample::Playback::Clips(clips) => self.player.audition(&clips),
-            sample::Playback::Listen(plan) => self.player.listen(&plan),
+        match sample {
+            SoundSample::FadeOnWin { genres, families } => {
+                match sample::listen_plan(genres, families, &library, self.sample_turn) {
+                    Some(plan) => self.player.listen(&plan),
+                    None => self.player.audition(&[]),
+                }
+            }
+            other => self
+                .player
+                .audition(&sample::clips(other, &library, self.sample_turn)),
         }
         self.sample_turn = self.sample_turn.wrapping_add(1);
     }
