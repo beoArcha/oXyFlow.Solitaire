@@ -14,6 +14,7 @@ use self::deals::Check;
 use self::display::FullScreenState;
 use self::priority::PriorityState;
 use self::search::Search;
+use self::winnable::Asked;
 use crate::audio::{Audio, SoundSample, StyleInfo};
 use crate::caps::TerminalCaps;
 use crate::card_style::{CardStyles, DEFAULT_BACK, DEFAULT_FRONT};
@@ -82,6 +83,7 @@ pub struct App {
     priority: PriorityState,
     search: Option<Search>,
     check: Option<Check>,
+    winnable: Option<Asked>,
     next_query: u64,
     caps: TerminalCaps,
     sound_styles: Vec<StyleInfo>,
@@ -144,6 +146,7 @@ impl App {
             priority: PriorityState::new(priority),
             search: None,
             check: None,
+            winnable: None,
             next_query: 0,
             caps,
             sound_styles,
@@ -381,6 +384,7 @@ mod records;
 mod search;
 #[cfg(feature = "dev")]
 pub mod snapshot;
+mod winnable;
 
 #[cfg(test)]
 mod caps_lock_tests;

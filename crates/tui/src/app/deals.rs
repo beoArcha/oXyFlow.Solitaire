@@ -7,7 +7,7 @@ use oxysol_core::{GameOptions, Variant};
 use super::search::{SEED_CAP, Search, SearchCommand, Step};
 use super::{App, Modal};
 use crate::screens::stats::Target;
-use crate::solver::{Answer, DealCheck, Proof, Query};
+use crate::solver::{Answer, DealCheck, Lane, Proof, Query};
 use crate::storage::GameId;
 
 /// A deal being checked in the background.
@@ -29,7 +29,7 @@ pub(super) enum Origin {
 }
 
 impl App {
-    fn next_query_id(&mut self) -> u64 {
+    pub(super) fn next_query_id(&mut self) -> u64 {
         let id = self.next_query;
         self.next_query += 1;
         id
@@ -43,11 +43,7 @@ impl App {
         let seeds: Vec<u64> = (0..SEED_CAP).map(|_| (self.seeds)()).collect();
         for seed in &seeds {
             let id = self.next_query_id();
-            self.solver.submit(Query {
-                id,
-                variant,
-                seed: *seed,
-            });
+            self.solver.submit(Query::deal(id, variant, *seed));
         }
         if let Some(search) = self.search.as_mut() {
             search.begin_batch(first_id, seeds);
@@ -56,7 +52,7 @@ impl App {
 
     /// Opens the search dialog and queues the first batch of seeds.
     pub(super) fn begin_search(&mut self, variant: Variant, undo_allowed: bool) {
-        self.solver.cancel();
+        self.solver.cancel(Lane::Deals);
         self.check = None;
         self.search = Some(Search::new(variant, undo_allowed));
         self.submit_batch();
@@ -111,7 +107,7 @@ impl App {
     }
 
     fn end_search(&mut self) {
-        self.solver.cancel();
+        self.solver.cancel(Lane::Deals);
         self.search = None;
     }
 
@@ -132,6 +128,12 @@ impl App {
             self.on_search_answer(answer);
         } else if self.check.is_some_and(|check| check.id == answer.id) {
             self.on_check_answer(answer.proof);
+        } else if self
+            .winnable
+            .as_ref()
+            .is_some_and(|asked| asked.owns(answer.id))
+        {
+            self.on_position_answer(answer.proof);
         } else if let Some(game) = self.stats.record_answer(answer) {
             self.store_proof(game, answer.proof);
         }
@@ -144,11 +146,8 @@ impl App {
             .into_iter()
             .map(|target| {
                 let id = self.next_query_id();
-                self.solver.submit(Query {
-                    id,
-                    variant: target.variant,
-                    seed: target.seed,
-                });
+                self.solver
+                    .submit(Query::deal(id, target.variant, target.seed));
                 (id, target.game)
             })
             .collect();
@@ -158,7 +157,7 @@ impl App {
     /// Ends the checks of the statistics screen and drops the queries the solver has not started.
     pub(super) fn stop_stats_check(&mut self) {
         if self.stats.end_run() {
-            self.solver.cancel();
+            self.solver.cancel(Lane::Deals);
         }
     }
 
@@ -191,7 +190,7 @@ impl App {
         let id = self.next_query_id();
         self.check = Some(Check { id, seed });
         self.board.set_deal(DealCheck::Checking);
-        self.solver.submit(Query { id, variant, seed });
+        self.solver.submit(Query::deal(id, variant, seed));
     }
 
     fn on_check_answer(&mut self, proof: Proof) {
@@ -203,6 +202,7 @@ impl App {
         }
         self.board.set_deal(DealCheck::Known(proof));
         self.record_proof(proof);
+        self.on_deal_answer(proof);
     }
 
     /// Writes what is known about the running deal to its history row. The mark is advisory, so a

@@ -32,6 +32,7 @@ waste_quick_move = "Envie a carta do topo do descarte para o melhor destino, de 
 waste_to_here = "Envie a carta do topo do descarte para o monte sob o cursor."
 undo = "Desfaça a última jogada."
 hint = "Destaque uma jogada que você pode fazer."
+winnable = "Pergunta ao solucionador se o jogo, e a partida daqui, pode ser vencido com todas as cartas conhecidas."
 mouse = "Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino; clique no monte para comprar."
 mouse_scorpion = "Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino. Em Escorpião e Vespa, clique no monte para distribuir."
 

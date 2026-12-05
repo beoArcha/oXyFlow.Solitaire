@@ -16,6 +16,7 @@ use super::cursor::{Cursor, focusable};
 use super::moves_panel::toggle_moves;
 use super::{BoardScreen, toggle_guide};
 use crate::action::Action;
+use crate::glyphs::Glyphs;
 use crate::mouse::{left_press, left_release, right_press};
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::guide;
@@ -86,7 +87,7 @@ impl BoardScreen {
                 return effect;
             }
             self.leave_panel();
-            if self.on_seed(cell, ctx.now) {
+            if self.on_seed(cell, ctx.now, ctx.glyphs) {
                 return self.dispatch(Action::CopySeed);
             }
             return self.press(cell, ctx.now);
@@ -100,9 +101,9 @@ impl BoardScreen {
         Effect::None
     }
 
-    fn on_seed(&self, cell: (u16, u16), now: Instant) -> bool {
+    fn on_seed(&self, cell: (u16, u16), now: Instant, glyphs: &Glyphs) -> bool {
         let parts = self.chrome();
-        let Some(facts) = self.facts(now) else {
+        let Some(facts) = self.facts(now, glyphs) else {
             return false;
         };
         let seed = match (parts.header, parts.guide) {

@@ -73,6 +73,11 @@ const HINT: Control = Control {
     text: "rules.control.hint",
 };
 
+const WINNABLE: Control = Control {
+    actions: &[Action::Winnable],
+    text: "rules.control.winnable",
+};
+
 const KLONDIKE: Page = Page {
     goal: &["rules.klondike.goal"],
     layout: &[
@@ -97,6 +102,7 @@ const KLONDIKE: Page = Page {
         WASTE_QUICK_MOVE,
         UNDO,
         HINT,
+        WINNABLE,
     ],
     controls_note: "rules.control.mouse",
     tips: &[
@@ -121,7 +127,9 @@ const SPIDER: Page = Page {
         "rules.spider.moves_4",
         "rules.spider.moves_5",
     ],
-    controls: &[NAVIGATE, SELECT, BACK, DEAL, RUN, QUICK_MOVE, UNDO, HINT],
+    controls: &[
+        NAVIGATE, SELECT, BACK, DEAL, RUN, QUICK_MOVE, UNDO, HINT, WINNABLE,
+    ],
     controls_note: "rules.control.mouse",
     tips: &[
         "rules.spider.tips_1",
@@ -141,7 +149,9 @@ const FREECELL: Page = Page {
         "rules.freecell.moves_4",
         "rules.freecell.moves_5",
     ],
-    controls: &[NAVIGATE, SELECT, BACK, RUN, QUICK_MOVE, UNDO, HINT],
+    controls: &[
+        NAVIGATE, SELECT, BACK, RUN, QUICK_MOVE, UNDO, HINT, WINNABLE,
+    ],
     controls_note: "rules.control.mouse",
     tips: &[
         "rules.freecell.tips_1",
@@ -174,6 +184,7 @@ const PYRAMID: Page = Page {
         WASTE_QUICK_MOVE,
         UNDO,
         HINT,
+        WINNABLE,
     ],
     controls_note: "rules.control.mouse",
     tips: &[
@@ -200,7 +211,9 @@ const YUKON: Page = Page {
         "rules.yukon.moves_4",
         "rules.yukon.moves_5",
     ],
-    controls: &[NAVIGATE, SELECT, BACK, RUN, QUICK_MOVE, UNDO, HINT],
+    controls: &[
+        NAVIGATE, SELECT, BACK, RUN, QUICK_MOVE, UNDO, HINT, WINNABLE,
+    ],
     controls_note: "rules.control.mouse",
     tips: &[
         "rules.yukon.tips_1",
@@ -254,7 +267,9 @@ const GOLF: Page = Page {
         "rules.golf.moves_3",
         "rules.golf.moves_4",
     ],
-    controls: &[NAVIGATE, SELECT, BACK, STOCK, QUICK_MOVE, UNDO, HINT],
+    controls: &[
+        NAVIGATE, SELECT, BACK, STOCK, QUICK_MOVE, UNDO, HINT, WINNABLE,
+    ],
     controls_note: "rules.control.mouse",
     tips: &[
         "rules.golf.tips_1",
@@ -272,7 +287,9 @@ const TRIPEAKS: Page = Page {
         "rules.tripeaks.moves_3",
         "rules.tripeaks.moves_4",
     ],
-    controls: &[NAVIGATE, SELECT, BACK, STOCK, QUICK_MOVE, UNDO, HINT],
+    controls: &[
+        NAVIGATE, SELECT, BACK, STOCK, QUICK_MOVE, UNDO, HINT, WINNABLE,
+    ],
     controls_note: "rules.control.mouse",
     tips: &[
         "rules.tripeaks.tips_1",

@@ -1,6 +1,8 @@
-//! The worker thread behind [`oxysol_tui::Solver`]: deals are solved off the UI thread, one at a
-//! time, in the order they were queued. Cancelling bumps a generation counter, so queued jobs and
-//! the answer of the job in flight are dropped without any shared lock.
+//! The worker threads behind [`oxysol_tui::Solver`]: searches run off the UI thread, one at a time
+//! in each of the two lanes (whole deals, and a position in play), in the order they were queued.
+//! Cancelling a lane bumps its generation counter, so its queued jobs and the answer of its job in
+//! flight are dropped without any shared lock, and the other lane is left alone. At most two
+//! searches run at the same time.
 
 use std::io;
 use std::sync::Arc;
@@ -8,13 +10,17 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 
-use oxysol_core::{SolveBudget, Verdict, solve};
-use oxysol_tui::{Answer, Proof, Query, Solver};
+use oxysol_tui::{Answer, Lane, Proof, Query, Solver, prove};
 use thiserror::Error;
 
 use crate::priority::{Native, SystemPriority, lower_solver_thread};
 
-/// The worker thread could not be started.
+/// The name of the thread of the deals lane.
+const DEALS_THREAD: &str = "oxysol-solver";
+/// The name of the thread of the position lane.
+const POSITION_THREAD: &str = "oxysol-solver-position";
+
+/// A worker thread could not be started.
 #[derive(Debug, Error)]
 #[error("the solver thread could not be started")]
 pub struct SolverError(#[from] io::Error);
@@ -24,27 +30,18 @@ struct Job {
     generation: u64,
 }
 
-fn proof_of(verdict: &Verdict) -> Proof {
-    match verdict {
-        Verdict::Winnable { .. } => Proof::Winnable,
-        Verdict::Unwinnable => Proof::Unwinnable,
-        Verdict::Unknown => Proof::Unknown,
-    }
-}
-
 fn work(jobs: &Receiver<Job>, answers: &Sender<Answer>, generation: &AtomicU64) {
     while let Ok(job) = jobs.recv() {
         if job.generation != generation.load(Ordering::Acquire) {
             continue;
         }
-        let Query { id, variant, seed } = job.query;
-        let verdict = solve(variant, seed, SolveBudget::default_for(variant));
+        let proof = prove(&job.query);
         if job.generation != generation.load(Ordering::Acquire) {
             continue;
         }
         let answer = Answer {
-            id,
-            proof: proof_of(&verdict),
+            id: job.query.id,
+            proof,
         };
         if answers.send(answer).is_err() {
             return;
@@ -52,30 +49,23 @@ fn work(jobs: &Receiver<Job>, answers: &Sender<Answer>, generation: &AtomicU64) 
     }
 }
 
-/// A [`Solver`] that runs [`oxysol_core::solve`] with the default budget of each game on its own
-/// thread. When the thread is gone, queries are answered [`Proof::Unknown`] so that no search
-/// waits for ever.
-pub struct ThreadSolver {
+/// One thread with its queue, its generation counter and its answers.
+struct Worker {
     jobs: Sender<Job>,
     answers: Receiver<Answer>,
     generation: Arc<AtomicU64>,
     orphaned: Vec<Answer>,
 }
 
-impl ThreadSolver {
-    /// Starts the worker thread below the UI thread.
-    pub fn spawn() -> Result<Self, SolverError> {
-        Self::spawn_with(Arc::new(SystemPriority))
-    }
-
-    /// Starts the worker thread; it lowers its own priority through `native` before it works.
-    pub fn spawn_with(native: Arc<dyn Native>) -> Result<Self, SolverError> {
+impl Worker {
+    /// Starts the thread `name`; it lowers its own priority through `native` before it works.
+    fn spawn(name: &str, native: Arc<dyn Native>) -> Result<Self, SolverError> {
         let (job_sender, job_receiver) = channel();
         let (answer_sender, answer_receiver) = channel();
         let generation = Arc::new(AtomicU64::new(0));
         let worker_generation = Arc::clone(&generation);
         thread::Builder::new()
-            .name("oxysol-solver".to_owned())
+            .name(name.to_owned())
             .spawn(move || {
                 lower_solver_thread(native.as_ref());
                 work(&job_receiver, &answer_sender, &worker_generation);
@@ -89,7 +79,7 @@ impl ThreadSolver {
     }
 
     #[cfg(test)]
-    fn without_worker() -> Self {
+    fn stopped() -> Self {
         let (jobs, _) = channel();
         let (_, answers) = channel();
         Self {
@@ -99,15 +89,14 @@ impl ThreadSolver {
             orphaned: Vec::new(),
         }
     }
-}
 
-impl Solver for ThreadSolver {
     fn submit(&mut self, query: Query) {
         let generation = self.generation.load(Ordering::Acquire);
+        let id = query.id;
         if self.jobs.send(Job { query, generation }).is_err() {
-            tracing::warn!("the solver thread has stopped; answering unknown");
+            tracing::warn!("a solver thread has stopped; answering unknown");
             self.orphaned.push(Answer {
-                id: query.id,
+                id,
                 proof: Proof::Unknown,
             });
         }
@@ -128,98 +117,59 @@ impl Solver for ThreadSolver {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use std::time::{Duration, Instant};
+/// A [`Solver`] that runs [`prove`], the engine with the default budget of each game, on a thread
+/// per lane. When a thread is gone, its queries are answered [`Proof::Unknown`] so that no search
+/// waits for ever.
+pub struct ThreadSolver {
+    deals: Worker,
+    position: Worker,
+}
 
-    use oxysol_core::{DrawCount, Variant, YukonRules};
-
-    use super::*;
-    use crate::priority::Flavour;
-    use crate::priority::fake::{Answer as FakeAnswer, FakeNative};
-
-    const WAIT: Duration = Duration::from_secs(120);
-
-    fn query(id: u64, variant: Variant, seed: u64) -> Query {
-        Query { id, variant, seed }
+impl ThreadSolver {
+    /// Starts the worker threads below the UI thread.
+    pub fn spawn() -> Result<Self, SolverError> {
+        Self::spawn_with(Arc::new(SystemPriority))
     }
 
-    fn collect(solver: &mut ThreadSolver, count: usize) -> Vec<Answer> {
-        let started = Instant::now();
-        let mut answers = Vec::new();
-        while answers.len() < count && started.elapsed() < WAIT {
-            answers.extend(solver.poll());
-            thread::sleep(Duration::from_millis(5));
+    /// Starts the worker threads; each lowers its own priority through `native` before it works.
+    pub fn spawn_with(native: Arc<dyn Native>) -> Result<Self, SolverError> {
+        Ok(Self {
+            deals: Worker::spawn(DEALS_THREAD, Arc::clone(&native))?,
+            position: Worker::spawn(POSITION_THREAD, native)?,
+        })
+    }
+
+    #[cfg(test)]
+    fn without_worker() -> Self {
+        Self {
+            deals: Worker::stopped(),
+            position: Worker::stopped(),
         }
-        answers
     }
 
-    #[test]
-    fn deals_are_answered_in_order_and_some_freecell_deal_is_proven_winnable() {
-        let Ok(mut solver) = ThreadSolver::spawn() else {
-            panic!("the solver thread must start");
-        };
-        for seed in 0..4 {
-            solver.submit(query(seed + 1, Variant::FreeCell, seed));
+    fn worker(&mut self, lane: Lane) -> &mut Worker {
+        match lane {
+            Lane::Deals => &mut self.deals,
+            Lane::Position => &mut self.position,
         }
-        let answers = collect(&mut solver, 4);
-        let ids: Vec<u64> = answers.iter().map(|answer| answer.id).collect();
-        assert_eq!(ids, vec![1, 2, 3, 4]);
-        assert!(answers.iter().any(|answer| answer.proof == Proof::Winnable));
-    }
-
-    #[test]
-    fn a_yukon_deal_gets_a_real_answer() {
-        let Ok(mut solver) = ThreadSolver::spawn() else {
-            panic!("the solver thread must start");
-        };
-        let yukon = Variant::Yukon(YukonRules::Classic);
-        solver.submit(query(1, yukon, 1));
-        solver.submit(query(2, yukon, 24));
-        let proofs: Vec<Proof> = collect(&mut solver, 2)
-            .iter()
-            .map(|answer| answer.proof)
-            .collect();
-        assert_eq!(proofs, vec![Proof::Winnable, Proof::Unwinnable]);
-    }
-
-    #[test]
-    fn cancelling_drops_queued_jobs_and_keeps_the_worker_usable() {
-        let Ok(mut solver) = ThreadSolver::spawn() else {
-            panic!("the solver thread must start");
-        };
-        for seed in 0..30 {
-            solver.submit(query(seed, Variant::Klondike(DrawCount::Three), seed));
-        }
-        solver.cancel();
-        solver.submit(query(99, Variant::FreeCell, 0));
-        let answers = collect(&mut solver, 1);
-        assert!(!answers.is_empty());
-        assert!(answers.iter().all(|answer| answer.id == 99), "{answers:?}");
-    }
-
-    #[test]
-    fn the_worker_lowers_its_own_priority_before_it_answers() {
-        let fake = Arc::new(FakeNative::new(Flavour::Windows, FakeAnswer::Accept));
-        let Ok(mut solver) = ThreadSolver::spawn_with(fake.clone()) else {
-            panic!("the solver thread must start");
-        };
-        solver.submit(query(1, Variant::FreeCell, 0));
-        assert_eq!(collect(&mut solver, 1).len(), 1);
-        assert_eq!(fake.thread_calls(), 1);
-        assert!(fake.process_calls().is_empty());
-    }
-
-    #[test]
-    fn a_stopped_worker_answers_unknown_instead_of_hanging_the_search() {
-        let mut solver = ThreadSolver::without_worker();
-        solver.submit(query(7, Variant::FreeCell, 1));
-        assert_eq!(
-            solver.poll(),
-            vec![Answer {
-                id: 7,
-                proof: Proof::Unknown
-            }]
-        );
     }
 }
+
+impl Solver for ThreadSolver {
+    fn submit(&mut self, query: Query) {
+        self.worker(query.lane()).submit(query);
+    }
+
+    fn cancel(&mut self, lane: Lane) {
+        self.worker(lane).cancel();
+    }
+
+    fn poll(&mut self) -> Vec<Answer> {
+        let mut answers = self.deals.poll();
+        answers.extend(self.position.poll());
+        answers
+    }
+}
+
+#[cfg(test)]
+mod tests;

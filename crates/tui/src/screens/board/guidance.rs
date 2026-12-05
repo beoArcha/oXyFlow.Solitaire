@@ -59,6 +59,9 @@ impl BoardScreen {
     /// covered.
     pub(super) fn guidance(&self) -> Option<Guidance> {
         let mut guidance = self.moment()?;
+        if self.winnable_available() {
+            guidance.usable.push(Action::Winnable);
+        }
         if self.panel_unavailable() {
             guidance.tail.insert(
                 0,
@@ -144,6 +147,13 @@ impl BoardScreen {
         if hint {
             possible.push(part(Action::Hint, "board.action.hint", priority::HINT));
             usable.push(Action::Hint);
+        }
+        if self.winnable_available() {
+            possible.push(part(
+                Action::Winnable,
+                "board.action.winnable",
+                priority::WINNABLE,
+            ));
         }
         self.push_finish(&mut possible, &mut usable);
         if self.undo_allowed && session.can_undo() {

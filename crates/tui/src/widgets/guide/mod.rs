@@ -1,7 +1,7 @@
 //! The guide panel beside the board: a framed panel with its title in the top border, a `Game`
 //! compartment with the game information and the new game button on top, then the `Goal`, `Keys`,
 //! `Mouse` and `Legend` sections. The `n` row of the `Keys` section is the first thing a short panel
-//! drops. It never repeats a fact of the controls strip under the board: what is focused and
+//! drops, then the mouse section, the legend and the goal; the keys are never cut. It never repeats a fact of the controls strip under the board: what is focused and
 //! what can be done now live there, the panel holds the game facts and the fixed reference.
 
 mod keys;
@@ -121,7 +121,7 @@ fn sections(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Part> {
     let (keys, new_game) = without_last(keys::keys(guide, width, ctx));
     vec![
         Part::new(
-            0,
+            1,
             section(
                 "board.guide.goal_title",
                 keys::goal(guide.variant, width, ctx),
@@ -130,12 +130,12 @@ fn sections(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Part> {
         ),
         Part::new(0, section("board.guide.keys_title", keys, ctx)),
         Part {
-            rank: 3,
+            rank: 4,
             glued: true,
             lines: new_game,
         },
         Part::new(
-            2,
+            3,
             section(
                 "board.guide.mouse_title",
                 keys::mouse(guide.variant, width, ctx),
@@ -143,7 +143,7 @@ fn sections(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Part> {
             ),
         ),
         Part::new(
-            1,
+            2,
             section("board.guide.legend_title", legend::lines(width, ctx), ctx),
         ),
     ]
@@ -155,8 +155,8 @@ fn without_last(mut lines: Vec<Line<'static>>) -> (Vec<Line<'static>>, Vec<Line<
     (lines, last)
 }
 
-/// The parts that fit `rows` rows: the `n` row goes first, then the mouse section and the legend,
-/// so a short panel never shows a heading without its lines.
+/// The parts that fit `rows` rows: the `n` row goes first, then the mouse section, the legend and
+/// the goal, so a short panel never shows a heading without its lines and never cuts the keys.
 fn fitted(mut parts: Vec<Part>, rows: usize) -> Vec<Part> {
     let total = |parts: &[Part]| parts.iter().map(|part| part.lines.len()).sum::<usize>();
     while total(&parts) > rows {
@@ -181,6 +181,14 @@ pub fn window_lines(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<L
     game.extend(guide.game.iter().cloned());
     let mut all = vec![Part::new(0, game)];
     all.extend(sections(guide, width, ctx));
+    all.push(Part::new(
+        0,
+        section(
+            "board.guide.winnable_title",
+            keys::winnable_note(width, ctx),
+            ctx,
+        ),
+    ));
     stacked(all, usize::MAX)
 }
 

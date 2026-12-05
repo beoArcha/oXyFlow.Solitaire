@@ -29,12 +29,16 @@ fn the_winnable_verdict_shows_in_the_header_and_in_the_game_section_of_the_windo
     h.solver.borrow_mut().verdicts.insert(5, Proof::Winnable);
     h.app.apply(Effect::Resume);
     h.send(Input::Tick);
-    assert!(h.lines()[0].contains("Winnable: yes"), "{}", h.lines()[0]);
+    assert!(
+        h.lines()[0].contains("This deal: ✓ winnable"),
+        "{}",
+        h.lines()[0]
+    );
     h.type_char('g');
     let lines = h.lines();
     let game = lines.iter().position(|line| line.contains("Game"));
     let facts: String = game.map_or(String::new(), |row| lines[row..row + 8].concat());
-    assert!(facts.contains("Winnable: yes"), "{facts}");
+    assert!(facts.contains("This deal: ✓ winnable"), "{facts}");
     h.press(KeyCode::Esc);
-    assert!(h.lines()[0].contains("Winnable: yes"));
+    assert!(h.lines()[0].contains("This deal: ✓ winnable"));
 }

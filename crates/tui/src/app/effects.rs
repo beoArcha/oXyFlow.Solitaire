@@ -13,7 +13,7 @@ use crate::input::primary_key_event;
 use crate::screens::Effect;
 use crate::screens::board::Start;
 use crate::settings::{CardSizeSetting, Settings};
-use crate::solver::{DealCheck, Proof, solver_covers};
+use crate::solver::{DealCheck, Lane, Proof, solver_covers};
 use crate::widgets::overlay::dock::DockState;
 use crate::widgets::overlay::{HowToPlay, Rules, WinState};
 
@@ -49,6 +49,7 @@ impl App {
             Effect::HowToPlay => self.open_how_to_play(),
             Effect::Listen => self.toggle_sample(),
             Effect::CopySeed(seed) => self.copy_seed(seed),
+            Effect::Winnable => self.ask_winnable(),
             Effect::CheckWinnable(targets) => self.start_stats_check(targets),
             Effect::ClearHistory => self.clear_history(),
             Effect::Quit => {
@@ -242,7 +243,8 @@ impl App {
     ) {
         let options = options.for_variant(variant);
         self.abandon_saved();
-        self.solver.cancel();
+        self.drop_winnable();
+        self.solver.cancel(Lane::Deals);
         self.check = None;
         tracing::info!(?variant, seed, ?options, ?origin, "new game dealt");
         let recorded = self
@@ -291,6 +293,7 @@ impl App {
                 };
                 let (variant, seed) = (session.variant(), session.seed());
                 let solvable = solver_covers(variant, session.options());
+                self.drop_winnable();
                 self.board.begin(session, start, self.now);
                 let counters = self.stored_counters(id);
                 self.board.set_assist(counters.assist);
@@ -298,7 +301,7 @@ impl App {
                     self.board.set_restarts(counters.restarts);
                 }
                 self.enter_board();
-                self.solver.cancel();
+                self.solver.cancel(Lane::Deals);
                 if solvable {
                     self.start_check(variant, seed);
                 }

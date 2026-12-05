@@ -32,6 +32,7 @@ waste_quick_move = "Invia la carta in cima agli scarti alla sua meta migliore da
 waste_to_here = "Invia la carta in cima agli scarti sulla pila sotto il cursore."
 undo = "Annulla l'ultima mossa."
 hint = "Evidenzia una mossa disponibile."
+winnable = "Chiede al risolutore se la mano, e la partita da qui, si può vincere conoscendo tutte le carte."
 mouse = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore; clicca sul mazzo per pescare."
 mouse_scorpion = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore. A Scorpione e Vespa, clicca sul mazzo per distribuire."
 

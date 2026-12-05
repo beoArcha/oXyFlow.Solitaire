@@ -32,6 +32,7 @@ waste_quick_move = "Envoie la carte du dessus de la défausse vers sa meilleure 
 waste_to_here = "Envoie la carte du dessus de la défausse sur la pile sous le curseur."
 undo = "Annule le dernier coup."
 hint = "Met en surbrillance un coup possible."
+winnable = "Demande au solveur si la donne, et la partie depuis ici, peut être gagnée en connaissant toutes les cartes."
 mouse = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible ; clique sur la pioche pour tirer."
 mouse_scorpion = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible. Au Scorpion et à Guêpe, clique sur la pioche pour distribuer."
 

@@ -17,12 +17,14 @@ mod marks;
 mod mouse;
 mod moves;
 mod moves_panel;
+mod moves_reasons;
 mod now;
 mod priority;
 mod status;
 #[cfg(test)]
 mod tests;
 mod view;
+mod winnable;
 mod zoom;
 
 use std::time::{Duration, Instant};
@@ -36,8 +38,8 @@ use self::assist::AssistTally;
 use self::choices::Choice;
 use self::cursor::Cursor;
 use self::finish::Finishing;
-use self::header::Facts;
 use self::mouse::Pointer;
+pub use self::winnable::Question;
 use super::{Effect, ViewCtx};
 use crate::action::Action;
 use crate::app::Modal;
@@ -85,6 +87,7 @@ pub struct BoardScreen {
     restarts: u32,
     assist: AssistTally,
     deal: DealCheck,
+    here: DealCheck,
     guide_panel: bool,
     moves_panel: bool,
     target_marks: bool,
@@ -138,6 +141,7 @@ impl Default for BoardScreen {
             restarts: 0,
             assist: AssistTally::default(),
             deal: DealCheck::Unchecked,
+            here: DealCheck::Unchecked,
             guide_panel: true,
             moves_panel: true,
             target_marks: true,
@@ -190,6 +194,7 @@ impl BoardScreen {
         self.restarts = 0;
         self.assist = AssistTally::default();
         self.deal = DealCheck::Unchecked;
+        self.here = DealCheck::Unchecked;
         self.settle();
     }
 
@@ -234,6 +239,7 @@ impl BoardScreen {
         self.pointer = Pointer::default();
         self.finishing = None;
         self.assist = AssistTally::default();
+        self.here = DealCheck::Unchecked;
         self.clock = GameClock::stopped(Duration::ZERO);
         self.clock.resume(now);
         self.settle();
@@ -321,18 +327,6 @@ impl BoardScreen {
         }
         marks.completion = marks::completion(session.variant());
         marks
-    }
-
-    fn facts(&self, now: Instant) -> Option<Facts> {
-        let session = self.session.as_ref()?;
-        let facts = Facts::new(
-            session,
-            self.elapsed(now),
-            self.undo_allowed,
-            self.restarts,
-            self.deal,
-        );
-        Some(facts.with_card_size(self.card_size_note()))
     }
 
     /// Takes over the settings and the theme frame. They decide the screen split, so that drawing,

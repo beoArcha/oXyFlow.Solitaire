@@ -32,6 +32,7 @@ waste_quick_move = "Send the top card of the waste to its best target from anywh
 waste_to_here = "Send the top card of the waste to the pile under the cursor."
 undo = "Take back the last move."
 hint = "Highlight a move you can make."
+winnable = "Ask the solver whether the deal, and the game from here, can be won with every card known."
 mouse = "With the mouse: click a card, then click its target; double-click sends a card to its best target; click the stock to draw."
 mouse_scorpion = "With the mouse: click a card, then click its target; double-click sends a card to its best target. In Scorpion and Wasp, click the stock to deal."
 

@@ -206,10 +206,10 @@ fn enter_on_an_inactive_entry_says_so_and_enter_on_an_active_one_runs_it() {
     }
     assert_eq!(board(&h).panel_focus, Some(4));
     assert!(!active(&h, Action::Back));
-    for _ in 0..3 {
+    for _ in 0..4 {
         h.press(KeyCode::Down);
     }
-    assert_eq!(entries(&h)[7].action, Action::Redo);
+    assert_eq!(entries(&h)[8].action, Action::Redo);
     h.press(KeyCode::Enter);
     assert_eq!(status(&h), Some("board.status.not_possible"));
     assert_eq!(moves_made(&h), 1);
@@ -370,6 +370,8 @@ fn the_window_footer_names_the_close_key_and_its_button_closes_it() {
 fn the_compact_do_row_keeps_working_and_the_key_is_in_help() {
     let mut h = english(KLONDIKE, COMPACT);
     h.type_char('?');
+    assert!(h.text().contains("Winnable?"));
+    h.press(KeyCode::PageDown);
     assert!(h.text().contains("Possible moves panel"));
 }
 
@@ -388,7 +390,7 @@ fn a_game_lists_stock_and_waste_moves_only_for_piles_it_has() {
         }
     }
     let freecell = english(Variant::FreeCell, STANDARD);
-    assert_eq!(entries(&freecell).len(), 9);
+    assert_eq!(entries(&freecell).len(), 10);
 }
 
 #[test]

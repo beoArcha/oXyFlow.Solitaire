@@ -179,6 +179,12 @@ impl Session {
         true
     }
 
+    /// The moves applied now, in order: the way from the deal to the current position. A read of
+    /// the log, so it costs no copy of the whole record.
+    pub fn played(&self) -> &[Move] {
+        self.moves.get(..self.cursor).unwrap_or_default()
+    }
+
     /// Whether [`Session::undo`] has a move to step back over.
     pub fn can_undo(&self) -> bool {
         self.cursor > 0
