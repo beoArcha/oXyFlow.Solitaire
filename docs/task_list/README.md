@@ -20,8 +20,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion | Hungarian suits and the Scorpion game, dev screenshots and batch runner; the solver (with its review), hint and interface cards moved from phase 6 | in progress (now) | 72 | 14 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | planned | 0 | 52 |
+| 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | in progress (now) | 74 | 14 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | planned | 0 | 51 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
 
 ## Roles
@@ -90,11 +90,11 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    (Medium) in parallel. **Milestone: 0.5.**
 6. Phase 6 (0.6): done, gate passed 2026-11-27. **Milestone: 0.6.** The other open phase 6 cards moved to phase 7
    (review 2026-11-26).
-7. Phase 7 (0.7, now): P7-04 (Small) → P7-05 → P7-57 (Medium), done; the dev screenshots
-   P7-06 to P7-09, done; the layout linter P8-06 (Medium), before the larger interface cards. **Milestone: 0.7.** Alongside, the cards moved from phase 6, in this order (phase-7.md,
-   "Moved from phase 6"): the next task is O-115 (interface part), then O-119 and O-121 when the owner says so; O-116, O-117 and O-120 are done; P6-14, P8-23, P7-55 and P6-16 (done), then P7-56 → P6-15 → P6-17 → P7-13 → O-137 (T-60);
-   P6-11 and P6-10; O-157 at any point. Sound (phase-7.md, "Order of work"): done; Settings and quick options (phase-7.md, the section of that name): done; code quality: done, except O-137 after the solver cards; test review: done.
-8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68): faster checks and developer tools → tests →
+7. Phase 7 (0.7, now): the card style, the games and the dev screenshots are done (P7-04, P7-05, P7-57, P7-06 to P7-09). Since
+   2026-12-05 (T-69, phase-7.md, "The test release first"): lane A P7-56 → P7-10 → P7-11; lane B the small cards from phase 8,
+   P8-45 + P8-46 → P8-48 + P8-51 → O-152 → P8-57 → P8-52 + P8-55 → O-153; alongside P7-58, and O-121 when the owner says so.
+   O-115 and O-157 are done. **Milestone: 0.7, a test release of the full game.**
+8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68, T-69), with lane C for the solver and hint cards from phase 7: faster checks and developer tools → tests →
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
    files share a pull request. **Milestone: 0.8.**
 9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-04 (Medium) →
@@ -358,7 +358,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P6-03 | Score-to-MIDI tool | Haiku | P0-01 | DONE |
 | O-12 | Selectable sound styles and clearer sound status in Settings | not recorded (follow-up) | P6-02, P3-11 | DONE |
 
-### Phase 7 (0.7.x) — Hungarian cards, Scorpion
+### Phase 7 (0.7.x) — Hungarian cards, Scorpion, FreeCell family
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -406,10 +406,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-04 | Card style: Hungarian suits (Unicode) | Small | P6-04 | DONE |
 | P7-05 | Games: Scorpion and Wasp | Medium | P6-05 | DONE |
 | P7-57 | Game: Three Blind Mice | Medium | P7-05 | DONE |
-| P7-10 | FreeCell family: Baker's Game and a choice of 1 to 4 cells | Medium | P6-05, P6-12 | TODO |
+| P7-10 | FreeCell family: Baker's Game and a choice of 1 to 4 cells | Medium | P6-05, P6-12, P7-56 | TODO |
 | P7-11 | FreeCell family: Eight Off and Seahaven Towers | Medium | P7-10 | TODO |
 | P7-12 | TriPeaks: an option without the King–Ace wrap | Small | P6-05 | DONE |
-| P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56 | TODO |
 | O-116 | The bottom bar: `a`, `e` and `s` by preference, only the ones that are available | Medium | O-110 | DONE |
 | O-117 | A setting for `e`: off, semi-automatic (to the focused pile) or automatic | Medium | O-116, O-150 | DONE |
 | O-120 | Settings: clear game history and statistics (soft delete) | Medium | — | DONE |
@@ -419,17 +418,21 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-55 | Klondike solver: no repeated talon steps, a short depth-first pass | Small | P6-14 | DONE |
 | P6-16 | Golf and TriPeaks solvers: exact 64-bit keys, a proof by rank groups, lower budgets | Medium | P6-12 | DONE |
 | P7-56 | Solver: one trait for packed words, 192 bits for FreeCell | Medium | P6-14 | TODO |
-| P6-15 | Yukon family and Pyramid Relaxed: best-first and complete pruning | Medium | P6-12, P6-14, P7-56 | TODO |
-| P6-17 | Spider 2 and 4 suits: a beam stratified by deals left | Medium | — | TODO |
-| P6-11 | Hints off the redraw path, and no repeated positions | Medium | P5-07 | TODO |
-| O-115 | Is it winnable? A check for the deal and for the current position | Medium | P5-05 (merged) | TODO |
-| O-119 | Quick options always offer New game, Restart and the winnable check | Medium | O-115, O-117, O-150 | TODO |
-| P6-10 | Hint and in-play check knowledge: full, or the player's with a stock memory | Medium | P5-07, O-115, P6-11, O-150 | TODO |
+| P7-58 | Spider search: positions in chunks, at most 32 MiB | Medium | — | TODO |
+| P8-45 | `check`: no test runs twice | Small | P7-54 | TODO |
+| P8-46 | CI: less work before and after the check | Small | P8-45 | TODO |
+| P8-48 | Sound: no second proof that the synthesizer repeats itself | Small | P7-54 | TODO |
+| P8-51 | Smaller debug information, quicker engine tests | Small | P7-54 | TODO |
+| O-152 | Storage: two windows keep each other's settings | Small | — | TODO |
+| P8-57 | Six faults from the scenario pictures | Small | P7-09 | TODO |
+| P8-52 | Ctrl+C asks before it quits | Small | — | TODO |
+| P8-55 | New game: the search dialog does not flash | Small | — | TODO |
+| O-153 | Light theme with color vision: a focus frame that is visible on dialogs | Small | — | TODO |
+| O-115 | Is it winnable? A check for the deal and for the current position | Medium | P5-05 (merged) | DONE |
 | P7-06 | Screenshots: one SVG renderer for the dev bridge and the player site | Medium | P6-07 | DONE |
 | P7-07 | Screenshots: deterministic PNG and image paths in the bridge `snapshot` | Medium | P7-06, P6-08 | DONE |
 | P7-08 | Batch runner: `--dev-script` and `--dev-out` | Medium | P7-07, P6-09 | DONE |
 | P7-09 | Baseline scenario pack and the viewport runner | Medium | P7-08 | DONE |
-| P8-06 | Layout linter: frame trace and the six rules | Medium | P6-09 | TODO |
 | O-128 | Font builder: reject a DOCTYPE or an entity in a glyph SVG | Small | — | DONE |
 | O-129 | Hardcoded tokens: data-only files and one central `.codacy.yml` | Small | — | DONE |
 | O-130 | xtask tests: one helper for unique temp directories | Small | — | DONE |
@@ -439,20 +442,27 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-134 | Solver: clean `solver/mod.rs` dispatch, share search helpers and split Spider scoring | Small | — | DONE |
 | O-135 | Solver: promote `WeightedBestFirst` and stratified `Beam` to `solver/search/`; split `scan_column` | Medium | O-134 | DONE |
 | O-136 | Core engine: share pile transfer, hint rule scan and rank-adjacency helpers | Medium | — | DONE |
-| O-137 | Solver: shared parts, smaller positions, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-13, P7-55, P7-56 | TODO |
 | O-139 | TUI test support: split the file and remove the copy in `headless` | Medium | — | DONE |
 | O-140 | TUI tests: shared scroll-bar test helpers | Small | O-139 | DONE |
 | O-141 | Core tests: shared deal and flow helpers | Small | O-133 | DONE |
 | P7-53 | Test review: architecture, e2e and integration tests | Medium | P7-43 | DONE |
 | P7-54 | Test review: where the time of the unit tests goes | Medium | P7-53 | DONE |
 | O-156 | Shortcuts work with Caps Lock on | Medium | — | DONE |
-| O-157 | Settings: `p` on "Fades on a win" plays the fade itself | Small | O-144 | TODO |
+| O-157 | Settings: `p` on "Fades on a win" plays the fade itself | Small | O-144 | DONE |
 | O-30 | Player site: screenshots, both languages, latest release, build from source | Sonnet | — | DONE |
 
 ### Phase 8 (0.8.x) — Faster checks, better hints, Russian cards, Canfield
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| P8-06 | Layout linter: frame trace and the six rules | Medium | P6-09 | TODO |
+| O-119 | Quick options always offer New game, Restart and the winnable check | Medium | O-115, O-117, O-150 | TODO |
+| P6-15 | Yukon family and Pyramid Relaxed: best-first and complete pruning | Medium | P6-12, P6-14, P7-56 | TODO |
+| P6-17 | Spider 2 and 4 suits: a beam stratified by deals left | Medium | P7-58 | TODO |
+| P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56 | TODO |
+| O-137 | Solver: shared parts, smaller positions, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-13, P7-55, P7-56 | TODO |
+| P6-11 | Hints off the redraw path, and no repeated positions | Medium | P5-07 | TODO |
+| P6-10 | Hint and in-play check knowledge: full, or the player's with a stock memory | Medium | P5-07, O-115, P6-11, O-150 | TODO |
 | P7-03 | Technical documentation and README | Small | P3-09 | TODO |
 | P8-04 | Card style: Russian suits (Unicode) | Small | P7-04 | TODO |
 | P8-05 | Game: Canfield | Medium | P7-05, P8-28 | DRAFT |
@@ -463,7 +473,6 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-11 | Electro piece 2 | Medium | P7-51 | TODO |
 | P8-12 | Calm piece 2 | Medium | P7-51 | TODO |
 | O-148 | Settings: a list that stays in place and notes that fit | Small | O-147 | TODO |
-| O-152 | Storage: two windows keep each other's settings | Small | — | TODO |
 | P8-13 | Architecture review: dependencies, layers and responsibilities | Medium | P7-43 | TODO |
 | P8-14 | Clean code: `oxysol-core` | Medium | P8-05, P8-13, O-137, P8-44 | TODO |
 | P8-15 | Clean code: the screens of `oxysol-tui` | Medium | P8-14, P8-06, O-148 | TODO |
@@ -473,13 +482,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-26 | E2E tests of the binary: nothing passes silently, the missing error paths | Small | P8-22 | TODO |
 | P8-27 | Architecture tests: the rules as data, all boundaries of `AGENTS.md` | Medium | P8-22 | TODO |
 | P8-28 | Engine tests of `crates/core/tests`: every variant pinned, every option played | Medium | P8-22 | TODO |
-| P8-45 | `check`: no test runs twice | Small | P7-54 | TODO |
-| P8-46 | CI: less work before and after the check | Small | P8-45 | TODO |
 | P8-47 | `xtask`: music pieces in parallel, the lint reads a file once | Medium | P7-54 | TODO |
-| P8-48 | Sound: no second proof that the synthesizer repeats itself | Small | P7-54 | TODO |
 | P8-49 | Interface tests of the board: draw only what is checked | Medium | P7-54 | TODO |
 | P8-50 | Interface tests of the settings and windows: move without drawing | Medium | P7-54 | TODO |
-| P8-51 | Smaller debug information, quicker engine tests | Small | P7-54 | TODO |
 | P8-29 | Hints: a ranking per game, the stock last, cards back from a foundation | Medium | P6-11, P6-10, O-137 | TODO |
 | P8-30 | Hints: say when the game can no longer be won | Medium | P8-29 | TODO |
 | P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137 | TODO |
@@ -496,15 +501,11 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-42 | Snapshot: the code as a quick save | Small | P8-40 | TODO |
 | P8-43 | Review of the error handling | Medium | P8-13 | TODO |
 | P8-44 | Review of the logging | Medium | P8-43 | TODO |
-| P8-52 | Ctrl+C asks before it quits | Small | — | TODO |
-| O-153 | Light theme with color vision: a focus frame that is visible on dialogs | Small | — | TODO |
 | O-154 | WGL4 test: the real character set; old comments of the interface code | Small | O-153 | TODO |
 | O-155 | Seed screen: the reason stays after a mouse click | Small | P7-19 | TODO |
 | P8-53 | Settings, Sound: an icon to listen to every sample | Medium | O-148 | TODO |
 | P8-54 | Settings: the preview follows the table color and the table feel | Small | — | TODO |
-| P8-55 | New game: the search dialog does not flash | Small | — | TODO |
 | P8-56 | "Winnable deals only": a row in the settings and a readable switch | Medium | O-148 | TODO |
-| P8-57 | Six faults from the scenario pictures | Small | P7-09 | TODO |
 
 ### Phase 9 (0.9.x) — Final tests and the stable release
 
