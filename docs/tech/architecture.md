@@ -429,7 +429,7 @@ pub struct NullClipboard;                                // every copy fails wit
   migration is needed.
 - **Flow:** terminal event → `input` maps it to a semantic `Action` → `App` hands key and action to the
   current screen (or to the open modal) → the screen returns an `Effect` (`None`, `Goto`, `Start`, `Resume`,
-  `Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Open(Modal)`, `Board(Action)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `CheckWinnable(Vec<Target>)`, `ClearHistory`, `Quit`; `Start` is
+  `Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Open(Modal)`, `Board(Action)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `Winnable`, `CheckWinnable(Vec<Target>)`, `ClearHistory`, `Quit`; `Start` is
   `{ variant, seed: Option<u64>, undo_allowed: bool }`) → `App` applies it. Screens read a `ViewCtx` (theme, glyphs,
   settings, caps, `audio_status`, `sound_styles`, `saved: Option<SavedSummary>` (variant, elapsed, moves of the saved game, for the Resume row), clock instant) and never change shared state or call `Storage` themselves.
   The key table `KEY_TABLE` in `input.rs` is the single source for mapping, the help overlay and the footer;
@@ -725,7 +725,7 @@ pub struct NullClipboard;                                // every copy fails wit
   counted (only when `undo_allowed` is false) and `App::restart_game` then calls `Storage::record_restart` at once, so
   a quit or a crash cannot lose it; a game with undo never counts one. The header shows `Restarts: N` (`Od nowa: N`)
   after the `No undo` badge once N is above 0 (`BoardScreen::restarts`); a resume reads N back from the history row
-  (`App::stored_restarts`). When the header row is too narrow the stock counter goes first and the winnable mark next, so
+  (`App::stored_restarts`). When the header row is too narrow the stock counter goes first and the winnable answers next, so
   the badge and the count stay at 100 columns. The
   saved game keeps the mode: `SavedGame::undo_allowed` has a serde default of `true`, and `SqliteStorage`
   reads it from the `games` row of the saved game's id (a left join), so the database schema is unchanged.
@@ -735,12 +735,17 @@ pub struct NullClipboard;                                // every copy fails wit
   the board ("Seed N copied", or "Could not copy the seed"; the seed is always visible as text). The statistics summary shows every group (up to 9 games × 2 modes = 18
   rows) and leaves the history list at least 2 rows at the minimum size (`MIN_LIST_ROWS`).
 - **Winnable deals (P3-20):** `solver.rs` holds the service the TUI asks: `Proof { Winnable, Unwinnable, Unknown }`,
-  `Query { id, variant, seed }`, `Answer { id, proof }` and `trait Solver { submit, cancel, poll }`. `submit` queues a
-  query and never blocks, `poll` returns the answers that arrived, oldest first, `cancel` drops the queries not yet
-  started (an answer in flight is ignored by the application). The binary wires `oxysol::solver::ThreadSolver`: one
-  worker thread that runs `oxysol_core::solve` with `SolveBudget::default_for(variant)`, a generation counter for
-  cancelling, and an `Unknown` answer for every query when the thread has stopped, so a search never waits for ever;
-  when the thread cannot start `main` uses `NullSolver` (answers `Unknown` at once). `App` polls on every input, and
+  `Query { id, variant, seed, played: Vec<Move> }` (`played` is empty for a deal, and the moves from the deal to a position
+  in play otherwise, O-115), `Answer { id, proof }`, `enum Lane { Deals, Position }` and
+  `trait Solver { submit, cancel(lane), poll }`. A query belongs to the lane `Query::lane` names: a position in play has its
+  own, so it never waits behind a batch of deals. `submit` queues a query and never blocks, `poll` returns the answers that
+  arrived, oldest first within a lane, `cancel(lane)` drops the queries of that lane not yet started and leaves the other
+  lane alone (an answer in flight is ignored by the application). The binary wires `oxysol::solver::ThreadSolver`: one
+  worker thread per lane, both written once (`Worker`), each with its own generation counter for cancelling and its own
+  answers, running `oxysol_tui::prove`, which is `oxysol_core::solve_from` with `SolveBudget::default_for(variant)`, both
+  lowered below the UI thread; at most two searches run at the same time, one per lane, and the memory of one search stays
+  what T-60 says. A thread that has stopped answers `Unknown` for every query of its lane, so a search never waits for
+  ever; when the threads cannot start `main` uses `NullSolver` (answers `Unknown` at once). `App` polls on every input, and
   the event loop's 200 ms tick advances a search. `Settings::winnable_only` (default `false`, an older value without
   the field loads as `false`) is the option `[ Winnable deals only: on|off ]` of the game selection (focus ring: list,
   undo toggle, this toggle; a click also switches it), remembered through `Effect::Apply`. *Search:* a new game whose
@@ -758,12 +763,37 @@ pub struct NullClipboard;                                // every copy fails wit
   (`Effect::Start` with `Some(seed)`: "New game from seed", `--seed`) and a replay from the statistics are dealt as
   they are and queued as one background query; a resumed game is checked again. The answer sets
   `BoardScreen::set_deal(DealCheck)`; `DealCheck { Unchecked, Checking, Known(Proof) }` adds one fact to the game
-  information (`Facts`, so the Compact header row and the `Game` compartment both show it): `Winnable: checking...`,
-  `Winnable: yes`, `Winnable: unknown`, `Winnable: no`; a random game dealt without the option says nothing. Every
+  information (`Facts`, so the Compact header row and the `Game` compartment both show it): `This deal: checking...`,
+  `This deal: ✓ winnable`, `This deal: ? unknown`, `This deal: ✗ not winnable` (a sign and a word, `+`, `x`, `?` in the ASCII glyph
+  set, from `Glyphs::proof_mark`); a random game dealt without the option says nothing until `w` asks (below). Every
   proof of the running deal is written to its history row with `Storage::record_proof` (a failure is logged, not
   alerted: the mark is advisory). The statistics history has a `Winnable` column (`yes`, `no`, `unknown`, and the
   legend's own `· not checked` when unchecked, O-97); its `Result` column is coloured through theme tokens (won
   `Success`, abandoned `TextMuted`, in progress `Accent`) and keeps its words. Schema v3 adds `games.proof TEXT` (NULL, `winnable`, `unwinnable`, `unknown`) by forward migration.
+- **Winnable check in play (O-115, T-47, T-67):** `Action::Winnable`, key `w` (help group Moves), asks two questions at once
+  and a click on its entry or button does the same. *This deal:* the proof the deal already has (`DealCheck::Known`), or the
+  check of `start_check`, which `w` starts for a deal nobody asked about; its answer is written to the history row as for a
+  chosen deal and nothing else is stored. *From here:* a `Query` with `played` from `Session::played` (a read of the log, no
+  copy of the record) on the `Position` lane. `BoardScreen::winnable` refuses with the status `board.status.winnable_off` and
+  the refusal cue when `solver_covers` is false (a variant without a model, a game with changed rules) or the game is won;
+  no query is sent, and the possible moves entry is inactive with the reason `board.moves.reason.no_check`. While cards are
+  carried the check works, the position being the same. The state lives in `app/winnable.rs`: `Asked { spot, stage }`, with
+  `Spot` the variant, the seed and the moves played, and `Stage` `Checking(id)`, `AtDeal` (nothing played, so the position
+  is the deal and shows the deal's answer) or `Known(proof)`. `App::follow_winnable` runs after every input, next to
+  `poll_solver`, and nowhere else: when the running game is no longer at the `Spot` (a move, undo, redo, auto-finish,
+  restart, a new game, another saved game) the answer is dropped and the `Position` lane is cancelled, so no command that
+  moves cards knows about the check; an answer with an old id belongs to no stage and is ignored. `w` again at the same
+  position asks nothing: while it is checking nothing happens, with a result the status line repeats the answer. The two
+  answers never contradict each other: a winnable position makes the deal winnable (shown, and stored as for any proof), a
+  deal that is not winnable leaves no position to ask about and answers it as not winnable. The answers are the facts
+  `This deal: ...` and `From here: ...` (`Facts`, fed by `BoardScreen::answers`; the header drops the stock counter first, then
+  the `From here` fact, then the `This deal` fact); when the facts have no room for an answer, the status line (`event`)
+  tells it once when it arrives (`board.status.winnable_*`), and says "Checking..." while it works. "Winnable" means that every
+  card is known, face-down cards and stock included; that sentence stands in the guide window (`g`) and in "How to play", not
+  in the facts. The check marks nothing in the statistics and counts as no hint (T-67). The `Do:` row part is the first to
+  go (`priority::WINNABLE`), the possible moves panel has one entry more (`moves_rows` grew by one row at every interface
+  size), the guide panel one key row more (`w`), and a guide panel too short for its sections drops, in this order, the `n` row,
+  the mouse section, the legend and the goal, never a key.
 - **Assist counters (P4-06):** `AssistCounters` (`storage/counters.rs`) counts per game the moves made by hand (`manual`), by
   the quick move keys (`a`, `e`) or a double click (`quick`), by the auto-finish (`finish`, counted apart), the quick moves that found no
   target (`failed`) and the longest run of quick moves (`longest_streak`; a manual move ends the run, the finish and a failed
