@@ -149,7 +149,10 @@ fn a_fade_on_win_sample_is_a_listen_of_an_allowed_piece_and_a_win_piece_with_the
             let Playback::Listen(plan) = playback(sample, &lib, turn) else {
                 panic!("a listen expected for {sample:?}");
             };
-            assert!(lib.music_with_tag(MusicGenre::Jazz.id()).contains(&plan.music));
+            assert!(
+                lib.music_with_tag(MusicGenre::Jazz.id())
+                    .contains(&plan.music)
+            );
             let win = CelebrationId::from_id(plan.win).expect("a win piece");
             assert!(families.contains(win.family()));
             assert_eq!(plan.fades, fades);
