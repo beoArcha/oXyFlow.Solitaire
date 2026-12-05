@@ -31,6 +31,7 @@ pub enum Action {
     Undo,
     Redo,
     Hint,
+    Winnable,
     Finish,
     Restart,
     NewGame,
@@ -41,7 +42,7 @@ pub enum Action {
 
 impl Action {
     /// Every action, in the order the help overlay lists them.
-    pub const ALL: [Action; 34] = [
+    pub const ALL: [Action; 35] = [
         Action::Up,
         Action::Down,
         Action::Left,
@@ -61,6 +62,7 @@ impl Action {
         Action::Undo,
         Action::Redo,
         Action::Hint,
+        Action::Winnable,
         Action::Finish,
         Action::Guide,
         Action::Moves,
@@ -109,6 +111,7 @@ impl Action {
             Action::Undo => "help.action.undo",
             Action::Redo => "help.action.redo",
             Action::Hint => "help.action.hint",
+            Action::Winnable => "help.action.winnable",
             Action::Finish => "help.action.finish",
             Action::Restart => "help.action.restart",
             Action::NewGame => "help.action.new_game",

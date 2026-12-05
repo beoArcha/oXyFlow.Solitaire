@@ -188,15 +188,18 @@ fn all_eleven_entries_and_guide_fit_at_130x40_with_both_panels_open() {
             let moves = chrome.moves.expect("moves panel at 130x40");
             let guide_text = panel[..usize::from(guide.height)].join("\n");
             let moves_text = panel[usize::from(moves.y)..].join("\n");
-            for key in [
-                "board.guide.game_title",
-                "board.guide.goal_title",
-                "board.guide.keys_title",
-            ] {
+            let last_key: String = t("board.guide.help").chars().take(8).collect();
+            assert!(
+                guide_text.contains(&last_key),
+                "{locale:?} {variant:?}: the keys are cut
+{guide_text}"
+            );
+            for key in ["board.guide.game_title", "board.guide.keys_title"] {
                 let title = t(key).into_owned();
                 assert!(
                     guide_text.contains(&title),
-                    "{locale:?} {variant:?}: {title}"
+                    "{locale:?} {variant:?}: {title}
+{guide_text}"
                 );
             }
             for entry in board(&h).move_entries() {

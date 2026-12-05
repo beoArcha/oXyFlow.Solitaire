@@ -14,7 +14,7 @@ use crate::widgets::overlay::{GuideWindow, guide_window};
 impl BoardScreen {
     /// Every line of the guide, laid out in `width` columns; empty without a game.
     pub fn guide_lines(&self, width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
-        let (Some(session), Some(facts)) = (self.session(), self.facts(ctx.now)) else {
+        let (Some(session), Some(facts)) = (self.session(), self.facts(ctx.now, ctx.glyphs)) else {
             return Vec::new();
         };
         let game = facts.lines(ctx.theme.style(Token::Text, Token::Surface));

@@ -29,7 +29,7 @@ pub(super) enum Origin {
 }
 
 impl App {
-    fn next_query_id(&mut self) -> u64 {
+    pub(super) fn next_query_id(&mut self) -> u64 {
         let id = self.next_query;
         self.next_query += 1;
         id
@@ -128,6 +128,12 @@ impl App {
             self.on_search_answer(answer);
         } else if self.check.is_some_and(|check| check.id == answer.id) {
             self.on_check_answer(answer.proof);
+        } else if self
+            .winnable
+            .as_ref()
+            .is_some_and(|asked| asked.owns(answer.id))
+        {
+            self.on_position_answer(answer.proof);
         } else if let Some(game) = self.stats.record_answer(answer) {
             self.store_proof(game, answer.proof);
         }
@@ -196,6 +202,7 @@ impl App {
         }
         self.board.set_deal(DealCheck::Known(proof));
         self.record_proof(proof);
+        self.announce_deal(proof);
     }
 
     /// Writes what is known about the running deal to its history row. The mark is advisory, so a

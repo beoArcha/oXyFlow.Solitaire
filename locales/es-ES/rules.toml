@@ -32,6 +32,7 @@ waste_quick_move = "Envía la carta superior del descarte a su mejor destino des
 waste_to_here = "Envía la carta superior del descarte al montón bajo el cursor."
 undo = "Deshaz el último movimiento."
 hint = "Resalta un movimiento que puedes hacer."
+winnable = "Pregunta al solucionador si la partida, y el juego desde aquí, se puede ganar conociendo todas las cartas."
 mouse = "Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino; clic en el mazo para robar."
 mouse_scorpion = "Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino. En Escorpión y Avispa, clic en el mazo para repartir."
 

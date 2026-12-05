@@ -38,19 +38,6 @@ pub enum DealCheck {
     Known(Proof),
 }
 
-impl DealCheck {
-    /// Localization key of the header text, `None` when there is nothing to say.
-    pub const fn label_key(self) -> Option<&'static str> {
-        match self {
-            DealCheck::Unchecked => None,
-            DealCheck::Checking => Some("board.header.winnable_checking"),
-            DealCheck::Known(Proof::Winnable) => Some("board.header.winnable_yes"),
-            DealCheck::Known(Proof::Unknown) => Some("board.header.winnable_unknown"),
-            DealCheck::Known(Proof::Unwinnable) => Some("board.header.winnable_no"),
-        }
-    }
-}
-
 /// The queue a query waits in. A solver works at most one search per lane at the same time, so
 /// the two lanes together never run more than two.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

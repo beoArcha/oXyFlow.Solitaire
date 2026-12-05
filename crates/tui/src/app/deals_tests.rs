@@ -60,7 +60,7 @@ fn the_search_stops_at_the_nth_seed_and_deals_it_marked_winnable() {
     assert!(h.app.modal().is_none());
     assert_eq!(seed_of_board(&h), Some(44));
     assert_eq!(h.app.board().deal(), DealCheck::Known(Proof::Winnable));
-    assert!(h.text().contains("Winnable: yes"));
+    assert!(h.text().contains("This deal: ✓ winnable"));
     assert_eq!(proofs(&h), vec![Some(Proof::Winnable)]);
     assert_eq!(h.storage.borrow().history[0].seed, 44);
     assert_eq!(h.solver.borrow().pending(), 0);
@@ -142,7 +142,7 @@ fn the_search_is_capped_and_offers_the_best_candidate_as_unknown() {
     assert!(h.app.modal().is_none());
     assert_eq!(seed_of_board(&h), Some(42));
     assert_eq!(h.app.board().deal(), DealCheck::Known(Proof::Unknown));
-    assert!(h.text().contains("Winnable: unknown"));
+    assert!(h.text().contains("This deal: ? unknown"));
     assert_eq!(h.solver.borrow().submitted.len(), 40);
 }
 
@@ -200,7 +200,7 @@ fn the_marker_is_in_the_header_on_a_compact_screen_and_in_the_game_box_on_a_wide
         h.solver.borrow_mut().accept_nth = Some(1);
         start_first_game(&mut h);
         let text = h.text();
-        assert_eq!(text.matches("Winnable: yes").count(), 1, "{width}x{height}");
+        assert_eq!(text.matches("This deal: ✓ winnable").count(), 1, "{width}x{height}");
     }
 }
 
@@ -228,5 +228,5 @@ fn the_search_dialog_and_the_marker_are_translated() {
     let mut found = polish();
     found.solver.borrow_mut().accept_nth = Some(1);
     start_first_game(&mut found);
-    assert!(found.text().contains("Do wygrania: tak"));
+    assert!(found.text().contains("Układ: ✓ do wygrania"));
 }

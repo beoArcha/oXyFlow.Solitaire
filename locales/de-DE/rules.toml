@@ -32,6 +32,7 @@ waste_quick_move = "Bringe die oberste Karte des Ablagestapels von überall auf 
 waste_to_here = "Bringe die oberste Karte des Ablagestapels auf den Stapel unter dem Cursor."
 undo = "Nimm den letzten Zug zurück."
 hint = "Hebe einen möglichen Zug hervor."
+winnable = "Fragt den Löser, ob sich das Spiel und die Lage von hier aus bei bekannten Karten gewinnen lässt."
 mouse = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel; Klick auf den Talon zieht."
 mouse_scorpion = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel. Bei Skorpion und Wespe teilt ein Klick auf den Talon aus."
 

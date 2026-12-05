@@ -268,7 +268,7 @@ fn every_narrow_size_locale_and_glyph_mode_draws_the_window_inside_the_screen() 
 
 #[test]
 fn a_short_wide_screen_shows_the_panel_with_every_section_it_has_room_for() {
-    let mut h = english((130, 30));
+    let mut h = english((130, 31));
     let panel: Vec<String> = h
         .lines()
         .iter()

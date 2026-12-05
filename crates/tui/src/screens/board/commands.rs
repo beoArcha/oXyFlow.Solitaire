@@ -44,6 +44,7 @@ impl BoardScreen {
             Action::Undo => self.undo(),
             Action::Redo => self.redo(),
             Action::Hint => self.hint(),
+            Action::Winnable => self.winnable(),
             Action::Finish => self.finish_key(),
             Action::Pause => Effect::Open(Modal::pause(self.undo_allowed)),
             Action::Restart => self.confirm_restart(),

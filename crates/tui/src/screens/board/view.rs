@@ -125,7 +125,7 @@ pub(super) fn draw(
 ) -> (controls::Buttons, PanelMap) {
     let guidance = board.guidance();
     let entries = board.move_entries();
-    let facts = board.facts(ctx.now);
+    let facts = board.facts(ctx.now, ctx.glyphs);
     let event = board.event();
     let scene = Scene {
         session: board.session(),

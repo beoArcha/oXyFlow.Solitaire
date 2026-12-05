@@ -49,6 +49,7 @@ impl App {
             Effect::HowToPlay => self.open_how_to_play(),
             Effect::Listen => self.toggle_sample(),
             Effect::CopySeed(seed) => self.copy_seed(seed),
+            Effect::Winnable => self.ask_winnable(),
             Effect::CheckWinnable(targets) => self.start_stats_check(targets),
             Effect::ClearHistory => self.clear_history(),
             Effect::Quit => {
