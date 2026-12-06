@@ -237,8 +237,8 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 ### P9-26 — Winnable check: how hard is the win?
 
 - **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-04, decision T-67.
-- **Depends on:** O-115, O-137, P9-06
+- **Priority:** P2. Owner request 2026-12-04, decision T-67; dependencies set again on 2026-12-06 (decision T-70).
+- **Depends on:** O-115, O-137, P9-06 (no new solver: a game without a solver has no level)
 - **Files:** `crates/core/src/solver/**` (the result carries the measures), `crates/core/src/curated/**`, a TOML file with the limits
   per variant (its place is chosen in the PR: the engine reads no files, so it is embedded or turned into a table),
   `xtask/src/**` (the command that measures and writes the file), `crates/tui/src/app/**`, `crates/tui/src/widgets/guide/**`,
@@ -246,6 +246,9 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Problem:** "winnable" says the same about a deal that is won in 150 moves and one that takes 1,000.
 - **Scope:**
   - The answers of O-115, for the deal and for the current position, also name one of the five levels of the curated deals (T-49).
+  - The measures come from `Answer { nodes, moves }` of P8-31; no second search runs for the level.
+  - A full-deal answer and a mid-game answer of `solve_from` are worded differently: the level of the deal is the level of
+    the whole game, the level from here says how hard the rest is.
   - The measures are those of T-49 where they fit: positions searched, length of the win that was found, and whether the hints
     alone win. The PR shows on measured deals which of them separate easy from hard, also from the middle of a game, and drops the rest.
   - The limits of the levels are different for each variant, stand in one TOML file with a comment on how they were measured, and
@@ -253,14 +256,16 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
   - The text gives the length as "a win in about N moves was found". The solver does not look for the shortest win, so the game
     never says that N moves are needed.
   - Not winnable and unknown have no level. A variant without a solver says what it says today.
-- **Acceptance:** tests for the limits of each level, for both answers and for the cases without a level; the curated deals get the level
+- **Acceptance:** tests for the limits of each level, for both answers and for the cases without a level; the texts are in
+  before the translations P9-18 to P9-24 start, which wait for this card; the curated deals get the level
   they are listed under, or the PR explains each difference; the check does not get slower; the level is readable without color;
   every offered language fits at 100 × 30.
 
 ## Seven new languages
 
 Owner decision 2026-12-03, T-62. Swedish also serves readers of Danish and Norwegian. The translations start when the last
-texts of the game are in (P9-05 to P9-07), so nothing is translated twice; P9-16 and P9-17 can run earlier.
+texts of the game are in (P9-05 to P9-07, and the difficulty texts of P9-26, T-70), so nothing is translated twice; P9-16
+and P9-17 can run earlier.
 
 ### P9-16 — Text width: characters that take two cells
 
@@ -300,7 +305,7 @@ texts of the game are in (P9-05 to P9-07), so nothing is translated twice; P9-16
 ### P9-18 — Translation: Czech (`cs-CZ`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-17, P9-05 to P9-07
+- **Depends on:** P9-17, P9-05 to P9-07, P9-26
 - **Files:** `locales/cs-CZ/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`.
@@ -310,7 +315,7 @@ texts of the game are in (P9-05 to P9-07), so nothing is translated twice; P9-16
 ### P9-19 — Translation: Swedish (`sv-SE`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-17, P9-05 to P9-07
+- **Depends on:** P9-17, P9-05 to P9-07, P9-26
 - **Files:** `locales/sv-SE/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`. Plain words that readers of Danish and Norwegian know too, where Swedish offers the choice.
@@ -320,7 +325,7 @@ texts of the game are in (P9-05 to P9-07), so nothing is translated twice; P9-16
 ### P9-20 — Translation: Turkish (`tr-TR`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-17, P9-05 to P9-07
+- **Depends on:** P9-17, P9-05 to P9-07, P9-26
 - **Files:** `locales/tr-TR/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`.
@@ -330,7 +335,7 @@ texts of the game are in (P9-05 to P9-07), so nothing is translated twice; P9-16
 ### P9-21 — Translation: Indonesian (`id-ID`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-17, P9-05 to P9-07
+- **Depends on:** P9-17, P9-05 to P9-07, P9-26
 - **Files:** `locales/id-ID/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`.
@@ -340,7 +345,7 @@ texts of the game are in (P9-05 to P9-07), so nothing is translated twice; P9-16
 ### P9-22 — Translation: Romanian (`ro-RO`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-17, P9-05 to P9-07
+- **Depends on:** P9-17, P9-05 to P9-07, P9-26
 - **Files:** `locales/ro-RO/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`. Use ș and ț with a comma below, not with a cedilla.
@@ -350,7 +355,7 @@ texts of the game are in (P9-05 to P9-07), so nothing is translated twice; P9-16
 ### P9-23 — Translation: Simplified Chinese (`zh-CN`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-16, P9-17, P9-05 to P9-07
+- **Depends on:** P9-16, P9-17, P9-05 to P9-07, P9-26
 - **Files:** `locales/zh-CN/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`. Use the card and solitaire terms of the region; texts stay within the cells, not the characters, of the English layout.
@@ -360,7 +365,7 @@ texts of the game are in (P9-05 to P9-07), so nothing is translated twice; P9-16
 ### P9-24 — Translation: Japanese (`ja-JP`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-16, P9-17, P9-05 to P9-07
+- **Depends on:** P9-16, P9-17, P9-05 to P9-07, P9-26
 - **Files:** `locales/ja-JP/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`. Use the polite form (です/ます) in sentences and short noun forms on buttons; texts stay within the cells, not the characters, of the English layout.
@@ -526,6 +531,10 @@ the cards P8-19 to P8-21 removes it for its system, together with its links on t
   every exception (`#[allow]`, `unsafe`, `lint-exceptions.toml`), comments, naming, needless
   abstractions and dependencies, accessibility rules, test coverage of MVP requirements. Every
   finding names a rule and a location; style preferences are not findings.
+- **Solver (T-70):** the report also states, with evidence: `crates/core/tests/solver_memory.rs` passes (at most 32 MiB
+  of solver heap for both lanes together, by the static formula and the counting allocator); no `Winnable`↔`Unwinnable`
+  flip against the T-29 tables; the node counts of the recorded seeds; and a release performance summary per variant
+  from the `#[ignore]` benchmarks, with timings reported, not asserted in CI.
 - **Acceptance:** a report: each MVP requirement with a status (met / partial / missing) and
   evidence (a test or a file); a list of known limitations; `cargo xtask check` passes.
 
@@ -536,7 +545,9 @@ the cards P8-19 to P8-21 removes it for its system, together with its links on t
 - **Scope:** read the P8-02 report and the U-03 table, not the code. Decide: release, or the list
   of blocking items. Record post-MVP items (configurable per-game options, streaming music, raster
   graphics, mobile, more deck styles) as a short backlog in `decisions.md`.
-- **Acceptance:** a go / no-go verdict with reasons.
+- **Acceptance:** a go / no-go verdict with reasons; the solver part of the P8-02 report (memory test, no verdict flips,
+  node counts, performance summary) is go, or its findings are blocking items (T-70). New solvers (Scorpion family,
+  Canfield, La Belle Lucie) are backlog, never blocking items.
 
 ### P8-03 — Stable 0.9 release that ends the plan
 

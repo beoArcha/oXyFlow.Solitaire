@@ -27,7 +27,7 @@ phase 8 that make the checks faster or fix faults a tester meets came here.
 |---|---|---|
 | A, the critical path | P7-56 → P7-10 → P7-11 | Eight Off and Seahaven Towers do not fit the FreeCell position of today; the 192-bit word of P7-56 holds them |
 | B, small cards | **P8-45 + P8-46** → **P8-48 + P8-51** → O-152 → P8-57 → **P8-52 + P8-55** → O-153 | the faster checks first, because they shorten every later pull request, those of lane A too |
-| Alongside | P7-58; O-121 when the owner says so | |
+| Alongside | P7-58 after P7-56; O-121 when the owner says so | P7-56 and P7-58 both change `crates/core/src/solver/search/**` (T-70) |
 
 A pair follows the rules of phase 8 ("Order of work and pairs"). A measurement of P7-56 or P7-58, or of a faster check,
 runs alone: the other lane pauses for it.
@@ -105,6 +105,16 @@ runs alone: the other lane pauses for it.
 - **Depends on:** P6-05 (the pattern of a new variant), P6-12, P7-56
 - **Refactor:** runs after P7-56 (the 192-bit word). It no longer waits for O-137, which moved to phase 8 and then
   covers the FreeCell family too (decision T-69).
+- **Design notes (T-70):**
+  - The cell count (`1..=4`, default `4`) stays a field of `GameOptions` (`GameOptions::freecell_cells`, T-53, T-70) and does
+    not become a parameter of `Variant`, so `Variant::FreeCell(FreeCellRules)` holds only the named games (Classic,
+    Baker's Game, Eight Off, Seahaven Towers) without multiplying `Variant::ALL`, menus, history or stats. The FreeCell
+    solver models 1 to 4 cells and records seeds 0-49 in T-29; in the TUI, `solver_covers` (`crates/tui/src/solver.rs`)
+    keeps non-default options (1 to 3 cells) off until P7-13 wires `GameOptions` into `solve_from` and opens
+    `solver_covers` for all modeled options together.
+  - The run limit is one function, `freecell_run_capacity`, called by the engine and by the solver, never two copies;
+    P8-60 moves it to `crates/core/src/rules.rs` if it is not there yet. A capacity that is too small in the solver
+    would prune winnable lines.
 - **Files:** `crates/core/src/games/freecell/**` (the rules parameter), `crates/core/src/solver/freecell/**`, the
   variant list of `oxysol-core`, `crates/tui/src/screens/game_select/catalog.rs`,
   `crates/tui/src/screens/settings/{options,game_option_rows,descriptions}.rs`,
@@ -540,6 +550,9 @@ the solver cards after P7-56, the hint cards P6-11 and P6-10, and O-119 moved on
   - Klondike moves from `u128` to `[u64; 2]`, the same bits at the same places.
   - FreeCell (132 bits) keeps its best-first positions in 192 bits, the rest are check bits.
   - A word size that no solver uses yet is added by the card that needs it.
+  - The FreeCell layout is open to a cell count of 1 to 4 and to same-suit building (fewer parent bits), but this card
+    implements neither: P7-10 and P7-11 add them when they need them (T-70).
+  - It shares `crates/core/src/solver/search/**` with P7-58, so P7-58 starts only after this card is merged (T-70).
 - **Acceptance:** the same verdicts, node counts and moves on seeds 0-199 for Klondike and FreeCell; a round trip of
   every position met on these seeds; a wrong bit is found by the check bits; peak memory of FreeCell measured (30.8 MiB
   before, calculated target 7.5 MiB); the time is at most 5 % worse.
@@ -548,13 +561,18 @@ the solver cards after P7-56, the hint cards P6-11 and P6-10, and O-119 moved on
 
 - **Owner:** Medium
 - **Priority:** P1. The first PR of P6-17, split off on 2026-12-05 (decision T-69); the memory limit of T-60.
-- **Depends on:** —
+- **Depends on:** P7-56 (both change `crates/core/src/solver/search/**`; this card starts after it is merged, T-70)
 - **Files:** `crates/core/src/solver/search/weighted_best_first.rs`, `crates/core/src/solver/spider/**` (only where it
   stores positions), `docs/tech/decisions.md` (T-29), tests
 - **Problem:** Spider with 4 suits keeps 244-486 MiB of positions during one search. T-60 allows at most 32 MiB per run,
   and a player's weak computer feels it.
 - **Fix:** `weighted_best_first.rs` keeps its positions in `Chunks`, with `u32` indices and a flat store of 96 bytes per
   position, so Spider with 4 suits falls to about 20 MiB (calculated in `docs/tech/solver-review.md`).
+- **Limits (T-70):** the budget stays 150,000 for every phase of `spider/multi.rs`; no phase is cut (an earlier design cut
+  the weighted best-first phase to 110,000, which would lower the solve rate). `Chunks` is used from `best_first.rs` as
+  it is, without moving it; one shared store for all drivers is P8-60. The goal stays at most 32 MiB per run (T-60); the
+  limit for both lanes together is reached by scheduling in P8-31, not here
+  (`docs/tech/solver-review-2026-12.md`).
 - **Acceptance:** the search order, the verdicts and the node counts on seeds 0-49 (Spider 1, 2 and 4 suits) stay the
   same; the peak memory is measured before and after, alone, with nothing else running `cargo`, and stands in the PR and
   in T-29; the time per deal is at most 5 % worse.

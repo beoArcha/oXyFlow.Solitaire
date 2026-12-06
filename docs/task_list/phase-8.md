@@ -14,6 +14,8 @@ Exit criteria:
 - the faster checks P8-47, P8-49 and P8-50 are DONE (decision T-66);
 - the solver and hint cards from phase 7, P6-15, P6-17, P7-13, O-137, P6-11 and P6-10, and O-119, are DONE (decisions
   T-60 and T-69);
+- the solver engine cards P8-58 to P8-61 are DONE, and `crates/core/tests/solver_memory.rs` shows at most 32 MiB for both
+  solver lanes together at the real node budgets (decision T-70);
 - the hints and the end of a game, P8-29 to P8-33, are DONE (decision T-64);
 - the JSON snapshot, P8-34 to P8-42, and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
 - the rest of the interface inventory, O-154 and O-155, is DONE;
@@ -21,6 +23,11 @@ Exit criteria:
 
 On 2026-12-05 (decision T-69) P8-45, P8-46, P8-48, P8-51, P8-52, P8-55, P8-57, O-152 and O-153 moved to phase 7, and
 P6-10, P6-11, P6-15, P6-17, P7-13, O-119, O-137 and P8-06 came here from phase 7.
+
+On 2026-12-06 (decision T-70, `docs/tech/solver-review-2026-12.md`) lane C became small pull requests towards one shared
+solver engine: the new cards P8-58 to P8-61, P6-15 narrowed to Pyramid with the Yukon family split off as P8-61, and the
+core half of P8-31 split off as P8-59. Solvers of new games are not on the release path: the Scorpion family is an
+optional tail of lane C, Canfield and La Belle Lucie are post-0.9 backlog.
 
 Order of work: the section "Order of work and pairs" below (decision T-68).
 
@@ -31,14 +38,31 @@ This phase has no micro cards: M-30 to M-33 moved to phase 9 with the player sit
 Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. The cards that make every later card cheaper come
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
-2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase has 51 cards.
+2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
+2026-12-06 (T-70) four solver engine cards were added, so it has 55.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-34 during step 1, P8-13 during step 4. The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
 waits takes the next card of the list "Fillers".
 
-**Lane C**, from 2026-12-05 (T-69), on the faster computer when it is there: the solver and hint cards from phase 7 in the
-order of T-60, P6-15 → P6-17 → P7-13 → O-137 → P6-11 → P6-10, during steps 1 to 3. Lane A starts P8-29 only after them.
+**Lane C**, from 2026-12-05 (T-69), on the faster computer when it is there: the solver and hint cards, since 2026-12-06
+in the order of T-70, during steps 1 to 3. Lane A starts P8-29 only after them.
+
+| Lane C, in this order | What it does | Verdicts or node counts |
+|---|---|---|
+| P8-58 | visited table, preallocated heap, `StepBuf`, memory and perf tests | unchanged |
+| P8-59 | cooperative stop in `oxysol-core` (the core half of P8-31) | unchanged while not stopped |
+| P8-60 | the engine contract: dead tests everywhere, private `Exhausted`, step codes, shared rules, `board/`, contract tests | changed, listed in the card |
+| P6-15 | Pyramid onto the engine | Unknown lower, no flips |
+| P8-61 | the Yukon family onto the engine (split off P6-15) | Unknown lower, no flips |
+| P6-17 | Spider 2 and 4 suits: the stratified beam | Winnable higher, never Unwinnable |
+| P7-13 | the solver for the game options | new tables per option |
+| O-137 | the rest onto the engine, legacy paths removed, the curated table again | curated table only |
+| P6-11 → P6-10 | hints off the redraw path; what a hint may know | — |
+| optional tail | a Scorpion family solver, only when the lane has time; otherwise post-0.9 backlog | — |
+
+Every card of lane C changes `crates/core/src/solver/**`, so they run one after another, never two at once. Each measures
+alone, with nothing else running `cargo`.
 
 | Step | Lane A, in this order | Lane B, in this order | Why here |
 |---|---|---|---|
@@ -62,7 +86,12 @@ Never at the same time, although the lanes would allow it:
 
 - P8-32 and P8-40 + P8-42: both change the keys, the settings and the board.
 - P8-30 and P8-42: both change `crates/core/src/session.rs`.
-- O-119 and P6-10: both change `quick_options.rs`; O-119 goes first.
+- O-119, P6-10 and P8-31 (and P8-33): all change `crates/tui/src/widgets/overlay/quick_options.rs`; O-119 goes first,
+  then P6-10, then P8-31 (T-70).
+- P7-13, P6-10 and P8-31: all change `crates/tui/src/solver.rs` (the `solver_covers` gate, the shared path to the solver,
+  the `Answer`); in this order.
+- P8-31 and P8-32, P8-40 + P8-42, O-154 and O-155: they change `crates/tui/src/screens/board/**` (the header and the
+  winnable line); never two of them at once.
 - A measurement of a faster check and anything else that runs `cargo`. The other lane pauses for it.
 
 ## Moved from phase 7 (2026-12-05)
@@ -132,40 +161,44 @@ gate P8-07.
   effect as its board key; the winnable answers appear for the deal and for the position with their signs; a variant
   without a solver shows "not available"; focus order and mouse targets; every offered locale fits.
 
-### P6-15 — Yukon family and Pyramid Relaxed: best-first and complete pruning
+### P6-15 — Pyramid: an exact 64-bit store, the dead test in the model, best-first for Relaxed
 
 - **Owner:** Medium
-- **Priority:** P2. Solver review 2026-11-25 (item 6, Yukon and Pyramid part).
-- **Depends on:** P6-12, P6-14 (same approach), P7-56 (the packed words)
-- **Refactor:** O-137 follows this card.
-- **Files:** `crates/core/src/solver/yukon/**` (new `heuristic.rs`, `layout.rs`), `crates/core/src/solver/pyramid/**`,
-  `crates/core/src/solver/{packed,hash,mod}.rs`, `crates/core/src/solver/search/**`, `solver/tests/api.rs`,
-  `docs/tech/decisions.md` (T-29, T-41), tests
-- **Fix:** `score()` and `BestFirst` where it lowers Unknown; drop the `Down` step in the same-suit-down variants
-  (Russian Solitaire, Australian Patience: a card moved back could only take the lower card of its suit, which is
-  already home); keep `Down` in Yukon, Alaska and Moosehide, where a group can build onto it, but not for a card that is
-  safe at home.
-- **Memory and load (P8-23, T-60):** best-first never keeps whole positions. Yukon Classic and Australian Patience use a
-  128-bit store, Pyramid an exact `u64` key and a packed store; its position first has to know the root order of the
-  talon. The PR decides by measurement whether Pyramid stores 64 bits (5 check bits) or 128. `fits()` of Yukon becomes
-  one integer comparison. The budgets are set again.
-- **Acceptance:** seeds 0-199: no verdict flips; Unknown on seeds 0-49 lower for Yukon (32 %), Australian Patience
-  (34 %) and Pyramid Relaxed (22 %); no solver of this card needs more than 32 MiB; time and peak memory before and
-  after are in the PR; T-29 and T-41 tables replaced.
+- **Priority:** P2. Solver review 2026-11-25 (item 6, Pyramid part); narrowed to Pyramid on 2026-12-06 (decision T-70),
+  the Yukon family is P8-61.
+- **Depends on:** P6-12, P6-14 (same approach), P7-56 (the packed words), P8-60 (the engine contract)
+- **Refactor:** the first family that moves onto the shared engine of T-70; O-137 follows.
+- **Files:** `crates/core/src/solver/pyramid/**`, `crates/core/src/solver/{packed,hash,mod}.rs`,
+  `crates/core/src/solver/search/**`, `solver/tests/api.rs`, `crates/core/tests/solver_memory.rs` (the Pyramid rows),
+  `docs/tech/decisions.md` (T-29), tests
+- **Fix:**
+  - `is_hopeless()` leaves the step ordering and becomes `Model::is_dead`, so every driver sees it.
+  - Pyramid Relaxed uses best-first on the shared engine where it lowers Unknown; Pyramid Classic stays depth-first.
+  - The position knows the root order of the talon and is one exact `u64` (59 bits): the visited key and the stored
+    code, 16 bytes per node with the parent, depth and step code. No `[u64; 2]` with check bits; the round-trip test
+    guards the codec.
+- **Memory (T-70):** the budget stays 500,000 for both rules; Pyramid Relaxed is a heavy search, calculated about
+  16.9 MiB, and the PR measures it in `solver_memory.rs`.
+- **Acceptance:** seeds 0-199: no verdict flips; Unknown of Pyramid Relaxed on seeds 0-49 lower than 22 %; the peak
+  within the formula of `docs/tech/solver-review-2026-12.md`; time and peak memory before and after are in the PR; the
+  Pyramid rows of T-29 replaced.
 
 ### P6-17 — Spider 2 and 4 suits: a beam stratified by deals left
 
 - **Owner:** Medium
 - **Priority:** P3. Solver review 2026-11-25 (item 7, Spider part).
-- **Depends on:** P7-58 (the memory of the search)
-- **Refactor:** runs after O-134 and O-135 (uses the shared `beam` driver instead of a new `spider/beam.rs`).
-- **Files:** `crates/core/src/solver/spider/multi.rs` (306 LOC, already over the warning: move the beam into
-  `spider/beam.rs`), `crates/core/src/solver/spider/multi_moves.rs` (178), `crates/core/src/solver/spider/layout.rs`
-  (new), `crates/core/src/solver/search/weighted_best_first.rs`, `solver/tests/api.rs`,
-  `docs/tech/decisions.md` (T-29), tests
-- **Fix:** the beam keeps its width per stratum of deals left (`stock_len / 10`), so positions that dealt early do not
-  crowd out ones that still hold the stock. Spider 2/4 still never answers `Unwinnable`.
-- **Memory:** the first PR of this card became P7-58 in phase 7 (decision T-69); this card keeps the beam.
+- **Depends on:** P7-58 (the memory of the search), P8-60 (the engine contract and the dead root)
+- **Refactor:** uses the shared `beam` driver of O-135 in `solver/search/beam.rs`; no `spider/beam.rs`. The weighted
+  best-first store belongs to P7-58 and is not changed here.
+- **Files:** `crates/core/src/solver/spider/**` (`multi.rs`, 70 LOC on `1761156`, and `multi_moves.rs`),
+  `crates/core/src/solver/search/beam.rs` (sorting by index), `solver/tests/api.rs`, `docs/tech/decisions.md` (T-29),
+  tests
+- **Fix:**
+  - The beam keeps its width per stratum of deals left, `stock_len / 10` (0 to 5), so positions that dealt early do not
+    crowd out ones that still hold the stock. Spider 2/4 still never answers `Unwinnable` from an exhausted search.
+  - The beam sorts an index array of (score, stratum, slot), not whole candidates; candidates hold the flat stored code.
+- **Memory:** the first PR of this card became P7-58 in phase 7 (decision T-69). The budget stays 150,000 with no phase
+  cut (T-70).
 - **Acceptance:** seeds 0-49 at 150k: Spider 4 suits Winnable up from 80 % (target about 90 %), Spider 2 stays 100 %,
   average time not higher than today; pinned node counts updated knowingly.
 
@@ -173,50 +206,61 @@ gate P8-07.
 
 - **Owner:** Medium
 - **Priority:** P2. Follow-up of P6-06 (owner rule 2026-11-25: new solver features go to the next phase).
-- **Depends on:** P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56
-- **Refactor:** runs before O-137.
-- **Files:** `crates/core/src/solver/{klondike,spider,golf,tripeaks}/**`, `crates/core/src/solver/mod.rs` (the entry with
-  options), `crates/tui/src/app/deals.rs`, `crates/tui/src/screens/game_select/**` (the "winnable search is off" note
-  goes away for options the solver covers), `crates/core/tests/solver_perf.rs`, `docs/tech/decisions.md` (T-29), tests
+- **Depends on:** P6-06, P6-14, P6-16, P6-17, P7-10, P7-12, P7-55, P7-56, P8-60
+- **Refactor:** runs before O-137, on the engine contract of P8-60.
+- **Files:** `crates/core/src/solver/{klondike,freecell,spider,golf,tripeaks}/**`, `crates/core/src/solver/mod.rs` (the entry with
+  options), `crates/core/src/rules.rs` (only `rank_plays_onto`, if P8-60 left it out), `crates/tui/src/solver.rs` (the
+  `solver_covers` gate), `crates/tui/src/app/deals.rs`, `crates/tui/src/screens/game_select/**` (the "winnable search is
+  off" note goes away for options the solver covers), `crates/core/tests/solver_perf.rs`,
+  `docs/tech/architecture.md` (the `solve_from` contract), `docs/tech/decisions.md` (T-29), tests
 - **Scope:** the solver models every option of `GameOptions` (Klondike passes through the stock and any card on an
-  empty column, Spider deal with an empty column, Golf King-to-Ace wrap and a Queen on a King, TriPeaks without the
-  King–Ace wrap), so the winnable-deals
-  search, the winnable check and the solver hints work for non-default options too. Curated seeds stay for the default
-  options only. Limited passes add 2 bits to the Klondike position, so it still fits 128 bits (119). Any card on an
-  empty column does not fit: it uses the 192-bit word of P7-56, or whole positions if the PR shows that this is simpler
-  and stays below 32 MiB. The option of P7-12 is `GameOptions::tripeaks_no_wrap`. `Model::is_dead` of TriPeaks saves about 11 %
-  of the positions (measured in P6-16); with the option it must follow the rule without the wrap.
-- **Acceptance:** model tests against the engine move by move for every option; the solver table for seeds 0-49 per
-  option recorded in T-29; the game choice offers the winnable search for every option the solver covers.
+  empty column, FreeCell and Baker's Game cell counts `1..=4` via `GameOptions::freecell_cells` [ignored by Eight Off
+  and Seahaven Towers], Spider deal with an empty column, Golf King-to-Ace wrap and a Queen on a King, TriPeaks without
+  the King–Ace wrap), so the winnable-deals search, the winnable check and the solver hints work for non-default options
+  too (opening `solver_covers` for 1 to 3 FreeCell cells as well). Curated seeds stay for the default
+  options only. Limited passes add 2 bits to the Klondike position, so it still fits 128 bits (119). The option of P7-12
+  is `GameOptions::tripeaks_no_wrap`.
+- **Safety rules (T-70):** an option may make a dead test or a layout unsound, and an unsound dead test gives a false
+  `Unwinnable`. Four rules are required:
+  - `klondike_any_empty`: the position uses the 192-bit word of P7-56 (32 bytes per node);
+  - `spider_deal_empty`: the Spider dead test "stock left and fewer than ten cards on the table" is off, because a deal
+    onto an empty column is then legal;
+  - `golf_king_stops`: the rank-group bound of P6-16 uses the directed `rank_plays_onto`, not the symmetric adjacency;
+  - `tripeaks_no_wrap`: `Model::is_dead` of TriPeaks (about 11 % of the positions, measured in P6-16) builds its rank
+    groups without the King–Ace wrap.
+- **Contract:** `docs/tech/architecture.md` says today that `solve_from` covers only the default `GameOptions`; this PR
+  changes that text in the same PR.
+- **Acceptance:** model tests against the engine move by move for every option; a test per safety rule with a position
+  that the rule keeps from being called lost; the solver table for seeds 0-49 per option recorded in T-29; the game
+  choice offers the winnable search for every option the solver covers.
 
-### O-137 — Solver: shared parts, smaller positions, the curated table again
+### O-137 — Solver: the rest onto the shared engine, legacy paths removed, the curated table again
 
 - **Owner:** Medium
-- **Priority:** P3. Code quality and solver refactor (Wave 2, the last solver card; since T-69 after `P7-10..P7-11`, so it covers their variants too). It takes in
-  the former O-138 (decision T-60).
-- **Depends on:** O-134, P6-14, P6-15, P6-16, P6-17, P7-13, P7-55, P7-56
-- **Files:** `crates/core/src/solver/{foundations,board}.rs` (new), `crates/core/src/solver/face.rs`,
-  `crates/core/src/solver/{klondike,yukon,freecell}/{mod,position,steps}.rs`,
-  `crates/core/src/solver/{pyramid,tripeaks}/position.rs`, `crates/core/src/curated/table.rs`,
-  `crates/core/tests/curated_seeds.rs`, tests
-- **Scope:** three PRs.
-  - **Shared loading and foundations:** `Foundations` (`from_piles`, `accepts`, `top`, `slot`, `index_for`, `place`,
-    `lift`, `is_safe_alternating`, `is_safe_by`) in `foundations.rs` and `load_columns` in `face.rs`. One `settle_once`
-    for the column and cell loops of Klondike, FreeCell and Yukon, with the same loop order and `is_safe` semantics.
-  - **Shared columns and steps:** const-generic `Columns<const COLS: usize, const CAP: usize>` and
-    `Talon<const CAP: usize>` in `board.rs` with the capacities of each game (`20` Klondike, `24` FreeCell, `52` Yukon)
-    and `u8` lengths; the step builders of Klondike and Yukon (`direct`, `placements`, `retreats`) and the `covers` table
-    generator of Pyramid and TriPeaks. Steps are sorted in the output buffer, without extra allocations.
-  - **Curated table:** generated again with the final solvers, because draw 3 seed 22 ("easy") needs 33 times the default
-    budget, and because the depth-first pass of P7-55 changes both measures of the score in T-49: the positions (E) and
-    the length of the solution (L). Check on some deals of each level that the order still makes sense to a player; if
-    it does not, propose another measure in the report instead of changing T-49. Then `PROOF_BUDGET_FACTOR` in `curated_seeds.rs` goes away.
+- **Priority:** P3. Code quality and solver refactor, the last solver card of lane C (since T-69 after `P7-10..P7-11`, so
+  it covers their variants too; since T-70 the end of the strangler migration). It takes in the former O-138 (decision
+  T-60). It does not wait for any new game's solver.
+- **Depends on:** O-134, P6-14, P6-15, P6-16, P6-17, P7-13, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61
+- **Files:** `crates/core/src/solver/**`, `crates/core/src/curated/table.rs`, `crates/core/tests/curated_seeds.rs`,
+  `xtask/src/**` (the command that writes the curated table), `docs/tech/architecture.md` (the solver contract),
+  `docs/tech/decisions.md` (T-29, T-49), tests
+- **Scope:** two PRs.
+  - **The rest onto the engine:** the families that P6-15, P8-61 and P6-17 did not move (Klondike, the FreeCell family,
+    Golf, TriPeaks, Spider 1 suit) use the shared plan, store, `StepBuf`, `board/` parts and contract tests of P8-60.
+    The legacy bypasses go: the private Klondike driver `run_depth_first_then_stored` becomes a plan, the family copies
+    of foundations, columns, talon and `settle_once` go, and the family `exhaustive.rs` files keep only their fixtures on
+    the shared oracle driver. Each family keeps its own `is_safe`.
+  - **Curated table:** generated again with the final solvers by a `cargo xtask` command, never by hand, because draw 3
+    seed 22 ("easy") needs 33 times the default budget, and because the depth-first pass of P7-55 changes both measures
+    of the score in T-49: the positions (E) and the length of the solution (L). Check on some deals of each level that
+    the order still makes sense to a player; if it does not, propose another measure in the report instead of changing
+    T-49. Then `PROOF_BUDGET_FACTOR` in `curated_seeds.rs` goes away.
 - **Acceptance:**
-  - The first two PRs change no behaviour: identical verdicts and exact node counts across all variants and options on
-    the recorded seeds; `size_of::<Position>()` not larger than before (asserted in tests); `solver_perf.rs` average time
-    not slower than +5%.
+  - The first PR changes no behaviour: identical verdicts and exact node counts across all variants and options on the
+    recorded seeds; `size_of` of every stored code not larger than before (asserted in tests); `solver_perf.rs` average
+    time not slower than +5 %; `solver_memory.rs` still passes.
   - Every `solver/*` file sum-CCN ≤ 30, max function CCN ≤ 8, `from_piles` and `settle_once` CCN ≤ 6, cross-module
-    duplication < 15%.
+    duplication < 15 %.
   - Every curated deal is proven at the default budget.
 
 ### P6-11 — Hints off the redraw path, and no repeated positions
@@ -285,6 +329,112 @@ gate P8-07.
   empty stock; full knowledge may differ. TUI tests: the setting changes the hint; every complete locale. The hints-only
   table of T-48 measured for both knowledge modes.
 
+## Solver engine: lane C (2026-12-06)
+
+Decision T-70, `docs/tech/solver-review-2026-12.md`. One shared search engine in `oxysol-core`, reached by strangler
+evolution of `Model` and `Store`: the new parts grow beside the old ones, each family moves in its own pull request, and
+the old paths go last (O-137). The order of lane C is in "Order of work and pairs". Every card keeps the node budgets of
+`crates/core/src/solver/mod.rs` and lists in its PR each verdict or node count it changes.
+
+### P8-58 — Solver engine: visited table, preallocated heap, step buffers, memory test
+
+- **Owner:** Medium
+- **Priority:** P2. Decision T-70.
+- **Depends on:** P7-56, P7-58 (the same `crates/core/src/solver/search/**` files)
+- **Files:** `crates/core/src/solver/search/**` (new `visited.rs` and `step_buf.rs`), `crates/core/src/solver/hash.rs`,
+  `crates/core/src/solver/{golf,tripeaks,pyramid}/**` (only the visited set), `crates/core/src/solver/*/steps.rs` (the
+  step buffer), `crates/core/tests/solver_memory.rs` (new), `crates/core/tests/solver_perf.rs`, `crates/core/Cargo.toml`
+  (only the `[[test]]` entry of `solver_memory` with `harness = false`), `.codacy.yml` (the note for the counting
+  allocator), `docs/tech/decisions.md` (T-29), tests
+- **Scope:** two PRs.
+  - **Visited set and memory test:** `VisitedTable<K>`, pure `std` and safe code, open addressing with linear probing at
+    a load of at most 0.7, sized once from the budget; the key passes through `mix` of `hash.rs` before Lemire's
+    FastRange, so exact `u32`/`u64` keys spread. It replaces `Seen` in the high-budget depth-first families (Golf,
+    TriPeaks, Pyramid); a best-first family keeps `HashSet` with its reserve unless the PR measures a gain. The open
+    heap of best-first is `BinaryHeap::with_capacity(budget)`, so it never grows with a copy at its peak.
+    `solver_memory.rs` counts allocated bytes with a `#[global_allocator]` (`// SAFETY:` on the `unsafe impl`) and checks
+    the static formula of the review per variant and for the worst pair of lanes.
+  - **Step buffers and perf:** `StepBuf<S>`, one reused buffer per search, filled, scored, sorted in place and truncated,
+    replaces the new `Vec` per node in the six `steps.rs` files. `solver_perf.rs` covers every family with a solver.
+- **Acceptance:**
+  - identical verdicts and node counts on seeds 0-199 for every variant;
+  - a differential test of `VisitedTable` against `HashSet` on random sequences, with keys that differ only in low bits;
+  - `solver_memory.rs` passes and stands in the PR with the calculated and the measured peak per variant (Golf from
+    27.01 MiB to about 8.7 MiB); the time per deal is not worse than +5 %; timings are reported, not asserted.
+
+### P8-59 — Solver engine: a cooperative stop in `oxysol-core`
+
+- **Owner:** Medium
+- **Priority:** P1. The core half of P8-31, split off on 2026-12-06 (decision T-70).
+- **Depends on:** P8-58 (the same files)
+- **Files:** `crates/core/src/solver/search/**`, `crates/core/src/solver/{mod,position_search}.rs`,
+  `crates/core/src/solver/spider/multi.rs`, `crates/core/src/lib.rs` (the exports), `docs/tech/architecture.md` (the
+  solver contract), tests
+- **Scope:**
+  - All four drivers (depth-first, best-first, weighted best-first, beam) poll a stop signal passed in from outside,
+    `&mut dyn SearchControl` or `&dyn Fn() -> bool` like the `Finisher` of `search/mod.rs`. They poll when
+    `nodes >= next_poll`, never with a bit mask on the node count, which skips a poll when nodes grow in jumps.
+  - A stopped search answers `Unknown`, says `stopped: true` in its report and stores no proof. The existing entry
+    points keep their behaviour; the stoppable entry is added beside them and named in `architecture.md`.
+  - `oxysol-core` gets no clock, no thread and no atomic; the caller builds the signal.
+- **Acceptance:** identical verdicts and node counts on seeds 0-49 for every variant when not stopped; a test per driver
+  with a signal that stops after N polls ends within one poll interval and answers `Unknown`; the interval is a named
+  constant; a test with jumps in the node count (a depth-first probe, a Spider phase change) still stops.
+
+### P8-60 — Solver engine: one contract, dead tests everywhere, shared rules and board parts
+
+- **Owner:** Medium
+- **Priority:** P2. Decision T-70.
+- **Depends on:** P8-59 (the same files), P7-10 and P7-11 (they define the run limit of the FreeCell family)
+- **Files:** `crates/core/src/solver/search/**`, `crates/core/src/solver/board/**` (new),
+  `crates/core/src/solver/{mod,position_search,packed}.rs`, `crates/core/src/solver/*/{mod,steps,position}.rs` (only the
+  contract methods), `crates/core/src/rules.rs`, `crates/core/src/games/{freecell,yukon,golf,tripeaks}/**` (only the calls
+  of the shared rules), `crates/core/src/solver/tests/**` (new `contract.rs`, `oracle.rs`), `docs/tech/architecture.md`
+  (the solver contract), `docs/tech/decisions.md` (T-29), tests
+- **Scope:** three PRs.
+  - **Completeness:** `best_first.rs` calls `is_dead` on every child, and every driver calls it on the root, before a
+    node is counted, stored or inserted. `Outcome::Exhausted` gets a private constructor: only the complete drivers
+    (depth-first, best-first) and the root dead check build it, so a pruned plan can never answer `Unwinnable` from an
+    exhausted search. TriPeaks delegates its dead test to `Model::is_dead`.
+  - **Codec and steps:** one `Store`/`StateCodec` for best-first, weighted best-first and beam, with
+    `pack_step`/`unpack_step` to a `u16`, so a node is 24 or 32 bytes with a `[u64; 2]` or `[u64; 3]` code. `apply` on
+    the hot path changes only the solver state; a cold `replay` turns the winning steps into engine `Move`s once. A
+    family may use a `Position<'a>` that holds `&'a Deal`; no family must.
+  - **Shared rules, board parts and tests:** `fits_by_rule`, `freecell_run_capacity` and `rank_plays_onto` in
+    `rules.rs`, one definition for the engine of the game and for the solver. `solver/board/` holds foundations,
+    columns with `u8` lengths, a talon and `settle_foundations`, which takes `is_safe` as a parameter: Klondike's rule is
+    never applied to Yukon or Alaska. Generic contract tests check soundness (every solver step expands to legal engine
+    moves and reaches the same state; every code round-trips and finds a wrong bit); one shared exhaustive oracle driver
+    runs on fixtures that stay in each family.
+- **Expected changes:** the dead roots of Spider 2 and 4 suits answer `Unwinnable` instead of `Unknown` (the test in
+  `spider/tests.rs` that expects `OutOfBudget` is updated knowingly; sound with the default rules only, P7-13 switches
+  it off for `spider_deal_empty`); node counts fall for TriPeaks and for every best-first family. No other verdict
+  changes.
+- **Acceptance:** seeds 0-199: no `Winnable`↔`Unwinnable` flip, every changed verdict and node count listed in the PR and
+  in T-29; the second and third PRs change no verdict and no node count; a test that a pruned driver cannot build
+  `Exhausted`; the contract tests and the oracle pass for every family with a solver.
+
+### P8-61 — Yukon family onto the engine: best-first, one comparison for a fit
+
+- **Owner:** Medium
+- **Priority:** P2. Split off P6-15 on 2026-12-06 (decision T-70); solver review 2026-11-25 (item 6, Yukon part).
+- **Depends on:** P6-15 (the same `search/**` files and the pattern of a migration), P8-60
+- **Files:** `crates/core/src/solver/yukon/**` (new `heuristic.rs`, `layout.rs`), `crates/core/src/solver/mod.rs` (the
+  budgets), `solver/tests/api.rs`, `crates/core/tests/solver_memory.rs` (the Yukon rows), `docs/tech/decisions.md`
+  (T-29, T-41), tests
+- **Fix:**
+  - `score()` and best-first on the shared engine for Yukon, Russian Solitaire, Alaska, Moosehide and Australian
+    Patience; the stored code is 128 bits, 192 where a variant does not fit.
+  - `fits()` uses `fits_by_rule` of `rules.rs`: one integer comparison, no `Card` values.
+  - The `Down` step goes only for the same-suit-down variants, Russian Solitaire and Australian Patience: a card moved
+    back could only take the lower card of its suit, which is already home. Yukon, Alaska and Moosehide keep `Down`,
+    where a group can build onto it, but not for a card that is safe at home.
+  - `settle_foundations` gets the Yukon `is_safe`, which follows `fits`, never Klondike's.
+- **Memory (T-70):** the budgets stay (100,000; Australian Patience 300,000, a heavy search of about 15.7 MiB).
+- **Acceptance:** seeds 0-199: no verdict flips; Unknown on seeds 0-49 lower for Yukon (32 %) and Australian Patience
+  (34 %); the peak within the formula of the review; time and peak memory before and after are in the PR; the Yukon
+  rows of T-29 and the T-41 table replaced.
+
 ## Documentation, card style and game
 
 ### P7-03 — Technical documentation and README
@@ -324,8 +474,8 @@ gate P8-07.
   `docs/wiki/rules/canfield.md` (new), `docs/tech/architecture.md` (the games list)
 - **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
 - **Scope:** Canfield as a module of `oxysol-core` on the game contract, with its reserve pile, its stock and the
-  foundation rule as in the confirmed rules text. A solver only if it stays within the budget of T-29; otherwise the
-  winnable option stays off for Canfield and the PR says so. Entry, rules tab and rules page as in P4-10.
+  foundation rule as in the confirmed rules text. No solver in this card: the Canfield solver is post-0.9 backlog
+  (decision T-70), so the winnable option stays off for Canfield. Entry, rules tab and rules page as in P4-10.
 - **Acceptance:** engine tests for the reserve, the stock and the foundations; the same seed gives the same deal; the
   variant is stored and read back; both locales.
 
@@ -721,7 +871,8 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 g
     when its game wins at least as many deals.
 - **Acceptance:** a test with the position of the report: one card in the stock that fits nowhere, a win only through a card
   off a foundation; the hint offers that card and following the hints wins. The same with Yukon rules. No game wins fewer
-  deals than before, Klondike draw 1 and 3 win more; the table is in T-48. A hint stays below 5 ms in a release build.
+  deals than before, Klondike draw 1 and 3 win more; the table is in T-48. A hint stays below 5 ms in a release build,
+  reported by an `#[ignore]` release benchmark, not asserted in the check (T-70).
 
 ### P8-30 — Hints: say when the game can no longer be won
 
@@ -738,7 +889,8 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 g
     and new game as the ways on, and marks no card.
   - It is said only when the whole circle was searched. When the limit of positions is reached first, the hint offers its best
     candidate as before and says nothing about winning. The limit is a named constant and keeps the answer below 50 ms in a
-    release build; the result is kept until the next move or undo.
+    release build, reported by an `#[ignore]` release benchmark, not asserted in the check (T-70); the result is kept
+    until the next move or undo.
   - The search uses only what the player can know: a move that turns over an unknown card ends the circle, and then nothing is
     claimed. A stock that has been turned through once is known.
 - **Acceptance:** tests with a closed circle over the stock, over two columns and over a foundation, and with positions where
@@ -748,26 +900,33 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 g
 ### P8-31 — Solver at work: an animation and a real stop
 
 - **Owner:** Medium
-- **Priority:** P1. Owner request 2026-12-04.
-- **Depends on:** O-115, O-137
-- **Files:** `crates/core/src/solver/**` (the stop signal only), `src/solver.rs`, `crates/tui/src/solver.rs`,
-  `crates/tui/src/app/{deals,search}.rs`, `crates/tui/src/widgets/overlay/**`, `crates/tui/src/screens/{board,stats}/**`,
-  `crates/tui/src/glyphs/**`, `locales/*/{board,stats,common}.toml`, `docs/tech/architecture.md` (the solver contract), tests
+- **Priority:** P1. Owner request 2026-12-04. The runtime and interface half since 2026-12-06; the core stop is P8-59
+  (decision T-70).
+- **Depends on:** O-115, O-137, P8-59
+- **Files:** `src/solver.rs`, `crates/tui/src/solver.rs`, `crates/tui/src/app/{deals,search}.rs`,
+  `crates/tui/src/widgets/overlay/**`, `crates/tui/src/screens/{board,stats}/**`, `crates/tui/src/glyphs/**`,
+  `locales/*/{board,stats,common}.toml`, `docs/tech/architecture.md` (the solver contract), tests
 - **Problem:** while the solver works the screen stands still, and cancelling only drops the answer: the running search goes
   on to the end of its budget and the next question waits behind it.
 - **Scope:**
-  - **Stop:** the search asks a stop signal from time to time and ends as `Unknown`. The signal comes from outside, so the
-    engine still has no clock and no thread, and a search that is not stopped gives the same verdicts and the same numbers of
-    positions as before. A stopped search stores no proof.
-  - **Animation:** one small widget, the same at every place where the solver works: the search for a winnable deal, the check
-    of a chosen deal in the header, the check in the statistics, the check of O-115 and the best move of P8-32. It moves with
-    the tick of the interface (200 ms), in Unicode and ASCII, always with a word beside it. With reduced motion it is a still
-    sign with the text.
+  - **Stop:** `src/solver.rs` keeps the id of the current question in an `AtomicU64`; the stop signal of P8-59 reads it,
+    so cancelling or a new question ends the running search. The answer is
+    `Answer { id, proof, moves, nodes, stopped }`; a stopped search stores no proof.
+  - **Memory (T-70):** at most one heavy search (Spider 2 and 4 suits, Pyramid Relaxed, Australian Patience) runs at a
+    time. When `Lane::Position` needs one while `Lane::Deals` runs one, the deals search is stopped and asked again
+    after the position answer. Both lanes together stay within 32 MiB of solver heap with no budget cut.
+  - **Animation:** one `SolverWorkWidget`, the same at all five places where the solver works: the search for a winnable
+    deal, the check of a chosen deal in the header, the check in the statistics, the check of O-115 and the best move of
+    P8-32. It moves with the tick of the interface (200 ms), in Unicode and ASCII, always with a word beside it. With
+    reduced motion it is a still sign with the text.
   - **When it takes long:** after about one second the line also says how to stop it (`Esc` in a dialog; a key or button where
-    there is none) and how long it has worked. Stopping works at any time and by mouse too.
-- **Acceptance:** a stopped search ends within 100 ms in a release build and the next question starts at once; the solver table
-  of seeds 0-49 is unchanged and at most 2 % slower; tests with a held solver for every place: the animation moves, stands
-  still with reduced motion, the stop is offered and works by keyboard and mouse.
+    there is none) and how long it has worked; `App` measures the time. Stopping works at any time and by mouse too.
+  - No progress channel and no change of the budgets of `Lane::Deals` (no `Probe` mode); either would need its own
+    decision.
+- **Acceptance:** a stopped search ends within 100 ms in a release build, reported by an `#[ignore]` release benchmark, and
+  the next question starts at once; a test that a heavy deals search is stopped for a heavy position question and asked
+  again; the solver table of seeds 0-49 is unchanged and at most 2 % slower; tests with a held solver for every place:
+  the animation moves, stands still with reduced motion, the stop is offered and works by keyboard and mouse.
 
 ### P8-32 — Super hint: the best move, found by the solver
 
@@ -791,6 +950,8 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 g
   - A switch **Best move** in Settings (Gameplay) and in the quick options, on by default. Off: the key is refused with a line
     that names the setting, the action leaves the guide, the help hints and the quick options, and no search starts.
   - The full knowledge of P6-10 and this action share one path to the solver. There is no second one.
+  - The winning line is `Answer.moves` of P8-31, and a position already checked by O-115 reuses that cached answer
+    instead of a new search (T-70).
 - **Acceptance:** following only best moves wins every deal of seeds 0-49 that the solver proves winnable, in every variant with
   a solver; tests for each answer, for following and leaving the line, for a move while it thinks, for the stop, for the
   switch off, and for a variant without a solver; an old settings file reads as on; every offered locale fits at 100 × 30.

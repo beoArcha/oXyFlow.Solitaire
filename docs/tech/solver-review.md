@@ -1,5 +1,7 @@
 # Solver Review: Stored Positions, Memory and Processor Load (P8-23)
 
+Follow-up architecture review (one engine for every game, two lanes within 32 MiB, T-70): [solver-review-2026-12.md](solver-review-2026-12.md).
+
 Status: analysis only (no `cargo` run, no code changed). Every number is marked measured (with source), calculated (exact from code and rules on 64-bit `usize = 8` unless noted), or estimated.
 
 ## Recommendation
