@@ -21,7 +21,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | in progress (now) | 74 | 14 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | planned | 0 | 51 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | planned | 0 | 55 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
 
 ## Roles
@@ -92,13 +92,16 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    (review 2026-11-26).
 7. Phase 7 (0.7, now): the card style, the games and the dev screenshots are done (P7-04, P7-05, P7-57, P7-06 to P7-09). Since
    2026-12-05 (T-69, phase-7.md, "The test release first"): lane A P7-56 → P7-10 → P7-11; lane B the small cards from phase 8,
-   P8-45 + P8-46 → P8-48 + P8-51 → O-152 → P8-57 → P8-52 + P8-55 → O-153; alongside P7-58, and O-121 when the owner says so.
+   P8-45 + P8-46 → P8-48 + P8-51 → O-152 → P8-57 → P8-52 + P8-55 → O-153; alongside P7-58 after P7-56 (both change
+   `solver/search/**`, T-70), and O-121 when the owner says so.
    O-115 and O-157 are done. **Milestone: 0.7, a test release of the full game.**
-8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68, T-69), with lane C for the solver and hint cards from phase 7: faster checks and developer tools → tests →
+8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68, T-69, T-70), with lane C for the solver and hint
+   cards, since T-70 P8-58 → P8-59 → P8-60 → P6-15 → P8-61 → P6-17 → P7-13 → O-137 → P6-11 → P6-10 towards one shared solver
+   engine (`docs/tech/solver-review-2026-12.md`); the interface half of P8-31 stays in lane A: faster checks and developer tools → tests →
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
    files share a pull request. **Milestone: 0.8.**
 9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-04 (Medium) →
-   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 and P9-26 alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, done before U-03 →
+   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 and P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, done before U-03 →
    seven languages (T-62): P9-16 and P9-17 at any point before, then P9-18 to P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
 
@@ -418,7 +421,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-55 | Klondike solver: no repeated talon steps, a short depth-first pass | Small | P6-14 | DONE |
 | P6-16 | Golf and TriPeaks solvers: exact 64-bit keys, a proof by rank groups, lower budgets | Medium | P6-12 | DONE |
 | P7-56 | Solver: one trait for packed words, 192 bits for FreeCell | Medium | P6-14 | TODO |
-| P7-58 | Spider search: positions in chunks, at most 32 MiB | Medium | — | TODO |
+| P7-58 | Spider search: positions in chunks, at most 32 MiB | Medium | P7-56 | TODO |
 | P8-45 | `check`: no test runs twice | Small | P7-54 | TODO |
 | P8-46 | CI: less work before and after the check | Small | P8-45 | TODO |
 | P8-48 | Sound: no second proof that the synthesizer repeats itself | Small | P7-54 | TODO |
@@ -457,12 +460,16 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 |---|---|---|---|---|
 | P8-06 | Layout linter: frame trace and the six rules | Medium | P6-09 | TODO |
 | O-119 | Quick options always offer New game, Restart and the winnable check | Medium | O-115, O-117, O-150 | TODO |
-| P6-15 | Yukon family and Pyramid Relaxed: best-first and complete pruning | Medium | P6-12, P6-14, P7-56 | TODO |
-| P6-17 | Spider 2 and 4 suits: a beam stratified by deals left | Medium | P7-58 | TODO |
-| P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56 | TODO |
-| O-137 | Solver: shared parts, smaller positions, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-13, P7-55, P7-56 | TODO |
+| P6-15 | Pyramid: an exact 64-bit store, the dead test in the model, best-first for Relaxed | Medium | P6-12, P6-14, P7-56, P8-60 | TODO |
+| P6-17 | Spider 2 and 4 suits: a beam stratified by deals left | Medium | P7-58, P8-60 | TODO |
+| P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56, P8-60 | TODO |
+| O-137 | Solver: the rest onto the shared engine, legacy paths removed, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-13, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61 | TODO |
 | P6-11 | Hints off the redraw path, and no repeated positions | Medium | P5-07 | TODO |
 | P6-10 | Hint and in-play check knowledge: full, or the player's with a stock memory | Medium | P5-07, O-115, P6-11, O-150 | TODO |
+| P8-58 | Solver engine: visited table, preallocated heap, step buffers, memory test | Medium | P7-56, P7-58 | TODO |
+| P8-59 | Solver engine: a cooperative stop in `oxysol-core` | Medium | P8-58 | TODO |
+| P8-60 | Solver engine: one contract, dead tests everywhere, shared rules and board parts | Medium | P8-59, P7-10, P7-11 | TODO |
+| P8-61 | Yukon family onto the engine: best-first, one comparison for a fit | Medium | P6-15, P8-60 | TODO |
 | P7-03 | Technical documentation and README | Small | P3-09 | TODO |
 | P8-04 | Card style: Russian suits (Unicode) | Small | P7-04 | TODO |
 | P8-05 | Game: Canfield | Medium | P7-05, P8-28 | DRAFT |
@@ -487,7 +494,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-50 | Interface tests of the settings and windows: move without drawing | Medium | P7-54 | TODO |
 | P8-29 | Hints: a ranking per game, the stock last, cards back from a foundation | Medium | P6-11, P6-10, O-137 | TODO |
 | P8-30 | Hints: say when the game can no longer be won | Medium | P8-29 | TODO |
-| P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137 | TODO |
+| P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137, P8-59 | TODO |
 | P8-32 | Super hint: the best move, found by the solver | Medium | P8-30, P8-31 | TODO |
 | P8-33 | Settings: the "No moves left" dialog can be switched off | Small | — | TODO |
 | P8-34 | Snapshot: the language, the levels and the files (analysis) | Medium | — | TODO |
@@ -531,13 +538,13 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-26 | Winnable check: how hard is the win? | Medium | O-115, O-137, P9-06 | TODO |
 | P9-16 | Text width: characters that take two cells | Medium | — | TODO |
 | P9-17 | Seven new languages: the list, plural rules and flags | Small | — | TODO |
-| P9-18 | Translation: Czech (`cs-CZ`) | Small | P9-17, P9-05 to P9-07 | TODO |
-| P9-19 | Translation: Swedish (`sv-SE`) | Small | P9-17, P9-05 to P9-07 | TODO |
-| P9-20 | Translation: Turkish (`tr-TR`) | Small | P9-17, P9-05 to P9-07 | TODO |
-| P9-21 | Translation: Indonesian (`id-ID`) | Small | P9-17, P9-05 to P9-07 | TODO |
-| P9-22 | Translation: Romanian (`ro-RO`) | Small | P9-17, P9-05 to P9-07 | TODO |
-| P9-23 | Translation: Simplified Chinese (`zh-CN`) | Small | P9-16, P9-17, P9-05 to P9-07 | TODO |
-| P9-24 | Translation: Japanese (`ja-JP`) | Small | P9-16, P9-17, P9-05 to P9-07 | TODO |
+| P9-18 | Translation: Czech (`cs-CZ`) | Small | P9-17, P9-05 to P9-07, P9-26 | TODO |
+| P9-19 | Translation: Swedish (`sv-SE`) | Small | P9-17, P9-05 to P9-07, P9-26 | TODO |
+| P9-20 | Translation: Turkish (`tr-TR`) | Small | P9-17, P9-05 to P9-07, P9-26 | TODO |
+| P9-21 | Translation: Indonesian (`id-ID`) | Small | P9-17, P9-05 to P9-07, P9-26 | TODO |
+| P9-22 | Translation: Romanian (`ro-RO`) | Small | P9-17, P9-05 to P9-07, P9-26 | TODO |
+| P9-23 | Translation: Simplified Chinese (`zh-CN`) | Small | P9-16, P9-17, P9-05 to P9-07, P9-26 | TODO |
+| P9-24 | Translation: Japanese (`ja-JP`) | Small | P9-16, P9-17, P9-05 to P9-07, P9-26 | TODO |
 | P9-25 | Player site in the seven new languages | Medium | P8-25, P9-18 to P9-24 | TODO |
 | P8-18 | Review of the release files and choice of the tools | Medium | — | TODO |
 | P8-19 | Windows: ARM64 build and installers | Medium | P8-18 | TODO |
