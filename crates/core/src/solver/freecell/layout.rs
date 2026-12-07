@@ -9,7 +9,7 @@
 //! | check | remaining | see `packed.rs` (60 bits for 4-cell classic FreeCell) |
 //!
 //! Const-parameterizing `ACTIVE_CELLS` (1..=4) and `PARENT_BITS` (44 alternating, 0 same-suit)
-//! keeps the layout open to fewer cells (P7-10) and same-suit building (P7-11) without runtime
+//! keeps the layout open to fewer cells and to same-suit building (P7-10, P7-11) without runtime
 //! offset overhead and without implementing either here.
 
 mod tables;
