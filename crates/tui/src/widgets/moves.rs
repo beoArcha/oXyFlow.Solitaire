@@ -51,15 +51,21 @@ pub fn title_row(area: Rect) -> Rect {
     Rect::new(area.x, area.y, area.width, area.height.min(1))
 }
 
-/// The text of the entry row: marker, sign, label, and the key at the right end. The label is
-/// clipped so that the key always stays.
-pub fn row_text(entry: &MoveEntry, focused: bool, width: usize, ctx: &ViewCtx<'_>) -> String {
+/// The text of the entry row: marker, `marker_gap`, sign, label, and the key at the right end.
+/// The label is clipped so that the key always stays.
+pub fn row_text(
+    entry: &MoveEntry,
+    focused: bool,
+    marker_gap: &str,
+    width: usize,
+    ctx: &ViewCtx<'_>,
+) -> String {
     let sign = if entry.active {
         ctx.glyphs.entry_on
     } else {
         ctx.glyphs.entry_off
     };
-    let head = format!("{} {sign} ", marker(ctx, focused));
+    let head = format!("{}{marker_gap}{sign} ", marker(ctx, focused));
     let key_width = entry.key.chars().count();
     let room = width.saturating_sub(head.chars().count() + key_width + 1);
     let label = clip(&entry.label, room);
@@ -140,7 +146,7 @@ pub fn draw(
         let row = Rect::new(inner.x, y, inner.width, 1);
         let focused = focus == Some(index);
         let hovered = entry.active && ctx.pointer.is_some_and(|cell| contains(row, cell));
-        let text = row_text(entry, focused, width, ctx);
+        let text = row_text(entry, focused, "", width, ctx);
         draw_row(buf, row, &text, entry_style(entry, focused, hovered, ctx));
         if entry.active {
             map.hits.push((row, entry.action));
@@ -151,7 +157,7 @@ pub fn draw(
             .as_deref()
             .filter(|_| reasons && y < inner.bottom());
         if let Some(reason) = reason {
-            let indent = marker(ctx, false).chars().count() + 3;
+            let indent = marker(ctx, false).chars().count() + 2;
             let text = format!("{}{}", " ".repeat(indent), clip(reason, width - indent));
             draw_row(
                 buf,

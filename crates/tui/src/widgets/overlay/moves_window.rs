@@ -131,7 +131,13 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &MovesWindow, ctx: &ViewCtx<'_
         .zip(entry_rows(area, state, size))
     {
         let focused = index == state.focus;
-        let text = row_text(&with_reason(entry), focused, usize::from(row.width), ctx);
+        let text = row_text(
+            &with_reason(entry),
+            focused,
+            " ",
+            usize::from(row.width),
+            ctx,
+        );
         frame.render_widget(
             Paragraph::new(Line::styled(text, entry_style(entry, focused, false, ctx))),
             row,

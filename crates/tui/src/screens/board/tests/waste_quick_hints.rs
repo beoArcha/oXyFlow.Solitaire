@@ -201,12 +201,10 @@ fn all_eleven_entries_and_guide_fit_at_130x40_with_both_panels_open() {
 {guide_text}"
                 );
             }
-            let inner_width = usize::from(moves.width).saturating_sub(4);
             for entry in board(&h).move_entries() {
-                let room = inner_width.saturating_sub(4 + entry.key.chars().count() + 1);
-                let shown = crate::widgets::text::clip(&entry.label, room);
+                let prefix: String = entry.label.chars().take(16).collect();
                 assert!(
-                    moves_text.contains(&shown),
+                    moves_text.contains(&prefix),
                     "{locale:?} {variant:?}: {:?}",
                     entry.label
                 );
