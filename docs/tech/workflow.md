@@ -58,7 +58,9 @@ Affected packages (T-22): `crates/audio` selects `oxysol-audio`, `oxysol` and `x
 `assets/` select every package. A change that touches only `*.md`, `docs/**` (not `docs/site/**`), `LICENSE` or
 `.github/pull_request_template.md` is documentation-only: `affected` prints `docs`, and `check --pr` runs only
 `cargo xtask docs` (no cargo build, Clippy or tests). `pr.yml` keeps the required jobs `check` and `check-windows`
-for it; they finish in seconds and skip the cache restore, the ALSA install and the extra Clippy and test steps.
+for it; they finish in seconds and skip the ALSA install and the extra Clippy and test steps. The rust
+cache is restored before the scope is detected (P8-46), so the detection does not build `xtask` from
+nothing on every pull request.
 A PR that also touches any other file runs the full gate.
 
 The commands that need the application crates or the SVG renderer (`icon`, `locale-diff`, `screenshots`) are behind the
@@ -69,8 +71,8 @@ The commands that need the application crates or the SVG renderer (`icon`, `loca
 
 | File | Trigger | Runs |
 |---|---|---|
-| `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | `cargo xtask check --pr origin/<base>` on Ubuntu and Windows (`check-windows`), plus Clippy and tests of `oxysol` with `--no-default-features` on Ubuntu (the configuration of the Linux release); a newer push cancels the older run of the same PR. The rust cache is only read (`save-if: false`); a separate `deny` job runs `cargo deny check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job builds `docs/site` with mdBook and checks internal links when the PR touches `docs/site/**`; `install-scripts-lint` runs ShellCheck, PSScriptAnalyzer and `install.sh --list` on a minimal Ubuntu container, and `install-scripts` runs `--check` and `--list` on Ubuntu, macOS and Windows (non-required) |
-| `.github/workflows/main.yml` | push to `main`, manual dispatch | `check` runs `cargo xtask check` on Ubuntu and Windows, plus the no-sound Clippy and tests on Ubuntu; `check-macos` runs `cargo xtask check` on macOS and does not gate `promote` (see "macOS and jobs that never started"); `promote` (main only) needs `check`. It is the only workflow that saves the rust cache |
+| `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | `cargo xtask check --pr origin/<base>` on Ubuntu and Windows (`check-windows`), plus Clippy and the two tests that exist only without the `audio` feature, with `--no-default-features`, on Ubuntu (the configuration of the Linux release); a newer push cancels the older run of the same PR. The rust cache is only read (`save-if: false`) and is restored before the documentation-only detection; a separate `deny` job runs `cargo deny check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job builds `docs/site` with mdBook and checks internal links when the PR touches `docs/site/**`; `install-scripts-lint` runs ShellCheck, PSScriptAnalyzer and `install.sh --list` on a minimal Ubuntu container, and `install-scripts` runs `--check` and `--list` on Ubuntu, macOS and Windows (non-required) |
+| `.github/workflows/main.yml` | push to `main`, manual dispatch | `check` runs `cargo xtask check` on Ubuntu and Windows, plus the no-sound Clippy and the two tests that exist only without `audio`, on Ubuntu; `check-macos` runs `cargo xtask check` on macOS and does not gate `promote` (see "macOS and jobs that never started"); `promote` (main only) needs `check`. It is the only workflow that saves the rust cache |
 | `.github/workflows/release.yml` | manual dispatch only (R-20), input `stable` (default `false`) | `guard`, `check`, `tag`, `build`, `publish`, `site` (see "Release workflow") |
 | `.github/workflows/site.yml` | manual dispatch only | redeploys the player site to GitHub Pages with the latest published release tag, without running a release build |
 
