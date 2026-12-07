@@ -6,7 +6,7 @@ use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::solver::klondike;
-use crate::solver::search::{Model, Outcome, Searched, Strategy, run, run_stored};
+use crate::solver::search::{Model, Outcome, Searched, run_best_first_whole, run_stored};
 use crate::solver::tests::{no_finish, pile, run_of, walk};
 use std::collections::HashSet;
 use std::mem::discriminant;
@@ -36,8 +36,8 @@ fn dealt(draw: DrawCount, seed: u64) -> Position {
 
 #[track_caller]
 fn assert_comes_back(layout: &Layout, position: &Position) {
-    let packed = layout.pack(position).unwrap();
-    assert!(layout.unpack(packed).unwrap().same(position));
+    let packed = layout.encode(position).unwrap();
+    assert!(layout.decode(packed).unwrap().same(position));
 }
 
 /// What the random positions have shown, so that a walk too tame to test a field is noticed.
@@ -207,6 +207,29 @@ fn a_root_that_cannot_be_packed_is_still_solved() {
     }
 }
 
+struct CheckingStore(Layout);
+
+impl CheckingStore {
+    fn of(root: &Position) -> Option<Self> {
+        Layout::of(root).map(Self)
+    }
+}
+
+impl Store<Position> for CheckingStore {
+    type Kept = Code;
+
+    fn keep(&self, position: Position) -> Option<Code> {
+        let code = self.0.encode(&position)?;
+        let restored = self.0.decode(code)?;
+        assert!(restored.same(&position));
+        Some(code)
+    }
+
+    fn restore(&self, kept: &Code) -> Option<Position> {
+        self.0.decode(*kept)
+    }
+}
+
 #[test]
 fn the_packed_and_the_whole_search_are_the_same_search() {
     let mut ends = HashSet::new();
@@ -214,8 +237,8 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
         for seed in (0..COMPARED_SEEDS).chain([UNWINNABLE_SEED]) {
             let root = dealt(draw, seed);
             assert!(Layout::of(&root).is_some(), "{draw:?} seed {seed}");
-            let whole = run(Strategy::BestFirst, &root, COMPARED_BUDGET, &no_finish);
-            let packed = run_stored(&root, Layout::of, COMPARED_BUDGET, &no_finish);
+            let whole = run_best_first_whole(&root, COMPARED_BUDGET, &no_finish);
+            let packed = run_stored(&root, CheckingStore::of, COMPARED_BUDGET, &no_finish);
             assert_eq!(packed.nodes, whole.nodes, "{draw:?} seed {seed}");
             assert_eq!(
                 won_moves(&packed.outcome),
@@ -228,4 +251,28 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
         }
     }
     assert_eq!(ends.len(), 3, "a win, a proof and a spent budget");
+}
+
+#[test]
+#[ignore = "heavy: compares packed and whole searches on Klondike seeds 0-199 at full budget"]
+fn seeds_0_to_199_match_whole_search_and_round_trip_every_position() {
+    for draw in DRAWS {
+        for seed in 0..200 {
+            let root = dealt(draw, seed);
+            assert!(Layout::of(&root).is_some(), "{draw:?} seed {seed}");
+            let whole = run_best_first_whole(&root, BUDGET, &no_finish);
+            let packed = run_stored(&root, CheckingStore::of, BUDGET, &no_finish);
+            assert_eq!(packed.nodes, whole.nodes, "{draw:?} seed {seed}");
+            assert_eq!(
+                won_moves(&packed.outcome),
+                won_moves(&whole.outcome),
+                "{draw:?} seed {seed}"
+            );
+            assert_eq!(
+                discriminant(&packed.outcome),
+                discriminant(&whole.outcome),
+                "{draw:?} seed {seed}"
+            );
+        }
+    }
 }
