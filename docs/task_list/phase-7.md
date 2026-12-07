@@ -12,7 +12,8 @@ Exit criteria:
 - the memory of the Spider search, P7-58, is DONE (decisions T-60 and T-69);
 - the cards moved from phase 8 (see "Moved from phase 8") are DONE (decision T-69).
 
-The other cards moved from phase 6 are not exit criteria; O-121 waits for the owner. The layout linter P8-06 went back to
+The other cards moved from phase 6 are not exit criteria. The achievements O-121, O-158 and O-159 (decision T-71)
+run alongside after P8-57. The layout linter P8-06 went back to
 phase 8 (T-69).
 
 Order of work: the section "The test release first" below (decision T-69).
@@ -27,7 +28,7 @@ phase 8 that make the checks faster or fix faults a tester meets came here.
 |---|---|---|
 | A, the critical path | P7-56 → P7-10 → P7-11 | Eight Off and Seahaven Towers do not fit the FreeCell position of today; the 192-bit word of P7-56 holds them |
 | B, small cards | **P8-45 + P8-46** → **P8-48 + P8-51** → O-152 → P8-57 → **P8-52 + P8-55** → O-153 | the faster checks first, because they shorten every later pull request, those of lane A too |
-| Alongside | P7-58 after P7-56; O-121 when the owner says so | P7-56 and P7-58 both change `crates/core/src/solver/search/**` (T-70) |
+| Alongside | P7-58 after P7-56; after P8-57: O-121 and O-158 at the same time, then O-159 (T-71) | P7-56 and P7-58 both change `crates/core/src/solver/search/**` (T-70) |
 
 A pair follows the rules of phase 8 ("Order of work and pairs"). A measurement of P7-56 or P7-58, or of a faster check,
 runs alone: the other lane pauses for it.
@@ -328,7 +329,8 @@ text; a pair or a step of phase 8 named in them now means lane B of "The test re
 These cards were planned for phase 6 and were not its exit criteria; they keep their IDs. On 2026-12-05 (decision T-69)
 the solver cards after P7-56, the hint cards P6-11 and P6-10, and O-119 moved on to phase 8. What stays here:
 
-1. Interface: O-116, O-117, O-120 and O-115 are done; O-121 waits for the owner.
+1. Interface: O-116, O-117, O-120 and O-115 are done; the achievements are O-121, O-158 and O-159 (T-71), the rest of
+   their list is O-160 in phase 8.
 2. Solver (decision T-60, reasons and numbers in `docs/tech/solver-review.md`): P6-14, P8-23, P7-55 and P6-16 are done;
    P7-56 is lane A of "The test release first". The memory part of P6-17 is P7-58 here; P6-15, the beam of P6-17,
    P7-13 and O-137 are in phase 8.
@@ -411,57 +413,110 @@ the solver cards after P7-56, the hint cards P6-11 and P6-10, and O-119 moved on
   row; statistics, history, played-seed marks and proofs are empty afterwards and fill again with new games; the saved
   game survives; the confirmation can be cancelled; every offered locale fits at 100 × 30.
 
-### O-121 — Achievements: a menu entry and the latest one in the top right corner
+### O-121 — Achievements: counters, rules and their storage
 
 - **Owner:** Medium
-- **Priority:** P2. Owner request 2026-11-26.
-- **Depends on:** O-120 (deleted games do not count)
-- **Decision:** T-50 (the implementer completes the row with the trait, the storage and the list)
-- **Files:** `crates/core/src/achievements/**` (new: the rules, pure, no clock or files), `src/storage/{schema,sqlite,history}.rs`
-  (a new table and the counters), `crates/tui/src/storage.rs` and `crates/tui/src/storage/**`,
-  `crates/tui/src/screens/board/**` (counting hints, undos and restarts), `crates/tui/src/screens/achievements.rs` (new), `crates/tui/src/screens/{mod,main_menu}.rs` (the menu
-  entry), `crates/tui/src/screens/board/header.rs` and `crates/tui/src/screens/main_menu.rs` (the latest one in the top
-  right corner), `locales/*/achievements.toml` (new), `docs/tech/architecture.md`, `docs/tech/decisions.md` (T-50), tests
-- **Problem:** the game has no achievements.
-- **Fix:**
-  - **Design (SOLID):** one small trait per rule, for example
-    `trait Achievement { fn id(&self) -> AchievementId; fn earned(&self, event: &GameEvent, history: &HistoryView) -> bool; }`,
-    each achievement in its own type, and a registry that is a list of them. Adding an achievement means adding one type
-    and one entry in the list, without touching the other rules or the checker (single responsibility, open/closed). The
-    checker gets the events (game started, game won, game restarted, …) and a read-only view of the history; it knows
-    nothing of the terminal or the database (the application passes the storage in behind a trait).
-  - When a rule is met for the first time, the achievement is **stored** with its time in a new table
-    `achievements (id TEXT PRIMARY KEY, earned_at INTEGER NOT NULL)` and is never earned twice. Clearing the history
-    (O-120) does not remove earned achievements.
-  - **List** (owner, 2026-12-04):
-    - **First game:** the first game started.
-    - **First win:** the first game won.
-    - **Every game of a group won:** one achievement per game family (Klondike, Spider, FreeCell, Pyramid, the Yukon
-      family, Golf, …) for winning each of its variants at least once.
-    - **Every game started:** every variant started at least once.
-    - **Restart:** the first restarted game.
-    - **Win after a restart:** a game won after it was restarted.
-    - **Win without help:** a game won without a hint and without an undo.
-    - **Wins in a row:** 3, 5 and 10, over all variants. An abandoned game ends the row, unless no move was made in it.
-    - **Wins in total:** 10, 50, 100 and 500, over all variants.
-  - **What counts as a win:** every win. Hints, undo, automatic moves and deals checked by the solver do not matter,
-    except for "Win without help".
-  - **New counters of a game:** hints shown, undos made and restarts in every undo mode (today's `restarts` counts only
-    games without undo and keeps its meaning). They are stored with the history row and survive a resume of the saved
-    game. Rows and saved games from before have no value, and such a game never earns "Win without help".
-  - **History from before this card:** on the first start the stored games go through the same checker, oldest first, and
-    an achievement gets the time of the game that earned it. They are announced together in one line. Deleted games
-    (O-120) do not count.
-  - **More games later:** an achievement stays earned when its family gets another variant.
-  - **Menu:** an **Achievements** entry in the main menu opens a screen with every achievement: earned ones with the
-    date, the others with what is needed. Earned and not earned differ by a sign as well as colour.
-  - **Top right corner:** the latest earned achievement (sign and name) stands in the top right corner of the main menu
-    and the board header when there is room, and is the first thing dropped when there is not. A new one is also
-    announced once on the status line.
-- **Acceptance:** core tests per rule; a resumed game keeps its counters; a database from before the card is migrated and
-  its history is evaluated once; adding a rule in a test needs no change to the checker; an achievement is stored
-  once and survives a restart of the app; the screen lists earned and not earned with signs; the corner shows the latest
-  and is dropped first at 100 × 30; every offered locale fits.
+- **Priority:** P2. Owner request 2026-11-26, narrowed 2026-12-07 (decision T-71).
+- **Depends on:** O-120
+- **Decision:** T-71 (replaces the design part of T-50)
+- **Files:** `crates/core/src/achievements/**` (new), `crates/core/src/lib.rs`, `src/storage/{mod,schema,sqlite}.rs`,
+  `src/storage/counters.rs` (new), `crates/tui/src/storage.rs` and `crates/tui/src/storage/**` (the trait),
+  `docs/tech/architecture.md`, `docs/tech/decisions.md` (T-71), tests
+- **Problem:** the game has no achievements, and nothing counts what a player did over all games.
+- **Scope:**
+  - **Counters.** A table `counters (key TEXT PRIMARY KEY, value INTEGER NOT NULL)`. A key is a stable name that never
+    changes: `games_started`, `wins`, `restarts`, `wins_after_restart`, `win_streak`, `best_win_streak`, and per variant
+    `started.<name>` and `won.<name>`, where `<name>` is a stable name per variant that core defines in one exhaustive
+    match. A new counter is a new key, not a new column.
+  - **Counter changes as data.** A change is a key and an operation: add one, set to zero, or keep the maximum (for
+    `best_win_streak`). Which event makes which changes is O-159, where the events of O-158 meet the counters.
+  - **One statement per change.** The storage applies the changes in one transaction with
+    `INSERT … ON CONFLICT DO UPDATE`, never read, add and write back, so two windows do not lose a change. It returns the
+    new values of the changed counters.
+  - **Achievements.** A table `achievements (id TEXT PRIMARY KEY, earned_at INTEGER NOT NULL)`, written with
+    `INSERT OR IGNORE`, so an achievement is never earned twice. An id is a stable name that never changes.
+  - **Rules on counters only.** `trait Achievement { fn id(&self) -> &'static str; fn earned(&self, counters: &Counters)
+    -> bool; }` in core, with one shared type `Threshold { id, counter, at_least }` and a registry list. The check takes
+    the counters and the ids already earned and returns the newly earned ones; it looks at no history.
+  - **The first five:**
+
+    | Id | Condition | Icon (Unicode, WGL4) | Icon (ASCII) |
+    |---|---|---|---|
+    | `first_game` | `games_started` ≥ 1 | `☺` | `:)` |
+    | `first_win` | `wins` ≥ 1 | `☼` | `*` |
+    | `first_restart` | `restarts` ≥ 1 | `◊` | `<>` |
+    | `win_after_restart` | `wins_after_restart` ≥ 1 | `‼` | `!!` |
+    | `ten_wins` | `wins` ≥ 10 | `∞` | `10` |
+
+    The icons are data of the registry for O-159; this card only carries them.
+  - **Forever.** Counters and achievements are never deleted by the game: clearing the history and statistics (O-120)
+    and a new game keep them. Only deleting the database removes them.
+  - **No backward compatibility before the release (T-71).** The two tables are created where the schema is created, so
+    an existing database gets them at the next start; nothing is computed from the old history, counters start at zero.
+    Ids and keys a newer version wrote and this one does not know stay in the tables and are ignored.
+  - The `Storage` trait gets `apply_counters`, `counters`, `earned_achievements` and `record_achievement`.
+- **Out of scope:** the events and the observer (O-158), the screen, the icons on screen and the menu entry (O-159), the
+  rest of the list (O-160).
+- **Acceptance:** core tests per rule; a test that adding a `Threshold` to the
+  registry needs no change to the check; storage tests: two storages on one file both add one and the counter is 2; an
+  achievement recorded twice is stored once; clearing the history keeps counters and achievements; an existing database
+  without the tables starts and gets them.
+
+### O-158 — Events: one observer interface, a log and notifications
+
+- **Owner:** Medium
+- **Priority:** P2. Decision T-71.
+- **Depends on:** none (runs beside O-121)
+- **Files:** `crates/tui/src/events/**` (new), `crates/tui/src/app/{event,effects}.rs`, `crates/tui/src/app/**` (tests),
+  `crates/tui/src/screens/board/status.rs`, `crates/tui/src/screens/main_menu.rs`, `crates/tui/src/lib.rs`,
+  `docs/tech/architecture.md`, tests
+- **Problem:** every feature that reacts to what the player does would hook into the screens on its own.
+- **Scope:**
+  - **One event type.** `AppEvent` in the TUI with the game events: game started, won, restarted, abandoned, each with
+    the variant, whether a restart came before a win, and whether a move was made before an abandon. Interface events (a
+    screen shown, the menu opened) come later, when a feature needs them.
+  - **One observer interface and a dispatcher.** `trait Observer { fn on_event(&mut self, event: &AppEvent, out: &mut
+    Outbox); }`. The dispatcher holds a list of observers and calls them synchronously in a fixed order. An observer does
+    not call another one; what it produces (a notice) goes into the `Outbox`, and the app handles the outbox after the
+    event, so no observer runs inside another.
+  - **One place where events are made:** where the app already applies the effects of an action (`app/event.rs`,
+    `apply(effect)`), not in widgets.
+  - **The log observer.** Every event at `debug` (for the developer); what a client or the front desk needs to read in a
+    release build at `info` (for this card: a notice shown; O-159 adds an achievement earned). No personal data.
+  - **Notifications.** A queue of notices in the app: an icon, a localization key with arguments, and a time. A notice
+    stands at the right end of the `Now:` row on the board and in the status line of the main menu for a named constant
+    of about 4 s, from the clock the tests control. Several wait in order and never overwrite each other. The text is
+    plain, so a screen reader reads it; the icon only adds to it.
+- **Out of scope:** the achievement and counter observers (O-159); interface events.
+- **Acceptance:** tests: observers run in their order; an observer's notice is shown after the event, not inside it; two
+  notices are shown one after the other; a notice ends after its time; the log writes one `debug` line per event; the
+  board and the menu show a notice at 100 × 30 in every offered locale.
+
+### O-159 — Achievements: the screen, the icons and the menu entry
+
+- **Owner:** Medium
+- **Priority:** P2. Decision T-71.
+- **Depends on:** O-121, O-158
+- **Files:** `crates/tui/src/screens/achievements.rs` (new), `crates/tui/src/screens/{mod,main_menu}.rs`,
+  `crates/tui/src/events/**` (the counter and achievement observers), `crates/tui/src/glyphs.rs` (the icons),
+  `locales/*/achievements.toml` (new), `locales/*/menu.toml`, `tests/integration/{audio,dev_bridge}.rs` (they count the
+  menu entries), `dev/scenarios/**` (a scenario for the screen), `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`,
+  `docs/tech/decisions.md` (T-71), tests
+- **Scope:**
+  - **Observers.** A counter observer maps each game event to its counter changes (a game started: `games_started` and
+    `started.<name>` add one; a win: `wins`, `won.<name>` and `win_streak` add one, `best_win_streak` keeps the maximum,
+    and `wins_after_restart` adds one after a restart; a restart: `restarts` adds one; an abandoned game with a move:
+    `win_streak` to zero) and applies them through the storage; an achievement
+    observer checks the registry on the new values, records the new ones and puts a notice into the outbox: icon and
+    name, once. A storage error is logged once, there, and the game goes on. An achievement earned is logged at `info`.
+  - **Screen.** An **Achievements** entry in the main menu opens a screen with every achievement of the registry: icon,
+    name, condition, and the date it was earned or "not yet". Earned and not earned differ by a sign (the icon against
+    `·`, ASCII `-`) as well as by colour, and by the words. Keyboard and mouse; it scrolls when it does not fit.
+  - **Icons** are one cell: Unicode mode uses only WGL4 characters, ASCII mode only printable ASCII (the table in O-121).
+    Colours only through theme tokens.
+- **Acceptance:** tests for the counter changes of every event; a win, a restart and a first game each earn their achievement once and show one notice; the screen lists
+  earned and not earned with signs in every theme and glyph mode; every offered locale fits at 100 × 30; the menu tests
+  find the new entry; pictures of the screen in the PR.
 
 ### P6-14 — Klondike solver: best-first, a canonical draw-1 talon, safe cards stay home
 
