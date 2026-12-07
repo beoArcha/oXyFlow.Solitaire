@@ -20,7 +20,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | in progress (now) | 81 | 9 |
+| 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | in progress (now) | 82 | 8 |
 | 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | planned | 0 | 56 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
 
@@ -94,7 +94,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    2026-12-05 (T-69, phase-7.md, "The test release first"): lane A P7-56 → P7-10 → P7-11; lane B the small cards from phase 8,
    P8-45 + P8-46 → P8-48 + P8-51 → O-152 → P8-57 → P8-52 + P8-55 → O-153; alongside P7-58 after P7-56 (both change
    `solver/search/**`, T-70); after P8-57 the achievements O-121 and O-158 at the same time, then O-159 (T-71).
-   O-115, O-157, P7-56, P7-58, P8-45, P8-46, P8-48, P8-51 and O-152 are done. **Milestone: 0.7, a test release of the full game.**
+   O-115, O-157, P7-56, P7-58, P8-45, P8-46, P8-48, P8-51, O-152 and P8-57 are done. **Milestone: 0.7, a test release of the full game.**
 8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68, T-69, T-70), with lane C for the solver and hint
    cards, since T-70 P8-58 → P8-59 → P8-60 → P6-15 → P8-61 → P6-17 → P7-13 → O-137 → P6-11 → P6-10 towards one shared solver
    engine (`docs/tech/solver-review-2026-12.md`); the interface half of P8-31 stays in lane A: faster checks and developer tools → tests →
@@ -429,7 +429,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-48 | Sound: no second proof that the synthesizer repeats itself | Small | P7-54 | DONE |
 | P8-51 | Smaller debug information, quicker engine tests | Small | P7-54 | DONE |
 | O-152 | Storage: two windows keep each other's settings | Small | — | DONE |
-| P8-57 | Six faults from the scenario pictures | Small | P7-09 | TODO |
+| P8-57 | Six faults from the scenario pictures | Small | P7-09 | DONE |
 | P8-52 | Ctrl+C asks before it quits | Small | — | TODO |
 | P8-55 | New game: the search dialog does not flash | Small | — | TODO |
 | O-153 | Light theme with color vision: a focus frame that is visible on dialogs | Small | — | TODO |
