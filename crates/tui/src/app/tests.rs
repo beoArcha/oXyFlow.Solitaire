@@ -57,9 +57,15 @@ fn q_quits() {
 }
 
 #[test]
-fn ctrl_c_quits_from_anywhere() {
+fn ctrl_c_asks_before_it_quits_from_anywhere() {
     let mut h = Harness::new();
     h.press(KeyCode::Enter);
+    h.app.handle(
+        Input::Key(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL)),
+        h.now,
+    );
+    assert!(!h.app.should_quit());
+    assert!(h.app.quit_asked.is_some());
     h.app.handle(
         Input::Key(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL)),
         h.now,

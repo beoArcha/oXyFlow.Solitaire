@@ -435,7 +435,9 @@ pub struct NullClipboard;                                // every copy fails wit
   The key table `KEY_TABLE` in `input.rs` is the single source for mapping, the help overlay and the footer;
   each screen with a key line owns a `FOOTER` table of `(Action, label key)` pairs (O-29): it lists only the keys that work on
   that screen, and each is labelled in that screen's words (main menu: `Enter` Open, no `Esc`; settings: `◄ ►` Change and `Shift+Tab / Tab: tab` as plain text, then `Enter` Change, O-96, O-103).
-  `Action::ForceQuit` (Ctrl+C) is handled by `App` on every screen, a key release maps to nothing.
+  `Action::ForceQuit` (Ctrl+C) is handled by `App` on every screen before anything else: it opens
+  the quit question above every window, quits at once when that question is already open, and quits
+  at once beneath the size notice; a key release maps to nothing.
   Before the lookup `input::without_caps_lock` takes the case of a letter from Shift, so shortcuts work with Caps Lock on;
   typed text keeps its case. A Unix terminal reports only the letter, so there `r`, `w` and `x` with Caps Lock on still act
   as `R`, `W` and `X` (O-156).
@@ -444,7 +446,10 @@ pub struct NullClipboard;                                // every copy fails wit
   the same while a sound row's typed field is open.
   `App` tells the board the terminal size (`BoardScreen::resize`) so cursor movement uses the drawn geometry.
 - **Modals:** while a modal is open it takes all input, and the board clock stops. `overlay::handle`
-  returns `None` (stay open) or `Some(effect)` (close, then apply).
+  returns `None` (stay open) or `Some(effect)` (close, then apply). Ctrl+C is the one key `App` takes
+  before the modal layer: it opens the quit question as a layer of its own (`App::quit_asked`, the focused
+  button), built as a `Modal::Confirm` only for its drawing and its answers, so the screen, the open window
+  and the board stay exactly as they were; `Esc` or "No" clears the layer, "Yes" or a second Ctrl+C quits.
 - **Focus (P3-17):** `Action::FocusNext` (Tab) and `Action::FocusPrevious` (Shift+Tab, `KeyCode::BackTab`) are
   rows of `KEY_TABLE` (group Navigation), so the help window lists them. Every screen and dialog owns a focus
   ring in reading order that wraps at both ends; `screens/focus.rs` holds the shared step, marker and button style.
@@ -749,11 +754,16 @@ pub struct NullClipboard;                                // every copy fails wit
   the event loop's 200 ms tick advances a search. `Settings::winnable_only` (default `false`, an older value without
   the field loads as `false`) is the option `[ Winnable deals only: on|off ]` of the game selection (focus ring: list,
   undo toggle, this toggle; a click also switches it), remembered through `Effect::Apply`. *Search:* a new game whose
-  seed is `None` (`Effect::Start`, from the selection or from the board's "new game") with the option on opens
-  `Modal::Search(SearchProgress)` instead of dealing: `app/search.rs` (state) and `app/deals.rs` (flow) queue
-  `SEED_CAP` = 40 fresh seeds from `Deps::seeds`, the first `Winnable` answer deals that seed and marks it, `Esc` or
-  the Cancel button (`Effect::SearchStep(Cancel)`) drops the search and leaves the previous screen and game as they
-  were, and the dialog shows "Seeds tried: N of 40". When all 40 answers are in and none is winnable the dialog offers
+  seed is `None` (`Effect::Start`, from the selection or from the board's "new game") with the option on starts a
+  search instead of dealing: `app/search.rs` (state) and `app/deals.rs` (flow) queue
+  `SEED_CAP` = 40 fresh seeds from `Deps::seeds`. The progress dialog (`Modal::Search(SearchProgress)`,
+  "Seeds tried: N of 40") appears only when the search lasts longer than `SEARCH_DIALOG_DELAY` (500 ms) and,
+  once it appeared, stays at least `SEARCH_DIALOG_MIN_SHOW` (1 s), also when a winnable answer arrives earlier,
+  so a quick search never flashes it; both times come from the `Instant` the event loop hands to `App::handle`,
+  and `App::advance_search` checks them after every input. While the search runs without its dialog it takes the
+  keys and the mouse: `Esc` cancels it and every other input waits instead of reaching the screen below. The first
+  `Winnable` answer deals that seed and marks it, and the Cancel button (`Effect::SearchStep(Cancel)`) drops the
+  search and leaves the previous screen and game as they were. When all 40 answers are in and none is winnable the dialog offers
   "Play as unknown" (the first seed the solver could not decide; absent when every seed was proven unwinnable),
   "Keep searching" (another 40) and Cancel. In the game selection the variants that the solver rarely proves
   (`solver::slow_to_prove`: Spider with 2 and 4 suits, Pyramid Classic, decision T-29; Russian Solitaire, T-41) carry

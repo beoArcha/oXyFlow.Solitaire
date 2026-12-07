@@ -1,0 +1,212 @@
+use super::*;
+use crate::input::Input;
+use crate::screens::Effect;
+use crate::storage::memory::MemoryStorage;
+use crate::test_support::{Harness, TRUE_COLOR};
+use oxysol_core::Session;
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+
+fn ctrl_c(h: &mut Harness) {
+    h.send(Input::Key(KeyEvent::new(
+        KeyCode::Char('c'),
+        KeyModifiers::CONTROL,
+    )));
+}
+
+fn start_first_game(h: &mut Harness) {
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Enter);
+}
+
+fn focus_item(h: &mut Harness, label: &str) {
+    let marked = format!("► {label}");
+    for _ in 0..8 {
+        if h.text().contains(&marked) {
+            return;
+        }
+        h.press(KeyCode::Down);
+    }
+}
+
+fn pick_up_a_card(h: &mut Harness) -> bool {
+    for _ in 0..4 {
+        for key in [
+            KeyCode::Down,
+            KeyCode::Right,
+            KeyCode::Right,
+            KeyCode::Down,
+            KeyCode::Right,
+        ] {
+            h.press(key);
+            h.press(KeyCode::Enter);
+            if h.app.board().carrying() {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn quit_question(h: &mut Harness) -> bool {
+    h.app.quit_asked.is_some() && h.text().contains("Quit oXySol?")
+}
+
+#[test]
+fn ctrl_c_asks_before_it_quits_on_the_board() {
+    let mut h = Harness::new();
+    start_first_game(&mut h);
+    ctrl_c(&mut h);
+    assert!(!h.app.should_quit());
+    assert!(quit_question(&mut h));
+    assert_eq!(h.app.screen(), Screen::Board);
+}
+
+#[test]
+fn ctrl_c_asks_on_the_main_menu_and_in_the_settings() {
+    let mut h = Harness::new();
+    ctrl_c(&mut h);
+    assert!(!h.app.should_quit());
+    assert!(quit_question(&mut h));
+    h.press(KeyCode::Esc);
+    assert!(h.app.modal().is_none());
+    focus_item(&mut h, "Settings");
+    h.press(KeyCode::Enter);
+    ctrl_c(&mut h);
+    assert!(!h.app.should_quit());
+    assert!(quit_question(&mut h));
+    assert_eq!(h.app.screen(), Screen::Settings);
+    h.press(KeyCode::Esc);
+    assert_eq!(h.app.screen(), Screen::Settings);
+    assert!(h.app.modal().is_none());
+}
+
+#[test]
+fn the_quit_question_opens_over_an_open_window_and_esc_brings_it_back() {
+    let mut h = Harness::new();
+    start_first_game(&mut h);
+    h.type_char('?');
+    assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+    ctrl_c(&mut h);
+    assert!(!h.app.should_quit());
+    assert!(quit_question(&mut h));
+    h.press(KeyCode::Esc);
+    assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+    assert!(!h.app.should_quit());
+    h.press(KeyCode::Esc);
+    assert!(h.app.modal().is_none());
+    assert_eq!(h.app.screen(), Screen::Board);
+}
+
+#[test]
+fn ctrl_c_asks_while_a_seed_is_typed() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Enter);
+    h.type_char('7');
+    assert!(h.text().contains("7_"));
+    ctrl_c(&mut h);
+    assert!(!h.app.should_quit());
+    assert!(quit_question(&mut h));
+    h.press(KeyCode::Esc);
+    assert!(h.app.modal().is_none());
+    assert!(h.text().contains("7_"));
+}
+
+#[test]
+fn the_second_ctrl_c_quits() {
+    let mut h = Harness::new();
+    start_first_game(&mut h);
+    ctrl_c(&mut h);
+    assert!(!h.app.should_quit());
+    ctrl_c(&mut h);
+    assert!(h.app.should_quit());
+}
+
+#[test]
+fn ctrl_c_quits_from_the_quit_question_that_q_opened() {
+    let mut h = Harness::new();
+    start_first_game(&mut h);
+    h.type_char('q');
+    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    ctrl_c(&mut h);
+    assert!(h.app.should_quit());
+}
+
+#[test]
+fn ctrl_c_over_a_docked_help_window_leaves_its_side_and_focus_alone() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 130, 40);
+    start_first_game(&mut h);
+    h.lines();
+    h.type_char('?');
+    h.type_char('d');
+    h.press(KeyCode::F(6));
+    assert!(h.text().contains("Dock: right"));
+    assert!(h.app.modal_takes_keys());
+    let before = h.app.modal().cloned();
+    let side = h.app.settings().help_dock;
+    ctrl_c(&mut h);
+    assert!(quit_question(&mut h));
+    h.press(KeyCode::Esc);
+    assert!(!h.app.should_quit());
+    assert_eq!(h.app.modal().cloned(), before);
+    assert_eq!(h.app.settings().help_dock, side);
+    assert!(h.app.modal_takes_keys());
+    assert!(h.text().contains("Dock: right"));
+}
+
+#[test]
+fn ctrl_c_over_the_win_screen_does_not_restart_its_celebration() {
+    let mut h = Harness::new();
+    start_first_game(&mut h);
+    h.app.apply(Effect::Open(Modal::win()));
+    assert!(matches!(h.app.modal(), Some(Modal::Win { .. })));
+    let before = h.app.modal().cloned();
+    let cues = h.audio.borrow().cues.len();
+    ctrl_c(&mut h);
+    assert!(quit_question(&mut h));
+    h.press(KeyCode::Esc);
+    assert!(!h.app.should_quit());
+    assert_eq!(h.app.modal().cloned(), before);
+    assert_eq!(h.audio.borrow().cues.len(), cues);
+}
+
+#[test]
+fn a_click_on_no_closes_the_quit_question_and_a_click_on_yes_quits() {
+    let mut h = Harness::new();
+    start_first_game(&mut h);
+    ctrl_c(&mut h);
+    let no = h.find("No").unwrap_or_default();
+    h.click(no.0, no.1);
+    assert!(!h.app.should_quit());
+    assert!(h.app.quit_asked.is_none());
+    assert!(h.app.modal().is_none());
+    ctrl_c(&mut h);
+    let yes = h.find("Yes").unwrap_or_default();
+    h.click(yes.0, yes.1);
+    assert!(h.app.should_quit());
+}
+
+#[test]
+fn esc_in_the_quit_question_keeps_a_picked_card_in_hand() {
+    let mut h = Harness::new();
+    start_first_game(&mut h);
+    assert!(pick_up_a_card(&mut h));
+    let seed = h.app.board().session().map(Session::seed);
+    ctrl_c(&mut h);
+    assert!(quit_question(&mut h));
+    h.press(KeyCode::Esc);
+    assert!(!h.app.should_quit());
+    assert!(h.app.board().carrying());
+    assert_eq!(h.app.board().session().map(Session::seed), seed);
+}
+
+#[test]
+fn a_too_small_window_quits_at_once() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 99, 30);
+    assert!(h.text().contains("Terminal too small"));
+    ctrl_c(&mut h);
+    assert!(h.app.should_quit());
+    assert!(h.app.modal().is_none());
+}
