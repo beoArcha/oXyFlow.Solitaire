@@ -3,6 +3,7 @@
 //! decides how to react to an error and logs it there.
 
 mod convert;
+mod counters;
 mod error;
 mod history;
 mod open;

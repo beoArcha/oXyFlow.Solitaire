@@ -5,6 +5,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use oxysol_core::Variant;
+use oxysol_core::achievements::{CounterChange, Counters};
 
 use crate::audio::StyleInfo;
 use crate::clipboard::{Clipboard, ClipboardError};
@@ -12,7 +13,8 @@ use crate::settings::Settings;
 use crate::solver::Proof;
 use crate::storage::memory::MemoryStorage;
 use crate::storage::{
-    AssistCounters, GameId, GameRecord, Outcome, SavedGame, Storage, StorageError,
+    AssistCounters, EarnedAchievement, GameId, GameRecord, Outcome, SavedGame, Storage,
+    StorageError,
 };
 
 /// In-memory storage whose state stays readable and writable through the shared handle.
@@ -77,6 +79,22 @@ impl Storage for SharedStorage {
 
     fn clear_history(&mut self) -> Result<(), StorageError> {
         self.0.borrow_mut().clear_history()
+    }
+
+    fn apply_counters(&mut self, changes: &[CounterChange]) -> Result<Counters, StorageError> {
+        self.0.borrow_mut().apply_counters(changes)
+    }
+
+    fn counters(&self) -> Result<Counters, StorageError> {
+        self.0.borrow().counters()
+    }
+
+    fn earned_achievements(&self) -> Result<Vec<EarnedAchievement>, StorageError> {
+        self.0.borrow().earned_achievements()
+    }
+
+    fn record_achievement(&mut self, id: &str, earned_at_ms: i64) -> Result<bool, StorageError> {
+        self.0.borrow_mut().record_achievement(id, earned_at_ms)
     }
 }
 
