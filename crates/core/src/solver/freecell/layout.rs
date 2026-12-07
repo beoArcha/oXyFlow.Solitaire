@@ -11,6 +11,9 @@
 //! Keeping `cells` and `parent_bits` as layout parameters leaves the codec open to 1 to 4 cells
 //! and same-suit building (0 parent bits) without implementing either here.
 
+#[cfg(test)]
+mod tests;
+
 use super::position::{CELLS, COLUMN_CAPACITY, COLUMNS, DECK, Position, SUITS};
 use crate::solver::face::{self, Face, KING, NONE, RANKS, is_red, rank, suit};
 use crate::solver::packed::{Packed, Reader, Writer};
