@@ -227,17 +227,15 @@ static RETRO_HITS: [(Hit, Timbre); 7] = [
     ),
 ];
 
+const EFFECT_ROLES: [Role; 4] = [Role::Tick, Role::Blip, Role::Buzz, Role::Ping];
+
 #[test]
-fn both_shipped_styles_render_the_unchanged_path_only() {
-    use std::sync::Arc;
+fn both_shipped_styles_keep_the_effect_roles_without_cutoff_or_sweep() {
+    use oxysol_audio::Style;
 
-    use oxysol_audio::{Assets, Library, Style};
-    use oxysol_music::synth::render as render_seq;
-
-    let embedded = crate::audio::assets::embedded();
-    for style_asset in embedded.styles {
+    for style_asset in crate::audio::assets::embedded().styles {
         let parsed = Style::parse(style_asset.toml).expect("embedded style parses");
-        for role in [Role::Tick, Role::Blip, Role::Buzz, Role::Ping] {
+        for role in EFFECT_ROLES {
             let timbre = parsed.kit.role(role).unwrap();
             assert_eq!(
                 timbre.cutoff, None,
@@ -247,12 +245,19 @@ fn both_shipped_styles_render_the_unchanged_path_only() {
             assert_eq!(timbre.sweep, 0.0, "style {}, role {role:?}", style_asset.id);
         }
     }
+}
+
+#[test]
+fn the_minimal_and_the_full_library_load() {
+    use oxysol_audio::{Assets, Library};
+
+    let embedded = crate::audio::assets::embedded();
     let single_manifest = concat!(
         "version = 1\n",
         "[[sound]]\nid = \"calm_1\"\nkind = \"music\"\ntitle = \"Calm\"\n",
         "tags = [\"in-game\", \"calm\"]\nfile = \"music/calm_1.mid\"\n",
     );
-    let lib = Library::load(
+    let minimal = Library::load(
         &Assets {
             manifest: single_manifest,
             styles: embedded.styles,
@@ -261,23 +266,60 @@ fn both_shipped_styles_render_the_unchanged_path_only() {
         44_100,
     )
     .expect("minimal library loads");
-    assert!(lib.sound("calm_1").is_some());
+    assert!(minimal.sound("calm_1").is_some());
 
     let full = Library::load(embedded, 44_100).expect("full library loads");
-    for style_asset in embedded.styles {
-        let kit = Style::parse(style_asset.toml).unwrap().kit;
-        for file in embedded.files {
-            let seq = Arc::new(
-                oxysol_music::Sequence::from_midi(file.bytes, 44_100).expect("valid midi"),
-            );
-            let first = render_seq(Arc::clone(&seq), kit.clone());
-            let second = render_seq(seq, kit.clone());
-            assert_eq!(
-                first, second,
-                "style {}, file {}",
-                style_asset.id, file.path
-            );
-        }
-    }
     assert!(full.has_style("default"));
+}
+
+#[test]
+fn every_embedded_file_is_a_sequence() {
+    for file in crate::audio::assets::embedded().files {
+        let parsed = oxysol_music::Sequence::from_midi(file.bytes, 44_100);
+        assert!(
+            parsed.is_ok(),
+            "{} is not a MIDI sequence: {parsed:?}",
+            file.path
+        );
+    }
+}
+
+/// The determinism of rendering is `oxysol_music::synth::tests::output_is_deterministic`; this only
+/// proves that the shipped styles and their short effects reach that renderer together.
+#[test]
+fn one_short_effect_per_style_renders_the_same_twice() {
+    use std::sync::Arc;
+
+    use oxysol_audio::Style;
+    use oxysol_music::synth::render as render_seq;
+
+    let embedded = crate::audio::assets::embedded();
+    for style_asset in embedded.styles {
+        let kit = Style::parse(style_asset.toml)
+            .expect("embedded style parses")
+            .kit;
+        let folder = format!("{}/", style_asset.id);
+        let shortest = embedded
+            .files
+            .iter()
+            .filter(|file| file.path.starts_with(&folder))
+            .min_by_key(|file| file.bytes.len())
+            .unwrap_or_else(|| panic!("style {} embeds no effect", style_asset.id));
+        let seq = Arc::new(
+            oxysol_music::Sequence::from_midi(shortest.bytes, 44_100).expect("valid midi"),
+        );
+        let first = render_seq(Arc::clone(&seq), kit.clone());
+        let second = render_seq(seq, kit);
+        assert!(
+            !first.is_empty(),
+            "style {}, file {}",
+            style_asset.id,
+            shortest.path
+        );
+        assert_eq!(
+            first, second,
+            "style {}, file {}",
+            style_asset.id, shortest.path
+        );
+    }
 }

@@ -87,6 +87,9 @@ resvg = { version = "0.50.0", default-features = false }
 sha2 = "0.11.3"
 winresource = "0.1.34"
 
+[profile.dev]
+debug = "line-tables-only"
+
 [profile.dev.package.oxysol-core]
 opt-level = 2
 
