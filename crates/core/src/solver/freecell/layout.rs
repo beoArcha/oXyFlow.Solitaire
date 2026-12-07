@@ -3,259 +3,242 @@
 //! | Field | Bits | Value |
 //! |---|---|---|
 //! | foundations | 4 × 4 | cards home, per suit |
-//! | cells | `cells` × 6 | 0-51: card face; 52: empty |
 //! | columns | 8 × 6 | 0: empty; 1-15: untouched prefix of `root[c]`; 16-63: emptied column with non-ace base card |
-//! | parents | `parent_bits` | alternating: 11 × 4 (ranks 2..Q), 1 for hearts/spades parent, 0 for diamonds/clubs |
+//! | cells | `ACTIVE_CELLS` × 6 | 0-51: card face; 52: empty |
+//! | parents | `PARENT_BITS` | alternating: 11 × 4 (ranks 2..Q), 1 for hearts/spades parent, 0 for diamonds/clubs |
 //! | check | remaining | see `packed.rs` (60 bits for 4-cell classic FreeCell) |
 //!
-//! Keeping `cells` and `parent_bits` as layout parameters leaves the codec open to 1 to 4 cells
-//! and same-suit building (0 parent bits) without implementing either here.
+//! Const-parameterizing `ACTIVE_CELLS` (1..=4) and `PARENT_BITS` (44 alternating, 0 same-suit)
+//! keeps the layout open to Baker's Game, Eight Off and Seahaven Towers without runtime offset
+//! overhead and without implementing them here.
 
+mod tables;
 #[cfg(test)]
 mod tests;
 
 use super::position::{CELLS, COLUMN_CAPACITY, COLUMNS, DECK, Position, SUITS};
-use crate::solver::face::{self, Face, KING, NONE, RANKS, is_red, rank, suit};
-use crate::solver::packed::{Packed, Reader, Writer};
+use crate::solver::face::{Face, NONE, RANKS};
+use crate::solver::packed::{Packed, Writer};
 use crate::solver::search::Store;
+use tables::{
+    FIRST_BASE, FIRST_OF_SECOND_PAIR, MAX_PREFIX, NON_ACE_FACE, PARENT_BIT, build_prefix_masks,
+    child_of, col_head_u64, fits_tail, non_ace_code, prefix_len,
+};
 
 pub(super) type Word = [u64; 3];
 pub(super) type Code = Packed<Word>;
+pub(super) type ClassicLayout = Layout<CELLS, ALTERNATING_PARENT_BITS>;
 
 const FOUNDATION_BITS: u32 = 4;
-const CELL_BITS: u32 = 6;
+const FOUNDATIONS_BITS: u32 = SUITS as u32 * FOUNDATION_BITS;
 const COLUMN_BITS: u32 = 6;
+const COLUMNS_BITS: u32 = COLUMNS as u32 * COLUMN_BITS;
+const CELL_BITS: u32 = 6;
 const ALTERNATING_PARENT_BITS: u32 = 44;
+
+const FOUNDATION_MASK: u64 = (1 << FOUNDATION_BITS) - 1;
+const COLUMN_MASK: u64 = (1 << COLUMN_BITS) - 1;
+const CELL_MASK: u64 = (1 << CELL_BITS) - 1;
+const FULL_DECK_MASK: u64 = (1_u64 << DECK) - 1;
 
 const EMPTY_CELL: u64 = DECK as u64;
 const EMPTY_COLUMN: u64 = 0;
-const MAX_PREFIX: usize = 15;
-const FIRST_BASE: u64 = MAX_PREFIX as u64 + 1;
 
-/// The first card of the second pair of suits (clubs, diamonds | hearts, spades): each pair has
-/// one suit of each color, so the pair tells the two alternating parents of a card apart.
-const FIRST_OF_SECOND_PAIR: Face = 2 * RANKS;
-
-const BLACK: [u8; 2] = [0, 3];
-const RED: [u8; 2] = [1, 2];
-
-/// The lowest rank that can stay in a built run or act as an emptied-column base: the two.
-const LOWEST_CHILD: u8 = 1;
-const NON_ACE_RANKS: u8 = RANKS - LOWEST_CHILD;
-
-/// The root and active field counts that packed FreeCell positions refer to.
-pub(super) struct Layout {
+/// The root that packed FreeCell positions refer to, parameterized by active cell and parent bits.
+pub(super) struct Layout<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> {
     root: Position,
-    cells: usize,
-    parent_bits: u32,
+    root_head: [u64; COLUMNS],
+    prefix_mask: [[u64; MAX_PREFIX + 1]; COLUMNS],
 }
 
-/// The cards no field has placed yet.
-struct Unplaced(u64);
+impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PARENT_BITS> {
+    pub(super) const CELLS_BITS: u32 = ACTIVE_CELLS as u32 * CELL_BITS;
+    pub(super) const PAYLOAD_BITS: u32 =
+        FOUNDATIONS_BITS + COLUMNS_BITS + Self::CELLS_BITS + PARENT_BITS;
 
-impl Unplaced {
-    fn has(&self, card: Face) -> bool {
-        self.0
-            .checked_shr(u32::from(card))
-            .is_some_and(|rest| rest & 1 == 1)
-    }
-
-    fn take(&mut self, card: Face) -> Option<Face> {
-        self.has(card).then(|| {
-            self.0 &= !(1 << card);
-            card
-        })
-    }
-}
-
-fn fits_tail(upper: Face, lower: Face) -> bool {
-    rank(lower) >= LOWEST_CHILD && face::fits_alternating(upper, lower)
-}
-
-fn non_ace_code(card: Face) -> Option<u64> {
-    let offset = rank(card).checked_sub(LOWEST_CHILD)?;
-    Some(FIRST_BASE + u64::from(suit(card) * NON_ACE_RANKS + offset))
-}
-
-fn non_ace_from_state(state: u64) -> Option<Face> {
-    let index = u8::try_from(state.checked_sub(FIRST_BASE)?).ok()?;
-    let card_suit = index / NON_ACE_RANKS;
-    let card_rank = index % NON_ACE_RANKS + LOWEST_CHILD;
-    (usize::from(card_suit) < SUITS).then_some(card_suit * RANKS + card_rank)
-}
-
-fn parent_bit(child: Face) -> Option<u32> {
-    let card_rank = rank(child);
-    let row = (card_rank < KING).then(|| card_rank.checked_sub(LOWEST_CHILD))??;
-    Some(u32::from(row) * SUITS as u32 + u32::from(suit(child)))
-}
-
-fn in_second_pair(card: Face) -> u64 {
-    u64::from(card >= FIRST_OF_SECOND_PAIR)
-}
-
-fn child_of(parent: Face, parents: u64, unplaced: &Unplaced) -> Option<Face> {
-    let child_rank = rank(parent).checked_sub(1)?;
-    if child_rank < LOWEST_CHILD {
-        return None;
-    }
-    let suits = if is_red(parent) { BLACK } else { RED };
-    suits
-        .into_iter()
-        .map(|s| s * RANKS + child_rank)
-        .find(|&child| {
-            unplaced.has(child)
-                && parent_bit(child).is_some_and(|bit| parents >> bit & 1 == in_second_pair(parent))
-        })
-}
-
-/// The shortest non-empty prefix of `cards` shared with `root` such that everything above it is a
-/// valid built tail, keeping mid-game runs within `MAX_PREFIX`.
-fn prefix_len(cards: &[Face], root: &[Face]) -> usize {
-    let mut prefix = cards.iter().zip(root).take_while(|(a, b)| a == b).count();
-    while prefix > 1 && fits_tail(cards[prefix - 2], cards[prefix - 1]) {
-        prefix -= 1;
-    }
-    prefix
-}
-
-impl Layout {
     /// The layout for the search from `root`, or `None` when `root` does not round-trip unchanged:
     /// cards missing, an unsettled ace on an emptied column, or a non-alternating prefix above 15.
     pub(super) fn of(root: &Position) -> Option<Self> {
+        let root_head = std::array::from_fn(|column| col_head_u64(&root.cols[column]));
         let layout = Self {
             root: root.clone(),
-            cells: CELLS,
-            parent_bits: ALTERNATING_PARENT_BITS,
+            root_head,
+            prefix_mask: build_prefix_masks(root)?,
         };
         let restored = layout.decode(layout.encode(root)?)?;
         restored.same(root).then_some(layout)
     }
 
-    pub(super) fn payload_bits(&self) -> u32 {
-        SUITS as u32 * FOUNDATION_BITS
-            + u32::try_from(self.cells).unwrap_or(u32::MAX) * CELL_BITS
-            + COLUMNS as u32 * COLUMN_BITS
-            + self.parent_bits
-    }
-
     pub(super) fn encode(&self, position: &Position) -> Option<Code> {
-        if position.cells[self.cells..]
+        if position.cells[ACTIVE_CELLS..]
             .iter()
             .any(|&card| card != NONE)
         {
             return None;
         }
-        let mut writer = Writer::<Word>::default();
-        for &height in &position.found {
-            writer.put(FOUNDATION_BITS, u64::from(height));
+        let mut found_bits = 0_u64;
+        for (suit, &height) in position.found.iter().enumerate() {
+            if u64::from(height) > FOUNDATION_MASK {
+                return None;
+            }
+            found_bits |= u64::from(height) << (suit as u32 * FOUNDATION_BITS);
         }
-        for &card in &position.cells[..self.cells] {
-            writer.put(CELL_BITS, cell_code(card)?);
-        }
-        let mut parents = 0;
+        let mut col_bits = 0_u64;
+        let mut parents = 0_u64;
         for column in 0..COLUMNS {
-            let cards = position.cols[column].get(..position.len[column])?;
-            let (state, fixed) = self.column_state(cards, column)?;
-            writer.put(COLUMN_BITS, state);
-            if let Some(tail_start) = fixed.checked_sub(1) {
-                parents |= self.tail_parents(&cards[tail_start..])?;
+            let len = position.len[column];
+            if len == 0 {
+                continue;
+            }
+            let (state, fixed) = self.column_state(&position.cols[column], len, column)?;
+            col_bits |= state << (column as u32 * COLUMN_BITS);
+            if fixed < len {
+                parents |= self.tail_parents(&position.cols[column][fixed - 1..len])?;
             }
         }
-        if self.parent_bits > 0 {
-            writer.put(self.parent_bits, parents);
+        let mut cell_bits = 0_u64;
+        for (index, &card) in position.cells[..ACTIVE_CELLS].iter().enumerate() {
+            cell_bits |= cell_code(card)? << (index as u32 * CELL_BITS);
         }
-        writer.seal(self.payload_bits())
+        let mut writer = Writer::<Word>::default();
+        writer.put(FOUNDATIONS_BITS, found_bits);
+        writer.put(COLUMNS_BITS, col_bits);
+        writer.put(Self::CELLS_BITS, cell_bits);
+        if PARENT_BITS > 0 {
+            writer.put(PARENT_BITS, parents);
+        }
+        writer.seal(Self::PAYLOAD_BITS)
     }
 
+    #[inline]
     fn tail_parents(&self, tail: &[Face]) -> Option<u64> {
-        let mut parents = 0;
+        let mut parents = 0_u64;
         for pair in tail.windows(2) {
             if !fits_tail(pair[0], pair[1]) {
                 return None;
             }
-            if self.parent_bits > 0 {
-                parents |= in_second_pair(pair[0]).checked_shl(parent_bit(pair[1])?)?;
+            if PARENT_BITS > 0 {
+                let bit = *PARENT_BIT.get(usize::from(pair[1]))?;
+                if bit == NONE {
+                    return None;
+                }
+                parents |= u64::from(pair[0] >= FIRST_OF_SECOND_PAIR) << bit;
             }
         }
         Some(parents)
     }
 
-    fn column_state(&self, cards: &[Face], column: usize) -> Option<(u64, usize)> {
-        if cards.is_empty() {
-            return Some((EMPTY_COLUMN, 0));
-        }
-        let root = self.root.cols[column].get(..self.root.len[column])?;
-        let prefix = prefix_len(cards, root);
+    #[inline]
+    fn column_state(
+        &self,
+        col: &[Face; COLUMN_CAPACITY],
+        len: usize,
+        column: usize,
+    ) -> Option<(u64, usize)> {
+        let prefix = prefix_len(
+            col,
+            len,
+            &self.root.cols[column],
+            self.root.len[column],
+            self.root_head[column],
+        );
         if prefix > 0 {
-            return (prefix <= MAX_PREFIX).then_some((u64::try_from(prefix).ok()?, prefix));
+            return (prefix <= MAX_PREFIX).then_some((prefix as u64, prefix));
         }
-        Some((non_ace_code(cards[0])?, 1))
+        Some((non_ace_code(col[0])?, 1))
     }
 
     pub(super) fn decode(&self, packed: Code) -> Option<Position> {
-        let mut reader = packed.open(self.payload_bits())?;
-        let mut unplaced = Unplaced((1 << DECK) - 1);
+        let mut reader = packed.open(Self::PAYLOAD_BITS)?;
+        let mut unplaced = FULL_DECK_MASK;
         let mut position = self.root.clone();
+        let found_bits = reader.take(FOUNDATIONS_BITS);
         for suit in 0..SUITS {
-            position.found[suit] = read_foundation(suit, &mut reader, &mut unplaced)?;
+            let height = ((found_bits >> (suit as u32 * FOUNDATION_BITS)) & FOUNDATION_MASK) as u8;
+            if height > RANKS {
+                return None;
+            }
+            position.found[suit] = height;
+            let mask = ((1_u64 << height) - 1) << (suit as u32 * u32::from(RANKS));
+            unplaced &= !mask;
         }
-        position.cells = [NONE; CELLS];
-        for index in 0..self.cells {
-            position.cells[index] = read_cell(&mut reader, &mut unplaced)?;
-        }
+        let col_bits = reader.take(COLUMNS_BITS);
         for column in 0..COLUMNS {
-            let state = reader.take(COLUMN_BITS);
+            let state = (col_bits >> (column as u32 * COLUMN_BITS)) & COLUMN_MASK;
             self.read_column(column, state, &mut position, &mut unplaced)?;
         }
-        let parents = if self.parent_bits > 0 {
-            reader.take(self.parent_bits)
+        let cell_bits = reader.take(Self::CELLS_BITS);
+        position.cells = [NONE; CELLS];
+        for index in 0..ACTIVE_CELLS {
+            let value = (cell_bits >> (index as u32 * CELL_BITS)) & CELL_MASK;
+            position.cells[index] = take_cell(value, &mut unplaced)?;
+        }
+        let parents = if PARENT_BITS > 0 {
+            reader.take(PARENT_BITS)
         } else {
             0
         };
         for column in 0..COLUMNS {
-            while let Some(card) = position
-                .top(column)
-                .and_then(|top| child_of(top, parents, &unplaced))
-            {
-                if position.len[column] >= COLUMN_CAPACITY {
+            if unplaced == 0 {
+                break;
+            }
+            let mut len = position.len[column];
+            if len == 0 {
+                continue;
+            }
+            let mut top = position.cols[column][len - 1];
+            while let Some(card) = child_of(top, parents, unplaced) {
+                if len >= COLUMN_CAPACITY {
                     return None;
                 }
-                position.push(column, unplaced.take(card)?);
+                unplaced &= !(1_u64 << card);
+                position.cols[column][len] = card;
+                len += 1;
+                top = card;
             }
+            position.len[column] = len;
         }
-        (unplaced.0 == 0).then_some(position)
+        (unplaced == 0).then_some(position)
     }
 
+    #[inline]
     fn read_column(
         &self,
         column: usize,
         state: u64,
         position: &mut Position,
-        unplaced: &mut Unplaced,
+        unplaced: &mut u64,
     ) -> Option<()> {
         if state == EMPTY_COLUMN {
             position.len[column] = 0;
             return Some(());
         }
         if state < FIRST_BASE {
-            let prefix = usize::try_from(state).ok()?;
+            let prefix = state as usize;
             if prefix > self.root.len[column] {
                 return None;
             }
-            for &card in self.root.cols[column].get(..prefix)? {
-                unplaced.take(card)?;
+            let mask = self.prefix_mask[column][prefix];
+            if *unplaced & mask != mask {
+                return None;
             }
+            *unplaced &= !mask;
             position.len[column] = prefix;
             return Some(());
         }
-        let base = non_ace_from_state(state)?;
+        let base = *NON_ACE_FACE.get((state - FIRST_BASE) as usize)?;
+        let bit = 1_u64 << base;
+        if *unplaced & bit == 0 {
+            return None;
+        }
+        *unplaced &= !bit;
         position.len[column] = 0;
-        position.push(column, unplaced.take(base)?);
+        position.push(column, base);
         Some(())
     }
 }
 
+#[inline]
 fn cell_code(card: Face) -> Option<u64> {
     if card == NONE {
         Some(EMPTY_CELL)
@@ -266,33 +249,33 @@ fn cell_code(card: Face) -> Option<u64> {
     }
 }
 
-fn read_cell(reader: &mut Reader<Word>, unplaced: &mut Unplaced) -> Option<Face> {
-    let value = reader.take(CELL_BITS);
+#[inline]
+fn take_cell(value: u64, unplaced: &mut u64) -> Option<Face> {
     if value == EMPTY_CELL {
         return Some(NONE);
     }
     if value > EMPTY_CELL {
         return None;
     }
-    unplaced.take(u8::try_from(value).ok()?)
-}
-
-fn read_foundation(suit: usize, reader: &mut Reader<Word>, unplaced: &mut Unplaced) -> Option<u8> {
-    let height = u8::try_from(reader.take(FOUNDATION_BITS)).ok()?;
-    let first = u8::try_from(suit).ok()? * RANKS;
-    for card in first..first + height.min(RANKS) {
-        unplaced.take(card)?;
+    let bit = 1_u64 << value;
+    if *unplaced & bit == 0 {
+        return None;
     }
-    (height <= RANKS).then_some(height)
+    *unplaced &= !bit;
+    Some(value as Face)
 }
 
-impl Store<Position> for Layout {
+impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Store<Position>
+    for Layout<ACTIVE_CELLS, PARENT_BITS>
+{
     type Kept = Code;
 
+    #[inline]
     fn keep(&self, position: Position) -> Option<Code> {
         self.encode(&position)
     }
 
+    #[inline]
     fn restore(&self, kept: &Code) -> Option<Position> {
         self.decode(*kept)
     }

@@ -22,13 +22,10 @@ pub(super) trait Word: Copy + Eq {
 }
 
 fn low_bits(width: u32) -> u64 {
-    if width == 0 {
-        0
-    } else {
-        1_u64.checked_shl(width).map_or(u64::MAX, |bit| bit - 1)
-    }
+    1_u64.checked_shl(width).map_or(u64::MAX, |bit| bit - 1)
 }
 
+#[inline]
 fn get_limbs(limbs: &[u64], offset: u32, width: u32) -> u64 {
     let Ok(limb) = usize::try_from(offset / LIMB_BITS) else {
         return 0;
@@ -45,6 +42,7 @@ fn get_limbs(limbs: &[u64], offset: u32, width: u32) -> u64 {
     lo | hi.checked_shl(lo_bits).unwrap_or(0)
 }
 
+#[inline]
 fn set_limbs(limbs: &mut [u64], offset: u32, width: u32, value: u64) {
     let Ok(limb) = usize::try_from(offset / LIMB_BITS) else {
         return;
@@ -79,31 +77,23 @@ impl Word for u64 {
     }
 }
 
-impl Word for [u64; 2] {
-    const BITS: u32 = 2 * LIMB_BITS;
-    const ZERO: Self = [0; 2];
-
-    fn get(&self, offset: u32, width: u32) -> u64 {
-        get_limbs(self, offset, width)
-    }
-
-    fn set(&mut self, offset: u32, width: u32, value: u64) {
-        set_limbs(self, offset, width, value);
-    }
+macro_rules! impl_limb_word {
+    ($ty:ty, $limbs:expr) => {
+        impl Word for $ty {
+            const BITS: u32 = $limbs * LIMB_BITS;
+            const ZERO: Self = [0; $limbs];
+            fn get(&self, offset: u32, width: u32) -> u64 {
+                get_limbs(self, offset, width)
+            }
+            fn set(&mut self, offset: u32, width: u32, value: u64) {
+                set_limbs(self, offset, width, value);
+            }
+        }
+    };
 }
 
-impl Word for [u64; 3] {
-    const BITS: u32 = 3 * LIMB_BITS;
-    const ZERO: Self = [0; 3];
-
-    fn get(&self, offset: u32, width: u32) -> u64 {
-        get_limbs(self, offset, width)
-    }
-
-    fn set(&mut self, offset: u32, width: u32, value: u64) {
-        set_limbs(self, offset, width, value);
-    }
-}
+impl_limb_word!([u64; 2], 2);
+impl_limb_word!([u64; 3], 3);
 
 /// A sealed word. Only [`Packed::open`] reads it.
 #[repr(transparent)]
@@ -115,8 +105,7 @@ fn check_width<W: Word>(payload_bits: u32) -> Option<u32> {
 }
 
 fn check<W: Word>(word: &W, payload_bits: u32, width: u32) -> u64 {
-    let mut sum = CHECK_SEED;
-    let mut at = 0;
+    let (mut sum, mut at) = (CHECK_SEED, 0);
     while at < payload_bits {
         let take = width.min(payload_bits - at);
         sum ^= word.get(at, take);
@@ -139,6 +128,7 @@ fn zero_above<W: Word>(word: &W, mut at: u32) -> bool {
 impl<W: Word> Packed<W> {
     /// The fields of a word whose payload has `payload_bits`, or `None` when its check is wrong or
     /// the payload leaves no room for one.
+    #[inline]
     pub(super) fn open(self, payload_bits: u32) -> Option<Reader<W>> {
         let width = check_width::<W>(payload_bits)?.min(LIMB_BITS);
         let valid = self.0.get(payload_bits, width) == check(&self.0, payload_bits, width)
@@ -175,12 +165,10 @@ impl<W: Word> Default for Writer<W> {
 
 impl<W: Word> Writer<W> {
     /// A value wider than its field makes [`Writer::seal`] fail, so no bit is ever lost silently.
+    #[inline]
     pub(super) fn put(&mut self, width: u32, value: u64) {
         let fits_field = width <= LIMB_BITS && value <= low_bits(width);
-        let fits_word = self
-            .used
-            .checked_add(width)
-            .is_some_and(|next| next < W::BITS);
+        let fits_word = self.used.checked_add(width).is_some_and(|n| n < W::BITS);
         self.overflow |= !fits_field || !fits_word;
         if !self.overflow {
             self.word.set(self.used, width, value);
@@ -190,6 +178,7 @@ impl<W: Word> Writer<W> {
 
     /// The word with its check, or `None` when a value did not fit, the fields do not add up to
     /// `payload_bits` or they leave no room for a check.
+    #[inline]
     pub(super) fn seal(mut self, payload_bits: u32) -> Option<Packed<W>> {
         let width = check_width::<W>(payload_bits)?.min(LIMB_BITS);
         if self.overflow || self.used != payload_bits {
@@ -207,6 +196,7 @@ pub(super) struct Reader<W: Word> {
 }
 
 impl<W: Word> Reader<W> {
+    #[inline]
     pub(super) fn take(&mut self, width: u32) -> u64 {
         let value = self.word.get(self.at, width);
         self.at = self.at.saturating_add(width);
@@ -223,71 +213,84 @@ mod tests {
     const KLONDIKE_FIELDS: [u32; 5] = [4, 24, 5, 40, 44];
     const KLONDIKE_PAYLOAD: u32 = 117;
 
-    fn seal<W: Word, const N: usize>(f: [u32; N], v: [u64; N], p: u32) -> Option<Packed<W>> {
-        let mut w = Writer::<W>::default();
-        for (width, value) in f.into_iter().zip(v) {
-            w.put(width, value);
+    fn seal<W: Word, const N: usize>(
+        fields: [u32; N],
+        values: [u64; N],
+        payload: u32,
+    ) -> Option<Packed<W>> {
+        let mut writer = Writer::<W>::default();
+        for (width, value) in fields.into_iter().zip(values) {
+            writer.put(width, value);
         }
-        w.seal(p)
+        writer.seal(payload)
     }
 
-    fn rand_vals<const N: usize>(rng: &mut SplitMix64, f: [u32; N]) -> [u64; N] {
-        f.map(|w| rng.next_u64() >> (LIMB_BITS - w))
+    fn random_values<const N: usize>(rng: &mut SplitMix64, fields: [u32; N]) -> [u64; N] {
+        fields.map(|width| rng.next_u64() >> (LIMB_BITS - width))
     }
 
-    fn check_suite<W: Word, const N: usize>(f: [u32; N], p: u32, all_ones: W, seed: u64) {
-        assert!(Packed(W::ZERO).open(p).is_none());
-        assert!(Packed(all_ones).open(p).is_none());
+    fn check_bits<W: Word>(word: W, checks: &[(u32, u32, u64)]) {
+        for &(offset, width, expected) in checks {
+            assert_eq!(word.get(offset, width), expected);
+        }
+    }
+
+    fn check_suite<W: Word, const N: usize>(fields: [u32; N], payload: u32, ones: W, seed: u64) {
+        assert!(Packed(W::ZERO).open(payload).is_none());
+        assert!(Packed(ones).open(payload).is_none());
         let mut rng = SplitMix64::new(seed);
-        let samples = [[0; N], f.map(low_bits)].into_iter();
-        for v in samples.chain((0..200).map(|_| rand_vals(&mut rng, f))) {
-            let mut r = seal::<W, N>(f, v, p).unwrap().open(p).unwrap();
-            assert_eq!(f.map(|w| r.take(w)), v);
+        let edges = [[0; N], fields.map(low_bits)].into_iter();
+        for values in edges.chain((0..200).map(|_| random_values(&mut rng, fields))) {
+            let mut reader = seal::<W, N>(fields, values, payload)
+                .unwrap()
+                .open(payload)
+                .unwrap();
+            assert_eq!(fields.map(|width| reader.take(width)), values);
         }
-        let cw = (W::BITS - p).min(LIMB_BITS);
+        let check_bits = (W::BITS - payload).min(LIMB_BITS);
         for _ in 0..20 {
-            let word = seal::<W, N>(f, rand_vals(&mut rng, f), p).unwrap();
-            for bit in 0..W::BITS {
-                assert!(word.with_flipped_bit(bit).open(p).is_none(), "bit {bit}");
-            }
-            for bit in 0..p.saturating_sub(cw) {
-                let both = word.with_flipped_bit(bit).with_flipped_bit(bit + cw);
-                assert!(both.open(p).is_some());
+            let word = seal::<W, N>(fields, random_values(&mut rng, fields), payload).unwrap();
+            assert!((0..W::BITS).all(|bit| word.with_flipped_bit(bit).open(payload).is_none()));
+            for bit in 0..payload.saturating_sub(check_bits) {
+                let flipped = word
+                    .with_flipped_bit(bit)
+                    .with_flipped_bit(bit + check_bits);
+                assert!(flipped.open(payload).is_some());
             }
         }
     }
 
     #[test]
     fn word_zero_and_boundary_get_set_for_every_width() {
-        assert!((0..u64::BITS).all(|b| u64::ZERO.get(b, 1) == 0));
-        assert!((0..<[u64; 2]>::BITS).all(|b| <[u64; 2]>::ZERO.get(b, 1) == 0));
-        assert!((0..<[u64; 3]>::BITS).all(|b| <[u64; 3]>::ZERO.get(b, 1) == 0));
+        assert!((0..u64::BITS).all(|bit| u64::ZERO.get(bit, 1) == 0));
+        assert!((0..<[u64; 2]>::BITS).all(|bit| <[u64; 2]>::ZERO.get(bit, 1) == 0));
+        assert!((0..<[u64; 3]>::BITS).all(|bit| <[u64; 3]>::ZERO.get(bit, 1) == 0));
 
-        let mut a = u64::ZERO;
-        a.set(0, 64, u64::MAX);
-        a.set(60, 4, 0b0101);
-        a.set(0, 1, 0);
-        assert_eq!((a.get(60, 4), a.get(56, 4), a.get(0, 2)), (0b0101, 15, 2));
+        let mut single = u64::ZERO;
+        single.set(0, 64, u64::MAX);
+        single.set(60, 4, 0b0101);
+        single.set(0, 1, 0);
+        check_bits(single, &[(60, 4, 5), (56, 4, 15), (0, 2, 2)]);
 
-        let mut b = <[u64; 2]>::ZERO;
-        b.set(63, 2, 0b10);
-        assert_eq!((b.get(63, 1), b.get(64, 1), b.get(63, 2)), (0, 1, 0b10));
-        let pat = 0x0123_4567_89AB_CDEF;
-        b.set(60, 64, pat);
-        assert_eq!((b.get(60, 64), b.get(56, 4), b.get(124, 4)), (pat, 0, 0));
-        b.set(63, 2, 0b01);
-        b.set(64, 64, u64::MAX);
-        assert_eq!((b.get(63, 1), b.get(64, 64)), (1, u64::MAX));
+        let mut pair = <[u64; 2]>::ZERO;
+        pair.set(63, 2, 0b10);
+        check_bits(pair, &[(63, 1, 0), (64, 1, 1), (63, 2, 2)]);
+        let pattern = 0x0123_4567_89AB_CDEF;
+        pair.set(60, 64, pattern);
+        check_bits(pair, &[(60, 64, pattern), (56, 4, 0), (124, 4, 0)]);
+        pair.set(63, 2, 0b01);
+        pair.set(64, 64, u64::MAX);
+        check_bits(pair, &[(63, 1, 1), (64, 64, u64::MAX)]);
 
-        let mut c = <[u64; 3]>::ZERO;
-        c.set(63, 2, 0b11);
-        c.set(127, 2, 0b10);
-        assert_eq!((c.get(63, 2), c.get(127, 1), c.get(128, 1)), (3, 0, 1));
-        let pat2 = 0xFEDC_BA98_7654_3210;
-        c.set(124, 64, pat2);
-        assert_eq!((c.get(124, 64), c.get(63, 2), c.get(188, 4)), (pat2, 3, 0));
-        c.set(128, 64, u64::MAX);
-        assert_eq!((c.get(127, 1), c.get(128, 64)), (0, u64::MAX));
+        let mut triple = <[u64; 3]>::ZERO;
+        triple.set(63, 2, 0b11);
+        triple.set(127, 2, 0b10);
+        check_bits(triple, &[(63, 2, 3), (127, 1, 0), (128, 1, 1)]);
+        let high = 0xFEDC_BA98_7654_3210;
+        triple.set(124, 64, high);
+        check_bits(triple, &[(124, 64, high), (63, 2, 3), (188, 4, 0)]);
+        triple.set(128, 64, u64::MAX);
+        check_bits(triple, &[(127, 1, 0), (128, 64, u64::MAX)]);
     }
 
     #[test]
@@ -300,39 +303,36 @@ mod tests {
 
     #[test]
     fn overflow_short_and_full_words_are_rejected() {
-        for (i, w) in KLONDIKE_FIELDS.into_iter().enumerate() {
-            let mut v = [0; 5];
-            v[i] = 1 << w;
-            assert_eq!(seal::<[u64; 2], 5>(KLONDIKE_FIELDS, v, 117), None);
+        for (index, width) in KLONDIKE_FIELDS.into_iter().enumerate() {
+            let mut values = [0; 5];
+            values[index] = 1 << width;
+            assert!(seal::<[u64; 2], 5>(KLONDIKE_FIELDS, values, 117).is_none());
         }
-        assert_eq!(seal::<[u64; 2], 1>([4], [1], KLONDIKE_PAYLOAD), None);
-        for p in [128, 129] {
-            assert!(seal::<[u64; 2], 2>([64, 64], [1, 1], p).is_none());
-            assert!(Packed([1, 0]).open(p).is_none());
+        assert!(seal::<[u64; 2], 1>([4], [1], KLONDIKE_PAYLOAD).is_none());
+        for payload in [128, 129] {
+            assert!(seal::<[u64; 2], 2>([64, 64], [1, 1], payload).is_none());
+            assert!(Packed([1, 0]).open(payload).is_none());
         }
     }
 
     #[test]
     fn u64_pair_matches_legacy_u128_bit_for_bit() {
         let mut rng = SplitMix64::new(9);
-        let (cw, cm) = (
-            128 - KLONDIKE_PAYLOAD,
-            (1_u128 << (128 - KLONDIKE_PAYLOAD)) - 1,
-        );
+        let check_bits = 128 - KLONDIKE_PAYLOAD;
+        let check_mask = (1_u128 << check_bits) - 1;
         for _ in 0..200 {
-            let v = rand_vals(&mut rng, KLONDIKE_FIELDS);
-            let p = seal::<[u64; 2], 5>(KLONDIKE_FIELDS, v, 117).unwrap();
-            let got = u128::from(p.0[0]) | (u128::from(p.0[1]) << 64);
-            let (bits, _) = KLONDIKE_FIELDS
-                .into_iter()
-                .zip(v)
-                .fold((0_u128, 0), |(b, u), (w, x)| {
-                    (b | (u128::from(x) << u), u + w)
-                });
+            let values = random_values(&mut rng, KLONDIKE_FIELDS);
+            let packed = seal::<[u64; 2], 5>(KLONDIKE_FIELDS, values, 117).unwrap();
+            let got = u128::from(packed.0[0]) | (u128::from(packed.0[1]) << 64);
+            let (mut bits, mut used) = (0_u128, 0_u32);
+            for (width, value) in KLONDIKE_FIELDS.into_iter().zip(values) {
+                bits |= u128::from(value) << used;
+                used += width;
+            }
             let (mut rest, mut sum) = (bits, 1_u128);
             while rest != 0 {
-                sum ^= rest & cm;
-                rest >>= cw;
+                sum ^= rest & check_mask;
+                rest >>= check_bits;
             }
             assert_eq!(got, bits | (sum << KLONDIKE_PAYLOAD));
         }
@@ -341,7 +341,7 @@ mod tests {
     fn check_layout<W: Word>(word: usize, node: usize) {
         #[allow(dead_code, reason = "layout proof for T-70 section 2 node sizes")]
         struct Node<W: Word>(Packed<W>, u32, u16, u16);
-        assert_eq!((size_of::<Packed<W>>(), align_of::<Packed<W>>()), (word, 8));
+        assert_eq!([size_of::<Packed<W>>(), align_of::<Packed<W>>()], [word, 8]);
         assert_eq!(size_of::<Node<W>>(), node);
     }
 

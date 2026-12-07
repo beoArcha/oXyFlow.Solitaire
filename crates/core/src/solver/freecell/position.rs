@@ -129,7 +129,6 @@ impl Position {
         self.found[own] += 1;
     }
 
-    /// Whether every pile holds the same cards as in `other`, column by column and cell by cell.
     pub(super) fn same(&self, other: &Self) -> bool {
         self.found == other.found
             && self.cells == other.cells

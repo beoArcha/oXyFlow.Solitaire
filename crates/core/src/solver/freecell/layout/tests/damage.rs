@@ -10,7 +10,7 @@ const NEVER: u32 = u32::MAX;
 #[test]
 fn a_flipped_bit_anywhere_is_never_taken_for_a_position() {
     let root = dealt(3);
-    let layout = Layout::of(&root).unwrap();
+    let layout = ClassicLayout::of(&root).unwrap();
     let packed = layout.encode(&root).unwrap();
     for bit in 0..Word::BITS {
         assert!(
@@ -23,8 +23,8 @@ fn a_flipped_bit_anywhere_is_never_taken_for_a_position() {
 #[test]
 fn a_damaged_payload_with_a_right_check_is_refused_or_read_without_a_panic() {
     let mut rng = SplitMix64::new(4);
-    let layout = Layout::of(&dealt(4)).unwrap();
-    let payload = layout.payload_bits();
+    let layout = ClassicLayout::of(&dealt(4)).unwrap();
+    let payload = ClassicLayout::PAYLOAD_BITS;
     for _ in 0..100_000 {
         let mut writer = Writer::<Word>::default();
         writer.put(64, rng.next_u64());
@@ -35,7 +35,7 @@ fn a_damaged_payload_with_a_right_check_is_refused_or_read_without_a_panic() {
     }
 }
 
-fn refuses(layout: &Layout, position: &Position) -> bool {
+fn refuses(layout: &ClassicLayout, position: &Position) -> bool {
     layout.decode(layout.encode(position).unwrap()).is_none()
 }
 
@@ -45,7 +45,7 @@ fn a_foundation_higher_than_its_suit_is_refused_though_every_card_has_a_place() 
         .zip("CDHS".chars())
         .map(|(i, suit)| pile(PileRef::Foundation(i), "", &run_of(suit, 1)))
         .collect();
-    let layout = Layout::of(&dealt(1)).unwrap();
+    let layout = ClassicLayout::of(&dealt(1)).unwrap();
     let won = Position::from_piles(&won).unwrap();
     assert_comes_back(&layout, &won);
     for suit in 0..SUITS {
@@ -58,15 +58,12 @@ fn a_foundation_higher_than_its_suit_is_refused_though_every_card_has_a_place() 
 #[test]
 fn a_column_prefix_longer_than_the_root_and_a_cell_past_deck_are_refused() {
     let root = dealt(1);
-    let layout = Layout::of(&root).unwrap();
-    let payload = layout.payload_bits();
+    let layout = ClassicLayout::of(&root).unwrap();
+    let payload = ClassicLayout::PAYLOAD_BITS;
 
     let mut bad_prefix = Writer::<Word>::default();
     for _ in 0..SUITS {
         bad_prefix.put(FOUNDATION_BITS, 0);
-    }
-    for _ in 0..CELLS {
-        bad_prefix.put(CELL_BITS, EMPTY_CELL);
     }
     for column in 0..COLUMNS {
         let state = if column == 0 {
@@ -76,6 +73,9 @@ fn a_column_prefix_longer_than_the_root_and_a_cell_past_deck_are_refused() {
         };
         bad_prefix.put(COLUMN_BITS, state);
     }
+    for _ in 0..CELLS {
+        bad_prefix.put(CELL_BITS, EMPTY_CELL);
+    }
     bad_prefix.put(ALTERNATING_PARENT_BITS, 0);
     assert!(layout.decode(bad_prefix.seal(payload).unwrap()).is_none());
 
@@ -83,19 +83,19 @@ fn a_column_prefix_longer_than_the_root_and_a_cell_past_deck_are_refused() {
     for _ in 0..SUITS {
         bad_cell.put(FOUNDATION_BITS, 0);
     }
+    for _ in 0..COLUMNS {
+        bad_cell.put(COLUMN_BITS, EMPTY_COLUMN);
+    }
     bad_cell.put(CELL_BITS, EMPTY_CELL + 1);
     for _ in 1..CELLS {
         bad_cell.put(CELL_BITS, EMPTY_CELL);
-    }
-    for _ in 0..COLUMNS {
-        bad_cell.put(COLUMN_BITS, EMPTY_COLUMN);
     }
     bad_cell.put(ALTERNATING_PARENT_BITS, 0);
     assert!(layout.decode(bad_cell.seal(payload).unwrap()).is_none());
 }
 
 struct Faulty {
-    layout: Layout,
+    layout: ClassicLayout,
     keeps_left: Cell<u32>,
     restores_left: Cell<u32>,
 }
@@ -127,7 +127,7 @@ impl Store<Position> for Faulty {
 fn search_with_fault(root: &Position, keeps_left: u32, restores_left: u32) -> Searched {
     let faulty = |root: &Position| {
         Some(Faulty {
-            layout: Layout::of(root)?,
+            layout: ClassicLayout::of(root)?,
             keeps_left: Cell::new(keeps_left),
             restores_left: Cell::new(restores_left),
         })

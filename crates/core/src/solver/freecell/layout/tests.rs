@@ -6,6 +6,8 @@ use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::solver::DEFAULT_FREECELL_NODES;
+use crate::solver::face::rank;
+use crate::solver::freecell::layout::tables::LOWEST_CHILD;
 use crate::solver::search::{
     Model, Outcome, Searched, Strategy, run, run_best_first_whole, run_stored,
 };
@@ -34,17 +36,17 @@ fn dealt(seed: u64) -> Position {
 }
 
 #[track_caller]
-fn assert_comes_back(layout: &Layout, position: &Position) {
+fn assert_comes_back(layout: &ClassicLayout, position: &Position) {
     let packed = layout.encode(position).unwrap();
     assert!(layout.decode(packed).unwrap().same(position));
 }
 
-/// Wraps [`Layout`] to assert that every kept position round-trips unchanged during search.
-struct CheckingStore(Layout);
+/// Wraps [`ClassicLayout`] to assert that every kept position round-trips unchanged during search.
+struct CheckingStore(ClassicLayout);
 
 impl CheckingStore {
     fn of(root: &Position) -> Option<Self> {
-        Layout::of(root).map(Self)
+        ClassicLayout::of(root).map(Self)
     }
 }
 
@@ -105,8 +107,8 @@ fn random_reachable_positions_come_back_from_a_dealt_and_a_mid_game_root() {
     for seed in 0..SEEDS {
         let mut rng = SplitMix64::new(seed);
         let root = dealt(seed);
-        let from_deal = Layout::of(&root).unwrap();
-        let mut from_middle = Layout::of(&root).unwrap();
+        let from_deal = ClassicLayout::of(&root).unwrap();
+        let mut from_middle = ClassicLayout::of(&root).unwrap();
         let mut position = root.clone();
         for played in 1..=STEPS {
             let mut steps = Vec::new();
@@ -121,7 +123,7 @@ fn random_reachable_positions_come_back_from_a_dealt_and_a_mid_game_root() {
             assert_comes_back(&from_deal, &position);
             assert_comes_back(&from_middle, &position);
             if played % STEPS_PER_ROOT == 0 {
-                from_middle = Layout::of(&position).unwrap();
+                from_middle = ClassicLayout::of(&position).unwrap();
             }
         }
     }
@@ -132,7 +134,7 @@ fn random_reachable_positions_come_back_from_a_dealt_and_a_mid_game_root() {
 fn every_position_of_a_random_game_is_a_root_and_so_are_its_children() {
     walk(Variant::FreeCell, |game, _, _| {
         let root = settled(&game.piles());
-        let layout = Layout::of(&root).unwrap();
+        let layout = ClassicLayout::of(&root).unwrap();
         let mut steps = Vec::new();
         root.steps(&mut steps);
         for step in steps {
@@ -157,8 +159,8 @@ fn run_from_king(king: char, other: char) -> String {
 #[test]
 fn the_largest_and_smallest_value_of_every_field_come_back() {
     let root = dealt(1);
-    let layout = Layout::of(&root).unwrap();
-    assert_eq!(layout.payload_bits(), 132);
+    let layout = ClassicLayout::of(&root).unwrap();
+    assert_eq!(ClassicLayout::PAYLOAD_BITS, 132);
     assert_comes_back(&layout, &root);
 
     let won: Vec<PileSnapshot> = (0..4_u8)
@@ -196,7 +198,7 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
     ];
     let mid = Position::from_piles(&long_piles).unwrap();
     assert!(mid.len[0] > MAX_PREFIX);
-    let mid_layout = Layout::of(&mid).unwrap();
+    let mid_layout = ClassicLayout::of(&mid).unwrap();
     assert_comes_back(&mid_layout, &mid);
 }
 
@@ -244,7 +246,7 @@ fn a_root_that_cannot_be_packed_is_still_solved() {
     ];
     missing.push(pile(PileRef::Tableau(0), "", "KS"));
     let position = settled(&missing);
-    assert!(Layout::of(&position).is_none());
+    assert!(ClassicLayout::of(&position).is_none());
     let searched = run(Strategy::BestFirst, &position, 1_000, &no_finish);
     assert!(matches!(searched.outcome, Outcome::Exhausted));
 }
@@ -254,7 +256,7 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
     let mut ends = HashSet::new();
     for seed in 0..COMPARED_SEEDS {
         let root = dealt(seed);
-        assert!(Layout::of(&root).is_some(), "seed {seed}");
+        assert!(ClassicLayout::of(&root).is_some(), "seed {seed}");
         let whole = run_best_first_whole(&root, COMPARED_BUDGET, &no_finish);
         let packed = run_stored(&root, CheckingStore::of, COMPARED_BUDGET, &no_finish);
         assert_eq!(packed.nodes, whole.nodes, "seed {seed}");
@@ -277,7 +279,7 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
     );
     ends.insert(discriminant(&packed_capped.outcome));
     let dead = dead_end();
-    assert!(Layout::of(&dead).is_some());
+    assert!(ClassicLayout::of(&dead).is_some());
     let whole_dead = run_best_first_whole(&dead, 1_000, &no_finish);
     let packed_dead = run_stored(&dead, CheckingStore::of, 1_000, &no_finish);
     assert_eq!(packed_dead.nodes, whole_dead.nodes);
@@ -294,7 +296,7 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
 fn seeds_0_to_199_match_whole_search_and_round_trip_every_position() {
     for seed in 0..FULL_SEEDS {
         let root = dealt(seed);
-        assert!(Layout::of(&root).is_some(), "seed {seed}");
+        assert!(ClassicLayout::of(&root).is_some(), "seed {seed}");
         let whole = run_best_first_whole(&root, DEFAULT_FREECELL_NODES, &no_finish);
         let packed = run_stored(&root, CheckingStore::of, DEFAULT_FREECELL_NODES, &no_finish);
         assert_eq!(packed.nodes, whole.nodes, "seed {seed}");
