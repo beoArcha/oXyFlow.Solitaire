@@ -92,8 +92,7 @@ pub(super) fn record_achievement(
 }
 
 fn counter_from_column(key: &str, raw: i64) -> Result<u64, Fault> {
-    u64::try_from(raw)
-        .map_err(|_| Fault::invalid(format!("negative counter `{key}` value {raw}")))
+    u64::try_from(raw).map_err(|_| Fault::invalid(format!("negative counter `{key}` value {raw}")))
 }
 
 #[cfg(test)]
@@ -145,12 +144,7 @@ mod tests {
         let file = dir.path().join("oxysol.db");
         let mut storage = open(&file);
 
-        assert!(
-            storage
-                .apply_counters(&[])
-                .expect("empty apply")
-                .is_empty()
-        );
+        assert!(storage.apply_counters(&[]).expect("empty apply").is_empty());
         let missing_source = storage
             .apply_counters(&[CounterChange::keep_max_of(
                 keys::BEST_WIN_STREAK,
@@ -306,6 +300,9 @@ mod tests {
         )
         .expect("insert negative counter");
 
-        assert!(matches!(storage.counters(), Err(StorageError::Corrupt { .. })));
+        assert!(matches!(
+            storage.counters(),
+            Err(StorageError::Corrupt { .. })
+        ));
     }
 }

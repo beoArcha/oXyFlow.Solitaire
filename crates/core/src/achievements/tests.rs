@@ -65,13 +65,7 @@ fn win_after_restart_triggers_at_one_win_after_restart() {
         vec![ids::WIN_AFTER_RESTART]
     );
     let earned = BTreeSet::from([ids::WIN_AFTER_RESTART.to_owned()]);
-    assert!(
-        check(
-            &counters_with(&[(keys::WINS_AFTER_RESTART, 3)]),
-            &earned
-        )
-        .is_empty()
-    );
+    assert!(check(&counters_with(&[(keys::WINS_AFTER_RESTART, 3)]), &earned).is_empty());
 }
 
 #[test]
@@ -164,11 +158,7 @@ fn registry_has_the_first_five_with_unique_ids_and_valid_icons() {
             assert_eq!(entry.icon.unicode.chars().count(), 1);
             assert!(
                 !entry.icon.ascii.is_empty()
-                    && entry
-                        .icon
-                        .ascii
-                        .bytes()
-                        .all(|byte| byte.is_ascii_graphic())
+                    && entry.icon.ascii.bytes().all(|byte| byte.is_ascii_graphic())
             );
         }
     }

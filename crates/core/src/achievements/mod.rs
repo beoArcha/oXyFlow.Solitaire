@@ -7,8 +7,6 @@ pub mod rules;
 #[cfg(test)]
 mod tests;
 
-pub use counters::{
-    CounterChange, CounterOp, Counters, keys, started_key, variant_name, won_key,
-};
+pub use counters::{CounterChange, CounterOp, Counters, keys, started_key, variant_name, won_key};
 pub use registry::{REGISTRY, check, find, ids};
 pub use rules::{Achievement, AchievementEntry, AchievementIcon, Threshold, check_in};

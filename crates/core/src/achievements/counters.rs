@@ -125,7 +125,9 @@ impl Counters {
     }
 
     pub fn iter(&self) -> impl Iterator<Item = (&str, u64)> {
-        self.values.iter().map(|(key, value)| (key.as_str(), *value))
+        self.values
+            .iter()
+            .map(|(key, value)| (key.as_str(), *value))
     }
 
     /// Applies one change in memory and returns the new value of `change.key`.
