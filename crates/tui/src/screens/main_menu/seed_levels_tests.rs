@@ -25,7 +25,7 @@ fn the_seeds_of_a_variant_run_easiest_level_first() {
 
 #[test]
 fn a_variant_without_entries_has_no_seeds() {
-    assert!(entries(Variant::FreeCell, fake).is_empty());
+    assert!(entries(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), fake).is_empty());
 }
 
 #[test]

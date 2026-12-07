@@ -1,6 +1,8 @@
 //! The FreeCell position of the solver: eight columns, four cells, the foundation heights and where
 //! the engine keeps each foundation.
 
+use crate::game::{FreeCellCells, FreeCellRules};
+use crate::games::freecell::freecell_run_capacity;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::{self, Face, NONE, fill, rank, suit};
 use crate::solver::hash::{PositionHash, column_hash, feed_unordered};
@@ -11,8 +13,14 @@ pub(super) const SUITS: usize = 4;
 pub(super) const DECK: u8 = 52;
 pub(super) const COLUMN_CAPACITY: usize = 24;
 
+pub(super) fn fits_same_suit(upper: Face, lower: Face) -> bool {
+    rank(upper) == rank(lower) + 1 && suit(upper) == suit(lower)
+}
+
 #[derive(Clone)]
 pub(in crate::solver) struct Position {
+    pub(super) rules: FreeCellRules,
+    pub(super) cell_count: usize,
     pub(super) cols: [[Face; COLUMN_CAPACITY]; COLUMNS],
     pub(super) len: [usize; COLUMNS],
     pub(super) cells: [Face; CELLS],
@@ -21,9 +29,42 @@ pub(in crate::solver) struct Position {
 }
 
 impl Position {
-    /// Reads the snapshot of a FreeCell game. `None` when it does not look like one.
-    pub(in crate::solver) fn from_piles(piles: &[PileSnapshot]) -> Option<Self> {
+    /// Counts contiguous `PileRef::Cell(0..n)` entries in `piles`, `None` if zero, above four,
+    /// or non-contiguous.
+    pub(in crate::solver) fn cells_in_piles(piles: &[PileSnapshot]) -> Option<FreeCellCells> {
+        let mut present = [false; CELLS];
+        for snapshot in piles {
+            if let PileRef::Cell(i) = snapshot.pile {
+                let idx = usize::from(i);
+                if idx >= CELLS || present[idx] {
+                    return None;
+                }
+                present[idx] = true;
+            }
+        }
+        let count = present.iter().filter(|&&on| on).count();
+        if count == 0 || !present[..count].iter().all(|&on| on) {
+            return None;
+        }
+        FreeCellCells::from_count(count)
+    }
+
+    /// Reads the snapshot of a FreeCell-family game. `None` when it does not look like one.
+    pub(in crate::solver) fn from_piles(
+        rules: FreeCellRules,
+        cells: FreeCellCells,
+        piles: &[PileSnapshot],
+    ) -> Option<Self> {
+        let cell_count = cells.count();
+        if piles.iter().any(|snapshot| match snapshot.pile {
+            PileRef::Cell(i) => usize::from(i) >= cell_count || snapshot.cards.len() > 1,
+            _ => false,
+        }) {
+            return None;
+        }
         let mut position = Self {
+            rules,
+            cell_count,
             cols: [[NONE; COLUMN_CAPACITY]; COLUMNS],
             len: [0; COLUMNS],
             cells: [NONE; CELLS],
@@ -34,7 +75,7 @@ impl Position {
             let cards = face::cards_of(piles, PileRef::Tableau(u8::try_from(i).ok()?));
             position.len[i] = usize::from(fill(&mut position.cols[i], cards)?);
         }
-        for i in 0..CELLS {
+        for i in 0..cell_count {
             let cards = face::cards_of(piles, PileRef::Cell(u8::try_from(i).ok()?));
             position.cells[i] = cards.first().map_or(NONE, |cell| face::face(cell.card));
         }
@@ -66,12 +107,24 @@ impl Position {
         self.len[column] += 1;
     }
 
+    pub(super) fn fits(&self, upper: Face, lower: Face) -> bool {
+        match self.rules {
+            FreeCellRules::Classic => face::fits_alternating(upper, lower),
+            FreeCellRules::BakersGame => fits_same_suit(upper, lower),
+        }
+    }
+
     pub(super) fn free_cells(&self) -> usize {
-        self.cells.iter().filter(|&&cell| cell == NONE).count()
+        self.cells[..self.cell_count]
+            .iter()
+            .filter(|&&cell| cell == NONE)
+            .count()
     }
 
     pub(super) fn first_free_cell(&self) -> Option<usize> {
-        self.cells.iter().position(|&cell| cell == NONE)
+        self.cells[..self.cell_count]
+            .iter()
+            .position(|&cell| cell == NONE)
     }
 
     pub(super) fn first_empty_column(&self) -> Option<usize> {
@@ -82,27 +135,24 @@ impl Position {
         self.len.iter().filter(|&&len| len == 0).count()
     }
 
-    /// The length of the longest descending alternating run at the top of `column`.
+    /// The length of the longest descending run under `self.rules` at the top of `column`.
     pub(super) fn run_len(&self, column: usize) -> usize {
         let cards = &self.cols[column][..self.len[column]];
         let linked = cards
             .windows(2)
             .rev()
-            .take_while(|pair| face::fits_alternating(pair[0], pair[1]))
+            .take_while(|pair| self.fits(pair[0], pair[1]))
             .count();
         if cards.is_empty() { 0 } else { linked + 1 }
     }
 
-    /// The most cards that move onto a column at once: `(free cells + 1) * 2^(empty columns)`, an
-    /// empty target column not counted as one of them.
+    /// The most cards that move onto a column at once, shared with the engine.
     pub(super) fn capacity(&self, target_is_empty: bool) -> usize {
-        let empties = self.empty_columns() - usize::from(target_is_empty);
-        (self.free_cells() + 1) << empties.min(16)
+        freecell_run_capacity(self.free_cells(), self.empty_columns(), target_is_empty)
     }
 
     pub(super) fn accepts(&self, column: usize, card: Face) -> bool {
-        self.top(column)
-            .is_none_or(|top| face::fits_alternating(top, card))
+        self.top(column).is_none_or(|top| self.fits(top, card))
     }
 
     pub(super) fn foundation_accepts(&self, card: Face) -> bool {
@@ -130,8 +180,10 @@ impl Position {
     }
 
     pub(super) fn same(&self, other: &Self) -> bool {
-        self.found == other.found
-            && self.cells == other.cells
+        self.rules == other.rules
+            && self.cell_count == other.cell_count
+            && self.found == other.found
+            && self.cells[..self.cell_count] == other.cells[..other.cell_count]
             && self.len == other.len
             && (0..COLUMNS).all(|i| self.cols[i][..self.len[i]] == other.cols[i][..other.len[i]])
     }
@@ -146,8 +198,8 @@ impl Position {
         let mut hash = PositionHash::new();
         feed_unordered(&mut hash, &mut columns);
         let mut cells = self.cells;
-        cells.sort_unstable();
-        hash.feed_bytes(&cells);
+        cells[..self.cell_count].sort_unstable();
+        hash.feed_bytes(&cells[..self.cell_count]);
         hash.feed_bytes(&self.found);
         hash.key()
     }

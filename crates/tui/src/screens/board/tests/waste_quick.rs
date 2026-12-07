@@ -212,7 +212,7 @@ fn e_does_nothing_with_no_waste_card_or_no_legal_destination() {
     }
 
     for no_waste in [
-        Variant::FreeCell,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
         Variant::Spider(SuitCount::One),
         Variant::Yukon(YukonRules::Classic),
     ] {

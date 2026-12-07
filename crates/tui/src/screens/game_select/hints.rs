@@ -1,6 +1,6 @@
 //! The one-line hint under the game list: the difficulty word and what the game asks for.
 
-use oxysol_core::{DrawCount, PyramidRules, ScorpionRules, SuitCount, Variant};
+use oxysol_core::{DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant};
 
 use crate::i18n::{t, tf};
 
@@ -12,11 +12,12 @@ fn difficulty_key(variant: Variant) -> &'static str {
         | Variant::TriPeaks => "menu.difficulty.easy",
         Variant::Klondike(DrawCount::Three)
         | Variant::Spider(SuitCount::Two)
-        | Variant::FreeCell
+        | Variant::FreeCell(FreeCellRules::Classic)
         | Variant::Yukon(_)
         | Variant::Scorpion(ScorpionRules::Wasp)
         | Variant::Golf => "menu.difficulty.medium",
         Variant::Spider(SuitCount::Four)
+        | Variant::FreeCell(FreeCellRules::BakersGame)
         | Variant::Pyramid(PyramidRules::Classic)
         | Variant::Scorpion(ScorpionRules::Classic | ScorpionRules::ThreeBlindMice) => {
             "menu.difficulty.hard"
@@ -28,7 +29,8 @@ const fn game_hint_key(variant: Variant) -> &'static str {
     match variant {
         Variant::Klondike(_) => "menu.game_hint.klondike",
         Variant::Spider(_) => "menu.game_hint.spider",
-        Variant::FreeCell => "menu.game_hint.freecell",
+        Variant::FreeCell(FreeCellRules::Classic) => "menu.game_hint.freecell",
+        Variant::FreeCell(FreeCellRules::BakersGame) => "menu.game_hint.bakers_game",
         Variant::Pyramid(_) => "menu.game_hint.pyramid",
         Variant::Yukon(_) => "menu.game_hint.yukon",
         Variant::Scorpion(ScorpionRules::Classic) => "menu.game_hint.scorpion",

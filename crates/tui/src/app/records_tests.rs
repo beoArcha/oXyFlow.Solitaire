@@ -74,7 +74,13 @@ fn a_faster_or_shorter_win_beats_the_earlier_wins_of_its_variant() {
 #[test]
 fn other_variants_and_the_other_undo_mode_do_not_count() {
     let records = [
-        won(1, Variant::FreeCell, true, 60_000, 40),
+        won(
+            1,
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            true,
+            60_000,
+            40,
+        ),
         won(2, KLONDIKE, false, 60_000, 40),
     ];
     assert_eq!(

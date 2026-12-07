@@ -27,7 +27,7 @@ mod tests;
 mod tripeaks;
 mod yukon;
 
-use crate::game::{Game, SuitCount, Variant, YukonRules, deal};
+use crate::game::{Game, GameOptions, SuitCount, Variant, YukonRules, deal_with};
 use crate::moves::Move;
 use position_search::search_from_piles;
 use search::Outcome;
@@ -58,7 +58,7 @@ impl SolveBudget {
     pub const fn default_for(variant: Variant) -> Self {
         Self::nodes(match variant {
             Variant::Klondike(_) => DEFAULT_KLONDIKE_NODES,
-            Variant::FreeCell => DEFAULT_FREECELL_NODES,
+            Variant::FreeCell(_) => DEFAULT_FREECELL_NODES,
             Variant::Spider(SuitCount::One) => DEFAULT_SPIDER_NODES,
             Variant::Spider(SuitCount::Two | SuitCount::Four) => DEFAULT_SPIDER_MULTI_NODES,
             Variant::Pyramid(_) => DEFAULT_PYRAMID_NODES,
@@ -76,7 +76,7 @@ impl SolveBudget {
 pub const fn has_model(variant: Variant) -> bool {
     match variant {
         Variant::Klondike(_)
-        | Variant::FreeCell
+        | Variant::FreeCell(_)
         | Variant::Spider(_)
         | Variant::Pyramid(_)
         | Variant::Yukon(_)
@@ -122,17 +122,29 @@ pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBud
 }
 
 fn report_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Report {
+    report_from_with(variant, seed, GameOptions::DEFAULT, played, budget)
+}
+
+pub(in crate::solver) fn report_from_with(
+    variant: Variant,
+    seed: u64,
+    options: GameOptions,
+    played: &[Move],
+    budget: SolveBudget,
+) -> Report {
     let at_once = |verdict| Report { verdict, nodes: 0 };
-    let Some(game) = replayed(variant, seed, played) else {
+    let Some(game) = replayed_with(variant, seed, options, played) else {
         return at_once(Verdict::Unknown);
     };
     if game.is_won() {
         return at_once(Verdict::Winnable { moves: Vec::new() });
     }
-    let finish = |moves: &[Move]| finishing_tail(variant, seed, played, moves);
+    let finish = |moves: &[Move]| finishing_tail(variant, seed, options, played, moves);
     let searched = search_from_piles(variant, &game.piles(), game.stock_status(), budget, &finish);
     let verdict = match searched.outcome {
-        Outcome::Won(moves) if replays_to_win(variant, seed, played.iter().chain(&moves)) => {
+        Outcome::Won(moves)
+            if replays_to_win_with(variant, seed, options, played.iter().chain(&moves)) =>
+        {
             Verdict::Winnable { moves }
         }
         Outcome::Exhausted => Verdict::Unwinnable,
@@ -145,12 +157,13 @@ fn report_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget
 }
 
 /// A fresh deal after `moves`, or `None` when one of them is not legal.
-fn replayed<'a>(
+fn replayed_with<'a>(
     variant: Variant,
     seed: u64,
+    options: GameOptions,
     moves: impl IntoIterator<Item = &'a Move>,
 ) -> Option<Box<dyn Game>> {
-    let mut game = deal(variant, seed);
+    let mut game = deal_with(variant, seed, options);
     for &mv in moves {
         game.apply(mv).ok()?;
     }
@@ -161,17 +174,28 @@ fn replayed<'a>(
 fn finishing_tail(
     variant: Variant,
     seed: u64,
+    options: GameOptions,
     played: &[Move],
     moves: &[Move],
 ) -> Option<Vec<Move>> {
-    replayed(variant, seed, played.iter().chain(moves))?.forced_finish()
+    replayed_with(variant, seed, options, played.iter().chain(moves))?.forced_finish()
 }
 
 /// Whether `moves` are all legal on a fresh deal and the last one wins.
+#[cfg(test)]
 pub(crate) fn replays_to_win<'a>(
     variant: Variant,
     seed: u64,
     moves: impl IntoIterator<Item = &'a Move>,
 ) -> bool {
-    replayed(variant, seed, moves).is_some_and(|game| game.is_won())
+    replays_to_win_with(variant, seed, GameOptions::DEFAULT, moves)
+}
+
+fn replays_to_win_with<'a>(
+    variant: Variant,
+    seed: u64,
+    options: GameOptions,
+    moves: impl IntoIterator<Item = &'a Move>,
+) -> bool {
+    replayed_with(variant, seed, options, moves).is_some_and(|game| game.is_won())
 }

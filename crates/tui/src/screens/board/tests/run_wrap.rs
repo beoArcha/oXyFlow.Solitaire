@@ -7,7 +7,7 @@ use crate::screens::board::cursor::max_depth;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SPIDER: Variant = Variant::Spider(SuitCount::One);
-const FREECELL: Variant = Variant::FreeCell;
+const FREECELL: Variant = Variant::FreeCell(oxysol_core::FreeCellRules::Classic);
 const SEED: u64 = 5;
 const VARIANTS: [Variant; 3] = [KLONDIKE, SPIDER, FREECELL];
 

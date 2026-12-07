@@ -69,7 +69,10 @@ fn a_fresh_deal_marks_every_empty_foundation_by_what_the_game_collects() {
         (Variant::Spider(SuitCount::One), "K".to_owned()),
         (Variant::Pyramid(PyramidRules::Relaxed), "13".to_owned()),
         (KLONDIKE_ONE, ace.clone()),
-        (Variant::FreeCell, ace.clone()),
+        (
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            ace.clone(),
+        ),
         (Variant::Yukon(YukonRules::Classic), ace),
     ];
     for (variant, expected) in cases {

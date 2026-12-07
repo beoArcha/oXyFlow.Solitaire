@@ -13,7 +13,8 @@ pub mod stats;
 use std::time::{Duration, Instant};
 
 use oxysol_core::{
-    DrawCount, GameOptions, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
+    DrawCount, FreeCellRules, GameOptions, PyramidRules, ScorpionRules, SuitCount, Variant,
+    YukonRules,
 };
 
 use crate::action::Action;
@@ -119,7 +120,8 @@ pub const fn variant_label_key(variant: Variant) -> &'static str {
         Variant::Spider(SuitCount::One) => "common.variant.spider_one",
         Variant::Spider(SuitCount::Two) => "common.variant.spider_two",
         Variant::Spider(SuitCount::Four) => "common.variant.spider_four",
-        Variant::FreeCell => "common.variant.free_cell",
+        Variant::FreeCell(FreeCellRules::Classic) => "common.variant.free_cell",
+        Variant::FreeCell(FreeCellRules::BakersGame) => "common.variant.bakers_game",
         Variant::Pyramid(PyramidRules::Relaxed) => "common.variant.pyramid_relaxed",
         Variant::Pyramid(PyramidRules::Classic) => "common.variant.pyramid_classic",
         Variant::Yukon(YukonRules::Classic) => "common.variant.yukon_classic",

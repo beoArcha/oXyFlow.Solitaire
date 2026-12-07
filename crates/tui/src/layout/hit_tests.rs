@@ -101,7 +101,7 @@ fn an_empty_pyramid_position_does_not_steal_clicks_from_the_row_above() {
 
 #[test]
 fn a_click_on_each_free_cell_and_foundation_hits_that_slot() {
-    let variant = Variant::FreeCell;
+    let variant = Variant::FreeCell(oxysol_core::FreeCellRules::Classic);
     let piles = deal(variant, 5).piles();
     for area in [SMALL, Rect::new(0, 0, 100, 30)] {
         let geometry = compute(variant, &piles, area);
@@ -119,7 +119,7 @@ fn a_click_on_each_free_cell_and_foundation_hits_that_slot() {
 
 #[test]
 fn the_group_gap_between_the_cells_and_the_foundations_is_no_slot() {
-    let variant = Variant::FreeCell;
+    let variant = Variant::FreeCell(oxysol_core::FreeCellRules::Classic);
     let piles = deal(variant, 5).piles();
     let geometry = compute(variant, &piles, SMALL);
     let cell = geometry

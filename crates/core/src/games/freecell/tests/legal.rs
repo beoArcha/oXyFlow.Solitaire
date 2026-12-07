@@ -38,8 +38,12 @@ fn assert_legal_matches_apply(game: &FreeCell) {
     }
 }
 
-fn play_randomly(seed: u64) {
-    let mut game = FreeCell::deal(seed);
+fn play_randomly(rules: FreeCellRules, cells: FreeCellCells, seed: u64) {
+    let options = GameOptions {
+        freecell_cells: cells,
+        ..GameOptions::DEFAULT
+    };
+    let mut game = FreeCell::deal_with(rules, seed, options);
     let mut rng = SplitMix64::new(seed);
     for _ in 0..STEPS {
         assert_legal_matches_apply(&game);
@@ -53,8 +57,12 @@ fn play_randomly(seed: u64) {
 
 #[test]
 fn legal_moves_are_exactly_the_moves_apply_accepts() {
-    for seed in 0..SEEDS {
-        play_randomly(seed);
+    for rules in [FreeCellRules::Classic, FreeCellRules::BakersGame] {
+        for cells in FreeCellCells::ALL {
+            for seed in 0..SEEDS {
+                play_randomly(rules, cells, seed);
+            }
+        }
     }
 }
 

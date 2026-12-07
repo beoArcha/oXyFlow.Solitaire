@@ -33,9 +33,13 @@ fn select_with(favourites: Vec<Variant>, caps: TerminalCaps) -> Harness {
 
 fn focused_label(h: &mut Harness) -> Option<String> {
     marked_text(&h.lines(), "►").and_then(|text| {
-        text.splitn(3, ' ')
-            .nth(2)
-            .map(|label| label.trim_start().to_owned())
+        text.splitn(3, ' ').nth(2).map(|label| {
+            let trimmed = label.trim();
+            trimmed
+                .strip_suffix(['█', '░', '#', ':'])
+                .map_or(trimmed, str::trim_end)
+                .to_owned()
+        })
     })
 }
 

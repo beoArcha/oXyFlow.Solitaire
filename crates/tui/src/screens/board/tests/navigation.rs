@@ -57,7 +57,7 @@ fn j_and_k_move_like_the_arrows() {
 
 #[test]
 fn up_reaches_deeper_into_a_column_and_down_comes_back() {
-    let mut h = start(Variant::FreeCell, 1);
+    let mut h = start(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1);
     put_cursor(&mut h, PileRef::Tableau(2));
     h.press(KeyCode::Up);
     assert_eq!(cursor(&h), (PileRef::Tableau(2), 2));
@@ -85,7 +85,7 @@ fn the_depth_stops_at_the_face_up_cards() {
 
 #[test]
 fn the_focus_is_marked_on_the_card_at_the_cursor_depth() {
-    let mut h = start(Variant::FreeCell, 1);
+    let mut h = start(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1);
     put_cursor(&mut h, PileRef::Tableau(2));
     let len = pile_len(&h, PileRef::Tableau(2));
     assert_eq!(board(&h).marks().focus.map(|f| f.index), Some(len - 1));
@@ -95,7 +95,7 @@ fn the_focus_is_marked_on_the_card_at_the_cursor_depth() {
 
 #[test]
 fn moving_to_another_pile_resets_the_depth() {
-    let mut h = start(Variant::FreeCell, 1);
+    let mut h = start(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1);
     put_cursor(&mut h, PileRef::Tableau(2));
     h.type_char('+');
     h.press(KeyCode::Right);
@@ -104,7 +104,7 @@ fn moving_to_another_pile_resets_the_depth() {
 
 #[test]
 fn freecell_moves_between_the_top_row_and_the_columns() {
-    let mut h = start(Variant::FreeCell, 1);
+    let mut h = start(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1);
     put_cursor(&mut h, PileRef::Tableau(0));
     for _ in 0..30 {
         h.press(KeyCode::Up);

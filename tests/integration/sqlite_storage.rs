@@ -133,7 +133,7 @@ fn history_keeps_exact_seeds_variants_and_outcomes() {
     assert!(
         storage
             .start_game(
-                Variant::FreeCell,
+                Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
                 99,
                 oxysol_core::GameOptions::DEFAULT,
                 true
@@ -158,7 +158,10 @@ fn history_keeps_exact_seeds_variants_and_outcomes() {
     };
     let stored: Vec<u64> = rows.iter().map(|row| row.seed).collect();
     assert_eq!(stored, [0, 1, u64::from(u32::MAX), 1 << 63, u64::MAX, 99]);
-    assert_eq!(rows[5].variant, Variant::FreeCell);
+    assert_eq!(
+        rows[5].variant,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic)
+    );
     assert_eq!(rows[4].outcome, Some(Outcome::Won));
     assert_eq!(rows[4].elapsed_ms, Some(61_000));
     assert_eq!(rows[4].moves, Some(87));
@@ -336,14 +339,14 @@ fn clear_history_soft_deletes_rows_keeps_saved_game_and_records_new_games() {
     );
 
     let Ok(active) = storage.start_game(
-        Variant::FreeCell,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
         20,
         oxysol_core::GameOptions::DEFAULT,
         false,
     ) else {
         return;
     };
-    let session = Session::new(Variant::FreeCell, 20);
+    let session = Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 20);
     let saved = SavedGame {
         id: active,
         record: session.record(),

@@ -2,7 +2,7 @@
 //! by hand; regenerate it with the command instead.
 
 use super::PER_LEVEL;
-use crate::game::{DrawCount, PyramidRules, SuitCount, Variant, YukonRules};
+use crate::game::{DrawCount, FreeCellRules, PyramidRules, SuitCount, Variant, YukonRules};
 
 /// Three seeds for each of the five levels, easiest first.
 pub(super) type Levels = [[u64; PER_LEVEL]; 5];
@@ -59,13 +59,23 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::FreeCell,
+        Variant::FreeCell(FreeCellRules::Classic),
         [
             [1, 46, 56],
             [13, 28, 45],
             [18, 35, 54],
             [9, 17, 47],
             [7, 31, 41],
+        ],
+    ),
+    (
+        Variant::FreeCell(FreeCellRules::BakersGame),
+        [
+            [11, 55, 60],
+            [5, 16, 23],
+            [15, 20, 77],
+            [14, 48, 51],
+            [3, 25, 49],
         ],
     ),
     (

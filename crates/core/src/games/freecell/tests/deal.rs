@@ -15,7 +15,7 @@ const GOLDEN_TOP: [&str; 8] = ["AH", "4S", "7D", "10S", "6S", "KH", "QC", "10C"]
 
 #[test]
 fn the_deal_has_the_freecell_layout() {
-    let piles = FreeCell::deal(7).piles();
+    let piles = FreeCell::deal(FreeCellRules::Classic, 7).piles();
     let order: Vec<PileRef> = piles.iter().map(|p| p.pile).collect();
     let expected: Vec<PileRef> = (0..4)
         .map(found)
@@ -37,15 +37,22 @@ fn the_deal_has_the_freecell_layout() {
 #[test]
 fn the_same_seed_gives_the_same_layout() {
     for seed in [0, 1, 42, u64::MAX] {
-        let first = FreeCell::deal(seed).piles();
-        assert_eq!(first, FreeCell::deal(seed).piles());
+        let first = FreeCell::deal(FreeCellRules::Classic, seed).piles();
+        assert_eq!(first, FreeCell::deal(FreeCellRules::Classic, seed).piles());
+        assert_eq!(
+            first,
+            FreeCell::deal(FreeCellRules::BakersGame, seed).piles()
+        );
     }
-    assert_ne!(FreeCell::deal(43).piles(), FreeCell::deal(42).piles());
+    assert_ne!(
+        FreeCell::deal(FreeCellRules::Classic, 43).piles(),
+        FreeCell::deal(FreeCellRules::Classic, 42).piles()
+    );
 }
 
 #[test]
 fn golden_deal_for_seed_42() {
-    let game = FreeCell::deal(42);
+    let game = FreeCell::deal(FreeCellRules::Classic, 42);
     let columns = &game.piles()[8..];
     for (index, pile) in columns.iter().enumerate() {
         let codes: Vec<String> = pile.cards.iter().map(|c| code(&c.card)).collect();

@@ -95,7 +95,13 @@ fn an_abandoned_game_never_sets_the_best_time_or_the_fewest_moves() {
 fn variants_are_listed_in_menu_order_and_open_games_alone_make_no_summary() {
     let spider = Variant::Spider(SuitCount::Two);
     let history = [
-        record(1, Variant::FreeCell, Some(Won), Some(1), Some(1)),
+        record(
+            1,
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            Some(Won),
+            Some(1),
+            Some(1),
+        ),
         record(2, spider, Some(Abandoned), Some(1), Some(1)),
         record(3, KLONDIKE, Some(Won), Some(1), Some(1)),
         record(
@@ -107,7 +113,14 @@ fn variants_are_listed_in_menu_order_and_open_games_alone_make_no_summary() {
         ),
     ];
     let order: Vec<Variant> = summarize(&history).iter().map(|s| s.variant).collect();
-    assert_eq!(order, [KLONDIKE, spider, Variant::FreeCell]);
+    assert_eq!(
+        order,
+        [
+            KLONDIKE,
+            spider,
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic)
+        ]
+    );
     assert!(summarize(&[]).is_empty());
 }
 

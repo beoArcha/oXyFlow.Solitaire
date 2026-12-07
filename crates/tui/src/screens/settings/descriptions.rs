@@ -100,6 +100,7 @@ impl Field {
             Field::KlondikePasses => "settings.desc.klondike_passes",
             Field::KlondikeEmptyColumn => "settings.desc.klondike_empty_column",
             Field::SpiderDeal => "settings.desc.spider_deal",
+            Field::FreeCellCells => "settings.desc.freecell_cells",
             Field::GolfWrap => "settings.desc.golf_wrap",
             Field::GolfKingStops => "settings.desc.golf_king_stops",
             Field::TriPeaksWrap => "settings.desc.tripeaks_wrap",

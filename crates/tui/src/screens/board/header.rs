@@ -7,7 +7,7 @@
 
 use std::time::{Duration, Instant};
 
-use oxysol_core::{GameOptions, Session, StockPasses};
+use oxysol_core::{FreeCellCells, GameOptions, Session, StockPasses};
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
@@ -59,6 +59,12 @@ fn option_facts(options: GameOptions) -> Vec<String> {
         StockPasses::Three => Some("board.header.option.passes_three"),
         StockPasses::One => Some("board.header.option.passes_one"),
     };
+    let freecell_cells = match options.freecell_cells {
+        FreeCellCells::One => Some("board.header.option.freecell_cells_one"),
+        FreeCellCells::Two => Some("board.header.option.freecell_cells_two"),
+        FreeCellCells::Three => Some("board.header.option.freecell_cells_three"),
+        FreeCellCells::Four => None,
+    };
     let switches = [
         (options.klondike_any_empty, "board.header.option.any_empty"),
         (options.spider_deal_empty, "board.header.option.spider_deal"),
@@ -74,6 +80,7 @@ fn option_facts(options: GameOptions) -> Vec<String> {
     ];
     passes
         .into_iter()
+        .chain(freecell_cells)
         .chain(
             switches
                 .into_iter()
@@ -246,5 +253,29 @@ impl BoardScreen {
             self.answers(glyphs),
         );
         Some(facts.with_card_size(self.card_size_note()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn option_facts_show_non_default_freecell_cell_counts() {
+        assert!(option_facts(GameOptions::DEFAULT).is_empty());
+        for (cells, key) in [
+            (FreeCellCells::One, "board.header.option.freecell_cells_one"),
+            (FreeCellCells::Two, "board.header.option.freecell_cells_two"),
+            (
+                FreeCellCells::Three,
+                "board.header.option.freecell_cells_three",
+            ),
+        ] {
+            let options = GameOptions {
+                freecell_cells: cells,
+                ..GameOptions::DEFAULT
+            };
+            assert_eq!(option_facts(options), vec![t(key).into_owned()]);
+        }
     }
 }

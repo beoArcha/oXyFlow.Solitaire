@@ -61,7 +61,7 @@ pub(super) const SOUND_FIELDS: [Field; 13] = [
     Field::Celebration,
 ];
 
-pub(super) const GAMEPLAY_FIELDS: [Field; 12] = [
+pub(super) const GAMEPLAY_FIELDS: [Field; 13] = [
     Field::GuidePanel,
     Field::MovesPanel,
     Field::AutoFinish,
@@ -70,6 +70,7 @@ pub(super) const GAMEPLAY_FIELDS: [Field; 12] = [
     Field::KlondikePasses,
     Field::KlondikeEmptyColumn,
     Field::SpiderDeal,
+    Field::FreeCellCells,
     Field::GolfWrap,
     Field::GolfKingStops,
     Field::TriPeaksWrap,

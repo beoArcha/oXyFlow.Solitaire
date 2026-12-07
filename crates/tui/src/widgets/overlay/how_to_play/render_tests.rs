@@ -103,7 +103,10 @@ fn the_board_key_opens_the_rules_of_the_current_game() {
     let cases = [
         (Variant::Klondike(DrawCount::Three), Rules::Klondike),
         (Variant::Spider(SuitCount::Four), Rules::Spider),
-        (Variant::FreeCell, Rules::FreeCell),
+        (
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            Rules::FreeCell,
+        ),
         (Variant::Pyramid(PyramidRules::Classic), Rules::Pyramid),
     ];
     for (variant, rules) in cases {
@@ -187,12 +190,12 @@ fn keys_and_the_wheel_scroll_the_text() {
 #[test]
 fn escape_enter_and_the_close_button_close_the_window() {
     for code in [KeyCode::Esc, KeyCode::Enter] {
-        let mut h = playing(Variant::FreeCell);
+        let mut h = playing(Variant::FreeCell(oxysol_core::FreeCellRules::Classic));
         h.type_char('i');
         h.press(code);
         assert!(h.app.modal().is_none(), "{code:?}");
     }
-    let mut h = playing(Variant::FreeCell);
+    let mut h = playing(Variant::FreeCell(oxysol_core::FreeCellRules::Classic));
     h.type_char('i');
     assert!(h.text().contains("► Close [Esc] ◄"));
     click_text(&mut h, "Close");
@@ -202,7 +205,7 @@ fn escape_enter_and_the_close_button_close_the_window() {
 
 #[test]
 fn a_click_on_the_text_keeps_the_window_open() {
-    let mut h = playing(Variant::FreeCell);
+    let mut h = playing(Variant::FreeCell(oxysol_core::FreeCellRules::Classic));
     h.type_char('i');
     h.click(50, 10);
     h.click(0, 0);
@@ -220,7 +223,7 @@ fn the_key_opens_the_window_on_the_menu_too() {
 
 #[test]
 fn the_chosen_tab_and_the_close_button_show_focus_without_color() {
-    let mut h = playing(Variant::FreeCell);
+    let mut h = playing(Variant::FreeCell(oxysol_core::FreeCellRules::Classic));
     h.type_char('i');
     let (column, row) = h.find("[FreeCell]").unwrap_or_default();
     let cell = &h.terminal.backend().buffer()[(column, row)];
@@ -300,7 +303,7 @@ fn the_window_does_not_cover_the_terminal_edges_in_ascii_mode() {
 
 #[test]
 fn a_right_click_keeps_the_window_open() {
-    let mut h = playing(Variant::FreeCell);
+    let mut h = playing(Variant::FreeCell(oxysol_core::FreeCellRules::Classic));
     h.type_char('i');
     h.send(Input::Mouse(MouseEvent {
         kind: MouseEventKind::Down(MouseButton::Right),
