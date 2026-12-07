@@ -122,7 +122,7 @@ Tokens that share one RGB value, where both carry a meaning or a highlight:
 **What the tests check.** The lists of pairs are in `theme/palette.rs`, most tests in `theme/tests.rs`.
 
 - `TEXT_PAIRS` (17 pairs) must reach `ThemeId::contrast_target`: **7.0** in High Contrast, **4.5** in the other themes.
-- `GRAPHIC_PAIRS` (6 pairs) and `MARK_PAIRS` (6 pairs) must reach **3.0**.
+- `GRAPHIC_PAIRS` (5 pairs) and `MARK_PAIRS` (6 pairs) must reach **3.0**.
 - The edge of the field (`Palette::field_edge_pair`) must reach 3.0 too: `Table` on `Background` in a theme without the
   field frame, `Border` on `Background` in a theme with it.
 - Color vision modes keep these targets (`every_color_vision_mode_keeps_contrast_targets`). In a simulation of each mode
@@ -131,8 +131,13 @@ Tokens that share one RGB value, where both carry a meaning or a highlight:
 - Red and black cards, and focus and plain text, differ in RGB and in the 16 colors.
 - `accessibility_tests/board.rs` checks that focus, selection, targets and halos differ **by glyph** in both glyph sets.
 
-**What is not tested.** Other pairs, such as `BorderFocus` on `Surface` and `CardFace` on `Table`, and any 16-color contrast:
+**What is not tested.** Other pairs, such as `CardFace` on `Table`, and any 16-color contrast:
 `sixteen_color_variants_use_only_named_colors` checks only that the colors are named ones.
+
+`BorderFocus` is drawn on `Surface` at every one of its uses (the focused card, dialogs, docked help,
+the language list and the focused banner), never on `Table`, so only the `Surface` pair is checked.
+In the light theme's color vision modes the token keeps the theme's own color, `0,12,40`: a frame
+bright enough to read as yellow or pink is 1.19:1 to 1.72:1 on the white `Surface`.
 
 **Computed ratios.** `T` = in `TEXT_PAIRS`, `G` = in `GRAPHIC_PAIRS`, `M` = in `MARK_PAIRS`, `E` = the field edge.
 
@@ -155,7 +160,7 @@ Tokens that share one RGB value, where both carry a meaning or a highlight:
 | CardBackMark on CardBack | 11.64 | 16.58 | 7.47 | 11.65 | 11.71 | T |
 | AuraFocus on Table | 4.91 | 4.96 | 19.56 | 4.71 | 4.56 | T |
 | AuraCarry on Table | 4.66 | 4.68 | 16.75 | 4.54 | 4.52 | T |
-| BorderFocus on Table | 3.87 | 3.28 | 19.56 | 3.44 | 4.23 | G, M |
+| BorderFocus on Table (not drawn: the frame is on Surface) | 3.87 | 3.28 | 19.56 | 3.44 | 4.23 | — |
 | CardBack on Table (edge of a face-down card) | 3.45 | 3.23 | 7.47 | 3.39 | 3.43 | G |
 | Slot on Table | 3.52 | 4.42 | 21.00 | 3.15 | 3.56 | G, M |
 | Target on Table | 3.87 | 4.23 | 15.30 | 3.44 | 3.44 | G, M |
@@ -164,9 +169,22 @@ Tokens that share one RGB value, where both carry a meaning or a highlight:
 | Border on Surface (panel frame) | 3.33 | 3.12 | 19.03 | 3.31 | 3.77 | M |
 | Table on Background (field edge without a frame) | 3.16 | 5.45 | 1.00 | 3.04 | 3.01 | E, not High Contrast |
 | Border on Background (field frame, High Contrast only) | 3.96 | 2.88 | 21.00 | 3.64 | 5.87 | E, High Contrast |
-| BorderFocus on Surface (dialog and focused card frame) | 10.27 | 19.39 | 17.72 | 9.50 | 8.19 | — |
+| BorderFocus on Surface (dialog and focused card frame) | 10.27 | 19.39 | 17.72 | 9.50 | 8.19 | M |
 | CardFace on Table (edge of a face-up card) | 5.15 | 5.90 | 21.00 | 4.59 | 4.43 | — |
 | FocusBg on Background | 12.22 | 5.74 | 19.56 | 10.44 | 12.74 | — |
+
+**The focus frame in the light color vision modes (O-153).** Protanopia, Deuteranopia and Tritanopia
+kept `BorderFocus` light (`250,240,100` yellow, `255,178,170` pink), which is 1.19:1 and 1.72:1 on the
+white `Surface`. As a `Border` line on that ground, only a very dark color reaches 3:1; the three light
+modes keep the theme's `0,12,40`, which is 19.39:1 on `Surface`. The felt goes darker than that frame
+allows in Low vision on the light theme, but the frame is never drawn on the felt, so it is not checked
+against it.
+
+**`Border` on `Background` (2.88 in Light).** It is drawn only by `widgets/edge.rs`, as the one-cell
+frame around the field, and only when `Palette::field_edge` is `true` — that is High Contrast, where the
+pair is 21.00 and checked by `field_edge_pair`. The Light theme has `field_edge = false`, so its 2.88 is
+never drawn. In Low vision the light felt drops below 3:1 against the background, the remap sets
+`field_edge` and raises `Border` on `Background` above 3:1 before the frame appears.
 
 **High Contrast field edge (P3-23).** `Table` and `Background` are both black there, and no pair of values can meet both
 bars with white text: 7:1 on `Table` needs a `Table` luminance of at most 0.10, and 3:1 against black needs at least 0.10.
