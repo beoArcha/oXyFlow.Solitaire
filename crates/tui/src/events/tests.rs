@@ -3,7 +3,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use oxysol_core::{DrawCount, Variant};
+use oxysol_core::{DrawCount, FreeCellRules, Variant};
 use tracing::field::{Field, Visit};
 use tracing::span;
 use tracing::{Level, Metadata};
@@ -158,7 +158,7 @@ fn log_observer_writes_one_debug_line_per_event_and_info_when_notice_shown() {
                 restarted: true,
             },
             AppEvent::GameAbandoned {
-                variant: Variant::FreeCell,
+                variant: Variant::FreeCell(FreeCellRules::Classic),
                 moved: true,
             },
         ];
