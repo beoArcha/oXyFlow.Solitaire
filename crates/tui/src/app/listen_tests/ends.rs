@@ -51,6 +51,11 @@ fn every_way_out_of_the_row_ends_the_sample_once() {
                 KeyCode::Char('c'),
                 KeyModifiers::CONTROL,
             )));
+            assert!(!h.app.should_quit());
+            h.send(Input::Key(KeyEvent::new(
+                KeyCode::Char('c'),
+                KeyModifiers::CONTROL,
+            )));
             assert!(h.app.should_quit());
         }),
     ];

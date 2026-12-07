@@ -435,7 +435,9 @@ pub struct NullClipboard;                                // every copy fails wit
   The key table `KEY_TABLE` in `input.rs` is the single source for mapping, the help overlay and the footer;
   each screen with a key line owns a `FOOTER` table of `(Action, label key)` pairs (O-29): it lists only the keys that work on
   that screen, and each is labelled in that screen's words (main menu: `Enter` Open, no `Esc`; settings: `◄ ►` Change and `Shift+Tab / Tab: tab` as plain text, then `Enter` Change, O-96, O-103).
-  `Action::ForceQuit` (Ctrl+C) is handled by `App` on every screen, a key release maps to nothing.
+  `Action::ForceQuit` (Ctrl+C) is handled by `App` on every screen before anything else: it opens
+  the quit question above every window, quits at once when that question is already open, and quits
+  at once beneath the size notice; a key release maps to nothing.
   Before the lookup `input::without_caps_lock` takes the case of a letter from Shift, so shortcuts work with Caps Lock on;
   typed text keeps its case. A Unix terminal reports only the letter, so there `r`, `w` and `x` with Caps Lock on still act
   as `R`, `W` and `X` (O-156).
@@ -444,7 +446,9 @@ pub struct NullClipboard;                                // every copy fails wit
   the same while a sound row's typed field is open.
   `App` tells the board the terminal size (`BoardScreen::resize`) so cursor movement uses the drawn geometry.
 - **Modals:** while a modal is open it takes all input, and the board clock stops. `overlay::handle`
-  returns `None` (stay open) or `Some(effect)` (close, then apply).
+  returns `None` (stay open) or `Some(effect)` (close, then apply). Ctrl+C is the one key `App` takes
+  before the modal layer: it opens the quit question over the open modal, and `Esc` in that question
+  applies `Effect::Open` with the modal it covered, so the window comes back in the state it had.
 - **Focus (P3-17):** `Action::FocusNext` (Tab) and `Action::FocusPrevious` (Shift+Tab, `KeyCode::BackTab`) are
   rows of `KEY_TABLE` (group Navigation), so the help window lists them. Every screen and dialog owns a focus
   ring in reading order that wraps at both ends; `screens/focus.rs` holds the shared step, marker and button style.

@@ -14,6 +14,9 @@ use crate::screens::{Effect, ViewCtx};
 use crate::widgets::overlay;
 use crate::widgets::too_small::is_too_small;
 
+/// The localization key of the question that asks whether to quit.
+const QUIT_PROMPT: &str = "board.confirm.quit";
+
 /// The cell a button is drawn hovered at: only a mouse move or drag sets it. A click, a wheel turn
 /// and every key clear it, so a button is never left highlighted after it was used; the next move
 /// brings the hover back (O-93).
@@ -96,7 +99,7 @@ impl App {
     /// same path for both, so a button does exactly what its key does.
     pub(super) fn run(&mut self, key: KeyEvent, action: Option<Action>) -> Effect {
         if action == Some(Action::ForceQuit) {
-            return Effect::Quit;
+            return self.force_quit();
         }
         self.board.interrupt_finish();
         if self.too_small() {
@@ -124,6 +127,32 @@ impl App {
             Screen::Settings => self.settings_screen.handle(&key, action, &ctx),
             Screen::Stats => self.stats.handle(&key, action),
         }
+    }
+
+    /// Ctrl+C asks before it quits: the question opens over every screen and window, and the next
+    /// Ctrl+C in it quits. A window that was open stays below the question and comes back unchanged
+    /// when the question closes; beneath the size notice there is no room for a dialog, so there
+    /// Ctrl+C quits at once.
+    fn force_quit(&mut self) -> Effect {
+        if self.too_small() || self.asks_to_quit() {
+            return Effect::Quit;
+        }
+        match self.modal.take() {
+            Some(below) => Effect::Open(Modal::confirm_or(
+                QUIT_PROMPT,
+                Effect::Quit,
+                Effect::Open(below),
+            )),
+            None => Effect::Open(Modal::confirm(QUIT_PROMPT, Effect::Quit)),
+        }
+    }
+
+    /// Whether the open dialog is the question whether to quit.
+    fn asks_to_quit(&self) -> bool {
+        matches!(
+            &self.modal,
+            Some(Modal::Confirm { prompt, .. }) if *prompt == QUIT_PROMPT
+        )
     }
 
     /// The footer button under `cell` on the active screen, if any; no modal may be open.
