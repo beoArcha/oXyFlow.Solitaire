@@ -9,6 +9,7 @@ use super::{App, Screen};
 use crate::action::Action;
 use crate::mouse::{self, left_press};
 use crate::screens::Effect;
+use crate::settings::DockSide;
 use crate::widgets::overlay;
 
 impl App {
@@ -102,15 +103,18 @@ impl App {
         let Some(modal) = self.modal.as_ref() else {
             return false;
         };
-        let frame = match self.dock_split() {
-            Some((rect, _)) => Some(rect),
-            None => overlay::dock::dock_view::centred_frame_for(
-                modal,
-                self.screen_rect(),
-                self.settings.interface_size,
+        let (frame, side) = match self.dock_split() {
+            Some((rect, _)) => (Some(rect), self.settings.help_dock),
+            None => (
+                overlay::dock::dock_view::centred_frame_for(
+                    modal,
+                    self.screen_rect(),
+                    self.settings.interface_size,
+                ),
+                DockSide::Centre,
             ),
         };
-        frame.is_some_and(|frame| overlay::dock::button_hit(frame, self.settings.help_dock, cell))
+        frame.is_some_and(|frame| overlay::dock::button_hit(frame, side, cell))
     }
 
     /// Handles a mouse event that lands on the docked window at `rect`: a click gives it the keys.

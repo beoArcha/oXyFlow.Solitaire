@@ -15,6 +15,9 @@ use crate::i18n::{t, tf};
 use crate::input::primary_key;
 
 #[cfg(test)]
+mod command_tests;
+mod command_text;
+#[cfg(test)]
 mod dock_tests;
 pub mod dock_view;
 #[cfg(test)]
