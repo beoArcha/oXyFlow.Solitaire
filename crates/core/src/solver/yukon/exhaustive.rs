@@ -56,25 +56,47 @@ fn the_naive_rules_are_the_engine_rules() {
     }
 }
 
-#[test]
-fn the_model_agrees_with_the_naive_search_on_random_small_positions() {
-    for rules in FAMILY {
-        let has_stock = rules == YukonRules::Australian;
-        let mut verdicts = [0_u32; 2];
-        for seed in 0..RANDOM_POSITIONS {
-            let piles = random_position(seed, has_stock, <[Face]>::len);
-            let Some(expected) = naive_can_win(rules, &piles) else {
-                continue;
-            };
-            assert_eq!(model_can_win(rules, &piles), expected, "{rules:?} {seed}");
-            verdicts[usize::from(expected)] += 1;
-        }
-        let [unwinnable, winnable] = verdicts;
-        assert!(
-            unwinnable >= LEAST_UNWINNABLE && winnable >= LEAST_WINNABLE,
-            "{rules:?} {verdicts:?}"
-        );
+fn agrees_with_the_naive_search(rules: YukonRules) {
+    let has_stock = rules == YukonRules::Australian;
+    let mut verdicts = [0_u32; 2];
+    for seed in 0..RANDOM_POSITIONS {
+        let piles = random_position(seed, has_stock, <[Face]>::len);
+        let Some(expected) = naive_can_win(rules, &piles) else {
+            continue;
+        };
+        assert_eq!(model_can_win(rules, &piles), expected, "{rules:?} {seed}");
+        verdicts[usize::from(expected)] += 1;
     }
+    let [unwinnable, winnable] = verdicts;
+    assert!(
+        unwinnable >= LEAST_UNWINNABLE && winnable >= LEAST_WINNABLE,
+        "{rules:?} {verdicts:?}"
+    );
+}
+
+#[test]
+fn the_model_agrees_with_the_naive_search_on_random_small_classic_positions() {
+    agrees_with_the_naive_search(YukonRules::Classic);
+}
+
+#[test]
+fn the_model_agrees_with_the_naive_search_on_random_small_russian_positions() {
+    agrees_with_the_naive_search(YukonRules::Russian);
+}
+
+#[test]
+fn the_model_agrees_with_the_naive_search_on_random_small_alaska_positions() {
+    agrees_with_the_naive_search(YukonRules::Alaska);
+}
+
+#[test]
+fn the_model_agrees_with_the_naive_search_on_random_small_moosehide_positions() {
+    agrees_with_the_naive_search(YukonRules::Moosehide);
+}
+
+#[test]
+fn the_model_agrees_with_the_naive_search_on_random_small_australian_positions() {
+    agrees_with_the_naive_search(YukonRules::Australian);
 }
 
 /// The queen of spades is on top and both red jacks are home, but the ten of clubs can only leave
