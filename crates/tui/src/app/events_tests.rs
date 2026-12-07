@@ -390,7 +390,7 @@ fn app_log_observer_records_one_debug_line_per_event_and_info_per_shown_notice()
     let subscriber = TraceCapture {
         entries: Arc::clone(&entries),
     };
-    tracing::subscriber::with_default(subscriber, || {
+    let scenario = || {
         let mut h = Harness::new();
         h.app.register_observer(Box::new(SeedCopyNoticeObserver));
         start_klondike(&mut h);
@@ -398,6 +398,12 @@ fn app_log_observer_records_one_debug_line_per_event_and_info_per_shown_notice()
         h.type_char('R');
         h.press(KeyCode::Left);
         h.press(KeyCode::Enter);
+    };
+    tracing::subscriber::with_default(subscriber, || {
+        scenario();
+        entries.lock().expect("lock trace entries").clear();
+        tracing::callsite::rebuild_interest_cache();
+        scenario();
     });
     let recorded = entries.lock().expect("lock trace entries").clone();
     let event_debugs: Vec<_> = recorded

@@ -147,6 +147,7 @@ fn log_observer_writes_one_debug_line_per_event_and_info_when_notice_shown() {
         entries: Arc::clone(&entries),
     };
     tracing::subscriber::with_default(subscriber, || {
+        tracing::callsite::rebuild_interest_cache();
         let mut dispatcher = Dispatcher::new();
         dispatcher.register(Box::new(LogObserver));
         let mut out = Outbox::default();
