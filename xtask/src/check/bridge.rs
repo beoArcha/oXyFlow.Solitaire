@@ -6,8 +6,9 @@ use crate::affected::ROOT;
 /// not carry the feature name.
 const FILTERS: [&str; 2] = ["dev_bridge", "cli::dev_script_tests"];
 
-/// The number of tests `FILTERS` select in `oxysol`; the step fails on any other number, so a
-/// renamed module cannot make it run nothing and still pass.
+/// The number of tests `FILTERS` selected in `oxysol` when the step was written; the step fails
+/// below it, so a renamed module cannot make it run nothing and still pass, while a new bridge
+/// test needs no change here.
 pub const TESTS: usize = 60;
 
 /// The command of the step: the two targets that hold the tests, and the filters after `--`, so

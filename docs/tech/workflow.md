@@ -37,8 +37,9 @@ Since P8-45 the `dev-bridge` step runs only the tests that the default build doe
 `dev_bridge` module, the command-line tests of the script flags in `src/cli/dev_script_tests.rs` and
 `tests/integration/dev_bridge*.rs`, 60 in all. It no longer repeats the `oxysol-tui` tests, which the
 workspace run builds with `dev` anyway and which `check --pr` names for a single package. The step
-counts the passed tests and fails on any number but the expected one, so a filter that matches nothing
-cannot turn it into a step that passes without running anything. The `cargo check -p oxysol-tui
+counts the passed tests and fails below the number in `xtask/src/check/bridge.rs`, so a filter that
+matches nothing cannot turn it into a step that passes without running anything; a new bridge test needs
+no change there. The `cargo check -p oxysol-tui
 --all-targets` step keeps proving that the package builds without `dev`.
 
 ### Before you open a PR

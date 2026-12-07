@@ -197,7 +197,7 @@ impl Runner<'_> {
         self.run_cargo_checked(step, args, None)
     }
 
-    /// Checks the exit code and, when `expected` is set, that the last lines report exactly that
+    /// Checks the exit code and, when `expected` is set, that the last lines report at least that
     /// many passed tests: a filter that matches nothing exits successfully.
     fn run_cargo_checked(
         &mut self,
@@ -209,14 +209,14 @@ impl Runner<'_> {
         let started = Instant::now();
         let captured = check_capture::run_cargo(self.cargo, self.root, args)?;
         let ran = bridge::count_passed(&captured.tail);
-        let wrong_count = expected.filter(|expected| ran != *expected);
+        let too_few = expected.filter(|expected| ran < *expected);
         let mut tail = captured.tail;
-        if let Some(expected) = wrong_count {
-            let message = format!("{step}: {ran} tests ran, {expected} expected");
+        if let Some(expected) = too_few {
+            let message = format!("{step}: {ran} tests ran, at least {expected} expected");
             eprintln!("==> {message}");
             tail.push(message);
         }
-        let passed = captured.passed && wrong_count.is_none();
+        let passed = captured.passed && too_few.is_none();
         self.log.record(step, passed, started.elapsed(), tail);
         if passed {
             return Ok(());
