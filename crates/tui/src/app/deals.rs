@@ -85,10 +85,11 @@ impl App {
         }
     }
 
-    /// Whether a dialog other than the search one covers the screen; the search then waits with
+    /// Whether another dialog or the quit question covers the screen; the search then waits with
     /// its own dialog.
     fn search_covered(&self) -> bool {
-        self.modal.is_some() && !matches!(self.modal, Some(Modal::Search(_)))
+        self.quit_asked.is_some()
+            || (self.modal.is_some() && !matches!(self.modal, Some(Modal::Search(_))))
     }
 
     /// Opens the search dialog once the search has lasted long enough and deals a found seed once

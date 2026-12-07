@@ -6,6 +6,7 @@ use ratatui::crossterm::event::{KeyEvent, KeyEventKind, MouseEvent, MouseEventKi
 use ratatui::layout::Rect;
 
 use super::menu_cues::acts;
+use super::quit::QUIT_PROMPT;
 use super::{App, Modal, Screen};
 use crate::action::Action;
 use crate::input::{Input, action_for_key, is_text_key, primary_key_event, without_caps_lock};
@@ -13,9 +14,6 @@ use crate::mouse::left_press;
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::overlay;
 use crate::widgets::too_small::is_too_small;
-
-/// The localization key of the question that asks whether to quit.
-const QUIT_PROMPT: &str = "board.confirm.quit";
 
 /// The cell a button is drawn hovered at: only a mouse move or drag sets it. A click, a wheel turn
 /// and every key clear it, so a button is never left highlighted after it was used; the next move
@@ -38,11 +36,19 @@ impl App {
         let effect = match input {
             Input::Key(key) => {
                 self.pointer = None;
-                self.on_key(key)
+                if self.quit_asked.is_some() {
+                    self.on_quit_key(key)
+                } else {
+                    self.on_key(key)
+                }
             }
             Input::Mouse(event) => {
                 self.pointer = hover_cell(&event);
-                self.on_mouse(&event)
+                if self.quit_asked.is_some() {
+                    self.on_quit_mouse(&event)
+                } else {
+                    self.on_mouse(&event)
+                }
             }
             Input::Resize(width, height) => {
                 self.area = Some((width, height));
@@ -133,21 +139,16 @@ impl App {
     }
 
     /// Ctrl+C asks before it quits: the question opens over every screen and window, and the next
-    /// Ctrl+C in it quits. A window that was open stays below the question and comes back unchanged
-    /// when the question closes; beneath the size notice there is no room for a dialog, so there
-    /// Ctrl+C quits at once.
+    /// Ctrl+C in it quits. It is a layer of its own, so the screen, the open window and the board
+    /// stay exactly as they were; beneath the size notice there is no room for a dialog, so there
+    /// Ctrl+C quits at once. The question the `q` key and Esc on the main menu open is the modal
+    /// one, and Ctrl+C in it quits too.
     fn force_quit(&mut self) -> Effect {
-        if self.too_small() || self.asks_to_quit() {
+        if self.too_small() || self.asks_to_quit() || self.quit_asked.is_some() {
             return Effect::Quit;
         }
-        match self.modal.take() {
-            Some(below) => Effect::Open(Modal::confirm_or(
-                QUIT_PROMPT,
-                Effect::Quit,
-                Effect::Open(below),
-            )),
-            None => Effect::Open(Modal::confirm(QUIT_PROMPT, Effect::Quit)),
-        }
+        self.quit_asked = Some(super::quit::NO);
+        Effect::None
     }
 
     /// Whether the open dialog is the question whether to quit.

@@ -1,5 +1,6 @@
 use super::*;
 use crate::input::Input;
+use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use oxysol_core::Session;
@@ -47,7 +48,7 @@ fn pick_up_a_card(h: &mut Harness) -> bool {
 }
 
 fn quit_question(h: &mut Harness) -> bool {
-    matches!(h.app.modal(), Some(Modal::Confirm { .. })) && h.text().contains("Quit oXySol?")
+    h.app.quit_asked.is_some() && h.text().contains("Quit oXySol?")
 }
 
 #[test]
@@ -128,8 +129,62 @@ fn ctrl_c_quits_from_the_quit_question_that_q_opened() {
     let mut h = Harness::new();
     start_first_game(&mut h);
     h.type_char('q');
-    assert!(quit_question(&mut h));
+    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
     ctrl_c(&mut h);
+    assert!(h.app.should_quit());
+}
+
+#[test]
+fn ctrl_c_over_a_docked_help_window_leaves_its_side_and_focus_alone() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 130, 40);
+    start_first_game(&mut h);
+    h.lines();
+    h.type_char('?');
+    h.type_char('d');
+    h.press(KeyCode::F(6));
+    assert!(h.text().contains("Dock: right"));
+    assert!(h.app.modal_takes_keys());
+    let before = h.app.modal().cloned();
+    let side = h.app.settings().help_dock;
+    ctrl_c(&mut h);
+    assert!(quit_question(&mut h));
+    h.press(KeyCode::Esc);
+    assert!(!h.app.should_quit());
+    assert_eq!(h.app.modal().cloned(), before);
+    assert_eq!(h.app.settings().help_dock, side);
+    assert!(h.app.modal_takes_keys());
+    assert!(h.text().contains("Dock: right"));
+}
+
+#[test]
+fn ctrl_c_over_the_win_screen_does_not_restart_its_celebration() {
+    let mut h = Harness::new();
+    start_first_game(&mut h);
+    h.app.apply(Effect::Open(Modal::win()));
+    assert!(matches!(h.app.modal(), Some(Modal::Win { .. })));
+    let before = h.app.modal().cloned();
+    let cues = h.audio.borrow().cues.len();
+    ctrl_c(&mut h);
+    assert!(quit_question(&mut h));
+    h.press(KeyCode::Esc);
+    assert!(!h.app.should_quit());
+    assert_eq!(h.app.modal().cloned(), before);
+    assert_eq!(h.audio.borrow().cues.len(), cues);
+}
+
+#[test]
+fn a_click_on_no_closes_the_quit_question_and_a_click_on_yes_quits() {
+    let mut h = Harness::new();
+    start_first_game(&mut h);
+    ctrl_c(&mut h);
+    let no = h.find("No").unwrap_or_default();
+    h.click(no.0, no.1);
+    assert!(!h.app.should_quit());
+    assert!(h.app.quit_asked.is_none());
+    assert!(h.app.modal().is_none());
+    ctrl_c(&mut h);
+    let yes = h.find("Yes").unwrap_or_default();
+    h.click(yes.0, yes.1);
     assert!(h.app.should_quit());
 }
 

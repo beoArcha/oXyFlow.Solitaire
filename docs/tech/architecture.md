@@ -447,8 +447,9 @@ pub struct NullClipboard;                                // every copy fails wit
   `App` tells the board the terminal size (`BoardScreen::resize`) so cursor movement uses the drawn geometry.
 - **Modals:** while a modal is open it takes all input, and the board clock stops. `overlay::handle`
   returns `None` (stay open) or `Some(effect)` (close, then apply). Ctrl+C is the one key `App` takes
-  before the modal layer: it opens the quit question over the open modal, and `Esc` in that question
-  applies `Effect::Open` with the modal it covered, so the window comes back in the state it had.
+  before the modal layer: it opens the quit question as a layer of its own (`App::quit_asked`, the focused
+  button), built as a `Modal::Confirm` only for its drawing and its answers, so the screen, the open window
+  and the board stay exactly as they were; `Esc` or "No" clears the layer, "Yes" or a second Ctrl+C quits.
 - **Focus (P3-17):** `Action::FocusNext` (Tab) and `Action::FocusPrevious` (Shift+Tab, `KeyCode::BackTab`) are
   rows of `KEY_TABLE` (group Navigation), so the help window lists them. Every screen and dialog owns a focus
   ring in reading order that wraps at both ends; `screens/focus.rs` holds the shared step, marker and button style.
