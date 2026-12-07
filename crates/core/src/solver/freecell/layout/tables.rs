@@ -1,7 +1,7 @@
 //! Compile-time lookup tables and prefix helpers for the FreeCell packed layout.
 
 use super::super::position::{COLUMN_CAPACITY, COLUMNS, DECK, Position, SUITS};
-use crate::solver::face::{Face, KING, NONE, RANKS};
+use crate::solver::face::{Face, NONE, RANKS};
 
 pub(super) const MAX_PREFIX: usize = 15;
 pub(super) const FIRST_BASE: u64 = MAX_PREFIX as u64 + 1;
@@ -25,23 +25,9 @@ pub(super) struct ChildPair {
     pub(super) second_bit: u8,
 }
 
-pub(super) const PARENT_BIT: [u8; DECK as usize] = make_parent_bit();
 pub(super) const NON_ACE_CODE: [u8; DECK as usize] = make_non_ace_code();
 pub(super) const NON_ACE_FACE: [Face; NON_ACE_COUNT] = make_non_ace_face();
 pub(super) const CHILDREN: [ChildPair; DECK as usize] = make_children();
-
-const fn make_parent_bit() -> [u8; DECK as usize] {
-    let mut table = [NONE; DECK as usize];
-    let mut card = 0;
-    while card < DECK {
-        let card_rank = card % RANKS;
-        if card_rank >= LOWEST_CHILD && card_rank < KING {
-            table[card as usize] = (card_rank - LOWEST_CHILD) * SUITS as u8 + (card / RANKS);
-        }
-        card += 1;
-    }
-    table
-}
 
 const fn make_non_ace_code() -> [u8; DECK as usize] {
     let mut table = [0; DECK as usize];

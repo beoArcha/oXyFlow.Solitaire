@@ -7,7 +7,7 @@ use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::solver::DEFAULT_FREECELL_NODES;
 use crate::solver::face::rank;
-use crate::solver::freecell::layout::tables::LOWEST_CHILD;
+use crate::solver::freecell::layout::tables::{LOWEST_CHILD, fits_tail};
 use crate::solver::search::{
     Model, Outcome, Searched, Strategy, run, run_best_first_whole, run_stored,
 };

@@ -21,8 +21,8 @@ use crate::solver::face::{Face, NONE, RANKS};
 use crate::solver::packed::{Packed, Writer};
 use crate::solver::search::Store;
 use tables::{
-    FIRST_BASE, FIRST_OF_SECOND_PAIR, MAX_PREFIX, NON_ACE_FACE, PARENT_BIT, build_prefix_masks,
-    child_of, col_head_u64, fits_tail, non_ace_code, prefix_len,
+    CHILDREN, FIRST_BASE, FIRST_OF_SECOND_PAIR, MAX_PREFIX, NON_ACE_FACE, build_prefix_masks,
+    child_of, col_head_u64, non_ace_code, prefix_len,
 };
 
 pub(super) type Word = [u64; 3];
@@ -114,14 +114,17 @@ impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PAR
     fn tail_parents(&self, tail: &[Face]) -> Option<u64> {
         let mut parents = 0_u64;
         for pair in tail.windows(2) {
-            if !fits_tail(pair[0], pair[1]) {
+            let children = *CHILDREN.get(usize::from(pair[0]))?;
+            let bit = if children.first == NONE {
                 return None;
-            }
+            } else if pair[1] == children.first {
+                children.first_bit
+            } else if pair[1] == children.second {
+                children.second_bit
+            } else {
+                return None;
+            };
             if PARENT_BITS > 0 {
-                let bit = *PARENT_BIT.get(usize::from(pair[1]))?;
-                if bit == NONE {
-                    return None;
-                }
                 parents |= u64::from(pair[0] >= FIRST_OF_SECOND_PAIR) << bit;
             }
         }
