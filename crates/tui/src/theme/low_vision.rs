@@ -146,7 +146,7 @@ pub fn remap(mut palette: Palette) -> Palette {
     palette.aura_focus = ensure_contrast(palette.aura_focus, table, TEXT_TARGET);
     palette.aura_carry = ensure_contrast(palette.aura_carry, table, TEXT_TARGET);
 
-    palette.border_focus = ensure_contrast(palette.border_focus, table, GRAPHIC_TARGET);
+    palette.border_focus = ensure_contrast(palette.border_focus, surface, GRAPHIC_TARGET);
     palette.slot = ensure_contrast(palette.slot, table, GRAPHIC_TARGET);
     palette.target = ensure_contrast(palette.target, table, GRAPHIC_TARGET);
     palette.selection = ensure_contrast(palette.selection, table, GRAPHIC_TARGET);
