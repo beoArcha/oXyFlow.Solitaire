@@ -305,7 +305,7 @@ pub fn draw_placement(
     let Some(boxed) = centred_frame_for(modal, area, ctx.settings.interface_size) else {
         return;
     };
-    draw_button(frame, boxed, side, ctx);
+    draw_button(frame, boxed, DockSide::Centre, ctx);
     if side != DockSide::Centre {
         draw_note(frame, area, ctx);
     }

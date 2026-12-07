@@ -69,7 +69,8 @@ fn a_narrow_screen_keeps_the_window_centred_with_a_note() {
     assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
     let text = h.text();
     assert!(text.contains("Docking needs 130 columns"), "{text}");
-    assert!(column_of(&mut h, "Dock: right").is_some());
+    assert!(column_of(&mut h, "Dock: center").is_some());
+    assert!(!text.contains("Dock: right"), "{text}");
 }
 
 #[test]
