@@ -318,6 +318,27 @@ impl Storage for FailingSaves {
     fn clear_history(&mut self) -> Result<(), StorageError> {
         self.0.clear_history()
     }
+
+    fn apply_counters(
+        &mut self,
+        changes: &[oxysol_core::achievements::CounterChange],
+    ) -> Result<oxysol_core::achievements::Counters, StorageError> {
+        self.0.apply_counters(changes)
+    }
+
+    fn counters(&self) -> Result<oxysol_core::achievements::Counters, StorageError> {
+        self.0.counters()
+    }
+
+    fn earned_achievements(
+        &self,
+    ) -> Result<Vec<oxysol_tui::storage::EarnedAchievement>, StorageError> {
+        self.0.earned_achievements()
+    }
+
+    fn record_achievement(&mut self, id: &str, earned_at_ms: i64) -> Result<bool, StorageError> {
+        self.0.record_achievement(id, earned_at_ms)
+    }
 }
 
 #[test]
