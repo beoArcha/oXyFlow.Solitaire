@@ -7,8 +7,10 @@ mod error;
 mod history;
 mod open;
 mod schema;
+mod settings_merge;
 mod sqlite;
 
+use std::cell::RefCell;
 use std::path::Path;
 
 use oxysol_tui::StorageError;
@@ -23,6 +25,8 @@ pub use oxysol_tui::GameRecord;
 #[derive(Debug)]
 pub struct SqliteStorage {
     conn: Connection,
+    /// The settings JSON this window last read or wrote, kept so a save changes only its own keys.
+    kept_settings: RefCell<Option<serde_json::Value>>,
 }
 
 impl SqliteStorage {
@@ -35,7 +39,10 @@ impl SqliteStorage {
     /// and reported as [`StorageError::Corrupt`]; opening again then starts an empty database.
     pub fn open_file(file: &Path) -> Result<Self, StorageError> {
         let conn = open::open_database(file)?;
-        Ok(Self { conn })
+        Ok(Self {
+            conn,
+            kept_settings: RefCell::new(None),
+        })
     }
 
     /// The schema version this build reads and writes.
