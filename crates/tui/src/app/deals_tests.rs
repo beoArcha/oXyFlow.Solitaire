@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use oxysol_core::{DrawCount, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
 
@@ -28,6 +30,11 @@ fn start_first_game(h: &mut Harness) {
 }
 
 fn tick(h: &mut Harness) {
+    h.send(Input::Tick);
+}
+
+fn advance_ms(h: &mut Harness, millis: u64) {
+    h.now += Duration::from_millis(millis);
     h.send(Input::Tick);
 }
 
@@ -71,6 +78,8 @@ fn the_search_shows_progress_and_a_cancelled_search_deals_nothing() {
     let mut h = harness_with(true, 120, 40);
     h.solver.borrow_mut().held = true;
     start_first_game(&mut h);
+    assert!(search_modal(&h).is_none());
+    h.advance(1);
     assert_eq!(search_modal(&h).map(|p| (p.tried, p.cap)), Some((0, 40)));
     assert!(h.text().contains("Seeds tried: 0 of 40"));
     h.solver.borrow_mut().release(5);
@@ -94,6 +103,7 @@ fn a_click_on_the_cancel_button_cancels_too() {
     let mut h = harness_with(true, 120, 40);
     h.solver.borrow_mut().held = true;
     start_first_game(&mut h);
+    h.advance(1);
     let (column, row) = h.find("Cancel").unwrap_or_default();
     h.click(column + 1, row);
     assert!(h.app.modal().is_none());
@@ -116,6 +126,7 @@ fn cancelling_a_search_started_over_a_running_game_keeps_that_game() {
         seed: None,
         undo_allowed: true,
     });
+    h.advance(1);
     assert!(search_modal(&h).is_some());
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::Board);
@@ -154,6 +165,7 @@ fn keeping_on_searching_tries_another_batch_and_finds_a_later_seed() {
     assert!(search_modal(&h).is_some_and(|p| p.capped));
     h.press(KeyCode::Tab);
     h.press(KeyCode::Enter);
+    h.advance(1);
     assert_eq!(h.solver.borrow().submitted.len(), 80);
     assert!(h.app.modal().is_none());
     assert_eq!(seed_of_board(&h), Some(86));
@@ -233,4 +245,112 @@ fn the_search_dialog_and_the_marker_are_translated() {
     found.solver.borrow_mut().accept_nth = Some(1);
     start_first_game(&mut found);
     assert!(found.text().contains("Układ: ✓ do wygrania"));
+}
+
+#[test]
+fn a_quick_search_never_opens_its_dialog() {
+    let mut h = harness_with(true, 120, 40);
+    h.solver.borrow_mut().accept_nth = Some(1);
+    start_first_game(&mut h);
+    assert!(search_modal(&h).is_none());
+    assert_eq!(seed_of_board(&h), Some(42));
+    assert_eq!(h.app.board().deal(), DealCheck::Known(Proof::Winnable));
+    advance_ms(&mut h, 2000);
+    assert!(search_modal(&h).is_none());
+}
+
+#[test]
+fn the_progress_dialog_opens_after_half_a_second() {
+    let mut h = harness_with(true, 120, 40);
+    h.solver.borrow_mut().held = true;
+    start_first_game(&mut h);
+    advance_ms(&mut h, 400);
+    assert!(search_modal(&h).is_none());
+    advance_ms(&mut h, 99);
+    assert!(search_modal(&h).is_none());
+    advance_ms(&mut h, 1);
+    assert!(search_modal(&h).is_some());
+}
+
+#[test]
+fn a_deal_found_just_after_the_dialog_opened_keeps_it_readable() {
+    let mut h = harness_with(true, 120, 40);
+    h.solver.borrow_mut().held = true;
+    h.solver.borrow_mut().verdicts.insert(42, Proof::Winnable);
+    start_first_game(&mut h);
+    advance_ms(&mut h, 500);
+    assert!(search_modal(&h).is_some());
+    h.solver.borrow_mut().release(1);
+    tick(&mut h);
+    assert!(search_modal(&h).is_some());
+    assert_eq!(seed_of_board(&h), None);
+    advance_ms(&mut h, 999);
+    assert!(search_modal(&h).is_some());
+    advance_ms(&mut h, 1);
+    assert!(search_modal(&h).is_none());
+    assert_eq!(seed_of_board(&h), Some(42));
+}
+
+#[test]
+fn esc_cancels_a_search_before_its_dialog_opens() {
+    let mut h = harness_with(true, 120, 40);
+    h.solver.borrow_mut().held = true;
+    start_first_game(&mut h);
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+    assert!(h.app.search.is_some());
+    assert!(h.app.modal().is_none());
+    h.press(KeyCode::Esc);
+    assert!(h.app.search.is_none());
+    assert!(h.app.modal().is_none());
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+    assert_eq!(h.solver.borrow().pending(), 0);
+    advance_ms(&mut h, 1000);
+    assert!(h.app.modal().is_none());
+    assert!(h.storage.borrow().history.is_empty());
+}
+
+#[test]
+fn a_key_or_click_between_the_start_and_the_dialog_does_not_reach_the_game() {
+    let mut h = harness_with(false, 120, 40);
+    start_first_game(&mut h);
+    let before = h
+        .app
+        .board()
+        .session()
+        .map(|session| (session.seed(), session.moves_made()));
+    h.solver.borrow_mut().held = true;
+    let settings = Settings {
+        winnable_only: true,
+        ..h.app.settings().clone()
+    };
+    h.app.apply(Effect::Apply(settings));
+    h.app.apply(Effect::Start {
+        variant: KLONDIKE,
+        seed: None,
+        undo_allowed: true,
+    });
+    assert!(h.app.modal().is_none());
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Right);
+    h.type_char('u');
+    h.click(10, 10);
+    assert!(h.app.modal().is_none());
+    assert!(!h.app.board().carrying());
+    assert_eq!(
+        h.app
+            .board()
+            .session()
+            .map(|session| (session.seed(), session.moves_made())),
+        before
+    );
+    h.press(KeyCode::Esc);
+    assert!(h.app.search.is_none());
+    assert_eq!(
+        h.app
+            .board()
+            .session()
+            .map(|session| (session.seed(), session.moves_made())),
+        before
+    );
 }

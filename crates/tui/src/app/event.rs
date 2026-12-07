@@ -109,6 +109,9 @@ impl App {
                 Effect::None
             };
         }
+        if let Some(effect) = self.search_route(action) {
+            return effect;
+        }
         if let Some(effect) = self.dock_route(&key, action) {
             return effect;
         }
@@ -220,8 +223,23 @@ impl App {
         })
     }
 
+    /// While a search runs without its progress dialog, the search owns the keys and the mouse:
+    /// Esc cancels it and every other input waits instead of reaching the game below (P8-55).
+    fn search_route(&mut self, action: Option<Action>) -> Option<Effect> {
+        if self.search.is_none() || self.modal.is_some() {
+            return None;
+        }
+        if action == Some(Action::Back) {
+            self.cancel_search();
+        }
+        Some(Effect::None)
+    }
+
     fn on_mouse(&mut self, event: &MouseEvent) -> Effect {
         if self.too_small() {
+            return Effect::None;
+        }
+        if self.search_route(None).is_some() {
             return Effect::None;
         }
         if let Some(action) = left_press(event).and_then(|cell| self.footer_action_at(cell)) {

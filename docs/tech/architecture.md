@@ -753,11 +753,16 @@ pub struct NullClipboard;                                // every copy fails wit
   the event loop's 200 ms tick advances a search. `Settings::winnable_only` (default `false`, an older value without
   the field loads as `false`) is the option `[ Winnable deals only: on|off ]` of the game selection (focus ring: list,
   undo toggle, this toggle; a click also switches it), remembered through `Effect::Apply`. *Search:* a new game whose
-  seed is `None` (`Effect::Start`, from the selection or from the board's "new game") with the option on opens
-  `Modal::Search(SearchProgress)` instead of dealing: `app/search.rs` (state) and `app/deals.rs` (flow) queue
-  `SEED_CAP` = 40 fresh seeds from `Deps::seeds`, the first `Winnable` answer deals that seed and marks it, `Esc` or
-  the Cancel button (`Effect::SearchStep(Cancel)`) drops the search and leaves the previous screen and game as they
-  were, and the dialog shows "Seeds tried: N of 40". When all 40 answers are in and none is winnable the dialog offers
+  seed is `None` (`Effect::Start`, from the selection or from the board's "new game") with the option on starts a
+  search instead of dealing: `app/search.rs` (state) and `app/deals.rs` (flow) queue
+  `SEED_CAP` = 40 fresh seeds from `Deps::seeds`. The progress dialog (`Modal::Search(SearchProgress)`,
+  "Seeds tried: N of 40") appears only when the search lasts longer than `SEARCH_DIALOG_DELAY` (500 ms) and,
+  once it appeared, stays at least `SEARCH_DIALOG_MIN_SHOW` (1 s), also when a winnable answer arrives earlier,
+  so a quick search never flashes it; both times come from the `Instant` the event loop hands to `App::handle`,
+  and `App::advance_search` checks them after every input. While the search runs without its dialog it takes the
+  keys and the mouse: `Esc` cancels it and every other input waits instead of reaching the screen below. The first
+  `Winnable` answer deals that seed and marks it, and the Cancel button (`Effect::SearchStep(Cancel)`) drops the
+  search and leaves the previous screen and game as they were. When all 40 answers are in and none is winnable the dialog offers
   "Play as unknown" (the first seed the solver could not decide; absent when every seed was proven unwinnable),
   "Keep searching" (another 40) and Cancel. In the game selection the variants that the solver rarely proves
   (`solver::slow_to_prove`: Spider with 2 and 4 suits, Pyramid Classic, decision T-29; Russian Solitaire, T-41) carry
