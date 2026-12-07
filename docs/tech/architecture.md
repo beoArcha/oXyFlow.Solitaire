@@ -248,9 +248,9 @@ Rules of the `Game` contract:
   Golf, TriPeaks and the Yukon family use a depth-first search, Klondike and FreeCell a best-first search; Golf and TriPeaks
   keep exact 64-bit keys in the visited set (the whole position relative to the root of the search, in fixed bit fields), and the other games
   keep 128-bit canonical keys (column and cell order ignored). The best-first search keeps every
-  generated position through a `Store`: FreeCell whole, Klondike packed into one `u128` relative to the root
-  (`solver/packed.rs` writes and checks the fields, `solver/klondike/layout.rs` lists them). A Klondike root that does not
-  fit the layout is searched with whole positions, and a packed position whose check fails ends the search as `Unknown`. Spider with 2 and 4 suits mostly answers
+  generated position through a `Store`: Klondike packed into `[u64; 2]` (128 bits, `solver/klondike/layout.rs`) and FreeCell packed into `[u64; 3]` (192 bits, `solver/freecell/layout.rs`) relative to the root
+  (`solver/packed.rs` defines the `Word` trait for `u64`, `[u64; 2]` and `[u64; 3]`, and writes and checks the fields). A root that does not
+  fit its layout is searched with whole positions, and a packed position whose check fails ends the search as `Unknown`. Spider with 2 and 4 suits mostly answers
   `Unknown`. `SolveBudget::default_for` is tuned to about half a second per deal in a release build.
 - Serialized names are snake_case: `{"klondike":"three"}`, `"free_cell"`, `{"pyramid":"classic"}`,
   `{"yukon":"classic"}`, `{"yukon":"russian"}`, `{"yukon":"alaska"}`, `{"yukon":"moosehide"}`, `{"yukon":"australian"}`, `{"scorpion":"classic"}`, `{"scorpion":"wasp"}`, `{"scorpion":"three_blind_mice"}`, `"golf"`, `"tri_peaks"`.
