@@ -74,6 +74,28 @@ fn a_narrow_screen_keeps_the_window_centred_with_a_note() {
 }
 
 #[test]
+fn clicking_the_first_cell_of_the_drawn_dock_label_on_a_narrow_screen_toggles_the_dock() {
+    let label = crate::widgets::overlay::dock::button_label(DockSide::Centre);
+    for (initial, expected) in [
+        (DockSide::Left, DockSide::Centre),
+        (DockSide::Right, DockSide::Left),
+    ] {
+        let mut storage = MemoryStorage::new();
+        storage.settings = Some(Settings {
+            help_dock: initial,
+            ..Settings::default()
+        });
+        let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+        start_first_game(&mut h);
+        h.type_char('?');
+        let (column, row) = h.find(&label).expect("drawn centre dock button");
+        h.click(column, row);
+        assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+        assert_eq!(h.app.settings().help_dock, expected);
+    }
+}
+
+#[test]
 fn the_chosen_side_is_remembered_in_the_settings() {
     let mut storage = MemoryStorage::new();
     storage.settings = Some(Settings {

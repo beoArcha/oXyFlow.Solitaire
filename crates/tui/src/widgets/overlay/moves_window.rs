@@ -17,12 +17,11 @@ use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
 use crate::mouse::{self, contains};
-use crate::screens::focus::{marker, step, tab_forward};
+use crate::screens::focus::{step, tab_forward};
 use crate::screens::{Effect, ViewCtx};
 use crate::theme::Token;
 use crate::widgets::footer::{self, FooterMap, Segment};
-use crate::widgets::moves::{MoveEntry, available_first, entry_style};
-use crate::widgets::text::clip;
+use crate::widgets::moves::{MoveEntry, available_first, entry_style, row_text};
 
 /// The open window: the entries as they were when it opened, available ones first, and the index
 /// that has the focus (entries, then Close).
@@ -115,21 +114,6 @@ fn with_reason(entry: &MoveEntry) -> MoveEntry {
     }
 }
 
-fn window_row_text(entry: &MoveEntry, focused: bool, width: usize, ctx: &ViewCtx<'_>) -> String {
-    let sign = if entry.active {
-        ctx.glyphs.entry_on
-    } else {
-        ctx.glyphs.entry_off
-    };
-    let head = format!("{} {sign} ", marker(ctx, focused));
-    let key_width = entry.key.chars().count();
-    let room = width.saturating_sub(head.chars().count() + key_width + 1);
-    let label = clip(&entry.label, room);
-    let used = head.chars().count() + label.chars().count() + key_width;
-    let gap = " ".repeat(width.saturating_sub(used).max(1));
-    format!("{head}{label}{gap}{}", entry.key)
-}
-
 fn key_name(action: Action) -> String {
     primary_key(action).unwrap_or_default()
 }
@@ -147,7 +131,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &MovesWindow, ctx: &ViewCtx<'_
         .zip(entry_rows(area, state, size))
     {
         let focused = index == state.focus;
-        let text = window_row_text(&with_reason(entry), focused, usize::from(row.width), ctx);
+        let text = row_text(&with_reason(entry), focused, usize::from(row.width), ctx);
         frame.render_widget(
             Paragraph::new(Line::styled(text, entry_style(entry, focused, false, ctx))),
             row,

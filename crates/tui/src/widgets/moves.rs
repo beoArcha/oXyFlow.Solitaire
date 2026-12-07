@@ -59,7 +59,7 @@ pub fn row_text(entry: &MoveEntry, focused: bool, width: usize, ctx: &ViewCtx<'_
     } else {
         ctx.glyphs.entry_off
     };
-    let head = format!("{}{sign} ", marker(ctx, focused));
+    let head = format!("{} {sign} ", marker(ctx, focused));
     let key_width = entry.key.chars().count();
     let room = width.saturating_sub(head.chars().count() + key_width + 1);
     let label = clip(&entry.label, room);
@@ -151,7 +151,7 @@ pub fn draw(
             .as_deref()
             .filter(|_| reasons && y < inner.bottom());
         if let Some(reason) = reason {
-            let indent = marker(ctx, false).chars().count() + 2;
+            let indent = marker(ctx, false).chars().count() + 3;
             let text = format!("{}{}", " ".repeat(indent), clip(reason, width - indent));
             draw_row(
                 buf,

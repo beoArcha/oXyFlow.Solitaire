@@ -246,7 +246,7 @@ fn the_focused_entry_shows_the_focus_marker() {
     put_cursor(&mut h, PileRef::Tableau(6));
     h.press(KeyCode::Tab);
     let text = h.text();
-    assert!(text.contains("►• Draw card"), "{text}");
+    assert!(text.contains("► • Draw card"), "{text}");
 }
 
 #[test]
