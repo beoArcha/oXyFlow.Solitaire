@@ -10,51 +10,51 @@ build: `cargo run --release -p xtask --features art -- curated-seeds`.
 - D = 0.6 · pct(E) + 0.4 · pct(L) − 0.3 · H, where pct is the rank percentile within the pool.
 - Levels: the pool sorted by D, cut into five equal quintiles (very easy first); in each, the three seeds
   nearest the quintile's median D.
-- Run time of this generation: 110 s.
+- Run time of this generation: 164 s.
 
 ## Klondike(One)
 
-Pool: 60 winnable seeds; scanned seeds 0 to 65.
+Pool: 60 winnable seeds; scanned seeds 0 to 74.
 
 | Level | Seed | E | L | H | D |
 | --- | --- | --- | --- | --- | --- |
-| very easy | 6 | 51 | 163 | 1 | -0.1119 |
-| very easy | 11 | 55 | 128 | 1 | -0.1153 |
-| very easy | 62 | 45 | 176 | 1 | -0.1305 |
-| easy | 4 | 73 | 143 | 1 | 0.0864 |
-| easy | 40 | 45 | 150 | 0 | 0.0881 |
-| easy | 57 | 54 | 194 | 1 | 0.1186 |
-| medium | 12 | 51 | 187 | 0 | 0.3203 |
-| medium | 13 | 52 | 183 | 0 | 0.3153 |
-| medium | 48 | 365 | 182 | 1 | 0.3034 |
-| hard | 44 | 5995 | 266 | 1 | 0.5949 |
-| hard | 56 | 59 | 190 | 0 | 0.5441 |
-| hard | 61 | 62 | 197 | 0 | 0.6000 |
-| very hard | 1 | 10383 | 207 | 0 | 0.8576 |
-| very hard | 8 | 7427 | 218 | 0 | 0.8542 |
-| very hard | 63 | 4057 | 250 | 0 | 0.8508 |
+| very easy | 11 | 54 | 128 | 1 | -0.0881 |
+| very easy | 39 | 53 | 137 | 1 | -0.1017 |
+| very easy | 67 | 48 | 153 | 1 | -0.1237 |
+| easy | 40 | 44 | 150 | 0 | 0.1085 |
+| easy | 49 | 56 | 156 | 1 | 0.1119 |
+| easy | 54 | 54 | 175 | 1 | 0.1153 |
+| medium | 7 | 251 | 172 | 1 | 0.3780 |
+| medium | 17 | 65 | 181 | 1 | 0.3627 |
+| medium | 27 | 64 | 183 | 1 | 0.3814 |
+| hard | 26 | 2754 | 231 | 1 | 0.6017 |
+| hard | 29 | 1372 | 214 | 1 | 0.5847 |
+| hard | 66 | 65 | 172 | 0 | 0.6017 |
+| very hard | 19 | 95 | 199 | 0 | 0.7966 |
+| very hard | 35 | 93331 | 176 | 0 | 0.8305 |
+| very hard | 45 | 99 | 248 | 0 | 0.8339 |
 
 ## Klondike(Three)
 
-Pool: 60 winnable seeds; scanned seeds 0 to 73.
+Pool: 60 winnable seeds; scanned seeds 0 to 85.
 
 | Level | Seed | E | L | H | D |
 | --- | --- | --- | --- | --- | --- |
-| very easy | 62 | 57 | 144 | 1 | -0.1068 |
-| very easy | 63 | 64 | 141 | 1 | -0.0864 |
-| very easy | 67 | 67 | 139 | 1 | -0.0763 |
-| easy | 22 | 126 | 124 | 0 | 0.2644 |
-| easy | 27 | 131 | 167 | 1 | 0.2627 |
-| easy | 70 | 111 | 177 | 1 | 0.2593 |
-| medium | 29 | 357 | 152 | 0 | 0.4847 |
-| medium | 48 | 2147 | 137 | 0 | 0.4881 |
-| medium | 60 | 2348 | 132 | 0 | 0.4949 |
-| hard | 10 | 5591 | 151 | 0 | 0.6475 |
-| hard | 19 | 383 | 182 | 0 | 0.6508 |
-| hard | 34 | 6152 | 149 | 0 | 0.6441 |
-| very hard | 21 | 5556 | 179 | 0 | 0.7932 |
-| very hard | 41 | 18007 | 158 | 0 | 0.8034 |
-| very hard | 68 | 23577 | 154 | 0 | 0.8000 |
+| very easy | 62 | 57 | 144 | 1 | -0.0729 |
+| very easy | 63 | 64 | 141 | 1 | -0.0458 |
+| very easy | 67 | 67 | 139 | 1 | -0.0322 |
+| easy | 2 | 90 | 182 | 1 | 0.2831 |
+| easy | 22 | 126 | 124 | 0 | 0.3119 |
+| easy | 27 | 131 | 167 | 1 | 0.3169 |
+| medium | 56 | 98 | 161 | 0 | 0.5305 |
+| medium | 58 | 828 | 145 | 0 | 0.5559 |
+| medium | 78 | 6003 | 171 | 1 | 0.5475 |
+| hard | 34 | 20021 | 136 | 0 | 0.6610 |
+| hard | 36 | 2913 | 143 | 0 | 0.6407 |
+| hard | 82 | 108 | 190 | 0 | 0.6508 |
+| very hard | 6 | 12832 | 153 | 0 | 0.7898 |
+| very hard | 14 | 1292 | 188 | 0 | 0.7932 |
+| very hard | 44 | 46829 | 144 | 0 | 0.7458 |
 
 ## Spider(One)
 
@@ -212,25 +212,25 @@ Pool: 60 winnable seeds; scanned seeds 0 to 681.
 
 ## Yukon(Classic)
 
-Pool: 60 winnable seeds; scanned seeds 0 to 95.
+Pool: 60 winnable seeds; scanned seeds 0 to 96.
 
 | Level | Seed | E | L | H | D |
 | --- | --- | --- | --- | --- | --- |
 | very easy | 0 | 49 | 91 | 1 | -0.1034 |
-| very easy | 6 | 52 | 88 | 1 | -0.1254 |
+| very easy | 6 | 52 | 88 | 1 | -0.1153 |
 | very easy | 16 | 47 | 91 | 1 | -0.1441 |
-| easy | 4 | 60 | 98 | 1 | 0.1881 |
-| easy | 19 | 59 | 95 | 1 | 0.1017 |
-| easy | 26 | 45 | 89 | 0 | 0.0898 |
-| medium | 15 | 79 | 95 | 0 | 0.4678 |
-| medium | 25 | 117 | 91 | 0 | 0.4610 |
-| medium | 83 | 109 | 91 | 0 | 0.4508 |
-| hard | 30 | 3301 | 96 | 0 | 0.6678 |
-| hard | 32 | 745 | 97 | 0 | 0.6576 |
-| hard | 51 | 70459 | 90 | 0 | 0.6610 |
-| very hard | 63 | 36289 | 99 | 0 | 0.8271 |
-| very hard | 74 | 1790 | 136 | 0 | 0.8169 |
-| very hard | 88 | 22395 | 103 | 0 | 0.8169 |
+| easy | 4 | 59 | 98 | 1 | 0.1949 |
+| easy | 19 | 58 | 95 | 1 | 0.1085 |
+| easy | 26 | 45 | 89 | 0 | 0.0949 |
+| medium | 15 | 79 | 95 | 0 | 0.4746 |
+| medium | 25 | 116 | 91 | 0 | 0.4610 |
+| medium | 83 | 108 | 91 | 0 | 0.4508 |
+| hard | 32 | 745 | 97 | 0 | 0.6746 |
+| hard | 51 | 70458 | 90 | 0 | 0.6610 |
+| hard | 89 | 4209 | 95 | 0 | 0.6576 |
+| very hard | 46 | 22910 | 98 | 0 | 0.8102 |
+| very hard | 74 | 1790 | 136 | 0 | 0.8339 |
+| very hard | 88 | 20057 | 103 | 0 | 0.8339 |
 
 ## Yukon(Russian)
 
@@ -326,21 +326,21 @@ Pool: 60 winnable seeds; scanned seeds 0 to 134.
 
 | Level | Seed | E | L | H | D |
 | --- | --- | --- | --- | --- | --- |
-| very easy | 96 | 96 | 49 | 0 | 0.0949 |
-| very easy | 102 | 215 | 48 | 0 | 0.0814 |
-| very easy | 132 | 371 | 51 | 1 | 0.0695 |
-| easy | 31 | 3171 | 50 | 0 | 0.3322 |
-| easy | 71 | 4002 | 50 | 0 | 0.3424 |
-| easy | 81 | 56239 | 49 | 0 | 0.3492 |
-| medium | 2 | 47117 | 51 | 0 | 0.5322 |
-| medium | 78 | 15821 | 51 | 0 | 0.5220 |
-| medium | 98 | 132914 | 50 | 0 | 0.5153 |
-| hard | 36 | 417683 | 48 | 0 | 0.6102 |
-| hard | 70 | 83268 | 51 | 0 | 0.6136 |
-| hard | 105 | 234306 | 50 | 0 | 0.6068 |
-| very hard | 43 | 244800 | 51 | 0 | 0.7661 |
-| very hard | 62 | 250814 | 51 | 0 | 0.7864 |
-| very hard | 66 | 249484 | 51 | 0 | 0.7763 |
+| very easy | 96 | 196 | 49 | 0 | 0.0949 |
+| very easy | 101 | 307314 | 47 | 1 | 0.1000 |
+| very easy | 102 | 387 | 48 | 0 | 0.0915 |
+| easy | 40 | 7249 | 50 | 0 | 0.3220 |
+| easy | 72 | 219898 | 48 | 0 | 0.3356 |
+| easy | 93 | 280 | 51 | 0 | 0.3390 |
+| medium | 78 | 30733 | 51 | 0 | 0.5220 |
+| medium | 83 | 82774 | 51 | 0 | 0.5424 |
+| medium | 105 | 319370 | 50 | 0 | 0.5458 |
+| hard | 3 | 561490 | 49 | 0 | 0.6339 |
+| hard | 42 | 231005 | 51 | 0 | 0.6237 |
+| hard | 70 | 258357 | 51 | 0 | 0.6441 |
+| very hard | 30 | 484763 | 51 | 0 | 0.7864 |
+| very hard | 33 | 478842 | 51 | 0 | 0.7661 |
+| very hard | 66 | 479659 | 51 | 0 | 0.7763 |
 
 ## TriPeaks
 
