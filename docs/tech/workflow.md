@@ -17,10 +17,10 @@ R-17, T-19, T-21, T-22, T-23). Gates: `architecture.md`, section "Quality gates"
 
 | Command | What it runs | CI |
 |---|---|---|
-| `cargo xtask check --quick` | fmt check, Clippy `-D warnings`, lint (including conflict markers in every tracked file), `mst check`, every default test target, plus `oxysol` and `oxysol-tui` tests with `--features oxysol/dev-bridge` | run before opening a PR |
-| `cargo xtask check --pr origin/main` | fmt, Clippy, lint, `mst check`, `architecture` and `e2e`, then unit and integration tests of the affected packages (including `--features oxysol/dev-bridge` when `oxysol` or `oxysol-tui` is affected); a documentation-only change runs `cargo xtask docs` instead | `pr.yml` |
+| `cargo xtask check --quick` | fmt check, `mst check`, Clippy `-D warnings`, `cargo check -p oxysol-tui --all-targets` without `dev`, lint (including conflict markers in every tracked file), every default test target, plus the `oxysol` tests that need `--features oxysol/dev-bridge` | run before opening a PR |
+| `cargo xtask check --pr origin/main` | fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, `architecture` and `e2e`, then unit and integration tests of the affected packages (`oxysol-tui` once, with `dev`; the `dev-bridge` tests when `oxysol` is affected); a documentation-only change runs `cargo xtask docs` instead | `pr.yml` |
 | `cargo xtask docs` | conflict-marker and decision-ID lints and a relative-link check over `docs/**/*.md`, `README.md` and `AGENTS.md` (anchors are not checked) | docs-only PRs, local |
-| `cargo xtask check` | everything: `mst check` in static gates, all default test targets, `--features oxysol/dev-bridge` build and tests (`oxysol` and `oxysol-tui`), then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
+| `cargo xtask check` | everything: fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, all default test targets, the `dev-bridge` tests, then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
 | `cargo xtask mst fmt [--check]` | formats every `.mst` sheet under `assets/audio/`; `--check` writes nothing, names each unformatted file and fails | authoring |
 | `cargo xtask mst build` | parses and checks every `.mst` sheet, writes sibling `.mid` files and regenerates `assets/audio/manifest.toml` (writes nothing on error; idempotent) | authoring |
 | `cargo xtask mst check` | checks `.mst` formatting, rules, compiled `.mid` bytes, SHA-512 hashes, `assets/audio/manifest.toml` and orphans without writing | static gate of every `check` mode |
@@ -32,6 +32,15 @@ R-17, T-19, T-21, T-22, T-23). Gates: `architecture.md`, section "Quality gates"
 | `cargo xtask-art screenshots` | regenerates the SVG screenshots and animations of the player site (see "Player site") | run by hand; commit the result |
 | `cargo xtask preflight [--card <ID>] [--base <ref>] [--ci]` | fetches `origin`; reports how far the branch is behind and ahead of `origin/main` (a warning when behind); runs the conflict-marker and decision-ID lints; with `--card`, warns about changed files that the card's `Files` line does not name; `--ci` then runs `check --pr <base>` | run before `check --quick` (see "Before you open a PR") |
 | `cargo xtask worktrees [--remove [--force]]` | lists every worktree with its state (`main`, `merged`, `open`) and the orphan folders git no longer knows; `--remove` deletes the clean merged ones and prunes; a dry run without it | run by hand (see "Worktrees") |
+
+Since P8-45 the `dev-bridge` step runs only the tests that the default build does not have: the
+`dev_bridge` module, the command-line tests of the script flags in `src/cli/dev_script_tests.rs` and
+`tests/integration/dev_bridge*.rs`, 60 in all. It no longer repeats the `oxysol-tui` tests, which the
+workspace run builds with `dev` anyway and which `check --pr` names for a single package. The step
+counts the passed tests and fails below the number in `xtask/src/check/bridge.rs`, so a filter that
+matches nothing cannot turn it into a step that passes without running anything; a new bridge test needs
+no change there. The `cargo check -p oxysol-tui
+--all-targets` step keeps proving that the package builds without `dev`.
 
 ### Before you open a PR
 
@@ -50,7 +59,9 @@ Affected packages (T-22): `crates/audio` selects `oxysol-audio`, `oxysol` and `x
 `assets/` select every package. A change that touches only `*.md`, `docs/**` (not `docs/site/**`), `LICENSE` or
 `.github/pull_request_template.md` is documentation-only: `affected` prints `docs`, and `check --pr` runs only
 `cargo xtask docs` (no cargo build, Clippy or tests). `pr.yml` keeps the required jobs `check` and `check-windows`
-for it; they finish in seconds and skip the cache restore, the ALSA install and the extra Clippy and test steps.
+for it; they finish in seconds and skip the ALSA install and the extra Clippy and test steps. The rust
+cache is restored before the scope is detected (P8-46), so the detection does not build `xtask` from
+nothing on every pull request.
 A PR that also touches any other file runs the full gate.
 
 The commands that need the application crates or the SVG renderer (`icon`, `locale-diff`, `screenshots`) are behind the
@@ -61,8 +72,8 @@ The commands that need the application crates or the SVG renderer (`icon`, `loca
 
 | File | Trigger | Runs |
 |---|---|---|
-| `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | `cargo xtask check --pr origin/<base>` on Ubuntu and Windows (`check-windows`), plus Clippy and tests of `oxysol` with `--no-default-features` on Ubuntu (the configuration of the Linux release); a newer push cancels the older run of the same PR. The rust cache is only read (`save-if: false`); a separate `deny` job runs `cargo deny check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job builds `docs/site` with mdBook and checks internal links when the PR touches `docs/site/**`; `install-scripts-lint` runs ShellCheck, PSScriptAnalyzer and `install.sh --list` on a minimal Ubuntu container, and `install-scripts` runs `--check` and `--list` on Ubuntu, macOS and Windows (non-required) |
-| `.github/workflows/main.yml` | push to `main`, manual dispatch | `check` runs `cargo xtask check` on Ubuntu and Windows, plus the no-sound Clippy and tests on Ubuntu; `check-macos` runs `cargo xtask check` on macOS and does not gate `promote` (see "macOS and jobs that never started"); `promote` (main only) needs `check`. It is the only workflow that saves the rust cache |
+| `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | `cargo xtask check --pr origin/<base>` on Ubuntu and Windows (`check-windows`), plus Clippy and the two tests that exist only without the `audio` feature, with `--no-default-features`, on Ubuntu (the configuration of the Linux release); a newer push cancels the older run of the same PR. The rust cache is only read (`save-if: false`) and is restored before the documentation-only detection; a separate `deny` job runs `cargo deny check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job builds `docs/site` with mdBook and checks internal links when the PR touches `docs/site/**`; `install-scripts-lint` runs ShellCheck, PSScriptAnalyzer and `install.sh --list` on a minimal Ubuntu container, and `install-scripts` runs `--check` and `--list` on Ubuntu, macOS and Windows (non-required) |
+| `.github/workflows/main.yml` | push to `main`, manual dispatch | `check` runs `cargo xtask check` on Ubuntu and Windows, plus the no-sound Clippy and the two tests that exist only without `audio`, on Ubuntu; `check-macos` runs `cargo xtask check` on macOS and does not gate `promote` (see "macOS and jobs that never started"); `promote` (main only) needs `check`. It is the only workflow that saves the rust cache |
 | `.github/workflows/release.yml` | manual dispatch only (R-20), input `stable` (default `false`) | `guard`, `check`, `tag`, `build`, `publish`, `site` (see "Release workflow") |
 | `.github/workflows/site.yml` | manual dispatch only | redeploys the player site to GitHub Pages with the latest published release tag, without running a release build |
 

@@ -20,6 +20,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: false
       - name: Detect a documentation-only change
         id: scope
         shell: bash
@@ -31,10 +34,6 @@ jobs:
           else
             echo "docs=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        if: steps.scope.outputs.docs != 'true'
-        with:
-          save-if: false
       - name: Install the ALSA development package for the audio feature
         if: steps.scope.outputs.docs != 'true'
         run: |
@@ -46,9 +45,10 @@ jobs:
       - name: Clippy without the audio feature, as the Linux release is built
         if: steps.scope.outputs.docs != 'true'
         run: cargo clippy --no-default-features -p oxysol --all-targets -- -D warnings
+      # The two tests that exist only without `audio` (src/audio/tests.rs); Clippy above compiles the rest.
       - name: Test without the audio feature
         if: steps.scope.outputs.docs != 'true'
-        run: cargo test --no-default-features -p oxysol
+        run: cargo test --no-default-features -p oxysol --lib -- not_built
 
   check-windows:
     runs-on: windows-latest
@@ -57,6 +57,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: false
       - name: Detect a documentation-only change
         id: scope
         shell: bash
@@ -68,10 +71,6 @@ jobs:
           else
             echo "docs=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        if: steps.scope.outputs.docs != 'true'
-        with:
-          save-if: false
       - name: Check the pull request
         run: cargo xtask check --pr origin/${{ github.base_ref }}
 
