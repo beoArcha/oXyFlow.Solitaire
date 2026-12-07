@@ -11,6 +11,8 @@ use crate::check_result::{self, StepLog};
 use crate::error::XtaskError;
 use crate::{docs, lint, mst, sync_metadata};
 
+mod bridge;
+
 const ART: &str = "xtask/art";
 
 pub enum Mode {
@@ -86,7 +88,7 @@ impl Runner<'_> {
             Mode::Full => {
                 self.static_gates()?;
                 self.run_cargo("test", &["test", "--workspace", "--features", ART])?;
-                self.dev_bridge_check(false)?;
+                self.dev_bridge_check()?;
                 self.in_process("sync-metadata", || {
                     println!("==> sync-metadata --check");
                     Ok(sync_metadata::run(true)?)
@@ -95,7 +97,7 @@ impl Runner<'_> {
             Mode::Quick => {
                 self.static_gates()?;
                 self.quick_tests()?;
-                self.dev_bridge_check(true)
+                self.dev_bridge_check()
             }
         }
     }
@@ -103,6 +105,10 @@ impl Runner<'_> {
     fn static_gates(&mut self) -> Result<(), XtaskError> {
         let root = self.root;
         self.run_cargo("fmt", &["fmt", "--all", "--", "--check"])?;
+        self.in_process("mst", || {
+            println!("==> mst check");
+            Ok(mst::check(root)?)
+        })?;
         self.run_cargo(
             "clippy",
             &[
@@ -116,13 +122,13 @@ impl Runner<'_> {
                 "warnings",
             ],
         )?;
+        self.run_cargo(
+            "tui-check",
+            &["check", "-p", affected::TUI, "--all-targets"],
+        )?;
         self.in_process("lint", || {
             println!("==> lint");
             lint::run(root)
-        })?;
-        self.in_process("mst", || {
-            println!("==> mst check");
-            Ok(mst::check(root)?)
         })
     }
 
@@ -157,20 +163,8 @@ impl Runner<'_> {
         )
     }
 
-    fn dev_bridge_check(&mut self, tests_only: bool) -> Result<(), XtaskError> {
-        let mut args = vec![
-            "test",
-            "-p",
-            ROOT,
-            "-p",
-            affected::TUI,
-            "--features",
-            "oxysol/dev-bridge",
-        ];
-        if tests_only {
-            args.push("--tests");
-        }
-        self.run_cargo("dev-bridge", &args)
+    fn dev_bridge_check(&mut self) -> Result<(), XtaskError> {
+        self.run_cargo_checked("dev-bridge", &bridge::args(), Some(bridge::TESTS))
     }
 
     fn pr_tests(&mut self, base: &str, affected: Affected) -> Result<(), XtaskError> {
@@ -179,17 +173,16 @@ impl Runner<'_> {
             Affected::All => {
                 println!("==> every package is affected by changes since {base}");
                 self.quick_tests()?;
-                self.dev_bridge_check(true)
+                self.dev_bridge_check()
             }
             Affected::Packages(packages) => {
                 println!("==> affected packages since {base}: {packages:?}");
                 self.ci_only_tests()?;
-                let check_bridge = packages.contains(ROOT) || packages.contains(affected::TUI);
-                for package in packages {
+                for package in &packages {
                     self.package_tests(package)?;
                 }
-                if check_bridge {
-                    self.dev_bridge_check(true)?;
+                if packages.contains(ROOT) {
+                    self.dev_bridge_check()?;
                 }
                 Ok(())
             }
@@ -201,19 +194,37 @@ impl Runner<'_> {
     }
 
     fn run_cargo(&mut self, step: &'static str, args: &[&str]) -> Result<(), XtaskError> {
+        self.run_cargo_checked(step, args, None)
+    }
+
+    /// Checks the exit code and, when `expected` is set, that the last lines report exactly that
+    /// many passed tests: a filter that matches nothing exits successfully.
+    fn run_cargo_checked(
+        &mut self,
+        step: &'static str,
+        args: &[&str],
+        expected: Option<usize>,
+    ) -> Result<(), XtaskError> {
         println!("==> {step}: cargo {}", args.join(" "));
         let started = Instant::now();
         let captured = check_capture::run_cargo(self.cargo, self.root, args)?;
-        self.log
-            .record(step, captured.passed, started.elapsed(), captured.tail);
-        if captured.passed {
-            Ok(())
-        } else {
-            Err(XtaskError::StepFailed {
-                step,
-                code: captured.code,
-            })
+        let ran = bridge::count_passed(&captured.tail);
+        let wrong_count = expected.filter(|expected| ran != *expected);
+        let mut tail = captured.tail;
+        if let Some(expected) = wrong_count {
+            let message = format!("{step}: {ran} tests ran, {expected} expected");
+            eprintln!("==> {message}");
+            tail.push(message);
         }
+        let passed = captured.passed && wrong_count.is_none();
+        self.log.record(step, passed, started.elapsed(), tail);
+        if passed {
+            return Ok(());
+        }
+        Err(XtaskError::StepFailed {
+            step,
+            code: captured.code.filter(|_| !captured.passed),
+        })
     }
 
     fn in_process(
@@ -230,7 +241,9 @@ impl Runner<'_> {
 }
 
 /// The root package gets only the tests CI has not run yet; `oxysol-audio` needs `device`, or a
-/// change to that crate alone would never run the `Player` tests.
+/// change to that crate alone would never run the `Player` tests. `oxysol-tui` needs `dev`, which
+/// the workspace run gets through `xtask/art` but a single package does not; it runs once here,
+/// because the bridge step no longer repeats it.
 fn package_test_args(package: &str) -> Vec<&str> {
     let mut args = vec!["test", "-p", package];
     if package == ROOT {
@@ -241,6 +254,8 @@ fn package_test_args(package: &str) -> Vec<&str> {
         args.extend(["--features", "art"]);
     } else if package == affected::AUDIO {
         args.extend(["--features", "device"]);
+    } else if package == affected::TUI {
+        args.extend(["--features", "dev"]);
     }
     args.push("--tests");
     args
@@ -286,6 +301,14 @@ mod tests {
                 "--test",
                 "integration"
             ]
+        );
+    }
+
+    #[test]
+    fn tui_is_tested_once_with_dev() {
+        assert_eq!(
+            package_test_args(affected::TUI),
+            ["test", "-p", "oxysol-tui", "--features", "dev", "--tests"]
         );
     }
 }

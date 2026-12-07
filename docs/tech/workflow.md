@@ -17,10 +17,10 @@ R-17, T-19, T-21, T-22, T-23). Gates: `architecture.md`, section "Quality gates"
 
 | Command | What it runs | CI |
 |---|---|---|
-| `cargo xtask check --quick` | fmt check, Clippy `-D warnings`, lint (including conflict markers in every tracked file), `mst check`, every default test target, plus `oxysol` and `oxysol-tui` tests with `--features oxysol/dev-bridge` | run before opening a PR |
-| `cargo xtask check --pr origin/main` | fmt, Clippy, lint, `mst check`, `architecture` and `e2e`, then unit and integration tests of the affected packages (including `--features oxysol/dev-bridge` when `oxysol` or `oxysol-tui` is affected); a documentation-only change runs `cargo xtask docs` instead | `pr.yml` |
+| `cargo xtask check --quick` | fmt check, `mst check`, Clippy `-D warnings`, `cargo check -p oxysol-tui --all-targets` without `dev`, lint (including conflict markers in every tracked file), every default test target, plus the `oxysol` tests that need `--features oxysol/dev-bridge` | run before opening a PR |
+| `cargo xtask check --pr origin/main` | fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, `architecture` and `e2e`, then unit and integration tests of the affected packages (`oxysol-tui` once, with `dev`; the `dev-bridge` tests when `oxysol` is affected); a documentation-only change runs `cargo xtask docs` instead | `pr.yml` |
 | `cargo xtask docs` | conflict-marker and decision-ID lints and a relative-link check over `docs/**/*.md`, `README.md` and `AGENTS.md` (anchors are not checked) | docs-only PRs, local |
-| `cargo xtask check` | everything: `mst check` in static gates, all default test targets, `--features oxysol/dev-bridge` build and tests (`oxysol` and `oxysol-tui`), then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
+| `cargo xtask check` | everything: fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, all default test targets, the `dev-bridge` tests, then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
 | `cargo xtask mst fmt [--check]` | formats every `.mst` sheet under `assets/audio/`; `--check` writes nothing, names each unformatted file and fails | authoring |
 | `cargo xtask mst build` | parses and checks every `.mst` sheet, writes sibling `.mid` files and regenerates `assets/audio/manifest.toml` (writes nothing on error; idempotent) | authoring |
 | `cargo xtask mst check` | checks `.mst` formatting, rules, compiled `.mid` bytes, SHA-512 hashes, `assets/audio/manifest.toml` and orphans without writing | static gate of every `check` mode |
@@ -32,6 +32,14 @@ R-17, T-19, T-21, T-22, T-23). Gates: `architecture.md`, section "Quality gates"
 | `cargo xtask-art screenshots` | regenerates the SVG screenshots and animations of the player site (see "Player site") | run by hand; commit the result |
 | `cargo xtask preflight [--card <ID>] [--base <ref>] [--ci]` | fetches `origin`; reports how far the branch is behind and ahead of `origin/main` (a warning when behind); runs the conflict-marker and decision-ID lints; with `--card`, warns about changed files that the card's `Files` line does not name; `--ci` then runs `check --pr <base>` | run before `check --quick` (see "Before you open a PR") |
 | `cargo xtask worktrees [--remove [--force]]` | lists every worktree with its state (`main`, `merged`, `open`) and the orphan folders git no longer knows; `--remove` deletes the clean merged ones and prunes; a dry run without it | run by hand (see "Worktrees") |
+
+Since P8-45 the `dev-bridge` step runs only the tests that the default build does not have: the
+`dev_bridge` module, the command-line tests of the script flags in `src/cli/dev_script_tests.rs` and
+`tests/integration/dev_bridge*.rs`, 60 in all. It no longer repeats the `oxysol-tui` tests, which the
+workspace run builds with `dev` anyway and which `check --pr` names for a single package. The step
+counts the passed tests and fails on any number but the expected one, so a filter that matches nothing
+cannot turn it into a step that passes without running anything. The `cargo check -p oxysol-tui
+--all-targets` step keeps proving that the package builds without `dev`.
 
 ### Before you open a PR
 
