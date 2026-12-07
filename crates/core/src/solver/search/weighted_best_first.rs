@@ -60,15 +60,20 @@ impl<M: Model, S: Store<M>> Tree<'_, M, S> {
     }
 }
 
-/// Searches from `root` with `used` positions already spent and `limit` as the total.
-pub(in crate::solver) fn search<M: Model>(
+/// Searches from `root` with `used` positions already spent and `limit` as the total, keeping
+/// generated positions in `store` (or whole positions when `store` is `None`).
+pub(in crate::solver) fn search<M: Model, S: Store<M>>(
     root: &M,
+    store: Option<&S>,
     used: u64,
     limit: u64,
     config: WeightedConfig,
     finish: Finisher,
 ) -> Searched {
-    search_stored(root, &Whole, used, limit, config, finish)
+    match store {
+        Some(store) => search_stored(root, store, used, limit, config, finish),
+        None => search_stored(root, &Whole, used, limit, config, finish),
+    }
 }
 
 fn search_stored<M: Model, S: Store<M>>(

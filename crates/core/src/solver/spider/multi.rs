@@ -1,9 +1,10 @@
 //! Search for 2- and 4-suit Spider. Because moves are pruned, giving up always returns
 //! `OutOfBudget` (`Unknown`), never `Exhausted`.
 
+use super::layout::Layout;
 use super::position::Position;
 use crate::solver::search::{
-    BeamConfig, Finisher, Outcome, Searched, WeightedConfig, beam_search, solution,
+    BeamConfig, Finisher, Outcome, Searched, Store, WeightedConfig, beam_search, solution,
     weighted_best_first_search,
 };
 
@@ -32,6 +33,16 @@ fn same_stratum(_: &Position) -> u32 {
 }
 
 pub(in crate::solver) fn search(start: &Position, budget: u64, finish: Finisher) -> Searched {
+    let layout = Layout::of(start);
+    search_with(start, layout.as_ref(), budget, finish)
+}
+
+pub(super) fn search_with<S: Store<Position>>(
+    start: &Position,
+    store: Option<&S>,
+    budget: u64,
+    finish: Finisher,
+) -> Searched {
     if budget == 0 {
         return Searched {
             outcome: Outcome::OutOfBudget,
@@ -50,7 +61,8 @@ pub(in crate::solver) fn search(start: &Position, budget: u64, finish: Finisher)
             nodes: 1,
         };
     }
-    let phase1 = weighted_best_first_search(start, 1, budget.min(PHASE1_CAP), PHASE1, finish);
+    let phase1 =
+        weighted_best_first_search(start, store, 1, budget.min(PHASE1_CAP), PHASE1, finish);
     if is_final(&phase1, budget) {
         return phase1;
     }
@@ -62,7 +74,7 @@ pub(in crate::solver) fn search(start: &Position, budget: u64, finish: Finisher)
     if is_final(&phase3, budget) {
         return phase3;
     }
-    weighted_best_first_search(start, phase3.nodes, budget, PHASE4, finish)
+    weighted_best_first_search(start, store, phase3.nodes, budget, PHASE4, finish)
 }
 
 fn is_final(searched: &Searched, budget: u64) -> bool {
