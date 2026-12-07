@@ -3,7 +3,7 @@
 //! Cards are `7H`, a `*` marks a face-down card, piles run bottom to top.
 
 use crate::common::{SEED, layout};
-use oxysol_core::{DrawCount, PyramidRules, SuitCount, Variant, YukonRules, deal};
+use oxysol_core::{DrawCount, FreeCellRules, PyramidRules, SuitCount, Variant, YukonRules, deal};
 
 fn assert_golden(variant: Variant, expected: &str) {
     assert_eq!(
@@ -217,7 +217,8 @@ fn spider_four_suits_deal_is_pinned() {
 
 #[test]
 fn freecell_deal_is_pinned() {
-    assert_golden(Variant::FreeCell, FREECELL);
+    assert_golden(Variant::FreeCell(FreeCellRules::Classic), FREECELL);
+    assert_golden(Variant::FreeCell(FreeCellRules::BakersGame), FREECELL);
 }
 
 #[test]

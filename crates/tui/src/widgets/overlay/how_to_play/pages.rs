@@ -1,7 +1,7 @@
 //! What each game's page is made of: the localization keys of its text and the controls it lists.
 //! The words live in `locales/*/rules.toml`; the keys come from the key table at draw time.
 
-use oxysol_core::{GameOptions, StockPasses};
+use oxysol_core::{FreeCellCells, GameOptions, StockPasses};
 
 use super::state::Rules;
 use crate::action::Action;
@@ -141,7 +141,11 @@ const SPIDER: Page = Page {
 
 const FREECELL: Page = Page {
     goal: &["rules.freecell.goal"],
-    layout: &["rules.freecell.layout_1", "rules.freecell.layout_2"],
+    layout: &[
+        "rules.freecell.layout_1",
+        "rules.freecell.layout_2",
+        "rules.freecell.layout_3",
+    ],
     moves: &[
         "rules.freecell.moves_1",
         "rules.freecell.moves_2",
@@ -318,9 +322,25 @@ pub fn resolve_key(rules: Rules, options: GameOptions, key: &'static str) -> Opt
     match rules {
         Rules::Klondike => resolve_klondike(options, key),
         Rules::Spider => resolve_spider(options, key),
+        Rules::FreeCell => resolve_freecell(options, key),
         Rules::Golf => resolve_golf(options, key),
         Rules::TriPeaks => resolve_tripeaks(options, key),
-        Rules::FreeCell | Rules::Pyramid | Rules::Yukon | Rules::Scorpion => Some(key),
+        Rules::Pyramid | Rules::Yukon | Rules::Scorpion => Some(key),
+    }
+}
+
+fn resolve_freecell(options: GameOptions, key: &'static str) -> Option<&'static str> {
+    match key {
+        "rules.freecell.layout_2" => Some(match options.freecell_cells {
+            FreeCellCells::One => "rules.freecell.layout_2_one",
+            FreeCellCells::Two => "rules.freecell.layout_2_two",
+            FreeCellCells::Three => "rules.freecell.layout_2_three",
+            FreeCellCells::Four => key,
+        }),
+        "rules.freecell.tips_2" if options.freecell_cells != FreeCellCells::Four => {
+            Some("rules.freecell.tips_2_fewer")
+        }
+        _ => Some(key),
     }
 }
 

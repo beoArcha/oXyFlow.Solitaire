@@ -123,7 +123,7 @@ const fn goal_key(variant: Variant) -> &'static str {
     match variant {
         Variant::Klondike(_) => "board.guide.goal.klondike",
         Variant::Spider(_) => "board.guide.goal.spider",
-        Variant::FreeCell | Variant::Yukon(_) => "board.guide.goal.freecell",
+        Variant::FreeCell(_) | Variant::Yukon(_) => "board.guide.goal.freecell",
         Variant::Pyramid(_) => "board.guide.goal.pyramid",
         Variant::Scorpion(_) => "rules.scorpion.goal",
         Variant::Golf => "rules.golf.goal",

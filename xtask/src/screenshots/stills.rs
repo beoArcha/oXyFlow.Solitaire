@@ -14,7 +14,7 @@ const SCREEN: (u16, u16) = (100, 34);
 
 const SPIDER_TWO_SUITS: usize = 3;
 const FREECELL: usize = 5;
-const PYRAMID_RELAXED: usize = 6;
+const PYRAMID_RELAXED: usize = 7;
 
 const THEMES: [(&str, ThemeId); 5] = [
     ("theme-dark", ThemeId::Dark),

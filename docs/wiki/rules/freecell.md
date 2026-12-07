@@ -8,13 +8,16 @@ Move all 52 cards to the four foundations.
 
 - 52 cards, all face up.
 - 8 columns: the first 4 hold 7 cards, the other 4 hold 6.
-- 4 cells.
+- 1 to 4 free cells (4 by default).
 - 4 foundations.
 
 ## Moves
 
 - **Foundations:** By suit, ascending from the ace. No moves from foundations.
-- **Tableau:** Descending, alternating colors. An empty column takes any card or run.
+- **Tableau:**
+  - **FreeCell:** Descending, alternating colors.
+  - **Baker's Game:** Descending, in the same suit.
+  - An empty column takes any card or run.
 - **Cells:** A cell holds one card.
 - **Allowed moves:**
   - Column to cell and cell to column.
@@ -33,4 +36,5 @@ FreeCell has no stock, and drawing from a stock is not supported.
 
 ## Variants
 
-FreeCell has no variants.
+- **Baker's Game:** Same deal, cells, foundations, run limit, and win as FreeCell, except columns build down in the same suit instead of alternating colors.
+- **Cells (rule option):** Both FreeCell and Baker's Game can be played with 1, 2, 3, or 4 free cells (4 by default).

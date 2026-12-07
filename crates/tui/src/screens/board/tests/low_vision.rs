@@ -38,7 +38,7 @@ fn board_renders_cleanly_at_100x30_and_130x40_with_low_vision_on() {
     let variants = [
         Variant::Klondike(DrawCount::Three),
         Variant::Spider(SuitCount::One),
-        Variant::FreeCell,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
         Variant::Pyramid(PyramidRules::Relaxed),
         Variant::Yukon(YukonRules::Classic),
         Variant::Scorpion(ScorpionRules::Classic),

@@ -101,7 +101,7 @@ mod tests {
     use std::path::Path;
 
     use oxysol_core::achievements::{CounterChange, check, ids, keys, won_key};
-    use oxysol_core::{DrawCount, GameOptions, Variant};
+    use oxysol_core::{DrawCount, FreeCellRules, GameOptions, Variant};
     use oxysol_tui::storage::EarnedAchievement;
     use oxysol_tui::{Outcome, Storage, StorageError};
     use rusqlite::{Connection, params};
@@ -222,7 +222,12 @@ mod tests {
         let file = dir.path().join("oxysol.db");
         let mut storage = open(&file);
         let id = storage
-            .start_game(Variant::FreeCell, 7, GameOptions::DEFAULT, true)
+            .start_game(
+                Variant::FreeCell(FreeCellRules::Classic),
+                7,
+                GameOptions::DEFAULT,
+                true,
+            )
             .expect("start game");
         storage
             .finish_game(id, Outcome::Won, 12_000, 52)

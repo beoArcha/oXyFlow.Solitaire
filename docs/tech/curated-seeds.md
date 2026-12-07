@@ -122,7 +122,7 @@ Pool: 60 winnable seeds; scanned seeds 0 to 75.
 | very hard | 52 | 100682 | 181 | 0 | 0.8102 |
 | very hard | 73 | 115993 | 160 | 0 | 0.7254 |
 
-## FreeCell
+## FreeCell(Classic)
 
 Pool: 60 winnable seeds; scanned seeds 0 to 60.
 
@@ -143,6 +143,28 @@ Pool: 60 winnable seeds; scanned seeds 0 to 60.
 | very hard | 7 | 4517 | 132 | 0 | 0.8814 |
 | very hard | 31 | 12065 | 138 | 0 | 0.9356 |
 | very hard | 41 | 19848 | 129 | 0 | 0.9186 |
+
+## FreeCell(BakersGame)
+
+Pool: 60 winnable seeds; scanned seeds 0 to 85.
+
+| Level | Seed | E | L | H | D |
+| --- | --- | --- | --- | --- | --- |
+| very easy | 11 | 235 | 80 | 0 | 0.0881 |
+| very easy | 55 | 252 | 83 | 0 | 0.1288 |
+| very easy | 60 | 268 | 81 | 0 | 0.1220 |
+| easy | 5 | 891 | 84 | 0 | 0.3424 |
+| easy | 16 | 501 | 97 | 0 | 0.3661 |
+| easy | 23 | 337 | 99 | 0 | 0.3627 |
+| medium | 15 | 1986 | 90 | 0 | 0.5220 |
+| medium | 20 | 5038 | 81 | 0 | 0.5085 |
+| medium | 77 | 1265 | 92 | 0 | 0.5085 |
+| hard | 14 | 1497 | 111 | 0 | 0.6814 |
+| hard | 48 | 1537 | 107 | 0 | 0.6542 |
+| hard | 51 | 5507 | 91 | 0 | 0.6475 |
+| very hard | 3 | 5845 | 113 | 0 | 0.8610 |
+| very hard | 25 | 11625 | 104 | 0 | 0.8712 |
+| very hard | 49 | 9826 | 108 | 0 | 0.8780 |
 
 ## Pyramid(Relaxed)
 

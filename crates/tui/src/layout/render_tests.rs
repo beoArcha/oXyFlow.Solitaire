@@ -95,7 +95,12 @@ fn the_header_shows_the_seed_and_the_time() {
 
 #[test]
 fn the_controls_strip_replaces_the_footer_under_the_board() {
-    let mut h = started(Variant::FreeCell, TRUE_COLOR, 100, 30);
+    let mut h = started(
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        TRUE_COLOR,
+        100,
+        30,
+    );
     let lines = h.lines();
     assert!(lines[28].starts_with("Now: "), "{}", lines[28]);
     assert!(lines[29].starts_with("Do: "), "{}", lines[29]);
@@ -168,7 +173,9 @@ fn drawn_card(mode: GlyphMode, mark: Mark) -> Vec<String> {
     let fixture = Fixture::new(mode);
     let area = Rect::new(0, 0, 7, 5);
     let mut buf = Buffer::empty(area);
-    let face = Face::Up(deal(Variant::FreeCell, 1).piles()[8].cards[0].card);
+    let face = Face::Up(
+        deal(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1).piles()[8].cards[0].card,
+    );
     card::draw(&mut buf, area, face, mark, None, &fixture.ctx());
     card_rows(&buf, area)
 }
@@ -211,7 +218,7 @@ fn focus_selection_target_and_hint_change_the_card_without_color() {
 fn a_selected_run_marks_every_card_from_the_picked_one() {
     let fixture = Fixture::new(GlyphMode::Unicode);
     let ctx = fixture.ctx();
-    let variant = Variant::FreeCell;
+    let variant = Variant::FreeCell(oxysol_core::FreeCellRules::Classic);
     let piles = deal(variant, 3).piles();
     let body = chrome(Rect::new(0, 0, 100, 30)).body;
     let geometry = compute(variant, &piles, body);
@@ -247,7 +254,7 @@ fn a_selected_run_marks_every_card_from_the_picked_one() {
 fn an_empty_slot_can_be_focused_and_a_target_pile_is_marked() {
     let fixture = Fixture::new(GlyphMode::Ascii);
     let ctx = fixture.ctx();
-    let variant = Variant::FreeCell;
+    let variant = Variant::FreeCell(oxysol_core::FreeCellRules::Classic);
     let piles = deal(variant, 3).piles();
     let geometry = compute(variant, &piles, chrome(Rect::new(0, 0, 100, 30)).body);
     let cell = PileRef::Cell(0);

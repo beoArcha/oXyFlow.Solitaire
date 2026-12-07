@@ -21,7 +21,7 @@ use crate::widgets::pile::{Marks, draw as draw_pile};
 pub(super) const ALL_MODES: [GlyphMode; 3] =
     [GlyphMode::Font, GlyphMode::Unicode, GlyphMode::Ascii];
 pub(super) const THREE_GAMES: [Variant; 3] = [
-    Variant::FreeCell,
+    Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
     Variant::Yukon(YukonRules::Classic),
     Variant::Pyramid(PyramidRules::Relaxed),
 ];

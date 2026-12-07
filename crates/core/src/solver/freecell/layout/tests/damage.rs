@@ -46,7 +46,7 @@ fn a_foundation_higher_than_its_suit_is_refused_though_every_card_has_a_place() 
         .map(|(i, suit)| pile(PileRef::Foundation(i), "", &run_of(suit, 1)))
         .collect();
     let layout = ClassicLayout::of(&dealt(1)).unwrap();
-    let won = Position::from_piles(&won).unwrap();
+    let won = Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four, &won).unwrap();
     assert_comes_back(&layout, &won);
     for suit in 0..SUITS {
         let mut too_high = won.clone();

@@ -1,7 +1,7 @@
 //! Compile-time lookup tables and prefix helpers for the FreeCell packed layout.
 
-use super::super::position::{COLUMN_CAPACITY, COLUMNS, DECK, Position, SUITS};
-use crate::solver::face::{Face, NONE, RANKS};
+use super::super::position::{COLUMN_CAPACITY, COLUMNS, DECK, Position, SUITS, fits_same_suit};
+use crate::solver::face::{Face, NONE, RANKS, rank};
 
 pub(super) const MAX_PREFIX: usize = 15;
 pub(super) const FIRST_BASE: u64 = MAX_PREFIX as u64 + 1;
@@ -95,6 +95,24 @@ pub(super) fn fits_tail(upper: Face, lower: Face) -> bool {
 }
 
 #[inline]
+pub(super) fn fits_tail_for(same_suit: bool, upper: Face, lower: Face) -> bool {
+    if same_suit {
+        upper < DECK && lower < DECK && rank(lower) >= LOWEST_CHILD && fits_same_suit(upper, lower)
+    } else {
+        fits_tail(upper, lower)
+    }
+}
+
+#[inline]
+pub(super) fn child_of_same_suit(parent: Face, unplaced: u64) -> Option<Face> {
+    if parent >= DECK || rank(parent) <= LOWEST_CHILD {
+        return None;
+    }
+    let child = parent - 1;
+    ((unplaced >> child) & 1 != 0).then_some(child)
+}
+
+#[inline]
 pub(super) fn non_ace_code(card: Face) -> Option<u64> {
     let code = *NON_ACE_CODE.get(usize::from(card))?;
     (code != 0).then_some(u64::from(code))
@@ -130,6 +148,7 @@ pub(super) fn prefix_len(
     root: &[Face; COLUMN_CAPACITY],
     root_len: usize,
     root_head: u64,
+    same_suit: bool,
 ) -> usize {
     let limit = len.min(root_len);
     let diff = col_head_u64(col) ^ root_head;
@@ -141,7 +160,7 @@ pub(super) fn prefix_len(
             .zip(&root[HEAD_BYTES..limit])
             .take_while(|(a, b)| a == b)
             .count();
-        while prefix > MAX_PREFIX && fits_tail(col[prefix - 2], col[prefix - 1]) {
+        while prefix > MAX_PREFIX && fits_tail_for(same_suit, col[prefix - 2], col[prefix - 1]) {
             prefix -= 1;
         }
     }

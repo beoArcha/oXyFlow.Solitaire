@@ -181,6 +181,7 @@ fn value_text_with(
         Field::KlondikePasses
         | Field::KlondikeEmptyColumn
         | Field::SpiderDeal
+        | Field::FreeCellCells
         | Field::GolfWrap
         | Field::GolfKingStops
         | Field::TriPeaksWrap => game_option_rows::value(field, settings.game_options),

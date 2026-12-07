@@ -150,6 +150,7 @@ pub fn changed_for_facts(
         Field::KlondikePasses
         | Field::KlondikeEmptyColumn
         | Field::SpiderDeal
+        | Field::FreeCellCells
         | Field::GolfWrap
         | Field::GolfKingStops
         | Field::TriPeaksWrap => {

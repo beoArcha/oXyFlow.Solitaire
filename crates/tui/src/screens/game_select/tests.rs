@@ -123,7 +123,13 @@ fn a_game_dealt_from_a_typed_seed_uses_the_chosen_mode() {
 
 #[test]
 fn replaying_a_game_from_the_statistics_uses_the_mode_of_that_game() {
-    let mut row = HistoryRow::finished(1, Variant::FreeCell, 99, Outcome::Won, 60_000);
+    let mut row = HistoryRow::finished(
+        1,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        99,
+        Outcome::Won,
+        60_000,
+    );
     row.undo_allowed = false;
     let storage = MemoryStorage {
         history: vec![row],
@@ -140,4 +146,14 @@ fn replaying_a_game_from_the_statistics_uses_the_mode_of_that_game() {
     assert!(!h.app.board().undo_allowed());
     assert_eq!(h.storage.borrow().history.len(), 2);
     assert!(!h.storage.borrow().history[1].undo_allowed);
+}
+
+#[test]
+fn bakers_game_renders_under_the_freecell_family_in_the_menu() {
+    let mut h = select();
+    h.focus_game_variant(Variant::FreeCell(oxysol_core::FreeCellRules::BakersGame));
+    let text = h.text();
+    assert!(text.contains("FreeCell"), "{text}");
+    assert!(text.contains("Baker's Game"), "{text}");
+    assert!(text.contains("Hard:"), "{text}");
 }

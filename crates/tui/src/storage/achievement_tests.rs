@@ -1,5 +1,5 @@
 use oxysol_core::achievements::{CounterChange, ids, keys};
-use oxysol_core::{GameOptions, Variant};
+use oxysol_core::{FreeCellRules, GameOptions, Variant};
 
 use super::memory::MemoryStorage;
 use super::{EarnedAchievement, Outcome, Storage};
@@ -7,7 +7,12 @@ use super::{EarnedAchievement, Outcome, Storage};
 #[test]
 fn memory_storage_applies_counters_and_keeps_them_across_clear_history() {
     let mut storage = MemoryStorage::new();
-    let Ok(id) = storage.start_game(Variant::FreeCell, 1, GameOptions::DEFAULT, true) else {
+    let Ok(id) = storage.start_game(
+        Variant::FreeCell(FreeCellRules::Classic),
+        1,
+        GameOptions::DEFAULT,
+        true,
+    ) else {
         panic!("start_game failed");
     };
     assert!(storage.finish_game(id, Outcome::Won, 5_000, 30).is_ok());

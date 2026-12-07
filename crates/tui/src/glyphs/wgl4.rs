@@ -250,7 +250,9 @@ mod tests {
         let settings = Settings::default();
         let ctx = test_ctx(&glyphs, &theme, &settings);
         let area = Rect::new(0, 0, 7, 5);
-        let sample_card = deal(Variant::FreeCell, 1).piles()[8].cards[0].card;
+        let sample_card =
+            deal(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1).piles()[8].cards[0]
+                .card;
         let mark_cases = [
             Mark::default(),
             Mark {

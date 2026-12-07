@@ -198,7 +198,7 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
     let games = [
         Variant::Klondike(DrawCount::Three),
         Variant::Spider(SuitCount::Two),
-        Variant::FreeCell,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
         Variant::Pyramid(PyramidRules::Relaxed),
         Variant::TriPeaks,
     ];

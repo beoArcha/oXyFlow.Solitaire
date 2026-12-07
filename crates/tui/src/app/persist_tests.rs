@@ -84,7 +84,7 @@ fn dealing_another_game_over_a_save_abandons_it() {
     h.type_char('s');
     h.advance(12);
     h.app.apply(Effect::Start {
-        variant: Variant::FreeCell,
+        variant: Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
         seed: Some(3),
         undo_allowed: true,
     });
@@ -111,7 +111,7 @@ fn an_abandoned_game_records_its_moves_with_undo_taking_a_move_back() {
     h.type_char('s');
     h.type_char('u');
     h.app.apply(Effect::Start {
-        variant: Variant::FreeCell,
+        variant: Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
         seed: Some(3),
         undo_allowed: true,
     });
@@ -126,7 +126,7 @@ fn an_abandoned_game_records_its_moves_with_undo_taking_a_move_back() {
 fn a_game_without_moves_is_abandoned_with_a_move_count_of_zero() {
     let mut h = started();
     h.app.apply(Effect::Start {
-        variant: Variant::FreeCell,
+        variant: Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
         seed: Some(3),
         undo_allowed: true,
     });
@@ -201,7 +201,8 @@ fn a_failing_deal_record_alerts_once_and_nothing_else_is_written() {
 
 #[test]
 fn an_unrestorable_save_is_removed_and_closed_in_the_history() {
-    let mut record = Session::new(Variant::FreeCell, 99).record();
+    let mut record =
+        Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 99).record();
     record.moves.push(Move::Stock);
     record.cursor = 1;
     let storage = MemoryStorage {
@@ -211,7 +212,11 @@ fn an_unrestorable_save_is_removed_and_closed_in_the_history() {
             elapsed_ms: 8_000,
             undo_allowed: true,
         }),
-        history: vec![HistoryRow::open(1, Variant::FreeCell, 99)],
+        history: vec![HistoryRow::open(
+            1,
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            99,
+        )],
         ..MemoryStorage::new()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);

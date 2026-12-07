@@ -1,6 +1,8 @@
 //! Shared helpers for the FreeCell tests. Cards are written as `"AS"`, `"10H"`, `"KD"`.
 
+mod bakers_game;
 mod capacity;
+mod cells;
 mod deal;
 mod finish;
 mod hints;
@@ -10,7 +12,7 @@ mod stock;
 
 use super::FreeCell;
 use crate::card::{Card, Suit};
-use crate::game::Game;
+use crate::game::{FreeCellCells, FreeCellRules, Game, GameOptions, Variant};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::test_support::cards;
@@ -27,7 +29,11 @@ fn code(card: &Card) -> String {
 }
 
 fn table() -> FreeCell {
-    FreeCell::empty()
+    FreeCell::empty(FreeCellRules::Classic, FreeCellCells::Four)
+}
+
+fn table_with(rules: FreeCellRules, cells: FreeCellCells) -> FreeCell {
+    FreeCell::empty(rules, cells)
 }
 
 fn transfer(from: PileRef, to: PileRef, count: u8) -> Move {

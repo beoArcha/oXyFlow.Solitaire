@@ -1,20 +1,41 @@
 //! Validation and execution of FreeCell transfers, including the supermove capacity.
 
-use super::{CELLS, COLUMNS, FOUNDATIONS, FreeCell, index_ref};
+use super::{COLUMNS, FOUNDATIONS, FreeCell};
 use crate::card::Card;
+use crate::game::FreeCellRules;
 use crate::games::{check_pile_transfer, split_transfer};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::rules;
 
-/// The longest descending, alternating-color run at the top of a column, as a suffix of it.
-fn movable_run(column: &[Card]) -> &[Card] {
+/// Largest run that can move at once: `(free_cells + 1) × 2^(empty_columns)`, excluding an empty
+/// target column from `empty_columns`.
+pub(crate) fn freecell_run_capacity(
+    free_cells: usize,
+    empty_columns: usize,
+    target_is_empty: bool,
+) -> usize {
+    let usable_empties = empty_columns.saturating_sub(usize::from(target_is_empty));
+    let doubling = u32::try_from(usable_empties)
+        .ok()
+        .and_then(|shift| 1usize.checked_shl(shift))
+        .unwrap_or(usize::MAX);
+    (free_cells + 1).saturating_mul(doubling)
+}
+
+pub(super) fn fits(rules: FreeCellRules, upper: Card, lower: Card) -> bool {
+    match rules {
+        FreeCellRules::Classic => rules::fits_alternating(upper, lower),
+        FreeCellRules::BakersGame => rules::fits_same_suit(upper, lower),
+    }
+}
+
+/// The longest descending run under `rules` at the top of a column, as a suffix of it.
+fn movable_run(rules: FreeCellRules, column: &[Card]) -> &[Card] {
     let joined = column
         .windows(2)
         .rev()
-        .take_while(
-            |pair| matches!(pair, [upper, lower] if rules::fits_alternating(*upper, *lower)),
-        )
+        .take_while(|pair| matches!(pair, [upper, lower] if fits(rules, *upper, *lower)))
         .count();
     let start = column.len().saturating_sub(joined + 1);
     column.get(start..).unwrap_or_default()
@@ -34,10 +55,10 @@ impl FreeCell {
         }
     }
 
-    fn exists(pile: PileRef) -> bool {
+    fn exists(&self, pile: PileRef) -> bool {
         match pile {
             PileRef::Foundation(i) => usize::from(i) < FOUNDATIONS,
-            PileRef::Cell(i) => usize::from(i) < CELLS,
+            PileRef::Cell(i) => usize::from(i) < self.cell_count,
             PileRef::Tableau(i) => usize::from(i) < COLUMNS,
             PileRef::Stock | PileRef::Waste | PileRef::Pyramid { .. } => false,
         }
@@ -49,14 +70,15 @@ impl FreeCell {
         match pile {
             PileRef::Cell(i) => self
                 .cells
-                .get(usize::from(i))
+                .get(..self.cell_count)
+                .and_then(|cells| cells.get(usize::from(i)))
                 .map(Vec::as_slice)
                 .ok_or(MoveError::NoSuchPile(pile)),
             PileRef::Tableau(i) => self
                 .columns
                 .get(usize::from(i))
                 .map(Vec::as_slice)
-                .map(movable_run)
+                .map(|column| movable_run(self.rules, column))
                 .ok_or(MoveError::NoSuchPile(pile)),
             PileRef::Foundation(_) => Err(MoveError::Unsupported),
             PileRef::Stock | PileRef::Waste | PileRef::Pyramid { .. } => {
@@ -65,21 +87,22 @@ impl FreeCell {
         }
     }
 
-    /// The largest number of cards that can move onto `to` at once: `(free cells + 1) × 2^(empty
-    /// columns)`, where an empty `to` does not count as one of the empty columns.
+    /// The largest number of cards that can move onto `to` at once.
     pub(super) fn move_capacity(&self, to: PileRef) -> usize {
-        let free_cells = self.cells.iter().filter(|cell| cell.is_empty()).count();
+        let free_cells = self.cells[..self.cell_count]
+            .iter()
+            .filter(|cell| cell.is_empty())
+            .count();
         let empty_columns = self
             .columns
             .iter()
-            .enumerate()
-            .filter(|(i, column)| column.is_empty() && PileRef::Tableau(index_ref(*i)) != to)
+            .filter(|column| column.is_empty())
             .count();
-        let doubling = u32::try_from(empty_columns)
-            .ok()
-            .and_then(|shift| 1usize.checked_shl(shift))
-            .unwrap_or(usize::MAX);
-        (free_cells + 1).saturating_mul(doubling)
+        let target_is_empty = matches!(
+            to,
+            PileRef::Tableau(i) if self.columns.get(usize::from(i)).is_some_and(Vec::is_empty)
+        );
+        freecell_run_capacity(free_cells, empty_columns, target_is_empty)
     }
 
     /// Why `count` cards of `from` cannot go onto `to`, or `Ok` when the move is legal.
@@ -94,7 +117,13 @@ impl FreeCell {
         to: PileRef,
         count: u8,
     ) -> Result<(), MoveError> {
-        let run = check_pile_transfer(from, to, count, Self::exists, |pile| self.movable(pile))?;
+        let run = check_pile_transfer(
+            from,
+            to,
+            count,
+            |pile| self.exists(pile),
+            |pile| self.movable(pile),
+        )?;
         self.accepts(from, to, run)?;
         if run.len() > self.move_capacity(to) {
             return Err(MoveError::NotEnoughSpace);
@@ -136,7 +165,8 @@ impl FreeCell {
         }
         let empty = self
             .cells
-            .get(usize::from(index))
+            .get(..self.cell_count)
+            .and_then(|cells| cells.get(usize::from(index)))
             .is_some_and(Vec::is_empty);
         (!matches!(from, PileRef::Cell(_)) && empty)
             .then_some(())
@@ -148,7 +178,7 @@ impl FreeCell {
             .columns
             .get(usize::from(index))
             .is_some_and(|column| match column.last() {
-                Some(&top) => rules::fits_alternating(top, first),
+                Some(&top) => fits(self.rules, top, first),
                 None => true,
             });
         fits.then_some(()).ok_or(MoveError::TargetRejects)
@@ -157,7 +187,10 @@ impl FreeCell {
     fn open_mut(&mut self, pile: PileRef) -> Option<&mut Vec<Card>> {
         match pile {
             PileRef::Foundation(i) => self.foundations.get_mut(usize::from(i)),
-            PileRef::Cell(i) => self.cells.get_mut(usize::from(i)),
+            PileRef::Cell(i) => self
+                .cells
+                .get_mut(..self.cell_count)
+                .and_then(|cells| cells.get_mut(usize::from(i))),
             PileRef::Tableau(i) => self.columns.get_mut(usize::from(i)),
             PileRef::Stock | PileRef::Waste | PileRef::Pyramid { .. } => None,
         }

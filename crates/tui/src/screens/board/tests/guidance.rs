@@ -224,7 +224,7 @@ fn the_do_row_shows_restart_at_100_and_130_columns_in_every_offered_locale() {
 
 #[test]
 fn the_action_line_follows_the_stock_of_each_game() {
-    let mut h = start(Variant::FreeCell, 5);
+    let mut h = start(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 5);
     assert!(!row(&mut h, "Do:").contains("stock"));
     let mut h = start(Variant::Spider(SuitCount::One), 5);
     put_cursor(&mut h, PileRef::Tableau(0));
@@ -344,7 +344,11 @@ fn the_guide_lists_the_goal_the_keys_and_the_mouse_of_the_game() {
     ] {
         assert!(panel.contains(needle), "{needle}\n{panel}");
     }
-    let mut free = sized(Variant::FreeCell, 140, 40);
+    let mut free = sized(
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        140,
+        40,
+    );
     assert!(!panel_rows(&mut free).join("\n").contains("stock"));
     let mut pyramid = sized(Variant::Pyramid(PyramidRules::Classic), 140, 40);
     let text = panel_rows(&mut pyramid).join("\n");

@@ -13,12 +13,13 @@ mod tests;
 
 pub(in crate::solver) use position::Position;
 
+use crate::game::FreeCellRules;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, NONE, is_red, rank};
 use crate::solver::search::{Finisher, Model, Searched, run_stored_settled};
-use layout::ClassicLayout;
-use position::{CELLS, COLUMNS, SUITS};
+use layout::Layout;
+use position::{COLUMNS, SUITS};
 use steps::Step;
 
 fn tableau(column: usize) -> PileRef {
@@ -38,15 +39,19 @@ fn transfer(from: PileRef, to: PileRef, count: usize) -> Move {
 }
 
 impl Position {
-    /// A card may go to its foundation for good when nothing of the other color can still need it
-    /// as a base.
+    /// A card may go to its foundation for good when nothing can still need it as a base.
     fn is_safe(&self, card: Face) -> bool {
-        let needed = rank(card);
-        let red = is_red(card);
-        needed <= 1
-            || (0..SUITS)
-                .filter(|&s| (s == 1 || s == 2) != red)
-                .all(|s| self.found[s] >= needed)
+        match self.rules {
+            FreeCellRules::Classic => {
+                let needed = rank(card);
+                let red = is_red(card);
+                needed <= 1
+                    || (0..SUITS)
+                        .filter(|&s| (s == 1 || s == 2) != red)
+                        .all(|s| self.found[s] >= needed)
+            }
+            FreeCellRules::BakersGame => true,
+        }
     }
 
     fn foundation_move(&self, from: PileRef, card: Face) -> Move {
@@ -65,7 +70,7 @@ impl Position {
                 return true;
             }
         }
-        for index in 0..CELLS {
+        for index in 0..self.cell_count {
             let card = self.cells[index];
             if card != NONE && self.foundation_accepts(card) && self.is_safe(card) {
                 moves.push(self.foundation_move(cell(index), card));
@@ -162,6 +167,38 @@ impl Model for Position {
     }
 
     fn search_best_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
-        run_stored_settled(self, prefix, ClassicLayout::of, budget, finish)
+        match (self.rules, self.cell_count) {
+            (FreeCellRules::Classic, 1) => {
+                run_stored_settled(self, prefix, Layout::<1, 44>::of, budget, finish)
+            }
+            (FreeCellRules::Classic, 2) => {
+                run_stored_settled(self, prefix, Layout::<2, 44>::of, budget, finish)
+            }
+            (FreeCellRules::Classic, 3) => {
+                run_stored_settled(self, prefix, Layout::<3, 44>::of, budget, finish)
+            }
+            (FreeCellRules::Classic, 4) => {
+                run_stored_settled(self, prefix, Layout::<4, 44>::of, budget, finish)
+            }
+            (FreeCellRules::BakersGame, 1) => {
+                run_stored_settled(self, prefix, Layout::<1, 0>::of, budget, finish)
+            }
+            (FreeCellRules::BakersGame, 2) => {
+                run_stored_settled(self, prefix, Layout::<2, 0>::of, budget, finish)
+            }
+            (FreeCellRules::BakersGame, 3) => {
+                run_stored_settled(self, prefix, Layout::<3, 0>::of, budget, finish)
+            }
+            (FreeCellRules::BakersGame, 4) => {
+                run_stored_settled(self, prefix, Layout::<4, 0>::of, budget, finish)
+            }
+            _ => run_stored_settled(
+                self,
+                prefix,
+                |_| Option::<Layout<4, 44>>::None,
+                budget,
+                finish,
+            ),
+        }
     }
 }
