@@ -125,7 +125,9 @@ fn harness_one_move_from_win(undo_allowed: bool, restarts_before: u32) -> Harnes
         Err(error) => unreachable!("memory storage does not fail: {error}"),
     };
     for _ in 0..restarts_before {
-        let _ = storage.record_restart(id);
+        if let Err(error) = storage.record_restart(id) {
+            unreachable!("memory storage does not fail: {error}");
+        }
     }
     let mut session = Session::new(KLONDIKE, KLONDIKE_SEED);
     for mv in prefix {
