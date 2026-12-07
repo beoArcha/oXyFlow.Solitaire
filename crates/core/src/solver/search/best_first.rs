@@ -42,13 +42,24 @@ struct Node<K, S> {
 const CHUNK: usize = 4096;
 
 /// A list that only grows, in chunks: a `Vec` holds the old and the new copy while it grows.
-struct Chunks<T> {
+pub(super) struct Chunks<T> {
     chunks: Vec<Vec<T>>,
     len: usize,
 }
 
 impl<T> Chunks<T> {
-    fn push(&mut self, value: T) {
+    pub(super) fn new() -> Self {
+        Self {
+            chunks: Vec::new(),
+            len: 0,
+        }
+    }
+
+    pub(super) fn len(&self) -> usize {
+        self.len
+    }
+
+    pub(super) fn push(&mut self, value: T) {
         if self.len.is_multiple_of(CHUNK) {
             self.chunks.push(Vec::with_capacity(CHUNK));
         }
@@ -58,7 +69,7 @@ impl<T> Chunks<T> {
         }
     }
 
-    fn get(&self, at: usize) -> Option<&T> {
+    pub(super) fn get(&self, at: usize) -> Option<&T> {
         self.chunks.get(at / CHUNK)?.get(at % CHUNK)
     }
 }
