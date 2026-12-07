@@ -114,7 +114,6 @@ fn remap_red_green(id: ThemeId, palette: Palette) -> Palette {
     if id == ThemeId::Light {
         return Palette {
             accent: swatch(0, 102, 166, Color::Blue),
-            border_focus: swatch(250, 240, 100, Color::Yellow),
             focus_fg: swatch(255, 255, 255, Color::White),
             focus_bg: swatch(0, 96, 152, Color::Blue),
             error: swatch(176, 56, 0, Color::Red),
@@ -154,7 +153,6 @@ fn remap_tritanopia(id: ThemeId, palette: Palette) -> Palette {
     if id == ThemeId::Light {
         return Palette {
             accent: swatch(0, 110, 104, Color::Cyan),
-            border_focus: swatch(255, 178, 170, Color::LightRed),
             focus_fg: swatch(255, 255, 255, Color::White),
             focus_bg: swatch(0, 110, 104, Color::Cyan),
             error: swatch(184, 24, 48, Color::Red),
