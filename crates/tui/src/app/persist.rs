@@ -4,6 +4,7 @@
 use std::time::Duration;
 
 use super::{App, Modal, Screen};
+use crate::events::AppEvent;
 use crate::storage::{AssistCounters, GameCounters, GameId, Outcome, SavedGame, StorageError};
 
 const WRITE_FAILED_ALERT: &str = "common.error.storage";
@@ -26,6 +27,12 @@ impl App {
             return;
         }
         if self.board.is_won() {
+            if let Some(session) = self.board.session() {
+                self.emit(AppEvent::GameWon {
+                    variant: session.variant(),
+                    restarted: self.game_restarted,
+                });
+            }
             self.finish_won();
         } else {
             self.save_board();
@@ -93,17 +100,20 @@ impl App {
     }
 
     /// Restarts the running game. In a game without undo the restart is counted and written at
-    /// once to its history row, so a quit or a crash cannot lose it.
-    pub(super) fn restart_game(&mut self) {
+    /// once to its history row, so a quit or a crash cannot lose it. Returns whether a session
+    /// was restarted.
+    pub(super) fn restart_game(&mut self) -> bool {
         self.drop_winnable();
-        if !self.board.restart(self.now) {
-            return;
+        if self.board.session().is_none() {
+            return false;
         }
-        let Some(id) = self.board.game_id() else {
-            return;
-        };
-        let result = self.storage.record_restart(id);
-        self.note_write(result, "the restart could not be recorded");
+        if self.board.restart(self.now)
+            && let Some(id) = self.board.game_id()
+        {
+            let result = self.storage.record_restart(id);
+            self.note_write(result, "the restart could not be recorded");
+        }
+        true
     }
 
     /// The counters of a resumed game, from its history row; zero when they cannot be read.

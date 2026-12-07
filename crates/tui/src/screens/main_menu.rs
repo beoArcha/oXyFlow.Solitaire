@@ -498,21 +498,53 @@ impl MainMenu {
         } else {
             self.banner.clear();
         }
+        let segments = footer::key_segments(&FOOTER);
+        let (keys_area, align, right_line) = match ctx.notice {
+            Some(notice) => {
+                let keys_width: usize = segments.iter().map(|s| s.text.chars().count()).sum();
+                let (shown, left_w) = notice.fit_right(
+                    usize::from(footer_area.width),
+                    keys_width,
+                    ctx.glyphs.unicode,
+                );
+                let (area, align) = match left_w {
+                    Some(w) => (
+                        Rect {
+                            width: u16::try_from(w).unwrap_or(0),
+                            ..footer_area
+                        },
+                        Alignment::Left,
+                    ),
+                    None => (footer_area, Alignment::Center),
+                };
+                (
+                    area,
+                    align,
+                    Line::styled(shown, ctx.theme.style(Token::Success, Token::Background)),
+                )
+            }
+            None => {
+                let version = tf("menu.version", &[("version", self.version)]);
+                (
+                    footer_area,
+                    Alignment::Center,
+                    Line::styled(
+                        version,
+                        ctx.theme.style(Token::TextMuted, Token::Background),
+                    ),
+                )
+            }
+        };
         self.footer = footer::draw(
             frame,
-            footer_area,
-            &footer::key_segments(&FOOTER),
-            Alignment::Center,
+            keys_area,
+            &segments,
+            align,
             footer::key_style(ctx),
             ctx,
         );
-        let version = tf("menu.version", &[("version", self.version)]);
         frame.render_widget(
-            Paragraph::new(Line::styled(
-                version,
-                ctx.theme.style(Token::TextMuted, Token::Background),
-            ))
-            .alignment(Alignment::Right),
+            Paragraph::new(right_line).alignment(Alignment::Right),
             footer_area,
         );
         self.picker

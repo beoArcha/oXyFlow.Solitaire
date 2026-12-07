@@ -36,6 +36,7 @@ fn render_command_line(screen: Rect, side: DockSide, scroll: u16) -> (Vec<String
         pointer: None,
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
+        notice: None,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
     let state = DockState {

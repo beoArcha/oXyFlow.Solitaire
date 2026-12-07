@@ -107,6 +107,7 @@ impl ScrollScreen {
             pointer: None,
             now: Instant::now(),
             font: FontFacts::default(),
+            notice: None,
         };
         f(terminal, screen, &ctx)
     }

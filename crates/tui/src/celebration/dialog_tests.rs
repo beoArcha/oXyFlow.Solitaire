@@ -116,6 +116,7 @@ pub(super) fn show(
         pointer: None,
         now,
         font: Default::default(),
+        notice: None,
     };
     let mut terminal =
         Terminal::new(TestBackend::new(AREA.width, AREA.height)).expect("test terminal");

@@ -11,8 +11,9 @@ use ratatui::text::Line;
 use ratatui::widgets::{Block, Paragraph};
 
 use super::guidance::Guidance;
-use super::status::Tone;
+use super::status::{Tone, fit_notice};
 use crate::action::Action;
+use crate::i18n::tf;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
 use crate::widgets::footer::{self, FooterMap};
@@ -59,11 +60,20 @@ fn draw_now(
 ) {
     let width = usize::from(area.width);
     let budget = EVENT_WIDTH.min(width / 2);
-    let shown = event.map(|(text, tone)| {
-        let sign = event_sign(*tone, ctx.glyphs.unicode);
-        let body = clip(text, budget.saturating_sub(sign.chars().count()));
-        (format!("{sign}{body}"), *tone)
-    });
+    let shortest_body = guidance.shorter.last().unwrap_or(&guidance.now);
+    let min_now = tf("board.action.now", &[("text", shortest_body)])
+        .chars()
+        .count();
+    let shown = if let Some(notice) = ctx.notice {
+        fit_notice(width, budget, min_now, notice, ctx.glyphs.unicode)
+            .map(|text| (text, Tone::Success))
+    } else {
+        event.map(|(text, tone)| {
+            let sign = event_sign(*tone, ctx.glyphs.unicode);
+            let body = clip(text, budget.saturating_sub(sign.chars().count()));
+            (format!("{sign}{body}"), *tone)
+        })
+    };
     let event_width = shown
         .as_ref()
         .map_or(0, |(text, _)| text.chars().count() + 1);

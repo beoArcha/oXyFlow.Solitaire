@@ -53,6 +53,7 @@ fn render_docked(
         pointer: None,
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
+        notice: None,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
     let state = DockState {

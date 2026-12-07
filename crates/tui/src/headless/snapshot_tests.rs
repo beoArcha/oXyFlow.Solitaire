@@ -72,6 +72,7 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
             pointer: None,
             now,
             font: Default::default(),
+            notice: None,
         };
         terminal
             .draw(|frame| {

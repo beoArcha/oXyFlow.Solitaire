@@ -5,7 +5,9 @@ use oxysol_core::{Move, MoveError, PileSnapshot};
 
 use super::BoardScreen;
 use crate::announce::Look;
+use crate::events::Notice;
 use crate::i18n::{t, tf};
+use crate::widgets::text::clip;
 
 /// Localization key of the message for a rejected move. Every [`MoveError`] has one; the match is
 /// exhaustive on purpose, so a new variant cannot be forgotten.
@@ -67,6 +69,36 @@ pub(super) fn look_at(snapshot: &PileSnapshot, depth: usize) -> Look {
         Some(table) if table.face_up => Look::Up(table.card),
         Some(_) => Look::FaceDown,
         None => Look::Empty,
+    }
+}
+
+/// Minimum columns kept for the body of a clipped notice besides its icon.
+const MIN_NOTICE_BODY: usize = 4;
+
+/// Fits `notice` into the right end of the `Now:` row without cutting `Now:` below `min_now`.
+pub(super) fn fit_notice(
+    width: usize,
+    max_budget: usize,
+    min_now: usize,
+    notice: &Notice,
+    unicode: bool,
+) -> Option<String> {
+    let room = width.saturating_sub(min_now + 1);
+    let budget = max_budget.min(room);
+    let icon = notice.icon.for_mode(unicode);
+    let prefix = if icon.is_empty() {
+        0
+    } else {
+        icon.chars().count() + 1
+    };
+    if budget < prefix + MIN_NOTICE_BODY {
+        return None;
+    }
+    let body = clip(&notice.text(), budget - prefix);
+    if icon.is_empty() {
+        Some(body)
+    } else {
+        Some(format!("{icon} {body}"))
     }
 }
 
