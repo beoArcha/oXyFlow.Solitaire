@@ -113,14 +113,27 @@ fn a_card_that_already_rests_on_a_lower_card_of_another_suit_is_not_moved_back()
 
 #[test]
 fn following_the_hints_never_repeats_a_position() {
+    use std::collections::HashSet;
+
+    fn key(piles: &[crate::pile::PileSnapshot]) -> Vec<(PileRef, Vec<(Card, bool)>)> {
+        piles
+            .iter()
+            .map(|pile| {
+                let cards = pile.cards.iter().map(|card| (card.card, card.face_up));
+                (pile.pile, cards.collect())
+            })
+            .collect()
+    }
+
     for seed in 0..60 {
         let mut game = Yukon::deal(YukonRules::Moosehide, seed);
-        let mut seen = vec![game.piles()];
+        let mut seen = HashSet::from([key(&game.piles())]);
         while let Some(hint) = game.hint() {
             assert_eq!(game.apply(hint), Ok(()), "seed {seed}: {hint:?}");
-            let piles = game.piles();
-            assert!(!seen.contains(&piles), "seed {seed}: a position came back");
-            seen.push(piles);
+            assert!(
+                seen.insert(key(&game.piles())),
+                "seed {seed}: a position came back"
+            );
         }
     }
 }

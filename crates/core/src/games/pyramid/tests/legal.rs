@@ -44,23 +44,21 @@ fn candidates(game: &Pyramid) -> Vec<Move> {
 
 /// The brute-force contract: every listed move is accepted; a candidate is accepted exactly when
 /// it is listed in one of its two orders; a refused candidate leaves the state unchanged.
-fn check_state(game: &Pyramid) {
+fn check_state(game: &mut Pyramid) {
     let legal = game.legal_moves();
     for &mv in &legal {
         let mut copy = game.clone();
         assert_eq!(copy.apply(mv), Ok(()), "{mv:?} is listed but refused");
     }
     for mv in candidates(game) {
-        let mut copy = game.clone();
-        let accepted = copy.apply(mv);
         let listed = legal.contains(&mv) || legal.contains(&reversed(mv));
-        assert_eq!(
-            accepted.is_ok(),
-            listed,
-            "{mv:?}: apply gave {accepted:?}, listed {listed}"
-        );
-        if accepted.is_err() {
-            assert_eq!(copy.piles(), game.piles(), "{mv:?} changed the state");
+        if listed {
+            let mut copy = game.clone();
+            assert_eq!(copy.apply(mv), Ok(()), "{mv:?} is listed but refused");
+        } else {
+            let piles = game.piles();
+            assert!(game.apply(mv).is_err(), "{mv:?} is accepted but not listed");
+            assert_eq!(game.piles(), piles, "{mv:?} changed the state");
         }
     }
     if let Some(hint) = game.hint() {
@@ -75,7 +73,7 @@ fn legal_moves_agree_with_apply_along_random_games() {
             let mut game = Pyramid::deal(rules, seed);
             let mut rng = SplitMix64::new(seed);
             for _ in 0..STEPS {
-                check_state(&game);
+                check_state(&mut game);
                 let legal = game.legal_moves();
                 let Some(mv) = pick(&mut rng, &legal) else {
                     break;
