@@ -84,23 +84,24 @@ impl Notice {
     }
 
     /// Clips this notice to share a row of `row_width` columns with a centered key bar of
-    /// `keys_width` columns. Returns the clipped text and, if centered keys would overlap, the
-    /// left-aligned width for the key bar.
+    /// `keys_width` columns. Returns the clipped text, the key bar width, and whether the key bar
+    /// can stay centered without overlapping.
     pub fn fit_right(
         &self,
-        row_width: usize,
+        row_width: u16,
         keys_width: usize,
         unicode: bool,
-    ) -> (String, Option<usize>) {
-        let shown = clip(
-            &self.formatted(unicode),
-            MAX_NOTICE_WIDTH.min(row_width / 2),
-        );
+    ) -> (String, u16, bool) {
+        let total = usize::from(row_width);
+        let shown = clip(&self.formatted(unicode), MAX_NOTICE_WIDTH.min(total / 2));
         let notice_width = shown.chars().count();
-        let centered_end = (row_width.saturating_sub(keys_width)) / 2 + keys_width;
-        let left_width = (centered_end + 2 > row_width.saturating_sub(notice_width))
-            .then(|| row_width.saturating_sub(notice_width + 2));
-        (shown, left_width)
+        let centered_end = (total.saturating_sub(keys_width)) / 2 + keys_width;
+        if centered_end + 2 <= total.saturating_sub(notice_width) {
+            (shown, row_width, true)
+        } else {
+            let kept = u16::try_from(total.saturating_sub(notice_width + 2)).unwrap_or(0);
+            (shown, kept, false)
+        }
     }
 }
 

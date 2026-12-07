@@ -148,7 +148,6 @@ impl MainMenu {
 
     fn for_seed(self, seed: u64) -> Self {
         Self {
-            version: self.version,
             list: MenuList::new(),
             stage: Stage::Variants {
                 picker: GameSelect::for_seed(seed),
@@ -157,9 +156,8 @@ impl MainMenu {
             picker: LanguagePicker::new(),
             banner: Banner::default(),
             banner_focus: None,
-            played: self.played,
             selector_focus: false,
-            other_pane_focused: self.other_pane_focused,
+            ..self
         }
     }
 
@@ -430,50 +428,27 @@ impl MainMenu {
             .collect();
         let logo_height = u16::try_from(rows.len()).unwrap_or(0);
         let list_height = MenuList::height(&list_rows);
-        let (logo_area, tagline_area, list_area, banner_area, footer_row) =
-            if !ctx.settings.low_vision_offered {
-                let [
-                    _,
-                    logo_area,
-                    tagline_area,
-                    _,
-                    list_area,
-                    _,
-                    banner_area,
-                    _,
-                    footer_row,
-                ] = Layout::vertical([
-                    Constraint::Fill(1),
-                    Constraint::Length(logo_height),
-                    Constraint::Length(1),
-                    Constraint::Length(1),
-                    Constraint::Length(list_height),
-                    Constraint::Length(1),
-                    Constraint::Length(banner::HEIGHT),
-                    Constraint::Fill(1),
-                    Constraint::Length(1),
-                ])
-                .areas(area);
-                (
-                    logo_area,
-                    tagline_area,
-                    list_area,
-                    Some(banner_area),
-                    footer_row,
-                )
-            } else {
-                let [_, logo_area, tagline_area, _, list_area, _, footer_row] = Layout::vertical([
-                    Constraint::Fill(1),
-                    Constraint::Length(logo_height),
-                    Constraint::Length(1),
-                    Constraint::Length(1),
-                    Constraint::Length(list_height),
-                    Constraint::Fill(2),
-                    Constraint::Length(1),
-                ])
-                .areas(area);
-                (logo_area, tagline_area, list_area, None, footer_row)
-            };
+        let mut constraints = vec![
+            Constraint::Fill(1),
+            Constraint::Length(logo_height),
+            Constraint::Length(1),
+            Constraint::Length(1),
+            Constraint::Length(list_height),
+        ];
+        if !ctx.settings.low_vision_offered {
+            constraints.extend([
+                Constraint::Length(1),
+                Constraint::Length(banner::HEIGHT),
+                Constraint::Fill(1),
+                Constraint::Length(1),
+            ]);
+        } else {
+            constraints.extend([Constraint::Fill(2), Constraint::Length(1)]);
+        }
+        let rows_layout = Layout::vertical(constraints).split(area);
+        let (logo_area, tagline_area, list_area) = (rows_layout[1], rows_layout[2], rows_layout[4]);
+        let banner_area = (!ctx.settings.low_vision_offered).then(|| rows_layout[6]);
+        let footer_row = rows_layout[rows_layout.len() - 1];
         let footer_area = footer_row.inner(Margin::new(FOOTER_MARGIN, 0));
         let lines: Vec<Line> = rows
             .iter()
@@ -499,41 +474,32 @@ impl MainMenu {
             self.banner.clear();
         }
         let segments = footer::key_segments(&FOOTER);
-        let (keys_area, align, right_line) = match ctx.notice {
+        let (keys_w, align, right_line) = match ctx.notice {
             Some(notice) => {
-                let keys_width: usize = segments.iter().map(|s| s.text.chars().count()).sum();
-                let (shown, left_w) = notice.fit_right(
-                    usize::from(footer_area.width),
-                    keys_width,
-                    ctx.glyphs.unicode,
-                );
-                let (area, align) = match left_w {
-                    Some(w) => (
-                        Rect {
-                            width: u16::try_from(w).unwrap_or(0),
-                            ..footer_area
-                        },
-                        Alignment::Left,
-                    ),
-                    None => (footer_area, Alignment::Center),
+                let kw: usize = segments.iter().map(|s| s.text.chars().count()).sum();
+                let (shown, area_w, centered) =
+                    notice.fit_right(footer_area.width, kw, ctx.glyphs.unicode);
+                let align = if centered {
+                    Alignment::Center
+                } else {
+                    Alignment::Left
                 };
-                (
-                    area,
-                    align,
-                    Line::styled(shown, ctx.theme.style(Token::Success, Token::Background)),
-                )
+                let style = ctx.theme.style(Token::Success, Token::Background);
+                (area_w, align, Line::styled(shown, style))
             }
             None => {
-                let version = tf("menu.version", &[("version", self.version)]);
+                let ver = tf("menu.version", &[("version", self.version)]);
+                let style = ctx.theme.style(Token::TextMuted, Token::Background);
                 (
-                    footer_area,
+                    footer_area.width,
                     Alignment::Center,
-                    Line::styled(
-                        version,
-                        ctx.theme.style(Token::TextMuted, Token::Background),
-                    ),
+                    Line::styled(ver, style),
                 )
             }
+        };
+        let keys_area = Rect {
+            width: keys_w,
+            ..footer_area
         };
         self.footer = footer::draw(
             frame,
