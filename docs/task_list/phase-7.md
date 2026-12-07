@@ -8,7 +8,8 @@ Exit criteria:
 
 - P7-04, P7-05 and P7-57 are DONE, each with its rules confirmed by Opus and its names checked against a cited source;
 - the screenshot renderer and batch runner P7-06 to P7-09 are DONE (decision T-43);
-- the FreeCell family, P7-10 and P7-11, is DONE, after the packed words of P7-56 (decision T-69);
+- the FreeCell family, P7-10 and P7-11, is DONE, after the packed words of P7-56 (decision T-69), with the game
+  families and variant descriptors P7-59 and P7-60 between them (decision T-72);
 - the memory of the Spider search, P7-58, is DONE (decisions T-60 and T-69);
 - the cards moved from phase 8 (see "Moved from phase 8") are DONE (decision T-69).
 
@@ -26,7 +27,7 @@ phase 8 that make the checks faster or fix faults a tester meets came here.
 
 | Lane | In this order | Why |
 |---|---|---|
-| A, the critical path | P7-56 → P7-10 → P7-11 | Eight Off and Seahaven Towers do not fit the FreeCell position of today; the 192-bit word of P7-56 holds them |
+| A, the critical path | P7-56 → P7-10 → P7-59 → P7-60 → P7-11 | Eight Off and Seahaven Towers do not fit the FreeCell position of today; the 192-bit word of P7-56 holds them; P7-59 and P7-60 (T-72) make a new variant one place per layer before P7-11 adds two |
 | B, small cards | **P8-45 + P8-46** → **P8-48 + P8-51** → O-152 → P8-57 → **P8-52 + P8-55** → O-153 | the faster checks first, because they shorten every later pull request, those of lane A too |
 | Alongside | P7-58 after P7-56; after P8-57: O-121 and O-158 at the same time, then O-159 (T-71) | P7-56 and P7-58 both change `crates/core/src/solver/search/**` (T-70) |
 
@@ -137,12 +138,68 @@ runs alone: the other lane pauses for it.
   gives the same deal; the solver verdicts for seeds 0-49 recorded in T-29 (for comparison: Wikipedia quotes 74.3 %
   winnable of 10 million Baker's Game deals with four cells); menu and rules in every offered locale.
 
+### P7-59 — Core: game families and one descriptor per variant
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-07 (decision T-72).
+- **Depends on:** P7-10
+- **Files:** `crates/core/src/game.rs` (or a new `crates/core/src/game/variant_spec.rs` if `game.rs` grows past 300 lines),
+  `crates/core/src/lib.rs`, `crates/core/src/solver/mod.rs`, `src/dev_bridge/input_map.rs`,
+  `xtask/src/screenshots/stills.rs`, `docs/tech/architecture.md`, tests
+- **Problem:** adding a game variant touches about 15 files, because many places hold their own `match` on `Variant`, and
+  some of them end in `_` or `FreeCell(_)`, so a new variant compiles with silently wrong behaviour. The TUI repeats the
+  family of a game three times (`Family`, `GameGroup`, `Rules`) because core has none. `stills.rs` picks games by a count
+  of arrow presses in the menu, which no longer matches the menu since it has family headings.
+- **Scope:**
+  - **Two levels.** `pub enum GameFamily` (Klondike, Spider, FreeCell, Pyramid, Yukon, Scorpion, Golf, TriPeaks) and
+    `pub const fn family(self) -> GameFamily` on `Variant`. The serialized form of `Variant` does not change.
+  - **One descriptor.** `pub const fn spec(self) -> VariantSpec`: one exhaustive `match` over every concrete variant,
+    without `_` or `Family(_)` arms, with the domain facts of a variant: stable name and dev-bridge aliases, deck size,
+    stock kind (none, draw to waste, deal rows), reserve, waste moves, runs, pair removal, foundation order.
+    `has_stock`, `has_reserve` and the other per-variant facts in core read it.
+  - **Slugs in core.** `Variant::from_slug` replaces the slug `match` in `src/dev_bridge/input_map.rs`; `"menu"` stays in
+    the dev bridge.
+  - **Solver data.** `SolveBudget::default_for` and `has_model` become one `default_budget(variant) -> Option<u64>`.
+  - **Behaviour stays exhaustive.** `deal_with`, `GameOptions::for_variant` and `search_from_piles` keep their exhaustive
+    matches; those that only differ per family match on `GameFamily`.
+  - **`stills.rs`** finds a game by its `Variant`, not by a number of key presses.
+- **Out of scope:** the TUI (P7-60); the solver engine (P8-60).
+- **Acceptance:** no `_` or `Family(_)` arm in `spec`; a test that every variant in `Variant::ALL` has a unique stable name
+  that `from_slug` reads back; the serialized form of every variant is unchanged (the existing JSON test); the stills
+  pick the same games as named; all existing tests pass with no change of behaviour.
+
+### P7-60 — TUI: one presentation table per variant, family-level matches
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-07 (decision T-72).
+- **Depends on:** P7-59
+- **Files:** `crates/tui/src/screens/variant_ui.rs` (new), `crates/tui/src/screens/mod.rs`,
+  `crates/tui/src/screens/game_select/{catalog,hints}.rs`, `crates/tui/src/settings/modes.rs`,
+  `crates/tui/src/screens/board/{marks,guidance,moves_panel,moves}.rs`, `crates/tui/src/widgets/guide/keys.rs`,
+  `crates/tui/src/widgets/overlay/how_to_play/state.rs`, `crates/tui/src/layout/mod.rs`, `crates/tui/src/solver.rs`,
+  `docs/tech/architecture.md`, tests
+- **Problem:** labels, difficulty, hints, goals, rules pages, completion marks, stock verbs and the layout kind are each
+  chosen by their own `match` on `Variant` in a different file, several with `_` arms.
+- **Scope:**
+  - **One presentation table.** `const fn variant_ui(variant) -> VariantUi`: one exhaustive `match` over every concrete
+    variant with the label, difficulty, hint and goal keys and `slow_to_prove`. Keys stay literal strings, so the
+    locale test still finds them.
+  - **Family level.** The menu family and its group, the rules page, the completion mark and the layout kind follow
+    `variant.family()`; `Family`, `GameGroup` and `Rules` map from `GameFamily` instead of repeating it.
+  - **No silent arms.** The stock verb, the pair-removal fallback, waste moves and the layout dispatch read
+    `Variant::spec()` or `GameFamily`, with no `_` arm on a project enum.
+- **Out of scope:** the text of the locales; new games.
+- **Acceptance:** no `_` arm on `Variant` or `GameFamily` in the TUI; adding a variant to an existing family needs a
+  change only in `game.rs` and `variant_ui.rs` outside the game, solver and locale files (the PR shows it with a
+  throwaway variant that is not committed); the screens are unchanged at 100 × 30 and 160 × 50 (scenario pictures
+  before and after).
+
 ### P7-11 — FreeCell family: Eight Off and Seahaven Towers
 
 - **Owner:** Medium
 - **Status:** rules confirmed 2026-12-04 (decision T-63)
 - **Priority:** P2. Owner request 2026-11-26.
-- **Depends on:** P7-10
+- **Depends on:** P7-10, P7-60
 - **Refactor:** runs after P7-56 (the 192-bit word). It no longer waits for O-137, which moved to phase 8 and then
   covers the FreeCell family too (decision T-69).
 - **Files:** as P7-10, plus `crates/tui/src/layout/columns.rs` (eight cells or ten columns), tests
