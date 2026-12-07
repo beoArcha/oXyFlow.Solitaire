@@ -247,6 +247,21 @@ fn unparsable_and_low_contrast_user_themes_are_rejected_with_specific_reasons() 
             ..
         } if (required - 3.0).abs() < f32::EPSILON
     ));
+
+    let low_frame = builtin_toml(ThemeId::Dark).replace(
+        "border_focus = { rgb = [255, 214, 102], ansi16 = \"light_yellow\" }",
+        "border_focus = { rgb = [36, 42, 58], ansi16 = \"black\" }",
+    );
+    assert!(matches!(
+        UserTheme::from_toml("C:/data/theme.toml", &low_frame),
+        UserTheme::LowContrast {
+            fg: Token::BorderFocus,
+            bg: Token::Surface,
+            ratio,
+            required,
+            ..
+        } if ratio < required && (required - 3.0).abs() < f32::EPSILON
+    ));
 }
 
 #[test]

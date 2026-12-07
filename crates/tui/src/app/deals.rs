@@ -2,6 +2,8 @@
 //! of a deal the player chose (a typed seed, a replay, a resumed game). A seed the player chose is
 //! never replaced; the header only reports what the solver found out about it.
 
+use std::time::Duration;
+
 use oxysol_core::{GameOptions, Variant};
 
 use super::search::{SEED_CAP, Search, SearchCommand, Step};
@@ -9,6 +11,12 @@ use super::{App, Modal};
 use crate::screens::stats::Target;
 use crate::solver::{Answer, DealCheck, Lane, Proof, Query};
 use crate::storage::GameId;
+
+/// How long a search runs before its progress dialog appears at all (P8-55).
+const SEARCH_DIALOG_DELAY: Duration = Duration::from_millis(500);
+
+/// How long the search dialog stays once it appeared, so a deal found at once can be read (P8-55).
+const SEARCH_DIALOG_MIN_SHOW: Duration = Duration::from_millis(1000);
 
 /// A deal being checked in the background.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,25 +58,91 @@ impl App {
         }
     }
 
-    /// Opens the search dialog and queues the first batch of seeds.
+    /// Starts a search and queues the first batch of seeds. Its dialog appears only when the search
+    /// takes long enough, so a deal found at once never flashes it (P8-55).
     pub(super) fn begin_search(&mut self, variant: Variant, undo_allowed: bool) {
         self.solver.cancel(Lane::Deals);
         self.check = None;
-        self.search = Some(Search::new(variant, undo_allowed));
+        self.search = Some(Search::new(variant, undo_allowed, self.now));
         self.submit_batch();
-        self.show_search(0);
+        self.advance_search();
     }
 
     fn show_search(&mut self, focus: usize) {
-        let Some(search) = &self.search else {
+        if self.search_covered() {
+            return;
+        }
+        let now = self.now;
+        let Some(search) = self.search.as_mut() else {
             return;
         };
+        search.shown.get_or_insert(now);
         let modal = Modal::Search(search.progress(focus));
         if matches!(self.modal, Some(Modal::Search(_))) {
             self.modal = Some(modal);
         } else {
             self.open_modal(modal);
         }
+    }
+
+    /// Whether another dialog or the quit question covers the screen; the search then waits with
+    /// its own dialog.
+    fn search_covered(&self) -> bool {
+        self.quit_asked.is_some()
+            || (self.modal.is_some() && !matches!(self.modal, Some(Modal::Search(_))))
+    }
+
+    /// Opens the search dialog once the search has lasted long enough and deals a found seed once
+    /// that dialog has been visible for its minimum time. Called after every input, so a tick
+    /// advances both waits.
+    fn advance_search(&mut self) {
+        let Some(search) = self.search.as_ref() else {
+            return;
+        };
+        if self.search_covered() {
+            return;
+        }
+        let (shown, found) = (search.shown, search.found);
+        let waited = self.now.saturating_duration_since(search.started);
+        if shown.is_some() {
+            let focus = self.search_focus();
+            self.show_search(focus);
+        } else if found.is_none() && (search.is_capped() || waited >= SEARCH_DIALOG_DELAY) {
+            let focus = self.search_focus();
+            self.show_search(focus);
+            return;
+        }
+        let Some(seed) = found else {
+            return;
+        };
+        let readable =
+            shown.is_none_or(|at| self.now.saturating_duration_since(at) >= SEARCH_DIALOG_MIN_SHOW);
+        if readable {
+            self.deal_found(seed);
+        }
+    }
+
+    /// Ends a search without dealing: the screen and the game below stay as they were.
+    pub(super) fn cancel_search(&mut self) {
+        self.end_search();
+    }
+
+    fn deal_found(&mut self, seed: u64) {
+        let Some(search) = self.search.as_ref() else {
+            return;
+        };
+        let (variant, undo_allowed) = (search.variant, search.undo_allowed);
+        self.end_search();
+        if matches!(self.modal, Some(Modal::Search(_))) {
+            self.close_modal();
+        }
+        self.begin_game(
+            variant,
+            seed,
+            GameOptions::DEFAULT,
+            undo_allowed,
+            Origin::Searched(Proof::Winnable),
+        );
     }
 
     fn search_focus(&self) -> usize {
@@ -117,6 +191,7 @@ impl App {
         for answer in self.solver.poll() {
             self.on_answer(answer);
         }
+        self.advance_search();
     }
 
     fn on_answer(&mut self, answer: Answer) {
@@ -165,23 +240,15 @@ impl App {
         let Some(search) = self.search.as_mut() else {
             return;
         };
-        let (variant, undo_allowed) = (search.variant, search.undo_allowed);
         match search.record(answer) {
             Step::Found(seed) => {
-                self.end_search();
-                self.close_modal();
-                self.begin_game(
-                    variant,
-                    seed,
-                    GameOptions::DEFAULT,
-                    undo_allowed,
-                    Origin::Searched(Proof::Winnable),
-                );
+                self.solver.cancel(Lane::Deals);
+                if let Some(search) = self.search.as_mut() {
+                    search.found = Some(seed);
+                }
+                self.advance_search();
             }
-            Step::Searching | Step::Capped => {
-                let focus = self.search_focus();
-                self.show_search(focus);
-            }
+            Step::Searching | Step::Capped => self.advance_search(),
         }
     }
 

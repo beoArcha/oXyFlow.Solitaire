@@ -39,7 +39,7 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it has 56.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it has 57.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-34 during step 1, P8-13 during step 4. The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
@@ -1251,6 +1251,34 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
   - The same words for the two states in both places, in every language.
 - **Acceptance:** tests for keyboard and mouse in both places, for the shared value, for ASCII, for the longest translation at
   the smallest supported size, and for a game with changed rules. Pictures of both screens are in the PR.
+
+## Commands per screen (2026-12-07)
+
+### P8-62 — Input: navigation and one command enum per screen
+
+- **Owner:** Medium (implementer Hydrogen; reviewer Opus or Neon)
+- **Priority:** P3. Owner request 2026-12-07 (decision T-73).
+- **Depends on:** P7-64, P7-70
+- **Files:** `crates/tui/src/action.rs`, `crates/tui/src/input/**`, `crates/tui/src/app/event.rs`, `crates/tui/src/screens/**` (the `handle` functions), `crates/tui/src/widgets/overlay/**` (the handlers), tests
+- **Problem:** `Action` mixes navigation, game moves, interface toggles and dialogs; `f`, `u`, `p`, `[` and `]` mean
+  different things on different screens, and every screen ignores most actions with `_`. P7-64 makes the help and the
+  dispatch honest with a scope per binding; the meaning overload stays.
+- **Root fix:** a small shared navigation enum (`Up`, `Down`, `Left`, `Right`, focus, `Select`, `Back`, `Help`, `Rules`,
+  `Quit`, `ForceQuit`) and one command enum per screen, so each screen's match is exhaustive without `_`.
+- **Steps (one pull request, T-73):**
+  - **a) Analysis.** Confirm every site and bug listed here against the code of the day, find the ones the report
+    missed in the same files, and state the root cause in the PR body.
+  - **b) Plan.** The change in the order of its commits, which arms and duplicate decisions disappear, and what the
+    program does after each commit; in the PR body before the first code commit.
+  - **c) Remedy.** The fix at the root as planned; every remaining match on a project type in the touched files is
+    exhaustive, without `_`.
+  - **d) Test optimisation.** Tests of the touched code that draw, build or loop more than they check get lighter.
+  - **e) Low-signal tests out.** Tests that are flaky, repeat another test, or only restate the implementation are
+    removed, each named with a reason in the PR body.
+  - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
+    the type a compile error or a red test instead of a silent default.
+- **Acceptance:** no `_` on an input enum in a screen or window handler; the key table maps a key to a scoped command;
+  the help is generated from the same table; all screens behave as before (tests).
 
 ## Achievements: the rest of the list (2026-12-07)
 

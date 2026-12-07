@@ -20,8 +20,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | in progress (now) | 82 | 8 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | planned | 0 | 56 |
+| 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | in progress (now) | 85 | 18 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | planned | 0 | 57 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
 
 ## Roles
@@ -91,10 +91,10 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
 6. Phase 6 (0.6): done, gate passed 2026-11-27. **Milestone: 0.6.** The other open phase 6 cards moved to phase 7
    (review 2026-11-26).
 7. Phase 7 (0.7, now): the card style, the games and the dev screenshots are done (P7-04, P7-05, P7-57, P7-06 to P7-09). Since
-   2026-12-05 (T-69, phase-7.md, "The test release first"): lane A P7-56 → P7-10 → P7-11; lane B the small cards from phase 8,
+   2026-12-05 (T-69, phase-7.md, "The test release first"): lane A P7-56 → P7-10 → P7-59 → P7-60 → P7-11 (T-72); lane B the small cards from phase 8,
    P8-45 + P8-46 → P8-48 + P8-51 → O-152 → P8-57 → P8-52 + P8-55 → O-153; alongside P7-58 after P7-56 (both change
    `solver/search/**`, T-70); after P8-57 the achievements O-121 and O-158 at the same time, then O-159 (T-71).
-   O-115, O-157, P7-56, P7-58, P8-45, P8-46, P8-48, P8-51, O-152 and P8-57 are done. **Milestone: 0.7, a test release of the full game.**
+   O-115, O-157, P7-56, P7-58, P8-45, P8-46, P8-48, P8-51, O-152, P8-57, P8-52, P8-55 and O-153 are done; since 2026-12-07 (T-73) lane B goes on with the SOLID findings P7-61 to P7-71. **Milestone: 0.7, a test release of the full game.**
 8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68, T-69, T-70), with lane C for the solver and hint
    cards, since T-70 P8-58 → P8-59 → P8-60 → P6-15 → P8-61 → P6-17 → P7-13 → O-137 → P6-11 → P6-10 towards one shared solver
    engine (`docs/tech/solver-review-2026-12.md`); the interface half of P8-31 stays in lane A: faster checks and developer tools → tests →
@@ -410,7 +410,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-05 | Games: Scorpion and Wasp | Medium | P6-05 | DONE |
 | P7-57 | Game: Three Blind Mice | Medium | P7-05 | DONE |
 | P7-10 | FreeCell family: Baker's Game and a choice of 1 to 4 cells | Medium | P6-05, P6-12, P7-56 | TODO |
-| P7-11 | FreeCell family: Eight Off and Seahaven Towers | Medium | P7-10 | TODO |
+| P7-59 | Core: game families and one descriptor per variant | Medium | P7-10 | TODO |
+| P7-60 | TUI: one presentation table per variant, family-level matches | Medium | P7-59 | TODO |
+| P7-11 | FreeCell family: Eight Off and Seahaven Towers | Medium | P7-10, P7-60 | TODO |
 | P7-12 | TriPeaks: an option without the King–Ace wrap | Small | P6-05 | DONE |
 | O-116 | The bottom bar: `a`, `e` and `s` by preference, only the ones that are available | Medium | O-110 | DONE |
 | O-117 | A setting for `e`: off, semi-automatic (to the focused pile) or automatic | Medium | O-116, O-150 | DONE |
@@ -430,9 +432,20 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-51 | Smaller debug information, quicker engine tests | Small | P7-54 | DONE |
 | O-152 | Storage: two windows keep each other's settings | Small | — | DONE |
 | P8-57 | Six faults from the scenario pictures | Small | P7-09 | DONE |
-| P8-52 | Ctrl+C asks before it quits | Small | — | TODO |
-| P8-55 | New game: the search dialog does not flash | Small | — | TODO |
-| O-153 | Light theme with color vision: a focus frame that is visible on dialogs | Small | — | TODO |
+| P8-52 | Ctrl+C asks before it quits | Small | — | DONE |
+| P8-55 | New game: the search dialog does not flash | Small | — | DONE |
+| O-153 | Light theme with color vision: a focus frame that is visible on dialogs | Small | — | DONE |
+| P7-61 | Settings: one row family per sub-enum, no silent label | Medium | — | TODO |
+| P7-62 | Help: one window with its tabs, no lost state | Medium | — | TODO |
+| P7-63 | Dialogs: the win window and the text dialogs as their own types | Medium | P7-62 | TODO |
+| P7-64 | Keys: each binding has a scope, Quit and the help tell the truth | Medium | — | TODO |
+| P7-65 | Board: one table of the possible moves, one name per action | Medium | — | TODO |
+| P7-66 | Piles: the kind of a pile is a property of `PileRef` | Medium | P7-59 | TODO |
+| P7-67 | Board state: the effective waste key and the layout instead of copied settings | Medium | P7-65 | TODO |
+| P7-68 | Main menu: one game picker stage, focus as types, entries as one table | Medium | — | TODO |
+| P7-69 | Theme: every token in one table of its contrast pairs | Medium | — | TODO |
+| P7-70 | App: one owner per screen, effects that say what they are | Medium | — | TODO |
+| P7-71 | TUI: the remaining matches on project types are exhaustive | Small | P7-61, P7-62, P7-63, P7-64, P7-65, P7-66, P7-67, P7-68, P7-69, P7-70 | TODO |
 | O-115 | Is it winnable? A check for the deal and for the current position | Medium | P5-05 (merged) | DONE |
 | P7-06 | Screenshots: one SVG renderer for the dev bridge and the player site | Medium | P6-07 | DONE |
 | P7-07 | Screenshots: deterministic PNG and image paths in the bridge `snapshot` | Medium | P7-06, P6-08 | DONE |
@@ -512,6 +525,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-44 | Review of the logging | Medium | P8-43 | TODO |
 | O-154 | WGL4 test: the real character set; old comments of the interface code | Small | O-153 | TODO |
 | O-160 | Achievements: the rest of the list and the latest one in the corner | Medium | O-159 | TODO |
+| P8-62 | Input: navigation and one command enum per screen | Medium | P7-64, P7-70 | TODO |
 | O-155 | Seed screen: the reason stays after a mouse click | Small | P7-19 | TODO |
 | P8-53 | Settings, Sound: an icon to listen to every sample | Medium | O-148 | TODO |
 | P8-54 | Settings: the preview follows the table color and the table feel | Small | — | TODO |

@@ -8,9 +8,11 @@ Exit criteria:
 
 - P7-04, P7-05 and P7-57 are DONE, each with its rules confirmed by Opus and its names checked against a cited source;
 - the screenshot renderer and batch runner P7-06 to P7-09 are DONE (decision T-43);
-- the FreeCell family, P7-10 and P7-11, is DONE, after the packed words of P7-56 (decision T-69);
+- the FreeCell family, P7-10 and P7-11, is DONE, after the packed words of P7-56 (decision T-69), with the game
+  families and variant descriptors P7-59 and P7-60 between them (decision T-72);
 - the memory of the Spider search, P7-58, is DONE (decisions T-60 and T-69);
-- the cards moved from phase 8 (see "Moved from phase 8") are DONE (decision T-69).
+- the cards moved from phase 8 (see "Moved from phase 8") are DONE (decision T-69);
+- the SOLID findings with a present or latent bug, P7-62, P7-64 and P7-65, are DONE (decision T-73).
 
 The other cards moved from phase 6 are not exit criteria. The achievements O-121, O-158 and O-159 (decision T-71)
 run alongside after P8-57. The layout linter P8-06 went back to
@@ -26,8 +28,9 @@ phase 8 that make the checks faster or fix faults a tester meets came here.
 
 | Lane | In this order | Why |
 |---|---|---|
-| A, the critical path | P7-56 → P7-10 → P7-11 | Eight Off and Seahaven Towers do not fit the FreeCell position of today; the 192-bit word of P7-56 holds them |
+| A, the critical path | P7-56 → P7-10 → P7-59 → P7-60 → P7-11 | Eight Off and Seahaven Towers do not fit the FreeCell position of today; the 192-bit word of P7-56 holds them; P7-59 and P7-60 (T-72) make a new variant one place per layer before P7-11 adds two |
 | B, small cards | **P8-45 + P8-46** → **P8-48 + P8-51** → O-152 → P8-57 → **P8-52 + P8-55** → O-153 | the faster checks first, because they shorten every later pull request, those of lane A too |
+| B, after O-153 (T-73) | P7-64 → P7-65 → P7-62 → P7-63; beside them P7-61, P7-66 → P7-67, P7-68, P7-69, P7-70; P7-71 last | the cards with a present bug first; P7-68 before O-159 if it can, because O-159 adds a menu entry |
 | Alongside | P7-58 after P7-56; after P8-57: O-121 and O-158 at the same time, then O-159 (T-71) | P7-56 and P7-58 both change `crates/core/src/solver/search/**` (T-70) |
 
 A pair follows the rules of phase 8 ("Order of work and pairs"). A measurement of P7-56 or P7-58, or of a faster check,
@@ -137,12 +140,68 @@ runs alone: the other lane pauses for it.
   gives the same deal; the solver verdicts for seeds 0-49 recorded in T-29 (for comparison: Wikipedia quotes 74.3 %
   winnable of 10 million Baker's Game deals with four cells); menu and rules in every offered locale.
 
+### P7-59 — Core: game families and one descriptor per variant
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-07 (decision T-72).
+- **Depends on:** P7-10
+- **Files:** `crates/core/src/game.rs` (or a new `crates/core/src/game/variant_spec.rs` if `game.rs` grows past 300 lines),
+  `crates/core/src/lib.rs`, `crates/core/src/solver/mod.rs`, `src/dev_bridge/input_map.rs`,
+  `xtask/src/screenshots/stills.rs`, `docs/tech/architecture.md`, tests
+- **Problem:** adding a game variant touches about 15 files, because many places hold their own `match` on `Variant`, and
+  some of them end in `_` or `FreeCell(_)`, so a new variant compiles with silently wrong behaviour. The TUI repeats the
+  family of a game three times (`Family`, `GameGroup`, `Rules`) because core has none. `stills.rs` picks games by a count
+  of arrow presses in the menu, which no longer matches the menu since it has family headings.
+- **Scope:**
+  - **Two levels.** `pub enum GameFamily` (Klondike, Spider, FreeCell, Pyramid, Yukon, Scorpion, Golf, TriPeaks) and
+    `pub const fn family(self) -> GameFamily` on `Variant`. The serialized form of `Variant` does not change.
+  - **One descriptor.** `pub const fn spec(self) -> VariantSpec`: one exhaustive `match` over every concrete variant,
+    without `_` or `Family(_)` arms, with the domain facts of a variant: stable name and dev-bridge aliases, deck size,
+    stock kind (none, draw to waste, deal rows), reserve, waste moves, runs, pair removal, foundation order.
+    `has_stock`, `has_reserve` and the other per-variant facts in core read it.
+  - **Slugs in core.** `Variant::from_slug` replaces the slug `match` in `src/dev_bridge/input_map.rs`; `"menu"` stays in
+    the dev bridge.
+  - **Solver data.** `SolveBudget::default_for` and `has_model` become one `default_budget(variant) -> Option<u64>`.
+  - **Behaviour stays exhaustive.** `deal_with`, `GameOptions::for_variant` and `search_from_piles` keep their exhaustive
+    matches; those that only differ per family match on `GameFamily`.
+  - **`stills.rs`** finds a game by its `Variant`, not by a number of key presses.
+- **Out of scope:** the TUI (P7-60); the solver engine (P8-60).
+- **Acceptance:** no `_` or `Family(_)` arm in `spec`; a test that every variant in `Variant::ALL` has a unique stable name
+  that `from_slug` reads back; the serialized form of every variant is unchanged (the existing JSON test); the stills
+  pick the same games as named; all existing tests pass with no change of behaviour.
+
+### P7-60 — TUI: one presentation table per variant, family-level matches
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-07 (decision T-72).
+- **Depends on:** P7-59
+- **Files:** `crates/tui/src/screens/variant_ui.rs` (new), `crates/tui/src/screens/mod.rs`,
+  `crates/tui/src/screens/game_select/{catalog,hints}.rs`, `crates/tui/src/settings/modes.rs`,
+  `crates/tui/src/screens/board/{marks,guidance,moves_panel,moves}.rs`, `crates/tui/src/widgets/guide/keys.rs`,
+  `crates/tui/src/widgets/overlay/how_to_play/state.rs`, `crates/tui/src/layout/mod.rs`, `crates/tui/src/solver.rs`,
+  `docs/tech/architecture.md`, tests
+- **Problem:** labels, difficulty, hints, goals, rules pages, completion marks, stock verbs and the layout kind are each
+  chosen by their own `match` on `Variant` in a different file, several with `_` arms.
+- **Scope:**
+  - **One presentation table.** `const fn variant_ui(variant) -> VariantUi`: one exhaustive `match` over every concrete
+    variant with the label, difficulty, hint and goal keys and `slow_to_prove`. Keys stay literal strings, so the
+    locale test still finds them.
+  - **Family level.** The menu family and its group, the rules page, the completion mark and the layout kind follow
+    `variant.family()`; `Family`, `GameGroup` and `Rules` map from `GameFamily` instead of repeating it.
+  - **No silent arms.** The stock verb, the pair-removal fallback, waste moves and the layout dispatch read
+    `Variant::spec()` or `GameFamily`, with no `_` arm on a project enum.
+- **Out of scope:** the text of the locales; new games.
+- **Acceptance:** no `_` arm on `Variant` or `GameFamily` in the TUI; adding a variant to an existing family needs a
+  change only in `game.rs` and `variant_ui.rs` outside the game, solver and locale files (the PR shows it with a
+  throwaway variant that is not committed); the screens are unchanged at 100 × 30 and 160 × 50 (scenario pictures
+  before and after).
+
 ### P7-11 — FreeCell family: Eight Off and Seahaven Towers
 
 - **Owner:** Medium
 - **Status:** rules confirmed 2026-12-04 (decision T-63)
 - **Priority:** P2. Owner request 2026-11-26.
-- **Depends on:** P7-10
+- **Depends on:** P7-10, P7-60
 - **Refactor:** runs after P7-56 (the 192-bit word). It no longer waits for O-137, which moved to phase 8 and then
   covers the FreeCell family too (decision T-69).
 - **Files:** as P7-10, plus `crates/tui/src/layout/columns.rs` (eight cells or ten columns), tests
@@ -324,6 +383,367 @@ text; a pair or a step of phase 8 named in them now means lane B of "The test re
   the marks (`simulated_meaning_tokens_maintain_minimum_color_difference`) still holds; user themes that pass today are
   checked on the new pair, and the report says what a player sees when one fails.
 
+## SOLID findings in the TUI (2026-12-07)
+
+Owner, 2026-12-07, decision T-73: a wildcard arm or a repeated `matches!` on a project type is a signal of a problem
+deeper down. Six analyses (Hydrogen on Dad and Oxy, hy4, DeepSeek twice, GLM; no code changed) looked at every `_` in
+`crates/tui`, area by area. Each finding is one card with steps a to f, in **one pull request**; the implementer is
+Hydrogen or DeepSeek Flash, the reviewer Opus or Neon. The `Variant` matches are P7-59 and P7-60 (T-72); the split of
+`Action` into navigation and per-screen commands is P8-62.
+
+Present bugs are in P7-64 (`q` and `f`, the keyboard trap of the banner) and P7-65 (two names for the stock action),
+latent ones in P7-62 (help loses its state between tabs). Those three are exit criteria of the phase; the other cards run
+beside them and go to phase 8 if the test release comes first. P7-71 runs last.
+
+### P7-61 — Settings: one row family per sub-enum, no silent label
+
+- **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
+- **Priority:** P2. Owner request 2026-12-07 (decision T-73).
+- **Depends on:** —
+- **Files:** `crates/tui/src/screens/settings/**`, `crates/tui/src/settings/{aids,interface}.rs`, `crates/tui/src/app/font.rs`, `crates/tui/src/theme/table.rs`, tests
+- **Problem:** `Field` is one flat enum of 46 variants that mixes four row families (aids, sound, game options, font) and one action
+  (`ClearHistory`); each row property lives in its own module. There are 21 wildcard or `Option` sentinel arms and 12
+  `matches!` checks. A row added without its label compiles and is shown and explained as **Language**
+  (`options.rs:300`, `descriptions.rs:107`). `Option` means "not this family" in `options.rs:185,250`,
+  `sound_rows.rs:37,51,98,106,140,177`, `listen.rs:29`, `game_option_rows.rs:32,43,67`, `font_rows.rs:25,43,49,66,68`,
+  `descriptions.rs:41`, with dead arms behind early returns at `values.rs:188-192` and `change.rs:159-165`. `FIELDS`
+  (`options.rs:66-119`) repeats the tab lists of `tab_fields.rs`; `is_interface` repeats `settings/interface.rs:111-136`;
+  `is_action` is repeated at `key_line.rs:37`. The note of a card font state is written twice (`values.rs:201-203`,
+  `font_rows.rs:55-58`), and the felt of a custom theme is chosen twice (`values.rs:67-70`, `notes.rs:55-60`). The next
+  row, P8-33, costs 16 edits in 6 files. No bug is visible today. Report: Hydrogen (Dad), 2026-12-07.
+- **Root fix:** `Field::Aid(Aid)`, `Field::Sound(SoundField)`, `Field::GameOption(GameOptionField)`, `Field::Font(FontField)`;
+  `label_key`, `description_key`, `value_text_with` and `changed_for_facts` exhaustive without `_`; the order of rows only
+  in `tab_fields.rs`; `CardFontState::note_key()`; one felt helper.
+- **Steps (one pull request, T-73):**
+  - **a) Analysis.** Confirm every site and bug listed here against the code of the day, find the ones the report
+    missed in the same files, and state the root cause in the PR body.
+  - **b) Plan.** The change in the order of its commits, which arms and duplicate decisions disappear, and what the
+    program does after each commit; in the PR body before the first code commit.
+  - **c) Remedy.** The fix at the root as planned; every remaining match on a project type in the touched files is
+    exhaustive, without `_`.
+  - **d) Test optimisation.** Tests of the touched code that draw, build or loop more than they check get lighter.
+  - **e) Low-signal tests out.** Tests that are flaky, repeat another test, or only restate the implementation are
+    removed, each named with a reason in the PR body.
+  - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
+    the type a compile error or a red test instead of a silent default.
+- **Acceptance:** no `_` arm on `Field` or its sub-enums; a new row without a label or description does not compile; P8-33's row needs
+  edits only in its family and `tab_fields.rs`; the Settings screens look the same at 100 × 30 and 160 × 50.
+
+### P7-62 — Help: one window with its tabs, no lost state
+
+- **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
+- **Priority:** P2. Owner request 2026-12-07 (decision T-73).
+- **Depends on:** —
+- **Files:** `crates/tui/src/widgets/overlay/{mod,nav,dock,tabs,help_keys,command_line}.rs`, `crates/tui/src/widgets/overlay/dock/**`, `crates/tui/src/widgets/overlay/how_to_play/**`, `crates/tui/src/app/{modal,dock,event,effects}.rs`, tests
+- **Problem:** The help window is three `Modal` variants (`Help`, `HowToPlay`, `CommandLine`) although it is one window with tabs,
+  so every help and dock boundary puts it together again. The waste key is carried by hand into two variants
+  (`app/modal.rs:115-130`, patched in `app/effects.rs:152,348` and `app/event.rs:204`). **Latent bugs:** Keys or Rules →
+  Command line → back drops the waste key to `Automatic` in `overlay::handle_mouse_with_options` (`overlay/mod.rs:397-405`,
+  masked today by `app/event.rs:204`); Rules → Command line → Rules forgets the chosen game and sets `from_help`. The
+  tabs are compared in pairs (`nav.rs:58-64`, `_ => None`), and "this tab has sub-tabs" is decided in `nav.rs:80` and
+  `dock.rs:209`; `tab_of` and `window_title` use `_` (`nav.rs:21,44`), `rules_of` too (`dock.rs:166`), and
+  `dock_view.rs:45,222,316,334`. The row kinds of a rules page fall into `_` at `dock_view.rs:138-151`. Report: Hydrogen
+  (Oxy), 2026-12-07.
+- **Root fix:** `Modal::Help(HelpWindow)` with one `tab: HelpTab`, the keys, rules and command line parts and one `waste_key`;
+  `HelpTab::has_sub_tabs()` and one action-to-tab mapping; `nav::tab_of`, `nav::modal_for`, `dock::rules_of`,
+  `Modal::waste_key`/`set_waste_key` and the patch at `app/event.rs:204` go away; explicit row kinds in `dock_view.rs`.
+- **Steps (one pull request, T-73):**
+  - **a) Analysis.** Confirm every site and bug listed here against the code of the day, find the ones the report
+    missed in the same files, and state the root cause in the PR body.
+  - **b) Plan.** The change in the order of its commits, which arms and duplicate decisions disappear, and what the
+    program does after each commit; in the PR body before the first code commit.
+  - **c) Remedy.** The fix at the root as planned; every remaining match on a project type in the touched files is
+    exhaustive, without `_`.
+  - **d) Test optimisation.** Tests of the touched code that draw, build or loop more than they check get lighter.
+  - **e) Low-signal tests out.** Tests that are flaky, repeat another test, or only restate the implementation are
+    removed, each named with a reason in the PR body.
+  - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
+    the type a compile error or a red test instead of a silent default.
+- **Acceptance:** both latent bugs have a test that fails before the fix; switching tabs keeps the waste key, the chosen game and the
+  scroll; no `_` arm on `Modal`, `HelpTab` or the rules row kind in the touched files; docked and centred help look
+  the same as before.
+
+### P7-63 — Dialogs: the win window and the text dialogs as their own types
+
+- **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
+- **Priority:** P2. Owner request 2026-12-07 (decision T-73).
+- **Depends on:** P7-62
+- **Files:** `crates/tui/src/widgets/overlay/{mod,win,win_controls,win_sound,dialog}.rs`, `crates/tui/src/app/{modal,effects,snapshot}.rs`, tests
+- **Problem:** `Modal` mixes four custom windows and six text dialogs (`Pause`, `Confirm`, `GraphicsCheck`, `Alert`, `Search`,
+  `NoMoves`), told apart by `text_of` returning `Option<Text>`. A new dialog that forgets an arm is sized and drawn as
+  help, ignores Tab and closes on Enter with `Effect::None` (`overlay/mod.rs:143,156,180,208,221,243,483`). `Confirm`
+  and `GraphicsCheck` invert `yes_focused` differently in `focused_index` and `focus_index` (`overlay/mod.rs:217-218` and
+  `:467-468`). The win window keeps its fields directly on `Modal`, so `win.rs:59,120,215,255` match the whole enum.
+  Five scrollable windows repeat the wheel and page-key handling. Report: Hydrogen (Oxy), 2026-12-07.
+- **Root fix:** `Modal::Win(WinDialog)` like the other custom windows; a `TextDialog` sub-enum for the six text dialogs so focus,
+  Enter and Esc are one exhaustive match; one focus index for both callers; one scroll helper for the five windows.
+- **Steps (one pull request, T-73):**
+  - **a) Analysis.** Confirm every site and bug listed here against the code of the day, find the ones the report
+    missed in the same files, and state the root cause in the PR body.
+  - **b) Plan.** The change in the order of its commits, which arms and duplicate decisions disappear, and what the
+    program does after each commit; in the PR body before the first code commit.
+  - **c) Remedy.** The fix at the root as planned; every remaining match on a project type in the touched files is
+    exhaustive, without `_`.
+  - **d) Test optimisation.** Tests of the touched code that draw, build or loop more than they check get lighter.
+  - **e) Low-signal tests out.** Tests that are flaky, repeat another test, or only restate the implementation are
+    removed, each named with a reason in the PR body.
+  - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
+    the type a compile error or a red test instead of a silent default.
+- **Acceptance:** no `_` arm on `Modal` or `TextDialog`; a test walks one modal of every variant and checks its size, drawing, focus
+  and Enter; the focus index of `Confirm` and `GraphicsCheck` is the same in both places; O-159's screen can add a dialog
+  with compile errors at every place that must know it.
+
+### P7-64 — Keys: each binding has a scope, Quit and the help tell the truth
+
+- **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
+- **Priority:** P2. Owner request 2026-12-07 (decision T-73).
+- **Depends on:** —
+- **Files:** `crates/tui/src/action.rs`, `crates/tui/src/input/**`, `crates/tui/src/app/event.rs`, `crates/tui/src/widgets/overlay/help.rs`, `crates/tui/src/screens/{game_select,stats}.rs`, `crates/tui/src/screens/settings/controls.rs`, `crates/tui/src/screens/main_menu/{banner,mod}.rs`, `crates/tui/src/screens/main_menu.rs`, `locales/*/help.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, tests
+- **Problem:** One `Action` enum carries four vocabularies, and each screen reads it on its own with `_`. **Present bugs:**
+  `q` is shown as Quit on every screen (`input/table.rs:160`, `help.rs:120-146`) but does nothing on Game select,
+  Settings and Statistics (`game_select.rs:363,375`, `settings/controls.rs:125`, `stats.rs:305`): only the main menu, the
+  banner and the board turn it into `Effect::Quit`, while Help and Rules are global (`app/event.rs:124-130`). `f` is
+  shown as "Finish game" everywhere (`action.rs:114`, `help.toml:37`) but toggles a favourite on Game select
+  (`game_select.rs:328`, legend `search.rs:47`). **Keyboard trap:** on the first start, Right moves the focus to the
+  low vision banner (`main_menu.rs:315-318`); Tab then only swaps Yes and Not now (`banner.rs:84-87`), and only Up or
+  Down leaves it (`:92`); its `Quit` and `Back` arms are dead (`main_menu.rs:300-311` consume them first).
+  `Action::ALL` has no user outside tests and only one direction is tested (`input/tests.rs:14-19`); keys are also read
+  as raw `KeyCode` beside the table (`game_select.rs:51,310,314`, `stats.rs:296-304`, `help_keys.rs:107-111`). The same
+  key means different things per screen (`u`, `p`, `[`, `]`), which the help does not say. Reports: DeepSeek (D, E),
+  2026-12-07.
+- **Root fix:** a `Scope` on every key table row, and the help, the footers and the dispatch filter by the current screen;
+  `Quit` handled once beside Help and Rules (it asks, as Ctrl+C does after P8-52); the banner gets its own small input
+  type so Tab leaves it; raw key checks go into the table; `Action::ALL` follows from the table or is tested both ways.
+  The split of `Action` into navigation and one command enum per screen is P8-62.
+- **Steps (one pull request, T-73):**
+  - **a) Analysis.** Confirm every site and bug listed here against the code of the day, find the ones the report
+    missed in the same files, and state the root cause in the PR body.
+  - **b) Plan.** The change in the order of its commits, which arms and duplicate decisions disappear, and what the
+    program does after each commit; in the PR body before the first code commit.
+  - **c) Remedy.** The fix at the root as planned; every remaining match on a project type in the touched files is
+    exhaustive, without `_`.
+  - **d) Test optimisation.** Tests of the touched code that draw, build or loop more than they check get lighter.
+  - **e) Low-signal tests out.** Tests that are flaky, repeat another test, or only restate the implementation are
+    removed, each named with a reason in the PR body.
+  - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
+    the type a compile error or a red test instead of a silent default.
+- **Acceptance:** `q` quits (with the question) from every screen or is not shown there; the help shows for each key what it does on
+  the current screen; Tab and Shift+Tab leave the banner; no raw `KeyCode` binding outside `input/table.rs` except text
+  input; tests for each of these; all nine locales updated.
+
+### P7-65 — Board: one table of the possible moves, one name per action
+
+- **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
+- **Priority:** P2. Owner request 2026-12-07 (decision T-73).
+- **Depends on:** —
+- **Files:** `crates/tui/src/screens/board/{moves_panel,guidance,counters,zoom}.rs`, `crates/tui/src/widgets/guide/keys.rs`, `crates/tui/src/widgets/pile.rs`, `locales/*/board.toml`, tests
+- **Problem:** **Present bug:** in Klondike draw three, when the stock is empty and a pass is left, the `Do:` row and the guide say
+  "turn stock" (`guidance.rs:34-39`, `guide/keys.rs:90-96`) and the possible moves panel says "Turn waste over"
+  (`moves_panel.rs:57-63`): the name of one action is decided in three places, and the recycle state a fourth way
+  (`counters.rs:44-51`). **Likely bug (check):** Golf and TriPeaks show an `e` entry in the panel that can never be used,
+  because `needs_missing_pile` asks whether a waste pile exists, not whether cards leave it (`moves_panel.rs:48-55`); the
+  guide hides it (`guide/keys.rs:35-40`). The 12 board actions are listed in `BOARD_ACTIONS` (`moves_panel.rs:33-46`) and
+  again as arms with `_` in `entry_label` (`:101-127`, `:125`), `reason_of` (`:145-179`, `:178`, unreachable) and
+  `needs_missing_pile` (`:52`); `:116` is dead. In `zoom.rs:31-35` `_` means "auto". Report: hy4, 2026-12-07.
+- **Root fix:** one `BoardEntry` table (action, label rule, reason rule, required pile) that the panel, the guide and the `Do:` row
+  read; one function names the stock action; "cards can leave the waste" from one query of the session, not from pile
+  existence; `ZoomAuto` as an explicit arm.
+- **Steps (one pull request, T-73):**
+  - **a) Analysis.** Confirm every site and bug listed here against the code of the day, find the ones the report
+    missed in the same files, and state the root cause in the PR body.
+  - **b) Plan.** The change in the order of its commits, which arms and duplicate decisions disappear, and what the
+    program does after each commit; in the PR body before the first code commit.
+  - **c) Remedy.** The fix at the root as planned; every remaining match on a project type in the touched files is
+    exhaustive, without `_`.
+  - **d) Test optimisation.** Tests of the touched code that draw, build or loop more than they check get lighter.
+  - **e) Low-signal tests out.** Tests that are flaky, repeat another test, or only restate the implementation are
+    removed, each named with a reason in the PR body.
+  - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
+    the type a compile error or a red test instead of a silent default.
+- **Acceptance:** one name for the stock action in all three places, with a test for the state above; Golf and TriPeaks show no
+  unusable `e`; adding a board action is one row in the table; no `_` on `Action` in `moves_panel.rs` and `zoom.rs`.
+
+### P7-66 — Piles: the kind of a pile is a property of `PileRef`
+
+- **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
+- **Priority:** P2. Owner request 2026-12-07 (decision T-73).
+- **Depends on:** P7-59
+- **Files:** `crates/core/src/pile.rs` (or where `PileRef` lives), `crates/tui/src/screens/board/{mouse,choices,guidance,cursor,moves_panel}.rs`, `crates/tui/src/widgets/{pile,aura}.rs`, `crates/tui/src/layout/{pyramid,tripeaks}.rs`, tests
+- **Problem:** `PileRef` is one enum for the piles of all games, and every consumer works out the kind of a pile again with
+  `matches!` or `_`: only a tableau has depth (`cursor.rs:46`, `mouse.rs:60`), an empty pyramid place has no slot and no
+  focus (`pile.rs:122`, `aura.rs:146`, `cursor.rs:41`), the target is a foundation (`guidance.rs:19,20,28,29`,
+  `moves_panel.rs:137,142`, `choices.rs:49,52`), and `pile.rs:83`. In the layouts, `_` hides a real pile of the game:
+  TriPeaks' waste (`tripeaks.rs:62`) and Pyramid's removed cards `Foundation(0)` (`pyramid.rs:53`); a new pile there would
+  silently take another pile's slot and its mouse area. Reports: hy4 (C), GLM (F), 2026-12-07.
+- **Root fix:** methods on `PileRef` in core (`is_tableau`, `is_foundation`, `is_pyramid`, `has_depth`), read by the TUI; the
+  pyramid and tripeaks layouts name every pile they place and group only the piles of other games.
+- **Steps (one pull request, T-73):**
+  - **a) Analysis.** Confirm every site and bug listed here against the code of the day, find the ones the report
+    missed in the same files, and state the root cause in the PR body.
+  - **b) Plan.** The change in the order of its commits, which arms and duplicate decisions disappear, and what the
+    program does after each commit; in the PR body before the first code commit.
+  - **c) Remedy.** The fix at the root as planned; every remaining match on a project type in the touched files is
+    exhaustive, without `_`.
+  - **d) Test optimisation.** Tests of the touched code that draw, build or loop more than they check get lighter.
+  - **e) Low-signal tests out.** Tests that are flaky, repeat another test, or only restate the implementation are
+    removed, each named with a reason in the PR body.
+  - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
+    the type a compile error or a red test instead of a silent default.
+- **Acceptance:** no `_` arm on `PileRef` in the TUI; the slot of every pile of Pyramid and TriPeaks is named; the board screens look
+  the same; a test per method.
+
+### P7-67 — Board state: the effective waste key and the layout instead of copied settings
+
+- **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
+- **Priority:** P2. Owner request 2026-12-07 (decision T-73).
+- **Depends on:** P7-65
+- **Files:** `crates/tui/src/screens/board/{mod,commands,moves,moves_panel,guidance,mouse,view,guide_view}.rs`, `crates/tui/src/settings/waste_key.rs`, `crates/tui/src/settings.rs`, `crates/tui/src/widgets/{guide/keys,aura,card/mod,card/rows}.rs`, tests
+- **Problem:** `BoardScreen` has 35 fields; `follow` (`mod.rs:334-345`) copies 10 values from the settings and the theme, so the
+  settings are read from three sources (`ctx.settings`, the copies, last-draw rectangles), and a click is tested against
+  the stored `moves_map` and a fresh `chrome()` in one event (`moves_panel.rs:272,279`, `mouse.rs:105,118,125`); only the
+  draw between events keeps them equal. The waste key `Off` is an `Option` (`settings/waste_key.rs:56-78`), the
+  effective key is computed twice (`waste_key.rs:51-53`, `settings.rs:248-250`), and raw and effective values are mixed
+  (`moves.rs:53,65,87-103`, `moves_panel.rs:84,111-117,159,165`, `guidance.rs:26`, dead `?`). The card face is tested
+  five times with `_` (`card/mod.rs:89,101,109`, `card/rows.rs:37,62,68`). The carried state is spread over nine fields
+  (`mod.rs:81-108`). Report: hy4, 2026-12-07.
+- **Root fix:** the board keeps the effective waste key only; it keeps the derived layout (`Chrome`, board geometry) computed once in
+  `draw` and used by drawing and every hit test; `follow` and the ten copies go away; `Face::is_up` and `is_slot`.
+- **Steps (one pull request, T-73):**
+  - **a) Analysis.** Confirm every site and bug listed here against the code of the day, find the ones the report
+    missed in the same files, and state the root cause in the PR body.
+  - **b) Plan.** The change in the order of its commits, which arms and duplicate decisions disappear, and what the
+    program does after each commit; in the PR body before the first code commit.
+  - **c) Remedy.** The fix at the root as planned; every remaining match on a project type in the touched files is
+    exhaustive, without `_`.
+  - **d) Test optimisation.** Tests of the touched code that draw, build or loop more than they check get lighter.
+  - **e) Low-signal tests out.** Tests that are flaky, repeat another test, or only restate the implementation are
+    removed, each named with a reason in the PR body.
+  - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
+    the type a compile error or a red test instead of a silent default.
+- **Acceptance:** no settings copy in `BoardScreen`; drawing and clicks read one layout; tests for a setting changed between two
+  events; no `_` on `Face` or `WasteKey` in the touched files.
+
+### P7-68 — Main menu: one game picker stage, focus as types, entries as one table
+
+- **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
+- **Priority:** P2. Owner request 2026-12-07 (decision T-73).
+- **Depends on:** —
+- **Files:** `crates/tui/src/screens/main_menu.rs`, `crates/tui/src/screens/main_menu/**`, `crates/tui/src/screens/game_select.rs`, `crates/tui/src/screens/game_select/**`, `crates/tui/src/app/menu_cues/**`, tests
+- **Problem:** `Stage::Game` and `Stage::Variants` hold the same picker and differ only in what a start means, which the picker
+  already knows as `Purpose` (`game_select.rs:70-75`); they are handled alike in four places (`main_menu.rs:221-232,
+  240-252,260,416`), `stages.rs:26,114` use `_`, and the `Items` arm of `back()` is dead. Focus is a pair of numbers with
+  tags (`LIST`, `TOGGLE`, `WINNABLE`, `usize::MAX` ids, `ROW_LANGUAGE`, `ROW_BANNER_*`) decided in seven places
+  (`game_select.rs:54-61,146,254,441,445,456,459`, `draw.rs:58,128,230-238`, `toggles.rs:44-60`, `stages.rs:44-53`);
+  `self.folded` copies the folded families and is not filled in `new` (`game_select.rs:119-138`). A menu entry lives in
+  four places (`main_menu.rs:56-71,81,94,403-409`); O-159 adds Achievements there. The seed screen decides "levels are
+  offered" twice (`seed_screen/draw.rs:28-34`, `seed_screen.rs:308-313`). Report: DeepSeek (D), 2026-12-07.
+- **Root fix:** one `Stage::Games(GameSelect)` that asks the picker for its purpose; `enum Focus { List, Undo, Winnable }` and a
+  menu focus enum; the folded families passed in, not copied; `Item::effect` and `Item::opens` in one exhaustive match
+  and one ordered list; the levels decision once.
+- **Steps (one pull request, T-73):**
+  - **a) Analysis.** Confirm every site and bug listed here against the code of the day, find the ones the report
+    missed in the same files, and state the root cause in the PR body.
+  - **b) Plan.** The change in the order of its commits, which arms and duplicate decisions disappear, and what the
+    program does after each commit; in the PR body before the first code commit.
+  - **c) Remedy.** The fix at the root as planned; every remaining match on a project type in the touched files is
+    exhaustive, without `_`.
+  - **d) Test optimisation.** Tests of the touched code that draw, build or loop more than they check get lighter.
+  - **e) Low-signal tests out.** Tests that are flaky, repeat another test, or only restate the implementation are
+    removed, each named with a reason in the PR body.
+  - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
+    the type a compile error or a red test instead of a silent default.
+- **Acceptance:** no `_` on `Stage` or focus; adding a menu entry or a stage is a compile error in every place that must know it; the
+  menu cues keep their places (tests); the screens look the same.
+
+### P7-69 — Theme: every token in one table of its contrast pairs
+
+- **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
+- **Priority:** P2. Owner request 2026-12-07 (decision T-73).
+- **Depends on:** —
+- **Files:** `crates/tui/src/theme/{token_data,palette,low_vision,vision,table_feel}.rs`, `crates/tui/src/card_style.rs`, `crates/tui/src/theme/tests.rs`, `docs/tech/ui-inventory.md`, tests
+- **Problem:** A token that is in none of `TEXT_PAIRS`, `GRAPHIC_PAIRS` or `MARK_PAIRS` (`palette.rs:97-136`) gets no contrast check,
+  no low vision adjustment and no colour vision change, and no test notices: the tests over `Token::ALL` check only named
+  colours (`theme/tests.rs:129-137,149-153`). `low_vision::remap` names about twenty fields by hand (`low_vision.rs:127-156`)
+  and keeps the pair imports alive with `let _ = (TEXT_PAIRS, …)` (`:157`); colour vision remaps pass a new token through
+  `..palette` (`vision.rs:115-149,154-188,192-218`); `Token::ALL` (`token_data.rs:9`) is not forced by the compiler.
+  The rule "font mode without font glyphs falls back to Unicode" is written three times (`card_style.rs:97-103,173-179,186`).
+  `TableFeel::Plain` is excluded by a comparison, so a new feel falls into `_ => continue` and draws nothing
+  (`table_feel.rs:27,36`). Report: GLM (F), 2026-12-07.
+- **Root fix:** one table in `token_data.rs` that gives each token its kind and pairs, the three pair lists derived from it or
+  checked against it, and the generic part of `low_vision::remap` driven by it; one glyph resolver for the three card
+  glyph kinds; an exhaustive `TableFeel` match.
+- **Steps (one pull request, T-73):**
+  - **a) Analysis.** Confirm every site and bug listed here against the code of the day, find the ones the report
+    missed in the same files, and state the root cause in the PR body.
+  - **b) Plan.** The change in the order of its commits, which arms and duplicate decisions disappear, and what the
+    program does after each commit; in the PR body before the first code commit.
+  - **c) Remedy.** The fix at the root as planned; every remaining match on a project type in the touched files is
+    exhaustive, without `_`.
+  - **d) Test optimisation.** Tests of the touched code that draw, build or loop more than they check get lighter.
+  - **e) Low-signal tests out.** Tests that are flaky, repeat another test, or only restate the implementation are
+    removed, each named with a reason in the PR body.
+  - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
+    the type a compile error or a red test instead of a silent default.
+- **Acceptance:** a token missing from the table fails a test; `let _ =` in `low_vision.rs` is gone; the contrast tables in
+  `ui-inventory.md` are unchanged or updated with the reason; no `_` on `GlyphMode` or `TableFeel`.
+
+### P7-70 — App: one owner per screen, effects that say what they are
+
+- **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
+- **Priority:** P2. Owner request 2026-12-07 (decision T-73).
+- **Depends on:** —
+- **Files:** `crates/tui/src/app/{event,draw,snapshot,effects,menu_cues,winnable,deals,persist}.rs`, `crates/tui/src/app/menu_cues/**`, `crates/tui/src/screens/mod.rs`, tests
+- **Problem:** `App` holds a screen tag and five screens and asks the tag nine questions in nine exhaustive matches
+  (`event.rs:132,167,178,256`, `menu_cues.rs:127,166,178`, `draw.rs:28`, `snapshot.rs:337`), each with its own default
+  for a new screen. `acts()` (`menu_cues.rs:46-55`) is a negative `matches!`, so a new `Effect` counts as "the player
+  acted". `Effect::Board(Action)` builds the action's key again and runs the whole input path (`effects.rs:63-71`,
+  `input/table.rs:207-217`), and an action without a key is silently dropped (`effects.rs:67`). What the deal check knows
+  is decided twice (`winnable.rs:116-122`, `:131-138`), and `Origin::Chosen if !solver_covers(..)` (`effects.rs:268`)
+  repeats `effects.rs:223`. `apply` runs two or three times per input (`event.rs:69,74`, `effects.rs:69`), and a win is
+  found only in `sync_board` (`persist.rs:24-33`), which matters for O-158. Report: DeepSeek (E), 2026-12-07.
+- **Root fix:** one enum with the screens as payloads that answers all nine questions; `Effect::is_silent` as an exhaustive method;
+  `Effect::Board` calls the board directly; one method for what the deal check knows; `Origin` carries its decision.
+- **Steps (one pull request, T-73):**
+  - **a) Analysis.** Confirm every site and bug listed here against the code of the day, find the ones the report
+    missed in the same files, and state the root cause in the PR body.
+  - **b) Plan.** The change in the order of its commits, which arms and duplicate decisions disappear, and what the
+    program does after each commit; in the PR body before the first code commit.
+  - **c) Remedy.** The fix at the root as planned; every remaining match on a project type in the touched files is
+    exhaustive, without `_`.
+  - **d) Test optimisation.** Tests of the touched code that draw, build or loop more than they check get lighter.
+  - **e) Low-signal tests out.** Tests that are flaky, repeat another test, or only restate the implementation are
+    removed, each named with a reason in the PR body.
+  - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
+    the type a compile error or a red test instead of a silent default.
+- **Acceptance:** `Screen` is matched in one place; a new `Effect` or screen is a compile error where it matters; a keyless board
+  action from a button works (test); behaviour of the menu cues unchanged (tests).
+
+### P7-71 — TUI: the remaining matches on project types are exhaustive
+
+- **Owner:** Small (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
+- **Priority:** P2. Owner request 2026-12-07 (decision T-73).
+- **Depends on:** P7-61, P7-62, P7-63, P7-64, P7-65, P7-66, P7-67, P7-68, P7-69, P7-70
+- **Files:** `crates/tui/src/**` (only the arms that are left), `tests/architecture` or the existing lint in `xtask`, tests
+- **Problem:** After the root fixes some `_` arms on project types remain where a default is right but should be written out (for
+  example `UserTheme` accessors, `Rank` labels, `Option<Action>` in a widget). A lint or test should keep new silent
+  arms from coming back.
+- **Root fix:** each remaining `_` on a project enum becomes named arms, or stays with a one-line reason (`// reason:` is not allowed:
+  a `#[allow]`-style list in the lint with the reason); open domains (`KeyCode`, `char`, numbers, external enums) stay.
+- **Steps (one pull request, T-73):**
+  - **a) Analysis.** Confirm every site and bug listed here against the code of the day, find the ones the report
+    missed in the same files, and state the root cause in the PR body.
+  - **b) Plan.** The change in the order of its commits, which arms and duplicate decisions disappear, and what the
+    program does after each commit; in the PR body before the first code commit.
+  - **c) Remedy.** The fix at the root as planned; every remaining match on a project type in the touched files is
+    exhaustive, without `_`.
+  - **d) Test optimisation.** Tests of the touched code that draw, build or loop more than they check get lighter.
+  - **e) Low-signal tests out.** Tests that are flaky, repeat another test, or only restate the implementation are
+    removed, each named with a reason in the PR body.
+  - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
+    the type a compile error or a red test instead of a silent default.
+- **Acceptance:** the lint or test fails on a new `_ =>` over a project enum in `crates/tui` outside the allowed list; the list is
+  short and every entry has a reason.
+
 ## Moved from phase 6 (review 2026-11-26)
 
 These cards were planned for phase 6 and were not its exit criteria; they keep their IDs. On 2026-12-05 (decision T-69)
@@ -480,7 +900,10 @@ the solver cards after P7-56, the hint cards P6-11 and P6-10, and O-119 moved on
     not call another one; what it produces (a notice) goes into the `Outbox`, and the app handles the outbox after the
     event, so no observer runs inside another.
   - **One place where events are made:** where the app already applies the effects of an action (`app/event.rs`,
-    `apply(effect)`), not in widgets.
+    `apply(effect)`), not in widgets. A win is found only in `sync_board` (`app/persist.rs`), which `apply` calls at its
+    end, so the won event is made there; and `apply` runs two or three times for one input (`app/event.rs` and the
+    nested call in `app/effects.rs`), so events are collected while effects are applied and the observers are called
+    **once, at the end of `App::handle`**, where the outbox is drained (analysis E, 2026-12-07, T-73).
   - **The log observer.** Every event at `debug` (for the developer); what a client or the front desk needs to read in a
     release build at `info` (for this card: a notice shown; O-159 adds an achievement earned). No personal data.
   - **Notifications.** A queue of notices in the app: an icon, a localization key with arguments, and a time. A notice

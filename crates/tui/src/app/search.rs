@@ -2,6 +2,8 @@
 //! asks the solver about up to [`SEED_CAP`] fresh seeds, stops at the first that is proven
 //! winnable and, when the cap is reached, keeps the first seed that stayed unknown as a candidate.
 
+use std::time::Instant;
+
 use oxysol_core::Variant;
 
 use crate::solver::{Answer, Proof};
@@ -69,6 +71,12 @@ pub(super) enum Step {
 pub(super) struct Search {
     pub variant: Variant,
     pub undo_allowed: bool,
+    /// When the search began; the progress dialog waits before it appears (P8-55).
+    pub started: Instant,
+    /// When the progress dialog appeared, if it did; once shown it stays a minimum time (P8-55).
+    pub shown: Option<Instant>,
+    /// The winnable seed the solver proved, which is dealt once the dialog had its time.
+    pub found: Option<u64>,
     first_id: u64,
     seeds: Vec<u64>,
     tried: u32,
@@ -77,10 +85,13 @@ pub(super) struct Search {
 }
 
 impl Search {
-    pub fn new(variant: Variant, undo_allowed: bool) -> Self {
+    pub fn new(variant: Variant, undo_allowed: bool, started: Instant) -> Self {
         Self {
             variant,
             undo_allowed,
+            started,
+            shown: None,
+            found: None,
             first_id: 0,
             seeds: Vec::new(),
             tried: 0,
@@ -132,6 +143,11 @@ impl Search {
         self.candidate
     }
 
+    /// Whether the batch in progress reached its cap and the dialog has to ask what to do.
+    pub fn is_capped(&self) -> bool {
+        self.capped
+    }
+
     pub fn progress(&self, focus: usize) -> SearchProgress {
         SearchProgress {
             variant: self.variant,
@@ -149,7 +165,11 @@ mod tests {
     use super::*;
 
     fn search(seeds: u64) -> Search {
-        let mut search = Search::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), true);
+        let mut search = Search::new(
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            true,
+            Instant::now(),
+        );
         search.begin_batch(10, (100..100 + seeds).collect());
         search
     }

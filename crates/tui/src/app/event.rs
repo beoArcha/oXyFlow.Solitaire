@@ -6,6 +6,7 @@ use ratatui::crossterm::event::{KeyEvent, KeyEventKind, MouseEvent, MouseEventKi
 use ratatui::layout::Rect;
 
 use super::menu_cues::acts;
+use super::quit::QUIT_PROMPT;
 use super::{App, Modal, Screen};
 use crate::action::Action;
 use crate::input::{Input, action_for_key, is_text_key, primary_key_event, without_caps_lock};
@@ -35,11 +36,19 @@ impl App {
         let effect = match input {
             Input::Key(key) => {
                 self.pointer = None;
-                self.on_key(key)
+                if self.quit_asked.is_some() {
+                    self.on_quit_key(key)
+                } else {
+                    self.on_key(key)
+                }
             }
             Input::Mouse(event) => {
                 self.pointer = hover_cell(&event);
-                self.on_mouse(&event)
+                if self.quit_asked.is_some() {
+                    self.on_quit_mouse(&event)
+                } else {
+                    self.on_mouse(&event)
+                }
             }
             Input::Resize(width, height) => {
                 self.area = Some((width, height));
@@ -96,7 +105,7 @@ impl App {
     /// same path for both, so a button does exactly what its key does.
     pub(super) fn run(&mut self, key: KeyEvent, action: Option<Action>) -> Effect {
         if action == Some(Action::ForceQuit) {
-            return Effect::Quit;
+            return self.force_quit();
         }
         self.board.interrupt_finish();
         if self.too_small() {
@@ -105,6 +114,9 @@ impl App {
             } else {
                 Effect::None
             };
+        }
+        if let Some(effect) = self.search_route(action) {
+            return effect;
         }
         if let Some(effect) = self.dock_route(&key, action) {
             return effect;
@@ -124,6 +136,27 @@ impl App {
             Screen::Settings => self.settings_screen.handle(&key, action, &ctx),
             Screen::Stats => self.stats.handle(&key, action),
         }
+    }
+
+    /// Ctrl+C asks before it quits: the question opens over every screen and window, and the next
+    /// Ctrl+C in it quits. It is a layer of its own, so the screen, the open window and the board
+    /// stay exactly as they were; beneath the size notice there is no room for a dialog, so there
+    /// Ctrl+C quits at once. The question the `q` key and Esc on the main menu open is the modal
+    /// one, and Ctrl+C in it quits too.
+    fn force_quit(&mut self) -> Effect {
+        if self.too_small() || self.asks_to_quit() || self.quit_asked.is_some() {
+            return Effect::Quit;
+        }
+        self.quit_asked = Some(super::quit::NO);
+        Effect::None
+    }
+
+    /// Whether the open dialog is the question whether to quit.
+    fn asks_to_quit(&self) -> bool {
+        matches!(
+            &self.modal,
+            Some(Modal::Confirm { prompt, .. }) if *prompt == QUIT_PROMPT
+        )
     }
 
     /// The footer button under `cell` on the active screen, if any; no modal may be open.
@@ -191,8 +224,23 @@ impl App {
         })
     }
 
+    /// While a search runs without its progress dialog, the search owns the keys and the mouse:
+    /// Esc cancels it and every other input waits instead of reaching the game below (P8-55).
+    fn search_route(&mut self, action: Option<Action>) -> Option<Effect> {
+        if self.search.is_none() || self.modal.is_some() {
+            return None;
+        }
+        if action == Some(Action::Back) {
+            self.cancel_search();
+        }
+        Some(Effect::None)
+    }
+
     fn on_mouse(&mut self, event: &MouseEvent) -> Effect {
         if self.too_small() {
+            return Effect::None;
+        }
+        if self.search_route(None).is_some() {
             return Effect::None;
         }
         if let Some(action) = left_press(event).and_then(|cell| self.footer_action_at(cell)) {

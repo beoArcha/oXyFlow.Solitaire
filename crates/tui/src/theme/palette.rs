@@ -116,8 +116,7 @@ pub const TEXT_PAIRS: [(Token, Token); 17] = [
 
 /// Graphics that carry meaning on the felt; each must reach 3:1 (WCAG 1.4.11). The edge between the
 /// felt and the screen is [`Palette::field_edge_pair`], which depends on the theme.
-pub const GRAPHIC_PAIRS: [(Token, Token); 6] = [
-    (Token::BorderFocus, Token::Table),
+pub const GRAPHIC_PAIRS: [(Token, Token); 5] = [
     (Token::CardBack, Token::Table),
     (Token::Slot, Token::Table),
     (Token::Target, Token::Table),
@@ -131,7 +130,7 @@ pub const MARK_PAIRS: [(Token, Token); 6] = [
     (Token::Target, Token::Table),
     (Token::Selection, Token::Table),
     (Token::Hint, Token::Table),
-    (Token::BorderFocus, Token::Table),
+    (Token::BorderFocus, Token::Surface),
     (Token::Slot, Token::Table),
     (Token::Border, Token::Surface),
 ];
