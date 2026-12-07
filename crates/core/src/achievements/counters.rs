@@ -2,7 +2,9 @@
 
 use std::collections::BTreeMap;
 
-use crate::game::{DrawCount, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules};
+use crate::game::{
+    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
+};
 
 /// Stable keys for global achievement counters.
 pub mod keys {
@@ -25,7 +27,8 @@ pub const fn variant_name(variant: Variant) -> &'static str {
         Variant::Spider(SuitCount::One) => "spider_one",
         Variant::Spider(SuitCount::Two) => "spider_two",
         Variant::Spider(SuitCount::Four) => "spider_four",
-        Variant::FreeCell => "free_cell",
+        Variant::FreeCell(FreeCellRules::Classic) => "free_cell",
+        Variant::FreeCell(FreeCellRules::BakersGame) => "bakers_game",
         Variant::Pyramid(PyramidRules::Relaxed) => "pyramid_relaxed",
         Variant::Pyramid(PyramidRules::Classic) => "pyramid_classic",
         Variant::Yukon(YukonRules::Classic) => "yukon_classic",
