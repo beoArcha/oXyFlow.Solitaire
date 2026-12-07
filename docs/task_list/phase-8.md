@@ -39,7 +39,7 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it has 56.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-34 during step 1, P8-13 during step 4. The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
@@ -1252,3 +1252,25 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
 - **Acceptance:** tests for keyboard and mouse in both places, for the shared value, for ASCII, for the longest translation at
   the smallest supported size, and for a game with changed rules. Pictures of both screens are in the PR.
 
+## Achievements: the rest of the list (2026-12-07)
+
+Decision T-71: phase 7 gets the counters, the first five achievements, the events and the screen (O-121, O-158, O-159).
+The rest of the list of 2026-12-04 comes here.
+
+### O-160 — Achievements: the rest of the list and the latest one in the corner
+
+- **Owner:** Medium
+- **Priority:** P3. Owner list 2026-12-04, split off O-121 on 2026-12-07 (decision T-71).
+- **Depends on:** O-159
+- **Files:** `crates/core/src/achievements/**`, `crates/tui/src/events/**`, `crates/tui/src/screens/board/header.rs`,
+  `crates/tui/src/screens/main_menu.rs`, `crates/tui/src/screens/achievements.rs`, `crates/tui/src/glyphs.rs`,
+  `locales/*/achievements.toml`, `docs/tech/architecture.md`, tests
+- **Scope:**
+  - **New counters and rules** in the registry of O-121, each a condition on counters: every variant of a family won
+    (one per family), every variant started, wins in a row 3, 5 and 10 (`best_win_streak`), wins in total 50, 100 and 500,
+    a win without help (needs counters of hints shown and undos made per game).
+  - **The corner:** the latest earned achievement (icon and name) in the top right corner of the main menu and the board
+    header when there is room; it is the first thing dropped when there is not.
+  - An achievement stays earned when its family gets another variant.
+- **Acceptance:** core tests per new rule; the corner shows the latest one and is dropped first at 100 × 30; every offered
+  locale fits.
