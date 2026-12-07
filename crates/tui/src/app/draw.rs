@@ -57,5 +57,9 @@ impl App {
                 }
             }
         }
+        if let Some(focus) = self.quit_asked {
+            let question = self.quit_question(focus);
+            self.modal_footer = overlay::draw(frame, area, &question, &self.board, &ctx);
+        }
     }
 }

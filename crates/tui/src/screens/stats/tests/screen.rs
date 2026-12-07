@@ -128,8 +128,10 @@ fn c_and_the_copy_button_put_the_seed_on_the_clipboard_and_announce_it() {
 }
 
 #[test]
-fn ctrl_c_still_quits_and_does_not_copy() {
+fn ctrl_c_asks_then_quits_and_does_not_copy() {
     let mut h = open_stats(three_games(), 100, 30);
+    ctrl_c(&mut h);
+    assert!(!h.app.should_quit());
     ctrl_c(&mut h);
     assert!(h.app.should_quit());
     assert!(h.clipboard.borrow().copies.is_empty());

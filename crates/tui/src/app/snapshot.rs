@@ -245,9 +245,9 @@ impl App {
     /// Read-only snapshot of the current UI state. Never mutates application state.
     pub fn snapshot(&self) -> UiSnapshot {
         let area = self.screen_rect();
-        let overlay_rect = self
-            .modal
-            .as_ref()
+        let question = self.quit_asked.map(|focus| self.quit_question(focus));
+        let above = question.as_ref().or(self.modal.as_ref());
+        let overlay_rect = above
             .and_then(|m| {
                 overlay::rect_for(
                     area,
@@ -260,7 +260,9 @@ impl App {
             })
             .map(RectSnapshot::from);
         let data = self.screen_snapshot();
-        let focus = if self.modal_takes_keys() {
+        let focus = if question.is_some() {
+            question.as_ref().map(modal_focus)
+        } else if self.modal_takes_keys() {
             self.modal.as_ref().map(modal_focus)
         } else {
             data.focus
@@ -272,12 +274,12 @@ impl App {
         UiSnapshot {
             screen: ScreenKind::from(self.screen),
             mode: data.mode,
-            active_overlay: self.modal.as_ref().map(OverlayKind::of),
+            active_overlay: above.map(OverlayKind::of),
             overlay_rect,
             dock_mode: self.dock_snapshot(),
             focus,
             hover: self.pointer.map(|(x, y)| CellPos { x, y }),
-            tooltip_visible: self.modal.is_none() && data.tooltip_visible,
+            tooltip_visible: above.is_none() && data.tooltip_visible,
             status_line: data.status_line,
             last_error,
             game_stats: self.game_stats_snapshot(),

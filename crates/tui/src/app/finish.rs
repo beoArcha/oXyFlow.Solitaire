@@ -5,7 +5,7 @@ use crate::screens::Effect;
 
 impl App {
     pub(super) fn advance_finish(&mut self) -> Effect {
-        if self.screen != Screen::Board || self.modal.is_some() {
+        if self.screen != Screen::Board || self.modal.is_some() || self.quit_asked.is_some() {
             return Effect::None;
         }
         self.board.advance(self.now, self.settings.auto_finish)
