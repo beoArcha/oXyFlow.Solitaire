@@ -3,6 +3,7 @@
 //! limit bounds the memory too. The steps come from [`Model::ranked_steps`], which may leave some
 //! out, so giving up is always `OutOfBudget`, never `Exhausted`.
 
+use super::best_first::{Chunks, Store, Whole};
 use super::{Finisher, Model, Outcome, Searched, path_to, solution};
 use crate::solver::hash::seen_with_budget;
 use std::cmp::Reverse;
@@ -16,18 +17,68 @@ pub(in crate::solver) struct WeightedConfig {
     pub(in crate::solver) children: usize,
 }
 
-struct Node<M: Model> {
-    state: M,
-    parent: usize,
-    step: Option<M::Step>,
+struct Node<K, S> {
+    kept: K,
+    parent: u32,
+    step: Option<S>,
     depth: u32,
 }
 
-type Open = BinaryHeap<Reverse<(u32, Reverse<usize>)>>;
+struct Tree<'a, M: Model, S: Store<M>> {
+    store: &'a S,
+    nodes: Chunks<Node<S::Kept, M::Step>>,
+    open: BinaryHeap<Reverse<(u32, Reverse<u32>)>>,
+    g_weight: u32,
+}
 
-/// Searches from `root` with `used` positions already spent and `limit` as the total.
-pub(in crate::solver) fn search<M: Model>(
+impl<M: Model, S: Store<M>> Tree<'_, M, S> {
+    fn add(&mut self, position: M, parent: u32, step: Option<M::Step>, depth: u32) -> Option<()> {
+        let id = u32::try_from(self.nodes.len()).ok()?;
+        let priority = depth
+            .saturating_mul(self.g_weight)
+            .saturating_add(position.score());
+        self.nodes.push(Node {
+            kept: self.store.keep(position)?,
+            parent,
+            step,
+            depth,
+        });
+        self.open.push(Reverse((priority, Reverse(id))));
+        Some(())
+    }
+
+    fn restore(&self, id: u32) -> Option<(M, u32)> {
+        let node = self.nodes.get(usize::try_from(id).ok()?)?;
+        Some((self.store.restore(&node.kept)?, node.depth))
+    }
+
+    fn path(&self, id: u32) -> Vec<M::Step> {
+        path_to(usize::try_from(id).unwrap_or(usize::MAX), |at| {
+            let node = self.nodes.get(at)?;
+            Some((usize::try_from(node.parent).ok()?, node.step))
+        })
+    }
+}
+
+/// Searches from `root` with `used` positions already spent and `limit` as the total, keeping
+/// generated positions in `store` (or whole positions when `store` is `None`).
+pub(in crate::solver) fn search<M: Model, S: Store<M>>(
     root: &M,
+    store: Option<&S>,
+    used: u64,
+    limit: u64,
+    config: WeightedConfig,
+    finish: Finisher,
+) -> Searched {
+    match store {
+        Some(store) => search_stored(root, store, used, limit, config, finish),
+        None => search_stored(root, &Whole, used, limit, config, finish),
+    }
+}
+
+fn search_stored<M: Model, S: Store<M>>(
+    root: &M,
+    store: &S,
     used: u64,
     limit: u64,
     config: WeightedConfig,
@@ -36,21 +87,27 @@ pub(in crate::solver) fn search<M: Model>(
     let mut used = used;
     let mut seen = seen_with_budget(limit.saturating_sub(used));
     seen.insert(root.key());
-    let mut nodes = vec![Node {
-        state: root.clone(),
-        parent: 0,
-        step: None,
-        depth: 0,
-    }];
-    let mut open = Open::new();
-    open.push(Reverse((root.score(), Reverse(0))));
+    let mut tree = Tree {
+        store,
+        nodes: Chunks::new(),
+        open: BinaryHeap::new(),
+        g_weight: config.g_weight,
+    };
+    if tree.add(root.clone(), 0, None, 0).is_none() {
+        return Searched {
+            outcome: Outcome::OutOfBudget,
+            nodes: used,
+        };
+    }
     let mut sink = Vec::new();
     let mut candidates = Vec::new();
-    while let Some(Reverse((_, Reverse(id)))) = open.pop() {
-        let Some(parent_depth) = nodes.get(id).map(|node| node.depth) else {
-            continue;
+    while let Some(Reverse((_, Reverse(id)))) = tree.open.pop() {
+        let Some((parent, parent_depth)) = tree.restore(id) else {
+            return Searched {
+                outcome: Outcome::OutOfBudget,
+                nodes: used,
+            };
         };
-        let parent = nodes[id].state.clone();
         parent.ranked_steps(config.children, &mut candidates);
         for &(_, step) in &candidates {
             let mut child = parent.clone();
@@ -67,7 +124,7 @@ pub(in crate::solver) fn search<M: Model>(
             }
             used += 1;
             if child.is_won() || child.may_finish() {
-                let mut path = path_to(id, |at| nodes.get(at).map(|node| (node.parent, node.step)));
+                let mut path = tree.path(id);
                 path.push(step);
                 if let Some(moves) = solution(root, &[], &path, &child, finish) {
                     return Searched {
@@ -76,17 +133,13 @@ pub(in crate::solver) fn search<M: Model>(
                     };
                 }
             }
-            let child_depth = parent_depth + 1;
-            let priority = child_depth
-                .saturating_mul(config.g_weight)
-                .saturating_add(child.score());
-            open.push(Reverse((priority, Reverse(nodes.len()))));
-            nodes.push(Node {
-                state: child,
-                parent: id,
-                step: Some(step),
-                depth: child_depth,
-            });
+            let child_depth = parent_depth.saturating_add(1);
+            if tree.add(child, id, Some(step), child_depth).is_none() {
+                return Searched {
+                    outcome: Outcome::OutOfBudget,
+                    nodes: used,
+                };
+            }
         }
     }
     Searched {

@@ -7,16 +7,16 @@ use crate::solver::hash::{PositionHash, column_hash};
 
 pub(super) const COLUMNS: usize = 10;
 pub(super) const RUN: usize = 13;
-const RUNS_TO_WIN: u8 = 8;
-const COLUMN_CAPACITY: usize = 104;
-const STOCK_CAPACITY: usize = 50;
+pub(super) const RUNS_TO_WIN: u8 = 8;
+pub(super) const COLUMN_CAPACITY: usize = 104;
+pub(super) const STOCK_CAPACITY: usize = 50;
 
 #[derive(Clone)]
 pub(in crate::solver) struct Position {
     pub(super) cols: [[Face; COLUMN_CAPACITY]; COLUMNS],
     pub(super) len: [usize; COLUMNS],
     pub(super) hidden: [usize; COLUMNS],
-    stock: [Face; STOCK_CAPACITY],
+    pub(super) stock: [Face; STOCK_CAPACITY],
     pub(super) stock_len: usize,
     pub(super) removed: u8,
 }
@@ -132,6 +132,19 @@ impl Position {
 
     pub(super) fn is_won(&self) -> bool {
         self.removed == RUNS_TO_WIN
+    }
+
+    pub(super) fn total_cards(&self) -> usize {
+        self.len.iter().sum::<usize>() + self.stock_len + RUN * usize::from(self.removed)
+    }
+
+    pub(super) fn same(&self, other: &Self) -> bool {
+        self.len == other.len
+            && self.hidden == other.hidden
+            && self.stock_len == other.stock_len
+            && self.removed == other.removed
+            && self.stock[..self.stock_len] == other.stock[..other.stock_len]
+            && (0..COLUMNS).all(|i| self.cols[i][..self.len[i]] == other.cols[i][..other.len[i]])
     }
 
     pub(super) fn key(&self) -> u128 {

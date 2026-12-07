@@ -5,6 +5,7 @@
 //! share one key. Nothing is pruned that a win could need, so an exhausted search is a proof.
 
 mod heuristic;
+mod layout;
 mod multi;
 mod multi_moves;
 mod position;
