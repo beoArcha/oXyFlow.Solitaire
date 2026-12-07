@@ -58,7 +58,7 @@ fn the_statistics_check_one_deal_or_all_by_shift_and_not_by_caps_lock() {
     for (letter, modifiers, checked) in [('W', FREE, 1), ('w', HELD, 2), ('W', HELD, 2)] {
         let mut h = playing();
         h.app.apply(Effect::Start {
-            variant: oxysol_core::Variant::FreeCell,
+            variant: oxysol_core::Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
             seed: Some(6),
             undo_allowed: true,
         });

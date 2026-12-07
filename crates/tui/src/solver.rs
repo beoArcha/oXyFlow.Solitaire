@@ -209,7 +209,7 @@ mod tests {
     #[test]
     fn the_null_solver_answers_unknown_and_forgets_on_cancel() {
         let mut solver = NullSolver::default();
-        let query = Query::deal(5, Variant::FreeCell, 1);
+        let query = Query::deal(5, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1);
         solver.submit(query.clone());
         assert_eq!(
             solver.poll(),
@@ -226,10 +226,10 @@ mod tests {
     #[test]
     fn cancelling_a_lane_keeps_the_answers_of_the_other_one() {
         let mut solver = NullSolver::default();
-        let deal = Query::deal(1, Variant::FreeCell, 1);
+        let deal = Query::deal(1, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1);
         let position = Query {
             played: vec![Move::Stock],
-            ..Query::deal(2, Variant::FreeCell, 1)
+            ..Query::deal(2, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1)
         };
         assert_eq!(position.lane(), Lane::Position);
         solver.submit(deal);
@@ -252,5 +252,27 @@ mod tests {
         solver.submit(query);
         solver.cancel(Lane::Deals);
         assert!(solver.poll().is_empty());
+    }
+
+    #[test]
+    fn solver_covers_stays_off_for_one_to_three_freecell_cells() {
+        for rules in [
+            oxysol_core::FreeCellRules::Classic,
+            oxysol_core::FreeCellRules::BakersGame,
+        ] {
+            let variant = Variant::FreeCell(rules);
+            assert!(solver_covers(variant, GameOptions::DEFAULT));
+            for cells in [
+                oxysol_core::FreeCellCells::One,
+                oxysol_core::FreeCellCells::Two,
+                oxysol_core::FreeCellCells::Three,
+            ] {
+                let options = GameOptions {
+                    freecell_cells: cells,
+                    ..GameOptions::DEFAULT
+                };
+                assert!(!solver_covers(variant, options), "{rules:?} {cells:?}");
+            }
+        }
     }
 }

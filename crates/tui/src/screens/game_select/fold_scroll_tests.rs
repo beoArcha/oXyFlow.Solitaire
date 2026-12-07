@@ -272,7 +272,7 @@ fn families_fold_and_unfold_by_keys_and_mouse_with_count() {
 fn favourites_group_folds_like_a_family_and_folded_set_survives_restart() {
     let mut h = select_with(
         Settings {
-            favourites: vec![Variant::FreeCell],
+            favourites: vec![Variant::FreeCell(oxysol_core::FreeCellRules::Classic)],
             ..Settings::default()
         },
         TRUE_COLOR,

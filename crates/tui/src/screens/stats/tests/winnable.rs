@@ -17,7 +17,7 @@ use crate::test_support::Harness;
 
 const WIDTH: u16 = 100;
 const HEIGHT: u16 = 30;
-const FREECELL: Variant = Variant::FreeCell;
+const FREECELL: Variant = Variant::FreeCell(oxysol_core::FreeCellRules::Classic);
 
 fn in_locale<T>(locale: Locale, read: impl FnOnce() -> T) -> T {
     set_locale(locale);

@@ -216,7 +216,7 @@ fn unreadable_storage_at_startup_opens_an_alert_and_uses_defaults() {
 #[test]
 fn a_saved_game_can_be_resumed() {
     let storage = MemoryStorage {
-        game: Some(saved_game(Variant::FreeCell, 99)),
+        game: Some(saved_game(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 99)),
         ..MemoryStorage::new()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
@@ -230,7 +230,7 @@ fn a_saved_game_can_be_resumed() {
 
 #[test]
 fn an_unrestorable_saved_game_alerts_instead_of_starting() {
-    let mut saved = saved_game(Variant::FreeCell, 99);
+    let mut saved = saved_game(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 99);
     saved.record.cursor = 5;
     let storage = MemoryStorage {
         game: Some(saved),
@@ -246,13 +246,13 @@ fn an_unrestorable_saved_game_alerts_instead_of_starting() {
 fn a_typed_seed_bypasses_the_seed_source() {
     let mut h = Harness::new();
     h.app.apply(Effect::Start {
-        variant: Variant::FreeCell,
+        variant: Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
         seed: Some(7),
         undo_allowed: true,
     });
     assert!(h.app.board().session().is_some_and(|s| s.seed() == 7));
     h.app.apply(Effect::Start {
-        variant: Variant::FreeCell,
+        variant: Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
         seed: None,
         undo_allowed: true,
     });

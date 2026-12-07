@@ -1,7 +1,7 @@
 mod damage;
 
 use super::*;
-use crate::game::{Variant, deal};
+use crate::game::{FreeCellCells, FreeCellRules, GameOptions, Variant, deal_with};
 use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
@@ -25,18 +25,29 @@ const COMPARED_BUDGET: u64 = 20_000;
 const SHORT_BUDGET: u64 = 100;
 const FULL_SEEDS: u64 = 200;
 
-fn settled(piles: &[PileSnapshot]) -> Position {
-    let mut position = Position::from_piles(piles).unwrap();
+fn settled(rules: FreeCellRules, cells: FreeCellCells, piles: &[PileSnapshot]) -> Position {
+    let mut position = Position::from_piles(rules, cells, piles).unwrap();
     position.settle(&mut Vec::new());
     position
 }
 
 fn dealt(seed: u64) -> Position {
-    settled(&deal(Variant::FreeCell, seed).piles())
+    dealt_with(FreeCellRules::Classic, FreeCellCells::Four, seed)
+}
+
+fn dealt_with(rules: FreeCellRules, cells: FreeCellCells, seed: u64) -> Position {
+    let options = GameOptions {
+        freecell_cells: cells,
+        ..GameOptions::DEFAULT
+    };
+    settled(rules, cells, &deal_with(Variant::FreeCell(rules), seed, options).piles())
 }
 
 #[track_caller]
-fn assert_comes_back(layout: &ClassicLayout, position: &Position) {
+fn assert_comes_back<const ACTIVE_CELLS: usize, const PARENT_BITS: u32>(
+    layout: &Layout<ACTIVE_CELLS, PARENT_BITS>,
+    position: &Position,
+) {
     let packed = layout.encode(position).unwrap();
     assert!(layout.decode(packed).unwrap().same(position));
 }
@@ -132,8 +143,8 @@ fn random_reachable_positions_come_back_from_a_dealt_and_a_mid_game_root() {
 
 #[test]
 fn every_position_of_a_random_game_is_a_root_and_so_are_its_children() {
-    walk(Variant::FreeCell, |game, _, _| {
-        let root = settled(&game.piles());
+    walk(Variant::FreeCell(FreeCellRules::Classic), |game, _, _| {
+        let root = settled(FreeCellRules::Classic, FreeCellCells::Four, &game.piles());
         let layout = ClassicLayout::of(&root).unwrap();
         let mut steps = Vec::new();
         root.steps(&mut steps);
@@ -143,6 +154,40 @@ fn every_position_of_a_random_game_is_a_root_and_so_are_its_children() {
             assert_comes_back(&layout, &child);
         }
     });
+}
+
+fn check_variant_round_trips<const ACTIVE_CELLS: usize, const PARENT_BITS: u32>(
+    rules: FreeCellRules,
+    cells: FreeCellCells,
+) {
+    for seed in 0..8 {
+        let root = dealt_with(rules, cells, seed);
+        let layout = Layout::<ACTIVE_CELLS, PARENT_BITS>::of(&root).unwrap();
+        let mut position = root.clone();
+        let mut rng = SplitMix64::new(seed + 100);
+        for _ in 0..30 {
+            let mut steps = Vec::new();
+            position.steps(&mut steps);
+            if steps.is_empty() {
+                break;
+            }
+            let pick = usize::try_from(rng.below(u64::try_from(steps.len()).unwrap())).unwrap();
+            position.apply(steps[pick], &mut Vec::new());
+            assert_comes_back(&layout, &position);
+        }
+    }
+}
+
+#[test]
+fn positions_round_trip_for_one_to_four_cells_and_both_rules() {
+    check_variant_round_trips::<1, 44>(FreeCellRules::Classic, FreeCellCells::One);
+    check_variant_round_trips::<2, 44>(FreeCellRules::Classic, FreeCellCells::Two);
+    check_variant_round_trips::<3, 44>(FreeCellRules::Classic, FreeCellCells::Three);
+    check_variant_round_trips::<4, 44>(FreeCellRules::Classic, FreeCellCells::Four);
+    check_variant_round_trips::<1, 0>(FreeCellRules::BakersGame, FreeCellCells::One);
+    check_variant_round_trips::<2, 0>(FreeCellRules::BakersGame, FreeCellCells::Two);
+    check_variant_round_trips::<3, 0>(FreeCellRules::BakersGame, FreeCellCells::Three);
+    check_variant_round_trips::<4, 0>(FreeCellRules::BakersGame, FreeCellCells::Four);
 }
 
 fn run_from_king(king: char, other: char) -> String {
@@ -167,7 +212,10 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
         .zip("CDHS".chars())
         .map(|(i, suit)| pile(PileRef::Foundation(i), "", &run_of(suit, 1)))
         .collect();
-    assert_comes_back(&layout, &Position::from_piles(&won).unwrap());
+    assert_comes_back(
+        &layout,
+        &Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four, &won).unwrap(),
+    );
 
     for kings in [["CD", "DC", "HS", "SH"], ["CH", "HC", "DS", "SD"]] {
         let mut piles: Vec<PileSnapshot> = (0..4_u8)
@@ -179,7 +227,10 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
             let run = run_from_king(king.parse().unwrap(), other.parse().unwrap());
             piles.push(pile(PileRef::Tableau(column), "", &run));
         }
-        assert_comes_back(&layout, &Position::from_piles(&piles).unwrap());
+        assert_comes_back(
+            &layout,
+            &Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four, &piles).unwrap(),
+        );
     }
 
     let long_tail = format!("5C 9C 4C 8C {}", run_from_king('S', 'H'));
@@ -196,7 +247,7 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
         pile(PileRef::Cell(2), "", "8S"),
         pile(PileRef::Cell(3), "", "6S"),
     ];
-    let mid = Position::from_piles(&long_piles).unwrap();
+    let mid = Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four, &long_piles).unwrap();
     assert!(mid.len[0] > MAX_PREFIX);
     let mid_layout = ClassicLayout::of(&mid).unwrap();
     assert_comes_back(&mid_layout, &mid);
@@ -229,7 +280,7 @@ fn dead_end() -> Position {
     for (i, card) in ["3S", "4S", "5S", "6S"].iter().enumerate() {
         piles.push(pile(PileRef::Cell(u8::try_from(i).unwrap()), "", card));
     }
-    settled(&piles)
+    settled(FreeCellRules::Classic, FreeCellCells::Four, &piles)
 }
 
 #[test]
@@ -245,7 +296,7 @@ fn a_root_that_cannot_be_packed_is_still_solved() {
         ),
     ];
     missing.push(pile(PileRef::Tableau(0), "", "KS"));
-    let position = settled(&missing);
+    let position = settled(FreeCellRules::Classic, FreeCellCells::Four, &missing);
     assert!(ClassicLayout::of(&position).is_none());
     let searched = run(Strategy::BestFirst, &position, 1_000, &no_finish);
     assert!(matches!(searched.outcome, Outcome::Exhausted));

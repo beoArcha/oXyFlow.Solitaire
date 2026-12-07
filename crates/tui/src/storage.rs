@@ -145,7 +145,7 @@ mod tests {
     fn a_save_written_before_the_undo_mode_existed_loads_with_undo_allowed() {
         let saved = SavedGame {
             id: GameId(1),
-            record: Session::new(Variant::FreeCell, 3).record(),
+            record: Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 3).record(),
             elapsed_ms: 10,
             undo_allowed: false,
         };

@@ -23,7 +23,7 @@ const SIZES: [(u16, u16); 5] = [(100, 30), (115, 35), (130, 30), (130, 40), (200
 const GAMES: [Variant; 4] = [
     KLONDIKE,
     Variant::Spider(SuitCount::Two),
-    Variant::FreeCell,
+    Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
     Variant::Pyramid(PyramidRules::Relaxed),
 ];
 

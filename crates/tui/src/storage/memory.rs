@@ -275,13 +275,13 @@ mod tests {
     fn history_rows_get_distinct_ids_and_close() {
         let mut storage = MemoryStorage::new();
         let first = storage.start_game(
-            Variant::FreeCell,
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
             1,
             oxysol_core::GameOptions::DEFAULT,
             true,
         );
         let second = storage.start_game(
-            Variant::FreeCell,
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
             2,
             oxysol_core::GameOptions::DEFAULT,
             true,
@@ -313,7 +313,7 @@ mod tests {
         assert!(
             storage
                 .start_game(
-                    Variant::FreeCell,
+                    Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
                     1,
                     oxysol_core::GameOptions::DEFAULT,
                     true
@@ -335,7 +335,7 @@ mod tests {
     fn history_lists_rows_oldest_first_with_their_results() {
         let mut storage = MemoryStorage::new();
         let Ok(first) = storage.start_game(
-            Variant::FreeCell,
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
             1,
             oxysol_core::GameOptions::DEFAULT,
             true,
@@ -345,7 +345,7 @@ mod tests {
         assert!(
             storage
                 .start_game(
-                    Variant::FreeCell,
+                    Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
                     2,
                     oxysol_core::GameOptions::DEFAULT,
                     false
@@ -369,7 +369,7 @@ mod tests {
     fn a_recorded_proof_shows_in_the_history() {
         let mut storage = MemoryStorage::new();
         let Ok(id) = storage.start_game(
-            Variant::FreeCell,
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
             1,
             oxysol_core::GameOptions::DEFAULT,
             true,
@@ -389,13 +389,13 @@ mod tests {
         let mut storage = MemoryStorage::new();
         let (Ok(first), Ok(_)) = (
             storage.start_game(
-                Variant::FreeCell,
+                Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
                 1,
                 oxysol_core::GameOptions::DEFAULT,
                 true,
             ),
             storage.start_game(
-                Variant::FreeCell,
+                Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
                 2,
                 oxysol_core::GameOptions::DEFAULT,
                 true,
@@ -425,13 +425,13 @@ mod tests {
         let mut storage = MemoryStorage::new();
         let (Ok(first), Ok(second)) = (
             storage.start_game(
-                Variant::FreeCell,
+                Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
                 1,
                 oxysol_core::GameOptions::DEFAULT,
                 false,
             ),
             storage.start_game(
-                Variant::FreeCell,
+                Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
                 2,
                 oxysol_core::GameOptions::DEFAULT,
                 false,
@@ -454,7 +454,7 @@ mod tests {
     fn clear_history_hides_existing_rows_keeps_saved_game_and_records_new_games() {
         let mut storage = MemoryStorage::new();
         let Ok(first) = storage.start_game(
-            Variant::FreeCell,
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
             1,
             oxysol_core::GameOptions::DEFAULT,
             true,
@@ -465,7 +465,7 @@ mod tests {
         assert!(storage.record_proof(first, Proof::Winnable).is_ok());
         let saved = SavedGame {
             id: first,
-            record: Session::new(Variant::FreeCell, 1).record(),
+            record: Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1).record(),
             elapsed_ms: 500,
             undo_allowed: true,
         };
@@ -476,7 +476,7 @@ mod tests {
         assert!(
             storage
                 .start_game(
-                    Variant::FreeCell,
+                    Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
                     2,
                     oxysol_core::GameOptions::DEFAULT,
                     false

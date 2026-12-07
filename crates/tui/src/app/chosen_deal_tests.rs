@@ -87,7 +87,7 @@ fn a_game_dealt_without_the_option_says_nothing_about_winnability() {
 
 #[test]
 fn replaying_a_game_from_the_statistics_keeps_its_seed_and_checks_it() {
-    let row = HistoryRow::finished(1, Variant::FreeCell, 99, Outcome::Won, 60_000);
+    let row = HistoryRow::finished(1, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 99, Outcome::Won, 60_000);
     let storage = MemoryStorage {
         history: vec![row],
         settings: Some(Settings {

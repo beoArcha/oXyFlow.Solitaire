@@ -27,9 +27,10 @@ pub(super) fn search_from_piles(
             Some(start) => klondike::search(&start, budget.nodes, finish),
             None => unknown(),
         },
-        Variant::FreeCell => solve_model(
+        Variant::FreeCell(rules) => solve_model(
             Strategy::BestFirst,
-            freecell::Position::from_piles(piles),
+            freecell::Position::cells_in_piles(piles)
+                .and_then(|cells| freecell::Position::from_piles(rules, cells, piles)),
             budget,
             finish,
         ),

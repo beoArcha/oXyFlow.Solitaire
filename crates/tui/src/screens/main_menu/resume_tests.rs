@@ -31,7 +31,7 @@ fn harness_with_save(locale: Locale) -> Harness {
         }),
         game: Some(SavedGame {
             id: GameId(3),
-            record: Session::new(Variant::FreeCell, 5).record(),
+            record: Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 5).record(),
             elapsed_ms: 61_000,
             undo_allowed: true,
         }),
@@ -172,7 +172,7 @@ fn the_menu_fits_at_100_by_30_in_every_offered_locale() {
         let lines = h.lines();
         let resume_text = label(
             SavedSummary {
-                variant: Variant::FreeCell,
+                variant: Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
                 elapsed: Duration::from_secs(61),
                 moves: 0,
             },

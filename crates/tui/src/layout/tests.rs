@@ -183,7 +183,7 @@ fn card_size_grows_step_by_step_with_the_window() {
 
 #[test]
 fn gaps_and_margins_grow_with_the_window() {
-    let variant = Variant::FreeCell;
+    let variant = Variant::FreeCell(oxysol_core::FreeCellRules::Classic);
     let piles = deal(variant, 5).piles();
     let gap_at = |area: Rect| {
         let geometry = compute(variant, &piles, area);
@@ -345,7 +345,7 @@ fn free_cell_gaps(geometry: &BoardGeometry) -> (Vec<u16>, u16) {
 
 #[test]
 fn the_free_cells_and_the_foundations_are_set_apart_at_every_size() {
-    let variant = Variant::FreeCell;
+    let variant = Variant::FreeCell(oxysol_core::FreeCellRules::Classic);
     let piles = deal(variant, 5).piles();
     for size in SIZES {
         let geometry = compute_within(variant, &piles, LARGE, Some(size));
@@ -362,7 +362,7 @@ fn the_free_cells_and_the_foundations_are_set_apart_at_every_size() {
 
 #[test]
 fn the_tableau_stays_under_the_foundations_after_the_group_gap() {
-    let variant = Variant::FreeCell;
+    let variant = Variant::FreeCell(oxysol_core::FreeCellRules::Classic);
     let piles = deal(variant, 5).piles();
     let geometry = check(variant, &piles, LARGE, "free cell group gap");
     for index in 0..4 {
@@ -374,7 +374,7 @@ fn the_tableau_stays_under_the_foundations_after_the_group_gap() {
 
 #[test]
 fn free_cell_fits_at_a_hundred_by_thirty() {
-    let variant = Variant::FreeCell;
+    let variant = Variant::FreeCell(oxysol_core::FreeCellRules::Classic);
     let piles = deal(variant, 5).piles();
     let area = Rect::new(0, 0, 100, 30);
     let geometry = check(variant, &piles, area, "free cell 100x30");
@@ -389,7 +389,7 @@ fn free_cell_fits_at_a_hundred_by_thirty() {
 #[test]
 fn games_without_cells_keep_their_uniform_gaps() {
     for variant in Variant::ALL {
-        if matches!(variant, Variant::FreeCell | Variant::Pyramid(_)) {
+        if matches!(variant, Variant::FreeCell(_) | Variant::Pyramid(_)) {
             continue;
         }
         let piles = deal(variant, 5).piles();

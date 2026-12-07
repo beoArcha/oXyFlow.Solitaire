@@ -18,7 +18,7 @@ const KLONDIKE: Variant = Variant::Klondike(DrawCount::Three);
 const GAMES: [Variant; 4] = [
     KLONDIKE,
     Variant::Spider(SuitCount::Two),
-    Variant::FreeCell,
+    Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
     Variant::Pyramid(PyramidRules::Relaxed),
 ];
 

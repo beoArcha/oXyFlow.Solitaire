@@ -57,6 +57,57 @@ pub enum YukonRules {
     Australian,
 }
 
+/// Rule set of the FreeCell family (P7-10): `Classic` builds columns down in alternating
+/// colors, `BakersGame` in the same suit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FreeCellRules {
+    Classic,
+    BakersGame,
+}
+
+/// Number of free cells in FreeCell and Baker's Game (P7-10, T-53, T-70).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FreeCellCells {
+    One,
+    Two,
+    Three,
+    #[default]
+    Four,
+}
+
+impl FreeCellCells {
+    /// Every supported cell count, from fewest to most.
+    pub const ALL: [FreeCellCells; 4] = [
+        FreeCellCells::One,
+        FreeCellCells::Two,
+        FreeCellCells::Three,
+        FreeCellCells::Four,
+    ];
+
+    /// Number of free cells in this configuration.
+    pub const fn count(self) -> usize {
+        match self {
+            Self::One => 1,
+            Self::Two => 2,
+            Self::Three => 3,
+            Self::Four => 4,
+        }
+    }
+
+    /// Reads a cell count in `1..=4`.
+    pub const fn from_count(count: usize) -> Option<Self> {
+        match count {
+            1 => Some(Self::One),
+            2 => Some(Self::Two),
+            3 => Some(Self::Three),
+            4 => Some(Self::Four),
+            _ => None,
+        }
+    }
+}
+
 /// Rule set of the Scorpion family (P7-05, P7-57): the same moves; the deal and the empty-column rule
 /// differ (`games::scorpion::setup`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -114,6 +165,8 @@ pub struct GameOptions {
     pub golf_king_stops: bool,
     /// TriPeaks: whether a king and an ace are not adjacent (`true`); the default has them adjacent.
     pub tripeaks_no_wrap: bool,
+    /// FreeCell family: how many free cells are on the table (`One`..=`Four`, default `Four`).
+    pub freecell_cells: FreeCellCells,
 }
 
 impl GameOptions {
@@ -125,6 +178,7 @@ impl GameOptions {
         golf_wrap: false,
         golf_king_stops: false,
         tripeaks_no_wrap: false,
+        freecell_cells: FreeCellCells::Four,
     };
 
     /// Keeps only the options that apply to `variant`; resets every other field to its default.
@@ -139,6 +193,10 @@ impl GameOptions {
                 spider_deal_empty: self.spider_deal_empty,
                 ..Self::DEFAULT
             },
+            Variant::FreeCell(_) => Self {
+                freecell_cells: self.freecell_cells,
+                ..Self::DEFAULT
+            },
             Variant::Golf => Self {
                 golf_wrap: self.golf_wrap,
                 golf_king_stops: self.golf_king_stops,
@@ -148,9 +206,7 @@ impl GameOptions {
                 tripeaks_no_wrap: self.tripeaks_no_wrap,
                 ..Self::DEFAULT
             },
-            Variant::FreeCell | Variant::Pyramid(_) | Variant::Yukon(_) | Variant::Scorpion(_) => {
-                Self::DEFAULT
-            }
+            Variant::Pyramid(_) | Variant::Yukon(_) | Variant::Scorpion(_) => Self::DEFAULT,
         }
     }
 
@@ -166,12 +222,12 @@ impl GameOptions {
 }
 
 /// A playable game with its options. Serialized with stable snake_case names.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Variant {
     Klondike(DrawCount),
     Spider(SuitCount),
-    FreeCell,
+    FreeCell(FreeCellRules),
     Pyramid(PyramidRules),
     Yukon(YukonRules),
     Scorpion(ScorpionRules),
@@ -179,15 +235,62 @@ pub enum Variant {
     TriPeaks,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum VariantWire {
+    Klondike(DrawCount),
+    Spider(SuitCount),
+    FreeCell(FreeCellRules),
+    Pyramid(PyramidRules),
+    Yukon(YukonRules),
+    Scorpion(ScorpionRules),
+    Golf,
+    TriPeaks,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum LegacyVariant {
+    FreeCell,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum VariantInput {
+    Current(VariantWire),
+    Legacy(LegacyVariant),
+}
+
+impl<'de> Deserialize<'de> for Variant {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        match VariantInput::deserialize(deserializer)? {
+            VariantInput::Current(wire) => Ok(match wire {
+                VariantWire::Klondike(draw) => Self::Klondike(draw),
+                VariantWire::Spider(suits) => Self::Spider(suits),
+                VariantWire::FreeCell(rules) => Self::FreeCell(rules),
+                VariantWire::Pyramid(rules) => Self::Pyramid(rules),
+                VariantWire::Yukon(rules) => Self::Yukon(rules),
+                VariantWire::Scorpion(rules) => Self::Scorpion(rules),
+                VariantWire::Golf => Self::Golf,
+                VariantWire::TriPeaks => Self::TriPeaks,
+            }),
+            VariantInput::Legacy(LegacyVariant::FreeCell) => {
+                Ok(Self::FreeCell(FreeCellRules::Classic))
+            }
+        }
+    }
+}
+
 impl Variant {
     /// Every concrete variant the menu can offer.
-    pub const ALL: [Variant; 18] = [
+    pub const ALL: [Variant; 19] = [
         Variant::Klondike(DrawCount::One),
         Variant::Klondike(DrawCount::Three),
         Variant::Spider(SuitCount::One),
         Variant::Spider(SuitCount::Two),
         Variant::Spider(SuitCount::Four),
-        Variant::FreeCell,
+        Variant::FreeCell(FreeCellRules::Classic),
+        Variant::FreeCell(FreeCellRules::BakersGame),
         Variant::Pyramid(PyramidRules::Relaxed),
         Variant::Pyramid(PyramidRules::Classic),
         Variant::Yukon(YukonRules::Classic),
@@ -206,7 +309,7 @@ impl Variant {
     /// Mice and the Yukon family, where only Australian Patience has one.
     pub const fn has_stock(self) -> bool {
         match self {
-            Variant::FreeCell => false,
+            Variant::FreeCell(_) => false,
             Variant::Yukon(rules) => matches!(rules, YukonRules::Australian),
             Variant::Scorpion(rules) => rules.has_stock(),
             _ => true,
@@ -269,7 +372,7 @@ pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn G
     match variant {
         Variant::Klondike(draw) => Box::new(Klondike::deal_with(draw, seed, options)),
         Variant::Spider(suits) => Box::new(Spider::deal_with(suits, seed, options)),
-        Variant::FreeCell => Box::new(FreeCell::deal(seed)),
+        Variant::FreeCell(rules) => Box::new(FreeCell::deal_with(rules, seed, options)),
         Variant::Pyramid(rules) => Box::new(Pyramid::deal(rules, seed)),
         Variant::Yukon(rules) => Box::new(Yukon::deal(rules, seed)),
         Variant::Scorpion(rules) => Box::new(Scorpion::deal(rules, seed)),
@@ -307,9 +410,9 @@ mod tests {
     }
 
     #[test]
-    fn all_lists_eighteen_distinct_variants() {
+    fn all_lists_nineteen_distinct_variants() {
         let unique: HashSet<_> = Variant::ALL.iter().collect();
-        assert_eq!(unique.len(), 18);
+        assert_eq!(unique.len(), 19);
     }
 
     #[test]
@@ -323,7 +426,14 @@ mod tests {
             (Variant::Spider(SuitCount::One), r#"{"spider":"one"}"#),
             (Variant::Spider(SuitCount::Two), r#"{"spider":"two"}"#),
             (Variant::Spider(SuitCount::Four), r#"{"spider":"four"}"#),
-            (Variant::FreeCell, r#""free_cell""#),
+            (
+                Variant::FreeCell(FreeCellRules::Classic),
+                r#"{"free_cell":"classic"}"#,
+            ),
+            (
+                Variant::FreeCell(FreeCellRules::BakersGame),
+                r#"{"free_cell":"bakers_game"}"#,
+            ),
             (
                 Variant::Pyramid(PyramidRules::Relaxed),
                 r#"{"pyramid":"relaxed"}"#,
@@ -369,6 +479,10 @@ mod tests {
             assert_eq!(serde_json::to_string(&variant).unwrap(), json);
             assert_eq!(serde_json::from_str::<Variant>(json).unwrap(), variant);
         }
+        assert_eq!(
+            serde_json::from_str::<Variant>(r#""free_cell""#).unwrap(),
+            Variant::FreeCell(FreeCellRules::Classic)
+        );
     }
 
     #[test]
@@ -419,6 +533,7 @@ mod tests {
             golf_wrap: true,
             golf_king_stops: true,
             tripeaks_no_wrap: true,
+            freecell_cells: FreeCellCells::Two,
         };
         assert_eq!(
             all.for_variant(Variant::Klondike(DrawCount::One)),
@@ -450,8 +565,21 @@ mod tests {
                 ..GameOptions::DEFAULT
             }
         );
+        assert_eq!(
+            all.for_variant(Variant::FreeCell(FreeCellRules::Classic)),
+            GameOptions {
+                freecell_cells: FreeCellCells::Two,
+                ..GameOptions::DEFAULT
+            }
+        );
+        assert_eq!(
+            all.for_variant(Variant::FreeCell(FreeCellRules::BakersGame)),
+            GameOptions {
+                freecell_cells: FreeCellCells::Two,
+                ..GameOptions::DEFAULT
+            }
+        );
         for other in [
-            Variant::FreeCell,
             Variant::Pyramid(PyramidRules::Relaxed),
             Variant::Yukon(YukonRules::Classic),
             Variant::Scorpion(ScorpionRules::Classic),
@@ -460,8 +588,26 @@ mod tests {
         }
         assert!(!all.is_default_for(Variant::Klondike(DrawCount::Three)));
         assert!(!all.is_default_for(Variant::Spider(SuitCount::One)));
+        assert!(!all.is_default_for(Variant::FreeCell(FreeCellRules::Classic)));
+        assert!(!all.is_default_for(Variant::FreeCell(FreeCellRules::BakersGame)));
         assert!(!all.is_default_for(Variant::Golf));
         assert!(!all.is_default_for(Variant::TriPeaks));
+    }
+
+    #[test]
+    fn freecell_cells_defaults_to_four_and_round_trips() {
+        let legacy = serde_json::from_str::<GameOptions>("{}").unwrap();
+        assert_eq!(legacy.freecell_cells, FreeCellCells::Four);
+        assert!(legacy.is_default_for(Variant::FreeCell(FreeCellRules::Classic)));
+        for cells in FreeCellCells::ALL {
+            let options = GameOptions {
+                freecell_cells: cells,
+                ..GameOptions::DEFAULT
+            };
+            let json = serde_json::to_string(&options).unwrap();
+            assert_eq!(serde_json::from_str::<GameOptions>(&json).unwrap(), options);
+            assert!(options.is_default_for(Variant::Klondike(DrawCount::One)));
+        }
     }
 
     #[test]

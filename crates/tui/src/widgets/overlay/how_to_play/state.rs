@@ -73,7 +73,7 @@ impl Rules {
         match variant {
             Variant::Klondike(_) => Rules::Klondike,
             Variant::Spider(_) => Rules::Spider,
-            Variant::FreeCell => Rules::FreeCell,
+            Variant::FreeCell(_) => Rules::FreeCell,
             Variant::Pyramid(_) => Rules::Pyramid,
             Variant::Yukon(_) => Rules::Yukon,
             Variant::Scorpion(_) => Rules::Scorpion,

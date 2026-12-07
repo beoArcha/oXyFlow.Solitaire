@@ -206,7 +206,7 @@ fn quick_move_without_a_target_says_so() {
 
 #[test]
 fn a_run_is_picked_with_the_depth_keys() {
-    let mut h = start(Variant::FreeCell, 27);
+    let mut h = start(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 27);
     let (from, to) = (PileRef::Tableau(6), PileRef::Tableau(2));
     assert!(legal(&h).contains(&Move::Transfer { from, to, count: 2 }));
     put_cursor(&mut h, from);

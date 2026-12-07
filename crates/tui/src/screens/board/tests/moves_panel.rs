@@ -22,7 +22,7 @@ const COMPACT: (u16, u16) = (100, 30);
 const GAMES: [Variant; 4] = [
     KLONDIKE,
     Variant::Spider(SuitCount::Two),
-    Variant::FreeCell,
+    Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
     Variant::Pyramid(PyramidRules::Relaxed),
 ];
 
@@ -389,7 +389,7 @@ fn a_game_lists_stock_and_waste_moves_only_for_piles_it_has() {
             assert_eq!(listed(action), dealt, "{variant:?}");
         }
     }
-    let freecell = english(Variant::FreeCell, STANDARD);
+    let freecell = english(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), STANDARD);
     assert_eq!(entries(&freecell).len(), 10);
 }
 

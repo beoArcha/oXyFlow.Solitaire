@@ -34,7 +34,7 @@ impl Family {
         match variant {
             Variant::Klondike(_) => Family::Klondike,
             Variant::Spider(_) => Family::Spider,
-            Variant::FreeCell => Family::FreeCell,
+            Variant::FreeCell(_) => Family::FreeCell,
             Variant::Pyramid(_) => Family::Pyramid,
             Variant::Yukon(_) => Family::Yukon,
             Variant::Scorpion(_) => Family::Scorpion,

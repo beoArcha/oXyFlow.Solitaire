@@ -164,7 +164,7 @@ fn spider_counts_the_deals_left() {
 
 #[test]
 fn freecell_has_no_stock_counter() {
-    let h = start(Variant::FreeCell, 3);
+    let h = start(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 3);
     assert_eq!(stock_text(session(&h)), None);
 }
 

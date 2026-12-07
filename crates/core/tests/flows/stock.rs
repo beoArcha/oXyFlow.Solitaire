@@ -2,8 +2,8 @@
 
 use crate::common::SEED;
 use oxysol_core::{
-    DrawCount, Move, MoveError, PyramidRules, Session, SessionRecord, StockStatus, SuitCount,
-    Variant,
+    DrawCount, FreeCellRules, Move, MoveError, PyramidRules, Session, SessionRecord, StockStatus,
+    SuitCount, Variant,
 };
 
 const KLONDIKE_PILE: usize = 24;
@@ -108,6 +108,6 @@ fn spider_deals_left_follow_undo_and_restore() {
 
 #[test]
 fn freecell_has_no_stock_status_in_a_session() {
-    let session = Session::new(Variant::FreeCell, SEED);
+    let session = Session::new(Variant::FreeCell(FreeCellRules::Classic), SEED);
     assert_eq!(status(&session), None);
 }

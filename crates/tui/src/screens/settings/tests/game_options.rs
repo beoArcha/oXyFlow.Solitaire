@@ -10,10 +10,11 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
 use crate::settings::Settings;
 
-const ROWS: [Field; 6] = [
+const ROWS: [Field; 7] = [
     Field::KlondikePasses,
     Field::KlondikeEmptyColumn,
     Field::SpiderDeal,
+    Field::FreeCellCells,
     Field::GolfWrap,
     Field::GolfKingStops,
     Field::TriPeaksWrap,
@@ -61,5 +62,11 @@ fn right_on_a_game_option_row_changes_that_option_for_the_next_game() {
     assert_eq!(
         h.app.settings().game_options.klondike_passes,
         oxysol_core::StockPasses::Three
+    );
+    focus_in_tab(&mut h, Tab::Gameplay, Field::FreeCellCells);
+    h.press(KeyCode::Right);
+    assert_eq!(
+        h.app.settings().game_options.freecell_cells,
+        oxysol_core::FreeCellCells::Three
     );
 }

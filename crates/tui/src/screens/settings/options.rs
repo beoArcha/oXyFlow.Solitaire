@@ -56,6 +56,7 @@ pub enum Field {
     KlondikePasses,
     KlondikeEmptyColumn,
     SpiderDeal,
+    FreeCellCells,
     GolfWrap,
     GolfKingStops,
     TriPeaksWrap,
@@ -63,7 +64,7 @@ pub enum Field {
 }
 
 /// Every setting, in canonical tab order (Cards, Screen, Sound, then Gameplay).
-pub const FIELDS: [Field; 52] = [
+pub const FIELDS: [Field; 53] = [
     Field::FrontStyle,
     Field::CardFace,
     Field::FourColorDeck,
@@ -112,6 +113,7 @@ pub const FIELDS: [Field; 52] = [
     Field::KlondikePasses,
     Field::KlondikeEmptyColumn,
     Field::SpiderDeal,
+    Field::FreeCellCells,
     Field::GolfWrap,
     Field::GolfKingStops,
     Field::TriPeaksWrap,
@@ -293,6 +295,7 @@ impl Field {
             Field::KlondikePasses => "settings.row.klondike_passes",
             Field::KlondikeEmptyColumn => "settings.row.klondike_empty_column",
             Field::SpiderDeal => "settings.row.spider_deal",
+            Field::FreeCellCells => "settings.row.freecell_cells",
             Field::GolfWrap => "settings.row.golf_wrap",
             Field::GolfKingStops => "settings.row.golf_king_stops",
             Field::TriPeaksWrap => "settings.row.tripeaks_wrap",

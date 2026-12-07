@@ -12,7 +12,7 @@ pub(super) fn completion(variant: Variant) -> Completion {
         Variant::Spider(_) | Variant::Scorpion(_) => Completion::King,
         Variant::Pyramid(_) => Completion::Thirteen,
         Variant::Klondike(_)
-        | Variant::FreeCell
+        | Variant::FreeCell(_)
         | Variant::Yukon(_)
         | Variant::Golf
         | Variant::TriPeaks => Completion::Ace,

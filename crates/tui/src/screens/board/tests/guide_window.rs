@@ -20,7 +20,7 @@ const NARROW: [(u16, u16); 2] = [(100, 30), (115, 35)];
 const GAMES: [Variant; 4] = [
     KLONDIKE,
     Variant::Spider(SuitCount::Two),
-    Variant::FreeCell,
+    Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
     Variant::Pyramid(PyramidRules::Relaxed),
 ];
 

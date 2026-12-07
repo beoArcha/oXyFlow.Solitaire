@@ -71,6 +71,10 @@ fn a_won_game_has_nothing_to_finish() {
 #[test]
 fn deals_are_not_forced_wins() {
     for seed in 0..50 {
-        assert_eq!(FreeCell::deal(seed).forced_finish(), None, "seed {seed}");
+        assert_eq!(
+            FreeCell::deal(FreeCellRules::Classic, seed).forced_finish(),
+            None,
+            "seed {seed}"
+        );
     }
 }

@@ -1,6 +1,8 @@
 //! Mapping JSON protocol fields (game names, colors, locales, themes, keys, mouse) to TUI types.
 
-use oxysol_core::{DrawCount, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules};
+use oxysol_core::{
+    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
+};
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -74,7 +76,8 @@ pub fn parse_game(game: Option<&str>) -> Result<StartTarget, ProtocolError> {
         "spider" | "spider_one" | "spider_1" => Variant::Spider(SuitCount::One),
         "spider_two" | "spider_2" => Variant::Spider(SuitCount::Two),
         "spider_four" | "spider_4" => Variant::Spider(SuitCount::Four),
-        "freecell" | "free_cell" => Variant::FreeCell,
+        "freecell" | "free_cell" | "freecell_classic" => Variant::FreeCell(FreeCellRules::Classic),
+        "bakers_game" | "freecell_bakers_game" => Variant::FreeCell(FreeCellRules::BakersGame),
         "pyramid" | "pyramid_relaxed" => Variant::Pyramid(PyramidRules::Relaxed),
         "pyramid_classic" => Variant::Pyramid(PyramidRules::Classic),
         "yukon" | "yukon_classic" => Variant::Yukon(YukonRules::Classic),

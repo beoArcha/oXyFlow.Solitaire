@@ -141,7 +141,7 @@ fn board_at(width: u16, height: u16) -> Harness {
 #[test]
 fn after_one_move_at_100_columns_the_now_row_has_no_buttons_in_every_locale() {
     for locale in Locale::offered() {
-        for variant in [Variant::Klondike(DrawCount::One), Variant::FreeCell] {
+        for variant in [Variant::Klondike(DrawCount::One), Variant::FreeCell(oxysol_core::FreeCellRules::Classic)] {
             for (width, height) in [(100, 30), (130, 40)] {
                 let mut h = board_game(locale, variant, 5, width, height);
                 let Some((from, to, _)) = first_transfer(&h) else {

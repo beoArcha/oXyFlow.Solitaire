@@ -197,7 +197,7 @@ fn longest<I: IntoIterator<Item = String>>(names: I) -> String {
 fn now_row_names_fit_forty_columns_for_a_tableau_pile() {
     for locale in Locale::ALL {
         set_locale(locale);
-        let pile = pile_name(Variant::FreeCell, PileRef::Tableau(9));
+        let pile = pile_name(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), PileRef::Tableau(9));
         let card = longest(all_cards().into_iter().map(card_name));
         let texts = [
             tf("board.action.browsing", &[("pile", &pile), ("what", &card)]),

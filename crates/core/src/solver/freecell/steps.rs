@@ -1,8 +1,8 @@
 //! The steps of a FreeCell position: every legal move, each once (onto an empty column or into a
 //! free cell only the first one, the others are interchangeable).
 
-use super::position::{CELLS, COLUMNS, Position};
-use crate::solver::face::{self, NONE};
+use super::position::{COLUMNS, Position};
+use crate::solver::face::NONE;
 
 /// One edge of the search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,7 +28,7 @@ impl Position {
         for from in (0..COLUMNS).filter(|&from| self.len[from] > 0) {
             self.column_moves(from, out);
         }
-        for cell in (0..CELLS).filter(|&cell| self.cells[cell] != NONE) {
+        for cell in (0..self.cell_count).filter(|&cell| self.cells[cell] != NONE) {
             self.cell_moves(cell, out);
         }
     }
@@ -50,7 +50,7 @@ impl Position {
                 continue;
             };
             let count = (1..=run.min(onto_card)).find(|&count| {
-                face::fits_alternating(target, self.cols[from][self.len[from] - count])
+                self.fits(target, self.cols[from][self.len[from] - count])
             });
             if let Some(count) = count {
                 out.push(Step::Run {

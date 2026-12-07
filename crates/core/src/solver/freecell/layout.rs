@@ -17,16 +17,18 @@ mod tables;
 mod tests;
 
 use super::position::{CELLS, COLUMN_CAPACITY, COLUMNS, DECK, Position, SUITS};
+use crate::game::FreeCellRules;
 use crate::solver::face::{Face, NONE, RANKS};
 use crate::solver::packed::{Packed, Writer};
 use crate::solver::search::Store;
 use tables::{
     CHILDREN, FIRST_BASE, FIRST_OF_SECOND_PAIR, MAX_PREFIX, NON_ACE_FACE, build_prefix_masks,
-    child_of, col_head_u64, non_ace_code, prefix_len,
+    child_of, child_of_same_suit, col_head_u64, fits_tail_for, non_ace_code, prefix_len,
 };
 
 pub(super) type Word = [u64; 3];
 pub(super) type Code = Packed<Word>;
+#[cfg(test)]
 pub(super) type ClassicLayout = Layout<CELLS, ALTERNATING_PARENT_BITS>;
 
 const FOUNDATION_BITS: u32 = 4;
@@ -35,6 +37,7 @@ const COLUMN_BITS: u32 = 6;
 const COLUMNS_BITS: u32 = COLUMNS as u32 * COLUMN_BITS;
 const CELL_BITS: u32 = 6;
 const ALTERNATING_PARENT_BITS: u32 = 44;
+const SAME_SUIT_PARENT_BITS: u32 = 0;
 
 const FOUNDATION_MASK: u64 = (1 << FOUNDATION_BITS) - 1;
 const COLUMN_MASK: u64 = (1 << COLUMN_BITS) - 1;
@@ -56,9 +59,16 @@ impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PAR
     pub(super) const PAYLOAD_BITS: u32 =
         FOUNDATIONS_BITS + COLUMNS_BITS + Self::CELLS_BITS + PARENT_BITS;
 
-    /// The layout for the search from `root`, or `None` when `root` does not round-trip unchanged:
-    /// cards missing, an unsettled ace on an emptied column, or a non-alternating prefix above 15.
+    /// The layout for the search from `root`, or `None` when `root` does not match this layout's
+    /// cell count or parent mode, or does not round-trip unchanged.
     pub(super) fn of(root: &Position) -> Option<Self> {
+        let rules_fit = match root.rules {
+            FreeCellRules::Classic => PARENT_BITS == ALTERNATING_PARENT_BITS,
+            FreeCellRules::BakersGame => PARENT_BITS == SAME_SUIT_PARENT_BITS,
+        };
+        if !rules_fit || root.cell_count != ACTIVE_CELLS {
+            return None;
+        }
         let root_head = std::array::from_fn(|column| col_head_u64(&root.cols[column]));
         let layout = Self {
             root: root.clone(),
@@ -112,6 +122,12 @@ impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PAR
 
     #[inline]
     fn tail_parents(&self, tail: &[Face]) -> Option<u64> {
+        if PARENT_BITS == SAME_SUIT_PARENT_BITS {
+            return tail
+                .windows(2)
+                .all(|pair| fits_tail_for(true, pair[0], pair[1]))
+                .then_some(0);
+        }
         let mut parents = 0_u64;
         for pair in tail.windows(2) {
             let children = *CHILDREN.get(usize::from(pair[0]))?;
@@ -124,9 +140,7 @@ impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PAR
             } else {
                 return None;
             };
-            if PARENT_BITS > 0 {
-                parents |= u64::from(pair[0] >= FIRST_OF_SECOND_PAIR) << bit;
-            }
+            parents |= u64::from(pair[0] >= FIRST_OF_SECOND_PAIR) << bit;
         }
         Some(parents)
     }
@@ -144,6 +158,7 @@ impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PAR
             &self.root.cols[column],
             self.root.len[column],
             self.root_head[column],
+            PARENT_BITS == SAME_SUIT_PARENT_BITS,
         );
         if prefix > 0 {
             return (prefix <= MAX_PREFIX).then_some((prefix as u64, prefix));
@@ -190,7 +205,11 @@ impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PAR
                 continue;
             }
             let mut top = position.cols[column][len - 1];
-            while let Some(card) = child_of(top, parents, unplaced) {
+            while let Some(card) = if PARENT_BITS == SAME_SUIT_PARENT_BITS {
+                child_of_same_suit(top, unplaced)
+            } else {
+                child_of(top, parents, unplaced)
+            } {
                 if len >= COLUMN_CAPACITY {
                     return None;
                 }

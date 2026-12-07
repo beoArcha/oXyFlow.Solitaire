@@ -134,7 +134,7 @@ fn the_levels_list_every_curated_seed_in_order() {
 
 #[test]
 fn a_variant_without_curated_seeds_starts_nothing_from_its_levels() {
-    let mut screen = SeedScreen::with_lookup(Variant::FreeCell, fake, Played::default());
+    let mut screen = SeedScreen::with_lookup(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), fake, Played::default());
     choose_levels(&mut screen);
     assert_eq!(enter(&mut screen), Outcome::Stay);
     assert_eq!(press(&mut screen, Action::Down), Outcome::Stay);

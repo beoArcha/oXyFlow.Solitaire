@@ -1,7 +1,7 @@
 //! Tests that the How to play Rules tab follows the active game options (centred and docked,
 //! opened directly or via Help), across all 9 locales.
 
-use oxysol_core::{DrawCount, GameOptions, StockPasses, SuitCount, Variant};
+use oxysol_core::{DrawCount, FreeCellCells, GameOptions, StockPasses, SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::content::{self, Kind, TEXT_WIDTH};
@@ -160,6 +160,7 @@ fn other_games_stay_unchanged_under_non_default_options() {
         golf_wrap: true,
         golf_king_stops: true,
         tripeaks_no_wrap: false,
+        freecell_cells: FreeCellCells::Four,
     };
     for rules in [
         Rules::FreeCell,
@@ -186,6 +187,7 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
             golf_wrap: true,
             golf_king_stops: false,
             tripeaks_no_wrap: true,
+            freecell_cells: FreeCellCells::Two,
         },
         GameOptions {
             klondike_passes: StockPasses::One,
@@ -199,12 +201,13 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
             golf_wrap: true,
             golf_king_stops: true,
             tripeaks_no_wrap: false,
+            freecell_cells: FreeCellCells::One,
         },
     ];
     for locale in Locale::offered() {
         i18n::set_locale(locale);
         for options in option_sets {
-            for rules in [Rules::Klondike, Rules::Spider, Rules::Golf] {
+            for rules in [Rules::Klondike, Rules::Spider, Rules::FreeCell, Rules::Golf] {
                 let rows = content::rows_with_options(rules, options);
                 assert_eq!(rows.iter().filter(|r| r.kind == Kind::Heading).count(), 5);
                 for row in &rows {
@@ -242,6 +245,7 @@ fn menu_and_tab_switching_follow_settings_options_when_no_game_is_running() {
         golf_wrap: true,
         golf_king_stops: true,
         tripeaks_no_wrap: false,
+        freecell_cells: FreeCellCells::Four,
     };
     let mut h = harness_with(settings_options, DockSide::Centre, 100, 30);
     h.type_char('i');
@@ -395,4 +399,27 @@ fn tripeaks_option_does_not_change_the_golf_rules_tab() {
         joined(Rules::Golf, no_wrap),
         joined(Rules::Golf, GameOptions::DEFAULT)
     );
+}
+
+#[test]
+fn freecell_rules_tab_mentions_bakers_game_and_reflects_cell_count() {
+    let default = joined(Rules::FreeCell, GameOptions::DEFAULT);
+    assert!(default.contains(&*i18n::t("rules.freecell.layout_2")));
+    assert!(default.contains(&*i18n::t("rules.freecell.layout_3")));
+    assert!(default.contains(&*i18n::t("rules.freecell.tips_2")));
+
+    for (cells, expected_key) in [
+        (FreeCellCells::One, "rules.freecell.layout_2_one"),
+        (FreeCellCells::Two, "rules.freecell.layout_2_two"),
+        (FreeCellCells::Three, "rules.freecell.layout_2_three"),
+    ] {
+        let options = GameOptions {
+            freecell_cells: cells,
+            ..GameOptions::DEFAULT
+        };
+        let text = joined(Rules::FreeCell, options);
+        assert!(text.contains(&*i18n::t(expected_key)), "{cells:?}");
+        assert!(text.contains(&*i18n::t("rules.freecell.tips_2_fewer")));
+        assert!(!text.contains(&*i18n::t("rules.freecell.tips_2")));
+    }
 }

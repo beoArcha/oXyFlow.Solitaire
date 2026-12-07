@@ -39,7 +39,7 @@ pub(super) fn three_games() -> MemoryStorage {
     MemoryStorage {
         history: vec![
             row(1, KLONDIKE, Won, 100_000),
-            row(2, Variant::FreeCell, Abandoned, 30_000),
+            row(2, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), Abandoned, 30_000),
             row(3, KLONDIKE, Won, 75_000),
         ],
         ..MemoryStorage::new()

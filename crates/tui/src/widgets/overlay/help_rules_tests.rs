@@ -143,7 +143,7 @@ fn rules_opens_on_current_game_from_board() {
     let cases = [
         (Variant::Klondike(DrawCount::Three), Rules::Klondike),
         (Variant::Spider(SuitCount::Two), Rules::Spider),
-        (Variant::FreeCell, Rules::FreeCell),
+        (Variant::FreeCell(oxysol_core::FreeCellRules::Classic), Rules::FreeCell),
         (Variant::Pyramid(PyramidRules::Classic), Rules::Pyramid),
     ];
     for (variant, rules) in cases {

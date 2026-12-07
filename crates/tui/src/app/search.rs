@@ -149,7 +149,7 @@ mod tests {
     use super::*;
 
     fn search(seeds: u64) -> Search {
-        let mut search = Search::new(Variant::FreeCell, true);
+        let mut search = Search::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), true);
         search.begin_batch(10, (100..100 + seeds).collect());
         search
     }
@@ -202,7 +202,7 @@ mod tests {
     #[test]
     fn the_focus_wraps_both_ways() {
         let mut progress = SearchProgress {
-            variant: Variant::FreeCell,
+            variant: Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
             tried: 40,
             cap: SEED_CAP,
             capped: true,

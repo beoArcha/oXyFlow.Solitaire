@@ -1,19 +1,34 @@
 //! The rows of the game options (P6-06): the value each one shows and one step of change. An option
 //! applies to the next game of its variant; every default keeps the rule the game always had.
 
-use oxysol_core::{GameOptions, StockPasses};
+use oxysol_core::{FreeCellCells, GameOptions, StockPasses};
 
 use super::change::cycle;
 use super::options::{Field, Step};
 use crate::i18n::t;
 
 const PASSES: [StockPasses; 3] = [StockPasses::Unlimited, StockPasses::Three, StockPasses::One];
+const CELLS: [FreeCellCells; 4] = [
+    FreeCellCells::Four,
+    FreeCellCells::Three,
+    FreeCellCells::Two,
+    FreeCellCells::One,
+];
 
 const fn passes_key(passes: StockPasses) -> &'static str {
     match passes {
         StockPasses::Unlimited => "settings.game_option.passes_unlimited",
         StockPasses::Three => "settings.game_option.passes_three",
         StockPasses::One => "settings.game_option.passes_one",
+    }
+}
+
+const fn cells_key(cells: FreeCellCells) -> &'static str {
+    match cells {
+        FreeCellCells::One => "settings.game_option.cells_one",
+        FreeCellCells::Two => "settings.game_option.cells_two",
+        FreeCellCells::Three => "settings.game_option.cells_three",
+        FreeCellCells::Four => "settings.game_option.cells_four",
     }
 }
 
@@ -46,10 +61,11 @@ fn switch_of(field: Field, options: GameOptions) -> bool {
 
 /// The value shown for a game option row.
 pub(super) fn value(field: Field, options: GameOptions) -> String {
-    if field == Field::KlondikePasses {
-        return t(passes_key(options.klondike_passes)).into_owned();
+    match field {
+        Field::KlondikePasses => t(passes_key(options.klondike_passes)).into_owned(),
+        Field::FreeCellCells => t(cells_key(options.freecell_cells)).into_owned(),
+        _ => t(choice_key(field, switch_of(field, options))).into_owned(),
     }
-    t(choice_key(field, switch_of(field, options))).into_owned()
 }
 
 /// `options` after one step on the row `field`.
@@ -58,6 +74,9 @@ pub(super) fn changed(field: Field, options: GameOptions, step: Step) -> GameOpt
     match field {
         Field::KlondikePasses => {
             next.klondike_passes = cycle(&PASSES, options.klondike_passes, step);
+        }
+        Field::FreeCellCells => {
+            next.freecell_cells = cycle(&CELLS, options.freecell_cells, step);
         }
         Field::KlondikeEmptyColumn => next.klondike_any_empty = !options.klondike_any_empty,
         Field::SpiderDeal => next.spider_deal_empty = !options.spider_deal_empty,
@@ -73,8 +92,9 @@ pub(super) fn changed(field: Field, options: GameOptions, step: Step) -> GameOpt
 mod tests {
     use super::*;
 
-    const ROWS: [Field; 6] = [
+    const ROWS: [Field; 7] = [
         Field::KlondikePasses,
+        Field::FreeCellCells,
         Field::KlondikeEmptyColumn,
         Field::SpiderDeal,
         Field::GolfWrap,
@@ -99,13 +119,34 @@ mod tests {
     }
 
     #[test]
+    fn freecell_cells_cycle_both_ways_through_four_to_one() {
+        let mut options = GameOptions::DEFAULT;
+        let mut seen = Vec::new();
+        for _ in 0..4 {
+            options = changed(Field::FreeCellCells, options, Step::Next);
+            seen.push(options.freecell_cells);
+        }
+        assert_eq!(
+            seen,
+            [
+                FreeCellCells::Three,
+                FreeCellCells::Two,
+                FreeCellCells::One,
+                FreeCellCells::Four,
+            ]
+        );
+        let back = changed(Field::FreeCellCells, GameOptions::DEFAULT, Step::Previous);
+        assert_eq!(back.freecell_cells, FreeCellCells::One);
+    }
+
+    #[test]
     fn every_switch_row_changes_only_its_own_option_and_back() {
-        for field in ROWS.into_iter().skip(1) {
+        for field in ROWS.into_iter().skip(2) {
             let once = changed(field, GameOptions::DEFAULT, Step::Next);
             assert!(switch_of(field, once), "{field:?}");
             let others_default = ROWS
                 .into_iter()
-                .skip(1)
+                .skip(2)
                 .filter(|other| *other != field)
                 .all(|other| !switch_of(other, once));
             assert!(others_default, "{field:?}");

@@ -214,7 +214,7 @@ fn the_finish_key_without_a_forced_win_says_so_and_moves_nothing() {
 
 #[test]
 fn a_freecell_forced_win_is_finished_on_the_clock() {
-    let (mut h, _, finish) = at_forced_win(Variant::FreeCell, FREECELL_SEED, true);
+    let (mut h, _, finish) = at_forced_win(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), FREECELL_SEED, true);
     assert_eq!(run_to_win(&mut h, 400), finish);
     assert!(win_open(&h));
 }
