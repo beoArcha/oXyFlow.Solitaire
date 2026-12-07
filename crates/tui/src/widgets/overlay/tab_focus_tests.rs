@@ -129,11 +129,7 @@ fn active_tab_and_focused_button_differ_without_color_in_every_theme_vision_and_
 
                     h.press(KeyCode::Tab);
                     assert_tab_and_button_differ_without_color(&mut h, "[Klondike]", &btn, &ctx);
-                    let top_rules = strip_color_signature(&mut h, "[Rules]");
-                    assert!(
-                        top_rules.iter().all(|(_, m)| m.is_empty()),
-                        "{ctx}: unfocused top tab should have empty modifiers: {top_rules:?}"
-                    );
+                    assert_tab_and_button_differ_without_color(&mut h, "[Rules]", &btn, &ctx);
                     assert_wgl4_and_ascii_controls(&mut h, unicode, "[Klondike]", &btn, &ctx);
 
                     h.press(KeyCode::Tab);
