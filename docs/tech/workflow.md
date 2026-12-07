@@ -15,6 +15,10 @@ R-17, T-19, T-21, T-22, T-23). Gates: `architecture.md`, section "Quality gates"
 
 ## Local checks
 
+The dev profile keeps only line tables (`debug = "line-tables-only"` in `Cargo.toml`), so a panic still
+names the file and the line. A debugger that needs the full information gets it back with
+`CARGO_PROFILE_DEV_DEBUG=2`.
+
 | Command | What it runs | CI |
 |---|---|---|
 | `cargo xtask check --quick` | fmt check, `mst check`, Clippy `-D warnings`, `cargo check -p oxysol-tui --all-targets` without `dev`, lint (including conflict markers in every tracked file), every default test target, plus the `oxysol` tests that need `--features oxysol/dev-bridge` | run before opening a PR |
