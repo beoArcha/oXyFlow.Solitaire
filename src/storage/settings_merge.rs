@@ -18,8 +18,13 @@ pub(super) fn merge(stored: &Value, kept: &Value, new: &Value) -> Value {
         match kept_value {
             Some(kept_value) if kept_value == new_value => {}
             Some(kept_value @ Value::Object(_)) if new_value.is_object() => {
-                let nested_stored = merged.get(key).cloned().unwrap_or(Value::Null);
-                merged.insert(key.clone(), merge(&nested_stored, kept_value, new_value));
+                let nested = match merged.get(key) {
+                    Some(stored_value @ Value::Object(_)) => {
+                        merge(stored_value, kept_value, new_value)
+                    }
+                    _ => new_value.clone(),
+                };
+                merged.insert(key.clone(), nested);
             }
             _ => {
                 merged.insert(key.clone(), new_value.clone());
@@ -183,6 +188,17 @@ mod tests {
         assert_eq!(
             merge(&stored, &kept, &new),
             json!({"audio": {"enabled": 9, "master": 9, "music": 3}, "theme": "Dark"})
+        );
+    }
+
+    #[test]
+    fn a_nested_object_missing_from_the_stored_json_is_written_whole() {
+        let stored = json!({"theme": "Dark"});
+        let kept = json!({"audio": {"enabled": 1, "master": 2}, "theme": "Dark"});
+        let new = json!({"audio": {"enabled": 1, "master": 9}, "theme": "Dark"});
+        assert_eq!(
+            merge(&stored, &kept, &new),
+            json!({"audio": {"enabled": 1, "master": 9}, "theme": "Dark"})
         );
     }
 
