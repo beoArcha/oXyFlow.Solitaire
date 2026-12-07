@@ -41,7 +41,7 @@ crates/mst/src/          lib.rs problems.rs tokens.rs headers.rs (+ headers/fiel
 crates/music/src/        lib.rs role.rs sequence.rs synth.rs (+ synth/voice.rs) timbre.rs
 crates/tui/build.rs      embeds assets/cards/{fronts,backs}/*/style.toml and codepoints.toml (reruns only on assets/cards)
 crates/tui/src/          lib.rs terminal.rs app.rs (snapshot.rs under feature `dev`) action.rs input.rs mouse.rs caps.rs clock.rs glyphs.rs card_style.rs (+ card_style/manifest.rs) celebration.rs (+ celebration/picker.rs playback.rs fireworks.rs drums.rs trumpets.rs)
-                         headless/ (mod.rs, svg/, under feature `dev`) i18n.rs (+ i18n/locale.rs i18n/plural.rs i18n/flags.rs) settings.rs solver.rs storage.rs (+ storage/memory.rs) audio.rs clipboard.rs announce.rs
+                         events/ (mod.rs, log.rs, notice.rs) headless/ (mod.rs, svg/, under feature `dev`) i18n.rs (+ i18n/locale.rs i18n/plural.rs i18n/flags.rs) settings.rs solver.rs storage.rs (+ storage/memory.rs) audio.rs clipboard.rs announce.rs
                          theme/ layout/ widgets/ screens/
 locales/<lang>/          meta.toml common.toml menu.toml board.toml settings.toml help.toml cards.toml cli.toml
                          audio.toml rules.toml stats.toml
@@ -459,7 +459,8 @@ pub struct NullClipboard;                                // every copy fails wit
   current screen (or to the open modal) → the screen returns an `Effect` (`None`, `Goto`, `Start`, `Resume`,
   `Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Open(Modal)`, `Board(Action)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `Winnable`, `CheckWinnable(Vec<Target>)`, `ClearHistory`, `Quit`; `Start` is
   `{ variant, seed: Option<u64>, undo_allowed: bool }`) → `App` applies it. Screens read a `ViewCtx` (theme, glyphs,
-  settings, caps, `audio_status`, `sound_styles`, `saved: Option<SavedSummary>` (variant, elapsed, moves of the saved game, for the Resume row), clock instant) and never change shared state or call `Storage` themselves.
+  settings, caps, `audio_status`, `sound_styles`, `saved: Option<SavedSummary>` (variant, elapsed, moves of the saved game, for the Resume row), clock instant, active `notice`) and never change shared state or call `Storage` themselves.
+- **Events and notifications (`events/`):** `AppEvent` (`GameStarted`, `GameWon { variant, restarted }`, `GameRestarted`, `GameAbandoned { variant, moved }`) is collected while `App::apply` and `App::sync_board` run, then dispatched synchronously once at the end of `App::handle` through `Dispatcher` in registration order to `Observer`s (`on_event(&mut self, event: &AppEvent, out: &mut Outbox)`). Observers never call other observers and write notices into `Outbox`, which `App` drains after dispatching into `NoticeQueue`. `LogObserver` logs every `AppEvent` at `debug` and `notice_shown` logs each visible `Notice` at `info`, without personal data. Each `Notice` (`Icon { unicode, ascii }`, localization key with arguments, `NOTICE_DURATION` = 4 s) waits in FIFO order and is rendered via `ViewCtx::notice` in `Token::Success` at the right end of the board `Now:` row (giving way before cutting `Now:`'s shortest wording) and at the right end of the main menu footer row (replacing `menu.version` while active).
   The key table `KEY_TABLE` in `input.rs` is the single source for mapping, the help overlay and the footer;
   each screen with a key line owns a `FOOTER` table of `(Action, label key)` pairs (O-29): it lists only the keys that work on
   that screen, and each is labelled in that screen's words (main menu: `Enter` Open, no `Esc`; settings: `◄ ►` Change and `Shift+Tab / Tab: tab` as plain text, then `Enter` Change, O-96, O-103).
