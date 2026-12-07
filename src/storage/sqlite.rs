@@ -12,7 +12,7 @@ use super::convert::{
     outcome_to_column, proof_to_column, seed_to_column, variant_to_column,
 };
 use super::error::Fault;
-use super::{SqliteStorage, history};
+use super::{SqliteStorage, history, settings_merge};
 
 const APP_VERSION: &str = env!("OXYSOL_VERSION");
 
@@ -24,19 +24,36 @@ impl SqliteStorage {
                 row.get(0)
             })
             .optional()?;
-        json.map(|text| serde_json::from_str(&text))
-            .transpose()
-            .map_err(Fault::from)
+        let Some(text) = json else {
+            return Ok(None);
+        };
+        let value: serde_json::Value = serde_json::from_str(&text)?;
+        let settings: Settings = serde_json::from_value(value.clone())?;
+        self.kept_settings.replace(Some(value));
+        Ok(Some(settings))
     }
 
     fn write_settings(&mut self, settings: &Settings) -> Result<(), Fault> {
-        let json = serde_json::to_string(settings)?;
+        let new_json = serde_json::to_value(settings)?;
         let tx = self.conn.transaction()?;
+        let stored: Option<String> = tx
+            .query_row("SELECT json FROM settings WHERE id = 1", [], |row| {
+                row.get(0)
+            })
+            .optional()?;
+        let json = match stored {
+            Some(text) => {
+                let kept = self.kept_settings.borrow();
+                settings_merge::merged_json(&text, kept.as_ref(), &new_json)
+            }
+            None => new_json.clone(),
+        };
         tx.execute(
             "INSERT OR REPLACE INTO settings (id, json) VALUES (1, ?1)",
-            params![json],
+            params![serde_json::to_string(&json)?],
         )?;
         tx.commit()?;
+        self.kept_settings.replace(Some(new_json));
         Ok(())
     }
 
