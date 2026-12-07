@@ -9,7 +9,7 @@ pub(super) const COLUMNS: usize = 8;
 pub(super) const CELLS: usize = 4;
 pub(super) const SUITS: usize = 4;
 pub(super) const DECK: u8 = 52;
-const COLUMN_CAPACITY: usize = 24;
+pub(super) const COLUMN_CAPACITY: usize = 24;
 
 #[derive(Clone)]
 pub(in crate::solver) struct Position {
@@ -127,6 +127,13 @@ impl Position {
             self.slot[own] = self.foundation_index(card);
         }
         self.found[own] += 1;
+    }
+
+    pub(super) fn same(&self, other: &Self) -> bool {
+        self.found == other.found
+            && self.cells == other.cells
+            && self.len == other.len
+            && (0..COLUMNS).all(|i| self.cols[i][..self.len[i]] == other.cols[i][..other.len[i]])
     }
 
     pub(super) fn is_won(&self) -> bool {

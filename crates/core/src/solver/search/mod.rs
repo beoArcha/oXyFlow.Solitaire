@@ -67,6 +67,12 @@ pub(super) trait Model: Clone {
     fn is_dead(&self) -> bool {
         false
     }
+
+    /// Runs the best-first search from this settled root. Models with a packed layout override
+    /// this via [`run_stored_settled`]; the default keeps whole positions.
+    fn search_best_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
+        best_first::search(self, prefix, &Whole, budget, finish)
+    }
 }
 
 /// How a search ended.
@@ -119,8 +125,19 @@ pub(super) fn run<M: Model>(
     };
     match strategy {
         Strategy::DepthFirst => depth_first::search(&root, &prefix, budget, finish),
-        Strategy::BestFirst => best_first::search(&root, &prefix, &Whole, budget, finish),
+        Strategy::BestFirst => root.search_best_first(&prefix, budget, finish),
     }
+}
+
+/// The best-first search keeping whole positions, for tests that compare a packed store against
+/// the unpacked baseline.
+#[cfg(test)]
+pub(super) fn run_best_first_whole<M: Model>(start: &M, budget: u64, finish: Finisher) -> Searched {
+    let (root, prefix) = match settled(start, finish) {
+        Ok(settled) => settled,
+        Err(won) => return won,
+    };
+    best_first::search(&root, &prefix, &Whole, budget, finish)
 }
 
 /// The best-first search with its positions in the store `store_for` makes for the settled root.
@@ -165,7 +182,7 @@ pub(super) fn run_depth_first_then_stored<M: Model, S: Store<M>>(
     best
 }
 
-fn run_stored_settled<M: Model, S: Store<M>>(
+pub(in crate::solver) fn run_stored_settled<M: Model, S: Store<M>>(
     root: &M,
     prefix: &[Move],
     store_for: impl FnOnce(&M) -> Option<S>,

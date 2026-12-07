@@ -22,6 +22,9 @@ use crate::solver::face::{Face, KING, NONE, RANKS, is_red, rank, suit};
 use crate::solver::packed::{Packed, Reader, Writer};
 use crate::solver::search::Store;
 
+pub(super) type Word = [u64; 2];
+pub(super) type Code = Packed<Word>;
+
 const FOUNDATION_BITS: u32 = 4;
 const TALON_BITS: u32 = 24;
 const CURSOR_BITS: u32 = 5;
@@ -106,12 +109,12 @@ impl Layout {
             root: root.clone(),
             talon,
         };
-        let restored = layout.unpack(layout.pack(root)?)?;
+        let restored = layout.decode(layout.encode(root)?)?;
         restored.same(root).then_some(layout)
     }
 
-    fn pack(&self, position: &Position) -> Option<Packed> {
-        let mut writer = Writer::default();
+    pub(super) fn encode(&self, position: &Position) -> Option<Code> {
+        let mut writer = Writer::<Word>::default();
         for &height in &position.found {
             writer.put(FOUNDATION_BITS, u64::from(height));
         }
@@ -155,7 +158,7 @@ impl Layout {
         (first == at_root).then_some(u64::try_from(hidden).ok()?)
     }
 
-    fn unpack(&self, packed: Packed) -> Option<Position> {
+    pub(super) fn decode(&self, packed: Code) -> Option<Position> {
         let mut reader = packed.open(PAYLOAD_BITS)?;
         let mut unplaced = Unplaced((1 << DECK) - 1);
         let mut position = self.root.clone();
@@ -187,7 +190,7 @@ impl Layout {
         (unplaced.0 == 0).then_some(position)
     }
 
-    fn read_talon(&self, reader: &mut Reader, unplaced: &mut Unplaced) -> Option<Talon> {
+    fn read_talon(&self, reader: &mut Reader<Word>, unplaced: &mut Unplaced) -> Option<Talon> {
         let set = reader.take(TALON_BITS);
         let drawn = usize::try_from(reader.take(CURSOR_BITS)).ok()?;
         let mut cards = [NONE; TALON_CAPACITY];
@@ -214,7 +217,7 @@ impl Layout {
     }
 }
 
-fn read_foundation(suit: usize, reader: &mut Reader, unplaced: &mut Unplaced) -> Option<u8> {
+fn read_foundation(suit: usize, reader: &mut Reader<Word>, unplaced: &mut Unplaced) -> Option<u8> {
     let height = u8::try_from(reader.take(FOUNDATION_BITS)).ok()?;
     let first = u8::try_from(suit).ok()? * RANKS;
     for card in first..first + height.min(RANKS) {
@@ -224,13 +227,13 @@ fn read_foundation(suit: usize, reader: &mut Reader, unplaced: &mut Unplaced) ->
 }
 
 impl Store<Position> for Layout {
-    type Kept = Packed;
+    type Kept = Code;
 
-    fn keep(&self, position: Position) -> Option<Packed> {
-        self.pack(&position)
+    fn keep(&self, position: Position) -> Option<Code> {
+        self.encode(&position)
     }
 
-    fn restore(&self, kept: &Packed) -> Option<Position> {
-        self.unpack(*kept)
+    fn restore(&self, kept: &Code) -> Option<Position> {
+        self.decode(*kept)
     }
 }

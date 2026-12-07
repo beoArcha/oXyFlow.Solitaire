@@ -5,6 +5,7 @@
 //! foundations at once.
 
 mod heuristic;
+mod layout;
 mod position;
 mod steps;
 #[cfg(test)]
@@ -15,7 +16,8 @@ pub(in crate::solver) use position::Position;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, NONE, is_red, rank};
-use crate::solver::search::Model;
+use crate::solver::search::{Finisher, Model, Searched, run_stored_settled};
+use layout::ClassicLayout;
 use position::{CELLS, COLUMNS, SUITS};
 use steps::Step;
 
@@ -157,5 +159,9 @@ impl Model for Position {
 
     fn score(&self) -> u32 {
         self.work_left()
+    }
+
+    fn search_best_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
+        run_stored_settled(self, prefix, ClassicLayout::of, budget, finish)
     }
 }
