@@ -17,7 +17,8 @@ use super::super::how_to_play::content::{self, Kind, Row};
 use super::super::how_to_play::{self, Rules};
 use super::super::nav;
 use super::{
-    DockState, button_label, button_rect, close_label, close_rect, parts, span, text_width,
+    DockState, button_label, button_rect, close_label, close_rect, command_text, parts, span,
+    text_width,
 };
 use crate::action::Action;
 use crate::app::Modal;
@@ -39,13 +40,13 @@ pub fn body(modal: &Modal, width: u16) -> Vec<Row> {
     let width = usize::from(width).max(1);
     match modal {
         Modal::HowToPlay(state) => rules_body(state.rules, state.options, state.waste_key, width),
-        Modal::CommandLine(_) => command_body(width),
+        Modal::CommandLine(_) => command_text::body(width),
         Modal::Help(state) => keys_body(state.waste_key, width),
         _ => keys_body(WasteKey::Automatic, width),
     }
 }
 
-fn push(rows: &mut Vec<Row>, text: &str, width: usize, lead: &str, kind: Kind) {
+pub(super) fn push(rows: &mut Vec<Row>, text: &str, width: usize, lead: &str, kind: Kind) {
     let lead_width = lead.chars().count();
     let lines = wrap(text, width.saturating_sub(lead_width).max(1));
     if lines.is_empty() {
@@ -148,22 +149,6 @@ fn rules_body(rules: Rules, options: GameOptions, waste_key: WasteKey, width: us
                 push(&mut rows, &row.text, width, &row.lead, row.kind);
             }
         }
-    }
-    rows
-}
-
-fn command_body(width: usize) -> Vec<Row> {
-    let mut rows = Vec::new();
-    for line in command_line::lines() {
-        let trimmed = line.trim_start();
-        let indented = trimmed.len() < line.len();
-        let lead = if indented { DETAIL_INDENT } else { "" };
-        let kind = if command_line::is_heading(&line) {
-            Kind::Heading
-        } else {
-            Kind::Body
-        };
-        push(&mut rows, trimmed, width, lead, kind);
     }
     rows
 }
