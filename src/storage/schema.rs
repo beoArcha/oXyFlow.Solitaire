@@ -51,6 +51,16 @@ pub(super) const MIGRATIONS: &[&str] = &[
     "
     ALTER TABLE games ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0;
 ",
+    "
+    CREATE TABLE IF NOT EXISTS counters (
+        key TEXT PRIMARY KEY,
+        value INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS achievements (
+        id TEXT PRIMARY KEY,
+        earned_at INTEGER NOT NULL
+    );
+",
 ];
 
 /// The schema version this build writes.

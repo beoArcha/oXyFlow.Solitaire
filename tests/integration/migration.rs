@@ -116,7 +116,7 @@ fn a_migrated_database_is_stamped_with_the_current_version_and_records_new_games
     };
     let version: Result<u32, _> = conn.pragma_query_value(None, "user_version", |row| row.get(0));
     assert!(matches!(version, Ok(v) if v == SqliteStorage::supported_schema_version()));
-    assert_eq!(SqliteStorage::supported_schema_version(), 7);
+    assert_eq!(SqliteStorage::supported_schema_version(), 8);
     assert!(rows.iter().all(|row| row.counters.restarts == 0));
     assert!(rows.iter().all(|row| row.proof.is_none()));
 }
@@ -401,4 +401,50 @@ fn a_version_six_database_gains_is_deleted_with_all_rows_visible_and_clearable()
         |row| Ok((row.get(0)?, row.get(1)?)),
     );
     assert!(matches!(counts, Ok((4, 4))));
+}
+
+fn version_seven_database() -> (TempDir, AppPaths) {
+    let (dir, paths) = version_six_database();
+    let conn = Connection::open(paths.database_file());
+    let Ok(conn) = conn else {
+        std::process::abort();
+    };
+    assert!(
+        conn.execute_batch("ALTER TABLE games ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0;")
+            .is_ok()
+    );
+    assert!(conn.pragma_update(None, "user_version", 7).is_ok());
+    (dir, paths)
+}
+
+#[test]
+fn a_version_seven_database_starts_and_gains_counters_and_achievements_tables() {
+    let (_dir, paths) = version_seven_database();
+    {
+        let mut storage = open(&paths);
+        assert!(matches!(storage.counters(), Ok(ref c) if c.is_empty()));
+        assert!(matches!(storage.earned_achievements(), Ok(ref a) if a.is_empty()));
+        assert!(
+            storage
+                .apply_counters(&[oxysol_core::achievements::CounterChange::add_one(
+                    oxysol_core::achievements::keys::WINS
+                )])
+                .is_ok()
+        );
+        assert!(matches!(
+            storage.record_achievement(oxysol_core::achievements::ids::FIRST_WIN, 42_000),
+            Ok(true)
+        ));
+    }
+    let storage = open(&paths);
+    assert!(matches!(
+        storage.counters(),
+        Ok(ref c) if c.get(oxysol_core::achievements::keys::WINS) == 1
+    ));
+    assert!(matches!(
+        storage.earned_achievements(),
+        Ok(ref a) if a.len() == 1
+            && a[0].id == oxysol_core::achievements::ids::FIRST_WIN
+            && a[0].earned_at_ms == 42_000
+    ));
 }

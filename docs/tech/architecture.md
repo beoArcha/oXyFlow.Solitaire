@@ -29,7 +29,7 @@ metadata.toml            canonical metadata (name, version, license, URL)
 about.toml about.hbs     cargo-about configuration and template for THIRD-PARTY-LICENSES.md (release time only, T-31)
 src/                     main.rs lib.rs about.rs cli.rs new_window.rs console.rs console/display.rs paths.rs storage/ logging.rs panic_hook.rs error.rs clipboard.rs solver.rs audio/ (mod.rs assets.rs sample.rs step.rs) dev_bridge/ (under feature `dev-bridge`)
 crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audible.rs library/error.rs library/manifest.rs library/styles.rs) engine.rs (+ engine/audition.rs engine/command.rs engine/control.rs engine/playlist.rs engine/render.rs) player.rs (+ player/active.rs player/device.rs player/loss.rs player/queue.rs player/reopen.rs player/shared.rs player/worker.rs)
-crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs
+crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs achievements/ (mod.rs counters.rs rules.rs registry.rs)
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
                          (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ and scorpion/ add setup.rs)
 crates/core/src/solver/  mod.rs (API) position_search.rs face.rs hash.rs packed.rs search/ (depth-first, best-first) klondike/ spider/
@@ -289,6 +289,29 @@ deal function; the public API only offers `new` and `restore`, which use `deal`.
 
 Serialized types (`SessionRecord`, `Move`, `PileRef`, `Variant`) have stable serde names.
 
+Achievements (`crate::achievements`, O-121, decision T-71) stay pure and depend only on counters, never on history, clocks, files or SQL:
+
+```rust
+pub mod keys { /* GAMES_STARTED, WINS, RESTARTS, WINS_AFTER_RESTART, WIN_STREAK, BEST_WIN_STREAK */ }
+pub const fn variant_name(variant: Variant) -> &'static str;        // exhaustive match per concrete variant
+pub fn started_key(variant: Variant) -> String;                     // "started.<name>"
+pub fn won_key(variant: Variant) -> String;                         // "won.<name>"
+
+pub enum CounterOp { AddOne, SetZero, KeepMaxOf(String) }
+pub struct CounterChange { pub key: String, pub op: CounterOp }     // constructors: add_one, set_zero, keep_max_of
+pub struct Counters { /* BTreeMap<String, u64>; missing keys read as 0; apply / apply_all */ }
+
+pub trait Achievement: Sync { fn id(&self) -> &'static str; fn earned(&self, counters: &Counters) -> bool; }
+pub struct Threshold { pub id: &'static str, pub counter: &'static str, pub at_least: u64 }
+pub struct AchievementIcon { pub unicode: &'static str, pub ascii: &'static str }
+pub struct AchievementEntry { pub rule: &'static dyn Achievement, pub icon: AchievementIcon }
+pub mod ids { /* FIRST_GAME, FIRST_WIN, FIRST_RESTART, WIN_AFTER_RESTART, TEN_WINS */ }
+pub const REGISTRY: &[AchievementEntry];                            // first five achievements with WGL4 Unicode and printable ASCII icons
+pub fn find(id: &str) -> Option<&'static AchievementEntry>;
+pub fn check<S: Borrow<str> + Ord>(counters: &Counters, already_earned: &BTreeSet<S>) -> Vec<&'static str>;
+pub fn check_in<S: Borrow<str> + Ord>(registry: &[AchievementEntry], counters: &Counters, already_earned: &BTreeSet<S>) -> Vec<&'static str>;
+```
+
 ## TUI (`oxysol-tui`)
 
 ```rust
@@ -336,8 +359,13 @@ pub trait Storage {
     fn record_assist(&mut self, id: GameId, assist: AssistCounters) -> Result<(), StorageError>;   // replaces the assist counters (P4-06)
     fn record_proof(&mut self, id: GameId, proof: Proof) -> Result<(), StorageError>;   // winnability of a history row (P3-20)
     fn history(&self) -> Result<Vec<GameRecord>, StorageError>;   // non-deleted rows, oldest first
-    fn clear_history(&mut self) -> Result<(), StorageError>;      // soft-deletes history rows (O-120); saved_game stays
+    fn clear_history(&mut self) -> Result<(), StorageError>;      // soft-deletes history rows (O-120); saved_game, counters and achievements stay
+    fn apply_counters(&mut self, changes: &[CounterChange]) -> Result<Counters, StorageError>;   // atomic batch in one transaction; returns new values of changed keys
+    fn counters(&self) -> Result<Counters, StorageError>;         // all stored counters; unknown keys stay
+    fn earned_achievements(&self) -> Result<Vec<EarnedAchievement>, StorageError>;   // oldest first; unknown ids stay
+    fn record_achievement(&mut self, id: &str, earned_at_ms: i64) -> Result<bool, StorageError>;   // caller clock; INSERT OR IGNORE, true when newly recorded
 }
+pub struct EarnedAchievement { pub id: String, pub earned_at_ms: i64 }
 pub struct GameId(pub i64);
 pub enum Outcome { Won, Abandoned }
 pub struct GameRecord {                   // one history row
@@ -357,7 +385,7 @@ pub enum StorageError {
     Incompatible { found: u32, supported: u32 },     // schema newer than this build
     Backend { message: String },                     // any other backend failure, e.g. a rusqlite error
 }
-pub struct MemoryStorage { pub settings, pub game, pub history, pub failing }   // test double and fallback
+pub struct MemoryStorage { pub settings, pub game, pub history, pub counters, pub achievements, pub failing }   // test double and fallback
 
 pub enum SoundCue { CardPick, CardPlace, CardFlip, StockDeal, Illegal, Undo, Hint, Celebration(CelebrationId), MenuMove, MenuSelect,
                     MenuOpen, MenuBack, MenuToggle, MenuStep(AudioChannel), MenuUnavailable }   // MenuStep names the adjusted channel
@@ -1015,8 +1043,8 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
 
 - **Persistence:** `SqliteStorage` implements `Storage` over `oxysol.db` in the data directory
   (`OXYSOL_HOME` overrides; an `oxysol.portable` file beside the executable selects `data/` beside it, R-21). Tables: `settings` (one row, JSON), `games` (id, variant, seed,
-  started_at, finished_at, outcome, elapsed_ms, moves, undo_allowed, proof, restarts, is_deleted) and `saved_game` (one row: game id, `SessionRecord`
-  as JSON, elapsed_ms, app_version). Schema version in `PRAGMA user_version` (7: v7 added `games.is_deleted INTEGER NOT NULL DEFAULT 0` for soft-deleting history while keeping `saved_game`, O-120; 6: v6 added `games.options TEXT NOT NULL DEFAULT '{}'`; 5: v5 added `games.manual_moves`, `quick_moves`, `finish_moves`, `failed_quick` and `quick_streak`, each `INTEGER NOT NULL DEFAULT 0`, so older rows read 0 and show no assist line; 4: v4 added `games.restarts INTEGER NOT NULL DEFAULT 0`, so older rows read 0; 3: v3 added `games.proof TEXT`, NULL until the solver has answered; 2: v2 added `games.moves` — NULL for older rows — and `games.undo_allowed INTEGER NOT NULL DEFAULT 1`, by forward migration); a version newer than
+  started_at, finished_at, outcome, elapsed_ms, moves, undo_allowed, proof, restarts, is_deleted), `saved_game` (one row: game id, `SessionRecord`
+  as JSON, elapsed_ms, app_version), `counters` (`key TEXT PRIMARY KEY, value INTEGER NOT NULL`) and `achievements` (`id TEXT PRIMARY KEY, earned_at INTEGER NOT NULL`). Counter updates (`src/storage/counters.rs`) run in one transaction with one `INSERT ... ON CONFLICT DO UPDATE ... RETURNING value` statement per change (never read-modify-write) so two windows do not lose an update; achievements write with `INSERT OR IGNORE` using the caller's `earned_at_ms` timestamp, and `clear_history` leaves both tables untouched. Schema version in `PRAGMA user_version` (8: v8 added `counters` and `achievements` with `CREATE TABLE IF NOT EXISTS` and no backfill from old history, O-121; 7: v7 added `games.is_deleted INTEGER NOT NULL DEFAULT 0` for soft-deleting history while keeping `saved_game`, O-120; 6: v6 added `games.options TEXT NOT NULL DEFAULT '{}'`; 5: v5 added `games.manual_moves`, `quick_moves`, `finish_moves`, `failed_quick` and `quick_streak`, each `INTEGER NOT NULL DEFAULT 0`, so older rows read 0 and show no assist line; 4: v4 added `games.restarts INTEGER NOT NULL DEFAULT 0`, so older rows read 0; 3: v3 added `games.proof TEXT`, NULL until the solver has answered; 2: v2 added `games.moves` — NULL for older rows — and `games.undo_allowed INTEGER NOT NULL DEFAULT 1`, by forward migration); a version newer than
   the app knows is `StorageError::Incompatible`; a file that is not a readable database is
   `StorageError::Corrupt` and is renamed to `*.corrupt`. A missing row is `Ok(None)`. The TUI decides
   how to react (alert, defaults) and logs there. A settings save merges (O-152): `SqliteStorage` keeps

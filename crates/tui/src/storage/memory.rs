@@ -1,9 +1,13 @@
 //! An in-memory [`Storage`]: the test double for the TUI and the fallback when no database opens.
 
+use std::collections::BTreeMap;
+
+use oxysol_core::achievements::{CounterChange, Counters};
 use oxysol_core::{GameOptions, Variant};
 
 use super::{
-    AssistCounters, GameCounters, GameId, GameRecord, Outcome, SavedGame, Storage, StorageError,
+    AssistCounters, EarnedAchievement, GameCounters, GameId, GameRecord, Outcome, SavedGame,
+    Storage, StorageError,
 };
 use crate::settings::Settings;
 use crate::solver::Proof;
@@ -93,6 +97,8 @@ pub struct MemoryStorage {
     pub settings: Option<Settings>,
     pub game: Option<SavedGame>,
     pub history: Vec<HistoryRow>,
+    pub counters: Counters,
+    pub achievements: BTreeMap<String, i64>,
     pub failing: bool,
 }
 
@@ -242,6 +248,43 @@ impl Storage for MemoryStorage {
             row.deleted = true;
         }
         Ok(())
+    }
+
+    fn apply_counters(&mut self, changes: &[CounterChange]) -> Result<Counters, StorageError> {
+        self.check()?;
+        Ok(self.counters.apply_all(changes))
+    }
+
+    fn counters(&self) -> Result<Counters, StorageError> {
+        self.check()?;
+        Ok(self.counters.clone())
+    }
+
+    fn earned_achievements(&self) -> Result<Vec<EarnedAchievement>, StorageError> {
+        self.check()?;
+        let mut earned: Vec<EarnedAchievement> = self
+            .achievements
+            .iter()
+            .map(|(id, &earned_at_ms)| EarnedAchievement {
+                id: id.clone(),
+                earned_at_ms,
+            })
+            .collect();
+        earned.sort_by(|left, right| {
+            left.earned_at_ms
+                .cmp(&right.earned_at_ms)
+                .then_with(|| left.id.cmp(&right.id))
+        });
+        Ok(earned)
+    }
+
+    fn record_achievement(&mut self, id: &str, earned_at_ms: i64) -> Result<bool, StorageError> {
+        self.check()?;
+        if self.achievements.contains_key(id) {
+            return Ok(false);
+        }
+        self.achievements.insert(id.to_owned(), earned_at_ms);
+        Ok(true)
     }
 }
 

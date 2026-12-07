@@ -1,7 +1,9 @@
 //! The `Storage` implementation. Each operation is a private function returning the internal
 //! `Fault`; the trait methods convert it to `StorageError` at the boundary.
 
+use oxysol_core::achievements::{CounterChange, Counters};
 use oxysol_core::{GameOptions, SessionRecord, Variant};
+use oxysol_tui::storage::EarnedAchievement;
 use oxysol_tui::{
     AssistCounters, GameId, GameRecord, Outcome, Proof, SavedGame, Settings, Storage, StorageError,
 };
@@ -12,7 +14,7 @@ use super::convert::{
     outcome_to_column, proof_to_column, seed_to_column, variant_to_column,
 };
 use super::error::Fault;
-use super::{SqliteStorage, history, settings_merge};
+use super::{SqliteStorage, counters, history, settings_merge};
 
 const APP_VERSION: &str = env!("OXYSOL_VERSION");
 
@@ -275,5 +277,25 @@ impl Storage for SqliteStorage {
 
     fn clear_history(&mut self) -> Result<(), StorageError> {
         Ok(self.soft_delete_history()?)
+    }
+
+    fn apply_counters(&mut self, changes: &[CounterChange]) -> Result<Counters, StorageError> {
+        Ok(counters::apply(&mut self.conn, changes)?)
+    }
+
+    fn counters(&self) -> Result<Counters, StorageError> {
+        Ok(counters::read_all(&self.conn)?)
+    }
+
+    fn earned_achievements(&self) -> Result<Vec<EarnedAchievement>, StorageError> {
+        Ok(counters::read_achievements(&self.conn)?)
+    }
+
+    fn record_achievement(&mut self, id: &str, earned_at_ms: i64) -> Result<bool, StorageError> {
+        Ok(counters::record_achievement(
+            &mut self.conn,
+            id,
+            earned_at_ms,
+        )?)
     }
 }

@@ -1,6 +1,7 @@
 //! The persistence contract. The application (`oxysol`) implements it over SQLite; the TUI only
 //! calls it and decides how to react to a failure (alert, defaults) and logs it there.
 
+use oxysol_core::achievements::{CounterChange, Counters};
 use oxysol_core::{GameOptions, SessionRecord, Variant};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -8,10 +9,20 @@ use thiserror::Error;
 use crate::settings::Settings;
 use crate::solver::Proof;
 
+#[cfg(test)]
+mod achievement_tests;
 pub mod counters;
 pub mod memory;
 
 pub use counters::AssistCounters;
+
+/// One earned achievement as persisted in storage.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EarnedAchievement {
+    pub id: String,
+    /// UTC, Unix milliseconds supplied by the caller's clock.
+    pub earned_at_ms: i64,
+}
 
 /// Identifier of one dealt game in the history.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -133,6 +144,16 @@ pub trait Storage {
     fn history(&self) -> Result<Vec<GameRecord>, StorageError>;
     /// Marks every recorded game in the history as deleted (soft delete); the saved game is kept.
     fn clear_history(&mut self) -> Result<(), StorageError>;
+    /// Applies counter changes atomically in one transaction and returns the new values of the
+    /// changed counters.
+    fn apply_counters(&mut self, changes: &[CounterChange]) -> Result<Counters, StorageError>;
+    /// Every stored counter; keys unknown to this build are kept as stored.
+    fn counters(&self) -> Result<Counters, StorageError>;
+    /// Every earned achievement, oldest first; ids unknown to this build are kept as stored.
+    fn earned_achievements(&self) -> Result<Vec<EarnedAchievement>, StorageError>;
+    /// Records an achievement as earned at `earned_at_ms` (UTC, Unix milliseconds) when not already
+    /// stored. Returns `true` when newly recorded and `false` when already present.
+    fn record_achievement(&mut self, id: &str, earned_at_ms: i64) -> Result<bool, StorageError>;
 }
 
 #[cfg(test)]
