@@ -20,7 +20,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | in progress (now) | 85 | 18 |
+| 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | in progress (now) | 85 | 16 |
 | 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | planned | 0 | 57 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
 
@@ -409,7 +409,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-04 | Card style: Hungarian suits (Unicode) | Small | P6-04 | DONE |
 | P7-05 | Games: Scorpion and Wasp | Medium | P6-05 | DONE |
 | P7-57 | Game: Three Blind Mice | Medium | P7-05 | DONE |
-| P7-10 | FreeCell family: Baker's Game and a choice of 1 to 4 cells | Medium | P6-05, P6-12, P7-56 | TODO |
+| P7-10 | FreeCell family: Baker's Game and a choice of 1 to 4 cells | Medium | P6-05, P6-12, P7-56 | DONE |
 | P7-59 | Core: game families and one descriptor per variant | Medium | P7-10 | TODO |
 | P7-60 | TUI: one presentation table per variant, family-level matches | Medium | P7-59 | TODO |
 | P7-11 | FreeCell family: Eight Off and Seahaven Towers | Medium | P7-10, P7-60 | TODO |
@@ -417,7 +417,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-116 | The bottom bar: `a`, `e` and `s` by preference, only the ones that are available | Medium | O-110 | DONE |
 | O-117 | A setting for `e`: off, semi-automatic (to the focused pile) or automatic | Medium | O-116, O-150 | DONE |
 | O-120 | Settings: clear game history and statistics (soft delete) | Medium | — | DONE |
-| O-121 | Achievements: counters, rules and their storage | Medium | O-120 | TODO |
+| O-121 | Achievements: counters, rules and their storage | Medium | O-120 | DONE |
 | O-158 | Events: one observer interface, a log and notifications | Medium | — | TODO |
 | O-159 | Achievements: the screen, the icons and the menu entry | Medium | O-121, O-158 | TODO |
 | P6-14 | Klondike solver: best-first, a canonical draw-1 talon, safe cards stay home | Medium | P6-12 | DONE |

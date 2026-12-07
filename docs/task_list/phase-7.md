@@ -527,7 +527,7 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
     removed, each named with a reason in the PR body.
   - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
     the type a compile error or a red test instead of a silent default.
-- **Acceptance:** `q` quits (with the question) from every screen or is not shown there; the help shows for each key what it does on
+- **Acceptance:** `q` quits (with the question) from every screen, except while a text field has the focus, where it types (owner decision 2026-12-07); the help shows for each key what it does on
   the current screen; Tab and Shift+Tab leave the banner; no raw `KeyCode` binding outside `input/table.rs` except text
   input; tests for each of these; all nine locales updated.
 
