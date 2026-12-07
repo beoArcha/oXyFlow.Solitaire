@@ -9,6 +9,7 @@ use super::{App, Modal, Screen};
 use crate::action::Action;
 use crate::audio::{AudioChannel, SoundCue};
 use crate::celebration;
+use crate::events::AppEvent;
 use crate::input::primary_key_event;
 use crate::screens::Effect;
 use crate::screens::board::Start;
@@ -39,7 +40,14 @@ impl App {
             Effect::SearchStep(command) => self.search_step(command),
             Effect::Resume => self.resume_game(),
             Effect::SameSeed => self.same_seed(),
-            Effect::Restart => self.restart_game(),
+            Effect::Restart => {
+                if self.restart_game()
+                    && let Some(variant) = self.board.session().map(Session::variant)
+                {
+                    self.game_restarted = true;
+                    self.emit(AppEvent::GameRestarted { variant });
+                }
+            }
             Effect::Apply(settings) => self.apply_settings(settings),
             Effect::Preview(settings) => self.preview_settings(settings),
             Effect::LeaveSettings { keep, to } => self.leave_settings(keep, to),
@@ -242,7 +250,15 @@ impl App {
         origin: Origin,
     ) {
         let options = options.for_variant(variant);
+        let abandoned = self.abandoned_game();
         self.abandon_saved();
+        if let Some((abandoned_variant, moved)) = abandoned {
+            self.emit(AppEvent::GameAbandoned {
+                variant: abandoned_variant,
+                moved,
+            });
+        }
+        self.game_restarted = false;
         self.drop_winnable();
         self.solver.cancel(Lane::Deals);
         self.check = None;
@@ -274,6 +290,16 @@ impl App {
             }
             Origin::Chosen => self.start_check(variant, seed),
         }
+        self.emit(AppEvent::GameStarted { variant });
+    }
+
+    fn abandoned_game(&self) -> Option<(Variant, bool)> {
+        if let Some(session) = self.board.session().filter(|_| !self.board.is_won()) {
+            return Some((session.variant(), session.moves_made() > 0));
+        }
+        self.saved
+            .as_ref()
+            .map(|saved| (saved.record.variant, saved.record.cursor > 0))
     }
 
     fn resume_game(&mut self) {
@@ -296,6 +322,7 @@ impl App {
                 self.drop_winnable();
                 self.board.begin(session, start, self.now);
                 let counters = self.stored_counters(id);
+                self.game_restarted = counters.restarts > 0;
                 self.board.set_assist(counters.assist);
                 if !undo_allowed {
                     self.board.set_restarts(counters.restarts);

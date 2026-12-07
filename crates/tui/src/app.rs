@@ -20,6 +20,7 @@ use crate::caps::TerminalCaps;
 use crate::card_style::{CardStyles, DEFAULT_BACK, DEFAULT_FRONT};
 use crate::celebration::CelebrationPicker;
 use crate::clipboard::Clipboard;
+use crate::events::{AppEvent, Dispatcher, LogObserver, Notice, NoticeQueue, Observer, Outbox};
 use crate::glyphs::Glyphs;
 use crate::i18n;
 use crate::screens::board::BoardScreen;
@@ -67,6 +68,7 @@ macro_rules! view_ctx {
             pointer: $app.pointer,
             now: $app.now,
             font: $app.font_facts(),
+            notice: $app.notices.current(),
         }
     };
 }
@@ -113,6 +115,10 @@ pub struct App {
     area: Option<(u16, u16)>,
     pointer: Option<(u16, u16)>,
     now: Instant,
+    dispatcher: Dispatcher,
+    pending_events: Vec<AppEvent>,
+    notices: NoticeQueue,
+    game_restarted: bool,
     quit: bool,
 }
 
@@ -138,6 +144,8 @@ impl App {
         } = deps;
         let (display, priority) = display.split_priority();
         let settings = Settings::for_caps(&caps);
+        let mut dispatcher = Dispatcher::new();
+        dispatcher.register(Box::new(LogObserver));
         let mut app = Self {
             storage,
             audio,
@@ -187,6 +195,10 @@ impl App {
             pointer: None,
             modal_footer: FooterMap::default(),
             now: Instant::now(),
+            dispatcher,
+            pending_events: Vec::new(),
+            notices: NoticeQueue::default(),
+            game_restarted: false,
             quit: false,
         };
         app.load_stored_state();
@@ -366,6 +378,34 @@ impl App {
     pub fn should_quit(&self) -> bool {
         self.quit
     }
+
+    /// Registers an observer to react to [`AppEvent`]s after each handled input.
+    pub fn register_observer(&mut self, observer: Box<dyn Observer>) {
+        self.dispatcher.register(observer);
+    }
+
+    /// The notice currently visible on screen, if any.
+    pub fn active_notice(&self) -> Option<&Notice> {
+        self.notices.current()
+    }
+
+    pub(super) fn emit(&mut self, event: AppEvent) {
+        self.pending_events.push(event);
+    }
+
+    pub(super) fn dispatch_events(&mut self) {
+        let events = std::mem::take(&mut self.pending_events);
+        if events.is_empty() {
+            return;
+        }
+        let mut outbox = Outbox::default();
+        for event in &events {
+            self.dispatcher.dispatch(event, &mut outbox);
+        }
+        for notice in outbox.take_notices() {
+            self.notices.push(notice, self.now);
+        }
+    }
 }
 
 mod deals;
@@ -431,6 +471,9 @@ mod options_tests;
 
 #[cfg(test)]
 mod effect_tests;
+
+#[cfg(test)]
+mod events_tests;
 
 #[cfg(test)]
 mod path_tests;

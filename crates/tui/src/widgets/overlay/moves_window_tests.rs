@@ -38,6 +38,7 @@ fn render_with(state: &MovesWindow, caps: TerminalCaps) -> Terminal<TestBackend>
         pointer: None,
         now: std::time::Instant::now(),
         font: crate::app::FontFacts::default(),
+        notice: None,
     };
     let mut terminal =
         Terminal::new(TestBackend::new(120, 40)).unwrap_or_else(|never| match never {});

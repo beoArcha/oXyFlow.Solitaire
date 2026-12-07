@@ -9,6 +9,7 @@ pub mod card_style;
 pub mod celebration;
 pub mod clipboard;
 pub mod clock;
+pub mod events;
 pub mod glyphs;
 #[cfg(feature = "dev")]
 pub mod headless;

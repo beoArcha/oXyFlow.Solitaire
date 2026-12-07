@@ -64,6 +64,7 @@ fn make_ctx<'a>(
         pointer: None,
         now: Instant::now(),
         font: FontFacts::default(),
+        notice: None,
     }
 }
 

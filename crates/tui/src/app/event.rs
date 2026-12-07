@@ -32,6 +32,7 @@ impl App {
     /// Handles one input event. `now` drives the clock; the application never reads the time.
     pub fn handle(&mut self, input: Input, now: Instant) {
         self.now = now;
+        self.notices.advance(now);
         let menu_before = self.menu_before(&input);
         let effect = match input {
             Input::Key(key) => {
@@ -75,6 +76,7 @@ impl App {
         self.attend_solver();
         self.settle_sample();
         self.play_board_cues();
+        self.dispatch_events();
     }
 
     pub(super) fn play_board_cues(&mut self) {

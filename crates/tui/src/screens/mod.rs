@@ -21,6 +21,7 @@ use crate::action::Action;
 use crate::app::{FontFacts, Modal, Screen, SearchCommand};
 use crate::audio::{AudioStatus, StyleInfo};
 use crate::caps::TerminalCaps;
+use crate::events::Notice;
 use crate::glyphs::Glyphs;
 use crate::settings::{CardSizeSetting, Settings};
 use crate::theme::Theme;
@@ -48,6 +49,8 @@ pub struct ViewCtx<'a> {
     pub now: Instant,
     /// The terminal and the state of the oXySol console font (P5-02).
     pub font: FontFacts,
+    /// The active notification to display in the status area, if any.
+    pub notice: Option<&'a Notice>,
 }
 
 /// A request from a screen or a dialog to the application.

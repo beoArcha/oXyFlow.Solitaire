@@ -79,6 +79,7 @@ fn render_win(modal: &Modal, unicode: bool, locale: Locale, now: Instant) -> (St
         pointer: None,
         now,
         font: Default::default(),
+        notice: None,
     };
     let area = Rect::new(0, 0, 100, 30);
     let geom = geometry_for(area, modal, &b, now, InterfaceSize::default());

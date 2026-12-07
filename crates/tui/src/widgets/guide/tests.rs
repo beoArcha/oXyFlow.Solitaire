@@ -36,6 +36,7 @@ fn with_ctx<R>(mode: GlyphMode, check: impl FnOnce(&ViewCtx<'_>) -> R) -> R {
         pointer: None,
         now: Instant::now(),
         font: FontFacts::default(),
+        notice: None,
     };
     check(&ctx)
 }

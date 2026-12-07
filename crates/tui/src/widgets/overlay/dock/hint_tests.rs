@@ -46,6 +46,7 @@ fn draw_docked(screen: Rect, side: DockSide, locale: Locale) -> (Vec<String>, Re
         pointer: None,
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
+        notice: None,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
     let mut terminal = Terminal::new(TestBackend::new(screen.width, screen.height))
@@ -137,6 +138,7 @@ fn a_centred_window_on_a_narrow_screen_names_centre_in_its_title_even_when_docki
         pointer: None,
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
+        notice: None,
     };
     let modal = Modal::help();
     let board = crate::screens::board::BoardScreen::new();
