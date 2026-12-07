@@ -18,7 +18,9 @@ pub(in crate::solver) use position::Position;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, rank, suit};
-use crate::solver::search::{Finisher, Model, Searched, run_depth_first_then_stored};
+use crate::solver::search::{
+    Finisher, Model, Searched, run_depth_first_then_stored, run_stored_settled,
+};
 use layout::Layout;
 use position::{COLUMNS, DRAW_ONE, SUITS};
 use steps::{Dest, Step};
@@ -186,5 +188,9 @@ impl Model for Position {
 
     fn may_finish(&self) -> bool {
         self.talon.is_empty() && self.hidden.iter().all(|&hidden| hidden == 0)
+    }
+
+    fn search_best_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
+        run_stored_settled(self, prefix, Layout::of, budget, finish)
     }
 }

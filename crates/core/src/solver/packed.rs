@@ -108,7 +108,7 @@ impl Word for [u64; 3] {
 /// A sealed word. Only [`Packed::open`] reads it.
 #[repr(transparent)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct Packed<W: Word = [u64; 2]>(W);
+pub(super) struct Packed<W: Word>(W);
 
 fn check_width<W: Word>(payload_bits: u32) -> Option<u32> {
     W::BITS.checked_sub(payload_bits).filter(|&width| width > 0)
@@ -157,7 +157,7 @@ impl<W: Word> Packed<W> {
     }
 }
 
-pub(super) struct Writer<W: Word = [u64; 2]> {
+pub(super) struct Writer<W: Word> {
     word: W,
     used: u32,
     overflow: bool,
@@ -201,7 +201,7 @@ impl<W: Word> Writer<W> {
     }
 }
 
-pub(super) struct Reader<W: Word = [u64; 2]> {
+pub(super) struct Reader<W: Word> {
     word: W,
     at: u32,
 }

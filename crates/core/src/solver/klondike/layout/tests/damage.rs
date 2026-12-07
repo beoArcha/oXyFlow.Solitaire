@@ -1,6 +1,7 @@
 //! Words and stores that are damaged on purpose: none may turn into a position or a proof.
 
 use super::*;
+use crate::solver::packed::Word as PackedWord;
 use crate::solver::search::run_stored;
 use std::cell::Cell;
 
@@ -12,10 +13,10 @@ fn a_flipped_bit_anywhere_is_never_taken_for_a_position() {
     for draw in DRAWS {
         let root = dealt(draw, 3);
         let layout = Layout::of(&root).unwrap();
-        let packed = layout.pack(&root).unwrap();
-        for bit in 0..u128::BITS {
+        let packed = layout.encode(&root).unwrap();
+        for bit in 0..Word::BITS {
             assert!(
-                layout.unpack(packed.with_flipped_bit(bit)).is_none(),
+                layout.decode(packed.with_flipped_bit(bit)).is_none(),
                 "{bit}"
             );
         }
@@ -27,17 +28,17 @@ fn a_damaged_payload_with_a_right_check_is_refused_or_read_without_a_panic() {
     let mut rng = SplitMix64::new(4);
     let layout = Layout::of(&dealt(DrawCount::Three, 4)).unwrap();
     for _ in 0..100_000 {
-        let mut writer = Writer::default();
+        let mut writer = Writer::<Word>::default();
         writer.put(64, rng.next_u64());
         let rest = PAYLOAD_BITS - 64;
         writer.put(rest, rng.next_u64() >> (64 - rest));
-        assert!(layout.unpack(writer.seal(PAYLOAD_BITS).unwrap()).is_none());
+        assert!(layout.decode(writer.seal(PAYLOAD_BITS).unwrap()).is_none());
     }
 }
 
 /// Packs `position`, which no game can reach, with a right check: only its fields can give it away.
 fn refuses(layout: &Layout, position: &Position) -> bool {
-    layout.unpack(layout.pack(position).unwrap()).is_none()
+    layout.decode(layout.encode(position).unwrap()).is_none()
 }
 
 #[test]
@@ -98,16 +99,16 @@ fn is_the_last(left: &Cell<u32>) -> bool {
 }
 
 impl Store<Position> for Faulty {
-    type Kept = Packed;
+    type Kept = Code;
 
-    fn keep(&self, position: Position) -> Option<Packed> {
+    fn keep(&self, position: Position) -> Option<Code> {
         if is_the_last(&self.keeps_left) {
             return None;
         }
         self.layout.keep(position)
     }
 
-    fn restore(&self, kept: &Packed) -> Option<Position> {
+    fn restore(&self, kept: &Code) -> Option<Position> {
         if is_the_last(&self.restores_left) {
             return self.layout.restore(&kept.with_flipped_bit(0));
         }
