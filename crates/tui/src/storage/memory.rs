@@ -465,7 +465,8 @@ mod tests {
         assert!(storage.record_proof(first, Proof::Winnable).is_ok());
         let saved = SavedGame {
             id: first,
-            record: Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1).record(),
+            record: Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1)
+                .record(),
             elapsed_ms: 500,
             undo_allowed: true,
         };

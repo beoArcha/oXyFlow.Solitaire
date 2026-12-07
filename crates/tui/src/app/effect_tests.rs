@@ -216,7 +216,10 @@ fn unreadable_storage_at_startup_opens_an_alert_and_uses_defaults() {
 #[test]
 fn a_saved_game_can_be_resumed() {
     let storage = MemoryStorage {
-        game: Some(saved_game(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 99)),
+        game: Some(saved_game(
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            99,
+        )),
         ..MemoryStorage::new()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);

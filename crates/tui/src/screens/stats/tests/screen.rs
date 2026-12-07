@@ -98,11 +98,17 @@ fn enter_replays_the_selected_seed_with_the_same_variant() {
     assert_eq!(h.app.screen(), Screen::Board);
     let session = h.app.board().session();
     assert_eq!(session.map(|s| s.seed()), Some(22));
-    assert_eq!(session.map(|s| s.variant()), Some(Variant::FreeCell(oxysol_core::FreeCellRules::Classic)));
+    assert_eq!(
+        session.map(|s| s.variant()),
+        Some(Variant::FreeCell(oxysol_core::FreeCellRules::Classic))
+    );
     let storage = h.storage.borrow();
     assert_eq!(storage.history.len(), 4);
     assert_eq!(storage.history[3].seed, 22);
-    assert_eq!(storage.history[3].variant, Variant::FreeCell(oxysol_core::FreeCellRules::Classic));
+    assert_eq!(
+        storage.history[3].variant,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic)
+    );
 }
 
 #[test]

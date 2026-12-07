@@ -31,7 +31,8 @@ fn harness_with_save(locale: Locale) -> Harness {
         }),
         game: Some(SavedGame {
             id: GameId(3),
-            record: Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 5).record(),
+            record: Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 5)
+                .record(),
             elapsed_ms: 61_000,
             undo_allowed: true,
         }),

@@ -123,7 +123,13 @@ fn a_game_dealt_from_a_typed_seed_uses_the_chosen_mode() {
 
 #[test]
 fn replaying_a_game_from_the_statistics_uses_the_mode_of_that_game() {
-    let mut row = HistoryRow::finished(1, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 99, Outcome::Won, 60_000);
+    let mut row = HistoryRow::finished(
+        1,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        99,
+        Outcome::Won,
+        60_000,
+    );
     row.undo_allowed = false;
     let storage = MemoryStorage {
         history: vec![row],

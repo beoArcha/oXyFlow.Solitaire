@@ -95,7 +95,8 @@ mod tests {
 
     #[test]
     fn piles_are_numbered_from_one() {
-        let free_cell = |pile| pile_name(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), pile);
+        let free_cell =
+            |pile| pile_name(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), pile);
         assert_eq!(free_cell(PileRef::Tableau(2)), "Tableau 3");
         assert_eq!(free_cell(PileRef::Foundation(0)), "Foundation 1");
         assert_eq!(free_cell(PileRef::Cell(3)), "Free cell 4");

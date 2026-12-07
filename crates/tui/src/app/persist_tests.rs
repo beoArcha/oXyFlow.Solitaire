@@ -201,7 +201,8 @@ fn a_failing_deal_record_alerts_once_and_nothing_else_is_written() {
 
 #[test]
 fn an_unrestorable_save_is_removed_and_closed_in_the_history() {
-    let mut record = Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 99).record();
+    let mut record =
+        Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 99).record();
     record.moves.push(Move::Stock);
     record.cursor = 1;
     let storage = MemoryStorage {
@@ -211,7 +212,11 @@ fn an_unrestorable_save_is_removed_and_closed_in_the_history() {
             elapsed_ms: 8_000,
             undo_allowed: true,
         }),
-        history: vec![HistoryRow::open(1, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 99)],
+        history: vec![HistoryRow::open(
+            1,
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            99,
+        )],
         ..MemoryStorage::new()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);

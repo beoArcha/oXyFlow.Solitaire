@@ -21,7 +21,10 @@ fn every_variant_maps_to_the_page_of_its_game() {
     let cases = [
         (Variant::Klondike(DrawCount::Three), Rules::Klondike),
         (Variant::Spider(SuitCount::Two), Rules::Spider),
-        (Variant::FreeCell(oxysol_core::FreeCellRules::Classic), Rules::FreeCell),
+        (
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            Rules::FreeCell,
+        ),
         (Variant::Pyramid(PyramidRules::Classic), Rules::Pyramid),
     ];
     for (variant, rules) in cases {

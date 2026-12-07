@@ -137,7 +137,12 @@ fn assisted_row(id: i64) -> HistoryRow {
             assist: worst(),
             ..GameCounters::default()
         },
-        ..row(id, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), Outcome::Won, 61_000)
+        ..row(
+            id,
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            Outcome::Won,
+            61_000,
+        )
     }
 }
 

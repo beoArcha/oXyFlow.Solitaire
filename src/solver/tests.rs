@@ -86,7 +86,11 @@ fn deals_are_answered_in_order_and_some_freecell_deal_is_proven_winnable() {
         panic!("the solver thread must start");
     };
     for seed in 0..4 {
-        solver.submit(query(seed + 1, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), seed));
+        solver.submit(query(
+            seed + 1,
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            seed,
+        ));
     }
     let answers = collect(&mut solver, 4);
     let ids: Vec<u64> = answers.iter().map(|answer| answer.id).collect();
@@ -116,7 +120,11 @@ fn cancelling_drops_queued_jobs_and_keeps_the_worker_usable() {
     };
     busy_with_deals(&mut solver);
     solver.cancel(Lane::Deals);
-    solver.submit(query(99, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 0));
+    solver.submit(query(
+        99,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        0,
+    ));
     let answers = collect(&mut solver, 1);
     assert!(!answers.is_empty());
     assert!(answers.iter().all(|answer| answer.id == 99), "{answers:?}");
@@ -153,7 +161,11 @@ fn cancelling_the_position_leaves_the_deals_alone() {
     let Ok(mut solver) = ThreadSolver::spawn() else {
         panic!("the solver thread must start");
     };
-    solver.submit(query(1, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 0));
+    solver.submit(query(
+        1,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        0,
+    ));
     solver.cancel(Lane::Position);
     let answers = collect(&mut solver, 1);
     assert_eq!(answers.first().map(|answer| answer.id), Some(1));
@@ -165,7 +177,11 @@ fn each_worker_lowers_its_own_priority_before_it_answers() {
     let Ok(mut solver) = ThreadSolver::spawn_with(fake.clone()) else {
         panic!("the solver threads must start");
     };
-    solver.submit(query(1, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 0));
+    solver.submit(query(
+        1,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        0,
+    ));
     solver.submit(near_the_win(2));
     assert_eq!(collect(&mut solver, 2).len(), 2);
     assert_eq!(fake.thread_calls(), 2);
@@ -175,7 +191,11 @@ fn each_worker_lowers_its_own_priority_before_it_answers() {
 #[test]
 fn a_stopped_worker_answers_unknown_instead_of_hanging_the_search() {
     let mut solver = ThreadSolver::without_worker();
-    solver.submit(query(7, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1));
+    solver.submit(query(
+        7,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        1,
+    ));
     solver.submit(near_the_win(8));
     let mut ids: Vec<(u64, Proof)> = solver
         .poll()

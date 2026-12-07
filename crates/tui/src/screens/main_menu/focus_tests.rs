@@ -65,7 +65,8 @@ fn up_from_resume_moves_focus_to_selector() {
     let storage = MemoryStorage {
         game: Some(SavedGame {
             id: GameId(1),
-            record: Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1).record(),
+            record: Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1)
+                .record(),
             elapsed_ms: 10_000,
             undo_allowed: true,
         }),

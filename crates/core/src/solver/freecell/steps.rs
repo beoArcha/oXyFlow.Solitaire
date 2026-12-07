@@ -49,9 +49,8 @@ impl Position {
             let Some(target) = self.top(to) else {
                 continue;
             };
-            let count = (1..=run.min(onto_card)).find(|&count| {
-                self.fits(target, self.cols[from][self.len[from] - count])
-            });
+            let count = (1..=run.min(onto_card))
+                .find(|&count| self.fits(target, self.cols[from][self.len[from] - count]));
             if let Some(count) = count {
                 out.push(Step::Run {
                     from: index(from),

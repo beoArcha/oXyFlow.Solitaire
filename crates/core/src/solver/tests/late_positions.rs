@@ -140,7 +140,9 @@ fn exhaustive_can_win(variant: Variant, seed: u64, played: &[Move]) -> Option<bo
             naive_can_win(variant, seed, played, naive)
         }
         Variant::Yukon(rules) => yukon_can_win(rules, seed, played),
-        Variant::FreeCell(rules) => engine_can_win(FreeCell::deal_with(rules, seed, options), played),
+        Variant::FreeCell(rules) => {
+            engine_can_win(FreeCell::deal_with(rules, seed, options), played)
+        }
         Variant::Spider(suits) => engine_can_win(Spider::deal_with(suits, seed, options), played),
         Variant::Pyramid(rules) => engine_can_win(Pyramid::deal(rules, seed), played),
         Variant::Golf => engine_can_win(Golf::deal_with(seed, options), played),

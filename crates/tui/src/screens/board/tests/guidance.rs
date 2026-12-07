@@ -344,7 +344,11 @@ fn the_guide_lists_the_goal_the_keys_and_the_mouse_of_the_game() {
     ] {
         assert!(panel.contains(needle), "{needle}\n{panel}");
     }
-    let mut free = sized(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 140, 40);
+    let mut free = sized(
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        140,
+        40,
+    );
     assert!(!panel_rows(&mut free).join("\n").contains("stock"));
     let mut pyramid = sized(Variant::Pyramid(PyramidRules::Classic), 140, 40);
     let text = panel_rows(&mut pyramid).join("\n");

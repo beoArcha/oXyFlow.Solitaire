@@ -40,7 +40,11 @@ fn dealt_with(rules: FreeCellRules, cells: FreeCellCells, seed: u64) -> Position
         freecell_cells: cells,
         ..GameOptions::DEFAULT
     };
-    settled(rules, cells, &deal_with(Variant::FreeCell(rules), seed, options).piles())
+    settled(
+        rules,
+        cells,
+        &deal_with(Variant::FreeCell(rules), seed, options).piles(),
+    )
 }
 
 #[track_caller]
@@ -247,7 +251,8 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
         pile(PileRef::Cell(2), "", "8S"),
         pile(PileRef::Cell(3), "", "6S"),
     ];
-    let mid = Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four, &long_piles).unwrap();
+    let mid =
+        Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four, &long_piles).unwrap();
     assert!(mid.len[0] > MAX_PREFIX);
     let mid_layout = ClassicLayout::of(&mid).unwrap();
     assert_comes_back(&mid_layout, &mid);

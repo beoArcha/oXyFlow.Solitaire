@@ -192,7 +192,13 @@ impl Model for Position {
             (FreeCellRules::BakersGame, 4) => {
                 run_stored_settled(self, prefix, Layout::<4, 0>::of, budget, finish)
             }
-            _ => run_stored_settled(self, prefix, |_| Option::<Layout<4, 44>>::None, budget, finish),
+            _ => run_stored_settled(
+                self,
+                prefix,
+                |_| Option::<Layout<4, 44>>::None,
+                budget,
+                finish,
+            ),
         }
     }
 }

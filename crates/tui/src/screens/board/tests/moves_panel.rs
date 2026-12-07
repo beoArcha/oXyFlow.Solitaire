@@ -389,7 +389,10 @@ fn a_game_lists_stock_and_waste_moves_only_for_piles_it_has() {
             assert_eq!(listed(action), dealt, "{variant:?}");
         }
     }
-    let freecell = english(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), STANDARD);
+    let freecell = english(
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        STANDARD,
+    );
     assert_eq!(entries(&freecell).len(), 10);
 }
 

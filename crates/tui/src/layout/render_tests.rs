@@ -95,7 +95,12 @@ fn the_header_shows_the_seed_and_the_time() {
 
 #[test]
 fn the_controls_strip_replaces_the_footer_under_the_board() {
-    let mut h = started(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), TRUE_COLOR, 100, 30);
+    let mut h = started(
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        TRUE_COLOR,
+        100,
+        30,
+    );
     let lines = h.lines();
     assert!(lines[28].starts_with("Now: "), "{}", lines[28]);
     assert!(lines[29].starts_with("Do: "), "{}", lines[29]);
@@ -168,7 +173,9 @@ fn drawn_card(mode: GlyphMode, mark: Mark) -> Vec<String> {
     let fixture = Fixture::new(mode);
     let area = Rect::new(0, 0, 7, 5);
     let mut buf = Buffer::empty(area);
-    let face = Face::Up(deal(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1).piles()[8].cards[0].card);
+    let face = Face::Up(
+        deal(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1).piles()[8].cards[0].card,
+    );
     card::draw(&mut buf, area, face, mark, None, &fixture.ctx());
     card_rows(&buf, area)
 }

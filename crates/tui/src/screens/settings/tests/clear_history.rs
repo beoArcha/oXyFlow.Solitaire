@@ -23,7 +23,11 @@ const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 fn populated_storage() -> MemoryStorage {
     let mut first = HistoryRow::finished(1, KLONDIKE, 101, Outcome::Won, 60_000);
     first.proof = Some(Proof::Winnable);
-    let mut second = HistoryRow::open(2, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 202);
+    let mut second = HistoryRow::open(
+        2,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        202,
+    );
     second.undo_allowed = false;
     let saved = SavedGame {
         id: GameId(2),
@@ -128,12 +132,9 @@ fn confirming_clear_empties_stats_played_seeds_and_proofs_while_keeping_saved_ga
 
     h.app.apply(Effect::Resume);
     assert_eq!(h.app.screen(), Screen::Board);
-    assert!(
-        h.app
-            .board()
-            .session()
-            .is_some_and(|s| s.variant() == Variant::FreeCell(oxysol_core::FreeCellRules::Classic) && s.seed() == 202)
-    );
+    assert!(h.app.board().session().is_some_and(|s| s.variant()
+        == Variant::FreeCell(oxysol_core::FreeCellRules::Classic)
+        && s.seed() == 202));
     assert!(!h.app.board().undo_allowed());
 
     h.press(KeyCode::Esc);
