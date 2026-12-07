@@ -146,8 +146,10 @@ mod tests {
         stored["from_a_newer_version"] = json!(1);
         write_stored_json(&file, &stored);
 
-        let mut wanted = Settings::default();
-        wanted.guide_panel = false;
+        let wanted = Settings {
+            guide_panel: false,
+            ..Settings::default()
+        };
         storage.save_settings(&wanted).expect("save");
 
         assert_eq!(stored_json(&file)["from_a_newer_version"], json!(1));
@@ -159,8 +161,10 @@ mod tests {
     fn the_first_save_into_an_empty_database_loads_back() {
         let dir = tempfile::tempdir().expect("temporary folder");
         let file = dir.path().join("oxysol.db");
-        let mut wanted = Settings::default();
-        wanted.guide_panel = false;
+        let wanted = Settings {
+            guide_panel: false,
+            ..Settings::default()
+        };
         open(&file, &wanted);
 
         let fresh = SqliteStorage::open_file(&file).expect("fresh window");
