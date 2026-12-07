@@ -145,8 +145,8 @@ pub fn arrows(ctx: &ViewCtx<'_>) -> (String, String) {
     )
 }
 
-/// Draws the tabs in `row`. The row that has the focus shows the arrows and its tab in bold
-/// underlined accent text; a row without the focus shows its tab in brackets, in plain type.
+/// Draws the tabs in `row`. The active tab is shown in brackets in bold underlined accent text;
+/// when `focused` is true, the row also shows the arrows.
 pub fn draw_top_tabs(
     frame: &mut Frame,
     row: Rect,
@@ -164,12 +164,7 @@ pub fn draw_top_tabs(
     for tab in HelpTab::ALL {
         let name = t(tab.label_key());
         let (text, style) = if tab == current {
-            let selected = if focused {
-                ctx.theme.active_tab()
-            } else {
-                plain
-            };
-            (format!("[{name}]"), selected)
+            (format!("[{name}]"), ctx.theme.active_tab())
         } else {
             (format!(" {name} "), plain)
         };

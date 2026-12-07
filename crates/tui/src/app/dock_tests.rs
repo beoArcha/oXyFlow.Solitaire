@@ -69,7 +69,30 @@ fn a_narrow_screen_keeps_the_window_centred_with_a_note() {
     assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
     let text = h.text();
     assert!(text.contains("Docking needs 130 columns"), "{text}");
-    assert!(column_of(&mut h, "Dock: right").is_some());
+    assert!(column_of(&mut h, "Dock: center").is_some());
+    assert!(!text.contains("Dock: right"), "{text}");
+}
+
+#[test]
+fn clicking_the_first_cell_of_the_drawn_dock_label_on_a_narrow_screen_toggles_the_dock() {
+    let label = crate::widgets::overlay::dock::button_label(DockSide::Centre);
+    for (initial, expected) in [
+        (DockSide::Left, DockSide::Centre),
+        (DockSide::Right, DockSide::Left),
+    ] {
+        let mut storage = MemoryStorage::new();
+        storage.settings = Some(Settings {
+            help_dock: initial,
+            ..Settings::default()
+        });
+        let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+        start_first_game(&mut h);
+        h.type_char('?');
+        let (column, row) = h.find(&label).expect("drawn centre dock button");
+        h.click(column, row);
+        assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+        assert_eq!(h.app.settings().help_dock, expected);
+    }
 }
 
 #[test]

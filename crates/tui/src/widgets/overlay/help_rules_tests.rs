@@ -246,3 +246,23 @@ fn renders_cleanly_at_100x30_in_both_locales_and_glyph_modes() {
     }
     i18n::set_locale(Locale::EnUs);
 }
+
+#[test]
+fn rules_active_tab_keeps_accent_color_and_underline_like_keys_and_command_line() {
+    let mut h = harness(TRUE_COLOR);
+    h.type_char('?');
+    let (keys_col, keys_row) = h.find("[Keys]").expect("[Keys] tab");
+    let keys_style = h.terminal.backend().buffer()[(keys_col, keys_row)].style();
+
+    h.press(KeyCode::Tab);
+    let (rules_col, rules_row) = h.find("[Rules]").expect("[Rules] tab");
+    let rules_style = h.terminal.backend().buffer()[(rules_col, rules_row)].style();
+    assert_eq!(rules_style, keys_style);
+    assert!(rules_style.add_modifier.contains(Modifier::UNDERLINED));
+    assert!(rules_style.add_modifier.contains(Modifier::BOLD));
+
+    h.press(KeyCode::Tab);
+    let (cli_col, cli_row) = h.find("[Command line]").expect("[Command line] tab");
+    let cli_style = h.terminal.backend().buffer()[(cli_col, cli_row)].style();
+    assert_eq!(rules_style, cli_style);
+}

@@ -118,3 +118,51 @@ fn the_close_button_stays_whole_beside_the_hints_at_the_narrowest_dock() {
         assert!(footer.contains(&close), "{}: {footer:?}", locale.id());
     }
 }
+
+#[test]
+fn a_centred_window_on_a_narrow_screen_names_centre_in_its_title_even_when_docking_is_chosen() {
+    i18n::set_locale(Locale::EnUs);
+    let caps = TRUE_COLOR;
+    let settings = Settings::for_caps(&caps);
+    let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
+    let glyphs = Glyphs::new(settings.glyph_mode);
+    let ctx = ViewCtx {
+        theme: &theme,
+        glyphs: &glyphs,
+        settings: &settings,
+        caps: &caps,
+        audio_status: AudioStatus::NoDevice,
+        sound_styles: &[],
+        saved: None,
+        pointer: None,
+        now: Instant::now(),
+        font: crate::app::FontFacts::default(),
+    };
+    let modal = Modal::help();
+    let board = crate::screens::board::BoardScreen::new();
+    for (width, height) in [(100_u16, 30_u16), (120, 40)] {
+        for side in [DockSide::Right, DockSide::Left] {
+            let mut terminal = Terminal::new(TestBackend::new(width, height))
+                .unwrap_or_else(|never| match never {});
+            terminal
+                .draw(|frame| {
+                    let area = frame.area();
+                    crate::widgets::overlay::draw(frame, area, &modal, &board, &ctx);
+                    dock_view::draw_placement(frame, area, &modal, side, &ctx);
+                })
+                .unwrap_or_else(|never| match never {});
+            let lines = screen_lines(&terminal);
+            let frame = dock_view::centred_frame(&modal, Rect::new(0, 0, width, height))
+                .expect("centred help frame");
+            let top = row_of(&lines, frame.y);
+            assert!(
+                top.contains(&dock::button_label(DockSide::Centre)),
+                "{width}x{height} {side:?}: {top:?}"
+            );
+            assert!(
+                !top.contains(&dock::button_label(side)),
+                "{width}x{height} {side:?}: {top:?}"
+            );
+        }
+    }
+}
