@@ -1,7 +1,8 @@
 //! The possible moves window: the entries of the side panel as a box over the board, for screens
-//! narrower than the panel needs. Up and Down (or Tab) choose an entry, Enter or a click runs an
-//! active one and closes the window, an inactive one does nothing; the moves key, Esc or the Close
-//! button close it. The entries are fixed when the window opens: the board stands still behind it.
+//! narrower than the panel needs. Up and Down (or Tab) choose an entry or the Close button, Enter
+//! or a click runs an active one and closes the window, an inactive one does nothing; the moves key,
+//! Esc or the Close button close it. The entries are fixed when the window opens: the board stands
+//! still behind it.
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
@@ -9,21 +10,22 @@ use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use super::dialog::{self, Geometry};
+use super::dialog::{self, Button, Geometry};
 use super::help;
 use crate::action::Action;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
 use crate::mouse::{self, contains};
-use crate::screens::focus::{step, tab_forward};
+use crate::screens::focus::{marker, step, tab_forward};
 use crate::screens::{Effect, ViewCtx};
 use crate::theme::Token;
 use crate::widgets::footer::{self, FooterMap, Segment};
-use crate::widgets::moves::{MoveEntry, available_first, entry_style, row_text};
+use crate::widgets::moves::{MoveEntry, available_first, entry_style};
+use crate::widgets::text::clip;
 
-/// The open window: the entries as they were when it opened, available ones first, and the one
-/// that has the focus.
+/// The open window: the entries as they were when it opened, available ones first, and the index
+/// that has the focus (entries, then Close).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MovesWindow {
     pub entries: Vec<MoveEntry>,
@@ -45,15 +47,30 @@ impl MovesWindow {
         u16::try_from(self.entries.len() + 1).unwrap_or(u16::MAX)
     }
 
+    fn ring_len(&self) -> usize {
+        self.entries.len() + 1
+    }
+
     fn focus_by(&mut self, step_forward: bool) {
-        self.focus = step(self.focus, self.entries.len(), step_forward);
+        self.focus = step(self.focus, self.ring_len(), step_forward);
     }
 
     fn run_focused(&mut self) -> Option<Effect> {
+        if self.focus == self.entries.len() {
+            return Some(Effect::None);
+        }
         let entry = self.entries.get(self.focus)?;
         self.refused = !entry.active;
         entry.active.then_some(Effect::Board(entry.action))
     }
+}
+
+fn buttons(state: &MovesWindow) -> Vec<Button> {
+    let mut list = help::buttons();
+    if let Some(close) = list.first_mut() {
+        close.focused = state.focus == state.entries.len();
+    }
+    list
 }
 
 /// The box of the window, centered in `area` at `size`; it is as tall as the list.
@@ -63,7 +80,7 @@ pub fn geometry_for(area: Rect, state: &MovesWindow, size: InterfaceSize) -> Geo
         area,
         resolved.scale().moves_window.box_width,
         state.rows(),
-        &help::buttons(),
+        &buttons(state),
         resolved,
     )
 }
@@ -98,6 +115,21 @@ fn with_reason(entry: &MoveEntry) -> MoveEntry {
     }
 }
 
+fn window_row_text(entry: &MoveEntry, focused: bool, width: usize, ctx: &ViewCtx<'_>) -> String {
+    let sign = if entry.active {
+        ctx.glyphs.entry_on
+    } else {
+        ctx.glyphs.entry_off
+    };
+    let head = format!("{} {sign} ", marker(ctx, focused));
+    let key_width = entry.key.chars().count();
+    let room = width.saturating_sub(head.chars().count() + key_width + 1);
+    let label = clip(&entry.label, room);
+    let used = head.chars().count() + label.chars().count() + key_width;
+    let gap = " ".repeat(width.saturating_sub(used).max(1));
+    format!("{head}{label}{gap}{}", entry.key)
+}
+
 fn key_name(action: Action) -> String {
     primary_key(action).unwrap_or_default()
 }
@@ -115,7 +147,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &MovesWindow, ctx: &ViewCtx<'_
         .zip(entry_rows(area, state, size))
     {
         let focused = index == state.focus;
-        let text = row_text(&with_reason(entry), focused, usize::from(row.width), ctx);
+        let text = window_row_text(&with_reason(entry), focused, usize::from(row.width), ctx);
         frame.render_widget(
             Paragraph::new(Line::styled(text, entry_style(entry, focused, false, ctx))),
             row,
@@ -142,7 +174,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &MovesWindow, ctx: &ViewCtx<'_
         Segment::button(Action::Moves, close),
     ];
     let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
-    let buttons = footer::draw(
+    let buttons_drawn = footer::draw(
         frame,
         footer_row.inner(Margin::new(1, 0)),
         &segments,
@@ -150,8 +182,8 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &MovesWindow, ctx: &ViewCtx<'_
         muted,
         ctx,
     );
-    dialog::draw_buttons(frame, &geometry, &help::buttons(), ctx);
-    buttons
+    dialog::draw_buttons(frame, &geometry, &buttons(state), ctx);
+    buttons_drawn
 }
 
 /// Handles a key while the window is open. `None` keeps it open; `Some(effect)` closes it.
@@ -162,10 +194,8 @@ pub fn handle(state: &mut MovesWindow, _key: &KeyEvent, action: Option<Action>) 
         return None;
     }
     match action {
-        Action::Up => state.focus = state.focus.saturating_sub(1),
-        Action::Down => {
-            state.focus = (state.focus + 1).min(state.entries.len().saturating_sub(1));
-        }
+        Action::Up => state.focus_by(false),
+        Action::Down => state.focus_by(true),
         Action::Select => return state.run_focused(),
         Action::Back | Action::Moves => return Some(Effect::None),
         _ => {}
@@ -189,91 +219,12 @@ pub fn handle_mouse_for(
         state.focus = index;
         return state.run_focused();
     }
-    dialog::button_at(&geometry_for(area, state, size), cell).map(|_| Effect::None)
+    dialog::button_at(&geometry_for(area, state, size), cell).map(|_| {
+        state.focus = state.entries.len();
+        Effect::None
+    })
 }
 
 #[cfg(test)]
-mod tests {
-    use ratatui::Terminal;
-    use ratatui::backend::TestBackend;
-
-    use super::*;
-    use crate::audio::AudioStatus;
-    use crate::caps::ColorDepth;
-    use crate::glyphs::Glyphs;
-    use crate::i18n::{Locale, set_locale};
-    use crate::settings::Settings;
-    use crate::test_support::PLAIN;
-    use crate::theme::{Theme, ThemeId};
-
-    fn entry(action: Action, active: bool, reason: Option<&str>) -> MoveEntry {
-        MoveEntry {
-            action,
-            label: t("board.moves.label.draw").into_owned(),
-            key: String::new(),
-            active,
-            reason: reason.map(str::to_owned),
-        }
-    }
-
-    fn rendered(state: &MovesWindow) -> String {
-        set_locale(Locale::EnUs);
-        let settings = Settings::for_caps(&PLAIN);
-        let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
-        let glyphs = Glyphs::new(settings.glyph_mode);
-        let ctx = ViewCtx {
-            theme: &theme,
-            glyphs: &glyphs,
-            settings: &settings,
-            caps: &PLAIN,
-            audio_status: AudioStatus::NoDevice,
-            sound_styles: &[],
-            saved: None,
-            pointer: None,
-            now: std::time::Instant::now(),
-            font: crate::app::FontFacts::default(),
-        };
-        let mut terminal =
-            Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
-        terminal
-            .draw(|frame| {
-                let area = frame.area();
-                draw(frame, area, state, &ctx);
-            })
-            .unwrap_or_else(|never| match never {});
-        terminal
-            .backend()
-            .buffer()
-            .content()
-            .iter()
-            .map(|cell| cell.symbol())
-            .collect()
-    }
-
-    #[test]
-    fn the_window_lists_the_available_entries_above_the_unavailable_ones() {
-        let state = MovesWindow::new(vec![
-            entry(Action::Stock, false, Some("reason")),
-            entry(Action::Select, true, None),
-            entry(Action::Hint, false, Some("reason")),
-            entry(Action::Undo, true, None),
-        ]);
-        let actions: Vec<Action> = state.entries.iter().map(|entry| entry.action).collect();
-        assert_eq!(
-            actions,
-            [Action::Select, Action::Undo, Action::Stock, Action::Hint]
-        );
-        assert_eq!(state.focus, 0);
-        assert!(state.entries[0].active);
-    }
-
-    #[test]
-    fn the_window_shows_each_reason_in_the_locale_text() {
-        let reason = t("board.moves.reason.carrying").into_owned();
-        let state = MovesWindow::new(vec![
-            entry(Action::Stock, true, None),
-            entry(Action::Hint, false, Some(reason.as_str())),
-        ]);
-        assert!(rendered(&state).contains(&reason));
-    }
-}
+#[path = "moves_window_tests.rs"]
+mod tests;
