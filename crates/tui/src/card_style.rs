@@ -81,6 +81,21 @@ pub struct FrontStyle {
     courts: Option<[String; 3]>,
 }
 
+/// The glyphs of one kind in `mode`; Font mode falls back to Unicode when the style has no font
+/// glyphs.
+fn glyphs<'a, T: ?Sized>(
+    mode: GlyphMode,
+    font: Option<&'a T>,
+    unicode: &'a T,
+    ascii: &'a T,
+) -> &'a T {
+    match mode {
+        GlyphMode::Font => font.unwrap_or(unicode),
+        GlyphMode::Unicode => unicode,
+        GlyphMode::Ascii => ascii,
+    }
+}
+
 impl FrontStyle {
     /// The style of a suit; the order is clubs, diamonds, hearts, spades.
     pub fn suit(&self, suit: Suit) -> &SuitStyle {
@@ -92,13 +107,15 @@ impl FrontStyle {
         self.suits.iter().all(|suit| suit.font.is_some())
     }
 
-    /// The four suit symbols of a glyph mode; Font mode falls back to Unicode for a style without
-    /// font glyphs.
+    /// The four suit symbols of a glyph mode.
     pub fn suit_symbols(&self, mode: GlyphMode) -> [&str; 4] {
-        self.suits.each_ref().map(|suit| match mode {
-            GlyphMode::Font => suit.font.as_deref().unwrap_or(&suit.unicode),
-            GlyphMode::Unicode => &suit.unicode,
-            GlyphMode::Ascii => &suit.ascii,
+        self.suits.each_ref().map(|suit| {
+            glyphs(
+                mode,
+                suit.font.as_deref(),
+                suit.unicode.as_str(),
+                suit.ascii.as_str(),
+            )
         })
     }
 
@@ -150,7 +167,7 @@ pub struct Tile {
 /// The 2 × 2 decoration in the middle of a large back.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mosaic {
-    font: Option<[String; 4]>,
+    font: Option<[String; 2]>,
     unicode: [String; 2],
     ascii: [String; 2],
 }
@@ -169,22 +186,25 @@ pub struct BackStyle {
 }
 
 impl BackStyle {
-    /// The tile of a glyph mode; Font mode falls back to Unicode for a style without a font glyph.
+    /// The tile of a glyph mode.
     pub fn tile(&self, mode: GlyphMode) -> &str {
-        match mode {
-            GlyphMode::Font => self.tile.font.as_deref().unwrap_or(&self.tile.unicode),
-            GlyphMode::Unicode => &self.tile.unicode,
-            GlyphMode::Ascii => &self.tile.ascii,
-        }
+        glyphs(
+            mode,
+            self.tile.font.as_deref(),
+            self.tile.unicode.as_str(),
+            self.tile.ascii.as_str(),
+        )
     }
 
     /// The two rows of the mosaic in a glyph mode.
     pub fn mosaic_rows(&self, mode: GlyphMode) -> [String; 2] {
-        match (mode, &self.mosaic.font) {
-            (GlyphMode::Font, Some([tl, tr, bl, br])) => [format!("{tl}{tr}"), format!("{bl}{br}")],
-            (GlyphMode::Ascii, _) => self.mosaic.ascii.clone(),
-            _ => self.mosaic.unicode.clone(),
-        }
+        glyphs(
+            mode,
+            self.mosaic.font.as_ref(),
+            &self.mosaic.unicode,
+            &self.mosaic.ascii,
+        )
+        .clone()
     }
 }
 

@@ -119,7 +119,8 @@ Tokens that share one RGB value, where both carry a meaning or a highlight:
 
 ### 1.4 Contrast: what is computed and what the tests check
 
-**What the tests check.** The lists of pairs are in `theme/palette.rs`, most tests in `theme/tests.rs`.
+**What the tests check.** The lists of pairs are in `theme/palette.rs`, each checked by a test against the single
+token table in `theme/token_data.rs`, which gives every token its name, kind and pairs.
 
 - `TEXT_PAIRS` (17 pairs) must reach `ThemeId::contrast_target`: **7.0** in High Contrast, **4.5** in the other themes.
 - `GRAPHIC_PAIRS` (5 pairs) and `MARK_PAIRS` (6 pairs) must reach **3.0**.
