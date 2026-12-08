@@ -2,7 +2,7 @@
 //! `Do:` row (so both always agree), its place in the Tab order, and the window that replaces it
 //! on a Compact screen. The legal moves come from the engine; nothing is decided here.
 
-use oxysol_core::{PileRef, PileSnapshot, Session, Variant};
+use oxysol_core::{PileRef, PileSnapshot, Session, StockKind};
 
 use super::BoardScreen;
 use super::choices::quick;
@@ -55,10 +55,12 @@ fn needs_missing_pile(action: Action, piles: &[PileSnapshot]) -> bool {
 }
 
 fn stock_label(session: &Session) -> &'static str {
-    match session.variant() {
-        Variant::Spider(_) | Variant::Scorpion(_) => "board.moves.label.deal",
-        _ if pile_len(session, PileRef::Stock) == 0 => "board.moves.label.recycle",
-        _ => "board.moves.label.draw",
+    match session.variant().spec().stock {
+        StockKind::DealRows => "board.moves.label.deal",
+        StockKind::DrawToWaste | StockKind::None if pile_len(session, PileRef::Stock) == 0 => {
+            "board.moves.label.recycle"
+        }
+        StockKind::DrawToWaste | StockKind::None => "board.moves.label.draw",
     }
 }
 

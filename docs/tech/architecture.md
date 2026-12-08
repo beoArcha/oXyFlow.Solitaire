@@ -752,9 +752,10 @@ pub struct NullClipboard;                                // every copy fails wit
   choice; the game selection (also the first step of "New game from seed", and of `--seed`) shows `[ Undo: on|off ]`,
   switched by `Action::Undo` (`u`) or a click, through `Effect::Apply`. A new game from the board keeps
   the mode of the running game; "Play this seed again" in the statistics replays the row's own mode.
-  *Game menu (P4-09, O-123):* the game selection lists the variants under family headings in the fixed order of
-  `screens/game_select/catalog.rs` (`Family::ALL`, `Family::of`), the favourites group first; a favourite appears only
-  there. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`is_popular`). `Settings::favourites` (a list of
+  *Game menu (P4-09, O-123, P7-60):* the game selection lists the variants under family headings in the fixed order of
+  `screens/game_select/catalog.rs` (`Family`, wrapping `oxysol_core::GameFamily` in `GameFamily::ALL` order, with
+  `GameGroup::from_family`), the favourites group first; a favourite appears only
+  there. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`is_popular`, exhaustive on `GameFamily`). `Settings::favourites` (a list of
   variants, an older value without the field loads as empty) is toggled by `Action::Finish` (`f`) or a click on the
   marks, through `Effect::Apply`. Headings also take the focus and carry `[-]` (open) or `[+]` (folded, with the game
   count) in both Unicode and ASCII modes; Enter, Space or a click on a heading, and Left/Right on a heading or any
@@ -767,8 +768,14 @@ pub struct NullClipboard;                                // every copy fails wit
   focus by one page, Home/End jump to the first/last variant, and when the list is longer than its view it draws the
   shared vertical scroll bar (`widgets/scrollbar`) at its right edge (a click on the track pages, dragging the thumb
   scrolls). The footer names only the keys that act in the current focus (`Fold`/`Unfold` on a heading,
-  `Play`/`Seed options` on a variant, `Change` on a toggle, `Clear` and `F1 Help` while typing in search). A new game
-  adds a `Family` arm or a variant to an existing family; nothing else in the menu changes.
+  `Play`/`Seed options` on a variant, `Change` on a toggle, `Clear` and `F1 Help` while typing in search).
+  *Variant presentation table (P7-60, T-72):* `screens/variant_ui.rs` holds one exhaustive `const fn variant_ui(variant) -> VariantUi`
+  over every concrete `Variant` (no `_` or `Family(_)` arm) with literal localization keys (`label_key`, `difficulty_key`,
+  `hint_key`, `goal_key`) and `slow_to_prove`, backing `screens::variant_label_key`, game-select hints, the guide goal and
+  `solver::slow_to_prove`. Family-level mappings (`Family`, `GameGroup::from_family`, `Rules::from_family`, and `layout::compute_for_scale`)
+  match exhaustively on `GameFamily`; board presentation and interaction (`marks::completion`, stock verbs, pair-removal fallback,
+  guide waste/run/stock rows) read `Variant::spec()`. Adding a variant to an existing family therefore touches only `screens/variant_ui.rs`
+  in the TUI.
   *Restarts (P4-05):* Restart stays allowed without undo but is counted. `BoardScreen::restart` returns whether it
   counted (only when `undo_allowed` is false) and `App::restart_game` then calls `Storage::record_restart` at once, so
   a quit or a crash cannot lose it; a game with undo never counts one. The header shows `Restarts: N` (`Od nowa: N`)

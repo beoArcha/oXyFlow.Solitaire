@@ -2,7 +2,7 @@
 //! the key table, the mouse gestures and the goal of the game. Keys usable at this moment are
 //! marked with a symbol and drawn bold, so they stand out without color.
 
-use oxysol_core::{Variant, YukonRules};
+use oxysol_core::{StockKind, Variant};
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 use ratatui::text::Line;
@@ -11,7 +11,7 @@ use super::{Guide, available_mark};
 use crate::action::Action;
 use crate::i18n::t;
 use crate::input::{binding_for, primary_key};
-use crate::screens::ViewCtx;
+use crate::screens::{ViewCtx, variant_ui};
 use crate::settings::WasteKey;
 use crate::theme::Token;
 use crate::widgets::text::{clip, wrap};
@@ -32,21 +32,13 @@ const fn entry(actions: &'static [Action], label: &'static str) -> Entry {
     Entry { actions, label }
 }
 
-const fn has_waste_moves(variant: Variant) -> bool {
-    matches!(
-        variant,
-        Variant::Klondike(_) | Variant::Pyramid(_) | Variant::Yukon(YukonRules::Australian)
-    )
-}
-
 fn entries(
     variant: Variant,
     undo_allowed: bool,
     quick_move: bool,
     waste_key: WasteKey,
 ) -> Vec<Entry> {
-    let pyramid = matches!(variant, Variant::Pyramid(_));
-    let no_runs = matches!(variant, Variant::Pyramid(_) | Variant::TriPeaks);
+    let spec = variant.spec();
     let mut rows = vec![
         entry(
             &[Action::Up, Action::Down, Action::Left, Action::Right],
@@ -54,7 +46,7 @@ fn entries(
         ),
         entry(
             &[Action::Select],
-            if pyramid {
+            if spec.pair_removal {
                 "board.guide.select_pair"
             } else {
                 "board.guide.select"
@@ -63,7 +55,7 @@ fn entries(
         entry(&[Action::Back], "board.guide.back"),
     ];
     if quick_move {
-        match (has_waste_moves(variant), waste_key.display()) {
+        match (spec.waste_moves, waste_key.display()) {
             (true, Some(display)) if waste_key == WasteKey::SemiAutomatic => {
                 rows.push(entry(&[Action::QuickMove], "board.guide.quick"));
                 rows.push(entry(&[Action::WasteQuickMove], display.guide_key));
@@ -77,7 +69,7 @@ fn entries(
             _ => rows.push(entry(&[Action::QuickMove], "board.guide.quick")),
         }
     }
-    if !no_runs {
+    if spec.runs {
         rows.push(entry(
             &[Action::RunMore, Action::RunLess],
             "board.guide.run",
@@ -87,12 +79,10 @@ fn entries(
         &[Action::ZoomIn, Action::ZoomOut, Action::ZoomAuto],
         "board.guide.zoom",
     ));
-    match variant {
-        _ if !variant.has_stock() => {}
-        Variant::Spider(_) | Variant::Scorpion(_) => {
-            rows.push(entry(&[Action::Stock], "board.guide.deal_row"))
-        }
-        _ => rows.push(entry(&[Action::Stock], "board.guide.stock")),
+    match spec.stock {
+        StockKind::None => {}
+        StockKind::DealRows => rows.push(entry(&[Action::Stock], "board.guide.deal_row")),
+        StockKind::DrawToWaste => rows.push(entry(&[Action::Stock], "board.guide.stock")),
     }
     if undo_allowed {
         rows.push(entry(
@@ -117,18 +107,6 @@ fn mouse_gestures(variant: Variant, quick_move: bool) -> Vec<&'static str> {
     gestures.extend(variant.has_stock().then_some(MOUSE_STOCK));
     gestures.push(MOUSE_RIGHT);
     gestures
-}
-
-const fn goal_key(variant: Variant) -> &'static str {
-    match variant {
-        Variant::Klondike(_) => "board.guide.goal.klondike",
-        Variant::Spider(_) => "board.guide.goal.spider",
-        Variant::FreeCell(_) | Variant::Yukon(_) => "board.guide.goal.freecell",
-        Variant::Pyramid(_) => "board.guide.goal.pyramid",
-        Variant::Scorpion(_) => "rules.scorpion.goal",
-        Variant::Golf => "rules.golf.goal",
-        Variant::TriPeaks => "rules.tripeaks.goal",
-    }
 }
 
 fn is_arrow(action: Action) -> bool {
@@ -189,7 +167,7 @@ fn row(
 /// The lines of the `Goal` section below its heading.
 pub(super) fn goal(variant: Variant, width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
     let plain = ctx.theme.style(Token::Text, Token::Surface);
-    wrap(&t(goal_key(variant)), width)
+    wrap(&t(variant_ui(variant).goal_key), width)
         .into_iter()
         .map(|text| Line::styled(text, plain))
         .collect()
@@ -230,4 +208,47 @@ pub(super) fn mouse(variant: Variant, width: usize, ctx: &ViewCtx<'_>) -> Vec<Li
         .iter()
         .map(|key| Line::styled(clip(&t(key), width), muted))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn guide_entries_follow_variant_spec_for_runs_stock_and_waste() {
+        for variant in Variant::ALL {
+            let spec = variant.spec();
+            let rows = entries(variant, true, true, WasteKey::Automatic);
+            let has_label = |label: &str| rows.iter().any(|row| row.label == label);
+            let has_action = |action: Action| rows.iter().any(|row| row.actions.contains(&action));
+
+            assert_eq!(has_label("board.guide.run"), spec.runs, "{variant:?}");
+            assert_eq!(
+                has_label("board.guide.select_pair"),
+                spec.pair_removal,
+                "{variant:?}"
+            );
+            assert_eq!(
+                has_action(Action::WasteQuickMove),
+                spec.waste_moves,
+                "{variant:?}"
+            );
+            match spec.stock {
+                StockKind::None => {
+                    assert!(!has_action(Action::Stock), "{variant:?}");
+                }
+                StockKind::DealRows => {
+                    assert!(has_label("board.guide.deal_row"), "{variant:?}");
+                }
+                StockKind::DrawToWaste => {
+                    assert!(has_label("board.guide.stock"), "{variant:?}");
+                }
+            }
+        }
+        assert!(
+            !entries(Variant::Golf, true, true, WasteKey::Automatic)
+                .iter()
+                .any(|row| row.label == "board.guide.run")
+        );
+    }
 }

@@ -27,7 +27,7 @@ mod tripeaks;
 #[cfg(test)]
 mod zoom_tests;
 
-use oxysol_core::{PileRef, PileSnapshot, Variant};
+use oxysol_core::{GameFamily, PileRef, PileSnapshot, Variant};
 use ratatui::layout::{Position, Rect};
 
 pub use chrome::{
@@ -159,10 +159,17 @@ pub fn compute_for_scale(
     wider_fan: bool,
     interface_size: InterfaceSize,
 ) -> BoardGeometry {
-    let mut geometry = match variant {
-        Variant::Pyramid(_) => pyramid::compute(piles, area, limit, wider_fan, interface_size),
-        Variant::TriPeaks => tripeaks::compute(piles, area, limit, wider_fan, interface_size),
-        _ => columns::compute(variant, piles, area, limit, wider_fan, interface_size),
+    let mut geometry = match variant.family() {
+        GameFamily::Pyramid => pyramid::compute(piles, area, limit, wider_fan, interface_size),
+        GameFamily::TriPeaks => tripeaks::compute(piles, area, limit, wider_fan, interface_size),
+        GameFamily::Klondike
+        | GameFamily::Spider
+        | GameFamily::FreeCell
+        | GameFamily::Yukon
+        | GameFamily::Scorpion
+        | GameFamily::Golf => {
+            columns::compute(variant, piles, area, limit, wider_fan, interface_size)
+        }
     };
     geometry.clamp(area);
     geometry
