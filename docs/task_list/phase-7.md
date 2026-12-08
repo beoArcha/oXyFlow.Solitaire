@@ -92,6 +92,9 @@ still planned in this phase: O-159, P7-70 and P7-71.
   `theme/vision.rs`); mark it a false positive in Codacy, do not change the code.
 - A pause for a solver measurement reaches a delegated agent only as a message: ask each running agent to end its turn
   with `PAUSED`, give the go-ahead after all have answered, and resume them after the measurement.
+- CI also runs `cargo clippy --no-default-features -p oxysol --all-targets -- -D warnings`, which `check --quick` does
+  not: an item used only by tests or the `dev` feature is dead code there (P7-63); gate it with
+  `#[cfg(any(test, feature = "dev"))]` and run that command before the push.
 
 
 ## The test release first (2026-12-05)
