@@ -166,6 +166,50 @@ Pool: 60 winnable seeds; scanned seeds 0 to 85.
 | very hard | 25 | 11625 | 104 | 0 | 0.8712 |
 | very hard | 49 | 9826 | 108 | 0 | 0.8780 |
 
+## FreeCell(EightOff)
+
+Pool: 60 winnable seeds; scanned seeds 0 to 59.
+
+| Level | Seed | E | L | H | D |
+| --- | --- | --- | --- | --- | --- |
+| very easy | 13 | 191 | 82 | 1 | 0.0729 |
+| very easy | 20 | 154 | 72 | 0 | 0.0746 |
+| very easy | 35 | 151 | 74 | 0 | 0.0915 |
+| easy | 12 | 189 | 80 | 0 | 0.2915 |
+| easy | 28 | 200 | 76 | 0 | 0.3051 |
+| easy | 47 | 195 | 76 | 0 | 0.2847 |
+| medium | 31 | 236 | 78 | 0 | 0.4627 |
+| medium | 32 | 207 | 82 | 0 | 0.4644 |
+| medium | 59 | 235 | 80 | 0 | 0.4746 |
+| hard | 4 | 262 | 89 | 0 | 0.7051 |
+| hard | 37 | 258 | 90 | 0 | 0.7085 |
+| hard | 54 | 241 | 91 | 0 | 0.6949 |
+| very hard | 22 | 501 | 109 | 0 | 0.9051 |
+| very hard | 27 | 506 | 100 | 0 | 0.8814 |
+| very hard | 53 | 580 | 102 | 0 | 0.9051 |
+
+## FreeCell(SeahavenTowers)
+
+Pool: 60 winnable seeds; scanned seeds 0 to 74.
+
+| Level | Seed | E | L | H | D |
+| --- | --- | --- | --- | --- | --- |
+| very easy | 48 | 194 | 79 | 0 | 0.1220 |
+| very easy | 50 | 160 | 83 | 0 | 0.1559 |
+| very easy | 53 | 186 | 81 | 0 | 0.1356 |
+| easy | 7 | 230 | 87 | 0 | 0.3458 |
+| easy | 11 | 361 | 79 | 0 | 0.3305 |
+| easy | 65 | 243 | 85 | 0 | 0.3356 |
+| medium | 10 | 299 | 94 | 0 | 0.5186 |
+| medium | 59 | 766 | 85 | 0 | 0.5390 |
+| medium | 74 | 329 | 93 | 0 | 0.5322 |
+| hard | 28 | 755 | 91 | 0 | 0.6373 |
+| hard | 40 | 1197 | 89 | 0 | 0.6542 |
+| hard | 46 | 4753 | 81 | 0 | 0.6237 |
+| very hard | 33 | 2231 | 101 | 0 | 0.8475 |
+| very hard | 36 | 1856 | 94 | 0 | 0.7932 |
+| very hard | 56 | 40927 | 90 | 0 | 0.8339 |
+
 ## Pyramid(Relaxed)
 
 Pool: 60 winnable seeds; scanned seeds 0 to 95.
