@@ -54,10 +54,6 @@ impl Fixture {
     }
 }
 
-fn is_pyramid(pile: PileRef) -> bool {
-    matches!(pile, PileRef::Pyramid { .. })
-}
-
 /// The left edge of a card, on its second row: the one cell of a card that the card below does not
 /// cover, whatever the card size.
 fn edge_cell(buf: &Buffer, rect: Rect) -> String {
@@ -93,7 +89,7 @@ fn a_fresh_pyramid_deal_draws_the_covered_cards_in_the_blocked_style() {
         }
         let mut playable = 0;
         let mut dimmed = 0;
-        for snapshot in piles.iter().filter(|s| is_pyramid(s.pile)) {
+        for snapshot in piles.iter().filter(|s| s.pile.is_pyramid()) {
             let Some(rect) = geometry
                 .pile(snapshot.pile)
                 .and_then(|placed| placed.cards.first().copied())
