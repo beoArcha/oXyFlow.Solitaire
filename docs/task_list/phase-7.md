@@ -25,26 +25,33 @@ Order of work: the section "The test release first" below (decision T-69).
 This section is the hand-over for the orchestrator that finishes phase 7. It holds everything agreed so far that is not
 already in a card; the cards and `docs/tech/decisions.md` stay the contract.
 
-**State.** Done since 2026-12-07: P7-10, O-121, O-158, P7-59, P7-60, P7-61, P7-62 and P7-64 (#429). Nothing
-runs. Two exit criteria are open: **P7-11** and **P7-65**. Not exit criteria, but planned in this phase: O-159, P7-63,
-P7-66, P7-67, P7-68, P7-69, P7-70 and P7-71.
+**State.** Done since 2026-12-07: P7-10, O-121, O-158, P7-59, P7-60, P7-61, P7-62 and P7-64 (#429), then P7-11 (#433),
+P7-65 (#434) and P7-69 (#435). Every exit criterion is done. Running: P7-63, P7-66, P7-67 and P7-68. Not exit criteria,
+still planned in this phase: O-159, P7-70 and P7-71.
 
 **Order.**
 
-1. Lane A: P7-11 (unblocked: P7-10 and P7-60 are done) → O-159 (O-121 and O-158 are done; P7-68 first if it can,
-   because O-159 adds a main-menu entry).
-2. Lane B (T-73): P7-65 → P7-67; P7-63; beside them P7-66, P7-68, P7-69, P7-70; P7-71 last, after all of them.
-3. The phase gate after P7-11 and P7-65: the exit criteria above, then the 0.7 test release.
+1. Lane A: O-159 after P7-68, because O-159 adds a main-menu entry (one row of the table P7-68 makes).
+2. Lane B (T-73): P7-63, P7-66, P7-67 and P7-68 run; P7-70 after P7-63 and P7-68 (shared `app/*`); P7-71 last, after
+   all of them.
+3. The phase gate: the exit criteria above, then the 0.7 test release.
 
 **Agreements per card.**
 
-- **P7-65:** the owner decisions are in the card (waste rule from `variant.spec().waste_moves`, "Turn stock" everywhere,
+- **P7-65 (done, #434):** owner, 2026-12-08, after the analysis: the stock action is "Turn stock" in every state,
+  including when the key turns the waste over (option B; the card's sentence about keeping "Turn waste over" for the
+  recycle is overruled), so the `recycle` label is gone from all nine locales; each surface keeps its casing (panel
+  "Turn stock", `Do:` and the guide lower case). The text below is the state before the work.
+- **P7-65 (history):** the owner decisions are in the card (waste rule from `variant.spec().waste_moves`, "Turn stock" everywhere,
   four extra files). Step a (analysis) is already done in the stopped run of 2026-12-07; its findings: Golf and TriPeaks
   list a dead `e` entry because `needs_missing_pile` checks that a waste pile exists, not that cards can leave it; "Turn
   waste over" is shown in single-pass games; `Select` and `Stock` give different reasons on an empty stock; `_` arms in
   `panel_key`, `same_move`, `guide/keys.rs` and `widgets/pile.rs`. P7-60 left Golf's `Do:` row offering "+/-: change run
   size" (`screens/board/guidance.rs`); P7-65 removes it with the table.
-- **P7-11:** implementer Hydrogen (not DeepSeek Flash: the FreeCell solver model must cover 8 cells and Seahaven's
+- **P7-11 (done, #433):** solver, seeds 0-49, budget 100 000: Eight Off 100 % winnable, Seahaven Towers 80 % winnable,
+  18 % unwinnable, 2 % unknown (T-29). The solver reads the column count, the cell counts and the king-only empty column
+  from `FreeCellRules`, so the rules live once. The text below is the brief it ran with.
+- **P7-11 (history):** implementer Hydrogen (not DeepSeek Flash: the FreeCell solver model must cover 8 cells and Seahaven's
   same-suit building with kings only on empty columns; a capacity that is too small prunes winnable deals). Reuse
   `freecell_run_capacity` of P7-10 and the P7-56 codec. Solver measurements run alone: the implementer stops with
   `READY TO MEASURE`, the other lane pauses, then measures seeds 0-49 in a release build and writes the table into the PR
@@ -81,6 +88,10 @@ P7-66, P7-67, P7-68, P7-69, P7-70 and P7-71.
 - `cargo xtask check --quick` takes 10 minutes or more while other agents build; run it in the foreground or wait for the
   background run, never end a turn while it runs.
 - Files are CRLF; scripts that rewrite them keep the line endings.
+- Codacy is not a required check. Its Semgrep rule `hard-coded-tokens` flags theme `Token::…` names as secrets (P7-69,
+  `theme/vision.rs`); mark it a false positive in Codacy, do not change the code.
+- A pause for a solver measurement reaches a delegated agent only as a message: ask each running agent to end its turn
+  with `PAUSED`, give the go-ahead after all have answered, and resume them after the measurement.
 
 
 ## The test release first (2026-12-05)
