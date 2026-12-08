@@ -99,9 +99,10 @@ fn variant_spec_domain_facts_agree_with_fresh_deals() {
             }
         }
 
-        let dealt_reserve = piles
-            .iter()
-            .any(|pile| matches!(pile.pile, PileRef::Cell(_)) && !pile.cards.is_empty());
+        let dealt_reserve = variant.family() != GameFamily::FreeCell
+            && piles
+                .iter()
+                .any(|pile| matches!(pile.pile, PileRef::Cell(_)) && !pile.cards.is_empty());
         assert_eq!(spec.has_reserve, dealt_reserve, "{variant:?}");
         assert_eq!(variant.has_reserve(), spec.has_reserve, "{variant:?}");
 

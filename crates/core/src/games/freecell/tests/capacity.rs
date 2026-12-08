@@ -16,7 +16,9 @@ fn long_run_table(filled: &[u8]) -> FreeCell {
 }
 
 fn full_cells(game: &mut FreeCell) {
-    game.cells = [cards("6D"), cards("7D"), cards("8D"), cards("9D")];
+    for (index, code) in ["6D", "7D", "8D", "9D"].iter().enumerate() {
+        game.cells[index] = cards(code);
+    }
 }
 
 #[test]

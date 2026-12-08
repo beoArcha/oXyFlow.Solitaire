@@ -207,6 +207,16 @@ impl Variant {
                 aliases: &["freecell_bakers_game"],
                 ..FREECELL_BASE
             },
+            Variant::FreeCell(FreeCellRules::EightOff) => VariantSpec {
+                name: "eight_off",
+                aliases: &["freecell_eight_off"],
+                ..FREECELL_BASE
+            },
+            Variant::FreeCell(FreeCellRules::SeahavenTowers) => VariantSpec {
+                name: "seahaven_towers",
+                aliases: &["seahaven", "freecell_seahaven_towers"],
+                ..FREECELL_BASE
+            },
             Variant::Pyramid(PyramidRules::Relaxed) => VariantSpec {
                 name: "pyramid_relaxed",
                 aliases: &["pyramid"],
