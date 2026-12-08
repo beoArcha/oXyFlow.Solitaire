@@ -409,3 +409,44 @@ fn games_without_cells_keep_their_uniform_gaps() {
         );
     }
 }
+
+#[test]
+fn eight_off_and_seahaven_fit_without_overflow_at_100x30_130x40_and_200x60() {
+    for rules in [
+        oxysol_core::FreeCellRules::EightOff,
+        oxysol_core::FreeCellRules::SeahavenTowers,
+    ] {
+        let variant = Variant::FreeCell(rules);
+        let piles = deal(variant, 5).piles();
+        for (width, height) in [(100, 30), (130, 40), (200, 60)] {
+            for frame in [false, true] {
+                let body = chrome_with(Rect::new(0, 0, width, height), true, frame).body;
+                let geometry = check(
+                    variant,
+                    &piles,
+                    body,
+                    &format!("{rules:?} {width}x{height}"),
+                );
+                let cell_count = geometry
+                    .piles
+                    .iter()
+                    .filter(|p| matches!(p.pile, PileRef::Cell(_)))
+                    .count();
+                let col_count = geometry
+                    .piles
+                    .iter()
+                    .filter(|p| matches!(p.pile, PileRef::Tableau(_)))
+                    .count();
+                match rules {
+                    oxysol_core::FreeCellRules::EightOff => {
+                        assert_eq!((cell_count, col_count), (8, 8));
+                    }
+                    oxysol_core::FreeCellRules::SeahavenTowers => {
+                        assert_eq!((cell_count, col_count), (4, 10));
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+}

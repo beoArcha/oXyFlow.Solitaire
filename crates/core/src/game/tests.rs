@@ -25,9 +25,9 @@ fn only_pyramid_and_tripeaks_report_covered_cards_on_a_fresh_deal() {
 }
 
 #[test]
-fn all_lists_nineteen_distinct_variants() {
+fn all_lists_twenty_one_distinct_variants() {
     let unique: HashSet<_> = Variant::ALL.iter().collect();
-    assert_eq!(unique.len(), 19);
+    assert_eq!(unique.len(), 21);
 }
 
 #[test]
@@ -48,6 +48,14 @@ fn variant_json_is_stable() {
         (
             Variant::FreeCell(FreeCellRules::BakersGame),
             r#"{"free_cell":"bakers_game"}"#,
+        ),
+        (
+            Variant::FreeCell(FreeCellRules::EightOff),
+            r#"{"free_cell":"eight_off"}"#,
+        ),
+        (
+            Variant::FreeCell(FreeCellRules::SeahavenTowers),
+            r#"{"free_cell":"seahaven_towers"}"#,
         ),
         (
             Variant::Pyramid(PyramidRules::Relaxed),
@@ -114,10 +122,11 @@ fn has_stock_and_has_reserve_match_the_deal() {
     for variant in Variant::ALL {
         let stock = deal(variant, 3).stock_status().is_some();
         assert_eq!(variant.has_stock(), stock, "{variant:?}");
-        let reserve = deal(variant, 3)
-            .piles()
-            .iter()
-            .any(|pile| matches!(pile.pile, PileRef::Cell(_)) && !pile.cards.is_empty());
+        let reserve = variant.family() != GameFamily::FreeCell
+            && deal(variant, 3)
+                .piles()
+                .iter()
+                .any(|pile| matches!(pile.pile, PileRef::Cell(_)) && !pile.cards.is_empty());
         assert_eq!(variant.has_reserve(), reserve, "{variant:?}");
     }
 }
@@ -192,11 +201,14 @@ fn game_options_for_variant_keeps_only_that_variants_fields() {
         }
     );
     for other in [
+        Variant::FreeCell(FreeCellRules::EightOff),
+        Variant::FreeCell(FreeCellRules::SeahavenTowers),
         Variant::Pyramid(PyramidRules::Relaxed),
         Variant::Yukon(YukonRules::Classic),
         Variant::Scorpion(ScorpionRules::Classic),
     ] {
         assert!(all.is_default_for(other), "{other:?}");
+        assert_eq!(all.for_variant(other), GameOptions::DEFAULT, "{other:?}");
     }
     assert!(!all.is_default_for(Variant::Klondike(DrawCount::Three)));
     assert!(!all.is_default_for(Variant::Spider(SuitCount::One)));

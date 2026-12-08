@@ -1,6 +1,6 @@
 //! Compile-time lookup tables and prefix helpers for the FreeCell packed layout.
 
-use super::super::position::{COLUMN_CAPACITY, COLUMNS, DECK, Position, SUITS, fits_same_suit};
+use super::super::position::{COLUMN_CAPACITY, DECK, MAX_COLUMNS, Position, SUITS, fits_same_suit};
 use crate::solver::face::{Face, NONE, RANKS, rank};
 
 pub(super) const MAX_PREFIX: usize = 15;
@@ -167,9 +167,9 @@ pub(super) fn prefix_len(
     prefix
 }
 
-pub(super) fn build_prefix_masks(root: &Position) -> Option<[[u64; MAX_PREFIX + 1]; COLUMNS]> {
-    let mut masks = [[0; MAX_PREFIX + 1]; COLUMNS];
-    for (column, row) in masks.iter_mut().enumerate() {
+pub(super) fn build_prefix_masks(root: &Position) -> Option<[[u64; MAX_PREFIX + 1]; MAX_COLUMNS]> {
+    let mut masks = [[0; MAX_PREFIX + 1]; MAX_COLUMNS];
+    for (column, row) in masks[..root.column_count].iter_mut().enumerate() {
         let mut mask = 0_u64;
         for (step, &card) in root.cols[column]
             .get(..root.len[column].min(MAX_PREFIX))?
