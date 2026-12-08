@@ -210,4 +210,23 @@ mod tests {
             assert!(!console.step(step));
         }
     }
+
+    #[test]
+    fn card_font_state_note_keys_match_every_variant() {
+        let all = [
+            CardFontState::Off,
+            CardFontState::Active,
+            CardFontState::NotRegistered,
+            CardFontState::Refused,
+            CardFontState::Unavailable,
+        ];
+        for state in all {
+            let expected = match state {
+                CardFontState::NotRegistered => Some("settings.value.not_installed"),
+                CardFontState::Refused => Some("settings.value.refused"),
+                CardFontState::Off | CardFontState::Active | CardFontState::Unavailable => None,
+            };
+            assert_eq!(state.note_key(), expected, "{state:?}");
+        }
+    }
 }

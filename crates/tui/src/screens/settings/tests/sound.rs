@@ -281,3 +281,45 @@ fn sound_settings_persist_into_a_new_app_instance() {
     assert!(settings.celebrations.drum_roll);
     assert!(!settings.celebrations.trumpets);
 }
+
+#[test]
+fn every_sound_field_has_a_sample_and_non_sound_tabs_have_none() {
+    use crate::audio::{AudioStatus, SoundSample};
+    use crate::screens::settings::SettingsScreen;
+
+    let settings = Settings::default();
+    for sound in SoundField::ALL {
+        let sample = sound.sample(&settings);
+        match sound {
+            SoundField::Style | SoundField::Slider(SoundSlider::Master) => {
+                assert_eq!(sample, SoundSample::Overall);
+            }
+            SoundField::Slider(SoundSlider::Channel(channel)) => {
+                assert_eq!(sample, SoundSample::of_channel(channel, &settings));
+            }
+            SoundField::MusicPlace => {
+                assert_eq!(
+                    sample,
+                    SoundSample::of_channel(AudioChannel::Music, &settings)
+                );
+            }
+            SoundField::FadesOnWin => {
+                assert_eq!(
+                    sample,
+                    SoundSample::FadeOnWin {
+                        genres: settings.audio.genres,
+                        families: settings.celebrations,
+                    }
+                );
+            }
+            SoundField::Genre(genre) => {
+                assert!(matches!(sample, SoundSample::Music(g) if g.contains(genre)));
+            }
+            SoundField::Celebration => {
+                assert_eq!(sample, SoundSample::Win(settings.celebrations));
+            }
+        }
+    }
+    let screen = SettingsScreen::new();
+    assert_eq!(screen.sample(&settings, AudioStatus::Ready), None);
+}

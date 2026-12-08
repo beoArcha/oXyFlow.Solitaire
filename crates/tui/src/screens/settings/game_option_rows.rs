@@ -240,4 +240,25 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn every_game_option_steps_both_ways_and_has_its_own_keys() {
+        use std::collections::HashSet;
+
+        let mut labels = HashSet::new();
+        let mut descriptions = HashSet::new();
+        for field in GameOptionField::ALL {
+            assert!(labels.insert(field.label_key()), "{field:?}");
+            assert!(descriptions.insert(field.description_key()), "{field:?}");
+            let next = field.changed(GameOptions::DEFAULT, Step::Next);
+            let prev = field.changed(GameOptions::DEFAULT, Step::Previous);
+            assert_ne!(next, GameOptions::DEFAULT, "{field:?}");
+            assert_ne!(prev, GameOptions::DEFAULT, "{field:?}");
+            assert_eq!(
+                field.changed(next, Step::Previous),
+                GameOptions::DEFAULT,
+                "{field:?}"
+            );
+        }
+    }
 }
