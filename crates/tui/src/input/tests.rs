@@ -1,10 +1,9 @@
-use std::collections::HashSet;
-
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
 use super::*;
 use crate::action::{Action, HelpGroup};
 use crate::i18n::{Locale, set_locale};
+use crate::app::Screen;
 
 fn press(code: KeyCode, modifiers: KeyModifiers) -> KeyEvent {
     KeyEvent::new(code, modifiers)
@@ -12,19 +11,155 @@ fn press(code: KeyCode, modifiers: KeyModifiers) -> KeyEvent {
 
 #[test]
 fn every_action_has_exactly_one_binding_with_a_key() {
+    assert_eq!(KEY_TABLE.len(), Action::ALL.len());
     for action in Action::ALL {
         let rows = KEY_TABLE.iter().filter(|b| b.action == action).count();
         assert_eq!(rows, 1, "{action:?}");
         assert!(binding_for(action).is_some_and(|b| !b.keys.is_empty()));
     }
+    for row in KEY_TABLE {
+        assert!(Action::ALL.contains(&row.action), "{:?}", row.action);
+    }
 }
 
 #[test]
-fn no_key_is_bound_twice() {
-    let mut seen = HashSet::new();
-    for spec in KEY_TABLE.iter().flat_map(|b| b.keys.iter()) {
-        assert!(seen.insert(spec.display()), "duplicate {}", spec.display());
+fn no_key_is_bound_twice_in_the_same_scope() {
+    for (index, left) in KEY_TABLE.iter().enumerate() {
+        for right in &KEY_TABLE[index + 1..] {
+            if !left.scope.overlaps(right.scope) {
+                continue;
+            }
+            for left_key in left.keys {
+                for right_key in right.keys {
+                    assert_ne!(
+                        left_key.display(),
+                        right_key.display(),
+                        "duplicate {} for {:?} and {:?}",
+                        left_key.display(),
+                        left.action,
+                        right.action,
+                    );
+                }
+            }
+        }
     }
+}
+
+#[test]
+fn scoped_keys_map_differently_per_screen() {
+    assert_eq!(
+        action_for_key_in(&press(KeyCode::Char('f'), KeyModifiers::NONE), Screen::Board),
+        Some(Action::Finish),
+    );
+    assert_eq!(
+        action_for_key_in(
+            &press(KeyCode::Char('f'), KeyModifiers::NONE),
+            Screen::GameSelect
+        ),
+        Some(Action::ToggleFavourite),
+    );
+    assert_eq!(
+        action_for_key_in(&press(KeyCode::Char('u'), KeyModifiers::NONE), Screen::Board),
+        Some(Action::Undo),
+    );
+    assert_eq!(
+        action_for_key_in(
+            &press(KeyCode::Char('u'), KeyModifiers::NONE),
+            Screen::GameSelect
+        ),
+        Some(Action::ToggleUndo),
+    );
+    assert_eq!(
+        action_for_key_in(&press(KeyCode::Char('p'), KeyModifiers::NONE), Screen::Board),
+        Some(Action::Pause),
+    );
+    assert_eq!(
+        action_for_key_in(
+            &press(KeyCode::Char('p'), KeyModifiers::NONE),
+            Screen::Settings
+        ),
+        Some(Action::Listen),
+    );
+    assert_eq!(
+        action_for_key_in(&press(KeyCode::Char('['), KeyModifiers::NONE), Screen::Board),
+        Some(Action::ZoomOut),
+    );
+    assert_eq!(
+        action_for_key_in(
+            &press(KeyCode::Char('['), KeyModifiers::NONE),
+            Screen::Settings
+        ),
+        Some(Action::PrevTab),
+    );
+    assert_eq!(
+        action_for_key_in(&press(KeyCode::Char(']'), KeyModifiers::NONE), Screen::Board),
+        Some(Action::ZoomIn),
+    );
+    assert_eq!(
+        action_for_key_in(
+            &press(KeyCode::Char(']'), KeyModifiers::NONE),
+            Screen::Settings
+        ),
+        Some(Action::NextTab),
+    );
+    assert_eq!(
+        action_for_key_in(&press(KeyCode::Char('c'), KeyModifiers::NONE), Screen::Board),
+        Some(Action::CopySeed),
+    );
+    assert_eq!(
+        action_for_key_in(&press(KeyCode::Char('c'), KeyModifiers::NONE), Screen::Stats),
+        Some(Action::CopySeed),
+    );
+    assert_eq!(
+        action_for_key_in(
+            &press(KeyCode::Char('c'), KeyModifiers::NONE),
+            Screen::MainMenu
+        ),
+        None,
+    );
+    assert_eq!(
+        action_for_key_in(
+            &press(KeyCode::Char('w'), KeyModifiers::NONE),
+            Screen::GameSelect
+        ),
+        Some(Action::ToggleWinnable),
+    );
+    assert_eq!(
+        action_for_key_in(&press(KeyCode::Char('w'), KeyModifiers::NONE), Screen::Stats),
+        Some(Action::CheckWinnable),
+    );
+    assert_eq!(
+        action_for_key_in(&press(KeyCode::Char('w'), KeyModifiers::NONE), Screen::Board),
+        Some(Action::Winnable),
+    );
+    assert_eq!(
+        action_for_key_in(
+            &press(KeyCode::Char('w'), KeyModifiers::NONE),
+            Screen::MainMenu
+        ),
+        None,
+    );
+    assert_eq!(
+        action_for_key_in(
+            &press(KeyCode::Char('W'), KeyModifiers::SHIFT),
+            Screen::Stats
+        ),
+        Some(Action::CheckAllWinnable),
+    );
+    assert_eq!(
+        action_for_key_in(
+            &press(KeyCode::Char('/'), KeyModifiers::NONE),
+            Screen::GameSelect
+        ),
+        Some(Action::Search),
+    );
+    assert_eq!(
+        action_for_key_in(
+            &press(KeyCode::Char('/'), KeyModifiers::NONE),
+            Screen::MainMenu
+        ),
+        None,
+    );
 }
 
 #[test]
@@ -198,12 +333,28 @@ fn tab_keys_are_named_for_help() {
 
 #[test]
 fn the_primary_key_event_maps_back_to_its_action() {
+    let screens = [
+        Screen::Board,
+        Screen::MainMenu,
+        Screen::GameSelect,
+        Screen::Settings,
+        Screen::Stats,
+    ];
     for action in Action::ALL {
+        let Some(binding) = binding_for(action) else {
+            panic!("missing binding for {action:?}");
+        };
+        let Some(&screen) = screens
+            .iter()
+            .find(|&&screen| binding.scope.matches(screen))
+        else {
+            panic!("no screen matches scope for {action:?}");
+        };
         if let Some(key) = primary_key_event(action) {
             assert_eq!(
-                action_for_key(&without_caps_lock(key)),
+                action_for_key_in(&without_caps_lock(key), screen),
                 Some(action),
-                "{action:?}"
+                "{action:?} on {screen:?}"
             );
         }
     }

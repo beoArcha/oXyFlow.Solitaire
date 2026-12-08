@@ -53,15 +53,28 @@ impl BoardScreen {
                 .session
                 .as_ref()
                 .map_or(Effect::None, |session| Effect::CopySeed(session.seed())),
-            Action::Quit => Effect::Open(Modal::confirm("board.confirm.quit", Effect::Quit)),
-            Action::ForceQuit
+            Action::Quit
+            | Action::ForceQuit
             | Action::Help
             | Action::Rules
             | Action::Dock
             | Action::DockFocus
             | Action::Guide
             | Action::Moves
-            | Action::Options => Effect::None,
+            | Action::Options
+            | Action::PageUp
+            | Action::PageDown
+            | Action::Home
+            | Action::End
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable => Effect::None,
         }
     }
 
