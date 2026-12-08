@@ -143,6 +143,20 @@ fn keys_step_through_the_tabs_in_both_directions() {
 }
 
 #[test]
+fn clicking_the_tabs_switches_between_all_three() {
+    let mut h = harness(TRUE_COLOR);
+    h.type_char('?');
+    click_text(&mut h, "Command line");
+    assert_eq!(tab_of(&h), Some(HelpTab::CommandLine));
+    assert!(h.text().contains("[Command line]"));
+    click_text(&mut h, "Rules");
+    assert_eq!(tab_of(&h), Some(HelpTab::Rules));
+    click_text(&mut h, "Command line");
+    click_text(&mut h, "Keys");
+    assert_eq!(tab_of(&h), Some(HelpTab::Keys));
+}
+
+#[test]
 fn the_text_scrolls_by_key_and_by_wheel_and_stops_at_both_ends() {
     let mut h = on_command_line();
     let max = CommandLine::new().max_scroll();

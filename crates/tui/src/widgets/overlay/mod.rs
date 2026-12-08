@@ -369,7 +369,20 @@ pub fn handle_for_size(
         | Action::Restart
         | Action::NewGame
         | Action::Menu
-        | Action::CopySeed => None,
+        | Action::CopySeed
+        | Action::PageUp
+        | Action::PageDown
+        | Action::Home
+        | Action::End
+        | Action::Search
+        | Action::ToggleFavourite
+        | Action::ToggleUndo
+        | Action::ToggleWinnable
+        | Action::NextTab
+        | Action::PrevTab
+        | Action::Listen
+        | Action::CheckWinnable
+        | Action::CheckAllWinnable => None,
     }
 }
 

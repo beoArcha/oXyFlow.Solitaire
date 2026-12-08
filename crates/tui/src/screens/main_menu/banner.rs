@@ -72,6 +72,96 @@ fn button_style(focused: bool, ctx: &ViewCtx<'_>) -> Style {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum BannerInput {
+    Toggle,
+    Tab(bool),
+    Select,
+    Leave,
+}
+
+impl BannerInput {
+    fn from_action(action: Action) -> Option<Self> {
+        match action {
+            Action::Left | Action::Right => Some(Self::Toggle),
+            Action::FocusNext => Some(Self::Tab(true)),
+            Action::FocusPrevious => Some(Self::Tab(false)),
+            Action::Select => Some(Self::Select),
+            Action::Up | Action::Down | Action::Back => Some(Self::Leave),
+            Action::PageUp
+            | Action::PageDown
+            | Action::Home
+            | Action::End
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable => None,
+        }
+    }
+}
+
+fn handle_input(
+    focused: &mut Option<BannerButton>,
+    current: BannerButton,
+    input: BannerInput,
+    ctx: &ViewCtx<'_>,
+) -> Effect {
+    match input {
+        BannerInput::Toggle => {
+            *focused = Some(current.toggled());
+            Effect::None
+        }
+        BannerInput::Tab(forward) => {
+            *focused = match (current, forward) {
+                (BannerButton::Yes, true) => Some(BannerButton::NotNow),
+                (BannerButton::NotNow, false) => Some(BannerButton::Yes),
+                (BannerButton::Yes, false) | (BannerButton::NotNow, true) => None,
+            };
+            Effect::None
+        }
+        BannerInput::Select => {
+            *focused = None;
+            effect(current == BannerButton::Yes, ctx)
+        }
+        BannerInput::Leave => {
+            *focused = None;
+            Effect::None
+        }
+    }
+}
+
 /// Keyboard input while the banner holds focus. Returns `Some(effect)` when handled, or `None`
 /// when the focus leaves back to the menu list.
 pub(super) fn handle_action(
@@ -80,22 +170,8 @@ pub(super) fn handle_action(
     ctx: &ViewCtx<'_>,
 ) -> Option<Effect> {
     let current = (*focused)?;
-    match action {
-        Action::Left | Action::Right | Action::FocusNext | Action::FocusPrevious => {
-            *focused = Some(current.toggled());
-            Some(Effect::None)
-        }
-        Action::Select => {
-            *focused = None;
-            Some(effect(current == BannerButton::Yes, ctx))
-        }
-        Action::Up | Action::Down | Action::Back => {
-            *focused = None;
-            Some(Effect::None)
-        }
-        Action::Quit => Some(Effect::Quit),
-        _ => Some(Effect::None),
-    }
+    let input = BannerInput::from_action(action)?;
+    Some(handle_input(focused, current, input, ctx))
 }
 
 /// Applies the player's answer (`Yes` or `Not now`), marks the offer as answered, and saves.

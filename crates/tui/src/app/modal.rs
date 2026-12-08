@@ -1,5 +1,6 @@
 //! The modal layer's state: which dialog is open and what confirming it does.
 
+use super::Screen;
 use super::search::SearchProgress;
 use crate::celebration::CelebrationId;
 use crate::screens::Effect;
@@ -55,6 +56,11 @@ impl Modal {
     /// The help window on its Keys tab, at the top.
     pub fn help() -> Self {
         Modal::Help(HelpWindow::default())
+    }
+
+    /// The help window on its Keys tab for the given screen scope.
+    pub fn help_for(scope: Screen) -> Self {
+        Modal::Help(HelpWindow::new().with_scope(scope))
     }
 
     /// A notice showing the text of the localization key `message`.

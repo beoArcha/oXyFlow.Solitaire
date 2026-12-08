@@ -61,12 +61,12 @@ fn footer_entries() -> Vec<String> {
         ),
         format!(
             "{} {}",
-            primary_key(Action::Finish).unwrap_or_default(),
+            primary_key(Action::ToggleFavourite).unwrap_or_default(),
             t("menu.footer.favorite")
         ),
         format!(
             "{} {}",
-            primary_key(Action::Undo).unwrap_or_default(),
+            primary_key(Action::ToggleUndo).unwrap_or_default(),
             t("help.action.undo")
         ),
         format!("/ {}", t("menu.search.label")),

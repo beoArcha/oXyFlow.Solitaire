@@ -5,7 +5,7 @@ use ratatui::crossterm::event::{KeyEvent, KeyEventKind, MouseEvent};
 
 use super::{App, Modal};
 use crate::action::Action;
-use crate::input::{action_for_key, without_caps_lock};
+use crate::input::{action_for_overlay_key, without_caps_lock};
 use crate::screens::Effect;
 use crate::widgets::overlay;
 
@@ -36,7 +36,7 @@ impl App {
             return Effect::None;
         }
         let key = without_caps_lock(key);
-        let action = action_for_key(&key);
+        let action = action_for_overlay_key(&key, self.input_scope());
         if action == Some(Action::ForceQuit) {
             return Effect::Quit;
         }
@@ -82,13 +82,14 @@ impl App {
 
     /// The answer the question got: "Yes" quits, any other closed answer only clears the layer.
     fn answer_quit(&mut self, outcome: Option<Effect>) -> Effect {
-        match outcome {
-            Some(Effect::Quit) => Effect::Quit,
-            Some(_) => {
-                self.quit_asked = None;
-                Effect::None
-            }
-            None => Effect::None,
+        let Some(effect) = outcome else {
+            return Effect::None;
+        };
+        if effect == Effect::Quit {
+            return Effect::Quit;
         }
+        self.quit_asked = None;
+        self.sync_clock();
+        Effect::None
     }
 }

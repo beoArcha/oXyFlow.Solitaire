@@ -7,12 +7,12 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
 use super::{HelpKeys, HelpWindow, HowToPlay, PersonalBest, Rules, draw};
-use crate::app::Modal;
+use crate::app::{Modal, Screen};
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale};
-use crate::input::action_for_key;
+use crate::input::{action_for_key, action_for_overlay_key};
 use crate::screens::board::{BoardScreen, Start};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::Settings;
@@ -189,10 +189,6 @@ fn every_help_binding_is_reachable_by_scrolling_the_keys_tab_at_100_by_30_and_13
                     assert!(seen.contains(&row.text), "{}", row.text);
                 }
             }
-            assert!(
-                max_scroll > 0,
-                "the Keys tab fits {width} x {height} without scrolling"
-            );
         }
     }
     i18n::set_locale(Locale::EnUs);
@@ -207,7 +203,11 @@ fn the_keys_tab_scrolls_by_keys_and_stops_at_both_ends() {
         keys,
         ..HelpWindow::new()
     });
-    super::handle(&mut modal, &end_key, action_for_key(&end_key));
+    super::handle(
+        &mut modal,
+        &end_key,
+        action_for_overlay_key(&end_key, Screen::Board),
+    );
     let Modal::Help(state) = modal else {
         panic!("the Keys tab stays open");
     };

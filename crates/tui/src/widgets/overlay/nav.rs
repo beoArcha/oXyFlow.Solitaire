@@ -9,6 +9,7 @@ use super::how_to_play::{HowToPlay, Rules};
 use super::tabs::{self, HelpTab};
 use super::{CommandLine, HelpKeys, command_line, help, help_keys, how_to_play};
 use crate::action::Action;
+use crate::app::Screen;
 use crate::layout::InterfaceSize;
 use crate::mouse;
 use crate::screens::{Effect, ViewCtx};
@@ -60,6 +61,17 @@ impl HelpWindow {
             tab: HelpTab::CommandLine,
             ..Self::new()
         }
+    }
+
+    /// Sets the screen whose bindings are listed in the Keys tab.
+    pub const fn with_scope(mut self, scope: Screen) -> Self {
+        self.keys.scope = scope;
+        self
+    }
+
+    /// Updates the screen whose bindings are listed in the Keys tab.
+    pub fn set_scope(&mut self, scope: Screen) {
+        self.keys.scope = scope;
     }
 
     /// Sets the effective waste-key mode shown by the Keys and Rules tabs.
@@ -188,7 +200,20 @@ pub fn wheel_delta(event: &MouseEvent, lines: i32) -> i32 {
         | Action::NewGame
         | Action::Pause
         | Action::Menu
-        | Action::CopySeed => 0,
+        | Action::CopySeed
+        | Action::PageUp
+        | Action::PageDown
+        | Action::Home
+        | Action::End
+        | Action::Search
+        | Action::ToggleFavourite
+        | Action::ToggleUndo
+        | Action::ToggleWinnable
+        | Action::NextTab
+        | Action::PrevTab
+        | Action::Listen
+        | Action::CheckWinnable
+        | Action::CheckAllWinnable => 0,
     }
 }
 

@@ -2,7 +2,8 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
-use crate::action::{Action, HelpGroup};
+use crate::action::{Action, HelpGroup, Scope};
+use crate::app::Screen;
 use crate::i18n::t;
 
 /// A key together with the modifiers that must be held. Shift is ignored for character keys and
@@ -47,6 +48,10 @@ impl KeySpec {
             KeyCode::Right => t("help.key.right").into_owned(),
             KeyCode::Tab => t("help.key.tab").into_owned(),
             KeyCode::BackTab => format!("{}+{}", t("help.key.shift"), t("help.key.tab")),
+            KeyCode::PageUp => t("help.key.page_up").into_owned(),
+            KeyCode::PageDown => t("help.key.page_down").into_owned(),
+            KeyCode::Home => t("help.key.home").into_owned(),
+            KeyCode::End => t("help.key.end").into_owned(),
             KeyCode::F(n) => format!("F{n}"),
             other => format!("{other:?}"),
         };
@@ -66,122 +71,325 @@ impl KeySpec {
     }
 }
 
-/// One row of the key table: an action, its keys and where help lists it.
+/// One row of the key table: an action, its keys, where help lists it and where it applies.
 #[derive(Debug, Clone, Copy)]
 pub struct Binding {
     pub action: Action,
     pub keys: &'static [KeySpec],
     pub group: HelpGroup,
+    pub scope: Scope,
 }
 
-const fn bind(action: Action, group: HelpGroup, keys: &'static [KeySpec]) -> Binding {
+const BOARD: Scope = Scope::Screens(&[Screen::Board]);
+const GAME_SELECT: Scope = Scope::Screens(&[Screen::GameSelect]);
+const SETTINGS: Scope = Scope::Screens(&[Screen::Settings]);
+const STATS: Scope = Scope::Screens(&[Screen::Stats]);
+const BOARD_AND_STATS: Scope = Scope::Screens(&[Screen::Board, Screen::Stats]);
+const LIST_SCREENS: Scope = Scope::Screens(&[Screen::GameSelect, Screen::Stats]);
+const DIRECTIONAL: Scope = Scope::Screens(&[
+    Screen::MainMenu,
+    Screen::GameSelect,
+    Screen::Board,
+    Screen::Settings,
+]);
+
+const fn bind(action: Action, group: HelpGroup, scope: Scope, keys: &'static [KeySpec]) -> Binding {
     Binding {
         action,
         keys,
         group,
+        scope,
     }
 }
 
 /// Every key binding of the application. Order is the order of the help overlay.
-pub const KEY_TABLE: [Binding; 35] = [
+pub const KEY_TABLE: [Binding; 48] = [
     bind(
         Action::Up,
         HelpGroup::Navigation,
+        Scope::Global,
         &[KeySpec::plain(KeyCode::Up), KeySpec::ch('k')],
     ),
     bind(
         Action::Down,
         HelpGroup::Navigation,
+        Scope::Global,
         &[KeySpec::plain(KeyCode::Down), KeySpec::ch('j')],
     ),
     bind(
         Action::Left,
         HelpGroup::Navigation,
+        DIRECTIONAL,
         &[KeySpec::plain(KeyCode::Left)],
     ),
     bind(
         Action::Right,
         HelpGroup::Navigation,
+        DIRECTIONAL,
         &[KeySpec::plain(KeyCode::Right)],
     ),
     bind(
         Action::FocusNext,
         HelpGroup::Navigation,
+        Scope::Global,
         &[KeySpec::plain(KeyCode::Tab)],
     ),
     bind(
         Action::FocusPrevious,
         HelpGroup::Navigation,
+        Scope::Global,
         &[KeySpec::plain(KeyCode::BackTab)],
     ),
     bind(
         Action::Select,
         HelpGroup::Navigation,
+        Scope::Global,
         &[KeySpec::plain(KeyCode::Enter), KeySpec::ch(' ')],
     ),
     bind(
         Action::Back,
         HelpGroup::Navigation,
+        Scope::Global,
         &[KeySpec::plain(KeyCode::Esc)],
     ),
-    bind(Action::Stock, HelpGroup::Board, &[KeySpec::ch('s')]),
-    bind(Action::QuickMove, HelpGroup::Board, &[KeySpec::ch('a')]),
+    bind(
+        Action::PageUp,
+        HelpGroup::Navigation,
+        LIST_SCREENS,
+        &[KeySpec::plain(KeyCode::PageUp)],
+    ),
+    bind(
+        Action::PageDown,
+        HelpGroup::Navigation,
+        LIST_SCREENS,
+        &[KeySpec::plain(KeyCode::PageDown)],
+    ),
+    bind(
+        Action::Home,
+        HelpGroup::Navigation,
+        LIST_SCREENS,
+        &[KeySpec::plain(KeyCode::Home)],
+    ),
+    bind(
+        Action::End,
+        HelpGroup::Navigation,
+        LIST_SCREENS,
+        &[KeySpec::plain(KeyCode::End)],
+    ),
+    bind(Action::Stock, HelpGroup::Board, BOARD, &[KeySpec::ch('s')]),
+    bind(
+        Action::QuickMove,
+        HelpGroup::Board,
+        BOARD,
+        &[KeySpec::ch('a')],
+    ),
     bind(
         Action::WasteQuickMove,
         HelpGroup::Board,
+        BOARD,
         &[KeySpec::ch('e')],
     ),
-    bind(Action::RunMore, HelpGroup::Board, &[KeySpec::ch('+')]),
-    bind(Action::RunLess, HelpGroup::Board, &[KeySpec::ch('-')]),
-    bind(Action::ZoomIn, HelpGroup::Display, &[KeySpec::ch(']')]),
-    bind(Action::ZoomOut, HelpGroup::Display, &[KeySpec::ch('[')]),
-    bind(Action::ZoomAuto, HelpGroup::Display, &[KeySpec::ch('0')]),
+    bind(
+        Action::RunMore,
+        HelpGroup::Board,
+        BOARD,
+        &[KeySpec::ch('+')],
+    ),
+    bind(
+        Action::RunLess,
+        HelpGroup::Board,
+        BOARD,
+        &[KeySpec::ch('-')],
+    ),
+    bind(
+        Action::ZoomIn,
+        HelpGroup::Display,
+        BOARD,
+        &[KeySpec::ch(']')],
+    ),
+    bind(
+        Action::ZoomOut,
+        HelpGroup::Display,
+        BOARD,
+        &[KeySpec::ch('[')],
+    ),
+    bind(
+        Action::ZoomAuto,
+        HelpGroup::Display,
+        BOARD,
+        &[KeySpec::ch('0')],
+    ),
     bind(
         Action::Undo,
         HelpGroup::Board,
+        BOARD,
         &[KeySpec::ch('u'), KeySpec::ctrl('z')],
     ),
     bind(
         Action::Redo,
         HelpGroup::Board,
+        BOARD,
         &[KeySpec::ch('r'), KeySpec::ctrl('y')],
     ),
-    bind(Action::Hint, HelpGroup::Board, &[KeySpec::ch('h')]),
-    bind(Action::Winnable, HelpGroup::Board, &[KeySpec::ch('w')]),
-    bind(Action::Finish, HelpGroup::Board, &[KeySpec::ch('f')]),
-    bind(Action::Guide, HelpGroup::Board, &[KeySpec::ch('g')]),
-    bind(Action::Moves, HelpGroup::Board, &[KeySpec::ch('v')]),
-    bind(Action::Options, HelpGroup::Board, &[KeySpec::ch('o')]),
-    bind(Action::Restart, HelpGroup::Game, &[KeySpec::ch('R')]),
-    bind(Action::NewGame, HelpGroup::Game, &[KeySpec::ch('n')]),
-    bind(Action::Pause, HelpGroup::Game, &[KeySpec::ch('p')]),
-    bind(Action::Menu, HelpGroup::Game, &[KeySpec::ch('m')]),
-    bind(Action::CopySeed, HelpGroup::Game, &[KeySpec::ch('c')]),
-    bind(Action::Quit, HelpGroup::General, &[KeySpec::ch('q')]),
-    bind(Action::ForceQuit, HelpGroup::General, &[KeySpec::ctrl('c')]),
+    bind(Action::Hint, HelpGroup::Board, BOARD, &[KeySpec::ch('h')]),
+    bind(
+        Action::Winnable,
+        HelpGroup::Board,
+        BOARD,
+        &[KeySpec::ch('w')],
+    ),
+    bind(Action::Finish, HelpGroup::Board, BOARD, &[KeySpec::ch('f')]),
+    bind(Action::Guide, HelpGroup::Board, BOARD, &[KeySpec::ch('g')]),
+    bind(Action::Moves, HelpGroup::Board, BOARD, &[KeySpec::ch('v')]),
+    bind(
+        Action::Options,
+        HelpGroup::Board,
+        BOARD,
+        &[KeySpec::ch('o')],
+    ),
+    bind(Action::Restart, HelpGroup::Game, BOARD, &[KeySpec::ch('R')]),
+    bind(Action::NewGame, HelpGroup::Game, BOARD, &[KeySpec::ch('n')]),
+    bind(Action::Pause, HelpGroup::Game, BOARD, &[KeySpec::ch('p')]),
+    bind(Action::Menu, HelpGroup::Game, BOARD, &[KeySpec::ch('m')]),
+    bind(
+        Action::CopySeed,
+        HelpGroup::Game,
+        BOARD_AND_STATS,
+        &[KeySpec::ch('c')],
+    ),
+    bind(
+        Action::Search,
+        HelpGroup::GameMenu,
+        GAME_SELECT,
+        &[KeySpec::ch('/')],
+    ),
+    bind(
+        Action::ToggleFavourite,
+        HelpGroup::GameMenu,
+        GAME_SELECT,
+        &[KeySpec::ch('f')],
+    ),
+    bind(
+        Action::ToggleUndo,
+        HelpGroup::GameMenu,
+        GAME_SELECT,
+        &[KeySpec::ch('u')],
+    ),
+    bind(
+        Action::ToggleWinnable,
+        HelpGroup::GameMenu,
+        GAME_SELECT,
+        &[KeySpec::ch('w')],
+    ),
+    bind(
+        Action::NextTab,
+        HelpGroup::Settings,
+        SETTINGS,
+        &[KeySpec::ch(']')],
+    ),
+    bind(
+        Action::PrevTab,
+        HelpGroup::Settings,
+        SETTINGS,
+        &[KeySpec::ch('[')],
+    ),
+    bind(
+        Action::Listen,
+        HelpGroup::Settings,
+        SETTINGS,
+        &[KeySpec::ch('p')],
+    ),
+    bind(
+        Action::CheckWinnable,
+        HelpGroup::Stats,
+        STATS,
+        &[KeySpec::ch('w')],
+    ),
+    bind(
+        Action::CheckAllWinnable,
+        HelpGroup::Stats,
+        STATS,
+        &[KeySpec::ch('W')],
+    ),
+    bind(
+        Action::Quit,
+        HelpGroup::General,
+        Scope::Global,
+        &[KeySpec::ch('q')],
+    ),
+    bind(
+        Action::ForceQuit,
+        HelpGroup::General,
+        Scope::Global,
+        &[KeySpec::ctrl('c')],
+    ),
     bind(
         Action::Help,
         HelpGroup::General,
+        Scope::Global,
         &[KeySpec::ch('?'), KeySpec::plain(KeyCode::F(1))],
     ),
-    bind(Action::Rules, HelpGroup::General, &[KeySpec::ch('i')]),
-    bind(Action::Dock, HelpGroup::General, &[KeySpec::ch('d')]),
+    bind(
+        Action::Rules,
+        HelpGroup::General,
+        Scope::Global,
+        &[KeySpec::ch('i')],
+    ),
+    bind(
+        Action::Dock,
+        HelpGroup::General,
+        Scope::Global,
+        &[KeySpec::ch('d')],
+    ),
     bind(
         Action::DockFocus,
         HelpGroup::General,
+        Scope::Global,
         &[KeySpec::plain(KeyCode::F(6))],
     ),
 ];
 
-/// The action bound to a key press, if any. Key releases never map to an action.
-pub fn action_for_key(key: &KeyEvent) -> Option<Action> {
+/// The action bound to a key press on `screen`, if any. Key releases never map to an action.
+pub fn action_for_key_in(key: &KeyEvent, screen: Screen) -> Option<Action> {
     if key.kind == KeyEventKind::Release {
         return None;
     }
     KEY_TABLE
         .iter()
+        .filter(|binding| binding.scope.matches(screen))
         .find(|binding| binding.keys.iter().any(|spec| spec.matches(key)))
         .map(|binding| binding.action)
+}
+
+/// The action bound to a key press while a modal holds focus over `screen`. Adds overlay
+/// navigation keys (`PageUp`, `PageDown`, `Home`, `End`, `Left`, `Right`) even when the
+/// underlying screen does not list them in its own help.
+pub fn action_for_overlay_key(key: &KeyEvent, screen: Screen) -> Option<Action> {
+    if key.kind == KeyEventKind::Release {
+        return None;
+    }
+    action_for_key_in(key, screen).or_else(|| {
+        KEY_TABLE
+            .iter()
+            .filter(|binding| {
+                matches!(
+                    binding.action,
+                    Action::PageUp
+                        | Action::PageDown
+                        | Action::Home
+                        | Action::End
+                        | Action::Left
+                        | Action::Right
+                )
+            })
+            .find(|binding| binding.keys.iter().any(|spec| spec.matches(key)))
+            .map(|binding| binding.action)
+    })
+}
+
+/// The action bound to a key press on the board, if any. Key releases never map to an action.
+pub fn action_for_key(key: &KeyEvent) -> Option<Action> {
+    action_for_key_in(key, Screen::Board)
 }
 
 /// Whether a key press types a character: a character key without Ctrl. Such a key is text for a

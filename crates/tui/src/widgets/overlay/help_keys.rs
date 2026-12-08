@@ -1,13 +1,14 @@
 //! The Keys tab of the help window, scrollable: the state of its scroll and its scroll bar, and its
 //! keys and mouse. It is drawn by [`super::help`], whose two columns it scrolls together.
 
-use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
+use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
 use super::dialog;
 use super::help::{Columns, Section, VIEW_ROWS, geometry_for, parts, view_rows_for};
 use super::nav;
 use crate::action::Action;
+use crate::app::Screen;
 use crate::layout::InterfaceSize;
 use crate::mouse;
 use crate::screens::Effect;
@@ -25,6 +26,7 @@ pub struct HelpKeys {
     pub scroll: u16,
     drag: Option<u16>,
     view: u16,
+    pub scope: Screen,
     pub waste_key: WasteKey,
 }
 
@@ -40,14 +42,21 @@ fn height(sections: &[Section]) -> usize {
 }
 
 impl HelpKeys {
-    /// The Keys tab opened at the top with the default waste-key mode.
+    /// The Keys tab opened at the top with the default board scope and waste-key mode.
     pub const fn new() -> Self {
         Self {
             scroll: 0,
             drag: None,
             view: VIEW_ROWS as u16,
+            scope: Screen::Board,
             waste_key: WasteKey::Automatic,
         }
+    }
+
+    /// Sets the screen whose bindings are listed in the Keys tab.
+    pub const fn with_scope(mut self, scope: Screen) -> Self {
+        self.scope = scope;
+        self
     }
 
     /// Sets the effective waste-key mode shown in the Keys list.
@@ -60,6 +69,7 @@ impl HelpKeys {
     fn total(&self) -> usize {
         let columns = Columns::new_with(
             InterfaceSize::default().scale().help.key_padding,
+            self.scope,
             self.waste_key,
         );
         height(&columns.left).max(height(&columns.right))
@@ -109,51 +119,58 @@ pub fn handle_key_for(
     size: InterfaceSize,
 ) -> Option<Effect> {
     state.set_view(view_rows_for(area, size));
-    match key.code {
-        KeyCode::PageUp => state.scroll_by(-PAGE_LINES),
-        KeyCode::PageDown => state.scroll_by(PAGE_LINES),
-        KeyCode::Home => state.scroll_to(false),
-        KeyCode::End => state.scroll_to(true),
-        _ => match action {
-            Some(Action::Up) => state.scroll_by(-1),
-            Some(Action::Down) => state.scroll_by(1),
-            Some(
-                Action::Left
-                | Action::Right
-                | Action::FocusNext
-                | Action::FocusPrevious
-                | Action::Select
-                | Action::Back
-                | Action::Quit
-                | Action::ForceQuit
-                | Action::Help
-                | Action::Rules
-                | Action::Dock
-                | Action::DockFocus
-                | Action::Guide
-                | Action::Moves
-                | Action::Options
-                | Action::Stock
-                | Action::QuickMove
-                | Action::WasteQuickMove
-                | Action::RunMore
-                | Action::RunLess
-                | Action::ZoomIn
-                | Action::ZoomOut
-                | Action::ZoomAuto
-                | Action::Undo
-                | Action::Redo
-                | Action::Hint
-                | Action::Winnable
-                | Action::Finish
-                | Action::Restart
-                | Action::NewGame
-                | Action::Pause
-                | Action::Menu
-                | Action::CopySeed,
-            )
-            | None => return nav::close_help(key, action),
-        },
+    match action {
+        Some(Action::PageUp) => state.scroll_by(-PAGE_LINES),
+        Some(Action::PageDown) => state.scroll_by(PAGE_LINES),
+        Some(Action::Home) => state.scroll_to(false),
+        Some(Action::End) => state.scroll_to(true),
+        Some(Action::Up) => state.scroll_by(-1),
+        Some(Action::Down) => state.scroll_by(1),
+        None
+        | Some(
+            Action::Left
+            | Action::Right
+            | Action::FocusNext
+            | Action::FocusPrevious
+            | Action::Select
+            | Action::Back
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable,
+        ) => return nav::close_help(key, action),
     }
     None
 }

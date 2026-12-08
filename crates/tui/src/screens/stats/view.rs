@@ -72,9 +72,9 @@ fn key_line() -> Vec<Segment> {
         Segment::plain("  "),
         Segment::button(Action::CopySeed, t("stats.footer_copy")),
         Segment::plain("  "),
-        Segment::plain(t("stats.footer_check")),
+        Segment::button(Action::CheckWinnable, t("stats.footer_check")),
         Segment::plain("  "),
-        Segment::plain(t("stats.footer_check_all")),
+        Segment::button(Action::CheckAllWinnable, t("stats.footer_check_all")),
         Segment::plain("  "),
         Segment::button(Action::Back, t("stats.footer_back")),
     ]
