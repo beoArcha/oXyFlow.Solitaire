@@ -50,6 +50,29 @@ enum Stage {
     Known(Proof),
 }
 
+impl Stage {
+    fn question(self) -> Question {
+        match self {
+            Stage::AtDeal => Question::Deal,
+            Stage::Checking(_) | Stage::Known(_) => Question::Here,
+        }
+    }
+
+    fn is_checking(self) -> bool {
+        match self {
+            Stage::Checking(_) => true,
+            Stage::AtDeal | Stage::Known(_) => false,
+        }
+    }
+
+    fn is_open_to_refute(self) -> bool {
+        match self {
+            Stage::Checking(_) | Stage::Known(Proof::Unknown) => true,
+            Stage::AtDeal | Stage::Known(Proof::Winnable | Proof::Unwinnable) => false,
+        }
+    }
+}
+
 /// The position asked about and what is known of it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Asked {
@@ -115,10 +138,10 @@ impl App {
     /// The answer the question asked about already has: that of the position, or that of the deal
     /// while nothing has been played.
     fn settled_answer(&self) -> Option<(Question, Proof)> {
-        match (self.winnable.as_ref()?.stage, self.screens.board.deal()) {
-            (Stage::Known(proof), _) => Some((Question::Here, proof)),
-            (Stage::AtDeal, DealCheck::Known(proof)) => Some((Question::Deal, proof)),
-            _ => None,
+        let asked = self.winnable.as_ref()?;
+        match self.here_check() {
+            DealCheck::Known(proof) => Some((asked.stage.question(), proof)),
+            DealCheck::Unchecked | DealCheck::Checking => None,
         }
     }
 
@@ -166,10 +189,8 @@ impl App {
 
     /// Forgets the question and cancels its query.
     pub(super) fn drop_winnable(&mut self) {
-        if let Some(Asked {
-            stage: Stage::Checking(_),
-            ..
-        }) = self.winnable.take()
+        if let Some(asked) = self.winnable.take()
+            && asked.stage.is_checking()
         {
             self.solver.cancel(Lane::Position);
         }
@@ -211,10 +232,9 @@ impl App {
         let Some(stage) = self.winnable.as_ref().map(|asked| asked.stage) else {
             return;
         };
-        let refutes = proof == Proof::Unwinnable
-            && matches!(stage, Stage::Checking(_) | Stage::Known(Proof::Unknown));
+        let refutes = proof == Proof::Unwinnable && stage.is_open_to_refute();
         if refutes {
-            if matches!(stage, Stage::Checking(_)) {
+            if stage.is_checking() {
                 self.solver.cancel(Lane::Position);
             }
             self.set_stage(Stage::Known(Proof::Unwinnable));

@@ -33,8 +33,8 @@ pub(super) enum Origin {
     Fresh,
     /// A seed the solver proved or could not decide during a search.
     Searched(Proof),
-    /// A seed the player chose: it is dealt as given and checked in the background.
-    Chosen,
+    /// A seed the player chose: dealt as given and checked in the background when `check` holds.
+    Chosen { check: bool },
 }
 
 impl App {

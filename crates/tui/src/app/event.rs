@@ -69,12 +69,17 @@ impl App {
             }
         };
         let acted = !effect.is_silent();
-        self.apply(effect);
+        if !matches!(effect, Effect::None) {
+            self.apply(effect);
+        }
         if let Some(before) = menu_before {
             self.play_menu_cue(&before, acted);
         }
-        let effect = self.advance_finish();
-        self.apply(effect);
+        let finish = self.advance_finish();
+        if !matches!(finish, Effect::None) {
+            self.apply(finish);
+        }
+        self.sync_board();
         self.attend_solver();
         self.settle_sample();
         self.play_board_cues();

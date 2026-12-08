@@ -246,7 +246,13 @@ impl App {
     ) {
         let solvable = solver_covers(variant, options);
         match seed {
-            Some(seed) => self.begin_game(variant, seed, options, undo_allowed, Origin::Chosen),
+            Some(seed) => self.begin_game(
+                variant,
+                seed,
+                options,
+                undo_allowed,
+                Origin::Chosen { check: solvable },
+            ),
             None if self.settings.winnable_only && solvable => {
                 self.begin_search(variant, undo_allowed);
             }
@@ -296,15 +302,14 @@ impl App {
         self.enter_board();
         self.note_write(recorded.map(drop), "the new game could not be recorded");
         match origin {
-            Origin::Fresh => {}
-            Origin::Chosen if !solver_covers(variant, options) => {}
+            Origin::Fresh | Origin::Chosen { check: false } => {}
             Origin::Searched(proof) => {
                 self.screens.board.set_deal(DealCheck::Known(proof));
                 if proof == Proof::Winnable {
                     self.record_proof(proof);
                 }
             }
-            Origin::Chosen => self.start_check(variant, seed),
+            Origin::Chosen { check: true } => self.start_check(variant, seed),
         }
         self.emit(AppEvent::GameStarted { variant });
     }
