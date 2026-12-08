@@ -16,7 +16,7 @@ mod header;
 mod marks;
 mod mouse;
 mod moves;
-mod moves_panel;
+pub(crate) mod moves_panel;
 mod moves_reasons;
 mod now;
 mod priority;

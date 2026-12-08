@@ -246,9 +246,8 @@ window_footer = "{up}/{down}: вибір, {select}: виконати"
 window_close = "{key}/{back}: закрити"
 
 [moves.label]
-draw = "Взяти карту"
+turn_stock = "Колода"
 deal = "Роздати ряд"
-recycle = "Перевернути скид"
 pick_up = "Взяти"
 drop = "Покласти"
 foundation = "На базу"

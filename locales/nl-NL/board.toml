@@ -245,9 +245,8 @@ window_footer = "{up}/{down}: kiezen, {select}: uitvoeren"
 window_close = "{key}/{back}: sluiten"
 
 [moves.label]
-draw = "Kaart trekken"
+turn_stock = "Stapel draaien"
 deal = "Rij delen"
-recycle = "Aflegstapel omdraaien"
 pick_up = "Pakken"
 drop = "Neerleggen"
 foundation = "Naar basis"

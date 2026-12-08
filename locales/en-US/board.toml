@@ -245,9 +245,8 @@ window_footer = "{up}/{down}: choose, {select}: run"
 window_close = "{key}/{back}: close"
 
 [moves.label]
-draw = "Draw card"
+turn_stock = "Turn stock"
 deal = "Deal a row"
-recycle = "Turn waste over"
 pick_up = "Pick up"
 drop = "Drop"
 foundation = "To foundation"

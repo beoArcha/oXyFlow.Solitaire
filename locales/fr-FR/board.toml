@@ -245,9 +245,8 @@ window_footer = "{up}/{down} : choisir, {select} : jouer"
 window_close = "{key}/{back} : fermer"
 
 [moves.label]
-draw = "Tirer une carte"
+turn_stock = "Tirer pioche"
 deal = "Distribuer rangée"
-recycle = "Retourner la défausse"
 pick_up = "Prendre"
 drop = "Poser"
 foundation = "Vers fondation"
