@@ -129,7 +129,7 @@ fn ctrl_c_quits_from_the_quit_question_that_q_opened() {
     let mut h = Harness::new();
     start_first_game(&mut h);
     h.type_char('q');
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(quit_question(&mut h));
     ctrl_c(&mut h);
     assert!(h.app.should_quit());
 }

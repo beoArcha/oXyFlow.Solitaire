@@ -1,5 +1,6 @@
 //! The modal layer's state: which dialog is open and what confirming it does.
 
+use super::Screen;
 use super::search::SearchProgress;
 use crate::celebration::CelebrationId;
 use crate::screens::Effect;
@@ -63,6 +64,11 @@ impl Modal {
         Modal::Help(HelpKeys::default())
     }
 
+    /// The help window on its Keys tab for the given screen scope.
+    pub fn help_for(scope: Screen) -> Self {
+        Modal::Help(HelpKeys::default().with_scope(scope))
+    }
+
     /// A notice showing the text of the localization key `message`.
     pub fn alert(message: &'static str) -> Self {
         Modal::Alert { message }
@@ -116,7 +122,36 @@ impl Modal {
         match self {
             Modal::Help(state) => Some(state.waste_key),
             Modal::HowToPlay(state) => Some(state.waste_key),
-            _ => None,
+            Modal::CommandLine(_)
+            | Modal::Guide(_)
+            | Modal::Moves(_)
+            | Modal::Quick(_)
+            | Modal::Pause { .. }
+            | Modal::Confirm { .. }
+            | Modal::GraphicsCheck(_)
+            | Modal::Alert { .. }
+            | Modal::Search(_)
+            | Modal::Win { .. }
+            | Modal::NoMoves { .. } => None,
+        }
+    }
+
+    /// Sets the screen scope shown by the Keys tab of Help.
+    pub fn set_scope(&mut self, scope: Screen) {
+        match self {
+            Modal::Help(state) => state.scope = scope,
+            Modal::HowToPlay(_)
+            | Modal::CommandLine(_)
+            | Modal::Guide(_)
+            | Modal::Moves(_)
+            | Modal::Quick(_)
+            | Modal::Pause { .. }
+            | Modal::Confirm { .. }
+            | Modal::GraphicsCheck(_)
+            | Modal::Alert { .. }
+            | Modal::Search(_)
+            | Modal::Win { .. }
+            | Modal::NoMoves { .. } => {}
         }
     }
 
@@ -125,7 +160,17 @@ impl Modal {
         match self {
             Modal::Help(state) => state.waste_key = waste_key,
             Modal::HowToPlay(state) => state.waste_key = waste_key,
-            _ => {}
+            Modal::CommandLine(_)
+            | Modal::Guide(_)
+            | Modal::Moves(_)
+            | Modal::Quick(_)
+            | Modal::Pause { .. }
+            | Modal::Confirm { .. }
+            | Modal::GraphicsCheck(_)
+            | Modal::Alert { .. }
+            | Modal::Search(_)
+            | Modal::Win { .. }
+            | Modal::NoMoves { .. } => {}
         }
     }
 }

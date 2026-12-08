@@ -8,6 +8,7 @@ use super::dialog;
 use super::help::{Columns, Section, VIEW_ROWS, geometry_for, parts, view_rows_for};
 use super::nav;
 use crate::action::Action;
+use crate::app::Screen;
 use crate::layout::InterfaceSize;
 use crate::mouse;
 use crate::screens::Effect;
@@ -25,6 +26,7 @@ pub struct HelpKeys {
     pub scroll: u16,
     drag: Option<u16>,
     view: u16,
+    pub scope: Screen,
     pub waste_key: WasteKey,
 }
 
@@ -34,6 +36,7 @@ impl Default for HelpKeys {
             scroll: 0,
             drag: None,
             view: VIEW_ROWS as u16,
+            scope: Screen::Board,
             waste_key: WasteKey::Automatic,
         }
     }
@@ -45,6 +48,12 @@ fn height(sections: &[Section]) -> usize {
 }
 
 impl HelpKeys {
+    /// Sets the screen whose bindings are listed in the Keys tab.
+    pub const fn with_scope(mut self, scope: Screen) -> Self {
+        self.scope = scope;
+        self
+    }
+
     /// Sets the effective waste-key mode shown in the Keys list.
     pub const fn with_waste_key(mut self, waste_key: WasteKey) -> Self {
         self.waste_key = waste_key;

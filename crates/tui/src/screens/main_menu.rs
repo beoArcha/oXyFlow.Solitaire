@@ -70,7 +70,7 @@ fn items(has_saved_game: bool) -> Vec<Item> {
     items
 }
 
-/// The key line of the item list. Esc asks whether to quit; `q` still quits at once.
+/// The key line of the item list. Esc asks whether to quit.
 pub(crate) const FOOTER: [KeyHint; 4] = [
     (Action::Select, "menu.footer.open"),
     (Action::FocusNext, "menu.footer.language"),
@@ -99,7 +99,7 @@ fn effect_of(item: Item) -> Effect {
         Item::Statistics => Effect::Goto(Screen::Stats),
         Item::Settings => Effect::Goto(Screen::Settings),
         Item::HowToPlay => Effect::HowToPlay,
-        Item::Help => Effect::Open(Modal::help()),
+        Item::Help => Effect::Open(Modal::help_for(Screen::MainMenu)),
         Item::Quit => Effect::Quit,
     }
 }
@@ -252,6 +252,14 @@ impl MainMenu {
 
     /// The footer button under `cell`: the menu's own key line, or the one of the current game or
     /// seed screen.
+    /// The key-table scope that applies to the current main-menu stage.
+    pub(crate) fn scope(&self) -> Screen {
+        match self.stage {
+            Stage::Game(_) | Stage::Variants { .. } => Screen::GameSelect,
+            Stage::Items | Stage::Seed(_) => Screen::MainMenu,
+        }
+    }
+
     pub fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
         match &self.stage {
             Stage::Items => self.footer.action_at(cell),
@@ -294,9 +302,6 @@ impl MainMenu {
         if self.picker.is_open() {
             let chosen = self.picker.on_action(action, ctx.settings.locale);
             return language_effect(chosen, ctx.settings);
-        }
-        if action == Action::Quit {
-            return Effect::Quit;
         }
         if action == Action::Back {
             return Effect::Open(Modal::confirm("board.confirm.quit", Effect::Quit));
@@ -423,7 +428,17 @@ impl MainMenu {
             .iter()
             .map(|item| match (item, ctx.saved) {
                 (Item::Resume, Some(saved)) => resume::row(saved, area.width),
-                _ => Row::new(t(label_key(*item)).into_owned()),
+                (Item::Resume, None)
+                | (
+                    Item::NewGame
+                    | Item::NewGameFromSeed
+                    | Item::Statistics
+                    | Item::Settings
+                    | Item::HowToPlay
+                    | Item::Help
+                    | Item::Quit,
+                    Some(_) | None,
+                ) => Row::new(t(label_key(*item)).into_owned()),
             })
             .collect();
         let logo_height = u16::try_from(rows.len()).unwrap_or(0);
@@ -526,7 +541,7 @@ fn language_effect(locale: Option<Locale>, settings: &Settings) -> Effect {
             locale,
             ..settings.clone()
         }),
-        _ => Effect::None,
+        Some(_) | None => Effect::None,
     }
 }
 

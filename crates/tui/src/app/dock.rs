@@ -42,7 +42,7 @@ impl App {
 
     /// Stops the board clock while a modal takes the keys, and runs it while the board has them.
     pub(super) fn sync_clock(&mut self) {
-        if self.modal_takes_keys() {
+        if self.modal_takes_keys() || self.quit_asked.is_some() {
             self.board.pause_clock(self.now);
         } else if self.screen == Screen::Board {
             self.board.resume_clock(self.now);
@@ -79,13 +79,12 @@ impl App {
     /// The keys that work whenever a help window is open: `d` cycles its side and F6 moves the
     /// focus between the board and a docked window. `None` leaves the key to the rest.
     pub(super) fn dock_key(&mut self, action: Option<Action>) -> Option<Effect> {
+        let dockable = self
+            .modal
+            .as_ref()
+            .is_some_and(overlay::dock::dock_view::is_dockable);
         match action? {
-            Action::Dock
-                if self
-                    .modal
-                    .as_ref()
-                    .is_some_and(overlay::dock::dock_view::is_dockable) =>
-            {
+            Action::Dock if dockable => {
                 self.cycle_dock();
                 Some(Effect::None)
             }
@@ -94,7 +93,54 @@ impl App {
                 self.focus_dock(focused);
                 Some(Effect::None)
             }
-            _ => None,
+            Action::Dock
+            | Action::DockFocus
+            | Action::Up
+            | Action::Down
+            | Action::Left
+            | Action::Right
+            | Action::FocusNext
+            | Action::FocusPrevious
+            | Action::Select
+            | Action::Back
+            | Action::PageUp
+            | Action::PageDown
+            | Action::Home
+            | Action::End
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable => None,
         }
     }
 
@@ -127,8 +173,14 @@ impl App {
         }
         let rules = overlay::rules_context(&self.board, self.settings.game_options)
             .with_waste_key(self.settings.effective_waste_key());
+        let scope = self.input_scope();
         let outcome = match self.modal.as_mut() {
-            Some(modal) => overlay::dock::handle_mouse(&mut self.dock, modal, rect, rules, event),
+            Some(modal) => {
+                let outcome =
+                    overlay::dock::handle_mouse(&mut self.dock, modal, rect, rules, event);
+                modal.set_scope(scope);
+                outcome
+            }
             None => None,
         };
         self.sync_quick();
@@ -163,19 +215,27 @@ impl App {
             .with_waste_key(self.settings.effective_waste_key());
         let docked = self.dock_split().map(|(rect, _)| rect);
         let area = self.screen_rect();
+        let scope = self.input_scope();
         let outcome = match (self.modal.as_mut(), docked) {
             (Some(modal), Some(rect)) => {
-                overlay::dock::handle_key(&mut self.dock, modal, rect, rules, key, action)
+                let outcome =
+                    overlay::dock::handle_key(&mut self.dock, modal, rect, rules, key, action);
+                modal.set_scope(scope);
+                outcome
             }
-            (Some(modal), None) => overlay::handle_for_size(
-                modal,
-                key,
-                action,
-                rules,
-                area,
-                self.settings.interface_size,
-            ),
-            (None, _) => None,
+            (Some(modal), None) => {
+                let outcome = overlay::handle_for_size(
+                    modal,
+                    key,
+                    action,
+                    rules,
+                    area,
+                    self.settings.interface_size,
+                );
+                modal.set_scope(scope);
+                outcome
+            }
+            (None, Some(_) | None) => None,
         };
         self.sync_quick();
         self.finish_modal(outcome)

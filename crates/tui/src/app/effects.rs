@@ -136,7 +136,7 @@ impl App {
         }
         let fresh_seed = match &history {
             Ok(games) if !games.is_empty() => (self.seeds)(),
-            _ => 0,
+            Ok(_) | Err(_) => 0,
         };
         self.menu.set_history(history, self.zone, fresh_seed);
     }
@@ -157,6 +157,7 @@ impl App {
 
     pub(super) fn open_modal(&mut self, modal: Modal) {
         let mut modal = self.with_personal_best(modal);
+        modal.set_scope(self.input_scope());
         modal.set_waste_key(self.settings.effective_waste_key());
         let modal = self.with_win_celebration(modal);
         self.dock = DockState::default();

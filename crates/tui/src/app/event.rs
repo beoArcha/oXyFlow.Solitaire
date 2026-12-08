@@ -9,7 +9,7 @@ use super::menu_cues::acts;
 use super::quit::QUIT_PROMPT;
 use super::{App, Modal, Screen};
 use crate::action::Action;
-use crate::input::{Input, action_for_key, is_text_key, primary_key_event, without_caps_lock};
+use crate::input::{Input, action_for_key_in, is_text_key, primary_key_event, without_caps_lock};
 use crate::mouse::left_press;
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::overlay;
@@ -99,8 +99,19 @@ impl App {
         } else {
             without_caps_lock(key)
         };
-        let action = action_for_key(&key);
+        let action = action_for_key_in(&key, self.input_scope());
         self.run(key, action)
+    }
+
+    /// Which screen's key table applies right now.
+    pub(super) fn input_scope(&self) -> Screen {
+        match self.screen {
+            Screen::MainMenu => self.menu.scope(),
+            Screen::GameSelect => Screen::GameSelect,
+            Screen::Board => Screen::Board,
+            Screen::Settings => Screen::Settings,
+            Screen::Stats => Screen::Stats,
+        }
     }
 
     /// Runs one key press, or one footer click (which sends the primary key of its action): the
@@ -123,12 +134,11 @@ impl App {
         if let Some(effect) = self.dock_route(&key, action) {
             return effect;
         }
-        if !self.types_text(&key) {
-            match action {
-                Some(Action::Help) => return Effect::Open(Modal::help()),
-                Some(Action::Rules) => return Effect::HowToPlay,
-                _ => {}
-            }
+        if !self.types_text(&key)
+            && let Some(action) = action
+            && let Some(effect) = self.global_action(action)
+        {
+            return effect;
         }
         let ctx = view_ctx!(self);
         match self.screen {
@@ -140,16 +150,78 @@ impl App {
         }
     }
 
+    fn global_action(&mut self, action: Action) -> Option<Effect> {
+        match action {
+            Action::Help => Some(Effect::Open(Modal::help_for(self.input_scope()))),
+            Action::Rules => Some(Effect::HowToPlay),
+            Action::Quit => Some(self.ask_to_quit()),
+            Action::Up
+            | Action::Down
+            | Action::Left
+            | Action::Right
+            | Action::FocusNext
+            | Action::FocusPrevious
+            | Action::Select
+            | Action::Back
+            | Action::PageUp
+            | Action::PageDown
+            | Action::Home
+            | Action::End
+            | Action::ForceQuit
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable => None,
+        }
+    }
+
+    fn ask_to_quit(&mut self) -> Effect {
+        if self.too_small() {
+            return Effect::Quit;
+        }
+        self.quit_asked = Some(super::quit::NO);
+        self.sync_clock();
+        Effect::None
+    }
+
     /// Ctrl+C asks before it quits: the question opens over every screen and window, and the next
     /// Ctrl+C in it quits. It is a layer of its own, so the screen, the open window and the board
     /// stay exactly as they were; beneath the size notice there is no room for a dialog, so there
-    /// Ctrl+C quits at once. The question the `q` key and Esc on the main menu open is the modal
-    /// one, and Ctrl+C in it quits too.
+    /// Ctrl+C quits at once.
     fn force_quit(&mut self) -> Effect {
         if self.too_small() || self.asks_to_quit() || self.quit_asked.is_some() {
             return Effect::Quit;
         }
         self.quit_asked = Some(super::quit::NO);
+        self.sync_clock();
         Effect::None
     }
 
@@ -193,6 +265,7 @@ impl App {
     pub(super) fn on_modal_mouse(&mut self, event: &MouseEvent) -> Effect {
         let area = self.screen_rect();
         let waste_key = self.settings.effective_waste_key();
+        let scope = self.input_scope();
         let outcome = self.modal.as_mut().and_then(|modal| {
             let outcome = overlay::handle_mouse_with_options(
                 modal,
@@ -203,6 +276,7 @@ impl App {
                 event,
                 self.settings.interface_size,
             );
+            modal.set_scope(scope);
             modal.set_waste_key(waste_key);
             outcome
         });
