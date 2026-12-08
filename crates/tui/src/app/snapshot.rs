@@ -243,14 +243,14 @@ impl App {
         let above = question.as_ref().or(self.modal.as_ref());
         let overlay_rect = above
             .and_then(|m| {
-            overlay::rect_for(
-                area,
-                m,
-                &self.screens.board,
-                self.now,
-                self.settings.help_dock,
-                self.settings.interface_size,
-            )
+                overlay::rect_for(
+                    area,
+                    m,
+                    &self.screens.board,
+                    self.now,
+                    self.settings.help_dock,
+                    self.settings.interface_size,
+                )
             })
             .map(RectSnapshot::from);
         let data = self.screen_snapshot();
@@ -440,10 +440,7 @@ impl App {
         })
     }
 
-    fn settings_snapshot(
-        &self,
-        settings: &crate::screens::settings::SettingsScreen,
-    ) -> ScreenData {
+    fn settings_snapshot(&self, settings: &crate::screens::settings::SettingsScreen) -> ScreenData {
         let (tab, index, field, previewing) = settings.dev_state();
         let mode = match tab {
             Tab::Popular => "popular",

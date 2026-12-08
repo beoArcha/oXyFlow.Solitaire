@@ -233,3 +233,42 @@ impl ActiveMut<'_> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn every_screen() -> [Screen; 5] {
+        let sample = Screen::MainMenu;
+        match sample {
+            Screen::MainMenu
+            | Screen::GameSelect
+            | Screen::Board
+            | Screen::Settings
+            | Screen::Stats => [
+                Screen::MainMenu,
+                Screen::GameSelect,
+                Screen::Board,
+                Screen::Settings,
+                Screen::Stats,
+            ],
+        }
+    }
+
+    #[test]
+    fn every_screen_dispatches_through_active_and_active_mut() {
+        let mut screens = Screens::new(None, "0.7.0-test", Zone::Utc);
+        for screen in every_screen() {
+            let active = screens.active(screen);
+            assert_eq!(active.scope(), screen);
+            let _ = active.captures_text();
+            let _ = active.field_open();
+            let _ = active.focus_place(&[], &[]);
+            let _ = active.footer_action_at((0, 0));
+            let _ = active.cues();
+            #[cfg(feature = "dev")]
+            let _ = active.snapshot_kind();
+            assert!(!screens.active_mut(screen).take_refused());
+        }
+    }
+}

@@ -61,7 +61,8 @@ impl App {
     /// The personal bests of the running game. Without a game, or when the history cannot be read,
     /// there are none; the read failure is logged here.
     fn personal_best(&self) -> PersonalBest {
-        let (Some(id), Some(session)) = (self.screens.board.game_id(), self.screens.board.session())
+        let (Some(id), Some(session)) =
+            (self.screens.board.game_id(), self.screens.board.session())
         else {
             return PersonalBest::default();
         };

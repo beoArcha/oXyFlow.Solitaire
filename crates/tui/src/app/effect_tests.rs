@@ -1,4 +1,5 @@
 use super::*;
+use crate::action::Action;
 use crate::audio::AudioSettings;
 use crate::i18n::Locale;
 use crate::input::Input;
@@ -368,4 +369,94 @@ fn entering_and_leaving_the_board_updates_audio_in_game_state() {
     assert_eq!(*states.borrow(), vec![false, true]);
     app.apply(Effect::Goto(Screen::MainMenu));
     assert_eq!(*states.borrow(), vec![false, true, false]);
+}
+
+#[test]
+fn apply_runs_at_most_once_per_input() {
+    use crate::widgets::moves::MoveEntry;
+    use crate::widgets::overlay::MovesWindow;
+
+    let mut h = Harness::new();
+    let base = h.app.apply_calls();
+    h.press(KeyCode::Down);
+    assert_eq!(h.app.apply_calls(), base);
+
+    h.press(KeyCode::Up);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.apply_calls(), base + 1);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.apply_calls(), base + 2);
+
+    let on_board = h.app.apply_calls();
+    h.press(KeyCode::Right);
+    h.send(Input::Tick);
+    assert_eq!(h.app.apply_calls(), on_board);
+
+    h.app.apply(Effect::Open(Modal::Moves(MovesWindow::new(vec![
+        MoveEntry {
+            action: Action::Stock,
+            label: "Turn stock".to_owned(),
+            key: String::new(),
+            active: true,
+            reason: None,
+        },
+    ]))));
+    let before_button = h.app.apply_calls();
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.apply_calls(), before_button + 1);
+    assert_eq!(
+        h.app
+            .board()
+            .session()
+            .map(oxysol_core::Session::moves_made),
+        Some(1)
+    );
+}
+
+#[test]
+fn button_actions_work_without_synthesizing_a_key() {
+    use crate::widgets::moves::MoveEntry;
+    use crate::widgets::overlay::MovesWindow;
+    use ratatui::crossterm::event::MouseButton;
+
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+    h.type_char('/');
+    h.type_char('k');
+    let effect = h.app.on_footer_click(Action::Help);
+    h.app.apply(effect);
+    assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+    h.press(KeyCode::Esc);
+    assert!(!h.text().contains("k?"), "{}", h.text());
+
+    h.press(KeyCode::Esc);
+    h.press(KeyCode::Enter);
+    h.app.apply(Effect::Board(Action::Help));
+    assert!(h.app.modal().is_none());
+
+    h.app.apply(Effect::Open(Modal::Moves(MovesWindow::new(vec![
+        MoveEntry {
+            action: Action::Stock,
+            label: "Turn stock".to_owned(),
+            key: String::new(),
+            active: true,
+            reason: None,
+        },
+    ]))));
+    h.app.search = Some(crate::app::search::Search::new(FIRST_VARIANT, true, h.now));
+    let (btn_col, btn_row) = h.find("Turn stock").expect("moves window button");
+    h.send(Input::Mouse(MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
+        column: btn_col,
+        row: btn_row,
+        modifiers: KeyModifiers::NONE,
+    }));
+    assert_eq!(
+        h.app
+            .board()
+            .session()
+            .map(oxysol_core::Session::moves_made),
+        Some(1)
+    );
 }

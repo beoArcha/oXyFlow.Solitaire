@@ -20,6 +20,10 @@ use crate::widgets::overlay::{self, HelpTab, HelpWindow, HowToPlay, TextDialog, 
 
 impl App {
     pub(crate) fn apply(&mut self, effect: Effect) {
+        #[cfg(test)]
+        {
+            self.apply_calls += 1;
+        }
         let mut pending = Some(effect);
         while let Some(next) = pending {
             pending = self.apply_one(next);
@@ -148,7 +152,9 @@ impl App {
             Ok(games) if !games.is_empty() => (self.seeds)(),
             Ok(_) | Err(_) => 0,
         };
-        self.screens.menu.set_history(history, self.zone, fresh_seed);
+        self.screens
+            .menu
+            .set_history(history, self.zone, fresh_seed);
     }
 
     /// Copies a seed to the clipboard and announces the result on the statistics screen. A failure

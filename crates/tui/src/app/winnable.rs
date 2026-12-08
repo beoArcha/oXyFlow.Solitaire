@@ -222,7 +222,9 @@ impl App {
         if self.check.take().is_some() {
             self.solver.cancel(Lane::Deals);
         }
-        self.screens.board.set_deal(DealCheck::Known(Proof::Winnable));
+        self.screens
+            .board
+            .set_deal(DealCheck::Known(Proof::Winnable));
         self.record_proof(Proof::Winnable);
     }
 
@@ -247,6 +249,80 @@ impl App {
             self.screens
                 .board
                 .announce_answer(Question::Here, proof, self.now, &self.glyphs);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::Harness;
+
+    #[test]
+    fn here_check_and_settled_answer_agree_for_every_stage_and_deal() {
+        let mut h = Harness::new();
+        let spot = Spot {
+            variant: Variant::Klondike(oxysol_core::DrawCount::One),
+            seed: 42,
+            played: Vec::new(),
+        };
+        let stages = [
+            Stage::Checking(1),
+            Stage::AtDeal,
+            Stage::Known(Proof::Winnable),
+            Stage::Known(Proof::Unwinnable),
+            Stage::Known(Proof::Unknown),
+        ];
+        let deals = [
+            DealCheck::Unchecked,
+            DealCheck::Checking,
+            DealCheck::Known(Proof::Winnable),
+            DealCheck::Known(Proof::Unwinnable),
+            DealCheck::Known(Proof::Unknown),
+        ];
+        for stage in stages {
+            for deal in deals {
+                h.app.screens.board.set_deal(deal);
+                h.app.winnable = Some(Asked {
+                    spot: spot.clone(),
+                    stage,
+                });
+                let expected = match h.app.here_check() {
+                    DealCheck::Known(proof) => Some((stage.question(), proof)),
+                    DealCheck::Unchecked | DealCheck::Checking => None,
+                };
+                assert_eq!(h.app.settled_answer(), expected, "{stage:?} {deal:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn on_deal_answer_refutes_only_checking_or_unknown_positions() {
+        let mut h = Harness::new();
+        let spot = Spot {
+            variant: Variant::Klondike(oxysol_core::DrawCount::One),
+            seed: 42,
+            played: Vec::new(),
+        };
+        for (stage, expected) in [
+            (Stage::Checking(7), Stage::Known(Proof::Unwinnable)),
+            (
+                Stage::Known(Proof::Unknown),
+                Stage::Known(Proof::Unwinnable),
+            ),
+            (Stage::AtDeal, Stage::AtDeal),
+            (Stage::Known(Proof::Winnable), Stage::Known(Proof::Winnable)),
+        ] {
+            h.app.winnable = Some(Asked {
+                spot: spot.clone(),
+                stage,
+            });
+            h.app.on_deal_answer(Proof::Unwinnable);
+            assert_eq!(
+                h.app.winnable.as_ref().map(|asked| asked.stage),
+                Some(expected),
+                "{stage:?}"
+            );
         }
     }
 }

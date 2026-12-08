@@ -175,4 +175,18 @@ mod tests {
         }
         set_locale(Locale::EnUs);
     }
+
+    #[test]
+    fn effect_is_silent_is_explicit_for_every_effect_and_search_command() {
+        assert!(Effect::None.is_silent());
+        assert!(Effect::Apply(Settings::default()).is_silent());
+        assert!(Effect::Preview(Settings::default()).is_silent());
+        assert!(Effect::Listen.is_silent());
+        assert!(Effect::SearchStep(SearchCommand::Cancel).is_silent());
+        assert!(!Effect::SearchStep(SearchCommand::More).is_silent());
+        assert!(!Effect::SearchStep(SearchCommand::PlayUnproven).is_silent());
+        assert!(!Effect::Board(Action::Stock).is_silent());
+        assert!(!Effect::Quit.is_silent());
+        assert!(!Effect::Goto(Screen::Board).is_silent());
+    }
 }

@@ -2,7 +2,9 @@
 
 use std::time::Instant;
 
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent, MouseEventKind};
+use ratatui::crossterm::event::{
+    KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent, MouseEventKind,
+};
 use ratatui::layout::Rect;
 
 use super::quit::QUIT_PROMPT;
@@ -324,7 +326,10 @@ impl App {
             .handle_mouse(event, &ctx)
     }
 
-    fn on_footer_click(&mut self, action: Action) -> Effect {
-        self.run(KeyEvent::new(KeyCode::Null, KeyModifiers::NONE), Some(action))
+    pub(super) fn on_footer_click(&mut self, action: Action) -> Effect {
+        self.run(
+            KeyEvent::new(KeyCode::Null, KeyModifiers::NONE),
+            Some(action),
+        )
     }
 }

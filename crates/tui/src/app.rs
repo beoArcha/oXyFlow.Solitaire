@@ -113,6 +113,8 @@ pub struct App {
     notices: NoticeQueue,
     game_restarted: bool,
     quit: bool,
+    #[cfg(test)]
+    apply_calls: usize,
 }
 
 impl App {
@@ -189,6 +191,8 @@ impl App {
             notices: NoticeQueue::default(),
             game_restarted: false,
             quit: false,
+            #[cfg(test)]
+            apply_calls: 0,
         };
         app.load_stored_state();
         app.check_user_theme();
@@ -384,6 +388,11 @@ impl App {
     /// The notice currently visible on screen, if any.
     pub fn active_notice(&self) -> Option<&Notice> {
         self.notices.current()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn apply_calls(&self) -> usize {
+        self.apply_calls
     }
 
     pub(super) fn emit(&mut self, event: AppEvent) {
