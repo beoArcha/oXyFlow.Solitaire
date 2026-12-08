@@ -7,7 +7,7 @@ use crate::screens::Effect;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameCounters, GameId, GameRecord, Outcome};
 use crate::test_support::{Harness, TRUE_COLOR};
-use crate::widgets::overlay::PersonalBest;
+use crate::widgets::overlay::{PersonalBest, WinDialog};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::Three);
 
@@ -121,14 +121,14 @@ fn the_win_dialog_opened_by_a_faster_game_marks_the_best_time() {
     h.app.apply(Effect::Open(Modal::win()));
     assert!(matches!(
         h.app.modal(),
-        Some(Modal::Win {
+        Some(Modal::Win(WinDialog {
             focus: 0,
             best: PersonalBest {
                 time: true,
                 moves: false
             },
             ..
-        })
+        }))
     ));
 }
 

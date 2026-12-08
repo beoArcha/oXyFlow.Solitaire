@@ -2,6 +2,7 @@ use super::*;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, Outcome};
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::widgets::overlay::TextDialog;
 use oxysol_core::{DrawCount, Move, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
 use std::time::Duration;
@@ -24,7 +25,7 @@ fn saved_cursor(h: &Harness) -> Option<usize> {
 }
 
 fn is_alert(h: &Harness) -> bool {
-    matches!(h.app.modal(), Some(Modal::Alert { .. }))
+    matches!(h.app.modal(), Some(Modal::Text(TextDialog::Alert { .. })))
 }
 
 #[test]

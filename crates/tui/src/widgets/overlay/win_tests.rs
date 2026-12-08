@@ -8,7 +8,7 @@ use ratatui::layout::{Margin, Rect};
 
 use super::win::{MENU, MUTE_ALWAYS, MUTE_NOW, NEW_GAME, SAME_SEED, SKIP, WIN_SLIDER};
 use super::win_layout::layout_for;
-use super::{PersonalBest, WinState, draw, focus_index, geometry_for, handle};
+use super::{PersonalBest, WinDialog, WinState, draw, focus_index, geometry_for, handle};
 use crate::app::Modal;
 use crate::audio::{AudioOptions, AudioStatus};
 use crate::caps::{ColorDepth, TerminalCaps};
@@ -118,7 +118,7 @@ fn modal_with(
         win.frame = 2;
         win.anim_done = true;
     }
-    Modal::Win {
+    Modal::Win(WinDialog {
         focus: NEW_GAME,
         best: PersonalBest {
             time: true,
@@ -126,7 +126,7 @@ fn modal_with(
         },
         celebration: CelebrationId::DrumRoll1,
         win,
-    }
+    })
 }
 
 #[test]
@@ -218,8 +218,8 @@ fn non_color_focus_marks_every_win_control_distinctly() {
         (NEW_GAME, "► New game ◄"),
     ] {
         let mut modal = base.clone();
-        if let Modal::Win { focus, .. } = &mut modal {
-            *focus = idx;
+        if let Modal::Win(dialog) = &mut modal {
+            dialog.focus = idx;
         }
         let (text, _) = render_win(&modal, true, Locale::EnUs, now);
         assert!(text.contains(marker_needle), "focus {idx}: {text}");
@@ -249,8 +249,10 @@ fn geometry_and_buttons_stay_fixed_across_animation_end_and_mute_now() {
     let mut modal = modal_with(true, AudioStatus::Ready, true, now);
     let geom_start = geometry_for(area, &modal, &b, now, InterfaceSize::default());
 
-    if let Modal::Win { focus, win, .. } = &mut modal {
-        win.tick(now + Duration::from_secs(1), focus);
+    if let Modal::Win(dialog) = &mut modal {
+        dialog
+            .win
+            .tick(now + Duration::from_secs(1), &mut dialog.focus);
     }
     let geom_end = geometry_for(area, &modal, &b, now, InterfaceSize::default());
     assert_eq!(geom_start.frame, geom_end.frame);

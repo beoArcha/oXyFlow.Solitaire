@@ -181,13 +181,8 @@ impl App {
                 Modal::Guide(_)
                 | Modal::Moves(_)
                 | Modal::Quick(_)
-                | Modal::Pause { .. }
-                | Modal::Confirm { .. }
-                | Modal::GraphicsCheck(_)
-                | Modal::Alert { .. }
-                | Modal::Search(_)
-                | Modal::Win { .. }
-                | Modal::NoMoves { .. },
+                | Modal::Win(_)
+                | Modal::Text(_),
             )
             | None => None,
         };
@@ -245,13 +240,8 @@ impl App {
                     Modal::Guide(_)
                     | Modal::Moves(_)
                     | Modal::Quick(_)
-                    | Modal::Pause { .. }
-                    | Modal::Confirm { .. }
-                    | Modal::GraphicsCheck(_)
-                    | Modal::Alert { .. }
-                    | Modal::Search(_)
-                    | Modal::Win { .. }
-                    | Modal::NoMoves { .. },
+                    | Modal::Win(_)
+                    | Modal::Text(_),
                 ),
                 Some(_),
             )

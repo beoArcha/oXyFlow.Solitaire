@@ -11,6 +11,7 @@ use crate::i18n::{Locale, t, tf};
 use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::test_support::Harness;
+use crate::widgets::overlay::TextDialog;
 
 /// A key and its label as a key line draws them, in the current locale.
 fn hint(action: Action, label: &str) -> String {
@@ -52,10 +53,10 @@ fn esc_in_the_main_menu_item_list_opens_quit_confirmation() {
     h.press(KeyCode::Esc);
     assert!(matches!(
         h.app.modal(),
-        Some(crate::app::Modal::Confirm {
+        Some(crate::app::Modal::Text(TextDialog::Confirm {
             prompt: "board.confirm.quit",
             ..
-        })
+        }))
     ));
 }
 

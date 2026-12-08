@@ -10,6 +10,7 @@ use crate::settings::Settings;
 use crate::solver::{DealCheck, Proof};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::widgets::overlay::TextDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 
@@ -39,10 +40,10 @@ fn advance_ms(h: &mut Harness, millis: u64) {
 }
 
 fn search_modal(h: &Harness) -> Option<SearchProgress> {
-    match h.app.modal() {
-        Some(Modal::Search(progress)) => Some(*progress),
-        _ => None,
-    }
+    let Some(Modal::Text(TextDialog::Search(progress))) = h.app.modal() else {
+        return None;
+    };
+    Some(*progress)
 }
 
 fn seed_of_board(h: &Harness) -> Option<u64> {

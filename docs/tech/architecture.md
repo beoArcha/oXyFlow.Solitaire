@@ -352,7 +352,9 @@ pub struct Deps {
 }
 pub enum Input { Key(KeyEvent), Mouse(MouseEvent), Resize(u16, u16), Tick }
 pub enum Screen { MainMenu, GameSelect, Board, Settings, Stats }
-pub enum Modal { Help, HowToPlay(HowToPlay), Quick(QuickOptions), Pause, Confirm { prompt, on_yes: Box<Effect>, yes_focused }, Alert { message }, Win { focus, best: PersonalBest { time, moves }, celebration: CelebrationId, win: WinState }, NoMoves { can_undo, focus } }
+pub enum Modal { Help(HelpWindow), Guide(GuideWindow), Moves(MovesWindow), Quick(QuickOptions), Win(WinDialog), Text(TextDialog) }
+pub enum TextDialog { Pause { undo_allowed: bool, restart_focused: bool }, Confirm { prompt, on_yes: Box<Effect>, on_no: Option<Box<Effect>>, yes_focused }, GraphicsCheck(GraphicsCheck), Alert { message }, Search(SearchProgress), NoMoves { can_undo: bool, focus: usize } }
+pub struct WinDialog { focus: usize, best: PersonalBest { time, moves }, celebration: CelebrationId, win: WinState }
 
 impl App {
     pub fn new(deps: Deps) -> Self;                         // loads settings and the saved game from `Storage`
@@ -461,7 +463,7 @@ pub struct NullClipboard;                                // every copy fails wit
 
   New settings reach `Audio::configure` before the cue, so a step sounds at the new level and a channel that is off stays
   silent. On a win, `BoardScreen::settle` only
-  opens `Modal::Win`; `App` chooses one `CelebrationId` from `Settings::celebrations`
+  opens `Modal::win()`; `App` chooses one `CelebrationId` from `Settings::celebrations`
   (treating an empty set as all families allowed), avoiding immediate repeats using the injected `celebration_seed`
   independently of deal seeds and audio availability, and plays `SoundCue::Celebration(id)` once on the `Win` channel.
   Every celebration has its own file under `assets/audio/win/`; a test fails when one is missing.
@@ -495,9 +497,12 @@ pub struct NullClipboard;                                // every copy fails wit
   the same while a sound row's typed field is open.
   `App` tells the board the terminal size (`BoardScreen::resize`) so cursor movement uses the drawn geometry.
 - **Modals:** while a modal is open it takes all input, and the board clock stops. `overlay::handle`
-  returns `None` (stay open) or `Some(effect)` (close, then apply). Ctrl+C is the one key `App` takes
+  returns `None` (stay open) or `Some(effect)` (close, then apply). The six text dialogs (pause, confirm,
+  graphics check, alert, search, no moves) are the `TextDialog` sub-enum and share one size, drawing, focus
+  ring, Enter and Esc; the win screen is `WinDialog`. Every match on `Modal` and `TextDialog` is exhaustive,
+  so a new dialog cannot inherit a default. Ctrl+C is the one key `App` takes
   before the modal layer: it opens the quit question as a layer of its own (`App::quit_asked`, the focused
-  button), built as a `Modal::Confirm` only for its drawing and its answers, so the screen, the open window
+  button), built as a `Modal::Text(TextDialog::Confirm)` only for its drawing and its answers, so the screen, the open window
   and the board stay exactly as they were; `Esc` or "No" clears the layer, "Yes" or a second Ctrl+C quits.
 - **Focus (P3-17):** `Action::FocusNext` (Tab) and `Action::FocusPrevious` (Shift+Tab, `KeyCode::BackTab`) are
   rows of `KEY_TABLE` (group Navigation), so the help window lists them. Every screen and dialog owns a focus
@@ -557,8 +562,8 @@ pub struct NullClipboard;                                // every copy fails wit
   are read through a `Lookup` function, so tests give the screen seeds of their own. The app hands the menu the history
   (`MainMenu::set_history`, from `App::refresh_menu_history`) each time the main menu is shown, with the fresh seed
   drawn from `Deps::seeds` only while the history has a game to replay.
-- **How to play (P3-10, O-14, O-15):** `Modal::Help` (the keys table), `Modal::HowToPlay(HowToPlay { rules, scroll })`
-  (the rules pages) and `Modal::CommandLine(CommandLine { scroll })` (the options of `oxysol --help`) form the help
+- **How to play (P3-10, O-14, O-15):** `Modal::Help(HelpWindow)` holds the three tabs (`HelpKeys` the keys table,
+  `HowToPlay { rules, scroll }` the rules pages and `CommandLine { scroll }` the options of `oxysol --help`) and forms the help
   window (`widgets/overlay/`): three top tabs ("Keys", "Rules" and "Command line") switch between them by
   Tab / Shift+Tab (all tabs, wrapping), Left-Right (Keys and Command line), `?` and `i` and mouse clicks.
   The Command line tab (`overlay/command_line.rs`) shows the `cli.help` text, the same key `--help` prints, so
@@ -713,7 +718,7 @@ pub struct NullClipboard;                                // every copy fails wit
   `interface_baseline` (`app/interface.rs`). While it is set, `persist_settings` writes the baseline's interface fields
   (`Settings::with_interface_of`), so a row outside the section saves without the preview and a closed program never keeps one. A
   preview that returns to its start clears the baseline. Leaving the settings screen with a preview open (`leave_or_ask`) opens a
-  `Modal::Confirm` built with `Modal::confirm_or(prompt, on_yes, on_no)`: Yes is `Effect::LeaveSettings { keep: true, to }`, No and Esc are
+  `Modal::Text(TextDialog::Confirm)` built with `Modal::confirm_or(prompt, on_yes, on_no)`: Yes is `Effect::LeaveSettings { keep: true, to }`, No and Esc are
   `keep: false`, which restores the interface fields and saves. A note under the list says a preview is open. The list scrolls when
   the screen is too low for all rows of the active tab (`settings/list.rs::first_shown`); the title then shows the position of the focused row.
   *Sound tab (P7-18, O-143, O-146, P7-44):* Sound owns every audio row: sound, timbre, music (with indented where it plays, fades on a win and the four genres, at least one genre always on), game effects, win effects, menu effects and win celebration (`Random`, `Drum roll`, `Trumpets`). Each of the five sound rows combines its switch, track and remembered percentage in `widgets/sound_row.rs`. `Settings::celebrations`
@@ -812,7 +817,7 @@ pub struct NullClipboard;                                // every copy fails wit
   undo toggle, this toggle; a click also switches it), remembered through `Effect::Apply`. *Search:* a new game whose
   seed is `None` (`Effect::Start`, from the selection or from the board's "new game") with the option on starts a
   search instead of dealing: `app/search.rs` (state) and `app/deals.rs` (flow) queue
-  `SEED_CAP` = 40 fresh seeds from `Deps::seeds`. The progress dialog (`Modal::Search(SearchProgress)`,
+  `SEED_CAP` = 40 fresh seeds from `Deps::seeds`. The progress dialog (`Modal::Text(TextDialog::Search(SearchProgress))`,
   "Seeds tried: N of 40") appears only when the search lasts longer than `SEARCH_DIALOG_DELAY` (500 ms) and,
   once it appeared, stays at least `SEARCH_DIALOG_MIN_SHOW` (1 s), also when a winnable answer arrives earlier,
   so a quick search never flashes it; both times come from the `Instant` the event loop hands to `App::handle`,
@@ -942,7 +947,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   pile picks, on a target drops, on the stock draws; a drop on a pile that is not a target is tried
   against the engine and shows its `MoveError` message. Esc cancels a pick, otherwise leaves for the
   menu. Every `MoveError` has a key `board.error.*`; other messages are `board.status.*`; restart,
-  new game and quit ask through `Modal::Confirm` (`Effect::Restart`, `Effect::Start`, `Effect::Quit`).
+  new game and quit ask through `Modal::Text(TextDialog::Confirm)` (`Effect::Restart`, `Effect::Start`, `Effect::Quit`).
   The screen collects `SoundCue`s and `App` plays them after each input (`BoardScreen::take_cues`);
   `persist()` raises a flag after every session change; `App` reads it (`BoardScreen::take_dirty`)
   at the end of each `apply` and saves (see Autosave below). A win opens `Modal::win()` (help, pause, win and dialogs are drawn by `widgets/overlay/`); a
@@ -950,7 +955,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   (`app/records.rs`, `personal_best`): the time is a personal best when it beats the shortest earlier win of the same
   variant and undo mode in `Storage::history` (the game itself and open or lost rows do not count), the moves when they beat
   the fewest; a first win is no best. Three buttons, `New game`, `Same seed` (`Effect::SameSeed`, which deals the same
-  seed again through `start_game`) and `Menu`; Tab and the arrows move the focus, a click presses. `Modal::Pause` hides the cards
+  seed again through `start_game`) and `Menu`; Tab and the arrows move the focus, a click presses. `Modal::Text(TextDialog::Pause)` hides the cards
   (`BoardScreen::set_covered`); the clock stops for every modal and after a win.
 - **Auto-finish (P3-19):** `board/finish.rs`. After every change `settle` asks `Session::forced_finish`
   and keeps the moves (`forced`). With the setting `auto_finish` (default on) `BoardScreen::advance(now, auto)`,
@@ -1034,7 +1039,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   `Unicode` otherwise, so Private Use Area code points never show as squares. In `Font` mode a face-up card
   of 9 × 7 or more shows one glyph in the centre: the court emblem of a court card, else the suit.
   *The oXySol font (P5-02):* the Symbols row offers `Font` as a third value. Choosing it without a confirmation
-  opens `Modal::GraphicsCheck` (`widgets/overlay/graphics_check.rs`): samples in the card font (the suits with
+  opens `Modal::Text(TextDialog::GraphicsCheck)` (`widgets/overlay/graphics_check.rs`): samples in the card font (the suits with
   their names, the court emblems, the tile and the mosaic of the chosen styles) and a Yes/No question. Yes applies
   `glyph_mode = Font` and `font_confirmed = true`; No (or Esc) keeps Unicode and opens a notice that points to the
   wiki. The Console font row (`Settings::console_font`, `Field::ConsoleFont`) asks `ConsoleFont::use_card_font(bool)
