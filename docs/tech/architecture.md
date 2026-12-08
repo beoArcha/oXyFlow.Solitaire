@@ -75,6 +75,12 @@ pub enum PileRef {
     Stock, Waste, Foundation(u8), Tableau(u8), Cell(u8),
     Pyramid { row: u8, index: u8 },
 }
+impl PileRef {                                            // the kind of a pile is a property of the pile (P7-66)
+    pub const fn is_tableau(self) -> bool;                // a tableau column
+    pub const fn is_foundation(self) -> bool;             // a foundation
+    pub const fn is_pyramid(self) -> bool;                // a position of the pyramid rows
+    pub const fn has_depth(self) -> bool;                 // the focus can reach below the top card
+}
 pub struct TableCard { pub card: Card, pub face_up: bool }
 pub struct PileSnapshot { pub pile: PileRef, pub cards: Vec<TableCard> }   // bottom to top
 

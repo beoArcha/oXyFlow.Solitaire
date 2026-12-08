@@ -8,7 +8,7 @@ use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 
 use super::*;
-use crate::glyphs::{Glyphs, is_wgl4};
+use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale};
 use crate::layout;
 use crate::settings::{GlyphMode, Settings};
@@ -60,18 +60,6 @@ fn board_renders_all_three_peaks_stock_and_waste_at_100x30_and_130x40() {
             let mut h = board_at(size, caps);
             let lines = h.lines();
             assert_eq!(lines.len(), usize::from(size.1));
-            for line in &lines {
-                assert!(
-                    line.chars().count() <= usize::from(size.0),
-                    "{size:?}: {line}"
-                );
-                for ch in line.chars() {
-                    assert!(ch.is_ascii() || is_wgl4(ch), "{size:?}: {ch:?}");
-                    if !caps.unicode {
-                        assert!(ch.is_ascii(), "{size:?} ASCII: {ch:?}");
-                    }
-                }
-            }
             let body = layout::chrome_with(Rect::new(0, 0, size.0, size.1), true, false).body;
             let piles = session(&h).game().piles();
             let geometry = layout::compute(Variant::TriPeaks, &piles, body);

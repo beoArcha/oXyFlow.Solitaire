@@ -121,7 +121,7 @@ pub fn draw(
     let pile = snapshot.pile;
     let len = snapshot.cards.len();
     if len == 0 {
-        if !matches!(pile, PileRef::Pyramid { .. }) {
+        if !pile.is_pyramid() {
             let face = Face::Slot(placeholder(pile, recycle, marks.completion));
             card::draw(buf, geometry.slot, face, marks.mark(pile, 0, 0), None, ctx);
         }
