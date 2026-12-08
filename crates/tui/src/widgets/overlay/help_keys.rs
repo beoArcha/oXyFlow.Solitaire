@@ -30,12 +30,7 @@ pub struct HelpKeys {
 
 impl Default for HelpKeys {
     fn default() -> Self {
-        Self {
-            scroll: 0,
-            drag: None,
-            view: VIEW_ROWS as u16,
-            waste_key: WasteKey::Automatic,
-        }
+        Self::new()
     }
 }
 
@@ -45,6 +40,16 @@ fn height(sections: &[Section]) -> usize {
 }
 
 impl HelpKeys {
+    /// The Keys tab opened at the top with the default waste-key mode.
+    pub const fn new() -> Self {
+        Self {
+            scroll: 0,
+            drag: None,
+            view: VIEW_ROWS as u16,
+            waste_key: WasteKey::Automatic,
+        }
+    }
+
     /// Sets the effective waste-key mode shown in the Keys list.
     pub const fn with_waste_key(mut self, waste_key: WasteKey) -> Self {
         self.waste_key = waste_key;

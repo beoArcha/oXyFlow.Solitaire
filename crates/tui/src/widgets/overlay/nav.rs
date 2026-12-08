@@ -55,13 +55,19 @@ pub fn target(modal: &Modal, key: &KeyEvent, action: Option<Action>) -> Option<H
         KeyCode::BackTab => return Some(tab.previous()),
         _ => {}
     }
-    match (tab, action?) {
-        (HelpTab::Rules | HelpTab::CommandLine, Action::Help) => Some(HelpTab::Keys),
-        (HelpTab::Keys | HelpTab::CommandLine, Action::Rules) => Some(HelpTab::Rules),
-        (HelpTab::Keys | HelpTab::CommandLine, Action::Right) => Some(tab.next()),
-        (HelpTab::Keys | HelpTab::CommandLine, Action::Left) => Some(tab.previous()),
-        _ => None,
+    let action = action?;
+    if let Some(target) = HelpTab::from_action(action) {
+        return (target != tab).then_some(target);
     }
+    if !tab.has_sub_tabs() {
+        if action == Action::Right {
+            return Some(tab.next());
+        }
+        if action == Action::Left {
+            return Some(tab.previous());
+        }
+    }
+    None
 }
 
 pub fn close_help(key: &KeyEvent, action: Option<Action>) -> Option<crate::screens::Effect> {
@@ -77,7 +83,7 @@ pub fn clicked_tab(modal: &Modal, body: Rect, event: &MouseEvent) -> Option<Help
     let cell = mouse::left_press(event)?;
     let row = tabs::top_row(body);
     let placed = tabs::top_tabs(row);
-    let arrows_shown = current != HelpTab::Rules;
+    let arrows_shown = !current.has_sub_tabs();
     placed
         .tab_at(cell)
         .or_else(|| placed.arrow_target(current, cell).filter(|_| arrows_shown))
