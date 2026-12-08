@@ -18,7 +18,12 @@ const SCREEN_130: Rect = Rect::new(0, 0, 130, 40);
 const SCREEN_200: Rect = Rect::new(0, 0, 200, 60);
 const SCREEN_100: Rect = Rect::new(0, 0, 100, 30);
 
-fn press(state: &mut DockState, help: &mut HelpWindow, rect: Rect, code: KeyCode) -> Option<Effect> {
+fn press(
+    state: &mut DockState,
+    help: &mut HelpWindow,
+    rect: Rect,
+    code: KeyCode,
+) -> Option<Effect> {
     let key = KeyEvent::new(code, KeyModifiers::NONE);
     dock::handle_key(state, help, rect, &key, action_for_key(&key))
 }

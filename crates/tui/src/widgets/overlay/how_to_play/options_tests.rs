@@ -7,13 +7,13 @@ use ratatui::crossterm::event::KeyCode;
 use super::content::{self, Kind, TEXT_WIDTH};
 use super::state::{HowToPlay, Rules};
 use crate::app::Modal;
-use crate::widgets::overlay::HelpWindow;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale};
 use crate::screens::Effect;
 use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::widgets::overlay::HelpWindow;
 
 fn joined(rules: Rules, options: GameOptions) -> String {
     content::rows_with_options(rules, options)

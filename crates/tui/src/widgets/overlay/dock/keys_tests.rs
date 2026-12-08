@@ -19,8 +19,8 @@ use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId, Token};
-use crate::widgets::overlay::{HelpWindow, help};
 use crate::widgets::overlay::how_to_play::content::Kind;
+use crate::widgets::overlay::{HelpWindow, help};
 
 const SIZES: [Rect; 4] = [
     Rect::new(0, 0, 130, 30),

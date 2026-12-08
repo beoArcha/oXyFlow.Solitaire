@@ -161,8 +161,8 @@ impl App {
             let waste_key = self.settings.effective_waste_key();
             if help.tab == HelpTab::Keys {
                 let context = overlay::rules_context(&self.board, self.settings.game_options);
-                help.rules = HowToPlay::with_options(context.rules, context.options)
-                    .reached_from_help();
+                help.rules =
+                    HowToPlay::with_options(context.rules, context.options).reached_from_help();
             }
             help.set_waste_key(waste_key);
         }

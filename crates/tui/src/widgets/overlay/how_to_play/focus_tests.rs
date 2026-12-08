@@ -6,11 +6,11 @@ use ratatui::style::Modifier;
 
 use super::*;
 use crate::app::Modal;
-use crate::widgets::overlay::HelpTab;
 use crate::caps::TerminalCaps;
 use crate::i18n::{self, Locale};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::widgets::overlay::HelpTab;
 
 pub(super) const AREA: Rect = Rect::new(0, 0, 100, 30);
 

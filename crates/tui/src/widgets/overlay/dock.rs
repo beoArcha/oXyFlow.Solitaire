@@ -6,9 +6,9 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
 use ratatui::layout::{Constraint, Layout, Rect};
 
+use super::help;
 use super::nav::HelpWindow;
 use super::tabs::HelpTab;
-use super::help;
 use crate::action::Action;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;

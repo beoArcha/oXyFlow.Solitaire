@@ -9,7 +9,6 @@ use ratatui::crossterm::event::{KeyModifiers, MouseButton};
 use super::content;
 use super::state::{HowToPlay, Rules};
 use crate::app::{Modal, Screen};
-use crate::widgets::overlay::{HelpTab, HelpWindow};
 use crate::caps::TerminalCaps;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale};
@@ -17,6 +16,7 @@ use crate::input::Input;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::widgets::overlay::{HelpTab, HelpWindow};
 
 const WIDTH: u16 = 100;
 const HEIGHT: u16 = 30;
@@ -43,10 +43,9 @@ fn shown(h: &Harness) -> Option<HowToPlay> {
 }
 
 fn open(h: &mut Harness, rules: Rules) {
-    h.app
-        .apply(Effect::Open(Modal::Help(HelpWindow::for_rules(
-            HowToPlay::new(rules),
-        ))));
+    h.app.apply(Effect::Open(Modal::Help(HelpWindow::for_rules(
+        HowToPlay::new(rules),
+    ))));
 }
 
 fn wheel(h: &mut Harness, kind: MouseEventKind) {
