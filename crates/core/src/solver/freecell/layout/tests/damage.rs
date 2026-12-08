@@ -46,7 +46,8 @@ fn a_foundation_higher_than_its_suit_is_refused_though_every_card_has_a_place() 
         .map(|(i, suit)| pile(PileRef::Foundation(i), "", &run_of(suit, 1)))
         .collect();
     let layout = ClassicLayout::of(&dealt(1)).unwrap();
-    let won = Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four, &won).unwrap();
+    let won =
+        Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four.count(), &won).unwrap();
     assert_comes_back(&layout, &won);
     for suit in 0..SUITS {
         let mut too_high = won.clone();
@@ -65,7 +66,7 @@ fn a_column_prefix_longer_than_the_root_and_a_cell_past_deck_are_refused() {
     for _ in 0..SUITS {
         bad_prefix.put(FOUNDATION_BITS, 0);
     }
-    for column in 0..COLUMNS {
+    for column in 0..8 {
         let state = if column == 0 {
             u64::try_from(root.len[0] + 1).unwrap()
         } else {
@@ -73,7 +74,7 @@ fn a_column_prefix_longer_than_the_root_and_a_cell_past_deck_are_refused() {
         };
         bad_prefix.put(COLUMN_BITS, state);
     }
-    for _ in 0..CELLS {
+    for _ in 0..4 {
         bad_prefix.put(CELL_BITS, EMPTY_CELL);
     }
     bad_prefix.put(ALTERNATING_PARENT_BITS, 0);
@@ -83,11 +84,11 @@ fn a_column_prefix_longer_than_the_root_and_a_cell_past_deck_are_refused() {
     for _ in 0..SUITS {
         bad_cell.put(FOUNDATION_BITS, 0);
     }
-    for _ in 0..COLUMNS {
+    for _ in 0..8 {
         bad_cell.put(COLUMN_BITS, EMPTY_COLUMN);
     }
     bad_cell.put(CELL_BITS, EMPTY_CELL + 1);
-    for _ in 1..CELLS {
+    for _ in 1..4 {
         bad_cell.put(CELL_BITS, EMPTY_CELL);
     }
     bad_cell.put(ALTERNATING_PARENT_BITS, 0);

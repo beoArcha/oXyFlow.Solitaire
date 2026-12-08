@@ -1,6 +1,6 @@
 //! The estimate of the work left in a FreeCell position (lower is closer to a win).
 
-use super::position::{COLUMNS, Position, SUITS};
+use super::position::{Position, SUITS};
 use crate::solver::face::{NONE, rank};
 
 const BASE: i32 = 2000;
@@ -14,7 +14,7 @@ impl Position {
     /// Whether every column falls in rank from bottom to top. Then the lowest card left is always
     /// on top of a column or in a cell, so moving cards home one by one wins.
     pub(super) fn columns_descend(&self) -> bool {
-        (0..COLUMNS).all(|column| {
+        (0..self.column_count).all(|column| {
             self.cols[column][..self.len[column]]
                 .windows(2)
                 .all(|pair| rank(pair[0]) > rank(pair[1]))
@@ -29,7 +29,7 @@ impl Position {
                 (self.found[suit] < 13).then_some(wanted)
             })
             .map(|wanted| {
-                (0..COLUMNS)
+                (0..self.column_count)
                     .find_map(|column| {
                         let cards = &self.cols[column][..self.len[column]];
                         cards
@@ -44,7 +44,7 @@ impl Position {
 
     /// The cards that sit above a lower card of their own column.
     fn blocking_cards(&self) -> usize {
-        (0..COLUMNS)
+        (0..self.column_count)
             .map(|column| {
                 let mut lowest = u8::MAX;
                 let mut blockers = 0;

@@ -3,20 +3,20 @@
 //! | Field | Bits | Value |
 //! |---|---|---|
 //! | foundations | 4 × 4 | cards home, per suit |
-//! | columns | 8 × 6 | 0: empty; 1-15: untouched prefix of `root[c]`; 16-63: emptied column with non-ace base card |
+//! | columns | `ACTIVE_COLUMNS` × 6 | 0: empty; 1-15: untouched prefix of `root[c]`; 16-63: emptied column with non-ace base card |
 //! | cells | `ACTIVE_CELLS` × 6 | 0-51: card face; 52: empty |
 //! | parents | `PARENT_BITS` | alternating: 11 × 4 (ranks 2..Q), 1 for hearts/spades parent, 0 for diamonds/clubs |
 //! | check | remaining | see `packed.rs` (60 bits for 4-cell classic FreeCell) |
 //!
-//! Const-parameterizing `ACTIVE_CELLS` (1..=4) and `PARENT_BITS` (44 alternating, 0 same-suit)
-//! keeps the layout open to fewer cells and to same-suit building (P7-10, P7-11) without runtime
-//! offset overhead and without implementing either here.
+//! Const-parameterizing `ACTIVE_COLUMNS` (8 or 10), `ACTIVE_CELLS` (1..=4 or 8) and `PARENT_BITS`
+//! (44 alternating, 0 same-suit) keeps the layout open to every FreeCell-family variant without
+//! runtime offset overhead.
 
 mod tables;
 #[cfg(test)]
 mod tests;
 
-use super::position::{CELLS, COLUMN_CAPACITY, COLUMNS, DECK, Position, SUITS};
+use super::position::{COLUMN_CAPACITY, DECK, MAX_CELLS, MAX_COLUMNS, Position, SUITS};
 use crate::game::FreeCellRules;
 use crate::solver::face::{Face, NONE, RANKS};
 use crate::solver::packed::{Packed, Writer};
@@ -29,12 +29,11 @@ use tables::{
 pub(super) type Word = [u64; 3];
 pub(super) type Code = Packed<Word>;
 #[cfg(test)]
-pub(super) type ClassicLayout = Layout<CELLS, ALTERNATING_PARENT_BITS>;
+pub(super) type ClassicLayout = Layout<8, 4, ALTERNATING_PARENT_BITS>;
 
 const FOUNDATION_BITS: u32 = 4;
 const FOUNDATIONS_BITS: u32 = SUITS as u32 * FOUNDATION_BITS;
 const COLUMN_BITS: u32 = 6;
-const COLUMNS_BITS: u32 = COLUMNS as u32 * COLUMN_BITS;
 const CELL_BITS: u32 = 6;
 const ALTERNATING_PARENT_BITS: u32 = 44;
 const SAME_SUIT_PARENT_BITS: u32 = 0;
@@ -47,26 +46,36 @@ const FULL_DECK_MASK: u64 = (1_u64 << DECK) - 1;
 const EMPTY_CELL: u64 = DECK as u64;
 const EMPTY_COLUMN: u64 = 0;
 
-/// The root that packed FreeCell positions refer to, parameterized by active cell and parent bits.
-pub(super) struct Layout<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> {
+/// The root that packed FreeCell positions refer to, parameterized by active columns, active
+/// cells and parent bits.
+pub(super) struct Layout<
+    const ACTIVE_COLUMNS: usize,
+    const ACTIVE_CELLS: usize,
+    const PARENT_BITS: u32,
+> {
     root: Position,
-    root_head: [u64; COLUMNS],
-    prefix_mask: [[u64; MAX_PREFIX + 1]; COLUMNS],
+    root_head: [u64; MAX_COLUMNS],
+    prefix_mask: [[u64; MAX_PREFIX + 1]; MAX_COLUMNS],
 }
 
-impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PARENT_BITS> {
+impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: u32>
+    Layout<ACTIVE_COLUMNS, ACTIVE_CELLS, PARENT_BITS>
+{
+    pub(super) const COLUMNS_BITS: u32 = ACTIVE_COLUMNS as u32 * COLUMN_BITS;
     pub(super) const CELLS_BITS: u32 = ACTIVE_CELLS as u32 * CELL_BITS;
     pub(super) const PAYLOAD_BITS: u32 =
-        FOUNDATIONS_BITS + COLUMNS_BITS + Self::CELLS_BITS + PARENT_BITS;
+        FOUNDATIONS_BITS + Self::COLUMNS_BITS + Self::CELLS_BITS + PARENT_BITS;
 
     /// The layout for the search from `root`, or `None` when `root` does not match this layout's
-    /// cell count or parent mode, or does not round-trip unchanged.
+    /// column count, cell count or parent mode, or does not round-trip unchanged.
     pub(super) fn of(root: &Position) -> Option<Self> {
         let rules_fit = match root.rules {
             FreeCellRules::Classic => PARENT_BITS == ALTERNATING_PARENT_BITS,
-            FreeCellRules::BakersGame => PARENT_BITS == SAME_SUIT_PARENT_BITS,
+            FreeCellRules::BakersGame | FreeCellRules::EightOff | FreeCellRules::SeahavenTowers => {
+                PARENT_BITS == SAME_SUIT_PARENT_BITS
+            }
         };
-        if !rules_fit || root.cell_count != ACTIVE_CELLS {
+        if !rules_fit || root.column_count != ACTIVE_COLUMNS || root.cell_count != ACTIVE_CELLS {
             return None;
         }
         let root_head = std::array::from_fn(|column| col_head_u64(&root.cols[column]));
@@ -83,6 +92,7 @@ impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PAR
         if position.cells[ACTIVE_CELLS..]
             .iter()
             .any(|&card| card != NONE)
+            || position.len[ACTIVE_COLUMNS..].iter().any(|&len| len != 0)
         {
             return None;
         }
@@ -95,7 +105,7 @@ impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PAR
         }
         let mut col_bits = 0_u64;
         let mut parents = 0_u64;
-        for column in 0..COLUMNS {
+        for column in 0..ACTIVE_COLUMNS {
             let len = position.len[column];
             if len == 0 {
                 continue;
@@ -112,7 +122,7 @@ impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PAR
         }
         let mut writer = Writer::<Word>::default();
         writer.put(FOUNDATIONS_BITS, found_bits);
-        writer.put(COLUMNS_BITS, col_bits);
+        writer.put(Self::COLUMNS_BITS, col_bits);
         writer.put(Self::CELLS_BITS, cell_bits);
         if PARENT_BITS > 0 {
             writer.put(PARENT_BITS, parents);
@@ -180,13 +190,14 @@ impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PAR
             let mask = ((1_u64 << height) - 1) << (suit as u32 * u32::from(RANKS));
             unplaced &= !mask;
         }
-        let col_bits = reader.take(COLUMNS_BITS);
-        for column in 0..COLUMNS {
+        let col_bits = reader.take(Self::COLUMNS_BITS);
+        position.len[ACTIVE_COLUMNS..].fill(0);
+        for column in 0..ACTIVE_COLUMNS {
             let state = (col_bits >> (column as u32 * COLUMN_BITS)) & COLUMN_MASK;
             self.read_column(column, state, &mut position, &mut unplaced)?;
         }
         let cell_bits = reader.take(Self::CELLS_BITS);
-        position.cells = [NONE; CELLS];
+        position.cells = [NONE; MAX_CELLS];
         for index in 0..ACTIVE_CELLS {
             let value = (cell_bits >> (index as u32 * CELL_BITS)) & CELL_MASK;
             position.cells[index] = take_cell(value, &mut unplaced)?;
@@ -196,7 +207,7 @@ impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Layout<ACTIVE_CELLS, PAR
         } else {
             0
         };
-        for column in 0..COLUMNS {
+        for column in 0..ACTIVE_COLUMNS {
             if unplaced == 0 {
                 break;
             }
@@ -287,8 +298,8 @@ fn take_cell(value: u64, unplaced: &mut u64) -> Option<Face> {
     Some(value as Face)
 }
 
-impl<const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Store<Position>
-    for Layout<ACTIVE_CELLS, PARENT_BITS>
+impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Store<Position>
+    for Layout<ACTIVE_COLUMNS, ACTIVE_CELLS, PARENT_BITS>
 {
     type Kept = Code;
 

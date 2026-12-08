@@ -5,69 +5,70 @@
 mod finish;
 mod moves;
 mod rules;
+mod setup;
 #[cfg(test)]
 mod tests;
 
 pub(crate) use rules::freecell_run_capacity;
+pub(crate) use setup::EmptyColumn;
 
 use crate::card::Card;
 use crate::deck;
-use crate::game::{FreeCellCells, FreeCellRules, Game, GameOptions, StockStatus};
+use crate::game::{FreeCellRules, Game, GameOptions, StockStatus};
 use crate::games::progress::{self, HintProfile};
 use crate::games::{index_ref, snapshot};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot};
 
-const COLUMNS: usize = 8;
-const MAX_CELLS: usize = 4;
+const MAX_COLUMNS: usize = 10;
+const MAX_CELLS: usize = 8;
 const FOUNDATIONS: usize = 4;
 const DECK_SIZE: usize = 52;
-const DEEP_COLUMNS: usize = 4;
-const DEEP_COLUMN_SIZE: usize = 7;
-const SHALLOW_COLUMN_SIZE: usize = 6;
 
-/// A FreeCell-family game (Classic FreeCell or Baker's Game). The top card of every pile is the
-/// last element of its vector. Each active cell holds at most one card; the rules keep it that way.
+/// A FreeCell-family game (`Classic`, `BakersGame`, `EightOff` or `SeahavenTowers`). The top card
+/// of every pile is the last element of its vector. Each active cell holds at most one card; the
+/// rules keep it that way.
 #[derive(Debug, Clone)]
 pub(crate) struct FreeCell {
     rules: FreeCellRules,
     cell_count: usize,
+    column_count: usize,
     cells: [Vec<Card>; MAX_CELLS],
     foundations: [Vec<Card>; FOUNDATIONS],
-    columns: [Vec<Card>; COLUMNS],
+    columns: [Vec<Card>; MAX_COLUMNS],
 }
 
 impl FreeCell {
-    fn empty(rules: FreeCellRules, cells: FreeCellCells) -> Self {
+    fn empty(rules: FreeCellRules, cell_count: usize) -> Self {
         Self {
             rules,
-            cell_count: cells.count(),
+            cell_count,
+            column_count: rules.column_count(),
             cells: Default::default(),
             foundations: Default::default(),
             columns: Default::default(),
         }
     }
 
-    /// Deals a shuffled deck from `seed` with default options (4 free cells).
+    /// Deals a shuffled deck from `seed` with default options.
     #[cfg(test)]
     pub(crate) fn deal(rules: FreeCellRules, seed: u64) -> Self {
         Self::deal_with(rules, seed, GameOptions::DEFAULT)
     }
 
-    /// Deals a shuffled deck from `seed` under `options`: the first four columns hold seven cards,
-    /// the other four six, all face up.
+    /// Deals a shuffled deck from `seed` under `options`, all cards face up.
     pub(crate) fn deal_with(rules: FreeCellRules, seed: u64, options: GameOptions) -> Self {
         let mut cards = deck::standard();
         deck::shuffle_with_seed(&mut cards, seed);
-        let mut game = Self::empty(rules, options.freecell_cells);
+        let mut game = Self::empty(rules, rules.cell_count(options));
         let mut rest = cards.into_iter();
-        for (index, column) in game.columns.iter_mut().enumerate() {
-            let size = if index < DEEP_COLUMNS {
-                DEEP_COLUMN_SIZE
-            } else {
-                SHALLOW_COLUMN_SIZE
-            };
-            column.extend(rest.by_ref().take(size));
+        for (index, column) in game.columns[..game.column_count].iter_mut().enumerate() {
+            column.extend(rest.by_ref().take(rules.column_size(index)));
+        }
+        for &cell in rules.filled_cells() {
+            if let Some(card) = rest.next() {
+                game.cells[cell].push(card);
+            }
         }
         game
     }
@@ -119,6 +120,7 @@ impl Game for FreeCell {
         let columns = self
             .columns
             .iter()
+            .take(self.column_count)
             .enumerate()
             .map(|(i, cards)| snapshot(PileRef::Tableau(index_ref(i)), &[], cards));
         foundations.chain(cells).chain(columns).collect()
