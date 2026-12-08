@@ -61,14 +61,16 @@ impl App {
     /// The personal bests of the running game. Without a game, or when the history cannot be read,
     /// there are none; the read failure is logged here.
     fn personal_best(&self) -> PersonalBest {
-        let (Some(id), Some(session)) = (self.board.game_id(), self.board.session()) else {
+        let (Some(id), Some(session)) = (self.screens.board.game_id(), self.screens.board.session())
+        else {
             return PersonalBest::default();
         };
         let game = WonGame {
             id,
             variant: session.variant(),
-            undo_allowed: self.board.undo_allowed(),
-            elapsed_ms: u64::try_from(self.board.elapsed(self.now).as_millis()).unwrap_or(u64::MAX),
+            undo_allowed: self.screens.board.undo_allowed(),
+            elapsed_ms: u64::try_from(self.screens.board.elapsed(self.now).as_millis())
+                .unwrap_or(u64::MAX),
             moves: u32::try_from(session.moves_made()).unwrap_or(u32::MAX),
         };
         match self.storage.history() {

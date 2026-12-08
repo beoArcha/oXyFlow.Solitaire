@@ -286,7 +286,7 @@ impl App {
     /// Puts the waiting hint, if any, into the `Now:` event slot of the board.
     pub(super) fn show_full_screen_hint(&mut self) {
         if let Some(key) = self.full_screen.hint.take() {
-            self.board.announce_full_screen_hint(key);
+            self.screens.board.announce_full_screen_hint(key);
         }
     }
 }

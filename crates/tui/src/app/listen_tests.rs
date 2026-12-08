@@ -94,12 +94,12 @@ fn music_on() -> Settings {
 fn focus(h: &mut Harness, field: Field) {
     let place = Tab::Sound.fields().iter().position(|row| *row == field);
     for _ in 0..Tab::Sound.fields().len() {
-        if Some(h.app.settings_screen.focus_place().1) == place {
+        if Some(h.app.screens.settings.focus_place().1) == place {
             break;
         }
         h.press(KeyCode::Down);
     }
-    assert_eq!(Some(h.app.settings_screen.focus_place().1), place);
+    assert_eq!(Some(h.app.screens.settings.focus_place().1), place);
 }
 
 fn press_listen(h: &mut Harness) {

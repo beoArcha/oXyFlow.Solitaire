@@ -67,7 +67,7 @@ impl App {
     /// The key `w`: asks the question about the deal and the one about the position, unless this
     /// very position was asked about already, in which case the status line repeats the answer.
     pub(super) fn ask_winnable(&mut self) {
-        let Some(session) = self.board.session() else {
+        let Some(session) = self.screens.board.session() else {
             return;
         };
         if self
@@ -79,7 +79,7 @@ impl App {
             return;
         }
         let spot = Spot::of(session);
-        if self.board.deal() == DealCheck::Unchecked {
+        if self.screens.board.deal() == DealCheck::Unchecked {
             self.start_check(spot.variant, spot.seed);
         }
         let stage = self.ask_position(&spot);
@@ -87,10 +87,11 @@ impl App {
         self.show_here();
         match self.settled_answer() {
             Some((question, proof)) => {
-                self.board
+                self.screens
+                    .board
                     .announce_answer(question, proof, self.now, &self.glyphs);
             }
-            None => self.board.announce_asked(self.now, &self.glyphs),
+            None => self.screens.board.announce_asked(self.now, &self.glyphs),
         }
     }
 
@@ -98,7 +99,7 @@ impl App {
         if spot.played.is_empty() {
             return Stage::AtDeal;
         }
-        if self.board.deal() == DealCheck::Known(Proof::Unwinnable) {
+        if self.screens.board.deal() == DealCheck::Known(Proof::Unwinnable) {
             return Stage::Known(Proof::Unwinnable);
         }
         let id = self.next_query_id();
@@ -114,7 +115,7 @@ impl App {
     /// The answer the question asked about already has: that of the position, or that of the deal
     /// while nothing has been played.
     fn settled_answer(&self) -> Option<(Question, Proof)> {
-        match (self.winnable.as_ref()?.stage, self.board.deal()) {
+        match (self.winnable.as_ref()?.stage, self.screens.board.deal()) {
             (Stage::Known(proof), _) => Some((Question::Here, proof)),
             (Stage::AtDeal, DealCheck::Known(proof)) => Some((Question::Deal, proof)),
             _ => None,
@@ -123,7 +124,7 @@ impl App {
 
     fn repeat_winnable(&mut self) {
         if let Some((question, proof)) = self.settled_answer() {
-            self.board.repeat_answer(question, proof);
+            self.screens.board.repeat_answer(question, proof);
         }
     }
 
@@ -132,14 +133,14 @@ impl App {
         match self.winnable.as_ref().map(|asked| asked.stage) {
             None => DealCheck::Unchecked,
             Some(Stage::Checking(_)) => DealCheck::Checking,
-            Some(Stage::AtDeal) => self.board.deal(),
+            Some(Stage::AtDeal) => self.screens.board.deal(),
             Some(Stage::Known(proof)) => DealCheck::Known(proof),
         }
     }
 
     fn show_here(&mut self) {
         let here = self.here_check();
-        self.board.set_here(here);
+        self.screens.board.set_here(here);
     }
 
     /// Called after every input, once all its moves are made: an answer about a position the game
@@ -154,6 +155,7 @@ impl App {
             return;
         };
         let here = self
+            .screens
             .board
             .session()
             .is_some_and(|session| asked.spot.is_where(session));
@@ -171,7 +173,7 @@ impl App {
         {
             self.solver.cancel(Lane::Position);
         }
-        self.board.set_here(DealCheck::Unchecked);
+        self.screens.board.set_here(DealCheck::Unchecked);
     }
 
     fn set_stage(&mut self, stage: Stage) {
@@ -187,18 +189,19 @@ impl App {
             self.deal_follows_position();
         }
         self.show_here();
-        self.board
+        self.screens
+            .board
             .announce_answer(Question::Here, proof, self.now, &self.glyphs);
     }
 
     fn deal_follows_position(&mut self) {
-        if self.board.deal() == DealCheck::Known(Proof::Winnable) {
+        if self.screens.board.deal() == DealCheck::Known(Proof::Winnable) {
             return;
         }
         if self.check.take().is_some() {
             self.solver.cancel(Lane::Deals);
         }
-        self.board.set_deal(DealCheck::Known(Proof::Winnable));
+        self.screens.board.set_deal(DealCheck::Known(Proof::Winnable));
         self.record_proof(Proof::Winnable);
     }
 
@@ -217,10 +220,12 @@ impl App {
             self.set_stage(Stage::Known(Proof::Unwinnable));
         }
         self.show_here();
-        self.board
+        self.screens
+            .board
             .announce_answer(Question::Deal, proof, self.now, &self.glyphs);
         if refutes {
-            self.board
+            self.screens
+                .board
                 .announce_answer(Question::Here, proof, self.now, &self.glyphs);
         }
     }

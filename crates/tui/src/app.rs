@@ -13,6 +13,7 @@ use ratatui::crossterm::event::KeyEventKind;
 use self::deals::Check;
 use self::display::FullScreenState;
 use self::priority::PriorityState;
+use self::screen::{Active, ActiveMut, Screens};
 use self::search::Search;
 use self::winnable::Asked;
 use crate::audio::{Audio, SoundSample, StyleInfo};
@@ -24,11 +25,7 @@ use crate::events::{AppEvent, Dispatcher, LogObserver, Notice, NoticeQueue, Obse
 use crate::glyphs::Glyphs;
 use crate::i18n;
 use crate::screens::board::BoardScreen;
-use crate::screens::game_select::GameSelect;
-use crate::screens::main_menu::MainMenu;
-use crate::screens::settings::SettingsScreen;
 use crate::screens::settings::options::Field;
-use crate::screens::stats::StatsScreen;
 use crate::settings::{DEFAULT_SOUND_STYLE, Settings};
 use crate::solver::Solver;
 use crate::storage::{AssistCounters, GameId, SavedGame, Storage, StorageError};
@@ -104,13 +101,9 @@ pub struct App {
     /// its own, so the screen, the modal and the board below it stay untouched (P8-52).
     quit_asked: Option<usize>,
     dock: overlay::dock::DockState,
-    menu: MainMenu,
     zone: Zone,
-    select: GameSelect,
-    settings_screen: SettingsScreen,
     sample: Option<(Field, SoundSample)>,
-    stats: StatsScreen,
-    board: BoardScreen,
+    screens: Screens,
     modal_footer: FooterMap,
     area: Option<(u16, u16)>,
     pointer: Option<(u16, u16)>,
@@ -184,13 +177,9 @@ impl App {
             modal: None,
             quit_asked: None,
             dock: overlay::dock::DockState::default(),
-            menu: MainMenu::start(start_seed, version),
             zone,
-            select: GameSelect::new(),
-            settings_screen: SettingsScreen::new(),
             sample: None,
-            stats: StatsScreen::new(zone),
-            board: BoardScreen::new(),
+            screens: Screens::new(start_seed, version, zone),
             area: None,
             pointer: None,
             modal_footer: FooterMap::default(),
@@ -361,12 +350,20 @@ impl App {
 
     /// The board screen, with the running session and the clock.
     pub fn board(&self) -> &BoardScreen {
-        &self.board
+        &self.screens.board
     }
 
     #[cfg(test)]
     pub(crate) fn board_mut(&mut self) -> &mut BoardScreen {
-        &mut self.board
+        &mut self.screens.board
+    }
+
+    fn active(&self) -> Active<'_> {
+        self.screens.active(self.screen)
+    }
+
+    fn active_mut(&mut self) -> ActiveMut<'_> {
+        self.screens.active_mut(self.screen)
     }
 
     #[cfg(test)]
@@ -426,6 +423,7 @@ mod priority;
 mod quick;
 mod quit;
 mod records;
+mod screen;
 mod search;
 #[cfg(feature = "dev")]
 pub mod snapshot;

@@ -42,7 +42,7 @@ impl App {
             Effect::SameSeed => self.same_seed(),
             Effect::Restart => {
                 if self.restart_game()
-                    && let Some(variant) = self.board.session().map(Session::variant)
+                    && let Some(variant) = self.screens.board.session().map(Session::variant)
                 {
                     self.game_restarted = true;
                     self.emit(AppEvent::GameRestarted { variant });
@@ -98,18 +98,18 @@ impl App {
             self.refresh_stats();
         }
         if screen == Screen::Board && self.modal.is_none() {
-            self.board.resume_clock(self.now);
+            self.screens.board.resume_clock(self.now);
         } else {
-            self.board.pause_clock(self.now);
+            self.screens.board.pause_clock(self.now);
         }
     }
 
     fn refresh_stats(&mut self) {
         match self.storage.history() {
-            Ok(records) => self.stats.show(records),
+            Ok(records) => self.screens.stats.show(records),
             Err(error) => {
                 tracing::warn!(%error, "the game history could not be read");
-                self.stats.show_failure();
+                self.screens.stats.show_failure();
             }
         }
     }
@@ -138,7 +138,7 @@ impl App {
             Ok(games) if !games.is_empty() => (self.seeds)(),
             Ok(_) | Err(_) => 0,
         };
-        self.menu.set_history(history, self.zone, fresh_seed);
+        self.screens.menu.set_history(history, self.zone, fresh_seed);
     }
 
     /// Copies a seed to the clipboard and announces the result on the statistics screen. A failure
@@ -151,8 +151,8 @@ impl App {
                 false
             }
         };
-        self.stats.announce_copy(seed, copied);
-        self.board.announce_copy(seed, copied);
+        self.screens.stats.announce_copy(seed, copied);
+        self.screens.board.announce_copy(seed, copied);
     }
 
     pub(super) fn open_modal(&mut self, modal: Modal) {
@@ -161,7 +161,8 @@ impl App {
         if let Modal::Help(help) = &mut modal {
             let waste_key = self.settings.effective_waste_key();
             if help.tab == HelpTab::Keys {
-                let context = overlay::rules_context(&self.board, self.settings.game_options);
+                let context =
+                    overlay::rules_context(&self.screens.board, self.settings.game_options);
                 help.rules =
                     HowToPlay::with_options(context.rules, context.options).reached_from_help();
             }
@@ -170,10 +171,11 @@ impl App {
         }
         let modal = self.with_win_celebration(modal);
         self.dock = DockState::default();
-        self.board
+        self.screens
+            .board
             .set_covered(matches!(modal, Modal::Text(TextDialog::Pause { .. })));
 
-        self.menu.window_opened();
+        self.screens.menu.window_opened();
         self.modal = Some(modal);
         self.sync_clock();
     }
@@ -197,16 +199,16 @@ impl App {
 
     /// Deals the game that was just played again from its seed, through the new-game path.
     fn same_seed(&mut self) {
-        let Some(session) = self.board.session() else {
+        let Some(session) = self.screens.board.session() else {
             return;
         };
         let (variant, seed, options) = (session.variant(), session.seed(), session.options());
-        let undo_allowed = self.board.undo_allowed();
+        let undo_allowed = self.screens.board.undo_allowed();
         self.start_game(variant, Some(seed), options, undo_allowed);
     }
 
     fn open_how_to_play(&mut self) {
-        let context = overlay::rules_context(&self.board, self.settings.game_options);
+        let context = overlay::rules_context(&self.screens.board, self.settings.game_options);
         let rules = HowToPlay::with_options(context.rules, context.options);
         self.open_modal(Modal::Help(HelpWindow::for_rules(rules)));
     }
@@ -217,9 +219,9 @@ impl App {
         }
         self.modal = None;
         self.dock = DockState::default();
-        self.board.set_covered(false);
+        self.screens.board.set_covered(false);
         if self.screen == Screen::Board {
-            self.board.resume_clock(self.now);
+            self.screens.board.resume_clock(self.now);
         }
     }
 
@@ -276,7 +278,7 @@ impl App {
             elapsed: Duration::ZERO,
             undo_allowed,
         };
-        self.board.begin(
+        self.screens.board.begin(
             Session::with_options(variant, seed, options),
             start,
             self.now,
@@ -287,7 +289,7 @@ impl App {
             Origin::Fresh => {}
             Origin::Chosen if !solver_covers(variant, options) => {}
             Origin::Searched(proof) => {
-                self.board.set_deal(DealCheck::Known(proof));
+                self.screens.board.set_deal(DealCheck::Known(proof));
                 if proof == Proof::Winnable {
                     self.record_proof(proof);
                 }
@@ -298,7 +300,12 @@ impl App {
     }
 
     fn abandoned_game(&self) -> Option<(Variant, bool)> {
-        if let Some(session) = self.board.session().filter(|_| !self.board.is_won()) {
+        if let Some(session) = self
+            .screens
+            .board
+            .session()
+            .filter(|_| !self.screens.board.is_won())
+        {
             return Some((session.variant(), session.moves_made() > 0));
         }
         self.saved
@@ -324,12 +331,12 @@ impl App {
                 let (variant, seed) = (session.variant(), session.seed());
                 let solvable = solver_covers(variant, session.options());
                 self.drop_winnable();
-                self.board.begin(session, start, self.now);
+                self.screens.board.begin(session, start, self.now);
                 let counters = self.stored_counters(id);
                 self.game_restarted = counters.restarts > 0;
-                self.board.set_assist(counters.assist);
+                self.screens.board.set_assist(counters.assist);
                 if !undo_allowed {
-                    self.board.set_restarts(counters.restarts);
+                    self.screens.board.set_restarts(counters.restarts);
                 }
                 self.enter_board();
                 self.solver.cancel(Lane::Deals);

@@ -4,6 +4,7 @@ use oxysol_core::{PileRef, Variant};
 use ratatui::layout::Rect;
 use serde::Serialize;
 
+use super::screen::Active;
 use super::{App, Modal, Screen};
 use crate::action::Action;
 use crate::i18n::t;
@@ -98,18 +99,6 @@ pub enum ScreenKind {
     Board,
     Settings,
     Stats,
-}
-
-impl From<Screen> for ScreenKind {
-    fn from(screen: Screen) -> Self {
-        match screen {
-            Screen::MainMenu => Self::MainMenu,
-            Screen::GameSelect => Self::GameSelect,
-            Screen::Board => Self::Board,
-            Screen::Settings => Self::Settings,
-            Screen::Stats => Self::Stats,
-        }
-    }
 }
 
 /// Which modal dialog is open.
@@ -254,14 +243,14 @@ impl App {
         let above = question.as_ref().or(self.modal.as_ref());
         let overlay_rect = above
             .and_then(|m| {
-                overlay::rect_for(
-                    area,
-                    m,
-                    &self.board,
-                    self.now,
-                    self.settings.help_dock,
-                    self.settings.interface_size,
-                )
+            overlay::rect_for(
+                area,
+                m,
+                &self.screens.board,
+                self.now,
+                self.settings.help_dock,
+                self.settings.interface_size,
+            )
             })
             .map(RectSnapshot::from);
         let data = self.screen_snapshot();
@@ -291,7 +280,7 @@ impl App {
             | None => None,
         });
         UiSnapshot {
-            screen: ScreenKind::from(self.screen),
+            screen: self.active().snapshot_kind(),
             mode: data.mode,
             active_overlay: above.map(OverlayKind::of),
             overlay_rect,
@@ -321,24 +310,25 @@ impl App {
 
     fn game_stats_snapshot(&self) -> Option<GameStats> {
         let session = (self.screen == Screen::Board)
-            .then(|| self.board.session())
+            .then(|| self.screens.board.session())
             .flatten()?;
         let elapsed_ms =
-            u64::try_from(self.board.elapsed(self.now).as_millis()).unwrap_or(u64::MAX);
+            u64::try_from(self.screens.board.elapsed(self.now).as_millis()).unwrap_or(u64::MAX);
         Some(GameStats {
             variant: session.variant(),
             seed: session.seed(),
             moves: session.moves_made(),
             elapsed_ms,
-            undo_allowed: self.board.undo_allowed(),
-            restarts: self.board.restarts(),
-            won: self.board.is_won(),
+            undo_allowed: self.screens.board.undo_allowed(),
+            restarts: self.screens.board.restarts(),
+            won: self.screens.board.is_won(),
         })
     }
 
     fn legal_actions_snapshot(&self) -> Option<Vec<LegalAction>> {
         (self.screen == Screen::Board).then(|| {
-            self.board
+            self.screens
+                .board
                 .move_entries()
                 .into_iter()
                 .map(|e| LegalAction {
@@ -353,10 +343,10 @@ impl App {
     }
 
     fn screen_snapshot(&self) -> ScreenData {
-        match self.screen {
-            Screen::MainMenu => self.main_menu_snapshot(),
-            Screen::GameSelect => {
-                let mode = if self.select.searching() {
+        match self.active() {
+            Active::MainMenu(menu) => self.main_menu_snapshot(menu),
+            Active::GameSelect(select) => {
+                let mode = if select.searching() {
                     "searching"
                 } else {
                     "play"
@@ -364,18 +354,17 @@ impl App {
                 game_select_data(
                     "game_select",
                     mode,
-                    self.select
-                        .dev_state(&self.settings.favourites, &self.settings.folded_families),
+                    select.dev_state(&self.settings.favourites, &self.settings.folded_families),
                 )
             }
-            Screen::Board => self.board_snapshot(),
-            Screen::Settings => self.settings_snapshot(),
-            Screen::Stats => self.stats_snapshot(),
+            Active::Board(board) => self.board_snapshot(board),
+            Active::Settings(settings) => self.settings_snapshot(settings),
+            Active::Stats(stats) => Self::stats_snapshot(stats),
         }
     }
 
-    fn main_menu_snapshot(&self) -> ScreenData {
-        let m = self.menu.dev_state(
+    fn main_menu_snapshot(&self, menu: &crate::screens::main_menu::MainMenu) -> ScreenData {
+        let m = menu.dev_state(
             self.saved.is_some(),
             &self.settings.favourites,
             &self.settings.folded_families,
@@ -398,15 +387,15 @@ impl App {
         }
     }
 
-    fn board_snapshot(&self) -> ScreenData {
-        let b = self.board.dev_state();
+    fn board_snapshot(&self, board: &crate::screens::board::BoardScreen) -> ScreenData {
+        let b = board.dev_state();
         let mode = if b.covered {
             "paused"
-        } else if self.board.is_won() {
+        } else if board.is_won() {
             "won"
         } else if b.finishing {
             "finishing"
-        } else if self.board.carrying() {
+        } else if board.carrying() {
             "carrying"
         } else {
             "browsing"
@@ -418,16 +407,19 @@ impl App {
         };
         ScreenData {
             mode: Some(mode.to_owned()),
-            focus: self.board_focus(b.panel_focus),
+            focus: Self::board_focus(board, b.panel_focus),
             tooltip_visible: false,
             status_line,
             last_error,
         }
     }
 
-    fn board_focus(&self, panel_focus: Option<usize>) -> Option<FocusSnapshot> {
+    fn board_focus(
+        board: &crate::screens::board::BoardScreen,
+        panel_focus: Option<usize>,
+    ) -> Option<FocusSnapshot> {
         if let Some(index) = panel_focus {
-            let entries = self.board.move_entries();
+            let entries = board.move_entries();
             let entry = entries.get(index);
             return Some(FocusSnapshot {
                 area: "board_moves_panel".to_owned(),
@@ -438,8 +430,8 @@ impl App {
                 label: entry.map(|e| e.label.clone()),
             });
         }
-        let variant = self.board.session()?.variant();
-        let f = self.board.marks().focus?;
+        let variant = board.session()?.variant();
+        let f = board.marks().focus?;
         Some(FocusSnapshot {
             area: "board".to_owned(),
             target: pile_name_id(f.pile),
@@ -448,8 +440,11 @@ impl App {
         })
     }
 
-    fn settings_snapshot(&self) -> ScreenData {
-        let (tab, index, field, previewing) = self.settings_screen.dev_state();
+    fn settings_snapshot(
+        &self,
+        settings: &crate::screens::settings::SettingsScreen,
+    ) -> ScreenData {
+        let (tab, index, field, previewing) = settings.dev_state();
         let mode = match tab {
             Tab::Popular => "popular",
             Tab::Cards => "cards",
@@ -471,8 +466,8 @@ impl App {
         }
     }
 
-    fn stats_snapshot(&self) -> ScreenData {
-        let s = self.stats.dev_state();
+    fn stats_snapshot(stats: &crate::screens::stats::StatsScreen) -> ScreenData {
+        let s = stats.dev_state();
         ScreenData {
             mode: Some("history".to_owned()),
             focus: Some(FocusSnapshot {

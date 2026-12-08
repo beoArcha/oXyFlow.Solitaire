@@ -8,6 +8,6 @@ impl App {
         if self.screen != Screen::Board || self.modal.is_some() || self.quit_asked.is_some() {
             return Effect::None;
         }
-        self.board.advance(self.now, self.settings.auto_finish)
+        self.screens.board.advance(self.now, self.settings.auto_finish)
     }
 }

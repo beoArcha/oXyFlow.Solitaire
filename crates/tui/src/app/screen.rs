@@ -1,0 +1,235 @@
+//! Screen ownership and unified dispatch: `Screens` owns each screen once and maps the active
+//! [`Screen`] tag to a borrowed view ([`Active`] / [`ActiveMut`]) in one place.
+
+use oxysol_core::Variant;
+use ratatui::Frame;
+use ratatui::crossterm::event::{KeyEvent, MouseEvent};
+use ratatui::layout::Rect;
+
+#[cfg(feature = "dev")]
+use super::snapshot::ScreenKind;
+use super::{Screen, Zone};
+use crate::action::Action;
+use crate::audio::SoundCue;
+use crate::screens::board::BoardScreen;
+use crate::screens::game_select::GameSelect;
+use crate::screens::main_menu::MainMenu;
+use crate::screens::settings::SettingsScreen;
+use crate::screens::stats::StatsScreen;
+use crate::screens::{Effect, ViewCtx};
+use crate::settings::GameGroup;
+
+/// How a screen's internal view changes affect menu cues.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum SubviewCues {
+    None,
+    Tabs,
+    Hierarchy,
+}
+
+/// The menu-cue rules belonging to a screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct ScreenCues {
+    pub entry: SoundCue,
+    pub subview: SubviewCues,
+}
+
+/// Every screen instance owned once by [`super::App`], preserving state across navigation.
+pub(super) struct Screens {
+    pub menu: MainMenu,
+    pub select: GameSelect,
+    pub board: BoardScreen,
+    pub settings: SettingsScreen,
+    pub stats: StatsScreen,
+}
+
+impl Screens {
+    pub(super) fn new(start_seed: Option<u64>, version: &'static str, zone: Zone) -> Self {
+        Self {
+            menu: MainMenu::start(start_seed, version),
+            select: GameSelect::new(),
+            board: BoardScreen::new(),
+            settings: SettingsScreen::new(),
+            stats: StatsScreen::new(zone),
+        }
+    }
+
+    pub(super) fn active(&self, screen: Screen) -> Active<'_> {
+        match screen {
+            Screen::MainMenu => Active::MainMenu(&self.menu),
+            Screen::GameSelect => Active::GameSelect(&self.select),
+            Screen::Board => Active::Board(&self.board),
+            Screen::Settings => Active::Settings(&self.settings),
+            Screen::Stats => Active::Stats(&self.stats),
+        }
+    }
+
+    pub(super) fn active_mut(&mut self, screen: Screen) -> ActiveMut<'_> {
+        match screen {
+            Screen::MainMenu => ActiveMut::MainMenu(&mut self.menu),
+            Screen::GameSelect => ActiveMut::GameSelect(&mut self.select),
+            Screen::Board => ActiveMut::Board(&mut self.board),
+            Screen::Settings => ActiveMut::Settings(&mut self.settings),
+            Screen::Stats => ActiveMut::Stats(&mut self.stats),
+        }
+    }
+}
+
+/// Borrowed read-only view of the active screen.
+pub(super) enum Active<'a> {
+    MainMenu(&'a MainMenu),
+    GameSelect(&'a GameSelect),
+    Board(&'a BoardScreen),
+    Settings(&'a SettingsScreen),
+    Stats(&'a StatsScreen),
+}
+
+/// Borrowed mutable view of the active screen.
+pub(super) enum ActiveMut<'a> {
+    MainMenu(&'a mut MainMenu),
+    GameSelect(&'a mut GameSelect),
+    Board(&'a mut BoardScreen),
+    Settings(&'a mut SettingsScreen),
+    Stats(&'a mut StatsScreen),
+}
+
+impl Active<'_> {
+    pub(super) fn scope(&self) -> Screen {
+        match self {
+            Active::MainMenu(menu) => menu.scope(),
+            Active::GameSelect(_) => Screen::GameSelect,
+            Active::Board(_) => Screen::Board,
+            Active::Settings(_) => Screen::Settings,
+            Active::Stats(_) => Screen::Stats,
+        }
+    }
+
+    pub(super) fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
+        match self {
+            Active::MainMenu(menu) => menu.footer_action_at(cell),
+            Active::GameSelect(select) => select.footer_action_at(cell),
+            Active::Board(board) => board.footer_action_at(cell),
+            Active::Settings(settings) => settings.footer_action_at(cell),
+            Active::Stats(stats) => stats.footer_action_at(cell),
+        }
+    }
+
+    pub(super) fn captures_text(&self) -> bool {
+        match self {
+            Active::MainMenu(menu) => menu.captures_text(),
+            Active::GameSelect(select) => select.captures_text(),
+            Active::Settings(settings) => settings.captures_text(),
+            Active::Board(_) | Active::Stats(_) => false,
+        }
+    }
+
+    pub(super) fn field_open(&self) -> bool {
+        match self {
+            Active::MainMenu(menu) => menu.searching_games(),
+            Active::GameSelect(select) => select.searching(),
+            Active::Settings(settings) => settings.captures_text(),
+            Active::Board(_) | Active::Stats(_) => false,
+        }
+    }
+
+    pub(super) fn focus_place(
+        &self,
+        favourites: &[Variant],
+        folded: &[GameGroup],
+    ) -> (usize, usize) {
+        match self {
+            Active::MainMenu(menu) => menu.focus_place(favourites, folded),
+            Active::GameSelect(select) => (0, select.focus_row(favourites, folded)),
+            Active::Settings(settings) => settings.focus_place(),
+            Active::Stats(stats) => stats.focus_place(),
+            Active::Board(_) => (0, 0),
+        }
+    }
+
+    pub(super) fn cues(&self) -> ScreenCues {
+        match self {
+            Active::MainMenu(_) => ScreenCues {
+                entry: SoundCue::MenuBack,
+                subview: SubviewCues::Hierarchy,
+            },
+            Active::Board(_) => ScreenCues {
+                entry: SoundCue::MenuSelect,
+                subview: SubviewCues::None,
+            },
+            Active::GameSelect(_) | Active::Stats(_) => ScreenCues {
+                entry: SoundCue::MenuOpen,
+                subview: SubviewCues::None,
+            },
+            Active::Settings(_) => ScreenCues {
+                entry: SoundCue::MenuOpen,
+                subview: SubviewCues::Tabs,
+            },
+        }
+    }
+
+    #[cfg(feature = "dev")]
+    pub(super) fn snapshot_kind(&self) -> ScreenKind {
+        match self {
+            Active::MainMenu(_) => ScreenKind::MainMenu,
+            Active::GameSelect(_) => ScreenKind::GameSelect,
+            Active::Board(_) => ScreenKind::Board,
+            Active::Settings(_) => ScreenKind::Settings,
+            Active::Stats(_) => ScreenKind::Stats,
+        }
+    }
+}
+
+impl ActiveMut<'_> {
+    pub(super) fn handle(
+        &mut self,
+        key: &KeyEvent,
+        action: Option<Action>,
+        ctx: &ViewCtx<'_>,
+    ) -> Effect {
+        match self {
+            ActiveMut::MainMenu(menu) => menu.handle(key, action, ctx),
+            ActiveMut::GameSelect(select) => select.handle(key, action, ctx),
+            ActiveMut::Board(board) => board.handle(key, action, ctx),
+            ActiveMut::Settings(settings) => settings.handle(key, action, ctx),
+            ActiveMut::Stats(stats) => stats.handle(key, action),
+        }
+    }
+
+    pub(super) fn handle_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Effect {
+        match self {
+            ActiveMut::MainMenu(menu) => menu.handle_mouse(event, ctx),
+            ActiveMut::GameSelect(select) => select.handle_mouse(event, ctx),
+            ActiveMut::Board(board) => board.handle_mouse(event, ctx),
+            ActiveMut::Settings(settings) => settings.handle_mouse(event, ctx),
+            ActiveMut::Stats(stats) => stats.handle_mouse(event),
+        }
+    }
+
+    pub(super) fn draw(
+        &mut self,
+        frame: &mut Frame,
+        area: Rect,
+        other_pane_focused: bool,
+        ctx: &ViewCtx<'_>,
+    ) {
+        match self {
+            ActiveMut::MainMenu(menu) => {
+                menu.set_other_pane_focused(other_pane_focused);
+                menu.draw(frame, area, ctx);
+            }
+            ActiveMut::GameSelect(select) => select.draw(frame, area, ctx),
+            ActiveMut::Board(board) => board.draw(frame, area, ctx),
+            ActiveMut::Settings(settings) => settings.draw(frame, area, ctx),
+            ActiveMut::Stats(stats) => stats.draw(frame, area, ctx),
+        }
+    }
+
+    pub(super) fn take_refused(&mut self) -> bool {
+        match self {
+            ActiveMut::MainMenu(menu) => menu.take_refused(),
+            ActiveMut::Settings(settings) => settings.take_refused(),
+            ActiveMut::Stats(stats) => stats.take_refused(),
+            ActiveMut::GameSelect(_) | ActiveMut::Board(_) => false,
+        }
+    }
+}

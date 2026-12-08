@@ -211,7 +211,7 @@ impl App {
             .is_some_and(|asked| asked.owns(answer.id))
         {
             self.on_position_answer(answer.proof);
-        } else if let Some(game) = self.stats.record_answer(answer) {
+        } else if let Some(game) = self.screens.stats.record_answer(answer) {
             self.store_proof(game, answer.proof);
         }
     }
@@ -228,12 +228,12 @@ impl App {
                 (id, target.game)
             })
             .collect();
-        self.stats.begin_run(jobs);
+        self.screens.stats.begin_run(jobs);
     }
 
     /// Ends the checks of the statistics screen and drops the queries the solver has not started.
     pub(super) fn stop_stats_check(&mut self) {
-        if self.stats.end_run() {
+        if self.screens.stats.end_run() {
             self.solver.cancel(Lane::Deals);
         }
     }
@@ -258,7 +258,7 @@ impl App {
     pub(super) fn start_check(&mut self, variant: Variant, seed: u64) {
         let id = self.next_query_id();
         self.check = Some(Check { id, seed });
-        self.board.set_deal(DealCheck::Checking);
+        self.screens.board.set_deal(DealCheck::Checking);
         self.solver.submit(Query::deal(id, variant, seed));
     }
 
@@ -266,10 +266,10 @@ impl App {
         let Some(check) = self.check.take() else {
             return;
         };
-        if self.board.session().map(|session| session.seed()) != Some(check.seed) {
+        if self.screens.board.session().map(|session| session.seed()) != Some(check.seed) {
             return;
         }
-        self.board.set_deal(DealCheck::Known(proof));
+        self.screens.board.set_deal(DealCheck::Known(proof));
         self.record_proof(proof);
         self.on_deal_answer(proof);
     }
@@ -277,7 +277,7 @@ impl App {
     /// Writes what is known about the running deal to its history row. The mark is advisory, so a
     /// failure is logged and never alerted.
     pub(super) fn record_proof(&mut self, proof: Proof) {
-        let Some(id) = self.board.game_id() else {
+        let Some(id) = self.screens.board.game_id() else {
             return;
         };
         self.store_proof(id, proof);
