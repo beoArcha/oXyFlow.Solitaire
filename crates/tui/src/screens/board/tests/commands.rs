@@ -6,6 +6,8 @@ use crate::app::{Modal, Screen};
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
 use crate::screens::board::status::{self, error_key};
+use crate::widgets::overlay::TextDialog;
+use crate::widgets::overlay::WinDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SEED: u64 = 5;
@@ -181,7 +183,10 @@ fn restart_asks_first_and_deals_the_same_seed_again() {
     play_one(&mut h);
     h.advance(30);
     h.type_char('R');
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     assert!(
         h.text()
             .contains("Deal this game again from the beginning?")
@@ -208,10 +213,16 @@ fn pause_dialog_restart_opens_confirm_and_yes_restarts() {
     play_one(&mut h);
     h.advance(30);
     h.type_char('p');
-    assert!(matches!(h.app.modal(), Some(Modal::Pause { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Pause { .. }))
+    ));
     h.press(KeyCode::Tab);
     h.press(KeyCode::Enter);
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     assert!(
         h.text()
             .contains("Deal this game again from the beginning?")
@@ -236,7 +247,10 @@ fn pause_dialog_restart_no_and_esc_keep_game_unchanged() {
     h.type_char('p');
     h.press(KeyCode::Tab);
     h.press(KeyCode::Enter);
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
     assert_eq!(moves_made(&h), 1);
@@ -244,7 +258,10 @@ fn pause_dialog_restart_no_and_esc_keep_game_unchanged() {
     h.type_char('p');
     h.press(KeyCode::Tab);
     h.press(KeyCode::Enter);
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     h.press(KeyCode::Enter);
     assert!(h.app.modal().is_none());
     assert_eq!(moves_made(&h), 1);
@@ -263,7 +280,10 @@ fn restart_confirm_text_in_no_undo_game() {
     play_one(&mut h);
 
     h.type_char('R');
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     assert!(h.text().contains("counted."));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
@@ -271,13 +291,19 @@ fn restart_confirm_text_in_no_undo_game() {
     h.type_char('p');
     h.press(KeyCode::Tab);
     h.press(KeyCode::Enter);
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     assert!(h.text().contains("counted."));
     h.press(KeyCode::Esc);
 
     crate::i18n::set_locale(crate::i18n::Locale::PlPl);
     h.type_char('R');
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     assert!(h.text().contains("policzone."));
     h.press(KeyCode::Left);
     h.press(KeyCode::Enter);
@@ -289,7 +315,10 @@ fn restart_confirm_text_in_no_undo_game() {
 fn a_new_game_asks_first_and_takes_a_fresh_seed() {
     let mut h = start(KLONDIKE, SEED);
     h.type_char('n');
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     h.press(KeyCode::Enter);
     assert_eq!(session(&h).seed(), SEED);
     h.type_char('n');
@@ -329,7 +358,10 @@ fn the_last_move_wins_the_game() {
         None => drag(&mut h, first, first),
     }
     assert!(session(&h).game().is_won());
-    assert!(matches!(h.app.modal(), Some(Modal::Win { focus: 0, .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Win(WinDialog { focus: 0, .. }))
+    ));
     assert!(matches!(cues(&h).last(), Some(SoundCue::Celebration(_))));
     assert_eq!(
         cues(&h)

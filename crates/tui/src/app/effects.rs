@@ -16,7 +16,7 @@ use crate::screens::board::Start;
 use crate::settings::{CardSizeSetting, Settings};
 use crate::solver::{DealCheck, Lane, Proof, solver_covers};
 use crate::widgets::overlay::dock::DockState;
-use crate::widgets::overlay::{self, HelpTab, HelpWindow, HowToPlay, WinState};
+use crate::widgets::overlay::{self, HelpTab, HelpWindow, HowToPlay, TextDialog, WinState};
 
 impl App {
     pub(crate) fn apply(&mut self, effect: Effect) {
@@ -170,33 +170,29 @@ impl App {
         }
         let modal = self.with_win_celebration(modal);
         self.dock = DockState::default();
-        self.board.set_covered(matches!(modal, Modal::Pause { .. }));
+        self.board
+            .set_covered(matches!(modal, Modal::Text(TextDialog::Pause { .. })));
+
         self.menu.window_opened();
         self.modal = Some(modal);
         self.sync_clock();
     }
 
     fn with_win_celebration(&mut self, modal: Modal) -> Modal {
-        match modal {
-            Modal::Win { focus, best, .. } => {
-                self.play_board_cues();
-                let celebration = self.celebrations.pick(self.settings.celebrations);
-                self.audio.play(SoundCue::Celebration(celebration));
-                let win = WinState::open(
-                    celebration::spec(celebration).frames,
-                    self.now,
-                    &self.settings,
-                    self.audio.status(),
-                );
-                Modal::Win {
-                    focus,
-                    best,
-                    celebration,
-                    win,
-                }
-            }
-            other => other,
-        }
+        let Modal::Win(mut dialog) = modal else {
+            return modal;
+        };
+        self.play_board_cues();
+        let celebration = self.celebrations.pick(self.settings.celebrations);
+        self.audio.play(SoundCue::Celebration(celebration));
+        dialog.celebration = celebration;
+        dialog.win = WinState::open(
+            celebration::spec(celebration).frames,
+            self.now,
+            &self.settings,
+            self.audio.status(),
+        );
+        Modal::Win(dialog)
     }
 
     /// Deals the game that was just played again from its seed, through the new-game path.
@@ -216,7 +212,7 @@ impl App {
     }
 
     pub(super) fn close_modal(&mut self) {
-        if matches!(self.modal, Some(Modal::Win { .. })) {
+        if matches!(self.modal, Some(Modal::Win(_))) {
             self.audio.stop(AudioChannel::Win);
         }
         self.modal = None;

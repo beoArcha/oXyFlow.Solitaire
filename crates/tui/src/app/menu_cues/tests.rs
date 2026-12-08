@@ -46,7 +46,7 @@ fn the_first_cue_of_the_order_wins() {
     };
     let mut after = Place {
         screen: Screen::MainMenu,
-        modal: Some(discriminant(&Modal::help())),
+        modal: Some(modal_kind(&Modal::help())),
         focus: (0, 1),
         ..place()
     };

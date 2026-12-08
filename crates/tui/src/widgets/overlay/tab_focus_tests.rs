@@ -14,6 +14,7 @@ use crate::settings::{ColorVision, DockSide, GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::Harness;
 use crate::theme::ThemeId;
+use crate::widgets::overlay::TextDialog;
 
 fn harness(theme: ThemeId, vision: ColorVision, depth: ColorDepth, unicode: bool) -> Harness {
     let caps = TerminalCaps {
@@ -287,13 +288,18 @@ fn settings_dialogs_and_confirmations_update_button_focus_by_keyboard_and_mouse(
     );
     let check =
         crate::widgets::overlay::GraphicsCheck::new(&Settings::default(), false, Effect::None);
-    gfx_h.app.apply(Effect::Open(Modal::GraphicsCheck(check)));
+    gfx_h
+        .app
+        .apply(Effect::Open(Modal::Text(TextDialog::GraphicsCheck(check))));
     assert_focused_button(&mut gfx_h, true, &no, "gfx initial no");
     gfx_h.press(KeyCode::Tab);
     assert_focused_button(&mut gfx_h, true, &yes, "gfx tab yes");
     let (col, row) = gfx_h.find(&no).expect("no button");
     gfx_h.click(col, row);
-    assert!(matches!(gfx_h.app.modal(), Some(Modal::Alert { .. })));
+    assert!(matches!(
+        gfx_h.app.modal(),
+        Some(Modal::Text(TextDialog::Alert { .. }))
+    ));
     let ok = t("common.dialog.ok").into_owned();
     assert_focused_button(&mut gfx_h, true, &ok, "gfx declined ok");
 }

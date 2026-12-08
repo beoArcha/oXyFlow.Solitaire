@@ -3,7 +3,7 @@
 //! other tabs: Up, Down, PageUp, PageDown, Home, End and the mouse wheel.
 
 use ratatui::Frame;
-use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
+use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::{Constraint, Layout, Margin, Rect};
 use ratatui::style::Modifier;
 use ratatui::text::Line;
@@ -100,68 +100,65 @@ pub(super) fn is_heading(line: &str) -> bool {
 /// Handles a key while the tab is open. `None` keeps it open; `Some(effect)` closes it.
 pub fn handle_for(
     state: &mut CommandLine,
-    key: &KeyEvent,
+    _key: &KeyEvent,
     action: Option<Action>,
     area: Rect,
     size: InterfaceSize,
 ) -> Option<Effect> {
     state.set_view(help::view_rows_for(area, size));
-    match key.code {
-        KeyCode::PageUp => state.scroll_by(-PAGE_LINES),
-        KeyCode::PageDown => state.scroll_by(PAGE_LINES),
-        KeyCode::Home => state.scroll_to(false),
-        KeyCode::End => state.scroll_to(true),
-        _ => match action? {
-            Action::Up => state.scroll_by(-1),
-            Action::Down => state.scroll_by(1),
-            Action::Select | Action::Back => return Some(Effect::None),
-            Action::Left
-            | Action::Right
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => {}
-        },
+    if let Some(scrolling) = super::scroll::key(action, PAGE_LINES) {
+        state.scroll = super::scroll::target(state.scroll, state.max_scroll(), scrolling);
+        return None;
     }
-    None
+    match action? {
+        Action::Select | Action::Back => Some(Effect::None),
+        Action::Up
+        | Action::Down
+        | Action::Left
+        | Action::Right
+        | Action::FocusNext
+        | Action::FocusPrevious
+        | Action::Quit
+        | Action::ForceQuit
+        | Action::Help
+        | Action::Rules
+        | Action::Dock
+        | Action::DockFocus
+        | Action::Guide
+        | Action::Moves
+        | Action::Options
+        | Action::Stock
+        | Action::QuickMove
+        | Action::WasteQuickMove
+        | Action::RunMore
+        | Action::RunLess
+        | Action::ZoomIn
+        | Action::ZoomOut
+        | Action::ZoomAuto
+        | Action::Undo
+        | Action::Redo
+        | Action::Hint
+        | Action::Winnable
+        | Action::Finish
+        | Action::Restart
+        | Action::NewGame
+        | Action::Pause
+        | Action::Menu
+        | Action::CopySeed
+        | Action::PageUp
+        | Action::PageDown
+        | Action::Home
+        | Action::End
+        | Action::Search
+        | Action::ToggleFavourite
+        | Action::ToggleUndo
+        | Action::ToggleWinnable
+        | Action::NextTab
+        | Action::PrevTab
+        | Action::Listen
+        | Action::CheckWinnable
+        | Action::CheckAllWinnable => None,
+    }
 }
 
 /// Handles a mouse event: the wheel scrolls, a click on Close closes the tab (`Some`). `area` is
@@ -175,9 +172,8 @@ pub fn handle_mouse_for(
     let geometry = geometry_for(area, size);
     let text = parts(geometry.body).text;
     state.set_view(text.height);
-    let delta = super::nav::wheel_delta(event, WHEEL_LINES);
-    if delta != 0 {
-        state.scroll_by(delta);
+    if let Some(scrolling) = super::scroll::wheel(event, WHEEL_LINES) {
+        state.scroll = super::scroll::target(state.scroll, state.max_scroll(), scrolling);
     }
     let track = scrollbar::track_of(text);
     let metrics = state.metrics(track.height);

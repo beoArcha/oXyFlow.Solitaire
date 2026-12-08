@@ -15,6 +15,7 @@ use crate::screens::board::guidance::{Guidance, part};
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::widgets::overlay::TextDialog;
 use oxysol_core::{DrawCount, Variant};
 
 fn click(h: &mut Harness, column: u16, row: u16) {
@@ -186,7 +187,7 @@ fn the_pause_button_is_drawn_and_its_click_opens_pause_at_100_and_130_columns() 
         let mut h = board_at(width, height);
         click_button(&mut h, Action::Pause, "board.action.pause");
         assert!(
-            matches!(h.app.modal(), Some(Modal::Pause { .. })),
+            matches!(h.app.modal(), Some(Modal::Text(TextDialog::Pause { .. }))),
             "{width} x {height}"
         );
     }

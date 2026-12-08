@@ -8,6 +8,7 @@ use crate::action::Action;
 use crate::input::{action_for_overlay_key, without_caps_lock};
 use crate::screens::Effect;
 use crate::widgets::overlay;
+use crate::widgets::overlay::TextDialog;
 
 /// The localization key of the question that asks whether to quit.
 pub(super) const QUIT_PROMPT: &str = "board.confirm.quit";
@@ -23,7 +24,7 @@ impl App {
     /// stored, so the modal layer below it keeps its own state.
     pub(super) fn quit_question(&self, focus: usize) -> Modal {
         let mut modal = Modal::confirm(QUIT_PROMPT, Effect::Quit);
-        if let Modal::Confirm { yes_focused, .. } = &mut modal {
+        if let Modal::Text(TextDialog::Confirm { yes_focused, .. }) = &mut modal {
             *yes_focused = focus == YES;
         }
         modal
@@ -75,7 +76,7 @@ impl App {
     }
 
     fn follow_quit_focus(&mut self, modal: &Modal) {
-        if let Modal::Confirm { yes_focused, .. } = modal {
+        if let Modal::Text(TextDialog::Confirm { yes_focused, .. }) = modal {
             self.quit_asked = Some(if *yes_focused { YES } else { NO });
         }
     }

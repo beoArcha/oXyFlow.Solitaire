@@ -49,7 +49,7 @@ fn app_with(
 fn trigger_win(app: &mut App) -> CelebrationId {
     app.apply(Effect::Open(Modal::win()));
     match app.modal() {
-        Some(Modal::Win { celebration, .. }) => *celebration,
+        Some(Modal::Win(dialog)) => dialog.celebration,
         other => panic!("expected win modal, got {other:?}"),
     }
 }

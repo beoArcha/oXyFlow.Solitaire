@@ -6,6 +6,7 @@ use crate::settings::{ColorMode, GlyphMode};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::ThemeId;
+use crate::widgets::overlay::TextDialog;
 use oxysol_core::{DrawCount, Session, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};
 
@@ -59,7 +60,10 @@ fn a_game_that_cannot_be_recorded_still_starts_with_an_alert() {
     h.storage.borrow_mut().failing = true;
     start_first_game(&mut h);
     assert_eq!(h.app.screen(), Screen::Board);
-    assert!(matches!(h.app.modal(), Some(Modal::Alert { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Alert { .. }))
+    ));
     assert!(h.app.board().game_id().is_none());
     assert!(h.text().contains("Saving to the database failed"));
 }
@@ -197,7 +201,10 @@ fn a_failing_save_keeps_the_setting_and_alerts() {
     };
     h.app.apply(Effect::Apply(settings.clone()));
     assert_eq!(h.app.settings(), &settings);
-    assert!(matches!(h.app.modal(), Some(Modal::Alert { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Alert { .. }))
+    ));
 }
 
 #[test]
@@ -242,7 +249,10 @@ fn an_unrestorable_saved_game_alerts_instead_of_starting() {
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
     h.app.apply(Effect::Resume);
     assert_eq!(h.app.screen(), Screen::MainMenu);
-    assert!(matches!(h.app.modal(), Some(Modal::Alert { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Alert { .. }))
+    ));
 }
 
 #[test]

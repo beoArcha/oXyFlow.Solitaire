@@ -51,20 +51,11 @@ impl App {
 
     /// Fills the personal bests into a win dialog, read from the history. Other dialogs pass through.
     pub(super) fn with_personal_best(&self, modal: Modal) -> Modal {
-        match modal {
-            Modal::Win {
-                focus,
-                celebration,
-                win,
-                ..
-            } => Modal::Win {
-                focus,
-                best: self.personal_best(),
-                celebration,
-                win,
-            },
-            other => other,
-        }
+        let Modal::Win(mut dialog) = modal else {
+            return modal;
+        };
+        dialog.best = self.personal_best();
+        Modal::Win(dialog)
     }
 
     /// The personal bests of the running game. Without a game, or when the history cannot be read,

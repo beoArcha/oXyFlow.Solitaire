@@ -26,6 +26,8 @@ use crate::storage::{GameId, SavedGame};
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
 use crate::widgets::overlay;
+use crate::widgets::overlay::TextDialog;
+use crate::widgets::overlay::WinDialog;
 
 const AREA: Rect = Rect::new(0, 0, 100, 30);
 
@@ -248,14 +250,14 @@ fn tableau_game_opens_no_moves_and_won_game_opens_win_instead() {
     play_last_move(&mut h, *win_last);
     assert!(matches!(
         h.app.modal(),
-        Some(Modal::Win {
+        Some(Modal::Win(WinDialog {
             focus: 0,
-            best: crate::widgets::overlay::PersonalBest {
+            best: overlay::PersonalBest {
                 time: false,
                 moves: false
             },
             ..
-        })
+        }))
     ));
 }
 
@@ -318,7 +320,10 @@ fn esc_keeps_board_and_stuck_bar_and_never_reopens_for_same_position() {
     let (last, earlier) = moves.split_last().expect("at least one move");
     let mut h = resumed(Variant::TriPeaks, seed, earlier, true);
     play_last_move(&mut h, *last);
-    assert!(matches!(h.app.modal(), Some(Modal::NoMoves { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::NoMoves { .. }))
+    ));
 
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
