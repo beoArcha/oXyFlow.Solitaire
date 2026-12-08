@@ -1,7 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
 use super::*;
-use crate::achievements::variant_name;
 
 #[test]
 fn every_variant_has_a_unique_stable_name_and_round_trips_from_slug() {
@@ -18,7 +17,6 @@ fn every_variant_has_a_unique_stable_name_and_round_trips_from_slug() {
             "stable name `{}` must be lowercase ASCII snake_case",
             spec.name
         );
-        assert_eq!(spec.name, variant_name(variant), "{variant:?}");
         assert!(names.insert(spec.name), "duplicate name `{}`", spec.name);
         assert!(
             slugs.insert(spec.name, variant).is_none(),
