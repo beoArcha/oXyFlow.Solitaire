@@ -181,3 +181,24 @@ fn banner_fits_at_both_reference_sizes_across_all_nine_locales_and_ascii() {
     }
     set_locale(Locale::EnUs);
 }
+
+#[test]
+fn tab_and_shift_tab_leave_the_low_vision_banner() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Right);
+    let yes_focused = format!("► [ {} ]", t("menu.low_vision.yes"));
+    let not_now_focused = format!("► [ {} ]", t("menu.low_vision.not_now"));
+    assert!(h.text().contains(&yes_focused));
+
+    h.press(KeyCode::BackTab);
+    assert!(!h.text().contains(&yes_focused));
+    assert!(!h.text().contains(&not_now_focused));
+
+    h.press(KeyCode::Right);
+    assert!(h.text().contains(&yes_focused));
+    h.press(KeyCode::Tab);
+    assert!(h.text().contains(&not_now_focused));
+    h.press(KeyCode::Tab);
+    assert!(!h.text().contains(&yes_focused));
+    assert!(!h.text().contains(&not_now_focused));
+}

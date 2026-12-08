@@ -231,3 +231,18 @@ fn key_names_follow_the_locale() {
     assert_eq!(KeySpec::plain(KeyCode::BackTab).display(), "Shift+Tab");
     set_locale(Locale::EnUs);
 }
+
+#[test]
+fn page_home_end_and_search_keys_are_in_the_key_table() {
+    for code in [KeyCode::PageUp, KeyCode::PageDown, KeyCode::Home, KeyCode::End] {
+        assert!(
+            action_for_key(&press(code, KeyModifiers::NONE)).is_some(),
+            "{code:?} missing from KEY_TABLE"
+        );
+    }
+    assert!(
+        KEY_TABLE
+            .iter()
+            .any(|b| b.keys.iter().any(|k| k.code == KeyCode::Char('/')))
+    );
+}

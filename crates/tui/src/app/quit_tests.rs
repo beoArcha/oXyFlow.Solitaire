@@ -210,3 +210,68 @@ fn a_too_small_window_quits_at_once() {
     assert!(h.app.should_quit());
     assert!(h.app.modal().is_none());
 }
+
+#[test]
+fn q_asks_before_quitting_on_every_screen_with_the_same_question_as_ctrl_c() {
+    let screens = [
+        Screen::MainMenu,
+        Screen::GameSelect,
+        Screen::Board,
+        Screen::Settings,
+        Screen::Stats,
+    ];
+    for screen in screens {
+        let mut h = Harness::new();
+        match screen {
+            Screen::MainMenu => {}
+            Screen::GameSelect => h.app.apply(Effect::Goto(Screen::GameSelect)),
+            Screen::Board => start_first_game(&mut h),
+            Screen::Settings => h.app.apply(Effect::Goto(Screen::Settings)),
+            Screen::Stats => h.app.apply(Effect::Goto(Screen::Stats)),
+        }
+        assert_eq!(h.app.screen(), screen);
+        h.type_char('q');
+        assert!(!h.app.should_quit(), "{screen:?} quit without asking");
+        assert!(quit_question(&mut h), "{screen:?} did not open quit question");
+        h.press(KeyCode::Esc);
+        assert_eq!(h.app.screen(), screen);
+        assert!(h.app.quit_asked.is_none());
+
+        h.type_char('q');
+        assert!(quit_question(&mut h), "{screen:?}");
+        h.press(KeyCode::Tab);
+        h.press(KeyCode::Enter);
+        assert!(h.app.should_quit(), "{screen:?}");
+    }
+}
+
+#[test]
+fn q_types_into_focused_text_fields_instead_of_quitting() {
+    let mut search = Harness::new();
+    search.app.apply(Effect::Goto(Screen::GameSelect));
+    search.type_char('/');
+    search.type_char('q');
+    assert!(!search.app.should_quit());
+    assert!(!quit_question(&mut search));
+    assert!(search.text().contains(": q_"));
+
+    let mut seed = Harness::new();
+    seed.press(KeyCode::Down);
+    seed.press(KeyCode::Enter);
+    seed.press(KeyCode::Enter);
+    seed.press(KeyCode::Enter);
+    seed.type_char('q');
+    assert!(!seed.app.should_quit());
+    assert!(!quit_question(&mut seed));
+    assert!(seed.text().contains("q_"));
+
+    let mut typed = Harness::new();
+    typed.app.apply(Effect::Goto(Screen::Settings));
+    for _ in 0..3 {
+        typed.press(KeyCode::Tab);
+    }
+    typed.type_char('5');
+    typed.type_char('q');
+    assert!(!typed.app.should_quit());
+    assert!(!quit_question(&mut typed));
+}

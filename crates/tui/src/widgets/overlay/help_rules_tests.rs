@@ -269,3 +269,28 @@ fn rules_active_tab_keeps_accent_color_and_underline_like_keys_and_command_line(
     let cli_style = h.terminal.backend().buffer()[(cli_col, cli_row)].style();
     assert_eq!(rules_style, cli_style);
 }
+
+#[test]
+fn help_shows_only_the_bindings_of_the_current_screen() {
+    let mut select = harness(TRUE_COLOR);
+    select.app.apply(Effect::Goto(crate::app::Screen::GameSelect));
+    select.type_char('?');
+    let select_text = select.text();
+    assert!(select_text.contains("Game menu"), "{select_text}");
+    assert!(!select_text.contains("Finish game"), "{select_text}");
+    assert!(!select_text.contains("Stock"), "{select_text}");
+
+    let mut stats = harness(TRUE_COLOR);
+    stats.app.apply(Effect::Goto(crate::app::Screen::Stats));
+    stats.type_char('?');
+    let stats_text = stats.text();
+    assert!(stats_text.contains("Copy seed"), "{stats_text}");
+    assert!(!stats_text.contains("Finish game"), "{stats_text}");
+    assert!(!stats_text.contains("Game menu"), "{stats_text}");
+
+    let mut board = playing(Variant::Klondike(DrawCount::One));
+    board.type_char('?');
+    let board_text = board.text();
+    assert!(board_text.contains("Finish game"), "{board_text}");
+    assert!(!board_text.contains("Game menu"), "{board_text}");
+}
