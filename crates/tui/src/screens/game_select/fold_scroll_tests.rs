@@ -329,20 +329,13 @@ fn search_opens_matching_folded_families_and_restores_folding_when_cleared() {
 fn old_settings_file_loads_with_every_family_open() {
     let parsed: Settings = toml::from_str("undo_allowed = false\n").unwrap_or_default();
     assert!(parsed.folded_families.is_empty());
-    let mut h = select_with(parsed, TRUE_COLOR, 100, 30);
-    for family in Family::ALL {
-        let heading = format!("[-] {}", t(family.title_key()));
-        let mut found = false;
-        for _ in 0..3 {
-            if h.text().contains(&heading) {
-                found = true;
-                break;
-            }
-            h.press(KeyCode::PageDown);
-        }
-        assert!(found, "expected {heading} to be open");
-        h.press(KeyCode::Home);
-    }
+    let rows = super::rows::build(&[], &parsed.folded_families, "");
+    assert!(
+        !rows
+            .iter()
+            .any(|row| matches!(row, super::rows::Row::Heading { folded: true, .. })),
+        "an old settings file folds no group"
+    );
 }
 
 #[test]

@@ -8,9 +8,7 @@ use ratatui::widgets::Paragraph;
 
 use super::list::Content;
 use super::rows::{self, FocusItem, Row};
-use super::{
-    CHROME_ROWS, GameSelect, LIST, Purpose, TOGGLE, WINNABLE, hints, label_of, search, toggles,
-};
+use super::{CHROME_ROWS, Focus, GameSelect, Purpose, hints, label_of, search, toggles};
 use crate::action::Action;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
@@ -49,12 +47,12 @@ fn focused_heading_is_folded(rows: &[Row], focused: Option<FocusItem>) -> bool {
 
 fn select_label_key(
     purpose: Purpose,
-    focus: usize,
+    focus: Focus,
     rows: &[Row],
     focused: Option<FocusItem>,
     filtering: bool,
 ) -> Option<&'static str> {
-    if focus != LIST {
+    if focus != Focus::List {
         return Some("menu.footer.change");
     }
     if rows.is_empty() {
@@ -85,7 +83,7 @@ impl GameSelect {
     }
 
     fn hint_line(&self, rows: &[Row], ctx: &ViewCtx<'_>) -> String {
-        if self.focus != LIST {
+        if self.focus != Focus::List {
             return String::new();
         }
         match self.list.focused_item(rows, &ctx.settings.favourites) {
@@ -93,7 +91,7 @@ impl GameSelect {
             Some(FocusItem::Heading(_)) if !self.captures_text() => {
                 t("menu.heading_hint").into_owned()
             }
-            _ => String::new(),
+            Some(FocusItem::Heading(_)) | None => String::new(),
         }
     }
 
@@ -124,7 +122,7 @@ impl GameSelect {
         if let Some(button) = key_button(Action::Help, "help.action.help") {
             push_segment(&mut segments, button);
         }
-        if self.focus == LIST
+        if self.focus == Focus::List
             && matches!(focused, Some(FocusItem::Variant(_)))
             && let Some(button) = key_button(Action::ToggleFavourite, "menu.footer.favorite")
         {
@@ -158,12 +156,11 @@ impl GameSelect {
             label_of: &label,
         };
         self.list
-            .draw(frame, area, &content, self.focus == LIST, ctx);
+            .draw(frame, area, &content, self.focus == Focus::List, ctx);
     }
 
     /// Draws the title, the search field, the grouped variants, the two toggles and the key hints.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
-        self.folded = ctx.settings.folded_families.clone();
         let filtering = !self.query().trim().is_empty();
         let rows = rows::build(
             &ctx.settings.favourites,
@@ -223,9 +220,9 @@ impl GameSelect {
         );
         frame.render_widget(Paragraph::new(hint).alignment(Alignment::Center), hint_area);
         let offers_winnable = self.offers_winnable();
-        self.toggle = toggles::draw_undo(frame, undo_area, self.focus == TOGGLE, ctx);
+        self.toggle = toggles::draw_undo(frame, undo_area, self.focus == Focus::Undo, ctx);
         self.winnable = if offers_winnable {
-            toggles::draw_winnable(frame, winnable_area, self.focus == WINNABLE, ctx)
+            toggles::draw_winnable(frame, winnable_area, self.focus == Focus::Winnable, ctx)
         } else {
             Rect::default()
         };

@@ -2,9 +2,10 @@
 //! and the language selector in the top-left corner (first in the Tab order, before the items).
 //! "New game from seed" chooses the game first, then its seed on the seed screen (typed, or one of the
 //! curated levels); the menu keeps that flow to itself and returns the chosen seed in `Effect::Start`.
-//! `--seed` opens the games dealt from that seed directly (`Stage::Variants`).
+//! `--seed` opens the games dealt from that seed directly (`Stage::Games` with `Purpose::Play`).
 
 mod banner;
+mod items;
 mod resume;
 mod seed;
 mod seed_levels;
@@ -12,6 +13,8 @@ mod seed_played;
 mod seed_screen;
 mod stages;
 
+#[cfg(feature = "dev")]
+use oxysol_core::Variant;
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
@@ -19,15 +22,20 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use self::banner::{Banner, BannerButton};
+use self::items::{Activation, Entry, entries};
 use self::seed_played::Played;
 use self::seed_screen::SeedScreen;
 use super::focus::tab_forward;
 use super::game_select::GameSelect;
+#[cfg(feature = "dev")]
+use super::game_select::Purpose;
 use super::{Effect, ViewCtx};
 use crate::action::Action;
 use crate::app::{Modal, Screen, Zone};
 use crate::i18n::{Locale, t, tf};
 use crate::mouse::wheel_action;
+#[cfg(feature = "dev")]
+use crate::settings::GameGroup;
 use crate::settings::Settings;
 use crate::storage::{GameRecord, StorageError};
 use crate::theme::Token;
@@ -41,35 +49,6 @@ use crate::widgets::menu_list::{Highlight, MenuList, Row};
 /// do not touch a docked help window beside the menu.
 const FOOTER_MARGIN: u16 = 1;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Item {
-    Resume,
-    NewGame,
-    NewGameFromSeed,
-    Statistics,
-    Settings,
-    HowToPlay,
-    Help,
-    Quit,
-}
-
-fn items(has_saved_game: bool) -> Vec<Item> {
-    let mut items = Vec::with_capacity(8);
-    if has_saved_game {
-        items.push(Item::Resume);
-    }
-    items.extend([
-        Item::NewGame,
-        Item::NewGameFromSeed,
-        Item::Statistics,
-        Item::Settings,
-        Item::HowToPlay,
-        Item::Help,
-        Item::Quit,
-    ]);
-    items
-}
-
 /// The key line of the item list. Esc asks whether to quit.
 pub(crate) const FOOTER: [KeyHint; 4] = [
     (Action::Select, "menu.footer.open"),
@@ -78,43 +57,26 @@ pub(crate) const FOOTER: [KeyHint; 4] = [
     (Action::Help, "help.action.help"),
 ];
 
-fn label_key(item: Item) -> &'static str {
-    match item {
-        Item::Resume => "menu.resume",
-        Item::NewGame => "common.menu.new_game",
-        Item::NewGameFromSeed => "menu.new_game_from_seed",
-        Item::Statistics => "stats.label",
-        Item::Settings => "common.menu.settings",
-        Item::HowToPlay => "menu.how_to_play.label",
-        Item::Help => "menu.help",
-        Item::Quit => "common.menu.quit",
-    }
+/// Where the keyboard focus is on the item page: the language selector, the item list, or one of
+/// the buttons of the low-vision banner.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+enum MenuFocus {
+    /// The language selector of the top-left corner, the first stop of the Tab order.
+    Language,
+    #[default]
+    Items,
+    Banner(BannerButton),
 }
 
-fn effect_of(item: Item) -> Effect {
-    match item {
-        Item::Resume => Effect::Resume,
-        Item::NewGame => Effect::Goto(Screen::GameSelect),
-        Item::NewGameFromSeed => Effect::None,
-        Item::Statistics => Effect::Goto(Screen::Stats),
-        Item::Settings => Effect::Goto(Screen::Settings),
-        Item::HowToPlay => Effect::HowToPlay,
-        Item::Help => Effect::Open(Modal::help_for(Screen::MainMenu)),
-        Item::Quit => Effect::Quit,
-    }
-}
-
-/// Where the menu is: its items, the game list of "New game from seed", the seed screen of the
-/// chosen game, or the games of a seed given on the command line.
+/// Where the menu is: its items, the game picker, or the seed screen of the chosen game. The
+/// picker says what a start means (`Purpose`): the games of "New game from seed" open their seed
+/// screen first, the games of a command-line seed start at once.
 #[derive(Debug, Default)]
 enum Stage {
     #[default]
     Items,
-    Game(GameSelect),
+    Games(GameSelect),
     Seed(SeedScreen),
-    Variants {
-        picker: GameSelect,
-    },
 }
 
 /// State of the main menu.
@@ -122,12 +84,11 @@ enum Stage {
 pub struct MainMenu {
     list: MenuList,
     stage: Stage,
+    focus: MenuFocus,
     footer: FooterMap,
     picker: LanguagePicker,
     banner: Banner,
-    banner_focus: Option<BannerButton>,
     played: Played,
-    selector_focus: bool,
     other_pane_focused: bool,
     version: &'static str,
 }
@@ -148,15 +109,7 @@ impl MainMenu {
 
     fn for_seed(self, seed: u64) -> Self {
         Self {
-            list: MenuList::new(),
-            stage: Stage::Variants {
-                picker: GameSelect::for_seed(seed),
-            },
-            footer: FooterMap::default(),
-            picker: LanguagePicker::new(),
-            banner: Banner::default(),
-            banner_focus: None,
-            selector_focus: false,
+            stage: Stage::Games(GameSelect::for_seed(seed)),
             ..self
         }
     }
@@ -179,54 +132,51 @@ impl MainMenu {
     }
 
     fn highlight(&self) -> Highlight {
-        if self.selector_focus || self.banner_focus.is_some() {
-            Highlight::Off
-        } else if self.other_pane_focused {
-            Highlight::Muted
-        } else {
-            Highlight::Focused
+        match self.focus {
+            MenuFocus::Language | MenuFocus::Banner(_) => Highlight::Off,
+            MenuFocus::Items if self.other_pane_focused => Highlight::Muted,
+            MenuFocus::Items => Highlight::Focused,
         }
     }
 
     /// Clears the selector's tooltip, hover and keyboard focus when a window opens over the menu.
     pub fn window_opened(&mut self) {
         self.picker.forget_hover();
-        self.selector_focus = false;
-        self.banner_focus = None;
+        self.focus = MenuFocus::Items;
     }
 
     /// Whether the seed field has the focus, so that typed characters are text.
     pub fn captures_text(&self) -> bool {
         match &self.stage {
-            Stage::Seed(screen) => screen.captures_text(),
-            Stage::Game(picker) | Stage::Variants { picker, .. } => picker.captures_text(),
             Stage::Items => false,
+            Stage::Games(picker) => picker.captures_text(),
+            Stage::Seed(screen) => screen.captures_text(),
         }
     }
 
     pub(crate) fn searching_games(&self) -> bool {
-        matches!(&self.stage, Stage::Game(picker) | Stage::Variants { picker, .. } if picker.searching())
+        match &self.stage {
+            Stage::Games(picker) => picker.searching(),
+            Stage::Items | Stage::Seed(_) => false,
+        }
     }
 
     /// Handles a key press mapped to `action`.
     pub fn handle(&mut self, key: &KeyEvent, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
-        let leaves = !matches!(self.stage, Stage::Items) && !self.searching_games();
-        if action == Some(Action::Back) && leaves {
-            return self.back(ctx);
-        }
         match &mut self.stage {
             Stage::Items => self.handle_items(action, ctx),
-            Stage::Game(picker) => {
+            Stage::Games(picker) => {
+                let purpose = picker.purpose();
                 let effect = picker.handle(key, action, ctx);
-                self.after_game(effect)
+                self.after_games(purpose, effect)
             }
             Stage::Seed(screen) => {
-                let outcome = screen.handle(key, action, ctx.settings.game_options);
+                let outcome = if action == Some(Action::Back) {
+                    screen.back()
+                } else {
+                    screen.handle(key, action, ctx.settings.game_options)
+                };
                 self.after_seed(outcome, ctx)
-            }
-            Stage::Variants { picker, .. } => {
-                let effect = picker.handle(key, action, ctx);
-                self.leave_variants_on_start(effect)
             }
         }
     }
@@ -235,25 +185,22 @@ impl MainMenu {
     pub fn handle_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Effect {
         match &mut self.stage {
             Stage::Items => self.handle_items_mouse(event, ctx),
-            Stage::Game(picker) => {
+            Stage::Games(picker) => {
+                let purpose = picker.purpose();
                 let effect = picker.handle_mouse(event, ctx);
-                self.after_game(effect)
+                self.after_games(purpose, effect)
             }
             Stage::Seed(screen) => {
                 let outcome = screen.handle_mouse(event, ctx.settings.game_options);
                 self.after_seed(outcome, ctx)
-            }
-            Stage::Variants { picker, .. } => {
-                let effect = picker.handle_mouse(event, ctx);
-                self.leave_variants_on_start(effect)
             }
         }
     }
 
     /// The key-table scope that applies to the current main-menu stage.
     pub(crate) fn scope(&self) -> Screen {
-        match self.stage {
-            Stage::Game(_) | Stage::Variants { .. } => Screen::GameSelect,
+        match &self.stage {
+            Stage::Games(_) => Screen::GameSelect,
             Stage::Items | Stage::Seed(_) => Screen::MainMenu,
         }
     }
@@ -263,7 +210,7 @@ impl MainMenu {
     pub fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
         match &self.stage {
             Stage::Items => self.footer.action_at(cell),
-            Stage::Game(picker) | Stage::Variants { picker, .. } => picker.footer_action_at(cell),
+            Stage::Games(picker) => picker.footer_action_at(cell),
             Stage::Seed(screen) => screen.footer_action_at(cell),
         }
     }
@@ -272,30 +219,38 @@ impl MainMenu {
     pub(crate) fn dev_state(
         &self,
         saved: bool,
-        favs: &[oxysol_core::Variant],
+        favs: &[Variant],
+        folded: &[GameGroup],
     ) -> crate::app::snapshot::DevMainMenu {
         use crate::app::snapshot::DevMainMenu;
         match &self.stage {
             Stage::Items => DevMainMenu::items(
                 (
                     self.picker.is_open(),
-                    self.selector_focus,
-                    self.banner_focus.map(|b| b == BannerButton::Yes),
+                    self.focus == MenuFocus::Language,
+                    self.banner_focus()
+                        .map(|button| button == BannerButton::Yes),
                 ),
                 self.list.focus(),
-                items(saved).get(self.list.focus()).map(|i| label_key(*i)),
-                self.picker.dev_tooltip_visible(self.selector_focus),
+                entries(saved)
+                    .get(self.list.focus())
+                    .map(|entry| entry.label_key),
+                self.picker
+                    .dev_tooltip_visible(self.focus == MenuFocus::Language),
             ),
-            Stage::Game(p) => DevMainMenu::game("new_game_from_seed_game", p.dev_state(favs)),
-            Stage::Variants { picker } => {
-                DevMainMenu::game("seed_variants", picker.dev_state(favs))
+            Stage::Games(picker) => {
+                let mode = match picker.purpose() {
+                    Purpose::BeforeSeed => "new_game_from_seed_game",
+                    Purpose::Play => "seed_variants",
+                };
+                DevMainMenu::game(mode, picker.dev_state(favs, folded))
             }
-            Stage::Seed(sc) => DevMainMenu::seed(sc.dev_state()),
+            Stage::Seed(screen) => DevMainMenu::seed(screen.dev_state()),
         }
     }
 
     fn handle_items(&mut self, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
-        let items = items(ctx.saved.is_some());
+        let entries = entries(ctx.saved.is_some());
         let Some(action) = action else {
             return Effect::None;
         };
@@ -307,32 +262,32 @@ impl MainMenu {
             return Effect::Open(Modal::confirm("board.confirm.quit", Effect::Quit));
         }
         if ctx.settings.low_vision_offered {
-            self.banner_focus = None;
+            self.clear_banner_focus();
         }
-        if let Some(effect) = banner::handle_action(&mut self.banner_focus, action, ctx) {
+        if let Some(effect) = self.banner_input(action, ctx) {
             return effect;
         }
-        if self.selector_focus {
-            return self.handle_selector(action, items.len(), ctx);
+        if self.focus == MenuFocus::Language {
+            return self.handle_selector(action, entries.len(), ctx);
         }
         if !ctx.settings.low_vision_offered && matches!(action, Action::Left | Action::Right) {
-            self.banner_focus = Some(BannerButton::Yes);
+            self.focus = MenuFocus::Banner(BannerButton::Yes);
             return Effect::None;
         }
         if action == Action::Up && self.list.focus() == 0 {
-            self.selector_focus = true;
+            self.focus = MenuFocus::Language;
             return Effect::None;
         }
         if let Some(forward) = tab_forward(action)
-            && self.leaves_list(forward, items.len())
+            && self.leaves_list(forward, entries.len())
         {
-            self.selector_focus = true;
+            self.focus = MenuFocus::Language;
             return Effect::None;
         }
-        match self.list.on_action(action, items.len()) {
-            Some(index) => items
+        match self.list.on_action(action, entries.len()) {
+            Some(index) => entries
                 .get(index)
-                .map_or(Effect::None, |item| self.activate(*item)),
+                .map_or(Effect::None, |entry| self.activate(entry)),
             None => Effect::None,
         }
     }
@@ -351,7 +306,7 @@ impl MainMenu {
             .or_else(|| (action == Action::Up).then_some(true))
             .or_else(|| (action == Action::Down).then_some(false));
         if let Some(last) = to_last {
-            self.selector_focus = false;
+            self.focus = MenuFocus::Items;
             self.list = MenuList::new();
             if last {
                 self.list.on_action(Action::Up, len);
@@ -366,13 +321,11 @@ impl MainMenu {
         match self.picker.on_mouse(event, ctx.settings.locale) {
             Pointed::Handled => return Effect::None,
             Pointed::Focus => {
-                self.selector_focus = true;
-                self.banner_focus = None;
+                self.focus = MenuFocus::Language;
                 return Effect::None;
             }
             Pointed::Choose(locale) => {
-                self.selector_focus = true;
-                self.banner_focus = None;
+                self.focus = MenuFocus::Language;
                 return language_effect(Some(locale), ctx.settings);
             }
             Pointed::Ignored => {}
@@ -380,52 +333,81 @@ impl MainMenu {
         if !ctx.settings.low_vision_offered
             && let Some(button) = self.banner.hit(event)
         {
-            self.selector_focus = false;
-            self.banner_focus = None;
+            self.focus = MenuFocus::Items;
             return banner::effect(button == BannerButton::Yes, ctx);
         }
-        let items = items(ctx.saved.is_some());
-        let clicked = self.list.on_mouse(event, items.len());
+        let entries = entries(ctx.saved.is_some());
+        let clicked = self.list.on_mouse(event, entries.len());
         if clicked.is_some() || wheel_action(event).is_some() {
-            self.selector_focus = false;
-            self.banner_focus = None;
+            self.focus = MenuFocus::Items;
         }
-        match clicked.and_then(|index| items.get(index).copied()) {
-            Some(item) => self.activate(item),
+        match clicked.and_then(|index| entries.get(index)) {
+            Some(entry) => self.activate(entry),
             None => Effect::None,
         }
     }
 
-    fn activate(&mut self, item: Item) -> Effect {
-        if item == Item::NewGameFromSeed {
-            self.stage = Stage::Game(GameSelect::before_seed());
-            return Effect::None;
+    fn activate(&mut self, entry: &Entry) -> Effect {
+        match &entry.activation {
+            Activation::Effect(effect) => effect.clone(),
+            Activation::GamesBeforeSeed => {
+                self.stage = Stage::Games(GameSelect::before_seed());
+                Effect::None
+            }
         }
-        effect_of(item)
     }
 
-    /// Draws the current stage: the logo and items, the game list, the seed screen, or the games of
-    /// a command-line seed.
+    /// The button of the banner that has the focus, if one does.
+    fn banner_focus(&self) -> Option<BannerButton> {
+        match self.focus {
+            MenuFocus::Banner(button) => Some(button),
+            MenuFocus::Items | MenuFocus::Language => None,
+        }
+    }
+
+    /// Forgets a banner focus left behind after the banner was answered or taken away.
+    fn clear_banner_focus(&mut self) {
+        if self.banner_focus().is_some() {
+            self.focus = MenuFocus::Items;
+        }
+    }
+
+    /// The banner's own input while it holds the focus. A key the banner does not use leaves the
+    /// focus where it is; a key that closes the banner returns the focus to the items.
+    fn banner_input(&mut self, action: Action, ctx: &ViewCtx<'_>) -> Option<Effect> {
+        let current = self.banner_focus()?;
+        let mut focused = Some(current);
+        let effect = banner::handle_action(&mut focused, action, ctx);
+        if effect.is_some() {
+            self.focus = match focused {
+                Some(button) => MenuFocus::Banner(button),
+                None => MenuFocus::Items,
+            };
+        }
+        effect
+    }
+
+    /// Draws the current stage: the logo and items, the game picker, or the seed screen.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         match &mut self.stage {
             Stage::Items => self.draw_items(frame, area, ctx),
-            Stage::Game(picker) | Stage::Variants { picker, .. } => picker.draw(frame, area, ctx),
+            Stage::Games(picker) => picker.draw(frame, area, ctx),
             Stage::Seed(screen) => screen.draw(frame, area, ctx),
         }
     }
 
     fn draw_items(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         let rows = logo(ctx.glyphs.unicode);
-        let items = items(ctx.saved.is_some());
-        let list_rows: Vec<Row> = items
+        let entries = entries(ctx.saved.is_some());
+        let list_rows: Vec<Row> = entries
             .iter()
-            .map(|item| {
-                if *item == Item::Resume
+            .map(|entry| {
+                if entry.resumes
                     && let Some(saved) = ctx.saved
                 {
                     resume::row(saved, area.width)
                 } else {
-                    Row::new(t(label_key(*item)).into_owned())
+                    Row::new(t(entry.label_key).into_owned())
                 }
             })
             .collect();
@@ -472,7 +454,8 @@ impl MainMenu {
         self.list
             .draw(frame, list_area, &list_rows, ctx, self.highlight());
         if let Some(banner_area) = banner_area {
-            self.banner.draw(frame, banner_area, self.banner_focus, ctx);
+            self.banner
+                .draw(frame, banner_area, self.banner_focus(), ctx);
         } else {
             self.banner.clear();
         }
@@ -516,8 +499,13 @@ impl MainMenu {
             Paragraph::new(right_line).alignment(Alignment::Right),
             footer_area,
         );
-        self.picker
-            .draw(frame, area, ctx.settings.locale, self.selector_focus, ctx);
+        self.picker.draw(
+            frame,
+            area,
+            ctx.settings.locale,
+            self.focus == MenuFocus::Language,
+            ctx,
+        );
     }
 }
 

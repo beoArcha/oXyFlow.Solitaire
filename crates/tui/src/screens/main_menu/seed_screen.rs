@@ -143,6 +143,12 @@ impl SeedScreen {
         std::mem::take(&mut self.refused)
     }
 
+    /// Why the curated levels are not offered for this game under `options`, or `None` when they
+    /// are.
+    fn levels_refusal(&self, options: GameOptions) -> Option<&'static str> {
+        (!levels_offered(self.variant, options)).then_some(LEVELS_STANDARD_KEY)
+    }
+
     fn refuse(&mut self, notice: &'static str) {
         self.notice = Some(notice);
         self.refused = true;
@@ -162,7 +168,7 @@ impl SeedScreen {
     pub(super) fn focus_row(&self) -> usize {
         match &self.page {
             Page::Typing(field) => field.focus_row(),
-            _ => self.list.focus(),
+            Page::Options | Page::Played | Page::Levels(_) => self.list.focus(),
         }
     }
 
@@ -305,22 +311,23 @@ impl SeedScreen {
             Some(Choice::Type) => self.show(Page::Typing(SeedField::default())),
             Some(Choice::Played) => self.show_played(),
             Some(Choice::Random) => return self.random_replay(),
-            Some(Choice::Levels) if levels_offered(self.variant, options) => {
-                let entries = seed_levels::entries(self.variant, self.lookup);
-                self.show(Page::Levels(entries));
-            }
-            Some(Choice::Levels) => self.refuse(LEVELS_STANDARD_KEY),
+            Some(Choice::Levels) => match self.levels_refusal(options) {
+                Some(notice) => self.refuse(notice),
+                None => {
+                    let entries = seed_levels::entries(self.variant, self.lookup);
+                    self.show(Page::Levels(entries));
+                }
+            },
             None => {}
         }
         Outcome::Stay
     }
 
-    /// The message under the options: a notice of the last key, or the reason why the levels are
-    /// not offered under the game options of the settings.
-    fn options_notice(&self, options: GameOptions) -> String {
-        match self.notice {
+    /// The message under the options: a notice of the last key, or `refusal`, the reason why the
+    /// levels are not offered under the game options of the settings.
+    fn options_notice(&self, refusal: Option<&'static str>) -> String {
+        match self.notice.or(refusal) {
             Some(key) => t(key).into_owned(),
-            None if !levels_offered(self.variant, options) => t(LEVELS_STANDARD_KEY).into_owned(),
             None => String::new(),
         }
     }

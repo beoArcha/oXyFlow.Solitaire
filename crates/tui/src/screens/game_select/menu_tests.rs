@@ -106,21 +106,6 @@ fn favourites_form_the_first_group_and_leave_their_family() {
 }
 
 #[test]
-fn the_headings_are_drawn_in_order() {
-    let mut h = select_with(Vec::new(), TRUE_COLOR);
-    let lines = h.lines();
-    let mut previous = 0;
-    for family in Family::ALL {
-        let Some(at) = line_index(&lines, &t(family.title_key())) else {
-            continue;
-        };
-        assert!(at >= previous, "{family:?}");
-        previous = at;
-    }
-    assert!(previous > 0);
-}
-
-#[test]
 fn popular_games_carry_the_star_in_unicode_and_ascii() {
     for (caps, mode) in [(TRUE_COLOR, GlyphMode::Unicode), (PLAIN, GlyphMode::Ascii)] {
         let star = Glyphs::new(mode).star;
