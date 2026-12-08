@@ -247,9 +247,8 @@ window_footer = "{up}/{down}: elegir, {select}: jugar"
 window_close = "{key}/{back}: cerrar"
 
 [moves.label]
-draw = "Robar carta"
+turn_stock = "Pasar mazo"
 deal = "Repartir fila"
-recycle = "Pasar descarte al mazo"
 pick_up = "Coger"
 drop = "Soltar"
 foundation = "A base"

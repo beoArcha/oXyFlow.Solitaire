@@ -3,39 +3,67 @@
 //! panel to highlight. Everything is read from the controller and from the legal moves the engine
 //! lists; no rule is decided here.
 
-use oxysol_core::{Move, PileRef, PileSnapshot, Session, StockKind, Variant};
+use oxysol_core::{Move, PileRef, PileSnapshot, Session, Variant};
 
 use super::choices::{Choice, quick};
 use super::cursor::max_depth;
 use super::guidance_parts::{ALWAYS, plain, run_part, stuck, tail, won};
 pub(super) use super::guidance_parts::{Guidance, Part, part};
+use super::moves_panel::{
+    LabelRule, Requirement, Surface, board_entry, is_foundation, stock_label_key,
+};
 use super::priority;
 use super::{BoardScreen, Pick, now};
 use crate::action::Action;
 use crate::settings::WasteKey;
 
-fn quick_part(best: Choice, drop_order: u8) -> Part {
-    let key = match best.target {
-        Some(PileRef::Foundation(_)) => "board.action.quick_foundation",
-        _ => "board.action.quick",
-    };
-    part(Action::QuickMove, key, drop_order)
+fn priority_of(action: Action) -> u8 {
+    board_entry(action)
+        .and_then(|entry| entry.do_priority)
+        .unwrap_or(priority::HELP)
 }
 
-fn waste_quick_part(best: Choice, mode: WasteKey, drop_order: u8) -> Option<Part> {
+fn table_part(action: Action) -> Option<Part> {
+    let entry = board_entry(action)?;
+    let order = entry.do_priority?;
+    let LabelRule::Fixed {
+        do_row: Some(key), ..
+    } = entry.label
+    else {
+        return None;
+    };
+    Some(part(action, key, order))
+}
+
+fn quick_part(best: Choice) -> Part {
+    let key = if is_foundation(best.target) {
+        "board.action.quick_foundation"
+    } else {
+        "board.action.quick"
+    };
+    part(Action::QuickMove, key, priority_of(Action::QuickMove))
+}
+
+fn waste_quick_part(best: Choice, mode: WasteKey) -> Option<Part> {
     let display = mode.display()?;
-    let key = match best.target {
-        Some(PileRef::Foundation(_)) => display.do_foundation_key,
-        _ => display.do_key,
+    let key = if is_foundation(best.target) {
+        display.do_foundation_key
+    } else {
+        display.do_key
     };
-    Some(part(Action::WasteQuickMove, key, drop_order))
+    Some(part(
+        Action::WasteQuickMove,
+        key,
+        priority_of(Action::WasteQuickMove),
+    ))
 }
 
-const fn stock_key(variant: Variant) -> &'static str {
-    match variant.spec().stock {
-        StockKind::DealRows => "board.action.deal_row",
-        StockKind::DrawToWaste | StockKind::None => "board.action.turn_stock",
-    }
+fn stock_part(action: Action, variant: Variant) -> Part {
+    part(
+        action,
+        stock_label_key(variant.spec().stock, Surface::Do),
+        priority_of(action),
+    )
 }
 
 fn same_move(left: Move, right: Move) -> bool {
@@ -50,7 +78,44 @@ fn same_move(left: Move, right: Move) -> bool {
                 second: Some(b2),
             },
         ) => (a1 == b1 && a2 == b2) || (a1 == b2 && a2 == b1),
-        _ => left == right,
+        (
+            Move::Remove {
+                first: a1,
+                second: None,
+            },
+            Move::Remove {
+                first: b1,
+                second: None,
+            },
+        ) => a1 == b1,
+        (
+            Move::Remove {
+                second: Some(_), ..
+            },
+            Move::Remove { second: None, .. },
+        )
+        | (
+            Move::Remove { second: None, .. },
+            Move::Remove {
+                second: Some(_), ..
+            },
+        ) => false,
+        (Move::Stock, Move::Stock) => true,
+        (
+            Move::Transfer {
+                from: f1,
+                to: t1,
+                count: c1,
+            },
+            Move::Transfer {
+                from: f2,
+                to: t2,
+                count: c2,
+            },
+        ) => f1 == f2 && t1 == t2 && c1 == c2,
+        (Move::Stock, Move::Transfer { .. } | Move::Remove { .. })
+        | (Move::Transfer { .. }, Move::Stock | Move::Remove { .. })
+        | (Move::Remove { .. }, Move::Stock | Move::Transfer { .. }) => false,
     }
 }
 
@@ -106,9 +171,10 @@ impl BoardScreen {
         let found = direct.as_ref().filter(|_| !on_stock);
         let best = direct.as_ref().and_then(|(_, found)| quick(found));
         let waste_best = self.waste_move(legal);
-        let runs = snapshot.is_some_and(|snapshot| max_depth(snapshot) > 1);
-        let hint = session.game().hint().is_some();
         let variant = session.variant();
+        let runs = Requirement::Runs.satisfied(variant)
+            && snapshot.is_some_and(|snapshot| max_depth(snapshot) > 1);
+        let hint = session.game().hint().is_some();
 
         let mut possible = Vec::new();
         let mut usable = Vec::new();
@@ -116,60 +182,54 @@ impl BoardScreen {
             possible.push(part(
                 Action::Select,
                 "board.action.pick_up",
-                priority::PRIMARY,
+                priority_of(Action::Select),
             ));
             usable.push(Action::Select);
         } else if on_stock && stock_ready {
-            possible.push(part(Action::Select, stock_key(variant), priority::PRIMARY));
+            possible.push(stock_part(Action::Select, variant));
             usable.push(Action::Select);
         }
         let active_quick = best.filter(|_| self.quick_move);
         if let Some(best) = active_quick {
-            possible.push(quick_part(best, priority::QUICK));
+            possible.push(quick_part(best));
             usable.push(Action::QuickMove);
         }
-        if let Some(waste_best) = waste_best {
+        if let Some(waste_best) = waste_best.filter(|_| Requirement::WasteMoves.satisfied(variant))
+        {
             let duplicate = on_waste
                 || active_quick.is_some_and(|quick_best| same_move(quick_best.mv, waste_best.mv));
-            if !duplicate
-                && let Some(segment) =
-                    waste_quick_part(waste_best, self.waste_key, priority::WASTE_QUICK)
-            {
+            if !duplicate && let Some(segment) = waste_quick_part(waste_best, self.waste_key) {
                 possible.push(segment);
             }
             usable.push(Action::WasteQuickMove);
         }
-        if stock_ready && !on_stock {
-            possible.push(part(Action::Stock, stock_key(variant), priority::STOCK));
+        if Requirement::Stock.satisfied(variant) && stock_ready && !on_stock {
+            possible.push(stock_part(Action::Stock, variant));
         }
         usable.extend(stock_ready.then_some(Action::Stock));
-        possible.push(plain("board.action.move", priority::MOVE_KEYS));
+        possible.push(plain("board.action.move", priority_of(Action::Up)));
         if hint {
-            possible.push(part(Action::Hint, "board.action.hint", priority::HINT));
+            possible.extend(table_part(Action::Hint));
             usable.push(Action::Hint);
         }
         if self.winnable_available() {
-            possible.push(part(
-                Action::Winnable,
-                "board.action.winnable",
-                priority::WINNABLE,
-            ));
+            possible.extend(table_part(Action::Winnable));
         }
         self.push_finish(&mut possible, &mut usable);
         if self.undo_allowed && session.can_undo() {
-            possible.push(part(Action::Undo, "board.action.undo", priority::UNDO));
+            possible.extend(table_part(Action::Undo));
             usable.push(Action::Undo);
         }
         if runs {
-            possible.push(run_part(priority::RUN));
+            possible.push(run_part(priority_of(Action::RunMore)));
         }
         usable.extend(runs.then_some(Action::RunMore));
         usable.extend(runs.then_some(Action::RunLess));
         if self.undo_allowed && session.can_redo() {
-            possible.push(part(Action::Redo, "board.action.redo", priority::REDO));
+            possible.extend(table_part(Action::Redo));
             usable.push(Action::Redo);
         }
-        possible.push(part(Action::Rules, "board.action.rules", priority::RULES));
+        possible.extend(table_part(Action::Rules));
         usable.extend(ALWAYS);
         Guidance {
             now: self.now_text(variant, piles),
@@ -187,14 +247,16 @@ fn carrying(variant: Variant, piles: &[PileSnapshot], pick: &Pick, quick_move: b
         .iter()
         .filter(|choice| choice.target.is_some())
         .count();
-    let mut possible = vec![
-        part(Action::Select, "board.action.drop", priority::PRIMARY),
-        part(Action::Back, "board.action.put_back", priority::PUT_BACK),
-        plain("board.action.choose_target", priority::CHOOSE_TARGET),
-    ];
+    let mut possible = vec![part(
+        Action::Select,
+        "board.action.drop",
+        priority_of(Action::Select),
+    )];
+    possible.extend(table_part(Action::Back));
+    possible.push(plain("board.action.choose_target", priority::CHOOSE_TARGET));
     let mut usable = vec![Action::Select, Action::Back];
     if let Some(best) = quick(&pick.choices).filter(|_| quick_move) {
-        possible.push(quick_part(best, priority::QUICK));
+        possible.push(quick_part(best));
         usable.push(Action::QuickMove);
     }
     usable.extend(ALWAYS);
