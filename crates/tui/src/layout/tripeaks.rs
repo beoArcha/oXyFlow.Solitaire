@@ -10,6 +10,8 @@ use super::{BoardGeometry, PileGeometry};
 
 const ROWS: u16 = 4;
 const BASE_CARDS: u16 = 10;
+/// The slot of a pile kind TriPeaks does not deal: after the game's own, never another pile's slot.
+const OTHER_GAME_SLOT: u16 = 2;
 
 fn height_of(size: CardSize, step: u16, fan: FanScale) -> u16 {
     (ROWS - 1) * step + 2 * size.height + fan.row_gap(size)
@@ -59,7 +61,10 @@ impl Table {
         match pile {
             PileRef::Pyramid { row, index } => self.peak_card(u16::from(row), u16::from(index)),
             PileRef::Stock => self.base_slot(0),
-            _ => self.base_slot(1),
+            PileRef::Waste => self.base_slot(1),
+            PileRef::Foundation(_) | PileRef::Tableau(_) | PileRef::Cell(_) => {
+                self.base_slot(OTHER_GAME_SLOT)
+            }
         }
     }
 }
