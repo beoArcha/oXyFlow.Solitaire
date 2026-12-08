@@ -94,6 +94,8 @@ impl Swatch {
 }
 
 /// Text on background pairs that are drawn together; each must reach the theme's contrast target.
+/// The pairs are the text column of [`TOKEN_DATA`](super::token_data::TOKEN_DATA), which a test
+/// checks.
 pub const TEXT_PAIRS: [(Token, Token); 17] = [
     (Token::Text, Token::Background),
     (Token::Text, Token::Surface),
@@ -115,7 +117,8 @@ pub const TEXT_PAIRS: [(Token, Token); 17] = [
 ];
 
 /// Graphics that carry meaning on the felt; each must reach 3:1 (WCAG 1.4.11). The edge between the
-/// felt and the screen is [`Palette::field_edge_pair`], which depends on the theme.
+/// felt and the screen is [`Palette::field_edge_pair`], which depends on the theme. The pairs are
+/// the graphic column of [`TOKEN_DATA`](super::token_data::TOKEN_DATA), which a test checks.
 pub const GRAPHIC_PAIRS: [(Token, Token); 5] = [
     (Token::CardBack, Token::Table),
     (Token::Slot, Token::Table),
@@ -125,7 +128,8 @@ pub const GRAPHIC_PAIRS: [(Token, Token); 5] = [
 ];
 
 /// Marks drawn on the felt and on dialog surfaces; each must reach 3:1 in every theme, including the
-/// marks that a 16-color terminal draws in its named colors.
+/// marks that a 16-color terminal draws in its named colors. The pairs are the mark column of
+/// [`TOKEN_DATA`](super::token_data::TOKEN_DATA), which a test checks.
 pub const MARK_PAIRS: [(Token, Token); 6] = [
     (Token::Target, Token::Table),
     (Token::Selection, Token::Table),
@@ -205,6 +209,36 @@ impl Palette {
             Token::Hint => self.hint,
             Token::AuraFocus => self.aura_focus,
             Token::AuraCarry => self.aura_carry,
+        }
+    }
+
+    /// Replaces the swatch of a token. The exhaustive match makes a new token a compile error here.
+    pub fn set(&mut self, token: Token, colour: Swatch) {
+        match token {
+            Token::Background => self.background = colour,
+            Token::Surface => self.surface = colour,
+            Token::Text => self.text = colour,
+            Token::TextMuted => self.text_muted = colour,
+            Token::Accent => self.accent = colour,
+            Token::Border => self.border = colour,
+            Token::BorderFocus => self.border_focus = colour,
+            Token::FocusFg => self.focus_fg = colour,
+            Token::FocusBg => self.focus_bg = colour,
+            Token::Error => self.error = colour,
+            Token::Success => self.success = colour,
+            Token::Table => self.table = colour,
+            Token::TableText => self.table_text = colour,
+            Token::Slot => self.slot = colour,
+            Token::CardFace => self.card_face = colour,
+            Token::CardBack => self.card_back = colour,
+            Token::CardBackMark => self.card_back_mark = colour,
+            Token::CardRed => self.card_red = colour,
+            Token::CardBlack => self.card_black = colour,
+            Token::Target => self.target = colour,
+            Token::Selection => self.selection = colour,
+            Token::Hint => self.hint = colour,
+            Token::AuraFocus => self.aura_focus = colour,
+            Token::AuraCarry => self.aura_carry = colour,
         }
     }
 }
