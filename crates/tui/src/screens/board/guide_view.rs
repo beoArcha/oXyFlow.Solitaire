@@ -30,15 +30,16 @@ impl BoardScreen {
 
     /// Whether the screen is too narrow for the side panel, so the guide opens as a window.
     pub(super) fn panel_unavailable(&self) -> bool {
-        Class::of_for(self.screen, &self.interface_size.scale().chrome) == Class::Compact
+        self.drawn.chrome.class == Class::Compact
     }
 
     pub(super) fn open_guide_window(&self, ctx: &ViewCtx<'_>) -> Effect {
         let size = ctx.settings.interface_size;
-        let text_width = guide_window::text_width_in(self.screen, size);
+        let screen = self.drawn.screen;
+        let text_width = guide_window::text_width_in(screen, size);
         let total = self.guide_lines(text_width, ctx).len();
         let mut window = GuideWindow::new(total);
-        window.set_view(guide_window::text_rows_in(self.screen, size));
+        window.set_view(guide_window::text_rows_in(screen, size));
         Effect::Open(Modal::Guide(window))
     }
 }

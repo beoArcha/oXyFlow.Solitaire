@@ -309,6 +309,7 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
                 seed: Some(42),
                 undo_allowed: true,
             });
+            h.lines();
             match action {
                 Action::WasteQuickMove => h.type_char('s'),
                 Action::Redo => {

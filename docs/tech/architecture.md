@@ -607,15 +607,18 @@ pub struct NullClipboard;                                // every copy fails wit
   puts them back, so the tail is `?: keys` only). `screens/board/guidance.rs` builds both rows from the
   controller state and `Session` (`legal_moves`, `hint`, `can_undo`/`can_redo`); no rule is decided in the TUI.
   `Action::WasteQuickMove` (key `e`, help group Board) obeys `Settings::waste_key` (`WasteKey { Off, SemiAutomatic, Automatic }`
-  in `settings/waste_key.rs`, default `Automatic`; effective mode via `WasteKey::effective(quick_move)` is `Off`
-  while `quick_move` is false). With `quick_move` off, `e` refuses with `board.status.quick_off`; with `WasteKey::Off`,
-  `e` refuses with `board.status.waste_quick_off` and every `e` hint disappears. In `WasteKey::SemiAutomatic`, `e`
+  in `settings/waste_key.rs`, default `Automatic`; `Settings::effective_waste_key()` is `Off` while `quick_move` is
+  false, and the board keeps that effective value). With `quick_move` off, `e` refuses with `board.status.quick_off`;
+  with `WasteKey::Off`, `e` refuses with `board.status.waste_quick_off` and every `e` hint disappears. In
+  `WasteKey::SemiAutomatic`, `e`
   plays the top waste card onto the focused pile without moving the cursor (in Pyramid, pairing with the focused
   tableau card or stock; `Do:` shows `board.action.waste_to_here` only while that move is legal, refusing while
   carrying, with no waste card, or with `board.status.waste_target_rejects`). In `WasteKey::Automatic`, `e`
   quick-moves the exposed waste card from anywhere with the same destination order as `a` (`choices::quick`), showing
   in `Do:` only while the waste card can move. `WasteKey::display()` is the single source for `Do:`, the guide,
-  possible moves, Help (`?`), and How to play in games where cards leave the waste (Klondike, Pyramid, Australian Patience).
+  possible moves, Help (`?`), and How to play in games where cards leave the waste (Klondike, Pyramid, Australian
+  Patience); it names the plain quick move for `Off`, the row the board leaves in its place, and `WasteKey::plays()`
+  says whether `e` has a row at all.
   The `Do:` row carries `p: pause` and `v: moves` in its tail (O-37, drop order 4); when it has no room for them the `Now:` row
   ends with the same buttons (`controls::Buttons`), so both stay clickable at every width.
   The strip is drawn on `Surface`, so `Text`, `Success` and `Error` use pairs that `TEXT_PAIRS` tests. The `Now:`
@@ -973,8 +976,9 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   (one cell) when `frame` is set, which is `Theme::field_edge()`: only a theme whose felt has no edge of its own
   (High Contrast, `Table` = `Background` = black, or a dark felt in low-vision mode) draws the one-cell `Border` field frame (`widgets/edge.rs`,
   `┌─┐│└┘`, ASCII `+-|`) on the ring of `field`; in every other theme `body == field` and no frame is drawn.
-  `BoardScreen` takes `interface_size` and the flags with the settings at every draw, key and mouse event (`follow`), so drawing,
-  mouse hit-testing and `commands.rs` share one `chrome()` (`chrome_panels_for` with `guide`, `moves`, `frame`, `interface_size`).
+  `BoardScreen` places the screen in `draw`: it keeps the aids, the screen split and the piles it drew as one value
+  (`Drawn`), and the keys, the mouse and `commands.rs` read that value, so a click meets the screen the player saw
+  even when a setting changed after the last draw.
   `Chrome { class, header: Option<Rect>, field, body, guide: Option<Rect>, moves: Option<Rect>, now, possible }`. The same result drives rendering and hit-testing. Two layouts:
   columns (Klondike, Spider, FreeCell, Yukon, Scorpion, Golf) and pyramid/TriPeaks. Card size is the largest of 13×11, 11×9, 9×7, 7×5
   that fits the window and is not above `min(Settings::card_size, scale.card_cap)`; a step in `layout::SCALES`

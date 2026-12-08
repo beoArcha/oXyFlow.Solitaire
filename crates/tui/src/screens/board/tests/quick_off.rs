@@ -32,6 +32,7 @@ fn set_quick_move(h: &mut Harness, quick_move: bool) {
         quick_move,
         ..Settings::default()
     }));
+    h.lines();
 }
 
 /// A tableau pile with a transfer from it, and the count of that transfer.

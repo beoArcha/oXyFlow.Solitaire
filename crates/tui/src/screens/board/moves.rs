@@ -28,7 +28,7 @@ impl BoardScreen {
     }
 
     pub(super) fn quick_move(&mut self) -> Effect {
-        if !self.quick_move {
+        if !self.drawn.aids.quick_move {
             return self.refuse_quick_off();
         }
         let found = match &self.pick {
@@ -50,7 +50,7 @@ impl BoardScreen {
         if self.pick.is_some() {
             return None;
         }
-        match self.waste_key.effective(self.quick_move) {
+        match self.drawn.aids.waste_key {
             WasteKey::Off => None,
             WasteKey::SemiAutomatic => waste_to(legal, self.cursor.pile),
             WasteKey::Automatic => waste_quick(legal),
@@ -59,10 +59,10 @@ impl BoardScreen {
 
     /// Quick-moves the exposed top card of the waste pile without moving the cursor.
     pub(super) fn waste_quick_move(&mut self) -> Effect {
-        if !self.quick_move {
+        if !self.drawn.aids.quick_move {
             return self.refuse_quick_off();
         }
-        if self.waste_key == WasteKey::Off {
+        if !self.drawn.aids.waste_key.plays() {
             self.status = Some(status::WASTE_QUICK_OFF);
             self.cue(SoundCue::Illegal);
             return Effect::None;
@@ -84,7 +84,7 @@ impl BoardScreen {
         if let Some(choice) = self.waste_move(&legal) {
             return self.play_from(choice.mv, MoveSource::Quick);
         }
-        match self.waste_key {
+        match self.drawn.aids.waste_key {
             WasteKey::Off => Effect::None,
             WasteKey::SemiAutomatic => {
                 let has_waste =

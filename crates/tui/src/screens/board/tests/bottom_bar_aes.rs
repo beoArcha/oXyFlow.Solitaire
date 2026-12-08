@@ -205,11 +205,12 @@ fn quick_move_off_hides_a_and_e_and_lets_s_stand_alone() {
             pos(&segs, Action::Stock).is_some(),
             "{variant:?}: s stands alone"
         );
-        let entry = waste_entry(&h);
-        assert!(!entry.active);
-        assert_eq!(
-            entry.reason.as_deref(),
-            Some(t("board.moves.reason.quick_off").as_ref())
+        assert!(
+            !board(&h)
+                .move_entries()
+                .iter()
+                .any(|entry| entry.action == Action::WasteQuickMove),
+            "{variant:?}: quick move off leaves no waste row"
         );
     }
 }
@@ -241,6 +242,7 @@ fn moves_panel_and_window_list_e_when_available_and_explain_when_unavailable() {
 
     let before = moves_made(&h);
     h.resize(100, 30);
+    h.lines();
     h.type_char('v');
     assert!(matches!(h.app.modal(), Some(Modal::Moves(_))));
     let (col, row) = h.find(&label).expect("label in moves window");

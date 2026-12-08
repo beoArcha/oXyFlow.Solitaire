@@ -31,26 +31,25 @@ pub(super) struct Scene<'a> {
     pub covered: bool,
     pub guidance: Option<&'a Guidance>,
     pub chrome: layout::Chrome,
+    pub geometry: Option<&'a layout::BoardGeometry>,
     pub entries: &'a [MoveEntry],
     pub focus: Option<usize>,
 }
 
-fn draw_board(frame: &mut Frame, body: Rect, session: &Session, marks: &Marks, ctx: &ViewCtx<'_>) {
+fn draw_board(
+    frame: &mut Frame,
+    body: Rect,
+    session: &Session,
+    geometry: &layout::BoardGeometry,
+    marks: &Marks,
+    ctx: &ViewCtx<'_>,
+) {
     let piles = session.game().piles();
-    let limit = ctx.settings.card_size.size();
-    let geometry = layout::compute_for_scale(
-        session.variant(),
-        &piles,
-        body,
-        limit,
-        ctx.settings.low_vision,
-        ctx.settings.interface_size,
-    );
     let recycle = counters::can_recycle(session);
     for (snapshot, placed) in piles.iter().zip(&geometry.piles) {
         pile::draw(frame.buffer_mut(), snapshot, placed, marks, recycle, ctx);
     }
-    aura::draw(frame.buffer_mut(), body, &geometry, marks, ctx);
+    aura::draw(frame.buffer_mut(), body, geometry, marks, ctx);
 }
 
 fn draw_panel(frame: &mut Frame, rect: Rect, scene: &Scene<'_>, ctx: &ViewCtx<'_>) {
@@ -98,8 +97,10 @@ pub(super) fn render(
     if table.theme.field_edge() {
         edge::draw(frame.buffer_mut(), parts.field, &table);
     }
-    if let Some(session) = scene.session.filter(|_| !scene.covered) {
-        draw_board(frame, parts.body, session, scene.marks, &table);
+    if let (Some(session), Some(geometry)) =
+        (scene.session.filter(|_| !scene.covered), scene.geometry)
+    {
+        draw_board(frame, parts.body, session, geometry, scene.marks, &table);
     }
     let buttons = controls::draw(
         frame,
@@ -136,6 +137,7 @@ pub(super) fn draw(
         covered: board.covered,
         guidance: guidance.as_ref(),
         chrome: board.chrome(),
+        geometry: board.placed(),
         entries: &entries,
         focus: board.panel_focus.filter(|_| board.moves_shown()),
     };

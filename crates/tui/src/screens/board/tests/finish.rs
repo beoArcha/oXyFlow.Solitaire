@@ -75,6 +75,7 @@ pub(super) fn at_forced_win(
     };
     h.app.apply(Effect::Apply(settings));
     h.app.apply(Effect::Resume);
+    h.lines();
     let base = moves_made(&h);
     let finish = session.forced_finish().map_or(0, |moves| moves.len());
     (h, base, finish)

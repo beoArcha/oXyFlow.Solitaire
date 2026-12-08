@@ -32,11 +32,9 @@ fn empty_stock(h: &mut Harness) {
 
 fn stock_slot(h: &mut Harness) -> Rect {
     h.lines();
-    let board = board(h);
-    let piles = board.piles();
-    board
-        .geometry(&piles)
-        .and_then(|geometry| geometry.pile(PileRef::Stock).map(|placed| placed.slot))
+    placed(h)
+        .pile(PileRef::Stock)
+        .map(|placed| placed.slot)
         .unwrap_or_default()
 }
 

@@ -48,6 +48,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::BoardScreen;
 use super::cursor::{Cursor, max_depth};
 use crate::audio::SoundCue;
+use crate::layout::BoardGeometry;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 use crate::storage::{GameId, SavedGame};
@@ -60,6 +61,7 @@ pub(super) fn start(variant: Variant, seed: u64) -> Harness {
         seed: Some(seed),
         undo_allowed: true,
     });
+    h.lines();
     h
 }
 
@@ -70,6 +72,7 @@ pub(super) fn start_no_undo(variant: Variant, seed: u64) -> Harness {
         seed: Some(seed),
         undo_allowed: false,
     });
+    h.lines();
     h
 }
 
@@ -89,6 +92,7 @@ pub(super) fn resumed(variant: Variant, seed: u64, moves: &[Move]) -> Harness {
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
     h.app.apply(Effect::Resume);
+    h.lines();
     h
 }
 
@@ -109,6 +113,14 @@ pub(super) fn hint_moves(variant: Variant, seed: u64) -> Vec<Move> {
 
 pub(super) fn board(h: &Harness) -> &BoardScreen {
     h.app.board()
+}
+
+/// The piles as the screen was drawn last; draw first when the game changed since.
+pub(super) fn placed(h: &Harness) -> BoardGeometry {
+    match board(h).placed() {
+        Some(geometry) => geometry.clone(),
+        None => unreachable!("every test starts a game"),
+    }
 }
 
 pub(super) fn session(h: &Harness) -> &Session {

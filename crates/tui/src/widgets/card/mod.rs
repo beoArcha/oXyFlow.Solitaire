@@ -45,6 +45,24 @@ pub enum Face {
     Slot(Placeholder),
 }
 
+impl Face {
+    /// Whether the position shows a face-up card.
+    pub const fn is_up(self) -> bool {
+        match self {
+            Face::Up(_) => true,
+            Face::Down | Face::Slot(_) => false,
+        }
+    }
+
+    /// Whether the position is an empty slot.
+    pub const fn is_slot(self) -> bool {
+        match self {
+            Face::Slot(_) => true,
+            Face::Up(_) | Face::Down => false,
+        }
+    }
+}
+
 /// The localized label of a rank: `A`, `2` … `10`, `J`, `Q`, `K`.
 pub fn rank_text(rank: Rank) -> String {
     let key = match rank {
@@ -86,7 +104,7 @@ struct Look {
 fn look(face: Face, mark: Mark, ctx: &ViewCtx<'_>) -> Look {
     let theme = ctx.theme;
     let low_vision = ctx.settings.low_vision;
-    let blocked = mark.blocked && matches!(face, Face::Up(_));
+    let blocked = mark.blocked && face.is_up();
     let mut fill = match face {
         Face::Up(card) => {
             if ctx.settings.four_color_deck {
@@ -98,16 +116,14 @@ fn look(face: Face, mark: Mark, ctx: &ViewCtx<'_>) -> Look {
         Face::Down => back::style(ctx),
         Face::Slot(_) => theme.style(Token::Slot, Token::Table),
     };
-    if low_vision && matches!(face, Face::Up(_)) {
+    if low_vision && face.is_up() {
         fill = fill.add_modifier(Modifier::BOLD);
     }
     let mut border = match mark.token() {
         Some(Token::BorderFocus) => theme.style(Token::BorderFocus, Token::Surface),
         Some(token) => theme.style(token, Token::Table),
-        None => match face {
-            Face::Slot(_) => theme.style(Token::Slot, Token::Table),
-            _ => fill,
-        },
+        None if face.is_slot() => theme.style(Token::Slot, Token::Table),
+        None => fill,
     };
     if low_vision && (mark.focus || mark.target) {
         border = border.add_modifier(Modifier::BOLD);

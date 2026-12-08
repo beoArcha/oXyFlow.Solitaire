@@ -36,24 +36,23 @@ const fn entry(actions: &'static [Action], label: &'static str) -> Entry {
 }
 
 fn push_quick_rows(rows: &mut Vec<Entry>, waste_moves: bool, waste_key: WasteKey) {
+    let display = waste_key.display();
     match (waste_moves, waste_key) {
-        (false, WasteKey::Off | WasteKey::SemiAutomatic | WasteKey::Automatic)
-        | (true, WasteKey::Off) => {
+        (false, WasteKey::Off | WasteKey::SemiAutomatic | WasteKey::Automatic) => {
             rows.push(entry(&[Action::QuickMove], "board.guide.quick"));
+        }
+        (true, WasteKey::Off) => {
+            rows.push(entry(&[Action::QuickMove], display.guide_key));
         }
         (true, WasteKey::SemiAutomatic) => {
             rows.push(entry(&[Action::QuickMove], "board.guide.quick"));
-            if let Some(display) = waste_key.display() {
-                rows.push(entry(&[Action::WasteQuickMove], display.guide_key));
-            }
+            rows.push(entry(&[Action::WasteQuickMove], display.guide_key));
         }
         (true, WasteKey::Automatic) => {
-            if let Some(display) = waste_key.display() {
-                rows.push(entry(
-                    &[Action::QuickMove, Action::WasteQuickMove],
-                    display.guide_key,
-                ));
-            }
+            rows.push(entry(
+                &[Action::QuickMove, Action::WasteQuickMove],
+                display.guide_key,
+            ));
         }
     }
 }

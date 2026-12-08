@@ -482,6 +482,33 @@ fn select_and_stock_give_the_same_reason_on_an_exhausted_empty_stock() {
 }
 
 #[test]
+fn a_row_clicked_after_the_settings_changed_runs_what_was_drawn() {
+    let mut h = english(KLONDIKE, STANDARD);
+    let (from, _, count) = match first_transfer(&h) {
+        Some(found) => found,
+        None => unreachable!("the seed offers a transfer"),
+    };
+    h.app.board_mut().cursor = crate::screens::board::cursor::Cursor {
+        pile: from,
+        depth: usize::from(count),
+    };
+    let quick = entry(&h, Action::QuickMove);
+    assert!(quick.active, "quick move is offered on this deal");
+    let label = quick.label;
+    let Some((column, row)) = h.find(&label) else {
+        unreachable!("the moves panel draws the quick move row");
+    };
+
+    h.app.apply(Effect::Apply(Settings {
+        quick_move: false,
+        ..h.app.settings().clone()
+    }));
+
+    h.click(column + 1, row);
+    assert_eq!(moves_made(&h), 1, "the drawn row ran as it said");
+}
+
+#[test]
 fn board_entries_table_covers_every_board_action_and_round_trips() {
     use std::collections::HashSet;
 

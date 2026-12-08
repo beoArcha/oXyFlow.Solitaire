@@ -135,10 +135,9 @@ fn removed_positions_are_skipped_and_the_cursor_leaves_them() {
     drag(&mut h, position(6, 4), position(6, 5));
     assert!(focusable_cursor(&h));
     assert_ne!(cursor(&h).0, position(6, 5));
+    h.lines();
     let piles = session(&h).game().piles();
-    let Some(geometry) = board(&h).geometry(&piles) else {
-        unreachable!("a game is running")
-    };
+    let geometry = placed(&h);
     for snapshot in piles.iter().filter(|s| focusable(s)) {
         for dir in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
             let next = nearest(&piles, &geometry, snapshot.pile, dir);
