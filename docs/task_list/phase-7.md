@@ -31,10 +31,13 @@ Nothing runs. Not exit criteria, still planned in this phase: O-159, P7-70 and P
 
 **Order.**
 
-1. Lane A: O-159; its main-menu entry is one row of `main_menu/items.rs` (P7-68).
-2. Lane B (T-73): P7-70 (P7-63 and P7-68, which share `app/*` with it, are done); P7-71 last.
-   O-159 and P7-70 can run beside each other; both touch `app/menu_cues.rs`, so each keeps to its own part.
-3. The phase gate: the exit criteria above, then the 0.7 test release.
+1. P7-70 (T-73; P7-63 and P7-68, which share `app/*` with it, are done).
+2. O-159 after P7-70: both touch `app/event.rs` and `app/menu_cues.rs`, so they run one after another, and O-159 adds
+   its screen to the one-owner-per-screen structure of P7-70. Its main-menu entry is one row of `main_menu/items.rs`
+   (P7-68).
+3. P7-71 last, after all of them.
+4. The phase gate checks only the exit criteria above, which are all done, so it can run now and does not wait for 1-3;
+   then the 0.7 test release.
 
 **Agreements per card.**
 

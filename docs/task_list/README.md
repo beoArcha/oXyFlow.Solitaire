@@ -93,9 +93,10 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
 7. Phase 7 (0.7, now). **Done:** the card style, the games and the dev screenshots (P7-04 to P7-09, P7-57), the solver and
    check cards of lanes A and B up to O-153, the achievement storage and events O-121 and O-158, the FreeCell family step
    P7-10 and P7-11, the game families P7-59 and P7-60 (T-72), and the SOLID findings P7-61, P7-62, P7-64, P7-65 and
-   P7-69, then P7-63, P7-66, P7-67 and P7-68 (T-73). Every exit criterion of the phase is done; the phase gate can run.
-   **Running:** none (status 2026-12-08). **Waiting, in this order:** O-159 achievements screen (its menu entry is one
-   row of the P7-68 table) and P7-70 app, beside each other; P7-71 last.
+   P7-69, then P7-63, P7-66, P7-67 and P7-68 (T-73). Every exit criterion of the phase is done; the phase gate can run;
+   it does not wait for the cards below. **Running:** none (status 2026-12-08). **Waiting, in this order:** P7-70 app →
+   O-159 achievements screen (its menu entry is one row of the P7-68 table; both share `app/event.rs` and
+   `app/menu_cues.rs`, so they run one after another) → P7-71 last.
    **Milestone: 0.7, a test release of the full game.**
 8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68, T-69, T-70), with lane C for the solver and hint
    cards, since T-70 P8-58 → P8-59 → P8-60 → P6-15 → P8-61 → P6-17 → P7-13 → O-137 → P6-11 → P6-10 towards one shared solver
