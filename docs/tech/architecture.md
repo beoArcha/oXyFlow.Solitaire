@@ -88,11 +88,22 @@ impl Move { pub fn source(&self) -> Option<PileRef>; pub fn target(&self) -> Opt
 pub enum MoveError { /* rejection reasons: Unsupported, NoSuchPile, EmptySource, FaceDown,
                         InvalidSequence, TargetRejects, StockEmpty, EmptyColumnBlocksDeal, … */ }
 
+pub enum GameFamily { Klondike, Spider, FreeCell, Pyramid, Yukon, Scorpion, Golf, TriPeaks } // GameFamily::ALL in menu order (P7-59, T-72)
+pub enum StockKind { None, DrawToWaste, DealRows }          // StockKind::is_present()
+pub enum FoundationOrder { None, AceUp, KingDown, PairsToThirteen }
+pub struct VariantSpec {                                    // one exhaustive match per concrete Variant (P7-59, T-72)
+    pub family: GameFamily, pub name: &'static str, pub aliases: &'static [&'static str],
+    pub deck_size: u16, pub stock: StockKind, pub has_reserve: bool,
+    pub waste_moves: bool, pub runs: bool, pub pair_removal: bool, pub foundation: FoundationOrder,
+}
 pub enum Variant { Klondike(DrawCount), Spider(SuitCount), FreeCell(FreeCellRules), Pyramid(PyramidRules), Yukon(YukonRules), Scorpion(ScorpionRules), Golf, TriPeaks }
 impl Variant {
     pub const ALL: [Variant; 19];                            // every concrete variant, menu order
-    pub const fn has_stock(self) -> bool;                   // false for FreeCell, Three Blind Mice and Yukon except Australian Patience
-    pub const fn has_reserve(self) -> bool;                 // Three Blind Mice: cells whose cards leave and that take none
+    pub const fn spec(self) -> VariantSpec;                  // exhaustive over concrete variants, no `_` or `Family(_)`
+    pub const fn family(self) -> GameFamily;                 // self.spec().family
+    pub const fn has_stock(self) -> bool;                    // self.spec().stock.is_present()
+    pub const fn has_reserve(self) -> bool;                  // self.spec().has_reserve
+    pub fn from_slug(slug: &str) -> Option<Self>;            // ASCII case-insensitive match on spec.name or spec.aliases
 }
 pub enum DrawCount { One, Three }
 pub enum SuitCount { One, Two, Four }
@@ -216,10 +227,11 @@ Rules of the `Game` contract:
   pub enum Verdict { Winnable { moves: Vec<Move> }, Unwinnable, Unknown }
   pub struct SolveBudget { pub nodes: u64 }                 // a count of generated positions, never time
   impl SolveBudget { pub const fn nodes(n: u64) -> Self; pub const fn default_for(v: Variant) -> Self }
+  pub const fn default_budget(variant: Variant) -> Option<u64>; // P7-59, T-72: single exhaustive table; None for Scorpion, Some(nodes) otherwise
   pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict;
   pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used
   pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Verdict;  // O-115
-  pub const fn has_model(variant: Variant) -> bool;          // false for Scorpion; true for every other variant; false: Unknown at once, 0 nodes
+  pub const fn has_model(variant: Variant) -> bool;          // default_budget(variant).is_some(); false: Unknown at once, 0 nodes
   ```
 
   Every variant except the Scorpion family has a model. The Yukon family (P4-10f, decision T-41) is one model for all five rule

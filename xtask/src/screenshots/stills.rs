@@ -1,20 +1,22 @@
 //! The still screenshots: every screen, and the board in every theme.
 
+use oxysol_core::{DrawCount, FreeCellRules, PyramidRules, SuitCount, Variant};
 use oxysol_tui::Headless;
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::headless::svg::Options;
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::theme::ThemeId;
 
-use super::{Body, Image, ScreenshotError, headless, press, press_all, type_text};
+use super::{Body, Image, ScreenshotError, headless, press_all, type_text};
 
 const SEED: u64 = 7;
 const BOARD: (u16, u16) = (140, 40);
 const SCREEN: (u16, u16) = (100, 34);
 
-const SPIDER_TWO_SUITS: usize = 3;
-const FREECELL: usize = 5;
-const PYRAMID_RELAXED: usize = 7;
+const KLONDIKE_ONE: Variant = Variant::Klondike(DrawCount::One);
+const SPIDER_TWO_SUITS: Variant = Variant::Spider(SuitCount::Two);
+const FREECELL: Variant = Variant::FreeCell(FreeCellRules::Classic);
+const PYRAMID_RELAXED: Variant = Variant::Pyramid(PyramidRules::Relaxed);
 
 const THEMES: [(&str, ThemeId); 5] = [
     ("theme-dark", ThemeId::Dark),
@@ -27,7 +29,7 @@ const THEMES: [(&str, ThemeId); 5] = [
 pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {
     let mut images = vec![
         still("menu", menu(locale)?),
-        still("klondike", board(locale, ThemeId::Dark, 0)?),
+        still("klondike", board(locale, ThemeId::Dark, KLONDIKE_ONE)?),
         still("spider", board(locale, ThemeId::Dark, SPIDER_TWO_SUITS)?),
         still("freecell", board(locale, ThemeId::Dark, FREECELL)?),
         still("pyramid", board(locale, ThemeId::Dark, PYRAMID_RELAXED)?),
@@ -74,25 +76,21 @@ fn help(locale: Locale) -> Result<Headless, ScreenshotError> {
     Ok(h)
 }
 
-/// A new game of the entry at `index` of the game selection, dealt from the fixed seed.
-fn board(locale: Locale, theme: ThemeId, index: usize) -> Result<Headless, ScreenshotError> {
+/// A new game of `variant`, dealt from the fixed seed.
+fn board(locale: Locale, theme: ThemeId, variant: Variant) -> Result<Headless, ScreenshotError> {
     let mut h = session(locale, theme, BOARD)?;
-    press(&mut h, KeyCode::Enter)?;
-    for _ in 0..index {
-        press(&mut h, KeyCode::Down)?;
-    }
-    press(&mut h, KeyCode::Enter)?;
+    h.start_game(variant, None, true);
     Ok(h)
 }
 
 fn hinted(locale: Locale, theme: ThemeId) -> Result<Headless, ScreenshotError> {
-    let mut h = board(locale, theme, 0)?;
+    let mut h = board(locale, theme, KLONDIKE_ONE)?;
     type_text(&mut h, "h")?;
     Ok(h)
 }
 
 fn opening(locale: Locale, theme: ThemeId) -> Result<Headless, ScreenshotError> {
-    let mut h = board(locale, theme, 0)?;
+    let mut h = board(locale, theme, KLONDIKE_ONE)?;
     press_all(&mut h, &[KeyCode::Right; 6])?;
     press_all(
         &mut h,

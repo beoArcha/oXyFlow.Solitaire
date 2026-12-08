@@ -63,9 +63,4 @@ impl ScorpionRules {
     pub(crate) const fn has_stock(self) -> bool {
         self.deal_plan().stock > 0
     }
-
-    /// Whether the deal puts cards into reserve cells.
-    pub(crate) const fn has_reserve(self) -> bool {
-        self.deal_plan().reserves > 0
-    }
 }

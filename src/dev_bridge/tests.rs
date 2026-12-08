@@ -1,9 +1,10 @@
 use std::io::Cursor;
 
+use oxysol_core::Variant;
 use oxysol_tui::crossterm::event::{KeyCode, KeyModifiers};
 use oxysol_tui::{Input, OverlayKind, ScreenKind};
 
-use super::input_map::{parse_key_event, parse_mouse_inputs};
+use super::input_map::{StartTarget, parse_game, parse_key_event, parse_mouse_inputs};
 use super::log::DevLog;
 use super::{BridgeError, run_streams, run_with_options};
 
@@ -131,4 +132,30 @@ fn dev_log_appends_structured_entries_and_errors_on_missing_parent() {
     assert!(count_kind("move") >= 4);
     assert!(count_kind("error") >= 4);
     assert!(entries.iter().all(|e| e.get("frame_id").is_some()));
+}
+
+#[test]
+fn parse_game_accepts_menu_and_every_variant_slug_and_alias() {
+    assert_eq!(parse_game(None).unwrap(), StartTarget::Menu);
+    assert_eq!(parse_game(Some("")).unwrap(), StartTarget::Menu);
+    assert_eq!(parse_game(Some("menu")).unwrap(), StartTarget::Menu);
+    assert_eq!(parse_game(Some(" MENU ")).unwrap(), StartTarget::Menu);
+
+    for variant in Variant::ALL {
+        let spec = variant.spec();
+        assert_eq!(
+            parse_game(Some(spec.name)).unwrap(),
+            StartTarget::Game(variant),
+            "{variant:?}"
+        );
+        for &alias in spec.aliases {
+            assert_eq!(
+                parse_game(Some(alias)).unwrap(),
+                StartTarget::Game(variant),
+                "{alias}"
+            );
+        }
+    }
+
+    assert!(parse_game(Some("nonexistent")).is_err());
 }
