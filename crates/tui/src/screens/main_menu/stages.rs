@@ -1,18 +1,20 @@
-//! The stage changes of the main menu: what a game list, a seed screen and the Back key do to the
-//! stage, and the start effect of a seed chosen on the seed screen.
+//! The stage changes of the main menu: what a game picker, a seed screen and a chosen seed do to
+//! the stage, and the focus place the menu sounds read.
 
 use oxysol_core::Variant;
 
 use super::banner::BannerButton;
 use super::seed_screen::{Outcome, SeedScreen};
-use super::{GameSelect, MainMenu, Stage};
+use super::{GameSelect, MainMenu, MenuFocus, Stage};
+use crate::app::Screen;
+use crate::screens::game_select::Purpose;
 use crate::screens::{Effect, ViewCtx};
+use crate::settings::GameGroup;
 
 const VIEW_ITEMS: usize = 0;
 const VIEW_LANGUAGE: usize = 1;
-const VIEW_GAME: usize = 2;
-const VIEW_VARIANTS: usize = 3;
-const VIEW_SEED: usize = 4;
+pub(super) const VIEW_GAMES: usize = 2;
+const VIEW_SEED: usize = 3;
 const ROW_LANGUAGE: usize = usize::MAX;
 const ROW_BANNER_YES: usize = usize::MAX - 1;
 const ROW_BANNER_NOT_NOW: usize = usize::MAX - 2;
@@ -23,51 +25,56 @@ impl MainMenu {
     pub(crate) fn take_refused(&mut self) -> bool {
         match &mut self.stage {
             Stage::Seed(screen) => screen.take_refused(),
-            _ => false,
+            Stage::Items | Stage::Games(_) => false,
         }
     }
 
     /// The view open on the menu and the row focused in it, for the menu sounds. A view has a
-    /// greater number than the view it opens from.
-    pub(crate) fn focus_place(&self, favourites: &[Variant]) -> (usize, usize) {
+    /// greater number than the view it opens from. `favourites` and `folded` are the ones of the
+    /// settings.
+    pub(crate) fn focus_place(
+        &self,
+        favourites: &[Variant],
+        folded: &[GameGroup],
+    ) -> (usize, usize) {
         if self.picker.is_open() {
             return (VIEW_LANGUAGE, self.picker.focus_index());
         }
         match &self.stage {
             Stage::Items => (VIEW_ITEMS, self.items_row()),
-            Stage::Game(game) => (VIEW_GAME, game.focus_row(favourites)),
-            Stage::Variants { picker } => (VIEW_VARIANTS, picker.focus_row(favourites)),
+            Stage::Games(picker) => (VIEW_GAMES, picker.focus_row(favourites, folded)),
             Stage::Seed(screen) => (VIEW_SEED + screen.page_view(), screen.focus_row()),
         }
     }
 
     fn items_row(&self) -> usize {
-        if self.selector_focus {
-            return ROW_LANGUAGE;
-        }
-        match self.banner_focus {
-            Some(BannerButton::Yes) => ROW_BANNER_YES,
-            Some(BannerButton::NotNow) => ROW_BANNER_NOT_NOW,
-            None => self.list.focus(),
+        match self.focus {
+            MenuFocus::Language => ROW_LANGUAGE,
+            MenuFocus::Items => self.list.focus(),
+            MenuFocus::Banner(BannerButton::Yes) => ROW_BANNER_YES,
+            MenuFocus::Banner(BannerButton::NotNow) => ROW_BANNER_NOT_NOW,
         }
     }
 
-    pub(super) fn leave_variants_on_start(&mut self, effect: Effect) -> Effect {
-        if matches!(effect, Effect::Start { .. }) {
+    /// Turns what the game picker asked for into the menu's next stage: a chosen game opens its
+    /// seed screen when the picker was opened for "New game from seed", a started game or Back
+    /// returns to the items.
+    pub(super) fn after_games(&mut self, purpose: Purpose, effect: Effect) -> Effect {
+        if effect == Effect::Goto(Screen::MainMenu) {
             self.stage = Stage::Items;
+            return Effect::None;
+        }
+        if let Effect::Start { variant, .. } = &effect {
+            match purpose {
+                Purpose::Play => self.stage = Stage::Items,
+                Purpose::BeforeSeed => {
+                    self.stage =
+                        Stage::Seed(SeedScreen::new(*variant, self.played.of_variant(*variant)));
+                    return Effect::None;
+                }
+            }
         }
         effect
-    }
-
-    /// The game list of "New game from seed" starts nothing: a chosen game opens its seed screen.
-    pub(super) fn after_game(&mut self, effect: Effect) -> Effect {
-        match effect {
-            Effect::Start { variant, .. } => {
-                self.stage = Stage::Seed(SeedScreen::new(variant, self.played.of_variant(variant)));
-                Effect::None
-            }
-            other => other,
-        }
     }
 
     /// Turns the seed screen's outcome into the menu's stage and, for a seed, the start effect.
@@ -75,7 +82,7 @@ impl MainMenu {
         match outcome {
             Outcome::Stay => Effect::None,
             Outcome::Leave => {
-                self.stage = Stage::Game(GameSelect::before_seed());
+                self.stage = Stage::Games(GameSelect::before_seed());
                 Effect::None
             }
             Outcome::Start { variant, seed } => {
@@ -99,21 +106,6 @@ impl MainMenu {
                     options,
                     undo_allowed,
                 }
-            }
-        }
-    }
-
-    /// Esc or Back: a seed screen goes back one page (the game list from its options), every other
-    /// stage goes back to the items. The games of a command-line seed have no earlier page.
-    pub(super) fn back(&mut self, ctx: &ViewCtx<'_>) -> Effect {
-        match &mut self.stage {
-            Stage::Seed(screen) => {
-                let outcome = screen.back();
-                self.after_seed(outcome, ctx)
-            }
-            _ => {
-                self.stage = Stage::Items;
-                Effect::None
             }
         }
     }

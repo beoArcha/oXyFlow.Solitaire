@@ -364,7 +364,8 @@ impl App {
                 game_select_data(
                     "game_select",
                     mode,
-                    self.select.dev_state(&self.settings.favourites),
+                    self.select
+                        .dev_state(&self.settings.favourites, &self.settings.folded_families),
                 )
             }
             Screen::Board => self.board_snapshot(),
@@ -374,9 +375,11 @@ impl App {
     }
 
     fn main_menu_snapshot(&self) -> ScreenData {
-        let m = self
-            .menu
-            .dev_state(self.saved.is_some(), &self.settings.favourites);
+        let m = self.menu.dev_state(
+            self.saved.is_some(),
+            &self.settings.favourites,
+            &self.settings.folded_families,
+        );
         if let Some(gs) = m.game_select {
             let mode = if gs.searching { "searching" } else { m.mode };
             return game_select_data("main_menu", mode, gs);
