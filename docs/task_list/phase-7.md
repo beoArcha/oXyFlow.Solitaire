@@ -20,6 +20,69 @@ phase 8 (T-69).
 
 Order of work: the section "The test release first" below (decision T-69).
 
+## Finishing the phase: state and agreements (2026-12-08)
+
+This section is the hand-over for the orchestrator that finishes phase 7. It holds everything agreed so far that is not
+already in a card; the cards and `docs/tech/decisions.md` stay the contract.
+
+**State.** Done since 2026-12-07: P7-10, O-121, O-158, P7-59, P7-60, P7-61, P7-62 and P7-64 (#429 merges last). Nothing
+runs. Two exit criteria are open: **P7-11** and **P7-65**. Not exit criteria, but planned in this phase: O-159, P7-63,
+P7-66, P7-67, P7-68, P7-69, P7-70 and P7-71.
+
+**Order.**
+
+1. Lane A: P7-11 (unblocked: P7-10 and P7-60 are done) → O-159 (O-121 and O-158 are done; P7-68 first if it can,
+   because O-159 adds a main-menu entry).
+2. Lane B (T-73): P7-65 → P7-67; P7-63; beside them P7-66, P7-68, P7-69, P7-70; P7-71 last, after all of them.
+3. The phase gate after P7-11 and P7-65: the exit criteria above, then the 0.7 test release.
+
+**Agreements per card.**
+
+- **P7-65:** the owner decisions are in the card (waste rule from `variant.spec().waste_moves`, "Turn stock" everywhere,
+  four extra files). Step a (analysis) is already done in the stopped run of 2026-12-07; its findings: Golf and TriPeaks
+  list a dead `e` entry because `needs_missing_pile` checks that a waste pile exists, not that cards can leave it; "Turn
+  waste over" is shown in single-pass games; `Select` and `Stock` give different reasons on an empty stock; `_` arms in
+  `panel_key`, `same_move`, `guide/keys.rs` and `widgets/pile.rs`. P7-60 left Golf's `Do:` row offering "+/-: change run
+  size" (`screens/board/guidance.rs`); P7-65 removes it with the table.
+- **P7-11:** implementer Hydrogen (not DeepSeek Flash: the FreeCell solver model must cover 8 cells and Seahaven's
+  same-suit building with kings only on empty columns; a capacity that is too small prunes winnable deals). Reuse
+  `freecell_run_capacity` of P7-10 and the P7-56 codec. Solver measurements run alone: the implementer stops with
+  `READY TO MEASURE`, the other lane pauses, then measures seeds 0-49 in a release build and writes the table into the PR
+  and into T-29.
+- **P7-64:** `q` asks and quits from every screen; while a text field has the focus it types the letter (owner,
+  2026-12-07).
+- **P7-71:** replaces the source-scanning test `tui_production_code_has_no_wildcard_arms_on_variant_or_game_family`
+  (`screens/variant_ui.rs`, P7-60) with a `syn`-based rule in `cargo xtask lint`, which reads the matched expression and
+  so has no false positives.
+- **T-73 cards (P7-61 to P7-71):** one card, one pull request, steps a to f; implementer Hydrogen or DeepSeek Flash,
+  reviewer Opus or Neon. `_` stays only for open domains (`KeyCode`, characters, numbers, external enums).
+
+**How the work runs.**
+
+- Models: OpenCode Go only for DeepSeek Flash; medium and hard cards go to Gemini 4 Hydrogen (high), each in its own
+  worktree; Gemini 4 Neon for solver cards, analyses and reviews. Antigravity work is reviewed by Claude, Claude work by
+  Antigravity.
+- A brief names the card, the start commands, the files (extra files in `crates/tui` only for visibility or passing data,
+  named in the report; `crates/core`, `src/` or a new dependency means stop and ask), the files other running agents
+  touch, the rules of `AGENTS.md`, and ends with `preflight`, `check --quick` in the foreground and a PR without
+  auto-merge.
+- Parallel cards that share files (for example `app/event.rs`) each keep to their own part; whoever merges later merges
+  `origin/main` into the branch. Large conflicts go back to the author, who knows both sides.
+- Merge: a PR that is behind gets `origin/main` merged locally and pushed, never GitHub's "Update branch" (its commit can
+  block on the unattributed-changes rule); then `gh pr merge N --squash --auto --match-head-commit <SHA>`.
+- `docs/task_list/README.md` is updated in batches by the orchestrator, never in a card PR.
+
+**Pitfalls seen in this phase.**
+
+- Tests that capture `tracing` output must not depend on callsite interest cached by parallel tests: run the scenario
+  once to register the callsites, call `tracing::callsite::rebuild_interest_cache()`, then measure (O-158).
+- A core type change (P7-10 made `Variant::FreeCell` a tuple variant) breaks tests in open PRs that merge later: run the
+  check again after merging `origin/main`.
+- `cargo xtask check --quick` takes 10 minutes or more while other agents build; run it in the foreground or wait for the
+  background run, never end a turn while it runs.
+- Files are CRLF; scripts that rewrite them keep the line endings.
+
+
 ## The test release first (2026-12-05)
 
 Owner, 2026-12-05, decision T-69: phase 7 ends with a test release of the full game, so it keeps what that release needs.
