@@ -86,12 +86,7 @@ const SETTINGS: Scope = Scope::Screens(&[Screen::Settings]);
 const STATS: Scope = Scope::Screens(&[Screen::Stats]);
 const BOARD_AND_STATS: Scope = Scope::Screens(&[Screen::Board, Screen::Stats]);
 
-const fn bind(
-    action: Action,
-    group: HelpGroup,
-    scope: Scope,
-    keys: &'static [KeySpec],
-) -> Binding {
+const fn bind(action: Action, group: HelpGroup, scope: Scope, keys: &'static [KeySpec]) -> Binding {
     Binding {
         action,
         keys,
@@ -187,8 +182,18 @@ pub const KEY_TABLE: [Binding; 48] = [
         BOARD,
         &[KeySpec::ch('e')],
     ),
-    bind(Action::RunMore, HelpGroup::Board, BOARD, &[KeySpec::ch('+')]),
-    bind(Action::RunLess, HelpGroup::Board, BOARD, &[KeySpec::ch('-')]),
+    bind(
+        Action::RunMore,
+        HelpGroup::Board,
+        BOARD,
+        &[KeySpec::ch('+')],
+    ),
+    bind(
+        Action::RunLess,
+        HelpGroup::Board,
+        BOARD,
+        &[KeySpec::ch('-')],
+    ),
     bind(
         Action::ZoomIn,
         HelpGroup::Display,

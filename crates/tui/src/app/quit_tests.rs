@@ -232,7 +232,10 @@ fn q_asks_before_quitting_on_every_screen_with_the_same_question_as_ctrl_c() {
         assert_eq!(h.app.screen(), screen);
         h.type_char('q');
         assert!(!h.app.should_quit(), "{screen:?} quit without asking");
-        assert!(quit_question(&mut h), "{screen:?} did not open quit question");
+        assert!(
+            quit_question(&mut h),
+            "{screen:?} did not open quit question"
+        );
         h.press(KeyCode::Esc);
         assert_eq!(h.app.screen(), screen);
         assert!(h.app.quit_asked.is_none());
