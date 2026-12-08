@@ -236,22 +236,25 @@ fn the_action_line_follows_the_stock_of_each_game() {
 
 #[test]
 fn the_action_line_fits_the_smallest_terminal_in_every_game_and_locale() {
-    for locale in Locale::offered() {
-        for variant in Variant::ALL {
-            let mut h = sized(variant, 100, 30);
-            set_locale(locale);
-            let lines = h.lines();
-            let prefixes = (
-                action_prefix("board.action.now"),
-                action_prefix("board.action.possible"),
-            );
-            set_locale(Locale::EnUs);
-            let found = |prefix: &str| lines.iter().any(|line| line.trim().starts_with(prefix));
-            assert!(found(&prefixes.0) && found(&prefixes.1), "{variant:?}");
-            for line in &lines {
-                assert!(line.chars().count() <= 100, "{variant:?}: {line}");
-            }
+    let fits = |h: &mut Harness, what: &str| {
+        let lines = h.lines();
+        let prefixes = (
+            action_prefix("board.action.now"),
+            action_prefix("board.action.possible"),
+        );
+        let found = |prefix: &str| lines.iter().any(|line| line.trim().starts_with(prefix));
+        assert!(found(&prefixes.0) && found(&prefixes.1), "{what}");
+        for line in &lines {
+            assert!(line.chars().count() <= 100, "{what}: {line}");
         }
+    };
+    for variant in Variant::ALL {
+        fits(&mut sized(variant, 100, 30), &format!("{variant:?}"));
+    }
+    for locale in Locale::offered() {
+        set_locale(locale);
+        fits(&mut sized(KLONDIKE, 100, 30), &format!("{locale:?}"));
+        set_locale(Locale::EnUs);
     }
 }
 

@@ -143,7 +143,7 @@ fn top_rect(geometry: &BoardGeometry, pile: PileRef) -> Option<Rect> {
 fn occupied(geometry: &BoardGeometry, x: u16, y: u16) -> bool {
     let at = Position::new(x, y);
     geometry.piles.iter().any(|placed| {
-        let drawn_slot = placed.cards.is_empty() && !matches!(placed.pile, PileRef::Pyramid { .. });
+        let drawn_slot = placed.cards.is_empty() && !placed.pile.is_pyramid();
         placed.cards.iter().any(|rect| rect.contains(at))
             || (drawn_slot && placed.slot.contains(at))
     })

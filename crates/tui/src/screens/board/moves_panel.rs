@@ -5,8 +5,7 @@
 mod entries;
 
 pub(crate) use entries::{
-    BOARD_ENTRIES, BoardEntry, LabelRule, Requirement, Surface, board_entry, is_foundation,
-    stock_label_key,
+    BOARD_ENTRIES, BoardEntry, LabelRule, Requirement, Surface, board_entry, stock_label_key,
 };
 
 use oxysol_core::{PileRef, Session};
@@ -110,14 +109,15 @@ impl BoardScreen {
                 .ok()
                 .and_then(|(_, found)| quick(&found)),
         };
-        is_foundation(best.and_then(|choice| choice.target))
+        best.and_then(|choice| choice.target)
+            .is_some_and(PileRef::is_foundation)
     }
 
     fn waste_quick_to_foundation(&self, session: &Session) -> bool {
         let target = self
             .waste_move(&session.game().legal_moves())
             .and_then(|choice| choice.target);
-        is_foundation(target)
+        target.is_some_and(PileRef::is_foundation)
     }
 
     fn reason_for(&self, session: &Session, rule: ReasonRule) -> Reason {

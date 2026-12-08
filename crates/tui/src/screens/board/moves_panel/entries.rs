@@ -432,17 +432,3 @@ pub(crate) const fn stock_label_key(stock: StockKind, surface: Surface) -> &'sta
         (StockKind::DrawToWaste | StockKind::None, Surface::Guide) => "board.guide.stock",
     }
 }
-
-pub(crate) const fn is_foundation(target: Option<PileRef>) -> bool {
-    match target {
-        Some(PileRef::Foundation(_)) => true,
-        Some(
-            PileRef::Stock
-            | PileRef::Waste
-            | PileRef::Tableau(_)
-            | PileRef::Cell(_)
-            | PileRef::Pyramid { .. },
-        )
-        | None => false,
-    }
-}

@@ -10,6 +10,10 @@ use super::size::{CardSize, cap_limit};
 use super::{BoardGeometry, PileGeometry};
 
 const ROWS: u16 = 7;
+/// The base-row slot of the pile that holds the removed cards.
+const REMOVED_SLOT: u16 = 2;
+/// The slot of a pile kind Pyramid does not deal: after the game's own, never another pile's slot.
+const OTHER_GAME_SLOT: u16 = 3;
 
 fn height_of(size: CardSize, step: u16, fan: FanScale) -> u16 {
     (ROWS - 1) * step + 2 * size.height + fan.row_gap(size)
@@ -50,7 +54,8 @@ impl Table {
             PileRef::Pyramid { row, index } => self.pyramid_card(u16::from(row), u16::from(index)),
             PileRef::Stock => self.base_slot(0),
             PileRef::Waste => self.base_slot(1),
-            _ => self.base_slot(2),
+            PileRef::Foundation(_) => self.base_slot(REMOVED_SLOT),
+            PileRef::Tableau(_) | PileRef::Cell(_) => self.base_slot(OTHER_GAME_SLOT),
         }
     }
 }
