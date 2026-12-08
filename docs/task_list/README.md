@@ -92,13 +92,11 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    (review 2026-11-26).
 7. Phase 7 (0.7, now). **Done:** the card style, the games and the dev screenshots (P7-04 to P7-09, P7-57), the solver and
    check cards of lanes A and B up to O-153, the achievement storage and events O-121 and O-158, the FreeCell family step
-   P7-10, the game families P7-59 and P7-60 (T-72), and the SOLID findings P7-61, P7-62 and P7-64 (T-73).
-   **Running:** none (status 2026-12-08). **Waiting, in this order:**
-   - lane A: P7-11 Eight Off and Seahaven Towers (unblocked by P7-60) → O-159 achievements screen;
-   - lane B (T-73): P7-65 board moves table (the last open exit criterion of the phase; its analysis is done and waits for
-     three owner answers) → P7-67 (needs P7-65); P7-63 dialogs (needs P7-62, done); beside them P7-66 piles (needs
-     P7-59, done), P7-68 main menu (before O-159 if it can, O-159 adds a menu entry), P7-69 theme, P7-70 app; P7-71
-     last, after all of them.
+   P7-10 and P7-11, the game families P7-59 and P7-60 (T-72), and the SOLID findings P7-61, P7-62, P7-64, P7-65 and
+   P7-69, then P7-63, P7-66, P7-67 and P7-68 (T-73). Every exit criterion of the phase is done; the phase gate can run;
+   it does not wait for the cards below. **Running:** none (status 2026-12-08). **Waiting, in this order:** P7-70 app →
+   O-159 achievements screen (its menu entry is one row of the P7-68 table; both share `app/event.rs` and
+   `app/menu_cues.rs`, so they run one after another) → P7-71 last.
    **Milestone: 0.7, a test release of the full game.**
 8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68, T-69, T-70), with lane C for the solver and hint
    cards, since T-70 P8-58 → P8-59 → P8-60 → P6-15 → P8-61 → P6-17 → P7-13 → O-137 → P6-11 → P6-10 towards one shared solver
@@ -417,7 +415,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-10 | FreeCell family: Baker's Game and a choice of 1 to 4 cells | Medium | P6-05, P6-12, P7-56 | DONE |
 | P7-59 | Core: game families and one descriptor per variant | Medium | P7-10 | DONE |
 | P7-60 | TUI: one presentation table per variant, family-level matches | Medium | P7-59 | DONE |
-| P7-11 | FreeCell family: Eight Off and Seahaven Towers | Medium | P7-10, P7-60 | TODO |
+| P7-11 | FreeCell family: Eight Off and Seahaven Towers | Medium | P7-10, P7-60 | DONE |
 | P7-12 | TriPeaks: an option without the King–Ace wrap | Small | P6-05 | DONE |
 | O-116 | The bottom bar: `a`, `e` and `s` by preference, only the ones that are available | Medium | O-110 | DONE |
 | O-117 | A setting for `e`: off, semi-automatic (to the focused pile) or automatic | Medium | O-116, O-150 | DONE |
@@ -442,13 +440,13 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-153 | Light theme with color vision: a focus frame that is visible on dialogs | Small | — | DONE |
 | P7-61 | Settings: one row family per sub-enum, no silent label | Medium | — | DONE |
 | P7-62 | Help: one window with its tabs, no lost state | Medium | — | DONE |
-| P7-63 | Dialogs: the win window and the text dialogs as their own types | Medium | P7-62 | TODO |
+| P7-63 | Dialogs: the win window and the text dialogs as their own types | Medium | P7-62 | DONE |
 | P7-64 | Keys: each binding has a scope, Quit and the help tell the truth | Medium | — | DONE |
-| P7-65 | Board: one table of the possible moves, one name per action | Medium | — | TODO |
-| P7-66 | Piles: the kind of a pile is a property of `PileRef` | Medium | P7-59 | TODO |
-| P7-67 | Board state: the effective waste key and the layout instead of copied settings | Medium | P7-65 | TODO |
-| P7-68 | Main menu: one game picker stage, focus as types, entries as one table | Medium | — | TODO |
-| P7-69 | Theme: every token in one table of its contrast pairs | Medium | — | TODO |
+| P7-65 | Board: one table of the possible moves, one name per action | Medium | — | DONE |
+| P7-66 | Piles: the kind of a pile is a property of `PileRef` | Medium | P7-59 | DONE |
+| P7-67 | Board state: the effective waste key and the layout instead of copied settings | Medium | P7-65 | DONE |
+| P7-68 | Main menu: one game picker stage, focus as types, entries as one table | Medium | — | DONE |
+| P7-69 | Theme: every token in one table of its contrast pairs | Medium | — | DONE |
 | P7-70 | App: one owner per screen, effects that say what they are | Medium | — | TODO |
 | P7-71 | TUI: the remaining matches on project types are exhaustive | Small | P7-61, P7-62, P7-63, P7-64, P7-65, P7-66, P7-67, P7-68, P7-69, P7-70 | TODO |
 | O-115 | Is it winnable? A check for the deal and for the current position | Medium | P5-05 (merged) | DONE |
