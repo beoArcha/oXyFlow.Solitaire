@@ -536,7 +536,7 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
 - **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
 - **Priority:** P2. Owner request 2026-12-07 (decision T-73).
 - **Depends on:** —
-- **Files:** `crates/tui/src/screens/board/{moves_panel,guidance,counters,zoom}.rs`, `crates/tui/src/widgets/guide/keys.rs`, `crates/tui/src/widgets/pile.rs`, `locales/*/board.toml`, tests
+- **Files:** `crates/tui/src/screens/board/{moves_panel,guidance,counters,zoom}.rs`, `crates/tui/src/widgets/guide/keys.rs`, `crates/tui/src/widgets/pile.rs`, `locales/*/board.toml`, and (owner, 2026-12-08) `crates/tui/src/screens/board/{mod,view,guide_view}.rs` and `crates/tui/src/widgets/guide/mod.rs` so the guide gets the stock state, tests
 - **Problem:** **Present bug:** in Klondike draw three, when the stock is empty and a pass is left, the `Do:` row and the guide say
   "turn stock" (`guidance.rs:34-39`, `guide/keys.rs:90-96`) and the possible moves panel says "Turn waste over"
   (`moves_panel.rs:57-63`): the name of one action is decided in three places, and the recycle state a fourth way
@@ -560,6 +560,12 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
     removed, each named with a reason in the PR body.
   - **f) Missing tests.** A test for each bug here (failing before the fix), and a test that makes the next member of
     the type a compile error or a red test instead of a silent default.
+- **Owner decisions (2026-12-08, after the analysis of step a):**
+  - Whether cards can leave the waste stays a rule of `oxysol-core`: the TUI reads `variant.spec().waste_moves` (P7-59) and
+    drops its own `has_waste_moves`; no new method in `Session`, because whether the waste is empty right now is read from the
+    board.
+  - The stock action is called "Turn stock" in all three places (Possible moves, `Do:` and the guide) in every state, in all
+    nine locales; "Turn waste over" stays only for the recycle, where the waste really goes back.
 - **Acceptance:** one name for the stock action in all three places, with a test for the state above; Golf and TriPeaks show no
   unusable `e`; adding a board action is one row in the table; no `_` on `Action` in `moves_panel.rs` and `zoom.rs`.
 
