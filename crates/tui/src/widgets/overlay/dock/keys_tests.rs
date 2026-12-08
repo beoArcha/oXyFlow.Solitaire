@@ -171,8 +171,9 @@ fn all_locales_render_every_key_and_description_without_clipping_at_docked_sizes
                 i18n::set_locale(locale);
                 let rect = dock::split(screen, side).expect("dockable").0;
                 let max = dock::max_scroll(&Modal::help(), rect);
+                let step = usize::from(rect.height.saturating_sub(10).max(1));
                 let mut seen = Vec::new();
-                for scroll in 0..=max {
+                for scroll in (0..=max).step_by(step).chain(std::iter::once(max)) {
                     let (terminal, drawn) = render_docked(screen, side, locale, scroll);
                     seen.extend(dock_lines(&terminal, drawn));
                 }

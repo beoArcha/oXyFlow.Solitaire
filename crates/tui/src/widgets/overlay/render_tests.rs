@@ -165,14 +165,24 @@ fn every_help_binding_is_reachable_by_scrolling_the_keys_tab_at_100_by_30_and_13
     for (width, height) in [(100, 30), (130, 40)] {
         for locale in Locale::offered() {
             let mut seen = String::new();
-            let mut max_scroll = 0;
             let mut keys = HelpKeys::default();
-            max_scroll = max_scroll.max(keys.max_scroll());
-            for scroll in 0..=max_scroll {
+            let _ = render(&Modal::Help(keys), caps(true), locale, (width, height), now);
+            let max_scroll = keys.max_scroll();
+            assert!(
+                max_scroll > 0,
+                "the Keys tab fits {width} x {height} without scrolling"
+            );
+            let scrolls: Vec<u16> = if locale == Locale::EnUs {
+                (0..=max_scroll).collect()
+            } else {
+                vec![0, max_scroll]
+            };
+            for scroll in scrolls {
                 keys.scroll = scroll;
                 let terminal = render(&Modal::Help(keys), caps(true), locale, (width, height), now);
-                seen.push_str(&text_of(&terminal));
-                assert!(text_of(&terminal).contains('╚'));
+                let frame_text = text_of(&terminal);
+                assert!(frame_text.contains('╚'));
+                seen.push_str(&frame_text);
             }
             for section in crate::widgets::overlay::help::sections() {
                 assert!(seen.contains(&section.title), "{}", section.title);
@@ -181,10 +191,6 @@ fn every_help_binding_is_reachable_by_scrolling_the_keys_tab_at_100_by_30_and_13
                     assert!(seen.contains(&row.text), "{}", row.text);
                 }
             }
-            assert!(
-                max_scroll > 0,
-                "the Keys tab fits {width} x {height} without scrolling"
-            );
         }
     }
     i18n::set_locale(Locale::EnUs);

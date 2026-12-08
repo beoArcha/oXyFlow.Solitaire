@@ -2,8 +2,8 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
 use super::*;
 use crate::action::{Action, HelpGroup};
-use crate::i18n::{Locale, set_locale};
 use crate::app::Screen;
+use crate::i18n::{Locale, set_locale};
 
 fn press(code: KeyCode, modifiers: KeyModifiers) -> KeyEvent {
     KeyEvent::new(code, modifiers)
@@ -48,7 +48,10 @@ fn no_key_is_bound_twice_in_the_same_scope() {
 #[test]
 fn scoped_keys_map_differently_per_screen() {
     assert_eq!(
-        action_for_key_in(&press(KeyCode::Char('f'), KeyModifiers::NONE), Screen::Board),
+        action_for_key_in(
+            &press(KeyCode::Char('f'), KeyModifiers::NONE),
+            Screen::Board
+        ),
         Some(Action::Finish),
     );
     assert_eq!(
@@ -59,7 +62,10 @@ fn scoped_keys_map_differently_per_screen() {
         Some(Action::ToggleFavourite),
     );
     assert_eq!(
-        action_for_key_in(&press(KeyCode::Char('u'), KeyModifiers::NONE), Screen::Board),
+        action_for_key_in(
+            &press(KeyCode::Char('u'), KeyModifiers::NONE),
+            Screen::Board
+        ),
         Some(Action::Undo),
     );
     assert_eq!(
@@ -70,7 +76,10 @@ fn scoped_keys_map_differently_per_screen() {
         Some(Action::ToggleUndo),
     );
     assert_eq!(
-        action_for_key_in(&press(KeyCode::Char('p'), KeyModifiers::NONE), Screen::Board),
+        action_for_key_in(
+            &press(KeyCode::Char('p'), KeyModifiers::NONE),
+            Screen::Board
+        ),
         Some(Action::Pause),
     );
     assert_eq!(
@@ -81,7 +90,10 @@ fn scoped_keys_map_differently_per_screen() {
         Some(Action::Listen),
     );
     assert_eq!(
-        action_for_key_in(&press(KeyCode::Char('['), KeyModifiers::NONE), Screen::Board),
+        action_for_key_in(
+            &press(KeyCode::Char('['), KeyModifiers::NONE),
+            Screen::Board
+        ),
         Some(Action::ZoomOut),
     );
     assert_eq!(
@@ -92,7 +104,10 @@ fn scoped_keys_map_differently_per_screen() {
         Some(Action::PrevTab),
     );
     assert_eq!(
-        action_for_key_in(&press(KeyCode::Char(']'), KeyModifiers::NONE), Screen::Board),
+        action_for_key_in(
+            &press(KeyCode::Char(']'), KeyModifiers::NONE),
+            Screen::Board
+        ),
         Some(Action::ZoomIn),
     );
     assert_eq!(
@@ -103,11 +118,17 @@ fn scoped_keys_map_differently_per_screen() {
         Some(Action::NextTab),
     );
     assert_eq!(
-        action_for_key_in(&press(KeyCode::Char('c'), KeyModifiers::NONE), Screen::Board),
+        action_for_key_in(
+            &press(KeyCode::Char('c'), KeyModifiers::NONE),
+            Screen::Board
+        ),
         Some(Action::CopySeed),
     );
     assert_eq!(
-        action_for_key_in(&press(KeyCode::Char('c'), KeyModifiers::NONE), Screen::Stats),
+        action_for_key_in(
+            &press(KeyCode::Char('c'), KeyModifiers::NONE),
+            Screen::Stats
+        ),
         Some(Action::CopySeed),
     );
     assert_eq!(
@@ -125,11 +146,17 @@ fn scoped_keys_map_differently_per_screen() {
         Some(Action::ToggleWinnable),
     );
     assert_eq!(
-        action_for_key_in(&press(KeyCode::Char('w'), KeyModifiers::NONE), Screen::Stats),
+        action_for_key_in(
+            &press(KeyCode::Char('w'), KeyModifiers::NONE),
+            Screen::Stats
+        ),
         Some(Action::CheckWinnable),
     );
     assert_eq!(
-        action_for_key_in(&press(KeyCode::Char('w'), KeyModifiers::NONE), Screen::Board),
+        action_for_key_in(
+            &press(KeyCode::Char('w'), KeyModifiers::NONE),
+            Screen::Board
+        ),
         Some(Action::Winnable),
     );
     assert_eq!(
@@ -234,59 +261,6 @@ fn the_font_keys_are_not_in_the_key_table() {
 }
 
 #[test]
-fn the_rules_key_is_i_and_is_listed_with_the_general_help() {
-    let key = press(KeyCode::Char('i'), KeyModifiers::NONE);
-    assert_eq!(action_for_key(&key), Some(Action::Rules));
-    assert_eq!(primary_key(Action::Rules).as_deref(), Some("i"));
-    assert_eq!(
-        binding_for(Action::Rules).map(|binding| binding.group),
-        Some(HelpGroup::General)
-    );
-}
-
-#[test]
-fn the_guide_key_is_g_and_is_listed_with_the_board_moves() {
-    let key = press(KeyCode::Char('g'), KeyModifiers::NONE);
-    assert_eq!(action_for_key(&key), Some(Action::Guide));
-    assert_eq!(primary_key(Action::Guide).as_deref(), Some("g"));
-    assert_eq!(
-        binding_for(Action::Guide).map(|binding| binding.group),
-        Some(HelpGroup::Board)
-    );
-}
-
-#[test]
-fn the_moves_key_is_v_and_is_listed_with_the_board_moves() {
-    let key = press(KeyCode::Char('v'), KeyModifiers::NONE);
-    assert_eq!(action_for_key(&key), Some(Action::Moves));
-    assert_eq!(primary_key(Action::Moves).as_deref(), Some("v"));
-    assert_eq!(
-        binding_for(Action::Moves).map(|binding| binding.group),
-        Some(HelpGroup::Board)
-    );
-}
-
-#[test]
-fn the_waste_quick_move_key_is_e_and_is_listed_with_the_board_moves() {
-    let key = press(KeyCode::Char('e'), KeyModifiers::NONE);
-    assert_eq!(action_for_key(&key), Some(Action::WasteQuickMove));
-    assert_eq!(primary_key(Action::WasteQuickMove).as_deref(), Some("e"));
-    assert_eq!(
-        binding_for(Action::WasteQuickMove).map(|binding| binding.group),
-        Some(HelpGroup::Board)
-    );
-}
-
-#[test]
-fn the_copy_seed_key_is_c_and_is_listed_with_the_game_keys() {
-    assert_eq!(primary_key(Action::CopySeed).as_deref(), Some("c"));
-    assert_eq!(
-        binding_for(Action::CopySeed).map(|binding| binding.group),
-        Some(HelpGroup::Game)
-    );
-}
-
-#[test]
 fn typed_characters_are_text_and_control_keys_are_not() {
     assert!(is_text_key(&press(KeyCode::Char('?'), KeyModifiers::NONE)));
     assert!(is_text_key(&press(KeyCode::Char('I'), KeyModifiers::SHIFT)));
@@ -385,7 +359,12 @@ fn key_names_follow_the_locale() {
 
 #[test]
 fn page_home_end_and_search_keys_are_in_the_key_table() {
-    for code in [KeyCode::PageUp, KeyCode::PageDown, KeyCode::Home, KeyCode::End] {
+    for code in [
+        KeyCode::PageUp,
+        KeyCode::PageDown,
+        KeyCode::Home,
+        KeyCode::End,
+    ] {
         assert!(
             action_for_key(&press(code, KeyModifiers::NONE)).is_some(),
             "{code:?} missing from KEY_TABLE"

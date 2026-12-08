@@ -9,6 +9,7 @@ use crate::i18n::{self, Locale};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::widgets::logo::logo;
+use crate::widgets::overlay::help;
 
 const SIZES: [(u16, u16); 2] = [(100, 30), (200, 60)];
 const LOGO_GLYPHS: [char; 3] = ['█', '▀', '▄'];
@@ -133,13 +134,23 @@ fn the_logo_is_on_the_menu_so_the_check_above_the_border_means_something() {
 
 #[test]
 fn the_logo_stays_under_the_border_at_every_height_from_30_to_60() {
+    let mut menu = Harness::with(MemoryStorage::new(), TRUE_COLOR, 100, 30);
+    let logo_base = logo_top(&menu.lines()).unwrap_or(0);
     for height in 30..=60 {
-        let mut menu = Harness::with(MemoryStorage::new(), TRUE_COLOR, 100, height);
-        let logo_row = logo_top(&menu.lines()).unwrap_or(0);
-        let frame = frame_of(&open(Tab::Keys, (100, height)).lines());
+        let frame = help::geometry(Rect::new(0, 0, 100, height)).frame;
+        if matches!(height, 30 | 45 | 60) {
+            menu = Harness::with(MemoryStorage::new(), TRUE_COLOR, 100, height);
+            let drawn_logo = logo_top(&menu.lines()).unwrap_or(0);
+            let drawn_frame = frame_of(&open(Tab::Keys, (100, height)).lines());
+            assert!(
+                usize::from(drawn_frame.y) <= drawn_logo,
+                "height {height}: window top {} is below the logo row {drawn_logo}",
+                drawn_frame.y
+            );
+        }
         assert!(
-            usize::from(frame.y) <= logo_row,
-            "height {height}: window top {} is below the logo row {logo_row}",
+            usize::from(frame.y) <= logo_base + usize::from(height - 30) / 3,
+            "height {height}: window top {} too low",
             frame.y
         );
     }

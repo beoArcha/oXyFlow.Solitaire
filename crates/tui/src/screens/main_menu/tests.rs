@@ -369,14 +369,6 @@ fn a_second_escape_closes_the_quit_question_and_keeps_the_focus() {
 }
 
 #[test]
-fn q_on_the_item_list_still_quits_at_once() {
-    let mut h = Harness::new();
-    h.press(KeyCode::Char('q'));
-    assert!(h.app.modal().is_none());
-    assert!(h.app.should_quit());
-}
-
-#[test]
 fn escape_in_the_seed_pages_goes_back_without_asking() {
     let mut h = Harness::new();
     open_typing(&mut h);

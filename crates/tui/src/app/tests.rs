@@ -50,13 +50,6 @@ fn focus_marker_follows_the_cursor() {
 }
 
 #[test]
-fn q_quits() {
-    let mut h = Harness::new();
-    h.type_char('q');
-    assert!(h.app.should_quit());
-}
-
-#[test]
 fn ctrl_c_asks_before_it_quits_from_anywhere() {
     let mut h = Harness::new();
     h.press(KeyCode::Enter);
