@@ -11,6 +11,7 @@ use super::{App, Modal};
 use crate::screens::stats::Target;
 use crate::solver::{Answer, DealCheck, Lane, Proof, Query};
 use crate::storage::GameId;
+use crate::widgets::overlay::TextDialog;
 
 /// How long a search runs before its progress dialog appears at all (P8-55).
 const SEARCH_DIALOG_DELAY: Duration = Duration::from_millis(500);
@@ -77,8 +78,8 @@ impl App {
             return;
         };
         search.shown.get_or_insert(now);
-        let modal = Modal::Search(search.progress(focus));
-        if matches!(self.modal, Some(Modal::Search(_))) {
+        let modal = Modal::Text(TextDialog::Search(search.progress(focus)));
+        if matches!(self.modal, Some(Modal::Text(TextDialog::Search(_)))) {
             self.modal = Some(modal);
         } else {
             self.open_modal(modal);
@@ -89,7 +90,8 @@ impl App {
     /// its own dialog.
     fn search_covered(&self) -> bool {
         self.quit_asked.is_some()
-            || (self.modal.is_some() && !matches!(self.modal, Some(Modal::Search(_))))
+            || (self.modal.is_some()
+                && !matches!(self.modal, Some(Modal::Text(TextDialog::Search(_)))))
     }
 
     /// Opens the search dialog once the search has lasted long enough and deals a found seed once
@@ -133,7 +135,7 @@ impl App {
         };
         let (variant, undo_allowed) = (search.variant, search.undo_allowed);
         self.end_search();
-        if matches!(self.modal, Some(Modal::Search(_))) {
+        if matches!(self.modal, Some(Modal::Text(TextDialog::Search(_)))) {
             self.close_modal();
         }
         self.begin_game(
@@ -146,10 +148,10 @@ impl App {
     }
 
     fn search_focus(&self) -> usize {
-        match &self.modal {
-            Some(Modal::Search(progress)) => progress.focus,
-            _ => 0,
-        }
+        let Some(Modal::Text(TextDialog::Search(progress))) = &self.modal else {
+            return 0;
+        };
+        progress.focus
     }
 
     /// Applies a button of the search dialog; the dialog is already closed.

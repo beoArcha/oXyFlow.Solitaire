@@ -16,6 +16,7 @@ use crate::input::{
 use crate::mouse::left_press;
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::overlay;
+use crate::widgets::overlay::TextDialog;
 use crate::widgets::too_small::is_too_small;
 
 /// The cell a button is drawn hovered at: only a mouse move or drag sets it. A click, a wheel turn
@@ -62,9 +63,9 @@ impl App {
             Input::Tick => {
                 self.audio.tick(now);
                 let audio_status = self.audio.status();
-                if let Some(Modal::Win { focus, win, .. }) = &mut self.modal {
-                    win.tick(now, focus);
-                    win.set_audio_status(audio_status, focus);
+                if let Some(Modal::Win(dialog)) = &mut self.modal {
+                    dialog.win.tick(now, &mut dialog.focus);
+                    dialog.win.set_audio_status(audio_status, &mut dialog.focus);
                 }
                 Effect::None
             }
@@ -237,7 +238,7 @@ impl App {
     fn asks_to_quit(&self) -> bool {
         matches!(
             &self.modal,
-            Some(Modal::Confirm { prompt, .. }) if *prompt == QUIT_PROMPT
+            Some(Modal::Text(TextDialog::Confirm { prompt, .. })) if *prompt == QUIT_PROMPT
         )
     }
 

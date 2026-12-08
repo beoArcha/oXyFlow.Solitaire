@@ -17,6 +17,7 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{ConsoleFace, Settings, TerminalKind};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::Harness;
+use crate::widgets::overlay::TextDialog;
 
 #[derive(Default)]
 struct Calls {
@@ -149,7 +150,10 @@ fn keeping_saves_the_face_and_the_size() {
     h.press(KeyCode::Down);
     h.press(KeyCode::Right);
     h.press(KeyCode::Esc);
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     h.press(KeyCode::Tab);
     h.press(KeyCode::Enter);
     let saved = h.storage.borrow().settings.clone();

@@ -1,4 +1,5 @@
 use super::contrast::contrast_ratio;
+use super::token_data::{TOKEN_DATA, TokenData, TokenKind};
 use super::vision::{delta_e, remap, simulate};
 use super::*;
 use crate::settings::{CardFaceTint, ColorVision};
@@ -90,6 +91,61 @@ fn every_mark_pair_reaches_three_to_one() {
     }
 }
 
+fn table_pairs(column: fn(&TokenData) -> &'static [Token]) -> Vec<(Token, Token)> {
+    let mut pairs: Vec<(Token, Token)> = TOKEN_DATA
+        .iter()
+        .flat_map(|row| column(row).iter().map(|&bg| (row.token, bg)))
+        .collect();
+    pairs.sort_by_key(|&(fg, bg)| (fg.name(), bg.name()));
+    pairs
+}
+
+fn listed_pairs(pairs: &[(Token, Token)]) -> Vec<(Token, Token)> {
+    let mut pairs = pairs.to_vec();
+    pairs.sort_by_key(|&(fg, bg)| (fg.name(), bg.name()));
+    pairs
+}
+
+#[test]
+fn the_three_pair_lists_are_the_token_table() {
+    assert_eq!(table_pairs(|row| row.text), listed_pairs(&TEXT_PAIRS));
+    assert_eq!(table_pairs(|row| row.graphic), listed_pairs(&GRAPHIC_PAIRS));
+    assert_eq!(table_pairs(|row| row.mark), listed_pairs(&MARK_PAIRS));
+}
+
+#[test]
+fn every_token_reads_its_own_row_in_the_table() {
+    assert_eq!(TOKEN_DATA.len(), Token::ALL.len());
+    for (index, row) in TOKEN_DATA.iter().enumerate() {
+        assert_eq!(row.token, Token::ALL[index], "row {index}");
+        assert_eq!(row.token.name(), row.name, "{:?}", row.token);
+        assert!(std::ptr::eq(row.token.data(), row), "{:?}", row.token);
+    }
+    for token in Token::ALL {
+        let rows = TOKEN_DATA.iter().filter(|row| row.token == token).count();
+        assert_eq!(rows, 1, "{token:?} has {rows} rows");
+        assert_eq!(Token::from_name(token.name()), Some(token), "{token:?}");
+    }
+}
+
+#[test]
+fn a_tokens_kind_matches_the_pairs_its_row_lists() {
+    for row in &TOKEN_DATA {
+        assert_eq!(
+            !row.text.is_empty(),
+            row.kind == TokenKind::Text,
+            "{:?}",
+            row.token
+        );
+        assert!(
+            (row.graphic.is_empty() && row.mark.is_empty())
+                || matches!(row.kind, TokenKind::Graphic | TokenKind::Mark),
+            "{:?}",
+            row.token
+        );
+    }
+}
+
 #[test]
 fn red_and_black_cards_differ_in_every_variant() {
     for id in ThemeId::ALL {
@@ -171,9 +227,7 @@ fn theme_ids_serialize_as_snake_case() {
 }
 
 #[test]
-fn the_aura_pairs_are_checked_for_contrast_and_differ() {
-    assert!(TEXT_PAIRS.contains(&(Token::AuraFocus, Token::Table)));
-    assert!(TEXT_PAIRS.contains(&(Token::AuraCarry, Token::Table)));
+fn the_aura_tokens_differ_from_each_other_and_the_felt() {
     for id in ThemeId::ALL {
         let palette = id.palette();
         assert_ne!(palette.aura_focus.rgb, palette.aura_carry.rgb, "{id:?} rgb");
@@ -183,18 +237,6 @@ fn the_aura_pairs_are_checked_for_contrast_and_differ() {
         );
         assert_ne!(palette.aura_focus.ansi16, palette.table.ansi16, "{id:?}");
         assert_ne!(palette.aura_carry.ansi16, palette.table.ansi16, "{id:?}");
-    }
-}
-
-/// The Theme, Monokai and Dracula backs draw from these palettes, so every palette's back mark is checked.
-#[test]
-fn card_back_count_mark_reaches_text_target_on_every_back() {
-    for id in ThemeId::ALL {
-        let ratio = contrast_ratio(rgb(id, Token::CardBackMark), rgb(id, Token::CardBack));
-        assert!(
-            ratio >= id.contrast_target(),
-            "{id:?}: card back count mark is {ratio}"
-        );
     }
 }
 

@@ -9,6 +9,7 @@ use crate::settings::LowVisionBackup;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::Harness;
 use crate::theme::{Palette, ThemeId, Token, UserTheme};
+use crate::widgets::overlay::TextDialog;
 
 fn custom_palette() -> Palette {
     let mut palette = ThemeId::Dark.palette();
@@ -68,9 +69,9 @@ fn unreadable_user_theme_alerts_and_keeps_running_without_custom_option() {
     let mut h = Harness::with_user_theme(MemoryStorage::new(), user);
     assert_eq!(
         h.app.modal(),
-        Some(&Modal::Alert {
+        Some(&Modal::Text(TextDialog::Alert {
             message: "settings.theme.user_unreadable",
-        })
+        }))
     );
     assert!(normalized_text(&mut h).contains(&*t("settings.theme.user_unreadable")));
     assert_eq!(h.app.settings().theme, ThemeId::Dark);
@@ -90,9 +91,9 @@ fn low_contrast_user_theme_alerts_and_keeps_running_without_custom_option() {
     let mut h = Harness::with_user_theme(MemoryStorage::new(), user);
     assert_eq!(
         h.app.modal(),
-        Some(&Modal::Alert {
+        Some(&Modal::Text(TextDialog::Alert {
             message: "settings.theme.user_low_contrast",
-        })
+        }))
     );
     assert!(normalized_text(&mut h).contains(&*t("settings.theme.user_low_contrast")));
     assert_eq!(h.app.settings().theme, ThemeId::Dark);
@@ -126,9 +127,9 @@ fn saved_custom_theme_with_missing_or_invalid_file_falls_back_to_default_and_ale
     assert_eq!(missing.app.theme.id(), ThemeId::Dark);
     assert_eq!(
         missing.app.modal(),
-        Some(&Modal::Alert {
+        Some(&Modal::Text(TextDialog::Alert {
             message: "settings.theme.user_missing",
-        })
+        }))
     );
     assert!(normalized_text(&mut missing).contains(&*t("settings.theme.user_missing")));
     missing.press(KeyCode::Enter);
@@ -148,9 +149,9 @@ fn saved_custom_theme_with_missing_or_invalid_file_falls_back_to_default_and_ale
     assert_eq!(invalid.app.settings().theme, ThemeId::Dark);
     assert_eq!(
         invalid.app.modal(),
-        Some(&Modal::Alert {
+        Some(&Modal::Text(TextDialog::Alert {
             message: "settings.theme.user_unreadable",
-        })
+        }))
     );
 }
 

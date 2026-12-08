@@ -7,6 +7,7 @@ use super::{Modal, Screen};
 use crate::input::Input;
 use crate::screens::Effect;
 use crate::test_support::Harness;
+use crate::widgets::overlay::TextDialog;
 
 const HELD: KeyModifiers = KeyModifiers::SHIFT;
 const FREE: KeyModifiers = KeyModifiers::NONE;
@@ -20,10 +21,10 @@ fn can_redo(h: &Harness) -> bool {
 }
 
 fn win_flags(h: &Harness) -> Option<(bool, bool)> {
-    match h.app.modal() {
-        Some(Modal::Win { win, .. }) => Some((win.muted_now, win.win_channel.enabled)),
-        _ => None,
-    }
+    let Some(Modal::Win(dialog)) = h.app.modal() else {
+        return None;
+    };
+    Some((dialog.win.muted_now, dialog.win.win_channel.enabled))
 }
 
 #[test]
@@ -36,7 +37,10 @@ fn undo_and_redo_work_with_caps_lock_and_restart_still_needs_shift() {
     assert!(h.app.modal().is_none());
     assert!(!can_redo(&h));
     press(&mut h, 'r', HELD);
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
 }
 
 #[test]

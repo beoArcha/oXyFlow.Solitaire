@@ -11,6 +11,7 @@ use crate::audio::{AudioChannel, SoundCue};
 use crate::i18n::t;
 use crate::input::Input;
 use crate::test_support::Harness;
+use crate::widgets::overlay::TextDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const MENU_ITEM_STEPS: usize = 3;
@@ -224,7 +225,10 @@ fn board_moves_and_opening_the_pause_dialog_play_no_menu_cue() {
     assert_eq!(key(&mut h, KeyCode::Down), []);
     assert_eq!(key(&mut h, KeyCode::Right), []);
     assert_eq!(key(&mut h, KeyCode::Char('p')), []);
-    assert!(matches!(h.app.modal(), Some(Modal::Pause { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Pause { .. }))
+    ));
     assert_eq!(key(&mut h, KeyCode::Down), [SoundCue::MenuMove]);
     assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuOpen]);
 }

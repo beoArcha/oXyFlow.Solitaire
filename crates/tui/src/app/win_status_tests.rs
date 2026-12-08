@@ -85,8 +85,8 @@ fn open_win(app: &mut App, now: Instant, status: AudioStatus) {
     app.handle(Input::Resize(100, 30), now);
     app.apply(Effect::Open(Modal::win()));
     let next = WinState::open(&ONE_FRAME, now, app.settings(), status);
-    if let Some(Modal::Win { win, .. }) = &mut app.modal {
-        *win = next;
+    if let Some(Modal::Win(dialog)) = &mut app.modal {
+        dialog.win = next;
     }
 }
 

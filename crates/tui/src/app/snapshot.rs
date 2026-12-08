@@ -12,6 +12,7 @@ use crate::screens::settings::tabs::Tab;
 use crate::screens::variant_label_key;
 use crate::settings::DockSide;
 use crate::widgets::overlay;
+use crate::widgets::overlay::TextDialog;
 
 pub(crate) struct DevMainMenu {
     pub mode: &'static str,
@@ -141,13 +142,15 @@ impl OverlayKind {
             Modal::Guide(_) => Self::Guide,
             Modal::Moves(_) => Self::Moves,
             Modal::Quick(_) => Self::Quick,
-            Modal::Pause { .. } => Self::Pause,
-            Modal::Confirm { .. } => Self::Confirm,
-            Modal::GraphicsCheck(_) => Self::GraphicsCheck,
-            Modal::Alert { .. } => Self::Alert,
-            Modal::Search(_) => Self::Search,
-            Modal::Win { .. } => Self::Win,
-            Modal::NoMoves { .. } => Self::NoMoves,
+            Modal::Win(_) => Self::Win,
+            Modal::Text(dialog) => match dialog {
+                crate::widgets::overlay::TextDialog::Pause { .. } => Self::Pause,
+                crate::widgets::overlay::TextDialog::Confirm { .. } => Self::Confirm,
+                crate::widgets::overlay::TextDialog::GraphicsCheck(_) => Self::GraphicsCheck,
+                crate::widgets::overlay::TextDialog::Alert { .. } => Self::Alert,
+                crate::widgets::overlay::TextDialog::Search(_) => Self::Search,
+                crate::widgets::overlay::TextDialog::NoMoves { .. } => Self::NoMoves,
+            },
         }
     }
 }
@@ -270,18 +273,20 @@ impl App {
             data.focus
         };
         let last_error = data.last_error.or_else(|| match &self.modal {
-            Some(Modal::Alert { message }) => Some(t(message).into_owned()),
+            Some(Modal::Text(TextDialog::Alert { message })) => Some(t(message).into_owned()),
             Some(
                 Modal::Help(_)
                 | Modal::Guide(_)
                 | Modal::Moves(_)
                 | Modal::Quick(_)
-                | Modal::Pause { .. }
-                | Modal::Confirm { .. }
-                | Modal::GraphicsCheck(_)
-                | Modal::Search(_)
-                | Modal::Win { .. }
-                | Modal::NoMoves { .. },
+                | Modal::Win(_)
+                | Modal::Text(
+                    TextDialog::Pause { .. }
+                    | TextDialog::Confirm { .. }
+                    | TextDialog::GraphicsCheck(_)
+                    | TextDialog::Search(_)
+                    | TextDialog::NoMoves { .. },
+                ),
             )
             | None => None,
         });

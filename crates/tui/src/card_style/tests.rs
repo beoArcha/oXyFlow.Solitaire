@@ -63,6 +63,20 @@ unicode = ["▓▒", "▒▓"]
 ascii = ["@#", "#@"]
 "##;
 
+const PLAIN_BACK: &str = r##"
+name = "settings.style.lattice"
+fg = "card_back_mark"
+bg = "card_back"
+
+[tile]
+unicode = "▒"
+ascii = "#"
+
+[mosaic]
+unicode = ["▓▒", "▒▓"]
+ascii = ["@#", "#@"]
+"##;
+
 fn embedded() -> Loaded {
     CardStyles::load(
         embedded::EMBEDDED_FRONTS,
@@ -193,6 +207,31 @@ fn a_front_without_font_keys_is_accepted_and_draws_unicode_in_font_mode() {
     );
     assert_eq!(front.court_emblem(Rank::King), None);
     assert_eq!(front.suit_glyph(Suit::Hearts), None);
+}
+
+#[test]
+fn a_back_without_font_keys_draws_unicode_in_font_mode() {
+    let back = manifest::back("plain", PLAIN_BACK, &registry());
+    let Ok(back) = back else {
+        panic!("a back without font keys must be accepted: {back:?}");
+    };
+    assert_eq!(back.tile(GlyphMode::Font), back.tile(GlyphMode::Unicode));
+    assert_eq!(
+        back.mosaic_rows(GlyphMode::Font),
+        back.mosaic_rows(GlyphMode::Unicode)
+    );
+}
+
+#[test]
+fn a_mosaic_without_font_keys_draws_unicode_in_font_mode() {
+    let back = manifest::back("test", BACK, &registry());
+    let Ok(back) = back else {
+        panic!("the tile font key must be accepted: {back:?}");
+    };
+    assert_eq!(
+        back.mosaic_rows(GlyphMode::Font),
+        back.mosaic_rows(GlyphMode::Unicode)
+    );
 }
 
 #[test]
@@ -405,13 +444,10 @@ fn assert_fontless_front_has_no_font_glyphs(id: &str) {
 }
 
 #[test]
-fn swiss_has_no_font_glyphs_and_font_mode_draws_its_unicode_symbols() {
-    assert_fontless_front_has_no_font_glyphs("swiss");
-}
-
-#[test]
-fn hungarian_has_no_font_glyphs_and_font_mode_draws_its_unicode_symbols() {
-    assert_fontless_front_has_no_font_glyphs("hungarian");
+fn every_fontless_front_draws_its_unicode_symbols_in_font_mode() {
+    for id in FONTLESS_FRONTS {
+        assert_fontless_front_has_no_font_glyphs(id);
+    }
 }
 
 #[test]
