@@ -33,11 +33,8 @@ fn auto(variant: Variant, size: (u16, u16)) -> Harness {
 
 fn card(h: &mut Harness) -> (u16, u16) {
     h.lines();
-    let board = h.app.board();
-    let geometry = board.geometry(&board.piles());
-    geometry.map_or((0, 0), |geometry| {
-        (geometry.card.width, geometry.card.height)
-    })
+    let geometry = placed(h);
+    (geometry.card.width, geometry.card.height)
 }
 
 fn saved(h: &Harness) -> Option<CardSizeSetting> {
@@ -77,6 +74,7 @@ fn the_keys_step_down_and_up_and_the_limits_say_so() {
     assert_eq!(card(&mut h), (7, 5));
     assert!(h.text().contains("Smallest size"));
     h.type_char(']');
+    h.lines();
     h.type_char(']');
     assert_eq!(card(&mut h), (11, 9));
     assert_eq!(saved(&h), Some(CardSizeSetting::Large));
@@ -89,6 +87,7 @@ fn the_keys_step_down_and_up_and_the_limits_say_so() {
 fn zero_returns_to_auto_and_says_so() {
     let mut h = auto(KLONDIKE, (200, 60));
     h.type_char('[');
+    h.lines();
     h.type_char('[');
     assert_eq!(card(&mut h), (9, 7));
     h.type_char('0');
@@ -111,7 +110,7 @@ fn non_zoom_actions_do_not_trigger_zoom_auto() {
         h.app.board_mut().zoom(crate::action::Action::Select),
         Effect::None
     );
-    assert_eq!(h.app.board().card_size, CardSizeSetting::Medium);
+    assert_eq!(h.app.settings().card_size, CardSizeSetting::Medium);
     assert_eq!(h.app.board().status_key(), None);
 }
 
@@ -233,7 +232,9 @@ fn the_polish_game_says_the_same_in_polish() {
     };
     let mut h = board(KLONDIKE, (120, 40), settings);
     h.type_char('[');
+    h.lines();
     h.type_char('[');
+    h.lines();
     h.type_char('[');
     assert!(h.text().contains("Najmniejszy rozmiar"));
     assert!(h.text().contains("Karty: Małe"));

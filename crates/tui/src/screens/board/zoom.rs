@@ -95,7 +95,7 @@ impl BoardScreen {
 
     fn zoom_auto(&mut self) -> Effect {
         self.status = Some(status::ZOOM_AUTO);
-        if self.card_size == CardSizeSetting::Auto {
+        if self.drawn.card_size == CardSizeSetting::Auto {
             Effect::None
         } else {
             Effect::CardSize(CardSizeSetting::Auto)
@@ -111,17 +111,17 @@ impl BoardScreen {
             session.variant(),
             &piles,
             body,
-            self.card_size.size(),
-            self.low_vision,
-            self.interface_size,
+            self.drawn.card_size.size(),
+            self.drawn.low_vision,
+            self.drawn.interface_size,
         );
         let largest = layout::compute_for_scale(
             session.variant(),
             &piles,
             body,
             None,
-            self.low_vision,
-            self.interface_size,
+            self.drawn.low_vision,
+            self.drawn.interface_size,
         );
         Some((shown.card, largest.card))
     }
@@ -129,7 +129,7 @@ impl BoardScreen {
     /// The game information about the card size: the size on the board when the player chose one,
     /// marked `(auto)` when the window is too small for it and a smaller one is shown.
     pub(super) fn card_size_note(&self) -> Option<String> {
-        let chosen = self.card_size.size()?;
+        let chosen = self.drawn.card_size.size()?;
         let (shown, _) = self.card_sizes()?;
         let name = t(CardSizeSetting::of(shown).label_key()).into_owned();
         let key = if shown == chosen {

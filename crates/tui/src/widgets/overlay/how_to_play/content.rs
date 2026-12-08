@@ -125,7 +125,7 @@ fn push_paragraphs(
 
 fn control_text(control: &Control, waste_key: WasteKey) -> Option<&'static str> {
     if control.actions == [Action::WasteQuickMove] {
-        waste_key.display().map(|display| display.rules_key)
+        waste_key.plays().then(|| waste_key.display().rules_key)
     } else {
         Some(control.text)
     }

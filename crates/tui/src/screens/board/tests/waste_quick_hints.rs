@@ -38,6 +38,7 @@ fn set_quick_move(h: &mut Harness, quick_move: bool) {
         quick_move,
         ..h.app.settings().clone()
     }));
+    h.lines();
 }
 
 fn waste_do_texts() -> [String; 2] {

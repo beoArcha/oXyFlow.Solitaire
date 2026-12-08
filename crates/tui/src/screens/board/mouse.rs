@@ -68,7 +68,6 @@ impl BoardScreen {
         if self.session.is_none() {
             return Effect::None;
         }
-        self.follow(ctx);
         if let Some(action) = self.wheel_zoom(event) {
             return self.dispatch(action);
         }
@@ -176,7 +175,7 @@ impl BoardScreen {
 
     fn spot_at(&self, cell: (u16, u16)) -> Option<Spot> {
         let piles = self.piles();
-        let geometry = self.geometry(&piles)?;
+        let geometry = self.placed()?;
         let hit = geometry.hit(cell.0, cell.1)?;
         let snapshot = piles.iter().find(|snapshot| snapshot.pile == hit.pile)?;
         match hit.card {

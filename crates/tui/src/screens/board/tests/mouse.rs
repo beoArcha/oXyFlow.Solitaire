@@ -53,9 +53,8 @@ fn wait(h: &mut Harness, millis: u64) {
 }
 
 fn geometry(h: &Harness) -> BoardGeometry {
-    let piles = session(h).game().piles();
-    match board(h).geometry(&piles) {
-        Some(geometry) => geometry,
+    match board(h).placed() {
+        Some(geometry) => geometry.clone(),
         None => unreachable!("every test starts a game"),
     }
 }
@@ -181,6 +180,7 @@ fn a_double_click_does_nothing_when_quick_move_is_off() {
         quick_move: false,
         ..Settings::default()
     }));
+    h.lines();
     let (from, _, count) = first_move(&h);
     let before = pile_len(&h, from);
     let source = must(card_cell(&h, from, before - usize::from(count)));

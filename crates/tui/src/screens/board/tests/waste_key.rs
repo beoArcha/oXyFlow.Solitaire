@@ -120,11 +120,26 @@ fn do_texts(h: &Harness) -> Vec<String> {
 }
 
 #[test]
+fn quick_move_off_removes_the_waste_row_from_the_possible_moves() {
+    for variant in WASTE_VARIANTS {
+        let mut h = start(variant, 5);
+        apply_mode(&mut h, false, WasteKey::Automatic);
+        assert!(
+            !board(&h)
+                .move_entries()
+                .iter()
+                .any(|entry| entry.action == Action::WasteQuickMove),
+            "{variant:?}: quick move off leaves no waste row"
+        );
+    }
+}
+
+#[test]
 fn off_refuses_in_every_waste_variant_and_hides_all_e_hints() {
     for variant in WASTE_VARIANTS {
-        let (mut h, target) = find_waste_to(variant, |_| true);
+        let mut h = start(variant, 5);
         apply_mode(&mut h, true, WasteKey::Off);
-        put_cursor(&mut h, target);
+        put_cursor(&mut h, PileRef::Tableau(0));
         let before = (moves_made(&h), pile_len(&h, PileRef::Waste));
 
         h.type_char('e');
@@ -134,7 +149,7 @@ fn off_refuses_in_every_waste_variant_and_hides_all_e_hints() {
             before,
             "{variant:?}"
         );
-        assert_eq!(cursor(&h).0, target, "{variant:?}");
+        assert_eq!(cursor(&h).0, PileRef::Tableau(0), "{variant:?}");
         assert_eq!(status(&h), Some(status::WASTE_QUICK_OFF), "{variant:?}");
         assert_eq!(cues(&h).last(), Some(&SoundCue::Illegal), "{variant:?}");
 

@@ -142,6 +142,7 @@ fn focus_after(variant: Variant, path: &[KeyCode], names: &[String]) -> Option<S
         seed: Some(1),
         undo_allowed: true,
     });
+    h.lines();
     for key in path {
         h.press(*key);
     }

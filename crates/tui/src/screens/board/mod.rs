@@ -45,7 +45,8 @@ use crate::action::Action;
 use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::clock::GameClock;
-use crate::settings::{Aid, CardSizeSetting, InterfaceSize, WasteKey};
+use crate::layout::{self, BoardGeometry};
+use crate::settings::{Aid, Aids, CardSizeSetting, InterfaceSize, Settings};
 use crate::solver::DealCheck;
 use crate::storage::GameId;
 
@@ -72,6 +73,48 @@ pub struct Start {
     pub undo_allowed: bool,
 }
 
+/// The board as the last draw left it: the aids the player sees, the values that placed the
+/// screen, and the split and the piles they made. An event reads this one value, so a click meets
+/// the screen the player saw even when a setting changed after that draw.
+#[derive(Debug, Clone, PartialEq)]
+struct Drawn {
+    /// The aids as they were drawn, with the waste key as it works now
+    /// (see [`Settings::effective_waste_key`]).
+    aids: Aids,
+    card_size: CardSizeSetting,
+    interface_size: InterfaceSize,
+    low_vision: bool,
+    screen: Rect,
+    chrome: layout::Chrome,
+    /// The piles of the session as the draw placed them; `None` without a game.
+    geometry: Option<BoardGeometry>,
+}
+
+impl Default for Drawn {
+    fn default() -> Self {
+        let settings = Settings::default();
+        let screen = DEFAULT_SCREEN;
+        let chrome = layout::chrome_panels_for(
+            screen,
+            settings.guide_panel,
+            settings.moves_panel,
+            false,
+            settings.interface_size,
+        );
+        let mut aids = settings.aids();
+        aids.waste_key = settings.effective_waste_key();
+        Self {
+            aids,
+            card_size: settings.card_size,
+            interface_size: settings.interface_size,
+            low_vision: settings.low_vision,
+            screen,
+            chrome,
+            geometry: None,
+        }
+    }
+}
+
 /// The game being played, its history id, its clock and the state of the controller.
 pub struct BoardScreen {
     session: Option<Session>,
@@ -88,23 +131,13 @@ pub struct BoardScreen {
     assist: AssistTally,
     deal: DealCheck,
     here: DealCheck,
-    guide_panel: bool,
-    moves_panel: bool,
-    target_marks: bool,
     panel_focus: Option<usize>,
-    field_edge: bool,
-    low_vision: bool,
-    card_size: CardSizeSetting,
-    interface_size: InterfaceSize,
-    auto_finish: bool,
-    quick_move: bool,
-    waste_key: WasteKey,
+    drawn: Drawn,
     forced: Option<Vec<Move>>,
     finishing: Option<Finishing>,
     declined: bool,
     cues: Vec<SoundCue>,
     dirty: bool,
-    screen: Rect,
     covered: bool,
     pointer: Pointer,
     /// The buttons of the `Do:` and `Now:` rows as drawn last.
@@ -142,23 +175,13 @@ impl Default for BoardScreen {
             assist: AssistTally::default(),
             deal: DealCheck::Unchecked,
             here: DealCheck::Unchecked,
-            guide_panel: true,
-            moves_panel: true,
-            target_marks: true,
             panel_focus: None,
-            field_edge: false,
-            low_vision: false,
-            card_size: CardSizeSetting::Auto,
-            interface_size: InterfaceSize::M,
-            auto_finish: true,
-            quick_move: true,
-            waste_key: WasteKey::Automatic,
+            drawn: Drawn::default(),
             forced: None,
             finishing: None,
             declined: false,
             cues: Vec::new(),
             dirty: false,
-            screen: DEFAULT_SCREEN,
             covered: false,
             pointer: Pointer::default(),
             buttons: controls::Buttons::default(),
@@ -288,9 +311,9 @@ impl BoardScreen {
         }
     }
 
-    /// Tells the board how large the terminal is; cursor movement follows the drawn geometry.
+    /// Tells the board how large the terminal is; the next draw places the screen again.
     pub fn resize(&mut self, width: u16, height: u16) {
-        self.screen = Rect::new(0, 0, width, height);
+        self.drawn.screen = Rect::new(0, 0, width, height);
     }
 
     /// Hides the cards while the game is paused.
@@ -322,31 +345,50 @@ impl BoardScreen {
         let piles = game.piles();
         let mut marks = marks::build(&piles, &self.cursor, self.pick.as_ref(), self.hint);
         marks.blocked = marks::blocked(game, &piles);
-        if !self.target_marks {
+        if !self.drawn.aids.target_marks {
             marks.targets.clear();
         }
         marks.completion = marks::completion(session.variant());
         marks
     }
 
-    /// Takes over the settings and the theme frame. They decide the screen split, so that drawing,
-    /// the mouse and the commands all use the same [`layout::Chrome`].
-    pub(super) fn follow(&mut self, ctx: &ViewCtx<'_>) {
-        self.guide_panel = ctx.settings.guide_panel;
-        self.moves_panel = ctx.settings.moves_panel;
-        self.target_marks = ctx.settings.target_marks;
-        self.field_edge = ctx.theme.field_edge();
-        self.low_vision = ctx.settings.low_vision;
-        self.card_size = ctx.settings.card_size;
-        self.interface_size = ctx.settings.interface_size;
-        self.auto_finish = ctx.settings.auto_finish;
-        self.quick_move = ctx.settings.quick_move;
-        self.waste_key = ctx.settings.waste_key;
+    /// The screen as it is drawn now: the aids, the values that place the board, and the split and
+    /// the piles those make. `draw` keeps this one value for the keys and the mouse, so the screen
+    /// they work on is the screen the player saw.
+    fn place(&self, area: Rect, ctx: &ViewCtx<'_>) -> Drawn {
+        let settings = ctx.settings;
+        let mut aids = settings.aids();
+        aids.waste_key = settings.effective_waste_key();
+        let chrome = layout::chrome_panels_for(
+            area,
+            aids.guide_panel,
+            aids.moves_panel,
+            ctx.theme.field_edge(),
+            settings.interface_size,
+        );
+        let geometry = self.session.as_ref().map(|session| {
+            layout::compute_for_scale(
+                session.variant(),
+                &session.game().piles(),
+                chrome.body,
+                settings.card_size.size(),
+                settings.low_vision,
+                settings.interface_size,
+            )
+        });
+        Drawn {
+            aids,
+            card_size: settings.card_size,
+            interface_size: settings.interface_size,
+            low_vision: settings.low_vision,
+            screen: area,
+            chrome,
+            geometry,
+        }
     }
 
     /// Handles a key press mapped to `action`; the effect is for the application to apply.
     pub fn handle(&mut self, _key: &KeyEvent, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
-        self.follow(ctx);
         match action {
             Some(Action::Guide) if self.panel_unavailable() => self.open_guide_window(ctx),
             Some(Action::Guide) => toggle_guide(ctx),
@@ -365,8 +407,7 @@ impl BoardScreen {
 
     /// Draws the board screen.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
-        self.screen = area;
-        self.follow(ctx);
+        self.drawn = self.place(area, ctx);
         let (buttons, moves_map) = view::draw(frame, self, ctx);
         self.buttons = buttons;
         self.moves_map = moves_map;

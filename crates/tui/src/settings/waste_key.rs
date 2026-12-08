@@ -47,16 +47,30 @@ impl WasteKey {
         }
     }
 
-    /// Effective mode of `e` when the general Quick move setting is on or off.
-    pub const fn effective(self, quick_move: bool) -> Self {
-        if quick_move { self } else { WasteKey::Off }
+    /// Whether `e` plays the waste card at all. `Off` adds no row to the `Do:` line, the guide,
+    /// the Possible moves panel, Help or How to play.
+    pub const fn plays(self) -> bool {
+        match self {
+            WasteKey::Off => false,
+            WasteKey::SemiAutomatic | WasteKey::Automatic => true,
+        }
     }
 
-    /// Localization keys describing what `e` does in this mode, or `None` when it is off.
-    pub const fn display(self) -> Option<WasteKeyDisplay> {
+    /// Localization keys every surface names `e` with. `Off` names the plain quick move, the row
+    /// the board leaves in place of the waste row; the surfaces where `e` has no row ask
+    /// [`WasteKey::plays`] first.
+    pub const fn display(self) -> WasteKeyDisplay {
         match self {
-            WasteKey::Off => None,
-            WasteKey::SemiAutomatic => Some(WasteKeyDisplay {
+            WasteKey::Off => WasteKeyDisplay {
+                do_key: "board.action.quick",
+                do_foundation_key: "board.action.quick_foundation",
+                guide_key: "board.guide.quick",
+                moves_key: "board.moves.label.quick",
+                moves_foundation_key: "board.moves.label.quick",
+                help_key: "help.action.quick_move",
+                rules_key: "rules.control.quick_move",
+            },
+            WasteKey::SemiAutomatic => WasteKeyDisplay {
                 do_key: "board.action.waste_to_here",
                 do_foundation_key: "board.action.waste_to_here",
                 guide_key: "board.guide.waste_to_here",
@@ -64,8 +78,8 @@ impl WasteKey {
                 moves_foundation_key: "board.moves.label.waste_to_here",
                 help_key: "help.action.waste_to_here",
                 rules_key: "rules.control.waste_to_here",
-            }),
-            WasteKey::Automatic => Some(WasteKeyDisplay {
+            },
+            WasteKey::Automatic => WasteKeyDisplay {
                 do_key: "board.action.waste_quick",
                 do_foundation_key: "board.action.waste_quick_foundation",
                 guide_key: "board.guide.quick_waste",
@@ -73,7 +87,7 @@ impl WasteKey {
                 moves_foundation_key: "board.moves.label.waste_foundation",
                 help_key: "help.action.waste_quick_move",
                 rules_key: "rules.control.waste_quick_move",
-            }),
+            },
         }
     }
 }
@@ -111,10 +125,32 @@ mod tests {
     }
 
     #[test]
-    fn quick_move_off_forces_effective_mode_to_off() {
+    fn quick_move_off_forces_the_effective_mode_to_off() {
         for mode in WasteKey::ALL {
-            assert_eq!(mode.effective(false), WasteKey::Off);
-            assert_eq!(mode.effective(true), mode);
+            let mut settings = Settings {
+                quick_move: false,
+                waste_key: mode,
+                ..Settings::default()
+            };
+            assert_eq!(settings.effective_waste_key(), WasteKey::Off);
+            settings.quick_move = true;
+            assert_eq!(settings.effective_waste_key(), mode);
         }
+    }
+
+    #[test]
+    fn every_mode_has_a_row_and_only_off_plays_nothing() {
+        for mode in WasteKey::ALL {
+            let plays = match mode {
+                WasteKey::Off => false,
+                WasteKey::SemiAutomatic | WasteKey::Automatic => true,
+            };
+            assert_eq!(mode.plays(), plays, "{mode:?}");
+        }
+        let off = WasteKey::Off.display();
+        assert_eq!(off.do_key, "board.action.quick");
+        assert_eq!(off.guide_key, "board.guide.quick");
+        assert_eq!(off.help_key, "help.action.quick_move");
+        assert_eq!(off.rules_key, "rules.control.quick_move");
     }
 }

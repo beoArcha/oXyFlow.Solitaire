@@ -21,7 +21,6 @@ use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::i18n::t;
 use crate::input::primary_key;
-use crate::layout::Class;
 use crate::screens::focus::step;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, WasteKey};
@@ -39,10 +38,9 @@ pub(super) fn toggle_moves(ctx: &ViewCtx<'_>) -> Effect {
 }
 
 impl BoardScreen {
-    /// Whether the side panel is drawn: the setting is on and the screen has room for it.
+    /// Whether the side panel is drawn: the last draw gave the screen room for it.
     pub(super) fn moves_shown(&self) -> bool {
-        self.moves_panel
-            && Class::of_for(self.screen, &self.interface_size.scale().chrome) != Class::Compact
+        self.drawn.chrome.moves.is_some()
     }
 
     /// Every board action as an entry, active when the guidance lists it as usable; an action for a
@@ -60,7 +58,7 @@ impl BoardScreen {
                 entry.in_panel
                     && entry
                         .requires
-                        .satisfied_in_panel(variant, &piles, self.waste_key)
+                        .satisfied_in_panel(variant, &piles, self.drawn.aids.waste_key)
             })
             .filter_map(|entry| {
                 let label = self.panel_label(session, entry.label)?;
@@ -80,6 +78,7 @@ impl BoardScreen {
 
     fn panel_label(&self, session: &Session, rule: LabelRule) -> Option<&'static str> {
         let stock = session.variant().spec().stock;
+        let aids = self.drawn.aids;
         match rule {
             LabelRule::Stock => Some(stock_label_key(stock, Surface::Panel)),
             LabelRule::Select if self.pick.is_some() => Some("board.moves.label.drop"),
@@ -87,17 +86,18 @@ impl BoardScreen {
                 Some(stock_label_key(stock, Surface::Panel))
             }
             LabelRule::Select => Some("board.moves.label.pick_up"),
-            LabelRule::QuickMove if self.quick_move && self.quick_to_foundation() => {
+            LabelRule::QuickMove if aids.quick_move && self.quick_to_foundation() => {
                 Some("board.moves.label.foundation")
             }
             LabelRule::QuickMove => Some("board.moves.label.quick"),
-            LabelRule::WasteQuickMove => self.waste_key.display().map(|display| {
-                if self.quick_move && self.waste_quick_to_foundation(session) {
+            LabelRule::WasteQuickMove => {
+                let display = aids.waste_key.display();
+                Some(if self.waste_quick_to_foundation(session) {
                     display.moves_foundation_key
                 } else {
                     display.moves_key
-                }
-            }),
+                })
+            }
             LabelRule::Fixed { panel, .. } => panel,
         }
     }
@@ -141,7 +141,7 @@ impl BoardScreen {
                 }
             }
             ReasonRule::QuickMove => {
-                if self.quick_move {
+                if self.drawn.aids.quick_move {
                     Reason::NoQuick
                 } else {
                     Reason::QuickOff
@@ -170,14 +170,11 @@ impl BoardScreen {
     }
 
     fn waste_reason(&self, session: &Session, carrying: bool) -> Reason {
-        if !self.quick_move {
-            return Reason::QuickOff;
-        }
         if carrying {
             return Reason::Carrying;
         }
         let empty = pile_len(session, PileRef::Waste) == 0;
-        match self.waste_key {
+        match self.drawn.aids.waste_key {
             WasteKey::Off => Reason::Blocked,
             WasteKey::SemiAutomatic if empty => Reason::NoWasteCard,
             WasteKey::SemiAutomatic => Reason::TargetRejects,

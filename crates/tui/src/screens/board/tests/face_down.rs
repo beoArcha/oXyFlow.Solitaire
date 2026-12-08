@@ -67,10 +67,8 @@ fn mouse(kind: MouseEventKind, cell: (u16, u16)) -> Input {
 }
 
 fn click_card(h: &mut Harness, pile: PileRef, index: usize) {
-    let piles = session(h).game().piles();
-    let Some(geometry) = board(h).geometry(&piles) else {
-        unreachable!("a game is running")
-    };
+    h.lines();
+    let geometry = placed(h);
     let Some(rect) = geometry
         .pile(pile)
         .and_then(|placed| placed.cards.get(index).copied())

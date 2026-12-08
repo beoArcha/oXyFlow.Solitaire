@@ -61,10 +61,7 @@ fn compressed_yukon_column_renders_above_status_bar_and_picks_clicked_card() {
         grow_column(&mut h, PileRef::Tableau(6), 14);
         let lines = h.lines();
         let piles = session(&h).game().piles();
-        let geometry = match board(&h).geometry(&piles) {
-            Some(geometry) => geometry,
-            None => unreachable!("board has geometry"),
-        };
+        let geometry = placed(&h);
         let placed = match geometry.pile(PileRef::Tableau(6)) {
             Some(placed) => placed,
             None => unreachable!("tableau 6 exists"),
@@ -120,11 +117,7 @@ fn klondike_and_spider_boards_keep_last_card_above_status_bar() {
             for card_size in CardSizeSetting::ALL {
                 let mut h = board_at(variant, 9, size, card_size);
                 let lines = h.lines();
-                let piles = session(&h).game().piles();
-                let geometry = match board(&h).geometry(&piles) {
-                    Some(geometry) => geometry,
-                    None => unreachable!("board has geometry"),
-                };
+                let geometry = placed(&h);
                 let now_row = size.1 - 2;
                 assert!(lines[usize::from(now_row)].starts_with("Now: "));
                 for placed in &geometry.piles {

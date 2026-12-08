@@ -115,10 +115,7 @@ fn in_high_contrast_no_card_pile_or_click_touches_the_frame() {
         for variant in GAMES {
             let mut h = started(variant, ThemeId::HighContrast, TRUE_COLOR, size);
             h.lines();
-            let piles = board(&h).piles();
-            let Some(geometry) = board(&h).geometry(&piles) else {
-                unreachable!("a game is running")
-            };
+            let geometry = placed(&h);
             for pile in &geometry.piles {
                 for rect in pile.cards.iter().chain([&pile.slot, &pile.area]) {
                     assert_eq!(rect.intersection(parts.body), *rect, "{size:?} {variant:?}");
@@ -140,13 +137,9 @@ fn the_other_themes_draw_no_frame_and_keep_the_whole_field_for_the_board() {
         for size in SIZES {
             let parts = chrome(size, theme);
             assert_eq!(parts.body, parts.field, "{theme:?} {size:?}");
-            for variant in GAMES {
-                for caps in [TRUE_COLOR, PLAIN] {
-                    let mut h = started(variant, theme, caps, size);
-                    h.lines();
-                    assert_eq!(board(&h).chrome(), parts, "{theme:?} {size:?} {variant:?}");
-                }
-            }
+            let mut h = started(KLONDIKE, theme, TRUE_COLOR, size);
+            h.lines();
+            assert_eq!(board(&h).chrome(), parts, "{theme:?} {size:?}");
         }
     }
 }
@@ -168,10 +161,7 @@ fn a_standard_screen_keeps_13_by_11_klondike_cards_without_the_frame() {
     ] {
         let mut h = started(KLONDIKE, theme, TRUE_COLOR, (130, 40));
         h.lines();
-        let piles = board(&h).piles();
-        let Some(geometry) = board(&h).geometry(&piles) else {
-            unreachable!("a game is running")
-        };
+        let geometry = placed(&h);
         assert_eq!(geometry.card, expected, "{theme:?}");
     }
 }

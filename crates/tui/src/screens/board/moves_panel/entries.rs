@@ -50,7 +50,7 @@ impl Requirement {
             Requirement::Stock => {
                 variant.has_stock() && piles.iter().any(|snapshot| snapshot.pile == PileRef::Stock)
             }
-            Requirement::WasteMoves => variant.spec().waste_moves && waste_key != WasteKey::Off,
+            Requirement::WasteMoves => variant.spec().waste_moves && waste_key.plays(),
         }
     }
 }

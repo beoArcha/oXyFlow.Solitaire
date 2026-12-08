@@ -37,7 +37,9 @@ fn pick_up_a_card(h: &mut Harness) -> bool {
             KeyCode::Down,
             KeyCode::Right,
         ] {
+            h.lines();
             h.press(key);
+            h.lines();
             h.press(KeyCode::Enter);
             if h.app.board().carrying() {
                 return true;

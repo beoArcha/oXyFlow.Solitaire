@@ -125,9 +125,7 @@ fn every_pile_is_reachable_by_arrows_in_every_variant() {
     for variant in Variant::ALL {
         let h = start(variant, 3);
         let piles = session(&h).game().piles();
-        let Some(geometry) = board(&h).geometry(&piles) else {
-            unreachable!("a game is running")
-        };
+        let geometry = placed(&h);
         let mut reached = vec![board(&h).cursor.pile];
         let mut frontier = reached.clone();
         while let Some(from) = frontier.pop() {

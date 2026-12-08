@@ -34,6 +34,19 @@ fn all_art() -> Vec<(Scale, Suit, bool)> {
 }
 
 #[test]
+fn a_face_tells_up_and_slot_apart() {
+    let up = Face::Up(every_card()[0]);
+    assert!(up.is_up());
+    assert!(!up.is_slot());
+    let down = Face::Down;
+    assert!(!down.is_up());
+    assert!(!down.is_slot());
+    let slot = Face::Slot(Placeholder::None);
+    assert!(slot.is_slot());
+    assert!(!slot.is_up());
+}
+
+#[test]
 fn every_art_row_has_the_width_and_height_of_its_scale() {
     for (scale, suit, unicode) in all_art() {
         let art = suit_art(scale, suit, unicode);

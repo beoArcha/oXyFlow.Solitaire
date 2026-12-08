@@ -44,18 +44,18 @@ fn quick_part(best: Choice) -> Part {
     part(Action::QuickMove, key, priority_of(Action::QuickMove))
 }
 
-fn waste_quick_part(best: Choice, mode: WasteKey) -> Option<Part> {
-    let display = mode.display()?;
+fn waste_quick_part(best: Choice, mode: WasteKey) -> Part {
+    let display = mode.display();
     let key = if is_foundation(best.target) {
         display.do_foundation_key
     } else {
         display.do_key
     };
-    Some(part(
+    part(
         Action::WasteQuickMove,
         key,
         priority_of(Action::WasteQuickMove),
-    ))
+    )
 }
 
 fn stock_part(action: Action, variant: Variant) -> Part {
@@ -148,7 +148,7 @@ impl BoardScreen {
         }
         let piles = game.piles();
         Some(match &self.pick {
-            Some(pick) => carrying(session.variant(), &piles, pick, self.quick_move),
+            Some(pick) => carrying(session.variant(), &piles, pick, self.drawn.aids.quick_move),
             None => self.browsing(&piles, &legal, session),
         })
     }
@@ -189,7 +189,7 @@ impl BoardScreen {
             possible.push(stock_part(Action::Select, variant));
             usable.push(Action::Select);
         }
-        let active_quick = best.filter(|_| self.quick_move);
+        let active_quick = best.filter(|_| self.drawn.aids.quick_move);
         if let Some(best) = active_quick {
             possible.push(quick_part(best));
             usable.push(Action::QuickMove);
@@ -198,8 +198,8 @@ impl BoardScreen {
         {
             let duplicate = on_waste
                 || active_quick.is_some_and(|quick_best| same_move(quick_best.mv, waste_best.mv));
-            if !duplicate && let Some(segment) = waste_quick_part(waste_best, self.waste_key) {
-                possible.push(segment);
+            if !duplicate {
+                possible.push(waste_quick_part(waste_best, self.drawn.aids.waste_key));
             }
             usable.push(Action::WasteQuickMove);
         }

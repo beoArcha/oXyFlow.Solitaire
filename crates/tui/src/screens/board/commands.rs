@@ -85,26 +85,14 @@ impl BoardScreen {
             .unwrap_or_default()
     }
 
-    pub(super) fn geometry(&self, piles: &[PileSnapshot]) -> Option<BoardGeometry> {
-        let session = self.session.as_ref()?;
-        Some(layout::compute_for_scale(
-            session.variant(),
-            piles,
-            self.chrome().body,
-            self.card_size.size(),
-            self.low_vision,
-            self.interface_size,
-        ))
+    /// The piles of the running game as the last draw placed them.
+    pub(super) fn placed(&self) -> Option<&BoardGeometry> {
+        self.drawn.geometry.as_ref()
     }
 
+    /// The parts of the screen as the last draw split them.
     pub(super) fn chrome(&self) -> layout::Chrome {
-        layout::chrome_panels_for(
-            self.screen,
-            self.guide_panel,
-            self.moves_panel,
-            self.field_edge,
-            self.interface_size,
-        )
+        self.drawn.chrome
     }
 
     pub(super) fn cue(&mut self, cue: SoundCue) {
@@ -137,8 +125,8 @@ impl BoardScreen {
             return;
         }
         let target = self
-            .geometry(&piles)
-            .and_then(|geometry| nearest(&piles, &geometry, self.cursor.pile, dir));
+            .placed()
+            .and_then(|geometry| nearest(&piles, geometry, self.cursor.pile, dir));
         if let Some(pile) = target {
             self.cursor = Cursor { pile, depth: 1 };
         }
@@ -167,8 +155,8 @@ impl BoardScreen {
             return;
         }
         let moved = self
-            .geometry(&piles)
-            .and_then(|geometry| closest(&piles, &geometry, self.cursor.pile));
+            .placed()
+            .and_then(|geometry| closest(&piles, geometry, self.cursor.pile));
         if let Some(pile) = moved {
             self.cursor = Cursor { pile, depth: 1 };
         }

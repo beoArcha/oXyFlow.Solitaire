@@ -62,7 +62,7 @@ impl BoardScreen {
             self.cue(SoundCue::Illegal);
             return Effect::None;
         };
-        if self.auto_finish {
+        if self.drawn.aids.auto_finish {
             self.declined = false;
             return Effect::None;
         }
@@ -72,7 +72,7 @@ impl BoardScreen {
     /// Offers the finish in the action line when the player has to ask for it: a forced win that
     /// is not played out by itself.
     pub(super) fn push_finish(&self, possible: &mut Vec<Part>, usable: &mut Vec<Action>) {
-        let offered = self.forced.is_some() && (!self.auto_finish || self.declined);
+        let offered = self.forced.is_some() && (!self.drawn.aids.auto_finish || self.declined);
         if offered {
             possible.push(guidance::part(
                 Action::Finish,
