@@ -209,3 +209,46 @@ pub(super) fn mouse(variant: Variant, width: usize, ctx: &ViewCtx<'_>) -> Vec<Li
         .map(|key| Line::styled(clip(&t(key), width), muted))
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn guide_entries_follow_variant_spec_for_runs_stock_and_waste() {
+        for variant in Variant::ALL {
+            let spec = variant.spec();
+            let rows = entries(variant, true, true, WasteKey::Automatic);
+            let has_label = |label: &str| rows.iter().any(|row| row.label == label);
+            let has_action = |action: Action| rows.iter().any(|row| row.actions.contains(&action));
+
+            assert_eq!(has_label("board.guide.run"), spec.runs, "{variant:?}");
+            assert_eq!(
+                has_label("board.guide.select_pair"),
+                spec.pair_removal,
+                "{variant:?}"
+            );
+            assert_eq!(
+                has_action(Action::WasteQuickMove),
+                spec.waste_moves,
+                "{variant:?}"
+            );
+            match spec.stock {
+                StockKind::None => {
+                    assert!(!has_action(Action::Stock), "{variant:?}");
+                }
+                StockKind::DealRows => {
+                    assert!(has_label("board.guide.deal_row"), "{variant:?}");
+                }
+                StockKind::DrawToWaste => {
+                    assert!(has_label("board.guide.stock"), "{variant:?}");
+                }
+            }
+        }
+        assert!(
+            !entries(Variant::Golf, true, true, WasteKey::Automatic)
+                .iter()
+                .any(|row| row.label == "board.guide.run")
+        );
+    }
+}

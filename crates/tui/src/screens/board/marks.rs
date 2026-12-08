@@ -88,3 +88,20 @@ pub(super) fn build(
         ..Marks::default()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn completion_follows_foundation_order_for_every_variant() {
+        for variant in Variant::ALL {
+            let expected = match variant.spec().foundation {
+                FoundationOrder::KingDown => Completion::King,
+                FoundationOrder::PairsToThirteen => Completion::Thirteen,
+                FoundationOrder::AceUp | FoundationOrder::None => Completion::Ace,
+            };
+            assert_eq!(completion(variant), expected, "{variant:?}");
+        }
+    }
+}

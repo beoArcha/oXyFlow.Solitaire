@@ -47,10 +47,9 @@ impl Family {
 /// Whether the game menu marks `variant` with the popularity star.
 pub(super) const fn is_popular(variant: Variant) -> bool {
     match variant.family() {
-        GameFamily::Klondike
-        | GameFamily::Spider
-        | GameFamily::FreeCell
-        | GameFamily::Pyramid => true,
+        GameFamily::Klondike | GameFamily::Spider | GameFamily::FreeCell | GameFamily::Pyramid => {
+            true
+        }
         GameFamily::Yukon | GameFamily::Scorpion | GameFamily::Golf | GameFamily::TriPeaks => false,
     }
 }
@@ -60,4 +59,26 @@ pub(super) fn variants_of(family: Family) -> impl Iterator<Item = Variant> {
     Variant::ALL
         .into_iter()
         .filter(move |variant| Family::of(*variant) == family)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn catalog_families_mirror_game_family_order_and_titles() {
+        let families: Vec<GameFamily> = Family::ALL.into_iter().map(|family| family.0).collect();
+        assert_eq!(families, GameFamily::ALL);
+        for variant in Variant::ALL {
+            assert_eq!(Family::of(variant), Family(variant.family()), "{variant:?}");
+            let expected_popular = matches!(
+                variant.family(),
+                GameFamily::Klondike
+                    | GameFamily::Spider
+                    | GameFamily::FreeCell
+                    | GameFamily::Pyramid
+            );
+            assert_eq!(is_popular(variant), expected_popular, "{variant:?}");
+        }
+    }
 }

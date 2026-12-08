@@ -67,3 +67,22 @@ impl From<GameFamily> for GameGroup {
         Self::from_family(family)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashSet;
+
+    use super::*;
+
+    #[test]
+    fn from_family_maps_every_game_family_to_a_distinct_group() {
+        let mut groups = HashSet::new();
+        for family in GameFamily::ALL {
+            let group = GameGroup::from_family(family);
+            assert_ne!(group, GameGroup::Favourites, "{family:?}");
+            assert_eq!(GameGroup::from(family), group, "{family:?}");
+            assert!(groups.insert(group), "duplicate group for {family:?}");
+        }
+        assert_eq!(groups.len(), GameFamily::ALL.len());
+    }
+}
