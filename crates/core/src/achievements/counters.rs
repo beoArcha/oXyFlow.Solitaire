@@ -2,9 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::game::{
-    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
-};
+use crate::game::Variant;
 
 /// Stable keys for global achievement counters.
 pub mod keys {
@@ -19,29 +17,9 @@ pub mod keys {
 const STARTED_PREFIX: &str = "started.";
 const WON_PREFIX: &str = "won.";
 
-/// Stable snake_case name per concrete variant, never derived from `Debug` or a display label.
+/// Stable snake_case name per concrete variant, from [`Variant::spec`].
 pub const fn variant_name(variant: Variant) -> &'static str {
-    match variant {
-        Variant::Klondike(DrawCount::One) => "klondike_one",
-        Variant::Klondike(DrawCount::Three) => "klondike_three",
-        Variant::Spider(SuitCount::One) => "spider_one",
-        Variant::Spider(SuitCount::Two) => "spider_two",
-        Variant::Spider(SuitCount::Four) => "spider_four",
-        Variant::FreeCell(FreeCellRules::Classic) => "free_cell",
-        Variant::FreeCell(FreeCellRules::BakersGame) => "bakers_game",
-        Variant::Pyramid(PyramidRules::Relaxed) => "pyramid_relaxed",
-        Variant::Pyramid(PyramidRules::Classic) => "pyramid_classic",
-        Variant::Yukon(YukonRules::Classic) => "yukon_classic",
-        Variant::Yukon(YukonRules::Russian) => "yukon_russian",
-        Variant::Yukon(YukonRules::Alaska) => "yukon_alaska",
-        Variant::Yukon(YukonRules::Moosehide) => "yukon_moosehide",
-        Variant::Yukon(YukonRules::Australian) => "yukon_australian",
-        Variant::Scorpion(ScorpionRules::Classic) => "scorpion_classic",
-        Variant::Scorpion(ScorpionRules::Wasp) => "scorpion_wasp",
-        Variant::Scorpion(ScorpionRules::ThreeBlindMice) => "scorpion_three_blind_mice",
-        Variant::Golf => "golf",
-        Variant::TriPeaks => "tri_peaks",
-    }
+    variant.spec().name
 }
 
 /// Counter key for deals started of `variant`: `started.<name>`.
