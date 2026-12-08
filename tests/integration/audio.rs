@@ -68,6 +68,8 @@ fn play_menu_and_quit(app: &mut App) {
     press(app, KeyCode::Down);
     press(app, KeyCode::Up);
     press(app, KeyCode::Char('q'));
+    press(app, KeyCode::Left);
+    press(app, KeyCode::Enter);
     assert!(app.should_quit());
 }
 
