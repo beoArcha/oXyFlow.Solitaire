@@ -250,8 +250,6 @@ impl MainMenu {
         }
     }
 
-    /// The footer button under `cell`: the menu's own key line, or the one of the current game or
-    /// seed screen.
     /// The key-table scope that applies to the current main-menu stage.
     pub(crate) fn scope(&self) -> Screen {
         match self.stage {
@@ -260,6 +258,8 @@ impl MainMenu {
         }
     }
 
+    /// The footer button under `cell`: the menu's own key line, or the one of the current game or
+    /// seed screen.
     pub fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
         match &self.stage {
             Stage::Items => self.footer.action_at(cell),
@@ -346,23 +346,16 @@ impl MainMenu {
     }
 
     fn handle_selector(&mut self, action: Action, len: usize, ctx: &ViewCtx<'_>) -> Effect {
-        if let Some(forward) = tab_forward(action) {
+        let to_last = tab_forward(action)
+            .map(|forward| !forward)
+            .or_else(|| (action == Action::Up).then_some(true))
+            .or_else(|| (action == Action::Down).then_some(false));
+        if let Some(last) = to_last {
             self.selector_focus = false;
             self.list = MenuList::new();
-            if !forward {
+            if last {
                 self.list.on_action(Action::Up, len);
             }
-            return Effect::None;
-        }
-        if action == Action::Down {
-            self.selector_focus = false;
-            self.list = MenuList::new();
-            return Effect::None;
-        }
-        if action == Action::Up {
-            self.selector_focus = false;
-            self.list = MenuList::new();
-            self.list.on_action(Action::Up, len);
             return Effect::None;
         }
         let chosen = self.picker.on_action(action, ctx.settings.locale);
@@ -426,19 +419,14 @@ impl MainMenu {
         let items = items(ctx.saved.is_some());
         let list_rows: Vec<Row> = items
             .iter()
-            .map(|item| match (item, ctx.saved) {
-                (Item::Resume, Some(saved)) => resume::row(saved, area.width),
-                (Item::Resume, None)
-                | (
-                    Item::NewGame
-                    | Item::NewGameFromSeed
-                    | Item::Statistics
-                    | Item::Settings
-                    | Item::HowToPlay
-                    | Item::Help
-                    | Item::Quit,
-                    Some(_) | None,
-                ) => Row::new(t(label_key(*item)).into_owned()),
+            .map(|item| {
+                if *item == Item::Resume
+                    && let Some(saved) = ctx.saved
+                {
+                    resume::row(saved, area.width)
+                } else {
+                    Row::new(t(label_key(*item)).into_owned())
+                }
             })
             .collect();
         let logo_height = u16::try_from(rows.len()).unwrap_or(0);
@@ -536,12 +524,12 @@ impl MainMenu {
 /// The effect of choosing `locale` in the selector: the same settings with the new language, which
 /// the application applies and saves at once.
 fn language_effect(locale: Option<Locale>, settings: &Settings) -> Effect {
-    match locale {
-        Some(locale) if locale != settings.locale => Effect::Apply(Settings {
+    match locale.filter(|locale| *locale != settings.locale) {
+        Some(locale) => Effect::Apply(Settings {
             locale,
             ..settings.clone()
         }),
-        Some(_) | None => Effect::None,
+        None => Effect::None,
     }
 }
 

@@ -7,10 +7,9 @@ use ratatui::style::Style;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use super::WINNABLE_KEY;
 use crate::action::Action;
 use crate::i18n::{t, tf};
-use crate::input::{KeySpec, primary_key};
+use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::screens::focus::{button_style, marker};
 use crate::theme::Token;
@@ -54,7 +53,7 @@ pub(super) fn draw_winnable(
     ctx: &ViewCtx<'_>,
 ) -> Rect {
     let state = state_text(ctx.settings.winnable_only);
-    let key = KeySpec::ch(WINNABLE_KEY).display();
+    let key = primary_key(Action::ToggleWinnable).unwrap_or_default();
     let label = tf("menu.winnable.button", &[("key", &key), ("state", &state)]);
     draw_toggle(frame, area, label, focused, ctx)
 }
@@ -76,7 +75,7 @@ pub(super) fn draw_hints(
     winnable_area: Option<Rect>,
     ctx: &ViewCtx<'_>,
 ) {
-    let key = primary_key(Action::Undo).unwrap_or_default();
+    let key = primary_key(Action::ToggleUndo).unwrap_or_default();
     let muted = ctx.theme.style(Token::TextMuted, Token::Background);
     let undo = tf("common.select.undo_hint", &[("key", &key)]);
     draw_centered(frame, undo_area, undo, muted);

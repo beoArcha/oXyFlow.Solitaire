@@ -104,6 +104,11 @@ fn setup_app(settings: Settings, status: AudioStatus) -> WinApp {
 
 fn open_win(app: &mut App, now: Instant, status: AudioStatus, frames: &'static [CelebrationFrame]) {
     app.handle(Input::Resize(100, 30), now);
+    app.apply(Effect::Start {
+        variant: oxysol_core::Variant::Klondike(oxysol_core::DrawCount::One),
+        seed: Some(1),
+        undo_allowed: true,
+    });
     app.apply(Effect::Open(Modal::win()));
     let next = WinState::open(frames, now, app.settings(), status);
     if let Some(Modal::Win { win, .. }) = &mut app.modal {

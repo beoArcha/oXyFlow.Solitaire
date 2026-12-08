@@ -109,7 +109,7 @@ fn press_listen(h: &mut Harness) {
 fn button() -> String {
     format!(
         "{} {}",
-        primary_key(Action::Pause).unwrap_or_default(),
+        primary_key(Action::Listen).unwrap_or_default(),
         t("settings.footer.listen")
     )
 }

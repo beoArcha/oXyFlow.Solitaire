@@ -6,7 +6,7 @@ use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKin
 use ratatui::style::Modifier;
 
 use super::{HowToPlay, Rules};
-use crate::app::Modal;
+use crate::app::{Modal, Screen};
 use crate::caps::TerminalCaps;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale};
@@ -93,7 +93,7 @@ fn the_title_from_help_stays_when_the_game_changes() {
 fn help_opens_on_keys_tab_with_uncolored_selection() {
     let mut h = harness(TRUE_COLOR);
     h.type_char('?');
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(h.app.modal(), Some(&Modal::help_for(Screen::MainMenu)));
     let text = h.text();
     assert!(text.contains("[Keys]"));
     assert!(text.contains("Rules"));
@@ -111,7 +111,7 @@ fn help_opens_on_keys_tab_with_uncolored_selection() {
 fn switching_between_keys_and_rules_by_key_and_mouse() {
     let mut h = harness(TRUE_COLOR);
     h.type_char('?');
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(h.app.modal(), Some(&Modal::help_for(Screen::MainMenu)));
 
     h.press(KeyCode::Tab);
     assert_eq!(shown(&h), Some(Rules::Klondike));
@@ -122,7 +122,7 @@ fn switching_between_keys_and_rules_by_key_and_mouse() {
     h.press(KeyCode::Tab);
     assert!(matches!(h.app.modal(), Some(Modal::CommandLine(_))));
     h.press(KeyCode::Tab);
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(h.app.modal(), Some(&Modal::help_for(Screen::MainMenu)));
     assert!(h.text().contains("[Keys]"));
 
     click_text(&mut h, "Rules");
@@ -130,7 +130,7 @@ fn switching_between_keys_and_rules_by_key_and_mouse() {
     assert!(h.text().contains("[Rules]"));
 
     click_text(&mut h, "Keys");
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(h.app.modal(), Some(&Modal::help_for(Screen::MainMenu)));
     assert!(h.text().contains("[Keys]"));
 
     h.press(KeyCode::Right);
@@ -203,7 +203,7 @@ fn i_and_menu_item_show_rules_and_can_switch_to_keys() {
     assert_eq!(shown_rules(&h), Some(HowToPlay::new(Rules::Klondike)));
     assert!(h.text().contains("[Rules]"));
     h.press(KeyCode::BackTab);
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(h.app.modal(), Some(&Modal::help_for(Screen::MainMenu)));
     assert!(h.text().contains("[Keys]"));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
@@ -212,7 +212,7 @@ fn i_and_menu_item_show_rules_and_can_switch_to_keys() {
     assert_eq!(shown(&h), Some(Rules::Klondike));
     assert!(h.text().contains("[Rules]"));
     h.press(KeyCode::BackTab);
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(h.app.modal(), Some(&Modal::help_for(Screen::MainMenu)));
     assert!(h.text().contains("[Keys]"));
 }
 
@@ -272,25 +272,49 @@ fn rules_active_tab_keeps_accent_color_and_underline_like_keys_and_command_line(
 
 #[test]
 fn help_shows_only_the_bindings_of_the_current_screen() {
+    let mut menu = harness(TRUE_COLOR);
+    menu.type_char('?');
+    let menu_text = menu.text();
+    assert!(menu_text.contains("Navigation"), "{menu_text}");
+    assert!(!menu_text.contains("Finish game"), "{menu_text}");
+    assert!(!menu_text.contains("Game menu"), "{menu_text}");
+    assert!(!menu_text.contains("Listen"), "{menu_text}");
+    assert!(!menu_text.contains("Copy seed"), "{menu_text}");
+
     let mut select = harness(TRUE_COLOR);
-    select.app.apply(Effect::Goto(crate::app::Screen::GameSelect));
+    select.app.apply(Effect::Goto(Screen::GameSelect));
     select.type_char('?');
     let select_text = select.text();
     assert!(select_text.contains("Game menu"), "{select_text}");
+    assert!(select_text.contains("Favorite"), "{select_text}");
+    assert!(select_text.contains("Undo on or off"), "{select_text}");
     assert!(!select_text.contains("Finish game"), "{select_text}");
     assert!(!select_text.contains("Stock"), "{select_text}");
 
+    let mut settings = harness(TRUE_COLOR);
+    settings.app.apply(Effect::Goto(Screen::Settings));
+    settings.type_char('?');
+    let settings_text = settings.text();
+    assert!(settings_text.contains("Next tab"), "{settings_text}");
+    assert!(settings_text.contains("Listen"), "{settings_text}");
+    assert!(!settings_text.contains("Finish game"), "{settings_text}");
+    assert!(!settings_text.contains("Game menu"), "{settings_text}");
+
     let mut stats = harness(TRUE_COLOR);
-    stats.app.apply(Effect::Goto(crate::app::Screen::Stats));
+    stats.app.apply(Effect::Goto(Screen::Stats));
     stats.type_char('?');
     let stats_text = stats.text();
     assert!(stats_text.contains("Copy seed"), "{stats_text}");
+    assert!(stats_text.contains("Check all unchecked"), "{stats_text}");
     assert!(!stats_text.contains("Finish game"), "{stats_text}");
     assert!(!stats_text.contains("Game menu"), "{stats_text}");
 
     let mut board = playing(Variant::Klondike(DrawCount::One));
     board.type_char('?');
+    assert!(board.text().contains("Stock"));
+    board.press(KeyCode::PageDown);
     let board_text = board.text();
     assert!(board_text.contains("Finish game"), "{board_text}");
     assert!(!board_text.contains("Game menu"), "{board_text}");
+    assert!(!board_text.contains("Next tab"), "{board_text}");
 }

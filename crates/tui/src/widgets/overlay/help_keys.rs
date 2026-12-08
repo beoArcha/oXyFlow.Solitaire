@@ -1,7 +1,7 @@
 //! The Keys tab of the help window, scrollable: the state of its scroll and its scroll bar, and its
 //! keys and mouse. It is drawn by [`super::help`], whose two columns it scrolls together.
 
-use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
+use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
 use super::dialog;
@@ -64,6 +64,7 @@ impl HelpKeys {
     fn total(&self) -> usize {
         let columns = Columns::new_with(
             InterfaceSize::default().scale().help.key_padding,
+            self.scope,
             self.waste_key,
         );
         height(&columns.left).max(height(&columns.right))
@@ -113,16 +114,58 @@ pub fn handle_key_for(
     size: InterfaceSize,
 ) -> Option<Effect> {
     state.set_view(view_rows_for(area, size));
-    match key.code {
-        KeyCode::PageUp => state.scroll_by(-PAGE_LINES),
-        KeyCode::PageDown => state.scroll_by(PAGE_LINES),
-        KeyCode::Home => state.scroll_to(false),
-        KeyCode::End => state.scroll_to(true),
-        _ => match action {
-            Some(Action::Up) => state.scroll_by(-1),
-            Some(Action::Down) => state.scroll_by(1),
-            _ => return nav::close_help(key, action),
-        },
+    match action {
+        Some(Action::PageUp) => state.scroll_by(-PAGE_LINES),
+        Some(Action::PageDown) => state.scroll_by(PAGE_LINES),
+        Some(Action::Home) => state.scroll_to(false),
+        Some(Action::End) => state.scroll_to(true),
+        Some(Action::Up) => state.scroll_by(-1),
+        Some(Action::Down) => state.scroll_by(1),
+        None
+        | Some(
+            Action::Left
+            | Action::Right
+            | Action::FocusNext
+            | Action::FocusPrevious
+            | Action::Select
+            | Action::Back
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable,
+        ) => return nav::close_help(key, action),
     }
     None
 }
@@ -140,7 +183,55 @@ pub fn handle_mouse_for(
     match mouse::wheel_action(event) {
         Some(Action::Up) => state.scroll_by(-WHEEL_LINES),
         Some(Action::Down) => state.scroll_by(WHEEL_LINES),
-        _ => {}
+        None
+        | Some(
+            Action::Left
+            | Action::Right
+            | Action::FocusNext
+            | Action::FocusPrevious
+            | Action::Select
+            | Action::Back
+            | Action::PageUp
+            | Action::PageDown
+            | Action::Home
+            | Action::End
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable,
+        ) => {}
     }
     let track = scrollbar::track_of(text);
     let metrics = state.metrics();
