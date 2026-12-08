@@ -183,7 +183,11 @@ fn default_budgets_are_set_for_every_variant_with_a_model() {
         match default_budget(variant) {
             Some(nodes) => {
                 assert!(has_model(variant), "{variant:?}");
-                assert_eq!(SolveBudget::default_for(variant).nodes, nodes, "{variant:?}");
+                assert_eq!(
+                    SolveBudget::default_for(variant).nodes,
+                    nodes,
+                    "{variant:?}"
+                );
                 assert!(nodes >= 50_000, "{variant:?}");
             }
             None => {

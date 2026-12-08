@@ -4,9 +4,9 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
 
+use super::Body;
 use super::stills;
 use super::svg::{self, Frame};
-use super::Body;
 
 const FG: Rgb = Rgb(200, 200, 200);
 const BG: Rgb = Rgb(10, 20, 30);
@@ -58,7 +58,11 @@ fn identical_frames_add_no_group_and_no_frames_give_nothing() {
 fn buffer_text(buffer: &Buffer) -> String {
     let area = buffer.area;
     (0..area.height)
-        .map(|y| (0..area.width).map(|x| buffer[(x, y)].symbol()).collect::<String>())
+        .map(|y| {
+            (0..area.width)
+                .map(|x| buffer[(x, y)].symbol())
+                .collect::<String>()
+        })
         .collect::<Vec<_>>()
         .join("\n")
 }

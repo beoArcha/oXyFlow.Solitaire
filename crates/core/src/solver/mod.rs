@@ -79,10 +79,7 @@ pub const fn default_budget(variant: Variant) -> Option<u64> {
             Some(DEFAULT_PYRAMID_NODES)
         }
         Variant::Yukon(
-            YukonRules::Classic
-            | YukonRules::Russian
-            | YukonRules::Alaska
-            | YukonRules::Moosehide,
+            YukonRules::Classic | YukonRules::Russian | YukonRules::Alaska | YukonRules::Moosehide,
         ) => Some(DEFAULT_YUKON_NODES),
         Variant::Yukon(YukonRules::Australian) => Some(DEFAULT_AUSTRALIAN_NODES),
         Variant::Scorpion(
