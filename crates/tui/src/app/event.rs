@@ -9,7 +9,10 @@ use super::menu_cues::acts;
 use super::quit::QUIT_PROMPT;
 use super::{App, Modal, Screen};
 use crate::action::Action;
-use crate::input::{Input, action_for_key_in, is_text_key, primary_key_event, without_caps_lock};
+use crate::input::{
+    Input, action_for_key_in, action_for_overlay_key, is_text_key, primary_key_event,
+    without_caps_lock,
+};
 use crate::mouse::left_press;
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::overlay;
@@ -99,7 +102,12 @@ impl App {
         } else {
             without_caps_lock(key)
         };
-        let action = action_for_key_in(&key, self.input_scope());
+        let scope = self.input_scope();
+        let action = if self.modal_takes_keys() {
+            action_for_overlay_key(&key, scope)
+        } else {
+            action_for_key_in(&key, scope)
+        };
         self.run(key, action)
     }
 

@@ -85,6 +85,13 @@ const GAME_SELECT: Scope = Scope::Screens(&[Screen::GameSelect]);
 const SETTINGS: Scope = Scope::Screens(&[Screen::Settings]);
 const STATS: Scope = Scope::Screens(&[Screen::Stats]);
 const BOARD_AND_STATS: Scope = Scope::Screens(&[Screen::Board, Screen::Stats]);
+const LIST_SCREENS: Scope = Scope::Screens(&[Screen::GameSelect, Screen::Stats]);
+const DIRECTIONAL: Scope = Scope::Screens(&[
+    Screen::MainMenu,
+    Screen::GameSelect,
+    Screen::Board,
+    Screen::Settings,
+]);
 
 const fn bind(action: Action, group: HelpGroup, scope: Scope, keys: &'static [KeySpec]) -> Binding {
     Binding {
@@ -112,13 +119,13 @@ pub const KEY_TABLE: [Binding; 48] = [
     bind(
         Action::Left,
         HelpGroup::Navigation,
-        Scope::Global,
+        DIRECTIONAL,
         &[KeySpec::plain(KeyCode::Left)],
     ),
     bind(
         Action::Right,
         HelpGroup::Navigation,
-        Scope::Global,
+        DIRECTIONAL,
         &[KeySpec::plain(KeyCode::Right)],
     ),
     bind(
@@ -148,25 +155,25 @@ pub const KEY_TABLE: [Binding; 48] = [
     bind(
         Action::PageUp,
         HelpGroup::Navigation,
-        Scope::Global,
+        LIST_SCREENS,
         &[KeySpec::plain(KeyCode::PageUp)],
     ),
     bind(
         Action::PageDown,
         HelpGroup::Navigation,
-        Scope::Global,
+        LIST_SCREENS,
         &[KeySpec::plain(KeyCode::PageDown)],
     ),
     bind(
         Action::Home,
         HelpGroup::Navigation,
-        Scope::Global,
+        LIST_SCREENS,
         &[KeySpec::plain(KeyCode::Home)],
     ),
     bind(
         Action::End,
         HelpGroup::Navigation,
-        Scope::Global,
+        LIST_SCREENS,
         &[KeySpec::plain(KeyCode::End)],
     ),
     bind(Action::Stock, HelpGroup::Board, BOARD, &[KeySpec::ch('s')]),
@@ -352,6 +359,32 @@ pub fn action_for_key_in(key: &KeyEvent, screen: Screen) -> Option<Action> {
         .filter(|binding| binding.scope.matches(screen))
         .find(|binding| binding.keys.iter().any(|spec| spec.matches(key)))
         .map(|binding| binding.action)
+}
+
+/// The action bound to a key press while a modal holds focus over `screen`. Adds overlay
+/// navigation keys (`PageUp`, `PageDown`, `Home`, `End`, `Left`, `Right`) even when the
+/// underlying screen does not list them in its own help.
+pub fn action_for_overlay_key(key: &KeyEvent, screen: Screen) -> Option<Action> {
+    if key.kind == KeyEventKind::Release {
+        return None;
+    }
+    action_for_key_in(key, screen).or_else(|| {
+        KEY_TABLE
+            .iter()
+            .filter(|binding| {
+                matches!(
+                    binding.action,
+                    Action::PageUp
+                        | Action::PageDown
+                        | Action::Home
+                        | Action::End
+                        | Action::Left
+                        | Action::Right
+                )
+            })
+            .find(|binding| binding.keys.iter().any(|spec| spec.matches(key)))
+            .map(|binding| binding.action)
+    })
 }
 
 /// The action bound to a key press on the board, if any. Key releases never map to an action.

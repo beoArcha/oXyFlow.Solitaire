@@ -5,7 +5,7 @@ use ratatui::crossterm::event::{KeyEvent, KeyEventKind, MouseEvent};
 
 use super::{App, Modal};
 use crate::action::Action;
-use crate::input::{action_for_key_in, without_caps_lock};
+use crate::input::{action_for_overlay_key, without_caps_lock};
 use crate::screens::Effect;
 use crate::widgets::overlay;
 
@@ -36,7 +36,7 @@ impl App {
             return Effect::None;
         }
         let key = without_caps_lock(key);
-        let action = action_for_key_in(&key, self.input_scope());
+        let action = action_for_overlay_key(&key, self.input_scope());
         if action == Some(Action::ForceQuit) {
             return Effect::Quit;
         }

@@ -187,6 +187,14 @@ fn scoped_keys_map_differently_per_screen() {
         ),
         None,
     );
+    assert_eq!(
+        action_for_key_in(&press(KeyCode::Left, KeyModifiers::NONE), Screen::Stats),
+        None,
+    );
+    assert_eq!(
+        action_for_key_in(&press(KeyCode::Left, KeyModifiers::NONE), Screen::Settings),
+        Some(Action::Left),
+    );
 }
 
 #[test]
@@ -365,10 +373,23 @@ fn page_home_end_and_search_keys_are_in_the_key_table() {
         KeyCode::Home,
         KeyCode::End,
     ] {
-        assert!(
-            action_for_key(&press(code, KeyModifiers::NONE)).is_some(),
-            "{code:?} missing from KEY_TABLE"
-        );
+        for screen in [Screen::GameSelect, Screen::Stats] {
+            assert!(
+                action_for_key_in(&press(code, KeyModifiers::NONE), screen).is_some(),
+                "{code:?} missing on {screen:?}"
+            );
+        }
+        for screen in [Screen::MainMenu, Screen::Board, Screen::Settings] {
+            assert_eq!(
+                action_for_key_in(&press(code, KeyModifiers::NONE), screen),
+                None,
+                "{code:?} leaked onto {screen:?}"
+            );
+            assert!(
+                action_for_overlay_key(&press(code, KeyModifiers::NONE), screen).is_some(),
+                "{code:?} missing for overlays over {screen:?}"
+            );
+        }
     }
     assert!(
         KEY_TABLE

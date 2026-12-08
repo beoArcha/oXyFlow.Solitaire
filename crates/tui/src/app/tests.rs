@@ -1,9 +1,16 @@
+use std::cell::Cell;
+use std::rc::Rc;
+
 use super::*;
+use crate::action::Action;
+use crate::audio::{Audio, AudioChannel, AudioSettings, AudioStatus, SoundCue, SoundSample};
 use crate::i18n::{t, tf};
+use crate::input::{KEY_TABLE, action_for_key_in, primary_key_event};
 use crate::screens::Effect;
-use crate::storage::memory::MemoryStorage;
+use crate::storage::Outcome::Won;
+use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
-use oxysol_core::Variant;
+use oxysol_core::{DrawCount, Variant, YukonRules};
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 #[test]
@@ -227,4 +234,161 @@ fn f1_opens_help_while_a_seed_is_typed() {
     h.press(KeyCode::Enter);
     h.press(KeyCode::F(1));
     assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+}
+
+struct SampleSpy(Rc<Cell<usize>>);
+
+impl Audio for SampleSpy {
+    fn status(&self) -> AudioStatus {
+        AudioStatus::Ready
+    }
+    fn configure(&mut self, _: &AudioSettings) {}
+    fn play(&mut self, _: SoundCue) {}
+    fn stop(&mut self, _: AudioChannel) {}
+    fn start_sample(&mut self, _: SoundSample) {
+        self.0.set(self.0.get() + 1);
+    }
+    fn stop_sample(&mut self) {}
+    fn sample_playing(&self) -> bool {
+        self.0.get() > 0
+    }
+}
+
+fn stats_history(count: usize) -> MemoryStorage {
+    let mut storage = MemoryStorage::new();
+    storage.history = (1..=count)
+        .map(|i| {
+            let id = i64::try_from(i).unwrap_or(1);
+            HistoryRow {
+                moves: Some(52),
+                ..HistoryRow::finished(
+                    id,
+                    Variant::Klondike(DrawCount::One),
+                    100 + i as u64,
+                    Won,
+                    60_000,
+                )
+            }
+        })
+        .collect();
+    storage
+}
+
+fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<usize>>) {
+    let samples = Rc::new(Cell::new(0));
+    let mut h = match screen {
+        Screen::Stats => Harness::with(stats_history(6), TRUE_COLOR, 130, 40),
+        _ => Harness::with(MemoryStorage::new(), TRUE_COLOR, 130, 40),
+    };
+    match screen {
+        Screen::MainMenu => {
+            h.press(KeyCode::Down);
+        }
+        Screen::GameSelect => {
+            h.app.apply(Effect::Goto(Screen::GameSelect));
+            for _ in 0..4 {
+                h.press(KeyCode::Down);
+            }
+        }
+        Screen::Board => {
+            let variant = if matches!(action, Action::RunMore | Action::RunLess) {
+                Variant::Yukon(YukonRules::Classic)
+            } else {
+                Variant::Klondike(DrawCount::One)
+            };
+            h.app.apply(Effect::Start {
+                variant,
+                seed: Some(42),
+                undo_allowed: true,
+            });
+            match action {
+                Action::WasteQuickMove => h.type_char('s'),
+                Action::Redo => {
+                    h.type_char('s');
+                    h.type_char('u');
+                }
+                Action::Undo => h.type_char('s'),
+                Action::RunMore => {
+                    h.press(KeyCode::Right);
+                }
+                Action::RunLess => {
+                    h.press(KeyCode::Right);
+                    h.type_char('+');
+                }
+                Action::ZoomAuto => h.type_char('['),
+                _ => {}
+            }
+        }
+        Screen::Settings => {
+            h.app.audio = Box::new(SampleSpy(Rc::clone(&samples)));
+            h.app.apply(Effect::Goto(Screen::Settings));
+            if action == Action::Listen {
+                for _ in 0..3 {
+                    h.type_char(']');
+                }
+            } else {
+                h.press(KeyCode::Down);
+            }
+        }
+        Screen::Stats => {
+            h.app.apply(Effect::Goto(Screen::Stats));
+            h.press(KeyCode::Down);
+        }
+    }
+    if matches!(action, Action::Dock | Action::DockFocus) {
+        h.type_char('?');
+        if action == Action::DockFocus {
+            h.type_char('d');
+        }
+    }
+    (h, samples)
+}
+
+#[test]
+fn every_help_key_of_every_screen_does_something_when_pressed() {
+    for screen in [
+        Screen::MainMenu,
+        Screen::GameSelect,
+        Screen::Board,
+        Screen::Settings,
+        Screen::Stats,
+    ] {
+        for binding in KEY_TABLE
+            .iter()
+            .filter(|binding| binding.scope.matches(screen))
+        {
+            let key = primary_key_event(binding.action)
+                .unwrap_or_else(|| panic!("no primary key for {:?}", binding.action));
+            assert_eq!(
+                action_for_key_in(&key, screen),
+                Some(binding.action),
+                "{screen:?} {:?}",
+                binding.action
+            );
+            let (mut h, samples) = setup_screen_for_action(screen, binding.action);
+            let before_text = h.text();
+            let before_screen = h.app.screen();
+            let before_modal = h.app.modal().cloned();
+            let before_quit = h.app.quit_asked;
+            let before_settings = h.app.settings().clone();
+            let before_takes_keys = h.app.modal_takes_keys();
+            let before_samples = samples.get();
+
+            h.send(Input::Key(key));
+            let after_text = h.text();
+            let changed = h.app.should_quit()
+                || h.app.screen() != before_screen
+                || h.app.modal() != before_modal.as_ref()
+                || h.app.quit_asked != before_quit
+                || *h.app.settings() != before_settings
+                || h.app.modal_takes_keys() != before_takes_keys
+                || samples.get() != before_samples
+                || after_text != before_text;
+            assert!(
+                changed,
+                "{screen:?} {:?} ({key:?}) listed in Help did nothing when pressed",
+                binding.action
+            );
+        }
+    }
 }

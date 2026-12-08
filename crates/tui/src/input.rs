@@ -8,8 +8,8 @@ mod table;
 pub(crate) use caps_lock::without_caps_lock;
 
 pub use table::{
-    Binding, KEY_TABLE, KeySpec, action_for_key, action_for_key_in, binding_for, is_text_key,
-    primary_key, primary_key_event,
+    Binding, KEY_TABLE, KeySpec, action_for_key, action_for_key_in, action_for_overlay_key,
+    binding_for, is_text_key, primary_key, primary_key_event,
 };
 
 /// One terminal event, already translated from the backend's event type.

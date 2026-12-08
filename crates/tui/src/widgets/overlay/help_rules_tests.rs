@@ -317,4 +317,35 @@ fn help_shows_only_the_bindings_of_the_current_screen() {
     assert!(board_text.contains("Finish game"), "{board_text}");
     assert!(!board_text.contains("Game menu"), "{board_text}");
     assert!(!board_text.contains("Next tab"), "{board_text}");
+    assert!(!board_text.contains("Page up"), "{board_text}");
+}
+
+#[test]
+fn settings_help_omits_keys_that_do_nothing_there() {
+    let mut settings = harness(TRUE_COLOR);
+    settings.app.apply(Effect::Goto(Screen::Settings));
+    settings.type_char('?');
+    let help_text = settings.text();
+    assert!(help_text.contains("Next tab"), "{help_text}");
+    assert!(help_text.contains("Previous tab"), "{help_text}");
+    assert!(help_text.contains("Listen"), "{help_text}");
+    for absent in ["Page up", "Page down", "First item", "Last item"] {
+        assert!(
+            !help_text.contains(absent),
+            "unexpected {absent:?} in:\n{help_text}"
+        );
+    }
+    settings.press(KeyCode::Esc);
+
+    let before = settings.text();
+    for code in [
+        KeyCode::PageUp,
+        KeyCode::PageDown,
+        KeyCode::Home,
+        KeyCode::End,
+    ] {
+        settings.press(code);
+        assert_eq!(settings.app.screen(), Screen::Settings);
+        assert_eq!(settings.text(), before, "{code:?} changed Settings");
+    }
 }
