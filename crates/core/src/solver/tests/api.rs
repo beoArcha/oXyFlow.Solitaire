@@ -4,7 +4,9 @@
 use crate::game::{
     DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules, deal,
 };
-use crate::solver::{SolveBudget, Verdict, has_model, replays_to_win, solve, solve_report};
+use crate::solver::{
+    SolveBudget, Verdict, default_budget, has_model, replays_to_win, solve, solve_report,
+};
 
 const KLONDIKE_1: Variant = Variant::Klondike(DrawCount::One);
 const KLONDIKE_3: Variant = Variant::Klondike(DrawCount::Three);
@@ -177,11 +179,18 @@ fn replay_rejects_lists_that_do_not_win() {
 
 #[test]
 fn default_budgets_are_set_for_every_variant_with_a_model() {
-    for variant in Variant::ALL.into_iter().filter(|v| has_model(*v)) {
-        assert!(
-            SolveBudget::default_for(variant).nodes >= 50_000,
-            "{variant:?}"
-        );
+    for variant in Variant::ALL {
+        match default_budget(variant) {
+            Some(nodes) => {
+                assert!(has_model(variant), "{variant:?}");
+                assert_eq!(SolveBudget::default_for(variant).nodes, nodes, "{variant:?}");
+                assert!(nodes >= 50_000, "{variant:?}");
+            }
+            None => {
+                assert!(!has_model(variant), "{variant:?}");
+                assert_eq!(SolveBudget::default_for(variant).nodes, 0, "{variant:?}");
+            }
+        }
     }
 }
 
