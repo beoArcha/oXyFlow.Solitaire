@@ -13,6 +13,11 @@ use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot};
 use serde::{Deserialize, Serialize};
 
+mod variant_spec;
+pub use variant_spec::{
+    DOUBLE_DECK_SIZE, FoundationOrder, GameFamily, SINGLE_DECK_SIZE, StockKind, VariantSpec,
+};
+
 /// Cards turned over from the stock at once in Klondike.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -184,16 +189,16 @@ impl GameOptions {
     /// Keeps only the options that apply to `variant`; resets every other field to its default.
     pub const fn for_variant(self, variant: Variant) -> Self {
         match variant {
-            Variant::Klondike(_) => Self {
+            Variant::Klondike(DrawCount::One | DrawCount::Three) => Self {
                 klondike_passes: self.klondike_passes,
                 klondike_any_empty: self.klondike_any_empty,
                 ..Self::DEFAULT
             },
-            Variant::Spider(_) => Self {
+            Variant::Spider(SuitCount::One | SuitCount::Two | SuitCount::Four) => Self {
                 spider_deal_empty: self.spider_deal_empty,
                 ..Self::DEFAULT
             },
-            Variant::FreeCell(_) => Self {
+            Variant::FreeCell(FreeCellRules::Classic | FreeCellRules::BakersGame) => Self {
                 freecell_cells: self.freecell_cells,
                 ..Self::DEFAULT
             },
@@ -206,7 +211,17 @@ impl GameOptions {
                 tripeaks_no_wrap: self.tripeaks_no_wrap,
                 ..Self::DEFAULT
             },
-            Variant::Pyramid(_) | Variant::Yukon(_) | Variant::Scorpion(_) => Self::DEFAULT,
+            Variant::Pyramid(PyramidRules::Relaxed | PyramidRules::Classic)
+            | Variant::Yukon(
+                YukonRules::Classic
+                | YukonRules::Russian
+                | YukonRules::Alaska
+                | YukonRules::Moosehide
+                | YukonRules::Australian,
+            )
+            | Variant::Scorpion(
+                ScorpionRules::Classic | ScorpionRules::Wasp | ScorpionRules::ThreeBlindMice,
+            ) => Self::DEFAULT,
         }
     }
 
@@ -304,26 +319,6 @@ impl Variant {
         Variant::Golf,
         Variant::TriPeaks,
     ];
-
-    /// Whether the variant deals part of the deck to a stock: every game except FreeCell, Three Blind
-    /// Mice and the Yukon family, where only Australian Patience has one.
-    pub const fn has_stock(self) -> bool {
-        match self {
-            Variant::FreeCell(_) => false,
-            Variant::Yukon(rules) => matches!(rules, YukonRules::Australian),
-            Variant::Scorpion(rules) => rules.has_stock(),
-            _ => true,
-        }
-    }
-
-    /// Whether the cells of the variant are a reserve: dealt cards leave them and no card enters, unlike
-    /// the free cells of FreeCell.
-    pub const fn has_reserve(self) -> bool {
-        match self {
-            Variant::Scorpion(rules) => rules.has_reserve(),
-            _ => false,
-        }
-    }
 }
 
 /// One running game. The trait has no supertraits: the single-threaded TUI needs neither `Send`
@@ -383,3 +378,5 @@ pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn G
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod variant_spec_tests;

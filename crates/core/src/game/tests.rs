@@ -18,7 +18,7 @@ fn only_pyramid_and_tripeaks_report_covered_cards_on_a_fresh_deal() {
         let any_covered = game.piles().iter().any(|pile| game.is_covered(pile.pile));
         assert_eq!(
             any_covered,
-            matches!(variant, Variant::Pyramid(_) | Variant::TriPeaks),
+            matches!(variant.family(), GameFamily::Pyramid | GameFamily::TriPeaks),
             "{variant:?}"
         );
     }
@@ -103,10 +103,7 @@ fn variant_json_is_stable() {
 #[test]
 fn deals_have_the_right_cards_with_unique_ids() {
     for variant in Variant::ALL {
-        let expected = match variant {
-            Variant::Spider(_) => 104,
-            _ => 52,
-        };
+        let expected = variant.spec().deck_size;
         let ids = card_ids(deal(variant, 7).as_ref());
         assert_eq!(ids, (0..expected).collect::<Vec<u16>>(), "{variant:?}");
     }

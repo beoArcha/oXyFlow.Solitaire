@@ -17,8 +17,9 @@ mod test_support;
 
 pub use card::{Card, CardId, Color, Rank, Suit};
 pub use game::{
-    DrawCount, FreeCellCells, FreeCellRules, Game, GameOptions, PyramidRules, ScorpionRules,
-    StockPasses, StockStatus, SuitCount, Variant, YukonRules, deal, deal_with,
+    DrawCount, FoundationOrder, FreeCellCells, FreeCellRules, Game, GameFamily, GameOptions,
+    PyramidRules, ScorpionRules, StockKind, StockPasses, StockStatus, SuitCount, Variant,
+    VariantSpec, YukonRules, deal, deal_with,
 };
 pub use moves::{Move, MoveError};
 pub use pile::{PileRef, PileSnapshot, TableCard};

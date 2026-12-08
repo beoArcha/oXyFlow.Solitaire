@@ -27,7 +27,10 @@ mod tests;
 mod tripeaks;
 mod yukon;
 
-use crate::game::{Game, GameOptions, SuitCount, Variant, YukonRules, deal_with};
+use crate::game::{
+    DrawCount, FreeCellRules, Game, GameOptions, PyramidRules, ScorpionRules, SuitCount, Variant,
+    YukonRules, deal_with,
+};
 use crate::moves::Move;
 use position_search::search_from_piles;
 use search::Outcome;
@@ -56,34 +59,41 @@ impl SolveBudget {
 
     /// The budget that answers most deals of `variant` in about half a second in a release build.
     pub const fn default_for(variant: Variant) -> Self {
-        Self::nodes(match variant {
-            Variant::Klondike(_) => DEFAULT_KLONDIKE_NODES,
-            Variant::FreeCell(_) => DEFAULT_FREECELL_NODES,
-            Variant::Spider(SuitCount::One) => DEFAULT_SPIDER_NODES,
-            Variant::Spider(SuitCount::Two | SuitCount::Four) => DEFAULT_SPIDER_MULTI_NODES,
-            Variant::Pyramid(_) => DEFAULT_PYRAMID_NODES,
-            Variant::Yukon(YukonRules::Australian) => DEFAULT_AUSTRALIAN_NODES,
-            Variant::Yukon(_) => DEFAULT_YUKON_NODES,
-            Variant::Scorpion(_) => 0,
-            Variant::Golf => DEFAULT_GOLF_NODES,
-            Variant::TriPeaks => DEFAULT_TRIPEAKS_NODES,
-        })
+        match default_budget(variant) {
+            Some(nodes) => Self::nodes(nodes),
+            None => Self::nodes(0),
+        }
+    }
+}
+
+/// Default node budget for `variant`, or `None` when the solver has no model for it.
+pub const fn default_budget(variant: Variant) -> Option<u64> {
+    match variant {
+        Variant::Klondike(DrawCount::One | DrawCount::Three) => Some(DEFAULT_KLONDIKE_NODES),
+        Variant::FreeCell(FreeCellRules::Classic | FreeCellRules::BakersGame) => {
+            Some(DEFAULT_FREECELL_NODES)
+        }
+        Variant::Spider(SuitCount::One) => Some(DEFAULT_SPIDER_NODES),
+        Variant::Spider(SuitCount::Two | SuitCount::Four) => Some(DEFAULT_SPIDER_MULTI_NODES),
+        Variant::Pyramid(PyramidRules::Relaxed | PyramidRules::Classic) => {
+            Some(DEFAULT_PYRAMID_NODES)
+        }
+        Variant::Yukon(
+            YukonRules::Classic | YukonRules::Russian | YukonRules::Alaska | YukonRules::Moosehide,
+        ) => Some(DEFAULT_YUKON_NODES),
+        Variant::Yukon(YukonRules::Australian) => Some(DEFAULT_AUSTRALIAN_NODES),
+        Variant::Scorpion(
+            ScorpionRules::Classic | ScorpionRules::Wasp | ScorpionRules::ThreeBlindMice,
+        ) => None,
+        Variant::Golf => Some(DEFAULT_GOLF_NODES),
+        Variant::TriPeaks => Some(DEFAULT_TRIPEAKS_NODES),
     }
 }
 
 /// Whether the solver has a model of `variant`. Without one, [`solve`] answers `Unknown` at once,
 /// so a search for a winnable deal of that variant cannot succeed.
 pub const fn has_model(variant: Variant) -> bool {
-    match variant {
-        Variant::Klondike(_)
-        | Variant::FreeCell(_)
-        | Variant::Spider(_)
-        | Variant::Pyramid(_)
-        | Variant::Yukon(_)
-        | Variant::Golf
-        | Variant::TriPeaks => true,
-        Variant::Scorpion(_) => false,
-    }
+    default_budget(variant).is_some()
 }
 
 pub const DEFAULT_KLONDIKE_NODES: u64 = 100_000;

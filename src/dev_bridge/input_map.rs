@@ -1,8 +1,6 @@
 //! Mapping JSON protocol fields (game names, colors, locales, themes, keys, mouse) to TUI types.
 
-use oxysol_core::{
-    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
-};
+use oxysol_core::Variant;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -68,33 +66,13 @@ pub fn parse_game(game: Option<&str>) -> Result<StartTarget, ProtocolError> {
     let Some(raw) = game else {
         return Ok(StartTarget::Menu);
     };
-    let normalized = raw.trim().to_ascii_lowercase();
-    let variant = match normalized.as_str() {
-        "menu" | "" => return Ok(StartTarget::Menu),
-        "klondike" | "klondike_one" | "klondike_1" => Variant::Klondike(DrawCount::One),
-        "klondike_three" | "klondike_3" => Variant::Klondike(DrawCount::Three),
-        "spider" | "spider_one" | "spider_1" => Variant::Spider(SuitCount::One),
-        "spider_two" | "spider_2" => Variant::Spider(SuitCount::Two),
-        "spider_four" | "spider_4" => Variant::Spider(SuitCount::Four),
-        "freecell" | "free_cell" | "freecell_classic" => Variant::FreeCell(FreeCellRules::Classic),
-        "bakers_game" | "freecell_bakers_game" => Variant::FreeCell(FreeCellRules::BakersGame),
-        "pyramid" | "pyramid_relaxed" => Variant::Pyramid(PyramidRules::Relaxed),
-        "pyramid_classic" => Variant::Pyramid(PyramidRules::Classic),
-        "yukon" | "yukon_classic" => Variant::Yukon(YukonRules::Classic),
-        "yukon_russian" | "russian" => Variant::Yukon(YukonRules::Russian),
-        "yukon_alaska" | "alaska" => Variant::Yukon(YukonRules::Alaska),
-        "yukon_moosehide" | "moosehide" => Variant::Yukon(YukonRules::Moosehide),
-        "yukon_australian" | "australian" => Variant::Yukon(YukonRules::Australian),
-        "scorpion" | "scorpion_classic" => Variant::Scorpion(ScorpionRules::Classic),
-        "wasp" | "scorpion_wasp" => Variant::Scorpion(ScorpionRules::Wasp),
-        "three_blind_mice" | "scorpion_three_blind_mice" => {
-            Variant::Scorpion(ScorpionRules::ThreeBlindMice)
-        }
-        "golf" => Variant::Golf,
-        "tripeaks" | "tri_peaks" => Variant::TriPeaks,
-        _ => return Err(ProtocolError::InvalidGame(raw.to_owned())),
-    };
-    Ok(StartTarget::Game(variant))
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("menu") {
+        return Ok(StartTarget::Menu);
+    }
+    Variant::from_slug(trimmed)
+        .map(StartTarget::Game)
+        .ok_or_else(|| ProtocolError::InvalidGame(raw.to_owned()))
 }
 
 fn parse_colors(colors: &str) -> Result<(ColorDepth, ColorMode), ProtocolError> {
