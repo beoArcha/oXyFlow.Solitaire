@@ -141,3 +141,16 @@ fn the_toggle_is_drawn_as_a_button_and_marked_only_while_focused() {
     assert!(!h.text().contains("► [ Undo"));
     assert!(h.text().contains(TOGGLE_ON));
 }
+
+#[test]
+fn the_winnable_toggle_leaves_the_ring_when_the_picker_leads_to_a_seed() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Tab);
+    assert_eq!(focused(&mut h).as_deref(), Some(TOGGLE_ON));
+    h.press(KeyCode::Tab);
+    assert_eq!(focused(&mut h), Some(label_of(Variant::ALL[0])));
+    h.press(KeyCode::BackTab);
+    assert_eq!(focused(&mut h).as_deref(), Some(TOGGLE_ON));
+}

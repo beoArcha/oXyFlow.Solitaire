@@ -176,8 +176,14 @@ impl App {
             return (0, overlay::focus_index(modal));
         }
         match self.screen {
-            Screen::MainMenu => self.menu.focus_place(&self.settings.favourites),
-            Screen::GameSelect => (0, self.select.focus_row(&self.settings.favourites)),
+            Screen::MainMenu => self
+                .menu
+                .focus_place(&self.settings.favourites, &self.settings.folded_families),
+            Screen::GameSelect => (
+                0,
+                self.select
+                    .focus_row(&self.settings.favourites, &self.settings.folded_families),
+            ),
             Screen::Settings => self.settings_screen.focus_place(),
             Screen::Stats => self.stats.focus_place(),
             Screen::Board => (0, 0),
