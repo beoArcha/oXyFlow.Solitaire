@@ -79,6 +79,26 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
+        Variant::FreeCell(FreeCellRules::EightOff),
+        [
+            [13, 20, 35],
+            [12, 28, 47],
+            [31, 32, 59],
+            [4, 37, 54],
+            [22, 27, 53],
+        ],
+    ),
+    (
+        Variant::FreeCell(FreeCellRules::SeahavenTowers),
+        [
+            [48, 50, 53],
+            [7, 11, 65],
+            [10, 59, 74],
+            [28, 40, 46],
+            [33, 36, 56],
+        ],
+    ),
+    (
         Variant::Pyramid(PyramidRules::Relaxed),
         [
             [18, 21, 82],

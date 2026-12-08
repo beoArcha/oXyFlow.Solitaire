@@ -7,15 +7,21 @@ use crate::solver::tests::{check_steps, no_finish, pile, run_of, same_moves, wal
 use crate::solver::{SolveBudget, Verdict, report_from_with};
 use crate::test_support::normalized;
 
-fn make(rules: FreeCellRules, cells: FreeCellCells, game: &dyn Game) -> Option<Position> {
+fn make(rules: FreeCellRules, cells: usize, game: &dyn Game) -> Option<Position> {
     Position::from_piles(rules, cells, &game.piles())
 }
 
 #[test]
 fn direct_steps_are_the_engine_moves() {
-    for rules in [FreeCellRules::Classic, FreeCellRules::BakersGame] {
+    for rules in [
+        FreeCellRules::Classic,
+        FreeCellRules::BakersGame,
+        FreeCellRules::EightOff,
+        FreeCellRules::SeahavenTowers,
+    ] {
+        let cells = rules.cell_count(GameOptions::DEFAULT);
         walk(Variant::FreeCell(rules), |game, seed, history| {
-            let position = make(rules, FreeCellCells::Four, game).unwrap();
+            let position = make(rules, cells, game).unwrap();
             let mut steps = Vec::new();
             position.direct(&mut steps);
             let model = steps
@@ -39,10 +45,14 @@ fn direct_steps_are_the_engine_moves() {
 
 #[test]
 fn steps_play_legally_and_reach_the_engine_position() {
-    for rules in [FreeCellRules::Classic, FreeCellRules::BakersGame] {
-        check_steps(Variant::FreeCell(rules), |game| {
-            make(rules, FreeCellCells::Four, game)
-        });
+    for rules in [
+        FreeCellRules::Classic,
+        FreeCellRules::BakersGame,
+        FreeCellRules::EightOff,
+        FreeCellRules::SeahavenTowers,
+    ] {
+        let cells = rules.cell_count(GameOptions::DEFAULT);
+        check_steps(Variant::FreeCell(rules), |game| make(rules, cells, game));
     }
 }
 
@@ -73,7 +83,7 @@ fn spades_behind_cells(cells: usize) -> Vec<PileSnapshot> {
 fn four_full_cells_and_no_empty_column_are_a_dead_end() {
     let position = Position::from_piles(
         FreeCellRules::Classic,
-        FreeCellCells::Four,
+        FreeCellCells::Four.count(),
         &spades_behind_cells(4),
     )
     .unwrap();
@@ -87,7 +97,7 @@ fn a_free_cell_makes_the_same_layout_winnable() {
     piles.retain(|snapshot| snapshot.pile != PileRef::Tableau(1));
     piles.push(pile(PileRef::Tableau(1), "", "7S 6S"));
     let position =
-        Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four, &piles).unwrap();
+        Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four.count(), &piles).unwrap();
     let searched = run(Strategy::BestFirst, &position, 10_000, &no_finish);
     assert!(matches!(searched.outcome, Outcome::Won(_)));
 }
@@ -104,22 +114,23 @@ fn capacity_counts_free_cells_and_empty_columns_and_matches_the_engine() {
         for i in 0..u8::try_from(cells.count()).unwrap() {
             piles.push(pile(PileRef::Cell(i), "", ""));
         }
-        let position = Position::from_piles(FreeCellRules::BakersGame, cells, &piles).unwrap();
+        let position =
+            Position::from_piles(FreeCellRules::BakersGame, cells.count(), &piles).unwrap();
         assert_eq!(
             position.capacity(false),
-            freecell_run_capacity(cells.count(), 7, false)
+            freecell_run_capacity(FreeCellRules::BakersGame, cells.count(), 7, false)
         );
         assert_eq!(
             position.capacity(true),
-            freecell_run_capacity(cells.count(), 7, true)
+            freecell_run_capacity(FreeCellRules::BakersGame, cells.count(), 7, true)
         );
 
         let game_piles = engine.piles();
         let dealt_pos =
-            Position::from_piles(FreeCellRules::BakersGame, cells, &game_piles).unwrap();
+            Position::from_piles(FreeCellRules::BakersGame, cells.count(), &game_piles).unwrap();
         assert_eq!(
             dealt_pos.capacity(false),
-            freecell_run_capacity(cells.count(), 0, false)
+            freecell_run_capacity(FreeCellRules::BakersGame, cells.count(), 0, false)
         );
         let mv = Move::Transfer {
             from: PileRef::Tableau(0),
@@ -128,10 +139,11 @@ fn capacity_counts_free_cells_and_empty_columns_and_matches_the_engine() {
         };
         assert_eq!(engine.apply(mv), Ok(()));
         let after_pos =
-            Position::from_piles(FreeCellRules::BakersGame, cells, &engine.piles()).unwrap();
+            Position::from_piles(FreeCellRules::BakersGame, cells.count(), &engine.piles())
+                .unwrap();
         assert_eq!(
             after_pos.capacity(false),
-            freecell_run_capacity(cells.count() - 1, 0, false)
+            freecell_run_capacity(FreeCellRules::BakersGame, cells.count() - 1, 0, false)
         );
     }
 }
@@ -151,7 +163,7 @@ fn cell_and_column_order_do_not_change_the_key() {
         pile(PileRef::Cell(1), "", "9H"),
     ];
     let key = |piles: &[PileSnapshot]| {
-        Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four, piles)
+        Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four.count(), piles)
             .unwrap()
             .key()
     };
@@ -165,13 +177,13 @@ fn falling_columns_are_a_forced_finish() {
         pile(PileRef::Tableau(1), "", "QD 7S 2H"),
     ];
     assert!(
-        Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four, &piles)
+        Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four.count(), &piles)
             .unwrap()
             .columns_descend()
     );
     let piles = vec![pile(PileRef::Tableau(0), "", "4C 9H")];
     assert!(
-        !Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four, &piles)
+        !Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four.count(), &piles)
             .unwrap()
             .columns_descend()
     );
@@ -193,7 +205,7 @@ fn solver_handles_bakers_game_and_fewer_cells() {
     ];
     let pos = Position::from_piles(
         FreeCellRules::BakersGame,
-        FreeCellCells::One,
+        FreeCellCells::One.count(),
         &one_cell_bakers,
     )
     .unwrap();
@@ -209,6 +221,60 @@ fn solver_handles_bakers_game_and_fewer_cells() {
     );
     if let Verdict::Winnable { moves } = report.verdict {
         let mut game = deal_with(Variant::FreeCell(FreeCellRules::BakersGame), 0, options);
+        assert!(moves.iter().all(|&mv| game.apply(mv).is_ok()) && game.is_won());
+    }
+}
+
+#[test]
+fn solver_enforces_king_only_empty_columns_and_no_empty_doubling_for_eight_off_and_seahaven() {
+    for rules in [FreeCellRules::EightOff, FreeCellRules::SeahavenTowers] {
+        let cells = rules.cell_count(GameOptions::DEFAULT);
+        let mut piles = vec![
+            pile(PileRef::Foundation(0), "", &run_of('C', 1)),
+            pile(PileRef::Foundation(1), "", &run_of('D', 1)),
+            pile(PileRef::Foundation(2), "", &run_of('H', 1)),
+            pile(PileRef::Foundation(3), "", "AS 2S 3S 4S 5S 6S 7S 8S"),
+            pile(PileRef::Tableau(0), "", "KS QS JS 10S 9S"),
+        ];
+        for i in 0..u8::try_from(cells).unwrap() {
+            piles.push(pile(PileRef::Cell(i), "", ""));
+        }
+        let pos = Position::from_piles(rules, cells, &piles).unwrap();
+        assert_eq!(pos.capacity(false), cells + 1);
+        assert_eq!(pos.capacity(true), cells + 1);
+
+        let mut steps = Vec::new();
+        pos.direct(&mut steps);
+        let empty_runs: Vec<u8> = steps
+            .iter()
+            .filter_map(|step| match *step {
+                Step::Run { to, count, .. } if pos.len[usize::from(to)] == 0 => Some(count),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(empty_runs, vec![5]);
+        let searched = run(Strategy::BestFirst, &pos, 1_000, &no_finish);
+        assert!(matches!(searched.outcome, Outcome::Won(_)));
+    }
+}
+
+#[test]
+fn solver_solves_and_replays_eight_off_and_seahaven_deals() {
+    for (rules, seed) in [
+        (FreeCellRules::EightOff, 0),
+        (FreeCellRules::SeahavenTowers, 0),
+    ] {
+        let report = report_from_with(
+            Variant::FreeCell(rules),
+            seed,
+            GameOptions::DEFAULT,
+            &[],
+            SolveBudget::default_for(Variant::FreeCell(rules)),
+        );
+        let Verdict::Winnable { moves } = report.verdict else {
+            panic!("{rules:?} seed {seed} should be winnable");
+        };
+        let mut game = deal_with(Variant::FreeCell(rules), seed, GameOptions::DEFAULT);
         assert!(moves.iter().all(|&mv| game.apply(mv).is_ok()) && game.is_won());
     }
 }

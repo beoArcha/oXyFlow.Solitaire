@@ -4,6 +4,7 @@ mod bakers_game;
 mod capacity;
 mod cells;
 mod deal;
+mod eight_off_seahaven;
 mod finish;
 mod hints;
 mod legal;
@@ -29,11 +30,15 @@ fn code(card: &Card) -> String {
 }
 
 fn table() -> FreeCell {
-    FreeCell::empty(FreeCellRules::Classic, FreeCellCells::Four)
+    FreeCell::empty(FreeCellRules::Classic, FreeCellCells::Four.count())
 }
 
 fn table_with(rules: FreeCellRules, cells: FreeCellCells) -> FreeCell {
-    FreeCell::empty(rules, cells)
+    FreeCell::empty(rules, cells.count())
+}
+
+fn table_rules(rules: FreeCellRules) -> FreeCell {
+    FreeCell::empty(rules, rules.cell_count(GameOptions::DEFAULT))
 }
 
 fn transfer(from: PileRef, to: PileRef, count: u8) -> Move {

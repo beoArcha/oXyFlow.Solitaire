@@ -271,5 +271,19 @@ mod tests {
                 assert!(!solver_covers(variant, options), "{rules:?} {cells:?}");
             }
         }
+        for rules in [
+            oxysol_core::FreeCellRules::EightOff,
+            oxysol_core::FreeCellRules::SeahavenTowers,
+        ] {
+            let variant = Variant::FreeCell(rules);
+            assert!(solver_covers(variant, GameOptions::DEFAULT));
+            for cells in oxysol_core::FreeCellCells::ALL {
+                let options = GameOptions {
+                    freecell_cells: cells,
+                    ..GameOptions::DEFAULT
+                };
+                assert!(solver_covers(variant, options), "{rules:?} {cells:?}");
+            }
+        }
     }
 }

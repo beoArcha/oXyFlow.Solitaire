@@ -1,7 +1,7 @@
 //! The steps of a FreeCell position: every legal move, each once (onto an empty column or into a
 //! free cell only the first one, the others are interchangeable).
 
-use super::position::{COLUMNS, Position};
+use super::position::Position;
 use crate::solver::face::NONE;
 
 /// One edge of the search.
@@ -25,7 +25,7 @@ fn index(value: usize) -> u8 {
 
 impl Position {
     pub(super) fn direct(&self, out: &mut Vec<Step>) {
-        for from in (0..COLUMNS).filter(|&from| self.len[from] > 0) {
+        for from in (0..self.column_count).filter(|&from| self.len[from] > 0) {
             self.column_moves(from, out);
         }
         for cell in (0..self.cell_count).filter(|&cell| self.cells[cell] != NONE) {
@@ -45,7 +45,7 @@ impl Position {
         }
         let run = self.run_len(from);
         let onto_card = self.capacity(false);
-        for to in (0..COLUMNS).filter(|&to| to != from) {
+        for to in (0..self.column_count).filter(|&to| to != from) {
             let Some(target) = self.top(to) else {
                 continue;
             };
@@ -61,11 +61,14 @@ impl Position {
         }
         if let Some(empty) = self.first_empty_column() {
             for count in 1..=run.min(self.capacity(true)) {
-                out.push(Step::Run {
-                    from: index(from),
-                    to: index(empty),
-                    count: index(count),
-                });
+                let bottom = self.cols[from][self.len[from] - count];
+                if self.accepts(empty, bottom) {
+                    out.push(Step::Run {
+                        from: index(from),
+                        to: index(empty),
+                        count: index(count),
+                    });
+                }
             }
         }
     }
@@ -76,7 +79,7 @@ impl Position {
             out.push(Step::UpCell { cell: index(cell) });
         }
         let first_empty = self.first_empty_column();
-        for to in 0..COLUMNS {
+        for to in 0..self.column_count {
             let empty = self.len[to] == 0;
             if self.accepts(to, card) && (!empty || first_empty == Some(to)) {
                 out.push(Step::FromCell {

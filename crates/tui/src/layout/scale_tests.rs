@@ -199,6 +199,8 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
         Variant::Klondike(DrawCount::Three),
         Variant::Spider(SuitCount::Two),
         Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        Variant::FreeCell(oxysol_core::FreeCellRules::EightOff),
+        Variant::FreeCell(oxysol_core::FreeCellRules::SeahavenTowers),
         Variant::Pyramid(PyramidRules::Relaxed),
         Variant::TriPeaks,
     ];

@@ -98,7 +98,7 @@ pub struct VariantSpec {                                    // one exhaustive ma
 }
 pub enum Variant { Klondike(DrawCount), Spider(SuitCount), FreeCell(FreeCellRules), Pyramid(PyramidRules), Yukon(YukonRules), Scorpion(ScorpionRules), Golf, TriPeaks }
 impl Variant {
-    pub const ALL: [Variant; 19];                            // every concrete variant, menu order
+    pub const ALL: [Variant; 21];                            // every concrete variant, menu order
     pub const fn spec(self) -> VariantSpec;                  // exhaustive over concrete variants, no `_` or `Family(_)`
     pub const fn family(self) -> GameFamily;                 // self.spec().family
     pub const fn has_stock(self) -> bool;                    // self.spec().stock.is_present()
@@ -107,8 +107,8 @@ impl Variant {
 }
 pub enum DrawCount { One, Three }
 pub enum SuitCount { One, Two, Four }
-pub enum FreeCellRules { Classic, BakersGame }              // P7-10: alternating colors vs same suit
-pub enum FreeCellCells { One, Two, Three, Four }            // P7-10: 1..=4 cells (default Four)
+pub enum FreeCellRules { Classic, BakersGame, EightOff, SeahavenTowers } // P7-10, P7-11: FreeCell family
+pub enum FreeCellCells { One, Two, Three, Four }            // P7-10: 1..=4 cells for Classic/BakersGame (default Four)
 pub enum PyramidRules { Relaxed, Classic }
 pub enum YukonRules { Classic, Russian, Alaska, Moosehide, Australian } // the Yukon family (P4-10a…e)
 pub enum ScorpionRules { Classic, Wasp, ThreeBlindMice }     // the Scorpion family (P7-05, P7-57)
@@ -266,7 +266,7 @@ Rules of the `Game` contract:
   (`solver/packed.rs` defines the `Word` trait for `u64`, `[u64; 2]` and `[u64; 3]`, and writes and checks the fields). A root that does not
   fit its layout is searched with whole positions, and a packed position whose check fails ends the search as `Unknown`. Spider with 2 and 4 suits mostly answers
   `Unknown`. `SolveBudget::default_for` is tuned to about half a second per deal in a release build.
-- Serialized names are snake_case: `{"klondike":"three"}`, `{"free_cell":"classic"}`, `{"free_cell":"bakers_game"}` (legacy `"free_cell"` also deserializes as Classic), `{"pyramid":"classic"}`,
+- Serialized names are snake_case: `{"klondike":"three"}`, `{"free_cell":"classic"}`, `{"free_cell":"bakers_game"}`, `{"free_cell":"eight_off"}`, `{"free_cell":"seahaven_towers"}` (legacy `"free_cell"` also deserializes as Classic), `{"pyramid":"classic"}`,
   `{"yukon":"classic"}`, `{"yukon":"russian"}`, `{"yukon":"alaska"}`, `{"yukon":"moosehide"}`, `{"yukon":"australian"}`, `{"scorpion":"classic"}`, `{"scorpion":"wasp"}`, `{"scorpion":"three_blind_mice"}`, `"golf"`, `"tri_peaks"`.
 
 The session implements history by replaying the move log from the seed (decision T-03):

@@ -67,6 +67,20 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
             goal_key: "board.guide.goal.freecell",
             slow_to_prove: false,
         },
+        Variant::FreeCell(FreeCellRules::EightOff) => VariantUi {
+            label_key: "common.variant.eight_off",
+            difficulty_key: "menu.difficulty.medium",
+            hint_key: "menu.game_hint.eight_off",
+            goal_key: "board.guide.goal.freecell",
+            slow_to_prove: false,
+        },
+        Variant::FreeCell(FreeCellRules::SeahavenTowers) => VariantUi {
+            label_key: "common.variant.seahaven_towers",
+            difficulty_key: "menu.difficulty.hard",
+            hint_key: "menu.game_hint.seahaven_towers",
+            goal_key: "board.guide.goal.freecell",
+            slow_to_prove: false,
+        },
         Variant::Pyramid(PyramidRules::Relaxed) => VariantUi {
             label_key: "common.variant.pyramid_relaxed",
             difficulty_key: "menu.difficulty.easy",

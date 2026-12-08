@@ -145,6 +145,8 @@ const FREECELL: Page = Page {
         "rules.freecell.layout_1",
         "rules.freecell.layout_2",
         "rules.freecell.layout_3",
+        "rules.freecell.layout_4",
+        "rules.freecell.layout_5",
     ],
     moves: &[
         "rules.freecell.moves_1",
