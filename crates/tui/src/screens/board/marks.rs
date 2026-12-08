@@ -1,6 +1,6 @@
 //! Turning the controller state into the highlights the board draws.
 
-use oxysol_core::{Game, Move, PileRef, PileSnapshot, Variant};
+use oxysol_core::{FoundationOrder, Game, Move, PileRef, PileSnapshot, Variant};
 
 use super::Pick;
 use super::cursor::Cursor;
@@ -8,14 +8,10 @@ use crate::widgets::pile::{CardPos, Completion, Marks};
 
 /// What the foundations of `variant` collect, which decides the mark of an empty one.
 pub(super) fn completion(variant: Variant) -> Completion {
-    match variant {
-        Variant::Spider(_) | Variant::Scorpion(_) => Completion::King,
-        Variant::Pyramid(_) => Completion::Thirteen,
-        Variant::Klondike(_)
-        | Variant::FreeCell(_)
-        | Variant::Yukon(_)
-        | Variant::Golf
-        | Variant::TriPeaks => Completion::Ace,
+    match variant.spec().foundation {
+        FoundationOrder::KingDown => Completion::King,
+        FoundationOrder::PairsToThirteen => Completion::Thirteen,
+        FoundationOrder::AceUp | FoundationOrder::None => Completion::Ace,
     }
 }
 

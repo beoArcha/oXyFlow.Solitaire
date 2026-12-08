@@ -1,86 +1,58 @@
-//! The structure of the game menu: the families the games belong to, in a fixed order, and which
-//! games carry the popularity star. A new game is placed by adding its family (or a variant to an
-//! existing one) here; the compiler points at every `match` that has to learn it.
+//! The structure of the game menu: the families the games belong to, in the order of
+//! [`GameFamily::ALL`], and which games carry the popularity star.
 
 use crate::settings::GameGroup;
-use oxysol_core::Variant;
+use oxysol_core::{GameFamily, Variant};
 
-/// A group of related games. The order of [`Family::ALL`] is the order of the menu.
+/// A menu group wrapping a core [`GameFamily`]. The order of [`Family::ALL`] follows
+/// [`GameFamily::ALL`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Family {
-    Klondike,
-    Spider,
-    FreeCell,
-    Pyramid,
-    Yukon,
-    Scorpion,
-    Golf,
-    TriPeaks,
+pub(super) struct Family(GameFamily);
+
+const fn all_families() -> [Family; GameFamily::ALL.len()] {
+    let mut out = [Family(GameFamily::ALL[0]); GameFamily::ALL.len()];
+    let mut index = 0;
+    while index < GameFamily::ALL.len() {
+        out[index] = Family(GameFamily::ALL[index]);
+        index += 1;
+    }
+    out
 }
 
 impl Family {
-    pub(super) const ALL: [Family; 8] = [
-        Family::Klondike,
-        Family::Spider,
-        Family::FreeCell,
-        Family::Pyramid,
-        Family::Yukon,
-        Family::Scorpion,
-        Family::Golf,
-        Family::TriPeaks,
-    ];
+    pub(super) const ALL: [Family; GameFamily::ALL.len()] = all_families();
 
     pub(super) const fn of(variant: Variant) -> Family {
-        match variant {
-            Variant::Klondike(_) => Family::Klondike,
-            Variant::Spider(_) => Family::Spider,
-            Variant::FreeCell(_) => Family::FreeCell,
-            Variant::Pyramid(_) => Family::Pyramid,
-            Variant::Yukon(_) => Family::Yukon,
-            Variant::Scorpion(_) => Family::Scorpion,
-            Variant::Golf => Family::Golf,
-            Variant::TriPeaks => Family::TriPeaks,
-        }
+        Family(variant.family())
     }
 
     pub(super) const fn title_key(self) -> &'static str {
-        match self {
-            Family::Klondike => "menu.family.klondike",
-            Family::Spider => "menu.family.spider",
-            Family::FreeCell => "menu.family.free_cell",
-            Family::Pyramid => "menu.family.pyramid",
-            Family::Yukon => "menu.family.yukon",
-            Family::Scorpion => "menu.family.scorpion",
-            Family::Golf => "menu.family.golf",
-            Family::TriPeaks => "menu.family.tri_peaks",
+        match self.0 {
+            GameFamily::Klondike => "menu.family.klondike",
+            GameFamily::Spider => "menu.family.spider",
+            GameFamily::FreeCell => "menu.family.free_cell",
+            GameFamily::Pyramid => "menu.family.pyramid",
+            GameFamily::Yukon => "menu.family.yukon",
+            GameFamily::Scorpion => "menu.family.scorpion",
+            GameFamily::Golf => "menu.family.golf",
+            GameFamily::TriPeaks => "menu.family.tri_peaks",
         }
     }
 
     pub(super) const fn group(self) -> GameGroup {
-        match self {
-            Family::Klondike => GameGroup::Klondike,
-            Family::Spider => GameGroup::Spider,
-            Family::FreeCell => GameGroup::FreeCell,
-            Family::Pyramid => GameGroup::Pyramid,
-            Family::Yukon => GameGroup::Yukon,
-            Family::Scorpion => GameGroup::Scorpion,
-            Family::Golf => GameGroup::Golf,
-            Family::TriPeaks => GameGroup::TriPeaks,
-        }
+        GameGroup::from_family(self.0)
     }
 }
 
-/// The families whose games are marked as popular.
-const POPULAR: [Family; 4] = [
-    Family::Klondike,
-    Family::Spider,
-    Family::FreeCell,
-    Family::Pyramid,
-];
-
 /// Whether the game menu marks `variant` with the popularity star.
-pub(super) fn is_popular(variant: Variant) -> bool {
-    POPULAR.contains(&Family::of(variant))
+pub(super) const fn is_popular(variant: Variant) -> bool {
+    match variant.family() {
+        GameFamily::Klondike
+        | GameFamily::Spider
+        | GameFamily::FreeCell
+        | GameFamily::Pyramid => true,
+        GameFamily::Yukon | GameFamily::Scorpion | GameFamily::Golf | GameFamily::TriPeaks => false,
+    }
 }
 
 /// The variants of `family` in the order of [`Variant::ALL`].

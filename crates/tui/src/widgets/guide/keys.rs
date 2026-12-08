@@ -2,7 +2,7 @@
 //! the key table, the mouse gestures and the goal of the game. Keys usable at this moment are
 //! marked with a symbol and drawn bold, so they stand out without color.
 
-use oxysol_core::{Variant, YukonRules};
+use oxysol_core::{StockKind, Variant};
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 use ratatui::text::Line;
@@ -32,21 +32,13 @@ const fn entry(actions: &'static [Action], label: &'static str) -> Entry {
     Entry { actions, label }
 }
 
-const fn has_waste_moves(variant: Variant) -> bool {
-    matches!(
-        variant,
-        Variant::Klondike(_) | Variant::Pyramid(_) | Variant::Yukon(YukonRules::Australian)
-    )
-}
-
 fn entries(
     variant: Variant,
     undo_allowed: bool,
     quick_move: bool,
     waste_key: WasteKey,
 ) -> Vec<Entry> {
-    let pyramid = matches!(variant, Variant::Pyramid(_));
-    let no_runs = matches!(variant, Variant::Pyramid(_) | Variant::TriPeaks);
+    let spec = variant.spec();
     let mut rows = vec![
         entry(
             &[Action::Up, Action::Down, Action::Left, Action::Right],
@@ -54,7 +46,7 @@ fn entries(
         ),
         entry(
             &[Action::Select],
-            if pyramid {
+            if spec.pair_removal {
                 "board.guide.select_pair"
             } else {
                 "board.guide.select"
@@ -63,7 +55,7 @@ fn entries(
         entry(&[Action::Back], "board.guide.back"),
     ];
     if quick_move {
-        match (has_waste_moves(variant), waste_key.display()) {
+        match (spec.waste_moves, waste_key.display()) {
             (true, Some(display)) if waste_key == WasteKey::SemiAutomatic => {
                 rows.push(entry(&[Action::QuickMove], "board.guide.quick"));
                 rows.push(entry(&[Action::WasteQuickMove], display.guide_key));
@@ -77,7 +69,7 @@ fn entries(
             _ => rows.push(entry(&[Action::QuickMove], "board.guide.quick")),
         }
     }
-    if !no_runs {
+    if spec.runs {
         rows.push(entry(
             &[Action::RunMore, Action::RunLess],
             "board.guide.run",
@@ -87,12 +79,10 @@ fn entries(
         &[Action::ZoomIn, Action::ZoomOut, Action::ZoomAuto],
         "board.guide.zoom",
     ));
-    match variant {
-        _ if !variant.has_stock() => {}
-        Variant::Spider(_) | Variant::Scorpion(_) => {
-            rows.push(entry(&[Action::Stock], "board.guide.deal_row"))
-        }
-        _ => rows.push(entry(&[Action::Stock], "board.guide.stock")),
+    match spec.stock {
+        StockKind::None => {}
+        StockKind::DealRows => rows.push(entry(&[Action::Stock], "board.guide.deal_row")),
+        StockKind::DrawToWaste => rows.push(entry(&[Action::Stock], "board.guide.stock")),
     }
     if undo_allowed {
         rows.push(entry(

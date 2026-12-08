@@ -1,6 +1,6 @@
 //! State of the "How to play" window: which game it explains and how far it is scrolled.
 
-use oxysol_core::{GameOptions, Variant};
+use oxysol_core::{GameFamily, GameOptions, Variant};
 
 use super::content;
 use crate::settings::WasteKey;
@@ -68,18 +68,23 @@ impl Rules {
         Rules::TriPeaks,
     ];
 
+    /// The rules page for a game family.
+    pub const fn from_family(family: GameFamily) -> Self {
+        match family {
+            GameFamily::Klondike => Rules::Klondike,
+            GameFamily::Spider => Rules::Spider,
+            GameFamily::FreeCell => Rules::FreeCell,
+            GameFamily::Pyramid => Rules::Pyramid,
+            GameFamily::Yukon => Rules::Yukon,
+            GameFamily::Scorpion => Rules::Scorpion,
+            GameFamily::Golf => Rules::Golf,
+            GameFamily::TriPeaks => Rules::TriPeaks,
+        }
+    }
+
     /// The game a variant belongs to.
     pub const fn of(variant: Variant) -> Self {
-        match variant {
-            Variant::Klondike(_) => Rules::Klondike,
-            Variant::Spider(_) => Rules::Spider,
-            Variant::FreeCell(_) => Rules::FreeCell,
-            Variant::Pyramid(_) => Rules::Pyramid,
-            Variant::Yukon(_) => Rules::Yukon,
-            Variant::Scorpion(_) => Rules::Scorpion,
-            Variant::Golf => Rules::Golf,
-            Variant::TriPeaks => Rules::TriPeaks,
-        }
+        Self::from_family(variant.family())
     }
 
     /// Localization key of the name shown on the tab.

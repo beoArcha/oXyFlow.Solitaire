@@ -1,5 +1,6 @@
 //! Small display and menu mode enums stored in [`Settings`](super::Settings).
 
+use oxysol_core::GameFamily;
 use serde::{Deserialize, Serialize};
 
 /// How cards and markers are drawn.
@@ -43,4 +44,26 @@ pub enum GameGroup {
     Scorpion,
     Golf,
     TriPeaks,
+}
+
+impl GameGroup {
+    /// The menu group for a game family.
+    pub const fn from_family(family: GameFamily) -> Self {
+        match family {
+            GameFamily::Klondike => Self::Klondike,
+            GameFamily::Spider => Self::Spider,
+            GameFamily::FreeCell => Self::FreeCell,
+            GameFamily::Pyramid => Self::Pyramid,
+            GameFamily::Yukon => Self::Yukon,
+            GameFamily::Scorpion => Self::Scorpion,
+            GameFamily::Golf => Self::Golf,
+            GameFamily::TriPeaks => Self::TriPeaks,
+        }
+    }
+}
+
+impl From<GameFamily> for GameGroup {
+    fn from(family: GameFamily) -> Self {
+        Self::from_family(family)
+    }
 }

@@ -178,12 +178,13 @@ impl BoardScreen {
         if !found.is_empty() {
             return Ok((count, found));
         }
-        Err(match session.variant() {
-            Variant::Pyramid(_) => Refusal::Probe(Move::Remove {
+        Err(if session.variant().spec().pair_removal {
+            Refusal::Probe(Move::Remove {
                 first: pile,
                 second: None,
-            }),
-            _ => Refusal::NoTargets,
+            })
+        } else {
+            Refusal::NoTargets
         })
     }
 
@@ -304,15 +305,16 @@ fn face_down(piles: &[PileSnapshot]) -> usize {
 }
 
 fn attempt(variant: Variant, pick: &Pick, target: PileRef) -> Move {
-    match variant {
-        Variant::Pyramid(_) => Move::Remove {
+    if variant.spec().pair_removal {
+        Move::Remove {
             first: pick.source,
             second: Some(target),
-        },
-        _ => Move::Transfer {
+        }
+    } else {
+        Move::Transfer {
             from: pick.source,
             to: target,
             count: pick.count,
-        },
+        }
     }
 }
