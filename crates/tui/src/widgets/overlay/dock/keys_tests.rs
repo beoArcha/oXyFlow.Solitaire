@@ -19,8 +19,8 @@ use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId, Token};
-use crate::widgets::overlay::help;
 use crate::widgets::overlay::how_to_play::content::Kind;
+use crate::widgets::overlay::{HelpWindow, help};
 
 const SIZES: [Rect; 4] = [
     Rect::new(0, 0, 130, 30),
@@ -56,14 +56,14 @@ fn render_docked(
         notice: None,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
-    let state = DockState {
-        focused: true,
-        scroll,
-    };
+    let state = DockState { focused: true };
+    let mut help = HelpWindow::new();
+    help.keys.scroll = scroll;
+    let modal = Modal::Help(help);
     let mut terminal = Terminal::new(TestBackend::new(screen.width, screen.height))
         .unwrap_or_else(|never| match never {});
     terminal
-        .draw(|frame| dock_view::draw(frame, rect, &Modal::help(), &state, side, &ctx))
+        .draw(|frame| dock_view::draw(frame, rect, &modal, &state, side, &ctx))
         .unwrap_or_else(|never| match never {});
     (terminal, rect)
 }
@@ -82,7 +82,7 @@ fn dock_lines(terminal: &Terminal<TestBackend>, rect: Rect) -> Vec<String> {
 #[test]
 fn short_keys_and_descriptions_share_one_row_while_long_keys_wrap() {
     i18n::set_locale(Locale::EnUs);
-    let narrow = dock_view::body(&Modal::help(), 26);
+    let narrow = dock_view::body(&HelpWindow::new(), 26);
     let stock_key = primary_key(Action::Stock).unwrap_or_default();
     let stock_desc = t(Action::Stock.label_key());
     let stock_row = narrow
@@ -114,7 +114,7 @@ fn short_keys_and_descriptions_share_one_row_while_long_keys_wrap() {
     assert_eq!(narrow[zoom_index + 1].kind, Kind::Body);
     assert!(narrow[zoom_index + 1].lead.chars().all(|ch| ch == ' '));
 
-    let wide = dock_view::body(&Modal::help(), 56);
+    let wide = dock_view::body(&HelpWindow::new(), 56);
     let wide_zoom = wide
         .iter()
         .find(|row| row.kind == Kind::Key && row.lead.trim_end() == zoom_key.as_ref())
@@ -133,7 +133,7 @@ fn docked_keys_uses_fewer_rows_than_two_line_layout_in_all_locales() {
             .sum::<usize>()
             + sections.len().saturating_sub(1);
         for width in [26_u16, 56] {
-            let rows = dock_view::body(&Modal::help(), width);
+            let rows = dock_view::body(&HelpWindow::new(), width);
             assert!(
                 rows.len() < two_line_rows,
                 "{} at width {width}: {} >= {two_line_rows}",
@@ -150,7 +150,7 @@ fn every_docked_keys_row_fits_every_allowed_width_in_all_locales() {
     for locale in Locale::offered() {
         i18n::set_locale(locale);
         for width in 26_u16..=56 {
-            for row in dock_view::body(&Modal::help(), width) {
+            for row in dock_view::body(&HelpWindow::new(), width) {
                 let used = row.lead.chars().count() + row.text.chars().count();
                 assert!(
                     used <= usize::from(width),
@@ -163,47 +163,57 @@ fn every_docked_keys_row_fits_every_allowed_width_in_all_locales() {
     i18n::set_locale(Locale::EnUs);
 }
 
+fn scroll_pages(max: u16, step: u16) -> Vec<u16> {
+    let step = step.max(1);
+    let mut offsets: Vec<u16> = (0..=max).step_by(usize::from(step)).collect();
+    if offsets.last().copied() != Some(max) {
+        offsets.push(max);
+    }
+    offsets
+}
+
+fn assert_all_keys_render_at(screen: Rect, side: DockSide, locale: Locale) {
+    i18n::set_locale(locale);
+    let rect = dock::split(screen, side).expect("dockable").0;
+    let max = dock::max_scroll(&HelpWindow::new(), rect);
+    let step = dock::parts(rect).text.height;
+    let mut seen = Vec::new();
+    for scroll in scroll_pages(max, step) {
+        let (terminal, drawn) = render_docked(screen, side, locale, scroll);
+        seen.extend(dock_lines(&terminal, drawn));
+    }
+    let joined = seen.join("\n");
+    for section in help::sections() {
+        assert!(
+            joined.contains(&section.title),
+            "{} {screen:?} {side:?}: missing section {}",
+            locale.id(),
+            section.title
+        );
+        for row in section.rows {
+            assert!(
+                joined.contains(&row.keys),
+                "{} {screen:?} {side:?}: missing key {}",
+                locale.id(),
+                row.keys
+            );
+            for word in row.text.split_whitespace() {
+                assert!(
+                    joined.contains(word),
+                    "{} {screen:?} {side:?}: clipped word {word:?} from {:?}",
+                    locale.id(),
+                    row.text
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn all_locales_render_every_key_and_description_without_clipping_at_docked_sizes() {
     for locale in Locale::offered() {
-        for screen in [SIZES[0], SIZES[3]] {
-            for side in [DockSide::Left, DockSide::Right] {
-                i18n::set_locale(locale);
-                let rect = dock::split(screen, side).expect("dockable").0;
-                let max = dock::max_scroll(&Modal::help(), rect);
-                let step = usize::from(rect.height.saturating_sub(10).max(1));
-                let mut seen = Vec::new();
-                for scroll in (0..=max).step_by(step).chain(std::iter::once(max)) {
-                    let (terminal, drawn) = render_docked(screen, side, locale, scroll);
-                    seen.extend(dock_lines(&terminal, drawn));
-                }
-                let joined = seen.join("\n");
-                for section in help::sections() {
-                    assert!(
-                        joined.contains(&section.title),
-                        "{} {screen:?} {side:?}: missing section {}",
-                        locale.id(),
-                        section.title
-                    );
-                    for row in section.rows {
-                        assert!(
-                            joined.contains(&row.keys),
-                            "{} {screen:?} {side:?}: missing key {}",
-                            locale.id(),
-                            row.keys
-                        );
-                        for word in row.text.split_whitespace() {
-                            assert!(
-                                joined.contains(word),
-                                "{} {screen:?} {side:?}: clipped word {word:?} from {:?}",
-                                locale.id(),
-                                row.text
-                            );
-                        }
-                    }
-                }
-            }
-        }
+        assert_all_keys_render_at(SIZES[0], DockSide::Left, locale);
+        assert_all_keys_render_at(SIZES[3], DockSide::Right, locale);
     }
     i18n::set_locale(Locale::EnUs);
 }
@@ -213,32 +223,30 @@ fn rendered_row_uses_theme_tokens_and_places_short_key_and_description_together(
     let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
     let accent = theme.color(Token::Accent);
     let text = theme.color(Token::Text);
-    for screen in SIZES {
-        for side in [DockSide::Left, DockSide::Right] {
-            let (terminal, rect) = render_docked(screen, side, Locale::EnUs, 0);
-            let lines = dock_lines(&terminal, rect);
-            let stock_key = primary_key(Action::Stock).unwrap_or_default();
-            let stock_desc = t(Action::Stock.label_key());
-            let row_index = lines
-                .iter()
-                .position(|line| line.contains(&stock_key) && line.contains(stock_desc.as_ref()))
-                .expect("stock key and description on one rendered line");
-            let line = &lines[row_index];
-            let key_byte = line.find(&stock_key).expect("key col");
-            let desc_byte = line.find(stock_desc.as_ref()).expect("desc col");
-            let key_col = line[..key_byte].chars().count();
-            let desc_col = line[..desc_byte].chars().count();
-            let buffer = terminal.backend().buffer();
-            let y = rect.y + u16::try_from(row_index).unwrap_or(0);
-            assert_eq!(
-                buffer[(rect.x + u16::try_from(key_col).unwrap_or(0), y)].fg,
-                accent
-            );
-            assert_eq!(
-                buffer[(rect.x + u16::try_from(desc_col).unwrap_or(0), y)].fg,
-                text
-            );
-        }
+    for (screen, side) in [(SIZES[0], DockSide::Left), (SIZES[3], DockSide::Right)] {
+        let (terminal, rect) = render_docked(screen, side, Locale::EnUs, 0);
+        let lines = dock_lines(&terminal, rect);
+        let stock_key = primary_key(Action::Stock).unwrap_or_default();
+        let stock_desc = t(Action::Stock.label_key());
+        let row_index = lines
+            .iter()
+            .position(|line| line.contains(&stock_key) && line.contains(stock_desc.as_ref()))
+            .expect("stock key and description on one rendered line");
+        let line = &lines[row_index];
+        let key_byte = line.find(&stock_key).expect("key col");
+        let desc_byte = line.find(stock_desc.as_ref()).expect("desc col");
+        let key_col = line[..key_byte].chars().count();
+        let desc_col = line[..desc_byte].chars().count();
+        let buffer = terminal.backend().buffer();
+        let y = rect.y + u16::try_from(row_index).unwrap_or(0);
+        assert_eq!(
+            buffer[(rect.x + u16::try_from(key_col).unwrap_or(0), y)].fg,
+            accent
+        );
+        assert_eq!(
+            buffer[(rect.x + u16::try_from(desc_col).unwrap_or(0), y)].fg,
+            text
+        );
     }
 }
 

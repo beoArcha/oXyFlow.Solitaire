@@ -58,11 +58,17 @@ fn every_item_is_reached_by_keyboard() {
     h.press(KeyCode::Esc);
     h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Rules
+    ));
     h.press(KeyCode::Esc);
     h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
-    assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Keys
+    ));
     h.press(KeyCode::Esc);
     h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
@@ -85,8 +91,14 @@ fn every_item_is_reached_by_mouse() {
         match label {
             "Statistics" => assert_eq!(h.app.screen(), Screen::Stats),
             "Settings" => assert_eq!(h.app.screen(), Screen::Settings),
-            "How to play" => assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_)))),
-            "Help" => assert!(matches!(h.app.modal(), Some(Modal::Help(_)))),
+            "How to play" => assert!(matches!(
+                h.app.modal(),
+                Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Rules
+            )),
+            "Help" => assert!(matches!(
+                h.app.modal(),
+                Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Keys
+            )),
             "Quit" => assert!(h.app.should_quit()),
             _ => assert!(h.text().contains("choose a game")),
         }

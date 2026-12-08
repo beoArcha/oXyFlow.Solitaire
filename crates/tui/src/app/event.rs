@@ -272,20 +272,19 @@ impl App {
 
     pub(super) fn on_modal_mouse(&mut self, event: &MouseEvent) -> Effect {
         let area = self.screen_rect();
-        let waste_key = self.settings.effective_waste_key();
         let scope = self.input_scope();
         let outcome = self.modal.as_mut().and_then(|modal| {
-            let outcome = overlay::handle_mouse_with_options(
+            let outcome = overlay::handle_mouse_for(
                 modal,
                 area,
                 &self.board,
-                self.settings.game_options,
                 self.now,
                 event,
                 self.settings.interface_size,
             );
-            modal.set_scope(scope);
-            modal.set_waste_key(waste_key);
+            if let Modal::Help(help) = modal {
+                help.set_scope(scope);
+            }
             outcome
         });
         self.sync_quick();

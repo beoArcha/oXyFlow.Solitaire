@@ -5,7 +5,7 @@ use super::tabs::Tab;
 use super::values::unavailable_reason_key;
 use super::{Effect, SettingsScreen, ViewCtx};
 use crate::action::Action;
-use crate::audio::{AudioChannel, AudioStatus, MusicGenres, SoundSample};
+use crate::audio::{AudioStatus, SoundSample};
 use crate::i18n::t;
 use crate::input::primary_key;
 use crate::settings::Settings;
@@ -13,20 +13,34 @@ use crate::widgets::footer::Segment;
 
 fn sample_of(field: Field, settings: &Settings) -> Option<SoundSample> {
     match field {
-        Field::Master | Field::SoundStyle => Some(SoundSample::Overall),
-        Field::Channel(channel) => Some(SoundSample::of_channel(channel, settings)),
-        Field::MusicPlace => Some(SoundSample::of_channel(AudioChannel::Music, settings)),
-        Field::FadesOnWin => Some(SoundSample::FadeOnWin {
-            genres: settings.audio.genres,
-            families: settings.celebrations,
-        }),
-        Field::Genre(genre) => {
-            let mut only = MusicGenres::NONE;
-            only.set(genre, true);
-            Some(SoundSample::Music(only))
-        }
-        Field::Celebration => Some(SoundSample::Win(settings.celebrations)),
-        _ => None,
+        Field::Sound(sound) => Some(sound.sample(settings)),
+        Field::Aid(..)
+        | Field::GameOption(..)
+        | Field::Font(..)
+        | Field::Language
+        | Field::Colors
+        | Field::FullScreen
+        | Field::WindowSize
+        | Field::LowVision
+        | Field::Theme
+        | Field::ColorVision
+        | Field::CardBack
+        | Field::CardFace
+        | Field::FourColorDeck
+        | Field::TableColour
+        | Field::TableFeel
+        | Field::FrontStyle
+        | Field::BackStyle
+        | Field::Glyphs
+        | Field::ConsoleFont
+        | Field::CardSize
+        | Field::InterfaceSize
+        | Field::ReducedMotion
+        | Field::AuraColour
+        | Field::AuraStyle
+        | Field::AuraSize
+        | Field::Priority
+        | Field::ClearHistory => None,
     }
 }
 

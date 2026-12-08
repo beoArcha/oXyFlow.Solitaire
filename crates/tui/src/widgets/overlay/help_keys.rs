@@ -32,13 +32,7 @@ pub struct HelpKeys {
 
 impl Default for HelpKeys {
     fn default() -> Self {
-        Self {
-            scroll: 0,
-            drag: None,
-            view: VIEW_ROWS as u16,
-            scope: Screen::Board,
-            waste_key: WasteKey::Automatic,
-        }
+        Self::new()
     }
 }
 
@@ -48,6 +42,17 @@ fn height(sections: &[Section]) -> usize {
 }
 
 impl HelpKeys {
+    /// The Keys tab opened at the top with the default board scope and waste-key mode.
+    pub const fn new() -> Self {
+        Self {
+            scroll: 0,
+            drag: None,
+            view: VIEW_ROWS as u16,
+            scope: Screen::Board,
+            waste_key: WasteKey::Automatic,
+        }
+    }
+
     /// Sets the screen whose bindings are listed in the Keys tab.
     pub const fn with_scope(mut self, scope: Screen) -> Self {
         self.scope = scope;
@@ -180,58 +185,9 @@ pub fn handle_mouse_for(
     let geometry = geometry_for(area, size);
     let (_, text, _, _) = parts(geometry.body);
     state.set_view(text.height);
-    match mouse::wheel_action(event) {
-        Some(Action::Up) => state.scroll_by(-WHEEL_LINES),
-        Some(Action::Down) => state.scroll_by(WHEEL_LINES),
-        None
-        | Some(
-            Action::Left
-            | Action::Right
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Select
-            | Action::Back
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable,
-        ) => {}
+    let delta = nav::wheel_delta(event, WHEEL_LINES);
+    if delta != 0 {
+        state.scroll_by(delta);
     }
     let track = scrollbar::track_of(text);
     let metrics = state.metrics();

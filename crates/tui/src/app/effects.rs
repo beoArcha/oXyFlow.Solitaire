@@ -16,7 +16,7 @@ use crate::screens::board::Start;
 use crate::settings::{CardSizeSetting, Settings};
 use crate::solver::{DealCheck, Lane, Proof, solver_covers};
 use crate::widgets::overlay::dock::DockState;
-use crate::widgets::overlay::{HowToPlay, Rules, WinState};
+use crate::widgets::overlay::{self, HelpTab, HelpWindow, HowToPlay, WinState};
 
 impl App {
     pub(crate) fn apply(&mut self, effect: Effect) {
@@ -157,8 +157,17 @@ impl App {
 
     pub(super) fn open_modal(&mut self, modal: Modal) {
         let mut modal = self.with_personal_best(modal);
-        modal.set_scope(self.input_scope());
-        modal.set_waste_key(self.settings.effective_waste_key());
+        let scope = self.input_scope();
+        if let Modal::Help(help) = &mut modal {
+            let waste_key = self.settings.effective_waste_key();
+            if help.tab == HelpTab::Keys {
+                let context = overlay::rules_context(&self.board, self.settings.game_options);
+                help.rules =
+                    HowToPlay::with_options(context.rules, context.options).reached_from_help();
+            }
+            help.set_scope(scope);
+            help.set_waste_key(waste_key);
+        }
         let modal = self.with_win_celebration(modal);
         self.dock = DockState::default();
         self.board.set_covered(matches!(modal, Modal::Pause { .. }));
@@ -201,11 +210,9 @@ impl App {
     }
 
     fn open_how_to_play(&mut self) {
-        let rules = match self.board.session() {
-            Some(session) => HowToPlay::for_variant(session.variant(), session.options()),
-            None => HowToPlay::with_options(Rules::Klondike, self.settings.game_options),
-        };
-        self.open_modal(Modal::HowToPlay(rules));
+        let context = overlay::rules_context(&self.board, self.settings.game_options);
+        let rules = HowToPlay::with_options(context.rules, context.options);
+        self.open_modal(Modal::Help(HelpWindow::for_rules(rules)));
     }
 
     pub(super) fn close_modal(&mut self) {
@@ -372,8 +379,8 @@ impl App {
         let was_full_screen = self.full_screen.active;
         self.settings = settings;
         let waste_key = self.settings.effective_waste_key();
-        if let Some(modal) = &mut self.modal {
-            modal.set_waste_key(waste_key);
+        if let Some(Modal::Help(help)) = &mut self.modal {
+            help.set_waste_key(waste_key);
         }
         if full_screen_changed {
             self.full_screen_setting_changed();

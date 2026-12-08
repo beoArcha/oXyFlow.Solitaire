@@ -13,10 +13,11 @@ use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::settings::SettingsScreen;
-use crate::screens::settings::options::{FIELDS, Field, Step};
+use crate::screens::settings::options::{Field, SoundField, Step};
+use crate::screens::settings::tab_fields::canonical_fields;
 use crate::screens::settings::tabs::Tab;
 use crate::screens::{Effect, ViewCtx};
-use crate::settings::Settings;
+use crate::settings::{Aid, Settings};
 use crate::test_support::{TRUE_COLOR, lines_without_pane, sound_styles};
 use crate::theme::Theme;
 
@@ -139,7 +140,9 @@ fn every_row_changes_by_mouse() {
             let mut settings = Settings::default();
             if matches!(
                 field,
-                Field::MusicPlace | Field::Genre(_) | Field::FadesOnWin
+                Field::Sound(
+                    SoundField::MusicPlace | SoundField::Genre(..) | SoundField::FadesOnWin
+                )
             ) {
                 settings.audio.music.enabled = true;
             }
@@ -151,7 +154,7 @@ fn every_row_changes_by_mouse() {
             let (column, row) = row_at(&lines, field);
             let effect = screen.handle_mouse(&click(column, row), &local_ctx);
             let next = changed(field, &settings, Step::Next);
-            let expected = if field.is_interface() {
+            let expected = if next.is_interface_change(&settings) {
                 Effect::Preview(next)
             } else {
                 Effect::Apply(next)
@@ -176,10 +179,7 @@ fn sound_rows_do_nothing_without_audio() {
     let mut clicked = SettingsScreen::new();
     switch_screen_tab(&mut clicked, &ctx, Tab::Sound);
     let click_lines = render(&mut clicked, &ctx);
-    let (column, row) = row_at(
-        &click_lines,
-        Field::Channel(crate::audio::AudioChannel::Music),
-    );
+    let (column, row) = row_at(&click_lines, Field::Sound(SoundField::MUSIC));
     assert_eq!(
         clicked.handle_mouse(&click(column, row), &ctx),
         Effect::None
@@ -187,7 +187,7 @@ fn sound_rows_do_nothing_without_audio() {
     let sound_style = Tab::Sound
         .fields()
         .iter()
-        .position(|field| *field == Field::SoundStyle)
+        .position(|field| *field == Field::Sound(SoundField::Style))
         .unwrap_or_default();
     for _ in 0..sound_style {
         act(&mut screen, &ctx, Action::Down);
@@ -197,7 +197,11 @@ fn sound_rows_do_nothing_without_audio() {
     switch_screen_tab(&mut screen, &ctx, Tab::Gameplay);
     assert_eq!(
         act(&mut screen, &ctx, Action::Select),
-        Effect::Apply(changed(Field::GuidePanel, &fixture.settings, Step::Next))
+        Effect::Apply(changed(
+            Field::Aid(Aid::GuidePanel),
+            &fixture.settings,
+            Step::Next
+        ))
     );
 }
 
@@ -270,7 +274,7 @@ fn every_row_is_drawn_in_both_locales() {
             seen.push(*field);
         }
     }
-    assert_eq!(seen.len(), FIELDS.len());
+    assert_eq!(seen.len(), canonical_fields().count());
     set_locale(Locale::PlPl);
     let polish = Settings {
         locale: Locale::PlPl,

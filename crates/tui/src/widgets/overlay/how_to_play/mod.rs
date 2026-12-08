@@ -71,7 +71,48 @@ pub fn handle_for(
             Action::Left => state.switch(false),
             Action::Right => state.switch(true),
             Action::Select | Action::Back => return Some(Effect::None),
-            _ => {}
+            Action::FocusNext
+            | Action::FocusPrevious
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed
+            | Action::PageUp
+            | Action::PageDown
+            | Action::Home
+            | Action::End
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable => {}
         },
     }
     None
@@ -90,10 +131,9 @@ pub fn handle_mouse_for(
     let parts = view::parts(geometry.body);
     let text_width = scale.how_to_play.text_width;
     state.set_layout(parts.text.height, text_width);
-    match mouse::wheel_action(event) {
-        Some(Action::Up) => state.scroll_by(-WHEEL_LINES),
-        Some(Action::Down) => state.scroll_by(WHEEL_LINES),
-        _ => {}
+    let delta = super::nav::wheel_delta(event, WHEEL_LINES);
+    if delta != 0 {
+        state.scroll_by(delta);
     }
     let track = scrollbar::track_of(parts.text);
     let metrics = state.metrics_for(track.height, text_width);

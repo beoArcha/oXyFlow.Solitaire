@@ -3,7 +3,7 @@ use super::*;
 /// A harness on the Music row of the Sound tab with its sample playing.
 fn listening() -> (Harness, Rc<RefCell<Spy>>) {
     let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
-    focus(&mut h, Field::Channel(AudioChannel::Music));
+    focus(&mut h, Field::Sound(SoundField::MUSIC));
     press_listen(&mut h);
     assert!(spy.borrow().playing.is_some());
     (h, spy)
@@ -30,7 +30,9 @@ fn every_way_out_of_the_row_ends_the_sample_once() {
         ("p again", press_listen),
         ("the button again", |h| click_text(h, &button())),
         ("another row by key", |h| h.press(KeyCode::Down)),
-        ("another row by mouse", |h| click_row(h, Field::SoundStyle)),
+        ("another row by mouse", |h| {
+            click_row(h, Field::Sound(SoundField::Style))
+        }),
         ("another row by wheel", wheel_down),
         ("another tab by key", |h| h.press(KeyCode::Tab)),
         ("another tab by mouse", |h| {
@@ -43,7 +45,7 @@ fn every_way_out_of_the_row_ends_the_sample_once() {
         }),
         ("a window that is too small", |h| h.resize(20, 5)),
         ("the sound switched off by mouse", |h| {
-            click_row(h, Field::Master);
+            click_row(h, Field::Sound(SoundField::MASTER));
             assert!(!h.app.settings().audio.enabled);
         }),
         ("quitting", |h| {
@@ -127,7 +129,7 @@ fn a_level_a_switch_and_a_timbre_change_without_a_restart() {
     assert_eq!(h.app.settings().audio.music.level, 55);
 
     press_listen(&mut h);
-    focus(&mut h, Field::SoundStyle);
+    focus(&mut h, Field::Sound(SoundField::Style));
     press_listen(&mut h);
     let before = h.app.settings().sound_style.clone();
     h.press(KeyCode::Right);
@@ -144,7 +146,7 @@ fn a_drag_of_the_level_keeps_the_sample() {
     let (column, row) = h
         .find(&format!(
             "{} .",
-            t(Field::Channel(AudioChannel::Music).label_key())
+            t(Field::Sound(SoundField::MUSIC).label_key())
         ))
         .unwrap_or_default();
     let line = h.lines()[usize::from(row)].clone();
@@ -171,7 +173,7 @@ fn a_drag_of_the_level_keeps_the_sample() {
 #[test]
 fn another_win_celebration_ends_the_sample_of_the_old_one() {
     let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
-    focus(&mut h, Field::Celebration);
+    focus(&mut h, Field::Sound(SoundField::Celebration));
     press_listen(&mut h);
     h.press(KeyCode::Right);
     assert_eq!(spy.borrow().playing, None);

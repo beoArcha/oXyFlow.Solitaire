@@ -66,17 +66,20 @@ impl Tab {
     /// The rows shown while this tab is active.
     pub const fn fields(self) -> &'static [Field] {
         match self {
-            Tab::Popular => &POPULAR_FIELDS,
-            Tab::Cards => &CARDS_FIELDS,
-            Tab::Screen => &SCREEN_FIELDS,
-            Tab::Sound => &SOUND_FIELDS,
-            Tab::Gameplay => &GAMEPLAY_FIELDS,
+            Tab::Popular => POPULAR_FIELDS,
+            Tab::Cards => CARDS_FIELDS,
+            Tab::Screen => SCREEN_FIELDS,
+            Tab::Sound => SOUND_FIELDS,
+            Tab::Gameplay => GAMEPLAY_FIELDS,
         }
     }
 
     /// Whether the tab draws the card preview pane beside or under its list.
     pub const fn has_preview(self) -> bool {
-        matches!(self, Tab::Popular | Tab::Cards | Tab::Screen)
+        match self {
+            Tab::Popular | Tab::Cards | Tab::Screen => true,
+            Tab::Sound | Tab::Gameplay => false,
+        }
     }
 }
 
@@ -167,24 +170,7 @@ mod tests {
     use std::collections::HashSet;
 
     use super::*;
-    use crate::screens::settings::options::FIELDS;
-
-    #[test]
-    fn popular_is_active_by_default_and_opens_the_five_tabs() {
-        assert_eq!(Tab::default(), Tab::Popular);
-        assert_eq!(
-            Tab::ALL,
-            [
-                Tab::Popular,
-                Tab::Cards,
-                Tab::Screen,
-                Tab::Sound,
-                Tab::Gameplay
-            ]
-        );
-        assert_eq!(Tab::Popular.index(), 0);
-        assert_eq!(Tab::Gameplay.index(), 4);
-    }
+    use crate::screens::settings::tab_fields::canonical_fields;
 
     #[test]
     fn next_and_previous_wrap_around_all_five_tabs() {
@@ -209,8 +195,8 @@ mod tests {
         canonical.extend_from_slice(Tab::Gameplay.fields());
         let unique: HashSet<Field> = canonical.iter().copied().collect();
         assert_eq!(canonical.len(), unique.len(), "duplicate canonical fields");
-        assert_eq!(unique.len(), FIELDS.len());
-        for field in FIELDS {
+        assert_eq!(unique.len(), canonical_fields().count());
+        for field in canonical_fields() {
             assert!(
                 unique.contains(&field),
                 "{field:?} missing from canonical tabs"

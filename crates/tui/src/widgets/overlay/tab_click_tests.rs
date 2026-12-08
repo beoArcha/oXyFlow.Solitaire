@@ -44,9 +44,7 @@ fn open(h: &mut Harness, tab: HelpTab) {
 
 fn current(h: &Harness) -> Option<HelpTab> {
     match h.app.modal() {
-        Some(Modal::Help(_)) => Some(HelpTab::Keys),
-        Some(Modal::HowToPlay(_)) => Some(HelpTab::Rules),
-        Some(Modal::CommandLine(_)) => Some(HelpTab::CommandLine),
+        Some(Modal::Help(state)) => Some(state.tab),
         _ => None,
     }
 }
@@ -87,12 +85,12 @@ fn click_docked_arrow(h: &mut Harness, from: HelpTab, next: bool) {
 }
 
 fn every_tab_reaches_every_other(size: (u16, u16), side: DockSide, from_board: bool) {
+    let mut h = harness(size, side);
+    if from_board {
+        on_board(&mut h);
+    }
     for from in HelpTab::ALL {
         for to in HelpTab::ALL.into_iter().filter(|tab| *tab != from) {
-            let mut h = harness(size, side);
-            if from_board {
-                on_board(&mut h);
-            }
             open(&mut h, from);
             click_name(&mut h, from, to);
             assert_eq!(
@@ -100,6 +98,7 @@ fn every_tab_reaches_every_other(size: (u16, u16), side: DockSide, from_board: b
                 Some(to),
                 "click {to:?} from {from:?}, board={from_board}, dock={side:?}, size={size:?}"
             );
+            h.press(KeyCode::Esc);
         }
     }
 }

@@ -26,7 +26,8 @@ mod tests {
     #[test]
     fn the_row_is_on_screen_and_keeps_preview_and_confirm() {
         assert!(Tab::Screen.fields().contains(&Field::Priority));
-        assert!(Field::Priority.is_interface());
+        let base = Settings::default();
+        assert!(changed(Field::Priority, &base, Step::Next, &[]).is_interface_change(&base));
     }
 
     #[test]

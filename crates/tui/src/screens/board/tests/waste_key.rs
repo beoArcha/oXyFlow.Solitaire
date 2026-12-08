@@ -379,7 +379,10 @@ fn labels_in_do_guide_moves_help_and_how_to_play_follow_the_mode() {
     assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
     assert!(h.text().contains(&here_help));
     h.press(KeyCode::Tab);
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Rules
+    ));
     h.press(KeyCode::End);
     let rules_semi = normalized_modal_text(&mut h);
     assert!(rules_semi.contains(&here_rules), "{rules_semi}");
@@ -393,7 +396,10 @@ fn labels_in_do_guide_moves_help_and_how_to_play_follow_the_mode() {
     );
     assert!(!h.text().contains(&here_help));
     h.press(KeyCode::Tab);
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Rules
+    ));
     h.press(KeyCode::End);
     let rules_off = normalized_modal_text(&mut h);
     assert!(!rules_off.contains(&here_rules));

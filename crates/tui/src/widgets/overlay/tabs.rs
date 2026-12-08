@@ -15,6 +15,10 @@ use crate::widgets::footer::{self, FooterMap, Segment};
 
 const TAB_GAP: u16 = 2;
 const ARROW_COLUMNS: u16 = 3;
+const TAB_ACTIONS: [(Action, HelpTab); 2] = [
+    (Action::Help, HelpTab::Keys),
+    (Action::Rules, HelpTab::Rules),
+];
 
 /// Which tab of the help window is active.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,6 +31,22 @@ pub enum HelpTab {
 impl HelpTab {
     /// Every top tab in display order.
     pub const ALL: [HelpTab; 3] = [HelpTab::Keys, HelpTab::Rules, HelpTab::CommandLine];
+
+    /// Whether this tab owns a second row of sub-tabs (so Left/Right switch sub-tabs instead of
+    /// top tabs).
+    pub const fn has_sub_tabs(self) -> bool {
+        match self {
+            HelpTab::Keys | HelpTab::CommandLine => false,
+            HelpTab::Rules => true,
+        }
+    }
+
+    /// Top tab opened directly by `action`, if any.
+    pub fn from_action(action: Action) -> Option<Self> {
+        TAB_ACTIONS
+            .iter()
+            .find_map(|(mapped, tab)| (*mapped == action).then_some(*tab))
+    }
 
     /// Localization key for the tab label.
     pub const fn label_key(self) -> &'static str {

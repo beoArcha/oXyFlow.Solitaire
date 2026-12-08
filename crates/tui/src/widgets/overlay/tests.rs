@@ -228,24 +228,6 @@ fn help_topics_follow_the_help_groups_then_the_game_menu_and_the_mouse() {
 }
 
 #[test]
-fn help_switches_to_rules_on_tab_or_right_and_round_the_three_tabs_on_tab() {
-    let mut modal = Modal::help();
-    let tab_key = KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE);
-    assert_eq!(handle(&mut modal, &tab_key, None), None);
-    let rules = HowToPlay::new(Rules::Klondike);
-    assert_eq!(modal, Modal::HowToPlay(rules.reached_from_help()));
-
-    assert_eq!(handle(&mut modal, &tab_key, None), None);
-    assert_eq!(modal, Modal::CommandLine(CommandLine::new()));
-
-    assert_eq!(handle(&mut modal, &tab_key, None), None);
-    assert_eq!(modal, Modal::help());
-
-    assert_eq!(handle(&mut modal, &key(), Some(Action::Right)), None);
-    assert_eq!(modal, Modal::HowToPlay(rules.reached_from_help()));
-}
-
-#[test]
 fn clicking_close_at_non_default_scale_hits_scaled_button_across_every_overlay() {
     use crate::layout::InterfaceSize;
     use crate::settings::Settings;
@@ -275,8 +257,8 @@ fn clicking_close_at_non_default_scale_hits_scaled_button_across_every_overlay()
         let mut modals = vec![
             Modal::confirm("common.dialog.win_body", Effect::Quit),
             Modal::help(),
-            Modal::HowToPlay(HowToPlay::new(Rules::Klondike)),
-            Modal::CommandLine(CommandLine::new()),
+            Modal::Help(HelpWindow::for_rules(HowToPlay::new(Rules::Klondike))),
+            Modal::Help(HelpWindow::for_command_line()),
             Modal::Guide(GuideWindow::new(40)),
             Modal::Moves(MovesWindow::new(vec![entry.clone()])),
             Modal::Quick(QuickOptions::new(&settings, true)),
@@ -294,4 +276,95 @@ fn clicking_close_at_non_default_scale_hits_scaled_button_across_every_overlay()
     let help_narrow = Rect::new(0, 0, 84, 30);
     let xl_geo = geometry_for(help_narrow, &Modal::help(), &board, now, InterfaceSize::XL);
     assert!(xl_geo.frame.width <= help_narrow.width);
+}
+
+#[test]
+fn mouse_tab_switch_through_command_line_keeps_waste_key() {
+    use crate::settings::WasteKey;
+
+    let area = screen();
+    let board = BoardScreen::new();
+    let now = Instant::now();
+    for mode in [WasteKey::Off, WasteKey::SemiAutomatic] {
+        let mut modal = Modal::Help(HelpWindow::new().with_waste_key(mode));
+        let body = geometry(area, &modal, &board, now).body;
+        let placed = tabs::top_tabs(tabs::top_row(body));
+        let cli = placed.rect(HelpTab::CommandLine);
+        let keys = placed.rect(HelpTab::Keys);
+        let rules = placed.rect(HelpTab::Rules);
+
+        assert_eq!(
+            handle_mouse(&mut modal, area, &board, now, &click(cli.x, cli.y)),
+            None
+        );
+        assert_eq!(
+            handle_mouse(&mut modal, area, &board, now, &click(keys.x, keys.y)),
+            None
+        );
+        let Modal::Help(ref state) = modal else {
+            panic!("expected help modal");
+        };
+        assert_eq!(state.waste_key, mode);
+        assert_eq!(state.keys.waste_key, mode);
+        assert_eq!(state.rules.waste_key, mode);
+
+        assert_eq!(
+            handle_mouse(&mut modal, area, &board, now, &click(cli.x, cli.y)),
+            None
+        );
+        assert_eq!(
+            handle_mouse(&mut modal, area, &board, now, &click(rules.x, rules.y)),
+            None
+        );
+        let Modal::Help(ref state) = modal else {
+            panic!("expected help modal");
+        };
+        assert_eq!(state.waste_key, mode);
+        assert_eq!(state.rules.waste_key, mode);
+    }
+}
+
+#[test]
+fn every_help_tab_and_rules_row_kind_is_handled_exhaustively() {
+    use super::dock::dock_view;
+    use super::how_to_play::content::Kind;
+    use std::collections::HashSet;
+
+    let mut seen = HashSet::new();
+    let mut cursor = HelpTab::Keys;
+    for tab in HelpTab::ALL {
+        match tab {
+            HelpTab::Keys => assert!(!tab.has_sub_tabs()),
+            HelpTab::Rules => assert!(tab.has_sub_tabs()),
+            HelpTab::CommandLine => assert!(!tab.has_sub_tabs()),
+        }
+        assert_ne!(t(tab.label_key()), tab.label_key());
+        let placed = tabs::top_tabs(tabs::top_row(Rect::new(0, 0, 80, 24)));
+        assert_ne!(placed.rect(tab).width, 0);
+        let window = HelpWindow {
+            tab,
+            ..HelpWindow::new()
+        };
+        assert_ne!(t(window.title_key()), window.title_key());
+        assert_eq!(window.sub_tab_label_key().is_some(), tab.has_sub_tabs());
+        assert!(!dock_view::body(&window, 40).is_empty());
+        assert_eq!(cursor.next().previous(), cursor);
+        assert!(seen.insert(cursor.label_key()));
+        cursor = cursor.next();
+    }
+    assert_eq!(cursor, HelpTab::Keys);
+    assert_eq!(seen.len(), HelpTab::ALL.len());
+    assert_eq!(HelpTab::from_action(Action::Help), Some(HelpTab::Keys));
+    assert_eq!(HelpTab::from_action(Action::Rules), Some(HelpTab::Rules));
+
+    let rules_rows = dock_view::body(&HelpWindow::for_rules(HowToPlay::new(Rules::Klondike)), 30);
+    let mut kinds = [false; 3];
+    for row in rules_rows {
+        match row.kind {
+            Kind::Heading => kinds[0] = true,
+            Kind::Body => kinds[1] = true,
+            Kind::Key => kinds[2] = true,
+        }
+    }
+    assert_eq!(kinds, [true, true, true]);
 }

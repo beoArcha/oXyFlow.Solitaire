@@ -2,8 +2,7 @@ use ratatui::crossterm::event::{KeyEvent, KeyEventKind};
 
 use super::SettingsScreen;
 use super::dependencies::is_blocked;
-use super::options::{Field, Step};
-use super::sound_rows;
+use super::options::{Field, SoundField, SoundSlider, Step};
 use super::typed_value::{TypedOutcome, TypedValue};
 use super::values::changed_for_facts;
 use super::view::is_unavailable_field;
@@ -38,12 +37,14 @@ impl SettingsScreen {
             ctx.font,
             ctx.theme.has_custom(),
         );
-        if matches!(field, Field::Genre(_)) && settings == *ctx.settings {
+        if let Field::Sound(SoundField::Genre(..)) = field
+            && settings == *ctx.settings
+        {
             self.genre_refused = true;
             self.refused = true;
             return Effect::None;
         }
-        if field.is_interface() {
+        if settings.is_interface_change(ctx.settings) {
             Effect::Preview(settings)
         } else {
             Effect::Apply(settings)
@@ -52,12 +53,13 @@ impl SettingsScreen {
 
     pub(super) fn activate_field(&mut self, field: Option<Field>, ctx: &ViewCtx<'_>) -> Effect {
         match field {
+            None => Effect::None,
             Some(field) if is_blocked(field, ctx) => Effect::None,
             Some(Field::ClearHistory) => Effect::Open(Modal::confirm(
                 "settings.confirm.clear_history",
                 Effect::ClearHistory,
             )),
-            _ => self.change_field(field, Step::Next, ctx),
+            Some(field) => self.change_field(Some(field), Step::Next, ctx),
         }
     }
 
@@ -82,19 +84,18 @@ impl SettingsScreen {
         let Some(field) = self.focused_field() else {
             return Effect::None;
         };
-        if field.is_sound_row()
+        if let Field::Sound(SoundField::Slider(slider)) = field
             && !is_unavailable_field(field, ctx)
             && !is_blocked(field, ctx)
-            && let Some(current) = sound_rows::channel_settings(field, ctx.settings)
         {
+            let current = slider.channel_settings(ctx.settings);
             match sound_row::handle_key(key, action, current, true) {
                 KeyOutcome::StartTyping(text) => {
-                    self.typed = Some(TypedValue::new(field, text));
+                    self.typed = Some(TypedValue::new(slider, text));
                     return Effect::None;
                 }
                 KeyOutcome::Changed(next) => {
-                    return sound_rows::with_channel_settings(field, ctx.settings, next)
-                        .map_or(Effect::None, Effect::Apply);
+                    return Effect::Apply(slider.with_channel_settings(ctx.settings, next));
                 }
                 KeyOutcome::Consumed => return Effect::None,
                 KeyOutcome::Ignored => {}
@@ -173,21 +174,25 @@ impl SettingsScreen {
             return Effect::None;
         }
         self.focus[self.tab.index()] = index;
-        if !field.is_sound_row() || is_unavailable_field(field, ctx) {
+        let Field::Sound(SoundField::Slider(slider)) = field else {
+            return self.activate_field(Some(field), ctx);
+        };
+        if is_unavailable_field(field, ctx) {
             return self.activate_field(Some(field), ctx);
         }
-        let Some(current) = sound_rows::channel_settings(field, ctx.settings) else {
-            return Effect::None;
-        };
-        self.typed = Some(TypedValue::new(field, current.level.to_string()));
+        let current = slider.channel_settings(ctx.settings);
+        self.typed = Some(TypedValue::new(slider, current.level.to_string()));
         Effect::None
     }
 
-    pub(super) fn set_sound_level(&mut self, field: Field, value: u8, ctx: &ViewCtx<'_>) -> Effect {
+    pub(super) fn set_sound_level(
+        &mut self,
+        slider: SoundSlider,
+        value: u8,
+        ctx: &ViewCtx<'_>,
+    ) -> Effect {
         self.typed = None;
-        let Some(current) = sound_rows::channel_settings(field, ctx.settings) else {
-            return Effect::None;
-        };
+        let current = slider.channel_settings(ctx.settings);
         let next = ChannelSettings {
             enabled: true,
             level: value.min(100),
@@ -195,8 +200,7 @@ impl SettingsScreen {
         if next == current {
             return Effect::None;
         }
-        sound_rows::with_channel_settings(field, ctx.settings, next)
-            .map_or(Effect::None, Effect::Apply)
+        Effect::Apply(slider.with_channel_settings(ctx.settings, next))
     }
 
     fn edit_typed(&mut self, key: &KeyEvent, ctx: &ViewCtx<'_>) -> Effect {
@@ -210,8 +214,8 @@ impl SettingsScreen {
                 Effect::None
             }
             TypedOutcome::Apply(value) => {
-                let field = typed.field();
-                self.set_sound_level(field, value, ctx)
+                let slider = typed.slider();
+                self.set_sound_level(slider, value, ctx)
             }
         }
     }

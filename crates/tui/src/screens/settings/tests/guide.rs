@@ -5,11 +5,11 @@ use super::super::tabs::Tab;
 use super::{bare, focus_in_tab, line_of, open_settings};
 use crate::i18n::{Locale, set_locale};
 use crate::screens::Effect;
-use crate::settings::Settings;
+use crate::settings::{Aid, Settings};
 use crate::test_support::Harness;
 
 fn move_to_guide(h: &mut Harness) {
-    focus_in_tab(h, Tab::Gameplay, Field::GuidePanel);
+    focus_in_tab(h, Tab::Gameplay, Field::Aid(Aid::GuidePanel));
 }
 
 #[test]

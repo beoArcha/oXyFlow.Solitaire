@@ -5,6 +5,7 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
+use super::tabs::HelpTab;
 use super::{guide_window, help};
 use crate::app::Modal;
 use crate::caps::TerminalCaps;
@@ -88,7 +89,7 @@ fn bar(h: &mut Harness, track: Rect) -> Vec<String> {
 
 fn scroll_of(h: &Harness) -> u16 {
     match h.app.modal() {
-        Some(Modal::CommandLine(state)) => state.scroll,
+        Some(Modal::Help(state)) if state.tab == HelpTab::CommandLine => state.command_line.scroll,
         Some(Modal::Guide(state)) => state.scroll,
         other => panic!("not a scrolling window: {other:?}"),
     }

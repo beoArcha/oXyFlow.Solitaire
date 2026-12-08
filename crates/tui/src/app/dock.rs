@@ -5,7 +5,7 @@
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
-use super::{App, Screen};
+use super::{App, Modal, Screen};
 use crate::action::Action;
 use crate::mouse::{self, left_press};
 use crate::screens::Effect;
@@ -171,17 +171,25 @@ impl App {
         if !self.dock.focused {
             self.focus_dock(true);
         }
-        let rules = overlay::rules_context(&self.board, self.settings.game_options)
-            .with_waste_key(self.settings.effective_waste_key());
         let scope = self.input_scope();
         let outcome = match self.modal.as_mut() {
-            Some(modal) => {
-                let outcome =
-                    overlay::dock::handle_mouse(&mut self.dock, modal, rect, rules, event);
-                modal.set_scope(scope);
-                outcome
+            Some(Modal::Help(help)) => {
+                help.set_scope(scope);
+                overlay::dock::handle_mouse(help, rect, event)
             }
-            None => None,
+            Some(
+                Modal::Guide(_)
+                | Modal::Moves(_)
+                | Modal::Quick(_)
+                | Modal::Pause { .. }
+                | Modal::Confirm { .. }
+                | Modal::GraphicsCheck(_)
+                | Modal::Alert { .. }
+                | Modal::Search(_)
+                | Modal::Win { .. }
+                | Modal::NoMoves { .. },
+            )
+            | None => None,
         };
         self.sync_quick();
         self.finish_modal(outcome)
@@ -211,31 +219,43 @@ impl App {
     /// Handles a key while a modal takes the keys: a docked window gets the keys of its own
     /// handler, a centred modal those of the overlay.
     pub(super) fn on_modal_key(&mut self, key: &KeyEvent, action: Option<Action>) -> Effect {
-        let rules = overlay::rules_context(&self.board, self.settings.game_options)
-            .with_waste_key(self.settings.effective_waste_key());
         let docked = self.dock_split().map(|(rect, _)| rect);
         let area = self.screen_rect();
         let scope = self.input_scope();
         let outcome = match (self.modal.as_mut(), docked) {
-            (Some(modal), Some(rect)) => {
-                let outcome =
-                    overlay::dock::handle_key(&mut self.dock, modal, rect, rules, key, action);
-                modal.set_scope(scope);
-                outcome
+            (Some(Modal::Help(help)), Some(rect)) => {
+                help.set_scope(scope);
+                overlay::dock::handle_key(help, rect, key, action)
             }
             (Some(modal), None) => {
                 let outcome = overlay::handle_for_size(
                     modal,
                     key,
                     action,
-                    rules,
                     area,
                     self.settings.interface_size,
                 );
-                modal.set_scope(scope);
+                if let Modal::Help(help) = modal {
+                    help.set_scope(scope);
+                }
                 outcome
             }
-            (None, Some(_) | None) => None,
+            (
+                Some(
+                    Modal::Guide(_)
+                    | Modal::Moves(_)
+                    | Modal::Quick(_)
+                    | Modal::Pause { .. }
+                    | Modal::Confirm { .. }
+                    | Modal::GraphicsCheck(_)
+                    | Modal::Alert { .. }
+                    | Modal::Search(_)
+                    | Modal::Win { .. }
+                    | Modal::NoMoves { .. },
+                ),
+                Some(_),
+            )
+            | (None, Some(_) | None) => None,
         };
         self.sync_quick();
         self.finish_modal(outcome)
