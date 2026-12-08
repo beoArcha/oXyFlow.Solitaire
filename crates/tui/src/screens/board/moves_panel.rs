@@ -1,8 +1,15 @@
-//! The possible moves panel of the board: the list of entries read from the same guidance as the
-//! `Do:` row (so both always agree), its place in the Tab order, and the window that replaces it
-//! on a Compact screen. The legal moves come from the engine; nothing is decided here.
+//! The possible moves panel of the board: the list of entries read from [`BOARD_ENTRIES`], its
+//! place in the Tab order, and the window that replaces it on a Compact screen. The legal moves
+//! come from the engine; nothing is decided here.
 
-use oxysol_core::{PileRef, PileSnapshot, Session, StockKind};
+mod entries;
+
+pub(crate) use entries::{
+    BOARD_ENTRIES, BoardEntry, LabelRule, Requirement, Surface, board_entry, is_foundation,
+    stock_label_key,
+};
+
+use oxysol_core::{PileRef, Session};
 
 use super::BoardScreen;
 use super::choices::quick;
@@ -20,6 +27,7 @@ use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, WasteKey};
 use crate::widgets::moves::MoveEntry;
 use crate::widgets::overlay::MovesWindow;
+use entries::ReasonRule;
 
 /// The request to show the moves panel when it is hidden and to hide it when it is shown, saved
 /// with the settings for all games.
@@ -30,40 +38,6 @@ pub(super) fn toggle_moves(ctx: &ViewCtx<'_>) -> Effect {
     )
 }
 
-const BOARD_ACTIONS: [Action; 12] = [
-    Action::Stock,
-    Action::Select,
-    Action::QuickMove,
-    Action::WasteQuickMove,
-    Action::Back,
-    Action::Hint,
-    Action::Winnable,
-    Action::Undo,
-    Action::Redo,
-    Action::Finish,
-    Action::Restart,
-    Action::NewGame,
-];
-
-fn needs_missing_pile(action: Action, piles: &[PileSnapshot]) -> bool {
-    let needed = match action {
-        Action::Stock => PileRef::Stock,
-        Action::WasteQuickMove => PileRef::Waste,
-        _ => return false,
-    };
-    !piles.iter().any(|snapshot| snapshot.pile == needed)
-}
-
-fn stock_label(session: &Session) -> &'static str {
-    match session.variant().spec().stock {
-        StockKind::DealRows => "board.moves.label.deal",
-        StockKind::DrawToWaste | StockKind::None if pile_len(session, PileRef::Stock) == 0 => {
-            "board.moves.label.recycle"
-        }
-        StockKind::DrawToWaste | StockKind::None => "board.moves.label.draw",
-    }
-}
-
 impl BoardScreen {
     /// Whether the side panel is drawn: the setting is on and the screen has room for it.
     pub(super) fn moves_shown(&self) -> bool {
@@ -72,59 +46,59 @@ impl BoardScreen {
     }
 
     /// Every board action as an entry, active when the guidance lists it as usable; an action for a
-    /// stock or a waste the game does not have is left out. Empty without a game and while the board
-    /// is covered.
+    /// stock or a waste move the game does not allow is left out. Empty without a game and while
+    /// the board is covered.
     pub fn move_entries(&self) -> Vec<MoveEntry> {
         let (Some(session), Some(guidance)) = (self.session.as_ref(), self.guidance()) else {
             return Vec::new();
         };
         let piles = self.piles();
-        BOARD_ACTIONS
-            .into_iter()
-            .filter(|action| {
-                !needs_missing_pile(*action, &piles)
-                    && (*action != Action::WasteQuickMove || self.waste_key != WasteKey::Off)
+        let variant = session.variant();
+        BOARD_ENTRIES
+            .iter()
+            .filter(|entry| {
+                entry.in_panel
+                    && entry
+                        .requires
+                        .satisfied_in_panel(variant, &piles, self.waste_key)
             })
-            .map(|action| {
-                let active = guidance.usable.contains(&action);
-                let label = self.entry_label(session, action);
-                MoveEntry {
-                    action,
+            .filter_map(|entry| {
+                let label = self.panel_label(session, entry.label)?;
+                let active = guidance.usable.contains(&entry.action);
+                Some(MoveEntry {
+                    action: entry.action,
                     label: t(label).into_owned(),
-                    key: primary_key(action).unwrap_or_default(),
+                    key: primary_key(entry.action).unwrap_or_default(),
                     active,
-                    reason: (!active)
-                        .then(|| t(reason_key(self.reason_of(session, action))).into_owned()),
-                }
+                    reason: (!active).then(|| {
+                        t(reason_key(self.reason_for(session, entry.reason))).into_owned()
+                    }),
+                })
             })
             .collect()
     }
 
-    fn entry_label(&self, session: &Session, action: Action) -> &'static str {
-        match action {
-            Action::Stock => stock_label(session),
-            Action::Select if self.pick.is_some() => "board.moves.label.drop",
-            Action::Select if self.cursor.pile == PileRef::Stock => stock_label(session),
-            Action::Select => "board.moves.label.pick_up",
-            Action::QuickMove if self.quick_move && self.quick_to_foundation() => {
-                "board.moves.label.foundation"
+    fn panel_label(&self, session: &Session, rule: LabelRule) -> Option<&'static str> {
+        let stock = session.variant().spec().stock;
+        match rule {
+            LabelRule::Stock => Some(stock_label_key(stock, Surface::Panel)),
+            LabelRule::Select if self.pick.is_some() => Some("board.moves.label.drop"),
+            LabelRule::Select if self.cursor.pile == PileRef::Stock => {
+                Some(stock_label_key(stock, Surface::Panel))
             }
-            Action::QuickMove => "board.moves.label.quick",
-            Action::WasteQuickMove => match self.waste_key.display() {
-                Some(display) if self.quick_move && self.waste_quick_to_foundation(session) => {
+            LabelRule::Select => Some("board.moves.label.pick_up"),
+            LabelRule::QuickMove if self.quick_move && self.quick_to_foundation() => {
+                Some("board.moves.label.foundation")
+            }
+            LabelRule::QuickMove => Some("board.moves.label.quick"),
+            LabelRule::WasteQuickMove => self.waste_key.display().map(|display| {
+                if self.quick_move && self.waste_quick_to_foundation(session) {
                     display.moves_foundation_key
+                } else {
+                    display.moves_key
                 }
-                Some(display) => display.moves_key,
-                None => "board.moves.label.waste_quick",
-            },
-            Action::Back => "board.moves.label.put_back",
-            Action::Hint => "board.moves.label.hint",
-            Action::Winnable => "board.moves.label.winnable",
-            Action::Undo => "board.moves.label.undo",
-            Action::Redo => "board.moves.label.redo",
-            Action::Finish => "board.moves.label.finish",
-            Action::Restart => "board.moves.label.restart",
-            _ => "board.moves.label.new_game",
+            }),
+            LabelRule::Fixed { panel, .. } => panel,
         }
     }
 
@@ -136,48 +110,79 @@ impl BoardScreen {
                 .ok()
                 .and_then(|(_, found)| quick(&found)),
         };
-        best.is_some_and(|choice| matches!(choice.target, Some(PileRef::Foundation(_))))
+        is_foundation(best.and_then(|choice| choice.target))
     }
 
     fn waste_quick_to_foundation(&self, session: &Session) -> bool {
-        self.waste_move(&session.game().legal_moves())
-            .is_some_and(|choice| matches!(choice.target, Some(PileRef::Foundation(_))))
+        let target = self
+            .waste_move(&session.game().legal_moves())
+            .and_then(|choice| choice.target);
+        is_foundation(target)
     }
 
-    fn reason_of(&self, session: &Session, action: Action) -> Reason {
+    fn reason_for(&self, session: &Session, rule: ReasonRule) -> Reason {
         if session.game().is_won() {
             return Reason::Won;
         }
         let carrying = self.pick.is_some();
-        match action {
-            Action::Stock if carrying => Reason::Carrying,
-            Action::Stock => stock_reason(session),
-            Action::Select => Reason::NothingHere,
-            Action::QuickMove if !self.quick_move => Reason::QuickOff,
-            Action::QuickMove => Reason::NoQuick,
-            Action::WasteQuickMove if !self.quick_move => Reason::QuickOff,
-            Action::WasteQuickMove if carrying => Reason::Carrying,
-            Action::WasteQuickMove if pile_len(session, PileRef::Waste) == 0 => {
-                if self.waste_key == WasteKey::SemiAutomatic {
-                    Reason::NoWasteCard
+        match rule {
+            ReasonRule::Stock => {
+                if carrying {
+                    Reason::Carrying
                 } else {
-                    Reason::Blocked
+                    stock_reason(session)
                 }
             }
-            Action::WasteQuickMove if self.waste_key == WasteKey::SemiAutomatic => {
-                Reason::TargetRejects
+            ReasonRule::Select => {
+                if !carrying && self.cursor.pile == PileRef::Stock {
+                    stock_reason(session)
+                } else {
+                    Reason::NothingHere
+                }
             }
-            Action::WasteQuickMove => Reason::NoQuick,
-            Action::Back => Reason::NotCarrying,
-            Action::Hint if carrying => Reason::Carrying,
-            Action::Hint => Reason::NoHint,
-            Action::Winnable => Reason::NoCheck,
-            Action::Undo | Action::Redo if !self.undo_allowed => Reason::UndoOff,
-            Action::Undo | Action::Redo if carrying => Reason::Carrying,
-            Action::Undo => Reason::NoUndo,
-            Action::Redo => Reason::NoRedo,
-            Action::Finish => Reason::NoFinish,
-            _ => Reason::Blocked,
+            ReasonRule::QuickMove => {
+                if self.quick_move {
+                    Reason::NoQuick
+                } else {
+                    Reason::QuickOff
+                }
+            }
+            ReasonRule::WasteQuickMove => self.waste_reason(session, carrying),
+            ReasonRule::CarryingThen(fallback) => {
+                if carrying {
+                    Reason::Carrying
+                } else {
+                    fallback
+                }
+            }
+            ReasonRule::Undo(fallback) => {
+                if !self.undo_allowed {
+                    Reason::UndoOff
+                } else if carrying {
+                    Reason::Carrying
+                } else {
+                    fallback
+                }
+            }
+            ReasonRule::Fixed(reason) => reason,
+            ReasonRule::AlwaysActive => Reason::Blocked,
+        }
+    }
+
+    fn waste_reason(&self, session: &Session, carrying: bool) -> Reason {
+        if !self.quick_move {
+            return Reason::QuickOff;
+        }
+        if carrying {
+            return Reason::Carrying;
+        }
+        let empty = pile_len(session, PileRef::Waste) == 0;
+        match self.waste_key {
+            WasteKey::Off => Reason::Blocked,
+            WasteKey::SemiAutomatic if empty => Reason::NoWasteCard,
+            WasteKey::SemiAutomatic => Reason::TargetRejects,
+            WasteKey::Automatic if empty => Reason::Blocked,
+            WasteKey::Automatic => Reason::NoQuick,
         }
     }
 
@@ -249,7 +254,48 @@ impl BoardScreen {
                 self.leave_panel();
                 Some(Effect::None)
             }
-            _ => None,
+            Action::FocusNext
+            | Action::FocusPrevious
+            | Action::PageUp
+            | Action::PageDown
+            | Action::Home
+            | Action::End
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable => None,
         }
     }
 

@@ -80,7 +80,9 @@ fn placeholder(pile: PileRef, recycle: bool, completion: Completion) -> Placehol
         },
         PileRef::Stock if recycle => Placeholder::Recycle,
         PileRef::Stock => Placeholder::Spent,
-        _ => Placeholder::None,
+        PileRef::Waste | PileRef::Tableau(_) | PileRef::Cell(_) | PileRef::Pyramid { .. } => {
+            Placeholder::None
+        }
     }
 }
 
@@ -101,7 +103,7 @@ fn cover(geometry: &PileGeometry, index: usize) -> Cover {
         Some(next) if next.x == rect.x && next.y > rect.y && next.y < rect.bottom() => {
             Cover::Below(next.y - rect.y)
         }
-        _ => Cover::Free,
+        Some(_) | None => Cover::Free,
     }
 }
 

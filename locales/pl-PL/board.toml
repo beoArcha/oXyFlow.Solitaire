@@ -246,9 +246,8 @@ window_footer = "{up}/{down}: wybór, {select}: wykonaj"
 window_close = "{key}/{back}: zamknij"
 
 [moves.label]
-draw = "Dobierz kartę"
+turn_stock = "Dobierz z talii"
 deal = "Rozdaj rząd"
-recycle = "Przełóż odrzucone"
 pick_up = "Weź"
 drop = "Połóż"
 foundation = "Na stos końcowy"
