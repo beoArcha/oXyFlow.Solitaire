@@ -26,14 +26,14 @@ This section is the hand-over for the orchestrator that finishes phase 7. It hol
 already in a card; the cards and `docs/tech/decisions.md` stay the contract.
 
 **State.** Done since 2026-12-07: P7-10, O-121, O-158, P7-59, P7-60, P7-61, P7-62 and P7-64 (#429), then P7-11 (#433),
-P7-65 (#434) and P7-69 (#435). Every exit criterion is done. Running: P7-63, P7-66, P7-67 and P7-68. Not exit criteria,
-still planned in this phase: O-159, P7-70 and P7-71.
+P7-65 (#434), P7-69 (#435), P7-63 (#436), P7-66 (#437), P7-68 (#438) and P7-67 (#439). Every exit criterion is done.
+Nothing runs. Not exit criteria, still planned in this phase: O-159, P7-70 and P7-71.
 
 **Order.**
 
-1. Lane A: O-159 after P7-68, because O-159 adds a main-menu entry (one row of the table P7-68 makes).
-2. Lane B (T-73): P7-63, P7-66, P7-67 and P7-68 run; P7-70 after P7-63 and P7-68 (shared `app/*`); P7-71 last, after
-   all of them.
+1. Lane A: O-159; its main-menu entry is one row of `main_menu/items.rs` (P7-68).
+2. Lane B (T-73): P7-70 (P7-63 and P7-68, which share `app/*` with it, are done); P7-71 last.
+   O-159 and P7-70 can run beside each other; both touch `app/menu_cues.rs`, so each keeps to its own part.
 3. The phase gate: the exit criteria above, then the 0.7 test release.
 
 **Agreements per card.**
@@ -58,6 +58,15 @@ still planned in this phase: O-159, P7-70 and P7-71.
   and into T-29.
 - **P7-64:** `q` asks and quits from every screen; while a text field has the focus it types the letter (owner,
   2026-12-07).
+- **P7-71, sites left by the earlier cards** (from their reviews, each in its PR): `_` on `Action` in
+  `Dir::from_action` (`screens/board/cursor.rs`, P7-66); two `_` arms on `Screen`/`Modal` in `app/menu_cues.rs` (P7-63,
+  P7-68); whether the menu-cue dialog identity moves onto `Modal` (P7-63). Outside the TUI, for a later core card: a
+  private `is_pyramid` duplicate in `crates/core/src/games/pyramid/moves.rs` (P7-66).
+- **P7-67 (done, #439):** with Quick move off, the Possible moves panel now hides the waste row instead of listing it
+  inactive, like the `Do:` row, the guide and Help (O-117: "its hints disappear"). `Drawn` holds the layout and its
+  inputs, made in `draw`; the optional grouping of the carried state was not done.
+- **P7-68 (done, #438):** its card's Files line names `app/menu_cues/**`, but the file is `app/menu_cues.rs`, and
+  `app/snapshot.rs` was needed for passing data. Open, not blocking: whether `GameSelect::purpose()` stays `pub`.
 - **P7-71:** replaces the source-scanning test `tui_production_code_has_no_wildcard_arms_on_variant_or_game_family`
   (`screens/variant_ui.rs`, P7-60) with a `syn`-based rule in `cargo xtask lint`, which reads the matched expression and
   so has no false positives.

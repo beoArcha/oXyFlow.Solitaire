@@ -93,10 +93,9 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
 7. Phase 7 (0.7, now). **Done:** the card style, the games and the dev screenshots (P7-04 to P7-09, P7-57), the solver and
    check cards of lanes A and B up to O-153, the achievement storage and events O-121 and O-158, the FreeCell family step
    P7-10 and P7-11, the game families P7-59 and P7-60 (T-72), and the SOLID findings P7-61, P7-62, P7-64, P7-65 and
-   P7-69 (T-73). Every exit criterion of the phase is done; the phase gate can run.
-   **Running:** P7-63 dialogs, P7-66 piles, P7-67 board state and P7-68 main menu (status 2026-12-08).
-   **Waiting, in this order:** O-159 achievements screen (after P7-68, which it adds a menu entry to); P7-70 app (after
-   P7-63 and P7-68, which share `app/*` with it); P7-71 last, after all of them.
+   P7-69, then P7-63, P7-66, P7-67 and P7-68 (T-73). Every exit criterion of the phase is done; the phase gate can run.
+   **Running:** none (status 2026-12-08). **Waiting, in this order:** O-159 achievements screen (its menu entry is one
+   row of the P7-68 table) and P7-70 app, beside each other; P7-71 last.
    **Milestone: 0.7, a test release of the full game.**
 8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68, T-69, T-70), with lane C for the solver and hint
    cards, since T-70 P8-58 → P8-59 → P8-60 → P6-15 → P8-61 → P6-17 → P7-13 → O-137 → P6-11 → P6-10 towards one shared solver
@@ -440,12 +439,12 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-153 | Light theme with color vision: a focus frame that is visible on dialogs | Small | — | DONE |
 | P7-61 | Settings: one row family per sub-enum, no silent label | Medium | — | DONE |
 | P7-62 | Help: one window with its tabs, no lost state | Medium | — | DONE |
-| P7-63 | Dialogs: the win window and the text dialogs as their own types | Medium | P7-62 | TODO |
+| P7-63 | Dialogs: the win window and the text dialogs as their own types | Medium | P7-62 | DONE |
 | P7-64 | Keys: each binding has a scope, Quit and the help tell the truth | Medium | — | DONE |
 | P7-65 | Board: one table of the possible moves, one name per action | Medium | — | DONE |
-| P7-66 | Piles: the kind of a pile is a property of `PileRef` | Medium | P7-59 | TODO |
-| P7-67 | Board state: the effective waste key and the layout instead of copied settings | Medium | P7-65 | TODO |
-| P7-68 | Main menu: one game picker stage, focus as types, entries as one table | Medium | — | TODO |
+| P7-66 | Piles: the kind of a pile is a property of `PileRef` | Medium | P7-59 | DONE |
+| P7-67 | Board state: the effective waste key and the layout instead of copied settings | Medium | P7-65 | DONE |
+| P7-68 | Main menu: one game picker stage, focus as types, entries as one table | Medium | — | DONE |
 | P7-69 | Theme: every token in one table of its contrast pairs | Medium | — | DONE |
 | P7-70 | App: one owner per screen, effects that say what they are | Medium | — | TODO |
 | P7-71 | TUI: the remaining matches on project types are exhaustive | Small | P7-61, P7-62, P7-63, P7-64, P7-65, P7-66, P7-67, P7-68, P7-69, P7-70 | TODO |
