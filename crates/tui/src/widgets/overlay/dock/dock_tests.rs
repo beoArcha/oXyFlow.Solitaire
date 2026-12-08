@@ -259,3 +259,27 @@ fn dock_split_and_button_hit_follow_non_default_interface_size() {
         (docked_button.x, docked_button.y)
     ));
 }
+
+#[test]
+fn docked_tab_switch_through_command_line_keeps_waste_key_game_and_from_help() {
+    use crate::settings::WasteKey;
+
+    let rect = dock_at(DockSide::Right, SCREEN_130);
+    let mut help = HelpWindow::for_rules(HowToPlay::new(Rules::Klondike))
+        .with_waste_key(WasteKey::SemiAutomatic);
+    let mut state = DockState::default();
+    press(&mut state, &mut help, rect, KeyCode::Right);
+    assert_eq!(help.rules.rules, Rules::Spider);
+    assert!(!help.rules.from_help);
+
+    press(&mut state, &mut help, rect, KeyCode::Tab);
+    assert_eq!(help.tab, HelpTab::CommandLine);
+    assert_eq!(help.waste_key, WasteKey::SemiAutomatic);
+
+    press(&mut state, &mut help, rect, KeyCode::BackTab);
+    assert_eq!(help.tab, HelpTab::Rules);
+    assert_eq!(help.rules.rules, Rules::Spider);
+    assert!(!help.rules.from_help);
+    assert_eq!(help.waste_key, WasteKey::SemiAutomatic);
+    assert_eq!(help.rules.waste_key, WasteKey::SemiAutomatic);
+}

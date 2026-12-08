@@ -195,3 +195,71 @@ fn rules_active_tab_keeps_accent_color_and_underline_like_keys_and_command_line(
     let cli_style = h.terminal.backend().buffer()[(cli_col, cli_row)].style();
     assert_eq!(rules_style, cli_style);
 }
+
+#[test]
+fn rules_to_command_line_and_back_keeps_chosen_game_scroll_and_how_to_play_title() {
+    let mut h = harness(TRUE_COLOR);
+    h.type_char('i');
+    h.press(KeyCode::Right);
+    h.press(KeyCode::Down);
+    assert_eq!(shown(&h), Some(Rules::Spider));
+    assert_eq!(shown_rules(&h).map(|s| s.scroll), Some(1));
+    let rules_title = i18n::t("help.rules.title").into_owned();
+    assert!(titled(&mut h, &rules_title));
+
+    h.press(KeyCode::Tab);
+    assert_eq!(current_tab(&h), Some(HelpTab::CommandLine));
+    let help_title = i18n::t("common.dialog.help_title").into_owned();
+    assert!(titled(&mut h, &help_title));
+
+    h.press(KeyCode::BackTab);
+    assert_eq!(shown(&h), Some(Rules::Spider));
+    assert_eq!(shown_rules(&h).map(|s| s.from_help), Some(false));
+    assert_eq!(shown_rules(&h).map(|s| s.scroll), Some(1));
+    assert!(titled(&mut h, &rules_title));
+
+    click_text(&mut h, "Keys");
+    assert_eq!(current_tab(&h), Some(HelpTab::Keys));
+    click_text(&mut h, "Rules");
+    assert_eq!(shown(&h), Some(Rules::Spider));
+    assert_eq!(shown_rules(&h).map(|s| s.from_help), Some(false));
+    assert_eq!(shown_rules(&h).map(|s| s.scroll), Some(1));
+    assert!(titled(&mut h, &rules_title));
+}
+
+#[test]
+fn switching_tabs_keeps_scroll_of_every_tab() {
+    let mut h = harness(TRUE_COLOR);
+    h.type_char('?');
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Tab);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Tab);
+    h.press(KeyCode::Down);
+
+    h.press(KeyCode::Tab);
+    let Modal::Help(state) = h.app.modal().expect("help open") else {
+        panic!("expected help modal");
+    };
+    assert_eq!(state.tab, HelpTab::Keys);
+    assert_eq!(state.keys.scroll, 2);
+    assert_eq!(state.rules.scroll, 3);
+    assert_eq!(state.command_line.scroll, 1);
+
+    h.press(KeyCode::Tab);
+    let Modal::Help(state) = h.app.modal().expect("help open") else {
+        panic!("expected help modal");
+    };
+    assert_eq!(state.tab, HelpTab::Rules);
+    assert_eq!(state.rules.scroll, 3);
+
+    h.press(KeyCode::Tab);
+    let Modal::Help(state) = h.app.modal().expect("help open") else {
+        panic!("expected help modal");
+    };
+    assert_eq!(state.tab, HelpTab::CommandLine);
+    assert_eq!(state.command_line.scroll, 1);
+}
