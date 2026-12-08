@@ -25,7 +25,7 @@ Order of work: the section "The test release first" below (decision T-69).
 This section is the hand-over for the orchestrator that finishes phase 7. It holds everything agreed so far that is not
 already in a card; the cards and `docs/tech/decisions.md` stay the contract.
 
-**State.** Done since 2026-12-07: P7-10, O-121, O-158, P7-59, P7-60, P7-61, P7-62 and P7-64 (#429 merges last). Nothing
+**State.** Done since 2026-12-07: P7-10, O-121, O-158, P7-59, P7-60, P7-61, P7-62 and P7-64 (#429). Nothing
 runs. Two exit criteria are open: **P7-11** and **P7-65**. Not exit criteria, but planned in this phase: O-159, P7-63,
 P7-66, P7-67, P7-68, P7-69, P7-70 and P7-71.
 
