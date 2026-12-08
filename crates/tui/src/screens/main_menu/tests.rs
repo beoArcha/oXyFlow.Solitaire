@@ -1,11 +1,12 @@
 use super::seed::parse_seed;
+use super::{MainMenu, items};
 use crate::app::{Modal, Screen};
 use crate::i18n::Locale;
-use crate::settings::Settings;
+use crate::settings::{GameGroup, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TEST_VERSION, TRUE_COLOR};
 use crate::widgets::overlay::TextDialog;
-use oxysol_core::{Session, Variant};
+use oxysol_core::{GameFamily, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 fn with_save() -> MemoryStorage {
@@ -296,6 +297,52 @@ fn the_seed_parser_accepts_digits_and_names_each_refusal() {
     assert_eq!(
         parse_seed("18446744073709551616"),
         Err(SeedError::OutOfRange)
+    );
+}
+
+#[test]
+fn the_entries_are_one_ordered_table_of_real_labels() {
+    let labels: Vec<&str> = items::entries(false)
+        .iter()
+        .map(|entry| entry.label_key)
+        .collect();
+    assert_eq!(
+        labels,
+        [
+            "common.menu.new_game",
+            "menu.new_game_from_seed",
+            "stats.label",
+            "common.menu.settings",
+            "menu.how_to_play.label",
+            "menu.help",
+            "common.menu.quit",
+        ]
+    );
+    let with_save = items::entries(true);
+    assert_eq!(with_save.len(), labels.len() + 1);
+    assert_eq!(with_save[0].label_key, "menu.resume");
+    assert!(with_save[0].resumes);
+    for entry in &with_save {
+        assert_ne!(
+            crate::i18n::t(entry.label_key).as_ref(),
+            entry.label_key,
+            "{} has no label",
+            entry.label_key
+        );
+    }
+}
+
+#[test]
+fn the_folded_families_place_the_focus_before_the_first_draw() {
+    let menu = MainMenu::start(Some(5), TEST_VERSION);
+    let folded: Vec<GameGroup> = GameFamily::ALL
+        .into_iter()
+        .map(GameGroup::from_family)
+        .collect();
+    assert_eq!(
+        menu.focus_place(&[], &folded),
+        (super::stages::VIEW_GAMES, 0),
+        "every group is folded, so the first family heading has the focus"
     );
 }
 
