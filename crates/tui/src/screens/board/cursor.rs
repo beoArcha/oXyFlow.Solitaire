@@ -38,12 +38,12 @@ pub(super) struct Cursor {
 
 /// Whether the cursor may rest on the pile: every pile except an empty Pyramid position.
 pub(super) fn focusable(snapshot: &PileSnapshot) -> bool {
-    !snapshot.cards.is_empty() || !matches!(snapshot.pile, PileRef::Pyramid { .. })
+    !snapshot.cards.is_empty() || !snapshot.pile.is_pyramid()
 }
 
 /// How deep the focus may reach into the pile: the face-up cards of a column, else one.
 pub(super) fn max_depth(snapshot: &PileSnapshot) -> usize {
-    if !matches!(snapshot.pile, PileRef::Tableau(_)) {
+    if !snapshot.pile.has_depth() {
         return 1;
     }
     let face_up = snapshot

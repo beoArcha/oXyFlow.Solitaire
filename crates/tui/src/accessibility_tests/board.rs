@@ -110,7 +110,7 @@ fn focus_selection_targets_face_down_cards_and_suits_read_without_color() {
 }
 
 fn pile_is_focusable(snapshot: &oxysol_core::PileSnapshot) -> bool {
-    !(snapshot.cards.is_empty() && matches!(snapshot.pile, PileRef::Pyramid { .. }))
+    !(snapshot.cards.is_empty() && snapshot.pile.is_pyramid())
 }
 
 fn pile_names(variant: Variant) -> Vec<String> {

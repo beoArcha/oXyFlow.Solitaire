@@ -30,6 +30,13 @@ fn with_cards(
     piles
 }
 
+fn empty(pile: PileRef) -> PileSnapshot {
+    PileSnapshot {
+        pile,
+        cards: Vec::new(),
+    }
+}
+
 fn all_rects(geometry: &BoardGeometry) -> Vec<(usize, usize, Rect)> {
     let mut rects = Vec::new();
     for (pile, placed) in geometry.piles.iter().enumerate() {
@@ -325,6 +332,48 @@ fn klondike_draw_one_waste_is_a_single_card() {
 
 fn slot_of(geometry: &BoardGeometry, pile: PileRef) -> Rect {
     geometry.pile(pile).map(|p| p.slot).unwrap_or_default()
+}
+
+fn assert_distinct_slots(geometry: &BoardGeometry, piles: &[PileRef]) {
+    let slots: Vec<(PileRef, Rect)> = piles
+        .iter()
+        .map(|&pile| (pile, slot_of(geometry, pile)))
+        .collect();
+    for (index, (pile, slot)) in slots.iter().enumerate() {
+        assert!(slot.width > 0 && slot.height > 0, "{pile:?}");
+        for (other, other_slot) in slots.iter().skip(index + 1) {
+            assert_ne!(slot, other_slot, "{pile:?} and {other:?} share a slot");
+        }
+    }
+}
+
+#[test]
+fn a_pyramid_layout_keeps_the_removed_cards_apart_from_a_pile_of_another_game() {
+    let variant = Variant::Pyramid(oxysol_core::PyramidRules::Relaxed);
+    let mut piles = deal(variant, 5).piles();
+    piles.push(empty(PileRef::Tableau(0)));
+    let geometry = compute(variant, &piles, LARGE);
+    assert_distinct_slots(
+        &geometry,
+        &[
+            PileRef::Stock,
+            PileRef::Waste,
+            PileRef::Foundation(0),
+            PileRef::Tableau(0),
+        ],
+    );
+}
+
+#[test]
+fn a_tripeaks_layout_keeps_the_waste_apart_from_a_pile_of_another_game() {
+    let variant = Variant::TriPeaks;
+    let mut piles = deal(variant, 5).piles();
+    piles.push(empty(PileRef::Foundation(0)));
+    let geometry = compute(variant, &piles, LARGE);
+    assert_distinct_slots(
+        &geometry,
+        &[PileRef::Stock, PileRef::Waste, PileRef::Foundation(0)],
+    );
 }
 
 fn free_cell_gaps(geometry: &BoardGeometry) -> (Vec<u16>, u16) {

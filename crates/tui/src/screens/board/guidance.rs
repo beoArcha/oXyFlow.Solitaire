@@ -9,9 +9,7 @@ use super::choices::{Choice, quick};
 use super::cursor::max_depth;
 use super::guidance_parts::{ALWAYS, plain, run_part, stuck, tail, won};
 pub(super) use super::guidance_parts::{Guidance, Part, part};
-use super::moves_panel::{
-    LabelRule, Requirement, Surface, board_entry, is_foundation, stock_label_key,
-};
+use super::moves_panel::{LabelRule, Requirement, Surface, board_entry, stock_label_key};
 use super::priority;
 use super::{BoardScreen, Pick, now};
 use crate::action::Action;
@@ -36,7 +34,7 @@ fn table_part(action: Action) -> Option<Part> {
 }
 
 fn quick_part(best: Choice) -> Part {
-    let key = if is_foundation(best.target) {
+    let key = if best.target.is_some_and(PileRef::is_foundation) {
         "board.action.quick_foundation"
     } else {
         "board.action.quick"
@@ -46,7 +44,7 @@ fn quick_part(best: Choice) -> Part {
 
 fn waste_quick_part(best: Choice, mode: WasteKey) -> Option<Part> {
     let display = mode.display()?;
-    let key = if is_foundation(best.target) {
+    let key = if best.target.is_some_and(PileRef::is_foundation) {
         display.do_foundation_key
     } else {
         display.do_key
