@@ -5,7 +5,7 @@ use oxysol_core::{DrawCount, PyramidRules, SuitCount, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};
 use ratatui::style::Modifier;
 
-use super::{HowToPlay, Rules};
+use super::{HelpTab, HelpWindow, HowToPlay, Rules};
 use crate::app::Modal;
 use crate::caps::TerminalCaps;
 use crate::glyphs::is_wgl4;
@@ -35,14 +35,21 @@ fn playing(variant: Variant) -> Harness {
 
 fn shown(h: &Harness) -> Option<Rules> {
     match h.app.modal() {
-        Some(Modal::HowToPlay(state)) => Some(state.rules),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules => Some(state.rules.rules),
         _ => None,
     }
 }
 
 fn shown_rules(h: &Harness) -> Option<HowToPlay> {
     match h.app.modal() {
-        Some(Modal::HowToPlay(state)) => Some(*state),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules => Some(state.rules),
+        _ => None,
+    }
+}
+
+fn current_tab(h: &Harness) -> Option<HelpTab> {
+    match h.app.modal() {
+        Some(Modal::Help(state)) => Some(state.tab),
         _ => None,
     }
 }
@@ -61,8 +68,8 @@ fn titled(h: &mut Harness, title: &str) -> bool {
 #[test]
 fn the_rules_opened_as_how_to_play_are_titled_how_to_play() {
     let mut h = harness(TRUE_COLOR);
-    h.app.apply(Effect::Open(Modal::HowToPlay(HowToPlay::new(
-        Rules::Klondike,
+    h.app.apply(Effect::Open(Modal::Help(HelpWindow::for_rules(
+        HowToPlay::new(Rules::Klondike),
     ))));
     let title = i18n::t("help.rules.title").into_owned();
     assert!(titled(&mut h, &title), "{title}");
@@ -120,9 +127,9 @@ fn switching_between_keys_and_rules_by_key_and_mouse() {
     assert!(h.text().contains("[Klondike]"));
 
     h.press(KeyCode::Tab);
-    assert!(matches!(h.app.modal(), Some(Modal::CommandLine(_))));
+    assert_eq!(current_tab(&h), Some(HelpTab::CommandLine));
     h.press(KeyCode::Tab);
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(current_tab(&h), Some(HelpTab::Keys));
     assert!(h.text().contains("[Keys]"));
 
     click_text(&mut h, "Rules");
@@ -130,7 +137,7 @@ fn switching_between_keys_and_rules_by_key_and_mouse() {
     assert!(h.text().contains("[Rules]"));
 
     click_text(&mut h, "Keys");
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(current_tab(&h), Some(HelpTab::Keys));
     assert!(h.text().contains("[Keys]"));
 
     h.press(KeyCode::Right);
@@ -152,7 +159,7 @@ fn rules_opens_on_current_game_from_board() {
     for (variant, rules) in cases {
         let mut h = playing(variant);
         h.type_char('?');
-        assert_eq!(h.app.modal(), Some(&Modal::help()));
+        assert_eq!(current_tab(&h), Some(HelpTab::Keys), "{variant:?}");
         h.press(KeyCode::Tab);
         assert_eq!(shown(&h), Some(rules), "{variant:?}");
         let name = i18n::t(rules.name_key());
@@ -203,7 +210,7 @@ fn i_and_menu_item_show_rules_and_can_switch_to_keys() {
     assert_eq!(shown_rules(&h), Some(HowToPlay::new(Rules::Klondike)));
     assert!(h.text().contains("[Rules]"));
     h.press(KeyCode::BackTab);
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(current_tab(&h), Some(HelpTab::Keys));
     assert!(h.text().contains("[Keys]"));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
@@ -212,7 +219,7 @@ fn i_and_menu_item_show_rules_and_can_switch_to_keys() {
     assert_eq!(shown(&h), Some(Rules::Klondike));
     assert!(h.text().contains("[Rules]"));
     h.press(KeyCode::BackTab);
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(current_tab(&h), Some(HelpTab::Keys));
     assert!(h.text().contains("[Keys]"));
 }
 

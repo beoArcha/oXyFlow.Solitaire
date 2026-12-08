@@ -19,7 +19,7 @@ use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId, Token};
-use crate::widgets::overlay::help;
+use crate::widgets::overlay::{HelpWindow, help};
 use crate::widgets::overlay::how_to_play::content::Kind;
 
 const SIZES: [Rect; 4] = [
@@ -82,7 +82,7 @@ fn dock_lines(terminal: &Terminal<TestBackend>, rect: Rect) -> Vec<String> {
 #[test]
 fn short_keys_and_descriptions_share_one_row_while_long_keys_wrap() {
     i18n::set_locale(Locale::EnUs);
-    let narrow = dock_view::body(&Modal::help(), 26);
+    let narrow = dock_view::body(&HelpWindow::new(), 26);
     let stock_key = primary_key(Action::Stock).unwrap_or_default();
     let stock_desc = t(Action::Stock.label_key());
     let stock_row = narrow
@@ -114,7 +114,7 @@ fn short_keys_and_descriptions_share_one_row_while_long_keys_wrap() {
     assert_eq!(narrow[zoom_index + 1].kind, Kind::Body);
     assert!(narrow[zoom_index + 1].lead.chars().all(|ch| ch == ' '));
 
-    let wide = dock_view::body(&Modal::help(), 56);
+    let wide = dock_view::body(&HelpWindow::new(), 56);
     let wide_zoom = wide
         .iter()
         .find(|row| row.kind == Kind::Key && row.lead.trim_end() == zoom_key.as_ref())
@@ -133,7 +133,7 @@ fn docked_keys_uses_fewer_rows_than_two_line_layout_in_all_locales() {
             .sum::<usize>()
             + sections.len().saturating_sub(1);
         for width in [26_u16, 56] {
-            let rows = dock_view::body(&Modal::help(), width);
+            let rows = dock_view::body(&HelpWindow::new(), width);
             assert!(
                 rows.len() < two_line_rows,
                 "{} at width {width}: {} >= {two_line_rows}",
@@ -150,7 +150,7 @@ fn every_docked_keys_row_fits_every_allowed_width_in_all_locales() {
     for locale in Locale::offered() {
         i18n::set_locale(locale);
         for width in 26_u16..=56 {
-            for row in dock_view::body(&Modal::help(), width) {
+            for row in dock_view::body(&HelpWindow::new(), width) {
                 let used = row.lead.chars().count() + row.text.chars().count();
                 assert!(
                     used <= usize::from(width),
@@ -170,7 +170,7 @@ fn all_locales_render_every_key_and_description_without_clipping_at_docked_sizes
             for side in [DockSide::Left, DockSide::Right] {
                 i18n::set_locale(locale);
                 let rect = dock::split(screen, side).expect("dockable").0;
-                let max = dock::max_scroll(&Modal::help(), rect);
+                let max = dock::max_scroll(&HelpWindow::new(), rect);
                 let mut seen = Vec::new();
                 for scroll in 0..=max {
                     let (terminal, drawn) = render_docked(screen, side, locale, scroll);

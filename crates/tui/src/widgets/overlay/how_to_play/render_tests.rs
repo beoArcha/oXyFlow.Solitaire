@@ -10,6 +10,7 @@ use ratatui::style::Modifier;
 use super::content;
 use super::state::{HowToPlay, Rules};
 use crate::app::{Modal, Screen};
+use crate::widgets::overlay::{HelpTab, HelpWindow};
 use crate::caps::TerminalCaps;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale};
@@ -37,14 +38,16 @@ fn playing(variant: Variant) -> Harness {
 
 fn shown(h: &Harness) -> Option<HowToPlay> {
     match h.app.modal() {
-        Some(Modal::HowToPlay(state)) => Some(*state),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules => Some(state.rules),
         _ => None,
     }
 }
 
 fn open(h: &mut Harness, rules: Rules) {
     h.app
-        .apply(Effect::Open(Modal::HowToPlay(HowToPlay::new(rules))));
+        .apply(Effect::Open(Modal::Help(HelpWindow::for_rules(
+            HowToPlay::new(rules),
+        ))));
 }
 
 fn wheel(h: &mut Harness, kind: MouseEventKind) {

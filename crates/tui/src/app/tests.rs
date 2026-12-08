@@ -200,12 +200,20 @@ fn escape_from_the_games_of_a_command_line_seed_returns_to_the_menu_items() {
 
 #[test]
 fn help_and_rules_keys_open_their_overlays_outside_a_text_field() {
+    use crate::widgets::overlay::HelpTab;
+
     let mut h = Harness::new();
     h.type_char('?');
-    assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Keys
+    ));
     h.press(KeyCode::Esc);
     h.type_char('i');
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules
+    ));
 }
 
 #[test]

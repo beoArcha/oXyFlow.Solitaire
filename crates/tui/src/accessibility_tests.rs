@@ -135,8 +135,14 @@ fn check_menu_outcome(key: &str, h: &mut Harness) {
         ),
         "stats.label" => assert_eq!(h.app.screen(), Screen::Stats),
         "common.menu.settings" => assert_eq!(h.app.screen(), Screen::Settings),
-        "menu.how_to_play.label" => assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_)))),
-        "menu.help" => assert!(matches!(h.app.modal(), Some(Modal::Help(_)))),
+        "menu.how_to_play.label" => assert!(matches!(
+            h.app.modal(),
+            Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Rules
+        )),
+        "menu.help" => assert!(matches!(
+            h.app.modal(),
+            Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Keys
+        )),
         "common.menu.quit" => assert!(h.app.should_quit()),
         other => panic!("{other} has no expected outcome"),
     }
@@ -299,7 +305,10 @@ fn every_dialog_closes_and_confirm_takes_yes_by_keyboard() {
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
     h.type_char('i');
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Rules
+    ));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
     h.type_char('p');

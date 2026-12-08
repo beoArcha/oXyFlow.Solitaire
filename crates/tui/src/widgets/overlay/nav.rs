@@ -1,55 +1,115 @@
-//! Moving between the top tabs of the help window: which key or click leads to which tab.
+//! The unified help window state and tab navigation: switching between Keys, Rules and Command
+//! line while keeping each tab's scroll, the chosen game and the active waste-key mode.
 
-use std::borrow::Cow;
-
+use ratatui::Frame;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
-use super::how_to_play::{HowToPlay, RulesContext};
+use super::how_to_play::{HowToPlay, Rules};
 use super::tabs::{self, HelpTab};
-use super::{CommandLine, HelpKeys};
+use super::{CommandLine, HelpKeys, command_line, help, help_keys, how_to_play};
 use crate::action::Action;
-use crate::app::Modal;
-use crate::i18n::t;
+use crate::layout::InterfaceSize;
 use crate::mouse;
+use crate::screens::{Effect, ViewCtx};
+use crate::settings::WasteKey;
+use crate::widgets::footer::FooterMap;
 
-pub fn tab_of(modal: &Modal) -> Option<HelpTab> {
-    match modal {
-        Modal::Help(_) => Some(HelpTab::Keys),
-        Modal::HowToPlay(_) => Some(HelpTab::Rules),
-        Modal::CommandLine(_) => Some(HelpTab::CommandLine),
-        _ => None,
+/// The single help window holding its active tab, the three tab states and one waste-key mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HelpWindow {
+    pub tab: HelpTab,
+    pub keys: HelpKeys,
+    pub rules: HowToPlay,
+    pub command_line: CommandLine,
+    pub waste_key: WasteKey,
+}
+
+impl Default for HelpWindow {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
-/// The window on `tab`.
-pub fn modal_for(tab: HelpTab, rules: impl Into<RulesContext>) -> Modal {
-    let context = rules.into();
-    match tab {
-        HelpTab::Keys => Modal::Help(HelpKeys::default().with_waste_key(context.waste_key)),
-        HelpTab::Rules => Modal::HowToPlay(
-            HowToPlay::with_options(context.rules, context.options)
-                .with_waste_key(context.waste_key)
-                .reached_from_help(),
-        ),
-        HelpTab::CommandLine => Modal::CommandLine(CommandLine::new()),
+impl HelpWindow {
+    /// Opens the help window on the Keys tab.
+    pub const fn new() -> Self {
+        Self {
+            tab: HelpTab::Keys,
+            keys: HelpKeys::new(),
+            rules: HowToPlay::new(Rules::Klondike).reached_from_help(),
+            command_line: CommandLine::new(),
+            waste_key: WasteKey::Automatic,
+        }
     }
-}
 
-/// The title of the window: the Rules window names its own title, the other windows of the help
-/// window are titled "Help".
-pub fn window_title(modal: &Modal) -> Cow<'static, str> {
-    match modal {
-        Modal::HowToPlay(state) => t(state.title_key()),
-        _ => t("common.dialog.help_title"),
+    /// Opens the help window on the Rules tab with `rules`.
+    pub const fn for_rules(rules: HowToPlay) -> Self {
+        Self {
+            tab: HelpTab::Rules,
+            keys: HelpKeys::new().with_waste_key(rules.waste_key),
+            rules,
+            command_line: CommandLine::new(),
+            waste_key: rules.waste_key,
+        }
+    }
+
+    /// Opens the help window on the Command line tab.
+    pub const fn for_command_line() -> Self {
+        Self {
+            tab: HelpTab::CommandLine,
+            ..Self::new()
+        }
+    }
+
+    /// Sets the effective waste-key mode shown by the Keys and Rules tabs.
+    pub const fn with_waste_key(mut self, waste_key: WasteKey) -> Self {
+        self.waste_key = waste_key;
+        self.keys.waste_key = waste_key;
+        self.rules.waste_key = waste_key;
+        self
+    }
+
+    /// Updates the effective waste-key mode across the window and its tabs.
+    pub fn set_waste_key(&mut self, waste_key: WasteKey) {
+        self.waste_key = waste_key;
+        self.sync_waste_key();
+    }
+
+    pub(super) fn sync_waste_key(&mut self) {
+        self.keys.waste_key = self.waste_key;
+        self.rules.waste_key = self.waste_key;
+    }
+
+    /// Localization key for the window title.
+    pub const fn title_key(&self) -> &'static str {
+        match self.tab {
+            HelpTab::Rules => self.rules.title_key(),
+            HelpTab::Keys | HelpTab::CommandLine => "common.dialog.help_title",
+        }
+    }
+
+    /// Steps the sub-tabs of the active tab when it owns any.
+    pub fn step_sub_tab(&mut self, forward: bool) {
+        match self.tab {
+            HelpTab::Rules => self.rules.switch(forward),
+            HelpTab::Keys | HelpTab::CommandLine => {}
+        }
+    }
+
+    /// Localization key of the active sub-tab's name, if this tab has sub-tabs.
+    pub const fn sub_tab_label_key(&self) -> Option<&'static str> {
+        match self.tab {
+            HelpTab::Rules => Some(self.rules.rules.name_key()),
+            HelpTab::Keys | HelpTab::CommandLine => None,
+        }
     }
 }
 
 /// The tab a key switches to. Tab and Shift+Tab step between the main Help tabs from every tab;
-/// Left and Right step the top tabs on Keys and Command line (on Rules they switch the game). The
-/// Help and Rules keys jump.
-pub fn target(modal: &Modal, key: &KeyEvent, action: Option<Action>) -> Option<HelpTab> {
-    let tab = tab_of(modal)?;
+/// Left and Right step the top tabs when the active tab has no sub-tabs. The Help and Rules keys
+/// jump directly.
+pub fn target(tab: HelpTab, key: &KeyEvent, action: Option<Action>) -> Option<HelpTab> {
     match key.code {
         KeyCode::Tab => return Some(tab.next()),
         KeyCode::BackTab => return Some(tab.previous()),
@@ -70,16 +130,15 @@ pub fn target(modal: &Modal, key: &KeyEvent, action: Option<Action>) -> Option<H
     None
 }
 
-pub fn close_help(key: &KeyEvent, action: Option<Action>) -> Option<crate::screens::Effect> {
+pub fn close_help(key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
     let closes = matches!(key.code, KeyCode::Esc | KeyCode::Enter)
         || matches!(action, Some(Action::Select | Action::Back));
-    closes.then_some(crate::screens::Effect::None)
+    closes.then_some(Effect::None)
 }
 
 /// The tab a click on the top row leads to: a tab, or an arrow while the row shows its arrows.
-/// `body` is the box body of the window `modal` draws, the same rectangle its drawing uses.
-pub fn clicked_tab(modal: &Modal, body: Rect, event: &MouseEvent) -> Option<HelpTab> {
-    let current = tab_of(modal)?;
+/// `body` is the box body of the window, the same rectangle drawing uses.
+pub fn clicked_tab(current: HelpTab, body: Rect, event: &MouseEvent) -> Option<HelpTab> {
     let cell = mouse::left_press(event)?;
     let row = tabs::top_row(body);
     let placed = tabs::top_tabs(row);
@@ -88,4 +147,59 @@ pub fn clicked_tab(modal: &Modal, body: Rect, event: &MouseEvent) -> Option<Help
         .tab_at(cell)
         .or_else(|| placed.arrow_target(current, cell).filter(|_| arrows_shown))
         .filter(|tab| *tab != current)
+}
+
+/// Draws the active tab of the centred help window.
+pub fn draw(frame: &mut Frame, area: Rect, state: &HelpWindow, ctx: &ViewCtx<'_>) -> FooterMap {
+    let mut synced = *state;
+    synced.sync_waste_key();
+    match synced.tab {
+        HelpTab::Keys => help::draw(frame, area, &synced.keys, ctx),
+        HelpTab::Rules => how_to_play::draw(frame, area, &synced.rules, ctx),
+        HelpTab::CommandLine => command_line::draw(frame, area, &synced.command_line, ctx),
+    }
+}
+
+/// Handles a key while the centred help window is open.
+pub fn handle_for(
+    state: &mut HelpWindow,
+    key: &KeyEvent,
+    action: Option<Action>,
+    area: Rect,
+    size: InterfaceSize,
+) -> Option<Effect> {
+    if let Some(target) = target(state.tab, key, action) {
+        state.tab = target;
+        return None;
+    }
+    state.sync_waste_key();
+    match state.tab {
+        HelpTab::Keys => help_keys::handle_key_for(&mut state.keys, key, action, area, size),
+        HelpTab::Rules => how_to_play::handle_for(&mut state.rules, key, action, area, size),
+        HelpTab::CommandLine => {
+            command_line::handle_for(&mut state.command_line, key, action, area, size)
+        }
+    }
+}
+
+/// Handles a mouse event while the centred help window is open.
+pub fn handle_mouse_for(
+    state: &mut HelpWindow,
+    area: Rect,
+    event: &MouseEvent,
+    size: InterfaceSize,
+) -> Option<Effect> {
+    let body = help::geometry_for(area, size).body;
+    if let Some(target) = clicked_tab(state.tab, body, event) {
+        state.tab = target;
+        return None;
+    }
+    state.sync_waste_key();
+    match state.tab {
+        HelpTab::Keys => help_keys::handle_mouse_for(&mut state.keys, area, event, size),
+        HelpTab::Rules => how_to_play::handle_mouse_for(&mut state.rules, area, event, size),
+        HelpTab::CommandLine => {
+            command_line::handle_mouse_for(&mut state.command_line, area, event, size)
+        }
+    }
 }

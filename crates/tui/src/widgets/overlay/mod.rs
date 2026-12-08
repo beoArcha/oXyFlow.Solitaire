@@ -65,6 +65,7 @@ pub use self::guide_window::GuideWindow;
 pub use self::help_keys::HelpKeys;
 pub use self::how_to_play::{HowToPlay, Rules, RulesContext};
 pub use self::moves_window::MovesWindow;
+pub use self::nav::HelpWindow;
 pub use self::quick_options::QuickOptions;
 pub use self::tabs::{HelpTab, TopTabs};
 pub use self::win::{PersonalBest, WinState};
@@ -81,8 +82,6 @@ use crate::widgets::footer::FooterMap;
 fn text_of(modal: &Modal) -> Option<Text> {
     match modal {
         Modal::Help(_)
-        | Modal::HowToPlay(_)
-        | Modal::CommandLine(_)
         | Modal::Guide(_)
         | Modal::Moves(_)
         | Modal::Quick(_)
@@ -134,13 +133,21 @@ fn geometry_for(
     now: Instant,
     size: InterfaceSize,
 ) -> Geometry {
-    match (modal, text_of(modal)) {
-        (_, Some(text)) => text.geometry_for(area, size),
-        (Modal::Guide(_), None) => guide_window::geometry_for(area, size),
-        (Modal::Moves(state), None) => moves_window::geometry_for(area, state, size),
-        (Modal::Quick(state), None) => quick_options::geometry_for(area, state, size),
-        (Modal::Win { .. }, None) => win::geometry_for(area, board, now, modal, size),
-        (_, None) => help::geometry_for(area, size),
+    if let Some(text) = text_of(modal) {
+        return text.geometry_for(area, size);
+    }
+    match modal {
+        Modal::Help(_) => help::geometry_for(area, size),
+        Modal::Guide(_) => guide_window::geometry_for(area, size),
+        Modal::Moves(state) => moves_window::geometry_for(area, state, size),
+        Modal::Quick(state) => quick_options::geometry_for(area, state, size),
+        Modal::Win { .. } => win::geometry_for(area, board, now, modal, size),
+        Modal::Pause { .. }
+        | Modal::Confirm { .. }
+        | Modal::GraphicsCheck(_)
+        | Modal::Alert { .. }
+        | Modal::Search(_)
+        | Modal::NoMoves { .. } => help::geometry_for(area, size),
     }
 }
 
@@ -158,26 +165,29 @@ pub fn draw(
         frame.render_widget(Clear, body);
         frame.render_widget(Block::new().style(ctx.theme.base()), body);
     }
-    match (modal, text_of(modal)) {
-        (_, Some(text)) => {
-            let geometry = text.geometry_for(area, ctx.settings.interface_size);
-            text.draw(frame, &geometry, ctx);
-            FooterMap::default()
-        }
-        (Modal::HowToPlay(state), None) => how_to_play::draw(frame, area, state, ctx),
-        (Modal::CommandLine(state), None) => command_line::draw(frame, area, state, ctx),
-        (Modal::Guide(state), None) => guide_window::draw(frame, area, state, board, ctx),
-        (Modal::Moves(state), None) => moves_window::draw(frame, area, state, ctx),
-        (Modal::Quick(state), None) => {
+    if let Some(text) = text_of(modal) {
+        let geometry = text.geometry_for(area, ctx.settings.interface_size);
+        text.draw(frame, &geometry, ctx);
+        return FooterMap::default();
+    }
+    match modal {
+        Modal::Help(state) => nav::draw(frame, area, state, ctx),
+        Modal::Guide(state) => guide_window::draw(frame, area, state, board, ctx),
+        Modal::Moves(state) => moves_window::draw(frame, area, state, ctx),
+        Modal::Quick(state) => {
             quick_options::draw(frame, area, state, ctx);
             FooterMap::default()
         }
-        (Modal::Win { .. }, None) => {
+        Modal::Win { .. } => {
             win::draw(frame, area, board, modal, ctx);
             FooterMap::default()
         }
-        (Modal::Help(state), None) => help::draw(frame, area, state, ctx),
-        (_, None) => FooterMap::default(),
+        Modal::Pause { .. }
+        | Modal::Confirm { .. }
+        | Modal::GraphicsCheck(_)
+        | Modal::Alert { .. }
+        | Modal::Search(_)
+        | Modal::NoMoves { .. } => FooterMap::default(),
     }
 }
 
@@ -244,11 +254,6 @@ fn press(modal: &Modal, index: usize) -> Effect {
     }
 }
 
-fn click_help_button(area: Rect, event: &MouseEvent, size: InterfaceSize) -> Option<Effect> {
-    let cell = mouse::left_press(event)?;
-    dialog::button_at(&help::geometry_for(area, size), cell).map(|_| Effect::None)
-}
-
 /// The game and rule options the Rules tab opens on: the running game on the board, or Klondike
 /// with `settings` when no game is open.
 pub fn rules_context(board: &BoardScreen, settings: GameOptions) -> RulesContext {
@@ -258,44 +263,29 @@ pub fn rules_context(board: &BoardScreen, settings: GameOptions) -> RulesContext
     }
 }
 
-/// Handles a key while `modal` is open at the 100 by 30 size, with Klondike as the game of the
-/// Rules tab.
+/// Handles a key while `modal` is open at the 100 by 30 size.
 #[cfg(test)]
 pub fn handle(modal: &mut Modal, key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
-    handle_for(
+    handle_for_size(
         modal,
         key,
         action,
-        Rules::Klondike,
         Rect::new(0, 0, 100, 30),
+        InterfaceSize::default(),
     )
 }
 
-/// Handles a key while `modal` is open at the default scale.
-#[cfg(test)]
-pub fn handle_for(
-    modal: &mut Modal,
-    key: &KeyEvent,
-    action: Option<Action>,
-    rules: Rules,
-    area: Rect,
-) -> Option<Effect> {
-    handle_for_size(modal, key, action, rules, area, InterfaceSize::default())
-}
-
 /// Handles a key while `modal` is open. `None` keeps the modal open; `Some(effect)` closes it and
-/// then applies `effect` (`Effect::None` just closes). `rules` is the game and options the Rules
-/// tab opens on and `area` is the whole screen, the same area [`draw`] received: the Help tabs
-/// scroll by the text rows that the box shows at this size and scale.
+/// then applies `effect` (`Effect::None` just closes). `area` is the whole screen, the same area
+/// [`draw`] received: the Help tabs scroll by the text rows that the box shows at this size and
+/// scale.
 pub fn handle_for_size(
     modal: &mut Modal,
     key: &KeyEvent,
     action: Option<Action>,
-    rules: impl Into<RulesContext>,
     area: Rect,
     size: InterfaceSize,
 ) -> Option<Effect> {
-    let rules = rules.into();
     if let Modal::Guide(state) = modal {
         return guide_window::handle(state, key, action);
     }
@@ -308,17 +298,8 @@ pub fn handle_for_size(
     if matches!(modal, Modal::Win { .. }) {
         return win::handle(modal, key, action);
     }
-    if nav::tab_of(modal).is_some() {
-        if let Some(target) = nav::target(modal, key, action) {
-            *modal = nav::modal_for(target, rules);
-            return None;
-        }
-        return match modal {
-            Modal::HowToPlay(state) => how_to_play::handle_for(state, key, action, area, size),
-            Modal::CommandLine(state) => command_line::handle_for(state, key, action, area, size),
-            Modal::Help(state) => help_keys::handle_key_for(state, key, action, area, size),
-            _ => nav::close_help(key, action),
-        };
+    if let Modal::Help(state) = modal {
+        return nav::handle_for(state, key, action, area, size);
     }
     let action = action?;
     let moves_focus = matches!(
@@ -357,25 +338,10 @@ pub fn handle_mouse(
 
 /// Handles a mouse event while `modal` is open: a click on a button presses it, any other event
 /// keeps the modal open. `area` is the whole screen, the same area [`draw`] received.
-#[cfg(test)]
 pub fn handle_mouse_for(
     modal: &mut Modal,
     area: Rect,
     board: &BoardScreen,
-    now: Instant,
-    event: &MouseEvent,
-    size: InterfaceSize,
-) -> Option<Effect> {
-    handle_mouse_with_options(modal, area, board, GameOptions::DEFAULT, now, event, size)
-}
-
-/// Handles a mouse event while `modal` is open, using `settings` for Rules options when no game
-/// is on the board.
-pub fn handle_mouse_with_options(
-    modal: &mut Modal,
-    area: Rect,
-    board: &BoardScreen,
-    settings: GameOptions,
     now: Instant,
     event: &MouseEvent,
     size: InterfaceSize,
@@ -392,24 +358,8 @@ pub fn handle_mouse_with_options(
     if matches!(modal, Modal::Win { .. }) {
         return win::handle_mouse(area, board, now, modal, event, size);
     }
-    if nav::tab_of(modal).is_some() {
-        let body = geometry_for(area, modal, board, now, size).body;
-        if let Some(target) = nav::clicked_tab(modal, body, event) {
-            let waste_key = modal
-                .waste_key()
-                .unwrap_or(crate::settings::WasteKey::Automatic);
-            *modal = nav::modal_for(
-                target,
-                rules_context(board, settings).with_waste_key(waste_key),
-            );
-            return None;
-        }
-        return match modal {
-            Modal::HowToPlay(state) => how_to_play::handle_mouse_for(state, area, event, size),
-            Modal::CommandLine(state) => command_line::handle_mouse_for(state, area, event, size),
-            Modal::Help(state) => help_keys::handle_mouse_for(state, area, event, size),
-            _ => click_help_button(area, event, size),
-        };
+    if let Modal::Help(state) = modal {
+        return nav::handle_mouse_for(state, area, event, size);
     }
     let cell = mouse::left_press(event)?;
     let index = dialog::button_at(&geometry_for(area, modal, board, now, size), cell)?;
@@ -420,9 +370,11 @@ pub fn handle_mouse_with_options(
 #[cfg(feature = "dev")]
 pub(crate) fn dev_focus(modal: &Modal) -> (&'static str, Option<usize>) {
     match modal {
-        Modal::Help(_) => ("help_keys", None),
-        Modal::HowToPlay(_) => ("help_rules", None),
-        Modal::CommandLine(_) => ("help_command_line", None),
+        Modal::Help(state) => match state.tab {
+            HelpTab::Keys => ("help_keys", None),
+            HelpTab::Rules => ("help_rules", None),
+            HelpTab::CommandLine => ("help_command_line", None),
+        },
         Modal::Guide(_) => ("close", None),
         Modal::Moves(s) => ("moves_entry", Some(s.focus)),
         Modal::Quick(s) => ("quick_option", Some(s.focus)),
@@ -466,11 +418,7 @@ pub(crate) fn focus_index(modal: &Modal) -> usize {
         } => usize::from(*restart_focused),
         Modal::Confirm { yes_focused, .. } => usize::from(*yes_focused),
         Modal::GraphicsCheck(check) => usize::from(check.yes_focused),
-        Modal::Help(_)
-        | Modal::HowToPlay(_)
-        | Modal::CommandLine(_)
-        | Modal::Guide(_)
-        | Modal::Alert { .. } => 0,
+        Modal::Help(_) | Modal::Guide(_) | Modal::Alert { .. } => 0,
     }
 }
 

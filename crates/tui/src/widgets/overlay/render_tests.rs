@@ -6,7 +6,7 @@ use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
-use super::{HelpKeys, HowToPlay, PersonalBest, Rules, draw};
+use super::{HelpKeys, HelpWindow, HowToPlay, PersonalBest, Rules, draw};
 use crate::app::Modal;
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
@@ -26,7 +26,7 @@ const FORBIDDEN_UNICODE: [char; 6] = ['▶', '◀', '╭', '╮', '╰', '╯'];
 fn all_modals() -> Vec<Modal> {
     vec![
         Modal::help(),
-        Modal::HowToPlay(HowToPlay::new(Rules::Klondike)),
+        Modal::Help(HelpWindow::for_rules(HowToPlay::new(Rules::Klondike))),
         Modal::pause(true),
         Modal::win(),
         Modal::confirm("board.confirm.quit", Effect::Quit),
@@ -170,7 +170,11 @@ fn every_help_binding_is_reachable_by_scrolling_the_keys_tab_at_100_by_30_and_13
             max_scroll = max_scroll.max(keys.max_scroll());
             for scroll in 0..=max_scroll {
                 keys.scroll = scroll;
-                let terminal = render(&Modal::Help(keys), caps(true), locale, (width, height), now);
+                let modal = Modal::Help(HelpWindow {
+                    keys,
+                    ..HelpWindow::new()
+                });
+                let terminal = render(&modal, caps(true), locale, (width, height), now);
                 seen.push_str(&text_of(&terminal));
                 assert!(text_of(&terminal).contains('╚'));
             }
@@ -195,16 +199,19 @@ fn the_keys_tab_scrolls_by_keys_and_stops_at_both_ends() {
     let mut keys = HelpKeys::default();
     let end_key = KeyEvent::new(KeyCode::End, KeyModifiers::NONE);
     let down = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
-    let mut modal = Modal::Help(keys);
+    let mut modal = Modal::Help(HelpWindow {
+        keys,
+        ..HelpWindow::new()
+    });
     super::handle(&mut modal, &end_key, action_for_key(&end_key));
     let Modal::Help(state) = modal else {
         panic!("the Keys tab stays open");
     };
-    keys = state;
+    keys = state.keys;
     assert_eq!(keys.scroll, keys.max_scroll());
-    let mut modal = Modal::Help(keys);
+    let mut modal = Modal::Help(state);
     super::handle(&mut modal, &down, action_for_key(&down));
-    assert!(matches!(modal, Modal::Help(state) if state.scroll == keys.max_scroll()));
+    assert!(matches!(modal, Modal::Help(state) if state.keys.scroll == keys.max_scroll()));
 }
 
 #[test]

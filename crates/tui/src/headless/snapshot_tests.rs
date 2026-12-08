@@ -18,7 +18,7 @@ use crate::storage::memory::MemoryStorage;
 use crate::test_support::{TEST_VERSION, TRUE_COLOR, sound_styles};
 use crate::theme::{Theme, UserTheme};
 use crate::widgets::overlay::{
-    self, CommandLine, GraphicsCheck, GuideWindow, HowToPlay, MovesWindow, QuickOptions, Rules,
+    self, GraphicsCheck, GuideWindow, HelpWindow, HowToPlay, MovesWindow, QuickOptions, Rules,
 };
 
 #[test]
@@ -37,8 +37,8 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
 
     let modals = [
         Modal::help(),
-        Modal::HowToPlay(HowToPlay::new(Rules::Klondike)),
-        Modal::CommandLine(CommandLine::new()),
+        Modal::Help(HelpWindow::for_rules(HowToPlay::new(Rules::Klondike))),
+        Modal::Help(HelpWindow::for_command_line()),
         Modal::Guide(GuideWindow::new(20)),
         Modal::Moves(MovesWindow::new(Vec::new())),
         Modal::Quick(QuickOptions::new(&settings, true)),

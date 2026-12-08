@@ -44,9 +44,7 @@ fn open(h: &mut Harness, tab: HelpTab) {
 
 fn current(h: &Harness) -> Option<HelpTab> {
     match h.app.modal() {
-        Some(Modal::Help(_)) => Some(HelpTab::Keys),
-        Some(Modal::HowToPlay(_)) => Some(HelpTab::Rules),
-        Some(Modal::CommandLine(_)) => Some(HelpTab::CommandLine),
+        Some(Modal::Help(state)) => Some(state.tab),
         _ => None,
     }
 }

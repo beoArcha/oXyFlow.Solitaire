@@ -5,7 +5,7 @@
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
-use super::{App, Screen};
+use super::{App, Modal, Screen};
 use crate::action::Action;
 use crate::mouse::{self, left_press};
 use crate::screens::Effect;
@@ -125,11 +125,11 @@ impl App {
         if !self.dock.focused {
             self.focus_dock(true);
         }
-        let rules = overlay::rules_context(&self.board, self.settings.game_options)
-            .with_waste_key(self.settings.effective_waste_key());
         let outcome = match self.modal.as_mut() {
-            Some(modal) => overlay::dock::handle_mouse(&mut self.dock, modal, rect, rules, event),
-            None => None,
+            Some(Modal::Help(help)) => {
+                overlay::dock::handle_mouse(&mut self.dock, help, rect, event)
+            }
+            _ => None,
         };
         self.sync_quick();
         self.finish_modal(outcome)
@@ -159,23 +159,16 @@ impl App {
     /// Handles a key while a modal takes the keys: a docked window gets the keys of its own
     /// handler, a centred modal those of the overlay.
     pub(super) fn on_modal_key(&mut self, key: &KeyEvent, action: Option<Action>) -> Effect {
-        let rules = overlay::rules_context(&self.board, self.settings.game_options)
-            .with_waste_key(self.settings.effective_waste_key());
         let docked = self.dock_split().map(|(rect, _)| rect);
         let area = self.screen_rect();
         let outcome = match (self.modal.as_mut(), docked) {
-            (Some(modal), Some(rect)) => {
-                overlay::dock::handle_key(&mut self.dock, modal, rect, rules, key, action)
+            (Some(Modal::Help(help)), Some(rect)) => {
+                overlay::dock::handle_key(&mut self.dock, help, rect, key, action)
             }
-            (Some(modal), None) => overlay::handle_for_size(
-                modal,
-                key,
-                action,
-                rules,
-                area,
-                self.settings.interface_size,
-            ),
-            (None, _) => None,
+            (Some(modal), None) => {
+                overlay::handle_for_size(modal, key, action, area, self.settings.interface_size)
+            }
+            (Some(_), Some(_)) | (None, _) => None,
         };
         self.sync_quick();
         self.finish_modal(outcome)

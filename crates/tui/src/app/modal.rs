@@ -3,21 +3,15 @@
 use super::search::SearchProgress;
 use crate::celebration::CelebrationId;
 use crate::screens::Effect;
-use crate::settings::WasteKey;
 use crate::widgets::overlay::{
-    CommandLine, GraphicsCheck, GuideWindow, HelpKeys, HowToPlay, MovesWindow, PersonalBest,
-    QuickOptions, WinState,
+    GraphicsCheck, GuideWindow, HelpWindow, MovesWindow, PersonalBest, QuickOptions, WinState,
 };
 
 /// A dialog over the current screen. While one is open it takes all input and the clock stops.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Modal {
-    /// The keys of the help window, with the scroll of its Keys tab.
-    Help(HelpKeys),
-    /// The rules of one game, with tabs for the others.
-    HowToPlay(HowToPlay),
-    /// The options of `oxysol --help`, the third tab of the help window.
-    CommandLine(CommandLine),
+    /// The help window with its Keys, Rules and Command line tabs.
+    Help(HelpWindow),
     /// The content of the guide panel as a window, on a screen too narrow for the panel.
     Guide(GuideWindow),
     /// The entries of the possible moves panel as a window, on a screen too narrow for the panel.
@@ -60,7 +54,7 @@ pub enum Modal {
 impl Modal {
     /// The help window on its Keys tab, at the top.
     pub fn help() -> Self {
-        Modal::Help(HelpKeys::default())
+        Modal::Help(HelpWindow::default())
     }
 
     /// A notice showing the text of the localization key `message`.
@@ -108,24 +102,6 @@ impl Modal {
             on_yes: Box::new(on_yes),
             on_no: Some(Box::new(on_no)),
             yes_focused: false,
-        }
-    }
-
-    /// The effective waste-key mode stored by Help or How to play, if this modal carries one.
-    pub const fn waste_key(&self) -> Option<WasteKey> {
-        match self {
-            Modal::Help(state) => Some(state.waste_key),
-            Modal::HowToPlay(state) => Some(state.waste_key),
-            _ => None,
-        }
-    }
-
-    /// Sets the effective waste-key mode on Help or How to play modals.
-    pub fn set_waste_key(&mut self, waste_key: WasteKey) {
-        match self {
-            Modal::Help(state) => state.waste_key = waste_key,
-            Modal::HowToPlay(state) => state.waste_key = waste_key,
-            _ => {}
         }
     }
 }

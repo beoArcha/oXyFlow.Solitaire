@@ -7,6 +7,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::content::{self, Kind, TEXT_WIDTH};
 use super::state::{HowToPlay, Rules};
 use crate::app::Modal;
+use crate::widgets::overlay::HelpWindow;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale};
 use crate::screens::Effect;
@@ -218,7 +219,9 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
                 }
                 for caps in [TRUE_COLOR, PLAIN] {
                     let mut h = Harness::with(MemoryStorage::new(), caps, 100, 30);
-                    let modal = Modal::HowToPlay(HowToPlay::with_options(rules, options));
+                    let modal = Modal::Help(HelpWindow::for_rules(HowToPlay::with_options(
+                        rules, options,
+                    )));
                     h.app.apply(Effect::Open(modal));
                     let lines = h.lines();
                     assert_eq!(lines.len(), 30);

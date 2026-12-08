@@ -6,6 +6,7 @@ use ratatui::style::Modifier;
 
 use super::*;
 use crate::app::Modal;
+use crate::widgets::overlay::HelpTab;
 use crate::caps::TerminalCaps;
 use crate::i18n::{self, Locale};
 use crate::storage::memory::MemoryStorage;
@@ -23,7 +24,7 @@ pub(super) fn opened(locale: Locale, caps: TerminalCaps) -> Harness {
 
 pub(super) fn state(h: &Harness) -> HowToPlay {
     match h.app.modal() {
-        Some(Modal::HowToPlay(state)) => *state,
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules => state.rules,
         other => panic!("rules are not open: {other:?}"),
     }
 }
@@ -62,7 +63,10 @@ fn tab_and_shift_tab_switch_the_main_tab_from_rules_in_every_locale() {
     for locale in Locale::offered() {
         let mut h = opened(locale, TRUE_COLOR);
         h.press(KeyCode::Tab);
-        assert!(matches!(h.app.modal(), Some(Modal::CommandLine(_))));
+        assert!(matches!(
+            h.app.modal(),
+            Some(Modal::Help(state)) if state.tab == HelpTab::CommandLine
+        ));
         let command_line = i18n::t("help.tab.command_line");
         assert!(
             h.text().contains(&format!("[{command_line}]")),
@@ -70,7 +74,10 @@ fn tab_and_shift_tab_switch_the_main_tab_from_rules_in_every_locale() {
         );
 
         h.press(KeyCode::BackTab);
-        assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+        assert!(matches!(
+            h.app.modal(),
+            Some(Modal::Help(state)) if state.tab == HelpTab::Rules
+        ));
         let rules = i18n::t("help.tab.rules");
         assert!(
             h.text().contains(&format!("[{rules}]")),
@@ -78,7 +85,10 @@ fn tab_and_shift_tab_switch_the_main_tab_from_rules_in_every_locale() {
         );
 
         h.press(KeyCode::BackTab);
-        assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+        assert!(matches!(
+            h.app.modal(),
+            Some(Modal::Help(state)) if state.tab == HelpTab::Keys
+        ));
         let keys = i18n::t("help.tab.keys");
         assert!(
             h.text().contains(&format!("[{keys}]")),

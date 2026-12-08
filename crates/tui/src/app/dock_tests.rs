@@ -127,16 +127,24 @@ fn the_board_keeps_the_keys_while_the_docked_window_is_open() {
 
 #[test]
 fn f6_focuses_the_docked_window_and_tab_then_steps_its_tabs() {
+    use crate::widgets::overlay::HelpTab;
+
     let mut h = harness(130, 40);
     start_first_game(&mut h);
     h.type_char('?');
     h.type_char('d');
     h.press(KeyCode::F(6));
     h.press(KeyCode::Tab);
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules
+    ));
     h.press(KeyCode::F(6));
     h.press(KeyCode::Tab);
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules
+    ));
 }
 
 #[test]

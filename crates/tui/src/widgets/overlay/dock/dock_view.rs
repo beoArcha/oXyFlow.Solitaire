@@ -10,12 +10,12 @@ use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Clear, Paragraph};
 
-use super::super::command_line;
 use super::super::dialog;
 use super::super::help;
+use super::super::how_to_play::Rules;
 use super::super::how_to_play::content::{self, Kind, Row};
-use super::super::how_to_play::{self, Rules};
-use super::super::nav;
+use super::super::nav::HelpWindow;
+use super::super::tabs::HelpTab;
 use super::{
     DockState, button_label, button_rect, close_label, close_rect, command_text, parts, span,
     text_width,
@@ -35,14 +35,13 @@ const DETAIL_INDENT: &str = "  ";
 const KEY_COLUMN: usize = 12;
 const KEY_GAP: usize = 2;
 
-/// The wrapped lines of the active tab of `modal` for a text area `width` columns wide.
-pub fn body(modal: &Modal, width: u16) -> Vec<Row> {
+/// The wrapped lines of the active tab of `help` for a text area `width` columns wide.
+pub fn body(help: &HelpWindow, width: u16) -> Vec<Row> {
     let width = usize::from(width).max(1);
-    match modal {
-        Modal::HowToPlay(state) => rules_body(state.rules, state.options, state.waste_key, width),
-        Modal::CommandLine(_) => command_text::body(width),
-        Modal::Help(state) => keys_body(state.waste_key, width),
-        _ => keys_body(WasteKey::Automatic, width),
+    match help.tab {
+        HelpTab::Keys => keys_body(help.waste_key, width),
+        HelpTab::Rules => rules_body(help.rules.rules, help.rules.options, help.waste_key, width),
+        HelpTab::CommandLine => command_text::body(width),
     }
 }
 
@@ -144,7 +143,7 @@ fn rules_body(rules: Rules, options: GameOptions, waste_key: WasteKey, width: us
             Kind::Body if detail && blank_lead => {
                 push(&mut rows, &row.text, width, DETAIL_INDENT, Kind::Body);
             }
-            _ => {
+            Kind::Heading | Kind::Key | Kind::Body => {
                 detail = false;
                 push(&mut rows, &row.text, width, &row.lead, row.kind);
             }
@@ -202,8 +201,23 @@ pub fn draw(
     side: DockSide,
     ctx: &ViewCtx<'_>,
 ) {
+    let Modal::Help(help) = modal else {
+        return;
+    };
+    draw_help(frame, rect, help, state, side, ctx);
+}
+
+/// Draws a docked [`HelpWindow`] over `rect`.
+pub fn draw_help(
+    frame: &mut Frame,
+    rect: Rect,
+    help: &HelpWindow,
+    state: &DockState,
+    side: DockSide,
+    ctx: &ViewCtx<'_>,
+) {
     frame.render_widget(Clear, rect);
-    let mut title = nav::window_title(modal).into_owned();
+    let mut title = t(help.title_key()).into_owned();
     let mut title_style = ctx.theme.style(Token::Accent, Token::Surface);
     if state.focused {
         title = format!("{} {title}", ctx.glyphs.focus_left);
@@ -216,13 +230,11 @@ pub fn draw(
         .style(ctx.theme.surface());
     frame.render_widget(block, rect);
     let places = parts(rect);
-    if let Some(tab) = nav::tab_of(modal) {
-        draw_row(frame, places.top, &t(tab.label_key()), ctx);
+    draw_row(frame, places.top, &t(help.tab.label_key()), ctx);
+    if let Some(label_key) = help.sub_tab_label_key() {
+        draw_row(frame, places.games, &t(label_key), ctx);
     }
-    if let Modal::HowToPlay(game) = modal {
-        draw_row(frame, places.games, &t(game.rules.name_key()), ctx);
-    }
-    let rows = body(modal, text_width(rect));
+    let rows = body(help, text_width(rect));
     let first = usize::from(state.scroll);
     let height = usize::from(places.text.height);
     let lines: Vec<Line> = rows
@@ -311,12 +323,9 @@ pub fn draw_placement(
     }
 }
 
-/// Whether `modal` is the help window (its keys, rules or command-line tab), the only dockable one.
+/// Whether `modal` is the help window, the only dockable one.
 pub const fn is_dockable(modal: &Modal) -> bool {
-    matches!(
-        modal,
-        Modal::Help(_) | Modal::HowToPlay(_) | Modal::CommandLine(_)
-    )
+    matches!(modal, Modal::Help(_))
 }
 
 /// The box of a dockable modal drawn centred in `area` at the default interface scale.
@@ -327,10 +336,5 @@ pub fn centred_frame(modal: &Modal, area: Rect) -> Option<Rect> {
 
 /// The box of a dockable modal drawn centred in `area` at `size`; `None` for any other modal.
 pub fn centred_frame_for(modal: &Modal, area: Rect, size: InterfaceSize) -> Option<Rect> {
-    match modal {
-        Modal::Help(_) => Some(help::geometry_for(area, size).frame),
-        Modal::HowToPlay(_) => Some(how_to_play::geometry_for(area, size).frame),
-        Modal::CommandLine(_) => Some(command_line::geometry_for(area, size).frame),
-        _ => None,
-    }
+    is_dockable(modal).then(|| help::geometry_for(area, size).frame)
 }

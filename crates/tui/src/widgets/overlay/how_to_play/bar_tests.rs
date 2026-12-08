@@ -7,6 +7,7 @@ use ratatui::layout::Rect;
 use super::focus_tests::{AREA, opened, state};
 use super::*;
 use crate::app::Modal;
+use crate::widgets::overlay::HelpTab;
 use crate::i18n::{self, Locale};
 use crate::input::Input;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
@@ -112,7 +113,10 @@ fn the_wheel_still_scrolls_and_a_click_on_the_bar_does_not_close_the_window() {
     mouse(&mut h, MouseEventKind::ScrollDown, 50, 15);
     assert_eq!(state(&h).scroll, 3);
     down(&mut h, track.x, track.y + 10);
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules
+    ));
 }
 
 #[test]

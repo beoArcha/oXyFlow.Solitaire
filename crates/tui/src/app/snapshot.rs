@@ -133,9 +133,11 @@ pub enum OverlayKind {
 impl OverlayKind {
     fn of(modal: &Modal) -> Self {
         match modal {
-            Modal::Help(_) => Self::Help,
-            Modal::HowToPlay(_) => Self::HowToPlay,
-            Modal::CommandLine(_) => Self::CommandLine,
+            Modal::Help(help) => match help.tab {
+                crate::widgets::overlay::HelpTab::Keys => Self::Help,
+                crate::widgets::overlay::HelpTab::Rules => Self::HowToPlay,
+                crate::widgets::overlay::HelpTab::CommandLine => Self::CommandLine,
+            },
             Modal::Guide(_) => Self::Guide,
             Modal::Moves(_) => Self::Moves,
             Modal::Quick(_) => Self::Quick,

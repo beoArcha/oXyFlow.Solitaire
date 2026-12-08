@@ -5,6 +5,7 @@ use ratatui::layout::Rect;
 
 use super::command_line::{self, CommandLine, VIEW_ROWS};
 use super::help;
+use super::tabs::HelpTab;
 use crate::app::Modal;
 use crate::caps::TerminalCaps;
 use crate::glyphs::is_wgl4;
@@ -35,7 +36,16 @@ fn on_command_line() -> Harness {
 
 fn scroll_of(h: &Harness) -> Option<u16> {
     match h.app.modal() {
-        Some(Modal::CommandLine(state)) => Some(state.scroll),
+        Some(Modal::Help(state)) if state.tab == HelpTab::CommandLine => {
+            Some(state.command_line.scroll)
+        }
+        _ => None,
+    }
+}
+
+fn tab_of(h: &Harness) -> Option<HelpTab> {
+    match h.app.modal() {
+        Some(Modal::Help(state)) => Some(state.tab),
         _ => None,
     }
 }
@@ -116,21 +126,21 @@ fn keys_step_through_the_tabs_in_both_directions() {
     let mut h = harness(TRUE_COLOR);
     h.type_char('?');
     h.press(KeyCode::Left);
-    assert!(matches!(h.app.modal(), Some(Modal::CommandLine(_))));
+    assert_eq!(tab_of(&h), Some(HelpTab::CommandLine));
     h.press(KeyCode::Right);
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(tab_of(&h), Some(HelpTab::Keys));
     h.press(KeyCode::BackTab);
-    assert!(matches!(h.app.modal(), Some(Modal::CommandLine(_))));
+    assert_eq!(tab_of(&h), Some(HelpTab::CommandLine));
     h.press(KeyCode::Left);
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert_eq!(tab_of(&h), Some(HelpTab::Rules));
     h.press(KeyCode::Tab);
-    assert!(matches!(h.app.modal(), Some(Modal::CommandLine(_))));
+    assert_eq!(tab_of(&h), Some(HelpTab::CommandLine));
     h.type_char('?');
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(tab_of(&h), Some(HelpTab::Keys));
     h.press(KeyCode::Right);
     h.press(KeyCode::Right);
     h.type_char('i');
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert_eq!(tab_of(&h), Some(HelpTab::Rules));
 }
 
 #[test]
@@ -138,13 +148,13 @@ fn clicking_the_tabs_switches_between_all_three() {
     let mut h = harness(TRUE_COLOR);
     h.type_char('?');
     click_text(&mut h, "Command line");
-    assert!(matches!(h.app.modal(), Some(Modal::CommandLine(_))));
+    assert_eq!(tab_of(&h), Some(HelpTab::CommandLine));
     assert!(h.text().contains("[Command line]"));
     click_text(&mut h, "Rules");
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert_eq!(tab_of(&h), Some(HelpTab::Rules));
     click_text(&mut h, "Command line");
     click_text(&mut h, "Keys");
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(tab_of(&h), Some(HelpTab::Keys));
 }
 
 #[test]
