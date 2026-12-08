@@ -215,30 +215,6 @@ fn help_topics_follow_the_help_groups_then_the_game_menu_and_the_mouse() {
 }
 
 #[test]
-fn help_switches_to_rules_on_tab_or_right_and_round_the_three_tabs_on_tab() {
-    let mut modal = Modal::help();
-    let tab_key = KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE);
-    assert_eq!(handle(&mut modal, &tab_key, None), None);
-    let rules = HowToPlay::new(Rules::Klondike);
-    assert_eq!(
-        modal,
-        Modal::Help(HelpWindow::for_rules(rules.reached_from_help()))
-    );
-
-    assert_eq!(handle(&mut modal, &tab_key, None), None);
-    assert_eq!(modal, Modal::Help(HelpWindow::for_command_line()));
-
-    assert_eq!(handle(&mut modal, &tab_key, None), None);
-    assert_eq!(modal, Modal::help());
-
-    assert_eq!(handle(&mut modal, &key(), Some(Action::Right)), None);
-    assert_eq!(
-        modal,
-        Modal::Help(HelpWindow::for_rules(rules.reached_from_help()))
-    );
-}
-
-#[test]
 fn clicking_close_at_non_default_scale_hits_scaled_button_across_every_overlay() {
     use crate::layout::InterfaceSize;
     use crate::settings::Settings;

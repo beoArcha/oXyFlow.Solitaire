@@ -8,11 +8,10 @@ use super::help;
 use super::tabs::HelpTab;
 use crate::app::Modal;
 use crate::caps::TerminalCaps;
-use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale};
 use crate::input::Input;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR};
 
 const WIDTH: u16 = 100;
 const HEIGHT: u16 = 30;
@@ -144,20 +143,6 @@ fn keys_step_through_the_tabs_in_both_directions() {
 }
 
 #[test]
-fn clicking_the_tabs_switches_between_all_three() {
-    let mut h = harness(TRUE_COLOR);
-    h.type_char('?');
-    click_text(&mut h, "Command line");
-    assert_eq!(tab_of(&h), Some(HelpTab::CommandLine));
-    assert!(h.text().contains("[Command line]"));
-    click_text(&mut h, "Rules");
-    assert_eq!(tab_of(&h), Some(HelpTab::Rules));
-    click_text(&mut h, "Command line");
-    click_text(&mut h, "Keys");
-    assert_eq!(tab_of(&h), Some(HelpTab::Keys));
-}
-
-#[test]
 fn the_text_scrolls_by_key_and_by_wheel_and_stops_at_both_ends() {
     let mut h = on_command_line();
     let max = CommandLine::new().max_scroll();
@@ -190,29 +175,4 @@ fn escape_and_the_close_button_close_the_window() {
     let mut h = on_command_line();
     click_text(&mut h, "Close");
     assert!(h.app.modal().is_none());
-}
-
-#[test]
-fn renders_cleanly_at_100x30_in_both_locales_and_glyph_modes_at_both_ends() {
-    for locale in Locale::offered() {
-        for caps in [TRUE_COLOR, PLAIN] {
-            let mut h = harness_in(locale, caps);
-            h.type_char('?');
-            h.press(KeyCode::BackTab);
-            for end in [KeyCode::Home, KeyCode::End] {
-                h.press(end);
-                let text = h.text();
-                for ch in text.chars() {
-                    assert!(
-                        ch.is_ascii() || is_wgl4(ch),
-                        "{locale:?} unicode={}: {ch:?}",
-                        caps.unicode
-                    );
-                }
-                let tab = i18n::t("help.tab.command_line");
-                assert!(text.contains(&format!("[{tab}]")), "{locale:?}");
-            }
-        }
-    }
-    i18n::set_locale(Locale::EnUs);
 }

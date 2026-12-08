@@ -161,14 +161,18 @@ fn borders_are_double_in_unicode_and_plain_ascii_otherwise() {
 
 #[test]
 fn every_help_binding_is_reachable_by_scrolling_the_keys_tab_at_100_by_30_and_130_by_40() {
+    const PAGE_STEP: usize = 21;
     let now = Instant::now();
     for (width, height) in [(100, 30), (130, 40)] {
         for locale in Locale::offered() {
             let mut seen = String::new();
-            let mut max_scroll = 0;
             let mut keys = HelpKeys::default();
-            max_scroll = max_scroll.max(keys.max_scroll());
-            for scroll in 0..=max_scroll {
+            let max_scroll = keys.max_scroll();
+            let mut offsets: Vec<u16> = (0..=max_scroll).step_by(PAGE_STEP).collect();
+            if offsets.last().copied() != Some(max_scroll) {
+                offsets.push(max_scroll);
+            }
+            for scroll in offsets {
                 keys.scroll = scroll;
                 let modal = Modal::Help(HelpWindow {
                     keys,

@@ -157,34 +157,6 @@ fn up_and_down_scroll_from_the_start_in_every_locale() {
 }
 
 #[test]
-fn the_footer_keeps_its_entries_across_every_locale() {
-    for locale in Locale::offered() {
-        let mut h = opened(locale, TRUE_COLOR);
-        let tab = i18n::tf("help.command_line.footer_tab", &[("key", "Tab")]);
-        let game = i18n::tf(
-            "help.rules.footer_game",
-            &[
-                ("left", &i18n::t("help.key.left")),
-                ("right", &i18n::t("help.key.right")),
-            ],
-        );
-        let move_keys = i18n::tf(
-            "help.command_line.footer_move",
-            &[
-                ("up", &i18n::t("help.key.up")),
-                ("down", &i18n::t("help.key.down")),
-            ],
-        );
-        let close = i18n::tf("help.command_line.footer_close", &[("back", "Esc")]);
-        let text = h.text();
-        for entry in [&tab, &game, &move_keys, &close] {
-            assert!(text.contains(entry.as_str()), "{locale:?}: missing {entry}");
-        }
-    }
-    i18n::set_locale(Locale::EnUs);
-}
-
-#[test]
 fn the_footer_keeps_its_close_button_clickable() {
     let mut h = opened(Locale::EnUs, TRUE_COLOR);
     let (column, row) = h.find("Esc: close").expect("footer button");

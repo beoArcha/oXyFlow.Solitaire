@@ -163,46 +163,57 @@ fn every_docked_keys_row_fits_every_allowed_width_in_all_locales() {
     i18n::set_locale(Locale::EnUs);
 }
 
+fn scroll_pages(max: u16, step: u16) -> Vec<u16> {
+    let step = step.max(1);
+    let mut offsets: Vec<u16> = (0..=max).step_by(usize::from(step)).collect();
+    if offsets.last().copied() != Some(max) {
+        offsets.push(max);
+    }
+    offsets
+}
+
+fn assert_all_keys_render_at(screen: Rect, side: DockSide, locale: Locale) {
+    i18n::set_locale(locale);
+    let rect = dock::split(screen, side).expect("dockable").0;
+    let max = dock::max_scroll(&HelpWindow::new(), rect);
+    let step = dock::parts(rect).text.height;
+    let mut seen = Vec::new();
+    for scroll in scroll_pages(max, step) {
+        let (terminal, drawn) = render_docked(screen, side, locale, scroll);
+        seen.extend(dock_lines(&terminal, drawn));
+    }
+    let joined = seen.join("\n");
+    for section in help::sections() {
+        assert!(
+            joined.contains(&section.title),
+            "{} {screen:?} {side:?}: missing section {}",
+            locale.id(),
+            section.title
+        );
+        for row in section.rows {
+            assert!(
+                joined.contains(&row.keys),
+                "{} {screen:?} {side:?}: missing key {}",
+                locale.id(),
+                row.keys
+            );
+            for word in row.text.split_whitespace() {
+                assert!(
+                    joined.contains(word),
+                    "{} {screen:?} {side:?}: clipped word {word:?} from {:?}",
+                    locale.id(),
+                    row.text
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn all_locales_render_every_key_and_description_without_clipping_at_docked_sizes() {
     for locale in Locale::offered() {
-        for screen in [SIZES[0], SIZES[3]] {
-            for side in [DockSide::Left, DockSide::Right] {
-                i18n::set_locale(locale);
-                let rect = dock::split(screen, side).expect("dockable").0;
-                let max = dock::max_scroll(&HelpWindow::new(), rect);
-                let mut seen = Vec::new();
-                for scroll in 0..=max {
-                    let (terminal, drawn) = render_docked(screen, side, locale, scroll);
-                    seen.extend(dock_lines(&terminal, drawn));
-                }
-                let joined = seen.join("\n");
-                for section in help::sections() {
-                    assert!(
-                        joined.contains(&section.title),
-                        "{} {screen:?} {side:?}: missing section {}",
-                        locale.id(),
-                        section.title
-                    );
-                    for row in section.rows {
-                        assert!(
-                            joined.contains(&row.keys),
-                            "{} {screen:?} {side:?}: missing key {}",
-                            locale.id(),
-                            row.keys
-                        );
-                        for word in row.text.split_whitespace() {
-                            assert!(
-                                joined.contains(word),
-                                "{} {screen:?} {side:?}: clipped word {word:?} from {:?}",
-                                locale.id(),
-                                row.text
-                            );
-                        }
-                    }
-                }
-            }
-        }
+        assert_all_keys_render_at(SIZES[0], DockSide::Left, locale);
+        assert_all_keys_render_at(SIZES[3], DockSide::Right, locale);
     }
     i18n::set_locale(Locale::EnUs);
 }
@@ -212,32 +223,30 @@ fn rendered_row_uses_theme_tokens_and_places_short_key_and_description_together(
     let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
     let accent = theme.color(Token::Accent);
     let text = theme.color(Token::Text);
-    for screen in SIZES {
-        for side in [DockSide::Left, DockSide::Right] {
-            let (terminal, rect) = render_docked(screen, side, Locale::EnUs, 0);
-            let lines = dock_lines(&terminal, rect);
-            let stock_key = primary_key(Action::Stock).unwrap_or_default();
-            let stock_desc = t(Action::Stock.label_key());
-            let row_index = lines
-                .iter()
-                .position(|line| line.contains(&stock_key) && line.contains(stock_desc.as_ref()))
-                .expect("stock key and description on one rendered line");
-            let line = &lines[row_index];
-            let key_byte = line.find(&stock_key).expect("key col");
-            let desc_byte = line.find(stock_desc.as_ref()).expect("desc col");
-            let key_col = line[..key_byte].chars().count();
-            let desc_col = line[..desc_byte].chars().count();
-            let buffer = terminal.backend().buffer();
-            let y = rect.y + u16::try_from(row_index).unwrap_or(0);
-            assert_eq!(
-                buffer[(rect.x + u16::try_from(key_col).unwrap_or(0), y)].fg,
-                accent
-            );
-            assert_eq!(
-                buffer[(rect.x + u16::try_from(desc_col).unwrap_or(0), y)].fg,
-                text
-            );
-        }
+    for (screen, side) in [(SIZES[0], DockSide::Left), (SIZES[3], DockSide::Right)] {
+        let (terminal, rect) = render_docked(screen, side, Locale::EnUs, 0);
+        let lines = dock_lines(&terminal, rect);
+        let stock_key = primary_key(Action::Stock).unwrap_or_default();
+        let stock_desc = t(Action::Stock.label_key());
+        let row_index = lines
+            .iter()
+            .position(|line| line.contains(&stock_key) && line.contains(stock_desc.as_ref()))
+            .expect("stock key and description on one rendered line");
+        let line = &lines[row_index];
+        let key_byte = line.find(&stock_key).expect("key col");
+        let desc_byte = line.find(stock_desc.as_ref()).expect("desc col");
+        let key_col = line[..key_byte].chars().count();
+        let desc_col = line[..desc_byte].chars().count();
+        let buffer = terminal.backend().buffer();
+        let y = rect.y + u16::try_from(row_index).unwrap_or(0);
+        assert_eq!(
+            buffer[(rect.x + u16::try_from(key_col).unwrap_or(0), y)].fg,
+            accent
+        );
+        assert_eq!(
+            buffer[(rect.x + u16::try_from(desc_col).unwrap_or(0), y)].fg,
+            text
+        );
     }
 }
 

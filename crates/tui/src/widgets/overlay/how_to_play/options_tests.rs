@@ -217,8 +217,12 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
                     let line = format!("{}{}", row.lead, row.text);
                     assert!(!line.contains("rules.") && !line.contains('{'), "{line}");
                 }
-                for caps in [TRUE_COLOR, PLAIN] {
-                    let mut h = Harness::with(MemoryStorage::new(), caps, 100, 30);
+            }
+        }
+        for caps in [TRUE_COLOR, PLAIN] {
+            let mut h = Harness::with(MemoryStorage::new(), caps, 100, 30);
+            for options in option_sets {
+                for rules in [Rules::Klondike, Rules::Spider, Rules::FreeCell, Rules::Golf] {
                     let modal = Modal::Help(HelpWindow::for_rules(HowToPlay::with_options(
                         rules, options,
                     )));
