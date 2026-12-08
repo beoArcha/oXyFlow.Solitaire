@@ -11,7 +11,8 @@ use super::quit::QUIT_PROMPT;
 use super::{App, Modal, Screen};
 use crate::action::Action;
 use crate::input::{
-    Input, action_for_key_in, action_for_overlay_key, is_text_key, without_caps_lock,
+    Input, action_for_key_in, action_for_overlay_key, is_text_key, primary_key_event,
+    without_caps_lock,
 };
 use crate::mouse::left_press;
 use crate::screens::{Effect, ViewCtx};
@@ -122,8 +123,8 @@ impl App {
         self.active().scope()
     }
 
-    /// Runs one key press, or one footer click (with a neutral key event so it never types text):
-    /// the same path for both, so a button does the action directly.
+    /// Runs one key press, or one footer click. Screen footer clicks use a neutral key so they
+    /// never type into a search field; modal clicks keep the primary key so overlay tab keys work.
     pub(super) fn run(&mut self, key: KeyEvent, action: Option<Action>) -> Effect {
         if action == Some(Action::ForceQuit) {
             return self.force_quit();
@@ -327,9 +328,12 @@ impl App {
     }
 
     pub(super) fn on_footer_click(&mut self, action: Action) -> Effect {
-        self.run(
-            KeyEvent::new(KeyCode::Null, KeyModifiers::NONE),
-            Some(action),
-        )
+        let key = if self.modal_takes_keys() {
+            primary_key_event(action)
+                .unwrap_or_else(|| KeyEvent::new(KeyCode::Null, KeyModifiers::NONE))
+        } else {
+            KeyEvent::new(KeyCode::Null, KeyModifiers::NONE)
+        };
+        self.run(key, Some(action))
     }
 }
