@@ -99,7 +99,20 @@ pub fn handle_for(
             | Action::NewGame
             | Action::Pause
             | Action::Menu
-            | Action::CopySeed => {}
+            | Action::CopySeed
+            | Action::PageUp
+            | Action::PageDown
+            | Action::Home
+            | Action::End
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable => {}
         },
     }
     None

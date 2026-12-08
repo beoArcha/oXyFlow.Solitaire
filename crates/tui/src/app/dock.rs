@@ -42,7 +42,7 @@ impl App {
 
     /// Stops the board clock while a modal takes the keys, and runs it while the board has them.
     pub(super) fn sync_clock(&mut self) {
-        if self.modal_takes_keys() {
+        if self.modal_takes_keys() || self.quit_asked.is_some() {
             self.board.pause_clock(self.now);
         } else if self.screen == Screen::Board {
             self.board.resume_clock(self.now);
@@ -79,13 +79,12 @@ impl App {
     /// The keys that work whenever a help window is open: `d` cycles its side and F6 moves the
     /// focus between the board and a docked window. `None` leaves the key to the rest.
     pub(super) fn dock_key(&mut self, action: Option<Action>) -> Option<Effect> {
+        let dockable = self
+            .modal
+            .as_ref()
+            .is_some_and(overlay::dock::dock_view::is_dockable);
         match action? {
-            Action::Dock
-                if self
-                    .modal
-                    .as_ref()
-                    .is_some_and(overlay::dock::dock_view::is_dockable) =>
-            {
+            Action::Dock if dockable => {
                 self.cycle_dock();
                 Some(Effect::None)
             }
@@ -104,6 +103,10 @@ impl App {
             | Action::FocusPrevious
             | Action::Select
             | Action::Back
+            | Action::PageUp
+            | Action::PageDown
+            | Action::Home
+            | Action::End
             | Action::Quit
             | Action::ForceQuit
             | Action::Help
@@ -128,7 +131,16 @@ impl App {
             | Action::NewGame
             | Action::Pause
             | Action::Menu
-            | Action::CopySeed => None,
+            | Action::CopySeed
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable => None,
         }
     }
 
@@ -159,8 +171,12 @@ impl App {
         if !self.dock.focused {
             self.focus_dock(true);
         }
+        let scope = self.input_scope();
         let outcome = match self.modal.as_mut() {
-            Some(Modal::Help(help)) => overlay::dock::handle_mouse(help, rect, event),
+            Some(Modal::Help(help)) => {
+                help.set_scope(scope);
+                overlay::dock::handle_mouse(help, rect, event)
+            }
             Some(
                 Modal::Guide(_)
                 | Modal::Moves(_)
@@ -205,12 +221,24 @@ impl App {
     pub(super) fn on_modal_key(&mut self, key: &KeyEvent, action: Option<Action>) -> Effect {
         let docked = self.dock_split().map(|(rect, _)| rect);
         let area = self.screen_rect();
+        let scope = self.input_scope();
         let outcome = match (self.modal.as_mut(), docked) {
             (Some(Modal::Help(help)), Some(rect)) => {
+                help.set_scope(scope);
                 overlay::dock::handle_key(help, rect, key, action)
             }
             (Some(modal), None) => {
-                overlay::handle_for_size(modal, key, action, area, self.settings.interface_size)
+                let outcome = overlay::handle_for_size(
+                    modal,
+                    key,
+                    action,
+                    area,
+                    self.settings.interface_size,
+                );
+                if let Modal::Help(help) = modal {
+                    help.set_scope(scope);
+                }
+                outcome
             }
             (
                 Some(

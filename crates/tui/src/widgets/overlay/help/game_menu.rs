@@ -1,14 +1,10 @@
-//! The Game menu topic of the Keys tab: the keys that only the game list reads itself. They are
-//! not in the key table, because they have no action, so the rows are listed here by hand.
+//! Extra gesture rows for the Game menu section of Help that are not separate key-table
+//! actions (family and heading folding with the navigation keys).
 
-use super::{Row, Section};
+use super::Row;
 use crate::i18n::t;
 
-const GAME_MENU: [(&str, &str); 6] = [
-    ("help.game_menu_keys.page", "help.game_menu.page"),
-    ("help.game_menu_keys.home_end", "help.game_menu.home_end"),
-    ("help.game_menu_keys.search", "help.game_menu.search"),
-    ("help.game_menu_keys.winnable", "help.game_menu.winnable"),
+const FOLD_ROWS: [(&str, &str); 2] = [
     ("help.game_menu_keys.fold", "help.game_menu.fold"),
     (
         "help.game_menu_keys.fold_heading",
@@ -16,18 +12,15 @@ const GAME_MENU: [(&str, &str); 6] = [
     ),
 ];
 
-/// The Game menu topic, placed before the Mouse topic.
-pub(super) fn section() -> Section {
-    Section {
-        title: t("help.group.game_menu").into_owned(),
-        rows: GAME_MENU
-            .iter()
-            .map(|(keys, text)| Row {
-                keys: t(keys).into_owned(),
-                text: t(text).into_owned(),
-            })
-            .collect(),
-    }
+/// Rows appended to [`crate::action::HelpGroup::GameMenu`] for navigation-key folding.
+pub(super) fn extra_rows() -> Vec<Row> {
+    FOLD_ROWS
+        .iter()
+        .map(|(keys, text)| Row {
+            keys: t(keys).into_owned(),
+            text: t(text).into_owned(),
+        })
+        .collect()
 }
 
 #[cfg(test)]

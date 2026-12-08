@@ -103,15 +103,15 @@ impl SettingsScreen {
         }
         match action {
             Some(Action::Back) => Effect::Goto(Screen::MainMenu),
-            Some(Action::Pause) => self.listen(ctx),
+            Some(Action::Listen) => self.listen(ctx),
             Some(Action::Left) => self.change_field(Some(field), Step::Previous, ctx),
             Some(Action::Right) => self.change_field(Some(field), Step::Next, ctx),
             Some(Action::Select) => self.activate_field(Some(field), ctx),
-            Some(Action::FocusNext) | Some(Action::ZoomIn) => {
+            Some(Action::FocusNext | Action::NextTab) => {
                 self.switch_tab(self.tab.next());
                 Effect::None
             }
-            Some(Action::FocusPrevious) | Some(Action::ZoomOut) => {
+            Some(Action::FocusPrevious | Action::PrevTab) => {
                 self.switch_tab(self.tab.previous());
                 Effect::None
             }
@@ -123,7 +123,46 @@ impl SettingsScreen {
                 self.move_focus(false, ctx);
                 Effect::None
             }
-            _ => Effect::None,
+            None
+            | Some(
+                Action::PageUp
+                | Action::PageDown
+                | Action::Home
+                | Action::End
+                | Action::Quit
+                | Action::ForceQuit
+                | Action::Help
+                | Action::Rules
+                | Action::Dock
+                | Action::DockFocus
+                | Action::Guide
+                | Action::Moves
+                | Action::Options
+                | Action::Stock
+                | Action::QuickMove
+                | Action::WasteQuickMove
+                | Action::RunMore
+                | Action::RunLess
+                | Action::ZoomIn
+                | Action::ZoomOut
+                | Action::ZoomAuto
+                | Action::Undo
+                | Action::Redo
+                | Action::Hint
+                | Action::Winnable
+                | Action::Finish
+                | Action::Restart
+                | Action::NewGame
+                | Action::Pause
+                | Action::Menu
+                | Action::CopySeed
+                | Action::Search
+                | Action::ToggleFavourite
+                | Action::ToggleUndo
+                | Action::ToggleWinnable
+                | Action::CheckWinnable
+                | Action::CheckAllWinnable,
+            ) => Effect::None,
         }
     }
 

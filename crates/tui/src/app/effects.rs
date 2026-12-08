@@ -136,7 +136,7 @@ impl App {
         }
         let fresh_seed = match &history {
             Ok(games) if !games.is_empty() => (self.seeds)(),
-            _ => 0,
+            Ok(_) | Err(_) => 0,
         };
         self.menu.set_history(history, self.zone, fresh_seed);
     }
@@ -157,6 +157,7 @@ impl App {
 
     pub(super) fn open_modal(&mut self, modal: Modal) {
         let mut modal = self.with_personal_best(modal);
+        let scope = self.input_scope();
         if let Modal::Help(help) = &mut modal {
             let waste_key = self.settings.effective_waste_key();
             if help.tab == HelpTab::Keys {
@@ -164,6 +165,7 @@ impl App {
                 help.rules =
                     HowToPlay::with_options(context.rules, context.options).reached_from_help();
             }
+            help.set_scope(scope);
             help.set_waste_key(waste_key);
         }
         let modal = self.with_win_celebration(modal);

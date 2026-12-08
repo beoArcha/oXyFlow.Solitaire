@@ -38,6 +38,8 @@ fn the_loop_draws_every_input_until_the_player_quits() {
         Input::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)),
         Input::Resize(100, 30),
         key('q'),
+        Input::Key(KeyEvent::new(KeyCode::Left, KeyModifiers::NONE)),
+        Input::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)),
     ]);
     let mut frames = 0;
     let result = drive(
@@ -59,7 +61,7 @@ fn the_loop_draws_every_input_until_the_player_quits() {
     assert!(result.is_ok());
     assert!(app.should_quit());
     assert!(script.is_empty());
-    assert_eq!(frames, 5);
+    assert_eq!(frames, 7);
 }
 
 #[test]

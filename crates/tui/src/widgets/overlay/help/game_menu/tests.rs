@@ -1,18 +1,18 @@
-use crate::i18n::{self, Locale, t};
-use crate::widgets::overlay::help::{Row, sections};
+use crate::app::Screen;
+use crate::i18n::{self, Locale};
+use crate::settings::WasteKey;
+use crate::widgets::overlay::help::{Row, sections_for};
 
-/// The keys the game list reads itself (`screens/game_select.rs`: the page keys, `/`, `w` and the
-/// fold keys), named as the Game menu rows name them. Enter and Space fold a heading.
-const KEYS_THE_MENU_HANDLES: [&str; 10] = [
-    "PgUp", "PgDn", "Home", "End", "/", "w", "Left", "Right", "Enter", "Space",
+/// The keys the game list handles, named as the Game menu rows name them. Enter and Space fold a heading.
+const KEYS_THE_MENU_HANDLES: [&str; 12] = [
+    "PgUp", "PgDn", "Home", "End", "/", "f", "u", "w", "Left", "Right", "Enter", "Space",
 ];
 
 fn game_menu_rows() -> Vec<Row> {
-    sections()
+    sections_for(Screen::GameSelect, WasteKey::Automatic)
         .into_iter()
-        .find(|section| section.title == t("help.group.game_menu"))
-        .map(|section| section.rows)
-        .unwrap_or_default()
+        .flat_map(|section| section.rows)
+        .collect()
 }
 
 #[test]

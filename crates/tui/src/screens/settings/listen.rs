@@ -53,12 +53,12 @@ pub(super) fn silence_reason_key(settings: &Settings, status: AudioStatus) -> Op
 /// The footer button of the sample; plain text in parentheses, as the value of a blocked row, while
 /// nothing can be heard.
 pub(super) fn segment(ctx: &ViewCtx<'_>) -> Segment {
-    let key = primary_key(Action::Pause).unwrap_or_default();
+    let key = primary_key(Action::Listen).unwrap_or_default();
     let text = format!("{key} {}", t("settings.footer.listen"));
     if silence_reason_key(ctx.settings, ctx.audio_status).is_some() {
         Segment::plain(format!("({text})"))
     } else {
-        Segment::button(Action::Pause, text)
+        Segment::button(Action::Listen, text)
     }
 }
 

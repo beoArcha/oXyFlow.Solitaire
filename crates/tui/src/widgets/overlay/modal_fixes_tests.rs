@@ -37,7 +37,14 @@ fn open(window: Window, locale: Locale, caps: TerminalCaps) -> Harness {
     let mut h = harness(caps);
     i18n::set_locale(locale);
     match window {
-        Window::Keys => h.type_char('?'),
+        Window::Keys => {
+            h.app.apply(Effect::Start {
+                variant: Variant::Klondike(DrawCount::Three),
+                seed: Some(5),
+                undo_allowed: true,
+            });
+            h.type_char('?');
+        }
         Window::CommandLine => {
             h.type_char('?');
             h.press(KeyCode::Left);

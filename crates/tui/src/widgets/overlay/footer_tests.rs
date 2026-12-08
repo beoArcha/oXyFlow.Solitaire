@@ -2,6 +2,7 @@
 //! offered locales: same entries in the same order, line counter on overflow only, and fit at
 //! 100 x 30 and 100 x 60.
 
+use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 
@@ -10,12 +11,18 @@ use super::tabs::HelpTab;
 use crate::action::Action;
 use crate::i18n::{self, Locale, t, tf};
 use crate::input::primary_key;
+use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 
 fn open(tab: HelpTab, locale: Locale, width: u16, height: u16) -> Harness {
     let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, width, height);
     i18n::set_locale(locale);
+    h.app.apply(Effect::Start {
+        variant: Variant::Klondike(DrawCount::One),
+        seed: Some(42),
+        undo_allowed: true,
+    });
     match tab {
         HelpTab::Keys => h.type_char('?'),
         HelpTab::Rules => h.type_char('i'),

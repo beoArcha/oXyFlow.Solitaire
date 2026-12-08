@@ -9,12 +9,11 @@ use ratatui::widgets::Paragraph;
 use super::list::Content;
 use super::rows::{self, FocusItem, Row};
 use super::{
-    CHROME_ROWS, GameSelect, LIST, Purpose, TOGGLE, WINNABLE, WINNABLE_KEY, hints, label_of,
-    search, toggles,
+    CHROME_ROWS, GameSelect, LIST, Purpose, TOGGLE, WINNABLE, hints, label_of, search, toggles,
 };
 use crate::action::Action;
 use crate::i18n::{t, tf};
-use crate::input::{KeySpec, primary_key};
+use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
 use crate::widgets::footer::{self, Segment};
@@ -127,24 +126,20 @@ impl GameSelect {
         }
         if self.focus == LIST
             && matches!(focused, Some(FocusItem::Variant(_)))
-            && let Some(button) = key_button(Action::Finish, "menu.footer.favorite")
+            && let Some(button) = key_button(Action::ToggleFavourite, "menu.footer.favorite")
         {
             push_segment(&mut segments, button);
         }
-        if let Some(button) = key_button(Action::Undo, "help.action.undo") {
+        if let Some(button) = key_button(Action::ToggleUndo, "help.action.undo") {
             push_segment(&mut segments, button);
         }
-        push_segment(
-            &mut segments,
-            Segment::plain(format!("/ {}", t("menu.search.label"))),
-        );
-        if self.offers_winnable() {
-            let winnable = format!(
-                "{} {}",
-                KeySpec::ch(WINNABLE_KEY).display(),
-                t("menu.footer.winnable")
-            );
-            push_segment(&mut segments, Segment::plain(winnable));
+        if let Some(button) = key_button(Action::Search, "menu.search.label") {
+            push_segment(&mut segments, button);
+        }
+        if self.offers_winnable()
+            && let Some(button) = key_button(Action::ToggleWinnable, "menu.footer.winnable")
+        {
+            push_segment(&mut segments, button);
         }
         segments
     }

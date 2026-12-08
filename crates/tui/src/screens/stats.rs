@@ -21,7 +21,7 @@ pub(crate) use self::time::format_date_time;
 #[cfg(test)]
 mod tests;
 
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
+use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
 use self::check::Run;
@@ -279,30 +279,63 @@ impl StatsScreen {
     /// Handles a key press mapped to `action`: Tab and Shift+Tab move the focus, Up and Down (and
     /// Home, End, PgUp, PgDn) move through the list, Enter activates the focused element, `c`
     /// copies the seed, `w` and `W` check winnability, Esc goes back.
-    pub fn handle(&mut self, key: &KeyEvent, action: Option<Action>) -> Effect {
+    pub fn handle(&mut self, _key: &KeyEvent, action: Option<Action>) -> Effect {
         if let Some(forward) = action.and_then(tab_forward) {
             self.step_focus(forward);
             return Effect::None;
         }
-        match (action, key.code) {
-            (Some(Action::Back), _) => return Effect::Goto(Screen::MainMenu),
-            (Some(Action::Select), _) => return self.activate(),
-            (Some(Action::Up), _) => self.move_selection(|list, len| list.step(-1, len)),
-            (Some(Action::Down), _) => self.move_selection(|list, len| list.step(1, len)),
-            (_, KeyCode::PageUp) => self.move_selection(|list, len| list.page_by(true, len)),
-            (_, KeyCode::PageDown) => self.move_selection(|list, len| list.page_by(false, len)),
-            (_, KeyCode::Home) => self.move_selection(|list, len| list.select(0, len)),
-            (_, KeyCode::End) => self.move_selection(|list, len| list.select(len, len)),
-            (_, KeyCode::Char('c' | 'C')) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
-                return self.copy();
-            }
-            (_, KeyCode::Char('w')) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
-                return self.check(false);
-            }
-            (_, KeyCode::Char('W')) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
-                return self.check(true);
-            }
-            _ => {}
+        let Some(action) = action else {
+            return Effect::None;
+        };
+        match action {
+            Action::Back => return Effect::Goto(Screen::MainMenu),
+            Action::Select => return self.activate(),
+            Action::Up => self.move_selection(|list, len| list.step(-1, len)),
+            Action::Down => self.move_selection(|list, len| list.step(1, len)),
+            Action::PageUp => self.move_selection(|list, len| list.page_by(true, len)),
+            Action::PageDown => self.move_selection(|list, len| list.page_by(false, len)),
+            Action::Home => self.move_selection(|list, len| list.select(0, len)),
+            Action::End => self.move_selection(|list, len| list.select(len, len)),
+            Action::CopySeed => return self.copy(),
+            Action::CheckWinnable => return self.check(false),
+            Action::CheckAllWinnable => return self.check(true),
+            Action::Left
+            | Action::Right
+            | Action::FocusNext
+            | Action::FocusPrevious
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen => {}
         }
         Effect::None
     }

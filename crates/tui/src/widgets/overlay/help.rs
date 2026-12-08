@@ -13,6 +13,7 @@ use super::dialog::{self, Button, Geometry};
 use super::help_keys::HelpKeys;
 use super::tabs::{self, HelpTab, draw_footer_buttons, draw_top_tabs, help_footer_segments};
 use crate::action::{Action, HelpGroup};
+use crate::app::Screen;
 use crate::i18n::{t, tf};
 use crate::input::{KEY_TABLE, KeySpec, primary_key};
 use crate::layout::{HelpScale, InterfaceSize, Scale};
@@ -109,21 +110,20 @@ fn terminal_zoom(group: HelpGroup) -> Option<Row> {
     })
 }
 
-/// Every topic: the key table grouped by [`HelpGroup`], then the game menu keys and the mouse gestures.
+/// Every topic for the board help (used by board-level help layout tests).
 #[cfg(test)]
 pub fn sections() -> Vec<Section> {
-    sections_for(WasteKey::Automatic)
+    sections_for(Screen::Board, WasteKey::Automatic)
 }
 
-/// Every topic for the effective `waste_key` mode.
-pub fn sections_for(waste_key: WasteKey) -> Vec<Section> {
+/// Every topic visible on `scope` for the effective `waste_key` mode.
+pub fn sections_for(scope: Screen, waste_key: WasteKey) -> Vec<Section> {
     let mut sections: Vec<Section> = HelpGroup::ALL
         .into_iter()
-        .map(|group| Section {
-            title: t(group.title_key()).into_owned(),
-            rows: KEY_TABLE
+        .filter_map(|group| {
+            let mut rows: Vec<Row> = KEY_TABLE
                 .iter()
-                .filter(|binding| binding.group == group)
+                .filter(|binding| binding.group == group && binding.scope.matches(scope))
                 .filter_map(|binding| {
                     let label_key = if binding.action == Action::WasteQuickMove {
                         waste_key.display()?.help_key
@@ -141,21 +141,29 @@ pub fn sections_for(waste_key: WasteKey) -> Vec<Section> {
                     })
                 })
                 .chain(terminal_zoom(group))
-                .collect(),
+                .collect();
+            if group == HelpGroup::GameMenu && scope == Screen::GameSelect {
+                rows.extend(game_menu::extra_rows());
+            }
+            (!rows.is_empty()).then(|| Section {
+                title: t(group.title_key()).into_owned(),
+                rows,
+            })
         })
         .collect();
-    sections.push(game_menu::section());
-    sections.push(Section {
-        title: t("help.group.mouse").into_owned(),
-        rows: GESTURES
-            .iter()
-            .map(|(keys, text)| Row {
-                keys: t(keys).into_owned(),
-                text: t(text).into_owned(),
-            })
-            .collect(),
-    });
-    sections.push(win::section());
+    if scope == Screen::Board {
+        sections.push(Section {
+            title: t("help.group.mouse").into_owned(),
+            rows: GESTURES
+                .iter()
+                .map(|(keys, text)| Row {
+                    keys: t(keys).into_owned(),
+                    text: t(text).into_owned(),
+                })
+                .collect(),
+        });
+        sections.push(win::section());
+    }
     sections
 }
 
@@ -167,12 +175,18 @@ pub(super) struct Columns {
 }
 
 impl Columns {
-    pub(super) fn new_with(key_padding: usize, waste_key: WasteKey) -> Self {
-        let mut sections = sections_for(waste_key);
-        let mut right = sections.split_off(LEFT_TOPICS.min(sections.len()));
-        if let Some(win) = right.pop() {
-            sections.push(win);
-        }
+    pub(super) fn new_with(key_padding: usize, scope: Screen, waste_key: WasteKey) -> Self {
+        let mut sections = sections_for(scope, waste_key);
+        let right = if scope == Screen::Board {
+            let mut right = sections.split_off(LEFT_TOPICS.min(sections.len()));
+            if let Some(win) = right.pop() {
+                sections.push(win);
+            }
+            right
+        } else {
+            let mid = sections.len().div_ceil(2);
+            sections.split_off(mid)
+        };
         let key_width = sections
             .iter()
             .chain(&right)
@@ -234,17 +248,30 @@ fn width_for_scale(columns: &Columns, scale: &HelpScale) -> u16 {
         .max(tabs::rules_footer_min_width())
 }
 
+fn sizing_width_for_scale(scale: &HelpScale) -> u16 {
+    [
+        Screen::MainMenu,
+        Screen::GameSelect,
+        Screen::Board,
+        Screen::Settings,
+        Screen::Stats,
+    ]
+    .into_iter()
+    .map(|scope| {
+        let columns = Columns::new_with(scale.key_padding, scope, WasteKey::Automatic);
+        width_for_scale(&columns, scale)
+    })
+    .max()
+    .unwrap_or(scale.min_width)
+}
+
 /// The resolved scale step for the help window inside `area` (falls back if narrower than `area`).
 pub(super) fn scale_in(area: Rect, size: InterfaceSize) -> &'static Scale {
     size.fit(|scale| {
         if scale.help.min_width > area.width {
             return false;
         }
-        scale.size <= InterfaceSize::M
-            || width_for_scale(
-                &Columns::new_with(scale.help.key_padding, WasteKey::Automatic),
-                &scale.help,
-            ) <= area.width
+        scale.size <= InterfaceSize::M || sizing_width_for_scale(&scale.help) <= area.width
     })
     .scale()
 }
@@ -258,8 +285,7 @@ pub(super) fn geometry(area: Rect) -> Geometry {
 /// The box of the help window, centered in `area` at `size`.
 pub(super) fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
     let scale = scale_in(area, size);
-    let columns = Columns::new_with(scale.help.key_padding, WasteKey::Automatic);
-    let width = width_for_scale(&columns, &scale.help);
+    let width = sizing_width_for_scale(&scale.help);
     dialog::boxed_for(
         area,
         width,
@@ -274,7 +300,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &HelpKeys, ctx: &ViewCtx<'_>) 
     let scale = scale_in(area, ctx.settings.interface_size);
     let geometry = geometry_for(area, ctx.settings.interface_size);
     dialog::draw_box(frame, &geometry, &t("common.dialog.help_title"), ctx);
-    let columns = Columns::new_with(scale.help.key_padding, state.waste_key);
+    let columns = Columns::new_with(scale.help.key_padding, state.scope, state.waste_key);
     let (top_tab_row, text, rule, footer) = parts(geometry.body);
     draw_top_tabs(frame, top_tab_row, HelpTab::Keys, true, ctx);
     let body = Rect {

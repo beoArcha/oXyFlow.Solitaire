@@ -6,7 +6,7 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
 use super::{HelpTab, HelpWindow, HowToPlay, Rules};
-use crate::app::Modal;
+use crate::app::{Modal, Screen};
 use crate::caps::TerminalCaps;
 use crate::i18n;
 use crate::screens::Effect;
@@ -97,7 +97,7 @@ fn the_title_from_help_stays_when_the_game_changes() {
 fn switching_between_keys_and_rules_by_key_and_mouse() {
     let mut h = harness(TRUE_COLOR);
     h.type_char('?');
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(current_tab(&h), Some(HelpTab::Keys));
 
     h.press(KeyCode::Tab);
     assert_eq!(shown(&h), Some(Rules::Klondike));
@@ -194,6 +194,86 @@ fn rules_active_tab_keeps_accent_color_and_underline_like_keys_and_command_line(
     let (cli_col, cli_row) = h.find("[Command line]").expect("[Command line] tab");
     let cli_style = h.terminal.backend().buffer()[(cli_col, cli_row)].style();
     assert_eq!(rules_style, cli_style);
+}
+
+#[test]
+fn help_shows_only_the_bindings_of_the_current_screen() {
+    let mut menu = harness(TRUE_COLOR);
+    menu.type_char('?');
+    let menu_text = menu.text();
+    assert!(menu_text.contains("Navigation"), "{menu_text}");
+    assert!(!menu_text.contains("Finish game"), "{menu_text}");
+    assert!(!menu_text.contains("Game menu"), "{menu_text}");
+    assert!(!menu_text.contains("Listen"), "{menu_text}");
+    assert!(!menu_text.contains("Copy seed"), "{menu_text}");
+
+    let mut select = harness(TRUE_COLOR);
+    select.app.apply(Effect::Goto(Screen::GameSelect));
+    select.type_char('?');
+    let select_text = select.text();
+    assert!(select_text.contains("Game menu"), "{select_text}");
+    assert!(select_text.contains("Favorite"), "{select_text}");
+    assert!(select_text.contains("Undo on or off"), "{select_text}");
+    assert!(!select_text.contains("Finish game"), "{select_text}");
+    assert!(!select_text.contains("Stock"), "{select_text}");
+
+    let mut settings = harness(TRUE_COLOR);
+    settings.app.apply(Effect::Goto(Screen::Settings));
+    settings.type_char('?');
+    let settings_text = settings.text();
+    assert!(settings_text.contains("Next tab"), "{settings_text}");
+    assert!(settings_text.contains("Listen"), "{settings_text}");
+    assert!(!settings_text.contains("Finish game"), "{settings_text}");
+    assert!(!settings_text.contains("Game menu"), "{settings_text}");
+
+    let mut stats = harness(TRUE_COLOR);
+    stats.app.apply(Effect::Goto(Screen::Stats));
+    stats.type_char('?');
+    let stats_text = stats.text();
+    assert!(stats_text.contains("Copy seed"), "{stats_text}");
+    assert!(stats_text.contains("Check all unchecked"), "{stats_text}");
+    assert!(!stats_text.contains("Finish game"), "{stats_text}");
+    assert!(!stats_text.contains("Game menu"), "{stats_text}");
+
+    let mut board = playing(Variant::Klondike(DrawCount::One));
+    board.type_char('?');
+    assert!(board.text().contains("Stock"));
+    board.press(KeyCode::PageDown);
+    let board_text = board.text();
+    assert!(board_text.contains("Finish game"), "{board_text}");
+    assert!(!board_text.contains("Game menu"), "{board_text}");
+    assert!(!board_text.contains("Next tab"), "{board_text}");
+    assert!(!board_text.contains("Page up"), "{board_text}");
+}
+
+#[test]
+fn settings_help_omits_keys_that_do_nothing_there() {
+    let mut settings = harness(TRUE_COLOR);
+    settings.app.apply(Effect::Goto(Screen::Settings));
+    settings.type_char('?');
+    let help_text = settings.text();
+    assert!(help_text.contains("Next tab"), "{help_text}");
+    assert!(help_text.contains("Previous tab"), "{help_text}");
+    assert!(help_text.contains("Listen"), "{help_text}");
+    for absent in ["Page up", "Page down", "First item", "Last item"] {
+        assert!(
+            !help_text.contains(absent),
+            "unexpected {absent:?} in:\n{help_text}"
+        );
+    }
+    settings.press(KeyCode::Esc);
+
+    let before = settings.text();
+    for code in [
+        KeyCode::PageUp,
+        KeyCode::PageDown,
+        KeyCode::Home,
+        KeyCode::End,
+    ] {
+        settings.press(code);
+        assert_eq!(settings.app.screen(), Screen::Settings);
+        assert_eq!(settings.text(), before, "{code:?} changed Settings");
+    }
 }
 
 #[test]

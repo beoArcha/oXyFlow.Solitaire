@@ -370,8 +370,8 @@ fn the_window_footer_names_the_close_key_and_its_button_closes_it() {
 fn the_compact_do_row_keeps_working_and_the_key_is_in_help() {
     let mut h = english(KLONDIKE, COMPACT);
     h.type_char('?');
-    assert!(h.text().contains("Winnable?"));
     h.press(KeyCode::PageDown);
+    assert!(h.text().contains("Winnable?"));
     assert!(h.text().contains("Possible moves panel"));
 }
 

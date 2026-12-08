@@ -35,7 +35,8 @@ pub(crate) fn without_caps_lock(key: KeyEvent) -> KeyEvent {
 mod tests {
     use super::*;
     use crate::action::Action;
-    use crate::input::{KEY_TABLE, action_for_key};
+    use crate::app::Screen;
+    use crate::input::{KEY_TABLE, action_for_key, action_for_key_in};
 
     fn action(letter: char, modifiers: KeyModifiers) -> Option<Action> {
         action_for_key(&without_caps_lock(KeyEvent::new(
@@ -44,25 +45,47 @@ mod tests {
         )))
     }
 
+    fn action_in(letter: char, modifiers: KeyModifiers, screen: Screen) -> Option<Action> {
+        action_for_key_in(
+            &without_caps_lock(KeyEvent::new(KeyCode::Char(letter), modifiers)),
+            screen,
+        )
+    }
+
     #[test]
     fn caps_lock_changes_no_shortcut_where_shift_is_reported() {
-        for spec in KEY_TABLE.iter().flat_map(|binding| binding.keys) {
-            let KeyCode::Char(letter) = spec.code else {
-                continue;
+        let screens = [
+            Screen::Board,
+            Screen::MainMenu,
+            Screen::GameSelect,
+            Screen::Settings,
+            Screen::Stats,
+        ];
+        for binding in KEY_TABLE.iter() {
+            let Some(&screen) = screens
+                .iter()
+                .find(|&&screen| binding.scope.matches(screen))
+            else {
+                panic!("no screen for {:?}", binding.action);
             };
-            let modifiers = if letter.is_ascii_uppercase() {
-                spec.modifiers | KeyModifiers::SHIFT
-            } else {
-                spec.modifiers
-            };
-            let swapped = if letter.is_ascii_uppercase() {
-                letter.to_ascii_lowercase()
-            } else {
-                letter.to_ascii_uppercase()
-            };
-            let expected = action(letter, modifiers);
-            assert!(expected.is_some(), "{letter}");
-            assert_eq!(action(swapped, modifiers), expected, "{letter}");
+            for spec in binding.keys {
+                let KeyCode::Char(letter) = spec.code else {
+                    continue;
+                };
+                let modifiers = if letter.is_ascii_uppercase() {
+                    spec.modifiers | KeyModifiers::SHIFT
+                } else {
+                    spec.modifiers
+                };
+                let swapped = if letter.is_ascii_uppercase() {
+                    letter.to_ascii_lowercase()
+                } else {
+                    letter.to_ascii_uppercase()
+                };
+                let expected = action_in(letter, modifiers, screen);
+                assert!(expected.is_some(), "{letter}");
+                assert_eq!(action_in(swapped, modifiers, screen), expected, "{letter}");
+            }
         }
     }
 

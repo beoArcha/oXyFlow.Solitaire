@@ -6,6 +6,7 @@ use crate::action::HelpGroup;
 use crate::app::Screen;
 use crate::i18n::t;
 use crate::input::{KEY_TABLE, KeySpec};
+use crate::settings::WasteKey;
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEventKind};
 
 fn key() -> KeyEvent {
@@ -170,31 +171,33 @@ fn clicks_outside_the_buttons_keep_the_modal_open() {
 
 #[test]
 fn help_sections_list_every_binding_of_the_key_table_once() {
-    let rows: Vec<Row> = help::sections()
-        .into_iter()
-        .flat_map(|section| section.rows)
-        .collect();
-    let game_menu = 6;
-    let gestures = 5;
-    let win = 4;
-    let terminal_zoom = 1;
-    assert_eq!(
-        rows.len(),
-        KEY_TABLE.len() + game_menu + gestures + win + terminal_zoom
-    );
-    for binding in KEY_TABLE.iter() {
-        let keys = binding
-            .keys
-            .iter()
-            .map(KeySpec::display)
-            .collect::<Vec<_>>()
-            .join(" / ");
-        let label = t(binding.action.label_key()).into_owned();
-        let matching = rows
-            .iter()
-            .filter(|row| row.keys == keys && row.text == label)
-            .count();
-        assert_eq!(matching, 1, "{keys} {label}");
+    let screens = [
+        Screen::MainMenu,
+        Screen::GameSelect,
+        Screen::Board,
+        Screen::Settings,
+        Screen::Stats,
+    ];
+    for screen in screens {
+        let rows: Vec<Row> = help::sections_for(screen, WasteKey::Automatic)
+            .into_iter()
+            .flat_map(|section| section.rows)
+            .collect();
+        for binding in KEY_TABLE.iter() {
+            let keys = binding
+                .keys
+                .iter()
+                .map(KeySpec::display)
+                .collect::<Vec<_>>()
+                .join(" / ");
+            let label = t(binding.action.label_key()).into_owned();
+            let matching = rows
+                .iter()
+                .filter(|row| row.keys == keys && row.text == label)
+                .count();
+            let expected = usize::from(binding.scope.matches(screen));
+            assert_eq!(matching, expected, "{screen:?}: {keys} {label}");
+        }
     }
 }
 
@@ -206,12 +209,22 @@ fn help_topics_follow_the_help_groups_then_the_game_menu_and_the_mouse() {
         .collect();
     let mut expected: Vec<String> = HelpGroup::ALL
         .iter()
+        .filter(|group| {
+            KEY_TABLE
+                .iter()
+                .any(|b| b.group == **group && b.scope.matches(Screen::Board))
+        })
         .map(|group| t(group.title_key()).into_owned())
         .collect();
-    expected.push(t("help.group.game_menu").into_owned());
     expected.push(t("help.group.mouse").into_owned());
     expected.push(t("help.group.win").into_owned());
     assert_eq!(titles, expected);
+
+    let select_titles: Vec<String> = help::sections_for(Screen::GameSelect, WasteKey::Automatic)
+        .into_iter()
+        .map(|section| section.title)
+        .collect();
+    assert!(select_titles.contains(&t("help.group.game_menu").into_owned()));
 }
 
 #[test]

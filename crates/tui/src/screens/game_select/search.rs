@@ -44,7 +44,7 @@ pub(super) fn draw_field(
 
 /// Draws the legend of the two marks.
 pub(super) fn draw_legend(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
-    let key = primary_key(Action::Finish).unwrap_or_default();
+    let key = primary_key(Action::ToggleFavourite).unwrap_or_default();
     let text = tf(
         "menu.legend",
         &[
