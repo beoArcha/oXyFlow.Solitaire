@@ -115,7 +115,37 @@ pub fn handle_for(
             Action::Up => state.scroll_by(-1),
             Action::Down => state.scroll_by(1),
             Action::Select | Action::Back => return Some(Effect::None),
-            _ => {}
+            Action::Left
+            | Action::Right
+            | Action::FocusNext
+            | Action::FocusPrevious
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed => {}
         },
     }
     None
@@ -132,10 +162,9 @@ pub fn handle_mouse_for(
     let geometry = geometry_for(area, size);
     let text = parts(geometry.body).text;
     state.set_view(text.height);
-    match mouse::wheel_action(event) {
-        Some(Action::Up) => state.scroll_by(-WHEEL_LINES),
-        Some(Action::Down) => state.scroll_by(WHEEL_LINES),
-        _ => {}
+    let delta = super::nav::wheel_delta(event, WHEEL_LINES);
+    if delta != 0 {
+        state.scroll_by(delta);
     }
     let track = scrollbar::track_of(text);
     let metrics = state.metrics(track.height);

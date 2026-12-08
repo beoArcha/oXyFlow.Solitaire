@@ -2,7 +2,7 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::Field;
+use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::{focus_in_tab, open_settings};
 use crate::action::Action;
@@ -57,7 +57,7 @@ fn sound_row_footer_names_arrows_tabs_enter_on_off_and_back_in_every_locale() {
         set_locale(locale);
         let mut h = open_settings();
         h.resize(100, 30);
-        focus_in_tab(&mut h, Tab::Sound, Field::Master);
+        focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
         let arrows = tf("settings.footer.arrows", &[("arrows", "◄ ►")]);
         let prev = primary_key(Action::FocusPrevious).unwrap_or_default();
         let next = primary_key(Action::FocusNext).unwrap_or_default();

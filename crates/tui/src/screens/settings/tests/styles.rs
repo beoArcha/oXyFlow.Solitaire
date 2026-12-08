@@ -1,6 +1,6 @@
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::{Field, Step, back_styles, front_styles};
+use super::super::options::{Field, SoundField, Step, back_styles, front_styles};
 use super::super::tabs::Tab;
 use super::super::values::unavailable_reason_key;
 use super::{changed, focus_in_tab, open_settings, value};
@@ -13,14 +13,14 @@ use crate::test_support::{Harness, TRUE_COLOR, sound_styles};
 #[test]
 fn the_sound_style_row_cycles_through_every_embedded_style_both_ways() {
     let base = Settings::default();
-    let retro = changed(Field::SoundStyle, &base, Step::Next);
+    let retro = changed(Field::Sound(SoundField::Style), &base, Step::Next);
     assert_eq!(retro.sound_style, "retro");
     assert_eq!(
-        changed(Field::SoundStyle, &retro, Step::Next).sound_style,
+        changed(Field::Sound(SoundField::Style), &retro, Step::Next).sound_style,
         "default"
     );
     assert_eq!(
-        changed(Field::SoundStyle, &base, Step::Previous).sound_style,
+        changed(Field::Sound(SoundField::Style), &base, Step::Previous).sound_style,
         "retro"
     );
 }
@@ -60,7 +60,7 @@ fn a_saved_sound_style_that_no_longer_exists_falls_back_to_default() {
 #[test]
 fn choosing_retro_in_settings_reaches_the_audio_output() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Sound, Field::SoundStyle);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Style));
     h.press(KeyCode::Enter);
     assert_eq!(h.app.settings().sound_style, "retro");
     assert_eq!(configured_style(&h).as_deref(), Some("retro"));
@@ -69,12 +69,12 @@ fn choosing_retro_in_settings_reaches_the_audio_output() {
 #[test]
 fn the_sound_style_row_shows_the_style_name() {
     let base = Settings::default();
-    assert_eq!(value(Field::SoundStyle, &base), "Soft");
+    assert_eq!(value(Field::Sound(SoundField::Style), &base), "Soft");
     let retro = Settings {
         sound_style: "retro".to_owned(),
         ..Settings::default()
     };
-    assert_eq!(value(Field::SoundStyle, &retro), "Retro");
+    assert_eq!(value(Field::Sound(SoundField::Style), &retro), "Retro");
 }
 
 #[test]
@@ -202,7 +202,7 @@ fn unknown_style_ids_move_to_the_first_offer() {
         back_styles()[0]
     );
     assert_eq!(
-        changed(Field::SoundStyle, &settings, Step::Next).sound_style,
+        changed(Field::Sound(SoundField::Style), &settings, Step::Next).sound_style,
         "default"
     );
 }

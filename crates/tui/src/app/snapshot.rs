@@ -133,9 +133,11 @@ pub enum OverlayKind {
 impl OverlayKind {
     fn of(modal: &Modal) -> Self {
         match modal {
-            Modal::Help(_) => Self::Help,
-            Modal::HowToPlay(_) => Self::HowToPlay,
-            Modal::CommandLine(_) => Self::CommandLine,
+            Modal::Help(help) => match help.tab {
+                crate::widgets::overlay::HelpTab::Keys => Self::Help,
+                crate::widgets::overlay::HelpTab::Rules => Self::HowToPlay,
+                crate::widgets::overlay::HelpTab::CommandLine => Self::CommandLine,
+            },
             Modal::Guide(_) => Self::Guide,
             Modal::Moves(_) => Self::Moves,
             Modal::Quick(_) => Self::Quick,
@@ -269,7 +271,19 @@ impl App {
         };
         let last_error = data.last_error.or_else(|| match &self.modal {
             Some(Modal::Alert { message }) => Some(t(message).into_owned()),
-            _ => None,
+            Some(
+                Modal::Help(_)
+                | Modal::Guide(_)
+                | Modal::Moves(_)
+                | Modal::Quick(_)
+                | Modal::Pause { .. }
+                | Modal::Confirm { .. }
+                | Modal::GraphicsCheck(_)
+                | Modal::Search(_)
+                | Modal::Win { .. }
+                | Modal::NoMoves { .. },
+            )
+            | None => None,
         });
         UiSnapshot {
             screen: ScreenKind::from(self.screen),

@@ -6,11 +6,10 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
 use ratatui::layout::{Constraint, Layout, Rect};
 
-use super::how_to_play::RulesContext;
+use super::help;
+use super::nav::HelpWindow;
 use super::tabs::HelpTab;
-use super::{help, nav};
 use crate::action::Action;
-use crate::app::Modal;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 
@@ -34,12 +33,11 @@ pub const MAX_WIDTH: u16 = InterfaceSize::M.scale().dock.max_width;
 const WHEEL_LINES: i32 = 3;
 const ARROW_HIT: u16 = 2;
 
-/// Where the keys go while the help window is open, and how far its docked text is scrolled.
-/// `focused` is true when the docked window has the keys; the board has them otherwise.
+/// Where the keys go while the help window is open: `focused` is true when the docked window has
+/// the keys; the board has them otherwise.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct DockState {
     pub focused: bool,
-    pub scroll: u16,
 }
 
 /// The rows of a docked window: the tab row, the game row, the text and the footer. The text
@@ -160,57 +158,41 @@ pub fn close_rect(rect: Rect) -> Rect {
     Rect::new(footer.right().saturating_sub(width), footer.y, width, 1)
 }
 
-fn rules_of(modal: &Modal) -> Option<RulesContext> {
-    match modal {
-        Modal::HowToPlay(state) => Some(state.context()),
-        _ => None,
-    }
-}
-
 /// The largest scroll offset of the docked text, in wrapped lines.
-pub fn max_scroll(modal: &Modal, rect: Rect) -> u16 {
-    let total = dock_view::body(modal, text_width(rect)).len();
+pub fn max_scroll(help: &HelpWindow, rect: Rect) -> u16 {
+    let total = dock_view::body(help, text_width(rect)).len();
     let view = usize::from(parts(rect).text.height);
     u16::try_from(total.saturating_sub(view)).unwrap_or(u16::MAX)
 }
 
-fn scroll(state: &mut DockState, modal: &Modal, rect: Rect, lines: i32) {
-    let max = i32::from(max_scroll(modal, rect));
-    let target = i32::from(state.scroll).saturating_add(lines).clamp(0, max);
-    state.scroll = u16::try_from(target).unwrap_or(0);
+fn scroll(help: &mut HelpWindow, rect: Rect, lines: i32) {
+    let max = i32::from(max_scroll(help, rect));
+    let target = i32::from(help.scroll()).saturating_add(lines).clamp(0, max);
+    help.set_scroll(u16::try_from(target).unwrap_or(0));
 }
 
-fn show(state: &mut DockState, modal: &mut Modal, rules: RulesContext, tab: HelpTab) {
-    let rules = rules_of(modal).unwrap_or(rules);
-    *modal = nav::modal_for(tab, rules);
-    state.scroll = 0;
-}
-
-fn switch_tab(state: &mut DockState, modal: &mut Modal, rules: RulesContext, forward: bool) {
-    let Some(current) = nav::tab_of(modal) else {
-        return;
-    };
-    let tab = if forward {
-        current.next()
-    } else {
-        current.previous()
-    };
-    show(state, modal, rules, tab);
-}
-
-fn go_to(state: &mut DockState, modal: &mut Modal, rules: RulesContext, tab: HelpTab) {
-    if nav::tab_of(modal) != Some(tab) {
-        show(state, modal, rules, tab);
+fn switch_to(help: &mut HelpWindow, tab: HelpTab) {
+    if help.tab != tab {
+        help.tab = tab;
     }
 }
 
-/// Left or Right: the next or previous game on the Rules tab, the next or previous tab otherwise.
-fn step(state: &mut DockState, modal: &mut Modal, rules: RulesContext, forward: bool) {
-    if let Modal::HowToPlay(game) = modal {
-        game.switch(forward);
-        state.scroll = 0;
+fn switch_tab(help: &mut HelpWindow, forward: bool) {
+    let tab = if forward {
+        help.tab.next()
     } else {
-        switch_tab(state, modal, rules, forward);
+        help.tab.previous()
+    };
+    switch_to(help, tab);
+}
+
+/// Left or Right: the next or previous sub-tab on tabs with sub-tabs, the next or previous tab
+/// otherwise.
+fn step(help: &mut HelpWindow, forward: bool) {
+    if help.tab.has_sub_tabs() {
+        help.step_sub_tab(forward);
+    } else {
+        switch_tab(help, forward);
     }
 }
 
@@ -218,32 +200,58 @@ fn step(state: &mut DockState, modal: &mut Modal, rules: RulesContext, forward: 
 /// closes it. Tab and Shift+Tab step the tabs, Left and Right the games or the tabs, Up, Down,
 /// PageUp, PageDown, Home and End scroll, `?` and `i` jump to the Keys and Rules tabs.
 pub fn handle_key(
-    state: &mut DockState,
-    modal: &mut Modal,
+    help: &mut HelpWindow,
     rect: Rect,
-    rules: impl Into<RulesContext>,
     key: &KeyEvent,
     action: Option<Action>,
 ) -> Option<Effect> {
-    let rules = rules.into();
     let page = i32::from(parts(rect).text.height.max(2)) - 1;
     match key.code {
-        KeyCode::PageUp => scroll(state, modal, rect, -page),
-        KeyCode::PageDown => scroll(state, modal, rect, page),
-        KeyCode::Home => state.scroll = 0,
-        KeyCode::End => state.scroll = max_scroll(modal, rect),
-        KeyCode::Tab => switch_tab(state, modal, rules, true),
-        KeyCode::BackTab => switch_tab(state, modal, rules, false),
+        KeyCode::PageUp => scroll(help, rect, -page),
+        KeyCode::PageDown => scroll(help, rect, page),
+        KeyCode::Home => help.set_scroll(0),
+        KeyCode::End => help.set_scroll(max_scroll(help, rect)),
+        KeyCode::Tab => switch_tab(help, true),
+        KeyCode::BackTab => switch_tab(help, false),
         KeyCode::Esc | KeyCode::Enter => return Some(Effect::None),
         _ => match action? {
-            Action::Up => scroll(state, modal, rect, -1),
-            Action::Down => scroll(state, modal, rect, 1),
-            Action::Left => step(state, modal, rules, false),
-            Action::Right => step(state, modal, rules, true),
+            Action::Up => scroll(help, rect, -1),
+            Action::Down => scroll(help, rect, 1),
+            Action::Left => step(help, false),
+            Action::Right => step(help, true),
             Action::Select | Action::Back => return Some(Effect::None),
-            Action::Help => go_to(state, modal, rules, HelpTab::Keys),
-            Action::Rules => go_to(state, modal, rules, HelpTab::Rules),
-            _ => {}
+            other @ (Action::Help | Action::Rules) => {
+                if let Some(tab) = HelpTab::from_action(other) {
+                    switch_to(help, tab);
+                }
+            }
+            Action::FocusNext
+            | Action::FocusPrevious
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed => {}
         },
     }
     None
@@ -278,37 +286,27 @@ fn arrow_at(row: Rect, name: &str, cell: (u16, u16)) -> Option<bool> {
 /// Handles a mouse event on the docked window at `rect`: the wheel scrolls, the arrows of the tab
 /// row and of the game row switch tabs and games, and Close closes the window (`Some`). Events
 /// outside `rect` are not the window's.
-pub fn handle_mouse(
-    state: &mut DockState,
-    modal: &mut Modal,
-    rect: Rect,
-    rules: impl Into<RulesContext>,
-    event: &MouseEvent,
-) -> Option<Effect> {
-    let rules = rules.into();
+pub fn handle_mouse(help: &mut HelpWindow, rect: Rect, event: &MouseEvent) -> Option<Effect> {
     let cell = (event.column, event.row);
     if !mouse::contains(rect, cell) {
         return None;
     }
-    match mouse::wheel_action(event) {
-        Some(Action::Up) => scroll(state, modal, rect, -WHEEL_LINES),
-        Some(Action::Down) => scroll(state, modal, rect, WHEEL_LINES),
-        _ => {}
+    let delta = super::nav::wheel_delta(event, WHEEL_LINES);
+    if delta != 0 {
+        scroll(help, rect, delta);
     }
     let press = mouse::left_press(event)?;
     if mouse::contains(close_rect(rect), press) {
         return Some(Effect::None);
     }
     let places = parts(rect);
-    if let Some(tab) = nav::tab_of(modal)
-        && let Some(forward) = arrow_at(places.top, &t(tab.label_key()), press)
-    {
-        switch_tab(state, modal, rules, forward);
+    if let Some(forward) = arrow_at(places.top, &t(help.tab.label_key()), press) {
+        switch_tab(help, forward);
     }
-    if let Some(game) = rules_of(modal)
-        && let Some(forward) = arrow_at(places.games, &t(game.rules.name_key()), press)
+    if let Some(label_key) = help.sub_tab_label_key()
+        && let Some(forward) = arrow_at(places.games, &t(label_key), press)
     {
-        step(state, modal, rules, forward);
+        step(help, forward);
     }
     None
 }

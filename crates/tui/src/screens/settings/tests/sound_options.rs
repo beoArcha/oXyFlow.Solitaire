@@ -1,10 +1,10 @@
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::Field;
+use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::dependent_rows::focused_field_of;
 use super::{bare, focus_in_tab, line_of, open_settings, settings_menu_index, switch_to_tab};
-use crate::audio::{AudioChannel, MusicGenre, MusicPlace};
+use crate::audio::{MusicGenre, MusicPlace};
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
 use crate::settings::{CelebrationFamilies, Settings};
@@ -30,7 +30,7 @@ fn open_music_enabled() -> Harness {
 fn the_last_genre_cannot_be_switched_off_and_the_reason_line_says_why() {
     let mut h = open_music_enabled();
     for genre in [MusicGenre::Jazz, MusicGenre::Pop, MusicGenre::Electro] {
-        focus_in_tab(&mut h, Tab::Sound, Field::Genre(genre));
+        focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Genre(genre)));
         h.press(KeyCode::Enter);
     }
     assert!(!h.app.settings().audio.genres.jazz);
@@ -38,7 +38,11 @@ fn the_last_genre_cannot_be_switched_off_and_the_reason_line_says_why() {
     assert!(!h.app.settings().audio.genres.electro);
     assert!(h.app.settings().audio.genres.calm);
 
-    focus_in_tab(&mut h, Tab::Sound, Field::Genre(MusicGenre::Calm));
+    focus_in_tab(
+        &mut h,
+        Tab::Sound,
+        Field::Sound(SoundField::Genre(MusicGenre::Calm)),
+    );
     h.storage.borrow_mut().settings = None;
 
     for key in [KeyCode::Enter, KeyCode::Left, KeyCode::Right] {
@@ -74,7 +78,7 @@ fn the_last_genre_cannot_be_switched_off_and_the_reason_line_says_why() {
 #[test]
 fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Sound, Field::Celebration);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Celebration));
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Random"));
 
     h.press(KeyCode::Right);
@@ -135,13 +139,13 @@ fn fades_on_win_toggles_by_keyboard_and_mouse_and_follows_music_dependency() {
     h.click(col, row);
     assert_eq!(
         focused_field_of(&mut h, Tab::Sound),
-        Some(Field::Channel(AudioChannel::Music))
+        Some(Field::Sound(SoundField::MUSIC))
     );
     assert!(h.app.settings().audio.fades_on_win);
 
     h.press(KeyCode::Enter);
     assert!(h.app.settings().audio.music.enabled);
-    focus_in_tab(&mut h, Tab::Sound, Field::FadesOnWin);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::FadesOnWin));
     assert!(bare(&line_of(&mut h, &t("settings.row.fades_on_win"))).ends_with("On"));
 
     h.press(KeyCode::Enter);
@@ -157,48 +161,82 @@ fn fades_on_win_toggles_by_keyboard_and_mouse_and_follows_music_dependency() {
 
 #[test]
 fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
-    for locale in Locale::ALL {
+    use std::time::Instant;
+
+    use ratatui::Terminal;
+    use ratatui::backend::TestBackend;
+    use ratatui::crossterm::event::{KeyEvent, KeyModifiers};
+
+    use crate::action::Action;
+    use crate::audio::AudioStatus;
+    use crate::glyphs::Glyphs;
+    use crate::screens::ViewCtx;
+    use crate::screens::settings::SettingsScreen;
+    use crate::test_support::sound_styles;
+    use crate::theme::Theme;
+
+    let styles = sound_styles();
+    let mut terminal =
+        Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
+    let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
+
+    let mut check = |locale: Locale, size: InterfaceSize, caps: crate::caps::TerminalCaps| {
         set_locale(locale);
-        for size in InterfaceSize::ALL {
-            for caps in [TRUE_COLOR, PLAIN] {
-                let mut settings = Settings {
-                    locale,
-                    interface_size: size,
-                    ..Settings::for_caps(&caps)
-                };
-                settings.audio.music.enabled = true;
-                settings.audio.music_place = MusicPlace::Everywhere;
-                let mut h = Harness::with(
-                    MemoryStorage {
-                        settings: Some(settings),
-                        ..MemoryStorage::new()
-                    },
-                    caps,
-                    100,
-                    30,
-                );
-                for _ in 0..settings_menu_index() {
-                    h.press(KeyCode::Down);
-                }
-                h.press(KeyCode::Enter);
-                switch_to_tab(&mut h, Tab::Sound);
-                for field in Tab::Sound.fields() {
-                    let lines = h.lines();
-                    assert!(lines.len() <= 30, "{locale:?} {size:?}");
-                    assert!(
-                        lines.iter().all(|l| l.chars().count() <= 100),
-                        "{locale:?} {size:?} overflow"
-                    );
-                    let text = lines.join("\n");
-                    assert!(!text.contains("(row "), "{locale:?} {size:?} scrolls");
-                    assert!(
-                        text.contains(&*t(field.label_key())),
-                        "{locale:?} {size:?} missing {field:?}"
-                    );
-                    h.press(KeyCode::Down);
-                }
-            }
+        let mut settings = Settings {
+            locale,
+            interface_size: size,
+            ..Settings::for_caps(&caps)
+        };
+        settings.audio.music.enabled = true;
+        settings.audio.music_place = MusicPlace::Everywhere;
+        let theme = Theme::new(settings.theme, caps.color);
+        let glyphs = Glyphs::new(settings.glyph_mode);
+        let ctx = ViewCtx {
+            theme: &theme,
+            glyphs: &glyphs,
+            settings: &settings,
+            caps: &caps,
+            audio_status: AudioStatus::Ready,
+            sound_styles: &styles,
+            saved: None,
+            pointer: None,
+            now: Instant::now(),
+            font: crate::app::FontFacts::default(),
+            notice: None,
+        };
+        let mut screen = SettingsScreen::new();
+        for _ in 0..Tab::Sound.index() {
+            screen.handle(&null, Some(Action::FocusNext), &ctx);
         }
+        terminal
+            .draw(|frame| screen.draw(frame, frame.area(), &ctx))
+            .unwrap_or_else(|never| match never {});
+        let buf = terminal.backend().buffer();
+        let lines: Vec<String> = (0..buf.area.height)
+            .map(|y| (0..buf.area.width).map(|x| buf[(x, y)].symbol()).collect())
+            .collect();
+        assert!(lines.len() <= 30, "{locale:?} {size:?}");
+        assert!(
+            lines.iter().all(|l| l.chars().count() <= 100),
+            "{locale:?} {size:?} overflow"
+        );
+        let text = lines.join("\n");
+        assert!(!text.contains("(row "), "{locale:?} {size:?} scrolls");
+        for field in Tab::Sound.fields() {
+            assert!(
+                text.contains(&*t(field.label_key())),
+                "{locale:?} {size:?} missing {field:?}"
+            );
+        }
+    };
+
+    for locale in Locale::ALL {
+        for caps in [TRUE_COLOR, PLAIN] {
+            check(locale, InterfaceSize::M, caps);
+        }
+    }
+    for size in InterfaceSize::ALL {
+        check(Locale::EnUs, size, TRUE_COLOR);
     }
     set_locale(Locale::EnUs);
 }

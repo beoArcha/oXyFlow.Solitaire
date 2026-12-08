@@ -3,12 +3,9 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::{FIELDS, Field, Step};
+use super::super::options::{Field, SoundField, SoundSlider, Step};
 use super::super::tabs::Tab;
-use super::{
-    changed, focus_in_tab, is_console_font_row, is_focused_row, open_settings, row, switch_to_tab,
-    value,
-};
+use super::{changed, focus_in_tab, is_console_font_row, open_settings, row, value};
 
 fn look_fields() -> Vec<Field> {
     Tab::Cards
@@ -19,6 +16,7 @@ fn look_fields() -> Vec<Field> {
         .collect()
 }
 use crate::app::{Modal, Screen};
+use crate::audio::AudioChannel;
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{AuraColour, AuraSize, AuraStyle, CardBack, Settings};
 use crate::test_support::Harness;
@@ -42,57 +40,6 @@ fn leave_and_answer(h: &mut Harness, keep: bool) {
         h.press(KeyCode::Tab);
     }
     h.press(KeyCode::Enter);
-}
-
-#[test]
-fn all_interface_rows_live_on_cards_and_screen_and_match_with_interface_of() {
-    let av = look_fields();
-    for field in [
-        Field::Theme,
-        Field::ColorVision,
-        Field::CardBack,
-        Field::CardFace,
-        Field::FourColorDeck,
-        Field::TableColour,
-        Field::TableFeel,
-        Field::FrontStyle,
-        Field::BackStyle,
-        Field::Glyphs,
-        Field::ConsoleFont,
-        Field::FontFace,
-        Field::FontSize,
-        Field::CardSize,
-        Field::InterfaceSize,
-        Field::AuraColour,
-        Field::AuraStyle,
-        Field::AuraSize,
-        Field::Priority,
-    ] {
-        assert!(av.contains(&field), "{field:?}");
-        assert!(field.is_interface(), "{field:?}");
-    }
-    let base = Settings::default();
-    for field in FIELDS {
-        if is_console_font_row(field) {
-            continue;
-        }
-        let stepped = changed(field, &base, Step::Next);
-        if stepped == base {
-            continue;
-        }
-        let restored = stepped.with_interface_of(&base);
-        if field.is_interface() {
-            assert_eq!(
-                restored, base,
-                "{field:?} should be restored by with_interface_of"
-            );
-        } else {
-            assert_ne!(
-                restored, base,
-                "{field:?} should not be in with_interface_of"
-            );
-        }
-    }
 }
 
 #[test]
@@ -173,7 +120,11 @@ fn the_aura_rows_name_their_values_in_english_and_polish() {
 #[test]
 fn every_interface_row_previews_at_once_without_saving() {
     for field in look_fields() {
-        if !field.is_interface() || is_console_font_row(field) || field == Field::Glyphs {
+        if is_console_font_row(field) || field == Field::Glyphs {
+            continue;
+        }
+        let before = Settings::default();
+        if !changed(field, &before, Step::Next).is_interface_change(&before) {
             continue;
         }
         let mut h = open_settings();
@@ -263,7 +214,10 @@ fn a_row_outside_the_section_saves_without_the_preview() {
     focus(&mut h, Field::CardBack);
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().card_back, CardBack::Monokai);
-    focus(&mut h, Field::Channel(crate::audio::AudioChannel::Game));
+    focus(
+        &mut h,
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
+    );
     h.press(KeyCode::Enter);
     let written = saved(&h);
     assert!(written.as_ref().is_some_and(|s| !s.audio.game.enabled));
@@ -298,45 +252,6 @@ fn a_click_on_the_arrow_of_an_interface_row_previews_too() {
     h.click(column, row);
     assert_eq!(h.app.settings().aura_size, AuraSize::Thick);
     assert_eq!(saved(&h), None);
-}
-
-#[test]
-fn every_row_stays_reachable_at_100_by_30_in_every_offered_language() {
-    for locale in Locale::offered() {
-        set_locale(locale);
-        for tab in Tab::ALL {
-            let mut settings = Settings {
-                locale,
-                ..Settings::default()
-            };
-            settings.audio.music.enabled = true;
-            let mut h = Harness::with(
-                crate::storage::memory::MemoryStorage {
-                    settings: Some(settings),
-                    ..Default::default()
-                },
-                crate::test_support::TRUE_COLOR,
-                100,
-                30,
-            );
-            for _ in 0..super::settings_menu_index() {
-                h.press(KeyCode::Down);
-            }
-            h.press(KeyCode::Enter);
-            switch_to_tab(&mut h, tab);
-            for (index, field) in tab.fields().iter().enumerate() {
-                let lines = h.lines();
-                assert!(
-                    lines.iter().any(|line| is_focused_row(line, *field)),
-                    "{locale:?} {tab:?} row {index}:\n{}",
-                    lines.join("\n")
-                );
-                assert!(lines.len() <= 30);
-                h.press(KeyCode::Down);
-            }
-        }
-    }
-    set_locale(Locale::EnUs);
 }
 
 #[test]

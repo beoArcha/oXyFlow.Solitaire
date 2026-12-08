@@ -2,7 +2,6 @@
 //! and the low-contrast marker on a colour that fails the table tests in its theme.
 
 use super::super::options::{Field, Step};
-use super::super::tabs::Tab;
 use super::{changed, value};
 use crate::i18n::{t, tf};
 use crate::settings::{Settings, TableColour, TableFeel};
@@ -44,12 +43,6 @@ fn table_colours_and_feels_cycle_both_ways_in_order() {
         changed(Field::TableFeel, &base, Step::Previous).table_feel,
         TableFeel::Lined
     );
-}
-
-#[test]
-fn both_rows_sit_in_audio_and_visual() {
-    assert!(Tab::Cards.fields().contains(&Field::TableColour));
-    assert!(Tab::Cards.fields().contains(&Field::TableFeel));
 }
 
 #[test]

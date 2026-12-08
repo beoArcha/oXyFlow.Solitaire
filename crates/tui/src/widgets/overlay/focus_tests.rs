@@ -3,7 +3,7 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use super::{handle, help};
+use super::{HelpTab, handle, help};
 use crate::action::Action;
 use crate::app::{Modal, Screen};
 use crate::i18n::t;
@@ -161,13 +161,13 @@ fn enter_on_restart_in_pause_opens_confirm() {
 fn tab_cycles_the_help_tabs_and_shift_tab_steps_back() {
     let mut modal = Modal::help();
     assert_eq!(tab(&mut modal), None);
-    assert!(matches!(modal, Modal::HowToPlay(_)));
+    assert!(matches!(modal, Modal::Help(state) if state.tab == HelpTab::Rules));
     assert_eq!(tab(&mut modal), None);
-    assert!(matches!(modal, Modal::CommandLine(_)));
+    assert!(matches!(modal, Modal::Help(state) if state.tab == HelpTab::CommandLine));
     assert_eq!(tab(&mut modal), None);
-    assert!(matches!(modal, Modal::Help(_)));
+    assert!(matches!(modal, Modal::Help(state) if state.tab == HelpTab::Keys));
     assert_eq!(back_tab(&mut modal), None);
-    assert!(matches!(modal, Modal::CommandLine(_)));
+    assert!(matches!(modal, Modal::Help(state) if state.tab == HelpTab::CommandLine));
 }
 
 #[test]

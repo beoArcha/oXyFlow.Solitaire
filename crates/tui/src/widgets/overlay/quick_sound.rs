@@ -8,13 +8,13 @@ use ratatui::layout::Rect;
 use super::quick_options::{MUSIC, QuickOptions, SOUND, leaders, row_style};
 use crate::action::Action;
 use crate::app::FontFacts;
-use crate::audio::{AudioChannel, ChannelSettings};
+use crate::audio::ChannelSettings;
 use crate::i18n::t;
 use crate::mouse::{self, contains};
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
 use crate::screens::settings::dependencies::blocking_switch_parts;
-use crate::screens::settings::options::Field;
+use crate::screens::settings::options::{Field, SoundField};
 use crate::screens::settings::unavailable_reason_key;
 use crate::settings::AuraStyle;
 use crate::theme::Token;
@@ -26,7 +26,7 @@ const PAREN_COLS: usize = 2;
 
 pub(super) fn is_music_blocked(state: &QuickOptions) -> bool {
     blocking_switch_parts(
-        Field::Channel(AudioChannel::Music),
+        Field::Sound(SoundField::MUSIC),
         (
             state.sound.enabled,
             state.music.enabled,

@@ -37,6 +37,17 @@ pub enum CardFontState {
     Unavailable,
 }
 
+impl CardFontState {
+    /// Localization key of the failure note shown next to a font option when it did not take.
+    pub const fn note_key(self) -> Option<&'static str> {
+        match self {
+            Self::NotRegistered => Some("settings.value.not_installed"),
+            Self::Refused => Some("settings.value.refused"),
+            Self::Off | Self::Active | Self::Unavailable => None,
+        }
+    }
+}
+
 /// What the screens know about the console font: the kind of terminal and the state of the card
 /// font option.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -197,6 +208,25 @@ mod tests {
         let mut console = NullConsoleFont;
         for step in [FontStep::Larger, FontStep::Smaller, FontStep::Reset] {
             assert!(!console.step(step));
+        }
+    }
+
+    #[test]
+    fn card_font_state_note_keys_match_every_variant() {
+        let all = [
+            CardFontState::Off,
+            CardFontState::Active,
+            CardFontState::NotRegistered,
+            CardFontState::Refused,
+            CardFontState::Unavailable,
+        ];
+        for state in all {
+            let expected = match state {
+                CardFontState::NotRegistered => Some("settings.value.not_installed"),
+                CardFontState::Refused => Some("settings.value.refused"),
+                CardFontState::Off | CardFontState::Active | CardFontState::Unavailable => None,
+            };
+            assert_eq!(state.note_key(), expected, "{state:?}");
         }
     }
 }

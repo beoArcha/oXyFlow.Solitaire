@@ -18,7 +18,7 @@ mod plan;
 mod preview;
 mod priority_row;
 mod sound_rows;
-mod tab_fields;
+pub(crate) mod tab_fields;
 pub(crate) mod tabs;
 #[cfg(test)]
 mod tests;
@@ -32,7 +32,7 @@ use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use self::arrows::Arrows;
 use self::dependencies::is_blocked;
 use self::list::{first_shown, repair_focus, step_reachable};
-use self::options::Field;
+use self::options::{Field, SoundField};
 use self::plan::{Pane, Places, list_box_width, plan};
 use self::tabs::{Tab, TabBar, draw_tabs};
 use self::typed_value::TypedValue;
@@ -139,7 +139,7 @@ impl SettingsScreen {
         if self
             .typed
             .as_ref()
-            .is_some_and(|typed| is_blocked(typed.field(), ctx))
+            .is_some_and(|typed| is_blocked(Field::Sound(SoundField::Slider(typed.slider())), ctx))
         {
             self.typed = None;
         }

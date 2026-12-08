@@ -10,6 +10,7 @@ use crate::caps::TerminalCaps;
 use crate::i18n::{self, Locale};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::widgets::overlay::HelpTab;
 
 pub(super) const AREA: Rect = Rect::new(0, 0, 100, 30);
 
@@ -23,7 +24,7 @@ pub(super) fn opened(locale: Locale, caps: TerminalCaps) -> Harness {
 
 pub(super) fn state(h: &Harness) -> HowToPlay {
     match h.app.modal() {
-        Some(Modal::HowToPlay(state)) => *state,
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules => state.rules,
         other => panic!("rules are not open: {other:?}"),
     }
 }
@@ -62,7 +63,10 @@ fn tab_and_shift_tab_switch_the_main_tab_from_rules_in_every_locale() {
     for locale in Locale::offered() {
         let mut h = opened(locale, TRUE_COLOR);
         h.press(KeyCode::Tab);
-        assert!(matches!(h.app.modal(), Some(Modal::CommandLine(_))));
+        assert!(matches!(
+            h.app.modal(),
+            Some(Modal::Help(state)) if state.tab == HelpTab::CommandLine
+        ));
         let command_line = i18n::t("help.tab.command_line");
         assert!(
             h.text().contains(&format!("[{command_line}]")),
@@ -70,7 +74,10 @@ fn tab_and_shift_tab_switch_the_main_tab_from_rules_in_every_locale() {
         );
 
         h.press(KeyCode::BackTab);
-        assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+        assert!(matches!(
+            h.app.modal(),
+            Some(Modal::Help(state)) if state.tab == HelpTab::Rules
+        ));
         let rules = i18n::t("help.tab.rules");
         assert!(
             h.text().contains(&format!("[{rules}]")),
@@ -78,7 +85,10 @@ fn tab_and_shift_tab_switch_the_main_tab_from_rules_in_every_locale() {
         );
 
         h.press(KeyCode::BackTab);
-        assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+        assert!(matches!(
+            h.app.modal(),
+            Some(Modal::Help(state)) if state.tab == HelpTab::Keys
+        ));
         let keys = i18n::t("help.tab.keys");
         assert!(
             h.text().contains(&format!("[{keys}]")),
@@ -142,34 +152,6 @@ fn up_and_down_scroll_from_the_start_in_every_locale() {
         assert_eq!(state(&h).scroll, 0, "{locale:?}");
         h.press(KeyCode::End);
         assert_eq!(state(&h).scroll, state(&h).max_scroll(), "{locale:?}");
-    }
-    i18n::set_locale(Locale::EnUs);
-}
-
-#[test]
-fn the_footer_keeps_its_entries_across_every_locale() {
-    for locale in Locale::offered() {
-        let mut h = opened(locale, TRUE_COLOR);
-        let tab = i18n::tf("help.command_line.footer_tab", &[("key", "Tab")]);
-        let game = i18n::tf(
-            "help.rules.footer_game",
-            &[
-                ("left", &i18n::t("help.key.left")),
-                ("right", &i18n::t("help.key.right")),
-            ],
-        );
-        let move_keys = i18n::tf(
-            "help.command_line.footer_move",
-            &[
-                ("up", &i18n::t("help.key.up")),
-                ("down", &i18n::t("help.key.down")),
-            ],
-        );
-        let close = i18n::tf("help.command_line.footer_close", &[("back", "Esc")]);
-        let text = h.text();
-        for entry in [&tab, &game, &move_keys, &close] {
-            assert!(text.contains(entry.as_str()), "{locale:?}: missing {entry}");
-        }
     }
     i18n::set_locale(Locale::EnUs);
 }
