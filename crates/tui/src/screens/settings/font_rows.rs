@@ -52,12 +52,10 @@ fn console_value(field: Field, settings: &Settings, facts: FontFacts) -> String 
     if facts.card_font == CardFontState::Active {
         return t("settings.value.oxysol_font_in_use").into_owned();
     }
-    let reason = match facts.face {
-        CardFontState::NotRegistered => "settings.value.not_installed",
-        CardFontState::Refused => "settings.value.refused",
-        _ => return option,
-    };
-    format!("{option} ({})", t(reason))
+    match facts.face.note_key() {
+        Some(reason) => format!("{option} ({})", t(reason)),
+        None => option,
+    }
 }
 
 /// Whether a step on the row changes nothing: the game cannot change the font of this terminal, or

@@ -15,7 +15,7 @@ use crate::audio::{AudioStatus, StyleInfo};
 use crate::card_style::CardStyles;
 use crate::i18n::{t, tf};
 use crate::settings::{CardBack, ColorMode, FullScreen, GlyphMode, Settings, TerminalKind};
-use crate::theme::table::{felt, felt_for};
+use crate::theme::table::felt_in;
 use crate::theme::{Palette, ThemeId};
 
 const fn theme_key(theme: ThemeId) -> &'static str {
@@ -64,10 +64,7 @@ const fn full_screen_key(mode: FullScreen) -> &'static str {
 
 fn table_colour_text(settings: &Settings, custom: Option<&Palette>) -> String {
     let name = t(settings.table_colour.label_key()).into_owned();
-    let choice = match (settings.theme, custom) {
-        (ThemeId::Custom, Some(palette)) => felt(ThemeId::Custom, palette, settings.table_colour),
-        _ => felt_for(settings.theme, settings.table_colour),
-    };
+    let choice = felt_in(settings.theme, custom, settings.table_colour);
     if choice.shifted {
         tf("settings.table.low_contrast", &[("name", &name)])
     } else {
@@ -196,14 +193,14 @@ fn value_text_with(
 
 /// The value of the console font row: the option, and why it does not work when it does not.
 fn console_font_value(settings: &Settings, facts: FontFacts) -> String {
+    if facts.card_font == CardFontState::Unavailable {
+        return t("settings.value.unavailable").into_owned();
+    }
     let option = switch_text(settings.console_font);
-    let reason = match facts.card_font {
-        CardFontState::Unavailable => return t("settings.value.unavailable").into_owned(),
-        CardFontState::NotRegistered if settings.console_font => "settings.value.not_installed",
-        CardFontState::Refused if settings.console_font => "settings.value.refused",
-        _ => return option,
-    };
-    format!("{option} ({})", t(reason))
+    match facts.card_font.note_key().filter(|_| settings.console_font) {
+        Some(reason) => format!("{option} ({})", t(reason)),
+        None => option,
+    }
 }
 
 /// Whether a row cannot change now: a step on it does nothing. Such a row is drawn dimmed and without

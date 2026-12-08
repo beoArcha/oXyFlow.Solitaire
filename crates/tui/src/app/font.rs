@@ -37,6 +37,17 @@ pub enum CardFontState {
     Unavailable,
 }
 
+impl CardFontState {
+    /// Localization key of the failure note shown next to a font option when it did not take.
+    pub const fn note_key(self) -> Option<&'static str> {
+        match self {
+            Self::NotRegistered => Some("settings.value.not_installed"),
+            Self::Refused => Some("settings.value.refused"),
+            Self::Off | Self::Active | Self::Unavailable => None,
+        }
+    }
+}
+
 /// What the screens know about the console font: the kind of terminal and the state of the card
 /// font option.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
