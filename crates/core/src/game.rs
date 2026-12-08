@@ -62,13 +62,16 @@ pub enum YukonRules {
     Australian,
 }
 
-/// Rule set of the FreeCell family (P7-10): `Classic` builds columns down in alternating
-/// colors, `BakersGame` in the same suit.
+/// Rule set of the FreeCell family (P7-10, P7-11): `Classic` builds columns down in alternating
+/// colors, `BakersGame` in the same suit, `EightOff` and `SeahavenTowers` in the same suit with
+/// kings only on empty columns.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FreeCellRules {
     Classic,
     BakersGame,
+    EightOff,
+    SeahavenTowers,
 }
 
 /// Number of free cells in FreeCell and Baker's Game (P7-10, T-53, T-70).
@@ -202,6 +205,9 @@ impl GameOptions {
                 freecell_cells: self.freecell_cells,
                 ..Self::DEFAULT
             },
+            Variant::FreeCell(FreeCellRules::EightOff | FreeCellRules::SeahavenTowers) => {
+                Self::DEFAULT
+            }
             Variant::Golf => Self {
                 golf_wrap: self.golf_wrap,
                 golf_king_stops: self.golf_king_stops,
@@ -298,7 +304,7 @@ impl<'de> Deserialize<'de> for Variant {
 
 impl Variant {
     /// Every concrete variant the menu can offer.
-    pub const ALL: [Variant; 19] = [
+    pub const ALL: [Variant; 21] = [
         Variant::Klondike(DrawCount::One),
         Variant::Klondike(DrawCount::Three),
         Variant::Spider(SuitCount::One),
@@ -306,6 +312,8 @@ impl Variant {
         Variant::Spider(SuitCount::Four),
         Variant::FreeCell(FreeCellRules::Classic),
         Variant::FreeCell(FreeCellRules::BakersGame),
+        Variant::FreeCell(FreeCellRules::EightOff),
+        Variant::FreeCell(FreeCellRules::SeahavenTowers),
         Variant::Pyramid(PyramidRules::Relaxed),
         Variant::Pyramid(PyramidRules::Classic),
         Variant::Yukon(YukonRules::Classic),

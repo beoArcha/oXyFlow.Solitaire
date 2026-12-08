@@ -1,7 +1,7 @@
 //! Move generation and the hint of FreeCell.
 
 use super::rules::fits;
-use super::{COLUMNS, FOUNDATIONS, FreeCell, index_ref};
+use super::{FOUNDATIONS, FreeCell, index_ref};
 use crate::card::Card;
 use crate::games::{first_matching_hint, transfers_from};
 use crate::moves::Move;
@@ -18,16 +18,16 @@ const HINT_RULES: [HintRule; 5] = [
     FreeCell::column_to_cell,
 ];
 
-fn sources(cell_count: usize) -> impl Iterator<Item = PileRef> {
+fn sources(cell_count: usize, column_count: usize) -> impl Iterator<Item = PileRef> {
     let cells = (0..cell_count).map(|i| PileRef::Cell(index_ref(i)));
-    let columns = (0..COLUMNS).map(|i| PileRef::Tableau(index_ref(i)));
+    let columns = (0..column_count).map(|i| PileRef::Tableau(index_ref(i)));
     cells.chain(columns)
 }
 
-fn targets(cell_count: usize) -> impl Iterator<Item = PileRef> {
+fn targets(cell_count: usize, column_count: usize) -> impl Iterator<Item = PileRef> {
     let foundations = (0..FOUNDATIONS).map(|i| PileRef::Foundation(index_ref(i)));
     let cells = (0..cell_count).map(|i| PileRef::Cell(index_ref(i)));
-    let columns = (0..COLUMNS).map(|i| PileRef::Tableau(index_ref(i)));
+    let columns = (0..column_count).map(|i| PileRef::Tableau(index_ref(i)));
     foundations.chain(cells).chain(columns)
 }
 
@@ -36,12 +36,12 @@ impl FreeCell {
     /// column onto every foundation, cell and column.
     pub(super) fn enumerate_moves(&self) -> Vec<Move> {
         let mut moves = Vec::new();
-        for from in sources(self.cell_count) {
+        for from in sources(self.cell_count, self.column_count) {
             let available = self.movable(from).map_or(0, <[Card]>::len);
             moves.extend(transfers_from(
                 from,
                 available,
-                || targets(self.cell_count),
+                || targets(self.cell_count, self.column_count),
                 |to, count| self.check_transfer(from, to, count).is_ok(),
             ));
         }
@@ -58,7 +58,11 @@ impl FreeCell {
 
     fn column(&self, pile: PileRef) -> Option<&[Card]> {
         match pile {
-            PileRef::Tableau(i) => self.columns.get(usize::from(i)).map(Vec::as_slice),
+            PileRef::Tableau(i) => self
+                .columns
+                .get(..self.column_count)
+                .and_then(|columns| columns.get(usize::from(i)))
+                .map(Vec::as_slice),
             _ => None,
         }
     }

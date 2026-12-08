@@ -245,9 +245,8 @@ window_footer = "{up}/{down}: wählen, {select}: ausführen"
 window_close = "{key}/{back}: Schließen"
 
 [moves.label]
-draw = "Karte ziehen"
+turn_stock = "Vom Talon ziehen"
 deal = "Reihe austeilen"
-recycle = "Ablagestapel umdrehen"
 pick_up = "Aufnehmen"
 drop = "Ablegen"
 foundation = "Auf Fundament legen"

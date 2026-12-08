@@ -15,6 +15,8 @@ const SPIDER_2: Variant = Variant::Spider(SuitCount::Two);
 const SPIDER_4: Variant = Variant::Spider(SuitCount::Four);
 const FREECELL: Variant = Variant::FreeCell(FreeCellRules::Classic);
 const BAKERS_GAME: Variant = Variant::FreeCell(FreeCellRules::BakersGame);
+const EIGHT_OFF: Variant = Variant::FreeCell(FreeCellRules::EightOff);
+const SEAHAVEN_TOWERS: Variant = Variant::FreeCell(FreeCellRules::SeahavenTowers);
 const RELAXED: Variant = Variant::Pyramid(PyramidRules::Relaxed);
 const CLASSIC: Variant = Variant::Pyramid(PyramidRules::Classic);
 const YUKON: Variant = Variant::Yukon(YukonRules::Classic);
@@ -26,7 +28,7 @@ const GOLF: Variant = Variant::Golf;
 const TRIPEAKS: Variant = Variant::TriPeaks;
 
 /// Deals the solver wins, with the positions that win them.
-pub(super) const WINNABLE: [(Variant, u64, u64); 23] = [
+pub(super) const WINNABLE: [(Variant, u64, u64); 25] = [
     (KLONDIKE_1, 71, 42),
     (KLONDIKE_1, 111, 63),
     (KLONDIKE_3, 156, 45),
@@ -36,6 +38,8 @@ pub(super) const WINNABLE: [(Variant, u64, u64); 23] = [
     (FREECELL, 128, 266),
     (FREECELL, 253, 294),
     (BAKERS_GAME, 0, 323),
+    (EIGHT_OFF, 0, 462),
+    (SEAHAVEN_TOWERS, 0, 910),
     (RELAXED, 113, 30),
     (CLASSIC, 113, 180),
     (CLASSIC, 160, 413),

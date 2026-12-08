@@ -98,6 +98,24 @@ fn zero_returns_to_auto_and_says_so() {
 }
 
 #[test]
+fn non_zoom_actions_do_not_trigger_zoom_auto() {
+    let mut h = board(
+        KLONDIKE,
+        (120, 40),
+        Settings {
+            card_size: CardSizeSetting::Medium,
+            ..Settings::default()
+        },
+    );
+    assert_eq!(
+        h.app.board_mut().zoom(crate::action::Action::Select),
+        Effect::None
+    );
+    assert_eq!(h.app.board().card_size, CardSizeSetting::Medium);
+    assert_eq!(h.app.board().status_key(), None);
+}
+
+#[test]
 fn a_chosen_size_that_does_not_fit_falls_back_and_the_game_information_says_auto() {
     let settings = Settings {
         card_size: CardSizeSetting::Huge,

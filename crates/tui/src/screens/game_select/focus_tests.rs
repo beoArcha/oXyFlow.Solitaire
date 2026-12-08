@@ -28,12 +28,13 @@ fn select() -> Harness {
 fn focused(h: &mut Harness) -> Option<String> {
     marked_text(&h.lines(), "►").map(|text| match text.strip_prefix('[') {
         Some(_) => text,
-        None => text
-            .splitn(3, ' ')
-            .nth(2)
-            .unwrap_or_default()
-            .trim_start()
-            .to_owned(),
+        None => {
+            let label = text.splitn(3, ' ').nth(2).unwrap_or_default().trim();
+            label
+                .strip_suffix(['█', '░', '#', ':'])
+                .map_or(label, str::trim_end)
+                .to_owned()
+        }
     })
 }
 

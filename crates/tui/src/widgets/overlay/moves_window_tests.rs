@@ -15,7 +15,7 @@ use crate::theme::{Theme, ThemeId};
 fn entry(action: Action, active: bool, reason: Option<&str>) -> MoveEntry {
     MoveEntry {
         action,
-        label: t("board.moves.label.draw").into_owned(),
+        label: t("board.moves.label.turn_stock").into_owned(),
         key: "s".to_owned(),
         active,
         reason: reason.map(str::to_owned),
@@ -113,13 +113,13 @@ fn focused_row_separates_arrow_from_bullet_and_close_is_not_focused_at_the_same_
     let terminal = render_with(&state, TRUE_COLOR);
     let lines = lines_of(&terminal);
     let joined = lines.join("\n");
-    assert!(joined.contains("► • Draw card"), "{joined}");
-    assert!(joined.contains("  • Draw card"), "{joined}");
+    assert!(joined.contains("► • Turn stock"), "{joined}");
+    assert!(joined.contains("  • Turn stock"), "{joined}");
     assert!(!joined.contains("►•"), "{joined}");
     assert!(!joined.contains("► Close [Esc] ◄"), "{joined}");
     assert!(joined.contains("  Close [Esc]  "), "{joined}");
 
-    let (row_col, row_y) = find(&terminal, "► • Draw card").expect("focused row");
+    let (row_col, row_y) = find(&terminal, "► • Turn stock").expect("focused row");
     assert!(
         terminal.backend().buffer()[(row_col, row_y)]
             .modifier

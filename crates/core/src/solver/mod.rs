@@ -70,9 +70,12 @@ impl SolveBudget {
 pub const fn default_budget(variant: Variant) -> Option<u64> {
     match variant {
         Variant::Klondike(DrawCount::One | DrawCount::Three) => Some(DEFAULT_KLONDIKE_NODES),
-        Variant::FreeCell(FreeCellRules::Classic | FreeCellRules::BakersGame) => {
-            Some(DEFAULT_FREECELL_NODES)
-        }
+        Variant::FreeCell(
+            FreeCellRules::Classic
+            | FreeCellRules::BakersGame
+            | FreeCellRules::EightOff
+            | FreeCellRules::SeahavenTowers,
+        ) => Some(DEFAULT_FREECELL_NODES),
         Variant::Spider(SuitCount::One) => Some(DEFAULT_SPIDER_NODES),
         Variant::Spider(SuitCount::Two | SuitCount::Four) => Some(DEFAULT_SPIDER_MULTI_NODES),
         Variant::Pyramid(PyramidRules::Relaxed | PyramidRules::Classic) => {

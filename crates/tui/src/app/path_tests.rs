@@ -4,9 +4,9 @@ use super::*;
 use crate::i18n::t;
 use crate::screens::variant_label_key;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR, wheel};
 use oxysol_core::Variant;
-use ratatui::crossterm::event::KeyCode;
+use ratatui::crossterm::event::{KeyCode, MouseEventKind};
 
 const MENU_ITEMS_AT_MOST: usize = 12;
 
@@ -32,9 +32,15 @@ fn click_text(h: &mut Harness, needle: &str) {
 /// word.
 fn click_variant(h: &mut Harness, variant: Variant) {
     let label = t(variant_label_key(variant));
-    let found = [format!("· ★ {label}"), format!("·   {label}")]
-        .iter()
-        .find_map(|needle| h.find(needle));
+    let needles = [format!("· ★ {label}"), format!("·   {label}")];
+    let mut found = needles.iter().find_map(|needle| h.find(needle));
+    for _ in 0..10 {
+        if found.is_some() {
+            break;
+        }
+        wheel(h, MouseEventKind::ScrollDown, 80, 15);
+        found = needles.iter().find_map(|needle| h.find(needle));
+    }
     assert!(found.is_some(), "{label} is not drawn: {}", h.text());
     let (column, row) = found.unwrap_or_default();
     h.click(column + 4, row);

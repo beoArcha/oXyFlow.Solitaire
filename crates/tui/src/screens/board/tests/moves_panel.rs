@@ -180,7 +180,7 @@ fn a_click_on_an_inactive_entry_does_nothing() {
 fn a_click_on_an_active_entry_runs_the_move() {
     let mut h = english(KLONDIKE, STANDARD);
     let stock_before = pile_len(&h, PileRef::Stock);
-    click_text(&mut h, "• Draw card");
+    click_text(&mut h, "• Turn stock");
     assert_eq!(moves_made(&h), 1);
     assert!(pile_len(&h, PileRef::Stock) < stock_before);
     click_text(&mut h, "• Undo");
@@ -246,7 +246,7 @@ fn the_focused_entry_shows_the_focus_marker() {
     put_cursor(&mut h, PileRef::Tableau(6));
     h.press(KeyCode::Tab);
     let text = h.text();
-    assert!(text.contains("►• Draw card"), "{text}");
+    assert!(text.contains("►• Turn stock"), "{text}");
 }
 
 #[test]
@@ -286,7 +286,7 @@ fn the_panel_works_with_the_guide_panel_off() {
     let text = h.text();
     assert!(text.contains("Possible moves"), "{text}");
     assert!(!text.contains("Guide ("), "{text}");
-    click_text(&mut h, "• Draw card");
+    click_text(&mut h, "• Turn stock");
     assert_eq!(moves_made(&h), 1);
 }
 
@@ -376,33 +376,135 @@ fn the_compact_do_row_keeps_working_and_the_key_is_in_help() {
 }
 
 #[test]
-fn a_game_lists_stock_and_waste_moves_only_for_piles_it_has() {
+fn a_game_lists_stock_and_waste_moves_only_when_allowed_by_variant_spec() {
     for variant in Variant::ALL {
-        let h = english(variant, STANDARD);
-        let piles = board(&h).piles();
+        let spec = variant.spec();
+        let h = start(variant, SEED);
         let listed = |action| entries(&h).iter().any(|entry| entry.action == action);
-        for (action, pile) in [
-            (Action::Stock, PileRef::Stock),
-            (Action::WasteQuickMove, PileRef::Waste),
-        ] {
-            let dealt = piles.iter().any(|snapshot| snapshot.pile == pile);
-            assert_eq!(listed(action), dealt, "{variant:?}");
-        }
+        assert_eq!(
+            listed(Action::Stock),
+            spec.stock.is_present(),
+            "{variant:?}"
+        );
+        assert_eq!(
+            listed(Action::WasteQuickMove),
+            spec.waste_moves,
+            "{variant:?}"
+        );
     }
-    let freecell = english(
-        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
-        STANDARD,
-    );
+    let freecell = start(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), SEED);
     assert_eq!(entries(&freecell).len(), 10);
 }
 
 #[test]
 fn spider_and_klondike_name_their_own_stock_entry() {
-    let spider = english(Variant::Spider(SuitCount::Two), STANDARD);
+    let spider = start(Variant::Spider(SuitCount::Two), SEED);
     assert_eq!(entry(&spider, Action::Stock).label, "Deal a row");
-    let mut klondike = english(KLONDIKE, STANDARD);
+    let mut klondike = english(KLONDIKE, (140, 40));
+    assert_eq!(entry(&klondike, Action::Stock).label, "Turn stock");
     while pile_len(&klondike, PileRef::Stock) > 0 {
         klondike.type_char('s');
     }
-    assert_eq!(entry(&klondike, Action::Stock).label, "Turn waste over");
+    assert!(legal(&klondike).contains(&Move::Stock));
+    assert_eq!(entry(&klondike, Action::Stock).label, "Turn stock");
+    put_cursor(&mut klondike, PileRef::Stock);
+    assert_eq!(entry(&klondike, Action::Select).label, "Turn stock");
+    let text = klondike.text();
+    assert!(text.contains("Enter: turn stock"), "{text}");
+    assert!(text.contains("turn stock"), "{text}");
+    assert!(!text.contains("Turn waste over"), "{text}");
+    put_cursor(&mut klondike, PileRef::Tableau(0));
+    let do_row = klondike.lines().last().cloned().unwrap_or_default();
+    assert!(do_row.contains("s: turn stock"), "{do_row}");
+}
+
+#[test]
+fn stock_action_is_turn_stock_across_all_locales_even_when_empty_with_pass_left() {
+    let mut h = start(KLONDIKE, SEED);
+    while pile_len(&h, PileRef::Stock) > 0 {
+        h.type_char('s');
+    }
+    for locale in Locale::offered() {
+        set_locale(locale);
+        let expected = t("board.moves.label.turn_stock").into_owned();
+        assert_eq!(entry(&h, Action::Stock).label, expected, "{locale:?}");
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn golf_and_tripeaks_hide_waste_quick_move_and_golf_hides_run_size_hint() {
+    for variant in [Variant::Golf, Variant::TriPeaks] {
+        let h = start(variant, SEED);
+        assert!(
+            !entries(&h)
+                .iter()
+                .any(|entry| entry.action == Action::WasteQuickMove),
+            "{variant:?} must not list WasteQuickMove"
+        );
+    }
+    let mut golf = start(Variant::Golf, SEED);
+    put_cursor(&mut golf, PileRef::Tableau(0));
+    let guidance = board(&golf).guidance().expect("golf has guidance");
+    assert!(!guidance.usable.contains(&Action::RunMore));
+    assert!(!guidance.usable.contains(&Action::RunLess));
+    let do_text: String = guidance
+        .do_segments(200)
+        .into_iter()
+        .map(|segment| segment.text)
+        .collect();
+    assert!(!do_text.contains("change run size"), "{do_text}");
+}
+
+#[test]
+fn select_and_stock_give_the_same_reason_on_an_exhausted_empty_stock() {
+    for variant in [
+        Variant::Golf,
+        Variant::TriPeaks,
+        Variant::Pyramid(PyramidRules::Classic),
+    ] {
+        let mut h = start(variant, SEED);
+        while pile_len(&h, PileRef::Stock) > 0 {
+            h.type_char('s');
+        }
+        put_cursor(&mut h, PileRef::Stock);
+        let stock_entry = entry(&h, Action::Stock);
+        let select_entry = entry(&h, Action::Select);
+        assert!(!stock_entry.active, "{variant:?}");
+        assert!(!select_entry.active, "{variant:?}");
+        assert_eq!(select_entry.reason, stock_entry.reason, "{variant:?}");
+        assert_eq!(
+            select_entry.reason.as_deref(),
+            Some("No passes left"),
+            "{variant:?}"
+        );
+    }
+}
+
+#[test]
+fn board_entries_table_covers_every_board_action_and_round_trips() {
+    use std::collections::HashSet;
+
+    use crate::app::Screen;
+    use crate::input::KEY_TABLE;
+    use crate::screens::board::moves_panel::{BOARD_ENTRIES, board_entry};
+
+    let mut seen = HashSet::new();
+    for item in BOARD_ENTRIES {
+        assert!(seen.insert(item.action), "duplicate {:?}", item.action);
+        let found = board_entry(item.action).expect("entry present");
+        assert_eq!(found.action, item.action, "{:?}", item.action);
+        assert_eq!(found.label, item.label, "{:?}", item.action);
+        assert_eq!(found.requires, item.requires, "{:?}", item.action);
+    }
+    for binding in KEY_TABLE {
+        if matches!(binding.scope, crate::action::Scope::Screens(screens) if screens == [Screen::Board])
+        {
+            assert!(
+                board_entry(binding.action).is_some() || binding.action == Action::Menu,
+                "board action {:?} missing from BOARD_ENTRIES",
+                binding.action
+            );
+        }
+    }
 }
