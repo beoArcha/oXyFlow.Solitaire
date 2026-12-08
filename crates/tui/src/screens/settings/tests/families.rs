@@ -49,9 +49,15 @@ fn every_row_has_its_own_label_and_non_language_description() {
         assert!(!family_tag(field).is_empty());
         let label = field.label_key();
         let desc = field.description_key();
-        assert!(labels.insert(label), "duplicate label_key for {field:?}: {label}");
+        assert!(
+            labels.insert(label),
+            "duplicate label_key for {field:?}: {label}"
+        );
         if field != Field::Language {
-            assert_ne!(label, "settings.row.language", "{field:?} fell back to Language label");
+            assert_ne!(
+                label, "settings.row.language",
+                "{field:?} fell back to Language label"
+            );
             assert_ne!(
                 desc, "settings.desc.language",
                 "{field:?} fell back to Language description"
@@ -78,7 +84,10 @@ fn every_sub_enum_member_appears_in_canonical_tabs() {
         assert!(canonical.contains(&Field::Aid(aid)), "missing {aid:?}");
     }
     for sound in SoundField::ALL {
-        assert!(canonical.contains(&Field::Sound(sound)), "missing {sound:?}");
+        assert!(
+            canonical.contains(&Field::Sound(sound)),
+            "missing {sound:?}"
+        );
     }
     for option in GameOptionField::ALL {
         assert!(
@@ -100,5 +109,8 @@ fn only_clear_history_is_an_action_and_interface_change_tracks_with_interface_of
     assert!(!base.is_interface_change(&base));
     assert!(changed(Field::Theme, &base, Step::Next).is_interface_change(&base));
     assert!(!changed(Field::Language, &base, Step::Next).is_interface_change(&base));
-    assert!(!changed(Field::Sound(SoundField::MASTER), &base, Step::Previous).is_interface_change(&base));
+    assert!(
+        !changed(Field::Sound(SoundField::MASTER), &base, Step::Previous)
+            .is_interface_change(&base)
+    );
 }

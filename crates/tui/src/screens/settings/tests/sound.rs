@@ -258,7 +258,11 @@ fn sound_settings_persist_into_a_new_app_instance() {
     replace_typed(&mut h, "37");
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MUSIC));
     h.press(KeyCode::Enter);
-    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Genre(MusicGenre::Jazz)));
+    focus_in_tab(
+        &mut h,
+        Tab::Sound,
+        Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
+    );
     h.press(KeyCode::Enter);
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MusicPlace));
     h.press(KeyCode::Enter);

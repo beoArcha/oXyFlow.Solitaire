@@ -41,7 +41,11 @@ fn every_game_option_row_shows_its_label_and_value_at_100_by_30_in_every_locale(
 #[test]
 fn right_on_a_game_option_row_changes_that_option_for_the_next_game() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Gameplay, Field::GameOption(GameOptionField::GolfWrap));
+    focus_in_tab(
+        &mut h,
+        Tab::Gameplay,
+        Field::GameOption(GameOptionField::GolfWrap),
+    );
     h.press(KeyCode::Right);
     assert!(h.app.settings().game_options.golf_wrap);
     let line = line_of(

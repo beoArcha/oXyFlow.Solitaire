@@ -99,12 +99,7 @@ impl SoundSlider {
 
     /// Formatted value string for this slider, including the typed buffer if active.
     pub fn row_value(self, settings: &Settings, unicode: bool, typed: Option<&str>) -> String {
-        sound_row::value_text(
-            self.channel_settings(settings),
-            TRACK_WIDTH,
-            unicode,
-            typed,
-        )
+        sound_row::value_text(self.channel_settings(settings), TRACK_WIDTH, unicode, typed)
     }
 
     /// Current level of this slider, for tests.

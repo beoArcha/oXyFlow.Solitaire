@@ -148,8 +148,7 @@ fn every_row_plays_its_sample_by_key_and_by_button() {
             SoundSample::Menu
         }
         Field::Sound(
-            SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))
-            | SoundField::Celebration,
+            SoundField::Slider(SoundSlider::Channel(AudioChannel::Win)) | SoundField::Celebration,
         ) => win,
         Field::Sound(SoundField::Genre(genre)) => only(genre),
         Field::Sound(SoundField::FadesOnWin) => fades,
@@ -225,7 +224,10 @@ fn the_button_is_dimmed_with_the_reason_while_nothing_can_be_heard() {
         ),
     ] {
         let (mut h, spy) = open_sound_tab(settings, status);
-        for field in [Field::Sound(SoundField::MASTER), Field::Sound(SoundField::Celebration)] {
+        for field in [
+            Field::Sound(SoundField::MASTER),
+            Field::Sound(SoundField::Celebration),
+        ] {
             focus(&mut h, field);
             assert!(h.text().contains(&format!("({})", button())), "{reason}");
             assert!(h.text().contains(&*t(reason)), "{reason}");
@@ -299,7 +301,10 @@ fn the_key_line_fits_at_100_by_30_in_every_locale() {
             };
             settings.audio.enabled = enabled;
             let (mut h, _) = open_sound_tab(settings, status);
-            for field in [Field::Sound(SoundField::MASTER), Field::Sound(SoundField::Celebration)] {
+            for field in [
+                Field::Sound(SoundField::MASTER),
+                Field::Sound(SoundField::Celebration),
+            ] {
                 focus(&mut h, field);
                 let lines = h.lines();
                 let line = lines.iter().find(|line| line.contains(&button()));

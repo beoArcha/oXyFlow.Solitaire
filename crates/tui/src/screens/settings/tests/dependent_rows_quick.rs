@@ -132,7 +132,11 @@ fn remembered_tab_focus_repairs_upward_when_blocked_from_quick_options() {
     let mut initial = Settings::default();
     initial.audio.music.enabled = true;
     let mut h = open_with(initial);
-    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Genre(MusicGenre::Jazz)));
+    focus_in_tab(
+        &mut h,
+        Tab::Sound,
+        Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
+    );
     h.press(KeyCode::Esc);
 
     h.app.apply(Effect::Start {

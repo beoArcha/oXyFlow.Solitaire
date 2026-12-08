@@ -15,25 +15,40 @@ fn master_moves_in_fives_and_stays_between_0_and_100() {
         settings.audio.master = volume;
         settings
     };
-    assert_eq!(changed(Field::Sound(SoundField::MASTER), &at(70), Step::Next).audio.master, 75);
     assert_eq!(
-        changed(Field::Sound(SoundField::MASTER), &at(70), Step::Previous).audio.master,
+        changed(Field::Sound(SoundField::MASTER), &at(70), Step::Next)
+            .audio
+            .master,
+        75
+    );
+    assert_eq!(
+        changed(Field::Sound(SoundField::MASTER), &at(70), Step::Previous)
+            .audio
+            .master,
         65
     );
     assert_eq!(
-        changed(Field::Sound(SoundField::MASTER), &at(98), Step::Next).audio.master,
+        changed(Field::Sound(SoundField::MASTER), &at(98), Step::Next)
+            .audio
+            .master,
         100
     );
     assert_eq!(
-        changed(Field::Sound(SoundField::MASTER), &at(100), Step::Next).audio.master,
+        changed(Field::Sound(SoundField::MASTER), &at(100), Step::Next)
+            .audio
+            .master,
         100
     );
     assert_eq!(
-        changed(Field::Sound(SoundField::MASTER), &at(3), Step::Previous).audio.master,
+        changed(Field::Sound(SoundField::MASTER), &at(3), Step::Previous)
+            .audio
+            .master,
         0
     );
     assert_eq!(
-        changed(Field::Sound(SoundField::MASTER), &at(0), Step::Previous).audio.master,
+        changed(Field::Sound(SoundField::MASTER), &at(0), Step::Previous)
+            .audio
+            .master,
         0
     );
 }
@@ -46,7 +61,11 @@ fn channel_switches_and_steps_on_left_right_when_off() {
     assert_eq!(music_on.audio.music.level, 100);
     assert!(music_on.audio.game.enabled);
 
-    let game_stepped = changed(Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))), &base, Step::Previous);
+    let game_stepped = changed(
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
+        &base,
+        Step::Previous,
+    );
     assert!(game_stepped.audio.game.enabled);
     assert_eq!(game_stepped.audio.game.level, 95);
     assert!(!game_stepped.audio.music.enabled);
@@ -62,7 +81,10 @@ fn values_name_the_theme_locale_and_volume() {
         master.starts_with("On") && master.ends_with(" 70%"),
         "{master}"
     );
-    let game = value(Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))), &base);
+    let game = value(
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
+        &base,
+    );
     assert!(game.starts_with("On") && game.ends_with("100%"), "{game}");
 }
 

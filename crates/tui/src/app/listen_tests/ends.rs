@@ -30,10 +30,9 @@ fn every_way_out_of_the_row_ends_the_sample_once() {
         ("p again", press_listen),
         ("the button again", |h| click_text(h, &button())),
         ("another row by key", |h| h.press(KeyCode::Down)),
-        (
-            "another row by mouse",
-            |h| click_row(h, Field::Sound(SoundField::Style)),
-        ),
+        ("another row by mouse", |h| {
+            click_row(h, Field::Sound(SoundField::Style))
+        }),
         ("another row by wheel", wheel_down),
         ("another tab by key", |h| h.press(KeyCode::Tab)),
         ("another tab by mouse", |h| {

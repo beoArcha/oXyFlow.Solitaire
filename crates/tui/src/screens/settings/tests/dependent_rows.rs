@@ -255,7 +255,9 @@ fn clicking_a_blocked_row_moves_focus_to_its_switch_plays_move_and_changes_nothi
     let before = h.app.settings().clone();
 
     let (col, row) = h
-        .find(&t(Field::Sound(SoundField::Genre(MusicGenre::Jazz)).label_key()))
+        .find(&t(
+            Field::Sound(SoundField::Genre(MusicGenre::Jazz)).label_key()
+        ))
         .expect("jazz");
     assert_eq!(
         cues_for(&mut h, |h| h.click(col, row)),
@@ -269,9 +271,10 @@ fn clicking_a_blocked_row_moves_focus_to_its_switch_plays_move_and_changes_nothi
     assert_eq!(h.storage.borrow().settings, None);
 
     let (game_col, game_row) = h
-        .find(&t(
-            Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))).label_key(),
-        ))
+        .find(&t(Field::Sound(SoundField::Slider(SoundSlider::Channel(
+            AudioChannel::Game,
+        )))
+        .label_key()))
         .expect("game effects");
     h.press(KeyCode::Down);
     assert_eq!(
@@ -287,7 +290,9 @@ fn clicking_a_blocked_row_moves_focus_to_its_switch_plays_move_and_changes_nothi
     h.press(KeyCode::Enter);
     assert!(h.app.settings().audio.enabled);
     let (jazz_col, jazz_row) = h
-        .find(&t(Field::Sound(SoundField::Genre(MusicGenre::Jazz)).label_key()))
+        .find(&t(
+            Field::Sound(SoundField::Genre(MusicGenre::Jazz)).label_key()
+        ))
         .expect("jazz");
     assert_eq!(
         cues_for(&mut h, |h| h.click(jazz_col, jazz_row)),

@@ -181,9 +181,7 @@ fn move_down(h: &mut Harness, rows: usize) {
 pub(super) fn is_console_font_row(field: Field) -> bool {
     matches!(
         field,
-        Field::ConsoleFont
-            | Field::Font(FontField::Face | FontField::Size)
-            | Field::WindowSize
+        Field::ConsoleFont | Field::Font(FontField::Face | FontField::Size) | Field::WindowSize
     )
 }
 

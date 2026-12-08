@@ -76,7 +76,9 @@ pub fn changed_for_facts(
 ) -> Settings {
     let mut next = settings.clone();
     match field {
-        Field::Aid(aid) => return settings.with_aids(aid.stepped(&settings.aids(), step == Step::Next)),
+        Field::Aid(aid) => {
+            return settings.with_aids(aid.stepped(&settings.aids(), step == Step::Next));
+        }
         Field::Sound(sound) => return sound.changed(settings, step, sound_styles),
         Field::GameOption(option) => {
             next.game_options = option.changed(settings.game_options, step);

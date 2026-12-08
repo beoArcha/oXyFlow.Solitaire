@@ -78,11 +78,9 @@ impl Aid {
     pub const fn is_panel(self) -> bool {
         match self {
             Aid::GuidePanel | Aid::MovesPanel => true,
-            Aid::Aura
-            | Aid::TargetMarks
-            | Aid::AutoFinish
-            | Aid::QuickMove
-            | Aid::WasteKey => false,
+            Aid::Aura | Aid::TargetMarks | Aid::AutoFinish | Aid::QuickMove | Aid::WasteKey => {
+                false
+            }
         }
     }
 

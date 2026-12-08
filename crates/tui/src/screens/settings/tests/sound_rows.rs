@@ -49,7 +49,10 @@ fn off_row_keeps_remembered_level_and_shows_light_track_in_unicode_and_ascii() {
     }
     h.press(KeyCode::Enter);
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
-    let line = line_of(&mut h, &format!("{} .", t(Field::Sound(SoundField::MASTER).label_key())));
+    let line = line_of(
+        &mut h,
+        &format!("{} .", t(Field::Sound(SoundField::MASTER).label_key())),
+    );
     assert!(line.contains("Off  [░░░░░░░░░░░░░░░░░░░░░]  70%"), "{line}");
     assert!(!line.contains("[70]"), "{line}");
 
@@ -66,7 +69,10 @@ fn off_row_keeps_remembered_level_and_shows_light_track_in_unicode_and_ascii() {
     }
     ascii.press(KeyCode::Enter);
     focus_in_tab(&mut ascii, Tab::Sound, Field::Sound(SoundField::MASTER));
-    let ascii_line = line_of(&mut ascii, &format!("{} .", t(Field::Sound(SoundField::MASTER).label_key())));
+    let ascii_line = line_of(
+        &mut ascii,
+        &format!("{} .", t(Field::Sound(SoundField::MASTER).label_key())),
+    );
     assert!(
         ascii_line.contains("Off  [:::::::::::::::::::::]  70%"),
         "{ascii_line}"
@@ -80,13 +86,19 @@ fn label_word_and_percentage_clicks_have_distinct_actions_for_on_and_off() {
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
 
     let (label_col, row) = h
-        .find(&format!("{} .", t(Field::Sound(SoundField::MASTER).label_key())))
+        .find(&format!(
+            "{} .",
+            t(Field::Sound(SoundField::MASTER).label_key())
+        ))
         .expect("label");
     h.click(label_col, row);
     assert!(!h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, 70);
 
-    let line = line_of(&mut h, &format!("{} .", t(Field::Sound(SoundField::MASTER).label_key())));
+    let line = line_of(
+        &mut h,
+        &format!("{} .", t(Field::Sound(SoundField::MASTER).label_key())),
+    );
     let off = line.find("Off").expect("Off word");
     let word_col = u16::try_from(line[..off].chars().count()).unwrap_or_default();
     h.click(word_col, row);

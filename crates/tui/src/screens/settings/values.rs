@@ -178,9 +178,7 @@ pub(super) fn is_unavailable(field: Field, audio_available: bool, facts: FontFac
     match field {
         Field::Sound(sound) => sound.needs_output() && !audio_available,
         Field::ConsoleFont => facts.card_font == CardFontState::Unavailable,
-        Field::WindowSize => {
-            facts.terminal != TerminalKind::ClassicConsole || !facts.owns_window
-        }
+        Field::WindowSize => facts.terminal != TerminalKind::ClassicConsole || !facts.owns_window,
         Field::Font(font) => font.is_unavailable(facts),
         Field::Aid(..)
         | Field::GameOption(..)
@@ -320,5 +318,7 @@ pub(super) fn line_for_draw(
     let prefix = " ".repeat(indent);
     let leaders = ".".repeat(label_width().saturating_sub(name.chars().count() + indent) + 2);
     let line = format!("{prefix}{name} {leaders} {framed}");
-    tf("settings.row.line", &[("label", &line), ("value", "")]).trim_end().to_owned()
+    tf("settings.row.line", &[("label", &line), ("value", "")])
+        .trim_end()
+        .to_owned()
 }
