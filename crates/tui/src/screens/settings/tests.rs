@@ -11,6 +11,7 @@ mod custom_theme;
 mod dependent_rows;
 mod dependent_rows_fit;
 mod dependent_rows_quick;
+mod families;
 mod focus;
 mod font_rows;
 mod footer;
@@ -35,7 +36,8 @@ mod unavailable;
 mod waste_key;
 mod window_size;
 
-use super::options::{FIELDS, Field, Step};
+use super::options::{Field, FontField, SoundField, Step};
+use super::tab_fields::canonical_fields;
 use super::tabs::Tab;
 use super::values::{line, value_text};
 use crate::app::{FontFacts, Modal, Screen};
@@ -179,24 +181,21 @@ fn move_down(h: &mut Harness, rows: usize) {
 pub(super) fn is_console_font_row(field: Field) -> bool {
     matches!(
         field,
-        Field::ConsoleFont | Field::FontFace | Field::FontSize | Field::WindowSize
+        Field::ConsoleFont | Field::Font(FontField::Face | FontField::Size) | Field::WindowSize
     )
 }
 
 fn is_style(field: Field) -> bool {
     matches!(
         field,
-        Field::FrontStyle | Field::BackStyle | Field::SoundStyle
+        Field::FrontStyle | Field::BackStyle | Field::Sound(SoundField::Style)
     )
 }
 
 #[test]
 fn every_row_with_several_choices_changes_the_settings_when_stepped() {
     let base = Settings::default();
-    for field in FIELDS
-        .into_iter()
-        .filter(|field| !is_style(*field) && !field.is_action())
-    {
+    for field in canonical_fields().filter(|field| !is_style(*field) && !field.is_action()) {
         let step = if field.is_sound_row() {
             Step::Previous
         } else {
@@ -295,14 +294,12 @@ fn the_full_screen_row_cycles_auto_on_off_in_the_display_group() {
 #[test]
 fn the_aura_row_cycles_between_full_and_focus_only() {
     let base = Settings::default();
-    let focus = changed(Field::Aura, &base, Step::Next);
+    let aura = Field::Aid(crate::settings::Aid::Aura);
+    let focus = changed(aura, &base, Step::Next);
     assert_eq!(focus.aura, AuraMode::FocusOnly);
-    assert_eq!(
-        changed(Field::Aura, &focus, Step::Next).aura,
-        AuraMode::Full
-    );
-    assert_eq!(value(Field::Aura, &focus), "Focus only");
-    assert!(row(Field::Aura, &base, true).ends_with("Full"));
+    assert_eq!(changed(aura, &focus, Step::Next).aura, AuraMode::Full);
+    assert_eq!(value(aura, &focus), "Focus only");
+    assert!(row(aura, &base, true).ends_with("Full"));
 }
 
 #[test]
@@ -315,7 +312,7 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
             .filter(|(_, field)| !is_console_font_row(**field) && !field.is_action())
         {
             let mut storage = MemoryStorage::new();
-            if tab == Tab::Sound && *field != Field::Channel(crate::audio::AudioChannel::Music) {
+            if tab == Tab::Sound && *field != Field::Sound(SoundField::MUSIC) {
                 let mut settings = Settings::default();
                 settings.audio.music.enabled = true;
                 storage.settings = Some(settings);
@@ -336,7 +333,7 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
             let expected = changed(*field, &before, step);
             assert_eq!(h.app.settings(), &expected, "{tab:?} {field:?}");
             let saved = h.storage.borrow().settings.clone();
-            if field.is_interface() {
+            if expected.is_interface_change(&before) {
                 assert_eq!(saved, None, "{field:?} is saved only when it is kept");
             } else {
                 assert_eq!(saved, Some(expected), "{tab:?} {field:?}");

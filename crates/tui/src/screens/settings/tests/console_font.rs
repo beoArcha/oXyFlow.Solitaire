@@ -5,7 +5,8 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::tabs::Tab;
 use super::{focus_in_tab, index_of, open_settings, row};
 use crate::app::{CardFontState, FontFacts};
-use crate::screens::settings::options::{FIELDS, Field};
+use crate::screens::settings::options::{Field, FontField};
+use crate::screens::settings::tab_fields::canonical_fields;
 use crate::screens::settings::values::line;
 use crate::settings::{Settings, TerminalKind};
 use crate::test_support::sound_styles;
@@ -39,9 +40,15 @@ fn the_row_sits_on_screen_before_the_face_and_size_rows() {
         index_of(Field::ConsoleFont),
         index_of(Field::WindowSize) + 1
     );
-    assert_eq!(index_of(Field::FontFace), index_of(Field::ConsoleFont) + 1);
-    assert_eq!(index_of(Field::FontSize), index_of(Field::FontFace) + 1);
-    assert!(FIELDS.contains(&Field::ConsoleFont));
+    assert_eq!(
+        index_of(Field::Font(FontField::Face)),
+        index_of(Field::ConsoleFont) + 1
+    );
+    assert_eq!(
+        index_of(Field::Font(FontField::Size)),
+        index_of(Field::Font(FontField::Face)) + 1
+    );
+    assert!(canonical_fields().any(|field| field == Field::ConsoleFont));
 }
 
 #[test]

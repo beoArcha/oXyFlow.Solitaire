@@ -8,7 +8,7 @@ use super::{focus_in_tab, line_of, open_settings};
 use crate::app::{CardFontState, FontFacts};
 use crate::caps::ColorDepth;
 use crate::i18n::{Locale, set_locale, t};
-use crate::screens::settings::options::Field;
+use crate::screens::settings::options::{Field, SoundField};
 use crate::screens::settings::values::line;
 use crate::settings::{Settings, TerminalKind};
 use crate::test_support::sound_styles;
@@ -44,7 +44,11 @@ fn an_unavailable_row_takes_no_arrows_even_when_focused() {
 
 #[test]
 fn a_sound_row_without_a_device_takes_no_arrows_and_an_available_one_keeps_them() {
-    let unavailable = text_of(Field::MusicPlace, false, FontFacts::default());
+    let unavailable = text_of(
+        Field::Sound(SoundField::MusicPlace),
+        false,
+        FontFacts::default(),
+    );
     assert!(
         !unavailable.contains('◄') && !unavailable.contains('►'),
         "{unavailable}"
@@ -52,7 +56,7 @@ fn a_sound_row_without_a_device_takes_no_arrows_and_an_available_one_keeps_them(
     let mut enabled_music = Settings::default();
     enabled_music.audio.music.enabled = true;
     let available = line(
-        Field::MusicPlace,
+        Field::Sound(SoundField::MusicPlace),
         &enabled_music,
         true,
         &sound_styles(),
@@ -63,18 +67,8 @@ fn a_sound_row_without_a_device_takes_no_arrows_and_an_available_one_keeps_them(
         available.contains('◄') && available.contains('►'),
         "{available}"
     );
-    let channel = text_of(
-        Field::Channel(crate::audio::AudioChannel::Music),
-        false,
-        FontFacts::default(),
-    );
+    let channel = text_of(Field::Sound(SoundField::MUSIC), false, FontFacts::default());
     assert!(channel.ends_with("(unavailable)"), "{channel}");
-}
-
-#[test]
-fn an_available_row_keeps_its_arrows() {
-    let text = text_of(Field::Theme, true, unavailable_console_font());
-    assert!(text.contains('◄') && text.contains('►'), "{text}");
 }
 
 #[test]

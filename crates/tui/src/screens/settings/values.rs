@@ -4,18 +4,16 @@ pub use super::change::changed_for_facts;
 #[cfg(test)]
 pub use super::change::{changed, changed_with_custom};
 use super::dependencies::blocking_switch;
-use super::font_rows;
-use super::game_option_rows;
-use super::options::{FIELDS, Field};
+use super::options::{Field, SoundField};
 use super::priority_row;
-use super::sound_rows;
+use super::tab_fields::canonical_fields;
 use super::typed_value::TypedValue;
 use crate::app::{CardFontState, FontFacts};
 use crate::audio::{AudioStatus, StyleInfo};
 use crate::card_style::CardStyles;
 use crate::i18n::{t, tf};
 use crate::settings::{CardBack, ColorMode, FullScreen, GlyphMode, Settings, TerminalKind};
-use crate::theme::table::{felt, felt_for};
+use crate::theme::table::felt_in;
 use crate::theme::{Palette, ThemeId};
 
 const fn theme_key(theme: ThemeId) -> &'static str {
@@ -64,10 +62,7 @@ const fn full_screen_key(mode: FullScreen) -> &'static str {
 
 fn table_colour_text(settings: &Settings, custom: Option<&Palette>) -> String {
     let name = t(settings.table_colour.label_key()).into_owned();
-    let choice = match (settings.theme, custom) {
-        (ThemeId::Custom, Some(palette)) => felt(ThemeId::Custom, palette, settings.table_colour),
-        _ => felt_for(settings.theme, settings.table_colour),
-    };
+    let choice = felt_in(settings.theme, custom, settings.table_colour);
     if choice.shifted {
         tf("settings.table.low_contrast", &[("name", &name)])
     } else {
@@ -114,18 +109,11 @@ fn back_style_name(id: &str) -> String {
 /// The widest label of the setting rows, in characters, counting the two-column indent of the
 /// nested rows: the column the values start after.
 fn label_width() -> usize {
-    FIELDS
-        .iter()
+    canonical_fields()
         .filter(|field| !field.is_action())
         .map(|field| t(field.label_key()).chars().count() + field.indent())
         .max()
         .unwrap_or_default()
-}
-
-fn aid_text(field: Field, settings: &Settings) -> String {
-    field
-        .aid()
-        .map_or_else(String::new, |aid| aid.value_text(&settings.aids()))
 }
 
 /// The value of a row as the player reads it.
@@ -140,10 +128,11 @@ fn value_text_with(
     sound_styles: &[StyleInfo],
     custom: Option<&Palette>,
 ) -> String {
-    if let Some(value) = sound_rows::value(field, settings, sound_styles) {
-        return value;
-    }
     match field {
+        Field::Aid(aid) => aid.value_text(&settings.aids()),
+        Field::Sound(sound) => sound.value_text(settings, sound_styles),
+        Field::GameOption(option) => option.value(settings.game_options),
+        Field::Font(font) => font.value_text(settings),
         Field::Language => settings.locale.own_name().to_owned(),
         Field::LowVision => switch_text(settings.low_vision),
         Field::Theme => t(theme_key(settings.theme)).into_owned(),
@@ -157,7 +146,6 @@ fn value_text_with(
         Field::BackStyle => back_style_name(&settings.back_style),
         Field::Glyphs => t(glyph_key(settings.glyph_mode)).into_owned(),
         Field::ConsoleFont => switch_text(settings.console_font),
-        Field::FontFace | Field::FontSize => font_rows::value_text(field, settings),
         Field::Colors => t(color_key(settings.color_mode)).into_owned(),
         Field::CardSize => t(settings.card_size.label_key()).into_owned(),
         Field::InterfaceSize => t(settings.interface_size.label_key()).into_owned(),
@@ -168,52 +156,63 @@ fn value_text_with(
         Field::Priority => t(settings.process_priority.label_key()).into_owned(),
         Field::FullScreen => t(full_screen_key(settings.full_screen)).into_owned(),
         Field::WindowSize => t(settings.window_size.label_key()).into_owned(),
-        Field::Master | Field::Channel(_) => {
-            sound_rows::row_value(field, settings, true, None).unwrap_or_default()
-        }
-        Field::Aura
-        | Field::TargetMarks
-        | Field::GuidePanel
-        | Field::MovesPanel
-        | Field::AutoFinish
-        | Field::QuickMove
-        | Field::WasteKey => aid_text(field, settings),
-        Field::KlondikePasses
-        | Field::KlondikeEmptyColumn
-        | Field::SpiderDeal
-        | Field::FreeCellCells
-        | Field::GolfWrap
-        | Field::GolfKingStops
-        | Field::TriPeaksWrap => game_option_rows::value(field, settings.game_options),
         Field::ClearHistory => t("settings.value.clear").into_owned(),
-        Field::SoundStyle
-        | Field::Genre(_)
-        | Field::MusicPlace
-        | Field::FadesOnWin
-        | Field::Celebration => String::new(),
     }
 }
 
 /// The value of the console font row: the option, and why it does not work when it does not.
 fn console_font_value(settings: &Settings, facts: FontFacts) -> String {
+    if facts.card_font == CardFontState::Unavailable {
+        return t("settings.value.unavailable").into_owned();
+    }
     let option = switch_text(settings.console_font);
-    let reason = match facts.card_font {
-        CardFontState::Unavailable => return t("settings.value.unavailable").into_owned(),
-        CardFontState::NotRegistered if settings.console_font => "settings.value.not_installed",
-        CardFontState::Refused if settings.console_font => "settings.value.refused",
-        _ => return option,
-    };
-    format!("{option} ({})", t(reason))
+    match facts.card_font.note_key().filter(|_| settings.console_font) {
+        Some(reason) => format!("{option} ({})", t(reason)),
+        None => option,
+    }
 }
 
 /// Whether a row cannot change now: a step on it does nothing. Such a row is drawn dimmed and without
 /// arrows; its value says why (sound not available, a font the game cannot change).
 pub(super) fn is_unavailable(field: Field, audio_available: bool, facts: FontFacts) -> bool {
-    (field.is_audio() && !audio_available)
-        || (field == Field::ConsoleFont && facts.card_font == CardFontState::Unavailable)
-        || (field == Field::WindowSize
-            && (facts.terminal != TerminalKind::ClassicConsole || !facts.owns_window))
-        || font_rows::is_inert(field, facts)
+    match field {
+        Field::Sound(sound) => sound.needs_output() && !audio_available,
+        Field::ConsoleFont => facts.card_font == CardFontState::Unavailable,
+        Field::WindowSize => facts.terminal != TerminalKind::ClassicConsole || !facts.owns_window,
+        Field::Font(font) => font.is_unavailable(facts),
+        Field::Aid(..)
+        | Field::GameOption(..)
+        | Field::Language
+        | Field::Colors
+        | Field::FullScreen
+        | Field::LowVision
+        | Field::Theme
+        | Field::ColorVision
+        | Field::CardBack
+        | Field::CardFace
+        | Field::FourColorDeck
+        | Field::TableColour
+        | Field::TableFeel
+        | Field::FrontStyle
+        | Field::BackStyle
+        | Field::Glyphs
+        | Field::CardSize
+        | Field::InterfaceSize
+        | Field::ReducedMotion
+        | Field::AuraColour
+        | Field::AuraStyle
+        | Field::AuraSize
+        | Field::Priority
+        | Field::ClearHistory => false,
+    }
+}
+
+fn with_audio_availability(value: String, audio_available: bool) -> String {
+    if audio_available {
+        value
+    } else {
+        format!("{value} ({})", t("settings.value.unavailable"))
+    }
 }
 
 /// The text of a row: the label, leaders of dots up to the value column, then the value. Sound rows
@@ -258,32 +257,52 @@ pub(super) fn line_for_draw(
     unicode: bool,
     typed: Option<&TypedValue>,
 ) -> String {
-    let mut value = value_text_with(field, settings, sound_styles, custom);
-    if field.is_sound_row() {
-        let typed_text = typed
-            .filter(|entry| entry.field() == field)
-            .map(TypedValue::text);
-        value = sound_rows::row_value(field, settings, unicode, typed_text).unwrap_or(value);
-    }
-    if field == Field::ConsoleFont {
-        value = console_font_value(settings, facts);
-    }
-    if matches!(field, Field::FontFace | Field::FontSize) {
-        value = font_rows::value(field, settings, facts);
-    }
-    if field == Field::Priority {
-        value = priority_row::value(settings, facts);
-    }
     let unavailable = is_unavailable(field, audio_available, facts);
-    if field == Field::WindowSize && unavailable {
-        value = t("settings.value.unavailable").into_owned();
-    }
-    if field.is_audio() && !audio_available {
-        value = format!("{value} ({})", t("settings.value.unavailable"));
-    }
-    if let Some(aid) = field.aid() {
-        value = aid.value_for_size(&settings.aids(), columns, settings.interface_size);
-    }
+    let value = match field {
+        Field::Sound(SoundField::Slider(slider)) => {
+            let typed_text = typed
+                .filter(|entry| entry.slider() == slider)
+                .map(TypedValue::text);
+            let base = slider.row_value(settings, unicode, typed_text);
+            with_audio_availability(base, audio_available)
+        }
+        Field::Sound(sound) => {
+            let base = sound.value_text(settings, sound_styles);
+            if sound.needs_output() {
+                with_audio_availability(base, audio_available)
+            } else {
+                base
+            }
+        }
+        Field::Aid(aid) => aid.value_for_size(&settings.aids(), columns, settings.interface_size),
+        Field::Font(font) => font.value(settings, facts),
+        Field::ConsoleFont => console_font_value(settings, facts),
+        Field::Priority => priority_row::value(settings, facts),
+        Field::WindowSize if unavailable => t("settings.value.unavailable").into_owned(),
+        Field::Language
+        | Field::LowVision
+        | Field::Theme
+        | Field::ColorVision
+        | Field::CardBack
+        | Field::CardFace
+        | Field::FourColorDeck
+        | Field::TableColour
+        | Field::TableFeel
+        | Field::FrontStyle
+        | Field::BackStyle
+        | Field::Glyphs
+        | Field::Colors
+        | Field::CardSize
+        | Field::InterfaceSize
+        | Field::ReducedMotion
+        | Field::AuraColour
+        | Field::AuraStyle
+        | Field::AuraSize
+        | Field::FullScreen
+        | Field::WindowSize
+        | Field::GameOption(..)
+        | Field::ClearHistory => value_text_with(field, settings, sound_styles, custom),
+    };
     let blocked = blocking_switch(field, settings, audio_available, facts).is_some();
     let framed = match arrows {
         Some((left, right))

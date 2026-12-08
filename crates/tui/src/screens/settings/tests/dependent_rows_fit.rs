@@ -12,21 +12,20 @@ use ratatui::layout::Rect;
 
 use super::super::dependencies::is_blocked;
 use super::super::list::{first_shown, nearest_visible, repair_focus, step_reachable};
-use super::super::options::Field;
+use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::super::view::{ListView, draw_list};
-use super::{is_focused_row, settings_menu_index, switch_to_tab};
+use super::is_focused_row;
 use crate::action::Action;
 use crate::app::FontFacts;
-use crate::audio::{AudioChannel, AudioStatus, MusicGenre, StyleInfo};
+use crate::audio::{AudioStatus, MusicGenre, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::ViewCtx;
 use crate::screens::settings::SettingsScreen;
 use crate::settings::{AuraStyle, Settings};
-use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR, sound_styles};
+use crate::test_support::{PLAIN, TRUE_COLOR, sound_styles};
 use crate::theme::{Theme, ThemeId};
 use crate::widgets::sound_row::SoundRow;
 
@@ -88,52 +87,61 @@ fn check_description_80x24(locale: Locale, tab: Tab, field: Field, styles: &[Sty
     let ctx = make_ctx(&theme, &glyphs, &settings, AudioStatus::Ready, styles);
     let mut screen = tab_screen(tab, &ctx);
     let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
-    for _ in 0..tab.fields().len() {
-        let lines = draw_screen(&mut screen, &ctx, 80, 24);
-        if lines.iter().any(|l| is_focused_row(l, field)) {
-            let expected = field.describe(ctx.font);
-            let joined: String = lines.iter().map(|l| l.trim()).collect::<Vec<_>>().join(" ");
-            for word in expected.split_whitespace() {
-                assert!(
-                    joined.contains(word),
-                    "{locale:?} {field:?} missing {word:?} at 80x24"
-                );
-            }
-            return;
-        }
+    let steps = tab
+        .fields()
+        .iter()
+        .position(|candidate| *candidate == field)
+        .expect("field in tab");
+    for _ in 0..steps {
         screen.handle(&null, Some(Action::Down), &ctx);
     }
-    panic!("{locale:?} {field:?} never focused");
+    let lines = draw_screen(&mut screen, &ctx, 80, 24);
+    assert!(
+        lines.iter().any(|l| is_focused_row(l, field)),
+        "{locale:?} {field:?} not focused"
+    );
+    let expected = field.describe(ctx.font);
+    let joined: String = lines.iter().map(|l| l.trim()).collect::<Vec<_>>().join(" ");
+    for word in expected.split_whitespace() {
+        assert!(
+            joined.contains(word),
+            "{locale:?} {field:?} missing {word:?} at 80x24"
+        );
+    }
 }
 
-fn check_blocked_fit_100x30(locale: Locale, caps: TerminalCaps) {
+fn check_blocked_fit_100x30(locale: Locale, caps: TerminalCaps, styles: &[StyleInfo]) {
     let mut settings = Settings {
         locale,
         aura_style: AuraStyle::MarksOnly,
         ..Settings::for_caps(&caps)
     };
     settings.audio.enabled = false;
-    let mut h = Harness::with(
-        MemoryStorage {
-            settings: Some(settings),
-            ..MemoryStorage::new()
-        },
-        caps,
-        100,
-        30,
-    );
-    for _ in 0..settings_menu_index() {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
+    let theme = Theme::new(settings.theme, caps.color);
+    let glyphs = Glyphs::new(settings.glyph_mode);
+    let ctx = ViewCtx {
+        theme: &theme,
+        glyphs: &glyphs,
+        settings: &settings,
+        caps: &caps,
+        audio_status: AudioStatus::Ready,
+        sound_styles: styles,
+        saved: None,
+        pointer: None,
+        now: Instant::now(),
+        font: FontFacts::default(),
+        notice: None,
+    };
+    let mut screen = SettingsScreen::new();
+    let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
     for tab in Tab::ALL {
-        switch_to_tab(&mut h, tab);
-        let lines = h.lines();
+        let lines = draw_screen(&mut screen, &ctx, 100, 30);
         assert!(lines.len() <= 30, "{locale:?} {tab:?}");
         assert!(
             lines.iter().all(|l| l.chars().count() <= 100),
             "{locale:?} {tab:?}"
         );
+        screen.handle(&null, Some(Action::FocusNext), &ctx);
     }
 }
 
@@ -148,11 +156,11 @@ fn scrollbar_drag_and_last_blocked_rows_keep_reachable_focus_and_show_tail() {
     let mut sound_off = Settings::default();
     sound_off.audio.enabled = false;
     let fields = [
-        Field::Master,
-        Field::SoundStyle,
-        Field::Channel(AudioChannel::Music),
-        Field::MusicPlace,
-        Field::Genre(MusicGenre::Jazz),
+        Field::Sound(SoundField::MASTER),
+        Field::Sound(SoundField::Style),
+        Field::Sound(SoundField::MUSIC),
+        Field::Sound(SoundField::MusicPlace),
+        Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
     ];
     let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
     let glyphs = Glyphs::new(sound_off.glyph_mode);
@@ -178,9 +186,9 @@ fn scrollbar_drag_and_last_blocked_rows_keep_reachable_focus_and_show_tail() {
     })
     .unwrap_or_else(|never| match never {});
     let tail_text = buffer_lines(&term).join("\n");
-    assert!(tail_text.contains(&*t(Field::Master.label_key())));
-    assert!(tail_text.contains(&*t(Field::SoundStyle.label_key())));
-    assert!(tail_text.contains(&*t(Field::Channel(AudioChannel::Music).label_key())));
+    assert!(tail_text.contains(&*t(Field::Sound(SoundField::MASTER).label_key())));
+    assert!(tail_text.contains(&*t(Field::Sound(SoundField::Style).label_key())));
+    assert!(tail_text.contains(&*t(Field::Sound(SoundField::MUSIC).label_key())));
 
     let mut screen = tab_screen(Tab::Sound, &ctx);
     let lines = draw_screen(&mut screen, &ctx, 100, SHORT_HEIGHT);
@@ -249,14 +257,14 @@ fn changed_descriptions_and_settings_fit_80x24_and_100x30_in_every_locale() {
     for locale in Locale::ALL {
         set_locale(locale);
         for (tab, field) in [
-            (Tab::Sound, Field::Master),
-            (Tab::Sound, Field::Channel(AudioChannel::Music)),
+            (Tab::Sound, Field::Sound(SoundField::MASTER)),
+            (Tab::Sound, Field::Sound(SoundField::MUSIC)),
             (Tab::Cards, Field::AuraStyle),
         ] {
             check_description_80x24(locale, tab, field, &styles);
         }
         for caps in [TRUE_COLOR, PLAIN] {
-            check_blocked_fit_100x30(locale, caps);
+            check_blocked_fit_100x30(locale, caps, &styles);
         }
     }
     set_locale(Locale::EnUs);

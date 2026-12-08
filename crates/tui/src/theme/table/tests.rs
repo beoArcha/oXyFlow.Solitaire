@@ -1,7 +1,7 @@
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
-use super::{felt_for, hex, mix, passes, preset};
+use super::{felt, felt_for, felt_in, hex, mix, passes, preset};
 use crate::caps::ColorDepth;
 use crate::settings::{TableColour, TableFeel};
 use crate::theme::table_feel;
@@ -147,4 +147,29 @@ fn ascii_texture_uses_plain_characters() {
     table_feel::draw(&mut buffer, AREA, &theme, TableFeel::Lined, false);
     assert_eq!(count_symbol(&buffer, "-"), 4 * usize::from(AREA.width));
     assert_eq!(count_symbol(&buffer, "─"), 0);
+}
+
+#[test]
+fn felt_in_uses_custom_palette_only_for_custom_theme() {
+    let mut custom = ThemeId::Dark.palette();
+    custom.table_text.rgb = [255, 255, 255];
+    assert_eq!(
+        felt_in(ThemeId::Custom, Some(&custom), TableColour::Black),
+        felt(ThemeId::Custom, &custom, TableColour::Black)
+    );
+    assert_eq!(
+        felt_in(ThemeId::Custom, None, TableColour::Black),
+        felt_for(ThemeId::Custom, TableColour::Black)
+    );
+    for id in ThemeId::ALL {
+        let expected = match id {
+            ThemeId::Custom => felt(ThemeId::Custom, &custom, TableColour::Green),
+            ThemeId::Dark
+            | ThemeId::Light
+            | ThemeId::HighContrast
+            | ThemeId::Monokai
+            | ThemeId::Dracula => felt_for(id, TableColour::Green),
+        };
+        assert_eq!(felt_in(id, Some(&custom), TableColour::Green), expected);
+    }
 }

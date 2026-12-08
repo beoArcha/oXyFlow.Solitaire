@@ -2,7 +2,7 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::Field;
+use super::super::options::{Field, FontField};
 use super::super::tabs::Tab;
 use super::{focus_in_tab, open_settings};
 use crate::i18n::{Locale, set_locale};
@@ -24,7 +24,7 @@ fn the_performance_heading_is_gone_in_every_locale() {
         let row = crate::i18n::t(Field::Priority.label_key());
         let priority = lines.iter().position(|line| line.contains(&*row));
         assert!(priority.is_some(), "{locale:?}");
-        let prev_row = crate::i18n::t(Field::FontSize.label_key());
+        let prev_row = crate::i18n::t(Field::Font(FontField::Size).label_key());
         assert_eq!(
             priority,
             lines

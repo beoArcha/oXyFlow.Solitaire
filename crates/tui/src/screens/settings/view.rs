@@ -7,7 +7,7 @@ use ratatui::widgets::{Paragraph, Wrap};
 
 use super::arrows::{Arrows, glyphs, locate};
 use super::dependencies::is_blocked;
-use super::options::Field;
+use super::options::{Field, SoundField};
 use super::typed_value::TypedValue;
 use super::values::{is_unavailable, line_for_draw};
 use crate::i18n::{t, tf};
@@ -164,9 +164,9 @@ pub(super) fn draw_list(
             drawn.arrows = locate(index, &text, cell, glyphs(ctx));
         }
         drawn.rows.push((index, cell));
-        if let Some(slot) = field.sound_row_index()
+        if let Field::Sound(SoundField::Slider(slider)) = field
             && !blocked
-            && let Some(row) = sound_rows.get_mut(slot)
+            && let Some(row) = sound_rows.get_mut(slider.slot())
         {
             row.draw(frame, cell, &text, style);
         } else {

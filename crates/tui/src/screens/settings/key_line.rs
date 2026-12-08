@@ -34,7 +34,7 @@ impl SettingsScreen {
             FOOTER
         };
         let mut groups = Vec::new();
-        if !inert && focus != Some(Field::ClearHistory) {
+        if !inert && !focus.is_some_and(Field::is_action) {
             groups.push(vec![arrows(ctx)]);
         }
         groups.push(vec![tabs()]);

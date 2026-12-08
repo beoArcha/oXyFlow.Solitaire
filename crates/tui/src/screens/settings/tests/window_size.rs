@@ -9,7 +9,7 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::{Field, Step};
 use super::super::tabs::Tab;
-use super::{bare, changed, focus_in_tab, line_of, settings_menu_index, switch_to_tab, value};
+use super::{bare, changed, focus_in_tab, line_of, settings_menu_index, value};
 use crate::app::{ConsoleDisplay, DisplayDeps, DisplayFacts, FontFacts, NullConsoleFont, Screen};
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{FullScreen, Settings, TerminalKind, WindowSize};
@@ -67,7 +67,8 @@ fn window_size_sits_beside_full_screen_in_audio_and_visual() {
     assert!(full_screen.is_some());
     assert_eq!(window_size, full_screen.map(|index| index + 1));
     assert!(!Tab::Gameplay.fields().contains(&Field::WindowSize));
-    assert!(!Field::WindowSize.is_interface());
+    let base = Settings::default();
+    assert!(!changed(Field::WindowSize, &base, Step::Next).is_interface_change(&base));
 }
 
 #[test]
@@ -163,19 +164,18 @@ fn full_screen_active_explains_deferred_resize_in_settings() {
 #[test]
 fn all_nine_locales_fit_window_size_choices_at_100_by_30() {
     assert_eq!(Locale::ALL.len(), 9);
+    let (mut h, _) = owned_classic(FullScreen::Off);
+    h.resize(100, 30);
+    focus_in_tab(&mut h, Tab::Screen, Field::WindowSize);
     for locale in Locale::ALL {
         set_locale(locale);
         for size in WindowSize::ALL {
-            let (mut h, _) = owned_classic(FullScreen::Off);
-            h.resize(100, 30);
             h.app.apply(crate::screens::Effect::Apply(Settings {
                 locale,
                 full_screen: FullScreen::Off,
                 window_size: size,
                 ..Settings::default()
             }));
-            switch_to_tab(&mut h, Tab::Screen);
-            focus_in_tab(&mut h, Tab::Screen, Field::WindowSize);
             let lines = h.lines();
             assert!(lines.len() <= 30, "{locale:?} {size:?}");
             assert!(

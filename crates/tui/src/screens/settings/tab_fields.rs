@@ -1,18 +1,20 @@
-use super::options::Field;
+use super::options::{Field, FontField, GameOptionField, SoundField, SoundSlider};
+use super::tabs::Tab;
 use crate::audio::{AudioChannel, MusicGenre};
+use crate::settings::Aid;
 
-pub(super) const POPULAR_FIELDS: [Field; 8] = [
+pub(super) const POPULAR_FIELDS: &[Field] = &[
     Field::Language,
     Field::Theme,
     Field::LowVision,
     Field::CardSize,
     Field::FrontStyle,
-    Field::Master,
-    Field::Channel(AudioChannel::Music),
-    Field::AutoFinish,
+    Field::Sound(SoundField::MASTER),
+    Field::Sound(SoundField::MUSIC),
+    Field::Aid(Aid::AutoFinish),
 ];
 
-pub(super) const CARDS_FIELDS: [Field; 13] = [
+pub(super) const CARDS_FIELDS: &[Field] = &[
     Field::FrontStyle,
     Field::CardFace,
     Field::FourColorDeck,
@@ -24,11 +26,11 @@ pub(super) const CARDS_FIELDS: [Field; 13] = [
     Field::AuraStyle,
     Field::AuraColour,
     Field::AuraSize,
-    Field::Aura,
-    Field::TargetMarks,
+    Field::Aid(Aid::Aura),
+    Field::Aid(Aid::TargetMarks),
 ];
 
-pub(super) const SCREEN_FIELDS: [Field; 14] = [
+pub(super) const SCREEN_FIELDS: &[Field] = &[
     Field::Language,
     Field::LowVision,
     Field::Theme,
@@ -40,39 +42,49 @@ pub(super) const SCREEN_FIELDS: [Field; 14] = [
     Field::FullScreen,
     Field::WindowSize,
     Field::ConsoleFont,
-    Field::FontFace,
-    Field::FontSize,
+    Field::Font(FontField::Face),
+    Field::Font(FontField::Size),
     Field::Priority,
 ];
 
-pub(super) const SOUND_FIELDS: [Field; 13] = [
-    Field::Master,
-    Field::SoundStyle,
-    Field::Channel(AudioChannel::Music),
-    Field::MusicPlace,
-    Field::Genre(MusicGenre::Jazz),
-    Field::Genre(MusicGenre::Pop),
-    Field::Genre(MusicGenre::Electro),
-    Field::Genre(MusicGenre::Calm),
-    Field::FadesOnWin,
-    Field::Channel(AudioChannel::Game),
-    Field::Channel(AudioChannel::Win),
-    Field::Channel(AudioChannel::Menu),
-    Field::Celebration,
+pub(super) const SOUND_FIELDS: &[Field] = &[
+    Field::Sound(SoundField::MASTER),
+    Field::Sound(SoundField::Style),
+    Field::Sound(SoundField::MUSIC),
+    Field::Sound(SoundField::MusicPlace),
+    Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
+    Field::Sound(SoundField::Genre(MusicGenre::Pop)),
+    Field::Sound(SoundField::Genre(MusicGenre::Electro)),
+    Field::Sound(SoundField::Genre(MusicGenre::Calm)),
+    Field::Sound(SoundField::FadesOnWin),
+    Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
+    Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))),
+    Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu))),
+    Field::Sound(SoundField::Celebration),
 ];
 
-pub(super) const GAMEPLAY_FIELDS: [Field; 13] = [
-    Field::GuidePanel,
-    Field::MovesPanel,
-    Field::AutoFinish,
-    Field::QuickMove,
-    Field::WasteKey,
-    Field::KlondikePasses,
-    Field::KlondikeEmptyColumn,
-    Field::SpiderDeal,
-    Field::FreeCellCells,
-    Field::GolfWrap,
-    Field::GolfKingStops,
-    Field::TriPeaksWrap,
+pub(super) const GAMEPLAY_FIELDS: &[Field] = &[
+    Field::Aid(Aid::GuidePanel),
+    Field::Aid(Aid::MovesPanel),
+    Field::Aid(Aid::AutoFinish),
+    Field::Aid(Aid::QuickMove),
+    Field::Aid(Aid::WasteKey),
+    Field::GameOption(GameOptionField::KlondikePasses),
+    Field::GameOption(GameOptionField::KlondikeEmptyColumn),
+    Field::GameOption(GameOptionField::SpiderDeal),
+    Field::GameOption(GameOptionField::FreeCellCells),
+    Field::GameOption(GameOptionField::GolfWrap),
+    Field::GameOption(GameOptionField::GolfKingStops),
+    Field::GameOption(GameOptionField::TriPeaksWrap),
     Field::ClearHistory,
 ];
+
+/// Every canonical tab, in the order its rows are listed.
+pub(crate) const CANONICAL_TABS: [Tab; 4] = [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay];
+
+/// Every setting row once, in canonical tab order.
+pub(crate) fn canonical_fields() -> impl Iterator<Item = Field> {
+    CANONICAL_TABS
+        .into_iter()
+        .flat_map(|tab| tab.fields().iter().copied())
+}
