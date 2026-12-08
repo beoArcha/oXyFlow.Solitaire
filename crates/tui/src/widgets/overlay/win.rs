@@ -16,7 +16,8 @@ use super::win_controls::{
 };
 use super::win_layout::{WinLayout, layout_for, main_buttons};
 use crate::action::Action;
-use crate::app::{Modal, Screen};
+use crate::app::Screen;
+use crate::celebration::CelebrationId;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
 use crate::screens::board::BoardScreen;
@@ -48,35 +49,32 @@ pub struct PersonalBest {
     pub moves: bool,
 }
 
+/// The win screen's state: the focused control, the personal bests the game set, the chosen
+/// celebration and the animation and sound state (filled in when the dialog opens).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct WinDialog {
+    pub focus: usize,
+    pub best: PersonalBest,
+    pub celebration: CelebrationId,
+    pub win: WinState,
+}
+
 /// Outer box and main button geometry for the win screen.
 pub(super) fn geometry_for(
     area: Rect,
     board: &BoardScreen,
     now: Instant,
-    modal: &Modal,
+    dialog: &WinDialog,
     size: InterfaceSize,
 ) -> Geometry {
-    let Modal::Win {
-        focus,
-        best,
-        celebration,
-        win,
-    } = modal
-    else {
-        return Geometry {
-            frame: Rect::default(),
-            body: Rect::default(),
-            buttons: Vec::new(),
-        };
-    };
     layout_for(
         area,
         board,
         now,
-        *focus,
-        *best,
-        *celebration,
-        win,
+        dialog.focus,
+        dialog.best,
+        dialog.celebration,
+        &dialog.win,
         true,
         size,
     )
@@ -114,18 +112,15 @@ pub(super) fn draw(
     frame: &mut Frame,
     area: Rect,
     board: &BoardScreen,
-    modal: &Modal,
+    dialog: &WinDialog,
     ctx: &ViewCtx<'_>,
 ) {
-    let Modal::Win {
+    let WinDialog {
         focus,
         best,
         celebration,
         win,
-    } = modal
-    else {
-        return;
-    };
+    } = dialog;
     let layout = layout_for(
         area,
         board,
@@ -211,10 +206,12 @@ fn press_focused(focus: &mut usize, win: &mut WinState) -> Option<Effect> {
 }
 
 /// Handles a key press while the win dialog is open.
-pub(super) fn handle(modal: &mut Modal, key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
-    let Modal::Win { focus, win, .. } = modal else {
-        return None;
-    };
+pub(super) fn handle(
+    dialog: &mut WinDialog,
+    key: &KeyEvent,
+    action: Option<Action>,
+) -> Option<Effect> {
+    let WinDialog { focus, win, .. } = dialog;
     win.repair_focus(focus);
     if handle_shortcuts(focus, win, key, action) {
         return None;
@@ -238,7 +235,48 @@ pub(super) fn handle(modal: &mut Modal, key: &KeyEvent, action: Option<Action>) 
                 return Some(Effect::None);
             }
         }
-        _ => {}
+        Action::FocusNext
+        | Action::FocusPrevious
+        | Action::Quit
+        | Action::ForceQuit
+        | Action::Help
+        | Action::Rules
+        | Action::Dock
+        | Action::DockFocus
+        | Action::Guide
+        | Action::Moves
+        | Action::Options
+        | Action::Stock
+        | Action::QuickMove
+        | Action::WasteQuickMove
+        | Action::RunMore
+        | Action::RunLess
+        | Action::ZoomIn
+        | Action::ZoomOut
+        | Action::ZoomAuto
+        | Action::Undo
+        | Action::Redo
+        | Action::Hint
+        | Action::Winnable
+        | Action::Finish
+        | Action::Restart
+        | Action::NewGame
+        | Action::Pause
+        | Action::Menu
+        | Action::CopySeed
+        | Action::PageUp
+        | Action::PageDown
+        | Action::Home
+        | Action::End
+        | Action::Search
+        | Action::ToggleFavourite
+        | Action::ToggleUndo
+        | Action::ToggleWinnable
+        | Action::NextTab
+        | Action::PrevTab
+        | Action::Listen
+        | Action::CheckWinnable
+        | Action::CheckAllWinnable => {}
     }
     None
 }
@@ -248,19 +286,16 @@ pub(super) fn handle_mouse(
     area: Rect,
     board: &BoardScreen,
     now: Instant,
-    modal: &mut Modal,
+    dialog: &mut WinDialog,
     event: &MouseEvent,
     size: InterfaceSize,
 ) -> Option<Effect> {
-    let Modal::Win {
+    let WinDialog {
         focus,
         best,
         celebration,
         win,
-    } = modal
-    else {
-        return None;
-    };
+    } = dialog;
     let (best, celebration) = (*best, *celebration);
     win.repair_focus(focus);
     let layout = layout_for(area, board, now, *focus, best, celebration, win, true, size);

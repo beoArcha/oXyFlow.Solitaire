@@ -10,7 +10,8 @@ use crate::app::Modal;
 
 #[path = "keys_tests.rs"]
 mod keys_tests;
-use crate::input::action_for_key;
+use crate::app::Screen;
+use crate::input::action_for_overlay_key;
 use crate::screens::Effect;
 use crate::settings::DockSide;
 
@@ -20,7 +21,12 @@ const SCREEN_100: Rect = Rect::new(0, 0, 100, 30);
 
 fn press(help: &mut HelpWindow, rect: Rect, code: KeyCode) -> Option<Effect> {
     let key = KeyEvent::new(code, KeyModifiers::NONE);
-    dock::handle_key(help, rect, &key, action_for_key(&key))
+    dock::handle_key(
+        help,
+        rect,
+        &key,
+        action_for_overlay_key(&key, Screen::Board),
+    )
 }
 
 fn mouse(kind: MouseEventKind, column: u16, row: u16) -> MouseEvent {
@@ -166,7 +172,13 @@ fn question_mark_and_i_jump_to_their_tabs_and_escape_or_enter_close() {
     let rect = dock_at(DockSide::Left, SCREEN_130);
     let mut help = HelpWindow::for_command_line();
     let key = KeyEvent::new(KeyCode::Char('?'), KeyModifiers::SHIFT);
-    dock::handle_key(&mut help, rect, &key, action_for_key(&key));
+    dock::handle_key(
+        &mut help,
+        rect,
+        &key,
+        action_for_overlay_key(&key, Screen::Board),
+    );
+
     assert_eq!(help.tab, HelpTab::Keys);
     assert_eq!(press(&mut help, rect, KeyCode::Esc), Some(Effect::None));
     assert_eq!(press(&mut help, rect, KeyCode::Enter), Some(Effect::None));

@@ -11,6 +11,7 @@ use crate::screens::settings::options::Field;
 use crate::settings::{GlyphMode, Settings, TerminalKind};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::Harness;
+use crate::widgets::overlay::TextDialog;
 
 struct Fake {
     asked: Rc<RefCell<Vec<bool>>>,
@@ -157,7 +158,11 @@ fn a_terminal_that_is_not_the_classic_console_never_asks_for_the_font() {
 fn choosing_font_without_a_confirmation_opens_the_graphics_check_and_keeps_the_mode() {
     let mut h = Harness::new();
     apply(&mut h, |s| s.glyph_mode = GlyphMode::Font);
-    assert!(matches!(h.app.modal(), Some(Modal::GraphicsCheck(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::GraphicsCheck(_)))
+    ));
+
     assert_eq!(h.app.settings().glyph_mode, GlyphMode::Unicode);
     assert!(!h.app.settings().font_confirmed);
 }
@@ -190,9 +195,9 @@ fn no_in_the_graphics_check_keeps_unicode_and_points_to_the_wiki() {
     assert_eq!(h.app.settings().glyph_mode, GlyphMode::Unicode);
     assert!(matches!(
         h.app.modal(),
-        Some(Modal::Alert {
+        Some(Modal::Text(TextDialog::Alert {
             message: "settings.graphics.declined"
-        })
+        }))
     ));
     assert!(h.text().contains("wiki"));
 }
@@ -203,7 +208,10 @@ fn escape_in_the_graphics_check_is_a_no() {
     apply(&mut h, |s| s.glyph_mode = GlyphMode::Font);
     h.press(KeyCode::Esc);
     assert_eq!(h.app.settings().glyph_mode, GlyphMode::Unicode);
-    assert!(matches!(h.app.modal(), Some(Modal::Alert { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Alert { .. }))
+    ));
 }
 
 #[test]

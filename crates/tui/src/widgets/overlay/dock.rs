@@ -165,12 +165,6 @@ pub fn max_scroll(help: &HelpWindow, rect: Rect) -> u16 {
     u16::try_from(total.saturating_sub(view)).unwrap_or(u16::MAX)
 }
 
-fn scroll(help: &mut HelpWindow, rect: Rect, lines: i32) {
-    let max = i32::from(max_scroll(help, rect));
-    let target = i32::from(help.scroll()).saturating_add(lines).clamp(0, max);
-    help.set_scroll(u16::try_from(target).unwrap_or(0));
-}
-
 fn switch_to(help: &mut HelpWindow, tab: HelpTab) {
     if help.tab != tab {
         help.tab = tab;
@@ -206,17 +200,16 @@ pub fn handle_key(
     action: Option<Action>,
 ) -> Option<Effect> {
     let page = i32::from(parts(rect).text.height.max(2)) - 1;
+    if let Some(scrolling) = super::scroll::key(action, page) {
+        let max = max_scroll(help, rect);
+        help.set_scroll(super::scroll::target(help.scroll(), max, scrolling));
+        return None;
+    }
     match key.code {
-        KeyCode::PageUp => scroll(help, rect, -page),
-        KeyCode::PageDown => scroll(help, rect, page),
-        KeyCode::Home => help.set_scroll(0),
-        KeyCode::End => help.set_scroll(max_scroll(help, rect)),
         KeyCode::Tab => switch_tab(help, true),
         KeyCode::BackTab => switch_tab(help, false),
         KeyCode::Esc | KeyCode::Enter => return Some(Effect::None),
         _ => match action? {
-            Action::Up => scroll(help, rect, -1),
-            Action::Down => scroll(help, rect, 1),
             Action::Left => step(help, false),
             Action::Right => step(help, true),
             Action::Select | Action::Back => return Some(Effect::None),
@@ -225,7 +218,9 @@ pub fn handle_key(
                     switch_to(help, tab);
                 }
             }
-            Action::FocusNext
+            Action::Up
+            | Action::Down
+            | Action::FocusNext
             | Action::FocusPrevious
             | Action::Quit
             | Action::ForceQuit
@@ -304,9 +299,9 @@ pub fn handle_mouse(help: &mut HelpWindow, rect: Rect, event: &MouseEvent) -> Op
     if !mouse::contains(rect, cell) {
         return None;
     }
-    let delta = super::nav::wheel_delta(event, WHEEL_LINES);
-    if delta != 0 {
-        scroll(help, rect, delta);
+    if let Some(scrolling) = super::scroll::wheel(event, WHEEL_LINES) {
+        let max = max_scroll(help, rect);
+        help.set_scroll(super::scroll::target(help.scroll(), max, scrolling));
     }
     let press = mouse::left_press(event)?;
     if mouse::contains(close_rect(rect), press) {

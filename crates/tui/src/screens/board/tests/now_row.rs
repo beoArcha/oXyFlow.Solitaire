@@ -12,6 +12,7 @@ use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::settings::Settings;
+use crate::widgets::overlay::TextDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const NARROWEST_SIZES: [(u16, u16); 2] = [(100, 30), (130, 40)];
@@ -277,9 +278,10 @@ fn pause_and_moves_stay_clickable_at_100_columns_after_a_move_and_while_carrying
                     panic!("{case}: not drawn");
                 };
                 h.click(column + 1, row);
-                let opened = match action {
-                    Action::Pause => matches!(h.app.modal(), Some(Modal::Pause { .. })),
-                    _ => matches!(h.app.modal(), Some(Modal::Moves(_))),
+                let opened = if action == Action::Pause {
+                    matches!(h.app.modal(), Some(Modal::Text(TextDialog::Pause { .. })))
+                } else {
+                    matches!(h.app.modal(), Some(Modal::Moves(_)))
                 };
                 assert!(opened, "{case}: the click did not run {action:?}");
             }

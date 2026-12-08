@@ -21,6 +21,7 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{AuraColour, AuraSize, AuraStyle, CardBack, Settings};
 use crate::test_support::Harness;
 use crate::theme::ThemeId;
+use crate::widgets::overlay::TextDialog;
 
 const AURA_ROWS: [Field; 3] = [Field::AuraColour, Field::AuraStyle, Field::AuraSize];
 
@@ -34,7 +35,10 @@ fn saved(h: &Harness) -> Option<Settings> {
 
 fn leave_and_answer(h: &mut Harness, keep: bool) {
     h.press(KeyCode::Esc);
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     assert_eq!(h.app.screen(), Screen::Settings);
     if keep {
         h.press(KeyCode::Tab);
@@ -191,7 +195,10 @@ fn escape_in_the_question_undoes_the_preview() {
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().theme, ThemeId::Light);
     h.press(KeyCode::Esc);
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::MainMenu);
     assert_eq!(h.app.settings().theme, ThemeId::Dark);
