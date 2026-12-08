@@ -1,0 +1,46 @@
+# Strings of the achievements screen and achievement unlock notices.
+title = "Erfolge"
+earned_count = "{earned} von {total} erreicht"
+empty = "Keine Erfolge definiert."
+load_failed = "Die Erfolge konnten nicht gelesen werden."
+
+[header]
+achievement = "Erfolg"
+condition = "Bedingung"
+status_utc = "Erreicht (UTC)"
+status_local = "Erreicht (Ortszeit)"
+
+[status]
+not_yet = "Noch nicht"
+
+[button]
+back = "Zurück"
+
+[footer]
+scroll = "Auf Ab Scrollen"
+button = "Taste"
+list = "Liste"
+back = "Zurück"
+
+[notice]
+earned = "Erfolg: {name}"
+
+[item.first_game]
+name = "Erstes Spiel"
+condition = "Starte dein erstes Spiel"
+
+[item.first_win]
+name = "Erster Sieg"
+condition = "Gewinne ein Spiel"
+
+[item.first_restart]
+name = "Erster Neustart"
+condition = "Starte ein Spiel neu"
+
+[item.win_after_restart]
+name = "Sieg nach Neustart"
+condition = "Gewinne ein Spiel nach Neustart"
+
+[item.ten_wins]
+name = "Zehn Siege"
+condition = "Gewinne 10 Spiele"

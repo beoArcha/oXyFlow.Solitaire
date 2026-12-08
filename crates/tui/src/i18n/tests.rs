@@ -6,8 +6,18 @@ use oxysol_core::{Card, CardId, PileRef, Rank, Suit, Variant};
 
 use crate::announce::{card_name, pile_name};
 
-const AREAS: [&str; 10] = [
-    "common", "menu", "board", "settings", "help", "cards", "cli", "audio", "rules", "stats",
+const AREAS: [&str; 11] = [
+    "common",
+    "menu",
+    "board",
+    "settings",
+    "help",
+    "cards",
+    "cli",
+    "audio",
+    "rules",
+    "stats",
+    "achievements",
 ];
 
 fn key_set(locale: Locale) -> BTreeSet<String> {

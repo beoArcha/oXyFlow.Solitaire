@@ -23,6 +23,7 @@ pub const fn is_wgl4(c: char) -> bool {
             | '\u{2030}'
             | '\u{2039}'
             | '\u{203A}'
+            | '\u{203C}'
             | '\u{20AC}'
             | '\u{2122}'
             | '\u{2190}'..='\u{2195}'
@@ -181,6 +182,9 @@ mod tests {
             ("proof_unwinnable", glyphs.proof_unwinnable),
             ("proof_unknown", glyphs.proof_unknown),
             ("proof_unchecked", glyphs.proof_unchecked),
+            ("favourite", glyphs.favourite),
+            ("not_favourite", glyphs.not_favourite),
+            ("achievement_unearned", glyphs.achievement_unearned),
         ] {
             for ch in symbol.chars() {
                 assert!(is_wgl4(ch), "{name} has non-WGL4 char {ch:?}");

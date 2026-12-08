@@ -1,0 +1,46 @@
+# Strings of the achievements screen and achievement unlock notices.
+title = "Obiettivi"
+earned_count = "{earned} di {total} ottenuti"
+empty = "Nessun obiettivo definito."
+load_failed = "Impossibile leggere gli obiettivi."
+
+[header]
+achievement = "Obiettivo"
+condition = "Condizione"
+status_utc = "Ottenuto (UTC)"
+status_local = "Ottenuto (loc.)"
+
+[status]
+not_yet = "Non ancora"
+
+[button]
+back = "Indietro"
+
+[footer]
+scroll = "Su Giù Scorri"
+button = "Pulsante"
+list = "Elenco"
+back = "Indietro"
+
+[notice]
+earned = "Obiettivo: {name}"
+
+[item.first_game]
+name = "Prima partita"
+condition = "Avvia la tua prima partita"
+
+[item.first_win]
+name = "Prima vittoria"
+condition = "Vinci una partita"
+
+[item.first_restart]
+name = "Primo riavvio"
+condition = "Riavvia una partita"
+
+[item.win_after_restart]
+name = "Vittoria dopo riavvio"
+condition = "Vinci dopo aver riavviato"
+
+[item.ten_wins]
+name = "Dieci vittorie"
+condition = "Vinci 10 partite"
