@@ -317,8 +317,9 @@ pub(super) fn line_for_draw(
     let indent = field.indent();
     let prefix = " ".repeat(indent);
     let leaders = ".".repeat(label_width().saturating_sub(name.chars().count() + indent) + 2);
-    let line = format!("{prefix}{name} {leaders} {framed}");
-    tf("settings.row.line", &[("label", &line), ("value", "")])
-        .trim_end()
-        .to_owned()
+    let label = format!("{prefix}{name} {leaders}");
+    tf(
+        "settings.row.line",
+        &[("label", label.as_str()), ("value", framed.as_str())],
+    )
 }
