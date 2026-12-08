@@ -10,6 +10,7 @@ use ratatui::widgets::Paragraph;
 
 use super::dialog::{self, Geometry};
 use super::help;
+use super::scroll;
 use super::tabs::draw_footer_buttons;
 use crate::action::Action;
 use crate::i18n::{t, tf};
@@ -55,16 +56,6 @@ impl GuideWindow {
 
     fn max_scroll(&self) -> u16 {
         self.total.saturating_sub(self.view)
-    }
-
-    fn scroll_by(&mut self, lines: i32) {
-        let target = i32::from(self.scroll).saturating_add(lines);
-        let clamped = target.clamp(0, i32::from(self.max_scroll()));
-        self.scroll = u16::try_from(clamped).unwrap_or(0);
-    }
-
-    fn scroll_to(&mut self, end: bool) {
-        self.scroll = if end { self.max_scroll() } else { 0 };
     }
 
     fn metrics(&self, view: u16) -> Metrics {
@@ -180,17 +171,59 @@ pub fn draw(
 
 /// Handles a key while the window is open. `None` keeps it open; `Some(effect)` closes it.
 pub fn handle(state: &mut GuideWindow, key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
+    if let Some(scrolling) = scroll::key(action, PAGE_LINES) {
+        state.scroll = scroll::target(state.scroll, state.max_scroll(), scrolling);
+        return None;
+    }
     match key.code {
-        KeyCode::PageUp => state.scroll_by(-PAGE_LINES),
-        KeyCode::PageDown => state.scroll_by(PAGE_LINES),
-        KeyCode::Home => state.scroll_to(false),
-        KeyCode::End => state.scroll_to(true),
         KeyCode::Esc | KeyCode::Enter => return Some(Effect::None),
         _ => match action? {
-            Action::Up => state.scroll_by(-1),
-            Action::Down => state.scroll_by(1),
             Action::Select | Action::Back | Action::Guide => return Some(Effect::None),
-            _ => {}
+            Action::Up
+            | Action::Down
+            | Action::Left
+            | Action::Right
+            | Action::FocusNext
+            | Action::FocusPrevious
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed
+            | Action::PageUp
+            | Action::PageDown
+            | Action::Home
+            | Action::End
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable => {}
         },
     }
     None
@@ -212,10 +245,8 @@ pub fn handle_mouse_for(
     let geometry = geometry_for(area, size);
     let text = split(geometry.body).0;
     state.set_view(text.height);
-    match mouse::wheel_action(event) {
-        Some(Action::Up) => state.scroll_by(-WHEEL_LINES),
-        Some(Action::Down) => state.scroll_by(WHEEL_LINES),
-        _ => {}
+    if let Some(scrolling) = scroll::wheel(event, WHEEL_LINES) {
+        state.scroll = scroll::target(state.scroll, state.max_scroll(), scrolling);
     }
     let track = scrollbar::track_of(text);
     let metrics = state.metrics(track.height);

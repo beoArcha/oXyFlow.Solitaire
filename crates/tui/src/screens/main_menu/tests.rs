@@ -5,6 +5,7 @@ use crate::i18n::Locale;
 use crate::settings::{GameGroup, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TEST_VERSION, TRUE_COLOR};
+use crate::widgets::overlay::TextDialog;
 use oxysol_core::{GameFamily, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
 
@@ -382,10 +383,10 @@ fn the_menu_shows_its_tagline_and_version_in_both_locales() {
 fn asks_to_quit(h: &Harness) -> bool {
     matches!(
         h.app.modal(),
-        Some(Modal::Confirm {
+        Some(Modal::Text(TextDialog::Confirm {
             prompt: "board.confirm.quit",
             ..
-        })
+        }))
     )
 }
 

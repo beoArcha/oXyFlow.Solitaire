@@ -20,13 +20,29 @@ use crate::input::Input;
 use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::widgets::overlay;
+use crate::widgets::overlay::TextDialog;
+
+/// Which dialog is open, as two places compare it: the `Modal` variant and, because the six text
+/// dialogs share one variant, their own. Two dialogs of one kind are the same place even when
+/// their state changed.
+type ModalKind = (Discriminant<Modal>, Option<Discriminant<TextDialog>>);
+
+fn modal_kind(modal: &Modal) -> ModalKind {
+    let text = match modal {
+        Modal::Text(dialog) => Some(discriminant(dialog)),
+        Modal::Help(_) | Modal::Guide(_) | Modal::Moves(_) | Modal::Quick(_) | Modal::Win(_) => {
+            None
+        }
+    };
+    (discriminant(modal), text)
+}
 
 /// What the player sees of a menu. `focus` is `(view, row)` from the screen: on the main menu the
 /// view is the open sub-screen, on Settings the tab.
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct Place {
     screen: Screen,
-    modal: Option<Discriminant<Modal>>,
+    modal: Option<ModalKind>,
     win_playing: Option<(bool, bool)>,
     field_open: bool,
     modal_takes_keys: bool,
@@ -98,7 +114,11 @@ fn passage_cue(before: &Place, after: &Place, acted: bool) -> Option<SoundCue> {
         Screen::MainMenu if to < from && changed => None,
         Screen::MainMenu if to < from => Some(SoundCue::MenuBack),
         Screen::MainMenu | Screen::Settings if to != from => Some(SoundCue::MenuOpen),
-        _ => None,
+        Screen::MainMenu
+        | Screen::Settings
+        | Screen::Board
+        | Screen::GameSelect
+        | Screen::Stats => None,
     }
 }
 
@@ -147,13 +167,16 @@ impl App {
     }
 
     fn place(&self) -> Place {
+        let win_playing = match &self.modal {
+            Some(Modal::Win(dialog)) => Some((dialog.win.is_animating(), dialog.win.muted_now)),
+            Some(Modal::Help(_) | Modal::Guide(_) | Modal::Moves(_) | Modal::Quick(_))
+            | Some(Modal::Text(_))
+            | None => None,
+        };
         Place {
             screen: self.screen,
-            modal: self.modal.as_ref().map(discriminant),
-            win_playing: match &self.modal {
-                Some(Modal::Win { win, .. }) => Some((win.is_animating(), win.muted_now)),
-                _ => None,
-            },
+            modal: self.modal.as_ref().map(modal_kind),
+            win_playing,
             field_open: self.field_open(),
             modal_takes_keys: self.modal_takes_keys(),
             focus: self.focus_now(),

@@ -8,12 +8,18 @@ use ratatui::layout::Rect;
 use super::content::{self, Kind, TEXT_WIDTH, VIEW_ROWS};
 use super::pages::page;
 use super::*;
+use crate::app::Screen;
 use crate::i18n::{self, Locale};
-use crate::input::{action_for_key, primary_key};
+use crate::input::{action_for_overlay_key, primary_key};
 
 fn press(state: &mut HowToPlay, code: KeyCode) -> Option<Effect> {
     let key = KeyEvent::new(code, KeyModifiers::NONE);
-    handle(state, &key, action_for_key(&key), Rect::new(0, 0, 100, 30))
+    handle(
+        state,
+        &key,
+        action_for_overlay_key(&key, Screen::Board),
+        Rect::new(0, 0, 100, 30),
+    )
 }
 
 #[test]

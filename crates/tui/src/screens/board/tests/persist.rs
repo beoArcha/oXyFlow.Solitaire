@@ -4,6 +4,7 @@ use super::*;
 use crate::app::Modal;
 use crate::storage::memory::HistoryRow;
 use crate::storage::{GameId, Outcome};
+use crate::widgets::overlay::WinDialog;
 
 const PYRAMID: Variant = Variant::Pyramid(PyramidRules::Relaxed);
 
@@ -46,7 +47,10 @@ fn a_won_game_is_recorded_as_won_and_its_save_removed() {
         Some(second) => drag(&mut h, first, second),
         None => drag(&mut h, first, first),
     }
-    assert!(matches!(h.app.modal(), Some(Modal::Win { focus: 0, .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Win(WinDialog { focus: 0, .. }))
+    ));
     let storage = h.storage.borrow();
     assert!(storage.game.is_none());
     assert_eq!(

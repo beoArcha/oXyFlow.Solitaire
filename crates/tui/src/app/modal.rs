@@ -1,11 +1,9 @@
 //! The modal layer's state: which dialog is open and what confirming it does.
 
 use super::Screen;
-use super::search::SearchProgress;
-use crate::celebration::CelebrationId;
 use crate::screens::Effect;
 use crate::widgets::overlay::{
-    GraphicsCheck, GuideWindow, HelpWindow, MovesWindow, PersonalBest, QuickOptions, WinState,
+    GuideWindow, HelpWindow, MovesWindow, QuickOptions, TextDialog, WinDialog,
 };
 
 /// A dialog over the current screen. While one is open it takes all input and the clock stops.
@@ -19,37 +17,10 @@ pub enum Modal {
     Moves(MovesWindow),
     /// Quick options: sound, music and board aids, applied and saved at once for all games.
     Quick(QuickOptions),
-    /// The pause dialog; `restart_focused` is true when the Restart button has focus.
-    Pause {
-        undo_allowed: bool,
-        restart_focused: bool,
-    },
-    /// A question; `on_yes` is applied only when the player confirms. "No" and Esc apply `on_no`,
-    /// or only close the dialog without one. Focus starts on "No".
-    Confirm {
-        prompt: &'static str,
-        on_yes: Box<Effect>,
-        on_no: Option<Box<Effect>>,
-        yes_focused: bool,
-    },
-    /// The graphics check: samples in the oXySol card font and the question whether they look right.
-    GraphicsCheck(GraphicsCheck),
-    /// A notice with one button; `message` is a localization key.
-    Alert { message: &'static str },
-    /// The search for a winnable deal: progress, then the choices once the cap is reached.
-    Search(SearchProgress),
-    /// The win screen; `focus` is the index of the focused control, `best` the personal bests
-    /// the game set, `celebration` the chosen celebration id, and `win` the animation and sound
-    /// state (filled in when the dialog opens).
-    Win {
-        focus: usize,
-        best: PersonalBest,
-        celebration: CelebrationId,
-        win: WinState,
-    },
-    /// The no-moves-left dialog; `can_undo` includes the Undo button when undo is allowed and
-    /// possible, and `focus` is the index of the focused button.
-    NoMoves { can_undo: bool, focus: usize },
+    /// The win screen.
+    Win(WinDialog),
+    /// A dialog made of text and buttons.
+    Text(TextDialog),
 }
 
 impl Modal {
@@ -65,49 +36,31 @@ impl Modal {
 
     /// A notice showing the text of the localization key `message`.
     pub fn alert(message: &'static str) -> Self {
-        Modal::Alert { message }
+        Modal::Text(TextDialog::alert(message))
     }
 
     /// The pause dialog, with focus on "Continue".
     pub fn pause(undo_allowed: bool) -> Self {
-        Modal::Pause {
-            undo_allowed,
-            restart_focused: false,
-        }
+        Modal::Text(TextDialog::pause(undo_allowed))
     }
 
     /// The win screen, with focus on "New game", no personal best yet and the default celebration.
     pub fn win() -> Self {
-        Modal::Win {
-            focus: 0,
-            best: PersonalBest::default(),
-            celebration: CelebrationId::default(),
-            win: WinState::default(),
-        }
+        Modal::Win(WinDialog::default())
     }
 
     /// The no-moves-left dialog, with focus on its first button.
     pub fn no_moves(can_undo: bool) -> Self {
-        Modal::NoMoves { can_undo, focus: 0 }
+        Modal::Text(TextDialog::no_moves(can_undo))
     }
 
     /// A question showing the text of the localization key `prompt`.
     pub fn confirm(prompt: &'static str, on_yes: Effect) -> Self {
-        Modal::Confirm {
-            prompt,
-            on_yes: Box::new(on_yes),
-            on_no: None,
-            yes_focused: false,
-        }
+        Modal::Text(TextDialog::confirm(prompt, on_yes))
     }
 
     /// A question whose "No" and Esc do something: `on_no` is applied instead of only closing.
     pub fn confirm_or(prompt: &'static str, on_yes: Effect, on_no: Effect) -> Self {
-        Modal::Confirm {
-            prompt,
-            on_yes: Box::new(on_yes),
-            on_no: Some(Box::new(on_no)),
-            yes_focused: false,
-        }
+        Modal::Text(TextDialog::confirm_or(prompt, on_yes, on_no))
     }
 }

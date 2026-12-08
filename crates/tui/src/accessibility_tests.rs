@@ -25,6 +25,7 @@ use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::contrast::contrast_ratio;
 use crate::theme::{TEXT_PAIRS, ThemeId};
+use crate::widgets::overlay::TextDialog;
 
 const MAX_ROWS: usize = 32;
 
@@ -312,12 +313,18 @@ fn every_dialog_closes_and_confirm_takes_yes_by_keyboard() {
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
     h.type_char('p');
-    assert!(matches!(h.app.modal(), Some(Modal::Pause { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Pause { .. }))
+    ));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
     h.type_char('R');
     h.press(KeyCode::Right);
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
     h.type_char('R');

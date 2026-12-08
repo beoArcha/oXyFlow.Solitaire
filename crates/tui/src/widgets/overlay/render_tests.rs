@@ -6,7 +6,7 @@ use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
-use super::{HelpKeys, HelpWindow, HowToPlay, PersonalBest, Rules, draw};
+use super::{HelpKeys, HelpWindow, PersonalBest, TextDialog, WinDialog, draw};
 use crate::app::{Modal, Screen};
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
@@ -20,21 +20,9 @@ use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
 use ratatui::crossterm::event::{KeyEvent, KeyModifiers};
 
-const SIZES: [(u16, u16); 2] = [(100, 30), (160, 50)];
 const FORBIDDEN_UNICODE: [char; 6] = ['▶', '◀', '╭', '╮', '╰', '╯'];
 
-fn all_modals() -> Vec<Modal> {
-    vec![
-        Modal::help(),
-        Modal::Help(HelpWindow::for_rules(HowToPlay::new(Rules::Klondike))),
-        Modal::pause(true),
-        Modal::win(),
-        Modal::confirm("board.confirm.quit", Effect::Quit),
-        Modal::alert("common.error.storage"),
-    ]
-}
-
-fn timed_board(now: Instant) -> BoardScreen {
+pub(super) fn timed_board(now: Instant) -> BoardScreen {
     let mut board = BoardScreen::new();
     let session = Session::new(Variant::Klondike(DrawCount::One), 42);
     let start = Start {
@@ -117,7 +105,17 @@ fn focused(unicode: bool, label: &str) -> String {
     }
 }
 
-fn assert_renders_cleanly(modal: &Modal, locale: Locale, unicode: bool, size: (u16, u16)) {
+/// Whether the dialog prints the card font's own glyphs on purpose, as the graphics check does.
+fn shows_card_font_glyphs(modal: &Modal) -> bool {
+    matches!(modal, Modal::Text(TextDialog::GraphicsCheck(_)))
+}
+
+pub(super) fn assert_renders_cleanly(
+    modal: &Modal,
+    locale: Locale,
+    unicode: bool,
+    size: (u16, u16),
+) {
     let terminal = render(modal, caps(unicode), locale, size, Instant::now());
     let text = text_of(&terminal);
     let context = format!("{modal:?} {} unicode={unicode} {size:?}", locale.id());
@@ -126,27 +124,13 @@ fn assert_renders_cleanly(modal: &Modal, locale: Locale, unicode: bool, size: (u
         for glyph in FORBIDDEN_UNICODE {
             assert!(!text.contains(glyph), "{context}: {glyph}");
         }
-    } else {
+    } else if !shows_card_font_glyphs(modal) {
         assert!(
             text.chars()
                 .all(|ch| ch.is_ascii() || crate::glyphs::is_wgl4(ch)),
             "{context}"
         );
     }
-}
-
-#[test]
-fn every_overlay_renders_in_both_locales_and_glyph_modes() {
-    for modal in all_modals() {
-        for locale in Locale::offered() {
-            for unicode in [true, false] {
-                for size in SIZES {
-                    assert_renders_cleanly(&modal, locale, unicode, size);
-                }
-            }
-        }
-    }
-    i18n::set_locale(Locale::EnUs);
 }
 
 #[test]
@@ -244,12 +228,12 @@ fn focused_button_is_marked_and_styled_without_color() {
     assert!(cell.modifier.contains(Modifier::REVERSED));
     assert!(cell.modifier.contains(Modifier::BOLD));
 
-    let focused_yes = Modal::Confirm {
+    let focused_yes = Modal::Text(TextDialog::Confirm {
         prompt: "board.confirm.quit",
         on_yes: Box::new(Effect::Quit),
         on_no: None,
         yes_focused: true,
-    };
+    });
     let terminal = render(&focused_yes, caps(false), Locale::PlPl, (100, 30), now);
     let yes = i18n::t("common.dialog.yes");
     let no = i18n::t("common.dialog.no");
@@ -274,19 +258,6 @@ fn win_shows_the_time_and_both_buttons_in_both_locales() {
         }
     }
     i18n::set_locale(Locale::EnUs);
-}
-
-#[test]
-fn win_moves_the_focus_to_menu() {
-    let now = Instant::now();
-    let modal = Modal::Win {
-        focus: 2,
-        best: Default::default(),
-        celebration: Default::default(),
-        win: Default::default(),
-    };
-    let terminal = render(&modal, caps(true), Locale::EnUs, (100, 30), now);
-    assert!(text_of(&terminal).contains(&focused(true, "Menu")));
 }
 
 #[test]
@@ -373,27 +344,25 @@ fn a_click_on_yes_quits_from_the_board() {
 #[test]
 fn win_names_only_the_personal_bests_it_has() {
     let now = Instant::now();
-    let time = Modal::Win {
+    let time = Modal::Win(WinDialog {
         focus: 0,
         best: PersonalBest {
             time: true,
             moves: false,
         },
-        celebration: Default::default(),
-        win: Default::default(),
-    };
+        ..WinDialog::default()
+    });
     let text = text_of(&render(&time, caps(true), Locale::EnUs, (100, 30), now));
     assert!(text.contains("Best time for"), "{text}");
     assert!(!text.contains("Fewest moves for"), "{text}");
-    let both = Modal::Win {
+    let both = Modal::Win(WinDialog {
         focus: 0,
         best: PersonalBest {
             time: true,
             moves: true,
         },
-        celebration: Default::default(),
-        win: Default::default(),
-    };
+        ..WinDialog::default()
+    });
     let text = text_of(&render(&both, caps(true), Locale::EnUs, (100, 30), now));
     assert!(text.contains("Fewest moves for"), "{text}");
     let text = text_of(&render(
@@ -410,12 +379,11 @@ fn win_names_only_the_personal_bests_it_has() {
 #[test]
 fn win_offers_same_seed_in_both_locales_with_its_focus() {
     let now = Instant::now();
-    let same_seed = Modal::Win {
+    let same_seed = Modal::Win(WinDialog {
         focus: 1,
         best: PersonalBest::default(),
-        celebration: Default::default(),
-        win: Default::default(),
-    };
+        ..WinDialog::default()
+    });
     let en = text_of(&render(
         &same_seed,
         caps(true),
@@ -433,15 +401,14 @@ fn win_offers_same_seed_in_both_locales_with_its_focus() {
         now,
     ));
     assert!(pl.contains(&focused(true, "To samo ziarno")), "{pl}");
-    let best = Modal::Win {
+    let best = Modal::Win(WinDialog {
         focus: 0,
         best: PersonalBest {
             time: true,
             moves: true,
         },
-        celebration: Default::default(),
-        win: Default::default(),
-    };
+        ..WinDialog::default()
+    });
     let pl = text_of(&render(&best, caps(true), Locale::PlPl, (100, 30), now));
     assert!(pl.contains("Najlepszy czas:"), "{pl}");
     assert!(pl.contains("Najmniej ruchów:"), "{pl}");
@@ -454,7 +421,7 @@ fn all_four_celebrations_fit_100_by_30_in_every_locale_and_glyph_set() {
 
     let now = Instant::now();
     for id in CelebrationId::ALL {
-        let modal = Modal::Win {
+        let modal = Modal::Win(WinDialog {
             focus: 0,
             best: PersonalBest {
                 time: true,
@@ -462,7 +429,7 @@ fn all_four_celebrations_fit_100_by_30_in_every_locale_and_glyph_set() {
             },
             celebration: id,
             win: Default::default(),
-        };
+        });
         for locale in Locale::offered() {
             for unicode in [true, false] {
                 let terminal = render(&modal, caps(unicode), locale, (100, 30), now);
