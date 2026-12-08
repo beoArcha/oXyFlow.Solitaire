@@ -11,7 +11,7 @@ use super::{Guide, available_mark};
 use crate::action::Action;
 use crate::i18n::t;
 use crate::input::{binding_for, primary_key};
-use crate::screens::ViewCtx;
+use crate::screens::{ViewCtx, variant_ui};
 use crate::settings::WasteKey;
 use crate::theme::Token;
 use crate::widgets::text::{clip, wrap};
@@ -119,18 +119,6 @@ fn mouse_gestures(variant: Variant, quick_move: bool) -> Vec<&'static str> {
     gestures
 }
 
-const fn goal_key(variant: Variant) -> &'static str {
-    match variant {
-        Variant::Klondike(_) => "board.guide.goal.klondike",
-        Variant::Spider(_) => "board.guide.goal.spider",
-        Variant::FreeCell(_) | Variant::Yukon(_) => "board.guide.goal.freecell",
-        Variant::Pyramid(_) => "board.guide.goal.pyramid",
-        Variant::Scorpion(_) => "rules.scorpion.goal",
-        Variant::Golf => "rules.golf.goal",
-        Variant::TriPeaks => "rules.tripeaks.goal",
-    }
-}
-
 fn is_arrow(action: Action) -> bool {
     binding_for(action)
         .and_then(|binding| binding.keys.first())
@@ -189,7 +177,7 @@ fn row(
 /// The lines of the `Goal` section below its heading.
 pub(super) fn goal(variant: Variant, width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
     let plain = ctx.theme.style(Token::Text, Token::Surface);
-    wrap(&t(goal_key(variant)), width)
+    wrap(&t(variant_ui(variant).goal_key), width)
         .into_iter()
         .map(|text| Line::styled(text, plain))
         .collect()
