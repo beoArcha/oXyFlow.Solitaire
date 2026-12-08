@@ -94,7 +94,41 @@ impl App {
                 self.focus_dock(focused);
                 Some(Effect::None)
             }
-            _ => None,
+            Action::Dock
+            | Action::DockFocus
+            | Action::Up
+            | Action::Down
+            | Action::Left
+            | Action::Right
+            | Action::FocusNext
+            | Action::FocusPrevious
+            | Action::Select
+            | Action::Back
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed => None,
         }
     }
 
@@ -126,10 +160,20 @@ impl App {
             self.focus_dock(true);
         }
         let outcome = match self.modal.as_mut() {
-            Some(Modal::Help(help)) => {
-                overlay::dock::handle_mouse(&mut self.dock, help, rect, event)
-            }
-            _ => None,
+            Some(Modal::Help(help)) => overlay::dock::handle_mouse(help, rect, event),
+            Some(
+                Modal::Guide(_)
+                | Modal::Moves(_)
+                | Modal::Quick(_)
+                | Modal::Pause { .. }
+                | Modal::Confirm { .. }
+                | Modal::GraphicsCheck(_)
+                | Modal::Alert { .. }
+                | Modal::Search(_)
+                | Modal::Win { .. }
+                | Modal::NoMoves { .. },
+            )
+            | None => None,
         };
         self.sync_quick();
         self.finish_modal(outcome)
@@ -163,12 +207,27 @@ impl App {
         let area = self.screen_rect();
         let outcome = match (self.modal.as_mut(), docked) {
             (Some(Modal::Help(help)), Some(rect)) => {
-                overlay::dock::handle_key(&mut self.dock, help, rect, key, action)
+                overlay::dock::handle_key(help, rect, key, action)
             }
             (Some(modal), None) => {
                 overlay::handle_for_size(modal, key, action, area, self.settings.interface_size)
             }
-            (Some(_), Some(_)) | (None, _) => None,
+            (
+                Some(
+                    Modal::Guide(_)
+                    | Modal::Moves(_)
+                    | Modal::Quick(_)
+                    | Modal::Pause { .. }
+                    | Modal::Confirm { .. }
+                    | Modal::GraphicsCheck(_)
+                    | Modal::Alert { .. }
+                    | Modal::Search(_)
+                    | Modal::Win { .. }
+                    | Modal::NoMoves { .. },
+                ),
+                Some(_),
+            )
+            | (None, Some(_) | None) => None,
         };
         self.sync_quick();
         self.finish_modal(outcome)

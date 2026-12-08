@@ -215,7 +215,12 @@ fn step_focus(modal: &mut Modal, forward: bool) -> bool {
             *focus = step(*focus, no_moves::button_count(*can_undo), forward);
             true
         }
-        _ => false,
+        Modal::Help(_)
+        | Modal::Guide(_)
+        | Modal::Moves(_)
+        | Modal::Quick(_)
+        | Modal::Alert { .. }
+        | Modal::Win { .. } => false,
     }
 }
 
@@ -228,7 +233,12 @@ fn focused_index(modal: &Modal) -> usize {
         Modal::GraphicsCheck(check) => usize::from(!check.yes_focused),
         Modal::NoMoves { focus, .. } => *focus,
         Modal::Search(progress) => progress.focus,
-        _ => 0,
+        Modal::Help(_)
+        | Modal::Guide(_)
+        | Modal::Moves(_)
+        | Modal::Quick(_)
+        | Modal::Alert { .. }
+        | Modal::Win { .. } => 0,
     }
 }
 
@@ -250,7 +260,14 @@ fn press(modal: &Modal, index: usize) -> Effect {
         }
         Modal::NoMoves { can_undo, .. } => no_moves::effect_at(*can_undo, index),
         Modal::Search(progress) => Effect::SearchStep(search::command_at(progress, index)),
-        _ => Effect::None,
+        Modal::Confirm { .. }
+        | Modal::Pause { .. }
+        | Modal::Help(_)
+        | Modal::Guide(_)
+        | Modal::Moves(_)
+        | Modal::Quick(_)
+        | Modal::Alert { .. }
+        | Modal::Win { .. } => Effect::None,
     }
 }
 
@@ -320,7 +337,39 @@ pub fn handle_for_size(
         }
         Action::Back => Some(Effect::None),
         Action::Pause if matches!(modal, Modal::Pause { .. }) => Some(Effect::None),
-        _ => None,
+        Action::Pause
+        | Action::Up
+        | Action::Down
+        | Action::Left
+        | Action::Right
+        | Action::FocusNext
+        | Action::FocusPrevious
+        | Action::Quit
+        | Action::ForceQuit
+        | Action::Help
+        | Action::Rules
+        | Action::Dock
+        | Action::DockFocus
+        | Action::Guide
+        | Action::Moves
+        | Action::Options
+        | Action::Stock
+        | Action::QuickMove
+        | Action::WasteQuickMove
+        | Action::RunMore
+        | Action::RunLess
+        | Action::ZoomIn
+        | Action::ZoomOut
+        | Action::ZoomAuto
+        | Action::Undo
+        | Action::Redo
+        | Action::Hint
+        | Action::Winnable
+        | Action::Finish
+        | Action::Restart
+        | Action::NewGame
+        | Action::Menu
+        | Action::CopySeed => None,
     }
 }
 
@@ -428,7 +477,14 @@ pub(crate) fn take_refused(modal: &mut Modal) -> bool {
         Modal::Quick(state) => std::mem::take(&mut state.refused),
         Modal::Moves(state) => std::mem::take(&mut state.refused),
         Modal::Win { win, .. } => std::mem::take(&mut win.refused),
-        _ => false,
+        Modal::Help(_)
+        | Modal::Guide(_)
+        | Modal::Pause { .. }
+        | Modal::Confirm { .. }
+        | Modal::GraphicsCheck(_)
+        | Modal::Alert { .. }
+        | Modal::Search(_)
+        | Modal::NoMoves { .. } => false,
     }
 }
 

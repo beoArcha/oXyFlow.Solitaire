@@ -39,11 +39,10 @@ fn render_command_line(screen: Rect, side: DockSide, scroll: u16) -> (Vec<String
         notice: None,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
-    let state = DockState {
-        focused: true,
-        scroll,
-    };
-    let modal = Modal::Help(HelpWindow::for_command_line());
+    let state = DockState { focused: true };
+    let mut help = HelpWindow::for_command_line();
+    help.command_line.scroll = scroll;
+    let modal = Modal::Help(help);
     let mut terminal = Terminal::new(TestBackend::new(screen.width, screen.height))
         .unwrap_or_else(|never| match never {});
     terminal

@@ -271,7 +271,19 @@ impl App {
         };
         let last_error = data.last_error.or_else(|| match &self.modal {
             Some(Modal::Alert { message }) => Some(t(message).into_owned()),
-            _ => None,
+            Some(
+                Modal::Help(_)
+                | Modal::Guide(_)
+                | Modal::Moves(_)
+                | Modal::Quick(_)
+                | Modal::Pause { .. }
+                | Modal::Confirm { .. }
+                | Modal::GraphicsCheck(_)
+                | Modal::Search(_)
+                | Modal::Win { .. }
+                | Modal::NoMoves { .. },
+            )
+            | None => None,
         });
         UiSnapshot {
             screen: ScreenKind::from(self.screen),

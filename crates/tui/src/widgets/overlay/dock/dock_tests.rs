@@ -5,7 +5,7 @@ use ratatui::layout::Rect;
 
 use super::super::{HelpTab, HelpWindow, HowToPlay, Rules};
 use super::dock_view;
-use super::{self as dock, DockState};
+use super::{self as dock};
 use crate::app::Modal;
 
 #[path = "keys_tests.rs"]
@@ -18,14 +18,9 @@ const SCREEN_130: Rect = Rect::new(0, 0, 130, 40);
 const SCREEN_200: Rect = Rect::new(0, 0, 200, 60);
 const SCREEN_100: Rect = Rect::new(0, 0, 100, 30);
 
-fn press(
-    state: &mut DockState,
-    help: &mut HelpWindow,
-    rect: Rect,
-    code: KeyCode,
-) -> Option<Effect> {
+fn press(help: &mut HelpWindow, rect: Rect, code: KeyCode) -> Option<Effect> {
     let key = KeyEvent::new(code, KeyModifiers::NONE);
-    dock::handle_key(state, help, rect, &key, action_for_key(&key))
+    dock::handle_key(help, rect, &key, action_for_key(&key))
 }
 
 fn mouse(kind: MouseEventKind, column: u16, row: u16) -> MouseEvent {
@@ -129,29 +124,27 @@ fn the_keys_tab_is_one_column_that_needs_scrolling_at_thirty_columns() {
 fn end_and_home_reach_the_last_and_the_first_line_and_stop_there() {
     let rect = dock_at(DockSide::Right, SCREEN_130);
     let mut help = HelpWindow::new();
-    let mut state = DockState::default();
     let max = dock::max_scroll(&help, rect);
     assert!(max > 0);
-    press(&mut state, &mut help, rect, KeyCode::End);
-    assert_eq!(state.scroll, max);
-    press(&mut state, &mut help, rect, KeyCode::Down);
-    assert_eq!(state.scroll, max);
-    press(&mut state, &mut help, rect, KeyCode::Home);
-    assert_eq!(state.scroll, 0);
-    press(&mut state, &mut help, rect, KeyCode::Up);
-    assert_eq!(state.scroll, 0);
+    press(&mut help, rect, KeyCode::End);
+    assert_eq!(help.scroll(), max);
+    press(&mut help, rect, KeyCode::Down);
+    assert_eq!(help.scroll(), max);
+    press(&mut help, rect, KeyCode::Home);
+    assert_eq!(help.scroll(), 0);
+    press(&mut help, rect, KeyCode::Up);
+    assert_eq!(help.scroll(), 0);
 }
 
 #[test]
 fn tab_walks_the_three_tabs_and_wraps() {
     let rect = dock_at(DockSide::Right, SCREEN_130);
     let mut help = HelpWindow::new();
-    let mut state = DockState::default();
-    press(&mut state, &mut help, rect, KeyCode::Tab);
+    press(&mut help, rect, KeyCode::Tab);
     assert_eq!(help.tab, HelpTab::Rules);
-    press(&mut state, &mut help, rect, KeyCode::Tab);
+    press(&mut help, rect, KeyCode::Tab);
     assert_eq!(help.tab, HelpTab::CommandLine);
-    press(&mut state, &mut help, rect, KeyCode::Tab);
+    press(&mut help, rect, KeyCode::Tab);
     assert_eq!(help.tab, HelpTab::Keys);
 }
 
@@ -159,13 +152,12 @@ fn tab_walks_the_three_tabs_and_wraps() {
 fn left_and_right_switch_games_on_the_rules_tab_and_tabs_elsewhere() {
     let rect = dock_at(DockSide::Right, SCREEN_130);
     let mut help = HelpWindow::new();
-    let mut state = DockState::default();
-    press(&mut state, &mut help, rect, KeyCode::Right);
+    press(&mut help, rect, KeyCode::Right);
     assert_eq!(help.tab, HelpTab::Rules);
     assert_eq!(help.rules.rules, Rules::Klondike);
-    press(&mut state, &mut help, rect, KeyCode::Right);
+    press(&mut help, rect, KeyCode::Right);
     assert_eq!(help.rules.rules, Rules::ALL[1]);
-    press(&mut state, &mut help, rect, KeyCode::Left);
+    press(&mut help, rect, KeyCode::Left);
     assert_eq!(help.rules.rules, Rules::Klondike);
 }
 
@@ -173,32 +165,24 @@ fn left_and_right_switch_games_on_the_rules_tab_and_tabs_elsewhere() {
 fn question_mark_and_i_jump_to_their_tabs_and_escape_or_enter_close() {
     let rect = dock_at(DockSide::Left, SCREEN_130);
     let mut help = HelpWindow::for_command_line();
-    let mut state = DockState::default();
     let key = KeyEvent::new(KeyCode::Char('?'), KeyModifiers::SHIFT);
-    dock::handle_key(&mut state, &mut help, rect, &key, action_for_key(&key));
+    dock::handle_key(&mut help, rect, &key, action_for_key(&key));
     assert_eq!(help.tab, HelpTab::Keys);
-    assert_eq!(
-        press(&mut state, &mut help, rect, KeyCode::Esc),
-        Some(Effect::None)
-    );
-    assert_eq!(
-        press(&mut state, &mut help, rect, KeyCode::Enter),
-        Some(Effect::None)
-    );
+    assert_eq!(press(&mut help, rect, KeyCode::Esc), Some(Effect::None));
+    assert_eq!(press(&mut help, rect, KeyCode::Enter), Some(Effect::None));
 }
 
 #[test]
 fn the_wheel_scrolls_only_when_the_pointer_is_over_the_window() {
     let rect = dock_at(DockSide::Right, SCREEN_130);
     let mut help = HelpWindow::new();
-    let mut state = DockState::default();
     let wheel_down = MouseEventKind::ScrollDown;
     let over = mouse(wheel_down, rect.x + 2, rect.y + 5);
-    dock::handle_mouse(&mut state, &mut help, rect, &over);
-    assert_eq!(state.scroll, 3);
+    dock::handle_mouse(&mut help, rect, &over);
+    assert_eq!(help.scroll(), 3);
     let away = mouse(wheel_down, 10, 5);
-    dock::handle_mouse(&mut state, &mut help, rect, &away);
-    assert_eq!(state.scroll, 3);
+    dock::handle_mouse(&mut help, rect, &away);
+    assert_eq!(help.scroll(), 3);
 }
 
 #[test]
@@ -208,8 +192,7 @@ fn a_click_on_the_next_arrow_of_the_tab_row_switches_the_tab() {
     let name_width = 4_u16;
     let end = top.x + (top.width - (name_width + 4)) / 2 + name_width + 4;
     let mut help = HelpWindow::new();
-    let mut state = DockState::default();
-    let outcome = dock::handle_mouse(&mut state, &mut help, rect, &click(end - 1, top.y));
+    let outcome = dock::handle_mouse(&mut help, rect, &click(end - 1, top.y));
     assert_eq!(outcome, None);
     assert_eq!(help.tab, HelpTab::Rules);
 }
@@ -219,8 +202,7 @@ fn a_click_on_close_closes_the_window() {
     let rect = dock_at(DockSide::Right, SCREEN_130);
     let close = dock::close_rect(rect);
     let mut help = HelpWindow::new();
-    let mut state = DockState::default();
-    let outcome = dock::handle_mouse(&mut state, &mut help, rect, &click(close.x, close.y));
+    let outcome = dock::handle_mouse(&mut help, rect, &click(close.x, close.y));
     assert_eq!(outcome, Some(Effect::None));
 }
 
@@ -272,16 +254,15 @@ fn docked_tab_switch_through_command_line_keeps_waste_key_game_and_from_help() {
     let rect = dock_at(DockSide::Right, SCREEN_130);
     let mut help = HelpWindow::for_rules(HowToPlay::new(Rules::Klondike))
         .with_waste_key(WasteKey::SemiAutomatic);
-    let mut state = DockState::default();
-    press(&mut state, &mut help, rect, KeyCode::Right);
+    press(&mut help, rect, KeyCode::Right);
     assert_eq!(help.rules.rules, Rules::Spider);
     assert!(!help.rules.from_help);
 
-    press(&mut state, &mut help, rect, KeyCode::Tab);
+    press(&mut help, rect, KeyCode::Tab);
     assert_eq!(help.tab, HelpTab::CommandLine);
     assert_eq!(help.waste_key, WasteKey::SemiAutomatic);
 
-    press(&mut state, &mut help, rect, KeyCode::BackTab);
+    press(&mut help, rect, KeyCode::BackTab);
     assert_eq!(help.tab, HelpTab::Rules);
     assert_eq!(help.rules.rules, Rules::Spider);
     assert!(!help.rules.from_help);

@@ -56,14 +56,14 @@ fn render_docked(
         notice: None,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
-    let state = DockState {
-        focused: true,
-        scroll,
-    };
+    let state = DockState { focused: true };
+    let mut help = HelpWindow::new();
+    help.keys.scroll = scroll;
+    let modal = Modal::Help(help);
     let mut terminal = Terminal::new(TestBackend::new(screen.width, screen.height))
         .unwrap_or_else(|never| match never {});
     terminal
-        .draw(|frame| dock_view::draw(frame, rect, &Modal::help(), &state, side, &ctx))
+        .draw(|frame| dock_view::draw(frame, rect, &modal, &state, side, &ctx))
         .unwrap_or_else(|never| match never {});
     (terminal, rect)
 }

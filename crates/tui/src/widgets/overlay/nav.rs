@@ -104,6 +104,24 @@ impl HelpWindow {
             HelpTab::Keys | HelpTab::CommandLine => None,
         }
     }
+
+    /// Scroll offset of the active tab.
+    pub const fn scroll(&self) -> u16 {
+        match self.tab {
+            HelpTab::Keys => self.keys.scroll,
+            HelpTab::Rules => self.rules.scroll,
+            HelpTab::CommandLine => self.command_line.scroll,
+        }
+    }
+
+    /// Sets the scroll offset of the active tab.
+    pub fn set_scroll(&mut self, scroll: u16) {
+        match self.tab {
+            HelpTab::Keys => self.keys.scroll = scroll,
+            HelpTab::Rules => self.rules.scroll = scroll,
+            HelpTab::CommandLine => self.command_line.scroll = scroll,
+        }
+    }
 }
 
 /// The tab a key switches to. Tab and Shift+Tab step between the main Help tabs from every tab;
@@ -128,6 +146,50 @@ pub fn target(tab: HelpTab, key: &KeyEvent, action: Option<Action>) -> Option<He
         }
     }
     None
+}
+
+/// Wheel scroll delta in lines for `event`, or `0` for non-wheel events.
+pub fn wheel_delta(event: &MouseEvent, lines: i32) -> i32 {
+    let Some(action) = mouse::wheel_action(event) else {
+        return 0;
+    };
+    match action {
+        Action::Up => -lines,
+        Action::Down => lines,
+        Action::Left
+        | Action::Right
+        | Action::FocusNext
+        | Action::FocusPrevious
+        | Action::Select
+        | Action::Back
+        | Action::Quit
+        | Action::ForceQuit
+        | Action::Help
+        | Action::Rules
+        | Action::Dock
+        | Action::DockFocus
+        | Action::Guide
+        | Action::Moves
+        | Action::Options
+        | Action::Stock
+        | Action::QuickMove
+        | Action::WasteQuickMove
+        | Action::RunMore
+        | Action::RunLess
+        | Action::ZoomIn
+        | Action::ZoomOut
+        | Action::ZoomAuto
+        | Action::Undo
+        | Action::Redo
+        | Action::Hint
+        | Action::Winnable
+        | Action::Finish
+        | Action::Restart
+        | Action::NewGame
+        | Action::Pause
+        | Action::Menu
+        | Action::CopySeed => 0,
+    }
 }
 
 pub fn close_help(key: &KeyEvent, action: Option<Action>) -> Option<Effect> {

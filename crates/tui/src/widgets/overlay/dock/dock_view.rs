@@ -192,7 +192,7 @@ pub fn draw_button(frame: &mut Frame, boxed: Rect, side: DockSide, ctx: &ViewCtx
 }
 
 /// Draws the docked window over `rect`: its border and title, the tab and game rows, the wrapped
-/// text from `state.scroll` on, the scroll bar, the Close button and the placement button.
+/// text from `help.scroll()` on, the scroll bar, the Close button and the placement button.
 pub fn draw(
     frame: &mut Frame,
     rect: Rect,
@@ -235,8 +235,8 @@ pub fn draw_help(
         draw_row(frame, places.games, &t(label_key), ctx);
     }
     let rows = body(help, text_width(rect));
-    let first = usize::from(state.scroll);
     let height = usize::from(places.text.height);
+    let first = usize::from(help.scroll()).min(rows.len().saturating_sub(height));
     let lines: Vec<Line> = rows
         .iter()
         .skip(first)
