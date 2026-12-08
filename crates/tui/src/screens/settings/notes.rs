@@ -14,8 +14,8 @@ use super::typed_value::TypedValue;
 use super::values::unavailable_reason_key;
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
-use crate::theme::table::{felt, felt_for, hex};
-use crate::theme::{ThemeId, Token};
+use crate::theme::Token;
+use crate::theme::table::{felt_in, hex};
 
 impl SettingsScreen {
     pub(super) fn draw_reason(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
@@ -52,12 +52,11 @@ fn table_note(focus: Option<Field>, ctx: &ViewCtx<'_>) -> Option<String> {
     if focus != Some(Field::TableColour) {
         return None;
     }
-    let choice = match (ctx.settings.theme, ctx.theme.custom_palette()) {
-        (ThemeId::Custom, Some(palette)) => {
-            felt(ThemeId::Custom, palette, ctx.settings.table_colour)
-        }
-        _ => felt_for(ctx.settings.theme, ctx.settings.table_colour),
-    };
+    let choice = felt_in(
+        ctx.settings.theme,
+        ctx.theme.custom_palette(),
+        ctx.settings.table_colour,
+    );
     choice.shifted.then(|| {
         tf(
             "settings.table.reason",

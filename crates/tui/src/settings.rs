@@ -20,6 +20,7 @@ mod priority;
 mod table;
 mod waste_key;
 mod window_size;
+pub(crate) use aids::AidBlocker;
 pub use aids::{Aid, Aids};
 pub use card_back::CardBack;
 pub use card_face::CardFaceTint;

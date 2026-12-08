@@ -18,7 +18,7 @@ use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::{binding_for, primary_key};
 use crate::screens::focus::marked_text;
-use crate::screens::settings::options::FIELDS;
+use crate::screens::settings::tab_fields::canonical_fields;
 use crate::screens::settings::tabs::Tab;
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
@@ -253,7 +253,7 @@ fn every_settings_row_is_reached_by_keyboard_while_its_switches_are_on() {
         }
         h.press(KeyCode::Tab);
     }
-    assert_eq!(canonical_rows, FIELDS.len());
+    assert_eq!(canonical_rows, canonical_fields().count());
 }
 
 #[test]

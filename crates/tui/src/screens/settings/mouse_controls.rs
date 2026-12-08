@@ -3,8 +3,7 @@ use ratatui::crossterm::event::MouseEvent;
 use super::SettingsScreen;
 use super::dependencies::{blocking_switch_for, is_blocked};
 use super::list::nearest_visible;
-use super::options::Step;
-use super::sound_rows;
+use super::options::{Field, SoundField, Step};
 use super::tabs::Tab;
 use super::view::is_unavailable_field;
 use crate::action::Action;
@@ -87,28 +86,20 @@ impl SettingsScreen {
     }
 
     fn sound_row_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Option<Effect> {
-        for slot in 0..self.sound_rows.len() {
-            let Some((index, field)) = self
-                .active_fields()
-                .iter()
-                .copied()
-                .enumerate()
-                .find(|(_, field)| field.sound_row_index() == Some(slot))
-            else {
+        for (index, field) in self.active_fields().iter().copied().enumerate() {
+            let Field::Sound(SoundField::Slider(slider)) = field else {
                 continue;
             };
             if is_unavailable_field(field, ctx) || is_blocked(field, ctx) {
                 continue;
             }
-            let Some(current) = sound_rows::channel_settings(field, ctx.settings) else {
-                continue;
-            };
+            let current = slider.channel_settings(ctx.settings);
             let RowOutcome::Handled {
                 changed,
                 start_typing,
             } = self
                 .sound_rows
-                .get_mut(slot)?
+                .get_mut(slider.slot())?
                 .handle_mouse(event, current, true)
             else {
                 continue;
@@ -119,7 +110,7 @@ impl SettingsScreen {
             }
             return Some(
                 changed
-                    .and_then(|next| sound_rows::with_channel_settings(field, ctx.settings, next))
+                    .map(|next| slider.with_channel_settings(ctx.settings, next))
                     .map_or(Effect::None, Effect::Apply),
             );
         }

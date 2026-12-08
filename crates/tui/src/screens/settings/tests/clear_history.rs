@@ -7,7 +7,7 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::Field;
 use super::super::tabs::Tab;
-use super::{focus_in_tab, line_of, settings_menu_index};
+use super::{focus_in_tab, line_of};
 use crate::app::{Modal, Screen};
 use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, t};
@@ -200,21 +200,23 @@ fn a_failing_clear_history_opens_an_alert_without_dropping_history() {
 
 #[test]
 fn clear_history_row_and_confirm_modal_fit_100_by_30_in_every_offered_locale() {
-    for locale in Locale::offered() {
-        for caps in [TRUE_COLOR, PLAIN] {
-            set_locale(locale);
-            let storage = MemoryStorage {
-                settings: Some(Settings {
-                    locale,
-                    ..Settings::for_caps(&caps)
-                }),
+    for caps in [TRUE_COLOR, PLAIN] {
+        let mut h = Harness::with(
+            MemoryStorage {
+                settings: Some(Settings::for_caps(&caps)),
                 ..MemoryStorage::new()
-            };
-            let mut h = Harness::with(storage, caps, 100, 30);
-            for _ in 0..settings_menu_index() {
-                h.press(KeyCode::Down);
-            }
-            h.press(KeyCode::Enter);
+            },
+            caps,
+            100,
+            30,
+        );
+        h.app.apply(Effect::Goto(Screen::Settings));
+        for locale in Locale::offered() {
+            set_locale(locale);
+            h.app.apply(Effect::Apply(Settings {
+                locale,
+                ..Settings::for_caps(&caps)
+            }));
             focus_in_tab(&mut h, Tab::Gameplay, Field::ClearHistory);
             h.press(KeyCode::Enter);
             assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
@@ -236,6 +238,7 @@ fn clear_history_row_and_confirm_modal_fit_100_by_30_in_every_offered_locale() {
                     assert!(ch.is_ascii(), "{locale:?}: non-ASCII {ch:?}");
                 }
             }
+            h.press(KeyCode::Esc);
         }
     }
     set_locale(Locale::EnUs);

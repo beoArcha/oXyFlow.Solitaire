@@ -110,6 +110,23 @@ pub fn felt_for(id: ThemeId, colour: TableColour) -> Felt {
     felt(id, &id.palette(), colour)
 }
 
+/// The felt for `colour` in `id`, reading `custom` when `id` is [`ThemeId::Custom`] and a user
+/// palette is loaded.
+pub fn felt_in(id: ThemeId, custom: Option<&Palette>, colour: TableColour) -> Felt {
+    match (id, custom) {
+        (ThemeId::Custom, Some(palette)) => felt(ThemeId::Custom, palette, colour),
+        (ThemeId::Custom, None)
+        | (
+            ThemeId::Dark
+            | ThemeId::Light
+            | ThemeId::HighContrast
+            | ThemeId::Monokai
+            | ThemeId::Dracula,
+            _,
+        ) => felt_for(id, colour),
+    }
+}
+
 /// `#RRGGBB`, for the note that names the shade the table is drawn in.
 pub fn hex(rgb: [u8; 3]) -> String {
     format!("#{:02X}{:02X}{:02X}", rgb[0], rgb[1], rgb[2])
