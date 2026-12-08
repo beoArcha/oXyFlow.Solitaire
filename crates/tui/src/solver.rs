@@ -3,10 +3,10 @@
 //! tests a stub) and the application collects the [`Answer`]s on every input and tick.
 
 use oxysol_core::solver::has_model;
-use oxysol_core::{
-    GameOptions, Move, PyramidRules, SolveBudget, Variant, Verdict, YukonRules, solve_from,
-};
+use oxysol_core::{GameOptions, Move, SolveBudget, Variant, Verdict, solve_from};
 use serde::{Deserialize, Serialize};
+
+use crate::screens::variant_ui;
 
 /// What is known about one deal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -177,15 +177,12 @@ pub(crate) fn solver_covers(variant: Variant, options: GameOptions) -> bool {
 /// Pyramid Classic; T-41: Russian Solitaire), so a search for a winnable deal can take long.
 /// Spider with 2 and 4 suits left the list with its own search (P5-05).
 pub const fn slow_to_prove(variant: Variant) -> bool {
-    matches!(
-        variant,
-        Variant::Pyramid(PyramidRules::Classic) | Variant::Yukon(YukonRules::Russian)
-    )
+    variant_ui(variant).slow_to_prove
 }
 
 #[cfg(test)]
 mod tests {
-    use oxysol_core::{DrawCount, SuitCount};
+    use oxysol_core::{DrawCount, PyramidRules, SuitCount, YukonRules};
 
     use super::*;
 

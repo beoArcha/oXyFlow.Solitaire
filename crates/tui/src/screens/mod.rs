@@ -9,13 +9,13 @@ pub mod game_select;
 pub mod main_menu;
 pub mod settings;
 pub mod stats;
+pub mod variant_ui;
 
 use std::time::{Duration, Instant};
 
-use oxysol_core::{
-    DrawCount, FreeCellRules, GameOptions, PyramidRules, ScorpionRules, SuitCount, Variant,
-    YukonRules,
-};
+use oxysol_core::{GameOptions, Variant};
+
+pub use variant_ui::{VariantUi, variant_ui};
 
 use crate::action::Action;
 use crate::app::{FontFacts, Modal, Screen, SearchCommand};
@@ -114,48 +114,35 @@ pub enum Effect {
 
 /// Localization key of the name of a game variant.
 pub const fn variant_label_key(variant: Variant) -> &'static str {
-    match variant {
-        Variant::Klondike(DrawCount::One) => "common.variant.klondike_one",
-        Variant::Klondike(DrawCount::Three) => "common.variant.klondike_three",
-        Variant::Spider(SuitCount::One) => "common.variant.spider_one",
-        Variant::Spider(SuitCount::Two) => "common.variant.spider_two",
-        Variant::Spider(SuitCount::Four) => "common.variant.spider_four",
-        Variant::FreeCell(FreeCellRules::Classic) => "common.variant.free_cell",
-        Variant::FreeCell(FreeCellRules::BakersGame) => "common.variant.bakers_game",
-        Variant::Pyramid(PyramidRules::Relaxed) => "common.variant.pyramid_relaxed",
-        Variant::Pyramid(PyramidRules::Classic) => "common.variant.pyramid_classic",
-        Variant::Yukon(YukonRules::Classic) => "common.variant.yukon_classic",
-        Variant::Yukon(YukonRules::Russian) => "common.variant.yukon_russian",
-        Variant::Yukon(YukonRules::Alaska) => "common.variant.yukon_alaska",
-        Variant::Yukon(YukonRules::Moosehide) => "common.variant.yukon_moosehide",
-        Variant::Yukon(YukonRules::Australian) => "common.variant.yukon_australian",
-        Variant::Scorpion(ScorpionRules::Classic) => "common.variant.scorpion_classic",
-        Variant::Scorpion(ScorpionRules::Wasp) => "common.variant.scorpion_wasp",
-        Variant::Scorpion(ScorpionRules::ThreeBlindMice) => {
-            "common.variant.scorpion_three_blind_mice"
-        }
-        Variant::Golf => "common.variant.golf",
-        Variant::TriPeaks => "common.variant.tri_peaks",
-    }
+    variant_ui(variant).label_key
 }
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
+
     use super::*;
-    use crate::i18n::t;
+    use crate::i18n::{Locale, set_locale, t};
 
     #[test]
     fn every_variant_has_a_distinct_localized_name() {
-        let names: Vec<String> = Variant::ALL
-            .iter()
-            .map(|variant| t(variant_label_key(*variant)).into_owned())
-            .collect();
-        for (variant, name) in Variant::ALL.iter().zip(&names) {
-            assert_ne!(name, variant_label_key(*variant));
+        for locale in Locale::offered() {
+            set_locale(locale);
+            let mut names = HashSet::new();
+            for variant in Variant::ALL {
+                let ui = variant_ui(variant);
+                assert_eq!(variant_label_key(variant), ui.label_key, "{variant:?}");
+                for key in [ui.label_key, ui.difficulty_key, ui.hint_key, ui.goal_key] {
+                    let text = t(key);
+                    assert_ne!(text.as_ref(), key, "{locale:?} {variant:?} {key}");
+                    assert!(!text.is_empty(), "{locale:?} {variant:?} {key}");
+                }
+                assert!(
+                    names.insert(t(ui.label_key).into_owned()),
+                    "{locale:?} duplicate label for {variant:?}"
+                );
+            }
         }
-        let mut unique = names.clone();
-        unique.sort();
-        unique.dedup();
-        assert_eq!(unique.len(), names.len());
+        set_locale(Locale::EnUs);
     }
 }

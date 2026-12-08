@@ -3,7 +3,7 @@
 //! panel to highlight. Everything is read from the controller and from the legal moves the engine
 //! lists; no rule is decided here.
 
-use oxysol_core::{Move, PileRef, PileSnapshot, Session, Variant};
+use oxysol_core::{Move, PileRef, PileSnapshot, Session, StockKind, Variant};
 
 use super::choices::{Choice, quick};
 use super::cursor::max_depth;
@@ -32,9 +32,9 @@ fn waste_quick_part(best: Choice, mode: WasteKey, drop_order: u8) -> Option<Part
 }
 
 const fn stock_key(variant: Variant) -> &'static str {
-    match variant {
-        Variant::Spider(_) | Variant::Scorpion(_) => "board.action.deal_row",
-        _ => "board.action.turn_stock",
+    match variant.spec().stock {
+        StockKind::DealRows => "board.action.deal_row",
+        StockKind::DrawToWaste | StockKind::None => "board.action.turn_stock",
     }
 }
 
