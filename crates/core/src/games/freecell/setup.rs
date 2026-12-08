@@ -2,7 +2,7 @@
 //! acceptance.
 
 use crate::card::{Card, Rank};
-use crate::game::{FreeCellRules, GameOptions};
+use crate::game::{FreeCellCells, FreeCellRules, GameOptions};
 
 pub(crate) const CLASSIC_COLUMNS: usize = 8;
 const SEAHAVEN_COLUMNS: usize = 10;
@@ -42,6 +42,14 @@ impl FreeCellRules {
             Self::Classic | Self::BakersGame => options.freecell_cells.count(),
             Self::EightOff => EIGHT_OFF_CELLS,
             Self::SeahavenTowers => SEAHAVEN_CELLS,
+        }
+    }
+
+    /// Whether a table of `count` free cells can belong to this game.
+    pub(crate) fn takes_cell_count(self, count: usize) -> bool {
+        match self {
+            Self::Classic | Self::BakersGame => FreeCellCells::from_count(count).is_some(),
+            Self::EightOff | Self::SeahavenTowers => count == self.cell_count(GameOptions::DEFAULT),
         }
     }
 

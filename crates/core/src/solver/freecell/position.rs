@@ -1,8 +1,8 @@
-//! The FreeCell position of the solver: eight columns, four cells, the foundation heights and where
-//! the engine keeps each foundation.
+//! The FreeCell position of the solver: up to ten columns and eight cells, the foundation heights
+//! and where the engine keeps each foundation.
 
 use crate::game::FreeCellRules;
-use crate::games::freecell::freecell_run_capacity;
+use crate::games::freecell::{EmptyColumn, freecell_run_capacity};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::{self, Face, NONE, RANKS, fill, rank, suit};
 use crate::solver::hash::{PositionHash, column_hash, feed_unordered};
@@ -57,18 +57,10 @@ impl Position {
         cell_count: usize,
         piles: &[PileSnapshot],
     ) -> Option<Self> {
-        let valid_cells = match rules {
-            FreeCellRules::Classic | FreeCellRules::BakersGame => (1..=4).contains(&cell_count),
-            FreeCellRules::EightOff => cell_count == 8,
-            FreeCellRules::SeahavenTowers => cell_count == 4,
-        };
-        if !valid_cells {
+        if !rules.takes_cell_count(cell_count) {
             return None;
         }
-        let column_count = match rules {
-            FreeCellRules::Classic | FreeCellRules::BakersGame | FreeCellRules::EightOff => 8,
-            FreeCellRules::SeahavenTowers => 10,
-        };
+        let column_count = rules.column_count();
         if piles.iter().any(|snapshot| match snapshot.pile {
             PileRef::Cell(i) => usize::from(i) >= cell_count || snapshot.cards.len() > 1,
             PileRef::Tableau(i) => usize::from(i) >= column_count,
@@ -181,9 +173,9 @@ impl Position {
     pub(super) fn accepts(&self, column: usize, card: Face) -> bool {
         match self.top(column) {
             Some(top) => self.fits(top, card),
-            None => match self.rules {
-                FreeCellRules::Classic | FreeCellRules::BakersGame => true,
-                FreeCellRules::EightOff | FreeCellRules::SeahavenTowers => rank(card) == KING_RANK,
+            None => match self.rules.empty_column() {
+                EmptyColumn::Any => true,
+                EmptyColumn::KingOnly => rank(card) == KING_RANK,
             },
         }
     }

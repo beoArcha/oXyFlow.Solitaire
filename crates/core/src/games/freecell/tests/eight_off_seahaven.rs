@@ -213,3 +213,15 @@ fn legal_moves_match_apply_on_random_playouts_for_eight_off_and_seahaven() {
         }
     }
 }
+
+#[test]
+fn each_game_takes_only_its_own_cell_counts() {
+    for rules in [FreeCellRules::Classic, FreeCellRules::BakersGame] {
+        assert!((1..=4).all(|count| rules.takes_cell_count(count)));
+        assert!(!rules.takes_cell_count(0) && !rules.takes_cell_count(5));
+    }
+    assert!(FreeCellRules::EightOff.takes_cell_count(8));
+    assert!(!FreeCellRules::EightOff.takes_cell_count(4));
+    assert!(FreeCellRules::SeahavenTowers.takes_cell_count(4));
+    assert!(!FreeCellRules::SeahavenTowers.takes_cell_count(8));
+}
