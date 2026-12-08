@@ -1,9 +1,12 @@
 use oxysol_tui::headless::svg::{Grid, Rgb};
+use oxysol_tui::i18n::Locale;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
 
+use super::stills;
 use super::svg::{self, Frame};
+use super::Body;
 
 const FG: Rgb = Rgb(200, 200, 200);
 const BG: Rgb = Rgb(10, 20, 30);
@@ -50,4 +53,37 @@ fn identical_frames_add_no_group_and_no_frames_give_nothing() {
     let svg = svg::animation(&[frame(), frame()], "x").unwrap_or_default();
     assert_eq!(svg.matches("class=\"d\"").count(), 0);
     assert!(svg::animation(&[], "x").is_none());
+}
+
+fn buffer_text(buffer: &Buffer) -> String {
+    let area = buffer.area;
+    (0..area.height)
+        .map(|y| (0..area.width).map(|x| buffer[(x, y)].symbol()).collect::<String>())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+#[test]
+fn stills_pick_the_named_games() {
+    let images = stills::all(Locale::EnUs).expect("stills render");
+    let expected = [
+        ("klondike", "Klondike, Draw 1"),
+        ("spider", "Spider, 2 suits"),
+        ("freecell", "FreeCell"),
+        ("pyramid", "Pyramid, Relaxed"),
+    ];
+    for (name, title) in expected {
+        let image = images
+            .iter()
+            .find(|img| img.name == name)
+            .unwrap_or_else(|| panic!("missing still `{name}`"));
+        let Body::Still { buffer, .. } = &image.body else {
+            panic!("`{name}` should be a still");
+        };
+        let text = buffer_text(buffer);
+        assert!(
+            text.contains(title),
+            "still `{name}` does not show `{title}`:\n{text}"
+        );
+    }
 }
