@@ -1,7 +1,6 @@
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
-use super::super::options::Field;
-use super::super::sound_rows;
+use super::super::options::{Field, SoundField, SoundSlider};
 use super::super::tabs::Tab;
 use super::{focus_in_tab, line_of, open_settings};
 use crate::audio::{AudioChannel, MusicGenre, MusicPlace, SILENT};
@@ -12,20 +11,14 @@ use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 
-const SOUND_ROWS: [Field; 5] = [
-    Field::Master,
-    Field::Channel(AudioChannel::Music),
-    Field::Channel(AudioChannel::Game),
-    Field::Channel(AudioChannel::Win),
-    Field::Channel(AudioChannel::Menu),
-];
+const SOUND_ROWS: [SoundSlider; 5] = SoundSlider::ALL;
 
-fn level(h: &Harness, field: Field) -> u8 {
-    sound_rows::level(field, h.app.settings()).unwrap_or_default()
+fn level(h: &Harness, slider: SoundSlider) -> u8 {
+    slider.level(h.app.settings())
 }
 
-fn enabled(h: &Harness, field: Field) -> bool {
-    sound_rows::channel_settings(field, h.app.settings()).is_some_and(|entry| entry.enabled)
+fn enabled(h: &Harness, slider: SoundSlider) -> bool {
+    slider.channel_settings(h.app.settings()).enabled
 }
 
 fn replace_typed(h: &mut Harness, text: &str) {
@@ -75,72 +68,73 @@ fn sound_owns_every_audio_row_and_the_other_canonical_tabs_own_none() {
             "{tab:?} owns an audio row"
         );
     }
-    for field in SOUND_ROWS {
-        assert!(Tab::Sound.fields().contains(&field));
+    for sound in SoundField::ALL {
+        assert!(Tab::Sound.fields().contains(&Field::Sound(sound)));
     }
-    assert!(Tab::Sound.fields().contains(&Field::FadesOnWin));
-    assert!(Tab::Sound.fields().contains(&Field::Celebration));
 }
 
 #[test]
 fn every_sound_row_steps_and_reaches_bounds_by_keyboard() {
-    for field in SOUND_ROWS {
+    for slider in SOUND_ROWS {
+        let field = Field::Sound(SoundField::Slider(slider));
         let mut h = open_settings();
         focus_in_tab(&mut h, Tab::Sound, field);
         h.press(KeyCode::Home);
-        assert!(enabled(&h, field), "{field:?}");
-        assert_eq!(level(&h, field), 0, "{field:?}");
+        assert!(enabled(&h, slider), "{field:?}");
+        assert_eq!(level(&h, slider), 0, "{field:?}");
         h.press(KeyCode::Right);
-        assert_eq!(level(&h, field), 5, "{field:?}");
+        assert_eq!(level(&h, slider), 5, "{field:?}");
         h.press(KeyCode::End);
-        assert_eq!(level(&h, field), 100, "{field:?}");
+        assert_eq!(level(&h, slider), 100, "{field:?}");
         h.press(KeyCode::Left);
-        assert_eq!(level(&h, field), 95, "{field:?}");
+        assert_eq!(level(&h, slider), 95, "{field:?}");
         assert_eq!(
             h.storage
                 .borrow()
                 .settings
                 .as_ref()
-                .map(|s| sound_rows::level(field, s)),
-            Some(Some(95))
+                .map(|s| slider.level(s)),
+            Some(95)
         );
     }
 }
 
 #[test]
 fn every_sound_row_supports_mouse_click_and_drag() {
-    for field in SOUND_ROWS {
+    for slider in SOUND_ROWS {
+        let field = Field::Sound(SoundField::Slider(slider));
         let mut h = open_settings();
         h.resize(130, 40);
         focus_in_tab(&mut h, Tab::Sound, field);
         let (start, end, row) = track(&mut h, field);
         h.click(start, row);
-        assert!(enabled(&h, field), "{field:?} click");
-        assert_eq!(level(&h, field), 0, "{field:?} click");
+        assert!(enabled(&h, slider), "{field:?} click");
+        assert_eq!(level(&h, slider), 0, "{field:?} click");
         let _ = h.lines();
         drag(&mut h, MouseEventKind::Drag(MouseButton::Left), end, row);
         drag(&mut h, MouseEventKind::Up(MouseButton::Left), end, row);
-        assert_eq!(level(&h, field), 100, "{field:?} drag");
+        assert_eq!(level(&h, slider), 100, "{field:?} drag");
         assert_eq!(
             h.storage
                 .borrow()
                 .settings
                 .as_ref()
-                .map(|s| sound_rows::level(field, s)),
-            Some(Some(100))
+                .map(|s| slider.level(s)),
+            Some(100)
         );
     }
 }
 
 #[test]
 fn a_drag_on_a_channel_track_changes_its_level_and_music_children_keep_their_indent() {
-    let field = Field::Channel(AudioChannel::Music);
+    let slider = SoundSlider::Channel(AudioChannel::Music);
+    let field = Field::Sound(SoundField::Slider(slider));
     let mut h = open_settings();
     h.resize(130, 40);
     focus_in_tab(&mut h, Tab::Sound, field);
     h.press(KeyCode::Enter);
-    focus_in_tab(&mut h, Tab::Sound, Field::MusicPlace);
-    let place = line_of(&mut h, &t(Field::MusicPlace.label_key()));
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MusicPlace));
+    let place = line_of(&mut h, &t(Field::Sound(SoundField::MusicPlace).label_key()));
     assert!(
         place.trim_start().starts_with("►   "),
         "two-column indent missing: {place}"
@@ -148,11 +142,11 @@ fn a_drag_on_a_channel_track_changes_its_level_and_music_children_keep_their_ind
     focus_in_tab(&mut h, Tab::Sound, field);
     let (start, end, row) = track(&mut h, field);
     h.click(start, row);
-    assert!(enabled(&h, field), "click");
-    assert_eq!(level(&h, field), 0, "click");
+    assert!(enabled(&h, slider), "click");
+    assert_eq!(level(&h, slider), 0, "click");
     drag(&mut h, MouseEventKind::Drag(MouseButton::Left), end, row);
     drag(&mut h, MouseEventKind::Up(MouseButton::Left), end, row);
-    assert_eq!(level(&h, field), 100, "drag");
+    assert_eq!(level(&h, slider), 100, "drag");
 }
 
 fn sound_off() -> Settings {
@@ -165,8 +159,8 @@ fn sound_off() -> Settings {
 fn left_and_right_on_an_off_row_switch_on_at_remembered_level() {
     let mut h = open_settings();
     h.app.apply(Effect::Apply(sound_off()));
-    focus_in_tab(&mut h, Tab::Sound, Field::Master);
-    assert_eq!(level(&h, Field::Master), 70);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
+    assert_eq!(level(&h, SoundSlider::Master), 70);
     h.press(KeyCode::Right);
     assert!(h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, 70);
@@ -183,8 +177,8 @@ fn a_click_or_drag_on_the_track_switches_on_including_at_zero() {
     let mut h = open_settings();
     h.resize(130, 40);
     h.app.apply(Effect::Apply(sound_off()));
-    focus_in_tab(&mut h, Tab::Sound, Field::Master);
-    let (start, end, row) = track(&mut h, Field::Master);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
+    let (start, end, row) = track(&mut h, Field::Sound(SoundField::MASTER));
     drag(&mut h, MouseEventKind::Down(MouseButton::Left), start, row);
     assert!(h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, SILENT);
@@ -198,7 +192,7 @@ fn a_click_or_drag_on_the_track_switches_on_including_at_zero() {
 fn typing_a_level_switches_on_also_for_zero() {
     let mut h = open_settings();
     h.app.apply(Effect::Apply(sound_off()));
-    focus_in_tab(&mut h, Tab::Sound, Field::Master);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     replace_typed(&mut h, "0");
     assert!(h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, SILENT);
@@ -212,7 +206,7 @@ fn typing_a_level_switches_on_also_for_zero() {
 #[test]
 fn typed_values_apply_exactly_and_invalid_input_is_visible_and_cancellable() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Sound, Field::Master);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     for (text, expected) in [("0", 0), ("100", 100), ("37", 37)] {
         replace_typed(&mut h, text);
         assert_eq!(h.app.settings().audio.master, expected);
@@ -243,34 +237,34 @@ fn typed_values_apply_exactly_and_invalid_input_is_visible_and_cancellable() {
 #[test]
 fn clicking_another_row_cancels_the_typed_field() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Sound, Field::Master);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     let (pct_col, pct_row) = h.find("70%").expect("percentage");
     h.click(pct_col, pct_row);
     assert!(h.text().contains("[70_]"));
-    let music = Field::Channel(AudioChannel::Music);
+    let music = Field::Sound(SoundField::MUSIC);
     let (column, row) = h.find(&t(music.label_key())).unwrap_or_default();
     h.click(column, row);
     assert!(!h.text().contains("[70_]"));
     assert!(h.app.settings().audio.music.enabled);
     h.press(KeyCode::Left);
     assert_eq!(h.app.settings().audio.master, 70);
-    assert_eq!(level(&h, Field::Channel(AudioChannel::Music)), 95);
+    assert_eq!(level(&h, SoundSlider::Channel(AudioChannel::Music)), 95);
 }
 
 #[test]
 fn sound_settings_persist_into_a_new_app_instance() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Sound, Field::Master);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     replace_typed(&mut h, "37");
-    focus_in_tab(&mut h, Tab::Sound, Field::Channel(AudioChannel::Music));
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MUSIC));
     h.press(KeyCode::Enter);
-    focus_in_tab(&mut h, Tab::Sound, Field::Genre(MusicGenre::Jazz));
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Genre(MusicGenre::Jazz)));
     h.press(KeyCode::Enter);
-    focus_in_tab(&mut h, Tab::Sound, Field::MusicPlace);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MusicPlace));
     h.press(KeyCode::Enter);
-    focus_in_tab(&mut h, Tab::Sound, Field::FadesOnWin);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::FadesOnWin));
     h.press(KeyCode::Enter);
-    focus_in_tab(&mut h, Tab::Sound, Field::Celebration);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Celebration));
     h.press(KeyCode::Right);
 
     let saved = MemoryStorage {

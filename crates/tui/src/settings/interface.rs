@@ -134,4 +134,10 @@ impl Settings {
             ..self.clone()
         }
     }
+
+    /// Whether every field that differs between `before` and `self` belongs to the previewed
+    /// Interface section.
+    pub(crate) fn is_interface_change(&self, before: &Self) -> bool {
+        self != before && self.with_interface_of(before) == *before
+    }
 }

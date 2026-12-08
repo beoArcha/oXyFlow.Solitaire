@@ -1,10 +1,10 @@
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::Field;
+use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::dependent_rows::focused_field_of;
 use super::{bare, focus_in_tab, line_of, open_settings, settings_menu_index, switch_to_tab};
-use crate::audio::{AudioChannel, MusicGenre, MusicPlace};
+use crate::audio::{MusicGenre, MusicPlace};
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
 use crate::settings::{CelebrationFamilies, Settings};
@@ -30,7 +30,7 @@ fn open_music_enabled() -> Harness {
 fn the_last_genre_cannot_be_switched_off_and_the_reason_line_says_why() {
     let mut h = open_music_enabled();
     for genre in [MusicGenre::Jazz, MusicGenre::Pop, MusicGenre::Electro] {
-        focus_in_tab(&mut h, Tab::Sound, Field::Genre(genre));
+        focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Genre(genre)));
         h.press(KeyCode::Enter);
     }
     assert!(!h.app.settings().audio.genres.jazz);
@@ -38,7 +38,11 @@ fn the_last_genre_cannot_be_switched_off_and_the_reason_line_says_why() {
     assert!(!h.app.settings().audio.genres.electro);
     assert!(h.app.settings().audio.genres.calm);
 
-    focus_in_tab(&mut h, Tab::Sound, Field::Genre(MusicGenre::Calm));
+    focus_in_tab(
+        &mut h,
+        Tab::Sound,
+        Field::Sound(SoundField::Genre(MusicGenre::Calm)),
+    );
     h.storage.borrow_mut().settings = None;
 
     for key in [KeyCode::Enter, KeyCode::Left, KeyCode::Right] {
@@ -74,7 +78,7 @@ fn the_last_genre_cannot_be_switched_off_and_the_reason_line_says_why() {
 #[test]
 fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Sound, Field::Celebration);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Celebration));
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Random"));
 
     h.press(KeyCode::Right);
@@ -135,13 +139,13 @@ fn fades_on_win_toggles_by_keyboard_and_mouse_and_follows_music_dependency() {
     h.click(col, row);
     assert_eq!(
         focused_field_of(&mut h, Tab::Sound),
-        Some(Field::Channel(AudioChannel::Music))
+        Some(Field::Sound(SoundField::MUSIC))
     );
     assert!(h.app.settings().audio.fades_on_win);
 
     h.press(KeyCode::Enter);
     assert!(h.app.settings().audio.music.enabled);
-    focus_in_tab(&mut h, Tab::Sound, Field::FadesOnWin);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::FadesOnWin));
     assert!(bare(&line_of(&mut h, &t("settings.row.fades_on_win"))).ends_with("On"));
 
     h.press(KeyCode::Enter);

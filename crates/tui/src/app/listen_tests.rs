@@ -17,7 +17,7 @@ use crate::audio::{
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::{Input, primary_key};
 use crate::screens::Effect;
-use crate::screens::settings::options::Field;
+use crate::screens::settings::options::{Field, SoundField, SoundSlider};
 use crate::screens::settings::tabs::Tab;
 use crate::settings::{CelebrationChoice, Settings};
 use crate::storage::memory::MemoryStorage;
@@ -140,12 +140,19 @@ fn every_row_plays_its_sample_by_key_and_by_button() {
         families: settings.celebrations,
     };
     let expected = |field| match field {
-        Field::Master | Field::SoundStyle => SoundSample::Overall,
-        Field::Channel(AudioChannel::Game) => SoundSample::Game,
-        Field::Channel(AudioChannel::Menu) => SoundSample::Menu,
-        Field::Channel(AudioChannel::Win) | Field::Celebration => win,
-        Field::Genre(genre) => only(genre),
-        Field::FadesOnWin => fades,
+        Field::Sound(SoundField::MASTER | SoundField::Style) => SoundSample::Overall,
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))) => {
+            SoundSample::Game
+        }
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu))) => {
+            SoundSample::Menu
+        }
+        Field::Sound(
+            SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))
+            | SoundField::Celebration,
+        ) => win,
+        Field::Sound(SoundField::Genre(genre)) => only(genre),
+        Field::Sound(SoundField::FadesOnWin) => fades,
         _ => music,
     };
     let (mut h, spy) = open_sound_tab(settings, AudioStatus::Ready);
@@ -176,10 +183,10 @@ fn a_row_that_is_off_plays_its_sample_and_listening_changes_and_saves_nothing() 
     h.storage.borrow_mut().settings = None;
     let configured = spy.borrow().configured;
     for field in [
-        Field::Genre(MusicGenre::Jazz),
-        Field::Channel(AudioChannel::Game),
-        Field::Channel(AudioChannel::Win),
-        Field::Channel(AudioChannel::Menu),
+        Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu))),
     ] {
         focus(&mut h, field);
         press_listen(&mut h);
@@ -192,7 +199,7 @@ fn a_row_that_is_off_plays_its_sample_and_listening_changes_and_saves_nothing() 
 
     settings.audio.music.enabled = false;
     let (mut h, spy) = open_sound_tab(settings, AudioStatus::Ready);
-    focus(&mut h, Field::Channel(AudioChannel::Music));
+    focus(&mut h, Field::Sound(SoundField::MUSIC));
     press_listen(&mut h);
     assert!(matches!(
         spy.borrow().playing,
@@ -218,7 +225,7 @@ fn the_button_is_dimmed_with_the_reason_while_nothing_can_be_heard() {
         ),
     ] {
         let (mut h, spy) = open_sound_tab(settings, status);
-        for field in [Field::Master, Field::Celebration] {
+        for field in [Field::Sound(SoundField::MASTER), Field::Sound(SoundField::Celebration)] {
             focus(&mut h, field);
             assert!(h.text().contains(&format!("({})", button())), "{reason}");
             assert!(h.text().contains(&*t(reason)), "{reason}");
@@ -292,7 +299,7 @@ fn the_key_line_fits_at_100_by_30_in_every_locale() {
             };
             settings.audio.enabled = enabled;
             let (mut h, _) = open_sound_tab(settings, status);
-            for field in [Field::Master, Field::Celebration] {
+            for field in [Field::Sound(SoundField::MASTER), Field::Sound(SoundField::Celebration)] {
                 focus(&mut h, field);
                 let lines = h.lines();
                 let line = lines.iter().find(|line| line.contains(&button()));

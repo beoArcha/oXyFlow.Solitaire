@@ -1,11 +1,11 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
-use super::options::Field;
+use super::sound_rows::SoundSlider;
 
 /// The editable number beside a settings slider.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct TypedValue {
-    field: Field,
+    slider: SoundSlider,
     text: String,
     invalid: bool,
 }
@@ -17,16 +17,16 @@ pub(super) enum TypedOutcome {
 }
 
 impl TypedValue {
-    pub(super) fn new(field: Field, text: String) -> Self {
+    pub(super) fn new(slider: SoundSlider, text: String) -> Self {
         Self {
-            field,
+            slider,
             text,
             invalid: false,
         }
     }
 
-    pub(super) fn field(&self) -> Field {
-        self.field
+    pub(super) fn slider(&self) -> SoundSlider {
+        self.slider
     }
 
     pub(super) fn text(&self) -> &str {

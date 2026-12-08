@@ -21,6 +21,7 @@ mod table;
 mod waste_key;
 mod window_size;
 pub use aids::{Aid, Aids};
+pub(crate) use aids::AidBlocker;
 pub use card_back::CardBack;
 pub use card_face::CardFaceTint;
 pub use card_size::{CardSizeSetting, Zoom, Zoomed, step as zoom_step};

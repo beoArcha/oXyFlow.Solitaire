@@ -7,7 +7,8 @@ use std::collections::BTreeSet;
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
-use super::super::options::{FIELDS, Field};
+use super::super::options::{Field, SoundField};
+use super::super::tab_fields::canonical_fields;
 use super::super::tabs::Tab;
 use super::{
     bare, canonical_tab, focus_in_tab, is_focused_row, line_of, open_settings, switch_to_tab,
@@ -107,7 +108,11 @@ fn every_setting_is_reachable_in_its_canonical_tab_by_keyboard_and_mouse() {
     for field in [Field::ColorVision, Field::FourColorDeck, Field::Priority] {
         assert!(Tab::Screen.fields().contains(&field) || Tab::Cards.fields().contains(&field));
     }
-    assert!(Tab::Gameplay.fields().contains(&Field::QuickMove));
+    assert!(
+        Tab::Gameplay
+            .fields()
+            .contains(&Field::Aid(crate::settings::Aid::QuickMove))
+    );
 
     let mut seen = BTreeSet::new();
     let mut h = open_settings();
@@ -121,13 +126,13 @@ fn every_setting_is_reachable_in_its_canonical_tab_by_keyboard_and_mouse() {
                 "{tab:?} {field:?}"
             );
             seen.insert(t(field.label_key()).into_owned());
-            if tab == Tab::Sound && *field == Field::Channel(crate::audio::AudioChannel::Music) {
+            if tab == Tab::Sound && *field == Field::Sound(SoundField::MUSIC) {
                 h.press(KeyCode::Enter);
             }
             h.press(KeyCode::Down);
         }
     }
-    assert_eq!(seen.len(), FIELDS.len());
+    assert_eq!(seen.len(), canonical_fields().count());
 
     let mut mouse = open_settings();
     mouse.resize(130, 40);

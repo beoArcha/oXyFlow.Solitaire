@@ -22,13 +22,13 @@ fn waste_key_sits_directly_under_quick_move_and_steps_in_gameplay_by_key_and_mou
     let gameplay = Tab::Gameplay.fields();
     let qm = gameplay
         .iter()
-        .position(|f| *f == Field::QuickMove)
+        .position(|f| *f == Field::Aid(Aid::QuickMove))
         .expect("QuickMove in Gameplay");
-    assert_eq!(gameplay.get(qm + 1), Some(&Field::WasteKey));
+    assert_eq!(gameplay.get(qm + 1), Some(&Field::Aid(Aid::WasteKey)));
 
     let mut h = open_settings();
     h.resize(130, 40);
-    focus_in_tab(&mut h, Tab::Gameplay, Field::WasteKey);
+    focus_in_tab(&mut h, Tab::Gameplay, Field::Aid(Aid::WasteKey));
     assert_eq!(h.app.settings().waste_key, WasteKey::Automatic);
 
     h.press(KeyCode::Left);
@@ -45,7 +45,7 @@ fn waste_key_sits_directly_under_quick_move_and_steps_in_gameplay_by_key_and_mou
     assert_eq!(h.app.settings().waste_key, WasteKey::SemiAutomatic);
 
     let (col, row) = h
-        .find(&t(Field::WasteKey.label_key()))
+        .find(&t(Field::Aid(Aid::WasteKey).label_key()))
         .expect("waste key row");
     h.click(col + 1, row);
     assert_eq!(h.app.settings().waste_key, WasteKey::Automatic);
@@ -61,26 +61,26 @@ fn waste_key_is_blocked_when_quick_move_is_off_in_settings_and_quick_options() {
     let mut h = open_with(settings.clone());
     h.resize(130, 40);
     switch_to_tab(&mut h, Tab::Gameplay);
-    let line = line_of(&mut h, &t(Field::WasteKey.label_key()));
+    let line = line_of(&mut h, &t(Field::Aid(Aid::WasteKey).label_key()));
     assert!(
         bare(&line).ends_with(&format!("({})", t(WasteKey::SemiAutomatic.label_key()))),
         "{line}"
     );
 
-    focus_in_tab(&mut h, Tab::Gameplay, Field::QuickMove);
+    focus_in_tab(&mut h, Tab::Gameplay, Field::Aid(Aid::QuickMove));
     h.press(KeyCode::Down);
     assert_eq!(
         focused_field_of(&mut h, Tab::Gameplay),
-        Some(Field::KlondikePasses)
+        Some(Field::GameOption(super::super::options::GameOptionField::KlondikePasses))
     );
 
     let (col, row) = h
-        .find(&t(Field::WasteKey.label_key()))
+        .find(&t(Field::Aid(Aid::WasteKey).label_key()))
         .expect("waste key row");
     h.click(col + 1, row);
     assert_eq!(
         focused_field_of(&mut h, Tab::Gameplay),
-        Some(Field::QuickMove)
+        Some(Field::Aid(Aid::QuickMove))
     );
     assert_eq!(h.app.settings().waste_key, WasteKey::SemiAutomatic);
 
@@ -120,7 +120,7 @@ fn waste_key_is_blocked_when_quick_move_is_off_in_settings_and_quick_options() {
 fn quick_options_waste_key_steps_by_keyboard_and_repairs_settings_focus_when_quick_move_turns_off()
 {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Gameplay, Field::WasteKey);
+    focus_in_tab(&mut h, Tab::Gameplay, Field::Aid(Aid::WasteKey));
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::MainMenu);
 
@@ -148,7 +148,7 @@ fn quick_options_waste_key_steps_by_keyboard_and_repairs_settings_focus_when_qui
     switch_to_tab(&mut h, Tab::Gameplay);
     assert_eq!(
         focused_field_of(&mut h, Tab::Gameplay),
-        Some(Field::QuickMove)
+        Some(Field::Aid(Aid::QuickMove))
     );
 }
 
@@ -178,14 +178,14 @@ fn every_locale_fits_quick_options_and_gameplay_at_100x30_for_all_waste_key_mode
                     &mut h,
                     Tab::Gameplay,
                     if quick_move {
-                        Field::WasteKey
+                        Field::Aid(Aid::WasteKey)
                     } else {
-                        Field::QuickMove
+                        Field::Aid(Aid::QuickMove)
                     },
                 );
                 assert_eq!(crate::i18n::locale(), locale, "i18n after focus_in_tab");
                 let lines = h.lines_without_pane();
-                let label = t(Field::WasteKey.label_key()).into_owned();
+                let label = t(Field::Aid(Aid::WasteKey).label_key()).into_owned();
                 let value = t(mode.label_key()).into_owned();
                 let expected_value = if quick_move {
                     value.clone()
@@ -203,7 +203,7 @@ fn every_locale_fits_quick_options_and_gameplay_at_100x30_for_all_waste_key_mode
                 if quick_move {
                     let joined: String =
                         lines.iter().map(|l| l.trim()).collect::<Vec<_>>().join(" ");
-                    let desc = Field::WasteKey.describe(crate::app::FontFacts::default());
+                    let desc = Field::Aid(Aid::WasteKey).describe(crate::app::FontFacts::default());
                     for word in desc.split_whitespace() {
                         assert!(
                             joined.contains(word),

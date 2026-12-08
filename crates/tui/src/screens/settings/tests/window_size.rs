@@ -67,7 +67,8 @@ fn window_size_sits_beside_full_screen_in_audio_and_visual() {
     assert!(full_screen.is_some());
     assert_eq!(window_size, full_screen.map(|index| index + 1));
     assert!(!Tab::Gameplay.fields().contains(&Field::WindowSize));
-    assert!(!Field::WindowSize.is_interface());
+    let base = Settings::default();
+    assert!(!changed(Field::WindowSize, &base, Step::Next).is_interface_change(&base));
 }
 
 #[test]

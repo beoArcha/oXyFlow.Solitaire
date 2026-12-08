@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::Field;
+use super::super::options::{Field, FontField};
 use super::super::tabs::Tab;
 use super::{focus_in_tab, line_of, settings_menu_index, switch_to_tab};
 use crate::app::{
@@ -116,8 +116,8 @@ fn row_text(h: &mut Harness, field: Field) -> String {
 fn the_rows_follow_the_console_font_row_in_audio_and_visual() {
     let av = Tab::Screen.fields();
     let console = av.iter().position(|f| *f == Field::ConsoleFont);
-    let face = av.iter().position(|f| *f == Field::FontFace);
-    let size = av.iter().position(|f| *f == Field::FontSize);
+    let face = av.iter().position(|f| *f == Field::Font(FontField::Face));
+    let size = av.iter().position(|f| *f == Field::Font(FontField::Size));
     assert!(console.is_some());
     assert_eq!(face, console.map(|i| i + 1));
     assert_eq!(size, face.map(|i| i + 1));
@@ -127,15 +127,15 @@ fn the_rows_follow_the_console_font_row_in_audio_and_visual() {
 fn a_face_is_asked_of_the_console_at_once_and_shown() {
     let (h, calls) = classic();
     let mut h = open(h);
-    focus(&mut h, Field::FontFace);
-    assert!(row_text(&mut h, Field::FontFace).contains("Console default"));
+    focus(&mut h, Field::Font(FontField::Face));
+    assert!(row_text(&mut h, Field::Font(FontField::Face)).contains("Console default"));
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().console_face, ConsoleFace::Consolas);
     assert_eq!(
         calls.borrow().faces.last(),
         Some(&Some("Consolas".to_owned()))
     );
-    assert!(row_text(&mut h, Field::FontFace).contains("Consolas"));
+    assert!(row_text(&mut h, Field::Font(FontField::Face)).contains("Consolas"));
     assert_eq!(h.storage.borrow().settings, None);
 }
 
@@ -143,11 +143,11 @@ fn a_face_is_asked_of_the_console_at_once_and_shown() {
 fn a_size_is_asked_of_the_console_at_once_and_shown() {
     let (h, calls) = classic();
     let mut h = open(h);
-    focus(&mut h, Field::FontSize);
+    focus(&mut h, Field::Font(FontField::Size));
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().console_font_size, 12);
     assert_eq!(calls.borrow().sizes.last(), Some(&Some(12)));
-    assert!(row_text(&mut h, Field::FontSize).contains("12 px"));
+    assert!(row_text(&mut h, Field::Font(FontField::Size)).contains("12 px"));
     assert_eq!(h.storage.borrow().settings, None);
 }
 
@@ -155,7 +155,7 @@ fn a_size_is_asked_of_the_console_at_once_and_shown() {
 fn keeping_saves_the_face_and_the_size() {
     let (h, _) = classic();
     let mut h = open(h);
-    focus(&mut h, Field::FontFace);
+    focus(&mut h, Field::Font(FontField::Face));
     h.press(KeyCode::Right);
     h.press(KeyCode::Down);
     h.press(KeyCode::Right);
@@ -173,7 +173,7 @@ fn keeping_saves_the_face_and_the_size() {
 fn undoing_gives_the_console_its_face_and_size_back() {
     let (h, calls) = classic();
     let mut h = open(h);
-    focus(&mut h, Field::FontFace);
+    focus(&mut h, Field::Font(FontField::Face));
     h.press(KeyCode::Right);
     h.press(KeyCode::Down);
     h.press(KeyCode::Right);
@@ -198,9 +198,9 @@ fn a_face_the_machine_does_not_have_says_not_installed() {
         None,
     );
     let mut h = open(h);
-    focus(&mut h, Field::FontFace);
+    focus(&mut h, Field::Font(FontField::Face));
     h.press(KeyCode::Right);
-    let text = row_text(&mut h, Field::FontFace);
+    let text = row_text(&mut h, Field::Font(FontField::Face));
     assert!(text.contains("(not installed)"), "{text}");
     assert!(h.text().contains(&*t("settings.desc.font_face_missing")));
 }
@@ -213,7 +213,7 @@ fn the_oxysol_font_holds_the_face_and_the_row_says_so() {
     h.press(KeyCode::Right);
     assert!(h.app.settings().console_font);
     h.press(KeyCode::Down);
-    let text = row_text(&mut h, Field::FontFace);
+    let text = row_text(&mut h, Field::Font(FontField::Face));
     assert!(text.contains("oXySol font"), "{text}");
     assert!(h.text().contains(&*t("settings.desc.font_face_card")));
     let asked = calls.borrow().faces.len();
@@ -270,7 +270,8 @@ fn other_terminals_say_their_font_is_theirs_and_show_the_zoom_keys_on_the_size_r
         let keys = kind
             .font_keys_key()
             .expect("a terminal that draws its font has zoom keys");
-        for field in [Field::FontFace, Field::FontSize] {
+        for font in FontField::ALL {
+            let field = Field::Font(font);
             let (h, calls) = harness(
                 kind,
                 (CardFontState::Unavailable, CardFontState::Unavailable),
@@ -280,13 +281,13 @@ fn other_terminals_say_their_font_is_theirs_and_show_the_zoom_keys_on_the_size_r
             focus(&mut h, field);
             let text = row_text(&mut h, field);
             let expected = match field {
-                Field::FontFace => t("settings.value.terminal_font"),
+                Field::Font(FontField::Face) => t("settings.value.terminal_font"),
                 _ => t(keys),
             };
             assert!(text.contains(&*expected), "{kind:?} {field:?}: {text}");
             assert_eq!(
                 text.contains(&*t(keys)),
-                field == Field::FontSize,
+                field == Field::Font(FontField::Size),
                 "{kind:?} {field:?}: {text}"
             );
             let screen = h.text();
@@ -317,9 +318,9 @@ fn each_font_row_shows_its_own_value_with_a_face_set_and_with_the_terminal_in_co
     );
     let mut h = open(h);
     switch_to_tab(&mut h, Tab::Screen);
-    let face = row_text(&mut h, Field::FontFace);
+    let face = row_text(&mut h, Field::Font(FontField::Face));
     assert!(face.contains(&*t("settings.face.consolas")), "{face}");
-    let size = row_text(&mut h, Field::FontSize);
+    let size = row_text(&mut h, Field::Font(FontField::Size));
     let pixels = tf("settings.value.pixels", &[("size", "12")]);
     assert!(size.contains(pixels.as_str()), "{size}");
 
@@ -330,13 +331,13 @@ fn each_font_row_shows_its_own_value_with_a_face_set_and_with_the_terminal_in_co
     );
     let mut h = open(h);
     switch_to_tab(&mut h, Tab::Screen);
-    let face = row_text(&mut h, Field::FontFace);
+    let face = row_text(&mut h, Field::Font(FontField::Face));
     assert!(face.contains(&*t("settings.value.terminal_font")), "{face}");
     assert!(
         !face.contains(&*t("settings.value.font_keys_windows_terminal")),
         "{face}"
     );
-    let size = row_text(&mut h, Field::FontSize);
+    let size = row_text(&mut h, Field::Font(FontField::Size));
     assert!(
         size.contains(&*t("settings.value.font_keys_windows_terminal")),
         "{size}"
@@ -352,7 +353,7 @@ fn windows_terminal_names_the_profile_and_other_terminals_do_not() {
         None,
     );
     let mut h = open(h);
-    focus(&mut h, Field::FontFace);
+    focus(&mut h, Field::Font(FontField::Face));
     assert!(h.text().contains("profile"));
     let (h, _) = harness(
         TerminalKind::Linux,
@@ -360,7 +361,7 @@ fn windows_terminal_names_the_profile_and_other_terminals_do_not() {
         None,
     );
     let mut h = open(h);
-    focus(&mut h, Field::FontFace);
+    focus(&mut h, Field::Font(FontField::Face));
     assert!(!h.text().contains("profile"));
 }
 
@@ -368,7 +369,8 @@ fn windows_terminal_names_the_profile_and_other_terminals_do_not() {
 fn the_rows_and_their_texts_exist_in_every_offered_language() {
     for locale in Locale::offered() {
         set_locale(locale);
-        for field in [Field::FontFace, Field::FontSize] {
+        for font in FontField::ALL {
+            let field = Field::Font(font);
             for key in [field.label_key(), field.description_key()] {
                 assert_ne!(t(key), key, "{locale:?} {key}");
             }

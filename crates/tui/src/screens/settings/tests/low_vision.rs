@@ -7,9 +7,9 @@ use std::rc::Rc;
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::Field;
+use super::super::options::{Field, Step};
 use super::super::tabs::Tab;
-use super::{canonical_tab, focus_in_tab, open_settings, switch_to_tab};
+use super::{canonical_tab, changed, focus_in_tab, open_settings, switch_to_tab};
 use crate::app::{ConsoleFont, DisplayDeps, DisplayFacts, FontFacts, FontStep, NullConsoleDisplay};
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::settings::tests::settings_menu_index;
@@ -62,7 +62,8 @@ fn low_vision_is_canonical_on_screen_and_aliased_in_popular() {
     assert!(Tab::Screen.fields().contains(&Field::LowVision));
     assert!(Tab::Popular.fields().contains(&Field::LowVision));
     assert!(!Tab::Gameplay.fields().contains(&Field::LowVision));
-    assert!(Field::LowVision.is_interface());
+    let base = Settings::default();
+    assert!(changed(Field::LowVision, &base, Step::Next).is_interface_change(&base));
 }
 
 #[test]

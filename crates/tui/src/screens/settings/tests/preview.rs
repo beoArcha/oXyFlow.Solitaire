@@ -3,10 +3,11 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::Field;
+use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::{canonical_tab, focus_in_tab, is_focused_row, open_settings, switch_to_tab};
 use crate::i18n::{Locale, set_locale, t};
+use crate::settings::Aid;
 use crate::test_support::Harness;
 
 const LABELS: [&str; 4] = [
@@ -27,8 +28,8 @@ const PREVIEWED: [Field; 12] = [
     Field::AuraColour,
     Field::AuraStyle,
     Field::AuraSize,
-    Field::Aura,
-    Field::TargetMarks,
+    Field::Aid(Aid::Aura),
+    Field::Aid(Aid::TargetMarks),
 ];
 
 fn side_by_side() -> Harness {
@@ -73,7 +74,7 @@ fn the_card_size_steps_each_change_the_preview() {
 #[test]
 fn a_setting_outside_the_look_leaves_the_preview_alone() {
     let mut h = side_by_side();
-    focus(&mut h, Field::Master);
+    focus(&mut h, Field::Sound(SoundField::MASTER));
     let before = h.pane_cells();
     h.press(KeyCode::Left);
     assert_eq!(h.pane_cells(), before);
@@ -114,7 +115,7 @@ fn the_preview_stands_beside_the_list_in_a_wide_window_in_every_language() {
                     list.iter().any(|line| is_focused_row(line, *field)),
                     "{locale:?} {tab:?} row {index}"
                 );
-                if tab == Tab::Sound && *field == Field::Channel(crate::audio::AudioChannel::Music)
+                if tab == Tab::Sound && *field == Field::Sound(SoundField::MUSIC)
                 {
                     h.press(KeyCode::Enter);
                 }

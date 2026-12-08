@@ -1,6 +1,6 @@
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::{Field, Step};
+use super::super::options::{Field, SoundField, SoundSlider, Step};
 use super::super::tabs::Tab;
 use super::super::values::value_text;
 use super::{bare, changed, focus_in_tab, open_settings, row, value};
@@ -15,25 +15,25 @@ fn master_moves_in_fives_and_stays_between_0_and_100() {
         settings.audio.master = volume;
         settings
     };
-    assert_eq!(changed(Field::Master, &at(70), Step::Next).audio.master, 75);
+    assert_eq!(changed(Field::Sound(SoundField::MASTER), &at(70), Step::Next).audio.master, 75);
     assert_eq!(
-        changed(Field::Master, &at(70), Step::Previous).audio.master,
+        changed(Field::Sound(SoundField::MASTER), &at(70), Step::Previous).audio.master,
         65
     );
     assert_eq!(
-        changed(Field::Master, &at(98), Step::Next).audio.master,
+        changed(Field::Sound(SoundField::MASTER), &at(98), Step::Next).audio.master,
         100
     );
     assert_eq!(
-        changed(Field::Master, &at(100), Step::Next).audio.master,
+        changed(Field::Sound(SoundField::MASTER), &at(100), Step::Next).audio.master,
         100
     );
     assert_eq!(
-        changed(Field::Master, &at(3), Step::Previous).audio.master,
+        changed(Field::Sound(SoundField::MASTER), &at(3), Step::Previous).audio.master,
         0
     );
     assert_eq!(
-        changed(Field::Master, &at(0), Step::Previous).audio.master,
+        changed(Field::Sound(SoundField::MASTER), &at(0), Step::Previous).audio.master,
         0
     );
 }
@@ -41,12 +41,12 @@ fn master_moves_in_fives_and_stays_between_0_and_100() {
 #[test]
 fn channel_switches_and_steps_on_left_right_when_off() {
     let base = Settings::default();
-    let music_on = changed(Field::Channel(AudioChannel::Music), &base, Step::Next);
+    let music_on = changed(Field::Sound(SoundField::MUSIC), &base, Step::Next);
     assert!(music_on.audio.music.enabled);
     assert_eq!(music_on.audio.music.level, 100);
     assert!(music_on.audio.game.enabled);
 
-    let game_stepped = changed(Field::Channel(AudioChannel::Game), &base, Step::Previous);
+    let game_stepped = changed(Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))), &base, Step::Previous);
     assert!(game_stepped.audio.game.enabled);
     assert_eq!(game_stepped.audio.game.level, 95);
     assert!(!game_stepped.audio.music.enabled);
@@ -57,27 +57,27 @@ fn values_name_the_theme_locale_and_volume() {
     let base = Settings::default();
     assert_eq!(value(Field::Language, &base), "English (US)");
     assert_eq!(value(Field::Theme, &base), "Dark");
-    let master = value(Field::Master, &base);
+    let master = value(Field::Sound(SoundField::MASTER), &base);
     assert!(
         master.starts_with("On") && master.ends_with(" 70%"),
         "{master}"
     );
-    let game = value(Field::Channel(AudioChannel::Game), &base);
+    let game = value(Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))), &base);
     assert!(game.starts_with("On") && game.ends_with("100%"), "{game}");
 }
 
 #[test]
 fn unavailable_sound_rows_say_so_in_their_text() {
     let base = Settings::default();
-    assert!(row(Field::Channel(AudioChannel::Music), &base, false).ends_with("(unavailable)"));
-    assert!(!row(Field::Channel(AudioChannel::Music), &base, true).contains("unavailable"));
+    assert!(row(Field::Sound(SoundField::MUSIC), &base, false).ends_with("(unavailable)"));
+    assert!(!row(Field::Sound(SoundField::MUSIC), &base, true).contains("unavailable"));
     assert!(!row(Field::Theme, &base, false).contains("unavailable"));
 }
 
 #[test]
 fn volume_is_adjusted_with_the_arrows_and_clamped() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Popular, Field::Master);
+    focus_in_tab(&mut h, Tab::Popular, Field::Sound(SoundField::MASTER));
     for _ in 0..14 {
         h.press(KeyCode::Left);
     }
@@ -97,7 +97,7 @@ fn volume_is_adjusted_with_the_arrows_and_clamped() {
 #[test]
 fn the_row_text_uses_the_line_format() {
     let base = Settings::default();
-    let master = row(Field::Master, &base, true);
+    let master = row(Field::Sound(SoundField::MASTER), &base, true);
     assert!(master.starts_with("Sound "), "{master}");
     assert!(master.ends_with(" 70%"), "{master}");
     assert!(!master.contains("[70]"), "{master}");
@@ -120,12 +120,12 @@ fn the_known_timbres_have_their_own_names_in_two_locales() {
     for (locale, soft, retro) in known {
         set_locale(locale);
         assert_eq!(
-            value(Field::SoundStyle, &timbre("default")),
+            value(Field::Sound(SoundField::Style), &timbre("default")),
             soft,
             "{locale:?}"
         );
         assert_eq!(
-            value(Field::SoundStyle, &timbre("retro")),
+            value(Field::Sound(SoundField::Style), &timbre("retro")),
             retro,
             "{locale:?}"
         );
@@ -142,7 +142,7 @@ fn an_unknown_timbre_keeps_the_name_of_its_style_in_two_locales() {
     for locale in [Locale::EnUs, Locale::PlPl] {
         set_locale(locale);
         assert_eq!(
-            value_text(Field::SoundStyle, &timbre("mystery"), &styles),
+            value_text(Field::Sound(SoundField::Style), &timbre("mystery"), &styles),
             "Mystery",
             "{locale:?}"
         );

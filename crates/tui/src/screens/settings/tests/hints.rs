@@ -3,7 +3,7 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::Field;
+use super::super::options::{Field, GameOptionField};
 use super::super::tabs::Tab;
 use super::{
     bare, canonical_tab, fitting_size, focus_in_tab, line_of, open_settings, switch_to_tab,
@@ -12,12 +12,11 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
 use crate::settings::{Aid, Settings};
 
-fn aid_field(aid: Aid) -> Field {
-    Tab::ALL
-        .into_iter()
-        .flat_map(|tab| tab.fields().iter().copied())
-        .find(|field| field.aid() == Some(aid))
-        .expect("aid has a row")
+fn aid_of(field: Field) -> Option<Aid> {
+    match field {
+        Field::Aid(aid) => Some(aid),
+        _ => None,
+    }
 }
 
 #[test]
@@ -25,23 +24,24 @@ fn the_aid_rows_and_then_the_game_options_sit_in_their_tabs_in_this_order() {
     let cards_aids: Vec<Aid> = Tab::Cards
         .fields()
         .iter()
-        .filter_map(|field| field.aid())
+        .copied()
+        .filter_map(aid_of)
         .collect();
     let gameplay = Tab::Gameplay.fields();
-    let gameplay_aids: Vec<Aid> = gameplay.iter().filter_map(|field| field.aid()).collect();
+    let gameplay_aids: Vec<Aid> = gameplay.iter().copied().filter_map(aid_of).collect();
     let all: Vec<Aid> = cards_aids.into_iter().chain(gameplay_aids).collect();
     assert_eq!(all, Aid::ALL);
-    assert_eq!(gameplay.first(), Some(&Field::GuidePanel));
+    assert_eq!(gameplay.first(), Some(&Field::Aid(Aid::GuidePanel)));
     let game_options = [
-        Field::QuickMove,
-        Field::WasteKey,
-        Field::KlondikePasses,
-        Field::KlondikeEmptyColumn,
-        Field::SpiderDeal,
-        Field::FreeCellCells,
-        Field::GolfWrap,
-        Field::GolfKingStops,
-        Field::TriPeaksWrap,
+        Field::Aid(Aid::QuickMove),
+        Field::Aid(Aid::WasteKey),
+        Field::GameOption(GameOptionField::KlondikePasses),
+        Field::GameOption(GameOptionField::KlondikeEmptyColumn),
+        Field::GameOption(GameOptionField::SpiderDeal),
+        Field::GameOption(GameOptionField::FreeCellCells),
+        Field::GameOption(GameOptionField::GolfWrap),
+        Field::GameOption(GameOptionField::GolfKingStops),
+        Field::GameOption(GameOptionField::TriPeaksWrap),
         Field::ClearHistory,
     ];
     assert!(gameplay.ends_with(&game_options));
@@ -49,7 +49,8 @@ fn the_aid_rows_and_then_the_game_options_sit_in_their_tabs_in_this_order() {
         Tab::Screen
             .fields()
             .iter()
-            .all(|field| field.aid().is_none())
+            .copied()
+            .all(|field| aid_of(field).is_none())
     );
 }
 
@@ -76,7 +77,7 @@ fn every_aid_row_switches_by_key_and_by_click_and_is_saved() {
         let expected = aid.toggled(&Settings::default().aids());
         let mut h = open_settings();
         h.resize(140, 40);
-        let field = aid_field(aid);
+        let field = Field::Aid(aid);
         let tab = canonical_tab(field);
         focus_in_tab(&mut h, tab, field);
         h.press(KeyCode::Enter);
@@ -108,7 +109,7 @@ fn the_focused_aid_row_is_explained_in_every_locale() {
                 locale,
                 ..Settings::default()
             }));
-            let field = aid_field(aid);
+            let field = Field::Aid(aid);
             focus_in_tab(&mut h, canonical_tab(field), field);
             let text = h.text();
             assert!(
@@ -128,7 +129,7 @@ fn target_marks_and_the_moves_panel_have_their_own_rows() {
     assert!(bare(&line_of(&mut h, "Target marks")).ends_with("On"));
     switch_to_tab(&mut h, Tab::Gameplay);
     assert!(bare(&line_of(&mut h, "Possible moves panel")).ends_with("On"));
-    focus_in_tab(&mut h, Tab::Cards, Field::TargetMarks);
+    focus_in_tab(&mut h, Tab::Cards, Field::Aid(Aid::TargetMarks));
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().target_marks);
     assert!(bare(&line_of(&mut h, "Target marks")).ends_with("Off"));

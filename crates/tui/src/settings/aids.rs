@@ -1,9 +1,16 @@
 //! The board aids: visual hints, side panels, auto-finish and quick move. Settings and the quick
 //! options change the same values: a change works at once and is saved for all games.
 
-use super::{AuraMode, Settings, WasteKey};
+use super::{AuraMode, AuraStyle, Settings, WasteKey};
 use crate::i18n::{t, tf};
 use crate::layout::InterfaceSize;
+
+/// What can block an [`Aid`] row in Settings.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum AidBlocker {
+    AuraStyle,
+    Aid(Aid),
+}
 
 /// The aids as one value: what the player may switch on the board and set as default in Settings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,7 +25,7 @@ pub struct Aids {
 }
 
 /// One aid, as a row of the "Hints and help" group and of the quick options dialog.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Aid {
     Aura,
     TargetMarks,
@@ -76,6 +83,45 @@ impl Aid {
             | Aid::AutoFinish
             | Aid::QuickMove
             | Aid::WasteKey => false,
+        }
+    }
+
+    /// Columns this aid's label is indented in Settings under its controlling switch.
+    pub(crate) const fn indent(self) -> usize {
+        match self {
+            Aid::Aura => 2,
+            Aid::TargetMarks
+            | Aid::GuidePanel
+            | Aid::MovesPanel
+            | Aid::AutoFinish
+            | Aid::QuickMove
+            | Aid::WasteKey => 0,
+        }
+    }
+
+    /// The switch that blocks this aid under `aura_style` and `quick_move`, if any.
+    pub(crate) const fn blocker(
+        self,
+        aura_style: AuraStyle,
+        quick_move: bool,
+    ) -> Option<AidBlocker> {
+        match self {
+            Aid::Aura => match aura_style {
+                AuraStyle::MarksOnly => Some(AidBlocker::AuraStyle),
+                AuraStyle::Halo | AuraStyle::Frame => None,
+            },
+            Aid::WasteKey => {
+                if quick_move {
+                    None
+                } else {
+                    Some(AidBlocker::Aid(Aid::QuickMove))
+                }
+            }
+            Aid::TargetMarks
+            | Aid::GuidePanel
+            | Aid::MovesPanel
+            | Aid::AutoFinish
+            | Aid::QuickMove => None,
         }
     }
 

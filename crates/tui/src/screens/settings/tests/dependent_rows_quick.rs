@@ -7,12 +7,12 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::Field;
+use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::dependent_rows::{focused_field_of, open_with};
 use super::{focus_in_tab, switch_to_tab};
 use crate::app::{FontFacts, Modal, Screen};
-use crate::audio::{AudioChannel, AudioStatus, MusicGenre, SoundCue};
+use crate::audio::{AudioStatus, MusicGenre, SoundCue};
 use crate::caps::ColorDepth;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
@@ -132,7 +132,7 @@ fn remembered_tab_focus_repairs_upward_when_blocked_from_quick_options() {
     let mut initial = Settings::default();
     initial.audio.music.enabled = true;
     let mut h = open_with(initial);
-    focus_in_tab(&mut h, Tab::Sound, Field::Genre(MusicGenre::Jazz));
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Genre(MusicGenre::Jazz)));
     h.press(KeyCode::Esc);
 
     h.app.apply(Effect::Start {
@@ -152,11 +152,11 @@ fn remembered_tab_focus_repairs_upward_when_blocked_from_quick_options() {
     reopen_settings(&mut h);
     assert_eq!(
         focused_field_of(&mut h, Tab::Sound),
-        Some(Field::Channel(AudioChannel::Music))
+        Some(Field::Sound(SoundField::MUSIC))
     );
 
     switch_to_tab(&mut h, Tab::Popular);
-    focus_in_tab(&mut h, Tab::Popular, Field::Channel(AudioChannel::Music));
+    focus_in_tab(&mut h, Tab::Popular, Field::Sound(SoundField::MUSIC));
     h.press(KeyCode::Esc);
     h.app.apply(Effect::Resume);
     h.type_char('o');
@@ -166,5 +166,8 @@ fn remembered_tab_focus_repairs_upward_when_blocked_from_quick_options() {
     h.press(KeyCode::Esc);
     h.press(KeyCode::Esc);
     reopen_settings(&mut h);
-    assert_eq!(focused_field_of(&mut h, Tab::Popular), Some(Field::Master));
+    assert_eq!(
+        focused_field_of(&mut h, Tab::Popular),
+        Some(Field::Sound(SoundField::MASTER))
+    );
 }

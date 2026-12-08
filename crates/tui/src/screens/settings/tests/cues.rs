@@ -2,17 +2,18 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::{FIELDS, Field};
+use super::super::options::{Field, SoundField, SoundSlider};
+use super::super::tab_fields::canonical_fields;
 use super::dependent_rows::open_with;
 use super::{canonical_tab, focus_in_tab, value};
 use crate::audio::{AudioChannel, SoundCue};
 use crate::i18n::t;
-use crate::settings::Settings;
+use crate::settings::{Aid, Settings};
 
 fn reads_as_switch(field: Field, settings: &Settings) -> bool {
     let text = value(field, settings);
     let on_or_off = text == t("settings.value.on") || text == t("settings.value.off");
-    field == Field::Aura || (on_or_off && field != Field::FullScreen)
+    field == Field::Aid(Aid::Aura) || (on_or_off && field != Field::FullScreen)
 }
 
 fn expected(field: Field, before: &Settings, after: &Settings) -> SoundCue {
@@ -20,7 +21,9 @@ fn expected(field: Field, before: &Settings, after: &Settings) -> SoundCue {
         return SoundCue::MenuUnavailable;
     }
     match field {
-        Field::Channel(channel) => SoundCue::MenuStep(channel),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(channel))) => {
+            SoundCue::MenuStep(channel)
+        }
         _ if reads_as_switch(field, before) => SoundCue::MenuToggle,
         _ => SoundCue::MenuStep(AudioChannel::Menu),
     }
@@ -38,7 +41,7 @@ fn every_row_plays_the_toggle_the_step_or_the_unavailable_cue() {
     ] {
         channel.level = 50;
     }
-    for field in FIELDS.iter().copied().filter(|field| !field.is_action()) {
+    for field in canonical_fields().filter(|field| !field.is_action()) {
         let mut h = open_with(settings.clone());
         focus_in_tab(&mut h, canonical_tab(field), field);
         let before = h.app.settings().clone();

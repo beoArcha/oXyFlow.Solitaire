@@ -1,12 +1,47 @@
 //! Switch dependencies between settings rows: one rule names the switch that blocks a row, and
 //! every check (drawing, focus skipping, clicks, focus repair and quick options) queries it.
 
-use super::options::Field;
+use super::options::{Field, SoundField};
 use super::values::is_unavailable;
 use crate::app::FontFacts;
 use crate::audio::AudioChannel;
 use crate::screens::ViewCtx;
-use crate::settings::{Aid, Aids, AuraStyle, Settings};
+use crate::settings::{Aid, AidBlocker, Aids, AuraStyle, Settings};
+
+const fn dependent_sound_switch(
+    sound: SoundField,
+    sound_enabled: bool,
+    music_enabled: bool,
+) -> Option<Field> {
+    match sound {
+        SoundField::Style => {
+            if sound_enabled {
+                None
+            } else {
+                Some(Field::Sound(SoundField::MASTER))
+            }
+        }
+        SoundField::Slider(super::options::SoundSlider::Master) | SoundField::Celebration => None,
+        SoundField::Slider(super::options::SoundSlider::Channel(
+            AudioChannel::Music | AudioChannel::Game | AudioChannel::Win | AudioChannel::Menu,
+        )) => {
+            if sound_enabled {
+                None
+            } else {
+                Some(Field::Sound(SoundField::MASTER))
+            }
+        }
+        SoundField::MusicPlace | SoundField::Genre(..) | SoundField::FadesOnWin => {
+            if !sound_enabled {
+                Some(Field::Sound(SoundField::MASTER))
+            } else if !music_enabled {
+                Some(Field::Sound(SoundField::MUSIC))
+            } else {
+                None
+            }
+        }
+    }
+}
 
 /// The switch row whose setting blocks `field`, regardless of device availability.
 pub(crate) const fn dependent_switch(
@@ -17,27 +52,40 @@ pub(crate) const fn dependent_switch(
     quick_move: bool,
 ) -> Option<Field> {
     match field {
-        Field::SoundStyle
-        | Field::Channel(
-            AudioChannel::Music | AudioChannel::Game | AudioChannel::Win | AudioChannel::Menu,
-        )
-        | Field::MusicPlace
-        | Field::Genre(_)
-        | Field::FadesOnWin
-            if !sound_enabled =>
-        {
-            Some(Field::Master)
-        }
-        Field::MusicPlace | Field::Genre(_) | Field::FadesOnWin if !music_enabled => {
-            Some(Field::Channel(AudioChannel::Music))
-        }
-        Field::AuraColour | Field::AuraSize | Field::Aura
-            if matches!(aura_style, AuraStyle::MarksOnly) =>
-        {
-            Some(Field::AuraStyle)
-        }
-        Field::WasteKey if !quick_move => Some(Field::QuickMove),
-        _ => None,
+        Field::Sound(sound) => dependent_sound_switch(sound, sound_enabled, music_enabled),
+        Field::AuraColour | Field::AuraSize => match aura_style {
+            AuraStyle::MarksOnly => Some(Field::AuraStyle),
+            AuraStyle::Halo | AuraStyle::Frame => None,
+        },
+        Field::Aid(aid) => match aid.blocker(aura_style, quick_move) {
+            Some(AidBlocker::AuraStyle) => Some(Field::AuraStyle),
+            Some(AidBlocker::Aid(switch)) => Some(Field::Aid(switch)),
+            None => None,
+        },
+        Field::Language
+        | Field::Colors
+        | Field::FullScreen
+        | Field::WindowSize
+        | Field::LowVision
+        | Field::Theme
+        | Field::ColorVision
+        | Field::CardBack
+        | Field::CardFace
+        | Field::FourColorDeck
+        | Field::TableColour
+        | Field::TableFeel
+        | Field::FrontStyle
+        | Field::BackStyle
+        | Field::Glyphs
+        | Field::ConsoleFont
+        | Field::CardSize
+        | Field::InterfaceSize
+        | Field::ReducedMotion
+        | Field::AuraStyle
+        | Field::Priority
+        | Field::GameOption(..)
+        | Field::Font(..)
+        | Field::ClearHistory => None,
     }
 }
 
@@ -55,17 +103,11 @@ pub(crate) fn blocking_switch_parts(
 }
 
 /// The aid switch that blocks `aid`, using the same rule as Settings.
-pub(crate) fn blocking_aid(aid: Aid, aids: &Aids) -> Option<Aid> {
-    let field = match aid {
-        Aid::Aura => Field::Aura,
-        Aid::TargetMarks => Field::TargetMarks,
-        Aid::GuidePanel => Field::GuidePanel,
-        Aid::MovesPanel => Field::MovesPanel,
-        Aid::AutoFinish => Field::AutoFinish,
-        Aid::QuickMove => Field::QuickMove,
-        Aid::WasteKey => Field::WasteKey,
-    };
-    dependent_switch(field, true, true, AuraStyle::Halo, aids.quick_move).and_then(Field::aid)
+pub(crate) const fn blocking_aid(aid: Aid, aids: &Aids) -> Option<Aid> {
+    match aid.blocker(AuraStyle::Halo, aids.quick_move) {
+        Some(AidBlocker::Aid(switch)) => Some(switch),
+        Some(AidBlocker::AuraStyle) | None => None,
+    }
 }
 
 /// The switch row that blocks `field` under these settings and device capabilities. Unavailable

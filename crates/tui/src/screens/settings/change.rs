@@ -1,17 +1,15 @@
 //! Stepping a setting one option forward or back.
 
-use super::game_option_rows;
 use super::options::{
     AURA_COLOURS, AURA_SIZES, AURA_STYLES, CARD_BACKS, COLOR_MODES, FULL_SCREEN_MODES, Field,
     GLYPH_MODES, Step, WINDOW_SIZES, back_styles, front_styles, theme_options,
 };
-use super::sound_rows;
 use crate::app::FontFacts;
 use crate::audio::StyleInfo;
 use crate::i18n::Locale;
 use crate::settings::{
-    CONSOLE_FONT_SIZES, CardFaceTint, CardSizeSetting, ColorVision, ConsoleFace, InterfaceSize,
-    ProcessPriority, Settings, TableColour, TableFeel, TerminalKind,
+    CardFaceTint, CardSizeSetting, ColorVision, InterfaceSize, ProcessPriority, Settings,
+    TableColour, TableFeel, TerminalKind,
 };
 
 pub(super) fn cycle<T: Copy + PartialEq>(options: &[T], current: T, step: Step) -> T {
@@ -28,13 +26,6 @@ pub(super) fn cycle<T: Copy + PartialEq>(options: &[T], current: T, step: Step) 
 
 pub(super) fn cycle_str(options: &[&str], current: &str, step: Step) -> String {
     cycle(options, current, step).to_owned()
-}
-
-fn changed_aid(field: Field, settings: &Settings, step: Step) -> Settings {
-    field.aid().map_or_else(
-        || settings.clone(),
-        |aid| settings.with_aids(aid.stepped(&settings.aids(), step == Step::Next)),
-    )
 }
 
 /// The settings after one step on `field`. Everything else stays as it was.
@@ -83,11 +74,14 @@ pub fn changed_for_facts(
     facts: FontFacts,
     has_custom_theme: bool,
 ) -> Settings {
-    if let Some(next) = sound_rows::changed(field, settings, step, sound_styles) {
-        return next;
-    }
     let mut next = settings.clone();
     match field {
+        Field::Aid(aid) => return settings.with_aids(aid.stepped(&settings.aids(), step == Step::Next)),
+        Field::Sound(sound) => return sound.changed(settings, step, sound_styles),
+        Field::GameOption(option) => {
+            next.game_options = option.changed(settings.game_options, step);
+        }
+        Field::Font(font) => font.changed(&mut next, step),
         Field::Language => next.locale = cycle(&Locale::offered(), settings.locale, step),
         Field::LowVision => {
             let classic = facts.terminal == TerminalKind::ClassicConsole && facts.owns_window;
@@ -101,7 +95,7 @@ pub fn changed_for_facts(
         Field::CardFace => next.card_face = cycle(&CardFaceTint::ALL, settings.card_face, step),
         Field::FourColorDeck => next.four_color_deck = !settings.four_color_deck,
         Field::TableColour => {
-            next.table_colour = cycle(&TableColour::ALL, settings.table_colour, step)
+            next.table_colour = cycle(&TableColour::ALL, settings.table_colour, step);
         }
         Field::TableFeel => next.table_feel = cycle(&TableFeel::ALL, settings.table_feel, step),
         Field::FrontStyle => {
@@ -120,12 +114,6 @@ pub fn changed_for_facts(
             next.interface_size = cycle(&InterfaceSize::ALL, settings.interface_size, step);
         }
         Field::ReducedMotion => next.reduced_motion = !settings.reduced_motion,
-        Field::FontFace => {
-            next.console_face = cycle(&ConsoleFace::ALL, settings.console_face, step)
-        }
-        Field::FontSize => {
-            next.console_font_size = cycle(&CONSOLE_FONT_SIZES, settings.console_font_size, step);
-        }
         Field::AuraColour => {
             next.aura_colour = cycle(&AURA_COLOURS, settings.aura_colour, step);
         }
@@ -140,30 +128,7 @@ pub fn changed_for_facts(
         Field::WindowSize => {
             next.window_size = cycle(&WINDOW_SIZES, settings.window_size, step);
         }
-        Field::Aura
-        | Field::TargetMarks
-        | Field::GuidePanel
-        | Field::MovesPanel
-        | Field::AutoFinish
-        | Field::QuickMove
-        | Field::WasteKey => return changed_aid(field, settings, step),
-        Field::KlondikePasses
-        | Field::KlondikeEmptyColumn
-        | Field::SpiderDeal
-        | Field::FreeCellCells
-        | Field::GolfWrap
-        | Field::GolfKingStops
-        | Field::TriPeaksWrap => {
-            next.game_options = game_option_rows::changed(field, settings.game_options, step);
-        }
-        Field::ClearHistory
-        | Field::SoundStyle
-        | Field::Master
-        | Field::Channel(_)
-        | Field::Genre(_)
-        | Field::MusicPlace
-        | Field::FadesOnWin
-        | Field::Celebration => {}
+        Field::ClearHistory => {}
     }
     next
 }

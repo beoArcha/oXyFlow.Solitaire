@@ -12,13 +12,13 @@ use ratatui::layout::Rect;
 
 use super::super::dependencies::is_blocked;
 use super::super::list::{first_shown, nearest_visible, repair_focus, step_reachable};
-use super::super::options::Field;
+use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::super::view::{ListView, draw_list};
 use super::{is_focused_row, settings_menu_index, switch_to_tab};
 use crate::action::Action;
 use crate::app::FontFacts;
-use crate::audio::{AudioChannel, AudioStatus, MusicGenre, StyleInfo};
+use crate::audio::{AudioStatus, MusicGenre, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
@@ -148,11 +148,11 @@ fn scrollbar_drag_and_last_blocked_rows_keep_reachable_focus_and_show_tail() {
     let mut sound_off = Settings::default();
     sound_off.audio.enabled = false;
     let fields = [
-        Field::Master,
-        Field::SoundStyle,
-        Field::Channel(AudioChannel::Music),
-        Field::MusicPlace,
-        Field::Genre(MusicGenre::Jazz),
+        Field::Sound(SoundField::MASTER),
+        Field::Sound(SoundField::Style),
+        Field::Sound(SoundField::MUSIC),
+        Field::Sound(SoundField::MusicPlace),
+        Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
     ];
     let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
     let glyphs = Glyphs::new(sound_off.glyph_mode);
@@ -178,9 +178,9 @@ fn scrollbar_drag_and_last_blocked_rows_keep_reachable_focus_and_show_tail() {
     })
     .unwrap_or_else(|never| match never {});
     let tail_text = buffer_lines(&term).join("\n");
-    assert!(tail_text.contains(&*t(Field::Master.label_key())));
-    assert!(tail_text.contains(&*t(Field::SoundStyle.label_key())));
-    assert!(tail_text.contains(&*t(Field::Channel(AudioChannel::Music).label_key())));
+    assert!(tail_text.contains(&*t(Field::Sound(SoundField::MASTER).label_key())));
+    assert!(tail_text.contains(&*t(Field::Sound(SoundField::Style).label_key())));
+    assert!(tail_text.contains(&*t(Field::Sound(SoundField::MUSIC).label_key())));
 
     let mut screen = tab_screen(Tab::Sound, &ctx);
     let lines = draw_screen(&mut screen, &ctx, 100, SHORT_HEIGHT);
@@ -249,8 +249,8 @@ fn changed_descriptions_and_settings_fit_80x24_and_100x30_in_every_locale() {
     for locale in Locale::ALL {
         set_locale(locale);
         for (tab, field) in [
-            (Tab::Sound, Field::Master),
-            (Tab::Sound, Field::Channel(AudioChannel::Music)),
+            (Tab::Sound, Field::Sound(SoundField::MASTER)),
+            (Tab::Sound, Field::Sound(SoundField::MUSIC)),
             (Tab::Cards, Field::AuraStyle),
         ] {
             check_description_80x24(locale, tab, field, &styles);

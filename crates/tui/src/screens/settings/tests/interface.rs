@@ -3,7 +3,8 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::{FIELDS, Field, Step};
+use super::super::options::{Field, FontField, SoundField, SoundSlider, Step};
+use super::super::tab_fields::canonical_fields;
 use super::super::tabs::Tab;
 use super::{
     changed, focus_in_tab, is_console_font_row, is_focused_row, open_settings, row, switch_to_tab,
@@ -20,6 +21,7 @@ fn look_fields() -> Vec<Field> {
 }
 use crate::app::{Modal, Screen};
 use crate::i18n::{Locale, set_locale, t};
+use crate::audio::AudioChannel;
 use crate::settings::{AuraColour, AuraSize, AuraStyle, CardBack, Settings};
 use crate::test_support::Harness;
 use crate::theme::ThemeId;
@@ -59,8 +61,8 @@ fn all_interface_rows_live_on_cards_and_screen_and_match_with_interface_of() {
         Field::BackStyle,
         Field::Glyphs,
         Field::ConsoleFont,
-        Field::FontFace,
-        Field::FontSize,
+        Field::Font(FontField::Face),
+        Field::Font(FontField::Size),
         Field::CardSize,
         Field::InterfaceSize,
         Field::AuraColour,
@@ -69,10 +71,13 @@ fn all_interface_rows_live_on_cards_and_screen_and_match_with_interface_of() {
         Field::Priority,
     ] {
         assert!(av.contains(&field), "{field:?}");
-        assert!(field.is_interface(), "{field:?}");
+        if !super::is_console_font_row(field) {
+            let stepped = changed(field, &Settings::default(), Step::Next);
+            assert!(stepped.is_interface_change(&Settings::default()), "{field:?}");
+        }
     }
     let base = Settings::default();
-    for field in FIELDS {
+    for field in canonical_fields() {
         if is_console_font_row(field) {
             continue;
         }
@@ -81,7 +86,7 @@ fn all_interface_rows_live_on_cards_and_screen_and_match_with_interface_of() {
             continue;
         }
         let restored = stepped.with_interface_of(&base);
-        if field.is_interface() {
+        if stepped.is_interface_change(&base) {
             assert_eq!(
                 restored, base,
                 "{field:?} should be restored by with_interface_of"
@@ -173,7 +178,11 @@ fn the_aura_rows_name_their_values_in_english_and_polish() {
 #[test]
 fn every_interface_row_previews_at_once_without_saving() {
     for field in look_fields() {
-        if !field.is_interface() || is_console_font_row(field) || field == Field::Glyphs {
+        if is_console_font_row(field) || field == Field::Glyphs {
+            continue;
+        }
+        let before = Settings::default();
+        if !changed(field, &before, Step::Next).is_interface_change(&before) {
             continue;
         }
         let mut h = open_settings();
@@ -263,7 +272,10 @@ fn a_row_outside_the_section_saves_without_the_preview() {
     focus(&mut h, Field::CardBack);
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().card_back, CardBack::Monokai);
-    focus(&mut h, Field::Channel(crate::audio::AudioChannel::Game));
+    focus(
+        &mut h,
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
+    );
     h.press(KeyCode::Enter);
     let written = saved(&h);
     assert!(written.as_ref().is_some_and(|s| !s.audio.game.enabled));
