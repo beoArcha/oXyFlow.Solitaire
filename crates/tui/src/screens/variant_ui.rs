@@ -156,14 +156,12 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
     use std::fs;
     use std::path::{Path, PathBuf};
 
     use oxysol_core::GameFamily;
 
     use super::*;
-    use crate::i18n::{Locale, set_locale, t};
     use crate::screens::variant_label_key;
     use crate::solver::slow_to_prove;
     use crate::widgets::overlay::Rules;
@@ -190,6 +188,26 @@ mod tests {
                 out.push(path);
             }
         }
+    }
+
+    fn strip_cfg_test_blocks(source: &str) -> String {
+        let mut out = String::with_capacity(source.len());
+        let mut cursor = 0;
+        while let Some(offset) = source[cursor..].find("#[cfg(test)]") {
+            let start = cursor + offset;
+            out.push_str(&source[cursor..start]);
+            let after = start + "#[cfg(test)]".len();
+            let semi = source[after..].find(';').map(|i| after + i + 1);
+            let brace = source[after..].find('{').map(|i| after + i);
+            cursor = match (semi, brace) {
+                (Some(s), Some(b)) if s < b => s,
+                (_, Some(b)) => matching_brace(source, b + 1).map_or(source.len(), |e| e + 1),
+                (Some(s), None) => s,
+                (None, None) => source.len(),
+            };
+        }
+        out.push_str(&source[cursor..]);
+        out
     }
 
     fn find_wildcard_violations(source: &str) -> Vec<String> {
@@ -257,27 +275,6 @@ mod tests {
     }
 
     #[test]
-    fn every_variant_has_valid_localized_presentation_keys() {
-        for locale in Locale::offered() {
-            set_locale(locale);
-            let mut labels = HashSet::new();
-            for variant in Variant::ALL {
-                let ui = variant_ui(variant);
-                for key in [ui.label_key, ui.difficulty_key, ui.hint_key, ui.goal_key] {
-                    let translated = t(key);
-                    assert_ne!(translated.as_ref(), key, "{locale:?} {variant:?} {key}");
-                    assert!(!translated.is_empty(), "{locale:?} {variant:?} {key}");
-                }
-                assert!(
-                    labels.insert(t(ui.label_key).into_owned()),
-                    "{locale:?} duplicate label for {variant:?}"
-                );
-            }
-        }
-        set_locale(Locale::EnUs);
-    }
-
-    #[test]
     fn variant_ui_agrees_with_accessors_and_rules_pages() {
         assert_eq!(GameFamily::ALL.map(Rules::from_family), Rules::ALL);
         for variant in Variant::ALL {
@@ -297,8 +294,7 @@ mod tests {
         assert!(!files.is_empty());
         for file in files {
             let text = fs::read_to_string(&file).unwrap_or_default();
-            let prod = text.split("#[cfg(test)]").next().unwrap_or(&text);
-            let violations = find_wildcard_violations(prod);
+            let violations = find_wildcard_violations(&strip_cfg_test_blocks(&text));
             assert!(violations.is_empty(), "{}: {violations:?}", file.display());
         }
     }

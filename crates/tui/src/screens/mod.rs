@@ -119,21 +119,30 @@ pub const fn variant_label_key(variant: Variant) -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
+
     use super::*;
-    use crate::i18n::t;
+    use crate::i18n::{Locale, set_locale, t};
 
     #[test]
     fn every_variant_has_a_distinct_localized_name() {
-        let names: Vec<String> = Variant::ALL
-            .iter()
-            .map(|variant| t(variant_label_key(*variant)).into_owned())
-            .collect();
-        for (variant, name) in Variant::ALL.iter().zip(&names) {
-            assert_ne!(name, variant_label_key(*variant));
+        for locale in Locale::offered() {
+            set_locale(locale);
+            let mut names = HashSet::new();
+            for variant in Variant::ALL {
+                let ui = variant_ui(variant);
+                assert_eq!(variant_label_key(variant), ui.label_key, "{variant:?}");
+                for key in [ui.label_key, ui.difficulty_key, ui.hint_key, ui.goal_key] {
+                    let text = t(key);
+                    assert_ne!(text.as_ref(), key, "{locale:?} {variant:?} {key}");
+                    assert!(!text.is_empty(), "{locale:?} {variant:?} {key}");
+                }
+                assert!(
+                    names.insert(t(ui.label_key).into_owned()),
+                    "{locale:?} duplicate label for {variant:?}"
+                );
+            }
         }
-        let mut unique = names.clone();
-        unique.sort();
-        unique.dedup();
-        assert_eq!(unique.len(), names.len());
+        set_locale(Locale::EnUs);
     }
 }
