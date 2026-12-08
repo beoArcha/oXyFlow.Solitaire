@@ -126,7 +126,15 @@ impl FrontStyle {
             Rank::Jack => self.ranks.jack.as_deref(),
             Rank::Queen => self.ranks.queen.as_deref(),
             Rank::King => self.ranks.king.as_deref(),
-            _ => None,
+            Rank::Two
+            | Rank::Three
+            | Rank::Four
+            | Rank::Five
+            | Rank::Six
+            | Rank::Seven
+            | Rank::Eight
+            | Rank::Nine
+            | Rank::Ten => None,
         }
     }
 
@@ -137,7 +145,16 @@ impl FrontStyle {
             Rank::Jack => Some(jack),
             Rank::Queen => Some(queen),
             Rank::King => Some(king),
-            _ => None,
+            Rank::Ace
+            | Rank::Two
+            | Rank::Three
+            | Rank::Four
+            | Rank::Five
+            | Rank::Six
+            | Rank::Seven
+            | Rank::Eight
+            | Rank::Nine
+            | Rank::Ten => None,
         }
     }
 
