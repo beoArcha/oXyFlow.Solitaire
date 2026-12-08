@@ -55,9 +55,10 @@ impl Pointer {
 }
 
 fn depth_of(snapshot: &PileSnapshot, index: usize) -> usize {
-    match snapshot.pile {
-        PileRef::Tableau(_) => snapshot.cards.len().saturating_sub(index),
-        _ => 1,
+    if snapshot.pile.has_depth() {
+        snapshot.cards.len().saturating_sub(index)
+    } else {
+        1
     }
 }
 

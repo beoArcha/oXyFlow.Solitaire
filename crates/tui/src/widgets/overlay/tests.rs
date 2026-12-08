@@ -3,10 +3,11 @@ use std::time::Instant;
 use super::help::Row;
 use super::*;
 use crate::action::HelpGroup;
-use crate::app::Screen;
+use crate::app::{Screen, SearchProgress};
 use crate::i18n::t;
 use crate::input::{KEY_TABLE, KeySpec};
-use crate::settings::WasteKey;
+use crate::layout::InterfaceSize;
+use crate::settings::{Settings, WasteKey};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEventKind};
 
 fn key() -> KeyEvent {
@@ -367,4 +368,93 @@ fn every_help_tab_and_rules_row_kind_is_handled_exhaustively() {
         }
     }
     assert_eq!(kinds, [true, true, true]);
+}
+
+fn text_dialogs() -> Vec<TextDialog> {
+    let settings = Settings::default();
+    vec![
+        TextDialog::pause(true),
+        TextDialog::pause(false),
+        TextDialog::confirm("board.confirm.quit", Effect::Quit),
+        TextDialog::confirm_or("board.confirm.restart", Effect::Restart, Effect::None),
+        TextDialog::GraphicsCheck(GraphicsCheck::new(&settings, false, Effect::None)),
+        TextDialog::alert("common.error.storage"),
+        TextDialog::Search(SearchProgress {
+            variant: oxysol_core::Variant::Klondike(oxysol_core::DrawCount::One),
+            tried: 1,
+            cap: 40,
+            capped: true,
+            can_play_unproven: false,
+            focus: 1,
+        }),
+        TextDialog::no_moves(true),
+        TextDialog::no_moves(false),
+    ]
+}
+
+const TEXT_DIALOG_KINDS: usize = 6;
+
+/// The name of a text dialog, one arm per variant: a new kind fails to compile here and in the
+/// product code that sizes, draws, focuses and presses every kind.
+fn kind_of(dialog: &TextDialog) -> &'static str {
+    match dialog {
+        TextDialog::Pause { .. } => "pause",
+        TextDialog::Confirm { .. } => "confirm",
+        TextDialog::GraphicsCheck(_) => "graphics_check",
+        TextDialog::Alert { .. } => "alert",
+        TextDialog::Search(_) => "search",
+        TextDialog::NoMoves { .. } => "no_moves",
+    }
+}
+
+#[test]
+fn every_text_dialog_kind_is_walked() {
+    let kinds: std::collections::HashSet<&str> = text_dialogs().iter().map(kind_of).collect();
+    assert_eq!(kinds.len(), TEXT_DIALOG_KINDS);
+}
+
+#[test]
+fn the_focus_of_a_text_dialog_is_the_button_it_marks() {
+    for dialog in text_dialogs() {
+        let buttons = dialog.text().buttons;
+        let marked = buttons
+            .iter()
+            .position(|button| button.focused)
+            .expect("a text dialog marks one button");
+        assert_eq!(dialog.focus_index(), marked, "{dialog:?}");
+    }
+}
+
+#[test]
+fn every_text_dialog_is_sized_from_its_own_text_and_answers_enter_and_esc() {
+    let area = screen();
+    for mut dialog in text_dialogs() {
+        let geometry = dialog.geometry_for(area, InterfaceSize::default());
+        assert_eq!(
+            geometry,
+            dialog.text().geometry_for(area, InterfaceSize::default()),
+            "{dialog:?}"
+        );
+        assert!(
+            geometry.frame.width > 0 && geometry.frame.height > 0,
+            "{dialog:?}"
+        );
+        assert!(
+            geometry.frame.right() <= area.right() && geometry.frame.bottom() <= area.bottom(),
+            "{dialog:?} does not fit the screen"
+        );
+        assert_eq!(
+            geometry.buttons.len(),
+            dialog.text().buttons.len(),
+            "{dialog:?}"
+        );
+        assert!(
+            dialog.handle(Some(Action::Select)).is_some(),
+            "{dialog:?} does not answer Enter"
+        );
+        assert!(
+            dialog.handle(Some(Action::Back)).is_some(),
+            "{dialog:?} does not close on Esc"
+        );
+    }
 }

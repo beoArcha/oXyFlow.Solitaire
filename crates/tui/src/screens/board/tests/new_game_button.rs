@@ -10,6 +10,7 @@ use crate::action::Action;
 use crate::app::Modal;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
+use crate::widgets::overlay::TextDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const PANEL_SIZES: [(u16, u16); 3] = [(130, 30), (130, 40), (200, 60)];
@@ -27,7 +28,7 @@ fn button_text() -> String {
 fn asks_new_game(modal: Option<&Modal>) -> bool {
     matches!(
         modal,
-        Some(Modal::Confirm { prompt, .. }) if *prompt == "board.confirm.new_game"
+        Some(Modal::Text(TextDialog::Confirm { prompt, .. })) if *prompt == "board.confirm.new_game"
     )
 }
 

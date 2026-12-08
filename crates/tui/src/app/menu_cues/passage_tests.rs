@@ -9,6 +9,7 @@ use crate::audio::{AudioChannel, SoundCue};
 use crate::i18n::{Locale, t};
 use crate::settings::GlyphMode;
 use crate::test_support::Harness;
+use crate::widgets::overlay::TextDialog;
 
 fn graphics_check() -> Harness {
     let mut h = settings_screen();
@@ -51,7 +52,10 @@ fn yes_in_the_graphics_check_is_a_select_by_key_and_by_click() {
 fn no_in_the_graphics_check_opens_the_notice_and_the_notice_closes_with_a_back() {
     let mut h = graphics_check();
     assert_eq!(key(&mut h, KeyCode::Esc), [SoundCue::MenuOpen]);
-    assert!(matches!(h.app.modal(), Some(Modal::Alert { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Alert { .. }))
+    ));
     assert_eq!(key(&mut h, KeyCode::Esc), [SoundCue::MenuBack]);
 }
 

@@ -19,6 +19,7 @@ use crate::test_support::{TEST_VERSION, TRUE_COLOR, sound_styles};
 use crate::theme::{Theme, UserTheme};
 use crate::widgets::overlay::{
     self, GraphicsCheck, GuideWindow, HelpWindow, HowToPlay, MovesWindow, QuickOptions, Rules,
+    TextDialog,
 };
 
 #[test]
@@ -44,16 +45,20 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
         Modal::Quick(QuickOptions::new(&settings, true)),
         Modal::pause(true),
         Modal::confirm("board.confirm.quit", Effect::Quit),
-        Modal::GraphicsCheck(GraphicsCheck::new(&settings, false, Effect::None)),
+        Modal::Text(TextDialog::GraphicsCheck(GraphicsCheck::new(
+            &settings,
+            false,
+            Effect::None,
+        ))),
         Modal::alert("common.error.storage"),
-        Modal::Search(SearchProgress {
+        Modal::Text(TextDialog::Search(SearchProgress {
             variant: Variant::Klondike(DrawCount::One),
             tried: 3,
             cap: 40,
             capped: false,
             can_play_unproven: false,
             focus: 0,
-        }),
+        })),
         Modal::win(),
         Modal::no_moves(true),
         Modal::no_moves(false),

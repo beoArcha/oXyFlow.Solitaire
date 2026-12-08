@@ -24,16 +24,15 @@ const RULE_OFFSET: u16 = 1;
 /// Draws the texture of `feel` on the blank cells of `area`. `Plain` draws nothing; `unicode` picks
 /// the dot and the rule glyphs of the Unicode set, else their ASCII forms.
 pub fn draw(buffer: &mut Buffer, area: Rect, theme: &Theme, feel: TableFeel, unicode: bool) {
-    if feel == TableFeel::Plain {
-        return;
-    }
     let style = texture_style(theme);
     for y in area.top()..area.bottom() {
         for x in area.left()..area.right() {
             let glyph = match feel {
+                TableFeel::Plain => continue,
                 TableFeel::Felt if dot_at(x, y) => dot(unicode),
+                TableFeel::Felt => continue,
                 TableFeel::Lined if rule_at(area, y) => rule(unicode),
-                _ => continue,
+                TableFeel::Lined => continue,
             };
             let Some(cell) = buffer.cell_mut((x, y)) else {
                 continue;

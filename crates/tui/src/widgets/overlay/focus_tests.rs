@@ -3,12 +3,13 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use super::{HelpTab, handle, help};
+use super::{HelpTab, WinDialog, handle, help};
 use crate::action::Action;
 use crate::app::{Modal, Screen};
 use crate::i18n::t;
 use crate::input::action_for_key;
 use crate::screens::Effect;
+use crate::widgets::overlay::TextDialog;
 
 fn send(modal: &mut Modal, code: KeyCode, modifiers: KeyModifiers) -> Option<Effect> {
     let key = KeyEvent::new(code, modifiers);
@@ -38,10 +39,10 @@ fn confirm() -> Modal {
 fn yes_focused(modal: &Modal) -> bool {
     matches!(
         modal,
-        Modal::Confirm {
+        Modal::Text(TextDialog::Confirm {
             yes_focused: true,
             ..
-        }
+        })
     )
 }
 
@@ -88,11 +89,11 @@ fn space_presses_the_focused_button_like_enter() {
 fn tab_moves_the_win_focus_through_three_buttons_and_wraps() {
     let mut modal = Modal::win();
     assert_eq!(tab(&mut modal), None);
-    assert!(matches!(modal, Modal::Win { focus: 1, .. }));
+    assert!(matches!(modal, Modal::Win(WinDialog { focus: 1, .. })));
     assert_eq!(tab(&mut modal), None);
-    assert!(matches!(modal, Modal::Win { focus: 2, .. }));
+    assert!(matches!(modal, Modal::Win(WinDialog { focus: 2, .. })));
     assert_eq!(tab(&mut modal), None);
-    assert!(matches!(modal, Modal::Win { focus: 0, .. }));
+    assert!(matches!(modal, Modal::Win(WinDialog { focus: 0, .. })));
 }
 
 #[test]
@@ -108,7 +109,7 @@ fn enter_on_the_win_buttons_goes_to_their_screens() {
 fn tab_keeps_the_only_button_of_an_alert_and_enter_closes_it() {
     let mut modal = Modal::alert("common.error.storage");
     assert_eq!(tab(&mut modal), None);
-    assert!(matches!(modal, Modal::Alert { .. }));
+    assert!(matches!(modal, Modal::Text(TextDialog::Alert { .. })));
     assert_eq!(enter(&mut modal), Some(Effect::None));
 }
 
@@ -118,18 +119,18 @@ fn tab_moves_between_continue_and_restart_in_pause() {
     assert_eq!(tab(&mut modal), None);
     assert_eq!(
         modal,
-        Modal::Pause {
+        Modal::Text(TextDialog::Pause {
             undo_allowed: true,
             restart_focused: true,
-        }
+        })
     );
     assert_eq!(back_tab(&mut modal), None);
     assert_eq!(
         modal,
-        Modal::Pause {
+        Modal::Text(TextDialog::Pause {
             undo_allowed: true,
             restart_focused: false,
-        }
+        })
     );
     assert_eq!(space(&mut modal), Some(Effect::None));
 }
@@ -190,19 +191,19 @@ fn tab_moves_no_moves_focus_with_and_without_undo_and_wraps() {
         assert_eq!(tab(&mut with_undo), None);
         assert_eq!(
             with_undo,
-            Modal::NoMoves {
+            Modal::Text(TextDialog::NoMoves {
                 can_undo: true,
                 focus: expected
-            }
+            })
         );
     }
     assert_eq!(back_tab(&mut with_undo), None);
     assert_eq!(
         with_undo,
-        Modal::NoMoves {
+        Modal::Text(TextDialog::NoMoves {
             can_undo: true,
             focus: 3
-        }
+        })
     );
 
     let mut without_undo = Modal::no_moves(false);
@@ -210,10 +211,10 @@ fn tab_moves_no_moves_focus_with_and_without_undo_and_wraps() {
         assert_eq!(tab(&mut without_undo), None);
         assert_eq!(
             without_undo,
-            Modal::NoMoves {
+            Modal::Text(TextDialog::NoMoves {
                 can_undo: false,
                 focus: expected
-            }
+            })
         );
     }
 }

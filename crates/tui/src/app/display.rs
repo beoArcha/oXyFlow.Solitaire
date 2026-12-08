@@ -6,7 +6,7 @@ use super::font::{CardFontState, ConsoleFont, FontFacts, NullConsoleFont};
 use super::priority::PriorityDeps;
 use crate::screens::Effect;
 use crate::settings::{Decision, GlyphMode, Settings, TerminalKind, decide};
-use crate::widgets::overlay::GraphicsCheck;
+use crate::widgets::overlay::{GraphicsCheck, TextDialog};
 
 /// Switches the console window between full screen and its window, and resizes an owned window.
 /// The application (`oxysol`) implements it with the console API; the TUI never touches the
@@ -280,7 +280,7 @@ impl App {
         };
         let windows_terminal = self.full_screen.facts.kind == TerminalKind::WindowsTerminal;
         let check = GraphicsCheck::new(&self.settings, windows_terminal, Effect::Apply(confirmed));
-        self.open_modal(super::Modal::GraphicsCheck(check));
+        self.open_modal(super::Modal::Text(TextDialog::GraphicsCheck(check)));
     }
 
     /// Puts the waiting hint, if any, into the `Now:` event slot of the board.

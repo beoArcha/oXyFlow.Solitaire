@@ -17,6 +17,7 @@ use crate::solver::Proof;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, Outcome, SavedGame, Storage};
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::widgets::overlay::TextDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 
@@ -88,7 +89,10 @@ fn clear_history_row_opens_confirm_modal_by_keyboard_and_can_be_cancelled() {
     assert!(h.storage.borrow().history().is_ok_and(|r| r.len() == 2));
 
     h.press(KeyCode::Char(' '));
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
     assert!(h.storage.borrow().history().is_ok_and(|r| r.len() == 2));
@@ -164,7 +168,10 @@ fn clear_history_row_and_confirmation_work_by_mouse() {
 
     let (col, row) = h.find(&t("settings.row.clear_history")).unwrap_or_default();
     h.click(col, row);
-    assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
 
     let (no_col, no_row) = h.find(&t("common.dialog.no")).unwrap_or_default();
     h.click(no_col, no_row);
@@ -219,7 +226,10 @@ fn clear_history_row_and_confirm_modal_fit_100_by_30_in_every_offered_locale() {
             }));
             focus_in_tab(&mut h, Tab::Gameplay, Field::ClearHistory);
             h.press(KeyCode::Enter);
-            assert!(matches!(h.app.modal(), Some(Modal::Confirm { .. })));
+            assert!(matches!(
+                h.app.modal(),
+                Some(Modal::Text(TextDialog::Confirm { .. }))
+            ));
 
             let lines = h.lines();
             assert!(lines.len() <= 30, "{locale:?}");

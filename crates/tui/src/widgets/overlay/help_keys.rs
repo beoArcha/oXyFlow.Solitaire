@@ -7,6 +7,7 @@ use ratatui::layout::Rect;
 use super::dialog;
 use super::help::{Columns, Section, VIEW_ROWS, geometry_for, parts, view_rows_for};
 use super::nav;
+use super::scroll;
 use crate::action::Action;
 use crate::app::Screen;
 use crate::layout::InterfaceSize;
@@ -85,16 +86,6 @@ impl HelpKeys {
         self.view = rows;
     }
 
-    fn scroll_by(&mut self, lines: i32) {
-        let target = i32::from(self.scroll).saturating_add(lines);
-        let clamped = target.clamp(0, i32::from(self.max_scroll()));
-        self.scroll = u16::try_from(clamped).unwrap_or(0);
-    }
-
-    fn scroll_to(&mut self, end: bool) {
-        self.scroll = if end { self.max_scroll() } else { 0 };
-    }
-
     fn scroll_to_line(&mut self, line: usize) {
         let clamped = line.min(usize::from(self.max_scroll()));
         self.scroll = u16::try_from(clamped).unwrap_or(0);
@@ -119,60 +110,11 @@ pub fn handle_key_for(
     size: InterfaceSize,
 ) -> Option<Effect> {
     state.set_view(view_rows_for(area, size));
-    match action {
-        Some(Action::PageUp) => state.scroll_by(-PAGE_LINES),
-        Some(Action::PageDown) => state.scroll_by(PAGE_LINES),
-        Some(Action::Home) => state.scroll_to(false),
-        Some(Action::End) => state.scroll_to(true),
-        Some(Action::Up) => state.scroll_by(-1),
-        Some(Action::Down) => state.scroll_by(1),
-        None
-        | Some(
-            Action::Left
-            | Action::Right
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Select
-            | Action::Back
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable,
-        ) => return nav::close_help(key, action),
+    if let Some(scrolling) = scroll::key(action, PAGE_LINES) {
+        state.scroll = scroll::target(state.scroll, state.max_scroll(), scrolling);
+        return None;
     }
-    None
+    nav::close_help(key, action)
 }
 
 /// Handles a mouse event: the wheel and the scroll bar scroll, a click on Close closes the window.
@@ -185,9 +127,8 @@ pub fn handle_mouse_for(
     let geometry = geometry_for(area, size);
     let (_, text, _, _) = parts(geometry.body);
     state.set_view(text.height);
-    let delta = nav::wheel_delta(event, WHEEL_LINES);
-    if delta != 0 {
-        state.scroll_by(delta);
+    if let Some(scrolling) = scroll::wheel(event, WHEEL_LINES) {
+        state.scroll = scroll::target(state.scroll, state.max_scroll(), scrolling);
     }
     let track = scrollbar::track_of(text);
     let metrics = state.metrics();

@@ -18,7 +18,7 @@ use crate::screens::board::{BoardScreen, Start};
 use crate::settings::{GlyphMode, Settings};
 use crate::test_support::TRUE_COLOR;
 use crate::theme::{Theme, Token};
-use crate::widgets::overlay::{self, PersonalBest, WinState};
+use crate::widgets::overlay::{self, PersonalBest, WinDialog, WinState};
 
 const AREA: Rect = Rect::new(0, 0, 100, 30);
 pub(super) const LAST: usize = FIREWORKS.len() - 1;
@@ -89,7 +89,7 @@ pub(super) fn show(
     let mut win = WinState::open(frames, now, settings, status);
     let steps = u32::try_from(index).expect("small index");
     win.tick(now + FRAME_STEP * steps, &mut focus);
-    let modal = Modal::Win {
+    let modal = Modal::Win(WinDialog {
         focus,
         best: PersonalBest {
             time: true,
@@ -97,7 +97,7 @@ pub(super) fn show(
         },
         celebration,
         win,
-    };
+    });
     let theme = Theme::for_settings(settings.theme, None, settings.color_depth(&TRUE_COLOR))
         .with_low_vision(settings.low_vision);
     let glyphs = Glyphs::new(if unicode {

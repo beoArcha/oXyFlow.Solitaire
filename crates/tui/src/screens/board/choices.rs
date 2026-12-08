@@ -48,8 +48,8 @@ const fn quick_rank(target: Option<PileRef>) -> u8 {
         None => 0,
         Some(PileRef::Foundation(_)) => 1,
         Some(PileRef::Tableau(_)) => 2,
+        Some(PileRef::Stock) | Some(PileRef::Waste) | Some(PileRef::Pyramid { .. }) => 3,
         Some(PileRef::Cell(_)) => 4,
-        Some(_) => 3,
     }
 }
 

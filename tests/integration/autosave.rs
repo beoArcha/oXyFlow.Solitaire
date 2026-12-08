@@ -113,7 +113,12 @@ impl Player {
     }
 
     fn has_alert(&self) -> bool {
-        matches!(self.app.modal(), Some(Modal::Alert { .. }))
+        matches!(
+            self.app.modal(),
+            Some(Modal::Text(
+                oxysol_tui::widgets::overlay::TextDialog::Alert { .. }
+            ))
+        )
     }
 }
 

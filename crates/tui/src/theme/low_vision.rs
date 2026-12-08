@@ -1,12 +1,15 @@
 //! Low-vision palette adjustment: enforces at least 7:1 contrast for every text pair in
-//! [`TEXT_PAIRS`], maps [`Token::TextMuted`] to [`Token::Text`] (no dim text), and keeps all
-//! graphics and field edges at least 3:1 across every theme and color vision mode.
+//! [`TEXT_PAIRS`](super::palette::TEXT_PAIRS), maps [`Token::TextMuted`] to [`Token::Text`] (no dim
+//! text), and keeps all graphics and field edges at least 3:1 across every theme and color vision
+//! mode. Which tokens are fitted and to which grounds comes from
+//! [`TOKEN_DATA`](super::token_data::TOKEN_DATA).
 
 use ratatui::style::Color;
 
 use super::contrast::contrast_ratio;
-use super::palette::{GRAPHIC_PAIRS, MARK_PAIRS, Palette, Swatch, TEXT_PAIRS, Token};
+use super::palette::{Palette, Swatch, Token};
 use super::table::mix;
+use super::token_data::{LowVision, TOKEN_DATA, TokenData, TokenKind};
 use super::vision::srgb_to_linear;
 
 const TEXT_TARGET: f32 = 7.0;
@@ -120,6 +123,44 @@ fn adjust_card_back(card_back: Swatch, table: [u8; 3]) -> Swatch {
     Swatch { rgb, ansi16 }
 }
 
+/// The distinct grounds a token is drawn on, in the order of the three pair lists.
+fn grounds(row: &TokenData) -> Vec<Token> {
+    let mut grounds = Vec::new();
+    for &ground in row.text.iter().chain(row.graphic).chain(row.mark) {
+        if !grounds.contains(&ground) {
+            grounds.push(ground);
+        }
+    }
+    grounds
+}
+
+fn fit_against(fg: Swatch, grounds: &[Token], palette: &Palette, target: f32) -> Swatch {
+    match grounds {
+        [] => fg,
+        [ground] => ensure_contrast(fg, palette.swatch(*ground).rgb, target),
+        [first, second] => ensure_against_both(
+            fg,
+            palette.swatch(*first).rgb,
+            palette.swatch(*second).rgb,
+            target,
+        ),
+        more => more.iter().fold(fg, |fg, ground| {
+            ensure_contrast(fg, palette.swatch(*ground).rgb, target)
+        }),
+    }
+}
+
+/// Fits one row of the token table to its pairs: text at 7:1, graphics and marks at 3:1.
+fn fit_row(row: &TokenData, palette: &mut Palette) {
+    let target = match row.kind {
+        TokenKind::Ground => return,
+        TokenKind::Text => TEXT_TARGET,
+        TokenKind::Graphic | TokenKind::Mark => GRAPHIC_TARGET,
+    };
+    let fitted = fit_against(palette.swatch(row.token), &grounds(row), palette, target);
+    palette.set(row.token, fitted);
+}
+
 /// Adapts `palette` so every text pair reaches 7:1, `text_muted` equals `text` (no dim text),
 /// and every graphic/mark/edge pair reaches at least 3:1.
 #[must_use]
@@ -128,32 +169,20 @@ pub fn remap(mut palette: Palette) -> Palette {
     palette.focus_bg = adjust_bg_for_pair(palette.focus_bg, TEXT_TARGET + 0.5);
     palette.card_back = adjust_card_back(palette.card_back, palette.table.rgb);
 
-    let bg = palette.background.rgb;
-    let surface = palette.surface.rgb;
-    let table = palette.table.rgb;
+    for row in &TOKEN_DATA {
+        match row.low_vision {
+            LowVision::Pairs => fit_row(row, &mut palette),
+            LowVision::FieldFrame | LowVision::CopiedText | LowVision::Kept => {}
+        }
+    }
 
-    palette.text = ensure_against_both(palette.text, bg, surface, TEXT_TARGET);
     palette.text_muted = palette.text;
-    palette.accent = ensure_against_both(palette.accent, bg, surface, TEXT_TARGET);
-    palette.error = ensure_against_both(palette.error, bg, surface, TEXT_TARGET);
-    palette.success = ensure_against_both(palette.success, bg, surface, TEXT_TARGET);
-    palette.focus_fg = ensure_contrast(palette.focus_fg, palette.focus_bg.rgb, TEXT_TARGET);
-    palette.table_text = ensure_contrast(palette.table_text, table, TEXT_TARGET);
-    palette.card_red = ensure_contrast(palette.card_red, palette.card_face.rgb, TEXT_TARGET);
-    palette.card_black = ensure_contrast(palette.card_black, palette.card_face.rgb, TEXT_TARGET);
-    palette.card_back_mark =
-        ensure_contrast(palette.card_back_mark, palette.card_back.rgb, TEXT_TARGET);
-    palette.aura_focus = ensure_contrast(palette.aura_focus, table, TEXT_TARGET);
-    palette.aura_carry = ensure_contrast(palette.aura_carry, table, TEXT_TARGET);
-
-    palette.border_focus = ensure_contrast(palette.border_focus, surface, GRAPHIC_TARGET);
-    palette.slot = ensure_contrast(palette.slot, table, GRAPHIC_TARGET);
-    palette.target = ensure_contrast(palette.target, table, GRAPHIC_TARGET);
-    palette.selection = ensure_contrast(palette.selection, table, GRAPHIC_TARGET);
-    palette.hint = ensure_contrast(palette.hint, table, GRAPHIC_TARGET);
-
-    palette.field_edge = contrast_ratio(table, bg) < GRAPHIC_TARGET;
-    palette.border = ensure_against_both(palette.border, bg, surface, GRAPHIC_TARGET);
-    let _ = (TEXT_PAIRS, GRAPHIC_PAIRS, MARK_PAIRS, Token::Text);
+    palette.field_edge = contrast_ratio(palette.table.rgb, palette.background.rgb) < GRAPHIC_TARGET;
+    palette.border = ensure_against_both(
+        palette.border,
+        palette.background.rgb,
+        palette.surface.rgb,
+        GRAPHIC_TARGET,
+    );
     palette
 }
