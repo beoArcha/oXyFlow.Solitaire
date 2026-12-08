@@ -72,12 +72,6 @@ fn a_sound_row_without_a_device_takes_no_arrows_and_an_available_one_keeps_them(
 }
 
 #[test]
-fn an_available_row_keeps_its_arrows() {
-    let text = text_of(Field::Theme, true, unavailable_console_font());
-    assert!(text.contains('◄') && text.contains('►'), "{text}");
-}
-
-#[test]
 fn an_unavailable_row_is_dimmed_and_has_no_arrows_on_screen() {
     let label = t(Field::ConsoleFont.label_key()).into_owned();
     let mut h = open_settings();

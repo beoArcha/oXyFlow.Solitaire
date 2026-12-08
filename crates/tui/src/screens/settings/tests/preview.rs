@@ -7,7 +7,8 @@ use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::{canonical_tab, focus_in_tab, is_focused_row, open_settings, switch_to_tab};
 use crate::i18n::{Locale, set_locale, t};
-use crate::settings::Aid;
+use crate::screens::Effect;
+use crate::settings::{Aid, Settings};
 use crate::test_support::Harness;
 
 const LABELS: [&str; 4] = [
@@ -104,10 +105,16 @@ fn the_preview_shows_the_cards_in_the_chosen_glyphs() {
 
 #[test]
 fn the_preview_stands_beside_the_list_in_a_wide_window_in_every_language() {
+    let mut h = side_by_side();
     for locale in Locale::offered() {
         set_locale(locale);
+        let mut settings = Settings {
+            locale,
+            ..Settings::default()
+        };
+        settings.audio.music.enabled = true;
+        h.app.apply(Effect::Apply(settings));
         for tab in Tab::ALL {
-            let mut h = side_by_side();
             switch_to_tab(&mut h, tab);
             for (index, field) in tab.fields().iter().enumerate() {
                 let list = h.lines_without_pane();
@@ -115,10 +122,6 @@ fn the_preview_stands_beside_the_list_in_a_wide_window_in_every_language() {
                     list.iter().any(|line| is_focused_row(line, *field)),
                     "{locale:?} {tab:?} row {index}"
                 );
-                if tab == Tab::Sound && *field == Field::Sound(SoundField::MUSIC)
-                {
-                    h.press(KeyCode::Enter);
-                }
                 h.press(KeyCode::Down);
             }
             let text = h.text();
@@ -242,11 +245,15 @@ fn a_narrow_low_window_keeps_the_long_list_and_says_the_preview_is_hidden() {
 
 #[test]
 fn a_narrow_high_window_from_100_by_52_shows_the_preview_on_the_look_tabs_only() {
+    let mut h = open_settings();
+    h.resize(100, 52);
     for locale in Locale::offered() {
         set_locale(locale);
+        h.app.apply(Effect::Apply(Settings {
+            locale,
+            ..Settings::default()
+        }));
         for tab in Tab::ALL {
-            let mut h = open_settings();
-            h.resize(100, 52);
             switch_to_tab(&mut h, tab);
             let last_field = *tab.fields().last().expect("non-empty tab");
             focus_in_tab(&mut h, tab, last_field);

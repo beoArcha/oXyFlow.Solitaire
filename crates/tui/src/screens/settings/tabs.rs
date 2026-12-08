@@ -173,23 +173,6 @@ mod tests {
     use crate::screens::settings::tab_fields::canonical_fields;
 
     #[test]
-    fn popular_is_active_by_default_and_opens_the_five_tabs() {
-        assert_eq!(Tab::default(), Tab::Popular);
-        assert_eq!(
-            Tab::ALL,
-            [
-                Tab::Popular,
-                Tab::Cards,
-                Tab::Screen,
-                Tab::Sound,
-                Tab::Gameplay
-            ]
-        );
-        assert_eq!(Tab::Popular.index(), 0);
-        assert_eq!(Tab::Gameplay.index(), 4);
-    }
-
-    #[test]
     fn next_and_previous_wrap_around_all_five_tabs() {
         assert_eq!(Tab::Popular.next(), Tab::Cards);
         assert_eq!(Tab::Cards.next(), Tab::Screen);

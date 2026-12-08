@@ -14,15 +14,15 @@ const ROWS: [GameOptionField; 7] = GameOptionField::ALL;
 
 #[test]
 fn every_game_option_row_shows_its_label_and_value_at_100_by_30_in_every_locale() {
+    let mut h = open_settings();
+    h.resize(100, 30);
     for locale in Locale::offered() {
+        h.app.apply(Effect::Apply(Settings {
+            locale,
+            ..Settings::default()
+        }));
         for option in ROWS {
             let field = Field::GameOption(option);
-            let mut h = open_settings();
-            h.resize(100, 30);
-            h.app.apply(Effect::Apply(Settings {
-                locale,
-                ..Settings::default()
-            }));
             focus_in_tab(&mut h, Tab::Gameplay, field);
             let label = t(field.label_key()).into_owned();
             let line = line_of(&mut h, &label);

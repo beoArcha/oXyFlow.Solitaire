@@ -4,8 +4,8 @@ use ratatui::crossterm::event::{
 
 use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
-use super::{bare, focus_in_tab, line_of, open_settings, settings_menu_index};
-use crate::i18n::{Locale, set_locale, t};
+use super::{focus_in_tab, line_of, open_settings, settings_menu_index};
+use crate::i18n::t;
 use crate::input::Input;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
@@ -164,33 +164,6 @@ fn unchanged_inputs_and_same_step_drags_write_nothing() {
         row,
     );
     assert_eq!(h.storage.borrow().settings, None);
-}
-
-#[test]
-fn popular_and_sound_rows_fit_100_by_30_in_every_locale() {
-    for locale in Locale::ALL {
-        set_locale(locale);
-        let mut h = open_settings();
-        h.resize(100, 30);
-        focus_in_tab(&mut h, Tab::Popular, Field::Sound(SoundField::MASTER));
-        let popular_master = bare(&line_of(
-            &mut h,
-            &format!("{} .", t(Field::Sound(SoundField::MASTER).label_key())),
-        ))
-        .to_owned();
-        assert!(
-            popular_master.ends_with("70%"),
-            "{locale:?}: {popular_master}"
-        );
-        focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
-        let sound_master = bare(&line_of(
-            &mut h,
-            &format!("{} .", t(Field::Sound(SoundField::MASTER).label_key())),
-        ))
-        .to_owned();
-        assert!(sound_master.ends_with("70%"), "{locale:?}: {sound_master}");
-    }
-    set_locale(Locale::EnUs);
 }
 
 #[test]

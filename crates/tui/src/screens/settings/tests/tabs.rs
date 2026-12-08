@@ -13,12 +13,16 @@ use super::super::tabs::Tab;
 use super::{
     bare, canonical_tab, focus_in_tab, is_focused_row, line_of, open_settings, switch_to_tab,
 };
-use crate::caps::ColorDepth;
-use crate::glyphs::is_wgl4;
+use crate::action::Action;
+use crate::audio::AudioStatus;
+use crate::caps::{ColorDepth, TerminalCaps};
+use crate::glyphs::{Glyphs, is_wgl4};
 use crate::i18n::{Locale, set_locale, t};
+use crate::screens::ViewCtx;
+use crate::screens::settings::SettingsScreen;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, sound_styles};
 use crate::theme::{Theme, ThemeId};
 
 fn active_tab_label(tab: Tab) -> String {
@@ -199,41 +203,47 @@ fn popular_aliases_and_canonical_rows_sync_both_ways() {
     }
 }
 
-#[test]
-fn no_tab_scrolls_at_100_by_30_in_any_locale() {
-    for locale in Locale::ALL {
-        set_locale(locale);
-        let mut h = open_settings();
-        h.resize(100, 30);
-        for tab in Tab::ALL {
-            switch_to_tab(&mut h, tab);
-            let text = h.text();
-            assert!(!text.contains("(row "), "{locale:?} {tab:?} scrolls");
-            let last = tab.fields().last().expect("non-empty tab");
-            assert!(
-                text.contains(&*t(last.label_key())),
-                "{locale:?} {tab:?} last row hidden"
-            );
-        }
-    }
-    set_locale(Locale::EnUs);
-}
+fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps) {
+    use std::time::Instant;
 
-fn check_locale_fit_at_100_by_30(locale: Locale, caps: crate::caps::TerminalCaps) {
-    let mut storage = MemoryStorage::new();
-    storage.settings = Some(Settings {
+    use ratatui::Terminal;
+    use ratatui::backend::TestBackend;
+    use ratatui::crossterm::event::{KeyEvent, KeyModifiers};
+
+    let mut settings = Settings {
         locale,
         ..Settings::for_caps(&caps)
-    });
-    let mut h = Harness::with(storage, caps, 100, 30);
-    for _ in 0..super::settings_menu_index() {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
+    };
+    settings.audio.music.enabled = true;
+    let theme = Theme::new(settings.theme, caps.color);
+    let glyphs = Glyphs::new(settings.glyph_mode);
+    let styles = sound_styles();
+    let ctx = ViewCtx {
+        theme: &theme,
+        glyphs: &glyphs,
+        settings: &settings,
+        caps: &caps,
+        audio_status: AudioStatus::Ready,
+        sound_styles: &styles,
+        saved: None,
+        pointer: None,
+        now: Instant::now(),
+        font: crate::app::FontFacts::default(),
+        notice: None,
+    };
+    let mut screen = SettingsScreen::new();
+    let mut terminal =
+        Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
+    let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
     for tab in Tab::ALL {
-        switch_to_tab(&mut h, tab);
         for field in tab.fields() {
-            let lines = h.lines();
+            terminal
+                .draw(|frame| screen.draw(frame, frame.area(), &ctx))
+                .unwrap_or_else(|never| match never {});
+            let buf = terminal.backend().buffer();
+            let lines: Vec<String> = (0..buf.area.height)
+                .map(|y| (0..buf.area.width).map(|x| buf[(x, y)].symbol()).collect())
+                .collect();
             assert!(lines.len() <= 30, "{locale:?} {tab:?}");
             assert!(
                 lines.iter().all(|line| line.chars().count() <= 100),
@@ -244,12 +254,14 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: crate::caps::TerminalCaps
                 text.contains(&active_tab_label(tab)),
                 "{locale:?} {tab:?} missing active tab"
             );
+            assert!(!text.contains("(row "), "{locale:?} {tab:?} scrolls");
             assert!(
-                text.contains(&*t(field.label_key())),
-                "{locale:?} {tab:?} missing {field:?}"
+                lines.iter().any(|line| is_focused_row(line, *field)),
+                "{locale:?} {tab:?} missing focus on {field:?}"
             );
-            h.press(KeyCode::Down);
+            screen.handle(&null, Some(Action::Down), &ctx);
         }
+        screen.handle(&null, Some(Action::FocusNext), &ctx);
     }
 }
 

@@ -8,6 +8,7 @@ use super::dependent_rows::open_with;
 use super::{canonical_tab, focus_in_tab, value};
 use crate::audio::{AudioChannel, SoundCue};
 use crate::i18n::t;
+use crate::screens::Effect;
 use crate::settings::{Aid, Settings};
 
 fn reads_as_switch(field: Field, settings: &Settings) -> bool {
@@ -41,8 +42,9 @@ fn every_row_plays_the_toggle_the_step_or_the_unavailable_cue() {
     ] {
         channel.level = 50;
     }
+    let mut h = open_with(settings.clone());
     for field in canonical_fields().filter(|field| !field.is_action()) {
-        let mut h = open_with(settings.clone());
+        h.app.apply(Effect::Apply(settings.clone()));
         focus_in_tab(&mut h, canonical_tab(field), field);
         let before = h.app.settings().clone();
         h.audio.borrow_mut().cues.clear();

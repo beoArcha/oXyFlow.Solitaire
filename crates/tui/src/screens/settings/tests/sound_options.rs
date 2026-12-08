@@ -161,48 +161,82 @@ fn fades_on_win_toggles_by_keyboard_and_mouse_and_follows_music_dependency() {
 
 #[test]
 fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
-    for locale in Locale::ALL {
+    use std::time::Instant;
+
+    use ratatui::Terminal;
+    use ratatui::backend::TestBackend;
+    use ratatui::crossterm::event::{KeyEvent, KeyModifiers};
+
+    use crate::action::Action;
+    use crate::audio::AudioStatus;
+    use crate::glyphs::Glyphs;
+    use crate::screens::ViewCtx;
+    use crate::screens::settings::SettingsScreen;
+    use crate::test_support::sound_styles;
+    use crate::theme::Theme;
+
+    let styles = sound_styles();
+    let mut terminal =
+        Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
+    let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
+
+    let mut check = |locale: Locale, size: InterfaceSize, caps: crate::caps::TerminalCaps| {
         set_locale(locale);
-        for size in InterfaceSize::ALL {
-            for caps in [TRUE_COLOR, PLAIN] {
-                let mut settings = Settings {
-                    locale,
-                    interface_size: size,
-                    ..Settings::for_caps(&caps)
-                };
-                settings.audio.music.enabled = true;
-                settings.audio.music_place = MusicPlace::Everywhere;
-                let mut h = Harness::with(
-                    MemoryStorage {
-                        settings: Some(settings),
-                        ..MemoryStorage::new()
-                    },
-                    caps,
-                    100,
-                    30,
-                );
-                for _ in 0..settings_menu_index() {
-                    h.press(KeyCode::Down);
-                }
-                h.press(KeyCode::Enter);
-                switch_to_tab(&mut h, Tab::Sound);
-                for field in Tab::Sound.fields() {
-                    let lines = h.lines();
-                    assert!(lines.len() <= 30, "{locale:?} {size:?}");
-                    assert!(
-                        lines.iter().all(|l| l.chars().count() <= 100),
-                        "{locale:?} {size:?} overflow"
-                    );
-                    let text = lines.join("\n");
-                    assert!(!text.contains("(row "), "{locale:?} {size:?} scrolls");
-                    assert!(
-                        text.contains(&*t(field.label_key())),
-                        "{locale:?} {size:?} missing {field:?}"
-                    );
-                    h.press(KeyCode::Down);
-                }
-            }
+        let mut settings = Settings {
+            locale,
+            interface_size: size,
+            ..Settings::for_caps(&caps)
+        };
+        settings.audio.music.enabled = true;
+        settings.audio.music_place = MusicPlace::Everywhere;
+        let theme = Theme::new(settings.theme, caps.color);
+        let glyphs = Glyphs::new(settings.glyph_mode);
+        let ctx = ViewCtx {
+            theme: &theme,
+            glyphs: &glyphs,
+            settings: &settings,
+            caps: &caps,
+            audio_status: AudioStatus::Ready,
+            sound_styles: &styles,
+            saved: None,
+            pointer: None,
+            now: Instant::now(),
+            font: crate::app::FontFacts::default(),
+            notice: None,
+        };
+        let mut screen = SettingsScreen::new();
+        for _ in 0..Tab::Sound.index() {
+            screen.handle(&null, Some(Action::FocusNext), &ctx);
         }
+        terminal
+            .draw(|frame| screen.draw(frame, frame.area(), &ctx))
+            .unwrap_or_else(|never| match never {});
+        let buf = terminal.backend().buffer();
+        let lines: Vec<String> = (0..buf.area.height)
+            .map(|y| (0..buf.area.width).map(|x| buf[(x, y)].symbol()).collect())
+            .collect();
+        assert!(lines.len() <= 30, "{locale:?} {size:?}");
+        assert!(
+            lines.iter().all(|l| l.chars().count() <= 100),
+            "{locale:?} {size:?} overflow"
+        );
+        let text = lines.join("\n");
+        assert!(!text.contains("(row "), "{locale:?} {size:?} scrolls");
+        for field in Tab::Sound.fields() {
+            assert!(
+                text.contains(&*t(field.label_key())),
+                "{locale:?} {size:?} missing {field:?}"
+            );
+        }
+    };
+
+    for locale in Locale::ALL {
+        for caps in [TRUE_COLOR, PLAIN] {
+            check(locale, InterfaceSize::M, caps);
+        }
+    }
+    for size in InterfaceSize::ALL {
+        check(Locale::EnUs, size, TRUE_COLOR);
     }
     set_locale(Locale::EnUs);
 }

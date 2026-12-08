@@ -102,13 +102,13 @@ fn every_aid_row_switches_by_key_and_by_click_and_is_saved() {
 
 #[test]
 fn the_focused_aid_row_is_explained_in_every_locale() {
+    let mut h = open_settings();
     for locale in Locale::offered() {
+        h.app.apply(Effect::Apply(Settings {
+            locale,
+            ..Settings::default()
+        }));
         for aid in Aid::ALL {
-            let mut h = open_settings();
-            h.app.apply(Effect::Apply(Settings {
-                locale,
-                ..Settings::default()
-            }));
             let field = Field::Aid(aid);
             focus_in_tab(&mut h, canonical_tab(field), field);
             let text = h.text();

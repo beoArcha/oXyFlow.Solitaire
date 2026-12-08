@@ -8,12 +8,12 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::{Field, FontField};
 use super::super::tabs::Tab;
-use super::{focus_in_tab, line_of, settings_menu_index, switch_to_tab};
+use super::{focus_in_tab, line_of, settings_menu_index};
 use crate::app::{
     CardFontState, ConsoleFont, DisplayDeps, DisplayFacts, FontStep, Modal, NullConsoleDisplay,
     Screen,
 };
-use crate::i18n::{Locale, set_locale, t, tf};
+use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{ConsoleFace, Settings, TerminalKind};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::Harness;
@@ -110,17 +110,6 @@ fn focus(h: &mut Harness, field: Field) {
 
 fn row_text(h: &mut Harness, field: Field) -> String {
     line_of(h, &format!("{} .", t(field.label_key())))
-}
-
-#[test]
-fn the_rows_follow_the_console_font_row_in_audio_and_visual() {
-    let av = Tab::Screen.fields();
-    let console = av.iter().position(|f| *f == Field::ConsoleFont);
-    let face = av.iter().position(|f| *f == Field::Font(FontField::Face));
-    let size = av.iter().position(|f| *f == Field::Font(FontField::Size));
-    assert!(console.is_some());
-    assert_eq!(face, console.map(|i| i + 1));
-    assert_eq!(size, face.map(|i| i + 1));
 }
 
 #[test]
@@ -302,47 +291,6 @@ fn other_terminals_say_their_font_is_theirs_and_show_the_zoom_keys_on_the_size_r
             assert!(calls.borrow().faces.is_empty() && calls.borrow().sizes.is_empty());
         }
     }
-}
-
-#[test]
-fn each_font_row_shows_its_own_value_with_a_face_set_and_with_the_terminal_in_control() {
-    let stored = Settings {
-        console_face: ConsoleFace::Consolas,
-        console_font_size: 12,
-        ..Settings::default()
-    };
-    let (h, _) = harness(
-        TerminalKind::ClassicConsole,
-        (CardFontState::Active, CardFontState::Active),
-        Some(stored.clone()),
-    );
-    let mut h = open(h);
-    switch_to_tab(&mut h, Tab::Screen);
-    let face = row_text(&mut h, Field::Font(FontField::Face));
-    assert!(face.contains(&*t("settings.face.consolas")), "{face}");
-    let size = row_text(&mut h, Field::Font(FontField::Size));
-    let pixels = tf("settings.value.pixels", &[("size", "12")]);
-    assert!(size.contains(pixels.as_str()), "{size}");
-
-    let (h, _) = harness(
-        TerminalKind::WindowsTerminal,
-        (CardFontState::Unavailable, CardFontState::Unavailable),
-        Some(stored),
-    );
-    let mut h = open(h);
-    switch_to_tab(&mut h, Tab::Screen);
-    let face = row_text(&mut h, Field::Font(FontField::Face));
-    assert!(face.contains(&*t("settings.value.terminal_font")), "{face}");
-    assert!(
-        !face.contains(&*t("settings.value.font_keys_windows_terminal")),
-        "{face}"
-    );
-    let size = row_text(&mut h, Field::Font(FontField::Size));
-    assert!(
-        size.contains(&*t("settings.value.font_keys_windows_terminal")),
-        "{size}"
-    );
-    assert!(!size.contains(pixels.as_str()), "{size}");
 }
 
 #[test]

@@ -17,7 +17,7 @@ use crate::settings::{
     AuraSize, CardSizeSetting, LOW_VISION_MIN_FONT_SIZE, Settings, TerminalKind,
 };
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::Harness;
 use crate::theme::ThemeId;
 
 struct RecordingFont {
@@ -125,6 +125,8 @@ fn non_classic_terminals_keep_console_font_size_and_show_font_hint_in_all_nine_l
 
 #[test]
 fn low_vision_renders_settings_at_100x30_and_130x40_across_all_nine_locales() {
+    let mut h = open_settings();
+    switch_to_tab(&mut h, canonical_tab(Field::LowVision));
     for locale in Locale::ALL {
         set_locale(locale);
         let settings = Settings {
@@ -132,21 +134,9 @@ fn low_vision_renders_settings_at_100x30_and_130x40_across_all_nine_locales() {
             ..Settings::default()
         }
         .with_low_vision(true, false);
+        h.app.apply(crate::screens::Effect::Apply(settings));
         for (width, height) in [(100, 30), (130, 40)] {
-            let mut h = Harness::with(
-                MemoryStorage {
-                    settings: Some(settings.clone()),
-                    ..MemoryStorage::default()
-                },
-                TRUE_COLOR,
-                width,
-                height,
-            );
-            for _ in 0..settings_menu_index() {
-                h.press(KeyCode::Down);
-            }
-            h.press(KeyCode::Enter);
-            switch_to_tab(&mut h, canonical_tab(Field::LowVision));
+            h.resize(width, height);
             let lines = h.lines();
             assert!(
                 lines.len() <= usize::from(height),
