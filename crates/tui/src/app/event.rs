@@ -2,16 +2,14 @@
 
 use std::time::Instant;
 
-use ratatui::crossterm::event::{KeyEvent, KeyEventKind, MouseEvent, MouseEventKind};
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
-use super::menu_cues::acts;
 use super::quit::QUIT_PROMPT;
 use super::{App, Modal, Screen};
 use crate::action::Action;
 use crate::input::{
-    Input, action_for_key_in, action_for_overlay_key, is_text_key, primary_key_event,
-    without_caps_lock,
+    Input, action_for_key_in, action_for_overlay_key, is_text_key, without_caps_lock,
 };
 use crate::mouse::left_press;
 use crate::screens::{Effect, ViewCtx};
@@ -70,7 +68,7 @@ impl App {
                 Effect::None
             }
         };
-        let acted = acts(&effect);
+        let acted = !effect.is_silent();
         self.apply(effect);
         if let Some(before) = menu_before {
             self.play_menu_cue(&before, acted);
@@ -117,8 +115,8 @@ impl App {
         self.active().scope()
     }
 
-    /// Runs one key press, or one footer click (which sends the primary key of its action): the
-    /// same path for both, so a button does exactly what its key does.
+    /// Runs one key press, or one footer click (with a neutral key event so it never types text):
+    /// the same path for both, so a button does the action directly.
     pub(super) fn run(&mut self, key: KeyEvent, action: Option<Action>) -> Effect {
         if action == Some(Action::ForceQuit) {
             return self.force_quit();
@@ -322,9 +320,6 @@ impl App {
     }
 
     fn on_footer_click(&mut self, action: Action) -> Effect {
-        match primary_key_event(action) {
-            Some(key) => self.run(key, Some(action)),
-            None => Effect::None,
-        }
+        self.run(KeyEvent::new(KeyCode::Null, KeyModifiers::NONE), Some(action))
     }
 }

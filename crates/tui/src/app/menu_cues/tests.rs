@@ -8,6 +8,7 @@ use super::super::menu_cues_tests::{click_label, cues_of, key, mouse, playing, s
 use super::*;
 use crate::audio::{AudioChannel, SoundCue};
 use crate::i18n::t;
+use crate::screens::Effect;
 use crate::screens::stats::Target;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{AudioCall, Harness, TRUE_COLOR};
@@ -207,7 +208,7 @@ fn an_empty_history_refuses_its_actions() {
         assert_eq!(key(&mut h, code), [SoundCue::MenuUnavailable]);
     }
     assert_eq!(key(&mut h, KeyCode::Char('z')), []);
-    assert!(acts(&Effect::CheckWinnable(Vec::<Target>::new())));
+    assert!(!Effect::CheckWinnable(Vec::<Target>::new()).is_silent());
 }
 
 #[test]

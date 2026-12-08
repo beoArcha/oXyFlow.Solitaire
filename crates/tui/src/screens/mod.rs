@@ -112,6 +112,36 @@ pub enum Effect {
     Quit,
 }
 
+impl Effect {
+    /// Whether this effect makes no menu sound of its own: nothing happened, only settings or a
+    /// preview changed, a sample toggled, or a background search was cancelled.
+    pub const fn is_silent(&self) -> bool {
+        match self {
+            Effect::None | Effect::Apply(_) | Effect::Preview(_) | Effect::Listen => true,
+            Effect::SearchStep(command) => match command {
+                SearchCommand::Cancel => true,
+                SearchCommand::More | SearchCommand::PlayUnproven => false,
+            },
+            Effect::Goto(_)
+            | Effect::Start { .. }
+            | Effect::Replay { .. }
+            | Effect::Resume
+            | Effect::SameSeed
+            | Effect::Restart
+            | Effect::LeaveSettings { .. }
+            | Effect::Open(_)
+            | Effect::CardSize(_)
+            | Effect::Board(_)
+            | Effect::HowToPlay
+            | Effect::CopySeed(_)
+            | Effect::Winnable
+            | Effect::CheckWinnable(_)
+            | Effect::ClearHistory
+            | Effect::Quit => false,
+        }
+    }
+}
+
 /// Localization key of the name of a game variant.
 pub const fn variant_label_key(variant: Variant) -> &'static str {
     variant_ui(variant).label_key

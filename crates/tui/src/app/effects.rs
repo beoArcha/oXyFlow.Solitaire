@@ -3,6 +3,7 @@
 use std::time::Duration;
 
 use oxysol_core::{GameOptions, Session, Variant};
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::deals::Origin;
 use super::{App, Modal, Screen};
@@ -10,9 +11,8 @@ use crate::action::Action;
 use crate::audio::{AudioChannel, SoundCue};
 use crate::celebration;
 use crate::events::AppEvent;
-use crate::input::primary_key_event;
-use crate::screens::Effect;
 use crate::screens::board::Start;
+use crate::screens::{Effect, ViewCtx};
 use crate::settings::{CardSizeSetting, Settings};
 use crate::solver::{DealCheck, Lane, Proof, solver_covers};
 use crate::widgets::overlay::dock::DockState;
@@ -20,6 +20,14 @@ use crate::widgets::overlay::{self, HelpTab, HelpWindow, HowToPlay, TextDialog, 
 
 impl App {
     pub(crate) fn apply(&mut self, effect: Effect) {
+        let mut pending = Some(effect);
+        while let Some(next) = pending {
+            pending = self.apply_one(next);
+        }
+        self.sync_board();
+    }
+
+    fn apply_one(&mut self, effect: Effect) -> Option<Effect> {
         match effect {
             Effect::None => {}
             Effect::Goto(screen) => self.leave_or_ask(screen),
@@ -53,7 +61,10 @@ impl App {
             Effect::LeaveSettings { keep, to } => self.leave_settings(keep, to),
             Effect::Open(modal) => self.open_modal(modal),
             Effect::CardSize(size) => self.set_card_size(size),
-            Effect::Board(action) => self.run_board_action(action),
+            Effect::Board(action) => {
+                let follow = self.run_board_action(action);
+                return (!matches!(follow, Effect::None)).then_some(follow);
+            }
             Effect::HowToPlay => self.open_how_to_play(),
             Effect::Listen => self.toggle_sample(),
             Effect::CopySeed(seed) => self.copy_seed(seed),
@@ -65,17 +76,16 @@ impl App {
                 self.quit = true;
             }
         }
-        self.sync_board();
+        None
     }
 
-    fn run_board_action(&mut self, action: Action) {
+    fn run_board_action(&mut self, action: Action) -> Effect {
         if self.screen != Screen::Board {
-            return;
+            return Effect::None;
         }
-        if let Some(key) = primary_key_event(action) {
-            let effect = self.run(key, Some(action));
-            self.apply(effect);
-        }
+        let ctx = view_ctx!(self);
+        let neutral = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
+        self.screens.board.handle(&neutral, Some(action), &ctx)
     }
 
     pub(super) fn goto(&mut self, screen: Screen) {

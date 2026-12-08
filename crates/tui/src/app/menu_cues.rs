@@ -15,10 +15,9 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, MouseEventKind}
 
 use self::changes::settings_cue;
 use super::screen::{ScreenCues, SubviewCues};
-use super::{App, Modal, Screen, SearchCommand};
+use super::{App, Modal, Screen};
 use crate::audio::SoundCue;
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::widgets::overlay;
 use crate::widgets::overlay::TextDialog;
@@ -57,19 +56,6 @@ pub(super) struct Place {
 pub(super) struct Outcome {
     pub acted: bool,
     pub refused: bool,
-}
-
-/// Whether `effect` does more than change the settings or close a dialog, which are seen in the
-/// places, or play a sample, which is heard instead of a cue.
-pub(super) fn acts(effect: &Effect) -> bool {
-    !matches!(
-        effect,
-        Effect::None
-            | Effect::Apply(_)
-            | Effect::Preview(_)
-            | Effect::Listen
-            | Effect::SearchStep(SearchCommand::Cancel)
-    )
 }
 
 /// One cue for one input; the first that fits wins. A change of place comes before a change of a
