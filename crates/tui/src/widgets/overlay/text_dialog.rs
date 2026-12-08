@@ -18,8 +18,10 @@ use crate::screens::focus::{step, tab_forward};
 use crate::screens::{Effect, ViewCtx};
 
 /// The buttons of the no-moves dialog that offers Undo.
+#[cfg(feature = "dev")]
 const NO_MOVES_WITH_UNDO: [&str; 4] = ["undo", "restart", "new_game", "menu"];
 /// The buttons of the no-moves dialog without Undo.
+#[cfg(feature = "dev")]
 const NO_MOVES_WITHOUT_UNDO: [&str; 3] = ["restart", "new_game", "menu"];
 
 /// A dialog made of text and buttons, the only thing `Text::geometry_for` sizes.

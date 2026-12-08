@@ -9,7 +9,9 @@ use ratatui::layout::{Alignment, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use super::dialog::{self, Button, Geometry};
+#[cfg(any(test, feature = "dev"))]
+use super::dialog::Geometry;
+use super::dialog::{self, Button};
 use super::win_controls::{
     draw_inline_button, draw_muted_wrapped, draw_slider_row, handle_mouse_controls,
     handle_shortcuts, handle_slider_key, mute_always_label, mute_now_label, skip_label,
@@ -60,6 +62,7 @@ pub struct WinDialog {
 }
 
 /// Outer box and main button geometry for the win screen.
+#[cfg(any(test, feature = "dev"))]
 pub(super) fn geometry_for(
     area: Rect,
     board: &BoardScreen,

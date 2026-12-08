@@ -64,6 +64,7 @@ use ratatui::layout::Rect;
 use ratatui::widgets::{Block, Clear};
 
 pub use self::command_line::CommandLine;
+#[cfg(any(test, feature = "dev"))]
 use self::dialog::Geometry;
 pub use self::graphics_check::GraphicsCheck;
 pub use self::guide_window::GuideWindow;
@@ -87,6 +88,7 @@ fn geometry(area: Rect, modal: &Modal, board: &BoardScreen, now: Instant) -> Geo
     geometry_for(area, modal, board, now, InterfaceSize::default())
 }
 
+#[cfg(any(test, feature = "dev"))]
 fn geometry_for(
     area: Rect,
     modal: &Modal,
