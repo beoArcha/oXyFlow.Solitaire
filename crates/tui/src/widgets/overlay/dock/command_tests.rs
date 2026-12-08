@@ -4,7 +4,7 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
 
-use super::super::CommandLine;
+use super::super::HelpWindow;
 use super::dock_view;
 use super::{self as dock, DockState};
 use crate::app::Modal;
@@ -39,11 +39,10 @@ fn render_command_line(screen: Rect, side: DockSide, scroll: u16) -> (Vec<String
         notice: None,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
-    let state = DockState {
-        focused: true,
-        scroll,
-    };
-    let modal = Modal::CommandLine(CommandLine::new());
+    let state = DockState { focused: true };
+    let mut help = HelpWindow::for_command_line();
+    help.command_line.scroll = scroll;
+    let modal = Modal::Help(help);
     let mut terminal = Terminal::new(TestBackend::new(screen.width, screen.height))
         .unwrap_or_else(|never| match never {});
     terminal
@@ -107,7 +106,7 @@ fn docked_command_line_fits_every_width_in_all_locales() {
     for locale in Locale::offered() {
         i18n::set_locale(locale);
         for width in [26_u16, 28, 34, 56, 58] {
-            for row in dock_view::body(&Modal::CommandLine(CommandLine::new()), width) {
+            for row in dock_view::body(&HelpWindow::for_command_line(), width) {
                 let used = row.lead.chars().count() + row.text.chars().count();
                 assert!(
                     used <= usize::from(width),

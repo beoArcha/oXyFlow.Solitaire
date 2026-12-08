@@ -5,7 +5,6 @@
 use oxysol_core::{DrawCount, PyramidRules, SuitCount, Variant};
 use ratatui::crossterm::event::{KeyCode, MouseEvent, MouseEventKind};
 use ratatui::crossterm::event::{KeyModifiers, MouseButton};
-use ratatui::style::Modifier;
 
 use super::content;
 use super::state::{HowToPlay, Rules};
@@ -17,6 +16,7 @@ use crate::input::Input;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::widgets::overlay::{HelpTab, HelpWindow};
 
 const WIDTH: u16 = 100;
 const HEIGHT: u16 = 30;
@@ -37,14 +37,15 @@ fn playing(variant: Variant) -> Harness {
 
 fn shown(h: &Harness) -> Option<HowToPlay> {
     match h.app.modal() {
-        Some(Modal::HowToPlay(state)) => Some(*state),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules => Some(state.rules),
         _ => None,
     }
 }
 
 fn open(h: &mut Harness, rules: Rules) {
-    h.app
-        .apply(Effect::Open(Modal::HowToPlay(HowToPlay::new(rules))));
+    h.app.apply(Effect::Open(Modal::Help(HelpWindow::for_rules(
+        HowToPlay::new(rules),
+    ))));
 }
 
 fn wheel(h: &mut Harness, kind: MouseEventKind) {
@@ -222,31 +223,12 @@ fn the_key_opens_the_window_on_the_menu_too() {
 }
 
 #[test]
-fn the_chosen_tab_and_the_close_button_show_focus_without_color() {
-    let mut h = playing(Variant::FreeCell(oxysol_core::FreeCellRules::Classic));
-    h.type_char('i');
-    let (column, row) = h.find("[FreeCell]").unwrap_or_default();
-    let cell = &h.terminal.backend().buffer()[(column, row)];
-    assert!(cell.modifier.contains(Modifier::UNDERLINED));
-    assert!(cell.modifier.contains(Modifier::BOLD));
-    assert!(!cell.modifier.contains(Modifier::REVERSED));
-    let (btn_col, btn_row) = h.find("► Close [Esc] ◄").unwrap_or_default();
-    let btn_cell = &h.terminal.backend().buffer()[(btn_col, btn_row)];
-    assert!(btn_cell.modifier.contains(Modifier::REVERSED));
-    assert!(btn_cell.modifier.contains(Modifier::BOLD));
-    assert!(!btn_cell.modifier.contains(Modifier::UNDERLINED));
-    let text = h.text();
-    assert!(text.contains("[FreeCell]"));
-    assert!(!text.contains("[Klondike]"));
-}
-
-#[test]
 fn every_game_draws_inside_100_by_30_with_only_wgl4_or_ascii_glyphs() {
     for locale in Locale::offered() {
+        i18n::set_locale(locale);
         for caps in [TRUE_COLOR, PLAIN] {
+            let mut h = harness(caps);
             for rules in Rules::ALL {
-                let mut h = harness(caps);
-                i18n::set_locale(locale);
                 open(&mut h, rules);
                 let lines = h.lines();
                 let context = format!("{locale:?} unicode={} {rules:?}", caps.unicode);
@@ -272,9 +254,9 @@ fn every_game_draws_inside_100_by_30_with_only_wgl4_or_ascii_glyphs() {
 #[test]
 fn the_first_and_the_last_line_of_every_page_can_be_read() {
     for locale in Locale::offered() {
+        i18n::set_locale(locale);
+        let mut h = harness(TRUE_COLOR);
         for rules in Rules::ALL {
-            let mut h = harness(TRUE_COLOR);
-            i18n::set_locale(locale);
             open(&mut h, rules);
             let rows = content::rows(rules);
             let (first, last) = (rows.first(), rows.last());

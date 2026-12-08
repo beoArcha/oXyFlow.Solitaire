@@ -127,16 +127,24 @@ fn the_board_keeps_the_keys_while_the_docked_window_is_open() {
 
 #[test]
 fn f6_focuses_the_docked_window_and_tab_then_steps_its_tabs() {
+    use crate::widgets::overlay::HelpTab;
+
     let mut h = harness(130, 40);
     start_first_game(&mut h);
     h.type_char('?');
     h.type_char('d');
     h.press(KeyCode::F(6));
     h.press(KeyCode::Tab);
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules
+    ));
     h.press(KeyCode::F(6));
     h.press(KeyCode::Tab);
-    assert!(matches!(h.app.modal(), Some(Modal::HowToPlay(_))));
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules
+    ));
 }
 
 #[test]
@@ -227,4 +235,31 @@ fn esc_without_a_docked_help_window_still_leaves_the_board_for_the_menu() {
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
     assert_eq!(h.app.screen(), Screen::MainMenu);
+}
+
+#[test]
+fn docked_switching_tabs_keeps_scroll_of_keys_and_rules() {
+    let mut h = harness(130, 40);
+    start_first_game(&mut h);
+    h.type_char('?');
+    h.type_char('d');
+    h.press(KeyCode::F(6));
+    assert!(h.text().contains("Navigation"));
+    for _ in 0..3 {
+        h.press(KeyCode::Down);
+    }
+    assert!(!h.text().contains("Navigation"));
+
+    h.press(KeyCode::Tab);
+    assert!(h.text().contains("Goal"));
+    for _ in 0..2 {
+        h.press(KeyCode::Down);
+    }
+    assert!(!h.text().contains("Goal"));
+
+    h.press(KeyCode::BackTab);
+    assert!(!h.text().contains("Navigation"));
+
+    h.press(KeyCode::Tab);
+    assert!(!h.text().contains("Goal"));
 }

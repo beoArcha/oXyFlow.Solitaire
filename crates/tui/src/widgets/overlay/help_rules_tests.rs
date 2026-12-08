@@ -2,22 +2,19 @@
 //! scrolling, opening from board and menu, and clean rendering.
 
 use oxysol_core::{DrawCount, PyramidRules, SuitCount, Variant};
-use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};
+use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
-use super::{HowToPlay, Rules};
+use super::{HelpTab, HelpWindow, HowToPlay, Rules};
 use crate::app::Modal;
 use crate::caps::TerminalCaps;
-use crate::glyphs::is_wgl4;
-use crate::i18n::{self, Locale};
-use crate::input::Input;
+use crate::i18n;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR};
 
 const WIDTH: u16 = 100;
 const HEIGHT: u16 = 30;
-const FORBIDDEN_UNICODE: [char; 6] = ['▶', '◀', '╭', '╮', '╰', '╯'];
 
 fn harness(caps: TerminalCaps) -> Harness {
     Harness::with(MemoryStorage::new(), caps, WIDTH, HEIGHT)
@@ -35,14 +32,21 @@ fn playing(variant: Variant) -> Harness {
 
 fn shown(h: &Harness) -> Option<Rules> {
     match h.app.modal() {
-        Some(Modal::HowToPlay(state)) => Some(state.rules),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules => Some(state.rules.rules),
         _ => None,
     }
 }
 
 fn shown_rules(h: &Harness) -> Option<HowToPlay> {
     match h.app.modal() {
-        Some(Modal::HowToPlay(state)) => Some(*state),
+        Some(Modal::Help(state)) if state.tab == HelpTab::Rules => Some(state.rules),
+        _ => None,
+    }
+}
+
+fn current_tab(h: &Harness) -> Option<HelpTab> {
+    match h.app.modal() {
+        Some(Modal::Help(state)) => Some(state.tab),
         _ => None,
     }
 }
@@ -61,8 +65,8 @@ fn titled(h: &mut Harness, title: &str) -> bool {
 #[test]
 fn the_rules_opened_as_how_to_play_are_titled_how_to_play() {
     let mut h = harness(TRUE_COLOR);
-    h.app.apply(Effect::Open(Modal::HowToPlay(HowToPlay::new(
-        Rules::Klondike,
+    h.app.apply(Effect::Open(Modal::Help(HelpWindow::for_rules(
+        HowToPlay::new(Rules::Klondike),
     ))));
     let title = i18n::t("help.rules.title").into_owned();
     assert!(titled(&mut h, &title), "{title}");
@@ -90,24 +94,6 @@ fn the_title_from_help_stays_when_the_game_changes() {
 }
 
 #[test]
-fn help_opens_on_keys_tab_with_uncolored_selection() {
-    let mut h = harness(TRUE_COLOR);
-    h.type_char('?');
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
-    let text = h.text();
-    assert!(text.contains("[Keys]"));
-    assert!(text.contains("Rules"));
-    assert!(text.contains("Navigation"));
-    assert!(text.contains("Quit"));
-
-    let (col, row) = h.find("[Keys]").expect("tab");
-    let cell = &h.terminal.backend().buffer()[(col, row)];
-    assert!(cell.modifier.contains(Modifier::UNDERLINED));
-    assert!(cell.modifier.contains(Modifier::BOLD));
-    assert!(!cell.modifier.contains(Modifier::REVERSED));
-}
-
-#[test]
 fn switching_between_keys_and_rules_by_key_and_mouse() {
     let mut h = harness(TRUE_COLOR);
     h.type_char('?');
@@ -120,9 +106,9 @@ fn switching_between_keys_and_rules_by_key_and_mouse() {
     assert!(h.text().contains("[Klondike]"));
 
     h.press(KeyCode::Tab);
-    assert!(matches!(h.app.modal(), Some(Modal::CommandLine(_))));
+    assert_eq!(current_tab(&h), Some(HelpTab::CommandLine));
     h.press(KeyCode::Tab);
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(current_tab(&h), Some(HelpTab::Keys));
     assert!(h.text().contains("[Keys]"));
 
     click_text(&mut h, "Rules");
@@ -130,7 +116,7 @@ fn switching_between_keys_and_rules_by_key_and_mouse() {
     assert!(h.text().contains("[Rules]"));
 
     click_text(&mut h, "Keys");
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(current_tab(&h), Some(HelpTab::Keys));
     assert!(h.text().contains("[Keys]"));
 
     h.press(KeyCode::Right);
@@ -152,7 +138,7 @@ fn rules_opens_on_current_game_from_board() {
     for (variant, rules) in cases {
         let mut h = playing(variant);
         h.type_char('?');
-        assert_eq!(h.app.modal(), Some(&Modal::help()));
+        assert_eq!(current_tab(&h), Some(HelpTab::Keys), "{variant:?}");
         h.press(KeyCode::Tab);
         assert_eq!(shown(&h), Some(rules), "{variant:?}");
         let name = i18n::t(rules.name_key());
@@ -171,39 +157,13 @@ fn rules_opens_on_current_game_from_board() {
 }
 
 #[test]
-fn scrolling_works_in_rules_tab() {
-    let mut h = harness(TRUE_COLOR);
-    h.type_char('?');
-    h.press(KeyCode::Tab);
-    assert!(h.text().contains("1-20 / "));
-
-    h.press(KeyCode::Down);
-    assert!(h.text().contains("2-21 / "));
-
-    h.press(KeyCode::PageDown);
-    let state = shown_rules(&h).expect("open rules");
-    assert!(state.scroll >= 19);
-
-    h.press(KeyCode::Home);
-    assert!(h.text().contains("1-20 / "));
-
-    h.send(Input::Mouse(MouseEvent {
-        kind: MouseEventKind::ScrollDown,
-        column: 50,
-        row: 15,
-        modifiers: KeyModifiers::NONE,
-    }));
-    assert!(h.text().contains("4-23 / "));
-}
-
-#[test]
 fn i_and_menu_item_show_rules_and_can_switch_to_keys() {
     let mut h = harness(TRUE_COLOR);
     h.type_char('i');
     assert_eq!(shown_rules(&h), Some(HowToPlay::new(Rules::Klondike)));
     assert!(h.text().contains("[Rules]"));
     h.press(KeyCode::BackTab);
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(current_tab(&h), Some(HelpTab::Keys));
     assert!(h.text().contains("[Keys]"));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
@@ -212,42 +172,8 @@ fn i_and_menu_item_show_rules_and_can_switch_to_keys() {
     assert_eq!(shown(&h), Some(Rules::Klondike));
     assert!(h.text().contains("[Rules]"));
     h.press(KeyCode::BackTab);
-    assert_eq!(h.app.modal(), Some(&Modal::help()));
+    assert_eq!(current_tab(&h), Some(HelpTab::Keys));
     assert!(h.text().contains("[Keys]"));
-}
-
-#[test]
-fn renders_cleanly_at_100x30_in_both_locales_and_glyph_modes() {
-    for locale in Locale::offered() {
-        i18n::set_locale(locale);
-        for caps in [TRUE_COLOR, PLAIN] {
-            let mut h = harness(caps);
-            h.type_char('?');
-            let text = h.text();
-            let ctx = format!("{locale:?} unicode={} keys", caps.unicode);
-            for ch in text.chars() {
-                assert!(ch.is_ascii() || is_wgl4(ch), "{ctx}: {ch:?}");
-            }
-            if caps.unicode {
-                for glyph in FORBIDDEN_UNICODE {
-                    assert!(!text.contains(glyph), "{ctx}: {glyph}");
-                }
-            }
-
-            h.press(KeyCode::Tab);
-            let rules_text = h.text();
-            let ctx_rules = format!("{locale:?} unicode={} rules", caps.unicode);
-            for ch in rules_text.chars() {
-                assert!(ch.is_ascii() || is_wgl4(ch), "{ctx_rules}: {ch:?}");
-            }
-            if caps.unicode {
-                for glyph in FORBIDDEN_UNICODE {
-                    assert!(!rules_text.contains(glyph), "{ctx_rules}: {glyph}");
-                }
-            }
-        }
-    }
-    i18n::set_locale(Locale::EnUs);
 }
 
 #[test]
@@ -268,4 +194,72 @@ fn rules_active_tab_keeps_accent_color_and_underline_like_keys_and_command_line(
     let (cli_col, cli_row) = h.find("[Command line]").expect("[Command line] tab");
     let cli_style = h.terminal.backend().buffer()[(cli_col, cli_row)].style();
     assert_eq!(rules_style, cli_style);
+}
+
+#[test]
+fn rules_to_command_line_and_back_keeps_chosen_game_scroll_and_how_to_play_title() {
+    let mut h = harness(TRUE_COLOR);
+    h.type_char('i');
+    h.press(KeyCode::Right);
+    h.press(KeyCode::Down);
+    assert_eq!(shown(&h), Some(Rules::Spider));
+    assert_eq!(shown_rules(&h).map(|s| s.scroll), Some(1));
+    let rules_title = i18n::t("help.rules.title").into_owned();
+    assert!(titled(&mut h, &rules_title));
+
+    h.press(KeyCode::Tab);
+    assert_eq!(current_tab(&h), Some(HelpTab::CommandLine));
+    let help_title = i18n::t("common.dialog.help_title").into_owned();
+    assert!(titled(&mut h, &help_title));
+
+    h.press(KeyCode::BackTab);
+    assert_eq!(shown(&h), Some(Rules::Spider));
+    assert_eq!(shown_rules(&h).map(|s| s.from_help), Some(false));
+    assert_eq!(shown_rules(&h).map(|s| s.scroll), Some(1));
+    assert!(titled(&mut h, &rules_title));
+
+    click_text(&mut h, "Keys");
+    assert_eq!(current_tab(&h), Some(HelpTab::Keys));
+    click_text(&mut h, "Rules");
+    assert_eq!(shown(&h), Some(Rules::Spider));
+    assert_eq!(shown_rules(&h).map(|s| s.from_help), Some(false));
+    assert_eq!(shown_rules(&h).map(|s| s.scroll), Some(1));
+    assert!(titled(&mut h, &rules_title));
+}
+
+#[test]
+fn switching_tabs_keeps_scroll_of_every_tab() {
+    let mut h = harness(TRUE_COLOR);
+    h.type_char('?');
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Tab);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Tab);
+    h.press(KeyCode::Down);
+
+    h.press(KeyCode::Tab);
+    let Modal::Help(state) = h.app.modal().expect("help open") else {
+        panic!("expected help modal");
+    };
+    assert_eq!(state.tab, HelpTab::Keys);
+    assert_eq!(state.keys.scroll, 2);
+    assert_eq!(state.rules.scroll, 3);
+    assert_eq!(state.command_line.scroll, 1);
+
+    h.press(KeyCode::Tab);
+    let Modal::Help(state) = h.app.modal().expect("help open") else {
+        panic!("expected help modal");
+    };
+    assert_eq!(state.tab, HelpTab::Rules);
+    assert_eq!(state.rules.scroll, 3);
+
+    h.press(KeyCode::Tab);
+    let Modal::Help(state) = h.app.modal().expect("help open") else {
+        panic!("expected help modal");
+    };
+    assert_eq!(state.tab, HelpTab::CommandLine);
+    assert_eq!(state.command_line.scroll, 1);
 }

@@ -44,13 +44,10 @@ impl App {
             return Effect::None;
         };
         let mut modal = self.quit_question(focus);
-        let rules = overlay::rules_context(&self.board, self.settings.game_options)
-            .with_waste_key(self.settings.effective_waste_key());
         let outcome = overlay::handle_for_size(
             &mut modal,
             &key,
             action,
-            rules,
             self.screen_rect(),
             self.settings.interface_size,
         );
@@ -65,11 +62,10 @@ impl App {
             return Effect::None;
         };
         let mut modal = self.quit_question(focus);
-        let outcome = overlay::handle_mouse_with_options(
+        let outcome = overlay::handle_mouse_for(
             &mut modal,
             self.screen_rect(),
             &self.board,
-            self.settings.game_options,
             self.now,
             event,
             self.settings.interface_size,

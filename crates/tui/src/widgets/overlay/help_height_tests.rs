@@ -4,6 +4,7 @@
 use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 
+use super::tabs::HelpTab;
 use crate::app::Modal;
 use crate::i18n::{self, Locale};
 use crate::storage::memory::MemoryStorage;
@@ -92,7 +93,10 @@ fn switching_between_keys_and_command_line_keeps_the_rectangle() {
         let mut h = open(Tab::Keys, size);
         let before = frame_of(&h.lines());
         h.press(KeyCode::Left);
-        assert!(matches!(h.app.modal(), Some(Modal::CommandLine(_))));
+        assert!(matches!(
+            h.app.modal(),
+            Some(Modal::Help(state)) if state.tab == HelpTab::CommandLine
+        ));
         assert_eq!(frame_of(&h.lines()), before, "{size:?}");
     }
 }
