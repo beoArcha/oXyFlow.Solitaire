@@ -280,16 +280,14 @@ fn mosaic_font(
     id: &str,
     keys: Option<&Vec<String>>,
     registry: &Registry,
-) -> Result<Option<[String; 4]>, CardStyleError> {
+) -> Result<Option<[String; 2]>, CardStyleError> {
     let Some(keys) = keys else { return Ok(None) };
     let [tl, tr, bl, br] = keys.as_slice() else {
         return Err(invalid(id, "mosaic.font", "four keys are needed"));
     };
     Ok(Some([
-        registry.glyph(id, tl)?,
-        registry.glyph(id, tr)?,
-        registry.glyph(id, bl)?,
-        registry.glyph(id, br)?,
+        format!("{}{}", registry.glyph(id, tl)?, registry.glyph(id, tr)?),
+        format!("{}{}", registry.glyph(id, bl)?, registry.glyph(id, br)?),
     ]))
 }
 

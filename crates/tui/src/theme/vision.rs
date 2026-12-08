@@ -4,7 +4,7 @@
 use ratatui::style::Color;
 
 use super::ThemeId;
-use super::palette::{Palette, Swatch, swatch};
+use super::palette::{Palette, Swatch, Token, swatch};
 use crate::settings::ColorVision;
 
 /// Converts an sRGB byte `0..=255` to linear light `0.0..=1.0`.
@@ -110,82 +110,109 @@ fn to_gray(s: Swatch) -> Swatch {
     swatch(g, g, g, ansi16)
 }
 
-fn remap_red_green(id: ThemeId, palette: Palette) -> Palette {
-    if id == ThemeId::Light {
-        return Palette {
-            accent: swatch(0, 102, 166, Color::Blue),
-            focus_fg: swatch(255, 255, 255, Color::White),
-            focus_bg: swatch(0, 96, 152, Color::Blue),
-            error: swatch(176, 56, 0, Color::Red),
-            success: swatch(0, 96, 152, Color::Blue),
-            card_red: swatch(176, 56, 0, Color::Red),
-            target: swatch(250, 240, 100, Color::Yellow),
-            selection: swatch(140, 225, 255, Color::LightCyan),
-            hint: swatch(255, 195, 230, Color::White),
-            aura_focus: swatch(255, 252, 210, Color::LightYellow),
-            aura_carry: swatch(232, 255, 255, Color::LightCyan),
-            ..palette
-        };
-    }
-    let card_red = if id == ThemeId::HighContrast {
-        swatch(155, 42, 0, Color::Red)
-    } else {
-        swatch(176, 56, 0, Color::Red)
-    };
-    Palette {
-        accent: swatch(120, 210, 255, Color::LightCyan),
-        border_focus: swatch(245, 232, 80, Color::Yellow),
-        focus_fg: swatch(16, 18, 24, Color::Black),
-        focus_bg: swatch(245, 232, 80, Color::Yellow),
-        error: swatch(255, 168, 92, Color::LightRed),
-        success: swatch(110, 205, 255, Color::LightCyan),
-        card_red,
-        target: swatch(250, 240, 100, Color::Yellow),
-        selection: swatch(140, 225, 255, Color::LightCyan),
-        hint: swatch(255, 195, 230, Color::LightMagenta),
-        aura_focus: swatch(255, 252, 210, Color::LightYellow),
-        aura_carry: swatch(232, 255, 255, Color::LightCyan),
-        ..palette
+/// The colour the red-green remap gives `token`, or `None` to keep the theme's own. The match names
+/// every token, so a new token is a compile error until its colour here is decided.
+fn red_green(id: ThemeId, token: Token) -> Option<Swatch> {
+    let light = id == ThemeId::Light;
+    match token {
+        Token::Accent if light => Some(swatch(0, 102, 166, Color::Blue)),
+        Token::Accent => Some(swatch(120, 210, 255, Color::LightCyan)),
+        Token::BorderFocus if light => None,
+        Token::BorderFocus => Some(swatch(245, 232, 80, Color::Yellow)),
+        Token::FocusFg if light => Some(swatch(255, 255, 255, Color::White)),
+        Token::FocusFg => Some(swatch(16, 18, 24, Color::Black)),
+        Token::FocusBg if light => Some(swatch(0, 96, 152, Color::Blue)),
+        Token::FocusBg => Some(swatch(245, 232, 80, Color::Yellow)),
+        Token::Error if light => Some(swatch(176, 56, 0, Color::Red)),
+        Token::Error => Some(swatch(255, 168, 92, Color::LightRed)),
+        Token::Success if light => Some(swatch(0, 96, 152, Color::Blue)),
+        Token::Success => Some(swatch(110, 205, 255, Color::LightCyan)),
+        Token::CardRed if light => Some(swatch(176, 56, 0, Color::Red)),
+        Token::CardRed if id == ThemeId::HighContrast => Some(swatch(155, 42, 0, Color::Red)),
+        Token::CardRed => Some(swatch(176, 56, 0, Color::Red)),
+        Token::Target => Some(swatch(250, 240, 100, Color::Yellow)),
+        Token::Selection => Some(swatch(140, 225, 255, Color::LightCyan)),
+        Token::Hint if light => Some(swatch(255, 195, 230, Color::White)),
+        Token::Hint => Some(swatch(255, 195, 230, Color::LightMagenta)),
+        Token::AuraFocus => Some(swatch(255, 252, 210, Color::LightYellow)),
+        Token::AuraCarry => Some(swatch(232, 255, 255, Color::LightCyan)),
+        Token::Background
+        | Token::Surface
+        | Token::Text
+        | Token::TextMuted
+        | Token::Border
+        | Token::Table
+        | Token::TableText
+        | Token::Slot
+        | Token::CardFace
+        | Token::CardBack
+        | Token::CardBackMark
+        | Token::CardBlack => None,
     }
 }
 
+/// The colour the tritanopia remap gives `token`, or `None` to keep the theme's own. The match names
+/// every token, so a new token is a compile error until its colour here is decided.
+fn tritanopia(id: ThemeId, token: Token) -> Option<Swatch> {
+    let light = id == ThemeId::Light;
+    match token {
+        Token::Accent if light => Some(swatch(0, 110, 104, Color::Cyan)),
+        Token::Accent => Some(swatch(95, 230, 220, Color::LightCyan)),
+        Token::BorderFocus if light => None,
+        Token::BorderFocus => Some(swatch(255, 192, 182, Color::LightRed)),
+        Token::FocusFg if light => Some(swatch(255, 255, 255, Color::White)),
+        Token::FocusFg => Some(swatch(16, 18, 24, Color::Black)),
+        Token::FocusBg if light => Some(swatch(0, 110, 104, Color::Cyan)),
+        Token::FocusBg => Some(swatch(255, 192, 182, Color::LightRed)),
+        Token::Error if light => Some(swatch(184, 24, 48, Color::Red)),
+        Token::Error => Some(swatch(255, 158, 158, Color::LightRed)),
+        Token::Success if light => Some(swatch(0, 118, 96, Color::Green)),
+        Token::Success => Some(swatch(80, 235, 195, Color::LightGreen)),
+        Token::CardRed if light => Some(swatch(180, 20, 40, Color::Red)),
+        Token::CardRed if id == ThemeId::HighContrast => Some(swatch(160, 0, 20, Color::Red)),
+        Token::CardRed => Some(swatch(180, 20, 40, Color::Red)),
+        Token::Target => Some(swatch(255, 192, 182, Color::LightRed)),
+        Token::Selection => Some(swatch(130, 240, 228, Color::LightCyan)),
+        Token::Hint => Some(swatch(255, 228, 232, Color::White)),
+        Token::AuraFocus => Some(swatch(255, 250, 252, Color::White)),
+        Token::AuraCarry => Some(swatch(230, 255, 252, Color::LightCyan)),
+        Token::Background
+        | Token::Surface
+        | Token::Text
+        | Token::TextMuted
+        | Token::Border
+        | Token::Table
+        | Token::TableText
+        | Token::Slot
+        | Token::CardFace
+        | Token::CardBack
+        | Token::CardBackMark
+        | Token::CardBlack => None,
+    }
+}
+
+/// Recoulours every token of `palette` that `colour` names, walking `Token::ALL` so no token is
+/// passed through by a struct update.
+fn recolour(
+    id: ThemeId,
+    palette: Palette,
+    colour: fn(ThemeId, Token) -> Option<Swatch>,
+) -> Palette {
+    let mut out = palette;
+    for token in Token::ALL {
+        if let Some(fixed) = colour(id, token) {
+            out.set(token, fixed);
+        }
+    }
+    out
+}
+
+fn remap_red_green(id: ThemeId, palette: Palette) -> Palette {
+    recolour(id, palette, red_green)
+}
+
 fn remap_tritanopia(id: ThemeId, palette: Palette) -> Palette {
-    if id == ThemeId::Light {
-        return Palette {
-            accent: swatch(0, 110, 104, Color::Cyan),
-            focus_fg: swatch(255, 255, 255, Color::White),
-            focus_bg: swatch(0, 110, 104, Color::Cyan),
-            error: swatch(184, 24, 48, Color::Red),
-            success: swatch(0, 118, 96, Color::Green),
-            card_red: swatch(180, 20, 40, Color::Red),
-            target: swatch(255, 192, 182, Color::LightRed),
-            selection: swatch(130, 240, 228, Color::LightCyan),
-            hint: swatch(255, 228, 232, Color::White),
-            aura_focus: swatch(255, 250, 252, Color::White),
-            aura_carry: swatch(230, 255, 252, Color::LightCyan),
-            ..palette
-        };
-    }
-    let card_red = if id == ThemeId::HighContrast {
-        swatch(160, 0, 20, Color::Red)
-    } else {
-        swatch(180, 20, 40, Color::Red)
-    };
-    Palette {
-        accent: swatch(95, 230, 220, Color::LightCyan),
-        border_focus: swatch(255, 192, 182, Color::LightRed),
-        focus_fg: swatch(16, 18, 24, Color::Black),
-        focus_bg: swatch(255, 192, 182, Color::LightRed),
-        error: swatch(255, 158, 158, Color::LightRed),
-        success: swatch(80, 235, 195, Color::LightGreen),
-        card_red,
-        target: swatch(255, 192, 182, Color::LightRed),
-        selection: swatch(130, 240, 228, Color::LightCyan),
-        hint: swatch(255, 228, 232, Color::White),
-        aura_focus: swatch(255, 250, 252, Color::White),
-        aura_carry: swatch(230, 255, 252, Color::LightCyan),
-        ..palette
-    }
+    recolour(id, palette, tritanopia)
 }
 
 fn remap_monochrome(id: ThemeId, palette: Palette) -> Palette {

@@ -2,7 +2,7 @@
 //! the key table, the mouse gestures and the goal of the game. Keys usable at this moment are
 //! marked with a symbol and drawn bold, so they stand out without color.
 
-use oxysol_core::{StockKind, Variant};
+use oxysol_core::Variant;
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 use ratatui::text::Line;
@@ -11,6 +11,9 @@ use super::{Guide, available_mark};
 use crate::action::Action;
 use crate::i18n::t;
 use crate::input::{binding_for, primary_key};
+use crate::screens::board::moves_panel::{
+    BOARD_ENTRIES, BoardEntry, LabelRule, Requirement, Surface, stock_label_key,
+};
 use crate::screens::{ViewCtx, variant_ui};
 use crate::settings::WasteKey;
 use crate::theme::Token;
@@ -32,6 +35,29 @@ const fn entry(actions: &'static [Action], label: &'static str) -> Entry {
     Entry { actions, label }
 }
 
+fn push_quick_rows(rows: &mut Vec<Entry>, waste_moves: bool, waste_key: WasteKey) {
+    match (waste_moves, waste_key) {
+        (false, WasteKey::Off | WasteKey::SemiAutomatic | WasteKey::Automatic)
+        | (true, WasteKey::Off) => {
+            rows.push(entry(&[Action::QuickMove], "board.guide.quick"));
+        }
+        (true, WasteKey::SemiAutomatic) => {
+            rows.push(entry(&[Action::QuickMove], "board.guide.quick"));
+            if let Some(display) = waste_key.display() {
+                rows.push(entry(&[Action::WasteQuickMove], display.guide_key));
+            }
+        }
+        (true, WasteKey::Automatic) => {
+            if let Some(display) = waste_key.display() {
+                rows.push(entry(
+                    &[Action::QuickMove, Action::WasteQuickMove],
+                    display.guide_key,
+                ));
+            }
+        }
+    }
+}
+
 fn entries(
     variant: Variant,
     undo_allowed: bool,
@@ -39,65 +65,58 @@ fn entries(
     waste_key: WasteKey,
 ) -> Vec<Entry> {
     let spec = variant.spec();
-    let mut rows = vec![
-        entry(
-            &[Action::Up, Action::Down, Action::Left, Action::Right],
-            "board.guide.move",
-        ),
-        entry(
-            &[Action::Select],
-            if spec.pair_removal {
-                "board.guide.select_pair"
-            } else {
-                "board.guide.select"
-            },
-        ),
-        entry(&[Action::Back], "board.guide.back"),
-    ];
-    if quick_move {
-        match (spec.waste_moves, waste_key.display()) {
-            (true, Some(display)) if waste_key == WasteKey::SemiAutomatic => {
-                rows.push(entry(&[Action::QuickMove], "board.guide.quick"));
-                rows.push(entry(&[Action::WasteQuickMove], display.guide_key));
+    let mut ordered: Vec<&BoardEntry> = BOARD_ENTRIES
+        .iter()
+        .filter(|item| item.guide.is_some())
+        .collect();
+    ordered.sort_by_key(|item| item.guide.map_or(u8::MAX, |guide| guide.order));
+    let mut rows = Vec::new();
+    for item in ordered {
+        let Some(guide) = item.guide else {
+            continue;
+        };
+        match item.requires {
+            Requirement::Always | Requirement::WasteMoves => {}
+            Requirement::Stock | Requirement::Runs => {
+                if !item.requires.satisfied(variant) {
+                    continue;
+                }
             }
-            (true, Some(display)) => {
+            Requirement::Undo => {
+                if !undo_allowed {
+                    continue;
+                }
+            }
+        }
+        match item.label {
+            LabelRule::QuickMove => {
+                if quick_move {
+                    push_quick_rows(&mut rows, spec.waste_moves, waste_key);
+                }
+            }
+            LabelRule::WasteQuickMove => {}
+            LabelRule::Stock => {
                 rows.push(entry(
-                    &[Action::QuickMove, Action::WasteQuickMove],
-                    display.guide_key,
+                    guide.actions,
+                    stock_label_key(spec.stock, Surface::Guide),
                 ));
             }
-            _ => rows.push(entry(&[Action::QuickMove], "board.guide.quick")),
+            LabelRule::Select => {
+                let label = if spec.pair_removal {
+                    "board.guide.select_pair"
+                } else {
+                    "board.guide.select"
+                };
+                rows.push(entry(guide.actions, label));
+            }
+            LabelRule::Fixed {
+                guide: Some(label), ..
+            } => {
+                rows.push(entry(guide.actions, label));
+            }
+            LabelRule::Fixed { guide: None, .. } => {}
         }
     }
-    if spec.runs {
-        rows.push(entry(
-            &[Action::RunMore, Action::RunLess],
-            "board.guide.run",
-        ));
-    }
-    rows.push(entry(
-        &[Action::ZoomIn, Action::ZoomOut, Action::ZoomAuto],
-        "board.guide.zoom",
-    ));
-    match spec.stock {
-        StockKind::None => {}
-        StockKind::DealRows => rows.push(entry(&[Action::Stock], "board.guide.deal_row")),
-        StockKind::DrawToWaste => rows.push(entry(&[Action::Stock], "board.guide.stock")),
-    }
-    if undo_allowed {
-        rows.push(entry(
-            &[Action::Undo, Action::Redo],
-            "board.guide.undo_redo",
-        ));
-    }
-    rows.extend([
-        entry(&[Action::Hint], "board.guide.hint"),
-        entry(&[Action::Winnable], "board.guide.winnable"),
-        entry(&[Action::CopySeed], "board.guide.copy_seed"),
-        entry(&[Action::Rules], "board.guide.rules"),
-        entry(&[Action::Help], "board.guide.help"),
-        entry(&[Action::NewGame], "board.guide.new_game"),
-    ]);
     rows
 }
 
@@ -212,6 +231,8 @@ pub(super) fn mouse(variant: Variant, width: usize, ctx: &ViewCtx<'_>) -> Vec<Li
 
 #[cfg(test)]
 mod tests {
+    use oxysol_core::StockKind;
+
     use super::*;
 
     #[test]
@@ -245,10 +266,5 @@ mod tests {
                 }
             }
         }
-        assert!(
-            !entries(Variant::Golf, true, true, WasteKey::Automatic)
-                .iter()
-                .any(|row| row.label == "board.guide.run")
-        );
     }
 }

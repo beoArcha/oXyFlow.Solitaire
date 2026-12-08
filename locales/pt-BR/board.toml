@@ -245,9 +245,8 @@ window_footer = "{up}/{down}: escolher, {select}: executar"
 window_close = "{key}/{back}: fechar"
 
 [moves.label]
-draw = "Comprar carta"
+turn_stock = "Virar monte"
 deal = "Distribuir linha"
-recycle = "Virar descarte"
 pick_up = "Pegar"
 drop = "Soltar"
 foundation = "Para a fundação"

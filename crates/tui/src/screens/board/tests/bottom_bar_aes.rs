@@ -247,17 +247,20 @@ fn moves_panel_and_window_list_e_when_available_and_explain_when_unavailable() {
     h.click(col + 1, row);
     assert_eq!(moves_made(&h), before + 1);
 
-    let mut golf = game_in(Locale::EnUs, Variant::Golf, 5, (130, 40));
-    let golf_entry = waste_entry(&golf);
-    assert!(!golf_entry.active);
-    assert_eq!(
-        golf_entry.reason.as_deref(),
-        Some(t("board.moves.reason.no_quick").as_ref())
-    );
-    golf.resize(100, 30);
-    golf.type_char('v');
-    assert!(golf.text().contains(&golf_entry.label));
-    golf.press(KeyCode::Esc);
+    for variant in [Variant::Golf, Variant::TriPeaks] {
+        let mut h = game_in(Locale::EnUs, variant, 5, (130, 40));
+        assert!(
+            !board(&h)
+                .move_entries()
+                .iter()
+                .any(|entry| entry.action == Action::WasteQuickMove),
+            "{variant:?} must not list WasteQuickMove"
+        );
+        h.resize(100, 30);
+        h.type_char('v');
+        assert!(!h.text().contains("Waste quick move"), "{variant:?}");
+        h.press(KeyCode::Esc);
+    }
 }
 
 #[test]
