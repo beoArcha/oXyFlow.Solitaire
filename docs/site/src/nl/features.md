@@ -4,61 +4,113 @@
 
 ## Spellen
 
-Veertien spellen in zes families, één programma, één set toetsen:
+Eenentwintig spellen in acht families, één programma, één set toetsen:
 
-- **Klondike**: 1 kaart trekken of 3 kaarten trekken.
+- **Klondike**: 1 of 3 kaarten trekken.
 - **Spider**: 1, 2 of 4 kleuren.
-- **FreeCell**.
+- **FreeCell-familie**: FreeCell, Baker's Game, Eight Off en Seahaven Towers.
 - **Piramide**: ontspannen of klassiek.
 - **Yukon-familie**: Yukon, Russisch solitair, Alaska, Moosehide en Australisch.
-- **Golf**: zeven kolommen leegmaken op de aflegstapel, steeds één rang omhoog of omlaag.
+- **Schorpioen-familie**: Schorpioen, Wesp en Drie blinde muizen.
+- **Golf**: ruim zeven kolommen op de aflegstapel, steeds één rang hoger of lager.
+- **TriPeaks**: ruim drie pieken op de aflegstapel, steeds één rang hoger of lager.
 
-Het spelmenu zet de spellen onder familiekoppen, geeft de populaire spellen een ster, houdt je favorieten in een eigen lijst en vindt een spel terwijl je de naam typt. De regels van elk spel staan in het helpvenster (`i`, "Spelregels").
+Het spelmenu zet de spellen onder familiekoppen die je kunt in- en uitvouwen, geeft de populaire spellen een ster, houdt
+je favorieten in een eigen lijst en vindt een spel terwijl je de naam typt. De regels van elk spel staan in het
+helpvenster (`i`, "Spelregels") en in meer detail in de
+[wiki](https://github.com/beoArcha/oXyFlow.Solitaire/tree/main/docs/wiki/rules) (in het Engels).
 
-## Verdelingen: seeds, winbare spellen en moeilijkheid
+### Regelopties
+
+Zeven rijen in Instellingen, tabblad Spel, veranderen de regels van het volgende spel: Klondike: doorgangen stapel
+(Onbeperkt, 3 of 1) en Klondike: lege kolom (Alleen Heer of Elke kaart), de deelregel van Spider (Eerst kolommen vullen
+of Ook met lege kolom), de vrije cellen van FreeCell (1 tot 4, voor FreeCell en Baker's Game), Golf: Heer en Aas, Golf:
+op een Heer en TriPeaks: Heer en Aas. Een gewijzigde regel is op het speelveld te zien. Winbare verdelingen, de
+geselecteerde verdelingen en de winbaarheidscontrole vragen de standaardregels.
+
+## Verdelingen: seeds, winbare verdelingen en moeilijkheid
 
 Elke verdeling heeft een **seed**. Kopieer die met `c` om de verdeling opnieuw te spelen of te delen.
 
-- **Alleen winbare verdelingen.** Een nieuw spel kan wachten op een verdeling die de ingebouwde oplosser bewezen winbaar heeft gevonden. De oplosser kent elke kaart, dus "winbaar" betekent dat de verdeling gewonnen kan worden, niet dat ze makkelijk is.
-- **Nieuw spel uit een seed.** Kies eerst het spel en dan waar de seed vandaan komt: een seed typen, een van de verdelingen kiezen die je al hebt gespeeld (de nieuwste eerst, met resultaat en tijd), het spel er willekeurig een laten kiezen, of een van de **geselecteerde verdelingen** nemen.
-- **Vijf moeilijkheidsniveaus.** Elk spel biedt voor elk niveau drie geselecteerde verdelingen, van heel makkelijk tot heel moeilijk. Alle zijn bewezen winbaar. De niveaus komen uit metingen: hoeveel werk de oplosser nodig had, hoe lang de winnende lijn is en of het alleen volgen van de hints genoeg is om de verdeling te winnen.
+- **Alleen winbare verdelingen.** Een nieuw spel kan wachten op een verdeling waarvan de ingebouwde oplosser heeft
+  bewezen dat hij winbaar is. De oplosser kent elke kaart, dus "winbaar" betekent dat de verdeling te winnen is, niet
+  dat hij makkelijk is. Zet dit aan of uit met `w` in het spelmenu.
+- **Is het winbaar?** Tijdens een spel stelt `w` de oplosser twee vragen tegelijk en toont beide antwoorden op het
+  speelveld: of deze verdeling te winnen is (`Dit spel:`) en of hij vanaf jouw plek nog te winnen is (`Vanaf hier:`).
+  Elk antwoord is winbaar, onwinbaar of onbekend, met een teken én een kleur.
+- **Nieuw spel met seed.** Kies eerst het spel en dan waar de seed vandaan komt: typ er een, kies een van de
+  verdelingen die je al hebt gespeeld (de nieuwste eerst, met resultaat en tijd), laat het spel er willekeurig een
+  kiezen, of neem een van de **geselecteerde verdelingen**.
+- **Vijf moeilijkheidsniveaus.** Elk spel biedt voor elk niveau drie geselecteerde verdelingen, van heel makkelijk tot
+  heel moeilijk. Alle zijn bewezen winbaar. De niveaus komen uit metingen: hoeveel werk de oplosser nodig had, hoe lang
+  de winnende lijn is en of het alleen volgen van de hints de verdeling wint.
+
+Winbare verdelingen, de winbaarheidscontrole en de geselecteerde verdelingen werken in elk spel, behalve in de
+Schorpioen-familie.
 
 ## Hulp tijdens het spelen
 
-- **Gidspaneel** (`g`): de spelgegevens, het doel van het spel, de toetsen (met een teken bij wat nu werkt) en de muisacties. Vanaf 130 kolommen staat het naast het bord, met bovenaan een knop **Nieuw spel**; op smallere terminals opent het in een venster.
-- **Zettenpaneel** (`v`): elke zet die je nu kunt doen, met zijn toets, en de reden wanneer een zet niet mogelijk is.
-- **Hints** (`h`): het spel markeert een zet op het bord en noemt die. Hints gebruiken alleen wat je kunt zien: ze kijken nooit in verborgen kaarten of in de stapel.
-- **Snelle zetten**: `a` stuurt de kaarten onder de cursor naar hun beste doel, `e` doet hetzelfde voor de bovenste kaart van de aflegstapel, vanaf elke plek op het bord, en een dubbelklik werkt als `a`. Snelle zetten kun je uitzetten in de instellingen of in de snelle opties (`o`) als je elke kaart zelf wilt neerleggen.
-- **Automatisch voltooien**: zodra de overwinning zeker is, worden de resterende zetten voor je gespeeld. Dit kan uitgezet worden.
+- **Gidspaneel** (`g`): de spelgegevens, het doel, de toetsen (met een markering bij wat nu werkt) en de muisgebaren.
+  Vanaf 130 kolommen staat het naast het speelveld, met bovenaan een knop **Nieuw spel**; op smallere terminals opent
+  het in een venster.
+- **Zettenpaneel** (`v`): de acties van het spel met hun toetsen, gemarkeerd wanneer ze nu werken, en de reden wanneer
+  ze dat niet doen (als de hoogte het toelaat, of in het eigen venster). De stapelactie heet hier "Stapel draaien", in
+  de gids en in de regel `Actie:` onder het speelveld.
+- **Hints** (`h`): het spel markeert een zet op het speelveld en noemt die. Hints gebruiken alleen wat je kunt zien: ze
+  kijken nooit in dichte kaarten of in de stapel.
+- **Snelle zetten**: `a` stuurt de kaarten onder de cursor naar hun beste doel, `e` doet hetzelfde voor de bovenste kaart
+  van de aflegstapel vanaf elke plek op het speelveld, en een dubbelklik werkt als `a`. Snelle zetten kun je uitzetten
+  in Instellingen of in de snelle opties (`o`) als je elke kaart liever zelf neerlegt.
+- **Aflegtoets (`e`)**: Automatisch (het beste doel, zoals hierboven), Halfautomatisch (op de stapel onder de cursor,
+  als die de kaart aanneemt) of Uit. Je stelt hem in bij Instellingen, Spel en in de snelle opties.
+- **Automatisch voltooien**: zodra de winst zeker is, worden de resterende zetten voor je gespeeld. Je kunt het
+  uitzetten; `f` rondt het spel dan af zodra de winst zeker is.
 - **Ongedaan maken en opnieuw** (`u`, `r`), met een optie om zonder ongedaan maken te spelen.
 
 ## Toetsenbord en muis
 
-Elke actie werkt met het toetsenbord en met de muis. Klik op een kaart om hem op te pakken en op een doel om hem neer te leggen, dubbelklik voor een snelle zet, sleep een kaart naar zijn doel en klik met de rechtermuisknop om hem terug te leggen. Voetteksten en knoppen zoals Nieuw spel of Sluiten tonen hun toets, en het actieve tabblad van een venster ziet er nooit uit als de knop in focus. Het helpvenster (`?`) toont elke toets; het kan ook aan de zijkant van het scherm vastgezet blijven (`d`).
+Elke actie werkt met het toetsenbord en met de muis. Klik op een kaart om die op te pakken en op een doel om die neer te
+leggen, dubbelklik voor een snelle zet, sleep een kaart naar haar doel en klik met de rechtermuisknop om haar terug te
+leggen. Voetteksten en knoppen zoals Nieuw spel of Sluiten tonen hun toets, en het actieve tabblad van een venster ziet
+er nooit uit als de knop met focus. Het helpvenster (`?`) toont elke toets; het kan ook aan de zijkant van het scherm
+blijven staan (`d`). `q` vraagt of je wilt afsluiten, op elk scherm.
 
 ## Instellingen
 
-De instellingen hebben vijf tabbladen:
+Instellingen heeft vijf tabbladen:
 
-- **Populair** opent als eerste en verzamelt de instellingen die het vaakst veranderd worden: taal, thema, slechtziendheid, kaartgrootte, voorkantstijl, geluid, muziek en automatisch voltooien.
-- **Kaarten** bevat alles over de kaarten: stijlen van voor- en achterkant, kleur van de voorkant, vierkleurenspel, kleur van de achterkant, kaartgrootte, de tafel, het auragebied en doelmarkeringen.
-- **Scherm** bevat alles over het venster: taal, slechtziendheid, thema, kleurenzicht, interfacegrootte, symbolen, kleurdiepte, volledig scherm en venstergrootte, het oXySol-lettertype, het lettertype en de grootte en de procesprioriteit.
-- **Geluid** bevat de klankkleur, het totale geluid, een schakelaar en een niveau voor muziek en spel-, winst- en menugeluiden, de muziekgenres, waar muziek speelt en de winstvieringen.
-- **Spel** bevat de hulpmiddelen: het gidspaneel en het zettenpaneel, automatisch voltooien, snelle zetten, de vijf spelregels en het wissen van de geschiedenis.
+- **Populair** opent als eerste en bundelt de instellingen die het vaakst worden gewijzigd: taal, thema,
+  slechtziendheid, kaartgrootte, voorkantstijl, geluid, muziek en automatisch voltooien.
+- **Kaarten** bevat alles over de kaarten: de stijl van de voorkant en de achterkant, de kleur van de voorkant, het
+  vierkleurendek, de kleur van de achterkant, de kaartgrootte, de tafel, het auragebied en de doelmarkeringen.
+- **Scherm** bevat alles over het venster: taal, slechtziendheid, thema, kleurenzicht, interfacegrootte, minder beweging,
+  symbolen, kleurdiepte, volledig scherm en venstergrootte, het oXySol-lettertype, het lettertype met zijn grootte, en de
+  procesprioriteit.
+- **Geluid** bevat de klankkleur, het totale geluid, een schakelaar en een niveau voor muziek, spel-, winst- en
+  menugeluiden, de muziekgenres, waar muziek speelt, of muziek bij winst dempt, en de winstvieringen. De klankkleur
+  verandert hoe elk effect en elk stuk klinkt; de genres kiezen welke stukken spelen.
+- **Spel** bevat de hulpmiddelen: het gidspaneel en het zettenpaneel, automatisch voltooien, snelle zet, de aflegtoets,
+  de zeven [regelopties](#regelopties) en het wissen van geschiedenis en statistieken.
 
-Een voorbeeld naast de lijst toont een wijziging voordat je die behoudt op Populair, Kaarten en Scherm. Geluid en Spel hebben geen voorbeeld en centreren hun lijst.
+Een voorbeeld naast de lijst toont een wijziging voordat je die bewaart, op Populair, Kaarten en Scherm. Geluid en Spel
+hebben geen voorbeeld en centreren hun lijst.
 
 ## Kaarten en tafel
 
-- **Zeven voorkantstijlen**: Internationaal, Frans, Duits, Italiaans, Spaans, Zwitsers en Hongaars, elk met zijn eigen kleurtekens of letters voor hofkaarten.
-- **Twee achterkantstijlen** (Rooster en Ornament) en kleur van de achterkant uit het thema, Monokai of Dracula.
+- **Zeven voorkantstijlen**: Internationaal, Frans, Duits, Italiaans, Spaans, Zwitsers en Hongaars, elk met eigen
+  kleurtekens of hofkaartletters.
+- **Twee achterkantstijlen** (Rooster en Ornament) en de **kleur van de achterkant** uit het thema, Monokai of Dracula.
 - **Kleur van de voorkant**: die van het thema, wit, ivoor, lichtgrijs of donker.
-- **Tafel**: de kleur van het thema, groen laken, blauw, rood, grijs, bruin of zwart, en het oppervlak effen, vilt of gelijnd.
-- **Kaartgrootte**: maak de kaarten groter met `]` en kleiner met `[`; `0` herstelt de automatische grootte die in het venster past. Lange kolommen sluiten dichter op elkaar zodat hun laatste kaart altijd volledig zichtbaar blijft, en de kaarten worden alleen kleiner als dichter op elkaar sluiten niet genoeg is.
+- **Tafelkleur**: die van het thema, groen laken, blauw, rood, grijs, bruin of zwart. **Tafelstructuur**: effen, vilt of
+  gelijnd.
+- **Kaartgrootte**: maak de kaarten groter met `]` en kleiner met `[`; `0` keert terug naar de automatische grootte die
+  in het venster past. Lange kolommen sluiten dichter op elkaar zodat hun laatste kaart altijd volledig zichtbaar
+  blijft, en de kaarten worden pas kleiner als dat niet genoeg is.
 
 ## Thema's en toegankelijkheid
 
-Vijf thema's: **Donker** en **Licht** voor het dagelijks spelen, **Hoog contrast** voor slechtziendheid, **Monokai** en **Dracula**. Elk wordt hier in dezelfde positie getoond.
+Vijf thema's: **Donker** en **Licht** voor het dagelijks spel, **Hoog contrast** voor slechtziendheid, **Monokai** en
+**Dracula**. Elk thema staat hieronder in dezelfde positie.
 
 ![Het thema Donker](../img/nl/theme-dark.svg)
 
@@ -70,23 +122,47 @@ Vijf thema's: **Donker** en **Licht** voor het dagelijks spelen, **Hoog contrast
 
 ![Het thema Dracula](../img/nl/theme-dracula.svg)
 
-- **Slechtziendheid.** Eén schakelaar, aangeboden bij de eerste start en in de instellingen: tekstcontrast van minstens 7:1 in elk thema, de grootst mogelijke kaarten die passen, een dikke gloed, vet gedrukte rang en kleurteken, grotere focus- en doelmarkeringen en, in de klassieke Windows-console, een groter lettertype. Elk onderdeel blijft aan te passen, en als je de modus uitzet, komen je eerdere instellingen terug.
-- **Kleurenzicht.** Modi voor protanopie, deuteranopie, tritanopie en monochroom veranderen de kleuren zodat de dingen die je uit elkaar moet kunnen houden, uit elkaar blijven. Het **vierkleurendek** geeft elke kleur een eigen kleur: schoppen zwart, harten rood, ruiten blauw en klaveren groen.
-- **Kleur is nooit het enige signaal.** Kleuren zijn tekens (♠ ♥ ♦ ♣) naast de rang, het item in focus is met een teken gemarkeerd, opgepakte kaarten en doelen hebben hun eigen markeringen, winbaarheidsresultaten dragen ✓ of ✗, en een regel onder het bord zegt in woorden waar de cursor staat en wat hij kan doen.
+- **Slechtziendheid.** Eén schakelaar, aangeboden bij de eerste start en in Instellingen: tekstcontrast van minstens 7:1
+  in elk thema, de grootste kaarten die passen, een dikke aura, vette rang en kleurteken, grotere focus- en
+  doelmarkeringen, en in de klassieke Windows-console een groter lettertype. Elk onderdeel blijft apart instelbaar, en
+  de modus uitzetten herstelt je eerdere instellingen.
+- **Kleurenzicht.** Modi voor protanopie, deuteranopie, tritanopie en monochroom veranderen de kleuren zodat wat je uit
+  elkaar moet houden, uit elkaar blijft. Het **vierkleurendek** geeft elke kaartkleur een eigen tint: schoppen zwart,
+  harten rood, ruiten blauw en klaveren groen.
+- **Kleur is nooit het enige signaal.** De kleuren staan als tekens (♠ ♥ ♦ ♣) naast de rang, het item met focus heeft
+  een symbool, opgepakte kaarten en doelen hebben hun eigen markeringen, winbaarheidsresultaten dragen ✓, ✗ of ?, en
+  twee regels onder het speelveld zeggen in woorden waar de cursor staat (`Nu:`) en wat je daar kunt doen (`Actie:`). De
+  [toegankelijkheidspagina](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) van de
+  wiki heeft de details.
 
 ## Statistieken
 
-Het statistiekenscherm toont de resultaten per spel (overwinningen, reeksen, beste tijd en minste zetten) en een geschiedenis van elke verdeling, de nieuwste eerst en in je lokale tijd. Vanuit de geschiedenis kun je een seed opnieuw spelen, hem kopiëren, of de oplosser laten controleren of een verdeling winbaar was.
+Het statistiekenscherm toont de resultaten per spel (overwinningen, reeksen, beste tijd en minste zetten) en een
+geschiedenis van elke verdeling, de nieuwste eerst en in je lokale tijd. Vanuit de geschiedenis kun je een seed opnieuw
+spelen, hem kopiëren, of de oplosser laten controleren of een verdeling winbaar was.
+
+## Prestaties
+
+Vijf prestaties om te behalen: Eerste spel, Eerste winst, Eerste herstart, Winst na herstart en Tien keer winnen. Als je
+er een behaalt, verschijnt een paar seconden onderaan het scherm een melding met het pictogram en de naam. Het scherm
+Prestaties in het hoofdmenu somt ze alle op met de voorwaarde en de datum waarop je ze hebt behaald; een prestatie die je
+nog niet hebt, toont `·` en "Nog niet", zodat het verschil niet van kleur afhangt.
 
 ## Windows-console
 
-Op Windows bezit een spel dat met een dubbelklik of met `oxysol -n` gestart wordt, zijn eigen consolevenster. Het opent standaard op volledig scherm, en in een venster kun je de grootte in de instellingen kiezen: 130 × 40, 195 × 60 of 260 × 80. Een spel dat in een al geopende console start, laat die console zoals ze is. In de klassieke Windows-console veranderen Ctrl+Plus, Ctrl+Min en Ctrl+0 de lettergrootte van de console; andere terminals zoomen met hun eigen toetsen.
+Op Windows hoort bij een spel dat je met een dubbelklik of met `oxysol -n` start, een eigen consolevenster. Het opent
+standaard op volledig scherm, en in venstermodus kies je de grootte in Instellingen: Klein (130x40), Gemiddeld (195x60)
+of Groot (260x80). Een spel dat in een al geopende console start, laat die console zoals hij is. In de klassieke
+Windows-console veranderen Ctrl+Plus, Ctrl+Min en Ctrl+0 de lettergrootte van de console; andere terminals zoomen met hun
+eigen toetsen.
 
 ## Talen
 
-Het spel is beschikbaar in negen talen: Engels, Pools, Duits, Spaans, Frans, Italiaans, Nederlands, Braziliaans Portugees en Oekraïens. Kies er een met de vlaggenkiezer linksboven in het hoofdmenu, of in de instellingen; hij geldt meteen. Deze website is beschikbaar in dezelfde negen talen.
+Het spel is beschikbaar in negen talen: Engels, Pools, Duits, Spaans, Frans, Italiaans, Nederlands, Braziliaans-Portugees
+en Oekraïens. Kies er een met de vlaggenkiezer linksboven in het hoofdmenu, of in Instellingen; de keuze geldt meteen.
+Deze website is in dezelfde negen talen beschikbaar.
 
 ## Wat het nog niet is
 
-oXySol is een pre-release. Reken op ruwe randjes, en laat ons die weten via de
+oXySol is een voorlopige versie. Reken op ruwe randjes en meld ze in de
 [issuetracker](https://github.com/beoArcha/oXyFlow.Solitaire/issues).
