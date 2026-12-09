@@ -4,61 +4,113 @@
 
 ## Jogos
 
-Quatorze jogos em seis famílias, um só programa, um só conjunto de teclas:
+Vinte e um jogos em oito famílias, um só programa, um só conjunto de teclas:
 
 - **Klondike**: comprar 1 ou comprar 3.
 - **Spider**: 1, 2 ou 4 naipes.
-- **FreeCell**.
+- **Família FreeCell**: FreeCell, Baker's Game, Eight Off e Seahaven Towers.
 - **Pirâmide**: relaxada ou clássica.
 - **Família Yukon**: Yukon, Paciência russa, Alasca, Moosehide e Australiana.
-- **Golf**: limpar sete colunas sobre o descarte, um valor acima ou abaixo de cada vez.
+- **Família Escorpião**: Escorpião, Vespa e Três ratos cegos.
+- **Golf**: limpe sete colunas jogando as cartas no descarte, um valor acima ou abaixo de cada vez.
+- **TriPeaks**: limpe os três picos no descarte, um valor acima ou abaixo de cada vez.
 
-O menu de jogos organiza os jogos sob títulos de família, marca com uma estrela os populares, guarda seus favoritos em uma lista própria e encontra um jogo enquanto você digita o nome dele. As regras de cada jogo estão na janela de ajuda (`i`, "Como jogar").
+O menu de jogos lista os jogos sob títulos de família que se recolhem e se expandem, marca os populares com uma
+estrela, guarda seus favoritos em uma lista própria e encontra um jogo enquanto você digita o nome dele. As regras de
+cada jogo estão na janela de ajuda (`i`, "Como jogar") e, com mais detalhes, na
+[wiki](https://github.com/beoArcha/oXyFlow.Solitaire/tree/main/docs/wiki/rules) (em inglês).
+
+### Opções de regra
+
+Sete linhas em Configurações, Jogabilidade, mudam as regras do próximo jogo: Klondike: passagens do monte (Sem limite, 3
+ou 1) e Klondike: coluna vazia (Só Rei ou Qualquer carta), a regra de distribuição do Spider (Primeiro encher colunas ou
+Mesmo com coluna vazia), as células livres do FreeCell (1 a 4, para FreeCell e Baker's Game), Golf: Rei e Ás, Golf: sobre
+um Rei e TriPeaks: Rei e Ás. Uma regra alterada aparece na mesa. Jogos vencíveis, as partidas selecionadas e a
+verificação "Vencível?" exigem as regras padrão.
 
 ## Distribuições: sementes, jogos vencíveis e dificuldade
 
-Cada distribuição tem uma **semente**. Copie-a com `c` para repetir a distribuição ou compartilhá-la.
+Toda distribuição tem uma **semente**. Copie-a com `c` para repetir a distribuição ou compartilhá-la.
 
-- **Somente distribuições vencíveis.** Um novo jogo pode esperar por uma distribuição que o resolvedor integrado tenha comprovado como vencível. O resolvedor conhece cada carta, então "vencível" significa que a distribuição pode ser vencida, não que seja fácil.
-- **Novo jogo com semente.** Escolha primeiro o jogo, depois de onde vem a semente: digitar uma, escolher uma das distribuições que você já jogou (a mais recente primeiro, com o resultado e o tempo), deixar o jogo sortear uma delas ou pegar uma das **distribuições selecionadas**.
-- **Cinco níveis de dificuldade.** Cada jogo oferece três distribuições selecionadas por nível, de muito fácil a muito difícil. Todas são comprovadamente vencíveis. Os níveis vêm de medições: quanto trabalho o resolvedor precisou, quão longa é a linha vencedora e se seguir apenas as dicas basta para vencer a distribuição.
+- **Apenas jogos vencíveis.** Um novo jogo pode esperar por uma distribuição que o resolvedor integrado comprovou como
+  vencível. O resolvedor conhece cada carta, então "vencível" significa que a distribuição pode ser vencida, não que
+  seja fácil. Ligue ou desligue com `w` no menu de jogos.
+- **Vencível?** Durante o jogo, `w` faz ao resolvedor duas perguntas de uma vez e mostra as duas respostas na mesa: se
+  esta distribuição pode ser vencida (`Este jogo:`) e se ela ainda pode ser vencida de onde você está (`Daqui:`). Cada
+  resposta é vencível, não vencível ou incerto, com um sinal além de uma cor.
+- **Novo jogo com semente.** Escolha primeiro o jogo, depois de onde vem a semente: digitar uma, escolher uma das
+  distribuições que você já jogou (a mais recente primeiro, com o resultado e o tempo), deixar o jogo sortear uma delas
+  ou pegar uma das **partidas selecionadas**.
+- **Cinco níveis de dificuldade.** Cada jogo oferece três partidas selecionadas para cada nível, de muito fácil a muito
+  difícil. Todas são comprovadamente vencíveis. Os níveis vêm de medições: quanto trabalho o resolvedor precisou, quão
+  longa é a linha vencedora e se seguir apenas as dicas basta para vencer a distribuição.
+
+Jogos vencíveis, a verificação "Vencível?" e as partidas selecionadas funcionam em todos os jogos, exceto na família
+Escorpião.
 
 ## Ajuda durante o jogo
 
-- **Painel guia** (`g`): os dados da partida, o objetivo do jogo, as teclas (marcando as que funcionam agora) e as ações do mouse. A partir de 130 colunas, ele fica ao lado da mesa, com um botão **Novo jogo** no topo; em terminais mais estreitos, abre em uma janela.
-- **Painel de movimentos** (`v`): cada jogada que você pode fazer agora, com sua tecla, e o motivo quando uma jogada não é possível.
-- **Dicas** (`h`): o jogo marca uma jogada na mesa e a nomeia. As dicas usam apenas o que você pode ver: nunca olham as cartas viradas para baixo nem o monte.
-- **Jogadas rápidas**: `a` envia as cartas sob o cursor para o melhor destino, `e` faz o mesmo com a carta do topo do descarte a partir de qualquer ponto da mesa, e o clique duplo funciona como `a`. As jogadas rápidas podem ser desligadas nas configurações ou nas opções rápidas (`o`), se você preferir posicionar cada carta sozinho.
-- **Conclusão automática**: quando a vitória é certa, as jogadas restantes são feitas por você. Pode ser desligada.
+- **Painel guia** (`g`): os dados do jogo, o objetivo, as teclas (marcando as que funcionam agora) e os gestos do mouse.
+  A partir de 130 colunas, ele fica ao lado da mesa, com um botão **Novo jogo** no topo; em terminais mais estreitos,
+  abre em uma janela.
+- **Painel de movimentos** (`v`): as ações do jogo com suas teclas, marcadas quando funcionam agora, e o motivo quando não
+  funcionam (quando há altura suficiente, ou na janela própria do painel). A ação do monte chama-se "Virar monte" aqui,
+  no guia e na linha `Faça:` sob a mesa.
+- **Dicas** (`h`): o jogo marca uma jogada na mesa e a nomeia. As dicas usam apenas o que você pode ver: nunca olham as
+  cartas viradas para baixo nem o monte.
+- **Jogadas rápidas**: `a` envia as cartas sob o cursor para o melhor destino, `e` faz o mesmo com a carta do topo do
+  descarte de qualquer ponto da mesa, e um clique duplo funciona como `a`. As jogadas rápidas podem ser desligadas em
+  Configurações ou nas opções rápidas (`o`), se você preferir colocar cada carta sozinho.
+- **Tecla descarte (`e`)**: Automático (o melhor destino, como acima), Semiautomático (sobre o monte sob o cursor, se ele
+  aceitar a carta) ou Desligado. Ela é definida em Configurações, Jogabilidade, e nas opções rápidas.
+- **Conclusão automática**: quando a vitória é certa, as jogadas restantes são feitas para você. Pode ser desligada; `f`
+  então conclui o jogo assim que a vitória é certa.
 - **Desfazer e refazer** (`u`, `r`), com uma opção para jogar sem desfazer.
 
 ## Teclado e mouse
 
-Cada ação funciona com o teclado e com o mouse. Clique em uma carta para pegá-la e em um destino para soltá-la, dê clique duplo para uma jogada rápida, arraste uma carta até o destino e clique com o botão direito para devolvê-la. Os rodapés e botões como Novo jogo ou Fechar mostram sua tecla, e a aba ativa de uma janela nunca parece o botão em foco. A janela de ajuda (`?`) lista cada tecla; ela também pode ficar acoplada na lateral da tela (`d`).
+Cada ação funciona com o teclado e com o mouse. Clique em uma carta para pegá-la e em um destino para soltá-la, dê um
+clique duplo para uma jogada rápida, arraste uma carta até o destino, clique com o botão direito para devolvê-la. Os
+rodapés das telas e botões de atalho como Novo jogo ou Fechar mostram sua tecla, e a aba ativa de uma janela nunca se
+parece com o botão em foco. A janela de ajuda (`?`) lista todas as teclas; ela também pode ficar ancorada na lateral da
+tela (`d`). `q` pergunta se você quer sair, em qualquer tela.
 
 ## Configurações
 
-As configurações têm cinco abas:
+Configurações tem cinco abas:
 
-- **Populares** abre primeiro e reúne as configurações mais alteradas: idioma, tema, baixa visão, tamanho das cartas, estilo das faces, som, música e conclusão automática.
-- **Cartas** reúne tudo sobre as cartas: estilos de face e verso, cor das faces, baralho de quatro cores, cor dos versos, tamanho das cartas, a mesa, o alcance da aura e as marcas de destino.
-- **Tela** reúne tudo sobre a janela: idioma, baixa visão, tema, visão de cores, tamanho da interface, símbolos, profundidade de cor, tela cheia e tamanho da janela, a fonte oXySol, a fonte e seu tamanho e a prioridade do processo.
-- **Som** reúne o timbre, o som geral, um interruptor e um nível para a música e os sons de jogo, vitória e menu, os gêneros musicais, onde a música toca e as celebrações de vitória.
-- **Jogabilidade** reúne as ajudas: os painéis guia e de movimentos, conclusão automática, jogadas rápidas, as cinco regras de jogo e a limpeza do histórico.
+- **Populares** abre primeiro e reúne as configurações alteradas com mais frequência: idioma, tema, baixa visão, tamanho
+  das cartas, estilo das faces, som, música e conclusão automática.
+- **Cartas** guarda tudo sobre as cartas: estilos de face e de verso, a cor das faces, o baralho de quatro cores, a cor
+  dos versos, o tamanho das cartas, a mesa, o alcance da aura e as marcas de destino.
+- **Tela** guarda tudo sobre a janela: idioma, baixa visão, tema, visão de cores, tamanho da interface, movimento
+  reduzido, símbolos, profundidade de cor, tela cheia e tamanho da janela, a fonte oXySol, a fonte e o tamanho dela, e a
+  prioridade do processo.
+- **Som** guarda o timbre, o som geral, um interruptor e um nível para música e para os efeitos de jogo, de vitória e de
+  menu, os gêneros musicais, onde a música toca, se a música suaviza na vitória e as celebrações de vitória. O timbre muda
+  o som de cada efeito e de cada peça; os gêneros escolhem quais peças tocam.
+- **Jogabilidade** guarda as ajudas: os painéis guia e de movimentos, a conclusão automática, a jogada rápida, a tecla
+  descarte, as sete [opções de regra](#opções-de-regra) e a limpeza do histórico e das estatísticas.
 
-Uma prévia ao lado da lista mostra uma mudança antes de você mantê-la em Populares, Cartas e Tela. Som e Jogabilidade não têm prévia e centralizam sua lista.
+Uma prévia ao lado da lista mostra uma mudança antes de você mantê-la em Populares, Cartas e Tela. Som e Jogabilidade não
+têm prévia e centralizam a lista.
 
 ## Cartas e mesa
 
-- **Sete estilos de faces**: Internacional, Francês, Alemão, Italiano, Espanhol, Suíço e Húngaro, cada um com seus próprios símbolos de naipe ou letras das figuras.
-- **Dois estilos de verso** (Treliça e Ornamento) e a cor de verso vinda do tema, Monokai ou Dracula.
-- **Cor das faces**: o do tema, branco, marfim, cinza claro ou escuro.
-- **Mesa**: a cor do tema, feltro verde, azul, vermelho, cinza, marrom ou preto, e a superfície lisa, de feltro ou pautada.
-- **Tamanho das cartas**: aumente as cartas com `]` e diminua com `[`; `0` volta ao tamanho automático que cabe na janela. Colunas longas se aproximam para que a última carta fique sempre totalmente visível, e as cartas só diminuem quando aproximar a coluna não basta.
+- **Sete estilos de face**: Internacional, Francês, Alemão, Italiano, Espanhol, Suíço e Húngaro, cada um com seus
+  próprios símbolos de naipe ou letras das figuras.
+- **Dois estilos de verso** (Treliça e Ornamento) e a **cor dos versos** do tema, Monokai ou Dracula.
+- **Cor das faces**: a do tema, branco, marfim, cinza claro ou escuro.
+- **Cor da mesa**: a do tema, feltro verde, azul, vermelho, cinza, marrom ou preto. **Textura da mesa**: lisa, feltro ou
+  pautada.
+- **Tamanho das cartas**: aumente as cartas com `]` e diminua com `[`; `0` volta ao tamanho automático que cabe na
+  janela. Colunas longas se aproximam para que a última carta fique sempre totalmente visível, e as cartas só diminuem
+  quando aproximar as colunas não basta.
 
 ## Temas e acessibilidade
 
-Cinco temas: **Escuro** e **Claro** para o dia a dia, **Alto contraste** para baixa visão, **Monokai** e **Dracula**. Cada um é mostrado aqui na mesma posição.
+Cinco temas: **Escuro** e **Claro** para o jogo do dia a dia, **Alto contraste** para baixa visão, **Monokai** e
+**Dracula**. Cada um é mostrado aqui na mesma posição.
 
 ![O tema Escuro](../img/pt/theme-dark.svg)
 
@@ -70,21 +122,45 @@ Cinco temas: **Escuro** e **Claro** para o dia a dia, **Alto contraste** para ba
 
 ![O tema Dracula](../img/pt/theme-dracula.svg)
 
-- **Baixa visão.** Uma única chave, oferecida na primeira execução e nas configurações: contraste de texto de pelo menos 7:1 em qualquer tema, as maiores cartas que couberem, um halo grosso, valor e naipe em negrito, marcas de foco e de destino maiores e, no console clássico do Windows, uma fonte maior. Cada parte continua ajustável, e desligar o modo restaura suas configurações anteriores.
-- **Visão de cores.** Modos para protanopia, deuteranopia, tritanopia e monocromático mudam as cores para que o que você precisa distinguir continue distinguível. O **baralho de quatro cores** dá a cada naipe a sua cor: espadas pretas, copas vermelhas, ouros azuis e paus verdes.
-- **A cor nunca é o único sinal.** Os naipes são símbolos (♠ ♥ ♦ ♣) ao lado do valor, o item em foco leva uma marca, as cartas pegas e os destinos têm marcas próprias, os resultados de partida vencível trazem ✓ ou ✗, e uma linha sob a mesa diz em palavras onde está o cursor e o que ele pode fazer.
+- **Baixa visão.** Um único interruptor, oferecido na primeira execução e em Configurações: contraste de texto de pelo
+  menos 7:1 em qualquer tema, as maiores cartas que couberem, uma aura grossa, valor e naipe em negrito, marcas de foco
+  e de destino maiores e, no console clássico do Windows, uma fonte maior. Cada parte continua ajustável, e desligar o
+  modo restaura suas configurações anteriores.
+- **Visão de cores.** Modos para protanopia, deuteranopia, tritanopia e monocromático mudam as cores para que o que você
+  precisa distinguir continue distinguível. O **baralho de quatro cores** dá a cada naipe a sua própria cor: espadas
+  pretas, copas vermelhas, ouros azuis e paus verdes.
+- **A cor nunca é o único sinal.** Os naipes são símbolos (♠ ♥ ♦ ♣) ao lado do valor, o item em foco leva um símbolo, as
+  cartas pegas e os destinos têm marcas próprias, os resultados de vencibilidade trazem ✓, ✗ ou ?, e duas linhas sob a
+  mesa dizem em palavras onde está o cursor (`Agora:`) e o que você pode fazer ali (`Faça:`). A
+  [página de acessibilidade](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) da wiki
+  tem os detalhes.
 
 ## Estatísticas
 
-A tela de estatísticas mostra os resultados de cada jogo (vitórias, sequências, melhor tempo e menos jogadas) e um histórico de cada distribuição, a mais recente primeiro e no seu horário local. Pelo histórico você pode jogar uma semente de novo, copiá-la ou pedir ao resolvedor que verifique se uma distribuição era vencível.
+A tela de estatísticas mostra os resultados de cada jogo (vitórias, séries, melhor tempo e menos jogadas) e o histórico
+de cada partida, da mais recente para a mais antiga e no seu horário local. Pelo histórico você pode jogar uma semente
+novamente, copiá-la ou pedir ao resolvedor que verifique se uma partida era vencível.
+
+## Conquistas
+
+Cinco conquistas para obter: Primeiro jogo, Primeira vitória, Primeiro reinício, Vitória após reinício e Dez vitórias.
+Quando você obtém uma, um aviso com o ícone e o nome dela aparece por alguns segundos na parte de baixo da tela. A tela
+de Conquistas no menu principal lista todas com a condição e a data em que cada uma foi obtida; uma que ainda não foi
+obtida mostra `·` e "Ainda não", então a diferença não depende da cor.
 
 ## Console do Windows
 
-No Windows, um jogo iniciado com um clique duplo, ou com `oxysol -n`, tem a própria janela de console. Ele abre em tela cheia por padrão, e em modo janela você pode escolher o tamanho nas configurações: 130 × 40, 195 × 60 ou 260 × 80. Um jogo iniciado em um console que já está aberto deixa esse console como está. No console clássico do Windows, Ctrl+Mais, Ctrl+Menos e Ctrl+0 mudam o tamanho da fonte do console; outros terminais ampliam com as próprias teclas.
+No Windows, um jogo iniciado com um clique duplo, ou com `oxysol -n`, tem a própria janela de console. Ele abre em tela
+cheia por padrão, e em modo janela você pode escolher o tamanho em Configurações: Pequeno (130x40), Médio (195x60) ou
+Grande (260x80). Um jogo iniciado em um console que já está aberto deixa esse console como está. No console clássico do
+Windows, Ctrl+Mais, Ctrl+Menos e Ctrl+0 mudam o tamanho da fonte do console; outros terminais ampliam com as próprias
+teclas.
 
 ## Idiomas
 
-O jogo está disponível em nove idiomas: inglês, polonês, alemão, espanhol, francês, italiano, holandês, português do Brasil e ucraniano. Escolha um com o seletor de bandeiras no canto superior esquerdo do menu principal, ou nas configurações; a mudança vale na hora. Este site está disponível nos mesmos nove idiomas.
+O jogo está disponível em nove idiomas: inglês, polonês, alemão, espanhol, francês, italiano, holandês, português do
+Brasil e ucraniano. Escolha um com o seletor de bandeiras no canto superior esquerdo do menu principal, ou em
+Configurações; a mudança vale na hora. Este site está disponível nos mesmos nove idiomas.
 
 ## O que ainda não é
 

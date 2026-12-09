@@ -2,12 +2,13 @@
 
 # oXySol
 
-Quatorze jogos de paciência para o terminal: **Klondike, Spider, FreeCell, Pirâmide, a família Yukon e Golf** em um único programa, `oxysol`.
-Funciona em qualquer terminal moderno e pode ser jogado com teclado ou mouse.
+Vinte e um jogos de paciência para o terminal: **Klondike, Spider, a família FreeCell, Pirâmide, a família Yukon, a
+família Escorpião, Golf e TriPeaks**, em um único programa, `oxysol`. Roda em qualquer terminal moderno e se joga com o
+teclado ou o mouse.
 
-![Klondike no oXySol: a mesa, o painel do guia e o painel de jogadas possíveis](../img/pt/klondike.svg)
+![Klondike no oXySol: a mesa, o painel guia e o painel de movimentos](../img/pt/klondike.svg)
 
-**Situação:** versão de pré-lançamento, em desenvolvimento.
+**Situação:** versão de teste 0.7, em desenvolvimento.
 
 ## Baixe
 
@@ -15,9 +16,11 @@ Funciona em qualquer terminal moderno e pode ser jogado com teclado ou mouse.
 Todas as versões estão na [página de lançamentos](https://github.com/beoArcha/oXyFlow.Solitaire/releases).
 
 - [Baixe uma versão pronta ou compile a partir do código-fonte](install.md) no Windows, Linux ou macOS.
-- [Recursos](features.md): partidas selecionadas por dificuldade, dicas, baixa visão e visão de cores, estilos de carta, estatísticas e idiomas.
-- [Capturas de tela e animações](gallery.md) de todos os jogos e telas.
+- [Recursos](features.md): opções de regra, jogos vencíveis e partidas selecionadas por dificuldade, dicas, baixa visão e
+  visão de cores, estilos de carta, estatísticas, conquistas e idiomas.
+- [Capturas de tela e animações](gallery.md) dos jogos e das telas.
 
 Código-fonte e relatos de problemas: [beoArcha/oXyFlow.Solitaire](https://github.com/beoArcha/oXyFlow.Solitaire).
 As regras dos jogos estão na
-[wiki](https://github.com/beoArcha/oXyFlow.Solitaire/tree/main/docs/wiki/rules) (em inglês).
+[wiki](https://github.com/beoArcha/oXyFlow.Solitaire/tree/main/docs/wiki/rules) (em inglês), e a
+[página de acessibilidade](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) também.

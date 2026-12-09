@@ -2,22 +2,25 @@
 
 # oXySol
 
-Veertien solitairespellen voor je terminal: **Klondike, Spider, FreeCell, Piramide, de Yukon-familie en Golf** in één programma, `oxysol`.
-Het werkt in elke moderne terminal en je speelt het met het toetsenbord of de muis.
+Eenentwintig patiencespellen voor de terminal: **Klondike, Spider, de FreeCell-familie, Piramide, de Yukon-familie, de
+Schorpioen-familie, Golf en TriPeaks**, in één programma, `oxysol`. Het draait in elke moderne terminal en je speelt het
+met het toetsenbord of met de muis.
 
-![Klondike in oXySol: het speelveld, het gidspaneel en het paneel met mogelijke zetten](../img/nl/klondike.svg)
+![Klondike in oXySol: het speelveld, het gidspaneel en het zettenpaneel](../img/nl/klondike.svg)
 
-**Status:** voorlopige versie, in ontwikkeling.
+**Status:** testversie 0.7, in ontwikkeling.
 
 ## Downloaden
 
-**Nieuwste versie:** [{{VERSION}}]({{RELEASE_URL}}). Dat is de nieuwste versie, voorlopige versies inbegrepen.
+**Nieuwste versie:** [{{VERSION}}]({{RELEASE_URL}}). Dat is de meest recente versie, voorlopige versies inbegrepen.
 Alle versies staan op de [releasepagina](https://github.com/beoArcha/oXyFlow.Solitaire/releases).
 
 - [Download een kant-en-klare versie of bouw het programma vanuit de broncode](install.md) op Windows, Linux of macOS.
-- [Functies](features.md): uitgekozen verdelingen per moeilijkheidsgraad, hints, slechtziendheid en kleurenzicht, kaartstijlen, statistieken en talen.
-- [Schermafbeeldingen en animaties](gallery.md) van alle spellen en schermen.
+- [Functies](features.md): regelopties, winbare verdelingen en geselecteerde verdelingen per moeilijkheidsgraad, hints,
+  slechtziendheid en kleurenzicht, kaartstijlen, statistieken, prestaties en talen.
+- [Schermafbeeldingen en animaties](gallery.md) van spellen en schermen.
 
 Broncode en meldingen: [beoArcha/oXyFlow.Solitaire](https://github.com/beoArcha/oXyFlow.Solitaire).
 De regels van de spellen staan in de
-[wiki](https://github.com/beoArcha/oXyFlow.Solitaire/tree/main/docs/wiki/rules) (in het Engels).
+[wiki](https://github.com/beoArcha/oXyFlow.Solitaire/tree/main/docs/wiki/rules) (in het Engels), en de
+[toegankelijkheidspagina](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) ook.

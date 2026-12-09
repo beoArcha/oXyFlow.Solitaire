@@ -18,6 +18,11 @@ Entpacke das Archiv und starte `oxysol` (unter Windows `oxysol.exe`) in einem Te
 Namen legen die Dateien des Spiels in einem Ordner `data` neben dem Programm ab. Die Linux-Versionen haben keinen Ton.
 Mit `SHA256SUMS` auf der Release-Seite kannst du einen Download prüfen.
 
+Jedes Archiv enthält außerdem einen Ordner `fonts` mit der Kartenschrift oXySol Mono und ihrer Lizenz. Das Spiel läuft
+auch ohne sie; die Wiki-Seite
+[Kartenschrift](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/card-font.md) (auf Englisch) sagt, wie
+du sie installierst und einschaltest.
+
 ## Aus dem Quellcode bauen
 
 Gebaut wird der Branch `release`. Er enthält den letzten Commit, der die vollständige Prüfung unter Linux, Windows und

@@ -18,10 +18,13 @@ Descompacte o arquivo e execute `oxysol` (`oxysol.exe` no Windows) em um termina
 guardam os dados do jogo em uma pasta `data` ao lado do programa. As versões para Linux não têm som. O arquivo
 `SHA256SUMS` na página do lançamento permite conferir um download.
 
+Todo arquivo também traz uma pasta `fonts` com a fonte de cartas oXySol Mono e a licença dela. O jogo funciona sem ela; a
+página [Card font](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/card-font.md) da wiki (em inglês)
+explica como instalar e ativar a fonte.
+
 ## Compile a partir do código-fonte
 
-Você compila o branch `release`, que contém o último commit aprovado na verificação completa no Linux, Windows e
-macOS.
+Você compila o branch `release`, que contém o último commit aprovado na verificação completa no Linux, Windows e macOS.
 
 ### Com os scripts de instalação (recomendado)
 

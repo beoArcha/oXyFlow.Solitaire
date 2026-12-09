@@ -18,6 +18,10 @@ Décompressez l’archive et lancez `oxysol` (`oxysol.exe` sous Windows) dans un
 contient `-portable` gardent les fichiers du jeu dans un dossier `data` à côté du programme. Les versions Linux n’ont
 pas de son. Le fichier `SHA256SUMS` de la page de publication permet de vérifier un téléchargement.
 
+Chaque archive contient aussi un dossier `fonts` avec la police de cartes oXySol Mono et sa licence. Le jeu fonctionne
+sans elle ; la page [Police des cartes](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/card-font.md)
+du wiki (en anglais) explique comment l’installer et l’activer.
+
 ## Compiler depuis les sources
 
 On compile la branche `release`, qui contient le dernier commit ayant passé la vérification complète sous Linux,

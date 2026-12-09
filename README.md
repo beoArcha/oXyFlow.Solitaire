@@ -1,7 +1,7 @@
 <h1 align="center">oXySol</h1>
 
-<p align="center"><strong>Eighteen solitaire games in your terminal, playable by keyboard or mouse.</strong><br>
-Klondike, Spider, FreeCell, Pyramid, the Yukon family, the Scorpion family, Golf and TriPeaks, in one small program.</p>
+<p align="center"><strong>Twenty-one solitaire games in your terminal, playable by keyboard or mouse.</strong><br>
+Klondike, Spider, the FreeCell family, Pyramid, the Yukon family, the Scorpion family, Golf and TriPeaks, in one small program.</p>
 
 <p align="center">
   <a href="https://github.com/beoArcha/oXyFlow.Solitaire/actions/workflows/main.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/beoArcha/oXyFlow.Solitaire/main.yml?branch=main&label=CI"></a>
@@ -17,26 +17,33 @@ Klondike, Spider, FreeCell, Pyramid, the Yukon family, the Scorpion family, Golf
 </p>
 
 oXySol is a solitaire collection for the terminal, shipped as a single program, `oxysol`, for Windows, Linux and
-macOS. It is a pre-release (0.6): every game plays from start to finish, and new games, card styles and polish are
+macOS. It is a test release (0.7): every game plays from start to finish, and new games, card styles and polish are
 still arriving.
 
 ## Highlights
 
-- **Eighteen games in eight families.** Klondike (draw 1 and draw 3), Spider (1, 2 and 4 suits), FreeCell, Pyramid
-  (Relaxed and Classic), the Yukon family (Yukon, Russian Solitaire, Alaska, Moosehide and Australian Patience), the
-  Scorpion family (Scorpion, Wasp and Three Blind Mice), Golf and TriPeaks. The game menu groups them by family, stars
-  the popular ones, keeps your favorites and finds a game as you type its name.
+- **Twenty-one games in eight families.** Klondike (draw 1 and draw 3), Spider (1, 2 and 4 suits), the FreeCell family
+  (FreeCell, Baker's Game, Eight Off and Seahaven Towers), Pyramid (Relaxed and Classic), the Yukon family (Yukon,
+  Russian Solitaire, Alaska, Moosehide and Australian Patience), the Scorpion family (Scorpion, Wasp and Three Blind
+  Mice), Golf and TriPeaks. The game menu groups them by family, stars the popular ones, keeps your favorites and finds
+  a game as you type its name.
+- **Rules you can adjust.** Settings, Gameplay holds seven rule options: Klondike stock passes and empty column, the
+  Spider deal rule, 1 to 4 free cells for FreeCell and Baker's Game, Golf King and Ace, Golf on a King, and TriPeaks
+  King and Ace.
 - **Deals you can trust.** Every deal has a seed you can copy and replay. A new game can wait for a deal that a solver
-  has proven winnable, and "New game from seed" offers three curated deals for each of five difficulty levels. Both
-  work in every game except the Scorpion family.
+  has proven winnable, and "New game from seed" offers three curated deals for each of five difficulty levels. During a
+  game, `w` asks whether this deal and the position you are in can still be won. All of this works in every game
+  except the Scorpion family, and only with the default rules.
 - **Help when you want it.** Hints that never peek at face-down cards, a guide panel, a list of possible moves,
-  undo and redo, quick moves (`a` for the card under the cursor, `e` for the waste card) and auto-finish once the
-  win is certain.
+  undo and redo, quick moves (`a` for the card under the cursor, `e` for the waste card, which can also play onto the
+  pile under the cursor or be switched off) and auto-finish once the win is certain.
+- **Achievements.** Five to earn, from your first game to ten wins. A short notice tells you when you earn one, and
+  the Achievements screen in the main menu lists them all with the date each was earned.
 - **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; five themes,
   including High contrast, and your own colors in a `theme.toml`; color-vision modes for protanopia, deuteranopia,
   tritanopia and monochrome; a four-color deck; and focus that is always marked by a symbol, never by color alone.
-- **Cards your way.** Seven front styles (International, French, German, Italian, Spanish, Swiss and Hungarian), two back styles,
-  table colors and textures, card face tints, four card sizes that follow the window, and an interface size (S, M, L,
+- **Cards your way.** Seven face styles (International, French, German, Italian, Spanish, Swiss and Hungarian), two back styles,
+  table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
   XL) that scales cards, spacing, panels and windows together.
 - **Statistics and history.** Wins, streaks, personal bests and every game you played, in your local time, with a mark
   for each deal that was checked as winnable.
@@ -115,16 +122,18 @@ sit beside the board. Press `?` in the game for every key. The ones you will use
 | Arrows | Move the cursor |
 | `Enter` or `Space` | Pick up cards, then drop them |
 | `Esc` | Put the cards back |
-| `s` | Turn or deal from the stock |
+| `s` | Turn stock; in Spider, Scorpion and Wasp, deal a row |
 | `a` / `e` | Quick move the card under the cursor / the waste card |
 | `u` / `r` | Undo / redo |
-| `h` | Hint |
+| `h` / `w` | Hint / is it winnable? |
+| `f` | Finish the game once the win is certain |
 | `g` / `v` / `o` | Guide / possible moves / quick options |
 | `]` / `[` / `0` | Bigger / smaller / automatic card size |
-| `n` / `p` / `m` | New game / pause / main menu |
+| `n` / `Shift+R` | New game / restart this deal |
+| `p` / `m` | Pause / main menu |
 | `c` | Copy the seed of this deal |
-| `i` / `?` | How to play / help |
-| `q` | Quit |
+| `i` / `?` | How to play / help with every key |
+| `q` | Quit, after a question, from every screen |
 
 The quick options (`o`) also switch the sound and the music and set their levels.
 
@@ -155,19 +164,22 @@ program and writes nothing anywhere else.
 
 ## Accessibility
 
-Accessibility is a requirement in oXySol, not a finishing touch.
+Accessibility is a requirement in oXySol, not a finishing touch. The details are on the
+[accessibility page](docs/wiki/accessibility.md) of the wiki.
 
 - Every action works by keyboard and by mouse.
 - Focus is marked by a symbol (`►`, or `>` in ASCII), and the two lines under the board say in words where the
-  cursor is and what you can do there.
+  cursor is (`Now:`) and what you can do there (`Do:`).
 - Color never carries meaning alone: suits are signs (♠ ♥ ♦ ♣) beside the rank, picked cards and targets have
-  their own marks, and events are announced with ✓ or ✗.
+  their own marks, events are announced with ✓ or ✗, and an achievement not yet earned shows `·` and "Not yet"
+  instead of its icon and date.
 - **Low vision**, offered on first start and in Settings, sets 7:1 contrast in any theme, the largest cards that fit,
   a thick aura, bold rank and suit and, in the classic Windows console, a larger font. Turning it off restores your
   previous settings.
 - **Color vision** remaps colors for protanopia, deuteranopia, tritanopia or monochrome, and the four-color deck
   gives every suit its own color.
-- `--ascii` and `--colors 16` serve limited terminals.
+- `--ascii` and `--colors 16` serve limited terminals. The [Card font](docs/wiki/card-font.md) page says which
+  Symbols to choose when a terminal shows squares instead of suits.
 
 ## Development
 
@@ -177,6 +189,8 @@ oXySol is a Rust workspace:
 |---|---|
 | `crates/core` | `oxysol-core`: the engine, the games and the solver. No terminal, no files, no clock |
 | `crates/music` | `oxysol-music`: note sequences and the synthesizer. No files, no device |
+| `crates/audio` | `oxysol-audio`: the music library, playlist, mixing and the sound device |
+| `crates/mst` | `oxysol-mst`: the `.mst` score format and its MIDI compiler, used by `cargo xtask`, never by the game |
 | `crates/tui` | `oxysol-tui`: rendering, input, themes and localization |
 | `src/` | `oxysol`: the program that wires it together: storage, audio, logging, arguments |
 | `xtask/` | `cargo xtask`: quality gates, release tooling, the screenshot and curated-seed generators |

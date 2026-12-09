@@ -18,6 +18,10 @@ Unpack the archive and run `oxysol` (`oxysol.exe` on Windows) in a terminal. The
 the game's files in a `data` folder next to the program. The Linux builds have no sound. `SHA256SUMS` on the release
 page lets you check a download.
 
+Every archive also holds a `fonts` folder with the oXySol Mono card font and its license. The game runs without it;
+the [Card font](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/card-font.md) page of the wiki
+(English) says how to install and turn it on.
+
 ## Build from source
 
 You build the `release` branch, which holds the last commit that passed the full check on Linux, Windows and macOS.

@@ -18,6 +18,11 @@ Pak het archief uit en start `oxysol` (`oxysol.exe` op Windows) in een terminal.
 naam bewaren de bestanden van het spel in een map `data` naast het programma. De Linux-versies hebben geen geluid. Met
 `SHA256SUMS` op de releasepagina kun je een download controleren.
 
+Elk archief bevat ook een map `fonts` met het kaartlettertype oXySol Mono en de licentie ervan. Het spel werkt ook
+zonder; de pagina
+[Kaartlettertype](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/card-font.md) van de wiki (in het
+Engels) legt uit hoe je het installeert en aanzet.
+
 ## Bouwen vanuit de broncode
 
 Je bouwt de branch `release`, met de laatste commit die de volledige controle op Linux, Windows en macOS heeft
@@ -61,8 +66,8 @@ stellen. De build compileert ook een beetje C-code (SQLite), dus je hebt een C-t
   (‘Desktop development with C++’). rustup biedt aan ze te installeren.
 - **macOS:** de Xcode-opdrachtregeltools: `xcode-select --install`.
 - **Linux:** een C-compiler (`gcc` of `cc`), `curl` en `tar`. Voor geluid ook `pkg-config` en de ALSA-headers,
-  bijvoorbeeld `sudo apt install build-essential pkg-config libasound2-dev` op Debian en Ubuntu. Zonder die headers bouw je met
-  `cargo build --release --no-default-features`, dan zonder geluid.
+  bijvoorbeeld `sudo apt install build-essential pkg-config libasound2-dev` op Debian en Ubuntu. Zonder die headers bouw
+  je met `cargo build --release --no-default-features`, dan zonder geluid.
 
 De eerste build duurt een paar minuten.
 

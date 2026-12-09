@@ -4,24 +4,39 @@
 
 ## Games
 
-Fourteen games in six families, one program, one set of keys:
+Twenty-one games in eight families, one program, one set of keys:
 
 - **Klondike**: draw 1 or draw 3.
 - **Spider**: 1, 2 or 4 suits.
-- **FreeCell**.
+- **FreeCell family**: FreeCell, Baker's Game, Eight Off and Seahaven Towers.
 - **Pyramid**: Relaxed or Classic.
 - **Yukon family**: Yukon, Russian Solitaire, Alaska, Moosehide and Australian Patience.
+- **Scorpion family**: Scorpion, Wasp and Three Blind Mice.
 - **Golf**: clear seven columns onto the waste, one rank up or down at a time.
+- **TriPeaks**: clear three peaks onto the waste, one rank up or down at a time.
 
-The game menu lists the games under family headings, stars the popular ones, keeps your favorites in their own list
-and finds a game as you type its name. The rules of every game are in the help window (`i`, "How to play").
+The game menu lists the games under family headings that fold and unfold, stars the popular ones, keeps your
+favorites in their own list and finds a game as you type its name. The rules of every game are in the help window
+(`i`, "How to play"), and in more detail in the
+[wiki](https://github.com/beoArcha/oXyFlow.Solitaire/tree/main/docs/wiki/rules) (English).
+
+### Rule options
+
+Seven rows in Settings, Gameplay change the rules of the next game: Klondike stock passes (Unlimited, 3 or 1) and
+Klondike empty column (King only or Any card), the Spider deal rule (columns filled first, or even with an empty
+column), FreeCell free cells (1 to 4, for FreeCell and Baker's Game), Golf King and Ace, Golf on a King, and TriPeaks
+King and Ace. A changed rule is shown on the board. Winnable deals, the curated deals and the winnable check need the
+default rules.
 
 ## Deals: seeds, winnable deals and difficulty
 
 Every deal has a **seed**. Copy it with `c` to replay or share the deal.
 
 - **Winnable deals only.** A new game can wait for a deal that the built-in solver has proven winnable. The solver
-  knows every card, so "winnable" means the deal can be won, not that it is easy.
+  knows every card, so "winnable" means the deal can be won, not that it is easy. Switch it with `w` in the game menu.
+- **Is it winnable?** During a game, `w` asks the solver two questions at once and shows both answers on the board:
+  whether this deal can be won (`This deal:`) and whether it can still be won from where you are (`From here:`). Each
+  answer is winnable, not winnable or unknown, with a sign as well as a color.
 - **New game from seed.** Choose the game first, then where the seed comes from: type one, pick one of the deals you
   have already played (newest first, with the result and the time), let the game choose a random one of them, or take
   one of the **curated deals**.
@@ -29,18 +44,23 @@ Every deal has a **seed**. Copy it with `c` to replay or share the deal.
   them are proven winnable. The levels come from measurements: how much work the solver needed, how long the winning
   line is, and whether following the hints alone wins the deal.
 
+Winnable deals, the winnable check and the curated deals work in every game except the Scorpion family.
+
 ## Help while you play
 
 - **Guide panel** (`g`): the game facts, the goal, the keys (marking those that work now) and the mouse gestures. At 130 columns
   or more it sits beside the board, with a **New game** button at the top; on narrower terminals it opens in a window.
-- **Possible moves panel** (`v`): every move you can make now, each with its key, and the reason when a move is not
-  possible.
+- **Possible moves panel** (`v`): the game's actions with their keys, marked when they work now, and the reason when they do
+  not (when vertical space allows, or in its window). The stock action is "Turn stock" here, in the guide and in the `Do:` line under the board.
 - **Hints** (`h`): the game marks a move on the board and names it. Hints only use what you can see: they never peek at
   face-down cards or into the stock.
 - **Quick moves**: `a` sends the cards under the cursor to their best target, `e` does the same for the top card of the
   waste from anywhere on the board, and a double-click works like `a`. Quick moves can be switched off in Settings or in
   the quick options (`o`) if you prefer to place every card yourself.
-- **Auto-finish**: once the win is certain, the remaining moves are played for you. It can be switched off.
+- **Waste key (`e`)**: Automatic (the best target, as above), Semi-automatic (onto the pile under the cursor, if it
+  takes the card) or Off. It is set in Settings, Gameplay and in the quick options.
+- **Auto-finish**: once the win is certain, the remaining moves are played for you. It can be switched off; `f` then
+  finishes the game once the win is certain.
 - **Undo and redo** (`u`, `r`), with an option to play without undo.
 
 ## Keyboard and mouse
@@ -48,7 +68,7 @@ Every deal has a **seed**. Copy it with `c` to replay or share the deal.
 Every action works with the keyboard and with the mouse. Click a card to pick it up and click a target to drop it,
 double-click for a quick move, drag a card onto its target, right-click to put it back. Screen footers and shortcut buttons such as
 New game or Close show their key, and the active tab of a window never looks like the focused button. The help window (`?`) lists every
-key; it can also stay docked at the side of the screen (`d`).
+key; it can also stay docked at the side of the screen (`d`). `q` asks whether to quit, on every screen.
 
 ## Settings
 
@@ -58,20 +78,20 @@ Settings has five tabs:
   style, sound, music and auto-finish.
 - **Cards** holds everything about the cards: face and back styles, the face color, the four-color deck, the back color,
   card size, the table, the aura and target marks.
-- **Screen** holds everything about the window: language, low vision, theme, color vision, interface size, symbols,
-  color depth, full screen and window size, the oXySol font, the font and its size, and the process priority.
+- **Screen** holds everything about the window: language, low vision, theme, color vision, interface size, reduced motion,
+  symbols, color depth, full screen and window size, the oXySol font, the font and its size, and the process priority.
 - **Sound** holds the timbre, the overall sound, a switch and a level each for music, game, win and menu effects,
-  the music genres, where it plays, and the win celebrations. The timbre changes how every effect and every piece
+  the music genres, where it plays, whether music fades on a win, and the win celebrations. The timbre changes how every effect and every piece
   sounds; the genres choose which pieces play.
-- **Gameplay** holds the aids: the guide and moves panels, auto-finish, quick moves, the five game rules and clearing
-  the history.
+- **Gameplay** holds the aids: the guide and moves panels, auto-finish, quick move, the waste key, the seven
+  [rule options](#rule-options) and clearing the history and statistics.
 
 A preview beside the list shows a change before you keep it on Popular, Cards and Screen. Sound and Gameplay have no
 preview and center their list.
 
 ## Cards and table
 
-- **Seven front styles**: International, French, German, Italian, Spanish, Swiss and Hungarian, each with its own suit signs or court labels.
+- **Seven face styles**: International, French, German, Italian, Spanish, Swiss and Hungarian, each with its own suit signs or court labels.
 - **Two back styles** (Lattice and Ornament) and the **back color** from the theme, Monokai or Dracula.
 - **Face color**: the theme's own, white, ivory, light gray or dark.
 - **Table color**: the theme's color, green felt, blue, red, gray, brown or black. **Table texture**: plain, felt or lined.
@@ -101,14 +121,23 @@ Each one is shown here on the same position.
   you must tell apart stay apart. The **four-color deck** gives every suit its own color: black spades, red hearts,
   blue diamonds and green clubs.
 - **Color is never the only signal.** Suits are signs (♠ ♥ ♦ ♣) beside the rank, the focused item is marked with a
-  symbol, picked cards and targets have their own marks, winnability results carry ✓ or ✗, and a line under the board says in
-  words where the cursor is and what it can do.
+  symbol, picked cards and targets have their own marks, winnability results carry ✓, ✗ or ?, and two lines under the
+  board say in words where the cursor is (`Now:`) and what you can do there (`Do:`). The
+  [accessibility page](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) of the wiki
+  has the details.
 
 ## Statistics
 
 The statistics screen shows results for each game (wins, streaks, best time and fewest moves) and a history of every
 deal, newest first and in your local time. From the history you can play a seed again, copy it, or let the solver
 check whether a deal was winnable.
+
+## Achievements
+
+Five achievements to earn: First game, First win, First restart, Win after restart and Ten wins. When you earn one, a
+notice with its icon and name appears for a few seconds at the bottom of the screen. The Achievements screen in the
+main menu lists them all with their condition and the date each was earned; one not yet earned shows `·` and
+"Not yet", so the difference does not depend on color.
 
 ## Windows console
 

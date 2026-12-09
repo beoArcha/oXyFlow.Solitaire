@@ -1,13 +1,62 @@
 # Accessibility
 
-oXySol is designed to work completely with either keyboard or mouse, without relying on color alone to convey game state.
+oXySol works completely with the keyboard or the mouse, and never uses color alone to carry information: focus,
+selection, results and achievements always have a sign or words as well. This page says what the game offers and
+where to find it.
 
-## Keyboard, mouse and focus
+- [Keyboard, mouse and quitting](#keyboard-mouse-and-quitting)
+- [Focus and the two lines under the board](#focus-and-the-two-lines-under-the-board)
+- [Signs beside the colors](#signs-beside-the-colors)
+- [Achievements without color](#achievements-without-color)
+- [Color vision](#color-vision)
+- [Low-vision mode](#low-vision-mode)
 
-- Every action has a key and a mouse action; screen footers and shortcut buttons like New game or Close show their key, and `?` lists every key.
-- The focused item is marked by a symbol (`►`, or `>` in ASCII). In windows, the active tab is shown in brackets,
-  bold and underlined, and the focused button is framed by `► ◄` in reverse video, so the two never look alike.
-- The line under the board says in words where the cursor is and what it can do there.
+## Keyboard, mouse and quitting
+
+- Every action has a key and a mouse action. Screen footers and shortcut buttons like New game or Close show their
+  key, and `?` (or F1) opens the help with every key.
+- On the board, click a card to pick it up and click a target to drop it; double-click for a quick move, drag a card
+  onto its target, right-click to put it back, and click the stock to turn it. Lists scroll with the mouse wheel and
+  their scroll bar can be dragged.
+- `q` asks "Quit oXySol?" on every screen, with No chosen first. While a text field has the focus, such as the game
+  search, `q` types the letter instead. Ctrl+C asks too; a second Ctrl+C quits.
+
+## Focus and the two lines under the board
+
+- The focused item is marked by a symbol (`►`, or `>` in ASCII). In windows, the active tab is shown in brackets (or
+  `◄ ►` / `< >` when Help is docked), bold and underlined, and the focused button is framed by `► ◄` (`> <` in ASCII) in
+  reverse video, so the two never look alike.
+- Two lines under the board say in words what is going on:
+  - `Now:` says where the cursor is and what it points at, for example `Now: Tableau 1: four of diamonds`. While you
+    carry cards it names them, where they came from and how many targets they have.
+  - `Do:` lists the keys that do something here and now, for example `s: turn stock | h: hint`. A key that cannot
+    do anything at the moment is left out.
+- The possible moves panel (`v`) lists the game's actions with their keys, marks the ones that work now with `•` (`o` in
+  ASCII) and the others with `×` (`x` in ASCII), and gives the reason when an action is not possible (when vertical space
+  allows, or in the possible moves window). The guide panel (`g`) marks the keys that work now with `•` (`o` in ASCII) in
+  the same way.
+
+## Signs beside the colors
+
+- Suits are signs (♠ ♥ ♦ ♣) beside the rank; picked cards and targets have their own marks. If your terminal
+  shows squares instead, see [Card font](card-font.md).
+- Messages under the board start with `✓` for something done and `✗` for something refused, for example
+  `✓ Game restarted.` or `✗ These cards have nowhere to go.`
+- Winnability results carry a sign as well as a color: `✓` winnable, `✗` not winnable, `?` unknown (`+`, `x` and `?`
+  in ASCII), both for the answer of `w` during a game and in the game history in Statistics.
+
+## Achievements without color
+
+- The Achievements screen (main menu) shows every achievement in a row: a sign, its name, its condition and the date
+  it was earned. Above the list, a line says how many are earned, for example `0 of 5 earned`.
+- An earned achievement shows its icon (for example `☺`, or `:)` in ASCII) and its date. One not yet earned shows `·`
+  (`-` in ASCII) and the words `Not yet`. The colors differ too, but the sign and the words carry the same meaning
+  without them.
+- Keys: Up and Down move through the list, Page Up, Page Down, Home and End jump, Tab moves to the Back button, and
+  Esc goes back to the main menu. With the mouse: the wheel scrolls, a click selects a row, the scroll bar can be
+  dragged, and Back is a button.
+- When you earn an achievement, a notice with its icon and the words `Achievement:` and its name appears for a few
+  seconds at the right end of the `Now:` line on the board, or at the right end of the bottom line in the main menu.
 
 ## Color vision
 
@@ -15,7 +64,6 @@ oXySol is designed to work completely with either keyboard or mouse, without rel
   replaces the colors that carry meaning (focus, target, hint, success, error) with colors that stay distinct for that
   kind of vision; tests simulate each one.
 - **Four-color deck**: black spades, red hearts, blue diamonds and green clubs, in every mode and card size.
-- Winnability results carry a sign as well as a color: `✓` or `✗` (`+` or `x` in ASCII).
 
 ## Low-vision mode
 
