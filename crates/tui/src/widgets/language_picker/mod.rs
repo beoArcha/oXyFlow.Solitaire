@@ -114,7 +114,50 @@ impl LanguagePicker {
                 self.open_at(current);
                 None
             }
-            _ => None,
+            Action::Up
+            | Action::FocusNext
+            | Action::FocusPrevious
+            | Action::Back
+            | Action::PageUp
+            | Action::PageDown
+            | Action::Home
+            | Action::End
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable => None,
         }
     }
 
@@ -129,7 +172,50 @@ impl LanguagePicker {
                 return languages.get(index).copied();
             }
             Action::Back => self.open = None,
-            _ => {}
+            Action::Left
+            | Action::Right
+            | Action::FocusNext
+            | Action::FocusPrevious
+            | Action::PageUp
+            | Action::PageDown
+            | Action::Home
+            | Action::End
+            | Action::Quit
+            | Action::ForceQuit
+            | Action::Help
+            | Action::Rules
+            | Action::Dock
+            | Action::DockFocus
+            | Action::Guide
+            | Action::Moves
+            | Action::Options
+            | Action::Stock
+            | Action::QuickMove
+            | Action::WasteQuickMove
+            | Action::RunMore
+            | Action::RunLess
+            | Action::ZoomIn
+            | Action::ZoomOut
+            | Action::ZoomAuto
+            | Action::Undo
+            | Action::Redo
+            | Action::Hint
+            | Action::Winnable
+            | Action::Finish
+            | Action::Restart
+            | Action::NewGame
+            | Action::Pause
+            | Action::Menu
+            | Action::CopySeed
+            | Action::Search
+            | Action::ToggleFavourite
+            | Action::ToggleUndo
+            | Action::ToggleWinnable
+            | Action::NextTab
+            | Action::PrevTab
+            | Action::Listen
+            | Action::CheckWinnable
+            | Action::CheckAllWinnable => {}
         }
         None
     }

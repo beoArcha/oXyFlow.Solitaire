@@ -231,7 +231,7 @@ impl Settings {
     pub fn drawn_glyph_mode(&self, console_shows_font: bool) -> GlyphMode {
         match self.glyph_mode {
             GlyphMode::Font if !self.font_confirmed && !console_shows_font => GlyphMode::Unicode,
-            mode => mode,
+            GlyphMode::Font | GlyphMode::Unicode | GlyphMode::Ascii => self.glyph_mode,
         }
     }
 
