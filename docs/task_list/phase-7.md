@@ -31,6 +31,9 @@ Nothing runs. Not exit criteria, still planned in this phase: O-159, P7-70 and P
 On 2026-12-09 (decision T-75) the QA before the release added the gate cards P7-75 (site and documents) and P7-76
 (16-color contrast, Dutch and German guide labels); they run before the version bump to 0.7.
 
+**Gate (2026-12-09).** P7-75 (#452) and P7-76 (#453) are done; every card of the phase is done (108). Version 0.7.0
+(#454), then the 0.7.0 test release from `release` with the site redeployed by `release.yml`.
+
 **Order.**
 
 1. P7-70 (T-73; P7-63 and P7-68, which share `app/*` with it, are done).
