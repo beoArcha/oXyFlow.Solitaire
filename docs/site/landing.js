@@ -40,7 +40,7 @@
       pages: ['nl/index.html', 'nl/features.html', 'nl/gallery.html', 'nl/install.html']
     },
     'pt-br': {
-      description: 'Paciência no terminal: Klondike, Spider, FreeCell e Pirâmide em um único programa, um só arquivo: oxysol. Funciona em qualquer terminal moderno e pode ser jogado com teclado ou mouse.',
+      description: 'Vinte e um jogos de paciência para o terminal: Klondike, Spider, a família FreeCell, Pirâmide, a família Yukon, a família Escorpião, Golf e TriPeaks, em um único programa, oxysol. Roda em qualquer terminal moderno e se joga com o teclado ou o mouse.',
       links: ['Introdução', 'Recursos', 'Capturas de tela e animações', 'Instalação'],
       pages: ['pt-br/index.html', 'pt-br/features.html', 'pt-br/gallery.html', 'pt-br/install.html']
     },
