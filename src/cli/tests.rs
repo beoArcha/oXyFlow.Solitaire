@@ -30,6 +30,8 @@ fn test_no_arguments() {
             dev_out: None,
             #[cfg(feature = "dev-bridge")]
             dev_viewport: None,
+            #[cfg(feature = "dev-bridge")]
+            dev_strict: false,
         }
     );
 }
@@ -267,7 +269,12 @@ fn test_unknown_argument() {
 #[test]
 #[cfg(not(feature = "dev-bridge"))]
 fn script_flags_are_unknown_arguments_without_the_feature() {
-    for flag in ["--dev-script", "--dev-out", "--dev-viewport"] {
+    for flag in [
+        "--dev-script",
+        "--dev-out",
+        "--dev-viewport",
+        "--dev-strict",
+    ] {
         assert_eq!(
             parse(to_args(&[flag])).unwrap_err(),
             CliError::UnknownArgument(flag.to_owned()),

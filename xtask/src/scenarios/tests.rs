@@ -38,6 +38,7 @@ fn default_options_cover_four_viewports_and_target_scenarios() {
     );
     assert_eq!(options.out_dir, PathBuf::from("target/scenarios"));
     assert!(options.names.is_empty());
+    assert!(!options.strict);
 }
 
 #[test]
@@ -51,6 +52,7 @@ fn custom_viewports_out_dir_and_names_are_parsed() {
         "100x30",
         "--out",
         "tmp/out",
+        "--strict",
         "menu",
         "help",
     ]);
@@ -70,6 +72,7 @@ fn custom_viewports_out_dir_and_names_are_parsed() {
     );
     assert_eq!(options.out_dir, PathBuf::from("tmp/out"));
     assert_eq!(options.names, strings(&["menu", "help"]));
+    assert!(options.strict);
 }
 
 #[test]

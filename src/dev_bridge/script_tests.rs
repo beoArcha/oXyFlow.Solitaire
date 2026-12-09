@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use super::ProtocolError;
 use super::images::ImageError;
-use super::manifest::{Manifest, Viewport};
+use super::manifest::{ExitReason, Manifest, Viewport};
 use super::script::{
     MARKER_FILE, frame_failure_message, is_frame_file, is_ours, scenario_text, validate_name,
 };
@@ -97,10 +97,12 @@ fn manifest_json_is_pretty_and_ends_with_a_line_break() {
         frames: Vec::new(),
         errors: Vec::new(),
         warnings: Vec::new(),
+        exit_reason: ExitReason::Ok,
     };
     let text = manifest.to_json().unwrap();
     assert!(text.ends_with("}\n"));
     assert!(text.contains("\n  \"version\": \"0.6.0\""));
     assert!(text.contains("\"seed\": null"));
     assert!(text.contains("\"frames\": []"));
+    assert!(text.contains("\"exit_reason\": \"ok\""));
 }

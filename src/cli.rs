@@ -45,6 +45,8 @@ pub struct Cli {
     pub dev_out: Option<PathBuf>,
     #[cfg(feature = "dev-bridge")]
     pub dev_viewport: Option<DevViewport>,
+    #[cfg(feature = "dev-bridge")]
+    pub dev_strict: bool,
 }
 
 /// Command-line parsing error.
@@ -110,6 +112,8 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Cli, CliError> {
         dev_out: None,
         #[cfg(feature = "dev-bridge")]
         dev_viewport: None,
+        #[cfg(feature = "dev-bridge")]
+        dev_strict: false,
     };
     let mut it = args.into_iter();
     while let Some(arg) = it.next() {
@@ -146,6 +150,8 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Cli, CliError> {
                 })?;
                 cli.dev_viewport = Some(viewport);
             }
+            #[cfg(feature = "dev-bridge")]
+            "--dev-strict" => cli.dev_strict = true,
             "--colors" => {
                 let val = it.next().ok_or(CliError::MissingValue("--colors"))?;
                 let color = parse_colors(&val).ok_or(CliError::InvalidValue {
@@ -210,6 +216,12 @@ fn check_dev_script_flags(cli: &Cli) -> Result<(), CliError> {
         if cli.dev_viewport.is_some() {
             return Err(CliError::Requires {
                 flag: "--dev-viewport",
+                required: "--dev-script",
+            });
+        }
+        if cli.dev_strict {
+            return Err(CliError::Requires {
+                flag: "--dev-strict",
                 required: "--dev-script",
             });
         }

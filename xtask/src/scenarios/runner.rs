@@ -71,17 +71,22 @@ pub fn run_one(
     out_base: &Path,
     scenario: &str,
     viewport: Viewport,
+    strict: bool,
 ) -> Result<RunRow, ScenariosError> {
     let scenario_rel = format!("{SCENARIOS_REL}/{scenario}.jsonl");
     let vp_label = viewport.to_string();
     let out_dir = out_base.join(&vp_label).join(scenario);
-    let output = Command::new(exe)
-        .arg("--dev-script")
+    let mut cmd = Command::new(exe);
+    cmd.arg("--dev-script")
         .arg(&scenario_rel)
         .arg("--dev-out")
         .arg(&out_dir)
         .arg("--dev-viewport")
-        .arg(&vp_label)
+        .arg(&vp_label);
+    if strict {
+        cmd.arg("--dev-strict");
+    }
+    let output = cmd
         .current_dir(root)
         .output()
         .map_err(|source| ScenariosError::Spawn {
