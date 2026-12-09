@@ -170,123 +170,12 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
 
 #[cfg(test)]
 mod tests {
-    use std::fs;
-    use std::path::{Path, PathBuf};
-
     use oxysol_core::GameFamily;
 
     use super::*;
     use crate::screens::variant_label_key;
     use crate::solver::slow_to_prove;
     use crate::widgets::overlay::Rules;
-
-    const FAMILY_WILDCARDS: [&str; 6] = [
-        "Variant::Klondike(_)",
-        "Variant::Spider(_)",
-        "Variant::FreeCell(_)",
-        "Variant::Pyramid(_)",
-        "Variant::Yukon(_)",
-        "Variant::Scorpion(_)",
-    ];
-
-    fn collect_production_sources(dir: &Path, out: &mut Vec<PathBuf>) {
-        let Ok(entries) = fs::read_dir(dir) else {
-            return;
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-            if path.is_dir() && !matches!(name, "tests" | "test_support" | "accessibility_tests") {
-                collect_production_sources(&path, out);
-            } else if path.is_file() && name.ends_with(".rs") && !name.ends_with("tests.rs") {
-                out.push(path);
-            }
-        }
-    }
-
-    fn strip_cfg_test_blocks(source: &str) -> String {
-        let mut out = String::with_capacity(source.len());
-        let mut cursor = 0;
-        while let Some(offset) = source[cursor..].find("#[cfg(test)]") {
-            let start = cursor + offset;
-            out.push_str(&source[cursor..start]);
-            let after = start + "#[cfg(test)]".len();
-            let semi = source[after..].find(';').map(|i| after + i + 1);
-            let brace = source[after..].find('{').map(|i| after + i);
-            cursor = match (semi, brace) {
-                (Some(s), Some(b)) if s < b => s,
-                (_, Some(b)) => matching_brace(source, b + 1).map_or(source.len(), |e| e + 1),
-                (Some(s), None) => s,
-                (None, None) => source.len(),
-            };
-        }
-        out.push_str(&source[cursor..]);
-        out
-    }
-
-    fn find_wildcard_violations(source: &str) -> Vec<String> {
-        let mut findings: Vec<String> = FAMILY_WILDCARDS
-            .into_iter()
-            .filter(|pattern| source.contains(pattern))
-            .map(|pattern| format!("wildcard pattern `{pattern}`"))
-            .collect();
-        let mut cursor = 0;
-        while let Some(offset) = source[cursor..].find("match ") {
-            let start = cursor + offset;
-            let Some(open_rel) = source[start..].find('{') else {
-                break;
-            };
-            let body_start = start + open_rel + 1;
-            let Some(body_end) = matching_brace(source, body_start) else {
-                break;
-            };
-            let body = &source[body_start..body_end];
-            if (body.contains("Variant::") || body.contains("GameFamily::"))
-                && has_top_level_wildcard_arm(body)
-            {
-                findings.push(format!(
-                    "wildcard `_` in `{}`",
-                    source[start..body_start].trim()
-                ));
-            }
-            cursor = body_start;
-        }
-        findings
-    }
-
-    fn matching_brace(source: &str, after_open: usize) -> Option<usize> {
-        let mut depth = 1usize;
-        for (offset, ch) in source[after_open..].char_indices() {
-            if ch == '{' {
-                depth += 1;
-            } else if ch == '}' {
-                depth -= 1;
-                if depth == 0 {
-                    return Some(after_open + offset);
-                }
-            }
-        }
-        None
-    }
-
-    fn has_top_level_wildcard_arm(body: &str) -> bool {
-        let mut depth = 0usize;
-        let mut prev = ' ';
-        for (index, ch) in body.char_indices() {
-            if ch == '{' {
-                depth += 1;
-            } else if ch == '}' {
-                depth = depth.saturating_sub(1);
-            } else if depth == 0 && ch == '_' && !prev.is_ascii_alphanumeric() && prev != '_' {
-                let tail = &body[index..];
-                if tail.starts_with("_ =>") || tail.starts_with("_ if ") {
-                    return true;
-                }
-            }
-            prev = ch;
-        }
-        false
-    }
 
     #[test]
     fn variant_ui_agrees_with_accessors_and_rules_pages() {
@@ -298,26 +187,5 @@ mod tests {
             let expected_rules = Rules::from_family(variant.family());
             assert_eq!(Rules::of(variant), expected_rules, "{variant:?}");
         }
-    }
-
-    #[test]
-    fn tui_production_code_has_no_wildcard_arms_on_variant_or_game_family() {
-        let mut files = Vec::new();
-        let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-        collect_production_sources(&src, &mut files);
-        assert!(!files.is_empty());
-        for file in files {
-            let text = fs::read_to_string(&file).unwrap_or_default();
-            let violations = find_wildcard_violations(&strip_cfg_test_blocks(&text));
-            assert!(violations.is_empty(), "{}: {violations:?}", file.display());
-        }
-    }
-
-    #[test]
-    fn wildcard_scanner_catches_variant_and_family_wildcards() {
-        let variant_wild = "match v { Variant::Pyramid(_) => 1, _ => 2 }";
-        assert_eq!(find_wildcard_violations(variant_wild).len(), 2);
-        let family_wild = "match v.family() {\n    GameFamily::Golf => 1,\n    _ => 2,\n}";
-        assert_eq!(find_wildcard_violations(family_wild).len(), 1);
     }
 }

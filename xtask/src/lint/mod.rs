@@ -8,6 +8,7 @@ pub mod err_arms;
 pub mod err_types;
 pub mod loc;
 pub mod nesting;
+pub mod wildcard_arms;
 
 use std::fs;
 use std::io;
@@ -54,10 +55,12 @@ struct Exception {
 
 pub fn run(root: &Path) -> Result<(), XtaskError> {
     let (exceptions, mut findings) = load_exceptions(root)?;
+    let enums = wildcard_arms::project_enums(root)?;
     for file in collect_sources(root)? {
         for rule in RULES {
             findings.extend(rule(&file));
         }
+        findings.extend(wildcard_arms::check(&file, &enums));
     }
     findings.extend(text_rule_findings(root)?);
     findings.retain(|finding| !is_excepted(finding, &exceptions));
