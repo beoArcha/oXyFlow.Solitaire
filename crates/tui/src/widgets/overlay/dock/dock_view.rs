@@ -1,9 +1,8 @@
-//! Drawing of the docked help window and the text of its three tabs. The text is word-wrapped to
-//! the window's width, with the same content as the centred window: the keys in two columns when
-//! they fit (wrapping long combinations), the rules and the command line wrapped. It scrolls line
-//! by line, the scroll bar counts wrapped lines.
+//! Drawing of the docked help window: its border and title, the tab and game rows, the wrapped text
+//! from the active tab, the scroll bar, the Close button and the placement button. The text of the
+//! three tabs is built in `dock_view/text.rs`; it is word-wrapped to the window's width, with the
+//! same content as the centred window.
 
-use oxysol_core::GameOptions;
 use ratatui::Frame;
 use ratatui::layout::{Margin, Rect};
 use ratatui::style::Modifier;
@@ -12,145 +11,25 @@ use ratatui::widgets::{Block, Clear, Paragraph};
 
 use super::super::dialog;
 use super::super::help;
-use super::super::how_to_play::Rules;
-use super::super::how_to_play::content::{self, Kind, Row};
+use super::super::how_to_play::content::{Kind, Row};
 use super::super::nav::HelpWindow;
-use super::super::tabs::HelpTab;
 use super::{
-    DockState, button_label, button_rect, close_label, close_rect, command_text, parts, span,
-    text_width,
+    DockState, button_label, button_rect, close_label, close_rect, parts, span, text_width,
 };
 use crate::action::Action;
-use crate::app::{Modal, Screen};
+use crate::app::Modal;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
 use crate::screens::ViewCtx;
-use crate::settings::{DockSide, WasteKey};
+use crate::settings::DockSide;
 use crate::theme::Token;
 use crate::widgets::scrollbar::{self, Metrics};
-use crate::widgets::text::wrap;
 
-const DETAIL_INDENT: &str = "  ";
-const KEY_COLUMN: usize = 12;
-const KEY_GAP: usize = 2;
+mod text;
 
-/// The wrapped lines of the active tab of `help` for a text area `width` columns wide.
-pub fn body(help: &HelpWindow, width: u16) -> Vec<Row> {
-    let width = usize::from(width).max(1);
-    match help.tab {
-        HelpTab::Keys => keys_body(help.keys.scope, help.waste_key, width),
-        HelpTab::Rules => rules_body(help.rules.rules, help.rules.options, help.waste_key, width),
-        HelpTab::CommandLine => command_text::body(width),
-    }
-}
-
-pub(super) fn push(rows: &mut Vec<Row>, text: &str, width: usize, lead: &str, kind: Kind) {
-    let lead_width = lead.chars().count();
-    let lines = wrap(text, width.saturating_sub(lead_width).max(1));
-    if lines.is_empty() {
-        rows.push(Row {
-            lead: lead.to_owned(),
-            text: String::new(),
-            kind,
-        });
-        return;
-    }
-    for (index, line) in lines.into_iter().enumerate() {
-        let lead = if index == 0 {
-            lead.to_owned()
-        } else {
-            " ".repeat(lead_width)
-        };
-        rows.push(Row {
-            lead,
-            text: line,
-            kind,
-        });
-    }
-}
-
-fn push_key_only(rows: &mut Vec<Row>, keys: &str, width: usize) {
-    for line in wrap(keys, width.max(1)) {
-        rows.push(Row {
-            lead: line,
-            text: String::new(),
-            kind: Kind::Key,
-        });
-    }
-}
-
-fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize) {
-    let desc_width = width.saturating_sub(KEY_COLUMN);
-    let fits_beside = keys.chars().count() + KEY_GAP <= KEY_COLUMN
-        && desc_width > 0
-        && text
-            .split_whitespace()
-            .all(|word| word.chars().count() <= desc_width);
-    if !fits_beside {
-        push_key_only(rows, keys, width);
-        push(rows, text, width, DETAIL_INDENT, Kind::Body);
-        return;
-    }
-    let lines = wrap(text, desc_width);
-    if lines.is_empty() {
-        rows.push(Row {
-            lead: format!("{keys:<KEY_COLUMN$}"),
-            text: String::new(),
-            kind: Kind::Key,
-        });
-        return;
-    }
-    for (index, line) in lines.into_iter().enumerate() {
-        let (lead, kind) = if index == 0 {
-            (format!("{keys:<KEY_COLUMN$}"), Kind::Key)
-        } else {
-            (" ".repeat(KEY_COLUMN), Kind::Body)
-        };
-        rows.push(Row {
-            lead,
-            text: line,
-            kind,
-        });
-    }
-}
-
-fn keys_body(scope: Screen, waste_key: WasteKey, width: usize) -> Vec<Row> {
-    let mut rows = Vec::new();
-    for (index, section) in help::sections_for(scope, waste_key).iter().enumerate() {
-        if index > 0 {
-            push(&mut rows, "", width, "", Kind::Body);
-        }
-        push(&mut rows, &section.title, width, "", Kind::Heading);
-        for row in &section.rows {
-            push_key_row(&mut rows, &row.keys, &row.text, width);
-        }
-    }
-    rows
-}
-
-fn rules_body(rules: Rules, options: GameOptions, waste_key: WasteKey, width: usize) -> Vec<Row> {
-    let mut rows = Vec::new();
-    let mut detail = false;
-    for row in content::rows_for_mode(rules, options, waste_key, content::TEXT_WIDTH) {
-        let blank_lead = row.lead.trim().is_empty();
-        match row.kind {
-            Kind::Key if !blank_lead => {
-                detail = true;
-                push_key_only(&mut rows, row.lead.trim_end(), width);
-                push(&mut rows, &row.text, width, DETAIL_INDENT, Kind::Body);
-            }
-            Kind::Body if detail && blank_lead => {
-                push(&mut rows, &row.text, width, DETAIL_INDENT, Kind::Body);
-            }
-            Kind::Heading | Kind::Key | Kind::Body => {
-                detail = false;
-                push(&mut rows, &row.text, width, &row.lead, row.kind);
-            }
-        }
-    }
-    rows
-}
+pub use self::text::body;
+pub(in crate::widgets::overlay::dock) use self::text::push;
 
 fn line_of(row: &Row, ctx: &ViewCtx<'_>) -> Line<'static> {
     let plain = ctx.theme.surface();

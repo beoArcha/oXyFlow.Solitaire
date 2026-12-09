@@ -1,0 +1,164 @@
+use super::*;
+
+#[test]
+fn ascii_set_is_pure_ascii() {
+    let glyphs = Glyphs::new(GlyphMode::Ascii);
+    let all = glyphs.suits.iter().chain([
+        &glyphs.focus_left,
+        &glyphs.focus_right,
+        &glyphs.selected,
+        &glyphs.target,
+        &glyphs.hint_source,
+        &glyphs.hint_target,
+        &glyphs.recycle,
+        &glyphs.spent,
+        &glyphs.face_down,
+        &glyphs.aura_focus,
+        &glyphs.aura_carry,
+        &glyphs.aura_target,
+        &glyphs.edge,
+        &glyphs.scroll_track,
+        &glyphs.scroll_thumb,
+        &glyphs.entry_on,
+        &glyphs.entry_off,
+        &glyphs.proof_winnable,
+        &glyphs.proof_unwinnable,
+        &glyphs.proof_unknown,
+        &glyphs.proof_unchecked,
+        &glyphs.star,
+        &glyphs.favourite,
+        &glyphs.not_favourite,
+        &glyphs.achievement_unearned,
+    ]);
+    for text in all {
+        assert!(text.is_ascii(), "{text}");
+    }
+}
+
+#[test]
+fn the_proof_marks_differ_in_both_sets() {
+    for mode in [GlyphMode::Unicode, GlyphMode::Ascii] {
+        let glyphs = Glyphs::new(mode);
+        let marks = [
+            glyphs.proof_winnable,
+            glyphs.proof_unwinnable,
+            glyphs.proof_unknown,
+            glyphs.proof_unchecked,
+        ];
+        for (index, mark) in marks.iter().enumerate() {
+            assert!(!mark.is_empty());
+            assert!(marks[index + 1..].iter().all(|other| other != mark));
+        }
+    }
+}
+
+#[test]
+fn suits_are_distinct_in_both_sets() {
+    for mode in [GlyphMode::Unicode, GlyphMode::Ascii] {
+        let glyphs = Glyphs::new(mode);
+        let mut seen: Vec<_> = [Suit::Clubs, Suit::Diamonds, Suit::Hearts, Suit::Spades]
+            .into_iter()
+            .map(|suit| glyphs.suit(suit))
+            .collect();
+        seen.sort_unstable();
+        seen.dedup();
+        assert_eq!(seen.len(), 4);
+    }
+}
+
+#[test]
+fn the_three_auras_differ_in_both_sets() {
+    for mode in [GlyphMode::Unicode, GlyphMode::Ascii] {
+        let glyphs = Glyphs::new(mode);
+        let auras = [glyphs.aura_focus, glyphs.aura_carry, glyphs.aura_target];
+        for (index, aura) in auras.iter().enumerate() {
+            assert!(!aura.is_empty());
+            assert!(auras[index + 1..].iter().all(|other| other != aura));
+            assert_ne!(*aura, glyphs.face_down);
+            assert_ne!(*aura, glyphs.selected);
+        }
+    }
+}
+
+#[test]
+fn ascii_suits_are_lowercase_so_no_rank_letter_is_a_suit_letter() {
+    let glyphs = Glyphs::new(GlyphMode::Ascii);
+    assert_eq!(glyphs.suits, ["c", "d", "h", "s"]);
+}
+
+#[test]
+fn the_card_marks_differ_in_both_sets() {
+    for mode in [GlyphMode::Unicode, GlyphMode::Ascii] {
+        let glyphs = Glyphs::new(mode);
+        let marks = [
+            glyphs.selected,
+            glyphs.focus_left,
+            glyphs.target,
+            glyphs.hint_source,
+            glyphs.hint_target,
+        ];
+        for (index, mark) in marks.iter().enumerate() {
+            assert!(!mark.is_empty());
+            assert!(marks[index + 1..].iter().all(|other| other != mark));
+        }
+        assert_eq!(glyphs.hint_source.chars().count(), 2);
+        assert_eq!(glyphs.hint_target.chars().count(), 2);
+    }
+}
+
+#[test]
+fn the_entry_signs_differ_in_both_sets() {
+    for mode in [GlyphMode::Unicode, GlyphMode::Ascii] {
+        let glyphs = Glyphs::new(mode);
+        assert_ne!(glyphs.entry_on, glyphs.entry_off);
+        assert_eq!(glyphs.entry_on.chars().count(), 1);
+        assert_eq!(glyphs.entry_off.chars().count(), 1);
+    }
+}
+
+#[test]
+fn font_mode_falls_back_to_unicode() {
+    assert_eq!(
+        Glyphs::new(GlyphMode::Font),
+        Glyphs::new(GlyphMode::Unicode)
+    );
+}
+
+#[test]
+fn unicode_set_has_no_rounded_heavy_or_dashed_lines() {
+    let glyphs = Glyphs::new(GlyphMode::Unicode);
+    assert_eq!(glyphs.border, BorderType::Plain);
+    assert_ne!(glyphs.focus_left, "▶");
+    assert_ne!(glyphs.focus_right, "◀");
+}
+
+#[test]
+fn achievement_icons_and_unearned_signs_are_valid_and_distinct() {
+    use oxysol_core::achievements::REGISTRY;
+
+    let unicode = Glyphs::new(GlyphMode::Unicode);
+    let ascii = Glyphs::new(GlyphMode::Ascii);
+    assert_eq!(unicode.achievement_unearned, "·");
+    assert_eq!(ascii.achievement_unearned, "-");
+    assert!(is_wgl4('·'));
+
+    for entry in REGISTRY {
+        let u = unicode.achievement_icon(entry.icon);
+        let a = ascii.achievement_icon(entry.icon);
+        assert_eq!(u.chars().count(), 1, "{}", entry.id());
+        assert!(u.chars().all(is_wgl4), "{} -> {u:?}", entry.id());
+        assert!(!a.is_empty() && a.bytes().all(|b| b.is_ascii_graphic()));
+        assert_ne!(u, unicode.achievement_unearned, "{}", entry.id());
+        assert_ne!(a, ascii.achievement_unearned, "{}", entry.id());
+        assert_eq!(unicode.achievement_sign(entry.icon, true), u);
+        assert_eq!(
+            unicode.achievement_sign(entry.icon, false),
+            unicode.achievement_unearned
+        );
+        assert_eq!(ascii.achievement_sign(entry.icon, true), a);
+        assert_eq!(
+            ascii.achievement_sign(entry.icon, false),
+            ascii.achievement_unearned
+        );
+    }
+}
