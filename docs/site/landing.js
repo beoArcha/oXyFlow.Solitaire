@@ -15,7 +15,7 @@
       pages: ['pl/index.html', 'pl/features.html', 'pl/gallery.html', 'pl/install.html']
     },
     de: {
-      description: 'Solitär im Terminal: Klondike, Spider, FreeCell und Pyramide in einem Programm, einer einzigen Datei: oxysol. Es läuft in jedem modernen Terminal und wird mit der Tastatur oder der Maus gespielt.',
+      description: 'Solitär im Terminal: einundzwanzig Spiele — Klondike, Spider, die FreeCell-Familie, Pyramide, die Yukon-Familie, die Skorpion-Familie, Golf und TriPeaks — in einem Programm, oxysol. Es läuft in jedem modernen Terminal und wird mit der Tastatur oder der Maus gespielt.',
       links: ['Einführung', 'Funktionen', 'Screenshots und Animationen', 'Installation'],
       pages: ['de/index.html', 'de/features.html', 'de/gallery.html', 'de/install.html']
     },
