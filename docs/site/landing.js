@@ -30,7 +30,7 @@
       pages: ['fr/index.html', 'fr/features.html', 'fr/gallery.html', 'fr/install.html']
     },
     it: {
-      description: 'Il solitario nel terminale: Klondike, Spider, FreeCell e Piramide in un unico programma, un solo file: oxysol. Funziona in qualsiasi terminale moderno e si gioca con la tastiera o con il mouse.',
+      description: 'Il solitario nel terminale: ventuno giochi — Klondike, Spider, la famiglia FreeCell, Piramide, la famiglia Yukon, la famiglia Scorpione, Golf e TriPeaks — in un unico programma, oxysol. Funziona in qualsiasi terminale moderno e si gioca con la tastiera o con il mouse.',
       links: ['Introduzione', 'Funzionalità', 'Screenshot e animazioni', 'Installazione'],
       pages: ['it/index.html', 'it/features.html', 'it/gallery.html', 'it/install.html']
     },

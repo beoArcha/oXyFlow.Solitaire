@@ -2,12 +2,13 @@
 
 # oXySol
 
-Quattordici giochi di solitario per il terminale: **Klondike, Spider, FreeCell, Piramide, la famiglia Yukon e Golf** in un unico programma, `oxysol`.
-Funziona in qualsiasi terminale moderno e si gioca con la tastiera o con il mouse.
+Ventuno giochi di solitario per il terminale: **Klondike, Spider, la famiglia FreeCell, Piramide, la famiglia Yukon, la
+famiglia Scorpione, Golf e TriPeaks**, in un unico programma, `oxysol`. Funziona in qualsiasi terminale moderno e si
+gioca con la tastiera o con il mouse.
 
 ![Klondike in oXySol: il tavolo, il pannello della guida e il pannello delle mosse possibili](../img/it/klondike.svg)
 
-**Stato:** versione preliminare, in sviluppo.
+**Stato:** versione di prova 0.7, in sviluppo.
 
 ## Scaricalo
 
@@ -15,9 +16,11 @@ Funziona in qualsiasi terminale moderno e si gioca con la tastiera o con il mous
 Tutte le versioni sono nella [pagina delle release](https://github.com/beoArcha/oXyFlow.Solitaire/releases).
 
 - [Scarica una versione pronta o compila dai sorgenti](install.md) su Windows, Linux o macOS.
-- [Funzionalità](features.md): partite selezionate per difficoltà, suggerimenti, ipovisione e visione dei colori, stili delle carte, statistiche e lingue.
-- [Screenshot e animazioni](gallery.md) di tutti i giochi e di tutte le schermate.
+- [Funzionalità](features.md): opzioni delle regole, distribuzioni risolvibili e distribuzioni selezionate per
+  difficoltà, suggerimenti, ipovisione e visione dei colori, stili delle carte, statistiche, obiettivi e lingue.
+- [Screenshot e animazioni](gallery.md) dei giochi e delle schermate.
 
 Codice sorgente e segnalazioni: [beoArcha/oXyFlow.Solitaire](https://github.com/beoArcha/oXyFlow.Solitaire).
 Le regole dei giochi sono nella
-[wiki](https://github.com/beoArcha/oXyFlow.Solitaire/tree/main/docs/wiki/rules) (in inglese).
+[wiki](https://github.com/beoArcha/oXyFlow.Solitaire/tree/main/docs/wiki/rules) (in inglese), e lo è anche la
+[pagina sull'accessibilità](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md).
