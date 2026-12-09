@@ -80,11 +80,13 @@ pub struct MenuList {
 }
 
 fn forward_of(action: Action) -> Option<bool> {
-    match action {
-        Action::Down => Some(true),
-        Action::Up => Some(false),
-        other => tab_forward(other),
+    if action == Action::Down {
+        return Some(true);
     }
+    if action == Action::Up {
+        return Some(false);
+    }
+    tab_forward(action)
 }
 
 impl MenuList {
@@ -184,7 +186,8 @@ fn item_style(ctx: &ViewCtx<'_>, highlight: Highlight, is_focus: bool) -> Style 
     match (highlight, is_focus) {
         (Highlight::Focused, true) => ctx.theme.focus(),
         (Highlight::Muted, true) => ctx.theme.style(Token::TextMuted, Token::Background),
-        _ => ctx.theme.base(),
+        (Highlight::Focused | Highlight::Muted | Highlight::Off, false)
+        | (Highlight::Off, true) => ctx.theme.base(),
     }
 }
 

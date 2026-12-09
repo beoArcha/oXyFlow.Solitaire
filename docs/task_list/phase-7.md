@@ -863,6 +863,43 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
   exists in the program; no fact is stated twice across files where a link does; `cargo xtask check --quick` passes,
   the `site` checks included; the PR stays open for the translation commits.
 
+### P7-73 — Help: the stock action is called "Turn stock"
+
+- **Owner:** Small (implementer DeepSeek Flash; reviewer Opus)
+- **Priority:** P3. Owner decision 2026-12-08 (P7-65).
+- **Depends on:** P7-65
+- **Files:** `locales/*/help.toml`, `crates/tui/src/widgets/overlay/help_rules_tests.rs`, `docs/task_list/phase-7.md` (this card)
+- **Problem:** P7-65 gave the stock action one name, "Turn stock", in the possible moves, the `Do:` row and the guide, but
+  the help key list still says "Stock": `Action::Stock` maps to `help.action.stock` (`crates/tui/src/action.rs:162`) and
+  `locales/*/help.toml` line 30 holds a short noun in every language. One action has two names, and the help names a pile
+  where the player looks for an action.
+- **Fix:** in each `locales/<lang>/help.toml` set `stock` to exactly that locale's `turn_stock` from the `[moves.label]`
+  section of `locales/<lang>/board.toml` — "Turn stock" (en-US), "Vom Talon ziehen" (de-DE), "Dobierz z talii" (pl-PL),
+  copied rather than translated again. Update the help tests that assert the old label, and keep the help label and the
+  moves label equal in every offered locale with one test.
+- **Acceptance:** the help key list calls the stock action by the same name as the moves and the `Do:` row in all nine
+  locales; `cargo xtask check --quick` passes; the help overlay still fits its columns at 130 × 40 and 100 × 30, in Unicode
+  and with `--ascii` (checked with the dev bridge), or the overflow is reported instead of a shorter text.
+
+### P7-74 — Quit: the question also under the size notice
+
+- **Owner:** Small (implementer DeepSeek Flash; reviewer Opus)
+- **Priority:** P3. Owner decision 2026-12-09.
+- **Depends on:** P7-64
+- **Files:** `crates/tui/src/app/event.rs`, `crates/tui/src/app/quit.rs`, `crates/tui/src/widgets/too_small.rs`,
+  `locales/*/common.toml` (section `[size]`), tests
+- **Problem:** P7-64 made `q` ask before it quits on every screen, but under the "Terminal too small" notice `q` and Ctrl+C
+  quit at once (`App::run`, `ask_to_quit` and `force_quit` return `Effect::Quit` when `too_small()`), because a dialog has
+  no room there. A player who presses `q` by accident in a small window loses the question every other screen gives.
+- **Fix:** under the notice, `q` and Ctrl+C open the same quit question (`quit_asked`), drawn as lines inside the notice
+  instead of a dialog: the question and its two buttons, No focused first, without color as the only mark of focus. The keys
+  are the ones of the quit dialog (Left/Right/Tab move, Enter chooses, Esc and `n` answer No, a second Ctrl+C quits), and
+  a mouse click on a button chooses it. When the window grows while the question is open, the ordinary quit dialog shows
+  with the same focus. The notice's hint names the `q` key; text only through `[size]` keys in all nine locales.
+- **Acceptance:** under the notice `q` asks and only Yes quits; Ctrl+C twice quits; Esc keeps the program running; tests for
+  each key and for the window growing with the question open; checked with the dev bridge at 90 × 25 in Unicode and with
+  `--ascii`.
+
 ## Moved from phase 6 (review 2026-11-26)
 
 These cards were planned for phase 6 and were not its exit criteria; they keep their IDs. On 2026-12-05 (decision T-69)

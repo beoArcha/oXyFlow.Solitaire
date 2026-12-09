@@ -125,10 +125,13 @@ pub fn sections_for(scope: Screen, waste_key: WasteKey) -> Vec<Section> {
                 .iter()
                 .filter(|binding| binding.group == group && binding.scope.matches(scope))
                 .filter_map(|binding| {
-                    let label_key = match binding.action {
-                        Action::WasteQuickMove if !waste_key.plays() => return None,
-                        Action::WasteQuickMove => waste_key.display().help_key,
-                        action => action.label_key(),
+                    let label_key = if binding.action == Action::WasteQuickMove {
+                        if !waste_key.plays() {
+                            return None;
+                        }
+                        waste_key.display().help_key
+                    } else {
+                        binding.action.label_key()
                     };
                     Some(Row {
                         keys: binding
