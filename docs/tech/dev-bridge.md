@@ -75,6 +75,7 @@ Every command returns one flushed JSON line:
 - `text_frame`: newline-joined screen buffer when `include_text` is `true`
 - `events`: semantic diffs from the step (`screen_changed`, `mode_changed`, `overlay_changed`, `focus_changed`, `hover_changed`, `move_applied`, `move_rejected`, `status_changed`, `game_won`, `resized`, `quit`)
 - `images`: the image files written by `capture` or `snapshot` (`path`, `format`, `width`, `height`); left out when no file was written
+- `warnings`: the layout linter's findings for the frame just drawn (P8-06), each `{code, severity, message, rect, frame_id}`; an empty list when the frame is clean or nothing was drawn. The codes and their fixed severities: `OVERLAY_TOOLTIP_LEAK`, `RECT_CLIP_OR_OVERFLOW`, `MODAL_GEOMETRY_JUMP` and `STATUS_FOOTER_COLLISION` are `error`; `DUAL_ACTIVE_FOCUS` and `STICKY_HOVER_AFTER_KEY` are `warning`
 
 When `--dev-log <path>` is active, each processed step appends JSON lines tagged by `"kind"`:
 
@@ -83,6 +84,7 @@ When `--dev-log <path>` is active, each processed step appends JSON lines tagged
 - `focus`: keyboard/UI focus changes (`"from"`, `"to"`)
 - `move`: accepted or rejected move outcomes (`"accepted"`, optional `"moves"`, optional `"message"`)
 - `error`: `"source": "engine"` on move/UI errors and `"source": "protocol"` on invalid commands and failed writes
+- `warning`: one line per layout linter finding of a step (`"frame_id"`, `"code"`, `"severity"`, `"message"`, `"rect"`); `snapshot` and `quit` draw no new frame and log none
 
 A `start` that ran is recorded (`started` or `restarted`) even when its response is `ok: false` because a file could not be written, and the events of every step are recorded with that step's `frame_id`, also for `ok: false` responses. A step refused before it ran (bad scale, unknown field, no session) writes only its `command` and `error` entries.
 
@@ -143,6 +145,7 @@ Every valid `snapshot` writes `frames/NNNN-<name>.svg` and `frames/NNNN-<name>.p
 | `elapsed_ms` | The sum of the `ms` of every `tick` that ran (the virtual time). |
 | `frames` | One entry per written frame: `name`, `svg`, `png`, `frame_id`, `cols`, `rows`, and `width` and `height` of the PNG in pixels. |
 | `errors` | One entry per failed command: `line` (from 1), `cmd` (the command name; `null` when the line is not JSON or names no known command) and `message`. |
+| `warnings` | Every layout linter finding of the run, in order, shaped as in the bridge responses. |
 
 Two runs of one scenario with one seed and one viewport give identical SVG files, log and manifest; the PNG bytes are only required to keep their dimensions.
 

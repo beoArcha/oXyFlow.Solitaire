@@ -102,16 +102,10 @@ pub(super) fn overlay_tooltip_leak(input: &LintInput<'_>, out: &mut Vec<LayoutWa
         }
     }
     if !reported_tooltip && input.snapshot.tooltip_visible {
-        let rect = input
-            .trace
-            .entries
-            .iter()
-            .find(|e| e.role == TraceRole::Tooltip)
-            .map_or(input.trace.viewport, |e| e.rect);
         push_warning(
             out,
             LintCode::OverlayTooltipLeak,
-            rect,
+            input.trace.viewport,
             input.frame_id,
             "tooltip visible in snapshot while overlay is active".to_owned(),
         );
