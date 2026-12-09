@@ -1,0 +1,291 @@
+//! The main menu: Resume (when a save exists), the new-game entries, Statistics, Settings, How to play, Help and Quit,
+//! and the language selector in the top-left corner (first in the Tab order, before the items).
+//! "New game from seed" chooses the game first, then its seed on the seed screen (typed, or one of the
+//! curated levels); the menu keeps that flow to itself and returns the chosen seed in `Effect::Start`.
+//! `--seed` opens the games dealt from that seed directly (`Stage::Games` with `Purpose::Play`).
+
+mod banner;
+mod input;
+mod items;
+mod render;
+mod resume;
+mod seed;
+mod seed_levels;
+mod seed_played;
+mod seed_screen;
+mod stages;
+
+#[cfg(feature = "dev")]
+use oxysol_core::Variant;
+use ratatui::crossterm::event::{KeyEvent, MouseEvent};
+
+use self::banner::{Banner, BannerButton};
+use self::items::entries;
+use self::seed_played::Played;
+use self::seed_screen::SeedScreen;
+use super::game_select::GameSelect;
+#[cfg(feature = "dev")]
+use super::game_select::Purpose;
+use super::{Effect, ViewCtx};
+use crate::action::Action;
+use crate::app::{Screen, Zone};
+use crate::i18n::Locale;
+#[cfg(feature = "dev")]
+use crate::settings::GameGroup;
+use crate::settings::Settings;
+use crate::storage::{GameRecord, StorageError};
+use crate::widgets::footer::{FooterMap, KeyHint};
+use crate::widgets::language_picker::LanguagePicker;
+use crate::widgets::menu_list::{Highlight, MenuList};
+
+/// Empty columns kept on each side of the footer row, so that the version label and the key line
+/// do not touch a docked help window beside the menu.
+pub(super) const FOOTER_MARGIN: u16 = 1;
+
+/// The key line of the item list. Esc asks whether to quit.
+pub(crate) const FOOTER: [KeyHint; 4] = [
+    (Action::Select, "menu.footer.open"),
+    (Action::FocusNext, "menu.footer.language"),
+    (Action::Back, "help.action.quit"),
+    (Action::Help, "help.action.help"),
+];
+
+/// Where the keyboard focus is on the item page: the language selector, the item list, or one of
+/// the buttons of the low-vision banner.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+enum MenuFocus {
+    /// The language selector of the top-left corner, the first stop of the Tab order.
+    Language,
+    #[default]
+    Items,
+    Banner(BannerButton),
+}
+
+/// Where the menu is: its items, the game picker, or the seed screen of the chosen game. The
+/// picker says what a start means (`Purpose`): the games of "New game from seed" open their seed
+/// screen first, the games of a command-line seed start at once.
+#[derive(Debug, Default)]
+enum Stage {
+    #[default]
+    Items,
+    Games(GameSelect),
+    Seed(SeedScreen),
+}
+
+/// State of the main menu.
+#[derive(Debug, Default)]
+pub struct MainMenu {
+    list: MenuList,
+    stage: Stage,
+    focus: MenuFocus,
+    footer: FooterMap,
+    picker: LanguagePicker,
+    banner: Banner,
+    played: Played,
+    other_pane_focused: bool,
+    version: &'static str,
+}
+
+impl MainMenu {
+    /// A menu focused on its first item, or one that opens on the games dealt from `seed`, as if
+    /// the seed had just been submitted. `version` is the effective version shown in the footer.
+    pub fn start(seed: Option<u64>, version: &'static str) -> Self {
+        let menu = Self {
+            version,
+            ..Self::default()
+        };
+        match seed {
+            Some(seed) => menu.for_seed(seed),
+            None => menu,
+        }
+    }
+
+    fn for_seed(self, seed: u64) -> Self {
+        Self {
+            stage: Stage::Games(GameSelect::for_seed(seed)),
+            ..self
+        }
+    }
+
+    /// Hands the menu the game history and the pick source of the random replay. The seed screens of
+    /// "New game from seed" read it when they open, so the app calls this whenever the menu shows.
+    pub fn set_history(
+        &mut self,
+        history: Result<Vec<GameRecord>, StorageError>,
+        zone: Zone,
+        fresh_seed: u64,
+    ) {
+        self.played = Played::read(history, zone, fresh_seed);
+    }
+
+    /// Records whether the focus of the application is in another pane, such as a docked help
+    /// window, so that the menu mutes its selection while it keeps its marker.
+    pub fn set_other_pane_focused(&mut self, focused: bool) {
+        self.other_pane_focused = focused;
+    }
+
+    pub(super) fn highlight(&self) -> Highlight {
+        match self.focus {
+            MenuFocus::Language | MenuFocus::Banner(_) => Highlight::Off,
+            MenuFocus::Items if self.other_pane_focused => Highlight::Muted,
+            MenuFocus::Items => Highlight::Focused,
+        }
+    }
+
+    /// Clears the selector's tooltip, hover and keyboard focus when a window opens over the menu.
+    pub fn window_opened(&mut self) {
+        self.picker.forget_hover();
+        self.focus = MenuFocus::Items;
+    }
+
+    /// Whether the seed field has the focus, so that typed characters are text.
+    pub fn captures_text(&self) -> bool {
+        match &self.stage {
+            Stage::Items => false,
+            Stage::Games(picker) => picker.captures_text(),
+            Stage::Seed(screen) => screen.captures_text(),
+        }
+    }
+
+    pub(crate) fn searching_games(&self) -> bool {
+        match &self.stage {
+            Stage::Games(picker) => picker.searching(),
+            Stage::Items | Stage::Seed(_) => false,
+        }
+    }
+
+    /// Handles a key press mapped to `action`.
+    pub fn handle(&mut self, key: &KeyEvent, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
+        match &mut self.stage {
+            Stage::Items => self.handle_items(action, ctx),
+            Stage::Games(picker) => {
+                let purpose = picker.purpose();
+                let effect = picker.handle(key, action, ctx);
+                self.after_games(purpose, effect)
+            }
+            Stage::Seed(screen) => {
+                let outcome = if action == Some(Action::Back) {
+                    screen.back()
+                } else {
+                    screen.handle(key, action, ctx.settings.game_options)
+                };
+                self.after_seed(outcome, ctx)
+            }
+        }
+    }
+
+    /// Handles a mouse event: the wheel moves focus, a click activates an item or a button.
+    pub fn handle_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Effect {
+        match &mut self.stage {
+            Stage::Items => self.handle_items_mouse(event, ctx),
+            Stage::Games(picker) => {
+                let purpose = picker.purpose();
+                let effect = picker.handle_mouse(event, ctx);
+                self.after_games(purpose, effect)
+            }
+            Stage::Seed(screen) => {
+                let outcome = screen.handle_mouse(event, ctx.settings.game_options);
+                self.after_seed(outcome, ctx)
+            }
+        }
+    }
+
+    /// The key-table scope that applies to the current main-menu stage.
+    pub(crate) fn scope(&self) -> Screen {
+        match &self.stage {
+            Stage::Games(_) => Screen::GameSelect,
+            Stage::Items | Stage::Seed(_) => Screen::MainMenu,
+        }
+    }
+
+    /// The footer button under `cell`: the menu's own key line, or the one of the current game or
+    /// seed screen.
+    pub fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
+        match &self.stage {
+            Stage::Items => self.footer.action_at(cell),
+            Stage::Games(picker) => picker.footer_action_at(cell),
+            Stage::Seed(screen) => screen.footer_action_at(cell),
+        }
+    }
+
+    #[cfg(feature = "dev")]
+    pub(crate) fn dev_state(
+        &self,
+        saved: bool,
+        favs: &[Variant],
+        folded: &[GameGroup],
+    ) -> crate::app::snapshot::DevMainMenu {
+        use crate::app::snapshot::DevMainMenu;
+        match &self.stage {
+            Stage::Items => DevMainMenu::items(
+                (
+                    self.picker.is_open(),
+                    self.focus == MenuFocus::Language,
+                    self.banner_focus()
+                        .map(|button| button == BannerButton::Yes),
+                ),
+                self.list.focus(),
+                entries(saved)
+                    .get(self.list.focus())
+                    .map(|entry| entry.label_key),
+                self.picker
+                    .dev_tooltip_visible(self.focus == MenuFocus::Language),
+            ),
+            Stage::Games(picker) => {
+                let mode = match picker.purpose() {
+                    Purpose::BeforeSeed => "new_game_from_seed_game",
+                    Purpose::Play => "seed_variants",
+                };
+                DevMainMenu::game(mode, picker.dev_state(favs, folded))
+            }
+            Stage::Seed(screen) => DevMainMenu::seed(screen.dev_state()),
+        }
+    }
+
+    /// The button of the banner that has the focus, if one does.
+    fn banner_focus(&self) -> Option<BannerButton> {
+        match self.focus {
+            MenuFocus::Banner(button) => Some(button),
+            MenuFocus::Items | MenuFocus::Language => None,
+        }
+    }
+}
+
+/// The effect of choosing `locale` in the selector: the same settings with the new language, which
+/// the application applies and saves at once.
+pub(super) fn language_effect(locale: Option<Locale>, settings: &Settings) -> Effect {
+    match locale.filter(|locale| *locale != settings.locale) {
+        Some(locale) => Effect::Apply(Settings {
+            locale,
+            ..settings.clone()
+        }),
+        None => Effect::None,
+    }
+}
+
+#[cfg(test)]
+mod banner_tests;
+#[cfg(test)]
+mod dock_focus_tests;
+#[cfg(test)]
+mod focus_tests;
+#[cfg(test)]
+mod footer_margin_tests;
+#[cfg(test)]
+mod language_tests;
+#[cfg(test)]
+mod resume_tests;
+#[cfg(test)]
+mod seed_flow_tests;
+#[cfg(test)]
+mod seed_history_flow_tests;
+#[cfg(test)]
+mod seed_levels_tests;
+#[cfg(test)]
+mod seed_played_tests;
+#[cfg(test)]
+mod seed_screen_tests;
+#[cfg(test)]
+mod seed_winnable_tests;
+#[cfg(test)]
+mod tests;

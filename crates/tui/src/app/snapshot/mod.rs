@@ -1,0 +1,124 @@
+//! Read-only, serializable UI state snapshot for the headless dev bridge (decision T-42).
+
+mod screen;
+mod types;
+
+use super::{App, Modal, Screen};
+use crate::i18n::t;
+use crate::widgets::overlay;
+use crate::widgets::overlay::TextDialog;
+use screen::{action_name, modal_focus};
+
+pub(crate) use types::DevMainMenu;
+pub use types::{
+    CellPos, DockSnapshot, FocusSnapshot, GameStats, LegalAction, OverlayKind, RectSnapshot,
+    ScreenKind, UiSnapshot,
+};
+
+impl App {
+    /// Read-only snapshot of the current UI state. Never mutates application state.
+    pub fn snapshot(&self) -> UiSnapshot {
+        let area = self.screen_rect();
+        let question = self.quit_asked.map(|focus| self.quit_question(focus));
+        let above = question.as_ref().or(self.modal.as_ref());
+        let overlay_rect = above
+            .and_then(|m| {
+                overlay::rect_for(
+                    area,
+                    m,
+                    &self.screens.board,
+                    self.now,
+                    self.settings.help_dock,
+                    self.settings.interface_size,
+                )
+            })
+            .map(RectSnapshot::from);
+        let data = self.screen_snapshot();
+        let focus = if question.is_some() {
+            question.as_ref().map(modal_focus)
+        } else if self.modal_takes_keys() {
+            self.modal.as_ref().map(modal_focus)
+        } else {
+            data.focus
+        };
+        let last_error = data.last_error.or_else(|| match &self.modal {
+            Some(Modal::Text(TextDialog::Alert { message })) => Some(t(message).into_owned()),
+            Some(
+                Modal::Help(_)
+                | Modal::Guide(_)
+                | Modal::Moves(_)
+                | Modal::Quick(_)
+                | Modal::Win(_)
+                | Modal::Text(
+                    TextDialog::Pause { .. }
+                    | TextDialog::Confirm { .. }
+                    | TextDialog::GraphicsCheck(_)
+                    | TextDialog::Search(_)
+                    | TextDialog::NoMoves { .. },
+                ),
+            )
+            | None => None,
+        });
+        UiSnapshot {
+            screen: self.active().snapshot_kind(),
+            mode: data.mode,
+            active_overlay: above.map(OverlayKind::of),
+            overlay_rect,
+            dock_mode: self.dock_snapshot(),
+            focus,
+            hover: self.pointer.map(|(x, y)| CellPos { x, y }),
+            tooltip_visible: above.is_none() && data.tooltip_visible,
+            status_line: data.status_line,
+            last_error,
+            game_stats: self.game_stats_snapshot(),
+            legal_actions: self.legal_actions_snapshot(),
+        }
+    }
+
+    fn dock_snapshot(&self) -> Option<DockSnapshot> {
+        let modal = self.modal.as_ref()?;
+        if !overlay::dock::dock_view::is_dockable(modal) {
+            return None;
+        }
+        let docked = self.dock_split().is_some();
+        Some(DockSnapshot {
+            side: self.settings.help_dock,
+            docked,
+            focused: docked && self.dock.focused,
+        })
+    }
+
+    fn game_stats_snapshot(&self) -> Option<GameStats> {
+        let session = (self.screen == Screen::Board)
+            .then(|| self.screens.board.session())
+            .flatten()?;
+        let elapsed_ms =
+            u64::try_from(self.screens.board.elapsed(self.now).as_millis()).unwrap_or(u64::MAX);
+        Some(GameStats {
+            variant: session.variant(),
+            seed: session.seed(),
+            moves: session.moves_made(),
+            elapsed_ms,
+            undo_allowed: self.screens.board.undo_allowed(),
+            restarts: self.screens.board.restarts(),
+            won: self.screens.board.is_won(),
+        })
+    }
+
+    fn legal_actions_snapshot(&self) -> Option<Vec<LegalAction>> {
+        (self.screen == Screen::Board).then(|| {
+            self.screens
+                .board
+                .move_entries()
+                .into_iter()
+                .map(|e| LegalAction {
+                    action: action_name(e.action).to_owned(),
+                    label: e.label,
+                    key: e.key,
+                    active: e.active,
+                    reason: e.reason,
+                })
+                .collect()
+        })
+    }
+}
