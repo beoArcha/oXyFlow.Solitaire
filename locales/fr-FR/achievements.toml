@@ -1,0 +1,46 @@
+# Strings of the achievements screen and achievement unlock notices.
+title = "Succès"
+earned_count = "{earned} sur {total} obtenus"
+empty = "Aucun succès défini."
+load_failed = "Les succès n'ont pas pu être lus."
+
+[header]
+achievement = "Succès"
+condition = "Condition"
+status_utc = "Obtenu (UTC)"
+status_local = "Obtenu (local)"
+
+[status]
+not_yet = "Pas encore"
+
+[button]
+back = "Retour"
+
+[footer]
+scroll = "Haut Bas Défiler"
+button = "Bouton"
+list = "Liste"
+back = "Retour"
+
+[notice]
+earned = "Succès : {name}"
+
+[item.first_game]
+name = "Première partie"
+condition = "Lance ta première partie"
+
+[item.first_win]
+name = "Première victoire"
+condition = "Gagne une partie"
+
+[item.first_restart]
+name = "Premier redémarrage"
+condition = "Recommence une partie"
+
+[item.win_after_restart]
+name = "Victoire après reprise"
+condition = "Gagne après avoir recommencé"
+
+[item.ten_wins]
+name = "Dix victoires"
+condition = "Gagne 10 parties"

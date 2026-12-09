@@ -285,7 +285,8 @@ impl App {
 
     /// Writes the proof of a game to its history row; a failure is logged, never alerted.
     pub(super) fn store_proof(&mut self, id: GameId, proof: Proof) {
-        if let Err(error) = self.storage.record_proof(id, proof) {
+        let result = self.storage.borrow_mut().record_proof(id, proof);
+        if let Err(error) = result {
             tracing::warn!(%error, "the winnability of the deal could not be recorded");
         }
     }

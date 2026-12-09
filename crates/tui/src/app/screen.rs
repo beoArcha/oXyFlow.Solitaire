@@ -11,6 +11,7 @@ use super::snapshot::ScreenKind;
 use super::{Screen, Zone};
 use crate::action::Action;
 use crate::audio::SoundCue;
+use crate::screens::achievements::AchievementsScreen;
 use crate::screens::board::BoardScreen;
 use crate::screens::game_select::GameSelect;
 use crate::screens::main_menu::MainMenu;
@@ -41,6 +42,7 @@ pub(super) struct Screens {
     pub board: BoardScreen,
     pub settings: SettingsScreen,
     pub stats: StatsScreen,
+    pub achievements: AchievementsScreen,
 }
 
 impl Screens {
@@ -51,6 +53,7 @@ impl Screens {
             board: BoardScreen::new(),
             settings: SettingsScreen::new(),
             stats: StatsScreen::new(zone),
+            achievements: AchievementsScreen::new(zone),
         }
     }
 
@@ -61,6 +64,7 @@ impl Screens {
             Screen::Board => Active::Board(&self.board),
             Screen::Settings => Active::Settings(&self.settings),
             Screen::Stats => Active::Stats(&self.stats),
+            Screen::Achievements => Active::Achievements(&self.achievements),
         }
     }
 
@@ -71,6 +75,7 @@ impl Screens {
             Screen::Board => ActiveMut::Board(&mut self.board),
             Screen::Settings => ActiveMut::Settings(&mut self.settings),
             Screen::Stats => ActiveMut::Stats(&mut self.stats),
+            Screen::Achievements => ActiveMut::Achievements(&mut self.achievements),
         }
     }
 }
@@ -82,6 +87,7 @@ pub(super) enum Active<'a> {
     Board(&'a BoardScreen),
     Settings(&'a SettingsScreen),
     Stats(&'a StatsScreen),
+    Achievements(&'a AchievementsScreen),
 }
 
 /// Borrowed mutable view of the active screen.
@@ -91,6 +97,7 @@ pub(super) enum ActiveMut<'a> {
     Board(&'a mut BoardScreen),
     Settings(&'a mut SettingsScreen),
     Stats(&'a mut StatsScreen),
+    Achievements(&'a mut AchievementsScreen),
 }
 
 impl Active<'_> {
@@ -101,6 +108,7 @@ impl Active<'_> {
             Active::Board(_) => Screen::Board,
             Active::Settings(_) => Screen::Settings,
             Active::Stats(_) => Screen::Stats,
+            Active::Achievements(_) => Screen::Achievements,
         }
     }
 
@@ -111,6 +119,7 @@ impl Active<'_> {
             Active::Board(board) => board.footer_action_at(cell),
             Active::Settings(settings) => settings.footer_action_at(cell),
             Active::Stats(stats) => stats.footer_action_at(cell),
+            Active::Achievements(achievements) => achievements.footer_action_at(cell),
         }
     }
 
@@ -119,7 +128,7 @@ impl Active<'_> {
             Active::MainMenu(menu) => menu.captures_text(),
             Active::GameSelect(select) => select.captures_text(),
             Active::Settings(settings) => settings.captures_text(),
-            Active::Board(_) | Active::Stats(_) => false,
+            Active::Board(_) | Active::Stats(_) | Active::Achievements(_) => false,
         }
     }
 
@@ -128,7 +137,7 @@ impl Active<'_> {
             Active::MainMenu(menu) => menu.searching_games(),
             Active::GameSelect(select) => select.searching(),
             Active::Settings(settings) => settings.captures_text(),
-            Active::Board(_) | Active::Stats(_) => false,
+            Active::Board(_) | Active::Stats(_) | Active::Achievements(_) => false,
         }
     }
 
@@ -142,6 +151,7 @@ impl Active<'_> {
             Active::GameSelect(select) => (0, select.focus_row(favourites, folded)),
             Active::Settings(settings) => settings.focus_place(),
             Active::Stats(stats) => stats.focus_place(),
+            Active::Achievements(achievements) => achievements.focus_place(),
             Active::Board(_) => (0, 0),
         }
     }
@@ -156,7 +166,7 @@ impl Active<'_> {
                 entry: SoundCue::MenuSelect,
                 subview: SubviewCues::None,
             },
-            Active::GameSelect(_) | Active::Stats(_) => ScreenCues {
+            Active::GameSelect(_) | Active::Stats(_) | Active::Achievements(_) => ScreenCues {
                 entry: SoundCue::MenuOpen,
                 subview: SubviewCues::None,
             },
@@ -175,6 +185,7 @@ impl Active<'_> {
             Active::Board(_) => ScreenKind::Board,
             Active::Settings(_) => ScreenKind::Settings,
             Active::Stats(_) => ScreenKind::Stats,
+            Active::Achievements(_) => ScreenKind::Achievements,
         }
     }
 }
@@ -192,6 +203,7 @@ impl ActiveMut<'_> {
             ActiveMut::Board(board) => board.handle(key, action, ctx),
             ActiveMut::Settings(settings) => settings.handle(key, action, ctx),
             ActiveMut::Stats(stats) => stats.handle(key, action),
+            ActiveMut::Achievements(achievements) => achievements.handle(key, action),
         }
     }
 
@@ -202,6 +214,7 @@ impl ActiveMut<'_> {
             ActiveMut::Board(board) => board.handle_mouse(event, ctx),
             ActiveMut::Settings(settings) => settings.handle_mouse(event, ctx),
             ActiveMut::Stats(stats) => stats.handle_mouse(event),
+            ActiveMut::Achievements(achievements) => achievements.handle_mouse(event),
         }
     }
 
@@ -221,6 +234,7 @@ impl ActiveMut<'_> {
             ActiveMut::Board(board) => board.draw(frame, area, ctx),
             ActiveMut::Settings(settings) => settings.draw(frame, area, ctx),
             ActiveMut::Stats(stats) => stats.draw(frame, area, ctx),
+            ActiveMut::Achievements(achievements) => achievements.draw(frame, area, ctx),
         }
     }
 
@@ -229,6 +243,7 @@ impl ActiveMut<'_> {
             ActiveMut::MainMenu(menu) => menu.take_refused(),
             ActiveMut::Settings(settings) => settings.take_refused(),
             ActiveMut::Stats(stats) => stats.take_refused(),
+            ActiveMut::Achievements(achievements) => achievements.take_refused(),
             ActiveMut::GameSelect(_) | ActiveMut::Board(_) => false,
         }
     }
@@ -238,19 +253,21 @@ impl ActiveMut<'_> {
 mod tests {
     use super::*;
 
-    fn every_screen() -> [Screen; 5] {
+    fn every_screen() -> [Screen; 6] {
         let sample = Screen::MainMenu;
         match sample {
             Screen::MainMenu
             | Screen::GameSelect
             | Screen::Board
             | Screen::Settings
-            | Screen::Stats => [
+            | Screen::Stats
+            | Screen::Achievements => [
                 Screen::MainMenu,
                 Screen::GameSelect,
                 Screen::Board,
                 Screen::Settings,
                 Screen::Stats,
+                Screen::Achievements,
             ],
         }
     }

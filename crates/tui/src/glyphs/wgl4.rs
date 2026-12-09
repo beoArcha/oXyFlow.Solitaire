@@ -23,6 +23,7 @@ pub const fn is_wgl4(c: char) -> bool {
             | '\u{2030}'
             | '\u{2039}'
             | '\u{203A}'
+            | '\u{203C}'
             | '\u{20AC}'
             | '\u{2122}'
             | '\u{2190}'..='\u{2195}'
@@ -181,6 +182,9 @@ mod tests {
             ("proof_unwinnable", glyphs.proof_unwinnable),
             ("proof_unknown", glyphs.proof_unknown),
             ("proof_unchecked", glyphs.proof_unchecked),
+            ("favourite", glyphs.favourite),
+            ("not_favourite", glyphs.not_favourite),
+            ("achievement_unearned", glyphs.achievement_unearned),
         ] {
             for ch in symbol.chars() {
                 assert!(is_wgl4(ch), "{name} has non-WGL4 char {ch:?}");
@@ -211,8 +215,31 @@ mod tests {
     #[test]
     fn settings_screen_is_all_wgl4() {
         let mut h = Harness::new();
-        h.press(KeyCode::Down);
-        h.press(KeyCode::Down);
+        for _ in 0..4 {
+            h.press(KeyCode::Down);
+        }
+        h.press(KeyCode::Enter);
+        h.lines();
+        assert_buffer_wgl4(h.terminal.backend().buffer());
+    }
+
+    #[test]
+    fn achievements_screen_is_all_wgl4() {
+        use crate::storage::Storage;
+
+        let mut storage = crate::storage::memory::MemoryStorage::new();
+        assert!(matches!(
+            storage.record_achievement(oxysol_core::achievements::ids::FIRST_GAME, 1),
+            Ok(true)
+        ));
+        assert!(matches!(
+            storage.record_achievement(oxysol_core::achievements::ids::WIN_AFTER_RESTART, 2),
+            Ok(true)
+        ));
+        let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+        for _ in 0..3 {
+            h.press(KeyCode::Down);
+        }
         h.press(KeyCode::Enter);
         h.lines();
         assert_buffer_wgl4(h.terminal.backend().buffer());

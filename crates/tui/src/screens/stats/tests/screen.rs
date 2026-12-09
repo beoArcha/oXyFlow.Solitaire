@@ -172,9 +172,8 @@ fn escape_and_the_back_button_return_to_the_main_menu() {
     let mut h = open_stats(three_games(), 100, 30);
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::MainMenu);
-    h.press(KeyCode::Down);
-    h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::Stats);
     click_text(&mut h, "Back ]");
     assert_eq!(h.app.screen(), Screen::MainMenu);
 }

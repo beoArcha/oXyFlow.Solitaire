@@ -15,8 +15,8 @@ use crate::test_support::Harness;
 use crate::widgets::overlay::TextDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
-const MENU_ITEM_STEPS: usize = 3;
-const MENU_LAST_ITEM_STEPS: usize = 6;
+const MENU_ITEM_STEPS: usize = 4;
+const MENU_LAST_ITEM_STEPS: usize = 7;
 const QUICK_ROWS_UPPER_BOUND: usize = 30;
 
 pub(super) fn cues_of(h: &mut Harness, step: impl FnOnce(&mut Harness)) -> Vec<SoundCue> {

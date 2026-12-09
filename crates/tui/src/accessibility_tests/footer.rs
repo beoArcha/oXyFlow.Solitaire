@@ -208,6 +208,44 @@ fn every_button_of_the_statistics_does_what_its_key_does() {
 }
 
 #[test]
+fn every_button_of_the_achievements_does_what_its_key_does() {
+    each_locale(|locale| {
+        let setup = |locale| {
+            let mut h = harness(locale, Vec::new());
+            h.app.apply(Effect::Goto(Screen::Achievements));
+            h
+        };
+        let buttons = [
+            (
+                Action::FocusNext,
+                format!(
+                    "{} {}",
+                    primary_key(Action::FocusNext).unwrap_or_default(),
+                    t("achievements.footer.button")
+                ),
+            ),
+            (
+                Action::Back,
+                format!(
+                    "{} {}",
+                    primary_key(Action::Back).unwrap_or_default(),
+                    t("achievements.footer.back")
+                ),
+            ),
+            (
+                Action::Help,
+                format!(
+                    "{} {}",
+                    primary_key(Action::Help).unwrap_or_default(),
+                    t("help.action.help")
+                ),
+            ),
+        ];
+        assert_clicks_match_keys(locale, &setup, &buttons, "achievements");
+    });
+}
+
+#[test]
 fn every_button_of_the_board_does_what_its_key_does() {
     each_locale(|locale| {
         let setup = |locale| {

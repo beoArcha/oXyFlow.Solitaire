@@ -1,0 +1,46 @@
+# Strings of the achievements screen and achievement unlock notices.
+title = "Conquistas"
+earned_count = "{earned} de {total} obtidas"
+empty = "Nenhuma conquista definida."
+load_failed = "Não foi possível ler as conquistas."
+
+[header]
+achievement = "Conquista"
+condition = "Condição"
+status_utc = "Obtida (UTC)"
+status_local = "Obtida (local)"
+
+[status]
+not_yet = "Ainda não"
+
+[button]
+back = "Voltar"
+
+[footer]
+scroll = "Cima Baixo Rolar"
+button = "Botão"
+list = "Lista"
+back = "Voltar"
+
+[notice]
+earned = "Conquista: {name}"
+
+[item.first_game]
+name = "Primeiro jogo"
+condition = "Inicie seu primeiro jogo"
+
+[item.first_win]
+name = "Primeira vitória"
+condition = "Vença um jogo"
+
+[item.first_restart]
+name = "Primeiro reinício"
+condition = "Reinicie um jogo"
+
+[item.win_after_restart]
+name = "Vitória após reinício"
+condition = "Vença após reiniciar"
+
+[item.ten_wins]
+name = "Dez vitórias"
+condition = "Vença 10 jogos"

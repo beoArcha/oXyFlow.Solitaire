@@ -1,0 +1,46 @@
+# Strings of the achievements screen and achievement unlock notices.
+title = "Osiągnięcia"
+earned_count = "Zdobyto {earned} z {total}"
+empty = "Brak zdefiniowanych osiągnięć."
+load_failed = "Nie można odczytać osiągnięć."
+
+[header]
+achievement = "Osiągnięcie"
+condition = "Warunek"
+status_utc = "Zdobyto (UTC)"
+status_local = "Zdobyto (lok.)"
+
+[status]
+not_yet = "Jeszcze nie"
+
+[button]
+back = "Wstecz"
+
+[footer]
+scroll = "Góra Dół Przewiń"
+button = "Przycisk"
+list = "Lista"
+back = "Wstecz"
+
+[notice]
+earned = "Osiągnięcie: {name}"
+
+[item.first_game]
+name = "Pierwsza gra"
+condition = "Rozpocznij swoją pierwszą grę"
+
+[item.first_win]
+name = "Pierwsza wygrana"
+condition = "Wygraj grę"
+
+[item.first_restart]
+name = "Pierwszy restart"
+condition = "Zrestartuj grę"
+
+[item.win_after_restart]
+name = "Wygrana po restarcie"
+condition = "Wygraj grę po restarcie"
+
+[item.ten_wins]
+name = "Dziesięć wygranych"
+condition = "Wygraj 10 gier"

@@ -153,14 +153,14 @@ fn the_marker_sits_directly_before_the_focused_label() {
 fn tab_reaches_every_item_of_the_menu_once() {
     let mut h = Harness::new();
     let mut seen = Vec::new();
-    for _ in 0..8 {
+    for _ in 0..9 {
         seen.extend(focused(&mut h));
         h.press(KeyCode::Tab);
     }
-    assert_eq!(seen.len(), 7, "{seen:?}");
+    assert_eq!(seen.len(), 8, "{seen:?}");
     seen.sort();
     seen.dedup();
-    assert_eq!(seen.len(), 7);
+    assert_eq!(seen.len(), 8);
 }
 
 #[test]

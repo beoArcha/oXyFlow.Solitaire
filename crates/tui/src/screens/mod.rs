@@ -3,6 +3,7 @@
 //! A screen never touches the application directly. It receives a read-only [`ViewCtx`], and what
 //! it wants done comes back as an [`Effect`] that `App` applies.
 
+pub mod achievements;
 pub mod board;
 pub mod focus;
 pub mod game_select;

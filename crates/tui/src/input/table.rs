@@ -85,7 +85,8 @@ const GAME_SELECT: Scope = Scope::Screens(&[Screen::GameSelect]);
 const SETTINGS: Scope = Scope::Screens(&[Screen::Settings]);
 const STATS: Scope = Scope::Screens(&[Screen::Stats]);
 const BOARD_AND_STATS: Scope = Scope::Screens(&[Screen::Board, Screen::Stats]);
-const LIST_SCREENS: Scope = Scope::Screens(&[Screen::GameSelect, Screen::Stats]);
+const LIST_SCREENS: Scope =
+    Scope::Screens(&[Screen::GameSelect, Screen::Stats, Screen::Achievements]);
 const DIRECTIONAL: Scope = Scope::Screens(&[
     Screen::MainMenu,
     Screen::GameSelect,

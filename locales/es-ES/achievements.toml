@@ -1,0 +1,46 @@
+# Strings of the achievements screen and achievement unlock notices.
+title = "Logros"
+earned_count = "{earned} de {total} logrados"
+empty = "No hay logros definidos."
+load_failed = "No se pudieron leer los logros."
+
+[header]
+achievement = "Logro"
+condition = "Condición"
+status_utc = "Logrado (UTC)"
+status_local = "Logrado (local)"
+
+[status]
+not_yet = "Aún no"
+
+[button]
+back = "Volver"
+
+[footer]
+scroll = "↑/↓ Desplazar"
+button = "Botón"
+list = "Lista"
+back = "Volver"
+
+[notice]
+earned = "Logro: {name}"
+
+[item.first_game]
+name = "Primera partida"
+condition = "Inicia tu primera partida"
+
+[item.first_win]
+name = "Primera victoria"
+condition = "Gana una partida"
+
+[item.first_restart]
+name = "Primer reinicio"
+condition = "Reinicia una partida"
+
+[item.win_after_restart]
+name = "Victoria tras reinicio"
+condition = "Gana tras reiniciar"
+
+[item.ten_wins]
+name = "Diez victorias"
+condition = "Gana 10 partidas"

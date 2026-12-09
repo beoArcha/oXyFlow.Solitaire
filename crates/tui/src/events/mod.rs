@@ -1,15 +1,29 @@
 //! Application events, observers and queued notifications.
 
+pub mod achievements;
+pub mod counters;
 pub mod log;
 pub mod notice;
 
 #[cfg(test)]
+mod achievements_tests;
+#[cfg(test)]
 mod tests;
+
+use std::cell::RefCell;
+use std::rc::Rc;
 
 use oxysol_core::Variant;
 
+pub use achievements::{AchievementObserver, achievement_condition_key, achievement_name_key};
+pub use counters::{CounterObserver, counter_changes};
 pub use log::LogObserver;
 pub use notice::{Icon, NOTICE_DURATION, Notice, NoticeQueue};
+
+use crate::storage::Storage;
+
+/// Single-threaded shared storage handle passed to observers that persist updates.
+pub type SharedStorage = Rc<RefCell<Box<dyn Storage>>>;
 
 /// A domain event produced by the application when a game changes state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

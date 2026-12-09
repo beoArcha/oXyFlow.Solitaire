@@ -321,6 +321,7 @@ fn the_primary_key_event_maps_back_to_its_action() {
         Screen::GameSelect,
         Screen::Settings,
         Screen::Stats,
+        Screen::Achievements,
     ];
     for action in Action::ALL {
         let Some(binding) = binding_for(action) else {
@@ -373,7 +374,7 @@ fn page_home_end_and_search_keys_are_in_the_key_table() {
         KeyCode::Home,
         KeyCode::End,
     ] {
-        for screen in [Screen::GameSelect, Screen::Stats] {
+        for screen in [Screen::GameSelect, Screen::Stats, Screen::Achievements] {
             assert!(
                 action_for_key_in(&press(code, KeyModifiers::NONE), screen).is_some(),
                 "{code:?} missing on {screen:?}"
