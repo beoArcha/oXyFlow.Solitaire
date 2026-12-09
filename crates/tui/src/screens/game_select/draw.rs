@@ -168,7 +168,14 @@ impl GameSelect {
             self.query(),
         );
         let room = area.height.saturating_sub(CHROME_ROWS).max(1);
-        let list_height = u16::try_from(rows.len()).unwrap_or(u16::MAX).clamp(1, room);
+        let layout_rows = if filtering {
+            rows::layout_len(&ctx.settings.favourites, &ctx.settings.folded_families)
+        } else {
+            rows.len()
+        };
+        let list_height = u16::try_from(layout_rows)
+            .unwrap_or(u16::MAX)
+            .clamp(1, room);
         let [
             _,
             title_area,

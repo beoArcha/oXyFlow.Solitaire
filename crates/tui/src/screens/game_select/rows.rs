@@ -145,6 +145,14 @@ pub(super) fn build(favourites: &[Variant], folded: &[GameGroup], query: &str) -
     rows
 }
 
+const NO_SEARCH: &str = "";
+
+/// The number of rows the menu shows with no search text. The height of the list block is
+/// computed from it, so typing in the search shrinks only the list and moves no chrome row.
+pub(super) fn layout_len(favourites: &[Variant], folded: &[GameGroup]) -> usize {
+    build(favourites, folded, NO_SEARCH).len()
+}
+
 /// The visible variants of `rows`, top to bottom.
 pub(super) fn items(rows: &[Row]) -> Vec<Variant> {
     rows.iter()
