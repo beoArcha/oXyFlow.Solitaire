@@ -8,7 +8,7 @@ use ratatui::style::Modifier;
 use super::{HelpTab, HelpWindow, HowToPlay, Rules};
 use crate::app::{Modal, Screen};
 use crate::caps::TerminalCaps;
-use crate::i18n;
+use crate::i18n::{self, Locale};
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
@@ -215,7 +215,7 @@ fn help_shows_only_the_bindings_of_the_current_screen() {
     assert!(select_text.contains("Favorite"), "{select_text}");
     assert!(select_text.contains("Undo on or off"), "{select_text}");
     assert!(!select_text.contains("Finish game"), "{select_text}");
-    assert!(!select_text.contains("Stock"), "{select_text}");
+    assert!(!select_text.contains("Turn stock"), "{select_text}");
 
     let mut settings = harness(TRUE_COLOR);
     settings.app.apply(Effect::Goto(Screen::Settings));
@@ -237,13 +237,26 @@ fn help_shows_only_the_bindings_of_the_current_screen() {
 
     let mut board = playing(Variant::Klondike(DrawCount::One));
     board.type_char('?');
-    assert!(board.text().contains("Stock"));
+    assert!(board.text().contains("Turn stock"));
     board.press(KeyCode::PageDown);
     let board_text = board.text();
     assert!(board_text.contains("Finish game"), "{board_text}");
     assert!(!board_text.contains("Game menu"), "{board_text}");
     assert!(!board_text.contains("Next tab"), "{board_text}");
     assert!(!board_text.contains("Page up"), "{board_text}");
+}
+
+#[test]
+fn every_locale_names_the_stock_action_turn_stock_in_the_help_and_the_moves() {
+    for locale in Locale::offered() {
+        i18n::set_locale(locale);
+        assert_eq!(
+            i18n::t("help.action.stock"),
+            i18n::t("board.moves.label.turn_stock"),
+            "{locale:?}"
+        );
+    }
+    i18n::set_locale(Locale::EnUs);
 }
 
 #[test]
