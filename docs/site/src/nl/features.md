@@ -12,8 +12,8 @@ Eenentwintig spellen in acht families, één programma, één set toetsen:
 - **Piramide**: ontspannen of klassiek.
 - **Yukon-familie**: Yukon, Russisch solitair, Alaska, Moosehide en Australisch.
 - **Schorpioen-familie**: Schorpioen, Wesp en Drie blinde muizen.
-- **Golf**: ruim zeven kolommen op de aflegstapel, steeds één rang hoger of lager.
-- **TriPeaks**: ruim drie pieken op de aflegstapel, steeds één rang hoger of lager.
+- **Golf**: ruim zeven kolommen op de aflegstapel op, steeds één rang hoger of lager.
+- **TriPeaks**: ruim drie pieken op de aflegstapel op, steeds één rang hoger of lager.
 
 Het spelmenu zet de spellen onder familiekoppen die je kunt in- en uitvouwen, geeft de populaire spellen een ster, houdt
 je favorieten in een eigen lijst en vindt een spel terwijl je de naam typt. De regels van elk spel staan in het
@@ -54,8 +54,8 @@ Schorpioen-familie.
   Vanaf 130 kolommen staat het naast het speelveld, met bovenaan een knop **Nieuw spel**; op smallere terminals opent
   het in een venster.
 - **Zettenpaneel** (`v`): de acties van het spel met hun toetsen, gemarkeerd wanneer ze nu werken, en de reden wanneer
-  ze dat niet doen (als de hoogte het toelaat, of in het eigen venster). De stapelactie heet hier "Stapel draaien", in
-  de gids en in de regel `Actie:` onder het speelveld.
+  ze dat niet doen (als de hoogte het toelaat, of in het eigen venster). De stapelactie heet hier en in de gids "Stapel
+  draaien", en in de regel `Actie:` onder het speelveld "omdraaien".
 - **Hints** (`h`): het spel markeert een zet op het speelveld en noemt die. Hints gebruiken alleen wat je kunt zien: ze
   kijken nooit in dichte kaarten of in de stapel.
 - **Snelle zetten**: `a` stuurt de kaarten onder de cursor naar hun beste doel, `e` doet hetzelfde voor de bovenste kaart
