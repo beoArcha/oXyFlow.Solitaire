@@ -123,8 +123,8 @@ impl App {
         self.active().scope()
     }
 
-    /// Runs one key press, or one footer click. Screen footer clicks use a neutral key so they
-    /// never type into a search field; modal clicks keep the primary key so overlay tab keys work.
+    /// Runs one key press, or one footer click carrying the action's primary key (or `Null` if
+    /// keyless): the same path for both, so every button does what its key does.
     pub(super) fn run(&mut self, key: KeyEvent, action: Option<Action>) -> Effect {
         if action == Some(Action::ForceQuit) {
             return self.force_quit();
@@ -328,12 +328,15 @@ impl App {
     }
 
     pub(super) fn on_footer_click(&mut self, action: Action) -> Effect {
-        let key = if self.modal_takes_keys() {
-            primary_key_event(action)
-                .unwrap_or_else(|| KeyEvent::new(KeyCode::Null, KeyModifiers::NONE))
-        } else {
-            KeyEvent::new(KeyCode::Null, KeyModifiers::NONE)
-        };
+        self.dispatch_footer_action(action, primary_key_event(action))
+    }
+
+    pub(super) fn dispatch_footer_action(
+        &mut self,
+        action: Action,
+        primary: Option<KeyEvent>,
+    ) -> Effect {
+        let key = primary.unwrap_or_else(|| KeyEvent::new(KeyCode::Null, KeyModifiers::NONE));
         self.run(key, Some(action))
     }
 }

@@ -421,16 +421,6 @@ fn button_actions_work_without_synthesizing_a_key() {
 
     let mut h = Harness::new();
     h.press(KeyCode::Enter);
-    assert_eq!(h.app.screen(), Screen::GameSelect);
-    h.type_char('/');
-    h.type_char('k');
-    let effect = h.app.on_footer_click(Action::Help);
-    h.app.apply(effect);
-    assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
-    h.press(KeyCode::Esc);
-    assert!(!h.text().contains("k?"), "{}", h.text());
-
-    h.press(KeyCode::Esc);
     h.press(KeyCode::Enter);
     h.app.apply(Effect::Board(Action::Help));
     assert!(h.app.modal().is_none());
@@ -459,4 +449,35 @@ fn button_actions_work_without_synthesizing_a_key() {
             .map(oxysol_core::Session::moves_made),
         Some(1)
     );
+}
+
+#[test]
+fn seed_entry_footer_play_button_starts_the_game_while_field_is_focused() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Enter);
+    for ch in "12345".chars() {
+        h.type_char(ch);
+    }
+    let effect = h.app.on_footer_click(Action::Select);
+    h.app.apply(effect);
+    assert_eq!(h.app.screen(), Screen::Board);
+    assert_eq!(
+        h.app.board().session().map(oxysol_core::Session::seed),
+        Some(12345)
+    );
+}
+
+#[test]
+fn a_footer_click_for_an_action_without_a_key_reaches_the_screen() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::Board);
+
+    let effect = h.app.dispatch_footer_action(Action::Moves, None);
+    h.app.apply(effect);
+    assert!(matches!(h.app.modal(), Some(Modal::Moves(_))));
 }
