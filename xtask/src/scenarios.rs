@@ -108,12 +108,14 @@ pub struct Options {
     pub viewports: Vec<Viewport>,
     pub out_dir: PathBuf,
     pub names: Vec<String>,
+    pub strict: bool,
 }
 
 pub fn parse_options(flags: &[String]) -> Result<Options, XtaskError> {
     let mut viewports = Vec::new();
     let mut out_dir = None;
     let mut names = Vec::new();
+    let mut strict = false;
     let mut after_sep = false;
     let mut index = 0;
 
@@ -144,6 +146,11 @@ pub fn parse_options(flags: &[String]) -> Result<Options, XtaskError> {
             index += 2;
             continue;
         }
+        if !after_sep && arg == "--strict" {
+            strict = true;
+            index += 1;
+            continue;
+        }
         if !after_sep && arg.starts_with('-') {
             return Err(crate::usage());
         }
@@ -158,6 +165,7 @@ pub fn parse_options(flags: &[String]) -> Result<Options, XtaskError> {
         viewports,
         out_dir: out_dir.unwrap_or_else(|| PathBuf::from(DEFAULT_OUT_REL)),
         names,
+        strict,
     })
 }
 
@@ -175,7 +183,14 @@ pub fn run(root: &Path, options: &Options) -> Result<(), ScenariosError> {
     let mut rows = Vec::with_capacity(selected.len() * options.viewports.len());
     for viewport in &options.viewports {
         for name in &selected {
-            rows.push(run_one(root, &exe, &out_base, name, *viewport)?);
+            rows.push(run_one(
+                root,
+                &exe,
+                &out_base,
+                name,
+                *viewport,
+                options.strict,
+            )?);
         }
     }
 

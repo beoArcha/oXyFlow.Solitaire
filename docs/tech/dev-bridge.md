@@ -108,9 +108,10 @@ Contents:
 | `--dev-script <file>` | The scenario: one protocol command per line, as for `--dev-bridge`. |
 | `--dev-out <dir>` | The output folder. Both flags are needed together. |
 | `--dev-viewport <cols>x<rows>` | The size a `start` gets for each of `cols` and `rows` that it does not name, for example `100x30`; each value is filled on its own. Only with `--dev-script`. Without it the size is 120 × 40. |
+| `--dev-strict` | Exit with code `3` when any `error`- or `warning`-level layout linter issue occurred. Only with `--dev-script`. |
 | `--seed <u64>` | As for the bridge. |
 
-`--dev-script` with `--dev-bridge` or `--dev-log` exits with code 2 (`cannot be used with`). `--dev-out` alone, `--dev-script` alone, `--dev-viewport` without `--dev-script`, an empty value, or a viewport that is not two non-zero numbers joined by `x` exit with code 2 too.
+`--dev-script` with `--dev-bridge` or `--dev-log` exits with code 2 (`cannot be used with`). `--dev-out` alone, `--dev-script` alone, `--dev-viewport` without `--dev-script`, `--dev-strict` without `--dev-script`, an empty value, or a viewport that is not two non-zero numbers joined by `x` exit with code 2 too.
 
 ### The scenario file
 
@@ -146,6 +147,7 @@ Every valid `snapshot` writes `frames/NNNN-<name>.svg` and `frames/NNNN-<name>.p
 | `frames` | One entry per written frame: `name`, `svg`, `png`, `frame_id`, `cols`, `rows`, and `width` and `height` of the PNG in pixels. |
 | `errors` | One entry per failed command: `line` (from 1), `cmd` (the command name; `null` when the line is not JSON or names no known command) and `message`. |
 | `warnings` | Every layout linter finding of the run, in order, shaped as in the bridge responses. |
+| `exit_reason` | Why the run exited: `"ok"`, `"command_errors"`, or `"lint_issues"` (when `--dev-strict` is set and `warnings` is non-empty). |
 
 Two runs of one scenario with one seed and one viewport give identical SVG files, log and manifest; the PNG bytes are only required to keep their dimensions.
 
@@ -156,6 +158,7 @@ Two runs of one scenario with one seed and one viewport give identical SVG files
 | `0` | Every command ran. |
 | `1` | At least one command failed (a short line on `stderr` gives the number and the manifest path), or the script cannot be read, the output folder cannot be used or refused, the dev log or the manifest cannot be written. |
 | `2` | The arguments are wrong. |
+| `3` | `--dev-strict` was passed and at least one `error`- or `warning`-level layout linter issue occurred (all frames, the log and the manifest are still written). |
 
 ### Example
 
@@ -213,7 +216,9 @@ It writes `out/menu/frames/0001-menu.svg`, `0001-menu.png`, `0002-quick-options.
       "height": 570
     }
   ],
-  "errors": []
+  "errors": [],
+  "warnings": [],
+  "exit_reason": "ok"
 }
 ```
 
