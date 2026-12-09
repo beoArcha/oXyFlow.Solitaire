@@ -6,6 +6,20 @@
 # across Rust and YAML (so not Bandit or Pylint). The key could not be checked online during
 # implementation; the owner must confirm the tool name shown on a finding in the Codacy UI.
 
+exclude_paths:
+  # Rules: ESLint security/detect-non-literal-fs-filename, security/detect-object-injection,
+  # xss/no-mixed-html, and Semgrep javascript pathtraversal non-literal-fs-filename (19 findings,
+  # 7 critical, 12 high, on PR #458, card O-161, 2026-12-09).
+  # File: docs/site/check-links.js
+  # False positive: a CI link checker whose whole job is to read the files named on its command line
+  # and the files their links point to; every fs call takes a computed path by design, and it writes
+  # nothing and emits no HTML (the "HTML" findings are the words html/href in its strings). Every
+  # resolved target must stay inside the built site (HTML mode) or the repository (Markdown mode), or
+  # it is reported as a broken link and not read. Excluded for all tools because the rules belong to
+  # two engines; the file is a developer tool that never ships.
+  # Date: 2026-12-09. Revisit when the script gains a write, a network call or a shell call.
+  - docs/site/check-links.js
+
 engines:
   opengrep:
     exclude_paths:
