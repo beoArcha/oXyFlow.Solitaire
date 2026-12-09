@@ -101,7 +101,11 @@ fn below_100_by_30_only_the_size_notice_is_shown() {
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::MainMenu);
     h.type_char('q');
-    assert!(h.app.should_quit());
+    assert!(!h.app.should_quit());
+    assert!(h.app.quit_asked.is_some());
+    h.press(KeyCode::Esc);
+    assert!(!h.app.should_quit());
+    assert!(h.app.quit_asked.is_none());
 }
 
 #[test]

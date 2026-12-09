@@ -1,4 +1,6 @@
+use super::quit::NO;
 use super::*;
+use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
@@ -205,12 +207,143 @@ fn esc_in_the_quit_question_keeps_a_picked_card_in_hand() {
 }
 
 #[test]
-fn a_too_small_window_quits_at_once() {
-    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 99, 30);
+fn q_under_the_notice_asks_before_it_quits() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 90, 25);
+    let text = h.text();
+    assert!(text.contains("Terminal too small"));
+    assert!(text.contains("Press q to quit."));
+    h.type_char('q');
+    assert!(!h.app.should_quit());
+    assert_eq!(h.app.quit_asked, Some(NO));
+    let text = h.text();
+    assert!(text.contains("Quit oXySol?"));
+    assert!(text.contains("► No ◄"), "{text}");
+    assert!(!text.contains("► Yes"), "{text}");
+    h.press(KeyCode::Enter);
+    assert!(!h.app.should_quit());
+    assert!(h.app.quit_asked.is_none());
+    h.type_char('q');
+    h.press(KeyCode::Tab);
+    assert_eq!(h.app.quit_asked, Some(0));
+    h.press(KeyCode::Enter);
+    assert!(h.app.should_quit());
+}
+
+#[test]
+fn ctrl_c_twice_quits_under_the_notice() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 90, 25);
     assert!(h.text().contains("Terminal too small"));
     ctrl_c(&mut h);
+    assert!(!h.app.should_quit());
+    assert!(quit_question(&mut h));
+    ctrl_c(&mut h);
     assert!(h.app.should_quit());
-    assert!(h.app.modal().is_none());
+}
+
+#[test]
+fn esc_and_n_keep_running_under_the_notice() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 90, 25);
+    assert!(h.text().contains("Terminal too small"));
+    h.type_char('q');
+    assert!(quit_question(&mut h));
+    h.press(KeyCode::Esc);
+    assert!(!h.app.should_quit());
+    assert!(h.app.quit_asked.is_none());
+    h.type_char('q');
+    h.type_char('n');
+    assert!(!h.app.should_quit());
+    assert!(h.app.quit_asked.is_none());
+}
+
+#[test]
+fn a_click_on_each_button_under_the_notice_chooses_it() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 90, 25);
+    assert!(h.text().contains("Terminal too small"));
+    h.type_char('q');
+    let no = h.find("No").unwrap_or_default();
+    h.click(no.0, no.1);
+    assert!(!h.app.should_quit());
+    assert!(h.app.quit_asked.is_none());
+    h.type_char('q');
+    let yes = h.find("Yes").unwrap_or_default();
+    h.click(yes.0, yes.1);
+    assert!(h.app.should_quit());
+}
+
+#[test]
+fn the_question_and_its_buttons_fit_a_short_terminal() {
+    for (width, height) in [(90, 6), (100, 3)] {
+        let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, width, height);
+        assert!(
+            h.text().contains("Terminal too small"),
+            "{width} x {height}"
+        );
+        h.type_char('q');
+        let text = h.text();
+        let question = h.find("Quit oXySol?").unwrap_or_default();
+        let yes = h.find("Yes").unwrap_or_default();
+        let no = h.find("No").unwrap_or_default();
+        assert_eq!(yes.1, question.1 + 1, "{width} x {height}: {text}");
+        assert_eq!(no.1, question.1 + 1, "{width} x {height}: {text}");
+        h.click(no.0, no.1);
+        assert!(!h.app.should_quit());
+        assert!(h.app.quit_asked.is_none());
+        h.type_char('q');
+        let yes = h.find("Yes").unwrap_or_default();
+        h.click(yes.0, yes.1);
+        assert!(h.app.should_quit());
+    }
+}
+
+#[test]
+fn a_hint_wrapped_at_forty_columns_leaves_the_question_and_buttons_visible() {
+    for locale in Locale::ALL {
+        let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 40, 25);
+        set_locale(locale);
+        let title = t("common.size.title").into_owned();
+        let hint = t("common.size.hint").into_owned();
+        let question_text = t("board.confirm.quit").into_owned();
+        let yes_label = t("common.dialog.yes").into_owned();
+        let no_label = t("common.dialog.no").into_owned();
+        let text = h.text();
+        assert!(text.contains(&title), "{}: {title:?}\n{text}", locale.id());
+        h.type_char('q');
+        let rows = h.lines();
+        let question = rows.iter().position(|line| line.contains(&question_text));
+        let last_word = hint.split_whitespace().last().unwrap_or_default();
+        let hint_end = rows.iter().rposition(|line| line.contains(last_word));
+        let yes = rows.iter().position(|line| line.contains(&yes_label));
+        let no = rows.iter().position(|line| line.contains(&no_label));
+        assert!(
+            question.is_some() && hint_end.is_some() && yes.is_some() && no.is_some(),
+            "{}: question {question:?}, hint end {hint_end:?}, yes {yes:?}, no {no:?}",
+            locale.id()
+        );
+        let question = question.unwrap_or_default();
+        let hint_end = hint_end.unwrap_or_default();
+        let yes = yes.unwrap_or_default();
+        let no = no.unwrap_or_default();
+        assert!(hint_end < question, "{}", locale.id());
+        assert!(question < yes && yes == no, "{}", locale.id());
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn a_window_that_grows_shows_the_dialog_with_the_same_focus() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 90, 25);
+    assert!(h.text().contains("Terminal too small"));
+    h.type_char('q');
+    h.press(KeyCode::Tab);
+    assert_eq!(h.app.quit_asked, Some(0));
+    h.resize(120, 40);
+    let text = h.text();
+    assert!(!text.contains("Terminal too small"), "{text}");
+    assert!(text.contains("Quit oXySol?"), "{text}");
+    assert!(text.contains("► Yes"), "{text}");
+    assert_eq!(h.app.quit_asked, Some(0));
+    h.press(KeyCode::Enter);
+    assert!(h.app.should_quit());
 }
 
 #[test]

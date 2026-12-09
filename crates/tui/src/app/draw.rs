@@ -18,7 +18,7 @@ impl App {
         let ctx = view_ctx!(self);
         frame.render_widget(Block::new().style(ctx.theme.base()), area);
         if is_too_small(area) {
-            too_small::draw(frame, area, &ctx);
+            too_small::draw(frame, area, &ctx, self.quit_asked);
             return;
         }
         let split = self.dock_split();
