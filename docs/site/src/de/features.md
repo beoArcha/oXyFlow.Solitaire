@@ -55,8 +55,8 @@ Skorpion-Familie.
   und die Mausgesten. Ab 130 Spalten steht sie neben dem Spielfeld, oben mit einem Knopf **Neues Spiel**; auf
   schmaleren Terminals öffnet sie sich in einem Fenster.
 - **Züge-Leiste** (`v`): die Aktionen des Spiels mit ihren Tasten, markiert, wenn sie jetzt funktionieren, und mit dem
-  Grund, wenn nicht (sofern die Höhe reicht, sonst in ihrem Fenster). Die Talon-Aktion heißt hier, im Leitfaden und in
-  der Zeile `Möglich:` unter dem Spielfeld „Vom Talon ziehen“.
+  Grund, wenn nicht (sofern die Höhe reicht, sonst in ihrem Fenster). Die Talon-Aktion heißt hier und im Leitfaden
+  „Vom Talon ziehen“, in der Zeile `Möglich:` unter dem Spielfeld „Talon“.
 - **Hinweise** (`h`): Das Spiel markiert einen Zug auf dem Spielfeld und benennt ihn. Hinweise nutzen nur, was du sehen
   kannst: Sie schauen nie in verdeckte Karten oder in den Talon.
 - **Schnelle Züge**: `a` schickt die Karten unter dem Cursor zu ihrem besten Ziel, `e` tut dasselbe für die oberste Karte
