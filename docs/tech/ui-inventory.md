@@ -332,7 +332,7 @@ running animation.
 ### 4.2 The symbol sets
 
 The sets are the constants `UNICODE` and `ASCII` in `glyphs.rs`. `every_unicode_glyph_field_is_wgl4` and the screen tests in
-`glyphs/wgl4.rs` check Unicode symbols against the list in `is_wgl4`; `ascii_set_is_pure_ascii` checks the other set.
+`glyphs/wgl4/tests.rs` check Unicode symbols against the list in `is_wgl4`; `ascii_set_is_pure_ascii` checks the other set.
 
 | Field | Unicode | ASCII | Drawn as |
 |---|---|---|---|
