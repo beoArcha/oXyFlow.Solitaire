@@ -39,7 +39,7 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it has 57.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it has 58.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-34 during step 1, P8-13 during step 4. The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
@@ -74,6 +74,9 @@ alone, with nothing else running `cargo`.
 | 6. End | P7-03, then the gate | | the documentation describes the final code |
 
 **Fillers**, for a lane that waits in step 1 to 4: the cards of lane B in step 5.
+
+**P8-63** (code size, T-74): group 1 runs first in lane B, before P8-47, because the interface cards of step 3, P8-62 and
+O-160 change those files; groups 2 and 3 are fillers.
 
 Rules for a pair:
 
@@ -1314,7 +1317,7 @@ over 300 lines, five of them within 20 lines of the error; the next feature in o
 - **Priority:** P2 for the first group, P3 for the rest. Owner request 2026-12-09 (decision T-74).
 - **Depends on:** —; the first group goes before O-160 and P8-62, which change `main_menu.rs` and the game menu (Group 2's
   `achievements.rs` is also changed by O-160).
-- **Files:** the files below, the new modules split off them, `docs/tech/architecture.md` where a module path in a contract
+- **Files:** the files below, the new modules split off them, `lint-exceptions.toml` (a reasoned entry for a data-only table), `docs/tech/architecture.md` where a module path in a contract
   changes, tests that move with their code
 - **Problem:** `cargo xtask lint` on 2026-12-09 (code lines, warning above 300, error above 500):
   - **near the error:** `crates/tui/src/app/snapshot.rs` 499, `crates/tui/src/storage/memory.rs` 492,
@@ -1332,7 +1335,7 @@ over 300 lines, five of them within 20 lines of the error; the next feature in o
   module has one reason to change and a name that says it. Move inline `#[cfg(test)]` modules out to a test file first —
   that alone drops `storage/memory.rs`, `src/console/font.rs`, `wgl4.rs`, `glyphs.rs` and `src/main.rs` under 300 lines.
   Data-only tables (`token_data.rs`, `table.rs`) may stay one file when splitting would only scatter one table; such a
-  file gets an entry with its reason in the lint exceptions instead. Behaviour does not change; tests move with their code.
+  file gets an entry with its reason in `lint-exceptions.toml` instead. Behaviour does not change; tests move with their code.
   - **Group 1 (P2):** the five files near the error.
   - **Group 2:** 400 to 450. **Group 3:** the rest, a few files per pull request.
 - **Steps (each pull request):** a) analysis of the responsibilities in the file; b) plan of the new modules in the PR
