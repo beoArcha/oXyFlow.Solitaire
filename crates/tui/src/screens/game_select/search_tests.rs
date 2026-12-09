@@ -4,9 +4,11 @@ use ratatui::crossterm::event::KeyCode;
 use super::catalog::Family;
 use crate::app::Screen;
 use crate::i18n::t;
+use crate::screens::Effect;
 use crate::screens::focus::marked_text;
 use crate::screens::variant_label_key;
-use crate::test_support::Harness;
+use crate::storage::memory::MemoryStorage;
+use crate::test_support::{Harness, TRUE_COLOR};
 
 fn label_of(variant: Variant) -> String {
     t(variant_label_key(variant)).into_owned()
@@ -237,6 +239,54 @@ fn the_shortcuts_work_again_when_the_focus_leaves_the_field() {
     h.press(KeyCode::Tab);
     h.type_char('u');
     assert!(!h.app.settings().undo_allowed);
+}
+
+fn row_of(h: &mut Harness, needle: &str) -> usize {
+    let lines = h.lines();
+    lines
+        .iter()
+        .position(|line| line.contains(needle))
+        .unwrap_or_else(|| panic!("{needle:?} is not drawn in {lines:?}"))
+}
+
+#[test]
+fn typing_in_the_search_keeps_the_title_and_the_field_in_place() {
+    for (width, height) in [(100, 30), (130, 40)] {
+        let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, width, height);
+        h.app.apply(Effect::Goto(Screen::GameSelect));
+        let title = t("common.select.title").into_owned();
+        let field = format!("[ / {}", t("menu.search.label"));
+        let title_row = row_of(&mut h, &title);
+        let field_row = row_of(&mut h, &field);
+        let before = h.lines();
+        h.type_char('/');
+        assert_eq!(row_of(&mut h, &title), title_row, "{width}x{height}");
+        assert_eq!(row_of(&mut h, &field), field_row, "{width}x{height}");
+        for letter in "klondike".chars() {
+            h.type_char(letter);
+            assert_eq!(
+                row_of(&mut h, &title),
+                title_row,
+                "{width}x{height}: {letter}"
+            );
+            assert_eq!(
+                row_of(&mut h, &field),
+                field_row,
+                "{width}x{height}: {letter}"
+            );
+        }
+        for _ in 0.."klondike".len() {
+            h.press(KeyCode::Backspace);
+            assert_eq!(row_of(&mut h, &title), title_row, "{width}x{height}");
+            assert_eq!(row_of(&mut h, &field), field_row, "{width}x{height}");
+        }
+        h.press(KeyCode::Esc);
+        assert_eq!(
+            h.lines(),
+            before,
+            "{width}x{height}: clearing the search does not restore the layout"
+        );
+    }
 }
 
 #[test]
