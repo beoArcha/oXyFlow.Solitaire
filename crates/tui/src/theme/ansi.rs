@@ -1,5 +1,54 @@
 //! ANSI color theme variant and color space conversions.
 
+use ratatui::style::Color;
+
+/// Reference RGB values of the 16 named ANSI colors, matching the SVG/PNG exporter's system
+/// palette.
+pub const ANSI16_REFERENCE: [[u8; 3]; 16] = [
+    [0, 0, 0],
+    [205, 49, 49],
+    [13, 188, 121],
+    [229, 229, 16],
+    [36, 114, 200],
+    [188, 63, 188],
+    [17, 168, 205],
+    [229, 229, 229],
+    [102, 102, 102],
+    [241, 76, 76],
+    [35, 209, 139],
+    [245, 245, 67],
+    [59, 142, 234],
+    [214, 112, 214],
+    [41, 184, 219],
+    [255, 255, 255],
+];
+
+/// Resolves a named ANSI-16 color to its reference RGB value, or `None` for non-16-color
+/// variants.
+#[must_use]
+pub const fn ansi16_rgb(color: Color) -> Option<[u8; 3]> {
+    let index = match color {
+        Color::Black => 0,
+        Color::Red => 1,
+        Color::Green => 2,
+        Color::Yellow => 3,
+        Color::Blue => 4,
+        Color::Magenta => 5,
+        Color::Cyan => 6,
+        Color::Gray => 7,
+        Color::DarkGray => 8,
+        Color::LightRed => 9,
+        Color::LightGreen => 10,
+        Color::LightYellow => 11,
+        Color::LightBlue => 12,
+        Color::LightMagenta => 13,
+        Color::LightCyan => 14,
+        Color::White => 15,
+        Color::Reset | Color::Rgb(_, _, _) | Color::Indexed(_) => return None,
+    };
+    Some(ANSI16_REFERENCE[index])
+}
+
 const CUBE_LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
 
 const fn squared_distance(r1: u8, g1: u8, b1: u8, r2: u8, g2: u8, b2: u8) -> u32 {
