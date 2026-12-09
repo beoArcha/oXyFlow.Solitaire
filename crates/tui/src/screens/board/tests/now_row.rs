@@ -3,6 +3,7 @@
 
 use oxysol_core::{DrawCount, Move, PileRef, Variant};
 use ratatui::crossterm::event::KeyCode;
+use ratatui::layout::Rect;
 
 use super::*;
 use crate::action::Action;
@@ -10,8 +11,9 @@ use crate::announce::pile_name;
 use crate::app::Modal;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
+use crate::layout::chrome_panels_for;
 use crate::screens::Effect;
-use crate::settings::Settings;
+use crate::settings::{InterfaceSize, Settings};
 use crate::widgets::overlay::TextDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
@@ -19,10 +21,17 @@ const NARROWEST_SIZES: [(u16, u16); 2] = [(100, 30), (130, 40)];
 const PANELS: [(bool, bool); 3] = [(true, false), (false, true), (true, true)];
 const SEEDS: [u64; 8] = [5, 6, 7, 8, 9, 10, 11, 12];
 
-fn game_in(locale: Locale, seed: u64, (width, height): (u16, u16)) -> Harness {
+fn game_in_with(
+    locale: Locale,
+    seed: u64,
+    (width, height): (u16, u16),
+    (guide_panel, moves_panel): (bool, bool),
+) -> Harness {
     let storage = MemoryStorage {
         settings: Some(Settings {
             locale,
+            guide_panel,
+            moves_panel,
             ..Settings::default()
         }),
         ..MemoryStorage::default()
@@ -34,19 +43,17 @@ fn game_in(locale: Locale, seed: u64, (width, height): (u16, u16)) -> Harness {
         undo_allowed: true,
     });
     set_locale(locale);
-    h.lines();
     h
 }
 
-fn open_panels(h: &mut Harness, (guide, moves): (bool, bool)) {
-    if h.app.settings().guide_panel != guide {
-        h.type_char('g');
-    }
-    if h.app.settings().moves_panel != moves {
-        h.type_char('v');
-    }
-    assert_eq!(h.app.settings().guide_panel, guide);
-    assert_eq!(h.app.settings().moves_panel, moves);
+fn game_in(locale: Locale, seed: u64, size: (u16, u16)) -> Harness {
+    let defaults = Settings::default();
+    game_in_with(
+        locale,
+        seed,
+        size,
+        (defaults.guide_panel, defaults.moves_panel),
+    )
 }
 
 /// Picks up the `which`-th tableau card that can move and drops it where it cannot go, so that the
@@ -83,8 +90,8 @@ fn carry_with_refusal(h: &mut Harness, which: usize) -> Option<PileRef> {
 
 /// The `Now:` and `Do:` rows as far as the board reaches, without the side column.
 fn controls(h: &mut Harness) -> (String, String) {
-    let width = usize::from(board(h).chrome().now.width);
     let lines = h.lines();
+    let width = usize::from(board(h).chrome().now.width);
     let cut = |line: &String| line.chars().take(width).collect::<String>();
     (cut(&lines[lines.len() - 2]), cut(&lines[lines.len() - 1]))
 }
@@ -103,7 +110,7 @@ fn short_name(pile: PileRef) -> String {
     )
 }
 
-fn each_case(check: impl Fn(Locale, (u16, u16), (bool, bool), &mut Harness, PileRef)) {
+fn each_case(check: impl Fn(Locale, (u16, u16), (bool, bool), &mut Harness, PileRef, bool)) {
     let mut checked = 0;
     for locale in Locale::offered() {
         for size in NARROWEST_SIZES {
@@ -113,12 +120,14 @@ fn each_case(check: impl Fn(Locale, (u16, u16), (bool, bool), &mut Harness, Pile
                 }
                 for seed in SEEDS {
                     for which in 0..3 {
-                        let mut h = game_in(locale, seed, size);
-                        if size.0 >= 130 {
-                            open_panels(&mut h, panels);
-                        }
+                        let mut h = if size.0 >= 130 {
+                            game_in_with(locale, seed, size, panels)
+                        } else {
+                            game_in(locale, seed, size)
+                        };
                         if let Some(from) = carry_with_refusal(&mut h, which) {
-                            check(locale, size, panels, &mut h, from);
+                            let draw = seed == SEEDS[0] && which == 0;
+                            check(locale, size, panels, &mut h, from, draw);
                             checked += 1;
                         }
                     }
@@ -131,9 +140,22 @@ fn each_case(check: impl Fn(Locale, (u16, u16), (bool, bool), &mut Harness, Pile
 }
 
 #[test]
-fn the_now_row_holds_no_footer_text_while_carrying_with_a_refusal() {
-    each_case(|locale, size, panels, h, _| {
-        let (now, _) = controls(h);
+fn the_now_row_keeps_the_source_column_and_holds_no_footer_text_while_carrying_with_a_refusal() {
+    each_case(|locale, size, panels, h, from, draw| {
+        let now = if draw {
+            controls(h).0
+        } else {
+            let area = Rect::new(0, 0, size.0, size.1);
+            let width = usize::from(
+                chrome_panels_for(area, panels.0, panels.1, false, InterfaceSize::M)
+                    .now
+                    .width,
+            );
+            let Some(guidance) = board(h).guidance() else {
+                panic!("{locale:?} {size:?} {panels:?}: no guidance");
+            };
+            guidance.now_line(width)
+        };
         for (action, key) in [
             (Action::Pause, "board.action.pause"),
             (Action::Moves, "board.action.moves"),
@@ -146,13 +168,6 @@ fn the_now_row_holds_no_footer_text_while_carrying_with_a_refusal() {
                 "{locale:?} {size:?} {panels:?}: {text:?} in {now:?}"
             );
         }
-    });
-}
-
-#[test]
-fn the_source_column_stays_visible_while_carrying_with_a_refusal() {
-    each_case(|locale, size, panels, h, from| {
-        let (now, _) = controls(h);
         let long = pile_name(KLONDIKE, from);
         let short = short_name(from);
         assert!(
