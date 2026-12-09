@@ -269,6 +269,22 @@ fn read_source(root: &Path, path: &Path) -> Result<SourceFile, XtaskError> {
     })
 }
 
+/// Whether `path` is test code by its name: `tests.rs`, `*_tests.rs`, or a file under a `tests`,
+/// `*_tests` or `test_support` folder.
+pub(crate) fn is_test_path(path: &Path) -> bool {
+    let name = path
+        .file_name()
+        .and_then(std::ffi::OsStr::to_str)
+        .unwrap_or_default();
+    if name == "tests.rs" || name.ends_with("_tests.rs") {
+        return true;
+    }
+    path.components().any(|component| {
+        let name = component.as_os_str().to_str().unwrap_or_default();
+        name.ends_with("_tests") || name == "tests" || name == "test_support"
+    })
+}
+
 fn display_path(path: &Path) -> String {
     path.to_string_lossy().replace('\\', "/")
 }

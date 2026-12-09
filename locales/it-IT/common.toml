@@ -49,7 +49,7 @@ title = "Impostazioni"
 title = "Terminale troppo piccolo"
 current = "Dimensione attuale: {width} x {height}"
 required = "Dimensione richiesta: {width} x {height}"
-hint = "Ingrandisci la finestra o rimpicciolisci: Ctrl+Meno (Cmd+Meno su Mac)."
+hint = "Ingrandisci la finestra o rimpicciolisci: Ctrl+Meno (Cmd+Meno su Mac). Premi q per uscire."
 
 [dialog]
 ok = "OK"

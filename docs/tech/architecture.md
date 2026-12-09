@@ -488,8 +488,8 @@ pub struct NullClipboard;                                // every copy fails wit
   each screen with a key line owns a `FOOTER` table of `(Action, label key)` pairs (O-29): it lists only the keys that work on
   that screen, and each is labelled in that screen's words (main menu: `Enter` Open, `Esc` Quit; settings: `◄ ►` Change and `Shift+Tab / Tab: tab` as plain text, then `Enter` Change, O-96, O-103).
   `Action::ForceQuit` (Ctrl+C) is handled by `App` on every screen before anything else: it opens
-  the quit question above every window, quits at once when that question is already open, and quits
-  at once beneath the size notice; `Action::Quit` (`q`) is handled once beside `Help` and `Rules` outside text fields and opens the same `quit_asked` question on every screen (quitting at once only beneath the size notice); a key release maps to nothing.
+  the quit question above every window and quits at once when that question is already open;
+  `Action::Quit` (`q`) is handled once beside `Help` and `Rules` outside text fields and opens the same `quit_asked` question on every screen; beneath the size notice the notice draws that question itself, so both keys ask there too; a key release maps to nothing.
   Before the lookup `input::without_caps_lock` takes the case of a letter from Shift, so shortcuts work with Caps Lock on;
   typed text keeps its case. A Unix terminal reports only the letter, so there `r`, `w` and `x` with Caps Lock on still act
   as `R`, `W` and `X` (O-156).
@@ -503,8 +503,9 @@ pub struct NullClipboard;                                // every copy fails wit
   ring, Enter and Esc; the win screen is `WinDialog`. Every match on `Modal` and `TextDialog` is exhaustive,
   so a new dialog cannot inherit a default. Ctrl+C is the one key `App` takes
   before the modal layer: it opens the quit question as a layer of its own (`App::quit_asked`, the focused
-  button), built as a `Modal::Text(TextDialog::Confirm)` only for its drawing and its answers, so the screen, the open window
-  and the board stay exactly as they were; `Esc` or "No" clears the layer, "Yes" or a second Ctrl+C quits.
+  button), built as a `Modal::Text(TextDialog::Confirm)` only for its drawing and its answers (under the
+  size notice the notice draws the same question and its buttons instead), so the screen, the open window
+  and the board stay exactly as they were; `Esc`, `n` or "No" clears the layer, "Yes" or a second Ctrl+C quits.
 - **Focus (P3-17):** `Action::FocusNext` (Tab) and `Action::FocusPrevious` (Shift+Tab, `KeyCode::BackTab`) are
   rows of `KEY_TABLE` (group Navigation), so the help window lists them. Every screen and dialog owns a focus
   ring in reading order that wraps at both ends (`BannerInput` in the first-start low-vision banner also lets `Tab` and `Shift+Tab` exit back to the menu); `screens/focus.rs` holds the shared step, marker and button style.
@@ -900,7 +901,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
 - **Storage failures:** a failing load or save is logged once in `App` and shown as an `Alert`; settings
   hold for the session, a game that could not be recorded is still played.
 - **Too small:** below 100 × 30 cells (T-11) only a notice with the current and required size is drawn;
-  only `q` and Ctrl+C work.
+  it names `q` and carries the quit question when `q` or Ctrl+C asks, and only `q` and Ctrl+C work.
 - **Localization:** `i18n::t(key)` and `tf(key, params)`; the locale is a per-thread setting
   (`set_locale`). A key is `<area>.<table path>.<name>`, the area being the file name under
   `locales/<lang>/` (`common.menu.new_game` is `[menu] new_game` in `common.toml`). Fallback is per

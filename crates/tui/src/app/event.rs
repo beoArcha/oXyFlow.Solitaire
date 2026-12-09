@@ -132,7 +132,7 @@ impl App {
         self.screens.board.interrupt_finish();
         if self.too_small() {
             return if action == Some(Action::Quit) {
-                Effect::Quit
+                self.ask_to_quit()
             } else {
                 Effect::None
             };
@@ -209,9 +209,6 @@ impl App {
     }
 
     fn ask_to_quit(&mut self) -> Effect {
-        if self.too_small() {
-            return Effect::Quit;
-        }
         self.quit_asked = Some(super::quit::NO);
         self.sync_clock();
         Effect::None
@@ -219,10 +216,9 @@ impl App {
 
     /// Ctrl+C asks before it quits: the question opens over every screen and window, and the next
     /// Ctrl+C in it quits. It is a layer of its own, so the screen, the open window and the board
-    /// stay exactly as they were; beneath the size notice there is no room for a dialog, so there
-    /// Ctrl+C quits at once.
+    /// stay exactly as they were; beneath the size notice the notice itself draws the question.
     fn force_quit(&mut self) -> Effect {
-        if self.too_small() || self.asks_to_quit() || self.quit_asked.is_some() {
+        if self.asks_to_quit() || self.quit_asked.is_some() {
             return Effect::Quit;
         }
         self.quit_asked = Some(super::quit::NO);
