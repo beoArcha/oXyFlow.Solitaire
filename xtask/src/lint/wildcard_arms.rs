@@ -9,13 +9,12 @@
 //! external crates' enums) keep their wildcard.
 
 use std::collections::HashSet;
-use std::path::Path;
+use std::path::{Component, Path};
 
 use syn::spanned::Spanned;
 use syn::visit::Visit;
 
 use super::{Finding, Severity, SourceFile};
-use crate::error::XtaskError;
 
 const RULE: &str = "wildcard-arms";
 const TUI_SOURCE: &str = "crates/tui/src";
@@ -39,57 +38,56 @@ pub struct ProjectEnums {
 }
 
 /// Every project enum declared in the workspace crates.
-pub fn project_enums(root: &Path) -> Result<ProjectEnums, XtaskError> {
-    let mut files = Vec::new();
-    for crate_dir in super::list_dir(&root.join("crates"))? {
-        let src = crate_dir.join("src");
-        if !src.is_dir() {
-            continue;
-        }
-        let mut paths = Vec::new();
-        super::collect_rust_files(&src, &mut paths)?;
-        for path in paths {
-            let text = std::fs::read_to_string(&path).map_err(|source| XtaskError::Io {
-                path: path.clone(),
-                source,
-            })?;
-            if let Ok(syntax) = syn::parse_file(&text) {
-                files.push(syntax);
-            }
-        }
-    }
+pub fn project_enums_from_asts<'a>(
+    files: impl IntoIterator<Item = (&'a Path, &'a syn::File)>,
+) -> ProjectEnums {
+    let crate_sources: Vec<&'a syn::File> = files
+        .into_iter()
+        .filter(|(path, _)| is_crate_source(path))
+        .map(|(_, syntax)| syntax)
+        .collect();
     let mut enums = ProjectEnums::default();
-    for file in &files {
+    for file in &crate_sources {
         EnumNames {
             names: &mut enums.names,
         }
         .visit_file(file);
     }
-    for file in &files {
+    for file in &crate_sources {
         PayloadVariants {
             names: &enums.names,
             payloads: &mut enums.payloads,
         }
         .visit_file(file);
     }
-    Ok(enums)
+    enums
 }
 
-pub fn check(file: &SourceFile, enums: &ProjectEnums) -> Vec<Finding> {
-    check_allowing(file, enums, ALLOWED)
+fn is_crate_source(path: &Path) -> bool {
+    let mut components = path.components();
+    matches!(
+        (components.next(), components.next(), components.next()),
+        (
+            Some(Component::Normal(crates)),
+            Some(_),
+            Some(Component::Normal(src))
+        ) if crates == "crates" && src == "src"
+    )
 }
 
-fn check_allowing(
+pub fn check_syntax(file: &SourceFile, syntax: &syn::File, enums: &ProjectEnums) -> Vec<Finding> {
+    check_allowing_syntax(file, syntax, enums, ALLOWED)
+}
+
+fn check_allowing_syntax(
     file: &SourceFile,
+    syntax: &syn::File,
     enums: &ProjectEnums,
     allowed: &[(&'static str, &'static str, &'static str)],
 ) -> Vec<Finding> {
     if !is_tui_source(&file.path) || super::is_test_path(&file.path) {
         return Vec::new();
     }
-    let Ok(syntax) = syn::parse_file(&file.text) else {
-        return Vec::new();
-    };
     let mut scanner = Scanner {
         file,
         enums,
@@ -98,7 +96,7 @@ fn check_allowing(
         impl_types: Vec::new(),
         findings: Vec::new(),
     };
-    scanner.visit_file(&syntax);
+    scanner.visit_file(syntax);
     scanner.findings
 }
 

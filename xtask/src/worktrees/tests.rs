@@ -4,11 +4,16 @@ use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
 
 use super::inspect::{Entry, Listing, State, inspect};
 use super::pulls::PullRequests;
 use super::{WorktreesError, remove_merged};
 use crate::test_support::TempDir;
+
+/// The linked worktrees of the template; copies are reconnected with `git worktree repair`, because
+/// the temporary root can be spelled differently (a short 8.3 name on Windows) from what git stores.
+const WORKTREES: [&str; 4] = ["wt-ancestor", "wt-squash", "wt-open", "wt-fresh"];
 
 struct NoPulls;
 
@@ -109,7 +114,25 @@ fn commit(dir: &Path, file: &str) {
 /// `wt-ancestor` is merged with a merge commit, `wt-squash` with a squash merge and a deleted upstream,
 /// `wt-open` is still open and `wt-fresh` was never pushed, so it is an ancestor of `main` yet open.
 fn set_up(name: &str) -> Fixture {
-    let fixture = Fixture::new(name, true);
+    static TEMPLATE: OnceLock<Fixture> = OnceLock::new();
+    let template = TEMPLATE.get_or_init(build_template);
+    let base = TempDir::new(&format!("worktrees-{name}"));
+    copy_dir_all(template.path(), base.path());
+    rewrite_path(
+        &base.path().join("repo/.git/config"),
+        template.path(),
+        base.path(),
+    );
+    let fixture = Fixture { base };
+    let mut repair = vec!["worktree".to_owned(), "repair".to_owned()];
+    repair.extend(WORKTREES.map(|folder| text(&fixture.path().join(folder)).to_owned()));
+    let args: Vec<&str> = repair.iter().map(String::as_str).collect();
+    git(&fixture.repo(), &args);
+    fixture
+}
+
+fn build_template() -> Fixture {
+    let fixture = Fixture::new("template", true);
     fixture.feature("feat/ancestor", "wt-ancestor");
     fixture.feature("feat/squash", "wt-squash");
     fixture.feature("feat/open", "wt-open");
@@ -136,6 +159,33 @@ fn set_up(name: &str) -> Fixture {
     git(&repo, &["push", "-q", "origin", "--delete", "feat/squash"]);
     git(&repo, &["fetch", "-q", "--prune", "origin"]);
     fixture
+}
+
+fn copy_dir_all(src: &Path, dst: &Path) {
+    fs::create_dir_all(dst).expect("create target dir");
+    for entry in fs::read_dir(src).expect("read template dir") {
+        let entry = entry.expect("dir entry");
+        let target = dst.join(entry.file_name());
+        if entry.file_type().expect("file type").is_dir() {
+            copy_dir_all(&entry.path(), &target);
+        } else {
+            fs::copy(entry.path(), &target).expect("copy template file");
+        }
+    }
+}
+
+fn rewrite_path(file: &Path, from: &Path, to: &Path) {
+    let from_slash = from.to_string_lossy().replace('\\', "/");
+    let to_slash = to.to_string_lossy().replace('\\', "/");
+    let from_native = from.to_string_lossy();
+    let to_native = to.to_string_lossy();
+    let text = fs::read_to_string(file).expect("read git metadata file");
+    let updated = text
+        .replace(&from_slash, &to_slash)
+        .replace(from_native.as_ref(), to_native.as_ref());
+    if updated != text {
+        fs::write(file, updated).expect("write git metadata file");
+    }
 }
 
 fn find<'a>(listing: &'a Listing, folder: &str) -> &'a Entry {

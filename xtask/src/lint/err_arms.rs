@@ -5,15 +5,20 @@ use syn::visit::Visit;
 
 use super::{Finding, Severity, SourceFile};
 
+#[cfg(test)]
 pub fn check(file: &SourceFile) -> Vec<Finding> {
     let Ok(syntax) = syn::parse_file(&file.text) else {
         return Vec::new();
     };
+    check_syntax(file, &syntax)
+}
+
+pub fn check_syntax(file: &SourceFile, syntax: &syn::File) -> Vec<Finding> {
     let mut visitor = ArmVisitor {
         file,
         findings: Vec::new(),
     };
-    visitor.visit_file(&syntax);
+    visitor.visit_file(syntax);
     visitor.findings
 }
 

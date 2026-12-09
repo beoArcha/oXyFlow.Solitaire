@@ -4,6 +4,47 @@ use std::path::PathBuf;
 
 use super::*;
 
+fn project_enums(root: &Path) -> Result<ProjectEnums, crate::error::XtaskError> {
+    let mut files = Vec::new();
+    for crate_dir in crate::lint::list_dir(&root.join("crates"))? {
+        let src = crate_dir.join("src");
+        if !src.is_dir() {
+            continue;
+        }
+        let mut paths = Vec::new();
+        crate::lint::collect_rust_files(&src, &mut paths)?;
+        for path in paths {
+            let text =
+                std::fs::read_to_string(&path).map_err(|source| crate::error::XtaskError::Io {
+                    path: path.clone(),
+                    source,
+                })?;
+            if let Ok(syntax) = syn::parse_file(&text) {
+                let rel = path.strip_prefix(root).unwrap_or(&path).to_path_buf();
+                files.push((rel, syntax));
+            }
+        }
+    }
+    Ok(project_enums_from_asts(
+        files.iter().map(|(p, s)| (p.as_path(), s)),
+    ))
+}
+
+fn check(file: &SourceFile, enums: &ProjectEnums) -> Vec<Finding> {
+    check_allowing(file, enums, ALLOWED)
+}
+
+fn check_allowing(
+    file: &SourceFile,
+    enums: &ProjectEnums,
+    allowed: &[(&'static str, &'static str, &'static str)],
+) -> Vec<Finding> {
+    let Ok(syntax) = syn::parse_file(&file.text) else {
+        return Vec::new();
+    };
+    check_allowing_syntax(file, &syntax, enums, allowed)
+}
+
 fn project(names: &[&str], payloads: &[(&str, &str)]) -> ProjectEnums {
     ProjectEnums {
         names: names.iter().map(|name| (*name).to_owned()).collect(),

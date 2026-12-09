@@ -76,9 +76,15 @@ pub(super) fn render_at(
             &sheet_path,
         )?;
         let wav_path = output_wav_path(root, &sheet_path, &style.id);
-        let wav_bytes = wav::encode_wav_i16_mono(&measured.samples, SAMPLE_RATE);
+        #[cfg(test)]
+        let mut wav_bytes = Vec::new();
         if write_wav {
-            write_wav_file(&wav_path, &wav_bytes)?;
+            let encoded = wav::encode_wav_i16_mono(&measured.samples, SAMPLE_RATE);
+            write_wav_file(&wav_path, &encoded)?;
+            #[cfg(test)]
+            {
+                wav_bytes = encoded;
+            }
         }
         results.push(RenderMetrics {
             style_id: style.id,
