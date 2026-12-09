@@ -1338,13 +1338,10 @@ over 300 lines, five of them within 20 lines of the error; the next feature in o
   file gets an entry with its reason in `lint-exceptions.toml` instead. Behaviour does not change; tests move with their code.
   - **Group 1 (P2):** the five files near the error.
   - **Group 2:** 400 to 450. **Group 3:** the rest, a few files per pull request.
-  - **Progress (2026-12-09):** group 1 (#456), group 2 (#463) and group 3a (`src/console.rs`, `src/console/font.rs`,
-    `src/main.rs`, #464) are done. Group 3 runs in four parts: **3a** the application `src/`; **3b** glyphs and data
-    (`glyphs.rs`, `glyphs/wgl4.rs`, `theme/token_data.rs`, `input/table.rs`; the two tables may get a reasoned
-    exception instead of a split); **3c** the interface screens and windows (`screens/board/mod.rs`,
-    `main_menu/seed_screen.rs`, `screens/stats.rs`, `overlay/dock/dock_view.rs` (312 after P8-06),
-    `overlay/how_to_play/pages.rs`, `overlay/win_controls.rs`), before P8-62 and P8-66, which change those files;
-    **3d** the other crates (`mst/src/headers/fields.rs`, `music/src/synth/voice.rs`, `xtask/src/lint/wildcard_arms.rs`).
+  - **Done (2026-12-09):** group 1 (#456), group 2 (#463) and group 3 in four parts: 3a the application `src/`
+    (#464), 3b glyphs and data tables (#465; `theme/token_data.rs` stays whole with a reasoned entry in the new
+    `lint-exceptions.toml`), 3c the interface screens and windows (#466), 3d `mst`, `music` and the wildcard lint (#467).
+    No production file is over 300 code lines outside that exception.
 - **Steps (each pull request):** a) analysis of the responsibilities in the file; b) plan of the new modules in the PR
   body; c) the split; d) to f) as in T-73 for the tests of the touched code.
 - **Acceptance:** no production file above 300 code lines outside a reasoned exception; `cargo xtask check --quick`
