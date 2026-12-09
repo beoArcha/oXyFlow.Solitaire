@@ -119,7 +119,7 @@ impl UserTheme {
     pub const fn palette(&self) -> Option<&Palette> {
         match self {
             Self::Valid(palette) => Some(palette),
-            _ => None,
+            Self::Missing | Self::Unreadable { .. } | Self::LowContrast { .. } => None,
         }
     }
 }

@@ -202,7 +202,7 @@ impl BoardScreen {
                 self.count_failed_quick();
                 self.refuse(Refusal::NoTargets)
             }
-            other => self.refuse(other),
+            Refusal::Error(error) => self.refuse(Refusal::Error(error)),
         }
     }
 
