@@ -1,0 +1,141 @@
+//! The text of the three tabs of the docked window as display rows: the keys in two columns when
+//! they fit (wrapping long combinations), the rules and the command line wrapped to the width.
+
+use oxysol_core::GameOptions;
+
+use super::super::command_text;
+use crate::app::Screen;
+use crate::settings::WasteKey;
+use crate::widgets::overlay::help;
+use crate::widgets::overlay::how_to_play::Rules;
+use crate::widgets::overlay::how_to_play::content::{self, Kind, Row};
+use crate::widgets::overlay::nav::HelpWindow;
+use crate::widgets::overlay::tabs::HelpTab;
+use crate::widgets::text::wrap;
+
+const DETAIL_INDENT: &str = "  ";
+const KEY_COLUMN: usize = 12;
+const KEY_GAP: usize = 2;
+
+/// The wrapped lines of the active tab of `help` for a text area `width` columns wide.
+pub fn body(help: &HelpWindow, width: u16) -> Vec<Row> {
+    let width = usize::from(width).max(1);
+    match help.tab {
+        HelpTab::Keys => keys_body(help.keys.scope, help.waste_key, width),
+        HelpTab::Rules => rules_body(help.rules.rules, help.rules.options, help.waste_key, width),
+        HelpTab::CommandLine => command_text::body(width),
+    }
+}
+
+pub(in crate::widgets::overlay::dock) fn push(
+    rows: &mut Vec<Row>,
+    text: &str,
+    width: usize,
+    lead: &str,
+    kind: Kind,
+) {
+    let lead_width = lead.chars().count();
+    let lines = wrap(text, width.saturating_sub(lead_width).max(1));
+    if lines.is_empty() {
+        rows.push(Row {
+            lead: lead.to_owned(),
+            text: String::new(),
+            kind,
+        });
+        return;
+    }
+    for (index, line) in lines.into_iter().enumerate() {
+        let lead = if index == 0 {
+            lead.to_owned()
+        } else {
+            " ".repeat(lead_width)
+        };
+        rows.push(Row {
+            lead,
+            text: line,
+            kind,
+        });
+    }
+}
+
+fn push_key_only(rows: &mut Vec<Row>, keys: &str, width: usize) {
+    for line in wrap(keys, width.max(1)) {
+        rows.push(Row {
+            lead: line,
+            text: String::new(),
+            kind: Kind::Key,
+        });
+    }
+}
+
+fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize) {
+    let desc_width = width.saturating_sub(KEY_COLUMN);
+    let fits_beside = keys.chars().count() + KEY_GAP <= KEY_COLUMN
+        && desc_width > 0
+        && text
+            .split_whitespace()
+            .all(|word| word.chars().count() <= desc_width);
+    if !fits_beside {
+        push_key_only(rows, keys, width);
+        push(rows, text, width, DETAIL_INDENT, Kind::Body);
+        return;
+    }
+    let lines = wrap(text, desc_width);
+    if lines.is_empty() {
+        rows.push(Row {
+            lead: format!("{keys:<KEY_COLUMN$}"),
+            text: String::new(),
+            kind: Kind::Key,
+        });
+        return;
+    }
+    for (index, line) in lines.into_iter().enumerate() {
+        let (lead, kind) = if index == 0 {
+            (format!("{keys:<KEY_COLUMN$}"), Kind::Key)
+        } else {
+            (" ".repeat(KEY_COLUMN), Kind::Body)
+        };
+        rows.push(Row {
+            lead,
+            text: line,
+            kind,
+        });
+    }
+}
+
+fn keys_body(scope: Screen, waste_key: WasteKey, width: usize) -> Vec<Row> {
+    let mut rows = Vec::new();
+    for (index, section) in help::sections_for(scope, waste_key).iter().enumerate() {
+        if index > 0 {
+            push(&mut rows, "", width, "", Kind::Body);
+        }
+        push(&mut rows, &section.title, width, "", Kind::Heading);
+        for row in &section.rows {
+            push_key_row(&mut rows, &row.keys, &row.text, width);
+        }
+    }
+    rows
+}
+
+fn rules_body(rules: Rules, options: GameOptions, waste_key: WasteKey, width: usize) -> Vec<Row> {
+    let mut rows = Vec::new();
+    let mut detail = false;
+    for row in content::rows_for_mode(rules, options, waste_key, content::TEXT_WIDTH) {
+        let blank_lead = row.lead.trim().is_empty();
+        match row.kind {
+            Kind::Key if !blank_lead => {
+                detail = true;
+                push_key_only(&mut rows, row.lead.trim_end(), width);
+                push(&mut rows, &row.text, width, DETAIL_INDENT, Kind::Body);
+            }
+            Kind::Body if detail && blank_lead => {
+                push(&mut rows, &row.text, width, DETAIL_INDENT, Kind::Body);
+            }
+            Kind::Heading | Kind::Key | Kind::Body => {
+                detail = false;
+                push(&mut rows, &row.text, width, &row.lead, row.kind);
+            }
+        }
+    }
+    rows
+}
