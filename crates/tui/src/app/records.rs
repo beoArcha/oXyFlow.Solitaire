@@ -74,7 +74,8 @@ impl App {
                 .unwrap_or(u64::MAX),
             moves: u32::try_from(session.moves_made()).unwrap_or(u32::MAX),
         };
-        match self.storage.history() {
+        let history = self.storage.borrow().history();
+        match history {
             Ok(records) => personal_best(&records, game),
             Err(error) => {
                 tracing::warn!(%error, "the personal bests could not be read from the history");

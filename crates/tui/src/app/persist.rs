@@ -56,7 +56,7 @@ impl App {
             elapsed_ms: millis(self.screens.board.elapsed(self.now)),
             undo_allowed: self.screens.board.undo_allowed(),
         };
-        let result = self.storage.save_game(&game);
+        let result = self.storage.borrow_mut().save_game(&game);
         self.saved = Some(game);
         self.note_write(result, "the game could not be saved");
         self.write_assist(id);
@@ -73,7 +73,7 @@ impl App {
         if now == known {
             return;
         }
-        let result = self.storage.record_assist(id, now);
+        let result = self.storage.borrow_mut().record_assist(id, now);
         if result.is_ok() {
             self.assist_written = Some((id, now));
         }
@@ -96,9 +96,10 @@ impl App {
         self.write_assist(id);
         let finished = self
             .storage
+            .borrow_mut()
             .finish_game(id, Outcome::Won, elapsed_ms, moves);
         self.note_write(finished, "the won game could not be recorded");
-        let cleared = self.storage.clear_game();
+        let cleared = self.storage.borrow_mut().clear_game();
         self.note_write(cleared, "the saved game could not be removed");
     }
 
@@ -113,7 +114,7 @@ impl App {
         if self.screens.board.restart(self.now)
             && let Some(id) = self.screens.board.game_id()
         {
-            let result = self.storage.record_restart(id);
+            let result = self.storage.borrow_mut().record_restart(id);
             self.note_write(result, "the restart could not be recorded");
         }
         true
@@ -121,7 +122,8 @@ impl App {
 
     /// The counters of a resumed game, from its history row; zero when they cannot be read.
     pub(super) fn stored_counters(&self, id: GameId) -> GameCounters {
-        match self.storage.history() {
+        let history = self.storage.borrow().history();
+        match history {
             Ok(records) => records
                 .iter()
                 .find(|record| record.id == id)
@@ -140,11 +142,14 @@ impl App {
             return;
         };
         let moves = move_count(saved.record.cursor);
-        let finished =
-            self.storage
-                .finish_game(saved.id, Outcome::Abandoned, saved.elapsed_ms, moves);
+        let finished = self.storage.borrow_mut().finish_game(
+            saved.id,
+            Outcome::Abandoned,
+            saved.elapsed_ms,
+            moves,
+        );
         self.note_write(finished, "the abandoned game could not be recorded");
-        let cleared = self.storage.clear_game();
+        let cleared = self.storage.borrow_mut().clear_game();
         self.note_write(cleared, "the saved game could not be removed");
     }
 
@@ -155,11 +160,13 @@ impl App {
         let finished = match game {
             Some((id, elapsed_ms, moves)) => {
                 self.storage
+                    .borrow_mut()
                     .finish_game(id, Outcome::Abandoned, elapsed_ms, moves)
             }
             None => Ok(()),
         };
-        let result = finished.and(self.storage.clear_game());
+        let cleared = self.storage.borrow_mut().clear_game();
+        let result = finished.and(cleared);
         if let Err(error) = result {
             tracing::warn!(%error, "the unusable saved game could not be removed");
         }

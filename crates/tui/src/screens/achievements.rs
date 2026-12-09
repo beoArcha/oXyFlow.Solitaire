@@ -66,6 +66,15 @@ pub struct AchievementsScreen {
     zone: Zone,
 }
 
+#[cfg(feature = "dev")]
+#[derive(Debug, Clone)]
+pub(crate) struct DevAchievements {
+    pub focus_target: &'static str,
+    pub focus_index: Option<usize>,
+    pub focus_label: Option<String>,
+    pub last_error: Option<String>,
+}
+
 fn text_width(text: &str) -> usize {
     text.chars().count()
 }
@@ -185,6 +194,33 @@ impl AchievementsScreen {
         match self.stop {
             Stop::List => (0, self.selected),
             Stop::Back => (1, 0),
+        }
+    }
+
+    #[cfg(feature = "dev")]
+    pub(crate) fn dev_state(&self) -> DevAchievements {
+        let (focus_target, focus_index, focus_label) = match self.stop {
+            Stop::List => {
+                let label = REGISTRY.get(self.selected).map(|entry| {
+                    achievement_name_key(entry.id())
+                        .map_or_else(|| entry.id().to_owned(), |key| t(key).into_owned())
+                });
+                ("achievement_list", Some(self.selected), label)
+            }
+            Stop::Back => (
+                "button_back",
+                None,
+                Some(t("achievements.button.back").into_owned()),
+            ),
+        };
+        let last_error = self
+            .load_failed
+            .then(|| t("achievements.load_failed").into_owned());
+        DevAchievements {
+            focus_target,
+            focus_index,
+            focus_label,
+            last_error,
         }
     }
 

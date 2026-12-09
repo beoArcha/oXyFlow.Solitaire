@@ -255,6 +255,7 @@ fn sizing_width_for_scale(scale: &HelpScale) -> u16 {
         Screen::Board,
         Screen::Settings,
         Screen::Stats,
+        Screen::Achievements,
     ]
     .into_iter()
     .map(|scope| {

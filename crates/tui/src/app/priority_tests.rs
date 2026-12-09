@@ -131,7 +131,7 @@ fn the_priority_is_saved_with_the_settings_and_loads_back() {
     let (mut h, _asked) = harness(ProcessPriority::Normal, None, PriorityOutcome::Applied);
     let next = with_level(&h, ProcessPriority::Lowest);
     h.app.apply_settings(next);
-    let saved = h.app.storage.load_settings().ok().flatten();
+    let saved = h.app.storage.borrow().load_settings().ok().flatten();
     assert_eq!(
         saved.map(|settings| settings.process_priority),
         Some(ProcessPriority::Lowest)

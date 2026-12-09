@@ -64,16 +64,17 @@ fn draw_now(
     let min_now = tf("board.action.now", &[("text", shortest_body)])
         .chars()
         .count();
-    let shown = if let Some(notice) = ctx.notice {
-        fit_notice(width, budget, min_now, notice, ctx.glyphs.unicode)
-            .map(|text| (text, Tone::Success))
-    } else {
-        event.map(|(text, tone)| {
+    let shown = event
+        .map(|(text, tone)| {
             let sign = event_sign(*tone, ctx.glyphs.unicode);
             let body = clip(text, budget.saturating_sub(sign.chars().count()));
             (format!("{sign}{body}"), *tone)
         })
-    };
+        .or_else(|| {
+            ctx.notice
+                .and_then(|notice| fit_notice(width, budget, min_now, notice, ctx.glyphs.unicode))
+                .map(|text| (text, Tone::Success))
+        });
     let event_width = shown
         .as_ref()
         .map_or(0, |(text, _)| text.chars().count() + 1);

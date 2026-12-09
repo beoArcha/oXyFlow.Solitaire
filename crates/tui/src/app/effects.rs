@@ -111,6 +111,9 @@ impl App {
         if screen == Screen::Stats {
             self.refresh_stats();
         }
+        if screen == Screen::Achievements {
+            self.refresh_achievements();
+        }
         if screen == Screen::Board && self.modal.is_none() {
             self.screens.board.resume_clock(self.now);
         } else {
@@ -119,7 +122,8 @@ impl App {
     }
 
     fn refresh_stats(&mut self) {
-        match self.storage.history() {
+        let result = self.storage.borrow().history();
+        match result {
             Ok(records) => self.screens.stats.show(records),
             Err(error) => {
                 tracing::warn!(%error, "the game history could not be read");
@@ -128,8 +132,20 @@ impl App {
         }
     }
 
+    fn refresh_achievements(&mut self) {
+        let result = self.storage.borrow().earned_achievements();
+        match result {
+            Ok(earned) => self.screens.achievements.show(earned),
+            Err(error) => {
+                tracing::warn!(%error, "earned achievements could not be read");
+                self.screens.achievements.show_failure();
+            }
+        }
+    }
+
     fn clear_history(&mut self) {
-        if let Err(error) = self.storage.clear_history() {
+        let result = self.storage.borrow_mut().clear_history();
+        if let Err(error) = result {
             tracing::warn!(%error, "the game history could not be cleared");
             self.open_modal(Modal::alert("common.error.storage"));
             return;
@@ -144,7 +160,7 @@ impl App {
     /// A fresh seed is drawn only while there is a game to replay, so the seeds of new games do not
     /// move on an empty history.
     pub(crate) fn refresh_menu_history(&mut self) {
-        let history = self.storage.history();
+        let history = self.storage.borrow().history();
         if let Err(error) = &history {
             tracing::warn!(%error, "the game history could not be read");
         }
@@ -293,6 +309,7 @@ impl App {
         tracing::info!(?variant, seed, ?options, ?origin, "new game dealt");
         let recorded = self
             .storage
+            .borrow_mut()
             .start_game(variant, seed, options, undo_allowed);
         let id = recorded.as_ref().ok().copied();
         let start = Start {
@@ -432,7 +449,8 @@ impl App {
             Some(baseline) => self.settings.with_interface_of(baseline),
             None => self.settings.clone(),
         };
-        let Err(error) = self.storage.save_settings(&saved) else {
+        let save_result = self.storage.borrow_mut().save_settings(&saved);
+        let Err(error) = save_result else {
             self.settings_write_failed = false;
             return;
         };

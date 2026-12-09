@@ -55,13 +55,13 @@ last column names what else changes it. Low vision and the Monochrome mode can c
 | `Background` | Screen background | Structure | every full screen, footer, `widgets/too_small.rs` | — |
 | `Surface` | Dialog and panel background | Structure | dialogs, side panels, controls strip, docked help, language list, scroll bar, frame of the focused card | — |
 | `Text` | Primary text on Background and Surface | Text | everywhere | — |
-| `TextMuted` | Secondary text | Text | key lines, notes, blocked rows and controls, moves that cannot be made | — |
+| `TextMuted` | Secondary text | Text | key lines, notes, blocked rows and controls, moves that cannot be made, unearned achievements (`screens/achievements.rs`) | — |
 | `Accent` | Titles and highlights | Highlight | titles, headings, header row, logo, keys in footers, button labels, active tab, scroll thumb, win picture | color vision |
 | `Border` | Border of an unfocused element | Structure | side panels, rules between sections, field frame (`widgets/edge.rs`), low-vision banner | — |
 | `BorderFocus` | Border of the focused element | **Meaning** (focus) | focused card (`Mark::token`), dialogs, docked help, language list, focused banner | color vision |
 | `FocusFg`, `FocusBg` | Text and background of the focused list item | **Meaning** (focus) | lists, settings rows, seed field, sliders of dialogs, focused buttons | color vision |
-| `Error` | Error text | **Meaning** (error) | last event (`event_token` in `screens/board/controls.rs`), seed, statistics, `widgets/too_small.rs` | color vision |
-| `Success` | Success text | **Meaning** (success) | last event, won games in the statistics (`result_token`) | color vision |
+| `Error` | Error text | **Meaning** (error) | last event (`event_token` in `screens/board/controls.rs`), seed, statistics, achievements load failure (`screens/achievements.rs`), `widgets/too_small.rs` | color vision |
+| `Success` | Success text | **Meaning** (success) | last event, queued notices (`events/notice.rs`), won games in the statistics (`result_token`), earned achievement icons and dates (`screens/achievements.rs`) | color vision |
 | `Table` | Playing field | **Meaning** (the field) | `screens/board/view.rs`, settings preview, under card marks and auras | table color |
 | `TableText` | Text on Table | Text | the field, aura color Text | — |
 | `Slot` | Outline of an empty pile | **Meaning** (empty slot) | `look` in `widgets/card/mod.rs`, slot placeholders | — |

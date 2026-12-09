@@ -221,6 +221,7 @@ fn q_asks_before_quitting_on_every_screen_with_the_same_question_as_ctrl_c() {
         Screen::Board,
         Screen::Settings,
         Screen::Stats,
+        Screen::Achievements,
     ];
     for screen in screens {
         let mut h = Harness::new();
@@ -230,6 +231,7 @@ fn q_asks_before_quitting_on_every_screen_with_the_same_question_as_ctrl_c() {
             Screen::Board => start_first_game(&mut h),
             Screen::Settings => h.app.apply(Effect::Goto(Screen::Settings)),
             Screen::Stats => h.app.apply(Effect::Goto(Screen::Stats)),
+            Screen::Achievements => h.app.apply(Effect::Goto(Screen::Achievements)),
         }
         assert_eq!(h.app.screen(), screen);
         h.type_char('q');

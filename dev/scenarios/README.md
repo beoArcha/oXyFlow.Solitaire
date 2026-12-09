@@ -30,6 +30,7 @@ of toggling side panels.
 
 | File | Frames | What to look at |
 |---|---|---|
+| `achievements.jsonl` | `unearned`, `notice-first-game`, `earned` | Achievements screen before any game, the `First game` unlock notice on the board, and the screen after earning it |
 | `board_windows.jsonl` | `guide`, `moves` | Klondike guide (`g`) and possible moves (`v`) windows on compact screens (`100x30`, `120x40`), and side-panel toggles on wide screens (`160x50`) |
 | `dialogs.jsonl` | `new-game`, `restart`, `pause`, `quit` | Board confirmation and pause modals (`n`, `R`, `p`, `q`) over Klondike: button focus, prompt wrapping and board hiding under Pause |
 | `freecell.jsonl` | `board`, `quick-options` | FreeCell deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |

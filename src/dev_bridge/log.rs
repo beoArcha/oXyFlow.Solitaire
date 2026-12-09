@@ -249,6 +249,7 @@ fn screen_name(screen: ScreenKind) -> &'static str {
         ScreenKind::Board => "board",
         ScreenKind::Settings => "settings",
         ScreenKind::Stats => "stats",
+        ScreenKind::Achievements => "achievements",
     }
 }
 

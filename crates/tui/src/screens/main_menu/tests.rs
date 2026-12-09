@@ -56,6 +56,10 @@ fn every_item_is_reached_by_keyboard() {
     h.press(KeyCode::Esc);
     h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::Achievements);
+    h.press(KeyCode::Esc);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Settings);
     h.press(KeyCode::Esc);
     h.press(KeyCode::Down);
@@ -82,6 +86,7 @@ fn every_item_is_reached_by_mouse() {
     for label in [
         "New game from seed",
         "Statistics",
+        "Achievements",
         "Settings",
         "How to play",
         "Help",
@@ -92,6 +97,7 @@ fn every_item_is_reached_by_mouse() {
         h.click(column, row);
         match label {
             "Statistics" => assert_eq!(h.app.screen(), Screen::Stats),
+            "Achievements" => assert_eq!(h.app.screen(), Screen::Achievements),
             "Settings" => assert_eq!(h.app.screen(), Screen::Settings),
             "How to play" => assert!(matches!(
                 h.app.modal(),
@@ -312,6 +318,7 @@ fn the_entries_are_one_ordered_table_of_real_labels() {
             "common.menu.new_game",
             "menu.new_game_from_seed",
             "stats.label",
+            "menu.achievements",
             "common.menu.settings",
             "menu.how_to_play.label",
             "menu.help",

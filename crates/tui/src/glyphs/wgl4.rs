@@ -215,8 +215,31 @@ mod tests {
     #[test]
     fn settings_screen_is_all_wgl4() {
         let mut h = Harness::new();
-        h.press(KeyCode::Down);
-        h.press(KeyCode::Down);
+        for _ in 0..4 {
+            h.press(KeyCode::Down);
+        }
+        h.press(KeyCode::Enter);
+        h.lines();
+        assert_buffer_wgl4(h.terminal.backend().buffer());
+    }
+
+    #[test]
+    fn achievements_screen_is_all_wgl4() {
+        use crate::storage::Storage;
+
+        let mut storage = crate::storage::memory::MemoryStorage::new();
+        assert!(matches!(
+            storage.record_achievement(oxysol_core::achievements::ids::FIRST_GAME, 1),
+            Ok(true)
+        ));
+        assert!(matches!(
+            storage.record_achievement(oxysol_core::achievements::ids::WIN_AFTER_RESTART, 2),
+            Ok(true)
+        ));
+        let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+        for _ in 0..3 {
+            h.press(KeyCode::Down);
+        }
         h.press(KeyCode::Enter);
         h.lines();
         assert_buffer_wgl4(h.terminal.backend().buffer());

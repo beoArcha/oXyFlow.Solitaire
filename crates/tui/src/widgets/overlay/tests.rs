@@ -178,6 +178,7 @@ fn help_sections_list_every_binding_of_the_key_table_once() {
         Screen::Board,
         Screen::Settings,
         Screen::Stats,
+        Screen::Achievements,
     ];
     for screen in screens {
         let rows: Vec<Row> = help::sections_for(screen, WasteKey::Automatic)

@@ -244,9 +244,20 @@ fn restart_before_win_is_recorded_regardless_of_undo_mode() {
     }
 }
 
+fn with_first_game_earned(settings: Option<Settings>) -> MemoryStorage {
+    let mut storage = MemoryStorage {
+        settings,
+        ..MemoryStorage::new()
+    };
+    storage
+        .record_achievement(oxysol_core::achievements::ids::FIRST_GAME, 1)
+        .expect("seed first game");
+    storage
+}
+
 #[test]
 fn two_notices_show_in_order_and_expire_on_the_menu_and_board() {
-    let mut h = Harness::new();
+    let mut h = Harness::with(with_first_game_earned(None), TRUE_COLOR, 120, 40);
     let first = Notice::new(TEST_ICON, "board.status.seed_copied").with_arg("seed", "11");
     let second = Notice::new(SECOND_ICON, "board.status.seed_copied").with_arg("seed", "22");
     h.app.register_observer(Box::new(MultiNoticeObserver {
@@ -288,18 +299,15 @@ fn board_and_menu_show_notice_at_100x30_and_160x50_in_every_offered_locale() {
     for locale in Locale::offered() {
         for (cols, rows) in [(100, 30), (160, 50)] {
             for caps in [TRUE_COLOR, PLAIN] {
-                let storage = MemoryStorage {
-                    settings: Some(Settings {
-                        locale,
-                        glyph_mode: if caps.unicode {
-                            GlyphMode::Unicode
-                        } else {
-                            GlyphMode::Ascii
-                        },
-                        ..Settings::default()
-                    }),
-                    ..MemoryStorage::default()
-                };
+                let storage = with_first_game_earned(Some(Settings {
+                    locale,
+                    glyph_mode: if caps.unicode {
+                        GlyphMode::Unicode
+                    } else {
+                        GlyphMode::Ascii
+                    },
+                    ..Settings::default()
+                }));
                 let mut h = Harness::with(storage, caps, cols, rows);
                 set_locale(locale);
                 h.app.register_observer(Box::new(SeedCopyNoticeObserver));
@@ -346,7 +354,7 @@ fn board_and_menu_show_notice_at_100x30_and_160x50_in_every_offered_locale() {
 
 #[test]
 fn narrow_board_lets_notice_give_way_before_cutting_now_text() {
-    let mut h = Harness::new();
+    let mut h = Harness::with(with_first_game_earned(None), TRUE_COLOR, 120, 40);
     h.app.register_observer(Box::new(RecordingObserver {
         name: "long",
         log: Rc::new(RefCell::new(Vec::new())),
@@ -518,3 +526,6 @@ fn a_board_move_without_effect_still_saves_via_sync_board() {
         Some(1)
     );
 }
+
+#[path = "events_tests/achievements.rs"]
+mod achievements;

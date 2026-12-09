@@ -174,7 +174,7 @@ fn the_selector_shares_the_language_row_of_the_settings() {
     focus_selector(&mut h);
     h.press(KeyCode::Right);
     h.press(KeyCode::Tab);
-    for _ in 0..3 {
+    for _ in 0..4 {
         h.press(KeyCode::Tab);
     }
     h.press(KeyCode::Enter);

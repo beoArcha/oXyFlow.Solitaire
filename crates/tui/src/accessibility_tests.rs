@@ -117,10 +117,11 @@ fn menu_index(key: &str) -> usize {
 
 /// Every main menu item that a new game without a saved game shows, by the localization key of its
 /// label. Each needs an expected outcome in `check_menu_outcome`.
-const MENU_KEYS: [&str; 7] = [
+const MENU_KEYS: [&str; 8] = [
     "common.menu.new_game",
     "menu.new_game_from_seed",
     "stats.label",
+    "menu.achievements",
     "common.menu.settings",
     "menu.how_to_play.label",
     "menu.help",
@@ -135,6 +136,7 @@ fn check_menu_outcome(key: &str, h: &mut Harness) {
             "the seed item opens the game list"
         ),
         "stats.label" => assert_eq!(h.app.screen(), Screen::Stats),
+        "menu.achievements" => assert_eq!(h.app.screen(), Screen::Achievements),
         "common.menu.settings" => assert_eq!(h.app.screen(), Screen::Settings),
         "menu.how_to_play.label" => assert!(matches!(
             h.app.modal(),
