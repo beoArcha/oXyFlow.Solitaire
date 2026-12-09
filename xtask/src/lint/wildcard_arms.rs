@@ -2,8 +2,10 @@
 //!
 //! A project enum is an `enum` declared in `crates/*/src`. Production code under
 //! `crates/tui/src` outside test code must name every variant where another arm already names
-//! one, so the next variant is a compile error instead of a silent default. Open domains
-//! (characters, numbers, external crates' enums) keep their wildcard.
+//! one, so the next variant is a compile error instead of a silent default. A variant that wraps
+//! a project enum in its single unnamed field (`Variant::Klondike(DrawCount)`) must name that
+//! payload too: `Variant::Klondike(_)` would hide a new sub-variant. Open domains (characters,
+//! numbers, external crates' enums) keep their wildcard.
 
 use std::collections::HashSet;
 use std::ffi::OsStr;
@@ -19,11 +21,23 @@ const RULE: &str = "wildcard-arms";
 const TUI_SOURCE: &str = "crates/tui/src";
 
 /// Wildcard arms over a project enum that are intended: file, enclosing function, and the reason.
-const ALLOWED: &[(&str, &str, &str)] = &[];
+const ALLOWED: &[(&str, &str, &str)] = &[(
+    "crates/tui/src/screens/mod.rs",
+    "is_silent",
+    "every opened window and every board action is a sound; naming all Modal and Action members would only restate the types",
+)];
 
-/// Every `enum` name declared in the workspace crates.
-pub fn project_enums(root: &Path) -> Result<HashSet<String>, XtaskError> {
-    let mut names = HashSet::new();
+/// The project enums: every `enum` name declared in the workspace crates, and every variant whose
+/// single unnamed field is itself such an enum (`Variant::Klondike(KlondikeVariant)`).
+#[derive(Debug, Default)]
+pub struct ProjectEnums {
+    names: HashSet<String>,
+    payloads: HashSet<(String, String)>,
+}
+
+/// Every project enum declared in the workspace crates.
+pub fn project_enums(root: &Path) -> Result<ProjectEnums, XtaskError> {
+    let mut files = Vec::new();
     for crate_dir in super::list_dir(&root.join("crates"))? {
         let src = crate_dir.join("src");
         if !src.is_dir() {
@@ -36,23 +50,35 @@ pub fn project_enums(root: &Path) -> Result<HashSet<String>, XtaskError> {
                 path: path.clone(),
                 source,
             })?;
-            let Ok(syntax) = syn::parse_file(&text) else {
-                continue;
-            };
-            let mut collector = EnumNames { names: &mut names };
-            collector.visit_file(&syntax);
+            if let Ok(syntax) = syn::parse_file(&text) {
+                files.push(syntax);
+            }
         }
     }
-    Ok(names)
+    let mut enums = ProjectEnums::default();
+    for file in &files {
+        EnumNames {
+            names: &mut enums.names,
+        }
+        .visit_file(file);
+    }
+    for file in &files {
+        PayloadVariants {
+            names: &enums.names,
+            payloads: &mut enums.payloads,
+        }
+        .visit_file(file);
+    }
+    Ok(enums)
 }
 
-pub fn check(file: &SourceFile, enums: &HashSet<String>) -> Vec<Finding> {
+pub fn check(file: &SourceFile, enums: &ProjectEnums) -> Vec<Finding> {
     check_allowing(file, enums, ALLOWED)
 }
 
 fn check_allowing(
     file: &SourceFile,
-    enums: &HashSet<String>,
+    enums: &ProjectEnums,
     allowed: &[(&'static str, &'static str, &'static str)],
 ) -> Vec<Finding> {
     if !is_tui_source(&file.path) || is_test_path(&file.path) {
@@ -83,9 +109,31 @@ impl<'ast> Visit<'ast> for EnumNames<'_> {
     }
 }
 
+struct PayloadVariants<'a> {
+    names: &'a HashSet<String>,
+    payloads: &'a mut HashSet<(String, String)>,
+}
+
+impl<'ast> Visit<'ast> for PayloadVariants<'_> {
+    fn visit_item_enum(&mut self, node: &'ast syn::ItemEnum) {
+        for variant in &node.variants {
+            let syn::Fields::Unnamed(fields) = &variant.fields else {
+                continue;
+            };
+            let mut fields = fields.unnamed.iter();
+            if let (Some(field), None) = (fields.next(), fields.next())
+                && holds_project_enum(&field.ty, self.names)
+            {
+                self.payloads
+                    .insert((node.ident.to_string(), variant.ident.to_string()));
+            }
+        }
+    }
+}
+
 struct Scanner<'a> {
     file: &'a SourceFile,
-    enums: &'a HashSet<String>,
+    enums: &'a ProjectEnums,
     allowed: &'a [(&'static str, &'static str, &'static str)],
     functions: Vec<String>,
     impl_types: Vec<Option<String>>,
@@ -143,6 +191,20 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
                 });
             }
         }
+        for arm in &node.arms {
+            if let Some(name) = self
+                .payload_wildcard(&arm.pat)
+                .filter(|_| !self.is_allowed())
+            {
+                self.findings.push(Finding {
+                    rule: RULE,
+                    severity: Severity::Error,
+                    file: self.file.path.clone(),
+                    line: arm.pat.span().start().line,
+                    message: format!("wildcard over the project enum payload of `{name}`"),
+                });
+            }
+        }
         syn::visit::visit_expr_match(self, node);
     }
 }
@@ -157,12 +219,17 @@ impl Scanner<'_> {
     fn project_variant(&self, pat: &syn::Pat) -> Option<String> {
         let impl_type = self.impl_types.last().and_then(Option::as_deref);
         let mut scan = PatternPaths {
-            enums: self.enums,
+            enums: &self.enums.names,
             impl_type,
             found: None,
         };
         scan.visit_pat(pat);
         scan.found
+    }
+
+    fn payload_wildcard(&self, pat: &syn::Pat) -> Option<String> {
+        let impl_type = self.impl_types.last().and_then(Option::as_deref);
+        payload_wildcard_in(pat, self.enums, impl_type)
     }
 
     fn is_allowed(&self) -> bool {
@@ -207,6 +274,85 @@ impl<'ast> Visit<'ast> for PatternPaths<'_> {
     fn visit_pat_guard(&mut self, node: &'ast syn::PatGuard) {
         self.visit_pat(&node.pat);
     }
+}
+
+fn holds_project_enum(ty: &syn::Type, names: &HashSet<String>) -> bool {
+    match ty {
+        syn::Type::Path(path) => path
+            .path
+            .segments
+            .last()
+            .is_some_and(|segment| names.contains(&segment.ident.to_string())),
+        _ => false,
+    }
+}
+
+fn payload_wildcard_in(
+    pat: &syn::Pat,
+    project: &ProjectEnums,
+    impl_type: Option<&str>,
+) -> Option<String> {
+    match pat {
+        syn::Pat::TupleStruct(tuple_struct) => {
+            if tuple_struct.elems.len() == 1
+                && matches!(tuple_struct.elems.first(), Some(syn::Pat::Wild(_)))
+                && let Some(name) = payload_name(&tuple_struct.path, project, impl_type)
+            {
+                return Some(name);
+            }
+            tuple_struct
+                .elems
+                .iter()
+                .find_map(|pat| payload_wildcard_in(pat, project, impl_type))
+        }
+        syn::Pat::Paren(paren) => payload_wildcard_in(&paren.pat, project, impl_type),
+        syn::Pat::Reference(reference) => payload_wildcard_in(&reference.pat, project, impl_type),
+        syn::Pat::Or(or) => or
+            .cases
+            .iter()
+            .find_map(|pat| payload_wildcard_in(pat, project, impl_type)),
+        syn::Pat::Tuple(tuple) => tuple
+            .elems
+            .iter()
+            .find_map(|pat| payload_wildcard_in(pat, project, impl_type)),
+        syn::Pat::Slice(slice) => slice
+            .elems
+            .iter()
+            .find_map(|pat| payload_wildcard_in(pat, project, impl_type)),
+        syn::Pat::Struct(structure) => structure
+            .fields
+            .iter()
+            .find_map(|field| payload_wildcard_in(&field.pat, project, impl_type)),
+        syn::Pat::Ident(ident) => ident
+            .subpat
+            .as_ref()
+            .and_then(|(_, pat)| payload_wildcard_in(pat, project, impl_type)),
+        syn::Pat::Guard(guard) => payload_wildcard_in(&guard.pat, project, impl_type),
+        _ => None,
+    }
+}
+
+fn payload_name(
+    path: &syn::Path,
+    project: &ProjectEnums,
+    impl_type: Option<&str>,
+) -> Option<String> {
+    let mut segments = path.segments.iter();
+    let first = segments.next()?.ident.to_string();
+    let second = segments.next()?.ident.to_string();
+    if segments.next().is_some() {
+        return None;
+    }
+    let enum_name = if first == "Self" {
+        impl_type?.to_owned()
+    } else {
+        first
+    };
+    let name = (enum_name, second);
+    project
+        .payloads
+        .contains(&name)
+        .then(|| format!("{}::{}", name.0, name.1))
 }
 
 fn is_catch_all(pat: &syn::Pat) -> bool {
@@ -266,192 +412,4 @@ fn is_test_path(path: &Path) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use std::path::PathBuf;
-
-    use super::*;
-
-    fn enums(names: &[&str]) -> HashSet<String> {
-        names.iter().map(|name| (*name).to_owned()).collect()
-    }
-
-    fn source(path: &str, text: &str) -> SourceFile {
-        SourceFile {
-            path: PathBuf::from(path),
-            text: text.to_owned(),
-        }
-    }
-
-    const SAMPLE: &str = "crates/tui/src/widgets/sample.rs";
-
-    #[test]
-    fn wildcard_over_a_project_enum_is_flagged() {
-        let code = r#"
-            fn pick(action: Action) -> u8 {
-                match action {
-                    Action::Up => 1,
-                    _ => 2,
-                }
-            }
-        "#;
-        let findings = check(&source(SAMPLE, code), &enums(&["Action"]));
-        assert_eq!(findings.len(), 1);
-        assert_eq!(findings[0].rule, "wildcard-arms");
-        assert_eq!(findings[0].severity, Severity::Error);
-        assert_eq!(findings[0].line, 5);
-        assert!(findings[0].message.contains("Action"));
-    }
-
-    #[test]
-    fn binding_catch_all_over_a_project_enum_is_flagged() {
-        let code = r#"
-            fn pick(action: Action) -> u8 {
-                match action {
-                    Action::Up => 1,
-                    other => 2,
-                }
-            }
-        "#;
-        let findings = check(&source(SAMPLE, code), &enums(&["Action"]));
-        assert_eq!(findings.len(), 1);
-        assert_eq!(findings[0].line, 5);
-    }
-
-    #[test]
-    fn nested_variants_and_self_are_flagged() {
-        let code = r#"
-            fn pick(action: Option<Action>) -> u8 {
-                match action {
-                    Some(Action::Up) => 1,
-                    None => 2,
-                    _ => 3,
-                }
-            }
-
-            impl Screen {
-                fn row(self) -> u8 {
-                    match self {
-                        Self::Board => 1,
-                        _ => 2,
-                    }
-                }
-            }
-        "#;
-        let findings = check(&source(SAMPLE, code), &enums(&["Action", "Screen"]));
-        assert_eq!(findings.len(), 2);
-        assert_eq!(findings[0].line, 6);
-        assert_eq!(findings[1].line, 14);
-    }
-
-    #[test]
-    fn wildcard_over_an_open_domain_passes() {
-        let code = r#"
-            fn pick(key: KeyCode, c: char) -> u8 {
-                let first = match key {
-                    KeyCode::Enter => 1,
-                    _ => 2,
-                };
-                match c {
-                    'a' => 1,
-                    _ => first,
-                }
-            }
-        "#;
-        let findings = check(&source(SAMPLE, code), &enums(&["Action"]));
-        assert!(findings.is_empty());
-    }
-
-    #[test]
-    fn guarded_wildcards_are_not_defaults() {
-        let code = r#"
-            fn pick(action: Action, blocked: bool) -> u8 {
-                match action {
-                    Action::Up => 1,
-                    _ if blocked => 2,
-                    Action::Down => 3,
-                }
-            }
-        "#;
-        let findings = check(&source(SAMPLE, code), &enums(&["Action"]));
-        assert!(findings.is_empty());
-    }
-
-    #[test]
-    fn test_modules_are_ignored() {
-        let code = r#"
-            #[cfg(test)]
-            mod tests {
-                fn pick(action: Action) -> u8 {
-                    match action {
-                        Action::Up => 1,
-                        _ => 2,
-                    }
-                }
-            }
-        "#;
-        let findings = check(&source(SAMPLE, code), &enums(&["Action"]));
-        assert!(findings.is_empty());
-    }
-
-    #[test]
-    fn test_files_and_other_crates_are_ignored() {
-        let code = r#"
-            fn pick(action: Action) -> u8 {
-                match action {
-                    Action::Up => 1,
-                    _ => 2,
-                }
-            }
-        "#;
-        let allowed = enums(&["Action"]);
-        assert!(
-            check(
-                &source("crates/tui/src/widgets/sample_tests.rs", code),
-                &allowed
-            )
-            .is_empty()
-        );
-        assert!(
-            check(
-                &source("crates/tui/src/widgets/tests/sample.rs", code),
-                &allowed
-            )
-            .is_empty()
-        );
-        assert!(check(&source("crates/core/src/sample.rs", code), &allowed).is_empty());
-    }
-
-    #[test]
-    fn an_allowed_site_passes() {
-        let code = r#"
-            fn pick(action: Action) -> u8 {
-                match action {
-                    Action::Up => 1,
-                    _ => 2,
-                }
-            }
-        "#;
-        let table = [(SAMPLE, "pick", "the default is the point of this match")];
-        let findings = check_allowing(&source(SAMPLE, code), &enums(&["Action"]), &table);
-        assert!(findings.is_empty());
-    }
-
-    #[test]
-    fn project_enums_names_the_workspace_types() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .parent()
-            .expect("xtask lives in the workspace");
-        let names = project_enums(root).expect("the crates are readable");
-        for name in [
-            "Action",
-            "Screen",
-            "Modal",
-            "Variant",
-            "GameFamily",
-            "Token",
-        ] {
-            assert!(names.contains(name), "missing `{name}`");
-        }
-        assert!(!names.contains("KeyCode"));
-    }
-}
+mod tests;
