@@ -1,6 +1,7 @@
 //! A small polyphonic synthesizer that plays a [`Sequence`]; mono, `f32` samples in `[-1, 1]`.
 
 mod voice;
+mod voice_setup;
 
 use std::sync::Arc;
 

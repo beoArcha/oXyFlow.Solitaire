@@ -2,6 +2,7 @@
 
 mod description;
 mod fields;
+mod time_order;
 
 use std::collections::HashSet;
 
