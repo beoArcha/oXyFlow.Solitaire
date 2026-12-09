@@ -33,6 +33,7 @@ impl BridgeSession {
                 .or(args.seed)
                 .or(self.default_seed);
             self.script.note_start(seed, size);
+            self.script.record_warnings(headless.warnings());
         }
         let response = response_of(&headless, Vec::new(), include_text, include_state);
         self.headless = Some(headless);
@@ -52,6 +53,7 @@ impl BridgeSession {
             args.include_text,
             args.include_state,
         );
+        self.script.record_warnings(&response.warnings);
         self.finish(response, args.capture.as_ref())
     }
 
@@ -70,6 +72,7 @@ impl BridgeSession {
             args.include_text,
             args.include_state,
         );
+        self.script.record_warnings(&response.warnings);
         self.finish(response, args.capture.as_ref())
     }
 
@@ -95,6 +98,7 @@ impl BridgeSession {
             args.include_state,
         );
         self.script.note_viewport((args.cols, args.rows));
+        self.script.record_warnings(&response.warnings);
         self.finish(response, args.capture.as_ref())
     }
 
@@ -111,6 +115,7 @@ impl BridgeSession {
             args.include_state,
         );
         self.script.add_elapsed(args.ms);
+        self.script.record_warnings(&response.warnings);
         self.finish(response, args.capture.as_ref())
     }
 
@@ -145,6 +150,7 @@ impl BridgeSession {
                 text_frame: None,
                 events: vec![BridgeEvent::Quit],
                 images: Vec::new(),
+                warnings: Vec::new(),
             },
         }
     }
@@ -201,6 +207,7 @@ fn step_response(
         text_frame: include_text.then(|| headless.text_frame()),
         events,
         images: Vec::new(),
+        warnings: headless.warnings().to_vec(),
     }
 }
 
@@ -218,5 +225,6 @@ fn response_of(
         text_frame: include_text.then(|| headless.text_frame()),
         events,
         images: Vec::new(),
+        warnings: headless.warnings().to_vec(),
     }
 }

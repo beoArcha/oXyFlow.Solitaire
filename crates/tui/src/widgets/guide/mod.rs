@@ -289,4 +289,15 @@ pub fn draw(buf: &mut Buffer, area: Rect, guide: &Guide<'_>, ctx: &ViewCtx<'_>) 
     let rest = Rect::new(top.x, rule + 1, top.width, last - rule - 1);
     let parts = fitted(sections(guide, width, ctx), usize::from(rest.height));
     Paragraph::new(stacked(parts, usize::from(rest.height))).render(rest, buf);
+    #[cfg(feature = "dev")]
+    crate::headless::trace::record(
+        crate::headless::trace::TraceEntry::new(
+            crate::headless::trace::TraceRole::Pane,
+            area,
+            area.width,
+            false,
+        )
+        .with_wanted_height(area.height)
+        .with_tag("guide_panel"),
+    );
 }

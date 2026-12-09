@@ -36,6 +36,43 @@ pub(super) struct Scene<'a> {
     pub focus: Option<usize>,
 }
 
+#[cfg(feature = "dev")]
+fn record_pile_trace(
+    snapshot: &oxysol_core::PileSnapshot,
+    placed: &layout::PileGeometry,
+    card: layout::CardSize,
+) {
+    let (rect, wanted_width, wanted_height) = if snapshot.cards.is_empty() {
+        if snapshot.pile.is_pyramid() {
+            (placed.area, 0, 0)
+        } else {
+            (placed.slot, card.width, card.height)
+        }
+    } else {
+        let w = placed.cards.last().map_or(0, |last| {
+            last.x
+                .saturating_sub(placed.area.x)
+                .saturating_add(card.width)
+        });
+        let h = placed.cards.last().map_or(0, |last| {
+            last.y
+                .saturating_sub(placed.area.y)
+                .saturating_add(card.height)
+        });
+        (placed.area, w, h)
+    };
+    crate::headless::trace::record(
+        crate::headless::trace::TraceEntry::new(
+            crate::headless::trace::TraceRole::Column,
+            rect,
+            wanted_width,
+            false,
+        )
+        .with_wanted_height(wanted_height)
+        .with_tag("column"),
+    );
+}
+
 fn draw_board(
     frame: &mut Frame,
     body: Rect,
@@ -48,6 +85,8 @@ fn draw_board(
     let recycle = counters::can_recycle(session);
     for (snapshot, placed) in piles.iter().zip(&geometry.piles) {
         pile::draw(frame.buffer_mut(), snapshot, placed, marks, recycle, ctx);
+        #[cfg(feature = "dev")]
+        record_pile_trace(snapshot, placed, geometry.card);
     }
     aura::draw(frame.buffer_mut(), body, geometry, marks, ctx);
 }
@@ -102,6 +141,17 @@ pub(super) fn render(
     {
         draw_board(frame, parts.body, session, geometry, scene.marks, &table);
     }
+    #[cfg(feature = "dev")]
+    crate::headless::trace::record(
+        crate::headless::trace::TraceEntry::new(
+            crate::headless::trace::TraceRole::Pane,
+            parts.field,
+            parts.field.width,
+            !scene.covered && scene.session.is_some() && scene.marks.focus.is_some(),
+        )
+        .with_wanted_height(parts.field.height)
+        .with_tag("board_pane"),
+    );
     let buttons = controls::draw(
         frame,
         parts.now,

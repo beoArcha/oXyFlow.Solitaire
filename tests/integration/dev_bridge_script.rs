@@ -211,3 +211,44 @@ fn a_resize_adds_its_size_to_the_viewports() -> Result<(), String> {
     assert_eq!(manifest["frames"][0]["rows"], 24);
     Ok(())
 }
+
+#[test]
+fn a_script_records_layout_warnings_in_manifest_and_log() -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let scenario = write_scenario(
+        dir.path(),
+        "dock_board.jsonl",
+        &[
+            r#"{"cmd":"start","game":"klondike","seed":12345}"#,
+            r#"{"cmd":"key","key":"?"}"#,
+            r#"{"cmd":"key","key":"d"}"#,
+            r#"{"cmd":"key","key":"F6"}"#,
+            r#"{"cmd":"snapshot","name":"docked-focus"}"#,
+            r#"{"cmd":"quit"}"#,
+        ],
+    )?;
+    let out = dir.path().join("out");
+    let output = run_script(&scenario, &out, &["--dev-viewport", "160x50"])?;
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        stderr_of(&output)
+    );
+    let manifest = read_json(&out.join("manifest.json"))?;
+    let warnings = manifest["warnings"]
+        .as_array()
+        .ok_or("missing manifest warnings")?;
+    assert!(
+        warnings
+            .iter()
+            .any(|w| w["code"] == "DUAL_ACTIVE_FOCUS" && w["severity"] == "warning"),
+        "expected DUAL_ACTIVE_FOCUS in manifest: {warnings:?}"
+    );
+    let log = read_text(&out.join("logs.jsonl"))?;
+    assert!(
+        log.contains("\"kind\":\"warning\""),
+        "expected warning in log:\n{log}"
+    );
+    Ok(())
+}
