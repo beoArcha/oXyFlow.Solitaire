@@ -1338,6 +1338,13 @@ over 300 lines, five of them within 20 lines of the error; the next feature in o
   file gets an entry with its reason in `lint-exceptions.toml` instead. Behaviour does not change; tests move with their code.
   - **Group 1 (P2):** the five files near the error.
   - **Group 2:** 400 to 450. **Group 3:** the rest, a few files per pull request.
+  - **Progress (2026-12-09):** group 1 (#456), group 2 (#463) and group 3a (`src/console.rs`, `src/console/font.rs`,
+    `src/main.rs`, #464) are done. Group 3 runs in four parts: **3a** the application `src/`; **3b** glyphs and data
+    (`glyphs.rs`, `glyphs/wgl4.rs`, `theme/token_data.rs`, `input/table.rs`; the two tables may get a reasoned
+    exception instead of a split); **3c** the interface screens and windows (`screens/board/mod.rs`,
+    `main_menu/seed_screen.rs`, `screens/stats.rs`, `overlay/dock/dock_view.rs` (312 after P8-06),
+    `overlay/how_to_play/pages.rs`, `overlay/win_controls.rs`), before P8-62 and P8-66, which change those files;
+    **3d** the other crates (`mst/src/headers/fields.rs`, `music/src/synth/voice.rs`, `xtask/src/lint/wildcard_arms.rs`).
 - **Steps (each pull request):** a) analysis of the responsibilities in the file; b) plan of the new modules in the PR
   body; c) the split; d) to f) as in T-73 for the tests of the touched code.
 - **Acceptance:** no production file above 300 code lines outside a reasoned exception; `cargo xtask check --quick`
@@ -1405,12 +1412,15 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Files:** `crates/tui/src/app/dock.rs`, `crates/tui/src/widgets/overlay/dock/**`, `crates/tui/src/widgets/overlay/scroll.rs`,
   `crates/tui/src/widgets/overlay/dialog.rs`, `crates/tui/src/widgets/overlay/help.rs`, `crates/tui/src/widgets/overlay/pause.rs`,
   `crates/tui/src/screens/board/view.rs`, tests
-- **Problem:** after a resize a Guide or moves window stays and its side panel is drawn too, so it shows twice; the docked
+- **Problem:** with Help docked beside the board at 160 × 50 the board keeps drawing its card focus while the docked
+  Help has the focus; the layout linter of P8-06 reports it as `DUAL_ACTIVE_FOCUS` (seven frames of the `help`
+  scenario, the only issues of the baseline pack, so `cargo xtask scenarios --strict` fails on them until this is
+  fixed). After a resize a Guide or moves window stays and its side panel is drawn too, so it shows twice; the docked
   Help title is cut to "Rul" and runs into the dock label at 130 columns; the Help scroll position jumps to the middle of
   the page on a resize; below 130 columns `d` changes the remembered side with no visible change; Pause hides the board
   but leaves the Guide title; the quit dialog over the board leaves card borders next to its frame when a translated title
   is longer (de, es, fr, nl); in pl and it the Help window is one column narrower and the flag shows through.
-- **Fix:** one place decides window or panel after a resize; titles shorten before they collide; the scroll keeps its
+- **Fix:** the board draws no card focus while a docked pane has the focus (as O-73 did for the main menu); one place decides window or panel after a resize; titles shorten before they collide; the scroll keeps its
   first visible line; `d` below the threshold says what it does; Pause hides every panel; a dialog clears an opaque
   rectangle; the Help window keeps the English width.
 - **Acceptance:** a test per finding; the dev bridge resizes 160 × 50 → 130 × 40 → 100 × 30 with each window open.
