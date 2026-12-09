@@ -7,21 +7,18 @@ use std::ops::Range;
 
 use oxysol_core::achievements::{AchievementEntry, REGISTRY};
 use ratatui::Frame;
-use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
-use super::Effect;
-use super::focus::{button_style, marker, tab_forward};
+use super::focus::{button_style, marker};
 use super::stats::format_date_time;
 use crate::action::Action;
-use crate::app::{Screen, Zone};
+use crate::app::Zone;
 use crate::events::{achievement_condition_key, achievement_name_key};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
-use crate::mouse::{contains, left_press, wheel_action};
 use crate::storage::EarnedAchievement;
 use crate::theme::Token;
 use crate::widgets::footer::{self, FooterMap, Segment};
@@ -270,65 +267,6 @@ impl AchievementsScreen {
         self.offset..(self.offset + height).min(len)
     }
 
-    /// Handles a key press mapped to `action`.
-    pub fn handle(&mut self, _key: &KeyEvent, action: Option<Action>) -> Effect {
-        if action.and_then(tab_forward).is_some() {
-            self.stop = match self.stop {
-                Stop::List => Stop::Back,
-                Stop::Back => Stop::List,
-            };
-            return Effect::None;
-        }
-        let Some(action) = action else {
-            return Effect::None;
-        };
-        match action {
-            Action::Back => return Effect::Goto(Screen::MainMenu),
-            Action::Select => {
-                if self.stop == Stop::Back {
-                    return Effect::Goto(Screen::MainMenu);
-                }
-                self.refused = true;
-            }
-            Action::Up => self.step(-1),
-            Action::Down => self.step(1),
-            Action::PageUp => self.page_by(true),
-            Action::PageDown => self.page_by(false),
-            Action::Home => self.select(0),
-            Action::End => self.select(REGISTRY.len()),
-            _ => {}
-        }
-        Effect::None
-    }
-
-    /// Handles mouse wheel, scrollbar dragging and clicks on rows or the Back button.
-    pub fn handle_mouse(&mut self, event: &MouseEvent) -> Effect {
-        if let Some(action) = wheel_action(event) {
-            self.step(if action == Action::Up { -1 } else { 1 });
-            return Effect::None;
-        }
-        let metrics = Metrics {
-            total: REGISTRY.len(),
-            view: usize::from(self.track.height),
-            offset: self.offset,
-        };
-        if let Some(line) = scrollbar::handle_mouse(event, self.track, metrics, &mut self.drag) {
-            self.scroll_to_offset(line);
-            return Effect::None;
-        }
-        let Some(cell) = left_press(event) else {
-            return Effect::None;
-        };
-        if self.back_rect.is_some_and(|rect| contains(rect, cell)) {
-            self.stop = Stop::Back;
-            return Effect::Goto(Screen::MainMenu);
-        }
-        if let Some((index, _)) = self.rows.iter().find(|(_, rect)| contains(*rect, cell)) {
-            self.select(*index);
-        }
-        Effect::None
-    }
-
     /// Draws the title, progress/error line, table, scrollbar, Back button and footer.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &super::ViewCtx<'_>) {
         let [
@@ -519,6 +457,8 @@ fn centered(frame: &mut Frame, area: Rect, text: String, style: Style) {
         area,
     );
 }
+
+mod input;
 
 #[cfg(test)]
 mod tests;

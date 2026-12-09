@@ -9,12 +9,12 @@ use ratatui::crossterm::event::{
 };
 
 use super::*;
-use crate::app::FontFacts;
+use crate::app::{FontFacts, Screen};
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::{Glyphs, is_wgl4};
 use crate::i18n::{Locale, set_locale};
-use crate::screens::ViewCtx;
+use crate::screens::{Effect, ViewCtx};
 use crate::settings::{GlyphMode, Settings};
 use crate::theme::{Theme, ThemeId};
 
