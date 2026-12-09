@@ -6,7 +6,8 @@ Exit criteria:
 
 - P7-03 is DONE;
 - P8-04 and P8-05 are DONE;
-- the layout linter P8-06, its strict gate P8-07 and the MCP wrapper P8-08 are DONE (decision T-44);
+- the layout linter P8-06, its strict gate P8-07, the snapshot crate P8-69 and the MCP wrapper P8-08 are DONE (decisions T-44
+  and T-76);
 - the second set of music, P8-09 to P8-12, is DONE (decision T-55);
 - the rest of the Settings review, O-148, is DONE (decision T-56);
 - the code review, P8-13 to P8-17, is DONE (decision T-57);
@@ -39,7 +40,7 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it has 64.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it has 65.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-34 during step 1, P8-13 during step 4. The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
@@ -66,7 +67,7 @@ alone, with nothing else running `cargo`.
 
 | Step | Lane A, in this order | Lane B, in this order | Why here |
 |---|---|---|---|
-| 1. Developer tools, lighter tests | P8-06 → P8-49 → P8-07 | P8-47 → P8-50 → P8-08 (after P8-06) | the layout linter with its strict gate, the MCP wrapper and lighter interface tests help every interface card |
+| 1. Developer tools, lighter tests | P8-06 → P8-49 → P8-07 | P8-47 → P8-50 → P8-69 → P8-08 (after P8-06) | the layout linter with its strict gate, the MCP wrapper and lighter interface tests help every interface card |
 | 2. Tests | P8-22 → P8-27 | after P8-22: P8-26 → P8-28 | later cards write their tests with the shared helpers |
 | 3. Interface | **O-148 + P8-54** → P8-53 → **P8-56 + P8-33** | O-154 → O-155 → O-119 | small, visible, and before the super hint and the snapshot change the same screens |
 | 4. Engine and snapshot | P8-05 → P8-29 → P8-30 → P8-31 → P8-32 | **P8-35 + P8-36** → **P8-37 + P8-41** → **P8-38 + P8-39** → **P8-40 + P8-42** | Canfield first, so that the hints and the meta files know it |
@@ -516,10 +517,44 @@ the game binary never depends on it.
   - With `--dev-strict`, a clean scenario exits zero.
   - Without the flag, a run exits zero and still reports the warnings.
 
+### P8-69 — Snapshot crate: the SVG and PNG pictures as an injected tool
+
+- **Owner:** Medium (implementer Hydrogen; reviewer Opus)
+- **Priority:** P2. Owner request 2026-12-09 (decision T-76). Runs before P8-08, which returns its PNG images.
+- **Depends on:** P8-06 (the trace calls in the board view must stay where they are)
+- **Files:** `dev/snapshot/**` (new workspace package `oxysol-snapshot`, `publish = false`); the root `Cargo.toml` (the
+  workspace member); `crates/tui/src/headless/svg/**` (moved out); `crates/tui/src/headless/mod.rs`; `crates/tui/src/lib.rs`
+  and `crates/tui/Cargo.toml` (only what the move needs); `src/dev_bridge/images.rs` and its tests; `Cargo.toml` of
+  `oxysol` and `xtask` (the optional dependency behind `dev-bridge` and `art`); `xtask/src/screenshots/**`,
+  `xtask/src/icon/render.rs`; `tests/architecture/main.rs`; `AGENTS.md` (the boundary and the dependency direction);
+  `docs/tech/architecture.md`; `docs/tech/dev-bridge.md`; tests
+- **Problem:** the pictures of the developer tools live in three places: `oxysol-tui` renders a `Buffer` to SVG under
+  feature `dev` (`headless/svg`, reading `Theme` only for the default text and background colours), the dev bridge
+  rasterizes the SVG to PNG with the embedded font (`src/dev_bridge/images.rs`), and `xtask` has a second rasterizer for
+  the icon (`xtask/src/icon/render.rs`). Product code carries tooling, and the PNG path exists twice.
+- **Fix (T-76):**
+  - New package `oxysol-snapshot` in `dev/snapshot`: `Buffer` → SVG (the current renderer, unchanged output) and SVG →
+    PNG with the embedded oXySol Mono font, deterministic on every system. Its `Options` take resolved RGB colours,
+    never a game type. Dependencies: `ratatui` (the buffer and style types only), `resvg`, `thiserror`; no project
+    package, no files, terminal, clock or localization. Errors are its own `thiserror` types.
+  - `oxysol-tui` keeps no picture code. It offers the default text and background colour of a theme as plain RGB
+    through its own API (no snapshot type), so the composition roots can fill `Options`.
+  - The composition roots inject: `oxysol` under feature `dev-bridge` (bridge `capture` and `snapshot`, script frames)
+    and `xtask` under feature `art` (screenshots, animations, icon) depend on `oxysol-snapshot`; the icon uses the same
+    rasterizer, so the second copy goes.
+  - `AGENTS.md` and `architecture.md` name the package, its boundary and the direction `oxysol` → `oxysol-snapshot`,
+    `xtask` → `oxysol-snapshot`; no product package depends on it.
+  - `tests/architecture/main.rs`: `oxysol-snapshot` depends on no project package, and no product package depends on
+    `oxysol-snapshot` or `oxysol-mcp`.
+- **Acceptance:** the SVG files of the scenario pack and of `cargo xtask-art screenshots` are byte-identical before and
+  after (the PR shows the comparison); PNGs keep their dimensions; `cargo tree -p oxysol` (default features) and
+  `cargo tree -p oxysol-tui --features dev` contain no `oxysol-snapshot` and no `resvg`; the architecture tests pass and
+  fail on a deliberately added forbidden dependency; `cargo xtask check --quick` and the no-default-features clippy pass.
+
 ### P8-08 — Thin MCP wrapper over `--dev-bridge`
 
 - **Owner:** Medium
-- **Depends on:** P8-06, P7-07
+- **Depends on:** P8-06, P7-07, P8-69
 - **Files:**
   - `dev/mcp-server/**` (new workspace package `oxysol-mcp`, `publish = false`);
   - the root `Cargo.toml` (the workspace member and the new workspace dependencies `rmcp`, `tokio`, `base64`);
@@ -531,7 +566,8 @@ the game binary never depends on it.
 - **Scope:**
   - A minimal MCP server over stdio, built on the official Rust MCP SDK (`rmcp`, with `tokio`). It spawns and manages
     `oxysol --dev-bridge` child processes, one per session, built with the dev feature. The game packages never
-    depend on this package.
+    depend on this package (decision T-76): it depends on no project package either and talks to the bridge only
+    through the bridge's JSON protocol; its PNG images are the ones the bridge writes with `oxysol-snapshot` (P8-69).
   - Tools:
     - `start_session(cols, rows, game, seed, theme, lang, ascii)` returns a `session_id`, the initial state and the
       text frame.
