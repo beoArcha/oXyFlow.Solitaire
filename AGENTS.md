@@ -35,7 +35,8 @@ with Klondike, Spider, FreeCell and Pyramid. Do not rename the product or binary
 
 ## Code rules
 
-- File size: above 300 LOC is a warning, above 500 LOC an error. Nesting depth: 5 warning, 7 error.
+- File size: above 300 LOC is a warning, above 500 LOC an error; a test file (`tests.rs`, `*_tests.rs`, or under
+  `tests/`, `*_tests/`, `test_support/`) gets twice that, 600 and 1000 (T-74). Nesting depth: 5 warning, 7 error.
 - No ordinary comments inside function bodies and no decorative separators. Allowed: `///`, `//!`,
   `// SAFETY:`. Prefer a well-named function or constant over a comment.
 - Write a `///` or `//!` only for a public API, the meaning of a constant, the reason behind a non-trivial

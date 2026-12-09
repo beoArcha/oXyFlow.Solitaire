@@ -531,6 +531,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-154 | WGL4 test: the real character set; old comments of the interface code | Small | O-153 | TODO |
 | O-160 | Achievements: the rest of the list and the latest one in the corner | Medium | O-159 | TODO |
 | P8-62 | Input: navigation and one command enum per screen | Medium | P7-64, P7-70 | TODO |
+| P8-63 | Code size: split the production files over 300 lines | Medium | — | TODO |
 | O-155 | Seed screen: the reason stays after a mouse click | Small | P7-19 | TODO |
 | P8-53 | Settings, Sound: an icon to listen to every sample | Medium | O-148 | TODO |
 | P8-54 | Settings: the preview follows the table color and the table feel | Small | — | TODO |

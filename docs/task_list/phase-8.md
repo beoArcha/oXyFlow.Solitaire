@@ -1302,3 +1302,39 @@ The rest of the list of 2026-12-04 comes here.
   - An achievement stays earned when its family gets another variant.
 - **Acceptance:** core tests per new rule; the corner shows the latest one and is dropped first at 100 × 30; every offered
   locale fits.
+
+## Code size (2026-12-09)
+
+Decision T-74: production files keep 300 / 500 code lines, test files get 600 / 1000. After it 25 production files are
+over 300 lines, five of them within 20 lines of the error; the next feature in one of them fails the lint.
+
+### P8-63 — Code size: split the production files over 300 lines
+
+- **Owner:** Medium (implementer Hydrogen or DeepSeek Flash, one pull request per group; reviewer Opus)
+- **Priority:** P2 for the first group, P3 for the rest. Owner request 2026-12-09 (decision T-74).
+- **Depends on:** —; the first group goes before O-160 and P8-62, which change `main_menu.rs`, `achievements.rs` and the
+  game menu.
+- **Files:** the files below, the new modules split off them, `docs/tech/architecture.md` where a module path in a contract
+  changes, tests that move with their code
+- **Problem:** `cargo xtask lint` on 2026-12-09 (code lines, warning above 300, error above 500):
+  - **near the error:** `crates/tui/src/app/snapshot.rs` 499, `crates/tui/src/storage/memory.rs` 492,
+    `crates/tui/src/screens/game_select.rs` 487, `crates/tui/src/screens/game_select/list.rs` 482,
+    `crates/tui/src/screens/main_menu.rs` 480;
+  - **400 to 450:** `crates/tui/src/app.rs` 446, `crates/tui/src/app/effects.rs` 424,
+    `crates/tui/src/screens/achievements.rs` 420, `crates/tui/src/screens/board/moves_panel/entries.rs` 404;
+  - **300 to 400:** `crates/tui/src/input/table.rs` 389, `src/console/font.rs` 384, `xtask/src/lint/wildcard_arms.rs` 367,
+    `crates/tui/src/widgets/overlay/how_to_play/pages.rs` 365, `src/console.rs` 363, `crates/tui/src/glyphs/wgl4.rs` 357,
+    `crates/tui/src/screens/board/mod.rs` 355, `crates/tui/src/widgets/overlay/win_controls.rs` 348,
+    `crates/tui/src/glyphs.rs` 337, `crates/tui/src/screens/stats.rs` 330, `crates/tui/src/theme/token_data.rs` 328,
+    `crates/tui/src/screens/main_menu/seed_screen.rs` 323, `crates/mst/src/headers/fields.rs` 320,
+    `crates/music/src/synth/voice.rs` 306, `src/main.rs` 305, `crates/tui/src/widgets/overlay/dock/dock_view.rs` 301.
+- **Fix:** split each file along its responsibilities (drawing, input, state, data tables), not by line count: a new
+  module has one reason to change and a name that says it. Data-only tables (`wgl4.rs`, `token_data.rs`, `table.rs`) may
+  stay one file when splitting would only scatter one table; such a file gets an entry with its reason in the lint
+  exceptions instead. Behaviour does not change; tests move with their code.
+  - **Group 1 (P2):** the five files near the error.
+  - **Group 2:** 400 to 450. **Group 3:** the rest, a few files per pull request.
+- **Steps (each pull request):** a) analysis of the responsibilities in the file; b) plan of the new modules in the PR
+  body; c) the split; d) to f) as in T-73 for the tests of the touched code.
+- **Acceptance:** no production file above 300 code lines outside a reasoned exception; `cargo xtask check --quick`
+  passes after each pull request; no behaviour change (the existing tests pass unchanged apart from moved paths).
