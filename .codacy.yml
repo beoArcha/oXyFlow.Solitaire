@@ -90,19 +90,19 @@ engines:
 # `unsafe`. Every block was audited against Microsoft Learn or the man pages: pointers, sizes, struct
 # layout, handle lifetime and return value; its `// SAFETY:` text holds the contract. These files are
 # functional code and are never path-excluded. Revisit an entry when its block changes.
-# - src/console.rs:69 — `GetConsoleProcessList`: the buffer and the count passed are both two.
-# - src/console.rs:167 — `CloseHandle`: the handle has one owner and is closed once, on drop.
-# - src/console.rs:196 — `CreateFileW`: constant null-terminated name; a failed open is rejected.
-# - src/console.rs:214 — `GetConsoleScreenBufferInfo` in `query_console`: owned handle, local struct
+# - src/console.rs:43 — `GetConsoleProcessList`: the buffer and the count passed are both two.
+# - src/console/sizing/win.rs:86 — `CloseHandle`: the handle has one owner and is closed once, on drop.
+# - src/console/sizing/win.rs:115 — `CreateFileW`: constant null-terminated name; a failed open is rejected.
+# - src/console/sizing/win.rs:133 — `GetConsoleScreenBufferInfo` in `query_console`: owned handle, local struct
 #   with the C layout, return value checked.
-# - src/console.rs:220 — `GetLargestConsoleWindowSize`: no pointer; the (0, 0) of a failure is rejected.
-# - src/console.rs:232 — `SetConsoleScreenBufferSize`: no pointer; return value checked.
-# - src/console.rs:246 — `GetConsoleMode`: local u32, return value checked.
-# - src/console.rs:251 — `SetConsoleMode`: no pointer; return value checked.
-# - src/console.rs:260 — `WriteConsoleA`: pointer and length come from one live string; return value
+# - src/console/sizing/win.rs:139 — `GetLargestConsoleWindowSize`: no pointer; the (0, 0) of a failure is rejected.
+# - src/console/sizing/win.rs:151 — `SetConsoleScreenBufferSize`: no pointer; return value checked.
+# - src/console/sizing/win.rs:165 — `GetConsoleMode`: local u32, return value checked.
+# - src/console/sizing/win.rs:170 — `SetConsoleMode`: no pointer; return value checked.
+# - src/console/sizing/win.rs:179 — `WriteConsoleA`: pointer and length come from one live string; return value
 #   checked.
-# - src/console.rs:274 — `GetConsoleScreenBufferInfo` in `resize_with_vt`: as line 214.
-# - src/console.rs:303 — `SetConsoleWindowInfo`: local rectangle, only read; return value checked.
+# - src/console/sizing/win.rs:193 — `GetConsoleScreenBufferInfo` in `resize_with_vt`: as line 133.
+# - src/console/sizing/win.rs:221 — `SetConsoleWindowInfo`: local rectangle, only read; return value checked.
 # - src/console/display.rs:127 — `SetConsoleDisplayMode`: local COORD, return value checked.
 # - src/console/display.rs:137 — `GetConsoleDisplayMode`: local u32, return value checked.
 # - src/console/display.rs:146 — `GetConsoleWindow`: no arguments; a null window is rejected.

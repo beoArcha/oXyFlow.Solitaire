@@ -1,0 +1,129 @@
+//! The achievements frame: the title row, the progress or failure line, the table, the Back
+//! button and the footer.
+
+use oxysol_core::achievements::REGISTRY;
+use ratatui::Frame;
+use ratatui::layout::{Alignment, Constraint, Layout, Rect};
+use ratatui::text::Line;
+use ratatui::widgets::Paragraph;
+
+use super::super::ViewCtx;
+use super::super::focus::{button_style, marker};
+use super::table::text_width;
+use super::{AchievementsScreen, Stop, centered};
+use crate::action::Action;
+use crate::i18n::{t, tf};
+use crate::input::primary_key;
+use crate::theme::Token;
+use crate::widgets::footer::{self, Segment};
+
+fn footer_segments(stop: Stop) -> Vec<Segment> {
+    let focus_label = match stop {
+        Stop::List => "achievements.footer.button",
+        Stop::Back => "achievements.footer.list",
+    };
+    let mut segments = vec![Segment::plain(t("achievements.footer.scroll"))];
+    let buttons = [
+        Some((Action::FocusNext, focus_label)),
+        (stop == Stop::Back).then_some((Action::Select, "achievements.footer.back")),
+        Some((Action::Back, "achievements.footer.back")),
+        Some((Action::Help, "help.action.help")),
+    ];
+    for (action, label) in buttons.into_iter().flatten() {
+        if let Some(key) = primary_key(action) {
+            segments.push(Segment::plain("   "));
+            segments.push(Segment::button(action, format!("{key} {}", t(label))));
+        }
+    }
+    segments
+}
+
+impl AchievementsScreen {
+    /// Draws the title, progress/error line, table, scrollbar, Back button and footer.
+    pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+        let [
+            title_area,
+            subtitle_area,
+            _,
+            header_area,
+            list_area,
+            _,
+            button_area,
+            footer_area,
+        ] = Layout::vertical([
+            Constraint::Length(1),
+            Constraint::Length(1),
+            Constraint::Length(1),
+            Constraint::Length(1),
+            Constraint::Fill(1),
+            Constraint::Length(1),
+            Constraint::Length(1),
+            Constraint::Length(1),
+        ])
+        .areas(area);
+        let accent = ctx.theme.style(Token::Accent, Token::Background);
+        centered(
+            frame,
+            title_area,
+            t("achievements.title").into_owned(),
+            accent,
+        );
+        self.draw_subtitle(frame, subtitle_area, ctx);
+        self.draw_table(frame, header_area, list_area, ctx);
+        self.draw_back_button(frame, button_area, ctx);
+        self.footer = footer::draw(
+            frame,
+            footer_area,
+            &footer_segments(self.stop),
+            Alignment::Center,
+            footer::key_style(ctx),
+            ctx,
+        );
+    }
+
+    fn draw_subtitle(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+        let (text, style) = if self.load_failed {
+            (
+                t("achievements.load_failed").into_owned(),
+                ctx.theme.style(Token::Error, Token::Background),
+            )
+        } else {
+            let earned = REGISTRY
+                .iter()
+                .filter(|entry| self.earned.contains_key(entry.id()))
+                .count();
+            let text = tf(
+                "achievements.earned_count",
+                &[
+                    ("earned", &earned.to_string()),
+                    ("total", &REGISTRY.len().to_string()),
+                ],
+            );
+            (text, ctx.theme.style(Token::TextMuted, Token::Background))
+        };
+        centered(frame, area, text, style);
+    }
+
+    fn draw_back_button(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+        let focused = self.stop == Stop::Back;
+        let label = format!(
+            "{} [ {} ]",
+            marker(ctx, focused),
+            t("achievements.button.back")
+        );
+        let width = u16::try_from(text_width(&label))
+            .unwrap_or(u16::MAX)
+            .min(area.width);
+        let rect = Rect::new(
+            area.x + area.width.saturating_sub(width) / 2,
+            area.y,
+            width,
+            1,
+        );
+        self.back_rect = Some(rect);
+        frame.render_widget(
+            Paragraph::new(Line::styled(label, button_style(ctx, focused))),
+            rect,
+        );
+    }
+}
