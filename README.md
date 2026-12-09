@@ -6,7 +6,7 @@ Klondike, Spider, the FreeCell family, Pyramid, the Yukon family, the Scorpion f
 <p align="center">
   <a href="https://github.com/beoArcha/oXyFlow.Solitaire/actions/workflows/main.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/beoArcha/oXyFlow.Solitaire/main.yml?branch=main&label=CI"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/beoArcha/oXyFlow.Solitaire"></a>
-  <a href="https://github.com/beoArcha/oXyFlow.Solitaire/releases"><img alt="Latest pre-release" src="https://img.shields.io/github/v/release/beoArcha/oXyFlow.Solitaire?include_prereleases&label=latest%20build"></a>
+  <a href="https://github.com/beoArcha/oXyFlow.Solitaire/releases"><img alt="Latest build" src="https://img.shields.io/github/v/release/beoArcha/oXyFlow.Solitaire?include_prereleases&label=latest%20build"></a>
   <a href="https://www.rust-lang.org/"><img alt="Rust 1.99" src="https://img.shields.io/badge/Rust-1.99-orange?logo=rust"></a>
   <a href="https://ratatui.rs/"><img alt="TUI: Ratatui" src="https://img.shields.io/badge/TUI-Ratatui%200.30-blueviolet"></a>
   <a href="https://beoarcha.github.io/oXyFlow.Solitaire/"><img alt="Website in 9 languages" src="https://img.shields.io/badge/website-9%20languages-blue"></a>
@@ -74,10 +74,10 @@ themes are in the [gallery](https://beoarcha.github.io/oXyFlow.Solitaire/gallery
 
 ### Download a build
 
-Take the newest build from the [releases page](https://github.com/beoArcha/oXyFlow.Solitaire/releases). Every build so
-far is a pre-release, so look at the top of the list rather than at "latest". Archives exist for Windows (x86-64),
-Linux (x86-64 and ARM64) and macOS (Apple silicon), each also as a `-portable` variant. Unpack one and run `oxysol`
-(`oxysol.exe` on Windows).
+Take the newest release from the [releases page](https://github.com/beoArcha/oXyFlow.Solitaire/releases), pre-release
+or not: it is at the top of the list, while GitHub's "latest" covers full releases only. Archives exist for Windows
+(x86-64), Linux (x86-64 and ARM64) and macOS (Apple silicon), each also as a `-portable` variant. Unpack one and run
+`oxysol` (`oxysol.exe` on Windows).
 
 - The Linux builds have no sound.
 - `SHA256SUMS` on the release checks a download, and every archive carries a build provenance attestation

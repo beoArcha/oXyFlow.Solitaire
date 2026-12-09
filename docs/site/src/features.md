@@ -40,9 +40,9 @@ Every deal has a **seed**. Copy it with `c` to replay or share the deal.
 - **New game from seed.** Choose the game first, then where the seed comes from: type one, pick one of the deals you
   have already played (newest first, with the result and the time), let the game choose a random one of them, or take
   one of the **curated deals**.
-- **Five difficulty levels.** Every game offers three curated deals for each level, from very easy to very hard. All of
-  them are proven winnable. The levels come from measurements: how much work the solver needed, how long the winning
-  line is, and whether following the hints alone wins the deal.
+- **Five difficulty levels.** Every game except the Scorpion family offers three curated deals for each level, from
+  very easy to very hard. All of them are proven winnable. The levels come from measurements: how much work the solver
+  needed, how long the winning line is, and whether following the hints alone wins the deal.
 
 Winnable deals, the winnable check and the curated deals work in every game except the Scorpion family.
 

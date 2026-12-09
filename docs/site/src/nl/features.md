@@ -41,9 +41,9 @@ Elke verdeling heeft een **seed**. Kopieer die met `c` om de verdeling opnieuw t
 - **Nieuw spel met seed.** Kies eerst het spel en dan waar de seed vandaan komt: typ er een, kies een van de
   verdelingen die je al hebt gespeeld (de nieuwste eerst, met resultaat en tijd), laat het spel er willekeurig een
   kiezen, of neem een van de **geselecteerde verdelingen**.
-- **Vijf moeilijkheidsniveaus.** Elk spel biedt voor elk niveau drie geselecteerde verdelingen, van heel makkelijk tot
-  heel moeilijk. Alle zijn bewezen winbaar. De niveaus komen uit metingen: hoeveel werk de oplosser nodig had, hoe lang
-  de winnende lijn is en of het alleen volgen van de hints de verdeling wint.
+- **Vijf moeilijkheidsniveaus.** Elk spel behalve de Schorpioen-familie biedt voor elk niveau drie geselecteerde
+  verdelingen, van heel makkelijk tot heel moeilijk. Alle zijn bewezen winbaar. De niveaus komen uit metingen: hoeveel
+  werk de oplosser nodig had, hoe lang de winnende lijn is en of het alleen volgen van de hints de verdeling wint.
 
 Winbare verdelingen, de winbaarheidscontrole en de geselecteerde verdelingen werken in elk spel, behalve in de
 Schorpioen-familie.

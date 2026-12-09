@@ -9,10 +9,10 @@ Najnowsza wersja to [{{VERSION}}]({{RELEASE_URL}}) (łącznie z przedpremierowym
 
 | System | Archiwum |
 |---|---|
-| Windows (x86-64) | `oxysol-<wersja>-x86_64-pc-windows-msvc.zip` |
-| Linux (x86-64) | `oxysol-<wersja>-x86_64-unknown-linux-musl.tar.gz` |
-| Linux (ARM64) | `oxysol-<wersja>-aarch64-unknown-linux-musl.tar.gz` |
-| macOS (Apple silicon) | `oxysol-<wersja>-aarch64-apple-darwin.tar.gz` |
+| Windows (x86-64) | `oxysol-<version>-x86_64-pc-windows-msvc.zip` |
+| Linux (x86-64) | `oxysol-<version>-x86_64-unknown-linux-musl.tar.gz` |
+| Linux (ARM64) | `oxysol-<version>-aarch64-unknown-linux-musl.tar.gz` |
+| macOS (Apple silicon) | `oxysol-<version>-aarch64-apple-darwin.tar.gz` |
 
 Rozpakuj archiwum i uruchom `oxysol` (w systemie Windows `oxysol.exe`) w terminalu. Archiwa z dopiskiem `-portable`
 trzymają pliki gry w folderze `data` obok programu. Wersje na Linuksa nie mają dźwięku. Plik `SHA256SUMS` na stronie
