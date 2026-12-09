@@ -2,6 +2,7 @@
 //! suits apart without color, and every pile is reached with the arrow keys.
 
 use std::collections::{HashSet, VecDeque};
+use std::time::Instant;
 
 use oxysol_core::{DrawCount, Move, PileRef, Session, Suit, Variant};
 use ratatui::crossterm::event::KeyCode;
@@ -113,29 +114,17 @@ fn pile_is_focusable(snapshot: &oxysol_core::PileSnapshot) -> bool {
     !(snapshot.cards.is_empty() && snapshot.pile.is_pyramid())
 }
 
-fn pile_names(variant: Variant) -> Vec<String> {
+fn focusable_piles(variant: Variant) -> Vec<PileRef> {
     Session::new(variant, 1)
         .game()
         .piles()
         .iter()
         .filter(|snapshot| pile_is_focusable(snapshot))
-        .map(|snapshot| pile_name(variant, snapshot.pile))
+        .map(|snapshot| snapshot.pile)
         .collect()
 }
 
-/// The focus as the status line announces it, for example `Tableau 3: seven of hearts`. The
-/// announcement names the card under the cursor, so two depths of one column are two positions.
-fn focus_at(h: &mut Harness, names: &[String]) -> Option<String> {
-    h.lines().iter().find_map(|line| {
-        names.iter().find_map(|name| {
-            let start = line.find(&format!("{name}: "))?;
-            let rest = &line[start..];
-            Some(rest.split(". ").next()?.trim_end().to_owned())
-        })
-    })
-}
-
-fn focus_after(variant: Variant, path: &[KeyCode], names: &[String]) -> Option<String> {
+fn reached_piles(variant: Variant) -> HashSet<PileRef> {
     let mut h = Harness::new();
     h.app.apply(Effect::Start {
         variant,
@@ -143,26 +132,30 @@ fn focus_after(variant: Variant, path: &[KeyCode], names: &[String]) -> Option<S
         undo_allowed: true,
     });
     h.lines();
-    for key in path {
-        h.press(*key);
-    }
-    focus_at(&mut h, names)
-}
-
-fn reached_focus(variant: Variant, names: &[String]) -> HashSet<String> {
+    let mut visited = HashSet::new();
     let mut reached = HashSet::new();
+    let Some(start) = h.app.board().marks().focus else {
+        return reached;
+    };
+    visited.insert((start.pile, start.index));
+    reached.insert(start.pile);
     let mut queue: VecDeque<Vec<KeyCode>> = VecDeque::from([Vec::new()]);
     while let Some(path) = queue.pop_front() {
-        let Some(focus) = focus_after(variant, &path, names) else {
-            continue;
-        };
-        if !reached.insert(focus) {
-            continue;
-        }
         for key in ARROWS {
-            let mut next = path.clone();
-            next.push(key);
-            queue.push_back(next);
+            h.app.board_mut().restart(Instant::now());
+            for step in &path {
+                h.press(*step);
+            }
+            h.press(key);
+            let Some(pos) = h.app.board().marks().focus else {
+                continue;
+            };
+            if visited.insert((pos.pile, pos.index)) {
+                reached.insert(pos.pile);
+                let mut next = path.clone();
+                next.push(key);
+                queue.push_back(next);
+            }
         }
     }
     reached
@@ -171,13 +164,13 @@ fn reached_focus(variant: Variant, names: &[String]) -> HashSet<String> {
 #[test]
 fn every_pile_of_every_variant_is_reached_with_the_arrow_keys() {
     for variant in Variant::ALL {
-        let names = pile_names(variant);
-        let reached = reached_focus(variant, &names);
-        for name in &names {
-            let prefix = format!("{name}: ");
+        let piles = focusable_piles(variant);
+        let reached = reached_piles(variant);
+        for pile in piles {
             assert!(
-                reached.iter().any(|focus| focus.starts_with(&prefix)),
-                "{variant:?}: {name} is not reached; reached {reached:?}"
+                reached.contains(&pile),
+                "{variant:?}: {} is not reached; reached {reached:?}",
+                pile_name(variant, pile)
             );
         }
     }

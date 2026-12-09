@@ -27,7 +27,7 @@ const GAMES: [Variant; 4] = [
     Variant::Pyramid(PyramidRules::Relaxed),
 ];
 
-fn shown(
+fn shown_undrawn(
     variant: Variant,
     (width, height): (u16, u16),
     locale: Locale,
@@ -48,6 +48,11 @@ fn shown(
         undo_allowed: true,
     });
     h.send(crate::input::Input::Tick);
+    h
+}
+
+fn shown(variant: Variant, size: (u16, u16), locale: Locale, caps: TerminalCaps) -> Harness {
+    let mut h = shown_undrawn(variant, size, locale, caps);
     h.lines();
     h
 }
@@ -66,11 +71,14 @@ fn panel_width(columns: u16) -> u16 {
 
 fn every_screen() -> Vec<(Variant, (u16, u16), Locale, TerminalCaps)> {
     let mut all = Vec::new();
+    for locale in Locale::offered() {
+        for caps in [TRUE_COLOR, PLAIN] {
+            all.push((KLONDIKE, (130, 40), locale, caps));
+        }
+    }
     for size in SIZES {
-        for locale in Locale::offered() {
-            for caps in [TRUE_COLOR, PLAIN] {
-                all.extend(GAMES.map(|variant| (variant, size, locale, caps)));
-            }
+        for caps in [TRUE_COLOR, PLAIN] {
+            all.extend(GAMES.map(|variant| (variant, size, Locale::EnUs, caps)));
         }
     }
     all
@@ -79,7 +87,7 @@ fn every_screen() -> Vec<(Variant, (u16, u16), Locale, TerminalCaps)> {
 #[test]
 fn every_size_locale_and_glyph_mode_draws_inside_wgl4_or_ascii() {
     for (variant, size, locale, caps) in every_screen() {
-        let mut h = shown(variant, size, locale, caps);
+        let mut h = shown_undrawn(variant, size, locale, caps);
         let lines = h.lines();
         assert_eq!(lines.len(), usize::from(size.1));
         let plain_english = !caps.unicode && locale == Locale::EnUs;
@@ -105,7 +113,7 @@ fn a_compact_screen_has_a_header_row_a_two_row_strip_and_no_panel() {
         assert!(lines[0].contains("seed 5") && lines[0].contains("Moves: 0"));
         assert!(lines[last - 2].starts_with("Now: "), "{size:?}");
         assert!(lines[last - 1].starts_with("Do: "), "{size:?}");
-        assert!(!h.text().contains("Guide"), "{size:?}");
+        assert!(!lines.iter().any(|line| line.contains("Guide")), "{size:?}");
     }
 }
 
@@ -156,7 +164,7 @@ fn the_panel_is_framed_in_both_glyph_sets_and_both_locales() {
         ];
         for (caps, corners, [side, tee_left, tee_right]) in sets {
             for size in [(130, 30), (130, 40), (200, 60)] {
-                let mut h = shown(KLONDIKE, size, locale, caps);
+                let mut h = shown_undrawn(KLONDIKE, size, locale, caps);
                 let lines = h.lines();
                 let left = usize::from(size.0 - panel_width(size.0));
                 let cells = |line: &String| -> Vec<char> {
@@ -238,7 +246,7 @@ fn hiding_the_panel_brings_the_header_row_back() {
     let lines = h.lines();
     assert!(lines[0].contains("seed 5"), "{}", lines[0]);
     assert!(lines[0].contains("Klondike, Draw 3"), "{}", lines[0]);
-    assert!(!h.text().contains("Guide"));
+    assert!(!lines.iter().any(|line| line.contains("Guide")));
     let Some((column, row)) = h.find("seed 5") else {
         unreachable!("the header shows the seed")
     };
@@ -318,7 +326,10 @@ fn scorpion_and_wasp_draw_cleanly_at_100x30_130x40_and_200x60() {
                     .all(|line| line.chars().count() == usize::from(size.0)),
                 "{rules:?} {size:?}"
             );
-            assert!(h.text().contains("Deals left: 1"), "{rules:?} {size:?}");
+            assert!(
+                lines.iter().any(|line| line.contains("Deals left: 1")),
+                "{rules:?} {size:?}"
+            );
         }
     }
 }

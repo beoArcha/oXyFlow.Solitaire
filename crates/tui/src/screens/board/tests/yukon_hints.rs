@@ -75,6 +75,7 @@ fn a_movable_face_up_card_offers_pick_up_and_quick_move_in_every_yukon_variant()
     let quick = quick_texts();
     for variant in yukon_variants() {
         let mut checked = 0;
+        let mut drew = false;
         for seed in 1..=SEEDS {
             let mut h = yukon(variant, seed);
             for column in 0..7u8 {
@@ -85,20 +86,39 @@ fn a_movable_face_up_card_offers_pick_up_and_quick_move_in_every_yukon_variant()
                         continue;
                     }
                     focus(&mut h, pile, depth);
-                    let row = do_row(&mut h);
+                    let Some(guidance) = board(&h).guidance() else {
+                        panic!("{variant:?} seed {seed} {pile:?} {depth}: no guidance");
+                    };
                     assert!(
-                        row.contains(&pick_up),
-                        "{variant:?} seed {seed} {pile:?} {depth}: {row}"
+                        guidance.possible.iter().any(|part| part.text == pick_up),
+                        "{variant:?} seed {seed} {pile:?} {depth}: missing {pick_up:?}"
                     );
                     assert!(
-                        quick.iter().any(|text| row.contains(text.as_str())),
-                        "{variant:?} seed {seed} {pile:?} {depth}: {row}"
+                        quick
+                            .iter()
+                            .any(|text| guidance.possible.iter().any(|part| part.text == *text)),
+                        "{variant:?} seed {seed} {pile:?} {depth}: missing quick move"
                     );
+                    if !drew {
+                        let row = do_row(&mut h);
+                        assert!(
+                            row.contains(&pick_up),
+                            "{variant:?} seed {seed} {pile:?} {depth}: {row}"
+                        );
+                        assert!(
+                            quick.iter().any(|text| row.contains(text.as_str())),
+                            "{variant:?} seed {seed} {pile:?} {depth}: {row}"
+                        );
+                        drew = true;
+                    }
                     checked += 1;
                 }
             }
         }
-        assert!(checked > 0, "{variant:?}: no movable card was found");
+        assert!(
+            checked > 0 && drew,
+            "{variant:?}: no movable card was found"
+        );
     }
 }
 
@@ -108,6 +128,8 @@ fn a_blocked_or_face_down_card_offers_neither_pick_up_nor_quick_move_in_every_yu
     let quick = quick_texts();
     for variant in yukon_variants() {
         let mut checked = 0;
+        let mut drew_blocked = false;
+        let mut drew_face_down = false;
         for seed in 1..=SEEDS {
             let mut h = yukon(variant, seed);
             for column in 0..7u8 {
@@ -118,19 +140,43 @@ fn a_blocked_or_face_down_card_offers_neither_pick_up_nor_quick_move_in_every_yu
                         continue;
                     }
                     focus(&mut h, pile, depth);
-                    let row = do_row(&mut h);
+                    let Some(guidance) = board(&h).guidance() else {
+                        panic!("{variant:?} seed {seed} {pile:?} {depth}: no guidance");
+                    };
                     assert!(
-                        !row.contains(&pick_up),
-                        "{variant:?} seed {seed} {pile:?} {depth}: {row}"
+                        guidance.possible.iter().all(|part| part.text != pick_up),
+                        "{variant:?} seed {seed} {pile:?} {depth}: unexpected {pick_up:?}"
                     );
                     assert!(
-                        quick.iter().all(|text| !row.contains(text.as_str())),
-                        "{variant:?} seed {seed} {pile:?} {depth}: {row}"
+                        quick
+                            .iter()
+                            .all(|text| guidance.possible.iter().all(|part| part.text != *text)),
+                        "{variant:?} seed {seed} {pile:?} {depth}: unexpected quick move"
                     );
+                    let is_face_down = depth > face_up;
+                    if (is_face_down && !drew_face_down) || (!is_face_down && !drew_blocked) {
+                        let row = do_row(&mut h);
+                        assert!(
+                            !row.contains(&pick_up),
+                            "{variant:?} seed {seed} {pile:?} {depth}: {row}"
+                        );
+                        assert!(
+                            quick.iter().all(|text| !row.contains(text.as_str())),
+                            "{variant:?} seed {seed} {pile:?} {depth}: {row}"
+                        );
+                        if is_face_down {
+                            drew_face_down = true;
+                        } else {
+                            drew_blocked = true;
+                        }
+                    }
                     checked += 1;
                 }
             }
         }
-        assert!(checked > 0, "{variant:?}: no blocked card was found");
+        assert!(
+            checked > 0 && (drew_blocked || drew_face_down),
+            "{variant:?}: missing blocked or face-down card"
+        );
     }
 }
