@@ -34,7 +34,9 @@ mod search;
 mod toggles;
 
 use list::ListView;
-use rows::{FocusItem, Row, items};
+use rows::Row;
+#[cfg(feature = "dev")]
+use rows::{FocusItem, items};
 
 #[cfg(test)]
 pub(crate) const FOOTER: [KeyHint; 5] = [

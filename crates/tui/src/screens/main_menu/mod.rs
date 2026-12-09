@@ -20,6 +20,7 @@ use oxysol_core::Variant;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 
 use self::banner::{Banner, BannerButton};
+#[cfg(feature = "dev")]
 use self::items::entries;
 use self::seed_played::Played;
 use self::seed_screen::SeedScreen;
