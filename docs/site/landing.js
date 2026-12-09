@@ -10,7 +10,7 @@
       pages: ['en/index.html', 'features.html', 'gallery.html', 'install.html']
     },
     pl: {
-      description: 'Pasjans w terminalu: Klondike, Pająk, FreeCell i Piramida w jednym programie — pojedynczym pliku oxysol. Działa w każdym nowoczesnym terminalu, a grać można klawiaturą lub myszą.',
+      description: 'Pasjans w terminalu: dwadzieścia jeden gier — Klondike, Pająk, rodzina FreeCell, Piramida, rodzina Yukon, rodzina Skorpiona, Golf i TriPeaks — w jednym programie, oxysol. Działa w każdym nowoczesnym terminalu, a grać można klawiaturą lub myszą.',
       links: ['Wprowadzenie', 'Funkcje', 'Zrzuty ekranu i animacje', 'Instalacja'],
       pages: ['pl/index.html', 'pl/features.html', 'pl/gallery.html', 'pl/install.html']
     },

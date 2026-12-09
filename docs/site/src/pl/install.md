@@ -18,6 +18,10 @@ Rozpakuj archiwum i uruchom `oxysol` (w systemie Windows `oxysol.exe`) w termina
 trzymają pliki gry w folderze `data` obok programu. Wersje na Linuksa nie mają dźwięku. Plik `SHA256SUMS` na stronie
 wydania pozwala sprawdzić pobrany plik.
 
+Każde archiwum zawiera też folder `fonts` z czcionką kart oXySol Mono i jej licencją. Gra działa bez niej;
+strona wiki [Card font](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/card-font.md)
+(po angielsku) mówi, jak ją zainstalować i włączyć.
+
 ## Zbuduj ze źródeł
 
 Budujesz gałąź `release`, czyli ostatni commit, który przeszedł pełną kontrolę w systemach Linux, Windows i macOS.
