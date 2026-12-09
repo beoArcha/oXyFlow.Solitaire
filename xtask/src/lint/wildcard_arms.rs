@@ -9,7 +9,6 @@
 //! external crates' enums) keep their wildcard.
 
 use std::collections::HashSet;
-use std::ffi::OsStr;
 use std::path::Path;
 
 use syn::spanned::Spanned;
@@ -85,7 +84,7 @@ fn check_allowing(
     enums: &ProjectEnums,
     allowed: &[(&'static str, &'static str, &'static str)],
 ) -> Vec<Finding> {
-    if !is_tui_source(&file.path) || is_test_path(&file.path) {
+    if !is_tui_source(&file.path) || super::is_test_path(&file.path) {
         return Vec::new();
     }
     let Ok(syntax) = syn::parse_file(&file.text) else {
@@ -416,17 +415,6 @@ fn is_test_module(attrs: &[syn::Attribute]) -> bool {
 
 fn is_tui_source(path: &Path) -> bool {
     path.starts_with(Path::new(TUI_SOURCE))
-}
-
-fn is_test_path(path: &Path) -> bool {
-    let name = path.file_name().and_then(OsStr::to_str).unwrap_or_default();
-    if name == "tests.rs" || name.ends_with("_tests.rs") {
-        return true;
-    }
-    path.components().any(|component| {
-        let name = component.as_os_str().to_str().unwrap_or_default();
-        name.ends_with("_tests") || name == "tests" || name == "test_support"
-    })
 }
 
 #[cfg(test)]

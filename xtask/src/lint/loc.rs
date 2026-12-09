@@ -2,15 +2,35 @@
 
 use super::{Finding, Severity, SourceFile};
 
-const WARNING_LIMIT: usize = 300;
-const ERROR_LIMIT: usize = 500;
+/// Code lines above which a production file is a warning and an error.
+const PRODUCTION_LIMITS: Limits = Limits {
+    warning: 300,
+    error: 500,
+};
+
+/// Test files get twice the limits (T-74): arrange-act-assert and given-when-then steps add lines
+/// that make a test correct without making it harder to read.
+const TEST_LIMITS: Limits = Limits {
+    warning: 600,
+    error: 1000,
+};
+
+struct Limits {
+    warning: usize,
+    error: usize,
+}
 
 pub fn check(file: &SourceFile) -> Vec<Finding> {
+    let limits = if super::is_test_path(&file.path) {
+        TEST_LIMITS
+    } else {
+        PRODUCTION_LIMITS
+    };
     let count = count_lines(&file.text);
-    let (severity, limit) = if count > ERROR_LIMIT {
-        (Severity::Error, ERROR_LIMIT)
-    } else if count > WARNING_LIMIT {
-        (Severity::Warning, WARNING_LIMIT)
+    let (severity, limit) = if count > limits.error {
+        (Severity::Error, limits.error)
+    } else if count > limits.warning {
+        (Severity::Warning, limits.warning)
     } else {
         return Vec::new();
     };
@@ -88,8 +108,12 @@ mod tests {
     use super::*;
 
     fn source_file(text: &str) -> SourceFile {
+        source_at("src/game.rs", text)
+    }
+
+    fn source_at(path: &str, text: &str) -> SourceFile {
         SourceFile {
-            path: PathBuf::from("test.rs"),
+            path: PathBuf::from(path),
             text: text.to_owned(),
         }
     }
@@ -143,6 +167,36 @@ mod tests {
         assert_eq!(findings[0].line, 1);
         assert!(findings[0].message.contains("501"));
         assert!(findings[0].message.contains("500"));
+    }
+
+    #[test]
+    fn a_test_file_has_twice_the_limits() {
+        for path in [
+            "src/board/tests.rs",
+            "src/board_tests.rs",
+            "tests/integration/audio.rs",
+        ] {
+            assert!(
+                check(&source_at(path, &make_lines(600))).is_empty(),
+                "{path}"
+            );
+            let warning = check(&source_at(path, &make_lines(601)));
+            assert_eq!(warning[0].severity, Severity::Warning, "{path}");
+            assert!(warning[0].message.contains("600"), "{path}");
+            let below_error = check(&source_at(path, &make_lines(1000)));
+            assert_eq!(below_error[0].severity, Severity::Warning, "{path}");
+            let error = check(&source_at(path, &make_lines(1001)));
+            assert_eq!(error[0].severity, Severity::Error, "{path}");
+            assert!(error[0].message.contains("1000"), "{path}");
+        }
+    }
+
+    #[test]
+    fn a_production_file_with_a_test_module_keeps_the_production_limits() {
+        let mut text = make_lines(501);
+        text.push_str("#[cfg(test)]\nmod tests;\n");
+        let findings = check(&source_at("src/board.rs", &text));
+        assert_eq!(findings[0].severity, Severity::Error);
     }
 
     #[test]
