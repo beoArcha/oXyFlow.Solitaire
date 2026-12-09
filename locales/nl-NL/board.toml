@@ -195,7 +195,7 @@ legend_picked = "vast"
 legend_target = "doel"
 legend_hint = "hint"
 legend_available = "beschikbaar"
-arrows = "Pijltjes"
+arrows = "Pijlen"
 move = "verplaatsen"
 select = "pakken / leggen"
 select_pair = "kies / verwijder"
@@ -239,7 +239,7 @@ sound_desc = "Al het geluid; Uit zet ook Muziek uit. Enter wisselt, Links/Rechts
 music_desc = "Achtergrondmuziek: Enter wisselt, Links/Rechts 5%."
 
 [moves]
-title = "Mogelijke zetten ({key}: verbergen)"
+title = "Mogelijke zetten ({key})"
 window_title = "Mogelijke zetten"
 window_footer = "{up}/{down}: kiezen, {select}: uitvoeren"
 window_close = "{key}/{back}: sluiten"
