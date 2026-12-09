@@ -20,6 +20,10 @@ fn recycled_text() -> String {
 
 const SIZES: [(u16, u16); 5] = [(100, 30), (115, 35), (130, 30), (130, 40), (200, 60)];
 
+/// One compact and one panel layout: the translated texts sit in the header below 130 columns and in
+/// the guide panel from 130 on, so every language is drawn in both.
+const LOCALE_SIZES: [(u16, u16); 2] = [(100, 30), (130, 40)];
+
 const GAMES: [Variant; 4] = [
     KLONDIKE,
     Variant::Spider(SuitCount::Two),
@@ -72,8 +76,10 @@ fn panel_width(columns: u16) -> u16 {
 fn every_screen() -> Vec<(Variant, (u16, u16), Locale, TerminalCaps)> {
     let mut all = Vec::new();
     for locale in Locale::offered() {
-        for caps in [TRUE_COLOR, PLAIN] {
-            all.push((KLONDIKE, (130, 40), locale, caps));
+        for size in LOCALE_SIZES {
+            for caps in [TRUE_COLOR, PLAIN] {
+                all.push((KLONDIKE, size, locale, caps));
+            }
         }
     }
     for size in SIZES {
