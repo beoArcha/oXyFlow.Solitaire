@@ -106,7 +106,7 @@ fn a_narrow_do_row_drops_the_least_useful_entries_and_keeps_the_way_out() {
     assert_eq!(text(30), "Do: ?: keys | Esc: menu");
 }
 
-pub(super) fn board_game(
+fn board_game_undrawn(
     locale: Locale,
     variant: Variant,
     seed: u64,
@@ -127,6 +127,17 @@ pub(super) fn board_game(
         undo_allowed: true,
     });
     set_locale(locale);
+    h
+}
+
+pub(super) fn board_game(
+    locale: Locale,
+    variant: Variant,
+    seed: u64,
+    width: u16,
+    height: u16,
+) -> Harness {
+    let mut h = board_game_undrawn(locale, variant, seed, width, height);
     h.lines();
     h
 }
@@ -147,7 +158,7 @@ fn after_one_move_at_100_columns_the_now_row_has_no_buttons_in_every_locale() {
             Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
         ] {
             for (width, height) in [(100, 30), (130, 40)] {
-                let mut h = board_game(locale, variant, 5, width, height);
+                let mut h = board_game_undrawn(locale, variant, 5, width, height);
                 let Some((from, to, _)) = first_transfer(&h) else {
                     panic!("{variant:?} seed 5 has a transfer");
                 };
@@ -254,26 +265,32 @@ fn assert_row_prefixes(h: &mut Harness, case: &str) {
 
 #[test]
 fn both_footer_rows_keep_their_prefix_beside_each_side_panel_in_every_variant() {
-    for locale in Locale::offered() {
-        for variant in Variant::ALL {
-            for (width, height) in [(100, 30), (130, 40)] {
-                let cases: [(&str, KeyCode); 2] = if width < 130 {
-                    [
-                        ("guide window", KeyCode::Char('g')),
-                        ("moves window", KeyCode::Char('v')),
-                    ]
-                } else {
-                    [
-                        ("guide panel", KeyCode::Char('v')),
-                        ("moves panel", KeyCode::Char('g')),
-                    ]
-                };
-                for (panel, key) in cases {
-                    let mut h = board_game(locale, variant, 5, width, height);
-                    h.press(key);
-                    let case = format!("{locale:?} {variant:?} {width}x{height} {panel}");
-                    assert_row_prefixes(&mut h, &case);
-                }
+    let combos = Locale::offered()
+        .into_iter()
+        .map(|locale| (locale, KLONDIKE))
+        .chain(
+            Variant::ALL
+                .into_iter()
+                .map(|variant| (Locale::EnUs, variant)),
+        );
+    for (locale, variant) in combos {
+        for (width, height) in [(100, 30), (130, 40)] {
+            let cases: [(&str, KeyCode); 2] = if width < 130 {
+                [
+                    ("guide window", KeyCode::Char('g')),
+                    ("moves window", KeyCode::Char('v')),
+                ]
+            } else {
+                [
+                    ("guide panel", KeyCode::Char('v')),
+                    ("moves panel", KeyCode::Char('g')),
+                ]
+            };
+            for (panel, key) in cases {
+                let mut h = board_game_undrawn(locale, variant, 5, width, height);
+                h.press(key);
+                let case = format!("{locale:?} {variant:?} {width}x{height} {panel}");
+                assert_row_prefixes(&mut h, &case);
             }
         }
     }

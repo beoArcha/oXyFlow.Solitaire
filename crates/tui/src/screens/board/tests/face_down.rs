@@ -1,4 +1,4 @@
-use oxysol_core::{PileRef, Session, Variant};
+use oxysol_core::{PileRef, PileSnapshot, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
 use super::*;
@@ -48,6 +48,23 @@ fn column_with_a_face_down_card(h: &Harness) -> Option<PileRef> {
         .map(|snapshot| snapshot.pile)
 }
 
+fn assert_focus_is_face_up_in(h: &Harness, piles: &[PileSnapshot], context: &str) {
+    let (pile, depth) = cursor(h);
+    let look = matches!(pile, PileRef::Tableau(_))
+        .then(|| {
+            piles
+                .iter()
+                .find(|snapshot| snapshot.pile == pile)
+                .map(|snapshot| look_at(snapshot, depth))
+        })
+        .flatten();
+    assert_ne!(
+        look,
+        Some(Look::FaceDown),
+        "{context}: focus on {pile:?} at depth {depth}"
+    );
+}
+
 fn assert_focus_is_face_up(h: &Harness, context: &str) {
     let (pile, depth) = cursor(h);
     assert_ne!(
@@ -93,29 +110,35 @@ fn click_card(h: &mut Harness, pile: PileRef, index: usize) {
 fn arrows_never_focus_a_face_down_card_in_any_position() {
     for variant in Variant::ALL {
         for seed in 1..=3 {
-            let mut session = Session::new(variant, seed);
-            let mut moves = Vec::new();
+            let mut h = start(variant, seed);
             let mut state = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
             for _ in 0..40 {
-                let mut h = resumed(variant, seed, &moves);
+                let piles = session(&h).game().piles();
                 for _ in 0..120 {
                     let key = KEYS[usize::try_from(next_random(&mut state) % 4).unwrap_or(0)];
                     let before = cursor(&h).0;
                     h.press(key);
                     let (pile, depth) = cursor(&h);
-                    assert_focus_is_face_up(&h, &format!("{variant:?} seed {seed}, {key:?}"));
+                    assert_focus_is_face_up_in(
+                        &h,
+                        &piles,
+                        &format!("{variant:?} seed {seed}, {key:?}"),
+                    );
                     if pile != before && matches!(pile, PileRef::Tableau(_)) {
                         assert_eq!(depth, 1, "{variant:?} seed {seed}: entering {pile:?}");
                     }
                 }
-                let legal = session.game().legal_moves();
+                let legal = legal(&h);
                 if legal.is_empty() {
                     break;
                 }
                 let index = usize::try_from(next_random(&mut state)).unwrap_or(0) % legal.len();
                 let mv = legal[index];
+                let Some(session) = h.app.board_mut().session.as_mut() else {
+                    unreachable!("a game is running");
+                };
                 assert_eq!(session.apply(mv), Ok(()));
-                moves.push(mv);
+                h.lines();
             }
         }
     }
