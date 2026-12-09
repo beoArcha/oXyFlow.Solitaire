@@ -49,7 +49,7 @@ title = "Instellingen"
 title = "Terminal te klein"
 current = "Huidige grootte: {width} x {height}"
 required = "Vereiste grootte: {width} x {height}"
-hint = "Vergroot het venster of zoom uit: Ctrl+Min (Cmd+Min op een Mac)."
+hint = "Vergroot het venster of zoom uit: Ctrl+Min (Cmd+Min op een Mac). Druk op q om af te sluiten."
 
 [dialog]
 ok = "OK"

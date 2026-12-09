@@ -49,7 +49,7 @@ title = "Paramètres"
 title = "Terminal trop petit"
 current = "Taille actuelle : {width} x {height}"
 required = "Taille requise : {width} x {height}"
-hint = "Agrandis la fenêtre ou dézoome : Ctrl+Moins (Cmd+Moins sur Mac)."
+hint = "Agrandis la fenêtre ou dézoome : Ctrl+Moins (Cmd+Moins sur Mac). Appuie sur q pour quitter."
 
 [dialog]
 ok = "OK"

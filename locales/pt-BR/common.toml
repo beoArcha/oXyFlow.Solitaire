@@ -49,7 +49,7 @@ title = "Configurações"
 title = "Terminal muito pequeno"
 current = "Tamanho atual: {width} x {height}"
 required = "Tamanho necessário: {width} x {height}"
-hint = "Aumente a janela ou diminua o zoom: Ctrl+Menos (Cmd+Menos no Mac)."
+hint = "Aumente a janela ou diminua o zoom: Ctrl+Menos (Cmd+Menos no Mac). Pressione q para sair."
 
 [dialog]
 ok = "OK"
