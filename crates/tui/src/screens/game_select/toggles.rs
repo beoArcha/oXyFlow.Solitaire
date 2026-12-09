@@ -12,7 +12,10 @@ use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::screens::focus::{button_style, marker};
+use crate::settings::Settings;
 use crate::theme::Token;
+
+use super::{Effect, Focus, GameSelect};
 
 fn state_text(on: bool) -> String {
     if on {
@@ -94,4 +97,27 @@ fn draw_centered(frame: &mut Frame, area: Rect, text: String, style: Style) {
         Paragraph::new(Line::styled(text, style)).alignment(Alignment::Center),
         area,
     );
+}
+
+impl GameSelect {
+    pub(super) fn toggle_undo(ctx: &ViewCtx<'_>) -> Effect {
+        Effect::Apply(Settings {
+            undo_allowed: !ctx.settings.undo_allowed,
+            ..ctx.settings.clone()
+        })
+    }
+
+    pub(super) fn toggle_winnable(ctx: &ViewCtx<'_>) -> Effect {
+        Effect::Apply(Settings {
+            winnable_only: !ctx.settings.winnable_only,
+            ..ctx.settings.clone()
+        })
+    }
+
+    pub(super) fn press_toggle(&self, ctx: &ViewCtx<'_>) -> Effect {
+        match self.focus {
+            Focus::Winnable => Self::toggle_winnable(ctx),
+            Focus::Undo | Focus::List => Self::toggle_undo(ctx),
+        }
+    }
 }
