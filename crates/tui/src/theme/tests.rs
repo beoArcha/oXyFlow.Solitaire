@@ -514,3 +514,74 @@ fn low_vision_survives_theme_and_vision_changes_and_turns_off_cleanly() {
         }
     }
 }
+
+fn ansi_ref_rgb(theme: &Theme, token: Token) -> [u8; 3] {
+    let color = theme.color(token);
+    ansi::ansi16_rgb(color)
+        .unwrap_or_else(|| panic!("{:?} {token:?}: non-ansi16 {color:?}", theme.id()))
+}
+
+#[test]
+fn every_token_table_pair_passes_ansi16_contrast_on_reference_palette() {
+    const ANSI16_TEXT_TARGET: f32 = 4.5;
+    const ANSI16_GRAPHIC_TARGET: f32 = 3.0;
+
+    for id in ThemeId::ALL {
+        let theme = Theme::new(id, ColorDepth::Ansi16);
+        for row in &TOKEN_DATA {
+            let fg_rgb = ansi_ref_rgb(&theme, row.token);
+            for &bg in row.text {
+                let ratio = contrast_ratio(fg_rgb, ansi_ref_rgb(&theme, bg));
+                assert!(
+                    ratio >= ANSI16_TEXT_TARGET,
+                    "{id:?} Ansi16 text: {:?} on {bg:?} is {ratio:.2}",
+                    row.token
+                );
+            }
+            for &bg in row.graphic.iter().chain(row.mark) {
+                let ratio = contrast_ratio(fg_rgb, ansi_ref_rgb(&theme, bg));
+                assert!(
+                    ratio >= ANSI16_GRAPHIC_TARGET,
+                    "{id:?} Ansi16 graphic/mark: {:?} on {bg:?} is {ratio:.2}",
+                    row.token
+                );
+            }
+        }
+        if theme.field_edge() || theme.color(Token::Table) != theme.color(Token::Background) {
+            let (fg, bg) = theme.palette().field_edge_pair();
+            let ratio = contrast_ratio(ansi_ref_rgb(&theme, fg), ansi_ref_rgb(&theme, bg));
+            assert!(
+                ratio >= ANSI16_GRAPHIC_TARGET,
+                "{id:?} Ansi16 field edge: {fg:?} on {bg:?} is {ratio:.2}"
+            );
+        }
+    }
+}
+
+#[cfg(feature = "dev")]
+#[test]
+fn ansi16_reference_matches_svg_exporter_system_palette() {
+    use crate::headless::svg::{Rgb, resolve};
+    let named = [
+        Color::Black,
+        Color::Red,
+        Color::Green,
+        Color::Yellow,
+        Color::Blue,
+        Color::Magenta,
+        Color::Cyan,
+        Color::Gray,
+        Color::DarkGray,
+        Color::LightRed,
+        Color::LightGreen,
+        Color::LightYellow,
+        Color::LightBlue,
+        Color::LightMagenta,
+        Color::LightCyan,
+        Color::White,
+    ];
+    for color in named {
+        let Rgb(r, g, b) = resolve(color, Rgb(1, 2, 3));
+        assert_eq!(ansi::ansi16_rgb(color), Some([r, g, b]), "{color:?}");
+    }
+}
