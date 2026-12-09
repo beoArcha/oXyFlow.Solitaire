@@ -839,6 +839,24 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
 - **Acceptance:** the lint or test fails on a new `_ =>` over a project enum in `crates/tui` outside the allowed list; the list is
   short and every entry has a reason.
 
+### P7-73 — Help: the stock action is called "Turn stock"
+
+- **Owner:** Small (implementer DeepSeek Flash; reviewer Opus)
+- **Priority:** P3. Owner decision 2026-12-08 (P7-65).
+- **Depends on:** P7-65
+- **Files:** `locales/*/help.toml`, `crates/tui/src/widgets/overlay/help_rules_tests.rs`, `docs/task_list/phase-7.md` (this card)
+- **Problem:** P7-65 gave the stock action one name, "Turn stock", in the possible moves, the `Do:` row and the guide, but
+  the help key list still says "Stock": `Action::Stock` maps to `help.action.stock` (`crates/tui/src/action.rs:162`) and
+  `locales/*/help.toml` line 30 holds a short noun in every language. One action has two names, and the help names a pile
+  where the player looks for an action.
+- **Fix:** in each `locales/<lang>/help.toml` set `stock` to exactly that locale's `turn_stock` from the `[moves.label]`
+  section of `locales/<lang>/board.toml` — "Turn stock" (en-US), "Vom Talon ziehen" (de-DE), "Dobierz z talii" (pl-PL),
+  copied rather than translated again. Update the help tests that assert the old label, and keep the help label and the
+  moves label equal in every offered locale with one test.
+- **Acceptance:** the help key list calls the stock action by the same name as the moves and the `Do:` row in all nine
+  locales; `cargo xtask check --quick` passes; the help overlay still fits its columns at 130 × 40 and 100 × 30, in Unicode
+  and with `--ascii` (checked with the dev bridge), or the overflow is reported instead of a shorter text.
+
 ## Moved from phase 6 (review 2026-11-26)
 
 These cards were planned for phase 6 and were not its exit criteria; they keep their IDs. On 2026-12-05 (decision T-69)
