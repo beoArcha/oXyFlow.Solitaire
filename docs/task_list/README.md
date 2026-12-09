@@ -497,7 +497,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-04 | Card style: Russian suits (Unicode) | Small | P7-04 | TODO |
 | P8-05 | Game: Canfield | Medium | P7-05, P8-28 | DRAFT |
 | P8-07 | Layout linter: `--dev-strict` gate | Small | P8-06, P7-08 | DONE |
-| P8-69 | Snapshot crates: the SVG and PNG pictures as injected monokit tools | Medium | P8-06 | TODO |
+| P8-69 | Snapshot crate: the SVG and PNG pictures as an injected tool | Medium | P8-06 | TODO |
 | P8-08 | Thin MCP wrapper over `--dev-bridge` | Medium | P8-06, P7-07, P8-69 | TODO |
 | P8-09 | Jazz piece 2 | Medium | P7-51 | TODO |
 | P8-10 | Pop piece 2 | Medium | P7-51 | TODO |
