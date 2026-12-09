@@ -13,7 +13,9 @@ use super::capture::{self, ImageFormat, ImageInfo};
 use super::describe;
 use super::images::ImageError;
 use super::log::DevLog;
-use super::manifest::{self, ErrorEntry, FrameEntry, MANIFEST_FILE, Manifest, Viewport};
+use super::manifest::{
+    self, ErrorEntry, ExitReason, FrameEntry, MANIFEST_FILE, Manifest, Viewport,
+};
 use super::protocol::{CaptureArgs, DEFAULT_COLS, DEFAULT_ROWS, Response, SnapshotArgs};
 use super::{BridgeError, BridgeSession, COMMANDS, Outcome, ProtocolError, step_line};
 
@@ -27,10 +29,13 @@ pub const MARKER_FILE: &str = ".oxysol-dev-out";
 const OUTPUT_FILES: [&str; 4] = [MARKER_FILE, FRAMES_DIR, LOG_FILE, MANIFEST_FILE];
 const FRAME_DIGITS: usize = 4;
 
-/// What a finished run left behind: how many commands failed, and where the manifest is.
+/// What a finished run left behind: how many commands failed, how many lint issues occurred,
+/// the exit reason, and where the manifest is.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ScriptOutcome {
     pub errors: usize,
+    pub warnings: usize,
+    pub exit_reason: ExitReason,
     pub manifest: PathBuf,
 }
 
@@ -166,7 +171,12 @@ impl ScriptRun {
         });
     }
 
-    fn manifest(&self, scenario: String, errors: Vec<ErrorEntry>) -> Manifest {
+    fn manifest(
+        &self,
+        scenario: String,
+        errors: Vec<ErrorEntry>,
+        exit_reason: ExitReason,
+    ) -> Manifest {
         Manifest {
             version: env!("CARGO_PKG_VERSION"),
             scenario,
@@ -176,6 +186,7 @@ impl ScriptRun {
             frames: self.frames.clone(),
             errors,
             warnings: self.warnings.clone(),
+            exit_reason,
         }
     }
 }
@@ -187,6 +198,7 @@ pub fn run(
     out: &Path,
     default_seed: Option<u64>,
     viewport: Option<(u16, u16)>,
+    strict: bool,
 ) -> Result<ScriptOutcome, BridgeError> {
     let text = fs::read_to_string(scenario).map_err(|source| BridgeError::ScriptRead {
         path: scenario.display().to_string(),
@@ -225,11 +237,22 @@ pub fn run(
             break;
         }
     }
-    let manifest = session.script.manifest(scenario_text(scenario), errors);
+    let exit_reason = if !errors.is_empty() {
+        ExitReason::CommandErrors
+    } else if strict && !session.script.warnings.is_empty() {
+        ExitReason::LintIssues
+    } else {
+        ExitReason::Ok
+    };
+    let manifest = session
+        .script
+        .manifest(scenario_text(scenario), errors, exit_reason);
     let manifest_path = out.join(MANIFEST_FILE);
     manifest::write(&manifest_path, &manifest)?;
     Ok(ScriptOutcome {
         errors: manifest.errors.len(),
+        warnings: manifest.warnings.len(),
+        exit_reason,
         manifest: manifest_path,
     })
 }

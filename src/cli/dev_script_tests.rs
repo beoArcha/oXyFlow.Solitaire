@@ -142,3 +142,24 @@ fn dev_script_and_dev_out_reject_an_empty_value_and_a_missing_one() {
         CliError::MissingValue("--dev-out")
     );
 }
+
+#[test]
+fn dev_strict_parses_with_dev_script_and_requires_it() {
+    let parsed = parse(to_args(&[
+        "--dev-script",
+        "a.jsonl",
+        "--dev-out",
+        "out",
+        "--dev-strict",
+    ]))
+    .unwrap();
+    assert!(parsed.dev_strict);
+
+    assert_eq!(
+        parse(to_args(&["--dev-strict"])).unwrap_err(),
+        CliError::Requires {
+            flag: "--dev-strict",
+            required: "--dev-script",
+        }
+    );
+}

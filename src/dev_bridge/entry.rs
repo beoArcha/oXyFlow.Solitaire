@@ -7,8 +7,11 @@ use std::process::ExitCode;
 
 use crate::cli::Cli;
 
+use super::manifest::ExitReason;
 use super::script;
 use super::{describe, run};
+
+const STRICT_EXIT_CODE: u8 = 3;
 
 /// Runs the mode the arguments choose and returns the process exit code.
 pub fn run_cli(args: &Cli) -> ExitCode {
@@ -30,16 +33,26 @@ fn run_stdin(args: &Cli) -> ExitCode {
 
 fn run_script(args: &Cli, scenario: &Path, out: &Path) -> ExitCode {
     let viewport = args.dev_viewport.map(|size| (size.cols, size.rows));
-    match script::run(scenario, out, args.seed, viewport) {
-        Ok(outcome) if outcome.errors == 0 => ExitCode::SUCCESS,
-        Ok(outcome) => {
-            write_stderr(&format!(
-                "{} command(s) failed; the manifest is {}",
-                outcome.errors,
-                outcome.manifest.display()
-            ));
-            ExitCode::FAILURE
-        }
+    match script::run(scenario, out, args.seed, viewport, args.dev_strict) {
+        Ok(outcome) => match outcome.exit_reason {
+            ExitReason::Ok => ExitCode::SUCCESS,
+            ExitReason::CommandErrors => {
+                write_stderr(&format!(
+                    "{} command(s) failed; the manifest is {}",
+                    outcome.errors,
+                    outcome.manifest.display()
+                ));
+                ExitCode::FAILURE
+            }
+            ExitReason::LintIssues => {
+                write_stderr(&format!(
+                    "{} layout lint issue(s) under --dev-strict; the manifest is {}",
+                    outcome.warnings,
+                    outcome.manifest.display()
+                ));
+                ExitCode::from(STRICT_EXIT_CODE)
+            }
+        },
         Err(error) => {
             write_stderr(&describe(&error));
             ExitCode::FAILURE

@@ -41,6 +41,15 @@ pub struct ErrorEntry {
     pub message: String,
 }
 
+/// Why the script run exited with its status code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ExitReason {
+    Ok,
+    CommandErrors,
+    LintIssues,
+}
+
 /// The whole manifest of one run.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Manifest {
@@ -52,6 +61,7 @@ pub struct Manifest {
     pub frames: Vec<FrameEntry>,
     pub errors: Vec<ErrorEntry>,
     pub warnings: Vec<LayoutWarning>,
+    pub exit_reason: ExitReason,
 }
 
 impl Manifest {
