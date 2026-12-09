@@ -11,6 +11,10 @@ use super::pulls::PullRequests;
 use super::{WorktreesError, remove_merged};
 use crate::test_support::TempDir;
 
+/// The linked worktrees of the template; copies are reconnected with `git worktree repair`, because
+/// the temporary root can be spelled differently (a short 8.3 name on Windows) from what git stores.
+const WORKTREES: [&str; 4] = ["wt-ancestor", "wt-squash", "wt-open", "wt-fresh"];
+
 struct NoPulls;
 
 impl PullRequests for NoPulls {
@@ -114,20 +118,17 @@ fn set_up(name: &str) -> Fixture {
     let template = TEMPLATE.get_or_init(build_template);
     let base = TempDir::new(&format!("worktrees-{name}"));
     copy_dir_all(template.path(), base.path());
-    for rel in [
-        "repo/.git/config",
-        "wt-ancestor/.git",
-        "wt-squash/.git",
-        "wt-open/.git",
-        "wt-fresh/.git",
-        "repo/.git/worktrees/wt-ancestor/gitdir",
-        "repo/.git/worktrees/wt-squash/gitdir",
-        "repo/.git/worktrees/wt-open/gitdir",
-        "repo/.git/worktrees/wt-fresh/gitdir",
-    ] {
-        rewrite_path(&base.path().join(rel), template.path(), base.path());
-    }
-    Fixture { base }
+    rewrite_path(
+        &base.path().join("repo/.git/config"),
+        template.path(),
+        base.path(),
+    );
+    let fixture = Fixture { base };
+    let mut repair = vec!["worktree".to_owned(), "repair".to_owned()];
+    repair.extend(WORKTREES.map(|folder| text(&fixture.path().join(folder)).to_owned()));
+    let args: Vec<&str> = repair.iter().map(String::as_str).collect();
+    git(&fixture.repo(), &args);
+    fixture
 }
 
 fn build_template() -> Fixture {
