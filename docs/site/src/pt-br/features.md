@@ -87,8 +87,8 @@ Configurações tem cinco abas:
   reduzido, símbolos, profundidade de cor, tela cheia e tamanho da janela, a fonte oXySol, a fonte e o tamanho dela, e a
   prioridade do processo.
 - **Som** guarda o timbre, o som geral, um interruptor e um nível para música e para os efeitos de jogo, de vitória e de
-  menu, os gêneros musicais, onde a música toca, se ela suaviza na vitória e as celebrações de vitória. O timbre muda
-  como cada efeito e cada peça soam; os gêneros escolhem quais peças tocam.
+  menu, os gêneros musicais, onde a música toca, se a música suaviza na vitória e as celebrações de vitória. O timbre muda
+  o som de cada efeito e de cada peça; os gêneros escolhem quais peças tocam.
 - **Jogabilidade** guarda as ajudas: os painéis guia e de movimentos, a conclusão automática, a jogada rápida, a tecla
   descarte, as sete [opções de regra](#opções-de-regra) e a limpeza do histórico e das estatísticas.
 
