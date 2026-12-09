@@ -7,8 +7,8 @@ use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use super::super::focus::{button_style, marker};
 use super::super::ViewCtx;
+use super::super::focus::{button_style, marker};
 use super::table::text_width;
 use super::{AchievementsScreen, Stop, centered};
 use crate::action::Action;

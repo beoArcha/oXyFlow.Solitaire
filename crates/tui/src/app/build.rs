@@ -11,9 +11,7 @@ use super::screen::Screens;
 use super::{App, Deps, Modal, Screen};
 use crate::card_style::{CardStyles, DEFAULT_BACK, DEFAULT_FRONT};
 use crate::celebration::CelebrationPicker;
-use crate::events::{
-    AchievementObserver, CounterObserver, Dispatcher, LogObserver, NoticeQueue,
-};
+use crate::events::{AchievementObserver, CounterObserver, Dispatcher, LogObserver, NoticeQueue};
 use crate::glyphs::Glyphs;
 use crate::settings::{DEFAULT_SOUND_STYLE, Settings};
 use crate::storage::StorageError;
