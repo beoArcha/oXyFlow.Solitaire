@@ -41,9 +41,9 @@ Cada reparto tiene una **semilla**. Cópiala con `c` para repetir el reparto o c
 - **Nueva partida con semilla.** Elige primero el juego y después de dónde sale la semilla: escribe una, elige uno de
   los repartos que ya has jugado (el más reciente primero, con el resultado y el tiempo), deja que el juego escoja uno
   de ellos al azar o toma una de las **partidas seleccionadas**.
-- **Cinco niveles de dificultad.** Cada juego ofrece tres partidas seleccionadas por nivel, de muy fácil a muy
-  difícil. Todas están demostradas como ganables. Los niveles salen de mediciones: cuánto trabajo necesitó el
-  solucionador, cuán larga es la línea ganadora y si seguir solo las pistas basta para ganar el reparto.
+- **Cinco niveles de dificultad.** Cada juego excepto la familia Escorpión ofrece tres partidas seleccionadas por nivel,
+  de muy fácil a muy difícil. Todas están demostradas como ganables. Los niveles salen de mediciones: cuánto trabajo
+  necesitó el solucionador, cuán larga es la línea ganadora y si seguir solo las pistas basta para ganar el reparto.
 
 Los repartos ganables, la comprobación de ganabilidad y las partidas seleccionadas funcionan en todos los juegos
 excepto en la familia Escorpión.

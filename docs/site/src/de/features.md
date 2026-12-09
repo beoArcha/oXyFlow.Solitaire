@@ -42,9 +42,10 @@ Jede Austeilung hat einen **Seed**. Kopiere ihn mit `c`, um die Austeilung noch 
 - **Neues Spiel aus Seed.** Wähle zuerst das Spiel, dann die Herkunft des Seeds: einen eintippen, eine der Austeilungen
   wählen, die du schon gespielt hast (die neueste zuerst, mit Ergebnis und Zeit), das Spiel eine davon zufällig wählen
   lassen oder eine der **ausgewählten Austeilungen** nehmen.
-- **Fünf Schwierigkeitsstufen.** Jedes Spiel bietet für jede Stufe drei ausgewählte Austeilungen, von sehr einfach bis
-  sehr schwer. Alle sind nachweislich lösbar. Die Stufen beruhen auf Messungen: wie viel Arbeit der Löser brauchte, wie
-  lang die Gewinnlinie ist und ob allein das Befolgen der Hinweise die Austeilung gewinnt.
+- **Fünf Schwierigkeitsstufen.** Jedes Spiel außer der Skorpion-Familie bietet für jede Stufe drei ausgewählte
+  Austeilungen, von sehr einfach bis sehr schwer. Alle sind nachweislich lösbar. Die Stufen beruhen auf Messungen: wie
+  viel Arbeit der Löser brauchte, wie lang die Gewinnlinie ist und ob allein das Befolgen der Hinweise die Austeilung
+  gewinnt.
 
 Lösbare Austeilungen, die Lösbarkeitsprüfung und die ausgewählten Austeilungen funktionieren in jedem Spiel außer in der
 Skorpion-Familie.

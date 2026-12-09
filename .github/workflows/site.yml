@@ -31,9 +31,30 @@ jobs:
           fetch-depth: 0
       - name: Determine release tag
         id: tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
         run: |
           set -eu
-          TAG=$(gh release view --repo "$REPO" --json tagName --jq .tagName 2>/dev/null || cargo xtask version --tag)
+          # The release that triggered the run, then the version of the checked-out tree, then the newest full release.
+          TAG=""
+          if [ "$EVENT_NAME" = "release" ]; then
+            TAG="${RELEASE_TAG:-}"
+          elif [ "$EVENT_NAME" = "push" ] && [ "$REF_TYPE" = "tag" ]; then
+            TAG="${REF_NAME:-}"
+          fi
+          if [ -z "$TAG" ]; then
+            TAG=$(cargo xtask version --tag 2>/dev/null || true)
+          fi
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release view --repo "$REPO" --json tagName --jq .tagName)
+          fi
+          if [ -z "$TAG" ]; then
+            echo "::error::no release tag: nothing triggered the run, the tree names no version and no release exists"
+            exit 1
+          fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - name: Install mdBook
         run: |

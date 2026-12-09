@@ -41,9 +41,10 @@ Ogni distribuzione ha un **seed**. Copialo con `c` per rigiocare la distribuzion
 - **Nuova partita da seed.** Scegli prima il gioco, poi da dove viene il seed: digitarne uno, scegliere una delle
   distribuzioni che hai già giocato (la più recente per prima, con esito e tempo), lasciare che il gioco ne scelga una a
   caso oppure prendere una delle **distribuzioni selezionate**.
-- **Cinque livelli di difficoltà.** Ogni gioco offre tre distribuzioni selezionate per livello, da molto facile a molto
-  difficile. Tutte sono dimostrate risolvibili. I livelli derivano da misurazioni: quanto lavoro ha richiesto il
-  risolutore, quanto è lunga la linea vincente e se basta seguire soltanto i suggerimenti per vincere la distribuzione.
+- **Cinque livelli di difficoltà.** Ogni gioco tranne la famiglia Scorpione offre tre distribuzioni selezionate per
+  livello, da molto facile a molto difficile. Tutte sono dimostrate risolvibili. I livelli derivano da misurazioni:
+  quanto lavoro ha richiesto il risolutore, quanto è lunga la linea vincente e se basta seguire soltanto i suggerimenti
+  per vincere la distribuzione.
 
 Le distribuzioni risolvibili, la verifica di risolvibilità e le distribuzioni selezionate funzionano in tutti i giochi
 tranne la famiglia Scorpione.

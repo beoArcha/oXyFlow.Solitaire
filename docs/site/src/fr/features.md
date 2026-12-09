@@ -41,9 +41,10 @@ Chaque donne a une **graine**. Copiez-la avec `c` pour rejouer la donne ou la pa
 - **Nouvelle partie avec graine.** Choisissez d’abord le jeu, puis l’origine de la graine : saisir une graine, choisir
   une des parties déjà jouées (la plus récente d’abord, avec le résultat et le temps), laisser le jeu en tirer une au
   hasard, ou prendre une des **parties sélectionnées**.
-- **Cinq niveaux de difficulté.** Chaque jeu propose trois parties sélectionnées par niveau, de très facile à très
-  difficile. Toutes sont prouvées gagnables. Les niveaux viennent de mesures : le travail que le solveur a dû fournir,
-  la longueur de la ligne gagnante et le fait que suivre seulement les indices suffise à gagner la donne.
+- **Cinq niveaux de difficulté.** Tous les jeux sauf la famille Scorpion proposent trois parties sélectionnées par
+  niveau, de très facile à très difficile. Toutes sont prouvées gagnables. Les niveaux viennent de mesures : le travail
+  que le solveur a dû fournir, la longueur de la ligne gagnante et le fait que suivre seulement les indices suffise à
+  gagner la donne.
 
 Les donnes gagnables, la vérification de la gagnabilité et les parties sélectionnées fonctionnent dans tous les jeux
 sauf la famille Scorpion.
