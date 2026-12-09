@@ -133,7 +133,9 @@ impl MainMenu {
 
     fn highlight(&self) -> Highlight {
         match self.focus {
-            MenuFocus::Language | MenuFocus::Banner(_) => Highlight::Off,
+            MenuFocus::Language | MenuFocus::Banner(BannerButton::Yes | BannerButton::NotNow) => {
+                Highlight::Off
+            }
             MenuFocus::Items if self.other_pane_focused => Highlight::Muted,
             MenuFocus::Items => Highlight::Focused,
         }

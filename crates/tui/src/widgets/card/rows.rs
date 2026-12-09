@@ -3,7 +3,7 @@
 use ratatui::layout::Rect;
 
 use super::paint::{Painter, width_of};
-use super::{Face, Look, Mark, label};
+use super::{Face, Look, Mark, Placeholder, label};
 use crate::glyphs::Glyphs;
 
 fn fitting(symbols: Vec<&'static str>, room: u16) -> String {
@@ -34,7 +34,15 @@ pub(super) fn paint_top_row(
             painter.text(area.x + 1, area.y, &text, look.fill);
             width_of(&text)
         }
-        Face::Down | Face::Slot(_) => 0,
+        Face::Down
+        | Face::Slot(
+            Placeholder::None
+            | Placeholder::Ace
+            | Placeholder::King
+            | Placeholder::Thirteen
+            | Placeholder::Recycle
+            | Placeholder::Spent,
+        ) => 0,
     };
     let shown = fitting(
         mark.symbols(glyphs, low_vision),
@@ -59,7 +67,18 @@ pub(super) fn paint_bottom_row(
     let text = match (badge, face) {
         (Some(count), _) => Some(badge_text(count)),
         (None, Face::Up(card)) => Some(label(card, glyphs)),
-        (None, Face::Down | Face::Slot(_)) => None,
+        (
+            None,
+            Face::Down
+            | Face::Slot(
+                Placeholder::None
+                | Placeholder::Ace
+                | Placeholder::King
+                | Placeholder::Thirteen
+                | Placeholder::Recycle
+                | Placeholder::Spent,
+            ),
+        ) => None,
     };
     let Some(text) = text else { return };
     let x = (area.right() - 1).saturating_sub(width_of(&text));

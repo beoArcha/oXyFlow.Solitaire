@@ -145,7 +145,14 @@ impl App {
         let win_playing = match &self.modal {
             Some(Modal::Win(dialog)) => Some((dialog.win.is_animating(), dialog.win.muted_now)),
             Some(Modal::Help(_) | Modal::Guide(_) | Modal::Moves(_) | Modal::Quick(_))
-            | Some(Modal::Text(_))
+            | Some(Modal::Text(
+                TextDialog::Pause { .. }
+                | TextDialog::Confirm { .. }
+                | TextDialog::GraphicsCheck(_)
+                | TextDialog::Alert { .. }
+                | TextDialog::Search(_)
+                | TextDialog::NoMoves { .. },
+            ))
             | None => None,
         };
         let active = self.active();

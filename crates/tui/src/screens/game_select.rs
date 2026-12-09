@@ -243,7 +243,9 @@ impl GameSelect {
         let rows = self.rows(ctx);
         match self.list.focused_item(&rows, &ctx.settings.favourites) {
             Some(FocusItem::Variant(variant)) => self.toggle_favourite(variant, ctx),
-            Some(FocusItem::Heading(_)) | None => Effect::None,
+            Some(FocusItem::Heading(Heading::Favourites | Heading::Family(_))) | None => {
+                Effect::None
+            }
         }
     }
 
@@ -464,7 +466,9 @@ impl GameSelect {
             Some(FocusItem::Heading(heading)) if !self.filtering() => {
                 self.toggle_fold(heading, ctx)
             }
-            Some(FocusItem::Heading(_)) | None => Effect::None,
+            Some(FocusItem::Heading(Heading::Favourites | Heading::Family(_))) | None => {
+                Effect::None
+            }
         }
     }
 
@@ -493,7 +497,7 @@ impl GameSelect {
         match outcome {
             MouseOutcome::Handled => Effect::None,
             MouseOutcome::Fold(heading) if !self.filtering() => self.toggle_fold(heading, ctx),
-            MouseOutcome::Fold(_) => Effect::None,
+            MouseOutcome::Fold(Heading::Favourites | Heading::Family(_)) => Effect::None,
             MouseOutcome::ToggleFavourite(variant) => self.toggle_favourite(variant, ctx),
             MouseOutcome::Start(variant) => self.start(variant, ctx),
         }

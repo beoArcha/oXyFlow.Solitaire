@@ -7,7 +7,7 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::list::Content;
-use super::rows::{self, FocusItem, Row};
+use super::rows::{self, FocusItem, Heading, Row};
 use super::{CHROME_ROWS, Focus, GameSelect, Purpose, hints, label_of, search, toggles};
 use crate::action::Action;
 use crate::i18n::{t, tf};
@@ -15,7 +15,9 @@ use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
 use crate::widgets::footer::{self, Segment};
-use oxysol_core::Variant;
+use oxysol_core::{
+    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
+};
 
 fn key_button(action: Action, label_key: &str) -> Option<Segment> {
     let key = primary_key(action)?;
@@ -59,16 +61,40 @@ fn select_label_key(
         return None;
     }
     match focused {
-        Some(FocusItem::Variant(_)) => Some(match purpose {
+        Some(FocusItem::Variant(
+            Variant::Klondike(DrawCount::One | DrawCount::Three)
+            | Variant::Spider(SuitCount::One | SuitCount::Two | SuitCount::Four)
+            | Variant::FreeCell(
+                FreeCellRules::Classic
+                | FreeCellRules::BakersGame
+                | FreeCellRules::EightOff
+                | FreeCellRules::SeahavenTowers,
+            )
+            | Variant::Pyramid(PyramidRules::Relaxed | PyramidRules::Classic)
+            | Variant::Yukon(
+                YukonRules::Classic
+                | YukonRules::Russian
+                | YukonRules::Alaska
+                | YukonRules::Moosehide
+                | YukonRules::Australian,
+            )
+            | Variant::Scorpion(
+                ScorpionRules::Classic | ScorpionRules::Wasp | ScorpionRules::ThreeBlindMice,
+            )
+            | Variant::Golf
+            | Variant::TriPeaks,
+        )) => Some(match purpose {
             Purpose::Play => "menu.footer.play",
             Purpose::BeforeSeed => "menu.footer.seed_options",
         }),
-        Some(FocusItem::Heading(_)) if filtering => None,
-        Some(FocusItem::Heading(_)) => Some(if focused_heading_is_folded(rows, focused) {
-            "menu.footer.unfold"
-        } else {
-            "menu.footer.fold"
-        }),
+        Some(FocusItem::Heading(Heading::Favourites | Heading::Family(_))) if filtering => None,
+        Some(FocusItem::Heading(Heading::Favourites | Heading::Family(_))) => {
+            Some(if focused_heading_is_folded(rows, focused) {
+                "menu.footer.unfold"
+            } else {
+                "menu.footer.fold"
+            })
+        }
         None => None,
     }
 }
@@ -88,10 +114,14 @@ impl GameSelect {
         }
         match self.list.focused_item(rows, &ctx.settings.favourites) {
             Some(FocusItem::Variant(variant)) => hints::hint_text(variant),
-            Some(FocusItem::Heading(_)) if !self.captures_text() => {
+            Some(FocusItem::Heading(Heading::Favourites | Heading::Family(_)))
+                if !self.captures_text() =>
+            {
                 t("menu.heading_hint").into_owned()
             }
-            Some(FocusItem::Heading(_)) | None => String::new(),
+            Some(FocusItem::Heading(Heading::Favourites | Heading::Family(_))) | None => {
+                String::new()
+            }
         }
     }
 
