@@ -931,8 +931,13 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
   QA-R6-02.
 - **Depends on:** P7-69
 - **Files:** `crates/tui/src/theme/palette.rs`, `crates/tui/src/theme/ansi.rs`, `crates/tui/src/theme/manifest.rs`,
-  `crates/tui/src/theme/token_data.rs`, `crates/tui/src/theme/tests.rs`, `locales/nl-NL/board.toml`,
-  `locales/de-DE/board.toml`, tests
+  `crates/tui/src/theme/token_data.rs`, `crates/tui/src/theme/tests.rs`, `crates/tui/src/theme/manifest_tests.rs`,
+  `assets/themes/dark.toml`, `assets/themes/light.toml`, `assets/themes/monokai.toml`, `assets/themes/dracula.toml`,
+  `assets/themes/high_contrast.toml`, `locales/nl-NL/board.toml`, `locales/de-DE/board.toml`, tests
+- **Owner decision (2026-12-09):** in 16 colors the felt of every theme is black (the reference green #0dbc79 has 3:1
+  only against black, and a terminal's black is the same everywhere while its green is not); the marks take the bright
+  colors (green slot outlines, yellow focus, cyan selection). Truecolor and 256 colors keep the green felt. The `ansi16`
+  swatches live in `assets/themes/*.toml` (T-51), and `manifest_tests.rs` pins them.
 - **Problem:** with 16 colors the Dark and Light themes break the 3:1 that `palette.rs` promises "including the marks that
   a 16-color terminal draws in its named colors": measured on the exporter's reference palette, the hint, focus and target
   marks are 1.8 to 2.1:1 on the felt, the selected border and the carried aura 1.06:1, the empty pile 1.24:1 (Dark) and
