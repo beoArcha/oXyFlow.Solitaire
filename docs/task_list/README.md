@@ -2,7 +2,7 @@
 
 Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 were replanned.
 Phases 0 to 6 are done, phase 7 is in progress.
-Statuses synced with `main` on 2026-12-08.
+Statuses synced with `main` on 2026-12-09.
 Contract behind the cards: `docs/tech/architecture.md`. Decisions: `docs/tech/decisions.md`.
 
 ## Phases
@@ -93,10 +93,10 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
 7. Phase 7 (0.7, now). **Done:** the card style, the games and the dev screenshots (P7-04 to P7-09, P7-57), the solver and
    check cards of lanes A and B up to O-153, the achievement storage and events O-121 and O-158, the FreeCell family step
    P7-10 and P7-11, the game families P7-59 and P7-60 (T-72), and the SOLID findings P7-61, P7-62, P7-64, P7-65 and
-   P7-69, then P7-63, P7-66, P7-67 and P7-68 (T-73). Every exit criterion of the phase is done; the phase gate can run;
-   it does not wait for the cards below. **Running:** none (status 2026-12-08). **Waiting, in this order:** P7-70 app →
-   O-159 achievements screen (its menu entry is one row of the P7-68 table; both share `app/event.rs` and
-   `app/menu_cues.rs`, so they run one after another) → P7-71 last.
+   P7-69, then P7-63, P7-66, P7-67 and P7-68 (T-73), P7-70 app, O-159 achievements screen, P7-71 exhaustive matches
+   and P7-73 help label. Every exit criterion of the phase is done; the phase gate can run; it does not wait for the cards
+   below. **Running:** P7-72 player docs for 0.7 (#443: English base reviewed, translations one language per task).
+   **Waiting:** P7-74 the quit question under the size notice; then the phase gate with the version bump to 0.7.
    **Milestone: 0.7, a test release of the full game.**
 8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68, T-69, T-70), with lane C for the solver and hint
    cards, since T-70 P8-58 → P8-59 → P8-60 → P6-15 → P8-61 → P6-17 → P7-13 → O-137 → P6-11 → P6-10 towards one shared solver
@@ -422,7 +422,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-120 | Settings: clear game history and statistics (soft delete) | Medium | — | DONE |
 | O-121 | Achievements: counters, rules and their storage | Medium | O-120 | DONE |
 | O-158 | Events: one observer interface, a log and notifications | Medium | — | DONE |
-| O-159 | Achievements: the screen, the icons and the menu entry | Medium | O-121, O-158 | TODO |
+| O-159 | Achievements: the screen, the icons and the menu entry | Medium | O-121, O-158 | DONE |
 | P6-14 | Klondike solver: best-first, a canonical draw-1 talon, safe cards stay home | Medium | P6-12 | DONE |
 | P8-23 | Solver review: every game, and the packed position where it fits | Medium | P6-14 | DONE |
 | P7-55 | Klondike solver: no repeated talon steps, a short depth-first pass | Small | P6-14 | DONE |
@@ -447,8 +447,10 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-67 | Board state: the effective waste key and the layout instead of copied settings | Medium | P7-65 | DONE |
 | P7-68 | Main menu: one game picker stage, focus as types, entries as one table | Medium | — | DONE |
 | P7-69 | Theme: every token in one table of its contrast pairs | Medium | — | DONE |
-| P7-70 | App: one owner per screen, effects that say what they are | Medium | — | TODO |
-| P7-71 | TUI: the remaining matches on project types are exhaustive | Small | P7-61, P7-62, P7-63, P7-64, P7-65, P7-66, P7-67, P7-68, P7-69, P7-70 | TODO |
+| P7-70 | App: one owner per screen, effects that say what they are | Medium | — | DONE |
+| P7-71 | TUI: the remaining matches on project types are exhaustive | Small | P7-61, P7-62, P7-63, P7-64, P7-65, P7-66, P7-67, P7-68, P7-69, P7-70 | DONE |
+| P7-73 | Help: the stock action is called "Turn stock" | Small | P7-65 | DONE |
+| P7-74 | Quit: the question also under the size notice | Small | P7-64 | TODO |
 | O-115 | Is it winnable? A check for the deal and for the current position | Medium | P5-05 (merged) | DONE |
 | P7-06 | Screenshots: one SVG renderer for the dev bridge and the player site | Medium | P6-07 | DONE |
 | P7-07 | Screenshots: deterministic PNG and image paths in the bridge `snapshot` | Medium | P7-06, P6-08 | DONE |
