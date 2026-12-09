@@ -50,8 +50,8 @@ Winnable deals, the winnable check and the curated deals work in every game exce
 
 - **Guide panel** (`g`): the game facts, the goal, the keys (marking those that work now) and the mouse gestures. At 130 columns
   or more it sits beside the board, with a **New game** button at the top; on narrower terminals it opens in a window.
-- **Possible moves panel** (`v`): every action with its key, marked when it works now, and the reason when it does
-  not. The stock action is "Turn stock" here, in the guide and in the `Do:` line under the board.
+- **Possible moves panel** (`v`): the game's actions with their keys, marked when they work now, and the reason when they do
+  not (when vertical space allows, or in its window). The stock action is "Turn stock" here, in the guide and in the `Do:` line under the board.
 - **Hints** (`h`): the game marks a move on the board and names it. Hints only use what you can see: they never peek at
   face-down cards or into the stock.
 - **Quick moves**: `a` sends the cards under the cursor to their best target, `e` does the same for the top card of the
@@ -78,10 +78,10 @@ Settings has five tabs:
   style, sound, music and auto-finish.
 - **Cards** holds everything about the cards: face and back styles, the face color, the four-color deck, the back color,
   card size, the table, the aura and target marks.
-- **Screen** holds everything about the window: language, low vision, theme, color vision, interface size, symbols,
-  color depth, full screen and window size, the oXySol font, the font and its size, and the process priority.
+- **Screen** holds everything about the window: language, low vision, theme, color vision, interface size, reduced motion,
+  symbols, color depth, full screen and window size, the oXySol font, the font and its size, and the process priority.
 - **Sound** holds the timbre, the overall sound, a switch and a level each for music, game, win and menu effects,
-  the music genres, where it plays, and the win celebrations. The timbre changes how every effect and every piece
+  the music genres, where it plays, whether music fades on a win, and the win celebrations. The timbre changes how every effect and every piece
   sounds; the genres choose which pieces play.
 - **Gameplay** holds the aids: the guide and moves panels, auto-finish, quick move, the waste key, the seven
   [rule options](#rule-options) and clearing the history and statistics.
@@ -91,7 +91,7 @@ preview and center their list.
 
 ## Cards and table
 
-- **Seven front styles**: International, French, German, Italian, Spanish, Swiss and Hungarian, each with its own suit signs or court labels.
+- **Seven face styles**: International, French, German, Italian, Spanish, Swiss and Hungarian, each with its own suit signs or court labels.
 - **Two back styles** (Lattice and Ornament) and the **back color** from the theme, Monokai or Dracula.
 - **Face color**: the theme's own, white, ivory, light gray or dark.
 - **Table color**: the theme's color, green felt, blue, red, gray, brown or black. **Table texture**: plain, felt or lined.
