@@ -48,7 +48,7 @@ jobs:
             fi
           fi
           if [ -z "$TAG" ]; then
-            TAG=$(gh release list --repo "$REPO" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName' || true)
+            TAG=$(gh release list --repo "$REPO" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // empty' || true)
           fi
           if [ -z "$TAG" ]; then
             echo "::error::no release tag: no input, the tree's version is not released and no release exists"
