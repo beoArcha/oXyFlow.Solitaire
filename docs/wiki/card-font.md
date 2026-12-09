@@ -10,10 +10,10 @@ turn it on, and what to choose when your terminal shows squares instead of symbo
   common terminal font has.
 - **ASCII** uses plain printable characters only, for example `>` for the focus and letters for the suits. The
   command-line option `--ascii` does the same for one run.
-- **oXySol font** draws card glyphs from the oXySol Mono font: the suit signs of the face style and, for the
-  International face, an emblem for the jack, queen and king. A face-up card that is large enough shows one of them in
-  its centre. The font has glyphs for the International, German and Italian faces and for both back styles; the other
-  face styles keep their Unicode symbols.
+- **oXySol font** draws card glyphs from the oXySol Mono font: the suit signs of the face style and an emblem for the
+  jack, queen and king. A face-up card that is large enough shows one of them in its center. The font has glyphs for
+  the International, French, German and Italian faces and for both back styles; Spanish, Swiss and Hungarian faces keep
+  their Unicode symbols.
 
 ## The font
 
@@ -31,9 +31,8 @@ SIL Open Font License 1.1. Every release archive has it in its `fonts` folder (`
      example `"font": { "face": "Cascadia Mono, oXySol Mono" }` (lists work from Windows Terminal 1.20.11381).
    - **Other terminals** keep their own font, and the oXySol font row says "unavailable". Set the font in the
      terminal's own settings if it can use oXySol Mono.
-2. **Choose oXySol font under Symbols.** The first time, a **Graphics check** window shows the suits, the court
-   emblems and the back in the card font and asks: "Do they look like card symbols, not like squares or blanks?"
-   **Yes** turns the card font on. **No** or Esc keeps Unicode, and a notice says to install the font first and then
+2. **Choose oXySol font under Symbols.** The first time, a **Graphics check** window shows the suits, any court emblems
+   and the back in the card font and asks: "Do they look like card symbols, not like squares or blanks?" **Yes** turns the card font on. **No** or Esc keeps Unicode, and a notice says to install the font first and then
    choose it again.
 
 ## When you see squares or blanks
