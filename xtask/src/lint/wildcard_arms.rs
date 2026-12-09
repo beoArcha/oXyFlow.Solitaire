@@ -75,50 +75,6 @@ fn is_crate_source(path: &Path) -> bool {
     )
 }
 
-#[cfg(test)]
-pub fn project_enums(root: &Path) -> Result<ProjectEnums, crate::error::XtaskError> {
-    let mut files = Vec::new();
-    for crate_dir in super::list_dir(&root.join("crates"))? {
-        let src = crate_dir.join("src");
-        if !src.is_dir() {
-            continue;
-        }
-        let mut paths = Vec::new();
-        super::collect_rust_files(&src, &mut paths)?;
-        for path in paths {
-            let text =
-                std::fs::read_to_string(&path).map_err(|source| crate::error::XtaskError::Io {
-                    path: path.clone(),
-                    source,
-                })?;
-            if let Ok(syntax) = syn::parse_file(&text) {
-                let rel = path.strip_prefix(root).unwrap_or(&path).to_path_buf();
-                files.push((rel, syntax));
-            }
-        }
-    }
-    Ok(project_enums_from_asts(
-        files.iter().map(|(p, s)| (p.as_path(), s)),
-    ))
-}
-
-#[cfg(test)]
-pub fn check(file: &SourceFile, enums: &ProjectEnums) -> Vec<Finding> {
-    check_allowing(file, enums, ALLOWED)
-}
-
-#[cfg(test)]
-fn check_allowing(
-    file: &SourceFile,
-    enums: &ProjectEnums,
-    allowed: &[(&'static str, &'static str, &'static str)],
-) -> Vec<Finding> {
-    let Ok(syntax) = syn::parse_file(&file.text) else {
-        return Vec::new();
-    };
-    check_allowing_syntax(file, &syntax, enums, allowed)
-}
-
 pub fn check_syntax(file: &SourceFile, syntax: &syn::File, enums: &ProjectEnums) -> Vec<Finding> {
     check_allowing_syntax(file, syntax, enums, ALLOWED)
 }

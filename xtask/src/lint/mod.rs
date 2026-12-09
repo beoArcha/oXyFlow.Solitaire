@@ -19,12 +19,6 @@ use crate::error::XtaskError;
 
 const EXCEPTIONS_FILE: &str = "lint-exceptions.toml";
 
-const SYNTAX_RULES: [fn(&SourceFile, &syn::File) -> Vec<Finding>; 3] = [
-    nesting::check_syntax,
-    err_arms::check_syntax,
-    err_types::check_syntax,
-];
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Severity {
     Warning,
@@ -72,9 +66,8 @@ pub fn run(root: &Path) -> Result<(), XtaskError> {
         }
         findings.extend(comments::check_syntax(file, syntax.as_ref()));
         if let Some(ast) = syntax {
-            for rule in &SYNTAX_RULES[1..] {
-                findings.extend(rule(file, ast));
-            }
+            findings.extend(err_arms::check_syntax(file, ast));
+            findings.extend(err_types::check_syntax(file, ast));
             findings.extend(wildcard_arms::check_syntax(file, ast, &enums));
         }
     }
