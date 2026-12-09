@@ -55,7 +55,7 @@ Skorpiona.
   otwiera się w oknie.
 - **Panel możliwych ruchów** (`v`): działania gry z ich klawiszami, oznaczone, gdy działają teraz, oraz powód, gdy nie
   działają (jeśli starczy na to miejsca w pionie albo w jego oknie). Działanie talii nazywa się tutaj „Dobierz z
-  talii” — tak samo w przewodniku i w wierszu `Możesz:` pod planszą.
+  talii”, tak samo jak w przewodniku, a w wierszu `Możesz:` pod planszą — „dobierz”.
 - **Podpowiedzi** (`h`): gra zaznacza ruch na planszy i go nazywa. Podpowiedzi korzystają tylko z tego, co widzisz:
   nigdy nie zaglądają w karty zakryte ani w talię.
 - **Szybkie ruchy**: `a` wysyła karty pod kursorem na najlepsze miejsce, `e` robi to samo z wierzchnią kartą stosu
