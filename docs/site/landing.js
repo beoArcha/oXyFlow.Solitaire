@@ -45,7 +45,7 @@
       pages: ['pt-br/index.html', 'pt-br/features.html', 'pt-br/gallery.html', 'pt-br/install.html']
     },
     uk: {
-      description: 'Пасьянс у терміналі: Klondike, Павук, FreeCell і Піраміда в одній програмі — єдиному файлі oxysol. Працює в будь-якому сучасному терміналі, грати можна клавіатурою або мишею.',
+      description: 'Пасьянс у терміналі: двадцять одна гра — Klondike, Павук, родина FreeCell, Піраміда, родина Юкона, родина Скорпіона, Гольф і TriPeaks — в одній програмі, oxysol. Працює в будь-якому сучасному терміналі, грати можна клавіатурою або мишею.',
       links: ['Вступ', 'Можливості', 'Знімки екрана та анімації', 'Встановлення'],
       pages: ['uk/index.html', 'uk/features.html', 'uk/gallery.html', 'uk/install.html']
     }
