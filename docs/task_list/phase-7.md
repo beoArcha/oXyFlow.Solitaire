@@ -839,6 +839,32 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
 - **Acceptance:** the lint or test fails on a new `_ =>` over a project enum in `crates/tui` outside the allowed list; the list is
   short and every entry has a reason.
 
+### P7-72 — Player documentation for 0.7: README, wiki and site (English base, then translations)
+
+- **Owner:** Large (writes the English base); the translations follow on the same branch, one task per language.
+- **Priority:** P2. Orchestrator request 2026-12-09, for the 0.7 test release.
+- **Depends on:** O-159
+- **Files:** `README.md`, `docs/wiki/**`, `docs/site/src/{index,features,install,gallery}.md`, `docs/site/src/en/**`,
+  then, in the translation commits, `docs/site/src/<lang>/**` for de, es, fr, it, nl, pl, pt-br and uk;
+  `docs/task_list/phase-7.md` and `docs/task_list/README.md` for this card only
+- **Problem:** the player documentation describes 0.6. It does not name Baker's Game, Eight Off and Seahaven Towers, the
+  game options of the rules (FreeCell cells, TriPeaks and Golf King–Ace, Klondike passes and empty column, Spider deal),
+  the winnable check during a game, the waste key setting, "Turn stock", `q` from every screen or the achievements; the
+  site still speaks of fourteen games in six families.
+- **Scope:**
+  - **README:** description, the game list, the main features, installation, running, a short key summary, links to the
+    wiki and the releases. Nothing that is not in the code.
+  - **Wiki:** a rules page for every game the code offers; the game options on the pages of their games;
+    `accessibility.md` for keyboard and mouse, focus and earned/not earned without colour, the `Now:` row and the
+    achievements.
+  - **Site (English):** `index.md`, `features.md`, `install.md`, `gallery.md` and `en/index.md`, kept plain so that
+    translators can work from them; the report lists the English files that changed.
+  - Every key, label and behaviour named is checked against `locales/en-US/*.toml`, the code or the dev bridge.
+  - Missing screenshots are listed in the report when the scene list of `cargo xtask-art screenshots` lacks them.
+- **Acceptance:** every game in `Variant::ALL` has its rules in the wiki; every key and label in the changed files
+  exists in the program; no fact is stated twice across files where a link does; `cargo xtask check --quick` passes,
+  the `site` checks included; the PR stays open for the translation commits.
+
 ## Moved from phase 6 (review 2026-11-26)
 
 These cards were planned for phase 6 and were not its exit criteria; they keep their IDs. On 2026-12-05 (decision T-69)

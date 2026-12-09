@@ -449,6 +449,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-69 | Theme: every token in one table of its contrast pairs | Medium | — | DONE |
 | P7-70 | App: one owner per screen, effects that say what they are | Medium | — | TODO |
 | P7-71 | TUI: the remaining matches on project types are exhaustive | Small | P7-61, P7-62, P7-63, P7-64, P7-65, P7-66, P7-67, P7-68, P7-69, P7-70 | TODO |
+| P7-72 | Player documentation for 0.7: README, wiki and site (English base, then translations) | Large | O-159 | TODO |
 | O-115 | Is it winnable? A check for the deal and for the current position | Medium | P5-05 (merged) | DONE |
 | P7-06 | Screenshots: one SVG renderer for the dev bridge and the player site | Medium | P6-07 | DONE |
 | P7-07 | Screenshots: deterministic PNG and image paths in the bridge `snapshot` | Medium | P7-06, P6-08 | DONE |
