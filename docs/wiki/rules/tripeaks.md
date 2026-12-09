@@ -12,8 +12,8 @@ Clear all 28 cards from the three overlapping peaks by playing them onto the was
 - 28 cards dealt into three overlapping peaks of 4 rows: 3, 6, 9, and 10 cards from top to bottom.
   Only the bottom row of 10 cards starts face up; a covered card turns face up when both cards
   covering it are gone.
-- The other 24 cards form the talon: the first card is turned onto the waste to start it, and the
-  remaining 23 stay in the stock.
+- The other 24 cards form the stock. The deal turns the first stock card onto the waste to start
+  it, so 23 cards stay in the stock.
 - No foundation. One waste pile.
 
 ## Moves
