@@ -14,12 +14,12 @@ focus_fg = { rgb = [40, 42, 54], ansi16 = "black" }
 focus_bg = { rgb = [241, 250, 140], ansi16 = "light_yellow" }
 error = { rgb = [255, 155, 155], ansi16 = "light_red" }
 success = { rgb = [80, 250, 123], ansi16 = "light_green" }
-table = { rgb = [40, 130, 94], ansi16 = "green" }
+table = { rgb = [40, 130, 94], ansi16 = "black" }
 table_text = { rgb = [255, 255, 255], ansi16 = "white" }
 slot = { rgb = [140, 245, 180], ansi16 = "light_green" }
 card_face = { rgb = [248, 248, 242], ansi16 = "white" }
-card_back = { rgb = [30, 32, 42], ansi16 = "black" }
-card_back_mark = { rgb = [139, 233, 253], ansi16 = "light_cyan" }
+card_back = { rgb = [30, 32, 42], ansi16 = "blue" }
+card_back_mark = { rgb = [139, 233, 253], ansi16 = "white" }
 card_red = { rgb = [185, 25, 30], ansi16 = "red" }
 card_black = { rgb = [40, 42, 54], ansi16 = "black" }
 target = { rgb = [80, 250, 123], ansi16 = "light_green" }
