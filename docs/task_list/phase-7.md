@@ -844,9 +844,7 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
 - **Owner:** Large (writes the English base); the translations follow on the same branch, one task per language.
 - **Priority:** P2. Orchestrator request 2026-12-09, for the 0.7 test release.
 - **Depends on:** O-159
-- **Files:** `README.md`, `docs/wiki/**`, `docs/site/src/{index,features,install,gallery}.md`, `docs/site/src/en/**`,
-  then, in the translation commits, `docs/site/src/<lang>/**` for de, es, fr, it, nl, pl, pt-br and uk;
-  `docs/task_list/phase-7.md` and `docs/task_list/README.md` for this card only
+- **Files:** `README.md`, `docs/wiki/**`, `docs/site/src/index.md`, `docs/site/src/features.md`, `docs/site/src/install.md`, `docs/site/src/gallery.md`, `docs/site/src/en/**`, `docs/task_list/phase-7.md` and `docs/task_list/README.md` (this card only); in the translation commits `docs/site/src/de/**`, `docs/site/src/es/**`, `docs/site/src/fr/**`, `docs/site/src/it/**`, `docs/site/src/nl/**`, `docs/site/src/pl/**`, `docs/site/src/pt-br/**`, `docs/site/src/uk/**`
 - **Problem:** the player documentation describes 0.6. It does not name Baker's Game, Eight Off and Seahaven Towers, the
   game options of the rules (FreeCell cells, TriPeaks and Golf King–Ace, Klondike passes and empty column, Spider deal),
   the winnable check during a game, the waste key setting, "Turn stock", `q` from every screen or the achievements; the
