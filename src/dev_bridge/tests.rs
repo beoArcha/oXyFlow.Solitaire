@@ -159,3 +159,30 @@ fn parse_game_accepts_menu_and_every_variant_slug_and_alias() {
 
     assert!(parse_game(Some("nonexistent")).is_err());
 }
+
+#[test]
+fn reference_scenarios_o69_o70_o73_o84_pass_cleanly_through_bridge() {
+    let responses = drive(&[
+        r#"{"cmd":"start","cols":100,"rows":30,"game":"menu"}"#,
+        r#"{"cmd":"key","key":"Tab","modifiers":["shift"]}"#,
+        r#"{"cmd":"key","key":"?"}"#,
+        r#"{"cmd":"key","key":"Tab"}"#,
+        r#"{"cmd":"key","key":"Tab"}"#,
+        r#"{"cmd":"key","key":"Esc"}"#,
+        r#"{"cmd":"resize","cols":160,"rows":50}"#,
+        r#"{"cmd":"key","key":"?"}"#,
+        r#"{"cmd":"key","key":"d"}"#,
+        r#"{"cmd":"key","key":"F6"}"#,
+        r#"{"cmd":"start","cols":100,"rows":30,"game":"klondike","seed":12345}"#,
+        r#"{"cmd":"key","key":"u"}"#,
+        r#"{"cmd":"quit"}"#,
+    ]);
+    assert!(responses.iter().all(|r| r["ok"] == true));
+    for (idx, resp) in responses.iter().enumerate() {
+        let warnings = resp["warnings"].as_array().unwrap();
+        assert!(
+            warnings.is_empty(),
+            "step {idx} produced unexpected warnings: {warnings:?}"
+        );
+    }
+}

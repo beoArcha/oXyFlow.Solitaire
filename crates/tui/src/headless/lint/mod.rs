@@ -1,0 +1,91 @@
+//! Layout linter (decision T-44): evaluates a rendered frame's trace, UI snapshot, buffer and
+//! previous snapshot against six layout and focus rules.
+
+mod bounds;
+#[cfg(test)]
+mod bridge_tests;
+mod rules;
+#[cfg(test)]
+mod tests;
+
+use ratatui::buffer::Buffer;
+use serde::Serialize;
+
+use super::trace::LayoutTrace;
+use crate::app::snapshot::{RectSnapshot, UiSnapshot};
+
+/// Fixed severity of a layout linter rule.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Severity {
+    Error,
+    Warning,
+}
+
+/// The six layout linter rules.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum LintCode {
+    OverlayTooltipLeak,
+    DualActiveFocus,
+    RectClipOrOverflow,
+    ModalGeometryJump,
+    StickyHoverAfterKey,
+    StatusFooterCollision,
+}
+
+impl LintCode {
+    /// Fixed severity assigned to this rule.
+    pub const fn severity(self) -> Severity {
+        match self {
+            Self::OverlayTooltipLeak
+            | Self::RectClipOrOverflow
+            | Self::ModalGeometryJump
+            | Self::StatusFooterCollision => Severity::Error,
+            Self::DualActiveFocus | Self::StickyHoverAfterKey => Severity::Warning,
+        }
+    }
+
+    /// Stable wire name of this rule.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::OverlayTooltipLeak => "OVERLAY_TOOLTIP_LEAK",
+            Self::DualActiveFocus => "DUAL_ACTIVE_FOCUS",
+            Self::RectClipOrOverflow => "RECT_CLIP_OR_OVERFLOW",
+            Self::ModalGeometryJump => "MODAL_GEOMETRY_JUMP",
+            Self::StickyHoverAfterKey => "STICKY_HOVER_AFTER_KEY",
+            Self::StatusFooterCollision => "STATUS_FOOTER_COLLISION",
+        }
+    }
+}
+
+/// One diagnostic produced by the layout linter for a rendered frame.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LayoutWarning {
+    pub code: LintCode,
+    pub severity: Severity,
+    pub message: String,
+    pub rect: RectSnapshot,
+    pub frame_id: u64,
+}
+
+/// The four inputs evaluated by the layout linter after a rendered step, plus its `frame_id`.
+pub struct LintInput<'a> {
+    pub trace: &'a LayoutTrace,
+    pub snapshot: &'a UiSnapshot,
+    pub buffer: &'a Buffer,
+    pub prev_snapshot: Option<&'a UiSnapshot>,
+    pub frame_id: u64,
+}
+
+/// Runs all six layout lint rules against `input` and returns every warning found.
+pub fn check(input: &LintInput<'_>) -> Vec<LayoutWarning> {
+    let mut warnings = Vec::new();
+    rules::overlay_tooltip_leak(input, &mut warnings);
+    rules::dual_active_focus(input, &mut warnings);
+    bounds::rect_clip_or_overflow(input, &mut warnings);
+    bounds::modal_geometry_jump(input, &mut warnings);
+    rules::sticky_hover_after_key(input, &mut warnings);
+    bounds::status_footer_collision(input, &mut warnings);
+    warnings
+}

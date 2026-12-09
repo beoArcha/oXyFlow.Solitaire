@@ -122,6 +122,21 @@ pub fn draw(
         frame.render_widget(Clear, body);
         frame.render_widget(Block::new().style(ctx.theme.base()), body);
     }
+    #[cfg(feature = "dev")]
+    {
+        let frame_rect =
+            geometry_for(area, modal, board, ctx.now, ctx.settings.interface_size).frame;
+        crate::headless::trace::record(
+            crate::headless::trace::TraceEntry::new(
+                crate::headless::trace::TraceRole::Modal,
+                frame_rect,
+                frame_rect.width,
+                false,
+            )
+            .with_wanted_height(frame_rect.height)
+            .with_tag("modal"),
+        );
+    }
     match modal {
         Modal::Help(state) => nav::draw(frame, area, state, ctx),
         Modal::Guide(state) => guide_window::draw(frame, area, state, board, ctx),

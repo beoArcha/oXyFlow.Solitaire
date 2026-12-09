@@ -142,10 +142,20 @@ impl MenuList {
         highlight: Highlight,
     ) {
         let widest = rows.iter().map(Row::width).max().unwrap_or(0);
-        let width = u16::try_from(widest + 2)
-            .unwrap_or(u16::MAX)
-            .min(area.width);
+        let wanted_width = u16::try_from(widest + 2).unwrap_or(u16::MAX);
+        let width = wanted_width.min(area.width);
         let x = area.x + (area.width - width) / 2;
+        #[cfg(feature = "dev")]
+        crate::headless::trace::record(
+            crate::headless::trace::TraceEntry::new(
+                crate::headless::trace::TraceRole::Pane,
+                area,
+                wanted_width,
+                highlight == Highlight::Focused,
+            )
+            .with_wanted_height(Self::height(rows))
+            .with_tag("menu_list"),
+        );
         let focus = self.focus.min(rows.len().saturating_sub(1));
         self.hits.clear();
         let mut offset: u16 = 0;

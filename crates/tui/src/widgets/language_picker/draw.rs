@@ -241,7 +241,7 @@ impl LanguagePicker {
         if let Some(highlighted) = self.open {
             self.draw_list(frame, area, highlighted, current, flags, ctx);
         } else if focused || self.pointer.is_some_and(|cell| contains(origin, cell)) {
-            draw_tooltip(frame, area, origin, current, ctx);
+            draw_tooltip(frame, area, origin, current, focused, ctx);
         }
     }
 
@@ -292,7 +292,14 @@ impl LanguagePicker {
     }
 }
 
-fn draw_tooltip(frame: &mut Frame, area: Rect, body: Rect, current: Locale, ctx: &ViewCtx<'_>) {
+fn draw_tooltip(
+    frame: &mut Frame,
+    area: Rect,
+    body: Rect,
+    current: Locale,
+    focused: bool,
+    ctx: &ViewCtx<'_>,
+) {
     let name = current.own_name();
     let width = columns_of(name) + 4;
     let rect = Rect::new(body.x, body.bottom(), width, 3).intersection(area);
@@ -300,6 +307,20 @@ fn draw_tooltip(frame: &mut Frame, area: Rect, body: Rect, current: Locale, ctx:
     let text =
         Paragraph::new(Line::styled(format!(" {name} "), ctx.theme.surface())).block(boxed(ctx));
     frame.render_widget(text, rect);
+    #[cfg(feature = "dev")]
+    crate::headless::trace::record(
+        crate::headless::trace::TraceEntry::new(
+            crate::headless::trace::TraceRole::Tooltip,
+            rect,
+            width,
+            false,
+        )
+        .with_wanted_height(3)
+        .with_hovered(!focused)
+        .with_tag("language_tooltip"),
+    );
+    #[cfg(not(feature = "dev"))]
+    let _ = focused;
 }
 
 #[cfg(test)]
