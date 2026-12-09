@@ -1,0 +1,79 @@
+//! Settings in the running application: applying, showing without saving, persisting, and the
+//! card-size shortcut.
+
+use super::super::{App, Modal};
+use crate::settings::{CardSizeSetting, Settings};
+
+impl App {
+    /// Changes the card size and saves it with the settings.
+    pub(super) fn set_card_size(&mut self, card_size: CardSizeSetting) {
+        let settings = Settings {
+            card_size,
+            ..self.settings.clone()
+        };
+        self.apply_settings(settings);
+    }
+
+    pub(in crate::app) fn apply_settings(&mut self, settings: Settings) {
+        self.show_settings(settings);
+        self.persist_settings();
+    }
+
+    /// Makes `settings` the ones in use: the console, the theme and the running view follow. Nothing
+    /// is saved.
+    pub(in crate::app) fn show_settings(&mut self, mut settings: Settings) {
+        let full_screen_changed = self.settings.full_screen != settings.full_screen;
+        let window_size_changed = self.settings.window_size != settings.window_size;
+        let console_font_changed = self.settings.console_font != settings.console_font
+            || self.settings.console_face != settings.console_face
+            || self.settings.console_font_size != settings.console_font_size;
+        let priority_changed = self.settings.process_priority != settings.process_priority;
+        let check = self.needs_graphics_check(&settings);
+        if check {
+            settings.glyph_mode = self.settings.glyph_mode;
+        }
+        let was_full_screen = self.full_screen.active;
+        self.settings = settings;
+        let waste_key = self.settings.effective_waste_key();
+        if let Some(Modal::Help(help)) = &mut self.modal {
+            help.set_waste_key(waste_key);
+        }
+        if full_screen_changed {
+            self.full_screen_setting_changed();
+        }
+        let left_full_screen = was_full_screen && !self.full_screen.active;
+        if window_size_changed || left_full_screen {
+            self.sync_window_size();
+        }
+        if console_font_changed {
+            self.console_font_setting_changed();
+        }
+        if priority_changed {
+            self.priority_setting_changed();
+        }
+        if check {
+            self.open_graphics_check();
+        }
+        self.refresh_view();
+    }
+
+    /// Saves the settings through storage. The first failure since the last successful write is
+    /// logged and shown as an alert; later failures stay silent until a write succeeds again.
+    pub(in crate::app) fn persist_settings(&mut self) {
+        let saved = match &self.interface_baseline {
+            Some(baseline) => self.settings.with_interface_of(baseline),
+            None => self.settings.clone(),
+        };
+        let save_result = self.storage.borrow_mut().save_settings(&saved);
+        let Err(error) = save_result else {
+            self.settings_write_failed = false;
+            return;
+        };
+        if self.settings_write_failed {
+            return;
+        }
+        self.settings_write_failed = true;
+        tracing::warn!(%error, "settings could not be saved; they hold for this session");
+        self.open_modal(Modal::alert("common.error.storage"));
+    }
+}

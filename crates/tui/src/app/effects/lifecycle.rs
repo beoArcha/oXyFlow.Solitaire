@@ -1,0 +1,157 @@
+//! The game lifecycle: dealing a new game, searching for a winnable deal, resuming the saved game
+//! and replaying the same seed.
+
+use std::time::Duration;
+
+use oxysol_core::{GameOptions, Session, Variant};
+
+use super::super::deals::Origin;
+use super::super::{App, Modal};
+use crate::events::AppEvent;
+use crate::screens::board::Start;
+use crate::solver::{DealCheck, Lane, Proof, solver_covers};
+
+impl App {
+    /// Deals `variant` under `options`. The winnable search runs only for the default options,
+    /// which are the only rules the solver models (T-53).
+    pub(super) fn start_game(
+        &mut self,
+        variant: Variant,
+        seed: Option<u64>,
+        options: GameOptions,
+        undo_allowed: bool,
+    ) {
+        let solvable = solver_covers(variant, options);
+        match seed {
+            Some(seed) => self.begin_game(
+                variant,
+                seed,
+                options,
+                undo_allowed,
+                Origin::Chosen { check: solvable },
+            ),
+            None if self.settings.winnable_only && solvable => {
+                self.begin_search(variant, undo_allowed);
+            }
+            None => {
+                let seed = (self.seeds)();
+                self.begin_game(variant, seed, options, undo_allowed, Origin::Fresh);
+            }
+        }
+    }
+
+    pub(in crate::app) fn begin_game(
+        &mut self,
+        variant: Variant,
+        seed: u64,
+        options: GameOptions,
+        undo_allowed: bool,
+        origin: Origin,
+    ) {
+        let options = options.for_variant(variant);
+        let abandoned = self.abandoned_game();
+        self.abandon_saved();
+        if let Some((abandoned_variant, moved)) = abandoned {
+            self.emit(AppEvent::GameAbandoned {
+                variant: abandoned_variant,
+                moved,
+            });
+        }
+        self.game_restarted = false;
+        self.drop_winnable();
+        self.solver.cancel(Lane::Deals);
+        self.check = None;
+        tracing::info!(?variant, seed, ?options, ?origin, "new game dealt");
+        let recorded = self
+            .storage
+            .borrow_mut()
+            .start_game(variant, seed, options, undo_allowed);
+        let id = recorded.as_ref().ok().copied();
+        let start = Start {
+            id,
+            elapsed: Duration::ZERO,
+            undo_allowed,
+        };
+        self.screens.board.begin(
+            Session::with_options(variant, seed, options),
+            start,
+            self.now,
+        );
+        self.enter_board();
+        self.note_write(recorded.map(drop), "the new game could not be recorded");
+        match origin {
+            Origin::Fresh | Origin::Chosen { check: false } => {}
+            Origin::Searched(proof) => {
+                self.screens.board.set_deal(DealCheck::Known(proof));
+                if proof == Proof::Winnable {
+                    self.record_proof(proof);
+                }
+            }
+            Origin::Chosen { check: true } => self.start_check(variant, seed),
+        }
+        self.emit(AppEvent::GameStarted { variant });
+    }
+
+    fn abandoned_game(&self) -> Option<(Variant, bool)> {
+        if let Some(session) = self
+            .screens
+            .board
+            .session()
+            .filter(|_| !self.screens.board.is_won())
+        {
+            return Some((session.variant(), session.moves_made() > 0));
+        }
+        self.saved
+            .as_ref()
+            .map(|saved| (saved.record.variant, saved.record.cursor > 0))
+    }
+
+    pub(super) fn resume_game(&mut self) {
+        let Some(saved) = self.saved.clone() else {
+            return;
+        };
+        let moves = u32::try_from(saved.record.cursor).unwrap_or(u32::MAX);
+        let (id, elapsed_ms) = (saved.id, saved.elapsed_ms);
+        match Session::restore(saved.record) {
+            Ok(session) => {
+                let elapsed = Duration::from_millis(elapsed_ms);
+                let undo_allowed = saved.undo_allowed;
+                let start = Start {
+                    id: Some(id),
+                    elapsed,
+                    undo_allowed,
+                };
+                let (variant, seed) = (session.variant(), session.seed());
+                let solvable = solver_covers(variant, session.options());
+                self.drop_winnable();
+                self.screens.board.begin(session, start, self.now);
+                let counters = self.stored_counters(id);
+                self.game_restarted = counters.restarts > 0;
+                self.screens.board.set_assist(counters.assist);
+                if !undo_allowed {
+                    self.screens.board.set_restarts(counters.restarts);
+                }
+                self.enter_board();
+                self.solver.cancel(Lane::Deals);
+                if solvable {
+                    self.start_check(variant, seed);
+                }
+            }
+            Err(error) => {
+                tracing::warn!(%error, "the saved game could not be restored; removing it");
+                self.discard_unusable_save(Some((id, elapsed_ms, moves)));
+                self.open_modal(Modal::alert("common.error.resume"));
+            }
+        }
+    }
+
+    /// Deals the game that was just played again from its seed, through the new-game path.
+    pub(super) fn same_seed(&mut self) {
+        let Some(session) = self.screens.board.session() else {
+            return;
+        };
+        let (variant, seed, options) = (session.variant(), session.seed(), session.options());
+        let undo_allowed = self.screens.board.undo_allowed();
+        self.start_game(variant, Some(seed), options, undo_allowed);
+    }
+}
