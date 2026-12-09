@@ -857,6 +857,25 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
   locales; `cargo xtask check --quick` passes; the help overlay still fits its columns at 130 × 40 and 100 × 30, in Unicode
   and with `--ascii` (checked with the dev bridge), or the overflow is reported instead of a shorter text.
 
+### P7-74 — Quit: the question also under the size notice
+
+- **Owner:** Small (implementer DeepSeek Flash; reviewer Opus)
+- **Priority:** P3. Owner decision 2026-12-09.
+- **Depends on:** P7-64
+- **Files:** `crates/tui/src/app/event.rs`, `crates/tui/src/app/quit.rs`, `crates/tui/src/widgets/too_small.rs`,
+  `locales/*/common.toml` (section `[size]`), tests
+- **Problem:** P7-64 made `q` ask before it quits on every screen, but under the "Terminal too small" notice `q` and Ctrl+C
+  quit at once (`App::run`, `ask_to_quit` and `force_quit` return `Effect::Quit` when `too_small()`), because a dialog has
+  no room there. A player who presses `q` by accident in a small window loses the question every other screen gives.
+- **Fix:** under the notice, `q` and Ctrl+C open the same quit question (`quit_asked`), drawn as lines inside the notice
+  instead of a dialog: the question and its two buttons, No focused first, without color as the only mark of focus. The keys
+  are the ones of the quit dialog (Left/Right/Tab move, Enter chooses, Esc and `n` answer No, a second Ctrl+C quits), and
+  a mouse click on a button chooses it. When the window grows while the question is open, the ordinary quit dialog shows
+  with the same focus. The notice's hint names the `q` key; text only through `[size]` keys in all nine locales.
+- **Acceptance:** under the notice `q` asks and only Yes quits; Ctrl+C twice quits; Esc keeps the program running; tests for
+  each key and for the window growing with the question open; checked with the dev bridge at 90 × 25 in Unicode and with
+  `--ascii`.
+
 ## Moved from phase 6 (review 2026-11-26)
 
 These cards were planned for phase 6 and were not its exit criteria; they keep their IDs. On 2026-12-05 (decision T-69)
