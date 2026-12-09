@@ -11,8 +11,14 @@ use super::{Finding, Severity, SourceFile};
 const SAFETY_PREFIX: &str = "// SAFETY:";
 const SEPARATOR_MIN_LEN: usize = 3;
 
+#[cfg(test)]
 pub fn check(file: &SourceFile) -> Vec<Finding> {
-    let bodies = function_bodies(&file.text);
+    let syntax = syn::parse_str::<syn::File>(&file.text).ok();
+    check_syntax(file, syntax.as_ref())
+}
+
+pub fn check_syntax(file: &SourceFile, syntax: Option<&syn::File>) -> Vec<Finding> {
+    let bodies = syntax.map(function_bodies).unwrap_or_default();
     collect_comments(&file.text)
         .iter()
         .filter_map(|comment| finding_for(file, comment, &bodies))
@@ -102,12 +108,9 @@ fn separator_body(lexeme: &str) -> &str {
     }
 }
 
-fn function_bodies(text: &str) -> Vec<Range<usize>> {
-    let Ok(file) = syn::parse_str::<syn::File>(text) else {
-        return Vec::new();
-    };
+fn function_bodies(file: &syn::File) -> Vec<Range<usize>> {
     let mut collector = BodyCollector::default();
-    collector.visit_file(&file);
+    collector.visit_file(file);
     collector.bodies
 }
 

@@ -3,13 +3,17 @@ use syn::visit::Visit;
 
 use super::{Finding, Severity, SourceFile};
 
+#[cfg(test)]
 pub fn check(file: &SourceFile) -> Vec<Finding> {
     let Ok(syntax_tree) = syn::parse_str::<syn::File>(&file.text) else {
         return Vec::new();
     };
+    check_syntax(file, &syntax_tree)
+}
 
+pub fn check_syntax(file: &SourceFile, syntax_tree: &syn::File) -> Vec<Finding> {
     let mut collector = FunctionCollector::default();
-    collector.visit_file(&syntax_tree);
+    collector.visit_file(syntax_tree);
 
     let mut findings = Vec::new();
     for function in collector.functions {
