@@ -96,7 +96,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Detect changes to the site, the wiki and the README
+      - name: Detect changes to the site
         id: filter
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -107,15 +107,9 @@ jobs:
           else
             echo "site=false" >> "$GITHUB_OUTPUT"
           fi
-          if printf '%s\n' "$files" | grep -qE '^(docs/wiki/|README\.md$)'; then
-            echo "markdown=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "markdown=false" >> "$GITHUB_OUTPUT"
-          fi
       - name: Run the landing test
         run: node docs/site/landing.test.js
       - name: Check the links in the wiki and the README
-        if: steps.filter.outputs.markdown == 'true'
         run: node docs/site/check-links.js --markdown README.md docs/wiki
       - name: Install mdBook
         if: steps.filter.outputs.site == 'true'

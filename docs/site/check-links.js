@@ -75,11 +75,12 @@ function checkHtml(root) {
   if (!isDirectory(root)) {
     return [{ file: root, message: 'the built site directory does not exist; run mdbook build first' }];
   }
+  const boundary = path.resolve(root);
   const errors = [];
   for (const file of filesWithSuffix(root, HTML_FILE)) {
     const text = fs.readFileSync(file, 'utf8');
     for (const match of text.matchAll(LINK)) {
-      errors.push(...targetErrors(file, lineAt(text, match.index), decodeHtml(match[1])));
+      errors.push(...targetErrors(boundary, file, lineAt(text, match.index), decodeHtml(match[1])));
     }
   }
   return errors;
@@ -89,17 +90,18 @@ function checkMarkdown(entry) {
   if (!fs.existsSync(entry)) {
     return [{ file: entry, message: 'the Markdown path does not exist' }];
   }
+  const boundary = path.resolve('.');
   const errors = [];
   for (const file of markdownFiles(entry)) {
     const text = fs.readFileSync(file, 'utf8');
     for (const [line, raw] of markdownLinks(text)) {
-      errors.push(...targetErrors(file, line, raw));
+      errors.push(...targetErrors(boundary, file, line, raw));
     }
   }
   return errors;
 }
 
-function targetErrors(file, line, raw) {
+function targetErrors(boundary, file, line, raw) {
   const link = raw.trim();
   if (link === '' || PLACEHOLDERS.some((placeholder) => link.includes(placeholder))) {
     return [];
@@ -111,7 +113,10 @@ function targetErrors(file, line, raw) {
   const withoutFragment = hash === -1 ? link : link.slice(0, hash);
   const pathPart = withoutFragment.split('?')[0];
   const fragment = hash === -1 ? '' : decodePercent(link.slice(hash + 1));
-  const target = pathPart === '' ? file : path.resolve(path.dirname(file), decodePercent(pathPart));
+  const target = pathPart === '' ? path.resolve(file) : path.resolve(path.dirname(file), decodePercent(pathPart));
+  if (!isInside(boundary, target)) {
+    return [{ file, line, message: `broken link '${link}' (it leaves '${display(boundary) || '.'}')` }];
+  }
   if (!fs.existsSync(target)) {
     return [{ file, line, message: `broken link '${link}' (target '${display(target)}' does not exist)` }];
   }
@@ -266,6 +271,11 @@ function lineAt(text, index) {
 
 function display(file) {
   return path.relative(process.cwd(), file).split(path.sep).join('/');
+}
+
+function isInside(boundary, target) {
+  const relative = path.relative(boundary, target);
+  return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
 }
 
 function isFile(file) {
