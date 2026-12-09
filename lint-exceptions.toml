@@ -1,0 +1,7 @@
+# Reasoned exceptions to `cargo xtask lint` (decision T-74). One entry per file; the reason says why
+# the file stays whole. Revisit an entry when its file changes shape.
+
+[[exception]]
+rule = "loc"
+path = "crates/tui/src/theme/token_data.rs"
+reason = "Data-only tables of the token vocabulary: TokenKind, LowVision, TokenData, the TOKEN_DATA rows and the const accessors that index them. Splitting would scatter one table and break the row-to-index correspondence that the exhaustive match in Token::data and the Token::ALL length check rely on; the file has no logic to move out. Path-excluded in .codacy.yml as inert data; revisit when the token set or the row shape changes."
