@@ -9,15 +9,12 @@
 //! one switches the search for winnable deals (`w` or a click). Tab moves the focus between the
 //! list and the two toggles.
 
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
 use ratatui::layout::Rect;
 
 use super::{Effect, ViewCtx, variant_label_key};
 use crate::action::Action;
-use crate::app::Screen;
 use crate::i18n::{t, tf};
-use crate::mouse::{contains, left_press};
-use crate::settings::{GameGroup, Settings};
+use crate::settings::GameGroup;
 use crate::solver::slow_to_prove;
 use crate::widgets::footer::FooterMap;
 #[cfg(test)]
@@ -27,14 +24,19 @@ use oxysol_core::solver::has_model;
 
 mod catalog;
 mod draw;
+mod favourites;
 mod hints;
+mod input;
 mod list;
+mod navigation;
 mod rows;
 mod search;
 mod toggles;
 
-use list::{ListView, MouseOutcome};
-use rows::{FocusItem, Heading, Row, items};
+use list::ListView;
+use rows::Row;
+#[cfg(feature = "dev")]
+use rows::{FocusItem, items};
 
 #[cfg(test)]
 pub(crate) const FOOTER: [KeyHint; 5] = [
@@ -172,14 +174,6 @@ impl GameSelect {
         self.search.is_some()
     }
 
-    fn query(&self) -> &str {
-        self.search.as_deref().unwrap_or("")
-    }
-
-    fn filtering(&self) -> bool {
-        !self.query().trim().is_empty()
-    }
-
     fn rows(&self, ctx: &ViewCtx<'_>) -> Vec<Row> {
         rows::build(
             &ctx.settings.favourites,
@@ -193,309 +187,6 @@ impl GameSelect {
             variant,
             seed: self.seed,
             undo_allowed: ctx.settings.undo_allowed,
-        }
-    }
-
-    fn toggle_fold(&mut self, heading: Heading, ctx: &ViewCtx<'_>) -> Effect {
-        let group = heading.group();
-        let mut folded_families = ctx.settings.folded_families.clone();
-        if let Some(pos) = folded_families.iter().position(|saved| *saved == group) {
-            folded_families.remove(pos);
-        } else {
-            folded_families.push(group);
-            self.list.set_focus_item(FocusItem::Heading(heading));
-        }
-        let rows = rows::build(&ctx.settings.favourites, &folded_families, self.query());
-        self.list
-            .keep_resolved_in_view(&rows, &ctx.settings.favourites);
-        Effect::Apply(Settings {
-            folded_families,
-            ..ctx.settings.clone()
-        })
-    }
-
-    fn toggle_favourite(&mut self, variant: Variant, ctx: &ViewCtx<'_>) -> Effect {
-        let mut favourites = ctx.settings.favourites.clone();
-        match favourites.iter().position(|saved| *saved == variant) {
-            Some(position) => {
-                favourites.remove(position);
-            }
-            None => favourites.push(variant),
-        }
-        let rows = rows::build(&favourites, &ctx.settings.folded_families, self.query());
-        if items(&rows).contains(&variant) {
-            self.list.set_focus_item(FocusItem::Variant(variant));
-        } else {
-            self.list
-                .set_focus_item(FocusItem::Heading(Heading::Favourites));
-        }
-        self.list.keep_resolved_in_view(&rows, &favourites);
-        Effect::Apply(Settings {
-            favourites,
-            ..ctx.settings.clone()
-        })
-    }
-
-    fn toggle_focused_favourite(&mut self, ctx: &ViewCtx<'_>) -> Effect {
-        if self.focus != Focus::List {
-            return Effect::None;
-        }
-        let rows = self.rows(ctx);
-        match self.list.focused_item(&rows, &ctx.settings.favourites) {
-            Some(FocusItem::Variant(variant)) => self.toggle_favourite(variant, ctx),
-            Some(FocusItem::Heading(_)) | None => Effect::None,
-        }
-    }
-
-    fn toggle_undo(ctx: &ViewCtx<'_>) -> Effect {
-        Effect::Apply(Settings {
-            undo_allowed: !ctx.settings.undo_allowed,
-            ..ctx.settings.clone()
-        })
-    }
-
-    fn toggle_winnable(ctx: &ViewCtx<'_>) -> Effect {
-        Effect::Apply(Settings {
-            winnable_only: !ctx.settings.winnable_only,
-            ..ctx.settings.clone()
-        })
-    }
-
-    fn press_toggle(&self, ctx: &ViewCtx<'_>) -> Effect {
-        match self.focus {
-            Focus::Winnable => Self::toggle_winnable(ctx),
-            Focus::Undo | Focus::List => Self::toggle_undo(ctx),
-        }
-    }
-
-    fn open_search(&mut self) {
-        self.search.get_or_insert_with(String::new);
-        self.focus = Focus::List;
-    }
-
-    fn close_search(&mut self, ctx: &ViewCtx<'_>) {
-        let open_rows = self.rows(ctx);
-        let focused = self.list.focused_item(&open_rows, &ctx.settings.favourites);
-        self.search = None;
-        if let Some(item) = focused {
-            self.list.set_focus_item(item);
-        }
-        let restored_rows = self.rows(ctx);
-        self.list
-            .keep_resolved_in_view(&restored_rows, &ctx.settings.favourites);
-    }
-
-    fn type_key(&mut self, key: &KeyEvent) -> bool {
-        let Some(text) = self.search.as_mut() else {
-            return false;
-        };
-        match key.code {
-            KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => text.push(c),
-            KeyCode::Backspace => {
-                text.pop();
-            }
-            _ => return false,
-        }
-        self.list.reset();
-        true
-    }
-
-    /// Handles a key press mapped to `action`. Esc closes the search, then goes back. While the
-    /// search is open characters are typed into it; otherwise Enter starts the focused variant or
-    /// folds the focused heading or presses the focused toggle, Tab moves the focus, `f` switches
-    /// the favourite, `/` opens the search, `u` switches undo and Left/Right fold the group.
-    pub fn handle(&mut self, key: &KeyEvent, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
-        if action == Some(Action::Back) {
-            if self.search.is_none() {
-                return Effect::Goto(Screen::MainMenu);
-            }
-            self.close_search(ctx);
-            return Effect::None;
-        }
-        if self.captures_text() && self.type_key(key) {
-            return Effect::None;
-        }
-        let Some(action) = action else {
-            return Effect::None;
-        };
-        self.dispatch(action, ctx)
-    }
-
-    fn dispatch(&mut self, action: Action, ctx: &ViewCtx<'_>) -> Effect {
-        match action {
-            Action::FocusNext => {
-                self.focus = self.focus.step(true, self.offers_winnable());
-                Effect::None
-            }
-            Action::FocusPrevious => {
-                self.focus = self.focus.step(false, self.offers_winnable());
-                Effect::None
-            }
-            Action::Search => {
-                self.open_search();
-                Effect::None
-            }
-            Action::ToggleUndo => Self::toggle_undo(ctx),
-            Action::ToggleWinnable => {
-                if self.offers_winnable() {
-                    Self::toggle_winnable(ctx)
-                } else {
-                    Effect::None
-                }
-            }
-            Action::ToggleFavourite => self.toggle_focused_favourite(ctx),
-            Action::PageUp => {
-                self.move_list(ctx, |list, rows, favs| list.page_by(true, rows, favs));
-                Effect::None
-            }
-            Action::PageDown => {
-                self.move_list(ctx, |list, rows, favs| list.page_by(false, rows, favs));
-                Effect::None
-            }
-            Action::Home => {
-                self.move_list(ctx, |list, rows, _| list.home(rows));
-                Effect::None
-            }
-            Action::End => {
-                self.move_list(ctx, |list, rows, _| list.end(rows));
-                Effect::None
-            }
-            Action::Up => self.step_focus_vertical(false, ctx),
-            Action::Down => self.step_focus_vertical(true, ctx),
-            Action::Left | Action::Right => self.side_action(ctx),
-            Action::Select => self.select_action(ctx),
-            Action::Back
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => Effect::None,
-        }
-    }
-
-    fn move_list(
-        &mut self,
-        ctx: &ViewCtx<'_>,
-        step_fn: impl FnOnce(&mut ListView, &[Row], &[Variant]),
-    ) {
-        if self.focus == Focus::List {
-            let rows = self.rows(ctx);
-            step_fn(&mut self.list, &rows, &ctx.settings.favourites);
-        }
-    }
-
-    fn step_focus_vertical(&mut self, down: bool, ctx: &ViewCtx<'_>) -> Effect {
-        let rows = self.rows(ctx);
-        if self.focus != Focus::List {
-            self.focus = Focus::List;
-            if down {
-                self.list.focus_first(&rows);
-            } else {
-                self.list.focus_last(&rows);
-            }
-        } else {
-            let step_action = if down { Action::Down } else { Action::Up };
-            self.list
-                .step_action(step_action, &rows, &ctx.settings.favourites);
-        }
-        Effect::None
-    }
-
-    fn side_action(&mut self, ctx: &ViewCtx<'_>) -> Effect {
-        if self.focus != Focus::List {
-            return self.press_toggle(ctx);
-        }
-        let rows = self.rows(ctx);
-        self.fold_current(&rows, ctx)
-    }
-
-    fn select_action(&mut self, ctx: &ViewCtx<'_>) -> Effect {
-        if self.focus != Focus::List {
-            return self.press_toggle(ctx);
-        }
-        let rows = self.rows(ctx);
-        self.activate_current(&rows, ctx)
-    }
-
-    fn fold_current(&mut self, rows: &[Row], ctx: &ViewCtx<'_>) -> Effect {
-        if self.filtering() {
-            return Effect::None;
-        }
-        match self.list.focused_item(rows, &ctx.settings.favourites) {
-            Some(FocusItem::Heading(heading)) => self.toggle_fold(heading, ctx),
-            Some(FocusItem::Variant(variant)) => {
-                let heading = Heading::of(variant, &ctx.settings.favourites);
-                self.toggle_fold(heading, ctx)
-            }
-            None => Effect::None,
-        }
-    }
-
-    fn activate_current(&mut self, rows: &[Row], ctx: &ViewCtx<'_>) -> Effect {
-        match self.list.focused_item(rows, &ctx.settings.favourites) {
-            Some(FocusItem::Variant(variant)) => self.start(variant, ctx),
-            Some(FocusItem::Heading(heading)) if !self.filtering() => {
-                self.toggle_fold(heading, ctx)
-            }
-            Some(FocusItem::Heading(_)) | None => Effect::None,
-        }
-    }
-
-    /// Handles a mouse event: the wheel scrolls the list, the scroll bar pages on track clicks
-    /// and scrolls while dragging the thumb, clicks on headings fold/unfold, and clicks on
-    /// variants toggle favourites or start games.
-    pub fn handle_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Effect {
-        let pressed = left_press(event);
-        if pressed.is_some_and(|cell| contains(self.toggle, cell)) {
-            self.focus = Focus::Undo;
-            return Self::toggle_undo(ctx);
-        }
-        if self.offers_winnable() && pressed.is_some_and(|cell| contains(self.winnable, cell)) {
-            self.focus = Focus::Winnable;
-            return Self::toggle_winnable(ctx);
-        }
-        if pressed.is_some_and(|cell| contains(self.search_area, cell)) {
-            self.open_search();
-            return Effect::None;
-        }
-        let rows = self.rows(ctx);
-        let Some(outcome) = self.list.on_mouse(event, &rows, &ctx.settings.favourites) else {
-            return Effect::None;
-        };
-        self.focus = Focus::List;
-        match outcome {
-            MouseOutcome::Handled => Effect::None,
-            MouseOutcome::Fold(heading) if !self.filtering() => self.toggle_fold(heading, ctx),
-            MouseOutcome::Fold(_) => Effect::None,
-            MouseOutcome::ToggleFavourite(variant) => self.toggle_favourite(variant, ctx),
-            MouseOutcome::Start(variant) => self.start(variant, ctx),
         }
     }
 
