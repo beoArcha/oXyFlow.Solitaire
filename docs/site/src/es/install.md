@@ -2,10 +2,10 @@
 
 # Instalación
 
-## Descarga una versión lista para usar
+## Descarga una compilación
 
-La versión más reciente es [{{VERSION}}]({{RELEASE_URL}}) (incluidas las preliminares). Todas las versiones están en la
-[página de versiones](https://github.com/beoArcha/oXyFlow.Solitaire/releases).
+La compilación más reciente es [{{VERSION}}]({{RELEASE_URL}}) (incluidas las preliminares). Todas las compilaciones
+están en la [página de versiones](https://github.com/beoArcha/oXyFlow.Solitaire/releases).
 
 | Sistema | Archivo |
 |---|---|
@@ -15,8 +15,12 @@ La versión más reciente es [{{VERSION}}]({{RELEASE_URL}}) (incluidas las preli
 | macOS (Apple silicon) | `oxysol-<version>-aarch64-apple-darwin.tar.gz` |
 
 Descomprime el archivo y ejecuta `oxysol` (`oxysol.exe` en Windows) en una terminal. Los archivos con `-portable` en el
-nombre guardan los datos del juego en una carpeta `data` junto al programa. Las versiones para Linux no tienen sonido.
-El archivo `SHA256SUMS` de la página de la versión permite comprobar una descarga.
+nombre guardan los datos del juego en una carpeta `data` junto al programa. Las compilaciones para Linux no tienen
+sonido. El archivo `SHA256SUMS` de la página de versiones permite comprobar una descarga.
+
+Cada archivo comprimido incluye también una carpeta `fonts` con la fuente de cartas oXySol Mono y su licencia. El juego
+funciona sin ella; la página [Card font](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/card-font.md)
+de la wiki (en inglés) explica cómo instalarla y activarla.
 
 ## Compila desde el código fuente
 
@@ -53,9 +57,10 @@ Sustituye `--list` por `--install` para instalar las dependencias que falten y c
 
 ### Pasos manuales
 
-**Necesitas Rust.** Instálalo con [rustup](https://rustup.rs). La toolchain exacta está fijada en `rust-toolchain.toml`;
-rustup la detecta por sí solo y la instala en la primera compilación, así que no hace falta ninguna otra configuración.
-La compilación también incluye un poco de código C (SQLite), por lo que se necesita una toolchain de C:
+**Necesitas Rust.** Instálalo con [rustup](https://rustup.rs). La cadena de herramientas exacta está fijada en
+`rust-toolchain.toml`; rustup la detecta por sí sola y la instala en la primera compilación, así que no hace falta
+ninguna otra configuración. La compilación también incluye un poco de código C (SQLite), por lo que se necesita una
+cadena de herramientas de C:
 
 - **Windows:** las Build Tools de Visual Studio (o Visual Studio) con la carga de trabajo «Desarrollo para el escritorio
   con C++» («Desktop development with C++»). rustup ofrece instalarlas.
@@ -102,7 +107,7 @@ cargo build --release
 ./target/release/oxysol
 ```
 
-### Dónde queda el programa
+### Dónde acaba el programa
 
 La compilación escribe el programa en `target/release/oxysol` (`target\release\oxysol.exe` en Windows) dentro de la
 carpeta descomprimida. Ejecútalo desde ahí o cópialo a una carpeta de tu `PATH`.
