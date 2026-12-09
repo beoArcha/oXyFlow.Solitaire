@@ -3,11 +3,14 @@
 //! and `W` checks every unchecked game; all of them are buttons too. Tab moves the focus through
 //! the list and then the buttons, wrapping. The screen never reads storage or the solver itself:
 //! `App` hands it the history when the screen opens, submits the checks it asks for and reports the
-//! answers and how a copy ended.
+//! answers and how a copy ended. The focus ring is in `stats/focus.rs`, the event handling in
+//! `stats/input.rs`.
 
 mod assist;
 mod check;
+mod focus;
 mod format;
+mod input;
 mod list;
 mod status;
 mod summary;
@@ -21,20 +24,16 @@ pub(crate) use self::time::format_date_time;
 #[cfg(test)]
 mod tests;
 
-use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
 use self::check::Run;
 use self::list::ListState;
 use self::summary::{Summary, has_several_modes, summarize};
 use super::Effect;
-use super::focus::{step, tab_forward};
 use crate::action::Action;
-use crate::app::{Screen, Zone};
-use crate::mouse::{contains, left_press, wheel_action};
+use crate::app::Zone;
 use crate::storage::GameRecord;
 use crate::widgets::footer::FooterMap;
-use crate::widgets::scrollbar::{self, Metrics};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Button {
@@ -148,20 +147,6 @@ impl StatsScreen {
         Effect::None
     }
 
-    /// The focused element: the history list (section 0) by its selected row, or one button
-    /// (section 1) by its position in the button row.
-    pub(crate) fn focus_place(&self) -> (usize, usize) {
-        let button = match self.stop {
-            Stop::List => return (0, self.list.selected()),
-            Stop::Button(Button::Replay) => 0,
-            Stop::Button(Button::Copy) => 1,
-            Stop::Button(Button::Check) => 2,
-            Stop::Button(Button::CheckAll) => 3,
-            Stop::Button(Button::Back) => 4,
-        };
-        (1, button)
-    }
-
     #[cfg(feature = "dev")]
     pub(crate) fn dev_state(&self) -> DevStats {
         use crate::i18n::{t, tf};
@@ -198,190 +183,8 @@ impl StatsScreen {
         }
     }
 
-    fn replay(&mut self) -> Effect {
-        let Some(record) = self.selected() else {
-            return self.refuse();
-        };
-        Effect::Replay {
-            variant: record.variant,
-            seed: record.seed,
-            options: record.options,
-            undo_allowed: record.undo_allowed,
-        }
-    }
-
-    fn copy(&mut self) -> Effect {
-        match self.selected() {
-            Some(record) => Effect::CopySeed(record.seed),
-            None => self.refuse(),
-        }
-    }
-
-    /// The buttons in the order Tab visits them: the game buttons only when a game can be acted on.
-    fn visible_buttons(&self) -> Vec<Button> {
-        let mut buttons = Vec::with_capacity(5);
-        if !self.records.is_empty() {
-            buttons.extend([
-                Button::Replay,
-                Button::Copy,
-                Button::Check,
-                Button::CheckAll,
-            ]);
-        }
-        buttons.push(Button::Back);
-        buttons
-    }
-
-    fn stops(&self) -> Vec<Stop> {
-        std::iter::once(Stop::List)
-            .chain(self.visible_buttons().into_iter().map(Stop::Button))
-            .collect()
-    }
-
-    fn step_focus(&mut self, forward: bool) {
-        let stops = self.stops();
-        let at = stops
-            .iter()
-            .position(|stop| *stop == self.stop)
-            .unwrap_or(0);
-        if let Some(stop) = stops.get(step(at, stops.len(), forward)) {
-            self.stop = *stop;
-        }
-    }
-
-    fn press(&mut self, button: Button) -> Effect {
-        match button {
-            Button::Replay => self.replay(),
-            Button::Copy => self.copy(),
-            Button::Check => self.check(false),
-            Button::CheckAll => self.check(true),
-            Button::Back => Effect::Goto(Screen::MainMenu),
-        }
-    }
-
-    /// Enter: replays the selected game when the list has the focus, else presses the button.
-    fn activate(&mut self) -> Effect {
-        match self.stop {
-            Stop::List => self.replay(),
-            Stop::Button(button) => self.press(button),
-        }
-    }
-
-    fn move_selection(&mut self, step: impl FnOnce(&mut ListState, usize)) {
-        self.stop = Stop::List;
-        let before = self.list.selected();
-        step(&mut self.list, self.records.len());
-        if self.list.selected() != before {
-            self.notice = None;
-        }
-    }
-
-    /// Handles a key press mapped to `action`: Tab and Shift+Tab move the focus, Up and Down (and
-    /// Home, End, PgUp, PgDn) move through the list, Enter activates the focused element, `c`
-    /// copies the seed, `w` and `W` check winnability, Esc goes back.
-    pub fn handle(&mut self, _key: &KeyEvent, action: Option<Action>) -> Effect {
-        if let Some(forward) = action.and_then(tab_forward) {
-            self.step_focus(forward);
-            return Effect::None;
-        }
-        let Some(action) = action else {
-            return Effect::None;
-        };
-        match action {
-            Action::Back => return Effect::Goto(Screen::MainMenu),
-            Action::Select => return self.activate(),
-            Action::Up => self.move_selection(|list, len| list.step(-1, len)),
-            Action::Down => self.move_selection(|list, len| list.step(1, len)),
-            Action::PageUp => self.move_selection(|list, len| list.page_by(true, len)),
-            Action::PageDown => self.move_selection(|list, len| list.page_by(false, len)),
-            Action::Home => self.move_selection(|list, len| list.select(0, len)),
-            Action::End => self.move_selection(|list, len| list.select(len, len)),
-            Action::CopySeed => return self.copy(),
-            Action::CheckWinnable => return self.check(false),
-            Action::CheckAllWinnable => return self.check(true),
-            Action::Left
-            | Action::Right
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen => {}
-        }
-        Effect::None
-    }
-
     /// The footer button under `cell`, if any.
     pub fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
         self.footer.action_at(cell)
-    }
-
-    /// Handles a mouse event: the wheel moves the selection, a click selects a row or presses a
-    /// button, which takes the focus.
-    pub fn handle_mouse(&mut self, event: &MouseEvent) -> Effect {
-        if let Some(action) = wheel_action(event) {
-            let delta = if action == Action::Up { -1 } else { 1 };
-            self.move_selection(|list, len| list.step(delta, len));
-            return Effect::None;
-        }
-        let metrics = Metrics {
-            total: self.records.len(),
-            view: usize::from(self.track.height),
-            offset: self.list.offset(),
-        };
-        if let Some(line) = scrollbar::handle_mouse(event, self.track, metrics, &mut self.drag) {
-            self.move_selection(|list, len| list.scroll_to_offset(line, len));
-            return Effect::None;
-        }
-        let Some(cell) = left_press(event) else {
-            return Effect::None;
-        };
-        if let Some(button) = self
-            .buttons
-            .iter()
-            .find(|(_, area)| contains(*area, cell))
-            .map(|(button, _)| *button)
-        {
-            self.stop = Stop::Button(button);
-            return self.press(button);
-        }
-        if let Some(index) = self
-            .rows
-            .iter()
-            .find(|(_, area)| contains(*area, cell))
-            .map(|(index, _)| *index)
-        {
-            self.move_selection(|list, len| list.select(index, len));
-        }
-        Effect::None
     }
 }

@@ -2,14 +2,14 @@
 //! (the typing page, see `seed.rs`), replay one of the games already played in that game, a random
 //! replay of one of them, or pick one of the curated seeds of the five difficulty levels. Esc or
 //! Back on the options goes back to the game list; on a page of its own it goes back to the options.
-//! Starting a seed returns `Outcome::Start`, which the menu turns into `Effect::Start`.
+//! Starting a seed returns `Outcome::Start`, which the menu turns into `Effect::Start`. The keys and
+//! clicks are handled in `seed_screen/input.rs`.
 
 mod draw;
-
-use ratatui::crossterm::event::{KeyEvent, MouseEvent};
+mod input;
 
 use super::seed::{SeedField, Step};
-use super::seed_levels::{self, LevelSeed, Lookup};
+use super::seed_levels::{LevelSeed, Lookup};
 use super::seed_played::Played;
 use crate::action::Action;
 use crate::i18n::t;
@@ -228,99 +228,12 @@ impl SeedScreen {
         }
     }
 
-    /// Handles a key press mapped to `action` on the current page. `options` are the game options of
-    /// the settings, which decide whether the levels are offered.
-    pub fn handle(
-        &mut self,
-        key: &KeyEvent,
-        action: Option<Action>,
-        options: GameOptions,
-    ) -> Outcome {
-        self.notice = None;
-        match &mut self.page {
-            Page::Typing(field) => {
-                let step = field.handle_key(key, action);
-                self.after_field(step)
-            }
-            Page::Options => {
-                let Some(action) = action else {
-                    return Outcome::Stay;
-                };
-                match self.list.on_action(action, CHOICES.len()) {
-                    Some(index) => self.choose(index, options),
-                    None => Outcome::Stay,
-                }
-            }
-            Page::Played => {
-                let Some(action) = action else {
-                    return Outcome::Stay;
-                };
-                match self.list.on_action(action, self.played.len()) {
-                    Some(index) => self.start_played(index),
-                    None => Outcome::Stay,
-                }
-            }
-            Page::Levels(entries) => {
-                let Some(action) = action else {
-                    return Outcome::Stay;
-                };
-                match self.list.on_action(action, entries.len()) {
-                    Some(index) => self.start_level(index),
-                    None => Outcome::Stay,
-                }
-            }
-        }
-    }
-
-    /// Handles a mouse event: a click on a row chooses it, a click on a button presses it.
-    pub fn handle_mouse(&mut self, event: &MouseEvent, options: GameOptions) -> Outcome {
-        self.notice = None;
-        match &mut self.page {
-            Page::Typing(field) => {
-                let step = field.handle_mouse(event);
-                self.after_field(step)
-            }
-            Page::Options => match self.list.on_mouse(event, CHOICES.len()) {
-                Some(index) => self.choose(index, options),
-                None => Outcome::Stay,
-            },
-            Page::Played => match self.list.on_mouse(event, self.played.len()) {
-                Some(index) => self.start_played(index),
-                None => Outcome::Stay,
-            },
-            Page::Levels(entries) => {
-                let count = entries.len();
-                match self.list.on_mouse(event, count) {
-                    Some(index) => self.start_level(index),
-                    None => Outcome::Stay,
-                }
-            }
-        }
-    }
-
     /// The footer button under `cell`; the typing page has its own key line instead.
     pub fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
         match self.page {
             Page::Typing(_) => None,
             Page::Options | Page::Played | Page::Levels(_) => self.footer.action_at(cell),
         }
-    }
-
-    fn choose(&mut self, index: usize, options: GameOptions) -> Outcome {
-        match CHOICES.get(index) {
-            Some(Choice::Type) => self.show(Page::Typing(SeedField::default())),
-            Some(Choice::Played) => self.show_played(),
-            Some(Choice::Random) => return self.random_replay(),
-            Some(Choice::Levels) => match self.levels_refusal(options) {
-                Some(notice) => self.refuse(notice),
-                None => {
-                    let entries = seed_levels::entries(self.variant, self.lookup);
-                    self.show(Page::Levels(entries));
-                }
-            },
-            None => {}
-        }
-        Outcome::Stay
     }
 
     /// The message under the options: a notice of the last key, or `refusal`, the reason why the
