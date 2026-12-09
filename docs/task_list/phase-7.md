@@ -28,6 +28,8 @@ already in a card; the cards and `docs/tech/decisions.md` stay the contract.
 **State.** Done since 2026-12-07: P7-10, O-121, O-158, P7-59, P7-60, P7-61, P7-62 and P7-64 (#429), then P7-11 (#433),
 P7-65 (#434), P7-69 (#435), P7-63 (#436), P7-66 (#437), P7-68 (#438) and P7-67 (#439). Every exit criterion is done.
 Nothing runs. Not exit criteria, still planned in this phase: O-159, P7-70 and P7-71.
+On 2026-12-09 (decision T-75) the QA before the release added the gate cards P7-75 (site and documents) and P7-76
+(16-color contrast, Dutch and German guide labels); they run before the version bump to 0.7.
 
 **Order.**
 
@@ -899,6 +901,52 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
 - **Acceptance:** under the notice `q` asks and only Yes quits; Ctrl+C twice quits; Esc keeps the program running; tests for
   each key and for the window growing with the question open; checked with the dev bridge at 90 × 25 in Unicode and with
   `--ascii`.
+
+### P7-75 — Gate: the site and the documents for 0.7
+
+- **Owner:** Small (implementer DeepSeek Flash; reviewer Opus)
+- **Priority:** P1, before the 0.7 release. QA of 2026-12-09 (decision T-75), findings QA-R7-16, -01, -07, -10, -08.
+- **Depends on:** P7-72
+- **Files:** `.github/workflows/site.yml`, `docs/site/src/uk/gallery.md`, `docs/site/src/uk/features.md`,
+  `docs/site/src/pl/install.md`, `docs/site/src/features.md` and its eight translations `docs/site/src/*/features.md`,
+  `README.md`
+- **Problem:** the site deploy reads the newest full GitHub release (`site.yml:36`, `gh release view`), so after a 0.7
+  release that is a pre-release the 0.7 pages link to the v0.6.101 builds. Two Ukrainian links jump nowhere, because mdBook
+  0.4.52 keeps the case of a non-ASCII heading and emits `Теми-та-доступність` and `Опції-правил`. The Polish install page
+  writes the file names as `oxysol-<wersja>-…`, so a reader types the word "wersja". `features.md:43` says every game has
+  curated deals and `:47` says the Scorpion family has none. `README.md:77-78` (and the badge text at `:9`) says every
+  build is a pre-release, while v0.6.101 is a full release.
+- **Fix:** the deploy takes the tag of the release that triggered it, then `cargo xtask version --tag`, and the newest
+  release only last; the two Ukrainian links use the ids mdBook emits; the Polish names use the same version form as the
+  English page; line 43 names the exception in all nine languages; the README tells the reader to take the newest release
+  of the list, pre-release or not.
+- **Acceptance:** `mdbook build docs/site` passes; the built uk pages contain the ids the links name; a dry run of the
+  workflow step (or its shell line run locally with a fake tag) prints the 0.7 tag; the live site is redeployed at the gate
+  after the 0.7 tag (QA-R7-05).
+
+### P7-76 — Gate: 16-color contrast, and the Dutch and German guide labels
+
+- **Owner:** Medium (implementer Hydrogen for the palette, DeepSeek Flash for the strings, one pull request; reviewer Opus)
+- **Priority:** P1, before the 0.7 release. QA of 2026-12-09 (decision T-75), findings QA-R5-01, QA-R5-02, QA-R6-01,
+  QA-R6-02.
+- **Depends on:** P7-69
+- **Files:** `crates/tui/src/theme/palette.rs`, `crates/tui/src/theme/ansi.rs`, `crates/tui/src/theme/manifest.rs`,
+  `crates/tui/src/theme/token_data.rs`, `crates/tui/src/theme/tests.rs`, `locales/nl-NL/board.toml`,
+  `locales/de-DE/board.toml`, tests
+- **Problem:** with 16 colors the Dark and Light themes break the 3:1 that `palette.rs` promises "including the marks that
+  a 16-color terminal draws in its named colors": measured on the exporter's reference palette, the hint, focus and target
+  marks are 1.8 to 2.1:1 on the felt, the selected border and the carried aura 1.06:1, the empty pile 1.24:1 (Dark) and
+  2.47:1 (Light), and the card face and the preview labels 2.47:1. `every_mark_pair_reaches_three_to_one` checks only the
+  RGB swatches. At 130 × 40 the Guide's key column takes the width of its longest key name, so in Dutch 35 labels and in
+  German 19 are cut ("verp...", "Aufnehme...").
+- **Fix:** 16-color swatches per theme that pass with the reference palette (Light gets its own felt and mark set), and a
+  test that resolves `ColorDepth::Ansi16` for every pair of the P7-69 table; shorter values: nl `guide.arrows`
+  "Pijltjes", `guide.select` "pakken / leggen", `guide.undo_redo` "ongedaan / weer"; de `guide.arrows` "Pfeile",
+  `guide.select` "Nehmen / Legen", `guide.undo_redo` "Zurück / Vor", `moves.title` "Mögliche Züge ({key})". Capping the
+  key column for every language is P9-03, not this card.
+- **Acceptance:** the new test passes for Dark, Light, High contrast, Monokai and Dracula at 16 colors; the dev bridge
+  with `colors=16` shows the empty foundations, the focus and the selection; nl and de at 130 × 40 show no cut label in the
+  Guide or in Possible moves; truecolor results unchanged.
 
 ## Moved from phase 6 (review 2026-11-26)
 

@@ -39,7 +39,7 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it has 58.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it has 64.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-34 during step 1, P8-13 during step 4. The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
@@ -1342,3 +1342,117 @@ over 300 lines, five of them within 20 lines of the error; the next feature in o
   body; c) the split; d) to f) as in T-73 for the tests of the touched code.
 - **Acceptance:** no production file above 300 code lines outside a reasoned exception; `cargo xtask check --quick`
   passes after each pull request; no behaviour change (the existing tests pass unchanged apart from moved paths).
+
+## QA findings (2026-12-09)
+
+Decision T-75. Seven QA runs before the 0.7 release (menus, boards, gameplay, windows and resizing, settings and
+contrast, nine languages, site and wiki) found no crash, freeze or engine error. The critical findings are the phase 7
+gate cards P7-75 and P7-76. The findings below go to new cards here or are added to existing ones; the finding IDs
+(QA-R1-01 …) point into the run reports, whose text the cards repeat where it matters.
+
+**Added to existing cards of this phase:**
+
+- P8-62 (input): the empty Statistics show keys that do nothing (QA-R1-03); the low-vision banner: Esc opens the quit
+  question, its buttons are reachable only with Left/Right, and it closes without a word (QA-R1-05 to -07); back from a game
+  the focus is on New game, not Resume (QA-R1-08); the menu row Quit quits without the question (QA-R1-15); Delete does
+  nothing in the seed field although the hint names it (QA-R1-13, QA-R6-10); Esc with a carried card while Possible moves
+  has the focus only leaves the panel (QA-R3-02); the first Esc after the win dialog does nothing, and the moves window
+  closes after each move (QA-R3-08, -09).
+- O-148 (settings): the banner still asks after Low vision was turned on in Settings (QA-R5-05); Clear history says
+  nothing when done (QA-R5-06); two "Change" hints in the footer, only one clickable (QA-R5-07).
+- O-160 (achievements): the "First win" notice never shows behind the status of the last move (QA-R3-01); the table
+  widens when a date replaces "Not yet" (QA-R1-04).
+- O-154 (WGL4): the PNG font lacks ★ and ✗ (QA-R2-02); the Help title uses U+00B7 in ASCII mode (QA-R4-04).
+- P8-44 (logging): a declined graphics check is logged as an engine error and sets `last_error` (QA-R5-04).
+- P8-29 (hints): the Yukon hint names the bottom card of the group and not its pile (QA-R3-06).
+- P8-56 (winnable row): the toggle widens the centred game list by 15 columns (QA-R1-02).
+- P7-13 (solver options): "winnable only" deals a random Scorpion deal (QA-R1-09).
+- P8-08 (MCP wrapper): under the size notice the quit question has no `overlay_rect` in the snapshot (QA-R1-14).
+- P8-22 (integration tests): the audio player tests time out under load ("reopen timed out").
+
+### P8-64 — Game menu: the title and the search stay in place
+
+- **Owner:** Small (implementer DeepSeek Flash; reviewer Opus)
+- **Priority:** P2. QA-R1-01.
+- **Depends on:** P8-63 (group 1 splits `game_select.rs` and `game_select/list.rs`)
+- **Files:** `crates/tui/src/screens/game_select.rs`, `crates/tui/src/screens/game_select/**`, tests
+- **Problem:** the whole block of the game menu is centred again as the search filters the list: on the first typed letter
+  the title moves from row 0 to row 5 and the search field from row 2 to row 7, so the caret jumps while the player types.
+- **Fix:** the title, the search field and the hint rows keep their rows; only the list area shrinks.
+- **Acceptance:** a test types into the search and checks that the title and field rows do not move; the dev bridge at
+  100 × 30 and 130 × 40.
+
+### P8-65 — Board messages: the right reason for every refusal
+
+- **Owner:** Small (implementer DeepSeek Flash; reviewer Opus)
+- **Priority:** P3. QA-R2-04, QA-R2-05, QA-R3-03, QA-R3-04, QA-R3-05.
+- **Depends on:** P8-62
+- **Files:** `crates/tui/src/screens/board/moves_reasons.rs`, `crates/tui/src/screens/board/moves_panel/entries.rs`,
+  `locales/*/board.toml`, tests
+- **Problem:** Possible moves says "Nothing to pick up here" for a card that exists but has no target; FreeCell never names
+  the run limit (no text for `NotEnoughSpace`); Pyramid shows "Pick up" where its guide says pick / remove, and "the stock
+  is empty" after the last pass instead of "no passes left"; "Turn stock" is listed twice, once for `s` and once for
+  Enter.
+- **Fix:** one reason per refusal, taken from the `MoveError` the engine returns; the Pyramid labels of its guide; one
+  "Turn stock" row. Texts in all nine languages.
+- **Acceptance:** a test per reason and game; the dev bridge on Klondike, FreeCell and Pyramid Relaxed.
+
+### P8-66 — Windows, docking and resizing
+
+- **Owner:** Medium (implementer Hydrogen; reviewer Opus)
+- **Priority:** P2. QA-R4-01, -02, -03, -05, QA-R3-07, QA-R6-42, QA-R6-43.
+- **Depends on:** P8-62
+- **Files:** `crates/tui/src/app/dock.rs`, `crates/tui/src/widgets/overlay/dock/**`, `crates/tui/src/widgets/overlay/scroll.rs`,
+  `crates/tui/src/widgets/overlay/dialog.rs`, `crates/tui/src/widgets/overlay/help.rs`, `crates/tui/src/widgets/overlay/pause.rs`,
+  `crates/tui/src/screens/board/view.rs`, tests
+- **Problem:** after a resize a Guide or moves window stays and its side panel is drawn too, so it shows twice; the docked
+  Help title is cut to "Rul" and runs into the dock label at 130 columns; the Help scroll position jumps to the middle of
+  the page on a resize; below 130 columns `d` changes the remembered side with no visible change; Pause hides the board
+  but leaves the Guide title; the quit dialog over the board leaves card borders next to its frame when a translated title
+  is longer (de, es, fr, nl); in pl and it the Help window is one column narrower and the flag shows through.
+- **Fix:** one place decides window or panel after a resize; titles shorten before they collide; the scroll keeps its
+  first visible line; `d` below the threshold says what it does; Pause hides every panel; a dialog clears an opaque
+  rectangle; the Help window keeps the English width.
+- **Acceptance:** a test per finding; the dev bridge resizes 160 × 50 → 130 × 40 → 100 × 30 with each window open.
+
+### P8-67 — One word per concept in every language
+
+- **Owner:** Small (implementer DeepSeek Flash, one task per language on one branch; reviewer Opus)
+- **Priority:** P3. QA-R6-11 to QA-R6-41, QA-R6-34, QA-R6-44, QA-R6-45, and the notes of the P7-72 translators.
+- **Depends on:** P8-65 (it changes board texts)
+- **Files:** `locales/{de-DE,es-ES,fr-FR,it-IT,nl-NL,pl-PL,pt-BR,uk-UA}/*.toml`, `locales/en-US/help.toml` and
+  `board.toml` and `menu.toml` for the key-name placeholders, the code that fills them, tests
+- **Problem:** one concept has several words in a language: "deal" (it four words, de three, es, pt-BR, uk, pl),
+  "winnable" (it), "foundation" (nl, it), the stock action named like the pile (de, uk), goal and target the same word
+  (de, nl, pl), hint and help the same word (it), the Settings name (fr), column headings of Statistics (nl, pl, uk, fr),
+  the French space before a colon in 54 values. Key names such as PgUp/PgDn and Backspace/Delete are written into values
+  and differ per language.
+- **Fix:** the term table per language of the R6 report is the source; key names come from placeholders. The owner decides
+  QA-R6-44 (nl "Hint") and QA-R6-45 (uk J/Q/K) first.
+- **Acceptance:** `cargo xtask-art locale-diff` clean; the dev bridge on the board, the game menu and Statistics in each
+  language.
+
+### P8-68 — Player site: pictures of every family, the Pyramid winnable deals
+
+- **Owner:** Small (implementer DeepSeek Flash; reviewer Opus)
+- **Priority:** P3. QA-R7-09, QA-R7-11, QA-R7-12.
+- **Depends on:** O-154 (the font glyphs in the pictures)
+- **Files:** `docs/site/src/gallery.md` and its translations, `docs/site/src/img/**`, `docs/wiki/rules/pyramid.md`,
+  `README.md`
+- **Problem:** the gallery shows Klondike, Spider, FreeCell and Pyramid only: no Scorpion, Wasp, Three Blind Mice, Golf,
+  TriPeaks or achievements; the theme stills are only on the features page; the Pyramid wiki page has no "Winnable deals"
+  section although the curated table has Pyramid seeds.
+- **Fix:** stills made with `cargo xtask-art screenshots`; the wiki section like the other games.
+- **Acceptance:** `mdbook build` passes; every family has a still.
+
+### O-161 — Site CI: the landing test, fragments, wiki and README links
+
+- **Owner:** Small (implementer DeepSeek Flash; reviewer Opus)
+- **Priority:** P3. QA-R7-13, QA-R7-14, QA-R7-15.
+- **Depends on:** —
+- **Files:** `.github/workflows/pr.yml`, `.github/workflows/site.yml`, the link check script
+- **Problem:** no workflow runs `landing.test.js`; the link check strips `#…` and only checks that a file exists, so broken
+  fragments (QA-R7-01) pass; only changes under `docs/site/` start the site job, so wiki and README links are never checked.
+- **Fix:** run the landing test; check fragments against the built ids; start the check on changes to `docs/wiki/` and
+  `README.md`.
+- **Acceptance:** a branch with a broken fragment fails the job; the current tree passes.

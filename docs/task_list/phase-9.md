@@ -559,3 +559,19 @@ the cards P8-19 to P8-21 removes it for its system, together with its links on t
   `release.yml` by hand with `stable: true`, download the artifacts and start the binary on at least one system.
 - **Acceptance:** tag `v0.9.<patch>` (stable); a GitHub Release with binaries for Windows, Linux and macOS and the
   card fonts; the web page updated.
+
+## QA findings (2026-12-09)
+
+Decision T-75. Findings of the QA before 0.7 that belong to cards of this phase:
+
+- P9-03 (locale fit): smaller cut labels at 130 × 40 in es, fr, pt-BR, pl, uk, it and in the German moves window
+  (QA-R6-03 to -09). Cap or wrap the Guide's key column (`screens/board/guide_view.rs`) and add a fit test per language for
+  `board.guide.*` and `board.moves.*`.
+- P9-04 (accessibility): 256 colors in Dark, preview label 3.91:1, empty pile 2.84:1, selected border 2.85:1 (QA-R5-03);
+  empty-pile letters 3.52:1 in Dark truecolor (QA-R2-03); marks with little headroom, 3.11 to 3.44:1, and the Dracula error
+  text 4.54:1 (QA-R5-08).
+- P8-01 (polish): the focus aura's bottom row is cut on the last body row (QA-R2-01); empty rows under the menu after the
+  banner, the language picker's cue only on the flag, the seed prompt spells out 18446744073709551615 (QA-R1-10 to -12).
+- P8-25 (player site): `lang="en"` on every page and the mdBook buttons in English (QA-R7-02, -03); link contrast on the
+  dark mdBook themes (QA-R7-04); previous and next cross languages (QA-R7-06); title, description, `hreflang`,
+  `aria-current` and the English flag (QA-R7-17 to -21).
