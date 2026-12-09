@@ -4,7 +4,10 @@ use std::fs::{File, OpenOptions};
 use std::io::{self, BufWriter, Write};
 use std::path::Path;
 
-use oxysol_tui::{FocusSnapshot, OverlayKind, ScreenKind, UiSnapshot};
+use oxysol_tui::{
+    FocusSnapshot, LayoutWarning, LintCode, OverlayKind, RectSnapshot, ScreenKind, Severity,
+    UiSnapshot,
+};
 use serde::Serialize;
 
 use super::BridgeError;
@@ -48,6 +51,13 @@ pub enum LogEntry {
         moves: Option<usize>,
         #[serde(skip_serializing_if = "Option::is_none")]
         message: Option<String>,
+    },
+    Warning {
+        frame_id: u64,
+        code: LintCode,
+        severity: Severity,
+        message: String,
+        rect: RectSnapshot,
     },
     Error {
         frame_id: Option<u64>,
@@ -113,7 +123,22 @@ impl DevLog {
         for event in &response.events {
             self.record_event(frame_id, event)?;
         }
+        if cmd != Some("snapshot") && cmd != Some("quit") {
+            for warning in &response.warnings {
+                self.record_warning(warning)?;
+            }
+        }
         self.writer.flush()
+    }
+
+    fn record_warning(&mut self, warning: &LayoutWarning) -> io::Result<()> {
+        self.write_entry(&LogEntry::Warning {
+            frame_id: warning.frame_id,
+            code: warning.code,
+            severity: warning.severity,
+            message: warning.message.clone(),
+            rect: warning.rect,
+        })
     }
 
     fn record_start(

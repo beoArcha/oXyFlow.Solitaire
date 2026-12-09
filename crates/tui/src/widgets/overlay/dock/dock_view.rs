@@ -267,6 +267,17 @@ pub fn draw_help(
         close_rect(rect),
     );
     draw_button(frame, rect, side, ctx);
+    #[cfg(feature = "dev")]
+    crate::headless::trace::record(
+        crate::headless::trace::TraceEntry::new(
+            crate::headless::trace::TraceRole::Pane,
+            rect,
+            rect.width,
+            state.focused,
+        )
+        .with_wanted_height(rect.height)
+        .with_tag("dock_help"),
+    );
 }
 
 /// The compact hints of the docked footer, for example `d Dock  F6 Focus`: the keys of the dock

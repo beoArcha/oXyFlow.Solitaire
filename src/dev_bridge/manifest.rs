@@ -4,6 +4,7 @@
 use std::io;
 use std::path::Path;
 
+use oxysol_tui::LayoutWarning;
 use serde::Serialize;
 
 use super::BridgeError;
@@ -50,6 +51,7 @@ pub struct Manifest {
     pub elapsed_ms: u64,
     pub frames: Vec<FrameEntry>,
     pub errors: Vec<ErrorEntry>,
+    pub warnings: Vec<LayoutWarning>,
 }
 
 impl Manifest {

@@ -1,6 +1,6 @@
 //! JSON-lines wire protocol types and snapshot event diffing for `--dev-bridge`.
 
-use oxysol_tui::{CellPos, FocusSnapshot, OverlayKind, ScreenKind, UiSnapshot};
+use oxysol_tui::{CellPos, FocusSnapshot, LayoutWarning, OverlayKind, ScreenKind, UiSnapshot};
 use serde::{Deserialize, Serialize};
 
 use super::capture::ImageInfo;
@@ -207,6 +207,7 @@ pub struct Response {
     pub events: Vec<BridgeEvent>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub images: Vec<ImageInfo>,
+    pub warnings: Vec<LayoutWarning>,
 }
 
 impl Response {
@@ -219,6 +220,7 @@ impl Response {
             text_frame: None,
             events: Vec::new(),
             images: Vec::new(),
+            warnings: Vec::new(),
         }
     }
 }

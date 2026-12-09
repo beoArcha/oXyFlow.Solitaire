@@ -7,7 +7,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use oxysol_tui::Headless;
+use oxysol_tui::{Headless, LayoutWarning};
 
 use super::capture::{self, ImageFormat, ImageInfo};
 use super::describe;
@@ -45,6 +45,7 @@ pub struct ScriptRun {
     viewports: Vec<Viewport>,
     frames: Vec<FrameEntry>,
     elapsed_ms: u64,
+    warnings: Vec<LayoutWarning>,
 }
 
 /// A validated `snapshot` of a script, numbered before it is written.
@@ -87,6 +88,12 @@ impl ScriptRun {
     pub(super) fn add_elapsed(&mut self, ms: u64) {
         if self.enabled {
             self.elapsed_ms = self.elapsed_ms.saturating_add(ms);
+        }
+    }
+
+    pub(super) fn record_warnings(&mut self, warnings: &[LayoutWarning]) {
+        if self.enabled {
+            self.warnings.extend_from_slice(warnings);
         }
     }
 
@@ -168,6 +175,7 @@ impl ScriptRun {
             elapsed_ms: self.elapsed_ms,
             frames: self.frames.clone(),
             errors,
+            warnings: self.warnings.clone(),
         }
     }
 }

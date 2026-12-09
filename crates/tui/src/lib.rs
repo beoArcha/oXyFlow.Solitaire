@@ -45,6 +45,10 @@ pub use clipboard::{Clipboard, ClipboardError, NullClipboard};
 pub use clock::VirtualClock;
 pub use clock::{Clock, SystemClock};
 #[cfg(feature = "dev")]
+pub use headless::lint::{LayoutWarning, LintCode, LintInput, Severity};
+#[cfg(feature = "dev")]
+pub use headless::trace::{LayoutTrace, TraceEntry, TraceRole};
+#[cfg(feature = "dev")]
 pub use headless::{Headless, HeadlessConfig};
 pub use input::Input;
 /// The terminal event types of [`Input`], so that callers can build input without their own dependency.

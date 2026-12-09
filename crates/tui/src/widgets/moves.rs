@@ -139,6 +139,8 @@ pub fn draw(
     let reasons = reasons_fit(entries, usize::from(inner.height));
     let width = usize::from(inner.width);
     let mut y = inner.y;
+    #[cfg(feature = "dev")]
+    let mut any_hovered = false;
     for (index, entry) in entries.iter().enumerate() {
         if y >= inner.bottom() {
             break;
@@ -146,9 +148,25 @@ pub fn draw(
         let row = Rect::new(inner.x, y, inner.width, 1);
         let focused = focus == Some(index);
         let hovered = entry.active && ctx.pointer.is_some_and(|cell| contains(row, cell));
+        #[cfg(feature = "dev")]
+        {
+            any_hovered |= hovered;
+        }
         let text = row_text(entry, focused, "", width, ctx);
         draw_row(buf, row, &text, entry_style(entry, focused, hovered, ctx));
         if entry.active {
+            #[cfg(feature = "dev")]
+            crate::headless::trace::record(
+                crate::headless::trace::TraceEntry::new(
+                    crate::headless::trace::TraceRole::Pane,
+                    area,
+                    area.width,
+                    focus.is_some(),
+                )
+                .with_wanted_height(area.height)
+                .with_hovered(any_hovered)
+                .with_tag("moves_panel"),
+            );
             map.hits.push((row, entry.action));
         }
         y += 1;
@@ -168,6 +186,18 @@ pub fn draw(
             y += 1;
         }
     }
+    #[cfg(feature = "dev")]
+    crate::headless::trace::record(
+        crate::headless::trace::TraceEntry::new(
+            crate::headless::trace::TraceRole::Pane,
+            area,
+            area.width,
+            focus.is_some(),
+        )
+        .with_wanted_height(area.height)
+        .with_hovered(any_hovered)
+        .with_tag("moves_panel"),
+    );
     map
 }
 

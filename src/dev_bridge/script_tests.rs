@@ -96,6 +96,7 @@ fn manifest_json_is_pretty_and_ends_with_a_line_break() {
         elapsed_ms: 0,
         frames: Vec::new(),
         errors: Vec::new(),
+        warnings: Vec::new(),
     };
     let text = manifest.to_json().unwrap();
     assert!(text.ends_with("}\n"));

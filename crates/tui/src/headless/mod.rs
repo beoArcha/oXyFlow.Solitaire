@@ -2,7 +2,9 @@
 //! Single-threaded and deterministic: in-memory storage, silent audio, recording clipboard,
 //! sequential seed counter and synchronous solver.
 
+pub mod lint;
 pub mod svg;
+pub mod trace;
 
 #[cfg(test)]
 mod snapshot_tests;
@@ -18,6 +20,10 @@ use oxysol_core::Variant;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
+use ratatui::layout::Rect;
+
+use self::lint::{LayoutWarning, LintInput};
+use self::trace::LayoutTrace;
 
 use crate::app::snapshot::UiSnapshot;
 use crate::app::{App, Deps, DisplayDeps, Zone};
@@ -83,6 +89,20 @@ pub struct Headless {
     frame_id: u64,
     storage: Rc<RefCell<MemoryStorage>>,
     clipboard: Rc<RefCell<ClipboardLog>>,
+    last_trace: LayoutTrace,
+    prev_snapshot: Option<UiSnapshot>,
+    warnings: Vec<LayoutWarning>,
+}
+
+fn draw_traced(terminal: &mut Terminal<TestBackend>, app: &mut App) -> LayoutTrace {
+    let size = terminal.size().unwrap_or_else(|never| match never {});
+    let viewport = Rect::new(0, 0, size.width, size.height);
+    let (_, trace) = trace::capture(viewport, || {
+        terminal
+            .draw(|frame| app.draw(frame))
+            .unwrap_or_else(|never| match never {});
+    });
+    trace
 }
 
 impl Headless {
@@ -119,9 +139,15 @@ impl Headless {
         let mut terminal = Terminal::new(TestBackend::new(config.cols, config.rows))
             .unwrap_or_else(|never| match never {});
         app.handle(Input::Tick, clock.now());
-        terminal
-            .draw(|frame| app.draw(frame))
-            .unwrap_or_else(|never| match never {});
+        let last_trace = draw_traced(&mut terminal, &mut app);
+        let snapshot = app.snapshot();
+        let warnings = lint::check(&LintInput {
+            trace: &last_trace,
+            snapshot: &snapshot,
+            buffer: terminal.backend().buffer(),
+            prev_snapshot: None,
+            frame_id: 0,
+        });
         Ok(Self {
             app,
             terminal,
@@ -129,6 +155,9 @@ impl Headless {
             frame_id: 0,
             storage,
             clipboard,
+            last_trace,
+            prev_snapshot: None,
+            warnings,
         })
     }
 
@@ -140,14 +169,21 @@ impl Headless {
             seed,
             undo_allowed,
         });
-        let Self { app, terminal, .. } = self;
-        terminal
-            .draw(|frame| app.draw(frame))
-            .unwrap_or_else(|never| match never {});
+        self.last_trace = draw_traced(&mut self.terminal, &mut self.app);
+        let snapshot = self.app.snapshot();
+        self.warnings = lint::check(&LintInput {
+            trace: &self.last_trace,
+            snapshot: &snapshot,
+            buffer: self.terminal.backend().buffer(),
+            prev_snapshot: self.prev_snapshot.as_ref(),
+            frame_id: self.frame_id,
+        });
     }
 
     /// Runs one synchronous step via the shared terminal step function and increments `frame_id`.
     pub fn step(&mut self, input: Input) -> io::Result<()> {
+        let prev = self.app.snapshot();
+        let mut drawn_trace = None;
         let Self {
             app,
             terminal,
@@ -156,13 +192,24 @@ impl Headless {
             ..
         } = self;
         terminal::step(app, clock, input, &mut |app| {
-            terminal
-                .draw(|frame| app.draw(frame))
-                .map(|_| ())
-                .unwrap_or_else(|never| match never {});
+            drawn_trace = Some(draw_traced(terminal, app));
             Ok(())
         })?;
         *frame_id += 1;
+        if let Some(trace) = drawn_trace {
+            self.last_trace = trace;
+            let snapshot = self.app.snapshot();
+            self.warnings = lint::check(&LintInput {
+                trace: &self.last_trace,
+                snapshot: &snapshot,
+                buffer: self.terminal.backend().buffer(),
+                prev_snapshot: Some(&prev),
+                frame_id: self.frame_id,
+            });
+        } else {
+            self.warnings.clear();
+        }
+        self.prev_snapshot = Some(prev);
         Ok(())
     }
 
@@ -240,5 +287,20 @@ impl Headless {
     /// Shared in-memory storage backing this session.
     pub fn storage(&self) -> Ref<'_, MemoryStorage> {
         self.storage.borrow()
+    }
+
+    /// Layout trace recorded during the last drawn frame.
+    pub fn trace(&self) -> &LayoutTrace {
+        &self.last_trace
+    }
+
+    /// Layout linter warnings produced for the last drawn frame.
+    pub fn warnings(&self) -> &[LayoutWarning] {
+        &self.warnings
+    }
+
+    /// Snapshot of the frame before the last [`Headless::step`], if any.
+    pub fn prev_snapshot(&self) -> Option<&UiSnapshot> {
+        self.prev_snapshot.as_ref()
     }
 }

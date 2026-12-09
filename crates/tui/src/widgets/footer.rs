@@ -127,6 +127,8 @@ pub fn draw_to(
         row: area.y,
         entries: Vec::with_capacity(segments.len()),
     };
+    #[cfg(feature = "dev")]
+    let mut any_hovered = false;
     for segment in segments {
         let room = area.right().saturating_sub(x);
         let w = text_width(&segment.text).min(room);
@@ -138,6 +140,10 @@ pub fn draw_to(
                 let over = ctx
                     .pointer
                     .is_some_and(|cell| contains(Rect::new(x, area.y, w, 1), cell));
+                #[cfg(feature = "dev")]
+                {
+                    any_hovered |= over;
+                }
                 map.entries.push(FooterEntry {
                     action,
                     col_start: x,
@@ -162,6 +168,17 @@ pub fn draw_to(
         buf.set_line(x, area.y, &line, w);
         x += w;
     }
+    #[cfg(feature = "dev")]
+    crate::headless::trace::record(
+        crate::headless::trace::TraceEntry::new(
+            crate::headless::trace::TraceRole::Footer,
+            area,
+            width,
+            false,
+        )
+        .with_hovered(any_hovered)
+        .with_tag("footer"),
+    );
     map
 }
 

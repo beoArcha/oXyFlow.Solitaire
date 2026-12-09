@@ -242,3 +242,57 @@ fn dev_log_records_all_events_and_fails_cleanly_on_unwritable_path() -> Result<(
     assert_eq!(log_only.status.code(), Some(2));
     Ok(())
 }
+
+#[test]
+fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String> {
+    let temp = tempfile::tempdir().map_err(|err| format!("tempdir: {err}"))?;
+    let log_path = temp.path().join("warn.jsonl");
+    let log_arg = log_path.to_string_lossy().into_owned();
+    let script = [
+        r#"{"cmd":"start","cols":160,"rows":50,"game":"klondike","seed":12345,"include_state":false}"#,
+        r#"{"cmd":"key","key":"?","include_state":false}"#,
+        r#"{"cmd":"key","key":"d","include_state":false}"#,
+        r#"{"cmd":"key","key":"F6","include_state":false}"#,
+        r#"{"cmd":"snapshot","include_state":false,"include_text":false}"#,
+        r#"{"cmd":"quit"}"#,
+    ];
+    let (code, _, responses) =
+        run_bridge_with_args(&["--dev-bridge", "--dev-log", &log_arg], &script)?;
+    assert_eq!(code, 0);
+    for resp in &responses {
+        assert!(
+            resp.get("warnings").and_then(Value::as_array).is_some(),
+            "missing warnings array in {resp}"
+        );
+    }
+    let f6_warnings = responses[3]["warnings"]
+        .as_array()
+        .ok_or("missing warnings on F6")?;
+    assert!(
+        f6_warnings.iter().any(|w| w["code"] == "DUAL_ACTIVE_FOCUS"
+            && w["severity"] == "warning"
+            && w["frame_id"] == 3),
+        "expected DUAL_ACTIVE_FOCUS warning: {f6_warnings:?}"
+    );
+    assert_eq!(responses[4]["warnings"], responses[3]["warnings"]);
+
+    let log_text = std::fs::read_to_string(&log_path).map_err(|err| format!("read log: {err}"))?;
+    let entries: Vec<Value> = log_text
+        .lines()
+        .map(|line| serde_json::from_str(line).map_err(|err| format!("parse log line: {err}")))
+        .collect::<Result<Vec<_>, _>>()?;
+    let log_warnings: Vec<&Value> = entries
+        .iter()
+        .filter(|entry| entry["kind"] == "warning")
+        .collect();
+    assert_eq!(
+        log_warnings.len(),
+        1,
+        "expected 1 logged warning, got {log_warnings:?}"
+    );
+    assert_eq!(log_warnings[0]["code"], "DUAL_ACTIVE_FOCUS");
+    assert_eq!(log_warnings[0]["severity"], "warning");
+    assert_eq!(log_warnings[0]["frame_id"], 3);
+    assert!(log_warnings[0]["rect"].is_object());
+    Ok(())
+}
