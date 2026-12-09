@@ -20,8 +20,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | in progress (now) | 93 | 10 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | planned | 0 | 57 |
+| 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | in progress (now) | 105 | 0 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | planned | 0 | 58 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
 
 ## Roles
@@ -93,10 +93,10 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
 7. Phase 7 (0.7, now). **Done:** the card style, the games and the dev screenshots (P7-04 to P7-09, P7-57), the solver and
    check cards of lanes A and B up to O-153, the achievement storage and events O-121 and O-158, the FreeCell family step
    P7-10 and P7-11, the game families P7-59 and P7-60 (T-72), and the SOLID findings P7-61, P7-62, P7-64, P7-65 and
-   P7-69, then P7-63, P7-66, P7-67 and P7-68 (T-73), P7-70 app, O-159 achievements screen, P7-71 exhaustive matches
-   and P7-73 help label. Every exit criterion of the phase is done; the phase gate can run; it does not wait for the cards
-   below. **Running:** P7-72 player docs for 0.7 (#443: English base reviewed, translations one language per task).
-   **Waiting:** P7-74 the quit question under the size notice; then the phase gate with the version bump to 0.7.
+   P7-69, then P7-63, P7-66, P7-67 and P7-68 (T-73), P7-70 app, O-159 achievements screen, P7-71 exhaustive matches,
+   P7-73 help label and P7-74 the quit question under the size notice. Every exit criterion of the phase is done; the
+   phase gate can run; it does not wait for the cards below. **Running:** P7-72 player docs for 0.7 (#443: English base reviewed, translations one language per task).
+   **Waiting:** the phase gate with the version bump to 0.7.
    **Milestone: 0.7, a test release of the full game.**
 8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68, T-69, T-70), with lane C for the solver and hint
    cards, since T-70 P8-58 → P8-59 → P8-60 → P6-15 → P8-61 → P6-17 → P7-13 → O-137 → P6-11 → P6-10 towards one shared solver
@@ -450,7 +450,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P7-70 | App: one owner per screen, effects that say what they are | Medium | — | DONE |
 | P7-71 | TUI: the remaining matches on project types are exhaustive | Small | P7-61, P7-62, P7-63, P7-64, P7-65, P7-66, P7-67, P7-68, P7-69, P7-70 | DONE |
 | P7-73 | Help: the stock action is called "Turn stock" | Small | P7-65 | DONE |
-| P7-74 | Quit: the question also under the size notice | Small | P7-64 | TODO |
+| P7-74 | Quit: the question also under the size notice | Small | P7-64 | DONE |
 | O-115 | Is it winnable? A check for the deal and for the current position | Medium | P5-05 (merged) | DONE |
 | P7-06 | Screenshots: one SVG renderer for the dev bridge and the player site | Medium | P6-07 | DONE |
 | P7-07 | Screenshots: deterministic PNG and image paths in the bridge `snapshot` | Medium | P7-06, P6-08 | DONE |
