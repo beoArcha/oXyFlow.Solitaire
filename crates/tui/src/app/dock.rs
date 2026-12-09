@@ -11,7 +11,6 @@ use crate::mouse::{self, left_press};
 use crate::screens::Effect;
 use crate::settings::DockSide;
 use crate::widgets::overlay;
-use crate::widgets::overlay::TextDialog;
 
 impl App {
     /// The docked window's rectangle and the screen beside it, when the open modal is a help
@@ -183,14 +182,7 @@ impl App {
                 | Modal::Moves(_)
                 | Modal::Quick(_)
                 | Modal::Win(_)
-                | Modal::Text(
-                    TextDialog::Pause { .. }
-                    | TextDialog::Confirm { .. }
-                    | TextDialog::GraphicsCheck(_)
-                    | TextDialog::Alert { .. }
-                    | TextDialog::Search(_)
-                    | TextDialog::NoMoves { .. },
-                ),
+                | Modal::Text(_),
             )
             | None => None,
         };
@@ -249,14 +241,7 @@ impl App {
                     | Modal::Moves(_)
                     | Modal::Quick(_)
                     | Modal::Win(_)
-                    | Modal::Text(
-                        TextDialog::Pause { .. }
-                        | TextDialog::Confirm { .. }
-                        | TextDialog::GraphicsCheck(_)
-                        | TextDialog::Alert { .. }
-                        | TextDialog::Search(_)
-                        | TextDialog::NoMoves { .. },
-                    ),
+                    | Modal::Text(_),
                 ),
                 Some(_),
             )

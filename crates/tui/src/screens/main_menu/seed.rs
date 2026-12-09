@@ -131,7 +131,7 @@ impl SeedField {
         match (self.stop(), action) {
             (Stop::Field, _) => self.type_key(key),
             (Stop::Button(button), Some(Action::Select)) => self.press(button),
-            (Stop::Button(Button::Continue | Button::Back), Some(Action::Left | Action::Right)) => {
+            (Stop::Button(_), Some(Action::Left | Action::Right)) => {
                 self.focus = if self.focus == CONTINUE {
                     BACK
                 } else {
@@ -139,7 +139,7 @@ impl SeedField {
                 };
                 Step::Stay
             }
-            (Stop::Button(Button::Continue | Button::Back), _) => Step::Stay,
+            (Stop::Button(_), _) => Step::Stay,
         }
     }
 

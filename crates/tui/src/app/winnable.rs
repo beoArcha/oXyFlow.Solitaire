@@ -54,17 +54,14 @@ impl Stage {
     fn question(self) -> Question {
         match self {
             Stage::AtDeal => Question::Deal,
-            Stage::Checking(_) => Question::Here,
-            Stage::Known(Proof::Winnable | Proof::Unwinnable | Proof::Unknown) => Question::Here,
+            Stage::Checking(_) | Stage::Known(_) => Question::Here,
         }
     }
 
     fn is_checking(self) -> bool {
         match self {
             Stage::Checking(_) => true,
-            Stage::AtDeal | Stage::Known(Proof::Winnable | Proof::Unwinnable | Proof::Unknown) => {
-                false
-            }
+            Stage::AtDeal | Stage::Known(_) => false,
         }
     }
 

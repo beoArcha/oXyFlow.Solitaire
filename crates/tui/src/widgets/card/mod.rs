@@ -50,29 +50,14 @@ impl Face {
     pub const fn is_up(self) -> bool {
         match self {
             Face::Up(_) => true,
-            Face::Down
-            | Face::Slot(
-                Placeholder::None
-                | Placeholder::Ace
-                | Placeholder::King
-                | Placeholder::Thirteen
-                | Placeholder::Recycle
-                | Placeholder::Spent,
-            ) => false,
+            Face::Down | Face::Slot(_) => false,
         }
     }
 
     /// Whether the position is an empty slot.
     pub const fn is_slot(self) -> bool {
         match self {
-            Face::Slot(
-                Placeholder::None
-                | Placeholder::Ace
-                | Placeholder::King
-                | Placeholder::Thirteen
-                | Placeholder::Recycle
-                | Placeholder::Spent,
-            ) => true,
+            Face::Slot(_) => true,
             Face::Up(_) | Face::Down => false,
         }
     }
@@ -129,14 +114,7 @@ fn look(face: Face, mark: Mark, ctx: &ViewCtx<'_>) -> Look {
             }
         }
         Face::Down => back::style(ctx),
-        Face::Slot(
-            Placeholder::None
-            | Placeholder::Ace
-            | Placeholder::King
-            | Placeholder::Thirteen
-            | Placeholder::Recycle
-            | Placeholder::Spent,
-        ) => theme.style(Token::Slot, Token::Table),
+        Face::Slot(_) => theme.style(Token::Slot, Token::Table),
     };
     if low_vision && face.is_up() {
         fill = fill.add_modifier(Modifier::BOLD);
@@ -210,14 +188,7 @@ fn draw_with(
     match face {
         Face::Up(_) => painter.fill(interior, " ", look.fill),
         Face::Down => painter.fill(interior, back::pattern(ctx.glyphs), look.fill),
-        Face::Slot(
-            Placeholder::None
-            | Placeholder::Ace
-            | Placeholder::King
-            | Placeholder::Thirteen
-            | Placeholder::Recycle
-            | Placeholder::Spent,
-        ) => painter.fill(interior, " ", look.border),
+        Face::Slot(_) => painter.fill(interior, " ", look.border),
     }
     paint_frame(&mut painter, area, edges_for(ctx.glyphs, mark), look.border);
     let theme = ctx.theme;

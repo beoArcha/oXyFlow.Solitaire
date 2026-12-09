@@ -249,15 +249,7 @@ pub(crate) fn take_refused(modal: &mut Modal) -> bool {
         Modal::Quick(state) => std::mem::take(&mut state.refused),
         Modal::Moves(state) => std::mem::take(&mut state.refused),
         Modal::Win(dialog) => std::mem::take(&mut dialog.win.refused),
-        Modal::Help(_) | Modal::Guide(_) => false,
-        Modal::Text(
-            TextDialog::Pause { .. }
-            | TextDialog::Confirm { .. }
-            | TextDialog::GraphicsCheck(_)
-            | TextDialog::Alert { .. }
-            | TextDialog::Search(_)
-            | TextDialog::NoMoves { .. },
-        ) => false,
+        Modal::Help(_) | Modal::Guide(_) | Modal::Text(_) => false,
     }
 }
 

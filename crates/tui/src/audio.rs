@@ -55,12 +55,7 @@ impl SoundCue {
     /// the music already plays its new level, so a step of the music sounds in the menu.
     pub const fn channel(self) -> AudioChannel {
         match self {
-            Self::Celebration(
-                CelebrationId::DrumRoll1
-                | CelebrationId::DrumRoll2
-                | CelebrationId::Trumpets1
-                | CelebrationId::Trumpets2,
-            ) => AudioChannel::Win,
+            Self::Celebration(_) => AudioChannel::Win,
             Self::MenuStep(channel @ (AudioChannel::Game | AudioChannel::Win)) => channel,
             Self::MenuMove
             | Self::MenuSelect

@@ -123,14 +123,7 @@ impl Effect {
                 SearchCommand::Cancel => true,
                 SearchCommand::More | SearchCommand::PlayUnproven => false,
             },
-            Effect::Goto(
-                Screen::MainMenu
-                | Screen::GameSelect
-                | Screen::Board
-                | Screen::Settings
-                | Screen::Stats
-                | Screen::Achievements,
-            )
+            Effect::Goto(_)
             | Effect::Start { .. }
             | Effect::Replay { .. }
             | Effect::Resume

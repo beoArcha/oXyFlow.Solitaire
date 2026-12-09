@@ -1,7 +1,7 @@
 //! Localized messages of the last event, shown at the right end of the `Now:` row, and what a
 //! position shows.
 
-use oxysol_core::{Move, MoveError, PileRef, PileSnapshot};
+use oxysol_core::{Move, MoveError, PileSnapshot};
 
 use super::BoardScreen;
 use crate::announce::Look;
@@ -14,22 +14,8 @@ use crate::widgets::text::clip;
 pub(super) const fn error_key(error: &MoveError) -> &'static str {
     match error {
         MoveError::Unsupported => "board.error.unsupported",
-        MoveError::NoSuchPile(
-            PileRef::Stock
-            | PileRef::Waste
-            | PileRef::Foundation(_)
-            | PileRef::Tableau(_)
-            | PileRef::Cell(_)
-            | PileRef::Pyramid { .. },
-        ) => "board.error.no_such_pile",
-        MoveError::EmptySource(
-            PileRef::Stock
-            | PileRef::Waste
-            | PileRef::Foundation(_)
-            | PileRef::Tableau(_)
-            | PileRef::Cell(_)
-            | PileRef::Pyramid { .. },
-        ) => "board.error.empty_source",
+        MoveError::NoSuchPile(_) => "board.error.no_such_pile",
+        MoveError::EmptySource(_) => "board.error.empty_source",
         MoveError::FaceDown => "board.error.face_down",
         MoveError::InvalidSequence => "board.error.invalid_sequence",
         MoveError::TargetRejects => "board.error.target_rejects",

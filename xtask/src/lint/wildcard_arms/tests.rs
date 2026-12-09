@@ -1,4 +1,5 @@
 //! Unit tests for the wildcard-arms rule.
+
 use std::path::PathBuf;
 
 use super::*;
@@ -179,7 +180,27 @@ fn an_allowed_site_passes() {
 }
 
 #[test]
-fn wildcard_over_a_project_enum_payload_is_flagged() {
+fn a_named_sibling_payload_flags_the_wildcard() {
+    let code = r#"
+            fn pick(modal: Modal) -> u8 {
+                match modal {
+                    Modal::Text(TextDialog::Pause { .. }) => 1,
+                    Modal::Text(_) => 2,
+                    Modal::Help(_) => 3,
+                }
+            }
+        "#;
+    let findings = check(
+        &source(SAMPLE, code),
+        &project(&["Modal", "TextDialog"], &[("Modal", "Text")]),
+    );
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0].line, 5);
+    assert!(findings[0].message.contains("Modal::Text"));
+}
+
+#[test]
+fn variant_payload_wildcard_is_flagged() {
     let code = r#"
             fn pick(variant: Variant) -> u8 {
                 match variant {
@@ -198,6 +219,47 @@ fn wildcard_over_a_project_enum_payload_is_flagged() {
 }
 
 #[test]
+fn payload_wildcard_without_a_named_sibling_passes() {
+    let code = r#"
+            fn pick(error: MoveError) -> u8 {
+                match error {
+                    MoveError::NoSuchPile(_) => 1,
+                    MoveError::EmptySource(_) => 2,
+                    MoveError::FaceDown => 3,
+                }
+            }
+        "#;
+    let findings = check(
+        &source(SAMPLE, code),
+        &project(
+            &["MoveError", "PileRef"],
+            &[("MoveError", "NoSuchPile"), ("MoveError", "EmptySource")],
+        ),
+    );
+    assert!(findings.is_empty());
+}
+
+#[test]
+fn focus_item_payload_wildcard_passes() {
+    let code = r#"
+            fn pick(item: FocusItem) -> u8 {
+                match item {
+                    FocusItem::Variant(_) => 1,
+                    FocusItem::Heading(_) => 2,
+                }
+            }
+        "#;
+    let findings = check(
+        &source(SAMPLE, code),
+        &project(
+            &["FocusItem", "Variant", "Heading"],
+            &[("FocusItem", "Variant"), ("FocusItem", "Heading")],
+        ),
+    );
+    assert!(findings.is_empty());
+}
+
+#[test]
 fn binding_a_project_enum_payload_passes() {
     let code = r#"
             fn pick(variant: Variant) -> u8 {
@@ -210,23 +272,6 @@ fn binding_a_project_enum_payload_passes() {
     let findings = check(
         &source(SAMPLE, code),
         &project(&["Variant", "DrawCount"], &[("Variant", "Klondike")]),
-    );
-    assert!(findings.is_empty());
-}
-
-#[test]
-fn payload_of_a_non_project_type_passes() {
-    let code = r#"
-            fn pick(refusal: Refusal) -> u8 {
-                match refusal {
-                    Refusal::Error(_) => 1,
-                    Refusal::NoTargets => 2,
-                }
-            }
-        "#;
-    let findings = check(
-        &source(SAMPLE, code),
-        &project(&["Refusal", "Variant"], &[("Variant", "Klondike")]),
     );
     assert!(findings.is_empty());
 }

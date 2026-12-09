@@ -2,10 +2,11 @@
 //!
 //! A project enum is an `enum` declared in `crates/*/src`. Production code under
 //! `crates/tui/src` outside test code must name every variant where another arm already names
-//! one, so the next variant is a compile error instead of a silent default. A variant that wraps
-//! a project enum in its single unnamed field (`Variant::Klondike(DrawCount)`) must name that
-//! payload too: `Variant::Klondike(_)` would hide a new sub-variant. Open domains (characters,
-//! numbers, external crates' enums) keep their wildcard.
+//! one, so the next variant is a compile error instead of a silent default. A payload wildcard
+//! (`Variant::Klondike(_)`) is an error when a sibling arm of the same match names a specific
+//! payload of that variant, or when the enum is on [`PAYLOAD_EXHAUSTIVE`]; a wildcard over a
+//! payload nobody names (`MoveError::NoSuchPile(_)`) stays. Open domains (characters, numbers,
+//! external crates' enums) keep their wildcard.
 
 use std::collections::HashSet;
 use std::ffi::OsStr;
@@ -21,10 +22,13 @@ const RULE: &str = "wildcard-arms";
 const TUI_SOURCE: &str = "crates/tui/src";
 
 /// Wildcard arms over a project enum that are intended: file, enclosing function, and the reason.
-const ALLOWED: &[(&str, &str, &str)] = &[(
-    "crates/tui/src/screens/mod.rs",
-    "is_silent",
-    "every opened window and every board action is a sound; naming all Modal and Action members would only restate the types",
+const ALLOWED: &[(&str, &str, &str)] = &[];
+
+/// Project enums whose payload must always be named when matched directly: enum name and the
+/// reason. `Variant` is here because every game sub-rule is a deliberate interface choice.
+const PAYLOAD_EXHAUSTIVE: &[(&str, &str)] = &[(
+    "Variant",
+    "game sub-rules must be chosen explicitly, never by a default",
 )];
 
 /// The project enums: every `enum` name declared in the workspace crates, and every variant whose
@@ -191,19 +195,38 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
                 });
             }
         }
+        let impl_type = self.impl_types.last().and_then(Option::as_deref);
+        let mut payloads = Vec::new();
         for arm in &node.arms {
-            if let Some(name) = self
-                .payload_wildcard(&arm.pat)
-                .filter(|_| !self.is_allowed())
-            {
-                self.findings.push(Finding {
-                    rule: RULE,
-                    severity: Severity::Error,
-                    file: self.file.path.clone(),
-                    line: arm.pat.span().start().line,
-                    message: format!("wildcard over the project enum payload of `{name}`"),
-                });
+            direct_payloads(&arm.pat, self.enums, impl_type, &mut payloads);
+        }
+        let specifics: HashSet<(String, String)> = payloads
+            .iter()
+            .filter(|payload| !payload.wildcard)
+            .map(|payload| (payload.kind.clone(), payload.variant.clone()))
+            .collect();
+        let allowed = self.is_allowed();
+        for payload in &payloads {
+            if !payload.wildcard || allowed {
+                continue;
             }
+            let named = specifics.contains(&(payload.kind.clone(), payload.variant.clone()));
+            let exhaustive = PAYLOAD_EXHAUSTIVE
+                .iter()
+                .any(|(kind, _reason)| payload.kind == *kind);
+            if !named && !exhaustive {
+                continue;
+            }
+            self.findings.push(Finding {
+                rule: RULE,
+                severity: Severity::Error,
+                file: self.file.path.clone(),
+                line: payload.pat.span().start().line,
+                message: format!(
+                    "wildcard over the project enum payload of `{}::{}`",
+                    payload.kind, payload.variant
+                ),
+            });
         }
         syn::visit::visit_expr_match(self, node);
     }
@@ -225,11 +248,6 @@ impl Scanner<'_> {
         };
         scan.visit_pat(pat);
         scan.found
-    }
-
-    fn payload_wildcard(&self, pat: &syn::Pat) -> Option<String> {
-        let impl_type = self.impl_types.last().and_then(Option::as_deref);
-        payload_wildcard_in(pat, self.enums, impl_type)
     }
 
     fn is_allowed(&self) -> bool {
@@ -287,72 +305,72 @@ fn holds_project_enum(ty: &syn::Type, names: &HashSet<String>) -> bool {
     }
 }
 
-fn payload_wildcard_in(
-    pat: &syn::Pat,
+struct DirectPayload<'a> {
+    kind: String,
+    variant: String,
+    wildcard: bool,
+    pat: &'a syn::Pat,
+}
+
+fn direct_payloads<'a>(
+    pat: &'a syn::Pat,
     project: &ProjectEnums,
     impl_type: Option<&str>,
-) -> Option<String> {
+    out: &mut Vec<DirectPayload<'a>>,
+) {
     match pat {
-        syn::Pat::TupleStruct(tuple_struct) => {
-            if tuple_struct.elems.len() == 1
-                && matches!(tuple_struct.elems.first(), Some(syn::Pat::Wild(_)))
-                && let Some(name) = payload_name(&tuple_struct.path, project, impl_type)
-            {
-                return Some(name);
-            }
-            tuple_struct
-                .elems
-                .iter()
-                .find_map(|pat| payload_wildcard_in(pat, project, impl_type))
+        syn::Pat::Paren(paren) => direct_payloads(&paren.pat, project, impl_type, out),
+        syn::Pat::Reference(reference) => {
+            direct_payloads(&reference.pat, project, impl_type, out);
         }
-        syn::Pat::Paren(paren) => payload_wildcard_in(&paren.pat, project, impl_type),
-        syn::Pat::Reference(reference) => payload_wildcard_in(&reference.pat, project, impl_type),
-        syn::Pat::Or(or) => or
-            .cases
-            .iter()
-            .find_map(|pat| payload_wildcard_in(pat, project, impl_type)),
-        syn::Pat::Tuple(tuple) => tuple
-            .elems
-            .iter()
-            .find_map(|pat| payload_wildcard_in(pat, project, impl_type)),
-        syn::Pat::Slice(slice) => slice
-            .elems
-            .iter()
-            .find_map(|pat| payload_wildcard_in(pat, project, impl_type)),
-        syn::Pat::Struct(structure) => structure
-            .fields
-            .iter()
-            .find_map(|field| payload_wildcard_in(&field.pat, project, impl_type)),
-        syn::Pat::Ident(ident) => ident
-            .subpat
-            .as_ref()
-            .and_then(|(_, pat)| payload_wildcard_in(pat, project, impl_type)),
-        syn::Pat::Guard(guard) => payload_wildcard_in(&guard.pat, project, impl_type),
-        _ => None,
+        syn::Pat::Or(or) => {
+            for case in &or.cases {
+                direct_payloads(case, project, impl_type, out);
+            }
+        }
+        syn::Pat::Guard(guard) => direct_payloads(&guard.pat, project, impl_type, out),
+        syn::Pat::TupleStruct(tuple_struct) => {
+            if tuple_struct.elems.len() != 1 {
+                return;
+            }
+            let Some((kind, variant)) = payload_key(&tuple_struct.path, project, impl_type) else {
+                return;
+            };
+            let Some(payload) = tuple_struct.elems.first() else {
+                return;
+            };
+            let wildcard = matches!(payload, syn::Pat::Wild(_));
+            if wildcard || !is_catch_all(payload) {
+                out.push(DirectPayload {
+                    kind,
+                    variant,
+                    wildcard,
+                    pat,
+                });
+            }
+        }
+        _ => {}
     }
 }
 
-fn payload_name(
+fn payload_key(
     path: &syn::Path,
     project: &ProjectEnums,
     impl_type: Option<&str>,
-) -> Option<String> {
+) -> Option<(String, String)> {
     let mut segments = path.segments.iter();
     let first = segments.next()?.ident.to_string();
     let second = segments.next()?.ident.to_string();
     if segments.next().is_some() {
         return None;
     }
-    let enum_name = if first == "Self" {
+    let kind = if first == "Self" {
         impl_type?.to_owned()
     } else {
         first
     };
-    let name = (enum_name, second);
-    project
-        .payloads
-        .contains(&name)
-        .then(|| format!("{}::{}", name.0, name.1))
+    let name = (kind, second);
+    project.payloads.contains(&name).then_some(name)
 }
 
 fn is_catch_all(pat: &syn::Pat) -> bool {

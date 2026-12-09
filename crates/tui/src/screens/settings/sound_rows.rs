@@ -149,18 +149,8 @@ impl SoundField {
     pub const fn needs_output(self) -> bool {
         match self {
             Self::Style
-            | Self::Slider(
-                SoundSlider::Master
-                | SoundSlider::Channel(
-                    AudioChannel::Music
-                    | AudioChannel::Game
-                    | AudioChannel::Win
-                    | AudioChannel::Menu,
-                ),
-            )
-            | Self::Genre(
-                MusicGenre::Jazz | MusicGenre::Pop | MusicGenre::Electro | MusicGenre::Calm,
-            )
+            | Self::Slider(_)
+            | Self::Genre(_)
             | Self::MusicPlace
             | Self::FadesOnWin => true,
             Self::Celebration => false,
@@ -170,19 +160,9 @@ impl SoundField {
     /// Whether this row is a combined slider row.
     pub const fn is_slider(self) -> bool {
         match self {
-            Self::Slider(
-                SoundSlider::Master
-                | SoundSlider::Channel(
-                    AudioChannel::Music
-                    | AudioChannel::Game
-                    | AudioChannel::Win
-                    | AudioChannel::Menu,
-                ),
-            ) => true,
+            Self::Slider(_) => true,
             Self::Style
-            | Self::Genre(
-                MusicGenre::Jazz | MusicGenre::Pop | MusicGenre::Electro | MusicGenre::Calm,
-            )
+            | Self::Genre(_)
             | Self::MusicPlace
             | Self::FadesOnWin
             | Self::Celebration => false,
@@ -192,22 +172,8 @@ impl SoundField {
     /// Columns the row's label is indented under Music.
     pub const fn indent(self) -> usize {
         match self {
-            Self::MusicPlace
-            | Self::Genre(
-                MusicGenre::Jazz | MusicGenre::Pop | MusicGenre::Electro | MusicGenre::Calm,
-            )
-            | Self::FadesOnWin => 2,
-            Self::Style
-            | Self::Slider(
-                SoundSlider::Master
-                | SoundSlider::Channel(
-                    AudioChannel::Music
-                    | AudioChannel::Game
-                    | AudioChannel::Win
-                    | AudioChannel::Menu,
-                ),
-            )
-            | Self::Celebration => 0,
+            Self::MusicPlace | Self::Genre(_) | Self::FadesOnWin => 2,
+            Self::Style | Self::Slider(_) | Self::Celebration => 0,
         }
     }
 
@@ -228,9 +194,7 @@ impl SoundField {
         match self {
             Self::Style => "settings.desc.sound_style",
             Self::Slider(slider) => slider.description_key(),
-            Self::Genre(
-                MusicGenre::Jazz | MusicGenre::Pop | MusicGenre::Electro | MusicGenre::Calm,
-            ) => "settings.desc.genre",
+            Self::Genre(_) => "settings.desc.genre",
             Self::MusicPlace => "settings.desc.music_place",
             Self::FadesOnWin => "settings.desc.fades_on_win",
             Self::Celebration => "settings.desc.celebration",
