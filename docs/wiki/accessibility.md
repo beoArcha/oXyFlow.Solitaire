@@ -23,16 +23,18 @@ where to find it.
 
 ## Focus and the two lines under the board
 
-- The focused item is marked by a symbol (`►`, or `>` in ASCII). In windows, the active tab is shown in brackets,
-  bold and underlined, and the focused button is framed by `► ◄` in reverse video, so the two never look alike.
+- The focused item is marked by a symbol (`►`, or `>` in ASCII). In windows, the active tab is shown in brackets (or
+  `◄ ►` / `< >` when Help is docked), bold and underlined, and the focused button is framed by `► ◄` (`> <` in ASCII) in
+  reverse video, so the two never look alike.
 - Two lines under the board say in words what is going on:
   - `Now:` says where the cursor is and what it points at, for example `Now: Tableau 1: four of diamonds`. While you
     carry cards it names them, where they came from and how many targets they have.
   - `Do:` lists the keys that do something here and now, for example `s: turn stock | h: hint`. A key that cannot
     do anything at the moment is left out.
-- The possible moves panel (`v`) lists every action with its key, marks the ones that work now with `•` and the
-  others with `×`, and gives the reason when an action is not possible. The guide panel (`g`) marks the keys that
-  work now with `•` in the same way.
+- The possible moves panel (`v`) lists the game's actions with their keys, marks the ones that work now with `•` (`o` in
+  ASCII) and the others with `×` (`x` in ASCII), and gives the reason when an action is not possible (when vertical space
+  allows, or in the possible moves window). The guide panel (`g`) marks the keys that work now with `•` (`o` in ASCII) in
+  the same way.
 
 ## Signs beside the colors
 
@@ -53,7 +55,7 @@ where to find it.
   Esc goes back to the main menu. With the mouse: the wheel scrolls, a click selects a row, the scroll bar can be
   dragged, and Back is a button.
 - When you earn an achievement, a notice with its icon and the words `Achievement:` and its name appears for a few
-  seconds at the right end of the bottom line, on the board or in the main menu.
+  seconds at the right end of the `Now:` line on the board, or at the right end of the bottom line in the main menu.
 
 ## Color vision
 
