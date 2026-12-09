@@ -7,6 +7,7 @@ use super::super::menu_cues_tests::{click_label, cues_of, key, settings_screen};
 use super::*;
 use crate::audio::{AudioChannel, SoundCue};
 use crate::i18n::{Locale, t};
+use crate::screens::Effect;
 use crate::settings::GlyphMode;
 use crate::test_support::Harness;
 use crate::widgets::overlay::TextDialog;

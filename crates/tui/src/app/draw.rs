@@ -3,7 +3,7 @@
 use ratatui::Frame;
 use ratatui::widgets::Block;
 
-use super::{App, Screen};
+use super::App;
 use crate::screens::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay;
@@ -23,15 +23,10 @@ impl App {
         }
         let split = self.dock_split();
         let screen = split.map_or(area, |(_, rest)| rest);
-        self.menu
-            .set_other_pane_focused(split.is_some() && self.dock.focused);
-        match self.screen {
-            Screen::MainMenu => self.menu.draw(frame, screen, &ctx),
-            Screen::GameSelect => self.select.draw(frame, screen, &ctx),
-            Screen::Board => self.board.draw(frame, screen, &ctx),
-            Screen::Settings => self.settings_screen.draw(frame, screen, &ctx),
-            Screen::Stats => self.stats.draw(frame, screen, &ctx),
-        }
+        let other_focused = split.is_some() && self.dock.focused;
+        self.screens
+            .active_mut(self.screen)
+            .draw(frame, screen, other_focused, &ctx);
         if let Some(modal) = &self.modal {
             match split {
                 Some((rect, _)) => {
@@ -46,7 +41,8 @@ impl App {
                     self.modal_footer = FooterMap::default();
                 }
                 None => {
-                    self.modal_footer = overlay::draw(frame, area, modal, &self.board, &ctx);
+                    self.modal_footer =
+                        overlay::draw(frame, area, modal, &self.screens.board, &ctx);
                     overlay::dock::dock_view::draw_placement(
                         frame,
                         area,
@@ -59,7 +55,7 @@ impl App {
         }
         if let Some(focus) = self.quit_asked {
             let question = self.quit_question(focus);
-            self.modal_footer = overlay::draw(frame, area, &question, &self.board, &ctx);
+            self.modal_footer = overlay::draw(frame, area, &question, &self.screens.board, &ctx);
         }
     }
 }

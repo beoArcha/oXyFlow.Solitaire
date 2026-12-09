@@ -355,3 +355,30 @@ fn a_key_or_click_between_the_start_and_the_dialog_does_not_reach_the_game() {
         before
     );
 }
+
+#[test]
+fn chosen_origin_obeys_its_check_decision_without_rechecking() {
+    use crate::app::deals::Origin;
+    use oxysol_core::GameOptions;
+
+    let mut h = Harness::new();
+    h.app.begin_game(
+        KLONDIKE,
+        7,
+        GameOptions::DEFAULT,
+        true,
+        Origin::Chosen { check: false },
+    );
+    assert_eq!(h.solver.borrow().submitted.len(), 0);
+    assert_eq!(h.app.board().deal(), DealCheck::Unchecked);
+
+    h.app.begin_game(
+        KLONDIKE,
+        8,
+        GameOptions::DEFAULT,
+        true,
+        Origin::Chosen { check: true },
+    );
+    assert_eq!(h.solver.borrow().submitted.len(), 1);
+    assert_eq!(h.app.board().deal(), DealCheck::Checking);
+}

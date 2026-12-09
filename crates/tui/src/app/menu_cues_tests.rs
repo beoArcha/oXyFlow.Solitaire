@@ -10,6 +10,7 @@ use super::*;
 use crate::audio::{AudioChannel, SoundCue};
 use crate::i18n::t;
 use crate::input::Input;
+use crate::screens::Effect;
 use crate::test_support::Harness;
 use crate::widgets::overlay::TextDialog;
 

@@ -7,6 +7,7 @@ use super::*;
 use crate::action::Action;
 use crate::app::{ConsoleFont, DisplayDeps, FontStep, Zone};
 use crate::i18n::t;
+use crate::screens::Effect;
 use crate::screens::stats::StatsScreen;
 use crate::settings::DockSide;
 use crate::storage::memory::MemoryStorage;

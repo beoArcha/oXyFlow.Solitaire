@@ -53,6 +53,6 @@ impl App {
 
     pub(super) fn sync_preview_note(&mut self) {
         let previewing = self.previewing();
-        self.settings_screen.set_previewing(previewing);
+        self.screens.settings.set_previewing(previewing);
     }
 }
