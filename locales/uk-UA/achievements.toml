@@ -1,0 +1,46 @@
+# Strings of the achievements screen and achievement unlock notices.
+title = "Досягнення"
+earned_count = "Здобуто {earned} з {total}"
+empty = "Досягнень не визначено."
+load_failed = "Не вдалося прочитати досягнення."
+
+[header]
+achievement = "Досягнення"
+condition = "Умова"
+status_utc = "Здобуто (UTC)"
+status_local = "Здобуто (місц.)"
+
+[status]
+not_yet = "Ще ні"
+
+[button]
+back = "Назад"
+
+[footer]
+scroll = "Вгору Вниз Гортати"
+button = "Кнопка"
+list = "Список"
+back = "Назад"
+
+[notice]
+earned = "Досягнення: {name}"
+
+[item.first_game]
+name = "Перша гра"
+condition = "Почни свою першу гру"
+
+[item.first_win]
+name = "Перша перемога"
+condition = "Виграй гру"
+
+[item.first_restart]
+name = "Перший перезапуск"
+condition = "Перезапусти гру"
+
+[item.win_after_restart]
+name = "Перемога після рестарту"
+condition = "Виграй гру після перезапуску"
+
+[item.ten_wins]
+name = "Десять перемог"
+condition = "Виграй 10 ігор"

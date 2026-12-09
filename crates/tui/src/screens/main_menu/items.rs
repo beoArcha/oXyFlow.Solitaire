@@ -56,6 +56,10 @@ pub(super) fn entries(has_saved_game: bool) -> Vec<Entry> {
             Activation::Effect(Effect::Goto(Screen::Stats)),
         ),
         Entry::new(
+            "menu.achievements",
+            Activation::Effect(Effect::Goto(Screen::Achievements)),
+        ),
+        Entry::new(
             "common.menu.settings",
             Activation::Effect(Effect::Goto(Screen::Settings)),
         ),

@@ -17,7 +17,7 @@ pub(crate) struct Sources {
 }
 
 /// How many area files every locale has.
-pub(crate) const AREA_COUNT: usize = 10;
+pub(crate) const AREA_COUNT: usize = 11;
 
 macro_rules! area {
     ($locale:literal, $area:literal) => {
@@ -49,6 +49,7 @@ macro_rules! sources {
                 area!($locale, "audio"),
                 area!($locale, "rules"),
                 area!($locale, "stats"),
+                area!($locale, "achievements"),
             ],
         }
     };

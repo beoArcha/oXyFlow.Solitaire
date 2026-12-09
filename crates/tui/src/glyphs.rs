@@ -4,6 +4,7 @@
 //! Use Area glyphs of the oXySol card font. The Unicode set uses only WGL4 symbols, which every
 //! common terminal font draws.
 
+use oxysol_core::achievements::AchievementIcon;
 use oxysol_core::{Color as SuitColor, Rank, Suit};
 use ratatui::widgets::BorderType;
 
@@ -70,6 +71,8 @@ pub struct Glyphs {
     pub favourite: &'static str,
     /// Mark of a game that is not in the favourites.
     pub not_favourite: &'static str,
+    /// Sign of an achievement that has not been earned yet.
+    pub achievement_unearned: &'static str,
     pub border: BorderType,
 }
 
@@ -103,6 +106,7 @@ const UNICODE: Glyphs = Glyphs {
     star: "★",
     favourite: "♥",
     not_favourite: "·",
+    achievement_unearned: "·",
     border: BorderType::Plain,
 };
 
@@ -136,6 +140,7 @@ const ASCII: Glyphs = Glyphs {
     star: "*",
     favourite: "!",
     not_favourite: ".",
+    achievement_unearned: "-",
     border: BorderType::Plain,
 };
 
@@ -211,6 +216,24 @@ impl Glyphs {
             None => self.proof_unchecked,
         }
     }
+
+    /// The icon of an achievement in the active glyph mode.
+    pub const fn achievement_icon(&self, icon: AchievementIcon) -> &'static str {
+        if self.unicode {
+            icon.unicode
+        } else {
+            icon.ascii
+        }
+    }
+
+    /// The sign shown for an achievement: its icon when earned, else [`Self::achievement_unearned`].
+    pub const fn achievement_sign(&self, icon: AchievementIcon, earned: bool) -> &'static str {
+        if earned {
+            self.achievement_icon(icon)
+        } else {
+            self.achievement_unearned
+        }
+    }
 }
 
 #[cfg(test)]
@@ -245,6 +268,7 @@ mod tests {
             &glyphs.star,
             &glyphs.favourite,
             &glyphs.not_favourite,
+            &glyphs.achievement_unearned,
         ]);
         for text in all {
             assert!(text.is_ascii(), "{text}");
@@ -346,5 +370,36 @@ mod tests {
         assert_eq!(glyphs.border, BorderType::Plain);
         assert_ne!(glyphs.focus_left, "▶");
         assert_ne!(glyphs.focus_right, "◀");
+    }
+
+    #[test]
+    fn achievement_icons_and_unearned_signs_are_valid_and_distinct() {
+        use oxysol_core::achievements::REGISTRY;
+
+        let unicode = Glyphs::new(GlyphMode::Unicode);
+        let ascii = Glyphs::new(GlyphMode::Ascii);
+        assert_eq!(unicode.achievement_unearned, "·");
+        assert_eq!(ascii.achievement_unearned, "-");
+        assert!(is_wgl4('·'));
+
+        for entry in REGISTRY {
+            let u = unicode.achievement_icon(entry.icon);
+            let a = ascii.achievement_icon(entry.icon);
+            assert_eq!(u.chars().count(), 1, "{}", entry.id());
+            assert!(u.chars().all(is_wgl4), "{} -> {u:?}", entry.id());
+            assert!(!a.is_empty() && a.bytes().all(|b| b.is_ascii_graphic()));
+            assert_ne!(u, unicode.achievement_unearned, "{}", entry.id());
+            assert_ne!(a, ascii.achievement_unearned, "{}", entry.id());
+            assert_eq!(unicode.achievement_sign(entry.icon, true), u);
+            assert_eq!(
+                unicode.achievement_sign(entry.icon, false),
+                unicode.achievement_unearned
+            );
+            assert_eq!(ascii.achievement_sign(entry.icon, true), a);
+            assert_eq!(
+                ascii.achievement_sign(entry.icon, false),
+                ascii.achievement_unearned
+            );
+        }
     }
 }

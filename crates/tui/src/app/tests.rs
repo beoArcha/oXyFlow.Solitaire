@@ -343,6 +343,14 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
             h.app.apply(Effect::Goto(Screen::Stats));
             h.press(KeyCode::Down);
         }
+        Screen::Achievements => {
+            h.app.apply(Effect::Goto(Screen::Achievements));
+            if action == Action::Select {
+                h.press(KeyCode::Tab);
+            } else {
+                h.press(KeyCode::Down);
+            }
+        }
     }
     if matches!(action, Action::Dock | Action::DockFocus) {
         h.type_char('?');
@@ -361,6 +369,7 @@ fn every_help_key_of_every_screen_does_something_when_pressed() {
         Screen::Board,
         Screen::Settings,
         Screen::Stats,
+        Screen::Achievements,
     ] {
         for binding in KEY_TABLE
             .iter()

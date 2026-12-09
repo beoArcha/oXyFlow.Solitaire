@@ -99,6 +99,7 @@ pub enum ScreenKind {
     Board,
     Settings,
     Stats,
+    Achievements,
 }
 
 /// Which modal dialog is open.
@@ -360,6 +361,7 @@ impl App {
             Active::Board(board) => self.board_snapshot(board),
             Active::Settings(settings) => self.settings_snapshot(settings),
             Active::Stats(stats) => Self::stats_snapshot(stats),
+            Active::Achievements(achievements) => Self::achievements_snapshot(achievements),
         }
     }
 
@@ -449,53 +451,68 @@ impl App {
             Tab::Sound => "sound",
             Tab::Gameplay => "gameplay",
         };
-        ScreenData {
-            mode: Some(mode.to_owned()),
-            focus: field.map(|f| FocusSnapshot {
-                area: "settings".to_owned(),
-                target: f.label_key().to_owned(),
-                index: Some(index),
-                label: Some(t(f.label_key()).into_owned()),
-            }),
-            tooltip_visible: false,
-            status_line: previewing.then(|| t("settings.preview.note").into_owned()),
-            last_error: None,
-        }
+        let focus = field.map(|f| {
+            (
+                "settings",
+                f.label_key(),
+                Some(index),
+                Some(t(f.label_key()).into_owned()),
+            )
+        });
+        let status = previewing.then(|| t("settings.preview.note").into_owned());
+        simple_screen(mode, focus, (status, None))
     }
 
     fn stats_snapshot(stats: &crate::screens::stats::StatsScreen) -> ScreenData {
         let s = stats.dev_state();
-        ScreenData {
-            mode: Some("history".to_owned()),
-            focus: Some(FocusSnapshot {
-                area: "stats".to_owned(),
-                target: s.focus_target.to_owned(),
-                index: s.focus_index,
-                label: None,
-            }),
-            tooltip_visible: false,
-            status_line: s.status_line,
-            last_error: s.last_error,
-        }
+        simple_screen(
+            "history",
+            Some(("stats", s.focus_target, s.focus_index, None)),
+            (s.status_line, s.last_error),
+        )
+    }
+
+    fn achievements_snapshot(
+        achievements: &crate::screens::achievements::AchievementsScreen,
+    ) -> ScreenData {
+        let s = achievements.dev_state();
+        simple_screen(
+            "achievements",
+            Some(("achievements", s.focus_target, s.focus_index, s.focus_label)),
+            (None, s.last_error),
+        )
+    }
+}
+
+fn simple_screen(
+    mode: &str,
+    focus: Option<(&str, &str, Option<usize>, Option<String>)>,
+    messages: (Option<String>, Option<String>),
+) -> ScreenData {
+    ScreenData {
+        mode: Some(mode.to_owned()),
+        focus: focus.map(|(area, target, index, label)| FocusSnapshot {
+            area: area.to_owned(),
+            target: target.to_owned(),
+            index,
+            label,
+        }),
+        tooltip_visible: false,
+        status_line: messages.0,
+        last_error: messages.1,
     }
 }
 
 fn game_select_data(area: &str, mode: &str, state: DevGameSelect) -> ScreenData {
-    ScreenData {
-        mode: Some(mode.to_owned()),
-        focus: Some(FocusSnapshot {
-            area: area.to_owned(),
-            target: state.focus_target.to_owned(),
-            index: state.focus_index,
-            label: state
-                .variant
-                .map(|v| t(variant_label_key(v)).into_owned())
-                .or(state.label),
-        }),
-        tooltip_visible: false,
-        status_line: None,
-        last_error: None,
-    }
+    let label = state
+        .variant
+        .map(|v| t(variant_label_key(v)).into_owned())
+        .or(state.label);
+    simple_screen(
+        mode,
+        Some((area, state.focus_target, state.focus_index, label)),
+        (None, None),
+    )
 }
 
 fn modal_focus(modal: &Modal) -> FocusSnapshot {

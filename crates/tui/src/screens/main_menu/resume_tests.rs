@@ -182,7 +182,7 @@ fn the_menu_fits_at_100_by_30_in_every_offered_locale() {
         let resume = row_of(&lines, &resume_text);
         let quit = t("common.menu.quit").into_owned();
         let quit_row = row_of(&lines, &quit);
-        assert_eq!(quit_row, resume + 8, "{locale:?}: Quit below the gap");
+        assert_eq!(quit_row, resume + 9, "{locale:?}: Quit below the gap");
         assert!(lines[resume + 1].trim().is_empty(), "{locale:?}");
     }
     set_locale(Locale::EnUs);

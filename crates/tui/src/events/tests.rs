@@ -39,8 +39,8 @@ impl Observer for NoticeEmitter {
 }
 
 #[derive(Default)]
-struct LogCapture {
-    entries: Arc<Mutex<Vec<(Level, String)>>>,
+pub(super) struct LogCapture {
+    pub(super) entries: Arc<Mutex<Vec<(Level, String)>>>,
 }
 
 struct MessageVisitor(String);

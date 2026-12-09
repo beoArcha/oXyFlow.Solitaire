@@ -1,0 +1,46 @@
+# Strings of the achievements screen and achievement unlock notices.
+title = "Achievements"
+earned_count = "{earned} of {total} earned"
+empty = "No achievements are defined."
+load_failed = "The achievements could not be read."
+
+[header]
+achievement = "Achievement"
+condition = "Condition"
+status_utc = "Earned (UTC)"
+status_local = "Earned (local)"
+
+[status]
+not_yet = "Not yet"
+
+[button]
+back = "Back"
+
+[footer]
+scroll = "Up Down Scroll"
+button = "Button"
+list = "List"
+back = "Back"
+
+[notice]
+earned = "Achievement: {name}"
+
+[item.first_game]
+name = "First game"
+condition = "Start your first game"
+
+[item.first_win]
+name = "First win"
+condition = "Win a game"
+
+[item.first_restart]
+name = "First restart"
+condition = "Restart a game"
+
+[item.win_after_restart]
+name = "Win after restart"
+condition = "Win a game after restarting"
+
+[item.ten_wins]
+name = "Ten wins"
+condition = "Win 10 games"

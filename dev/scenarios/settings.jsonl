@@ -2,6 +2,7 @@
 {"cmd":"key","key":"Down","include_state":false}
 {"cmd":"key","key":"Down","include_state":false}
 {"cmd":"key","key":"Down","include_state":false}
+{"cmd":"key","key":"Down","include_state":false}
 {"cmd":"key","key":"Enter","include_state":false}
 {"cmd":"snapshot","name":"popular","include_text":false,"include_state":false}
 {"cmd":"key","key":"Tab","include_state":false}

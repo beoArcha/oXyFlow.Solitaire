@@ -435,7 +435,7 @@ mod device_tests {
         let script = FakeScript::default();
         script.push_ok(44_100);
         let mut app = app_with(audio::with_opener(script.opener(), 7));
-        for _ in 0..3 {
+        for _ in 0..4 {
             press(&mut app, KeyCode::Down);
         }
         press(&mut app, KeyCode::Enter);

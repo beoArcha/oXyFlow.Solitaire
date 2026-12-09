@@ -1,0 +1,46 @@
+# Strings of the achievements screen and achievement unlock notices.
+title = "Prestaties"
+earned_count = "{earned} van {total} behaald"
+empty = "Geen prestaties gedefinieerd."
+load_failed = "De prestaties konden niet worden gelezen."
+
+[header]
+achievement = "Prestatie"
+condition = "Voorwaarde"
+status_utc = "Behaald (UTC)"
+status_local = "Behaald (lokaal)"
+
+[status]
+not_yet = "Nog niet"
+
+[button]
+back = "Terug"
+
+[footer]
+scroll = "Op Neer Scrollen"
+button = "Knop"
+list = "Lijst"
+back = "Terug"
+
+[notice]
+earned = "Prestatie: {name}"
+
+[item.first_game]
+name = "Eerste spel"
+condition = "Start je eerste spel"
+
+[item.first_win]
+name = "Eerste winst"
+condition = "Win een spel"
+
+[item.first_restart]
+name = "Eerste herstart"
+condition = "Herstart een spel"
+
+[item.win_after_restart]
+name = "Winst na herstart"
+condition = "Win een spel na herstart"
+
+[item.ten_wins]
+name = "Tien keer winnen"
+condition = "Win 10 spellen"

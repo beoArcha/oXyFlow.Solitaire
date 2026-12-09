@@ -60,6 +60,7 @@ mod tests {
             Screen::GameSelect,
             Screen::Settings,
             Screen::Stats,
+            Screen::Achievements,
         ];
         for binding in KEY_TABLE.iter() {
             let Some(&screen) = screens

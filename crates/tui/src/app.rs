@@ -1,6 +1,8 @@
 //! The application shell: screens, the modal layer, settings and the services behind `Deps`.
 //! Screens never change shared state themselves; they return an [`Effect`] and `App` applies it.
 
+use std::cell::RefCell;
+use std::rc::Rc;
 use std::time::Instant;
 
 #[cfg(test)]
@@ -21,14 +23,17 @@ use crate::caps::TerminalCaps;
 use crate::card_style::{CardStyles, DEFAULT_BACK, DEFAULT_FRONT};
 use crate::celebration::CelebrationPicker;
 use crate::clipboard::Clipboard;
-use crate::events::{AppEvent, Dispatcher, LogObserver, Notice, NoticeQueue, Observer, Outbox};
+use crate::events::{
+    AchievementObserver, AppEvent, CounterObserver, Dispatcher, LogObserver, Notice, NoticeQueue,
+    Observer, Outbox, SharedStorage,
+};
 use crate::glyphs::Glyphs;
 use crate::i18n;
 use crate::screens::board::BoardScreen;
 use crate::screens::settings::options::Field;
 use crate::settings::{DEFAULT_SOUND_STYLE, Settings};
 use crate::solver::Solver;
-use crate::storage::{AssistCounters, GameId, SavedGame, Storage, StorageError};
+use crate::storage::{AssistCounters, GameId, SavedGame, StorageError};
 use crate::theme::{Theme, ThemeId, UserTheme};
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay;
@@ -50,6 +55,7 @@ pub enum Screen {
     Board,
     Settings,
     Stats,
+    Achievements,
 }
 
 macro_rules! view_ctx {
@@ -72,7 +78,7 @@ macro_rules! view_ctx {
 
 /// The whole application state.
 pub struct App {
-    storage: Box<dyn Storage>,
+    storage: SharedStorage,
     audio: Box<dyn Audio>,
     clipboard: Box<dyn Clipboard>,
     seeds: Box<dyn FnMut() -> u64>,
@@ -139,8 +145,11 @@ impl App {
         } = deps;
         let (display, priority) = display.split_priority();
         let settings = Settings::for_caps(&caps);
+        let storage = Rc::new(RefCell::new(storage));
         let mut dispatcher = Dispatcher::new();
         dispatcher.register(Box::new(LogObserver));
+        dispatcher.register(Box::new(CounterObserver::new(Rc::clone(&storage))));
+        dispatcher.register(Box::new(AchievementObserver::new(Rc::clone(&storage))));
         let mut app = Self {
             storage,
             audio,
@@ -231,7 +240,8 @@ impl App {
     }
 
     fn load_stored_state(&mut self) {
-        match self.storage.load_settings() {
+        let settings_result = self.storage.borrow().load_settings();
+        match settings_result {
             Ok(Some(stored)) => {
                 self.settings = Settings {
                     locale: stored.locale.or_source(),
@@ -244,7 +254,8 @@ impl App {
                 self.modal = Some(Modal::alert("common.error.settings_load"));
             }
         }
-        match self.storage.load_game() {
+        let game_result = self.storage.borrow().load_game();
+        match game_result {
             Ok(saved) => self.saved = saved,
             Err(error) => {
                 tracing::warn!(%error, "saved game could not be loaded");

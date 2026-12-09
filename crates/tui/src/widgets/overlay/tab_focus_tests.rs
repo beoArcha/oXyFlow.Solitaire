@@ -257,7 +257,7 @@ fn settings_dialogs_and_confirmations_update_button_focus_by_keyboard_and_mouse(
         ColorDepth::Ansi16,
         false,
     );
-    for _ in 0..3 {
+    for _ in 0..4 {
         settings_h.press(KeyCode::Down);
     }
     settings_h.press(KeyCode::Enter);
