@@ -34,6 +34,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Run the landing test
+        run: node docs/site/landing.test.js
       - name: Determine release tag
         id: tag
         env:
@@ -78,6 +80,8 @@ jobs:
           fi
       - name: Build the site
         run: mdbook build docs/site
+      - name: Check internal links and fragments
+        run: node docs/site/check-links.js --html docs/site/book
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.1
         with:
           path: docs/site/book

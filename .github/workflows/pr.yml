@@ -96,16 +96,29 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Detect changes to docs/site
+      - name: Detect changes to the site, the wiki and the README
         id: filter
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -q '^docs/site/'; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+          files=$(git diff --name-only "origin/$BASE_REF...HEAD")
+          if printf '%s\n' "$files" | grep -q '^docs/site/'; then
+            echo "site=true" >> "$GITHUB_OUTPUT"
           else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "site=false" >> "$GITHUB_OUTPUT"
           fi
+          if printf '%s\n' "$files" | grep -qE '^(docs/wiki/|README\.md$)'; then
+            echo "markdown=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "markdown=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run the landing test
+        run: node docs/site/landing.test.js
+      - name: Check the links in the wiki and the README
+        if: steps.filter.outputs.markdown == 'true'
+        run: node docs/site/check-links.js --markdown README.md docs/wiki
       - name: Install mdBook
-        if: steps.filter.outputs.changed == 'true'
+        if: steps.filter.outputs.site == 'true'
         run: |
           set -eu
           dir="$RUNNER_TEMP/mdbook"
@@ -115,31 +128,11 @@ jobs:
           tar -xzf "$dir/mdbook.tar.gz" -C "$dir"
           echo "$dir" >> "$GITHUB_PATH"
       - name: Build the site
-        if: steps.filter.outputs.changed == 'true'
+        if: steps.filter.outputs.site == 'true'
         run: mdbook build docs/site
-      - name: Check internal links
-        if: steps.filter.outputs.changed == 'true'
-        run: |
-          broken=0
-          while IFS= read -r html; do
-            dir="$(dirname "$html")"
-            while IFS= read -r link; do
-              [ -z "$link" ] && continue
-              if [[ "$link" =~ ^(https?:|mailto:|javascript:|#|/) || "$link" =~ (RELEASE_URL|\{\{|%7B%7B) ]]; then
-                continue
-              fi
-              target="${link%%[#?]*}"
-              [ -z "$target" ] && continue
-              if [ ! -e "$dir/$target" ]; then
-                echo "::error file=$html::Broken link '$link' (target '$dir/$target' not found)"
-                broken=$((broken + 1))
-              fi
-            done < <(grep -oE '(href|src)="[^"]+"' "$html" | sed -E 's/^(href|src)="([^"]+)"/\2/')
-          done < <(find docs/site/book -type f -name '*.html')
-          if [ "$broken" -gt 0 ]; then
-            echo "Found $broken broken link(s)"
-            exit 1
-          fi
+      - name: Check internal links and fragments
+        if: steps.filter.outputs.site == 'true'
+        run: node docs/site/check-links.js --html docs/site/book
 
   install-scripts-lint:
     runs-on: ubuntu-latest
