@@ -21,7 +21,7 @@ Assemble eight complete same-suit runs from King down to Ace and move them to th
 ## Stock
 
 - Deals one face-up card onto each of the 10 columns.
-- Not allowed while any column is empty.
+- Not allowed while any column is empty, unless the rule option below allows it.
 - Not allowed when the stock is empty.
 
 ## Winning
@@ -34,3 +34,8 @@ Assemble eight complete same-suit runs from King down to Ace and move them to th
 - **1 suit:** 8 × spades.
 - **2 suits:** 4 × spades and 4 × hearts.
 - **4 suits:** 2 full decks.
+
+## Rule options
+
+**Spider deal rule** in Settings, Gameplay changes the next Spider game: Columns filled first (default) or Even with an
+empty column. The winnable search, the curated deals and the winnable check (`w`) work only with the default.

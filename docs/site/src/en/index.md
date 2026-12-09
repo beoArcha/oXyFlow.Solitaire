@@ -2,12 +2,13 @@
 
 # oXySol
 
-Fourteen solitaire games for the terminal: **Klondike, Spider, FreeCell, Pyramid, the Yukon family and Golf**, in one
-program, `oxysol`. It runs in any modern terminal and is played with the keyboard or the mouse.
+Twenty-one solitaire games for the terminal: **Klondike, Spider, the FreeCell family, Pyramid, the Yukon family, the
+Scorpion family, Golf and TriPeaks**, in one program, `oxysol`. It runs in any modern terminal and is played with the
+keyboard or the mouse.
 
 ![Klondike in oXySol: the board, the guide panel and the possible moves panel](../img/en/klondike.svg)
 
-**Status:** pre-release, in development.
+**Status:** test release 0.7, in development.
 
 ## Get it
 
@@ -15,10 +16,11 @@ program, `oxysol`. It runs in any modern terminal and is played with the keyboar
 All builds are on the [releases page](https://github.com/beoArcha/oXyFlow.Solitaire/releases).
 
 - [Download a build or build it from source](../install.md) on Windows, Linux or macOS.
-- [Features](../features.md): curated deals by difficulty, hints, low vision and color vision, card styles,
-  statistics and languages.
-- [Screenshots and animations](../gallery.md) of every game and screen.
+- [Features](../features.md): rule options, winnable deals and curated deals by difficulty, hints, low vision and
+  color vision, card styles, statistics, achievements and languages.
+- [Screenshots and animations](../gallery.md) of games and screens.
 
 Source code and issues: [beoArcha/oXyFlow.Solitaire](https://github.com/beoArcha/oXyFlow.Solitaire).
 The rules of the games are in the
-[wiki](https://github.com/beoArcha/oXyFlow.Solitaire/tree/main/docs/wiki/rules) (English).
+[wiki](https://github.com/beoArcha/oXyFlow.Solitaire/tree/main/docs/wiki/rules) (English), and so is the
+[accessibility page](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md).

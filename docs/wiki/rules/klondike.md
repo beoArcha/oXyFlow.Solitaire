@@ -14,7 +14,7 @@ Move all 52 cards to the four foundations.
 
 ## Moves
 
-- **Tableau:** Descending, alternating colors. Any correctly ordered run of face-up cards may move. An empty column takes only a king (or a run starting with one).
+- **Tableau:** Descending, alternating colors. Any correctly ordered run of face-up cards may move. An empty column takes only a king (or a run starting with one), unless the rule option below allows any card.
 - **Foundations:** By suit, ascending from ace to king. An ace goes to any empty foundation.
 - **Allowed moves:**
   - Waste to tableau or foundation.
@@ -26,7 +26,7 @@ Move all 52 cards to the four foundations.
 ## Stock
 
 - Draws 1 or 3 cards to the waste (fewer if fewer remain).
-- With an empty stock and a non-empty waste, it turns the waste back into the stock in the original order; passes are unlimited.
+- With an empty stock and a non-empty waste, it turns the waste back into the stock in the original order; passes are unlimited unless the rule option below limits them.
 - When both the stock and the waste are empty, no cards can be drawn.
 
 ## Winning
@@ -37,3 +37,13 @@ Move all 52 cards to the four foundations.
 
 - **Draw 1:** Draws 1 card from the stock to the waste.
 - **Draw 3:** Draws 3 cards from the stock to the waste (fewer if fewer remain). Only the top waste card is playable.
+
+## Rule options
+
+Two rows in Settings, Gameplay change the rules of the next Klondike game, Draw 1 and Draw 3 alike:
+
+- **Klondike stock passes:** Unlimited (default), 3 or 1. With 3, the waste turns back into the stock twice; with 1,
+  never.
+- **Klondike empty column:** King only (default) or Any card.
+
+The winnable search, the curated deals and the winnable check (`w`) work only with the defaults.

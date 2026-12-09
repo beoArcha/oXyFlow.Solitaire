@@ -50,4 +50,15 @@ None of the FreeCell-family variants have a stock, and drawing from a stock is n
 - **Baker's Game:** Same deal, cells, foundations, run limit, and win as FreeCell, except columns build down in the same suit instead of alternating colors.
 - **Eight Off:** 8 columns of 6 cards, 8 free cells (4 filled at the start), same-suit building, kings only on empty columns, run limit `free cells + 1`.
 - **Seahaven Towers:** 10 columns of 5 cards, 4 free cells (2 middle cells filled at the start), same-suit building, kings only on empty columns, run limit `free cells + 1`.
-- **Cells (rule option):** FreeCell and Baker's Game can be played with 1, 2, 3, or 4 free cells (4 by default). Eight Off always has 8 cells and Seahaven Towers always has 4.
+
+## Rule options
+
+**FreeCell free cells** in Settings, Gameplay sets the cells of the next FreeCell or Baker's Game: 1, 2, 3 or 4
+(default). Eight Off always has 8 cells and Seahaven Towers always has 4. The winnable search, the curated deals and
+the winnable check (`w`) work only with 4.
+
+## Winnable deals
+
+The solver covers all four games with their default rules. With "Winnable deals only" on, a new game is a deal the
+solver has proven winnable. On seeds 0–49, Eight Off was 100 % winnable and Seahaven Towers 80 % winnable, 18 %
+unwinnable and 2 % unknown.
