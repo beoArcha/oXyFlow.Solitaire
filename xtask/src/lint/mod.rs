@@ -19,12 +19,10 @@ use crate::error::XtaskError;
 
 const EXCEPTIONS_FILE: &str = "lint-exceptions.toml";
 
-const RULES: [fn(&SourceFile) -> Vec<Finding>; 5] = [
-    loc::check,
-    nesting::check,
-    comments::check,
-    err_arms::check,
-    err_types::check,
+const SYNTAX_RULES: [fn(&SourceFile, &syn::File) -> Vec<Finding>; 3] = [
+    nesting::check_syntax,
+    err_arms::check_syntax,
+    err_types::check_syntax,
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,12 +53,30 @@ struct Exception {
 
 pub fn run(root: &Path) -> Result<(), XtaskError> {
     let (exceptions, mut findings) = load_exceptions(root)?;
-    let enums = wildcard_arms::project_enums(root)?;
-    for file in collect_sources(root)? {
-        for rule in RULES {
-            findings.extend(rule(&file));
+    let sources: Vec<(SourceFile, Option<syn::File>)> = collect_sources(root)?
+        .into_iter()
+        .map(|file| {
+            let syntax = syn::parse_file(&file.text).ok();
+            (file, syntax)
+        })
+        .collect();
+    let enums = wildcard_arms::project_enums_from_asts(
+        sources
+            .iter()
+            .filter_map(|(file, syntax)| syntax.as_ref().map(|ast| (file.path.as_path(), ast))),
+    );
+    for (file, syntax) in &sources {
+        findings.extend(loc::check(file));
+        if let Some(ast) = syntax {
+            findings.extend(nesting::check_syntax(file, ast));
         }
-        findings.extend(wildcard_arms::check(&file, &enums));
+        findings.extend(comments::check_syntax(file, syntax.as_ref()));
+        if let Some(ast) = syntax {
+            for rule in &SYNTAX_RULES[1..] {
+                findings.extend(rule(file, ast));
+            }
+            findings.extend(wildcard_arms::check_syntax(file, ast, &enums));
+        }
     }
     findings.extend(text_rule_findings(root)?);
     findings.retain(|finding| !is_excepted(finding, &exceptions));

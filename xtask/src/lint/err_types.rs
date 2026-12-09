@@ -11,16 +11,20 @@ use super::{Finding, Severity, SourceFile};
 
 const RULE_NAME: &str = "err-types";
 
+#[cfg(test)]
 pub fn check(file: &SourceFile) -> Vec<Finding> {
     let Ok(file_ast) = syn::parse_file(&file.text) else {
         return Vec::new();
     };
+    check_syntax(file, &file_ast)
+}
 
+pub fn check_syntax(file: &SourceFile, file_ast: &syn::File) -> Vec<Finding> {
     let mut visitor = ErrTypesVisitor {
         file_path: file.path.clone(),
         findings: Vec::new(),
     };
-    visitor.visit_file(&file_ast);
+    visitor.visit_file(file_ast);
     visitor.findings
 }
 
