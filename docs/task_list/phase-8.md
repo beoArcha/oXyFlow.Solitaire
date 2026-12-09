@@ -1312,8 +1312,8 @@ over 300 lines, five of them within 20 lines of the error; the next feature in o
 
 - **Owner:** Medium (implementer Hydrogen or DeepSeek Flash, one pull request per group; reviewer Opus)
 - **Priority:** P2 for the first group, P3 for the rest. Owner request 2026-12-09 (decision T-74).
-- **Depends on:** —; the first group goes before O-160 and P8-62, which change `main_menu.rs`, `achievements.rs` and the
-  game menu.
+- **Depends on:** —; the first group goes before O-160 and P8-62, which change `main_menu.rs` and the game menu (Group 2's
+  `achievements.rs` is also changed by O-160).
 - **Files:** the files below, the new modules split off them, `docs/tech/architecture.md` where a module path in a contract
   changes, tests that move with their code
 - **Problem:** `cargo xtask lint` on 2026-12-09 (code lines, warning above 300, error above 500):
@@ -1329,9 +1329,10 @@ over 300 lines, five of them within 20 lines of the error; the next feature in o
     `crates/tui/src/screens/main_menu/seed_screen.rs` 323, `crates/mst/src/headers/fields.rs` 320,
     `crates/music/src/synth/voice.rs` 306, `src/main.rs` 305, `crates/tui/src/widgets/overlay/dock/dock_view.rs` 301.
 - **Fix:** split each file along its responsibilities (drawing, input, state, data tables), not by line count: a new
-  module has one reason to change and a name that says it. Data-only tables (`wgl4.rs`, `token_data.rs`, `table.rs`) may
-  stay one file when splitting would only scatter one table; such a file gets an entry with its reason in the lint
-  exceptions instead. Behaviour does not change; tests move with their code.
+  module has one reason to change and a name that says it. Move inline `#[cfg(test)]` modules out to a test file first —
+  that alone drops `storage/memory.rs`, `src/console/font.rs`, `wgl4.rs`, `glyphs.rs` and `src/main.rs` under 300 lines.
+  Data-only tables (`token_data.rs`, `table.rs`) may stay one file when splitting would only scatter one table; such a
+  file gets an entry with its reason in the lint exceptions instead. Behaviour does not change; tests move with their code.
   - **Group 1 (P2):** the five files near the error.
   - **Group 2:** 400 to 450. **Group 3:** the rest, a few files per pull request.
 - **Steps (each pull request):** a) analysis of the responsibilities in the file; b) plan of the new modules in the PR
