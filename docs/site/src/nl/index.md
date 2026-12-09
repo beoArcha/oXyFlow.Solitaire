@@ -2,7 +2,7 @@
 
 # oXySol
 
-Eenentwintig patiencepellen voor de terminal: **Klondike, Spider, de FreeCell-familie, Piramide, de Yukon-familie, de
+Eenentwintig patiencespellen voor de terminal: **Klondike, Spider, de FreeCell-familie, Piramide, de Yukon-familie, de
 Schorpioen-familie, Golf en TriPeaks**, in één programma, `oxysol`. Het draait in elke moderne terminal en je speelt het
 met het toetsenbord of met de muis.
 

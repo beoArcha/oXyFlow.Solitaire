@@ -35,7 +35,7 @@
       pages: ['it/index.html', 'it/features.html', 'it/gallery.html', 'it/install.html']
     },
     nl: {
-      description: 'Eenentwintig patiencepellen voor de terminal: Klondike, Spider, de FreeCell-familie, Piramide, de Yukon-familie, de Schorpioen-familie, Golf en TriPeaks, in één programma, oxysol. Het draait in elke moderne terminal en je speelt het met het toetsenbord of met de muis.',
+      description: 'Eenentwintig patiencespellen voor de terminal: Klondike, Spider, de FreeCell-familie, Piramide, de Yukon-familie, de Schorpioen-familie, Golf en TriPeaks, in één programma, oxysol. Het draait in elke moderne terminal en je speelt het met het toetsenbord of met de muis.',
       links: ['Inleiding', 'Functies', 'Schermafbeeldingen en animaties', 'Installeren'],
       pages: ['nl/index.html', 'nl/features.html', 'nl/gallery.html', 'nl/install.html']
     },
