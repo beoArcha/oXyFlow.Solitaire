@@ -33,7 +33,7 @@ impl App {
         }
     }
 
-    pub(super) fn refresh_stats(&mut self) {
+    fn refresh_stats(&mut self) {
         let result = self.storage.borrow().history();
         match result {
             Ok(records) => self.screens.stats.show(records),
@@ -44,7 +44,7 @@ impl App {
         }
     }
 
-    pub(super) fn refresh_achievements(&mut self) {
+    fn refresh_achievements(&mut self) {
         let result = self.storage.borrow().earned_achievements();
         match result {
             Ok(earned) => self.screens.achievements.show(earned),
