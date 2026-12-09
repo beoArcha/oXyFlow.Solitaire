@@ -62,7 +62,7 @@ Schorpioen-familie.
   van de aflegstapel vanaf elke plek op het speelveld, en een dubbelklik werkt als `a`. Snelle zetten kun je uitzetten
   in Instellingen of in de snelle opties (`o`) als je elke kaart liever zelf neerlegt.
 - **Aflegtoets (`e`)**: Automatisch (het beste doel, zoals hierboven), Halfautomatisch (op de stapel onder de cursor,
-  als die de kaart aanneemt) of Uit. Je stelt hem in bij Instellingen, Spel en in de snelle opties.
+  als die de kaart aanneemt) of Uit. Je stelt hem in bij Instellingen, op het tabblad Spel, en in de snelle opties.
 - **Automatisch voltooien**: zodra de winst zeker is, worden de resterende zetten voor je gespeeld. Je kunt het
   uitzetten; `f` rondt het spel dan af zodra de winst zeker is.
 - **Ongedaan maken en opnieuw** (`u`, `r`), met een optie om zonder ongedaan maken te spelen.
@@ -70,10 +70,10 @@ Schorpioen-familie.
 ## Toetsenbord en muis
 
 Elke actie werkt met het toetsenbord en met de muis. Klik op een kaart om die op te pakken en op een doel om die neer te
-leggen, dubbelklik voor een snelle zet, sleep een kaart naar haar doel en klik met de rechtermuisknop om haar terug te
+leggen, dubbelklik voor een snelle zet, sleep een kaart naar zijn doel en klik met de rechtermuisknop om hem terug te
 leggen. Voetteksten en knoppen zoals Nieuw spel of Sluiten tonen hun toets, en het actieve tabblad van een venster ziet
 er nooit uit als de knop met focus. Het helpvenster (`?`) toont elke toets; het kan ook aan de zijkant van het scherm
-blijven staan (`d`). `q` vraagt of je wilt afsluiten, op elk scherm.
+vastgezet blijven (`d`). `q` vraagt of je wilt afsluiten, op elk scherm.
 
 ## Instellingen
 
@@ -97,7 +97,7 @@ hebben geen voorbeeld en centreren hun lijst.
 
 ## Kaarten en tafel
 
-- **Zeven voorkantstijlen**: Internationaal, Frans, Duits, Italiaans, Spaans, Zwitsers en Hongaars, elk met eigen
+- **Zeven voorkantstijlen**: Internationaal, Frans, Duits, Italiaans, Spaans, Zwitsers en Hongaars, elk met zijn eigen
   kleurtekens of hofkaartletters.
 - **Twee achterkantstijlen** (Rooster en Ornament) en de **kleur van de achterkant** uit het thema, Monokai of Dracula.
 - **Kleur van de voorkant**: die van het thema, wit, ivoor, lichtgrijs of donker.
@@ -158,7 +158,7 @@ eigen toetsen.
 
 ## Talen
 
-Het spel is beschikbaar in negen talen: Engels, Pools, Duits, Spaans, Frans, Italiaans, Nederlands, Braziliaans-Portugees
+Het spel is beschikbaar in negen talen: Engels, Pools, Duits, Spaans, Frans, Italiaans, Nederlands, Braziliaans Portugees
 en Oekraïens. Kies er een met de vlaggenkiezer linksboven in het hoofdmenu, of in Instellingen; de keuze geldt meteen.
 Deze website is in dezelfde negen talen beschikbaar.
 
