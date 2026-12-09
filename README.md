@@ -42,8 +42,8 @@ still arriving.
 - **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; five themes,
   including High contrast, and your own colors in a `theme.toml`; color-vision modes for protanopia, deuteranopia,
   tritanopia and monochrome; a four-color deck; and focus that is always marked by a symbol, never by color alone.
-- **Cards your way.** Seven front styles (International, French, German, Italian, Spanish, Swiss and Hungarian), two back styles,
-  table colors and textures, card face tints, four card sizes that follow the window, and an interface size (S, M, L,
+- **Cards your way.** Seven face styles (International, French, German, Italian, Spanish, Swiss and Hungarian), two back styles,
+  table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
   XL) that scales cards, spacing, panels and windows together.
 - **Statistics and history.** Wins, streaks, personal bests and every game you played, in your local time, with a mark
   for each deal that was checked as winnable.
