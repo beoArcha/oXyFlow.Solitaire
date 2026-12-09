@@ -455,3 +455,66 @@ fn resume_and_unusable_save_do_not_emit_start_or_abandon() {
     bad.press(KeyCode::Enter);
     assert!(bad_log.borrow().is_empty(), "{:?}", bad_log.borrow());
 }
+
+#[test]
+fn a_win_from_a_moves_window_button_emits_once_and_runs_apply_once() {
+    use crate::action::Action;
+    use crate::screens::Effect;
+    use crate::storage::Outcome;
+    use crate::widgets::moves::MoveEntry;
+    use crate::widgets::overlay::MovesWindow;
+
+    let mut h = harness_one_move_from_win(true, 0);
+    let mut settings = h.app.settings().clone();
+    settings.auto_finish = false;
+    h.app.apply(Effect::Apply(settings));
+    h.lines();
+
+    let log = Rc::new(RefCell::new(Vec::new()));
+    h.app.register_observer(Box::new(RecordingObserver {
+        name: "win",
+        log: Rc::clone(&log),
+        emit: None,
+    }));
+    h.app.apply(Effect::Open(Modal::Moves(MovesWindow::new(vec![
+        MoveEntry {
+            action: Action::Finish,
+            label: "Finish".to_owned(),
+            key: String::new(),
+            active: true,
+            reason: None,
+        },
+    ]))));
+    let before_apply = h.app.apply_calls();
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.apply_calls(), before_apply + 1);
+    assert!(h.app.board().is_won());
+    assert!(matches!(h.app.modal(), Some(Modal::Win(_))));
+    let events: Vec<AppEvent> = log.borrow().iter().map(|(_, event)| *event).collect();
+    assert_eq!(
+        events,
+        vec![AppEvent::GameWon {
+            variant: KLONDIKE,
+            restarted: false,
+        }]
+    );
+    let storage = h.storage.borrow();
+    assert!(storage.game.is_none());
+    assert!(matches!(
+        storage.history[0].finished,
+        Some((Outcome::Won, _))
+    ));
+}
+
+#[test]
+fn a_board_move_without_effect_still_saves_via_sync_board() {
+    let mut h = Harness::new();
+    start_klondike(&mut h);
+    let before_apply = h.app.apply_calls();
+    h.type_char('s');
+    assert_eq!(h.app.apply_calls(), before_apply);
+    assert_eq!(
+        h.storage.borrow().game.as_ref().map(|g| g.record.cursor),
+        Some(1)
+    );
+}

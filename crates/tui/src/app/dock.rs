@@ -43,9 +43,9 @@ impl App {
     /// Stops the board clock while a modal takes the keys, and runs it while the board has them.
     pub(super) fn sync_clock(&mut self) {
         if self.modal_takes_keys() || self.quit_asked.is_some() {
-            self.board.pause_clock(self.now);
+            self.screens.board.pause_clock(self.now);
         } else if self.screen == Screen::Board {
-            self.board.resume_clock(self.now);
+            self.screens.board.resume_clock(self.now);
         }
     }
 
@@ -68,7 +68,7 @@ impl App {
             return Some(self.on_modal_key(key, action));
         }
         let leaves = action == Some(Action::Help)
-            || (action == Some(Action::Back) && !self.board.carrying());
+            || (action == Some(Action::Back) && !self.screens.board.carrying());
         if leaves {
             self.close_modal();
             return Some(Effect::None);

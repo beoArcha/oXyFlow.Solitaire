@@ -42,7 +42,8 @@ impl App {
             && !self.too_small();
         in_reach
             .then(|| {
-                self.settings_screen
+                self.screens
+                    .settings
                     .sample(&self.settings, self.audio.status())
             })
             .flatten()

@@ -8,6 +8,7 @@ use super::super::menu_cues_tests::{click_label, cues_of, key, mouse, playing, s
 use super::*;
 use crate::audio::{AudioChannel, SoundCue};
 use crate::i18n::t;
+use crate::screens::Effect;
 use crate::screens::stats::Target;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{AudioCall, Harness, TRUE_COLOR};
@@ -18,9 +19,11 @@ const WIN_STEP: SoundCue = SoundCue::MenuStep(AudioChannel::Win);
 const STATISTICS_STEPS: usize = 2;
 const CLASSIC_KLONDIKE_LEVELS: usize = 3;
 
-fn place() -> Place {
+fn place_for(screen: Screen) -> Place {
+    let screens = crate::app::screen::Screens::new(None, "", crate::app::Zone::Utc);
     Place {
-        screen: Screen::Settings,
+        screen,
+        cues: screens.active(screen).cues(),
         modal: None,
         win_playing: None,
         field_open: false,
@@ -42,13 +45,12 @@ fn the_first_cue_of_the_order_wins() {
     };
     let before = Place {
         field_open: true,
-        ..place()
+        ..place_for(Screen::Settings)
     };
     let mut after = Place {
-        screen: Screen::MainMenu,
         modal: Some(modal_kind(&Modal::help())),
         focus: (0, 1),
-        ..place()
+        ..place_for(Screen::MainMenu)
     };
     after.settings.audio.game.level = 5;
     after.settings.audio.menu.enabled = false;
@@ -56,6 +58,7 @@ fn the_first_cue_of_the_order_wins() {
     after.modal = None;
     assert_eq!(menu_cue(&before, &after, all), Some(SoundCue::MenuBack));
     after.screen = before.screen;
+    after.cues = before.cues;
     assert_eq!(
         menu_cue(&before, &after, all),
         Some(SoundCue::MenuStep(AudioChannel::Game))
@@ -205,7 +208,7 @@ fn an_empty_history_refuses_its_actions() {
         assert_eq!(key(&mut h, code), [SoundCue::MenuUnavailable]);
     }
     assert_eq!(key(&mut h, KeyCode::Char('z')), []);
-    assert!(acts(&Effect::CheckWinnable(Vec::<Target>::new())));
+    assert!(!Effect::CheckWinnable(Vec::<Target>::new()).is_silent());
 }
 
 #[test]

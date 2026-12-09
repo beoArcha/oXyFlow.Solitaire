@@ -23,11 +23,11 @@ pub(super) type Unusable = (GameId, u64, u32);
 impl App {
     /// Saves or finishes the game after the board reported a change of the session.
     pub(super) fn sync_board(&mut self) {
-        if !self.board.take_dirty() {
+        if !self.screens.board.take_dirty() {
             return;
         }
-        if self.board.is_won() {
-            if let Some(session) = self.board.session() {
+        if self.screens.board.is_won() {
+            if let Some(session) = self.screens.board.session() {
                 self.emit(AppEvent::GameWon {
                     variant: session.variant(),
                     restarted: self.game_restarted,
@@ -42,17 +42,19 @@ impl App {
     /// Writes the running game with the playing time so far. Does nothing without a recorded
     /// game or for a solved one.
     pub(super) fn save_board(&mut self) {
-        let (Some(id), Some(session)) = (self.board.game_id(), self.board.session()) else {
+        let (Some(id), Some(session)) =
+            (self.screens.board.game_id(), self.screens.board.session())
+        else {
             return;
         };
-        if self.board.is_won() {
+        if self.screens.board.is_won() {
             return;
         }
         let game = SavedGame {
             id,
             record: session.record(),
-            elapsed_ms: millis(self.board.elapsed(self.now)),
-            undo_allowed: self.board.undo_allowed(),
+            elapsed_ms: millis(self.screens.board.elapsed(self.now)),
+            undo_allowed: self.screens.board.undo_allowed(),
         };
         let result = self.storage.save_game(&game);
         self.saved = Some(game);
@@ -63,11 +65,11 @@ impl App {
     /// Stores the assist counters of the running game when they differ from what is stored, so
     /// that a move which counts nothing and a resume do not write.
     fn write_assist(&mut self, id: GameId) {
-        let now = self.board.assist();
-        let known = match self.assist_written {
-            Some((written, counters)) if written == id => counters,
-            _ => AssistCounters::default(),
-        };
+        let now = self.screens.board.assist();
+        let known = self
+            .assist_written
+            .filter(|(written, _)| *written == id)
+            .map_or_else(AssistCounters::default, |(_, counters)| counters);
         if now == known {
             return;
         }
@@ -79,14 +81,15 @@ impl App {
     }
 
     fn finish_won(&mut self) {
-        let Some(id) = self.board.game_id() else {
+        let Some(id) = self.screens.board.game_id() else {
             return;
         };
         if self.saved.take().is_none() {
             return;
         }
-        let elapsed_ms = millis(self.board.elapsed(self.now));
+        let elapsed_ms = millis(self.screens.board.elapsed(self.now));
         let moves = self
+            .screens
             .board
             .session()
             .map_or(0, |s| move_count(s.moves_made()));
@@ -104,11 +107,11 @@ impl App {
     /// was restarted.
     pub(super) fn restart_game(&mut self) -> bool {
         self.drop_winnable();
-        if self.board.session().is_none() {
+        if self.screens.board.session().is_none() {
             return false;
         }
-        if self.board.restart(self.now)
-            && let Some(id) = self.board.game_id()
+        if self.screens.board.restart(self.now)
+            && let Some(id) = self.screens.board.game_id()
         {
             let result = self.storage.record_restart(id);
             self.note_write(result, "the restart could not be recorded");
@@ -182,7 +185,7 @@ impl App {
         self.goto(Screen::Board);
         self.show_full_screen_hint();
         if self.modal.is_some() {
-            self.board.pause_clock(self.now);
+            self.screens.board.pause_clock(self.now);
         }
     }
 }

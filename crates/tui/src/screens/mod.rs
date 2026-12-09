@@ -112,6 +112,36 @@ pub enum Effect {
     Quit,
 }
 
+impl Effect {
+    /// Whether this effect makes no menu sound of its own: nothing happened, only settings or a
+    /// preview changed, a sample toggled, or a background search was cancelled.
+    pub const fn is_silent(&self) -> bool {
+        match self {
+            Effect::None | Effect::Apply(_) | Effect::Preview(_) | Effect::Listen => true,
+            Effect::SearchStep(command) => match command {
+                SearchCommand::Cancel => true,
+                SearchCommand::More | SearchCommand::PlayUnproven => false,
+            },
+            Effect::Goto(_)
+            | Effect::Start { .. }
+            | Effect::Replay { .. }
+            | Effect::Resume
+            | Effect::SameSeed
+            | Effect::Restart
+            | Effect::LeaveSettings { .. }
+            | Effect::Open(_)
+            | Effect::CardSize(_)
+            | Effect::Board(_)
+            | Effect::HowToPlay
+            | Effect::CopySeed(_)
+            | Effect::Winnable
+            | Effect::CheckWinnable(_)
+            | Effect::ClearHistory
+            | Effect::Quit => false,
+        }
+    }
+}
+
 /// Localization key of the name of a game variant.
 pub const fn variant_label_key(variant: Variant) -> &'static str {
     variant_ui(variant).label_key
@@ -144,5 +174,19 @@ mod tests {
             }
         }
         set_locale(Locale::EnUs);
+    }
+
+    #[test]
+    fn effect_is_silent_is_explicit_for_every_effect_and_search_command() {
+        assert!(Effect::None.is_silent());
+        assert!(Effect::Apply(Settings::default()).is_silent());
+        assert!(Effect::Preview(Settings::default()).is_silent());
+        assert!(Effect::Listen.is_silent());
+        assert!(Effect::SearchStep(SearchCommand::Cancel).is_silent());
+        assert!(!Effect::SearchStep(SearchCommand::More).is_silent());
+        assert!(!Effect::SearchStep(SearchCommand::PlayUnproven).is_silent());
+        assert!(!Effect::Board(Action::Stock).is_silent());
+        assert!(!Effect::Quit.is_silent());
+        assert!(!Effect::Goto(Screen::Board).is_silent());
     }
 }

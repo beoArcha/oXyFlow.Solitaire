@@ -2,10 +2,11 @@
 
 use std::time::Instant;
 
-use ratatui::crossterm::event::{KeyEvent, KeyEventKind, MouseEvent, MouseEventKind};
+use ratatui::crossterm::event::{
+    KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent, MouseEventKind,
+};
 use ratatui::layout::Rect;
 
-use super::menu_cues::acts;
 use super::quit::QUIT_PROMPT;
 use super::{App, Modal, Screen};
 use crate::action::Action;
@@ -57,7 +58,7 @@ impl App {
             }
             Input::Resize(width, height) => {
                 self.area = Some((width, height));
-                self.board.resize(width, height);
+                self.screens.board.resize(width, height);
                 Effect::None
             }
             Input::Tick => {
@@ -70,13 +71,18 @@ impl App {
                 Effect::None
             }
         };
-        let acted = acts(&effect);
-        self.apply(effect);
+        let acted = !effect.is_silent();
+        if !matches!(effect, Effect::None) {
+            self.apply(effect);
+        }
         if let Some(before) = menu_before {
             self.play_menu_cue(&before, acted);
         }
-        let effect = self.advance_finish();
-        self.apply(effect);
+        let finish = self.advance_finish();
+        if !matches!(finish, Effect::None) {
+            self.apply(finish);
+        }
+        self.sync_board();
         self.attend_solver();
         self.settle_sample();
         self.play_board_cues();
@@ -84,7 +90,7 @@ impl App {
     }
 
     pub(super) fn play_board_cues(&mut self) {
-        for cue in self.board.take_cues() {
+        for cue in self.screens.board.take_cues() {
             self.audio.play(cue);
         }
     }
@@ -114,22 +120,16 @@ impl App {
 
     /// Which screen's key table applies right now.
     pub(super) fn input_scope(&self) -> Screen {
-        match self.screen {
-            Screen::MainMenu => self.menu.scope(),
-            Screen::GameSelect => Screen::GameSelect,
-            Screen::Board => Screen::Board,
-            Screen::Settings => Screen::Settings,
-            Screen::Stats => Screen::Stats,
-        }
+        self.active().scope()
     }
 
-    /// Runs one key press, or one footer click (which sends the primary key of its action): the
-    /// same path for both, so a button does exactly what its key does.
+    /// Runs one key press, or one footer click carrying the action's primary key (or `Null` if
+    /// keyless): the same path for both, so every button does what its key does.
     pub(super) fn run(&mut self, key: KeyEvent, action: Option<Action>) -> Effect {
         if action == Some(Action::ForceQuit) {
             return self.force_quit();
         }
-        self.board.interrupt_finish();
+        self.screens.board.interrupt_finish();
         if self.too_small() {
             return if action == Some(Action::Quit) {
                 Effect::Quit
@@ -150,13 +150,9 @@ impl App {
             return effect;
         }
         let ctx = view_ctx!(self);
-        match self.screen {
-            Screen::MainMenu => self.menu.handle(&key, action, &ctx),
-            Screen::GameSelect => self.select.handle(&key, action, &ctx),
-            Screen::Board => self.board.handle(&key, action, &ctx),
-            Screen::Settings => self.settings_screen.handle(&key, action, &ctx),
-            Screen::Stats => self.stats.handle(&key, action),
-        }
+        self.screens
+            .active_mut(self.screen)
+            .handle(&key, action, &ctx)
     }
 
     fn global_action(&mut self, action: Action) -> Option<Effect> {
@@ -247,23 +243,12 @@ impl App {
         if self.modal.is_some() && self.modal_takes_keys() {
             return self.modal_footer.action_at(cell);
         }
-        match self.screen {
-            Screen::MainMenu => self.menu.footer_action_at(cell),
-            Screen::GameSelect => self.select.footer_action_at(cell),
-            Screen::Board => self.board.footer_action_at(cell),
-            Screen::Settings => self.settings_screen.footer_action_at(cell),
-            Screen::Stats => self.stats.footer_action_at(cell),
-        }
+        self.active().footer_action_at(cell)
     }
 
     /// Whether the active screen is typing into a text field.
     pub(super) fn captures_text(&self) -> bool {
-        match self.screen {
-            Screen::MainMenu => self.menu.captures_text(),
-            Screen::GameSelect => self.select.captures_text(),
-            Screen::Settings => self.settings_screen.captures_text(),
-            Screen::Board | Screen::Stats => false,
-        }
+        self.active().captures_text()
     }
 
     /// Whether `key` is typed text for the active screen, so that it is not a global shortcut.
@@ -278,7 +263,7 @@ impl App {
             let outcome = overlay::handle_mouse_for(
                 modal,
                 area,
-                &self.board,
+                &self.screens.board,
                 self.now,
                 event,
                 self.settings.interface_size,
@@ -331,25 +316,27 @@ impl App {
             return self.on_footer_click(action);
         }
         if matches!(event.kind, MouseEventKind::Down(_)) {
-            self.board.interrupt_finish();
+            self.screens.board.interrupt_finish();
         }
         if let Some(effect) = self.dock_mouse(event) {
             return effect;
         }
         let ctx = view_ctx!(self);
-        match self.screen {
-            Screen::MainMenu => self.menu.handle_mouse(event, &ctx),
-            Screen::GameSelect => self.select.handle_mouse(event, &ctx),
-            Screen::Board => self.board.handle_mouse(event, &ctx),
-            Screen::Settings => self.settings_screen.handle_mouse(event, &ctx),
-            Screen::Stats => self.stats.handle_mouse(event),
-        }
+        self.screens
+            .active_mut(self.screen)
+            .handle_mouse(event, &ctx)
     }
 
-    fn on_footer_click(&mut self, action: Action) -> Effect {
-        match primary_key_event(action) {
-            Some(key) => self.run(key, Some(action)),
-            None => Effect::None,
-        }
+    pub(super) fn on_footer_click(&mut self, action: Action) -> Effect {
+        self.dispatch_footer_action(action, primary_key_event(action))
+    }
+
+    pub(super) fn dispatch_footer_action(
+        &mut self,
+        action: Action,
+        primary: Option<KeyEvent>,
+    ) -> Effect {
+        let key = primary.unwrap_or_else(|| KeyEvent::new(KeyCode::Null, KeyModifiers::NONE));
+        self.run(key, Some(action))
     }
 }
