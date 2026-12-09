@@ -5,7 +5,7 @@
 
   var LANGUAGES = Object.assign(Object.create(null), {
     en: {
-      description: 'A terminal solitaire: Klondike, Spider, FreeCell and Pyramid in one program, the single binary oxysol. It runs in any modern terminal and is played with the keyboard or the mouse.',
+      description: 'Twenty-one solitaire games for the terminal: Klondike, Spider, the FreeCell family, Pyramid, the Yukon family, the Scorpion family, Golf and TriPeaks, in one program, oxysol. It runs in any modern terminal and is played with the keyboard or the mouse.',
       links: ['Introduction', 'Features', 'Screenshots and animations', 'Install'],
       pages: ['en/index.html', 'features.html', 'gallery.html', 'install.html']
     },

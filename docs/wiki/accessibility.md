@@ -38,7 +38,8 @@ where to find it.
 
 ## Signs beside the colors
 
-- Suits are signs (♠ ♥ ♦ ♣) beside the rank; picked cards and targets have their own marks.
+- Suits are signs (♠ ♥ ♦ ♣) beside the rank; picked cards and targets have their own marks. If your terminal
+  shows squares instead, see [Card font](card-font.md).
 - Messages under the board start with `✓` for something done and `✗` for something refused, for example
   `✓ Game restarted.` or `✗ These cards have nowhere to go.`
 - Winnability results carry a sign as well as a color: `✓` winnable, `✗` not winnable, `?` unknown (`+`, `x` and `?`

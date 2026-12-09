@@ -178,7 +178,8 @@ Accessibility is a requirement in oXySol, not a finishing touch. The details are
   previous settings.
 - **Color vision** remaps colors for protanopia, deuteranopia, tritanopia or monochrome, and the four-color deck
   gives every suit its own color.
-- `--ascii` and `--colors 16` serve limited terminals.
+- `--ascii` and `--colors 16` serve limited terminals. The [Card font](docs/wiki/card-font.md) page says which
+  Symbols to choose when a terminal shows squares instead of suits.
 
 ## Development
 
