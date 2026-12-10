@@ -2,11 +2,12 @@
 //! A scripted win is covered at unit level (`oxysol-tui`, `screens::board::tests::persist`); a
 //! full game cannot be driven from outside, because the cursor is internal to the board.
 
+use oxysol::solver::ThreadSolver;
 use oxysol::theme::load_user_theme;
 use oxysol_core::{DrawCount, PileSnapshot, Session, Variant};
 use oxysol_tui::crossterm::event::KeyCode;
-use oxysol_tui::theme::ThemeId;
-use oxysol_tui::{Outcome, Screen, Settings, Storage};
+use oxysol_tui::theme::{ThemeId, UserTheme};
+use oxysol_tui::{Outcome, Proof, Screen, Settings, Storage};
 
 use self::failing::FailingSaves;
 use super::support::app::TestApp;
@@ -15,7 +16,10 @@ use super::support::home::TempHome;
 mod failing;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
+const FREECELL: Variant = Variant::FreeCell(oxysol_core::FreeCellRules::Classic);
 const SEED: u64 = 77;
+/// A FreeCell seed the solver proves winnable, so the proof the application stores is known.
+const PROVED_SEED: u64 = 0;
 
 fn launch(storage: Box<dyn Storage>) -> TestApp {
     TestApp::new(storage, SEED)
@@ -215,13 +219,40 @@ fn a_restart_without_undo_is_stored_at_once_and_survives_quit_and_resume() {
 }
 
 #[test]
-fn user_theme_file_in_data_dir_loads_into_app_and_invalid_alerts() {
-    let home = TempHome::new();
-    let valid = include_str!("../../assets/themes/dark.toml").replace(
+fn a_user_theme_file_loads_or_alerts_its_reason() {
+    let (home, app) = app_with_theme_file(&custom_theme());
+    assert!(app.app.modal().is_none());
+    assert_eq!(app.app.settings().theme, ThemeId::Custom);
+    assert!(matches!(
+        load_user_theme(home.paths()),
+        UserTheme::Valid(palette) if palette.background.rgb == [16, 20, 30]
+    ));
+    drop(app);
+
+    let invalid = custom_theme().replace("field_edge = false", "field_edge = ");
+    let (_home, app) = app_with_theme_file(&invalid);
+    assert_eq!(app.alert_key(), Some("settings.theme.user_unreadable"));
+    assert_eq!(app.app.settings().theme, ThemeId::Dark);
+
+    let low_contrast = custom_theme().replace(
+        "text = { rgb = [232, 236, 244], ansi16 = \"white\" }",
+        "text = { rgb = [30, 34, 44], ansi16 = \"white\" }",
+    );
+    let (_home, app) = app_with_theme_file(&low_contrast);
+    assert_eq!(app.alert_key(), Some("settings.theme.user_low_contrast"));
+    assert_eq!(app.app.settings().theme, ThemeId::Dark);
+}
+
+fn custom_theme() -> String {
+    include_str!("../../assets/themes/dark.toml").replace(
         "background = { rgb = [24, 28, 38], ansi16 = \"black\" }",
         "background = { rgb = [16, 20, 30], ansi16 = \"black\" }",
-    );
-    assert!(std::fs::write(home.paths().theme_file(), valid).is_ok());
+    )
+}
+
+fn app_with_theme_file(theme: &str) -> (TempHome, TestApp) {
+    let home = TempHome::new();
+    assert!(std::fs::write(home.paths().theme_file(), theme).is_ok());
     let mut storage = home.open();
     assert!(
         storage
@@ -231,8 +262,51 @@ fn user_theme_file_in_data_dir_loads_into_app_and_invalid_alerts() {
             })
             .is_ok()
     );
+    drop(storage);
     let user_theme = load_user_theme(home.paths());
-    let app = TestApp::with_user_theme(Box::new(storage), SEED, user_theme);
-    assert!(app.app.modal().is_none());
-    assert_eq!(app.app.settings().theme, ThemeId::Custom);
+    let app = TestApp::with_user_theme(Box::new(home.open()), SEED, user_theme);
+    (home, app)
+}
+
+#[test]
+fn a_chosen_deal_is_proved_by_the_solver_thread_and_the_proof_reaches_the_storage() {
+    let home = TempHome::new();
+    let mut storage = home.open();
+    assert!(
+        storage
+            .save_settings(&Settings {
+                favourites: vec![FREECELL],
+                ..Settings::default()
+            })
+            .is_ok()
+    );
+    drop(storage);
+
+    let solver = ThreadSolver::spawn().expect("the solver threads start");
+    let mut player = TestApp::with_solver(Box::new(home.open()), Box::new(solver), PROVED_SEED);
+    player.press(KeyCode::Enter);
+    assert_eq!(player.app.screen(), Screen::Board);
+    assert!(
+        player.app.board().session().is_some_and(|session| {
+            session.variant() == FREECELL && session.seed() == PROVED_SEED
+        }),
+        "the favourite game is dealt from the seed it was started with"
+    );
+
+    player.tick_until(|| stored_proof(&home).is_some());
+    drop(player);
+
+    let rows = home.open().history().expect("the history reads");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].variant, FREECELL);
+    assert_eq!(rows[0].seed, PROVED_SEED);
+    assert_eq!(rows[0].proof, Some(Proof::Winnable));
+}
+
+fn stored_proof(home: &TempHome) -> Option<String> {
+    let conn = home.connect();
+    conn.query_row("SELECT proof FROM games ORDER BY id LIMIT 1", [], |row| {
+        row.get(0)
+    })
+    .expect("the proof of the only game reads")
 }

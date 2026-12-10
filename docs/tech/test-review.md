@@ -254,6 +254,45 @@ Apply these rules from a test's text without guessing intent:
 2. PR 2 (`crates/core/tests`): pin the 4 missing Yukon golden deals (including Australian Patience) with a `Variant::ALL` check, fix `flows/tripeaks.rs:22` to assert parent uncovering and re-covering, extend `flows/record.rs` to pin `Move::Remove` and `PileRef::{Cell, Waste, Pyramid}`, extend `playout.rs:141` for non-default `GameOptions` and `forced_finish()`, fix the stale "210 deals" count in `curated_seeds.rs`, and remove the 5 proven duplicates (`playout.rs:150`, `flows/golf.rs:48`, `flows/stock.rs:85`, `flows/stock.rs:110`, `flows/tripeaks.rs:63`).
 3. PR 3 (`tests/architecture`): switch `tui_dependencies_contain_no_disallowed_crates` to an allowlist, check `core` dev/build deps, add `xtask` (`oxysol-audio` without `device`), `crates/tui/src` non-test purity/color/session, and root default-feature checks, and harden pattern checks against `print`/`eprint`, grouped `std::{...}` imports, and `pub use games`.
 4. PR 4 (`tests/e2e`): remove the 6 silent `tempdir()` early returns, clear host locale env vars in `run_oxysol`, expand `--help` and invalid-value checks, and add the binary tests for an unwritable `OXYSOL_HOME` (exit 1) and for portable mode (leaving the interactive `TestBackend` harness to P7-01 in phase 9).
+
+## What P8-22 Changed in `tests/integration` (2026-12-10)
+
+The structure landed in #476 (one `support/` harness, the menu steps by name, the schema steps of `migration.rs`, a
+database written once and copied). The content landed in `test(integration): the missing storage and app tests
+[P8-22]`. Every added test below was run once against deliberately broken production code; the break is named with the
+test, and the removed or merged tests name the test that fails instead.
+
+| Test | What it proves | Break that made it fail |
+|---|---|---|
+| `sqlite_storage::a_damaged_settings_row_is_corrupt_and_leaves_the_game_alone` | Invalid JSON in `settings` is `Corrupt`, and the saved game still loads | `SqliteStorage::read_settings` swallowed a JSON error as `None` |
+| `sqlite_storage::a_damaged_history_row_is_corrupt_and_leaves_settings_alone` (6 cases: outcome, proof, elapsed, moves, options, variant) | A damaged `games` row is `Corrupt` and costs no settings | `outcome_from_column` accepted any text as `Abandoned` |
+| `sqlite_storage::a_saved_game_without_its_game_row_loads_as_undo_allowed` | The `LEFT JOIN games` fallback keeps a save usable when its row is gone | The `undo_allowed` fallback changed from `is_none_or` to `is_some_and` |
+| `sqlite_storage::a_settings_row_from_a_build_before_the_guide_panel_keeps_its_meaning` | A legacy JSON row maps `volume`/`cues`/`music`/`sound_style` and defaults `guide_panel` (absorbs `audio.rs:26` and `guide_setting.rs:41`) | The legacy `volume` was ignored; separately, `guide_panel` defaulted to `false` |
+| `sqlite_storage::files::a_corrupt_file_replaces_an_older_quarantined_one` | A corrupt file is quarantined even when `oxysol.db.corrupt` exists, and the next open is empty | `open_database` skipped the rename when the quarantine path existed |
+| `migration::a_migration_that_fails_half_way_leaves_the_tables_and_the_version_as_they_were` | A failing migration rolls back its applied statements and keeps `user_version` | `migrate` ran the steps outside its transaction |
+| `migration::the_settings_and_the_saved_game_of_a_version_one_file_survive_the_migration` | A v1 file keeps its settings and its replayable saved game | A migration step dropped `saved_game` |
+| `migration::every_proof_value_survives_a_reopen` | `Winnable`, `Unwinnable` and `Unknown` all round-trip through `record_proof` | `proof_from_column` read `unknown` as `Winnable` |
+| `autosave::a_chosen_deal_is_proved_by_the_solver_thread_and_the_proof_reaches_the_storage` | `App` + `ThreadSolver` + `SqliteStorage`: the worker's answer is recorded as the history row's proof | `oxysol_tui::solver::prove` returned `Unknown` |
+| `autosave::a_user_theme_file_loads_or_alerts_its_reason` | A valid, an invalid and a low-contrast `theme.toml` each reach the app: palette loaded, or an alert with its reason and a fallback to `Dark` | Parse errors became `Missing`; separately `validate_contrast` accepted everything |
+
+Removed and merged:
+
+| Gone | Named test that catches the same fault |
+|---|---|
+| `guide_setting.rs` entirely: `the_guide_setting_survives_a_save_and_a_load` | `sqlite_storage::reopening_keeps_everything` (now saves `guide_panel = false`; fails if the field is not serialized) |
+| `guide_setting.rs`: `settings_saved_before_the_guide_existed_load_with_the_panel_on` | `sqlite_storage::a_settings_row_from_a_build_before_the_guide_panel_keeps_its_meaning` (merged) |
+| `audio.rs: old_json_settings_keep_the_same_audible_result` | `sqlite_storage::a_settings_row_from_a_build_before_the_guide_panel_keeps_its_meaning` (same assertions through `load_settings`) |
+| `audio.rs: a_remote_session_never_reopens_on_tick` | `audio::a_remote_session_runs_without_sound_and_never_reopens_on_tick` (merged) |
+| `audio.rs: a_failing_device_accepts_settings_and_cues` | `audio::device_tests::a_failing_device_runs_without_sound_and_accepts_settings_and_cues` (merged; the review's preferred home, `src/audio/tests/status.rs`, is outside the card's files) |
+
+Also in this PR: the two `let Ok(...) else { return; }` tests (`clear_history_soft_deletes_rows_...`,
+`a_saved_game_resumed_after_clearing_history_counts_when_finished`) and the other silent returns in the touched files
+became assertions, so a storage error fails the test.
+
+Not fixed here: the `reopen timed out` failure comes from `crates/audio/src/player/tests.rs:17`, a two-second
+wall-clock deadline in the audio crate's own unit-test helper. `tests/integration` waits end on their condition with a
+60-second guard. The audio helper is outside the card's files and needs its own change.
+
 ---
 
 ## P7-54 Measurement Conditions and Commands

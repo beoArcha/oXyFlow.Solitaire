@@ -7,7 +7,8 @@ use rusqlite::Connection;
 
 use crate::support::home::TempHome;
 
-/// The first released schema, with three games: a won, an abandoned and an open one.
+/// The first released schema, with three games (a won, an abandoned and an open one), a settings
+/// row from the time before `guide_panel`, and the active saved game of the won one.
 const VERSION_ONE: &str = "
     CREATE TABLE settings (
         id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -29,12 +30,15 @@ const VERSION_ONE: &str = "
         elapsed_ms INTEGER NOT NULL,
         app_version TEXT NOT NULL
     );
+    INSERT INTO settings (id, json) VALUES (1, '{\"theme\":\"light\",\"volume\":30}');
     INSERT INTO games (variant, seed, started_at, finished_at, outcome, elapsed_ms)
         VALUES ('{\"klondike\":\"one\"}', 7, 1700000000000, 1700000090000, 'won', 90000);
     INSERT INTO games (variant, seed, started_at, finished_at, outcome, elapsed_ms)
         VALUES ('\"free_cell\"', 8, 1700001000000, 1700001005000, 'abandoned', 5000);
     INSERT INTO games (variant, seed, started_at)
         VALUES ('\"free_cell\"', 9, 1700002000000);
+    INSERT INTO saved_game (id, game_id, record, elapsed_ms, app_version)
+        VALUES (1, 1, '{\"variant\":{\"klondike\":\"one\"},\"seed\":7,\"moves\":[],\"cursor\":0}', 4000, '0.6.0');
     PRAGMA user_version = 1;
 ";
 
