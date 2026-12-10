@@ -92,8 +92,13 @@ fn text(path: &Path) -> &str {
     path.to_str().expect("the temporary path is UTF-8")
 }
 
+/// No automatic `gc` or maintenance: git starts them detached after a commit, fetch or push, and they add and remove
+/// lock files in the template while the tests copy it.
+const QUIET_GIT: [&str; 4] = ["-c", "gc.auto=0", "-c", "maintenance.auto=false"];
+
 fn git(dir: &Path, args: &[&str]) {
     let output = Command::new("git")
+        .args(QUIET_GIT)
         .args(args)
         .current_dir(dir)
         .output()
