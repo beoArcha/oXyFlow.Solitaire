@@ -132,6 +132,27 @@ pub(crate) fn quit_buttons(area: Rect) -> [Rect; 2] {
     layout(area, true).buttons
 }
 
+/// The rect covering the quit question and its buttons as drawn inside the notice in `area`.
+#[cfg(feature = "dev")]
+pub(crate) fn quit_question_rect(area: Rect) -> Rect {
+    let placement = layout(area, true);
+    let Some(question) = placement.question else {
+        return area;
+    };
+    let bottom = placement
+        .buttons
+        .iter()
+        .map(|rect| rect.y.saturating_add(rect.height))
+        .max()
+        .unwrap_or_else(|| question.y.saturating_add(question.height));
+    Rect::new(
+        area.x,
+        question.y,
+        area.width,
+        bottom.saturating_sub(question.y),
+    )
+}
+
 /// Places the notice, and with `quit` the question and its buttons, in `area`. The question and
 /// its buttons are always kept and the notice gives up rows in [`DROP_ORDER`] until both fit;
 /// when only the question fits, it is centered on its own. Without the question the whole notice
