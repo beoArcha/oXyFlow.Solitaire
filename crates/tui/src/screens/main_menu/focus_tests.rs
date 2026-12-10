@@ -92,18 +92,45 @@ fn down_from_selector_returns_to_first_menu_row() {
     assert_eq!(focused(&mut h).as_deref(), Some(FIRST));
 }
 
+fn menu_without_banner() -> Harness {
+    Harness::with(
+        MemoryStorage {
+            settings: Some(Settings {
+                low_vision_offered: true,
+                ..Settings::default()
+            }),
+            ..MemoryStorage::new()
+        },
+        crate::test_support::TRUE_COLOR,
+        100,
+        30,
+    )
+}
+
 #[test]
-fn up_from_selector_wraps_to_quit() {
-    let mut h = Harness::new();
+fn up_from_selector_wraps_to_quit_when_banner_absent_or_banner_first() {
+    let mut h = menu_without_banner();
     h.press(KeyCode::Up);
     assert!(selector_focused(&mut h));
     h.press(KeyCode::Up);
     assert_eq!(focused(&mut h).as_deref(), Some(QUIT));
+
+    let mut fresh = Harness::new();
+    fresh.press(KeyCode::Up);
+    assert!(selector_focused(&mut fresh));
+    fresh.press(KeyCode::Up);
+    assert!(
+        focused(&mut fresh)
+            .as_deref()
+            .is_some_and(|text| text.starts_with("[ "))
+    );
+    fresh.press(KeyCode::Up);
+    assert_eq!(focused(&mut fresh).as_deref(), Some(QUIT));
 }
 
 #[test]
 fn shift_tab_from_the_first_item_goes_to_the_selector_then_wraps_to_the_last() {
-    let mut h = Harness::new();
+    let mut h = menu_without_banner();
     h.press(KeyCode::BackTab);
     assert!(selector_focused(&mut h));
     assert_eq!(focused(&mut h), None);
@@ -115,7 +142,7 @@ fn shift_tab_from_the_first_item_goes_to_the_selector_then_wraps_to_the_last() {
 
 #[test]
 fn tab_from_the_last_item_goes_to_the_selector_then_wraps_to_the_first() {
-    let mut h = Harness::new();
+    let mut h = menu_without_banner();
     h.press(KeyCode::BackTab);
     h.press(KeyCode::BackTab);
     h.press(KeyCode::Tab);
@@ -151,7 +178,7 @@ fn the_marker_sits_directly_before_the_focused_label() {
 
 #[test]
 fn tab_reaches_every_item_of_the_menu_once() {
-    let mut h = Harness::new();
+    let mut h = menu_without_banner();
     let mut seen = Vec::new();
     for _ in 0..9 {
         seen.extend(focused(&mut h));
@@ -195,6 +222,10 @@ fn typed_digits_go_to_the_field_only_while_it_has_the_focus() {
     h.press(KeyCode::BackTab);
     h.type_char('9');
     assert!(h.text().contains("[ 429_"));
+    h.press(KeyCode::Delete);
+    assert!(h.text().contains("[ 42_"));
+    h.press(KeyCode::Backspace);
+    assert!(h.text().contains("[ 4_"));
 }
 
 #[test]

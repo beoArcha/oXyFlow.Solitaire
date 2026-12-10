@@ -98,8 +98,23 @@ fn rows_by_tab(h: &mut Harness) -> Vec<String> {
     walk(h, KeyCode::Tab)
 }
 
+fn menu_without_banner() -> Harness {
+    Harness::with(
+        MemoryStorage {
+            settings: Some(Settings {
+                low_vision_offered: true,
+                ..Settings::default()
+            }),
+            ..MemoryStorage::new()
+        },
+        TRUE_COLOR,
+        120,
+        40,
+    )
+}
+
 fn menu_at(index: usize) -> Harness {
-    let mut h = Harness::new();
+    let mut h = menu_without_banner();
     for _ in 0..index {
         h.press(KeyCode::Down);
     }
@@ -109,7 +124,7 @@ fn menu_at(index: usize) -> Harness {
 /// The position of a main menu item, by the localization key of its label.
 fn menu_index(key: &str) -> usize {
     let label = t(key).into_owned();
-    rows(&mut Harness::new())
+    rows(&mut menu_without_banner())
         .iter()
         .position(|row| *row == label)
         .unwrap_or_default()
@@ -146,7 +161,13 @@ fn check_menu_outcome(key: &str, h: &mut Harness) {
             h.app.modal(),
             Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Keys
         )),
-        "common.menu.quit" => assert!(h.app.should_quit()),
+        "common.menu.quit" => assert!(matches!(
+            h.app.modal(),
+            Some(Modal::Text(TextDialog::Confirm {
+                prompt: "board.confirm.quit",
+                ..
+            }))
+        )),
         other => panic!("{other} has no expected outcome"),
     }
 }
@@ -173,7 +194,7 @@ fn every_action_has_a_key_and_a_help_line() {
 
 #[test]
 fn every_main_menu_item_is_reached_and_runs_by_keyboard() {
-    let labels = rows(&mut Harness::new());
+    let labels = rows(&mut menu_without_banner());
     for key in MENU_KEYS {
         let label = t(key).into_owned();
         assert!(labels.contains(&label), "{key} is not reached: {labels:?}");
@@ -261,7 +282,10 @@ fn every_settings_row_is_reached_by_keyboard_while_its_switches_are_on() {
 
 #[test]
 fn every_main_menu_item_is_reached_by_tab_and_settings_tabs_switch_by_tab() {
-    assert_eq!(rows_by_tab(&mut Harness::new()), rows(&mut Harness::new()));
+    assert_eq!(
+        rows_by_tab(&mut menu_without_banner()),
+        rows(&mut menu_without_banner())
+    );
     let mut h = menu_at(menu_index("common.menu.settings"));
     h.press(KeyCode::Enter);
     assert!(

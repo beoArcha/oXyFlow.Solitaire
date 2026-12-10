@@ -9,7 +9,7 @@ use crate::widgets::text::clip;
 /// Default display time for a queued notice, driven by the application clock.
 pub const NOTICE_DURATION: Duration = Duration::from_secs(4);
 /// Maximum columns for a notice in a footer or status row.
-const MAX_NOTICE_WIDTH: usize = 42;
+const MAX_NOTICE_WIDTH: usize = 64;
 
 /// Glyph pair for a notice icon in Unicode and ASCII modes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -93,7 +93,8 @@ impl Notice {
         unicode: bool,
     ) -> (String, u16, bool) {
         let total = usize::from(row_width);
-        let shown = clip(&self.formatted(unicode), MAX_NOTICE_WIDTH.min(total / 2));
+        let room = total.saturating_sub(keys_width + 2);
+        let shown = clip(&self.formatted(unicode), MAX_NOTICE_WIDTH.min(room));
         let notice_width = shown.chars().count();
         let centered_end = (total.saturating_sub(keys_width)) / 2 + keys_width;
         if centered_end + 2 <= total.saturating_sub(notice_width) {

@@ -61,23 +61,33 @@ fn row_line(marker_text: &str, cells: &[String], plain: Style, result: Style) ->
     Line::from(spans)
 }
 
-/// The key line: the list keys, button focus, every action-bar button and Back.
-fn key_line() -> Vec<Segment> {
-    vec![
-        Segment::plain(t("stats.footer_list")),
-        Segment::plain("  "),
-        Segment::button(Nav::FocusNext, t("stats.footer_focus")),
-        Segment::plain("  "),
-        Segment::button(Nav::Select, t("stats.footer_replay")),
-        Segment::plain("  "),
-        Segment::button(StatsCommand::CopySeed, t("stats.footer_copy")),
-        Segment::plain("  "),
-        Segment::button(StatsCommand::CheckWinnable, t("stats.footer_check")),
-        Segment::plain("  "),
-        Segment::button(StatsCommand::CheckAllWinnable, t("stats.footer_check_all")),
+/// The key line: the full actions when history has games, or only Focus and Back when empty.
+fn key_line(has_records: bool) -> Vec<Segment> {
+    let mut segments = Vec::new();
+    if has_records {
+        segments.extend([
+            Segment::plain(t("stats.footer_list")),
+            Segment::plain("  "),
+        ]);
+    }
+    segments.push(Segment::button(Nav::FocusNext, t("stats.footer_focus")));
+    if has_records {
+        segments.extend([
+            Segment::plain("  "),
+            Segment::button(Nav::Select, t("stats.footer_replay")),
+            Segment::plain("  "),
+            Segment::button(StatsCommand::CopySeed, t("stats.footer_copy")),
+            Segment::plain("  "),
+            Segment::button(StatsCommand::CheckWinnable, t("stats.footer_check")),
+            Segment::plain("  "),
+            Segment::button(StatsCommand::CheckAllWinnable, t("stats.footer_check_all")),
+        ]);
+    }
+    segments.extend([
         Segment::plain("  "),
         Segment::button(Nav::Back, t("stats.footer_back")),
-    ]
+    ]);
+    segments
 }
 
 fn button_label(button: Button) -> String {
@@ -145,7 +155,7 @@ impl StatsScreen {
         self.footer = footer::draw(
             frame,
             footer_area,
-            &key_line(),
+            &key_line(!self.records.is_empty()),
             Alignment::Center,
             footer::key_style(ctx),
             ctx,

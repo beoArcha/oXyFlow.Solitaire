@@ -139,6 +139,12 @@ impl MainMenu {
         self.focus = MenuFocus::Items;
     }
 
+    /// Moves focus to the top menu item (`Resume` when a game is saved).
+    pub fn focus_resume(&mut self) {
+        self.focus = MenuFocus::Items;
+        self.list = MenuList::new();
+    }
+
     /// Whether the seed field has the focus, so that typed characters are text.
     pub fn captures_text(&self) -> bool {
         match &self.stage {

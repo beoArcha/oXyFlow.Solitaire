@@ -2,6 +2,7 @@
 //! card-size shortcut.
 
 use super::super::{App, Modal};
+use crate::events::{Icon, Notice};
 use crate::settings::{CardSizeSetting, Settings};
 
 impl App {
@@ -15,8 +16,19 @@ impl App {
     }
 
     pub(in crate::app) fn apply_settings(&mut self, settings: Settings) {
+        let banner_answered = !self.settings.low_vision_offered && settings.low_vision_offered;
+        let low_vision_on = settings.low_vision;
         self.show_settings(settings);
         self.persist_settings();
+        if banner_answered {
+            let key = if low_vision_on {
+                "menu.low_vision.accepted_notice"
+            } else {
+                "menu.low_vision.declined_notice"
+            };
+            self.notices
+                .push(Notice::new(Icon::new("", ""), key), self.now);
+        }
     }
 
     /// Makes `settings` the ones in use: the console, the theme and the running view follow. Nothing

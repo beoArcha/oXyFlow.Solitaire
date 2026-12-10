@@ -108,3 +108,5 @@ options_hint = "Activado: una partida nueva busca un reparto ganable, salvo jueg
 prompt = "¿Modo baja visión? (contraste 7:1, cartas grandes, negrita)"
 yes = "Sí"
 not_now = "Ahora no"
+accepted_notice = "Baja visión activada. Cámbiala en Ajustes, Pantalla."
+declined_notice = "Baja visión sigue desactivada. Actívala en Ajustes, Pantalla."

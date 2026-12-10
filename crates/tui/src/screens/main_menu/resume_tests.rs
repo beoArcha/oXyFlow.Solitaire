@@ -187,3 +187,28 @@ fn the_menu_fits_at_100_by_30_in_every_offered_locale() {
     }
     set_locale(Locale::EnUs);
 }
+
+#[test]
+fn returning_from_the_board_focuses_resume_while_other_screens_keep_focus() {
+    set_locale(Locale::EnUs);
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 120, 40);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Down);
+    assert!(focus_row(&h.lines()).is_some_and(|l| l.contains("Statistics")));
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::Stats);
+    h.press(KeyCode::Esc);
+    assert_eq!(h.app.screen(), Screen::MainMenu);
+    assert!(focus_row(&h.lines()).is_some_and(|l| l.contains("Statistics")));
+
+    h.press(KeyCode::Up);
+    h.press(KeyCode::Up);
+    assert!(focus_row(&h.lines()).is_some_and(|l| l.contains("New game")));
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::Board);
+    h.type_char('m');
+    assert_eq!(h.app.screen(), Screen::MainMenu);
+    assert!(focus_row(&h.lines()).is_some_and(|l| l.contains("Resume")));
+}

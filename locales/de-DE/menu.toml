@@ -108,3 +108,5 @@ options_hint = "An: ein neues Spiel sucht ein gewinnbares Blatt, außer bei geä
 prompt = "Sehhilfemodus? (7:1-Kontrast, größere Karten, fetter Text)"
 yes = "Ja"
 not_now = "Nicht jetzt"
+accepted_notice = "Sehhilfemodus ist an. Änderung: Einstellungen, Bildschirm."
+declined_notice = "Sehhilfemodus bleibt aus. Ein: Einstellungen, Bildschirm."

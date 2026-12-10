@@ -163,7 +163,7 @@ impl SeedField {
     fn type_key(&mut self, key: &KeyEvent) -> Step {
         match key.code {
             KeyCode::Enter => self.submit(),
-            KeyCode::Backspace => {
+            KeyCode::Backspace | KeyCode::Delete => {
                 self.text.pop();
                 self.error = None;
                 Step::Stay

@@ -108,3 +108,5 @@ options_hint = "Włączone: nowa gra szuka rozdania do wygrania, poza grami ze z
 prompt = "Tryb słabowidzący? (kontrast 7:1, większe karty, gruby tekst)"
 yes = "Tak"
 not_now = "Nie teraz"
+accepted_notice = "Tryb słabowidzący włączony. Zmień: Ustawienia, Ekran."
+declined_notice = "Tryb słabowidzący wyłączony. Włącz: Ustawienia, Ekran."

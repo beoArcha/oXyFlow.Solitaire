@@ -74,9 +74,13 @@ fn ctrl_c_asks_before_it_quits_from_anywhere() {
 }
 
 #[test]
-fn the_quit_item_quits() {
+fn the_quit_item_asks_confirmation_and_quits_on_yes() {
     let mut h = Harness::new();
     focus_item(&mut h, "Quit");
+    h.press(KeyCode::Enter);
+    assert!(!h.app.should_quit());
+    assert!(h.app.modal().is_some());
+    h.press(KeyCode::Right);
     h.press(KeyCode::Enter);
     assert!(h.app.should_quit());
 }

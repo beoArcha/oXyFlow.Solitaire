@@ -109,3 +109,5 @@ options_hint = "On: a new game searches for a deal proven winnable, except games
 prompt = "Low-vision mode? (7:1 contrast, larger cards, bold text)"
 yes = "Yes"
 not_now = "Not now"
+accepted_notice = "Low vision is on. Change it in Settings, Screen."
+declined_notice = "Low vision stays off. Turn it on in Settings, Screen."

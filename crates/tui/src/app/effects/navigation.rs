@@ -20,6 +20,9 @@ impl App {
         if in_game != was_in_game {
             self.audio.set_in_game(in_game);
         }
+        if was_in_game && screen == Screen::MainMenu {
+            self.screens.menu.focus_resume();
+        }
         if screen == Screen::Stats {
             self.refresh_stats();
         }

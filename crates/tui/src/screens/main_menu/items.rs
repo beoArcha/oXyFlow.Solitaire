@@ -71,7 +71,13 @@ pub(super) fn entries(has_saved_game: bool) -> Vec<Entry> {
             "menu.help",
             Activation::Effect(Effect::Open(Modal::help_for(Screen::MainMenu))),
         ),
-        Entry::new("common.menu.quit", Activation::Effect(Effect::Quit)),
+        Entry::new(
+            "common.menu.quit",
+            Activation::Effect(Effect::Open(Modal::confirm(
+                "board.confirm.quit",
+                Effect::Quit,
+            ))),
+        ),
     ]);
     entries
 }

@@ -108,3 +108,5 @@ options_hint = "Activé : une nouvelle partie cherche une donne gagnable, sauf l
 prompt = "Mode basse vision ? (contraste 7:1, grandes cartes, texte gras)"
 yes = "Oui"
 not_now = "Plus tard"
+accepted_notice = "Basse vision activée. Modifiable dans Paramètres, Écran."
+declined_notice = "Basse vision reste désactivée. Activable dans Paramètres, Écran."
