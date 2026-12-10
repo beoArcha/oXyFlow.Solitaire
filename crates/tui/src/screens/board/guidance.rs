@@ -178,7 +178,7 @@ impl BoardScreen {
         let mut usable = Vec::new();
         let select = BoardInput::Nav(Nav::Select);
         if found.is_some() {
-            possible.push(part(select, "board.action.pick_up", priority_of(select)));
+            possible.push(part(select, pick_key(variant), priority_of(select)));
             usable.push(select);
         } else if on_stock && stock_ready {
             possible.push(stock_part(select, variant));
@@ -244,6 +244,24 @@ impl BoardScreen {
     }
 }
 
+/// The `Do:` text of Enter on a card: Pyramid picks a card for a pair, the other games pick up.
+fn pick_key(variant: Variant) -> &'static str {
+    if variant.spec().pair_removal {
+        "board.action.pick"
+    } else {
+        "board.action.pick_up"
+    }
+}
+
+/// The `Do:` text of Enter while carrying: Pyramid removes the pair, the other games drop.
+fn drop_key(variant: Variant) -> &'static str {
+    if variant.spec().pair_removal {
+        "board.action.remove"
+    } else {
+        "board.action.drop"
+    }
+}
+
 fn carrying(variant: Variant, piles: &[PileSnapshot], pick: &Pick, quick_move: bool) -> Guidance {
     let targets = pick
         .choices
@@ -252,7 +270,7 @@ fn carrying(variant: Variant, piles: &[PileSnapshot], pick: &Pick, quick_move: b
         .count();
     let select = BoardInput::Nav(Nav::Select);
     let back = BoardInput::Nav(Nav::Back);
-    let mut possible = vec![part(select, "board.action.drop", priority_of(select))];
+    let mut possible = vec![part(select, drop_key(variant), priority_of(select))];
     possible.extend(table_part(back));
     possible.push(plain("board.action.choose_target", priority::CHOOSE_TARGET));
     let mut usable = vec![select, back];

@@ -225,16 +225,23 @@ fn pick_probes(session: &Session, pile: PileRef, depth: usize) -> Vec<Move> {
     }
 }
 
-/// What the engine says about `probes`, tried on a copy of the game: the error of the target that
-/// got furthest, or `NoTarget` when no probe names anything about the cards.
+/// What the engine says about `probes`, tried on a copy of the game: the reason of the target
+/// that got furthest, or `NoTarget` when no probe names anything about the cards.
 fn engine_reason(session: &Session, probes: &[Move]) -> Reason {
-    let Ok(mut copy) = Session::restore(session.record()) else {
-        return Reason::NoTarget;
-    };
+    match ranked_error(session, probes) {
+        Some(error) => Reason::of_error(session, &error),
+        None => Reason::NoTarget,
+    }
+}
+
+/// The error of the target that got furthest among `probes`, tried on a copy of the game: `None`
+/// when a probe is accepted or none names anything about the cards.
+fn ranked_error(session: &Session, probes: &[Move]) -> Option<MoveError> {
+    let mut copy = Session::restore(session.record()).ok()?;
     let mut best: Option<(u8, MoveError)> = None;
     for &probe in probes {
         match copy.apply(probe) {
-            Ok(()) => return Reason::NoTarget,
+            Ok(()) => return None,
             Err(error) => {
                 if let Some(rank) = rank(&error)
                     && best.as_ref().is_none_or(|(seen, _)| rank < *seen)
@@ -244,10 +251,13 @@ fn engine_reason(session: &Session, probes: &[Move]) -> Reason {
             }
         }
     }
-    match best {
-        Some((_, error)) => Reason::of_error(session, &error),
-        None => Reason::NoTarget,
-    }
+    best.map(|(_, error)| error)
+}
+
+/// Why the cards at `pile` and `depth` have nowhere to go, as the engine's error, so the status
+/// row on Enter names the same reason as the possible moves panel.
+pub(super) fn pick_error(session: &Session, pile: PileRef, depth: usize) -> Option<MoveError> {
+    ranked_error(session, &pick_probes(session, pile, depth))
 }
 
 /// How much an error says about the picked cards rather than about one target: the lowest rank

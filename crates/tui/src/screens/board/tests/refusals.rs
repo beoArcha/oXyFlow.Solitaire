@@ -1,5 +1,6 @@
 //! The reason of every refusal in Possible moves: the engine's own error for each kind of move, the
-//! labels Pyramid's guide gives its pick, and the one `Turn stock` row of the stock.
+//! labels Pyramid's guide and `Do:` row give its pick, the status on Enter that names the same
+//! reason, and the one `Turn stock` row of the stock.
 
 use oxysol_core::{DrawCount, FreeCellRules, Move, MoveError, PileRef, PyramidRules, Variant};
 use ratatui::crossterm::event::KeyCode;
@@ -196,6 +197,59 @@ fn freecell_names_the_run_that_has_no_room() {
     let mut h = resumed(FREECELL, 1, &MOVES);
     at(&mut h, PileRef::Tableau(3), 2);
     assert_eq!(select_reason(&h).as_deref(), Some("Not enough free space"));
+    h.press(KeyCode::Enter);
+    assert_eq!(status(&h), Some("board.error.not_enough_space"));
     at(&mut h, PileRef::Tableau(0), 2);
     assert_eq!(select_reason(&h).as_deref(), Some("Too many cards to move"));
+}
+
+fn do_texts(h: &Harness) -> Vec<String> {
+    board(h)
+        .guidance()
+        .expect("board has guidance")
+        .possible
+        .into_iter()
+        .map(|part| part.text)
+        .collect()
+}
+
+#[test]
+fn pyramid_do_row_picks_and_removes_instead_of_picking_up_and_dropping() {
+    let (mut h, first) = (1..100)
+        .find_map(|seed| {
+            let h = start(PYRAMID, seed);
+            let first = legal(&h).into_iter().find_map(|mv| {
+                if let Move::Remove {
+                    first: first @ PileRef::Pyramid { .. },
+                    second: Some(_),
+                } = mv
+                {
+                    Some(first)
+                } else {
+                    None
+                }
+            })?;
+            Some((h, first))
+        })
+        .expect("some deal opens with a pair in the pyramid");
+    at(&mut h, first, 1);
+    let browsing = do_texts(&h);
+    assert!(
+        browsing.iter().any(|text| text.ends_with(": pick")),
+        "{browsing:?}"
+    );
+    assert!(
+        !browsing.iter().any(|text| text.ends_with("pick up")),
+        "{browsing:?}"
+    );
+    h.press(KeyCode::Enter);
+    let carrying = do_texts(&h);
+    assert!(
+        carrying.iter().any(|text| text.ends_with(": remove")),
+        "{carrying:?}"
+    );
+    assert!(
+        !carrying.iter().any(|text| text.ends_with(": drop")),
+        "{carrying:?}"
+    );
 }
