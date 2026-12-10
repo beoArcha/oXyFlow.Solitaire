@@ -1374,9 +1374,11 @@ generator bug) and O-174 (a path made injectable). Test code and data count less
 - **Files:** `xtask/src/worktrees/tests.rs`
 - **Problem:** the template lives in a `static OnceLock`, so its `TempDir` is never dropped and every test run leaves one
   `oxysol-xtask-worktrees-template-<pid>-<n>` folder in the temp folder (65 had piled up on one machine).
-- **Fix:** the simplest of: remove stale template folders whose process no longer runs before building a new one, or build
-  the template inside a scoped helper if the time stays acceptable. Say which and why in the PR.
-- **Acceptance:** two test runs in a row leave no template folder of a finished run.
+- **Fix:** the template folder is removed when the test run ends (for example the template is built inside a scoped
+  helper, or owned by a guard that is dropped at the end of the run), so a run leaves nothing behind. Removing stale
+  folders of finished processes before building a new template may be added as a fallback for runs that were killed, but
+  is not the fix on its own. Say which and why in the PR.
+- **Acceptance:** after a finished test run no template folder of that run is left in the temp folder.
 
 ### O-172 — xtask: tests for the lint exceptions and the flag parsers
 
