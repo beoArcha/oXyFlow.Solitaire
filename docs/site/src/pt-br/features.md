@@ -130,7 +130,7 @@ Cinco temas: **Escuro** e **Claro** para o jogo do dia a dia, **Alto contraste**
   precisa distinguir continue distinguível. O **baralho de quatro cores** dá a cada naipe a sua própria cor: espadas
   pretas, copas vermelhas, ouros azuis e paus verdes.
 - **A cor nunca é o único sinal.** Os naipes são símbolos (♠ ♥ ♦ ♣) ao lado do valor, o item em foco leva um símbolo, as
-  cartas pegas e os destinos têm marcas próprias, os resultados de vencibilidade trazem ✓, ✗ ou ?, e duas linhas sob a
+  cartas pegas e os destinos têm marcas próprias, os resultados de vencibilidade trazem √, × ou ?, e duas linhas sob a
   mesa dizem em palavras onde está o cursor (`Agora:`) e o que você pode fazer ali (`Faça:`). A
   [página de acessibilidade](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) da wiki
   tem os detalhes.

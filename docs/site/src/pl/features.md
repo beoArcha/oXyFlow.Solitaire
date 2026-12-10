@@ -131,7 +131,7 @@ Pięć motywów: **Ciemny** i **Jasny** do codziennej gry, **Wysoki kontrast** d
   musisz rozróżniać, pozostało rozróżnialne. **Talia czterokolorowa** nadaje każdemu kolorowi własną barwę: piki
   czarne, kiery czerwone, karo niebieskie i trefle zielone.
 - **Kolor nigdy nie jest jedynym sygnałem.** Kolory to znaki (♠ ♥ ♦ ♣) obok rangi, element w fokusie ma symbol,
-  podniesione karty i cele mają własne znaczniki, wyniki sprawdzania wygrywalności mają ✓, ✗ albo ?, a dwie linie pod
+  podniesione karty i cele mają własne znaczniki, wyniki sprawdzania wygrywalności mają √, × albo ?, a dwie linie pod
   planszą mówią słowami, gdzie jest kursor (`Teraz:`) i co możesz tam zrobić (`Możesz:`). Szczegóły są na
   [stronie dostępności](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) w wiki.
 
