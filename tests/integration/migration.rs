@@ -1,10 +1,11 @@
-//! Forward migration of the database: a version 1 to 7 file with rows opens as the current version
-//! and keeps every row.
+//! Forward migration of the database: a file of version 1 to 7 opens as the current version and
+//! keeps every row, its settings and its saved game; a migration that fails changes nothing.
 
 use oxysol::storage::SqliteStorage;
 use oxysol_core::achievements::{CounterChange, ids, keys};
-use oxysol_core::{DrawCount, GameOptions, StockPasses, Variant};
-use oxysol_tui::{AssistCounters, GameId, Outcome, Proof, Storage};
+use oxysol_core::{DrawCount, GameOptions, Session, StockPasses, Variant};
+use oxysol_tui::theme::ThemeId;
+use oxysol_tui::{AssistCounters, GameId, Outcome, Proof, Storage, StorageError};
 
 use self::schema::database_at;
 use super::support::home::TempHome;
@@ -19,15 +20,24 @@ fn stored_version(home: &TempHome) -> u32 {
         .expect("the schema version reads")
 }
 
+fn column_names(home: &TempHome) -> Vec<String> {
+    let conn = home.connect();
+    let mut statement = conn
+        .prepare("SELECT name FROM pragma_table_info('games')")
+        .expect("the table description reads");
+    let names = statement
+        .query_map([], |row| row.get(0))
+        .expect("the columns read");
+    names
+        .map(|name| name.expect("a column name reads"))
+        .collect()
+}
+
 #[test]
 fn a_version_one_database_keeps_its_rows_and_gains_the_new_columns() {
     let home = database_at(1);
     let storage = home.open();
-    let rows = storage.history();
-    assert!(rows.is_ok());
-    let Ok(rows) = rows else {
-        return;
-    };
+    let rows = storage.history().expect("the history reads");
     assert_eq!(rows.len(), 3);
     assert_eq!(rows[0].variant, KLONDIKE);
     assert_eq!(rows[0].seed, 7);
@@ -40,23 +50,75 @@ fn a_version_one_database_keeps_its_rows_and_gains_the_new_columns() {
 }
 
 #[test]
+fn the_settings_and_the_saved_game_of_a_version_one_file_survive_the_migration() {
+    let home = database_at(1);
+    let storage = home.open();
+    let settings = storage
+        .load_settings()
+        .expect("the settings read")
+        .expect("the settings row survives");
+    assert_eq!(settings.theme, ThemeId::Light);
+    assert_eq!(settings.audio.master, 30);
+    let saved = storage
+        .load_game()
+        .expect("the saved game reads")
+        .expect("the saved game row survives");
+    assert_eq!(saved.id, GameId(1));
+    assert_eq!(saved.elapsed_ms, 4_000);
+    assert!(saved.undo_allowed);
+    let session = Session::restore(saved.record).expect("the migrated record replays");
+    assert_eq!(session.seed(), 7);
+    assert_eq!(session.variant(), KLONDIKE);
+    assert_eq!(
+        stored_version(&home),
+        SqliteStorage::supported_schema_version()
+    );
+}
+
+#[test]
+fn a_migration_that_fails_half_way_leaves_the_tables_and_the_version_as_they_were() {
+    let home = database_at(4);
+    {
+        let conn = home.connect();
+        let added = conn.execute_batch("ALTER TABLE games ADD COLUMN quick_streak INTEGER");
+        assert!(added.is_ok());
+    }
+
+    let result = SqliteStorage::open(home.paths());
+    assert!(matches!(result, Err(StorageError::Backend { .. })));
+    assert_eq!(stored_version(&home), 4);
+    let columns = column_names(&home);
+    for half_applied in [
+        "manual_moves",
+        "quick_moves",
+        "finish_moves",
+        "failed_quick",
+    ] {
+        assert!(
+            !columns.iter().any(|name| name == half_applied),
+            "{half_applied} came from the migration that failed"
+        );
+    }
+    assert!(columns.iter().any(|name| name == "quick_streak"));
+    let conn = home.connect();
+    let rows: i64 = conn
+        .query_row("SELECT COUNT(*) FROM games", [], |row| row.get(0))
+        .expect("the history rows count");
+    assert_eq!(rows, 4);
+}
+
+#[test]
 fn a_migrated_database_is_stamped_with_the_current_version_and_records_new_games() {
     let home = database_at(1);
     {
         let mut storage = home.open();
-        let id = storage.start_game(KLONDIKE, 10, GameOptions::DEFAULT, false);
-        assert!(id.is_ok());
-        let Ok(id) = id else {
-            return;
-        };
+        let id = storage
+            .start_game(KLONDIKE, 10, GameOptions::DEFAULT, false)
+            .expect("the game starts");
         assert!(storage.finish_game(id, Outcome::Won, 61_000, 52).is_ok());
     }
     let storage = home.open();
-    let rows = storage.history();
-    assert!(rows.is_ok());
-    let Ok(rows) = rows else {
-        return;
-    };
+    let rows = storage.history().expect("the history reads");
     assert_eq!(rows.len(), 4);
     assert_eq!(rows[3].moves, Some(52));
     assert!(!rows[3].undo_allowed);
@@ -73,33 +135,33 @@ fn a_migrated_database_is_stamped_with_the_current_version_and_records_new_games
 fn a_version_two_database_gains_the_proof_column_and_keeps_its_rows() {
     let home = database_at(2);
     let storage = home.open();
-    let rows = storage.history();
-    assert!(matches!(rows, Ok(ref rows) if rows.len() == 3));
-    let Ok(rows) = rows else {
-        return;
-    };
+    let rows = storage.history().expect("the history reads");
+    assert_eq!(rows.len(), 3);
     assert!(rows.iter().all(|row| row.proof.is_none()));
     assert_eq!(rows[0].seed, 7);
     assert_eq!(rows[0].outcome, Some(Outcome::Won));
 }
 
 #[test]
-fn a_recorded_proof_survives_a_reopen() {
+fn every_proof_value_survives_a_reopen() {
     let home = database_at(2);
+    let proofs = [Proof::Winnable, Proof::Unwinnable, Proof::Unknown];
     {
         let mut storage = home.open();
-        let id = storage
-            .start_game(KLONDIKE, 11, GameOptions::DEFAULT, true)
-            .expect("the game starts");
-        assert!(storage.record_proof(id, Proof::Winnable).is_ok());
+        for (offset, proof) in proofs.into_iter().enumerate() {
+            let seed = 11 + u64::try_from(offset).expect("a small offset");
+            let id = storage
+                .start_game(KLONDIKE, seed, GameOptions::DEFAULT, true)
+                .expect("the game starts");
+            assert!(storage.record_proof(id, proof).is_ok(), "{proof:?}");
+        }
         assert!(storage.record_proof(GameId(999), Proof::Winnable).is_err());
     }
     let storage = home.open();
-    let rows = storage.history();
-    let Ok(rows) = rows else {
-        return;
-    };
-    assert_eq!(rows[3].proof, Some(Proof::Winnable));
+    let rows = storage.history().expect("the history reads");
+    for (offset, proof) in proofs.into_iter().enumerate() {
+        assert_eq!(rows[3 + offset].proof, Some(proof), "{proof:?}");
+    }
     assert!(rows[..3].iter().all(|row| row.proof.is_none()));
 }
 

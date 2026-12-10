@@ -63,6 +63,31 @@ fn a_corrupt_file_is_renamed_and_the_next_open_starts_empty() {
 }
 
 #[test]
+fn a_corrupt_file_replaces_an_older_quarantined_one() {
+    let home = TempHome::new();
+    let file = home.database_file();
+    let quarantined = quarantine_path(&file);
+    assert!(std::fs::write(&quarantined, b"the older corrupt database".repeat(20)).is_ok());
+
+    let first = b"this is certainly not a sqlite database file".repeat(20);
+    assert!(std::fs::write(&file, &first).is_ok());
+    let result = SqliteStorage::open(home.paths());
+    assert!(matches!(result, Err(StorageError::Corrupt { .. })));
+    assert!(!file.exists());
+    assert!(matches!(std::fs::read(&quarantined), Ok(ref bytes) if *bytes == first));
+
+    let second = b"nor is this one a database file".repeat(20);
+    assert!(std::fs::write(&file, &second).is_ok());
+    let again = SqliteStorage::open(home.paths());
+    assert!(matches!(again, Err(StorageError::Corrupt { .. })));
+    assert!(matches!(std::fs::read(&quarantined), Ok(ref bytes) if *bytes == second));
+
+    let storage = home.open();
+    assert!(matches!(storage.load_settings(), Ok(None)));
+    assert!(matches!(storage.history(), Ok(ref rows) if rows.is_empty()));
+}
+
+#[test]
 fn an_unwritable_location_is_an_io_error_with_a_source() {
     let home = TempHome::new();
     let blocker = home.dir().join("occupied");
@@ -71,9 +96,7 @@ fn an_unwritable_location_is_an_io_error_with_a_source() {
 
     let result = SqliteStorage::open(&paths);
     assert!(matches!(result, Err(StorageError::Io(_))));
-    let Err(error) = result else {
-        return;
-    };
+    let error = result.expect_err("a location under a file cannot be opened");
     assert!(error.source().is_some());
 }
 
@@ -83,15 +106,16 @@ fn a_damaged_saved_game_is_corrupt_without_losing_the_rest() {
     let mut storage = home.open();
     let settings = Settings::default();
     assert!(storage.save_settings(&settings).is_ok());
-    let id = storage.start_game(KLONDIKE, 5, GameOptions::DEFAULT, true);
-    assert!(id.is_ok());
+    let id = storage
+        .start_game(KLONDIKE, 5, GameOptions::DEFAULT, true)
+        .expect("the game starts");
     drop(storage);
     {
         let conn = home.connect();
         let inserted = conn.execute(
             "INSERT INTO saved_game (id, game_id, record, elapsed_ms, app_version)
-             VALUES (1, 1, 'not json', 0, '0')",
-            [],
+             VALUES (1, ?1, 'not json', 0, '0')",
+            [id.0],
         );
         assert!(inserted.is_ok());
     }

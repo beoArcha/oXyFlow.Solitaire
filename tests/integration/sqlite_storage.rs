@@ -1,8 +1,10 @@
 //! `SqliteStorage` against real database files in a temporary home: the round trip of every row,
-//! the history, and clearing it.
+//! the history, clearing it, a damaged row of each table, and settings written by older builds.
 
 use oxysol_core::{DrawCount, GameOptions, Move, Session, Variant};
-use oxysol_tui::{GameId, Outcome, SavedGame, Settings, Storage, StorageError};
+use oxysol_tui::audio::AudioChannel;
+use oxysol_tui::theme::ThemeId;
+use oxysol_tui::{GameId, Outcome, Proof, SavedGame, Settings, Storage, StorageError};
 
 use super::support::home::TempHome;
 
@@ -48,11 +50,9 @@ fn settings_round_trip_and_replace() {
 fn game_round_trip_replace_and_clear() {
     let home = TempHome::new();
     let mut storage = home.open();
-    let id = storage.start_game(KLONDIKE, 7, GameOptions::DEFAULT, true);
-    assert!(id.is_ok());
-    let Ok(id) = id else {
-        return;
-    };
+    let id = storage
+        .start_game(KLONDIKE, 7, GameOptions::DEFAULT, true)
+        .expect("the game starts");
 
     let first = saved_game(id, 7, 1_500);
     assert!(storage.save_game(&first).is_ok());
@@ -72,11 +72,9 @@ fn a_saved_game_keeps_the_undo_mode_of_its_game() {
     let home = TempHome::new();
     let mut storage = home.open();
     for undo_allowed in [false, true] {
-        let id = storage.start_game(KLONDIKE, 7, GameOptions::DEFAULT, undo_allowed);
-        assert!(id.is_ok());
-        let Ok(id) = id else {
-            return;
-        };
+        let id = storage
+            .start_game(KLONDIKE, 7, GameOptions::DEFAULT, undo_allowed)
+            .expect("the game starts");
         let saved = SavedGame {
             undo_allowed,
             ..saved_game(id, 7, 1_000)
@@ -99,11 +97,11 @@ fn history_keeps_exact_seeds_variants_and_outcomes() {
     let seeds = [0, 1, u64::from(u32::MAX), 1 << 63, u64::MAX];
     let mut ids = Vec::new();
     for seed in seeds {
-        let id = storage.start_game(KLONDIKE, seed, GameOptions::DEFAULT, true);
-        assert!(id.is_ok());
-        if let Ok(id) = id {
-            ids.push(id);
-        }
+        ids.push(
+            storage
+                .start_game(KLONDIKE, seed, GameOptions::DEFAULT, true)
+                .expect("the game starts"),
+        );
     }
     assert!(
         storage
@@ -126,11 +124,7 @@ fn history_keeps_exact_seeds_variants_and_outcomes() {
             .is_ok()
     );
 
-    let rows = storage.history();
-    assert!(rows.is_ok());
-    let Ok(rows) = rows else {
-        return;
-    };
+    let rows = storage.history().expect("the history reads");
     let stored: Vec<u64> = rows.iter().map(|row| row.seed).collect();
     assert_eq!(stored, [0, 1, u64::from(u32::MAX), 1 << 63, u64::MAX, 99]);
     assert_eq!(
@@ -156,17 +150,17 @@ fn history_keeps_exact_seeds_variants_and_outcomes() {
 #[test]
 fn reopening_keeps_everything() {
     let home = TempHome::new();
-    let mut settings = Settings::default();
-    settings.audio.master = 33;
+    let settings = Settings {
+        guide_panel: false,
+        ..Settings::default()
+    };
     let saved;
     {
         let mut storage = home.open();
         assert!(storage.save_settings(&settings).is_ok());
-        let id = storage.start_game(KLONDIKE, u64::MAX, GameOptions::DEFAULT, true);
-        assert!(id.is_ok());
-        let Ok(id) = id else {
-            return;
-        };
+        let id = storage
+            .start_game(KLONDIKE, u64::MAX, GameOptions::DEFAULT, true)
+            .expect("the game starts");
         saved = saved_game(id, u64::MAX, 4_200);
         assert!(storage.save_game(&saved).is_ok());
         assert!(
@@ -198,24 +192,20 @@ fn finishing_an_unknown_game_is_an_error() {
 fn clear_history_soft_deletes_rows_keeps_saved_game_and_records_new_games() {
     let home = TempHome::new();
     let mut storage = home.open();
-    let Ok(first) = storage.start_game(KLONDIKE, 10, GameOptions::DEFAULT, true) else {
-        return;
-    };
+    let first = storage
+        .start_game(KLONDIKE, 10, GameOptions::DEFAULT, true)
+        .expect("the game starts");
     assert!(storage.finish_game(first, Outcome::Won, 15_000, 52).is_ok());
-    assert!(
-        storage
-            .record_proof(first, oxysol_tui::Proof::Winnable)
-            .is_ok()
-    );
+    assert!(storage.record_proof(first, Proof::Winnable).is_ok());
 
-    let Ok(active) = storage.start_game(
-        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
-        20,
-        GameOptions::DEFAULT,
-        false,
-    ) else {
-        return;
-    };
+    let active = storage
+        .start_game(
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            20,
+            GameOptions::DEFAULT,
+            false,
+        )
+        .expect("the game starts");
     let session = Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 20);
     let saved = SavedGame {
         id: active,
@@ -234,21 +224,15 @@ fn clear_history_soft_deletes_rows_keeps_saved_game_and_records_new_games() {
     assert!(matches!(storage.history(), Ok(ref rows) if rows.is_empty()));
     assert!(matches!(storage.load_game(), Ok(Some(ref g)) if *g == saved && !g.undo_allowed));
 
-    let Ok(fresh) = storage.start_game(KLONDIKE, 30, GameOptions::DEFAULT, true) else {
-        return;
-    };
+    let fresh = storage
+        .start_game(KLONDIKE, 30, GameOptions::DEFAULT, true)
+        .expect("the game starts");
     assert!(storage.finish_game(fresh, Outcome::Won, 10_000, 40).is_ok());
-    assert!(
-        storage
-            .record_proof(fresh, oxysol_tui::Proof::Winnable)
-            .is_ok()
-    );
-    let Ok(rows) = storage.history() else {
-        return;
-    };
+    assert!(storage.record_proof(fresh, Proof::Winnable).is_ok());
+    let rows = storage.history().expect("the history reads");
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].seed, 30);
-    assert_eq!(rows[0].proof, Some(oxysol_tui::Proof::Winnable));
+    assert_eq!(rows[0].proof, Some(Proof::Winnable));
 
     let conn = home.connect();
     let counts: Result<(i64, i64), _> = conn.query_row(
@@ -263,13 +247,13 @@ fn clear_history_soft_deletes_rows_keeps_saved_game_and_records_new_games() {
 fn a_saved_game_resumed_after_clearing_history_counts_when_finished() {
     let home = TempHome::new();
     let mut storage = home.open();
-    let Ok(old) = storage.start_game(KLONDIKE, 1, GameOptions::DEFAULT, true) else {
-        return;
-    };
+    let old = storage
+        .start_game(KLONDIKE, 1, GameOptions::DEFAULT, true)
+        .expect("the game starts");
     assert!(storage.finish_game(old, Outcome::Won, 9_000, 40).is_ok());
-    let Ok(active) = storage.start_game(KLONDIKE, 2, GameOptions::DEFAULT, true) else {
-        return;
-    };
+    let active = storage
+        .start_game(KLONDIKE, 2, GameOptions::DEFAULT, true)
+        .expect("the game starts");
     let saved = SavedGame {
         id: active,
         record: Session::new(KLONDIKE, 2).record(),
@@ -279,9 +263,119 @@ fn a_saved_game_resumed_after_clearing_history_counts_when_finished() {
     assert!(storage.save_game(&saved).is_ok());
     assert!(storage.clear_history().is_ok());
     assert!(storage.finish_game(active, Outcome::Won, 5_000, 30).is_ok());
-    let Ok(rows) = storage.history() else {
-        return;
-    };
+    let rows = storage.history().expect("the history reads");
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].seed, 2);
+    assert_eq!(rows[0].outcome, Some(Outcome::Won));
+}
+
+#[test]
+fn a_damaged_settings_row_is_corrupt_and_leaves_the_game_alone() {
+    let home = TempHome::new();
+    let mut storage = home.open();
+    assert!(storage.save_settings(&Settings::default()).is_ok());
+    let id = storage
+        .start_game(KLONDIKE, 5, GameOptions::DEFAULT, true)
+        .expect("the game starts");
+    let saved = saved_game(id, 5, 1_000);
+    assert!(storage.save_game(&saved).is_ok());
+    drop(storage);
+    damage_row(&home, "UPDATE settings SET json = 'not json'");
+
+    let storage = home.open();
+    assert!(matches!(
+        storage.load_settings(),
+        Err(StorageError::Corrupt { .. })
+    ));
+    assert!(matches!(storage.load_game(), Ok(Some(ref g)) if *g == saved));
+    assert!(matches!(storage.history(), Ok(ref rows) if rows.len() == 1));
+}
+
+#[test]
+fn a_damaged_history_row_is_corrupt_and_leaves_settings_alone() {
+    let cases = [
+        ("outcome = 'lost'", "an unknown outcome"),
+        ("proof = 'maybe'", "an unknown proof"),
+        ("elapsed_ms = -1", "a negative duration"),
+        ("moves = -1", "a negative move count"),
+        ("options = 'not json'", "options that do not parse"),
+        ("variant = '\"nope\"'", "an unknown variant"),
+    ];
+    for (damage, what) in cases {
+        let home = TempHome::new();
+        let mut storage = home.open();
+        let settings = Settings::default();
+        assert!(storage.save_settings(&settings).is_ok());
+        let id = storage
+            .start_game(KLONDIKE, 5, GameOptions::DEFAULT, true)
+            .expect("the game starts");
+        assert!(storage.finish_game(id, Outcome::Won, 1_000, 10).is_ok());
+        drop(storage);
+        damage_row(&home, &format!("UPDATE games SET {damage} WHERE id = 1"));
+
+        let storage = home.open();
+        assert!(
+            matches!(storage.history(), Err(StorageError::Corrupt { .. })),
+            "{what} must be reported as a corrupt row"
+        );
+        assert!(
+            matches!(storage.load_settings(), Ok(Some(ref s)) if *s == settings),
+            "{what} must not cost the settings"
+        );
+    }
+}
+
+fn damage_row(home: &TempHome, statement: &str) {
+    let conn = home.connect();
+    let changed = conn.execute(statement, []);
+    assert_eq!(changed.ok(), Some(1), "the row is damaged by `{statement}`");
+}
+
+#[test]
+fn a_saved_game_without_its_game_row_loads_as_undo_allowed() {
+    let home = TempHome::new();
+    let mut storage = home.open();
+    let id = storage
+        .start_game(KLONDIKE, 5, GameOptions::DEFAULT, false)
+        .expect("the game starts");
+    assert!(storage.save_game(&saved_game(id, 5, 1_000)).is_ok());
+    drop(storage);
+    damage_row(&home, &format!("DELETE FROM games WHERE id = {}", id.0));
+
+    let storage = home.open();
+    assert!(matches!(
+        storage.load_game(),
+        Ok(Some(ref g)) if g.id == id && g.undo_allowed
+    ));
+}
+
+#[test]
+fn a_settings_row_from_a_build_before_the_guide_panel_keeps_its_meaning() {
+    let home = TempHome::new();
+    drop(home.open());
+    let legacy = r#"{"theme":"light","volume":30,"cues":false,"music":true,"sound_style":"retro"}"#;
+    let conn = home.connect();
+    let inserted = conn.execute(
+        "INSERT OR REPLACE INTO settings (id, json) VALUES (1, ?1)",
+        [legacy],
+    );
+    assert_eq!(inserted.ok(), Some(1));
+    drop(conn);
+
+    let settings = home
+        .open()
+        .load_settings()
+        .expect("the settings read")
+        .expect("the legacy row loads");
+    assert_eq!(settings.theme, ThemeId::Light);
+    assert!(settings.guide_panel, "a missing field keeps the panel on");
+    assert_eq!(settings.sound_style, "retro");
+    assert_eq!(settings.audio.master, 30);
+    assert!(settings.audio.music.enabled);
+    assert!(!settings.audio.game.enabled);
+    assert!(!settings.audio.win.enabled);
+    assert!(!settings.audio.menu.enabled);
+    for channel in AudioChannel::ALL {
+        assert_eq!(settings.audio.channel(channel).level, 100);
+    }
 }
