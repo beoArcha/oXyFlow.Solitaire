@@ -480,7 +480,7 @@ text; a pair or a step of phase 8 named in them now means lane B of "The test re
 ## SOLID findings in the TUI (2026-12-07)
 
 Owner, 2026-12-07, decision T-73: a wildcard arm or a repeated `matches!` on a project type is a signal of a problem
-deeper down. Six analyses (Hydrogen on Dad and Oxy, hy4, DeepSeek twice, GLM; no code changed) looked at every `_` in
+deeper down. Six analyses (Hydrogen twice, hy4, DeepSeek twice, GLM; no code changed) looked at every `_` in
 `crates/tui`, area by area. Each finding is one card with steps a to f, in **one pull request**; the implementer is
 Hydrogen or DeepSeek Flash, the reviewer Opus or Neon. The `Variant` matches are P7-59 and P7-60 (T-72); the split of
 `Action` into navigation and per-screen commands is P8-62.
@@ -504,7 +504,7 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
   (`options.rs:66-119`) repeats the tab lists of `tab_fields.rs`; `is_interface` repeats `settings/interface.rs:111-136`;
   `is_action` is repeated at `key_line.rs:37`. The note of a card font state is written twice (`values.rs:201-203`,
   `font_rows.rs:55-58`), and the felt of a custom theme is chosen twice (`values.rs:67-70`, `notes.rs:55-60`). The next
-  row, P8-33, costs 16 edits in 6 files. No bug is visible today. Report: Hydrogen (Dad), 2026-12-07.
+  row, P8-33, costs 16 edits in 6 files. No bug is visible today. Report: Hydrogen, 2026-12-07.
 - **Root fix:** `Field::Aid(Aid)`, `Field::Sound(SoundField)`, `Field::GameOption(GameOptionField)`, `Field::Font(FontField)`;
   `label_key`, `description_key`, `value_text_with` and `changed_for_facts` exhaustive without `_`; the order of rows only
   in `tab_fields.rs`; `CardFontState::note_key()`; one felt helper.
@@ -536,8 +536,8 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
   masked today by `app/event.rs:204`); Rules → Command line → Rules forgets the chosen game and sets `from_help`. The
   tabs are compared in pairs (`nav.rs:58-64`, `_ => None`), and "this tab has sub-tabs" is decided in `nav.rs:80` and
   `dock.rs:209`; `tab_of` and `window_title` use `_` (`nav.rs:21,44`), `rules_of` too (`dock.rs:166`), and
-  `dock_view.rs:45,222,316,334`. The row kinds of a rules page fall into `_` at `dock_view.rs:138-151`. Report: Hydrogen
-  (Oxy), 2026-12-07.
+  `dock_view.rs:45,222,316,334`. The row kinds of a rules page fall into `_` at `dock_view.rs:138-151`. Report: Hydrogen,
+  2026-12-07.
 - **Root fix:** `Modal::Help(HelpWindow)` with one `tab: HelpTab`, the keys, rules and command line parts and one `waste_key`;
   `HelpTab::has_sub_tabs()` and one action-to-tab mapping; `nav::tab_of`, `nav::modal_for`, `dock::rules_of`,
   `Modal::waste_key`/`set_waste_key` and the patch at `app/event.rs:204` go away; explicit row kinds in `dock_view.rs`.
@@ -568,7 +568,7 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
   help, ignores Tab and closes on Enter with `Effect::None` (`overlay/mod.rs:143,156,180,208,221,243,483`). `Confirm`
   and `GraphicsCheck` invert `yes_focused` differently in `focused_index` and `focus_index` (`overlay/mod.rs:217-218` and
   `:467-468`). The win window keeps its fields directly on `Modal`, so `win.rs:59,120,215,255` match the whole enum.
-  Five scrollable windows repeat the wheel and page-key handling. Report: Hydrogen (Oxy), 2026-12-07.
+  Five scrollable windows repeat the wheel and page-key handling. Report: Hydrogen, 2026-12-07.
 - **Root fix:** `Modal::Win(WinDialog)` like the other custom windows; a `TextDialog` sub-enum for the six text dialogs so focus,
   Enter and Esc are one exhaustive match; one focus index for both callers; one scroll helper for the five windows.
 - **Steps (one pull request, T-73):**

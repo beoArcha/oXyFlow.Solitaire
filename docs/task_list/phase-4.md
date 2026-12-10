@@ -228,7 +228,7 @@ Micro cards in this phase (micro.md): M-19, M-20, M-21, M-22, M-23, M-24 (artwor
 - **Acceptance:** the archive listing of a local run of the packaging step shows the three font files in both
   archives of one target; the generated `THIRD-PARTY-LICENSES.md` contains the Fonts section; the check fails
   when `OFL.txt` is removed; the release workflow itself was not run (say so).
-- **Done:** #150 (by Antigravity Dad; `cargo about` not run locally, release workflow not run)
+- **Done:** #150 (by Antigravity; `cargo about` not run locally, release workflow not run)
 
 ### P5-02 — Style-driven cards and graphics check
 
