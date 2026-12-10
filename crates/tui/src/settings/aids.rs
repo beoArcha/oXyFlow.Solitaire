@@ -24,7 +24,7 @@ pub struct Aids {
     pub waste_key: WasteKey,
 }
 
-/// One aid, as a row of the "Hints and help" group and of the quick options dialog.
+/// One aid, as a row in Settings and in the quick options dialog.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Aid {
     Aura,
@@ -48,7 +48,6 @@ impl Aid {
         Aid::WasteKey,
     ];
 
-    /// Localization key of the row label.
     pub const fn label_key(self) -> &'static str {
         match self {
             Aid::Aura => "settings.row.aura",
@@ -61,7 +60,6 @@ impl Aid {
         }
     }
 
-    /// Localization key of the sentence that explains the aid.
     pub const fn description_key(self) -> &'static str {
         match self {
             Aid::Aura => "settings.desc.aura",
@@ -218,14 +216,12 @@ impl Aid {
         next
     }
 
-    /// The aids after this one was switched one step forward; the others stay as they were.
     pub fn toggled(self, aids: &Aids) -> Aids {
         self.stepped(aids, true)
     }
 }
 
 impl Settings {
-    /// The defaults of the board aids.
     pub fn aids(&self) -> Aids {
         Aids {
             aura: self.aura,
@@ -238,7 +234,6 @@ impl Settings {
         }
     }
 
-    /// These settings with the defaults of the board aids replaced by `aids`.
     pub fn with_aids(&self, aids: Aids) -> Self {
         Self {
             aura: aids.aura,

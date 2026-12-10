@@ -2,9 +2,8 @@
 //! fills the card. The Card back setting chooses the palette: `Theme` keeps the colors of the
 //! style's tokens in the current theme, the other values take the same tokens from another theme.
 //!
-//! A back has no centre mark. The style's 2 × 2 mosaic would have to sit in the middle of a card
-//! whose width and height are odd, so it could only sit half a cell off centre; the stock showed
-//! those halves as stray bars.
+//! A back has no centre mark: the tile fills the card (the style's 2 × 2 mosaic is only previewed
+//! in the graphics check).
 
 use ratatui::style::Style;
 

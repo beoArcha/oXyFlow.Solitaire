@@ -160,13 +160,13 @@ fn a_click_on_the_marks_toggles_the_favourite_without_starting_the_game() {
     let mut h = select_with(Vec::new(), TRUE_COLOR);
     let variant = Variant::ALL[2];
     let (column, row) = h
-        .find(&format!("★ {}", label_of(variant)))
+        .find(&format!("* {}", label_of(variant)))
         .unwrap_or_default();
     h.click(column, row);
     assert_eq!(h.app.screen(), Screen::GameSelect);
     assert_eq!(h.app.settings().favourites, vec![variant]);
     let (column, row) = h
-        .find(&format!("★ {}", label_of(variant)))
+        .find(&format!("* {}", label_of(variant)))
         .unwrap_or_default();
     h.click(column, row);
     assert!(h.app.settings().favourites.is_empty());
@@ -177,7 +177,7 @@ fn a_click_on_the_name_starts_the_game() {
     let mut h = select_with(Vec::new(), TRUE_COLOR);
     let variant = Variant::ALL[2];
     let (column, row) = h
-        .find(&format!("★ {}", label_of(variant)))
+        .find(&format!("* {}", label_of(variant)))
         .unwrap_or_default();
     h.click(column + 2, row);
     assert_eq!(h.app.screen(), Screen::Board);

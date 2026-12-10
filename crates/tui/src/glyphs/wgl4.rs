@@ -1,6 +1,7 @@
 //! Validation and test suite for Windows Glyph List 4 (WGL4) character support.
 
 /// Returns whether a character is part of the Windows Glyph List 4 (WGL4) character set.
+/// `\n`, `\r` and `\t` are also accepted: they are not drawn glyphs, only text separators.
 pub const fn is_wgl4(c: char) -> bool {
     matches!(
         c,
@@ -10,7 +11,11 @@ pub const fn is_wgl4(c: char) -> bool {
             | '\u{0192}'
             | '\u{02C6}'
             | '\u{02DC}'
-            | '\u{0386}'..='\u{03CE}'
+            | '\u{0386}'..='\u{038A}'
+            | '\u{038C}'
+            | '\u{038E}'..='\u{0390}'
+            | '\u{0391}'..='\u{03A1}'
+            | '\u{03A3}'..='\u{03CE}'
             | '\u{0401}'..='\u{044F}'
             | '\u{0451}'..='\u{045C}'
             | '\u{045E}'..='\u{045F}'
@@ -85,9 +90,6 @@ pub const fn is_wgl4(c: char) -> bool {
             | '♦'
             | '♪'
             | '♫'
-            | '✓'
-            | '✗'
-            | '★'
             | '\n'
             | '\r'
             | '\t'

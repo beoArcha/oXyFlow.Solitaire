@@ -25,6 +25,7 @@ fn ascii_set_is_pure_ascii() {
         &glyphs.proof_unwinnable,
         &glyphs.proof_unknown,
         &glyphs.proof_unchecked,
+        &glyphs.title_separator,
         &glyphs.star,
         &glyphs.favourite,
         &glyphs.not_favourite,

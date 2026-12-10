@@ -113,7 +113,7 @@ best_moves = "Menos jogadas em {game}!"
 
 [rules]
 title = "Como jogar"
-title_from_help = "Ajuda · Regras"
+title_from_help = "Ajuda {sep} Regras"
 close = "Fechar [{key}]"
 footer_game = "{left}/{right}: jogo"
 footer_close = "{back}: fechar"

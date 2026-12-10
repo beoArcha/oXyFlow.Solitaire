@@ -348,12 +348,12 @@ The sets are the constants `UNICODE` and `ASCII` in `glyphs.rs`. `every_unicode_
 | `edge` | │ | `\|` | separator between the Settings tabs |
 | `scroll_track`, `scroll_thumb` | ░, █ | `:`, `#` | scroll bars |
 | `entry_on`, `entry_off` | •, × | `o`, `x` | moves that can, or cannot, be made |
-| `proof_winnable`, `proof_unwinnable`, `proof_unknown`, `proof_unchecked` | ✓, ✗, `?`, · | `+`, `x`, `?`, `.` | result of the solver in the statistics and in the facts `This deal` and `From here` of the board (O-115) |
-| `star` | ★ | `*` | popular game |
+| `proof_winnable`, `proof_unwinnable`, `proof_unknown`, `proof_unchecked` | √, ×, `?`, · | `+`, `x`, `?`, `.` | result of the solver in the statistics and in the facts `This deal` and `From here` of the board (O-115) |
+| `star` | `*` | `*` | popular game |
 | `favourite`, `not_favourite` | ♥, · | `!`, `.` | favourite game |
 | `border` | plain line | not used | frame of the low-vision banner |
 
-Not fields of `Glyphs`: the sign of the last event, ✓ / ✗ (ASCII `+` / `x`, `event_sign` in `screens/board/controls.rs`), and the
+Not fields of `Glyphs`: the sign of the last event, √ / × (ASCII `+` / `x`, `event_sign` in `screens/board/controls.rs`), and the
 mark • (`o`) of a key that works now (`available_mark` in `widgets/guide/mod.rs`).
 
 Frames:
@@ -486,7 +486,7 @@ font and font size outside the classic Windows console, single aura and frame gl
 
 1. **Equal colors for different meanings.** Focus and target are the same yellow in Dark and Monokai; focus and hint are the same
    in High Contrast and Dracula (section 1.3). Shape carries the difference: frames, `►`, `+`, `?→` and the halo symbols.
-2. **Error and success by hue only.** Closed by P3-35 for the last event on the board, which starts with ✓ or ✗. The seed error and
+2. **Error and success by hue only.** Closed by P3-35 for the last event on the board, which starts with √ or ×. The seed error and
    the message that the statistics cannot be read have only the color and their words.
 3. **Red and black suits.** Closed by P3-35: the settings have a Four-color deck and Color vision modes. Suit shapes always differ.
 4. **Selection, hint and carry: close hues.** Dark `Selection` (150,220,255) and `AuraCarry` (210,244,255) are both light cyan. Light

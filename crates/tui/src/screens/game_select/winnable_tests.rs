@@ -126,7 +126,7 @@ fn every_yukon_variant_searches_for_a_winnable_deal_and_deals_it_marked() {
         assert!(submitted.iter().all(|query| query.variant == variant));
         assert_eq!(h.app.screen(), Screen::Board, "{rules:?}");
         assert_eq!(h.app.board().session().map(|s| s.variant()), Some(variant));
-        assert!(h.text().contains("This deal: ✓ winnable"), "{rules:?}");
+        assert!(h.text().contains("This deal: √ winnable"), "{rules:?}");
     }
 }
 

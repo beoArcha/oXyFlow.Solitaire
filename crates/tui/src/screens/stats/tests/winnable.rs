@@ -115,7 +115,7 @@ fn w_checks_the_selected_game_and_a_known_winnable_seed_turns_its_mark_to_a_chec
     h.solver.borrow_mut().verdicts.insert(seed, Proof::Winnable);
     h.type_char('w');
     let lines = h.lines();
-    assert!(row_with(&lines, seed).contains('✓'), "{}", lines.join("\n"));
+    assert!(row_with(&lines, seed).contains('√'), "{}", lines.join("\n"));
     assert_eq!(proof_of(&h, 1), Some(Proof::Winnable));
     let submitted = h.solver.borrow().submitted.clone();
     assert_eq!(submitted.len(), 1);
@@ -157,7 +157,7 @@ fn w_on_an_unwinnable_game_turns_its_mark_to_a_cross_and_only_that_row_changes()
     h.solver.borrow_mut().verdicts.insert(22, Proof::Unwinnable);
     h.type_char('w');
     let lines = h.lines();
-    assert!(row_with(&lines, 22).contains('✗'), "{}", lines.join("\n"));
+    assert!(row_with(&lines, 22).contains('×'), "{}", lines.join("\n"));
     assert!(row_with(&lines, 33).contains('·'));
     assert!(row_with(&lines, 11).contains('·'));
     assert_eq!(proof_of(&h, 2), Some(Proof::Unwinnable));
@@ -174,9 +174,9 @@ fn capital_w_checks_every_game_without_a_proof_and_keeps_the_others() {
     let submitted: Vec<u64> = h.solver.borrow().submitted.iter().map(|q| q.seed).collect();
     assert_eq!(submitted, vec![33, 11]);
     let lines = h.lines();
-    assert!(row_with(&lines, 33).contains('✗'));
+    assert!(row_with(&lines, 33).contains('×'));
     assert!(row_with(&lines, 11).contains('?'));
-    assert!(row_with(&lines, 22).contains('✓'));
+    assert!(row_with(&lines, 22).contains('√'));
     assert_eq!(proof_of(&h, 1), Some(Proof::Unknown));
     assert_eq!(proof_of(&h, 3), Some(Proof::Unwinnable));
     assert_eq!(proof_of(&h, 2), Some(Proof::Winnable));
