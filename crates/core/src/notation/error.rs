@@ -16,4 +16,12 @@ pub enum NotationError {
         "`{text}` at offset {offset} is not a pile code, expected e.g. `S`, `T3`, `F1` or `P4.2`"
     )]
     Pile { offset: usize, text: String },
+    #[error(
+        "`{text}` at offset {offset} is not a move code, expected e.g. `S`, `T3-F1` or `P4.2-W`"
+    )]
+    Move { offset: usize, text: String },
+    #[error(
+        "`{text}` at offset {offset} is not a card count, expected `x` and a number from 2 to 255"
+    )]
+    Count { offset: usize, text: String },
 }

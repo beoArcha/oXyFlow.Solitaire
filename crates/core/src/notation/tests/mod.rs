@@ -1,6 +1,7 @@
 //! Round trips, uniqueness and errors of every code of every game (P8-35).
 
 mod card;
+mod moves;
 mod pile;
 
 use crate::game::{DrawCount, FreeCellRules, PyramidRules, ScorpionRules, Variant};

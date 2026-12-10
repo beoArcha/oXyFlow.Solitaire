@@ -34,7 +34,7 @@ metadata.toml            canonical metadata (name, version, license, URL)
 about.toml about.hbs     cargo-about configuration and template for THIRD-PARTY-LICENSES.md (release time only, T-31)
 src/                     main.rs lib.rs about.rs cli.rs new_window.rs console.rs console/display.rs paths.rs storage/ logging.rs panic_hook.rs error.rs clipboard.rs solver.rs audio/ (mod.rs assets.rs sample.rs step.rs) dev_bridge/ (under feature `dev-bridge`)
 crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audible.rs library/error.rs library/manifest.rs library/styles.rs) engine.rs (+ engine/audition.rs engine/command.rs engine/control.rs engine/playlist.rs engine/render.rs) player.rs (+ player/active.rs player/device.rs player/loss.rs player/queue.rs player/reopen.rs player/shared.rs player/worker.rs)
-crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs notation/ (mod.rs card.rs pile.rs error.rs tests/) achievements/ (mod.rs counters.rs rules.rs registry.rs)
+crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs notation/ (mod.rs card.rs pile.rs moves.rs error.rs tests/) achievements/ (mod.rs counters.rs rules.rs registry.rs)
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
                          (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ and scorpion/ add setup.rs)
 crates/core/src/solver/  mod.rs (API) position_search.rs face.rs hash.rs packed.rs search/ (depth-first, best-first) klondike/ spider/
@@ -328,15 +328,21 @@ pub fn read_card(text: &str) -> Result<CardCode, NotationError>;
 pub fn pile_code(variant: Variant, pile: PileRef) -> String;
 pub fn read_pile(variant: Variant, text: &str) -> Result<PileRef, NotationError>;
 pub fn pile_description(variant: Variant, pile: PileRef) -> String;
-pub enum NotationError { /* Empty, Card, Pile: the text and its wrong offset */ }
+pub fn move_code(variant: Variant, mv: Move) -> String;
+pub fn read_move(variant: Variant, text: &str) -> Result<Move, NotationError>;
+pub fn move_description(variant: Variant, mv: Move) -> String;
+pub enum NotationError { /* Empty, Card, Pile, Move, Count: the text and its wrong offset */ }
 ```
 
 A card is a rank (`A 2 3 4 5 6 7 8 9 T J Q K`) then a suit (`S H D C`). A pile is a kind letter
 then a one-based index — `T` tableau, `F` foundation, `C` free cell, `R` reserve, `S` stock, `W`
 waste — and a pyramid or peak position is `P<row>.<position>`, both one-based, described as a
 `pyramid position` or, in TriPeaks, a `peak position`. Three Blind Mice names its reserves `R`
-(`Variant::has_reserve`), the FreeCell family its cells `C`. Reading checks the shape of a code,
-not whether the pile exists in a game; no text makes a reader panic.
+(`Variant::has_reserve`), the FreeCell family its cells `C`. A move is `<from>-<to>` with `x<n>`
+above one card (`T3-F1`, `T2-T5x3`), the stock turn is `S`, and a removal is named by its places
+(`W-P7.1` for a pair, `W-` for a lone king — the dash keeps a king on the stock top, whose place is
+`S`, apart from the stock turn). Reading checks the shape of a code, not whether the pile or move
+exists in a game; no text makes a reader panic.
 
 Piles per game: Klondike `S W F1-F4 T1-T7`; Spider `S F1-F8 T1-T10`; FreeCell `F1-F4 C1-C4 T1-T8`
 (EightOff and Seahaven Towers `T1-T10`); Pyramid `S W F1` and the positions `P1.1`..`P7.7`; Yukon

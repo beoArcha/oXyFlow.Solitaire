@@ -6,18 +6,22 @@
 //! - A pile is the letter of its kind then a one-based index: `S` stock, `W` waste, `T3` tableau,
 //!   `F1` foundation, `C1` free cell, `R1` reserve, and `P1.1`..`P4.10` for the pyramid and peak
 //!   rows, as row then position.
+//! - A move is `<from>-<to>`, with `x<n>` for more than one card (`T3-F1`, `T2-T5x3`); the stock
+//!   turn is `S`, and a removal is named by its places (`W-P4.2` for a pair, `W-` for a lone king).
 //!
-//! Reading checks the shape of a code, not whether the pile exists in a game: the caller compares
-//! the result with the game it holds. No text makes a reader panic.
+//! Reading checks the shape of a code, not whether the pile or move exists in a game: the caller
+//! compares the result with the game it holds. No text makes a reader panic.
 
 mod card;
 mod error;
+mod moves;
 mod pile;
 #[cfg(test)]
 mod tests;
 
 pub use card::{CardCode, FACE_DOWN, card_code, player_card_code, read_card};
 pub use error::NotationError;
+pub use moves::{move_code, move_description, read_move};
 pub use pile::{pile_code, pile_description, read_pile};
 
 /// Reads one or more ASCII digits as a number in `1..=255` without a leading zero, giving the byte
