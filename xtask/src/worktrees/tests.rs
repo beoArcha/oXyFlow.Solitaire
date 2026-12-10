@@ -164,6 +164,16 @@ fn git_stdout(dir: &Path, args: &[&str]) -> String {
     String::from_utf8(output.stdout).expect("UTF-8 output")
 }
 
+/// The value of `key` stored in the config file itself: `--file` reads that file only, so the
+/// `-c` overrides every fixture command passes cannot supply it.
+fn persisted(config: &Path, key: &str) -> String {
+    let file = config.to_string_lossy();
+    let dir = config.parent().expect("a config file has a folder");
+    git_stdout(dir, &["config", "--file", &file, "--get", key])
+        .trim()
+        .to_owned()
+}
+
 fn commit(dir: &Path, file: &str) {
     fs::write(dir.join(file), format!("{file}\n")).expect("write a file");
     git(dir, &["add", "-A"]);
@@ -438,20 +448,23 @@ fn template_repos_persist_disabled_background_maintenance() {
         ("maintenance.autoDetach", "false"),
     ];
 
+    let origin_config = template.origin().join("config");
+    let repo_config = template.repo().join(".git/config");
+
     for (key, expected) in common {
         assert_eq!(
-            git_stdout(&template.origin(), &["config", "--get", key]).trim(),
+            persisted(&origin_config, key),
             expected,
             "template origin.git config {key}"
         );
         assert_eq!(
-            git_stdout(&template.repo(), &["config", "--get", key]).trim(),
+            persisted(&repo_config, key),
             expected,
             "template repo config {key}"
         );
     }
     assert_eq!(
-        git_stdout(&template.origin(), &["config", "--get", "receive.autogc"]).trim(),
+        persisted(&origin_config, "receive.autogc"),
         "false",
         "template origin.git config receive.autogc"
     );
