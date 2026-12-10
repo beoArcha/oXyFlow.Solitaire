@@ -13,7 +13,10 @@ mod manifest;
 mod rules;
 mod source;
 
-use manifest::{check_manifest, manifest_path, manifest_table, manifest_text, workspace_manifests};
+use manifest::{
+    check_manifest, check_manifest_rule, manifest_path, manifest_table, manifest_text,
+    workspace_manifests,
+};
 use rules::{MANIFEST_RULES, SOURCE_RULES, SourceRule};
 use source::{check_source, source_text};
 
@@ -35,6 +38,20 @@ fn every_workspace_crate_has_a_manifest_rule() {
         declared, rows,
         "every workspace crate needs a manifest rule row, and every row a workspace crate"
     );
+}
+
+#[test]
+fn every_manifest_rule_holds() {
+    for rule in &MANIFEST_RULES {
+        check_manifest_rule(rule);
+    }
+}
+
+#[test]
+fn every_source_rule_holds() {
+    for rule in &SOURCE_RULES {
+        check_source(rule);
+    }
 }
 
 #[test]

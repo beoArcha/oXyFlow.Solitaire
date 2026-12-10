@@ -112,9 +112,14 @@ fn check_section(
     }
 }
 
-/// Every assertion of one manifest row, with the row's manifest in each message.
+/// Every assertion of the manifest row named `relative`.
 pub fn check_manifest(relative: &str) {
-    let rule = manifest_rule(relative);
+    check_manifest_rule(manifest_rule(relative));
+}
+
+/// Every assertion of one manifest row, with the row's manifest in each message.
+pub fn check_manifest_rule(rule: &ManifestRule) {
+    let relative = rule.manifest;
     let parsed = manifest_table(relative);
     check_section(
         relative,

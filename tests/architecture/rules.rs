@@ -70,7 +70,7 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         forbidden: &["oxysol-mst"],
         dependencies_forbidden: &["cpal", "oxysol-music"],
         dev_dependencies_forbidden: &["cpal", "oxysol-snapshot", "oxysol-mcp"],
-        build_dependencies_forbidden: &["cpal", "oxysol-music"],
+        build_dependencies_forbidden: &["cpal", "oxysol-music", "oxysol-snapshot", "oxysol-mcp"],
     },
     ManifestRule {
         manifest: "crates/core/Cargo.toml",
