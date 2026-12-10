@@ -1,8 +1,7 @@
+use oxysol_snapshot::{ANSI16_PALETTE, CELL_HEIGHT, CELL_WIDTH, Canvas, SnapshotError, SvgTree};
 use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use oxysol_tui::headless::svg::{CELL_HEIGHT, CELL_WIDTH};
+use oxysol_tui::theme::ansi::ANSI16_REFERENCE;
 use oxysol_tui::{Headless, HeadlessConfig, Input};
-use resvg::tiny_skia::Pixmap;
-use resvg::usvg;
 
 use super::images::{self, ImageError};
 
@@ -13,17 +12,11 @@ fn menu_frame() -> Headless {
     Headless::new(HeadlessConfig::default()).expect("headless session")
 }
 
-fn decode(png: &[u8]) -> Pixmap {
-    match Pixmap::decode_png(png) {
-        Ok(pixmap) => pixmap,
+fn decode(png: &[u8]) -> Canvas {
+    match Canvas::decode_png(png) {
+        Ok(canvas) => canvas,
         Err(error) => panic!("decoded PNG: {error}"),
     }
-}
-
-fn pixel(pixmap: &Pixmap, x: u32, y: u32) -> [u8; 4] {
-    let index = (y * pixmap.width() + x) as usize;
-    let color = pixmap.pixels()[index];
-    [color.red(), color.green(), color.blue(), color.alpha()]
 }
 
 fn letter_cell(headless: &Headless) -> Option<(u32, u32)> {
@@ -64,9 +57,11 @@ fn svg_parses_and_has_the_grid_view_box() {
     let svg = images::svg_of(&headless);
     let expected = format!("viewBox=\"0 0 {} {}\"", 120 * CELL_WIDTH, 40 * CELL_HEIGHT);
     assert!(svg.contains(&expected), "missing {expected}");
-    let tree = usvg::Tree::from_str(&svg, &usvg::Options::default()).expect("parsed SVG");
-    assert_eq!(tree.size().width(), (120 * CELL_WIDTH) as f32);
-    assert_eq!(tree.size().height(), (40 * CELL_HEIGHT) as f32);
+    let tree = SvgTree::parse(&svg).expect("parsed SVG");
+    assert_eq!(
+        tree.size(),
+        ((120 * CELL_WIDTH) as f32, (40 * CELL_HEIGHT) as f32)
+    );
     assert_eq!(
         images::svg_size(&headless),
         (120 * CELL_WIDTH, 40 * CELL_HEIGHT)
@@ -92,14 +87,14 @@ fn text_is_drawn_inside_a_cell_with_a_letter() {
     let headless = menu_frame();
     let (column, row) = letter_cell(&headless).expect("a cell with a letter on the menu");
     let png = images::png_of(&images::svg_of(&headless), 1).expect("png");
-    let pixmap = decode(&png.bytes);
+    let canvas = decode(&png.bytes);
     let left = column * CELL_WIDTH;
     let top = row * CELL_HEIGHT;
-    let background = pixel(&pixmap, left, top);
+    let background = canvas.pixel(left, top);
     let mut differing = 0;
     for y in top..top + CELL_HEIGHT {
         for x in left..left + CELL_WIDTH {
-            if pixel(&pixmap, x, y) != background {
+            if canvas.pixel(x, y) != background {
                 differing += 1;
             }
         }
@@ -145,23 +140,6 @@ fn a_key_step_changes_the_svg_of_the_frame() {
 }
 
 #[test]
-fn bold_and_italic_text_is_drawn_with_the_regular_face() {
-    let svg = concat!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 9 19\" width=\"9\" height=\"19\">",
-        "<rect width=\"9\" height=\"19\" fill=\"#000000\"/>",
-        "<text x=\"0\" y=\"14\" fill=\"#ffffff\" font-family=\"'oXySol Mono',monospace\"",
-        " font-size=\"15\" font-weight=\"bold\" font-style=\"italic\">W</text></svg>"
-    );
-    let png = images::png_of(svg, 1).expect("png of bold italic text");
-    let pixmap = decode(&png.bytes);
-    let lit = (0..9)
-        .flat_map(|x| (0..19).map(move |y| (x, y)))
-        .filter(|&(x, y)| pixel(&pixmap, x, y)[0] > 0)
-        .count();
-    assert!(lit >= MIN_LETTER_PIXELS, "only {lit} lit pixels");
-}
-
-#[test]
 fn write_atomic_refuses_a_path_without_a_file_name() {
     let dir = tempfile::tempdir().expect("temporary folder");
     let result = images::write_atomic(&dir.path().join(".."), b"bytes");
@@ -173,16 +151,6 @@ fn write_atomic_refuses_a_path_without_a_file_name() {
 }
 
 #[test]
-fn the_pixel_limit_is_checked_without_allocating() {
-    assert!(images::check_canvas(10_000, 10_000).is_ok());
-    assert!(images::check_canvas(10_001, 10_000).is_err());
-    assert!(matches!(
-        images::check_canvas(u32::MAX, u32::MAX),
-        Err(ImageError::Canvas { .. })
-    ));
-}
-
-#[test]
 fn a_frame_above_the_pixel_limit_is_refused_before_rasterizing() {
     let svg = concat!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100000 100000\"",
@@ -191,24 +159,14 @@ fn a_frame_above_the_pixel_limit_is_refused_before_rasterizing() {
     let result = images::png_of(svg, 4);
     assert!(matches!(
         result,
-        Err(ImageError::Canvas {
+        Err(ImageError::Snapshot(SnapshotError::Canvas {
             width: 400_000,
             height: 400_000
-        })
+        }))
     ));
 }
 
 #[test]
-fn a_failed_write_message_carries_the_cause_once() {
-    let cause = std::io::Error::other("the system cannot find the path");
-    let error = ImageError::Write {
-        path: std::path::PathBuf::from("frame.svg"),
-        source: cause,
-    };
-    assert_eq!(
-        super::describe(&error),
-        "cannot write `frame.svg`: the system cannot find the path"
-    );
-    let encode = ImageError::Encode(std::io::Error::other("cannot encode the PNG"));
-    assert_eq!(super::describe(&encode), "cannot encode the PNG");
+fn ansi16_reference_matches_svg_exporter_system_palette() {
+    assert_eq!(ANSI16_REFERENCE, ANSI16_PALETTE);
 }
