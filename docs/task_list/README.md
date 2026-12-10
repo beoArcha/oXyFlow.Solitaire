@@ -21,7 +21,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 17 | 57 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 19 | 55 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
 
 ## Roles
@@ -511,7 +511,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-17 | Clean code: the application, the sound crates and `xtask` | Medium | P8-16, O-152 | TODO |
 | P8-22 | Integration tests: one shared harness, the missing storage tests | Medium | P7-53, P7-54 | DONE |
 | P8-26 | E2E tests of the binary: nothing passes silently, the missing error paths | Small | P8-22 | DONE |
-| P8-27 | Architecture tests: the rules as data, all boundaries of `AGENTS.md` | Medium | P8-22 | TODO |
+| P8-27 | Architecture tests: the rules as data, all boundaries of `AGENTS.md` | Medium | P8-22 | DONE |
 | P8-28 | Engine tests of `crates/core/tests`: every variant pinned, every option played | Medium | P8-22 | TODO |
 | P8-47 | `xtask`: music pieces in parallel, the lint reads a file once | Medium | P7-54 | DONE |
 | P8-49 | Interface tests of the board: draw only what is checked | Medium | P7-54 | DONE |
@@ -522,7 +522,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-32 | Super hint: the best move, found by the solver | Medium | P8-30, P8-31 | TODO |
 | P8-33 | Settings: the "No moves left" dialog can be switched off | Small | — | TODO |
 | P8-34 | Snapshot: the decisions (settled by T-77) | Orchestrator with the owner | — | DONE |
-| P8-35 | Snapshot: codes of cards, piles and moves | Small | P8-34 | TODO |
+| P8-35 | Snapshot: codes of cards, piles and moves | Small | P8-34 | DONE |
 | P8-37 | Snapshot: the export of a game, JSON or TOML | Small | P8-35 | TODO |
 | P8-40 | Snapshot: export the game from the board | Small | P8-37, P8-62 | TODO |
 | P8-41 | Snapshot: the export beside the pictures of the developer tools | Small | P8-37, P7-08 | TODO |
