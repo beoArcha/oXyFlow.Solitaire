@@ -2,27 +2,29 @@
 <title>Animation: auto-finish plays out a won game move by move</title>
 <style>.d{visibility:hidden;animation-duration:66720ms;animation-iteration-count:infinite;animation-timing-function:step-end}@media (prefers-reduced-motion:reduce){.d{animation:none;visibility:visible}}@keyframes k1{0%,1.348%{visibility:hidden}1.349%,100%{visibility:visible}}</style>
 <rect width="1080" height="646" fill="#181c26"/>
-<g shape-rendering="crispEdges" font-family="'Cascadia Mono','DejaVu Sans Mono','Menlo','Consolas','Liberation Mono',monospace" font-size="15">
-<text x="72 81 90 99 108 117 126 135 144" y="14" fill="#8cbeff">Klondike,</text>
-<text x="162" y="14" fill="#8cbeff">1</text>
-<text x="180 189 198 207 216" y="14" fill="#8cbeff">carta</text>
-<text x="234" y="14" fill="#8cbeff">|</text>
-<text x="252 261 270 279 288 297 306" y="14" fill="#8cbeff">semente</text>
-<text x="324 333" y="14" fill="#8cbeff" text-decoration="underline">65</text>
-<text x="351" y="14" fill="#8cbeff">|</text>
-<text x="369 378 387 396 405" y="14" fill="#8cbeff">Tempo</text>
-<text x="423 432 441 450" y="14" fill="#8cbeff">0:45</text>
-<text x="468" y="14" fill="#8cbeff">|</text>
-<text x="486 495 504 513 522 531 540 549" y="14" fill="#8cbeff">Jogadas:</text>
-<text x="567 576 585" y="14" fill="#8cbeff">145</text>
-<text x="603" y="14" fill="#8cbeff">|</text>
-<text x="621 630 639 648 657 666 675 684 693 702 711" y="14" fill="#8cbeff">Reciclagens</text>
-<text x="729 738" y="14" fill="#8cbeff">do</text>
-<text x="756 765 774 783 792 801" y="14" fill="#8cbeff">monte:</text>
-<text x="819" y="14" fill="#8cbeff">6</text>
-<text x="837" y="14" fill="#8cbeff">|</text>
-<text x="855 864 873 882 891 900 909 918 927" y="14" fill="#8cbeff">Vencível:</text>
-<text x="945 954 963 972 981 990 999" y="14" fill="#8cbeff">incerto</text>
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
+<text x="54 63 72 81 90 99 108 117 126" y="14" fill="#8cbeff">Klondike,</text>
+<text x="144" y="14" fill="#8cbeff">1</text>
+<text x="162 171 180 189 198" y="14" fill="#8cbeff">carta</text>
+<text x="216" y="14" fill="#8cbeff">|</text>
+<text x="234 243 252 261 270 279 288" y="14" fill="#8cbeff">semente</text>
+<text x="306 315" y="14" fill="#8cbeff" text-decoration="underline">65</text>
+<text x="333" y="14" fill="#8cbeff">|</text>
+<text x="351 360 369 378 387" y="14" fill="#8cbeff">Tempo</text>
+<text x="405 414 423 432" y="14" fill="#8cbeff">0:45</text>
+<text x="450" y="14" fill="#8cbeff">|</text>
+<text x="468 477 486 495 504 513 522 531" y="14" fill="#8cbeff">Jogadas:</text>
+<text x="549 558 567" y="14" fill="#8cbeff">145</text>
+<text x="585" y="14" fill="#8cbeff">|</text>
+<text x="603 612 621 630 639 648 657 666 675 684 693" y="14" fill="#8cbeff">Reciclagens</text>
+<text x="711 720" y="14" fill="#8cbeff">do</text>
+<text x="738 747 756 765 774 783" y="14" fill="#8cbeff">monte:</text>
+<text x="801" y="14" fill="#8cbeff">6</text>
+<text x="819" y="14" fill="#8cbeff">|</text>
+<text x="837 846 855 864" y="14" fill="#8cbeff">Este</text>
+<text x="882 891 900 909 918" y="14" fill="#8cbeff">jogo:</text>
+<text x="936" y="14" fill="#8cbeff">√</text>
+<text x="954 963 972 981 990 999 1008 1017" y="14" fill="#8cbeff">vencível</text>
 <rect x="0" y="19" width="495" height="19" fill="#287850"/>
 <rect x="495" y="19" width="81" height="19" fill="#fafaf4"/>
 <rect x="576" y="19" width="27" height="19" fill="#287850"/>
@@ -516,7 +518,7 @@
 <text x="153 162 171 180 189 198" y="622" fill="#e8ecf4">quatro</text>
 <text x="216 225" y="622" fill="#e8ecf4">de</text>
 <text x="243 252 261 270 279" y="622" fill="#e8ecf4">ouros</text>
-<text x="819" y="622" fill="#96e6a0">✓</text>
+<text x="819" y="622" fill="#96e6a0">√</text>
 <text x="837 846 855 864" y="622" fill="#96e6a0">Jogo</text>
 <text x="882 891 900 909 918 927 936 945 954" y="622" fill="#96e6a0">resolvido</text>
 <text x="972" y="622" fill="#96e6a0">—</text>
@@ -546,10 +548,10 @@
 <text x="972" y="641" fill="#e8ecf4">|</text>
 <text x="990 999 1008 1017" y="641" fill="#8cbeff">Esc:</text>
 <text x="1035 1044 1053 1062" y="641" fill="#e8ecf4">menu</text>
-<g class="d" style="animation-name:k1"><rect x="450" y="0" width="9" height="19" fill="#181c26"/>
-<text x="450" y="14" fill="#8cbeff">6</text>
-<rect x="585" y="0" width="9" height="19" fill="#181c26"/>
-<text x="585" y="14" fill="#8cbeff">6</text>
+<g class="d" style="animation-name:k1"><rect x="432" y="0" width="9" height="19" fill="#181c26"/>
+<text x="432" y="14" fill="#8cbeff">6</text>
+<rect x="567" y="0" width="9" height="19" fill="#181c26"/>
+<text x="567" y="14" fill="#8cbeff">6</text>
 <rect x="720" y="19" width="9" height="19" fill="#fafaf4"/>
 <text x="720" y="33" fill="#a61414">4</text>
 <rect x="738" y="38" width="9" height="19" fill="#fafaf4"/>

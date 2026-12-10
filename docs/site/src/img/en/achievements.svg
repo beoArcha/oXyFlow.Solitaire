@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 646" width="900" height="646" role="img" aria-label="The Achievements screen">
+<title>The Achievements screen</title>
+<style></style>
+<rect width="900" height="646" fill="#181c26"/>
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
+<text x="396 405 414 423 432 441 450 459 468 477 486 495" y="14" fill="#8cbeff">Achievements</text>
+<text x="396" y="33" fill="#b8c2d6">0</text>
+<text x="414 423" y="33" fill="#b8c2d6">of</text>
+<text x="441" y="33" fill="#b8c2d6">5</text>
+<text x="459 468 477 486 495 504" y="33" fill="#b8c2d6">earned</text>
+<text x="189 198 207 216 225 234 243 252 261 270 279" y="71" fill="#b8c2d6">Achievement</text>
+<text x="360 369 378 387 396 405 414 423 432" y="71" fill="#b8c2d6">Condition</text>
+<text x="621 630 639 648 657 666" y="71" fill="#b8c2d6">Earned</text>
+<text x="684 693 702 711 720" y="71" fill="#b8c2d6">(UTC)</text>
+<rect x="144" y="76" width="585" height="19" fill="#ffd666"/>
+<text x="144" y="90" fill="#141820">►</text>
+<text x="162" y="90" fill="#141820">·</text>
+<text x="189 198 207 216 225" y="90" fill="#141820">First</text>
+<text x="243 252 261 270" y="90" fill="#141820">game</text>
+<text x="360 369 378 387 396" y="90" fill="#141820">Start</text>
+<text x="414 423 432 441" y="90" fill="#141820">your</text>
+<text x="459 468 477 486 495" y="90" fill="#141820">first</text>
+<text x="513 522 531 540" y="90" fill="#141820">game</text>
+<text x="621 630 639" y="90" fill="#141820">Not</text>
+<text x="657 666 675" y="90" fill="#141820">yet</text>
+<text x="162" y="109" fill="#b8c2d6">·</text>
+<text x="189 198 207 216 225" y="109" fill="#b8c2d6">First</text>
+<text x="243 252 261" y="109" fill="#b8c2d6">win</text>
+<text x="360 369 378" y="109" fill="#b8c2d6">Win</text>
+<text x="396" y="109" fill="#b8c2d6">a</text>
+<text x="414 423 432 441" y="109" fill="#b8c2d6">game</text>
+<text x="621 630 639" y="109" fill="#b8c2d6">Not</text>
+<text x="657 666 675" y="109" fill="#b8c2d6">yet</text>
+<text x="162" y="128" fill="#b8c2d6">·</text>
+<text x="189 198 207 216 225" y="128" fill="#b8c2d6">First</text>
+<text x="243 252 261 270 279 288 297" y="128" fill="#b8c2d6">restart</text>
+<text x="360 369 378 387 396 405 414" y="128" fill="#b8c2d6">Restart</text>
+<text x="432" y="128" fill="#b8c2d6">a</text>
+<text x="450 459 468 477" y="128" fill="#b8c2d6">game</text>
+<text x="621 630 639" y="128" fill="#b8c2d6">Not</text>
+<text x="657 666 675" y="128" fill="#b8c2d6">yet</text>
+<text x="162" y="147" fill="#b8c2d6">·</text>
+<text x="189 198 207" y="147" fill="#b8c2d6">Win</text>
+<text x="225 234 243 252 261" y="147" fill="#b8c2d6">after</text>
+<text x="279 288 297 306 315 324 333" y="147" fill="#b8c2d6">restart</text>
+<text x="360 369 378" y="147" fill="#b8c2d6">Win</text>
+<text x="396" y="147" fill="#b8c2d6">a</text>
+<text x="414 423 432 441" y="147" fill="#b8c2d6">game</text>
+<text x="459 468 477 486 495" y="147" fill="#b8c2d6">after</text>
+<text x="513 522 531 540 549 558 567 576 585 594" y="147" fill="#b8c2d6">restarting</text>
+<text x="621 630 639" y="147" fill="#b8c2d6">Not</text>
+<text x="657 666 675" y="147" fill="#b8c2d6">yet</text>
+<text x="162" y="166" fill="#b8c2d6">·</text>
+<text x="189 198 207" y="166" fill="#b8c2d6">Ten</text>
+<text x="225 234 243 252" y="166" fill="#b8c2d6">wins</text>
+<text x="360 369 378" y="166" fill="#b8c2d6">Win</text>
+<text x="396 405" y="166" fill="#b8c2d6">10</text>
+<text x="423 432 441 450 459" y="166" fill="#b8c2d6">games</text>
+<text x="621 630 639" y="166" fill="#b8c2d6">Not</text>
+<text x="657 666 675" y="166" fill="#b8c2d6">yet</text>
+<text x="423" y="622" fill="#8cbeff">[</text>
+<text x="441 450 459 468" y="622" fill="#8cbeff">Back</text>
+<text x="486" y="622" fill="#8cbeff">]</text>
+<text x="234 243" y="641" fill="#b8c2d6">Up</text>
+<text x="261 270 279 288" y="641" fill="#b8c2d6">Down</text>
+<text x="306 315 324 333 342 351" y="641" fill="#b8c2d6">Scroll</text>
+<text x="387 396 405" y="641" fill="#8cbeff">Tab</text>
+<text x="423 432 441 450 459 468" y="641" fill="#b8c2d6">Button</text>
+<text x="504 513 522" y="641" fill="#8cbeff">Esc</text>
+<text x="540 549 558 567" y="641" fill="#b8c2d6">Back</text>
+<text x="603" y="641" fill="#8cbeff">?</text>
+<text x="621 630 639 648" y="641" fill="#b8c2d6">Help</text>
+</g>
+</svg>
