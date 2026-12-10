@@ -21,7 +21,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 16 | 47 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 17 | 57 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
 
 ## Roles
@@ -533,12 +533,23 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-160 | Achievements: the rest of the list and the latest one in the corner | Medium | O-159 | TODO |
 | P8-62 | Input: navigation and one command enum per screen | Medium | P7-64, P7-70 | DONE |
 | O-165 | Scripts choose an action by its name, never by a count of key presses | Medium | P8-62, P8-68 | TODO |
+| O-169 | xtask: git fixtures can fail, and ignore the host's git config | Small | O-168 | TODO |
+| O-170 | xtask: `locale_diff` tested on its own repository | Small | O-169 | TODO |
+| O-171 | xtask: the worktrees template leaves no folder behind | Small | O-168 | TODO |
+| O-172 | xtask: tests for the lint exceptions and the flag parsers | Small | — | TODO |
+| O-173 | xtask: the curated seed table can be generated for Scorpion | Small | — | TODO |
+| O-174 | xtask: the error paths of `sync_metadata` | Small | — | TODO |
+| O-175 | xtask: the missing branches of `worktrees` and `check_capture` | Small | O-171 | TODO |
+| O-176 | xtask: unit tests that do not depend on live repository data | Small | — | TODO |
+| O-177 | xtask: sharper assertions and honest test names | Small | — | TODO |
+| O-178 | xtask: one behaviour per test | Small | O-177 | TODO |
+| O-179 | Test-only modules follow the file naming of the tests | Small | P8-27 | TODO |
 | P8-63 | Code size: split the production files over 300 lines | Medium | — | DONE |
 | P8-64 | Game menu: the title and the search stay in place | Small | P8-63 | DONE |
 | P8-65 | Board messages: the right reason for every refusal | Small | P8-62 | DONE |
 | P8-66 | Windows, docking and resizing | Medium | P8-62 | TODO |
 | P8-67 | One word per concept in every language | Small | P8-65 | TODO |
-| P8-68 | Player site: pictures of every family, the Pyramid winnable deals | Small | O-154 | TODO |
+| P8-68 | Player site: pictures of every family, the Pyramid winnable deals | Small | O-154 | DONE |
 | O-161 | Site CI: the landing test, fragments, wiki and README links | Small | — | DONE |
 | O-155 | Seed screen: the reason stays after a mouse click | Small | P7-19 | TODO |
 | P8-53 | Settings, Sound: an icon to listen to every sample | Medium | O-148 | TODO |
