@@ -7,6 +7,7 @@ use super::{App, Modal, Screen};
 use crate::i18n::t;
 use crate::widgets::overlay;
 use crate::widgets::overlay::TextDialog;
+use crate::widgets::too_small;
 use screen::{action_name, modal_focus};
 
 pub(crate) use types::DevMainMenu;
@@ -32,7 +33,12 @@ impl App {
                     self.settings.interface_size,
                 )
             })
-            .map(RectSnapshot::from);
+            .map(RectSnapshot::from)
+            .or_else(|| {
+                question
+                    .as_ref()
+                    .map(|_| RectSnapshot::from(too_small::quit_question_rect(area)))
+            });
         let data = self.screen_snapshot();
         let focus = if question.is_some() {
             question.as_ref().map(modal_focus)
