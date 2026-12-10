@@ -296,7 +296,8 @@ a test bug: it reads the expected text from the locale instead.
 
 ## Worktrees
 
-Every agent task gets its own git worktree under `~/.t3/worktrees/oXyFlow.Solitaire/`. After its PR
+Every agent task gets its own git worktree, in the folder where the agent tool keeps worktrees (outside the
+main checkout). After its PR
 is merged or closed, the orchestrator removes it: `git worktree remove <path>`, `git worktree prune`,
 `git branch -D <branch>` (GitHub deletes the remote branch on merge). A worktree whose agent stopped
 with uncommitted work is committed as `wip(...)` and pushed before removal, so another agent can
@@ -322,8 +323,8 @@ repository, make this much faster:
    `RUSTC_WRAPPER=sccache` (System Properties → Environment Variables → User variables → New).
    Dependencies then compile once for all worktrees. CI is unaffected.
 2. **Windows Defender exclusions:** Windows Security → Virus & threat protection → Manage settings →
-   Exclusions → Add an exclusion → Folder: `%USERPROFILE%\.t3\worktrees`, the repository folder and
-   `%LOCALAPPDATA%\Mozilla\sccache`. Real-time scanning of `target/` is a large slowdown.
+   Exclusions → Add an exclusion → Folder: the folder where your agent tool keeps worktrees, the repository
+   folder and the sccache cache (`%LOCALAPPDATA%\Mozilla\sccache` by default). Real-time scanning of `target/` is a large slowdown.
 
 ## Limitations
 
