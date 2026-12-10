@@ -29,6 +29,11 @@ const HOST_VARIABLES: [&str; 11] = [
     TEST_PANIC_VARIABLE,
 ];
 
+/// The program built from this crate, which every test runs.
+pub(crate) fn built_binary() -> &'static Path {
+    Path::new(env!("CARGO_BIN_EXE_oxysol"))
+}
+
 /// A temporary application home, removed when the test that made it ends. Nothing here returns
 /// early: a home that cannot be made, or a program that cannot be started, fails the calling test.
 pub(crate) struct Home {
@@ -54,6 +59,11 @@ impl Home {
     /// The same, with `env` set after the variables of the host are removed.
     pub(crate) fn run_with(&self, args: &[&str], env: &[(&str, &str)]) -> Run {
         run_with_home(self.path(), args, env)
+    }
+
+    /// The command a run would start, prepared but not started, for a test of the harness itself.
+    pub(crate) fn command(&self, args: &[&str], env: &[(&str, &str)]) -> Command {
+        prepare(built_binary(), Some(self.path()), args, env)
     }
 }
 
@@ -89,23 +99,24 @@ pub(crate) fn version() -> &'static Run {
     VERSION.get_or_init(|| Home::new().run(&["--version"]))
 }
 
-/// The output of `--help`, from one process for the tests that read its text.
+/// The output of `--help`, from one process for every test that reads its text.
 pub(crate) fn help() -> &'static Run {
     static HELP: OnceLock<Run> = OnceLock::new();
     HELP.get_or_init(|| Home::new().run(&["--help"]))
 }
 
-fn run_with_home(home: &Path, args: &[&str], env: &[(&str, &str)]) -> Run {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_oxysol"));
-    command.args(args).env(HOME_VARIABLE, home);
-    for name in HOST_VARIABLES {
-        command.env_remove(name);
-    }
-    command.env("LC_ALL", LANGUAGE);
-    for (name, value) in env {
-        command.env(name, value);
-    }
-    let output = command
+/// Runs the built program with `home` as `OXYSOL_HOME`; `args` follow the program name.
+pub(crate) fn run_with_home(home: &Path, args: &[&str], env: &[(&str, &str)]) -> Run {
+    run(built_binary(), Some(home), args, env)
+}
+
+/// Runs a copy of the program that finds its data beside itself: `OXYSOL_HOME` is not set.
+pub(crate) fn run_beside(program: &Path, args: &[&str], env: &[(&str, &str)]) -> Run {
+    run(program, None, args, env)
+}
+
+fn run(program: &Path, home: Option<&Path>, args: &[&str], env: &[(&str, &str)]) -> Run {
+    let output = prepare(program, home, args, env)
         .output()
         .expect("the built program starts and finishes");
     Run {
@@ -113,4 +124,25 @@ fn run_with_home(home: &Path, args: &[&str], env: &[(&str, &str)]) -> Run {
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
         stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
     }
+}
+
+fn prepare(program: &Path, home: Option<&Path>, args: &[&str], env: &[(&str, &str)]) -> Command {
+    let mut command = Command::new(program);
+    command.args(args);
+    match home {
+        Some(home) => {
+            command.env(HOME_VARIABLE, home);
+        }
+        None => {
+            command.env_remove(HOME_VARIABLE);
+        }
+    }
+    for name in HOST_VARIABLES {
+        command.env_remove(name);
+    }
+    command.env("LC_ALL", LANGUAGE);
+    for (name, value) in env {
+        command.env(name, value);
+    }
+    command
 }
