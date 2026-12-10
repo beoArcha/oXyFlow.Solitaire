@@ -228,147 +228,91 @@ impl StatsCommand {
     }
 }
 
-/// Input accepted by the board screen: shared navigation or a board command.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum BoardInput {
-    Nav(Nav),
-    Command(BoardCommand),
-}
+macro_rules! screen_input {
+    ($doc:literal, $name:ident, $cmd:ty, $action_arm:ident, $variant:ident, [$($other:ident),+]) => {
+        #[doc = $doc]
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+        pub enum $name {
+            Nav(Nav),
+            $variant($cmd),
+        }
 
-impl BoardInput {
-    /// Projects a key-table [`Action`] into board scope.
-    pub const fn from_action(action: Action) -> Option<Self> {
-        match action {
-            Action::Nav(nav) => Some(Self::Nav(nav)),
-            Action::Board(cmd) => Some(Self::Command(cmd)),
-            Action::Dock(_) | Action::GameSelect(_) | Action::Settings(_) | Action::Stats(_) => {
-                None
+        impl $name {
+            /// Projects a key-table [`Action`] into this screen's scope.
+            pub const fn from_action(action: Action) -> Option<Self> {
+                match action {
+                    Action::Nav(nav) => Some(Self::Nav(nav)),
+                    Action::$action_arm(cmd) => Some(Self::$variant(cmd)),
+                    $(Action::$other(_))|+ => None,
+                }
             }
         }
-    }
-}
 
-/// Input accepted by the game-select screen.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum GameSelectInput {
-    Nav(Nav),
-    Command(GameSelectCommand),
-}
-
-impl GameSelectInput {
-    /// Projects a key-table [`Action`] into game-select scope.
-    pub const fn from_action(action: Action) -> Option<Self> {
-        match action {
-            Action::Nav(nav) => Some(Self::Nav(nav)),
-            Action::GameSelect(cmd) => Some(Self::Command(cmd)),
-            Action::Dock(_) | Action::Board(_) | Action::Settings(_) | Action::Stats(_) => None,
-        }
-    }
-}
-
-/// Input accepted by the settings screen.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum SettingsInput {
-    Nav(Nav),
-    Command(SettingsCommand),
-}
-
-impl SettingsInput {
-    /// Projects a key-table [`Action`] into settings scope.
-    pub const fn from_action(action: Action) -> Option<Self> {
-        match action {
-            Action::Nav(nav) => Some(Self::Nav(nav)),
-            Action::Settings(cmd) => Some(Self::Command(cmd)),
-            Action::Dock(_) | Action::Board(_) | Action::GameSelect(_) | Action::Stats(_) => None,
-        }
-    }
-}
-
-/// Input accepted by the statistics screen.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum StatsInput {
-    Nav(Nav),
-    Command(StatsCommand),
-}
-
-impl StatsInput {
-    /// Projects a key-table [`Action`] into statistics scope.
-    pub const fn from_action(action: Action) -> Option<Self> {
-        match action {
-            Action::Nav(nav) => Some(Self::Nav(nav)),
-            Action::Stats(cmd) => Some(Self::Command(cmd)),
-            Action::Dock(_) | Action::Board(_) | Action::GameSelect(_) | Action::Settings(_) => {
-                None
+        impl From<Nav> for $name {
+            fn from(value: Nav) -> Self {
+                Self::Nav(value)
             }
         }
-    }
+
+        impl From<$cmd> for $name {
+            fn from(value: $cmd) -> Self {
+                Self::$variant(value)
+            }
+        }
+
+        impl From<$name> for Action {
+            fn from(value: $name) -> Self {
+                match value {
+                    $name::Nav(nav) => Action::Nav(nav),
+                    $name::$variant(cmd) => Action::$action_arm(cmd),
+                }
+            }
+        }
+    };
 }
 
-impl From<Nav> for BoardInput {
-    fn from(value: Nav) -> Self {
-        Self::Nav(value)
-    }
-}
-
-impl From<BoardCommand> for BoardInput {
-    fn from(value: BoardCommand) -> Self {
-        Self::Command(value)
-    }
-}
-
-impl From<Nav> for GameSelectInput {
-    fn from(value: Nav) -> Self {
-        Self::Nav(value)
-    }
-}
-
-impl From<GameSelectCommand> for GameSelectInput {
-    fn from(value: GameSelectCommand) -> Self {
-        Self::Command(value)
-    }
-}
-
-impl From<Nav> for SettingsInput {
-    fn from(value: Nav) -> Self {
-        Self::Nav(value)
-    }
-}
-
-impl From<SettingsCommand> for SettingsInput {
-    fn from(value: SettingsCommand) -> Self {
-        Self::Command(value)
-    }
-}
-
-impl From<Nav> for StatsInput {
-    fn from(value: Nav) -> Self {
-        Self::Nav(value)
-    }
-}
-
-impl From<StatsCommand> for StatsInput {
-    fn from(value: StatsCommand) -> Self {
-        Self::Command(value)
-    }
-}
-
-/// Input accepted by the main menu (items/seed use `Nav`; embedded game select adds `GameSelect`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum MainMenuInput {
-    Nav(Nav),
-    GameSelect(GameSelectCommand),
-}
+screen_input!(
+    "Input accepted by the board screen: shared navigation or a board command.",
+    BoardInput,
+    BoardCommand,
+    Board,
+    Command,
+    [Dock, GameSelect, Settings, Stats]
+);
+screen_input!(
+    "Input accepted by the game-select screen.",
+    GameSelectInput,
+    GameSelectCommand,
+    GameSelect,
+    Command,
+    [Dock, Board, Settings, Stats]
+);
+screen_input!(
+    "Input accepted by the settings screen.",
+    SettingsInput,
+    SettingsCommand,
+    Settings,
+    Command,
+    [Dock, Board, GameSelect, Stats]
+);
+screen_input!(
+    "Input accepted by the statistics screen.",
+    StatsInput,
+    StatsCommand,
+    Stats,
+    Command,
+    [Dock, Board, GameSelect, Settings]
+);
+screen_input!(
+    "Input accepted by the main menu (items/seed use `Nav`; embedded game select adds `GameSelect`).",
+    MainMenuInput,
+    GameSelectCommand,
+    GameSelect,
+    GameSelect,
+    [Dock, Board, Settings, Stats]
+);
 
 impl MainMenuInput {
-    /// Projects a key-table [`Action`] into main-menu scope.
-    pub const fn from_action(action: Action) -> Option<Self> {
-        match action {
-            Action::Nav(nav) => Some(Self::Nav(nav)),
-            Action::GameSelect(cmd) => Some(Self::GameSelect(cmd)),
-            Action::Dock(_) | Action::Board(_) | Action::Settings(_) | Action::Stats(_) => None,
-        }
-    }
-
     /// Converts this main-menu input into the embedded game selector's input type.
     pub const fn into_game_select(self) -> GameSelectInput {
         match self {
@@ -409,51 +353,6 @@ impl_into_action!(
     SettingsCommand => Settings,
     StatsCommand => Stats,
 );
-
-impl From<BoardInput> for Action {
-    fn from(value: BoardInput) -> Self {
-        match value {
-            BoardInput::Nav(nav) => Action::Nav(nav),
-            BoardInput::Command(cmd) => Action::Board(cmd),
-        }
-    }
-}
-
-impl From<GameSelectInput> for Action {
-    fn from(value: GameSelectInput) -> Self {
-        match value {
-            GameSelectInput::Nav(nav) => Action::Nav(nav),
-            GameSelectInput::Command(cmd) => Action::GameSelect(cmd),
-        }
-    }
-}
-
-impl From<SettingsInput> for Action {
-    fn from(value: SettingsInput) -> Self {
-        match value {
-            SettingsInput::Nav(nav) => Action::Nav(nav),
-            SettingsInput::Command(cmd) => Action::Settings(cmd),
-        }
-    }
-}
-
-impl From<StatsInput> for Action {
-    fn from(value: StatsInput) -> Self {
-        match value {
-            StatsInput::Nav(nav) => Action::Nav(nav),
-            StatsInput::Command(cmd) => Action::Stats(cmd),
-        }
-    }
-}
-
-impl From<MainMenuInput> for Action {
-    fn from(value: MainMenuInput) -> Self {
-        match value {
-            MainMenuInput::Nav(nav) => Action::Nav(nav),
-            MainMenuInput::GameSelect(cmd) => Action::GameSelect(cmd),
-        }
-    }
-}
 
 impl Action {
     /// Every action binding, in the order the help overlay lists them.

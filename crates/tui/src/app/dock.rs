@@ -93,7 +93,7 @@ impl App {
                 self.focus_dock(focused);
                 Some(Effect::None)
             }
-            Action::Dock(_)
+            Action::Dock(DockCommand::Toggle | DockCommand::Focus)
             | Action::Nav(_)
             | Action::Board(_)
             | Action::GameSelect(_)
