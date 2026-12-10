@@ -9,33 +9,25 @@
 use std::path::Path;
 
 use oxysol::panic_hook::TEST_PANIC_VARIABLE;
-use oxysol::paths::LOG_FILE;
+use oxysol::paths::{HOME_VARIABLE, LOG_FILE, PORTABLE_DATA_DIR, PORTABLE_MARKER};
 
-use crate::support::program::{Home, help, version};
+use crate::support::program::{Home, built_binary, help, run_beside, run_with_home, version};
 
 mod support;
 
 #[test]
-fn version_prints_the_version_and_exits_zero() {
+fn version_prints_the_version_the_copyright_and_the_licence() {
     let run = version();
     assert!(run.succeeded(), "{:?}", run.code());
+    let stdout = run.stdout();
     assert!(
-        run.stdout()
-            .contains(&format!("oXySol {}", env!("OXYSOL_VERSION"))),
-        "stdout was {:?}",
-        run.stdout()
+        stdout.contains(&format!("oXySol {}", env!("OXYSOL_VERSION"))),
+        "stdout was {stdout:?}"
     );
     assert!(
-        run.stdout()
-            .contains(&format!("oXySol {}.", major_minor(&metadata_version()))),
-        "stdout was {:?}",
-        run.stdout()
+        stdout.contains(&format!("oXySol {}.", major_minor(&metadata_version()))),
+        "stdout was {stdout:?}"
     );
-}
-
-#[test]
-fn version_prints_the_copyright_and_the_licence_on_a_second_line() {
-    let stdout = version().stdout();
     let lines: Vec<&str> = stdout.lines().collect();
     assert_eq!(lines.len(), 2, "stdout was {stdout:?}");
     assert!(lines[1].contains(env!("CARGO_PKG_AUTHORS")), "{stdout:?}");
@@ -60,18 +52,26 @@ fn metadata_version() -> String {
 
 #[test]
 fn help_prints_the_options_and_exits_zero() {
-    let short = Home::new().run(&["-h"]);
-    for (flag, run) in [("--help", help()), ("-h", &short)] {
-        let stdout = run.stdout();
-        assert!(run.succeeded(), "{flag}: {:?}", run.code());
-        assert!(stdout.contains("--seed"), "{flag}: stdout was {stdout:?}");
+    let run = help();
+    assert!(run.succeeded(), "{:?}", run.code());
+    let stdout = run.stdout();
+    for option in [
+        "--version",
+        "-h, --help",
+        "--ascii",
+        "--colors",
+        "--no-fullscreen",
+        "-fs, --fullscreen",
+        "--seed",
+        "--priority",
+        "-n, --new-window",
+        "OXYSOL_HOME",
+        "oxysol.portable",
+        "OXYSOL_LOG",
+    ] {
         assert!(
-            stdout.contains("-h, --help"),
-            "{flag}: stdout was {stdout:?}"
-        );
-        assert!(
-            stdout.contains("-fs, --fullscreen"),
-            "{flag}: stdout was {stdout:?}"
+            stdout.contains(option),
+            "{option} is missing from {stdout:?}"
         );
     }
 }
@@ -85,6 +85,106 @@ fn an_unknown_argument_exits_with_two() {
         run.stderr().contains("--help"),
         "stderr was {:?}",
         run.stderr()
+    );
+}
+
+#[test]
+fn a_wrong_value_exits_with_two() {
+    let home = Home::new();
+    for args in [["--seed", "abc"], ["--colors", "8"]] {
+        let run = home.run(&args);
+        assert_eq!(
+            run.code(),
+            Some(2),
+            "{args:?}: stderr was {:?}",
+            run.stderr()
+        );
+        assert!(
+            run.stderr().contains("--help"),
+            "{args:?}: stderr was {:?}",
+            run.stderr()
+        );
+    }
+}
+
+#[test]
+fn an_unwritable_home_exits_with_one_and_names_the_database() {
+    let dir = tempfile::tempdir().expect("a folder for the broken home");
+    let file = dir.path().join("home-is-a-file");
+    std::fs::write(&file, b"").expect("a file where the home should be");
+    let run = run_with_home(&file, &[], &[]);
+    assert_eq!(run.code(), Some(1), "stderr was {:?}", run.stderr());
+    assert!(
+        run.stderr().contains("database"),
+        "stderr was {:?}",
+        run.stderr()
+    );
+    assert!(
+        run.stderr().contains(&file.display().to_string()),
+        "stderr was {:?}",
+        run.stderr()
+    );
+}
+
+#[test]
+fn a_portable_copy_keeps_its_data_beside_the_marker() {
+    let dir = tempfile::tempdir().expect("a folder for the portable copy");
+    let name = built_binary()
+        .file_name()
+        .expect("the file name of the built program");
+    let program = dir.path().join(name);
+    std::fs::copy(built_binary(), &program).expect("a copy of the program");
+    std::fs::write(dir.path().join(PORTABLE_MARKER), b"").expect("the portable marker");
+    let run = run_beside(&program, &[], &[(TEST_PANIC_VARIABLE, "1")]);
+    let data_dir = dir.path().join(PORTABLE_DATA_DIR);
+    let log =
+        std::fs::read_to_string(data_dir.join(LOG_FILE)).expect("the log of the portable copy");
+    assert!(run.code().is_some_and(|code| code != 0), "{:?}", run.code());
+    assert!(log.contains("oXySol starting"), "log was {log:?}");
+    assert!(
+        log.contains(&data_dir.display().to_string()),
+        "log was {log:?}"
+    );
+}
+
+#[test]
+fn the_child_gets_a_fixed_language_and_no_variable_of_the_host() {
+    let home = Home::new();
+    let command = home.command(&["--version"], &[]);
+    let envs: Vec<(String, Option<String>)> = command
+        .get_envs()
+        .map(|(name, value)| {
+            (
+                name.to_string_lossy().into_owned(),
+                value.map(|value| value.to_string_lossy().into_owned()),
+            )
+        })
+        .collect();
+    for name in [
+        "LANG",
+        "LC_MESSAGES",
+        "TERM",
+        "COLORTERM",
+        "SSH_CONNECTION",
+        "WT_SESSION",
+        "OXYSOL_LOG",
+        "OXYSOL_TEST_PANIC",
+    ] {
+        assert!(
+            envs.iter()
+                .any(|(key, value)| key == name && value.is_none()),
+            "{name} reaches the child: {envs:?}"
+        );
+    }
+    assert!(
+        envs.iter()
+            .any(|(key, value)| key == "LC_ALL" && value.as_deref() == Some("en_US.UTF-8")),
+        "{envs:?}"
+    );
+    assert!(
+        envs.iter().any(|(key, value)| key == HOME_VARIABLE
+            && value.as_deref().map(Path::new) == Some(home.path())),
+        "{envs:?}"
     );
 }
 

@@ -306,6 +306,28 @@ starts 7 child processes instead of 9.
 Measured on this machine, one command at a time, 3 runs each: 6 tests, 0.09–0.12 s before, 0.07–0.08 s after
 (`cargo test --test e2e`, warm build). The first run after a build is slower in both cases (0.24–1.22 s).
 
+The content landed in `test(e2e): the missing error paths and the options [P8-26]`. Every added or stricter test was run
+once against deliberately broken production code; the break is named with the test.
+
+| Test | What it proves | Break that made it fail |
+|---|---|---|
+| `version_prints_the_version_the_copyright_and_the_licence` (the two `--version` tests merged) | One run: the version, the major.minor of `metadata.toml`, and a second line with the authors and the licence | `version_legal` in `locales/en-US/cli.toml` lost `{license}` |
+| `help_prints_the_options_and_exits_zero` (now every option) | The help text names every option of the parser and the three files variables | The `--priority` line was removed from the help text |
+| `a_wrong_value_exits_with_two` | `--seed abc` and `--colors 8` end with code 2 and name `--help` on stderr | `AppError::exit_code` gave a usage error `ExitCode::FAILURE` |
+| `an_unwritable_home_exits_with_one_and_names_the_database` | A home that is a regular file ends with code 1, and stderr names the database and the log path that could not be written | `AppError::exit_code` gave a storage error 2 |
+| `a_portable_copy_keeps_its_data_beside_the_marker` | A copy beside `oxysol.portable` resolves its data folder to `data` there and writes its log there | `AppPaths::resolve` put the portable data folder in `elsewhere` |
+| `the_child_gets_a_fixed_language_and_no_variable_of_the_host` | The command hands the child `LC_ALL=en_US.UTF-8`, its `OXYSOL_HOME`, and removes the host's language, terminal and application variables | The `env_remove` loop was removed from the helper |
+
+Merged runs: the second `--version` test went into the first, and the `-h` run went out of the help test. The same
+`show_help` branch of `src/cli.rs:122` serves both flags, and `cli::tests::test_help_flag` catches a help flag the
+parser stops accepting: with `-h` taken out of the match, that test and `test_combined_short_and_long_flags_in_any_order`
+fail. The portable copy runs with the deliberate panic (`OXYSOL_TEST_PANIC=1`) because the terminal interface cannot
+start in a test; the start happens after the paths are resolved and the log is opened, and the log records the resolved
+data folder.
+
+After the content, the suite is 9 tests and 0.89–1.15 s warm (1.5–1.9 s on a cold file cache), mostly the copy of the
+10 MB program that the portable test runs; the other eight tests stay near 0.07 s.
+
 ---
 
 ## P7-54 Measurement Conditions and Commands
