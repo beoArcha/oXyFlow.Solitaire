@@ -131,14 +131,32 @@ fn set_up(name: &str) -> Fixture {
 /// names the template and rewrite the template's own `gitdir` file, which a parallel test may be copying at that
 /// moment, so the copy is relinked by hand and git never touches the template.
 fn relink_worktrees(template: &Path, copy: &Path) {
+    let (template_real, copy_real) = (git_path(template), git_path(copy));
+    let relink = |file: &Path| {
+        rewrite_path(file, template, copy);
+        rewrite_path(file, &template_real, &copy_real);
+        let link = fs::read_to_string(file).expect("read a worktree link");
+        assert!(
+            !link.contains(text(&template_real)) && !link.contains(text(template)),
+            "{} still names the template: {link}",
+            file.display()
+        );
+    };
     for folder in WORKTREES {
-        rewrite_path(&copy.join(folder).join(".git"), template, copy);
+        relink(&copy.join(folder).join(".git"));
     }
     let admin = copy.join("repo/.git/worktrees");
     for entry in fs::read_dir(&admin).expect("read the worktree admin folder") {
-        let gitdir = entry.expect("worktree admin entry").path().join("gitdir");
-        rewrite_path(&gitdir, template, copy);
+        relink(&entry.expect("worktree admin entry").path().join("gitdir"));
     }
+}
+
+/// The path as git stores it: resolved through symlinks (a temp folder under `/var` on macOS is `/private/var`) and
+/// without the `\\?\` prefix that `canonicalize` adds on Windows.
+fn git_path(path: &Path) -> PathBuf {
+    let real = fs::canonicalize(path).expect("canonicalize a temporary path");
+    let shown = real.to_string_lossy();
+    PathBuf::from(shown.strip_prefix(r"\\?\").unwrap_or(&shown).to_owned())
 }
 
 fn build_template() -> Fixture {
