@@ -9,6 +9,7 @@
               the test harness reports the failure per test"
 )]
 
+mod code_view;
 mod manifest;
 mod rules;
 mod source;
@@ -156,7 +157,7 @@ fn rusqlite_is_declared_only_by_the_root_package() {
 
 #[test]
 fn main_installs_the_panic_hook_before_the_terminal_starts() {
-    let main = source_text(&manifest_path("src/main.rs"));
+    let main = code_view::code_view(&source_text(&manifest_path("src/main.rs")));
     let hook = main.find("panic_hook::install(");
     let run = main.find("oxysol_tui::run(");
     assert!(hook.is_some(), "src/main.rs must install the panic hook");

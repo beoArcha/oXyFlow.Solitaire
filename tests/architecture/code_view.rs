@@ -1,0 +1,387 @@
+//! A code view of a Rust source file: comments, strings and char literals
+//! blanked, `#[cfg(test)]` modules blanked, lines preserved.
+
+use std::path::Path;
+
+/// True for files that only test code lives in.
+pub fn is_test_file(path: &Path) -> bool {
+    let in_test_dir = path.components().any(|component| {
+        matches!(
+            component.as_os_str().to_str(),
+            Some("tests" | "test_support")
+        )
+    });
+    let name = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or_default();
+    in_test_dir || name == "tests.rs" || name.ends_with("_tests.rs") || name.ends_with("_test.rs")
+}
+
+/// The code view of `text`: same lines, same length, non-code blanked to spaces.
+pub fn code_view(text: &str) -> String {
+    let mut chars: Vec<char> = text.chars().collect();
+    blank_non_code(&mut chars);
+    blank_cfg_test_modules(&mut chars);
+    chars.into_iter().collect()
+}
+
+fn pair(chars: &[char], i: usize) -> (char, char) {
+    (
+        chars.get(i).copied().unwrap_or_default(),
+        chars.get(i + 1).copied().unwrap_or_default(),
+    )
+}
+
+fn preceded_by_ident(chars: &[char], i: usize) -> bool {
+    i > 0 && (chars[i - 1].is_alphanumeric() || chars[i - 1] == '_')
+}
+
+fn blank_non_code(chars: &mut [char]) {
+    let mut i = 0;
+    while i < chars.len() {
+        let (here, next) = pair(chars, i);
+        if here == '/' && next == '/' {
+            blank_line_comment(chars, &mut i);
+        } else if here == '/' && next == '*' {
+            blank_block_comment(chars, &mut i);
+        } else if let Some(hashes) = raw_string_hashes(chars, i) {
+            blank_raw_string(chars, &mut i, hashes);
+        } else if here == '"' {
+            blank_string(chars, &mut i);
+        } else if here == '\'' && is_char_literal(chars, i) {
+            blank_char_literal(chars, &mut i);
+        } else {
+            i += 1;
+        }
+    }
+}
+
+/// The hash count when a raw string starts at `i` (`r"…"`, `br#"…"#`, …).
+fn raw_string_hashes(chars: &[char], i: usize) -> Option<usize> {
+    if preceded_by_ident(chars, i) {
+        return None;
+    }
+    let mut j = i;
+    if chars.get(j) == Some(&'b') {
+        j += 1;
+    }
+    if chars.get(j) != Some(&'r') {
+        return None;
+    }
+    j += 1;
+    let mut hashes = 0;
+    while chars.get(j) == Some(&'#') {
+        hashes += 1;
+        j += 1;
+    }
+    (chars.get(j) == Some(&'"')).then_some(hashes)
+}
+
+fn blank(chars: &mut [char], i: &mut usize) {
+    if *i < chars.len() && chars[*i] != '\n' {
+        chars[*i] = ' ';
+    }
+    *i += 1;
+}
+
+fn blank_line_comment(chars: &mut [char], i: &mut usize) {
+    while *i < chars.len() && chars[*i] != '\n' {
+        blank(chars, i);
+    }
+}
+
+fn blank_block_comment(chars: &mut [char], i: &mut usize) {
+    let mut depth = 0;
+    while *i < chars.len() {
+        let (here, next) = pair(chars, *i);
+        if here == '/' && next == '*' {
+            depth += 1;
+            blank(chars, i);
+            blank(chars, i);
+        } else if here == '*' && next == '/' {
+            depth -= 1;
+            blank(chars, i);
+            blank(chars, i);
+            if depth == 0 {
+                return;
+            }
+        } else {
+            blank(chars, i);
+        }
+    }
+}
+
+fn blank_string(chars: &mut [char], i: &mut usize) {
+    blank(chars, i);
+    while *i < chars.len() {
+        let current = chars[*i];
+        blank(chars, i);
+        if current == '\\' {
+            blank(chars, i);
+        } else if current == '"' {
+            return;
+        }
+    }
+}
+
+fn blank_raw_string(chars: &mut [char], i: &mut usize, hashes: usize) {
+    if chars.get(*i) == Some(&'b') {
+        blank(chars, i);
+    }
+    blank(chars, i);
+    for _ in 0..=hashes {
+        blank(chars, i);
+    }
+    while *i < chars.len() {
+        let current = chars[*i];
+        blank(chars, i);
+        if current == '"' && (0..hashes).all(|k| chars.get(*i + k) == Some(&'#')) {
+            for _ in 0..hashes {
+                blank(chars, i);
+            }
+            return;
+        }
+    }
+}
+
+/// A `'` opens a char literal when an escape or one char and a closing `'` follow;
+/// anything else is a lifetime.
+fn is_char_literal(chars: &[char], i: usize) -> bool {
+    match (chars.get(i + 1), chars.get(i + 2)) {
+        (Some('\\'), _) => true,
+        (Some(&c), Some(&'\'')) => c != '\'',
+        _ => false,
+    }
+}
+
+fn blank_char_literal(chars: &mut [char], i: &mut usize) {
+    blank(chars, i);
+    while *i < chars.len() {
+        let current = chars[*i];
+        blank(chars, i);
+        if current == '\\' {
+            blank(chars, i);
+        } else if current == '\'' {
+            return;
+        }
+    }
+}
+
+fn blank_cfg_test_modules(chars: &mut [char]) {
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i] == '#'
+            && chars.get(i + 1) == Some(&'[')
+            && is_cfg_test(chars, i)
+            && let Some(end) = cfg_test_item_end(chars, i)
+        {
+            for slot in &mut chars[i..=end] {
+                if *slot != '\n' {
+                    *slot = ' ';
+                }
+            }
+            i = end + 1;
+        } else {
+            i += 1;
+        }
+    }
+}
+
+/// The attribute at `hash` (a `#[` position) compacted starts with `cfg(test)`
+/// or `cfg(all(…test…))`.
+fn is_cfg_test(chars: &[char], hash: usize) -> bool {
+    let mut compact = String::new();
+    let mut j = hash + 2;
+    let mut depth = 1;
+    while j < chars.len() && depth > 0 {
+        match chars[j] {
+            '[' => depth += 1,
+            ']' => depth -= 1,
+            c if !c.is_whitespace() => compact.push(c),
+            _ => {}
+        }
+        j += 1;
+    }
+    compact == "cfg(test)"
+        || (compact.starts_with("cfg(all(")
+            && compact
+                .split(',')
+                .any(|part| part.trim_matches(|c| c == '(' || c == ')') == "test"))
+}
+
+/// The last index of the item a `#[cfg(test)]` at `hash` guards: the matching
+/// `}` of a `mod name { … }` (following attributes skipped), or the `;` of a
+/// `mod name;` declaration. Other items return `None`.
+fn cfg_test_item_end(chars: &[char], hash: usize) -> Option<usize> {
+    let mut j = skip_past_attribute(chars, hash);
+    j = skip_whitespace(chars, j);
+    while chars.get(j) == Some(&'#') && chars.get(j + 1) == Some(&'[') {
+        j = skip_whitespace(chars, skip_past_attribute(chars, j));
+    }
+    if !word_at(chars, j, "mod") {
+        return None;
+    }
+    j += "mod".len();
+    j = skip_whitespace(chars, j);
+    while j < chars.len() && (chars[j].is_alphanumeric() || chars[j] == '_') {
+        j += 1;
+    }
+    j = skip_whitespace(chars, j);
+    match chars.get(j) {
+        Some(';') => Some(j),
+        Some('{') => matching_brace(chars, j),
+        _ => None,
+    }
+}
+
+fn skip_past_attribute(chars: &[char], hash: usize) -> usize {
+    let mut j = hash + 2;
+    let mut depth = 1;
+    while j < chars.len() && depth > 0 {
+        match chars[j] {
+            '[' => depth += 1,
+            ']' => depth -= 1,
+            _ => {}
+        }
+        j += 1;
+    }
+    j
+}
+
+fn skip_whitespace(chars: &[char], mut j: usize) -> usize {
+    while j < chars.len() && chars[j].is_whitespace() {
+        j += 1;
+    }
+    j
+}
+
+fn word_at(chars: &[char], j: usize, word: &str) -> bool {
+    let word: Vec<char> = word.chars().collect();
+    chars.get(j..j + word.len()) == Some(word.as_slice())
+        && !chars
+            .get(j + word.len())
+            .is_some_and(|c| c.is_alphanumeric() || *c == '_')
+}
+
+fn matching_brace(chars: &[char], open: usize) -> Option<usize> {
+    let mut depth = 0;
+    let mut j = open;
+    while j < chars.len() {
+        match chars[j] {
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(j);
+                }
+            }
+            _ => {}
+        }
+        j += 1;
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{code_view, is_test_file};
+    use std::path::Path;
+
+    fn hides(before: &str, needle: &str) {
+        assert!(
+            !code_view(before).contains(needle),
+            "code view of {before:?} still contains {needle:?}"
+        );
+    }
+
+    fn keeps(before: &str, needle: &str) {
+        assert!(
+            code_view(before).contains(needle),
+            "code view of {before:?} lost {needle:?}"
+        );
+    }
+
+    #[test]
+    fn line_comment_is_blanked_but_code_stays() {
+        let source = "let kept = 1; // std::fs\nlet also_kept = 2;";
+        hides(source, "std::fs");
+        keeps(source, "let kept");
+        keeps(source, "let also_kept");
+    }
+
+    #[test]
+    fn nested_block_comment_is_blanked_to_its_end() {
+        let source = "/* outer /* std::fs */ std::io */ let kept = 1;";
+        hides(source, "std::fs");
+        hides(source, "std::io");
+        keeps(source, "let kept");
+    }
+
+    #[test]
+    fn string_literals_are_blanked() {
+        let source = "let text = \"std::fs\"; let kept = 1;";
+        hides(source, "std::fs");
+        keeps(source, "let kept");
+        let escaped = "let text = \"a \\\" std::io\"; let kept = 1;";
+        hides(escaped, "std::io");
+        keeps(escaped, "let kept");
+    }
+
+    #[test]
+    fn raw_strings_are_blanked() {
+        let source = "let text = r#\"std::fs\"#; let kept = 1;";
+        hides(source, "std::fs");
+        keeps(source, "let kept");
+        let hashes = "let text = r##\"a \"# std::io\"##; let kept = 1;";
+        hides(hashes, "std::io");
+        keeps(hashes, "let kept");
+    }
+
+    #[test]
+    fn lifetimes_are_code_but_char_literals_are_not() {
+        let source = "fn first<'a>(value: &'a str) -> &'a str { value }";
+        keeps(source, "fn first");
+        keeps(source, "&'a str");
+        let chars = "let quote = '\\''; let letter = 'x'; let kept = 1;";
+        keeps(chars, "let kept");
+        hides(chars, "''");
+    }
+
+    #[test]
+    fn cfg_test_module_is_blanked() {
+        let source =
+            "fn real() {}\n#[cfg(test)]\nmod tests { fn t() { let _ = std::fs; } }\nfn after() {}";
+        hides(source, "std::fs");
+        keeps(source, "fn real");
+        keeps(source, "fn after");
+        let spaced = "#[cfg ( test )] mod tests { let _ = std::io; } fn real() {}";
+        hides(spaced, "std::io");
+        keeps(spaced, "fn real");
+    }
+
+    #[test]
+    fn line_numbers_are_preserved() {
+        let source = "// std::fs\n/* std::io */\nlet kept = 1; // std::net";
+        let view = code_view(source);
+        let lines: Vec<&str> = view.lines().collect();
+        assert_eq!(lines.len(), 3);
+        assert!(lines[2].contains("let kept"), "third line: {}", lines[2]);
+        assert!(!lines[0].contains("std::fs"));
+        assert!(!lines[1].contains("std::io"));
+    }
+
+    #[test]
+    fn test_files_are_recognised_by_path() {
+        assert!(is_test_file(Path::new("crates/tui/src/app/deals_tests.rs")));
+        assert!(is_test_file(Path::new(
+            "crates/core/src/games/mod/tests.rs"
+        )));
+        assert!(is_test_file(Path::new("a/test_support/harness.rs")));
+        assert!(is_test_file(Path::new(
+            "crates/tui/src/screens/board/tests/yukon.rs"
+        )));
+        assert!(!is_test_file(Path::new("crates/core/src/lib.rs")));
+        assert!(!is_test_file(Path::new("crates/tui/src/widgets/logo.rs")));
+    }
+}
