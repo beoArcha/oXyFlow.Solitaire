@@ -1,177 +1,93 @@
 //! Architecture boundary tests.
 //!
 //! Validates dependency boundaries and engine purity across workspace crates.
+//! The rules live as data in `rules.rs`; this file only runs them.
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    reason = "a helper that cannot read its fixture fails the test that asked for it; \
+              the test harness reports the failure per test"
+)]
 
-use std::path::{Path, PathBuf};
+mod manifest;
+mod rules;
+mod source;
 
-fn collect_rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            collect_rs_files(&path, out);
-        } else if path.extension().is_some_and(|ext| ext == "rs") {
-            out.push(path);
-        }
+use manifest::{
+    check_manifest, check_manifest_rule, manifest_path, manifest_table, manifest_text,
+    workspace_manifests,
+};
+use rules::{MANIFEST_RULES, SOURCE_RULES, SourceRule};
+use source::{check_source, source_text};
+
+fn source_rule(path: &str) -> &'static SourceRule {
+    let message = format!("no source rule row for {path}");
+    SOURCE_RULES
+        .iter()
+        .find(|rule| rule.path == path)
+        .expect(&message)
+}
+
+#[test]
+fn every_workspace_crate_has_a_manifest_rule() {
+    let mut declared = workspace_manifests();
+    declared.sort();
+    let mut rows: Vec<&str> = MANIFEST_RULES.iter().map(|rule| rule.manifest).collect();
+    rows.sort();
+    assert_eq!(
+        declared, rows,
+        "every workspace crate needs a manifest rule row, and every row a workspace crate"
+    );
+}
+
+#[test]
+fn every_manifest_rule_holds() {
+    for rule in &MANIFEST_RULES {
+        check_manifest_rule(rule);
+    }
+}
+
+#[test]
+fn every_source_rule_holds() {
+    for rule in &SOURCE_RULES {
+        check_source(rule);
     }
 }
 
 #[test]
 fn core_dependencies_contain_only_serde_and_thiserror() {
-    assert_allowed_dependencies("crates/core/Cargo.toml", &["serde", "thiserror"]);
+    check_manifest("crates/core/Cargo.toml");
 }
 
 #[test]
 fn tui_dependencies_contain_no_disallowed_crates() {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let cargo_path = manifest_dir.join("crates/tui/Cargo.toml");
-    let content = std::fs::read_to_string(&cargo_path);
-    assert!(content.is_ok(), "failed to read {}", cargo_path.display());
-    let Ok(content) = content else {
-        return;
-    };
-
-    let parsed = toml::from_str::<toml::Table>(&content);
-    assert!(parsed.is_ok(), "failed to parse {}", cargo_path.display());
-    let Ok(parsed) = parsed else {
-        return;
-    };
-
-    let deps = parsed.get("dependencies").and_then(toml::Value::as_table);
-    assert!(
-        deps.is_some(),
-        "missing [dependencies] in {}",
-        cargo_path.display()
-    );
-    let Some(deps) = deps else {
-        return;
-    };
-
-    let forbidden = [
-        "oxysol",
-        "oxysol-audio",
-        "oxysol-music",
-        "serde_json",
-        "directories",
-        "cpal",
-        "midly",
-        "rusqlite",
-    ];
-    for dep in forbidden {
-        assert!(
-            !deps.contains_key(dep),
-            "crates/tui/Cargo.toml [dependencies] contains forbidden dependency: {dep}"
-        );
-    }
-}
-
-fn assert_allowed_dependencies(manifest_path: &str, allowed: &[&str]) {
-    let (_, parsed) = read_manifest(manifest_path);
-    let deps = parsed.get("dependencies").and_then(toml::Value::as_table);
-    assert!(deps.is_some(), "missing [dependencies] in {manifest_path}");
-    let Some(deps) = deps else {
-        return;
-    };
-    for key in deps.keys() {
-        assert!(
-            allowed.contains(&key.as_str()),
-            "{manifest_path} [dependencies] contains forbidden dependency: {key}"
-        );
-    }
+    check_manifest("crates/tui/Cargo.toml");
 }
 
 #[test]
 fn music_dependencies_contain_only_midly_serde_and_thiserror() {
-    assert_allowed_dependencies("crates/music/Cargo.toml", &["midly", "serde", "thiserror"]);
-    let (_, parsed) = read_manifest("crates/music/Cargo.toml");
-    for section in ["dev-dependencies", "build-dependencies"] {
-        assert!(
-            parsed.get(section).is_none(),
-            "crates/music/Cargo.toml must not declare [{section}]"
-        );
-    }
+    check_manifest("crates/music/Cargo.toml");
 }
 
 #[test]
 fn audio_dependencies_contain_only_allowed_crates() {
-    assert_allowed_dependencies(
-        "crates/audio/Cargo.toml",
-        &[
-            "oxysol-music",
-            "serde",
-            "toml",
-            "thiserror",
-            "tracing",
-            "cpal",
-        ],
-    );
-    let (_, parsed) = read_manifest("crates/audio/Cargo.toml");
-    for section in ["dev-dependencies", "build-dependencies"] {
-        assert!(
-            parsed.get(section).is_none(),
-            "crates/audio/Cargo.toml must not declare [{section}]"
-        );
-    }
-    if let Some(cpal) = parsed
-        .get("dependencies")
-        .and_then(|deps| deps.get("cpal"))
-        .and_then(toml::Value::as_table)
-    {
-        assert_eq!(
-            cpal.get("optional").and_then(toml::Value::as_bool),
-            Some(true),
-            "cpal in crates/audio/Cargo.toml must be optional"
-        );
-    }
+    check_manifest("crates/audio/Cargo.toml");
 }
 
 #[test]
 fn mst_dependencies_contain_only_oxysol_music_midly_and_thiserror() {
-    assert_allowed_dependencies(
-        "crates/mst/Cargo.toml",
-        &["oxysol-music", "midly", "thiserror"],
-    );
-    let (_, parsed) = read_manifest("crates/mst/Cargo.toml");
-    for section in ["dev-dependencies", "build-dependencies"] {
-        assert!(
-            parsed.get(section).is_none(),
-            "crates/mst/Cargo.toml must not declare [{section}]"
-        );
-    }
+    check_manifest("crates/mst/Cargo.toml");
 }
 
 #[test]
 fn core_and_tui_do_not_depend_on_music_or_audio() {
-    for member in ["crates/core/Cargo.toml", "crates/tui/Cargo.toml"] {
-        let (_, parsed) = read_manifest(member);
-        for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
-            for dep in ["oxysol-music", "oxysol-audio"] {
-                assert!(
-                    !declares(parsed.get(section), dep),
-                    "{member} [{section}] must not depend on {dep}"
-                );
-            }
-        }
-    }
+    check_manifest("crates/core/Cargo.toml");
+    check_manifest("crates/tui/Cargo.toml");
 }
 
 #[test]
 fn root_does_not_depend_on_cpal_or_runtime_music() {
-    let (_, parsed) = read_manifest("Cargo.toml");
-    for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
-        assert!(
-            !declares(parsed.get(section), "cpal"),
-            "Cargo.toml [{section}] must not depend on cpal directly"
-        );
-    }
-    for section in ["dependencies", "build-dependencies"] {
-        assert!(
-            !declares(parsed.get(section), "oxysol-music"),
-            "Cargo.toml [{section}] must not depend on oxysol-music directly"
-        );
-    }
+    check_manifest("Cargo.toml");
 }
 
 #[test]
@@ -183,137 +99,46 @@ fn game_packages_do_not_depend_on_mst() {
         "crates/music/Cargo.toml",
         "crates/tui/Cargo.toml",
     ] {
-        let (_, parsed) = read_manifest(member);
-        for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
-            assert!(
-                !declares(parsed.get(section), "oxysol-mst"),
-                "{member} [{section}] must not depend on oxysol-mst"
-            );
-        }
+        check_manifest(member);
     }
 }
 
 #[test]
 fn core_source_contains_no_io_time_process_or_printing() {
-    assert_no_forbidden_patterns("crates/core/src");
+    check_source(source_rule("crates/core/src"));
 }
 
 #[test]
 fn music_source_contains_no_io_time_process_or_printing() {
-    assert_no_forbidden_patterns("crates/music/src");
+    check_source(source_rule("crates/music/src"));
 }
 
 #[test]
 fn mst_source_contains_no_io_time_process_or_printing() {
-    assert_no_forbidden_patterns("crates/mst/src");
+    check_source(source_rule("crates/mst/src"));
 }
 
 #[test]
 fn audio_source_contains_no_io_fs_env_net_process_or_printing() {
-    assert_no_forbidden_patterns_from(
-        "crates/audio/src",
-        &[
-            "std::fs",
-            "std::io",
-            "std::env",
-            "std::net",
-            "std::process",
-            "println!",
-            "eprintln!",
-        ],
-    );
-}
-
-fn assert_no_forbidden_patterns(relative_dir: &str) {
-    let forbidden_patterns = [
-        "std::fs",
-        "std::io",
-        "std::env",
-        "std::time",
-        "std::net",
-        "std::process",
-        "std::thread",
-        "println!",
-        "eprintln!",
-    ];
-    assert_no_forbidden_patterns_from(relative_dir, &forbidden_patterns);
-}
-
-fn assert_no_forbidden_patterns_from(relative_dir: &str, forbidden_patterns: &[&str]) {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let src_dir = manifest_dir.join(relative_dir);
-    let mut files = Vec::new();
-    collect_rs_files(&src_dir, &mut files);
-    assert!(
-        !files.is_empty(),
-        "expected to find .rs files in {}",
-        src_dir.display()
-    );
-
-    for file in &files {
-        let content = std::fs::read_to_string(file);
-        assert!(content.is_ok(), "failed to read {}", file.display());
-        let Ok(content) = content else {
-            return;
-        };
-
-        for pattern in forbidden_patterns {
-            assert!(
-                !content.contains(pattern),
-                "file {} contains forbidden pattern `{pattern}`",
-                file.display()
-            );
-        }
-    }
+    check_source(source_rule("crates/audio/src"));
 }
 
 #[test]
 fn core_lib_does_not_contain_pub_mod_games() {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let lib_rs = manifest_dir.join("crates/core/src/lib.rs");
-    let content = std::fs::read_to_string(&lib_rs);
-    assert!(content.is_ok(), "failed to read {}", lib_rs.display());
-    let Ok(content) = content else {
-        return;
-    };
-
-    assert!(
-        !content.contains("pub mod games"),
-        "crates/core/src/lib.rs must not contain `pub mod games`"
-    );
-}
-
-fn read_manifest(relative: &str) -> (String, toml::Table) {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(relative);
-    let content = std::fs::read_to_string(&path);
-    assert!(content.is_ok(), "failed to read {}", path.display());
-    let content = content.unwrap_or_default();
-    let parsed = toml::from_str::<toml::Table>(&content);
-    assert!(parsed.is_ok(), "failed to parse {}", path.display());
-    (content, parsed.unwrap_or_default())
-}
-
-fn declares(table: Option<&toml::Value>, dependency: &str) -> bool {
-    table
-        .and_then(toml::Value::as_table)
-        .is_some_and(|deps| deps.contains_key(dependency))
+    check_source(source_rule("crates/core/src/lib.rs"));
 }
 
 #[test]
 fn rusqlite_is_declared_only_by_the_root_package() {
-    let (_, root) = read_manifest("Cargo.toml");
+    check_manifest("Cargo.toml");
+    let root = manifest_table("Cargo.toml");
     assert!(
-        declares(root.get("dependencies"), "rusqlite"),
-        "the root package must depend on rusqlite"
-    );
-    assert!(
-        declares(
+        manifest::declares(
             root.get("workspace").and_then(|w| w.get("dependencies")),
             "rusqlite"
         ),
         "rusqlite must be a workspace dependency"
     );
-
     for member in [
         "crates/audio/Cargo.toml",
         "crates/core/Cargo.toml",
@@ -322,24 +147,16 @@ fn rusqlite_is_declared_only_by_the_root_package() {
         "crates/tui/Cargo.toml",
         "xtask/Cargo.toml",
     ] {
-        let (content, _) = read_manifest(member);
         assert!(
-            !content.contains("rusqlite"),
+            !manifest_text(member).contains("rusqlite"),
             "{member} must not mention rusqlite"
         );
     }
 }
 
-fn read_source(relative: &str) -> String {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(relative);
-    let content = std::fs::read_to_string(&path);
-    assert!(content.is_ok(), "failed to read {}", path.display());
-    content.unwrap_or_default()
-}
-
 #[test]
 fn main_installs_the_panic_hook_before_the_terminal_starts() {
-    let main = read_source("src/main.rs");
+    let main = source_text(&manifest_path("src/main.rs"));
     let hook = main.find("panic_hook::install(");
     let run = main.find("oxysol_tui::run(");
     assert!(hook.is_some(), "src/main.rs must install the panic hook");
@@ -350,61 +167,14 @@ fn main_installs_the_panic_hook_before_the_terminal_starts() {
     );
 }
 
-const PROJECT_PACKAGES: [&str; 9] = [
-    "oxysol",
-    "oxysol-audio",
-    "oxysol-core",
-    "oxysol-mcp",
-    "oxysol-mst",
-    "oxysol-music",
-    "oxysol-snapshot",
-    "oxysol-tui",
-    "xtask",
-];
-
-fn assert_isolated_dev_package(manifest_path: &str, allowed: &[&str]) {
-    assert_allowed_dependencies(manifest_path, allowed);
-    let (_, parsed) = read_manifest(manifest_path);
-    assert_eq!(
-        parsed
-            .get("package")
-            .and_then(|pkg| pkg.get("publish"))
-            .and_then(toml::Value::as_bool),
-        Some(false),
-        "{manifest_path} must set publish = false"
-    );
-    for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
-        for project_pkg in PROJECT_PACKAGES {
-            assert!(
-                !declares(parsed.get(section), project_pkg),
-                "{manifest_path} [{section}] must not depend on {project_pkg}"
-            );
-        }
-    }
-}
-
 #[test]
 fn snapshot_depends_on_no_project_package_and_only_allowed_crates() {
-    assert_isolated_dev_package(
-        "dev/snapshot/Cargo.toml",
-        &["ratatui", "resvg", "thiserror"],
-    );
+    check_manifest("dev/snapshot/Cargo.toml");
 }
 
 #[test]
 fn mcp_depends_on_no_project_package_and_only_allowed_crates() {
-    assert_isolated_dev_package(
-        "dev/mcp-server/Cargo.toml",
-        &[
-            "base64",
-            "rmcp",
-            "serde",
-            "serde_json",
-            "tempfile",
-            "thiserror",
-            "tokio",
-        ],
-    );
+    check_manifest("dev/mcp-server/Cargo.toml");
 }
 
 #[test]
@@ -415,65 +185,19 @@ fn product_packages_do_not_depend_on_dev_tooling() {
         "crates/mst/Cargo.toml",
         "crates/music/Cargo.toml",
         "crates/tui/Cargo.toml",
+        "Cargo.toml",
+        "xtask/Cargo.toml",
     ] {
-        let (_, parsed) = read_manifest(member);
-        for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
-            for dep in ["oxysol-snapshot", "oxysol-mcp", "resvg"] {
-                assert!(
-                    !declares(parsed.get(section), dep),
-                    "{member} [{section}] must not depend on {dep}"
-                );
-            }
-        }
+        check_manifest(member);
     }
-
-    let (_, root) = read_manifest("Cargo.toml");
-    for section in ["dev-dependencies", "build-dependencies"] {
-        for dep in ["oxysol-snapshot", "oxysol-mcp"] {
-            assert!(
-                !declares(root.get(section), dep),
-                "Cargo.toml [{section}] must not depend on {dep}"
-            );
-        }
-    }
-    for (dep, feature) in [("oxysol-snapshot", "dev-bridge"), ("oxysol-mcp", "dev-mcp")] {
-        if let Some(table) = root
-            .get("dependencies")
-            .and_then(|deps| deps.get(dep))
-            .and_then(toml::Value::as_table)
-        {
-            assert_eq!(
-                table.get("optional").and_then(toml::Value::as_bool),
-                Some(true),
-                "{dep} in Cargo.toml must be optional (feature {feature} only)"
-            );
-        }
-    }
-    let (_, xtask) = read_manifest("xtask/Cargo.toml");
-    for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
-        assert!(
-            !declares(xtask.get(section), "oxysol-mcp"),
-            "xtask/Cargo.toml [{section}] must not depend on oxysol-mcp"
-        );
-    }
-    if let Some(snapshot) = xtask
-        .get("dependencies")
-        .and_then(|deps| deps.get("oxysol-snapshot"))
-        .and_then(toml::Value::as_table)
-    {
-        assert_eq!(
-            snapshot.get("optional").and_then(toml::Value::as_bool),
-            Some(true),
-            "oxysol-snapshot in xtask/Cargo.toml must be optional (feature art only)"
-        );
-    }
+    let root = manifest_table("Cargo.toml");
     let default_features = root
         .get("features")
-        .and_then(|f| f.get("default"))
+        .and_then(|features| features.get("default"))
         .and_then(toml::Value::as_array);
     assert!(
-        default_features.is_some_and(|arr| !arr.iter().any(|v| matches!(
-            v.as_str(),
+        default_features.is_some_and(|arr| !arr.iter().any(|value| matches!(
+            value.as_str(),
             Some("dev-bridge" | "dev-mcp" | "oxysol-snapshot" | "oxysol-mcp")
         ))),
         "Cargo.toml default features must not enable dev-bridge, dev-mcp, oxysol-snapshot, or oxysol-mcp"
@@ -482,20 +206,5 @@ fn product_packages_do_not_depend_on_dev_tooling() {
 
 #[test]
 fn the_binary_uses_the_console_subsystem_and_no_console_api() {
-    let mut files = Vec::new();
-    collect_rs_files(
-        &Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
-        &mut files,
-    );
-    assert!(!files.is_empty());
-    for file in files {
-        let text = std::fs::read_to_string(&file).unwrap_or_default();
-        for forbidden in ["windows_subsystem", "AttachConsole", "AllocConsole"] {
-            assert!(
-                !text.contains(forbidden),
-                "{} must not mention {forbidden} (decision T-10)",
-                file.display()
-            );
-        }
-    }
+    check_source(source_rule("src"));
 }
