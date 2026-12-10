@@ -240,6 +240,42 @@ fn ctrl_c_twice_quits_under_the_notice() {
     assert!(h.app.should_quit());
 }
 
+#[cfg(feature = "dev")]
+#[test]
+fn the_snapshot_has_an_overlay_rect_for_the_quit_question_under_the_notice() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 90, 25);
+    ctrl_c(&mut h);
+    assert!(quit_question(&mut h));
+    let snap = h.app.snapshot();
+    assert!(snap.active_overlay.is_some());
+    let rect = snap
+        .overlay_rect
+        .expect("the quit question under the notice must have a rect");
+    let area = h.app.screen_rect();
+    assert_eq!(
+        rect,
+        crate::widgets::too_small::quit_question_rect(area).into()
+    );
+    for button in crate::widgets::too_small::quit_buttons(area) {
+        assert!(
+            rect.x <= button.x,
+            "button {button:?} starts left of {rect:?}"
+        );
+        assert!(
+            button.x + button.width <= rect.x + rect.width,
+            "button {button:?} ends right of {rect:?}"
+        );
+        assert!(
+            rect.y <= button.y,
+            "button {button:?} starts above {rect:?}"
+        );
+        assert!(
+            button.y + button.height <= rect.y + rect.height,
+            "button {button:?} ends below {rect:?}"
+        );
+    }
+}
+
 #[test]
 fn esc_and_n_keep_running_under_the_notice() {
     let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 90, 25);
