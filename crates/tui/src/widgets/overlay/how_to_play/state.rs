@@ -171,10 +171,10 @@ impl HowToPlay {
         }
     }
 
-    /// The window's title with `{sep}` filled from `glyphs` (the middot mark of the set).
+    /// The window's title with `{sep}` filled from `glyphs`.
     pub fn title(&self, glyphs: &Glyphs) -> String {
         if self.from_help {
-            tf(self.title_key(), &[("sep", glyphs.proof_unchecked)])
+            tf(self.title_key(), &[("sep", glyphs.title_separator)])
         } else {
             t(self.title_key()).into_owned()
         }

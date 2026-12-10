@@ -82,7 +82,7 @@ fn the_rules_reached_from_help_are_titled_help_rules() {
     assert_eq!(shown(&h), Some(Rules::Klondike));
     let title = i18n::tf(
         "help.rules.title_from_help",
-        &[("sep", Glyphs::new(GlyphMode::Unicode).proof_unchecked)],
+        &[("sep", Glyphs::new(GlyphMode::Unicode).title_separator)],
     );
     assert!(titled(&mut h, &title), "{title}");
 }
@@ -96,7 +96,7 @@ fn the_title_from_help_stays_when_the_game_changes() {
     assert_eq!(shown(&h), Some(Rules::Spider));
     let title = i18n::tf(
         "help.rules.title_from_help",
-        &[("sep", Glyphs::new(GlyphMode::Unicode).proof_unchecked)],
+        &[("sep", Glyphs::new(GlyphMode::Unicode).title_separator)],
     );
     assert!(titled(&mut h, &title), "{title}");
 }
@@ -108,14 +108,14 @@ fn the_help_rules_title_separator_follows_the_glyph_set() {
         rules.title(&Glyphs::new(GlyphMode::Unicode)),
         format!(
             "Help {} Rules",
-            Glyphs::new(GlyphMode::Unicode).proof_unchecked
+            Glyphs::new(GlyphMode::Unicode).title_separator
         )
     );
     assert_eq!(
         rules.title(&Glyphs::new(GlyphMode::Ascii)),
         format!(
             "Help {} Rules",
-            Glyphs::new(GlyphMode::Ascii).proof_unchecked
+            Glyphs::new(GlyphMode::Ascii).title_separator
         )
     );
 }
