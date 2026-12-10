@@ -2,7 +2,7 @@
 
 use oxysol_tui::i18n::Locale;
 
-const LABELS: [(&str, &str, &str); 16] = [
+const LABELS: [(&str, &str, &str); 23] = [
     ("menu", "The oXySol main menu", "Menu główne oXySol"),
     (
         "klondike",
@@ -16,6 +16,12 @@ const LABELS: [(&str, &str, &str); 16] = [
     ),
     ("freecell", "FreeCell", "FreeCell"),
     ("pyramid", "Pyramid", "Piramida"),
+    ("yukon", "Yukon", "Yukon"),
+    ("scorpion", "Scorpion", "Skorpion"),
+    ("wasp", "Wasp", "Osa"),
+    ("three-blind-mice", "Three Blind Mice", "Trzy ślepe myszki"),
+    ("golf", "Golf", "Golf"),
+    ("tripeaks", "TriPeaks", "TriPeaks"),
     ("settings", "The settings screen", "Ekran ustawień"),
     (
         "help",
@@ -27,6 +33,7 @@ const LABELS: [(&str, &str, &str); 16] = [
         "A hint marked on the board, explained in the guide panel",
         "Podpowiedź zaznaczona na planszy i opisana w panelu poradnika",
     ),
+    ("achievements", "The Achievements screen", "Ekran osiągnięć"),
     ("theme-dark", "The Dark theme", "Motyw Ciemny"),
     ("theme-light", "The Light theme", "Motyw Jasny"),
     (

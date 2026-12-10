@@ -1,6 +1,8 @@
 //! The still screenshots: every screen, and the board in every theme.
 
-use oxysol_core::{DrawCount, FreeCellRules, PyramidRules, SuitCount, Variant};
+use oxysol_core::{
+    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
+};
 use oxysol_snapshot::Options;
 use oxysol_tui::Headless;
 use oxysol_tui::crossterm::event::KeyCode;
@@ -17,6 +19,12 @@ const KLONDIKE_ONE: Variant = Variant::Klondike(DrawCount::One);
 const SPIDER_TWO_SUITS: Variant = Variant::Spider(SuitCount::Two);
 const FREECELL: Variant = Variant::FreeCell(FreeCellRules::Classic);
 const PYRAMID_RELAXED: Variant = Variant::Pyramid(PyramidRules::Relaxed);
+const YUKON: Variant = Variant::Yukon(YukonRules::Classic);
+const SCORPION: Variant = Variant::Scorpion(ScorpionRules::Classic);
+const WASP: Variant = Variant::Scorpion(ScorpionRules::Wasp);
+const THREE_BLIND_MICE: Variant = Variant::Scorpion(ScorpionRules::ThreeBlindMice);
+const GOLF: Variant = Variant::Golf;
+const TRIPEAKS: Variant = Variant::TriPeaks;
 
 const THEMES: [(&str, ThemeId); 5] = [
     ("theme-dark", ThemeId::Dark),
@@ -33,9 +41,19 @@ pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {
         still("spider", board(locale, ThemeId::Dark, SPIDER_TWO_SUITS)?),
         still("freecell", board(locale, ThemeId::Dark, FREECELL)?),
         still("pyramid", board(locale, ThemeId::Dark, PYRAMID_RELAXED)?),
+        still("yukon", board(locale, ThemeId::Dark, YUKON)?),
+        still("scorpion", board(locale, ThemeId::Dark, SCORPION)?),
+        still("wasp", board(locale, ThemeId::Dark, WASP)?),
+        still(
+            "three-blind-mice",
+            board(locale, ThemeId::Dark, THREE_BLIND_MICE)?,
+        ),
+        still("golf", board(locale, ThemeId::Dark, GOLF)?),
+        still("tripeaks", board(locale, ThemeId::Dark, TRIPEAKS)?),
         still("settings", settings(locale)?),
         still("help", help(locale)?),
         still("guide", hinted(locale, ThemeId::Dark)?),
+        still("achievements", achievements(locale)?),
     ];
     for (name, theme) in THEMES {
         images.push(still(name, opening(locale, theme)?));
@@ -63,6 +81,21 @@ fn menu(locale: Locale) -> Result<Headless, ScreenshotError> {
 }
 
 fn settings(locale: Locale) -> Result<Headless, ScreenshotError> {
+    let mut h = session(locale, ThemeId::Dark, SCREEN)?;
+    press_all(
+        &mut h,
+        &[
+            KeyCode::Down,
+            KeyCode::Down,
+            KeyCode::Down,
+            KeyCode::Down,
+            KeyCode::Enter,
+        ],
+    )?;
+    Ok(h)
+}
+
+fn achievements(locale: Locale) -> Result<Headless, ScreenshotError> {
     let mut h = session(locale, ThemeId::Dark, SCREEN)?;
     press_all(
         &mut h,
