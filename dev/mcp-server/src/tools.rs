@@ -18,7 +18,7 @@ pub struct NewGameArgs {
     pub cols: Option<u16>,
     /// Terminal height in rows (default 40).
     pub rows: Option<u16>,
-    /// `"menu"` or a variant slug such as `"klondike"`, `"spider"`, `"freecell"`, `"pyramid"`.
+    /// `"menu"` (the default) or a variant slug: `"klondike"`, `"klondike_three"`, `"spider"`, `"spider_two"`, `"spider_four"`, `"freecell"`, `"pyramid"`, `"pyramid_classic"`, `"yukon"`, `"yukon_russian"`, `"yukon_alaska"`, `"yukon_moosehide"`, `"yukon_australian"`, `"golf"`, `"tripeaks"`.
     pub game: Option<String>,
     /// Optional RNG seed for deterministic deals.
     pub seed: Option<u64>,
@@ -52,7 +52,7 @@ impl NewGameArgs {
 #[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
 #[schemars(crate = "rmcp::schemars")]
 pub struct StepArgs {
-    /// The actions to run, in order (at most [`MAX_STEP_ACTIONS`]).
+    /// The actions to run, in order (1 to 32 actions).
     pub actions: Vec<StepAction>,
     /// Include the text frame of the last action (default `false`).
     pub include_text: Option<bool>,
@@ -63,9 +63,9 @@ pub struct StepArgs {
 #[schemars(crate = "rmcp::schemars")]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum StepAction {
-    /// A key event; `key` is a named key (`Enter`, `Down`, `F1`, …) or one character.
+    /// A key event; `key` is a named key or one character.
     Key {
-        /// The key name or single character.
+        /// Named keys: `Enter`, `Esc`, `Tab`, `BackTab`, `Space`, `Backspace`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Delete`, `Insert`, `F1` to `F12`, or a single character (an upper-case letter is sent with Shift).
         key: String,
         /// Key modifiers: `"shift"`, `"ctrl"`, `"alt"` (default none).
         modifiers: Option<Vec<String>>,
@@ -74,9 +74,9 @@ pub enum StepAction {
     Mouse {
         /// `"move"`, `"down"`, `"up"`, `"click"`, `"double_click"` or `"right_click"`.
         action: String,
-        /// Column of the event.
+        /// Column of the event, 0-based from the left edge.
         x: u16,
-        /// Row of the event.
+        /// Row of the event, 0-based from the top edge.
         y: u16,
         /// Key modifiers held during the event (default none).
         modifiers: Option<Vec<String>>,
@@ -161,7 +161,7 @@ impl CaptureScreenshotArgs {
 #[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
 #[schemars(crate = "rmcp::schemars")]
 pub struct GetLogsArgs {
-    /// How many of the most recent entries to return (default 50).
+    /// How many of the most recent entries to return (default 50; the server keeps the most recent 200 responses).
     pub tail: Option<usize>,
     /// Keep only entries whose bridge response carried warnings (default `false`).
     pub warnings_only: Option<bool>,

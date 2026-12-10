@@ -96,11 +96,13 @@ With feature `dev-mcp` (a superset of `dev-bridge`), `oxysol --dev-mcp` serves t
 |---|---|---|
 | `new_game(cols, rows, game, seed, theme, lang, ascii)` | `start` (with `include_state` and `include_text`) | state and text frame |
 | `step(actions[], include_text)` | one `key` / `mouse` / `resize` / `tick` command per action, in order | latest state and `warnings`; `include_text` only on the last action. Stops at the first failed action and adds `failed_action_index`. An empty batch, or more than 32 actions, is an error without a bridge call. |
-| `capture_screenshot(format = "png")` | `snapshot` with a `png_path` in a per-process temp folder (`oxysol-mcp-<pid>`) | the PNG as base64 MCP image content (`image/png`), the file path in `images`, and the state with its `warnings`. Any other `format` is an error without a bridge call. |
+| `capture_screenshot(format = "png")` | `snapshot` with a `png_path` in a per-server temp folder (`oxysol-mcp-<pid>-<n>`) | the PNG as base64 MCP image content (`image/png`), the file path in `images`, and the state with its `warnings`. Any other `format` is an error without a bridge call. The temp folder is removed when the server ends, on every ending. |
 | `get_logs(tail = 50, warnings_only = false)` | — (no bridge command) | the last `tail` entries of a 200-entry ring buffer of bridge **responses** (`frame_id`, `events`, `warnings`, `error`); with `warnings_only`, only responses that carried warnings. These are bridge responses, not `--dev-log` lines. |
 | `quit` | `quit` | ends the session and the MCP server |
 
 A bridge response with `ok: false` becomes an MCP tool error carrying the same JSON, so an MCP client sees the bridge `error` verbatim.
+
+The server ends (exit code 0) on the `quit` tool when its bridge response is `ok`, on end of input, and on a quit event in any tool's bridge response — an in-app quit through `step` (for example confirming the quit question) stops the server too. A transport or task failure ends it with exit code 1 and the error on `stderr`. The `oxysol-mcp-<pid>-<n>` screenshot folder is removed on every ending; a failure to remove it is itself an error (exit code 1) when the ending was otherwise clean. A `--dev-log` write failure under `--dev-mcp` does not lose the step: the command has already run, so its real response (frame and state) is returned stamped `ok: false` with the log error, and the failure is traced once.
 
 ## Running a script
 

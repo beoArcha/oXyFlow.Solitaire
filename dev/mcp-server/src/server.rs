@@ -2,14 +2,17 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
-use std::path::PathBuf;
+use std::io;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{CallToolResult, ContentBlock, Implementation, ServerCapabilities, ServerConfig};
+use rmcp::service::QuitReason;
 use rmcp::transport::{IntoTransport, stdio};
 use rmcp::{ServerHandler, serve_server, tool, tool_handler, tool_router};
 use serde_json::{Value, json};
@@ -24,6 +27,9 @@ use crate::tools::{
 };
 
 const SERVER_NAME: &str = "oxysol-mcp";
+
+/// Number of servers created by this process; each one gets its own screenshot folder.
+static NEXT_SERVER: AtomicUsize = AtomicUsize::new(1);
 
 /// How many bridge responses the `get_logs` ring buffer keeps.
 const LOG_CAPACITY: usize = 200;
@@ -43,24 +49,35 @@ pub(crate) struct OxysolServer {
     shutdown: Rc<Notify>,
     logs: Rc<RefCell<VecDeque<Value>>>,
     screenshots: Rc<Cell<usize>>,
+    folder: PathBuf,
     tool_router: ToolRouter<Self>,
 }
 
 #[tool_router]
 impl OxysolServer {
     pub(crate) fn new(handler: Rc<RefCell<dyn BridgeHandler>>, shutdown: Rc<Notify>) -> Self {
+        let number = NEXT_SERVER.fetch_add(1, Ordering::Relaxed);
         Self {
             handler,
             shutdown,
             logs: Rc::new(RefCell::new(VecDeque::new())),
             screenshots: Rc::new(Cell::new(0)),
+            folder: std::env::temp_dir()
+                .join(format!("oxysol-mcp-{}-{number}", std::process::id())),
             tool_router: Self::tool_router(),
         }
+    }
+
+    pub(crate) fn screenshot_folder(&self) -> PathBuf {
+        self.folder.clone()
     }
 
     fn call_bridge_value(&self, command: Value) -> Value {
         let response = self.handler.borrow_mut().handle(command);
         self.record_log(&response);
+        if response_is_ok(&response) && response_quits(&response) {
+            self.shutdown.notify_one();
+        }
         response
     }
 
@@ -84,7 +101,7 @@ impl OxysolServer {
 
     #[tool(
         name = "new_game",
-        description = "Start or restart the headless oXySol session (main menu or a dealt solitaire game) and return the initial state and text frame."
+        description = "Start or restart the headless oXySol session (main menu or a dealt solitaire game) and return the state (screen, focus, overlay, game stats), the text frame, frame_id, events and warnings. All arguments are optional; cols and rows default to 120x40 cells."
     )]
     fn new_game(&self, Parameters(args): Parameters<NewGameArgs>) -> CallToolResult {
         self.call_bridge(args.into_bridge_command())
@@ -92,7 +109,7 @@ impl OxysolServer {
 
     #[tool(
         name = "step",
-        description = "Run one action or a short batch of actions (key, mouse, resize, tick) on the session, in order, and return the latest state and warnings (and, when include_text is set, the text frame of the last action). Stops at the first failed action and reports its index."
+        description = "Run one action or a short batch of 1 to 32 actions (key, mouse, resize, tick) on the session, in order, and return the latest state and warnings (and, when include_text is set, the text frame of the last action). Stops at the first failed action and reports its index in failed_action_index. Mouse x and y are 0-based terminal cells (x = column, y = row); resize cols/rows are cells; tick ms is milliseconds of virtual time."
     )]
     fn step(&self, Parameters(args): Parameters<StepArgs>) -> CallToolResult {
         if args.actions.is_empty() {
@@ -127,7 +144,7 @@ impl OxysolServer {
 
     #[tool(
         name = "capture_screenshot",
-        description = "Capture the current frame as a PNG image (format \"png\" only): returns the PNG as MCP image content, the file path, and the state with its warnings."
+        description = "Capture the current frame as a PNG image (format \"png\" only, the default) without advancing the frame: returns the PNG as MCP image content, the written file path and pixel size in images[0], and the current state with its warnings. The file is written under a per-server temp folder (oxysol-mcp-<pid>-<n>) that is removed when the server ends."
     )]
     fn capture_screenshot(
         &self,
@@ -139,10 +156,11 @@ impl OxysolServer {
                 "capture_screenshot supports only \"{PNG_FORMAT}\", got \"{format}\""
             )));
         }
-        let Some(png_path) = self.next_screenshot_path() else {
-            return CallToolResult::structured_error(error_response(
-                "cannot create the screenshot folder in the temp directory",
-            ));
+        let png_path = match self.next_screenshot_path() {
+            Ok(path) => path,
+            Err(message) => {
+                return CallToolResult::structured_error(error_response(&message));
+            }
         };
         let png_path_text = png_path.to_string_lossy().into_owned();
         let response = self.call_bridge_value(args.into_bridge_command(png_path_text));
@@ -176,7 +194,7 @@ impl OxysolServer {
 
     #[tool(
         name = "get_logs",
-        description = "Return the last tail bridge responses recorded by this server (frame_id, events, warnings, error); with warnings_only, only responses that carried warnings. These are bridge responses, not --dev-log file lines."
+        description = "Return the last tail bridge responses recorded by this server (the server keeps the most recent 200 responses; each entry has frame_id, events, warnings, error); with warnings_only, only responses that carried warnings. These are bridge responses, not --dev-log file lines."
     )]
     fn get_logs(&self, Parameters(args): Parameters<GetLogsArgs>) -> CallToolResult {
         let warnings_only = args.warnings_only.unwrap_or(false);
@@ -208,20 +226,26 @@ impl OxysolServer {
 
     #[tool(
         name = "quit",
-        description = "End the oXySol session cleanly and stop the MCP server."
+        description = "End the oXySol session cleanly and stop the MCP server: the process exits after this call, so call new_game in a new process to play again. Returns the final state and the quit event."
     )]
     fn quit(&self) -> CallToolResult {
-        let result = self.call_bridge(quit_command());
-        self.shutdown.notify_one();
-        result
+        let response = self.call_bridge_value(quit_command());
+        if response_is_ok(&response) {
+            self.shutdown.notify_one();
+        }
+        bridge_result(response)
     }
 
-    fn next_screenshot_path(&self) -> Option<PathBuf> {
-        let folder = std::env::temp_dir().join(format!("oxysol-mcp-{}", std::process::id()));
-        std::fs::create_dir_all(&folder).ok()?;
+    fn next_screenshot_path(&self) -> Result<PathBuf, String> {
+        std::fs::create_dir_all(&self.folder).map_err(|err| {
+            format!(
+                "cannot create the screenshot folder {}: {err}",
+                self.folder.display()
+            )
+        })?;
         let number = self.screenshots.get() + 1;
         self.screenshots.set(number);
-        Some(folder.join(format!("screenshot-{number}.png")))
+        Ok(self.folder.join(format!("screenshot-{number}.png")))
     }
 }
 
@@ -245,6 +269,23 @@ fn response_is_ok(response: &Value) -> bool {
     response.get("ok").and_then(Value::as_bool).unwrap_or(false)
 }
 
+fn response_quits(response: &Value) -> bool {
+    let Some(events) = response.get("events").and_then(Value::as_array) else {
+        return false;
+    };
+    events
+        .iter()
+        .any(|event| event.get("kind").and_then(Value::as_str) == Some("quit"))
+}
+
+fn remove_screenshot_folder(folder: &Path) -> Result<(), McpError> {
+    match std::fs::remove_dir_all(folder) {
+        Ok(()) => Ok(()),
+        Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(source) => Err(McpError::ScreenshotCleanup(source)),
+    }
+}
+
 fn error_response(message: &str) -> Value {
     json!({
         "frame_id": Value::Null,
@@ -253,6 +294,18 @@ fn error_response(message: &str) -> Value {
         "events": [],
         "warnings": [],
     })
+}
+
+/// Maps how `running.waiting()` ended to the server outcome: a clean close or cancellation is
+/// success; a failed server task is a typed error.
+pub(crate) fn serve_outcome(
+    reason: Result<QuitReason, tokio::task::JoinError>,
+) -> Result<(), McpError> {
+    match reason {
+        Ok(QuitReason::JoinError(err)) => Err(McpError::Task(err)),
+        Ok(_) => Ok(()),
+        Err(err) => Err(McpError::Task(err)),
+    }
 }
 
 /// Runs the MCP server over `stdin` and `stdout` until `quit` or end of input.
@@ -278,6 +331,7 @@ where
 {
     let shutdown = Rc::new(Notify::new());
     let server = OxysolServer::new(Rc::new(RefCell::new(handler)), Rc::clone(&shutdown));
+    let folder = server.screenshot_folder();
     let running = serve_server(server, transport)
         .await
         .map_err(|err| McpError::Initialize(Box::new(err)))?;
@@ -286,6 +340,6 @@ where
         shutdown.notified().await;
         cancel.cancel();
     });
-    let _reason = running.waiting().await?;
-    Ok(())
+    let outcome = serve_outcome(running.waiting().await);
+    outcome.and(remove_screenshot_folder(&folder))
 }

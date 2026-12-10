@@ -12,7 +12,7 @@ const POLL_INTERVAL: Duration = Duration::from_millis(20);
 
 struct McpSession {
     child: Child,
-    stdin: ChildStdin,
+    stdin: Option<ChildStdin>,
     stdout: BufReader<ChildStdout>,
 }
 
@@ -29,16 +29,15 @@ impl McpSession {
         let stdout = BufReader::new(child.stdout.take().ok_or("stdout not piped")?);
         Ok(Self {
             child,
-            stdin,
+            stdin: Some(stdin),
             stdout,
         })
     }
 
     fn send(&mut self, msg: &Value) -> Result<(), String> {
-        writeln!(self.stdin, "{msg}").map_err(|err| format!("write stdin: {err}"))?;
-        self.stdin
-            .flush()
-            .map_err(|err| format!("flush stdin: {err}"))
+        let stdin = self.stdin.as_mut().ok_or("stdin already closed")?;
+        writeln!(stdin, "{msg}").map_err(|err| format!("write stdin: {err}"))?;
+        stdin.flush().map_err(|err| format!("flush stdin: {err}"))
     }
 
     fn recv(&mut self) -> Result<Value, String> {
@@ -68,7 +67,16 @@ impl McpSession {
         Ok(resp)
     }
 
-    fn wait_exit_before_eof(mut self) -> Result<(ExitStatus, String), String> {
+    fn wait_exit_before_eof(self) -> Result<(ExitStatus, String), String> {
+        self.wait_exit("quit")
+    }
+
+    fn wait_exit_after_eof(mut self) -> Result<(ExitStatus, String), String> {
+        drop(self.stdin.take());
+        self.wait_exit("end of input")
+    }
+
+    fn wait_exit(mut self, reason: &str) -> Result<(ExitStatus, String), String> {
         let deadline = Instant::now() + EXIT_TIMEOUT;
         loop {
             if let Some(status) = self
@@ -76,7 +84,7 @@ impl McpSession {
                 .try_wait()
                 .map_err(|err| format!("try_wait: {err}"))?
             {
-                drop(self.stdin);
+                drop(self.stdin.take());
                 let output = self
                     .child
                     .wait_with_output()
@@ -86,10 +94,10 @@ impl McpSession {
             if Instant::now() >= deadline {
                 if let Err(err) = self.child.kill() {
                     return Err(format!(
-                        "oxysol --dev-mcp did not exit after quit (kill failed: {err})"
+                        "oxysol --dev-mcp did not exit after {reason} (kill failed: {err})"
                     ));
                 }
-                return Err("oxysol --dev-mcp did not exit after quit".to_owned());
+                return Err(format!("oxysol --dev-mcp did not exit after {reason}"));
             }
             thread::sleep(POLL_INTERVAL);
         }
@@ -125,6 +133,34 @@ fn dev_mcp_handshake_new_game_and_quit_exits_cleanly() -> Result<(), String> {
     assert_eq!(
         names,
         vec!["capture_screenshot", "get_logs", "new_game", "quit", "step"]
+    );
+    let description_of = |name: &str| {
+        tools
+            .iter()
+            .find(|tool| tool["name"] == name)
+            .and_then(|tool| tool["description"].as_str())
+            .unwrap_or_default()
+            .to_owned()
+    };
+    assert!(
+        description_of("step").contains("32"),
+        "step description must state the 32-action limit: {}",
+        description_of("step")
+    );
+    assert!(
+        description_of("get_logs").contains("200"),
+        "get_logs description must state the 200-entry ring buffer: {}",
+        description_of("get_logs")
+    );
+    assert!(
+        description_of("capture_screenshot").contains("without advancing"),
+        "capture_screenshot description must say it does not advance a frame: {}",
+        description_of("capture_screenshot")
+    );
+    assert!(
+        description_of("quit").contains("exits"),
+        "quit description must say the process exits: {}",
+        description_of("quit")
     );
 
     let game_resp = mcp.request(
@@ -185,6 +221,13 @@ fn dev_mcp_handshake_new_game_and_quit_exits_cleanly() -> Result<(), String> {
     assert!(status.success(), "expected exit 0, got {status:?}");
     assert!(stderr.is_empty(), "unexpected stderr: {stderr}");
     Ok(())
+}
+
+fn screenshot_folder_of(png_path: &str) -> Result<std::path::PathBuf, String> {
+    std::path::Path::new(png_path)
+        .parent()
+        .map(std::path::Path::to_path_buf)
+        .ok_or_else(|| format!("PNG path has no parent folder: {png_path}"))
 }
 
 fn structured_of(resp: &Value) -> Result<Value, String> {
@@ -364,5 +407,65 @@ fn dev_mcp_full_session_steps_screenshot_logs_and_quit() -> Result<(), String> {
     let (status, stderr) = mcp.wait_exit_before_eof()?;
     assert!(status.success(), "expected exit 0, got {status:?}");
     assert!(stderr.is_empty(), "unexpected stderr: {stderr}");
+    let folder = screenshot_folder_of(&png_path)?;
+    assert!(
+        !folder.exists(),
+        "screenshot folder must be removed after quit: {}",
+        folder.display()
+    );
+    Ok(())
+}
+
+#[test]
+fn dev_mcp_eof_after_capture_exits_and_removes_screenshot_folder() -> Result<(), String> {
+    let mut mcp = McpSession::spawn(&["--dev-mcp"])?;
+    mcp.request(
+        1,
+        "initialize",
+        Some(json!({
+            "protocolVersion": "2025-03-26",
+            "capabilities": {},
+            "clientInfo": { "name": "oxysol-integration-test", "version": "0.1.0" }
+        })),
+    )?;
+    mcp.send(&json!({
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+    }))?;
+
+    let started = call(
+        &mut mcp,
+        2,
+        "new_game",
+        json!({ "cols": 120, "rows": 40, "game": "klondike", "seed": 12345 }),
+    )?;
+    assert_eq!(structured_of(&started)?["ok"], true);
+
+    let shot = call(
+        &mut mcp,
+        3,
+        "capture_screenshot",
+        json!({ "format": "png" }),
+    )?;
+    let shot = structured_of(&shot)?;
+    let png_path = shot["images"][0]["path"]
+        .as_str()
+        .ok_or("capture_screenshot must report the PNG file path")?
+        .to_owned();
+    let folder = screenshot_folder_of(&png_path)?;
+    assert!(
+        folder.exists(),
+        "screenshot folder must exist while running: {}",
+        folder.display()
+    );
+
+    let (status, stderr) = mcp.wait_exit_after_eof()?;
+    assert!(status.success(), "expected exit 0, got {status:?}");
+    assert!(stderr.is_empty(), "unexpected stderr: {stderr}");
+    assert!(
+        !folder.exists(),
+        "screenshot folder must be removed after end of input: {}",
+        folder.display()
+    );
     Ok(())
 }

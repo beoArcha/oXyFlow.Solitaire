@@ -14,4 +14,6 @@ pub enum McpError {
     Initialize(#[from] Box<ServerInitializeError>),
     #[error("MCP server task failed")]
     Task(#[from] tokio::task::JoinError),
+    #[error("cannot remove the screenshot folder")]
+    ScreenshotCleanup(#[source] io::Error),
 }

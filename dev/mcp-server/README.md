@@ -16,9 +16,9 @@ or point your MCP client at a built binary, for example `target/debug/oxysol` (W
 |---|---|
 | `new_game(cols, rows, game, seed, theme, lang, ascii)` | Starts or restarts the session (`start`); returns the state and text frame. |
 | `step(actions[], include_text)` | Runs one action or a batch of at most 32 actions (`key`, `mouse`, `resize`, `tick`), in order; only the last action carries state (and the text frame when `include_text` is set). Stops at the first failed action and reports `failed_action_index`. |
-| `capture_screenshot(format = "png")` | Captures the frame as a PNG (`snapshot`): returned as MCP image content, with the file path and the state with its `warnings`. Screenshots are written under a per-process temp folder (`oxysol-mcp-<pid>`). |
+| `capture_screenshot(format = "png")` | Captures the frame as a PNG (`snapshot`, without advancing a frame): returned as MCP image content, with the file path and the state with its `warnings`. Screenshots are written under a per-server temp folder (`oxysol-mcp-<pid>-<n>`), which is removed when the server ends. |
 | `get_logs(tail = 50, warnings_only = false)` | Returns the last `tail` bridge **responses** recorded by the server (ring buffer of 200: `frame_id`, `events`, `warnings`, `error`); `warnings_only` keeps only responses that carried warnings. These are not `--dev-log` file lines. |
-| `quit` | Ends the session cleanly and stops the server. |
+| `quit` | Ends the session cleanly and stops the server; the process exits after this call. |
 
 ## Registering the server in a client
 

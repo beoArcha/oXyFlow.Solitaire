@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use super::log::DevLog;
 use super::protocol::Response;
-use super::{BridgeError, BridgeSession, describe, step_value};
+use super::{BridgeError, BridgeSession, step_value};
 
 pub(super) fn run(
     default_seed: Option<u64>,
@@ -15,15 +15,8 @@ pub(super) fn run(
     let mut dev_log = dev_log_path.map(DevLog::open).transpose()?;
     let mut session = BridgeSession::new(default_seed);
     oxysol_mcp::serve_stdio(move |command: Value| {
-        let frame_id = session.frame_id();
-        let response = match step_value(&mut session, command, dev_log.as_mut()) {
-            Ok(outcome) => outcome.response,
-            Err(err) => {
-                tracing::error!(%err, "dev log write failed");
-                Response::error(frame_id, describe(&err))
-            }
-        };
-        serialize_response(&response)
+        let outcome = step_value(&mut session, command, dev_log.as_mut());
+        serialize_response(&outcome.response)
     })?;
     Ok(())
 }

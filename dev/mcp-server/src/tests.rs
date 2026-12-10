@@ -285,6 +285,16 @@ fn server_step_capture_and_get_logs_via_injected_handler() {
         assert_eq!(logs[0]["frame_id"], 1);
         assert!(!logs[0]["warnings"].as_array().unwrap().is_empty());
 
+        let shot_folder = std::path::PathBuf::from(
+            shot_resp["result"]["structuredContent"]["images"][0]["path"]
+                .as_str()
+                .unwrap(),
+        )
+        .parent()
+        .unwrap()
+        .to_path_buf();
+        assert!(shot_folder.exists(), "screenshot folder must exist while running");
+
         write_half
             .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"name\":\"quit\",\"arguments\":{}}}\n")
             .await
@@ -293,6 +303,10 @@ fn server_step_capture_and_get_logs_via_injected_handler() {
         line.clear();
         reader.read_line(&mut line).await.unwrap();
         server_task.await.unwrap().unwrap();
+        assert!(
+            !shot_folder.exists(),
+            "screenshot folder must be removed after quit"
+        );
     });
 
     let commands = seen.borrow();
@@ -307,6 +321,31 @@ fn server_step_capture_and_get_logs_via_injected_handler() {
     assert_eq!(commands[1]["include_text"], true);
     assert_eq!(commands[2]["cmd"], "snapshot");
     assert_eq!(commands[3]["cmd"], "quit");
+}
+
+#[test]
+fn serve_outcome_maps_join_error_to_a_task_error_and_clean_endings_to_ok() {
+    use rmcp::service::QuitReason;
+
+    use crate::server::serve_outcome;
+
+    let runtime = Builder::new_current_thread().enable_all().build().unwrap();
+    let local = LocalSet::new();
+
+    local.block_on(&runtime, async move {
+        let failed = tokio::task::spawn_local(async move { panic!("server task boom") })
+            .await
+            .unwrap_err();
+        assert!(
+            matches!(
+                serve_outcome(Ok(QuitReason::JoinError(failed))),
+                Err(crate::McpError::Task(_))
+            ),
+            "a JoinError quit reason must surface as McpError::Task"
+        );
+        assert!(serve_outcome(Ok(QuitReason::Closed)).is_ok());
+        assert!(serve_outcome(Ok(QuitReason::Cancelled)).is_ok());
+    });
 }
 
 fn decode_base64(text: &str) -> Vec<u8> {
