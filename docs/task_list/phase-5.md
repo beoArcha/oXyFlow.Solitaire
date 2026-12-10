@@ -52,7 +52,7 @@ Order of work: the Interface options first, then the card style and the games, w
   The mode is offered on the first start and in Settings.
 - **Acceptance:** the bundle applied and reverted; every text pair at 7:1 in the mode; renders at
   100 × 30 and 130 × 40; both locales; a wiki page section.
-- **Done:** #274 (scope extended: `app.rs`, main-menu banner, board layout; started by Dad, finished by Beo)
+- **Done:** #274 (scope extended: `app.rs`, main-menu banner, board layout; started by one Antigravity agent, finished by another)
 
 ### P3-35 — Color-blind modes
 
