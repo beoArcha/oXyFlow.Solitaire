@@ -1,0 +1,69 @@
+//! Source reading (each file once per run) and the generic forbidden-name check.
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
+
+use crate::rules::SourceRule;
+
+fn cache() -> &'static Mutex<HashMap<PathBuf, String>> {
+    static CACHE: OnceLock<Mutex<HashMap<PathBuf, String>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+pub fn collect_rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            collect_rs_files(&path, out);
+        } else if path.extension().is_some_and(|ext| ext == "rs") {
+            out.push(path);
+        }
+    }
+}
+
+/// The text of one source file, read once per run.
+pub fn source_text(path: &Path) -> String {
+    let mut cache = cache()
+        .lock()
+        .expect("the source cache lock must not be poisoned");
+    if let Some(found) = cache.get(path) {
+        return found.clone();
+    }
+    let message = format!("failed to read {}", path.display());
+    let text = std::fs::read_to_string(path).expect(&message);
+    cache.insert(path.to_path_buf(), text.clone());
+    text
+}
+
+fn rule_files(rule: &SourceRule) -> Vec<PathBuf> {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join(rule.path);
+    if base.extension().is_some_and(|ext| ext == "rs") {
+        return vec![base];
+    }
+    let mut files = Vec::new();
+    collect_rs_files(&base, &mut files);
+    assert!(
+        !files.is_empty(),
+        "expected to find .rs files in {}",
+        base.display()
+    );
+    files
+}
+
+/// Every forbidden name of one source row must be absent from its files.
+pub fn check_source(rule: &SourceRule) {
+    for file in rule_files(rule) {
+        let content = source_text(&file);
+        for pattern in rule.forbidden {
+            assert!(
+                !content.contains(pattern),
+                "file {} contains forbidden pattern `{pattern}`",
+                file.display()
+            );
+        }
+    }
+}
