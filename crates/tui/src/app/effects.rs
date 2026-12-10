@@ -20,11 +20,15 @@ impl App {
         {
             self.apply_calls += 1;
         }
+        let mut board_acted = false;
         let mut pending = Some(effect);
         while let Some(next) = pending {
+            board_acted |= matches!(next, Effect::Board(_));
             pending = self.apply_one(next);
         }
-        self.sync_moves_window();
+        if board_acted {
+            self.sync_moves_window();
+        }
         self.sync_board();
     }
 
