@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use oxysol::dev_bridge::protocol::Command;
 use serde_json::{Value, json};
 
-use super::dev_script_support::{path_arg, png_size, read_bytes, read_json, run_script, stderr_of};
+use super::support::program::{path_arg, png_size, read_bytes, read_json, run_script, stderr_of};
 
 const MAX_NAME_LEN: usize = 64;
 const FORBIDDEN_KEYS: [&str; 4] = ["cols", "rows", "x", "y"];

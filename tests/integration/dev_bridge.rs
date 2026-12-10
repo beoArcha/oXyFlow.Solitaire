@@ -1,53 +1,6 @@
-use std::io::Write;
-use std::process::{Command, Output, Stdio};
-
 use serde_json::Value;
 
-fn spawn_bridge(extra_args: &[&str], lines: &[&str]) -> Result<Output, String> {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_oxysol"))
-        .args(extra_args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|err| format!("spawn oxysol: {err}"))?;
-
-    if let Some(mut stdin) = child.stdin.take() {
-        for line in lines {
-            writeln!(stdin, "{line}").map_err(|err| format!("write stdin: {err}"))?;
-        }
-    } else {
-        return Err("stdin not piped".to_owned());
-    }
-
-    child
-        .wait_with_output()
-        .map_err(|err| format!("wait child: {err}"))
-}
-
-fn run_bridge_with_args(
-    extra_args: &[&str],
-    lines: &[&str],
-) -> Result<(i32, Vec<u8>, Vec<Value>), String> {
-    let output = spawn_bridge(extra_args, lines)?;
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.is_empty(), "unexpected stderr: {stderr}");
-    let stdout =
-        String::from_utf8(output.stdout.clone()).map_err(|err| format!("utf8 stdout: {err}"))?;
-    let parsed = stdout
-        .lines()
-        .map(|line| {
-            serde_json::from_str::<Value>(line)
-                .map_err(|err| format!("invalid JSON line {line:?}: {err}"))
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    Ok((output.status.code().unwrap_or(-1), output.stdout, parsed))
-}
-
-fn run_bridge_process(lines: &[&str]) -> Result<(i32, Vec<Value>), String> {
-    let (code, _, parsed) = run_bridge_with_args(&["--dev-bridge"], lines)?;
-    Ok((code, parsed))
-}
+use super::support::program::{bridge, bridge_responses, run_with_input};
 
 fn find_cell(text_frame: &str, needle: &str) -> Option<(u16, u16)> {
     text_frame.lines().enumerate().find_map(|(row, line)| {
@@ -65,30 +18,33 @@ fn has_event(response: &Value, kind: &str) -> bool {
 
 #[test]
 fn dev_bridge_drives_menus_seeded_klondike_keyboard_mouse_resize_and_quit() -> Result<(), String> {
-    let (code, responses) = run_bridge_process(&[
-        r#"{"cmd":"start","cols":120,"rows":40,"game":"menu","ascii":false,"colors":"truecolor","lang":"en-US","theme":"dark"}"#,
-        r#"{"cmd":"key","key":"?"}"#,
-        r#"{"cmd":"key","key":"Esc"}"#,
-        r#"{"cmd":"key","key":"Down"}"#,
-        r#"{"cmd":"key","key":"Down"}"#,
-        r#"{"cmd":"key","key":"Down"}"#,
-        r#"{"cmd":"key","key":"Down"}"#,
-        r#"{"cmd":"key","key":"Enter"}"#,
-        r#"{"cmd":"key","key":"Esc"}"#,
-        r#"{"cmd":"key","key":"Up"}"#,
-        r#"{"cmd":"key","key":"Up"}"#,
-        r#"{"cmd":"key","key":"Up"}"#,
-        r#"{"cmd":"key","key":"Up"}"#,
-        r#"{"cmd":"key","key":"Enter"}"#,
-        r#"{"cmd":"key","key":"Esc"}"#,
-        r#"{"cmd":"start","cols":120,"rows":40,"game":"klondike","seed":12345,"include_text":true}"#,
-        r#"{"cmd":"key","key":"s"}"#,
-        r#"{"cmd":"key","key":"a"}"#,
-        r#"{"cmd":"resize","cols":80,"rows":24,"include_text":true}"#,
-        r#"{"cmd":"tick","ms":1000}"#,
-        r#"{"cmd":"snapshot","include_text":true,"include_state":true}"#,
-        r#"{"cmd":"quit"}"#,
-    ])?;
+    let (code, responses) = bridge_responses(
+        &["--dev-bridge"],
+        &[
+            r#"{"cmd":"start","cols":120,"rows":40,"game":"menu","ascii":false,"colors":"truecolor","lang":"en-US","theme":"dark"}"#,
+            r#"{"cmd":"key","key":"?"}"#,
+            r#"{"cmd":"key","key":"Esc"}"#,
+            r#"{"cmd":"key","key":"Down"}"#,
+            r#"{"cmd":"key","key":"Down"}"#,
+            r#"{"cmd":"key","key":"Down"}"#,
+            r#"{"cmd":"key","key":"Down"}"#,
+            r#"{"cmd":"key","key":"Enter"}"#,
+            r#"{"cmd":"key","key":"Esc"}"#,
+            r#"{"cmd":"key","key":"Up"}"#,
+            r#"{"cmd":"key","key":"Up"}"#,
+            r#"{"cmd":"key","key":"Up"}"#,
+            r#"{"cmd":"key","key":"Up"}"#,
+            r#"{"cmd":"key","key":"Enter"}"#,
+            r#"{"cmd":"key","key":"Esc"}"#,
+            r#"{"cmd":"start","cols":120,"rows":40,"game":"klondike","seed":12345,"include_text":true}"#,
+            r#"{"cmd":"key","key":"s"}"#,
+            r#"{"cmd":"key","key":"a"}"#,
+            r#"{"cmd":"resize","cols":80,"rows":24,"include_text":true}"#,
+            r#"{"cmd":"tick","ms":1000}"#,
+            r#"{"cmd":"snapshot","include_text":true,"include_state":true}"#,
+            r#"{"cmd":"quit"}"#,
+        ],
+    )?;
 
     assert_eq!(code, 0);
     assert_eq!(responses.len(), 22);
@@ -130,14 +86,17 @@ fn dev_bridge_drives_menus_seeded_klondike_keyboard_mouse_resize_and_quit() -> R
         .ok_or_else(|| format!("stock counter not found in board:\n{board_text}"))?;
     let mouse_cmd =
         format!(r#"{{"cmd":"mouse","action":"click","x":{x},"y":{y},"include_state":true}}"#);
-    let (mouse_code, mouse_responses) = run_bridge_process(&[
-        r#"{"cmd":"start","cols":120,"rows":40,"game":"klondike","seed":12345}"#,
-        &mouse_cmd,
-        r#"{"cmd":"mouse","action":"move","x":10,"y":5}"#,
-        r#"{"cmd":"mouse","action":"double_click","x":10,"y":10}"#,
-        r#"{"cmd":"mouse","action":"right_click","x":10,"y":10}"#,
-        r#"{"cmd":"quit"}"#,
-    ])?;
+    let (mouse_code, mouse_responses) = bridge_responses(
+        &["--dev-bridge"],
+        &[
+            r#"{"cmd":"start","cols":120,"rows":40,"game":"klondike","seed":12345}"#,
+            &mouse_cmd,
+            r#"{"cmd":"mouse","action":"move","x":10,"y":5}"#,
+            r#"{"cmd":"mouse","action":"double_click","x":10,"y":10}"#,
+            r#"{"cmd":"mouse","action":"right_click","x":10,"y":10}"#,
+            r#"{"cmd":"quit"}"#,
+        ],
+    )?;
     assert_eq!(mouse_code, 0);
     assert_eq!(mouse_responses.len(), 6);
     assert!(mouse_responses.iter().all(|r| r["ok"] == true));
@@ -150,14 +109,17 @@ fn dev_bridge_drives_menus_seeded_klondike_keyboard_mouse_resize_and_quit() -> R
 #[test]
 fn dev_bridge_handles_malformed_json_unknown_commands_and_illegal_move_events() -> Result<(), String>
 {
-    let (code, responses) = run_bridge_process(&[
-        "{bad json",
-        r#"{"cmd":"unknown_cmd"}"#,
-        r#"{"cmd":"key","key":"Enter"}"#,
-        r#"{"cmd":"start","cols":120,"rows":40,"game":"klondike","seed":12345}"#,
-        r#"{"cmd":"key","key":"u"}"#,
-        r#"{"cmd":"quit"}"#,
-    ])?;
+    let (code, responses) = bridge_responses(
+        &["--dev-bridge"],
+        &[
+            "{bad json",
+            r#"{"cmd":"unknown_cmd"}"#,
+            r#"{"cmd":"key","key":"Enter"}"#,
+            r#"{"cmd":"start","cols":120,"rows":40,"game":"klondike","seed":12345}"#,
+            r#"{"cmd":"key","key":"u"}"#,
+            r#"{"cmd":"quit"}"#,
+        ],
+    )?;
     assert_eq!(code, 0);
     assert_eq!(responses.len(), 6);
     assert_eq!(responses[0]["ok"], false);
@@ -184,8 +146,8 @@ fn dev_bridge_is_byte_identical_across_runs_with_same_seed_and_script() -> Resul
         r#"{"cmd":"quit"}"#,
     ];
     let args = ["--dev-bridge", "--seed", "4242"];
-    let (code1, raw1, resp1) = run_bridge_with_args(&args, &script)?;
-    let (code2, raw2, resp2) = run_bridge_with_args(&args, &script)?;
+    let (code1, raw1, resp1) = bridge(&args, &script)?;
+    let (code2, raw2, resp2) = bridge(&args, &script)?;
 
     assert_eq!(code1, 0);
     assert_eq!(code2, 0);
@@ -215,7 +177,7 @@ fn dev_log_records_all_events_and_fails_cleanly_on_unwritable_path() -> Result<(
         r#"{"cmd":"quit"}"#,
     ];
     let args = ["--dev-bridge", "--seed", "99", "--dev-log", &log_arg];
-    let (code, _, _) = run_bridge_with_args(&args, &script)?;
+    let (code, _, _) = bridge(&args, &script)?;
     assert_eq!(code, 0);
 
     let text = std::fs::read_to_string(&log_path).map_err(|err| format!("read log: {err}"))?;
@@ -233,12 +195,12 @@ fn dev_log_records_all_events_and_fails_cleanly_on_unwritable_path() -> Result<(
 
     let bad_log = temp.path().join("no_such_dir").join("trace.jsonl");
     let bad_arg = bad_log.to_string_lossy().into_owned();
-    let bad_out = spawn_bridge(&["--dev-bridge", "--dev-log", &bad_arg], &[])?;
+    let bad_out = run_with_input(&["--dev-bridge", "--dev-log", &bad_arg], &[])?;
     assert_eq!(bad_out.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&bad_out.stderr);
     assert!(stderr.contains("cannot open dev log"), "stderr: {stderr}");
 
-    let log_only = spawn_bridge(&["--dev-log", &log_arg], &[])?;
+    let log_only = run_with_input(&["--dev-log", &log_arg], &[])?;
     assert_eq!(log_only.status.code(), Some(2));
     Ok(())
 }
@@ -256,8 +218,7 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
         r#"{"cmd":"snapshot","include_state":false,"include_text":false}"#,
         r#"{"cmd":"quit"}"#,
     ];
-    let (code, _, responses) =
-        run_bridge_with_args(&["--dev-bridge", "--dev-log", &log_arg], &script)?;
+    let (code, _, responses) = bridge(&["--dev-bridge", "--dev-log", &log_arg], &script)?;
     assert_eq!(code, 0);
     for resp in &responses {
         assert!(
