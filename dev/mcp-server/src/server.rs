@@ -2,10 +2,8 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
-use std::io;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
@@ -16,6 +14,7 @@ use rmcp::service::QuitReason;
 use rmcp::transport::{IntoTransport, stdio};
 use rmcp::{ServerHandler, serve_server, tool, tool_handler, tool_router};
 use serde_json::{Value, json};
+use tempfile::TempDir;
 use tokio::runtime::Builder;
 use tokio::sync::Notify;
 use tokio::task::LocalSet;
@@ -28,8 +27,8 @@ use crate::tools::{
 
 const SERVER_NAME: &str = "oxysol-mcp";
 
-/// Number of servers created by this process; each one gets its own screenshot folder.
-static NEXT_SERVER: AtomicUsize = AtomicUsize::new(1);
+/// Prefix of the random screenshot folder name created by `tempfile`.
+const SCREENSHOT_FOLDER_PREFIX: &str = "oxysol-mcp-";
 
 /// How many bridge responses the `get_logs` ring buffer keeps.
 const LOG_CAPACITY: usize = 200;
@@ -49,27 +48,25 @@ pub(crate) struct OxysolServer {
     shutdown: Rc<Notify>,
     logs: Rc<RefCell<VecDeque<Value>>>,
     screenshots: Rc<Cell<usize>>,
-    folder: PathBuf,
+    screenshot_folder: Rc<RefCell<Option<TempDir>>>,
     tool_router: ToolRouter<Self>,
 }
 
 #[tool_router]
 impl OxysolServer {
     pub(crate) fn new(handler: Rc<RefCell<dyn BridgeHandler>>, shutdown: Rc<Notify>) -> Self {
-        let number = NEXT_SERVER.fetch_add(1, Ordering::Relaxed);
         Self {
             handler,
             shutdown,
             logs: Rc::new(RefCell::new(VecDeque::new())),
             screenshots: Rc::new(Cell::new(0)),
-            folder: std::env::temp_dir()
-                .join(format!("oxysol-mcp-{}-{number}", std::process::id())),
+            screenshot_folder: Rc::new(RefCell::new(None)),
             tool_router: Self::tool_router(),
         }
     }
 
-    pub(crate) fn screenshot_folder(&self) -> PathBuf {
-        self.folder.clone()
+    pub(crate) fn shared_screenshot_folder(&self) -> Rc<RefCell<Option<TempDir>>> {
+        Rc::clone(&self.screenshot_folder)
     }
 
     fn call_bridge_value(&self, command: Value) -> Value {
@@ -144,7 +141,7 @@ impl OxysolServer {
 
     #[tool(
         name = "capture_screenshot",
-        description = "Capture the current frame as a PNG image (format \"png\" only, the default) without advancing the frame: returns the PNG as MCP image content, the written file path and pixel size in images[0], and the current state with its warnings. The file is written under a per-server temp folder (oxysol-mcp-<pid>-<n>) that is removed when the server ends."
+        description = "Capture the current frame as a PNG image (format \"png\" only, the default) without advancing the frame: returns the PNG as MCP image content, the written file path and pixel size in images[0], and the current state with its warnings. The file is written under a private temp folder with a random name, removed when the server ends."
     )]
     fn capture_screenshot(
         &self,
@@ -237,15 +234,25 @@ impl OxysolServer {
     }
 
     fn next_screenshot_path(&self) -> Result<PathBuf, String> {
-        std::fs::create_dir_all(&self.folder).map_err(|err| {
-            format!(
-                "cannot create the screenshot folder {}: {err}",
-                self.folder.display()
-            )
-        })?;
+        let folder = self.ensure_screenshot_folder()?;
         let number = self.screenshots.get() + 1;
         self.screenshots.set(number);
-        Ok(self.folder.join(format!("screenshot-{number}.png")))
+        Ok(folder.join(format!("screenshot-{number}.png")))
+    }
+
+    fn ensure_screenshot_folder(&self) -> Result<PathBuf, String> {
+        let mut slot = self.screenshot_folder.borrow_mut();
+        if slot.is_none() {
+            let created = tempfile::Builder::new()
+                .prefix(SCREENSHOT_FOLDER_PREFIX)
+                .tempdir()
+                .map_err(|err| format!("cannot create a screenshot folder: {err}"))?;
+            *slot = Some(created);
+        }
+        match slot.as_ref() {
+            Some(dir) => Ok(dir.path().to_path_buf()),
+            None => Err("cannot create a screenshot folder in the temp directory".to_owned()),
+        }
     }
 }
 
@@ -278,11 +285,11 @@ fn response_quits(response: &Value) -> bool {
         .any(|event| event.get("kind").and_then(Value::as_str) == Some("quit"))
 }
 
-fn remove_screenshot_folder(folder: &Path) -> Result<(), McpError> {
-    match std::fs::remove_dir_all(folder) {
-        Ok(()) => Ok(()),
-        Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(()),
-        Err(source) => Err(McpError::ScreenshotCleanup(source)),
+fn remove_screenshot_folder(slot: &Rc<RefCell<Option<TempDir>>>) -> Result<(), McpError> {
+    let folder = slot.borrow_mut().take();
+    match folder {
+        None => Ok(()),
+        Some(dir) => dir.close().map_err(McpError::ScreenshotCleanup),
     }
 }
 
@@ -331,7 +338,7 @@ where
 {
     let shutdown = Rc::new(Notify::new());
     let server = OxysolServer::new(Rc::new(RefCell::new(handler)), Rc::clone(&shutdown));
-    let folder = server.screenshot_folder();
+    let folder = server.shared_screenshot_folder();
     let running = serve_server(server, transport)
         .await
         .map_err(|err| McpError::Initialize(Box::new(err)))?;

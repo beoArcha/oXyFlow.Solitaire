@@ -400,6 +400,7 @@ fn mcp_depends_on_no_project_package_and_only_allowed_crates() {
             "rmcp",
             "serde",
             "serde_json",
+            "tempfile",
             "thiserror",
             "tokio",
         ],
