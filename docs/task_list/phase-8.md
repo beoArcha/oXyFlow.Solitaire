@@ -40,7 +40,7 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it has 63.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it had 63; on 2026-12-10 (T-81) the xtask test review added O-169 to O-179, so it has 74.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-13 during step 4 (P8-34 was settled by decision T-77). The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
@@ -1328,6 +1328,163 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
 - **Acceptance:** no script or scene reaches a menu entry or a tab by counting key presses (the review table shows each
   one moved); the screenshot `settings` still shows Settings; an unknown id fails with the list of ids; the arrow keys
   themselves are still tested where a test is about navigation.
+
+## xtask tests: the review of O-168 (2026-12-10)
+
+Decision T-81. O-168 (#499) fixed the flaky `worktrees` test and reviewed every test under `xtask/` for isolation,
+repeatability, Arrange-Act-Assert and whether it can fail. The pure-logic suites (`lint/*`, `affected`, `docs`,
+`check_result`, `report`) are in good shape; these cards fix the rest. All of them change test code only, except O-173 (a
+generator bug) and O-174 (a path made injectable). Test code and data count less toward the size of a pull request.
+
+### O-169 — xtask: git fixtures can fail, and ignore the host's git config
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P2. Review finding 1 and 2 of O-168.
+- **Depends on:** O-168
+- **Files:** `xtask/src/test_support.rs` (or `xtask/src/test_support/git.rs`), `xtask/src/version_scheme/tests.rs`,
+  `xtask/src/preflight/tests.rs`, `xtask/src/worktrees/tests.rs`
+- **Problem:** the seven git tests of `version_scheme` return silently when `TempRepo::new()` fails (`let Some(repo) = …
+  else { return; }`), and the shallow-clone test returns when `git clone --depth 1 file://…` fails, so they can pass
+  without testing anything; `.ok() == Some(…)` hides the error. `preflight/tests.rs` does not shield its repos from the
+  host's git config (signing, hooks, global and system config), so it can fail on a developer machine.
+- **Fix:** one shared git fixture helper: `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL` set to the null device, a test
+  identity, `commit.gpgsign=false`, `gc.auto=0`, `maintenance.auto=false`, written into the repo config where a push
+  starts a remote command (see O-168). `version_scheme`, `preflight` and `worktrees` use it; a fixture that cannot be made
+  fails with git's stderr instead of returning; the shallow clone passes `-c protocol.file.allow=always`;
+  `.ok() == Some(…)` becomes an assertion on the value.
+- **Acceptance:** no git test returns early; each fixture failure names the git command and its stderr; the tests pass with a
+  global git config that requires signing (show it once with a scratch config).
+
+### O-170 — xtask: `locale_diff` tested on its own repository
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P3. Review finding 2 of O-168.
+- **Depends on:** O-169 (the git helper)
+- **Files:** `xtask/src/locale_diff/tests.rs`
+- **Problem:** `locale_diff/tests.rs:86` runs `git show` against the real repository and never tests a valid `--ref`.
+- **Fix:** a temporary repository: a valid `--ref`, an unknown `--ref`, a missing locale file (`Io`), and several locales
+  that differ (`Differs { count }`).
+- **Acceptance:** no `locale_diff` test reads the real repository's history; each case pins its variant.
+
+### O-171 — xtask: the worktrees template leaves no folder behind
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P3. Review finding 3 of O-168.
+- **Depends on:** O-168
+- **Files:** `xtask/src/worktrees/tests.rs`
+- **Problem:** the template lives in a `static OnceLock`, so its `TempDir` is never dropped and every test run leaves one
+  `oxysol-xtask-worktrees-template-<pid>-<n>` folder in the temp folder (65 had piled up on one machine).
+- **Fix:** the simplest of: remove stale template folders whose process no longer runs before building a new one, or build
+  the template inside a scoped helper if the time stays acceptable. Say which and why in the PR.
+- **Acceptance:** two test runs in a row leave no template folder of a finished run.
+
+### O-172 — xtask: tests for the lint exceptions and the flag parsers
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P3. Review finding 4 of O-168.
+- **Depends on:** —
+- **Files:** `xtask/src/lint/mod.rs` (its test module), `xtask/src/lint/tests.rs` if new, `xtask/src/main.rs` (its test
+  module) or a new `xtask/src/cli_tests.rs`
+- **Problem:** `load_exceptions` (missing reason, missing rule or path, invalid TOML), `is_excepted`, `read_text` (NUL and
+  non-UTF-8 files skipped), `is_test_path` (`*_tests/`, `test_support/`) and `text_findings` have no test; neither have the
+  flag parsers of `main.rs` (`parse_check`, `parse_base`, `parse_flag`, `parse_version_flags`).
+- **Fix:** unit tests for each, error paths included.
+- **Acceptance:** every function named above has a test that fails when its rule is broken (show one per function).
+
+### O-173 — xtask: the curated seed table can be generated for Scorpion
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P2. Bug found by the O-168 review.
+- **Depends on:** —
+- **Files:** `xtask/src/curated_seeds/render.rs`, `xtask/src/curated_seeds/tests.rs`
+- **Problem:** `variant_expr` writes `Variant::Scorpion(ScorpionRules::…)`, but the generated header (`TABLE_HEAD`) does
+  not import `ScorpionRules`, so a table with a Scorpion entry does not compile. `table`, `summary_line` and `report` have
+  no test, which is why nobody saw it.
+- **Fix:** the header imports what `variant_expr` can write (or the expressions use full paths); tests for `table`,
+  `summary_line` and `report`, including one that checks every type named by `variant_expr` for `Variant::ALL` is imported.
+- **Acceptance:** the new test fails on today's header; a table rendered for every variant names only imported types.
+
+### O-174 — xtask: the error paths of `sync_metadata`
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P3. Review finding 4 of O-168.
+- **Depends on:** —
+- **Files:** `xtask/src/sync_metadata.rs` (a `run_at(root)` beside `run`, and its test module)
+- **Problem:** `ParseCargo`, `ParseMetadata`, `InvalidWorkspace`, `InvalidWorkspacePackage` and `run` on a temporary root
+  (`OutOfSync`, and the write) have no test.
+- **Fix:** `run` takes the root through `run_at(root)` (about 20 production lines); one test per error and both outcomes.
+- **Acceptance:** each error variant is produced by a test and pinned.
+
+### O-175 — xtask: the missing branches of `worktrees` and `check_capture`
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P3. Review finding 4 of O-168.
+- **Depends on:** O-171
+- **Files:** `xtask/src/worktrees/tests.rs`, `xtask/src/check_capture.rs` (its test module), `xtask/src/fonts/tests.rs`
+- **Problem:** no test for `remove_merged(…, force = true)` or for an orphan folder beside `main`; `check_capture` has no
+  test of its tail truncation (`TAIL_LINES`) or of a command that cannot start; the three `build()` tests of `fonts` are
+  all `#[ignore]`, so CI never runs `build_font.py` or its errors.
+- **Fix:** tests for the two `worktrees` branches and the two `check_capture` paths; for `fonts`, either a fast test of the
+  error paths that runs by default, or the reason in the PR why they stay ignored.
+- **Acceptance:** each branch named above is reached by a test that fails when the branch is removed.
+
+### O-176 — xtask: unit tests that do not depend on live repository data
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P3. Review finding 5 of O-168.
+- **Depends on:** —
+- **Files:** `xtask/src/fonts/registry.rs` (its tests), `xtask/src/fonts/tests.rs`, `xtask/src/mst/tests.rs`
+- **Problem:** `fonts/registry.rs:129` asserts exactly 25 glyphs in the real `assets/cards/codepoints.toml`, so adding a
+  glyph breaks a unit test; `mst/tests.rs:65` mixes a synthetic test with a live-repository gate and calls `check_at` twice;
+  `fonts/tests.rs:72,92` read the shared fixture folder instead of a temporary one.
+- **Fix:** the glyph test checks the parse and the core keys (an exact count only on a synthetic fixture); the `mst` test
+  is split in two; the two `fonts` tests use a `TempDir` like their neighbours. Real repository gates stay, named as gates.
+- **Acceptance:** adding a glyph to the real registry breaks no unit test; each split test names one behaviour.
+
+### O-177 — xtask: sharper assertions and honest test names
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P3. Review finding 6 of O-168.
+- **Depends on:** —
+- **Files:** `xtask/src/check/bridge.rs`, `xtask/src/sync_metadata.rs`, `xtask/src/check_result/tests.rs`,
+  `xtask/src/scenarios/tests.rs`, `xtask/src/icon/tests.rs`, `xtask/src/locale_diff/tests.rs`,
+  `xtask/src/screenshots/tests.rs`, `xtask/src/curated_seeds/tests.rs`, `xtask/src/mst/tests.rs` (test modules only)
+- **Problem:** `check/bridge.rs:91` compares with its own constant; the test at `:102` is named for the opposite of its
+  second assertion; `sync_metadata.rs:199` compares `Option<usize>` values, so a missing key passes; bare `.is_err()` /
+  `.is_ok()` without the variant in `check_result`, `scenarios`, `icon` and `locale_diff`; `unwrap_or_default()` hides a
+  missing SVG in `screenshots`; `curated_seeds/tests.rs:29` checks only levels 0 and 4; `mst/tests.rs:335` does not say
+  which rule fired.
+- **Fix:** each assertion pins the value, variant or rule; the misnamed test is split and renamed.
+- **Acceptance:** each changed assertion fails on a scratch break of what it now pins (one per file).
+
+### O-178 — xtask: one behaviour per test
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P3. Review finding 7 of O-168.
+- **Depends on:** O-177 (same files)
+- **Files:** `xtask/src/mst/tests.rs`, `xtask/src/mst/tests/render.rs`, `xtask/src/mst/tests/render_errors.rs`,
+  `xtask/src/scenarios/tests.rs`, `xtask/src/check.rs`, `xtask/src/sync_metadata.rs`, `xtask/src/affected.rs`,
+  `xtask/src/version.rs` (test modules only)
+- **Problem:** several tests check three or four independent scenarios (`mst/tests.rs:176-239` and `:242-273`,
+  `render.rs:173-255`, `render_errors.rs:39-83`, `scenarios/tests.rs:155-201`, `check.rs:289-310`,
+  `sync_metadata.rs:245-301`); `affected.rs:196` repeats `:192`; `version.rs:76` and `:85` test nearly the same shape.
+- **Fix:** split into named single-behaviour tests (Arrange, Act, Assert visible); remove the duplicates with a reason.
+- **Acceptance:** no test in these files checks more than one scenario; the count of behaviours covered does not drop.
+
+### O-179 — Test-only modules follow the file naming of the tests
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P3. Found by P8-27 (#496).
+- **Depends on:** P8-27 PR 1b (#496)
+- **Files:** the ten files in `KNOWN_CFG_TEST_MOD_VIOLATIONS` of `tests/architecture/rules.rs` and the `mod` lines that
+  name them (`test_support.rs` of core, music and audio; `exhaustive.rs` of the Golf, Klondike and Yukon solvers;
+  `player/fake_device.rs`, `player/log_capture.rs`, `src/audio/genre_pieces.rs`, `src/priority/fake.rs`)
+- **Problem:** these `#[cfg(test)] mod …;` files are test code, but their names do not follow `AGENTS.md` (`tests.rs`,
+  `*_tests.rs`, or under `tests/`, `*_tests/`, `test_support/`), so the size limits and the source rules treat them as
+  production code.
+- **Fix:** rename or move each to a conventional path (e.g. `test_support/mod.rs`, `exhaustive_tests.rs`), and empty
+  `KNOWN_CFG_TEST_MOD_VIOLATIONS`.
+- **Acceptance:** the list is empty and the architecture test passes.
 
 ## Achievements: the rest of the list (2026-12-07)
 
