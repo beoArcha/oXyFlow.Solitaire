@@ -1,7 +1,8 @@
 //! Tests of the worktree check. The repository tests build a temporary repository with a bare `origin`.
 
 use std::ffi::OsStr;
-use std::fs;
+use std::fs::{self, OpenOptions};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
@@ -11,8 +12,9 @@ use super::pulls::PullRequests;
 use super::{WorktreesError, remove_merged};
 use crate::test_support::TempDir;
 
-/// The linked worktrees of the template; copies are reconnected with `git worktree repair`, because
-/// the temporary root can be spelled differently (a short 8.3 name on Windows) from what git stores.
+/// The linked worktrees of the template; copies have both link files written afresh by
+/// `relink_worktrees`, because the temporary root can be spelled differently (a short 8.3 name
+/// on Windows, a symlink) from what git stores.
 const WORKTREES: [&str; 4] = ["wt-ancestor", "wt-squash", "wt-open", "wt-fresh"];
 
 struct NoPulls;
@@ -45,19 +47,14 @@ impl Fixture {
                 fixture.path(),
                 &["init", "-q", "--bare", "-b", "main", text(&origin)],
             );
+            append_config(&origin.join("config"), BARE_QUIET_CONFIG);
         }
         git(fixture.path(), &["init", "-q", "-b", "main", "repo"]);
-        git(&fixture.repo(), &["config", "user.name", "Test"]);
-        git(
-            &fixture.repo(),
-            &["config", "user.email", "test@example.invalid"],
-        );
+        append_config(&fixture.repo().join(".git/config"), REPO_QUIET_CONFIG);
         commit(&fixture.repo(), "README.md");
         if with_origin {
-            git(
-                &fixture.repo(),
-                &["remote", "add", "origin", text(&fixture.origin())],
-            );
+            let origin_url = slashed(&fixture.origin());
+            git(&fixture.repo(), &["remote", "add", "origin", &origin_url]);
             git(&fixture.repo(), &["push", "-q", "-u", "origin", "main"]);
         }
         fixture
@@ -92,12 +89,68 @@ fn text(path: &Path) -> &str {
     path.to_str().expect("the temporary path is UTF-8")
 }
 
-/// No automatic `gc` or maintenance: git starts them detached after a commit, fetch or push, and they add and remove
-/// lock files in the template while the tests copy it.
-const QUIET_GIT: [&str; 4] = ["-c", "gc.auto=0", "-c", "maintenance.auto=false"];
+/// No automatic `gc`, detached maintenance or commit signing in fixture git calls.
+const QUIET_GIT: [&str; 10] = [
+    "-c",
+    "gc.auto=0",
+    "-c",
+    "gc.autoDetach=false",
+    "-c",
+    "maintenance.auto=false",
+    "-c",
+    "maintenance.autoDetach=false",
+    "-c",
+    "commit.gpgsign=false",
+];
+
+const NULL_CONFIG: &str = if cfg!(windows) { "NUL" } else { "/dev/null" };
+
+/// Persisted in `origin.git/config`: `git push` unsets `GIT_CONFIG_PARAMETERS` before invoking
+/// `git-receive-pack`, so CLI `-c` flags alone do not stop detached maintenance in the bare remote.
+const BARE_QUIET_CONFIG: &str = "\
+[gc]\n\
+\tauto = 0\n\
+\tautoDetach = false\n\
+[maintenance]\n\
+\tauto = false\n\
+\tautoDetach = false\n\
+[receive]\n\
+\tautogc = false\n";
+
+/// Persisted in `repo/.git/config` so both test setup and the production `git` calls under test
+/// share the test identity and never spawn detached maintenance or fsmonitor daemons.
+const REPO_QUIET_CONFIG: &str = "\
+[user]\n\
+\tname = Test\n\
+\temail = test@example.invalid\n\
+[commit]\n\
+\tgpgsign = false\n\
+[core]\n\
+\tfsmonitor = false\n\
+[gc]\n\
+\tauto = 0\n\
+\tautoDetach = false\n\
+[maintenance]\n\
+\tauto = false\n\
+\tautoDetach = false\n";
+
+fn append_config(config_path: &Path, section: &str) {
+    let mut file = OpenOptions::new()
+        .append(true)
+        .open(config_path)
+        .expect("open git config");
+    file.write_all(section.as_bytes())
+        .expect("append git config");
+}
 
 fn git(dir: &Path, args: &[&str]) {
+    let _ = git_stdout(dir, args);
+}
+
+fn git_stdout(dir: &Path, args: &[&str]) -> String {
     let output = Command::new("git")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", NULL_CONFIG)
         .args(QUIET_GIT)
         .args(args)
         .current_dir(dir)
@@ -108,6 +161,7 @@ fn git(dir: &Path, args: &[&str]) {
         "git {args:?} failed: {}",
         String::from_utf8_lossy(&output.stderr)
     );
+    String::from_utf8(output.stdout).expect("UTF-8 output")
 }
 
 fn commit(dir: &Path, file: &str) {
@@ -116,20 +170,25 @@ fn commit(dir: &Path, file: &str) {
     git(dir, &["commit", "-q", "-m", file]);
 }
 
+fn template_fixture() -> &'static Fixture {
+    static TEMPLATE: OnceLock<Fixture> = OnceLock::new();
+    TEMPLATE.get_or_init(build_template)
+}
+
 /// `wt-ancestor` is merged with a merge commit, `wt-squash` with a squash merge and a deleted upstream,
 /// `wt-open` is still open and `wt-fresh` was never pushed, so it is an ancestor of `main` yet open.
 fn set_up(name: &str) -> Fixture {
-    static TEMPLATE: OnceLock<Fixture> = OnceLock::new();
-    let template = TEMPLATE.get_or_init(build_template);
+    let template = template_fixture();
     let base = TempDir::new(&format!("worktrees-{name}"));
     copy_dir_all(template.path(), base.path());
-    rewrite_path(
-        &base.path().join("repo/.git/config"),
-        template.path(),
-        base.path(),
-    );
     relink_worktrees(base.path());
-    Fixture { base }
+    let fixture = Fixture { base };
+    let origin_url = slashed(&fixture.origin());
+    git(
+        &fixture.repo(),
+        &["remote", "set-url", "origin", &origin_url],
+    );
+    fixture
 }
 
 /// Writes both links of every copied worktree afresh, pointing at the copy. Rewriting the old text is not enough,
@@ -184,33 +243,28 @@ fn build_template() -> Fixture {
     git(&repo, &["push", "-q", "origin", "main"]);
     git(&repo, &["push", "-q", "origin", "--delete", "feat/squash"]);
     git(&repo, &["fetch", "-q", "--prune", "origin"]);
+    let fetch_head = repo.join(".git/FETCH_HEAD");
+    if fetch_head.exists() {
+        fs::remove_file(&fetch_head).expect("remove template FETCH_HEAD");
+    }
     fixture
 }
 
 fn copy_dir_all(src: &Path, dst: &Path) {
     fs::create_dir_all(dst).expect("create target dir");
-    for entry in fs::read_dir(src).expect("read template dir") {
+    let entries = fs::read_dir(src)
+        .unwrap_or_else(|error| panic!("read template dir `{}`: {error}", src.display()));
+    for entry in entries {
         let entry = entry.expect("dir entry");
+        let source = entry.path();
         let target = dst.join(entry.file_name());
         if entry.file_type().expect("file type").is_dir() {
-            copy_dir_all(&entry.path(), &target);
+            copy_dir_all(&source, &target);
         } else {
-            fs::copy(entry.path(), &target).expect("copy template file");
+            fs::copy(&source, &target).unwrap_or_else(|error| {
+                panic!("copy template file `{}`: {error}", source.display())
+            });
         }
-    }
-}
-
-fn rewrite_path(file: &Path, from: &Path, to: &Path) {
-    let from_slash = from.to_string_lossy().replace('\\', "/");
-    let to_slash = to.to_string_lossy().replace('\\', "/");
-    let from_native = from.to_string_lossy();
-    let to_native = to.to_string_lossy();
-    let text = fs::read_to_string(file).expect("read git metadata file");
-    let updated = text
-        .replace(&from_slash, &to_slash)
-        .replace(from_native.as_ref(), to_native.as_ref());
-    if updated != text {
-        fs::write(file, updated).expect("write git metadata file");
     }
 }
 
@@ -309,12 +363,7 @@ fn unregistered_worktree_folders_are_orphans() {
 }
 
 fn porcelain_main_path(repo: &Path) -> String {
-    let output = Command::new("git")
-        .args(["worktree", "list", "--porcelain"])
-        .current_dir(repo)
-        .output()
-        .expect("git starts");
-    let text = String::from_utf8(output.stdout).expect("UTF-8 output");
+    let text = git_stdout(repo, &["worktree", "list", "--porcelain"]);
     let first = text.lines().next().expect("the main worktree is listed");
     first
         .strip_prefix("worktree ")
@@ -327,4 +376,87 @@ fn missing_origin_main_is_an_error() {
     let fixture = Fixture::new("no-origin", false);
     let error = inspect(&fixture.repo(), &NoPulls).expect_err("origin/main is needed");
     assert!(matches!(error, WorktreesError::NoOriginMain));
+}
+
+#[test]
+fn copied_fixture_relinks_origin_and_worktrees_away_from_template() {
+    let template = template_fixture();
+    let fixture = set_up("isolated");
+    let template_name = template
+        .path()
+        .file_name()
+        .expect("template folder name")
+        .to_string_lossy();
+
+    let origin_url = git_stdout(&fixture.repo(), &["remote", "get-url", "origin"]);
+    fixture.feature("feat/isolated-probe", "wt-isolated-probe");
+
+    assert_eq!(origin_url.trim(), slashed(&fixture.origin()));
+    for folder in WORKTREES {
+        let worktree_link =
+            fs::read_to_string(fixture.path().join(folder).join(".git")).expect("read .git link");
+        let admin_link = fs::read_to_string(
+            fixture
+                .path()
+                .join("repo/.git/worktrees")
+                .join(folder)
+                .join("gitdir"),
+        )
+        .expect("read gitdir link");
+        assert!(
+            !worktree_link.contains(template_name.as_ref()),
+            "{folder}/.git still names the template: {worktree_link}"
+        );
+        assert!(
+            !admin_link.contains(template_name.as_ref()),
+            "worktrees/{folder}/gitdir still names the template: {admin_link}"
+        );
+    }
+    assert!(
+        fixture
+            .origin()
+            .join("refs/heads/feat/isolated-probe")
+            .exists(),
+        "pushing from a copy must write into the copy's own origin"
+    );
+    assert!(
+        !template
+            .origin()
+            .join("refs/heads/feat/isolated-probe")
+            .exists(),
+        "pushing from a copy must never write into the template origin"
+    );
+}
+
+#[test]
+fn template_repos_persist_disabled_background_maintenance() {
+    let template = template_fixture();
+    let common = [
+        ("gc.auto", "0"),
+        ("gc.autoDetach", "false"),
+        ("maintenance.auto", "false"),
+        ("maintenance.autoDetach", "false"),
+    ];
+
+    for (key, expected) in common {
+        assert_eq!(
+            git_stdout(&template.origin(), &["config", "--get", key]).trim(),
+            expected,
+            "template origin.git config {key}"
+        );
+        assert_eq!(
+            git_stdout(&template.repo(), &["config", "--get", key]).trim(),
+            expected,
+            "template repo config {key}"
+        );
+    }
+    assert_eq!(
+        git_stdout(&template.origin(), &["config", "--get", "receive.autogc"]).trim(),
+        "false",
+        "template origin.git config receive.autogc"
+    );
+    assert!(
+        !template.repo().join(".git/FETCH_HEAD").exists(),
+        "template FETCH_HEAD should be removed after build"
+    );
 }
