@@ -1,69 +1,33 @@
 //! Helpers shared by the flow tests: a fixed seed, a compact text form of a table, and the pile,
 //! waste and stock checks that the golf and TriPeaks flows share.
 
+use oxysol_core::notation::{card_code, pile_code, player_card_code};
 use oxysol_core::{
-    Move, MoveError, PileRef, PileSnapshot, Rank, Session, SessionRecord, StockStatus, Suit,
-    TableCard,
+    Move, MoveError, PileRef, PileSnapshot, Session, SessionRecord, StockStatus, TableCard, Variant,
 };
 
 pub const SEED: u64 = 42;
 
-fn rank_code(rank: Rank) -> &'static str {
-    match rank {
-        Rank::Ace => "A",
-        Rank::Two => "2",
-        Rank::Three => "3",
-        Rank::Four => "4",
-        Rank::Five => "5",
-        Rank::Six => "6",
-        Rank::Seven => "7",
-        Rank::Eight => "8",
-        Rank::Nine => "9",
-        Rank::Ten => "10",
-        Rank::Jack => "J",
-        Rank::Queen => "Q",
-        Rank::King => "K",
-    }
+/// One line per pile in `piles()` order: `T2: 4S 9D KH`, every card by its face, bottom to top.
+pub fn layout(variant: Variant, piles: &[PileSnapshot]) -> String {
+    lines(variant, piles, |card| card_code(card.card))
 }
 
-fn suit_code(suit: Suit) -> &'static str {
-    match suit {
-        Suit::Clubs => "C",
-        Suit::Diamonds => "D",
-        Suit::Hearts => "H",
-        Suit::Spades => "S",
-    }
+/// Like [`layout`], but a face-down card is `XX` as the player view writes it.
+pub fn player_layout(variant: Variant, piles: &[PileSnapshot]) -> String {
+    lines(variant, piles, |card| player_card_code(*card))
 }
 
-/// A card as `7H`, with a `*` after a face-down card.
-fn card_code(table_card: &TableCard) -> String {
-    let face = if table_card.face_up { "" } else { "*" };
-    let card = table_card.card;
-    format!("{}{}{face}", rank_code(card.rank), suit_code(card.suit))
-}
-
-fn pile_label(pile: PileRef) -> String {
-    match pile {
-        PileRef::Stock => "Stock".to_owned(),
-        PileRef::Waste => "Waste".to_owned(),
-        PileRef::Foundation(i) => format!("Foundation {i}"),
-        PileRef::Tableau(i) => format!("Tableau {i}"),
-        PileRef::Cell(i) => format!("Cell {i}"),
-        PileRef::Pyramid { row, index } => format!("Pyramid {row}.{index}"),
-    }
-}
-
-/// One line per pile in `piles()` order: `Tableau 2: 4S* 9D* KH`, bottom to top.
-pub fn layout(piles: &[PileSnapshot]) -> String {
+fn lines(variant: Variant, piles: &[PileSnapshot], code: impl Fn(&TableCard) -> String) -> String {
     let lines: Vec<String> = piles
         .iter()
         .map(|pile| {
             let cards: String = pile
                 .cards
                 .iter()
-                .map(|card| format!(" {}", card_code(card)))
+                .map(|card| format!(" {}", code(card)))
                 .collect();
-            format!("{}:{cards}", pile_label(pile.pile))
+            format!("{}:{cards}", pile_code(variant, pile.pile))
         })
         .collect();
     lines.join("\n")
