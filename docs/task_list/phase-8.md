@@ -18,7 +18,7 @@ Exit criteria:
 - the solver engine cards P8-58 to P8-61 are DONE, and `crates/core/tests/solver_memory.rs` shows at most 32 MiB for both
   solver lanes together at the real node budgets (decision T-70);
 - the hints and the end of a game, P8-29 to P8-33, are DONE (decision T-64);
-- the snapshot, P8-34, P8-35, P8-37, P8-40 and P8-41 (decision T-77), and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
+- the snapshot, P8-34, P8-35, P8-37, P8-40, P8-41 and P8-70 (decisions T-77 and T-79), and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
 - the rest of the interface inventory, O-154 and O-155, is DONE;
 - the owner's remarks on the settings and on new games, P8-53, P8-54 and P8-56, are DONE.
 
@@ -40,7 +40,7 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it has 61.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it has 62.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-13 during step 4 (P8-34 was settled by decision T-77). The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
@@ -70,7 +70,7 @@ alone, with nothing else running `cargo`.
 | 1. Developer tools, lighter tests | P8-06 → P8-49 → P8-07 | P8-47 → P8-50 → P8-69 → P8-08 (after P8-06) | the layout linter with its strict gate, the MCP server and lighter interface tests help every interface card |
 | 2. Tests | P8-22 → P8-27 | after P8-22: P8-26 → P8-28 | later cards write their tests with the shared helpers |
 | 3. Interface | **O-148 + P8-54** → P8-53 → **P8-56 + P8-33** | O-154 → O-155 → O-119 | small, visible, and before the super hint and the snapshot change the same screens |
-| 4. Engine and snapshot | P8-05 → P8-29 → P8-30 → P8-31 → P8-32 | P8-35 → **P8-37 + P8-41** → P8-40 | Canfield first, so that the hints and the meta files know it |
+| 4. Engine and snapshot | P8-05 → P8-29 → P8-30 → P8-31 → P8-32 | P8-35 → **P8-37 + P8-41** → P8-40 → P8-70 | Canfield first, so that the hints and the meta files know it |
 | 5. Clean code | P8-43 → P8-44 → P8-14 → P8-15 → P8-16 → P8-17 | P8-04 → **P8-09 + P8-10** → **P8-11 + P8-12** | the clean code changes all sources, so beside it run only cards that change none: a card style and music |
 | 6. End | P7-03, then the gate | | the documentation describes the final code |
 
@@ -1028,7 +1028,7 @@ load. The packed code made from the solver words (the former P8-36) and the code
 post-0.9 backlog (T-77). The meta files and the JSON Schema of the former P8-38 and P8-39 went into P8-37, as text inside the
 export.
 
-Order: P8-35 → P8-37 → P8-41 and P8-40 (P8-40 also after P8-62).
+Order: P8-35 → P8-37 → P8-41 and P8-40 (P8-40 also after P8-62) → P8-70 (after P8-41 and P8-08).
 
 ### P8-34 — Snapshot: the decisions
 
@@ -1114,6 +1114,27 @@ Order: P8-35 → P8-37 → P8-41 and P8-40 (P8-40 also after P8-62).
   manifest.
 - **Acceptance:** the JSON and the picture of one frame belong to the same `frame_id`; two runs give identical files; a path
   that cannot be written gives `ok: false`.
+
+### P8-70 — MCP: the state of the game as a tool
+
+- **Owner:** Small
+- **Depends on:** P8-37, P8-41, P8-08 (decision T-79)
+- **Files:** `src/dev_bridge/**`, `dev/mcp-server/src/**`, `dev/mcp-server/README.md`, `docs/tech/dev-bridge.md`,
+  `tests/integration/dev_bridge.rs`, `tests/integration/dev_mcp.rs`
+- **Problem:** through `--dev-mcp` an AI sees the text frame and the interface state, but not the game itself in the codes of
+  P8-34, so it reads cards off a drawing and cannot name a move the way the export does.
+- **Scope:**
+  - A bridge command `export` with `view` (`player` by default, or `full`) and `format` (`json` by default, or `toml`) that
+    answers with the export of P8-37 as text in the response, the same bytes as the function of P8-37 for that session. It
+    does not advance a frame.
+  - The MCP tool `get_state(view, format)` maps onto it, as every tool of P8-08 maps onto a bridge command, and returns the
+    export as text content with the state and its `warnings`. `oxysol-mcp` still depends on no project package.
+  - The tool description says what the views hide, that the player view is the default, and that the moves it lists can be
+    played with `step`.
+- **Acceptance:** an integration test plays a few moves through MCP and gets the same export as P8-37 gives for the same
+  session; the player view holds no hidden card; the full view comes only on request; a wrong `view` or `format` gives an
+  error without a bridge call; the `frame_id` does not change; the PR shows the answers of an AI that got only `get_state`
+  and was asked for the legal moves, checked against the export.
 
 ## Errors and logging
 
