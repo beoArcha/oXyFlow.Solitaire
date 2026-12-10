@@ -1,9 +1,7 @@
-use ratatui::crossterm::event::KeyCode;
-
 use super::super::options::{Field, Step};
 use super::super::tabs::Tab;
 use super::super::values::line;
-use super::{changed, focus_in_tab, open_settings, settings_menu_index, value};
+use super::{changed, focus_in_tab, goto_settings, open_settings, value};
 use crate::app::FontFacts;
 use crate::i18n::{Locale, set_locale};
 use crate::settings::Settings;
@@ -117,10 +115,7 @@ fn a_click_on_an_arrow_of_an_indented_row_steps_that_row() {
 #[test]
 fn ascii_arrows_are_angle_brackets() {
     let mut h = Harness::with(MemoryStorage::new(), PLAIN, 120, 40);
-    for _ in 0..settings_menu_index() {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
+    goto_settings(&mut h);
     let text = h.text();
     assert!(text.is_ascii());
     assert!(text.contains("< "), "{text}");

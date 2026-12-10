@@ -7,7 +7,7 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::Field;
 use super::super::tabs::Tab;
-use super::{focus_in_tab, line_of};
+use super::{focus_in_tab, goto_settings, line_of};
 use crate::app::{Modal, Screen};
 use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, t};
@@ -44,15 +44,7 @@ fn populated_storage() -> MemoryStorage {
 }
 
 fn open_settings_from_menu(h: &mut Harness) {
-    let label = format!("► {}", t("common.menu.settings"));
-    for _ in 0..16 {
-        if h.lines().iter().any(|line| line.contains(&label)) {
-            break;
-        }
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
-    assert_eq!(h.app.screen(), Screen::Settings);
+    goto_settings(h);
 }
 
 #[test]

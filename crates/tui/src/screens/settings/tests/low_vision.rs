@@ -9,10 +9,9 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::{Field, Step};
 use super::super::tabs::Tab;
-use super::{canonical_tab, changed, focus_in_tab, open_settings, switch_to_tab};
+use super::{canonical_tab, changed, focus_in_tab, goto_settings, open_settings, switch_to_tab};
 use crate::app::{ConsoleFont, DisplayDeps, DisplayFacts, FontFacts, FontStep, NullConsoleDisplay};
 use crate::i18n::{Locale, set_locale, t};
-use crate::screens::settings::tests::settings_menu_index;
 use crate::settings::{
     AuraSize, CardSizeSetting, LOW_VISION_MIN_FONT_SIZE, Settings, TerminalKind,
 };
@@ -76,10 +75,7 @@ fn turning_low_vision_on_in_owned_classic_console_raises_and_restores_font_size(
         ..Settings::default()
     };
     let (mut h, sizes) = owned_classic_console_harness(initial.clone());
-    for _ in 0..settings_menu_index() {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
+    goto_settings(&mut h);
 
     focus_in_tab(&mut h, Tab::Popular, Field::LowVision);
     h.press(KeyCode::Right);

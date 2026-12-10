@@ -8,9 +8,9 @@ use super::super::options::{Field, SoundField, SoundSlider};
 use super::super::tabs::Tab;
 use super::super::values::line;
 use super::{
-    bare, focus_in_tab, is_focused_row, line_of, open_settings, settings_menu_index, switch_to_tab,
+    bare, focus_in_tab, goto_settings, is_focused_row, line_of, open_settings, switch_to_tab,
 };
-use crate::app::{FontFacts, Screen};
+use crate::app::FontFacts;
 use crate::audio::{AudioChannel, MusicGenre, SoundCue};
 use crate::caps::ColorDepth;
 use crate::i18n::{Locale, set_locale, t};
@@ -35,11 +35,7 @@ pub(super) fn open_with(settings: Settings) -> Harness {
         ..MemoryStorage::new()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
-    for _ in 0..settings_menu_index() {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
-    assert_eq!(h.app.screen(), Screen::Settings);
+    goto_settings(&mut h);
     h
 }
 

@@ -77,12 +77,7 @@ pub fn wheel(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
     }));
 }
 
-/// The column the scroll bar of `h` is drawn in, if the frame shows one.
-pub fn bar_x(h: &mut Harness, glyphs: (char, char), frame: BarFrame) -> Option<u16> {
-    bar_x_in(&frame.lines(h), glyphs, frame)
-}
-
-/// [`bar_x`] for lines that were not drawn by a [`Harness`].
+/// The column the scroll bar is drawn in, in lines that were already drawn.
 pub fn bar_x_in(lines: &[String], glyphs: (char, char), frame: BarFrame) -> Option<u16> {
     lines.iter().find_map(|line| frame.column_in(line, glyphs))
 }
