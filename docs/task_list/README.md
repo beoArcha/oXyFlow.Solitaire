@@ -21,7 +21,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 8 | 53 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 8 | 53 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
 
 ## Roles
@@ -498,7 +498,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-05 | Game: Canfield | Medium | P7-05, P8-28 | DRAFT |
 | P8-07 | Layout linter: `--dev-strict` gate | Small | P8-06, P7-08 | DONE |
 | P8-69 | Snapshot crate: the SVG and PNG pictures as an injected tool | Medium | P8-06 | TODO |
-| P8-08 | Thin MCP wrapper over `--dev-bridge` | Medium | P8-06, P7-07, P8-69 | TODO |
+| P8-08 | MCP inside the game: `--dev-mcp` | Medium (three parts, T-78) | P8-06, P7-07, P8-69 | TODO |
 | P8-09 | Jazz piece 2 | Medium | P7-51 | TODO |
 | P8-10 | Pop piece 2 | Medium | P7-51 | TODO |
 | P8-11 | Electro piece 2 | Medium | P7-51 | TODO |

@@ -6,8 +6,8 @@ Exit criteria:
 
 - P7-03 is DONE;
 - P8-04 and P8-05 are DONE;
-- the layout linter P8-06, its strict gate P8-07, the snapshot crate P8-69 and the MCP wrapper P8-08 are DONE (decisions T-44
-  and T-76);
+- the layout linter P8-06, its strict gate P8-07, the snapshot crate P8-69 and the MCP server P8-08 are DONE (decisions T-44,
+  T-76 and T-78);
 - the second set of music, P8-09 to P8-12, is DONE (decision T-55);
 - the rest of the Settings review, O-148, is DONE (decision T-56);
 - the code review, P8-13 to P8-17, is DONE (decision T-57);
@@ -67,7 +67,7 @@ alone, with nothing else running `cargo`.
 
 | Step | Lane A, in this order | Lane B, in this order | Why here |
 |---|---|---|---|
-| 1. Developer tools, lighter tests | P8-06 → P8-49 → P8-07 | P8-47 → P8-50 → P8-69 → P8-08 (after P8-06) | the layout linter with its strict gate, the MCP wrapper and lighter interface tests help every interface card |
+| 1. Developer tools, lighter tests | P8-06 → P8-49 → P8-07 | P8-47 → P8-50 → P8-69 → P8-08 (after P8-06) | the layout linter with its strict gate, the MCP server and lighter interface tests help every interface card |
 | 2. Tests | P8-22 → P8-27 | after P8-22: P8-26 → P8-28 | later cards write their tests with the shared helpers |
 | 3. Interface | **O-148 + P8-54** → P8-53 → **P8-56 + P8-33** | O-154 → O-155 → O-119 | small, visible, and before the super hint and the snapshot change the same screens |
 | 4. Engine and snapshot | P8-05 → P8-29 → P8-30 → P8-31 → P8-32 | P8-35 → **P8-37 + P8-41** → P8-40 | Canfield first, so that the hints and the meta files know it |
@@ -482,7 +482,7 @@ the old paths go last (O-137). The order of lane C is in "Order of work and pair
 - **Acceptance:** engine tests for the reserve, the stock and the foundations; the same seed gives the same deal; the
   variant is stored and read back; both locales.
 
-## Developer testing infrastructure: the strict gate and a thin MCP wrapper
+## Developer testing infrastructure: the strict gate and MCP inside the game
 
 The linter itself, P8-06, moved to phase 7 on 2026-12-04 (decision T-67).
 
@@ -490,11 +490,11 @@ Owner request 2026-11-21, built on the dev bridge (phase 6, P6-07 to P6-09) and 
 P7-09); decision T-44. Every dev frame is checked by structural lint rules that target the regression classes this
 project has actually shipped. O-69 (the window height jumped between tabs), O-70 (a tooltip stayed under a window),
 O-73 (two panes both looked focused) and O-84 (footer text ran onto the `Now:` row) each become a rule. A small,
-separate MCP server lets AI agents drive play sessions through `--dev-bridge`.
+MCP server inside the game, `--dev-mcp` (T-78), lets AI agents drive play sessions with the commands of `--dev-bridge`.
 
 The linter belongs to the dev-gated interface layer, `oxysol-tui` behind the `dev` feature, not to `oxysol-core`.
-The engine knows nothing about the screen (AGENTS.md, architecture boundaries). The MCP server is its own package, and
-the game binary never depends on it.
+The engine knows nothing about the screen (AGENTS.md, architecture boundaries). The MCP protocol is its own package, `oxysol-mcp`; only the
+composition root `oxysol` uses it, under the feature `dev-mcp`, and default and release builds never build it.
 
 ### P8-07 — Layout linter: `--dev-strict` gate
 
@@ -550,46 +550,51 @@ the game binary never depends on it.
   `cargo tree -p oxysol-tui --features dev` contain no `oxysol-snapshot` and no `resvg`; the architecture tests pass and
   fail on a deliberately added forbidden dependency; `cargo xtask check --quick` and the no-default-features clippy pass.
 
-### P8-08 — Thin MCP wrapper over `--dev-bridge`
+### P8-08 — MCP inside the game: `--dev-mcp`
 
-- **Owner:** Medium
+- **Owner:** Medium, in three parts on one branch and one draft pull request (owner, 2026-12-10, decision T-78): part 1
+  Medium (Hydrogen), part 2 Small (DeepSeek Flash), part 3 Large (Neon); the orchestrator checks part 1 before part 2 starts
+  and reviews the whole.
 - **Depends on:** P8-06, P7-07, P8-69
 - **Files:**
-  - `dev/mcp-server/**` (new workspace package `oxysol-mcp`, `publish = false`);
-  - the root `Cargo.toml` (the workspace member and the new workspace dependencies `rmcp`, `tokio`, `base64`);
+  - `dev/mcp-server/**` (new workspace package `oxysol-mcp`, `publish = false`) with its `README.md`;
+  - the root `Cargo.toml` (the workspace member, the feature `dev-mcp` of `oxysol` that turns on `dev-bridge` and
+    `dep:oxysol-mcp`, and the new workspace dependencies `rmcp`, `tokio`, `base64` with exact versions);
+  - `src/cli.rs`, `src/main.rs` and `src/dev_bridge/**` (only what the second transport needs: the flag and the shared
+    command handler);
   - `deny.toml` (only if a new licence must be allowed; say which);
-  - `dev/mcp-server/README.md`;
-  - `docs/tech/architecture.md` (package list and dependency direction);
-  - `docs/tech/workflow.md`;
+  - `tests/architecture/main.rs`, `tests/integration/**` (the MCP session test);
+  - `AGENTS.md` (the package and the dependency direction), `docs/tech/architecture.md`, `docs/tech/dev-bridge.md`,
+    `docs/tech/workflow.md`;
   - tests.
-- **Scope:**
-  - A minimal MCP server over stdio, built on the official Rust MCP SDK (`rmcp`, with `tokio`). It spawns and manages
-    `oxysol --dev-bridge` child processes, one per session, built with the dev feature. The game packages never
-    depend on this package (decision T-76): it depends on no project package either and talks to the bridge only
-    through the bridge's JSON protocol; its PNG images are the ones the bridge writes with `oxysol-snapshot` (P8-69).
-  - Tools:
-    - `start_session(cols, rows, game, seed, theme, lang, ascii)` returns a `session_id`, the initial state and the
-      text frame.
-    - `step(session_id, actions[])` runs one action or a short batch of `key`, `mouse`, `resize` and `tick` actions.
-      It returns the latest state, the `warnings` and, optionally, the text frame.
-    - `capture_screenshot(session_id, format = "png")` takes a bridge snapshot to a temporary file. It returns the
-      path, the image as MCP image content (base64) and the current state with its warnings.
-    - `get_logs(session_id, tail = 50, warnings_only = false)` returns recent entries of the session's `--dev-log`.
-    - `close_session(session_id)` sends `quit`, waits for the child with a timeout and kills it after the timeout. It
-      also removes the session's temporary files.
-  - Every child is killed when the server exits, including on end of input and on error, so no `oxysol` process is
-    left behind.
-  - Dependencies follow the industry standard (owner 2026-11-21): `rmcp` for the protocol, `tokio` for the process
-    and stdio handling, `base64` for image content, `serde` and `serde_json` from the workspace. None of them is
-    rewritten by hand. They are added to `[workspace.dependencies]` with exact versions and must pass `cargo deny`.
-  - The README shows how to register the server in local agent and IDE configurations: VS Code, Antigravity, Claude
-    Code and Gemini CLI.
+- **What it is (T-78):** `oxysol --dev-mcp` serves the game over MCP on stdio: the same commands, the same session and the
+  same log as `--dev-bridge`, which stays as it is. An MCP tool becomes a bridge command and the bridge answer becomes the
+  tool result, so there is one command handler and two transports. One process is one game; the MCP client starts the
+  process, so there are no child processes to manage. The package `oxysol-mcp` holds the protocol (`rmcp` on a `tokio`
+  runtime, `base64` for images); it depends on no project package and gets a handler from `oxysol` that takes and returns
+  the bridge's JSON. Default and release builds do not know the flag and do not build the package.
+- **Tools:** `new_game(cols, rows, game, seed, theme, lang, ascii)` (the state and the text frame); `step(actions[])` (one
+  action or a short batch of `key`, `mouse`, `resize` and `tick`; the latest state, the `warnings` and, optionally, the text
+  frame); `capture_screenshot(format = "png")` (the PNG of `oxysol-snapshot` as MCP image content, the path of the file and
+  the state with its warnings); `get_logs(tail = 50, warnings_only = false)`; `quit`.
+- **Parts:**
+  - **Part 1, the base (Hydrogen):** the package, the dependencies (passing `cargo deny`), the feature and the flag, the
+    MCP server over stdio wired to the bridge handler, the tools `new_game` and `quit`, and an integration test that
+    starts `oxysol --dev-mcp`, plays `new_game`, quits and finds the process ended. Push after each step; if the budget
+    ends, push a `wip` commit and report what is done.
+  - **Part 2, the middle (DeepSeek Flash):** `step`, `capture_screenshot` and `get_logs` on the pattern of part 1; the full
+    test of the acceptance; the README that shows how to register the server in VS Code, Antigravity, Claude Code and
+    Gemini CLI; the documents.
+  - **Part 3, the end (Neon):** a review of parts 1 and 2 and its fixes: the process ends cleanly on end of input and on an
+    error, every error is a typed error of its module, the tool descriptions say what an AI needs; QA-R1-14 (under the
+    size notice the quit question has no `overlay_rect` in the state); the PR is marked ready.
 - **Acceptance:**
-  - An integration test starts the server and runs a multi-step session through it: start, keys, a mouse click, a
-    resize and a tick. It then captures a PNG and checks the image content's header. It reads the warnings and the
-    logs, closes the session, and finds no `oxysol` child still running.
-  - `cargo build -p oxysol` and the release build do not build `oxysol-mcp` or pull in its dependencies (shown in the
-    PR with `cargo tree -p oxysol`).
+  - An integration test starts `oxysol --dev-mcp` and runs a multi-step session through MCP: a new game, keys, a mouse
+    click, a resize and a tick; it captures a PNG and checks the header of the image content, reads the warnings and the
+    logs, quits, and finds the process ended.
+  - `cargo tree -p oxysol` (default features) contains no `oxysol-mcp`, `rmcp` or `tokio`, shown in the PR; the
+    architecture test fails when a product package depends on `oxysol-mcp` or `oxysol-mcp` on a project package.
+  - `--dev-bridge` answers exactly as before (its tests unchanged).
 
 ## Music: the second set
 
@@ -1362,7 +1367,7 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - P8-29 (hints): the Yukon hint names the bottom card of the group and not its pile (QA-R3-06).
 - P8-56 (winnable row): the toggle widens the centred game list by 15 columns (QA-R1-02).
 - P7-13 (solver options): "winnable only" deals a random Scorpion deal (QA-R1-09).
-- P8-08 (MCP wrapper): under the size notice the quit question has no `overlay_rect` in the snapshot (QA-R1-14).
+- P8-08 (MCP server): under the size notice the quit question has no `overlay_rect` in the snapshot (QA-R1-14).
 - P8-22 (integration tests): the audio player tests time out under load ("reopen timed out").
 
 ### P8-64 — Game menu: the title and the search stay in place
