@@ -29,11 +29,13 @@ with Klondike, Spider, FreeCell and Pyramid. Do not rename the product or binary
   engine state only through `Session`.
 - `src/` (package `oxysol`) wires the application: persistence, audio output, logging, panic hook, arguments.
 - `dev/snapshot` (package `oxysol-snapshot`, `publish = false`) renders Ratatui cell buffers to deterministic SVG and rasterizes SVGs to PNG with the embedded `oXySol Mono` font; it depends only on `ratatui` (buffer and style types), `resvg` and `thiserror`, with no project package, files, terminal, clock or localization.
+- `dev/mcp-server` (package `oxysol-mcp`, `publish = false`) serves the dev-bridge JSON protocol over MCP stdio (`rmcp`, `tokio`, `base64`); it depends on no project package and knows no game types, receiving an injected JSON command handler from `oxysol`.
 - Dependency direction: `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-audio` →
   `oxysol-music`, `oxysol-mst` → `oxysol-music`, `xtask` → `oxysol-audio` (without feature
-  `device`), `oxysol` (feature `dev-bridge`) → `oxysol-snapshot`, and `xtask` (feature `art`) →
-  `oxysol-snapshot`. Never the other way, neither `oxysol-core` nor `oxysol-tui` depends on
-  `oxysol-music` or `oxysol-audio`, `oxysol` never depends on `oxysol-mst`, and no product package
+  `device`), `oxysol` (feature `dev-bridge`) → `oxysol-snapshot`, `oxysol` (feature `dev-mcp`) →
+  `oxysol-mcp`, and `xtask` (feature `art`) → `oxysol-snapshot`. Never the other way, neither
+  `oxysol-core` nor `oxysol-tui` depends on `oxysol-music` or `oxysol-audio`, `oxysol` never depends
+  on `oxysol-mst`, `oxysol-mcp` depends on no project package, and no product package
   (`oxysol-core`, `oxysol-tui`, `oxysol-music`, `oxysol-audio`, `oxysol-mst`) depends on
   `oxysol-snapshot` or `oxysol-mcp`.
 

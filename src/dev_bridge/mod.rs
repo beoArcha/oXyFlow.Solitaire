@@ -11,6 +11,8 @@ mod images;
 mod input_map;
 pub mod log;
 mod manifest;
+#[cfg(feature = "dev-mcp")]
+mod mcp;
 pub mod protocol;
 pub mod script;
 #[cfg(test)]
@@ -82,10 +84,38 @@ fn step_line(
 ) -> Result<Outcome, BridgeError> {
     let was_started = session.headless.is_some();
     let outcome = session.process_line(line);
+    record_outcome(session, line, was_started, &outcome, dev_log)?;
+    Ok(outcome)
+}
+
+/// Runs one JSON command value through `session` and appends it to `dev_log`, sharing the same
+/// execution and logging path as [`step_line`].
+#[cfg(any(test, feature = "dev-mcp"))]
+fn step_value(
+    session: &mut BridgeSession,
+    value: serde_json::Value,
+    dev_log: Option<&mut DevLog>,
+) -> Result<Outcome, BridgeError> {
+    let was_started = session.headless.is_some();
+    let raw = dev_log.is_some().then(|| value.to_string());
+    let outcome = session.process_value(value);
+    if let Some(raw_text) = raw.as_deref() {
+        record_outcome(session, raw_text, was_started, &outcome, dev_log)?;
+    }
+    Ok(outcome)
+}
+
+fn record_outcome(
+    session: &BridgeSession,
+    raw: &str,
+    was_started: bool,
+    outcome: &Outcome,
+    dev_log: Option<&mut DevLog>,
+) -> Result<(), BridgeError> {
     if let Some(log) = dev_log {
         let after = session.snapshot();
         log.record_step(
-            line,
+            raw,
             outcome.cmd.as_deref(),
             was_started,
             outcome.ran,
@@ -93,7 +123,7 @@ fn step_line(
             &outcome.response,
         )?;
     }
-    Ok(outcome)
+    Ok(())
 }
 
 /// The state of one bridge session: the headless app, or none before `start`.
@@ -132,7 +162,16 @@ impl BridgeSession {
     }
 
     fn process_line(&mut self, line: &str) -> Outcome {
-        let cmd = match parse_command(line) {
+        self.process_parsed(parse_command(line))
+    }
+
+    #[cfg(any(test, feature = "dev-mcp"))]
+    fn process_value(&mut self, value: serde_json::Value) -> Outcome {
+        self.process_parsed(parse_command_value(value))
+    }
+
+    fn process_parsed(&mut self, parsed: Result<Command, ProtocolError>) -> Outcome {
+        let cmd = match parsed {
             Ok(cmd) => cmd,
             Err(err) => {
                 let cmd_name = match &err {
@@ -229,17 +268,34 @@ pub(super) const COMMANDS: [&str; 7] = [
 ];
 
 fn parse_command(line: &str) -> Result<Command, ProtocolError> {
-    let known = COMMANDS;
     match serde_json::from_str::<Command>(line) {
         Ok(cmd) => Ok(cmd),
         Err(err) => {
             if let Ok(value) = serde_json::from_str::<serde_json::Value>(line)
-                && let Some(cmd_name) = value.get("cmd").and_then(serde_json::Value::as_str)
-                && !known.contains(&cmd_name)
+                && let Some(cmd_name) = unknown_command_name(&value)
             {
-                return Err(ProtocolError::UnknownCommand(cmd_name.to_owned()));
+                return Err(ProtocolError::UnknownCommand(cmd_name));
             }
             Err(ProtocolError::InvalidJson(err.to_string()))
         }
     }
+}
+
+#[cfg(any(test, feature = "dev-mcp"))]
+fn parse_command_value(value: serde_json::Value) -> Result<Command, ProtocolError> {
+    let unknown = unknown_command_name(&value);
+    match serde_json::from_value::<Command>(value) {
+        Ok(cmd) => Ok(cmd),
+        Err(err) => {
+            if let Some(cmd_name) = unknown {
+                return Err(ProtocolError::UnknownCommand(cmd_name));
+            }
+            Err(ProtocolError::InvalidJson(err.to_string()))
+        }
+    }
+}
+
+fn unknown_command_name(value: &serde_json::Value) -> Option<String> {
+    let cmd_name = value.get("cmd").and_then(serde_json::Value::as_str)?;
+    (!COMMANDS.contains(&cmd_name)).then(|| cmd_name.to_owned())
 }
