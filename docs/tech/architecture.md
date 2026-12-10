@@ -844,7 +844,7 @@ pub struct NullClipboard;                                // every copy fails wit
   they are and queued as one background query; a resumed game is checked again. The answer sets
   `BoardScreen::set_deal(DealCheck)`; `DealCheck { Unchecked, Checking, Known(Proof) }` adds one fact to the game
   information (`Facts`, so the Compact header row and the `Game` compartment both show it): `This deal: checking...`,
-  `This deal: ✓ winnable`, `This deal: ? unknown`, `This deal: ✗ not winnable` (a sign and a word, `+`, `x`, `?` in the ASCII glyph
+  `This deal: √ winnable`, `This deal: ? unknown`, `This deal: × not winnable` (a sign and a word, `+`, `x`, `?` in the ASCII glyph
   set, from `Glyphs::proof_mark`); a random game dealt without the option says nothing until `w` asks (below). Every
   proof of the running deal is written to its history row with `Storage::record_proof` (a failure is logged, not
   alerted: the mark is advisory). The statistics history has a `Winnable` column (`yes`, `no`, `unknown`, and the
