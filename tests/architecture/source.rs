@@ -54,6 +54,13 @@ pub fn rule_files(rule: &SourceRule) -> Vec<PathBuf> {
     files
 }
 
+/// The 1-based line of the first line containing `pattern`, or 0.
+pub fn pattern_line(text: &str, pattern: &str) -> usize {
+    text.lines()
+        .position(|line| line.contains(pattern))
+        .map_or(0, |index| index + 1)
+}
+
 /// Every forbidden name of one source row must be absent from the code of its
 /// files (comments, strings and test code do not count as code).
 pub fn check_source(rule: &SourceRule) {
@@ -63,13 +70,30 @@ pub fn check_source(rule: &SourceRule) {
         }
         let view = crate::code_view::code_view(&source_text(&file));
         for pattern in rule.forbidden {
-            let line = view
-                .lines()
-                .position(|text| text.contains(pattern))
-                .map_or(0, |index| index + 1);
+            let line = pattern_line(&view, pattern);
             assert!(
                 line == 0,
                 "{}:{line}: forbidden pattern `{pattern}` (rule for {})",
+                file.display(),
+                rule.path
+            );
+        }
+        let compact = crate::code_view::compact_code_view(&view);
+        for pattern in rule.forbidden {
+            let line = pattern_line(&compact, pattern);
+            assert!(
+                line == 0,
+                "{}:{line}: forbidden pattern `{pattern}` (rule for {}, spaced form)",
+                file.display(),
+                rule.path
+            );
+        }
+        let grouped = crate::code_view::std_group_members(&compact);
+        for member in rule.grouped_forbidden {
+            let line = pattern_line(&compact, "std::{");
+            assert!(
+                !grouped.iter().any(|found| found == member),
+                "{}:{line}: forbidden grouped import member `std::{{...,{member},...}}` (rule for {})",
                 file.display(),
                 rule.path
             );

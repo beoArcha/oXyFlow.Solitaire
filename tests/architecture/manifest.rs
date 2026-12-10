@@ -91,7 +91,6 @@ fn check_section(
             section.is_none(),
             "{manifest} must not declare [{section_name}]"
         ),
-        SectionRule::Unchecked => {}
         SectionRule::Allow(allowed) => {
             let deps = section.and_then(toml::Value::as_table);
             assert!(deps.is_some(), "missing [{section_name}] in {manifest}");
@@ -163,6 +162,29 @@ pub fn check_manifest_rule(rule: &ManifestRule) {
                 "{dep} in {relative} must be optional"
             );
         }
+    }
+    for dep in rule.without_default_features {
+        let entry = parsed
+            .get("dependencies")
+            .and_then(|deps| deps.get(*dep))
+            .and_then(toml::Value::as_table);
+        assert_eq!(
+            entry
+                .and_then(|table| table.get("default-features"))
+                .and_then(toml::Value::as_bool),
+            Some(false),
+            "{dep} in {relative} must set default-features = false"
+        );
+    }
+    for (feature, needle) in rule.features_contain {
+        let entries = parsed
+            .get("features")
+            .and_then(|features| features.get(*feature))
+            .and_then(toml::Value::as_array);
+        assert!(
+            entries.is_some_and(|arr| arr.iter().any(|value| value.as_str() == Some(*needle))),
+            "{relative} feature {feature} must contain {needle}"
+        );
     }
     if rule.publish_false {
         assert_eq!(

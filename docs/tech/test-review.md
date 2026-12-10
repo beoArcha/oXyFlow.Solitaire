@@ -609,4 +609,51 @@ Ordered by return per line changed; independent of `P8-22`, `P8-26`, `P8-27`, an
 | P8-50 | `oxysol-tui` settings & widgets: stop rendering in navigation helpers, trim orthogonal fit/card/dock matrices | `crates/tui/src/screens/settings/tests.rs`, `crates/tui/src/screens/settings/tests/**`, `crates/tui/src/screens/game_select/fold_scroll_tests.rs`, `crates/tui/src/layout/scale_tests.rs`, `crates/tui/src/widgets/{card/tests/styles,overlay/tab_focus_tests,overlay/dock/keys_tests}.rs` | 20–28 s estimate / 15–25 s estimate | Medium |
 | P8-51 | Profile & core micro-wins: `debug = "line-tables-only"` in `[profile.dev]`, `HashSet` in `moosehide` hints and `pyramid::legal` clone trim | `Cargo.toml`, `crates/core/src/games/{pyramid/tests/legal,yukon/tests/moosehide}.rs`, `crates/core/src/solver/yukon/exhaustive.rs` | 2–4 s run + 23.6 s measured `tui` build / 17–38 s estimate | Small |
 
+## What P8-27 Changed in `tests/architecture` (2026-12-10)
 
+Structure (PR 1a): the rules are data in `tests/architecture/rules.rs` — one `ManifestRule` row per workspace crate, one `SourceRule` row per source tree — executed generically from `manifest.rs`/`source.rs`, with each manifest and source file read once per run. `every_workspace_crate_has_a_manifest_rule` fails for a crate without a row; `every_manifest_rule_holds`/`every_source_rule_holds` execute every row. Code view (PR 1b): `code_view.rs` blanks comments (nested), strings, raw strings (incl. `br`/`cr`), and char literals, keeps lifetimes as code, blanks `#[cfg(test)]` modules (top-level `test` argument only), and skips test files by path; source rules run on that view and name `file:line`.
+
+Content (PR 2): every new or stricter rule below was run once against deliberately broken scratch code (a manifest line or an unreferenced scratch source file, reverted afterwards); the break is named with the rule.
+
+| Rule (test/row) | What it proves | Break that made it fail |
+|---|---|---|
+| `oxysol-tui` allowlist (was an 8-crate blocklist) | `[dependencies]` is exactly {oxysol-core, ratatui, serde, thiserror, toml, tracing}; dev/build sections absent | `serde_json` added to tui `[dependencies]` |
+| `oxysol-core` dev/build sections | dev is exactly {serde_json}; no build section | `arboard` added to core `[dev-dependencies]` |
+| `oxysol-snapshot`/`oxysol-mcp` dev/build sections | both dev and build sections absent (was: only project packages forbidden) | `[dev-dependencies] tempfile` added to snapshot |
+| Required direction arrows | root requires oxysol-tui/core/audio (+rusqlite); tui requires oxysol-core; audio and mst require oxysol-music; xtask requires oxysol-audio | `oxysol-audio` line removed from xtask |
+| `xtask` uses audio without `device` | xtask's `oxysol-audio` entry sets `default-features = false` | entry rewritten as plain `oxysol-audio.workspace = true` |
+| `xtask` allowlist + `art` gate | deps exactly the 17 declared (optionals included); dev/build absent; `art` contains `dep:oxysol-snapshot` | `directories` added to xtask deps |
+| Root allowlists + feature gates | deps/dev/build sections exactly as declared; `dev-bridge`/`dev-mcp` contain `dep:oxysol-snapshot`/`dep:oxysol-mcp` | `midly` added to root `[dependencies]`; separately `dep:oxysol-snapshot` removed from `dev-bridge` |
+| `rusqlite` text ban extended | snapshot and mcp manifests also must not mention rusqlite (now all 8 non-root manifests) | `# rusqlite` comment appended to snapshot manifest |
+| `print!`/`eprint!` everywhere | all source rows forbid all four print macros (was: println!/eprintln! only) | `print!("x")` scratch file in core; `eprint!("x")` in audio |
+| Spaced and grouped imports | `std :: io` and any member of `std::{...}` are found (compact view + group-member parse) | `use std :: io;` in core; `use std::{fs};` in music |
+| `pub use games` in core lib | `pub mod games`, `pub use games`, `pub use crate::games` all forbidden in `crates/core/src/lib.rs` | `#[cfg(any())] pub use crate::games;` appended to lib.rs (a live re-export does not compile, E0365, so the disabled item stands in for it) |
+| Tui source purity | non-test tui code uses no `std::fs`/`env`/`net`/`process` and no printing (`std::io` stays: terminal stdout and `io::Error` types; `std::time` stays: the game clock) | `std::fs::metadata` scratch file in tui |
+| Snapshot source purity | non-test snapshot code uses no files/clock/network/process/thread and no printing (`std::io` grouped/plain stays for the `Write` trait in the rasterizer) | `std::time::Instant::now` scratch file in snapshot |
+| Mcp knows no game crate | no `oxysol_core` name in mcp sources (its `std::fs` PNG read-back is its own business; AGENTS.md bans no files there) | scratch file mentioning `oxysol_core::Variant` in mcp-server |
+| No raw colors outside theme | no `Color::` construction in non-test tui code outside `theme/**` and `widgets/language_picker/draw.rs`; one exempt file with reason (`widgets/moves.rs` matches a theme RGB triple out, constructs none) | `Color::Rgb(1, 2, 3)` scratch file in tui |
+| Tui deals only through its own Query | no `oxysol_core::deal` and no bare `deal(`/`deal_with(` call in non-test tui code | scratch files with `oxysol_core::deal` and with bare `deal(1)` |
+
+Every boundary of `AGENTS.md` ("Architecture boundaries"), and where it lives now:
+
+| Boundary | Enforced by |
+|---|---|
+| core: no Ratatui/Crossterm/terminal/colors/localization/clocks/files/audio/network | deps allowlist (serde/thiserror; dev serde_json only) + source row (`std::fs/io/env/time/net/process/thread`, prints, `ratatui`/`crossterm` names) |
+| music: no core/tui/settings/cues/tags/files/device/terminal/localization | deps allowlist (midly/serde/thiserror, no dev/build) + same source row as core |
+| mst: only oxysol-music/midly/thiserror; no file/terminal/clock/network; never linked into oxysol | deps allowlist + source row + `game_packages_do_not_depend_on_mst` (root/audio/core/music/tui, all sections) |
+| audio: no core/tui/mst/files/terminal/localization | deps allowlist (cpal optional behind `device`) + source row (fs/io/env/net/process, prints, terminal names; `time`/`thread` stay for the player) |
+| tui: renders/commands only, no game rules, state only through Session | deps allowlist + source purity row + raw-color test + no-direct-deal test; the rest is untestable as text (below) |
+| `src/` wires the app (persistence, audio, logging, panic hook, arguments) | descriptive, no prohibition to test; panic-hook-before-terminal test kept |
+| snapshot: only ratatui/resvg/thiserror, no project package/files/terminal/clock/localization, `publish = false` | deps allowlist + project-package ban + source purity row + publish check |
+| mcp: no project package, no game types, injected handler | isolation row (allowlist, `publish = false`, no project package) + `oxysol_core` name ban; the rest is untestable as text (below) |
+| Direction arrows incl. xtask→audio without `device`, dev-bridge→snapshot, dev-mcp→mcp, art→snapshot; product packages never depend on snapshot/mcp | `required` rows, `without_default_features`, `features_contain`, `optional` flags, per-row forbidden lists |
+
+Not testable as text, and why:
+
+- **"tui never implements game rules"** beyond dealing: a rule re-implemented inline is indistinguishable from legitimate input handling without a parser. The compile-level half already holds: concrete game types cannot leak (`pub mod games` ban), and dealing is covered above.
+- **`src/` wiring description**: a positive description of the composition root, not a prohibition; its one prohibitive fragment (panic hook first) is tested.
+- **mcp "injected handler" and "no game types" beyond the crate name**: injection is a wiring property of `oxysol`, invisible in the mcp sources; banning the bare words `Variant`/`Session` would false-positive on generic vocabulary, so only the `oxysol_core` path is banned.
+- **"Colors only through theme tokens" beyond raw `Color::`**: values assembled indirectly (a crossterm color built from parts, `Style::default()` chains) are not reliably detectable textually; the dependency allowlist bounds the surface (no crossterm in tui at all).
+- **Root `[target.'cfg(windows)'.build-dependencies]`** (`winresource`): the section walker reads top-level sections only, so the target-specific build table is not allowlisted yet (it is today exactly `{winresource}`).
+
+Known `#[cfg(test)] mod name;` declarations whose file the test-file conventions do not exclude (10, listed in `KNOWN_CFG_TEST_MOD_VIOLATIONS`, reported instead of renamed; renaming them is a separate card): `test_support.rs` in core/music/audio, solver `exhaustive.rs` in golf/klondike/yukon, audio player `fake_device.rs`/`log_capture.rs`, `src/audio/genre_pieces.rs`, `src/priority/fake.rs`. The enforcement test fails on any new one.

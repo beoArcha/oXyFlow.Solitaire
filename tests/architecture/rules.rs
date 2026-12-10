@@ -15,8 +15,6 @@ pub const PROJECT_PACKAGES: [&str; 9] = [
 /// What one section of one manifest may declare.
 #[derive(Clone, Copy)]
 pub enum SectionRule {
-    /// Nothing is checked beyond the row's forbidden names.
-    Unchecked,
     /// The section must not be declared.
     Empty,
     /// Only these dependencies may be declared.
@@ -28,6 +26,10 @@ pub struct ManifestRule {
     pub manifest: &'static str,
     pub required: &'static [&'static str],
     pub optional: &'static [&'static str],
+    /// Dependencies that must declare `default-features = false`.
+    pub without_default_features: &'static [&'static str],
+    /// `(feature, entry)` pairs the feature must enable (e.g. `"dep:oxysol-snapshot"`).
+    pub features_contain: &'static [(&'static str, &'static str)],
     pub publish_false: bool,
     pub dependencies: SectionRule,
     pub dev_dependencies: SectionRule,
@@ -44,9 +46,11 @@ pub struct ManifestRule {
 pub struct SourceRule {
     pub path: &'static str,
     pub forbidden: &'static [&'static str],
+    /// Members of grouped `std::{...}` imports that are forbidden here.
+    pub grouped_forbidden: &'static [&'static str],
 }
 
-const IO_TIME_PROCESS_PRINTING: [&str; 9] = [
+const IO_TIME_PROCESS_PRINTING: [&str; 13] = [
     "std::fs",
     "std::io",
     "std::env",
@@ -56,17 +60,53 @@ const IO_TIME_PROCESS_PRINTING: [&str; 9] = [
     "std::thread",
     "println!",
     "eprintln!",
+    "print!",
+    "eprint!",
+    "ratatui",
+    "crossterm",
 ];
+
+const GROUPED_IO_TIME_PROCESS: [&str; 7] = ["fs", "io", "env", "time", "net", "process", "thread"];
+
+const GROUPED_FS_ENV_NET_PROCESS: [&str; 4] = ["fs", "env", "net", "process"];
+
+/// Tui files allowed to mention `Color::` outside `theme/` and the language
+/// picker draw code, each with the reason it constructs no color.
+pub const RAW_COLOR_EXEMPT_FILES: [(&str, &str); 1] = [(
+    "crates/tui/src/widgets/moves.rs",
+    "matches a theme Rgb triple out to (r, g, b); it constructs no color",
+)];
 
 pub const MANIFEST_RULES: [ManifestRule; 9] = [
     ManifestRule {
         manifest: "Cargo.toml",
-        required: &["rusqlite"],
+        required: &["rusqlite", "oxysol-tui", "oxysol-core", "oxysol-audio"],
         optional: &["oxysol-snapshot", "oxysol-mcp"],
+        without_default_features: &[],
+        features_contain: &[
+            ("dev-bridge", "dep:oxysol-snapshot"),
+            ("dev-mcp", "dep:oxysol-mcp"),
+        ],
         publish_false: false,
-        dependencies: SectionRule::Unchecked,
-        dev_dependencies: SectionRule::Unchecked,
-        build_dependencies: SectionRule::Unchecked,
+        dependencies: SectionRule::Allow(&[
+            "oxysol-audio",
+            "oxysol-core",
+            "oxysol-mcp",
+            "oxysol-snapshot",
+            "oxysol-tui",
+            "arboard",
+            "directories",
+            "rusqlite",
+            "serde",
+            "serde_json",
+            "thiserror",
+            "time",
+            "toml",
+            "tracing",
+            "tracing-subscriber",
+        ]),
+        dev_dependencies: SectionRule::Allow(&["midly", "oxysol-music", "tempfile"]),
+        build_dependencies: SectionRule::Allow(&["toml"]),
         forbidden: &["oxysol-mst"],
         dependencies_forbidden: &["cpal", "oxysol-music"],
         dev_dependencies_forbidden: &["cpal", "oxysol-snapshot", "oxysol-mcp"],
@@ -76,10 +116,12 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         manifest: "crates/core/Cargo.toml",
         required: &[],
         optional: &[],
+        without_default_features: &[],
+        features_contain: &[],
         publish_false: false,
         dependencies: SectionRule::Allow(&["serde", "thiserror"]),
-        dev_dependencies: SectionRule::Unchecked,
-        build_dependencies: SectionRule::Unchecked,
+        dev_dependencies: SectionRule::Allow(&["serde_json"]),
+        build_dependencies: SectionRule::Empty,
         forbidden: &[
             "oxysol-music",
             "oxysol-audio",
@@ -94,12 +136,21 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
     },
     ManifestRule {
         manifest: "crates/tui/Cargo.toml",
-        required: &[],
+        required: &["oxysol-core"],
         optional: &[],
+        without_default_features: &[],
+        features_contain: &[],
         publish_false: false,
-        dependencies: SectionRule::Unchecked,
-        dev_dependencies: SectionRule::Unchecked,
-        build_dependencies: SectionRule::Unchecked,
+        dependencies: SectionRule::Allow(&[
+            "oxysol-core",
+            "ratatui",
+            "serde",
+            "thiserror",
+            "toml",
+            "tracing",
+        ]),
+        dev_dependencies: SectionRule::Empty,
+        build_dependencies: SectionRule::Empty,
         forbidden: &[
             "oxysol-music",
             "oxysol-audio",
@@ -108,16 +159,7 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
             "oxysol-mcp",
             "resvg",
         ],
-        dependencies_forbidden: &[
-            "oxysol",
-            "oxysol-audio",
-            "oxysol-music",
-            "serde_json",
-            "directories",
-            "cpal",
-            "midly",
-            "rusqlite",
-        ],
+        dependencies_forbidden: &[],
         dev_dependencies_forbidden: &[],
         build_dependencies_forbidden: &[],
     },
@@ -125,6 +167,8 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         manifest: "crates/music/Cargo.toml",
         required: &[],
         optional: &[],
+        without_default_features: &[],
+        features_contain: &[],
         publish_false: false,
         dependencies: SectionRule::Allow(&["midly", "serde", "thiserror"]),
         dev_dependencies: SectionRule::Empty,
@@ -136,8 +180,10 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
     },
     ManifestRule {
         manifest: "crates/audio/Cargo.toml",
-        required: &[],
+        required: &["oxysol-music"],
         optional: &["cpal"],
+        without_default_features: &[],
+        features_contain: &[],
         publish_false: false,
         dependencies: SectionRule::Allow(&[
             "oxysol-music",
@@ -156,8 +202,10 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
     },
     ManifestRule {
         manifest: "crates/mst/Cargo.toml",
-        required: &[],
+        required: &["oxysol-music"],
         optional: &[],
+        without_default_features: &[],
+        features_contain: &[],
         publish_false: false,
         dependencies: SectionRule::Allow(&["oxysol-music", "midly", "thiserror"]),
         dev_dependencies: SectionRule::Empty,
@@ -171,10 +219,12 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         manifest: "dev/snapshot/Cargo.toml",
         required: &[],
         optional: &[],
+        without_default_features: &[],
+        features_contain: &[],
         publish_false: true,
         dependencies: SectionRule::Allow(&["ratatui", "resvg", "thiserror"]),
-        dev_dependencies: SectionRule::Unchecked,
-        build_dependencies: SectionRule::Unchecked,
+        dev_dependencies: SectionRule::Empty,
+        build_dependencies: SectionRule::Empty,
         forbidden: &PROJECT_PACKAGES,
         dependencies_forbidden: &[],
         dev_dependencies_forbidden: &[],
@@ -184,6 +234,8 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         manifest: "dev/mcp-server/Cargo.toml",
         required: &[],
         optional: &[],
+        without_default_features: &[],
+        features_contain: &[],
         publish_false: true,
         dependencies: SectionRule::Allow(&[
             "base64",
@@ -194,8 +246,8 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
             "thiserror",
             "tokio",
         ]),
-        dev_dependencies: SectionRule::Unchecked,
-        build_dependencies: SectionRule::Unchecked,
+        dev_dependencies: SectionRule::Empty,
+        build_dependencies: SectionRule::Empty,
         forbidden: &PROJECT_PACKAGES,
         dependencies_forbidden: &[],
         dev_dependencies_forbidden: &[],
@@ -203,12 +255,32 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
     },
     ManifestRule {
         manifest: "xtask/Cargo.toml",
-        required: &[],
-        optional: &["oxysol-snapshot"],
+        required: &["oxysol-audio"],
+        optional: &["oxysol-core", "oxysol-snapshot", "oxysol-tui", "ratatui"],
+        without_default_features: &["oxysol-audio"],
+        features_contain: &[("art", "dep:oxysol-snapshot")],
         publish_false: false,
-        dependencies: SectionRule::Unchecked,
-        dev_dependencies: SectionRule::Unchecked,
-        build_dependencies: SectionRule::Unchecked,
+        dependencies: SectionRule::Allow(&[
+            "midly",
+            "oxysol-audio",
+            "oxysol-core",
+            "oxysol-mst",
+            "oxysol-music",
+            "oxysol-snapshot",
+            "oxysol-tui",
+            "proc-macro2",
+            "ra-ap-rustc_lexer",
+            "ratatui",
+            "serde",
+            "serde_json",
+            "sha2",
+            "syn",
+            "thiserror",
+            "toml",
+            "toml_edit",
+        ]),
+        dev_dependencies: SectionRule::Empty,
+        build_dependencies: SectionRule::Empty,
         forbidden: &["oxysol-mcp"],
         dependencies_forbidden: &[],
         dev_dependencies_forbidden: &[],
@@ -216,18 +288,21 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
     },
 ];
 
-pub const SOURCE_RULES: [SourceRule; 6] = [
+pub const SOURCE_RULES: [SourceRule; 9] = [
     SourceRule {
         path: "crates/core/src",
         forbidden: &IO_TIME_PROCESS_PRINTING,
+        grouped_forbidden: &GROUPED_IO_TIME_PROCESS,
     },
     SourceRule {
         path: "crates/music/src",
         forbidden: &IO_TIME_PROCESS_PRINTING,
+        grouped_forbidden: &GROUPED_IO_TIME_PROCESS,
     },
     SourceRule {
         path: "crates/mst/src",
         forbidden: &IO_TIME_PROCESS_PRINTING,
+        grouped_forbidden: &GROUPED_IO_TIME_PROCESS,
     },
     SourceRule {
         path: "crates/audio/src",
@@ -239,15 +314,57 @@ pub const SOURCE_RULES: [SourceRule; 6] = [
             "std::process",
             "println!",
             "eprintln!",
+            "print!",
+            "eprint!",
+            "ratatui",
+            "crossterm",
         ],
+        grouped_forbidden: &GROUPED_FS_ENV_NET_PROCESS,
     },
     SourceRule {
         path: "crates/core/src/lib.rs",
-        forbidden: &["pub mod games"],
+        forbidden: &["pub mod games", "pub use games", "pub use crate::games"],
+        grouped_forbidden: &[],
     },
     SourceRule {
         path: "src",
         forbidden: &["windows_subsystem", "AttachConsole", "AllocConsole"],
+        grouped_forbidden: &[],
+    },
+    SourceRule {
+        path: "crates/tui/src",
+        forbidden: &[
+            "std::fs",
+            "std::env",
+            "std::net",
+            "std::process",
+            "println!",
+            "eprintln!",
+            "print!",
+            "eprint!",
+        ],
+        grouped_forbidden: &GROUPED_FS_ENV_NET_PROCESS,
+    },
+    SourceRule {
+        path: "dev/snapshot/src",
+        forbidden: &[
+            "std::fs",
+            "std::env",
+            "std::time",
+            "std::net",
+            "std::process",
+            "std::thread",
+            "println!",
+            "eprintln!",
+            "print!",
+            "eprint!",
+        ],
+        grouped_forbidden: &["fs", "env", "time", "net", "process", "thread"],
+    },
+    SourceRule {
+        path: "dev/mcp-server/src",
+        forbidden: &["oxysol_core"],
+        grouped_forbidden: &[],
     },
 ];
 

@@ -30,37 +30,49 @@ pub fn code_view(text: &str) -> String {
 }
 
 /// The module names declared out-of-line under `#[cfg(test)]` in `text`
-/// (`#[cfg(test)] mod name;`), ignoring comments and strings.
-pub fn cfg_test_mod_declarations(text: &str) -> Vec<String> {
-    let mut chars: Vec<char> = text.chars().collect();
+/// (`#[cfg(test)] mod name;`), each with its `#[path = "..."]` value when the
+/// declaration carries one, ignoring comments and strings.
+pub fn cfg_test_mod_declarations(text: &str) -> Vec<(String, Option<String>)> {
+    let raw: Vec<char> = text.chars().collect();
+    let mut chars = raw.clone();
     blank_non_code(&mut chars);
-    let mut names = Vec::new();
+    let mut declarations = Vec::new();
     let mut i = 0;
     while i < chars.len() {
         if chars[i] == '#'
             && chars.get(i + 1) == Some(&'[')
             && is_cfg_test(&chars, i)
-            && let Some(name) = cfg_test_mod_declaration_name(&chars, i)
+            && let Some((name, mod_at)) = cfg_test_mod_declaration_name(&chars, i)
         {
-            names.push(name);
+            declarations.push((name, path_attribute(&raw, i, mod_at)));
         }
         i += 1;
     }
-    names
+    declarations
 }
 
-fn cfg_test_mod_declaration_name(chars: &[char], hash: usize) -> Option<String> {
-    let (name_start, mut j) = after_cfg_test_mod(chars, hash)?;
+fn cfg_test_mod_declaration_name(chars: &[char], hash: usize) -> Option<(String, usize)> {
+    let (mod_at, _, mut j) = after_cfg_test_mod(chars, hash)?;
     let mut name = String::new();
     while j < chars.len() && (chars[j].is_alphanumeric() || chars[j] == '_') {
         name.push(chars[j]);
         j += 1;
     }
     j = skip_whitespace(chars, j);
-    (chars.get(j) == Some(&';') && j > name_start).then_some(name)
+    (chars.get(j) == Some(&';')).then_some((name, mod_at))
 }
 
-fn after_cfg_test_mod(chars: &[char], hash: usize) -> Option<(usize, usize)> {
+/// The `#[path = "..."]` value between `from` and `to` in the raw text.
+fn path_attribute(raw: &[char], from: usize, to: usize) -> Option<String> {
+    let segment: String = raw[from..to].iter().collect();
+    let at = segment.find("#[path")?;
+    let rest = &segment[at..];
+    let open = rest.find('"')?;
+    let close = rest[open + 1..].find('"')? + open + 1;
+    Some(rest[open + 1..close].to_string())
+}
+
+fn after_cfg_test_mod(chars: &[char], hash: usize) -> Option<(usize, usize, usize)> {
     let mut j = skip_past_attribute(chars, hash);
     j = skip_whitespace(chars, j);
     while chars.get(j) == Some(&'#') && chars.get(j + 1) == Some(&'[') {
@@ -70,8 +82,9 @@ fn after_cfg_test_mod(chars: &[char], hash: usize) -> Option<(usize, usize)> {
     if !word_at(chars, j, "mod") {
         return None;
     }
+    let mod_at = j;
     j = skip_whitespace(chars, j + "mod".len());
-    Some((j, j))
+    Some((mod_at, j, j))
 }
 
 /// Past an optional visibility modifier (`pub`, `pub(crate)`, …) at `j`.
@@ -95,6 +108,77 @@ fn skip_visibility(chars: &[char], mut j: usize) -> usize {
         j = skip_whitespace(chars, j);
     }
     j
+}
+
+/// The first-segment members of every grouped `std::{...}` import in a compact view.
+pub fn std_group_members(compact: &str) -> Vec<String> {
+    let chars: Vec<char> = compact.chars().collect();
+    let needle: Vec<char> = "std::{".chars().collect();
+    let mut members = Vec::new();
+    let mut i = 0;
+    while i + needle.len() <= chars.len() {
+        if chars[i..i + needle.len()] == needle[..] {
+            let start = i + needle.len();
+            let mut depth = 1;
+            let mut j = start;
+            while j < chars.len() && depth > 0 {
+                match chars[j] {
+                    '{' => depth += 1,
+                    '}' => depth -= 1,
+                    _ => {}
+                }
+                j += 1;
+            }
+            let inner: String = chars[start..j - 1].iter().collect();
+            for part in inner.split(',') {
+                let member = part
+                    .split_whitespace()
+                    .next()
+                    .unwrap_or_default()
+                    .split("::")
+                    .next()
+                    .unwrap_or_default();
+                if !member.is_empty() {
+                    members.push(member.to_string());
+                }
+            }
+            i = j;
+        } else {
+            i += 1;
+        }
+    }
+    members
+}
+
+/// `view` with whitespace around punctuation removed (runs elsewhere collapsed
+/// to one space), so spaced (`std :: fs`) and grouped (`std::{fs}`) forms match
+/// the same patterns as the compact ones. Line breaks are preserved.
+pub fn compact_code_view(view: &str) -> String {
+    let chars: Vec<char> = view.chars().collect();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if c == ' ' || c == '\t' {
+            let prev = out.chars().last();
+            let next = chars[i..]
+                .iter()
+                .copied()
+                .find(|ch| *ch != ' ' && *ch != '\t');
+            let punct =
+                |o: Option<char>| matches!(o, Some(':' | '!' | '{' | '}' | ',' | '(' | ')'));
+            if !(punct(prev) || punct(next)) {
+                out.push(' ');
+            }
+            while i < chars.len() && (chars[i] == ' ' || chars[i] == '\t') {
+                i += 1;
+            }
+        } else {
+            out.push(c);
+            i += 1;
+        }
+    }
+    out
 }
 
 fn pair(chars: &[char], i: usize) -> (char, char) {
@@ -310,7 +394,7 @@ fn top_level_parts(inner: &str) -> Vec<&str> {
 /// `}` of a `mod name { … }` (following attributes skipped), or the `;` of a
 /// `mod name;` declaration. Other items return `None`.
 fn cfg_test_item_end(chars: &[char], hash: usize) -> Option<usize> {
-    let (_, mut j) = after_cfg_test_mod(chars, hash)?;
+    let (_, _, mut j) = after_cfg_test_mod(chars, hash)?;
     while j < chars.len() && (chars[j].is_alphanumeric() || chars[j] == '_') {
         j += 1;
     }
@@ -372,7 +456,7 @@ fn matching_brace(chars: &[char], open: usize) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
-    use super::{code_view, is_test_file};
+    use super::{code_view, compact_code_view, is_test_file, std_group_members};
     use std::path::Path;
 
     fn hides(before: &str, needle: &str) {
@@ -487,6 +571,16 @@ mod tests {
         assert!(lines[2].contains("let kept"), "third line: {}", lines[2]);
         assert!(!lines[0].contains("std::fs"));
         assert!(!lines[1].contains("std::io"));
+    }
+
+    #[test]
+    fn compact_view_finds_spaced_and_grouped_imports() {
+        let spaced = compact_code_view(&code_view("use std :: fs;\nfn real() {}"));
+        assert!(spaced.contains("std::fs"), "compact view: {spaced}");
+        let grouped = compact_code_view(&code_view("use std :: { fs, io };\nfn real() {}"));
+        let members = std_group_members(&grouped);
+        assert_eq!(members, ["fs", "io"], "compact view: {grouped}");
+        assert!(grouped.contains("fn real"), "compact view: {grouped}");
     }
 
     #[test]

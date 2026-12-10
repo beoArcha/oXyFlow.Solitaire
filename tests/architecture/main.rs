@@ -20,8 +20,10 @@ use manifest::{
 };
 use std::path::{Path, PathBuf};
 
-use rules::{KNOWN_CFG_TEST_MOD_VIOLATIONS, MANIFEST_RULES, SOURCE_RULES, SourceRule};
-use source::{check_source, rule_files, source_text};
+use rules::{
+    KNOWN_CFG_TEST_MOD_VIOLATIONS, MANIFEST_RULES, RAW_COLOR_EXEMPT_FILES, SOURCE_RULES, SourceRule,
+};
+use source::{check_source, pattern_line, rule_files, source_text};
 
 fn source_rule(path: &str) -> &'static SourceRule {
     let message = format!("no source rule row for {path}");
@@ -129,14 +131,19 @@ fn cfg_test_mod_declarations_point_to_test_files() {
     let mut violators = Vec::new();
     for rule in &SOURCE_RULES {
         for file in rule_files(rule) {
-            for name in code_view::cfg_test_mod_declarations(&source_text(&file)) {
-                let base = module_base_dir(&file);
-                let conventional = [
-                    base.join(format!("{name}.rs")),
-                    base.join(&name).join("mod.rs"),
-                ]
-                .iter()
-                .any(|candidate| candidate.exists() && code_view::is_test_file(candidate));
+            for (name, path_attr) in code_view::cfg_test_mod_declarations(&source_text(&file)) {
+                let conventional = if let Some(rel) = &path_attr {
+                    let candidate = file.parent().unwrap_or(Path::new("")).join(rel);
+                    candidate.exists() && code_view::is_test_file(&candidate)
+                } else {
+                    let base = module_base_dir(&file);
+                    [
+                        base.join(format!("{name}.rs")),
+                        base.join(&name).join("mod.rs"),
+                    ]
+                    .iter()
+                    .any(|candidate| candidate.exists() && code_view::is_test_file(candidate))
+                };
                 if !conventional {
                     let relative = file
                         .strip_prefix(manifest_dir)
@@ -185,6 +192,113 @@ fn audio_source_contains_no_io_fs_env_net_process_or_printing() {
 }
 
 #[test]
+fn tui_source_contains_no_files_network_process_or_printing() {
+    check_source(source_rule("crates/tui/src"));
+}
+
+#[test]
+fn snapshot_source_contains_no_files_network_process_or_printing() {
+    check_source(source_rule("dev/snapshot/src"));
+}
+
+#[test]
+fn mcp_source_knows_no_game_crate() {
+    check_source(source_rule("dev/mcp-server/src"));
+}
+
+fn relative_to_manifest(file: &Path) -> String {
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    file.strip_prefix(manifest_dir)
+        .unwrap_or(file)
+        .display()
+        .to_string()
+        .replace('\\', "/")
+}
+
+fn line_has_color_ctor(line: &str) -> bool {
+    let mut rest = line;
+    while let Some(at) = rest.find("Color::") {
+        let before = rest[..at].chars().last();
+        if !before.is_some_and(|c| c.is_alphanumeric() || c == '_') {
+            return true;
+        }
+        rest = &rest[at + "Color::".len()..];
+    }
+    false
+}
+
+#[test]
+fn no_raw_colors_outside_theme_in_tui() {
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for (exempt, _reason) in &RAW_COLOR_EXEMPT_FILES {
+        assert!(
+            manifest_dir.join(exempt).exists(),
+            "raw-color exempt file {exempt} no longer exists; update RAW_COLOR_EXEMPT_FILES"
+        );
+    }
+    for file in rule_files(source_rule("crates/tui/src")) {
+        if code_view::is_test_file(&file) {
+            continue;
+        }
+        let relative = relative_to_manifest(&file);
+        if relative.starts_with("crates/tui/src/theme/")
+            || relative == "crates/tui/src/widgets/language_picker/draw.rs"
+            || RAW_COLOR_EXEMPT_FILES
+                .iter()
+                .any(|(path, _)| *path == relative)
+        {
+            continue;
+        }
+        let view = code_view::code_view(&source_text(&file));
+        for (index, line) in view.lines().enumerate() {
+            assert!(
+                !line_has_color_ctor(line),
+                "{relative}:{}: raw `Color::` outside theme tokens (exempt only: {})",
+                index + 1,
+                RAW_COLOR_EXEMPT_FILES
+                    .iter()
+                    .map(|(path, _)| *path)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            );
+        }
+    }
+}
+
+#[test]
+fn tui_never_calls_oxysol_core_deal_directly() {
+    for file in rule_files(source_rule("crates/tui/src")) {
+        if code_view::is_test_file(&file) {
+            continue;
+        }
+        let relative = relative_to_manifest(&file);
+        let view = code_view::code_view(&source_text(&file));
+        let line = pattern_line(&view, "oxysol_core::deal");
+        assert!(
+            line == 0,
+            "{relative}:{line}: direct `oxysol_core::deal` call; deal only through Session"
+        );
+        let compact = code_view::compact_code_view(&view);
+        for needle in ["deal(", "deal_with("] {
+            let mut rest = &compact[..];
+            while let Some(at) = rest.find(needle) {
+                let before = rest[..at].chars().last();
+                let path_or_method = matches!(before, Some('.' | ':'))
+                    || before.is_some_and(|c| c.is_alphanumeric() || c == '_');
+                let fn_def = rest[..at].trim_end().ends_with("fn");
+                let upto = rest.as_ptr() as usize - compact.as_ptr() as usize + at;
+                let line_no = compact[..upto].matches('\n').count() + 1;
+                assert!(
+                    path_or_method || fn_def,
+                    "{relative}:{line_no}: bare `{needle}` call; deal only through Session and the tui Query"
+                );
+                rest = &rest[at + needle.len()..];
+            }
+        }
+    }
+}
+
+#[test]
 fn core_lib_does_not_contain_pub_mod_games() {
     check_source(source_rule("crates/core/src/lib.rs"));
 }
@@ -206,6 +320,8 @@ fn rusqlite_is_declared_only_by_the_root_package() {
         "crates/mst/Cargo.toml",
         "crates/music/Cargo.toml",
         "crates/tui/Cargo.toml",
+        "dev/mcp-server/Cargo.toml",
+        "dev/snapshot/Cargo.toml",
         "xtask/Cargo.toml",
     ] {
         assert!(
