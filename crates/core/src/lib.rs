@@ -7,6 +7,7 @@ pub mod deck;
 pub mod game;
 mod games;
 pub mod moves;
+pub mod notation;
 pub mod pile;
 pub mod rng;
 pub mod rules;
