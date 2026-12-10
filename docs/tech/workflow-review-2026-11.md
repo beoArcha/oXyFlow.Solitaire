@@ -28,7 +28,7 @@ P3 when convenient) and a proposed task card title with the ID left as `O-??`.
 | PRs that are `docs:` | 22 of 60 |
 | Most-touched files in 60 PRs | `architecture.md` 26, `task_list/README.md` 16, `phase-3.md` 15, `accessibility_tests.rs` 14, `locales/{en-US,pl-PL}/board.toml` 14 each, `settings/tests.rs` 12, `app.rs` 10 |
 | Local `cargo xtask check --quick`, cold, Windows | **420 s**, passed |
-| Worktrees under `~/.t3/worktrees/oXyFlow.Solitare` | 130 directories, 111 registered in `git worktree list`, 98 with a `target/` |
+| Worktrees in the agent worktree folder | 130 directories, 111 registered in `git worktree list`, 98 with a `target/` |
 
 ## Summary
 
@@ -346,7 +346,7 @@ Antigravity text tasks state it in `micro.md`'s common rules.
 
 ### C4. ~100 stale worktrees, no hygiene rule — P2, S
 
-**Observation.** 130 directories under `~/.t3/worktrees/oXyFlow.Solitare`, 111 registered worktrees,
+**Observation.** 130 directories in the agent worktree folder, 111 registered worktrees,
 98 with their own `target/` (this worktree's `target/` is 2.4 GB after one `--quick`). Nineteen directories are
 no longer registered with git. Nothing in `workflow.md` or AGENTS.md says when a worktree is removed.
 
@@ -400,10 +400,10 @@ fresh worktrees, so most items target that.
 1 m 34 s, first test build 44 s, second test build 1 m 04 s (B1), tests ≈ 90 s. Each of the 98
 worktrees compiles all dependencies from scratch into its own `target/`.
 
-**Recommendation.** Install `sccache` once on the owner's machine and set `RUSTC_WRAPPER=sccache`
+**Recommendation.** Install `sccache` once on the developer machine and set `RUSTC_WRAPPER=sccache`
 in the user environment (not in the repo, so CI is unaffected). Dependencies then compile once
-across all worktrees. Add a Windows Defender exclusion for `~/.t3/worktrees` and
-`%LOCALAPPDATA%\Mozilla\sccache` — real-time scanning of `target/` is a known large slowdown on
+across all worktrees. Add a Windows Defender exclusion for the agent worktree folder and
+the sccache cache — real-time scanning of `target/` is a known large slowdown on
 Windows. Document both in `workflow.md` ("Local setup on Windows"). Expected: cold worktree
 checks drop to roughly the workspace-crate compile time.
 
