@@ -171,7 +171,7 @@ Accessibility is a requirement in oXySol, not a finishing touch. The details are
 - Focus is marked by a symbol (`►`, or `>` in ASCII), and the two lines under the board say in words where the
   cursor is (`Now:`) and what you can do there (`Do:`).
 - Color never carries meaning alone: suits are signs (♠ ♥ ♦ ♣) beside the rank, picked cards and targets have
-  their own marks, events are announced with ✓ or ✗, and an achievement not yet earned shows `·` and "Not yet"
+  their own marks, events are announced with √ or ×, and an achievement not yet earned shows `·` and "Not yet"
   instead of its icon and date.
 - **Low vision**, offered on first start and in Settings, sets 7:1 contrast in any theme, the largest cards that fit,
   a thick aura, bold rank and suit and, in the classic Windows console, a larger font. Turning it off restores your
