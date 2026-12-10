@@ -21,10 +21,10 @@ names the file and the line. A debugger that needs the full information gets it 
 
 | Command | What it runs | CI |
 |---|---|---|
-| `cargo xtask check --quick` | fmt check, `mst check`, Clippy `-D warnings`, `cargo check -p oxysol-tui --all-targets` without `dev`, lint (including conflict markers in every tracked file), every default test target, plus the `oxysol` tests that need `--features oxysol/dev-bridge` | run before opening a PR |
-| `cargo xtask check --pr origin/main` | fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, `architecture` and `e2e`, then unit and integration tests of the affected packages (`oxysol-tui` once, with `dev`; the `dev-bridge` tests when `oxysol` is affected); a documentation-only change runs `cargo xtask docs` instead | `pr.yml` |
+| `cargo xtask check --quick` | fmt check, `mst check`, Clippy `-D warnings`, `cargo check -p oxysol-tui --all-targets` without `dev`, lint (including conflict markers in every tracked file), every default test target, plus the `oxysol-mcp` unit tests and the `oxysol` tests that need `--features oxysol/dev-mcp` (a superset of `dev-bridge`) | run before opening a PR |
+| `cargo xtask check --pr origin/main` | fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, `architecture` and `e2e`, then unit and integration tests of the affected packages (`oxysol-tui` once, with `dev`; the `dev-mcp` step — `oxysol-mcp` unit tests plus the `dev-bridge`/`dev_mcp` tests of `oxysol` — when `oxysol` is affected, which a `dev/mcp-server/**` change selects through its dependent `oxysol`); a documentation-only change runs `cargo xtask docs` instead | `pr.yml` |
 | `cargo xtask docs` | conflict-marker and decision-ID lints and a relative-link check over `docs/**/*.md`, `README.md` and `AGENTS.md` (anchors are not checked) | docs-only PRs, local |
-| `cargo xtask check` | everything: fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, all default test targets, the `dev-bridge` tests, then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
+| `cargo xtask check` | everything: fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, all default test targets, the `oxysol-mcp` unit tests and the `dev-mcp` tests, then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
 | `cargo xtask mst fmt [--check]` | formats every `.mst` sheet under `assets/audio/`; `--check` writes nothing, names each unformatted file and fails | authoring |
 | `cargo xtask mst build` | parses and checks every `.mst` sheet, writes sibling `.mid` files and regenerates `assets/audio/manifest.toml` (writes nothing on error; idempotent) | authoring |
 | `cargo xtask mst check` | checks `.mst` formatting, rules, compiled `.mid` bytes, SHA-512 hashes, `assets/audio/manifest.toml` and orphans without writing | static gate of every `check` mode |
@@ -39,7 +39,10 @@ names the file and the line. A debugger that needs the full information gets it 
 
 Since P8-45 the `dev-bridge` step runs only the tests that the default build does not have: the
 `dev_bridge` module, the command-line tests of the script flags in `src/cli/dev_script_tests.rs` and
-`tests/integration/dev_bridge*.rs`, 60 in all. It no longer repeats the `oxysol-tui` tests, which the
+`tests/integration/dev_bridge*.rs`. Since P8-08 the step builds with `--features dev-mcp` (a superset
+of `dev-bridge`), so `tests/integration/dev_mcp.rs` runs in it too, and a preceding `dev-mcp` step runs
+the `oxysol-mcp` unit tests (`cargo test -p oxysol-mcp --lib`); both steps count their passed tests in
+`xtask/src/check/bridge.rs`. It no longer repeats the `oxysol-tui` tests, which the
 workspace run builds with `dev` anyway and which `check --pr` names for a single package. The step
 counts the passed tests and fails below the number in `xtask/src/check/bridge.rs`, so a filter that
 matches nothing cannot turn it into a step that passes without running anything; a new bridge test needs
@@ -56,7 +59,8 @@ check --pr origin/main` is the same gate CI runs (`preflight --ci` runs it after
 
 Affected packages (T-22): `crates/audio` selects `oxysol-audio`, `oxysol` and `xtask`; `crates/core` selects `oxysol-core`, `oxysol-tui` and `oxysol`;
 `crates/mst` selects `oxysol-mst`; `crates/music` selects `oxysol-music`, `oxysol-audio`, `oxysol` and `xtask`; `crates/tui` selects `oxysol-tui` and `oxysol`;
-`src/` and `tests/` select `oxysol`; `xtask/` selects `xtask`; `metadata.toml` selects `xtask` and
+`src/` and `tests/` select `oxysol`; `dev/mcp-server/` selects `oxysol-mcp` and its dependent `oxysol`;
+`dev/snapshot/` selects `oxysol-snapshot`, `oxysol` and `xtask`; `xtask/` selects `xtask`; `metadata.toml` selects `xtask` and
 `oxysol`; `assets/audio/` selects `oxysol` and `xtask`. `check --pr` tests `oxysol-audio` with `--features device`, so its
 `Player` tests also run for a change to that crate alone. `Cargo.toml`, `Cargo.lock`,
 `rust-toolchain.toml`, `clippy.toml`, `.cargo/`, `.github/`, `locales/` and other paths under

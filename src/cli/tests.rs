@@ -22,6 +22,8 @@ fn test_no_arguments() {
             priority: None,
             #[cfg(feature = "dev-bridge")]
             dev_bridge: false,
+            #[cfg(feature = "dev-mcp")]
+            dev_mcp: false,
             #[cfg(feature = "dev-bridge")]
             dev_log: None,
             #[cfg(feature = "dev-bridge")]
@@ -76,6 +78,33 @@ fn test_dev_log_flag_follows_feature_and_requires_dev_bridge() {
         log_only.unwrap_err(),
         CliError::UnknownArgument("--dev-log".to_owned())
     );
+}
+
+#[test]
+fn test_dev_mcp_flag_follows_feature_and_conflicts_with_bridge() {
+    let result = parse(to_args(&["--dev-mcp"]));
+    #[cfg(feature = "dev-mcp")]
+    assert!(result.unwrap().dev_mcp);
+    #[cfg(not(feature = "dev-mcp"))]
+    assert_eq!(
+        result.unwrap_err(),
+        CliError::UnknownArgument("--dev-mcp".to_owned())
+    );
+
+    #[cfg(feature = "dev-mcp")]
+    {
+        let with_bridge = parse(to_args(&["--dev-mcp", "--dev-bridge"]));
+        assert_eq!(
+            with_bridge.unwrap_err(),
+            CliError::Conflicts {
+                flag: "--dev-mcp",
+                other: "--dev-bridge",
+            }
+        );
+
+        let with_log = parse(to_args(&["--dev-mcp", "--dev-log", "mcp.jsonl"]));
+        assert_eq!(with_log.unwrap().dev_log, Some(PathBuf::from("mcp.jsonl")));
+    }
 }
 
 #[test]
