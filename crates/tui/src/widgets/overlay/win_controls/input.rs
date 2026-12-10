@@ -6,7 +6,7 @@ use super::super::win::{MUTE_ALWAYS, WIN_SLIDER};
 use super::super::win_layout::ControlRects;
 use super::super::win_sound::WinState;
 use super::labels::slider_text;
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, Nav};
 use crate::mouse::{self, contains};
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome};
 
@@ -29,64 +29,45 @@ pub(in crate::widgets::overlay) fn handle_shortcuts(
             _ => {}
         }
     }
-    match action {
-        Some(Action::RunMore) => {
+    let cmd = match action {
+        Some(Action::Board(cmd)) => cmd,
+        Some(
+            Action::Nav(_)
+            | Action::Dock(_)
+            | Action::GameSelect(_)
+            | Action::Settings(_)
+            | Action::Stats(_),
+        )
+        | None => return false,
+    };
+    match cmd {
+        BoardCommand::RunMore => {
             win.step_volume(true);
             true
         }
-        Some(Action::RunLess) => {
+        BoardCommand::RunLess => {
             win.step_volume(false);
             true
         }
-        Some(
-            Action::Up
-            | Action::Down
-            | Action::Left
-            | Action::Right
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Select
-            | Action::Back
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable,
-        )
-        | None => false,
+        BoardCommand::Stock
+        | BoardCommand::QuickMove
+        | BoardCommand::WasteQuickMove
+        | BoardCommand::ZoomIn
+        | BoardCommand::ZoomOut
+        | BoardCommand::ZoomAuto
+        | BoardCommand::Undo
+        | BoardCommand::Redo
+        | BoardCommand::Hint
+        | BoardCommand::Winnable
+        | BoardCommand::Finish
+        | BoardCommand::Guide
+        | BoardCommand::Moves
+        | BoardCommand::Options
+        | BoardCommand::Restart
+        | BoardCommand::NewGame
+        | BoardCommand::Pause
+        | BoardCommand::Menu
+        | BoardCommand::CopySeed => false,
     }
 }
 
@@ -94,7 +75,7 @@ pub(in crate::widgets::overlay) fn handle_slider_key(
     focus: &mut usize,
     win: &mut WinState,
     key: &KeyEvent,
-    action: Option<Action>,
+    action: Option<Nav>,
 ) -> bool {
     if *focus != WIN_SLIDER || !win.sound_controls_active() {
         return false;

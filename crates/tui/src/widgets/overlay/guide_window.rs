@@ -12,7 +12,7 @@ use super::dialog::{self, Geometry};
 use super::help;
 use super::scroll;
 use super::tabs::draw_footer_buttons;
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::{GuideWindowScale, InterfaceSize};
@@ -104,7 +104,7 @@ fn split(body: Rect) -> (Rect, Rect) {
     (text, footer)
 }
 
-fn key_name(action: Action) -> String {
+fn key_name(action: impl Into<Action>) -> String {
     primary_key(action).unwrap_or_default()
 }
 
@@ -142,21 +142,21 @@ pub fn draw(
     let scroll = tf(
         "board.guide.window_scroll",
         &[
-            ("up", &key_name(Action::Up)),
-            ("down", &key_name(Action::Down)),
+            ("up", &key_name(Nav::Up)),
+            ("down", &key_name(Nav::Down)),
         ],
     );
     let close = tf(
         "board.guide.window_close",
         &[
-            ("key", &key_name(Action::Guide)),
-            ("back", &key_name(Action::Back)),
+            ("key", &key_name(BoardCommand::Guide)),
+            ("back", &key_name(Nav::Back)),
         ],
     );
     let segments = [
         Segment::plain(scroll),
         Segment::plain("   "),
-        Segment::button(Action::Guide, close),
+        Segment::button(BoardCommand::Guide, close),
     ];
     let buttons_drawn = draw_footer_buttons(
         frame,
@@ -170,7 +170,7 @@ pub fn draw(
 }
 
 /// Handles a key while the window is open. `None` keeps it open; `Some(effect)` closes it.
-pub fn handle(state: &mut GuideWindow, key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
+pub fn handle(state: &mut GuideWindow, key: &KeyEvent, action: Option<Nav>) -> Option<Effect> {
     if let Some(scrolling) = scroll::key(action, PAGE_LINES) {
         state.scroll = scroll::target(state.scroll, state.max_scroll(), scrolling);
         return None;
@@ -178,52 +178,21 @@ pub fn handle(state: &mut GuideWindow, key: &KeyEvent, action: Option<Action>) -
     match key.code {
         KeyCode::Esc | KeyCode::Enter => return Some(Effect::None),
         _ => match action? {
-            Action::Select | Action::Back | Action::Guide => return Some(Effect::None),
-            Action::Up
-            | Action::Down
-            | Action::Left
-            | Action::Right
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => {}
+            Nav::Select | Nav::Back => return Some(Effect::None),
+            Nav::Up
+            | Nav::Down
+            | Nav::Left
+            | Nav::Right
+            | Nav::FocusNext
+            | Nav::FocusPrevious
+            | Nav::Quit
+            | Nav::ForceQuit
+            | Nav::Help
+            | Nav::Rules
+            | Nav::PageUp
+            | Nav::PageDown
+            | Nav::Home
+            | Nav::End => {}
         },
     }
     None

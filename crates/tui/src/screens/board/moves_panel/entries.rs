@@ -5,7 +5,7 @@
 use oxysol_core::{PileRef, PileSnapshot, StockKind, Variant};
 
 use super::super::moves_reasons::Reason;
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::settings::WasteKey;
 
 mod table;
@@ -89,13 +89,13 @@ pub(super) enum ReasonRule {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct GuideRow {
     pub order: u8,
-    pub actions: &'static [Action],
+    pub actions: &'static [BoardInput],
 }
 
 /// One row of the single board-actions table read by Possible moves, `Do:` and the guide.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct BoardEntry {
-    pub action: Action,
+    pub action: BoardInput,
     pub requires: Requirement,
     pub label: LabelRule,
     pub(super) reason: ReasonRule,
@@ -105,50 +105,43 @@ pub(crate) struct BoardEntry {
 }
 
 /// Exhaustive lookup of the board entry for `action`, or `None` for non-table actions.
-pub(crate) const fn board_entry(action: Action) -> Option<&'static BoardEntry> {
+pub(crate) const fn board_entry(action: BoardInput) -> Option<&'static BoardEntry> {
     let index = match action {
-        Action::Stock => Some(0),
-        Action::Select => Some(1),
-        Action::QuickMove => Some(2),
-        Action::WasteQuickMove => Some(3),
-        Action::Back => Some(4),
-        Action::Hint => Some(5),
-        Action::Winnable => Some(6),
-        Action::Undo => Some(7),
-        Action::Redo => Some(8),
-        Action::Finish => Some(9),
-        Action::Restart => Some(10),
-        Action::NewGame => Some(11),
-        Action::Up | Action::Down | Action::Left | Action::Right => Some(12),
-        Action::RunMore | Action::RunLess => Some(13),
-        Action::ZoomIn | Action::ZoomOut | Action::ZoomAuto => Some(14),
-        Action::CopySeed => Some(15),
-        Action::Rules => Some(16),
-        Action::Help => Some(17),
-        Action::Guide => Some(18),
-        Action::Options => Some(19),
-        Action::Pause => Some(20),
-        Action::Moves => Some(21),
-        Action::FocusNext
-        | Action::FocusPrevious
-        | Action::PageUp
-        | Action::PageDown
-        | Action::Home
-        | Action::End
-        | Action::Quit
-        | Action::ForceQuit
-        | Action::Dock
-        | Action::DockFocus
-        | Action::Menu
-        | Action::Search
-        | Action::ToggleFavourite
-        | Action::ToggleUndo
-        | Action::ToggleWinnable
-        | Action::NextTab
-        | Action::PrevTab
-        | Action::Listen
-        | Action::CheckWinnable
-        | Action::CheckAllWinnable => None,
+        BoardInput::Nav(nav) => match nav {
+            Nav::Select => Some(1),
+            Nav::Back => Some(4),
+            Nav::Up | Nav::Down | Nav::Left | Nav::Right => Some(12),
+            Nav::Rules => Some(16),
+            Nav::Help => Some(17),
+            Nav::FocusNext
+            | Nav::FocusPrevious
+            | Nav::PageUp
+            | Nav::PageDown
+            | Nav::Home
+            | Nav::End
+            | Nav::Quit
+            | Nav::ForceQuit => None,
+        },
+        BoardInput::Command(cmd) => match cmd {
+            BoardCommand::Stock => Some(0),
+            BoardCommand::QuickMove => Some(2),
+            BoardCommand::WasteQuickMove => Some(3),
+            BoardCommand::Hint => Some(5),
+            BoardCommand::Winnable => Some(6),
+            BoardCommand::Undo => Some(7),
+            BoardCommand::Redo => Some(8),
+            BoardCommand::Finish => Some(9),
+            BoardCommand::Restart => Some(10),
+            BoardCommand::NewGame => Some(11),
+            BoardCommand::RunMore | BoardCommand::RunLess => Some(13),
+            BoardCommand::ZoomIn | BoardCommand::ZoomOut | BoardCommand::ZoomAuto => Some(14),
+            BoardCommand::CopySeed => Some(15),
+            BoardCommand::Guide => Some(18),
+            BoardCommand::Options => Some(19),
+            BoardCommand::Pause => Some(20),
+            BoardCommand::Moves => Some(21),
+            BoardCommand::Menu => None,
+        },
     };
     match index {
         Some(index) => Some(&BOARD_ENTRIES[index]),

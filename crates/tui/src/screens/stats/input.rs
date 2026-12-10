@@ -7,7 +7,7 @@ use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 
 use super::list::ListState;
 use super::{StatsScreen, Stop};
-use crate::action::Action;
+use crate::action::{Nav, StatsCommand, StatsInput};
 use crate::app::Screen;
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::Effect;
@@ -27,63 +27,40 @@ impl StatsScreen {
     /// Handles a key press mapped to `action`: Tab and Shift+Tab move the focus, Up and Down (and
     /// Home, End, PgUp, PgDn) move through the list, Enter activates the focused element, `c`
     /// copies the seed, `w` and `W` check winnability, Esc goes back.
-    pub fn handle(&mut self, _key: &KeyEvent, action: Option<Action>) -> Effect {
-        if let Some(forward) = action.and_then(tab_forward) {
-            self.step_focus(forward);
-            return Effect::None;
-        }
+    pub fn handle(&mut self, _key: &KeyEvent, action: Option<StatsInput>) -> Effect {
         let Some(action) = action else {
             return Effect::None;
         };
         match action {
-            Action::Back => return Effect::Goto(Screen::MainMenu),
-            Action::Select => return self.activate(),
-            Action::Up => self.move_selection(|list, len| list.step(-1, len)),
-            Action::Down => self.move_selection(|list, len| list.step(1, len)),
-            Action::PageUp => self.move_selection(|list, len| list.page_by(true, len)),
-            Action::PageDown => self.move_selection(|list, len| list.page_by(false, len)),
-            Action::Home => self.move_selection(|list, len| list.select(0, len)),
-            Action::End => self.move_selection(|list, len| list.select(len, len)),
-            Action::CopySeed => return self.copy(),
-            Action::CheckWinnable => return self.check(false),
-            Action::CheckAllWinnable => return self.check(true),
-            Action::Left
-            | Action::Right
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen => {}
+            StatsInput::Nav(nav) => {
+                if let Some(forward) = tab_forward(nav) {
+                    self.step_focus(forward);
+                    return Effect::None;
+                }
+                match nav {
+                    Nav::Back => return Effect::Goto(Screen::MainMenu),
+                    Nav::Select => return self.activate(),
+                    Nav::Up => self.move_selection(|list, len| list.step(-1, len)),
+                    Nav::Down => self.move_selection(|list, len| list.step(1, len)),
+                    Nav::PageUp => self.move_selection(|list, len| list.page_by(true, len)),
+                    Nav::PageDown => self.move_selection(|list, len| list.page_by(false, len)),
+                    Nav::Home => self.move_selection(|list, len| list.select(0, len)),
+                    Nav::End => self.move_selection(|list, len| list.select(len, len)),
+                    Nav::Left
+                    | Nav::Right
+                    | Nav::FocusNext
+                    | Nav::FocusPrevious
+                    | Nav::Quit
+                    | Nav::ForceQuit
+                    | Nav::Help
+                    | Nav::Rules => {}
+                }
+            }
+            StatsInput::Command(cmd) => match cmd {
+                StatsCommand::CopySeed => return self.copy(),
+                StatsCommand::CheckWinnable => return self.check(false),
+                StatsCommand::CheckAllWinnable => return self.check(true),
+            },
         }
         Effect::None
     }
@@ -92,7 +69,7 @@ impl StatsScreen {
     /// button, which takes the focus.
     pub fn handle_mouse(&mut self, event: &MouseEvent) -> Effect {
         if let Some(action) = wheel_action(event) {
-            let delta = if action == Action::Up { -1 } else { 1 };
+            let delta = if action == Nav::Up { -1 } else { 1 };
             self.move_selection(|list, len| list.step(delta, len));
             return Effect::None;
         }

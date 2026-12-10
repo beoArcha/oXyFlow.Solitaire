@@ -12,7 +12,7 @@ use super::format::{
 };
 use super::time;
 use super::{Button, StatsScreen, Stop};
-use crate::action::Action;
+use crate::action::{Nav, StatsCommand};
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
 use crate::screens::focus::{button_style, marker};
@@ -66,17 +66,17 @@ fn key_line() -> Vec<Segment> {
     vec![
         Segment::plain(t("stats.footer_list")),
         Segment::plain("  "),
-        Segment::button(Action::FocusNext, t("stats.footer_focus")),
+        Segment::button(Nav::FocusNext, t("stats.footer_focus")),
         Segment::plain("  "),
-        Segment::button(Action::Select, t("stats.footer_replay")),
+        Segment::button(Nav::Select, t("stats.footer_replay")),
         Segment::plain("  "),
-        Segment::button(Action::CopySeed, t("stats.footer_copy")),
+        Segment::button(StatsCommand::CopySeed, t("stats.footer_copy")),
         Segment::plain("  "),
-        Segment::button(Action::CheckWinnable, t("stats.footer_check")),
+        Segment::button(StatsCommand::CheckWinnable, t("stats.footer_check")),
         Segment::plain("  "),
-        Segment::button(Action::CheckAllWinnable, t("stats.footer_check_all")),
+        Segment::button(StatsCommand::CheckAllWinnable, t("stats.footer_check_all")),
         Segment::plain("  "),
-        Segment::button(Action::Back, t("stats.footer_back")),
+        Segment::button(Nav::Back, t("stats.footer_back")),
     ]
 }
 

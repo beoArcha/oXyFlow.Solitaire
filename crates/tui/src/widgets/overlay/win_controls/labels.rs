@@ -4,7 +4,7 @@
 use super::super::win::WIN_SLIDER;
 use super::super::win_sound::WinState;
 use super::MUTE_BUTTON_GAP;
-use crate::action::Action;
+use crate::action::Nav;
 use crate::audio::ChannelSettings;
 use crate::i18n::{t, tf};
 use crate::input::{KeySpec, primary_key};
@@ -61,7 +61,7 @@ pub(in crate::widgets::overlay) fn mute_always_label(win: &WinState) -> String {
 }
 
 pub(in crate::widgets::overlay) fn skip_label() -> String {
-    let esc = primary_key(Action::Back).unwrap_or_default();
+    let esc = primary_key(Nav::Back).unwrap_or_default();
     tf("common.dialog.win_skip", &[("key", &esc)])
 }
 
@@ -105,12 +105,12 @@ pub(in crate::widgets::overlay) fn reason_text(win: &WinState) -> Option<String>
 
 fn build_footer(win: &WinState, slider_focused: bool, unicode: bool, animating: bool) -> String {
     let mut parts = Vec::new();
-    let tab = primary_key(Action::FocusNext).unwrap_or_default();
-    let enter = primary_key(Action::Select).unwrap_or_default();
+    let tab = primary_key(Nav::FocusNext).unwrap_or_default();
+    let enter = primary_key(Nav::Select).unwrap_or_default();
     let arrows = if unicode { "◄ ►" } else { "< >" };
     if slider_focused && win.sound_controls_active() {
-        let up = primary_key(Action::Up).unwrap_or_default();
-        let down = primary_key(Action::Down).unwrap_or_default();
+        let up = primary_key(Nav::Up).unwrap_or_default();
+        let down = primary_key(Nav::Down).unwrap_or_default();
         parts.push(tf(
             "common.dialog.win_footer_nav",
             &[("keys", &format!("{up}/{down}/{tab}"))],
@@ -129,7 +129,7 @@ fn build_footer(win: &WinState, slider_focused: bool, unicode: bool, animating: 
             parts.push(tf("common.dialog.win_footer_volume", &[("keys", "+/-")]));
         }
     }
-    let esc = primary_key(Action::Back).unwrap_or_default();
+    let esc = primary_key(Nav::Back).unwrap_or_default();
     let esc_key = if animating {
         "common.dialog.win_footer_skip"
     } else {

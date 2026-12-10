@@ -17,7 +17,7 @@ use super::win_controls::{
     handle_shortcuts, handle_slider_key, mute_always_label, mute_now_label, skip_label,
 };
 use super::win_layout::{WinLayout, layout_for, main_buttons};
-use crate::action::Action;
+use crate::action::{Action, Nav};
 use crate::app::Screen;
 use crate::celebration::CelebrationId;
 use crate::i18n::t;
@@ -219,67 +219,36 @@ pub(super) fn handle(
     if handle_shortcuts(focus, win, key, action) {
         return None;
     }
-    if handle_slider_key(focus, win, key, action) {
+    let nav = action.and_then(Action::nav);
+    if handle_slider_key(focus, win, key, nav) {
         return None;
     }
-    let action = action?;
-    if let Some(forward) = tab_forward(action) {
+    let nav = nav?;
+    if let Some(forward) = tab_forward(nav) {
         win.step_focus(focus, forward);
         return None;
     }
-    match action {
-        Action::Left | Action::Up => win.step_focus(focus, false),
-        Action::Right | Action::Down => win.step_focus(focus, true),
-        Action::Select => return press_focused(focus, win),
-        Action::Back => {
+    match nav {
+        Nav::Left | Nav::Up => win.step_focus(focus, false),
+        Nav::Right | Nav::Down => win.step_focus(focus, true),
+        Nav::Select => return press_focused(focus, win),
+        Nav::Back => {
             if win.is_animating() {
                 win.skip(focus);
             } else {
                 return Some(Effect::None);
             }
         }
-        Action::FocusNext
-        | Action::FocusPrevious
-        | Action::Quit
-        | Action::ForceQuit
-        | Action::Help
-        | Action::Rules
-        | Action::Dock
-        | Action::DockFocus
-        | Action::Guide
-        | Action::Moves
-        | Action::Options
-        | Action::Stock
-        | Action::QuickMove
-        | Action::WasteQuickMove
-        | Action::RunMore
-        | Action::RunLess
-        | Action::ZoomIn
-        | Action::ZoomOut
-        | Action::ZoomAuto
-        | Action::Undo
-        | Action::Redo
-        | Action::Hint
-        | Action::Winnable
-        | Action::Finish
-        | Action::Restart
-        | Action::NewGame
-        | Action::Pause
-        | Action::Menu
-        | Action::CopySeed
-        | Action::PageUp
-        | Action::PageDown
-        | Action::Home
-        | Action::End
-        | Action::Search
-        | Action::ToggleFavourite
-        | Action::ToggleUndo
-        | Action::ToggleWinnable
-        | Action::NextTab
-        | Action::PrevTab
-        | Action::Listen
-        | Action::CheckWinnable
-        | Action::CheckAllWinnable => {}
+        Nav::FocusNext
+        | Nav::FocusPrevious
+        | Nav::Quit
+        | Nav::ForceQuit
+        | Nav::Help
+        | Nav::Rules
+        | Nav::PageUp
+        | Nav::PageDown
+        | Nav::Home
+        | Nav::End => {}
     }
     None
 }

@@ -8,7 +8,7 @@ use ratatui::layout::Rect;
 use super::how_to_play::{HowToPlay, Rules};
 use super::tabs::{self, HelpTab};
 use super::{CommandLine, HelpKeys, command_line, help, help_keys, how_to_play};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::app::Screen;
 use crate::layout::InterfaceSize;
 use crate::mouse;
@@ -139,30 +139,30 @@ impl HelpWindow {
 /// The tab a key switches to. Tab and Shift+Tab step between the main Help tabs from every tab;
 /// Left and Right step the top tabs when the active tab has no sub-tabs. The Help and Rules keys
 /// jump directly.
-pub fn target(tab: HelpTab, key: &KeyEvent, action: Option<Action>) -> Option<HelpTab> {
+pub fn target(tab: HelpTab, key: &KeyEvent, action: Option<Nav>) -> Option<HelpTab> {
     match key.code {
         KeyCode::Tab => return Some(tab.next()),
         KeyCode::BackTab => return Some(tab.previous()),
         _ => {}
     }
     let action = action?;
-    if let Some(target) = HelpTab::from_action(action) {
+    if let Some(target) = HelpTab::from_nav(action) {
         return (target != tab).then_some(target);
     }
     if !tab.has_sub_tabs() {
-        if action == Action::Right {
+        if action == Nav::Right {
             return Some(tab.next());
         }
-        if action == Action::Left {
+        if action == Nav::Left {
             return Some(tab.previous());
         }
     }
     None
 }
 
-pub fn close_help(key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
+pub fn close_help(key: &KeyEvent, action: Option<Nav>) -> Option<Effect> {
     let closes = matches!(key.code, KeyCode::Esc | KeyCode::Enter)
-        || matches!(action, Some(Action::Select | Action::Back));
+        || matches!(action, Some(Nav::Select | Nav::Back));
     closes.then_some(Effect::None)
 }
 
@@ -194,7 +194,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &HelpWindow, ctx: &ViewCtx<'_>
 pub fn handle_for(
     state: &mut HelpWindow,
     key: &KeyEvent,
-    action: Option<Action>,
+    action: Option<Nav>,
     area: Rect,
     size: InterfaceSize,
 ) -> Option<Effect> {

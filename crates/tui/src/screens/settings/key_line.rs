@@ -5,14 +5,14 @@ use super::options::Field;
 use super::tabs::Tab;
 use super::view::is_unavailable_field;
 use super::{FOOTER, SettingsScreen, listen};
-use crate::action::Action;
+use crate::action::{Action, Nav};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::widgets::footer::{KeyHint, Segment, key_segments};
 
 const SOUND_FOOTER: [KeyHint; 3] = [
-    (Action::Select, "settings.footer.toggle"),
+    (Action::Nav(Nav::Select), "settings.footer.toggle"),
     FOOTER[1],
     FOOTER[2],
 ];
@@ -58,8 +58,8 @@ fn arrows(ctx: &ViewCtx<'_>) -> Segment {
 }
 
 fn tabs() -> Segment {
-    let prev = primary_key(Action::FocusPrevious).unwrap_or_default();
-    let next = primary_key(Action::FocusNext).unwrap_or_default();
+    let prev = primary_key(Nav::FocusPrevious).unwrap_or_default();
+    let next = primary_key(Nav::FocusNext).unwrap_or_default();
     Segment::plain(tf(
         "settings.footer.tabs",
         &[("prev", &prev), ("next", &next)],

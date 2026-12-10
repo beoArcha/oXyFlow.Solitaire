@@ -3,7 +3,7 @@
 use oxysol_core::{PileRef, PileSnapshot};
 use ratatui::layout::Rect;
 
-use crate::action::Action;
+use crate::action::Nav;
 use crate::layout::BoardGeometry;
 use crate::screens::focus::step;
 
@@ -17,56 +17,24 @@ pub(super) enum Dir {
 }
 
 impl Dir {
-    pub(super) const fn from_action(action: Action) -> Option<Self> {
+    pub(super) const fn from_nav(action: Nav) -> Option<Self> {
         match action {
-            Action::Up => Some(Dir::Up),
-            Action::Down => Some(Dir::Down),
-            Action::Left => Some(Dir::Left),
-            Action::Right => Some(Dir::Right),
-            Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Select
-            | Action::Back
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => None,
+            Nav::Up => Some(Dir::Up),
+            Nav::Down => Some(Dir::Down),
+            Nav::Left => Some(Dir::Left),
+            Nav::Right => Some(Dir::Right),
+            Nav::FocusNext
+            | Nav::FocusPrevious
+            | Nav::Select
+            | Nav::Back
+            | Nav::PageUp
+            | Nav::PageDown
+            | Nav::Home
+            | Nav::End
+            | Nav::Quit
+            | Nav::ForceQuit
+            | Nav::Help
+            | Nav::Rules => None,
         }
     }
 }

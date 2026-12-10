@@ -8,7 +8,7 @@ use ratatui::layout::{Alignment, Rect};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
-use crate::action::Action;
+use crate::action::GameSelectCommand;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
@@ -47,7 +47,7 @@ pub(super) fn draw_field(
 
 /// Draws the legend of the two marks.
 pub(super) fn draw_legend(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
-    let key = primary_key(Action::ToggleFavourite).unwrap_or_default();
+    let key = primary_key(GameSelectCommand::ToggleFavourite).unwrap_or_default();
     let text = tf(
         "menu.legend",
         &[

@@ -3,7 +3,7 @@
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 
 use super::{CHOICES, Choice, Outcome, Page, SeedScreen};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::screens::main_menu::seed::SeedField;
 use crate::screens::main_menu::seed_levels;
 use oxysol_core::GameOptions;
@@ -14,7 +14,7 @@ impl SeedScreen {
     pub fn handle(
         &mut self,
         key: &KeyEvent,
-        action: Option<Action>,
+        action: Option<Nav>,
         options: GameOptions,
     ) -> Outcome {
         self.notice = None;

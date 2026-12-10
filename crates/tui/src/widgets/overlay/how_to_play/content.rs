@@ -5,7 +5,7 @@ use oxysol_core::GameOptions;
 
 use super::pages::{Control, page, resolve_key};
 use super::state::Rules;
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::input::{binding_for, primary_key};
 use crate::layout::InterfaceSize;
@@ -40,11 +40,11 @@ pub struct Row {
 
 fn placeholders() -> Vec<(&'static str, String)> {
     [
-        ("stock", Action::Stock),
-        ("hint", Action::Hint),
-        ("undo", Action::Undo),
-        ("quick", Action::QuickMove),
-        ("rules", Action::Rules),
+        ("stock", Action::Board(BoardCommand::Stock)),
+        ("hint", Action::Board(BoardCommand::Hint)),
+        ("undo", Action::Board(BoardCommand::Undo)),
+        ("quick", Action::Board(BoardCommand::QuickMove)),
+        ("rules", Action::Nav(Nav::Rules)),
     ]
     .into_iter()
     .map(|(name, action)| (name, primary_key(action).unwrap_or_default()))
@@ -124,7 +124,7 @@ fn push_paragraphs(
 }
 
 fn control_text(control: &Control, waste_key: WasteKey) -> Option<&'static str> {
-    if control.actions == [Action::WasteQuickMove] {
+    if control.actions == [Action::Board(BoardCommand::WasteQuickMove)] {
         waste_key.plays().then(|| waste_key.display().rules_key)
     } else {
         Some(control.text)

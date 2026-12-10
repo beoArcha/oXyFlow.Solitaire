@@ -4,7 +4,7 @@
 use oxysol_core::Session;
 
 use super::priority;
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::widgets::footer::Segment;
@@ -30,28 +30,29 @@ pub(super) struct Guidance {
     /// Parts after the possible ones: restart, options, the key list and the way out. They are
     /// dropped by `drop_order` like the others.
     pub tail: Vec<Part>,
-    pub usable: Vec<Action>,
+    pub usable: Vec<BoardInput>,
 }
 
-pub(super) const ALWAYS: [Action; 14] = [
-    Action::Up,
-    Action::Down,
-    Action::Left,
-    Action::Right,
-    Action::Help,
-    Action::Rules,
-    Action::Guide,
-    Action::Moves,
-    Action::Options,
-    Action::Restart,
-    Action::NewGame,
-    Action::Pause,
-    Action::Menu,
-    Action::Quit,
+pub(super) const ALWAYS: [BoardInput; 14] = [
+    BoardInput::Nav(Nav::Up),
+    BoardInput::Nav(Nav::Down),
+    BoardInput::Nav(Nav::Left),
+    BoardInput::Nav(Nav::Right),
+    BoardInput::Nav(Nav::Help),
+    BoardInput::Nav(Nav::Rules),
+    BoardInput::Command(BoardCommand::Guide),
+    BoardInput::Command(BoardCommand::Moves),
+    BoardInput::Command(BoardCommand::Options),
+    BoardInput::Command(BoardCommand::Restart),
+    BoardInput::Command(BoardCommand::NewGame),
+    BoardInput::Command(BoardCommand::Pause),
+    BoardInput::Command(BoardCommand::Menu),
+    BoardInput::Nav(Nav::Quit),
 ];
 
 /// Builds a clickable `Do:` segment for `action` from its localized template.
-pub(super) fn part(action: Action, key: &str, drop_order: u8) -> Part {
+pub(super) fn part(action: impl Into<Action> + Copy, key: &str, drop_order: u8) -> Part {
+    let action = action.into();
     let name = primary_key(action).unwrap_or_default();
     Part {
         text: tf(key, &[("key", &name)]),
@@ -71,7 +72,7 @@ pub(super) fn plain(key: &str, drop_order: u8) -> Part {
 
 /// Builds the `Do:` segment for changing the run depth.
 pub(super) fn run_part(drop_order: u8) -> Part {
-    let keys = [Action::RunMore, Action::RunLess]
+    let keys = [BoardCommand::RunMore, BoardCommand::RunLess]
         .into_iter()
         .filter_map(primary_key)
         .collect::<Vec<_>>()
@@ -151,7 +152,7 @@ impl Guidance {
             <= width
     }
 
-    fn closed(now_key: &str, possible: Vec<Part>, mut usable: Vec<Action>) -> Self {
+    fn closed(now_key: &str, possible: Vec<Part>, mut usable: Vec<BoardInput>) -> Self {
         usable.extend(ALWAYS);
         Self {
             now: t(now_key).into_owned(),
@@ -167,14 +168,14 @@ impl Guidance {
 /// Esc is taken by a pick, the way to the menu, which is kept longest of the tail.
 pub(super) fn tail(with_menu: bool) -> Vec<Part> {
     let mut parts = vec![
-        part(Action::Restart, "board.action.restart", priority::RESTART),
-        part(Action::Options, "board.action.options", priority::OPTIONS),
-        part(Action::Pause, "board.action.pause", priority::PAUSE),
-        part(Action::Moves, "board.action.moves", priority::MOVES),
-        part(Action::Help, "board.action.help", priority::HELP),
+        part(BoardCommand::Restart, "board.action.restart", priority::RESTART),
+        part(BoardCommand::Options, "board.action.options", priority::OPTIONS),
+        part(BoardCommand::Pause, "board.action.pause", priority::PAUSE),
+        part(BoardCommand::Moves, "board.action.moves", priority::MOVES),
+        part(Nav::Help, "board.action.help", priority::HELP),
     ];
     if with_menu {
-        parts.push(part(Action::Back, "board.action.menu", priority::MENU));
+        parts.push(part(Nav::Back, "board.action.menu", priority::MENU));
     }
     parts
 }
@@ -184,7 +185,7 @@ pub(super) fn won() -> Guidance {
     Guidance::closed(
         "board.action.won",
         vec![part(
-            Action::NewGame,
+            BoardCommand::NewGame,
             "board.action.new_game",
             priority::PRIMARY,
         )],
@@ -197,11 +198,11 @@ pub(super) fn stuck(session: &Session, undo_allowed: bool) -> Guidance {
     let mut possible = Vec::new();
     let mut usable = Vec::new();
     if undo_allowed && session.can_undo() {
-        possible.push(part(Action::Undo, "board.action.undo", priority::UNDO));
-        usable.push(Action::Undo);
+        possible.push(part(BoardCommand::Undo, "board.action.undo", priority::UNDO));
+        usable.push(BoardInput::Command(BoardCommand::Undo));
     }
     possible.push(part(
-        Action::NewGame,
+        BoardCommand::NewGame,
         "board.action.new_game",
         priority::PRIMARY,
     ));

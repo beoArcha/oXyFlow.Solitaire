@@ -4,7 +4,7 @@ use super::banner;
 use super::banner::BannerButton;
 use super::items::{Activation, Entry, entries};
 use super::{MainMenu, MenuFocus, Stage, language_effect};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::app::Modal;
 use crate::mouse::wheel_action;
 use crate::screens::focus::tab_forward;
@@ -14,7 +14,7 @@ use crate::widgets::language_picker::Pointed;
 use crate::widgets::menu_list::MenuList;
 
 impl MainMenu {
-    pub(super) fn handle_items(&mut self, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
+    pub(super) fn handle_items(&mut self, action: Option<Nav>, ctx: &ViewCtx<'_>) -> Effect {
         let entries = entries(ctx.saved.is_some());
         let Some(action) = action else {
             return Effect::None;
@@ -23,7 +23,7 @@ impl MainMenu {
             let chosen = self.picker.on_action(action, ctx.settings.locale);
             return language_effect(chosen, ctx.settings);
         }
-        if action == Action::Back {
+        if action == Nav::Back {
             return Effect::Open(Modal::confirm("board.confirm.quit", Effect::Quit));
         }
         if ctx.settings.low_vision_offered {
@@ -35,11 +35,11 @@ impl MainMenu {
         if self.focus == MenuFocus::Language {
             return self.handle_selector(action, entries.len(), ctx);
         }
-        if !ctx.settings.low_vision_offered && matches!(action, Action::Left | Action::Right) {
+        if !ctx.settings.low_vision_offered && matches!(action, Nav::Left | Nav::Right) {
             self.focus = MenuFocus::Banner(BannerButton::Yes);
             return Effect::None;
         }
-        if action == Action::Up && self.list.focus() == 0 {
+        if action == Nav::Up && self.list.focus() == 0 {
             self.focus = MenuFocus::Language;
             return Effect::None;
         }
@@ -65,16 +65,16 @@ impl MainMenu {
         }
     }
 
-    fn handle_selector(&mut self, action: Action, len: usize, ctx: &ViewCtx<'_>) -> Effect {
+    fn handle_selector(&mut self, action: Nav, len: usize, ctx: &ViewCtx<'_>) -> Effect {
         let to_last = tab_forward(action)
             .map(|forward| !forward)
-            .or_else(|| (action == Action::Up).then_some(true))
-            .or_else(|| (action == Action::Down).then_some(false));
+            .or_else(|| (action == Nav::Up).then_some(true))
+            .or_else(|| (action == Nav::Down).then_some(false));
         if let Some(last) = to_last {
             self.focus = MenuFocus::Items;
             self.list = MenuList::new();
             if last {
-                self.list.on_action(Action::Up, len);
+                self.list.on_action(Nav::Up, len);
             }
             return Effect::None;
         }
@@ -131,7 +131,7 @@ impl MainMenu {
 
     /// The banner's own input while it holds the focus. A key the banner does not use leaves the
     /// focus where it is; a key that closes the banner returns the focus to the items.
-    fn banner_input(&mut self, action: Action, ctx: &ViewCtx<'_>) -> Option<Effect> {
+    fn banner_input(&mut self, action: Nav, ctx: &ViewCtx<'_>) -> Option<Effect> {
         let current = self.banner_focus()?;
         let mut focused = Some(current);
         let effect = banner::handle_action(&mut focused, action, ctx);

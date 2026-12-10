@@ -11,7 +11,7 @@ mod input;
 use super::seed::{SeedField, Step};
 use super::seed_levels::{LevelSeed, Lookup};
 use super::seed_played::Played;
-use crate::action::Action;
+use crate::action::{Action, Nav};
 use crate::i18n::t;
 use crate::storage::GameRecord;
 use crate::widgets::footer::{FooterMap, KeyHint};
@@ -51,12 +51,12 @@ enum Choice {
 const CHOICES: [Choice; 4] = [Choice::Type, Choice::Played, Choice::Random, Choice::Levels];
 
 const OPTIONS_FOOTER: [KeyHint; 2] = [
-    (Action::Select, "menu.footer.open"),
-    (Action::Back, "help.action.back"),
+    (Action::Nav(Nav::Select), "menu.footer.open"),
+    (Action::Nav(Nav::Back), "help.action.back"),
 ];
 const LIST_FOOTER: [KeyHint; 2] = [
-    (Action::Select, "menu.footer.play"),
-    (Action::Back, "help.action.back"),
+    (Action::Nav(Nav::Select), "menu.footer.play"),
+    (Action::Nav(Nav::Back), "help.action.back"),
 ];
 
 const NO_PLAYED_KEY: &str = "menu.seed.played_none";

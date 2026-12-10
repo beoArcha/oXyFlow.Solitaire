@@ -12,7 +12,7 @@ use ratatui::widgets::Paragraph;
 use super::dialog::{self, Button, Geometry};
 use super::help_keys::HelpKeys;
 use super::tabs::{self, HelpTab, draw_footer_buttons, draw_top_tabs, help_footer_segments};
-use crate::action::{Action, HelpGroup};
+use crate::action::{Action, BoardCommand, HelpGroup, Nav};
 use crate::app::Screen;
 use crate::i18n::{t, tf};
 use crate::input::{KEY_TABLE, KeySpec, primary_key};
@@ -125,7 +125,8 @@ pub fn sections_for(scope: Screen, waste_key: WasteKey) -> Vec<Section> {
                 .iter()
                 .filter(|binding| binding.group == group && binding.scope.matches(scope))
                 .filter_map(|binding| {
-                    let label_key = if binding.action == Action::WasteQuickMove {
+                    let label_key =
+                        if binding.action == Action::Board(BoardCommand::WasteQuickMove) {
                         if !waste_key.plays() {
                             return None;
                         }
@@ -238,7 +239,7 @@ impl Columns {
 
 /// The Close button every help-window tab and the guide window share; its label names the key.
 pub(crate) fn buttons() -> Vec<Button> {
-    let key = primary_key(Action::Back).unwrap_or_default();
+    let key = primary_key(Nav::Back).unwrap_or_default();
     vec![Button {
         label: tf("help.rules.close", &[("key", &key)]),
         focused: true,

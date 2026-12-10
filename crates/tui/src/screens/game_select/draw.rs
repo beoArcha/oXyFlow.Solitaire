@@ -9,7 +9,7 @@ use ratatui::widgets::Paragraph;
 use super::list::Content;
 use super::rows::{self, FocusItem, Row};
 use super::{CHROME_ROWS, Focus, GameSelect, Purpose, hints, label_of, search, toggles};
-use crate::action::Action;
+use crate::action::{Action, GameSelectCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
@@ -17,7 +17,8 @@ use crate::theme::Token;
 use crate::widgets::footer::{self, Segment};
 use oxysol_core::Variant;
 
-fn key_button(action: Action, label_key: &str) -> Option<Segment> {
+fn key_button(action: impl Into<Action> + Copy, label_key: &str) -> Option<Segment> {
+    let action = action.into();
     let key = primary_key(action)?;
     Some(Segment::button(action, format!("{key} {}", t(label_key))))
 }
@@ -100,7 +101,7 @@ impl GameSelect {
         let mut segments = Vec::new();
         if let Some(label_key) =
             select_label_key(self.purpose, self.focus, rows, focused, filtering)
-            && let Some(button) = key_button(Action::Select, label_key)
+            && let Some(button) = key_button(Nav::Select, label_key)
         {
             push_segment(&mut segments, button);
         }
@@ -109,7 +110,7 @@ impl GameSelect {
         } else {
             "help.action.back"
         };
-        if let Some(button) = key_button(Action::Back, back_key) {
+        if let Some(button) = key_button(Nav::Back, back_key) {
             push_segment(&mut segments, button);
         }
         if self.captures_text() {
@@ -119,23 +120,23 @@ impl GameSelect {
             );
             return segments;
         }
-        if let Some(button) = key_button(Action::Help, "help.action.help") {
+        if let Some(button) = key_button(Nav::Help, "help.action.help") {
             push_segment(&mut segments, button);
         }
         if self.focus == Focus::List
             && matches!(focused, Some(FocusItem::Variant(_)))
-            && let Some(button) = key_button(Action::ToggleFavourite, "menu.footer.favorite")
+            && let Some(button) = key_button(GameSelectCommand::ToggleFavourite, "menu.footer.favorite")
         {
             push_segment(&mut segments, button);
         }
-        if let Some(button) = key_button(Action::ToggleUndo, "help.action.undo") {
+        if let Some(button) = key_button(GameSelectCommand::ToggleUndo, "help.action.undo") {
             push_segment(&mut segments, button);
         }
-        if let Some(button) = key_button(Action::Search, "menu.search.label") {
+        if let Some(button) = key_button(GameSelectCommand::Search, "menu.search.label") {
             push_segment(&mut segments, button);
         }
         if self.offers_winnable()
-            && let Some(button) = key_button(Action::ToggleWinnable, "menu.footer.winnable")
+            && let Some(button) = key_button(GameSelectCommand::ToggleWinnable, "menu.footer.winnable")
         {
             push_segment(&mut segments, button);
         }

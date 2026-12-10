@@ -39,14 +39,14 @@ use self::typed_value::TypedValue;
 pub(crate) use self::values::unavailable_reason_key;
 use self::view::{CHROME_ROWS, ListView, draw_description, draw_list, draw_title, list_width};
 use super::{Effect, ViewCtx};
-use crate::action::Action;
+use crate::action::{Action, Nav};
 use crate::widgets::footer::{self, FooterMap, KeyHint};
 use crate::widgets::sound_row::SoundRow;
 
 pub(crate) const FOOTER: [KeyHint; 3] = [
-    (Action::Select, "settings.footer.change"),
-    (Action::Back, "help.action.back"),
-    (Action::Help, "help.action.help"),
+    (Action::Nav(Nav::Select), "settings.footer.change"),
+    (Action::Nav(Nav::Back), "help.action.back"),
+    (Action::Nav(Nav::Help), "help.action.help"),
 ];
 
 /// State of the settings screen: active tab, per-tab focus and scroll, and last drawn hit boxes.

@@ -6,7 +6,7 @@ use super::options::{Field, SoundField, SoundSlider, Step};
 use super::typed_value::{TypedOutcome, TypedValue};
 use super::values::changed_for_facts;
 use super::view::is_unavailable_field;
-use crate::action::Action;
+use crate::action::{Action, Nav, SettingsCommand, SettingsInput};
 use crate::app::{Modal, Screen};
 use crate::audio::ChannelSettings;
 use crate::screens::{Effect, ViewCtx};
@@ -73,7 +73,12 @@ impl SettingsScreen {
     }
 
     /// Handles keyboard focus, tabs, setting changes and the typed sound-row field.
-    pub fn handle(&mut self, key: &KeyEvent, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
+    pub fn handle(
+        &mut self,
+        key: &KeyEvent,
+        action: Option<SettingsInput>,
+        ctx: &ViewCtx<'_>,
+    ) -> Effect {
         self.repair_focus(ctx);
         if key.kind != KeyEventKind::Release {
             self.genre_refused = false;
@@ -84,12 +89,16 @@ impl SettingsScreen {
         let Some(field) = self.focused_field() else {
             return Effect::None;
         };
+        let nav = match action {
+            Some(SettingsInput::Nav(nav)) => Some(nav),
+            Some(SettingsInput::Command(_)) | None => None,
+        };
         if let Field::Sound(SoundField::Slider(slider)) = field
             && !is_unavailable_field(field, ctx)
             && !is_blocked(field, ctx)
         {
             let current = slider.channel_settings(ctx.settings);
-            match sound_row::handle_key(key, action, current, true) {
+            match sound_row::handle_key(key, nav, current, true) {
                 KeyOutcome::StartTyping(text) => {
                     self.typed = Some(TypedValue::new(slider, text));
                     return Effect::None;
@@ -102,67 +111,48 @@ impl SettingsScreen {
             }
         }
         match action {
-            Some(Action::Back) => Effect::Goto(Screen::MainMenu),
-            Some(Action::Listen) => self.listen(ctx),
-            Some(Action::Left) => self.change_field(Some(field), Step::Previous, ctx),
-            Some(Action::Right) => self.change_field(Some(field), Step::Next, ctx),
-            Some(Action::Select) => self.activate_field(Some(field), ctx),
-            Some(Action::FocusNext | Action::NextTab) => {
-                self.switch_tab(self.tab.next());
-                Effect::None
-            }
-            Some(Action::FocusPrevious | Action::PrevTab) => {
-                self.switch_tab(self.tab.previous());
-                Effect::None
-            }
-            Some(Action::Down) => {
-                self.move_focus(true, ctx);
-                Effect::None
-            }
-            Some(Action::Up) => {
-                self.move_focus(false, ctx);
-                Effect::None
-            }
-            None
-            | Some(
-                Action::PageUp
-                | Action::PageDown
-                | Action::Home
-                | Action::End
-                | Action::Quit
-                | Action::ForceQuit
-                | Action::Help
-                | Action::Rules
-                | Action::Dock
-                | Action::DockFocus
-                | Action::Guide
-                | Action::Moves
-                | Action::Options
-                | Action::Stock
-                | Action::QuickMove
-                | Action::WasteQuickMove
-                | Action::RunMore
-                | Action::RunLess
-                | Action::ZoomIn
-                | Action::ZoomOut
-                | Action::ZoomAuto
-                | Action::Undo
-                | Action::Redo
-                | Action::Hint
-                | Action::Winnable
-                | Action::Finish
-                | Action::Restart
-                | Action::NewGame
-                | Action::Pause
-                | Action::Menu
-                | Action::CopySeed
-                | Action::Search
-                | Action::ToggleFavourite
-                | Action::ToggleUndo
-                | Action::ToggleWinnable
-                | Action::CheckWinnable
-                | Action::CheckAllWinnable,
-            ) => Effect::None,
+            Some(SettingsInput::Nav(nav)) => match nav {
+                Nav::Back => Effect::Goto(Screen::MainMenu),
+                Nav::Left => self.change_field(Some(field), Step::Previous, ctx),
+                Nav::Right => self.change_field(Some(field), Step::Next, ctx),
+                Nav::Select => self.activate_field(Some(field), ctx),
+                Nav::FocusNext => {
+                    self.switch_tab(self.tab.next());
+                    Effect::None
+                }
+                Nav::FocusPrevious => {
+                    self.switch_tab(self.tab.previous());
+                    Effect::None
+                }
+                Nav::Down => {
+                    self.move_focus(true, ctx);
+                    Effect::None
+                }
+                Nav::Up => {
+                    self.move_focus(false, ctx);
+                    Effect::None
+                }
+                Nav::PageUp
+                | Nav::PageDown
+                | Nav::Home
+                | Nav::End
+                | Nav::Quit
+                | Nav::ForceQuit
+                | Nav::Help
+                | Nav::Rules => Effect::None,
+            },
+            Some(SettingsInput::Command(cmd)) => match cmd {
+                SettingsCommand::Listen => self.listen(ctx),
+                SettingsCommand::NextTab => {
+                    self.switch_tab(self.tab.next());
+                    Effect::None
+                }
+                SettingsCommand::PrevTab => {
+                    self.switch_tab(self.tab.previous());
+                    Effect::None
+                }
+            },
+            None => Effect::None,
         }
     }
 

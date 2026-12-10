@@ -1,7 +1,7 @@
 //! The Win screen topic of the Keys tab: keys that only apply while the win dialog is open.
 
 use super::{Row, Section};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::i18n::t;
 use crate::input::{KeySpec, primary_key};
 
@@ -27,7 +27,7 @@ pub(super) fn section() -> Section {
                 text: t("help.win.volume").into_owned(),
             },
             Row {
-                keys: primary_key(Action::Back).unwrap_or_default(),
+                keys: primary_key(Nav::Back).unwrap_or_default(),
                 text: t("help.win.skip").into_owned(),
             },
         ],

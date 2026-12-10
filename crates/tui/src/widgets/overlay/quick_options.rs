@@ -12,7 +12,7 @@ use ratatui::widgets::{Paragraph, Wrap};
 
 use super::dialog::{self, Button, Geometry};
 use super::{quick_aids, quick_sound};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::audio::ChannelSettings;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
@@ -114,7 +114,7 @@ impl QuickOptions {
 fn buttons(state: &QuickOptions) -> Vec<Button> {
     let close = tf(
         "help.rules.close",
-        &[("key", &primary_key(Action::Back).unwrap_or_default())],
+        &[("key", &primary_key(Nav::Back).unwrap_or_default())],
     );
     vec![Button {
         label: close,
@@ -189,15 +189,15 @@ pub(super) fn row_style(focused: bool, ctx: &ViewCtx<'_>) -> Style {
 }
 
 fn footer_text() -> String {
-    let key = |action| primary_key(action).unwrap_or_default();
+    let key = |action: Nav| primary_key(action).unwrap_or_default();
     tf(
         "board.options.footer",
         &[
-            ("up", &key(Action::Up)),
-            ("down", &key(Action::Down)),
-            ("left", &key(Action::Left)),
-            ("right", &key(Action::Right)),
-            ("select", &key(Action::Select)),
+            ("up", &key(Nav::Up)),
+            ("down", &key(Nav::Down)),
+            ("left", &key(Nav::Left)),
+            ("right", &key(Nav::Right)),
+            ("select", &key(Nav::Select)),
         ],
     )
 }
@@ -234,7 +234,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &QuickOptions, ctx: &ViewCtx<'
 }
 
 /// Handles a key while the dialog is open. `None` keeps it open; `Some(effect)` closes it.
-pub fn handle(state: &mut QuickOptions, key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
+pub fn handle(state: &mut QuickOptions, key: &KeyEvent, action: Option<Nav>) -> Option<Effect> {
     state.repair_focus();
     if quick_sound::key(state, key, action) {
         return None;
@@ -245,53 +245,22 @@ pub fn handle(state: &mut QuickOptions, key: &KeyEvent, action: Option<Action>) 
         return None;
     }
     match action {
-        Action::Up => state.step_focus(false),
-        Action::Down => state.step_focus(true),
-        Action::Left => state.sideways(false),
-        Action::Right => state.sideways(true),
-        Action::Select => return state.press(),
-        Action::Back | Action::Options => return Some(Effect::None),
-        Action::FocusNext
-        | Action::FocusPrevious
-        | Action::PageUp
-        | Action::PageDown
-        | Action::Home
-        | Action::End
-        | Action::Quit
-        | Action::ForceQuit
-        | Action::Help
-        | Action::Rules
-        | Action::Dock
-        | Action::DockFocus
-        | Action::Guide
-        | Action::Moves
-        | Action::Stock
-        | Action::QuickMove
-        | Action::WasteQuickMove
-        | Action::RunMore
-        | Action::RunLess
-        | Action::ZoomIn
-        | Action::ZoomOut
-        | Action::ZoomAuto
-        | Action::Undo
-        | Action::Redo
-        | Action::Hint
-        | Action::Winnable
-        | Action::Finish
-        | Action::Restart
-        | Action::NewGame
-        | Action::Pause
-        | Action::Menu
-        | Action::CopySeed
-        | Action::Search
-        | Action::ToggleFavourite
-        | Action::ToggleUndo
-        | Action::ToggleWinnable
-        | Action::NextTab
-        | Action::PrevTab
-        | Action::Listen
-        | Action::CheckWinnable
-        | Action::CheckAllWinnable => {}
+        Nav::Up => state.step_focus(false),
+        Nav::Down => state.step_focus(true),
+        Nav::Left => state.sideways(false),
+        Nav::Right => state.sideways(true),
+        Nav::Select => return state.press(),
+        Nav::Back => return Some(Effect::None),
+        Nav::FocusNext
+        | Nav::FocusPrevious
+        | Nav::PageUp
+        | Nav::PageDown
+        | Nav::Home
+        | Nav::End
+        | Nav::Quit
+        | Nav::ForceQuit
+        | Nav::Help
+        | Nav::Rules => {}
     }
     None
 }

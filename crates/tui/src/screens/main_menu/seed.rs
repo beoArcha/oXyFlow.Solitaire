@@ -10,7 +10,7 @@ use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
-use crate::action::Action;
+use crate::action::Nav;
 use crate::i18n::t;
 use crate::mouse::{contains, left_press};
 use crate::screens::ViewCtx;
@@ -123,23 +123,40 @@ impl SeedField {
     /// Handles a key press. Tab and Shift+Tab move the focus. With the field focused, characters
     /// are typed, Backspace deletes and Enter submits; with a button focused, Enter or Space presses
     /// it and Left and Right switch between the two buttons.
-    pub fn handle_key(&mut self, key: &KeyEvent, action: Option<Action>) -> Step {
+    pub fn handle_key(&mut self, key: &KeyEvent, action: Option<Nav>) -> Step {
         if let Some(forward) = action.and_then(tab_forward) {
             self.focus = step(self.focus, STOPS.len(), forward);
             return Step::Stay;
         }
-        match (self.stop(), action) {
-            (Stop::Field, _) => self.type_key(key),
-            (Stop::Button(button), Some(Action::Select)) => self.press(button),
-            (Stop::Button(_), Some(Action::Left | Action::Right)) => {
-                self.focus = if self.focus == CONTINUE {
-                    BACK
-                } else {
-                    CONTINUE
-                };
-                Step::Stay
-            }
-            (Stop::Button(_), _) => Step::Stay,
+        match self.stop() {
+            Stop::Field => self.type_key(key),
+            Stop::Button(button) => match action {
+                Some(Nav::Select) => self.press(button),
+                Some(Nav::Left | Nav::Right) => {
+                    self.focus = if self.focus == CONTINUE {
+                        BACK
+                    } else {
+                        CONTINUE
+                    };
+                    Step::Stay
+                }
+                Some(
+                    Nav::Up
+                    | Nav::Down
+                    | Nav::FocusNext
+                    | Nav::FocusPrevious
+                    | Nav::Back
+                    | Nav::PageUp
+                    | Nav::PageDown
+                    | Nav::Home
+                    | Nav::End
+                    | Nav::Quit
+                    | Nav::ForceQuit
+                    | Nav::Help
+                    | Nav::Rules,
+                )
+                | None => Step::Stay,
+            },
         }
     }
 

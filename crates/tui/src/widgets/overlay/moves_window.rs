@@ -12,7 +12,7 @@ use ratatui::widgets::Paragraph;
 
 use super::dialog::{self, Button, Geometry};
 use super::help;
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
@@ -114,7 +114,7 @@ fn with_reason(entry: &MoveEntry) -> MoveEntry {
     }
 }
 
-fn key_name(action: Action) -> String {
+fn key_name(action: impl Into<Action>) -> String {
     primary_key(action).unwrap_or_default()
 }
 
@@ -146,22 +146,22 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &MovesWindow, ctx: &ViewCtx<'_
     let hint = tf(
         "board.moves.window_footer",
         &[
-            ("up", &key_name(Action::Up)),
-            ("down", &key_name(Action::Down)),
-            ("select", &key_name(Action::Select)),
+            ("up", &key_name(Nav::Up)),
+            ("down", &key_name(Nav::Down)),
+            ("select", &key_name(Nav::Select)),
         ],
     );
     let close = tf(
         "board.moves.window_close",
         &[
-            ("key", &key_name(Action::Moves)),
-            ("back", &key_name(Action::Back)),
+            ("key", &key_name(BoardCommand::Moves)),
+            ("back", &key_name(Nav::Back)),
         ],
     );
     let segments = [
         Segment::plain(hint),
         Segment::plain("   "),
-        Segment::button(Action::Moves, close),
+        Segment::button(BoardCommand::Moves, close),
     ];
     let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
     let buttons_drawn = footer::draw(
@@ -177,60 +177,29 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &MovesWindow, ctx: &ViewCtx<'_
 }
 
 /// Handles a key while the window is open. `None` keeps it open; `Some(effect)` closes it.
-pub fn handle(state: &mut MovesWindow, _key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
+pub fn handle(state: &mut MovesWindow, _key: &KeyEvent, action: Option<Nav>) -> Option<Effect> {
     let action = action?;
     if let Some(forward) = tab_forward(action) {
         state.focus_by(forward);
         return None;
     }
     match action {
-        Action::Up => state.focus_by(false),
-        Action::Down => state.focus_by(true),
-        Action::Select => return state.run_focused(),
-        Action::Back | Action::Moves => return Some(Effect::None),
-        Action::Left
-        | Action::Right
-        | Action::FocusNext
-        | Action::FocusPrevious
-        | Action::PageUp
-        | Action::PageDown
-        | Action::Home
-        | Action::End
-        | Action::Quit
-        | Action::ForceQuit
-        | Action::Help
-        | Action::Rules
-        | Action::Dock
-        | Action::DockFocus
-        | Action::Guide
-        | Action::Options
-        | Action::Stock
-        | Action::QuickMove
-        | Action::WasteQuickMove
-        | Action::RunMore
-        | Action::RunLess
-        | Action::ZoomIn
-        | Action::ZoomOut
-        | Action::ZoomAuto
-        | Action::Undo
-        | Action::Redo
-        | Action::Hint
-        | Action::Winnable
-        | Action::Finish
-        | Action::Restart
-        | Action::NewGame
-        | Action::Pause
-        | Action::Menu
-        | Action::CopySeed
-        | Action::Search
-        | Action::ToggleFavourite
-        | Action::ToggleUndo
-        | Action::ToggleWinnable
-        | Action::NextTab
-        | Action::PrevTab
-        | Action::Listen
-        | Action::CheckWinnable
-        | Action::CheckAllWinnable => {}
+        Nav::Up => state.focus_by(false),
+        Nav::Down => state.focus_by(true),
+        Nav::Select => return state.run_focused(),
+        Nav::Back => return Some(Effect::None),
+        Nav::Left
+        | Nav::Right
+        | Nav::FocusNext
+        | Nav::FocusPrevious
+        | Nav::PageUp
+        | Nav::PageDown
+        | Nav::Home
+        | Nav::End
+        | Nav::Quit
+        | Nav::ForceQuit
+        | Nav::Help
+        | Nav::Rules => {}
     }
     None
 }

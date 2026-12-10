@@ -27,7 +27,7 @@ pub use self::state::{HowToPlay, Rules, RulesContext};
 pub use self::view::geometry;
 pub use self::view::{draw, geometry_for};
 use super::dialog;
-use crate::action::Action;
+use crate::action::Nav;
 use crate::layout::InterfaceSize;
 use crate::mouse;
 use crate::screens::Effect;
@@ -51,7 +51,7 @@ pub fn handle(
 pub fn handle_for(
     state: &mut HowToPlay,
     _key: &KeyEvent,
-    action: Option<Action>,
+    action: Option<Nav>,
     area: Rect,
     size: InterfaceSize,
 ) -> Option<Effect> {
@@ -65,53 +65,21 @@ pub fn handle_for(
         return None;
     }
     match action? {
-        Action::Left => state.switch(false),
-        Action::Right => state.switch(true),
-        Action::Select | Action::Back => return Some(Effect::None),
-        Action::Up
-        | Action::Down
-        | Action::FocusNext
-        | Action::FocusPrevious
-        | Action::Quit
-        | Action::ForceQuit
-        | Action::Help
-        | Action::Rules
-        | Action::Dock
-        | Action::DockFocus
-        | Action::Guide
-        | Action::Moves
-        | Action::Options
-        | Action::Stock
-        | Action::QuickMove
-        | Action::WasteQuickMove
-        | Action::RunMore
-        | Action::RunLess
-        | Action::ZoomIn
-        | Action::ZoomOut
-        | Action::ZoomAuto
-        | Action::Undo
-        | Action::Redo
-        | Action::Hint
-        | Action::Winnable
-        | Action::Finish
-        | Action::Restart
-        | Action::NewGame
-        | Action::Pause
-        | Action::Menu
-        | Action::CopySeed
-        | Action::PageUp
-        | Action::PageDown
-        | Action::Home
-        | Action::End
-        | Action::Search
-        | Action::ToggleFavourite
-        | Action::ToggleUndo
-        | Action::ToggleWinnable
-        | Action::NextTab
-        | Action::PrevTab
-        | Action::Listen
-        | Action::CheckWinnable
-        | Action::CheckAllWinnable => {}
+        Nav::Left => state.switch(false),
+        Nav::Right => state.switch(true),
+        Nav::Select | Nav::Back => return Some(Effect::None),
+        Nav::Up
+        | Nav::Down
+        | Nav::FocusNext
+        | Nav::FocusPrevious
+        | Nav::Quit
+        | Nav::ForceQuit
+        | Nav::Help
+        | Nav::Rules
+        | Nav::PageUp
+        | Nav::PageDown
+        | Nav::Home
+        | Nav::End => {}
     }
     None
 }

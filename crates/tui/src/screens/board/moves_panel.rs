@@ -15,7 +15,7 @@ use super::choices::quick;
 use super::cursor::{Cursor, cycle_edge, end_pile};
 use super::moves_reasons::{Reason, pile_len, reason_key, stock_reason};
 use super::status;
-use crate::action::Action;
+use crate::action::{BoardInput, Nav};
 use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::i18n::t;
@@ -234,65 +234,37 @@ impl BoardScreen {
     /// A key while the panel has the focus: Up and Down choose an entry, Enter and Space run it,
     /// Esc and Left and Right return to the board. `None` for any other action, which the board
     /// handles as usual.
-    pub(super) fn panel_key(&mut self, action: Action) -> Option<Effect> {
+    pub(super) fn panel_key(&mut self, action: BoardInput) -> Option<Effect> {
         let index = self.panel_focus.filter(|_| self.moves_shown())?;
         let entries = self.move_entries();
-        match action {
-            Action::Up => {
+        let nav = match action {
+            BoardInput::Nav(nav) => nav,
+            BoardInput::Command(_) => return None,
+        };
+        match nav {
+            Nav::Up => {
                 self.panel_focus = Some(index.saturating_sub(1));
                 Some(Effect::None)
             }
-            Action::Down => {
+            Nav::Down => {
                 self.panel_focus = Some((index + 1).min(entries.len().saturating_sub(1)));
                 Some(Effect::None)
             }
-            Action::Select => Some(self.run_entry(entries.get(index))),
-            Action::Back | Action::Left | Action::Right => {
+            Nav::Select => Some(self.run_entry(entries.get(index))),
+            Nav::Back | Nav::Left | Nav::Right => {
                 self.leave_panel();
                 Some(Effect::None)
             }
-            Action::FocusNext
-            | Action::FocusPrevious
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => None,
+            Nav::FocusNext
+            | Nav::FocusPrevious
+            | Nav::PageUp
+            | Nav::PageDown
+            | Nav::Home
+            | Nav::End
+            | Nav::Quit
+            | Nav::ForceQuit
+            | Nav::Help
+            | Nav::Rules => None,
         }
     }
 
@@ -306,7 +278,7 @@ impl BoardScreen {
             self.cue(SoundCue::Illegal);
             return Effect::None;
         }
-        if matches!(entry.action, Action::Select | Action::Back) {
+        if matches!(entry.action, BoardInput::Nav(Nav::Select | Nav::Back)) {
             self.leave_panel();
         }
         self.dispatch(entry.action)

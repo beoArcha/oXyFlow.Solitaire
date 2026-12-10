@@ -9,7 +9,7 @@ use ratatui::layout::Rect;
 use super::dialog::{self, Button, Geometry, Text};
 use super::graphics_check::GraphicsCheck;
 use super::{no_moves, pause, search};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::app::{Modal, SearchCommand, SearchProgress};
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
@@ -221,66 +221,33 @@ impl TextDialog {
 
     /// The effect of the key's action: Tab, Shift+Tab and the arrows move the focus, Enter presses
     /// the focused button, Esc does what Esc means for this dialog. `None` keeps the dialog open.
-    pub fn handle(&mut self, action: Option<Action>) -> Option<Effect> {
+    pub fn handle(&mut self, action: Option<Nav>) -> Option<Effect> {
         let action = action?;
         let moves_focus = matches!(
             action,
-            Action::Left | Action::Right | Action::Up | Action::Down
+            Nav::Left | Nav::Right | Nav::Up | Nav::Down
         ) || tab_forward(action).is_some();
-        let forward = tab_forward(action).unwrap_or(!matches!(action, Action::Left | Action::Up));
+        let forward = tab_forward(action).unwrap_or(!matches!(action, Nav::Left | Nav::Up));
         if moves_focus && self.step_focus(forward) {
             return None;
         }
         match action {
-            Action::Back => Some(self.back()),
-            Action::Select => Some(self.press(self.focus_index())),
-            Action::Pause if self.is_pause() => Some(Effect::None),
-            Action::Pause
-            | Action::Up
-            | Action::Down
-            | Action::Left
-            | Action::Right
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Menu
-            | Action::CopySeed
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => None,
+            Nav::Back => Some(self.back()),
+            Nav::Select => Some(self.press(self.focus_index())),
+            Nav::Up
+            | Nav::Down
+            | Nav::Left
+            | Nav::Right
+            | Nav::FocusNext
+            | Nav::FocusPrevious
+            | Nav::Quit
+            | Nav::ForceQuit
+            | Nav::Help
+            | Nav::Rules
+            | Nav::PageUp
+            | Nav::PageDown
+            | Nav::Home
+            | Nav::End => None,
         }
     }
 
@@ -295,7 +262,7 @@ impl TextDialog {
         }
     }
 
-    fn is_pause(&self) -> bool {
+    pub(super) fn is_pause(&self) -> bool {
         match self {
             TextDialog::Pause { .. } => true,
             TextDialog::Confirm { .. }

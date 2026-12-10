@@ -10,7 +10,7 @@ use oxysol_core::Move;
 use super::BoardScreen;
 use super::guidance::{self, Part};
 use super::status;
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::audio::SoundCue;
 use crate::screens::Effect;
 use crate::storage::counters::MoveSource;
@@ -71,15 +71,16 @@ impl BoardScreen {
 
     /// Offers the finish in the action line when the player has to ask for it: a forced win that
     /// is not played out by itself.
-    pub(super) fn push_finish(&self, possible: &mut Vec<Part>, usable: &mut Vec<Action>) {
+    pub(super) fn push_finish(&self, possible: &mut Vec<Part>, usable: &mut Vec<BoardInput>) {
         let offered = self.forced.is_some() && (!self.drawn.aids.auto_finish || self.declined);
         if offered {
+            let finish = BoardInput::Command(BoardCommand::Finish);
             possible.push(guidance::part(
-                Action::Finish,
+                finish,
                 "board.action.finish",
                 super::priority::FINISH,
             ));
-            usable.push(Action::Finish);
+            usable.push(finish);
         }
     }
 

@@ -9,7 +9,7 @@ use ratatui::symbols::border;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Clear, Paragraph};
 
-use crate::action::Action;
+use crate::action::Nav;
 use crate::i18n::t;
 use crate::mouse::{contains, left_press};
 use crate::screens::focus::marker;
@@ -81,53 +81,21 @@ enum BannerInput {
 }
 
 impl BannerInput {
-    fn from_action(action: Action) -> Option<Self> {
+    fn from_nav(action: Nav) -> Option<Self> {
         match action {
-            Action::Left | Action::Right => Some(Self::Toggle),
-            Action::FocusNext => Some(Self::Tab(true)),
-            Action::FocusPrevious => Some(Self::Tab(false)),
-            Action::Select => Some(Self::Select),
-            Action::Up | Action::Down | Action::Back => Some(Self::Leave),
-            Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => None,
+            Nav::Left | Nav::Right => Some(Self::Toggle),
+            Nav::FocusNext => Some(Self::Tab(true)),
+            Nav::FocusPrevious => Some(Self::Tab(false)),
+            Nav::Select => Some(Self::Select),
+            Nav::Up | Nav::Down | Nav::Back => Some(Self::Leave),
+            Nav::PageUp
+            | Nav::PageDown
+            | Nav::Home
+            | Nav::End
+            | Nav::Quit
+            | Nav::ForceQuit
+            | Nav::Help
+            | Nav::Rules => None,
         }
     }
 }
@@ -166,11 +134,11 @@ fn handle_input(
 /// when the focus leaves back to the menu list.
 pub(super) fn handle_action(
     focused: &mut Option<BannerButton>,
-    action: Action,
+    action: Nav,
     ctx: &ViewCtx<'_>,
 ) -> Option<Effect> {
     let current = (*focused)?;
-    let input = BannerInput::from_action(action)?;
+    let input = BannerInput::from_nav(action)?;
     Some(handle_input(focused, current, input, ctx))
 }
 

@@ -1,7 +1,7 @@
 use super::list::ListView;
 use super::rows::{FocusItem, Heading, Row};
 use super::{Effect, Focus, GameSelect};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::screens::ViewCtx;
 use oxysol_core::Variant;
 
@@ -27,7 +27,7 @@ impl GameSelect {
                 self.list.focus_last(&rows);
             }
         } else {
-            let step_action = if down { Action::Down } else { Action::Up };
+            let step_action = if down { Nav::Down } else { Nav::Up };
             self.list
                 .step_action(step_action, &rows, &ctx.settings.favourites);
         }
