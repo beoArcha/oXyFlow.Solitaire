@@ -1,33 +1,13 @@
 //! Localized messages of the last event, shown at the right end of the `Now:` row, and what a
 //! position shows.
 
-use oxysol_core::{Move, MoveError, PileSnapshot};
+use oxysol_core::{Move, PileSnapshot};
 
 use super::BoardScreen;
 use crate::announce::Look;
 use crate::events::Notice;
 use crate::i18n::{t, tf};
 use crate::widgets::text::clip;
-
-/// Localization key of the message for a rejected move. Every [`MoveError`] has one; the match is
-/// exhaustive on purpose, so a new variant cannot be forgotten.
-pub(super) const fn error_key(error: &MoveError) -> &'static str {
-    match error {
-        MoveError::Unsupported => "board.error.unsupported",
-        MoveError::NoSuchPile(_) => "board.error.no_such_pile",
-        MoveError::EmptySource(_) => "board.error.empty_source",
-        MoveError::FaceDown => "board.error.face_down",
-        MoveError::InvalidSequence => "board.error.invalid_sequence",
-        MoveError::TargetRejects => "board.error.target_rejects",
-        MoveError::StockEmpty => "board.error.stock_empty",
-        MoveError::EmptyColumnBlocksDeal => "board.error.empty_column_blocks_deal",
-        MoveError::PassesExhausted => "board.error.passes_exhausted",
-        MoveError::CountOutOfRange { .. } => "board.error.count_out_of_range",
-        MoveError::NotEnoughSpace => "board.error.not_enough_space",
-        MoveError::NotAPair => "board.error.not_a_pair",
-        MoveError::Blocked => "board.error.blocked",
-    }
-}
 
 pub(super) const NO_TARGETS: &str = "board.status.no_targets";
 pub(super) const NOTHING_TO_UNDO: &str = "board.status.nothing_to_undo";

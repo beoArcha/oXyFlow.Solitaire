@@ -235,13 +235,15 @@ fn tab_goes_from_the_last_pile_through_the_panel_and_wraps_to_the_first_pile() {
     assert_eq!(board(&h).panel_focus, None);
     assert_eq!(cursor(&h).0, PileRef::Stock);
     assert!(piles > 0);
+    let on_stock = entries(&h).len();
+    assert_eq!(on_stock, count - 1, "the stock is one row, not two");
     h.send(crate::input::Input::Key(
         ratatui::crossterm::event::KeyEvent::new(
             KeyCode::BackTab,
             ratatui::crossterm::event::KeyModifiers::SHIFT,
         ),
     ));
-    assert_eq!(board(&h).panel_focus, Some(count - 1));
+    assert_eq!(board(&h).panel_focus, Some(on_stock - 1));
 }
 
 #[test]
@@ -425,9 +427,8 @@ fn spider_and_klondike_name_their_own_stock_entry() {
     assert!(legal(&klondike).contains(&Move::Stock));
     assert_eq!(entry(&klondike, BoardCommand::Stock).label, "Turn stock");
     put_cursor(&mut klondike, PileRef::Stock);
-    assert_eq!(entry(&klondike, Nav::Select).label, "Turn stock");
     let text = klondike.text();
-    assert!(text.contains("Enter: turn stock"), "{text}");
+    assert_eq!(text.matches("Turn stock").count(), 1, "{text}");
     assert!(text.contains("turn stock"), "{text}");
     assert!(!text.contains("Turn waste over"), "{text}");
     put_cursor(&mut klondike, PileRef::Tableau(0));
@@ -482,7 +483,7 @@ fn golf_and_tripeaks_hide_waste_quick_move_and_golf_hides_run_size_hint() {
 }
 
 #[test]
-fn select_and_stock_give_the_same_reason_on_an_exhausted_empty_stock() {
+fn the_stock_row_names_the_used_up_passes_of_an_empty_stock() {
     for variant in [
         Variant::Golf,
         Variant::TriPeaks,
@@ -494,14 +495,17 @@ fn select_and_stock_give_the_same_reason_on_an_exhausted_empty_stock() {
         }
         put_cursor(&mut h, PileRef::Stock);
         let stock_entry = entry(&h, BoardCommand::Stock);
-        let select_entry = entry(&h, Nav::Select);
         assert!(!stock_entry.active, "{variant:?}");
-        assert!(!select_entry.active, "{variant:?}");
-        assert_eq!(select_entry.reason, stock_entry.reason, "{variant:?}");
         assert_eq!(
-            select_entry.reason.as_deref(),
+            stock_entry.reason.as_deref(),
             Some("No passes left"),
             "{variant:?}"
+        );
+        assert!(
+            !entries(&h)
+                .iter()
+                .any(|entry| entry.action == BoardInput::Nav(Nav::Select)),
+            "{variant:?}: the stock is one row, not two"
         );
     }
 }

@@ -3,7 +3,8 @@
 use oxysol_core::{Move, MoveError, PileRef, PileSnapshot, Variant};
 
 use super::choices::{Choice, choices, quick, waste_quick, waste_to};
-use super::status::{self, error_key};
+use super::moves_reasons::status_key;
+use super::status;
 use super::{BoardScreen, Pick};
 use crate::app::Modal;
 use crate::audio::SoundCue;
@@ -219,12 +220,16 @@ impl BoardScreen {
     }
 
     fn reject(&mut self, error: &MoveError) {
-        self.status = Some(if self.is_won() {
-            status::SOLVED
-        } else {
-            error_key(error)
-        });
+        self.status = Some(self.refusal_key(error));
         self.cue(SoundCue::Illegal);
+    }
+
+    /// The sentence of a refused move: "solved" once the game is won, else the engine's reason.
+    fn refusal_key(&self, error: &MoveError) -> &'static str {
+        match self.session.as_ref() {
+            Some(session) if !self.is_won() => status_key(session, error),
+            _ => status::SOLVED,
+        }
     }
 
     pub(super) fn play(&mut self, mv: Move) -> Effect {

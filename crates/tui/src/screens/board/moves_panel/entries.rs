@@ -1,10 +1,12 @@
 //! The single [`BOARD_ENTRIES`] table that Possible moves, `Do:` and the guide's `Keys` section
 //! all read, together with the shared stock-action naming function [`stock_label_key`]. Adding a
-//! board action is one row in [`BOARD_ENTRIES`].
+//! board action is one row in [`BOARD_ENTRIES`], plus its label and its reason on the panel.
 
-use oxysol_core::{PileRef, PileSnapshot, StockKind, Variant};
+use oxysol_core::{PileRef, PileSnapshot, Session, StockKind, Variant};
 
-use super::super::moves_reasons::Reason;
+use super::super::BoardScreen;
+use super::super::choices::quick;
+use super::super::moves_reasons::{Reason, select_reason, stock_reason, waste_reason};
 use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::settings::WasteKey;
 
@@ -160,5 +162,83 @@ pub(crate) const fn stock_label_key(stock: StockKind, surface: Surface) -> &'sta
         }
         (StockKind::DrawToWaste | StockKind::None, Surface::Do) => "board.action.turn_stock",
         (StockKind::DrawToWaste | StockKind::None, Surface::Guide) => "board.guide.stock",
+    }
+}
+
+impl BoardScreen {
+    /// The label of `rule` on the panel, or `None` when the panel leaves the row out: the cursor on
+    /// the stock offers the one `Turn stock` row the table already lists.
+    pub(super) fn panel_label(&self, session: &Session, rule: LabelRule) -> Option<&'static str> {
+        let stock = session.variant().spec().stock;
+        let pairs = session.variant().spec().pair_removal;
+        match rule {
+            LabelRule::Stock => Some(stock_label_key(stock, Surface::Panel)),
+            LabelRule::Select if self.pick.is_some() => Some(if pairs {
+                "board.moves.label.remove"
+            } else {
+                "board.moves.label.drop"
+            }),
+            LabelRule::Select if self.cursor.pile == PileRef::Stock => None,
+            LabelRule::Select => Some(if pairs {
+                "board.moves.label.pick"
+            } else {
+                "board.moves.label.pick_up"
+            }),
+            LabelRule::QuickMove if self.drawn.aids.quick_move && self.quick_to_foundation() => {
+                Some("board.moves.label.foundation")
+            }
+            LabelRule::QuickMove => Some("board.moves.label.quick"),
+            LabelRule::WasteQuickMove => {
+                let display = self.drawn.aids.waste_key.display();
+                Some(if self.waste_quick_to_foundation(session) {
+                    display.moves_foundation_key
+                } else {
+                    display.moves_key
+                })
+            }
+            LabelRule::Fixed { panel, .. } => panel,
+        }
+    }
+
+    /// Why the entry of `rule` cannot run now.
+    pub(super) fn reason_for(&self, session: &Session, rule: ReasonRule) -> Reason {
+        if session.game().is_won() {
+            return Reason::Won;
+        }
+        let carrying = self.pick.is_some();
+        match rule {
+            ReasonRule::Stock if carrying => Reason::Carrying,
+            ReasonRule::Stock => stock_reason(session),
+            ReasonRule::Select => select_reason(self, session),
+            ReasonRule::QuickMove if self.drawn.aids.quick_move => Reason::NoQuick,
+            ReasonRule::QuickMove => Reason::QuickOff,
+            ReasonRule::WasteQuickMove => waste_reason(self, session),
+            ReasonRule::CarryingThen(_) if carrying => Reason::Carrying,
+            ReasonRule::CarryingThen(fallback) => fallback,
+            ReasonRule::Undo(_) if !self.undo_allowed => Reason::UndoOff,
+            ReasonRule::Undo(_) if carrying => Reason::Carrying,
+            ReasonRule::Undo(fallback) => fallback,
+            ReasonRule::Fixed(reason) => reason,
+            ReasonRule::AlwaysActive => Reason::Blocked,
+        }
+    }
+
+    fn quick_to_foundation(&self) -> bool {
+        let best = match &self.pick {
+            Some(pick) => quick(&pick.choices),
+            None => self
+                .candidates(self.cursor.pile, self.cursor.depth)
+                .ok()
+                .and_then(|(_, found)| quick(&found)),
+        };
+        best.and_then(|choice| choice.target)
+            .is_some_and(PileRef::is_foundation)
+    }
+
+    fn waste_quick_to_foundation(&self, session: &Session) -> bool {
+        let target = self
+            .waste_move(&session.game().legal_moves())
+            .and_then(|choice| choice.target);
+        target.is_some_and(PileRef::is_foundation)
     }
 }

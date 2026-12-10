@@ -30,6 +30,7 @@ mod quick;
 mod quick_look;
 mod quick_off;
 mod recycle;
+mod refusals;
 mod restarts;
 mod run_wrap;
 mod three_blind_mice;
