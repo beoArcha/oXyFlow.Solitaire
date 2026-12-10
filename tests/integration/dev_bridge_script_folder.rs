@@ -3,7 +3,7 @@
 
 use std::fs;
 
-use super::dev_script_support::{
+use super::support::program::{
     SHORT, frame_files, read_bytes, read_json, read_text, run_script, stderr_of, write_scenario,
 };
 

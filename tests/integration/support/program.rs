@@ -1,7 +1,8 @@
-//! Helpers shared by the `--dev-script` integration tests: running the program, writing scenario
-//! files and reading the output folder.
+//! Running the built program as a child process and reading what it writes: the dev bridge over its
+//! standard input, a `--dev-script` run over its output folder, and the images of both.
 
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
@@ -26,6 +27,55 @@ pub(crate) fn oxysol(args: &[String]) -> Result<Output, String> {
         .stdin(Stdio::null())
         .output()
         .map_err(|err| format!("spawn oxysol: {err}"))
+}
+
+/// Runs the program with `lines` on its standard input, one line each, and returns its output.
+pub(crate) fn run_with_input(args: &[&str], lines: &[&str]) -> Result<Output, String> {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_oxysol"))
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|err| format!("spawn oxysol: {err}"))?;
+    let mut stdin = child.stdin.take().ok_or("stdin not piped")?;
+    for line in lines {
+        writeln!(stdin, "{line}").map_err(|err| format!("write stdin: {err}"))?;
+    }
+    drop(stdin);
+    child
+        .wait_with_output()
+        .map_err(|err| format!("wait child: {err}"))
+}
+
+/// The dev bridge run over `lines`: its exit code, its raw output and one parsed response per line.
+/// Its stderr must be empty; a bridge that logs an unexpected line fails the test here.
+pub(crate) fn bridge(args: &[&str], lines: &[&str]) -> Result<(i32, Vec<u8>, Vec<Value>), String> {
+    let output = run_with_input(args, lines)?;
+    let stderr = stderr_of(&output);
+    assert!(stderr.is_empty(), "unexpected stderr: {stderr}");
+    let stdout =
+        String::from_utf8(output.stdout.clone()).map_err(|err| format!("utf8 stdout: {err}"))?;
+    let parsed = stdout
+        .lines()
+        .map(|line| {
+            serde_json::from_str::<Value>(line)
+                .map_err(|err| format!("invalid JSON line {line:?}: {err}"))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok((output.status.code().unwrap_or(-1), output.stdout, parsed))
+}
+
+pub(crate) fn bridge_responses(args: &[&str], lines: &[&str]) -> Result<(i32, Vec<Value>), String> {
+    let (code, _, parsed) = bridge(args, lines)?;
+    Ok((code, parsed))
+}
+
+/// The dev bridge run over JSON commands, written to its standard input one line each.
+pub(crate) fn bridge_values(args: &[&str], values: &[Value]) -> Result<(i32, Vec<Value>), String> {
+    let lines: Vec<String> = values.iter().map(Value::to_string).collect();
+    let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+    bridge_responses(args, &lines)
 }
 
 pub(crate) fn path_arg(path: &Path) -> String {
