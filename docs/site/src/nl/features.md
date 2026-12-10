@@ -130,7 +130,7 @@ Vijf thema's: **Donker** en **Licht** voor het dagelijks spel, **Hoog contrast**
   elkaar moet houden, uit elkaar blijft. Het **vierkleurendek** geeft elke kaartkleur een eigen tint: schoppen zwart,
   harten rood, ruiten blauw en klaveren groen.
 - **Kleur is nooit het enige signaal.** De kleuren staan als tekens (♠ ♥ ♦ ♣) naast de rang, het item met focus heeft
-  een symbool, opgepakte kaarten en doelen hebben hun eigen markeringen, winbaarheidsresultaten dragen ✓, ✗ of ?, en
+  een symbool, opgepakte kaarten en doelen hebben hun eigen markeringen, winbaarheidsresultaten dragen √, × of ?, en
   twee regels onder het speelveld zeggen in woorden waar de cursor staat (`Nu:`) en wat je daar kunt doen (`Actie:`). De
   [toegankelijkheidspagina](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) van de
   wiki heeft de details.

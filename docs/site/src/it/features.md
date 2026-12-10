@@ -132,7 +132,7 @@ Cinque temi: **Scuro** e **Chiaro** per il gioco di ogni giorno, **Contrasto ele
   che devi distinguere resti distinguibile. Il **mazzo a quattro colori** dà a ogni seme il suo colore: picche nere,
   cuori rossi, quadri blu e fiori verdi.
 - **Il colore non è mai l'unico segnale.** I semi sono segni (♠ ♥ ♦ ♣) accanto al grado, l'elemento a fuoco è segnato
-  da un simbolo, le carte prese e le mete hanno segni propri, i risultati di risolvibilità portano ✓, ✗ o ?, e due righe
+  da un simbolo, le carte prese e le mete hanno segni propri, i risultati di risolvibilità portano √, × o ?, e due righe
   sotto il tavolo dicono a parole dove si trova il cursore (`Ora:`) e che cosa puoi fare lì (`Fai:`). La
   [pagina sull'accessibilità](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) della
   wiki ha i dettagli.
