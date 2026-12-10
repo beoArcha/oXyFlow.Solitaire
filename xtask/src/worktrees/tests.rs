@@ -123,12 +123,33 @@ fn set_up(name: &str) -> Fixture {
         template.path(),
         base.path(),
     );
-    let fixture = Fixture { base };
-    let mut repair = vec!["worktree".to_owned(), "repair".to_owned()];
-    repair.extend(WORKTREES.map(|folder| text(&fixture.path().join(folder)).to_owned()));
-    let args: Vec<&str> = repair.iter().map(String::as_str).collect();
-    git(&fixture.repo(), &args);
-    fixture
+    relink_worktrees(base.path());
+    Fixture { base }
+}
+
+/// Writes both links of every copied worktree afresh, pointing at the copy. Rewriting the old text is not enough,
+/// because git may store the template under another spelling of the same folder (a Windows short name, a symlink),
+/// and `git worktree repair` would follow such a link and rewrite the template's own files while a parallel test
+/// copies them. Git names the admin folder of a worktree after the worktree folder.
+fn relink_worktrees(copy: &Path) {
+    for folder in WORKTREES {
+        let worktree = copy.join(folder);
+        let admin = copy.join("repo/.git/worktrees").join(folder);
+        fs::write(
+            worktree.join(".git"),
+            format!("gitdir: {}\n", slashed(&admin)),
+        )
+        .expect("write the worktree link");
+        fs::write(
+            admin.join("gitdir"),
+            format!("{}\n", slashed(&worktree.join(".git"))),
+        )
+        .expect("write the admin link");
+    }
+}
+
+fn slashed(path: &Path) -> String {
+    path.to_string_lossy().replace('\\', "/")
 }
 
 fn build_template() -> Fixture {

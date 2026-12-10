@@ -21,7 +21,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 8 | 53 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 16 | 47 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
 
 ## Roles
@@ -497,8 +497,8 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-04 | Card style: Russian suits (Unicode) | Small | P7-04 | TODO |
 | P8-05 | Game: Canfield | Medium | P7-05, P8-28 | DRAFT |
 | P8-07 | Layout linter: `--dev-strict` gate | Small | P8-06, P7-08 | DONE |
-| P8-69 | Snapshot crate: the SVG and PNG pictures as an injected tool | Medium | P8-06 | TODO |
-| P8-08 | MCP inside the game: `--dev-mcp` | Medium (three parts, T-78) | P8-06, P7-07, P8-69 | TODO |
+| P8-69 | Snapshot crate: the SVG and PNG pictures as an injected tool | Medium | P8-06 | DONE |
+| P8-08 | MCP inside the game: `--dev-mcp` | Medium (three parts, T-78) | P8-06, P7-07, P8-69 | DONE |
 | P8-09 | Jazz piece 2 | Medium | P7-51 | TODO |
 | P8-10 | Pop piece 2 | Medium | P7-51 | TODO |
 | P8-11 | Electro piece 2 | Medium | P7-51 | TODO |
@@ -509,13 +509,13 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-15 | Clean code: the screens of `oxysol-tui` | Medium | P8-14, P8-06, O-148 | TODO |
 | P8-16 | Clean code: the rest of `oxysol-tui` | Medium | P8-15 | TODO |
 | P8-17 | Clean code: the application, the sound crates and `xtask` | Medium | P8-16, O-152 | TODO |
-| P8-22 | Integration tests: one shared harness, the missing storage tests | Medium | P7-53, P7-54 | TODO |
-| P8-26 | E2E tests of the binary: nothing passes silently, the missing error paths | Small | P8-22 | TODO |
+| P8-22 | Integration tests: one shared harness, the missing storage tests | Medium | P7-53, P7-54 | DONE |
+| P8-26 | E2E tests of the binary: nothing passes silently, the missing error paths | Small | P8-22 | DONE |
 | P8-27 | Architecture tests: the rules as data, all boundaries of `AGENTS.md` | Medium | P8-22 | TODO |
 | P8-28 | Engine tests of `crates/core/tests`: every variant pinned, every option played | Medium | P8-22 | TODO |
 | P8-47 | `xtask`: music pieces in parallel, the lint reads a file once | Medium | P7-54 | DONE |
 | P8-49 | Interface tests of the board: draw only what is checked | Medium | P7-54 | DONE |
-| P8-50 | Interface tests of the settings and windows: move without drawing | Medium | P7-54 | TODO |
+| P8-50 | Interface tests of the settings and windows: move without drawing | Medium | P7-54 | DONE |
 | P8-29 | Hints: a ranking per game, the stock last, cards back from a foundation | Medium | P6-11, P6-10, O-137 | TODO |
 | P8-30 | Hints: say when the game can no longer be won | Medium | P8-29 | TODO |
 | P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137, P8-59 | TODO |
@@ -526,14 +526,16 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-37 | Snapshot: the export of a game, JSON or TOML | Small | P8-35 | TODO |
 | P8-40 | Snapshot: export the game from the board | Small | P8-37, P8-62 | TODO |
 | P8-41 | Snapshot: the export beside the pictures of the developer tools | Small | P8-37, P7-08 | TODO |
+| P8-70 | MCP: the state of the game as a tool | Small | P8-37, P8-41, P8-08 | TODO |
 | P8-43 | Review of the error handling | Medium | P8-13 | TODO |
 | P8-44 | Review of the logging | Medium | P8-43 | TODO |
-| O-154 | WGL4 test: the real character set; old comments of the interface code | Small | O-153 | TODO |
+| O-154 | WGL4 test: the real character set; old comments of the interface code | Small | O-153 | DONE |
 | O-160 | Achievements: the rest of the list and the latest one in the corner | Medium | O-159 | TODO |
-| P8-62 | Input: navigation and one command enum per screen | Medium | P7-64, P7-70 | TODO |
+| P8-62 | Input: navigation and one command enum per screen | Medium | P7-64, P7-70 | DONE |
+| O-165 | Scripts choose an action by its name, never by a count of key presses | Medium | P8-62, P8-68 | TODO |
 | P8-63 | Code size: split the production files over 300 lines | Medium | — | DONE |
 | P8-64 | Game menu: the title and the search stay in place | Small | P8-63 | DONE |
-| P8-65 | Board messages: the right reason for every refusal | Small | P8-62 | TODO |
+| P8-65 | Board messages: the right reason for every refusal | Small | P8-62 | DONE |
 | P8-66 | Windows, docking and resizing | Medium | P8-62 | TODO |
 | P8-67 | One word per concept in every language | Small | P8-65 | TODO |
 | P8-68 | Player site: pictures of every family, the Pyramid winnable deals | Small | O-154 | TODO |
