@@ -654,7 +654,7 @@ P3-29 — Moved to phase-4.md (R-25).
   A row in Settings (Interface section once P3-29 exists) with a small preview.
 - **Acceptance:** every back at every card size in both glyph modes; the count mark contrast test; the
   choice remembered; both locales.
-- **Done:** #127 (written by Antigravity Son, finished by Haiku; settings row shows a pattern preview)
+- **Done:** #127 (written by Antigravity, finished by Haiku; settings row shows a pattern preview)
 
 ### O-26 — Contrast fixes found by the UI inventory
 
@@ -872,7 +872,7 @@ P3-36 — Moved to phase-6.md (R-25).
 
 ### O-31 — Widen a console window the game owns to 130 columns
 
-- **Owner:** Antigravity (Beo)
+- **Owner:** Antigravity
 - **Depends on:** —
 - **Files:** `src/console.rs` (or a new `src/console/` submodule), `src/main.rs`, tests
 - **Scope:** owner request 2026-11-19: the Windows console opens 120 columns wide, so the guide panel (130 columns,
@@ -886,7 +886,7 @@ P3-36 — Moved to phase-6.md (R-25).
 
 ### O-32 — Easy restart from the beginning, confirmed like Quit
 
-- **Owner:** Antigravity (Dad)
+- **Owner:** Antigravity
 - **Depends on:** P3-27
 - **Files:** `crates/tui/src/screens/board/{guidance,commands}.rs`, `crates/tui/src/widgets/overlay/**` (the pause
   dialog and the confirm dialog), `locales/*/`, tests
@@ -904,7 +904,7 @@ P3-36 — Moved to phase-6.md (R-25).
 
 ### O-33 — Statistics: scroll bars and a winnable mark per game
 
-- **Owner:** Antigravity (Oxy)
+- **Owner:** Antigravity
 - **Depends on:** O-23, P3-24
 - **Files:** `crates/tui/src/screens/stats/**`, `crates/tui/src/screens/stats.rs`, `crates/tui/src/glyphs*` (only if a
   new mark glyph is needed), `locales/*/stats.toml`, tests

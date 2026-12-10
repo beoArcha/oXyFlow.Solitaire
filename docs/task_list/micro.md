@@ -1,6 +1,6 @@
 # Micro tasks — Antigravity queue
 
-Small, self-contained cards for Beo, Oxy and Son; Dad may take any `READY` card nobody has started.
+Small, self-contained cards for the small agents; any agent may take a `READY` card nobody has started.
 Read `AGENTS.md` and your card only. A `DRAFT` card is not workable yet: the task named under
 "Finalized by" fills in the exact interface and marks it `READY`. "Needs" must be merged first.
 
@@ -9,41 +9,41 @@ open, M-28 to M-33, all in phase 9.
 
 | ID | Card | Lane | Needs | Status |
 |---|---|---|---|---|
-| M-01 | Lint rule: file length | Beo | P0-01 | DONE |
-| M-02 | Lint rule: nesting depth | Oxy | P0-01 | DONE |
-| M-03 | Lint rule: empty `Err` arms | Son | P0-01 | DONE |
-| M-04 | Lint rule: vague error types | Beo | P0-01 | DONE |
-| M-05 | Metadata sync | Oxy | P0-01 | DONE |
-| M-06 | Architecture tests | Son | P0-01 | DONE |
-| M-07 | Wiki: Klondike rules | Beo | P0-01 | DONE |
-| M-08 | Wiki: Spider rules | Oxy | P0-01 | DONE |
-| M-09 | Wiki: FreeCell rules | Son | P0-01 | DONE |
-| M-10 | Wiki: Pyramid rules | Beo | P0-01 | DONE |
-| M-11 | Theme: Light palette | Beo | P3-01 | DONE |
-| M-12 | Theme: High Contrast palette | Oxy | P3-01 | DONE |
-| M-13 | RGB to 256-color conversion | Oxy | P0-01 | DONE |
-| M-14 | Contrast ratio helper | Son | P0-01 | DONE |
-| M-15 | Terminal capability detection | Beo | P0-01 | DONE |
-| M-16 | Title logo | Oxy | P0-01 | DONE |
-| M-17 | Polish translation, part 1 | Son | P3-03, P3-04 | DONE |
-| M-18 | Command-line parser | Son | P0-01 | DONE |
-| M-19 | Artwork: International suits | Beo | P5-01 | DONE |
-| M-20 | Artwork: German suits | Oxy | P5-01 | DONE |
-| M-21 | Artwork: Italian suits | Son | P5-01 | DONE |
-| M-22 | Artwork: court emblems | Beo | P5-01 | DONE |
-| M-23 | Artwork: back style 1 | Oxy | P5-01 | DONE |
-| M-24 | Artwork: back style 2 | Son | P5-01 | DONE |
-| M-25 | Sound style 1: cues | Beo | P6-03 | DONE |
-| M-26 | Sound style 2: cues | Oxy | P6-03 | DONE |
-| M-27 | Music loops | Son | P6-03 | DONE |
-| M-28 | E2E: Spider and FreeCell | Beo | P7-01 | DRAFT |
-| M-29 | E2E: Pyramid and settings | Oxy | P7-01 | DRAFT |
-| M-30 | Wiki: installation and requirements | Son | P8-25 | DRAFT |
-| M-31 | Wiki: controls | Beo | P8-25 | DRAFT |
-| M-32 | Wiki: decks, themes, sound | Oxy | P8-25 | DRAFT |
-| M-33 | Wiki: accessibility and FAQ | Son | P8-25 | DRAFT |
-| M-34 | Polish translation, part 2 (#62) | Beo | P5-02, P6-02 | DONE |
-| M-35 | Polish copy edit and glossary (external review of 2026-11-19) (#84) | Son | — | DONE |
+| M-01 | Lint rule: file length | Small | P0-01 | DONE |
+| M-02 | Lint rule: nesting depth | Small | P0-01 | DONE |
+| M-03 | Lint rule: empty `Err` arms | Small | P0-01 | DONE |
+| M-04 | Lint rule: vague error types | Small | P0-01 | DONE |
+| M-05 | Metadata sync | Small | P0-01 | DONE |
+| M-06 | Architecture tests | Small | P0-01 | DONE |
+| M-07 | Wiki: Klondike rules | Small | P0-01 | DONE |
+| M-08 | Wiki: Spider rules | Small | P0-01 | DONE |
+| M-09 | Wiki: FreeCell rules | Small | P0-01 | DONE |
+| M-10 | Wiki: Pyramid rules | Small | P0-01 | DONE |
+| M-11 | Theme: Light palette | Small | P3-01 | DONE |
+| M-12 | Theme: High Contrast palette | Small | P3-01 | DONE |
+| M-13 | RGB to 256-color conversion | Small | P0-01 | DONE |
+| M-14 | Contrast ratio helper | Small | P0-01 | DONE |
+| M-15 | Terminal capability detection | Small | P0-01 | DONE |
+| M-16 | Title logo | Small | P0-01 | DONE |
+| M-17 | Polish translation, part 1 | Small | P3-03, P3-04 | DONE |
+| M-18 | Command-line parser | Small | P0-01 | DONE |
+| M-19 | Artwork: International suits | Small | P5-01 | DONE |
+| M-20 | Artwork: German suits | Small | P5-01 | DONE |
+| M-21 | Artwork: Italian suits | Small | P5-01 | DONE |
+| M-22 | Artwork: court emblems | Small | P5-01 | DONE |
+| M-23 | Artwork: back style 1 | Small | P5-01 | DONE |
+| M-24 | Artwork: back style 2 | Small | P5-01 | DONE |
+| M-25 | Sound style 1: cues | Small | P6-03 | DONE |
+| M-26 | Sound style 2: cues | Small | P6-03 | DONE |
+| M-27 | Music loops | Small | P6-03 | DONE |
+| M-28 | E2E: Spider and FreeCell | Small | P7-01 | DRAFT |
+| M-29 | E2E: Pyramid and settings | Small | P7-01 | DRAFT |
+| M-30 | Wiki: installation and requirements | Small | P8-25 | DRAFT |
+| M-31 | Wiki: controls | Small | P8-25 | DRAFT |
+| M-32 | Wiki: decks, themes, sound | Small | P8-25 | DRAFT |
+| M-33 | Wiki: accessibility and FAQ | Small | P8-25 | DRAFT |
+| M-34 | Polish translation, part 2 (#62) | Small | P5-02, P6-02 | DONE |
+| M-35 | Polish copy edit and glossary (external review of 2026-11-19) (#84) | Small | — | DONE |
 
 ## Tooling
 
