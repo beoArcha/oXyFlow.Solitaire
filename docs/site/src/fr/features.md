@@ -134,8 +134,8 @@ Cinq thèmes : **Sombre** et **Clair** pour le jeu de tous les jours, **Contrast
   couleurs pour que ce que vous devez distinguer reste distinct. Le **jeu à quatre couleurs** donne une couleur à
   chaque couleur de carte : piques noirs, cœurs rouges, carreaux bleus et trèfles verts.
 - **La couleur n’est jamais le seul signal.** Les couleurs sont des signes (♠ ♥ ♦ ♣) à côté du rang, l’élément en focus
-  porte un symbole, les cartes prises et les cibles ont leurs propres marques, les résultats de gagnabilité portent ✓,
-  ✗ ou ?, et deux lignes sous le plateau indiquent en toutes lettres où se trouve le curseur (`Actuel:`) et ce que vous
+  porte un symbole, les cartes prises et les cibles ont leurs propres marques, les résultats de gagnabilité portent √,
+  × ou ?, et deux lignes sous le plateau indiquent en toutes lettres où se trouve le curseur (`Actuel:`) et ce que vous
   pouvez y faire (`Possible:`). La
   [page sur l’accessibilité](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) du
   wiki donne les détails.
