@@ -37,6 +37,8 @@ pub struct Cli {
     pub priority: Option<ProcessPriority>,
     #[cfg(feature = "dev-bridge")]
     pub dev_bridge: bool,
+    #[cfg(feature = "dev-mcp")]
+    pub dev_mcp: bool,
     #[cfg(feature = "dev-bridge")]
     pub dev_log: Option<PathBuf>,
     #[cfg(feature = "dev-bridge")]
@@ -47,6 +49,18 @@ pub struct Cli {
     pub dev_viewport: Option<DevViewport>,
     #[cfg(feature = "dev-bridge")]
     pub dev_strict: bool,
+}
+
+impl Cli {
+    /// Returns whether any developer bridge, script, or MCP mode was selected.
+    #[cfg(feature = "dev-bridge")]
+    pub fn is_dev_mode(&self) -> bool {
+        #[cfg(feature = "dev-mcp")]
+        if self.dev_mcp {
+            return true;
+        }
+        self.dev_bridge || self.dev_script.is_some()
+    }
 }
 
 /// Command-line parsing error.
@@ -104,6 +118,8 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Cli, CliError> {
         priority: None,
         #[cfg(feature = "dev-bridge")]
         dev_bridge: false,
+        #[cfg(feature = "dev-mcp")]
+        dev_mcp: false,
         #[cfg(feature = "dev-bridge")]
         dev_log: None,
         #[cfg(feature = "dev-bridge")]
@@ -126,6 +142,8 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Cli, CliError> {
             "--no-fullscreen" => cli.full_screen = Some(false),
             #[cfg(feature = "dev-bridge")]
             "--dev-bridge" => cli.dev_bridge = true,
+            #[cfg(feature = "dev-mcp")]
+            "--dev-mcp" => cli.dev_mcp = true,
             #[cfg(feature = "dev-bridge")]
             "--dev-log" => {
                 let val = it.next().ok_or(CliError::MissingValue("--dev-log"))?;
@@ -182,14 +200,30 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Cli, CliError> {
     }
     #[cfg(feature = "dev-bridge")]
     check_dev_script_flags(&cli)?;
+    #[cfg(feature = "dev-mcp")]
+    if cli.dev_mcp && cli.dev_bridge {
+        return Err(CliError::Conflicts {
+            flag: "--dev-mcp",
+            other: "--dev-bridge",
+        });
+    }
     #[cfg(feature = "dev-bridge")]
-    if cli.dev_log.is_some() && !cli.dev_bridge {
+    if cli.dev_log.is_some() && !dev_log_target(&cli) {
         return Err(CliError::Requires {
             flag: "--dev-log",
             required: "--dev-bridge",
         });
     }
     Ok(cli)
+}
+
+#[cfg(feature = "dev-bridge")]
+fn dev_log_target(cli: &Cli) -> bool {
+    #[cfg(feature = "dev-mcp")]
+    if cli.dev_mcp {
+        return true;
+    }
+    cli.dev_bridge
 }
 
 #[cfg(feature = "dev-bridge")]
@@ -231,6 +265,13 @@ fn check_dev_script_flags(cli: &Cli) -> Result<(), CliError> {
         return Err(CliError::Conflicts {
             flag: "--dev-script",
             other: "--dev-bridge",
+        });
+    }
+    #[cfg(feature = "dev-mcp")]
+    if cli.dev_mcp {
+        return Err(CliError::Conflicts {
+            flag: "--dev-script",
+            other: "--dev-mcp",
         });
     }
     if cli.dev_log.is_some() {

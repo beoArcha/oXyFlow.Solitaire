@@ -33,10 +33,7 @@ fn main() -> ExitCode {
     match cli::parse(raw.iter().cloned()) {
         Ok(args) => {
             #[cfg(feature = "dev-bridge")]
-            if !args.show_help
-                && !args.show_version
-                && (args.dev_bridge || args.dev_script.is_some())
-            {
+            if !args.show_help && !args.show_version && args.is_dev_mode() {
                 return oxysol::dev_bridge::entry::run_cli(&args);
             }
             finish(launch(&args, &raw))

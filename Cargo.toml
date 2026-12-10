@@ -19,10 +19,12 @@ path = "src/main.rs"
 default = ["audio"]
 audio = ["oxysol-audio/device"]
 dev-bridge = ["oxysol-tui/dev", "dep:oxysol-snapshot"]
+dev-mcp = ["dev-bridge", "dep:oxysol-mcp"]
 
 [dependencies]
 oxysol-audio.workspace = true
 oxysol-core.workspace = true
+oxysol-mcp = { workspace = true, optional = true }
 oxysol-snapshot = { workspace = true, optional = true }
 oxysol-tui.workspace = true
 arboard.workspace = true
@@ -48,7 +50,7 @@ oxysol-music.workspace = true
 tempfile.workspace = true
 
 [workspace]
-members = [".", "crates/audio", "crates/core", "crates/mst", "crates/music", "crates/tui", "dev/snapshot", "xtask"]
+members = [".", "crates/audio", "crates/core", "crates/mst", "crates/music", "crates/tui", "dev/mcp-server", "dev/snapshot", "xtask"]
 resolver = "3"
 
 [workspace.package]
@@ -62,10 +64,14 @@ description = "Ultimate Office Solitaire for the terminal"
 [workspace.dependencies]
 oxysol-audio = { path = "crates/audio" }
 oxysol-core = { path = "crates/core" }
+oxysol-mcp = { path = "dev/mcp-server" }
 oxysol-mst = { path = "crates/mst" }
 oxysol-music = { path = "crates/music" }
 oxysol-snapshot = { path = "dev/snapshot" }
 oxysol-tui = { path = "crates/tui" }
+base64 = "0.23.1"
+rmcp = { version = "3.13.0", default-features = false, features = ["server", "macros", "transport-io", "local"] }
+tokio = { version = "1.54.1", features = ["rt", "io-std", "sync", "time"] }
 serde = { version = "1.0.229", features = ["derive"] }
 thiserror = "2.0.21"
 ratatui = "0.30.2"

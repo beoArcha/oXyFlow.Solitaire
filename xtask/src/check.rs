@@ -164,6 +164,7 @@ impl Runner<'_> {
     }
 
     fn dev_bridge_check(&mut self) -> Result<(), XtaskError> {
+        self.run_cargo_checked("dev-mcp", &bridge::mcp_args(), Some(bridge::MCP_TESTS))?;
         self.run_cargo_checked("dev-bridge", &bridge::args(), Some(bridge::TESTS))
     }
 
@@ -257,6 +258,10 @@ fn package_test_args(package: &str) -> Vec<&str> {
     } else if package == affected::TUI {
         args.extend(["--features", "dev"]);
     }
+    if package == affected::MCP {
+        args.push("--lib");
+        return args;
+    }
     args.push("--tests");
     args
 }
@@ -301,6 +306,14 @@ mod tests {
                 "--test",
                 "integration"
             ]
+        );
+    }
+
+    #[test]
+    fn mcp_is_tested_as_lib_only() {
+        assert_eq!(
+            package_test_args(affected::MCP),
+            ["test", "-p", "oxysol-mcp", "--lib"]
         );
     }
 

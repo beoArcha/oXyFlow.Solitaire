@@ -6,7 +6,9 @@ use oxysol_tui::{Input, OverlayKind, ScreenKind};
 
 use super::input_map::{StartTarget, parse_game, parse_key_event, parse_mouse_inputs};
 use super::log::DevLog;
-use super::{BridgeError, run_streams, run_with_options};
+use super::{
+    BridgeError, BridgeSession, run_streams, run_with_options, stamp_log_failure, step_value,
+};
 
 fn drive(lines: &[&str]) -> Vec<serde_json::Value> {
     let input = lines.join("\n");
@@ -185,4 +187,66 @@ fn reference_scenarios_o69_o70_o73_o84_pass_cleanly_through_bridge() {
             "step {idx} produced unexpected warnings: {warnings:?}"
         );
     }
+}
+
+#[test]
+fn step_value_shares_session_execution_and_error_handling_with_lines() {
+    let mut session = BridgeSession::new(Some(12345));
+
+    let start = step_value(
+        &mut session,
+        serde_json::json!({
+            "cmd": "start",
+            "game": "klondike",
+            "include_text": true,
+            "include_state": true
+        }),
+        None,
+    );
+    assert!(!start.stop);
+    assert!(start.ran);
+    assert!(start.response.ok);
+    assert_eq!(start.response.frame_id, Some(0));
+    assert!(start.response.text_frame.is_some());
+    assert_eq!(start.response.state.unwrap().screen, ScreenKind::Board);
+
+    let unknown = step_value(
+        &mut session,
+        serde_json::json!({ "cmd": "nonexistent" }),
+        None,
+    );
+    assert!(!unknown.response.ok);
+    assert!(
+        unknown
+            .response
+            .error
+            .as_deref()
+            .is_some_and(|msg| msg.contains("unknown command"))
+    );
+
+    let quit = step_value(&mut session, serde_json::json!({ "cmd": "quit" }), None);
+    assert!(quit.stop);
+    assert!(quit.response.ok);
+}
+
+#[test]
+fn stamp_log_failure_keeps_the_real_frame_and_state() {
+    let mut session = BridgeSession::new(Some(12345));
+    let mut outcome = step_value(
+        &mut session,
+        serde_json::json!({ "cmd": "start", "game": "klondike", "include_state": true }),
+        None,
+    );
+    assert!(outcome.response.ok);
+    let error = BridgeError::Io(std::io::Error::new(
+        std::io::ErrorKind::StorageFull,
+        "disk full",
+    ));
+    stamp_log_failure(&mut outcome, &error);
+    assert!(!outcome.response.ok);
+    assert_eq!(outcome.response.frame_id, Some(0));
+    assert!(outcome.response.state.is_some());
+    let message = outcome.response.error.as_deref().unwrap();
+    assert!(message.contains("dev log write failed"), "{message}");
+    assert!(message.contains("disk full"), "{message}");
 }

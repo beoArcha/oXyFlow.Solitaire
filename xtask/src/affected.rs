@@ -8,6 +8,7 @@ use std::process::Command;
 use crate::error::XtaskError;
 
 pub const AUDIO: &str = "oxysol-audio";
+pub const MCP: &str = "oxysol-mcp";
 pub const CORE: &str = "oxysol-core";
 pub const MST: &str = "oxysol-mst";
 pub const MUSIC: &str = "oxysol-music";
@@ -25,12 +26,13 @@ const ALL_FILE_NAMES: [&str; 4] = [
     "clippy.toml",
 ];
 const ALL_PREFIXES: [&str; 4] = [".cargo/", ".github/", "locales/", "assets/"];
-const DEPENDENTS: [(&str, &[&str]); 8] = [
+const DEPENDENTS: [(&str, &[&str]); 9] = [
     (AUDIO, &[ROOT, XTASK]),
     (CORE, &[TUI, ROOT]),
     (MST, &[]),
     (MUSIC, &[AUDIO, ROOT, XTASK]),
     (SNAPSHOT, &[ROOT, XTASK]),
+    (MCP, &[ROOT]),
     (TUI, &[ROOT]),
     (ROOT, &[]),
     (XTASK, &[]),
@@ -95,6 +97,8 @@ fn owners(path: &str) -> &'static [&'static str] {
         &[TUI]
     } else if path.starts_with("dev/snapshot/") {
         &[SNAPSHOT]
+    } else if path.starts_with("dev/mcp-server/") {
+        &[MCP]
     } else if path.starts_with("src/") || path.starts_with("tests/") {
         &[ROOT]
     } else if path.starts_with("xtask/") {
@@ -255,6 +259,14 @@ mod tests {
         assert_eq!(
             select(["dev/snapshot/src/lib.rs"]),
             packages(&[SNAPSHOT, ROOT, XTASK])
+        );
+    }
+
+    #[test]
+    fn mcp_source_selects_mcp_and_root() {
+        assert_eq!(
+            select(["dev/mcp-server/src/server.rs"]),
+            packages(&[MCP, ROOT])
         );
     }
 
