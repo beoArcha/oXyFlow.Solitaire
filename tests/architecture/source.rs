@@ -39,7 +39,7 @@ pub fn source_text(path: &Path) -> String {
     text
 }
 
-fn rule_files(rule: &SourceRule) -> Vec<PathBuf> {
+pub fn rule_files(rule: &SourceRule) -> Vec<PathBuf> {
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join(rule.path);
     if base.extension().is_some_and(|ext| ext == "rs") {
         return vec![base];

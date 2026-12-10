@@ -18,12 +18,83 @@ pub fn is_test_file(path: &Path) -> bool {
     in_test_dir || name == "tests.rs" || name.ends_with("_tests.rs") || name.ends_with("_test.rs")
 }
 
-/// The code view of `text`: same lines, same length, non-code blanked to spaces.
+/// The code view of `text`: lines and characters are preserved, non-code is
+/// blanked to single-byte spaces (so the UTF-8 byte length can shrink when
+/// comments or literals hold multi-byte characters). Nothing downstream uses
+/// byte offsets into the original text; only lines and contents matter.
 pub fn code_view(text: &str) -> String {
     let mut chars: Vec<char> = text.chars().collect();
     blank_non_code(&mut chars);
     blank_cfg_test_modules(&mut chars);
     chars.into_iter().collect()
+}
+
+/// The module names declared out-of-line under `#[cfg(test)]` in `text`
+/// (`#[cfg(test)] mod name;`), ignoring comments and strings.
+pub fn cfg_test_mod_declarations(text: &str) -> Vec<String> {
+    let mut chars: Vec<char> = text.chars().collect();
+    blank_non_code(&mut chars);
+    let mut names = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i] == '#'
+            && chars.get(i + 1) == Some(&'[')
+            && is_cfg_test(&chars, i)
+            && let Some(name) = cfg_test_mod_declaration_name(&chars, i)
+        {
+            names.push(name);
+        }
+        i += 1;
+    }
+    names
+}
+
+fn cfg_test_mod_declaration_name(chars: &[char], hash: usize) -> Option<String> {
+    let (name_start, mut j) = after_cfg_test_mod(chars, hash)?;
+    let mut name = String::new();
+    while j < chars.len() && (chars[j].is_alphanumeric() || chars[j] == '_') {
+        name.push(chars[j]);
+        j += 1;
+    }
+    j = skip_whitespace(chars, j);
+    (chars.get(j) == Some(&';') && j > name_start).then_some(name)
+}
+
+fn after_cfg_test_mod(chars: &[char], hash: usize) -> Option<(usize, usize)> {
+    let mut j = skip_past_attribute(chars, hash);
+    j = skip_whitespace(chars, j);
+    while chars.get(j) == Some(&'#') && chars.get(j + 1) == Some(&'[') {
+        j = skip_whitespace(chars, skip_past_attribute(chars, j));
+    }
+    j = skip_visibility(chars, j);
+    if !word_at(chars, j, "mod") {
+        return None;
+    }
+    j = skip_whitespace(chars, j + "mod".len());
+    Some((j, j))
+}
+
+/// Past an optional visibility modifier (`pub`, `pub(crate)`, …) at `j`.
+fn skip_visibility(chars: &[char], mut j: usize) -> usize {
+    if word_at(chars, j, "pub") {
+        j = skip_whitespace(chars, j + "pub".len());
+        if chars.get(j) == Some(&'(') {
+            let mut depth = 0;
+            while j < chars.len() {
+                match chars[j] {
+                    '(' => depth += 1,
+                    ')' => depth -= 1,
+                    _ => {}
+                }
+                j += 1;
+                if depth == 0 {
+                    break;
+                }
+            }
+        }
+        j = skip_whitespace(chars, j);
+    }
+    j
 }
 
 fn pair(chars: &[char], i: usize) -> (char, char) {
@@ -57,13 +128,13 @@ fn blank_non_code(chars: &mut [char]) {
     }
 }
 
-/// The hash count when a raw string starts at `i` (`r"…"`, `br#"…"#`, …).
+/// The hash count when a raw string starts at `i` (`r"…"`, `br#"…"#`, `cr#"…"#`, …).
 fn raw_string_hashes(chars: &[char], i: usize) -> Option<usize> {
     if preceded_by_ident(chars, i) {
         return None;
     }
     let mut j = i;
-    if chars.get(j) == Some(&'b') {
+    if matches!(chars.get(j), Some(&'b' | &'c')) {
         j += 1;
     }
     if chars.get(j) != Some(&'r') {
@@ -126,7 +197,7 @@ fn blank_string(chars: &mut [char], i: &mut usize) {
 }
 
 fn blank_raw_string(chars: &mut [char], i: &mut usize, hashes: usize) {
-    if chars.get(*i) == Some(&'b') {
+    if matches!(chars.get(*i), Some(&'b' | &'c')) {
         blank(chars, i);
     }
     blank(chars, i);
@@ -188,8 +259,8 @@ fn blank_cfg_test_modules(chars: &mut [char]) {
     }
 }
 
-/// The attribute at `hash` (a `#[` position) compacted starts with `cfg(test)`
-/// or `cfg(all(…test…))`.
+/// The attribute at `hash` (a `#[` position) compacted is `cfg(test)`, or
+/// `cfg(all(...))` with a top-level argument exactly `test`.
 fn is_cfg_test(chars: &[char], hash: usize) -> bool {
     let mut compact = String::new();
     let mut j = hash + 2;
@@ -203,27 +274,43 @@ fn is_cfg_test(chars: &[char], hash: usize) -> bool {
         }
         j += 1;
     }
-    compact == "cfg(test)"
-        || (compact.starts_with("cfg(all(")
-            && compact
-                .split(',')
-                .any(|part| part.trim_matches(|c| c == '(' || c == ')') == "test"))
+    if compact == "cfg(test)" {
+        return true;
+    }
+    let Some(inner) = compact
+        .strip_prefix("cfg(all(")
+        .and_then(|rest| rest.strip_suffix("))"))
+    else {
+        return false;
+    };
+    top_level_parts(inner).iter().any(|part| part == &"test")
+}
+
+/// The comma-separated parts of `inner` at parenthesis depth zero.
+fn top_level_parts(inner: &str) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let mut depth = 0;
+    let mut start = 0;
+    for (index, c) in inner.char_indices() {
+        match c {
+            '(' | '[' => depth += 1,
+            ')' | ']' => depth -= 1,
+            ',' if depth == 0 => {
+                parts.push(&inner[start..index]);
+                start = index + 1;
+            }
+            _ => {}
+        }
+    }
+    parts.push(&inner[start..]);
+    parts
 }
 
 /// The last index of the item a `#[cfg(test)]` at `hash` guards: the matching
 /// `}` of a `mod name { … }` (following attributes skipped), or the `;` of a
 /// `mod name;` declaration. Other items return `None`.
 fn cfg_test_item_end(chars: &[char], hash: usize) -> Option<usize> {
-    let mut j = skip_past_attribute(chars, hash);
-    j = skip_whitespace(chars, j);
-    while chars.get(j) == Some(&'#') && chars.get(j + 1) == Some(&'[') {
-        j = skip_whitespace(chars, skip_past_attribute(chars, j));
-    }
-    if !word_at(chars, j, "mod") {
-        return None;
-    }
-    j += "mod".len();
-    j = skip_whitespace(chars, j);
+    let (_, mut j) = after_cfg_test_mod(chars, hash)?;
     while j < chars.len() && (chars[j].is_alphanumeric() || chars[j] == '_') {
         j += 1;
     }
@@ -336,6 +423,37 @@ mod tests {
         let hashes = "let text = r##\"a \"# std::io\"##; let kept = 1;";
         hides(hashes, "std::io");
         keeps(hashes, "let kept");
+    }
+
+    #[test]
+    fn raw_c_strings_are_blanked() {
+        let source = "let text = cr#\"a \" std::fs\"#; let kept = 1;";
+        hides(source, "std::fs");
+        keeps(source, "let kept");
+    }
+
+    #[test]
+    fn cfg_all_test_argument_positions() {
+        let first =
+            "#[cfg(all(test, feature = \"x\"))] mod tests { let _ = std::fs; } fn real() {}";
+        hides(first, "std::fs");
+        keeps(first, "fn real");
+        let last = "#[cfg(all(feature = \"x\", test))] mod tests { let _ = std::io; } fn real() {}";
+        hides(last, "std::io");
+        keeps(last, "fn real");
+        let nested = "#[cfg(all(x, any(y, test)))] mod prod { fn p() { let _ = std::net; } }";
+        keeps(nested, "std::net");
+        keeps(nested, "mod prod");
+    }
+
+    #[test]
+    fn cfg_test_pub_module_is_blanked() {
+        let source = "#[cfg(test)] pub mod tests { let _ = std::fs; } fn real() {}";
+        hides(source, "std::fs");
+        keeps(source, "fn real");
+        let restricted = "#[cfg(test)] pub(crate) mod tests { let _ = std::io; } fn real() {}";
+        hides(restricted, "std::io");
+        keeps(restricted, "fn real");
     }
 
     #[test]

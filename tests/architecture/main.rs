@@ -18,8 +18,10 @@ use manifest::{
     check_manifest, check_manifest_rule, manifest_path, manifest_table, manifest_text,
     workspace_manifests,
 };
-use rules::{MANIFEST_RULES, SOURCE_RULES, SourceRule};
-use source::{check_source, source_text};
+use std::path::{Path, PathBuf};
+
+use rules::{KNOWN_CFG_TEST_MOD_VIOLATIONS, MANIFEST_RULES, SOURCE_RULES, SourceRule};
+use source::{check_source, rule_files, source_text};
 
 fn source_rule(path: &str) -> &'static SourceRule {
     let message = format!("no source rule row for {path}");
@@ -102,6 +104,64 @@ fn game_packages_do_not_depend_on_mst() {
     ] {
         check_manifest(member);
     }
+}
+
+fn module_base_dir(file: &Path) -> PathBuf {
+    let name = file
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or_default();
+    let parent = file.parent().unwrap_or(Path::new(""));
+    if matches!(name, "mod.rs" | "lib.rs" | "main.rs") {
+        parent.to_path_buf()
+    } else {
+        parent.join(
+            file.file_stem()
+                .and_then(|stem| stem.to_str())
+                .unwrap_or_default(),
+        )
+    }
+}
+
+#[test]
+fn cfg_test_mod_declarations_point_to_test_files() {
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut violators = Vec::new();
+    for rule in &SOURCE_RULES {
+        for file in rule_files(rule) {
+            for name in code_view::cfg_test_mod_declarations(&source_text(&file)) {
+                let base = module_base_dir(&file);
+                let conventional = [
+                    base.join(format!("{name}.rs")),
+                    base.join(&name).join("mod.rs"),
+                ]
+                .iter()
+                .any(|candidate| candidate.exists() && code_view::is_test_file(candidate));
+                if !conventional {
+                    let relative = file
+                        .strip_prefix(manifest_dir)
+                        .unwrap_or(&file)
+                        .display()
+                        .to_string()
+                        .replace('\\', "/");
+                    violators.push(format!("{relative}: mod {name};"));
+                }
+            }
+        }
+    }
+    violators.sort();
+    violators.dedup();
+    let mut known: Vec<String> = KNOWN_CFG_TEST_MOD_VIOLATIONS
+        .iter()
+        .map(|violation| violation.to_string())
+        .collect();
+    known.sort();
+    assert_eq!(
+        violators, known,
+        "every #[cfg(test)] mod declaration must point to a test file (tests.rs, *_tests.rs, \
+         under tests/ or test_support/); add to KNOWN_CFG_TEST_MOD_VIOLATIONS only for a \
+         reported, accepted exception"
+    );
 }
 
 #[test]
