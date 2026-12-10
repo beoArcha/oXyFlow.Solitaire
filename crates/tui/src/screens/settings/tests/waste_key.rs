@@ -71,12 +71,16 @@ fn check_waste_key_fit(
     game.app.apply(Effect::Apply(updated));
     game.type_char('o');
     if quick_move {
-        for _ in 0..8 {
-            if game
-                .lines()
+        let aid_start = 2;
+        let target = aid_start
+            + Aid::ALL
                 .iter()
-                .any(|l| l.trim_start().starts_with('>') && l.contains(&label))
-            {
+                .position(|candidate| *candidate == Aid::WasteKey)
+                .unwrap_or_default();
+        for _ in 0..8 {
+            let focused =
+                matches!(game.app.modal(), Some(Modal::Quick(quick)) if quick.focus == target);
+            if focused {
                 break;
             }
             game.press(KeyCode::Down);

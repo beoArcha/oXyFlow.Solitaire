@@ -3,8 +3,7 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::settings_menu_index;
-use crate::app::Screen;
+use super::goto_settings;
 use crate::i18n::t;
 use crate::screens::settings::options::Field;
 use crate::screens::settings::tabs::Tab;
@@ -12,11 +11,7 @@ use crate::test_support::Harness;
 
 fn open() -> Harness {
     let mut h = Harness::new();
-    for _ in 0..settings_menu_index() {
-        h.press(KeyCode::Tab);
-    }
-    h.press(KeyCode::Enter);
-    assert_eq!(h.app.screen(), Screen::Settings);
+    goto_settings(&mut h);
     h
 }
 

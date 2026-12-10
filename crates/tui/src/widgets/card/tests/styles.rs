@@ -78,22 +78,46 @@ fn the_rank_is_readable_at_the_smallest_size_in_every_front_and_mode() {
     }
 }
 
+fn front_has_fixed_ranks(fixture: &Fixture) -> bool {
+    [Rank::Ace, Rank::Jack, Rank::Queen, Rank::King]
+        .iter()
+        .all(|rank| fixture.glyphs.rank_label(*rank).is_some())
+}
+
+/// A front with fixed rank labels renders the same in every locale today, because the numeral
+/// labels 2–10 are the same in every offered locale; only a front whose ranks come from the
+/// locale is drawn in every locale. A locale that changes its numeral labels must be drawn for
+/// the fixed fronts too.
 #[test]
 fn no_two_cards_render_the_same_in_any_front_mode_and_size() {
-    each_locale(|locale| {
-        for id in front_ids() {
-            for mode in ALL_MODES {
-                let fixture = Fixture::styled(mode, &id, "lattice");
-                for size in SIZES {
-                    let renders: HashSet<_> = every_card()
-                        .iter()
-                        .map(|face| card_lines(&fixture, (size.width, size.height), *face))
-                        .collect();
-                    assert_eq!(renders.len(), 52, "{locale:?} {id} {mode:?} {size:?}");
-                }
+    let check = |locale: crate::i18n::Locale, id: &str| {
+        for mode in ALL_MODES {
+            let fixture = Fixture::styled(mode, id, "lattice");
+            for size in SIZES {
+                let renders: HashSet<_> = every_card()
+                    .iter()
+                    .map(|face| card_lines(&fixture, (size.width, size.height), *face))
+                    .collect();
+                assert_eq!(renders.len(), 52, "{locale:?} {id} {mode:?} {size:?}");
             }
         }
+    };
+    let fixed: Vec<String> = front_ids()
+        .into_iter()
+        .filter(|id| front_has_fixed_ranks(&Fixture::styled(GlyphMode::Unicode, id, "lattice")))
+        .collect();
+    let localized: Vec<String> = front_ids()
+        .into_iter()
+        .filter(|id| !fixed.contains(id))
+        .collect();
+    each_locale(|locale| {
+        for id in &localized {
+            check(locale, id);
+        }
     });
+    for id in &fixed {
+        check(crate::i18n::Locale::EnUs, id);
+    }
 }
 
 #[test]

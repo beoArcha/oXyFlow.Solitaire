@@ -11,7 +11,8 @@ use super::super::options::{Field, SoundField};
 use super::super::tab_fields::canonical_fields;
 use super::super::tabs::Tab;
 use super::{
-    bare, canonical_tab, focus_in_tab, is_focused_row, line_of, open_settings, switch_to_tab,
+    bare, canonical_tab, focus_in_tab, goto_settings, is_focused_row, line_of, open_settings,
+    switch_to_tab,
 };
 use crate::action::{Nav, SettingsInput};
 use crate::audio::AudioStatus;
@@ -285,14 +286,19 @@ fn check_active_tab_style(theme_id: ThemeId, unicode: bool) {
         ..Settings::for_caps(&caps)
     });
     let mut h = Harness::with(storage, caps, 100, 30);
-    for _ in 0..super::settings_menu_index() {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
+    goto_settings(&mut h);
 
     let lines = h.lines();
     let needle = "[Popular]";
-    let (col, row) = h.find(needle).expect("[Popular] drawn");
+    let (col, row) = lines
+        .iter()
+        .enumerate()
+        .find_map(|(row, line)| {
+            let byte = line.find(needle)?;
+            let column = line[..byte].chars().count();
+            Some((u16::try_from(column).ok()?, u16::try_from(row).ok()?))
+        })
+        .expect("[Popular] drawn");
     let buf = h.terminal.backend().buffer();
     let theme = Theme::new(theme_id, ColorDepth::TrueColor);
     let expected = theme.active_tab();
