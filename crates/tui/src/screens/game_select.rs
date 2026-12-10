@@ -12,7 +12,9 @@
 use ratatui::layout::Rect;
 
 use super::{Effect, ViewCtx, variant_label_key};
-use crate::action::{Action, GameSelectCommand, Nav};
+use crate::action::Action;
+#[cfg(test)]
+use crate::action::{GameSelectCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::settings::GameGroup;
 use crate::solver::slow_to_prove;

@@ -9,7 +9,9 @@ use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 
-use crate::action::{Action, BoardCommand, Nav};
+use crate::action::Action;
+#[cfg(test)]
+use crate::action::{BoardCommand, Nav};
 use crate::i18n::t;
 use crate::input::primary_key;
 use crate::mouse::contains;
