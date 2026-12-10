@@ -54,6 +54,21 @@ pub fn rule_files(rule: &SourceRule) -> Vec<PathBuf> {
     files
 }
 
+/// The original 1-based line of the first match of `pattern` in a compact
+/// view, via its per-character line map, or 0.
+pub fn compact_pattern_line(compact: &str, lines: &[usize], pattern: &str) -> usize {
+    compact
+        .find(pattern)
+        .map_or(0, |at| lines[compact[..at].chars().count()])
+}
+
+/// The 1-based line of the first line containing `pattern`, or 0.
+pub fn pattern_line(text: &str, pattern: &str) -> usize {
+    text.lines()
+        .position(|line| line.contains(pattern))
+        .map_or(0, |index| index + 1)
+}
+
 /// Every forbidden name of one source row must be absent from the code of its
 /// files (comments, strings and test code do not count as code).
 pub fn check_source(rule: &SourceRule) {
@@ -63,13 +78,30 @@ pub fn check_source(rule: &SourceRule) {
         }
         let view = crate::code_view::code_view(&source_text(&file));
         for pattern in rule.forbidden {
-            let line = view
-                .lines()
-                .position(|text| text.contains(pattern))
-                .map_or(0, |index| index + 1);
+            let line = pattern_line(&view, pattern);
             assert!(
                 line == 0,
                 "{}:{line}: forbidden pattern `{pattern}` (rule for {})",
+                file.display(),
+                rule.path
+            );
+        }
+        let (compact, compact_lines) = crate::code_view::compact_code_view_lines(&view);
+        for pattern in rule.forbidden {
+            let line = compact_pattern_line(&compact, &compact_lines, pattern);
+            assert!(
+                line == 0,
+                "{}:{line}: forbidden pattern `{pattern}` (rule for {}, spaced form)",
+                file.display(),
+                rule.path
+            );
+        }
+        let grouped = crate::code_view::std_group_members(&compact);
+        for member in rule.grouped_forbidden {
+            let line = compact_pattern_line(&compact, &compact_lines, "std::{");
+            assert!(
+                !grouped.iter().any(|found| found == member),
+                "{}:{line}: forbidden grouped import member `std::{{...,{member},...}}` (rule for {})",
                 file.display(),
                 rule.path
             );

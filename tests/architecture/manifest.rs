@@ -77,36 +77,63 @@ pub fn declares(section: Option<&toml::Value>, dependency: &str) -> bool {
         .is_some_and(|deps| deps.contains_key(dependency))
 }
 
+/// The tables of one section: the plain section plus every
+/// `[target.'cfg(…)'.<section>]` table, so a target-specific table cannot
+/// smuggle in a dependency the plain section would reject.
+fn section_tables<'a>(parsed: &'a toml::Table, section_name: &str) -> Vec<&'a toml::Table> {
+    let mut tables = Vec::new();
+    if let Some(table) = parsed.get(section_name).and_then(toml::Value::as_table) {
+        tables.push(table);
+    }
+    if let Some(targets) = parsed.get("target").and_then(toml::Value::as_table) {
+        for target in targets.values().filter_map(toml::Value::as_table) {
+            if let Some(table) = target.get(section_name).and_then(toml::Value::as_table) {
+                tables.push(table);
+            }
+        }
+    }
+    tables
+}
+
+fn declares_any(tables: &[&toml::Table], dependency: &str) -> bool {
+    tables.iter().any(|table| table.contains_key(dependency))
+}
+
+fn dep_entry<'a>(tables: &[&'a toml::Table], dependency: &str) -> Option<&'a toml::Table> {
+    tables
+        .iter()
+        .find_map(|table| table.get(dependency))
+        .and_then(toml::Value::as_table)
+}
+
 fn check_section(
     manifest: &str,
     section_name: &str,
-    parsed: &toml::Table,
+    tables: &[&toml::Table],
     rule: SectionRule,
     section_forbidden: &[&str],
     forbidden_everywhere: &[&str],
 ) {
-    let section = parsed.get(section_name);
     match rule {
         SectionRule::Empty => assert!(
-            section.is_none(),
+            tables.is_empty(),
             "{manifest} must not declare [{section_name}]"
         ),
-        SectionRule::Unchecked => {}
         SectionRule::Allow(allowed) => {
-            let deps = section.and_then(toml::Value::as_table);
-            assert!(deps.is_some(), "missing [{section_name}] in {manifest}");
-            let Some(deps) = deps else { return };
-            for key in deps.keys() {
-                assert!(
-                    allowed.contains(&key.as_str()),
-                    "{manifest} [{section_name}] contains forbidden dependency: {key}"
-                );
+            assert!(!tables.is_empty(), "missing [{section_name}] in {manifest}");
+            for deps in tables {
+                for key in deps.keys() {
+                    assert!(
+                        allowed.contains(&key.as_str()),
+                        "{manifest} [{section_name}] contains forbidden dependency: {key}"
+                    );
+                }
             }
         }
     }
     for dep in section_forbidden.iter().chain(forbidden_everywhere.iter()) {
         assert!(
-            !declares(section, dep),
+            !declares_any(tables, dep),
             "{manifest} [{section_name}] must not depend on {dep}"
         );
     }
@@ -121,10 +148,11 @@ pub fn check_manifest(relative: &str) {
 pub fn check_manifest_rule(rule: &ManifestRule) {
     let relative = rule.manifest;
     let parsed = manifest_table(relative);
+    let deps_tables = section_tables(&parsed, "dependencies");
     check_section(
         relative,
         "dependencies",
-        &parsed,
+        &deps_tables,
         rule.dependencies,
         rule.dependencies_forbidden,
         rule.forbidden,
@@ -132,7 +160,7 @@ pub fn check_manifest_rule(rule: &ManifestRule) {
     check_section(
         relative,
         "dev-dependencies",
-        &parsed,
+        &section_tables(&parsed, "dev-dependencies"),
         rule.dev_dependencies,
         rule.dev_dependencies_forbidden,
         rule.forbidden,
@@ -140,29 +168,74 @@ pub fn check_manifest_rule(rule: &ManifestRule) {
     check_section(
         relative,
         "build-dependencies",
-        &parsed,
+        &section_tables(&parsed, "build-dependencies"),
         rule.build_dependencies,
         rule.build_dependencies_forbidden,
         rule.forbidden,
     );
     for dep in rule.required {
         assert!(
-            declares(parsed.get("dependencies"), dep),
+            declares_any(&deps_tables, dep),
             "{relative} [dependencies] must depend on {dep}"
         );
     }
     for dep in rule.optional {
-        if let Some(table) = parsed
-            .get("dependencies")
-            .and_then(|deps| deps.get(*dep))
-            .and_then(toml::Value::as_table)
-        {
+        if let Some(table) = dep_entry(&deps_tables, dep) {
             assert_eq!(
                 table.get("optional").and_then(toml::Value::as_bool),
                 Some(true),
                 "{dep} in {relative} must be optional"
             );
         }
+    }
+    for dep in rule.without_default_features {
+        let entry = dep_entry(&deps_tables, dep);
+        assert_eq!(
+            entry
+                .and_then(|table| table.get("default-features"))
+                .and_then(toml::Value::as_bool),
+            Some(false),
+            "{dep} in {relative} must set default-features = false"
+        );
+    }
+    for (dep, forbidden_entry) in rule.dep_feature_forbidden {
+        let enabled = dep_entry(&deps_tables, dep)
+            .and_then(|table| table.get("features"))
+            .and_then(toml::Value::as_array);
+        assert!(
+            !enabled.is_some_and(|arr| arr
+                .iter()
+                .any(|value| value.as_str() == Some(*forbidden_entry))),
+            "{relative} dependency {dep} must not enable feature {forbidden_entry}"
+        );
+    }
+    for forbidden_entry in rule.feature_forbidden_entries {
+        let hit = parsed
+            .get("features")
+            .and_then(toml::Value::as_table)
+            .is_some_and(|features| {
+                features
+                    .values()
+                    .filter_map(toml::Value::as_array)
+                    .any(|arr| {
+                        arr.iter()
+                            .any(|value| value.as_str() == Some(*forbidden_entry))
+                    })
+            });
+        assert!(
+            !hit,
+            "{relative} features must not contain {forbidden_entry}"
+        );
+    }
+    for (feature, needle) in rule.features_contain {
+        let entries = parsed
+            .get("features")
+            .and_then(|features| features.get(*feature))
+            .and_then(toml::Value::as_array);
+        assert!(
+            entries.is_some_and(|arr| arr.iter().any(|value| value.as_str() == Some(*needle))),
+            "{relative} feature {feature} must contain {needle}"
+        );
     }
     if rule.publish_false {
         assert_eq!(
