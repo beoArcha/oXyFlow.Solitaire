@@ -3,7 +3,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::dependent_rows::focused_field_of;
-use super::{bare, focus_in_tab, line_of, open_settings, settings_menu_index, switch_to_tab};
+use super::{bare, focus_in_tab, goto_settings, line_of, open_settings, switch_to_tab};
 use crate::audio::{MusicGenre, MusicPlace};
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
@@ -19,10 +19,7 @@ fn open_music_enabled() -> Harness {
         ..MemoryStorage::new()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
-    for _ in 0..settings_menu_index() {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
+    goto_settings(&mut h);
     h
 }
 

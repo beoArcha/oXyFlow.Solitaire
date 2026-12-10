@@ -8,7 +8,7 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::{Field, FontField};
 use super::super::tabs::Tab;
-use super::{focus_in_tab, line_of, settings_menu_index};
+use super::{focus_in_tab, goto_settings, line_of};
 use crate::app::{
     CardFontState, ConsoleFont, DisplayDeps, DisplayFacts, FontStep, Modal, NullConsoleDisplay,
     Screen,
@@ -97,11 +97,7 @@ fn classic() -> (Harness, Shared) {
 }
 
 fn open(mut h: Harness) -> Harness {
-    for _ in 0..settings_menu_index() {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
-    assert_eq!(h.app.screen(), Screen::Settings);
+    goto_settings(&mut h);
     h
 }
 

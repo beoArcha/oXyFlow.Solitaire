@@ -37,10 +37,20 @@ fn harness(theme: ThemeId, vision: ColorVision, depth: ColorDepth, unicode: bool
     Harness::with(storage, caps, 100, 30)
 }
 
-fn strip_color_signature(h: &mut Harness, needle: &str) -> Vec<(String, Modifier)> {
-    let (col, row) = h
-        .find(needle)
-        .unwrap_or_else(|| panic!("missing {needle:?} in:\n{}", h.text()));
+fn position_in(lines: &[String], needle: &str) -> (u16, u16) {
+    lines
+        .iter()
+        .enumerate()
+        .find_map(|(row, line)| {
+            let byte = line.find(needle)?;
+            let column = line[..byte].chars().count();
+            Some((u16::try_from(column).ok()?, u16::try_from(row).ok()?))
+        })
+        .unwrap_or_else(|| panic!("missing {needle:?} in:\n{}", lines.join("\n")))
+}
+
+fn strip_color_signature(h: &Harness, lines: &[String], needle: &str) -> Vec<(String, Modifier)> {
+    let (col, row) = position_in(lines, needle);
     let buf = h.terminal.backend().buffer();
     let len = u16::try_from(needle.chars().count()).unwrap_or(0);
     (col..col + len)
@@ -59,8 +69,8 @@ fn button_markers(unicode: bool, label: &str) -> String {
     }
 }
 
-fn assert_focused_button(h: &mut Harness, unicode: bool, label: &str, context: &str) {
-    let sig = strip_color_signature(h, &button_markers(unicode, label));
+fn assert_focused_button(h: &Harness, lines: &[String], unicode: bool, label: &str, context: &str) {
+    let sig = strip_color_signature(h, lines, &button_markers(unicode, label));
     assert!(
         sig.iter().all(|(_, m)| {
             m.contains(Modifier::BOLD | Modifier::REVERSED) && !m.contains(Modifier::UNDERLINED)
@@ -70,13 +80,13 @@ fn assert_focused_button(h: &mut Harness, unicode: bool, label: &str, context: &
 }
 
 fn assert_wgl4_and_ascii_controls(
-    h: &mut Harness,
+    lines: &[String],
     unicode: bool,
     tab_needle: &str,
     btn_needle: &str,
     context: &str,
 ) {
-    for line in h.lines() {
+    for line in lines {
         for ch in line.chars() {
             assert!(ch.is_ascii() || is_wgl4(ch), "{context}: non-WGL4 {ch:?}");
         }
@@ -91,13 +101,14 @@ fn assert_wgl4_and_ascii_controls(
 }
 
 fn assert_tab_and_button_differ_without_color(
-    h: &mut Harness,
+    h: &Harness,
+    lines: &[String],
     tab_needle: &str,
     button_needle: &str,
     context: &str,
 ) {
-    let tab = strip_color_signature(h, tab_needle);
-    let button = strip_color_signature(h, button_needle);
+    let tab = strip_color_signature(h, lines, tab_needle);
+    let button = strip_color_signature(h, lines, button_needle);
     assert_ne!(tab, button, "{context}");
     assert!(
         tab.iter().all(|(_, m)| {
@@ -125,22 +136,32 @@ fn active_tab_and_focused_button_differ_without_color_in_every_theme_vision_and_
                     let btn = button_markers(unicode, &close);
                     let mut h = harness(theme, vision, depth, unicode);
                     h.type_char('?');
-                    assert_tab_and_button_differ_without_color(&mut h, "[Keys]", &btn, &ctx);
-                    assert_wgl4_and_ascii_controls(&mut h, unicode, "[Keys]", &btn, &ctx);
+                    let lines = h.lines();
+                    assert_tab_and_button_differ_without_color(&h, &lines, "[Keys]", &btn, &ctx);
+                    assert_wgl4_and_ascii_controls(&lines, unicode, "[Keys]", &btn, &ctx);
 
                     h.press(KeyCode::Tab);
-                    assert_tab_and_button_differ_without_color(&mut h, "[Klondike]", &btn, &ctx);
-                    assert_tab_and_button_differ_without_color(&mut h, "[Rules]", &btn, &ctx);
-                    assert_wgl4_and_ascii_controls(&mut h, unicode, "[Klondike]", &btn, &ctx);
-
-                    h.press(KeyCode::Tab);
+                    let lines = h.lines();
                     assert_tab_and_button_differ_without_color(
-                        &mut h,
+                        &h,
+                        &lines,
+                        "[Klondike]",
+                        &btn,
+                        &ctx,
+                    );
+                    assert_tab_and_button_differ_without_color(&h, &lines, "[Rules]", &btn, &ctx);
+                    assert_wgl4_and_ascii_controls(&lines, unicode, "[Klondike]", &btn, &ctx);
+
+                    h.press(KeyCode::Tab);
+                    let lines = h.lines();
+                    assert_tab_and_button_differ_without_color(
+                        &h,
+                        &lines,
                         "[Command line]",
                         &btn,
                         &ctx,
                     );
-                    assert_wgl4_and_ascii_controls(&mut h, unicode, "[Command line]", &btn, &ctx);
+                    assert_wgl4_and_ascii_controls(&lines, unicode, "[Command line]", &btn, &ctx);
                 }
             }
         }
@@ -158,22 +179,27 @@ fn keyboard_and_mouse_update_active_tab_while_focused_button_stays_distinct() {
         true,
     );
     h.type_char('?');
-    assert_tab_and_button_differ_without_color(&mut h, "[Keys]", &btn, "open keys");
+    let lines = h.lines();
+    assert_tab_and_button_differ_without_color(&h, &lines, "[Keys]", &btn, "open keys");
 
     h.press(KeyCode::Tab);
-    assert_tab_and_button_differ_without_color(&mut h, "[Klondike]", &btn, "tab to rules");
+    let lines = h.lines();
+    assert_tab_and_button_differ_without_color(&h, &lines, "[Klondike]", &btn, "tab to rules");
 
     h.press(KeyCode::Right);
-    assert_tab_and_button_differ_without_color(&mut h, "[Spider]", &btn, "right to spider");
-    assert!(!h.text().contains("[Klondike]"));
+    let lines = h.lines();
+    assert_tab_and_button_differ_without_color(&h, &lines, "[Spider]", &btn, "right to spider");
+    assert!(!lines.join("\n").contains("[Klondike]"));
 
-    let (col, row) = h.find("FreeCell").expect("freecell tab");
+    let (col, row) = position_in(&lines, "FreeCell");
     h.click(col, row);
-    assert_tab_and_button_differ_without_color(&mut h, "[FreeCell]", &btn, "click freecell");
+    let lines = h.lines();
+    assert_tab_and_button_differ_without_color(&h, &lines, "[FreeCell]", &btn, "click freecell");
 
-    let (col, row) = h.find("Command line").expect("command line tab");
+    let (col, row) = position_in(&lines, "Command line");
     h.click(col, row);
-    assert_tab_and_button_differ_without_color(&mut h, "[Command line]", &btn, "click cmd");
+    let lines = h.lines();
+    assert_tab_and_button_differ_without_color(&h, &lines, "[Command line]", &btn, "click cmd");
 }
 
 #[test]
@@ -193,9 +219,23 @@ fn docked_help_active_tab_and_close_button_differ_without_color() {
     h.press(KeyCode::Enter);
     h.press(KeyCode::Enter);
     h.type_char('?');
-    assert_tab_and_button_differ_without_color(&mut h, "◄ Keys ►", "Close [Esc]", "docked keys");
+    let lines = h.lines();
+    assert_tab_and_button_differ_without_color(
+        &h,
+        &lines,
+        "◄ Keys ►",
+        "Close [Esc]",
+        "docked keys",
+    );
     h.press(KeyCode::F(6));
-    assert_tab_and_button_differ_without_color(&mut h, "◄ Keys ►", "Close [Esc]", "docked focus");
+    let lines = h.lines();
+    assert_tab_and_button_differ_without_color(
+        &h,
+        &lines,
+        "◄ Keys ►",
+        "Close [Esc]",
+        "docked focus",
+    );
 }
 
 #[test]
@@ -216,9 +256,10 @@ fn quick_options_keyboard_and_mouse_focus_update_buttons_distinctly() {
         assert!(h.text().contains(&format!("  {close}  ")));
 
         h.press(KeyCode::Up);
-        assert_focused_button(&mut h, unicode, &close, "quick close");
+        let lines = h.lines();
+        assert_focused_button(&h, &lines, unicode, &close, "quick close");
 
-        let (col, row) = h.find(&close).expect("close button");
+        let (col, row) = position_in(&lines, &close);
         h.click(col, row);
         assert!(h.app.modal().is_none());
     }
@@ -240,14 +281,16 @@ fn settings_dialogs_and_confirmations_update_button_focus_by_keyboard_and_mouse(
         "board.confirm.quit",
         Effect::Quit,
     )));
-    assert_focused_button(&mut h, true, &no, "confirm initial no");
-    assert!(h.text().contains(&format!("  {yes}  ")));
+    let lines = h.lines();
+    assert_focused_button(&h, &lines, true, &no, "confirm initial no");
+    assert!(lines.join("\n").contains(&format!("  {yes}  ")));
 
     h.press(KeyCode::Tab);
-    assert_focused_button(&mut h, true, &yes, "confirm tab yes");
-    assert!(h.text().contains(&format!("  {no}  ")));
+    let lines = h.lines();
+    assert_focused_button(&h, &lines, true, &yes, "confirm tab yes");
+    assert!(lines.join("\n").contains(&format!("  {no}  ")));
 
-    let (col, row) = h.find(&yes).expect("yes button");
+    let (col, row) = position_in(&lines, &yes);
     h.click(col, row);
     assert!(h.app.should_quit());
 
@@ -273,10 +316,24 @@ fn settings_dialogs_and_confirmations_update_button_focus_by_keyboard_and_mouse(
             to: Screen::MainMenu,
         },
     )));
-    assert_focused_button(&mut settings_h, false, &no, "settings confirm initial no");
+    let lines = settings_h.lines();
+    assert_focused_button(
+        &settings_h,
+        &lines,
+        false,
+        &no,
+        "settings confirm initial no",
+    );
     settings_h.press(KeyCode::Left);
-    assert_focused_button(&mut settings_h, false, &yes, "settings confirm left yes");
-    let (col, row) = settings_h.find(&no).expect("no button");
+    let lines = settings_h.lines();
+    assert_focused_button(
+        &settings_h,
+        &lines,
+        false,
+        &yes,
+        "settings confirm left yes",
+    );
+    let (col, row) = position_in(&lines, &no);
     settings_h.click(col, row);
     assert_eq!(settings_h.app.screen(), Screen::MainMenu);
 
@@ -291,15 +348,18 @@ fn settings_dialogs_and_confirmations_update_button_focus_by_keyboard_and_mouse(
     gfx_h
         .app
         .apply(Effect::Open(Modal::Text(TextDialog::GraphicsCheck(check))));
-    assert_focused_button(&mut gfx_h, true, &no, "gfx initial no");
+    let lines = gfx_h.lines();
+    assert_focused_button(&gfx_h, &lines, true, &no, "gfx initial no");
     gfx_h.press(KeyCode::Tab);
-    assert_focused_button(&mut gfx_h, true, &yes, "gfx tab yes");
-    let (col, row) = gfx_h.find(&no).expect("no button");
+    let lines = gfx_h.lines();
+    assert_focused_button(&gfx_h, &lines, true, &yes, "gfx tab yes");
+    let (col, row) = position_in(&lines, &no);
     gfx_h.click(col, row);
     assert!(matches!(
         gfx_h.app.modal(),
         Some(Modal::Text(TextDialog::Alert { .. }))
     ));
     let ok = t("common.dialog.ok").into_owned();
-    assert_focused_button(&mut gfx_h, true, &ok, "gfx declined ok");
+    let lines = gfx_h.lines();
+    assert_focused_button(&gfx_h, &lines, true, &ok, "gfx declined ok");
 }
