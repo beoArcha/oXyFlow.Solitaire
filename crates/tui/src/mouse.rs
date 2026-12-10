@@ -5,7 +5,7 @@
 use ratatui::crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
-use crate::action::Action;
+use crate::action::Nav;
 
 /// The cell of a left-button press, if the event is one.
 pub fn left_press(event: &MouseEvent) -> Option<(u16, u16)> {
@@ -31,11 +31,11 @@ pub fn right_press(event: &MouseEvent) -> Option<(u16, u16)> {
     }
 }
 
-/// The navigation action of a wheel turn: scrolling up is [`Action::Up`], down is [`Action::Down`].
-pub fn wheel_action(event: &MouseEvent) -> Option<Action> {
+/// The navigation action of a wheel turn: scrolling up is [`Nav::Up`], down is [`Nav::Down`].
+pub fn wheel_action(event: &MouseEvent) -> Option<Nav> {
     match event.kind {
-        MouseEventKind::ScrollUp => Some(Action::Up),
-        MouseEventKind::ScrollDown => Some(Action::Down),
+        MouseEventKind::ScrollUp => Some(Nav::Up),
+        MouseEventKind::ScrollDown => Some(Nav::Down),
         _ => None,
     }
 }
@@ -102,11 +102,11 @@ mod tests {
     fn the_wheel_moves_up_and_down() {
         assert_eq!(
             wheel_action(&event(MouseEventKind::ScrollUp, 0, 0)),
-            Some(Action::Up)
+            Some(Nav::Up)
         );
         assert_eq!(
             wheel_action(&event(MouseEventKind::ScrollDown, 0, 0)),
-            Some(Action::Down)
+            Some(Nav::Down)
         );
         assert_eq!(wheel_action(&event(MouseEventKind::Moved, 0, 0)), None);
     }

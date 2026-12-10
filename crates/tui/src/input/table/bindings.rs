@@ -2,7 +2,10 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use crate::action::{Action, HelpGroup, Scope};
+use crate::action::{
+    Action, BoardCommand, DockCommand, GameSelectCommand, HelpGroup, Nav, Scope, SettingsCommand,
+    StatsCommand,
+};
 use crate::app::Screen;
 
 use super::{Binding, KeySpec};
@@ -11,7 +14,6 @@ const BOARD: Scope = Scope::Screens(&[Screen::Board]);
 const GAME_SELECT: Scope = Scope::Screens(&[Screen::GameSelect]);
 const SETTINGS: Scope = Scope::Screens(&[Screen::Settings]);
 const STATS: Scope = Scope::Screens(&[Screen::Stats]);
-const BOARD_AND_STATS: Scope = Scope::Screens(&[Screen::Board, Screen::Stats]);
 const LIST_SCREENS: Scope =
     Scope::Screens(&[Screen::GameSelect, Screen::Stats, Screen::Achievements]);
 const DIRECTIONAL: Scope = Scope::Screens(&[
@@ -21,258 +23,202 @@ const DIRECTIONAL: Scope = Scope::Screens(&[
     Screen::Settings,
 ]);
 
-const fn bind(action: Action, group: HelpGroup, scope: Scope, keys: &'static [KeySpec]) -> Binding {
+const fn nav(action: Nav, scope: Scope, keys: &'static [KeySpec]) -> Binding {
     Binding {
-        action,
+        action: Action::Nav(action),
         keys,
-        group,
+        group: HelpGroup::Navigation,
         scope,
     }
 }
 
+const fn board(
+    action: BoardCommand,
+    group: HelpGroup,
+    keys: &'static [KeySpec],
+) -> Binding {
+    Binding {
+        action: Action::Board(action),
+        keys,
+        group,
+        scope: BOARD,
+    }
+}
+
+const fn game_select(action: GameSelectCommand, keys: &'static [KeySpec]) -> Binding {
+    Binding {
+        action: Action::GameSelect(action),
+        keys,
+        group: HelpGroup::GameMenu,
+        scope: GAME_SELECT,
+    }
+}
+
+const fn settings(action: SettingsCommand, keys: &'static [KeySpec]) -> Binding {
+    Binding {
+        action: Action::Settings(action),
+        keys,
+        group: HelpGroup::Settings,
+        scope: SETTINGS,
+    }
+}
+
+const fn stats(action: StatsCommand, keys: &'static [KeySpec]) -> Binding {
+    Binding {
+        action: Action::Stats(action),
+        keys,
+        group: HelpGroup::Stats,
+        scope: STATS,
+    }
+}
+
+const fn general(action: Action, keys: &'static [KeySpec]) -> Binding {
+    Binding {
+        action,
+        keys,
+        group: HelpGroup::General,
+        scope: Scope::Global,
+    }
+}
+
 /// Every key binding of the application. Order is the order of the help overlay.
-pub const KEY_TABLE: [Binding; 48] = [
-    bind(
-        Action::Up,
-        HelpGroup::Navigation,
+pub const KEY_TABLE: [Binding; 49] = [
+    nav(
+        Nav::Up,
         Scope::Global,
         &[KeySpec::plain(KeyCode::Up), KeySpec::ch('k')],
     ),
-    bind(
-        Action::Down,
-        HelpGroup::Navigation,
+    nav(
+        Nav::Down,
         Scope::Global,
         &[KeySpec::plain(KeyCode::Down), KeySpec::ch('j')],
     ),
-    bind(
-        Action::Left,
-        HelpGroup::Navigation,
-        DIRECTIONAL,
-        &[KeySpec::plain(KeyCode::Left)],
-    ),
-    bind(
-        Action::Right,
-        HelpGroup::Navigation,
-        DIRECTIONAL,
-        &[KeySpec::plain(KeyCode::Right)],
-    ),
-    bind(
-        Action::FocusNext,
-        HelpGroup::Navigation,
+    nav(Nav::Left, DIRECTIONAL, &[KeySpec::plain(KeyCode::Left)]),
+    nav(Nav::Right, DIRECTIONAL, &[KeySpec::plain(KeyCode::Right)]),
+    nav(
+        Nav::FocusNext,
         Scope::Global,
         &[KeySpec::plain(KeyCode::Tab)],
     ),
-    bind(
-        Action::FocusPrevious,
-        HelpGroup::Navigation,
+    nav(
+        Nav::FocusPrevious,
         Scope::Global,
         &[KeySpec::plain(KeyCode::BackTab)],
     ),
-    bind(
-        Action::Select,
-        HelpGroup::Navigation,
+    nav(
+        Nav::Select,
         Scope::Global,
         &[KeySpec::plain(KeyCode::Enter), KeySpec::ch(' ')],
     ),
-    bind(
-        Action::Back,
-        HelpGroup::Navigation,
-        Scope::Global,
-        &[KeySpec::plain(KeyCode::Esc)],
-    ),
-    bind(
-        Action::PageUp,
-        HelpGroup::Navigation,
+    nav(Nav::Back, Scope::Global, &[KeySpec::plain(KeyCode::Esc)]),
+    nav(
+        Nav::PageUp,
         LIST_SCREENS,
         &[KeySpec::plain(KeyCode::PageUp)],
     ),
-    bind(
-        Action::PageDown,
-        HelpGroup::Navigation,
+    nav(
+        Nav::PageDown,
         LIST_SCREENS,
         &[KeySpec::plain(KeyCode::PageDown)],
     ),
-    bind(
-        Action::Home,
-        HelpGroup::Navigation,
-        LIST_SCREENS,
-        &[KeySpec::plain(KeyCode::Home)],
-    ),
-    bind(
-        Action::End,
-        HelpGroup::Navigation,
-        LIST_SCREENS,
-        &[KeySpec::plain(KeyCode::End)],
-    ),
-    bind(Action::Stock, HelpGroup::Board, BOARD, &[KeySpec::ch('s')]),
-    bind(
-        Action::QuickMove,
+    nav(Nav::Home, LIST_SCREENS, &[KeySpec::plain(KeyCode::Home)]),
+    nav(Nav::End, LIST_SCREENS, &[KeySpec::plain(KeyCode::End)]),
+    board(BoardCommand::Stock, HelpGroup::Board, &[KeySpec::ch('s')]),
+    board(
+        BoardCommand::QuickMove,
         HelpGroup::Board,
-        BOARD,
         &[KeySpec::ch('a')],
     ),
-    bind(
-        Action::WasteQuickMove,
+    board(
+        BoardCommand::WasteQuickMove,
         HelpGroup::Board,
-        BOARD,
         &[KeySpec::ch('e')],
     ),
-    bind(
-        Action::RunMore,
+    board(BoardCommand::RunMore, HelpGroup::Board, &[KeySpec::ch('+')]),
+    board(
+        BoardCommand::RunLess,
         HelpGroup::Board,
-        BOARD,
-        &[KeySpec::ch('+')],
-    ),
-    bind(
-        Action::RunLess,
-        HelpGroup::Board,
-        BOARD,
         &[KeySpec::ch('-')],
     ),
-    bind(
-        Action::ZoomIn,
+    board(
+        BoardCommand::ZoomIn,
         HelpGroup::Display,
-        BOARD,
         &[KeySpec::ch(']')],
     ),
-    bind(
-        Action::ZoomOut,
+    board(
+        BoardCommand::ZoomOut,
         HelpGroup::Display,
-        BOARD,
         &[KeySpec::ch('[')],
     ),
-    bind(
-        Action::ZoomAuto,
+    board(
+        BoardCommand::ZoomAuto,
         HelpGroup::Display,
-        BOARD,
         &[KeySpec::ch('0')],
     ),
-    bind(
-        Action::Undo,
+    board(
+        BoardCommand::Undo,
         HelpGroup::Board,
-        BOARD,
         &[KeySpec::ch('u'), KeySpec::ctrl('z')],
     ),
-    bind(
-        Action::Redo,
+    board(
+        BoardCommand::Redo,
         HelpGroup::Board,
-        BOARD,
         &[KeySpec::ch('r'), KeySpec::ctrl('y')],
     ),
-    bind(Action::Hint, HelpGroup::Board, BOARD, &[KeySpec::ch('h')]),
-    bind(
-        Action::Winnable,
+    board(BoardCommand::Hint, HelpGroup::Board, &[KeySpec::ch('h')]),
+    board(
+        BoardCommand::Winnable,
         HelpGroup::Board,
-        BOARD,
         &[KeySpec::ch('w')],
     ),
-    bind(Action::Finish, HelpGroup::Board, BOARD, &[KeySpec::ch('f')]),
-    bind(Action::Guide, HelpGroup::Board, BOARD, &[KeySpec::ch('g')]),
-    bind(Action::Moves, HelpGroup::Board, BOARD, &[KeySpec::ch('v')]),
-    bind(
-        Action::Options,
+    board(BoardCommand::Finish, HelpGroup::Board, &[KeySpec::ch('f')]),
+    board(BoardCommand::Guide, HelpGroup::Board, &[KeySpec::ch('g')]),
+    board(BoardCommand::Moves, HelpGroup::Board, &[KeySpec::ch('v')]),
+    board(
+        BoardCommand::Options,
         HelpGroup::Board,
-        BOARD,
         &[KeySpec::ch('o')],
     ),
-    bind(Action::Restart, HelpGroup::Game, BOARD, &[KeySpec::ch('R')]),
-    bind(Action::NewGame, HelpGroup::Game, BOARD, &[KeySpec::ch('n')]),
-    bind(Action::Pause, HelpGroup::Game, BOARD, &[KeySpec::ch('p')]),
-    bind(Action::Menu, HelpGroup::Game, BOARD, &[KeySpec::ch('m')]),
-    bind(
-        Action::CopySeed,
+    board(
+        BoardCommand::Restart,
         HelpGroup::Game,
-        BOARD_AND_STATS,
+        &[KeySpec::ch('R')],
+    ),
+    board(
+        BoardCommand::NewGame,
+        HelpGroup::Game,
+        &[KeySpec::ch('n')],
+    ),
+    board(BoardCommand::Pause, HelpGroup::Game, &[KeySpec::ch('p')]),
+    board(BoardCommand::Menu, HelpGroup::Game, &[KeySpec::ch('m')]),
+    board(
+        BoardCommand::CopySeed,
+        HelpGroup::Game,
         &[KeySpec::ch('c')],
     ),
-    bind(
-        Action::Search,
-        HelpGroup::GameMenu,
-        GAME_SELECT,
-        &[KeySpec::ch('/')],
-    ),
-    bind(
-        Action::ToggleFavourite,
-        HelpGroup::GameMenu,
-        GAME_SELECT,
-        &[KeySpec::ch('f')],
-    ),
-    bind(
-        Action::ToggleUndo,
-        HelpGroup::GameMenu,
-        GAME_SELECT,
-        &[KeySpec::ch('u')],
-    ),
-    bind(
-        Action::ToggleWinnable,
-        HelpGroup::GameMenu,
-        GAME_SELECT,
-        &[KeySpec::ch('w')],
-    ),
-    bind(
-        Action::NextTab,
-        HelpGroup::Settings,
-        SETTINGS,
-        &[KeySpec::ch(']')],
-    ),
-    bind(
-        Action::PrevTab,
-        HelpGroup::Settings,
-        SETTINGS,
-        &[KeySpec::ch('[')],
-    ),
-    bind(
-        Action::Listen,
-        HelpGroup::Settings,
-        SETTINGS,
-        &[KeySpec::ch('p')],
-    ),
-    bind(
-        Action::CheckWinnable,
-        HelpGroup::Stats,
-        STATS,
-        &[KeySpec::ch('w')],
-    ),
-    bind(
-        Action::CheckAllWinnable,
-        HelpGroup::Stats,
-        STATS,
-        &[KeySpec::ch('W')],
-    ),
-    bind(
-        Action::Quit,
-        HelpGroup::General,
-        Scope::Global,
-        &[KeySpec::ch('q')],
-    ),
-    bind(
-        Action::ForceQuit,
-        HelpGroup::General,
-        Scope::Global,
-        &[KeySpec::ctrl('c')],
-    ),
-    bind(
-        Action::Help,
-        HelpGroup::General,
-        Scope::Global,
+    game_select(GameSelectCommand::Search, &[KeySpec::ch('/')]),
+    game_select(GameSelectCommand::ToggleFavourite, &[KeySpec::ch('f')]),
+    game_select(GameSelectCommand::ToggleUndo, &[KeySpec::ch('u')]),
+    game_select(GameSelectCommand::ToggleWinnable, &[KeySpec::ch('w')]),
+    settings(SettingsCommand::NextTab, &[KeySpec::ch(']')]),
+    settings(SettingsCommand::PrevTab, &[KeySpec::ch('[')]),
+    settings(SettingsCommand::Listen, &[KeySpec::ch('p')]),
+    stats(StatsCommand::CopySeed, &[KeySpec::ch('c')]),
+    stats(StatsCommand::CheckWinnable, &[KeySpec::ch('w')]),
+    stats(StatsCommand::CheckAllWinnable, &[KeySpec::ch('W')]),
+    general(Action::Nav(Nav::Quit), &[KeySpec::ch('q')]),
+    general(Action::Nav(Nav::ForceQuit), &[KeySpec::ctrl('c')]),
+    general(
+        Action::Nav(Nav::Help),
         &[KeySpec::ch('?'), KeySpec::plain(KeyCode::F(1))],
     ),
-    bind(
-        Action::Rules,
-        HelpGroup::General,
-        Scope::Global,
-        &[KeySpec::ch('i')],
-    ),
-    bind(
-        Action::Dock,
-        HelpGroup::General,
-        Scope::Global,
+    general(Action::Nav(Nav::Rules), &[KeySpec::ch('i')]),
+    general(
+        Action::Dock(DockCommand::Toggle),
         &[KeySpec::ch('d')],
     ),
-    bind(
-        Action::DockFocus,
-        HelpGroup::General,
-        Scope::Global,
+    general(
+        Action::Dock(DockCommand::Focus),
         &[KeySpec::plain(KeyCode::F(6))],
     ),
 ];

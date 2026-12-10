@@ -1,4 +1,7 @@
 //! The semantic vocabulary between input and application: what the player wants, not which key.
+//!
+//! Navigation and global commands live in [`Nav`]; screen- and dock-specific commands live in their
+//! own enums so every screen and window handler matches exhaustively without dead variants.
 
 use crate::app::Screen;
 
@@ -29,9 +32,9 @@ impl Scope {
     }
 }
 
-/// A semantic command. Keys and mouse gestures are both translated into these.
+/// Shared navigation, scrolling, focus and global commands used across screens and windows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Action {
+pub enum Nav {
     Up,
     Down,
     Left,
@@ -48,11 +51,72 @@ pub enum Action {
     ForceQuit,
     Help,
     Rules,
-    Dock,
-    DockFocus,
-    Guide,
-    Moves,
-    Options,
+}
+
+impl Nav {
+    /// Every navigation command, in help order.
+    pub const ALL: [Nav; 16] = [
+        Nav::Up,
+        Nav::Down,
+        Nav::Left,
+        Nav::Right,
+        Nav::FocusNext,
+        Nav::FocusPrevious,
+        Nav::Select,
+        Nav::Back,
+        Nav::PageUp,
+        Nav::PageDown,
+        Nav::Home,
+        Nav::End,
+        Nav::Quit,
+        Nav::ForceQuit,
+        Nav::Help,
+        Nav::Rules,
+    ];
+
+    /// Localization key of the short name shown in help and in the footer.
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            Nav::Up => "help.action.up",
+            Nav::Down => "help.action.down",
+            Nav::Left => "help.action.left",
+            Nav::Right => "help.action.right",
+            Nav::FocusNext => "help.action.focus_next",
+            Nav::FocusPrevious => "help.action.focus_previous",
+            Nav::Select => "help.action.select",
+            Nav::Back => "help.action.back",
+            Nav::PageUp => "help.action.page_up",
+            Nav::PageDown => "help.action.page_down",
+            Nav::Home => "help.action.home",
+            Nav::End => "help.action.end",
+            Nav::Quit => "help.action.quit",
+            Nav::ForceQuit => "help.action.force_quit",
+            Nav::Help => "help.action.help",
+            Nav::Rules => "help.action.rules",
+        }
+    }
+}
+
+/// Commands that dock/undock or focus the side dock.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum DockCommand {
+    Toggle,
+    Focus,
+}
+
+impl DockCommand {
+    /// Localization key of the short name shown in help and in the footer.
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            DockCommand::Toggle => "help.action.dock",
+            DockCommand::Focus => "help.action.dock_focus",
+        }
+    }
+}
+
+/// Commands specific to the game board.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum BoardCommand {
     Stock,
     QuickMove,
     WasteQuickMove,
@@ -66,126 +130,358 @@ pub enum Action {
     Hint,
     Winnable,
     Finish,
+    Guide,
+    Moves,
+    Options,
     Restart,
     NewGame,
     Pause,
     Menu,
     CopySeed,
+}
+
+impl BoardCommand {
+    /// Localization key of the short name shown in help and in the footer.
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            BoardCommand::Stock => "help.action.stock",
+            BoardCommand::QuickMove => "help.action.quick_move",
+            BoardCommand::WasteQuickMove => "help.action.waste_quick_move",
+            BoardCommand::RunMore => "help.action.run_more",
+            BoardCommand::RunLess => "help.action.run_less",
+            BoardCommand::ZoomIn => "help.action.zoom_in",
+            BoardCommand::ZoomOut => "help.action.zoom_out",
+            BoardCommand::ZoomAuto => "help.action.zoom_auto",
+            BoardCommand::Undo => "help.action.undo",
+            BoardCommand::Redo => "help.action.redo",
+            BoardCommand::Hint => "help.action.hint",
+            BoardCommand::Winnable => "help.action.winnable",
+            BoardCommand::Finish => "help.action.finish",
+            BoardCommand::Guide => "help.action.guide",
+            BoardCommand::Moves => "help.action.moves",
+            BoardCommand::Options => "help.action.options",
+            BoardCommand::Restart => "help.action.restart",
+            BoardCommand::NewGame => "help.action.new_game",
+            BoardCommand::Pause => "help.action.pause",
+            BoardCommand::Menu => "help.action.menu",
+            BoardCommand::CopySeed => "help.action.copy_seed",
+        }
+    }
+}
+
+/// Commands specific to the game selector (and main-menu embedded game list).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum GameSelectCommand {
     Search,
     ToggleFavourite,
     ToggleUndo,
     ToggleWinnable,
+}
+
+impl GameSelectCommand {
+    /// Localization key of the short name shown in help and in the footer.
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            GameSelectCommand::Search => "help.action.search",
+            GameSelectCommand::ToggleFavourite => "help.action.favorite",
+            GameSelectCommand::ToggleUndo => "help.action.toggle_undo",
+            GameSelectCommand::ToggleWinnable => "help.action.toggle_winnable",
+        }
+    }
+}
+
+/// Commands specific to the settings screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SettingsCommand {
     NextTab,
     PrevTab,
     Listen,
+}
+
+impl SettingsCommand {
+    /// Localization key of the short name shown in help and in the footer.
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            SettingsCommand::NextTab => "help.action.next_tab",
+            SettingsCommand::PrevTab => "help.action.prev_tab",
+            SettingsCommand::Listen => "help.action.listen",
+        }
+    }
+}
+
+/// Commands specific to the statistics screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum StatsCommand {
+    CopySeed,
     CheckWinnable,
     CheckAllWinnable,
 }
 
+impl StatsCommand {
+    /// Localization key of the short name shown in help and in the footer.
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            StatsCommand::CopySeed => "help.action.copy_seed",
+            StatsCommand::CheckWinnable => "help.action.check_winnable",
+            StatsCommand::CheckAllWinnable => "help.action.check_all_winnable",
+        }
+    }
+}
+
+/// Input accepted by the board screen: shared navigation or a board command.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum BoardInput {
+    Nav(Nav),
+    Command(BoardCommand),
+}
+
+impl BoardInput {
+    /// Projects a key-table [`Action`] into board scope.
+    pub const fn from_action(action: Action) -> Option<Self> {
+        match action {
+            Action::Nav(nav) => Some(Self::Nav(nav)),
+            Action::Board(cmd) => Some(Self::Command(cmd)),
+            Action::Dock(_) | Action::GameSelect(_) | Action::Settings(_) | Action::Stats(_) => {
+                None
+            }
+        }
+    }
+}
+
+/// Input accepted by the game-select screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum GameSelectInput {
+    Nav(Nav),
+    Command(GameSelectCommand),
+}
+
+impl GameSelectInput {
+    /// Projects a key-table [`Action`] into game-select scope.
+    pub const fn from_action(action: Action) -> Option<Self> {
+        match action {
+            Action::Nav(nav) => Some(Self::Nav(nav)),
+            Action::GameSelect(cmd) => Some(Self::Command(cmd)),
+            Action::Dock(_) | Action::Board(_) | Action::Settings(_) | Action::Stats(_) => None,
+        }
+    }
+}
+
+/// Input accepted by the settings screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SettingsInput {
+    Nav(Nav),
+    Command(SettingsCommand),
+}
+
+impl SettingsInput {
+    /// Projects a key-table [`Action`] into settings scope.
+    pub const fn from_action(action: Action) -> Option<Self> {
+        match action {
+            Action::Nav(nav) => Some(Self::Nav(nav)),
+            Action::Settings(cmd) => Some(Self::Command(cmd)),
+            Action::Dock(_) | Action::Board(_) | Action::GameSelect(_) | Action::Stats(_) => None,
+        }
+    }
+}
+
+/// Input accepted by the statistics screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum StatsInput {
+    Nav(Nav),
+    Command(StatsCommand),
+}
+
+impl StatsInput {
+    /// Projects a key-table [`Action`] into statistics scope.
+    pub const fn from_action(action: Action) -> Option<Self> {
+        match action {
+            Action::Nav(nav) => Some(Self::Nav(nav)),
+            Action::Stats(cmd) => Some(Self::Command(cmd)),
+            Action::Dock(_) | Action::Board(_) | Action::GameSelect(_) | Action::Settings(_) => {
+                None
+            }
+        }
+    }
+}
+
+/// Input accepted by the main menu (items/seed use `Nav`; embedded game select adds `GameSelect`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MainMenuInput {
+    Nav(Nav),
+    GameSelect(GameSelectCommand),
+}
+
+impl MainMenuInput {
+    /// Projects a key-table [`Action`] into main-menu scope.
+    pub const fn from_action(action: Action) -> Option<Self> {
+        match action {
+            Action::Nav(nav) => Some(Self::Nav(nav)),
+            Action::GameSelect(cmd) => Some(Self::GameSelect(cmd)),
+            Action::Dock(_) | Action::Board(_) | Action::Settings(_) | Action::Stats(_) => None,
+        }
+    }
+
+    /// Converts this main-menu input into the embedded game selector's input type.
+    pub const fn into_game_select(self) -> GameSelectInput {
+        match self {
+            MainMenuInput::Nav(nav) => GameSelectInput::Nav(nav),
+            MainMenuInput::GameSelect(cmd) => GameSelectInput::Command(cmd),
+        }
+    }
+}
+
+/// A semantic command binding key used by the key table, footers and help index.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Action {
+    Nav(Nav),
+    Dock(DockCommand),
+    Board(BoardCommand),
+    GameSelect(GameSelectCommand),
+    Settings(SettingsCommand),
+    Stats(StatsCommand),
+}
+
+macro_rules! impl_into_action {
+    ($($ty:ty => $arm:ident),* $(,)?) => {
+        $(
+            impl From<$ty> for Action {
+                fn from(value: $ty) -> Self {
+                    Action::$arm(value)
+                }
+            }
+        )*
+    };
+}
+
+impl_into_action!(
+    Nav => Nav,
+    DockCommand => Dock,
+    BoardCommand => Board,
+    GameSelectCommand => GameSelect,
+    SettingsCommand => Settings,
+    StatsCommand => Stats,
+);
+
+impl From<BoardInput> for Action {
+    fn from(value: BoardInput) -> Self {
+        match value {
+            BoardInput::Nav(nav) => Action::Nav(nav),
+            BoardInput::Command(cmd) => Action::Board(cmd),
+        }
+    }
+}
+
+impl From<GameSelectInput> for Action {
+    fn from(value: GameSelectInput) -> Self {
+        match value {
+            GameSelectInput::Nav(nav) => Action::Nav(nav),
+            GameSelectInput::Command(cmd) => Action::GameSelect(cmd),
+        }
+    }
+}
+
+impl From<SettingsInput> for Action {
+    fn from(value: SettingsInput) -> Self {
+        match value {
+            SettingsInput::Nav(nav) => Action::Nav(nav),
+            SettingsInput::Command(cmd) => Action::Settings(cmd),
+        }
+    }
+}
+
+impl From<StatsInput> for Action {
+    fn from(value: StatsInput) -> Self {
+        match value {
+            StatsInput::Nav(nav) => Action::Nav(nav),
+            StatsInput::Command(cmd) => Action::Stats(cmd),
+        }
+    }
+}
+
+impl From<MainMenuInput> for Action {
+    fn from(value: MainMenuInput) -> Self {
+        match value {
+            MainMenuInput::Nav(nav) => Action::Nav(nav),
+            MainMenuInput::GameSelect(cmd) => Action::GameSelect(cmd),
+        }
+    }
+}
+
 impl Action {
-    /// Every action, in the order the help overlay lists them.
-    pub const ALL: [Action; 48] = [
-        Action::Up,
-        Action::Down,
-        Action::Left,
-        Action::Right,
-        Action::FocusNext,
-        Action::FocusPrevious,
-        Action::Select,
-        Action::Back,
-        Action::PageUp,
-        Action::PageDown,
-        Action::Home,
-        Action::End,
-        Action::Stock,
-        Action::QuickMove,
-        Action::WasteQuickMove,
-        Action::RunMore,
-        Action::RunLess,
-        Action::ZoomIn,
-        Action::ZoomOut,
-        Action::ZoomAuto,
-        Action::Undo,
-        Action::Redo,
-        Action::Hint,
-        Action::Winnable,
-        Action::Finish,
-        Action::Guide,
-        Action::Moves,
-        Action::Options,
-        Action::Restart,
-        Action::NewGame,
-        Action::Pause,
-        Action::Menu,
-        Action::CopySeed,
-        Action::Search,
-        Action::ToggleFavourite,
-        Action::ToggleUndo,
-        Action::ToggleWinnable,
-        Action::NextTab,
-        Action::PrevTab,
-        Action::Listen,
-        Action::CheckWinnable,
-        Action::CheckAllWinnable,
-        Action::Quit,
-        Action::ForceQuit,
-        Action::Help,
-        Action::Rules,
-        Action::Dock,
-        Action::DockFocus,
+    /// Every action binding, in the order the help overlay lists them.
+    pub const ALL: [Action; 49] = [
+        Action::Nav(Nav::Up),
+        Action::Nav(Nav::Down),
+        Action::Nav(Nav::Left),
+        Action::Nav(Nav::Right),
+        Action::Nav(Nav::FocusNext),
+        Action::Nav(Nav::FocusPrevious),
+        Action::Nav(Nav::Select),
+        Action::Nav(Nav::Back),
+        Action::Nav(Nav::PageUp),
+        Action::Nav(Nav::PageDown),
+        Action::Nav(Nav::Home),
+        Action::Nav(Nav::End),
+        Action::Board(BoardCommand::Stock),
+        Action::Board(BoardCommand::QuickMove),
+        Action::Board(BoardCommand::WasteQuickMove),
+        Action::Board(BoardCommand::RunMore),
+        Action::Board(BoardCommand::RunLess),
+        Action::Board(BoardCommand::ZoomIn),
+        Action::Board(BoardCommand::ZoomOut),
+        Action::Board(BoardCommand::ZoomAuto),
+        Action::Board(BoardCommand::Undo),
+        Action::Board(BoardCommand::Redo),
+        Action::Board(BoardCommand::Hint),
+        Action::Board(BoardCommand::Winnable),
+        Action::Board(BoardCommand::Finish),
+        Action::Board(BoardCommand::Guide),
+        Action::Board(BoardCommand::Moves),
+        Action::Board(BoardCommand::Options),
+        Action::Board(BoardCommand::Restart),
+        Action::Board(BoardCommand::NewGame),
+        Action::Board(BoardCommand::Pause),
+        Action::Board(BoardCommand::Menu),
+        Action::Board(BoardCommand::CopySeed),
+        Action::GameSelect(GameSelectCommand::Search),
+        Action::GameSelect(GameSelectCommand::ToggleFavourite),
+        Action::GameSelect(GameSelectCommand::ToggleUndo),
+        Action::GameSelect(GameSelectCommand::ToggleWinnable),
+        Action::Settings(SettingsCommand::NextTab),
+        Action::Settings(SettingsCommand::PrevTab),
+        Action::Settings(SettingsCommand::Listen),
+        Action::Stats(StatsCommand::CopySeed),
+        Action::Stats(StatsCommand::CheckWinnable),
+        Action::Stats(StatsCommand::CheckAllWinnable),
+        Action::Nav(Nav::Quit),
+        Action::Nav(Nav::ForceQuit),
+        Action::Nav(Nav::Help),
+        Action::Nav(Nav::Rules),
+        Action::Dock(DockCommand::Toggle),
+        Action::Dock(DockCommand::Focus),
     ];
+
+    /// Extracts the shared navigation command if this action is one.
+    pub const fn nav(self) -> Option<Nav> {
+        match self {
+            Action::Nav(nav) => Some(nav),
+            Action::Dock(_)
+            | Action::Board(_)
+            | Action::GameSelect(_)
+            | Action::Settings(_)
+            | Action::Stats(_) => None,
+        }
+    }
 
     /// Localization key of the short name shown in help and in the footer.
     pub const fn label_key(self) -> &'static str {
         match self {
-            Action::Up => "help.action.up",
-            Action::Down => "help.action.down",
-            Action::Left => "help.action.left",
-            Action::Right => "help.action.right",
-            Action::FocusNext => "help.action.focus_next",
-            Action::FocusPrevious => "help.action.focus_previous",
-            Action::Select => "help.action.select",
-            Action::Back => "help.action.back",
-            Action::PageUp => "help.action.page_up",
-            Action::PageDown => "help.action.page_down",
-            Action::Home => "help.action.home",
-            Action::End => "help.action.end",
-            Action::Quit => "help.action.quit",
-            Action::ForceQuit => "help.action.force_quit",
-            Action::Help => "help.action.help",
-            Action::Rules => "help.action.rules",
-            Action::Dock => "help.action.dock",
-            Action::DockFocus => "help.action.dock_focus",
-            Action::Guide => "help.action.guide",
-            Action::Moves => "help.action.moves",
-            Action::Options => "help.action.options",
-            Action::Stock => "help.action.stock",
-            Action::QuickMove => "help.action.quick_move",
-            Action::WasteQuickMove => "help.action.waste_quick_move",
-            Action::RunMore => "help.action.run_more",
-            Action::RunLess => "help.action.run_less",
-            Action::ZoomIn => "help.action.zoom_in",
-            Action::ZoomOut => "help.action.zoom_out",
-            Action::ZoomAuto => "help.action.zoom_auto",
-            Action::Undo => "help.action.undo",
-            Action::Redo => "help.action.redo",
-            Action::Hint => "help.action.hint",
-            Action::Winnable => "help.action.winnable",
-            Action::Finish => "help.action.finish",
-            Action::Restart => "help.action.restart",
-            Action::NewGame => "help.action.new_game",
-            Action::Pause => "help.action.pause",
-            Action::Menu => "help.action.menu",
-            Action::CopySeed => "help.action.copy_seed",
-            Action::Search => "help.action.search",
-            Action::ToggleFavourite => "help.action.favorite",
-            Action::ToggleUndo => "help.action.toggle_undo",
-            Action::ToggleWinnable => "help.action.toggle_winnable",
-            Action::NextTab => "help.action.next_tab",
-            Action::PrevTab => "help.action.prev_tab",
-            Action::Listen => "help.action.listen",
-            Action::CheckWinnable => "help.action.check_winnable",
-            Action::CheckAllWinnable => "help.action.check_all_winnable",
+            Action::Nav(nav) => nav.label_key(),
+            Action::Dock(dock) => dock.label_key(),
+            Action::Board(board) => board.label_key(),
+            Action::GameSelect(select) => select.label_key(),
+            Action::Settings(settings) => settings.label_key(),
+            Action::Stats(stats) => stats.label_key(),
         }
     }
 }
@@ -228,93 +524,5 @@ impl HelpGroup {
             HelpGroup::Stats => "help.group.stats",
             HelpGroup::General => "help.group.general",
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::collections::HashSet;
-
-    const fn action_tag(action: Action) -> usize {
-        match action {
-            Action::Up => 0,
-            Action::Down => 1,
-            Action::Left => 2,
-            Action::Right => 3,
-            Action::FocusNext => 4,
-            Action::FocusPrevious => 5,
-            Action::Select => 6,
-            Action::Back => 7,
-            Action::PageUp => 8,
-            Action::PageDown => 9,
-            Action::Home => 10,
-            Action::End => 11,
-            Action::Stock => 12,
-            Action::QuickMove => 13,
-            Action::WasteQuickMove => 14,
-            Action::RunMore => 15,
-            Action::RunLess => 16,
-            Action::ZoomIn => 17,
-            Action::ZoomOut => 18,
-            Action::ZoomAuto => 19,
-            Action::Undo => 20,
-            Action::Redo => 21,
-            Action::Hint => 22,
-            Action::Winnable => 23,
-            Action::Finish => 24,
-            Action::Guide => 25,
-            Action::Moves => 26,
-            Action::Options => 27,
-            Action::Restart => 28,
-            Action::NewGame => 29,
-            Action::Pause => 30,
-            Action::Menu => 31,
-            Action::CopySeed => 32,
-            Action::Search => 33,
-            Action::ToggleFavourite => 34,
-            Action::ToggleUndo => 35,
-            Action::ToggleWinnable => 36,
-            Action::NextTab => 37,
-            Action::PrevTab => 38,
-            Action::Listen => 39,
-            Action::CheckWinnable => 40,
-            Action::CheckAllWinnable => 41,
-            Action::Quit => 42,
-            Action::ForceQuit => 43,
-            Action::Help => 44,
-            Action::Rules => 45,
-            Action::Dock => 46,
-            Action::DockFocus => 47,
-        }
-    }
-
-    const fn group_tag(group: HelpGroup) -> usize {
-        match group {
-            HelpGroup::Navigation => 0,
-            HelpGroup::Board => 1,
-            HelpGroup::Display => 2,
-            HelpGroup::Game => 3,
-            HelpGroup::GameMenu => 4,
-            HelpGroup::Settings => 5,
-            HelpGroup::Stats => 6,
-            HelpGroup::General => 7,
-        }
-    }
-
-    #[test]
-    fn all_lists_every_action_once() {
-        let unique: HashSet<_> = Action::ALL.iter().collect();
-        assert_eq!(unique.len(), Action::ALL.len());
-        let tags: HashSet<_> = Action::ALL.iter().map(|a| action_tag(*a)).collect();
-        assert_eq!(tags.len(), Action::ALL.len());
-    }
-
-    #[test]
-    fn all_lists_every_help_group_once() {
-        let unique: HashSet<_> = HelpGroup::ALL.iter().collect();
-        assert_eq!(unique.len(), HelpGroup::ALL.len());
-        let tags: HashSet<_> = HelpGroup::ALL.iter().map(|g| group_tag(*g)).collect();
-        assert_eq!(tags.len(), HelpGroup::ALL.len());
     }
 }

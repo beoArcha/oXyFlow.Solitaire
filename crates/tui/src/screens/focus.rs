@@ -6,61 +6,29 @@
 use ratatui::style::{Modifier, Style};
 
 use super::ViewCtx;
-use crate::action::Action;
+use crate::action::Nav;
 use crate::theme::Token;
 
 /// Direction of a Tab press: `Some(true)` for Tab, `Some(false)` for Shift+Tab, `None` for any
-/// other action.
-pub const fn tab_forward(action: Action) -> Option<bool> {
+/// other navigation action.
+pub const fn tab_forward(action: Nav) -> Option<bool> {
     match action {
-        Action::FocusNext => Some(true),
-        Action::FocusPrevious => Some(false),
-        Action::Up
-        | Action::Down
-        | Action::Left
-        | Action::Right
-        | Action::Select
-        | Action::Back
-        | Action::PageUp
-        | Action::PageDown
-        | Action::Home
-        | Action::End
-        | Action::Quit
-        | Action::ForceQuit
-        | Action::Help
-        | Action::Rules
-        | Action::Dock
-        | Action::DockFocus
-        | Action::Guide
-        | Action::Moves
-        | Action::Options
-        | Action::Stock
-        | Action::QuickMove
-        | Action::WasteQuickMove
-        | Action::RunMore
-        | Action::RunLess
-        | Action::ZoomIn
-        | Action::ZoomOut
-        | Action::ZoomAuto
-        | Action::Undo
-        | Action::Redo
-        | Action::Hint
-        | Action::Winnable
-        | Action::Finish
-        | Action::Restart
-        | Action::NewGame
-        | Action::Pause
-        | Action::Menu
-        | Action::CopySeed
-        | Action::Search
-        | Action::ToggleFavourite
-        | Action::ToggleUndo
-        | Action::ToggleWinnable
-        | Action::NextTab
-        | Action::PrevTab
-        | Action::Listen
-        | Action::CheckWinnable
-        | Action::CheckAllWinnable => None,
+        Nav::FocusNext => Some(true),
+        Nav::FocusPrevious => Some(false),
+        Nav::Up
+        | Nav::Down
+        | Nav::Left
+        | Nav::Right
+        | Nav::Select
+        | Nav::Back
+        | Nav::PageUp
+        | Nav::PageDown
+        | Nav::Home
+        | Nav::End
+        | Nav::Quit
+        | Nav::ForceQuit
+        | Nav::Help
+        | Nav::Rules => None,
     }
 }
 
@@ -107,9 +75,9 @@ mod tests {
 
     #[test]
     fn tab_moves_forward_and_shift_tab_back() {
-        assert_eq!(tab_forward(Action::FocusNext), Some(true));
-        assert_eq!(tab_forward(Action::FocusPrevious), Some(false));
-        assert_eq!(tab_forward(Action::Down), None);
+        assert_eq!(tab_forward(Nav::FocusNext), Some(true));
+        assert_eq!(tab_forward(Nav::FocusPrevious), Some(false));
+        assert_eq!(tab_forward(Nav::Down), None);
     }
 
     #[test]
