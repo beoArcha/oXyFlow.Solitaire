@@ -3,7 +3,7 @@
 use oxysol_core::{Move, MoveError, PileRef, PileSnapshot, Variant};
 
 use super::choices::{Choice, choices, quick, waste_quick, waste_to};
-use super::moves_reasons::status_key;
+use super::moves_reasons::{pick_error, status_key};
 use super::status;
 use super::{BoardScreen, Pick};
 use crate::app::Modal;
@@ -210,13 +210,21 @@ impl BoardScreen {
     fn refuse(&mut self, refusal: Refusal) -> Effect {
         match refusal {
             Refusal::Error(error) => self.reject(&error),
-            Refusal::NoTargets => {
-                self.status = Some(status::NO_TARGETS);
-                self.cue(SoundCue::Illegal);
-            }
+            Refusal::NoTargets => match self.pick_error() {
+                Some(error) => self.reject(&error),
+                None => {
+                    self.status = Some(status::NO_TARGETS);
+                    self.cue(SoundCue::Illegal);
+                }
+            },
             Refusal::Probe(mv) => return self.play(mv),
         }
         Effect::None
+    }
+
+    fn pick_error(&self) -> Option<MoveError> {
+        let session = self.session.as_ref()?;
+        pick_error(session, self.cursor.pile, self.cursor.depth)
     }
 
     fn reject(&mut self, error: &MoveError) {
