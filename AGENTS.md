@@ -28,10 +28,14 @@ with Klondike, Spider, FreeCell and Pyramid. Do not rename the product or binary
 - `crates/tui` renders and turns input into commands. It never implements game rules and changes
   engine state only through `Session`.
 - `src/` (package `oxysol`) wires the application: persistence, audio output, logging, panic hook, arguments.
+- `dev/snapshot` (package `oxysol-snapshot`, `publish = false`) renders Ratatui cell buffers to deterministic SVG and rasterizes SVGs to PNG with the embedded `oXySol Mono` font; it depends only on `ratatui` (buffer and style types), `resvg` and `thiserror`, with no project package, files, terminal, clock or localization.
 - Dependency direction: `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-audio` →
-  `oxysol-music`, `oxysol-mst` → `oxysol-music`, and `xtask` → `oxysol-audio` (without feature
-  `device`). Never the other way, neither `oxysol-core` nor `oxysol-tui` depends on `oxysol-music`
-  or `oxysol-audio`, and `oxysol` never depends on `oxysol-mst`.
+  `oxysol-music`, `oxysol-mst` → `oxysol-music`, `xtask` → `oxysol-audio` (without feature
+  `device`), `oxysol` (feature `dev-bridge`) → `oxysol-snapshot`, and `xtask` (feature `art`) →
+  `oxysol-snapshot`. Never the other way, neither `oxysol-core` nor `oxysol-tui` depends on
+  `oxysol-music` or `oxysol-audio`, `oxysol` never depends on `oxysol-mst`, and no product package
+  (`oxysol-core`, `oxysol-tui`, `oxysol-music`, `oxysol-audio`, `oxysol-mst`) depends on
+  `oxysol-snapshot` or `oxysol-mcp`.
 
 ## Code rules
 

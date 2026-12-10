@@ -11,6 +11,7 @@ pub const AUDIO: &str = "oxysol-audio";
 pub const CORE: &str = "oxysol-core";
 pub const MST: &str = "oxysol-mst";
 pub const MUSIC: &str = "oxysol-music";
+pub const SNAPSHOT: &str = "oxysol-snapshot";
 pub const TUI: &str = "oxysol-tui";
 pub const ROOT: &str = "oxysol";
 pub const XTASK: &str = "xtask";
@@ -24,11 +25,12 @@ const ALL_FILE_NAMES: [&str; 4] = [
     "clippy.toml",
 ];
 const ALL_PREFIXES: [&str; 4] = [".cargo/", ".github/", "locales/", "assets/"];
-const DEPENDENTS: [(&str, &[&str]); 7] = [
+const DEPENDENTS: [(&str, &[&str]); 8] = [
     (AUDIO, &[ROOT, XTASK]),
     (CORE, &[TUI, ROOT]),
     (MST, &[]),
     (MUSIC, &[AUDIO, ROOT, XTASK]),
+    (SNAPSHOT, &[ROOT, XTASK]),
     (TUI, &[ROOT]),
     (ROOT, &[]),
     (XTASK, &[]),
@@ -91,6 +93,8 @@ fn owners(path: &str) -> &'static [&'static str] {
         &[MUSIC]
     } else if path.starts_with("crates/tui/") {
         &[TUI]
+    } else if path.starts_with("dev/snapshot/") {
+        &[SNAPSHOT]
     } else if path.starts_with("src/") || path.starts_with("tests/") {
         &[ROOT]
     } else if path.starts_with("xtask/") {
@@ -244,6 +248,14 @@ mod tests {
     #[test]
     fn tui_source_selects_tui_and_root() {
         assert_eq!(select(["crates/tui/src/app.rs"]), packages(&[TUI, ROOT]));
+    }
+
+    #[test]
+    fn snapshot_source_selects_snapshot_root_and_xtask() {
+        assert_eq!(
+            select(["dev/snapshot/src/lib.rs"]),
+            packages(&[SNAPSHOT, ROOT, XTASK])
+        );
     }
 
     #[test]

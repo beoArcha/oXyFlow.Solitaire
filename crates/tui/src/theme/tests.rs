@@ -558,30 +558,16 @@ fn every_token_table_pair_passes_ansi16_contrast_on_reference_palette() {
     }
 }
 
-#[cfg(feature = "dev")]
 #[test]
-fn ansi16_reference_matches_svg_exporter_system_palette() {
-    use crate::headless::svg::{Rgb, resolve};
-    let named = [
-        Color::Black,
-        Color::Red,
-        Color::Green,
-        Color::Yellow,
-        Color::Blue,
-        Color::Magenta,
-        Color::Cyan,
-        Color::Gray,
-        Color::DarkGray,
-        Color::LightRed,
-        Color::LightGreen,
-        Color::LightYellow,
-        Color::LightBlue,
-        Color::LightMagenta,
-        Color::LightCyan,
-        Color::White,
-    ];
-    for color in named {
-        let Rgb(r, g, b) = resolve(color, Rgb(1, 2, 3));
-        assert_eq!(ansi::ansi16_rgb(color), Some([r, g, b]), "{color:?}");
-    }
+fn default_rgb_resolves_text_and_background_for_every_color_depth() {
+    let true_color = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
+    assert_eq!(true_color.default_rgb(), ([232, 236, 244], [24, 28, 38]));
+
+    let ansi16 = Theme::new(ThemeId::Dark, ColorDepth::Ansi16);
+    assert_eq!(ansi16.default_rgb(), ([255, 255, 255], [0, 0, 0]));
+
+    let ansi256 = Theme::new(ThemeId::Dark, ColorDepth::Ansi256);
+    let (fg, bg) = ansi256.default_rgb();
+    assert_eq!(true_color.color(Token::Text), Color::Rgb(232, 236, 244));
+    assert_ne!(fg, bg);
 }

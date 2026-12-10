@@ -1,0 +1,17 @@
+[package]
+name = "oxysol-snapshot"
+description = "Headless snapshot renderer: Ratatui cell buffers to deterministic SVG and PNG"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+ratatui = { workspace = true, default-features = false }
+resvg = { workspace = true, features = ["text"] }
+thiserror.workspace = true
+
+[lints]
+workspace = true

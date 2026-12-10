@@ -103,7 +103,45 @@ fn palette_for(id: ThemeId, base: Palette, vision: ColorVision, low_vision: bool
     }
 }
 
+const CUBE_LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
+
+fn ansi256_rgb(index: u8) -> [u8; 3] {
+    match index {
+        0..=15 => ansi::ANSI16_REFERENCE[usize::from(index)],
+        16..=231 => {
+            let cube = usize::from(index - 16);
+            [
+                CUBE_LEVELS[cube / 36],
+                CUBE_LEVELS[(cube / 6) % 6],
+                CUBE_LEVELS[cube % 6],
+            ]
+        }
+        232..=255 => {
+            let gray = 8 + (index - 232) * 10;
+            [gray, gray, gray]
+        }
+    }
+}
+
 impl Theme {
+    /// Default text and background colors of this theme, resolved to RGB for its color depth.
+    pub fn default_rgb(&self) -> ([u8; 3], [u8; 3]) {
+        (
+            self.token_rgb(Token::Text),
+            self.token_rgb(Token::Background),
+        )
+    }
+
+    fn token_rgb(&self, token: Token) -> [u8; 3] {
+        let swatch = self.palette.swatch(token);
+        let [r, g, b] = swatch.rgb;
+        match self.depth {
+            ColorDepth::TrueColor => swatch.rgb,
+            ColorDepth::Ansi256 => ansi256_rgb(ansi::rgb_to_ansi256(r, g, b)),
+            ColorDepth::Ansi16 => ansi::ansi16_rgb(swatch.ansi16).unwrap_or(swatch.rgb),
+        }
+    }
+
     /// Resolves built-in `id` for a terminal of the given color depth.
     pub fn new(id: ThemeId, depth: ColorDepth) -> Self {
         let base = id.palette();

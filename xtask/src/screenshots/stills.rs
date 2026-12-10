@@ -1,9 +1,9 @@
 //! The still screenshots: every screen, and the board in every theme.
 
 use oxysol_core::{DrawCount, FreeCellRules, PyramidRules, SuitCount, Variant};
+use oxysol_snapshot::Options;
 use oxysol_tui::Headless;
 use oxysol_tui::crossterm::event::KeyCode;
-use oxysol_tui::headless::svg::Options;
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::theme::ThemeId;
 
@@ -44,11 +44,12 @@ pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {
 }
 
 fn still(name: &'static str, headless: Headless) -> Image {
+    let (fg, bg) = headless.theme().default_rgb();
     Image {
         name,
         body: Body::Still {
             buffer: headless.buffer().clone(),
-            options: Options::default().with_theme(headless.theme()),
+            options: Options::default().with_colors(fg, bg),
         },
     }
 }

@@ -1,4 +1,4 @@
-use oxysol_tui::headless::svg::{Grid, Rgb};
+use oxysol_snapshot::{Grid, Rgb};
 use oxysol_tui::i18n::Locale;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;

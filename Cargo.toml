@@ -18,15 +18,15 @@ path = "src/main.rs"
 [features]
 default = ["audio"]
 audio = ["oxysol-audio/device"]
-dev-bridge = ["oxysol-tui/dev", "dep:resvg"]
+dev-bridge = ["oxysol-tui/dev", "dep:oxysol-snapshot"]
 
 [dependencies]
 oxysol-audio.workspace = true
 oxysol-core.workspace = true
+oxysol-snapshot = { workspace = true, optional = true }
 oxysol-tui.workspace = true
 arboard.workspace = true
 directories.workspace = true
-resvg = { workspace = true, optional = true, features = ["text"] }
 rusqlite.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -48,7 +48,7 @@ oxysol-music.workspace = true
 tempfile.workspace = true
 
 [workspace]
-members = [".", "crates/audio", "crates/core", "crates/mst", "crates/music", "crates/tui", "xtask"]
+members = [".", "crates/audio", "crates/core", "crates/mst", "crates/music", "crates/tui", "dev/snapshot", "xtask"]
 resolver = "3"
 
 [workspace.package]
@@ -64,6 +64,7 @@ oxysol-audio = { path = "crates/audio" }
 oxysol-core = { path = "crates/core" }
 oxysol-mst = { path = "crates/mst" }
 oxysol-music = { path = "crates/music" }
+oxysol-snapshot = { path = "dev/snapshot" }
 oxysol-tui = { path = "crates/tui" }
 serde = { version = "1.0.229", features = ["derive"] }
 thiserror = "2.0.21"

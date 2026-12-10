@@ -1,47 +1,32 @@
-//! SVG and PNG images of a bridge frame. The PNG is rasterized by `resvg` with the embedded font
-//! only, so the same frame gives the same pixels on every system.
+//! SVG and PNG images of a bridge frame, delegating rendering and rasterization to
+//! `oxysol-snapshot` and writing each file atomically.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, OnceLock};
 
+use oxysol_snapshot::{CELL_HEIGHT, CELL_WIDTH, Options, SnapshotError, render};
 use oxysol_tui::Headless;
-use oxysol_tui::headless::svg::{CELL_HEIGHT, CELL_WIDTH, Options, render};
-use resvg::tiny_skia::{Pixmap, Transform};
-use resvg::usvg::{self, fontdb};
 use thiserror::Error;
 
-/// Largest integer scale accepted for PNG output.
-pub const MAX_SCALE: u32 = 4;
+pub use oxysol_snapshot::{MAX_SCALE, Png};
 
-/// Largest number of pixels (width times height) of one PNG; a larger frame is refused before
-/// its pixel buffer is allocated.
-pub const MAX_PIXELS: u64 = 100_000_000;
-
-const FONT_BYTES: &[u8] = include_bytes!("../../assets/fonts/oXySolMono-Regular.ttf");
-const FONT_FAMILY: &str = "oXySol Mono";
 const TEMP_PREFIX: &str = ".";
 const TEMP_SUFFIX: &str = ".tmp";
 const UNKNOWN_FILE_STEM: &str = "image";
 
-static FONT_DATABASE: OnceLock<Arc<fontdb::Database>> = OnceLock::new();
 static TEMP_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
 /// Error while rendering or writing a frame image.
 #[derive(Debug, Error)]
 pub enum ImageError {
-    #[error("cannot parse the SVG of the frame")]
-    Svg(#[source] usvg::Error),
-    #[error("a {width}x{height} pixel image is too large (at most {max} pixels)", max = MAX_PIXELS)]
-    Canvas { width: u32, height: u32 },
+    #[error(transparent)]
+    Snapshot(#[from] SnapshotError),
     #[error("`{path}` has no file name")]
     NoFileName { path: PathBuf },
     #[error("the folder of `{path}` does not exist")]
     MissingFolder { path: PathBuf },
-    #[error("cannot encode the PNG")]
-    Encode(#[source] io::Error),
     #[error("cannot write `{path}`")]
     Write {
         path: PathBuf,
@@ -50,17 +35,10 @@ pub enum ImageError {
     },
 }
 
-/// A rasterized frame: encoded PNG bytes and the pixel size of the image.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Png {
-    pub bytes: Vec<u8>,
-    pub width: u32,
-    pub height: u32,
-}
-
 /// SVG of the current frame, drawn with the theme and colors of the session.
 pub fn svg_of(headless: &Headless) -> String {
-    let options = Options::default().with_theme(headless.theme());
+    let (fg, bg) = headless.theme().default_rgb();
+    let options = Options::default().with_colors(fg, bg);
     render(headless.buffer(), &options)
 }
 
@@ -75,31 +53,7 @@ pub fn svg_size(headless: &Headless) -> (u32, u32) {
 
 /// Rasterizes `svg` at an integer `scale` (1 to [`MAX_SCALE`]) into a PNG.
 pub fn png_of(svg: &str, scale: u32) -> Result<Png, ImageError> {
-    let options = usvg::Options {
-        font_family: FONT_FAMILY.to_owned(),
-        fontdb: font_database(),
-        ..usvg::Options::default()
-    };
-    let tree = usvg::Tree::from_str(svg, &options).map_err(ImageError::Svg)?;
-    let size = tree.size();
-    let width = scaled_pixels(size.width(), scale);
-    let height = scaled_pixels(size.height(), scale);
-    check_canvas(width, height)?;
-    let mut pixmap = Pixmap::new(width, height).ok_or(ImageError::Canvas { width, height })?;
-    let zoom = scale as f32;
-    resvg::render(
-        &tree,
-        Transform::from_scale(zoom, zoom),
-        &mut pixmap.as_mut(),
-    );
-    let bytes = pixmap
-        .encode_png()
-        .map_err(|source| ImageError::Encode(io::Error::other(source)))?;
-    Ok(Png {
-        bytes,
-        width,
-        height,
-    })
+    Ok(oxysol_snapshot::png_of(svg, scale)?)
 }
 
 /// Writes `bytes` to `path` through a temporary file in the same folder, then renames it over
@@ -127,29 +81,6 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), ImageError> {
             remove_leftover(&temp);
             Err(write_error(path, source))
         }
-    }
-}
-
-fn font_database() -> Arc<fontdb::Database> {
-    Arc::clone(FONT_DATABASE.get_or_init(|| {
-        let mut database = fontdb::Database::new();
-        database.load_font_data(FONT_BYTES.to_vec());
-        database.set_serif_family(FONT_FAMILY);
-        database.set_sans_serif_family(FONT_FAMILY);
-        database.set_monospace_family(FONT_FAMILY);
-        Arc::new(database)
-    }))
-}
-
-fn scaled_pixels(value: f32, scale: u32) -> u32 {
-    (value * scale as f32).round() as u32
-}
-
-pub(super) fn check_canvas(width: u32, height: u32) -> Result<(), ImageError> {
-    if u64::from(width) * u64::from(height) > MAX_PIXELS {
-        Err(ImageError::Canvas { width, height })
-    } else {
-        Ok(())
     }
 }
 

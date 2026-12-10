@@ -1,10 +1,9 @@
-//! SVG rasterization with `resvg`.
+//! SVG rasterization through the shared `oxysol-snapshot` crate.
 
 use std::fs;
 use std::path::Path;
 
-use resvg::tiny_skia::{Pixmap, Transform};
-use resvg::usvg::{Options, Tree};
+use oxysol_snapshot::{Canvas, SvgTree};
 
 use super::IconError;
 
@@ -40,9 +39,9 @@ impl Source {
 }
 
 pub struct Sources {
-    small: Tree,
-    medium: Tree,
-    full: Tree,
+    small: SvgTree,
+    medium: SvgTree,
+    full: SvgTree,
 }
 
 impl Sources {
@@ -54,7 +53,7 @@ impl Sources {
         })
     }
 
-    pub fn render(&self, size: u32) -> Result<Pixmap, IconError> {
+    pub fn render(&self, size: u32) -> Result<Canvas, IconError> {
         let tree = match Source::for_size(size) {
             Source::Small => &self.small,
             Source::Medium => &self.medium,
@@ -64,30 +63,24 @@ impl Sources {
     }
 }
 
-fn load_tree(path: &Path) -> Result<Tree, IconError> {
+fn load_tree(path: &Path) -> Result<SvgTree, IconError> {
     let data = fs::read(path).map_err(|source| IconError::Read {
         path: path.to_path_buf(),
         source,
     })?;
-    Tree::from_data(&data, &Options::default()).map_err(|source| IconError::Svg {
+    SvgTree::from_bytes(&data).map_err(|source| IconError::Svg {
         path: path.to_path_buf(),
         source,
     })
 }
 
-pub fn render_tree(tree: &Tree, size: u32) -> Result<Pixmap, IconError> {
-    let mut pixmap = Pixmap::new(size, size).ok_or(IconError::Canvas { size })?;
-    let scale = Transform::from_scale(
-        size as f32 / tree.size().width(),
-        size as f32 / tree.size().height(),
-    );
-    resvg::render(tree, scale, &mut pixmap.as_mut());
-    Ok(pixmap)
+pub fn render_tree(tree: &SvgTree, size: u32) -> Result<Canvas, IconError> {
+    tree.render_size(size, size)
+        .map_err(|_| IconError::Canvas { size })
 }
 
-pub fn encode(size: u32, pixmap: &Pixmap) -> Result<Vec<u8>, IconError> {
-    pixmap.encode_png().map_err(|source| IconError::Encode {
-        size,
-        source: std::io::Error::other(source),
-    })
+pub fn encode(size: u32, canvas: &Canvas) -> Result<Vec<u8>, IconError> {
+    canvas
+        .encode_png()
+        .map_err(|source| IconError::Encode { size, source })
 }
