@@ -116,8 +116,8 @@ fn mouse_track_click_pages_and_drag_scrolls_the_history() {
 #[test]
 fn winnable_marks_differ_for_each_proof_in_both_glyph_modes() {
     let glyphs_u = Glyphs::new(GlyphMode::Unicode);
-    assert_eq!(glyphs_u.proof_mark(Some(Proof::Winnable)), "✓");
-    assert_eq!(glyphs_u.proof_mark(Some(Proof::Unwinnable)), "✗");
+    assert_eq!(glyphs_u.proof_mark(Some(Proof::Winnable)), "√");
+    assert_eq!(glyphs_u.proof_mark(Some(Proof::Unwinnable)), "×");
     assert_eq!(glyphs_u.proof_mark(Some(Proof::Unknown)), "?");
     assert_eq!(glyphs_u.proof_mark(None), "·");
 
@@ -133,8 +133,8 @@ fn winnable_marks_differ_for_each_proof_in_both_glyph_modes() {
         30,
     );
     let text_u = h_u.text();
-    assert!(text_u.contains('✓'));
-    assert!(text_u.contains('✗'));
+    assert!(text_u.contains('√'));
+    assert!(text_u.contains('×'));
     assert!(text_u.contains('·'));
 
     let mut h_a = open_stats(storage_with_proofs(GlyphMode::Ascii, Locale::EnUs), 100, 30);
@@ -149,8 +149,8 @@ fn the_legend_explains_all_signs_in_both_locales_and_glyph_modes() {
         (
             GlyphMode::Unicode,
             Locale::EnUs,
-            "✓ winnable",
-            "✗ not winnable",
+            "√ winnable",
+            "× not winnable",
             "? unknown",
             "· not checked",
         ),
@@ -165,8 +165,8 @@ fn the_legend_explains_all_signs_in_both_locales_and_glyph_modes() {
         (
             GlyphMode::Unicode,
             Locale::PlPl,
-            "✓ do wygrania",
-            "✗ nie do wygrania",
+            "√ do wygrania",
+            "× nie do wygrania",
             "? nieznane",
             "· niesprawdzone",
         ),

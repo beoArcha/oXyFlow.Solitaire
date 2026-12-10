@@ -44,9 +44,9 @@ fn event_token(tone: Tone) -> Token {
 
 fn event_sign(tone: Tone, unicode: bool) -> &'static str {
     match (tone, unicode) {
-        (Tone::Success, true) => "✓ ",
+        (Tone::Success, true) => "√ ",
         (Tone::Success, false) => "+ ",
-        (Tone::Error, true) => "✗ ",
+        (Tone::Error, true) => "× ",
         (Tone::Error, false) => "x ",
     }
 }
@@ -138,8 +138,8 @@ mod tests {
 
     #[test]
     fn event_signs_are_present_in_unicode_and_ascii() {
-        assert_eq!(event_sign(Tone::Success, true), "✓ ");
-        assert_eq!(event_sign(Tone::Error, true), "✗ ");
+        assert_eq!(event_sign(Tone::Success, true), "√ ");
+        assert_eq!(event_sign(Tone::Error, true), "× ");
         assert_eq!(event_sign(Tone::Success, false), "+ ");
         assert_eq!(event_sign(Tone::Error, false), "x ");
     }

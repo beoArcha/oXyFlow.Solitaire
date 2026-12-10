@@ -167,7 +167,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &HowToPlay, ctx: &ViewCtx<'_>)
     let size = ctx.settings.interface_size;
     let scale = scale_in(area, size);
     let geometry = geometry_for(area, size);
-    dialog::draw_box(frame, &geometry, &t(state.title_key()), ctx);
+    dialog::draw_box(frame, &geometry, &state.title(ctx.glyphs), ctx);
     let parts = parts(geometry.body);
     draw_top_tabs(frame, parts.top_tabs, HelpTab::Rules, false, ctx);
     draw_tabs(frame, parts.game_tabs, state, &scale.how_to_play, ctx);

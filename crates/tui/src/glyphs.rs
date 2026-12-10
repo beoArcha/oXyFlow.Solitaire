@@ -65,6 +65,8 @@ pub struct Glyphs {
     pub proof_unknown: &'static str,
     /// Sign of a game not checked by the solver.
     pub proof_unchecked: &'static str,
+    /// Separator between two parts of a window title, such as "Help · Rules".
+    pub title_separator: &'static str,
     /// Mark of a popular game in the game menu.
     pub star: &'static str,
     /// Mark of a game in the favourites.
@@ -99,11 +101,12 @@ const UNICODE: Glyphs = Glyphs {
     scroll_thumb: "█",
     entry_on: "•",
     entry_off: "×",
-    proof_winnable: "✓",
-    proof_unwinnable: "✗",
+    proof_winnable: "√",
+    proof_unwinnable: "×",
     proof_unknown: "?",
     proof_unchecked: "·",
-    star: "★",
+    title_separator: "·",
+    star: "*",
     favourite: "♥",
     not_favourite: "·",
     achievement_unearned: "·",
@@ -137,6 +140,7 @@ const ASCII: Glyphs = Glyphs {
     proof_unwinnable: "x",
     proof_unknown: "?",
     proof_unchecked: ".",
+    title_separator: "-",
     star: "*",
     favourite: "!",
     not_favourite: ".",

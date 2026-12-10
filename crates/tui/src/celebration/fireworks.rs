@@ -6,8 +6,8 @@ use super::CelebrationFrame;
 pub(super) const FULL_BURST: CelebrationFrame = CelebrationFrame {
     unicode: &[
         r"     \ │ /   ·  \   │   /  ·   \ │ /     ",
-        r"   ─── ★ ───  •   \ │ /   •  ─── ★ ───   ",
-        r"     / │ \  ·  ──── ★ ────  ·  / │ \     ",
+        r"   ─── * ───  •   \ │ /   •  ─── * ───   ",
+        r"     / │ \  ·  ──── * ────  ·  / │ \     ",
         r"   •   ·   •  •   / │ \   •  •   ·   •   ",
         r"    ·     ·  ·  /   │   \  ·  ·     ·    ",
     ],
@@ -58,7 +58,7 @@ pub(super) const FIREWORKS: [CelebrationFrame; 12] = [
         unicode: &[
             "                                         ",
             r"     \ │ /                               ",
-            "    ── ★ ──                              ",
+            "    ── * ──                              ",
             r"     / │ \                               ",
             "                                         ",
         ],
@@ -74,7 +74,7 @@ pub(super) const FIREWORKS: [CelebrationFrame; 12] = [
         unicode: &[
             r" ·  \  │  /  ·                           ",
             r"  •  \ │ /  •                            ",
-            " · ─── ★ ─── ·                           ",
+            " · ─── * ─── ·                           ",
             r"  •  / │ \  •                    ▲       ",
             r" ·  /  │  \  ·                   │       ",
         ],
@@ -106,7 +106,7 @@ pub(super) const FIREWORKS: [CelebrationFrame; 12] = [
         unicode: &[
             "                                         ",
             r"                               \ │ /     ",
-            "  ·         ·                 ── ★ ──    ",
+            "  ·         ·                 ── * ──    ",
             r" ·  ·  ·  ·  ·                 / │ \     ",
             "  •  ·   ·  •                            ",
         ],
@@ -122,7 +122,7 @@ pub(super) const FIREWORKS: [CelebrationFrame; 12] = [
         unicode: &[
             r"                           ·  \  │  /  · ",
             r"                            •  \ │ /  •  ",
-            "                           · ─── ★ ─── · ",
+            "                           · ─── * ─── · ",
             r"                            •  / │ \  •  ",
             r" ·  ·     ·  ·             ·  /  │  \  · ",
         ],
@@ -170,7 +170,7 @@ pub(super) const FIREWORKS: [CelebrationFrame; 12] = [
         unicode: &[
             "                                         ",
             r"                  \ │ /                  ",
-            "       ▲         ── ★ ──         ▲       ",
+            "       ▲         ── * ──         ▲       ",
             r"       │          / │ \          │       ",
             "       ·                   ·  ·  ·  ·  · ",
         ],
@@ -185,8 +185,8 @@ pub(super) const FIREWORKS: [CelebrationFrame; 12] = [
     CelebrationFrame {
         unicode: &[
             r"       │      ·  \  │  /  ·      │       ",
-            r"     ─ ★ ─     •  \ │ /  •     ─ ★ ─     ",
-            "       │      · ─── ★ ─── ·      │       ",
+            r"     ─ * ─     •  \ │ /  •     ─ * ─     ",
+            "       │      · ─── * ─── ·      │       ",
             r"               •  / │ \  •               ",
             r"              ·  /  │  \  ·              ",
         ],

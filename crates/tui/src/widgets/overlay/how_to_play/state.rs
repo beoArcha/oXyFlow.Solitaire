@@ -3,6 +3,8 @@
 use oxysol_core::{GameFamily, GameOptions, Variant};
 
 use super::content;
+use crate::glyphs::Glyphs;
+use crate::i18n::{t, tf};
 use crate::settings::WasteKey;
 use crate::widgets::scrollbar::Metrics;
 
@@ -159,13 +161,22 @@ impl HowToPlay {
         self
     }
 
-    /// The window's title: "How to play" when it was opened as the rules, "Help · Rules" when the
-    /// Rules tab was reached from the Help window.
+    /// The window's title key: "How to play" when it was opened as the rules, and the help
+    /// title (with a `{sep}` fill) when the Rules tab was reached from the Help window.
     pub const fn title_key(self) -> &'static str {
         if self.from_help {
             "help.rules.title_from_help"
         } else {
             "help.rules.title"
+        }
+    }
+
+    /// The window's title with `{sep}` filled from `glyphs`.
+    pub fn title(&self, glyphs: &Glyphs) -> String {
+        if self.from_help {
+            tf(self.title_key(), &[("sep", glyphs.title_separator)])
+        } else {
+            t(self.title_key()).into_owned()
         }
     }
 

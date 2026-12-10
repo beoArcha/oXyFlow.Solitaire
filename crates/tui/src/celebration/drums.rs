@@ -251,7 +251,7 @@ pub(super) const LAST_CARD_HOME: [CelebrationFrame; 9] = [
     CelebrationFrame {
         unicode: &[
             r"                 \  │  /       │►        ",
-            "               ──  )★(  ──     │         ",
+            "               ──  )*(  ──     │         ",
             r"           ○       \○/       ○ │   /▀▀▀\ ",
             "           │─▓      │        │─┘   │■ ■│ ",
             r"          / \      / \      / \    │ █ │ ",

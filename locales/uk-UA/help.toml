@@ -113,7 +113,7 @@ best_moves = "Найменше ходів для {game}!"
 
 [rules]
 title = "Як грати"
-title_from_help = "Довідка · Правила"
+title_from_help = "Довідка {sep} Правила"
 close = "Закрити [{key}]"
 footer_game = "{left}/{right}: гра"
 footer_close = "{back}: закрити"

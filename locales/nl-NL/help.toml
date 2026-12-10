@@ -113,7 +113,7 @@ best_moves = "Minste zetten voor {game}!"
 
 [rules]
 title = "Spelregels"
-title_from_help = "Help · Regels"
+title_from_help = "Help {sep} Regels"
 close = "Sluiten [{key}]"
 footer_game = "{left}/{right}: spel"
 footer_close = "{back}: sluiten"

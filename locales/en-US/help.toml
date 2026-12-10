@@ -113,7 +113,7 @@ best_moves = "Fewest moves for {game}!"
 
 [rules]
 title = "How to play"
-title_from_help = "Help · Rules"
+title_from_help = "Help {sep} Rules"
 close = "Close [{key}]"
 footer_game = "{left}/{right}: game"
 footer_close = "{back}: close"

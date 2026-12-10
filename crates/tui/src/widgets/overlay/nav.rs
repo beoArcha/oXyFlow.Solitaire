@@ -10,6 +10,8 @@ use super::tabs::{self, HelpTab};
 use super::{CommandLine, HelpKeys, command_line, help, help_keys, how_to_play};
 use crate::action::Nav;
 use crate::app::Screen;
+use crate::glyphs::Glyphs;
+use crate::i18n::t;
 use crate::layout::InterfaceSize;
 use crate::mouse;
 use crate::screens::{Effect, ViewCtx};
@@ -98,6 +100,14 @@ impl HelpWindow {
         match self.tab {
             HelpTab::Rules => self.rules.title_key(),
             HelpTab::Keys | HelpTab::CommandLine => "common.dialog.help_title",
+        }
+    }
+
+    /// The window title with `{sep}` filled from `glyphs` on the Rules tab.
+    pub fn title(&self, glyphs: &Glyphs) -> String {
+        match self.tab {
+            HelpTab::Rules => self.rules.title(glyphs),
+            HelpTab::Keys | HelpTab::CommandLine => t(self.title_key()).into_owned(),
         }
     }
 

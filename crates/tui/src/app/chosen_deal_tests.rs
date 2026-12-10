@@ -47,8 +47,8 @@ fn typed_seed_game(verdict: Option<Proof>, held: bool) -> Harness {
 #[test]
 fn a_typed_seed_is_dealt_as_typed_and_checked_in_the_background() {
     for (verdict, label) in [
-        (Proof::Winnable, "This deal: ✓ winnable"),
-        (Proof::Unwinnable, "This deal: ✗ not winnable"),
+        (Proof::Winnable, "This deal: √ winnable"),
+        (Proof::Unwinnable, "This deal: × not winnable"),
         (Proof::Unknown, "This deal: ? unknown"),
     ] {
         let mut h = typed_seed_game(Some(verdict), false);
@@ -71,7 +71,7 @@ fn the_check_of_a_typed_seed_never_blocks_the_board() {
     assert_eq!(proofs(&h), vec![None]);
     h.solver.borrow_mut().release(1);
     tick(&mut h);
-    assert!(h.text().contains("This deal: ✓ winnable"));
+    assert!(h.text().contains("This deal: √ winnable"));
     assert_eq!(proofs(&h), vec![Some(Proof::Winnable)]);
 }
 
@@ -112,7 +112,7 @@ fn replaying_a_game_from_the_statistics_keeps_its_seed_and_checks_it() {
     assert_eq!(h.app.screen(), Screen::Board);
     assert_eq!(seed_of_board(&h), Some(99));
     assert!(h.app.modal().is_none());
-    assert!(h.text().contains("This deal: ✓ winnable"));
+    assert!(h.text().contains("This deal: √ winnable"));
     assert_eq!(proofs(&h)[1], Some(Proof::Winnable));
 }
 
@@ -133,6 +133,6 @@ fn a_resumed_game_is_checked_again() {
     h.solver.borrow_mut().verdicts.insert(5, Proof::Winnable);
     h.app.apply(Effect::Resume);
     tick(&mut h);
-    assert!(h.text().contains("This deal: ✓ winnable"));
+    assert!(h.text().contains("This deal: √ winnable"));
     assert_eq!(proofs(&h), vec![Some(Proof::Winnable)]);
 }

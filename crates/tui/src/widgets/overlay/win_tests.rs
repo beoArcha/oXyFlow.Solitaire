@@ -24,15 +24,15 @@ use crate::theme::{Theme, ThemeId};
 
 static MULTI_FRAMES: [CelebrationFrame; 3] = [
     CelebrationFrame {
-        unicode: &["★ frame one ★"],
+        unicode: &["* frame one *"],
         ascii: &["* frame one *"],
     },
     CelebrationFrame {
-        unicode: &["★ frame two ★"],
+        unicode: &["* frame two *"],
         ascii: &["* frame two *"],
     },
     CelebrationFrame {
-        unicode: &["★ frame final ★"],
+        unicode: &["* frame final *"],
         ascii: &["* frame final *"],
     },
 ];
