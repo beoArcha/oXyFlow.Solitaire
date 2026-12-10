@@ -39,7 +39,7 @@ pub fn source_text(path: &Path) -> String {
     text
 }
 
-fn rule_files(rule: &SourceRule) -> Vec<PathBuf> {
+pub fn rule_files(rule: &SourceRule) -> Vec<PathBuf> {
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join(rule.path);
     if base.extension().is_some_and(|ext| ext == "rs") {
         return vec![base];
@@ -54,15 +54,24 @@ fn rule_files(rule: &SourceRule) -> Vec<PathBuf> {
     files
 }
 
-/// Every forbidden name of one source row must be absent from its files.
+/// Every forbidden name of one source row must be absent from the code of its
+/// files (comments, strings and test code do not count as code).
 pub fn check_source(rule: &SourceRule) {
     for file in rule_files(rule) {
-        let content = source_text(&file);
+        if crate::code_view::is_test_file(&file) {
+            continue;
+        }
+        let view = crate::code_view::code_view(&source_text(&file));
         for pattern in rule.forbidden {
+            let line = view
+                .lines()
+                .position(|text| text.contains(pattern))
+                .map_or(0, |index| index + 1);
             assert!(
-                !content.contains(pattern),
-                "file {} contains forbidden pattern `{pattern}`",
-                file.display()
+                line == 0,
+                "{}:{line}: forbidden pattern `{pattern}` (rule for {})",
+                file.display(),
+                rule.path
             );
         }
     }
