@@ -1,0 +1,92 @@
+//! A storage that accepts every write except the saved game, to check that a failing autosave
+//! alerts once and the game goes on.
+
+use oxysol::storage::SqliteStorage;
+use oxysol_core::achievements::{CounterChange, Counters};
+use oxysol_core::{GameOptions, Variant};
+use oxysol_tui::storage::EarnedAchievement;
+use oxysol_tui::{
+    AssistCounters, GameId, GameRecord, Outcome, Proof, SavedGame, Settings, Storage, StorageError,
+};
+
+pub(super) struct FailingSaves(pub(super) SqliteStorage);
+
+impl Storage for FailingSaves {
+    fn load_settings(&self) -> Result<Option<Settings>, StorageError> {
+        self.0.load_settings()
+    }
+
+    fn save_settings(&mut self, settings: &Settings) -> Result<(), StorageError> {
+        self.0.save_settings(settings)
+    }
+
+    fn load_game(&self) -> Result<Option<SavedGame>, StorageError> {
+        self.0.load_game()
+    }
+
+    fn save_game(&mut self, _game: &SavedGame) -> Result<(), StorageError> {
+        Err(StorageError::Backend {
+            message: "disk is full".to_owned(),
+        })
+    }
+
+    fn clear_game(&mut self) -> Result<(), StorageError> {
+        self.0.clear_game()
+    }
+
+    fn start_game(
+        &mut self,
+        variant: Variant,
+        seed: u64,
+        options: GameOptions,
+        undo_allowed: bool,
+    ) -> Result<GameId, StorageError> {
+        self.0.start_game(variant, seed, options, undo_allowed)
+    }
+
+    fn finish_game(
+        &mut self,
+        id: GameId,
+        outcome: Outcome,
+        elapsed_ms: u64,
+        moves: u32,
+    ) -> Result<(), StorageError> {
+        self.0.finish_game(id, outcome, elapsed_ms, moves)
+    }
+
+    fn record_restart(&mut self, id: GameId) -> Result<(), StorageError> {
+        self.0.record_restart(id)
+    }
+
+    fn record_assist(&mut self, id: GameId, assist: AssistCounters) -> Result<(), StorageError> {
+        self.0.record_assist(id, assist)
+    }
+
+    fn record_proof(&mut self, id: GameId, proof: Proof) -> Result<(), StorageError> {
+        self.0.record_proof(id, proof)
+    }
+
+    fn history(&self) -> Result<Vec<GameRecord>, StorageError> {
+        self.0.history()
+    }
+
+    fn clear_history(&mut self) -> Result<(), StorageError> {
+        self.0.clear_history()
+    }
+
+    fn apply_counters(&mut self, changes: &[CounterChange]) -> Result<Counters, StorageError> {
+        self.0.apply_counters(changes)
+    }
+
+    fn counters(&self) -> Result<Counters, StorageError> {
+        self.0.counters()
+    }
+
+    fn earned_achievements(&self) -> Result<Vec<EarnedAchievement>, StorageError> {
+        self.0.earned_achievements()
+    }
+
+    fn record_achievement(&mut self, id: &str, earned_at_ms: i64) -> Result<bool, StorageError> {
+        self.0.record_achievement(id, earned_at_ms)
+    }
+}

@@ -2,14 +2,12 @@
 //! refuses, the names and scales of frames, the stdin bridge's `name` refusal and the arguments.
 
 use std::fs;
-use std::io::Write;
-use std::process::{Command, Stdio};
 
 use serde_json::{Value, json};
 
-use super::dev_script_support::{
-    SHORT, frame_files, oxysol, path_arg, read_json, read_text, run_script, stderr_of,
-    write_scenario,
+use super::support::program::{
+    SHORT, frame_files, oxysol, path_arg, read_json, read_text, run_script, run_with_input,
+    stderr_of, write_scenario,
 };
 
 #[test]
@@ -112,22 +110,13 @@ fn a_script_refuses_its_own_output_fields_and_bad_names() -> Result<(), String> 
 
 #[test]
 fn the_stdin_bridge_refuses_a_name_and_the_script_arguments_are_checked() -> Result<(), String> {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_oxysol"))
-        .arg("--dev-bridge")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|err| format!("spawn oxysol: {err}"))?;
-    if let Some(mut stdin) = child.stdin.take() {
-        writeln!(stdin, r#"{{"cmd":"start","game":"menu"}}"#)
-            .map_err(|err| format!("stdin: {err}"))?;
-        writeln!(stdin, r#"{{"cmd":"snapshot","name":"menu"}}"#)
-            .map_err(|err| format!("stdin: {err}"))?;
-    }
-    let output = child
-        .wait_with_output()
-        .map_err(|err| format!("wait: {err}"))?;
+    let output = run_with_input(
+        &["--dev-bridge"],
+        &[
+            r#"{"cmd":"start","game":"menu"}"#,
+            r#"{"cmd":"snapshot","name":"menu"}"#,
+        ],
+    )?;
     let lines: Vec<&str> = std::str::from_utf8(&output.stdout)
         .map_err(|err| format!("utf8: {err}"))?
         .lines()
