@@ -13,6 +13,7 @@ use super::log_capture;
 use super::queue::QUEUE_CAPACITY;
 use super::reopen::REOPEN_INTERVAL;
 use super::shared::NoticeKind;
+use super::tests::wait_until;
 use super::tests::{finish_reopen, running_player};
 use crate::settings::Settings;
 use crate::test_support::{RATE, settings_with};
@@ -147,20 +148,14 @@ fn dropping_player_while_reopen_blocks_does_not_wait_and_drops_late_stream() {
     player.tick(t0);
     assert!(player.is_reopening());
 
-    let deadline = Instant::now() + Duration::from_secs(2);
-    while script.attempts() < 2 && Instant::now() < deadline {
-        std::thread::yield_now();
-    }
+    assert!(wait_until(|| script.attempts() >= 2));
     assert_eq!(script.attempts(), 2);
 
     drop(player);
     assert_eq!(script.dropped_count(), 1);
     barrier.wait();
 
-    let drop_deadline = Instant::now() + Duration::from_secs(2);
-    while script.dropped_count() < 2 && Instant::now() < drop_deadline {
-        std::thread::yield_now();
-    }
+    assert!(wait_until(|| script.dropped_count() >= 2));
     assert_eq!(script.dropped_count(), 2);
 }
 
