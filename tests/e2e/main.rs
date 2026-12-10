@@ -1,58 +1,41 @@
 //! End-to-end tests of the built binary. Each test runs `oxysol` as a child process with
 //! `OXYSOL_HOME` in a temporary folder. None of them starts the terminal interface.
+#![allow(
+    clippy::expect_used,
+    reason = "a helper that cannot prepare its fixture fails the test that asked for it; clippy.toml \
+              allows `expect` only inside a `#[test]` function"
+)]
 
 use std::path::Path;
-use std::process::{Command, Output};
 
-use oxysol::logging::LEVEL_VARIABLE;
 use oxysol::panic_hook::TEST_PANIC_VARIABLE;
-use oxysol::paths::{HOME_VARIABLE, LOG_FILE};
+use oxysol::paths::LOG_FILE;
 
-fn run_oxysol(args: &[&str], home: &Path, extra: &[(&str, &str)]) -> Option<Output> {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_oxysol"));
-    command
-        .args(args)
-        .env(HOME_VARIABLE, home)
-        .env_remove(TEST_PANIC_VARIABLE);
-    command.env_remove(LEVEL_VARIABLE);
-    for (name, value) in extra {
-        command.env(name, value);
-    }
-    command.output().ok()
-}
+use crate::support::program::{Home, help, version};
+
+mod support;
 
 #[test]
 fn version_prints_the_version_and_exits_zero() {
-    let home = tempfile::tempdir().ok();
-    let Some(home) = home else {
-        return;
-    };
-    let output = run_oxysol(&["--version"], home.path(), &[]);
-    let Some(output) = output else {
-        panic!("the binary did not start");
-    };
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(output.status.success(), "{:?}", output.status);
+    let run = version();
+    assert!(run.succeeded(), "{:?}", run.code());
     assert!(
-        stdout.contains(&format!("oXySol {}", env!("OXYSOL_VERSION"))),
-        "stdout was {stdout:?}"
+        run.stdout()
+            .contains(&format!("oXySol {}", env!("OXYSOL_VERSION"))),
+        "stdout was {:?}",
+        run.stdout()
     );
     assert!(
-        stdout.contains(&format!("oXySol {}.", major_minor(&metadata_version()))),
-        "stdout was {stdout:?}"
+        run.stdout()
+            .contains(&format!("oXySol {}.", major_minor(&metadata_version()))),
+        "stdout was {:?}",
+        run.stdout()
     );
 }
 
 #[test]
 fn version_prints_the_copyright_and_the_licence_on_a_second_line() {
-    let home = tempfile::tempdir().ok();
-    let Some(home) = home else {
-        return;
-    };
-    let Some(output) = run_oxysol(&["--version"], home.path(), &[("LC_ALL", "en_US.UTF-8")]) else {
-        panic!("the binary did not start");
-    };
-    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stdout = version().stdout();
     let lines: Vec<&str> = stdout.lines().collect();
     assert_eq!(lines.len(), 2, "stdout was {stdout:?}");
     assert!(lines[1].contains(env!("CARGO_PKG_AUTHORS")), "{stdout:?}");
@@ -77,17 +60,10 @@ fn metadata_version() -> String {
 
 #[test]
 fn help_prints_the_options_and_exits_zero() {
-    let home = tempfile::tempdir().ok();
-    let Some(home) = home else {
-        return;
-    };
-    for flag in ["--help", "-h"] {
-        let output = run_oxysol(&[flag], home.path(), &[]);
-        let Some(output) = output else {
-            panic!("the binary did not start");
-        };
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        assert!(output.status.success(), "{flag}: {:?}", output.status);
+    let short = Home::new().run(&["-h"]);
+    for (flag, run) in [("--help", help()), ("-h", &short)] {
+        let stdout = run.stdout();
+        assert!(run.succeeded(), "{flag}: {:?}", run.code());
         assert!(stdout.contains("--seed"), "{flag}: stdout was {stdout:?}");
         assert!(
             stdout.contains("-h, --help"),
@@ -102,51 +78,38 @@ fn help_prints_the_options_and_exits_zero() {
 
 #[test]
 fn an_unknown_argument_exits_with_two() {
-    let home = tempfile::tempdir().ok();
-    let Some(home) = home else {
-        return;
-    };
-    let output = run_oxysol(&["--no-such-flag"], home.path(), &[]);
-    let Some(output) = output else {
-        panic!("the binary did not start");
-    };
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    assert_eq!(output.status.code(), Some(2));
-    assert!(stderr.contains("--help"), "stderr was {stderr:?}");
+    let home = Home::new();
+    let run = home.run(&["--no-such-flag"]);
+    assert_eq!(run.code(), Some(2));
+    assert!(
+        run.stderr().contains("--help"),
+        "stderr was {:?}",
+        run.stderr()
+    );
 }
 
 #[cfg(not(feature = "dev-bridge"))]
 #[test]
 fn default_build_rejects_dev_bridge_and_hides_it_from_help() {
-    let home = tempfile::tempdir().ok();
-    let Some(home) = home else {
-        return;
-    };
-    let rejected = run_oxysol(&["--dev-bridge"], home.path(), &[]).expect("the binary should run");
-    assert_eq!(rejected.status.code(), Some(2));
+    let home = Home::new();
+    let rejected = home.run(&["--dev-bridge"]);
+    assert_eq!(rejected.code(), Some(2));
 
-    let rejected_log = run_oxysol(&["--dev-log", "bridge.jsonl"], home.path(), &[])
-        .expect("the binary should run");
-    assert_eq!(rejected_log.status.code(), Some(2));
+    let rejected_log = home.run(&["--dev-log", "bridge.jsonl"]);
+    assert_eq!(rejected_log.code(), Some(2));
 
-    let help = run_oxysol(&["--help"], home.path(), &[]).expect("help should run");
-    assert!(help.status.success());
-    let stdout = String::from_utf8_lossy(&help.stdout);
+    let output = help();
+    assert!(output.succeeded());
+    let stdout = output.stdout();
     assert!(!stdout.contains("dev-bridge"), "help was {stdout:?}");
     assert!(!stdout.contains("dev-log"), "help was {stdout:?}");
 }
 
 #[test]
 fn a_panic_leaves_a_log_record_and_a_failing_exit_code() {
-    let home = tempfile::tempdir().ok();
-    let Some(home) = home else {
-        return;
-    };
-    let output = run_oxysol(&[], home.path(), &[(TEST_PANIC_VARIABLE, "1")]);
-    let Some(output) = output else {
-        panic!("the binary did not start");
-    };
-    assert!(!output.status.success(), "{:?}", output.status);
+    let home = Home::new();
+    let run = home.run_with(&[], &[(TEST_PANIC_VARIABLE, "1")]);
+    assert!(!run.succeeded(), "{:?}", run.code());
     let log = std::fs::read_to_string(home.path().join(LOG_FILE)).unwrap_or_default();
     assert!(log.contains("oXySol starting"), "log was {log:?}");
     assert!(log.contains("oxysol::critical"), "log was {log:?}");
@@ -154,6 +117,9 @@ fn a_panic_leaves_a_log_record_and_a_failing_exit_code() {
         log.contains("panic requested by OXYSOL_TEST_PANIC"),
         "log was {log:?}"
     );
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains(LOG_FILE), "stderr was {stderr:?}");
+    assert!(
+        run.stderr().contains(LOG_FILE),
+        "stderr was {:?}",
+        run.stderr()
+    );
 }
