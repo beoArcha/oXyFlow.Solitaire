@@ -1,14 +1,24 @@
 //! Running the built program as a child process: a temporary home, a fixed language, none of the
 //! variables of the host that the game reads, and the exit code with both outputs as text.
 
+use std::io::ErrorKind;
 use std::path::Path;
-use std::process::{Command, ExitStatus};
+use std::process::{Command, ExitStatus, Output};
 use std::sync::OnceLock;
+use std::thread;
+use std::time::Duration;
 
 use oxysol::logging::LEVEL_VARIABLE;
 use oxysol::panic_hook::TEST_PANIC_VARIABLE;
 use oxysol::paths::HOME_VARIABLE;
 use tempfile::TempDir;
+
+/// How often a start is tried when the program file is still busy (`ETXTBSY`): a copy made by one
+/// test can stay open for writing in a process that another test thread is forking at that moment.
+const BUSY_ATTEMPTS: u32 = 20;
+
+/// The pause before the next start of a busy program file.
+const BUSY_PAUSE: Duration = Duration::from_millis(25);
 
 /// The language every child process is given; the tests read the English source text.
 const LANGUAGE: &str = "en_US.UTF-8";
@@ -116,14 +126,31 @@ pub(crate) fn run_beside(program: &Path, args: &[&str], env: &[(&str, &str)]) ->
 }
 
 fn run(program: &Path, home: Option<&Path>, args: &[&str], env: &[(&str, &str)]) -> Run {
-    let output = prepare(program, home, args, env)
-        .output()
-        .expect("the built program starts and finishes");
+    let output = output_when_free(program, home, args, env);
     Run {
         status: output.status,
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
         stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
     }
+}
+
+fn output_when_free(
+    program: &Path,
+    home: Option<&Path>,
+    args: &[&str],
+    env: &[(&str, &str)],
+) -> Output {
+    for _ in 1..BUSY_ATTEMPTS {
+        match prepare(program, home, args, env).output() {
+            Err(error) if error.kind() == ErrorKind::ExecutableFileBusy => {
+                thread::sleep(BUSY_PAUSE)
+            }
+            started => return started.expect("the built program starts and finishes"),
+        }
+    }
+    prepare(program, home, args, env)
+        .output()
+        .expect("the built program starts and finishes")
 }
 
 fn prepare(program: &Path, home: Option<&Path>, args: &[&str], env: &[(&str, &str)]) -> Command {
