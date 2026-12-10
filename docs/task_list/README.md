@@ -2,7 +2,7 @@
 
 Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 were replanned.
 Phases 0 to 7 are done, phase 8 is in progress.
-Statuses synced with `main` on 2026-12-09.
+Statuses synced with `main` on 2026-12-10.
 Contract behind the cards: `docs/tech/architecture.md`. Decisions: `docs/tech/decisions.md`.
 
 ## Phases
@@ -21,7 +21,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 7 | 58 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP wrapper, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 8 | 53 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
 
 ## Roles
@@ -521,15 +521,11 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137, P8-59 | TODO |
 | P8-32 | Super hint: the best move, found by the solver | Medium | P8-30, P8-31 | TODO |
 | P8-33 | Settings: the "No moves left" dialog can be switched off | Small | — | TODO |
-| P8-34 | Snapshot: the language, the levels and the files (analysis) | Medium | — | TODO |
+| P8-34 | Snapshot: the decisions (settled by T-77) | Orchestrator with the owner | — | DONE |
 | P8-35 | Snapshot: codes of cards, piles and moves | Small | P8-34 | TODO |
-| P8-36 | Snapshot: a whole layout as a packed code | Small | P8-35, O-137 | TODO |
-| P8-37 | Snapshot: the JSON of a game | Small | P8-36 | TODO |
-| P8-38 | Snapshot: a meta file for every game | Small | P8-37 | TODO |
-| P8-39 | Snapshot: JSON Schema and instructions, printed by the program | Small | P8-38 | TODO |
-| P8-40 | Snapshot: save and copy it in the game | Small | P8-39 | TODO |
-| P8-41 | Snapshot: JSON beside the pictures of the developer tools | Small | P8-37, P7-08 | TODO |
-| P8-42 | Snapshot: the code as a quick save | Small | P8-40 | TODO |
+| P8-37 | Snapshot: the export of a game, JSON or TOML | Small | P8-35 | TODO |
+| P8-40 | Snapshot: export the game from the board | Small | P8-37, P8-62 | TODO |
+| P8-41 | Snapshot: the export beside the pictures of the developer tools | Small | P8-37, P7-08 | TODO |
 | P8-43 | Review of the error handling | Medium | P8-13 | TODO |
 | P8-44 | Review of the logging | Medium | P8-43 | TODO |
 | O-154 | WGL4 test: the real character set; old comments of the interface code | Small | O-153 | TODO |
