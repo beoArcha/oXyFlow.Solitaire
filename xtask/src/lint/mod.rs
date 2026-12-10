@@ -237,9 +237,15 @@ fn source_roots(root: &Path) -> Result<Vec<PathBuf>, XtaskError> {
         root.join("tests"),
         root.join("xtask").join("src"),
     ];
-    for crate_dir in list_dir(&root.join("crates"))? {
-        roots.push(crate_dir.join("src"));
-        roots.push(crate_dir.join("tests"));
+    for parent in ["crates", "dev"] {
+        let dir = root.join(parent);
+        if !dir.is_dir() {
+            continue;
+        }
+        for crate_dir in list_dir(&dir)? {
+            roots.push(crate_dir.join("src"));
+            roots.push(crate_dir.join("tests"));
+        }
     }
     Ok(roots.into_iter().filter(|dir| dir.is_dir()).collect())
 }

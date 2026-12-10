@@ -1,7 +1,6 @@
 //! Tests for source selection, the ICO container and the comparison tolerance.
 
-use resvg::tiny_skia::Pixmap;
-use resvg::usvg::{Options, Tree};
+use oxysol_snapshot::{Canvas, SvgTree};
 
 use super::ico;
 use super::render::{Source, render_tree};
@@ -9,8 +8,8 @@ use super::{MAX_CHANNEL_DIFFERENCE, SIZES, pixels_match};
 
 const SQUARE: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#ff0000"/></svg>"##;
 
-fn square(size: u32) -> Pixmap {
-    let tree = Tree::from_data(SQUARE.as_bytes(), &Options::default()).unwrap();
+fn square(size: u32) -> Canvas {
+    let tree = SvgTree::from_bytes(SQUARE.as_bytes()).unwrap();
     render_tree(&tree, size).unwrap()
 }
 

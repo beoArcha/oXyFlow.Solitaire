@@ -11,6 +11,12 @@ impl Rgb {
     }
 }
 
+impl From<[u8; 3]> for Rgb {
+    fn from([r, g, b]: [u8; 3]) -> Self {
+        Self(r, g, b)
+    }
+}
+
 /// One resolved terminal cell ready for SVG serialization.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Cell {
@@ -111,28 +117,29 @@ pub fn resolve(color: Color, default: Rgb) -> Rgb {
     }
 }
 
-const SYSTEM_COLORS: [Rgb; 16] = [
-    Rgb(0, 0, 0),
-    Rgb(205, 49, 49),
-    Rgb(13, 188, 121),
-    Rgb(229, 229, 16),
-    Rgb(36, 114, 200),
-    Rgb(188, 63, 188),
-    Rgb(17, 168, 205),
-    Rgb(229, 229, 229),
-    Rgb(102, 102, 102),
-    Rgb(241, 76, 76),
-    Rgb(35, 209, 139),
-    Rgb(245, 245, 67),
-    Rgb(59, 142, 234),
-    Rgb(214, 112, 214),
-    Rgb(41, 184, 219),
-    Rgb(255, 255, 255),
+/// RGB values of the 16 named ANSI colors used when resolving `Color::Black..=Color::White`.
+pub const ANSI16_PALETTE: [[u8; 3]; 16] = [
+    [0, 0, 0],
+    [205, 49, 49],
+    [13, 188, 121],
+    [229, 229, 16],
+    [36, 114, 200],
+    [188, 63, 188],
+    [17, 168, 205],
+    [229, 229, 229],
+    [102, 102, 102],
+    [241, 76, 76],
+    [35, 209, 139],
+    [245, 245, 67],
+    [59, 142, 234],
+    [214, 112, 214],
+    [41, 184, 219],
+    [255, 255, 255],
 ];
 
 fn indexed(index: u8) -> Rgb {
     match index {
-        0..=15 => SYSTEM_COLORS[usize::from(index)],
+        0..=15 => Rgb::from(ANSI16_PALETTE[usize::from(index)]),
         16..=231 => {
             let cube = index - 16;
             let level = |value: u8| if value == 0 { 0 } else { 55 + value * 40 };

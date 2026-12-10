@@ -2,8 +2,8 @@
 
 use oxysol_core::solver::{SolveBudget, Verdict, solve};
 use oxysol_core::{DrawCount, Session, Variant};
+use oxysol_snapshot::{Grid, Options};
 use oxysol_tui::crossterm::event::KeyCode;
-use oxysol_tui::headless::svg::{Grid, Options};
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::storage::GameId;
 use oxysol_tui::theme::ThemeId;
@@ -49,7 +49,8 @@ fn session(locale: Locale, saved: Option<SavedGame>) -> Result<Headless, Screens
 }
 
 fn snap(headless: &Headless, millis: u32) -> Frame {
-    let opts = Options::default().with_theme(headless.theme());
+    let (fg, bg) = headless.theme().default_rgb();
+    let opts = Options::default().with_colors(fg, bg);
     Frame {
         grid: Grid::from_buffer(headless.buffer(), opts.default_fg, opts.default_bg),
         millis,

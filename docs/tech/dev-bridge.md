@@ -40,7 +40,7 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 Every command that makes a frame (`start`, `key`, `mouse`, `resize`, `tick`) accepts an optional `capture` object, and `snapshot` takes the same fields directly. The frame is written after the step, so `capture` on a `key` shows the state that key produced:
 
 - `svg_path`: writes the SVG of the frame (the same theme and colors as the session; `viewBox` = cell size × grid size, 9 × 19 px per cell by default).
-- `png_path`: writes a PNG rasterized from that SVG with `resvg`.
+- `png_path`: writes a PNG rasterized from that SVG with `oxysol-snapshot` (using `resvg`).
 - `scale`: integer `1` to `4` (default `1`), applied to the PNG only. Any other value is refused with `ok: false` before the step runs.
 
 A PNG may not have more than 100 000 000 pixels (width times height). A larger one, such as a grid at scale 4 whose PNG would exceed that, is refused with `ok: false` before any pixel memory is allocated; no file is written.

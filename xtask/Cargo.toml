@@ -9,7 +9,7 @@ repository.workspace = true
 publish = false
 
 [features]
-art = ["dep:oxysol-core", "dep:oxysol-tui", "oxysol-tui/dev", "dep:ratatui", "dep:resvg"]
+art = ["dep:oxysol-core", "dep:oxysol-snapshot", "dep:oxysol-tui", "oxysol-tui/dev", "dep:ratatui"]
 
 [dependencies]
 midly.workspace = true
@@ -17,11 +17,11 @@ oxysol-audio = { workspace = true, default-features = false }
 oxysol-core = { workspace = true, optional = true }
 oxysol-mst.workspace = true
 oxysol-music.workspace = true
+oxysol-snapshot = { workspace = true, optional = true }
 oxysol-tui = { workspace = true, optional = true }
 proc-macro2.workspace = true
 ratatui = { workspace = true, optional = true }
 ra-ap-rustc_lexer.workspace = true
-resvg = { workspace = true, optional = true }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

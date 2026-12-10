@@ -1,6 +1,6 @@
-//! Animated SVGs built frame by frame using the shared `oxysol_tui::headless::svg` renderer.
+//! Animated SVGs built frame by frame using the shared `oxysol_snapshot` renderer.
 
-use oxysol_tui::headless::svg::{Grid, Options, render_document, render_span};
+use oxysol_snapshot::{Grid, Options, render_document, render_span};
 
 const MERGE_GAP: usize = 6;
 

@@ -3,7 +3,6 @@
 //! sequential seed counter and synchronous solver.
 
 pub mod lint;
-pub mod svg;
 pub mod trace;
 
 #[cfg(test)]

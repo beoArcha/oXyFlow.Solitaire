@@ -1,6 +1,7 @@
-//! Pure SVG renderer for Ratatui cell buffers.
+//! Pure SVG renderer and deterministic PNG rasterizer for Ratatui cell buffers and SVG art.
 
 mod grid;
+mod raster;
 mod shapes;
 #[cfg(test)]
 mod tests;
@@ -9,10 +10,10 @@ use std::collections::BTreeMap;
 
 use ratatui::buffer::Buffer;
 
-use crate::caps::ColorDepth;
-use crate::theme::{Theme, ThemeId, Token};
-
-pub use grid::{Cell, Grid, Rgb, resolve};
+pub use grid::{ANSI16_PALETTE, Cell, Grid, Rgb, resolve};
+pub use raster::{
+    Canvas, MAX_PIXELS, MAX_SCALE, Png, SnapshotError, SvgTree, check_canvas, png_of,
+};
 pub use shapes::is_drawn;
 
 /// Default cell width in CSS pixels.
@@ -21,6 +22,8 @@ pub const CELL_WIDTH: u32 = 9;
 pub const CELL_HEIGHT: u32 = 19;
 const DEFAULT_BASELINE: u32 = 14;
 const DEFAULT_FONT_SIZE: u32 = 15;
+const DEFAULT_FG: Rgb = Rgb(232, 236, 244);
+const DEFAULT_BG: Rgb = Rgb(24, 28, 38);
 /// Default font stack preferring the embedded `oXySol Mono` font with monospace fallbacks.
 pub const DEFAULT_FONT_FAMILY: &str = "'oXySol Mono','Cascadia Mono','DejaVu Sans Mono','Menlo','Consolas','Liberation Mono',monospace";
 
@@ -37,26 +40,22 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Self {
-        let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
-        let fallback_fg = Rgb(232, 236, 244);
-        let fallback_bg = Rgb(24, 28, 38);
         Self {
             font_family: DEFAULT_FONT_FAMILY.to_owned(),
             cell_width: CELL_WIDTH,
             cell_height: CELL_HEIGHT,
             title: None,
-            default_fg: resolve(theme.color(Token::Text), fallback_fg),
-            default_bg: resolve(theme.color(Token::Background), fallback_bg),
+            default_fg: DEFAULT_FG,
+            default_bg: DEFAULT_BG,
         }
     }
 }
 
 impl Options {
-    /// Replaces the default `Color::Reset` foreground and background with `theme`'s `Text` and
-    /// `Background` tokens.
-    pub fn with_theme(mut self, theme: &Theme) -> Self {
-        self.default_fg = resolve(theme.color(Token::Text), self.default_fg);
-        self.default_bg = resolve(theme.color(Token::Background), self.default_bg);
+    /// Replaces the default `Color::Reset` foreground and background with resolved RGB triples.
+    pub fn with_colors(mut self, fg: [u8; 3], bg: [u8; 3]) -> Self {
+        self.default_fg = Rgb::from(fg);
+        self.default_bg = Rgb::from(bg);
         self
     }
 }

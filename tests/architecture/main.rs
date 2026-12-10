@@ -351,6 +351,108 @@ fn main_installs_the_panic_hook_before_the_terminal_starts() {
 }
 
 #[test]
+fn snapshot_depends_on_no_project_package_and_only_allowed_crates() {
+    assert_allowed_dependencies(
+        "dev/snapshot/Cargo.toml",
+        &["ratatui", "resvg", "thiserror"],
+    );
+    let (_, parsed) = read_manifest("dev/snapshot/Cargo.toml");
+    assert_eq!(
+        parsed
+            .get("package")
+            .and_then(|pkg| pkg.get("publish"))
+            .and_then(toml::Value::as_bool),
+        Some(false),
+        "dev/snapshot/Cargo.toml must set publish = false"
+    );
+    for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
+        for project_pkg in [
+            "oxysol",
+            "oxysol-audio",
+            "oxysol-core",
+            "oxysol-mcp",
+            "oxysol-mst",
+            "oxysol-music",
+            "oxysol-tui",
+            "xtask",
+        ] {
+            assert!(
+                !declares(parsed.get(section), project_pkg),
+                "dev/snapshot/Cargo.toml [{section}] must not depend on {project_pkg}"
+            );
+        }
+    }
+}
+
+#[test]
+fn product_packages_do_not_depend_on_dev_tooling() {
+    for member in [
+        "crates/audio/Cargo.toml",
+        "crates/core/Cargo.toml",
+        "crates/mst/Cargo.toml",
+        "crates/music/Cargo.toml",
+        "crates/tui/Cargo.toml",
+    ] {
+        let (_, parsed) = read_manifest(member);
+        for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
+            for dep in ["oxysol-snapshot", "oxysol-mcp", "resvg"] {
+                assert!(
+                    !declares(parsed.get(section), dep),
+                    "{member} [{section}] must not depend on {dep}"
+                );
+            }
+        }
+    }
+
+    let (_, root) = read_manifest("Cargo.toml");
+    for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
+        assert!(
+            !declares(root.get(section), "oxysol-mcp"),
+            "Cargo.toml [{section}] must not depend on oxysol-mcp"
+        );
+    }
+    for section in ["dev-dependencies", "build-dependencies"] {
+        assert!(
+            !declares(root.get(section), "oxysol-snapshot"),
+            "Cargo.toml [{section}] must not depend on oxysol-snapshot"
+        );
+    }
+    if let Some(snapshot) = root
+        .get("dependencies")
+        .and_then(|deps| deps.get("oxysol-snapshot"))
+        .and_then(toml::Value::as_table)
+    {
+        assert_eq!(
+            snapshot.get("optional").and_then(toml::Value::as_bool),
+            Some(true),
+            "oxysol-snapshot in Cargo.toml must be optional (feature dev-bridge only)"
+        );
+    }
+    let (_, xtask) = read_manifest("xtask/Cargo.toml");
+    if let Some(snapshot) = xtask
+        .get("dependencies")
+        .and_then(|deps| deps.get("oxysol-snapshot"))
+        .and_then(toml::Value::as_table)
+    {
+        assert_eq!(
+            snapshot.get("optional").and_then(toml::Value::as_bool),
+            Some(true),
+            "oxysol-snapshot in xtask/Cargo.toml must be optional (feature art only)"
+        );
+    }
+    let default_features = root
+        .get("features")
+        .and_then(|f| f.get("default"))
+        .and_then(toml::Value::as_array);
+    assert!(
+        default_features.is_some_and(|arr| !arr
+            .iter()
+            .any(|v| v.as_str() == Some("dev-bridge") || v.as_str() == Some("oxysol-snapshot"))),
+        "Cargo.toml default features must not enable dev-bridge or oxysol-snapshot"
+    );
+}
+
+#[test]
 fn the_binary_uses_the_console_subsystem_and_no_console_api() {
     let mut files = Vec::new();
     collect_rs_files(
