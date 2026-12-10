@@ -43,6 +43,10 @@ Card values:
 - **Relaxed:** The game is won when the pyramid is empty (all 28 pyramid cards are removed).
 - **Classic:** The game is won when all 52 cards of the deck are on the foundation.
 
+## Winnable deals
+
+The solver covers both Pyramid variants. With "Winnable deals only" on, a new game is a deal the solver has proven winnable, and the statistics check (`w` / `W`) answers for Pyramid games too. On seeds 0–49, measured in November 2026 (decision T-29, 2026-11-19), Relaxed was 70 % winnable, 8 % unwinnable and 22 % unknown, and Classic 8 % winnable, 90 % unwinnable and 2 % unknown. Curated deals are available for both variants at all five difficulty levels.
+
 ## Variants
 
 - **Relaxed:** 3 passes through the stock; won when the pyramid is empty.
