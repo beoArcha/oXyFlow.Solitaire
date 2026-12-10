@@ -123,40 +123,33 @@ fn set_up(name: &str) -> Fixture {
         template.path(),
         base.path(),
     );
-    relink_worktrees(template.path(), base.path());
+    relink_worktrees(base.path());
     Fixture { base }
 }
 
-/// Points both links of every copied worktree at the copy. `git worktree repair` would follow a link that still
-/// names the template and rewrite the template's own `gitdir` file, which a parallel test may be copying at that
-/// moment, so the copy is relinked by hand and git never touches the template.
-fn relink_worktrees(template: &Path, copy: &Path) {
-    let (template_real, copy_real) = (git_path(template), git_path(copy));
-    let relink = |file: &Path| {
-        rewrite_path(file, template, copy);
-        rewrite_path(file, &template_real, &copy_real);
-        let link = fs::read_to_string(file).expect("read a worktree link");
-        assert!(
-            !link.contains(text(&template_real)) && !link.contains(text(template)),
-            "{} still names the template: {link}",
-            file.display()
-        );
-    };
+/// Writes both links of every copied worktree afresh, pointing at the copy. Rewriting the old text is not enough,
+/// because git may store the template under another spelling of the same folder (a Windows short name, a symlink),
+/// and `git worktree repair` would follow such a link and rewrite the template's own files while a parallel test
+/// copies them. Git names the admin folder of a worktree after the worktree folder.
+fn relink_worktrees(copy: &Path) {
     for folder in WORKTREES {
-        relink(&copy.join(folder).join(".git"));
-    }
-    let admin = copy.join("repo/.git/worktrees");
-    for entry in fs::read_dir(&admin).expect("read the worktree admin folder") {
-        relink(&entry.expect("worktree admin entry").path().join("gitdir"));
+        let worktree = copy.join(folder);
+        let admin = copy.join("repo/.git/worktrees").join(folder);
+        fs::write(
+            worktree.join(".git"),
+            format!("gitdir: {}\n", slashed(&admin)),
+        )
+        .expect("write the worktree link");
+        fs::write(
+            admin.join("gitdir"),
+            format!("{}\n", slashed(&worktree.join(".git"))),
+        )
+        .expect("write the admin link");
     }
 }
 
-/// The path as git stores it: resolved through symlinks (a temp folder under `/var` on macOS is `/private/var`) and
-/// without the `\\?\` prefix that `canonicalize` adds on Windows.
-fn git_path(path: &Path) -> PathBuf {
-    let real = fs::canonicalize(path).expect("canonicalize a temporary path");
-    let shown = real.to_string_lossy();
-    PathBuf::from(shown.strip_prefix(r"\\?\").unwrap_or(&shown).to_owned())
+fn slashed(path: &Path) -> String {
+    path.to_string_lossy().replace('\\', "/")
 }
 
 fn build_template() -> Fixture {
