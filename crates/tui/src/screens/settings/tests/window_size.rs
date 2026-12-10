@@ -9,8 +9,8 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::{Field, Step};
 use super::super::tabs::Tab;
-use super::{bare, changed, focus_in_tab, line_of, settings_menu_index, value};
-use crate::app::{ConsoleDisplay, DisplayDeps, DisplayFacts, FontFacts, NullConsoleFont, Screen};
+use super::{bare, changed, focus_in_tab, goto_settings, line_of, value};
+use crate::app::{ConsoleDisplay, DisplayDeps, DisplayFacts, FontFacts, NullConsoleFont};
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{FullScreen, Settings, TerminalKind, WindowSize};
 use crate::storage::memory::MemoryStorage;
@@ -51,11 +51,7 @@ fn owned_classic(full_screen: FullScreen) -> (Harness, Sizes) {
         font: Box::new(NullConsoleFont),
     };
     let mut h = Harness::with_display(storage, display);
-    for _ in 0..settings_menu_index() {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
-    assert_eq!(h.app.screen(), Screen::Settings);
+    goto_settings(&mut h);
     (h, sizes)
 }
 

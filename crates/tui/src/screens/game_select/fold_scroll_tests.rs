@@ -8,7 +8,7 @@ use crate::screens::focus::marked_text;
 use crate::screens::variant_label_key;
 use crate::settings::{GameGroup, Settings};
 use crate::test_support::{
-    BarFrame, Harness, PLAIN, TRUE_COLOR, bar_column, bar_x, open_screen, wheel,
+    BarFrame, Harness, PLAIN, TRUE_COLOR, bar_column, bar_column_in, bar_x_in, open_screen, wheel,
 };
 
 fn select_with(
@@ -26,8 +26,8 @@ fn select_30() -> Harness {
     select_with(Settings::default(), TRUE_COLOR, 100, 30)
 }
 
-fn focused_line(h: &mut Harness) -> String {
-    marked_text(&h.lines(), "►")
+fn focused_line_in(lines: &[String]) -> String {
+    marked_text(lines, "►")
         .map(|s| {
             let trimmed = s.trim_end();
             trimmed
@@ -38,8 +38,28 @@ fn focused_line(h: &mut Harness) -> String {
         .unwrap_or_default()
 }
 
+fn focused_line(h: &mut Harness) -> String {
+    focused_line_in(&h.lines())
+}
+
+fn row_of_in(lines: &[String], needle: &str) -> (u16, u16) {
+    lines
+        .iter()
+        .enumerate()
+        .find_map(|(row, line)| {
+            let byte = line.find(needle)?;
+            let column = line[..byte].chars().count();
+            Some((u16::try_from(column).ok()?, u16::try_from(row).ok()?))
+        })
+        .unwrap_or_default()
+}
+
 fn list_row_of(h: &mut Harness, needle: &str) -> (u16, u16) {
-    h.find(needle).unwrap_or_default()
+    row_of_in(&h.lines(), needle)
+}
+
+fn joined(lines: &[String]) -> String {
+    lines.join("\n")
 }
 
 #[test]
@@ -53,19 +73,22 @@ fn mouse_wheel_scrolls_three_rows_and_keeps_focus_visible() {
         100,
         30,
     );
-    let (col, row) = list_row_of(&mut h, &t(variant_label_key(Variant::TriPeaks)));
-    assert!(h.text().contains("[-] Favorites"));
-    let bar_before = bar_column(&mut h, ('█', '░'), BarFrame::Screen);
+    let lines = h.lines();
+    let (col, row) = row_of_in(&lines, &t(variant_label_key(Variant::TriPeaks)));
+    let text = joined(&lines);
+    assert!(text.contains("[-] Favorites"));
+    let bar_before = bar_column_in(&lines, ('█', '░'), BarFrame::Screen);
     assert!(!bar_before.is_empty());
     assert_eq!(bar_before.first().map(|(_, sym)| *sym), Some('█'));
-    assert!(!h.text().contains('↓') && !h.text().contains('↑'));
+    assert!(!text.contains('↓') && !text.contains('↑'));
 
     wheel(&mut h, MouseEventKind::ScrollDown, col, row);
-    let text = h.text();
+    let lines = h.lines();
+    let text = joined(&lines);
     assert!(!text.contains("[-] Favorites"), "{text}");
-    let bar_after = bar_column(&mut h, ('█', '░'), BarFrame::Screen);
+    let bar_after = bar_column_in(&lines, ('█', '░'), BarFrame::Screen);
     assert_ne!(bar_after, bar_before);
-    let focused = focused_line(&mut h);
+    let focused = focused_line_in(&lines);
     assert!(text.contains(&focused));
     assert!(
         !focused.starts_with('['),
@@ -78,9 +101,10 @@ fn mouse_wheel_scrolls_three_rows_and_keeps_focus_visible() {
     h.focus_game_variant(Variant::Spider(oxysol_core::SuitCount::One));
     let (col, row) = list_row_of(&mut h, &spider_one);
     wheel(&mut h, MouseEventKind::ScrollUp, col, row);
-    let text = h.text();
+    let lines = h.lines();
+    let text = joined(&lines);
     assert!(text.contains("[-] Favorites"), "{text}");
-    assert!(focused_line(&mut h).contains(spider_one.as_ref()));
+    assert!(focused_line_in(&lines).contains(spider_one.as_ref()));
 }
 
 #[test]
@@ -88,17 +112,23 @@ fn page_up_page_down_home_and_end_move_focus_and_scroll() {
     let mut h = select_30();
     let first = t(variant_label_key(Variant::ALL[0])).into_owned();
     let last = t(variant_label_key(Variant::ALL[Variant::ALL.len() - 1])).into_owned();
-    assert!(focused_line(&mut h).contains(&first));
-    let top_bar = bar_column(&mut h, ('█', '░'), BarFrame::Screen);
+    let lines = h.lines();
+    assert!(focused_line_in(&lines).contains(&first));
+    let top_bar = bar_column_in(&lines, ('█', '░'), BarFrame::Screen);
 
     h.press(KeyCode::PageDown);
-    assert!(!focused_line(&mut h).contains(&first));
-    let mid = focused_line(&mut h);
-    assert_ne!(bar_column(&mut h, ('█', '░'), BarFrame::Screen), top_bar);
+    let mid_lines = h.lines();
+    let mid = focused_line_in(&mid_lines);
+    assert!(!mid.contains(&first));
+    assert_ne!(
+        bar_column_in(&mid_lines, ('█', '░'), BarFrame::Screen),
+        top_bar
+    );
 
     h.press(KeyCode::End);
-    assert!(focused_line(&mut h).contains(&last));
-    let end_bar = bar_column(&mut h, ('█', '░'), BarFrame::Screen);
+    let end_lines = h.lines();
+    assert!(focused_line_in(&end_lines).contains(&last));
+    let end_bar = bar_column_in(&end_lines, ('█', '░'), BarFrame::Screen);
     assert_eq!(end_bar.last().map(|(_, sym)| *sym), Some('█'));
 
     h.press(KeyCode::PageUp);
@@ -107,8 +137,12 @@ fn page_up_page_down_home_and_end_move_focus_and_scroll() {
     assert_ne!(after_pgup, mid);
 
     h.press(KeyCode::Home);
-    assert!(focused_line(&mut h).contains(&first));
-    assert_eq!(bar_column(&mut h, ('█', '░'), BarFrame::Screen), top_bar);
+    let home_lines = h.lines();
+    assert!(focused_line_in(&home_lines).contains(&first));
+    assert_eq!(
+        bar_column_in(&home_lines, ('█', '░'), BarFrame::Screen),
+        top_bar
+    );
 }
 
 #[test]
@@ -135,8 +169,9 @@ fn scrollbar_appears_only_when_list_scrolls() {
 fn clicking_track_pages_and_dragging_thumb_scrolls_in_unicode_and_ascii() {
     for (caps, thumb, groove) in [(TRUE_COLOR, '█', '░'), (PLAIN, '#', ':')] {
         let mut h = select_with(Settings::for_caps(&caps), caps, 100, 30);
-        let x = bar_x(&mut h, (thumb, groove), BarFrame::Screen).expect("bar drawn");
-        let cells = bar_column(&mut h, (thumb, groove), BarFrame::Screen);
+        let lines = h.lines();
+        let x = bar_x_in(&lines, (thumb, groove), BarFrame::Screen).expect("bar drawn");
+        let cells = bar_column_in(&lines, (thumb, groove), BarFrame::Screen);
         let groove_below = cells
             .iter()
             .rfind(|(_, ch)| *ch == groove)
@@ -144,26 +179,26 @@ fn clicking_track_pages_and_dragging_thumb_scrolls_in_unicode_and_ascii() {
             .expect("groove below thumb");
 
         h.click(x, groove_below);
-        assert!(
-            h.text()
-                .contains(t(variant_label_key(Variant::TriPeaks)).as_ref())
-        );
-        let focused = focused_line(&mut h);
-        assert!(h.text().contains(&focused));
+        let lines = h.lines();
+        let text = joined(&lines);
+        assert!(text.contains(t(variant_label_key(Variant::TriPeaks)).as_ref()));
+        let focused = focused_line_in(&lines);
+        assert!(text.contains(&focused));
 
-        let cells = bar_column(&mut h, (thumb, groove), BarFrame::Screen);
+        let cells = bar_column_in(&lines, (thumb, groove), BarFrame::Screen);
         let groove_above = cells
             .iter()
             .find(|(_, ch)| *ch == groove)
             .map(|(r, _)| *r)
             .expect("groove above thumb");
         h.click(x, groove_above);
+        let lines = h.lines();
         assert!(
-            h.text()
+            joined(&lines)
                 .contains(t(variant_label_key(Variant::Klondike(DrawCount::One))).as_ref())
         );
 
-        let cells = bar_column(&mut h, (thumb, groove), BarFrame::Screen);
+        let cells = bar_column_in(&lines, (thumb, groove), BarFrame::Screen);
         let thumb_top = cells
             .iter()
             .find(|(_, ch)| *ch == thumb)
@@ -188,12 +223,11 @@ fn clicking_track_pages_and_dragging_thumb_scrolls_in_unicode_and_ascii() {
             row: bar_bottom,
             modifiers: KeyModifiers::NONE,
         }));
-        assert!(
-            h.text()
-                .contains(t(variant_label_key(Variant::TriPeaks)).as_ref())
-        );
-        let focused = focused_line(&mut h);
-        assert!(h.text().contains(&focused));
+        let lines = h.lines();
+        let text = joined(&lines);
+        assert!(text.contains(t(variant_label_key(Variant::TriPeaks)).as_ref()));
+        let focused = focused_line_in(&lines);
+        assert!(text.contains(&focused));
     }
 }
 
@@ -212,10 +246,10 @@ fn scrollbar_never_cuts_row_text_in_any_offered_locale() {
                 100,
                 30,
             );
-            let x = bar_x(&mut h, ('█', '░'), BarFrame::Screen).expect("bar drawn");
+            let lines = h.lines();
+            let x = bar_x_in(&lines, ('█', '░'), BarFrame::Screen).expect("bar drawn");
             let gap_x = usize::from(x.saturating_sub(1));
-            for (row, _) in bar_column(&mut h, ('█', '░'), BarFrame::Screen) {
-                let lines = h.lines();
+            for (row, _) in bar_column_in(&lines, ('█', '░'), BarFrame::Screen) {
                 let line = &lines[usize::from(row)];
                 assert_eq!(
                     line.chars().nth(gap_x),
@@ -242,11 +276,12 @@ fn families_fold_and_unfold_by_keys_and_mouse_with_count() {
     assert!(h.text().contains("[-] Klondike family"));
 
     h.press(KeyCode::Left);
-    let text = h.text();
+    let lines = h.lines();
+    let text = joined(&lines);
     assert!(text.contains("[+] Klondike family (2)"), "{text}");
     assert!(!text.contains("Klondike, Draw 1"), "{text}");
     assert_eq!(h.app.settings().folded_families, vec![GameGroup::Klondike]);
-    assert_eq!(focused_line(&mut h), "[+] Klondike family (2)");
+    assert_eq!(focused_line_in(&lines), "[+] Klondike family (2)");
 
     h.press(KeyCode::Enter);
     let text = h.text();
@@ -255,17 +290,19 @@ fn families_fold_and_unfold_by_keys_and_mouse_with_count() {
     assert!(h.app.settings().folded_families.is_empty());
 
     h.press(KeyCode::Char(' '));
-    assert!(h.text().contains("[+] Klondike family (2)"));
+    let lines = h.lines();
+    assert!(joined(&lines).contains("[+] Klondike family (2)"));
 
-    let (col, row) = list_row_of(&mut h, "[+] Klondike family (2)");
+    let (col, row) = row_of_in(&lines, "[+] Klondike family (2)");
     h.click(col, row);
     assert!(h.text().contains("[-] Klondike family"));
 
     h.press(KeyCode::Down);
     assert!(focused_line(&mut h).contains("Klondike, Draw 1"));
     h.press(KeyCode::Right);
-    assert!(h.text().contains("[+] Klondike family (2)"));
-    assert_eq!(focused_line(&mut h), "[+] Klondike family (2)");
+    let lines = h.lines();
+    assert!(joined(&lines).contains("[+] Klondike family (2)"));
+    assert_eq!(focused_line_in(&lines), "[+] Klondike family (2)");
 }
 
 #[test]
@@ -352,7 +389,8 @@ fn footer_and_hints_match_what_acts_in_every_focus_state() {
     assert!(text.contains("w Winnable deals"));
 
     h.press(KeyCode::Up);
-    let text = h.text();
+    let lines = h.lines();
+    let text = joined(&lines);
     assert!(text.contains("Enter Fold"), "{text}");
     assert!(!text.contains("Enter Play"), "{text}");
     assert!(!text.contains("f Favorite"), "{text}");
@@ -360,7 +398,7 @@ fn footer_and_hints_match_what_acts_in_every_focus_state() {
         text.contains(&t("menu.heading_hint").into_owned()),
         "{text}"
     );
-    let (col, row) = h.find("Enter Fold").unwrap_or_default();
+    let (col, row) = row_of_in(&lines, "Enter Fold");
     h.click(col + 1, row);
     let text = h.text();
     assert!(text.contains("[+] Klondike family (2)"), "{text}");
@@ -368,17 +406,19 @@ fn footer_and_hints_match_what_acts_in_every_focus_state() {
     assert!(!text.contains("f Favorite"), "{text}");
 
     h.press(KeyCode::Tab);
-    let text = h.text();
+    let lines = h.lines();
+    let text = joined(&lines);
     assert!(text.contains("Enter Change"), "{text}");
     assert!(!text.contains("Enter Play"), "{text}");
     assert!(!text.contains("f Favorite"), "{text}");
-    let (col, row) = h.find("Enter Change").unwrap_or_default();
+    let (col, row) = row_of_in(&lines, "Enter Change");
     h.click(col + 1, row);
     assert!(!h.app.settings().undo_allowed);
 
     h.type_char('/');
-    let text = h.text();
-    let footer = h.lines().last().cloned().unwrap_or_default();
+    let lines = h.lines();
+    let text = joined(&lines);
+    let footer = lines.last().cloned().unwrap_or_default();
     assert!(footer.contains("Esc Clear"), "{footer}");
     assert!(footer.contains("F1 Help"), "{footer}");
     assert!(!footer.contains("Esc Back"), "{footer}");
@@ -393,14 +433,16 @@ fn footer_and_hints_match_what_acts_in_every_focus_state() {
     for ch in "zzzz".chars() {
         h.type_char(ch);
     }
-    let text = h.text();
+    let lines = h.lines();
+    let text = joined(&lines);
     assert!(!text.contains("Enter Play"), "{text}");
     assert!(!text.contains("Enter Fold"), "{text}");
     assert!(text.contains("Esc Clear"), "{text}");
-    let (col, row) = h.find("Esc Clear").unwrap_or_default();
+    let (col, row) = row_of_in(&lines, "Esc Clear");
     h.click(col + 1, row);
-    assert!(!h.text().contains("Esc Clear"));
-    assert!(h.text().contains("Esc Back"));
+    let text = h.text();
+    assert!(!text.contains("Esc Clear"));
+    assert!(text.contains("Esc Back"));
 
     let _ = MouseButton::Left;
 }

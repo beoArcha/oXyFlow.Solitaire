@@ -42,6 +42,7 @@ use super::tabs::Tab;
 use super::values::{line, value_text};
 use crate::app::{FontFacts, Modal, Screen};
 use crate::i18n::{Locale, locale, set_locale, t};
+use crate::screens::Effect;
 use crate::settings::{AuraMode, ColorMode, FullScreen, GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, sound_styles};
@@ -132,9 +133,8 @@ pub(super) fn is_focused_row(line: &str, field: Field) -> bool {
 }
 
 pub(super) fn switch_to_tab(h: &mut Harness, target: Tab) {
-    let expected = format!("[{}]", t(target.label_key()));
     for _ in 0..Tab::ALL.len() {
-        if h.text().contains(&expected) {
+        if h.app.settings_focus().0 == target.index() {
             return;
         }
         h.press(KeyCode::Tab);
@@ -143,11 +143,13 @@ pub(super) fn switch_to_tab(h: &mut Harness, target: Tab) {
 
 pub(super) fn focus_in_tab(h: &mut Harness, tab: Tab, field: Field) {
     switch_to_tab(h, tab);
+    let target = tab
+        .fields()
+        .iter()
+        .position(|candidate| *candidate == field)
+        .unwrap_or_default();
     for _ in 0..tab.fields().len() {
-        if h.lines_without_pane()
-            .iter()
-            .any(|line| is_focused_row(line, field))
-        {
+        if h.app.settings_focus() == (tab.index(), target) {
             return;
         }
         h.press(KeyCode::Down);
@@ -164,10 +166,14 @@ fn index_of(field: Field) -> usize {
 
 fn open_settings() -> Harness {
     let mut h = Harness::new();
-    move_down(&mut h, settings_menu_index());
-    h.press(KeyCode::Enter);
+    h.app.apply(Effect::Goto(Screen::Settings));
     assert_eq!(h.app.screen(), Screen::Settings);
     h
+}
+
+pub(super) fn goto_settings(h: &mut Harness) {
+    h.app.apply(Effect::Goto(Screen::Settings));
+    assert_eq!(h.app.screen(), Screen::Settings);
 }
 
 fn move_down(h: &mut Harness, rows: usize) {
@@ -318,8 +324,7 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
                 storage.settings = Some(settings);
             }
             let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
-            move_down(&mut h, settings_menu_index());
-            h.press(KeyCode::Enter);
+            goto_settings(&mut h);
             switch_to_tab(&mut h, tab);
             move_down(&mut h, index);
             let before = h.app.settings().clone();
@@ -393,9 +398,7 @@ fn a_save_with_the_hidden_row_keeps_it_and_opens_the_five_tabs() {
         ..Settings::default()
     });
     let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
-    move_down(&mut h, settings_menu_index());
-    h.press(KeyCode::Enter);
-    assert_eq!(h.app.screen(), Screen::Settings);
+    goto_settings(&mut h);
     assert!(h.app.settings().reduced_motion);
     for tab in Tab::ALL {
         switch_to_tab(&mut h, tab);
@@ -408,7 +411,10 @@ fn a_save_with_the_hidden_row_keeps_it_and_opens_the_five_tabs() {
 
 #[test]
 fn escape_returns_to_the_main_menu() {
-    let mut h = open_settings();
+    let mut h = Harness::new();
+    move_down(&mut h, settings_menu_index());
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::Settings);
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::MainMenu);
 }
@@ -418,8 +424,7 @@ fn the_focused_row_is_marked_without_color() {
     let mut h = open_settings();
     assert!(h.text().contains("► Language"));
     let mut ascii = Harness::with(MemoryStorage::new(), PLAIN, 120, 40);
-    move_down(&mut ascii, settings_menu_index());
-    ascii.press(KeyCode::Enter);
+    goto_settings(&mut ascii);
     let text = ascii.text();
     assert!(text.contains("> Language"));
     assert!(text.is_ascii());
@@ -437,9 +442,7 @@ fn a_storage_failure_alerts_and_the_setting_holds_for_the_session() {
         Some(&Modal::alert("common.error.settings_load"))
     );
     h.press(KeyCode::Enter);
-    move_down(&mut h, settings_menu_index());
-    h.press(KeyCode::Enter);
-    assert_eq!(h.app.screen(), Screen::Settings);
+    goto_settings(&mut h);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.settings().locale, Locale::PlPl);
     assert_eq!(h.app.modal(), Some(&Modal::alert("common.error.storage")));
