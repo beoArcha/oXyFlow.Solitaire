@@ -123,12 +123,22 @@ fn set_up(name: &str) -> Fixture {
         template.path(),
         base.path(),
     );
-    let fixture = Fixture { base };
-    let mut repair = vec!["worktree".to_owned(), "repair".to_owned()];
-    repair.extend(WORKTREES.map(|folder| text(&fixture.path().join(folder)).to_owned()));
-    let args: Vec<&str> = repair.iter().map(String::as_str).collect();
-    git(&fixture.repo(), &args);
-    fixture
+    relink_worktrees(template.path(), base.path());
+    Fixture { base }
+}
+
+/// Points both links of every copied worktree at the copy. `git worktree repair` would follow a link that still
+/// names the template and rewrite the template's own `gitdir` file, which a parallel test may be copying at that
+/// moment, so the copy is relinked by hand and git never touches the template.
+fn relink_worktrees(template: &Path, copy: &Path) {
+    for folder in WORKTREES {
+        rewrite_path(&copy.join(folder).join(".git"), template, copy);
+    }
+    let admin = copy.join("repo/.git/worktrees");
+    for entry in fs::read_dir(&admin).expect("read the worktree admin folder") {
+        let gitdir = entry.expect("worktree admin entry").path().join("gitdir");
+        rewrite_path(&gitdir, template, copy);
+    }
 }
 
 fn build_template() -> Fixture {
