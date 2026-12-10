@@ -1,4 +1,4 @@
-//! The `Legend` section of the guide panel: the four marks of the board, each with the symbol it
+//! The `Legend` section of the guide panel: the five marks of the board, each with the symbol it
 //! has in the current glyph set, packed into rows of the panel's width.
 
 use ratatui::text::Line;

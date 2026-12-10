@@ -17,9 +17,9 @@ pub(super) const SEED: u64 = 5;
 pub(super) const STANDARD: (u16, u16) = (130, 40);
 const COMPACT: (u16, u16) = (100, 30);
 
-const DEAL_YES: &str = "This deal: ✓ winnable";
-const HERE_YES: &str = "From here: ✓ winnable";
-pub(super) const HERE_NO: &str = "From here: ✗ not winnable";
+const DEAL_YES: &str = "This deal: √ winnable";
+const HERE_YES: &str = "From here: √ winnable";
+pub(super) const HERE_NO: &str = "From here: × not winnable";
 
 pub(super) fn game(deal: Proof, here: Proof, size: (u16, u16)) -> Harness {
     let mut h = board_game(Locale::EnUs, KLONDIKE, SEED, size.0, size.1);
@@ -357,8 +357,8 @@ fn the_facts_fit_the_panel_and_the_status_line_in_every_language() {
             .collect::<Vec<_>>()
             .join("\n");
         for (key, answer_key, mark) in [
-            ("board.header.deal", "board.header.answer_yes", "✓"),
-            ("board.header.here", "board.header.answer_no", "✗"),
+            ("board.header.deal", "board.header.answer_yes", "√"),
+            ("board.header.here", "board.header.answer_no", "×"),
         ] {
             let answer = tf(answer_key, &[("sign", mark)]);
             let fact = tf(key, &[("answer", &answer)]);
@@ -389,7 +389,7 @@ fn the_narrow_screen_says_every_answer_in_every_language() {
         h.send(Input::Tick);
         set_locale(locale);
         let text = h.text();
-        let answer = tf("board.header.answer_no", &[("sign", "✗")]);
+        let answer = tf("board.header.answer_no", &[("sign", "×")]);
         let fact = tf("board.header.here", &[("answer", &answer)]);
         let told = t("board.status.winnable_here_no").into_owned();
         assert!(

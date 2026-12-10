@@ -30,7 +30,7 @@ fn the_winnable_verdict_shows_in_the_header_and_in_the_game_section_of_the_windo
     h.app.apply(Effect::Resume);
     h.send(Input::Tick);
     assert!(
-        h.lines()[0].contains("This deal: ✓ winnable"),
+        h.lines()[0].contains("This deal: √ winnable"),
         "{}",
         h.lines()[0]
     );
@@ -38,7 +38,7 @@ fn the_winnable_verdict_shows_in_the_header_and_in_the_game_section_of_the_windo
     let lines = h.lines();
     let game = lines.iter().position(|line| line.contains("Game"));
     let facts: String = game.map_or(String::new(), |row| lines[row..row + 8].concat());
-    assert!(facts.contains("This deal: ✓ winnable"), "{facts}");
+    assert!(facts.contains("This deal: √ winnable"), "{facts}");
     h.press(KeyCode::Esc);
-    assert!(h.lines()[0].contains("This deal: ✓ winnable"));
+    assert!(h.lines()[0].contains("This deal: √ winnable"));
 }

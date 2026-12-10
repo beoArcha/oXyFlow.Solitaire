@@ -84,6 +84,7 @@ fn every_unicode_glyph_field_is_wgl4() {
         ("proof_unwinnable", glyphs.proof_unwinnable),
         ("proof_unknown", glyphs.proof_unknown),
         ("proof_unchecked", glyphs.proof_unchecked),
+        ("star", glyphs.star),
         ("favourite", glyphs.favourite),
         ("not_favourite", glyphs.not_favourite),
         ("achievement_unearned", glyphs.achievement_unearned),
@@ -97,7 +98,8 @@ fn every_unicode_glyph_field_is_wgl4() {
 #[test]
 fn rejects_non_wgl4_glyphs() {
     let non_wgl4 = [
-        '▶', '◀', '╭', '╮', '╰', '╯', '┏', '┓', '┗', '┛', '━', '┃', '┄', '┆', '╌', '╎',
+        '▶', '◀', '╭', '╮', '╰', '╯', '┏', '┓', '┗', '┛', '━', '┃', '┄', '┆', '╌', '╎', '✓', '✗',
+        '★', '\u{038B}', '\u{038D}', '\u{03A2}',
     ];
     for ch in non_wgl4 {
         assert!(!is_wgl4(ch), "glyph {ch:?} should be rejected");

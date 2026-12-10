@@ -8,8 +8,10 @@ use ratatui::style::Modifier;
 use super::{HelpTab, HelpWindow, HowToPlay, Rules};
 use crate::app::{Modal, Screen};
 use crate::caps::TerminalCaps;
+use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale};
 use crate::screens::Effect;
+use crate::settings::GlyphMode;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 
@@ -78,7 +80,10 @@ fn the_rules_reached_from_help_are_titled_help_rules() {
     h.type_char('?');
     h.press(KeyCode::Tab);
     assert_eq!(shown(&h), Some(Rules::Klondike));
-    let title = i18n::t("help.rules.title_from_help").into_owned();
+    let title = i18n::tf(
+        "help.rules.title_from_help",
+        &[("sep", Glyphs::new(GlyphMode::Unicode).proof_unchecked)],
+    );
     assert!(titled(&mut h, &title), "{title}");
 }
 
@@ -89,8 +94,30 @@ fn the_title_from_help_stays_when_the_game_changes() {
     h.press(KeyCode::Tab);
     h.press(KeyCode::Right);
     assert_eq!(shown(&h), Some(Rules::Spider));
-    let title = i18n::t("help.rules.title_from_help").into_owned();
+    let title = i18n::tf(
+        "help.rules.title_from_help",
+        &[("sep", Glyphs::new(GlyphMode::Unicode).proof_unchecked)],
+    );
     assert!(titled(&mut h, &title), "{title}");
+}
+
+#[test]
+fn the_help_rules_title_separator_follows_the_glyph_set() {
+    let rules = HowToPlay::new(Rules::Klondike).reached_from_help();
+    assert_eq!(
+        rules.title(&Glyphs::new(GlyphMode::Unicode)),
+        format!(
+            "Help {} Rules",
+            Glyphs::new(GlyphMode::Unicode).proof_unchecked
+        )
+    );
+    assert_eq!(
+        rules.title(&Glyphs::new(GlyphMode::Ascii)),
+        format!(
+            "Help {} Rules",
+            Glyphs::new(GlyphMode::Ascii).proof_unchecked
+        )
+    );
 }
 
 #[test]

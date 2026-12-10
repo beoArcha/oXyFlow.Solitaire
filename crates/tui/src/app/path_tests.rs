@@ -32,7 +32,7 @@ fn click_text(h: &mut Harness, needle: &str) {
 /// word.
 fn click_variant(h: &mut Harness, variant: Variant) {
     let label = t(variant_label_key(variant));
-    let needles = [format!("· ★ {label}"), format!("·   {label}")];
+    let needles = [format!("· * {label}"), format!("·   {label}")];
     let mut found = needles.iter().find_map(|needle| h.find(needle));
     for _ in 0..10 {
         if found.is_some() {

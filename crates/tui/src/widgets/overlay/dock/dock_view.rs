@@ -96,7 +96,7 @@ pub fn draw_help(
     ctx: &ViewCtx<'_>,
 ) {
     frame.render_widget(Clear, rect);
-    let mut title = t(help.title_key()).into_owned();
+    let mut title = help.title(ctx.glyphs);
     let mut title_style = ctx.theme.style(Token::Accent, Token::Surface);
     if state.focused {
         title = format!("{} {title}", ctx.glyphs.focus_left);

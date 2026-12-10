@@ -249,7 +249,7 @@ fn picture_uses_the_accent_of_the_theme() {
         .buffer
         .content()
         .iter()
-        .find(|cell| cell.symbol() == "★")
+        .find(|cell| cell.symbol() == "*")
         .expect("star of a burst");
     assert_eq!(star.fg, theme.color(Token::Accent));
     assert_eq!(star.bg, theme.color(Token::Surface));

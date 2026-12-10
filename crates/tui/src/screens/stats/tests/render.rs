@@ -206,8 +206,8 @@ fn every_variant_in_both_undo_modes_is_summarized_at_100_by_60() {
 #[test]
 fn the_history_marks_winnable_deals_in_both_languages_at_100_by_30() {
     for (locale, yes, no, unknown, legend_word) in [
-        (Locale::EnUs, "✓", "✗", "?", "winnable"),
-        (Locale::PlPl, "✓", "✗", "?", "do wygrania"),
+        (Locale::EnUs, "√", "×", "?", "winnable"),
+        (Locale::PlPl, "√", "×", "?", "do wygrania"),
     ] {
         let mut storage = three_games();
         storage.history[0].proof = Some(Proof::Winnable);
@@ -245,8 +245,8 @@ fn the_history_marks_winnable_deals_in_both_languages_at_100_by_30() {
 #[test]
 fn the_history_shows_winnable_text_column_at_130_by_40() {
     for (locale, header, yes, no, unknown) in [
-        (Locale::EnUs, "Winnable", "✓ yes", "✗ no", "? unknown"),
-        (Locale::PlPl, "Wygrana?", "✓ tak", "✗ nie", "? nieznane"),
+        (Locale::EnUs, "Winnable", "√ yes", "× no", "? unknown"),
+        (Locale::PlPl, "Wygrana?", "√ tak", "× nie", "? nieznane"),
     ] {
         let mut storage = three_games();
         storage.history[0].proof = Some(Proof::Winnable);

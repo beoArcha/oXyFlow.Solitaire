@@ -1,4 +1,4 @@
-//! ANSI color theme variant and color space conversions.
+//! Reference RGB values of the 16 named ANSI colours, and RGB to the nearest ANSI 256-colour index.
 
 use ratatui::style::Color;
 

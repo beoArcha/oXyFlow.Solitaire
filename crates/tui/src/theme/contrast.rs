@@ -1,4 +1,4 @@
-//! High-contrast color theme variant and WCAG contrast ratio calculations.
+//! WCAG 2 contrast ratio of two sRGB colours.
 
 fn channel_to_linear(c: u8) -> f32 {
     let s = f32::from(c) / 255.0;

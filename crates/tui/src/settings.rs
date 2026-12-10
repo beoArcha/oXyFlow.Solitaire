@@ -75,7 +75,7 @@ pub struct Settings {
     pub audio: AudioOptions,
     /// Which celebration families the win screen may choose.
     pub celebrations: CelebrationFamilies,
-    /// Whether celebrations show a static frame instead of motion. P7-21 consumes this setting.
+    /// Whether celebrations show a static frame instead of motion.
     pub reduced_motion: bool,
     /// Whether the board shows the guide panel beside it (when the terminal is wide enough).
     pub guide_panel: bool,
