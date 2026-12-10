@@ -23,6 +23,30 @@ quello che il programma disegna.
 
 ![Piramide](../img/it/pyramid.svg)
 
+### Yukon
+
+![Yukon](../img/it/yukon.svg)
+
+### Scorpione
+
+![Scorpione](../img/it/scorpion.svg)
+
+### Vespa
+
+![Vespa](../img/it/wasp.svg)
+
+### Tre topi ciechi
+
+![Tre topi ciechi](../img/it/three-blind-mice.svg)
+
+### Golf
+
+![Golf](../img/it/golf.svg)
+
+### TriPeaks
+
+![TriPeaks](../img/it/tripeaks.svg)
+
 ## Schermate
 
 ### Menu principale
@@ -40,6 +64,10 @@ quello che il programma disegna.
 ### Suggerimenti e pannello della guida
 
 ![Un suggerimento evidenziato sul tavolo e spiegato nel pannello della guida](../img/it/guide.svg)
+
+### Obiettivi
+
+![La schermata degli obiettivi](../img/it/achievements.svg)
 
 ## Animazioni
 
@@ -59,4 +87,14 @@ Se il tuo sistema chiede di ridurre il movimento, le animazioni mostrano l’ult
 
 ## Temi
 
-I cinque temi sono nella [pagina delle funzionalità](features.md#temi-e-accessibilità).
+I cinque temi, ciascuno nella stessa posizione:
+
+![Il tema Scuro](../img/it/theme-dark.svg)
+
+![Il tema Chiaro](../img/it/theme-light.svg)
+
+![Il tema Contrasto elevato](../img/it/theme-high-contrast.svg)
+
+![Il tema Monokai](../img/it/theme-monokai.svg)
+
+![Il tema Dracula](../img/it/theme-dracula.svg)
