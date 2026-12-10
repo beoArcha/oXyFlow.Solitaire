@@ -163,7 +163,8 @@ fn server_maps_bridge_error_to_is_error_and_exits_on_eof() {
             "unknown game `nope`"
         );
 
-        drop(write_half);
+        write_half.shutdown().await.unwrap();
+        drop(reader);
         server_task.await.unwrap().unwrap();
     });
 }
