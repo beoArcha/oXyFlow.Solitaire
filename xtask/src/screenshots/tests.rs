@@ -75,6 +75,14 @@ fn stills_pick_the_named_games() {
         ("spider", "Spider, 2 suits"),
         ("freecell", "FreeCell"),
         ("pyramid", "Pyramid, Relaxed"),
+        ("yukon", "Yukon"),
+        ("scorpion", "Scorpion"),
+        ("wasp", "Wasp"),
+        ("three-blind-mice", "Three Blind Mice"),
+        ("golf", "Golf"),
+        ("tripeaks", "TriPeaks"),
+        ("achievements", "Achievements"),
+        ("settings", "Settings"),
     ];
     for (name, title) in expected {
         let image = images
