@@ -247,19 +247,28 @@ impl Harness {
 
     /// Steps `Down` in the game selection list until `variant` has the focus.
     pub fn focus_game_variant(&mut self, variant: Variant) {
-        let label = crate::i18n::t(crate::screens::variant_label_key(variant)).into_owned();
         let max_steps = Variant::ALL.len() + 16;
-        for _ in 0..max_steps {
-            if self
-                .lines()
-                .iter()
-                .any(|l| is_focused_variant_line(l, &label))
-            {
-                return;
+        if self.app.screen() == crate::app::Screen::GameSelect {
+            for _ in 0..max_steps {
+                if self.app.game_select_focused_variant() == Some(variant) {
+                    return;
+                }
+                self.press(KeyCode::Down);
             }
-            self.press(KeyCode::Down);
+        } else {
+            let label = crate::i18n::t(crate::screens::variant_label_key(variant)).into_owned();
+            for _ in 0..max_steps {
+                if self
+                    .lines()
+                    .iter()
+                    .any(|l| is_focused_variant_line(l, &label))
+                {
+                    return;
+                }
+                self.press(KeyCode::Down);
+            }
         }
-        panic!("variant {label:?} was not focused within {max_steps} steps");
+        panic!("variant {variant:?} was not focused within {max_steps} steps");
     }
 }
 

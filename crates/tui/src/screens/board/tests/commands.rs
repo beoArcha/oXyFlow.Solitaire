@@ -5,7 +5,8 @@ use super::*;
 use crate::app::{Modal, Screen};
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
-use crate::screens::board::status::{self, error_key};
+use crate::screens::board::moves_reasons::status_key;
+use crate::screens::board::status;
 use crate::widgets::overlay::TextDialog;
 use crate::widgets::overlay::WinDialog;
 
@@ -397,11 +398,12 @@ fn every_move_error_has_a_message_in_every_locale() {
         MoveError::NotAPair,
         MoveError::Blocked,
     ];
+    let h = start(KLONDIKE, SEED);
     let mut seen = Vec::new();
     for locale in Locale::offered() {
         set_locale(locale);
         for error in &errors {
-            let key = error_key(error);
+            let key = status_key(session(&h), error);
             assert_ne!(t(key), key, "{key}");
             seen.push(key);
         }
