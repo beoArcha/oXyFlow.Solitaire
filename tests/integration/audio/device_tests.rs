@@ -59,25 +59,19 @@ fn active_blocks(mut pull: impl FnMut(&mut [f32]), max: usize) -> usize {
 }
 
 #[test]
-fn a_failing_device_runs_without_sound() {
-    let script = FakeScript::default();
-    script.push_err();
-    let audio = audio::with_opener(script.opener(), 0);
-    assert_eq!(audio.status(), AudioStatus::NoDevice);
-    assert!(!audio.available());
-    let mut app = app_with_audio(audio);
-    play_menu_and_quit(&mut app);
-}
-
-#[test]
-fn a_failing_device_accepts_settings_and_cues() {
+fn a_failing_device_runs_without_sound_and_accepts_settings_and_cues() {
     let script = FakeScript::default();
     script.push_err();
     let mut audio = audio::with_opener(script.opener(), 0);
+    assert_eq!(audio.status(), AudioStatus::NoDevice);
+    assert!(!audio.available());
     audio.configure(&settings());
     audio.play(SoundCue::CardPick);
     audio.stop(AudioChannel::Win);
     assert!(!audio.available());
+
+    let mut app = app_with_audio(audio);
+    play_menu_and_quit(&mut app);
 }
 
 #[test]

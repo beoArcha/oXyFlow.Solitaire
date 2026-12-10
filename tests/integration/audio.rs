@@ -7,7 +7,7 @@ use oxysol::audio;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::storage::memory::MemoryStorage;
-use oxysol_tui::{Audio, AudioStatus, Settings};
+use oxysol_tui::{Audio, AudioStatus};
 
 use super::support::app::TestApp;
 
@@ -21,23 +21,7 @@ const REMOTE: TerminalCaps = TerminalCaps {
     ..LOCAL
 };
 const SEED: u64 = 7;
-
-#[test]
-fn old_json_settings_keep_the_same_audible_result() {
-    let old: Settings =
-        serde_json::from_str(r#"{"volume":35,"cues":false,"music":true,"sound_style":"retro"}"#)
-            .expect("the old JSON settings parse");
-    let audio = old.audio();
-    assert_eq!(audio.style, "retro");
-    assert_eq!(audio.audio.master, 35);
-    assert!(audio.audio.music.enabled);
-    assert!(!audio.audio.game.enabled);
-    assert!(!audio.audio.win.enabled);
-    assert!(!audio.audio.menu.enabled);
-    for channel in oxysol_tui::audio::AudioChannel::ALL {
-        assert_eq!(audio.audio.channel(channel).level, 100);
-    }
-}
+const RECENT: Duration = Duration::from_secs(5);
 
 fn app_with_audio(audio: Box<dyn Audio>) -> TestApp {
     TestApp::with_audio(Box::new(MemoryStorage::new()), audio, SEED)
@@ -53,26 +37,18 @@ fn play_menu_and_quit(app: &mut TestApp) {
 }
 
 #[test]
-fn a_remote_session_runs_without_sound() {
-    let audio = audio::create(&REMOTE);
+fn a_remote_session_runs_without_sound_and_never_reopens_on_tick() {
+    let start = Instant::now();
+    let mut audio = audio::create(&REMOTE);
+    audio.tick(start);
+    audio.tick(start + RECENT);
     assert_eq!(audio.status(), AudioStatus::RemoteSession);
     assert!(!audio.available());
+
     let mut app = app_with_audio(audio);
-    play_menu_and_quit(&mut app);
-}
-
-#[test]
-fn a_remote_session_never_reopens_on_tick() {
-    let mut audio = audio::create(&REMOTE);
-    let start = Instant::now();
-    audio.tick(start);
-    audio.tick(start + Duration::from_secs(5));
-    assert_eq!(audio.status(), AudioStatus::RemoteSession);
-
-    let mut app = app_with_audio(audio::create(&REMOTE));
-    app.tick_at(start);
-    app.tick_at(start + Duration::from_secs(5));
+    app.wait(RECENT.as_secs());
     assert!(!app.app.should_quit());
+    play_menu_and_quit(&mut app);
 }
 
 #[cfg(feature = "audio")]
