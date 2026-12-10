@@ -253,6 +253,9 @@ impl BoardScreen {
             Nav::Select => Some(self.run_entry(entries.get(index))),
             Nav::Back | Nav::Left | Nav::Right => {
                 self.leave_panel();
+                if nav == Nav::Back && self.pick.is_some() {
+                    return None;
+                }
                 Some(Effect::None)
             }
             Nav::FocusNext

@@ -346,16 +346,29 @@ fn the_window_runs_an_active_entry_by_enter_and_by_click_and_ignores_an_inactive
     let mut h = english(KLONDIKE, COMPACT);
     h.type_char('v');
     h.press(KeyCode::Enter);
-    assert!(!window_open(&h));
+    assert!(window_open(&h));
     assert_eq!(moves_made(&h), 1);
 
-    h.type_char('v');
     click_text(&mut h, "× Redo");
     assert!(window_open(&h));
     assert_eq!(moves_made(&h), 1);
     click_text(&mut h, "• Undo");
-    assert!(!window_open(&h));
+    assert!(window_open(&h));
     assert_eq!(moves_made(&h), 0);
+    assert!(h.text().contains("• Redo"));
+    click_text(&mut h, "• Redo");
+    assert!(window_open(&h));
+    assert_eq!(moves_made(&h), 1);
+}
+
+#[test]
+fn the_window_closes_when_a_move_opens_another_dialog() {
+    let mut h = english(KLONDIKE, COMPACT);
+    h.type_char('v');
+    assert!(window_open(&h));
+    click_text(&mut h, "• New game");
+    assert!(!window_open(&h));
+    assert!(matches!(h.app.modal(), Some(Modal::Text(_))));
 }
 
 #[test]
@@ -537,4 +550,80 @@ fn board_entries_table_covers_every_board_action_and_round_trips() {
             );
         }
     }
+}
+
+#[test]
+fn esc_with_a_carried_card_in_possible_moves_leaves_panel_and_puts_card_back() {
+    let mut h = english(KLONDIKE, STANDARD);
+    let (from, _, count) = match first_transfer(&h) {
+        Some(found) => found,
+        None => unreachable!("seed offers a transfer"),
+    };
+    h.app.board_mut().cursor = crate::screens::board::cursor::Cursor {
+        pile: from,
+        depth: usize::from(count),
+    };
+    h.press(KeyCode::Enter);
+    assert!(board(&h).carrying());
+
+    for _ in 0..=board(&h).piles().len() {
+        h.press(KeyCode::Tab);
+        if board(&h).panel_focus.is_some() {
+            break;
+        }
+    }
+    assert!(board(&h).panel_focus.is_some());
+    assert!(board(&h).carrying());
+
+    h.press(KeyCode::Esc);
+    assert_eq!(board(&h).panel_focus, None);
+    assert!(!board(&h).carrying());
+    assert_eq!(h.app.screen(), crate::app::Screen::Board);
+}
+
+#[test]
+fn first_esc_after_closing_win_dialog_leaves_won_board_when_panel_was_focused() {
+    use oxysol_core::solver::{SolveBudget, Verdict, solve};
+
+    let variant = Variant::Klondike(DrawCount::One);
+    let Verdict::Winnable { moves } = solve(variant, 71, SolveBudget::default_for(variant))
+    else {
+        unreachable!("pinned seed is winnable");
+    };
+    let Some((_, prefix)) = moves.split_last() else {
+        unreachable!("pinned seed has moves");
+    };
+    let mut h = resumed(variant, 71, prefix);
+    h.resize(STANDARD.0, STANDARD.1);
+    let mut settings = h.app.settings().clone();
+    settings.auto_finish = false;
+    h.app.apply(Effect::Apply(settings));
+    h.lines();
+
+    let finish_idx = entries(&h)
+        .iter()
+        .position(|entry| entry.action == BoardInput::Command(BoardCommand::Finish) && entry.active)
+        .expect("Finish entry is active in Possible moves");
+    for _ in 0..=board(&h).piles().len() {
+        h.press(KeyCode::Tab);
+        if board(&h).panel_focus.is_some() {
+            break;
+        }
+    }
+    assert!(board(&h).panel_focus.is_some());
+    for _ in 0..finish_idx {
+        h.press(KeyCode::Down);
+    }
+    assert_eq!(board(&h).panel_focus, Some(finish_idx));
+    h.press(KeyCode::Enter);
+    assert!(board(&h).is_won());
+    assert!(matches!(h.app.modal(), Some(Modal::Win(_))));
+
+    h.advance(15);
+    h.press(KeyCode::Esc);
+    assert!(h.app.modal().is_none());
+    assert_eq!(board(&h).panel_focus, None);
+
+    h.press(KeyCode::Esc);
+    assert_eq!(h.app.screen(), crate::app::Screen::MainMenu);
 }

@@ -4,7 +4,7 @@
 use oxysol_core::Session;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use super::{App, Screen};
+use super::{App, Modal, Screen};
 use crate::action::BoardInput;
 use crate::events::AppEvent;
 use crate::screens::{Effect, ViewCtx};
@@ -24,7 +24,22 @@ impl App {
         while let Some(next) = pending {
             pending = self.apply_one(next);
         }
+        self.sync_moves_window();
         self.sync_board();
+    }
+
+    fn sync_moves_window(&mut self) {
+        if !matches!(self.modal, Some(Modal::Moves(_))) {
+            return;
+        }
+        if self.screen != Screen::Board {
+            self.close_modal();
+            return;
+        }
+        let entries = self.screens.board.move_entries();
+        if let Some(Modal::Moves(window)) = &mut self.modal {
+            window.refresh(entries);
+        }
     }
 
     fn apply_one(&mut self, effect: Effect) -> Option<Effect> {

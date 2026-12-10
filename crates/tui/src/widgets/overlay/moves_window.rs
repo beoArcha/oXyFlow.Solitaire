@@ -1,8 +1,8 @@
 //! The possible moves window: the entries of the side panel as a box over the board, for screens
 //! narrower than the panel needs. Up and Down (or Tab) choose an entry or the Close button, Enter
-//! or a click runs an active one and closes the window, an inactive one does nothing; the moves key,
-//! Esc or the Close button close it. The entries are fixed when the window opens: the board stands
-//! still behind it.
+//! or a click runs an active one and refreshes the list (closing only if the action opens another
+//! dialog or leaves the board), an inactive one does nothing; the moves key, Esc or the Close
+//! button close it.
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
@@ -23,8 +23,8 @@ use crate::theme::Token;
 use crate::widgets::footer::{self, FooterMap, Segment};
 use crate::widgets::moves::{MoveEntry, available_first, entry_style, row_text};
 
-/// The open window: the entries as they were when it opened, available ones first, and the index
-/// that has the focus (entries, then Close).
+/// The open window: the current entries with available ones first, and the index that has the
+/// focus (entries, then Close).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MovesWindow {
     pub entries: Vec<MoveEntry>,
@@ -40,6 +40,13 @@ impl MovesWindow {
             focus: 0,
             refused: false,
         }
+    }
+
+    /// Replaces `entries` with `available_first(&entries)` and keeps `focus` inside the ring.
+    pub fn refresh(&mut self, entries: Vec<MoveEntry>) {
+        self.entries = available_first(&entries);
+        self.focus = self.focus.min(self.entries.len());
+        self.refused = false;
     }
 
     fn rows(&self) -> u16 {

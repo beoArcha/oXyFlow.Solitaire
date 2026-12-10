@@ -250,6 +250,9 @@ impl App {
 
     pub(super) fn finish_modal(&mut self, outcome: Option<Effect>) -> Effect {
         match outcome {
+            Some(effect @ Effect::Board(_)) if matches!(self.modal, Some(Modal::Moves(_))) => {
+                effect
+            }
             Some(effect) => {
                 self.close_modal();
                 effect

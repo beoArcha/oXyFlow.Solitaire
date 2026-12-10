@@ -676,8 +676,8 @@ pub struct NullClipboard;                                // every copy fails wit
   from column height `moves_reasons_from`, where the reasons fit), at most half the column. `Chrome::moves` is the
   new rectangle; the board width never changes. On Compact screens `v` opens `Modal::Moves(MovesWindow)` with the
   same entries (`MovesWindowScale::box_width` from `layout::SCALES`); Up, Down and Tab choose one, Enter or a
-  click runs an active one through `Effect::Board(BoardInput)` (the application runs the action as its key would,
-  after the window closed), an inactive one does nothing. *Focus:* while the panel is drawn it is the last stop of
+  click runs an active one through `Effect::Board(BoardInput)` (keeping the window open and refreshing its
+  entries unless the move opens another modal or leaves the board), an inactive one does nothing. *Focus:* while the panel is drawn it is the last stop of
   the board's Tab ring (piles, then the entries, then round); Up and Down choose an entry, Enter and Space run it
   (an inactive one only says `board.status.not_possible`), Esc, Left and Right return to the piles.
 - **Settings values and arrows (P3-24 part 2):** the focused row frames its value as `◄ value ►` (`<` `>` in ASCII, the
