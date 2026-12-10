@@ -1488,8 +1488,8 @@ dependencies = [
  "oxysol-audio",
  "oxysol-core",
  "oxysol-music",
+ "oxysol-snapshot",
  "oxysol-tui",
- "resvg",
  "rusqlite",
  "serde",
  "serde_json",
@@ -1538,6 +1538,15 @@ version = "0.7.0"
 dependencies = [
  "midly",
  "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "oxysol-snapshot"
+version = "0.7.0"
+dependencies = [
+ "ratatui",
+ "resvg",
  "thiserror 2.0.21",
 ]
 
@@ -3253,11 +3262,11 @@ dependencies = [
  "oxysol-core",
  "oxysol-mst",
  "oxysol-music",
+ "oxysol-snapshot",
  "oxysol-tui",
  "proc-macro2",
  "ra-ap-rustc_lexer",
  "ratatui",
- "resvg",
  "serde",
  "serde_json",
  "sha2 0.11.3",

@@ -1,0 +1,105 @@
+//! The database file itself: its schema stamp, a file from a newer version, a corrupt file, and a
+//! location that cannot be written.
+
+use std::error::Error;
+
+use oxysol::paths::{AppPaths, DATABASE_FILE};
+use oxysol::storage::{SqliteStorage, quarantine_path};
+use oxysol_core::{DrawCount, GameOptions, Variant};
+use oxysol_tui::{Settings, Storage, StorageError};
+
+use crate::support::home::TempHome;
+
+const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
+
+#[test]
+fn a_newer_schema_version_is_incompatible_and_left_untouched() {
+    let home = TempHome::new();
+    drop(home.open());
+    let newer = SqliteStorage::supported_schema_version() + 1;
+    {
+        let conn = home.connect();
+        assert!(conn.pragma_update(None, "user_version", newer).is_ok());
+    }
+
+    let result = SqliteStorage::open(home.paths());
+    assert!(matches!(
+        result,
+        Err(StorageError::Incompatible { found, supported })
+            if found == newer && supported == SqliteStorage::supported_schema_version()
+    ));
+    assert!(home.database_file().exists());
+    assert!(!quarantine_path(&home.database_file()).exists());
+}
+
+#[test]
+fn a_fresh_database_is_stamped_with_the_supported_version() {
+    let home = TempHome::new();
+    drop(home.open());
+    drop(home.open());
+    let conn = home.connect();
+    let version: Result<u32, _> = conn.pragma_query_value(None, "user_version", |row| row.get(0));
+    assert!(matches!(version, Ok(v) if v == SqliteStorage::supported_schema_version()));
+}
+
+#[test]
+fn a_corrupt_file_is_renamed_and_the_next_open_starts_empty() {
+    let home = TempHome::new();
+    let file = home.database_file();
+    let garbage = b"this is certainly not a sqlite database file".repeat(40);
+    assert!(std::fs::write(&file, &garbage).is_ok());
+
+    let first = SqliteStorage::open(home.paths());
+    assert!(matches!(first, Err(StorageError::Corrupt { .. })));
+    assert!(!file.exists());
+    let quarantined = quarantine_path(&file);
+    assert!(quarantined.ends_with(format!("{DATABASE_FILE}.corrupt")));
+    assert!(matches!(std::fs::read(&quarantined), Ok(ref bytes) if *bytes == garbage));
+
+    let storage = home.open();
+    assert!(matches!(storage.load_settings(), Ok(None)));
+    assert!(matches!(storage.load_game(), Ok(None)));
+    assert!(matches!(storage.history(), Ok(ref rows) if rows.is_empty()));
+}
+
+#[test]
+fn an_unwritable_location_is_an_io_error_with_a_source() {
+    let home = TempHome::new();
+    let blocker = home.dir().join("occupied");
+    assert!(std::fs::write(&blocker, b"a file, not a directory").is_ok());
+    let paths = AppPaths::in_dir(blocker.join("data"));
+
+    let result = SqliteStorage::open(&paths);
+    assert!(matches!(result, Err(StorageError::Io(_))));
+    let Err(error) = result else {
+        return;
+    };
+    assert!(error.source().is_some());
+}
+
+#[test]
+fn a_damaged_saved_game_is_corrupt_without_losing_the_rest() {
+    let home = TempHome::new();
+    let mut storage = home.open();
+    let settings = Settings::default();
+    assert!(storage.save_settings(&settings).is_ok());
+    let id = storage.start_game(KLONDIKE, 5, GameOptions::DEFAULT, true);
+    assert!(id.is_ok());
+    drop(storage);
+    {
+        let conn = home.connect();
+        let inserted = conn.execute(
+            "INSERT INTO saved_game (id, game_id, record, elapsed_ms, app_version)
+             VALUES (1, 1, 'not json', 0, '0')",
+            [],
+        );
+        assert!(inserted.is_ok());
+    }
+
+    let storage = home.open();
+    assert!(matches!(
+        storage.load_game(),
+        Err(StorageError::Corrupt { .. })
+    ));
+    assert!(matches!(storage.load_settings(), Ok(Some(ref s)) if *s == settings));
+}

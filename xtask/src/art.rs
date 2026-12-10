@@ -1,6 +1,6 @@
-//! The commands that need the application crates and the SVG renderer (`icon`, `locale-diff`,
+//! The commands that need the application crates and the snapshot renderer (`icon`, `locale-diff`,
 //! `screenshots`, `curated-seeds`). They sit behind the `art` feature so the other commands build without
-//! `oxysol-tui`, `oxysol-core`, `ratatui` and `resvg`; run them with `cargo xtask-art`.
+//! `oxysol-tui`, `oxysol-core`, `ratatui` and `oxysol-snapshot`; run them with `cargo xtask-art`.
 
 use crate::error::XtaskError;
 

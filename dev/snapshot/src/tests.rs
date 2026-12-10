@@ -2,7 +2,13 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
 
-use super::{Options, Rgb, is_drawn, render};
+use super::{
+    CELL_HEIGHT, CELL_WIDTH, Canvas, Options, Rgb, SnapshotError, SvgTree, check_canvas, is_drawn,
+    png_of, render,
+};
+
+const PNG_SIGNATURE: [u8; 8] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
+const MIN_LETTER_PIXELS: usize = 10;
 
 fn opts(title: Option<&str>) -> Options {
     Options {
@@ -161,4 +167,73 @@ fn two_renders_of_same_buffer_are_byte_identical() {
     );
     let options = opts(Some("Deterministic"));
     assert_eq!(render(&buffer, &options), render(&buffer, &options));
+}
+
+#[test]
+fn png_of_buffer_has_signature_and_scaled_dimensions() {
+    let svg = render(&buffer_of(&["A"]), &Options::default());
+    let png = png_of(&svg, 1).expect("png at scale 1");
+    assert_eq!(&png.bytes[..PNG_SIGNATURE.len()], &PNG_SIGNATURE);
+    assert_eq!((png.width, png.height), (CELL_WIDTH, CELL_HEIGHT));
+    let decoded = Canvas::decode_png(&png.bytes).expect("decoded png");
+    assert_eq!((decoded.width(), decoded.height()), (png.width, png.height));
+
+    let doubled = png_of(&svg, 2).expect("png at scale 2");
+    assert_eq!(
+        (doubled.width, doubled.height),
+        (2 * CELL_WIDTH, 2 * CELL_HEIGHT)
+    );
+}
+
+#[test]
+fn bold_and_italic_text_is_drawn_with_the_regular_face() {
+    let svg = concat!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 9 19\" width=\"9\" height=\"19\">",
+        "<rect width=\"9\" height=\"19\" fill=\"#000000\"/>",
+        "<text x=\"0\" y=\"14\" fill=\"#ffffff\" font-family=\"'oXySol Mono',monospace\"",
+        " font-size=\"15\" font-weight=\"bold\" font-style=\"italic\">W</text></svg>"
+    );
+    let png = png_of(svg, 1).expect("png of bold italic text");
+    let canvas = Canvas::decode_png(&png.bytes).expect("decoded png");
+    let lit = (0..9)
+        .flat_map(|x| (0..19).map(move |y| (x, y)))
+        .filter(|&(x, y)| canvas.pixel(x, y)[0] > 0)
+        .count();
+    assert!(lit >= MIN_LETTER_PIXELS, "only {lit} lit pixels");
+}
+
+#[test]
+fn render_size_scales_to_requested_dimensions() {
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#ff0000"/></svg>"##;
+    let tree = SvgTree::from_bytes(svg.as_bytes()).expect("svg tree");
+    assert_eq!(tree.size(), (8.0, 8.0));
+    let canvas = tree.render_size(20, 20).expect("rendered canvas");
+    assert_eq!((canvas.width(), canvas.height()), (20, 20));
+    assert_eq!(&canvas.data()[..4], &[255, 0, 0, 255]);
+}
+
+#[test]
+fn the_pixel_limit_is_checked_without_allocating() {
+    assert!(check_canvas(10_000, 10_000).is_ok());
+    assert!(check_canvas(10_001, 10_000).is_err());
+    assert!(matches!(
+        check_canvas(u32::MAX, u32::MAX),
+        Err(SnapshotError::Canvas { .. })
+    ));
+}
+
+#[test]
+fn a_frame_above_the_pixel_limit_is_refused_before_rasterizing() {
+    let svg = concat!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100000 100000\"",
+        " width=\"100000\" height=\"100000\"><rect width=\"1\" height=\"1\"/></svg>"
+    );
+    let result = png_of(svg, 4);
+    assert!(matches!(
+        result,
+        Err(SnapshotError::Canvas {
+            width: 400_000,
+            height: 400_000
+        })
+    ));
 }

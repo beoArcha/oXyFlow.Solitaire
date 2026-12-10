@@ -12,9 +12,9 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use oxysol_core::MoveError;
+use oxysol_snapshot as snapshot;
 use oxysol_tui::audio::AudioStatus;
 use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use oxysol_tui::headless::svg as tui_svg;
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::theme::ThemeId;
 use oxysol_tui::{Headless, HeadlessConfig, Input, SavedGame, Settings};
@@ -46,7 +46,7 @@ pub enum ScreenshotError {
 pub enum Body {
     Still {
         buffer: Buffer,
-        options: tui_svg::Options,
+        options: snapshot::Options,
     },
     Animation(Vec<Frame>),
 }
@@ -63,7 +63,7 @@ impl Image {
             Body::Still { buffer, options } => {
                 let mut opts = options.clone();
                 opts.title = Some(label.to_owned());
-                Ok(tui_svg::render(buffer, &opts))
+                Ok(snapshot::render(buffer, &opts))
             }
             Body::Animation(frames) => {
                 svg::animation(frames, label).ok_or(ScreenshotError::NoFrames { name: self.name })

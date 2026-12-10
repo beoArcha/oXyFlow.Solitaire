@@ -8,7 +8,7 @@ mod tests;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use resvg::tiny_skia::Pixmap;
+use oxysol_snapshot::{Canvas, SnapshotError};
 use thiserror::Error;
 
 pub const SIZES: [u32; 10] = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256];
@@ -38,7 +38,7 @@ pub enum IconError {
     Svg {
         path: PathBuf,
         #[source]
-        source: resvg::usvg::Error,
+        source: SnapshotError,
     },
     #[error("cannot allocate a {size} px canvas")]
     Canvas { size: u32 },
@@ -46,13 +46,19 @@ pub enum IconError {
     Encode {
         size: u32,
         #[source]
-        source: std::io::Error,
+        source: SnapshotError,
     },
     #[error("`{path}` holds an invalid PNG or ICO structure")]
     Decode {
         path: PathBuf,
         #[source]
         source: std::io::Error,
+    },
+    #[error("`{path}` holds an invalid PNG")]
+    Png {
+        path: PathBuf,
+        #[source]
+        source: SnapshotError,
     },
     #[error("`{path}` is out of date; run `cargo xtask-art icon` and commit the result")]
     Stale { path: PathBuf },
@@ -75,7 +81,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), IconError> {
     }
 }
 
-fn write_all(generated: &Path, rendered: &[(u32, Pixmap)]) -> Result<(), IconError> {
+fn write_all(generated: &Path, rendered: &[(u32, Canvas)]) -> Result<(), IconError> {
     fs::create_dir_all(generated).map_err(|source| IconError::Write {
         path: generated.to_path_buf(),
         source,
@@ -102,7 +108,7 @@ fn write_file(path: &Path, bytes: &[u8]) -> Result<(), IconError> {
     Ok(())
 }
 
-fn verify(generated: &Path, rendered: &[(u32, Pixmap)]) -> Result<(), IconError> {
+fn verify(generated: &Path, rendered: &[(u32, Canvas)]) -> Result<(), IconError> {
     let ico_path = generated.join(ICO_NAME);
     let bytes = read_file(&ico_path)?;
     let committed = ico::parse(&bytes).map_err(|source| IconError::Decode {
@@ -134,17 +140,17 @@ fn read_file(path: &Path) -> Result<Vec<u8>, IconError> {
     })
 }
 
-fn same_picture(path: &Path, png: &[u8], fresh: &Pixmap) -> Result<bool, IconError> {
-    let committed = Pixmap::decode_png(png).map_err(|source| IconError::Decode {
+fn same_picture(path: &Path, png: &[u8], fresh: &Canvas) -> Result<bool, IconError> {
+    let committed = Canvas::decode_png(png).map_err(|source| IconError::Png {
         path: path.to_path_buf(),
-        source: std::io::Error::other(source),
+        source,
     })?;
     Ok(pixels_match(&committed, fresh))
 }
 
 /// Compares two canvases allowing a tiny per-channel difference, so that rasterizer rounding
 /// differences between CPUs and platforms do not fail the check.
-fn pixels_match(left: &Pixmap, right: &Pixmap) -> bool {
+fn pixels_match(left: &Canvas, right: &Canvas) -> bool {
     left.width() == right.width()
         && left.height() == right.height()
         && left
