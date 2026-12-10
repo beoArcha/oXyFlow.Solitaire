@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 646" width="900" height="646" role="img" aria-label="The Achievements screen">
+<title>The Achievements screen</title>
+<style></style>
+<rect width="900" height="646" fill="#181c26"/>
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
+<text x="414 423 432 441 450 459 468 477 486" y="14" fill="#8cbeff">Obiettivi</text>
+<text x="387" y="33" fill="#b8c2d6">0</text>
+<text x="405 414" y="33" fill="#b8c2d6">di</text>
+<text x="432" y="33" fill="#b8c2d6">5</text>
+<text x="450 459 468 477 486 495 504 513" y="33" fill="#b8c2d6">ottenuti</text>
+<text x="171 180 189 198 207 216 225 234 243" y="71" fill="#b8c2d6">Obiettivo</text>
+<text x="378 387 396 405 414 423 432 441 450 459" y="71" fill="#b8c2d6">Condizione</text>
+<text x="630 639 648 657 666 675 684 693" y="71" fill="#b8c2d6">Ottenuto</text>
+<text x="711 720 729 738 747" y="71" fill="#b8c2d6">(UTC)</text>
+<rect x="126" y="76" width="630" height="19" fill="#ffd666"/>
+<text x="126" y="90" fill="#141820">►</text>
+<text x="144" y="90" fill="#141820">·</text>
+<text x="171 180 189 198 207" y="90" fill="#141820">Prima</text>
+<text x="225 234 243 252 261 270 279" y="90" fill="#141820">partita</text>
+<text x="378 387 396 405 414" y="90" fill="#141820">Avvia</text>
+<text x="432 441" y="90" fill="#141820">la</text>
+<text x="459 468 477" y="90" fill="#141820">tua</text>
+<text x="495 504 513 522 531" y="90" fill="#141820">prima</text>
+<text x="549 558 567 576 585 594 603" y="90" fill="#141820">partita</text>
+<text x="630 639 648" y="90" fill="#141820">Non</text>
+<text x="666 675 684 693 702 711" y="90" fill="#141820">ancora</text>
+<text x="144" y="109" fill="#b8c2d6">·</text>
+<text x="171 180 189 198 207" y="109" fill="#b8c2d6">Prima</text>
+<text x="225 234 243 252 261 270 279 288" y="109" fill="#b8c2d6">vittoria</text>
+<text x="378 387 396 405 414" y="109" fill="#b8c2d6">Vinci</text>
+<text x="432 441 450" y="109" fill="#b8c2d6">una</text>
+<text x="468 477 486 495 504 513 522" y="109" fill="#b8c2d6">partita</text>
+<text x="630 639 648" y="109" fill="#b8c2d6">Non</text>
+<text x="666 675 684 693 702 711" y="109" fill="#b8c2d6">ancora</text>
+<text x="144" y="128" fill="#b8c2d6">·</text>
+<text x="171 180 189 198 207" y="128" fill="#b8c2d6">Primo</text>
+<text x="225 234 243 252 261 270 279" y="128" fill="#b8c2d6">riavvio</text>
+<text x="378 387 396 405 414 423 432" y="128" fill="#b8c2d6">Riavvia</text>
+<text x="450 459 468" y="128" fill="#b8c2d6">una</text>
+<text x="486 495 504 513 522 531 540" y="128" fill="#b8c2d6">partita</text>
+<text x="630 639 648" y="128" fill="#b8c2d6">Non</text>
+<text x="666 675 684 693 702 711" y="128" fill="#b8c2d6">ancora</text>
+<text x="144" y="147" fill="#b8c2d6">·</text>
+<text x="171 180 189 198 207 216 225 234" y="147" fill="#b8c2d6">Vittoria</text>
+<text x="252 261 270 279" y="147" fill="#b8c2d6">dopo</text>
+<text x="297 306 315 324 333 342 351" y="147" fill="#b8c2d6">riavvio</text>
+<text x="378 387 396 405 414" y="147" fill="#b8c2d6">Vinci</text>
+<text x="432 441 450 459" y="147" fill="#b8c2d6">dopo</text>
+<text x="477 486 495 504" y="147" fill="#b8c2d6">aver</text>
+<text x="522 531 540 549 558 567 576 585 594" y="147" fill="#b8c2d6">riavviato</text>
+<text x="630 639 648" y="147" fill="#b8c2d6">Non</text>
+<text x="666 675 684 693 702 711" y="147" fill="#b8c2d6">ancora</text>
+<text x="144" y="166" fill="#b8c2d6">·</text>
+<text x="171 180 189 198 207" y="166" fill="#b8c2d6">Dieci</text>
+<text x="225 234 243 252 261 270 279 288" y="166" fill="#b8c2d6">vittorie</text>
+<text x="378 387 396 405 414" y="166" fill="#b8c2d6">Vinci</text>
+<text x="432 441" y="166" fill="#b8c2d6">10</text>
+<text x="459 468 477 486 495 504 513" y="166" fill="#b8c2d6">partite</text>
+<text x="630 639 648" y="166" fill="#b8c2d6">Non</text>
+<text x="666 675 684 693 702 711" y="166" fill="#b8c2d6">ancora</text>
+<text x="405" y="622" fill="#8cbeff">[</text>
+<text x="423 432 441 450 459 468 477 486" y="622" fill="#8cbeff">Indietro</text>
+<text x="504" y="622" fill="#8cbeff">]</text>
+<text x="207 216" y="641" fill="#b8c2d6">Su</text>
+<text x="234 243 252" y="641" fill="#b8c2d6">Giù</text>
+<text x="270 279 288 297 306 315" y="641" fill="#b8c2d6">Scorri</text>
+<text x="351 360 369" y="641" fill="#8cbeff">Tab</text>
+<text x="387 396 405 414 423 432 441 450" y="641" fill="#b8c2d6">Pulsante</text>
+<text x="486 495 504" y="641" fill="#8cbeff">Esc</text>
+<text x="522 531 540 549 558 567 576 585" y="641" fill="#b8c2d6">Indietro</text>
+<text x="621" y="641" fill="#8cbeff">?</text>
+<text x="639 648 657 666 675" y="641" fill="#b8c2d6">Aiuto</text>
+</g>
+</svg>

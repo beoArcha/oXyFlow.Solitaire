@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 646" width="900" height="646" role="img" aria-label="The Achievements screen">
+<title>The Achievements screen</title>
+<style></style>
+<rect width="900" height="646" fill="#181c26"/>
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
+<text x="405 414 423 432 441 450 459 468 477 486" y="14" fill="#8cbeff">Prestaties</text>
+<text x="387" y="33" fill="#b8c2d6">0</text>
+<text x="405 414 423" y="33" fill="#b8c2d6">van</text>
+<text x="441" y="33" fill="#b8c2d6">5</text>
+<text x="459 468 477 486 495 504 513" y="33" fill="#b8c2d6">behaald</text>
+<text x="198 207 216 225 234 243 252 261 270" y="71" fill="#b8c2d6">Prestatie</text>
+<text x="369 378 387 396 405 414 423 432 441 450" y="71" fill="#b8c2d6">Voorwaarde</text>
+<text x="603 612 621 630 639 648 657" y="71" fill="#b8c2d6">Behaald</text>
+<text x="675 684 693 702 711" y="71" fill="#b8c2d6">(UTC)</text>
+<rect x="153" y="76" width="567" height="19" fill="#ffd666"/>
+<text x="153" y="90" fill="#141820">►</text>
+<text x="171" y="90" fill="#141820">·</text>
+<text x="198 207 216 225 234 243" y="90" fill="#141820">Eerste</text>
+<text x="261 270 279 288" y="90" fill="#141820">spel</text>
+<text x="369 378 387 396 405" y="90" fill="#141820">Start</text>
+<text x="423 432" y="90" fill="#141820">je</text>
+<text x="450 459 468 477 486 495" y="90" fill="#141820">eerste</text>
+<text x="513 522 531 540" y="90" fill="#141820">spel</text>
+<text x="603 612 621" y="90" fill="#141820">Nog</text>
+<text x="639 648 657 666" y="90" fill="#141820">niet</text>
+<text x="171" y="109" fill="#b8c2d6">·</text>
+<text x="198 207 216 225 234 243" y="109" fill="#b8c2d6">Eerste</text>
+<text x="261 270 279 288 297" y="109" fill="#b8c2d6">winst</text>
+<text x="369 378 387" y="109" fill="#b8c2d6">Win</text>
+<text x="405 414 423" y="109" fill="#b8c2d6">een</text>
+<text x="441 450 459 468" y="109" fill="#b8c2d6">spel</text>
+<text x="603 612 621" y="109" fill="#b8c2d6">Nog</text>
+<text x="639 648 657 666" y="109" fill="#b8c2d6">niet</text>
+<text x="171" y="128" fill="#b8c2d6">·</text>
+<text x="198 207 216 225 234 243" y="128" fill="#b8c2d6">Eerste</text>
+<text x="261 270 279 288 297 306 315 324" y="128" fill="#b8c2d6">herstart</text>
+<text x="369 378 387 396 405 414 423 432" y="128" fill="#b8c2d6">Herstart</text>
+<text x="450 459 468" y="128" fill="#b8c2d6">een</text>
+<text x="486 495 504 513" y="128" fill="#b8c2d6">spel</text>
+<text x="603 612 621" y="128" fill="#b8c2d6">Nog</text>
+<text x="639 648 657 666" y="128" fill="#b8c2d6">niet</text>
+<text x="171" y="147" fill="#b8c2d6">·</text>
+<text x="198 207 216 225 234" y="147" fill="#b8c2d6">Winst</text>
+<text x="252 261" y="147" fill="#b8c2d6">na</text>
+<text x="279 288 297 306 315 324 333 342" y="147" fill="#b8c2d6">herstart</text>
+<text x="369 378 387" y="147" fill="#b8c2d6">Win</text>
+<text x="405 414 423" y="147" fill="#b8c2d6">een</text>
+<text x="441 450 459 468" y="147" fill="#b8c2d6">spel</text>
+<text x="486 495" y="147" fill="#b8c2d6">na</text>
+<text x="513 522 531 540 549 558 567 576" y="147" fill="#b8c2d6">herstart</text>
+<text x="603 612 621" y="147" fill="#b8c2d6">Nog</text>
+<text x="639 648 657 666" y="147" fill="#b8c2d6">niet</text>
+<text x="171" y="166" fill="#b8c2d6">·</text>
+<text x="198 207 216 225" y="166" fill="#b8c2d6">Tien</text>
+<text x="243 252 261 270" y="166" fill="#b8c2d6">keer</text>
+<text x="288 297 306 315 324 333" y="166" fill="#b8c2d6">winnen</text>
+<text x="369 378 387" y="166" fill="#b8c2d6">Win</text>
+<text x="405 414" y="166" fill="#b8c2d6">10</text>
+<text x="432 441 450 459 468 477 486" y="166" fill="#b8c2d6">spellen</text>
+<text x="603 612 621" y="166" fill="#b8c2d6">Nog</text>
+<text x="639 648 657 666" y="166" fill="#b8c2d6">niet</text>
+<text x="414" y="622" fill="#8cbeff">[</text>
+<text x="432 441 450 459 468" y="622" fill="#8cbeff">Terug</text>
+<text x="486" y="622" fill="#8cbeff">]</text>
+<text x="234 243" y="641" fill="#b8c2d6">Op</text>
+<text x="261 270 279 288" y="641" fill="#b8c2d6">Neer</text>
+<text x="306 315 324 333 342 351 360 369" y="641" fill="#b8c2d6">Scrollen</text>
+<text x="405 414 423" y="641" fill="#8cbeff">Tab</text>
+<text x="441 450 459 468" y="641" fill="#b8c2d6">Knop</text>
+<text x="504 513 522" y="641" fill="#8cbeff">Esc</text>
+<text x="540 549 558 567 576" y="641" fill="#b8c2d6">Terug</text>
+<text x="612" y="641" fill="#8cbeff">?</text>
+<text x="630 639 648 657" y="641" fill="#b8c2d6">Help</text>
+</g>
+</svg>

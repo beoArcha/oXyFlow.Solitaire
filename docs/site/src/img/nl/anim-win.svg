@@ -2,26 +2,28 @@
 <title>Animation: the last moves of a won game and the win window</title>
 <style>.d{visibility:hidden;animation-duration:3340ms;animation-iteration-count:infinite;animation-timing-function:step-end}@media (prefers-reduced-motion:reduce){.d{animation:none;visibility:visible}}</style>
 <rect width="1080" height="646" fill="#181c26"/>
-<g shape-rendering="crispEdges" font-family="'Cascadia Mono','DejaVu Sans Mono','Menlo','Consolas','Liberation Mono',monospace" font-size="15">
-<text x="108 117 126 135 144 153 162 171 180" y="14" fill="#8cbeff">Klondike,</text>
-<text x="198" y="14" fill="#8cbeff">1</text>
-<text x="216 225 234 243 252" y="14" fill="#8cbeff">kaart</text>
-<text x="270" y="14" fill="#8cbeff">|</text>
-<text x="288 297 306 315" y="14" fill="#8cbeff">seed</text>
-<text x="333 342" y="14" fill="#8cbeff" text-decoration="underline">65</text>
-<text x="360" y="14" fill="#8cbeff">|</text>
-<text x="378 387 396 405" y="14" fill="#8cbeff">Tijd</text>
-<text x="423 432 441 450" y="14" fill="#8cbeff">0:46</text>
-<text x="468" y="14" fill="#8cbeff">|</text>
-<text x="486 495 504 513 522 531 540" y="14" fill="#8cbeff">Zetten:</text>
-<text x="558 567 576" y="14" fill="#8cbeff">146</text>
-<text x="594" y="14" fill="#8cbeff">|</text>
-<text x="612 621 630 639 648 657" y="14" fill="#8cbeff">Stapel</text>
-<text x="675 684 693 702 711 720 729 738 747 756 765 774" y="14" fill="#8cbeff">hergebruikt:</text>
-<text x="792" y="14" fill="#8cbeff">6</text>
-<text x="810" y="14" fill="#8cbeff">|</text>
-<text x="828 837 846 855 864 873 882 891" y="14" fill="#8cbeff">Winbaar:</text>
-<text x="909 918 927 936 945 954 963 972" y="14" fill="#8cbeff">onbekend</text>
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
+<text x="99 108 117 126 135 144 153 162 171" y="14" fill="#8cbeff">Klondike,</text>
+<text x="189" y="14" fill="#8cbeff">1</text>
+<text x="207 216 225 234 243" y="14" fill="#8cbeff">kaart</text>
+<text x="261" y="14" fill="#8cbeff">|</text>
+<text x="279 288 297 306" y="14" fill="#8cbeff">seed</text>
+<text x="324 333" y="14" fill="#8cbeff" text-decoration="underline">65</text>
+<text x="351" y="14" fill="#8cbeff">|</text>
+<text x="369 378 387 396" y="14" fill="#8cbeff">Tijd</text>
+<text x="414 423 432 441" y="14" fill="#8cbeff">0:46</text>
+<text x="459" y="14" fill="#8cbeff">|</text>
+<text x="477 486 495 504 513 522 531" y="14" fill="#8cbeff">Zetten:</text>
+<text x="549 558 567" y="14" fill="#8cbeff">146</text>
+<text x="585" y="14" fill="#8cbeff">|</text>
+<text x="603 612 621 630 639 648" y="14" fill="#8cbeff">Stapel</text>
+<text x="666 675 684 693 702 711 720 729 738 747 756 765" y="14" fill="#8cbeff">hergebruikt:</text>
+<text x="783" y="14" fill="#8cbeff">6</text>
+<text x="801" y="14" fill="#8cbeff">|</text>
+<text x="819 828 837" y="14" fill="#8cbeff">Dit</text>
+<text x="855 864 873 882 891" y="14" fill="#8cbeff">spel:</text>
+<text x="909" y="14" fill="#8cbeff">√</text>
+<text x="927 936 945 954 963 972 981" y="14" fill="#8cbeff">winbaar</text>
 <rect x="0" y="19" width="495" height="19" fill="#287850"/>
 <rect x="495" y="19" width="81" height="19" fill="#fafaf4"/>
 <rect x="576" y="19" width="27" height="19" fill="#287850"/>
@@ -504,7 +506,7 @@
 <text x="90 99" y="622" fill="#e8ecf4">1:</text>
 <text x="117 126 135 144 153 162 171 180" y="622" fill="#e8ecf4">schoppen</text>
 <text x="198 207 216 225" y="622" fill="#e8ecf4">vijf</text>
-<text x="846" y="622" fill="#96e6a0">✓</text>
+<text x="846" y="622" fill="#96e6a0">√</text>
 <text x="864 873 882 891" y="622" fill="#96e6a0">Spel</text>
 <text x="909 918 927 936 945 954 963 972" y="622" fill="#96e6a0">opgelost</text>
 <text x="990" y="622" fill="#96e6a0">—</text>

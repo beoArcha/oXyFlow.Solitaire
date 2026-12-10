@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 646" width="900" height="646" role="img" aria-label="The Achievements screen">
+<title>The Achievements screen</title>
+<style></style>
+<rect width="900" height="646" fill="#181c26"/>
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
+<text x="423 432 441 450 459 468" y="14" fill="#8cbeff">Succès</text>
+<text x="387" y="33" fill="#b8c2d6">0</text>
+<text x="405 414 423" y="33" fill="#b8c2d6">sur</text>
+<text x="441" y="33" fill="#b8c2d6">5</text>
+<text x="459 468 477 486 495 504 513" y="33" fill="#b8c2d6">obtenus</text>
+<text x="162 171 180 189 198 207" y="71" fill="#b8c2d6">Succès</text>
+<text x="378 387 396 405 414 423 432 441 450" y="71" fill="#b8c2d6">Condition</text>
+<text x="648 657 666 675 684 693" y="71" fill="#b8c2d6">Obtenu</text>
+<text x="711 720 729 738 747" y="71" fill="#b8c2d6">(UTC)</text>
+<rect x="117" y="76" width="639" height="19" fill="#ffd666"/>
+<text x="117" y="90" fill="#141820">►</text>
+<text x="135" y="90" fill="#141820">·</text>
+<text x="162 171 180 189 198 207 216 225" y="90" fill="#141820">Première</text>
+<text x="243 252 261 270 279 288" y="90" fill="#141820">partie</text>
+<text x="378 387 396 405 414" y="90" fill="#141820">Lance</text>
+<text x="432 441" y="90" fill="#141820">ta</text>
+<text x="459 468 477 486 495 504 513 522" y="90" fill="#141820">première</text>
+<text x="540 549 558 567 576 585" y="90" fill="#141820">partie</text>
+<text x="648 657 666" y="90" fill="#141820">Pas</text>
+<text x="684 693 702 711 720 729" y="90" fill="#141820">encore</text>
+<text x="135" y="109" fill="#b8c2d6">·</text>
+<text x="162 171 180 189 198 207 216 225" y="109" fill="#b8c2d6">Première</text>
+<text x="243 252 261 270 279 288 297 306" y="109" fill="#b8c2d6">victoire</text>
+<text x="378 387 396 405 414" y="109" fill="#b8c2d6">Gagne</text>
+<text x="432 441 450" y="109" fill="#b8c2d6">une</text>
+<text x="468 477 486 495 504 513" y="109" fill="#b8c2d6">partie</text>
+<text x="648 657 666" y="109" fill="#b8c2d6">Pas</text>
+<text x="684 693 702 711 720 729" y="109" fill="#b8c2d6">encore</text>
+<text x="135" y="128" fill="#b8c2d6">·</text>
+<text x="162 171 180 189 198 207 216" y="128" fill="#b8c2d6">Premier</text>
+<text x="234 243 252 261 270 279 288 297 306 315 324" y="128" fill="#b8c2d6">redémarrage</text>
+<text x="378 387 396 405 414 423 432 441 450 459" y="128" fill="#b8c2d6">Recommence</text>
+<text x="477 486 495" y="128" fill="#b8c2d6">une</text>
+<text x="513 522 531 540 549 558" y="128" fill="#b8c2d6">partie</text>
+<text x="648 657 666" y="128" fill="#b8c2d6">Pas</text>
+<text x="684 693 702 711 720 729" y="128" fill="#b8c2d6">encore</text>
+<text x="135" y="147" fill="#b8c2d6">·</text>
+<text x="162 171 180 189 198 207 216 225" y="147" fill="#b8c2d6">Victoire</text>
+<text x="243 252 261 270 279" y="147" fill="#b8c2d6">après</text>
+<text x="297 306 315 324 333 342 351" y="147" fill="#b8c2d6">reprise</text>
+<text x="378 387 396 405 414" y="147" fill="#b8c2d6">Gagne</text>
+<text x="432 441 450 459 468" y="147" fill="#b8c2d6">après</text>
+<text x="486 495 504 513 522" y="147" fill="#b8c2d6">avoir</text>
+<text x="540 549 558 567 576 585 594 603 612 621" y="147" fill="#b8c2d6">recommencé</text>
+<text x="648 657 666" y="147" fill="#b8c2d6">Pas</text>
+<text x="684 693 702 711 720 729" y="147" fill="#b8c2d6">encore</text>
+<text x="135" y="166" fill="#b8c2d6">·</text>
+<text x="162 171 180" y="166" fill="#b8c2d6">Dix</text>
+<text x="198 207 216 225 234 243 252 261 270" y="166" fill="#b8c2d6">victoires</text>
+<text x="378 387 396 405 414" y="166" fill="#b8c2d6">Gagne</text>
+<text x="432 441" y="166" fill="#b8c2d6">10</text>
+<text x="459 468 477 486 495 504 513" y="166" fill="#b8c2d6">parties</text>
+<text x="648 657 666" y="166" fill="#b8c2d6">Pas</text>
+<text x="684 693 702 711 720 729" y="166" fill="#b8c2d6">encore</text>
+<text x="414" y="622" fill="#8cbeff">[</text>
+<text x="432 441 450 459 468 477" y="622" fill="#8cbeff">Retour</text>
+<text x="495" y="622" fill="#8cbeff">]</text>
+<text x="216 225 234 243" y="641" fill="#b8c2d6">Haut</text>
+<text x="261 270 279" y="641" fill="#b8c2d6">Bas</text>
+<text x="297 306 315 324 333 342 351" y="641" fill="#b8c2d6">Défiler</text>
+<text x="387 396 405" y="641" fill="#8cbeff">Tab</text>
+<text x="423 432 441 450 459 468" y="641" fill="#b8c2d6">Bouton</text>
+<text x="504 513 522" y="641" fill="#8cbeff">Esc</text>
+<text x="540 549 558 567 576 585" y="641" fill="#b8c2d6">Retour</text>
+<text x="621" y="641" fill="#8cbeff">?</text>
+<text x="639 648 657 666" y="641" fill="#b8c2d6">Aide</text>
+</g>
+</svg>
