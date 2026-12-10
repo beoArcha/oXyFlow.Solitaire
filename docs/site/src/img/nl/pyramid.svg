@@ -2,7 +2,7 @@
 <title>Pyramid</title>
 <style></style>
 <rect width="1260" height="760" fill="#181c26"/>
-<g shape-rendering="crispEdges" font-family="'Cascadia Mono','DejaVu Sans Mono','Menlo','Consolas','Liberation Mono',monospace" font-size="15">
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
 <rect x="0" y="0" width="990" height="19" fill="#287850"/>
 <rect x="990" y="0" width="270" height="19" fill="#242a3a"/>
 <path fill="#6e7a96" d="M994 9h1v10h-1zM994 9h5v1h-5zM1188 9h5v1h-5zM1192 9h5v1h-5zM1197 9h5v1h-5zM1201 9h5v1h-5zM1206 9h5v1h-5zM1210 9h5v1h-5zM1215 9h5v1h-5zM1219 9h5v1h-5zM1224 9h5v1h-5zM1228 9h5v1h-5zM1233 9h5v1h-5zM1237 9h5v1h-5zM1242 9h5v1h-5zM1246 9h5v1h-5zM1255 9h1v10h-1zM1251 9h5v1h-5z"/>
@@ -139,7 +139,6 @@
 <text x="414 423 432 441 450 459 468" y="223" fill="#a61414" fill-opacity="0.6">6♦·····</text>
 <text x="495 504 513 522 531 540 549" y="223" fill="#101014" fill-opacity="0.6">4♠·····</text>
 <text x="576 585 594 603 612 621 630" y="223" fill="#a61414" fill-opacity="0.6">7♥·····</text>
-<text x="1008 1017 1026 1035 1044 1053 1062" y="223" fill="#8cbeff" font-weight="bold">Toetsen</text>
 <rect x="0" y="228" width="324" height="19" fill="#287850"/>
 <rect x="324" y="228" width="324" height="19" fill="#fafaf4"/>
 <rect x="648" y="228" width="342" height="19" fill="#287850"/>
@@ -161,9 +160,7 @@
 <text x="594" y="242" fill="#a61414" font-weight="bold" fill-opacity="0.6">7</text>
 <text x="612" y="242" fill="#a61414" font-weight="bold" fill-opacity="0.6">♥</text>
 <text x="639" y="242" fill="#a61414" fill-opacity="0.6">·</text>
-<text x="1008" y="242" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1026 1035 1044 1053 1062 1071 1080 1089 1098 1107 1116 1125 1134 1143 1152" y="242" fill="#e8ecf4" font-weight="bold">Pijltjestoetsen</text>
-<text x="1179 1188 1197 1206 1215 1224 1233" y="242" fill="#e8ecf4" font-weight="bold">verp...</text>
+<text x="1008 1017 1026 1035 1044 1053 1062" y="242" fill="#8cbeff" font-weight="bold">Toetsen</text>
 <rect x="0" y="247" width="324" height="19" fill="#287850"/>
 <rect x="324" y="247" width="324" height="19" fill="#fafaf4"/>
 <rect x="648" y="247" width="342" height="19" fill="#287850"/>
@@ -177,8 +174,9 @@
 <text x="558" y="261" fill="#101014" fill-opacity="0.6">·</text>
 <text x="567" y="261" fill="#a61414" fill-opacity="0.6">·</text>
 <text x="639" y="261" fill="#a61414" fill-opacity="0.6">·</text>
-<text x="1026 1035 1044 1053 1062" y="261" fill="#b8c2d6">Enter</text>
-<text x="1179 1188 1197 1206 1215 1224 1233" y="261" fill="#b8c2d6">kies...</text>
+<text x="1008" y="261" fill="#e8ecf4" font-weight="bold">•</text>
+<text x="1026 1035 1044 1053 1062 1071" y="261" fill="#e8ecf4" font-weight="bold">Pijlen</text>
+<text x="1098 1107 1116 1125 1134 1143 1152 1161 1170 1179 1188" y="261" fill="#e8ecf4" font-weight="bold">verplaatsen</text>
 <rect x="0" y="266" width="288" height="19" fill="#287850"/>
 <rect x="288" y="266" width="405" height="19" fill="#fafaf4"/>
 <rect x="693" y="266" width="297" height="19" fill="#287850"/>
@@ -191,8 +189,10 @@
 <text x="459 468 477 486 495 504 513" y="280" fill="#a61414" fill-opacity="0.6">K♦·····</text>
 <text x="540 549 558 567 576 585 594" y="280" fill="#101014" fill-opacity="0.6">J♠·····</text>
 <text x="621 630 639 648 657 666 675" y="280" fill="#101014" fill-opacity="0.6">10♣····</text>
-<text x="1026 1035 1044" y="280" fill="#b8c2d6">Esc</text>
-<text x="1179 1188 1197 1206 1215 1224 1233" y="280" fill="#b8c2d6">teru...</text>
+<text x="1026 1035 1044 1053 1062" y="280" fill="#b8c2d6">Enter</text>
+<text x="1098 1107 1116 1125" y="280" fill="#b8c2d6">kies</text>
+<text x="1143" y="280" fill="#b8c2d6">/</text>
+<text x="1161 1170 1179 1188 1197 1206 1215 1224 1233" y="280" fill="#b8c2d6">verwijder</text>
 <rect x="0" y="285" width="288" height="19" fill="#287850"/>
 <rect x="288" y="285" width="405" height="19" fill="#fafaf4"/>
 <rect x="693" y="285" width="297" height="19" fill="#287850"/>
@@ -217,8 +217,8 @@
 <text x="630 639" y="299" fill="#101014" font-weight="bold" fill-opacity="0.6">10</text>
 <text x="657" y="299" fill="#101014" font-weight="bold" fill-opacity="0.6">♣</text>
 <text x="684" y="299" fill="#101014" fill-opacity="0.6">·</text>
-<text x="1026 1035 1044" y="299" fill="#b8c2d6">a/e</text>
-<text x="1179 1188 1197 1206 1215 1224 1233" y="299" fill="#b8c2d6">snel...</text>
+<text x="1026 1035 1044" y="299" fill="#b8c2d6">Esc</text>
+<text x="1098 1107 1116 1125 1134 1143 1152 1161 1170 1179 1188" y="299" fill="#b8c2d6">terugleggen</text>
 <rect x="0" y="304" width="288" height="19" fill="#287850"/>
 <rect x="288" y="304" width="405" height="19" fill="#fafaf4"/>
 <rect x="693" y="304" width="297" height="19" fill="#287850"/>
@@ -233,8 +233,10 @@
 <text x="531" y="318" fill="#101014" fill-opacity="0.6">·</text>
 <text x="603 612" y="318" fill="#101014" fill-opacity="0.6">··</text>
 <text x="684" y="318" fill="#101014" fill-opacity="0.6">·</text>
-<text x="1026 1035 1044 1053 1062" y="318" fill="#b8c2d6">]/[/0</text>
-<text x="1179 1188 1197 1206 1215 1224 1233" y="318" fill="#b8c2d6">kaar...</text>
+<text x="1026 1035 1044" y="318" fill="#b8c2d6">a/e</text>
+<text x="1098 1107 1116 1125" y="318" fill="#b8c2d6">snel</text>
+<text x="1143" y="318" fill="#b8c2d6">/</text>
+<text x="1161 1170 1179 1188 1197" y="318" fill="#b8c2d6">afleg</text>
 <rect x="0" y="323" width="243" height="19" fill="#287850"/>
 <rect x="243" y="323" width="486" height="19" fill="#fafaf4"/>
 <rect x="729" y="323" width="261" height="19" fill="#287850"/>
@@ -248,9 +250,8 @@
 <text x="495 504 513 522 531 540 549" y="337" fill="#101014" fill-opacity="0.6">7♠·····</text>
 <text x="576 585 594 603 612 621 630" y="337" fill="#101014" fill-opacity="0.6">2♠·····</text>
 <text x="657 666 675 684 693 702 711" y="337" fill="#101014" fill-opacity="0.6">10♠····</text>
-<text x="1008" y="337" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1026" y="337" fill="#e8ecf4" font-weight="bold">s</text>
-<text x="1179 1188 1197 1206 1215 1224 1233" y="337" fill="#e8ecf4" font-weight="bold">stap...</text>
+<text x="1026 1035 1044 1053 1062" y="337" fill="#b8c2d6">]/[/0</text>
+<text x="1098 1107 1116 1125 1134 1143 1152 1161 1170 1179 1188 1197" y="337" fill="#b8c2d6">kaartgrootte</text>
 <rect x="0" y="342" width="243" height="19" fill="#287850"/>
 <rect x="243" y="342" width="486" height="19" fill="#fafaf4"/>
 <rect x="729" y="342" width="261" height="19" fill="#287850"/>
@@ -276,8 +277,10 @@
 <text x="666 675" y="356" fill="#101014" font-weight="bold" fill-opacity="0.6">10</text>
 <text x="693" y="356" fill="#101014" font-weight="bold" fill-opacity="0.6">♠</text>
 <text x="720" y="356" fill="#101014" fill-opacity="0.6">·</text>
-<text x="1026 1035 1044" y="356" fill="#b8c2d6">u/r</text>
-<text x="1179 1188 1197 1206 1215 1224 1233" y="356" fill="#b8c2d6">onge...</text>
+<text x="1008" y="356" fill="#e8ecf4" font-weight="bold">•</text>
+<text x="1026" y="356" fill="#e8ecf4" font-weight="bold">s</text>
+<text x="1098 1107 1116 1125 1134 1143" y="356" fill="#e8ecf4" font-weight="bold">stapel</text>
+<text x="1161 1170 1179 1188 1197 1206 1215" y="356" fill="#e8ecf4" font-weight="bold">draaien</text>
 <rect x="0" y="361" width="243" height="19" fill="#287850"/>
 <rect x="243" y="361" width="486" height="19" fill="#fafaf4"/>
 <rect x="729" y="361" width="261" height="19" fill="#287850"/>
@@ -292,9 +295,10 @@
 <text x="558 567" y="375" fill="#101014" fill-opacity="0.6">··</text>
 <text x="639 648" y="375" fill="#101014" fill-opacity="0.6">··</text>
 <text x="720" y="375" fill="#101014" fill-opacity="0.6">·</text>
-<text x="1008" y="375" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1026" y="375" fill="#e8ecf4" font-weight="bold">h</text>
-<text x="1179 1188 1197 1206" y="375" fill="#e8ecf4" font-weight="bold">hint</text>
+<text x="1026 1035 1044" y="375" fill="#b8c2d6">u/r</text>
+<text x="1098 1107 1116 1125 1134 1143 1152 1161" y="375" fill="#b8c2d6">ongedaan</text>
+<text x="1179" y="375" fill="#b8c2d6">/</text>
+<text x="1197 1206 1215 1224" y="375" fill="#b8c2d6">weer</text>
 <rect x="0" y="380" width="207" height="19" fill="#287850"/>
 <rect x="207" y="380" width="9" height="19" fill="#242a3a"/>
 <rect x="216" y="380" width="18" height="19" fill="#fafaf4"/>
@@ -315,8 +319,9 @@
 <text x="540 549" y="394" fill="#a61414">8♦</text>
 <text x="621 630" y="394" fill="#101014">6♠</text>
 <text x="702 711" y="394" fill="#101014">A♣</text>
-<text x="1026" y="394" fill="#b8c2d6">c</text>
-<text x="1179 1188 1197 1206 1215 1224 1233" y="394" fill="#b8c2d6">kopi...</text>
+<text x="1008" y="394" fill="#e8ecf4" font-weight="bold">•</text>
+<text x="1026" y="394" fill="#e8ecf4" font-weight="bold">h</text>
+<text x="1098 1107 1116 1125" y="394" fill="#e8ecf4" font-weight="bold">hint</text>
 <rect x="0" y="399" width="207" height="19" fill="#287850"/>
 <rect x="207" y="399" width="9" height="19" fill="#242a3a"/>
 <rect x="216" y="399" width="63" height="19" fill="#fafaf4"/>
@@ -344,8 +349,8 @@
 <text x="720" y="413" fill="#101014" font-weight="bold">A</text>
 <text x="738" y="413" fill="#101014" font-weight="bold">♣</text>
 <text x="1008" y="413" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1026" y="413" fill="#e8ecf4" font-weight="bold">i</text>
-<text x="1179 1188 1197 1206 1215 1224 1233" y="413" fill="#e8ecf4" font-weight="bold">spel...</text>
+<text x="1026" y="413" fill="#e8ecf4" font-weight="bold">w</text>
+<text x="1098 1107 1116 1125 1134 1143 1152 1161" y="413" fill="#e8ecf4" font-weight="bold">winbaar?</text>
 <rect x="0" y="418" width="207" height="19" fill="#287850"/>
 <rect x="207" y="418" width="9" height="19" fill="#242a3a"/>
 <rect x="216" y="418" width="63" height="19" fill="#fafaf4"/>
@@ -358,9 +363,9 @@
 <path fill="#6e7a96" d="M994 418h1v10h-1zM994 427h1v10h-1zM1255 418h1v10h-1zM1255 427h1v10h-1z"/>
 <path fill="#a61414" d="M373 418h1v10h-1zM373 427h1v10h-1zM445 418h1v10h-1zM445 427h1v10h-1zM454 418h1v10h-1zM454 427h1v10h-1zM526 418h1v10h-1zM526 427h1v10h-1zM535 418h1v10h-1zM535 427h1v10h-1zM607 418h1v10h-1zM607 427h1v10h-1z"/>
 <path fill="#ffd666" d="M210 418h1v11h-1zM212 418h1v11h-1zM210 426h1v11h-1zM212 426h1v11h-1zM282 418h1v11h-1zM284 418h1v11h-1zM282 426h1v11h-1zM284 426h1v11h-1z"/>
-<text x="1008" y="432" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1026" y="432" fill="#e8ecf4" font-weight="bold">?</text>
-<text x="1179 1188 1197 1206 1215 1224 1233" y="432" fill="#e8ecf4" font-weight="bold">alle...</text>
+<text x="1026" y="432" fill="#b8c2d6">c</text>
+<text x="1098 1107 1116 1125 1134 1143 1152" y="432" fill="#b8c2d6">kopieer</text>
+<text x="1170 1179 1188 1197" y="432" fill="#b8c2d6">seed</text>
 <rect x="0" y="437" width="207" height="19" fill="#287850"/>
 <rect x="207" y="437" width="9" height="19" fill="#242a3a"/>
 <rect x="216" y="437" width="63" height="19" fill="#fafaf4"/>
@@ -373,7 +378,9 @@
 <path fill="#6e7a96" d="M994 437h1v10h-1zM994 446h1v10h-1zM1255 437h1v10h-1zM1255 446h1v10h-1z"/>
 <path fill="#a61414" d="M373 437h1v10h-1zM373 446h1v10h-1zM387 437h9v19h-9zM396 437h9v19h-9zM405 446.5h9v9.5h-9zM414 437h9v19h-9zM423 437h9v19h-9zM445 437h1v10h-1zM445 446h1v10h-1zM454 437h1v10h-1zM454 446h1v10h-1zM477 446.5h9v9.5h-9zM486 437h9v19h-9zM495 446.5h9v9.5h-9zM526 437h1v10h-1zM526 446h1v10h-1zM535 437h1v10h-1zM535 446h1v10h-1zM558 446.5h9v9.5h-9zM567 437h9v19h-9zM576 446.5h9v9.5h-9zM607 437h1v10h-1zM607 446h1v10h-1z"/>
 <path fill="#ffd666" d="M210 437h1v11h-1zM212 437h1v11h-1zM210 445h1v11h-1zM212 445h1v11h-1zM282 437h1v11h-1zM284 437h1v11h-1zM282 445h1v11h-1zM284 445h1v11h-1z"/>
-<text x="1008 1017 1026 1035 1044 1053 1062" y="451" fill="#8cbeff" font-weight="bold">Legenda</text>
+<text x="1008" y="451" fill="#e8ecf4" font-weight="bold">•</text>
+<text x="1026" y="451" fill="#e8ecf4" font-weight="bold">i</text>
+<text x="1098 1107 1116 1125 1134 1143 1152 1161 1170 1179" y="451" fill="#e8ecf4" font-weight="bold">spelregels</text>
 <rect x="0" y="456" width="207" height="19" fill="#287850"/>
 <rect x="207" y="456" width="9" height="19" fill="#242a3a"/>
 <rect x="216" y="456" width="63" height="19" fill="#fafaf4"/>
@@ -386,10 +393,10 @@
 <path fill="#6e7a96" d="M994 456h1v10h-1zM994 465h1v10h-1zM1255 456h1v10h-1zM1255 465h1v10h-1z"/>
 <path fill="#a61414" d="M373 456h1v10h-1zM373 465h1v10h-1zM396 456h9v9.5h-9zM405 456h9v19h-9zM414 456h9v9.5h-9zM445 456h1v10h-1zM445 465h1v10h-1zM454 456h1v10h-1zM454 465h1v10h-1zM477 456h9v9.5h-9zM486 456h9v19h-9zM495 456h9v9.5h-9zM526 456h1v10h-1zM526 465h1v10h-1zM535 456h1v10h-1zM535 465h1v10h-1zM558 456h9v9.5h-9zM567 456h9v19h-9zM576 456h9v9.5h-9zM607 456h1v10h-1zM607 465h1v10h-1z"/>
 <path fill="#ffd666" d="M210 456h1v11h-1zM212 456h1v11h-1zM210 464h1v11h-1zM212 464h1v11h-1zM282 456h1v11h-1zM284 456h1v11h-1zM282 464h1v11h-1zM284 464h1v11h-1z"/>
-<text x="1008" y="470" fill="#e8ecf4">►</text>
-<text x="1026 1035 1044 1053 1062" y="470" fill="#e8ecf4">focus</text>
-<text x="1089" y="470" fill="#e8ecf4">•</text>
-<text x="1107 1116 1125 1134 1143 1152 1161 1170 1179 1188 1197" y="470" fill="#e8ecf4">beschikbaar</text>
+<text x="1008" y="470" fill="#e8ecf4" font-weight="bold">•</text>
+<text x="1026" y="470" fill="#e8ecf4" font-weight="bold">?</text>
+<text x="1098 1107 1116 1125" y="470" fill="#e8ecf4" font-weight="bold">alle</text>
+<text x="1143 1152 1161 1170 1179 1188 1197" y="470" fill="#e8ecf4" font-weight="bold">toetsen</text>
 <rect x="0" y="475" width="207" height="19" fill="#287850"/>
 <rect x="207" y="475" width="9" height="19" fill="#242a3a"/>
 <rect x="216" y="475" width="63" height="19" fill="#fafaf4"/>
@@ -399,15 +406,9 @@
 <rect x="990" y="475" width="270" height="19" fill="#242a3a"/>
 <path fill="#101014" d="M292 475h1v10h-1zM292 484h1v10h-1zM364 475h1v10h-1zM364 484h1v10h-1zM616 475h1v10h-1zM616 484h1v10h-1zM688 475h1v10h-1zM688 484h1v10h-1zM697 475h1v10h-1zM697 484h1v10h-1zM769 475h1v10h-1zM769 484h1v10h-1z"/>
 <path fill="#5d976a" d="M198 475h9v19h-9z"/>
-<path fill="#6e7a96" d="M994 475h1v10h-1zM994 484h1v10h-1zM1255 475h1v10h-1zM1255 484h1v10h-1z"/>
+<path fill="#6e7a96" d="M994 475h1v10h-1zM994 484h5v1h-5zM999 484h5v1h-5zM1003 484h5v1h-5zM1008 484h5v1h-5zM1012 484h5v1h-5zM1017 484h5v1h-5zM1021 484h5v1h-5zM1026 484h5v1h-5zM1030 484h5v1h-5zM1035 484h5v1h-5zM1039 484h5v1h-5zM1044 484h5v1h-5zM1048 484h5v1h-5zM1053 484h5v1h-5zM1057 484h5v1h-5zM1062 484h5v1h-5zM1066 484h5v1h-5zM1071 484h5v1h-5zM1075 484h5v1h-5zM1080 484h5v1h-5zM1084 484h5v1h-5zM1089 484h5v1h-5zM1093 484h5v1h-5zM1098 484h5v1h-5zM1102 484h5v1h-5zM1107 484h5v1h-5zM1111 484h5v1h-5zM1116 484h5v1h-5zM1120 484h5v1h-5zM1125 484h5v1h-5zM1129 484h5v1h-5zM1134 484h5v1h-5zM1138 484h5v1h-5zM1143 484h5v1h-5zM1147 484h5v1h-5zM1152 484h5v1h-5zM1156 484h5v1h-5zM1161 484h5v1h-5zM1165 484h5v1h-5zM1170 484h5v1h-5zM1174 484h5v1h-5zM1179 484h5v1h-5zM1183 484h5v1h-5zM1188 484h5v1h-5zM1192 484h5v1h-5zM1197 484h5v1h-5zM1201 484h5v1h-5zM1206 484h5v1h-5zM1210 484h5v1h-5zM1215 484h5v1h-5zM1219 484h5v1h-5zM1224 484h5v1h-5zM1228 484h5v1h-5zM1233 484h5v1h-5zM1237 484h5v1h-5zM1242 484h5v1h-5zM1246 484h5v1h-5zM1255 475h1v10h-1zM1251 484h5v1h-5z"/>
 <path fill="#a61414" d="M373 475h1v10h-1zM373 484h1v10h-1zM445 475h1v10h-1zM445 484h1v10h-1zM454 475h1v10h-1zM454 484h1v10h-1zM526 475h1v10h-1zM526 484h1v10h-1zM535 475h1v10h-1zM535 484h1v10h-1zM607 475h1v10h-1zM607 484h1v10h-1z"/>
 <path fill="#ffd666" d="M210 475h1v11h-1zM212 475h1v11h-1zM210 483h1v11h-1zM212 483h1v11h-1zM282 475h1v11h-1zM284 475h1v11h-1zM282 483h1v11h-1zM284 483h1v11h-1z"/>
-<text x="1008" y="489" fill="#e8ecf4">●</text>
-<text x="1026 1035 1044 1053" y="489" fill="#e8ecf4">vast</text>
-<text x="1080" y="489" fill="#e8ecf4">+</text>
-<text x="1098 1107 1116 1125" y="489" fill="#e8ecf4">doel</text>
-<text x="1152 1161" y="489" fill="#e8ecf4">?→</text>
-<text x="1179 1188 1197 1206" y="489" fill="#e8ecf4">hint</text>
 <rect x="0" y="494" width="207" height="19" fill="#287850"/>
 <rect x="207" y="494" width="54" height="19" fill="#242a3a"/>
 <rect x="261" y="494" width="18" height="19" fill="#fafaf4"/>
@@ -417,7 +418,7 @@
 <rect x="990" y="494" width="270" height="19" fill="#242a3a"/>
 <path fill="#101014" d="M292 494h1v10h-1zM292 503h5v1h-5zM297 503h5v1h-5zM301 503h5v1h-5zM306 503h5v1h-5zM310 503h5v1h-5zM315 503h5v1h-5zM319 503h5v1h-5zM324 503h5v1h-5zM328 503h5v1h-5zM333 503h5v1h-5zM337 503h5v1h-5zM364 494h1v10h-1zM360 503h5v1h-5zM616 494h1v10h-1zM616 503h5v1h-5zM621 503h5v1h-5zM625 503h5v1h-5zM630 503h5v1h-5zM634 503h5v1h-5zM639 503h5v1h-5zM643 503h5v1h-5zM648 503h5v1h-5zM652 503h5v1h-5zM657 503h5v1h-5zM661 503h5v1h-5zM688 494h1v10h-1zM684 503h5v1h-5zM697 494h1v10h-1zM697 503h5v1h-5zM702 503h5v1h-5zM706 503h5v1h-5zM711 503h5v1h-5zM715 503h5v1h-5zM720 503h5v1h-5zM724 503h5v1h-5zM729 503h5v1h-5zM733 503h5v1h-5zM738 503h5v1h-5zM742 503h5v1h-5zM769 494h1v10h-1zM765 503h5v1h-5z"/>
 <path fill="#5d976a" d="M198 494h9v19h-9z"/>
-<path fill="#6e7a96" d="M994 494h1v10h-1zM994 503h1v10h-1zM1255 494h1v10h-1zM1255 503h1v10h-1z"/>
+<path fill="#6e7a96" d="M994 503h1v10h-1zM994 503h5v1h-5zM1197 503h5v1h-5zM1201 503h5v1h-5zM1206 503h5v1h-5zM1210 503h5v1h-5zM1215 503h5v1h-5zM1219 503h5v1h-5zM1224 503h5v1h-5zM1228 503h5v1h-5zM1233 503h5v1h-5zM1237 503h5v1h-5zM1242 503h5v1h-5zM1246 503h5v1h-5zM1255 503h1v10h-1zM1251 503h5v1h-5z"/>
 <path fill="#a61414" d="M373 494h1v10h-1zM373 503h5v1h-5zM378 503h5v1h-5zM382 503h5v1h-5zM387 503h5v1h-5zM391 503h5v1h-5zM396 503h5v1h-5zM400 503h5v1h-5zM405 503h5v1h-5zM409 503h5v1h-5zM414 503h5v1h-5zM418 503h5v1h-5zM445 494h1v10h-1zM441 503h5v1h-5zM454 494h1v10h-1zM454 503h5v1h-5zM459 503h5v1h-5zM463 503h5v1h-5zM468 503h5v1h-5zM472 503h5v1h-5zM477 503h5v1h-5zM481 503h5v1h-5zM486 503h5v1h-5zM490 503h5v1h-5zM495 503h5v1h-5zM499 503h5v1h-5zM526 494h1v10h-1zM522 503h5v1h-5zM535 494h1v10h-1zM535 503h5v1h-5zM540 503h5v1h-5zM544 503h5v1h-5zM549 503h5v1h-5zM553 503h5v1h-5zM558 503h5v1h-5zM562 503h5v1h-5zM567 503h5v1h-5zM571 503h5v1h-5zM576 503h5v1h-5zM580 503h5v1h-5zM607 494h1v10h-1zM603 503h5v1h-5z"/>
 <path fill="#ffd666" d="M210 494h1v11h-1zM212 494h1v11h-1zM210 502h6v1h-6zM210 504h6v1h-6zM216 502h6v1h-6zM216 504h6v1h-6zM219 502h6v1h-6zM219 504h6v1h-6zM225 502h6v1h-6zM225 504h6v1h-6zM228 502h6v1h-6zM228 504h6v1h-6zM234 502h6v1h-6zM234 504h6v1h-6zM237 502h6v1h-6zM237 504h6v1h-6zM243 502h6v1h-6zM243 504h6v1h-6zM246 502h6v1h-6zM246 504h6v1h-6zM252 502h6v1h-6zM252 504h6v1h-6zM255 502h6v1h-6zM255 504h6v1h-6zM282 494h1v11h-1zM284 494h1v11h-1zM279 502h6v1h-6zM279 504h6v1h-6z"/>
 <text x="261 270" y="508" fill="#101014">9♠</text>
@@ -427,22 +428,28 @@
 <text x="585 594" y="508" fill="#a61414">8♦</text>
 <text x="666 675" y="508" fill="#101014">6♠</text>
 <text x="747 756" y="508" fill="#101014">A♣</text>
+<text x="1008 1017 1026 1035 1044 1053 1062 1071 1080" y="508" fill="#8cbeff" font-weight="bold">Mogelijke</text>
+<text x="1098 1107 1116 1125 1134 1143" y="508" fill="#8cbeff" font-weight="bold">zetten</text>
+<text x="1161 1170 1179" y="508" fill="#8cbeff" font-weight="bold">(v)</text>
 <rect x="0" y="513" width="990" height="19" fill="#287850"/>
 <rect x="990" y="513" width="270" height="19" fill="#242a3a"/>
 <path fill="#5d976a" d="M198 513h9v19h-9zM207 513h9v19h-9zM216 513h9v19h-9zM225 513h9v19h-9zM234 513h9v19h-9zM243 513h9v19h-9zM252 513h9v19h-9zM261 513h9v19h-9zM270 513h9v19h-9zM279 513h9v19h-9zM288 513h9v19h-9z"/>
-<path fill="#6e7a96" d="M994 513h1v10h-1zM994 522h5v1h-5zM999 522h5v1h-5zM1003 522h5v1h-5zM1008 522h5v1h-5zM1012 522h5v1h-5zM1017 522h5v1h-5zM1021 522h5v1h-5zM1026 522h5v1h-5zM1030 522h5v1h-5zM1035 522h5v1h-5zM1039 522h5v1h-5zM1044 522h5v1h-5zM1048 522h5v1h-5zM1053 522h5v1h-5zM1057 522h5v1h-5zM1062 522h5v1h-5zM1066 522h5v1h-5zM1071 522h5v1h-5zM1075 522h5v1h-5zM1080 522h5v1h-5zM1084 522h5v1h-5zM1089 522h5v1h-5zM1093 522h5v1h-5zM1098 522h5v1h-5zM1102 522h5v1h-5zM1107 522h5v1h-5zM1111 522h5v1h-5zM1116 522h5v1h-5zM1120 522h5v1h-5zM1125 522h5v1h-5zM1129 522h5v1h-5zM1134 522h5v1h-5zM1138 522h5v1h-5zM1143 522h5v1h-5zM1147 522h5v1h-5zM1152 522h5v1h-5zM1156 522h5v1h-5zM1161 522h5v1h-5zM1165 522h5v1h-5zM1170 522h5v1h-5zM1174 522h5v1h-5zM1179 522h5v1h-5zM1183 522h5v1h-5zM1188 522h5v1h-5zM1192 522h5v1h-5zM1197 522h5v1h-5zM1201 522h5v1h-5zM1206 522h5v1h-5zM1210 522h5v1h-5zM1215 522h5v1h-5zM1219 522h5v1h-5zM1224 522h5v1h-5zM1228 522h5v1h-5zM1233 522h5v1h-5zM1237 522h5v1h-5zM1242 522h5v1h-5zM1246 522h5v1h-5zM1255 513h1v10h-1zM1251 522h5v1h-5z"/>
+<path fill="#6e7a96" d="M994 513h1v10h-1zM994 522h1v10h-1zM1255 513h1v10h-1zM1255 522h1v10h-1z"/>
+<text x="1017" y="527" fill="#e8ecf4" font-weight="bold">•</text>
+<text x="1035 1044 1053 1062 1071 1080" y="527" fill="#e8ecf4" font-weight="bold">Stapel</text>
+<text x="1098 1107 1116 1125 1134 1143 1152" y="527" fill="#e8ecf4" font-weight="bold">draaien</text>
+<text x="1233" y="527" fill="#e8ecf4" font-weight="bold">s</text>
 <rect x="0" y="532" width="360" height="19" fill="#287850"/>
 <rect x="360" y="532" width="81" height="19" fill="#fafaf4"/>
 <rect x="441" y="532" width="549" height="19" fill="#287850"/>
 <rect x="990" y="532" width="270" height="19" fill="#242a3a"/>
 <path fill="#101014" d="M364 541h1v10h-1zM364 541h5v1h-5zM387 541h5v1h-5zM391 541h5v1h-5zM396 541h5v1h-5zM400 541h5v1h-5zM405 541h5v1h-5zM409 541h5v1h-5zM414 541h5v1h-5zM418 541h5v1h-5zM423 541h5v1h-5zM427 541h5v1h-5zM436 541h1v10h-1zM432 541h5v1h-5z"/>
-<path fill="#6e7a96" d="M994 541h1v10h-1zM994 541h5v1h-5zM1255 541h1v10h-1zM1251 541h5v1h-5z"/>
+<path fill="#6e7a96" d="M994 532h1v10h-1zM994 541h1v10h-1zM1255 532h1v10h-1zM1255 541h1v10h-1z"/>
 <path fill="#aadcbe" d="M454 541h1v10h-1zM454 541h5v1h-5zM459 541h5v1h-5zM463 541h5v1h-5zM468 541h5v1h-5zM472 541h5v1h-5zM477 541h5v1h-5zM481 541h5v1h-5zM486 541h5v1h-5zM490 541h5v1h-5zM495 541h5v1h-5zM499 541h5v1h-5zM504 541h5v1h-5zM508 541h5v1h-5zM513 541h5v1h-5zM517 541h5v1h-5zM526 541h1v10h-1zM522 541h5v1h-5zM544 541h1v10h-1zM544 541h5v1h-5zM549 541h5v1h-5zM553 541h5v1h-5zM558 541h5v1h-5zM562 541h5v1h-5zM567 541h5v1h-5zM571 541h5v1h-5zM576 541h5v1h-5zM580 541h5v1h-5zM585 541h5v1h-5zM589 541h5v1h-5zM594 541h5v1h-5zM598 541h5v1h-5zM603 541h5v1h-5zM607 541h5v1h-5zM616 541h1v10h-1zM612 541h5v1h-5z"/>
 <text x="369 378" y="546" fill="#101014">Q♣</text>
-<text x="1008 1017 1026 1035 1044 1053 1062 1071 1080" y="546" fill="#8cbeff" font-weight="bold">Mogelijke</text>
-<text x="1098 1107 1116 1125 1134 1143" y="546" fill="#8cbeff" font-weight="bold">zetten</text>
-<text x="1161 1170 1179" y="546" fill="#8cbeff" font-weight="bold">(v:</text>
-<text x="1197 1206 1215 1224 1233" y="546" fill="#8cbeff" font-weight="bold">ve...</text>
+<text x="1017" y="546" fill="#b8c2d6">×</text>
+<text x="1035 1044 1053 1062 1071 1080" y="546" fill="#b8c2d6">Kiezen</text>
+<text x="1197 1206 1215 1224 1233" y="546" fill="#b8c2d6">Enter</text>
 <rect x="0" y="551" width="360" height="19" fill="#287850"/>
 <rect x="360" y="551" width="81" height="19" fill="#fafaf4"/>
 <rect x="441" y="551" width="549" height="19" fill="#287850"/>
@@ -452,10 +459,10 @@
 <path fill="#aadcbe" d="M454 551h1v10h-1zM454 560h1v10h-1zM526 551h1v10h-1zM526 560h1v10h-1zM544 551h1v10h-1zM544 560h1v10h-1zM616 551h1v10h-1zM616 560h1v10h-1z"/>
 <text x="387" y="565" fill="#101014" font-weight="bold">Q</text>
 <text x="405" y="565" fill="#101014" font-weight="bold">♣</text>
-<text x="1017" y="565" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1035 1044 1053 1062 1071" y="565" fill="#e8ecf4" font-weight="bold">Kaart</text>
-<text x="1089 1098 1107 1116 1125 1134 1143" y="565" fill="#e8ecf4" font-weight="bold">trekken</text>
-<text x="1233" y="565" fill="#e8ecf4" font-weight="bold">s</text>
+<text x="1017" y="565" fill="#b8c2d6">×</text>
+<text x="1035 1044 1053 1062 1071 1080" y="565" fill="#b8c2d6">Snelle</text>
+<text x="1098 1107 1116" y="565" fill="#b8c2d6">zet</text>
+<text x="1233" y="565" fill="#b8c2d6">a</text>
 <rect x="0" y="570" width="360" height="19" fill="#287850"/>
 <rect x="360" y="570" width="81" height="19" fill="#fafaf4"/>
 <rect x="441" y="570" width="549" height="19" fill="#287850"/>
@@ -464,8 +471,10 @@
 <path fill="#6e7a96" d="M994 570h1v10h-1zM994 579h1v10h-1zM1255 570h1v10h-1zM1255 579h1v10h-1z"/>
 <path fill="#aadcbe" d="M454 570h1v10h-1zM454 579h1v10h-1zM526 570h1v10h-1zM526 579h1v10h-1zM544 570h1v10h-1zM544 579h1v10h-1zM616 570h1v10h-1zM616 579h1v10h-1z"/>
 <text x="1017" y="584" fill="#b8c2d6">×</text>
-<text x="1035 1044 1053 1062 1071 1080" y="584" fill="#b8c2d6">Pakken</text>
-<text x="1197 1206 1215 1224 1233" y="584" fill="#b8c2d6">Enter</text>
+<text x="1035 1044 1053 1062 1071" y="584" fill="#b8c2d6">Afleg</text>
+<text x="1089 1098 1107 1116 1125 1134" y="584" fill="#b8c2d6">snelle</text>
+<text x="1152 1161 1170" y="584" fill="#b8c2d6">zet</text>
+<text x="1233" y="584" fill="#b8c2d6">e</text>
 <rect x="0" y="589" width="360" height="19" fill="#287850"/>
 <rect x="360" y="589" width="81" height="19" fill="#fafaf4"/>
 <rect x="441" y="589" width="549" height="19" fill="#287850"/>
@@ -475,9 +484,8 @@
 <path fill="#aadcbe" d="M454 589h1v10h-1zM454 598h1v10h-1zM526 589h1v10h-1zM526 598h1v10h-1zM544 589h1v10h-1zM544 598h1v10h-1zM616 589h1v10h-1zM616 598h1v10h-1z"/>
 <text x="567 576" y="603" fill="#aadcbe">13</text>
 <text x="1017" y="603" fill="#b8c2d6">×</text>
-<text x="1035 1044 1053 1062 1071 1080" y="603" fill="#b8c2d6">Snelle</text>
-<text x="1098 1107 1116" y="603" fill="#b8c2d6">zet</text>
-<text x="1233" y="603" fill="#b8c2d6">a</text>
+<text x="1035 1044 1053 1062 1071 1080 1089 1098 1107 1116 1125" y="603" fill="#b8c2d6">Terugleggen</text>
+<text x="1215 1224 1233" y="603" fill="#b8c2d6">Esc</text>
 <rect x="0" y="608" width="360" height="19" fill="#287850"/>
 <rect x="360" y="608" width="81" height="19" fill="#fafaf4"/>
 <rect x="441" y="608" width="549" height="19" fill="#287850"/>
@@ -485,9 +493,9 @@
 <path fill="#101014" d="M364 608h1v10h-1zM364 617h1v10h-1zM378 617.5h9v9.5h-9zM387 608h9v19h-9zM396 608h9v9.5h-9zM405 608h9v19h-9zM414 617.5h9v9.5h-9zM436 608h1v10h-1zM436 617h1v10h-1z"/>
 <path fill="#6e7a96" d="M994 608h1v10h-1zM994 617h1v10h-1zM1255 608h1v10h-1zM1255 617h1v10h-1z"/>
 <path fill="#aadcbe" d="M454 608h1v10h-1zM454 617h1v10h-1zM526 608h1v10h-1zM526 617h1v10h-1zM544 608h1v10h-1zM544 617h1v10h-1zM616 608h1v10h-1zM616 617h1v10h-1z"/>
-<text x="1017" y="622" fill="#b8c2d6">×</text>
-<text x="1035 1044 1053 1062 1071 1080 1089 1098 1107 1116 1125" y="622" fill="#b8c2d6">Terugleggen</text>
-<text x="1215 1224 1233" y="622" fill="#b8c2d6">Esc</text>
+<text x="1017" y="622" fill="#e8ecf4" font-weight="bold">•</text>
+<text x="1035 1044 1053 1062" y="622" fill="#e8ecf4" font-weight="bold">Hint</text>
+<text x="1233" y="622" fill="#e8ecf4" font-weight="bold">h</text>
 <rect x="0" y="627" width="360" height="19" fill="#287850"/>
 <rect x="360" y="627" width="81" height="19" fill="#fafaf4"/>
 <rect x="441" y="627" width="549" height="19" fill="#287850"/>
@@ -496,8 +504,8 @@
 <path fill="#6e7a96" d="M994 627h1v10h-1zM994 636h1v10h-1zM1255 627h1v10h-1zM1255 636h1v10h-1z"/>
 <path fill="#aadcbe" d="M454 627h1v10h-1zM454 636h1v10h-1zM526 627h1v10h-1zM526 636h1v10h-1zM544 627h1v10h-1zM544 636h1v10h-1zM616 627h1v10h-1zM616 636h1v10h-1z"/>
 <text x="1017" y="641" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1035 1044 1053 1062" y="641" fill="#e8ecf4" font-weight="bold">Hint</text>
-<text x="1233" y="641" fill="#e8ecf4" font-weight="bold">h</text>
+<text x="1035 1044 1053 1062 1071 1080 1089 1098" y="641" fill="#e8ecf4" font-weight="bold">Winbaar?</text>
+<text x="1233" y="641" fill="#e8ecf4" font-weight="bold">w</text>
 <rect x="0" y="646" width="360" height="19" fill="#287850"/>
 <rect x="360" y="646" width="81" height="19" fill="#fafaf4"/>
 <rect x="441" y="646" width="549" height="19" fill="#287850"/>

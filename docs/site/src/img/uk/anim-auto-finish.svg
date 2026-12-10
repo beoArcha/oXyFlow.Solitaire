@@ -2,26 +2,28 @@
 <title>Animation: auto-finish plays out a won game move by move</title>
 <style>.d{visibility:hidden;animation-duration:66720ms;animation-iteration-count:infinite;animation-timing-function:step-end}@media (prefers-reduced-motion:reduce){.d{animation:none;visibility:visible}}@keyframes k1{0%,1.348%{visibility:hidden}1.349%,100%{visibility:visible}}</style>
 <rect width="1080" height="646" fill="#181c26"/>
-<g shape-rendering="crispEdges" font-family="'Cascadia Mono','DejaVu Sans Mono','Menlo','Consolas','Liberation Mono',monospace" font-size="15">
-<text x="117 126 135 144 153 162 171 180 189" y="14" fill="#8cbeff">Klondike,</text>
-<text x="207" y="14" fill="#8cbeff">1</text>
-<text x="225 234 243 252 261" y="14" fill="#8cbeff">карта</text>
-<text x="279" y="14" fill="#8cbeff">|</text>
-<text x="297 306 315 324 333" y="14" fill="#8cbeff">зерно</text>
-<text x="351 360" y="14" fill="#8cbeff" text-decoration="underline">65</text>
-<text x="378" y="14" fill="#8cbeff">|</text>
-<text x="396 405 414" y="14" fill="#8cbeff">Час</text>
-<text x="432 441 450 459" y="14" fill="#8cbeff">0:45</text>
-<text x="477" y="14" fill="#8cbeff">|</text>
-<text x="495 504 513 522 531" y="14" fill="#8cbeff">Ходи:</text>
-<text x="549 558 567" y="14" fill="#8cbeff">145</text>
-<text x="585" y="14" fill="#8cbeff">|</text>
-<text x="603 612 621 630 639 648 657 666 675" y="14" fill="#8cbeff">Повернень</text>
-<text x="693 702 711 720 729 738 747" y="14" fill="#8cbeff">колоди:</text>
-<text x="765" y="14" fill="#8cbeff">6</text>
-<text x="783" y="14" fill="#8cbeff">|</text>
-<text x="801 810 819 828 837 846 855 864 873" y="14" fill="#8cbeff">Виграшна:</text>
-<text x="891 900 909 918 927 936 945 954" y="14" fill="#8cbeff">невідомо</text>
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
+<text x="108 117 126 135 144 153 162 171 180" y="14" fill="#8cbeff">Klondike,</text>
+<text x="198" y="14" fill="#8cbeff">1</text>
+<text x="216 225 234 243 252" y="14" fill="#8cbeff">карта</text>
+<text x="270" y="14" fill="#8cbeff">|</text>
+<text x="288 297 306 315 324" y="14" fill="#8cbeff">зерно</text>
+<text x="342 351" y="14" fill="#8cbeff" text-decoration="underline">65</text>
+<text x="369" y="14" fill="#8cbeff">|</text>
+<text x="387 396 405" y="14" fill="#8cbeff">Час</text>
+<text x="423 432 441 450" y="14" fill="#8cbeff">0:45</text>
+<text x="468" y="14" fill="#8cbeff">|</text>
+<text x="486 495 504 513 522" y="14" fill="#8cbeff">Ходи:</text>
+<text x="540 549 558" y="14" fill="#8cbeff">145</text>
+<text x="576" y="14" fill="#8cbeff">|</text>
+<text x="594 603 612 621 630 639 648 657 666" y="14" fill="#8cbeff">Повернень</text>
+<text x="684 693 702 711 720 729 738" y="14" fill="#8cbeff">колоди:</text>
+<text x="756" y="14" fill="#8cbeff">6</text>
+<text x="774" y="14" fill="#8cbeff">|</text>
+<text x="792 801" y="14" fill="#8cbeff">Ця</text>
+<text x="819 828 837 846 855 864 873" y="14" fill="#8cbeff">партія:</text>
+<text x="891" y="14" fill="#8cbeff">√</text>
+<text x="909 918 927 936 945 954 963 972" y="14" fill="#8cbeff">виграшна</text>
 <rect x="0" y="19" width="495" height="19" fill="#287850"/>
 <rect x="495" y="19" width="81" height="19" fill="#fafaf4"/>
 <rect x="576" y="19" width="27" height="19" fill="#287850"/>
@@ -514,9 +516,9 @@
 <text x="144 153" y="622" fill="#e8ecf4">1:</text>
 <text x="171 180 189 198 207 216 225 234" y="622" fill="#e8ecf4">четвірка</text>
 <text x="252 261 270 279 288" y="622" fill="#e8ecf4">бубен</text>
-<text x="783" y="622" fill="#96e6a0">✓</text>
+<text x="783" y="622" fill="#96e6a0">√</text>
 <text x="801 810 819 828 837 846 855" y="622" fill="#96e6a0">Пасьянс</text>
-<text x="873 882 891 900 909 918 927 936 945 954" y="622" fill="#96e6a0">розв'язано</text>
+<text x="873 882 891 900 909 918 927 936 945 954" y="622" fill="#96e6a0">розв&apos;язано</text>
 <text x="972" y="622" fill="#96e6a0">—</text>
 <text x="990 999 1008 1017 1026 1035 1044 1053 1062 1071" y="622" fill="#96e6a0">завершення</text>
 <rect x="0" y="627" width="1080" height="19" fill="#242a3a"/>
@@ -546,10 +548,10 @@
 <text x="927" y="641" fill="#e8ecf4">|</text>
 <text x="945 954 963 972" y="641" fill="#8cbeff">Esc:</text>
 <text x="990 999 1008 1017" y="641" fill="#e8ecf4">меню</text>
-<g class="d" style="animation-name:k1"><rect x="459" y="0" width="9" height="19" fill="#181c26"/>
-<text x="459" y="14" fill="#8cbeff">6</text>
-<rect x="567" y="0" width="9" height="19" fill="#181c26"/>
-<text x="567" y="14" fill="#8cbeff">6</text>
+<g class="d" style="animation-name:k1"><rect x="450" y="0" width="9" height="19" fill="#181c26"/>
+<text x="450" y="14" fill="#8cbeff">6</text>
+<rect x="558" y="0" width="9" height="19" fill="#181c26"/>
+<text x="558" y="14" fill="#8cbeff">6</text>
 <rect x="720" y="19" width="9" height="19" fill="#fafaf4"/>
 <text x="720" y="33" fill="#a61414">4</text>
 <rect x="738" y="38" width="9" height="19" fill="#fafaf4"/>
@@ -700,7 +702,7 @@
 <path fill="#ffd666" d="M174 589h1v11h-1zM176 589h1v11h-1zM174 597h6v1h-6zM174 599h6v1h-6zM180 597h6v1h-6zM180 599h6v1h-6zM183 597h6v1h-6zM183 599h6v1h-6zM189 597h6v1h-6zM189 599h6v1h-6zM192 597h6v1h-6zM192 599h6v1h-6zM198 597h6v1h-6zM198 599h6v1h-6zM201 597h6v1h-6zM201 599h6v1h-6zM207 597h6v1h-6zM207 599h6v1h-6zM210 597h6v1h-6zM210 599h6v1h-6zM216 597h6v1h-6zM216 599h6v1h-6zM219 597h6v1h-6zM219 599h6v1h-6zM246 589h1v11h-1zM248 589h1v11h-1zM243 597h6v1h-6zM243 599h6v1h-6z"/>
 <text x="225 234" y="603" fill="#101014">5♠</text>
 <rect x="171" y="608" width="126" height="19" fill="#242a3a"/>
-<text x="171 180 189 198 207 216 225 234" y="622" fill="#e8ecf4">п'ятірка</text>
+<text x="171 180 189 198 207 216 225 234" y="622" fill="#e8ecf4">п&apos;ятірка</text>
 <text x="252 261 270" y="622" fill="#e8ecf4">пік</text>
 <rect x="45" y="627" width="990" height="19" fill="#242a3a"/>
 <text x="45 54" y="641" fill="#8cbeff">h:</text>

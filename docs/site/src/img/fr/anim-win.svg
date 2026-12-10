@@ -2,29 +2,31 @@
 <title>Animation: the last moves of a won game and the win window</title>
 <style>.d{visibility:hidden;animation-duration:3340ms;animation-iteration-count:infinite;animation-timing-function:step-end}@media (prefers-reduced-motion:reduce){.d{animation:none;visibility:visible}}</style>
 <rect width="1080" height="646" fill="#181c26"/>
-<g shape-rendering="crispEdges" font-family="'Cascadia Mono','DejaVu Sans Mono','Menlo','Consolas','Liberation Mono',monospace" font-size="15">
-<text x="63 72 81 90 99 108 117 126 135" y="14" fill="#8cbeff">Klondike,</text>
-<text x="153" y="14" fill="#8cbeff">1</text>
-<text x="171 180 189 198 207" y="14" fill="#8cbeff">carte</text>
-<text x="225" y="14" fill="#8cbeff">|</text>
-<text x="243 252 261 270 279 288" y="14" fill="#8cbeff">graine</text>
-<text x="306 315" y="14" fill="#8cbeff" text-decoration="underline">65</text>
-<text x="333" y="14" fill="#8cbeff">|</text>
-<text x="351 360 369 378 387" y="14" fill="#8cbeff">Temps</text>
-<text x="405 414 423 432" y="14" fill="#8cbeff">0:46</text>
-<text x="450" y="14" fill="#8cbeff">|</text>
-<text x="468 477 486 495 504 513" y="14" fill="#8cbeff">Coups:</text>
-<text x="531 540 549" y="14" fill="#8cbeff">146</text>
-<text x="567" y="14" fill="#8cbeff">|</text>
-<text x="585 594 603 612 621 630 639 648 657 666" y="14" fill="#8cbeff">Recyclages</text>
-<text x="684 693" y="14" fill="#8cbeff">de</text>
-<text x="711 720" y="14" fill="#8cbeff">la</text>
-<text x="738 747 756 765 774 783" y="14" fill="#8cbeff">pioche</text>
-<text x="801" y="14" fill="#8cbeff">:</text>
-<text x="819" y="14" fill="#8cbeff">6</text>
-<text x="837" y="14" fill="#8cbeff">|</text>
-<text x="855 864 873 882 891 900 909 918 927" y="14" fill="#8cbeff">Gagnable:</text>
-<text x="945 954 963 972 981 990 999 1008" y="14" fill="#8cbeff">inconnue</text>
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
+<text x="54 63 72 81 90 99 108 117 126" y="14" fill="#8cbeff">Klondike,</text>
+<text x="144" y="14" fill="#8cbeff">1</text>
+<text x="162 171 180 189 198" y="14" fill="#8cbeff">carte</text>
+<text x="216" y="14" fill="#8cbeff">|</text>
+<text x="234 243 252 261 270 279" y="14" fill="#8cbeff">graine</text>
+<text x="297 306" y="14" fill="#8cbeff" text-decoration="underline">65</text>
+<text x="324" y="14" fill="#8cbeff">|</text>
+<text x="342 351 360 369 378" y="14" fill="#8cbeff">Temps</text>
+<text x="396 405 414 423" y="14" fill="#8cbeff">0:46</text>
+<text x="441" y="14" fill="#8cbeff">|</text>
+<text x="459 468 477 486 495 504" y="14" fill="#8cbeff">Coups:</text>
+<text x="522 531 540" y="14" fill="#8cbeff">146</text>
+<text x="558" y="14" fill="#8cbeff">|</text>
+<text x="576 585 594 603 612 621 630 639 648 657" y="14" fill="#8cbeff">Recyclages</text>
+<text x="675 684" y="14" fill="#8cbeff">de</text>
+<text x="702 711" y="14" fill="#8cbeff">la</text>
+<text x="729 738 747 756 765 774" y="14" fill="#8cbeff">pioche</text>
+<text x="792" y="14" fill="#8cbeff">:</text>
+<text x="810" y="14" fill="#8cbeff">6</text>
+<text x="828" y="14" fill="#8cbeff">|</text>
+<text x="846 855" y="14" fill="#8cbeff">La</text>
+<text x="873 882 891 900 909 918" y="14" fill="#8cbeff">donne:</text>
+<text x="936" y="14" fill="#8cbeff">√</text>
+<text x="954 963 972 981 990 999 1008 1017" y="14" fill="#8cbeff">gagnable</text>
 <rect x="0" y="19" width="495" height="19" fill="#287850"/>
 <rect x="495" y="19" width="81" height="19" fill="#fafaf4"/>
 <rect x="576" y="19" width="27" height="19" fill="#287850"/>
@@ -270,7 +272,7 @@
 <text x="180 189 198" y="299" fill="#a61414">10♦</text>
 <text x="279 288 297 306 315" y="299" fill="#e8ecf4">Échec</text>
 <text x="333 342" y="299" fill="#e8ecf4">de</text>
-<text x="360 369 378 387 396 405 414 423 432 441 450 459 468 477 486 495" y="299" fill="#e8ecf4">l'enregistrement</text>
+<text x="360 369 378 387 396 405 414 423 432 441 450 459 468 477 486 495" y="299" fill="#e8ecf4">l&apos;enregistrement</text>
 <text x="513 522" y="299" fill="#e8ecf4">en</text>
 <text x="540 549 558 567 576" y="299" fill="#e8ecf4">base.</text>
 <text x="594 603" y="299" fill="#e8ecf4">La</text>
@@ -498,7 +500,7 @@
 <text x="171 180 189 198" y="622" fill="#e8ecf4">cinq</text>
 <text x="216 225" y="622" fill="#e8ecf4">de</text>
 <text x="243 252 261 270 279" y="622" fill="#e8ecf4">pique</text>
-<text x="801" y="622" fill="#96e6a0">✓</text>
+<text x="801" y="622" fill="#96e6a0">√</text>
 <text x="819 828 837 846 855 864" y="622" fill="#96e6a0">Partie</text>
 <text x="882 891 900 909 918 927 936" y="622" fill="#96e6a0">résolue</text>
 <text x="954" y="622" fill="#96e6a0">—</text>

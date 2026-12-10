@@ -2,7 +2,7 @@
 <title>Animation: the cursor picks up the ace of clubs and drops it on a foundation</title>
 <style>.d{visibility:hidden;animation-duration:5320ms;animation-iteration-count:infinite;animation-timing-function:step-end}@media (prefers-reduced-motion:reduce){.d{animation:none;visibility:visible}}@keyframes k1{0%,16.916%{visibility:hidden}16.917%,100%{visibility:visible}}@keyframes k2{0%,21.804%{visibility:hidden}21.805%,100%{visibility:visible}}@keyframes k3{0%,26.691%{visibility:hidden}26.692%,100%{visibility:visible}}@keyframes k5{0%,54.886%{visibility:hidden}54.887%,100%{visibility:visible}}@keyframes k6{0%,66.164%{visibility:hidden}66.165%,100%{visibility:visible}}</style>
 <rect width="1080" height="646" fill="#181c26"/>
-<g shape-rendering="crispEdges" font-family="'Cascadia Mono','DejaVu Sans Mono','Menlo','Consolas','Liberation Mono',monospace" font-size="15">
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
 <text x="198 207 216 225 234 243 252 261 270" y="14" fill="#8cbeff">Klondike,</text>
 <text x="288" y="14" fill="#8cbeff">1</text>
 <text x="306 315 324 333 342" y="14" fill="#8cbeff">carta</text>
@@ -286,6 +286,10 @@
 <text x="162 171 180 189 198 207" y="622" fill="#e8ecf4">cuatro</text>
 <text x="225 234" y="622" fill="#e8ecf4">de</text>
 <text x="252 261 270 279 288 297 306 315 324" y="622" fill="#e8ecf4">diamantes</text>
+<text x="864" y="622" fill="#96e6a0">☺</text>
+<text x="882 891 900 909 918 927" y="622" fill="#96e6a0">Logro:</text>
+<text x="945 954 963 972 981 990 999" y="622" fill="#96e6a0">Primera</text>
+<text x="1017 1026 1035 1044 1053 1062 1071" y="622" fill="#96e6a0">partida</text>
 <rect x="0" y="627" width="1080" height="19" fill="#242a3a"/>
 <text x="0 9 18 27" y="641" fill="#e8ecf4">Haz:</text>
 <text x="45 54" y="641" fill="#8cbeff">s:</text>
@@ -866,8 +870,8 @@
 <text x="135 144" y="622" fill="#e8ecf4">as</text>
 <text x="162 171" y="622" fill="#e8ecf4">de</text>
 <text x="189 198 207 216 225 234 243 252" y="622" fill="#e8ecf4">tréboles</text>
-<rect x="927" y="608" width="153" height="19" fill="#242a3a"/>
-<text x="927" y="622" fill="#96e6a0">✓</text>
+<rect x="864" y="608" width="216" height="19" fill="#242a3a"/>
+<text x="927" y="622" fill="#96e6a0">√</text>
 <text x="945 954 963 972 981 990" y="622" fill="#96e6a0">Cartas</text>
 <text x="1008 1017 1026 1035 1044 1053 1062 1071" y="622" fill="#96e6a0">movidas.</text>
 <rect x="45" y="627" width="1026" height="19" fill="#242a3a"/>
