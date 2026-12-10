@@ -149,10 +149,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         ),
         ReasonRule::Undo(Reason::NoUndo),
         Some(priority::UNDO),
-        guide(
-            8,
-            &[cmd(BoardCommand::Undo), cmd(BoardCommand::Redo)],
-        ),
+        guide(8, &[cmd(BoardCommand::Undo), cmd(BoardCommand::Redo)]),
     ),
     panel_row(
         cmd(BoardCommand::Redo),
@@ -224,10 +221,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         Some("board.action.run"),
         Some(priority::RUN),
         Some("board.guide.run"),
-        guide(
-            5,
-            &[cmd(BoardCommand::RunMore), cmd(BoardCommand::RunLess)],
-        ),
+        guide(5, &[cmd(BoardCommand::RunMore), cmd(BoardCommand::RunLess)]),
     ),
     board_row(
         cmd(BoardCommand::ZoomIn),

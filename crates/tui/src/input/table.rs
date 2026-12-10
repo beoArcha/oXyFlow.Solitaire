@@ -110,12 +110,7 @@ pub fn action_for_overlay_key(key: &KeyEvent, screen: Screen) -> Option<Action> 
                 matches!(
                     binding.action,
                     Action::Nav(
-                        Nav::PageUp
-                            | Nav::PageDown
-                            | Nav::Home
-                            | Nav::End
-                            | Nav::Left
-                            | Nav::Right
+                        Nav::PageUp | Nav::PageDown | Nav::Home | Nav::End | Nav::Left | Nav::Right
                     )
                 )
             })

@@ -69,7 +69,11 @@ fn moves_window() -> Harness {
     let mut h = playing();
     h.app.apply(Effect::Open(Modal::Moves(MovesWindow::new(vec![
         entry(ACTIVE_ENTRY, BoardInput::Command(BoardCommand::Stock), true),
-        entry(INACTIVE_ENTRY, BoardInput::Command(BoardCommand::Undo), false),
+        entry(
+            INACTIVE_ENTRY,
+            BoardInput::Command(BoardCommand::Undo),
+            false,
+        ),
     ]))));
     h
 }

@@ -125,7 +125,8 @@ impl GameSelect {
         }
         if self.focus == Focus::List
             && matches!(focused, Some(FocusItem::Variant(_)))
-            && let Some(button) = key_button(GameSelectCommand::ToggleFavourite, "menu.footer.favorite")
+            && let Some(button) =
+                key_button(GameSelectCommand::ToggleFavourite, "menu.footer.favorite")
         {
             push_segment(&mut segments, button);
         }
@@ -136,7 +137,8 @@ impl GameSelect {
             push_segment(&mut segments, button);
         }
         if self.offers_winnable()
-            && let Some(button) = key_button(GameSelectCommand::ToggleWinnable, "menu.footer.winnable")
+            && let Some(button) =
+                key_button(GameSelectCommand::ToggleWinnable, "menu.footer.winnable")
         {
             push_segment(&mut segments, button);
         }

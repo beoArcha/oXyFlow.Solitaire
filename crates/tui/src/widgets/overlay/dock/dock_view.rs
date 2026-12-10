@@ -165,8 +165,14 @@ pub fn footer_hints() -> String {
     tf(
         "help.dock.footer",
         &[
-            ("dock", &primary_key(DockCommand::Toggle).unwrap_or_default()),
-            ("focus", &primary_key(DockCommand::Focus).unwrap_or_default()),
+            (
+                "dock",
+                &primary_key(DockCommand::Toggle).unwrap_or_default(),
+            ),
+            (
+                "focus",
+                &primary_key(DockCommand::Focus).unwrap_or_default(),
+            ),
         ],
     )
 }

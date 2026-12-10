@@ -56,11 +56,7 @@ fn pause_closes_on_its_own_key_only() {
         None
     );
     assert_eq!(
-        handle(
-            &mut modal,
-            &key(),
-            Some(Action::Board(BoardCommand::Pause))
-        ),
+        handle(&mut modal, &key(), Some(Action::Board(BoardCommand::Pause))),
         Some(Effect::None)
     );
 }
@@ -204,7 +200,10 @@ fn help_sections_list_every_binding_of_the_key_table_once() {
             .into_iter()
             .flat_map(|section| {
                 let title = section.title;
-                section.rows.into_iter().map(move |row| (title.clone(), row))
+                section
+                    .rows
+                    .into_iter()
+                    .map(move |row| (title.clone(), row))
             })
             .collect();
         for binding in KEY_TABLE.iter() {
@@ -218,7 +217,9 @@ fn help_sections_list_every_binding_of_the_key_table_once() {
             let label = t(binding.action.label_key()).into_owned();
             let matching = rows
                 .iter()
-                .filter(|(title, row)| *title == group_title && row.keys == keys && row.text == label)
+                .filter(|(title, row)| {
+                    *title == group_title && row.keys == keys && row.text == label
+                })
                 .count();
             let expected = usize::from(binding.scope.matches(screen));
             assert_eq!(matching, expected, "{screen:?}: {keys} {label}");

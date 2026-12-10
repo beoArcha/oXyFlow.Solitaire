@@ -477,7 +477,9 @@ fn a_footer_click_for_an_action_without_a_key_reaches_the_screen() {
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Board);
 
-    let effect = h.app.dispatch_footer_action(Action::Board(BoardCommand::Moves), None);
+    let effect = h
+        .app
+        .dispatch_footer_action(Action::Board(BoardCommand::Moves), None);
     h.app.apply(effect);
     assert!(matches!(h.app.modal(), Some(Modal::Moves(_))));
 }

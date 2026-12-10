@@ -324,7 +324,8 @@ fn a_button_under_the_pointer_is_drawn_reversed_and_only_that_one() {
     assert!(!reversed(&mut h, column + 1));
     h.send(moved(column + 1));
     assert!(reversed(&mut h, column + 1));
-    let Some((help_column, _)) = h.find(&key_label((Action::Nav(Nav::Help), "help.action.help"))) else {
+    let Some((help_column, _)) = h.find(&key_label((Action::Nav(Nav::Help), "help.action.help")))
+    else {
         panic!("help is not drawn");
     };
     assert!(!reversed(&mut h, help_column + 1));

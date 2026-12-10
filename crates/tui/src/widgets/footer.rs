@@ -224,8 +224,14 @@ mod tests {
                 col_end: 9,
             }],
         };
-        assert_eq!(map.action_at((3, 5)), Some(Action::Board(BoardCommand::Hint)));
-        assert_eq!(map.action_at((8, 5)), Some(Action::Board(BoardCommand::Hint)));
+        assert_eq!(
+            map.action_at((3, 5)),
+            Some(Action::Board(BoardCommand::Hint))
+        );
+        assert_eq!(
+            map.action_at((8, 5)),
+            Some(Action::Board(BoardCommand::Hint))
+        );
         assert_eq!(map.action_at((9, 5)), None);
         assert_eq!(map.action_at((4, 6)), None);
     }

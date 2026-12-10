@@ -81,9 +81,17 @@ fn find(terminal: &Terminal<TestBackend>, needle: &str) -> Option<(u16, u16)> {
 #[test]
 fn the_window_lists_the_available_entries_above_the_unavailable_ones() {
     let state = MovesWindow::new(vec![
-        entry(BoardInput::Command(BoardCommand::Stock), false, Some("reason")),
+        entry(
+            BoardInput::Command(BoardCommand::Stock),
+            false,
+            Some("reason"),
+        ),
         entry(BoardInput::Nav(Nav::Select), true, None),
-        entry(BoardInput::Command(BoardCommand::Hint), false, Some("reason")),
+        entry(
+            BoardInput::Command(BoardCommand::Hint),
+            false,
+            Some("reason"),
+        ),
         entry(BoardInput::Command(BoardCommand::Undo), true, None),
     ]);
     let actions: Vec<BoardInput> = state.entries.iter().map(|entry| entry.action).collect();
@@ -105,7 +113,11 @@ fn the_window_shows_each_reason_in_the_locale_text() {
     let reason = t("board.moves.reason.carrying").into_owned();
     let state = MovesWindow::new(vec![
         entry(BoardInput::Command(BoardCommand::Stock), true, None),
-        entry(BoardInput::Command(BoardCommand::Hint), false, Some(reason.as_str())),
+        entry(
+            BoardInput::Command(BoardCommand::Hint),
+            false,
+            Some(reason.as_str()),
+        ),
     ]);
     assert!(rendered(&state).contains(&reason));
 }

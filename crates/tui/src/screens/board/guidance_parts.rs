@@ -168,8 +168,16 @@ impl Guidance {
 /// Esc is taken by a pick, the way to the menu, which is kept longest of the tail.
 pub(super) fn tail(with_menu: bool) -> Vec<Part> {
     let mut parts = vec![
-        part(BoardCommand::Restart, "board.action.restart", priority::RESTART),
-        part(BoardCommand::Options, "board.action.options", priority::OPTIONS),
+        part(
+            BoardCommand::Restart,
+            "board.action.restart",
+            priority::RESTART,
+        ),
+        part(
+            BoardCommand::Options,
+            "board.action.options",
+            priority::OPTIONS,
+        ),
         part(BoardCommand::Pause, "board.action.pause", priority::PAUSE),
         part(BoardCommand::Moves, "board.action.moves", priority::MOVES),
         part(Nav::Help, "board.action.help", priority::HELP),
@@ -198,7 +206,11 @@ pub(super) fn stuck(session: &Session, undo_allowed: bool) -> Guidance {
     let mut possible = Vec::new();
     let mut usable = Vec::new();
     if undo_allowed && session.can_undo() {
-        possible.push(part(BoardCommand::Undo, "board.action.undo", priority::UNDO));
+        possible.push(part(
+            BoardCommand::Undo,
+            "board.action.undo",
+            priority::UNDO,
+        ));
         usable.push(BoardInput::Command(BoardCommand::Undo));
     }
     possible.push(part(

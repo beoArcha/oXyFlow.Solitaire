@@ -223,10 +223,8 @@ impl TextDialog {
     /// the focused button, Esc does what Esc means for this dialog. `None` keeps the dialog open.
     pub fn handle(&mut self, action: Option<Nav>) -> Option<Effect> {
         let action = action?;
-        let moves_focus = matches!(
-            action,
-            Nav::Left | Nav::Right | Nav::Up | Nav::Down
-        ) || tab_forward(action).is_some();
+        let moves_focus = matches!(action, Nav::Left | Nav::Right | Nav::Up | Nav::Down)
+            || tab_forward(action).is_some();
         let forward = tab_forward(action).unwrap_or(!matches!(action, Nav::Left | Nav::Up));
         if moves_focus && self.step_focus(forward) {
             return None;

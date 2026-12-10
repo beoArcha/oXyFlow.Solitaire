@@ -32,11 +32,7 @@ const fn nav(action: Nav, scope: Scope, keys: &'static [KeySpec]) -> Binding {
     }
 }
 
-const fn board(
-    action: BoardCommand,
-    group: HelpGroup,
-    keys: &'static [KeySpec],
-) -> Binding {
+const fn board(action: BoardCommand, group: HelpGroup, keys: &'static [KeySpec]) -> Binding {
     Binding {
         action: Action::Board(action),
         keys,
@@ -135,11 +131,7 @@ pub const KEY_TABLE: [Binding; 49] = [
         &[KeySpec::ch('e')],
     ),
     board(BoardCommand::RunMore, HelpGroup::Board, &[KeySpec::ch('+')]),
-    board(
-        BoardCommand::RunLess,
-        HelpGroup::Board,
-        &[KeySpec::ch('-')],
-    ),
+    board(BoardCommand::RunLess, HelpGroup::Board, &[KeySpec::ch('-')]),
     board(
         BoardCommand::ZoomIn,
         HelpGroup::Display,
@@ -174,28 +166,12 @@ pub const KEY_TABLE: [Binding; 49] = [
     board(BoardCommand::Finish, HelpGroup::Board, &[KeySpec::ch('f')]),
     board(BoardCommand::Guide, HelpGroup::Board, &[KeySpec::ch('g')]),
     board(BoardCommand::Moves, HelpGroup::Board, &[KeySpec::ch('v')]),
-    board(
-        BoardCommand::Options,
-        HelpGroup::Board,
-        &[KeySpec::ch('o')],
-    ),
-    board(
-        BoardCommand::Restart,
-        HelpGroup::Game,
-        &[KeySpec::ch('R')],
-    ),
-    board(
-        BoardCommand::NewGame,
-        HelpGroup::Game,
-        &[KeySpec::ch('n')],
-    ),
+    board(BoardCommand::Options, HelpGroup::Board, &[KeySpec::ch('o')]),
+    board(BoardCommand::Restart, HelpGroup::Game, &[KeySpec::ch('R')]),
+    board(BoardCommand::NewGame, HelpGroup::Game, &[KeySpec::ch('n')]),
     board(BoardCommand::Pause, HelpGroup::Game, &[KeySpec::ch('p')]),
     board(BoardCommand::Menu, HelpGroup::Game, &[KeySpec::ch('m')]),
-    board(
-        BoardCommand::CopySeed,
-        HelpGroup::Game,
-        &[KeySpec::ch('c')],
-    ),
+    board(BoardCommand::CopySeed, HelpGroup::Game, &[KeySpec::ch('c')]),
     game_select(GameSelectCommand::Search, &[KeySpec::ch('/')]),
     game_select(GameSelectCommand::ToggleFavourite, &[KeySpec::ch('f')]),
     game_select(GameSelectCommand::ToggleUndo, &[KeySpec::ch('u')]),
@@ -213,10 +189,7 @@ pub const KEY_TABLE: [Binding; 49] = [
         &[KeySpec::ch('?'), KeySpec::plain(KeyCode::F(1))],
     ),
     general(Action::Nav(Nav::Rules), &[KeySpec::ch('i')]),
-    general(
-        Action::Dock(DockCommand::Toggle),
-        &[KeySpec::ch('d')],
-    ),
+    general(Action::Dock(DockCommand::Toggle), &[KeySpec::ch('d')]),
     general(
         Action::Dock(DockCommand::Focus),
         &[KeySpec::plain(KeyCode::F(6))],

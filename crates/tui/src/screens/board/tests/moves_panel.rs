@@ -210,7 +210,10 @@ fn enter_on_an_inactive_entry_says_so_and_enter_on_an_active_one_runs_it() {
     for _ in 0..4 {
         h.press(KeyCode::Down);
     }
-    assert_eq!(entries(&h)[8].action, BoardInput::Command(BoardCommand::Redo));
+    assert_eq!(
+        entries(&h)[8].action,
+        BoardInput::Command(BoardCommand::Redo)
+    );
     h.press(KeyCode::Enter);
     assert_eq!(status(&h), Some("board.status.not_possible"));
     assert_eq!(moves_made(&h), 1);
@@ -460,8 +463,16 @@ fn golf_and_tripeaks_hide_waste_quick_move_and_golf_hides_run_size_hint() {
     let mut golf = start(Variant::Golf, SEED);
     put_cursor(&mut golf, PileRef::Tableau(0));
     let guidance = board(&golf).guidance().expect("golf has guidance");
-    assert!(!guidance.usable.contains(&BoardInput::Command(BoardCommand::RunMore)));
-    assert!(!guidance.usable.contains(&BoardInput::Command(BoardCommand::RunLess)));
+    assert!(
+        !guidance
+            .usable
+            .contains(&BoardInput::Command(BoardCommand::RunMore))
+    );
+    assert!(
+        !guidance
+            .usable
+            .contains(&BoardInput::Command(BoardCommand::RunLess))
+    );
     let do_text: String = guidance
         .do_segments(200)
         .into_iter()
@@ -541,10 +552,10 @@ fn board_entries_table_covers_every_board_action_and_round_trips() {
     for binding in KEY_TABLE {
         if matches!(binding.scope, crate::action::Scope::Screens(screens) if screens == [Screen::Board])
         {
-            let input = BoardInput::from_action(binding.action).expect("board scope maps to BoardInput");
+            let input =
+                BoardInput::from_action(binding.action).expect("board scope maps to BoardInput");
             assert!(
-                board_entry(input).is_some()
-                    || binding.action == Action::Board(BoardCommand::Menu),
+                board_entry(input).is_some() || binding.action == Action::Board(BoardCommand::Menu),
                 "board action {:?} missing from BOARD_ENTRIES",
                 binding.action
             );
@@ -586,8 +597,7 @@ fn first_esc_after_closing_win_dialog_leaves_won_board_when_panel_was_focused() 
     use oxysol_core::solver::{SolveBudget, Verdict, solve};
 
     let variant = Variant::Klondike(DrawCount::One);
-    let Verdict::Winnable { moves } = solve(variant, 71, SolveBudget::default_for(variant))
-    else {
+    let Verdict::Winnable { moves } = solve(variant, 71, SolveBudget::default_for(variant)) else {
         unreachable!("pinned seed is winnable");
     };
     let Some((_, prefix)) = moves.split_last() else {

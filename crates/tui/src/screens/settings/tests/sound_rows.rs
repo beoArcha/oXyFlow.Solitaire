@@ -214,12 +214,7 @@ fn sound_row_widget_handles_off_steps_and_unchanged_keys() {
         ),
         (KeyCode::Home, None, off, KeyOutcome::Changed(zero)),
         (KeyCode::Home, None, zero, KeyOutcome::Consumed),
-        (
-            KeyCode::Left,
-            Some(Nav::Left),
-            zero,
-            KeyOutcome::Consumed,
-        ),
+        (KeyCode::Left, Some(Nav::Left), zero, KeyOutcome::Consumed),
     ] {
         assert_eq!(handle_key(&key(code), action, current, false), expected);
     }

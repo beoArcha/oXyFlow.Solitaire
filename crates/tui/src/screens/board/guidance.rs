@@ -121,7 +121,9 @@ impl BoardScreen {
     pub(super) fn guidance(&self) -> Option<Guidance> {
         let mut guidance = self.moment()?;
         if self.winnable_available() {
-            guidance.usable.push(BoardInput::Command(BoardCommand::Winnable));
+            guidance
+                .usable
+                .push(BoardInput::Command(BoardCommand::Winnable));
         }
         if self.panel_unavailable() {
             guidance.tail.insert(

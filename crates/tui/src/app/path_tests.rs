@@ -81,7 +81,10 @@ fn every_game_goes_from_the_menu_through_the_settings_to_quit_by_keyboard() {
 
         focus_menu_item(&mut h, &t("common.menu.quit"));
         h.press(KeyCode::Enter);
-        assert!(h.app.modal().is_some(), "{variant:?}: quit asks confirmation");
+        assert!(
+            h.app.modal().is_some(),
+            "{variant:?}: quit asks confirmation"
+        );
         h.press(KeyCode::Right);
         h.press(KeyCode::Enter);
         assert!(h.app.should_quit(), "{variant:?}");
@@ -120,7 +123,10 @@ fn every_game_goes_from_the_menu_through_the_settings_to_quit_by_mouse() {
         assert_eq!(h.app.screen(), Screen::MainMenu, "{variant:?}");
 
         click_text(&mut h, &t("common.menu.quit"));
-        assert!(h.app.modal().is_some(), "{variant:?}: quit asks confirmation");
+        assert!(
+            h.app.modal().is_some(),
+            "{variant:?}: quit asks confirmation"
+        );
         click_text(&mut h, &t("common.dialog.yes"));
         assert!(h.app.should_quit(), "{variant:?}");
     }

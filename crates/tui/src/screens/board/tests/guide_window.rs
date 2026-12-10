@@ -205,11 +205,17 @@ fn the_do_row_keeps_restart_and_options_at_100_columns_in_every_game_and_locale(
         set_locale(locale);
         let restart = tf(
             "board.action.restart",
-            &[("key", &primary_key(BoardCommand::Restart).unwrap_or_default())],
+            &[(
+                "key",
+                &primary_key(BoardCommand::Restart).unwrap_or_default(),
+            )],
         );
         let options = tf(
             "board.action.options",
-            &[("key", &primary_key(BoardCommand::Options).unwrap_or_default())],
+            &[(
+                "key",
+                &primary_key(BoardCommand::Options).unwrap_or_default(),
+            )],
         );
         for variant in GAMES {
             let mut h = shown(variant, (100, 30), locale, TRUE_COLOR);

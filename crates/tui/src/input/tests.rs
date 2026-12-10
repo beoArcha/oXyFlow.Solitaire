@@ -426,10 +426,7 @@ fn tab_and_shift_tab_move_the_focus_with_or_without_the_shift_flag() {
     let tab = press(KeyCode::Tab, KeyModifiers::NONE);
     let back = press(KeyCode::BackTab, KeyModifiers::SHIFT);
     assert_eq!(action_for_key(&tab), Some(Action::Nav(Nav::FocusNext)));
-    assert_eq!(
-        action_for_key(&back),
-        Some(Action::Nav(Nav::FocusPrevious))
-    );
+    assert_eq!(action_for_key(&back), Some(Action::Nav(Nav::FocusPrevious)));
     let plain_back = press(KeyCode::BackTab, KeyModifiers::NONE);
     assert_eq!(
         action_for_key(&plain_back),

@@ -105,12 +105,10 @@ fn a_won_game_refuses_with_no_query_and_an_inactive_entry() {
     h.type_char('w');
     assert_eq!(h.solver.borrow().submitted.len(), asked);
     assert_eq!(status(&h), Some("board.status.winnable_off"));
-    let active = h
-        .app
-        .board()
-        .move_entries()
-        .iter()
-        .any(|entry| entry.action == BoardInput::Command(BoardCommand::Winnable) && entry.active);
+    let active =
+        h.app.board().move_entries().iter().any(|entry| {
+            entry.action == BoardInput::Command(BoardCommand::Winnable) && entry.active
+        });
     assert!(!active);
 }
 

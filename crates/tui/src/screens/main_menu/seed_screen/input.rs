@@ -11,12 +11,7 @@ use oxysol_core::GameOptions;
 impl SeedScreen {
     /// Handles a key press mapped to `action` on the current page. `options` are the game options of
     /// the settings, which decide whether the levels are offered.
-    pub fn handle(
-        &mut self,
-        key: &KeyEvent,
-        action: Option<Nav>,
-        options: GameOptions,
-    ) -> Outcome {
+    pub fn handle(&mut self, key: &KeyEvent, action: Option<Nav>, options: GameOptions) -> Outcome {
         self.notice = None;
         match &mut self.page {
             Page::Typing(field) => {

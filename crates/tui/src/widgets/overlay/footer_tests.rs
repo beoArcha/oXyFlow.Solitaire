@@ -57,10 +57,7 @@ fn every_tab_shows_the_same_footer_entries_in_the_same_order_when_overflowing() 
             );
             let move_hint = tf(
                 "help.command_line.footer_move",
-                &[
-                    ("up", &key_name(Nav::Up)),
-                    ("down", &key_name(Nav::Down)),
-                ],
+                &[("up", &key_name(Nav::Up)), ("down", &key_name(Nav::Down))],
             );
             let close_hint = tf(
                 "help.command_line.footer_close",
@@ -140,8 +137,7 @@ fn keys_tab_shows_line_counter_only_when_overflowing_and_updates_on_scroll() {
     );
     assert!(tall_row.contains(tab_hint.as_str()));
     assert!(
-        tall_row.contains(
-            &t("help.command_line.footer_close").replace("{back}", &key_name(Nav::Back))
-        )
+        tall_row
+            .contains(&t("help.command_line.footer_close").replace("{back}", &key_name(Nav::Back)))
     );
 }

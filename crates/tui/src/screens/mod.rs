@@ -186,7 +186,9 @@ mod tests {
         assert!(Effect::SearchStep(SearchCommand::Cancel).is_silent());
         assert!(!Effect::SearchStep(SearchCommand::More).is_silent());
         assert!(!Effect::SearchStep(SearchCommand::PlayUnproven).is_silent());
-        assert!(!Effect::Board(BoardInput::Command(crate::action::BoardCommand::Stock)).is_silent());
+        assert!(
+            !Effect::Board(BoardInput::Command(crate::action::BoardCommand::Stock)).is_silent()
+        );
         assert!(!Effect::Quit.is_silent());
         assert!(!Effect::Goto(Screen::Board).is_silent());
     }

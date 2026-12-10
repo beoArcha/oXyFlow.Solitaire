@@ -141,10 +141,7 @@ pub fn draw(
     );
     let scroll = tf(
         "board.guide.window_scroll",
-        &[
-            ("up", &key_name(Nav::Up)),
-            ("down", &key_name(Nav::Down)),
-        ],
+        &[("up", &key_name(Nav::Up)), ("down", &key_name(Nav::Down))],
     );
     let close = tf(
         "board.guide.window_close",

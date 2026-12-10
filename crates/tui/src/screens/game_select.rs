@@ -45,8 +45,14 @@ pub(crate) const FOOTER: [KeyHint; 5] = [
     (Action::Nav(Nav::Select), "menu.footer.play"),
     (Action::Nav(Nav::Back), "help.action.back"),
     (Action::Nav(Nav::Help), "help.action.help"),
-    (Action::GameSelect(GameSelectCommand::ToggleFavourite), "menu.footer.favorite"),
-    (Action::GameSelect(GameSelectCommand::ToggleUndo), "help.action.undo"),
+    (
+        Action::GameSelect(GameSelectCommand::ToggleFavourite),
+        "menu.footer.favorite",
+    ),
+    (
+        Action::GameSelect(GameSelectCommand::ToggleUndo),
+        "help.action.undo",
+    ),
 ];
 
 /// The rows of the screen that are not the list: title, gap, search, legend, gap, hint, gap, two

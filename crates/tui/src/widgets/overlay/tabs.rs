@@ -15,10 +15,7 @@ use crate::widgets::footer::{self, FooterMap, Segment};
 
 const TAB_GAP: u16 = 2;
 const ARROW_COLUMNS: u16 = 3;
-const TAB_ACTIONS: [(Nav, HelpTab); 2] = [
-    (Nav::Help, HelpTab::Keys),
-    (Nav::Rules, HelpTab::Rules),
-];
+const TAB_ACTIONS: [(Nav, HelpTab); 2] = [(Nav::Help, HelpTab::Keys), (Nav::Rules, HelpTab::Rules)];
 
 /// Which tab of the help window is active.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -221,10 +218,7 @@ pub fn help_footer_segments(game_switch: bool) -> Vec<Segment> {
     }
     segments.push(Segment::plain(tf(
         "help.command_line.footer_move",
-        &[
-            ("up", &key_name(Nav::Up)),
-            ("down", &key_name(Nav::Down)),
-        ],
+        &[("up", &key_name(Nav::Up)), ("down", &key_name(Nav::Down))],
     )));
     segments.push(Segment::plain("  "));
     segments.push(Segment::button(

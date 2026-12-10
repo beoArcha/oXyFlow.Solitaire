@@ -65,10 +65,7 @@ fn row_line(marker_text: &str, cells: &[String], plain: Style, result: Style) ->
 fn key_line(has_records: bool) -> Vec<Segment> {
     let mut segments = Vec::new();
     if has_records {
-        segments.extend([
-            Segment::plain(t("stats.footer_list")),
-            Segment::plain("  "),
-        ]);
+        segments.extend([Segment::plain(t("stats.footer_list")), Segment::plain("  ")]);
     }
     segments.push(Segment::button(Nav::FocusNext, t("stats.footer_focus")));
     if has_records {

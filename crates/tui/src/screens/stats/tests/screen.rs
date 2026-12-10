@@ -26,7 +26,10 @@ fn an_empty_history_says_so_and_offers_only_back() {
     assert!(footer.contains("Tab Buttons"), "{footer}");
     assert!(footer.contains("Esc Back"), "{footer}");
     for dead in ["Up Down Select", "Play again", "Copy seed", "Check"] {
-        assert!(!footer.contains(dead), "dead footer entry {dead:?} in {footer}");
+        assert!(
+            !footer.contains(dead),
+            "dead footer entry {dead:?} in {footer}"
+        );
     }
     h.press(KeyCode::Enter);
     h.type_char('c');
