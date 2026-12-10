@@ -110,3 +110,60 @@ fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
     assert_eq!(commands[0]["include_state"], true);
     assert_eq!(commands[1]["cmd"], "quit");
 }
+
+#[test]
+fn server_maps_bridge_error_to_is_error_and_exits_on_eof() {
+    let runtime = Builder::new_current_thread().enable_all().build().unwrap();
+    let local = LocalSet::new();
+
+    local.block_on(&runtime, async move {
+        let (client_io, server_io) = tokio::io::duplex(64 * 1024);
+        let server_task = tokio::task::spawn_local(async move {
+            serve_transport(
+                move |_cmd: Value| {
+                    json!({
+                        "frame_id": null,
+                        "ok": false,
+                        "error": "unknown game `nope`",
+                        "events": [],
+                        "warnings": []
+                    })
+                },
+                server_io,
+            )
+            .await
+        });
+
+        let (read_half, mut write_half) = tokio::io::split(client_io);
+        let mut reader = BufReader::new(read_half);
+
+        let init = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"0.1"}}}"#;
+        write_half.write_all(init.as_bytes()).await.unwrap();
+        write_half.write_all(b"\n").await.unwrap();
+        write_half.flush().await.unwrap();
+
+        let mut line = String::new();
+        reader.read_line(&mut line).await.unwrap();
+
+        let initialized = r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#;
+        write_half.write_all(initialized.as_bytes()).await.unwrap();
+        write_half.write_all(b"\n").await.unwrap();
+
+        let bad_game = r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"new_game","arguments":{"game":"nope"}}}"#;
+        write_half.write_all(bad_game.as_bytes()).await.unwrap();
+        write_half.write_all(b"\n").await.unwrap();
+        write_half.flush().await.unwrap();
+
+        line.clear();
+        reader.read_line(&mut line).await.unwrap();
+        let resp: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(resp["result"]["isError"], true);
+        assert_eq!(
+            resp["result"]["structuredContent"]["error"],
+            "unknown game `nope`"
+        );
+
+        drop(write_half);
+        server_task.await.unwrap().unwrap();
+    });
+}

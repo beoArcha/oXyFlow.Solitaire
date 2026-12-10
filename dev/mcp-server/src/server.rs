@@ -69,7 +69,7 @@ impl ServerHandler for OxysolServer {
 }
 
 fn bridge_result(response: Value) -> CallToolResult {
-    let ok = response.get("ok").and_then(Value::as_bool).unwrap_or(true);
+    let ok = response.get("ok").and_then(Value::as_bool).unwrap_or(false);
     if ok {
         CallToolResult::structured(response)
     } else {
