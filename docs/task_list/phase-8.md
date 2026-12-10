@@ -18,7 +18,7 @@ Exit criteria:
 - the solver engine cards P8-58 to P8-61 are DONE, and `crates/core/tests/solver_memory.rs` shows at most 32 MiB for both
   solver lanes together at the real node budgets (decision T-70);
 - the hints and the end of a game, P8-29 to P8-33, are DONE (decision T-64);
-- the JSON snapshot, P8-34 to P8-42, and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
+- the snapshot, P8-34, P8-35, P8-37, P8-40 and P8-41 (decision T-77), and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
 - the rest of the interface inventory, O-154 and O-155, is DONE;
 - the owner's remarks on the settings and on new games, P8-53, P8-54 and P8-56, are DONE.
 
@@ -40,10 +40,10 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it has 65.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it has 61.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
-P8-34 during step 1, P8-13 during step 4. The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
+P8-13 during step 4 (P8-34 was settled by decision T-77). The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
 waits takes the next card of the list "Fillers".
 
 **Lane C**, from 2026-12-05 (T-69), on the faster computer when it is there: the solver and hint cards, since 2026-12-06
@@ -70,7 +70,7 @@ alone, with nothing else running `cargo`.
 | 1. Developer tools, lighter tests | P8-06 → P8-49 → P8-07 | P8-47 → P8-50 → P8-69 → P8-08 (after P8-06) | the layout linter with its strict gate, the MCP wrapper and lighter interface tests help every interface card |
 | 2. Tests | P8-22 → P8-27 | after P8-22: P8-26 → P8-28 | later cards write their tests with the shared helpers |
 | 3. Interface | **O-148 + P8-54** → P8-53 → **P8-56 + P8-33** | O-154 → O-155 → O-119 | small, visible, and before the super hint and the snapshot change the same screens |
-| 4. Engine and snapshot | P8-05 → P8-29 → P8-30 → P8-31 → P8-32 | **P8-35 + P8-36** → **P8-37 + P8-41** → **P8-38 + P8-39** → **P8-40 + P8-42** | Canfield first, so that the hints and the meta files know it |
+| 4. Engine and snapshot | P8-05 → P8-29 → P8-30 → P8-31 → P8-32 | P8-35 → **P8-37 + P8-41** → P8-40 | Canfield first, so that the hints and the meta files know it |
 | 5. Clean code | P8-43 → P8-44 → P8-14 → P8-15 → P8-16 → P8-17 | P8-04 → **P8-09 + P8-10** → **P8-11 + P8-12** | the clean code changes all sources, so beside it run only cards that change none: a card style and music |
 | 6. End | P7-03, then the gate | | the documentation describes the final code |
 
@@ -88,13 +88,12 @@ Rules for a pair:
 
 Never at the same time, although the lanes would allow it:
 
-- P8-32 and P8-40 + P8-42: both change the keys, the settings and the board.
-- P8-30 and P8-42: both change `crates/core/src/session.rs`.
+- P8-32 and P8-40: both change the keys, the settings and the board.
 - O-119, P6-10 and P8-31 (and P8-33): all change `crates/tui/src/widgets/overlay/quick_options.rs`; O-119 goes first,
   then P6-10, then P8-31 (T-70).
 - P7-13, P6-10 and P8-31: all change `crates/tui/src/solver.rs` (the `solver_covers` gate, the shared path to the solver,
   the `Answer`); in this order.
-- P8-31 and P8-32, P8-40 + P8-42, O-154 and O-155: they change `crates/tui/src/screens/board/**` (the header and the
+- P8-31 and P8-32, P8-40, O-154 and O-155: they change `crates/tui/src/screens/board/**` (the header and the
   winnable line); never two of them at once.
 - A measurement of a faster check and anything else that runs `cargo`. The other lane pauses for it.
 
@@ -1011,149 +1010,105 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 g
 - **Acceptance:** tests for both values in a game without legal moves, with and without undo; an old settings file reads as on;
   nothing is said by color alone; every offered locale fits at 100 × 30.
 
-## JSON snapshot: the state of a game as text
+## Snapshot: the state of a game as text
 
-Owner request 2026-12-04, decision T-65. Beside the picture of the screen there is a snapshot of the game as JSON: the layout
-at this moment, and if wanted the moves so far and the layout at the start. A person can read it, but it is written for an AI,
-which can then explain a position, look for a move or reproduce a fault. Everything in it is in English only.
+Owner request 2026-12-04 (T-65), narrowed on 2026-12-10 (T-77). The program exports the game being played as text that a person
+can read and that is written for an AI: the AI can explain a position or look for a move, and a fault report can show the exact
+position. The export is in English only. JSON is the base format and TOML an option. Both formats are written from one serde
+structure with the workspace crates `serde_json` and `toml`, so no new dependency and no hand-written conversion. The default
+**player view** hides what the player cannot see. The **full view** is an option for a fault report.
 
-A fixed language of codes stands behind it: every card, suit, pile and move has one code and one description. The same codes
-write a whole layout in one line, which also works as a quick save. Two kinds of files explain a snapshot to somebody who has
-never seen the game: a meta file per game, and a JSON Schema with instructions, both printed by the program.
+A saved game stays as T-03 has it: variant, seed, move log and cursor, so undo, statistics and achievements keep working after a
+load. The packed code made from the solver words (the former P8-36) and the code as a quick save (the former P8-42) are
+post-0.9 backlog (T-77). The meta files and the JSON Schema of the former P8-38 and P8-39 went into P8-37, as text inside the
+export.
 
-Only the first card is large. It decides everything, so that the others are small and run one after another:
-P8-34 → P8-35 → P8-36 → P8-37 → P8-38 → P8-39 → P8-40 → P8-41 → P8-42.
+Order: P8-35 → P8-37 → P8-41 and P8-40 (P8-40 also after P8-62).
 
-### P8-34 — Snapshot: the language, the levels and the files (analysis)
+### P8-34 — Snapshot: the decisions
 
-- **Owner:** Medium, at high effort (analysis only, no cargo)
-- **Priority:** P2. Owner request 2026-12-04.
-- **Depends on:** none
-- **Files:** `docs/tech/snapshot.md` (new)
-- **Scope:** the complete specification, with one finished example for each game of the menu, taken from a real seed:
-  - **Codes** for suits, ranks, cards (`AS`, `TH`), a face-down card, an empty place, every pile and every move, each with its
-    description. One character set for all: ASCII, safe in a shell, a URL and a chat. Compare with the codes of
-    `crates/core/tests/flows/common.rs` and with the usual notations, and say why each was chosen. Spider has the same card
-    twice.
-  - **Levels:** what each prints. At least: the state; the state with the moves and the layout at the start; all of it with the
-    schema and the instructions inside, for an AI that has no other file. Which is the default.
-  - **Hidden cards:** what the snapshot of a running game says about face-down cards and the stock. An AI that helps the player
-    must not see them by accident, and a fault report needs them. Propose a view for the player and a full view, and say what
-    the one-line code does in each. A seed gives the whole deal away.
-  - **The JSON:** names, order, types, what is optional, the version of the format and the rule for changing it. The counters
-    (recycles, deals left, time, moves), the options of the rules, the legal moves.
-  - **The meta file of a game:** piles, goal, rules, kinds of moves, what each field means there, rule options.
-  - **The packed code:** the layout in one line uses the packed words of the solver (64, 128 or 192 bits, `solver/packed.rs`, P7-56)
-    and no new packing. For every game: which field list, which word, what the solver leaves out because it plays safe cards at
-    once, and the flat form over several 64-bit words for what does not fit.
-  - **The code as a quick save:** a layout alone has no history, and `Session` rebuilds a game from its seed and moves (T-03).
-    Compare a code of seed, options and moves with a code of the layout: length in real games, what undo, statistics, the
-    solver and achievements can do after loading. Recommend one or both.
-  - **Where it lives:** which part belongs to `oxysol-core` (codes, no JSON, no files) and which to `oxysol`, without a new
-    dependency direction. Whether the schema is written by hand or generated, how a test checks a snapshot against it, and
-    whether that needs a new dev dependency.
-  - **In the game:** the key or button, where the file goes, its name, copying to the clipboard, the settings.
-- **Acceptance:** the examples are complete and agree with each other; a reader who knows only the document can write the next
-  layout after a given move; each later card finds its contract here; open questions for the owner are listed with a proposal.
-  The orchestrator corrects the cards P8-35 to P8-42 after the owner's answers.
+- **Owner:** orchestrator with the owner (2026-12-10). The analysis was replaced by decision T-77, and this list is the
+  contract for P8-35, P8-37, P8-40 and P8-41.
+- **Codes**, one character set for all of them: printable ASCII that is safe in a shell, a URL and a chat.
+  - Rank `A 2 3 4 5 6 7 8 9 T J Q K`, so that every card has two characters; suit `S H D C`; a card is rank then suit (`AS`,
+    `TH`). A face-down card in the player view is `XX`.
+  - A pile is the letter of its kind and a one-based index where a game has more than one: `T1` … tableau, `F1` …
+    foundation, `C1` … free cell, `R` reserve, `S` stock, `W` waste. Pyramid and the TriPeaks family name their positions
+    in the same way. P8-35 lists every code it uses for each game, taken from the piles of the engine.
+  - A move is `<from>-<to>`, with `x<n>` when it moves more than one card (`T3-F1`, `T2-T5x3`). A move with no target
+    has its own word (`S` turns the stock; a Pyramid pair or removal is named by its places). P8-35 lists them all with a
+    description.
+  - The codes of `crates/core/tests/flows/common.rs` (with `10` for a ten) are changed to these.
+- **The fields**, in this order: `format` (the version of the format, starting at 1; a field that is renamed or removed
+  raises it, a new optional field does not), `game` (the stable name of the variant), `options` (the rule options),
+  `view` (`player` or `full`), `counters` (moves, passes or deals left, elapsed seconds), `piles` (each pile code with its
+  cards from the bottom to the top), `legal_moves` (move codes), `rules` (a short English text of this game's rules) and
+  `guide` (a short text for an AI: what the codes mean, how to name a move, and what it cannot know in the player view).
+  The full view adds `seed` and `moves`, the moves from the start.
+- **Player view** (the default): face-down cards are `XX`, the stock gives only its count, and there is no seed, no move
+  log and no redo tail. **Full view** (an option): every card, the stock in order, the seed and the moves.
+- **Where it lives:** the codes in `oxysol-core` (module `notation`: writing, reading and descriptions, no serde_json and no
+  files); the export in `oxysol` (`src/snapshot/`); the interface asks for it through a trait and knows neither files, JSON
+  nor TOML. No new dependency direction.
+- **No JSON Schema file and no separate meta files.** Golden files and a round trip (written, read back, the same
+  structure) keep the format honest. The rules and the guide are inside every export.
+- **In the game:** a board command (named in P8-40 from the command table of P8-62) writes the export into the folder
+  `snapshots` beside the database, as `<game>-<date>-<time>.json` (or `.toml`), never over an existing file. A status line
+  says where it is. The format and the view are settings. Clipboard copy is not part of this phase.
 
 ### P8-35 — Snapshot: codes of cards, piles and moves
 
 - **Owner:** Small
-- **Depends on:** P8-34
+- **Depends on:** — (the contract is P8-34, decision T-77)
 - **Files:** `crates/core/src/notation.rs` and `crates/core/src/notation/**` (new), `crates/core/src/lib.rs`,
   `crates/core/tests/flows/common.rs`, `docs/tech/architecture.md`, tests
-- **Scope:** writing and reading of every code of P8-34, with its description, and an error type that names the wrong place in
-  the text. The golden deals of the tests use these codes instead of their own where they are the same.
-- **Acceptance:** every card, pile and move is read back as it was written; no two things share a code; wrong text gives an
-  error and never a panic.
+- **Scope:** writing and reading of every code of P8-34, each with its description, for every game of the menu, and an error
+  type that names the wrong place in the text. The golden deals of the tests use these codes instead of their own.
+- **Acceptance:** every card, pile and move is read back as it was written; no two things of one game share a code; wrong
+  text gives an error and never a panic; the PR lists the pile and move codes of each game.
 
-### P8-36 — Snapshot: a whole layout as a packed code
+### P8-37 — Snapshot: the export of a game, JSON or TOML
 
 - **Owner:** Small
-- **Depends on:** P8-35, O-137
-- **Files:** `crates/core/src/solver/packed.rs` (moves to a place that both use), `crates/core/src/solver/*/layout.rs`,
-  `crates/core/src/notation/**`, `docs/tech/architecture.md`, tests
+- **Depends on:** P8-35
+- **Files:** `src/snapshot.rs` and `src/snapshot/**` (new), `src/lib.rs`, `assets/snapshot/**` (new: the rules text of each
+  game and the guide), `docs/tech/snapshot.md` (new, a short description of the format), `docs/tech/architecture.md`, tests
 - **Scope:**
-  - The code uses the packed positions that the solver has (T-60): the trait `Word` of 64, 128 and 192 bits, `Writer`, `Reader`,
-    the check bits and the field lists of the games. The smallest word that the game needs is taken. There is no second
-    packing and no copy of a field list; the shared part moves out of the solver and the solver uses it from there.
-  - A solver layout is relative to the deal it started from. The code therefore names its format, the game, the rule options and
-    the seed, and then holds the word relative to the dealt layout.
-  - Where one word is not enough (Spider needs 523 bits and more, and a position that a solver layout does not take, such as an
-    ace left on a column), the same `Writer` fills several words of 64 bits with the flat form that P8-34 defines.
-  - The words are written as text in the character set of P8-34, with the check that finds a wrong or missing character.
-- **Acceptance:** the code of every position of a random playout in every variant and with every rule option is read back as the
-  same piles in the same order; one changed character is found; the solver table of seeds 0-49 is unchanged and not slower; the
-  PR shows the length of the code per game; the examples of P8-34 are tests.
+  - A pure function that makes the export from a `Session`, a view (player or full) and a format (JSON or TOML), with the
+    fields of P8-34 in their order. The same game gives the same bytes.
+  - One serde structure for both formats; JSON through `serde_json`, TOML through `toml`. A value TOML cannot hold (an
+    absent field) is left out, never written as an empty placeholder.
+  - The rules text of each game comes from `docs/wiki/rules/**`, shortened, never from memory; the guide explains the codes
+    and the views. Both are built into the program.
+- **Acceptance:** golden files for one game of each family in both formats; JSON and TOML read back into the same structure;
+  the player view holds no hidden card in any field, checked by two deals that differ only in hidden cards and give the
+  same player export; the moves of a full export replayed from the seed give its state; a variant without a rules text
+  fails a test; the PR shows the answers of an AI that got only one player export and was asked for the top cards and the
+  legal moves, checked against the export.
 
-### P8-37 — Snapshot: the JSON of a game
-
-- **Owner:** Small
-- **Depends on:** P8-36
-- **Files:** `src/snapshot.rs` and `src/snapshot/**` (new), `src/lib.rs`, `docs/tech/architecture.md`, tests
-- **Scope:** a pure function that makes the JSON from a `Session`, a level and a view, with the moves and the layout at the start
-  where the level has them. Stable order of the fields; the same game gives the same bytes.
-- **Acceptance:** the examples of P8-34 are golden files; the view for the player contains no hidden card in any field, checked
-  by comparing two deals that differ only in hidden cards; the moves replayed from the start give the state.
-
-### P8-38 — Snapshot: a meta file for every game
+### P8-40 — Snapshot: export the game from the board
 
 - **Owner:** Small
-- **Depends on:** P8-37
-- **Files:** `assets/snapshot/games/**` (new), `src/snapshot/**`, tests
-- **Scope:** one fixed file per game of the menu as P8-34 defines it, built into the program. The rules come from
-  `docs/wiki/rules/**` and not from memory.
-- **Acceptance:** a variant without a meta file fails a test; the piles, their numbers and the rule options in the file are
-  compared with the engine; every pile and kind of move that occurs in a playout is described.
-
-### P8-39 — Snapshot: JSON Schema and instructions, printed by the program
-
-- **Owner:** Small
-- **Depends on:** P8-38
-- **Files:** `assets/snapshot/schema.json`, `assets/snapshot/guide.md` (new), `src/cli.rs`, `src/main.rs`, `src/snapshot/**`,
-  `locales/*/cli.toml`, `docs/tech/snapshot.md`, tests
-- **Scope:** command-line options that print the schema, the meta file of a game and the instructions to standard output and
-  end. The instructions contain a ready prompt that can be given to an AI together with a snapshot: it explains how the format
-  works, what the codes mean, how to read a layout, how to name a move, how the packed code is built and that the readable fields
-  are to be used instead of unpacking it, and what the AI cannot know. The fullest level puts all of it into the snapshot.
-- **Acceptance:** every snapshot of the tests is valid against the schema, and a snapshot with a wrong field is not; each code of
-  P8-35 occurs in the instructions; the PR shows the answers of two different AI models that got only the prompt and a snapshot
-  and were asked for the top cards, the legal moves and the layout after one move, checked against the engine; the help text in every offered locale names the options.
-
-### P8-40 — Snapshot: save and copy it in the game
-
-- **Owner:** Small
-- **Depends on:** P8-39
+- **Depends on:** P8-37, P8-62
 - **Files:** `crates/tui/src/{action,input,settings,storage}.rs`, `crates/tui/src/input/**`, `crates/tui/src/settings/**`,
   `crates/tui/src/app/**`, `crates/tui/src/screens/{board,settings}/**`, `crates/tui/src/widgets/overlay/**`, `src/**` (the file),
   `locales/*/{board,help,settings}.toml`, tests
-- **Scope:** an action on the board that writes the snapshot to a file or copies it, as P8-34 decides, with a line that says where
-  it is. The level, the view and the moves are settings. The interface asks through a trait and knows neither files nor JSON.
-- **Acceptance:** tests by key and by mouse; a folder that cannot be written gives a message and the game goes on; an existing
-  file is never overwritten; every offered locale fits at 100 × 30.
+- **Scope:** a board command that writes the export as P8-34 says, with a status line that names the file. The format (JSON
+  or TOML) and the view (player or full) are settings, player view and JSON by default. The interface asks through a trait
+  and knows neither files, JSON nor TOML.
+- **Acceptance:** tests by key and by mouse; a folder that cannot be written gives a message and the game goes on; an
+  existing file is never overwritten; the help lists the command; every offered locale fits at 100 × 30.
 
-### P8-41 — Snapshot: JSON beside the pictures of the developer tools
+### P8-41 — Snapshot: the export beside the pictures of the developer tools
 
 - **Owner:** Small
 - **Depends on:** P8-37, P7-08
 - **Files:** `src/dev_bridge/**`, `docs/tech/dev-bridge.md`, `tests/integration/dev_bridge.rs`
-- **Scope:** `snapshot` of the bridge accepts `json_path` beside `svg_path` and `png_path`, with the level and the view, and a
-  batch run writes a `.json` with the same name beside each picture and lists it in the manifest.
-- **Acceptance:** the JSON and the picture of one frame belong to the same `frame_id`; two runs give identical files; a path that
-  cannot be written gives `ok: false`.
-
-### P8-42 — Snapshot: the code as a quick save
-
-- **Owner:** Small
-- **Depends on:** P8-40
-- **Files:** `crates/core/src/notation/**`, `crates/core/src/session.rs`, `crates/tui/src/screens/main_menu/**` (the seed screen),
-  `crates/tui/src/app/**`, `src/cli.rs`, `locales/*/{menu,cli}.toml`, `docs/tech/architecture.md`, tests
-- **Scope:** the code that P8-34 recommends for saving is in every snapshot, can be copied alone, and opens the game again: typed
-  or pasted on the seed screen, or given on the command line. What such a game can do (undo, statistics) follows P8-34. It is
-  an addition; the automatic save stays as it is.
-- **Acceptance:** for every variant a game in the middle is copied, opened again and has the same layout, options and counters; a
-  wrong, cut or newer code is refused with the reason and changes nothing; a running game is not lost without a question.
+- **Scope:** `snapshot` of the bridge accepts `json_path` beside `svg_path` and `png_path`, with the view (full by default
+  for the developer tools); a batch run writes a `.json` with the same name beside each picture and lists it in the
+  manifest.
+- **Acceptance:** the JSON and the picture of one frame belong to the same `frame_id`; two runs give identical files; a path
+  that cannot be written gives `ok: false`.
 
 ## Errors and logging
 
