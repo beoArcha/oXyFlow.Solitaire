@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 use rules::{
     KNOWN_CFG_TEST_MOD_VIOLATIONS, MANIFEST_RULES, RAW_COLOR_EXEMPT_FILES, SOURCE_RULES, SourceRule,
 };
-use source::{check_source, pattern_line, rule_files, source_text};
+use source::{check_source, rule_files, source_text};
 
 fn source_rule(path: &str) -> &'static SourceRule {
     let message = format!("no source rule row for {path}");
@@ -127,7 +127,6 @@ fn module_base_dir(file: &Path) -> PathBuf {
 
 #[test]
 fn cfg_test_mod_declarations_point_to_test_files() {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut violators = Vec::new();
     for rule in &SOURCE_RULES {
         for file in rule_files(rule) {
@@ -145,13 +144,7 @@ fn cfg_test_mod_declarations_point_to_test_files() {
                     .any(|candidate| candidate.exists() && code_view::is_test_file(candidate))
                 };
                 if !conventional {
-                    let relative = file
-                        .strip_prefix(manifest_dir)
-                        .unwrap_or(&file)
-                        .display()
-                        .to_string()
-                        .replace('\\', "/");
-                    violators.push(format!("{relative}: mod {name};"));
+                    violators.push(format!("{}: mod {name};", relative_to_manifest(&file)));
                 }
             }
         }
@@ -242,7 +235,6 @@ fn no_raw_colors_outside_theme_in_tui() {
         }
         let relative = relative_to_manifest(&file);
         if relative.starts_with("crates/tui/src/theme/")
-            || relative == "crates/tui/src/widgets/language_picker/draw.rs"
             || RAW_COLOR_EXEMPT_FILES
                 .iter()
                 .any(|(path, _)| *path == relative)
@@ -273,12 +265,12 @@ fn tui_never_calls_oxysol_core_deal_directly() {
         }
         let relative = relative_to_manifest(&file);
         let view = code_view::code_view(&source_text(&file));
-        let line = pattern_line(&view, "oxysol_core::deal");
+        let (compact, compact_lines) = code_view::compact_code_view_lines(&view);
+        let line = source::compact_pattern_line(&compact, &compact_lines, "oxysol_core::deal");
         assert!(
             line == 0,
             "{relative}:{line}: direct `oxysol_core::deal` call; deal only through Session"
         );
-        let compact = code_view::compact_code_view(&view);
         for needle in ["deal(", "deal_with("] {
             let mut rest = &compact[..];
             while let Some(at) = rest.find(needle) {
@@ -287,7 +279,7 @@ fn tui_never_calls_oxysol_core_deal_directly() {
                     || before.is_some_and(|c| c.is_alphanumeric() || c == '_');
                 let fn_def = rest[..at].trim_end().ends_with("fn");
                 let upto = rest.as_ptr() as usize - compact.as_ptr() as usize + at;
-                let line_no = compact[..upto].matches('\n').count() + 1;
+                let line_no = compact_lines[compact[..upto].chars().count()];
                 assert!(
                     path_or_method || fn_def,
                     "{relative}:{line_no}: bare `{needle}` call; deal only through Session and the tui Query"

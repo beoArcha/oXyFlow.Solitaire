@@ -30,6 +30,11 @@ pub struct ManifestRule {
     pub without_default_features: &'static [&'static str],
     /// `(feature, entry)` pairs the feature must enable (e.g. `"dep:oxysol-snapshot"`).
     pub features_contain: &'static [(&'static str, &'static str)],
+    /// `(dependency, feature entry)` pairs that dependency must not enable
+    /// through its own `features` list.
+    pub dep_feature_forbidden: &'static [(&'static str, &'static str)],
+    /// Feature entries no feature of this package may contain.
+    pub feature_forbidden_entries: &'static [&'static str],
     pub publish_false: bool,
     pub dependencies: SectionRule,
     pub dev_dependencies: SectionRule,
@@ -70,12 +75,19 @@ const GROUPED_IO_TIME_PROCESS: [&str; 7] = ["fs", "io", "env", "time", "net", "p
 
 const GROUPED_FS_ENV_NET_PROCESS: [&str; 4] = ["fs", "env", "net", "process"];
 
-/// Tui files allowed to mention `Color::` outside `theme/` and the language
-/// picker draw code, each with the reason it constructs no color.
-pub const RAW_COLOR_EXEMPT_FILES: [(&str, &str); 1] = [(
-    "crates/tui/src/widgets/moves.rs",
-    "matches a theme Rgb triple out to (r, g, b); it constructs no color",
-)];
+/// Every tui file allowed to mention `Color::` outside `theme/` (the rule's
+/// scope), each with the reason it needs the raw color.
+pub const RAW_COLOR_EXEMPT_FILES: [(&str, &str); 2] = [
+    (
+        "crates/tui/src/widgets/moves.rs",
+        "matches a theme Rgb triple out to (r, g, b); it constructs no color",
+    ),
+    (
+        "crates/tui/src/widgets/language_picker/draw.rs",
+        "draws locale flag artwork from raw RGB pixels; resolves them through \
+         theme::palette::swatch with Color::White as the Ansi16 fallback",
+    ),
+];
 
 pub const MANIFEST_RULES: [ManifestRule; 9] = [
     ManifestRule {
@@ -83,6 +95,8 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         required: &["rusqlite", "oxysol-tui", "oxysol-core", "oxysol-audio"],
         optional: &["oxysol-snapshot", "oxysol-mcp"],
         without_default_features: &[],
+        dep_feature_forbidden: &[],
+        feature_forbidden_entries: &[],
         features_contain: &[
             ("dev-bridge", "dep:oxysol-snapshot"),
             ("dev-mcp", "dep:oxysol-mcp"),
@@ -106,7 +120,7 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
             "tracing-subscriber",
         ]),
         dev_dependencies: SectionRule::Allow(&["midly", "oxysol-music", "tempfile"]),
-        build_dependencies: SectionRule::Allow(&["toml"]),
+        build_dependencies: SectionRule::Allow(&["toml", "winresource"]),
         forbidden: &["oxysol-mst"],
         dependencies_forbidden: &["cpal", "oxysol-music"],
         dev_dependencies_forbidden: &["cpal", "oxysol-snapshot", "oxysol-mcp"],
@@ -117,6 +131,8 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         required: &[],
         optional: &[],
         without_default_features: &[],
+        dep_feature_forbidden: &[],
+        feature_forbidden_entries: &[],
         features_contain: &[],
         publish_false: false,
         dependencies: SectionRule::Allow(&["serde", "thiserror"]),
@@ -139,6 +155,8 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         required: &["oxysol-core"],
         optional: &[],
         without_default_features: &[],
+        dep_feature_forbidden: &[],
+        feature_forbidden_entries: &[],
         features_contain: &[],
         publish_false: false,
         dependencies: SectionRule::Allow(&[
@@ -168,6 +186,8 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         required: &[],
         optional: &[],
         without_default_features: &[],
+        dep_feature_forbidden: &[],
+        feature_forbidden_entries: &[],
         features_contain: &[],
         publish_false: false,
         dependencies: SectionRule::Allow(&["midly", "serde", "thiserror"]),
@@ -183,6 +203,8 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         required: &["oxysol-music"],
         optional: &["cpal"],
         without_default_features: &[],
+        dep_feature_forbidden: &[],
+        feature_forbidden_entries: &[],
         features_contain: &[],
         publish_false: false,
         dependencies: SectionRule::Allow(&[
@@ -205,6 +227,8 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         required: &["oxysol-music"],
         optional: &[],
         without_default_features: &[],
+        dep_feature_forbidden: &[],
+        feature_forbidden_entries: &[],
         features_contain: &[],
         publish_false: false,
         dependencies: SectionRule::Allow(&["oxysol-music", "midly", "thiserror"]),
@@ -220,6 +244,8 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         required: &[],
         optional: &[],
         without_default_features: &[],
+        dep_feature_forbidden: &[],
+        feature_forbidden_entries: &[],
         features_contain: &[],
         publish_false: true,
         dependencies: SectionRule::Allow(&["ratatui", "resvg", "thiserror"]),
@@ -235,6 +261,8 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         required: &[],
         optional: &[],
         without_default_features: &[],
+        dep_feature_forbidden: &[],
+        feature_forbidden_entries: &[],
         features_contain: &[],
         publish_false: true,
         dependencies: SectionRule::Allow(&[
@@ -258,6 +286,11 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         required: &["oxysol-audio"],
         optional: &["oxysol-core", "oxysol-snapshot", "oxysol-tui", "ratatui"],
         without_default_features: &["oxysol-audio"],
+        dep_feature_forbidden: &[
+            ("oxysol-audio", "device"),
+            ("oxysol-audio", "oxysol-audio/device"),
+        ],
+        feature_forbidden_entries: &["oxysol-audio/device"],
         features_contain: &[("art", "dep:oxysol-snapshot")],
         publish_false: false,
         dependencies: SectionRule::Allow(&[

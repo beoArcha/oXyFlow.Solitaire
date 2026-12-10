@@ -631,7 +631,7 @@ Content (PR 2): every new or stricter rule below was run once against deliberate
 | Tui source purity | non-test tui code uses no `std::fs`/`env`/`net`/`process` and no printing (`std::io` stays: terminal stdout and `io::Error` types; `std::time` stays: the game clock) | `std::fs::metadata` scratch file in tui |
 | Snapshot source purity | non-test snapshot code uses no files/clock/network/process/thread and no printing (`std::io` grouped/plain stays for the `Write` trait in the rasterizer) | `std::time::Instant::now` scratch file in snapshot |
 | Mcp knows no game crate | no `oxysol_core` name in mcp sources (its `std::fs` PNG read-back is its own business; AGENTS.md bans no files there) | scratch file mentioning `oxysol_core::Variant` in mcp-server |
-| No raw colors outside theme | no `Color::` construction in non-test tui code outside `theme/**` and `widgets/language_picker/draw.rs`; one exempt file with reason (`widgets/moves.rs` matches a theme RGB triple out, constructs none) | `Color::Rgb(1, 2, 3)` scratch file in tui |
+| No raw colors outside theme | no `Color::` construction in non-test tui code outside `theme/**` and `widgets/language_picker/draw.rs`; the only exemptions are the tabled files in `RAW_COLOR_EXEMPT_FILES` (`widgets/moves.rs` match pattern; language picker draw resolves flag RGB via `palette::swatch`) | `Color::Rgb(1, 2, 3)` scratch file in tui |
 | Tui deals only through its own Query | no `oxysol_core::deal` and no bare `deal(`/`deal_with(` call in non-test tui code | scratch files with `oxysol_core::deal` and with bare `deal(1)` |
 
 Every boundary of `AGENTS.md` ("Architecture boundaries"), and where it lives now:

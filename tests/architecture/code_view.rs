@@ -44,7 +44,9 @@ pub fn cfg_test_mod_declarations(text: &str) -> Vec<(String, Option<String>)> {
             && is_cfg_test(&chars, i)
             && let Some((name, mod_at)) = cfg_test_mod_declaration_name(&chars, i)
         {
-            declarations.push((name, path_attribute(&raw, i, mod_at)));
+            let path = path_attribute(&raw, i, mod_at)
+                .or_else(|| previous_path_attribute(&raw, &chars, i));
+            declarations.push((name, path));
         }
         i += 1;
     }
@@ -65,11 +67,51 @@ fn cfg_test_mod_declaration_name(chars: &[char], hash: usize) -> Option<(String,
 /// The `#[path = "..."]` value between `from` and `to` in the raw text.
 fn path_attribute(raw: &[char], from: usize, to: usize) -> Option<String> {
     let segment: String = raw[from..to].iter().collect();
+    extract_path_value(&segment)
+}
+
+fn extract_path_value(segment: &str) -> Option<String> {
     let at = segment.find("#[path")?;
     let rest = &segment[at..];
     let open = rest.find('"')?;
     let close = rest[open + 1..].find('"')? + open + 1;
     Some(rest[open + 1..close].to_string())
+}
+
+/// The `#[path = "..."]` value of the attribute immediately before the
+/// attribute at `hash` in the blanked view (the `#[path]`-first order).
+fn previous_path_attribute(raw: &[char], blanked: &[char], hash: usize) -> Option<String> {
+    let mut end = hash;
+    while end > 0 && blanked[end - 1].is_whitespace() {
+        end -= 1;
+    }
+    if blanked.get(end.wrapping_sub(1)) != Some(&']') {
+        return None;
+    }
+    let mut depth = 0usize;
+    let mut start = end;
+    let mut pos = end;
+    while pos > 0 {
+        pos -= 1;
+        match blanked[pos] {
+            ']' => depth += 1,
+            '[' => {
+                depth -= 1;
+                if depth == 0 {
+                    start = pos;
+                    break;
+                }
+            }
+            _ => {}
+        }
+    }
+    let from = if start > 0 && blanked[start - 1] == '#' {
+        start - 1
+    } else {
+        start
+    };
+    let segment: String = raw[from..end].iter().collect();
+    extract_path_value(&segment)
 }
 
 fn after_cfg_test_mod(chars: &[char], hash: usize) -> Option<(usize, usize, usize)> {
@@ -150,35 +192,47 @@ pub fn std_group_members(compact: &str) -> Vec<String> {
     members
 }
 
-/// `view` with whitespace around punctuation removed (runs elsewhere collapsed
-/// to one space), so spaced (`std :: fs`) and grouped (`std::{fs}`) forms match
-/// the same patterns as the compact ones. Line breaks are preserved.
+/// `view` with whitespace around punctuation removed and every other
+/// whitespace run (line breaks included) collapsed to one space, so spaced
+/// (`std :: fs`), split (`std::` newline `fs`) and grouped (`std::{fs}`) forms
+/// match the same patterns as the compact ones.
 pub fn compact_code_view(view: &str) -> String {
+    compact_code_view_lines(view).0
+}
+
+/// Like [`compact_code_view`], plus the original 1-based line of every output
+/// character, so a match in the compact text still names its source line.
+pub fn compact_code_view_lines(view: &str) -> (String, Vec<usize>) {
+    let is_ws = |c: char| matches!(c, ' ' | '\t' | '\n' | '\r');
     let chars: Vec<char> = view.chars().collect();
     let mut out = String::new();
+    let mut lines: Vec<usize> = Vec::new();
+    let mut line = 1usize;
     let mut i = 0;
     while i < chars.len() {
         let c = chars[i];
-        if c == ' ' || c == '\t' {
+        if is_ws(c) {
             let prev = out.chars().last();
-            let next = chars[i..]
-                .iter()
-                .copied()
-                .find(|ch| *ch != ' ' && *ch != '\t');
+            let next = chars[i..].iter().copied().find(|ch| !is_ws(*ch));
             let punct =
                 |o: Option<char>| matches!(o, Some(':' | '!' | '{' | '}' | ',' | '(' | ')'));
             if !(punct(prev) || punct(next)) {
                 out.push(' ');
+                lines.push(line);
             }
-            while i < chars.len() && (chars[i] == ' ' || chars[i] == '\t') {
+            while i < chars.len() && is_ws(chars[i]) {
+                if chars[i] == '\n' {
+                    line += 1;
+                }
                 i += 1;
             }
         } else {
             out.push(c);
+            lines.push(line);
             i += 1;
         }
     }
-    out
+    (out, lines)
 }
 
 fn pair(chars: &[char], i: usize) -> (char, char) {
@@ -456,7 +510,10 @@ fn matching_brace(chars: &[char], open: usize) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
-    use super::{code_view, compact_code_view, is_test_file, std_group_members};
+    use super::{
+        cfg_test_mod_declarations, code_view, compact_code_view, compact_code_view_lines,
+        is_test_file, std_group_members,
+    };
     use std::path::Path;
 
     fn hides(before: &str, needle: &str) {
@@ -581,6 +638,38 @@ mod tests {
         let members = std_group_members(&grouped);
         assert_eq!(members, ["fs", "io"], "compact view: {grouped}");
         assert!(grouped.contains("fn real"), "compact view: {grouped}");
+    }
+
+    #[test]
+    fn compact_view_joins_imports_split_across_lines() {
+        let spaced = compact_code_view(&code_view("use std::\n    fs;\nfn real() {}"));
+        assert!(spaced.contains("std::fs"), "compact view: {spaced}");
+        let grouped =
+            compact_code_view(&code_view("use std::{\n    fs,\n    io,\n};\nfn real() {}"));
+        assert_eq!(
+            std_group_members(&grouped),
+            ["fs", "io"],
+            "compact view: {grouped}"
+        );
+        let (compact, lines) =
+            compact_code_view_lines(&code_view("let a = 1;\nuse std::\n    fs;"));
+        let at = compact.find("std::fs").expect("spaced import over lines");
+        let char_at = compact[..at].chars().count();
+        assert_eq!(lines[char_at], 2, "compact view: {compact}");
+    }
+
+    #[test]
+    fn cfg_test_mod_declarations_collect_path_attribute_in_both_orders() {
+        let after = "#[cfg(test)]\n#[path = \"x_tests.rs\"]\nmod tests;";
+        assert_eq!(
+            cfg_test_mod_declarations(after),
+            [("tests".to_string(), Some("x_tests.rs".to_string()))]
+        );
+        let before = "#[path = \"x_tests.rs\"]\n#[cfg(test)]\nmod tests;";
+        assert_eq!(
+            cfg_test_mod_declarations(before),
+            [("tests".to_string(), Some("x_tests.rs".to_string()))]
+        );
     }
 
     #[test]
