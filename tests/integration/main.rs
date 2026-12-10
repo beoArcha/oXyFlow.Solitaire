@@ -23,7 +23,6 @@ mod dev_bridge_script_refusals;
 mod dev_bridge_script_strict;
 #[cfg(feature = "dev-mcp")]
 mod dev_mcp;
-mod guide_setting;
 mod migration;
 mod sqlite_storage;
 mod support;

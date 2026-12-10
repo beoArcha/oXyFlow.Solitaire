@@ -1,5 +1,5 @@
 //! The application as the integration tests run it: test dependencies, a clock the test moves by
-//! hand, and key presses.
+//! hand, key presses, and a wait that ends on a condition.
 
 use std::time::{Duration, Instant};
 
@@ -10,8 +10,8 @@ use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use oxysol_tui::theme::UserTheme;
 use oxysol_tui::widgets::overlay::TextDialog;
 use oxysol_tui::{
-    App, Audio, AudioStatus, Deps, Input, Modal, NullAudio, NullClipboard, NullSolver, Storage,
-    Zone,
+    App, Audio, AudioStatus, Deps, Input, Modal, NullAudio, NullClipboard, NullSolver, Solver,
+    Storage, Zone,
 };
 
 const CAPS: TerminalCaps = TerminalCaps {
@@ -21,6 +21,11 @@ const CAPS: TerminalCaps = TerminalCaps {
 };
 const VERSION: &str = "0.0.0-test";
 const CELEBRATION_SEED: u64 = 0;
+/// The guard against a test that waits forever. A wait ends on its condition, not on this clock: a
+/// busy machine takes as long as it needs.
+const WAIT_LIMIT: Duration = Duration::from_secs(60);
+/// The pause between two ticks of a wait: long enough for a worker thread to get its turn.
+const WAIT_PAUSE: Duration = Duration::from_millis(1);
 
 /// An [`App`] with test dependencies and a clock that only the test moves.
 pub(crate) struct TestApp {
@@ -39,7 +44,14 @@ impl TestApp {
     }
 
     pub(crate) fn with_audio(storage: Box<dyn Storage>, audio: Box<dyn Audio>, seed: u64) -> Self {
-        Self::build(storage, audio, seed, UserTheme::Missing)
+        Self::build(
+            storage,
+            audio,
+            Box::new(NullSolver::default()),
+            seed,
+            None,
+            UserTheme::Missing,
+        )
     }
 
     pub(crate) fn with_user_theme(
@@ -50,15 +62,36 @@ impl TestApp {
         Self::build(
             storage,
             Box::new(NullAudio::new(AudioStatus::NotBuilt)),
+            Box::new(NullSolver::default()),
             seed,
+            None,
             user_theme,
+        )
+    }
+
+    /// An application with `solver` behind the winnability check, already offering the games of
+    /// `start_seed` as if the seed had been typed on the menu.
+    pub(crate) fn with_solver(
+        storage: Box<dyn Storage>,
+        solver: Box<dyn Solver>,
+        start_seed: u64,
+    ) -> Self {
+        Self::build(
+            storage,
+            Box::new(NullAudio::new(AudioStatus::NotBuilt)),
+            solver,
+            start_seed,
+            Some(start_seed),
+            UserTheme::Missing,
         )
     }
 
     fn build(
         storage: Box<dyn Storage>,
         audio: Box<dyn Audio>,
+        solver: Box<dyn Solver>,
         seed: u64,
+        start_seed: Option<u64>,
         user_theme: UserTheme,
     ) -> Self {
         let app = App::new(Deps {
@@ -68,10 +101,10 @@ impl TestApp {
             caps: CAPS,
             seeds: Box::new(move || seed),
             celebration_seed: CELEBRATION_SEED,
-            start_seed: None,
+            start_seed,
             sound_styles: style_list(),
             user_theme,
-            solver: Box::new(NullSolver::default()),
+            solver,
             display: DisplayDeps::none(),
             version: VERSION,
             zone: Zone::Utc,
@@ -112,11 +145,33 @@ impl TestApp {
         self.tick_at(now);
     }
 
+    /// Ticks the application until `done` holds, pausing between the ticks so that a worker thread
+    /// outside the application gets its turn. Only a build that never reaches the condition fails.
+    pub(crate) fn tick_until(&mut self, mut done: impl FnMut() -> bool) {
+        let deadline = Instant::now() + WAIT_LIMIT;
+        while !done() {
+            assert!(
+                Instant::now() < deadline,
+                "the application did not reach the expected state within {WAIT_LIMIT:?}"
+            );
+            self.app.handle(Input::Tick, self.now);
+            std::thread::sleep(WAIT_PAUSE);
+        }
+    }
+
     /// Whether an alert dialog is open.
     pub(crate) fn alert(&self) -> bool {
         matches!(
             self.app.modal(),
             Some(Modal::Text(TextDialog::Alert { .. }))
         )
+    }
+
+    /// The localization key of the open alert, if an alert is open.
+    pub(crate) fn alert_key(&self) -> Option<&'static str> {
+        match self.app.modal() {
+            Some(Modal::Text(TextDialog::Alert { message })) => Some(message),
+            _ => None,
+        }
     }
 }
