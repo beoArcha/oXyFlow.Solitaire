@@ -62,6 +62,22 @@ still arriving.
     <td><img alt="Pyramid" src="docs/site/src/img/en/pyramid.svg"></td>
   </tr>
   <tr>
+    <td><img alt="Yukon" src="docs/site/src/img/en/yukon.svg"></td>
+    <td><img alt="Scorpion" src="docs/site/src/img/en/scorpion.svg"></td>
+  </tr>
+  <tr>
+    <td><img alt="Wasp" src="docs/site/src/img/en/wasp.svg"></td>
+    <td><img alt="Three Blind Mice" src="docs/site/src/img/en/three-blind-mice.svg"></td>
+  </tr>
+  <tr>
+    <td><img alt="Golf" src="docs/site/src/img/en/golf.svg"></td>
+    <td><img alt="TriPeaks" src="docs/site/src/img/en/tripeaks.svg"></td>
+  </tr>
+  <tr>
+    <td><img alt="The Achievements screen" src="docs/site/src/img/en/achievements.svg"></td>
+    <td><img alt="The Dracula theme" src="docs/site/src/img/en/theme-dracula.svg"></td>
+  </tr>
+  <tr>
     <td><img alt="The High contrast theme" src="docs/site/src/img/en/theme-high-contrast.svg"></td>
     <td><img alt="The Light theme" src="docs/site/src/img/en/theme-light.svg"></td>
   </tr>
