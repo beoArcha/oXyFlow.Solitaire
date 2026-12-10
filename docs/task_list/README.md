@@ -31,7 +31,7 @@ Roles name a model tier, never a model (decision R-26). The orchestrator picks a
 | Tier | Examples |
 |---|---|
 | Huge (very large) | Fable, Astra, Carbon |
-| Large | Opus, Son Neo |
+| Large | Opus, Neon |
 | Medium | Sonnet, Terra, Hydrogen |
 | Small | Haiku, Luna |
 | Very small | local models of 10B to 60B parameters |
@@ -216,9 +216,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P3-38 | Run selection wraps around: Down or `-` on the top card selects the whole run | Haiku | P3-26 | DONE |
 | O-28 | Focused card drawn with a gap of felt inside its face | Haiku | — | DONE |
 | O-29 | Screen-specific labels for Select and Back | Haiku | P3-26 | DONE |
-| O-31 | Widen a console window the game owns to 130 columns | Antigravity (Beo) | — | DONE |
-| O-32 | Easy restart from the beginning, confirmed like Quit | Antigravity (Dad) | P3-27 | DONE |
-| O-33 | Statistics: scroll bars and a winnable mark per game | Antigravity (Oxy) | O-23, P3-24 | DONE |
+| O-31 | Widen a console window the game owns to 130 columns | Antigravity | — | DONE |
+| O-32 | Easy restart from the beginning, confirmed like Quit | Antigravity | P3-27 | DONE |
+| O-33 | Statistics: scroll bars and a winnable mark per game | Antigravity | O-23, P3-24 | DONE |
 
 ### Phase 4 (0.4.x) — Workflow, fixes, first card style and game
 
