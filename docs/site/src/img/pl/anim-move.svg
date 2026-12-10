@@ -2,7 +2,7 @@
 <title>Animacja: kursor podnosi asa trefl i kładzie go na stosie końcowym</title>
 <style>.d{visibility:hidden;animation-duration:5320ms;animation-iteration-count:infinite;animation-timing-function:step-end}@media (prefers-reduced-motion:reduce){.d{animation:none;visibility:visible}}@keyframes k1{0%,16.916%{visibility:hidden}16.917%,100%{visibility:visible}}@keyframes k2{0%,21.804%{visibility:hidden}21.805%,100%{visibility:visible}}@keyframes k3{0%,26.691%{visibility:hidden}26.692%,100%{visibility:visible}}@keyframes k5{0%,54.886%{visibility:hidden}54.887%,100%{visibility:visible}}@keyframes k6{0%,66.164%{visibility:hidden}66.165%,100%{visibility:visible}}</style>
 <rect width="1080" height="646" fill="#181c26"/>
-<g shape-rendering="crispEdges" font-family="'Cascadia Mono','DejaVu Sans Mono','Menlo','Consolas','Liberation Mono',monospace" font-size="15">
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
 <text x="234 243 252 261 270 279 288 297 306" y="14" fill="#8cbeff">Klondike,</text>
 <text x="324" y="14" fill="#8cbeff">1</text>
 <text x="342 351 360 369 378" y="14" fill="#8cbeff">karta</text>
@@ -284,6 +284,10 @@
 <text x="135 144" y="622" fill="#e8ecf4">1:</text>
 <text x="162 171 180 189 198 207 216" y="622" fill="#e8ecf4">czwórka</text>
 <text x="234 243 252 261" y="622" fill="#e8ecf4">karo</text>
+<text x="837" y="622" fill="#96e6a0">☺</text>
+<text x="855 864 873 882 891 900 909 918 927 936 945 954" y="622" fill="#96e6a0">Osiągnięcie:</text>
+<text x="972 981 990 999 1008 1017 1026 1035" y="622" fill="#96e6a0">Pierwsza</text>
+<text x="1053 1062 1071" y="622" fill="#96e6a0">gra</text>
 <rect x="0" y="627" width="1080" height="19" fill="#242a3a"/>
 <text x="0 9 18 27 36 45 54" y="641" fill="#e8ecf4">Możesz:</text>
 <text x="72 81" y="641" fill="#8cbeff">s:</text>
@@ -863,8 +867,8 @@
 <text x="180 189" y="622" fill="#e8ecf4">4:</text>
 <text x="207 216" y="622" fill="#e8ecf4">as</text>
 <text x="234 243 252 261 270" y="622" fill="#e8ecf4">trefl</text>
-<rect x="891" y="608" width="189" height="19" fill="#242a3a"/>
-<text x="891" y="622" fill="#96e6a0">✓</text>
+<rect x="837" y="608" width="243" height="19" fill="#242a3a"/>
+<text x="891" y="622" fill="#96e6a0">√</text>
 <text x="909 918 927 936 945" y="622" fill="#96e6a0">Karty</text>
 <text x="963 972 981 990 999 1008 1017 1026 1035 1044 1053 1062 1071" y="622" fill="#96e6a0">przeniesione.</text>
 <rect x="72" y="627" width="918" height="19" fill="#242a3a"/>

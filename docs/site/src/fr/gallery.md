@@ -23,6 +23,30 @@ le programme affiche.
 
 ![Pyramide](../img/fr/pyramid.svg)
 
+### Yukon
+
+![Yukon](../img/fr/yukon.svg)
+
+### Scorpion
+
+![Scorpion](../img/fr/scorpion.svg)
+
+### Guêpe
+
+![Guêpe](../img/fr/wasp.svg)
+
+### Trois souris aveugles
+
+![Trois souris aveugles](../img/fr/three-blind-mice.svg)
+
+### Golf
+
+![Golf](../img/fr/golf.svg)
+
+### TriPeaks
+
+![TriPeaks](../img/fr/tripeaks.svg)
+
 ## Écrans
 
 ### Menu principal
@@ -40,6 +64,10 @@ le programme affiche.
 ### Indices et panneau du guide
 
 ![Un indice signalé sur le plateau et expliqué dans le panneau du guide](../img/fr/guide.svg)
+
+### Succès
+
+![L’écran des succès](../img/fr/achievements.svg)
 
 ## Animations
 
@@ -59,4 +87,14 @@ Si votre système demande de réduire les animations, elles affichent leur derni
 
 ## Thèmes
 
-Les cinq thèmes sont sur la [page des fonctionnalités](features.md#thèmes-et-accessibilité).
+Les cinq thèmes, chacun sur la même position :
+
+![Le thème Sombre](../img/fr/theme-dark.svg)
+
+![Le thème Clair](../img/fr/theme-light.svg)
+
+![Le thème Contraste élevé](../img/fr/theme-high-contrast.svg)
+
+![Le thème Monokai](../img/fr/theme-monokai.svg)
+
+![Le thème Dracula](../img/fr/theme-dracula.svg)

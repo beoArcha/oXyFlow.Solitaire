@@ -23,6 +23,30 @@ Programm zeichnet.
 
 ![Pyramide](../img/de/pyramid.svg)
 
+### Yukon
+
+![Yukon](../img/de/yukon.svg)
+
+### Skorpion
+
+![Skorpion](../img/de/scorpion.svg)
+
+### Wespe
+
+![Wespe](../img/de/wasp.svg)
+
+### Drei blinde Mäuse
+
+![Drei blinde Mäuse](../img/de/three-blind-mice.svg)
+
+### Golf
+
+![Golf](../img/de/golf.svg)
+
+### TriPeaks
+
+![TriPeaks](../img/de/tripeaks.svg)
+
 ## Bildschirme
 
 ### Hauptmenü
@@ -40,6 +64,10 @@ Programm zeichnet.
 ### Hinweise und die Leitfaden-Leiste
 
 ![Ein Hinweis, auf dem Spielfeld markiert und in der Leitfaden-Leiste erklärt](../img/de/guide.svg)
+
+### Erfolge
+
+![Der Bildschirm Erfolge](../img/de/achievements.svg)
 
 ## Animationen
 
@@ -59,4 +87,14 @@ Wenn dein System reduzierte Bewegung wünscht, zeigen die Animationen ihr letzte
 
 ## Designs
 
-Die fünf Designs stehen auf der [Seite Funktionen](features.md#designs-und-barrierefreiheit).
+Die fünf Designs, alle auf derselben Position:
+
+![Das Design Dunkel](../img/de/theme-dark.svg)
+
+![Das Design Hell](../img/de/theme-light.svg)
+
+![Das Design Hoher Kontrast](../img/de/theme-high-contrast.svg)
+
+![Das Design Monokai](../img/de/theme-monokai.svg)
+
+![Das Design Dracula](../img/de/theme-dracula.svg)

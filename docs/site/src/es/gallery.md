@@ -23,6 +23,30 @@ que dibuja el programa.
 
 ![Pirámide](../img/es/pyramid.svg)
 
+### Yukon
+
+![Yukon](../img/es/yukon.svg)
+
+### Escorpión
+
+![Escorpión](../img/es/scorpion.svg)
+
+### Avispa
+
+![Avispa](../img/es/wasp.svg)
+
+### Tres ratones ciegos
+
+![Tres ratones ciegos](../img/es/three-blind-mice.svg)
+
+### Golf
+
+![Golf](../img/es/golf.svg)
+
+### TriPeaks
+
+![TriPeaks](../img/es/tripeaks.svg)
+
 ## Pantallas
 
 ### Menú principal
@@ -40,6 +64,10 @@ que dibuja el programa.
 ### Pistas y el panel de la guía
 
 ![Una pista marcada en el tablero y explicada en el panel de la guía](../img/es/guide.svg)
+
+### Logros
+
+![La pantalla de logros](../img/es/achievements.svg)
 
 ## Animaciones
 
@@ -59,4 +87,14 @@ Si tu sistema pide reducir el movimiento, las animaciones muestran su último fo
 
 ## Temas
 
-Los cinco temas están en la [página de funciones](features.md#temas-y-accesibilidad).
+Los cinco temas, cada uno en la misma posición:
+
+![El tema Oscuro](../img/es/theme-dark.svg)
+
+![El tema Claro](../img/es/theme-light.svg)
+
+![El tema Alto contraste](../img/es/theme-high-contrast.svg)
+
+![El tema Monokai](../img/es/theme-monokai.svg)
+
+![El tema Dracula](../img/es/theme-dracula.svg)
