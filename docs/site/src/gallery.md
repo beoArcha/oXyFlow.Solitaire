@@ -23,6 +23,30 @@ program draws.
 
 ![Pyramid](img/en/pyramid.svg)
 
+### Yukon
+
+![Yukon](img/en/yukon.svg)
+
+### Scorpion
+
+![Scorpion](img/en/scorpion.svg)
+
+### Wasp
+
+![Wasp](img/en/wasp.svg)
+
+### Three Blind Mice
+
+![Three Blind Mice](img/en/three-blind-mice.svg)
+
+### Golf
+
+![Golf](img/en/golf.svg)
+
+### TriPeaks
+
+![TriPeaks](img/en/tripeaks.svg)
+
 ## Screens
 
 ### Main menu
@@ -40,6 +64,10 @@ program draws.
 ### Hints and the guide panel
 
 ![A hint marked on the board, explained in the guide panel](img/en/guide.svg)
+
+### Achievements
+
+![The Achievements screen](img/en/achievements.svg)
 
 ## Animations
 
@@ -59,4 +87,14 @@ If your system asks for reduced motion, the animations show their last frame ins
 
 ## Themes
 
-The five themes are on the [features page](features.md#themes-and-accessibility).
+The five themes, each on the same position:
+
+![The Dark theme](img/en/theme-dark.svg)
+
+![The Light theme](img/en/theme-light.svg)
+
+![The High contrast theme](img/en/theme-high-contrast.svg)
+
+![The Monokai theme](img/en/theme-monokai.svg)
+
+![The Dracula theme](img/en/theme-dracula.svg)

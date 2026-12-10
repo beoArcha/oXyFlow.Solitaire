@@ -23,6 +23,30 @@
 
 ![Піраміда](../img/uk/pyramid.svg)
 
+### Юкон
+
+![Юкон](../img/uk/yukon.svg)
+
+### Скорпіон
+
+![Скорпіон](../img/uk/scorpion.svg)
+
+### Оса
+
+![Оса](../img/uk/wasp.svg)
+
+### Три сліпі миші
+
+![Три сліпі миші](../img/uk/three-blind-mice.svg)
+
+### Гольф
+
+![Гольф](../img/uk/golf.svg)
+
+### TriPeaks
+
+![TriPeaks](../img/uk/tripeaks.svg)
+
 ## Екрани
 
 ### Головне меню
@@ -40,6 +64,10 @@
 ### Підказки та панель гіда
 
 ![Підказка, позначена на полі й пояснена в панелі гіда](../img/uk/guide.svg)
+
+### Досягнення
+
+![Екран досягнень](../img/uk/achievements.svg)
 
 ## Анімації
 
@@ -59,4 +87,14 @@
 
 ## Теми
 
-П’ять тем показано на [сторінці можливостей](features.md#Теми-та-доступність).
+П’ять тем, кожна на тій самій позиції:
+
+![Тема Темна](../img/uk/theme-dark.svg)
+
+![Тема Світла](../img/uk/theme-light.svg)
+
+![Тема Високий контраст](../img/uk/theme-high-contrast.svg)
+
+![Тема Monokai](../img/uk/theme-monokai.svg)
+
+![Тема Dracula](../img/uk/theme-dracula.svg)

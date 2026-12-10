@@ -23,6 +23,30 @@ rysuje program.
 
 ![Piramida](../img/pl/pyramid.svg)
 
+### Yukon
+
+![Yukon](../img/pl/yukon.svg)
+
+### Skorpion
+
+![Skorpion](../img/pl/scorpion.svg)
+
+### Osa
+
+![Osa](../img/pl/wasp.svg)
+
+### Trzy ślepe myszki
+
+![Trzy ślepe myszki](../img/pl/three-blind-mice.svg)
+
+### Golf
+
+![Golf](../img/pl/golf.svg)
+
+### TriPeaks
+
+![TriPeaks](../img/pl/tripeaks.svg)
+
 ## Ekrany
 
 ### Menu główne
@@ -40,6 +64,10 @@ rysuje program.
 ### Podpowiedzi i panel przewodnika
 
 ![Podpowiedź zaznaczona na planszy i opisana w panelu przewodnika](../img/pl/guide.svg)
+
+### Osiągnięcia
+
+![Ekran osiągnięć](../img/pl/achievements.svg)
 
 ## Animacje
 
@@ -59,4 +87,14 @@ Jeśli system prosi o ograniczenie ruchu, animacje pokazują ostatnią klatkę z
 
 ## Motywy
 
-Pięć motywów jest na [stronie funkcji](features.md#motywy-i-dostępność).
+Pięć motywów, każdy na tej samej pozycji:
+
+![Motyw Ciemny](../img/pl/theme-dark.svg)
+
+![Motyw Jasny](../img/pl/theme-light.svg)
+
+![Motyw Wysoki kontrast](../img/pl/theme-high-contrast.svg)
+
+![Motyw Monokai](../img/pl/theme-monokai.svg)
+
+![Motyw Dracula](../img/pl/theme-dracula.svg)
