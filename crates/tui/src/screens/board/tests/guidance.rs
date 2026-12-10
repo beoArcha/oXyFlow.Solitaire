@@ -2,7 +2,7 @@ use oxysol_core::{DrawCount, Move, PyramidRules, SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
-use crate::action::Action;
+use crate::action::BoardCommand;
 use crate::announce::{card_name, pile_name, targets_text};
 use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, tf};
@@ -95,7 +95,7 @@ fn browsing_names_the_place_and_the_actions_of_this_state() {
     assert!(possible.contains("s: turn stock"), "{possible}");
     let quick = tf(
         "board.action.quick",
-        &[("key", &primary_key(Action::QuickMove).unwrap_or_default())],
+        &[("key", &primary_key(BoardCommand::QuickMove).unwrap_or_default())],
     );
     assert!(possible.contains(&quick), "{possible}");
     assert!(!possible.contains("u: undo"), "{possible}");
@@ -207,7 +207,7 @@ fn the_do_row_shows_restart_at_100_and_130_columns_in_every_offered_locale() {
         set_locale(locale);
         let expected = tf(
             "board.action.restart",
-            &[("key", &primary_key(Action::Restart).unwrap_or_default())],
+            &[("key", &primary_key(BoardCommand::Restart).unwrap_or_default())],
         );
         let prefix = action_prefix("board.action.possible");
         for width in [100, 130] {

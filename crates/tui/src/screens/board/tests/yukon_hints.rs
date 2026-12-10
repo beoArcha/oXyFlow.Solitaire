@@ -2,7 +2,7 @@
 //! blocked or face-down card offers neither.
 
 use super::*;
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, Nav};
 use crate::i18n::tf;
 use crate::input::primary_key;
 use crate::screens::Effect;
@@ -28,15 +28,15 @@ fn yukon(variant: Variant, seed: u64) -> Harness {
     h
 }
 
-fn action_text(action: Action, key: &str) -> String {
+fn action_text(action: impl Into<Action>, key: &str) -> String {
     let name = primary_key(action).unwrap_or_default();
     tf(key, &[("key", &name)])
 }
 
 fn quick_texts() -> [String; 2] {
     [
-        action_text(Action::QuickMove, "board.action.quick"),
-        action_text(Action::QuickMove, "board.action.quick_foundation"),
+        action_text(BoardCommand::QuickMove, "board.action.quick"),
+        action_text(BoardCommand::QuickMove, "board.action.quick_foundation"),
     ]
 }
 
@@ -71,7 +71,7 @@ fn depth_limit(h: &Harness, pile: PileRef) -> (usize, usize) {
 
 #[test]
 fn a_movable_face_up_card_offers_pick_up_and_quick_move_in_every_yukon_variant() {
-    let pick_up = action_text(Action::Select, "board.action.pick_up");
+    let pick_up = action_text(Nav::Select, "board.action.pick_up");
     let quick = quick_texts();
     for variant in yukon_variants() {
         let mut checked = 0;
@@ -124,7 +124,7 @@ fn a_movable_face_up_card_offers_pick_up_and_quick_move_in_every_yukon_variant()
 
 #[test]
 fn a_blocked_or_face_down_card_offers_neither_pick_up_nor_quick_move_in_every_yukon_variant() {
-    let pick_up = action_text(Action::Select, "board.action.pick_up");
+    let pick_up = action_text(Nav::Select, "board.action.pick_up");
     let quick = quick_texts();
     for variant in yukon_variants() {
         let mut checked = 0;

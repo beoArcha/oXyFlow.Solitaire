@@ -6,7 +6,7 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
 use super::*;
-use crate::action::Action;
+use crate::action::Nav;
 use crate::app::{Deps, DisplayDeps, Zone};
 use crate::audio::{AudioOptions, AudioSettings, AudioStatus, NullAudio, SILENT};
 use crate::i18n::{Locale, set_locale, t, tf};
@@ -386,7 +386,7 @@ fn quick_options_fit_100_by_30_in_every_locale_and_interface_size_and_ascii_work
         set_locale(locale);
         let close = tf(
             "help.rules.close",
-            &[("key", &primary_key(Action::Back).unwrap_or_default())],
+            &[("key", &primary_key(Nav::Back).unwrap_or_default())],
         );
         for size in InterfaceSize::ALL {
             let settings = Settings {

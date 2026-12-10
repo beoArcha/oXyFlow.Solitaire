@@ -41,7 +41,7 @@ const WHEEL_LINES: i32 = 3;
 pub fn handle(
     state: &mut HowToPlay,
     key: &KeyEvent,
-    action: Option<Action>,
+    action: Option<Nav>,
     area: Rect,
 ) -> Option<Effect> {
     handle_for(state, key, action, area, InterfaceSize::default())

@@ -185,7 +185,7 @@ fn a_narrow_low_window_keeps_the_long_list_and_says_the_preview_is_hidden() {
     use ratatui::backend::TestBackend;
     use std::time::Instant;
 
-    use crate::action::Action;
+    use crate::action::{Nav, SettingsInput};
     use crate::audio::AudioStatus;
     use crate::caps::ColorDepth;
     use crate::glyphs::Glyphs;
@@ -223,7 +223,7 @@ fn a_narrow_low_window_keeps_the_long_list_and_says_the_preview_is_hidden() {
                 KeyCode::Tab,
                 ratatui::crossterm::event::KeyModifiers::NONE,
             ),
-            Some(Action::FocusNext),
+            Some(SettingsInput::Nav(Nav::FocusNext)),
             &ctx,
         );
         let mut terminal =

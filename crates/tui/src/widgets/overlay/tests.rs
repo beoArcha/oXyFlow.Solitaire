@@ -2,7 +2,7 @@ use std::time::Instant;
 
 use super::help::Row;
 use super::*;
-use crate::action::HelpGroup;
+use crate::action::{BoardCommand, BoardInput, HelpGroup, Nav};
 use crate::app::{Screen, SearchProgress};
 use crate::i18n::t;
 use crate::input::{KEY_TABLE, KeySpec};
@@ -36,21 +36,31 @@ fn click_button(modal: &mut Modal, index: usize) -> Option<Effect> {
 
 #[test]
 fn simple_modals_close_on_select_and_back() {
-    for action in [Action::Select, Action::Back] {
+    for action in [Action::Nav(Nav::Select), Action::Nav(Nav::Back)] {
         let mut modal = Modal::help();
         assert_eq!(handle(&mut modal, &key(), Some(action)), Some(Effect::None));
     }
     let mut modal = Modal::help();
-    assert_eq!(handle(&mut modal, &key(), Some(Action::Hint)), None);
+    assert_eq!(
+        handle(&mut modal, &key(), Some(Action::Board(BoardCommand::Hint))),
+        None
+    );
     assert_eq!(handle(&mut modal, &key(), None), None);
 }
 
 #[test]
 fn pause_closes_on_its_own_key_only() {
     let mut modal = Modal::pause(true);
-    assert_eq!(handle(&mut modal, &key(), Some(Action::Hint)), None);
     assert_eq!(
-        handle(&mut modal, &key(), Some(Action::Pause)),
+        handle(&mut modal, &key(), Some(Action::Board(BoardCommand::Hint))),
+        None
+    );
+    assert_eq!(
+        handle(
+            &mut modal,
+            &key(),
+            Some(Action::Board(BoardCommand::Pause))
+        ),
         Some(Effect::None)
     );
 }
@@ -59,14 +69,17 @@ fn pause_closes_on_its_own_key_only() {
 fn confirm_defaults_to_no_and_runs_the_effect_only_on_yes() {
     let mut modal = Modal::confirm("common.dialog.win_body", Effect::Quit);
     assert_eq!(
-        handle(&mut modal, &key(), Some(Action::Select)),
+        handle(&mut modal, &key(), Some(Action::Nav(Nav::Select))),
         Some(Effect::None)
     );
 
     let mut modal = Modal::confirm("common.dialog.win_body", Effect::Quit);
-    assert_eq!(handle(&mut modal, &key(), Some(Action::Left)), None);
     assert_eq!(
-        handle(&mut modal, &key(), Some(Action::Select)),
+        handle(&mut modal, &key(), Some(Action::Nav(Nav::Left))),
+        None
+    );
+    assert_eq!(
+        handle(&mut modal, &key(), Some(Action::Nav(Nav::Select))),
         Some(Effect::Quit)
     );
 }
@@ -75,7 +88,7 @@ fn confirm_defaults_to_no_and_runs_the_effect_only_on_yes() {
 fn confirm_back_cancels() {
     let mut modal = Modal::confirm("common.dialog.win_body", Effect::Quit);
     assert_eq!(
-        handle(&mut modal, &key(), Some(Action::Back)),
+        handle(&mut modal, &key(), Some(Action::Nav(Nav::Back))),
         Some(Effect::None)
     );
 }
@@ -83,27 +96,33 @@ fn confirm_back_cancels() {
 #[test]
 fn win_buttons_move_focus_and_lead_to_their_screens() {
     let mut modal = Modal::win();
-    assert_eq!(handle(&mut modal, &key(), Some(Action::Right)), None);
     assert_eq!(
-        handle(&mut modal, &key(), Some(Action::Select)),
+        handle(&mut modal, &key(), Some(Action::Nav(Nav::Right))),
+        None
+    );
+    assert_eq!(
+        handle(&mut modal, &key(), Some(Action::Nav(Nav::Select))),
         Some(Effect::SameSeed)
     );
 
     let mut modal = Modal::win();
-    assert_eq!(handle(&mut modal, &key(), Some(Action::Left)), None);
     assert_eq!(
-        handle(&mut modal, &key(), Some(Action::Select)),
+        handle(&mut modal, &key(), Some(Action::Nav(Nav::Left))),
+        None
+    );
+    assert_eq!(
+        handle(&mut modal, &key(), Some(Action::Nav(Nav::Select))),
         Some(Effect::Goto(Screen::MainMenu))
     );
 
     let mut modal = Modal::win();
     assert_eq!(
-        handle(&mut modal, &key(), Some(Action::Select)),
+        handle(&mut modal, &key(), Some(Action::Nav(Nav::Select))),
         Some(Effect::Goto(Screen::GameSelect))
     );
     let mut modal = Modal::win();
     assert_eq!(
-        handle(&mut modal, &key(), Some(Action::Back)),
+        handle(&mut modal, &key(), Some(Action::Nav(Nav::Back))),
         Some(Effect::None)
     );
 }
@@ -181,11 +200,15 @@ fn help_sections_list_every_binding_of_the_key_table_once() {
         Screen::Achievements,
     ];
     for screen in screens {
-        let rows: Vec<Row> = help::sections_for(screen, WasteKey::Automatic)
+        let rows: Vec<(String, Row)> = help::sections_for(screen, WasteKey::Automatic)
             .into_iter()
-            .flat_map(|section| section.rows)
+            .flat_map(|section| {
+                let title = section.title;
+                section.rows.into_iter().map(move |row| (title.clone(), row))
+            })
             .collect();
         for binding in KEY_TABLE.iter() {
+            let group_title = t(binding.group.title_key()).into_owned();
             let keys = binding
                 .keys
                 .iter()
@@ -195,7 +218,7 @@ fn help_sections_list_every_binding_of_the_key_table_once() {
             let label = t(binding.action.label_key()).into_owned();
             let matching = rows
                 .iter()
-                .filter(|row| row.keys == keys && row.text == label)
+                .filter(|(title, row)| *title == group_title && row.keys == keys && row.text == label)
                 .count();
             let expected = usize::from(binding.scope.matches(screen));
             assert_eq!(matching, expected, "{screen:?}: {keys} {label}");
@@ -239,7 +262,7 @@ fn clicking_close_at_non_default_scale_hits_scaled_button_across_every_overlay()
     let board = BoardScreen::new();
     let now = Instant::now();
     let entry = MoveEntry {
-        action: Action::Undo,
+        action: BoardInput::Command(BoardCommand::Undo),
         label: "Undo".to_owned(),
         key: "u".to_owned(),
         active: true,
@@ -356,8 +379,8 @@ fn every_help_tab_and_rules_row_kind_is_handled_exhaustively() {
     }
     assert_eq!(cursor, HelpTab::Keys);
     assert_eq!(seen.len(), HelpTab::ALL.len());
-    assert_eq!(HelpTab::from_action(Action::Help), Some(HelpTab::Keys));
-    assert_eq!(HelpTab::from_action(Action::Rules), Some(HelpTab::Rules));
+    assert_eq!(HelpTab::from_nav(Nav::Help), Some(HelpTab::Keys));
+    assert_eq!(HelpTab::from_nav(Nav::Rules), Some(HelpTab::Rules));
 
     let rules_rows = dock_view::body(&HelpWindow::for_rules(HowToPlay::new(Rules::Klondike)), 30);
     let mut kinds = [false; 3];
@@ -450,11 +473,11 @@ fn every_text_dialog_is_sized_from_its_own_text_and_answers_enter_and_esc() {
             "{dialog:?}"
         );
         assert!(
-            dialog.handle(Some(Action::Select)).is_some(),
+            dialog.handle(Some(Nav::Select)).is_some(),
             "{dialog:?} does not answer Enter"
         );
         assert!(
-            dialog.handle(Some(Action::Back)).is_some(),
+            dialog.handle(Some(Nav::Back)).is_some(),
             "{dialog:?} does not close on Esc"
         );
     }

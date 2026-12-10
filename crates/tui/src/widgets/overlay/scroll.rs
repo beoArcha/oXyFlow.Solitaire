@@ -94,13 +94,13 @@ mod tests {
     #[test]
     fn the_keys_move_by_a_page_a_line_or_to_an_end() {
         const PAGE: i32 = 20;
-        assert_eq!(key(Some(Action::PageUp), PAGE), Some(Scroll::Lines(-PAGE)));
-        assert_eq!(key(Some(Action::PageDown), PAGE), Some(Scroll::Lines(PAGE)));
-        assert_eq!(key(Some(Action::Home), PAGE), Some(Scroll::Start));
-        assert_eq!(key(Some(Action::End), PAGE), Some(Scroll::End));
-        assert_eq!(key(Some(Action::Up), PAGE), Some(Scroll::Lines(-1)));
-        assert_eq!(key(Some(Action::Down), PAGE), Some(Scroll::Lines(1)));
-        assert_eq!(key(Some(Action::Select), PAGE), None);
+        assert_eq!(key(Some(Nav::PageUp), PAGE), Some(Scroll::Lines(-PAGE)));
+        assert_eq!(key(Some(Nav::PageDown), PAGE), Some(Scroll::Lines(PAGE)));
+        assert_eq!(key(Some(Nav::Home), PAGE), Some(Scroll::Start));
+        assert_eq!(key(Some(Nav::End), PAGE), Some(Scroll::End));
+        assert_eq!(key(Some(Nav::Up), PAGE), Some(Scroll::Lines(-1)));
+        assert_eq!(key(Some(Nav::Down), PAGE), Some(Scroll::Lines(1)));
+        assert_eq!(key(Some(Nav::Select), PAGE), None);
         assert_eq!(key(None, PAGE), None);
     }
 

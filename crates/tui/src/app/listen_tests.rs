@@ -10,7 +10,7 @@ use ratatui::crossterm::event::{
 };
 
 use super::{Modal, Screen};
-use crate::action::Action;
+use crate::action::{Nav, SettingsCommand};
 use crate::audio::{
     Audio, AudioChannel, AudioSettings, AudioStatus, MusicGenre, MusicGenres, SoundCue, SoundSample,
 };
@@ -109,7 +109,7 @@ fn press_listen(h: &mut Harness) {
 fn button() -> String {
     format!(
         "{} {}",
-        primary_key(Action::Listen).unwrap_or_default(),
+        primary_key(SettingsCommand::Listen).unwrap_or_default(),
         t("settings.footer.listen")
     )
 }
@@ -285,7 +285,7 @@ fn the_key_line_fits_at_100_by_30_in_every_locale() {
         set_locale(locale);
         format!(
             "{} {}",
-            primary_key(Action::Help).unwrap_or_default(),
+            primary_key(Nav::Help).unwrap_or_default(),
             t("help.action.help")
         )
     };

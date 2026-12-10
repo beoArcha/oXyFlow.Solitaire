@@ -6,7 +6,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
 use super::seed_played::Played;
 use super::seed_screen::{Outcome, SeedScreen};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::app::Zone;
 use crate::storage::{GameCounters, GameId, GameRecord, Outcome as GameOutcome, StorageError};
 use oxysol_core::{DrawCount, GameOptions, Variant};
@@ -57,7 +57,7 @@ fn no_curated(_: Variant, _: oxysol_core::curated::Difficulty) -> &'static [u64]
     &[]
 }
 
-fn press(screen: &mut SeedScreen, action: Action) -> Outcome {
+fn press(screen: &mut SeedScreen, action: Nav) -> Outcome {
     screen.handle(
         &KeyEvent::from(KeyCode::Null),
         Some(action),
@@ -68,21 +68,21 @@ fn press(screen: &mut SeedScreen, action: Action) -> Outcome {
 fn enter(screen: &mut SeedScreen) -> Outcome {
     screen.handle(
         &KeyEvent::from(KeyCode::Enter),
-        Some(Action::Select),
+        Some(Nav::Select),
         oxysol_core::GameOptions::DEFAULT,
     )
 }
 
 /// The options page with the played seeds chosen: one step down, then Enter.
 fn open_played(screen: &mut SeedScreen) -> Outcome {
-    press(screen, Action::Down);
+    press(screen, Nav::Down);
     enter(screen)
 }
 
 /// The options page with the random replay chosen: two steps down, then Enter.
 fn random_replay(screen: &mut SeedScreen) -> Outcome {
-    press(screen, Action::Down);
-    press(screen, Action::Down);
+    press(screen, Nav::Down);
+    press(screen, Nav::Down);
     enter(screen)
 }
 
@@ -109,7 +109,7 @@ fn choosing_a_played_seed_replays_that_game() {
 fn down_moves_to_the_second_played_seed_before_it_starts() {
     let mut screen = screen_with(played_golf());
     open_played(&mut screen);
-    press(&mut screen, Action::Down);
+    press(&mut screen, Nav::Down);
     assert_eq!(
         enter(&mut screen),
         replay(GOLF, 10, GameOptions::DEFAULT, true)

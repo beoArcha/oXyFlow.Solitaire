@@ -10,7 +10,7 @@ use super::moves_made;
 use super::winnable::{
     HERE_NO, SEED, STANDARD, ask_after_a_move, crowded, game, positions_asked, status,
 };
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::app::Screen;
 use crate::i18n::Locale;
 use crate::input::Input;
@@ -110,7 +110,7 @@ fn a_won_game_refuses_with_no_query_and_an_inactive_entry() {
         .board()
         .move_entries()
         .iter()
-        .any(|entry| entry.action == Action::Winnable && entry.active);
+        .any(|entry| entry.action == BoardInput::Command(BoardCommand::Winnable) && entry.active);
     assert!(!active);
 }
 

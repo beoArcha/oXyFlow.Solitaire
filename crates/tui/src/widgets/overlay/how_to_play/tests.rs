@@ -17,7 +17,7 @@ fn press(state: &mut HowToPlay, code: KeyCode) -> Option<Effect> {
     handle(
         state,
         &key,
-        action_for_overlay_key(&key, Screen::Board),
+        action_for_overlay_key(&key, Screen::Board).and_then(crate::action::Action::nav),
         Rect::new(0, 0, 100, 30),
     )
 }
@@ -223,7 +223,7 @@ fn tips_name_the_current_keys_instead_of_hard_coded_ones() {
         .map(|row| row.text.as_str())
         .collect::<Vec<_>>()
         .join(" ");
-    let hint = primary_key(crate::action::Action::Hint).unwrap_or_default();
+    let hint = primary_key(crate::action::BoardCommand::Hint).unwrap_or_default();
     assert!(text.contains(&format!("Press {hint} for a hint")), "{text}");
 }
 

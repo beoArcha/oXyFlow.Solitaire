@@ -206,10 +206,10 @@ mod tests {
     use ratatui::style::{Color, Modifier, Style};
 
     use super::{MoveEntry, available_first, unavailable_style};
-    use crate::action::{BoardCommand, BoardInput};
+    use crate::action::{BoardCommand, BoardInput, Nav};
     use crate::theme::{Theme, ThemeId, Token};
 
-    fn entry(action: Action, active: bool) -> MoveEntry {
+    fn entry(action: BoardInput, active: bool) -> MoveEntry {
         MoveEntry {
             action,
             label: String::new(),
@@ -262,31 +262,29 @@ mod tests {
 
     #[test]
     fn available_entries_come_first_and_keep_their_order() {
+        let stock = BoardInput::Command(BoardCommand::Stock);
+        let select = BoardInput::Nav(Nav::Select);
+        let hint = BoardInput::Command(BoardCommand::Hint);
+        let undo = BoardInput::Command(BoardCommand::Undo);
+        let redo = BoardInput::Command(BoardCommand::Redo);
         let entries = [
-            entry(Action::Stock, false),
-            entry(Action::Select, true),
-            entry(Action::Hint, false),
-            entry(Action::Undo, true),
-            entry(Action::Redo, false),
+            entry(stock, false),
+            entry(select, true),
+            entry(hint, false),
+            entry(undo, true),
+            entry(redo, false),
         ];
         let ordered = available_first(&entries);
-        let actions: Vec<Action> = ordered.iter().map(|entry| entry.action).collect();
-        assert_eq!(
-            actions,
-            [
-                Action::Select,
-                Action::Undo,
-                Action::Stock,
-                Action::Hint,
-                Action::Redo
-            ]
-        );
+        let actions: Vec<BoardInput> = ordered.iter().map(|entry| entry.action).collect();
+        assert_eq!(actions, [select, undo, stock, hint, redo]);
     }
 
     #[test]
     fn ordering_leaves_the_input_untouched() {
-        let entries = [entry(Action::Stock, false), entry(Action::Select, true)];
+        let stock = BoardInput::Command(BoardCommand::Stock);
+        let select = BoardInput::Nav(Nav::Select);
+        let entries = [entry(stock, false), entry(select, true)];
         let _ordered = available_first(&entries);
-        assert_eq!(entries[0].action, Action::Stock);
+        assert_eq!(entries[0].action, stock);
     }
 }

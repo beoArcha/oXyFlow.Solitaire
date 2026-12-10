@@ -13,7 +13,7 @@ use super::super::tabs::Tab;
 use super::{
     bare, canonical_tab, focus_in_tab, is_focused_row, line_of, open_settings, switch_to_tab,
 };
-use crate::action::Action;
+use crate::action::{Nav, SettingsInput};
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::{Glyphs, is_wgl4};
@@ -259,9 +259,9 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps) {
                 lines.iter().any(|line| is_focused_row(line, *field)),
                 "{locale:?} {tab:?} missing focus on {field:?}"
             );
-            screen.handle(&null, Some(Action::Down), &ctx);
+            screen.handle(&null, Some(SettingsInput::Nav(Nav::Down)), &ctx);
         }
-        screen.handle(&null, Some(Action::FocusNext), &ctx);
+        screen.handle(&null, Some(SettingsInput::Nav(Nav::FocusNext)), &ctx);
     }
 }
 

@@ -5,7 +5,7 @@ use oxysol_core::{DrawCount, PileRef, PyramidRules, Variant, YukonRules};
 use super::footer::board_game;
 use super::waste_quick::{KLONDIKE_ONE, find_playable_waste};
 use super::*;
-use crate::action::Action;
+use crate::action::BoardCommand;
 use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::i18n::{Locale, set_locale, t, tf};
@@ -42,7 +42,7 @@ fn set_quick_move(h: &mut Harness, quick_move: bool) {
 }
 
 fn waste_do_texts() -> [String; 2] {
-    let key = primary_key(Action::WasteQuickMove).unwrap_or_default();
+    let key = primary_key(BoardCommand::WasteQuickMove).unwrap_or_default();
     [
         tf("board.action.waste_quick", &[("key", &key)]),
         tf("board.action.waste_quick_foundation", &[("key", &key)]),
@@ -109,8 +109,8 @@ fn do_row_guide_and_help_show_waste_quick_move_in_every_offered_locale() {
         }
         put_cursor(&mut h, PileRef::Tableau(0));
         set_locale(locale);
-        let key = primary_key(Action::WasteQuickMove).unwrap_or_default();
-        let quick_key = primary_key(Action::QuickMove).unwrap_or_default();
+        let key = primary_key(BoardCommand::WasteQuickMove).unwrap_or_default();
+        let quick_key = primary_key(BoardCommand::QuickMove).unwrap_or_default();
         let do_variants = waste_do_texts();
         let guide_label = t("board.guide.quick_waste").into_owned();
         let help_label = t("help.action.waste_quick_move").into_owned();

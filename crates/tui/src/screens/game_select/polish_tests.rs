@@ -1,7 +1,7 @@
 //! The wording, the empty rows, the winnable-deals key and the footer of the game selection screen.
 //! The expected text is read from the locale; only the en-US spelling check names English words.
 
-use crate::action::Action;
+use crate::action::{GameSelectCommand, Nav};
 use crate::app::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
@@ -51,22 +51,22 @@ fn footer_entries() -> Vec<String> {
     vec![
         format!(
             "{} {}",
-            primary_key(Action::Select).unwrap_or_default(),
+            primary_key(Nav::Select).unwrap_or_default(),
             t("menu.footer.play")
         ),
         format!(
             "{} {}",
-            primary_key(Action::Back).unwrap_or_default(),
+            primary_key(Nav::Back).unwrap_or_default(),
             t("help.action.back")
         ),
         format!(
             "{} {}",
-            primary_key(Action::ToggleFavourite).unwrap_or_default(),
+            primary_key(GameSelectCommand::ToggleFavourite).unwrap_or_default(),
             t("menu.footer.favorite")
         ),
         format!(
             "{} {}",
-            primary_key(Action::ToggleUndo).unwrap_or_default(),
+            primary_key(GameSelectCommand::ToggleUndo).unwrap_or_default(),
             t("help.action.undo")
         ),
         format!("/ {}", t("menu.search.label")),

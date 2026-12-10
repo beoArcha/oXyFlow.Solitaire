@@ -1,5 +1,5 @@
 use super::*;
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::audio::AudioSettings;
 use crate::i18n::Locale;
 use crate::input::Input;
@@ -394,7 +394,7 @@ fn apply_runs_at_most_once_per_input() {
 
     h.app.apply(Effect::Open(Modal::Moves(MovesWindow::new(vec![
         MoveEntry {
-            action: Action::Stock,
+            action: BoardInput::Command(BoardCommand::Stock),
             label: "Turn stock".to_owned(),
             key: String::new(),
             active: true,
@@ -422,12 +422,12 @@ fn button_actions_work_without_synthesizing_a_key() {
     let mut h = Harness::new();
     h.press(KeyCode::Enter);
     h.press(KeyCode::Enter);
-    h.app.apply(Effect::Board(Action::Help));
+    h.app.apply(Effect::Board(BoardInput::Nav(Nav::Help)));
     assert!(h.app.modal().is_none());
 
     h.app.apply(Effect::Open(Modal::Moves(MovesWindow::new(vec![
         MoveEntry {
-            action: Action::Stock,
+            action: BoardInput::Command(BoardCommand::Stock),
             label: "Turn stock".to_owned(),
             key: String::new(),
             active: true,
@@ -461,7 +461,7 @@ fn seed_entry_footer_play_button_starts_the_game_while_field_is_focused() {
     for ch in "12345".chars() {
         h.type_char(ch);
     }
-    let effect = h.app.on_footer_click(Action::Select);
+    let effect = h.app.on_footer_click(Action::Nav(Nav::Select));
     h.app.apply(effect);
     assert_eq!(h.app.screen(), Screen::Board);
     assert_eq!(
@@ -477,7 +477,7 @@ fn a_footer_click_for_an_action_without_a_key_reaches_the_screen() {
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Board);
 
-    let effect = h.app.dispatch_footer_action(Action::Moves, None);
+    let effect = h.app.dispatch_footer_action(Action::Board(BoardCommand::Moves), None);
     h.app.apply(effect);
     assert!(matches!(h.app.modal(), Some(Modal::Moves(_))));
 }

@@ -7,7 +7,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::footer::board_game;
 use super::waste_quick::find_playable_waste;
 use super::*;
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, BoardInput};
 use crate::app::Modal;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
@@ -81,9 +81,9 @@ fn find_all_three_ready(variant: Variant) -> Harness {
             {
                 h.app.board_mut().cursor = Cursor { pile, depth };
                 let wide = do_actions(&h, 200);
-                if pos(&wide, Action::QuickMove).is_some()
-                    && pos(&wide, Action::WasteQuickMove).is_some()
-                    && pos(&wide, Action::Stock).is_some()
+                if pos(&wide, BoardCommand::QuickMove).is_some()
+                    && pos(&wide, BoardCommand::WasteQuickMove).is_some()
+                    && pos(&wide, BoardCommand::Stock).is_some()
                 {
                     return h;
                 }
@@ -106,11 +106,13 @@ fn do_actions(h: &Harness, width: usize) -> Vec<Action> {
         .collect()
 }
 
-fn pos(actions: &[Action], action: Action) -> Option<usize> {
+fn pos(actions: &[Action], action: impl Into<Action>) -> Option<usize> {
+    let action = action.into();
     actions.iter().position(|&a| a == action)
 }
 
-fn drop_width(h: &Harness, action: Action) -> usize {
+fn drop_width(h: &Harness, action: impl Into<Action>) -> usize {
+    let action = action.into();
     (1..=200)
         .rev()
         .find(|&width| pos(&do_actions(h, width), action).is_none())
@@ -121,7 +123,7 @@ fn waste_entry(h: &Harness) -> MoveEntry {
     board(h)
         .move_entries()
         .into_iter()
-        .find(|e| e.action == Action::WasteQuickMove)
+        .find(|e| e.action == BoardInput::Command(BoardCommand::WasteQuickMove))
         .expect("moves list includes WasteQuickMove")
 }
 
@@ -130,19 +132,20 @@ fn when_all_three_are_available_they_appear_in_a_e_s_order_and_drop_s_then_e_the
     for variant in WASTE_VARIANTS {
         let h = find_all_three_ready(variant);
         let wide = do_actions(&h, 200);
-        let a = pos(&wide, Action::QuickMove).expect("a at 200");
-        let e = pos(&wide, Action::WasteQuickMove).expect("e at 200");
-        let s = pos(&wide, Action::Stock).expect("s at 200");
+        let a = pos(&wide, BoardCommand::QuickMove).expect("a at 200");
+        let e = pos(&wide, BoardCommand::WasteQuickMove).expect("e at 200");
+        let s = pos(&wide, BoardCommand::Stock).expect("s at 200");
         assert!(a < e && e < s, "{variant:?}: {wide:?}");
         let (sa, ea, aa) = (
-            drop_width(&h, Action::Stock),
-            drop_width(&h, Action::WasteQuickMove),
-            drop_width(&h, Action::QuickMove),
+            drop_width(&h, BoardCommand::Stock),
+            drop_width(&h, BoardCommand::WasteQuickMove),
+            drop_width(&h, BoardCommand::QuickMove),
         );
         assert!(sa > ea && ea > aa, "{variant:?}: s@{sa} e@{ea} a@{aa}");
         let at_100 = do_actions(&h, 100);
         assert!(
-            pos(&at_100, Action::Stock).is_none() && pos(&at_100, Action::WasteQuickMove).is_none()
+            pos(&at_100, BoardCommand::Stock).is_none()
+                && pos(&at_100, BoardCommand::WasteQuickMove).is_none()
         );
     }
 }
@@ -156,14 +159,14 @@ fn unavailable_a_gives_its_room_to_e_and_s() {
         };
         put_cursor(&mut h, blocked);
         let wide = do_actions(&h, 130);
-        assert!(pos(&wide, Action::QuickMove).is_none());
-        let e = pos(&wide, Action::WasteQuickMove).expect("e takes room at 130");
-        let s = pos(&wide, Action::Stock).expect("s takes room at 130");
+        assert!(pos(&wide, BoardCommand::QuickMove).is_none());
+        let e = pos(&wide, BoardCommand::WasteQuickMove).expect("e takes room at 130");
+        let s = pos(&wide, BoardCommand::Stock).expect("s takes room at 130");
         assert!(e < s, "{variant:?}: {wide:?}");
         let at_100 = do_actions(&h, 100);
-        assert!(pos(&at_100, Action::QuickMove).is_none());
+        assert!(pos(&at_100, BoardCommand::QuickMove).is_none());
         assert!(
-            pos(&at_100, Action::WasteQuickMove).is_some(),
+            pos(&at_100, BoardCommand::WasteQuickMove).is_some(),
             "{variant:?} at 100"
         );
     }
@@ -175,8 +178,11 @@ fn cursor_on_waste_hides_e_and_shows_a() {
         let mut h = find_all_three_ready(variant);
         put_cursor(&mut h, PileRef::Waste);
         let segs = do_actions(&h, 200);
-        assert!(pos(&segs, Action::QuickMove).is_some(), "{variant:?}");
-        assert!(pos(&segs, Action::WasteQuickMove).is_none(), "{variant:?}");
+        assert!(pos(&segs, BoardCommand::QuickMove).is_some(), "{variant:?}");
+        assert!(
+            pos(&segs, BoardCommand::WasteQuickMove).is_none(),
+            "{variant:?}"
+        );
         assert!(waste_entry(&h).active, "{variant:?}");
     }
 }
@@ -189,7 +195,7 @@ fn exhausted_stock_hides_s_while_keeping_a_and_e() {
             h.type_char('s');
         }
         assert!(!legal(&h).contains(&Move::Stock));
-        assert!(pos(&do_actions(&h, 200), Action::Stock).is_none());
+        assert!(pos(&do_actions(&h, 200), BoardCommand::Stock).is_none());
     }
 }
 
@@ -199,17 +205,17 @@ fn quick_move_off_hides_a_and_e_and_lets_s_stand_alone() {
         let mut h = find_all_three_ready(variant);
         set_quick_move(&mut h, false);
         let segs = do_actions(&h, 100);
-        assert!(pos(&segs, Action::QuickMove).is_none());
-        assert!(pos(&segs, Action::WasteQuickMove).is_none());
+        assert!(pos(&segs, BoardCommand::QuickMove).is_none());
+        assert!(pos(&segs, BoardCommand::WasteQuickMove).is_none());
         assert!(
-            pos(&segs, Action::Stock).is_some(),
+            pos(&segs, BoardCommand::Stock).is_some(),
             "{variant:?}: s stands alone"
         );
         assert!(
             !board(&h)
                 .move_entries()
                 .iter()
-                .any(|entry| entry.action == Action::WasteQuickMove),
+                .any(|entry| entry.action == BoardInput::Command(BoardCommand::WasteQuickMove)),
             "{variant:?}: quick move off leaves no waste row"
         );
     }
@@ -222,7 +228,7 @@ fn moves_panel_and_window_list_e_when_available_and_explain_when_unavailable() {
     assert!(!entry.active);
     assert_eq!(
         entry.key,
-        primary_key(Action::WasteQuickMove).unwrap_or_default()
+        primary_key(BoardCommand::WasteQuickMove).unwrap_or_default()
     );
     assert_eq!(
         entry.reason.as_deref(),
@@ -255,7 +261,7 @@ fn moves_panel_and_window_list_e_when_available_and_explain_when_unavailable() {
             !board(&h)
                 .move_entries()
                 .iter()
-                .any(|entry| entry.action == Action::WasteQuickMove),
+                .any(|entry| entry.action == BoardInput::Command(BoardCommand::WasteQuickMove)),
             "{variant:?} must not list WasteQuickMove"
         );
         h.resize(100, 30);

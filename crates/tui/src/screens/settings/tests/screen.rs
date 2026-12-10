@@ -7,7 +7,7 @@ use ratatui::crossterm::event::{
 };
 
 use super::{bare, changed, fitting_size};
-use crate::action::Action;
+use crate::action::{Nav, SettingsInput};
 use crate::audio::{AudioStatus, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
@@ -70,8 +70,8 @@ fn click(column: u16, row: u16) -> MouseEvent {
     }
 }
 
-fn act(screen: &mut SettingsScreen, ctx: &ViewCtx<'_>, action: Action) -> Effect {
-    screen.handle(&key(KeyCode::Null), Some(action), ctx)
+fn act(screen: &mut SettingsScreen, ctx: &ViewCtx<'_>, action: Nav) -> Effect {
+    screen.handle(&key(KeyCode::Null), Some(SettingsInput::Nav(action)), ctx)
 }
 
 fn switch_screen_tab(screen: &mut SettingsScreen, ctx: &ViewCtx<'_>, target: Tab) {
@@ -83,7 +83,7 @@ fn switch_screen_tab(screen: &mut SettingsScreen, ctx: &ViewCtx<'_>, target: Tab
         {
             return;
         }
-        act(screen, ctx, Action::FocusNext);
+        act(screen, ctx, Nav::FocusNext);
     }
 }
 
@@ -190,13 +190,13 @@ fn sound_rows_do_nothing_without_audio() {
         .position(|field| *field == Field::Sound(SoundField::Style))
         .unwrap_or_default();
     for _ in 0..sound_style {
-        act(&mut screen, &ctx, Action::Down);
+        act(&mut screen, &ctx, Nav::Down);
     }
-    assert_eq!(act(&mut screen, &ctx, Action::Select), Effect::None);
-    assert_eq!(act(&mut screen, &ctx, Action::Right), Effect::None);
+    assert_eq!(act(&mut screen, &ctx, Nav::Select), Effect::None);
+    assert_eq!(act(&mut screen, &ctx, Nav::Right), Effect::None);
     switch_screen_tab(&mut screen, &ctx, Tab::Gameplay);
     assert_eq!(
-        act(&mut screen, &ctx, Action::Select),
+        act(&mut screen, &ctx, Nav::Select),
         Effect::Apply(changed(
             Field::Aid(Aid::GuidePanel),
             &fixture.settings,

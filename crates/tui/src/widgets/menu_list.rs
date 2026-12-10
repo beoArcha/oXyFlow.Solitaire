@@ -226,41 +226,41 @@ mod tests {
     #[test]
     fn focus_wraps_in_both_directions() {
         let mut list = MenuList::new();
-        assert_eq!(list.on_action(Action::Up, 3), None);
+        assert_eq!(list.on_action(Nav::Up, 3), None);
         assert_eq!(list.focus(), 2);
-        list.on_action(Action::Down, 3);
+        list.on_action(Nav::Down, 3);
         assert_eq!(list.focus(), 0);
     }
 
     #[test]
     fn tab_and_shift_tab_move_the_focus_and_wrap() {
         let mut list = MenuList::new();
-        list.on_action(Action::FocusNext, 3);
+        list.on_action(Nav::FocusNext, 3);
         assert_eq!(list.focus(), 1);
-        list.on_action(Action::FocusNext, 3);
-        list.on_action(Action::FocusNext, 3);
+        list.on_action(Nav::FocusNext, 3);
+        list.on_action(Nav::FocusNext, 3);
         assert_eq!(list.focus(), 0);
-        list.on_action(Action::FocusPrevious, 3);
+        list.on_action(Nav::FocusPrevious, 3);
         assert_eq!(list.focus(), 2);
     }
 
     #[test]
     fn tab_does_not_activate_the_focused_item() {
         let mut list = MenuList::new();
-        assert_eq!(list.on_action(Action::FocusNext, 3), None);
+        assert_eq!(list.on_action(Nav::FocusNext, 3), None);
     }
 
     #[test]
     fn select_activates_the_focused_item() {
         let mut list = MenuList::new();
-        list.on_action(Action::Down, 3);
-        assert_eq!(list.on_action(Action::Select, 3), Some(1));
+        list.on_action(Nav::Down, 3);
+        assert_eq!(list.on_action(Nav::Select, 3), Some(1));
     }
 
     #[test]
     fn an_empty_list_ignores_everything() {
         let mut list = MenuList::new();
-        assert_eq!(list.on_action(Action::Select, 0), None);
+        assert_eq!(list.on_action(Nav::Select, 0), None);
         assert_eq!(
             list.on_mouse(&mouse(MouseEventKind::ScrollDown, 0, 0), 0),
             None

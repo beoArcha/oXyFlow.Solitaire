@@ -9,7 +9,7 @@ use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, Nav};
 use crate::i18n::t;
 use crate::input::primary_key;
 use crate::mouse::contains;
@@ -217,13 +217,13 @@ mod tests {
         let map = FooterMap {
             row: 5,
             entries: vec![FooterEntry {
-                action: Action::Hint,
+                action: Action::Board(BoardCommand::Hint),
                 col_start: 3,
                 col_end: 9,
             }],
         };
-        assert_eq!(map.action_at((3, 5)), Some(Action::Hint));
-        assert_eq!(map.action_at((8, 5)), Some(Action::Hint));
+        assert_eq!(map.action_at((3, 5)), Some(Action::Board(BoardCommand::Hint)));
+        assert_eq!(map.action_at((8, 5)), Some(Action::Board(BoardCommand::Hint)));
         assert_eq!(map.action_at((9, 5)), None);
         assert_eq!(map.action_at((4, 6)), None);
     }
@@ -231,12 +231,12 @@ mod tests {
     #[test]
     fn key_segments_pair_each_key_with_its_label_and_separate_them() {
         let segments = key_segments(&[
-            (Action::Select, "help.action.select"),
-            (Action::Back, "help.action.back"),
+            (Action::Nav(Nav::Select), "help.action.select"),
+            (Action::Nav(Nav::Back), "help.action.back"),
         ]);
         let texts: Vec<&str> = segments.iter().map(|s| s.text.as_str()).collect();
         assert_eq!(texts, ["Enter Select", "   ", "Esc Back"]);
-        assert_eq!(segments[0].action, Some(Action::Select));
+        assert_eq!(segments[0].action, Some(Action::Nav(Nav::Select)));
         assert_eq!(segments[1].action, None);
     }
 

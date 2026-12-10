@@ -2,7 +2,7 @@ use oxysol_core::{DrawCount, Move, PileRef, Session, SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::screens::board::cursor::max_depth;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
@@ -129,8 +129,14 @@ fn the_run_keys_are_usable_and_named_when_the_pile_has_a_run() {
         h.resize(160, 40);
         put_cursor(&mut h, pile);
         let usable = board(&h).guidance().map(|g| g.usable).unwrap_or_default();
-        assert!(usable.contains(&Action::RunMore), "{variant:?}");
-        assert!(usable.contains(&Action::RunLess), "{variant:?}");
+        assert!(
+            usable.contains(&BoardInput::Command(BoardCommand::RunMore)),
+            "{variant:?}"
+        );
+        assert!(
+            usable.contains(&BoardInput::Command(BoardCommand::RunLess)),
+            "{variant:?}"
+        );
         assert!(
             row(&mut h, "Do:").contains("+/-: change run size"),
             "{variant:?}"
@@ -140,7 +146,10 @@ fn the_run_keys_are_usable_and_named_when_the_pile_has_a_run() {
         let now = row(&mut h, "Now:");
         assert!(now.contains(&format!("{whole} cards from")), "{now}");
         let usable = board(&h).guidance().map(|g| g.usable).unwrap_or_default();
-        assert!(usable.contains(&Action::RunLess), "{variant:?}");
+        assert!(
+            usable.contains(&BoardInput::Command(BoardCommand::RunLess)),
+            "{variant:?}"
+        );
     }
 }
 
@@ -149,7 +158,7 @@ fn the_run_keys_are_not_usable_on_a_one_card_pile() {
     let mut h = start(KLONDIKE, SEED);
     put_cursor(&mut h, PileRef::Waste);
     let usable = board(&h).guidance().map(|g| g.usable).unwrap_or_default();
-    assert!(!usable.contains(&Action::RunMore));
-    assert!(!usable.contains(&Action::RunLess));
+    assert!(!usable.contains(&BoardInput::Command(BoardCommand::RunMore)));
+    assert!(!usable.contains(&BoardInput::Command(BoardCommand::RunLess)));
     assert!(!row(&mut h, "Do:").contains("change run size"));
 }

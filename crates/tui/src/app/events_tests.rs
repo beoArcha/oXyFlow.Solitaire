@@ -466,7 +466,7 @@ fn resume_and_unusable_save_do_not_emit_start_or_abandon() {
 
 #[test]
 fn a_win_from_a_moves_window_button_emits_once_and_runs_apply_once() {
-    use crate::action::Action;
+    use crate::action::{BoardCommand, BoardInput};
     use crate::screens::Effect;
     use crate::storage::Outcome;
     use crate::widgets::moves::MoveEntry;
@@ -486,7 +486,7 @@ fn a_win_from_a_moves_window_button_emits_once_and_runs_apply_once() {
     }));
     h.app.apply(Effect::Open(Modal::Moves(MovesWindow::new(vec![
         MoveEntry {
-            action: Action::Finish,
+            action: BoardInput::Command(BoardCommand::Finish),
             label: "Finish".to_owned(),
             key: String::new(),
             active: true,

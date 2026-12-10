@@ -2,7 +2,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use super::*;
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, DockCommand, Nav, SettingsCommand};
 use crate::audio::{Audio, AudioChannel, AudioSettings, AudioStatus, SoundCue, SoundSample};
 use crate::i18n::{t, tf};
 use crate::input::{KEY_TABLE, action_for_key_in, primary_key_event};
@@ -303,7 +303,10 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
             }
         }
         Screen::Board => {
-            let variant = if matches!(action, Action::RunMore | Action::RunLess) {
+            let variant = if matches!(
+                action,
+                Action::Board(BoardCommand::RunMore | BoardCommand::RunLess)
+            ) {
                 Variant::Yukon(YukonRules::Classic)
             } else {
                 Variant::Klondike(DrawCount::One)
@@ -315,27 +318,27 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
             });
             h.lines();
             match action {
-                Action::WasteQuickMove => h.type_char('s'),
-                Action::Redo => {
+                Action::Board(BoardCommand::WasteQuickMove) => h.type_char('s'),
+                Action::Board(BoardCommand::Redo) => {
                     h.type_char('s');
                     h.type_char('u');
                 }
-                Action::Undo => h.type_char('s'),
-                Action::RunMore => {
+                Action::Board(BoardCommand::Undo) => h.type_char('s'),
+                Action::Board(BoardCommand::RunMore) => {
                     h.press(KeyCode::Right);
                 }
-                Action::RunLess => {
+                Action::Board(BoardCommand::RunLess) => {
                     h.press(KeyCode::Right);
                     h.type_char('+');
                 }
-                Action::ZoomAuto => h.type_char('['),
+                Action::Board(BoardCommand::ZoomAuto) => h.type_char('['),
                 _ => {}
             }
         }
         Screen::Settings => {
             h.app.audio = Box::new(SampleSpy(Rc::clone(&samples)));
             h.app.apply(Effect::Goto(Screen::Settings));
-            if action == Action::Listen {
+            if action == Action::Settings(SettingsCommand::Listen) {
                 for _ in 0..3 {
                     h.type_char(']');
                 }
@@ -349,16 +352,16 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
         }
         Screen::Achievements => {
             h.app.apply(Effect::Goto(Screen::Achievements));
-            if action == Action::Select {
+            if action == Action::Nav(Nav::Select) {
                 h.press(KeyCode::Tab);
             } else {
                 h.press(KeyCode::Down);
             }
         }
     }
-    if matches!(action, Action::Dock | Action::DockFocus) {
+    if matches!(action, Action::Dock(_)) {
         h.type_char('?');
-        if action == Action::DockFocus {
+        if action == Action::Dock(DockCommand::Focus) {
             h.type_char('d');
         }
     }

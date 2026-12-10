@@ -5,7 +5,7 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use crate::accessibility_tests::footer::{each_locale, harness, sized};
-use crate::action::Action;
+use crate::action::{Action, Nav};
 use crate::app::Screen;
 use crate::i18n::{Locale, t, tf};
 use crate::input::primary_key;
@@ -14,7 +14,7 @@ use crate::test_support::Harness;
 use crate::widgets::overlay::TextDialog;
 
 /// A key and its label as a key line draws them, in the current locale.
-fn hint(action: Action, label: &str) -> String {
+fn hint(action: impl Into<Action>, label: &str) -> String {
     format!("{} {}", primary_key(action).unwrap_or_default(), t(label))
 }
 
@@ -39,9 +39,9 @@ fn names_key(text: &str, key: &str) -> bool {
 fn the_main_menu_names_only_the_keys_that_work_there() {
     each_locale(|locale| {
         let mut h = harness(locale, Vec::new());
-        let open = hint(Action::Select, "menu.footer.open");
-        let quit = hint(Action::Back, "help.action.quit");
-        let help = hint(Action::Help, "help.action.help");
+        let open = hint(Nav::Select, "menu.footer.open");
+        let quit = hint(Nav::Back, "help.action.quit");
+        let help = hint(Nav::Help, "help.action.help");
         expect_drawn(&mut h, &[&open, &quit, &help]);
         assert!(names_key(&h.text(), "Esc"), "{locale:?}: Esc is missing");
     });
@@ -63,10 +63,10 @@ fn esc_in_the_main_menu_item_list_opens_quit_confirmation() {
 #[test]
 fn the_game_selection_and_settings_name_their_keys_in_their_own_words() {
     each_locale(|locale| {
-        let play = hint(Action::Select, "menu.footer.play");
-        let change = hint(Action::Select, "settings.footer.change");
-        let back = hint(Action::Back, "help.action.back");
-        let help = hint(Action::Help, "help.action.help");
+        let play = hint(Nav::Select, "menu.footer.play");
+        let change = hint(Nav::Select, "settings.footer.change");
+        let back = hint(Nav::Back, "help.action.back");
+        let help = hint(Nav::Help, "help.action.help");
         let mut games = harness(locale, Vec::new());
         games.app.apply(Effect::Goto(Screen::GameSelect));
         expect_drawn(&mut games, &[&play, &back, &help]);

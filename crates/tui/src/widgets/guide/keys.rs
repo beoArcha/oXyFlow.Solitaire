@@ -244,7 +244,8 @@ mod tests {
             let spec = variant.spec();
             let rows = entries(variant, true, true, WasteKey::Automatic);
             let has_label = |label: &str| rows.iter().any(|row| row.label == label);
-            let has_action = |action: Action| rows.iter().any(|row| row.actions.contains(&action));
+            let has_action =
+                |action: BoardInput| rows.iter().any(|row| row.actions.contains(&action));
 
             assert_eq!(has_label("board.guide.run"), spec.runs, "{variant:?}");
             assert_eq!(
@@ -253,13 +254,16 @@ mod tests {
                 "{variant:?}"
             );
             assert_eq!(
-                has_action(Action::WasteQuickMove),
+                has_action(BoardInput::Command(BoardCommand::WasteQuickMove)),
                 spec.waste_moves,
                 "{variant:?}"
             );
             match spec.stock {
                 StockKind::None => {
-                    assert!(!has_action(Action::Stock), "{variant:?}");
+                    assert!(
+                        !has_action(BoardInput::Command(BoardCommand::Stock)),
+                        "{variant:?}"
+                    );
                 }
                 StockKind::DealRows => {
                     assert!(has_label("board.guide.deal_row"), "{variant:?}");

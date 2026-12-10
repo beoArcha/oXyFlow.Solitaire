@@ -4,7 +4,7 @@ use ratatui::crossterm::event::{KeyEvent, KeyModifiers, MouseButton, MouseEventK
 
 use super::super::menu_cues_tests::{click_label, cues_of, key, mouse, playing, settings_screen};
 use super::*;
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::app::{ConsoleFont, DisplayDeps, FontStep, Zone};
 use crate::i18n::t;
 use crate::screens::Effect;
@@ -68,8 +68,8 @@ fn moves_window() -> Harness {
     };
     let mut h = playing();
     h.app.apply(Effect::Open(Modal::Moves(MovesWindow::new(vec![
-        entry(ACTIVE_ENTRY, Action::Stock, true),
-        entry(INACTIVE_ENTRY, Action::Undo, false),
+        entry(ACTIVE_ENTRY, BoardInput::Command(BoardCommand::Stock), true),
+        entry(INACTIVE_ENTRY, BoardInput::Command(BoardCommand::Undo), false),
     ]))));
     h
 }

@@ -304,6 +304,54 @@ impl StatsInput {
     }
 }
 
+impl From<Nav> for BoardInput {
+    fn from(value: Nav) -> Self {
+        Self::Nav(value)
+    }
+}
+
+impl From<BoardCommand> for BoardInput {
+    fn from(value: BoardCommand) -> Self {
+        Self::Command(value)
+    }
+}
+
+impl From<Nav> for GameSelectInput {
+    fn from(value: Nav) -> Self {
+        Self::Nav(value)
+    }
+}
+
+impl From<GameSelectCommand> for GameSelectInput {
+    fn from(value: GameSelectCommand) -> Self {
+        Self::Command(value)
+    }
+}
+
+impl From<Nav> for SettingsInput {
+    fn from(value: Nav) -> Self {
+        Self::Nav(value)
+    }
+}
+
+impl From<SettingsCommand> for SettingsInput {
+    fn from(value: SettingsCommand) -> Self {
+        Self::Command(value)
+    }
+}
+
+impl From<Nav> for StatsInput {
+    fn from(value: Nav) -> Self {
+        Self::Nav(value)
+    }
+}
+
+impl From<StatsCommand> for StatsInput {
+    fn from(value: StatsCommand) -> Self {
+        Self::Command(value)
+    }
+}
+
 /// Input accepted by the main menu (items/seed use `Nav`; embedded game select adds `GameSelect`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MainMenuInput {

@@ -6,7 +6,7 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::footer::board_game;
-use crate::action::Action;
+use crate::action::BoardCommand;
 use crate::app::Modal;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
@@ -17,7 +17,7 @@ const PANEL_SIZES: [(u16, u16); 3] = [(130, 30), (130, 40), (200, 60)];
 const PANEL_START: u16 = 100;
 
 fn button_text() -> String {
-    let key = primary_key(Action::NewGame).unwrap_or_default();
+    let key = primary_key(BoardCommand::NewGame).unwrap_or_default();
     let label = t("board.guide.new_game");
     tf(
         "board.guide.new_game_button",

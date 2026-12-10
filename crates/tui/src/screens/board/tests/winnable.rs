@@ -5,7 +5,7 @@ use oxysol_core::{DrawCount, GameOptions, ScorpionRules, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::footer::board_game;
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::Input;
 use crate::screens::Effect;
@@ -262,7 +262,7 @@ fn a_variant_without_a_model_and_changed_rules_refuse_and_ask_nothing() {
         .board()
         .move_entries()
         .into_iter()
-        .find(|entry| entry.action == Action::Winnable);
+        .find(|entry| entry.action == BoardInput::Command(BoardCommand::Winnable));
     let entry = entry.expect("the entry is listed");
     assert!(!entry.active);
     assert_eq!(entry.reason.as_deref(), Some("No check for this game"));
