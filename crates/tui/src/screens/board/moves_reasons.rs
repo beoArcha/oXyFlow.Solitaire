@@ -148,12 +148,17 @@ pub(super) fn stock_reason(session: &Session) -> Reason {
     if pile_len(session, PileRef::Stock) == 0 && stock.recycles_left == Some(0) {
         return Reason::NoPasses;
     }
-    let reason = engine_reason(session, &[Move::Stock]);
-    if reason == Reason::NoTarget {
-        Reason::Blocked
-    } else {
-        reason
+    match engine_error(session, Move::Stock) {
+        Some(error) => Reason::of_error(session, &error),
+        None => Reason::Blocked,
     }
+}
+
+/// The engine's own error for `mv` on a copy of the game, unranked: a stock refusal such as
+/// Spider's empty column must keep its reason, which the ranking of [`engine_reason`] drops.
+fn engine_error(session: &Session, mv: Move) -> Option<MoveError> {
+    let mut copy = Session::restore(session.record()).ok()?;
+    copy.apply(mv).err()
 }
 
 /// Why the cards under the cursor cannot be picked up: the checks the controller already makes,
