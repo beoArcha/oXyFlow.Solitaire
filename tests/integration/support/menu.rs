@@ -9,7 +9,7 @@ use oxysol_tui::crossterm::event::KeyCode;
 use super::app::TestApp;
 
 /// The main menu without a saved game, in the order it shows its entries, as localization keys.
-pub const MAIN_MENU_ENTRIES: [&str; 8] = [
+pub(crate) const MAIN_MENU_ENTRIES: [&str; 8] = [
     "common.menu.new_game",
     "menu.new_game_from_seed",
     "stats.label",
@@ -21,7 +21,7 @@ pub const MAIN_MENU_ENTRIES: [&str; 8] = [
 ];
 
 /// The settings tabs left to right, as localization keys.
-pub const SETTINGS_TABS: [&str; 5] = [
+pub(crate) const SETTINGS_TABS: [&str; 5] = [
     "settings.tab.popular",
     "settings.tab.cards",
     "settings.tab.screen",
@@ -31,7 +31,7 @@ pub const SETTINGS_TABS: [&str; 5] = [
 
 /// Presses Down until the entry named `name` is selected, then opens it. The menu must be on its
 /// first entry and show no saved game.
-pub fn open_main_menu(app: &mut TestApp, name: &str) {
+pub(crate) fn open_main_menu(app: &mut TestApp, name: &str) {
     let steps = steps_to(&MAIN_MENU_ENTRIES, name);
     for _ in 0..steps {
         app.press(KeyCode::Down);
@@ -40,7 +40,7 @@ pub fn open_main_menu(app: &mut TestApp, name: &str) {
 }
 
 /// Presses Tab until the settings tab named `name` is active. The screen must be on its first tab.
-pub fn open_settings_tab(app: &mut TestApp, name: &str) {
+pub(crate) fn open_settings_tab(app: &mut TestApp, name: &str) {
     let steps = steps_to(&SETTINGS_TABS, name);
     for _ in 0..steps {
         app.press(KeyCode::Tab);

@@ -8,9 +8,9 @@ use std::process::{Command, Output, Stdio};
 
 use serde_json::Value;
 
-pub const PNG_SIGNATURE: [u8; 8] = [137, 80, 78, 71, 13, 10, 26, 10];
+pub(crate) const PNG_SIGNATURE: [u8; 8] = [137, 80, 78, 71, 13, 10, 26, 10];
 
-pub const SHORT: [&str; 8] = [
+pub(crate) const SHORT: [&str; 8] = [
     r#"{"cmd":"start","game":"menu"}"#,
     r#"{"cmd":"snapshot","name":"menu"}"#,
     r#"{"cmd":"start","game":"klondike","seed":12345}"#,
@@ -21,7 +21,7 @@ pub const SHORT: [&str; 8] = [
     r#"{"cmd":"quit"}"#,
 ];
 
-pub fn oxysol(args: &[String]) -> Result<Output, String> {
+pub(crate) fn oxysol(args: &[String]) -> Result<Output, String> {
     Command::new(env!("CARGO_BIN_EXE_oxysol"))
         .args(args)
         .stdin(Stdio::null())
@@ -30,7 +30,7 @@ pub fn oxysol(args: &[String]) -> Result<Output, String> {
 }
 
 /// Runs the program with `lines` on its standard input, one line each, and returns its output.
-pub fn run_with_input(args: &[&str], lines: &[&str]) -> Result<Output, String> {
+pub(crate) fn run_with_input(args: &[&str], lines: &[&str]) -> Result<Output, String> {
     let mut child = Command::new(env!("CARGO_BIN_EXE_oxysol"))
         .args(args)
         .stdin(Stdio::piped())
@@ -50,7 +50,7 @@ pub fn run_with_input(args: &[&str], lines: &[&str]) -> Result<Output, String> {
 
 /// The dev bridge run over `lines`: its exit code, its raw output and one parsed response per line.
 /// Its stderr must be empty; a bridge that logs an unexpected line fails the test here.
-pub fn bridge(args: &[&str], lines: &[&str]) -> Result<(i32, Vec<u8>, Vec<Value>), String> {
+pub(crate) fn bridge(args: &[&str], lines: &[&str]) -> Result<(i32, Vec<u8>, Vec<Value>), String> {
     let output = run_with_input(args, lines)?;
     let stderr = stderr_of(&output);
     assert!(stderr.is_empty(), "unexpected stderr: {stderr}");
@@ -66,29 +66,29 @@ pub fn bridge(args: &[&str], lines: &[&str]) -> Result<(i32, Vec<u8>, Vec<Value>
     Ok((output.status.code().unwrap_or(-1), output.stdout, parsed))
 }
 
-pub fn bridge_responses(args: &[&str], lines: &[&str]) -> Result<(i32, Vec<Value>), String> {
+pub(crate) fn bridge_responses(args: &[&str], lines: &[&str]) -> Result<(i32, Vec<Value>), String> {
     let (code, _, parsed) = bridge(args, lines)?;
     Ok((code, parsed))
 }
 
 /// The dev bridge run over JSON commands, written to its standard input one line each.
-pub fn bridge_values(args: &[&str], values: &[Value]) -> Result<(i32, Vec<Value>), String> {
+pub(crate) fn bridge_values(args: &[&str], values: &[Value]) -> Result<(i32, Vec<Value>), String> {
     let lines: Vec<String> = values.iter().map(Value::to_string).collect();
     let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
     bridge_responses(args, &lines)
 }
 
-pub fn path_arg(path: &Path) -> String {
+pub(crate) fn path_arg(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }
 
-pub fn write_scenario(dir: &Path, name: &str, lines: &[&str]) -> Result<PathBuf, String> {
+pub(crate) fn write_scenario(dir: &Path, name: &str, lines: &[&str]) -> Result<PathBuf, String> {
     let path = dir.join(name);
     fs::write(&path, lines.join("\n")).map_err(|err| format!("write scenario: {err}"))?;
     Ok(path)
 }
 
-pub fn run_script(scenario: &Path, out: &Path, extra: &[&str]) -> Result<Output, String> {
+pub(crate) fn run_script(scenario: &Path, out: &Path, extra: &[&str]) -> Result<Output, String> {
     let mut args = vec![
         "--dev-script".to_owned(),
         path_arg(scenario),
@@ -99,30 +99,30 @@ pub fn run_script(scenario: &Path, out: &Path, extra: &[&str]) -> Result<Output,
     oxysol(&args)
 }
 
-pub fn stderr_of(output: &Output) -> String {
+pub(crate) fn stderr_of(output: &Output) -> String {
     String::from_utf8_lossy(&output.stderr).into_owned()
 }
 
-pub fn read_text(path: &Path) -> Result<String, String> {
+pub(crate) fn read_text(path: &Path) -> Result<String, String> {
     fs::read_to_string(path).map_err(|err| format!("read {}: {err}", path.display()))
 }
 
-pub fn read_json(path: &Path) -> Result<Value, String> {
+pub(crate) fn read_json(path: &Path) -> Result<Value, String> {
     let text = read_text(path)?;
     serde_json::from_str(&text).map_err(|err| format!("parse {}: {err}", path.display()))
 }
 
-pub fn read_bytes(path: &Path) -> Result<Vec<u8>, String> {
+pub(crate) fn read_bytes(path: &Path) -> Result<Vec<u8>, String> {
     fs::read(path).map_err(|err| format!("read {}: {err}", path.display()))
 }
 
-pub fn png_size(bytes: &[u8]) -> (u64, u64) {
+pub(crate) fn png_size(bytes: &[u8]) -> (u64, u64) {
     let word =
         |at: usize| u32::from_be_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]);
     (u64::from(word(16)), u64::from(word(20)))
 }
 
-pub fn frame_files(out: &Path) -> Result<Vec<String>, String> {
+pub(crate) fn frame_files(out: &Path) -> Result<Vec<String>, String> {
     let mut names = Vec::new();
     for entry in fs::read_dir(out.join("frames")).map_err(|err| format!("frames: {err}"))? {
         let entry = entry.map_err(|err| format!("frames entry: {err}"))?;

@@ -1,8 +1,8 @@
 //! The harness the integration tests share: a temporary home with its storage, the application
 //! with its test dependencies, and steps into the menus.
 
-pub mod app;
-pub mod home;
+pub(crate) mod app;
+pub(crate) mod home;
 #[cfg_attr(
     not(feature = "audio"),
     allow(
@@ -10,6 +10,6 @@ pub mod home;
         reason = "the sound device tests are the callers of the menu steps"
     )
 )]
-pub mod menu;
+pub(crate) mod menu;
 #[cfg(feature = "dev-bridge")]
-pub mod program;
+pub(crate) mod program;

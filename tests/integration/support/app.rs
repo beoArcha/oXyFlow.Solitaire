@@ -23,14 +23,14 @@ const VERSION: &str = "0.0.0-test";
 const CELEBRATION_SEED: u64 = 0;
 
 /// An [`App`] with test dependencies and a clock that only the test moves.
-pub struct TestApp {
+pub(crate) struct TestApp {
     pub app: App,
     now: Instant,
 }
 
 impl TestApp {
     /// An application with silent audio, no user theme and `seed` for a new deal.
-    pub fn new(storage: Box<dyn Storage>, seed: u64) -> Self {
+    pub(crate) fn new(storage: Box<dyn Storage>, seed: u64) -> Self {
         Self::with_audio(
             storage,
             Box::new(NullAudio::new(AudioStatus::NotBuilt)),
@@ -38,11 +38,15 @@ impl TestApp {
         )
     }
 
-    pub fn with_audio(storage: Box<dyn Storage>, audio: Box<dyn Audio>, seed: u64) -> Self {
+    pub(crate) fn with_audio(storage: Box<dyn Storage>, audio: Box<dyn Audio>, seed: u64) -> Self {
         Self::build(storage, audio, seed, UserTheme::Missing)
     }
 
-    pub fn with_user_theme(storage: Box<dyn Storage>, seed: u64, user_theme: UserTheme) -> Self {
+    pub(crate) fn with_user_theme(
+        storage: Box<dyn Storage>,
+        seed: u64,
+        user_theme: UserTheme,
+    ) -> Self {
         Self::build(
             storage,
             Box::new(NullAudio::new(AudioStatus::NotBuilt)),
@@ -78,12 +82,12 @@ impl TestApp {
         }
     }
 
-    pub fn now(&self) -> Instant {
+    pub(crate) fn now(&self) -> Instant {
         self.now
     }
 
     /// Presses `code`; an upper-case character is pressed with Shift, as a keyboard sends it.
-    pub fn press(&mut self, code: KeyCode) {
+    pub(crate) fn press(&mut self, code: KeyCode) {
         let modifiers = match code {
             KeyCode::Char(c) if c.is_uppercase() => KeyModifiers::SHIFT,
             _ => KeyModifiers::NONE,
@@ -92,24 +96,24 @@ impl TestApp {
         self.app.handle(Input::Key(key), self.now);
     }
 
-    pub fn type_char(&mut self, c: char) {
+    pub(crate) fn type_char(&mut self, c: char) {
         self.press(KeyCode::Char(c));
     }
 
     /// Moves the clock to `at` and ticks the application there.
-    pub fn tick_at(&mut self, at: Instant) {
+    pub(crate) fn tick_at(&mut self, at: Instant) {
         self.now = at;
         self.app.handle(Input::Tick, at);
     }
 
     /// Advances the clock by `seconds` and ticks the application at the new time.
-    pub fn wait(&mut self, seconds: u64) {
+    pub(crate) fn wait(&mut self, seconds: u64) {
         let now = self.now + Duration::from_secs(seconds);
         self.tick_at(now);
     }
 
     /// Whether an alert dialog is open.
-    pub fn alert(&self) -> bool {
+    pub(crate) fn alert(&self) -> bool {
         matches!(
             self.app.modal(),
             Some(Modal::Text(TextDialog::Alert { .. }))
