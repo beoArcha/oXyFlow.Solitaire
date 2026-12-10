@@ -121,7 +121,7 @@ Each one is shown here on the same position.
   you must tell apart stay apart. The **four-color deck** gives every suit its own color: black spades, red hearts,
   blue diamonds and green clubs.
 - **Color is never the only signal.** Suits are signs (♠ ♥ ♦ ♣) beside the rank, the focused item is marked with a
-  symbol, picked cards and targets have their own marks, winnability results carry ✓, ✗ or ?, and two lines under the
+  symbol, picked cards and targets have their own marks, winnability results carry √, × or ?, and two lines under the
   board say in words where the cursor is (`Now:`) and what you can do there (`Do:`). The
   [accessibility page](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) of the wiki
   has the details.

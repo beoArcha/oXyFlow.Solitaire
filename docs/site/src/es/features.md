@@ -131,7 +131,7 @@ Cinco temas: **Oscuro** y **Claro** para el día a día, **Alto contraste** para
   las cosas que debes distinguir sigan distinguiéndose. La **baraja de cuatro colores** da a cada palo su propio
   color: picas negras, corazones rojos, diamantes azules y tréboles verdes.
 - **El color nunca es la única señal.** Los palos son signos (♠ ♥ ♦ ♣) junto al rango, el elemento enfocado lleva un
-  símbolo, las cartas cogidas y los destinos tienen sus propias marcas, los resultados de ganabilidad llevan ✓, ✗ o ?,
+  símbolo, las cartas cogidas y los destinos tienen sus propias marcas, los resultados de ganabilidad llevan √, × o ?,
   y dos líneas bajo el tablero dicen con palabras dónde está el cursor (`Ahora:`) y qué puedes hacer allí (`Haz:`). La
   [página de accesibilidad](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) de la
   wiki tiene los detalles.
