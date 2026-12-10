@@ -4,7 +4,7 @@ use ratatui::crossterm::event::{
 
 use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
-use super::{focus_in_tab, line_of, open_settings, settings_menu_index};
+use super::{focus_in_tab, goto_settings, line_of, open_settings};
 use crate::i18n::t;
 use crate::input::Input;
 use crate::settings::Settings;
@@ -44,10 +44,7 @@ fn off_row_keeps_remembered_level_and_shows_light_track_in_unicode_and_ascii() {
         ..MemoryStorage::new()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
-    for _ in 0..settings_menu_index() {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
+    goto_settings(&mut h);
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     let line = line_of(
         &mut h,
@@ -64,10 +61,7 @@ fn off_row_keeps_remembered_level_and_shows_light_track_in_unicode_and_ascii() {
         ..MemoryStorage::new()
     };
     let mut ascii = Harness::with(ascii_storage, PLAIN, 120, 40);
-    for _ in 0..settings_menu_index() {
-        ascii.press(KeyCode::Down);
-    }
-    ascii.press(KeyCode::Enter);
+    goto_settings(&mut ascii);
     focus_in_tab(&mut ascii, Tab::Sound, Field::Sound(SoundField::MASTER));
     let ascii_line = line_of(
         &mut ascii,

@@ -293,6 +293,19 @@ Not fixed here: the `reopen timed out` failure comes from `crates/audio/src/play
 wall-clock deadline in the audio crate's own unit-test helper. `tests/integration` waits end on their condition with a
 60-second guard. The audio helper is outside the card's files and needs its own change.
 
+## What P8-26 Changed in `tests/e2e` (2026-12-10)
+
+The structure landed in `test(e2e): one helper for the binary tests [P8-26]`. `tests/e2e/support/program.rs` makes the
+temporary home, starts the built program with `OXYSOL_HOME` there, removes the variables of the host the game reads
+(`LC_ALL`, `LC_MESSAGES`, `LANG`, `TERMINAL`, `COLORTERM`, `TERM`, `SSH_CONNECTION`, `SSH_TTY`, `WT_SESSION`,
+`OXYSOL_LOG`, `OXYSOL_TEST_PANIC`), sets `LC_ALL` to `en_US.UTF-8`, and returns the exit code with both outputs as text.
+The six tests keep their names and assertions; a home or a program that cannot be started fails the calling test instead
+of passing silently. The two `--version` tests read one process run and the two `--help` checks share one, so a run
+starts 7 child processes instead of 9.
+
+Measured on this machine, one command at a time, 3 runs each: 6 tests, 0.09–0.12 s before, 0.07–0.08 s after
+(`cargo test --test e2e`, warm build). The first run after a build is slower in both cases (0.24–1.22 s).
+
 ---
 
 ## P7-54 Measurement Conditions and Commands

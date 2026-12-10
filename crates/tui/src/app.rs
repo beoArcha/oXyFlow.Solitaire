@@ -167,6 +167,18 @@ impl App {
         &mut self.screens.board
     }
 
+    #[cfg(test)]
+    pub(crate) fn settings_focus(&self) -> (usize, usize) {
+        self.screens.settings.focus_place()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn game_select_focused_variant(&self) -> Option<oxysol_core::Variant> {
+        self.screens
+            .select
+            .focused_variant(&self.settings.favourites, &self.settings.folded_families)
+    }
+
     fn active(&self) -> Active<'_> {
         self.screens.active(self.screen)
     }

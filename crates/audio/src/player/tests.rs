@@ -8,13 +8,30 @@ use super::fake_device::{FakeScript, FakeStream, ScriptOpener, bundle_loader};
 use super::shared::NoticeKind;
 use crate::test_support::{RATE, settings_with};
 
-pub(super) fn finish_reopen(player: &mut Player<FakeStream>, now: Instant) {
-    let deadline = Instant::now() + Duration::from_secs(2);
-    while player.is_reopening() && Instant::now() < deadline {
-        std::thread::yield_now();
-        player.tick(now);
+/// How long a test waits for the background reopen thread. Generous because a loaded machine
+/// (a full `cargo xtask check` beside other builds) can starve the thread for seconds; a passing
+/// wait returns as soon as the condition holds, so the size costs nothing.
+pub(super) const BACKGROUND_WAIT: Duration = Duration::from_secs(30);
+
+/// Polls `done` until it holds or [`BACKGROUND_WAIT`] passes, sleeping briefly between polls so
+/// the waiting test does not compete with the thread it waits for.
+pub(super) fn wait_until(mut done: impl FnMut() -> bool) -> bool {
+    let deadline = Instant::now() + BACKGROUND_WAIT;
+    while !done() {
+        if Instant::now() >= deadline {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(1));
     }
-    assert!(!player.is_reopening(), "reopen timed out");
+    true
+}
+
+pub(super) fn finish_reopen(player: &mut Player<FakeStream>, now: Instant) {
+    let finished = wait_until(|| {
+        player.tick(now);
+        !player.is_reopening()
+    });
+    assert!(finished, "reopen timed out");
 }
 
 pub(super) fn running_player(

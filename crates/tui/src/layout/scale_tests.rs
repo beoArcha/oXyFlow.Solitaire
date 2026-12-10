@@ -193,6 +193,9 @@ fn harness_for(locale: Locale, step: InterfaceSize, (width, height): (u16, u16))
     Harness::with(storage, TRUE_COLOR, width, height)
 }
 
+/// Every locale is drawn with Klondike and every game in English: board geometry comes from the
+/// variant, size and step, and the localized chrome from the locale, so the cross product repeats
+/// the same drawings.
 #[test]
 fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overflow() {
     let games = [
@@ -211,7 +214,12 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
         for &size in &sizes {
             for step in InterfaceSize::ALL {
                 let mut h = harness_for(locale, step, size);
-                for &variant in &games {
+                let board_games: &[Variant] = if locale == Locale::EnUs {
+                    &games
+                } else {
+                    &games[..1]
+                };
+                for &variant in board_games {
                     h.app.apply(Effect::Start {
                         variant,
                         seed: Some(5),
@@ -277,12 +285,20 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
     h.app.apply(Effect::Goto(Screen::Settings));
     h.press(KeyCode::Tab);
     h.press(KeyCode::Tab);
-    let found = (0..30).any(|_| {
-        let seen = h.text().contains(&*t("settings.row.interface_size"));
-        if !seen {
-            h.press(KeyCode::Down);
+    let screen_tab = crate::screens::settings::tabs::Tab::Screen;
+    let target = screen_tab
+        .fields()
+        .iter()
+        .position(|field| *field == crate::screens::settings::options::Field::InterfaceSize)
+        .unwrap_or_default();
+    let mut found = false;
+    for _ in 0..screen_tab.fields().len() {
+        if h.app.settings_focus() == (screen_tab.index(), target) {
+            found = true;
+            break;
         }
-        seen
-    });
+        h.press(KeyCode::Down);
+    }
     assert!(found);
+    assert!(h.text().contains(&*t("settings.row.interface_size")));
 }

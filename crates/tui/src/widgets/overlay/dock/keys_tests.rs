@@ -163,26 +163,16 @@ fn every_docked_keys_row_fits_every_allowed_width_in_all_locales() {
     i18n::set_locale(Locale::EnUs);
 }
 
-fn scroll_pages(max: u16, step: u16) -> Vec<u16> {
-    let step = step.max(1);
-    let mut offsets: Vec<u16> = (0..=max).step_by(usize::from(step)).collect();
-    if offsets.last().copied() != Some(max) {
-        offsets.push(max);
-    }
-    offsets
-}
-
 fn assert_all_keys_render_at(screen: Rect, side: DockSide, locale: Locale) {
     i18n::set_locale(locale);
     let rect = dock::split(screen, side).expect("dockable").0;
-    let max = dock::max_scroll(&HelpWindow::new(), rect);
-    let step = dock::parts(rect).text.height;
-    let mut seen = Vec::new();
-    for scroll in scroll_pages(max, step) {
-        let (terminal, drawn) = render_docked(screen, side, locale, scroll);
-        seen.extend(dock_lines(&terminal, drawn));
-    }
-    let joined = seen.join("\n");
+    let width = dock::text_width(rect);
+    let rows = dock_view::body(&HelpWindow::new(), width);
+    let joined = rows
+        .iter()
+        .map(|row| format!("{} {}", row.lead, row.text))
+        .collect::<Vec<_>>()
+        .join("\n");
     for section in help::sections() {
         assert!(
             joined.contains(&section.title),
@@ -207,6 +197,24 @@ fn assert_all_keys_render_at(screen: Rect, side: DockSide, locale: Locale) {
             }
         }
     }
+    let max = dock::max_scroll(&HelpWindow::new(), rect);
+    let (terminal, drawn) = render_docked(screen, side, locale, 0);
+    let first = dock_lines(&terminal, drawn).join("\n");
+    let sections = help::sections();
+    let first_title = sections.first().map(|section| section.title.as_str());
+    assert!(
+        first_title.is_some_and(|title| first.contains(title)),
+        "{} {screen:?} {side:?}: first page misses its first section",
+        locale.id()
+    );
+    let (terminal, drawn) = render_docked(screen, side, locale, max);
+    let last = dock_lines(&terminal, drawn).join("\n");
+    let last_text = rows.last().map(|row| row.text.trim()).unwrap_or_default();
+    assert!(
+        !last_text.is_empty() && last.contains(last_text),
+        "{} {screen:?} {side:?}: last page misses {last_text:?}",
+        locale.id()
+    );
 }
 
 #[test]

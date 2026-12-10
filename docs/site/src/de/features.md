@@ -133,8 +133,8 @@ Jedes wird hier an derselben Position gezeigt.
   unterscheiden musst, unterscheidbar bleiben. Das **vierfarbige Deck** gibt jeder Farbe ihre eigene Farbe: Pik schwarz,
   Herz rot, Karo blau und Kreuz grün.
 - **Farbe ist nie das einzige Signal.** Die Farben stehen als Zeichen (♠ ♥ ♦ ♣) neben dem Rang, das fokussierte Element
-  trägt ein Symbol, aufgenommene Karten und Ziele haben eigene Markierungen, Ergebnisse der Lösbarkeitsprüfung tragen ✓,
-  ✗ oder ?, und zwei Zeilen unter dem Spielfeld sagen in Worten, wo der Cursor steht (`Jetzt:`) und was du dort tun
+  trägt ein Symbol, aufgenommene Karten und Ziele haben eigene Markierungen, Ergebnisse der Lösbarkeitsprüfung tragen √,
+  × oder ?, und zwei Zeilen unter dem Spielfeld sagen in Worten, wo der Cursor steht (`Jetzt:`) und was du dort tun
   kannst (`Möglich:`). Die
   [Seite zur Barrierefreiheit](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/accessibility.md) im
   Wiki hat die Einzelheiten.
