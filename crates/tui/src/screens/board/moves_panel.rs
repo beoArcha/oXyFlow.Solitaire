@@ -1,6 +1,6 @@
 //! The possible moves panel of the board: the list of entries read from [`BOARD_ENTRIES`], its
-//! place in the Tab order, and the window that replaces it on a Compact screen. The legal moves
-//! come from the engine; nothing is decided here.
+//! place in the Tab order, and the window that replaces it on a Compact screen. The legal moves and
+//! the reason of a refusal come from the engine; nothing is decided here.
 
 mod entries;
 
@@ -8,12 +8,9 @@ pub(crate) use entries::{
     BOARD_ENTRIES, BoardEntry, LabelRule, Requirement, Surface, board_entry, stock_label_key,
 };
 
-use oxysol_core::{PileRef, Session};
-
 use super::BoardScreen;
-use super::choices::quick;
 use super::cursor::{Cursor, cycle_edge, end_pile};
-use super::moves_reasons::{Reason, pile_len, reason_key, stock_reason};
+use super::moves_reasons::reason_key;
 use super::status;
 use crate::action::{BoardInput, Nav};
 use crate::app::Modal;
@@ -22,10 +19,9 @@ use crate::i18n::t;
 use crate::input::primary_key;
 use crate::screens::focus::step;
 use crate::screens::{Effect, ViewCtx};
-use crate::settings::{Aid, WasteKey};
+use crate::settings::Aid;
 use crate::widgets::moves::MoveEntry;
 use crate::widgets::overlay::MovesWindow;
-use entries::ReasonRule;
 
 /// The request to show the moves panel when it is hidden and to hide it when it is shown, saved
 /// with the settings for all games.
@@ -73,114 +69,6 @@ impl BoardScreen {
                 })
             })
             .collect()
-    }
-
-    fn panel_label(&self, session: &Session, rule: LabelRule) -> Option<&'static str> {
-        let stock = session.variant().spec().stock;
-        let aids = self.drawn.aids;
-        match rule {
-            LabelRule::Stock => Some(stock_label_key(stock, Surface::Panel)),
-            LabelRule::Select if self.pick.is_some() => Some("board.moves.label.drop"),
-            LabelRule::Select if self.cursor.pile == PileRef::Stock => {
-                Some(stock_label_key(stock, Surface::Panel))
-            }
-            LabelRule::Select => Some("board.moves.label.pick_up"),
-            LabelRule::QuickMove if aids.quick_move && self.quick_to_foundation() => {
-                Some("board.moves.label.foundation")
-            }
-            LabelRule::QuickMove => Some("board.moves.label.quick"),
-            LabelRule::WasteQuickMove => {
-                let display = aids.waste_key.display();
-                Some(if self.waste_quick_to_foundation(session) {
-                    display.moves_foundation_key
-                } else {
-                    display.moves_key
-                })
-            }
-            LabelRule::Fixed { panel, .. } => panel,
-        }
-    }
-
-    fn quick_to_foundation(&self) -> bool {
-        let best = match &self.pick {
-            Some(pick) => quick(&pick.choices),
-            None => self
-                .candidates(self.cursor.pile, self.cursor.depth)
-                .ok()
-                .and_then(|(_, found)| quick(&found)),
-        };
-        best.and_then(|choice| choice.target)
-            .is_some_and(PileRef::is_foundation)
-    }
-
-    fn waste_quick_to_foundation(&self, session: &Session) -> bool {
-        let target = self
-            .waste_move(&session.game().legal_moves())
-            .and_then(|choice| choice.target);
-        target.is_some_and(PileRef::is_foundation)
-    }
-
-    fn reason_for(&self, session: &Session, rule: ReasonRule) -> Reason {
-        if session.game().is_won() {
-            return Reason::Won;
-        }
-        let carrying = self.pick.is_some();
-        match rule {
-            ReasonRule::Stock => {
-                if carrying {
-                    Reason::Carrying
-                } else {
-                    stock_reason(session)
-                }
-            }
-            ReasonRule::Select => {
-                if !carrying && self.cursor.pile == PileRef::Stock {
-                    stock_reason(session)
-                } else {
-                    Reason::NothingHere
-                }
-            }
-            ReasonRule::QuickMove => {
-                if self.drawn.aids.quick_move {
-                    Reason::NoQuick
-                } else {
-                    Reason::QuickOff
-                }
-            }
-            ReasonRule::WasteQuickMove => self.waste_reason(session, carrying),
-            ReasonRule::CarryingThen(fallback) => {
-                if carrying {
-                    Reason::Carrying
-                } else {
-                    fallback
-                }
-            }
-            ReasonRule::Undo(fallback) => {
-                if !self.undo_allowed {
-                    Reason::UndoOff
-                } else if carrying {
-                    Reason::Carrying
-                } else {
-                    fallback
-                }
-            }
-            ReasonRule::Fixed(reason) => reason,
-            ReasonRule::AlwaysActive => Reason::Blocked,
-        }
-    }
-
-    fn waste_reason(&self, session: &Session, carrying: bool) -> Reason {
-        if carrying {
-            return Reason::Carrying;
-        }
-        let empty = pile_len(session, PileRef::Waste) == 0;
-        match self.drawn.aids.waste_key {
-            WasteKey::Off => Reason::Blocked,
-            WasteKey::SemiAutomatic if empty => Reason::NoWasteCard,
-            WasteKey::SemiAutomatic => Reason::TargetRejects,
-            WasteKey::Automatic if empty => Reason::Blocked,
-            WasteKey::Automatic => Reason::NoQuick,
-        }
     }
 
     /// The window of the entries, for a screen too narrow for the panel.

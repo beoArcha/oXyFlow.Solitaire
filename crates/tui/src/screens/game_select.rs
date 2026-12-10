@@ -36,9 +36,11 @@ mod search;
 mod toggles;
 
 use list::ListView;
+#[cfg(any(feature = "dev", test))]
+use rows::FocusItem;
 use rows::Row;
 #[cfg(feature = "dev")]
-use rows::{FocusItem, items};
+use rows::items;
 
 #[cfg(test)]
 pub(crate) const FOOTER: [KeyHint; 5] = [
@@ -215,6 +217,22 @@ impl GameSelect {
                     .focused_row(&rows, favourites)
                     .unwrap_or(NO_FOCUSED_ROW)
             }
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn focused_variant(
+        &self,
+        favourites: &[Variant],
+        folded: &[GameGroup],
+    ) -> Option<Variant> {
+        if self.focus != Focus::List {
+            return None;
+        }
+        let rows = rows::build(favourites, folded, self.query());
+        match self.list.focused_item(&rows, favourites) {
+            Some(FocusItem::Variant(variant)) => Some(variant),
+            Some(FocusItem::Heading(_)) | None => None,
         }
     }
 

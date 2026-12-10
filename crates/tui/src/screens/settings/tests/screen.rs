@@ -75,12 +75,8 @@ fn act(screen: &mut SettingsScreen, ctx: &ViewCtx<'_>, action: Nav) -> Effect {
 }
 
 fn switch_screen_tab(screen: &mut SettingsScreen, ctx: &ViewCtx<'_>, target: Tab) {
-    let needle = format!("[{}]", t(target.label_key()));
     for _ in 0..Tab::ALL.len() {
-        if render(screen, ctx)
-            .iter()
-            .any(|line| line.contains(&needle))
-        {
+        if screen.focus_place().0 == target.index() {
             return;
         }
         act(screen, ctx, Nav::FocusNext);
