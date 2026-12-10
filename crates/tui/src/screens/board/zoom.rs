@@ -6,7 +6,7 @@
 use ratatui::crossterm::event::{KeyModifiers, MouseEvent, MouseEventKind};
 
 use super::{BoardScreen, status};
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::{t, tf};
 use crate::layout::{self, CardSize};
 use crate::screens::Effect;
@@ -14,69 +14,42 @@ use crate::settings::{CardSizeSetting, Zoom, Zoomed, zoom_step};
 
 impl BoardScreen {
     /// The zoom key action of a wheel turn with Ctrl held: up zooms in, down zooms out.
-    pub(super) fn wheel_zoom(&self, event: &MouseEvent) -> Option<Action> {
+    pub(super) fn wheel_zoom(&self, event: &MouseEvent) -> Option<BoardInput> {
         if !event.modifiers.contains(KeyModifiers::CONTROL) {
             return None;
         }
         match event.kind {
-            MouseEventKind::ScrollUp => Some(Action::ZoomIn),
-            MouseEventKind::ScrollDown => Some(Action::ZoomOut),
+            MouseEventKind::ScrollUp => Some(BoardInput::Command(BoardCommand::ZoomIn)),
+            MouseEventKind::ScrollDown => Some(BoardInput::Command(BoardCommand::ZoomOut)),
             _ => None,
         }
     }
 
     /// Handles a zoom action. The setting changes through [`Effect::CardSize`]; at the limit of what
     /// the window allows the event slot says so and nothing changes.
-    pub(super) fn zoom(&mut self, action: Action) -> Effect {
+    pub(super) fn zoom(&mut self, action: BoardCommand) -> Effect {
         let zoom = match action {
-            Action::ZoomIn => Zoom::In,
-            Action::ZoomOut => Zoom::Out,
-            Action::ZoomAuto => return self.zoom_auto(),
-            Action::Up
-            | Action::Down
-            | Action::Left
-            | Action::Right
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Select
-            | Action::Back
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => return Effect::None,
+            BoardCommand::ZoomIn => Zoom::In,
+            BoardCommand::ZoomOut => Zoom::Out,
+            BoardCommand::ZoomAuto => return self.zoom_auto(),
+            BoardCommand::Stock
+            | BoardCommand::QuickMove
+            | BoardCommand::WasteQuickMove
+            | BoardCommand::RunMore
+            | BoardCommand::RunLess
+            | BoardCommand::Undo
+            | BoardCommand::Redo
+            | BoardCommand::Hint
+            | BoardCommand::Winnable
+            | BoardCommand::Finish
+            | BoardCommand::Guide
+            | BoardCommand::Moves
+            | BoardCommand::Options
+            | BoardCommand::Restart
+            | BoardCommand::NewGame
+            | BoardCommand::Pause
+            | BoardCommand::Menu
+            | BoardCommand::CopySeed => return Effect::None,
         };
         let Some((shown, largest)) = self.card_sizes() else {
             return Effect::None;

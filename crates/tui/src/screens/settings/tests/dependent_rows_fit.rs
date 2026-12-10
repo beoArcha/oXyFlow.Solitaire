@@ -16,7 +16,7 @@ use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::super::view::{ListView, draw_list};
 use super::is_focused_row;
-use crate::action::Action;
+use crate::action::{Nav, SettingsInput};
 use crate::app::FontFacts;
 use crate::audio::{AudioStatus, MusicGenre, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
@@ -71,7 +71,7 @@ fn tab_screen(tab: Tab, ctx: &ViewCtx<'_>) -> SettingsScreen {
     let mut screen = SettingsScreen::new();
     let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
     for _ in 0..tab.index() {
-        screen.handle(&null, Some(Action::FocusNext), ctx);
+        screen.handle(&null, Some(SettingsInput::Nav(Nav::FocusNext)), ctx);
     }
     screen
 }
@@ -93,7 +93,7 @@ fn check_description_80x24(locale: Locale, tab: Tab, field: Field, styles: &[Sty
         .position(|candidate| *candidate == field)
         .expect("field in tab");
     for _ in 0..steps {
-        screen.handle(&null, Some(Action::Down), &ctx);
+        screen.handle(&null, Some(SettingsInput::Nav(Nav::Down)), &ctx);
     }
     let lines = draw_screen(&mut screen, &ctx, 80, 24);
     assert!(
@@ -141,7 +141,7 @@ fn check_blocked_fit_100x30(locale: Locale, caps: TerminalCaps, styles: &[StyleI
             lines.iter().all(|l| l.chars().count() <= 100),
             "{locale:?} {tab:?}"
         );
-        screen.handle(&null, Some(Action::FocusNext), &ctx);
+        screen.handle(&null, Some(SettingsInput::Nav(Nav::FocusNext)), &ctx);
     }
 }
 
@@ -247,7 +247,7 @@ fn unavailable_rows_and_sound_rows_without_device_stay_reachable_and_omit_edit_f
             assert!(!footer.contains("◄ ►"), "{field:?}: {footer}");
             assert!(!footer.contains("Enter"), "{field:?}: {footer}");
         }
-        screen.handle(&down, Some(Action::Down), &ctx);
+        screen.handle(&down, Some(SettingsInput::Nav(Nav::Down)), &ctx);
     }
 }
 

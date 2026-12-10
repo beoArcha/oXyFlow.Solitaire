@@ -6,7 +6,7 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 
 use super::*;
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, Nav};
 use crate::announce::pile_name;
 use crate::app::Modal;
 use crate::i18n::{Locale, set_locale, t, tf};
@@ -96,7 +96,7 @@ fn controls(h: &mut Harness) -> (String, String) {
     (cut(&lines[lines.len() - 2]), cut(&lines[lines.len() - 1]))
 }
 
-fn hint_text(action: Action, key: &str) -> String {
+fn hint_text(action: impl Into<Action>, key: &str) -> String {
     tf(key, &[("key", &primary_key(action).unwrap_or_default())])
 }
 
@@ -157,10 +157,10 @@ fn the_now_row_keeps_the_source_column_and_holds_no_footer_text_while_carrying_w
             guidance.now_line(width)
         };
         for (action, key) in [
-            (Action::Pause, "board.action.pause"),
-            (Action::Moves, "board.action.moves"),
-            (Action::Options, "board.action.options"),
-            (Action::Restart, "board.action.restart"),
+            (Action::Board(BoardCommand::Pause), "board.action.pause"),
+            (Action::Board(BoardCommand::Moves), "board.action.moves"),
+            (Action::Board(BoardCommand::Options), "board.action.options"),
+            (Action::Board(BoardCommand::Restart), "board.action.restart"),
         ] {
             let text = hint_text(action, key);
             assert!(
@@ -235,26 +235,26 @@ fn the_do_row_drops_its_hints_in_a_fixed_order() {
         panic!("seed 5 has a transfer");
     };
     drag(&mut h, from, to);
-    let run_keys = [Action::RunMore, Action::RunLess]
+    let run_keys = [BoardCommand::RunMore, BoardCommand::RunLess]
         .into_iter()
         .filter_map(primary_key)
         .collect::<Vec<_>>()
         .join("/");
     let expected = vec![
-        hint_text(Action::Winnable, "board.action.winnable"),
-        hint_text(Action::Rules, "board.action.rules"),
+        hint_text(BoardCommand::Winnable, "board.action.winnable"),
+        hint_text(Nav::Rules, "board.action.rules"),
         t("board.action.move").into_owned(),
-        hint_text(Action::Help, "board.action.help"),
-        hint_text(Action::Guide, "board.action.guide"),
-        hint_text(Action::Hint, "board.action.hint"),
-        hint_text(Action::Undo, "board.action.undo"),
+        hint_text(Nav::Help, "board.action.help"),
+        hint_text(BoardCommand::Guide, "board.action.guide"),
+        hint_text(BoardCommand::Hint, "board.action.hint"),
+        hint_text(BoardCommand::Undo, "board.action.undo"),
         tf("board.action.run", &[("keys", &run_keys)]),
-        hint_text(Action::Stock, "board.action.turn_stock"),
-        hint_text(Action::Options, "board.action.options"),
-        hint_text(Action::Restart, "board.action.restart"),
-        hint_text(Action::Moves, "board.action.moves"),
-        hint_text(Action::Pause, "board.action.pause"),
-        hint_text(Action::Back, "board.action.menu"),
+        hint_text(BoardCommand::Stock, "board.action.turn_stock"),
+        hint_text(BoardCommand::Options, "board.action.options"),
+        hint_text(BoardCommand::Restart, "board.action.restart"),
+        hint_text(BoardCommand::Moves, "board.action.moves"),
+        hint_text(BoardCommand::Pause, "board.action.pause"),
+        hint_text(Nav::Back, "board.action.menu"),
     ];
     assert_eq!(drop_sequence(&h), expected);
 }
@@ -280,8 +280,8 @@ fn pause_and_moves_stay_clickable_at_100_columns_after_a_move_and_while_carrying
     for locale in Locale::offered() {
         for carrying in [false, true] {
             for (action, key) in [
-                (Action::Pause, "board.action.pause"),
-                (Action::Moves, "board.action.moves"),
+                (BoardCommand::Pause, "board.action.pause"),
+                (BoardCommand::Moves, "board.action.moves"),
             ] {
                 let mut h = narrow_state(locale, carrying);
                 let (now, possible) = controls(&mut h);
@@ -293,7 +293,7 @@ fn pause_and_moves_stay_clickable_at_100_columns_after_a_move_and_while_carrying
                     panic!("{case}: not drawn");
                 };
                 h.click(column + 1, row);
-                let opened = if action == Action::Pause {
+                let opened = if action == BoardCommand::Pause {
                     matches!(h.app.modal(), Some(Modal::Text(TextDialog::Pause { .. })))
                 } else {
                     matches!(h.app.modal(), Some(Modal::Moves(_)))

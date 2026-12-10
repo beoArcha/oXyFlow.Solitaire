@@ -9,7 +9,7 @@ use ratatui::layout::{Constraint, Layout, Rect};
 use super::help;
 use super::nav::HelpWindow;
 use super::tabs::HelpTab;
-use crate::action::Action;
+use crate::action::{DockCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 
@@ -118,9 +118,9 @@ pub fn text_width(rect: Rect) -> u16 {
 }
 
 /// The label of the placement button in the title bar, for example `Dock: right [d]`, with the key
-/// of [`Action::Dock`] from the key table.
+/// of [`DockCommand::Toggle`] from the key table.
 pub fn button_label(side: DockSide) -> String {
-    let key = primary_key(Action::Dock).unwrap_or_default();
+    let key = primary_key(DockCommand::Toggle).unwrap_or_default();
     tf(
         "help.dock.button",
         &[("side", &t(side.label_key())), ("key", &key)],
@@ -197,7 +197,7 @@ pub fn handle_key(
     help: &mut HelpWindow,
     rect: Rect,
     key: &KeyEvent,
-    action: Option<Action>,
+    action: Option<Nav>,
 ) -> Option<Effect> {
     let page = i32::from(parts(rect).text.height.max(2)) - 1;
     if let Some(scrolling) = super::scroll::key(action, page) {
@@ -210,56 +210,24 @@ pub fn handle_key(
         KeyCode::BackTab => switch_tab(help, false),
         KeyCode::Esc | KeyCode::Enter => return Some(Effect::None),
         _ => match action? {
-            Action::Left => step(help, false),
-            Action::Right => step(help, true),
-            Action::Select | Action::Back => return Some(Effect::None),
-            other @ (Action::Help | Action::Rules) => {
-                if let Some(tab) = HelpTab::from_action(other) {
+            Nav::Left => step(help, false),
+            Nav::Right => step(help, true),
+            Nav::Select | Nav::Back => return Some(Effect::None),
+            other @ (Nav::Help | Nav::Rules) => {
+                if let Some(tab) = HelpTab::from_nav(other) {
                     switch_to(help, tab);
                 }
             }
-            Action::Up
-            | Action::Down
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => {}
+            Nav::Up
+            | Nav::Down
+            | Nav::FocusNext
+            | Nav::FocusPrevious
+            | Nav::Quit
+            | Nav::ForceQuit
+            | Nav::PageUp
+            | Nav::PageDown
+            | Nav::Home
+            | Nav::End => {}
         },
     }
     None

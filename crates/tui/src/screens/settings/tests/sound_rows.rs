@@ -180,7 +180,7 @@ fn unchanged_inputs_and_same_step_drags_write_nothing() {
 
 #[test]
 fn sound_row_widget_handles_off_steps_and_unchanged_keys() {
-    use crate::action::Action;
+    use crate::action::Nav;
     use crate::audio::ChannelSettings;
     use crate::widgets::sound_row::{KeyOutcome, handle_key};
 
@@ -202,24 +202,19 @@ fn sound_row_widget_handles_off_steps_and_unchanged_keys() {
     for (code, action, current, expected) in [
         (
             KeyCode::Left,
-            Some(Action::Left),
+            Some(Nav::Left),
             off,
             KeyOutcome::Changed(on_35),
         ),
         (
             KeyCode::Right,
-            Some(Action::Right),
+            Some(Nav::Right),
             off,
             KeyOutcome::Changed(on_35),
         ),
         (KeyCode::Home, None, off, KeyOutcome::Changed(zero)),
         (KeyCode::Home, None, zero, KeyOutcome::Consumed),
-        (
-            KeyCode::Left,
-            Some(Action::Left),
-            zero,
-            KeyOutcome::Consumed,
-        ),
+        (KeyCode::Left, Some(Nav::Left), zero, KeyOutcome::Consumed),
     ] {
         assert_eq!(handle_key(&key(code), action, current, false), expected);
     }

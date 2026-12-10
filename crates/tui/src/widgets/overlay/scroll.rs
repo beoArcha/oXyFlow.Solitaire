@@ -4,7 +4,7 @@
 
 use ratatui::crossterm::event::MouseEvent;
 
-use crate::action::Action;
+use crate::action::Nav;
 use crate::mouse;
 
 /// One move of a text.
@@ -20,110 +20,46 @@ pub(super) enum Scroll {
 
 /// The scroll a key asks for: PageUp and PageDown by `page` lines, Home and End to an end, Up and
 /// Down by one line. `None` for a key that does not scroll.
-pub(super) fn key(action: Option<Action>, page: i32) -> Option<Scroll> {
+pub(super) fn key(action: Option<Nav>, page: i32) -> Option<Scroll> {
     match action? {
-        Action::PageUp => Some(Scroll::Lines(-page)),
-        Action::PageDown => Some(Scroll::Lines(page)),
-        Action::Home => Some(Scroll::Start),
-        Action::End => Some(Scroll::End),
-        Action::Up => Some(Scroll::Lines(-1)),
-        Action::Down => Some(Scroll::Lines(1)),
-        Action::Left
-        | Action::Right
-        | Action::FocusNext
-        | Action::FocusPrevious
-        | Action::Select
-        | Action::Back
-        | Action::Quit
-        | Action::ForceQuit
-        | Action::Help
-        | Action::Rules
-        | Action::Dock
-        | Action::DockFocus
-        | Action::Guide
-        | Action::Moves
-        | Action::Options
-        | Action::Stock
-        | Action::QuickMove
-        | Action::WasteQuickMove
-        | Action::RunMore
-        | Action::RunLess
-        | Action::ZoomIn
-        | Action::ZoomOut
-        | Action::ZoomAuto
-        | Action::Undo
-        | Action::Redo
-        | Action::Hint
-        | Action::Winnable
-        | Action::Finish
-        | Action::Restart
-        | Action::NewGame
-        | Action::Pause
-        | Action::Menu
-        | Action::CopySeed
-        | Action::Search
-        | Action::ToggleFavourite
-        | Action::ToggleUndo
-        | Action::ToggleWinnable
-        | Action::NextTab
-        | Action::PrevTab
-        | Action::Listen
-        | Action::CheckWinnable
-        | Action::CheckAllWinnable => None,
+        Nav::PageUp => Some(Scroll::Lines(-page)),
+        Nav::PageDown => Some(Scroll::Lines(page)),
+        Nav::Home => Some(Scroll::Start),
+        Nav::End => Some(Scroll::End),
+        Nav::Up => Some(Scroll::Lines(-1)),
+        Nav::Down => Some(Scroll::Lines(1)),
+        Nav::Left
+        | Nav::Right
+        | Nav::FocusNext
+        | Nav::FocusPrevious
+        | Nav::Select
+        | Nav::Back
+        | Nav::Quit
+        | Nav::ForceQuit
+        | Nav::Help
+        | Nav::Rules => None,
     }
 }
 
 /// The scroll a mouse wheel asks for, `lines` per notch. `None` for any other mouse event.
 pub(super) fn wheel(event: &MouseEvent, lines: i32) -> Option<Scroll> {
     match mouse::wheel_action(event)? {
-        Action::Up => Some(Scroll::Lines(-lines)),
-        Action::Down => Some(Scroll::Lines(lines)),
-        Action::Left
-        | Action::Right
-        | Action::FocusNext
-        | Action::FocusPrevious
-        | Action::Select
-        | Action::Back
-        | Action::Quit
-        | Action::ForceQuit
-        | Action::Help
-        | Action::Rules
-        | Action::Dock
-        | Action::DockFocus
-        | Action::Guide
-        | Action::Moves
-        | Action::Options
-        | Action::Stock
-        | Action::QuickMove
-        | Action::WasteQuickMove
-        | Action::RunMore
-        | Action::RunLess
-        | Action::ZoomIn
-        | Action::ZoomOut
-        | Action::ZoomAuto
-        | Action::Undo
-        | Action::Redo
-        | Action::Hint
-        | Action::Winnable
-        | Action::Finish
-        | Action::Restart
-        | Action::NewGame
-        | Action::Pause
-        | Action::Menu
-        | Action::CopySeed
-        | Action::PageUp
-        | Action::PageDown
-        | Action::Home
-        | Action::End
-        | Action::Search
-        | Action::ToggleFavourite
-        | Action::ToggleUndo
-        | Action::ToggleWinnable
-        | Action::NextTab
-        | Action::PrevTab
-        | Action::Listen
-        | Action::CheckWinnable
-        | Action::CheckAllWinnable => None,
+        Nav::Up => Some(Scroll::Lines(-lines)),
+        Nav::Down => Some(Scroll::Lines(lines)),
+        Nav::Left
+        | Nav::Right
+        | Nav::FocusNext
+        | Nav::FocusPrevious
+        | Nav::Select
+        | Nav::Back
+        | Nav::Quit
+        | Nav::ForceQuit
+        | Nav::Help
+        | Nav::Rules
+        | Nav::PageUp
+        | Nav::PageDown
+        | Nav::Home
+        | Nav::End => None,
     }
 }
 
@@ -144,7 +80,7 @@ mod tests {
     use ratatui::crossterm::event::{KeyModifiers, MouseEvent, MouseEventKind};
 
     use super::*;
-    use crate::action::Action;
+    use crate::action::Nav;
 
     fn wheel_event(kind: MouseEventKind) -> MouseEvent {
         MouseEvent {
@@ -158,13 +94,13 @@ mod tests {
     #[test]
     fn the_keys_move_by_a_page_a_line_or_to_an_end() {
         const PAGE: i32 = 20;
-        assert_eq!(key(Some(Action::PageUp), PAGE), Some(Scroll::Lines(-PAGE)));
-        assert_eq!(key(Some(Action::PageDown), PAGE), Some(Scroll::Lines(PAGE)));
-        assert_eq!(key(Some(Action::Home), PAGE), Some(Scroll::Start));
-        assert_eq!(key(Some(Action::End), PAGE), Some(Scroll::End));
-        assert_eq!(key(Some(Action::Up), PAGE), Some(Scroll::Lines(-1)));
-        assert_eq!(key(Some(Action::Down), PAGE), Some(Scroll::Lines(1)));
-        assert_eq!(key(Some(Action::Select), PAGE), None);
+        assert_eq!(key(Some(Nav::PageUp), PAGE), Some(Scroll::Lines(-PAGE)));
+        assert_eq!(key(Some(Nav::PageDown), PAGE), Some(Scroll::Lines(PAGE)));
+        assert_eq!(key(Some(Nav::Home), PAGE), Some(Scroll::Start));
+        assert_eq!(key(Some(Nav::End), PAGE), Some(Scroll::End));
+        assert_eq!(key(Some(Nav::Up), PAGE), Some(Scroll::Lines(-1)));
+        assert_eq!(key(Some(Nav::Down), PAGE), Some(Scroll::Lines(1)));
+        assert_eq!(key(Some(Nav::Select), PAGE), None);
         assert_eq!(key(None, PAGE), None);
     }
 

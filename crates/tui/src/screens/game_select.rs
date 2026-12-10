@@ -13,6 +13,8 @@ use ratatui::layout::Rect;
 
 use super::{Effect, ViewCtx, variant_label_key};
 use crate::action::Action;
+#[cfg(test)]
+use crate::action::{GameSelectCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::settings::GameGroup;
 use crate::solver::slow_to_prove;
@@ -40,11 +42,17 @@ use rows::{FocusItem, items};
 
 #[cfg(test)]
 pub(crate) const FOOTER: [KeyHint; 5] = [
-    (Action::Select, "menu.footer.play"),
-    (Action::Back, "help.action.back"),
-    (Action::Help, "help.action.help"),
-    (Action::ToggleFavourite, "menu.footer.favorite"),
-    (Action::ToggleUndo, "help.action.undo"),
+    (Action::Nav(Nav::Select), "menu.footer.play"),
+    (Action::Nav(Nav::Back), "help.action.back"),
+    (Action::Nav(Nav::Help), "help.action.help"),
+    (
+        Action::GameSelect(GameSelectCommand::ToggleFavourite),
+        "menu.footer.favorite",
+    ),
+    (
+        Action::GameSelect(GameSelectCommand::ToggleUndo),
+        "help.action.undo",
+    ),
 ];
 
 /// The rows of the screen that are not the list: title, gap, search, legend, gap, hint, gap, two

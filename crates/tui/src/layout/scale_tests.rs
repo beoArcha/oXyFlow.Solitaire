@@ -9,7 +9,7 @@ use super::{
     BOARD_MIN_WIDTH, CardSize, Class, InterfaceSize, SCALES, SIZES, chrome_panels_for,
     compute_for_scale,
 };
-use crate::action::Action;
+use crate::action::Nav;
 use crate::app::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
@@ -205,7 +205,7 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
         Variant::TriPeaks,
     ];
     let sizes = [(100, 30), (130, 40), (200, 60)];
-    let close_key = primary_key(Action::Back).unwrap_or_default();
+    let close_key = primary_key(Nav::Back).unwrap_or_default();
 
     for locale in Locale::offered() {
         for &size in &sizes {

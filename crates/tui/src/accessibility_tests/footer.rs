@@ -6,7 +6,7 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};
 use ratatui::style::Modifier;
 
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, Nav, StatsCommand};
 use crate::app::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::{Input, primary_key, primary_key_event};
@@ -139,7 +139,7 @@ fn every_button_of_the_game_list_of_a_new_game_from_seed_does_what_its_key_does(
             h
         };
         let mut hints = SELECT_FOOTER;
-        hints[0] = (Action::Select, "menu.footer.seed_options");
+        hints[0] = (Action::Nav(Nav::Select), "menu.footer.seed_options");
         let buttons = buttons_of(&hints);
         assert_clicks_match_keys(locale, &setup, &buttons, "game list of a seed");
     });
@@ -156,8 +156,8 @@ fn every_button_of_the_seed_screen_does_what_its_key_does() {
             h
         };
         let open = [
-            (Action::Select, "menu.footer.open"),
-            (Action::Back, "help.action.back"),
+            (Action::Nav(Nav::Select), "menu.footer.open"),
+            (Action::Nav(Nav::Back), "help.action.back"),
         ];
         assert_clicks_match_keys(locale, &options, &buttons_of(&open), "seed options");
         let levels = |locale| {
@@ -169,8 +169,8 @@ fn every_button_of_the_seed_screen_does_what_its_key_does() {
             h
         };
         let play = [
-            (Action::Select, "menu.footer.play"),
-            (Action::Back, "help.action.back"),
+            (Action::Nav(Nav::Select), "menu.footer.play"),
+            (Action::Nav(Nav::Back), "help.action.back"),
         ];
         assert_clicks_match_keys(locale, &levels, &buttons_of(&play), "difficulty levels");
     });
@@ -198,10 +198,19 @@ fn every_button_of_the_statistics_does_what_its_key_does() {
             h
         };
         let buttons = [
-            (Action::FocusNext, t("stats.footer_focus").into_owned()),
-            (Action::Select, t("stats.footer_replay").into_owned()),
-            (Action::CopySeed, t("stats.footer_copy").into_owned()),
-            (Action::Back, t("stats.footer_back").into_owned()),
+            (
+                Action::Nav(Nav::FocusNext),
+                t("stats.footer_focus").into_owned(),
+            ),
+            (
+                Action::Nav(Nav::Select),
+                t("stats.footer_replay").into_owned(),
+            ),
+            (
+                Action::Stats(StatsCommand::CopySeed),
+                t("stats.footer_copy").into_owned(),
+            ),
+            (Action::Nav(Nav::Back), t("stats.footer_back").into_owned()),
         ];
         assert_clicks_match_keys(locale, &setup, &buttons, "statistics");
     });
@@ -217,26 +226,26 @@ fn every_button_of_the_achievements_does_what_its_key_does() {
         };
         let buttons = [
             (
-                Action::FocusNext,
+                Action::Nav(Nav::FocusNext),
                 format!(
                     "{} {}",
-                    primary_key(Action::FocusNext).unwrap_or_default(),
+                    primary_key(Nav::FocusNext).unwrap_or_default(),
                     t("achievements.footer.button")
                 ),
             ),
             (
-                Action::Back,
+                Action::Nav(Nav::Back),
                 format!(
                     "{} {}",
-                    primary_key(Action::Back).unwrap_or_default(),
+                    primary_key(Nav::Back).unwrap_or_default(),
                     t("achievements.footer.back")
                 ),
             ),
             (
-                Action::Help,
+                Action::Nav(Nav::Help),
                 format!(
                     "{} {}",
-                    primary_key(Action::Help).unwrap_or_default(),
+                    primary_key(Nav::Help).unwrap_or_default(),
                     t("help.action.help")
                 ),
             ),
@@ -258,13 +267,13 @@ fn every_button_of_the_board_does_what_its_key_does() {
             h
         };
         let board = [
-            (Action::Help, "board.action.help"),
-            (Action::Rules, "board.action.rules"),
-            (Action::Guide, "board.action.guide"),
-            (Action::Options, "board.action.options"),
-            (Action::Pause, "board.action.pause"),
-            (Action::Moves, "board.action.moves"),
-            (Action::Back, "board.action.menu"),
+            (Action::Nav(Nav::Help), "board.action.help"),
+            (Action::Nav(Nav::Rules), "board.action.rules"),
+            (Action::Board(BoardCommand::Guide), "board.action.guide"),
+            (Action::Board(BoardCommand::Options), "board.action.options"),
+            (Action::Board(BoardCommand::Pause), "board.action.pause"),
+            (Action::Board(BoardCommand::Moves), "board.action.moves"),
+            (Action::Nav(Nav::Back), "board.action.menu"),
         ];
         let mut probe = setup(locale);
         let buttons: Vec<(Action, String)> = board
@@ -276,11 +285,15 @@ fn every_button_of_the_board_does_what_its_key_does() {
             .filter(|(_, text)| probe.find(text).is_some())
             .collect();
         assert!(
-            buttons.iter().any(|(action, _)| *action == Action::Options),
+            buttons
+                .iter()
+                .any(|(action, _)| *action == Action::Board(BoardCommand::Options)),
             "the options button is always drawn ({locale:?})"
         );
         assert!(
-            buttons.iter().any(|(action, _)| *action == Action::Back),
+            buttons
+                .iter()
+                .any(|(action, _)| *action == Action::Nav(Nav::Back)),
             "the menu button is always drawn ({locale:?})"
         );
         assert_clicks_match_keys(locale, &setup, &buttons, "board");
@@ -290,7 +303,7 @@ fn every_button_of_the_board_does_what_its_key_does() {
 #[test]
 fn a_button_under_the_pointer_is_drawn_reversed_and_only_that_one() {
     let mut h = harness(Locale::EnUs, Vec::new());
-    let text = key_label((Action::Back, "help.action.quit"));
+    let text = key_label((Action::Nav(Nav::Back), "help.action.quit"));
     let Some((column, row)) = h.find(&text) else {
         panic!("{text:?} is not drawn");
     };
@@ -311,7 +324,8 @@ fn a_button_under_the_pointer_is_drawn_reversed_and_only_that_one() {
     assert!(!reversed(&mut h, column + 1));
     h.send(moved(column + 1));
     assert!(reversed(&mut h, column + 1));
-    let Some((help_column, _)) = h.find(&key_label((Action::Help, "help.action.help"))) else {
+    let Some((help_column, _)) = h.find(&key_label((Action::Nav(Nav::Help), "help.action.help")))
+    else {
         panic!("help is not drawn");
     };
     assert!(!reversed(&mut h, help_column + 1));
@@ -328,7 +342,7 @@ fn the_close_button_of_the_guide_window_closes_it_like_its_key() {
         });
         let guide = tf(
             "board.action.guide",
-            &[("key", &primary_key(Action::Guide).unwrap_or_default())],
+            &[("key", &primary_key(BoardCommand::Guide).unwrap_or_default())],
         );
         let Some((column, row)) = h.find(&guide) else {
             panic!("{guide:?} is not drawn");
@@ -338,8 +352,8 @@ fn the_close_button_of_the_guide_window_closes_it_like_its_key() {
         let close = tf(
             "board.guide.window_close",
             &[
-                ("key", &primary_key(Action::Guide).unwrap_or_default()),
-                ("back", &primary_key(Action::Back).unwrap_or_default()),
+                ("key", &primary_key(BoardCommand::Guide).unwrap_or_default()),
+                ("back", &primary_key(Nav::Back).unwrap_or_default()),
             ],
         );
         let Some((column, row)) = h.find(&close) else {
@@ -423,8 +437,8 @@ fn the_keys_tab_buttons_act_like_their_keys() {
         let close = tf("help.command_line.footer_close", &[("back", "Esc")]);
         let tab = tf("help.command_line.footer_tab", &[("key", "Tab")]);
         let buttons = [
-            (Action::FocusNext, tab, close.clone()),
-            (Action::Back, close.clone(), close),
+            (Action::Nav(Nav::FocusNext), tab, close.clone()),
+            (Action::Nav(Nav::Back), close.clone(), close),
         ];
         assert_window_buttons_match_keys(locale, &help_open, &buttons, "keys tab");
     });
@@ -436,8 +450,8 @@ fn the_rules_tab_buttons_act_like_their_keys() {
         let close = tf("help.command_line.footer_close", &[("back", "Esc")]);
         let tab = tf("help.command_line.footer_tab", &[("key", "Tab")]);
         let buttons = [
-            (Action::FocusNext, tab, close.clone()),
-            (Action::Back, close.clone(), close),
+            (Action::Nav(Nav::FocusNext), tab, close.clone()),
+            (Action::Nav(Nav::Back), close.clone(), close),
         ];
         assert_window_buttons_match_keys(locale, &rules_tab, &buttons, "rules tab");
     });
@@ -449,8 +463,8 @@ fn the_command_line_tab_buttons_act_like_their_keys() {
         let close = tf("help.command_line.footer_close", &[("back", "Esc")]);
         let tab = tf("help.command_line.footer_tab", &[("key", "Tab")]);
         let buttons = [
-            (Action::FocusNext, tab, close.clone()),
-            (Action::Back, close.clone(), close),
+            (Action::Nav(Nav::FocusNext), tab, close.clone()),
+            (Action::Nav(Nav::Back), close.clone(), close),
         ];
         assert_window_buttons_match_keys(locale, &command_line_tab, &buttons, "command line tab");
     });

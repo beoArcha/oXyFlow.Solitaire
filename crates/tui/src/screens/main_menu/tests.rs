@@ -78,6 +78,19 @@ fn every_item_is_reached_by_keyboard() {
     h.press(KeyCode::Esc);
     h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(crate::widgets::overlay::TextDialog::Confirm {
+            prompt: "board.confirm.quit",
+            ..
+        }))
+    ));
+    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none());
+    assert!(!h.app.should_quit());
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Right);
+    h.press(KeyCode::Enter);
     assert!(h.app.should_quit());
 }
 
@@ -107,7 +120,18 @@ fn every_item_is_reached_by_mouse() {
                 h.app.modal(),
                 Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Keys
             )),
-            "Quit" => assert!(h.app.should_quit()),
+            "Quit" => {
+                assert!(matches!(
+                    h.app.modal(),
+                    Some(Modal::Text(crate::widgets::overlay::TextDialog::Confirm {
+                        prompt: "board.confirm.quit",
+                        ..
+                    }))
+                ));
+                h.press(KeyCode::Right);
+                h.press(KeyCode::Enter);
+                assert!(h.app.should_quit());
+            }
             _ => assert!(h.text().contains("choose a game")),
         }
     }

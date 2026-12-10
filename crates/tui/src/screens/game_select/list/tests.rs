@@ -1,3 +1,4 @@
+use crate::action::Nav;
 use oxysol_core::Variant;
 
 use super::*;
@@ -42,11 +43,11 @@ fn the_focused_row_is_always_inside_the_visible_rows() {
             pos >= view.scroll && pos < view.scroll + height,
             "pos {pos}"
         );
-        view.step_action(Action::Down, &rows, &[]);
+        view.step_action(Nav::Down, &rows, &[]);
         view.keep_resolved_in_view(&rows, &[]);
     }
     for _ in 0..focusable_count {
-        view.step_action(Action::Up, &rows, &[]);
+        view.step_action(Nav::Up, &rows, &[]);
         view.keep_resolved_in_view(&rows, &[]);
         let pos = view.focused_row(&rows, &[]).unwrap_or(0);
         assert!(

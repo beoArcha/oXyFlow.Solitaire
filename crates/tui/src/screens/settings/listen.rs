@@ -4,7 +4,7 @@ use super::options::Field;
 use super::tabs::Tab;
 use super::values::unavailable_reason_key;
 use super::{Effect, SettingsScreen, ViewCtx};
-use crate::action::Action;
+use crate::action::SettingsCommand;
 use crate::audio::{AudioStatus, SoundSample};
 use crate::i18n::t;
 use crate::input::primary_key;
@@ -53,12 +53,12 @@ pub(super) fn silence_reason_key(settings: &Settings, status: AudioStatus) -> Op
 /// The footer button of the sample; plain text in parentheses, as the value of a blocked row, while
 /// nothing can be heard.
 pub(super) fn segment(ctx: &ViewCtx<'_>) -> Segment {
-    let key = primary_key(Action::Listen).unwrap_or_default();
+    let key = primary_key(SettingsCommand::Listen).unwrap_or_default();
     let text = format!("{key} {}", t("settings.footer.listen"));
     if silence_reason_key(ctx.settings, ctx.audio_status).is_some() {
         Segment::plain(format!("({text})"))
     } else {
-        Segment::button(Action::Listen, text)
+        Segment::button(SettingsCommand::Listen, text)
     }
 }
 

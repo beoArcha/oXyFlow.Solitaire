@@ -9,7 +9,7 @@ use ratatui::symbols::border;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Clear, Paragraph};
 
-use crate::action::Action;
+use crate::action::Nav;
 use crate::i18n::t;
 use crate::mouse::{contains, left_press};
 use crate::screens::focus::marker;
@@ -72,62 +72,48 @@ fn button_style(focused: bool, ctx: &ViewCtx<'_>) -> Style {
     }
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub(super) enum BannerOutcome {
+    Stay,
+    Effect(Effect),
+    LeaveToMenu,
+    LeaveAbove,
+    LeaveBelow,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum BannerInput {
     Toggle,
     Tab(bool),
     Select,
-    Leave,
+    Leave(LeaveTarget),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum LeaveTarget {
+    Menu,
+    Above,
+    Below,
 }
 
 impl BannerInput {
-    fn from_action(action: Action) -> Option<Self> {
+    fn from_nav(action: Nav) -> Option<Self> {
         match action {
-            Action::Left | Action::Right => Some(Self::Toggle),
-            Action::FocusNext => Some(Self::Tab(true)),
-            Action::FocusPrevious => Some(Self::Tab(false)),
-            Action::Select => Some(Self::Select),
-            Action::Up | Action::Down | Action::Back => Some(Self::Leave),
-            Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => None,
+            Nav::Left | Nav::Right => Some(Self::Toggle),
+            Nav::FocusNext => Some(Self::Tab(true)),
+            Nav::FocusPrevious => Some(Self::Tab(false)),
+            Nav::Select => Some(Self::Select),
+            Nav::Up => Some(Self::Leave(LeaveTarget::Above)),
+            Nav::Down => Some(Self::Leave(LeaveTarget::Below)),
+            Nav::Back => Some(Self::Leave(LeaveTarget::Menu)),
+            Nav::PageUp
+            | Nav::PageDown
+            | Nav::Home
+            | Nav::End
+            | Nav::Quit
+            | Nav::ForceQuit
+            | Nav::Help
+            | Nav::Rules => None,
         }
     }
 }
@@ -137,40 +123,53 @@ fn handle_input(
     current: BannerButton,
     input: BannerInput,
     ctx: &ViewCtx<'_>,
-) -> Effect {
+) -> BannerOutcome {
     match input {
         BannerInput::Toggle => {
             *focused = Some(current.toggled());
-            Effect::None
+            BannerOutcome::Stay
         }
-        BannerInput::Tab(forward) => {
-            *focused = match (current, forward) {
-                (BannerButton::Yes, true) => Some(BannerButton::NotNow),
-                (BannerButton::NotNow, false) => Some(BannerButton::Yes),
-                (BannerButton::Yes, false) | (BannerButton::NotNow, true) => None,
-            };
-            Effect::None
-        }
+        BannerInput::Tab(forward) => match (current, forward) {
+            (BannerButton::Yes, true) => {
+                *focused = Some(BannerButton::NotNow);
+                BannerOutcome::Stay
+            }
+            (BannerButton::NotNow, false) => {
+                *focused = Some(BannerButton::Yes);
+                BannerOutcome::Stay
+            }
+            (BannerButton::Yes, false) => {
+                *focused = None;
+                BannerOutcome::LeaveAbove
+            }
+            (BannerButton::NotNow, true) => {
+                *focused = None;
+                BannerOutcome::LeaveBelow
+            }
+        },
         BannerInput::Select => {
             *focused = None;
-            effect(current == BannerButton::Yes, ctx)
+            BannerOutcome::Effect(effect(current == BannerButton::Yes, ctx))
         }
-        BannerInput::Leave => {
+        BannerInput::Leave(target) => {
             *focused = None;
-            Effect::None
+            match target {
+                LeaveTarget::Menu => BannerOutcome::LeaveToMenu,
+                LeaveTarget::Above => BannerOutcome::LeaveAbove,
+                LeaveTarget::Below => BannerOutcome::LeaveBelow,
+            }
         }
     }
 }
 
-/// Keyboard input while the banner holds focus. Returns `Some(effect)` when handled, or `None`
-/// when the focus leaves back to the menu list.
+/// Keyboard input while the banner holds focus.
 pub(super) fn handle_action(
     focused: &mut Option<BannerButton>,
-    action: Action,
+    action: Nav,
     ctx: &ViewCtx<'_>,
-) -> Option<Effect> {
+) -> Option<BannerOutcome> {
     let current = (*focused)?;
-    let input = BannerInput::from_action(action)?;
+    let input = BannerInput::from_nav(action)?;
     Some(handle_input(focused, current, input, ctx))
 }
 

@@ -8,7 +8,7 @@ use ratatui::style::Modifier;
 use ratatui::text::Line;
 
 use super::{Guide, available_mark};
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::t;
 use crate::input::{binding_for, primary_key};
 use crate::screens::board::moves_panel::{
@@ -27,32 +27,36 @@ const MOUSE_STOCK: &str = "board.guide.mouse.stock";
 const MOUSE_RIGHT: &str = "board.guide.mouse.right_click";
 
 struct Entry {
-    actions: &'static [Action],
+    actions: &'static [BoardInput],
     label: &'static str,
 }
 
-const fn entry(actions: &'static [Action], label: &'static str) -> Entry {
+const fn entry(actions: &'static [BoardInput], label: &'static str) -> Entry {
     Entry { actions, label }
 }
+
+const QUICK_MOVE: &[BoardInput] = &[BoardInput::Command(BoardCommand::QuickMove)];
+const WASTE_QUICK: &[BoardInput] = &[BoardInput::Command(BoardCommand::WasteQuickMove)];
+const BOTH_QUICK: &[BoardInput] = &[
+    BoardInput::Command(BoardCommand::QuickMove),
+    BoardInput::Command(BoardCommand::WasteQuickMove),
+];
 
 fn push_quick_rows(rows: &mut Vec<Entry>, waste_moves: bool, waste_key: WasteKey) {
     let display = waste_key.display();
     match (waste_moves, waste_key) {
         (false, WasteKey::Off | WasteKey::SemiAutomatic | WasteKey::Automatic) => {
-            rows.push(entry(&[Action::QuickMove], "board.guide.quick"));
+            rows.push(entry(QUICK_MOVE, "board.guide.quick"));
         }
         (true, WasteKey::Off) => {
-            rows.push(entry(&[Action::QuickMove], display.guide_key));
+            rows.push(entry(QUICK_MOVE, display.guide_key));
         }
         (true, WasteKey::SemiAutomatic) => {
-            rows.push(entry(&[Action::QuickMove], "board.guide.quick"));
-            rows.push(entry(&[Action::WasteQuickMove], display.guide_key));
+            rows.push(entry(QUICK_MOVE, "board.guide.quick"));
+            rows.push(entry(WASTE_QUICK, display.guide_key));
         }
         (true, WasteKey::Automatic) => {
-            rows.push(entry(
-                &[Action::QuickMove, Action::WasteQuickMove],
-                display.guide_key,
-            ));
+            rows.push(entry(BOTH_QUICK, display.guide_key));
         }
     }
 }
@@ -127,7 +131,7 @@ fn mouse_gestures(variant: Variant, quick_move: bool) -> Vec<&'static str> {
     gestures
 }
 
-fn is_arrow(action: Action) -> bool {
+fn is_arrow(action: BoardInput) -> bool {
     binding_for(action)
         .and_then(|binding| binding.keys.first())
         .is_some_and(|spec| {
@@ -140,7 +144,7 @@ fn is_arrow(action: Action) -> bool {
 
 /// The keys of a group of actions for display: `Arrows` when they are the four arrow keys, else
 /// the primary key of each action joined by `/`.
-fn keys_text(actions: &[Action]) -> String {
+fn keys_text(actions: &[BoardInput]) -> String {
     if actions.len() > 1 && actions.iter().all(|action| is_arrow(*action)) {
         return t("board.guide.arrows").into_owned();
     }
@@ -240,7 +244,8 @@ mod tests {
             let spec = variant.spec();
             let rows = entries(variant, true, true, WasteKey::Automatic);
             let has_label = |label: &str| rows.iter().any(|row| row.label == label);
-            let has_action = |action: Action| rows.iter().any(|row| row.actions.contains(&action));
+            let has_action =
+                |action: BoardInput| rows.iter().any(|row| row.actions.contains(&action));
 
             assert_eq!(has_label("board.guide.run"), spec.runs, "{variant:?}");
             assert_eq!(
@@ -249,13 +254,16 @@ mod tests {
                 "{variant:?}"
             );
             assert_eq!(
-                has_action(Action::WasteQuickMove),
+                has_action(BoardInput::Command(BoardCommand::WasteQuickMove)),
                 spec.waste_moves,
                 "{variant:?}"
             );
             match spec.stock {
                 StockKind::None => {
-                    assert!(!has_action(Action::Stock), "{variant:?}");
+                    assert!(
+                        !has_action(BoardInput::Command(BoardCommand::Stock)),
+                        "{variant:?}"
+                    );
                 }
                 StockKind::DealRows => {
                     assert!(has_label("board.guide.deal_row"), "{variant:?}");

@@ -12,7 +12,7 @@ use ratatui::widgets::Paragraph;
 use super::dialog::{self, Geometry};
 use super::help;
 use super::tabs::{HelpTab, draw_footer_buttons, draw_top_tabs, help_footer_segments};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
 use crate::mouse;
@@ -101,7 +101,7 @@ pub(super) fn is_heading(line: &str) -> bool {
 pub fn handle_for(
     state: &mut CommandLine,
     _key: &KeyEvent,
-    action: Option<Action>,
+    action: Option<Nav>,
     area: Rect,
     size: InterfaceSize,
 ) -> Option<Effect> {
@@ -111,53 +111,21 @@ pub fn handle_for(
         return None;
     }
     match action? {
-        Action::Select | Action::Back => Some(Effect::None),
-        Action::Up
-        | Action::Down
-        | Action::Left
-        | Action::Right
-        | Action::FocusNext
-        | Action::FocusPrevious
-        | Action::Quit
-        | Action::ForceQuit
-        | Action::Help
-        | Action::Rules
-        | Action::Dock
-        | Action::DockFocus
-        | Action::Guide
-        | Action::Moves
-        | Action::Options
-        | Action::Stock
-        | Action::QuickMove
-        | Action::WasteQuickMove
-        | Action::RunMore
-        | Action::RunLess
-        | Action::ZoomIn
-        | Action::ZoomOut
-        | Action::ZoomAuto
-        | Action::Undo
-        | Action::Redo
-        | Action::Hint
-        | Action::Winnable
-        | Action::Finish
-        | Action::Restart
-        | Action::NewGame
-        | Action::Pause
-        | Action::Menu
-        | Action::CopySeed
-        | Action::PageUp
-        | Action::PageDown
-        | Action::Home
-        | Action::End
-        | Action::Search
-        | Action::ToggleFavourite
-        | Action::ToggleUndo
-        | Action::ToggleWinnable
-        | Action::NextTab
-        | Action::PrevTab
-        | Action::Listen
-        | Action::CheckWinnable
-        | Action::CheckAllWinnable => None,
+        Nav::Select | Nav::Back => Some(Effect::None),
+        Nav::Up
+        | Nav::Down
+        | Nav::Left
+        | Nav::Right
+        | Nav::FocusNext
+        | Nav::FocusPrevious
+        | Nav::Quit
+        | Nav::ForceQuit
+        | Nav::Help
+        | Nav::Rules
+        | Nav::PageUp
+        | Nav::PageDown
+        | Nav::Home
+        | Nav::End => None,
     }
 }
 

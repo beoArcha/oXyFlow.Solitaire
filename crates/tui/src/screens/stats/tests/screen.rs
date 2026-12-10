@@ -22,6 +22,15 @@ fn an_empty_history_says_so_and_offers_only_back() {
     let text = h.text();
     assert!(text.contains("No games played yet"), "{text}");
     assert!(!text.contains("Copy seed ]"));
+    let footer = h.lines().last().cloned().unwrap_or_default();
+    assert!(footer.contains("Tab Buttons"), "{footer}");
+    assert!(footer.contains("Esc Back"), "{footer}");
+    for dead in ["Up Down Select", "Play again", "Copy seed", "Check"] {
+        assert!(
+            !footer.contains(dead),
+            "dead footer entry {dead:?} in {footer}"
+        );
+    }
     h.press(KeyCode::Enter);
     h.type_char('c');
     assert_eq!(h.app.screen(), Screen::Stats);

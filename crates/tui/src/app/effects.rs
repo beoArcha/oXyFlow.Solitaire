@@ -4,8 +4,8 @@
 use oxysol_core::Session;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use super::{App, Screen};
-use crate::action::Action;
+use super::{App, Modal, Screen};
+use crate::action::BoardInput;
 use crate::events::AppEvent;
 use crate::screens::{Effect, ViewCtx};
 
@@ -20,11 +20,30 @@ impl App {
         {
             self.apply_calls += 1;
         }
+        let mut board_acted = false;
         let mut pending = Some(effect);
         while let Some(next) = pending {
+            board_acted |= matches!(next, Effect::Board(_));
             pending = self.apply_one(next);
         }
+        if board_acted {
+            self.sync_moves_window();
+        }
         self.sync_board();
+    }
+
+    fn sync_moves_window(&mut self) {
+        if !matches!(self.modal, Some(Modal::Moves(_))) {
+            return;
+        }
+        if self.screen != Screen::Board {
+            self.close_modal();
+            return;
+        }
+        let entries = self.screens.board.move_entries();
+        if let Some(Modal::Moves(window)) = &mut self.modal {
+            window.refresh(entries);
+        }
     }
 
     fn apply_one(&mut self, effect: Effect) -> Option<Effect> {
@@ -79,7 +98,7 @@ impl App {
         None
     }
 
-    fn run_board_action(&mut self, action: Action) -> Effect {
+    fn run_board_action(&mut self, action: BoardInput) -> Effect {
         if self.screen != Screen::Board {
             return Effect::None;
         }

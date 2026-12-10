@@ -9,6 +9,7 @@ use ratatui::crossterm::event::{
 };
 
 use super::*;
+use crate::action::Nav;
 use crate::app::{FontFacts, Screen};
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
@@ -132,7 +133,7 @@ fn renders_earned_and_unearned_with_sign_colour_and_words_across_themes_and_mode
                 text.contains(unearned_sign) && text.contains("Not yet"),
                 "{theme_id:?} {mode:?}"
             );
-            screen.handle(&key(KeyCode::Down), Some(Action::Down));
+            screen.handle(&key(KeyCode::Down), Some(Nav::Down));
             let buf = draw_screen(&mut screen, 100, 30, &theme, &glyphs, &settings);
             let lines = buffer_lines(&buf);
             let (first_x, first_y) = find_row_with(&lines, earned_sign).expect("earned row");
@@ -142,7 +143,7 @@ fn renders_earned_and_unearned_with_sign_colour_and_words_across_themes_and_mode
                 buf[(third_x.saturating_sub(3), third_y)].fg,
                 "{theme_id:?} {mode:?}"
             );
-            screen.handle(&key(KeyCode::Home), Some(Action::Home));
+            screen.handle(&key(KeyCode::Home), Some(Nav::Home));
             if mode == GlyphMode::Unicode {
                 assert!(text.chars().all(is_wgl4), "{theme_id:?}");
             } else {
@@ -175,11 +176,11 @@ fn keyboard_and_mouse_navigate_scroll_and_return_to_menu() {
     let top = lines.join("\n");
     assert!(top.contains("First game") && !top.contains("Ten wins") && !top.contains("Enter Back"));
 
-    screen.handle(&key(KeyCode::Enter), Some(Action::Select));
+    screen.handle(&key(KeyCode::Enter), Some(Nav::Select));
     assert!(screen.take_refused());
     assert_eq!(screen.focus_place(), (0, 0));
 
-    screen.handle(&key(KeyCode::End), Some(Action::End));
+    screen.handle(&key(KeyCode::End), Some(Nav::End));
     let bottom = buffer_lines(&draw_screen(
         &mut screen,
         100,
@@ -210,7 +211,7 @@ fn keyboard_and_mouse_navigate_scroll_and_return_to_menu() {
     ));
     assert_eq!(screen.focus_place(), (0, 2));
 
-    screen.handle(&key(KeyCode::Tab), Some(Action::FocusNext));
+    screen.handle(&key(KeyCode::Tab), Some(Nav::FocusNext));
     assert_eq!(screen.focus_place(), (1, 0));
     let back_lines = buffer_lines(&draw_screen(
         &mut screen,
@@ -222,7 +223,7 @@ fn keyboard_and_mouse_navigate_scroll_and_return_to_menu() {
     ));
     assert!(back_lines.join("\n").contains("Enter Back"));
     assert_eq!(
-        screen.handle(&key(KeyCode::Enter), Some(Action::Select)),
+        screen.handle(&key(KeyCode::Enter), Some(Nav::Select)),
         Effect::Goto(Screen::MainMenu)
     );
 
@@ -236,7 +237,7 @@ fn keyboard_and_mouse_navigate_scroll_and_return_to_menu() {
         Effect::Goto(Screen::MainMenu)
     );
     assert_eq!(
-        screen.handle(&key(KeyCode::Esc), Some(Action::Back)),
+        screen.handle(&key(KeyCode::Esc), Some(Nav::Back)),
         Effect::Goto(Screen::MainMenu)
     );
 }

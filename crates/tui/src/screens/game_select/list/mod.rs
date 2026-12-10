@@ -10,7 +10,7 @@ use ratatui::crossterm::event::MouseEvent;
 use ratatui::layout::Rect;
 
 use super::rows::{FocusItem, Heading, Row, resolve_position};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::ViewCtx;
 use crate::widgets::scrollbar;
@@ -100,7 +100,7 @@ impl ListView {
             if !contains(self.area, (event.column, event.row)) {
                 return None;
             }
-            let delta = if action == Action::Up {
+            let delta = if action == Nav::Up {
                 -WHEEL_ROWS
             } else {
                 WHEEL_ROWS

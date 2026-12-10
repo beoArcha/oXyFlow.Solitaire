@@ -4,6 +4,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::style::Modifier;
 
 use super::*;
+use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
@@ -12,7 +13,7 @@ use crate::settings::Settings;
 use crate::test_support::{PLAIN, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
 
-fn entry(action: Action, active: bool, reason: Option<&str>) -> MoveEntry {
+fn entry(action: BoardInput, active: bool, reason: Option<&str>) -> MoveEntry {
     MoveEntry {
         action,
         label: t("board.moves.label.turn_stock").into_owned(),
@@ -80,15 +81,28 @@ fn find(terminal: &Terminal<TestBackend>, needle: &str) -> Option<(u16, u16)> {
 #[test]
 fn the_window_lists_the_available_entries_above_the_unavailable_ones() {
     let state = MovesWindow::new(vec![
-        entry(Action::Stock, false, Some("reason")),
-        entry(Action::Select, true, None),
-        entry(Action::Hint, false, Some("reason")),
-        entry(Action::Undo, true, None),
+        entry(
+            BoardInput::Command(BoardCommand::Stock),
+            false,
+            Some("reason"),
+        ),
+        entry(BoardInput::Nav(Nav::Select), true, None),
+        entry(
+            BoardInput::Command(BoardCommand::Hint),
+            false,
+            Some("reason"),
+        ),
+        entry(BoardInput::Command(BoardCommand::Undo), true, None),
     ]);
-    let actions: Vec<Action> = state.entries.iter().map(|entry| entry.action).collect();
+    let actions: Vec<BoardInput> = state.entries.iter().map(|entry| entry.action).collect();
     assert_eq!(
         actions,
-        [Action::Select, Action::Undo, Action::Stock, Action::Hint]
+        [
+            BoardInput::Nav(Nav::Select),
+            BoardInput::Command(BoardCommand::Undo),
+            BoardInput::Command(BoardCommand::Stock),
+            BoardInput::Command(BoardCommand::Hint),
+        ]
     );
     assert_eq!(state.focus, 0);
     assert!(state.entries[0].active);
@@ -98,8 +112,12 @@ fn the_window_lists_the_available_entries_above_the_unavailable_ones() {
 fn the_window_shows_each_reason_in_the_locale_text() {
     let reason = t("board.moves.reason.carrying").into_owned();
     let state = MovesWindow::new(vec![
-        entry(Action::Stock, true, None),
-        entry(Action::Hint, false, Some(reason.as_str())),
+        entry(BoardInput::Command(BoardCommand::Stock), true, None),
+        entry(
+            BoardInput::Command(BoardCommand::Hint),
+            false,
+            Some(reason.as_str()),
+        ),
     ]);
     assert!(rendered(&state).contains(&reason));
 }
@@ -107,8 +125,8 @@ fn the_window_shows_each_reason_in_the_locale_text() {
 #[test]
 fn focused_row_separates_arrow_from_bullet_and_close_is_not_focused_at_the_same_time() {
     let mut state = MovesWindow::new(vec![
-        entry(Action::Stock, true, None),
-        entry(Action::Hint, true, None),
+        entry(BoardInput::Command(BoardCommand::Stock), true, None),
+        entry(BoardInput::Command(BoardCommand::Hint), true, None),
     ]);
     let terminal = render_with(&state, TRUE_COLOR);
     let lines = lines_of(&terminal);
@@ -133,13 +151,13 @@ fn focused_row_separates_arrow_from_bullet_and_close_is_not_focused_at_the_same_
     );
 
     let key = KeyEvent::new(KeyCode::Up, KeyModifiers::NONE);
-    assert_eq!(handle(&mut state, &key, Some(Action::Up)), None);
+    assert_eq!(handle(&mut state, &key, Some(Nav::Up)), None);
     let terminal = render_with(&state, TRUE_COLOR);
     let joined = lines_of(&terminal).join("\n");
     assert!(joined.contains("► Close [Esc] ◄"), "{joined}");
     assert!(!joined.contains("► •"), "{joined}");
     assert_eq!(
-        handle(&mut state, &key, Some(Action::Select)),
+        handle(&mut state, &key, Some(Nav::Select)),
         Some(Effect::None)
     );
 }

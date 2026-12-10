@@ -6,7 +6,7 @@ use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
 use super::quick_options::{MUSIC, QuickOptions, SOUND, leaders, row_style};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::app::FontFacts;
 use crate::audio::ChannelSettings;
 use crate::i18n::t;
@@ -41,7 +41,7 @@ pub(super) fn is_music_blocked(state: &QuickOptions) -> bool {
 
 /// Handles a key that belongs to the Sound or Music row; `false` leaves it to the rest of the
 /// dialog.
-pub(super) fn key(state: &mut QuickOptions, key: &KeyEvent, action: Option<Action>) -> bool {
+pub(super) fn key(state: &mut QuickOptions, key: &KeyEvent, action: Option<Nav>) -> bool {
     if !state.audio_available || (state.focus == MUSIC && is_music_blocked(state)) {
         return false;
     }

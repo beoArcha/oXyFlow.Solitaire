@@ -34,7 +34,7 @@ pub(crate) fn without_caps_lock(key: KeyEvent) -> KeyEvent {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::action::Action;
+    use crate::action::{Action, BoardCommand};
     use crate::app::Screen;
     use crate::input::{KEY_TABLE, action_for_key, action_for_key_in};
 
@@ -92,9 +92,18 @@ mod tests {
 
     #[test]
     fn caps_lock_on_a_unix_terminal_keeps_the_letters_without_a_shift_form() {
-        assert_eq!(action('H', KeyModifiers::SHIFT), Some(Action::Hint));
-        assert_eq!(action('U', KeyModifiers::SHIFT), Some(Action::Undo));
-        assert_eq!(action('R', KeyModifiers::SHIFT), Some(Action::Restart));
+        assert_eq!(
+            action('H', KeyModifiers::SHIFT),
+            Some(Action::Board(BoardCommand::Hint))
+        );
+        assert_eq!(
+            action('U', KeyModifiers::SHIFT),
+            Some(Action::Board(BoardCommand::Undo))
+        );
+        assert_eq!(
+            action('R', KeyModifiers::SHIFT),
+            Some(Action::Board(BoardCommand::Restart))
+        );
     }
 
     #[test]

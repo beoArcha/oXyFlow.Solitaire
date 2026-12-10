@@ -10,7 +10,7 @@ use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
-use crate::action::Action;
+use crate::action::Nav;
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::ViewCtx;
 use crate::screens::focus::{marker, step, tab_forward};
@@ -79,11 +79,11 @@ pub struct MenuList {
     hits: Vec<Rect>,
 }
 
-fn forward_of(action: Action) -> Option<bool> {
-    if action == Action::Down {
+fn forward_of(action: Nav) -> Option<bool> {
+    if action == Nav::Down {
         return Some(true);
     }
-    if action == Action::Up {
+    if action == Nav::Up {
         return Some(false);
     }
     tab_forward(action)
@@ -108,14 +108,14 @@ impl MenuList {
 
     /// Moves focus up or down, or with Tab and Shift+Tab (wrapping). Returns the index when the
     /// focused item is activated.
-    pub fn on_action(&mut self, action: Action, len: usize) -> Option<usize> {
+    pub fn on_action(&mut self, action: Nav, len: usize) -> Option<usize> {
         if len == 0 {
             return None;
         }
         if let Some(forward) = forward_of(action) {
             self.focus = step(self.focus.min(len - 1), len, forward);
         }
-        (action == Action::Select).then_some(self.focus)
+        (action == Nav::Select).then_some(self.focus)
     }
 
     /// Handles the wheel and left clicks. Returns the index of a clicked item.
@@ -226,41 +226,41 @@ mod tests {
     #[test]
     fn focus_wraps_in_both_directions() {
         let mut list = MenuList::new();
-        assert_eq!(list.on_action(Action::Up, 3), None);
+        assert_eq!(list.on_action(Nav::Up, 3), None);
         assert_eq!(list.focus(), 2);
-        list.on_action(Action::Down, 3);
+        list.on_action(Nav::Down, 3);
         assert_eq!(list.focus(), 0);
     }
 
     #[test]
     fn tab_and_shift_tab_move_the_focus_and_wrap() {
         let mut list = MenuList::new();
-        list.on_action(Action::FocusNext, 3);
+        list.on_action(Nav::FocusNext, 3);
         assert_eq!(list.focus(), 1);
-        list.on_action(Action::FocusNext, 3);
-        list.on_action(Action::FocusNext, 3);
+        list.on_action(Nav::FocusNext, 3);
+        list.on_action(Nav::FocusNext, 3);
         assert_eq!(list.focus(), 0);
-        list.on_action(Action::FocusPrevious, 3);
+        list.on_action(Nav::FocusPrevious, 3);
         assert_eq!(list.focus(), 2);
     }
 
     #[test]
     fn tab_does_not_activate_the_focused_item() {
         let mut list = MenuList::new();
-        assert_eq!(list.on_action(Action::FocusNext, 3), None);
+        assert_eq!(list.on_action(Nav::FocusNext, 3), None);
     }
 
     #[test]
     fn select_activates_the_focused_item() {
         let mut list = MenuList::new();
-        list.on_action(Action::Down, 3);
-        assert_eq!(list.on_action(Action::Select, 3), Some(1));
+        list.on_action(Nav::Down, 3);
+        assert_eq!(list.on_action(Nav::Select, 3), Some(1));
     }
 
     #[test]
     fn an_empty_list_ignores_everything() {
         let mut list = MenuList::new();
-        assert_eq!(list.on_action(Action::Select, 0), None);
+        assert_eq!(list.on_action(Nav::Select, 0), None);
         assert_eq!(
             list.on_mouse(&mouse(MouseEventKind::ScrollDown, 0, 0), 0),
             None

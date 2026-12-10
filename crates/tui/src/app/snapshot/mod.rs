@@ -112,7 +112,7 @@ impl App {
                 .move_entries()
                 .into_iter()
                 .map(|e| LegalAction {
-                    action: action_name(e.action).to_owned(),
+                    action: action_name(e.action.into()).to_owned(),
                     label: e.label,
                     key: e.key,
                     active: e.active,

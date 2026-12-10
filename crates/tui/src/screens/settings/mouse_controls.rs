@@ -6,7 +6,7 @@ use super::list::nearest_visible;
 use super::options::{Field, SoundField, Step};
 use super::tabs::Tab;
 use super::view::is_unavailable_field;
-use crate::action::Action;
+use crate::action::Nav;
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::scrollbar::{self, Metrics};
@@ -58,7 +58,7 @@ impl SettingsScreen {
             return effect;
         }
         if let Some(action) = wheel_action(event) {
-            self.move_focus(action == Action::Down, ctx);
+            self.move_focus(action == Nav::Down, ctx);
             return Effect::None;
         }
         if self.scroll_with_mouse(event, ctx) {

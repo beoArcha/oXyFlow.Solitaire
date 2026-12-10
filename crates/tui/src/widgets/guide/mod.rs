@@ -20,7 +20,7 @@ use ratatui::widgets::{Block, Paragraph, Widget};
 
 use super::footer::{self, Segment};
 use super::text::clip;
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
@@ -48,7 +48,7 @@ pub(crate) const ASCII_BORDER: border::Set<'static> = border::Set {
 #[derive(Debug, Clone, Copy)]
 pub struct Guide<'a> {
     pub variant: Variant,
-    pub usable: &'a [Action],
+    pub usable: &'a [BoardInput],
     /// Whether the game allows undo and redo; they are not listed when it does not.
     pub undo_allowed: bool,
     /// The game information, one line per fact, below the `Game` heading.
@@ -212,7 +212,7 @@ fn stacked(parts: Vec<Part>, rows: usize) -> Vec<Line<'static>> {
 }
 
 fn draw_frame(buf: &mut Buffer, area: Rect, ctx: &ViewCtx<'_>) {
-    let hide = primary_key(Action::Guide).unwrap_or_default();
+    let hide = primary_key(BoardCommand::Guide).unwrap_or_default();
     draw_titled_frame(buf, area, &tf("board.guide.title", &[("key", &hide)]), ctx);
 }
 
@@ -273,7 +273,7 @@ pub fn draw(buf: &mut Buffer, area: Rect, guide: &Guide<'_>, ctx: &ViewCtx<'_>) 
     );
     Paragraph::new(game).render(top, buf);
     if let Some(rect) = new_game::button(area) {
-        let segments = [Segment::button(Action::NewGame, new_game::text())];
+        let segments = [Segment::button(BoardCommand::NewGame, new_game::text())];
         let base = ctx.theme.style(Token::Text, Token::Surface);
         footer::draw_to(buf, rect, &segments, Alignment::Left, base, ctx);
     }

@@ -108,3 +108,5 @@ options_hint = "Attivo: una nuova partita cerca una smazzata vincibile, tranne i
 prompt = "Modalità ipovisione? (contrasto 7:1, carte grandi, grassetto)"
 yes = "Sì"
 not_now = "Non ora"
+accepted_notice = "Ipovisione attiva. Cambiala in Impostazioni, Schermo."
+declined_notice = "Ipovisione resta disattiva. Attivala in Impostazioni, Schermo."

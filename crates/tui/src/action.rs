@@ -1,4 +1,15 @@
 //! The semantic vocabulary between input and application: what the player wants, not which key.
+//!
+//! Navigation and global commands live in [`Nav`]; screen- and dock-specific commands live in their
+//! own enums so every screen and window handler matches exhaustively without dead variants.
+
+mod commands;
+mod screen_input;
+
+pub use commands::{
+    BoardCommand, DockCommand, GameSelectCommand, Nav, SettingsCommand, StatsCommand,
+};
+pub use screen_input::{BoardInput, GameSelectInput, MainMenuInput, SettingsInput, StatsInput};
 
 use crate::app::Screen;
 
@@ -29,163 +40,113 @@ impl Scope {
     }
 }
 
-/// A semantic command. Keys and mouse gestures are both translated into these.
+/// A semantic command binding key used by the key table, footers and help index.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Action {
-    Up,
-    Down,
-    Left,
-    Right,
-    FocusNext,
-    FocusPrevious,
-    Select,
-    Back,
-    PageUp,
-    PageDown,
-    Home,
-    End,
-    Quit,
-    ForceQuit,
-    Help,
-    Rules,
-    Dock,
-    DockFocus,
-    Guide,
-    Moves,
-    Options,
-    Stock,
-    QuickMove,
-    WasteQuickMove,
-    RunMore,
-    RunLess,
-    ZoomIn,
-    ZoomOut,
-    ZoomAuto,
-    Undo,
-    Redo,
-    Hint,
-    Winnable,
-    Finish,
-    Restart,
-    NewGame,
-    Pause,
-    Menu,
-    CopySeed,
-    Search,
-    ToggleFavourite,
-    ToggleUndo,
-    ToggleWinnable,
-    NextTab,
-    PrevTab,
-    Listen,
-    CheckWinnable,
-    CheckAllWinnable,
+    Nav(Nav),
+    Dock(DockCommand),
+    Board(BoardCommand),
+    GameSelect(GameSelectCommand),
+    Settings(SettingsCommand),
+    Stats(StatsCommand),
 }
 
+macro_rules! impl_into_action {
+    ($($ty:ty => $arm:ident),* $(,)?) => {
+        $(
+            impl From<$ty> for Action {
+                fn from(value: $ty) -> Self {
+                    Action::$arm(value)
+                }
+            }
+        )*
+    };
+}
+
+impl_into_action!(
+    Nav => Nav,
+    DockCommand => Dock,
+    BoardCommand => Board,
+    GameSelectCommand => GameSelect,
+    SettingsCommand => Settings,
+    StatsCommand => Stats,
+);
+
 impl Action {
-    /// Every action, in the order the help overlay lists them.
-    pub const ALL: [Action; 48] = [
-        Action::Up,
-        Action::Down,
-        Action::Left,
-        Action::Right,
-        Action::FocusNext,
-        Action::FocusPrevious,
-        Action::Select,
-        Action::Back,
-        Action::PageUp,
-        Action::PageDown,
-        Action::Home,
-        Action::End,
-        Action::Stock,
-        Action::QuickMove,
-        Action::WasteQuickMove,
-        Action::RunMore,
-        Action::RunLess,
-        Action::ZoomIn,
-        Action::ZoomOut,
-        Action::ZoomAuto,
-        Action::Undo,
-        Action::Redo,
-        Action::Hint,
-        Action::Winnable,
-        Action::Finish,
-        Action::Guide,
-        Action::Moves,
-        Action::Options,
-        Action::Restart,
-        Action::NewGame,
-        Action::Pause,
-        Action::Menu,
-        Action::CopySeed,
-        Action::Search,
-        Action::ToggleFavourite,
-        Action::ToggleUndo,
-        Action::ToggleWinnable,
-        Action::NextTab,
-        Action::PrevTab,
-        Action::Listen,
-        Action::CheckWinnable,
-        Action::CheckAllWinnable,
-        Action::Quit,
-        Action::ForceQuit,
-        Action::Help,
-        Action::Rules,
-        Action::Dock,
-        Action::DockFocus,
+    /// Every action binding, in the order the help overlay lists them.
+    pub const ALL: [Action; 49] = [
+        Action::Nav(Nav::Up),
+        Action::Nav(Nav::Down),
+        Action::Nav(Nav::Left),
+        Action::Nav(Nav::Right),
+        Action::Nav(Nav::FocusNext),
+        Action::Nav(Nav::FocusPrevious),
+        Action::Nav(Nav::Select),
+        Action::Nav(Nav::Back),
+        Action::Nav(Nav::PageUp),
+        Action::Nav(Nav::PageDown),
+        Action::Nav(Nav::Home),
+        Action::Nav(Nav::End),
+        Action::Board(BoardCommand::Stock),
+        Action::Board(BoardCommand::QuickMove),
+        Action::Board(BoardCommand::WasteQuickMove),
+        Action::Board(BoardCommand::RunMore),
+        Action::Board(BoardCommand::RunLess),
+        Action::Board(BoardCommand::ZoomIn),
+        Action::Board(BoardCommand::ZoomOut),
+        Action::Board(BoardCommand::ZoomAuto),
+        Action::Board(BoardCommand::Undo),
+        Action::Board(BoardCommand::Redo),
+        Action::Board(BoardCommand::Hint),
+        Action::Board(BoardCommand::Winnable),
+        Action::Board(BoardCommand::Finish),
+        Action::Board(BoardCommand::Guide),
+        Action::Board(BoardCommand::Moves),
+        Action::Board(BoardCommand::Options),
+        Action::Board(BoardCommand::Restart),
+        Action::Board(BoardCommand::NewGame),
+        Action::Board(BoardCommand::Pause),
+        Action::Board(BoardCommand::Menu),
+        Action::Board(BoardCommand::CopySeed),
+        Action::GameSelect(GameSelectCommand::Search),
+        Action::GameSelect(GameSelectCommand::ToggleFavourite),
+        Action::GameSelect(GameSelectCommand::ToggleUndo),
+        Action::GameSelect(GameSelectCommand::ToggleWinnable),
+        Action::Settings(SettingsCommand::NextTab),
+        Action::Settings(SettingsCommand::PrevTab),
+        Action::Settings(SettingsCommand::Listen),
+        Action::Stats(StatsCommand::CopySeed),
+        Action::Stats(StatsCommand::CheckWinnable),
+        Action::Stats(StatsCommand::CheckAllWinnable),
+        Action::Nav(Nav::Quit),
+        Action::Nav(Nav::ForceQuit),
+        Action::Nav(Nav::Help),
+        Action::Nav(Nav::Rules),
+        Action::Dock(DockCommand::Toggle),
+        Action::Dock(DockCommand::Focus),
     ];
+
+    /// Extracts the shared navigation command if this action is one.
+    pub const fn nav(self) -> Option<Nav> {
+        match self {
+            Action::Nav(nav) => Some(nav),
+            Action::Dock(_)
+            | Action::Board(_)
+            | Action::GameSelect(_)
+            | Action::Settings(_)
+            | Action::Stats(_) => None,
+        }
+    }
 
     /// Localization key of the short name shown in help and in the footer.
     pub const fn label_key(self) -> &'static str {
         match self {
-            Action::Up => "help.action.up",
-            Action::Down => "help.action.down",
-            Action::Left => "help.action.left",
-            Action::Right => "help.action.right",
-            Action::FocusNext => "help.action.focus_next",
-            Action::FocusPrevious => "help.action.focus_previous",
-            Action::Select => "help.action.select",
-            Action::Back => "help.action.back",
-            Action::PageUp => "help.action.page_up",
-            Action::PageDown => "help.action.page_down",
-            Action::Home => "help.action.home",
-            Action::End => "help.action.end",
-            Action::Quit => "help.action.quit",
-            Action::ForceQuit => "help.action.force_quit",
-            Action::Help => "help.action.help",
-            Action::Rules => "help.action.rules",
-            Action::Dock => "help.action.dock",
-            Action::DockFocus => "help.action.dock_focus",
-            Action::Guide => "help.action.guide",
-            Action::Moves => "help.action.moves",
-            Action::Options => "help.action.options",
-            Action::Stock => "help.action.stock",
-            Action::QuickMove => "help.action.quick_move",
-            Action::WasteQuickMove => "help.action.waste_quick_move",
-            Action::RunMore => "help.action.run_more",
-            Action::RunLess => "help.action.run_less",
-            Action::ZoomIn => "help.action.zoom_in",
-            Action::ZoomOut => "help.action.zoom_out",
-            Action::ZoomAuto => "help.action.zoom_auto",
-            Action::Undo => "help.action.undo",
-            Action::Redo => "help.action.redo",
-            Action::Hint => "help.action.hint",
-            Action::Winnable => "help.action.winnable",
-            Action::Finish => "help.action.finish",
-            Action::Restart => "help.action.restart",
-            Action::NewGame => "help.action.new_game",
-            Action::Pause => "help.action.pause",
-            Action::Menu => "help.action.menu",
-            Action::CopySeed => "help.action.copy_seed",
-            Action::Search => "help.action.search",
-            Action::ToggleFavourite => "help.action.favorite",
-            Action::ToggleUndo => "help.action.toggle_undo",
-            Action::ToggleWinnable => "help.action.toggle_winnable",
-            Action::NextTab => "help.action.next_tab",
-            Action::PrevTab => "help.action.prev_tab",
-            Action::Listen => "help.action.listen",
-            Action::CheckWinnable => "help.action.check_winnable",
-            Action::CheckAllWinnable => "help.action.check_all_winnable",
+            Action::Nav(nav) => nav.label_key(),
+            Action::Dock(dock) => dock.label_key(),
+            Action::Board(board) => board.label_key(),
+            Action::GameSelect(select) => select.label_key(),
+            Action::Settings(settings) => settings.label_key(),
+            Action::Stats(stats) => stats.label_key(),
         }
     }
 }
@@ -228,93 +189,5 @@ impl HelpGroup {
             HelpGroup::Stats => "help.group.stats",
             HelpGroup::General => "help.group.general",
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::collections::HashSet;
-
-    const fn action_tag(action: Action) -> usize {
-        match action {
-            Action::Up => 0,
-            Action::Down => 1,
-            Action::Left => 2,
-            Action::Right => 3,
-            Action::FocusNext => 4,
-            Action::FocusPrevious => 5,
-            Action::Select => 6,
-            Action::Back => 7,
-            Action::PageUp => 8,
-            Action::PageDown => 9,
-            Action::Home => 10,
-            Action::End => 11,
-            Action::Stock => 12,
-            Action::QuickMove => 13,
-            Action::WasteQuickMove => 14,
-            Action::RunMore => 15,
-            Action::RunLess => 16,
-            Action::ZoomIn => 17,
-            Action::ZoomOut => 18,
-            Action::ZoomAuto => 19,
-            Action::Undo => 20,
-            Action::Redo => 21,
-            Action::Hint => 22,
-            Action::Winnable => 23,
-            Action::Finish => 24,
-            Action::Guide => 25,
-            Action::Moves => 26,
-            Action::Options => 27,
-            Action::Restart => 28,
-            Action::NewGame => 29,
-            Action::Pause => 30,
-            Action::Menu => 31,
-            Action::CopySeed => 32,
-            Action::Search => 33,
-            Action::ToggleFavourite => 34,
-            Action::ToggleUndo => 35,
-            Action::ToggleWinnable => 36,
-            Action::NextTab => 37,
-            Action::PrevTab => 38,
-            Action::Listen => 39,
-            Action::CheckWinnable => 40,
-            Action::CheckAllWinnable => 41,
-            Action::Quit => 42,
-            Action::ForceQuit => 43,
-            Action::Help => 44,
-            Action::Rules => 45,
-            Action::Dock => 46,
-            Action::DockFocus => 47,
-        }
-    }
-
-    const fn group_tag(group: HelpGroup) -> usize {
-        match group {
-            HelpGroup::Navigation => 0,
-            HelpGroup::Board => 1,
-            HelpGroup::Display => 2,
-            HelpGroup::Game => 3,
-            HelpGroup::GameMenu => 4,
-            HelpGroup::Settings => 5,
-            HelpGroup::Stats => 6,
-            HelpGroup::General => 7,
-        }
-    }
-
-    #[test]
-    fn all_lists_every_action_once() {
-        let unique: HashSet<_> = Action::ALL.iter().collect();
-        assert_eq!(unique.len(), Action::ALL.len());
-        let tags: HashSet<_> = Action::ALL.iter().map(|a| action_tag(*a)).collect();
-        assert_eq!(tags.len(), Action::ALL.len());
-    }
-
-    #[test]
-    fn all_lists_every_help_group_once() {
-        let unique: HashSet<_> = HelpGroup::ALL.iter().collect();
-        assert_eq!(unique.len(), HelpGroup::ALL.len());
-        let tags: HashSet<_> = HelpGroup::ALL.iter().map(|g| group_tag(*g)).collect();
-        assert_eq!(tags.len(), HelpGroup::ALL.len());
     }
 }

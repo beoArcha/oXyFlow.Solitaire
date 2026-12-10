@@ -183,22 +183,69 @@ fn banner_fits_at_both_reference_sizes_across_all_nine_locales_and_ascii() {
 }
 
 #[test]
-fn tab_and_shift_tab_leave_the_low_vision_banner() {
+fn banner_is_reachable_by_down_tab_and_shift_tab_and_esc_leaves_it() {
     let mut h = Harness::new();
-    h.press(KeyCode::Right);
     let yes_focused = format!("► [ {} ]", t("menu.low_vision.yes"));
     let not_now_focused = format!("► [ {} ]", t("menu.low_vision.not_now"));
-    assert!(h.text().contains(&yes_focused));
 
-    h.press(KeyCode::BackTab);
+    for _ in 0..7 {
+        h.press(KeyCode::Down);
+    }
+    h.press(KeyCode::Down);
+    assert!(h.text().contains(&yes_focused));
+    h.press(KeyCode::Esc);
+    assert!(h.app.modal().is_none());
     assert!(!h.text().contains(&yes_focused));
     assert!(!h.text().contains(&not_now_focused));
 
-    h.press(KeyCode::Right);
+    h.press(KeyCode::Tab);
     assert!(h.text().contains(&yes_focused));
     h.press(KeyCode::Tab);
     assert!(h.text().contains(&not_now_focused));
     h.press(KeyCode::Tab);
     assert!(!h.text().contains(&yes_focused));
     assert!(!h.text().contains(&not_now_focused));
+
+    h.press(KeyCode::BackTab);
+    assert!(h.text().contains(&not_now_focused));
+    h.press(KeyCode::BackTab);
+    assert!(h.text().contains(&yes_focused));
+    h.press(KeyCode::BackTab);
+    assert!(!h.text().contains(&yes_focused));
+    assert!(h.text().contains("► Quit"));
+}
+
+#[test]
+fn answering_the_banner_shows_the_settings_notice_in_all_nine_locales() {
+    for locale in Locale::ALL {
+        set_locale(locale);
+        for (button_key, notice_key) in [
+            ("menu.low_vision.yes", "menu.low_vision.accepted_notice"),
+            ("menu.low_vision.not_now", "menu.low_vision.declined_notice"),
+        ] {
+            let mut h = Harness::with(
+                MemoryStorage {
+                    settings: Some(Settings {
+                        locale,
+                        ..Settings::for_caps(&TRUE_COLOR)
+                    }),
+                    ..MemoryStorage::default()
+                },
+                TRUE_COLOR,
+                130,
+                40,
+            );
+            let (col, row) = h
+                .find(&format!("[ {} ]", t(button_key)))
+                .unwrap_or_else(|| panic!("{locale:?}: missing {button_key}"));
+            h.click(col + 1, row);
+            let notice = t(notice_key).into_owned();
+            assert!(
+                h.text().contains(&notice),
+                "{locale:?}: expected notice {notice:?} in {}",
+                h.text()
+            );
+        }
+    }
+    set_locale(Locale::EnUs);
 }

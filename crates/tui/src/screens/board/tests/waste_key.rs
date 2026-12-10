@@ -7,7 +7,7 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::footer::board_game;
 use super::*;
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, BoardInput};
 use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::i18n::{Locale, set_locale, t, tf};
@@ -128,7 +128,7 @@ fn quick_move_off_removes_the_waste_row_from_the_possible_moves() {
             !board(&h)
                 .move_entries()
                 .iter()
-                .any(|entry| entry.action == Action::WasteQuickMove),
+                .any(|entry| entry.action == BoardInput::Command(BoardCommand::WasteQuickMove)),
             "{variant:?}: quick move off leaves no waste row"
         );
     }
@@ -154,20 +154,24 @@ fn off_refuses_in_every_waste_variant_and_hides_all_e_hints() {
         assert_eq!(cues(&h).last(), Some(&SoundCue::Illegal), "{variant:?}");
 
         let guidance = board(&h).guidance().expect("guidance");
-        assert!(!guidance.usable.contains(&Action::WasteQuickMove));
-        let key = primary_key(Action::WasteQuickMove).unwrap_or_default();
+        assert!(
+            !guidance
+                .usable
+                .contains(&BoardInput::Command(BoardCommand::WasteQuickMove))
+        );
+        let key = primary_key(BoardCommand::WasteQuickMove).unwrap_or_default();
         assert!(
             !guidance
                 .do_segments(200)
                 .iter()
-                .any(|seg| seg.action == Some(Action::WasteQuickMove)),
+                .any(|seg| seg.action == Some(Action::Board(BoardCommand::WasteQuickMove))),
             "{variant:?}"
         );
         assert!(
             !board(&h)
                 .move_entries()
                 .iter()
-                .any(|e| e.action == Action::WasteQuickMove),
+                .any(|e| e.action == BoardInput::Command(BoardCommand::WasteQuickMove)),
             "{variant:?}"
         );
         h.resize(140, 40);
@@ -331,7 +335,7 @@ fn quick_move_off_beats_every_waste_key_value() {
                 .guidance()
                 .expect("guidance")
                 .usable
-                .contains(&Action::WasteQuickMove),
+                .contains(&BoardInput::Command(BoardCommand::WasteQuickMove)),
             "{mode:?}"
         );
     }
@@ -356,7 +360,7 @@ fn normalized_modal_text(h: &mut Harness) -> String {
 fn labels_in_do_guide_moves_help_and_how_to_play_follow_the_mode() {
     let (mut h, target) = find_waste_to(KLONDIKE_ONE, |p| matches!(p, PileRef::Tableau(_)));
     let rejected = find_rejected_pile(&h);
-    let key = primary_key(Action::WasteQuickMove).unwrap_or_default();
+    let key = primary_key(BoardCommand::WasteQuickMove).unwrap_or_default();
     let here_do = tf("board.action.waste_to_here", &[("key", &key)]);
     let here_moves = t("board.moves.label.waste_to_here").into_owned();
     let here_help = t("help.action.waste_to_here").into_owned();
@@ -372,7 +376,7 @@ fn labels_in_do_guide_moves_help_and_how_to_play_follow_the_mode() {
     let entry_ok = board(&h)
         .move_entries()
         .into_iter()
-        .find(|e| e.action == Action::WasteQuickMove)
+        .find(|e| e.action == BoardInput::Command(BoardCommand::WasteQuickMove))
         .expect("entry in semi-automatic");
     assert!(entry_ok.active);
     assert_eq!(entry_ok.label, here_moves);
@@ -382,7 +386,7 @@ fn labels_in_do_guide_moves_help_and_how_to_play_follow_the_mode() {
     let entry_rej = board(&h)
         .move_entries()
         .into_iter()
-        .find(|e| e.action == Action::WasteQuickMove)
+        .find(|e| e.action == BoardInput::Command(BoardCommand::WasteQuickMove))
         .expect("entry in semi-automatic");
     assert!(!entry_rej.active);
     assert_eq!(

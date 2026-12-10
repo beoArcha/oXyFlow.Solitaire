@@ -6,7 +6,7 @@ use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use crate::action::Action;
+use crate::action::Nav;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
@@ -15,10 +15,7 @@ use crate::widgets::footer::{self, FooterMap, Segment};
 
 const TAB_GAP: u16 = 2;
 const ARROW_COLUMNS: u16 = 3;
-const TAB_ACTIONS: [(Action, HelpTab); 2] = [
-    (Action::Help, HelpTab::Keys),
-    (Action::Rules, HelpTab::Rules),
-];
+const TAB_ACTIONS: [(Nav, HelpTab); 2] = [(Nav::Help, HelpTab::Keys), (Nav::Rules, HelpTab::Rules)];
 
 /// Which tab of the help window is active.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -42,7 +39,7 @@ impl HelpTab {
     }
 
     /// Top tab opened directly by `action`, if any.
-    pub fn from_action(action: Action) -> Option<Self> {
+    pub fn from_nav(action: Nav) -> Option<Self> {
         TAB_ACTIONS
             .iter()
             .find_map(|(mapped, tab)| (*mapped == action).then_some(*tab))
@@ -192,7 +189,7 @@ pub fn draw_top_tabs(
     }
 }
 
-fn key_name(action: Action) -> String {
+fn key_name(action: Nav) -> String {
     primary_key(action).unwrap_or_default()
 }
 
@@ -201,10 +198,10 @@ fn key_name(action: Action) -> String {
 pub fn help_footer_segments(game_switch: bool) -> Vec<Segment> {
     let mut segments = vec![
         Segment::button(
-            Action::FocusNext,
+            Nav::FocusNext,
             tf(
                 "help.command_line.footer_tab",
-                &[("key", &key_name(Action::FocusNext))],
+                &[("key", &key_name(Nav::FocusNext))],
             ),
         ),
         Segment::plain("  "),
@@ -213,25 +210,22 @@ pub fn help_footer_segments(game_switch: bool) -> Vec<Segment> {
         segments.push(Segment::plain(tf(
             "help.rules.footer_game",
             &[
-                ("left", &key_name(Action::Left)),
-                ("right", &key_name(Action::Right)),
+                ("left", &key_name(Nav::Left)),
+                ("right", &key_name(Nav::Right)),
             ],
         )));
         segments.push(Segment::plain("  "));
     }
     segments.push(Segment::plain(tf(
         "help.command_line.footer_move",
-        &[
-            ("up", &key_name(Action::Up)),
-            ("down", &key_name(Action::Down)),
-        ],
+        &[("up", &key_name(Nav::Up)), ("down", &key_name(Nav::Down))],
     )));
     segments.push(Segment::plain("  "));
     segments.push(Segment::button(
-        Action::Back,
+        Nav::Back,
         tf(
             "help.command_line.footer_close",
-            &[("back", &key_name(Action::Back))],
+            &[("back", &key_name(Nav::Back))],
         ),
     ));
     segments

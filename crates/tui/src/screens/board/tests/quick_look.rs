@@ -7,7 +7,7 @@ use ratatui::buffer::Cell;
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
-use crate::action::Action;
+use crate::action::Nav;
 use crate::app::Modal;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
@@ -161,11 +161,11 @@ fn every_complete_locale_keeps_the_dialog_text_at_100_by_30_and_100_by_60() {
             let footer = tf(
                 "board.options.footer",
                 &[
-                    ("up", &primary_key(Action::Up).unwrap_or_default()),
-                    ("down", &primary_key(Action::Down).unwrap_or_default()),
-                    ("left", &primary_key(Action::Left).unwrap_or_default()),
-                    ("right", &primary_key(Action::Right).unwrap_or_default()),
-                    ("select", &primary_key(Action::Select).unwrap_or_default()),
+                    ("up", &primary_key(Nav::Up).unwrap_or_default()),
+                    ("down", &primary_key(Nav::Down).unwrap_or_default()),
+                    ("left", &primary_key(Nav::Left).unwrap_or_default()),
+                    ("right", &primary_key(Nav::Right).unwrap_or_default()),
+                    ("select", &primary_key(Nav::Select).unwrap_or_default()),
                 ],
             );
             assert!(text.contains(&footer), "{context}: {footer:?}\n{text}");

@@ -6,7 +6,7 @@ use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
 use super::{App, Modal, Screen};
-use crate::action::Action;
+use crate::action::{Action, DockCommand, Nav};
 use crate::mouse::{self, left_press};
 use crate::screens::Effect;
 use crate::settings::DockSide;
@@ -67,8 +67,8 @@ impl App {
         if self.modal_takes_keys() {
             return Some(self.on_modal_key(key, action));
         }
-        let leaves = action == Some(Action::Help)
-            || (action == Some(Action::Back) && !self.screens.board.carrying());
+        let leaves = action == Some(Action::Nav(Nav::Help))
+            || (action == Some(Action::Nav(Nav::Back)) && !self.screens.board.carrying());
         if leaves {
             self.close_modal();
             return Some(Effect::None);
@@ -84,63 +84,21 @@ impl App {
             .as_ref()
             .is_some_and(overlay::dock::dock_view::is_dockable);
         match action? {
-            Action::Dock if dockable => {
+            Action::Dock(DockCommand::Toggle) if dockable => {
                 self.cycle_dock();
                 Some(Effect::None)
             }
-            Action::DockFocus if self.dock_split().is_some() => {
+            Action::Dock(DockCommand::Focus) if self.dock_split().is_some() => {
                 let focused = !self.dock.focused;
                 self.focus_dock(focused);
                 Some(Effect::None)
             }
-            Action::Dock
-            | Action::DockFocus
-            | Action::Up
-            | Action::Down
-            | Action::Left
-            | Action::Right
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Select
-            | Action::Back
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => None,
+            Action::Dock(DockCommand::Toggle | DockCommand::Focus)
+            | Action::Nav(_)
+            | Action::Board(_)
+            | Action::GameSelect(_)
+            | Action::Settings(_)
+            | Action::Stats(_) => None,
         }
     }
 
@@ -220,7 +178,7 @@ impl App {
         let outcome = match (self.modal.as_mut(), docked) {
             (Some(Modal::Help(help)), Some(rect)) => {
                 help.set_scope(scope);
-                overlay::dock::handle_key(help, rect, key, action)
+                overlay::dock::handle_key(help, rect, key, action.and_then(Action::nav))
             }
             (Some(modal), None) => {
                 let outcome = overlay::handle_for_size(

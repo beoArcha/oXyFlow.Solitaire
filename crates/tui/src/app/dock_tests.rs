@@ -162,7 +162,7 @@ fn a_click_on_the_placement_button_cycles_the_side_and_keeps_the_window_open() {
     let mut h = harness(130, 40);
     start_first_game(&mut h);
     h.type_char('?');
-    let key = crate::input::primary_key(crate::action::Action::Dock).unwrap_or_default();
+    let key = crate::input::primary_key(crate::action::DockCommand::Toggle).unwrap_or_default();
     let label = crate::i18n::tf(
         "help.dock.button",
         &[

@@ -76,7 +76,7 @@ pub use self::quick_options::QuickOptions;
 pub use self::tabs::{HelpTab, TopTabs};
 pub use self::text_dialog::TextDialog;
 pub use self::win::{PersonalBest, WinDialog, WinState};
-use crate::action::Action;
+use crate::action::{Action, BoardCommand};
 use crate::app::Modal;
 use crate::layout::{InterfaceSize, chrome};
 use crate::screens::board::BoardScreen;
@@ -189,12 +189,36 @@ pub fn handle_for_size(
     size: InterfaceSize,
 ) -> Option<Effect> {
     match modal {
-        Modal::Guide(state) => guide_window::handle(state, key, action),
-        Modal::Moves(state) => moves_window::handle(state, key, action),
-        Modal::Quick(state) => quick_options::handle(state, key, action),
+        Modal::Guide(state) => {
+            if action == Some(Action::Board(BoardCommand::Guide)) {
+                Some(Effect::None)
+            } else {
+                guide_window::handle(state, key, action.and_then(Action::nav))
+            }
+        }
+        Modal::Moves(state) => {
+            if action == Some(Action::Board(BoardCommand::Moves)) {
+                Some(Effect::None)
+            } else {
+                moves_window::handle(state, key, action.and_then(Action::nav))
+            }
+        }
+        Modal::Quick(state) => {
+            if action == Some(Action::Board(BoardCommand::Options)) {
+                Some(Effect::None)
+            } else {
+                quick_options::handle(state, key, action.and_then(Action::nav))
+            }
+        }
         Modal::Win(dialog) => win::handle(dialog, key, action),
-        Modal::Help(state) => nav::handle_for(state, key, action, area, size),
-        Modal::Text(dialog) => dialog.handle(action),
+        Modal::Help(state) => nav::handle_for(state, key, action.and_then(Action::nav), area, size),
+        Modal::Text(dialog) => {
+            if dialog.is_pause() && action == Some(Action::Board(BoardCommand::Pause)) {
+                Some(Effect::None)
+            } else {
+                dialog.handle(action.and_then(Action::nav))
+            }
+        }
     }
 }
 

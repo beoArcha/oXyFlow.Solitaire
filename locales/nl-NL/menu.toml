@@ -109,3 +109,5 @@ options_hint = "Aan: een nieuw spel zoekt een winbaar spel, behalve spellen met 
 prompt = "Slechtziendheidsmodus? (7:1-contrast, grote kaarten, vet)"
 yes = "Ja"
 not_now = "Niet nu"
+accepted_notice = "Slechtziendheid is aan. Wijzig in Instellingen, Scherm."
+declined_notice = "Slechtziendheid blijft uit. Zet aan in Instellingen, Scherm."

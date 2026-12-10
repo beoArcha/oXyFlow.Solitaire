@@ -3,7 +3,7 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
-use crate::action::{Action, HelpGroup, Scope};
+use crate::action::{Action, HelpGroup, Nav, Scope};
 use crate::app::Screen;
 use crate::i18n::t;
 
@@ -109,12 +109,9 @@ pub fn action_for_overlay_key(key: &KeyEvent, screen: Screen) -> Option<Action> 
             .filter(|binding| {
                 matches!(
                     binding.action,
-                    Action::PageUp
-                        | Action::PageDown
-                        | Action::Home
-                        | Action::End
-                        | Action::Left
-                        | Action::Right
+                    Action::Nav(
+                        Nav::PageUp | Nav::PageDown | Nav::Home | Nav::End | Nav::Left | Nav::Right
+                    )
                 )
             })
             .find(|binding| binding.keys.iter().any(|spec| spec.matches(key)))
@@ -134,12 +131,13 @@ pub fn is_text_key(key: &KeyEvent) -> bool {
 }
 
 /// The binding of an action in the key table.
-pub fn binding_for(action: Action) -> Option<&'static Binding> {
+pub fn binding_for(action: impl Into<Action>) -> Option<&'static Binding> {
+    let action = action.into();
     KEY_TABLE.iter().find(|binding| binding.action == action)
 }
 
-/// The primary key name of an action, for example `Enter` for [`Action::Select`].
-pub fn primary_key(action: Action) -> Option<String> {
+/// The primary key name of an action, for example `Enter` for [`Nav::Select`].
+pub fn primary_key(action: impl Into<Action>) -> Option<String> {
     binding_for(action)
         .and_then(|binding| binding.keys.first())
         .map(KeySpec::display)
@@ -147,7 +145,7 @@ pub fn primary_key(action: Action) -> Option<String> {
 
 /// The key press that performs `action` through its primary key: what a click on its footer
 /// button sends through the same path as the key. An upper-case letter comes with Shift.
-pub fn primary_key_event(action: Action) -> Option<KeyEvent> {
+pub fn primary_key_event(action: impl Into<Action>) -> Option<KeyEvent> {
     binding_for(action)
         .and_then(|binding| binding.keys.first())
         .map(|spec| {

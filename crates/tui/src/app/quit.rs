@@ -5,7 +5,7 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent};
 
 use super::{App, Modal};
-use crate::action::Action;
+use crate::action::{Action, Nav};
 use crate::input::{action_for_overlay_key, without_caps_lock};
 use crate::mouse::{contains, left_press};
 use crate::screens::Effect;
@@ -43,7 +43,7 @@ impl App {
             return self.press_quit_button(NO);
         }
         let action = action_for_overlay_key(&key, self.input_scope());
-        if action == Some(Action::ForceQuit) {
+        if action == Some(Action::Nav(Nav::ForceQuit)) {
             return Effect::Quit;
         }
         let Some(focus) = self.quit_asked else {
@@ -97,7 +97,7 @@ impl App {
         let outcome = overlay::handle_for_size(
             &mut modal,
             &KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE),
-            Some(Action::Select),
+            Some(Action::Nav(Nav::Select)),
             self.screen_rect(),
             self.settings.interface_size,
         );

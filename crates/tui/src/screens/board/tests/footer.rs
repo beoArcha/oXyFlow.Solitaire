@@ -6,7 +6,7 @@ use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, 
 
 use super::finish::{KLONDIKE, KLONDIKE_SEED, at_forced_win, is_won, win_open};
 use super::{drag, first_transfer, start};
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, Nav};
 use crate::app::Modal;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
@@ -28,7 +28,7 @@ fn click(h: &mut Harness, column: u16, row: u16) {
 }
 
 /// The drawn text of an action in the `Do:` row, for example `f: finish game`.
-fn do_text(action: Action, key: &str) -> String {
+fn do_text(action: impl Into<Action>, key: &str) -> String {
     let name = primary_key(action).unwrap_or_default();
     tf(key, &[("key", &name)])
 }
@@ -40,7 +40,7 @@ fn finishing(h: &Harness) -> bool {
 #[test]
 fn the_guide_button_is_shown_on_a_compact_board_and_its_click_opens_the_guide_window() {
     let mut h = start(KLONDIKE, KLONDIKE_SEED);
-    let text = do_text(Action::Guide, "board.action.guide");
+    let text = do_text(BoardCommand::Guide, "board.action.guide");
     let Some((column, row)) = h.find(&text) else {
         panic!("{text:?} is not drawn");
     };
@@ -51,7 +51,7 @@ fn the_guide_button_is_shown_on_a_compact_board_and_its_click_opens_the_guide_wi
 #[test]
 fn the_finish_button_is_shown_when_offered_and_its_click_plays_the_win() {
     let (mut h, _, _) = at_forced_win(KLONDIKE, KLONDIKE_SEED, false);
-    let text = do_text(Action::Finish, "board.action.finish");
+    let text = do_text(BoardCommand::Finish, "board.action.finish");
     let Some((column, row)) = h.find(&text) else {
         panic!("{text:?} is not drawn");
     };
@@ -67,7 +67,7 @@ fn a_click_on_the_board_interrupts_a_running_finish_and_the_finish_button_starts
     assert!(finishing(&h), "the finish runs on the clock");
     click(&mut h, 0, 0);
     assert!(!finishing(&h), "a click on the board stops it");
-    let text = do_text(Action::Finish, "board.action.finish");
+    let text = do_text(BoardCommand::Finish, "board.action.finish");
     let Some((column, row)) = h.find(&text) else {
         panic!("{text:?} is not drawn after the interruption");
     };
@@ -81,13 +81,13 @@ fn a_narrow_do_row_drops_the_least_useful_entries_and_keeps_the_way_out() {
         now: String::new(),
         shorter: Vec::new(),
         possible: vec![
-            part(Action::Undo, "board.action.undo", 3),
-            part(Action::Guide, "board.action.guide", 8),
-            part(Action::Rules, "board.action.rules", 9),
+            part(BoardCommand::Undo, "board.action.undo", 3),
+            part(BoardCommand::Guide, "board.action.guide", 8),
+            part(Nav::Rules, "board.action.rules", 9),
         ],
         tail: vec![
-            part(Action::Help, "board.action.help", 0),
-            part(Action::Back, "board.action.menu", 0),
+            part(Nav::Help, "board.action.help", 0),
+            part(Nav::Back, "board.action.menu", 0),
         ],
         usable: Vec::new(),
     };
@@ -168,8 +168,8 @@ fn after_one_move_at_100_columns_the_now_row_has_no_buttons_in_every_locale() {
                 let row = |line: &String| line.chars().take(reach).collect::<String>();
                 let (now, possible) = (row(&lines[lines.len() - 2]), row(&lines[lines.len() - 1]));
                 for (action, key) in [
-                    (Action::Pause, "board.action.pause"),
-                    (Action::Moves, "board.action.moves"),
+                    (BoardCommand::Pause, "board.action.pause"),
+                    (BoardCommand::Moves, "board.action.moves"),
                 ] {
                     let text = do_text(action, key);
                     assert!(
@@ -184,7 +184,7 @@ fn after_one_move_at_100_columns_the_now_row_has_no_buttons_in_every_locale() {
     set_locale(Locale::EnUs);
 }
 
-fn click_button(h: &mut Harness, action: Action, key: &str) {
+fn click_button(h: &mut Harness, action: impl Into<Action>, key: &str) {
     let text = do_text(action, key);
     let Some((column, row)) = h.find(&text) else {
         panic!("{text:?} is not drawn");
@@ -196,7 +196,7 @@ fn click_button(h: &mut Harness, action: Action, key: &str) {
 fn the_pause_button_is_drawn_and_its_click_opens_pause_at_100_and_130_columns() {
     for (width, height) in [(100, 30), (130, 40)] {
         let mut h = board_at(width, height);
-        click_button(&mut h, Action::Pause, "board.action.pause");
+        click_button(&mut h, BoardCommand::Pause, "board.action.pause");
         assert!(
             matches!(h.app.modal(), Some(Modal::Text(TextDialog::Pause { .. }))),
             "{width} x {height}"
@@ -210,8 +210,8 @@ fn pause_and_moves_are_drawn_in_every_locale_at_the_narrowest_width_and_at_130_c
         for (width, height) in [(100, 30), (130, 40)] {
             let mut h = board_in(locale, width, height);
             for (action, key) in [
-                (Action::Pause, "board.action.pause"),
-                (Action::Moves, "board.action.moves"),
+                (BoardCommand::Pause, "board.action.pause"),
+                (BoardCommand::Moves, "board.action.moves"),
             ] {
                 let text = do_text(action, key);
                 assert!(
@@ -227,7 +227,7 @@ fn pause_and_moves_are_drawn_in_every_locale_at_the_narrowest_width_and_at_130_c
 #[test]
 fn the_moves_button_opens_the_moves_window_at_100_columns() {
     let mut h = board_at(100, 30);
-    click_button(&mut h, Action::Moves, "board.action.moves");
+    click_button(&mut h, BoardCommand::Moves, "board.action.moves");
     assert!(matches!(h.app.modal(), Some(Modal::Moves(_))));
 }
 
@@ -235,9 +235,9 @@ fn the_moves_button_opens_the_moves_window_at_100_columns() {
 fn the_moves_button_toggles_the_moves_panel_at_130_columns() {
     let mut h = board_at(130, 40);
     assert!(h.app.settings().moves_panel);
-    click_button(&mut h, Action::Moves, "board.action.moves");
+    click_button(&mut h, BoardCommand::Moves, "board.action.moves");
     assert!(!h.app.settings().moves_panel);
-    click_button(&mut h, Action::Moves, "board.action.moves");
+    click_button(&mut h, BoardCommand::Moves, "board.action.moves");
     assert!(h.app.settings().moves_panel);
 }
 

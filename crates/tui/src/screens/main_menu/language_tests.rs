@@ -270,6 +270,9 @@ fn a_click_outside_closes_the_list_and_does_nothing_else() {
     assert_eq!(locale(&h), Locale::EnUs);
     assert!(!h.text().contains("Polski"));
     h.click(column, row);
+    assert!(h.app.modal().is_some());
+    h.press(KeyCode::Right);
+    h.press(KeyCode::Enter);
     assert!(h.app.should_quit());
 }
 
@@ -339,11 +342,19 @@ fn the_selector_is_first_in_the_tab_order_before_the_items() {
 }
 
 #[test]
-fn the_tab_ring_wraps_between_the_last_item_the_selector_and_the_first_item() {
+fn the_tab_ring_wraps_between_the_last_item_the_banner_the_selector_and_the_first_item() {
     let mut h = english();
     h.press(KeyCode::BackTab);
     h.press(KeyCode::BackTab);
+    assert!(h.text().contains("► [ Not now ]"));
+    h.press(KeyCode::BackTab);
+    assert!(h.text().contains("► [ Yes ]"));
+    h.press(KeyCode::BackTab);
     assert!(h.text().contains("► Quit"));
+    h.press(KeyCode::Tab);
+    assert!(h.text().contains("► [ Yes ]"));
+    h.press(KeyCode::Tab);
+    assert!(h.text().contains("► [ Not now ]"));
     h.press(KeyCode::Tab);
     assert!(h.text().contains("English (US)"));
     h.press(KeyCode::Tab);

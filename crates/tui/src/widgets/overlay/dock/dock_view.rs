@@ -16,7 +16,7 @@ use super::super::nav::HelpWindow;
 use super::{
     DockState, button_label, button_rect, close_label, close_rect, parts, span, text_width,
 };
-use crate::action::Action;
+use crate::action::DockCommand;
 use crate::app::Modal;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
@@ -165,8 +165,14 @@ pub fn footer_hints() -> String {
     tf(
         "help.dock.footer",
         &[
-            ("dock", &primary_key(Action::Dock).unwrap_or_default()),
-            ("focus", &primary_key(Action::DockFocus).unwrap_or_default()),
+            (
+                "dock",
+                &primary_key(DockCommand::Toggle).unwrap_or_default(),
+            ),
+            (
+                "focus",
+                &primary_key(DockCommand::Focus).unwrap_or_default(),
+            ),
         ],
     )
 }

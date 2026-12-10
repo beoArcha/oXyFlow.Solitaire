@@ -108,3 +108,5 @@ options_hint = "Ligado: um jogo novo busca uma distribuição vencível, exceto 
 prompt = "Modo baixa visão? (contraste 7:1, cartas maiores, negrito)"
 yes = "Sim"
 not_now = "Agora não"
+accepted_notice = "Baixa visão ligada. Mude em Configurações, Tela."
+declined_notice = "Baixa visão continua desligada. Ligue em Configurações, Tela."

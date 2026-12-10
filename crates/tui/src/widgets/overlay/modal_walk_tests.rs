@@ -11,7 +11,7 @@ use super::{
     GraphicsCheck, GuideWindow, HelpTab, HelpWindow, HowToPlay, MovesWindow, QuickOptions, Rules,
     TextDialog,
 };
-use crate::action::Action;
+use crate::action::{Action, Nav};
 use crate::app::{Modal, SearchProgress};
 use crate::i18n::{self, Locale};
 use crate::screens::Effect;
@@ -90,13 +90,13 @@ fn one_modal_of_every_variant_is_sized_drawn_and_answers_its_keys() {
         let mut modal = modal;
         let enter = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
         assert_eq!(
-            super::handle(&mut modal, &enter, Some(Action::Select)).is_some(),
+            super::handle(&mut modal, &enter, Some(Action::Nav(Nav::Select))).is_some(),
             enter_answers,
             "{modal:?} answers Enter wrongly"
         );
         let escape = KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE);
         assert!(
-            super::handle(&mut modal, &escape, Some(Action::Back)).is_some(),
+            super::handle(&mut modal, &escape, Some(Action::Nav(Nav::Back))).is_some(),
             "{modal:?} does not close on Esc"
         );
     }

@@ -5,7 +5,7 @@ use oxysol_core::{DrawCount, Move, PileRef, PyramidRules, SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::app::Modal;
 use crate::caps::TerminalCaps;
 use crate::i18n::{Locale, set_locale, t};
@@ -57,14 +57,15 @@ fn entries(h: &Harness) -> Vec<MoveEntry> {
     board(h).move_entries()
 }
 
-fn entry(h: &Harness, action: Action) -> MoveEntry {
+fn entry(h: &Harness, action: impl Into<BoardInput>) -> MoveEntry {
+    let action = action.into();
     match entries(h).into_iter().find(|entry| entry.action == action) {
         Some(entry) => entry,
         None => unreachable!("every game lists {action:?}"),
     }
 }
 
-fn active(h: &Harness, action: Action) -> bool {
+fn active(h: &Harness, action: impl Into<BoardInput>) -> bool {
     entry(h, action).active
 }
 
@@ -84,20 +85,20 @@ fn assert_entries_match_the_engine(h: &Harness) {
     let legal = game.legal_moves();
     let stock = entries(h)
         .into_iter()
-        .find(|entry| entry.action == Action::Stock);
+        .find(|entry| entry.action == BoardInput::Command(BoardCommand::Stock));
     assert_eq!(
         stock.is_some_and(|entry| entry.active),
         legal.contains(&Move::Stock)
     );
-    assert_eq!(active(h, Action::Hint), game.hint().is_some());
-    assert_eq!(active(h, Action::Undo), session(h).can_undo());
-    assert_eq!(active(h, Action::Redo), session(h).can_redo());
-    assert!(active(h, Action::Restart));
-    assert!(active(h, Action::NewGame));
-    assert!(!active(h, Action::Back));
+    assert_eq!(active(h, BoardCommand::Hint), game.hint().is_some());
+    assert_eq!(active(h, BoardCommand::Undo), session(h).can_undo());
+    assert_eq!(active(h, BoardCommand::Redo), session(h).can_redo());
+    assert!(active(h, BoardCommand::Restart));
+    assert!(active(h, BoardCommand::NewGame));
+    assert!(!active(h, Nav::Back));
     let cursor = board(h).cursor.pile;
     let pyramid = matches!(session(h).variant(), Variant::Pyramid(_));
-    if active(h, Action::Select) && cursor != PileRef::Stock && !pyramid {
+    if active(h, Nav::Select) && cursor != PileRef::Stock && !pyramid {
         assert!(legal.iter().any(|mv| mv.source() == Some(cursor)));
     }
 }
@@ -117,11 +118,11 @@ fn the_entries_match_the_legal_moves_on_fixed_deals_through_a_whole_game() {
 #[test]
 fn undo_and_redo_follow_the_history() {
     let mut h = english(KLONDIKE, STANDARD);
-    assert!(!active(&h, Action::Undo) && !active(&h, Action::Redo));
+    assert!(!active(&h, BoardCommand::Undo) && !active(&h, BoardCommand::Redo));
     h.type_char('s');
-    assert!(active(&h, Action::Undo) && !active(&h, Action::Redo));
+    assert!(active(&h, BoardCommand::Undo) && !active(&h, BoardCommand::Redo));
     h.type_char('u');
-    assert!(!active(&h, Action::Undo) && active(&h, Action::Redo));
+    assert!(!active(&h, BoardCommand::Undo) && active(&h, BoardCommand::Redo));
 }
 
 #[test]
@@ -129,7 +130,7 @@ fn a_game_without_undo_lists_both_as_inactive_with_the_reason() {
     let mut h = start_no_undo(KLONDIKE, SEED);
     h.resize(STANDARD.0, STANDARD.1);
     h.type_char('s');
-    for action in [Action::Undo, Action::Redo] {
+    for action in [BoardCommand::Undo, BoardCommand::Redo] {
         let item = entry(&h, action);
         assert!(!item.active);
         assert_eq!(item.reason.as_deref(), Some("Undo is off"));
@@ -144,11 +145,11 @@ fn carrying_cards_offers_drop_and_put_back_and_blocks_the_rest() {
         .find_map(|mv| mv.source().filter(|pile| *pile != PileRef::Stock));
     put_cursor(&mut h, from.unwrap_or(PileRef::Tableau(0)));
     h.press(KeyCode::Enter);
-    assert!(active(&h, Action::Back));
-    assert_eq!(entry(&h, Action::Select).label, "Drop");
-    assert!(!active(&h, Action::Stock));
+    assert!(active(&h, Nav::Back));
+    assert_eq!(entry(&h, Nav::Select).label, "Drop");
+    assert!(!active(&h, BoardCommand::Stock));
     assert_eq!(
-        entry(&h, Action::Stock).reason.as_deref(),
+        entry(&h, BoardCommand::Stock).reason.as_deref(),
         Some("Carrying cards")
     );
 }
@@ -198,18 +199,21 @@ fn enter_on_an_inactive_entry_says_so_and_enter_on_an_active_one_runs_it() {
         }
     }
     assert_eq!(board(&h).panel_focus, Some(0));
-    assert!(active(&h, Action::Stock));
+    assert!(active(&h, BoardCommand::Stock));
     h.press(KeyCode::Enter);
     assert_eq!(moves_made(&h), 1);
     for _ in 0..4 {
         h.press(KeyCode::Down);
     }
     assert_eq!(board(&h).panel_focus, Some(4));
-    assert!(!active(&h, Action::Back));
+    assert!(!active(&h, Nav::Back));
     for _ in 0..4 {
         h.press(KeyCode::Down);
     }
-    assert_eq!(entries(&h)[8].action, Action::Redo);
+    assert_eq!(
+        entries(&h)[8].action,
+        BoardInput::Command(BoardCommand::Redo)
+    );
     h.press(KeyCode::Enter);
     assert_eq!(status(&h), Some("board.status.not_possible"));
     assert_eq!(moves_made(&h), 1);
@@ -345,16 +349,29 @@ fn the_window_runs_an_active_entry_by_enter_and_by_click_and_ignores_an_inactive
     let mut h = english(KLONDIKE, COMPACT);
     h.type_char('v');
     h.press(KeyCode::Enter);
-    assert!(!window_open(&h));
+    assert!(window_open(&h));
     assert_eq!(moves_made(&h), 1);
 
-    h.type_char('v');
     click_text(&mut h, "× Redo");
     assert!(window_open(&h));
     assert_eq!(moves_made(&h), 1);
     click_text(&mut h, "• Undo");
-    assert!(!window_open(&h));
+    assert!(window_open(&h));
     assert_eq!(moves_made(&h), 0);
+    assert!(h.text().contains("• Redo"));
+    click_text(&mut h, "• Redo");
+    assert!(window_open(&h));
+    assert_eq!(moves_made(&h), 1);
+}
+
+#[test]
+fn the_window_closes_when_a_move_opens_another_dialog() {
+    let mut h = english(KLONDIKE, COMPACT);
+    h.type_char('v');
+    assert!(window_open(&h));
+    click_text(&mut h, "• New game");
+    assert!(!window_open(&h));
+    assert!(matches!(h.app.modal(), Some(Modal::Text(_))));
 }
 
 #[test]
@@ -380,14 +397,14 @@ fn a_game_lists_stock_and_waste_moves_only_when_allowed_by_variant_spec() {
     for variant in Variant::ALL {
         let spec = variant.spec();
         let h = start(variant, SEED);
-        let listed = |action| entries(&h).iter().any(|entry| entry.action == action);
+        let listed = |action: BoardInput| entries(&h).iter().any(|entry| entry.action == action);
         assert_eq!(
-            listed(Action::Stock),
+            listed(BoardCommand::Stock.into()),
             spec.stock.is_present(),
             "{variant:?}"
         );
         assert_eq!(
-            listed(Action::WasteQuickMove),
+            listed(BoardCommand::WasteQuickMove.into()),
             spec.waste_moves,
             "{variant:?}"
         );
@@ -399,16 +416,16 @@ fn a_game_lists_stock_and_waste_moves_only_when_allowed_by_variant_spec() {
 #[test]
 fn spider_and_klondike_name_their_own_stock_entry() {
     let spider = start(Variant::Spider(SuitCount::Two), SEED);
-    assert_eq!(entry(&spider, Action::Stock).label, "Deal a row");
+    assert_eq!(entry(&spider, BoardCommand::Stock).label, "Deal a row");
     let mut klondike = english(KLONDIKE, (140, 40));
-    assert_eq!(entry(&klondike, Action::Stock).label, "Turn stock");
+    assert_eq!(entry(&klondike, BoardCommand::Stock).label, "Turn stock");
     while pile_len(&klondike, PileRef::Stock) > 0 {
         klondike.type_char('s');
     }
     assert!(legal(&klondike).contains(&Move::Stock));
-    assert_eq!(entry(&klondike, Action::Stock).label, "Turn stock");
+    assert_eq!(entry(&klondike, BoardCommand::Stock).label, "Turn stock");
     put_cursor(&mut klondike, PileRef::Stock);
-    assert_eq!(entry(&klondike, Action::Select).label, "Turn stock");
+    assert_eq!(entry(&klondike, Nav::Select).label, "Turn stock");
     let text = klondike.text();
     assert!(text.contains("Enter: turn stock"), "{text}");
     assert!(text.contains("turn stock"), "{text}");
@@ -427,7 +444,7 @@ fn stock_action_is_turn_stock_across_all_locales_even_when_empty_with_pass_left(
     for locale in Locale::offered() {
         set_locale(locale);
         let expected = t("board.moves.label.turn_stock").into_owned();
-        assert_eq!(entry(&h, Action::Stock).label, expected, "{locale:?}");
+        assert_eq!(entry(&h, BoardCommand::Stock).label, expected, "{locale:?}");
     }
     set_locale(Locale::EnUs);
 }
@@ -439,15 +456,23 @@ fn golf_and_tripeaks_hide_waste_quick_move_and_golf_hides_run_size_hint() {
         assert!(
             !entries(&h)
                 .iter()
-                .any(|entry| entry.action == Action::WasteQuickMove),
+                .any(|entry| entry.action == BoardInput::Command(BoardCommand::WasteQuickMove)),
             "{variant:?} must not list WasteQuickMove"
         );
     }
     let mut golf = start(Variant::Golf, SEED);
     put_cursor(&mut golf, PileRef::Tableau(0));
     let guidance = board(&golf).guidance().expect("golf has guidance");
-    assert!(!guidance.usable.contains(&Action::RunMore));
-    assert!(!guidance.usable.contains(&Action::RunLess));
+    assert!(
+        !guidance
+            .usable
+            .contains(&BoardInput::Command(BoardCommand::RunMore))
+    );
+    assert!(
+        !guidance
+            .usable
+            .contains(&BoardInput::Command(BoardCommand::RunLess))
+    );
     let do_text: String = guidance
         .do_segments(200)
         .into_iter()
@@ -468,8 +493,8 @@ fn select_and_stock_give_the_same_reason_on_an_exhausted_empty_stock() {
             h.type_char('s');
         }
         put_cursor(&mut h, PileRef::Stock);
-        let stock_entry = entry(&h, Action::Stock);
-        let select_entry = entry(&h, Action::Select);
+        let stock_entry = entry(&h, BoardCommand::Stock);
+        let select_entry = entry(&h, Nav::Select);
         assert!(!stock_entry.active, "{variant:?}");
         assert!(!select_entry.active, "{variant:?}");
         assert_eq!(select_entry.reason, stock_entry.reason, "{variant:?}");
@@ -492,7 +517,7 @@ fn a_row_clicked_after_the_settings_changed_runs_what_was_drawn() {
         pile: from,
         depth: usize::from(count),
     };
-    let quick = entry(&h, Action::QuickMove);
+    let quick = entry(&h, BoardCommand::QuickMove);
     assert!(quick.active, "quick move is offered on this deal");
     let label = quick.label;
     let Some((column, row)) = h.find(&label) else {
@@ -527,11 +552,88 @@ fn board_entries_table_covers_every_board_action_and_round_trips() {
     for binding in KEY_TABLE {
         if matches!(binding.scope, crate::action::Scope::Screens(screens) if screens == [Screen::Board])
         {
+            let input =
+                BoardInput::from_action(binding.action).expect("board scope maps to BoardInput");
             assert!(
-                board_entry(binding.action).is_some() || binding.action == Action::Menu,
+                board_entry(input).is_some() || binding.action == Action::Board(BoardCommand::Menu),
                 "board action {:?} missing from BOARD_ENTRIES",
                 binding.action
             );
         }
     }
+}
+
+#[test]
+fn esc_with_a_carried_card_in_possible_moves_leaves_panel_and_puts_card_back() {
+    let mut h = english(KLONDIKE, STANDARD);
+    let (from, _, count) = match first_transfer(&h) {
+        Some(found) => found,
+        None => unreachable!("seed offers a transfer"),
+    };
+    h.app.board_mut().cursor = crate::screens::board::cursor::Cursor {
+        pile: from,
+        depth: usize::from(count),
+    };
+    h.press(KeyCode::Enter);
+    assert!(board(&h).carrying());
+
+    for _ in 0..=board(&h).piles().len() {
+        h.press(KeyCode::Tab);
+        if board(&h).panel_focus.is_some() {
+            break;
+        }
+    }
+    assert!(board(&h).panel_focus.is_some());
+    assert!(board(&h).carrying());
+
+    h.press(KeyCode::Esc);
+    assert_eq!(board(&h).panel_focus, None);
+    assert!(!board(&h).carrying());
+    assert_eq!(h.app.screen(), crate::app::Screen::Board);
+}
+
+#[test]
+fn first_esc_after_closing_win_dialog_leaves_won_board_when_panel_was_focused() {
+    use oxysol_core::solver::{SolveBudget, Verdict, solve};
+
+    let variant = Variant::Klondike(DrawCount::One);
+    let Verdict::Winnable { moves } = solve(variant, 71, SolveBudget::default_for(variant)) else {
+        unreachable!("pinned seed is winnable");
+    };
+    let Some((_, prefix)) = moves.split_last() else {
+        unreachable!("pinned seed has moves");
+    };
+    let mut h = resumed(variant, 71, prefix);
+    h.resize(STANDARD.0, STANDARD.1);
+    let mut settings = h.app.settings().clone();
+    settings.auto_finish = false;
+    h.app.apply(Effect::Apply(settings));
+    h.lines();
+
+    let finish_idx = entries(&h)
+        .iter()
+        .position(|entry| entry.action == BoardInput::Command(BoardCommand::Finish) && entry.active)
+        .expect("Finish entry is active in Possible moves");
+    for _ in 0..=board(&h).piles().len() {
+        h.press(KeyCode::Tab);
+        if board(&h).panel_focus.is_some() {
+            break;
+        }
+    }
+    assert!(board(&h).panel_focus.is_some());
+    for _ in 0..finish_idx {
+        h.press(KeyCode::Down);
+    }
+    assert_eq!(board(&h).panel_focus, Some(finish_idx));
+    h.press(KeyCode::Enter);
+    assert!(board(&h).is_won());
+    assert!(matches!(h.app.modal(), Some(Modal::Win(_))));
+
+    h.advance(15);
+    h.press(KeyCode::Esc);
+    assert!(h.app.modal().is_none());
+    assert_eq!(board(&h).panel_focus, None);
+
+    h.press(KeyCode::Esc);
+    assert_eq!(h.app.screen(), crate::app::Screen::MainMenu);
 }

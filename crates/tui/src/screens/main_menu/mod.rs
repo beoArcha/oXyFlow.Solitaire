@@ -28,7 +28,7 @@ use super::game_select::GameSelect;
 #[cfg(feature = "dev")]
 use super::game_select::Purpose;
 use super::{Effect, ViewCtx};
-use crate::action::Action;
+use crate::action::{Action, MainMenuInput, Nav};
 use crate::app::{Screen, Zone};
 use crate::i18n::Locale;
 #[cfg(feature = "dev")]
@@ -45,10 +45,10 @@ pub(super) const FOOTER_MARGIN: u16 = 1;
 
 /// The key line of the item list. Esc asks whether to quit.
 pub(crate) const FOOTER: [KeyHint; 4] = [
-    (Action::Select, "menu.footer.open"),
-    (Action::FocusNext, "menu.footer.language"),
-    (Action::Back, "help.action.quit"),
-    (Action::Help, "help.action.help"),
+    (Action::Nav(Nav::Select), "menu.footer.open"),
+    (Action::Nav(Nav::FocusNext), "menu.footer.language"),
+    (Action::Nav(Nav::Back), "help.action.quit"),
+    (Action::Nav(Nav::Help), "help.action.help"),
 ];
 
 /// Where the keyboard focus is on the item page: the language selector, the item list, or one of
@@ -139,6 +139,12 @@ impl MainMenu {
         self.focus = MenuFocus::Items;
     }
 
+    /// Moves focus to the top menu item (`Resume` when a game is saved).
+    pub fn focus_resume(&mut self) {
+        self.focus = MenuFocus::Items;
+        self.list = MenuList::new();
+    }
+
     /// Whether the seed field has the focus, so that typed characters are text.
     pub fn captures_text(&self) -> bool {
         match &self.stage {
@@ -156,19 +162,28 @@ impl MainMenu {
     }
 
     /// Handles a key press mapped to `action`.
-    pub fn handle(&mut self, key: &KeyEvent, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
+    pub fn handle(
+        &mut self,
+        key: &KeyEvent,
+        action: Option<MainMenuInput>,
+        ctx: &ViewCtx<'_>,
+    ) -> Effect {
+        let nav = match action {
+            Some(MainMenuInput::Nav(nav)) => Some(nav),
+            Some(MainMenuInput::GameSelect(_)) | None => None,
+        };
         match &mut self.stage {
-            Stage::Items => self.handle_items(action, ctx),
+            Stage::Items => self.handle_items(nav, ctx),
             Stage::Games(picker) => {
                 let purpose = picker.purpose();
-                let effect = picker.handle(key, action, ctx);
+                let effect = picker.handle(key, action.map(MainMenuInput::into_game_select), ctx);
                 self.after_games(purpose, effect)
             }
             Stage::Seed(screen) => {
-                let outcome = if action == Some(Action::Back) {
+                let outcome = if nav == Some(Nav::Back) {
                     screen.back()
                 } else {
-                    screen.handle(key, action, ctx.settings.game_options)
+                    screen.handle(key, nav, ctx.settings.game_options)
                 };
                 self.after_seed(outcome, ctx)
             }

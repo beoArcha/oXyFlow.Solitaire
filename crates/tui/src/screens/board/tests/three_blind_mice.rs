@@ -5,7 +5,7 @@ use oxysol_core::ScorpionRules;
 use ratatui::layout::Rect;
 
 use super::*;
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::{Locale, set_locale};
 use crate::layout::compute;
 
@@ -82,7 +82,9 @@ fn the_moves_panel_has_no_stock_entry_and_scorpion_keeps_it() {
     let has_stock_entry = |h: &Harness| {
         let entries = board(h).move_entries();
         assert!(!entries.is_empty());
-        entries.iter().any(|entry| entry.action == Action::Stock)
+        entries
+            .iter()
+            .any(|entry| entry.action == BoardInput::Command(BoardCommand::Stock))
     };
     assert!(!has_stock_entry(&sized(5, (130, 40))));
     let scorpion = start(Variant::Scorpion(ScorpionRules::Classic), 5);

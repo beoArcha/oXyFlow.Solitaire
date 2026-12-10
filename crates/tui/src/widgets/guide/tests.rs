@@ -7,7 +7,7 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::text::Line;
 
 use super::{Guide, available_mark, keys, legend};
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::app::FontFacts;
 use crate::audio::AudioStatus;
 use crate::glyphs::{Glyphs, is_wgl4};
@@ -48,7 +48,7 @@ fn text(line: &Line<'_>) -> String {
         .collect()
 }
 
-fn guide<'a>(usable: &'a [Action], game: &'a [Line<'static>]) -> Guide<'a> {
+fn guide<'a>(usable: &'a [BoardInput], game: &'a [Line<'static>]) -> Guide<'a> {
     Guide {
         variant: Variant::Klondike(DrawCount::One),
         usable,
@@ -61,7 +61,10 @@ fn guide<'a>(usable: &'a [Action], game: &'a [Line<'static>]) -> Guide<'a> {
 fn usable_keys_carry_the_available_mark_and_never_the_focus_symbol() {
     for mode in MODES {
         with_ctx(mode, |ctx| {
-            let usable = [Action::Hint, Action::Left];
+            let usable = [
+                BoardInput::Command(BoardCommand::Hint),
+                BoardInput::Nav(Nav::Left),
+            ];
             let game = [];
             let lines: Vec<String> = keys::keys(&guide(&usable, &game), KEYS_WIDTH, ctx)
                 .iter()
@@ -89,7 +92,7 @@ fn the_keys_section_lists_n_as_new_game_in_every_locale() {
         set_locale(locale);
         for mode in MODES {
             with_ctx(mode, |ctx| {
-                let usable = [Action::NewGame];
+                let usable = [BoardInput::Command(BoardCommand::NewGame)];
                 let game = [];
                 let lines: Vec<String> = keys::keys(&guide(&usable, &game), KEYS_WIDTH, ctx)
                     .iter()

@@ -2,7 +2,7 @@
 //! moves. Offers Undo (when undo is allowed and possible), Restart, New game and Menu.
 
 use super::dialog::{Button, Text};
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::app::Screen;
 use crate::i18n::t;
 use crate::screens::Effect;
@@ -33,7 +33,7 @@ const fn label_key(choice: Choice) -> &'static str {
 
 const fn effect(choice: Choice) -> Effect {
     match choice {
-        Choice::Undo => Effect::Board(Action::Undo),
+        Choice::Undo => Effect::Board(BoardInput::Command(BoardCommand::Undo)),
         Choice::Restart => Effect::Restart,
         Choice::NewGame => Effect::Goto(Screen::GameSelect),
         Choice::Menu => Effect::Goto(Screen::MainMenu),

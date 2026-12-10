@@ -15,7 +15,7 @@ use ratatui::crossterm::event::{
 
 use super::super::tabs::Tab;
 use super::{open_settings, switch_to_tab};
-use crate::action::Action;
+use crate::action::{Nav, SettingsInput};
 use crate::app::FontFacts;
 use crate::audio::{AudioStatus, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
@@ -78,7 +78,7 @@ impl ScrollScreen {
             sounds: sound_styles(),
         };
         for _ in 0..tab.index() {
-            view.act(Action::FocusNext);
+            view.act(SettingsInput::Nav(Nav::FocusNext));
         }
         view
     }
@@ -141,7 +141,7 @@ impl ScrollScreen {
         self.lines().join("\n")
     }
 
-    fn act(&mut self, action: Action) {
+    fn act(&mut self, action: SettingsInput) {
         self.with_ctx(|_, screen, ctx| {
             let key = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
             let _ = screen.handle(&key, Some(action), ctx);
@@ -155,7 +155,7 @@ impl ScrollScreen {
     }
 
     fn press_down(&mut self) {
-        self.act(Action::Down);
+        self.act(SettingsInput::Nav(Nav::Down));
     }
 
     fn wheel(&mut self, kind: MouseEventKind) {

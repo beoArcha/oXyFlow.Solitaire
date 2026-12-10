@@ -25,7 +25,7 @@ fn press(help: &mut HelpWindow, rect: Rect, code: KeyCode) -> Option<Effect> {
         help,
         rect,
         &key,
-        action_for_overlay_key(&key, Screen::Board),
+        action_for_overlay_key(&key, Screen::Board).and_then(crate::action::Action::nav),
     )
 }
 
@@ -176,7 +176,7 @@ fn question_mark_and_i_jump_to_their_tabs_and_escape_or_enter_close() {
         &mut help,
         rect,
         &key,
-        action_for_overlay_key(&key, Screen::Board),
+        action_for_overlay_key(&key, Screen::Board).and_then(crate::action::Action::nav),
     );
 
     assert_eq!(help.tab, HelpTab::Keys);

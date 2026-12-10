@@ -1,125 +1,113 @@
-//! The commands of the board: what each [`Action`] does to the controller.
+//! The commands of the board: what each [`BoardInput`] does to the controller.
 
 use oxysol_core::{Move, PileSnapshot};
 
 use super::cursor::{Cursor, Dir, closest, focusable, max_depth, nearest};
 use super::{BoardScreen, status};
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::app::{Modal, Screen};
 use crate::audio::SoundCue;
 use crate::layout::{self, BoardGeometry};
 use crate::screens::Effect;
 
 impl BoardScreen {
-    pub(super) fn dispatch(&mut self, action: Action) -> Effect {
+    pub(super) fn dispatch(&mut self, action: BoardInput) -> Effect {
         if self.session.is_none() {
             return match action {
-                Action::Back | Action::Menu => Effect::Goto(Screen::MainMenu),
-                Action::Up
-                | Action::Down
-                | Action::Left
-                | Action::Right
-                | Action::FocusNext
-                | Action::FocusPrevious
-                | Action::Select
-                | Action::PageUp
-                | Action::PageDown
-                | Action::Home
-                | Action::End
-                | Action::Quit
-                | Action::ForceQuit
-                | Action::Help
-                | Action::Rules
-                | Action::Dock
-                | Action::DockFocus
-                | Action::Guide
-                | Action::Moves
-                | Action::Options
-                | Action::Stock
-                | Action::QuickMove
-                | Action::WasteQuickMove
-                | Action::RunMore
-                | Action::RunLess
-                | Action::ZoomIn
-                | Action::ZoomOut
-                | Action::ZoomAuto
-                | Action::Undo
-                | Action::Redo
-                | Action::Hint
-                | Action::Winnable
-                | Action::Finish
-                | Action::Restart
-                | Action::NewGame
-                | Action::Pause
-                | Action::CopySeed
-                | Action::Search
-                | Action::ToggleFavourite
-                | Action::ToggleUndo
-                | Action::ToggleWinnable
-                | Action::NextTab
-                | Action::PrevTab
-                | Action::Listen
-                | Action::CheckWinnable
-                | Action::CheckAllWinnable => Effect::None,
+                BoardInput::Nav(Nav::Back) | BoardInput::Command(BoardCommand::Menu) => {
+                    Effect::Goto(Screen::MainMenu)
+                }
+                BoardInput::Nav(
+                    Nav::Up
+                    | Nav::Down
+                    | Nav::Left
+                    | Nav::Right
+                    | Nav::FocusNext
+                    | Nav::FocusPrevious
+                    | Nav::Select
+                    | Nav::PageUp
+                    | Nav::PageDown
+                    | Nav::Home
+                    | Nav::End
+                    | Nav::Quit
+                    | Nav::ForceQuit
+                    | Nav::Help
+                    | Nav::Rules,
+                )
+                | BoardInput::Command(
+                    BoardCommand::Stock
+                    | BoardCommand::QuickMove
+                    | BoardCommand::WasteQuickMove
+                    | BoardCommand::RunMore
+                    | BoardCommand::RunLess
+                    | BoardCommand::ZoomIn
+                    | BoardCommand::ZoomOut
+                    | BoardCommand::ZoomAuto
+                    | BoardCommand::Undo
+                    | BoardCommand::Redo
+                    | BoardCommand::Hint
+                    | BoardCommand::Winnable
+                    | BoardCommand::Finish
+                    | BoardCommand::Guide
+                    | BoardCommand::Moves
+                    | BoardCommand::Options
+                    | BoardCommand::Restart
+                    | BoardCommand::NewGame
+                    | BoardCommand::Pause
+                    | BoardCommand::CopySeed,
+                ) => Effect::None,
             };
         }
         self.copy_note = None;
         self.status = None;
         self.hint_note = false;
         match action {
-            Action::Up | Action::Down | Action::Left | Action::Right => {
-                self.navigate(action);
-                Effect::None
-            }
-            Action::FocusNext | Action::FocusPrevious => {
-                self.cycle_focus(action == Action::FocusNext);
-                Effect::None
-            }
-            Action::RunMore | Action::RunLess => {
-                self.adjust_depth(action == Action::RunMore);
-                Effect::None
-            }
-            Action::ZoomIn | Action::ZoomOut | Action::ZoomAuto => self.zoom(action),
-            Action::Select => self.select(),
-            Action::Back => self.back(),
-            Action::Menu => Effect::Goto(Screen::MainMenu),
-            Action::Stock => self.play(Move::Stock),
-            Action::QuickMove => self.quick_move(),
-            Action::WasteQuickMove => self.waste_quick_move(),
-            Action::Undo => self.undo(),
-            Action::Redo => self.redo(),
-            Action::Hint => self.hint(),
-            Action::Winnable => self.winnable(),
-            Action::Finish => self.finish_key(),
-            Action::Pause => Effect::Open(Modal::pause(self.undo_allowed)),
-            Action::Restart => self.confirm_restart(),
-            Action::NewGame => self.confirm_new_game(),
-            Action::CopySeed => self
-                .session
-                .as_ref()
-                .map_or(Effect::None, |session| Effect::CopySeed(session.seed())),
-            Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => Effect::None,
+            BoardInput::Nav(nav) => match nav {
+                Nav::Up | Nav::Down | Nav::Left | Nav::Right => {
+                    self.navigate(nav);
+                    Effect::None
+                }
+                Nav::FocusNext | Nav::FocusPrevious => {
+                    self.cycle_focus(nav == Nav::FocusNext);
+                    Effect::None
+                }
+                Nav::Select => self.select(),
+                Nav::Back => self.back(),
+                Nav::PageUp
+                | Nav::PageDown
+                | Nav::Home
+                | Nav::End
+                | Nav::Quit
+                | Nav::ForceQuit
+                | Nav::Help
+                | Nav::Rules => Effect::None,
+            },
+            BoardInput::Command(cmd) => match cmd {
+                BoardCommand::RunMore | BoardCommand::RunLess => {
+                    self.adjust_depth(cmd == BoardCommand::RunMore);
+                    Effect::None
+                }
+                BoardCommand::ZoomIn | BoardCommand::ZoomOut | BoardCommand::ZoomAuto => {
+                    self.zoom(cmd)
+                }
+                BoardCommand::Menu => Effect::Goto(Screen::MainMenu),
+                BoardCommand::Stock => self.play(Move::Stock),
+                BoardCommand::QuickMove => self.quick_move(),
+                BoardCommand::WasteQuickMove => self.waste_quick_move(),
+                BoardCommand::Undo => self.undo(),
+                BoardCommand::Redo => self.redo(),
+                BoardCommand::Hint => self.hint(),
+                BoardCommand::Winnable => self.winnable(),
+                BoardCommand::Finish => self.finish_key(),
+                BoardCommand::Pause => Effect::Open(Modal::pause(self.undo_allowed)),
+                BoardCommand::Restart => self.confirm_restart(),
+                BoardCommand::NewGame => self.confirm_new_game(),
+                BoardCommand::CopySeed => self
+                    .session
+                    .as_ref()
+                    .map_or(Effect::None, |session| Effect::CopySeed(session.seed())),
+                BoardCommand::Guide | BoardCommand::Moves | BoardCommand::Options => Effect::None,
+            },
         }
     }
 
@@ -151,8 +139,8 @@ impl BoardScreen {
             .is_some_and(|session| session.game().is_won())
     }
 
-    fn navigate(&mut self, action: Action) {
-        let Some(dir) = Dir::from_action(action) else {
+    fn navigate(&mut self, action: Nav) {
+        let Some(dir) = Dir::from_nav(action) else {
             return;
         };
         let piles = self.piles();

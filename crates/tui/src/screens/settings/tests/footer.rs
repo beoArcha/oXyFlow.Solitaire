@@ -5,7 +5,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::{focus_in_tab, open_settings};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 
@@ -25,8 +25,8 @@ fn the_footer_names_the_arrows_and_tab_keys_in_every_locale() {
         let mut h = open_settings();
         h.resize(100, 30);
         let arrows = tf("settings.footer.arrows", &[("arrows", "◄ ►")]);
-        let prev = primary_key(Action::FocusPrevious).unwrap_or_default();
-        let next = primary_key(Action::FocusNext).unwrap_or_default();
+        let prev = primary_key(Nav::FocusPrevious).unwrap_or_default();
+        let next = primary_key(Nav::FocusNext).unwrap_or_default();
         let tabs = tf("settings.footer.tabs", &[("prev", &prev), ("next", &next)]);
         let footer = footer_line(&h.lines());
         assert!(footer.contains(&arrows), "{locale:?}: {footer:?}");
@@ -59,17 +59,17 @@ fn sound_row_footer_names_arrows_tabs_enter_on_off_and_back_in_every_locale() {
         h.resize(100, 30);
         focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
         let arrows = tf("settings.footer.arrows", &[("arrows", "◄ ►")]);
-        let prev = primary_key(Action::FocusPrevious).unwrap_or_default();
-        let next = primary_key(Action::FocusNext).unwrap_or_default();
+        let prev = primary_key(Nav::FocusPrevious).unwrap_or_default();
+        let next = primary_key(Nav::FocusNext).unwrap_or_default();
         let tabs = tf("settings.footer.tabs", &[("prev", &prev), ("next", &next)]);
         let toggle = format!(
             "{} {}",
-            primary_key(Action::Select).unwrap_or_default(),
+            primary_key(Nav::Select).unwrap_or_default(),
             t("settings.footer.toggle")
         );
         let back = format!(
             "{} {}",
-            primary_key(Action::Back).unwrap_or_default(),
+            primary_key(Nav::Back).unwrap_or_default(),
             t("help.action.back")
         );
         let footer = footer_line(&h.lines());

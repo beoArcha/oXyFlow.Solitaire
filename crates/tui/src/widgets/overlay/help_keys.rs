@@ -8,7 +8,7 @@ use super::dialog;
 use super::help::{Columns, Section, VIEW_ROWS, geometry_for, parts, view_rows_for};
 use super::nav;
 use super::scroll;
-use crate::action::Action;
+use crate::action::Nav;
 use crate::app::Screen;
 use crate::layout::InterfaceSize;
 use crate::mouse;
@@ -105,7 +105,7 @@ impl HelpKeys {
 pub fn handle_key_for(
     state: &mut HelpKeys,
     key: &KeyEvent,
-    action: Option<Action>,
+    action: Option<Nav>,
     area: Rect,
     size: InterfaceSize,
 ) -> Option<Effect> {

@@ -167,7 +167,7 @@ fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
     use ratatui::backend::TestBackend;
     use ratatui::crossterm::event::{KeyEvent, KeyModifiers};
 
-    use crate::action::Action;
+    use crate::action::{Nav, SettingsInput};
     use crate::audio::AudioStatus;
     use crate::glyphs::Glyphs;
     use crate::screens::ViewCtx;
@@ -206,7 +206,7 @@ fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
         };
         let mut screen = SettingsScreen::new();
         for _ in 0..Tab::Sound.index() {
-            screen.handle(&null, Some(Action::FocusNext), &ctx);
+            screen.handle(&null, Some(SettingsInput::Nav(Nav::FocusNext)), &ctx);
         }
         terminal
             .draw(|frame| screen.draw(frame, frame.area(), &ctx))

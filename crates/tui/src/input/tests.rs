@@ -1,7 +1,12 @@
+use std::collections::HashSet;
+
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
 use super::*;
-use crate::action::{Action, HelpGroup};
+use crate::action::{
+    Action, BoardCommand, BoardInput, DockCommand, GameSelectCommand, GameSelectInput, HelpGroup,
+    MainMenuInput, Nav, SettingsCommand, SettingsInput, StatsCommand, StatsInput,
+};
 use crate::app::Screen;
 use crate::i18n::{Locale, set_locale};
 
@@ -11,6 +16,10 @@ fn press(code: KeyCode, modifiers: KeyModifiers) -> KeyEvent {
 
 #[test]
 fn every_action_has_exactly_one_binding_with_a_key() {
+    let unique: HashSet<_> = Action::ALL.iter().collect();
+    assert_eq!(unique.len(), Action::ALL.len());
+    let groups: HashSet<_> = HelpGroup::ALL.iter().collect();
+    assert_eq!(groups.len(), HelpGroup::ALL.len());
     assert_eq!(KEY_TABLE.len(), Action::ALL.len());
     for action in Action::ALL {
         let rows = KEY_TABLE.iter().filter(|b| b.action == action).count();
@@ -19,6 +28,111 @@ fn every_action_has_exactly_one_binding_with_a_key() {
     }
     for row in KEY_TABLE {
         assert!(Action::ALL.contains(&row.action), "{:?}", row.action);
+    }
+}
+
+#[test]
+fn screen_projections_accept_their_scope_and_reject_other_screens() {
+    for action in Action::ALL {
+        match action {
+            Action::Nav(nav) => {
+                assert_eq!(action.nav(), Some(nav));
+                assert_eq!(BoardInput::from_action(action), Some(BoardInput::Nav(nav)));
+                assert_eq!(
+                    GameSelectInput::from_action(action),
+                    Some(GameSelectInput::Nav(nav))
+                );
+                assert_eq!(
+                    SettingsInput::from_action(action),
+                    Some(SettingsInput::Nav(nav))
+                );
+                assert_eq!(StatsInput::from_action(action), Some(StatsInput::Nav(nav)));
+                assert_eq!(
+                    MainMenuInput::from_action(action),
+                    Some(MainMenuInput::Nav(nav))
+                );
+            }
+            Action::Dock(DockCommand::Toggle | DockCommand::Focus) => {
+                assert_eq!(action.nav(), None);
+                assert_eq!(BoardInput::from_action(action), None);
+                assert_eq!(GameSelectInput::from_action(action), None);
+                assert_eq!(SettingsInput::from_action(action), None);
+                assert_eq!(StatsInput::from_action(action), None);
+                assert_eq!(MainMenuInput::from_action(action), None);
+            }
+            Action::Board(cmd) => {
+                assert_eq!(
+                    BoardInput::from_action(action),
+                    Some(BoardInput::Command(cmd))
+                );
+                assert_eq!(GameSelectInput::from_action(action), None);
+                assert_eq!(SettingsInput::from_action(action), None);
+                assert_eq!(StatsInput::from_action(action), None);
+            }
+            Action::GameSelect(cmd) => {
+                assert_eq!(
+                    GameSelectInput::from_action(action),
+                    Some(GameSelectInput::Command(cmd))
+                );
+                assert_eq!(
+                    MainMenuInput::from_action(action),
+                    Some(MainMenuInput::GameSelect(cmd))
+                );
+                assert_eq!(BoardInput::from_action(action), None);
+                assert_eq!(SettingsInput::from_action(action), None);
+                assert_eq!(StatsInput::from_action(action), None);
+            }
+            Action::Settings(cmd) => {
+                assert_eq!(
+                    SettingsInput::from_action(action),
+                    Some(SettingsInput::Command(cmd))
+                );
+                assert_eq!(BoardInput::from_action(action), None);
+                assert_eq!(GameSelectInput::from_action(action), None);
+                assert_eq!(StatsInput::from_action(action), None);
+            }
+            Action::Stats(cmd) => {
+                assert_eq!(
+                    StatsInput::from_action(action),
+                    Some(StatsInput::Command(cmd))
+                );
+                assert_eq!(BoardInput::from_action(action), None);
+                assert_eq!(GameSelectInput::from_action(action), None);
+                assert_eq!(SettingsInput::from_action(action), None);
+            }
+        }
+    }
+}
+
+#[test]
+fn screen_commands_stay_scoped_to_their_owning_screen_in_key_table() {
+    let screens = [
+        Screen::MainMenu,
+        Screen::GameSelect,
+        Screen::Board,
+        Screen::Settings,
+        Screen::Stats,
+        Screen::Achievements,
+    ];
+    for binding in KEY_TABLE {
+        assert!(!crate::i18n::t(binding.action.label_key()).trim().is_empty());
+        let expected_owner = match binding.action {
+            Action::Board(_) => Some(Screen::Board),
+            Action::GameSelect(_) => Some(Screen::GameSelect),
+            Action::Settings(_) => Some(Screen::Settings),
+            Action::Stats(_) => Some(Screen::Stats),
+            Action::Nav(_) | Action::Dock(_) => None,
+        };
+        if let Some(owner) = expected_owner {
+            for screen in screens {
+                assert_eq!(
+                    binding.scope.matches(screen),
+                    screen == owner,
+                    "{:?} scope mismatch on {screen:?}",
+                    binding.action
+                );
+            }
+        }
     }
 }
 
@@ -52,84 +166,84 @@ fn scoped_keys_map_differently_per_screen() {
             &press(KeyCode::Char('f'), KeyModifiers::NONE),
             Screen::Board
         ),
-        Some(Action::Finish),
+        Some(Action::Board(BoardCommand::Finish)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char('f'), KeyModifiers::NONE),
             Screen::GameSelect
         ),
-        Some(Action::ToggleFavourite),
+        Some(Action::GameSelect(GameSelectCommand::ToggleFavourite)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char('u'), KeyModifiers::NONE),
             Screen::Board
         ),
-        Some(Action::Undo),
+        Some(Action::Board(BoardCommand::Undo)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char('u'), KeyModifiers::NONE),
             Screen::GameSelect
         ),
-        Some(Action::ToggleUndo),
+        Some(Action::GameSelect(GameSelectCommand::ToggleUndo)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char('p'), KeyModifiers::NONE),
             Screen::Board
         ),
-        Some(Action::Pause),
+        Some(Action::Board(BoardCommand::Pause)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char('p'), KeyModifiers::NONE),
             Screen::Settings
         ),
-        Some(Action::Listen),
+        Some(Action::Settings(SettingsCommand::Listen)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char('['), KeyModifiers::NONE),
             Screen::Board
         ),
-        Some(Action::ZoomOut),
+        Some(Action::Board(BoardCommand::ZoomOut)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char('['), KeyModifiers::NONE),
             Screen::Settings
         ),
-        Some(Action::PrevTab),
+        Some(Action::Settings(SettingsCommand::PrevTab)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char(']'), KeyModifiers::NONE),
             Screen::Board
         ),
-        Some(Action::ZoomIn),
+        Some(Action::Board(BoardCommand::ZoomIn)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char(']'), KeyModifiers::NONE),
             Screen::Settings
         ),
-        Some(Action::NextTab),
+        Some(Action::Settings(SettingsCommand::NextTab)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char('c'), KeyModifiers::NONE),
             Screen::Board
         ),
-        Some(Action::CopySeed),
+        Some(Action::Board(BoardCommand::CopySeed)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char('c'), KeyModifiers::NONE),
             Screen::Stats
         ),
-        Some(Action::CopySeed),
+        Some(Action::Stats(StatsCommand::CopySeed)),
     );
     assert_eq!(
         action_for_key_in(
@@ -143,21 +257,21 @@ fn scoped_keys_map_differently_per_screen() {
             &press(KeyCode::Char('w'), KeyModifiers::NONE),
             Screen::GameSelect
         ),
-        Some(Action::ToggleWinnable),
+        Some(Action::GameSelect(GameSelectCommand::ToggleWinnable)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char('w'), KeyModifiers::NONE),
             Screen::Stats
         ),
-        Some(Action::CheckWinnable),
+        Some(Action::Stats(StatsCommand::CheckWinnable)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char('w'), KeyModifiers::NONE),
             Screen::Board
         ),
-        Some(Action::Winnable),
+        Some(Action::Board(BoardCommand::Winnable)),
     );
     assert_eq!(
         action_for_key_in(
@@ -171,14 +285,14 @@ fn scoped_keys_map_differently_per_screen() {
             &press(KeyCode::Char('W'), KeyModifiers::SHIFT),
             Screen::Stats
         ),
-        Some(Action::CheckAllWinnable),
+        Some(Action::Stats(StatsCommand::CheckAllWinnable)),
     );
     assert_eq!(
         action_for_key_in(
             &press(KeyCode::Char('/'), KeyModifiers::NONE),
             Screen::GameSelect
         ),
-        Some(Action::Search),
+        Some(Action::GameSelect(GameSelectCommand::Search)),
     );
     assert_eq!(
         action_for_key_in(
@@ -193,30 +307,42 @@ fn scoped_keys_map_differently_per_screen() {
     );
     assert_eq!(
         action_for_key_in(&press(KeyCode::Left, KeyModifiers::NONE), Screen::Settings),
-        Some(Action::Left),
+        Some(Action::Nav(Nav::Left)),
     );
 }
 
 #[test]
 fn keys_map_to_their_actions() {
     let cases = [
-        (KeyCode::Enter, KeyModifiers::NONE, Some(Action::Select)),
-        (KeyCode::Char('j'), KeyModifiers::NONE, Some(Action::Down)),
+        (
+            KeyCode::Enter,
+            KeyModifiers::NONE,
+            Some(Action::Nav(Nav::Select)),
+        ),
+        (
+            KeyCode::Char('j'),
+            KeyModifiers::NONE,
+            Some(Action::Nav(Nav::Down)),
+        ),
         (
             KeyCode::Char('c'),
             KeyModifiers::CONTROL,
-            Some(Action::ForceQuit),
+            Some(Action::Nav(Nav::ForceQuit)),
         ),
         (
             KeyCode::Char('R'),
             KeyModifiers::SHIFT,
-            Some(Action::Restart),
+            Some(Action::Board(BoardCommand::Restart)),
         ),
-        (KeyCode::Char('?'), KeyModifiers::SHIFT, Some(Action::Help)),
+        (
+            KeyCode::Char('?'),
+            KeyModifiers::SHIFT,
+            Some(Action::Nav(Nav::Help)),
+        ),
         (
             KeyCode::Char('c'),
             KeyModifiers::NONE,
-            Some(Action::CopySeed),
+            Some(Action::Board(BoardCommand::CopySeed)),
         ),
         (KeyCode::Char('C'), KeyModifiers::SHIFT, None),
         (KeyCode::Char('q'), KeyModifiers::CONTROL, None),
@@ -233,16 +359,17 @@ fn keys_map_to_their_actions() {
 #[test]
 fn the_zoom_keys_are_brackets_and_zero_in_the_display_group() {
     let cases = [
-        (']', Action::ZoomIn, "]"),
-        ('[', Action::ZoomOut, "["),
-        ('0', Action::ZoomAuto, "0"),
+        (']', BoardCommand::ZoomIn, "]"),
+        ('[', BoardCommand::ZoomOut, "["),
+        ('0', BoardCommand::ZoomAuto, "0"),
     ];
-    for (key, action, name) in cases {
+    for (key, cmd, name) in cases {
+        let action = Action::Board(cmd);
         let event = press(KeyCode::Char(key), KeyModifiers::NONE);
         assert_eq!(action_for_key(&event), Some(action));
-        assert_eq!(primary_key(action).as_deref(), Some(name));
+        assert_eq!(primary_key(cmd).as_deref(), Some(name));
         assert_eq!(
-            binding_for(action).map(|binding| binding.group),
+            binding_for(cmd).map(|binding| binding.group),
             Some(HelpGroup::Display)
         );
     }
@@ -252,8 +379,14 @@ fn the_zoom_keys_are_brackets_and_zero_in_the_display_group() {
 fn plus_and_minus_stay_the_run_size_keys() {
     let plus = press(KeyCode::Char('+'), KeyModifiers::SHIFT);
     let minus = press(KeyCode::Char('-'), KeyModifiers::NONE);
-    assert_eq!(action_for_key(&plus), Some(Action::RunMore));
-    assert_eq!(action_for_key(&minus), Some(Action::RunLess));
+    assert_eq!(
+        action_for_key(&plus),
+        Some(Action::Board(BoardCommand::RunMore))
+    );
+    assert_eq!(
+        action_for_key(&minus),
+        Some(Action::Board(BoardCommand::RunLess))
+    );
     for code in [KeyCode::Up, KeyCode::Down] {
         let shifted = press(code, KeyModifiers::SHIFT);
         assert_eq!(action_for_key(&shifted), None, "{code:?}");
@@ -292,23 +425,26 @@ fn key_release_maps_to_nothing() {
 fn tab_and_shift_tab_move_the_focus_with_or_without_the_shift_flag() {
     let tab = press(KeyCode::Tab, KeyModifiers::NONE);
     let back = press(KeyCode::BackTab, KeyModifiers::SHIFT);
-    assert_eq!(action_for_key(&tab), Some(Action::FocusNext));
-    assert_eq!(action_for_key(&back), Some(Action::FocusPrevious));
+    assert_eq!(action_for_key(&tab), Some(Action::Nav(Nav::FocusNext)));
+    assert_eq!(action_for_key(&back), Some(Action::Nav(Nav::FocusPrevious)));
     let plain_back = press(KeyCode::BackTab, KeyModifiers::NONE);
-    assert_eq!(action_for_key(&plain_back), Some(Action::FocusPrevious));
+    assert_eq!(
+        action_for_key(&plain_back),
+        Some(Action::Nav(Nav::FocusPrevious))
+    );
     assert!(!is_text_key(&tab));
     assert!(!is_text_key(&back));
 }
 
 #[test]
 fn tab_keys_are_named_for_help() {
-    assert_eq!(primary_key(Action::FocusNext).as_deref(), Some("Tab"));
+    assert_eq!(primary_key(Nav::FocusNext).as_deref(), Some("Tab"));
     assert_eq!(
-        primary_key(Action::FocusPrevious).as_deref(),
+        primary_key(Nav::FocusPrevious).as_deref(),
         Some("Shift+Tab")
     );
     assert_eq!(
-        binding_for(Action::FocusPrevious).map(|binding| binding.group),
+        binding_for(Nav::FocusPrevious).map(|binding| binding.group),
         Some(HelpGroup::Navigation)
     );
 }
@@ -345,14 +481,17 @@ fn the_primary_key_event_maps_back_to_its_action() {
 
 #[test]
 fn display_names_are_plain_text() {
-    assert_eq!(primary_key(Action::Select).as_deref(), Some("Enter"));
-    assert_eq!(primary_key(Action::ForceQuit).as_deref(), Some("Ctrl+C"));
+    assert_eq!(primary_key(Nav::Select).as_deref(), Some("Enter"));
+    assert_eq!(primary_key(Nav::ForceQuit).as_deref(), Some("Ctrl+C"));
     assert_eq!(KeySpec::ch(' ').display(), "Space");
 }
 
 #[test]
 fn restart_is_shown_as_shift_r() {
-    assert_eq!(primary_key(Action::Restart).as_deref(), Some("Shift+R"));
+    assert_eq!(
+        primary_key(BoardCommand::Restart).as_deref(),
+        Some("Shift+R")
+    );
     assert_eq!(KeySpec::ctrl('z').display(), "Ctrl+Z");
 }
 

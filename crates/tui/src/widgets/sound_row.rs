@@ -8,7 +8,7 @@ use ratatui::style::Style;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use crate::action::Action;
+use crate::action::Nav;
 use crate::audio::ChannelSettings;
 use crate::i18n::t;
 use crate::mouse::{self, contains};
@@ -106,7 +106,7 @@ pub fn step_value(current: ChannelSettings, forward: bool) -> ChannelSettings {
 
 pub fn handle_key(
     key: &KeyEvent,
-    action: Option<Action>,
+    action: Option<Nav>,
     current: ChannelSettings,
     allow_typing: bool,
 ) -> KeyOutcome {
@@ -127,58 +127,26 @@ pub fn handle_key(
             level: 100,
         }),
         _ => match action {
-            Some(Action::Select) => Some(ChannelSettings {
+            Some(Nav::Select) => Some(ChannelSettings {
                 enabled: !current.enabled,
                 level: current.level,
             }),
-            Some(Action::Left) => Some(step_value(current, false)),
-            Some(Action::Right) => Some(step_value(current, true)),
+            Some(Nav::Left) => Some(step_value(current, false)),
+            Some(Nav::Right) => Some(step_value(current, true)),
             Some(
-                Action::Up
-                | Action::Down
-                | Action::FocusNext
-                | Action::FocusPrevious
-                | Action::Back
-                | Action::PageUp
-                | Action::PageDown
-                | Action::Home
-                | Action::End
-                | Action::Quit
-                | Action::ForceQuit
-                | Action::Help
-                | Action::Rules
-                | Action::Dock
-                | Action::DockFocus
-                | Action::Guide
-                | Action::Moves
-                | Action::Options
-                | Action::Stock
-                | Action::QuickMove
-                | Action::WasteQuickMove
-                | Action::RunMore
-                | Action::RunLess
-                | Action::ZoomIn
-                | Action::ZoomOut
-                | Action::ZoomAuto
-                | Action::Undo
-                | Action::Redo
-                | Action::Hint
-                | Action::Winnable
-                | Action::Finish
-                | Action::Restart
-                | Action::NewGame
-                | Action::Pause
-                | Action::Menu
-                | Action::CopySeed
-                | Action::Search
-                | Action::ToggleFavourite
-                | Action::ToggleUndo
-                | Action::ToggleWinnable
-                | Action::NextTab
-                | Action::PrevTab
-                | Action::Listen
-                | Action::CheckWinnable
-                | Action::CheckAllWinnable,
+                Nav::Up
+                | Nav::Down
+                | Nav::FocusNext
+                | Nav::FocusPrevious
+                | Nav::Back
+                | Nav::PageUp
+                | Nav::PageDown
+                | Nav::Home
+                | Nav::End
+                | Nav::Quit
+                | Nav::ForceQuit
+                | Nav::Help
+                | Nav::Rules,
             )
             | None => None,
         },

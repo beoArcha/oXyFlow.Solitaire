@@ -5,7 +5,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
 use super::seed_played::Played;
 use super::seed_screen::{Outcome, SeedScreen};
-use crate::action::Action;
+use crate::action::Nav;
 use oxysol_core::curated::Difficulty;
 use oxysol_core::{DrawCount, GameOptions, StockPasses, Variant};
 
@@ -31,11 +31,11 @@ fn fake(variant: Variant, level: Difficulty) -> &'static [u64] {
     }
 }
 
-fn press_with(screen: &mut SeedScreen, action: Action, options: GameOptions) -> Outcome {
+fn press_with(screen: &mut SeedScreen, action: Nav, options: GameOptions) -> Outcome {
     screen.handle(&KeyEvent::from(KeyCode::Null), Some(action), options)
 }
 
-fn press(screen: &mut SeedScreen, action: Action) -> Outcome {
+fn press(screen: &mut SeedScreen, action: Nav) -> Outcome {
     press_with(screen, action, DEFAULT)
 }
 
@@ -47,7 +47,7 @@ fn type_digits(screen: &mut SeedScreen, digits: &str) {
 
 fn enter_with(screen: &mut SeedScreen, options: GameOptions) -> Outcome {
     let key = KeyEvent::from(KeyCode::Enter);
-    screen.handle(&key, Some(Action::Select), options)
+    screen.handle(&key, Some(Nav::Select), options)
 }
 
 fn enter(screen: &mut SeedScreen) -> Outcome {
@@ -56,7 +56,7 @@ fn enter(screen: &mut SeedScreen) -> Outcome {
 
 fn choose_levels_with(screen: &mut SeedScreen, options: GameOptions) {
     for _ in 0..3 {
-        press_with(screen, Action::Down, options);
+        press_with(screen, Nav::Down, options);
     }
     enter_with(screen, options);
 }
@@ -120,9 +120,9 @@ fn the_levels_start_the_chosen_seed_of_the_variant() {
 fn the_levels_list_every_curated_seed_in_order() {
     let mut screen = SeedScreen::with_lookup(Variant::Golf, fake, Played::default());
     choose_levels(&mut screen);
-    press(&mut screen, Action::Down);
-    press(&mut screen, Action::Down);
-    press(&mut screen, Action::Down);
+    press(&mut screen, Nav::Down);
+    press(&mut screen, Nav::Down);
+    press(&mut screen, Nav::Down);
     assert_eq!(
         enter(&mut screen),
         Outcome::Start {
@@ -141,7 +141,7 @@ fn a_variant_without_curated_seeds_starts_nothing_from_its_levels() {
     );
     choose_levels(&mut screen);
     assert_eq!(enter(&mut screen), Outcome::Stay);
-    assert_eq!(press(&mut screen, Action::Down), Outcome::Stay);
+    assert_eq!(press(&mut screen, Nav::Down), Outcome::Stay);
     assert_eq!(enter(&mut screen), Outcome::Stay);
 }
 

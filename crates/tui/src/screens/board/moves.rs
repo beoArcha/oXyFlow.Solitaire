@@ -278,6 +278,7 @@ impl BoardScreen {
             .and_then(|session| session.forced_finish());
         self.declined = false;
         if self.is_won() {
+            self.leave_panel();
             return Effect::Open(Modal::win());
         }
         if let Some(session) = self.session.as_ref()

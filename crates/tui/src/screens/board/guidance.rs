@@ -12,16 +12,16 @@ pub(super) use super::guidance_parts::{Guidance, Part, part};
 use super::moves_panel::{LabelRule, Requirement, Surface, board_entry, stock_label_key};
 use super::priority;
 use super::{BoardScreen, Pick, now};
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::settings::WasteKey;
 
-fn priority_of(action: Action) -> u8 {
+fn priority_of(action: BoardInput) -> u8 {
     board_entry(action)
         .and_then(|entry| entry.do_priority)
         .unwrap_or(priority::HELP)
 }
 
-fn table_part(action: Action) -> Option<Part> {
+fn table_part(action: BoardInput) -> Option<Part> {
     let entry = board_entry(action)?;
     let order = entry.do_priority?;
     let LabelRule::Fixed {
@@ -39,7 +39,8 @@ fn quick_part(best: Choice) -> Part {
     } else {
         "board.action.quick"
     };
-    part(Action::QuickMove, key, priority_of(Action::QuickMove))
+    let quick = BoardInput::Command(BoardCommand::QuickMove);
+    part(quick, key, priority_of(quick))
 }
 
 fn waste_quick_part(best: Choice, mode: WasteKey) -> Part {
@@ -49,14 +50,11 @@ fn waste_quick_part(best: Choice, mode: WasteKey) -> Part {
     } else {
         display.do_key
     };
-    part(
-        Action::WasteQuickMove,
-        key,
-        priority_of(Action::WasteQuickMove),
-    )
+    let waste = BoardInput::Command(BoardCommand::WasteQuickMove);
+    part(waste, key, priority_of(waste))
 }
 
-fn stock_part(action: Action, variant: Variant) -> Part {
+fn stock_part(action: BoardInput, variant: Variant) -> Part {
     part(
         action,
         stock_label_key(variant.spec().stock, Surface::Do),
@@ -123,12 +121,14 @@ impl BoardScreen {
     pub(super) fn guidance(&self) -> Option<Guidance> {
         let mut guidance = self.moment()?;
         if self.winnable_available() {
-            guidance.usable.push(Action::Winnable);
+            guidance
+                .usable
+                .push(BoardInput::Command(BoardCommand::Winnable));
         }
         if self.panel_unavailable() {
             guidance.tail.insert(
                 0,
-                part(Action::Guide, "board.action.guide", priority::GUIDE),
+                part(BoardCommand::Guide, "board.action.guide", priority::GUIDE),
             );
         }
         Some(guidance)
@@ -176,21 +176,18 @@ impl BoardScreen {
 
         let mut possible = Vec::new();
         let mut usable = Vec::new();
+        let select = BoardInput::Nav(Nav::Select);
         if found.is_some() {
-            possible.push(part(
-                Action::Select,
-                "board.action.pick_up",
-                priority_of(Action::Select),
-            ));
-            usable.push(Action::Select);
+            possible.push(part(select, "board.action.pick_up", priority_of(select)));
+            usable.push(select);
         } else if on_stock && stock_ready {
-            possible.push(stock_part(Action::Select, variant));
-            usable.push(Action::Select);
+            possible.push(stock_part(select, variant));
+            usable.push(select);
         }
         let active_quick = best.filter(|_| self.drawn.aids.quick_move);
         if let Some(best) = active_quick {
             possible.push(quick_part(best));
-            usable.push(Action::QuickMove);
+            usable.push(BoardInput::Command(BoardCommand::QuickMove));
         }
         if let Some(waste_best) = waste_best.filter(|_| Requirement::WasteMoves.satisfied(variant))
         {
@@ -199,35 +196,43 @@ impl BoardScreen {
             if !duplicate {
                 possible.push(waste_quick_part(waste_best, self.drawn.aids.waste_key));
             }
-            usable.push(Action::WasteQuickMove);
+            usable.push(BoardInput::Command(BoardCommand::WasteQuickMove));
         }
+        let stock = BoardInput::Command(BoardCommand::Stock);
         if Requirement::Stock.satisfied(variant) && stock_ready && !on_stock {
-            possible.push(stock_part(Action::Stock, variant));
+            possible.push(stock_part(stock, variant));
         }
-        usable.extend(stock_ready.then_some(Action::Stock));
-        possible.push(plain("board.action.move", priority_of(Action::Up)));
+        usable.extend(stock_ready.then_some(stock));
+        possible.push(plain(
+            "board.action.move",
+            priority_of(BoardInput::Nav(Nav::Up)),
+        ));
+        let hint_cmd = BoardInput::Command(BoardCommand::Hint);
         if hint {
-            possible.extend(table_part(Action::Hint));
-            usable.push(Action::Hint);
+            possible.extend(table_part(hint_cmd));
+            usable.push(hint_cmd);
         }
         if self.winnable_available() {
-            possible.extend(table_part(Action::Winnable));
+            possible.extend(table_part(BoardInput::Command(BoardCommand::Winnable)));
         }
         self.push_finish(&mut possible, &mut usable);
+        let undo_cmd = BoardInput::Command(BoardCommand::Undo);
         if self.undo_allowed && session.can_undo() {
-            possible.extend(table_part(Action::Undo));
-            usable.push(Action::Undo);
+            possible.extend(table_part(undo_cmd));
+            usable.push(undo_cmd);
         }
+        let run_more = BoardInput::Command(BoardCommand::RunMore);
         if runs {
-            possible.push(run_part(priority_of(Action::RunMore)));
+            possible.push(run_part(priority_of(run_more)));
         }
-        usable.extend(runs.then_some(Action::RunMore));
-        usable.extend(runs.then_some(Action::RunLess));
+        usable.extend(runs.then_some(run_more));
+        usable.extend(runs.then_some(BoardInput::Command(BoardCommand::RunLess)));
+        let redo_cmd = BoardInput::Command(BoardCommand::Redo);
         if self.undo_allowed && session.can_redo() {
-            possible.extend(table_part(Action::Redo));
-            usable.push(Action::Redo);
+            possible.extend(table_part(redo_cmd));
+            usable.push(redo_cmd);
         }
-        possible.extend(table_part(Action::Rules));
+        possible.extend(table_part(BoardInput::Nav(Nav::Rules)));
         usable.extend(ALWAYS);
         Guidance {
             now: self.now_text(variant, piles),
@@ -245,17 +250,15 @@ fn carrying(variant: Variant, piles: &[PileSnapshot], pick: &Pick, quick_move: b
         .iter()
         .filter(|choice| choice.target.is_some())
         .count();
-    let mut possible = vec![part(
-        Action::Select,
-        "board.action.drop",
-        priority_of(Action::Select),
-    )];
-    possible.extend(table_part(Action::Back));
+    let select = BoardInput::Nav(Nav::Select);
+    let back = BoardInput::Nav(Nav::Back);
+    let mut possible = vec![part(select, "board.action.drop", priority_of(select))];
+    possible.extend(table_part(back));
     possible.push(plain("board.action.choose_target", priority::CHOOSE_TARGET));
-    let mut usable = vec![Action::Select, Action::Back];
+    let mut usable = vec![select, back];
     if let Some(best) = quick(&pick.choices).filter(|_| quick_move) {
         possible.push(quick_part(best));
-        usable.push(Action::QuickMove);
+        usable.push(BoardInput::Command(BoardCommand::QuickMove));
     }
     usable.extend(ALWAYS);
     Guidance {

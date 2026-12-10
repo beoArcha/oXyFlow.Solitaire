@@ -6,7 +6,7 @@ use ratatui::layout::Rect;
 
 use super::dock_view;
 use super::{self as dock, DockState};
-use crate::action::Action;
+use crate::action::DockCommand;
 use crate::app::Modal;
 use crate::audio::AudioStatus;
 use crate::caps::ColorDepth;
@@ -72,7 +72,7 @@ fn row_of(lines: &[String], row: u16) -> &str {
 
 #[test]
 fn the_placement_label_names_the_dock_key_in_every_locale() {
-    let key = primary_key(Action::Dock).unwrap_or_default();
+    let key = primary_key(DockCommand::Toggle).unwrap_or_default();
     assert!(!key.is_empty());
     for locale in Locale::offered() {
         let (lines, rect) = draw_docked(SCREEN_130, DockSide::Right, locale);
@@ -96,7 +96,7 @@ fn the_docked_footer_shows_the_dock_and_focus_hints_at_docking_width() {
     let footer = row_of(&lines, dock::parts(rect).footer.y);
     let hints = dock_view::footer_hints();
     assert!(footer.contains(&hints), "{footer:?}");
-    let focus = primary_key(Action::DockFocus).unwrap_or_default();
+    let focus = primary_key(DockCommand::Focus).unwrap_or_default();
     assert!(footer.contains(&focus), "{footer:?}");
 }
 

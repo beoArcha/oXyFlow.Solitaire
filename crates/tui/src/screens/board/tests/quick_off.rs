@@ -4,7 +4,7 @@
 use oxysol_core::{DrawCount, Move, PileRef, Variant};
 
 use super::*;
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::audio::SoundCue;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
@@ -57,14 +57,14 @@ fn point_at(h: &mut Harness, (pile, count): (PileRef, u8)) {
 }
 
 fn quick_key() -> String {
-    primary_key(Action::QuickMove).unwrap_or_default()
+    primary_key(BoardCommand::QuickMove).unwrap_or_default()
 }
 
 fn quick_entry(h: &Harness) -> Option<crate::widgets::moves::MoveEntry> {
     board(h)
         .move_entries()
         .into_iter()
-        .find(|entry| entry.action == Action::QuickMove)
+        .find(|entry| entry.action == BoardInput::Command(BoardCommand::QuickMove))
 }
 
 #[test]

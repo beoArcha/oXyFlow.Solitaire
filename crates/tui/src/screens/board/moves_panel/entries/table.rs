@@ -1,13 +1,21 @@
 //! The rows of [`BOARD_ENTRIES`]: every board action with the surfaces it appears on, its label
 //! keys, its reason when inactive and its place in the guide.
 
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::screens::board::moves_reasons::Reason;
 use crate::screens::board::priority;
 
 use super::{BoardEntry, GuideRow, LabelRule, ReasonRule, Requirement};
 
-const fn guide(order: u8, actions: &'static [Action]) -> Option<GuideRow> {
+const fn cmd(action: BoardCommand) -> BoardInput {
+    BoardInput::Command(action)
+}
+
+const fn nav(action: Nav) -> BoardInput {
+    BoardInput::Nav(action)
+}
+
+const fn guide(order: u8, actions: &'static [BoardInput]) -> Option<GuideRow> {
     Some(GuideRow { order, actions })
 }
 
@@ -24,7 +32,7 @@ const fn fixed(
 }
 
 const fn panel_row(
-    action: Action,
+    action: BoardInput,
     requires: Requirement,
     label: LabelRule,
     reason: ReasonRule,
@@ -43,7 +51,7 @@ const fn panel_row(
 }
 
 const fn board_row(
-    action: Action,
+    action: BoardInput,
     requires: Requirement,
     do_row: Option<&'static str>,
     do_priority: Option<u8>,
@@ -64,31 +72,31 @@ const fn board_row(
 /// Single source of truth for every board action across Possible moves, `Do:` and the guide.
 pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
     panel_row(
-        Action::Stock,
+        cmd(BoardCommand::Stock),
         Requirement::Stock,
         LabelRule::Stock,
         ReasonRule::Stock,
         Some(priority::STOCK),
-        guide(7, &[Action::Stock]),
+        guide(7, &[cmd(BoardCommand::Stock)]),
     ),
     panel_row(
-        Action::Select,
+        nav(Nav::Select),
         Requirement::Always,
         LabelRule::Select,
         ReasonRule::Select,
         Some(priority::PRIMARY),
-        guide(2, &[Action::Select]),
+        guide(2, &[nav(Nav::Select)]),
     ),
     panel_row(
-        Action::QuickMove,
+        cmd(BoardCommand::QuickMove),
         Requirement::Always,
         LabelRule::QuickMove,
         ReasonRule::QuickMove,
         Some(priority::QUICK),
-        guide(4, &[Action::QuickMove]),
+        guide(4, &[cmd(BoardCommand::QuickMove)]),
     ),
     panel_row(
-        Action::WasteQuickMove,
+        cmd(BoardCommand::WasteQuickMove),
         Requirement::WasteMoves,
         LabelRule::WasteQuickMove,
         ReasonRule::WasteQuickMove,
@@ -96,7 +104,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         None,
     ),
     panel_row(
-        Action::Back,
+        nav(Nav::Back),
         Requirement::Always,
         fixed(
             Some("board.moves.label.put_back"),
@@ -105,10 +113,10 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         ),
         ReasonRule::Fixed(Reason::NotCarrying),
         Some(priority::PUT_BACK),
-        guide(3, &[Action::Back]),
+        guide(3, &[nav(Nav::Back)]),
     ),
     panel_row(
-        Action::Hint,
+        cmd(BoardCommand::Hint),
         Requirement::Always,
         fixed(
             Some("board.moves.label.hint"),
@@ -117,10 +125,10 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         ),
         ReasonRule::CarryingThen(Reason::NoHint),
         Some(priority::HINT),
-        guide(9, &[Action::Hint]),
+        guide(9, &[cmd(BoardCommand::Hint)]),
     ),
     panel_row(
-        Action::Winnable,
+        cmd(BoardCommand::Winnable),
         Requirement::Always,
         fixed(
             Some("board.moves.label.winnable"),
@@ -129,10 +137,10 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         ),
         ReasonRule::Fixed(Reason::NoCheck),
         Some(priority::WINNABLE),
-        guide(10, &[Action::Winnable]),
+        guide(10, &[cmd(BoardCommand::Winnable)]),
     ),
     panel_row(
-        Action::Undo,
+        cmd(BoardCommand::Undo),
         Requirement::Undo,
         fixed(
             Some("board.moves.label.undo"),
@@ -141,10 +149,10 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         ),
         ReasonRule::Undo(Reason::NoUndo),
         Some(priority::UNDO),
-        guide(8, &[Action::Undo, Action::Redo]),
+        guide(8, &[cmd(BoardCommand::Undo), cmd(BoardCommand::Redo)]),
     ),
     panel_row(
-        Action::Redo,
+        cmd(BoardCommand::Redo),
         Requirement::Undo,
         fixed(
             Some("board.moves.label.redo"),
@@ -156,7 +164,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         None,
     ),
     panel_row(
-        Action::Finish,
+        cmd(BoardCommand::Finish),
         Requirement::Always,
         fixed(
             Some("board.moves.label.finish"),
@@ -168,7 +176,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         None,
     ),
     panel_row(
-        Action::Restart,
+        cmd(BoardCommand::Restart),
         Requirement::Always,
         fixed(
             Some("board.moves.label.restart"),
@@ -180,7 +188,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         None,
     ),
     panel_row(
-        Action::NewGame,
+        cmd(BoardCommand::NewGame),
         Requirement::Always,
         fixed(
             Some("board.moves.label.new_game"),
@@ -189,58 +197,73 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         ),
         ReasonRule::AlwaysActive,
         Some(priority::PRIMARY),
-        guide(14, &[Action::NewGame]),
+        guide(14, &[cmd(BoardCommand::NewGame)]),
     ),
     board_row(
-        Action::Up,
+        nav(Nav::Up),
         Requirement::Always,
         Some("board.action.move"),
         Some(priority::MOVE_KEYS),
         Some("board.guide.move"),
-        guide(1, &[Action::Up, Action::Down, Action::Left, Action::Right]),
+        guide(
+            1,
+            &[
+                nav(Nav::Up),
+                nav(Nav::Down),
+                nav(Nav::Left),
+                nav(Nav::Right),
+            ],
+        ),
     ),
     board_row(
-        Action::RunMore,
+        cmd(BoardCommand::RunMore),
         Requirement::Runs,
         Some("board.action.run"),
         Some(priority::RUN),
         Some("board.guide.run"),
-        guide(5, &[Action::RunMore, Action::RunLess]),
+        guide(5, &[cmd(BoardCommand::RunMore), cmd(BoardCommand::RunLess)]),
     ),
     board_row(
-        Action::ZoomIn,
+        cmd(BoardCommand::ZoomIn),
         Requirement::Always,
         None,
         None,
         Some("board.guide.zoom"),
-        guide(6, &[Action::ZoomIn, Action::ZoomOut, Action::ZoomAuto]),
+        guide(
+            6,
+            &[
+                cmd(BoardCommand::ZoomIn),
+                cmd(BoardCommand::ZoomOut),
+                cmd(BoardCommand::ZoomAuto),
+            ],
+        ),
     ),
     board_row(
-        Action::CopySeed,
+        cmd(BoardCommand::CopySeed),
         Requirement::Always,
         None,
         None,
         Some("board.guide.copy_seed"),
-        guide(11, &[Action::CopySeed]),
+        guide(11, &[cmd(BoardCommand::CopySeed)]),
     ),
     board_row(
-        Action::Rules,
+        nav(Nav::Rules),
         Requirement::Always,
         Some("board.action.rules"),
         Some(priority::RULES),
         Some("board.guide.rules"),
-        guide(12, &[Action::Rules]),
+        guide(12, &[nav(Nav::Rules)]),
     ),
     board_row(
-        Action::Help,
+        nav(Nav::Help),
         Requirement::Always,
         Some("board.action.help"),
         Some(priority::HELP),
         Some("board.guide.help"),
-        guide(13, &[Action::Help]),
+        guide(13, &[nav(Nav::Help)]),
     ),
     board_row(
-        Action::Guide,
+        cmd(BoardCommand::Guide),
         Requirement::Always,
         Some("board.action.guide"),
         Some(priority::GUIDE),
@@ -248,7 +271,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         None,
     ),
     board_row(
-        Action::Options,
+        cmd(BoardCommand::Options),
         Requirement::Always,
         Some("board.action.options"),
         Some(priority::OPTIONS),
@@ -256,7 +279,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         None,
     ),
     board_row(
-        Action::Pause,
+        cmd(BoardCommand::Pause),
         Requirement::Always,
         Some("board.action.pause"),
         Some(priority::PAUSE),
@@ -264,7 +287,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         None,
     ),
     board_row(
-        Action::Moves,
+        cmd(BoardCommand::Moves),
         Requirement::Always,
         Some("board.action.moves"),
         Some(priority::MOVES),

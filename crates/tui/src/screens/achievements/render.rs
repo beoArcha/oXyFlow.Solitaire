@@ -11,7 +11,7 @@ use super::super::ViewCtx;
 use super::super::focus::{button_style, marker};
 use super::table::text_width;
 use super::{AchievementsScreen, Stop, centered};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::theme::Token;
@@ -24,10 +24,10 @@ fn footer_segments(stop: Stop) -> Vec<Segment> {
     };
     let mut segments = vec![Segment::plain(t("achievements.footer.scroll"))];
     let buttons = [
-        Some((Action::FocusNext, focus_label)),
-        (stop == Stop::Back).then_some((Action::Select, "achievements.footer.back")),
-        Some((Action::Back, "achievements.footer.back")),
-        Some((Action::Help, "help.action.help")),
+        Some((Nav::FocusNext, focus_label)),
+        (stop == Stop::Back).then_some((Nav::Select, "achievements.footer.back")),
+        Some((Nav::Back, "achievements.footer.back")),
+        Some((Nav::Help, "help.action.help")),
     ];
     for (action, label) in buttons.into_iter().flatten() {
         if let Some(key) = primary_key(action) {

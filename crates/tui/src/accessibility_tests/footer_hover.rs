@@ -6,7 +6,7 @@ use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKin
 use ratatui::style::Modifier;
 
 use super::footer::{each_locale, sized};
-use crate::action::Action;
+use crate::action::BoardCommand;
 use crate::i18n::{Locale, tf};
 use crate::input::{Input, primary_key};
 use crate::screens::Effect;
@@ -23,7 +23,7 @@ fn board(locale: Locale) -> Harness {
 }
 
 fn moves_label() -> String {
-    let key = primary_key(Action::Moves).unwrap_or_default();
+    let key = primary_key(BoardCommand::Moves).unwrap_or_default();
     tf("board.action.moves", &[("key", &key)])
 }
 

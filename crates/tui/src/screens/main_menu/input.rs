@@ -1,10 +1,9 @@
 use ratatui::crossterm::event::MouseEvent;
 
-use super::banner;
-use super::banner::BannerButton;
+use super::banner::{self, BannerButton, BannerOutcome};
 use super::items::{Activation, Entry, entries};
 use super::{MainMenu, MenuFocus, Stage, language_effect};
-use crate::action::Action;
+use crate::action::Nav;
 use crate::app::Modal;
 use crate::mouse::wheel_action;
 use crate::screens::focus::tab_forward;
@@ -14,7 +13,7 @@ use crate::widgets::language_picker::Pointed;
 use crate::widgets::menu_list::MenuList;
 
 impl MainMenu {
-    pub(super) fn handle_items(&mut self, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
+    pub(super) fn handle_items(&mut self, action: Option<Nav>, ctx: &ViewCtx<'_>) -> Effect {
         let entries = entries(ctx.saved.is_some());
         let Some(action) = action else {
             return Effect::None;
@@ -23,24 +22,31 @@ impl MainMenu {
             let chosen = self.picker.on_action(action, ctx.settings.locale);
             return language_effect(chosen, ctx.settings);
         }
-        if action == Action::Back {
-            return Effect::Open(Modal::confirm("board.confirm.quit", Effect::Quit));
-        }
         if ctx.settings.low_vision_offered {
             self.clear_banner_focus();
         }
-        if let Some(effect) = self.banner_input(action, ctx) {
+        if let Some(effect) = self.banner_input(action, entries.len(), ctx) {
             return effect;
+        }
+        if action == Nav::Back {
+            return Effect::Open(Modal::confirm("board.confirm.quit", Effect::Quit));
         }
         if self.focus == MenuFocus::Language {
             return self.handle_selector(action, entries.len(), ctx);
         }
-        if !ctx.settings.low_vision_offered && matches!(action, Action::Left | Action::Right) {
+        if !ctx.settings.low_vision_offered && matches!(action, Nav::Left | Nav::Right) {
             self.focus = MenuFocus::Banner(BannerButton::Yes);
             return Effect::None;
         }
-        if action == Action::Up && self.list.focus() == 0 {
+        if action == Nav::Up && self.list.focus() == 0 {
             self.focus = MenuFocus::Language;
+            return Effect::None;
+        }
+        if !ctx.settings.low_vision_offered
+            && matches!(action, Nav::Down | Nav::FocusNext)
+            && self.list.focus() + 1 >= entries.len()
+        {
+            self.focus = MenuFocus::Banner(BannerButton::Yes);
             return Effect::None;
         }
         if let Some(forward) = tab_forward(action)
@@ -65,21 +71,34 @@ impl MainMenu {
         }
     }
 
-    fn handle_selector(&mut self, action: Action, len: usize, ctx: &ViewCtx<'_>) -> Effect {
+    fn handle_selector(&mut self, action: Nav, len: usize, ctx: &ViewCtx<'_>) -> Effect {
         let to_last = tab_forward(action)
             .map(|forward| !forward)
-            .or_else(|| (action == Action::Up).then_some(true))
-            .or_else(|| (action == Action::Down).then_some(false));
+            .or_else(|| (action == Nav::Up).then_some(true))
+            .or_else(|| (action == Nav::Down).then_some(false));
         if let Some(last) = to_last {
-            self.focus = MenuFocus::Items;
-            self.list = MenuList::new();
-            if last {
-                self.list.on_action(Action::Up, len);
+            if last && !ctx.settings.low_vision_offered {
+                let button = if action == Nav::FocusPrevious {
+                    BannerButton::NotNow
+                } else {
+                    BannerButton::Yes
+                };
+                self.focus = MenuFocus::Banner(button);
+                return Effect::None;
             }
+            self.select_item(last, len);
             return Effect::None;
         }
         let chosen = self.picker.on_action(action, ctx.settings.locale);
         language_effect(chosen, ctx.settings)
+    }
+
+    fn select_item(&mut self, last: bool, len: usize) {
+        self.focus = MenuFocus::Items;
+        self.list = MenuList::new();
+        if last {
+            self.list.on_action(Nav::Up, len);
+        }
     }
 
     pub(super) fn handle_items_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Effect {
@@ -129,18 +148,35 @@ impl MainMenu {
         }
     }
 
-    /// The banner's own input while it holds the focus. A key the banner does not use leaves the
-    /// focus where it is; a key that closes the banner returns the focus to the items.
-    fn banner_input(&mut self, action: Action, ctx: &ViewCtx<'_>) -> Option<Effect> {
+    /// The banner's own input while it holds the focus. A key the banner does not use falls through;
+    /// a key that closes the banner moves focus out without leaving the menu.
+    fn banner_input(&mut self, action: Nav, len: usize, ctx: &ViewCtx<'_>) -> Option<Effect> {
         let current = self.banner_focus()?;
         let mut focused = Some(current);
-        let effect = banner::handle_action(&mut focused, action, ctx);
-        if effect.is_some() {
-            self.focus = match focused {
-                Some(button) => MenuFocus::Banner(button),
-                None => MenuFocus::Items,
-            };
+        let outcome = banner::handle_action(&mut focused, action, ctx)?;
+        match outcome {
+            BannerOutcome::Stay => {
+                if let Some(button) = focused {
+                    self.focus = MenuFocus::Banner(button);
+                }
+                Some(Effect::None)
+            }
+            BannerOutcome::Effect(effect) => {
+                self.focus = MenuFocus::Items;
+                Some(effect)
+            }
+            BannerOutcome::LeaveToMenu => {
+                self.focus = MenuFocus::Items;
+                Some(Effect::None)
+            }
+            BannerOutcome::LeaveAbove => {
+                self.select_item(true, len);
+                Some(Effect::None)
+            }
+            BannerOutcome::LeaveBelow => {
+                self.focus = MenuFocus::Language;
+                Some(Effect::None)
+            }
         }
-        effect
     }
 }

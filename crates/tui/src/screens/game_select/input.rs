@@ -1,6 +1,6 @@
 use super::list::MouseOutcome;
 use super::{Effect, Focus, GameSelect};
-use crate::action::Action;
+use crate::action::{GameSelectCommand, GameSelectInput, Nav};
 use crate::app::Screen;
 use crate::mouse::{contains, left_press};
 use crate::screens::ViewCtx;
@@ -11,8 +11,13 @@ impl GameSelect {
     /// search is open characters are typed into it; otherwise Enter starts the focused variant or
     /// folds the focused heading or presses the focused toggle, Tab moves the focus, `f` switches
     /// the favourite, `/` opens the search, `u` switches undo and Left/Right fold the group.
-    pub fn handle(&mut self, key: &KeyEvent, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
-        if action == Some(Action::Back) {
+    pub fn handle(
+        &mut self,
+        key: &KeyEvent,
+        action: Option<GameSelectInput>,
+        ctx: &ViewCtx<'_>,
+    ) -> Effect {
+        if action == Some(GameSelectInput::Nav(Nav::Back)) {
             if self.search.is_none() {
                 return Effect::Goto(Screen::MainMenu);
             }
@@ -28,82 +33,54 @@ impl GameSelect {
         self.dispatch(action, ctx)
     }
 
-    fn dispatch(&mut self, action: Action, ctx: &ViewCtx<'_>) -> Effect {
+    fn dispatch(&mut self, action: GameSelectInput, ctx: &ViewCtx<'_>) -> Effect {
         match action {
-            Action::FocusNext => {
-                self.focus = self.focus.step(true, self.offers_winnable());
-                Effect::None
-            }
-            Action::FocusPrevious => {
-                self.focus = self.focus.step(false, self.offers_winnable());
-                Effect::None
-            }
-            Action::Search => {
-                self.open_search();
-                Effect::None
-            }
-            Action::ToggleUndo => Self::toggle_undo(ctx),
-            Action::ToggleWinnable => {
-                if self.offers_winnable() {
-                    Self::toggle_winnable(ctx)
-                } else {
+            GameSelectInput::Nav(nav) => match nav {
+                Nav::FocusNext => {
+                    self.focus = self.focus.step(true, self.offers_winnable());
                     Effect::None
                 }
-            }
-            Action::ToggleFavourite => self.toggle_focused_favourite(ctx),
-            Action::PageUp => {
-                self.move_list(ctx, |list, rows, favs| list.page_by(true, rows, favs));
-                Effect::None
-            }
-            Action::PageDown => {
-                self.move_list(ctx, |list, rows, favs| list.page_by(false, rows, favs));
-                Effect::None
-            }
-            Action::Home => {
-                self.move_list(ctx, |list, rows, _| list.home(rows));
-                Effect::None
-            }
-            Action::End => {
-                self.move_list(ctx, |list, rows, _| list.end(rows));
-                Effect::None
-            }
-            Action::Up => self.step_focus_vertical(false, ctx),
-            Action::Down => self.step_focus_vertical(true, ctx),
-            Action::Left | Action::Right => self.side_action(ctx),
-            Action::Select => self.select_action(ctx),
-            Action::Back
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => Effect::None,
+                Nav::FocusPrevious => {
+                    self.focus = self.focus.step(false, self.offers_winnable());
+                    Effect::None
+                }
+                Nav::PageUp => {
+                    self.move_list(ctx, |list, rows, favs| list.page_by(true, rows, favs));
+                    Effect::None
+                }
+                Nav::PageDown => {
+                    self.move_list(ctx, |list, rows, favs| list.page_by(false, rows, favs));
+                    Effect::None
+                }
+                Nav::Home => {
+                    self.move_list(ctx, |list, rows, _| list.home(rows));
+                    Effect::None
+                }
+                Nav::End => {
+                    self.move_list(ctx, |list, rows, _| list.end(rows));
+                    Effect::None
+                }
+                Nav::Up => self.step_focus_vertical(false, ctx),
+                Nav::Down => self.step_focus_vertical(true, ctx),
+                Nav::Left | Nav::Right => self.side_action(ctx),
+                Nav::Select => self.select_action(ctx),
+                Nav::Back | Nav::Quit | Nav::ForceQuit | Nav::Help | Nav::Rules => Effect::None,
+            },
+            GameSelectInput::Command(cmd) => match cmd {
+                GameSelectCommand::Search => {
+                    self.open_search();
+                    Effect::None
+                }
+                GameSelectCommand::ToggleUndo => Self::toggle_undo(ctx),
+                GameSelectCommand::ToggleWinnable => {
+                    if self.offers_winnable() {
+                        Self::toggle_winnable(ctx)
+                    } else {
+                        Effect::None
+                    }
+                }
+                GameSelectCommand::ToggleFavourite => self.toggle_focused_favourite(ctx),
+            },
         }
     }
 

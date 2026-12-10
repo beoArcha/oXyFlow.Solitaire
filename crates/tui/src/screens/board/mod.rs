@@ -42,7 +42,7 @@ pub(in crate::screens::board) use self::state::Pick;
 pub use self::state::{BoardScreen, Start};
 pub use self::winnable::Question;
 use super::{Effect, ViewCtx};
-use crate::action::Action;
+use crate::action::{Action, BoardCommand, BoardInput};
 use crate::app::Modal;
 use crate::clock::GameClock;
 use crate::settings::Aid;
@@ -130,16 +130,24 @@ impl BoardScreen {
     }
 
     /// Handles a key press mapped to `action`; the effect is for the application to apply.
-    pub fn handle(&mut self, _key: &KeyEvent, action: Option<Action>, ctx: &ViewCtx<'_>) -> Effect {
+    pub fn handle(
+        &mut self,
+        _key: &KeyEvent,
+        action: Option<BoardInput>,
+        ctx: &ViewCtx<'_>,
+    ) -> Effect {
         match action {
-            Some(Action::Guide) if self.panel_unavailable() => self.open_guide_window(ctx),
-            Some(Action::Guide) => toggle_guide(ctx),
-            Some(Action::Options) => Effect::Open(Modal::Quick(QuickOptions::new(
-                ctx.settings,
-                ctx.audio_status.is_ready(),
-            ))),
-            Some(Action::Moves) if self.panel_unavailable() => self.open_moves_window(),
-            Some(Action::Moves) => moves_panel::toggle_moves(ctx),
+            Some(BoardInput::Command(BoardCommand::Guide)) if self.panel_unavailable() => {
+                self.open_guide_window(ctx)
+            }
+            Some(BoardInput::Command(BoardCommand::Guide)) => toggle_guide(ctx),
+            Some(BoardInput::Command(BoardCommand::Options)) => Effect::Open(Modal::Quick(
+                QuickOptions::new(ctx.settings, ctx.audio_status.is_ready()),
+            )),
+            Some(BoardInput::Command(BoardCommand::Moves)) if self.panel_unavailable() => {
+                self.open_moves_window()
+            }
+            Some(BoardInput::Command(BoardCommand::Moves)) => moves_panel::toggle_moves(ctx),
             Some(action) => self
                 .panel_key(action)
                 .unwrap_or_else(|| self.dispatch(action)),

@@ -4,7 +4,7 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::{HelpTab, WinDialog, handle, help};
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::app::{Modal, Screen};
 use crate::i18n::t;
 use crate::input::action_for_key;
@@ -222,7 +222,10 @@ fn tab_moves_no_moves_focus_with_and_without_undo_and_wraps() {
 #[test]
 fn enter_on_no_moves_buttons_returns_expected_effects() {
     let mut modal = Modal::no_moves(true);
-    assert_eq!(enter(&mut modal), Some(Effect::Board(Action::Undo)));
+    assert_eq!(
+        enter(&mut modal),
+        Some(Effect::Board(BoardInput::Command(BoardCommand::Undo)))
+    );
     let mut modal = Modal::no_moves(true);
     tab(&mut modal);
     assert_eq!(enter(&mut modal), Some(Effect::Restart));

@@ -7,7 +7,7 @@ use ratatui::layout::Rect;
 
 use super::super::dock_view;
 use super::super::{self as dock, DockState};
-use crate::action::Action;
+use crate::action::{BoardCommand, Nav};
 use crate::app::Modal;
 use crate::audio::AudioStatus;
 use crate::caps::ColorDepth;
@@ -83,8 +83,8 @@ fn dock_lines(terminal: &Terminal<TestBackend>, rect: Rect) -> Vec<String> {
 fn short_keys_and_descriptions_share_one_row_while_long_keys_wrap() {
     i18n::set_locale(Locale::EnUs);
     let narrow = dock_view::body(&HelpWindow::new(), 26);
-    let stock_key = primary_key(Action::Stock).unwrap_or_default();
-    let stock_desc = t(Action::Stock.label_key());
+    let stock_key = primary_key(BoardCommand::Stock).unwrap_or_default();
+    let stock_desc = t(BoardCommand::Stock.label_key());
     let stock_row = narrow
         .iter()
         .find(|row| row.kind == Kind::Key && row.lead.trim_end() == stock_key)
@@ -94,7 +94,7 @@ fn short_keys_and_descriptions_share_one_row_while_long_keys_wrap() {
     let select_row = help::sections()
         .into_iter()
         .flat_map(|section| section.rows)
-        .find(|row| row.text == t(Action::Select.label_key()).as_ref())
+        .find(|row| row.text == t(Nav::Select.label_key()).as_ref())
         .expect("select row");
     assert!(select_row.keys.chars().count() + KEY_GAP > KEY_COLUMN);
     let select_index = narrow
@@ -226,8 +226,8 @@ fn rendered_row_uses_theme_tokens_and_places_short_key_and_description_together(
     for (screen, side) in [(SIZES[0], DockSide::Left), (SIZES[3], DockSide::Right)] {
         let (terminal, rect) = render_docked(screen, side, Locale::EnUs, 0);
         let lines = dock_lines(&terminal, rect);
-        let stock_key = primary_key(Action::Stock).unwrap_or_default();
-        let stock_desc = t(Action::Stock.label_key());
+        let stock_key = primary_key(BoardCommand::Stock).unwrap_or_default();
+        let stock_desc = t(BoardCommand::Stock.label_key());
         let row_index = lines
             .iter()
             .position(|line| line.contains(&stock_key) && line.contains(stock_desc.as_ref()))
