@@ -9,7 +9,7 @@ use ratatui::layout::Rect;
 
 use super::quit::QUIT_PROMPT;
 use super::{App, Modal, Screen};
-use crate::action::Action;
+use crate::action::{Action, Nav};
 use crate::input::{
     Input, action_for_key_in, action_for_overlay_key, is_text_key, primary_key_event,
     without_caps_lock,
@@ -126,12 +126,12 @@ impl App {
     /// Runs one key press, or one footer click carrying the action's primary key (or `Null` if
     /// keyless): the same path for both, so every button does what its key does.
     pub(super) fn run(&mut self, key: KeyEvent, action: Option<Action>) -> Effect {
-        if action == Some(Action::ForceQuit) {
+        if action == Some(Action::Nav(Nav::ForceQuit)) {
             return self.force_quit();
         }
         self.screens.board.interrupt_finish();
         if self.too_small() {
-            return if action == Some(Action::Quit) {
+            return if action == Some(Action::Nav(Nav::Quit)) {
                 self.ask_to_quit()
             } else {
                 Effect::None
@@ -157,54 +157,29 @@ impl App {
 
     fn global_action(&mut self, action: Action) -> Option<Effect> {
         match action {
-            Action::Help => Some(Effect::Open(Modal::help_for(self.input_scope()))),
-            Action::Rules => Some(Effect::HowToPlay),
-            Action::Quit => Some(self.ask_to_quit()),
-            Action::Up
-            | Action::Down
-            | Action::Left
-            | Action::Right
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Select
-            | Action::Back
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::ForceQuit
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => None,
+            Action::Nav(nav) => match nav {
+                Nav::Help => Some(Effect::Open(Modal::help_for(self.input_scope()))),
+                Nav::Rules => Some(Effect::HowToPlay),
+                Nav::Quit => Some(self.ask_to_quit()),
+                Nav::Up
+                | Nav::Down
+                | Nav::Left
+                | Nav::Right
+                | Nav::FocusNext
+                | Nav::FocusPrevious
+                | Nav::Select
+                | Nav::Back
+                | Nav::PageUp
+                | Nav::PageDown
+                | Nav::Home
+                | Nav::End
+                | Nav::ForceQuit => None,
+            },
+            Action::Dock(_)
+            | Action::Board(_)
+            | Action::GameSelect(_)
+            | Action::Settings(_)
+            | Action::Stats(_) => None,
         }
     }
 
@@ -295,7 +270,7 @@ impl App {
         if self.search.is_none() || self.modal.is_some() {
             return None;
         }
-        if action == Some(Action::Back) {
+        if action == Some(Action::Nav(Nav::Back)) {
             self.cancel_search();
         }
         Some(Effect::None)

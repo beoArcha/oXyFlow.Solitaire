@@ -18,7 +18,7 @@ use oxysol_core::{GameOptions, Variant};
 
 pub use variant_ui::{VariantUi, variant_ui};
 
-use crate::action::Action;
+use crate::action::BoardInput;
 use crate::app::{FontFacts, Modal, Screen, SearchCommand};
 use crate::audio::{AudioStatus, StyleInfo};
 use crate::caps::TerminalCaps;
@@ -96,8 +96,8 @@ pub enum Effect {
     Open(Modal),
     /// Set the card size and save it with the settings (the zoom keys of the board).
     CardSize(CardSizeSetting),
-    /// Run a board action as its key would, after a dialog closed (a button of the moves window).
-    Board(Action),
+    /// Run a board input as its key would, after a dialog closed (a button of the moves window).
+    Board(BoardInput),
     /// Open the "How to play" window on the game being played, or on Klondike.
     HowToPlay,
     /// Play the sample of the focused Sound row, or stop the one that plays.

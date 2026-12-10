@@ -33,10 +33,10 @@ impl Segment {
     }
 
     /// A button: a click runs `action`.
-    pub fn button(action: Action, text: impl Into<String>) -> Self {
+    pub fn button(action: impl Into<Action>, text: impl Into<String>) -> Self {
         Self {
             text: text.into(),
-            action: Some(action),
+            action: Some(action.into()),
         }
     }
 }

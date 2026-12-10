@@ -10,7 +10,7 @@ use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
-use crate::action::Action;
+use crate::action::Nav;
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::ViewCtx;
 use crate::screens::focus::{marker, step, tab_forward};
@@ -79,11 +79,11 @@ pub struct MenuList {
     hits: Vec<Rect>,
 }
 
-fn forward_of(action: Action) -> Option<bool> {
-    if action == Action::Down {
+fn forward_of(action: Nav) -> Option<bool> {
+    if action == Nav::Down {
         return Some(true);
     }
-    if action == Action::Up {
+    if action == Nav::Up {
         return Some(false);
     }
     tab_forward(action)
@@ -108,14 +108,14 @@ impl MenuList {
 
     /// Moves focus up or down, or with Tab and Shift+Tab (wrapping). Returns the index when the
     /// focused item is activated.
-    pub fn on_action(&mut self, action: Action, len: usize) -> Option<usize> {
+    pub fn on_action(&mut self, action: Nav, len: usize) -> Option<usize> {
         if len == 0 {
             return None;
         }
         if let Some(forward) = forward_of(action) {
             self.focus = step(self.focus.min(len - 1), len, forward);
         }
-        (action == Action::Select).then_some(self.focus)
+        (action == Nav::Select).then_some(self.focus)
     }
 
     /// Handles the wheel and left clicks. Returns the index of a clicked item.

@@ -102,7 +102,7 @@ impl App {
             return Some(FocusSnapshot {
                 area: "board_moves_panel".to_owned(),
                 target: entry
-                    .map(|e| action_name(e.action).to_owned())
+                    .map(|e| action_name(e.action.into()).to_owned())
                     .unwrap_or_else(|| "entry".to_owned()),
                 index: Some(index),
                 label: entry.map(|e| e.label.clone()),

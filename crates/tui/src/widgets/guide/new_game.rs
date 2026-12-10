@@ -5,12 +5,12 @@
 use ratatui::layout::Rect;
 
 use super::{FRAME_ROWS, SIDE};
-use crate::action::Action;
+use crate::action::BoardCommand;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 
 pub fn text() -> String {
-    let key = primary_key(Action::NewGame).unwrap_or_default();
+    let key = primary_key(BoardCommand::NewGame).unwrap_or_default();
     let label = t("board.guide.new_game");
     tf(
         "board.guide.new_game_button",

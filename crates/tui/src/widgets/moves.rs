@@ -11,7 +11,7 @@ use ratatui::widgets::Widget;
 
 use super::guide::{FRAME_ROWS, SIDE, draw_titled_frame};
 use super::text::clip;
-use crate::action::Action;
+use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::tf;
 use crate::input::primary_key;
 use crate::mouse::contains;
@@ -22,7 +22,7 @@ use crate::theme::{Theme, Token};
 /// One board action in the list.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MoveEntry {
-    pub action: Action,
+    pub action: BoardInput,
     pub label: String,
     pub key: String,
     pub active: bool,
@@ -33,12 +33,12 @@ pub struct MoveEntry {
 /// The active entries of the last draw: the rows a click runs.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct PanelMap {
-    hits: Vec<(Rect, Action)>,
+    hits: Vec<(Rect, BoardInput)>,
 }
 
 impl PanelMap {
     /// The action of the active entry at `cell`; inactive entries and the frame give `None`.
-    pub fn action_at(&self, cell: (u16, u16)) -> Option<Action> {
+    pub fn action_at(&self, cell: (u16, u16)) -> Option<BoardInput> {
         self.hits
             .iter()
             .find(|(rect, _)| contains(*rect, cell))
@@ -128,7 +128,7 @@ pub fn draw(
     if area.width <= 2 * SIDE || area.height <= FRAME_ROWS {
         return map;
     }
-    let hide = primary_key(Action::Moves).unwrap_or_default();
+    let hide = primary_key(BoardCommand::Moves).unwrap_or_default();
     draw_titled_frame(buf, area, &tf("board.moves.title", &[("key", &hide)]), ctx);
     let inner = Rect::new(
         area.x + SIDE,
@@ -206,7 +206,7 @@ mod tests {
     use ratatui::style::{Color, Modifier, Style};
 
     use super::{MoveEntry, available_first, unavailable_style};
-    use crate::action::Action;
+    use crate::action::{BoardCommand, BoardInput};
     use crate::theme::{Theme, ThemeId, Token};
 
     fn entry(action: Action, active: bool) -> MoveEntry {

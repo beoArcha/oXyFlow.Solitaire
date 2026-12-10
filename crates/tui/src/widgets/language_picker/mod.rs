@@ -14,7 +14,7 @@ mod draw;
 use ratatui::crossterm::event::{MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
-use crate::action::Action;
+use crate::action::Nav;
 use crate::i18n::Locale;
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::focus::step;
@@ -103,119 +103,55 @@ impl LanguagePicker {
 
     /// Handles a key while the selector has the focus or its list is open. Returns the language
     /// the player chose, if any. While the list is open it takes every key.
-    pub fn on_action(&mut self, action: Action, current: Locale) -> Option<Locale> {
+    pub fn on_action(&mut self, action: Nav, current: Locale) -> Option<Locale> {
         if let Some(index) = self.open {
             return self.on_open_action(index, action);
         }
         match action {
-            Action::Left => Some(shifted(current, false)),
-            Action::Right => Some(shifted(current, true)),
-            Action::Down | Action::Select => {
+            Nav::Left => Some(shifted(current, false)),
+            Nav::Right => Some(shifted(current, true)),
+            Nav::Down | Nav::Select => {
                 self.open_at(current);
                 None
             }
-            Action::Up
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::Back
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => None,
+            Nav::Up
+            | Nav::FocusNext
+            | Nav::FocusPrevious
+            | Nav::Back
+            | Nav::PageUp
+            | Nav::PageDown
+            | Nav::Home
+            | Nav::End
+            | Nav::Quit
+            | Nav::ForceQuit
+            | Nav::Help
+            | Nav::Rules => None,
         }
     }
 
-    fn on_open_action(&mut self, index: usize, action: Action) -> Option<Locale> {
+    fn on_open_action(&mut self, index: usize, action: Nav) -> Option<Locale> {
         let languages = Locale::offered();
         let len = languages.len();
         match action {
-            Action::Up => self.open = Some(step(index, len, false)),
-            Action::Down => self.open = Some(step(index, len, true)),
-            Action::Select => {
+            Nav::Up => self.open = Some(step(index, len, false)),
+            Nav::Down => self.open = Some(step(index, len, true)),
+            Nav::Select => {
                 self.open = None;
                 return languages.get(index).copied();
             }
-            Action::Back => self.open = None,
-            Action::Left
-            | Action::Right
-            | Action::FocusNext
-            | Action::FocusPrevious
-            | Action::PageUp
-            | Action::PageDown
-            | Action::Home
-            | Action::End
-            | Action::Quit
-            | Action::ForceQuit
-            | Action::Help
-            | Action::Rules
-            | Action::Dock
-            | Action::DockFocus
-            | Action::Guide
-            | Action::Moves
-            | Action::Options
-            | Action::Stock
-            | Action::QuickMove
-            | Action::WasteQuickMove
-            | Action::RunMore
-            | Action::RunLess
-            | Action::ZoomIn
-            | Action::ZoomOut
-            | Action::ZoomAuto
-            | Action::Undo
-            | Action::Redo
-            | Action::Hint
-            | Action::Winnable
-            | Action::Finish
-            | Action::Restart
-            | Action::NewGame
-            | Action::Pause
-            | Action::Menu
-            | Action::CopySeed
-            | Action::Search
-            | Action::ToggleFavourite
-            | Action::ToggleUndo
-            | Action::ToggleWinnable
-            | Action::NextTab
-            | Action::PrevTab
-            | Action::Listen
-            | Action::CheckWinnable
-            | Action::CheckAllWinnable => {}
+            Nav::Back => self.open = None,
+            Nav::Left
+            | Nav::Right
+            | Nav::FocusNext
+            | Nav::FocusPrevious
+            | Nav::PageUp
+            | Nav::PageDown
+            | Nav::Home
+            | Nav::End
+            | Nav::Quit
+            | Nav::ForceQuit
+            | Nav::Help
+            | Nav::Rules => {}
         }
         None
     }

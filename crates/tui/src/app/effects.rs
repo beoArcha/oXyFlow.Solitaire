@@ -5,7 +5,7 @@ use oxysol_core::Session;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::{App, Screen};
-use crate::action::Action;
+use crate::action::BoardInput;
 use crate::events::AppEvent;
 use crate::screens::{Effect, ViewCtx};
 
@@ -79,7 +79,7 @@ impl App {
         None
     }
 
-    fn run_board_action(&mut self, action: Action) -> Effect {
+    fn run_board_action(&mut self, action: BoardInput) -> Effect {
         if self.screen != Screen::Board {
             return Effect::None;
         }

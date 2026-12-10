@@ -9,7 +9,9 @@ use ratatui::layout::Rect;
 #[cfg(feature = "dev")]
 use super::snapshot::ScreenKind;
 use super::{Screen, Zone};
-use crate::action::Action;
+use crate::action::{
+    Action, BoardInput, GameSelectInput, MainMenuInput, SettingsInput, StatsInput,
+};
 use crate::audio::SoundCue;
 use crate::screens::achievements::AchievementsScreen;
 use crate::screens::board::BoardScreen;
@@ -198,12 +200,22 @@ impl ActiveMut<'_> {
         ctx: &ViewCtx<'_>,
     ) -> Effect {
         match self {
-            ActiveMut::MainMenu(menu) => menu.handle(key, action, ctx),
-            ActiveMut::GameSelect(select) => select.handle(key, action, ctx),
-            ActiveMut::Board(board) => board.handle(key, action, ctx),
-            ActiveMut::Settings(settings) => settings.handle(key, action, ctx),
-            ActiveMut::Stats(stats) => stats.handle(key, action),
-            ActiveMut::Achievements(achievements) => achievements.handle(key, action),
+            ActiveMut::MainMenu(menu) => {
+                menu.handle(key, action.and_then(MainMenuInput::from_action), ctx)
+            }
+            ActiveMut::GameSelect(select) => {
+                select.handle(key, action.and_then(GameSelectInput::from_action), ctx)
+            }
+            ActiveMut::Board(board) => {
+                board.handle(key, action.and_then(BoardInput::from_action), ctx)
+            }
+            ActiveMut::Settings(settings) => {
+                settings.handle(key, action.and_then(SettingsInput::from_action), ctx)
+            }
+            ActiveMut::Stats(stats) => stats.handle(key, action.and_then(StatsInput::from_action)),
+            ActiveMut::Achievements(achievements) => {
+                achievements.handle(key, action.and_then(Action::nav))
+            }
         }
     }
 
