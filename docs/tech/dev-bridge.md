@@ -88,6 +88,20 @@ When `--dev-log <path>` is active, each processed step appends JSON lines tagged
 
 A `start` that ran is recorded (`started` or `restarted`) even when its response is `ok: false` because a file could not be written, and the events of every step are recorded with that step's `frame_id`, also for `ok: false` responses. A step refused before it ran (bad scale, unknown field, no session) writes only its `command` and `error` entries.
 
+## MCP (`--dev-mcp`, decision T-78)
+
+With feature `dev-mcp` (a superset of `dev-bridge`), `oxysol --dev-mcp` serves the same session over the Model Context Protocol on stdio instead of JSON lines. One process is one game; the MCP client starts it. The protocol lives in the `oxysol-mcp` package (`dev/mcp-server`, `rmcp` on `tokio`), which depends on no project package and receives an injected handler taking and returning the bridge JSON, so `--dev-bridge` and `--dev-mcp` share one command handler (`src/dev_bridge/mcp.rs`). Registration in MCP clients is described in [`dev/mcp-server/README.md`](../../dev/mcp-server/README.md).
+
+| MCP tool | Bridge command | Result |
+|---|---|---|
+| `new_game(cols, rows, game, seed, theme, lang, ascii)` | `start` (with `include_state` and `include_text`) | state and text frame |
+| `step(actions[], include_text)` | one `key` / `mouse` / `resize` / `tick` command per action, in order | latest state and `warnings`; `include_text` only on the last action. Stops at the first failed action and adds `failed_action_index`. An empty batch, or more than 32 actions, is an error without a bridge call. |
+| `capture_screenshot(format = "png")` | `snapshot` with a `png_path` in a per-process temp folder (`oxysol-mcp-<pid>`) | the PNG as base64 MCP image content (`image/png`), the file path in `images`, and the state with its `warnings`. Any other `format` is an error without a bridge call. |
+| `get_logs(tail = 50, warnings_only = false)` | — (no bridge command) | the last `tail` entries of a 200-entry ring buffer of bridge **responses** (`frame_id`, `events`, `warnings`, `error`); with `warnings_only`, only responses that carried warnings. These are bridge responses, not `--dev-log` lines. |
+| `quit` | `quit` | ends the session and the MCP server |
+
+A bridge response with `ok: false` becomes an MCP tool error carrying the same JSON, so an MCP client sees the bridge `error` verbatim.
+
 ## Running a script
 
 `--dev-script <file> --dev-out <dir>` runs a scenario file through the same session and log as `--dev-bridge` (`src/dev_bridge/script.rs`), with no `stdin`, no terminal and nothing on `stdout`. It is built only with the feature `dev-bridge`.

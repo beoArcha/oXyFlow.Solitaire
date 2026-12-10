@@ -7,6 +7,9 @@ use rmcp::schemars;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
+/// The most actions one `step` call may batch.
+pub(crate) const MAX_STEP_ACTIONS: usize = 32;
+
 /// Parameters of the `new_game` MCP tool, mapped to the bridge `start` command.
 #[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
 #[schemars(crate = "rmcp::schemars")]
@@ -43,6 +46,125 @@ impl NewGameArgs {
         insert_opt(&mut map, "ascii", self.ascii);
         Value::Object(map)
     }
+}
+
+/// Parameters of the `step` MCP tool: one action or a short batch, run in order.
+#[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
+#[schemars(crate = "rmcp::schemars")]
+pub struct StepArgs {
+    /// The actions to run, in order (at most [`MAX_STEP_ACTIONS`]).
+    pub actions: Vec<StepAction>,
+    /// Include the text frame of the last action (default `false`).
+    pub include_text: Option<bool>,
+}
+
+/// One `step` action, mapped to one bridge command (`key`, `mouse`, `resize` or `tick`).
+#[derive(Debug, Clone, Deserialize, schemars::JsonSchema)]
+#[schemars(crate = "rmcp::schemars")]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum StepAction {
+    /// A key event; `key` is a named key (`Enter`, `Down`, `F1`, …) or one character.
+    Key {
+        /// The key name or single character.
+        key: String,
+        /// Key modifiers: `"shift"`, `"ctrl"`, `"alt"` (default none).
+        modifiers: Option<Vec<String>>,
+    },
+    /// A mouse event at cell coordinates.
+    Mouse {
+        /// `"move"`, `"down"`, `"up"`, `"click"`, `"double_click"` or `"right_click"`.
+        action: String,
+        /// Column of the event.
+        x: u16,
+        /// Row of the event.
+        y: u16,
+        /// Key modifiers held during the event (default none).
+        modifiers: Option<Vec<String>>,
+    },
+    /// Resize the terminal grid.
+    Resize {
+        /// New width in columns.
+        cols: u16,
+        /// New height in rows.
+        rows: u16,
+    },
+    /// Advance the virtual clock.
+    Tick {
+        /// Milliseconds of virtual time (default 0).
+        ms: Option<u64>,
+    },
+}
+
+impl StepAction {
+    /// Builds the bridge JSON command for this action. Only the last action of a batch
+    /// carries state (and, when asked, the text frame); earlier ones carry neither.
+    pub(crate) fn into_bridge_command(self, is_last: bool, include_text: bool) -> Value {
+        let mut map = Map::new();
+        map.insert("include_state".to_owned(), Value::Bool(is_last));
+        map.insert(
+            "include_text".to_owned(),
+            Value::Bool(is_last && include_text),
+        );
+        match self {
+            Self::Key { key, modifiers } => {
+                map.insert("cmd".to_owned(), Value::String("key".to_owned()));
+                map.insert("key".to_owned(), Value::String(key));
+                insert_opt(&mut map, "modifiers", modifiers);
+            }
+            Self::Mouse {
+                action,
+                x,
+                y,
+                modifiers,
+            } => {
+                map.insert("cmd".to_owned(), Value::String("mouse".to_owned()));
+                map.insert("action".to_owned(), Value::String(action));
+                map.insert("x".to_owned(), Value::from(x));
+                map.insert("y".to_owned(), Value::from(y));
+                insert_opt(&mut map, "modifiers", modifiers);
+            }
+            Self::Resize { cols, rows } => {
+                map.insert("cmd".to_owned(), Value::String("resize".to_owned()));
+                map.insert("cols".to_owned(), Value::from(cols));
+                map.insert("rows".to_owned(), Value::from(rows));
+            }
+            Self::Tick { ms } => {
+                map.insert("cmd".to_owned(), Value::String("tick".to_owned()));
+                insert_opt(&mut map, "ms", ms);
+            }
+        }
+        Value::Object(map)
+    }
+}
+
+/// Parameters of the `capture_screenshot` MCP tool, mapped to the bridge `snapshot` command.
+#[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
+#[schemars(crate = "rmcp::schemars")]
+pub struct CaptureScreenshotArgs {
+    /// Image format; only `"png"` (the default) is supported.
+    pub format: Option<String>,
+}
+
+impl CaptureScreenshotArgs {
+    /// Builds the bridge `snapshot` JSON command writing the PNG to `png_path`, with state.
+    pub(crate) fn into_bridge_command(self, png_path: String) -> Value {
+        serde_json::json!({
+            "cmd": "snapshot",
+            "include_state": true,
+            "include_text": false,
+            "png_path": png_path,
+        })
+    }
+}
+
+/// Parameters of the `get_logs` MCP tool, read from the server's ring buffer of bridge responses.
+#[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
+#[schemars(crate = "rmcp::schemars")]
+pub struct GetLogsArgs {
+    /// How many of the most recent entries to return (default 50).
+    pub tail: Option<usize>,
+    /// Keep only entries whose bridge response carried warnings (default `false`).
+    pub warnings_only: Option<bool>,
 }
 
 /// Builds the bridge `quit` JSON command.

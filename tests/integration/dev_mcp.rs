@@ -122,7 +122,10 @@ fn dev_mcp_handshake_new_game_and_quit_exits_cleanly() -> Result<(), String> {
         .as_array()
         .ok_or("tools/list did not return tools array")?;
     let names: Vec<&str> = tools.iter().filter_map(|t| t["name"].as_str()).collect();
-    assert_eq!(names, vec!["new_game", "quit"]);
+    assert_eq!(
+        names,
+        vec!["capture_screenshot", "get_logs", "new_game", "quit", "step"]
+    );
 
     let game_resp = mcp.request(
         3,
@@ -177,6 +180,186 @@ fn dev_mcp_handshake_new_game_and_quit_exits_cleanly() -> Result<(), String> {
         .as_array()
         .is_some_and(|events| events.iter().any(|ev| ev["kind"] == "quit"));
     assert!(has_quit_event, "expected quit event: {quit_bridge}");
+
+    let (status, stderr) = mcp.wait_exit_before_eof()?;
+    assert!(status.success(), "expected exit 0, got {status:?}");
+    assert!(stderr.is_empty(), "unexpected stderr: {stderr}");
+    Ok(())
+}
+
+fn structured_of(resp: &Value) -> Result<Value, String> {
+    if let Some(structured) = resp["result"]["structuredContent"].as_object() {
+        return Ok(Value::Object(structured.clone()));
+    }
+    let text = resp["result"]["content"][0]["text"]
+        .as_str()
+        .ok_or("tool result missing structuredContent and text")?;
+    serde_json::from_str(text).map_err(|err| format!("parse tool JSON content: {err}"))
+}
+
+fn call(mcp: &mut McpSession, id: u64, name: &str, args: Value) -> Result<Value, String> {
+    let resp = mcp.request(
+        id,
+        "tools/call",
+        Some(json!({ "name": name, "arguments": args })),
+    )?;
+    assert_ne!(resp["result"]["isError"], true, "{name} failed: {resp}");
+    Ok(resp)
+}
+
+fn decode_base64(text: &str) -> Vec<u8> {
+    fn value(byte: u8) -> u32 {
+        match byte {
+            b'A'..=b'Z' => u32::from(byte - b'A'),
+            b'a'..=b'z' => u32::from(byte - b'a' + 26),
+            b'0'..=b'9' => u32::from(byte - b'0' + 52),
+            b'+' => 62,
+            b'/' => 63,
+            _ => 0,
+        }
+    }
+    let bytes: Vec<u8> = text.bytes().filter(|b| *b != b'=').collect();
+    let mut out = Vec::new();
+    for chunk in bytes.chunks(4) {
+        let mut acc: u32 = 0;
+        for (index, byte) in chunk.iter().enumerate() {
+            acc |= value(*byte) << (18 - 6 * index);
+        }
+        out.push((acc >> 16) as u8);
+        if chunk.len() > 2 {
+            out.push((acc >> 8) as u8);
+        }
+        if chunk.len() > 3 {
+            out.push(acc as u8);
+        }
+    }
+    out
+}
+
+#[test]
+fn dev_mcp_full_session_steps_screenshot_logs_and_quit() -> Result<(), String> {
+    let mut mcp = McpSession::spawn(&["--dev-mcp"])?;
+    mcp.request(
+        1,
+        "initialize",
+        Some(json!({
+            "protocolVersion": "2025-03-26",
+            "capabilities": {},
+            "clientInfo": { "name": "oxysol-integration-test", "version": "0.1.0" }
+        })),
+    )?;
+    mcp.send(&json!({
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+    }))?;
+
+    let started = call(
+        &mut mcp,
+        2,
+        "new_game",
+        json!({ "cols": 120, "rows": 40, "game": "klondike", "seed": 12345, "theme": "dark", "lang": "en-US", "ascii": false }),
+    )?;
+    let started = structured_of(&started)?;
+    assert_eq!(started["ok"], true);
+    assert_eq!(started["state"]["screen"], "board");
+    assert!(
+        started["warnings"].is_array(),
+        "warnings must be present: {started}"
+    );
+
+    let keyed = call(
+        &mut mcp,
+        3,
+        "step",
+        json!({ "actions": [{ "kind": "key", "key": "s" }], "include_text": true }),
+    )?;
+    let keyed = structured_of(&keyed)?;
+    assert_eq!(keyed["ok"], true);
+    assert_eq!(keyed["frame_id"], 1);
+    assert!(keyed["text_frame"].as_str().is_some_and(|f| !f.is_empty()));
+
+    let clicked = call(
+        &mut mcp,
+        4,
+        "step",
+        json!({ "actions": [{ "kind": "mouse", "action": "click", "x": 10, "y": 10 }] }),
+    )?;
+    let clicked = structured_of(&clicked)?;
+    assert_eq!(clicked["ok"], true);
+    assert!(
+        clicked["state"].is_object(),
+        "step must return latest state: {clicked}"
+    );
+
+    let batched = call(
+        &mut mcp,
+        5,
+        "step",
+        json!({ "actions": [
+            { "kind": "resize", "cols": 100, "rows": 30 },
+            { "kind": "tick", "ms": 100 }
+        ] }),
+    )?;
+    let batched = structured_of(&batched)?;
+    assert_eq!(batched["ok"], true);
+    assert!(batched["warnings"].is_array());
+
+    let shot = call(
+        &mut mcp,
+        6,
+        "capture_screenshot",
+        json!({ "format": "png" }),
+    )?;
+    let shot_structured = structured_of(&shot)?;
+    assert_eq!(shot_structured["ok"], true);
+    assert!(shot_structured["state"].is_object());
+    assert!(shot_structured["warnings"].is_array());
+    let png_path = shot_structured["images"][0]["path"]
+        .as_str()
+        .ok_or("capture_screenshot must report the PNG file path")?
+        .to_owned();
+    assert_eq!(shot_structured["images"][0]["format"], "png");
+    assert!(
+        std::path::Path::new(&png_path).is_file(),
+        "PNG file missing: {png_path}"
+    );
+    let image = shot["result"]["content"]
+        .as_array()
+        .and_then(|content| content.iter().find(|b| b["type"] == "image"))
+        .ok_or("capture_screenshot must return an image content block")?;
+    assert_eq!(image["mimeType"], "image/png");
+    let png = decode_base64(image["data"].as_str().ok_or("image data missing")?);
+    assert_eq!(&png[..8], &[137, 80, 78, 71, 13, 10, 26, 10], "PNG header");
+
+    let logs = call(&mut mcp, 7, "get_logs", json!({ "tail": 50 }))?;
+    let logs = structured_of(&logs)?;
+    let entries = logs["logs"].as_array().ok_or("get_logs must return logs")?;
+    assert!(
+        entries.len() >= 5,
+        "expected at least the calls so far: {logs}"
+    );
+    for entry in entries {
+        assert!(entry.get("frame_id").is_some(), "log entry: {entry}");
+        assert!(entry["events"].is_array() && entry["warnings"].is_array());
+    }
+
+    let warnings = call(
+        &mut mcp,
+        8,
+        "get_logs",
+        json!({ "tail": 50, "warnings_only": true }),
+    )?;
+    let warnings = structured_of(&warnings)?;
+    for entry in warnings["logs"].as_array().unwrap_or(&Vec::new()) {
+        assert!(
+            entry["warnings"].as_array().is_some_and(|w| !w.is_empty()),
+            "warnings_only entry must carry warnings: {entry}"
+        );
+    }
+
+    let quit = call(&mut mcp, 9, "quit", json!({}))?;
+    let quit = structured_of(&quit)?;
+    assert_eq!(quit["ok"], true);
 
     let (status, stderr) = mcp.wait_exit_before_eof()?;
     assert!(status.success(), "expected exit 0, got {status:?}");

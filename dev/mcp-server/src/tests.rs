@@ -72,7 +72,7 @@ fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
         let list_resp: Value = serde_json::from_str(&line).unwrap();
         let tools = list_resp["result"]["tools"].as_array().unwrap();
         let names: Vec<&str> = tools.iter().filter_map(|t| t["name"].as_str()).collect();
-        assert_eq!(names, vec!["new_game", "quit"]);
+        assert_eq!(names, vec!["capture_screenshot", "get_logs", "new_game", "quit", "step"]);
 
         let new_game = r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"new_game","arguments":{"game":"klondike","seed":12345}}}"#;
         write_half.write_all(new_game.as_bytes()).await.unwrap();
@@ -167,4 +167,173 @@ fn server_maps_bridge_error_to_is_error_and_exits_on_eof() {
         drop(reader);
         server_task.await.unwrap().unwrap();
     });
+}
+
+#[test]
+fn server_step_capture_and_get_logs_via_injected_handler() {
+    let runtime = Builder::new_current_thread().enable_all().build().unwrap();
+    let local = LocalSet::new();
+    let seen = Rc::new(RefCell::new(Vec::<Value>::new()));
+    let seen_clone = Rc::clone(&seen);
+    let png_magic: [u8; 8] = [137, 80, 78, 71, 13, 10, 26, 10];
+
+    local.block_on(&runtime, async move {
+        let (client_io, server_io) = tokio::io::duplex(64 * 1024);
+        let server_task = tokio::task::spawn_local(async move {
+            serve_transport(
+                move |cmd: Value| {
+                    seen_clone.borrow_mut().push(cmd.clone());
+                    match cmd.get("cmd").and_then(Value::as_str) {
+                        Some("snapshot") => {
+                            let path = cmd["png_path"].as_str().unwrap().to_owned();
+                            std::fs::write(&path, png_magic).unwrap();
+                            json!({
+                                "frame_id": 3, "ok": true,
+                                "state": { "screen": "board" },
+                                "events": [],
+                                "images": [{ "path": path, "format": "png", "width": 9, "height": 9 }],
+                                "warnings": []
+                            })
+                        }
+                        Some("key") => json!({
+                            "frame_id": 1, "ok": true,
+                            "state": { "screen": "board" }, "events": [],
+                            "warnings": [{ "code": "RECT_CLIP_OR_OVERFLOW" }]
+                        }),
+                        Some("quit") => json!({
+                            "frame_id": 4, "ok": true,
+                            "events": [{ "kind": "quit" }], "warnings": []
+                        }),
+                        _ => json!({
+                            "frame_id": 2, "ok": true, "events": [], "warnings": []
+                        }),
+                    }
+                },
+                server_io,
+            )
+            .await
+        });
+
+        let (read_half, mut write_half) = tokio::io::split(client_io);
+        let mut reader = BufReader::new(read_half);
+        let mut line = String::new();
+        write_half
+            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{},\"clientInfo\":{\"name\":\"test\",\"version\":\"0.1\"}}}\n")
+            .await
+            .unwrap();
+        reader.read_line(&mut line).await.unwrap();
+        write_half
+            .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n")
+            .await
+            .unwrap();
+
+        write_half
+            .write_all(r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"step","arguments":{"actions":[{"kind":"key","key":"s"},{"kind":"tick","ms":100}],"include_text":true}}}"#.as_bytes())
+            .await
+            .unwrap();
+        write_half.write_all(b"\n").await.unwrap();
+        write_half.flush().await.unwrap();
+        line.clear();
+        reader.read_line(&mut line).await.unwrap();
+        let step_resp: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(step_resp["result"]["isError"], false);
+        assert_eq!(step_resp["result"]["structuredContent"]["frame_id"], 2);
+
+        write_half
+            .write_all(r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"step","arguments":{"actions":[]}}}"#.as_bytes())
+            .await
+            .unwrap();
+        write_half.write_all(b"\n").await.unwrap();
+        write_half.flush().await.unwrap();
+        line.clear();
+        reader.read_line(&mut line).await.unwrap();
+        let empty_resp: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(empty_resp["result"]["isError"], true);
+
+        write_half
+            .write_all(r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"capture_screenshot","arguments":{"format":"png"}}}"#.as_bytes())
+            .await
+            .unwrap();
+        write_half.write_all(b"\n").await.unwrap();
+        write_half.flush().await.unwrap();
+        line.clear();
+        reader.read_line(&mut line).await.unwrap();
+        let shot_resp: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(shot_resp["result"]["isError"], false);
+        let content = shot_resp["result"]["content"].as_array().unwrap();
+        let image = content.iter().find(|b| b["type"] == "image").unwrap();
+        assert_eq!(image["mimeType"], "image/png");
+        let decoded = decode_base64(image["data"].as_str().unwrap());
+        assert_eq!(&decoded[..8], &png_magic);
+        assert!(
+            shot_resp["result"]["structuredContent"]["images"][0]["path"]
+                .as_str()
+                .is_some_and(|p| p.ends_with(".png"))
+        );
+
+        write_half
+            .write_all(r#"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"get_logs","arguments":{"tail":1,"warnings_only":true}}}"#.as_bytes())
+            .await
+            .unwrap();
+        write_half.write_all(b"\n").await.unwrap();
+        write_half.flush().await.unwrap();
+        line.clear();
+        reader.read_line(&mut line).await.unwrap();
+        let logs_resp: Value = serde_json::from_str(&line).unwrap();
+        let logs = logs_resp["result"]["structuredContent"]["logs"].as_array().unwrap();
+        assert_eq!(logs.len(), 1);
+        assert_eq!(logs[0]["frame_id"], 1);
+        assert!(!logs[0]["warnings"].as_array().unwrap().is_empty());
+
+        write_half
+            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"name\":\"quit\",\"arguments\":{}}}\n")
+            .await
+            .unwrap();
+        write_half.flush().await.unwrap();
+        line.clear();
+        reader.read_line(&mut line).await.unwrap();
+        server_task.await.unwrap().unwrap();
+    });
+
+    let commands = seen.borrow();
+    assert_eq!(commands.len(), 4);
+    assert_eq!(commands[0]["cmd"], "key");
+    assert_eq!(commands[0]["key"], "s");
+    assert_eq!(commands[0]["include_state"], false);
+    assert_eq!(commands[0]["include_text"], false);
+    assert_eq!(commands[1]["cmd"], "tick");
+    assert_eq!(commands[1]["ms"], 100);
+    assert_eq!(commands[1]["include_state"], true);
+    assert_eq!(commands[1]["include_text"], true);
+    assert_eq!(commands[2]["cmd"], "snapshot");
+    assert_eq!(commands[3]["cmd"], "quit");
+}
+
+fn decode_base64(text: &str) -> Vec<u8> {
+    fn value(byte: u8) -> u32 {
+        match byte {
+            b'A'..=b'Z' => u32::from(byte - b'A'),
+            b'a'..=b'z' => u32::from(byte - b'a' + 26),
+            b'0'..=b'9' => u32::from(byte - b'0' + 52),
+            b'+' => 62,
+            b'/' => 63,
+            _ => 0,
+        }
+    }
+    let mut out = Vec::new();
+    let bytes: Vec<u8> = text.bytes().filter(|b| *b != b'=').collect();
+    for chunk in bytes.chunks(4) {
+        let mut acc: u32 = 0;
+        for (index, byte) in chunk.iter().enumerate() {
+            acc |= value(*byte) << (18 - 6 * index);
+        }
+        out.push((acc >> 16) as u8);
+        if chunk.len() > 2 {
+            out.push((acc >> 8) as u8);
+        }
+        if chunk.len() > 3 {
+            out.push(acc as u8);
+        }
+    }
+    out
 }
