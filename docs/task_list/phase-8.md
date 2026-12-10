@@ -40,7 +40,7 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it has 62.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it has 63.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-13 during step 4 (P8-34 was settled by decision T-77). The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
@@ -1299,6 +1299,35 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
     the type a compile error or a red test instead of a silent default.
 - **Acceptance:** no `_` on an input enum in a screen or window handler; the key table maps a key to a scoped command;
   the help is generated from the same table; all screens behave as before (tests).
+
+## Navigation by name (2026-12-10)
+
+### O-165 — Scripts choose an action by its name, never by a count of key presses
+
+- **Owner:** Medium (reviewer Opus)
+- **Priority:** P2. Owner request 2026-12-10 (decision T-80).
+- **Depends on:** P8-62, P8-68 (its scenes)
+- **Files:** `crates/tui/src/headless/**`, `crates/tui/src/screens/{main_menu,settings}/**` (the list of entries made
+  readable), `src/dev_bridge/**`, `docs/tech/dev-bridge.md`, `dev/scenarios/**`, `xtask/src/screenshots/**`,
+  `tests/integration/support/**`, the tests that walk a menu, `docs/tech/test-review.md`
+- **Problem:** a script that reaches a menu entry by pressing Down a fixed number of times breaks silently when the menu
+  changes. The screenshot scene `settings` pressed Down three times; after Statistics and Achievements were added it opened
+  Achievements, and only P8-68 found it. `tests/integration/support/menu.rs` already steps by name, but it keeps its own
+  copy of the order of the menu.
+- **Steps (finding card, two pull requests):**
+  - **a) Review.** Every script that navigates by counted keys: the scenes of `xtask/src/screenshots/**`, the scenarios
+    of `dev/scenarios/**`, the bridge tests, `tests/integration/**` and the interface tests. A table in
+    `docs/tech/test-review.md`: where, what it reaches, how it reaches it.
+  - **b) Plan.** In the first PR body: which ids exist and where they come from.
+  - **c) Remedy, PR 1.** An entry of a menu or a tab of the settings is chosen by a stable id taken from the program's own
+    list (the action names the snapshot already reports), never from a copy: a `Headless` call that selects and opens it
+    through the same input path as a key, and a bridge command (`action` with `id`) that MCP `step` can use too. An
+    unknown id is an error that lists the valid ones.
+  - **d–f) PR 2.** Every script of the review uses the ids; the copied list in `tests/integration/support/menu.rs` goes;
+    tests that only restated a key count are removed with a reason; a test shows that a new menu entry breaks no scene.
+- **Acceptance:** no script or scene reaches a menu entry or a tab by counting key presses (the review table shows each
+  one moved); the screenshot `settings` still shows Settings; an unknown id fails with the list of ids; the arrow keys
+  themselves are still tested where a test is about navigation.
 
 ## Achievements: the rest of the list (2026-12-07)
 
