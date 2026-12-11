@@ -9,6 +9,14 @@ file = "music/calm_1.mid"
 sha512 = "101b5fd0c95b393942d3a8b48506c6fc7be0b9f3429bc807a9c5f7a5ff1fc1827704154d56c6a11063e7a1e94814dca7f9cfae0d8c13c41c97850636b64ff56b"
 
 [[sound]]
+id = "calm_2"
+kind = "music"
+title = "Lifting Mist"
+tags = ["in-game", "calm"]
+file = "music/calm_2.mid"
+sha512 = "43fe84bf45dd4fae74585355a9f7c7c106cc776b8a7b337412792b5e515ce7d376b125601bd80222ae9280a33e6b1d8536d64854bd905ef6250e0d3699d3bdb5"
+
+[[sound]]
 id = "electro_1"
 kind = "music"
 title = "Stock Pulse"
