@@ -66,6 +66,9 @@ Skorpiona.
   jeśli go przyjmie) albo Wyłączony. Ustawia się go w Ustawieniach, na zakładce Rozgrywka, i w szybkich opcjach.
 - **Automatyczne kończenie**: gdy wygrana jest pewna, pozostałe ruchy są wykonywane za Ciebie. Można je wyłączyć;
   wtedy `f` kończy grę, gdy wygrana jest pewna.
+- **Nie ma już ruchów**: gdy gra nie ma żadnego dozwolonego ruchu, okno proponuje cofnięcie, grę od nowa i nową
+  grę. Można je wyłączyć w Ustawieniach, na zakładce Rozgrywka, i w szybkich opcjach; plansza mówi wtedy, że tej
+  gry nie da się już wygrać, i wymienia te klawisze, a podpowiedź (`h`) otwiera okno.
 - **Cofnij i ponów** (`u`, `r`), z opcją gry bez cofania.
 
 ## Klawiatura i mysz
@@ -91,10 +94,10 @@ Ustawienia mają pięć zakładek:
   Efektów menu, gatunki muzyki, miejsce jej odtwarzania, cichnięcie po wygranej i celebrację wygranej. Brzmienie
   zmienia to, jak brzmi każdy efekt i każdy utwór; gatunki wybierają, które utwory grają.
 - **Rozgrywka** zawiera pomoce: panele przewodnika i możliwych ruchów, automatyczne kończenie, szybki ruch, klawisz
-  odrzuconych, siedem [opcji zasad](#opcje-zasad) oraz czyszczenie historii i statystyk.
+  odrzuconych, okno braku ruchów, siedem [opcji zasad](#opcje-zasad) oraz czyszczenie historii i statystyk.
 
-Podgląd obok listy pokazuje zmianę, zanim ją zachowasz, na zakładkach Popularne, Karty i Ekran. Dźwięk i Rozgrywka
-nie mają podglądu i wyśrodkowują swoją listę.
+Podgląd obok listy pokazuje zmianę, zanim ją zachowasz, na zakładkach Popularne, Karty i Ekran. Lista zostaje w
+miejscu, kiedy zmieniasz wartość. Dźwięk i Rozgrywka nie mają podglądu i wyśrodkowują swoją listę.
 
 ## Karty i stół
 

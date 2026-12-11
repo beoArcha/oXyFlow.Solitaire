@@ -68,6 +68,10 @@ Skorpion-Familie.
   Schnelloptionen.
 - **Automatisches Beenden**: Sobald der Gewinn sicher ist, werden die restlichen Züge für dich gespielt. Es lässt sich
   abschalten; `f` stellt das Spiel dann fertig, sobald der Gewinn sicher ist.
+- **Keine Züge mehr**: Wenn ein Spiel keinen gültigen Zug mehr hat, bietet ein Dialog Rückgängig, einen Neustart und ein
+  neues Spiel an. Er lässt sich in den Einstellungen im Reiter Spielablauf und in den Schnelloptionen abschalten; das
+  Spielfeld sagt dann, dass das Spiel nicht mehr zu gewinnen ist, und nennt diese Tasten, und ein Hinweis (`h`) öffnet
+  den Dialog.
 - **Rückgängig und Wiederholen** (`u`, `r`), mit einer Option, ohne Rückgängig zu spielen.
 
 ## Tastatur und Maus
@@ -93,10 +97,12 @@ Die Einstellungen haben fünf Reiter:
   Menüeffekte, die Musikgenres, wo sie spielt, ob die Musik bei einem Gewinn leiser wird und die Gewinnfeiern. Die
   Klangfarbe ändert, wie jeder Effekt und jedes Stück klingt; die Genres wählen, welche Stücke spielen.
 - **Spielablauf** enthält die Hilfen: die Leitfaden- und Züge-Leiste, Automatisches Beenden, den schnellen Zug, die
-  Ablage-Taste, die sieben [Regeloptionen](#regeloptionen) und das Löschen von Verlauf und Statistik.
+  Ablage-Taste, den Kein-Zug-Dialog, die sieben [Regeloptionen](#regeloptionen) und das Löschen von Verlauf und
+  Statistik.
 
-Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst, auf Beliebt, Karten und Bildschirm. Ton und
-Spielablauf haben keine Vorschau und zentrieren ihre Liste.
+Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst, auf Beliebt, Karten und Bildschirm. Die Liste
+bleibt an Ort und Stelle, während du einen Wert änderst. Ton und Spielablauf haben keine Vorschau und zentrieren ihre
+Liste.
 
 ## Karten und Tisch
 

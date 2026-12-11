@@ -65,6 +65,9 @@ Escorpião.
   aceitar a carta) ou Desligado. Ela é definida em Configurações, Jogabilidade, e nas opções rápidas.
 - **Conclusão automática**: quando a vitória é certa, as jogadas restantes são feitas para você. Pode ser desligada; `f`
   então conclui o jogo assim que a vitória é certa.
+- **Sem jogadas restantes**: quando um jogo não tem jogada legal, uma janela oferece desfazer, reiniciar e um novo
+  jogo. Pode ser desligada em Configurações, Jogabilidade e nas opções rápidas; a mesa então diz que o jogo não
+  pode mais ser vencido e nomeia essas teclas, e uma dica (`h`) abre a janela.
 - **Desfazer e refazer** (`u`, `r`), com uma opção para jogar sem desfazer.
 
 ## Teclado e mouse
@@ -90,10 +93,11 @@ Configurações tem cinco abas:
   menu, os gêneros musicais, onde a música toca, se a música suaviza na vitória e as celebrações de vitória. O timbre muda
   o som de cada efeito e de cada peça; os gêneros escolhem quais peças tocam.
 - **Jogabilidade** guarda as ajudas: os painéis guia e de movimentos, a conclusão automática, a jogada rápida, a tecla
-  descarte, as sete [opções de regra](#opções-de-regra) e a limpeza do histórico e das estatísticas.
+  descarte, o diálogo sem jogadas, as sete [opções de regra](#opções-de-regra) e a limpeza do histórico e das
+  estatísticas.
 
-Uma prévia ao lado da lista mostra uma mudança antes de você mantê-la em Populares, Cartas e Tela. Som e Jogabilidade não
-têm prévia e centralizam a lista.
+Uma prévia ao lado da lista mostra uma mudança antes de você mantê-la em Populares, Cartas e Tela. A lista fica no
+lugar enquanto você muda um valor. Som e Jogabilidade não têm prévia e centralizam a lista.
 
 ## Cartas e mesa
 
