@@ -3,10 +3,11 @@
 //! Which variants have curated seeds depends on the shipped table, so a test that expects the empty
 //! message picks a variant the table does not have.
 
-use ratatui::crossterm::event::KeyCode;
+use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
 use crate::app::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
+use crate::input::Input;
 use crate::screens::variant_label_key;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
@@ -314,6 +315,71 @@ fn the_levels_of_another_game_still_open_under_changed_options() {
     assert!(
         h.text()
             .contains(&t("menu.seed.levels_prompt").into_owned())
+    );
+}
+
+fn mouse(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
+    h.send(Input::Mouse(MouseEvent {
+        kind,
+        column,
+        row,
+        modifiers: KeyModifiers::NONE,
+    }));
+}
+
+fn seed_options_with_no_played_game() -> Harness {
+    let mut h = Harness::new();
+    open_game_list(&mut h);
+    h.press(KeyCode::Enter);
+    h
+}
+
+fn click_played_seeds(h: &mut Harness) -> (u16, u16) {
+    let (column, row) = h.find(&t("menu.seed.played")).unwrap_or_default();
+    h.click(column, row);
+    (column, row)
+}
+
+#[test]
+fn the_reason_stays_after_the_click_release_and_a_mouse_move() {
+    let mut h = seed_options_with_no_played_game();
+    let (column, row) = click_played_seeds(&mut h);
+    let reason = t("menu.seed.played_none").into_owned();
+    assert!(h.text().contains(&reason), "{}", h.text());
+    mouse(&mut h, MouseEventKind::Up(MouseButton::Left), column, row);
+    let text = h.text();
+    assert!(text.contains(&reason), "{text}");
+    mouse(&mut h, MouseEventKind::Moved, column + 1, row);
+    let text = h.text();
+    assert!(text.contains(&reason), "{text}");
+    mouse(&mut h, MouseEventKind::Drag(MouseButton::Left), column, row);
+    let text = h.text();
+    assert!(text.contains(&reason), "{text}");
+}
+
+#[test]
+fn the_reason_goes_once_the_next_key_is_pressed_after_a_click() {
+    let mut h = seed_options_with_no_played_game();
+    let (column, row) = click_played_seeds(&mut h);
+    mouse(&mut h, MouseEventKind::Up(MouseButton::Left), column, row);
+    h.press(KeyCode::Up);
+    let text = h.text();
+    assert!(
+        !text.contains(&t("menu.seed.played_none").into_owned()),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_reason_goes_once_the_wheel_turns_after_a_click() {
+    let mut h = seed_options_with_no_played_game();
+    let (column, row) = click_played_seeds(&mut h);
+    mouse(&mut h, MouseEventKind::Up(MouseButton::Left), column, row);
+    mouse(&mut h, MouseEventKind::ScrollDown, column, row);
+    let text = h.text();
+    assert!(
+        !text.contains(&t("menu.seed.played_none").into_owned()),
+        "{text}"
     );
 }
 
