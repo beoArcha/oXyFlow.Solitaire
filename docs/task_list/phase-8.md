@@ -409,6 +409,8 @@ the old paths go last (O-137). The order of lane C is in "Order of work and pair
     never applied to Yukon or Alaska. Generic contract tests check soundness (every solver step expands to legal engine
     moves and reaches the same state; every code round-trips and finds a wrong bit); one shared exhaustive oracle driver
     runs on fixtures that stay in each family.
+  - **Naming:** `search::Finisher` carries both the finishing moves and the stop signal since P8-59; it gets a name for
+    what it is (for example `Hooks`) in the PR that touches the family `mod.rs` files.
 - **Expected changes:** the dead roots of Spider 2 and 4 suits answer `Unwinnable` instead of `Unknown` (the test in
   `spider/tests.rs` that expects `OutOfBudget` is updated knowingly; sound with the default rules only, P7-13 switches
   it off for `spider_deal_empty`); node counts fall for TriPeaks and for every best-first family. No other verdict
