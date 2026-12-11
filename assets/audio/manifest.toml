@@ -49,6 +49,14 @@ file = "music/pop_1.mid"
 sha512 = "893364e19afaf922c783a2db210f94bf4491bf8c94d216da41b540c7ae1b184996e969f12e9ebcca6a25c6aa940344d7c0c47da7f430a9dce53808d43998687e"
 
 [[sound]]
+id = "pop_2"
+kind = "music"
+title = "Windows Down"
+tags = ["in-game", "pop"]
+file = "music/pop_2.mid"
+sha512 = "33ae2166896870966e94b94fdab8cfb10c7df0a11f6b2a690213efc88a89f3cfc219d51670161399543b401fdeee3d6bb204e0b204efa1e0fb8adad151327038"
+
+[[sound]]
 id = "drum_roll_1"
 kind = "win"
 title = "Full Table"
