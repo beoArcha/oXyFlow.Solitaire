@@ -10,6 +10,10 @@ baton = "жезли"
 coin = "монети"
 cup = "кубки"
 sword = "мечі"
+kresti = "крести"
+bubny = "бубны"
+chervi = "черви"
+piki = "пики"
 
 [style]
 spanish = "Іспанський"
