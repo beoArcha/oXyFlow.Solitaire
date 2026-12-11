@@ -302,8 +302,7 @@ felt = "Felt"
 lined = "Lined"
 
 [table]
-low_contrast = "{name} (low contrast)"
-reason = "The cards on this table fail the contrast tests, so it is drawn in the nearest passing shade, {shade}."
+reason = "Low contrast: drawn in the nearest passing shade, {shade}."
 
 [color_vision]
 normal = "Normal"

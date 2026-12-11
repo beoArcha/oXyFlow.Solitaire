@@ -302,8 +302,7 @@ felt = "Filz"
 lined = "Linien"
 
 [table]
-low_contrast = "{name} (zu wenig Kontrast)"
-reason = "Die Karten auf diesem Tisch bestehen den Kontrasttest nicht; der Tisch erscheint im nächsten passenden Ton, {shade}."
+reason = "Zu wenig Kontrast: der Tisch erscheint im nächsten passenden Ton, {shade}."
 
 [color_vision]
 normal = "Normal"

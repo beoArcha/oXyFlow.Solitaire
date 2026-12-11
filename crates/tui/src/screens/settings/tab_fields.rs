@@ -1,4 +1,5 @@
 use super::options::{Field, FontField, GameOptionField, SoundField, SoundSlider};
+#[cfg(test)]
 use super::tabs::Tab;
 use crate::audio::{AudioChannel, MusicGenre};
 use crate::settings::Aid;
@@ -81,9 +82,11 @@ pub(super) const GAMEPLAY_FIELDS: &[Field] = &[
 ];
 
 /// Every canonical tab, in the order its rows are listed.
+#[cfg(test)]
 pub(crate) const CANONICAL_TABS: [Tab; 4] = [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay];
 
 /// Every setting row once, in canonical tab order.
+#[cfg(test)]
 pub(crate) fn canonical_fields() -> impl Iterator<Item = Field> {
     CANONICAL_TABS
         .into_iter()

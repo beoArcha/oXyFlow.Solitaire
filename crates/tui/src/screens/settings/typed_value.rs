@@ -2,6 +2,9 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
 use super::sound_rows::SoundSlider;
 
+/// The most characters the typed level field holds.
+pub(super) const MAX_TYPED_CHARS: usize = 8;
+
 /// The editable number beside a settings slider.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct TypedValue {
@@ -46,7 +49,7 @@ impl TypedValue {
                 self.invalid = false;
                 TypedOutcome::Stay
             }
-            KeyCode::Char(c) if !c.is_control() && self.text.len() < 8 => {
+            KeyCode::Char(c) if !c.is_control() && self.text.len() < MAX_TYPED_CHARS => {
                 self.text.push(c);
                 self.invalid = false;
                 TypedOutcome::Stay

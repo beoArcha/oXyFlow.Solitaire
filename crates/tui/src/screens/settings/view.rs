@@ -9,7 +9,7 @@ use super::arrows::{Arrows, glyphs, locate};
 use super::dependencies::is_blocked;
 use super::options::{Field, SoundField};
 use super::typed_value::TypedValue;
-use super::values::{is_unavailable, line_for_draw};
+use super::values::{is_unavailable, label_width, line_for_draw, widest_value_width};
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
@@ -39,12 +39,9 @@ pub(super) fn is_unavailable_field(field: Field, ctx: &ViewCtx<'_>) -> bool {
     is_unavailable(field, ctx.audio_status.is_ready(), ctx.font)
 }
 
-fn text_width(text: &str) -> u16 {
-    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
-}
-
 fn row_text(
     field: Field,
+    fields: &[Field],
     focused: bool,
     columns: u16,
     typed: Option<&TypedValue>,
@@ -56,24 +53,67 @@ fn row_text(
         ctx.audio_status.is_ready(),
         ctx.sound_styles,
         (columns, ctx.font),
+        fields,
         focused.then(|| glyphs(ctx)),
-        ctx.theme.custom_palette(),
         ctx.glyphs.unicode,
         typed,
     );
     format!("{} {text}", marker(ctx, focused))
 }
 
-/// The columns of the widest row of `fields`, never more than `columns`.
+fn framing_width(field: Field, ctx: &ViewCtx<'_>) -> u16 {
+    if field.is_action() || is_unavailable_field(field, ctx) {
+        2
+    } else if field.is_sound_row() {
+        3
+    } else {
+        4
+    }
+}
+
+fn row_width(
+    field: Field,
+    widest_label: usize,
+    columns: u16,
+    typed: Option<&TypedValue>,
+    ctx: &ViewCtx<'_>,
+) -> u16 {
+    let name = t(field.label_key());
+    let leaders =
+        u16::try_from(widest_label.saturating_sub(name.chars().count() + field.indent()) + 2)
+            .unwrap_or(u16::MAX);
+    let label_segment = u16::try_from(field.indent() + name.chars().count())
+        .unwrap_or(u16::MAX)
+        .saturating_add(1)
+        .saturating_add(leaders);
+    let value = widest_value_width(
+        field,
+        ctx.settings,
+        ctx.audio_status.is_ready(),
+        ctx.sound_styles,
+        (columns, ctx.font),
+        ctx.glyphs.unicode,
+        typed,
+        ctx.theme.custom_palette().is_some(),
+    );
+    2u16.saturating_add(label_segment)
+        .saturating_add(1)
+        .saturating_add(framing_width(field, ctx))
+        .saturating_add(value)
+}
+
+/// The columns of the widest row of `fields`, never more than `columns`. Every row is measured
+/// at the widest value it can take, so the width does not change while a value changes.
 pub(super) fn list_width(
     fields: &[Field],
     columns: u16,
     typed: Option<&TypedValue>,
     ctx: &ViewCtx<'_>,
 ) -> u16 {
+    let widest_label = label_width(fields);
     fields
         .iter()
-        .map(|field| text_width(&row_text(*field, true, columns, typed, ctx)))
+        .map(|field| row_width(*field, widest_label, columns, typed, ctx))
         .max()
         .unwrap_or_default()
         .min(columns)
@@ -151,7 +191,7 @@ pub(super) fn draw_list(
         let index = first_shown + offset;
         let focused = index == focus;
         let blocked = is_blocked(field, ctx);
-        let text = row_text(field, focused, columns, typed, ctx);
+        let text = row_text(field, fields, focused, columns, typed, ctx);
         let cell = Rect::new(area.x, area.y + dy, row_width, 1);
         let style = if focused {
             ctx.theme.focus()

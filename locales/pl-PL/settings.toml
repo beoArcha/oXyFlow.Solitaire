@@ -302,8 +302,7 @@ felt = "Filc"
 lined = "Liniowany"
 
 [table]
-low_contrast = "{name} (słaby kontrast)"
-reason = "Karty na tym stole nie przechodzą testu kontrastu; stół jest rysowany w najbliższym odcieniu, który go przechodzi, {shade}."
+reason = "Słaby kontrast: rysowany w najbliższym odcieniu, który go przechodzi, {shade}."
 
 [color_vision]
 normal = "Normalne"

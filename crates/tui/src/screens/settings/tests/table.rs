@@ -1,9 +1,9 @@
 //! The Table color and Table texture rows (P3-32): the presets and feels in order, their localized names,
-//! and the low-contrast marker on a colour that fails the table tests in its theme.
+//! and a plain value name even for a colour that fails the table tests in its theme.
 
 use super::super::options::{Field, Step};
 use super::{changed, value};
-use crate::i18n::{t, tf};
+use crate::i18n::t;
 use crate::settings::{Settings, TableColour, TableFeel};
 use crate::theme::ThemeId;
 use crate::theme::table::felt_for;
@@ -73,7 +73,7 @@ fn each_colour_and_feel_shows_its_localized_name() {
 }
 
 #[test]
-fn a_colour_that_fails_the_table_tests_is_marked_low_contrast_in_its_value() {
+fn a_colour_that_fails_the_table_tests_keeps_its_plain_name_in_its_value() {
     let mut marked = 0;
     for theme in ThemeId::ALL {
         for colour in TableColour::ALL {
@@ -82,18 +82,15 @@ fn a_colour_that_fails_the_table_tests_is_marked_low_contrast_in_its_value() {
                 table_colour: colour,
                 ..Settings::default()
             };
-            let name = t(colour.label_key()).into_owned();
-            let text = value(Field::TableColour, &settings);
-            if felt_for(theme, colour).shifted {
+            let shifted = felt_for(theme, colour).shifted;
+            if shifted {
                 marked += 1;
-                assert_eq!(
-                    text,
-                    tf("settings.table.low_contrast", &[("name", &name)]),
-                    "{theme:?} {colour:?}"
-                );
-            } else {
-                assert_eq!(text, name, "{theme:?} {colour:?}");
             }
+            assert_eq!(
+                value(Field::TableColour, &settings),
+                t(colour.label_key()).into_owned(),
+                "{theme:?} {colour:?} shifted={shifted}"
+            );
         }
     }
     assert!(marked > 0);

@@ -302,8 +302,7 @@ felt = "Vilt"
 lined = "Gelijnd"
 
 [table]
-low_contrast = "{name} (weinig contrast)"
-reason = "De kaarten op deze tafel halen de contrasttest niet; de tafel wordt getoond in de dichtstbijzijnde tint die dat wel doet, {shade}."
+reason = "Weinig contrast: getoond in de dichtstbijzijnde tint die wel slaagt, {shade}."
 
 [color_vision]
 normal = "Normaal"
