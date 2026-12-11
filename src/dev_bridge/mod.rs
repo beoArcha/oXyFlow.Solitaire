@@ -4,6 +4,8 @@
 mod capture;
 pub mod entry;
 mod error;
+mod events;
+mod export;
 mod handlers;
 #[cfg(test)]
 mod image_tests;
@@ -225,6 +227,7 @@ impl BridgeSession {
             Command::Resize(args) => self.handle_resize(args),
             Command::Tick(args) => self.handle_tick(args),
             Command::Snapshot(args) => self.handle_snapshot(args),
+            Command::Export(args) => self.handle_export(args),
             Command::Quit => unreachable!(),
         }
     }
@@ -274,13 +277,14 @@ fn command_name(cmd: &Command) -> &'static str {
         Command::Resize(_) => "resize",
         Command::Tick(_) => "tick",
         Command::Snapshot(_) => "snapshot",
+        Command::Export(_) => "export",
         Command::Quit => "quit",
     }
 }
 
 /// The names of the commands of the protocol.
-pub(super) const COMMANDS: [&str; 7] = [
-    "start", "key", "mouse", "resize", "tick", "snapshot", "quit",
+pub(super) const COMMANDS: [&str; 8] = [
+    "start", "key", "mouse", "resize", "tick", "snapshot", "export", "quit",
 ];
 
 fn parse_command(line: &str) -> Result<Command, ProtocolError> {
