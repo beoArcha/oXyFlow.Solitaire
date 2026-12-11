@@ -8,6 +8,7 @@ use super::aura::painted;
 use super::finish::{KLONDIKE_SEED, at_forced_win, is_won};
 use super::*;
 use crate::app::{App, Deps, DisplayDeps, Modal, Screen, Zone};
+use crate::export::NullExporter;
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{Aid, Aids, AuraMode, Settings};
 use crate::test_doubles::{ClipboardLog, RecordingClipboard, SharedStorage, sound_styles};
@@ -366,6 +367,7 @@ fn g_and_v_save_immediately_and_survive_a_restart() {
         storage: Box::new(SharedStorage(std::rc::Rc::clone(&storage))),
         audio: Box::new(RecordingAudio(audio)),
         clipboard: Box::new(RecordingClipboard(clipboard)),
+        exporter: Box::new(NullExporter),
         caps: TRUE_COLOR,
         seeds: Box::new(|| 5),
         celebration_seed: 0,

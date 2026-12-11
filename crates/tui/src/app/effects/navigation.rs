@@ -1,7 +1,8 @@
 //! Changing screens and loading what each screen shows: the menu history, the statistics, the
-//! earned achievements and the clipboard announcement of a copied seed.
+//! earned achievements, the clipboard announcement of a copied seed and the export of a game.
 
 use super::super::{App, Modal, Screen};
+use crate::export::{DEFAULT_EXPORT_FORMAT, DEFAULT_EXPORT_VIEW, ExportRequest};
 
 impl App {
     pub(in crate::app) fn goto(&mut self, screen: Screen) {
@@ -100,5 +101,28 @@ impl App {
         };
         self.screens.stats.announce_copy(seed, copied);
         self.screens.board.announce_copy(seed, copied);
+    }
+
+    /// Writes the export of the running game and announces the file it wrote, or why there is none.
+    /// A failure is logged here, once per attempt, and the game goes on.
+    pub(super) fn export_game(&mut self) {
+        let Some(session) = self.screens.board.session() else {
+            return;
+        };
+        let elapsed_seconds = self.screens.board.elapsed(self.now).as_secs();
+        let request = ExportRequest {
+            session,
+            view: DEFAULT_EXPORT_VIEW,
+            format: DEFAULT_EXPORT_FORMAT,
+            elapsed_seconds,
+        };
+        let outcome = match self.exporter.export(request) {
+            Ok(path) => Some(path),
+            Err(error) => {
+                tracing::warn!(%error, "the game could not be exported");
+                None
+            }
+        };
+        self.screens.board.announce_export(outcome);
     }
 }

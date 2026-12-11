@@ -78,7 +78,7 @@ const fn general(action: Action, keys: &'static [KeySpec]) -> Binding {
 }
 
 /// Every key binding of the application. Order is the order of the help overlay.
-pub const KEY_TABLE: [Binding; 49] = [
+pub const KEY_TABLE: [Binding; 50] = [
     nav(
         Nav::Up,
         Scope::Global,
@@ -172,6 +172,7 @@ pub const KEY_TABLE: [Binding; 49] = [
     board(BoardCommand::Pause, HelpGroup::Game, &[KeySpec::ch('p')]),
     board(BoardCommand::Menu, HelpGroup::Game, &[KeySpec::ch('m')]),
     board(BoardCommand::CopySeed, HelpGroup::Game, &[KeySpec::ch('c')]),
+    board(BoardCommand::Export, HelpGroup::Game, &[KeySpec::ch('x')]),
     game_select(GameSelectCommand::Search, &[KeySpec::ch('/')]),
     game_select(GameSelectCommand::ToggleFavourite, &[KeySpec::ch('f')]),
     game_select(GameSelectCommand::ToggleUndo, &[KeySpec::ch('u')]),

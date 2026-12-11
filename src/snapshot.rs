@@ -5,14 +5,19 @@
 //! the board, P8-41 beside the developer pictures.
 
 mod build;
+mod file;
 mod model;
 mod rules;
 #[cfg(test)]
 mod tests;
 
+pub use file::FOLDER;
 pub use model::{Counters, Export, PileExport};
 
+use std::path::{Path, PathBuf};
+
 use oxysol_core::Session;
+use oxysol_tui::{ExportError, ExportFormat, ExportRequest, ExportView, Exporter, Zone};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -74,4 +79,42 @@ fn with_final_newline(mut text: String) -> String {
         text.push('\n');
     }
     text
+}
+
+/// The exporter the game uses: the pure export above, written into [`FOLDER`] beside the database
+/// and named after the game, the date and the time (P8-40).
+pub struct FileExporter {
+    folder: PathBuf,
+    zone: Zone,
+}
+
+impl FileExporter {
+    /// An exporter that writes into `snapshots` under `data_dir`, in the zone of the history.
+    pub fn new(data_dir: &Path, zone: Zone) -> Self {
+        Self {
+            folder: data_dir.join(FOLDER),
+            zone,
+        }
+    }
+}
+
+impl Exporter for FileExporter {
+    fn export(&mut self, request: ExportRequest<'_>) -> Result<PathBuf, ExportError> {
+        let view = match request.view {
+            ExportView::Player => View::Player,
+            ExportView::Full => View::Full,
+        };
+        let format = match request.format {
+            ExportFormat::Json => Format::Json,
+            ExportFormat::Toml => Format::Toml,
+        };
+        let text = export(request.session, view, format, request.elapsed_seconds)
+            .map_err(|error| ExportError::Io(std::io::Error::other(error)))?;
+        let game = request.session.variant().spec().name;
+        let extension = match format {
+            Format::Json => "json",
+            Format::Toml => "toml",
+        };
+        file::write(&self.folder, game, file::now(self.zone), extension, &text)
+    }
 }

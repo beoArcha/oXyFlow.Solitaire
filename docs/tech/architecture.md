@@ -399,6 +399,7 @@ pub struct Deps {
     pub storage: Box<dyn Storage>,
     pub audio: Box<dyn Audio>,
     pub clipboard: Box<dyn Clipboard>,
+    pub exporter: Box<dyn Exporter>,      // writes the export of the game (P8-40); the TUI never sees a file
     pub caps: TerminalCaps,
     pub seeds: Box<dyn FnMut() -> u64>,   // fresh seed for "New game"; a typed seed bypasses it
     pub celebration_seed: u64,            // entertainment RNG seed for win celebrations (T-54)
@@ -668,6 +669,13 @@ pub struct NullClipboard;                                // every copy fails wit
   is wider than the board, but a fixed tail always stays: `?: keys` and `Esc: menu` (while cards are carried Esc
   puts them back, so the tail is `?: keys` only). `screens/board/guidance.rs` builds both rows from the
   controller state and `Session` (`legal_moves`, `hint`, `can_undo`/`can_redo`); no rule is decided in the TUI.
+  `BoardCommand::Export` (key `x`, help group Game, P8-40) writes the export of the running game through
+  `Deps::exporter` (`oxysol_tui::Exporter`; `oxysol` implements it as `snapshot::FileExporter`) and puts the
+  file name in the event slot as `board.status.exported`; a failed export says `board.status.export_failed`
+  and the log keeps the cause, and the game goes on. Its mouse button is its row in the Possible moves panel,
+  which the window of a narrow screen lists. The event row keeps the end of a long name (`clip_start` in
+  `screens/board/status.rs`, one cell of `…` in Unicode and `...` in ASCII), so the date, the time and the
+  extension stay readable.
   `BoardCommand::WasteQuickMove` (key `e`, help group Board) obeys `Settings::waste_key` (`WasteKey { Off, SemiAutomatic, Automatic }`
   in `settings/waste_key.rs`, default `Automatic`; `Settings::effective_waste_key()` is `Off` while `quick_move` is
   false, and the board keeps that effective value). With `quick_move` off, `e` refuses with `board.status.quick_off`;

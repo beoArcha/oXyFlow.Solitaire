@@ -48,6 +48,17 @@ engine's pile order, legal moves follow the engine's order, and there are no tim
 hash maps in the structure. Both formats end with one newline; TOML groups its scalar
 fields before its tables, as TOML requires.
 
+# In the game
+
+The board command `x` (help group Game, P8-40) writes the export of the game being played into
+`snapshots/` beside the database, as `<game>-<YYYYMMDD>-<HHMMSS>.json` in local time (UTC when the
+system offset is unknown), or `.toml` when the format setting says so. The name is never reused: an
+export that lands in the same second gets `-2`, `-3`, ... before the extension, and an existing file
+is never touched; a file an export created and could not finish is removed. The status line names
+the file it wrote, and a failure is announced in the same line while the log keeps the cause. The
+board asks for the player view in JSON; the view and the format become settings of their own in a
+later card, and the dev bridge asks for the full view (P8-41).
+
 # Caveats
 
 - The seed is a decimal **string** (`"seed": "42"`), not a number: a `u64` seed can exceed

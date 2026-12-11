@@ -11,7 +11,7 @@ use ratatui::text::Line;
 use ratatui::widgets::{Block, Paragraph};
 
 use super::guidance::Guidance;
-use super::status::{Tone, fit_notice};
+use super::status::{Event, Tone, clip_start, fit_notice};
 use crate::action::Action;
 use crate::i18n::tf;
 use crate::screens::ViewCtx;
@@ -55,7 +55,7 @@ fn draw_now(
     frame: &mut Frame,
     area: Rect,
     guidance: &Guidance,
-    event: Option<&(String, Tone)>,
+    event: Option<&Event>,
     ctx: &ViewCtx<'_>,
 ) {
     let width = usize::from(area.width);
@@ -65,10 +65,15 @@ fn draw_now(
         .chars()
         .count();
     let shown = event
-        .map(|(text, tone)| {
-            let sign = event_sign(*tone, ctx.glyphs.unicode);
-            let body = clip(text, budget.saturating_sub(sign.chars().count()));
-            (format!("{sign}{body}"), *tone)
+        .map(|event| {
+            let sign = event_sign(event.tone, ctx.glyphs.unicode);
+            let room = budget.saturating_sub(sign.chars().count());
+            let body = if event.from_end {
+                clip_start(&event.text, room, ctx.glyphs.unicode)
+            } else {
+                clip(&event.text, room)
+            };
+            (format!("{sign}{body}"), event.tone)
         })
         .or_else(|| {
             ctx.notice
@@ -118,7 +123,7 @@ pub(super) fn draw(
     now: Rect,
     possible: Rect,
     guidance: Option<&Guidance>,
-    event: Option<&(String, Tone)>,
+    event: Option<&Event>,
     ctx: &ViewCtx<'_>,
 ) -> Buttons {
     let surface = ctx.theme.style(Token::Text, Token::Surface);

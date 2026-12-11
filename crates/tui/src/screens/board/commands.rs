@@ -54,11 +54,13 @@ impl BoardScreen {
                     | BoardCommand::Restart
                     | BoardCommand::NewGame
                     | BoardCommand::Pause
-                    | BoardCommand::CopySeed,
+                    | BoardCommand::CopySeed
+                    | BoardCommand::Export,
                 ) => Effect::None,
             };
         }
         self.copy_note = None;
+        self.export_note = None;
         self.status = None;
         self.hint_note = false;
         match action {
@@ -106,6 +108,7 @@ impl BoardScreen {
                     .session
                     .as_ref()
                     .map_or(Effect::None, |session| Effect::CopySeed(session.seed())),
+                BoardCommand::Export => Effect::Export,
                 BoardCommand::Guide | BoardCommand::Moves | BoardCommand::Options => Effect::None,
             },
         }

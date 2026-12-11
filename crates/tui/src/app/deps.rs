@@ -4,6 +4,7 @@ use super::display::DisplayDeps;
 use crate::audio::{Audio, StyleInfo};
 use crate::caps::TerminalCaps;
 use crate::clipboard::Clipboard;
+use crate::export::Exporter;
 use crate::solver::Solver;
 use crate::storage::Storage;
 use crate::theme::UserTheme;
@@ -13,6 +14,7 @@ pub struct Deps {
     pub storage: Box<dyn Storage>,
     pub audio: Box<dyn Audio>,
     pub clipboard: Box<dyn Clipboard>,
+    pub exporter: Box<dyn Exporter>,
     pub caps: TerminalCaps,
     /// Fresh seed for "New game"; a typed seed bypasses it.
     pub seeds: Box<dyn FnMut() -> u64>,

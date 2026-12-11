@@ -142,6 +142,7 @@ pub(crate) const fn board_entry(action: BoardInput) -> Option<&'static BoardEntr
             BoardCommand::Options => Some(19),
             BoardCommand::Pause => Some(20),
             BoardCommand::Moves => Some(21),
+            BoardCommand::Export => Some(22),
             BoardCommand::Menu => None,
         },
     };

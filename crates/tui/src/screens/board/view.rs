@@ -11,7 +11,7 @@ use ratatui::widgets::{Block, Paragraph};
 use super::controls;
 use super::guidance::Guidance;
 use super::header::Facts;
-use super::status::Tone;
+use super::status::Event;
 use super::{BoardScreen, counters};
 use crate::layout;
 use crate::screens::ViewCtx;
@@ -27,7 +27,7 @@ pub(super) struct Scene<'a> {
     pub facts: Option<&'a Facts>,
     pub undo_allowed: bool,
     pub marks: &'a Marks,
-    pub event: Option<&'a (String, Tone)>,
+    pub event: Option<&'a Event>,
     pub covered: bool,
     pub guidance: Option<&'a Guidance>,
     pub chrome: layout::Chrome,

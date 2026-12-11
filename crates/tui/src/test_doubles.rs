@@ -2,6 +2,7 @@
 //! a recording clipboard and the sound styles of the test application.
 
 use std::cell::RefCell;
+use std::path::PathBuf;
 use std::rc::Rc;
 
 use oxysol_core::Variant;
@@ -9,6 +10,7 @@ use oxysol_core::achievements::{CounterChange, Counters};
 
 use crate::audio::StyleInfo;
 use crate::clipboard::{Clipboard, ClipboardError};
+use crate::export::{ExportError, ExportFormat, ExportRequest, ExportView, Exporter};
 use crate::settings::Settings;
 use crate::solver::Proof;
 use crate::storage::memory::MemoryStorage;
@@ -118,6 +120,45 @@ impl Clipboard for RecordingClipboard {
         }
         log.copies.push(text.to_owned());
         Ok(())
+    }
+}
+
+/// One export a test application was asked for.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExportedGame {
+    /// The stable name of the variant asked for.
+    pub game: String,
+    pub view: ExportView,
+    pub format: ExportFormat,
+    pub elapsed_seconds: u64,
+}
+
+/// What the recording exporter was asked for.
+#[derive(Debug, Default)]
+pub struct ExporterLog {
+    /// Every export, in order.
+    pub exports: Vec<ExportedGame>,
+    /// While set, every export fails and no request is recorded.
+    pub failing: bool,
+}
+
+/// Exporter double: records each request and names the file it "wrote".
+pub struct RecordingExporter(pub Rc<RefCell<ExporterLog>>);
+
+impl Exporter for RecordingExporter {
+    fn export(&mut self, request: ExportRequest<'_>) -> Result<PathBuf, ExportError> {
+        let mut log = self.0.borrow_mut();
+        if log.failing {
+            return Err(ExportError::Unavailable);
+        }
+        let game = request.session.variant().spec().name.to_owned();
+        log.exports.push(ExportedGame {
+            game: game.clone(),
+            view: request.view,
+            format: request.format,
+            elapsed_seconds: request.elapsed_seconds,
+        });
+        Ok(PathBuf::from("snapshots").join(format!("{game}-20261212-101530.json")))
     }
 }
 

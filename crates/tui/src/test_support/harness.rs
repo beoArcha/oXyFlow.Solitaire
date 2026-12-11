@@ -18,8 +18,8 @@ use crate::storage::memory::MemoryStorage;
 use crate::theme::{Theme, UserTheme};
 
 use super::{
-    AudioLog, ClipboardLog, RecordingAudio, RecordingClipboard, SharedStorage, StubSolver,
-    StubState, TEST_VERSION, TRUE_COLOR, lines_without_pane, pane_cells,
+    AudioLog, ClipboardLog, ExporterLog, RecordingAudio, RecordingClipboard, RecordingExporter,
+    SharedStorage, StubSolver, StubState, TEST_VERSION, TRUE_COLOR, lines_without_pane, pane_cells,
 };
 
 /// An application with its storage, doubles and terminal, driven one input at a time.
@@ -30,6 +30,7 @@ pub struct Harness {
     pub storage: Rc<RefCell<MemoryStorage>>,
     pub audio: Rc<RefCell<AudioLog>>,
     pub clipboard: Rc<RefCell<ClipboardLog>>,
+    pub exporter: Rc<RefCell<ExporterLog>>,
     pub solver: Rc<RefCell<StubState>>,
     pub now: Instant,
 }
@@ -122,12 +123,14 @@ impl Harness {
         let storage = Rc::new(RefCell::new(storage));
         let audio = Rc::new(RefCell::new(AudioLog::default()));
         let clipboard = Rc::new(RefCell::new(ClipboardLog::default()));
+        let exporter = Rc::new(RefCell::new(ExporterLog::default()));
         let solver = Rc::new(RefCell::new(StubState::default()));
         let mut next_seed = 41_u64;
         let app = App::new(Deps {
             storage: Box::new(SharedStorage(Rc::clone(&storage))),
             audio: Box::new(RecordingAudio(Rc::clone(&audio))),
             clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
+            exporter: Box::new(RecordingExporter(Rc::clone(&exporter))),
             caps,
             seeds: Box::new(move || {
                 next_seed += 1;
@@ -150,6 +153,7 @@ impl Harness {
             storage,
             audio,
             clipboard,
+            exporter,
             solver,
             now: Instant::now(),
         }

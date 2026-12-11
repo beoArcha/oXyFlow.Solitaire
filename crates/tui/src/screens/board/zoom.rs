@@ -49,7 +49,8 @@ impl BoardScreen {
             | BoardCommand::NewGame
             | BoardCommand::Pause
             | BoardCommand::Menu
-            | BoardCommand::CopySeed => return Effect::None,
+            | BoardCommand::CopySeed
+            | BoardCommand::Export => return Effect::None,
         };
         let Some((shown, largest)) = self.card_sizes() else {
             return Effect::None;
