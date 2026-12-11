@@ -72,19 +72,27 @@ fn test_find_python_probe_reports_missing_program_as_not_found() {
 
 #[test]
 fn test_glyph_sources_pair_svg_with_registry_and_skip_entries_without_art() {
+    let dir = scratch("pair");
+    write(
+        &dir.path().join("fronts/international/glyphs/spade.svg"),
+        SVG_HEAD,
+    );
+    write(&dir.path().join("backs/lattice/glyphs/tile.svg"), SVG_HEAD);
     let glyphs = glyphs_of(&[
         ("fronts/international/spade", 0xE6BC),
         ("backs/lattice/tile", 0xE6D8),
         ("fronts/international/heart", 0xE6BD),
     ]);
-    let sources = glyph_sources(&fixtures().join("cards"), &glyphs).unwrap();
+
+    let sources = glyph_sources(dir.path(), &glyphs).unwrap();
+
     assert_eq!(sources.files.len(), 2);
     assert_eq!(
         sources.files[0],
         Source {
             key: "fronts/international/spade".to_owned(),
             code: 0xE6BC,
-            svg: fixtures().join("cards/fronts/international/glyphs/spade.svg"),
+            svg: dir.path().join("fronts/international/glyphs/spade.svg"),
         }
     );
     assert_eq!(sources.skipped, ["fronts/international/heart"]);
@@ -92,8 +100,16 @@ fn test_glyph_sources_pair_svg_with_registry_and_skip_entries_without_art() {
 
 #[test]
 fn test_glyph_sources_name_the_svg_without_registry_entry() {
+    let dir = scratch("unregistered");
+    write(
+        &dir.path().join("fronts/international/glyphs/spade.svg"),
+        SVG_HEAD,
+    );
+    write(&dir.path().join("backs/lattice/glyphs/tile.svg"), SVG_HEAD);
     let glyphs = glyphs_of(&[("fronts/international/spade", 0xE6BC)]);
-    let error = glyph_sources(&fixtures().join("cards"), &glyphs).unwrap_err();
+
+    let error = glyph_sources(dir.path(), &glyphs).unwrap_err();
+
     match error {
         FontsError::Glyph { path, reason } => {
             assert!(path.ends_with("tile.svg"), "{}", path.display());
