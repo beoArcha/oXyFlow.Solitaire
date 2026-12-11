@@ -158,6 +158,60 @@ fn a_card_without_a_files_line_names_nothing() {
 }
 
 #[test]
+fn a_files_bullet_wrapped_over_two_lines_yields_every_path() {
+    let text = "### O-70 — Wrapped\n\n- **Files:** `a.rs`, `b.rs`,\n  `c.rs`\n- **Scope:** nothing\n";
+
+    let card = card::parse(text, "O-70").expect("the card exists");
+
+    assert_eq!(card.patterns, words(&["a.rs", "b.rs", "c.rs"]));
+}
+
+#[test]
+fn a_files_bullet_wrapped_over_three_lines_yields_every_path() {
+    let text = "### O-70 — Wrapped\n\n- **Files:** `a.rs`,\n  `b.rs`, `c.rs`,\n  `d.rs`\n- **Scope:** nothing\n";
+
+    let card = card::parse(text, "O-70").expect("the card exists");
+
+    assert_eq!(card.patterns, words(&["a.rs", "b.rs", "c.rs", "d.rs"]));
+}
+
+#[test]
+fn a_following_problem_bullet_is_not_read_as_files() {
+    let text = "### O-70 — Wrapped\n\n- **Files:** `a.rs`,\n  `b.rs`\n- **Problem:** see `decoy.rs`\n";
+
+    let card = card::parse(text, "O-70").expect("the card exists");
+
+    assert_eq!(card.patterns, words(&["a.rs", "b.rs"]));
+}
+
+#[test]
+fn a_files_value_stops_at_a_blank_line() {
+    let text = "### O-70 — Wrapped\n\n- **Files:** `a.rs`,\n  `b.rs`\n\n`decoy.rs`\n";
+
+    let card = card::parse(text, "O-70").expect("the card exists");
+
+    assert_eq!(card.patterns, words(&["a.rs", "b.rs"]));
+}
+
+#[test]
+fn a_numbered_item_ends_the_files_value() {
+    let text = "### O-70 — Wrapped\n\n- **Files:** `a.rs`,\n  `b.rs`\n1. see `decoy.rs`\n";
+
+    let card = card::parse(text, "O-70").expect("the card exists");
+
+    assert_eq!(card.patterns, words(&["a.rs", "b.rs"]));
+}
+
+#[test]
+fn a_wrapped_shared_files_bullet_yields_every_path() {
+    let text = "### O-70 — Wrapped\n\n- **Shared files:** `a.rs`,\n  `b.rs`\n- **Scope:** nothing\n";
+
+    let card = card::parse(text, "O-70").expect("the card exists");
+
+    assert_eq!(card.patterns, words(&["a.rs", "b.rs"]));
+}
+
+#[test]
 fn double_star_matches_any_depth_and_zero_segments() {
     assert!(matches("xtask/src/**", "xtask/src/main.rs"));
     assert!(matches("xtask/src/**", "xtask/src/lint/mod.rs"));
@@ -180,6 +234,67 @@ fn star_and_question_mark_stay_inside_one_segment() {
 fn an_exact_path_matches_only_itself() {
     assert!(matches("AGENTS.md", "AGENTS.md"));
     assert!(!matches("AGENTS.md", "docs/AGENTS.md"));
+}
+
+#[test]
+fn braces_match_each_alternative() {
+    assert!(matches(
+        "crates/core/src/solver/{packed,hash,mod}.rs",
+        "crates/core/src/solver/packed.rs"
+    ));
+    assert!(matches(
+        "crates/core/src/solver/{packed,hash,mod}.rs",
+        "crates/core/src/solver/hash.rs"
+    ));
+    assert!(matches(
+        "crates/core/src/solver/{packed,hash,mod}.rs",
+        "crates/core/src/solver/mod.rs"
+    ));
+}
+
+#[test]
+fn braces_match_nothing_else() {
+    assert!(!matches(
+        "crates/core/src/solver/{packed,hash,mod}.rs",
+        "crates/core/src/solver/other.rs"
+    ));
+    assert!(!matches(
+        "crates/core/src/solver/{packed,hash,mod}.rs",
+        "crates/core/src/solver/{packed,hash,mod}.rs"
+    ));
+    assert!(!matches(
+        "crates/core/src/solver/{packed,hash,mod}.rs",
+        "crates/core/src/solver/packedhash.rs"
+    ));
+}
+
+#[test]
+fn braces_beside_a_star_match() {
+    assert!(matches(
+        "xtask/src/check/{bridge,mod}*.rs",
+        "xtask/src/check/bridge.rs"
+    ));
+    assert!(matches(
+        "xtask/src/check/{bridge,mod}*.rs",
+        "xtask/src/check/mod_foo.rs"
+    ));
+    assert!(!matches(
+        "xtask/src/check/{bridge,mod}*.rs",
+        "xtask/src/check/other.rs"
+    ));
+}
+
+#[test]
+fn braces_beside_double_star_match() {
+    assert!(matches("**/{packed,hash}.rs", "packed.rs"));
+    assert!(matches("**/{packed,hash}.rs", "crates/core/src/solver/hash.rs"));
+    assert!(!matches("**/{packed,hash}.rs", "crates/core/src/solver/mod.rs"));
+}
+
+#[test]
+fn an_unmatched_open_brace_matches_only_the_literal_path() {
+    assert!(matches("docs/{a.rs", "docs/{a.rs"));
+    assert!(!matches("docs/{a.rs", "docs/a.rs"));
 }
 
 #[test]
