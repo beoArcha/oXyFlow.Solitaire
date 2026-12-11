@@ -1,6 +1,7 @@
 //! Depth-first search with a visited set: children in the order of [`Model::steps`], one clone per
 //! child, memory proportional to the depth plus the visited keys.
 
+use super::visited::{VisitedKey, VisitedSet, VisitedTable};
 use super::{Finisher, Model, Outcome, Searched, solution};
 use crate::moves::Move;
 use crate::solver::hash::seen_with_budget;
@@ -42,6 +43,13 @@ impl<M: Model> Arena<M> {
     }
 }
 
+fn dead_root() -> Searched {
+    Searched {
+        outcome: Outcome::Exhausted,
+        nodes: 1,
+    }
+}
+
 pub(super) fn search<M: Model>(
     root: &M,
     prefix: &[Move],
@@ -49,12 +57,38 @@ pub(super) fn search<M: Model>(
     finish: Finisher,
 ) -> Searched {
     if root.is_dead() {
-        return Searched {
-            outcome: Outcome::Exhausted,
-            nodes: 1,
-        };
+        return dead_root();
     }
-    let mut seen = seen_with_budget(budget);
+    search_with(root, prefix, budget, seen_with_budget(budget), finish).0
+}
+
+pub(in crate::solver) fn search_with_table<M>(
+    root: &M,
+    prefix: &[Move],
+    budget: u64,
+    finish: Finisher,
+) -> Searched
+where
+    M: Model,
+    M::Key: VisitedKey,
+{
+    if root.is_dead() {
+        return dead_root();
+    }
+    let seen = VisitedTable::with_budget(budget);
+    let initial_capacity = seen.capacity();
+    let (searched, seen) = search_with(root, prefix, budget, seen, finish);
+    debug_assert_eq!(seen.capacity(), initial_capacity);
+    searched
+}
+
+fn search_with<M: Model, V: VisitedSet<M::Key>>(
+    root: &M,
+    prefix: &[Move],
+    budget: u64,
+    mut seen: V,
+    finish: Finisher,
+) -> (Searched, V) {
     seen.insert(root.key());
     let mut nodes = 1u64;
     let mut arena = Arena {
@@ -66,10 +100,13 @@ pub(super) fn search<M: Model>(
     let mut sink = Vec::new();
     loop {
         let Some(top) = stack.last_mut() else {
-            return Searched {
-                outcome: Outcome::Exhausted,
-                nodes,
-            };
+            return (
+                Searched {
+                    outcome: Outcome::Exhausted,
+                    nodes,
+                },
+                seen,
+            );
         };
         let Some(step) = arena.step(top) else {
             arena.steps.truncate(top.start);
@@ -85,18 +122,24 @@ pub(super) fn search<M: Model>(
             continue;
         }
         if nodes >= budget {
-            return Searched {
-                outcome: Outcome::OutOfBudget,
-                nodes,
-            };
+            return (
+                Searched {
+                    outcome: Outcome::OutOfBudget,
+                    nodes,
+                },
+                seen,
+            );
         }
         nodes += 1;
         path.push(step);
         if let Some(moves) = solution(root, prefix, &path, &child, finish) {
-            return Searched {
-                outcome: Outcome::Won(moves),
-                nodes,
-            };
+            return (
+                Searched {
+                    outcome: Outcome::Won(moves),
+                    nodes,
+                },
+                seen,
+            );
         }
         stack.push(arena.frame(child));
     }

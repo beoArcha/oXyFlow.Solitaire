@@ -15,7 +15,7 @@ pub(in crate::solver) use position::Position;
 
 use crate::moves::Move;
 use crate::pile::PileRef;
-use crate::solver::search::Model;
+use crate::solver::search::{Finisher, Model, Searched, run_depth_first_table};
 use steps::Step;
 
 fn tableau(column: u8) -> PileRef {
@@ -51,13 +51,13 @@ impl Position {
 
 impl Model for Position {
     type Step = Step;
-    type Key = u64;
+    type Key = u32;
 
     fn is_won(&self) -> bool {
         Position::is_won(self)
     }
 
-    fn key(&self) -> u64 {
+    fn key(&self) -> u32 {
         Position::key(self)
     }
 
@@ -73,5 +73,9 @@ impl Model for Position {
 
     fn is_dead(&self) -> bool {
         Position::is_dead(self)
+    }
+
+    fn search_depth_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
+        run_depth_first_table(self, prefix, budget, finish)
     }
 }

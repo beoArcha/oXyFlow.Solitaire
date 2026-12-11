@@ -3,7 +3,7 @@
 //! limit bounds the memory too. The steps come from [`Model::ranked_steps`], which may leave some
 //! out, so giving up is always `OutOfBudget`, never `Exhausted`.
 
-use super::best_first::{Chunks, Store, Whole};
+use super::best_first::{Chunks, Store, Whole, new_open_heap, push_open};
 use super::{Finisher, Model, Outcome, Searched, path_to, solution};
 use crate::solver::hash::seen_with_budget;
 use std::cmp::Reverse;
@@ -28,6 +28,7 @@ struct Tree<'a, M: Model, S: Store<M>> {
     store: &'a S,
     nodes: Chunks<Node<S::Kept, M::Step>>,
     open: BinaryHeap<Reverse<(u32, Reverse<u32>)>>,
+    max_open: usize,
     g_weight: u32,
 }
 
@@ -43,7 +44,11 @@ impl<M: Model, S: Store<M>> Tree<'_, M, S> {
             step,
             depth,
         });
-        self.open.push(Reverse((priority, Reverse(id))));
+        push_open(
+            &mut self.open,
+            self.max_open,
+            Reverse((priority, Reverse(id))),
+        );
         Some(())
     }
 
@@ -85,12 +90,15 @@ fn search_stored<M: Model, S: Store<M>>(
     finish: Finisher,
 ) -> Searched {
     let mut used = used;
-    let mut seen = seen_with_budget(limit.saturating_sub(used));
+    let remaining = limit.saturating_sub(used);
+    let mut seen = seen_with_budget(remaining);
     seen.insert(root.key());
+    let max_open = usize::try_from(remaining.max(1)).unwrap_or(0);
     let mut tree = Tree {
         store,
         nodes: Chunks::new(),
-        open: BinaryHeap::new(),
+        open: new_open_heap(max_open),
+        max_open,
         g_weight: config.g_weight,
     };
     if tree.add(root.clone(), 0, None, 0).is_none() {
