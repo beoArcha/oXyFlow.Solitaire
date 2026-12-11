@@ -65,6 +65,9 @@ Schorpioen-familie.
   als die de kaart aanneemt) of Uit. Je stelt hem in bij Instellingen, op het tabblad Spel, en in de snelle opties.
 - **Automatisch voltooien**: zodra de winst zeker is, worden de resterende zetten voor je gespeeld. Je kunt het
   uitzetten; `f` rondt het spel dan af zodra de winst zeker is.
+- **Geen zetten meer**: wanneer een spel geen geldige zet meer heeft, biedt een venster ongedaan maken, opnieuw
+  starten en een nieuw spel. Je kunt het uitzetten in Instellingen, op het tabblad Spel, en in de snelle opties;
+  het bord zegt dan dat dit spel niet meer te winnen is en noemt die toetsen, en een hint (`h`) opent het venster.
 - **Ongedaan maken en opnieuw** (`u`, `r`), met een optie om zonder ongedaan maken te spelen.
 
 ## Toetsenbord en muis
@@ -90,10 +93,10 @@ Instellingen heeft vijf tabbladen:
   menugeluiden, de muziekgenres, waar muziek speelt, of muziek bij winst dempt, en de winstvieringen. De klankkleur
   verandert hoe elk effect en elk stuk klinkt; de genres kiezen welke stukken spelen.
 - **Spel** bevat de hulpmiddelen: het gidspaneel en het zettenpaneel, automatisch voltooien, snelle zet, de aflegtoets,
-  de zeven [regelopties](#regelopties) en het wissen van geschiedenis en statistieken.
+  het dialog geen zetten, de zeven [regelopties](#regelopties) en het wissen van geschiedenis en statistieken.
 
-Een voorbeeld naast de lijst toont een wijziging voordat je die bewaart, op Populair, Kaarten en Scherm. Geluid en Spel
-hebben geen voorbeeld en centreren hun lijst.
+Een voorbeeld naast de lijst toont een wijziging voordat je die bewaart, op Populair, Kaarten en Scherm. De lijst
+blijft staan terwijl je een waarde wijzigt. Geluid en Spel hebben geen voorbeeld en centreren hun lijst.
 
 ## Kaarten en tafel
 
