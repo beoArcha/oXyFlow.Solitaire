@@ -1,5 +1,5 @@
 //! The quick options dialog of the board: Sound, Music and the board aids (aura, target marks,
-//! guide panel, possible moves panel, auto-finish, quick move). Every change takes effect at once
+//! guide panel, possible moves panel, auto-finish, quick move, waste key, no moves dialog). Every change takes effect at once
 //! and is saved for all games. Rows and Close form one focus ring: Tab, Shift+Tab, Up and Down
 //! walk it; Left and Right change a row.
 

@@ -142,7 +142,11 @@ impl BoardScreen {
         }
         let legal = game.legal_moves();
         if legal.is_empty() {
-            return Some(stuck(session, self.undo_allowed));
+            return Some(stuck(
+                session,
+                self.undo_allowed,
+                self.drawn.aids.no_moves_dialog,
+            ));
         }
         let piles = game.piles();
         Some(match &self.pick {

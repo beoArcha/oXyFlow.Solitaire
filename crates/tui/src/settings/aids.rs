@@ -22,6 +22,7 @@ pub struct Aids {
     pub auto_finish: bool,
     pub quick_move: bool,
     pub waste_key: WasteKey,
+    pub no_moves_dialog: bool,
 }
 
 /// One aid, as a row in Settings and in the quick options dialog.
@@ -34,11 +35,12 @@ pub enum Aid {
     AutoFinish,
     QuickMove,
     WasteKey,
+    NoMovesDialog,
 }
 
 impl Aid {
     /// Every aid, top to bottom.
-    pub const ALL: [Aid; 7] = [
+    pub const ALL: [Aid; 8] = [
         Aid::Aura,
         Aid::TargetMarks,
         Aid::GuidePanel,
@@ -46,6 +48,7 @@ impl Aid {
         Aid::AutoFinish,
         Aid::QuickMove,
         Aid::WasteKey,
+        Aid::NoMovesDialog,
     ];
 
     pub const fn label_key(self) -> &'static str {
@@ -57,6 +60,7 @@ impl Aid {
             Aid::AutoFinish => "settings.row.auto_finish",
             Aid::QuickMove => "settings.row.quick_move",
             Aid::WasteKey => "settings.row.waste_key",
+            Aid::NoMovesDialog => "settings.row.no_moves_dialog",
         }
     }
 
@@ -69,6 +73,7 @@ impl Aid {
             Aid::AutoFinish => "settings.desc.auto_finish",
             Aid::QuickMove => "settings.desc.quick_move",
             Aid::WasteKey => "settings.desc.waste_key",
+            Aid::NoMovesDialog => "settings.desc.no_moves_dialog",
         }
     }
 
@@ -76,9 +81,12 @@ impl Aid {
     pub const fn is_panel(self) -> bool {
         match self {
             Aid::GuidePanel | Aid::MovesPanel => true,
-            Aid::Aura | Aid::TargetMarks | Aid::AutoFinish | Aid::QuickMove | Aid::WasteKey => {
-                false
-            }
+            Aid::Aura
+            | Aid::TargetMarks
+            | Aid::AutoFinish
+            | Aid::QuickMove
+            | Aid::WasteKey
+            | Aid::NoMovesDialog => false,
         }
     }
 
@@ -91,7 +99,8 @@ impl Aid {
             | Aid::MovesPanel
             | Aid::AutoFinish
             | Aid::QuickMove
-            | Aid::WasteKey => 0,
+            | Aid::WasteKey
+            | Aid::NoMovesDialog => 0,
         }
     }
 
@@ -117,7 +126,8 @@ impl Aid {
             | Aid::GuidePanel
             | Aid::MovesPanel
             | Aid::AutoFinish
-            | Aid::QuickMove => None,
+            | Aid::QuickMove
+            | Aid::NoMovesDialog => None,
         }
     }
 
@@ -133,6 +143,7 @@ impl Aid {
             Aid::MovesPanel => aids.moves_panel,
             Aid::AutoFinish => aids.auto_finish,
             Aid::QuickMove => aids.quick_move,
+            Aid::NoMovesDialog => aids.no_moves_dialog,
             Aid::WasteKey => match aids.waste_key {
                 WasteKey::Off => false,
                 WasteKey::SemiAutomatic | WasteKey::Automatic => true,
@@ -156,7 +167,8 @@ impl Aid {
             | Aid::GuidePanel
             | Aid::MovesPanel
             | Aid::AutoFinish
-            | Aid::QuickMove => {
+            | Aid::QuickMove
+            | Aid::NoMovesDialog => {
                 if on {
                     "settings.value.on"
                 } else {
@@ -212,6 +224,7 @@ impl Aid {
             Aid::AutoFinish => next.auto_finish = !aids.auto_finish,
             Aid::QuickMove => next.quick_move = !aids.quick_move,
             Aid::WasteKey => next.waste_key = aids.waste_key.stepped(forward),
+            Aid::NoMovesDialog => next.no_moves_dialog = !aids.no_moves_dialog,
         }
         next
     }
@@ -231,6 +244,7 @@ impl Settings {
             auto_finish: self.auto_finish,
             quick_move: self.quick_move,
             waste_key: self.waste_key,
+            no_moves_dialog: self.no_moves_dialog,
         }
     }
 
@@ -243,6 +257,7 @@ impl Settings {
             auto_finish: aids.auto_finish,
             quick_move: aids.quick_move,
             waste_key: aids.waste_key,
+            no_moves_dialog: aids.no_moves_dialog,
             ..self.clone()
         }
     }
@@ -262,6 +277,7 @@ mod tests {
             auto_finish: false,
             quick_move: false,
             waste_key: WasteKey::SemiAutomatic,
+            no_moves_dialog: false,
         };
         let settings = Settings::default().with_aids(aids);
         assert_eq!(settings.aids(), aids);

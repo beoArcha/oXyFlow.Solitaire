@@ -172,9 +172,7 @@ fn waste_key_is_blocked_when_quick_move_is_off_in_settings_and_quick_options() {
     h.press(KeyCode::Down);
     assert_eq!(
         focused_field_of(&mut h, Tab::Gameplay),
-        Some(Field::GameOption(
-            super::super::options::GameOptionField::KlondikePasses
-        ))
+        Some(Field::Aid(Aid::NoMovesDialog))
     );
 
     let (col, row) = h

@@ -138,6 +138,15 @@ fn quick_move_is_on_by_default_and_old_values_without_it_keep_it_on() {
 }
 
 #[test]
+fn an_old_settings_file_without_the_no_moves_dialog_reads_as_on() {
+    assert!(Settings::default().no_moves_dialog);
+    let parsed = toml::from_str::<Settings>("volume = 10");
+    assert!(matches!(parsed, Ok(ref s) if s.no_moves_dialog));
+    let off = toml::from_str::<Settings>("no_moves_dialog = false");
+    assert!(matches!(off, Ok(ref s) if !s.no_moves_dialog));
+}
+
+#[test]
 fn quick_move_off_round_trips_through_the_aids() {
     let settings = Settings {
         quick_move: false,
