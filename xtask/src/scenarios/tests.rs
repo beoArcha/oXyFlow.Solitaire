@@ -77,21 +77,31 @@ fn custom_viewports_out_dir_and_names_are_parsed() {
 }
 
 #[test]
-fn invalid_viewports_and_flags_are_rejected() {
-    for bad in ["0x24", "80x0", "80", "abcx24", "80x24x1"] {
+fn invalid_viewport_values_are_rejected_with_the_value_they_came_from() {
+    let cases = ["0x24", "80x0", "80", "abcx24", "80x24x1"];
+
+    for bad in cases {
         let result = parse_options(&strings(&["--viewport", bad]));
+
         assert!(
             matches!(&result, Err(XtaskError::Scenarios(ScenariosError::InvalidViewport { value })) if value == bad),
             "{bad}: {result:?}"
         );
     }
-    for flags in [
+}
+
+#[test]
+fn missing_flag_values_and_unknown_flags_are_usage_errors() {
+    let cases = [
         strings(&["--viewport"]),
         strings(&["--out"]),
         strings(&["--out", ""]),
         strings(&["--unknown"]),
-    ] {
+    ];
+
+    for flags in cases {
         let result = parse_options(&flags);
+
         assert!(
             matches!(&result, Err(XtaskError::Usage(_))),
             "{flags:?}: {result:?}"
@@ -110,36 +120,64 @@ fn unknown_scenario_error_lists_known_scenarios() {
 }
 
 #[test]
-fn cargo_json_extracts_oxysol_binary_and_diagnostics() {
+fn a_library_artifact_line_extracts_to_nothing() {
     let lib_line = r#"{"reason":"compiler-artifact","target":{"kind":["lib"],"name":"oxysol_tui"},"executable":null}"#;
-    assert!(extract_cargo_line(lib_line).is_none());
 
+    let extracted = extract_cargo_line(lib_line);
+
+    assert!(extracted.is_none());
+}
+
+#[test]
+fn a_test_artifact_line_extracts_to_nothing() {
     let test_bin_line = r#"{"reason":"compiler-artifact","target":{"kind":["test"],"name":"oxysol"},"executable":"/tmp/oxysol-test"}"#;
-    assert!(extract_cargo_line(test_bin_line).is_none());
 
+    let extracted = extract_cargo_line(test_bin_line);
+
+    assert!(extracted.is_none());
+}
+
+#[test]
+fn cargo_json_extracts_the_oxysol_executable() {
     let bin_line = r#"{"reason":"compiler-artifact","target":{"kind":["bin"],"name":"oxysol"},"executable":"/tmp/debug/oxysol"}"#;
-    match extract_cargo_line(bin_line) {
+
+    let extracted = extract_cargo_line(bin_line);
+
+    match extracted {
         Some(CargoLine::Executable(path)) => assert_eq!(path, PathBuf::from("/tmp/debug/oxysol")),
         _ => panic!("expected oxysol executable"),
     }
+}
 
+#[test]
+fn cargo_json_extracts_a_compiler_message() {
     let msg_line = r#"{"reason":"compiler-message","message":{"rendered":"warning: unused\n"}}"#;
-    match extract_cargo_line(msg_line) {
+
+    let extracted = extract_cargo_line(msg_line);
+
+    match extracted {
         Some(CargoLine::Message(text)) => assert_eq!(text, "warning: unused\n"),
         _ => panic!("expected rendered compiler message"),
     }
 }
 
 #[test]
-fn manifest_summary_counts_frames_and_first_error() {
+fn an_ok_manifest_counts_frames_and_has_no_first_error() {
     let ok = r#"{"frames":[{"name":"a"},{"name":"b"}],"errors":[]}"#;
+
     let summary = parse_manifest(ok).expect("ok manifest");
+
     assert_eq!(summary.frames, 2);
     assert_eq!(summary.errors, 0);
     assert_eq!(summary.first_error, None);
+}
 
+#[test]
+fn a_failed_manifest_counts_errors_and_names_only_the_first() {
     let failed = r#"{"frames":[{"name":"a"}],"errors":[{"line":4,"cmd":"key","message":"unknown key `Foo`"},{"line":6,"cmd":null,"message":"bad"}]}"#;
+
     let summary = parse_manifest(failed).expect("failed manifest");
+
     assert_eq!(summary.frames, 1);
     assert_eq!(summary.errors, 2);
     assert_eq!(
@@ -168,44 +206,68 @@ fn broken_manifest_missing_frames_or_errors_is_an_error() {
     }
 }
 
+fn failed_row(viewport: Viewport, first_error: &str) -> RunRow {
+    RunRow {
+        scenario: "menu".to_owned(),
+        viewport,
+        frames: 0,
+        errors: 1,
+        first_error: Some(first_error.to_owned()),
+    }
+}
+
 #[test]
-fn failed_process_ignores_stale_manifest_frames_and_uses_stderr() {
-    let temp = TempDir::new("scenarios");
+fn a_failed_process_without_a_manifest_uses_its_stderr_as_the_first_error() {
+    let temp = TempDir::new("scenarios-no-manifest");
     let dir = temp.path();
     let vp = Viewport {
         cols: 100,
         rows: 30,
     };
     let failing = failed_output("output folder refused");
-    assert_eq!(
-        summarize_output(dir, "menu", vp, &failing).expect("missing manifest"),
-        RunRow {
-            scenario: "menu".to_owned(),
-            viewport: vp,
-            frames: 0,
-            errors: 1,
-            first_error: Some("output folder refused".to_owned()),
-        }
-    );
 
+    let row = summarize_output(dir, "menu", vp, &failing).expect("missing manifest");
+
+    assert_eq!(row, failed_row(vp, "output folder refused"));
+}
+
+#[test]
+fn a_failed_process_ignores_a_stale_manifest_and_uses_its_stderr() {
+    let temp = TempDir::new("scenarios-stale-manifest");
+    let dir = temp.path();
+    let vp = Viewport {
+        cols: 100,
+        rows: 30,
+    };
     fs::write(
         dir.join("manifest.json"),
         r#"{"frames":[{"name":"old-a"},{"name":"old-b"}],"errors":[]}"#,
     )
     .expect("write stale manifest");
-    assert_eq!(
-        summarize_output(dir, "menu", vp, &failing).expect("stale manifest"),
-        RunRow {
-            scenario: "menu".to_owned(),
-            viewport: vp,
-            frames: 0,
-            errors: 1,
-            first_error: Some("output folder refused".to_owned()),
-        }
-    );
+    let failing = failed_output("output folder refused");
 
+    let row = summarize_output(dir, "menu", vp, &failing).expect("stale manifest");
+
+    assert_eq!(row, failed_row(vp, "output folder refused"));
+}
+
+#[test]
+fn a_failed_process_with_empty_stderr_reports_its_exit_status() {
+    let temp = TempDir::new("scenarios-quiet-fail");
+    let dir = temp.path();
+    let vp = Viewport {
+        cols: 100,
+        rows: 30,
+    };
+    fs::write(
+        dir.join("manifest.json"),
+        r#"{"frames":[{"name":"old-a"},{"name":"old-b"}],"errors":[]}"#,
+    )
+    .expect("write stale manifest");
     let quiet_fail = failed_output("");
+
     let row = summarize_output(dir, "menu", vp, &quiet_fail).expect("quiet fail");
+
     assert_eq!(row.frames, 0);
     assert_eq!(row.errors, 1);
     assert!(

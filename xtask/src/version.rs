@@ -73,28 +73,24 @@ mod tests {
     }
 
     #[test]
-    fn version_outside_project_is_missing() {
-        let text = "version = \"0.2.3\"\n[project]\nname = \"oXySol\"\n";
-        assert!(matches!(
-            parse_version(Path::new(PATH), text),
-            Err(XtaskError::MissingVersion { .. })
-        ));
-    }
+    fn missing_or_non_string_version_is_a_missing_version_error() {
+        let cases: [(&str, &str); 3] = [
+            (
+                "version outside the project table",
+                "version = \"0.2.3\"\n[project]\nname = \"oXySol\"\n",
+            ),
+            ("no project table", "[other]\nversion = \"1.0.0\"\n"),
+            ("non-string version", "[project]\nversion = 1\n"),
+        ];
 
-    #[test]
-    fn missing_project_table_is_an_error() {
-        assert!(matches!(
-            parse_version(Path::new(PATH), "[other]\nversion = \"1.0.0\"\n"),
-            Err(XtaskError::MissingVersion { .. })
-        ));
-    }
+        for (case, text) in cases {
+            let result = parse_version(Path::new(PATH), text);
 
-    #[test]
-    fn non_string_version_is_an_error() {
-        assert!(matches!(
-            parse_version(Path::new(PATH), "[project]\nversion = 1\n"),
-            Err(XtaskError::MissingVersion { .. })
-        ));
+            assert!(
+                matches!(result, Err(XtaskError::MissingVersion { .. })),
+                "{case}: {result:?}"
+            );
+        }
     }
 
     #[test]
