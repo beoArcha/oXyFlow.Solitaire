@@ -30,7 +30,7 @@ kind = "music"
 title = "Two Sugars"
 tags = ["in-game", "jazz"]
 file = "music/jazz_2.mid"
-sha512 = "e7979bbec8b754437efdf1a9d9a63b6296747626694e3f34bd468b6139d13dc10a0bf2ebf0da58af0a5c5ecab6f75a3aa8cc54f5a9d35ccfd04de1077370dd3d"
+sha512 = "9493edbf8a1413d0a84bf22513f3dd2cb0c8d72b6d3024bf1731bb4061fb653c8d6e3fa3737b2331098dc4acef27bb0043575878a1d45d931b09a5a13c15b0b8"
 
 [[sound]]
 id = "menu_1"
