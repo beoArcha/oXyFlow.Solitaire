@@ -66,6 +66,9 @@ tranne la famiglia Scorpione.
   accetta la carta) o No. Si imposta nelle impostazioni, scheda Gioco, e nelle opzioni rapide.
 - **Completamento auto**: quando la vittoria è certa, le mosse rimanenti vengono giocate per te. Si può disattivare; in
   quel caso `f` completa la partita quando la vittoria è certa.
+- **Nessuna mossa rimasta**: quando una partita non ha nessuna mossa valida, una finestra offre annulla, riavvia e una
+  nuova partita. Si può disattivare nelle impostazioni, scheda Gioco, e nelle opzioni rapide; il tavolo dice allora che
+  la partita non può più essere vinta e nomina quei tasti, e un suggerimento (`h`) apre la finestra.
 - **Annulla e ripeti** (`u`, `r`), con un'opzione per giocare senza annulla.
 
 ## Tastiera e mouse
@@ -91,11 +94,12 @@ Le impostazioni hanno cinque schede:
 - **Audio** contiene il timbro, l'audio generale, un interruttore e un livello per musica, effetti di gioco, effetti
   vittoria ed effetti menu, i generi musicali, dove suona la musica, se la musica sfuma alla vittoria e le celebrazioni
   di vittoria. Il timbro cambia il suono di ogni effetto e di ogni brano; i generi scelgono quali brani suonano.
-- **Gioco** contiene gli aiuti: i pannelli guida e mosse possibili, completamento auto, mossa rapida, il tasto scarti, le
-  sette [opzioni delle regole](#opzioni-delle-regole) e la cancellazione di cronologia e statistiche.
+- **Gioco** contiene gli aiuti: i pannelli guida e mosse possibili, completamento auto, mossa rapida, il tasto scarti,
+  la finestra senza mosse, le sette [opzioni delle regole](#opzioni-delle-regole) e la cancellazione di cronologia e
+  statistiche.
 
-Un'anteprima accanto all'elenco mostra una modifica prima che tu la tenga, su Popolari, Carte e Schermo. Audio e Gioco non
-hanno anteprima e centrano il loro elenco.
+Un'anteprima accanto all'elenco mostra una modifica prima che tu la tenga, su Popolari, Carte e Schermo. L'elenco resta
+al suo posto mentre cambi un valore. Audio e Gioco non hanno anteprima e centrano il loro elenco.
 
 ## Carte e tavolo
 
