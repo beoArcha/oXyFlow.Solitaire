@@ -93,7 +93,7 @@ fn search_with<M: Model, V: VisitedSet<M::Key>>(
 ) -> (Searched, V) {
     seen.insert(root.key());
     let mut nodes = 1u64;
-    let mut poll = Poll::starting_at(finish.stop, nodes);
+    let mut poll = Poll::new(finish.stop);
     let mut arena = Arena {
         steps: Vec::new(),
         scratch: StepBuf::new(),
@@ -118,6 +118,15 @@ fn search_with<M: Model, V: VisitedSet<M::Key>>(
             continue;
         };
         top.next += 1;
+        if poll.stopped() {
+            return (
+                Searched {
+                    outcome: Outcome::Stopped,
+                    nodes,
+                },
+                seen,
+            );
+        }
         let mut child = top.state.clone();
         sink.clear();
         child.apply(step, &mut sink);
@@ -128,15 +137,6 @@ fn search_with<M: Model, V: VisitedSet<M::Key>>(
             return (
                 Searched {
                     outcome: Outcome::OutOfBudget,
-                    nodes,
-                },
-                seen,
-            );
-        }
-        if poll.stopped(nodes) {
-            return (
-                Searched {
-                    outcome: Outcome::Stopped,
                     nodes,
                 },
                 seen,

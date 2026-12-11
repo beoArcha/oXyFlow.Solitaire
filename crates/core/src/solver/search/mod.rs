@@ -110,7 +110,7 @@ pub(super) enum Strategy {
 /// What a search calls back into besides its model, both injected by the caller: `finish` gives
 /// the moves that finish the game after `moves` when the engine says the rest is a certain win,
 /// and `stop` says that the caller no longer wants the answer. The drivers ask `stop` every
-/// [`STOP_POLL_NODES`](crate::solver::STOP_POLL_NODES) generated positions.
+/// [`STOP_POLL_NODES`](crate::solver::STOP_POLL_NODES) candidate children they examine.
 #[derive(Clone, Copy)]
 pub(super) struct Finisher<'a> {
     pub(super) finish: &'a dyn Fn(&[Move]) -> Option<Vec<Move>>,

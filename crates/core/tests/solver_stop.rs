@@ -1,5 +1,5 @@
 //! The cooperative stop of the solver (P8-59): every driver asks the stop signal every
-//! `STOP_POLL_NODES` positions, ends with `Unknown` and `stopped: true` at the first `true`, and
+//! `STOP_POLL_NODES` candidate positions, ends with `Unknown` and `stopped: true` at the first `true`, and
 //! keeps asking on time across the jumps of the node count between the phases of a search.
 
 use oxysol_core::solver::{STOP_POLL_NODES, solve_report};
@@ -24,53 +24,50 @@ fn stopped_at_poll(variant: Variant, seed: u64, poll: u32) -> Report {
     report
 }
 
-/// The node counts at which the search stops when the signal turns true at poll 1, 2, ..., `polls`.
-/// Each must be a stopped `Unknown`, and each must come at most one interval after the one
-/// before: the signal turned true right after the earlier poll.
-fn assert_stops_within_one_interval(variant: Variant, seed: u64, polls: u32) -> Vec<u64> {
-    let mut points = Vec::new();
-    for poll in 1..=polls {
+/// Stops the search at poll 1, 2, 3, ... until it stops past `past` nodes. Each stop must be a
+/// stopped `Unknown` and come at most one interval of nodes after the one before: the signal
+/// turned true right after the earlier poll, and a node is counted only for a candidate, so the
+/// interval of candidates bounds the nodes too.
+fn assert_stops_within_one_interval(variant: Variant, seed: u64, past: u64) {
+    let mut before = 0;
+    let mut poll = 1;
+    while before <= past {
         let report = stopped_at_poll(variant, seed, poll);
-        assert!(report.stopped, "{variant:?} seed {seed} poll {poll}");
-        assert_eq!(report.verdict, Verdict::Unknown);
-        points.push(report.nodes);
-    }
-    assert!(points[0] <= STOP_POLL_NODES, "{variant:?}: {points:?}");
-    for pair in points.windows(2) {
         assert!(
-            pair[0] < pair[1] && pair[1] - pair[0] <= STOP_POLL_NODES,
-            "{variant:?} seed {seed}: stop points {points:?}"
+            report.stopped,
+            "{variant:?} seed {seed} ended before poll {poll}"
         );
+        assert_eq!(report.verdict, Verdict::Unknown);
+        assert!(
+            before <= report.nodes && report.nodes - before <= STOP_POLL_NODES,
+            "{variant:?} seed {seed}: poll {poll} stopped at {} nodes, the one before at {before}",
+            report.nodes
+        );
+        before = report.nodes;
+        poll += 1;
     }
-    points
 }
 
 #[test]
 fn the_depth_first_search_stops_within_one_interval() {
-    assert_stops_within_one_interval(Variant::Pyramid(PyramidRules::Relaxed), 0, 4);
+    assert_stops_within_one_interval(Variant::Pyramid(PyramidRules::Relaxed), 0, 3_000);
 }
 
 #[test]
 fn the_best_first_search_stops_within_one_interval() {
-    assert_stops_within_one_interval(Variant::FreeCell(FreeCellRules::Classic), 10, 4);
+    assert_stops_within_one_interval(Variant::FreeCell(FreeCellRules::Classic), 10, 3_000);
 }
 
+/// The depth-first probe of Klondike ends at 5,000 nodes and best-first goes on from there.
 #[test]
 fn klondike_stops_across_the_jump_from_its_depth_first_probe_to_best_first() {
-    let points = assert_stops_within_one_interval(Variant::Klondike(DrawCount::One), 1, 8);
-    assert!(
-        points.last().is_some_and(|&last| last > 5_000),
-        "the stops never left the depth-first probe: {points:?}"
-    );
+    assert_stops_within_one_interval(Variant::Klondike(DrawCount::One), 1, 5_000);
 }
 
+/// The weighted first phase of Spider ends at 15,000 nodes and the beam goes on from there.
 #[test]
 fn spider_stops_in_its_weighted_phase_and_across_the_jump_into_its_beam() {
-    let points = assert_stops_within_one_interval(Variant::Spider(SuitCount::Two), 3, 18);
-    assert!(
-        points.last().is_some_and(|&last| last > 15_000),
-        "the stops never left the weighted phase: {points:?}"
-    );
+    assert_stops_within_one_interval(Variant::Spider(SuitCount::Two), 3, 15_000);
 }
 
 #[test]

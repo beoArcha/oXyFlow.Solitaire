@@ -174,7 +174,7 @@ pub(super) fn search<M: Model, S: Store<M>>(
     }
     let mut sink = Vec::new();
     let mut steps = StepBuf::new();
-    let mut poll = Poll::starting_at(finish.stop, tree.nodes.len as u64);
+    let mut poll = Poll::new(finish.stop);
     while let Some(Reverse((_, Reverse(id)))) = tree.open.pop() {
         steps.clear();
         let Some((parent, depth)) = tree.restore(id) else {
@@ -182,6 +182,9 @@ pub(super) fn search<M: Model, S: Store<M>>(
         };
         parent.steps(&mut steps);
         for step in steps.iter() {
+            if poll.stopped() {
+                return tree.end(Outcome::Stopped);
+            }
             let mut child = parent.clone();
             sink.clear();
             child.apply(step, &mut sink);
@@ -190,9 +193,6 @@ pub(super) fn search<M: Model, S: Store<M>>(
             }
             if tree.nodes.len as u64 >= budget {
                 return tree.end(Outcome::OutOfBudget);
-            }
-            if poll.stopped(tree.nodes.len as u64) {
-                return tree.end(Outcome::Stopped);
             }
             if child.is_won() || child.may_finish() {
                 let mut path = tree.path(id);

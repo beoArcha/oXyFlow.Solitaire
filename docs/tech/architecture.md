@@ -246,7 +246,7 @@ Rules of the `Game` contract:
   pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used
   pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Verdict;  // O-115
   pub struct Report { pub verdict: Verdict, pub nodes: u64, pub stopped: bool }
-  pub const STOP_POLL_NODES: u64 = 1024;                     // positions between two questions to `stop`
+  pub const STOP_POLL_NODES: u64 = 1024;                     // candidates between two questions to `stop`
   pub fn solve_stoppable(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget,
                          stop: &dyn Fn() -> bool) -> Report; // P8-59, T-70: the cooperative stop
   pub const fn has_model(variant: Variant) -> bool;          // default_budget(variant).is_some(); false: Unknown at once, 0 nodes
@@ -273,9 +273,11 @@ Rules of the `Game` contract:
   builds (a cancel flag, a deadline); `oxysol-core` gets no clock, thread or atomic. Every driver
   (depth-first, best-first, weighted best-first, beam) receives the signal with the engine's
   finishing moves in one injected `search::Finisher` and asks it through `search::poll::Poll`: at
-  its first position and then whenever the node count reaches the count of the last question plus
-  `STOP_POLL_NODES`, never by a bit mask on the count, so a driver that starts at any count (after
-  the depth-first probe of Klondike, between the Spider phases) still asks on time. At the first
+  its first candidate child and then once every `STOP_POLL_NODES` candidate children it examines.
+  Every candidate counts, also a duplicate or a dead position that adds no node, and the count is
+  the poll's own, never a bit mask on the node count, so a stretch of duplicates and a driver that
+  starts at any node count (after the depth-first probe of Klondike, between the Spider phases)
+  still ask on time. At the first
   `true` the search ends within one interval as `Unknown` with `stopped: true`, which proves
   nothing and must not be stored as a proof; a later phase of a search does not start. A signal
   that never answers `true` gives the verdict and node count of `solve_from`.

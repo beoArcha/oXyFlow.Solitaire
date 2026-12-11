@@ -64,7 +64,7 @@ pub(in crate::solver) fn search<M: Model>(
         limit,
         config,
         finish,
-        poll: Poll::starting_at(finish.stop, used),
+        poll: Poll::new(finish.stop),
         seen,
         history: vec![HistoryEntry {
             parent: 0,
@@ -110,6 +110,12 @@ impl<M: Model> Beam<'_, M> {
         item.state
             .ranked_steps(self.config.children, &mut self.candidates);
         for step in self.candidates.iter() {
+            if self.poll.stopped() {
+                return Some(Searched {
+                    outcome: Outcome::Stopped,
+                    nodes: self.used,
+                });
+            }
             let mut child = item.state.clone();
             self.sink.clear();
             child.apply(step, &mut self.sink);
@@ -119,12 +125,6 @@ impl<M: Model> Beam<'_, M> {
             if self.used >= self.limit {
                 return Some(Searched {
                     outcome: Outcome::OutOfBudget,
-                    nodes: self.used,
-                });
-            }
-            if self.poll.stopped(self.used) {
-                return Some(Searched {
-                    outcome: Outcome::Stopped,
                     nodes: self.used,
                 });
             }

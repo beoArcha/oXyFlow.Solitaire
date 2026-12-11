@@ -109,9 +109,10 @@ pub const DEFAULT_AUSTRALIAN_NODES: u64 = 300_000;
 pub const DEFAULT_GOLF_NODES: u64 = 1_600_000;
 pub const DEFAULT_TRIPEAKS_NODES: u64 = 600_000;
 
-/// How many positions a search generates between two questions to the stop signal of
-/// [`solve_stoppable`]: a search that is told to stop ends within this many more positions, a
-/// few milliseconds in a release build for every variant.
+/// How many candidate positions a search examines between two questions to the stop signal of
+/// [`solve_stoppable`]. Every candidate counts, also a duplicate or dead one that adds no node, so
+/// a search that is told to stop ends within this many more candidates, a few milliseconds in a
+/// release build for every variant.
 pub const STOP_POLL_NODES: u64 = 1024;
 
 /// A verdict together with the positions it cost.
@@ -142,7 +143,7 @@ pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBud
 }
 
 /// Like [`solve_from`], and also reports the positions generated. The search asks `stop` every
-/// [`STOP_POLL_NODES`] positions; once it answers true, the search ends with `Unknown` and
+/// [`STOP_POLL_NODES`] candidate positions; once it answers true, the search ends with `Unknown` and
 /// `stopped: true`. A `stop` that never answers true gives the verdict and node count of
 /// [`solve_from`]. The caller builds the signal (a flag, a clock); the core never waits.
 pub fn solve_stoppable(

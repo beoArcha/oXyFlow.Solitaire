@@ -111,7 +111,7 @@ fn search_stored<M: Model, S: Store<M>>(
     }
     let mut sink = Vec::new();
     let mut candidates = StepBuf::new();
-    let mut poll = Poll::starting_at(finish.stop, used);
+    let mut poll = Poll::new(finish.stop);
     while let Some(Reverse((_, Reverse(id)))) = tree.open.pop() {
         let Some((parent, parent_depth)) = tree.restore(id) else {
             return Searched {
@@ -121,6 +121,12 @@ fn search_stored<M: Model, S: Store<M>>(
         };
         parent.ranked_steps(config.children, &mut candidates);
         for step in candidates.iter() {
+            if poll.stopped() {
+                return Searched {
+                    outcome: Outcome::Stopped,
+                    nodes: used,
+                };
+            }
             let mut child = parent.clone();
             sink.clear();
             child.apply(step, &mut sink);
@@ -130,12 +136,6 @@ fn search_stored<M: Model, S: Store<M>>(
             if used >= limit {
                 return Searched {
                     outcome: Outcome::OutOfBudget,
-                    nodes: used,
-                };
-            }
-            if poll.stopped(used) {
-                return Searched {
-                    outcome: Outcome::Stopped,
                     nodes: used,
                 };
             }
