@@ -11,7 +11,7 @@ pub(in crate::solver) use position::Position;
 
 use crate::moves::Move;
 use crate::pile::PileRef;
-use crate::solver::search::Model;
+use crate::solver::search::{Finisher, Model, Searched, run_depth_first_table};
 use position::PLACES;
 use steps::Step;
 
@@ -67,4 +67,8 @@ impl Model for Position {
     }
 
     fn settle(&mut self, _moves: &mut Vec<Move>) {}
+
+    fn search_depth_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
+        run_depth_first_table(self, prefix, budget, finish)
+    }
 }

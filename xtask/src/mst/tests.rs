@@ -332,7 +332,7 @@ fn untracked_midi_fails() {
 }
 
 #[test]
-fn a_sheet_that_breaks_a_rule_fails_and_nothing_is_written() {
+fn a_music_sheet_below_the_duration_range_fails_and_nothing_is_written() {
     let short_music = "\
 mst 1
 title \"Short\"
@@ -354,7 +354,18 @@ lead | C4:1 |
         short_music.as_bytes(),
     );
     let outcome = build_at(dir.path()).unwrap();
-    assert!(!outcome.diagnostics.is_empty());
+    let texts: Vec<String> = outcome
+        .diagnostics
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    assert!(
+        texts
+            .iter()
+            .any(|d| d.contains("assets/audio/music/custom.mst")
+                && d.contains("duration 2 s is out of range for `music`, expected 60..=120 s")),
+        "expected duration diagnostic, got: {texts:?}"
+    );
     assert_eq!(outcome.written_files, 0);
 }
 

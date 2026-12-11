@@ -41,6 +41,33 @@ struct Node<K, S> {
 
 const CHUNK: usize = 4096;
 
+/// Initial open-heap capacity (32 KiB): avoids a large OS allocation and first-touch page-fault
+/// cost on short searches; once filled, the heap reserves the full budget in one step so it never
+/// doubles with an old+new copy at its peak.
+pub(super) const INITIAL_HEAP_CAPACITY: usize = 4096;
+
+pub(super) fn new_open_heap(max_capacity: usize) -> BinaryHeap<Reverse<(u32, Reverse<u32>)>> {
+    BinaryHeap::with_capacity(max_capacity.min(INITIAL_HEAP_CAPACITY))
+}
+
+#[cold]
+#[inline(never)]
+fn grow_open_heap(open: &mut BinaryHeap<Reverse<(u32, Reverse<u32>)>>, max_capacity: usize) {
+    open.reserve_exact(max_capacity - open.len());
+}
+
+#[inline]
+pub(super) fn push_open(
+    open: &mut BinaryHeap<Reverse<(u32, Reverse<u32>)>>,
+    max_capacity: usize,
+    entry: Reverse<(u32, Reverse<u32>)>,
+) {
+    if open.len() == open.capacity() && open.capacity() < max_capacity {
+        grow_open_heap(open, max_capacity);
+    }
+    open.push(entry);
+}
+
 /// A list that only grows, in chunks: a `Vec` holds the old and the new copy while it grows.
 pub(super) struct Chunks<T> {
     chunks: Vec<Vec<T>>,
@@ -78,6 +105,7 @@ struct Tree<'a, M: Model, S: Store<M>> {
     store: &'a S,
     nodes: Chunks<Node<S::Kept, M::Step>>,
     open: BinaryHeap<Reverse<(u32, Reverse<u32>)>>,
+    max_open: usize,
 }
 
 impl<M: Model, S: Store<M>> Tree<'_, M, S> {
@@ -92,7 +120,11 @@ impl<M: Model, S: Store<M>> Tree<'_, M, S> {
             step,
             depth,
         });
-        self.open.push(Reverse((priority, Reverse(id))));
+        push_open(
+            &mut self.open,
+            self.max_open,
+            Reverse((priority, Reverse(id))),
+        );
         Some(())
     }
 
@@ -125,13 +157,15 @@ pub(super) fn search<M: Model, S: Store<M>>(
 ) -> Searched {
     let mut seen = seen_with_budget(budget);
     seen.insert(root.key());
+    let max_open = usize::try_from(budget.max(1)).unwrap_or(0);
     let mut tree = Tree {
         store,
         nodes: Chunks {
             chunks: Vec::new(),
             len: 0,
         },
-        open: BinaryHeap::new(),
+        open: new_open_heap(max_open),
+        max_open,
     };
     if tree.add(root.clone(), 0, None, 0).is_none() {
         return tree.end(Outcome::OutOfBudget);

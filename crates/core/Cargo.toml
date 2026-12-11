@@ -17,3 +17,7 @@ workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true
+
+[[test]]
+name = "solver_memory"
+harness = false

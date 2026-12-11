@@ -51,10 +51,18 @@ fn test_comments_and_ordering_survive() {
     assert!(synced.contains("# version inline"));
     assert!(synced.contains("# repository comment"));
 
-    let version_pos = synced.find("version = \"0.2.0\"");
-    let edition_pos = synced.find("edition = \"2024\"");
-    let license_pos = synced.find("license = \"MIT OR Apache-2.0\"");
-    let repo_pos = synced.find("repository = \"https://github.com/beoArcha/oXyFlow.Solitaire\"");
+    let version_pos = synced
+        .find("version = \"0.2.0\"")
+        .expect("version line is present");
+    let edition_pos = synced
+        .find("edition = \"2024\"")
+        .expect("edition line is present");
+    let license_pos = synced
+        .find("license = \"MIT OR Apache-2.0\"")
+        .expect("license line is present");
+    let repo_pos = synced
+        .find("repository = \"https://github.com/beoArcha/oXyFlow.Solitaire\"")
+        .expect("repository line is present");
 
     assert!(version_pos < edition_pos);
     assert!(edition_pos < license_pos);

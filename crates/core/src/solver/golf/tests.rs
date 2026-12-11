@@ -122,9 +122,9 @@ fn repeated_cards(card: &str, count: usize) -> String {
 }
 
 #[test]
-fn key_widths_fit_in_u64_and_cover_every_field() {
+fn key_widths_fit_in_u32_and_cover_every_field() {
     const {
-        assert!(position::KEY_BITS <= u64::BITS);
+        assert!(position::KEY_BITS <= u32::BITS);
         assert!(COLUMN_CARDS < (1 << position::HEIGHT_BITS));
         assert!(position::STOCK_CAPACITY < (1 << position::STOCK_BITS));
         assert!((position::NO_WASTE as u32) < (1 << position::WASTE_BITS));
