@@ -127,7 +127,7 @@ impl ScriptRun {
             index: self.snapshots,
             name: args.name.clone(),
             scale: args.scale,
-            view: args.view.unwrap_or(export::DEFAULT_VIEW),
+            view: args.view.unwrap_or(export::DEFAULT_VIEW_BESIDE_PICTURE),
         })
     }
 
