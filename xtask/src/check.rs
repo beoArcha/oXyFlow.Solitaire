@@ -286,17 +286,28 @@ mod tests {
     }
 
     #[test]
-    fn other_packages_keep_their_arguments() {
+    fn core_is_tested_with_plain_arguments() {
+        let args = package_test_args(affected::CORE);
+
+        assert_eq!(args, ["test", "-p", "oxysol-core", "--tests"]);
+    }
+
+    #[test]
+    fn xtask_is_tested_with_the_art_feature() {
+        let args = package_test_args(XTASK);
+
         assert_eq!(
-            package_test_args(affected::CORE),
-            ["test", "-p", "oxysol-core", "--tests"]
-        );
-        assert_eq!(
-            package_test_args(XTASK),
+            args,
             ["test", "-p", "xtask", "--features", "art", "--tests"]
         );
+    }
+
+    #[test]
+    fn the_root_package_is_tested_as_lib_bins_and_integration_only() {
+        let args = package_test_args(ROOT);
+
         assert_eq!(
-            package_test_args(ROOT),
+            args,
             [
                 "test",
                 "-p",

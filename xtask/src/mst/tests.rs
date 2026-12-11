@@ -62,27 +62,34 @@ fn diag_texts(root: &Path) -> Vec<String> {
 }
 
 #[test]
-fn empty_tree_and_real_repo_pass_check() {
+fn an_empty_tree_builds_a_version_only_manifest_and_passes_check() {
     let empty = TempDir::new("mst-empty");
     fs::create_dir_all(empty.path().join("assets/audio")).unwrap();
+
     let built = build_at(empty.path()).unwrap();
+
     assert!(built.diagnostics.is_empty());
     assert_eq!(
         fs::read_to_string(empty.path().join("assets/audio/manifest.toml")).unwrap(),
         "version = 1\n"
     );
     assert!(check_at(empty.path()).unwrap().is_empty());
+}
 
+#[test]
+fn the_real_repository_passes_check() {
     let repo = workspace_root().unwrap();
+
+    let diagnostics = check_at(&repo).unwrap();
+
     assert!(
-        check_at(&repo).unwrap().is_empty(),
-        "real repository tree failed check: {:?}",
-        check_at(&repo).unwrap()
+        diagnostics.is_empty(),
+        "real repository tree failed check: {diagnostics:?}"
     );
 }
 
 #[test]
-fn build_manifest_equals_expected_text_and_is_idempotent() {
+fn build_manifest_equals_the_expected_text() {
     let dir = setup_fixture_tree("mst-manifest");
 
     let waltz_hash =
@@ -135,15 +142,21 @@ sha512 = \"{retro_pick_hash}\"
     );
 
     let actual = fs::read_to_string(dir.path().join("assets/audio/manifest.toml")).unwrap();
+
     assert_eq!(actual, expected);
+}
+
+#[test]
+fn a_second_build_writes_nothing_and_leaves_the_manifest_unchanged() {
+    let dir = setup_fixture_tree("mst-manifest-second-build");
+    let manifest_path = dir.path().join("assets/audio/manifest.toml");
+    let before = fs::read_to_string(&manifest_path).unwrap();
 
     let second = build_at(dir.path()).unwrap();
+
     assert!(second.diagnostics.is_empty());
     assert_eq!(second.written_files, 0);
-    assert_eq!(
-        fs::read_to_string(dir.path().join("assets/audio/manifest.toml")).unwrap(),
-        expected
-    );
+    assert_eq!(fs::read_to_string(&manifest_path).unwrap(), before);
 }
 
 #[test]
@@ -161,6 +174,7 @@ fn build_with_one_bad_sheet_writes_nothing() {
     );
 
     let outcome = build_at(dir.path()).unwrap();
+
     assert!(!outcome.diagnostics.is_empty());
     assert_eq!(outcome.written_files, 0);
     assert!(
@@ -173,7 +187,7 @@ fn build_with_one_bad_sheet_writes_nothing() {
 }
 
 #[test]
-fn changed_sheet_mid_hash_and_title_fail_naming_files() {
+fn changed_sheet_fails_naming_the_mid() {
     let dir = setup_fixture_tree("mst-changed-sheet");
     let modified_effect = EFFECT_SHEET.replace("blip E5:16", "blip G5:16");
     write_file(
@@ -181,27 +195,37 @@ fn changed_sheet_mid_hash_and_title_fail_naming_files() {
         "assets/audio/default/card_pick.mst",
         modified_effect.as_bytes(),
     );
+
     let diags = diag_texts(dir.path());
+
     assert!(
         diags
             .iter()
             .any(|d| d.contains("assets/audio/default/card_pick.mid")),
         "expected changed sheet diagnostic naming mid, got: {diags:?}"
     );
+}
 
+#[test]
+fn changed_mid_bytes_fail_naming_the_mid() {
     let dir = setup_fixture_tree("mst-changed-mid");
     let mid_path = dir.path().join("assets/audio/retro/card_pick.mid");
     let mut mid_bytes = fs::read(&mid_path).unwrap();
     mid_bytes[0] ^= 0xff;
     fs::write(&mid_path, mid_bytes).unwrap();
+
     let diags = diag_texts(dir.path());
+
     assert!(
         diags
             .iter()
             .any(|d| d.contains("assets/audio/retro/card_pick.mid")),
         "expected changed mid diagnostic, got: {diags:?}"
     );
+}
 
+#[test]
+fn changed_manifest_hash_fails_naming_manifest_and_entry() {
     let dir = setup_fixture_tree("mst-changed-hash");
     let manifest_path = dir.path().join("assets/audio/manifest.toml");
     let manifest_text = fs::read_to_string(&manifest_path).unwrap();
@@ -213,14 +237,19 @@ fn changed_sheet_mid_hash_and_title_fail_naming_files() {
         manifest_text.replace(&target_hash, &wrong_hash),
     )
     .unwrap();
+
     let diags = diag_texts(dir.path());
+
     assert!(
         diags
             .iter()
             .any(|d| d.contains("assets/audio/manifest.toml") && d.contains("win/fanfare.mid")),
         "expected changed hash diagnostic, got: {diags:?}"
     );
+}
 
+#[test]
+fn changed_manifest_title_fails_naming_manifest_and_entry() {
     let dir = setup_fixture_tree("mst-changed-title");
     let manifest_path = dir.path().join("assets/audio/manifest.toml");
     let manifest_text = fs::read_to_string(&manifest_path).unwrap();
@@ -229,7 +258,9 @@ fn changed_sheet_mid_hash_and_title_fail_naming_files() {
         manifest_text.replace("Fixture Waltz", "Wrong Title"),
     )
     .unwrap();
+
     let diags = diag_texts(dir.path());
+
     assert!(
         diags
             .iter()
@@ -239,31 +270,43 @@ fn changed_sheet_mid_hash_and_title_fail_naming_files() {
 }
 
 #[test]
-fn each_kind_of_orphan_fails_naming_file() {
+fn a_mid_whose_sheet_was_removed_fails_naming_the_mid() {
     let dir = setup_fixture_tree("mst-orphan-mid-in-manifest");
     fs::remove_file(dir.path().join("assets/audio/win/fanfare.mst")).unwrap();
+
     let diags = diag_texts(dir.path());
+
     assert!(
         diags
             .iter()
             .any(|d| d.contains("assets/audio/win/fanfare.mid")),
         "expected orphan mid in manifest diagnostic, got: {diags:?}"
     );
+}
 
+#[test]
+fn a_sheet_whose_mid_was_removed_fails_naming_the_sheet() {
     let dir = setup_fixture_tree("mst-orphan-missing-mid");
     fs::remove_file(dir.path().join("assets/audio/default/card_pick.mid")).unwrap();
+
     let diags = diag_texts(dir.path());
+
     assert!(
         diags
             .iter()
             .any(|d| d.contains("assets/audio/default/card_pick.mst")),
         "expected sheet missing mid diagnostic, got: {diags:?}"
     );
+}
 
+#[test]
+fn a_manifest_entry_whose_sheet_and_mid_were_removed_fails_naming_the_entry() {
     let dir = setup_fixture_tree("mst-orphan-manifest-entry");
     fs::remove_file(dir.path().join("assets/audio/retro/card_pick.mst")).unwrap();
     fs::remove_file(dir.path().join("assets/audio/retro/card_pick.mid")).unwrap();
+
     let diags = diag_texts(dir.path());
+
     assert!(
         diags
             .iter()
@@ -272,10 +315,7 @@ fn each_kind_of_orphan_fails_naming_file() {
     );
 }
 
-#[test]
-fn fmt_check_and_repair_including_crlf() {
-    let dir = TempDir::new("mst-fmt");
-    let unformatted = "\
+const UNFORMATTED_SHEET: &str = "\
 mst 1
 kind effect
 title \"Card Pick\"
@@ -285,43 +325,83 @@ parts blip
 
 blip   E5:16
 ";
-    let mst_rel = "assets/audio/default/card_pick.mst";
-    write_file(dir.path(), mst_rel, unformatted.as_bytes());
+
+const MST_REL: &str = "assets/audio/default/card_pick.mst";
+
+fn sheet_dir(label: &str, contents: &[u8]) -> TempDir {
+    let dir = TempDir::new(label);
+    write_file(dir.path(), MST_REL, contents);
+    dir
+}
+
+#[test]
+fn check_mode_reports_an_unformatted_sheet_without_writing_it() {
+    let dir = sheet_dir("mst-fmt-check", UNFORMATTED_SHEET.as_bytes());
 
     let check_outcome = fmt_at(dir.path(), true).unwrap();
+
     assert!(check_outcome.diagnostics.is_empty());
-    assert_eq!(check_outcome.unformatted, vec![mst_rel.to_owned()]);
+    assert_eq!(check_outcome.unformatted, vec![MST_REL.to_owned()]);
     assert_eq!(
-        fs::read_to_string(dir.path().join(mst_rel)).unwrap(),
-        unformatted
+        fs::read_to_string(dir.path().join(MST_REL)).unwrap(),
+        UNFORMATTED_SHEET
     );
+}
+
+#[test]
+fn repair_mode_rewrites_an_unformatted_sheet_to_the_canonical_text() {
+    let dir = sheet_dir("mst-fmt-repair", UNFORMATTED_SHEET.as_bytes());
 
     let fmt_outcome = fmt_at(dir.path(), false).unwrap();
+
     assert!(fmt_outcome.diagnostics.is_empty());
-    assert_eq!(fmt_outcome.unformatted, vec![mst_rel.to_owned()]);
+    assert_eq!(fmt_outcome.unformatted, vec![MST_REL.to_owned()]);
     assert_eq!(
-        fs::read_to_string(dir.path().join(mst_rel)).unwrap(),
+        fs::read_to_string(dir.path().join(MST_REL)).unwrap(),
         EFFECT_SHEET
     );
+}
 
+#[test]
+fn check_mode_reports_a_crlf_sheet_as_unformatted() {
     let crlf = EFFECT_SHEET.replace('\n', "\r\n");
-    write_file(dir.path(), mst_rel, crlf.as_bytes());
+    let dir = sheet_dir("mst-fmt-crlf-check", crlf.as_bytes());
+
     let crlf_check = fmt_at(dir.path(), true).unwrap();
-    assert_eq!(crlf_check.unformatted, vec![mst_rel.to_owned()]);
+
+    assert_eq!(crlf_check.unformatted, vec![MST_REL.to_owned()]);
+}
+
+#[test]
+fn repair_mode_rewrites_a_crlf_sheet_with_lf() {
+    let crlf = EFFECT_SHEET.replace('\n', "\r\n");
+    let dir = sheet_dir("mst-fmt-crlf-repair", crlf.as_bytes());
 
     let crlf_fmt = fmt_at(dir.path(), false).unwrap();
-    assert_eq!(crlf_fmt.unformatted, vec![mst_rel.to_owned()]);
+
+    assert_eq!(crlf_fmt.unformatted, vec![MST_REL.to_owned()]);
     assert_eq!(
-        fs::read_to_string(dir.path().join(mst_rel)).unwrap(),
+        fs::read_to_string(dir.path().join(MST_REL)).unwrap(),
         EFFECT_SHEET
     );
-    assert!(fmt_at(dir.path(), true).unwrap().unformatted.is_empty());
+}
+
+#[test]
+fn a_repaired_crlf_sheet_passes_the_following_check() {
+    let crlf = EFFECT_SHEET.replace('\n', "\r\n");
+    let dir = sheet_dir("mst-fmt-repaired-check", crlf.as_bytes());
+    fmt_at(dir.path(), false).unwrap();
+
+    let following = fmt_at(dir.path(), true).unwrap();
+
+    assert!(following.unformatted.is_empty());
 }
 
 #[test]
 fn untracked_midi_fails() {
     let dir = setup_fixture_tree("mst-untracked-midi");
     write_file(dir.path(), "assets/audio/default/stray.mid", b"MThd");
+
     let diags = diag_texts(dir.path());
     assert!(
         diags
@@ -354,6 +434,7 @@ lead | C4:1 |
         short_music.as_bytes(),
     );
     let outcome = build_at(dir.path()).unwrap();
+
     let texts: Vec<String> = outcome
         .diagnostics
         .iter()
@@ -369,9 +450,8 @@ lead | C4:1 |
     assert_eq!(outcome.written_files, 0);
 }
 
-#[test]
-fn two_sheets_with_the_same_description_fail_naming_both_files() {
-    let dir = TempDir::new("mst-duplicate-description");
+fn duplicate_description_dir(label: &str) -> TempDir {
+    let dir = TempDir::new(label);
     write_file(
         dir.path(),
         "assets/audio/music/first.mst",
@@ -382,7 +462,15 @@ fn two_sheets_with_the_same_description_fail_naming_both_files() {
         "assets/audio/music/second.mst",
         MUSIC_SHEET.as_bytes(),
     );
+    dir
+}
+
+#[test]
+fn two_sheets_with_the_same_description_fail_the_build_and_write_nothing() {
+    let dir = duplicate_description_dir("mst-duplicate-description-build");
+
     let built = build_at(dir.path()).unwrap();
+
     let build_texts: Vec<String> = built.diagnostics.iter().map(ToString::to_string).collect();
     assert!(
         build_texts.iter().any(|d| d.contains("first.mst")
@@ -391,7 +479,14 @@ fn two_sheets_with_the_same_description_fail_naming_both_files() {
         "expected duplicate description diagnostic, got: {build_texts:?}"
     );
     assert_eq!(built.written_files, 0);
+}
+
+#[test]
+fn two_sheets_with_the_same_description_fail_the_check() {
+    let dir = duplicate_description_dir("mst-duplicate-description-check");
+
     let check_texts = diag_texts(dir.path());
+
     assert!(
         check_texts
             .iter()
