@@ -12,7 +12,7 @@ use super::plan::{CARDS, Pane, card_gap, content_rows, content_width};
 use crate::i18n::t;
 use crate::layout::{BoardGeometry, CardSize, PileGeometry};
 use crate::screens::ViewCtx;
-use crate::theme::Token;
+use crate::theme::{Token, table_feel};
 use crate::widgets::aura;
 use crate::widgets::card::{self, Face, Mark};
 use crate::widgets::pile::{CardPos, Marks};
@@ -153,8 +153,9 @@ fn draw_labels(
 /// Draws the pane into `area`: its title, the four cards with their auras, and a label under each.
 pub(super) fn draw(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
     let vision = ctx.theme.with_color_vision(ctx.settings.color_vision);
+    let felt = vision.with_table(ctx.settings.table_colour);
     let view = ViewCtx {
-        theme: &vision,
+        theme: &felt,
         ..*ctx
     };
     let table = view.theme.style(Token::TableText, Token::Table);
@@ -163,6 +164,13 @@ pub(super) fn draw(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
     frame.render_widget(
         Paragraph::new(title).alignment(Alignment::Center),
         Rect::new(area.x, area.y, area.width, 1),
+    );
+    table_feel::draw(
+        frame.buffer_mut(),
+        area,
+        view.theme,
+        view.settings.table_feel,
+        view.glyphs.unicode,
     );
     let rings = view.settings.aura_size.rings();
     let size = card_size(area, rings, &view);

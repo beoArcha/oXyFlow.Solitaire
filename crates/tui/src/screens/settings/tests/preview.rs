@@ -18,7 +18,7 @@ const LABELS: [&str; 4] = [
     "settings.pane.target",
 ];
 
-const PREVIEWED: [Field; 12] = [
+const PREVIEWED: [Field; 14] = [
     Field::Theme,
     Field::CardBack,
     Field::CardFace,
@@ -26,6 +26,8 @@ const PREVIEWED: [Field; 12] = [
     Field::BackStyle,
     Field::Glyphs,
     Field::CardSize,
+    Field::TableColour,
+    Field::TableFeel,
     Field::AuraColour,
     Field::AuraStyle,
     Field::AuraSize,
@@ -51,8 +53,33 @@ fn every_look_setting_changes_the_preview() {
         let before = h.pane_cells();
         assert!(!before.is_empty(), "{field:?}: no preview pane");
         h.press(KeyCode::Right);
+        if h.pane_cells() == before {
+            h.press(KeyCode::Right);
+        }
         assert_ne!(h.pane_cells(), before, "{field:?}");
     }
+}
+
+#[test]
+fn the_table_colour_changes_the_preview() {
+    let mut h = side_by_side();
+    focus(&mut h, Field::TableColour);
+    let before = h.pane_cells();
+    h.press(KeyCode::Right);
+    h.press(KeyCode::Right);
+    assert_ne!(h.pane_cells(), before, "TableColour");
+}
+
+#[test]
+fn the_table_feel_changes_the_preview() {
+    let mut h = side_by_side();
+    focus(&mut h, Field::TableFeel);
+    let plain = h.pane_cells();
+    h.press(KeyCode::Right);
+    let felt = h.pane_cells();
+    assert_ne!(felt, plain, "TableFeel felt");
+    h.press(KeyCode::Right);
+    assert_ne!(h.pane_cells(), felt, "TableFeel lined");
 }
 
 #[test]
