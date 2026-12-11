@@ -401,18 +401,9 @@ pub const SOURCE_RULES: [SourceRule; 9] = [
     },
 ];
 
-/// `#[cfg(test)] mod name;` declarations whose file the test-file conventions
-/// do not exclude (`"declaring file: mod name;"`), reported 2026-12-10 instead
-/// of renamed; the enforcement test fails on any other such declaration.
-pub const KNOWN_CFG_TEST_MOD_VIOLATIONS: [&str; 10] = [
-    "crates/audio/src/lib.rs: mod test_support;",
-    "crates/audio/src/player.rs: mod fake_device;",
-    "crates/audio/src/player.rs: mod log_capture;",
-    "crates/core/src/lib.rs: mod test_support;",
-    "crates/core/src/solver/golf/mod.rs: mod exhaustive;",
-    "crates/core/src/solver/klondike/mod.rs: mod exhaustive;",
-    "crates/core/src/solver/yukon/mod.rs: mod exhaustive;",
-    "crates/music/src/lib.rs: mod test_support;",
-    "src/audio/mod.rs: mod genre_pieces;",
-    "src/priority.rs: mod fake;",
-];
+/// Accepted exceptions to the test-file convention for `#[cfg(test)] mod name;`
+/// declarations (`"declaring file: mod name;"`); the enforcement test fails on
+/// any such declaration not listed here. Empty: test-only modules now follow
+/// the test-file naming, and `src/audio/genre_pieces.rs` is shared production
+/// code declared by `build.rs` and its one test instead.
+pub const KNOWN_CFG_TEST_MOD_VIOLATIONS: [&str; 0] = [];

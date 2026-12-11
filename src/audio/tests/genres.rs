@@ -1,8 +1,11 @@
 use oxysol_tui::audio::MusicGenre;
 use toml::Value;
 
+#[path = "../genre_pieces.rs"]
+mod genre_pieces;
+
 use crate::audio::assets;
-use crate::audio::genre_pieces::{GENRES, genres_without_piece};
+use genre_pieces::{GENRES, genres_without_piece};
 
 fn sounds(manifest: &str) -> Vec<Value> {
     let table: toml::Table = toml::from_str(manifest).expect("manifest parses");

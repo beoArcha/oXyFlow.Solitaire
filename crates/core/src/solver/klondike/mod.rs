@@ -5,7 +5,7 @@
 //! a play shifts the later triples).
 
 #[cfg(test)]
-mod exhaustive;
+mod exhaustive_tests;
 mod heuristic;
 mod layout;
 mod position;

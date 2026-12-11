@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use super::fake::{Answer, FakeNative};
+use super::fake_tests::{Answer, FakeNative};
 use super::*;
 
 fn control(flavour: Flavour, answer: Answer) -> (ProcessControl, Arc<FakeNative>) {

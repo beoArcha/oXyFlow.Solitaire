@@ -3,7 +3,7 @@
 //! game has few moves left. Klondike and the Yukon family use the naive search of `naive.rs`; the
 //! other games are searched on the engine itself. Spider with two and four suits never answers
 //! "unwinnable", and no position without a win is reached for draw-1 Klondike here (the random
-//! small positions of `klondike/exhaustive.rs` cover those).
+//! small positions of `klondike/exhaustive_tests.rs` cover those).
 
 use super::api::WINNABLE;
 use super::{Naive, NaiveRules};

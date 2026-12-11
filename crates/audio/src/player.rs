@@ -12,13 +12,13 @@ mod worker;
 #[cfg(test)]
 mod audition_tests;
 #[cfg(test)]
-mod fake_device;
+mod fake_device_tests;
 #[cfg(test)]
 mod lifecycle_tests;
 #[cfg(test)]
 mod listen_tests;
 #[cfg(test)]
-mod log_capture;
+mod log_capture_tests;
 #[cfg(test)]
 mod queue_tests;
 #[cfg(test)]
