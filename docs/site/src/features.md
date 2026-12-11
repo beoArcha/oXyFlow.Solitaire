@@ -61,6 +61,9 @@ Winnable deals, the winnable check and the curated deals work in every game exce
   takes the card) or Off. It is set in Settings, Gameplay and in the quick options.
 - **Auto-finish**: once the win is certain, the remaining moves are played for you. It can be switched off; `f` then
   finishes the game once the win is certain.
+- **No moves left**: when a game has no legal move, a window offers undo, restart and a new game. It can be switched
+  off in Settings, Gameplay and in the quick options; the board then says that the game can no longer be won and names
+  those keys, and a hint (`h`) opens the window.
 - **Undo and redo** (`u`, `r`), with an option to play without undo.
 
 ## Keyboard and mouse
@@ -83,10 +86,11 @@ Settings has five tabs:
 - **Sound** holds the timbre, the overall sound, a switch and a level each for music, game, win and menu effects,
   the music genres, where it plays, whether music fades on a win, and the win celebrations. The timbre changes how every effect and every piece
   sounds; the genres choose which pieces play.
-- **Gameplay** holds the aids: the guide and moves panels, auto-finish, quick move, the waste key, the seven
+- **Gameplay** holds the aids: the guide and moves panels, auto-finish, quick move, the waste key, the no moves window, the seven
   [rule options](#rule-options) and clearing the history and statistics.
 
-A preview beside the list shows a change before you keep it on Popular, Cards and Screen. Sound and Gameplay have no
+A preview beside the list shows a change before you keep it on Popular, Cards and Screen. The list stays in place
+while you change a value. Sound and Gameplay have no
 preview and center their list.
 
 ## Cards and table
