@@ -69,6 +69,9 @@ sauf la famille Scorpion.
   options rapides.
 - **Fin automatique** : dès que la victoire est certaine, les coups restants sont joués pour vous. Elle peut être
   désactivée ; `f` termine alors la partie dès que la victoire est certaine.
+- **Plus aucun coup** : lorsqu’une partie n’a aucun coup légal, une boîte propose annuler, relancer et une
+  nouvelle partie. Elle peut être désactivée dans les Paramètres, onglet Jouabilité, et dans les options rapides ;
+  le plateau dit alors que la partie ne peut plus être gagnée et nomme ces touches, et un indice (`h`) ouvre la boîte.
 - **Annuler et rétablir** (`u`, `r`), avec une option pour jouer sans annulation.
 
 ## Clavier et souris
@@ -93,11 +96,12 @@ Les paramètres comportent cinq onglets :
 - **Son** regroupe le timbre, le son général, un interrupteur et un niveau pour la musique et pour les effets du jeu, de
   victoire et du menu, les genres musicaux, où la musique joue, si elle baisse à la victoire et les célébrations de
   victoire. Le timbre change le son de chaque effet et de chaque morceau ; les genres choisissent quels morceaux jouent.
-- **Jouabilité** regroupe les aides : panneaux du guide et des coups possibles, fin automatique, coup rapide, touche
-  défausse, les sept [options de règles](#options-de-règles) et l’effacement de l’historique et des statistiques.
+- **Jouabilité** regroupe les aides : panneaux du guide et des coups possibles, fin automatique, coup rapide,
+  touche défausse, boîte sans coups, les sept [options de règles](#options-de-règles) et l’effacement de
+  l’historique et des statistiques.
 
-Un aperçu à côté de la liste montre une modification avant que vous la gardiez dans Populaires, Cartes et Écran. Son et
-Jouabilité n’ont pas d’aperçu et centrent leur liste.
+Un aperçu à côté de la liste montre une modification avant que vous la gardiez dans Populaires, Cartes et Écran. La liste reste
+en place pendant que vous changez une valeur. Son et Jouabilité n’ont pas d’aperçu et centrent leur liste.
 
 ## Cartes et table
 
