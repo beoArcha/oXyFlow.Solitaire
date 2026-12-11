@@ -17,7 +17,7 @@ use crate::game::FreeCellRules;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, NONE, is_red, rank};
-use crate::solver::search::{Finisher, Model, Searched, run_stored_settled};
+use crate::solver::search::{Finisher, Model, Searched, StepBuf, run_stored_settled};
 use layout::Layout;
 use position::SUITS;
 use steps::Step;
@@ -147,7 +147,7 @@ impl Model for Position {
         Position::key(self)
     }
 
-    fn steps(&self, out: &mut Vec<Step>) {
+    fn steps(&self, out: &mut StepBuf<Step>) {
         self.useful(out);
     }
 

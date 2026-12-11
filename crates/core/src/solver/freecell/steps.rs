@@ -3,6 +3,7 @@
 
 use super::position::Position;
 use crate::solver::face::NONE;
+use crate::solver::search::StepBuf;
 
 /// One edge of the search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,7 +25,7 @@ fn index(value: usize) -> u8 {
 }
 
 impl Position {
-    pub(super) fn direct(&self, out: &mut Vec<Step>) {
+    pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
         for from in (0..self.column_count).filter(|&from| self.len[from] > 0) {
             self.column_moves(from, out);
         }
@@ -33,7 +34,7 @@ impl Position {
         }
     }
 
-    fn column_moves(&self, from: usize, out: &mut Vec<Step>) {
+    fn column_moves(&self, from: usize, out: &mut StepBuf<Step>) {
         let Some(top) = self.top(from) else {
             return;
         };
@@ -73,7 +74,7 @@ impl Position {
         }
     }
 
-    fn cell_moves(&self, cell: usize, out: &mut Vec<Step>) {
+    fn cell_moves(&self, cell: usize, out: &mut StepBuf<Step>) {
         let card = self.cells[cell];
         if self.foundation_accepts(card) {
             out.push(Step::UpCell { cell: index(cell) });
@@ -92,9 +93,10 @@ impl Position {
 
     /// The steps worth searching. Only moves that cannot matter are left out: a whole column to an
     /// empty column only swaps two columns.
-    pub(super) fn useful(&self, out: &mut Vec<Step>) {
+    pub(super) fn useful(&self, out: &mut StepBuf<Step>) {
+        out.clear();
         self.direct(out);
-        out.retain(|step| match *step {
+        out.retain(|step| match step {
             Step::Run { from, to, count } => {
                 !(self.len[usize::from(to)] == 0
                     && usize::from(count) == self.len[usize::from(from)])

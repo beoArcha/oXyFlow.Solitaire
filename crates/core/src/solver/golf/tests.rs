@@ -35,11 +35,11 @@ fn search(piles: &[PileSnapshot]) -> Outcome {
 fn direct_steps_are_the_engine_moves() {
     walk(Variant::Golf, |game, seed, history| {
         let position = make(game).unwrap();
-        let mut steps = Vec::new();
+        let mut steps = StepBuf::new();
         position.direct(&mut steps);
         let model = steps
             .iter()
-            .filter_map(|&step| position.engine_move(step))
+            .filter_map(|step| position.engine_move(step))
             .collect();
         same_moves(
             model,
@@ -92,18 +92,18 @@ fn a_card_with_no_neighbour_left_is_unwinnable() {
 fn plays_come_before_the_stock_turn() {
     let piles = table(&["5S", "9H"], "2C", "6D");
     let position = Position::from_piles(&piles).unwrap();
-    let mut steps = Vec::new();
+    let mut steps = StepBuf::new();
     position.steps(&mut steps);
-    assert_eq!(steps, vec![Step::Play(0), Step::Draw]);
+    assert_eq!(steps.to_vec(), vec![Step::Play(0), Step::Draw]);
 }
 
 #[test]
 fn the_play_that_opens_the_most_next_plays_comes_first() {
     let piles = table(&["5D", "3S 7H", "8C"], "", "6S");
     let position = Position::from_piles(&piles).unwrap();
-    let mut steps = Vec::new();
+    let mut steps = StepBuf::new();
     position.steps(&mut steps);
-    assert_eq!(steps, vec![Step::Play(1), Step::Play(0)]);
+    assert_eq!(steps.to_vec(), vec![Step::Play(1), Step::Play(0)]);
 }
 
 #[test]

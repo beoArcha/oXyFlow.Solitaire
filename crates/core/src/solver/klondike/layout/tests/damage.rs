@@ -72,9 +72,9 @@ fn a_column_with_more_face_down_cards_than_the_root_is_refused() {
     for draw in DRAWS {
         let mut root = dealt(draw, 1);
         while column_with_a_run(&root).is_none() {
-            let mut steps = Vec::new();
+            let mut steps = crate::solver::search::StepBuf::new();
             root.steps(&mut steps);
-            root.apply(steps[0], &mut Vec::new());
+            root.apply(steps.get(0).unwrap(), &mut Vec::new());
         }
         let layout = Layout::of(&root).unwrap();
         assert_comes_back(&layout, &root);

@@ -19,7 +19,7 @@ use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, rank, suit};
 use crate::solver::search::{
-    Finisher, Model, Searched, run_depth_first_then_stored, run_stored_settled,
+    Finisher, Model, Searched, StepBuf, run_depth_first_then_stored, run_stored_settled,
 };
 use layout::Layout;
 use position::{COLUMNS, DRAW_ONE, SUITS};
@@ -169,7 +169,7 @@ impl Model for Position {
         Position::key(self)
     }
 
-    fn steps(&self, out: &mut Vec<Step>) {
+    fn steps(&self, out: &mut StepBuf<Step>) {
         self.ordered(out);
     }
 

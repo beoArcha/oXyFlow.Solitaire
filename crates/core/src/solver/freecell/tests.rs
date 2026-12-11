@@ -22,11 +22,11 @@ fn direct_steps_are_the_engine_moves() {
         let cells = rules.cell_count(GameOptions::DEFAULT);
         walk(Variant::FreeCell(rules), |game, seed, history| {
             let position = make(rules, cells, game).unwrap();
-            let mut steps = Vec::new();
+            let mut steps = StepBuf::new();
             position.direct(&mut steps);
             let model = steps
                 .iter()
-                .filter_map(|&step| position.engine_move(step))
+                .filter_map(|step| position.engine_move(step))
                 .map(|mv| normalized(mv, &position.len, position.first_free_cell()))
                 .collect();
             let engine = game
@@ -243,11 +243,11 @@ fn solver_enforces_king_only_empty_columns_and_no_empty_doubling_for_eight_off_a
         assert_eq!(pos.capacity(false), cells + 1);
         assert_eq!(pos.capacity(true), cells + 1);
 
-        let mut steps = Vec::new();
+        let mut steps = StepBuf::new();
         pos.direct(&mut steps);
         let empty_runs: Vec<u8> = steps
             .iter()
-            .filter_map(|step| match *step {
+            .filter_map(|step| match step {
                 Step::Run { to, count, .. } if pos.len[usize::from(to)] == 0 => Some(count),
                 _ => None,
             })

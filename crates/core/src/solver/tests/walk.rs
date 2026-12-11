@@ -4,7 +4,7 @@ use super::naive::{Naive, NaiveRules};
 use crate::game::{Game, Variant, deal};
 use crate::moves::Move;
 use crate::rng::SplitMix64;
-use crate::solver::search::Model;
+use crate::solver::search::{Model, StepBuf};
 use std::collections::HashSet;
 
 const SEEDS: u64 = 25;
@@ -49,9 +49,9 @@ pub(in crate::solver) fn check_steps<M: Model>(
 ) {
     walk(variant, |game, seed, history| {
         let position = make(game).unwrap();
-        let mut steps = Vec::new();
+        let mut steps = StepBuf::new();
         position.steps(&mut steps);
-        for &step in steps.iter().take(STEPS_CHECKED) {
+        for step in steps.iter().take(STEPS_CHECKED) {
             let mut child = position.clone();
             let mut moves = Vec::new();
             child.apply(step, &mut moves);

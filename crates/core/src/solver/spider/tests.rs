@@ -16,11 +16,11 @@ fn direct_steps_are_the_engine_moves() {
     for suits in SUITS {
         walk(Variant::Spider(suits), |game, seed, history| {
             let position = make(game).unwrap();
-            let mut steps = Vec::new();
+            let mut steps = StepBuf::new();
             position.direct(&mut steps);
             let model = steps
                 .iter()
-                .filter_map(|&step| position.engine_move(step))
+                .filter_map(|step| position.engine_move(step))
                 .map(|mv| normalized(mv, &position.len, None))
                 .collect();
             let engine = game

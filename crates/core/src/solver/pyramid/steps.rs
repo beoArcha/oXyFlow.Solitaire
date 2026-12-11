@@ -2,7 +2,7 @@
 //! available cards that sum to 13, ordered by how many cards the removal frees.
 
 use super::position::{COVERS, KING_VALUE, POSITIONS, Position, Slot, TARGET};
-use std::cmp::Reverse;
+use crate::solver::search::StepBuf;
 
 /// One edge of the search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -55,7 +55,7 @@ impl Position {
     }
 
     /// Every legal move, each pair once in the canonical order.
-    pub(super) fn direct(&self, out: &mut Vec<Step>) {
+    pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
         if self.can_draw() {
             out.push(Step::Draw);
         }
@@ -110,14 +110,13 @@ impl Position {
 
     /// The steps worth searching, best first. Nothing is dropped, except in a position where some
     /// pyramid card has no partner left at all.
-    pub(super) fn ordered(&self, out: &mut Vec<Step>) {
+    pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
+        out.clear();
         if self.is_hopeless() {
             return;
         }
-        let mut all = Vec::new();
-        self.direct(&mut all);
-        all.sort_by_key(|&step| Reverse(self.score_step(step)));
-        out.extend(all);
+        self.direct(out);
+        out.sort_desc_by_score(|step| self.score_step(step));
     }
 
     /// Whether some value has more cards on the pyramid than the table has partners (cards worth

@@ -16,11 +16,11 @@ fn direct_steps_are_the_engine_moves() {
     for draw in [DrawCount::One, DrawCount::Three] {
         walk(Variant::Klondike(draw), |game, seed, history| {
             let position = Position::from_piles(draw, &game.piles()).unwrap();
-            let mut steps = Vec::new();
+            let mut steps = StepBuf::new();
             position.direct(&mut steps);
             let model = steps
                 .iter()
-                .filter_map(|&step| position.engine_move(step))
+                .filter_map(|step| position.engine_move(step))
                 .map(|mv| normalized(mv, &position.len, None))
                 .collect();
             let engine = game
@@ -208,11 +208,11 @@ fn draw_three_talon_plays_offer_no_step_twice() {
             pile(PileRef::Tableau(5), "", "3C"),
         ];
         let position = Position::from_piles(DrawCount::Three, &piles).unwrap();
-        let mut steps = Vec::new();
+        let mut steps = StepBuf::new();
         position.ordered(&mut steps);
         let mut seen = std::collections::HashSet::new();
         let mut talon_steps = 0;
-        for step in steps {
+        for step in steps.iter() {
             if let Step::Talon { draws, to } = step {
                 talon_steps += 1;
                 let mut copy = position.talon.clone();

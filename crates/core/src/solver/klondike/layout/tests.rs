@@ -83,11 +83,11 @@ fn random_reachable_positions_come_back_from_a_dealt_and_a_mid_game_root() {
             let mut from_middle = Layout::of(&root).unwrap();
             let mut position = root.clone();
             for played in 1..=STEPS {
-                let mut steps = Vec::new();
+                let mut steps = crate::solver::search::StepBuf::new();
                 position.steps(&mut steps);
                 let choices = steps.len().min(STEPS_TO_PICK_FROM);
                 let pick = usize::try_from(rng.below(u64::try_from(choices).unwrap())).unwrap();
-                let Some(&step) = steps.get(pick) else {
+                let Some(step) = steps.get(pick) else {
                     break;
                 };
                 let before = position.found;
@@ -112,9 +112,9 @@ fn every_position_of_a_random_game_is_a_root_and_so_are_its_children() {
         walk(Variant::Klondike(draw), |game, _, _| {
             let root = settled(draw, &game.piles());
             let layout = Layout::of(&root).unwrap();
-            let mut steps = Vec::new();
+            let mut steps = crate::solver::search::StepBuf::new();
             root.steps(&mut steps);
-            for step in steps {
+            for step in steps.iter() {
                 let mut child = root.clone();
                 child.apply(step, &mut Vec::new());
                 assert_comes_back(&layout, &child);

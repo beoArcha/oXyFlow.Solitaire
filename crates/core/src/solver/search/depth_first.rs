@@ -1,6 +1,7 @@
 //! Depth-first search with a visited set: children in the order of [`Model::steps`], one clone per
 //! child, memory proportional to the depth plus the visited keys.
 
+use super::step_buf::StepBuf;
 use super::visited::{VisitedKey, VisitedSet, VisitedTable};
 use super::{Finisher, Model, Outcome, Searched, solution};
 use crate::moves::Move;
@@ -17,7 +18,7 @@ struct Frame<M: Model> {
 /// The children of every open frame, in stack order; one buffer for the whole search.
 struct Arena<M: Model> {
     steps: Vec<M::Step>,
-    scratch: Vec<M::Step>,
+    scratch: StepBuf<M::Step>,
 }
 
 impl<M: Model> Arena<M> {
@@ -25,7 +26,7 @@ impl<M: Model> Arena<M> {
         self.scratch.clear();
         state.steps(&mut self.scratch);
         let start = self.steps.len();
-        self.steps.extend_from_slice(&self.scratch);
+        self.scratch.copy_into(&mut self.steps);
         Frame {
             state,
             start,
@@ -93,7 +94,7 @@ fn search_with<M: Model, V: VisitedSet<M::Key>>(
     let mut nodes = 1u64;
     let mut arena = Arena {
         steps: Vec::new(),
-        scratch: Vec::new(),
+        scratch: StepBuf::new(),
     };
     let mut stack = vec![arena.frame(root.clone())];
     let mut path: Vec<M::Step> = Vec::new();

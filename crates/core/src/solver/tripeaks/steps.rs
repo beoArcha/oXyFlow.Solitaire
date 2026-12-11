@@ -1,10 +1,32 @@
 //! The steps of a TriPeaks position: the stock turn and the play of every free peak card that is
 //! adjacent to the waste top, plays first.
 
-use std::cmp::Reverse;
-
 use super::position::{COVERS, PLACES, Position};
 use crate::games::tripeaks::{POSITIONS, ranks_adjacent};
+use crate::solver::search::StepBuf;
+
+/// Maximum row index in [`PLACES`] (4 rows, 0..=3).
+const MAX_ROW: u8 = 3;
+/// Bit shifts packing `(next_plays, uncovers, row)` losslessly into a `u32` score.
+const UNCOVERS_SHIFT: u32 = 4;
+const NEXT_PLAYS_SHIFT: u32 = 10;
+
+const _: () = {
+    assert!((MAX_ROW as usize) < (1 << UNCOVERS_SHIFT));
+    assert!(POSITIONS < (1 << (NEXT_PLAYS_SHIFT - UNCOVERS_SHIFT)));
+    assert!(POSITIONS < (1 << (u32::BITS - NEXT_PLAYS_SHIFT)));
+};
+
+fn pack_score(score: Option<(usize, usize, u8)>) -> u32 {
+    match score {
+        None => 0,
+        Some((next_plays, uncovers, row)) => {
+            1 + ((u32::try_from(next_plays).unwrap_or(0) << NEXT_PLAYS_SHIFT)
+                | (u32::try_from(uncovers).unwrap_or(0) << UNCOVERS_SHIFT)
+                | u32::from(row))
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::solver) enum Step {
@@ -14,7 +36,7 @@ pub(in crate::solver) enum Step {
 
 impl Position {
     /// Every legal move: the stock turn, then each playable peak card.
-    pub(super) fn direct(&self, out: &mut Vec<Step>) {
+    pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
         if self.can_draw() {
             out.push(Step::Draw);
         }
@@ -45,21 +67,47 @@ impl Position {
         (next_plays, uncovers, row)
     }
 
-    fn score_step(&self, step: Step) -> Option<(usize, usize, u8)> {
+    fn score_step(&self, step: Step) -> u32 {
         match step {
-            Step::Draw => None,
-            Step::Play(at) => Some(self.score(usize::from(at))),
+            Step::Draw => pack_score(None),
+            Step::Play(at) => pack_score(Some(self.score(usize::from(at)))),
         }
     }
 
     /// The steps worth searching, best first; empty on a dead position.
-    pub(super) fn ordered(&self, out: &mut Vec<Step>) {
+    pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
+        out.clear();
         if self.is_dead() {
             return;
         }
-        let mut all = Vec::new();
-        self.direct(&mut all);
-        all.sort_by_key(|&step| Reverse(self.score_step(step)));
-        out.extend(all);
+        self.direct(out);
+        out.sort_desc_by_score(|step| self.score_step(step));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{MAX_ROW, PLACES, pack_score};
+    use crate::games::tripeaks::POSITIONS;
+
+    #[test]
+    fn packed_score_preserves_tuple_order_on_full_range() {
+        assert!(PLACES.iter().all(|&(row, _)| row <= MAX_ROW));
+        let mut prev = None;
+        for case in std::iter::once(None).chain((0..=POSITIONS).flat_map(|next_plays| {
+            (0..=POSITIONS).flat_map(move |uncovers| {
+                (0..=MAX_ROW).map(move |row| Some((next_plays, uncovers, row)))
+            })
+        })) {
+            let packed = pack_score(case);
+            if let Some((prev_case, prev_packed)) = prev {
+                assert!(prev_case < case);
+                assert!(
+                    prev_packed < packed,
+                    "{prev_case:?} ({prev_packed}) vs {case:?} ({packed})"
+                );
+            }
+            prev = Some((case, packed));
+        }
     }
 }

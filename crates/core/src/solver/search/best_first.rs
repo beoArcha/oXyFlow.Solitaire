@@ -2,6 +2,7 @@
 //! [`Model::STEP_PENALTY`] for every step taken, is expanded next, the newest first among equals.
 //! Every generated position stays in memory, so the budget also bounds the memory.
 
+use super::step_buf::StepBuf;
 use super::{Finisher, Model, Outcome, Searched, path_to, solution};
 use crate::moves::Move;
 use crate::solver::hash::seen_with_budget;
@@ -171,14 +172,14 @@ pub(super) fn search<M: Model, S: Store<M>>(
         return tree.end(Outcome::OutOfBudget);
     }
     let mut sink = Vec::new();
-    let mut steps = Vec::new();
+    let mut steps = StepBuf::new();
     while let Some(Reverse((_, Reverse(id)))) = tree.open.pop() {
         steps.clear();
         let Some((parent, depth)) = tree.restore(id) else {
             return tree.end(Outcome::OutOfBudget);
         };
         parent.steps(&mut steps);
-        for &step in &steps {
+        for step in steps.iter() {
             let mut child = parent.clone();
             sink.clear();
             child.apply(step, &mut sink);
