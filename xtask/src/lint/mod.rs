@@ -303,3 +303,6 @@ pub(crate) fn is_test_path(path: &Path) -> bool {
 fn display_path(path: &Path) -> String {
     path.to_string_lossy().replace('\\', "/")
 }
+
+#[cfg(test)]
+mod tests;

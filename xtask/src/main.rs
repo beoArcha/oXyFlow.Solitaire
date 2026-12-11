@@ -5,6 +5,8 @@ mod art;
 mod check;
 mod check_capture;
 mod check_result;
+#[cfg(test)]
+mod cli_tests;
 #[cfg(feature = "art")]
 mod curated_seeds;
 mod docs;
