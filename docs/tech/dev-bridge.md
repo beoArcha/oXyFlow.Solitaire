@@ -33,6 +33,7 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 | `resize` | `cols`, `rows`, `include_text` (`false`), `include_state` (`true`), `capture` | Resizes `TestBackend` and emits a `resized` event. |
 | `tick` | `ms` (`0`), `include_text` (`false`), `include_state` (`true`), `capture` | Advances `VirtualClock` deterministically and steps one tick. |
 | `snapshot` | `include_text` (`true`), `include_state` (`true`), `svg_path`, `png_path`, `json_path`, `view` (`"full"`), `scale` (`1`), `name` | Returns the current `frame_id`, optional rendered screen text, and `UiSnapshot` without advancing state; with `svg_path` or `png_path` it also writes the frame, and with `json_path` the export of the game (see [Image files](#image-files)). `name` is only for a script run (see [Running a script](#running-a-script)). |
+| `export` | `view` (`"player"`), `format` (`"json"`) | Answers with the export of the game ([Snapshot export](snapshot.md)) as text in the `export` field of the response, with the state, without advancing the frame. Unlike `snapshot`'s `json_path`, whose view defaults to `"full"`, `view` here defaults to `"player"` and `format` to `"json"`; `"full"` and `"toml"` are answers only when asked for. A frame without a game (see [Image files](#image-files) for what counts as a game) is `ok: false` (`no game is running to export`) with the state still included. In a script `export` is refused (see [Running a script](#running-a-script)). |
 | `quit` | — | Emits a `quit` event and terminates the bridge loop cleanly. |
 
 ## Image files
@@ -79,6 +80,7 @@ Every command returns one flushed JSON line:
 - `events`: semantic diffs from the step (`screen_changed`, `mode_changed`, `overlay_changed`, `focus_changed`, `hover_changed`, `move_applied`, `move_rejected`, `status_changed`, `game_won`, `resized`, `quit`)
 - `images`: the image files written by `capture` or `snapshot` (`path`, `format`, `width`, `height`); left out when no file was written
 - `json`: the absolute path of the export file written by `snapshot` with a `json_path`; left out when none was written
+- `export`: the text of the export answered by the `export` command; left out when none was answered
 - `warnings`: the layout linter's findings for the frame just drawn (P8-06), each `{code, severity, message, rect, frame_id}`; an empty list when the frame is clean or nothing was drawn. The codes and their fixed severities: `OVERLAY_TOOLTIP_LEAK`, `RECT_CLIP_OR_OVERFLOW`, `MODAL_GEOMETRY_JUMP` and `STATUS_FOOTER_COLLISION` are `error`; `DUAL_ACTIVE_FOCUS` and `STICKY_HOVER_AFTER_KEY` are `warning`
 
 When `--dev-log <path>` is active, each processed step appends JSON lines tagged by `"kind"`:
@@ -88,7 +90,7 @@ When `--dev-log <path>` is active, each processed step appends JSON lines tagged
 - `focus`: keyboard/UI focus changes (`"from"`, `"to"`)
 - `move`: accepted or rejected move outcomes (`"accepted"`, optional `"moves"`, optional `"message"`)
 - `error`: `"source": "engine"` on move/UI errors and `"source": "protocol"` on invalid commands and failed writes
-- `warning`: one line per layout linter finding of a step (`"frame_id"`, `"code"`, `"severity"`, `"message"`, `"rect"`); `snapshot` and `quit` draw no new frame and log none
+- `warning`: one line per layout linter finding of a step (`"frame_id"`, `"code"`, `"severity"`, `"message"`, `"rect"`); `snapshot`, `export` and `quit` draw no new frame and log none
 
 A `start` that ran is recorded (`started` or `restarted`) even when its response is `ok: false` because a file could not be written, and the events of every step are recorded with that step's `frame_id`, also for `ok: false` responses. A step refused before it ran (bad scale, unknown field, no session) writes only its `command` and `error` entries.
 
@@ -101,10 +103,13 @@ With feature `dev-mcp` (a superset of `dev-bridge`), `oxysol --dev-mcp` serves t
 | `new_game(cols, rows, game, seed, theme, lang, ascii)` | `start` (with `include_state` and `include_text`) | state and text frame |
 | `step(actions[], include_text)` | one `key` / `mouse` / `resize` / `tick` command per action, in order | latest state and `warnings`; `include_text` only on the last action. Stops at the first failed action and adds `failed_action_index`. An empty batch, or more than 32 actions, is an error without a bridge call. |
 | `capture_screenshot(format = "png")` | `snapshot` with a `png_path` in a private temp folder with a random name (created lazily on the first capture) | the PNG as base64 MCP image content (`image/png`), the file path in `images`, and the state with its `warnings`. Any other `format` is an error without a bridge call. The temp folder is removed when the server ends, on every ending. |
+| `get_state(view = "player", format = "json")` | `export` | the export as MCP text content, with the rest of the bridge response (`frame_id`, `state`, `warnings`, `events`) as structured content, without advancing the frame. Any other `view` or `format` is an error without a bridge call. |
 | `get_logs(tail = 50, warnings_only = false)` | — (no bridge command) | the last `tail` entries of a 200-entry ring buffer of bridge **responses** (`frame_id`, `events`, `warnings`, `error`); with `warnings_only`, only responses that carried warnings. These are bridge responses, not `--dev-log` lines. |
 | `quit` | `quit` | ends the session and the MCP server |
 
 A bridge response with `ok: false` becomes an MCP tool error carrying the same JSON, so an MCP client sees the bridge `error` verbatim.
+
+For `get_state` the export text is the tool's one text content block and the structured content is the bridge response without the `export` field, so nothing is delivered twice. What a view hides concerns the export only: the `state` names the seed in `game_stats`, as in every other tool. The move codes in the export name piles and cards, not screen actions: no `step` action plays a code directly. To play a named move, find its cards in the text frame and `step` mouse clicks on the source card and then on the target pile; the stock turn alone is one `step` key (`"s"`).
 
 The server ends (exit code 0) on the `quit` tool when its bridge response is `ok`, on end of input, and on a quit event in any tool's bridge response — an in-app quit through `step` (for example confirming the quit question) stops the server too. A transport or task failure ends it with exit code 1 and the error on `stderr`. The screenshot folder — a private temp folder with a random name, created on the first capture — is removed on every ending; a failure to remove it is itself an error (exit code 1) when the ending was otherwise clean. A `--dev-log` write failure under `--dev-mcp` does not lose the step: the command has already run, so its real response (frame and state) is returned stamped `ok: false` with the log error, and the failure is traced once.
 
@@ -139,6 +144,7 @@ Contents:
 - `quit` ends the run, and so does the end of the file.
 - A command that fails is recorded and the run goes on with the next line.
 - A script refuses `svg_path`, `png_path`, `json_path` and `capture`, because the runner chooses the frame files: `` `svg_path` is not allowed in a script: the runner chooses the frame files ``. `view` is accepted and chooses the view of the export the runner writes beside a game frame (see [Frames and the manifest](#frames-and-the-manifest)).
+- A script refuses `export`, because its text would go nowhere in a run: `` `export` is not allowed in a script: `snapshot` writes the export beside the picture ``. The refusal is a recorded command error and the run goes on.
 - `name` in a snapshot names the frame. It has 1 to 64 characters of `a-z`, `0-9`, `-` and `_`; any other name is the error ``frame name `…` must be 1 to 64 characters of a-z, 0-9, `-` and `_` ``. Outside a script `name` is refused: ``` `name` is only for a script run (`--dev-script`) ```.
 
 ### The output folder
