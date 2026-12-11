@@ -32,7 +32,7 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 | `mouse` | `action` (`"move"`, `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`), `x`, `y`, `modifiers` (`[]`), `include_text` (`false`), `include_state` (`true`), `capture` | Dispatches mouse events in a single command without wall-clock waits. |
 | `resize` | `cols`, `rows`, `include_text` (`false`), `include_state` (`true`), `capture` | Resizes `TestBackend` and emits a `resized` event. |
 | `tick` | `ms` (`0`), `include_text` (`false`), `include_state` (`true`), `capture` | Advances `VirtualClock` deterministically and steps one tick. |
-| `snapshot` | `include_text` (`true`), `include_state` (`true`), `svg_path`, `png_path`, `scale` (`1`), `name` | Returns the current `frame_id`, optional rendered screen text, and `UiSnapshot` without advancing state; with `svg_path` or `png_path` it also writes the frame (see [Image files](#image-files)). `name` is only for a script run (see [Running a script](#running-a-script)). |
+| `snapshot` | `include_text` (`true`), `include_state` (`true`), `svg_path`, `png_path`, `json_path`, `view` (`"full"`), `scale` (`1`), `name` | Returns the current `frame_id`, optional rendered screen text, and `UiSnapshot` without advancing state; with `svg_path` or `png_path` it also writes the frame, and with `json_path` the export of the game (see [Image files](#image-files)). `name` is only for a script run (see [Running a script](#running-a-script)). |
 | `quit` | — | Emits a `quit` event and terminates the bridge loop cleanly. |
 
 ## Image files
@@ -41,6 +41,7 @@ Every command that makes a frame (`start`, `key`, `mouse`, `resize`, `tick`) acc
 
 - `svg_path`: writes the SVG of the frame (the same theme and colors as the session; `viewBox` = cell size × grid size, 9 × 19 px per cell by default).
 - `png_path`: writes a PNG rasterized from that SVG with `oxysol-snapshot` (using `resvg`).
+- `json_path` (`snapshot` only): writes the JSON export of the game of the same frame ([Snapshot export](snapshot.md)), so the picture and the export belong to one `frame_id`. `view` is `"player"` or `"full"` and defaults to `"full"` for the developer tools; without a `json_path` it has no effect. The elapsed seconds of the export come from the virtual clock, so two runs of one scenario give the same file. A frame has a game while the board holds a started session — from the first game started in the current bridge session, even when the screen shown is the main menu, the settings or a modal over the board, until a new `start` replaces the session; before any game is started it has none, and a `json_path` there is refused with `ok: false` (`no game is running to export`) before any file is written.
 - `scale`: integer `1` to `4` (default `1`), applied to the PNG only. Any other value is refused with `ok: false` before the step runs.
 
 A PNG may not have more than 100 000 000 pixels (width times height). A larger one, such as a grid at scale 4 whose PNG would exceed that, is refused with `ok: false` before any pixel memory is allocated; no file is written.
@@ -58,12 +59,12 @@ Example: start Klondike on a fixed deal, then take a PNG at scale 2 after one ke
 
 The second response has `"frame_id":1` and an `images` list with `path`, `format` (`"svg"` or `"png"`), and `width` and `height` in pixels (for the example, `2160` × `1520`).
 
-A file that cannot be written returns `ok: false`, and the session stays alive. The step has already happened, so the response is the step's own response: `frame_id` is the new frame, `events` are the events of that step, and `state` and `text_frame` are included when requested. Only `images` is missing. The `error` names the path and the cause:
+A file that cannot be written returns `ok: false`, and the session stays alive. The step has already happened, so the response is the step's own response: `frame_id` is the new frame, `events` are the events of that step, and `state` and `text_frame` are included when requested. Only `images` is missing, and `json` with it when a `json_path` was asked for. The `error` names the path and the cause:
 
 - a missing folder: ``the folder of `C:\out\deal.svg` does not exist``;
 - an operating-system failure: ``cannot write `C:\out\deal.svg`: <system message>`` (the system message is the source error, added once).
 
-Any SVG written before a failing PNG stays on disk.
+Any SVG written before a failing PNG stays on disk, and any picture written before a failing JSON stays on disk.
 
 ## Responses (`stdout`) and `--dev-log`
 
@@ -75,6 +76,7 @@ Every command returns one flushed JSON line:
 - `text_frame`: newline-joined screen buffer when `include_text` is `true`
 - `events`: semantic diffs from the step (`screen_changed`, `mode_changed`, `overlay_changed`, `focus_changed`, `hover_changed`, `move_applied`, `move_rejected`, `status_changed`, `game_won`, `resized`, `quit`)
 - `images`: the image files written by `capture` or `snapshot` (`path`, `format`, `width`, `height`); left out when no file was written
+- `json`: the absolute path of the export file written by `snapshot` with a `json_path`; left out when none was written
 - `warnings`: the layout linter's findings for the frame just drawn (P8-06), each `{code, severity, message, rect, frame_id}`; an empty list when the frame is clean or nothing was drawn. The codes and their fixed severities: `OVERLAY_TOOLTIP_LEAK`, `RECT_CLIP_OR_OVERFLOW`, `MODAL_GEOMETRY_JUMP` and `STATUS_FOOTER_COLLISION` are `error`; `DUAL_ACTIVE_FOCUS` and `STICKY_HOVER_AFTER_KEY` are `warning`
 
 When `--dev-log <path>` is active, each processed step appends JSON lines tagged by `"kind"`:
@@ -134,7 +136,7 @@ Contents:
 - Blank lines are skipped. The line numbers in the manifest count them.
 - `quit` ends the run, and so does the end of the file.
 - A command that fails is recorded and the run goes on with the next line.
-- A script refuses `svg_path`, `png_path` and `capture`, because the runner chooses the frame files: `` `svg_path` is not allowed in a script: the runner chooses the frame files ``.
+- A script refuses `svg_path`, `png_path`, `json_path` and `capture`, because the runner chooses the frame files: `` `svg_path` is not allowed in a script: the runner chooses the frame files ``. `view` is accepted and chooses the view of the export the runner writes beside a game frame (see [Frames and the manifest](#frames-and-the-manifest)).
 - `name` in a snapshot names the frame. It has 1 to 64 characters of `a-z`, `0-9`, `-` and `_`; any other name is the error ``frame name `…` must be 1 to 64 characters of a-z, 0-9, `-` and `_` ``. Outside a script `name` is refused: ``` `name` is only for a script run (`--dev-script`) ```.
 
 ### The output folder
@@ -142,14 +144,14 @@ Contents:
 The runner marks the folder as its output with an empty file, `.oxysol-dev-out`, which it writes first, before `frames/` and the log.
 
 - A missing folder is created, with its parents. An empty folder is used.
-- A folder that holds the marker and nothing except the marker, `frames/`, `logs.jsonl` and `manifest.json` is the output of an earlier run, also one that was killed before its manifest was written. The runner clears `frames/`, `logs.jsonl` and `manifest.json` and keeps the marker. Before it clears `frames/`, every entry in it must be a frame file (`NNNN-<name>.svg` or `.png`), so no other file is deleted.
+- A folder that holds the marker and nothing except the marker, `frames/`, `logs.jsonl` and `manifest.json` is the output of an earlier run, also one that was killed before its manifest was written. The runner clears `frames/`, `logs.jsonl` and `manifest.json` and keeps the marker. Before it clears `frames/`, every entry in it must be a frame file (`NNNN-<name>.svg`, `.png` or `.json`), so no other file is deleted.
 - Any other folder that is not empty is refused, with ``output folder `…` is not empty and is not the output of an earlier run``, and nothing in it is touched. A `manifest.json` alone (for example from another tool) is not an output of a run.
 - An output path that is a file, or a folder that cannot be created or read, is refused with ``cannot use output folder `…` `` and its cause.
 - `logs.jsonl` is the structured log of `--dev-log`. It holds no times and no paths, so two runs of one scenario give the same file.
 
 ### Frames and the manifest
 
-Every valid `snapshot` writes `frames/NNNN-<name>.svg` and `frames/NNNN-<name>.png`. `NNNN` counts the snapshots of the script from `0001`. `<name>` is the `name` field, else `frame-<frame_id>`. `scale` works as usual for the PNG. A frame that cannot be written is an error entry, such as ``cannot write `frames/0001-menu.png`: <the operating system's message>``. Paths in messages of a script are relative to the output folder, so the log and the manifest hold no absolute path.
+Every valid `snapshot` writes `frames/NNNN-<name>.svg` and `frames/NNNN-<name>.png`; a frame with a game (as defined under [Image files](#image-files)) also writes `frames/NNNN-<name>.json`, the export in the `view` the snapshot names (`"full"` by default), of the same `frame_id` as its pictures. A frame without a game writes no JSON and is no error. `NNNN` counts the snapshots of the script from `0001`. `<name>` is the `name` field, else `frame-<frame_id>`. `scale` works as usual for the PNG. A frame that cannot be written is an error entry, such as ``cannot write `frames/0001-menu.png`: <the operating system's message>``. Paths in messages of a script are relative to the output folder, so the log and the manifest hold no absolute path.
 
 `manifest.json` is written last, atomically, pretty-printed with a final line break. Every path in it is relative to the output folder and uses `/`.
 
@@ -160,12 +162,12 @@ Every valid `snapshot` writes `frames/NNNN-<name>.svg` and `frames/NNNN-<name>.p
 | `seed` | The first seed known: the seed of the game a `start` dealt, or the `seed` the `start` names, or `--seed`, taken from the first `start` that has one. `null` when no `start` had one and there was no `--seed`. |
 | `viewports` | The different sizes of `start` and `resize`, in order of first appearance. |
 | `elapsed_ms` | The sum of the `ms` of every `tick` that ran (the virtual time). |
-| `frames` | One entry per written frame: `name`, `svg`, `png`, `frame_id`, `cols`, `rows`, and `width` and `height` of the PNG in pixels. |
+| `frames` | One entry per written frame: `name`, `svg`, `png`, `frame_id`, `cols`, `rows`, and `width` and `height` of the PNG in pixels; a frame with a game also has `json`, left out for a frame without one. |
 | `errors` | One entry per failed command: `line` (from 1), `cmd` (the command name; `null` when the line is not JSON or names no known command) and `message`. |
 | `warnings` | Every layout linter finding of the run, in order, shaped as in the bridge responses. |
 | `exit_reason` | Why the run exited: `"ok"`, `"command_errors"`, or `"lint_issues"` (when `--dev-strict` is set and `warnings` is non-empty). |
 
-Two runs of one scenario with one seed and one viewport give identical SVG files, log and manifest; the PNG bytes are only required to keep their dimensions.
+Two runs of one scenario with one seed and one viewport give identical SVG and JSON files, log and manifest; the PNG bytes are only required to keep their dimensions.
 
 ### Exit codes
 
@@ -196,7 +198,7 @@ Run it with the dev build:
 cargo run --features dev-bridge -- --dev-script menu.jsonl --dev-out out/menu --dev-viewport 100x30 --seed 12345
 ```
 
-It writes `out/menu/frames/0001-menu.svg`, `0001-menu.png`, `0002-quick-options.svg`, `0002-quick-options.png`, `out/menu/logs.jsonl` and `out/menu/manifest.json`. The manifest of that run:
+It writes `out/menu/frames/0001-menu.svg`, `0001-menu.png`, `0002-quick-options.svg`, `0002-quick-options.png`, `0002-quick-options.json` (the menu frame has no game, so no JSON), `out/menu/logs.jsonl` and `out/menu/manifest.json`. The manifest of that run:
 
 ```json
 {
@@ -225,6 +227,7 @@ It writes `out/menu/frames/0001-menu.svg`, `0001-menu.png`, `0002-quick-options.
       "name": "quick-options",
       "svg": "frames/0002-quick-options.svg",
       "png": "frames/0002-quick-options.png",
+      "json": "frames/0002-quick-options.json",
       "frame_id": 1,
       "cols": 100,
       "rows": 30,

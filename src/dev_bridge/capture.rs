@@ -6,7 +6,10 @@ use oxysol_tui::Headless;
 
 use serde::Serialize;
 
+use crate::snapshot::View;
+
 use super::ProtocolError;
+use super::export;
 use super::images::{self, ImageError, MAX_SCALE};
 use super::protocol::CaptureArgs;
 
@@ -30,6 +33,20 @@ pub struct ImageInfo {
     pub height: u32,
 }
 
+/// The game export to write beside the pictures of the current frame.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct JsonRequest {
+    pub path: String,
+    pub view: View,
+}
+
+/// The files written for the current frame: its pictures and, when asked, its export.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WrittenFrame {
+    pub images: Vec<ImageInfo>,
+    pub json: Option<String>,
+}
+
 /// Refuses a scale outside `1..=MAX_SCALE` before the command runs.
 pub fn validate(capture: Option<&CaptureArgs>) -> Result<(), ProtocolError> {
     validate_scale(capture.and_then(|args| args.scale))
@@ -47,33 +64,51 @@ pub fn validate_scale(scale: Option<u32>) -> Result<(), ProtocolError> {
     }
 }
 
-/// Writes the current frame to every file `capture` names and describes the files written.
+/// Writes the current frame to every file `capture` names, then the export `json`
+/// asks for, and describes the files written. The export text is made before any
+/// file is written, so a frame without a game writes nothing; a failed later
+/// write leaves the files written before it.
 pub fn write_frame(
     headless: &Headless,
     capture: Option<&CaptureArgs>,
-) -> Result<Vec<ImageInfo>, ProtocolError> {
-    let mut images_written = Vec::new();
-    let Some(capture) = capture else {
-        return Ok(images_written);
+    json: Option<&JsonRequest>,
+) -> Result<WrittenFrame, ProtocolError> {
+    let mut written = WrittenFrame {
+        images: Vec::new(),
+        json: None,
     };
-    if capture.svg_path.is_none() && capture.png_path.is_none() {
-        return Ok(images_written);
+    let export_text = match json {
+        Some(request) => Some(export::text(headless, request.view)?),
+        None => None,
+    };
+    if let Some(capture) = capture
+        && (capture.svg_path.is_some() || capture.png_path.is_some())
+    {
+        let svg = images::svg_of(headless);
+        let (svg_width, svg_height) = images::svg_size(headless);
+        if let Some(path) = &capture.svg_path {
+            let path = resolve(path)?;
+            images::write_atomic(&path, svg.as_bytes())?;
+            written
+                .images
+                .push(info(&path, ImageFormat::Svg, svg_width, svg_height));
+        }
+        if let Some(path) = &capture.png_path {
+            let scale = capture.scale.unwrap_or(DEFAULT_SCALE);
+            let png = images::png_of(&svg, scale)?;
+            let path = resolve(path)?;
+            images::write_atomic(&path, &png.bytes)?;
+            written
+                .images
+                .push(info(&path, ImageFormat::Png, png.width, png.height));
+        }
     }
-    let svg = images::svg_of(headless);
-    let (svg_width, svg_height) = images::svg_size(headless);
-    if let Some(path) = &capture.svg_path {
-        let path = resolve(path)?;
-        images::write_atomic(&path, svg.as_bytes())?;
-        images_written.push(info(&path, ImageFormat::Svg, svg_width, svg_height));
+    if let (Some(request), Some(text)) = (json, export_text) {
+        let path = resolve(&request.path)?;
+        images::write_atomic(&path, text.as_bytes())?;
+        written.json = Some(path.to_string_lossy().into_owned());
     }
-    if let Some(path) = &capture.png_path {
-        let scale = capture.scale.unwrap_or(DEFAULT_SCALE);
-        let png = images::png_of(&svg, scale)?;
-        let path = resolve(path)?;
-        images::write_atomic(&path, &png.bytes)?;
-        images_written.push(info(&path, ImageFormat::Png, png.width, png.height));
-    }
-    Ok(images_written)
+    Ok(written)
 }
 
 fn resolve(path: &str) -> Result<PathBuf, ProtocolError> {

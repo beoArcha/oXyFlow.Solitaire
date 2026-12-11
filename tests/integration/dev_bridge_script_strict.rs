@@ -83,7 +83,11 @@ fn dev_strict_exits_nonzero_on_lint_warnings_and_still_writes_outputs() -> Resul
     );
     assert_eq!(
         frame_files(&out)?,
-        ["0001-docked-focus.png", "0001-docked-focus.svg"]
+        [
+            "0001-docked-focus.json",
+            "0001-docked-focus.png",
+            "0001-docked-focus.svg"
+        ]
     );
     let manifest = read_json(&out.join("manifest.json"))?;
     assert_eq!(manifest["exit_reason"], "lint_issues");

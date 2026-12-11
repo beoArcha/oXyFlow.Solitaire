@@ -6,8 +6,9 @@ use oxysol_tui::{Headless, Input, UiSnapshot};
 
 use super::BridgeSession;
 use super::ProtocolError;
-use super::capture;
+use super::capture::{self, JsonRequest};
 use super::describe;
+use super::export;
 use super::input_map::{StartTarget, build_start_config, parse_key_event, parse_mouse_inputs};
 use super::protocol::{
     BridgeEvent, CaptureArgs, KeyArgs, MouseArgs, ResizeArgs, Response, SnapshotArgs, StartArgs,
@@ -37,7 +38,7 @@ impl BridgeSession {
         }
         let response = response_of(&headless, Vec::new(), include_text, include_state);
         self.headless = Some(headless);
-        self.finish(response, args.capture.as_ref())
+        self.finish(response, args.capture.as_ref(), None)
     }
 
     pub(super) fn handle_key(&mut self, args: KeyArgs) -> Result<Response, ProtocolError> {
@@ -54,7 +55,7 @@ impl BridgeSession {
             args.include_state,
         );
         self.script.record_warnings(&response.warnings);
-        self.finish(response, args.capture.as_ref())
+        self.finish(response, args.capture.as_ref(), None)
     }
 
     pub(super) fn handle_mouse(&mut self, args: MouseArgs) -> Result<Response, ProtocolError> {
@@ -73,7 +74,7 @@ impl BridgeSession {
             args.include_state,
         );
         self.script.record_warnings(&response.warnings);
-        self.finish(response, args.capture.as_ref())
+        self.finish(response, args.capture.as_ref(), None)
     }
 
     pub(super) fn handle_resize(&mut self, args: ResizeArgs) -> Result<Response, ProtocolError> {
@@ -99,7 +100,7 @@ impl BridgeSession {
         );
         self.script.note_viewport((args.cols, args.rows));
         self.script.record_warnings(&response.warnings);
-        self.finish(response, args.capture.as_ref())
+        self.finish(response, args.capture.as_ref(), None)
     }
 
     pub(super) fn handle_tick(&mut self, args: TickArgs) -> Result<Response, ProtocolError> {
@@ -116,7 +117,7 @@ impl BridgeSession {
         );
         self.script.add_elapsed(args.ms);
         self.script.record_warnings(&response.warnings);
-        self.finish(response, args.capture.as_ref())
+        self.finish(response, args.capture.as_ref(), None)
     }
 
     pub(super) fn handle_snapshot(
@@ -134,9 +135,13 @@ impl BridgeSession {
         }
         let capture = args.capture();
         capture::validate(Some(&capture))?;
+        let json = args.json_path.as_ref().map(|path| JsonRequest {
+            path: path.clone(),
+            view: args.view.unwrap_or(export::DEFAULT_VIEW),
+        });
         let headless = self.headless.as_ref().ok_or(ProtocolError::NotStarted)?;
         let response = response_of(headless, Vec::new(), args.include_text, args.include_state);
-        self.finish(response, Some(&capture))
+        self.finish(response, Some(&capture), json.as_ref())
     }
 
     pub(super) fn handle_quit(&self) -> Response {
@@ -150,6 +155,7 @@ impl BridgeSession {
                 text_frame: None,
                 events: vec![BridgeEvent::Quit],
                 images: Vec::new(),
+                json: None,
                 warnings: Vec::new(),
             },
         }
@@ -167,16 +173,21 @@ impl BridgeSession {
         capture::validate(capture)
     }
 
-    /// Writes the frame named by `capture`. A failed write keeps the step's response (its
-    /// `frame_id`, `events` and requested `state`/`text_frame`) and marks it `ok: false`.
+    /// Writes the frame named by `capture` and the export `json` asks for. A failed write
+    /// keeps the step's response (its `frame_id`, `events` and requested
+    /// `state`/`text_frame`) and marks it `ok: false`.
     fn finish(
         &self,
         mut response: Response,
         capture: Option<&CaptureArgs>,
+        json: Option<&JsonRequest>,
     ) -> Result<Response, ProtocolError> {
         let headless = self.headless.as_ref().ok_or(ProtocolError::NotStarted)?;
-        match capture::write_frame(headless, capture) {
-            Ok(images) => response.images = images,
+        match capture::write_frame(headless, capture, json) {
+            Ok(written) => {
+                response.images = written.images;
+                response.json = written.json;
+            }
             Err(err) => {
                 response.ok = false;
                 response.error = Some(describe(&err));
@@ -207,6 +218,7 @@ fn step_response(
         text_frame: include_text.then(|| headless.text_frame()),
         events,
         images: Vec::new(),
+        json: None,
         warnings: headless.warnings().to_vec(),
     }
 }
@@ -225,6 +237,7 @@ fn response_of(
         text_frame: include_text.then(|| headless.text_frame()),
         events,
         images: Vec::new(),
+        json: None,
         warnings: headless.warnings().to_vec(),
     }
 }
