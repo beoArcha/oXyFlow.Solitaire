@@ -127,5 +127,3 @@ engines:
 #   the program name is skipped.
 # - xtask/src/main.rs:45 — `env::args().skip(1)`. The subcommand of a developer tool; the program name
 #   is skipped.
-# - xtask/src/check_capture.rs:116 (2026-12-11, O-175) — `std::env::current_exe()` in a test: the tail
-#   test runs its own test binary again to print a known number of lines; test code, no trust decision.

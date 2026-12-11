@@ -48,10 +48,7 @@ pub fn run_cargo(cargo: &str, root: &Path, args: &[&str]) -> Result<Captured, Xt
             Stream::Stdout => println!("{line}"),
             Stream::Stderr => eprintln!("{line}"),
         }
-        if tail.len() == TAIL_LINES {
-            tail.pop_front();
-        }
-        tail.push_back(line);
+        keep_tail(&mut tail, line);
     }
     let status = child.wait().map_err(|source| XtaskError::Wait {
         program: cargo.to_owned(),
@@ -62,6 +59,13 @@ pub fn run_cargo(cargo: &str, root: &Path, args: &[&str]) -> Result<Captured, Xt
         code: status.code(),
         tail: tail.into(),
     })
+}
+
+fn keep_tail(tail: &mut VecDeque<String>, line: String) {
+    if tail.len() == TAIL_LINES {
+        tail.pop_front();
+    }
+    tail.push_back(line);
 }
 
 fn spawn_reader<R: Read + Send + 'static>(
@@ -80,15 +84,12 @@ fn spawn_reader<R: Read + Send + 'static>(
 
 #[cfg(test)]
 mod tests {
-    use std::env;
+    use std::collections::VecDeque;
     use std::io::ErrorKind;
 
-    use super::{TAIL_LINES, run_cargo};
+    use super::{TAIL_LINES, keep_tail, run_cargo};
     use crate::error::XtaskError;
     use crate::test_support::TempDir;
-
-    /// The name of the helper test, which the tail test runs in a binary of its own.
-    const HELPER: &str = "check_capture::tests::helper_prints_more_lines_than_the_tail";
 
     /// More lines than `TAIL_LINES`, so the tail must drop the earliest ones.
     const PRINTED_LINES: usize = 40;
@@ -112,28 +113,15 @@ mod tests {
 
     #[test]
     fn tail_keeps_the_last_lines_and_drops_the_earlier_ones() {
-        let dir = TempDir::new("check-capture-tail");
-        let exe = env::current_exe().expect("the test binary path");
-        let program = exe.to_string_lossy();
+        let mut tail = VecDeque::new();
 
-        let captured = run_cargo(
-            &program,
-            dir.path(),
-            &["--exact", "--ignored", "--nocapture", HELPER],
-        )
-        .unwrap_or_else(|error| panic!("the test binary did not run: {error}"));
-
-        assert!(captured.passed, "the helper test failed");
-        assert_eq!(captured.tail.len(), TAIL_LINES);
-        assert!(captured.tail.iter().any(|line| line == "tail-line-40"));
-        assert!(!captured.tail.iter().any(|line| line == "tail-line-05"));
-    }
-
-    #[test]
-    #[ignore = "helper for `tail_keeps_the_last_lines_and_drops_the_earlier_ones`: it only prints the lines that test counts"]
-    fn helper_prints_more_lines_than_the_tail() {
         for index in 1..=PRINTED_LINES {
-            println!("tail-line-{index:02}");
+            keep_tail(&mut tail, format!("tail-line-{index:02}"));
         }
+
+        let expected: Vec<String> = (PRINTED_LINES - TAIL_LINES + 1..=PRINTED_LINES)
+            .map(|index| format!("tail-line-{index:02}"))
+            .collect();
+        assert_eq!(Vec::from(tail), expected);
     }
 }
