@@ -2,7 +2,7 @@ use std::io::Cursor;
 
 use oxysol_core::Variant;
 use oxysol_tui::crossterm::event::{KeyCode, KeyModifiers};
-use oxysol_tui::{Input, OverlayKind, ScreenKind};
+use oxysol_tui::{Clock, Input, OverlayKind, ScreenKind};
 
 use super::input_map::{StartTarget, parse_game, parse_key_event, parse_mouse_inputs};
 use super::log::DevLog;
@@ -249,4 +249,113 @@ fn stamp_log_failure_keeps_the_real_frame_and_state() {
     let message = outcome.response.error.as_deref().unwrap();
     assert!(message.contains("dev log write failed"), "{message}");
     assert!(message.contains("disk full"), "{message}");
+}
+
+#[test]
+fn export_command_answers_the_same_bytes_as_the_snapshot_export() {
+    use crate::snapshot::{Format, View};
+
+    let mut session = BridgeSession::new(None);
+    for line in [
+        r#"{"cmd":"start","game":"klondike","seed":12345}"#,
+        r#"{"cmd":"key","key":"s"}"#,
+        r#"{"cmd":"tick","ms":2000}"#,
+    ] {
+        assert!(session.process_line(line).response.ok, "{line}");
+    }
+    let headless = session.headless.as_ref().unwrap();
+    let frame_id = headless.frame_id();
+    let board = headless.app().board();
+    let elapsed = board.elapsed(headless.clock().now()).as_secs();
+    let expected = crate::snapshot::export(
+        board.session().unwrap(),
+        View::Player,
+        Format::Json,
+        elapsed,
+    )
+    .unwrap();
+
+    let outcome = session.process_line(r#"{"cmd":"export"}"#);
+    let response = outcome.response;
+    assert!(response.ok, "{:?}", response.error);
+    assert_eq!(
+        response.frame_id,
+        Some(frame_id),
+        "export advances no frame"
+    );
+    assert!(response.state.is_some(), "export carries the state");
+    assert_eq!(response.export.as_deref(), Some(expected.as_str()));
+
+    let full = session.process_line(r#"{"cmd":"export","view":"full","format":"toml"}"#);
+    let headless = session.headless.as_ref().unwrap();
+    let board = headless.app().board();
+    let elapsed = board.elapsed(headless.clock().now()).as_secs();
+    let expected_full =
+        crate::snapshot::export(board.session().unwrap(), View::Full, Format::Toml, elapsed)
+            .unwrap();
+    assert_eq!(
+        full.response.export.as_deref(),
+        Some(expected_full.as_str())
+    );
+    assert_eq!(full.response.frame_id, Some(frame_id));
+}
+
+#[test]
+fn export_defaults_to_the_player_view_without_hidden_cards() {
+    let mut session = BridgeSession::new(None);
+    assert!(
+        session
+            .process_line(r#"{"cmd":"start","game":"klondike","seed":12345}"#)
+            .response
+            .ok
+    );
+    let outcome = session.process_line(r#"{"cmd":"export"}"#);
+    let text = outcome.response.export.unwrap();
+    let value: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(
+        value["view"], "player",
+        "the player view is the default: {text}"
+    );
+    assert!(value.get("seed").is_none(), "no seed by default: {text}");
+    assert!(
+        text.contains("XX"),
+        "a fresh deal hides cards as XX: {text}"
+    );
+    assert_eq!(value["counters"]["elapsed_seconds"], 0);
+}
+
+#[test]
+fn export_without_a_game_is_an_error_and_keeps_the_state() {
+    let mut session = BridgeSession::new(None);
+    let refused = session.process_line(r#"{"cmd":"export"}"#);
+    assert!(!refused.response.ok);
+    assert_eq!(refused.response.frame_id, None);
+    assert!(
+        refused
+            .response
+            .error
+            .as_deref()
+            .unwrap()
+            .contains("no session started")
+    );
+
+    assert!(
+        session
+            .process_line(r#"{"cmd":"start","game":"menu"}"#)
+            .response
+            .ok
+    );
+    let outcome = session.process_line(r#"{"cmd":"export"}"#);
+    assert!(!outcome.response.ok);
+    assert_eq!(outcome.response.frame_id, Some(0));
+    assert!(outcome.response.export.is_none());
+    assert_eq!(outcome.response.state.unwrap().screen, ScreenKind::MainMenu);
+    assert!(
+        outcome
+            .response
+            .error
+            .as_deref()
+            .unwrap()
+            .contains("no game is running to export")
+    );
 }
