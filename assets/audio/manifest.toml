@@ -22,7 +22,7 @@ kind = "music"
 title = "Green Wave"
 tags = ["in-game", "electro"]
 file = "music/electro_2.mid"
-sha512 = "1cf11aa979a35da024729a21991514721a85011839d90b9daaffe5ec6e912fee59d7c6d683ffdd2b7e42531e7fa26f2ccf739822d8f397506904e1b14f618ebf"
+sha512 = "80653127c566cd7a7d62b17ab1a01053632295fe7c6f03791ceea5134dafb61c569e8ced1f9a0a63092b9b3527554e58dcbcd3088aa678e97e69fe0af77eebd1"
 
 [[sound]]
 id = "jazz_1"
