@@ -50,13 +50,13 @@ engines:
       # `GlobalAlloc` or when Codacy offers pattern-level config.
       - crates/audio/tests/support/counting_alloc.rs
       # Rule: Detected 'unsafe' usage
-      # File: crates/core/tests/solver_memory.rs
+      # File: crates/core/tests/support/peak_alloc.rs
       # False positive: a test-only `GlobalAlloc` that delegates directly to `std::alloc::System` to
-      # measure peak solver heap bytes against the static formula (T-70); `unsafe` is required by
-      # the `GlobalAlloc` trait.
+      # measure peak solver heap bytes in `solver_memory.rs` against the static formula (T-70);
+      # `unsafe` is required by the `GlobalAlloc` trait.
       # Date: 2026-12-11. Revisit when `crates/core/tests/solver_memory.rs` no longer needs a custom
       # `GlobalAlloc` or when Codacy offers pattern-level config.
-      - crates/core/tests/solver_memory.rs
+      - crates/core/tests/support/peak_alloc.rs
 
 # Dismissed in the UI (2026-12-01): four single findings of the same rule,
 # codacy.yaml.security.hard-coded-tokens ("Hardcoded tokens"). They are not isolated and not

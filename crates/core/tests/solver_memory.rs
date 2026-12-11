@@ -4,13 +4,18 @@
 //! Runs with `harness = false` so tests execute sequentially and no other thread pollutes the
 //! global byte counter.
 
+#[path = "support/peak_alloc.rs"]
+mod peak_alloc;
+
 use oxysol_core::solver::{SolveBudget, Verdict, default_budget, has_model, solve_report};
 use oxysol_core::{
     DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
 };
-use std::alloc::{GlobalAlloc, Layout, System};
+use peak_alloc::{PeakAllocator, measure_peak};
 use std::process::ExitCode;
-use std::sync::atomic::{AtomicUsize, Ordering};
+
+#[global_allocator]
+static ALLOCATOR: PeakAllocator = PeakAllocator;
 
 const MIB: usize = 1024 * 1024;
 const LANE_PAIR_LIMIT_BYTES: usize = 32 * MIB;
@@ -26,72 +31,6 @@ const HASH_LOAD_DEN: u64 = 8;
 const HASH_GROUP_BYTES: usize = 16;
 /// Bounded allowance for step buffers, DFS recursion stack, root layout and chunk metadata.
 const OVERHEAD_BYTES: usize = 512 * 1024;
-
-struct PeakAllocator;
-
-#[global_allocator]
-static ALLOCATOR: PeakAllocator = PeakAllocator;
-
-static LIVE: AtomicUsize = AtomicUsize::new(0);
-static PEAK: AtomicUsize = AtomicUsize::new(0);
-
-fn record_alloc(size: usize) {
-    let live = LIVE.fetch_add(size, Ordering::Relaxed).saturating_add(size);
-    PEAK.fetch_max(live, Ordering::Relaxed);
-}
-
-fn record_dealloc(size: usize) {
-    LIVE.fetch_sub(size, Ordering::Relaxed);
-}
-
-#[allow(
-    unsafe_code,
-    reason = "GlobalAlloc is an unsafe trait required to measure peak solver heap bytes"
-)]
-// SAFETY: every method delegates directly to `std::alloc::System` with identical arguments.
-unsafe impl GlobalAlloc for PeakAllocator {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        // SAFETY: delegated to `std::alloc::System::alloc` with the caller's `layout`.
-        let ptr = unsafe { System.alloc(layout) };
-        if !ptr.is_null() {
-            record_alloc(layout.size());
-        }
-        ptr
-    }
-
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        record_dealloc(layout.size());
-        // SAFETY: delegated to `std::alloc::System::dealloc` with the caller's `ptr` and `layout`.
-        unsafe { System.dealloc(ptr, layout) };
-    }
-
-    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
-        // SAFETY: delegated to `std::alloc::System::alloc_zeroed` with the caller's `layout`.
-        let ptr = unsafe { System.alloc_zeroed(layout) };
-        if !ptr.is_null() {
-            record_alloc(layout.size());
-        }
-        ptr
-    }
-
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        // SAFETY: delegated to `std::alloc::System::realloc` with the caller's arguments.
-        let new_ptr = unsafe { System.realloc(ptr, layout, new_size) };
-        if !new_ptr.is_null() {
-            record_alloc(new_size);
-            record_dealloc(layout.size());
-        }
-        new_ptr
-    }
-}
-
-fn measure_peak<R>(work: impl FnOnce() -> R) -> (usize, R) {
-    let baseline = LIVE.load(Ordering::SeqCst);
-    PEAK.store(baseline, Ordering::SeqCst);
-    let result = work();
-    let peak = PEAK.load(Ordering::SeqCst).saturating_sub(baseline);
-    (peak, result)
-}
 
 #[derive(Clone, Copy)]
 enum VisitedKind {
