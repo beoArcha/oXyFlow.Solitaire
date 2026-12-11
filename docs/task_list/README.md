@@ -21,7 +21,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 19 | 55 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 38 | 36 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, solvers for the Scorpion family and Canfield, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 41 |
 
 ## Roles
@@ -489,8 +489,8 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-137 | Solver: the rest onto the shared engine, legacy paths removed, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-13, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61 | TODO |
 | P6-11 | Hints off the redraw path, and no repeated positions | Medium | P5-07 | TODO |
 | P6-10 | Hint and in-play check knowledge: full, or the player's with a stock memory | Medium | P5-07, O-115, P6-11, O-150 | TODO |
-| P8-58 | Solver engine: visited table, preallocated heap, step buffers, memory test | Medium | P7-56, P7-58 | TODO |
-| P8-59 | Solver engine: a cooperative stop in `oxysol-core` | Medium | P8-58 | TODO |
+| P8-58 | Solver engine: visited table, preallocated heap, step buffers, memory test | Medium | P7-56, P7-58 | DONE |
+| P8-59 | Solver engine: a cooperative stop in `oxysol-core` | Medium | P8-58 | DONE |
 | P8-60 | Solver engine: one contract, dead tests everywhere, shared rules and board parts | Medium | P8-59, P7-10, P7-11 | TODO |
 | P8-61 | Yukon family onto the engine: best-first, one comparison for a fit | Medium | P6-15, P8-60 | TODO |
 | P7-03 | Technical documentation and README | Small | P3-09 | TODO |
@@ -503,7 +503,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-10 | Pop piece 2 | Medium | P7-51 | TODO |
 | P8-11 | Electro piece 2 | Medium | P7-51 | TODO |
 | P8-12 | Calm piece 2 | Medium | P7-51 | TODO |
-| O-148 | Settings: a list that stays in place and notes that fit | Small | O-147 | TODO |
+| O-148 | Settings: a list that stays in place and notes that fit | Small | O-147 | DONE |
 | P8-13 | Architecture review: dependencies, layers and responsibilities | Medium | P7-43 | TODO |
 | P8-14 | Clean code: `oxysol-core` | Medium | P8-05, P8-13, O-137, P8-44 | TODO |
 | P8-15 | Clean code: the screens of `oxysol-tui` | Medium | P8-14, P8-06, O-148 | TODO |
@@ -520,10 +520,10 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-30 | Hints: say when the game can no longer be won | Medium | P8-29 | TODO |
 | P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137, P8-59 | TODO |
 | P8-32 | Super hint: the best move, found by the solver | Medium | P8-30, P8-31 | TODO |
-| P8-33 | Settings: the "No moves left" dialog can be switched off | Small | — | TODO |
+| P8-33 | Settings: the "No moves left" dialog can be switched off | Small | — | DONE |
 | P8-34 | Snapshot: the decisions (settled by T-77) | Orchestrator with the owner | — | DONE |
 | P8-35 | Snapshot: codes of cards, piles and moves | Small | P8-34 | DONE |
-| P8-37 | Snapshot: the export of a game, JSON or TOML | Small | P8-35 | TODO |
+| P8-37 | Snapshot: the export of a game, JSON or TOML | Small | P8-35 | DONE |
 | P8-40 | Snapshot: export the game from the board | Small | P8-37, P8-62 | TODO |
 | P8-41 | Snapshot: the export beside the pictures of the developer tools | Small | P8-37, P7-08 | TODO |
 | P8-70 | MCP: the state of the game as a tool | Small | P8-37, P8-41, P8-08 | TODO |
@@ -533,18 +533,18 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-160 | Achievements: the rest of the list and the latest one in the corner | Medium | O-159 | TODO |
 | P8-62 | Input: navigation and one command enum per screen | Medium | P7-64, P7-70 | DONE |
 | O-165 | Scripts choose an action by its name, never by a count of key presses | Medium | P8-62, P8-68 | TODO |
-| O-169 | xtask: git fixtures can fail, and ignore the host's git config | Small | O-168 | TODO |
-| O-170 | xtask: `locale_diff` tested on its own repository | Small | O-169 | TODO |
-| O-171 | xtask: the worktrees template leaves no folder behind | Small | O-168 | TODO |
-| O-172 | xtask: tests for the lint exceptions and the flag parsers | Small | — | TODO |
-| O-173 | xtask: the curated seed table can be generated for Scorpion | Small | — | TODO |
-| O-174 | xtask: the error paths of `sync_metadata` | Small | — | TODO |
-| O-175 | xtask: the missing branches of `worktrees` and `check_capture` | Small | O-171 | TODO |
-| O-176 | xtask: unit tests that do not depend on live repository data | Small | — | TODO |
-| O-177 | xtask: sharper assertions and honest test names | Small | — | TODO |
-| O-178 | xtask: one behaviour per test | Small | O-177 | TODO |
-| O-179 | Test-only modules follow the file naming of the tests | Small | P8-27 | TODO |
-| O-183 | Preflight: a wrapped `Files` line and `{a,b}` in a path | Small | — | TODO |
+| O-169 | xtask: git fixtures can fail, and ignore the host's git config | Small | O-168 | DONE |
+| O-170 | xtask: `locale_diff` tested on its own repository | Small | O-169 | DONE |
+| O-171 | xtask: the worktrees template leaves no folder behind | Small | O-168 | DONE |
+| O-172 | xtask: tests for the lint exceptions and the flag parsers | Small | — | DONE |
+| O-173 | xtask: the curated seed table can be generated for Scorpion | Small | — | DONE |
+| O-174 | xtask: the error paths of `sync_metadata` | Small | — | DONE |
+| O-175 | xtask: the missing branches of `worktrees` and `check_capture` | Small | O-171 | DONE |
+| O-176 | xtask: unit tests that do not depend on live repository data | Small | — | DONE |
+| O-177 | xtask: sharper assertions and honest test names | Small | — | DONE |
+| O-178 | xtask: one behaviour per test | Small | O-177 | DONE |
+| O-179 | Test-only modules follow the file naming of the tests | Small | P8-27 | DONE |
+| O-183 | Preflight: a wrapped `Files` line and `{a,b}` in a path | Small | — | DONE |
 | P8-63 | Code size: split the production files over 300 lines | Medium | — | DONE |
 | P8-64 | Game menu: the title and the search stay in place | Small | P8-63 | DONE |
 | P8-65 | Board messages: the right reason for every refusal | Small | P8-62 | DONE |
@@ -552,9 +552,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-67 | One word per concept in every language | Small | P8-65 | TODO |
 | P8-68 | Player site: pictures of every family, the Pyramid winnable deals | Small | O-154 | DONE |
 | O-161 | Site CI: the landing test, fragments, wiki and README links | Small | — | DONE |
-| O-155 | Seed screen: the reason stays after a mouse click | Small | P7-19 | TODO |
+| O-155 | Seed screen: the reason stays after a mouse click | Small | P7-19 | DONE |
 | P8-53 | Settings, Sound: an icon to listen to every sample | Medium | O-148 | TODO |
-| P8-54 | Settings: the preview follows the table color and the table feel | Small | — | TODO |
+| P8-54 | Settings: the preview follows the table color and the table feel | Small | — | DONE |
 | P8-56 | "Winnable deals only": a row in the settings and a readable switch | Medium | O-148 | TODO |
 
 ### Phase 9 (0.9.x) — Final tests and the stable release
