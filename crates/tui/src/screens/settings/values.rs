@@ -237,6 +237,15 @@ pub fn line(
     )
 }
 
+/// The fewest dots between the longest label of a tab and the value column.
+pub(super) const MIN_LEADERS: usize = 2;
+/// Columns a value gains between the focus arrows: `◄ value ►`.
+pub(super) const ARROWS_FRAMING: u16 = 4;
+/// Columns a blocked value gains: ` (value)`.
+pub(super) const BLOCKED_FRAMING: u16 = 3;
+/// Columns a plain value gains: two spaces before it.
+pub(super) const PLAIN_FRAMING: u16 = 2;
+
 #[allow(
     clippy::too_many_arguments,
     reason = "renders one settings row with caller-owned glyph and typed-input context"
@@ -275,7 +284,8 @@ pub(super) fn line_for_draw(
     let name = t(field.label_key()).into_owned();
     let indent = field.indent();
     let prefix = " ".repeat(indent);
-    let leaders = ".".repeat(label_width(fields).saturating_sub(name.chars().count() + indent) + 2);
+    let leaders =
+        ".".repeat(label_width(fields).saturating_sub(name.chars().count() + indent) + MIN_LEADERS);
     let label = format!("{prefix}{name} {leaders}");
     tf(
         "settings.row.line",

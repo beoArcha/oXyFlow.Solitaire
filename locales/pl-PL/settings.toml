@@ -302,7 +302,7 @@ felt = "Filc"
 lined = "Liniowany"
 
 [table]
-reason = "Słaby kontrast: rysowany w najbliższym odcieniu, który go przechodzi, {shade}."
+reason = "Słaby kontrast: stół ma najbliższy odcień, który przechodzi test, {shade}."
 
 [color_vision]
 normal = "Normalne"

@@ -302,7 +302,7 @@ felt = "Feltro"
 lined = "Rigato"
 
 [table]
-reason = "Contrasto basso: mostrato nella tonalità più vicina che lo supera, {shade}."
+reason = "Contrasto basso: mostrato nella tonalità più vicina che supera il test, {shade}."
 
 [color_vision]
 normal = "Normale"

@@ -9,7 +9,10 @@ use super::arrows::{Arrows, glyphs, locate};
 use super::dependencies::is_blocked;
 use super::options::{Field, SoundField};
 use super::typed_value::TypedValue;
-use super::values::{is_unavailable, label_width, line_for_draw, widest_value_width};
+use super::values::{
+    ARROWS_FRAMING, BLOCKED_FRAMING, MIN_LEADERS, PLAIN_FRAMING, is_unavailable, label_width,
+    line_for_draw, widest_value_width,
+};
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
@@ -20,6 +23,8 @@ use crate::widgets::sound_row::SoundRow;
 /// Rows of the screen outside the list band: title, gaps, tab bar, hidden-pane note, two lines of
 /// description, reason line and footer.
 pub(super) const CHROME_ROWS: u16 = 10;
+/// Columns of the focus marker and the space after it at the start of a row.
+const MARKER_COLUMNS: u16 = 2;
 
 pub(super) struct DrawnList {
     pub rows: Vec<(usize, Rect)>,
@@ -63,11 +68,11 @@ fn row_text(
 
 fn framing_width(field: Field, ctx: &ViewCtx<'_>) -> u16 {
     if field.is_action() || is_unavailable_field(field, ctx) {
-        2
+        PLAIN_FRAMING
     } else if field.is_sound_row() {
-        3
+        BLOCKED_FRAMING
     } else {
-        4
+        ARROWS_FRAMING
     }
 }
 
@@ -79,9 +84,10 @@ fn row_width(
     ctx: &ViewCtx<'_>,
 ) -> u16 {
     let name = t(field.label_key());
-    let leaders =
-        u16::try_from(widest_label.saturating_sub(name.chars().count() + field.indent()) + 2)
-            .unwrap_or(u16::MAX);
+    let leaders = u16::try_from(
+        widest_label.saturating_sub(name.chars().count() + field.indent()) + MIN_LEADERS,
+    )
+    .unwrap_or(u16::MAX);
     let label_segment = u16::try_from(field.indent() + name.chars().count())
         .unwrap_or(u16::MAX)
         .saturating_add(1)
@@ -96,7 +102,8 @@ fn row_width(
         typed,
         ctx.theme.custom_palette().is_some(),
     );
-    2u16.saturating_add(label_segment)
+    MARKER_COLUMNS
+        .saturating_add(label_segment)
         .saturating_add(1)
         .saturating_add(framing_width(field, ctx))
         .saturating_add(value)
