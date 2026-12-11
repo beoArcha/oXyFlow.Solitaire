@@ -54,16 +54,48 @@ fn task_lists(root: &Path) -> Result<Vec<PathBuf>, PreflightError> {
 pub fn parse(text: &str, id: &str) -> Option<Card> {
     let lines: Vec<&str> = text.lines().collect();
     let start = lines.iter().position(|line| is_heading(line, id))?;
-    let patterns = lines[start + 1..]
-        .iter()
-        .take_while(|line| !line.starts_with('#'))
-        .filter_map(|line| files_value(line))
-        .flat_map(backticked)
-        .collect();
+    let mut patterns = Vec::new();
+    let mut in_files = false;
+    for line in &lines[start + 1..] {
+        let trimmed = line.trim_start();
+        if line.starts_with('#') {
+            break;
+        }
+        if trimmed.is_empty() {
+            in_files = false;
+        } else if is_bullet(trimmed) {
+            in_files = match files_value(line) {
+                Some(value) => {
+                    patterns.extend(backticked(value));
+                    true
+                }
+                None => false,
+            };
+        } else if in_files {
+            patterns.extend(backticked(line));
+        }
+    }
     Some(Card {
         id: id.to_owned(),
         patterns,
     })
+}
+
+/// The markers that open a Markdown list item.
+const BULLET_MARKERS: [char; 3] = ['-', '*', '+'];
+
+fn is_bullet(trimmed: &str) -> bool {
+    let marker_item = BULLET_MARKERS.iter().any(|&marker| {
+        trimmed
+            .strip_prefix(marker)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))
+    });
+    marker_item || is_numbered_item(trimmed)
+}
+
+fn is_numbered_item(trimmed: &str) -> bool {
+    let digits: String = trimmed.chars().take_while(char::is_ascii_digit).collect();
+    !digits.is_empty() && trimmed[digits.len()..].starts_with(". ")
 }
 
 fn is_heading(line: &str, id: &str) -> bool {
