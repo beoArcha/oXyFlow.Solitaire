@@ -62,7 +62,7 @@ fn diag_texts(root: &Path) -> Vec<String> {
 }
 
 #[test]
-fn an_empty_tree_builds_a_version_only_manifest_and_passes_check() {
+fn an_empty_tree_builds_a_version_only_manifest() {
     let empty = TempDir::new("mst-empty");
     fs::create_dir_all(empty.path().join("assets/audio")).unwrap();
 
@@ -73,11 +73,21 @@ fn an_empty_tree_builds_a_version_only_manifest_and_passes_check() {
         fs::read_to_string(empty.path().join("assets/audio/manifest.toml")).unwrap(),
         "version = 1\n"
     );
-    assert!(check_at(empty.path()).unwrap().is_empty());
 }
 
 #[test]
-fn the_real_repository_passes_check() {
+fn a_built_empty_tree_passes_check() {
+    let empty = TempDir::new("mst-empty-built");
+    fs::create_dir_all(empty.path().join("assets/audio")).unwrap();
+    build_at(empty.path()).unwrap();
+
+    let diagnostics = check_at(empty.path()).unwrap();
+
+    assert!(diagnostics.is_empty());
+}
+
+#[test]
+fn gate_the_real_repository_passes_check() {
     let repo = workspace_root().unwrap();
 
     let diagnostics = check_at(&repo).unwrap();
