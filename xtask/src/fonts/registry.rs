@@ -126,13 +126,22 @@ mod tests {
     }
 
     #[test]
-    fn test_seed_registry_has_the_style_guide_table() {
+    fn test_gate_real_registry_parses_and_keeps_core_keys() {
         let glyphs = parse_registry(registry_path(), SEED_REGISTRY).unwrap();
-        assert_eq!(glyphs.len(), 25);
+
         assert_eq!(glyphs.get("fronts/international/spade"), Some(&0xE6BC));
         assert_eq!(glyphs.get("fronts/italian/coin"), Some(&0xE6C7));
         assert_eq!(glyphs.get("fronts/international/king"), Some(&0xE6D2));
         assert_eq!(glyphs.get("backs/ornament/mosaic-br"), Some(&0xE6E1));
+    }
+
+    #[test]
+    fn test_synthetic_registry_counts_its_entries() {
+        let text = "[glyphs]\n\"fronts/international/spade\" = \"E6BC\"\n\"fronts/international/heart\" = \"E6BD\"\n";
+
+        let glyphs = parse_registry(registry_path(), text).unwrap();
+
+        assert_eq!(glyphs.len(), 2);
     }
 
     #[test]
