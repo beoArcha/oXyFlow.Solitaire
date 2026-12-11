@@ -1,0 +1,149 @@
+format = 1
+game = "free_cell"
+view = "player"
+legal_moves = ["T1-F1", "T1-F2", "T1-F3", "T1-F4", "T1-C1", "T1-C2", "T1-C3", "T1-C4", "T2-C1", "T2-C2", "T2-C3", "T2-C4", "T3-C1", "T3-C2", "T3-C3", "T3-C4", "T4-C1", "T4-C2", "T4-C3", "T4-C4", "T5-C1", "T5-C2", "T5-C3", "T5-C4", "T5-T3", "T6-C1", "T6-C2", "T6-C3", "T6-C4", "T7-C1", "T7-C2", "T7-C3", "T7-C4", "T7-T6", "T8-C1", "T8-C2", "T8-C3", "T8-C4"]
+rules = """
+FreeCell family: FreeCell, Baker's Game, Eight Off and Seahaven Towers
+
+Goal: move all 52 cards to the four foundations. All cards start face up; there is no stock.
+
+Layout:
+- FreeCell and Baker's Game: 8 columns (the first 4 hold 7 cards, the other 4 hold 6) and
+  1 to 4 free cells (4 by default, set by the freecell_cells option), all empty at the start.
+- Eight Off: 8 columns of 6 cards; 8 free cells, the first 4 filled at the start.
+- Seahaven Towers: 10 columns of 5 cards; 4 free cells, the 2 middle cells filled at the start.
+
+Moves:
+- Foundations build up by suit from the ace. No moves come from the foundations.
+- FreeCell tableau builds down in alternating colors; Baker's Game, Eight Off and Seahaven
+  Towers build down in the same suit.
+- An empty column takes any card or run in FreeCell and Baker's Game; only a king or a run
+  starting with a king in Eight Off and Seahaven Towers.
+- A cell holds one card. Column-to-cell, cell-to-column, column and cell to foundation,
+  and column-to-column moves are allowed.
+- Moving a run of n cards needs a valid run and enough free cells and empty columns:
+  in FreeCell and Baker's Game n is at most (free cells + 1) times 2^(empty columns),
+  where an empty target column does not count as empty; in Eight Off and Seahaven Towers
+  n is at most free cells + 1, and empty columns do not raise the limit.
+
+Winning: all 52 cards on the foundations.
+"""
+guide = """
+How to read this export
+
+This text describes one solitaire game in progress. It is written for a reader who cannot
+see the board, so every card, pile and move has a short code.
+
+Fields, in order:
+- format: the version of this export format.
+- game: the stable name of the variant (for example klondike_one, free_cell, tri_peaks).
+- options: the rule options of this game. The game in the "game" field reads only the
+  options that belong to it; the rest stand at their defaults.
+- view: player or full (see below).
+- counters: moves made so far, elapsed_seconds, and the stock counters that apply:
+  recycles made, recycles_left (absent when the stock is unlimited or the game has no
+  stock), and deals_left where a stock deal remains.
+- piles: every pile of the game, each with its code and its cards from bottom to top.
+  In the player view the stock pile has a count and lists only the face-up cards on its
+  top (Pyramid shows its stock top). In the full view a pile may have face_down: the number
+  of cards at its bottom that lie face down at the board.
+- legal_moves: the codes of the moves that can be played now.
+- rules: how this game is played.
+- guide: this text.
+- seed and moves (full view only): the deal's seed as a decimal string, and the codes of
+  every move played from the start. Replaying them from the seed reproduces this position.
+
+Card codes: rank then suit. Ranks are A 2 3 4 5 6 7 8 9 T J Q K (T is ten); suits are
+S spades, H hearts, D diamonds, C clubs. A code is read rank first, then suit: the ace of
+spades is written rank A then suit S, the ten of hearts rank T then suit H. XX is a
+face-down card whose face is not shown.
+
+Pile codes: S stock, W waste, T1.. tableau, F1.. foundation, C1.. free cell, R1.. reserve,
+and P<row>.<position> for a pyramid or TriPeaks peak position. Indexes start at 1. The
+bottom of a pile is listed first, so the last card of a pile is its top card.
+
+Move codes: <from>-<to> moves cards between piles, with x<n> appended when more than one
+card moves (T2-T5x3 moves 3 cards from tableau 2 to tableau 5). S alone turns the stock.
+A removal names its places (W-P4.2 removes the pair at both; W- removes a lone king).
+
+The two views:
+- player (the default): what a player at the board can see. Face-down cards are XX, the
+  stock gives its count and only its face-up top cards, and there is no seed and no move
+  history. You cannot know which cards are hidden, the order of the stock, or what was
+  played before. Do not guess hidden cards; say they are unknown when a question needs them.
+- full: for a fault report. Every card by its face, the stock in order, face_down counts,
+  the seed, and all moves played from the start.
+
+To answer questions about the position: the top card of a pile is the last card listed for
+it. legal_moves lists every move the rules allow right now; naming one of those codes is
+how a move is described.
+"""
+
+[options]
+klondike_passes = "unlimited"
+klondike_any_empty = false
+spider_deal_empty = false
+golf_wrap = false
+golf_king_stops = false
+tripeaks_no_wrap = false
+freecell_cells = "four"
+
+[counters]
+moves = 0
+elapsed_seconds = 0
+
+[[piles]]
+code = "F1"
+
+[[piles]]
+code = "F2"
+
+[[piles]]
+code = "F3"
+
+[[piles]]
+code = "F4"
+
+[[piles]]
+code = "C1"
+
+[[piles]]
+code = "C2"
+
+[[piles]]
+code = "C3"
+
+[[piles]]
+code = "C4"
+
+[[piles]]
+code = "T1"
+cards = ["7C", "3H", "KC", "AS", "2S", "AC", "AH"]
+
+[[piles]]
+code = "T2"
+cards = ["KD", "TD", "5C", "8S", "JH", "2H", "4S"]
+
+[[piles]]
+code = "T3"
+cards = ["6H", "5D", "2D", "5S", "6D", "AD", "7D"]
+
+[[piles]]
+code = "T4"
+cards = ["2C", "8H", "8C", "4D", "7H", "KS", "TS"]
+
+[[piles]]
+code = "T5"
+cards = ["4H", "3D", "TH", "JS", "4C", "6S"]
+
+[[piles]]
+code = "T6"
+cards = ["7S", "3S", "8D", "QD", "9S", "KH"]
+
+[[piles]]
+code = "T7"
+cards = ["5H", "6C", "QS", "9D", "JD", "QC"]
+
+[[piles]]
+code = "T8"
+cards = ["3C", "9H", "QH", "9C", "JC", "TC"]

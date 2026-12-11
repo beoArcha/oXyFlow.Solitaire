@@ -1,0 +1,139 @@
+format = 1
+game = "klondike_one"
+view = "player"
+legal_moves = ["S", "T3-F1", "T3-F2", "T3-F3", "T3-F4", "T4-T5", "T5-T1"]
+rules = """
+Klondike
+
+Goal: move all 52 cards to the four foundations.
+
+Layout: 7 tableau columns; column i holds i+1 cards (1 to 7), only the top card face up.
+The other 24 cards form the stock. There are 4 foundations and a waste pile.
+
+Moves:
+- Tableau builds down in alternating colors. Any correctly ordered face-up run may move.
+  An empty column takes only a king (or a run starting with one), unless the options say any card.
+- Foundations build up by suit from ace to king. An ace goes to any empty foundation.
+- The waste top, a tableau top, or one foundation card may move as the tableau and foundation rules allow.
+- Only the top waste card is playable, also in Draw 3.
+- When cards leave a column, an exposed face-down card flips automatically.
+
+Stock: draws 1 or 3 cards to the waste (fewer if fewer remain). With an empty stock and a
+non-empty waste, the waste turns back into the stock in its original order; passes are
+unlimited unless the options limit them (klondike_passes: unlimited, three, or one).
+
+Variants: Draw 1 draws one card at a time; Draw 3 draws three.
+
+Winning: all 52 cards on the foundations.
+"""
+guide = """
+How to read this export
+
+This text describes one solitaire game in progress. It is written for a reader who cannot
+see the board, so every card, pile and move has a short code.
+
+Fields, in order:
+- format: the version of this export format.
+- game: the stable name of the variant (for example klondike_one, free_cell, tri_peaks).
+- options: the rule options of this game. The game in the "game" field reads only the
+  options that belong to it; the rest stand at their defaults.
+- view: player or full (see below).
+- counters: moves made so far, elapsed_seconds, and the stock counters that apply:
+  recycles made, recycles_left (absent when the stock is unlimited or the game has no
+  stock), and deals_left where a stock deal remains.
+- piles: every pile of the game, each with its code and its cards from bottom to top.
+  In the player view the stock pile has a count and lists only the face-up cards on its
+  top (Pyramid shows its stock top). In the full view a pile may have face_down: the number
+  of cards at its bottom that lie face down at the board.
+- legal_moves: the codes of the moves that can be played now.
+- rules: how this game is played.
+- guide: this text.
+- seed and moves (full view only): the deal's seed as a decimal string, and the codes of
+  every move played from the start. Replaying them from the seed reproduces this position.
+
+Card codes: rank then suit. Ranks are A 2 3 4 5 6 7 8 9 T J Q K (T is ten); suits are
+S spades, H hearts, D diamonds, C clubs. A code is read rank first, then suit: the ace of
+spades is written rank A then suit S, the ten of hearts rank T then suit H. XX is a
+face-down card whose face is not shown.
+
+Pile codes: S stock, W waste, T1.. tableau, F1.. foundation, C1.. free cell, R1.. reserve,
+and P<row>.<position> for a pyramid or TriPeaks peak position. Indexes start at 1. The
+bottom of a pile is listed first, so the last card of a pile is its top card.
+
+Move codes: <from>-<to> moves cards between piles, with x<n> appended when more than one
+card moves (T2-T5x3 moves 3 cards from tableau 2 to tableau 5). S alone turns the stock.
+A removal names its places (W-P4.2 removes the pair at both; W- removes a lone king).
+
+The two views:
+- player (the default): what a player at the board can see. Face-down cards are XX, the
+  stock gives its count and only its face-up top cards, and there is no seed and no move
+  history. You cannot know which cards are hidden, the order of the stock, or what was
+  played before. Do not guess hidden cards; say they are unknown when a question needs them.
+- full: for a fault report. Every card by its face, the stock in order, face_down counts,
+  the seed, and all moves played from the start.
+
+To answer questions about the position: the top card of a pile is the last card listed for
+it. legal_moves lists every move the rules allow right now; naming one of those codes is
+how a move is described.
+"""
+
+[options]
+klondike_passes = "unlimited"
+klondike_any_empty = false
+spider_deal_empty = false
+golf_wrap = false
+golf_king_stops = false
+tripeaks_no_wrap = false
+freecell_cells = "four"
+
+[counters]
+moves = 0
+elapsed_seconds = 0
+recycles = 0
+
+[[piles]]
+code = "S"
+count = 24
+
+[[piles]]
+code = "W"
+
+[[piles]]
+code = "F1"
+
+[[piles]]
+code = "F2"
+
+[[piles]]
+code = "F3"
+
+[[piles]]
+code = "F4"
+
+[[piles]]
+code = "T1"
+cards = ["7C"]
+
+[[piles]]
+code = "T2"
+cards = ["XX", "KC"]
+
+[[piles]]
+code = "T3"
+cards = ["XX", "XX", "AC"]
+
+[[piles]]
+code = "T4"
+cards = ["XX", "XX", "XX", "5C"]
+
+[[piles]]
+code = "T5"
+cards = ["XX", "XX", "XX", "XX", "6H"]
+
+[[piles]]
+code = "T6"
+cards = ["XX", "XX", "XX", "XX", "XX", "7D"]
+
+[[piles]]
+code = "T7"
+cards = ["XX", "XX", "XX", "XX", "XX", "XX", "TS"]

@@ -15,6 +15,7 @@ pub mod panic_hook;
 pub mod paths;
 pub mod priority;
 pub mod seed;
+pub mod snapshot;
 pub mod solver;
 pub mod storage;
 pub mod theme;

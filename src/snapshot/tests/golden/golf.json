@@ -1,0 +1,109 @@
+{
+  "format": 1,
+  "game": "golf",
+  "options": {
+    "klondike_passes": "unlimited",
+    "klondike_any_empty": false,
+    "spider_deal_empty": false,
+    "golf_wrap": false,
+    "golf_king_stops": false,
+    "tripeaks_no_wrap": false,
+    "freecell_cells": "four"
+  },
+  "view": "player",
+  "counters": {
+    "moves": 0,
+    "elapsed_seconds": 0,
+    "recycles": 0,
+    "recycles_left": 0
+  },
+  "piles": [
+    {
+      "code": "S",
+      "count": 16
+    },
+    {
+      "code": "W",
+      "cards": [
+        "3S"
+      ]
+    },
+    {
+      "code": "T1",
+      "cards": [
+        "7C",
+        "3H",
+        "KC",
+        "AS",
+        "2S"
+      ]
+    },
+    {
+      "code": "T2",
+      "cards": [
+        "AC",
+        "AH",
+        "KD",
+        "TD",
+        "5C"
+      ]
+    },
+    {
+      "code": "T3",
+      "cards": [
+        "8S",
+        "JH",
+        "2H",
+        "4S",
+        "6H"
+      ]
+    },
+    {
+      "code": "T4",
+      "cards": [
+        "5D",
+        "2D",
+        "5S",
+        "6D",
+        "AD"
+      ]
+    },
+    {
+      "code": "T5",
+      "cards": [
+        "7D",
+        "2C",
+        "8H",
+        "8C",
+        "4D"
+      ]
+    },
+    {
+      "code": "T6",
+      "cards": [
+        "7H",
+        "KS",
+        "TS",
+        "4H",
+        "3D"
+      ]
+    },
+    {
+      "code": "T7",
+      "cards": [
+        "TH",
+        "JS",
+        "4C",
+        "6S",
+        "7S"
+      ]
+    }
+  ],
+  "legal_moves": [
+    "S",
+    "T1-W",
+    "T5-W"
+  ],
+  "rules": "Golf\n\nGoal: clear all 35 cards from the seven tableau columns by playing them onto the waste.\n\nLayout: 35 cards in 7 columns of 5, all face up. The other 17 cards form the stock; the deal\nturns the first stock card onto the waste, so 16 stay in the stock. There is one waste pile\nand no foundation. Empty columns are not refilled.\n\nMoves:\n- The top card of a column goes onto the waste when its rank is one higher or one lower than\n  the waste top, in any suit. Only the top card of a column can be played, one at a time.\n- By default a king and an ace are not adjacent: only a queen goes onto a king and only a 2\n  onto an ace. The golf_wrap option makes them adjacent, and the golf_king_stops option\n  ends the chain on a king (nothing may be played onto it).\n- Turning the stock puts one card on the waste; one pass only, no redeal. Cards never\n  leave the waste.\n\nWinning: every column empty, whatever is left in the stock.\n",
+  "guide": "How to read this export\n\nThis text describes one solitaire game in progress. It is written for a reader who cannot\nsee the board, so every card, pile and move has a short code.\n\nFields, in order:\n- format: the version of this export format.\n- game: the stable name of the variant (for example klondike_one, free_cell, tri_peaks).\n- options: the rule options of this game. The game in the \"game\" field reads only the\n  options that belong to it; the rest stand at their defaults.\n- view: player or full (see below).\n- counters: moves made so far, elapsed_seconds, and the stock counters that apply:\n  recycles made, recycles_left (absent when the stock is unlimited or the game has no\n  stock), and deals_left where a stock deal remains.\n- piles: every pile of the game, each with its code and its cards from bottom to top.\n  In the player view the stock pile has a count and lists only the face-up cards on its\n  top (Pyramid shows its stock top). In the full view a pile may have face_down: the number\n  of cards at its bottom that lie face down at the board.\n- legal_moves: the codes of the moves that can be played now.\n- rules: how this game is played.\n- guide: this text.\n- seed and moves (full view only): the deal's seed as a decimal string, and the codes of\n  every move played from the start. Replaying them from the seed reproduces this position.\n\nCard codes: rank then suit. Ranks are A 2 3 4 5 6 7 8 9 T J Q K (T is ten); suits are\nS spades, H hearts, D diamonds, C clubs. A code is read rank first, then suit: the ace of\nspades is written rank A then suit S, the ten of hearts rank T then suit H. XX is a\nface-down card whose face is not shown.\n\nPile codes: S stock, W waste, T1.. tableau, F1.. foundation, C1.. free cell, R1.. reserve,\nand P<row>.<position> for a pyramid or TriPeaks peak position. Indexes start at 1. The\nbottom of a pile is listed first, so the last card of a pile is its top card.\n\nMove codes: <from>-<to> moves cards between piles, with x<n> appended when more than one\ncard moves (T2-T5x3 moves 3 cards from tableau 2 to tableau 5). S alone turns the stock.\nA removal names its places (W-P4.2 removes the pair at both; W- removes a lone king).\n\nThe two views:\n- player (the default): what a player at the board can see. Face-down cards are XX, the\n  stock gives its count and only its face-up top cards, and there is no seed and no move\n  history. You cannot know which cards are hidden, the order of the stock, or what was\n  played before. Do not guess hidden cards; say they are unknown when a question needs them.\n- full: for a fault report. Every card by its face, the stock in order, face_down counts,\n  the seed, and all moves played from the start.\n\nTo answer questions about the position: the top card of a pile is the last card listed for\nit. legal_moves lists every move the rules allow right now; naming one of those codes is\nhow a move is described.\n"
+}

@@ -32,7 +32,7 @@ Any contract change lands in this file in the same PR. Rationale: `decisions.md`
 ```text
 metadata.toml            canonical metadata (name, version, license, URL)
 about.toml about.hbs     cargo-about configuration and template for THIRD-PARTY-LICENSES.md (release time only, T-31)
-src/                     main.rs lib.rs about.rs cli.rs new_window.rs console.rs console/display.rs paths.rs storage/ logging.rs panic_hook.rs error.rs clipboard.rs solver.rs audio/ (mod.rs assets.rs sample.rs step.rs) dev_bridge/ (under feature `dev-bridge`)
+src/                     main.rs lib.rs about.rs cli.rs new_window.rs console.rs console/display.rs paths.rs storage/ logging.rs panic_hook.rs error.rs clipboard.rs solver.rs snapshot.rs snapshot/ (model.rs build.rs rules.rs tests/) audio/ (mod.rs assets.rs sample.rs step.rs) dev_bridge/ (under feature `dev-bridge`)
 crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audible.rs library/error.rs library/manifest.rs library/styles.rs) engine.rs (+ engine/audition.rs engine/command.rs engine/control.rs engine/playlist.rs engine/render.rs) player.rs (+ player/active.rs player/device.rs player/loss.rs player/queue.rs player/reopen.rs player/shared.rs player/worker.rs)
 crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs notation/ (mod.rs card.rs pile.rs moves.rs error.rs tests/) achievements/ (mod.rs counters.rs rules.rs registry.rs)
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
@@ -348,6 +348,8 @@ Piles per game: Klondike `S W F1-F4 T1-T7`; Spider `S F1-F8 T1-T10`; FreeCell `F
 (EightOff and Seahaven Towers `T1-T10`); Pyramid `S W F1` and the positions `P1.1`..`P7.7`; Yukon
 `F1-F4 T1-T7` (Australian Patience adds `S W`); Scorpion `F1-F4 T1-T7 S` (Three Blind Mice
 `F1-F4 T1-T10 R1-R2`); Golf `S W T1-T7`; TriPeaks `S W` and the peaks `P1.1`..`P4.10`.
+
+The export of a game (P8-37, decision T-77) lives in `oxysol` (`src/snapshot.rs`, `src/snapshot/`): one serde structure (`Export`, `Counters`, `PileExport`) written as JSON by `serde_json` or as TOML by `toml`, fields in the P8-34 order (`format`, `game`, `options`, `view`, `counters`, `piles`, `legal_moves`, `rules`, `guide`, and in the full view `seed` and `moves`). `export(&Session, View, Format, elapsed_seconds)` is pure and deterministic — the same game gives the same bytes — and keeps no clock of its own, so the caller passes the measured elapsed time. The player view (the default) masks every face-down card as `XX`, gives the stock only its `count`, and carries no seed, no move history and no redo tail; the full view lists every card, the stock in order, the seed as a decimal string (a `u64` seed can exceed TOML's i64 and JSON reader precision) and the played move codes, which replayed from the seed reproduce the position. The rules text of each game (shortened from `docs/wiki/rules/`) and the guide are assets under `assets/snapshot/`, embedded with `include_str!`; `docs/tech/snapshot.md` describes the format.
 
 Achievements (`crate::achievements`, O-121, decision T-71) stay pure and depend only on counters, never on history, clocks, files or SQL:
 
