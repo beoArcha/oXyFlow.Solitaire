@@ -134,12 +134,12 @@ impl Position {
 
     /// Columns and the stock only lose cards from their fixed root order without recycling, and
     /// only the waste top's rank governs future plays, so these fields are the whole position.
-    pub(super) fn key(&self) -> u64 {
-        let mut packed = 0u64;
+    pub(super) fn key(&self) -> u32 {
+        let mut packed = 0u32;
         for &height in &self.heights {
-            packed = (packed << HEIGHT_BITS) | (height as u64);
+            packed = (packed << HEIGHT_BITS) | (height as u32);
         }
-        packed = (packed << STOCK_BITS) | (self.stock_len as u64);
-        (packed << WASTE_BITS) | u64::from(self.waste)
+        packed = (packed << STOCK_BITS) | (self.stock_len as u32);
+        (packed << WASTE_BITS) | u32::from(self.waste)
     }
 }

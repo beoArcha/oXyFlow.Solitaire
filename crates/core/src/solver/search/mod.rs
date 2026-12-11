@@ -4,11 +4,13 @@
 mod beam;
 mod best_first;
 mod depth_first;
+mod visited;
 mod weighted_best_first;
 
 pub(super) use beam::BeamConfig;
 pub(super) use beam::search as beam_search;
 pub(super) use best_first::Store;
+pub(in crate::solver) use depth_first::search_with_table as run_depth_first_table;
 pub(super) use weighted_best_first::WeightedConfig;
 pub(super) use weighted_best_first::search as weighted_best_first_search;
 
@@ -68,6 +70,12 @@ pub(super) trait Model: Clone {
         false
     }
 
+    /// Runs the depth-first search from this settled root. High-budget depth-first families
+    /// override this via [`run_depth_first_table`]; the default uses the reserved `HashSet`.
+    fn search_depth_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
+        depth_first::search(self, prefix, budget, finish)
+    }
+
     /// Runs the best-first search from this settled root. Models with a packed layout override
     /// this via [`run_stored_settled`]; the default keeps whole positions.
     fn search_best_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
@@ -124,7 +132,7 @@ pub(super) fn run<M: Model>(
         Err(won) => return won,
     };
     match strategy {
-        Strategy::DepthFirst => depth_first::search(&root, &prefix, budget, finish),
+        Strategy::DepthFirst => root.search_depth_first(&prefix, budget, finish),
         Strategy::BestFirst => root.search_best_first(&prefix, budget, finish),
     }
 }
