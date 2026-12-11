@@ -557,3 +557,83 @@ fn a_script_refuses_json_path_but_accepts_the_view() -> Result<(), String> {
     assert_eq!(export["view"], "player", "the view is accepted: {export}");
     Ok(())
 }
+
+#[test]
+fn export_command_refuses_a_wrong_view_without_advancing_the_frame() -> Result<(), String> {
+    let (code, responses) = bridge_values(
+        &["--dev-bridge"],
+        &[
+            json!({"cmd": "start", "game": "klondike", "seed": 12345, "include_state": false}),
+            json!({"cmd": "export", "view": "bogus"}),
+            json!({"cmd": "export", "format": "yaml"}),
+            json!({"cmd": "export"}),
+            json!({"cmd": "snapshot", "include_state": false, "include_text": false}),
+        ],
+    )?;
+    assert_eq!(code, 0);
+    assert_eq!(responses[1]["ok"], false);
+    let view_error = responses[1]["error"].as_str().unwrap_or_default();
+    assert!(view_error.contains("player"), "error: {view_error}");
+    assert_eq!(responses[2]["ok"], false);
+    for refused in &responses[1..3] {
+        assert_eq!(refused["frame_id"], 0, "no frame advanced: {refused}");
+        assert!(refused.get("export").is_none(), "{refused}");
+    }
+    assert_eq!(responses[3]["ok"], true, "{responses:?}");
+    assert_eq!(responses[3]["frame_id"], 0, "export advances no frame");
+    let text = responses[3]["export"]
+        .as_str()
+        .ok_or("export text missing")?;
+    let value: Value = serde_json::from_str(text).map_err(|err| format!("parse: {err}"))?;
+    assert_eq!(
+        value["view"], "player",
+        "the player view is the default: {text}"
+    );
+    assert!(responses[3]["state"].is_object());
+    assert_eq!(responses[4]["frame_id"], 0);
+    Ok(())
+}
+
+#[test]
+fn a_script_refuses_export_and_says_snapshot_writes_it() -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let scenario = write_scenario(
+        dir.path(),
+        "export-refusal.jsonl",
+        &[
+            r#"{"cmd":"start","game":"klondike","seed":7}"#,
+            r#"{"cmd":"export"}"#,
+            r#"{"cmd":"snapshot","name":"board"}"#,
+            r#"{"cmd":"quit"}"#,
+        ],
+    )?;
+    let out = dir.path().join("out");
+    let output = run_script(&scenario, &out, &[])?;
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "stderr: {}",
+        stderr_of(&output)
+    );
+    let manifest = read_json(&out.join("manifest.json"))?;
+    let errors = manifest["errors"]
+        .as_array()
+        .ok_or("errors is not a list")?;
+    assert_eq!(errors.len(), 1, "one refusal: {manifest}");
+    assert_eq!(errors[0]["cmd"], "export");
+    let message = errors[0]["message"].as_str().unwrap_or_default();
+    assert!(
+        message.contains("`export` is not allowed in a script"),
+        "{message}"
+    );
+    assert!(
+        message.contains("`snapshot` writes the export beside the picture"),
+        "{message}"
+    );
+    assert_eq!(
+        frame_files(&out)?,
+        ["0001-board.json", "0001-board.png", "0001-board.svg"],
+        "the run goes on and the picture carries its export"
+    );
+    Ok(())
+}

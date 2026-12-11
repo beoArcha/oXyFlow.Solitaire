@@ -22,7 +22,8 @@ use tokio::task::LocalSet;
 use crate::BridgeHandler;
 use crate::error::McpError;
 use crate::tools::{
-    CaptureScreenshotArgs, GetLogsArgs, MAX_STEP_ACTIONS, NewGameArgs, StepArgs, quit_command,
+    CaptureScreenshotArgs, GetLogsArgs, GetStateArgs, MAX_STEP_ACTIONS, NewGameArgs, StepArgs,
+    quit_command,
 };
 
 const SERVER_NAME: &str = "oxysol-mcp";
@@ -186,6 +187,36 @@ impl OxysolServer {
             BASE64_STANDARD.encode(png_bytes),
             PNG_MIME_TYPE,
         ));
+        result
+    }
+
+    #[tool(
+        name = "get_state",
+        description = "Return the export of the game being played as text content, with the state, frame_id and warnings in the structured result, without advancing the frame. view \"player\" (the default) hides face-down cards, the stock order, the seed and the move history; view \"full\" shows everything and is only sent on request. format \"json\" (the default) or \"toml\". The legal_moves codes name piles and cards, not screen actions: no step action plays a code directly — play a named move by clicking its cards (find them in the text frame: click the source card, then the target pile; the stock turn is one step key \"s\")."
+    )]
+    fn get_state(&self, Parameters(args): Parameters<GetStateArgs>) -> CallToolResult {
+        if let Err(message) = args.validate() {
+            return CallToolResult::structured_error(error_response(&message));
+        }
+        let response = self.call_bridge_value(args.into_bridge_command());
+        if !response_is_ok(&response) {
+            return CallToolResult::structured_error(response);
+        }
+        let Some(text) = response
+            .get("export")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+        else {
+            return CallToolResult::structured_error(error_response(
+                "bridge response to `export` carries no export text",
+            ));
+        };
+        let mut structured = response;
+        if let Some(object) = structured.as_object_mut() {
+            object.remove("export");
+        }
+        let mut result = CallToolResult::structured(structured);
+        result.content = vec![ContentBlock::text(text)];
         result
     }
 
