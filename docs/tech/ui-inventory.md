@@ -458,12 +458,13 @@ The other rows that change the look:
 | Target marks | on / off | on | Cards |
 | Quick move | on / off | on | Gameplay, Quick options |
 | Waste key (`e`) | Off, Semi-automatic, Automatic | Automatic | Gameplay, Quick options |
+| No moves dialog | on / off | on | Gameplay, Quick options; off: nothing opens by itself, the board says the game is lost, and a hint opens the dialog |
 | Full screen | Auto, On, Off | Auto | Screen |
 | Window size (own console window only) | 130×40, 195×60, 260×80 | 130×40 | Screen |
 | oXySol font, Font, Font size | section 4.3 | off, Default, Default | Screen |
 
 Quick options (`o` on the board) has Sound, Music, Aura scope, Target marks, Guide panel, Possible moves panel, Auto-finish,
-Quick move and Waste key (`e`) (blocked when Quick move is off). A change there works at once and is saved for all games (`widgets/overlay/quick_options.rs`, `widgets/overlay/quick_aids.rs`).
+Quick move, Waste key (`e`) (blocked when Quick move is off) and No moves dialog. A change there works at once and is saved for all games (`widgets/overlay/quick_options.rs`, `widgets/overlay/quick_aids.rs`).
 
 Saved in `Settings` but not on this screen:
 `undo_allowed` (default on), `winnable_only` (default off), and `folded_families` (default empty — every
