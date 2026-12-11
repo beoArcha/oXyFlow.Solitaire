@@ -87,7 +87,6 @@ pub(crate) struct TempRepo {
 }
 
 impl TempRepo {
-    /// Creates the folder and initializes the repository in it.
     pub(crate) fn new(label: &str) -> Self {
         let dir = TempDir::new(label);
         run_git(dir.path(), &["init", "-q", "-b", "main"]);
@@ -95,12 +94,10 @@ impl TempRepo {
         Self { dir }
     }
 
-    /// The root of the repository, which is the root of the temporary folder.
     pub(crate) fn path(&self) -> &Path {
         self.dir.path()
     }
 
-    /// Runs `git` in the repository.
     pub(crate) fn git(&self, args: &[&str]) -> String {
         run_git(self.path(), args)
     }
