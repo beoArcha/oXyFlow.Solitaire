@@ -36,7 +36,8 @@ still arriving.
   except the Scorpion family, and only with the default rules.
 - **Help when you want it.** Hints that never peek at face-down cards, a guide panel, a list of possible moves,
   undo and redo, quick moves (`a` for the card under the cursor, `e` for the waste card, which can also play onto the
-  pile under the cursor or be switched off) and auto-finish once the win is certain.
+  pile under the cursor or be switched off), auto-finish once the win is certain, and a no moves left window that you
+  can switch off.
 - **Achievements.** Five to earn, from your first game to ten wins. A short notice tells you when you earn one, and
   the Achievements screen in the main menu lists them all with the date each was earned.
 - **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; five themes,
