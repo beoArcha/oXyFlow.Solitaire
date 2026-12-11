@@ -192,7 +192,7 @@ impl OxysolServer {
 
     #[tool(
         name = "get_state",
-        description = "Return the export of the game being played as text content, with the state, frame_id and warnings in the structured result, without advancing the frame. view \"player\" (the default) hides face-down cards, the stock order, the seed and the move history; view \"full\" shows everything and is only sent on request. format \"json\" (the default) or \"toml\". The legal_moves codes name piles and cards, not screen actions: no step action plays a code directly — play a named move by clicking its cards (find them in the text frame: click the source card, then the target pile; the stock turn is one step key \"s\")."
+        description = "Return the export of the game being played as text content, with the state, frame_id and warnings in the structured result, without advancing the frame. view \"player\" (the default) hides face-down cards, the stock order, the seed and the move history; view \"full\" shows everything and is only sent on request. The structured state still names the seed, as in every other tool. format \"json\" (the default) or \"toml\". The legal_moves codes name piles and cards, not screen actions: no step action plays a code directly — play a named move by clicking its cards (find them in the text frame: click the source card, then the target pile; the stock turn is one step key \"s\")."
     )]
     fn get_state(&self, Parameters(args): Parameters<GetStateArgs>) -> CallToolResult {
         if let Err(message) = args.validate() {
