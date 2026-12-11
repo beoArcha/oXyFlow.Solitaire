@@ -372,11 +372,10 @@ pub(super) fn widest_value_width(
     typed: Option<&TypedValue>,
     has_custom_theme: bool,
 ) -> u16 {
-    let full_typed = match field {
-        Field::Sound(SoundField::Slider(slider)) => {
-            Some(TypedValue::new(slider, "1".repeat(MAX_TYPED_CHARS)))
-        }
-        _ => None,
+    let full_typed = if let Field::Sound(SoundField::Slider(slider)) = field {
+        Some(TypedValue::new(slider, "1".repeat(MAX_TYPED_CHARS)))
+    } else {
+        None
     };
     let mut widest = 0;
     let mut seen = vec![settings.clone()];
