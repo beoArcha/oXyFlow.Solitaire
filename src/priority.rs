@@ -119,6 +119,6 @@ pub fn lower_solver_thread(native: &dyn Native) {
 }
 
 #[cfg(test)]
-pub(crate) mod fake;
+pub(crate) mod fake_tests;
 #[cfg(test)]
 mod tests;

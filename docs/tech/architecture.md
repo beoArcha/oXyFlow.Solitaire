@@ -1189,7 +1189,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   `NeedsPrivileges` and the priority stays). On Linux the nice value is per thread: the UI thread is set and the sound thread
   started before keeps 0. The solver worker (`ThreadSolver::spawn_with`) calls `Native::lower_current_thread` first:
   `SetThreadPriority(THREAD_PRIORITY_BELOW_NORMAL)` on Windows, nice 15 (`SOLVER_NICE`, above every level) on Linux, nothing
-  on macOS (reported at `info`). Tests use `priority::fake::FakeNative`.
+  on macOS (reported at `info`). Tests use `priority::fake_tests::FakeNative`.
 - **Clipboard (T-27):** `src/clipboard.rs` implements `Clipboard` with `SystemClipboard`: the native clipboard
   through `arboard` (kept alive between copies), else, or when the session is remote, the OSC 52 escape
   sequence written to standard output. A terminal does not answer OSC 52, so that path reports "sent".

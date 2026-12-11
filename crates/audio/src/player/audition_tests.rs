@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use super::active::IDLE_PAUSE_DELAY;
-use super::fake_device::FakeScript;
+use super::fake_device_tests::FakeScript;
 use super::queue::{QUEUE_CAPACITY, command_channel};
 use super::shared::NoticeKind;
 use super::tests::{finish_reopen, running_player};

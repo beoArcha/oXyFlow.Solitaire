@@ -6,7 +6,7 @@
 //! together with the stock draws that bring it to the waste top, and never redeals.
 
 #[cfg(test)]
-mod exhaustive;
+mod exhaustive_tests;
 mod position;
 mod steps;
 #[cfg(test)]

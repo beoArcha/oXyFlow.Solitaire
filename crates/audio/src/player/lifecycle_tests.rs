@@ -8,8 +8,8 @@ use super::Player;
 use super::STABLE_OUTPUT_DURATION;
 use super::active::IDLE_PAUSE_DELAY;
 use super::device::StreamOpError;
-use super::fake_device::{FakeHandle, FakeScript, FakeStream, ScriptOpener, broken_loader};
-use super::log_capture;
+use super::fake_device_tests::{FakeHandle, FakeScript, FakeStream, ScriptOpener, broken_loader};
+use super::log_capture_tests;
 use super::queue::QUEUE_CAPACITY;
 use super::reopen::REOPEN_INTERVAL;
 use super::shared::NoticeKind;
@@ -161,7 +161,7 @@ fn dropping_player_while_reopen_blocks_does_not_wait_and_drops_late_stream() {
 
 #[test]
 fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
-    log_capture::start();
+    log_capture_tests::start();
 
     let script = FakeScript::default();
     script.push_ok(RATE);
@@ -175,9 +175,9 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t0);
     finish_reopen(&mut player, t0);
-    assert_eq!(log_capture::messages(Level::ERROR).len(), 1);
-    assert!(log_capture::messages(Level::ERROR)[0].contains("usb unplugged"));
-    assert_eq!(log_capture::messages(Level::INFO).len(), 1);
+    assert_eq!(log_capture_tests::messages(Level::ERROR).len(), 1);
+    assert!(log_capture_tests::messages(Level::ERROR)[0].contains("usb unplugged"));
+    assert_eq!(log_capture_tests::messages(Level::INFO).len(), 1);
 
     let t1 = t0 + REOPEN_INTERVAL;
     script
@@ -186,8 +186,8 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t1);
     finish_reopen(&mut player, t1);
-    assert_eq!(log_capture::messages(Level::ERROR).len(), 1);
-    assert_eq!(log_capture::messages(Level::INFO).len(), 1);
+    assert_eq!(log_capture_tests::messages(Level::ERROR).len(), 1);
+    assert_eq!(log_capture_tests::messages(Level::INFO).len(), 1);
 
     let t2 = t1 + REOPEN_INTERVAL;
     script
@@ -196,9 +196,9 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t2);
     finish_reopen(&mut player, t2);
-    assert_eq!(log_capture::messages(Level::ERROR).len(), 2);
-    assert!(log_capture::messages(Level::ERROR)[1].contains("access denied"));
-    assert_eq!(log_capture::messages(Level::INFO).len(), 2);
+    assert_eq!(log_capture_tests::messages(Level::ERROR).len(), 2);
+    assert!(log_capture_tests::messages(Level::ERROR)[1].contains("access denied"));
+    assert_eq!(log_capture_tests::messages(Level::INFO).len(), 2);
 
     let t_stable = t2 + STABLE_OUTPUT_DURATION;
     player.tick(t_stable);
@@ -208,13 +208,13 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t_stable);
     finish_reopen(&mut player, t_stable);
-    assert_eq!(log_capture::messages(Level::ERROR).len(), 3);
-    assert_eq!(log_capture::messages(Level::INFO).len(), 3);
+    assert_eq!(log_capture_tests::messages(Level::ERROR).len(), 3);
+    assert_eq!(log_capture_tests::messages(Level::INFO).len(), 3);
 }
 
 #[test]
 fn library_load_failure_logs_reason_and_stops_reopen_attempts() {
-    log_capture::start();
+    log_capture_tests::start();
 
     let script = FakeScript::default();
     script.push_ok(RATE);
@@ -228,8 +228,8 @@ fn library_load_failure_logs_reason_and_stops_reopen_attempts() {
     assert!(player.is_library_failed());
     assert_eq!(script.attempts(), 1);
     assert_eq!(load_calls.lock().unwrap().len(), 1);
-    assert_eq!(log_capture::messages(Level::ERROR).len(), 1);
-    assert!(log_capture::messages(Level::ERROR)[0].contains("no sound styles provided"));
+    assert_eq!(log_capture_tests::messages(Level::ERROR).len(), 1);
+    assert!(log_capture_tests::messages(Level::ERROR)[0].contains("no sound styles provided"));
 
     let t0 = Instant::now();
     player.tick(t0);
