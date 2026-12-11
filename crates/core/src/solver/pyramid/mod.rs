@@ -12,7 +12,7 @@ pub(in crate::solver) use position::{Position, Slot};
 
 use crate::moves::Move;
 use crate::pile::PileRef;
-use crate::solver::search::Model;
+use crate::solver::search::{Finisher, Model, Searched, run_depth_first_table};
 use position::{PLACES, value};
 use steps::Step;
 
@@ -98,5 +98,9 @@ impl Model for Position {
             };
             self.remove(slot, None, moves);
         }
+    }
+
+    fn search_depth_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
+        run_depth_first_table(self, prefix, budget, finish)
     }
 }
