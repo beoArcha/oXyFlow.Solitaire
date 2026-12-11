@@ -358,6 +358,33 @@ fn snapshot_json_path_without_a_game_is_an_error_and_writes_no_picture() -> Resu
 }
 
 #[test]
+fn snapshot_outputs_that_share_a_file_are_refused_and_nothing_is_written() -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let shared = dir.path().join("deal.out");
+    let path = path_arg(&shared);
+    let (code, responses) = bridge_values(
+        &["--dev-bridge"],
+        &[
+            json!({"cmd": "start", "game": "klondike", "seed": 12345, "include_state": false}),
+            json!({"cmd": "snapshot", "svg_path": path, "json_path": path}),
+            json!({"cmd": "snapshot", "png_path": path, "json_path": path}),
+            json!({"cmd": "snapshot", "svg_path": path, "png_path": path}),
+        ],
+    )?;
+    assert_eq!(code, 0);
+    for response in &responses[1..4] {
+        assert_eq!(response["ok"], false);
+        let error = response["error"].as_str().unwrap_or_default();
+        assert!(
+            error.contains("two outputs name the same file"),
+            "error names the cause: {error}"
+        );
+    }
+    assert!(!shared.exists(), "a refused snapshot writes no file");
+    Ok(())
+}
+
+#[test]
 fn snapshot_json_path_into_a_missing_folder_is_ok_false_and_the_pictures_stay() -> Result<(), String>
 {
     let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;

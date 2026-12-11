@@ -29,6 +29,8 @@ const MAX_NAME_LEN: usize = 64;
 pub const MARKER_FILE: &str = ".oxysol-dev-out";
 const OUTPUT_FILES: [&str; 4] = [MARKER_FILE, FRAMES_DIR, LOG_FILE, MANIFEST_FILE];
 const FRAME_DIGITS: usize = 4;
+/// The kinds of files a run writes for a frame.
+const FRAME_EXTENSIONS: [&str; 3] = ["svg", "png", "json"];
 
 /// What a finished run left behind: how many commands failed, how many lint issues occurred,
 /// the exit reason, and where the manifest is.
@@ -373,12 +375,18 @@ fn frames_hold_only_frames(out: &Path) -> io::Result<bool> {
         .all(|name| name.to_str().is_some_and(is_frame_file)))
 }
 
-/// `NNNN-<name>.svg`, `.png` or `.json`, the names a run gives its frames.
+/// `NNNN-<name>.svg`, `.png` or `.json` with a valid frame name, the names a run gives its frames.
 pub(super) fn is_frame_file(file: &str) -> bool {
-    let digits = file.bytes().take_while(u8::is_ascii_digit).count();
-    digits >= FRAME_DIGITS
-        && file[digits..].starts_with('-')
-        && (file.ends_with(".svg") || file.ends_with(".png") || file.ends_with(".json"))
+    let Some((stem, extension)) = file.rsplit_once('.') else {
+        return false;
+    };
+    let Some((number, name)) = stem.split_once('-') else {
+        return false;
+    };
+    FRAME_EXTENSIONS.contains(&extension)
+        && number.len() >= FRAME_DIGITS
+        && number.bytes().all(|byte| byte.is_ascii_digit())
+        && validate_name(name).is_ok()
 }
 
 fn clear_earlier_run(out: &Path) -> io::Result<()> {

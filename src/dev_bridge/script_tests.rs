@@ -48,6 +48,9 @@ fn frames_are_cleared_only_when_every_entry_is_a_frame_file() {
     assert!(!is_frame_file("notes.txt"));
     assert!(!is_frame_file("001-menu.svg"));
     assert!(!is_frame_file("0001-menu.txt"));
+    assert!(!is_frame_file("0001-My notes.json"));
+    assert!(!is_frame_file("0001-menu.backup.json"));
+    assert!(!is_frame_file("0001-.json"));
 }
 
 #[test]

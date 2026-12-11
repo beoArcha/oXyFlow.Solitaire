@@ -66,6 +66,8 @@ A file that cannot be written returns `ok: false`, and the session stays alive. 
 
 Any SVG written before a failing PNG stays on disk, and any picture written before a failing JSON stays on disk.
 
+Two outputs of one command that name the same file are refused with ``two outputs name the same file `…` `` before any file is written.
+
 ## Responses (`stdout`) and `--dev-log`
 
 Every command returns one flushed JSON line:

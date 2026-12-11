@@ -65,9 +65,9 @@ pub fn validate_scale(scale: Option<u32>) -> Result<(), ProtocolError> {
 }
 
 /// Writes the current frame to every file `capture` names, then the export `json`
-/// asks for, and describes the files written. The export text is made before any
-/// file is written, so a frame without a game writes nothing; a failed later
-/// write leaves the files written before it.
+/// asks for, and describes the files written. Two outputs in one file and an export
+/// without a game are refused before any file is written; a failed later write
+/// leaves the files written before it.
 pub fn write_frame(
     headless: &Headless,
     capture: Option<&CaptureArgs>,
@@ -77,6 +77,7 @@ pub fn write_frame(
         images: Vec::new(),
         json: None,
     };
+    refuse_shared_file(capture, json)?;
     let export_text = match json {
         Some(request) => Some(export::text(headless, request.view)?),
         None => None,
@@ -109,6 +110,26 @@ pub fn write_frame(
         written.json = Some(path.to_string_lossy().into_owned());
     }
     Ok(written)
+}
+
+/// Two outputs in one file would leave only the last of them, so they are refused.
+fn refuse_shared_file(
+    capture: Option<&CaptureArgs>,
+    json: Option<&JsonRequest>,
+) -> Result<(), ProtocolError> {
+    let pictures = capture
+        .into_iter()
+        .flat_map(|args| [args.svg_path.as_deref(), args.png_path.as_deref()]);
+    let export = json.map(|request| request.path.as_str());
+    let mut seen = Vec::new();
+    for path in pictures.chain([export]).flatten() {
+        let path = resolve(path)?;
+        if seen.contains(&path) {
+            return Err(ProtocolError::SameOutputFile(path.display().to_string()));
+        }
+        seen.push(path);
+    }
+    Ok(())
 }
 
 fn resolve(path: &str) -> Result<PathBuf, ProtocolError> {
