@@ -21,6 +21,7 @@ mod guide;
 mod hints;
 mod interface;
 mod language;
+mod list_stays;
 mod low_vision;
 mod preview;
 mod screen;

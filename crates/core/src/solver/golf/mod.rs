@@ -5,7 +5,7 @@
 //! proves dead positions without losing completeness.
 
 #[cfg(test)]
-mod exhaustive;
+mod exhaustive_tests;
 mod position;
 mod steps;
 #[cfg(test)]

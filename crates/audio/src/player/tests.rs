@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use super::Player;
 use super::active::IDLE_PAUSE_DELAY;
-use super::fake_device::{FakeScript, FakeStream, ScriptOpener, bundle_loader};
+use super::fake_device_tests::{FakeScript, FakeStream, ScriptOpener, bundle_loader};
 use super::shared::NoticeKind;
 use crate::test_support::{RATE, settings_with};
 

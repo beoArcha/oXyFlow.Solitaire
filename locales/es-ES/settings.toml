@@ -302,8 +302,7 @@ felt = "Fieltro"
 lined = "Rayada"
 
 [table]
-low_contrast = "{name} (poco contraste)"
-reason = "Las cartas de esta mesa no superan la prueba de contraste; se dibuja en el tono más cercano que sí la supera, {shade}."
+reason = "Poco contraste: se muestra en el tono más cercano que pasa, {shade}."
 
 [color_vision]
 normal = "Normal"

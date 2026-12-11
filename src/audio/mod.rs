@@ -4,8 +4,6 @@
 //! reports why in [`AudioStatus`].
 
 pub mod assets;
-#[cfg(test)]
-mod genre_pieces;
 #[cfg(any(feature = "audio", test))]
 mod sample;
 #[cfg(any(feature = "audio", test))]

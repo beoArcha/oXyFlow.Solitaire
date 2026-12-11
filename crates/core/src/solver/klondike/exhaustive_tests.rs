@@ -6,7 +6,7 @@ use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::{Face, fits_alternating};
 use crate::solver::search::Outcome;
 use crate::solver::tests::{
-    Naive, NaiveRules, check_naive_rules, foundations, no_finish, pile, random_position,
+    NO_FINISH, Naive, NaiveRules, check_naive_rules, foundations, pile, random_position,
 };
 
 const RANDOM_POSITIONS: u64 = 1_000;
@@ -16,10 +16,10 @@ const MODEL_BUDGET: u64 = 1_000_000;
 
 fn model_can_win(draw: DrawCount, piles: &[PileSnapshot]) -> bool {
     let position = Position::from_piles(draw, piles).unwrap();
-    match search(&position, MODEL_BUDGET, &no_finish).outcome {
+    match search(&position, MODEL_BUDGET, NO_FINISH).outcome {
         Outcome::Won(_) => true,
         Outcome::Exhausted => false,
-        Outcome::OutOfBudget => panic!("the position is too large"),
+        Outcome::OutOfBudget | Outcome::Stopped => panic!("the position is too large"),
     }
 }
 

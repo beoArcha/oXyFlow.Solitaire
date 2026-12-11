@@ -6,7 +6,7 @@ use oxysol_core::{
 };
 
 use super::*;
-use crate::priority::fake::{Answer as FakeAnswer, FakeNative};
+use crate::priority::fake_tests::{Answer as FakeAnswer, FakeNative};
 use crate::priority::{Flavour, PriorityError};
 
 const WAIT: Duration = Duration::from_secs(120);

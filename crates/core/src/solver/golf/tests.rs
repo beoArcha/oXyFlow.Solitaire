@@ -3,7 +3,7 @@ use crate::game::{Game, Variant};
 use crate::games::golf::{COLUMN_CARDS, COLUMNS};
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{check_steps, no_finish, pile, same_moves, walk};
+use crate::solver::tests::{NO_FINISH, check_steps, pile, same_moves, walk};
 use std::collections::HashSet;
 
 fn make(game: &dyn Game) -> Option<Position> {
@@ -28,7 +28,7 @@ fn table(columns: &[&str], stock: &str, waste: &str) -> Vec<PileSnapshot> {
 
 fn search(piles: &[PileSnapshot]) -> Outcome {
     let position = Position::from_piles(piles).unwrap();
-    run(Strategy::DepthFirst, &position, 100_000, &no_finish).outcome
+    run(Strategy::DepthFirst, &position, 100_000, NO_FINISH).outcome
 }
 
 #[test]
@@ -227,7 +227,7 @@ fn dead_root_position_exhausts_at_once() {
     let piles = table(&["AS", "KH"], "", "2D");
     let position = Position::from_piles(&piles).unwrap();
     assert!(position.is_dead());
-    let searched = run(Strategy::DepthFirst, &position, 100_000, &no_finish);
+    let searched = run(Strategy::DepthFirst, &position, 100_000, NO_FINISH);
     assert!(matches!(searched.outcome, Outcome::Exhausted));
     assert_eq!(searched.nodes, 1);
 }

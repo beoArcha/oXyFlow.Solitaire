@@ -302,8 +302,7 @@ felt = "Feltro"
 lined = "Rigato"
 
 [table]
-low_contrast = "{name} (contrasto basso)"
-reason = "Le carte su questo tavolo non superano il test di contrasto; il tavolo è disegnato nella tonalità più vicina che lo supera, {shade}."
+reason = "Contrasto basso: mostrato nella tonalità più vicina che supera il test, {shade}."
 
 [color_vision]
 normal = "Normale"

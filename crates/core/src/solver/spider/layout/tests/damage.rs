@@ -192,7 +192,7 @@ fn a_damaged_code_or_failed_keep_ends_weighted_search_as_out_of_budget() {
         restores_left: Cell::new(0),
     };
     let on_restore =
-        weighted_best_first_search(&root, Some(&faulty_restore), 1, 5_000, config, &no_finish);
+        weighted_best_first_search(&root, Some(&faulty_restore), 1, 5_000, config, NO_FINISH);
     assert!(matches!(on_restore.outcome, Outcome::OutOfBudget));
     assert_eq!(on_restore.nodes, 1);
 
@@ -202,7 +202,7 @@ fn a_damaged_code_or_failed_keep_ends_weighted_search_as_out_of_budget() {
         restores_left: Cell::new(NEVER),
     };
     let on_keep =
-        weighted_best_first_search(&root, Some(&faulty_keep), 1, 5_000, config, &no_finish);
+        weighted_best_first_search(&root, Some(&faulty_keep), 1, 5_000, config, NO_FINISH);
     assert!(matches!(on_keep.outcome, Outcome::OutOfBudget));
     assert_eq!(on_keep.nodes, 1);
 }

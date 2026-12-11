@@ -37,10 +37,11 @@ crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audib
 crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs notation/ (mod.rs card.rs pile.rs moves.rs error.rs tests/) achievements/ (mod.rs counters.rs rules.rs registry.rs)
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
                          (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ and scorpion/ add setup.rs)
-crates/core/src/solver/  mod.rs (API) position_search.rs face.rs hash.rs packed.rs search/ (depth-first, best-first) klondike/ spider/
+crates/core/src/solver/  mod.rs (API) position_search.rs face.rs hash.rs packed.rs search/ (depth-first, best-first, weighted best-first, beam, poll) klondike/ spider/
                          freecell/ pyramid/ yukon/ golf/ tripeaks/ (each: mod.rs position.rs steps.rs tests.rs) tests/
 crates/core/tests/       playout.rs (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)
+                         solver_stop.rs (the cooperative stop of every driver, P8-59)
                          flows/ (per-variant Session scenarios, golden deals, pinned save JSON)
 crates/mst/src/          lib.rs problems.rs tokens.rs headers.rs (+ headers/fields.rs headers/time_order.rs) bars.rs (+ bars/item.rs bars/target.rs bars/timed.rs bars/resolve.rs) compile.rs
 crates/music/src/        lib.rs role.rs sequence.rs synth.rs (+ synth/voice.rs synth/voice_setup.rs) timbre.rs
@@ -244,6 +245,10 @@ Rules of the `Game` contract:
   pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict;
   pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used
   pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Verdict;  // O-115
+  pub struct Report { pub verdict: Verdict, pub nodes: u64, pub stopped: bool }
+  pub const STOP_POLL_NODES: u64 = 1024;                     // candidates between two questions to `stop`
+  pub fn solve_stoppable(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget,
+                         stop: &dyn Fn() -> bool) -> Report; // P8-59, T-70: the cooperative stop
   pub const fn has_model(variant: Variant) -> bool;          // default_budget(variant).is_some(); false: Unknown at once, 0 nodes
   ```
 
@@ -263,6 +268,19 @@ Rules of the `Game` contract:
   start at that position, without `played`; a won position gives `Winnable` with no moves, and an
   illegal move in `played` gives `Unknown`. `solve` is the case with nothing played. The search itself
   (`solver/position_search.rs`, `search_from_piles`) takes only `piles()` and `stock_status()`.
+
+  `solve_stoppable` (P8-59, T-70) is `solve_from` with a report and a stop signal that the caller
+  builds (a cancel flag, a deadline); `oxysol-core` gets no clock, thread or atomic. Every driver
+  (depth-first, best-first, weighted best-first, beam) receives the signal with the engine's
+  finishing moves in one injected `search::Finisher` and asks it through `search::poll::Poll`: at
+  its first candidate child and then once every `STOP_POLL_NODES` candidate children it examines.
+  Every candidate counts, also a duplicate or a dead position that adds no node, and the count is
+  the poll's own, never a bit mask on the node count, so a stretch of duplicates and a driver that
+  starts at any node count (after the depth-first probe of Klondike, between the Spider phases)
+  still ask on time. At the first
+  `true` the search ends within one interval as `Unknown` with `stopped: true`, which proves
+  nothing and must not be stored as a proof; a later phase of a search does not start. A signal
+  that never answers `true` gives the verdict and node count of `solve_from`.
 
   Pure and deterministic: the same input gives the same verdict, moves and node count. `played` and
   then the `Winnable` moves are replayed on a fresh `deal` and must end in `is_won()`, otherwise the
@@ -1189,7 +1207,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   `NeedsPrivileges` and the priority stays). On Linux the nice value is per thread: the UI thread is set and the sound thread
   started before keeps 0. The solver worker (`ThreadSolver::spawn_with`) calls `Native::lower_current_thread` first:
   `SetThreadPriority(THREAD_PRIORITY_BELOW_NORMAL)` on Windows, nice 15 (`SOLVER_NICE`, above every level) on Linux, nothing
-  on macOS (reported at `info`). Tests use `priority::fake::FakeNative`.
+  on macOS (reported at `info`). Tests use `priority::fake_tests::FakeNative`.
 - **Clipboard (T-27):** `src/clipboard.rs` implements `Clipboard` with `SystemClipboard`: the native clipboard
   through `arboard` (kept alive between copies), else, or when the session is remote, the OSC 52 escape
   sequence written to standard output. A terminal does not answer OSC 52, so that path reports "sent".

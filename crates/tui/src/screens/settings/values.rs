@@ -4,17 +4,19 @@ pub use super::change::changed_for_facts;
 #[cfg(test)]
 pub use super::change::{changed, changed_with_custom};
 use super::dependencies::blocking_switch;
-use super::options::{Field, SoundField};
+use super::options::{Field, SoundField, Step};
 use super::priority_row;
-use super::tab_fields::canonical_fields;
-use super::typed_value::TypedValue;
+#[cfg(test)]
+use super::tab_fields::CANONICAL_TABS;
+#[cfg(test)]
+use super::tabs::Tab;
+use super::typed_value::{MAX_TYPED_CHARS, TypedValue};
 use crate::app::{CardFontState, FontFacts};
 use crate::audio::{AudioStatus, StyleInfo};
 use crate::card_style::CardStyles;
 use crate::i18n::{t, tf};
 use crate::settings::{CardBack, ColorMode, FullScreen, GlyphMode, Settings, TerminalKind};
-use crate::theme::table::felt_in;
-use crate::theme::{Palette, ThemeId};
+use crate::theme::ThemeId;
 
 const fn theme_key(theme: ThemeId) -> &'static str {
     match theme {
@@ -60,16 +62,6 @@ const fn full_screen_key(mode: FullScreen) -> &'static str {
     }
 }
 
-fn table_colour_text(settings: &Settings, custom: Option<&Palette>) -> String {
-    let name = t(settings.table_colour.label_key()).into_owned();
-    let choice = felt_in(settings.theme, custom, settings.table_colour);
-    if choice.shifted {
-        tf("settings.table.low_contrast", &[("name", &name)])
-    } else {
-        name
-    }
-}
-
 fn switch_text(on: bool) -> String {
     let key = if on {
         "settings.value.on"
@@ -106,11 +98,11 @@ fn back_style_name(id: &str) -> String {
         .map_or_else(|| id.to_owned(), |style| t(&style.name_key).into_owned())
 }
 
-/// The widest label of the setting rows, in characters, counting the two-column indent of the
-/// nested rows: the column the values start after.
-fn label_width() -> usize {
-    canonical_fields()
-        .filter(|field| !field.is_action())
+/// The widest label of `fields`, in characters, counting the two-column indent of the nested
+/// rows: the column the values of that tab start after.
+pub(super) fn label_width(fields: &[Field]) -> usize {
+    fields
+        .iter()
         .map(|field| t(field.label_key()).chars().count() + field.indent())
         .max()
         .unwrap_or_default()
@@ -119,15 +111,10 @@ fn label_width() -> usize {
 /// The value of a row as the player reads it.
 #[cfg(test)]
 pub fn value_text(field: Field, settings: &Settings, sound_styles: &[StyleInfo]) -> String {
-    value_text_with(field, settings, sound_styles, None)
+    value_text_with(field, settings, sound_styles)
 }
 
-fn value_text_with(
-    field: Field,
-    settings: &Settings,
-    sound_styles: &[StyleInfo],
-    custom: Option<&Palette>,
-) -> String {
+fn value_text_with(field: Field, settings: &Settings, sound_styles: &[StyleInfo]) -> String {
     match field {
         Field::Aid(aid) => aid.value_text(&settings.aids()),
         Field::Sound(sound) => sound.value_text(settings, sound_styles),
@@ -140,7 +127,7 @@ fn value_text_with(
         Field::CardBack => t(card_back_key(settings.card_back)).into_owned(),
         Field::CardFace => t(settings.card_face.label_key()).into_owned(),
         Field::FourColorDeck => switch_text(settings.four_color_deck),
-        Field::TableColour => table_colour_text(settings, custom),
+        Field::TableColour => t(settings.table_colour.label_key()).into_owned(),
         Field::TableFeel => t(settings.table_feel.label_key()).into_owned(),
         Field::FrontStyle => front_style_name(&settings.front_style),
         Field::BackStyle => back_style_name(&settings.back_style),
@@ -221,6 +208,14 @@ fn with_audio_availability(value: String, audio_available: bool) -> String {
 /// focused row; every other row keeps the two columns free, so the values line up, and an
 /// unavailable row takes no arrows at all.
 #[cfg(test)]
+fn canonical_fields_of(field: Field) -> &'static [Field] {
+    CANONICAL_TABS
+        .iter()
+        .find_map(|tab| tab.fields().contains(&field).then_some(tab.fields()))
+        .unwrap_or(Tab::Gameplay.fields())
+}
+
+#[cfg(test)]
 pub fn line(
     field: Field,
     settings: &Settings,
@@ -235,12 +230,21 @@ pub fn line(
         audio_available,
         sound_styles,
         (columns, facts),
+        canonical_fields_of(field),
         arrows,
-        None,
         true,
         None,
     )
 }
+
+/// The fewest dots between the longest label of a tab and the value column.
+pub(super) const MIN_LEADERS: usize = 2;
+/// Columns a value gains between the focus arrows: `◄ value ►`.
+pub(super) const ARROWS_FRAMING: u16 = 4;
+/// Columns a blocked value gains: ` (value)`.
+pub(super) const BLOCKED_FRAMING: u16 = 3;
+/// Columns a plain value gains: two spaces before it.
+pub(super) const PLAIN_FRAMING: u16 = 2;
 
 #[allow(
     clippy::too_many_arguments,
@@ -252,13 +256,58 @@ pub(super) fn line_for_draw(
     audio_available: bool,
     sound_styles: &[StyleInfo],
     (columns, facts): (u16, FontFacts),
+    fields: &[Field],
     arrows: Option<(&str, &str)>,
-    custom: Option<&Palette>,
     unicode: bool,
     typed: Option<&TypedValue>,
 ) -> String {
     let unavailable = is_unavailable(field, audio_available, facts);
-    let value = match field {
+    let value = value_for_draw(
+        field,
+        settings,
+        audio_available,
+        sound_styles,
+        (columns, facts),
+        unicode,
+        typed,
+    );
+    let blocked = blocking_switch(field, settings, audio_available, facts).is_some();
+    let framed = match arrows {
+        Some((left, right))
+            if !blocked && !unavailable && !field.is_action() && !field.is_sound_row() =>
+        {
+            format!("{left} {value} {right}")
+        }
+        _ if blocked => format!(" ({value})"),
+        _ => format!("  {value}"),
+    };
+    let name = t(field.label_key()).into_owned();
+    let indent = field.indent();
+    let prefix = " ".repeat(indent);
+    let leaders =
+        ".".repeat(label_width(fields).saturating_sub(name.chars().count() + indent) + MIN_LEADERS);
+    let label = format!("{prefix}{name} {leaders}");
+    tf(
+        "settings.row.line",
+        &[("label", label.as_str()), ("value", framed.as_str())],
+    )
+}
+
+#[allow(
+    clippy::too_many_arguments,
+    reason = "renders one settings value with caller-owned glyph and typed-input context"
+)]
+fn value_for_draw(
+    field: Field,
+    settings: &Settings,
+    audio_available: bool,
+    sound_styles: &[StyleInfo],
+    (columns, facts): (u16, FontFacts),
+    unicode: bool,
+    typed: Option<&TypedValue>,
+) -> String {
+    let unavailable = is_unavailable(field, audio_available, facts);
+    match field {
         Field::Sound(SoundField::Slider(slider)) => {
             let typed_text = typed
                 .filter(|entry| entry.slider() == slider)
@@ -301,25 +350,62 @@ pub(super) fn line_for_draw(
         | Field::FullScreen
         | Field::WindowSize
         | Field::GameOption(..)
-        | Field::ClearHistory => value_text_with(field, settings, sound_styles, custom),
+        | Field::ClearHistory => value_text_with(field, settings, sound_styles),
+    }
+}
+
+fn columns_of(text: &str) -> u16 {
+    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
+}
+
+#[allow(
+    clippy::too_many_arguments,
+    reason = "measures one settings value with caller-owned glyph and typed-input context"
+)]
+pub(super) fn widest_value_width(
+    field: Field,
+    settings: &Settings,
+    audio_available: bool,
+    sound_styles: &[StyleInfo],
+    (columns, facts): (u16, FontFacts),
+    unicode: bool,
+    typed: Option<&TypedValue>,
+    has_custom_theme: bool,
+) -> u16 {
+    let full_typed = if let Field::Sound(SoundField::Slider(slider)) = field {
+        Some(TypedValue::new(slider, "1".repeat(MAX_TYPED_CHARS)))
+    } else {
+        None
     };
-    let blocked = blocking_switch(field, settings, audio_available, facts).is_some();
-    let framed = match arrows {
-        Some((left, right))
-            if !blocked && !unavailable && !field.is_action() && !field.is_sound_row() =>
-        {
-            format!("{left} {value} {right}")
+    let mut widest = 0;
+    let mut seen = vec![settings.clone()];
+    let mut current = settings.clone();
+    loop {
+        for entry in [typed, full_typed.as_ref()] {
+            let value = value_for_draw(
+                field,
+                &current,
+                audio_available,
+                sound_styles,
+                (columns, facts),
+                unicode,
+                entry,
+            );
+            widest = widest.max(columns_of(&value));
         }
-        _ if blocked => format!(" ({value})"),
-        _ => format!("  {value}"),
-    };
-    let name = t(field.label_key()).into_owned();
-    let indent = field.indent();
-    let prefix = " ".repeat(indent);
-    let leaders = ".".repeat(label_width().saturating_sub(name.chars().count() + indent) + 2);
-    let label = format!("{prefix}{name} {leaders}");
-    tf(
-        "settings.row.line",
-        &[("label", label.as_str()), ("value", framed.as_str())],
-    )
+        let next = changed_for_facts(
+            field,
+            &current,
+            Step::Next,
+            sound_styles,
+            facts,
+            has_custom_theme,
+        );
+        if seen.contains(&next) {
+            break;
+        }
+        seen.push(next.clone());
+        current = next;
+    }
+    widest
 }

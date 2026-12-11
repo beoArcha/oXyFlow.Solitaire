@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use super::fake_device::FakeScript;
+use super::fake_device_tests::FakeScript;
 use super::tests::running_player;
 use crate::engine::ListenPlan;
 use crate::test_support::{RATE, settings_with};

@@ -160,6 +160,10 @@ fn every_setting_is_reachable_in_its_canonical_tab_by_keyboard_and_mouse() {
     assert!(mouse.text().contains(&active_tab_label(Tab::Gameplay)));
 }
 
+fn value_after_leaders(line: &str) -> &str {
+    line.rsplit('.').next().unwrap_or_default().trim()
+}
+
 #[test]
 fn popular_aliases_and_canonical_rows_sync_both_ways() {
     set_locale(Locale::EnUs);
@@ -170,32 +174,32 @@ fn popular_aliases_and_canonical_rows_sync_both_ways() {
 
         focus_in_tab(&mut h, Tab::Popular, field);
         let label = format!("{} .", t(field.label_key()));
-        let initial_line = bare(&line_of(&mut h, &label)).trim_start().to_owned();
+        let initial_line = value_after_leaders(bare(&line_of(&mut h, &label))).to_owned();
         let (forward, back) = if field.is_sound_row() {
             (KeyCode::Enter, KeyCode::Enter)
         } else {
             (KeyCode::Right, KeyCode::Left)
         };
         h.press(forward);
-        let updated_popular = bare(&line_of(&mut h, &label)).trim_start().to_owned();
+        let updated_popular = value_after_leaders(bare(&line_of(&mut h, &label))).to_owned();
         assert_ne!(updated_popular, initial_line, "{field:?} popular changed");
 
         focus_in_tab(&mut h, canonical, field);
-        let canonical_line = bare(&line_of(&mut h, &label)).trim_start().to_owned();
+        let canonical_line = value_after_leaders(bare(&line_of(&mut h, &label))).to_owned();
         assert_eq!(
             canonical_line, updated_popular,
             "{field:?} popular -> canonical"
         );
 
         h.press(back);
-        let reverted_canonical = bare(&line_of(&mut h, &label)).trim_start().to_owned();
+        let reverted_canonical = value_after_leaders(bare(&line_of(&mut h, &label))).to_owned();
         assert_eq!(
             reverted_canonical, initial_line,
             "{field:?} canonical reverted"
         );
 
         focus_in_tab(&mut h, Tab::Popular, field);
-        let popular_after = bare(&line_of(&mut h, &label)).trim_start().to_owned();
+        let popular_after = value_after_leaders(bare(&line_of(&mut h, &label))).to_owned();
         assert_eq!(
             popular_after, initial_line,
             "{field:?} canonical -> popular"
