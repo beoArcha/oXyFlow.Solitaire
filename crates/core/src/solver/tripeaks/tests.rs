@@ -38,11 +38,11 @@ fn search(piles: &[PileSnapshot]) -> Outcome {
 fn direct_steps_are_the_engine_moves() {
     walk(Variant::TriPeaks, |game, seed, history| {
         let position = make(game).unwrap();
-        let mut steps = Vec::new();
+        let mut steps = StepBuf::new();
         position.direct(&mut steps);
         let model = steps
             .iter()
-            .filter_map(|&step| position.engine_move(step))
+            .filter_map(|step| position.engine_move(step))
             .collect();
         same_moves(
             model,
@@ -92,9 +92,9 @@ fn a_dead_rank_group_position_is_exhausted_immediately() {
 fn plays_come_before_the_stock_turn() {
     let piles = table(&[((3, 0), "5S"), ((3, 1), "9H")], "2C", "6D");
     let position = Position::from_piles(&piles).unwrap();
-    let mut steps = Vec::new();
+    let mut steps = StepBuf::new();
     position.steps(&mut steps);
-    assert_eq!(steps, vec![Step::Play(18), Step::Draw]);
+    assert_eq!(steps.to_vec(), vec![Step::Play(18), Step::Draw]);
 }
 
 fn repeated_cards(card: &str, count: usize) -> String {

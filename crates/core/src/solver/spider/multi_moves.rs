@@ -3,14 +3,14 @@
 use super::position::{COLUMNS, Position, RUN};
 use super::steps::Step;
 use crate::solver::face::{Face, rank, suit};
-use std::cmp::Reverse;
+use crate::solver::search::StepBuf;
 
 fn index(value: usize) -> u8 {
     u8::try_from(value).unwrap_or(u8::MAX)
 }
 
 /// Collects the top `cap` pruned transfer moves by heuristic score, plus `Deal` if legal.
-pub(super) fn collect_pruned_moves(pos: &Position, cap: usize, out: &mut Vec<(u32, Step)>) {
+pub(super) fn collect_pruned_moves(pos: &Position, cap: usize, out: &mut StepBuf<Step>) {
     out.clear();
     let first_empty = pos.first_empty_column();
     let mut run_lens = [0usize; COLUMNS];
@@ -23,10 +23,10 @@ pub(super) fn collect_pruned_moves(pos: &Position, cap: usize, out: &mut Vec<(u3
         }
         collect_from_column(pos, from, &run_lens, first_empty, out);
     }
-    out.sort_unstable_by_key(|&(score, _)| Reverse(score));
+    out.sort_desc_unstable();
     out.truncate(cap);
     if pos.can_deal() {
-        out.push((150, Step::Deal));
+        out.push_scored(150, Step::Deal);
     }
 }
 
@@ -35,7 +35,7 @@ fn collect_from_column(
     from: usize,
     run_lens: &[usize; COLUMNS],
     first_empty: Option<usize>,
-    out: &mut Vec<(u32, Step)>,
+    out: &mut StepBuf<Step>,
 ) {
     let max_run = run_lens[from];
     for count in 1..=max_run {
@@ -49,14 +49,14 @@ fn collect_from_column(
             if let Some(score) =
                 score_candidate(pos, from, to, start, count, is_whole, run_lens, first_empty)
             {
-                out.push((
+                out.push_scored(
                     score,
                     Step::Run {
                         from: index(from),
                         to: index(to),
                         count: index(count),
                     },
-                ));
+                );
             }
         }
     }

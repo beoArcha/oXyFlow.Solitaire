@@ -18,7 +18,7 @@ pub(in crate::solver) use position::Position;
 
 use crate::moves::Move;
 use crate::pile::PileRef;
-use crate::solver::search::Model;
+use crate::solver::search::{Model, StepBuf};
 use multi_moves::collect_pruned_moves;
 use position::COLUMNS;
 use steps::Step;
@@ -67,11 +67,11 @@ impl Model for Position {
         Position::key(self)
     }
 
-    fn steps(&self, out: &mut Vec<Step>) {
+    fn steps(&self, out: &mut StepBuf<Step>) {
         self.ordered(out);
     }
 
-    fn ranked_steps(&self, cap: usize, out: &mut Vec<(u32, Step)>) {
+    fn ranked_steps(&self, cap: usize, out: &mut StepBuf<Step>) {
         collect_pruned_moves(self, cap, out);
     }
 

@@ -1,13 +1,47 @@
-//! The solver benchmark: `cargo test -p oxysol-core --release --test solver_perf -- --ignored
-//! --nocapture`. Solves 50 seeds per variant with the default budget and prints the share of each
-//! verdict and the time per deal. `OXYSOL_SOLVER_NODES` overrides the budget (a node count) and
-//! `OXYSOL_SOLVER_ONLY` keeps the variants whose debug name contains the text.
+//! The solver benchmark covering every family with a solver:
+//! `cargo test -p oxysol-core --release --test solver_perf -- --ignored --nocapture --test-threads=1`
+//! (or pass one family name such as `klondike`, `spider`, `freecell`, `pyramid`, `yukon`, `golf`,
+//! `tripeaks`). Solves 50 seeds per variant at its default budget and prints verdict shares and
+//! timings. `OXYSOL_SOLVER_NODES` overrides the node budget and `OXYSOL_SOLVER_ONLY` filters by
+//! substring of the variant debug name.
 
-use oxysol_core::solver::{Report, SolveBudget, Verdict, solve_report};
-use oxysol_core::{Variant, deal};
+use oxysol_core::solver::{Report, SolveBudget, Verdict, default_budget, has_model, solve_report};
+use oxysol_core::{DrawCount, FreeCellRules, PyramidRules, SuitCount, Variant, YukonRules, deal};
+use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 const SEEDS: u64 = 50;
+
+const KLONDIKE: &[Variant] = &[
+    Variant::Klondike(DrawCount::One),
+    Variant::Klondike(DrawCount::Three),
+];
+const SPIDER: &[Variant] = &[
+    Variant::Spider(SuitCount::One),
+    Variant::Spider(SuitCount::Two),
+    Variant::Spider(SuitCount::Four),
+];
+const FREECELL: &[Variant] = &[
+    Variant::FreeCell(FreeCellRules::Classic),
+    Variant::FreeCell(FreeCellRules::BakersGame),
+    Variant::FreeCell(FreeCellRules::EightOff),
+    Variant::FreeCell(FreeCellRules::SeahavenTowers),
+];
+const PYRAMID: &[Variant] = &[
+    Variant::Pyramid(PyramidRules::Relaxed),
+    Variant::Pyramid(PyramidRules::Classic),
+];
+const YUKON: &[Variant] = &[
+    Variant::Yukon(YukonRules::Classic),
+    Variant::Yukon(YukonRules::Russian),
+    Variant::Yukon(YukonRules::Alaska),
+    Variant::Yukon(YukonRules::Moosehide),
+    Variant::Yukon(YukonRules::Australian),
+];
+const GOLF: &[Variant] = &[Variant::Golf];
+const TRIPEAKS: &[Variant] = &[Variant::TriPeaks];
+
+const FAMILIES: &[&[Variant]] = &[KLONDIKE, SPIDER, FREECELL, PYRAMID, YUKON, GOLF, TRIPEAKS];
 
 #[derive(Default)]
 struct Tally {
@@ -34,7 +68,7 @@ impl Tally {
     fn line(&self, variant: Variant, budget: u64) -> String {
         let share = |count: u32| f64::from(count) * 100.0 / SEEDS as f64;
         format!(
-            "{variant:?} budget {budget}: winnable {:.0}% unwinnable {:.0}% unknown {:.0}% | avg {:.0} ms, slowest {:.0} ms, avg {} nodes",
+            "{variant:?} budget {budget}: winnable {:.0}% unwinnable {:.0}% unknown {:.0}% | avg {:.1} ms, slowest {:.1} ms, avg {} nodes",
             share(self.winnable),
             share(self.unwinnable),
             share(self.unknown),
@@ -52,12 +86,10 @@ fn budget_for(variant: Variant) -> u64 {
         .unwrap_or(SolveBudget::default_for(variant).nodes)
 }
 
-#[test]
-#[ignore = "benchmark: run with --release -- --ignored --nocapture"]
-fn solve_fifty_seeds_per_variant() {
+fn bench_variants(variants: &[Variant]) {
     let only = std::env::var("OXYSOL_SOLVER_ONLY").unwrap_or_default();
-    for variant in Variant::ALL {
-        if !format!("{variant:?}").contains(&only) {
+    for &variant in variants {
+        if !has_model(variant) || !format!("{variant:?}").contains(&only) {
             continue;
         }
         let budget = budget_for(variant);
@@ -73,4 +105,69 @@ fn solve_fifty_seeds_per_variant() {
         }
         println!("{}", tally.line(variant, budget));
     }
+}
+
+#[test]
+fn benchmark_families_cover_every_variant_with_a_solver() {
+    let mut covered = HashSet::new();
+    for family in FAMILIES {
+        for &variant in *family {
+            assert!(has_model(variant), "{variant:?} has no solver model");
+            assert!(
+                default_budget(variant).is_some(),
+                "{variant:?} has no default budget"
+            );
+            assert!(
+                covered.insert(variant),
+                "{variant:?} is listed in more than one benchmark family"
+            );
+        }
+    }
+    let expected: HashSet<Variant> = Variant::ALL
+        .into_iter()
+        .filter(|&variant| has_model(variant))
+        .collect();
+    assert_eq!(covered, expected);
+}
+
+#[test]
+#[ignore = "benchmark: run with --release -- --ignored --nocapture"]
+fn klondike() {
+    bench_variants(KLONDIKE);
+}
+
+#[test]
+#[ignore = "benchmark: run with --release -- --ignored --nocapture"]
+fn spider() {
+    bench_variants(SPIDER);
+}
+
+#[test]
+#[ignore = "benchmark: run with --release -- --ignored --nocapture"]
+fn freecell() {
+    bench_variants(FREECELL);
+}
+
+#[test]
+#[ignore = "benchmark: run with --release -- --ignored --nocapture"]
+fn pyramid() {
+    bench_variants(PYRAMID);
+}
+
+#[test]
+#[ignore = "benchmark: run with --release -- --ignored --nocapture"]
+fn yukon() {
+    bench_variants(YUKON);
+}
+
+#[test]
+#[ignore = "benchmark: run with --release -- --ignored --nocapture"]
+fn golf() {
+    bench_variants(GOLF);
+}
+
+#[test]
+#[ignore = "benchmark: run with --release -- --ignored --nocapture"]
+fn tripeaks() {
+    bench_variants(TRIPEAKS);
 }

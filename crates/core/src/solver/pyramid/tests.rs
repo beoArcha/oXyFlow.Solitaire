@@ -18,11 +18,11 @@ fn direct_steps_are_the_engine_moves() {
     for rules in RULES {
         walk(Variant::Pyramid(rules), |game, seed, history| {
             let position = make(rules)(game).unwrap();
-            let mut steps = Vec::new();
+            let mut steps = StepBuf::new();
             position.direct(&mut steps);
             let model = steps
                 .iter()
-                .filter_map(|&step| position.engine_move(step))
+                .filter_map(|step| position.engine_move(step))
                 .collect();
             same_moves(
                 model,
@@ -81,7 +81,7 @@ fn a_pyramid_card_nothing_can_pair_with_is_hopeless() {
     let slot = PileRef::Pyramid { row: 0, index: 0 };
     let piles = vec![pile(slot, "", "5S")];
     let position = Position::from_piles(PyramidRules::Relaxed, &piles, 2).unwrap();
-    let mut steps = Vec::new();
+    let mut steps = StepBuf::new();
     position.steps(&mut steps);
     assert!(steps.is_empty());
 }

@@ -4,6 +4,7 @@
 //! out, so giving up is always `OutOfBudget`, never `Exhausted`.
 
 use super::best_first::{Chunks, Store, Whole, new_open_heap, push_open};
+use super::step_buf::StepBuf;
 use super::{Finisher, Model, Outcome, Searched, path_to, solution};
 use crate::solver::hash::seen_with_budget;
 use std::cmp::Reverse;
@@ -108,7 +109,7 @@ fn search_stored<M: Model, S: Store<M>>(
         };
     }
     let mut sink = Vec::new();
-    let mut candidates = Vec::new();
+    let mut candidates = StepBuf::new();
     while let Some(Reverse((_, Reverse(id)))) = tree.open.pop() {
         let Some((parent, parent_depth)) = tree.restore(id) else {
             return Searched {
@@ -117,7 +118,7 @@ fn search_stored<M: Model, S: Store<M>>(
             };
         };
         parent.ranked_steps(config.children, &mut candidates);
-        for &(_, step) in &candidates {
+        for step in candidates.iter() {
             let mut child = parent.clone();
             sink.clear();
             child.apply(step, &mut sink);

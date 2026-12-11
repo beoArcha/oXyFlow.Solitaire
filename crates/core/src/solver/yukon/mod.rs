@@ -17,7 +17,7 @@ pub(in crate::solver) use position::Position;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::Face;
-use crate::solver::search::Model;
+use crate::solver::search::{Model, StepBuf};
 use position::COLUMNS;
 use steps::{Dest, Step};
 
@@ -134,7 +134,7 @@ impl Model for Position {
         Position::key(self)
     }
 
-    fn steps(&self, out: &mut Vec<Step>) {
+    fn steps(&self, out: &mut StepBuf<Step>) {
         self.ordered(out);
     }
 

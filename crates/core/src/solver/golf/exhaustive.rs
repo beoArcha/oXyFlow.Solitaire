@@ -163,12 +163,12 @@ fn unpruned_can_win(start: &Position) -> bool {
     }
     let mut seen = HashSet::from([start.key()]);
     let mut stack = vec![start.clone()];
-    let mut steps = Vec::new();
+    let mut steps = crate::solver::search::StepBuf::new();
     let mut sink = Vec::new();
     while let Some(state) = stack.pop() {
         steps.clear();
         state.direct(&mut steps);
-        for &step in &steps {
+        for step in steps.iter() {
             let mut next = state.clone();
             sink.clear();
             next.play_step(step, &mut sink);

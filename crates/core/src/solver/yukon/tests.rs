@@ -24,11 +24,11 @@ fn direct_steps_are_the_engine_moves() {
     for rules in FAMILY {
         walk(Variant::Yukon(rules), |game, seed, history| {
             let position = Position::from_piles(rules, &game.piles()).unwrap();
-            let mut steps = Vec::new();
+            let mut steps = StepBuf::new();
             position.direct(&mut steps);
             let model = steps
                 .iter()
-                .filter_map(|&step| position.engine_move(step))
+                .filter_map(|step| position.engine_move(step))
                 .map(|mv| normalized(mv, &position.len, None))
                 .collect();
             let engine = game
