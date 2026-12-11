@@ -36,7 +36,7 @@ fn an_animation_draws_only_what_changed_and_loops() {
             millis: 300,
         },
     ];
-    let svg = svg::animation(&frames, "x").unwrap_or_default();
+    let svg = svg::animation(&frames, "x").expect("two differing frames render an animation");
     assert!(svg.contains("@keyframes k1"));
     assert!(svg.contains("animation-duration:400ms"));
     assert_eq!(svg.matches("class=\"d\"").count(), 1);
@@ -50,7 +50,8 @@ fn identical_frames_add_no_group_and_no_frames_give_nothing() {
         grid: grid_of(&["abc"]),
         millis: 100,
     };
-    let svg = svg::animation(&[frame(), frame()], "x").unwrap_or_default();
+    let svg =
+        svg::animation(&[frame(), frame()], "x").expect("identical frames render an animation");
     assert_eq!(svg.matches("class=\"d\"").count(), 0);
     assert!(svg::animation(&[], "x").is_none());
 }

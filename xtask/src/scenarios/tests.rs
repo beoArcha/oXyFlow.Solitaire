@@ -9,6 +9,7 @@ use super::runner::{RunRow, summarize_output};
 use super::summary::{CargoLine, extract_cargo_line, parse_manifest};
 use super::{ScenariosError, Viewport, discover_scenarios, parse_options, select_scenarios};
 use crate::check::workspace_root;
+use crate::error::XtaskError;
 use crate::test_support::TempDir;
 
 fn strings(items: &[&str]) -> Vec<String> {
@@ -78,15 +79,24 @@ fn custom_viewports_out_dir_and_names_are_parsed() {
 #[test]
 fn invalid_viewports_and_flags_are_rejected() {
     for bad in ["0x24", "80x0", "80", "abcx24", "80x24x1"] {
+        let result = parse_options(&strings(&["--viewport", bad]));
         assert!(
-            parse_options(&strings(&["--viewport", bad])).is_err(),
-            "{bad}"
+            matches!(&result, Err(XtaskError::Scenarios(ScenariosError::InvalidViewport { value })) if value == bad),
+            "{bad}: {result:?}"
         );
     }
-    assert!(parse_options(&strings(&["--viewport"])).is_err());
-    assert!(parse_options(&strings(&["--out"])).is_err());
-    assert!(parse_options(&strings(&["--out", ""])).is_err());
-    assert!(parse_options(&strings(&["--unknown"])).is_err());
+    for flags in [
+        strings(&["--viewport"]),
+        strings(&["--out"]),
+        strings(&["--out", ""]),
+        strings(&["--unknown"]),
+    ] {
+        let result = parse_options(&flags);
+        assert!(
+            matches!(&result, Err(XtaskError::Usage(_))),
+            "{flags:?}: {result:?}"
+        );
+    }
 }
 
 #[test]
@@ -140,14 +150,21 @@ fn manifest_summary_counts_frames_and_first_error() {
 
 #[test]
 fn broken_manifest_missing_frames_or_errors_is_an_error() {
-    for bad in [
-        r#"{}"#,
-        r#"{"frames":[]}"#,
-        r#"{"errors":[]}"#,
-        r#"{"frames":"not-an-array","errors":[]}"#,
-        r#"{"frames":[],"errors":[{"cmd":"key","message":"missing line"}]}"#,
+    for (bad, expected) in [
+        (r#"{}"#, "missing field `frames`"),
+        (r#"{"frames":[]}"#, "missing field `errors`"),
+        (r#"{"errors":[]}"#, "missing field `frames`"),
+        (
+            r#"{"frames":"not-an-array","errors":[]}"#,
+            "invalid type: string \"not-an-array\", expected a sequence",
+        ),
+        (
+            r#"{"frames":[],"errors":[{"cmd":"key","message":"missing line"}]}"#,
+            "missing field `line`",
+        ),
     ] {
-        assert!(parse_manifest(bad).is_err(), "{bad}");
+        let err = parse_manifest(bad).expect_err(bad);
+        assert!(err.to_string().contains(expected), "{bad}: {err}");
     }
 }
 

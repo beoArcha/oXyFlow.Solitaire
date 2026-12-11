@@ -92,11 +92,22 @@ fn parse_rejects_an_unknown_status() {
 }
 
 #[test]
-fn parse_rejects_a_step_without_a_duration() {
-    assert!(parse_step("  fmt: pass").is_err());
-    assert!(parse_step("  fmt: pass slow ms").is_err());
-    assert!(parse_step("  fmt: pass 12 seconds").is_err());
-    assert!(parse_step("fmt: pass 12 ms").is_err());
+fn parse_step_rejects_malformed_step_lines() {
+    for (input, reason) in [
+        ("  fmt: pass", "expected `<status> <ms> ms` after the name"),
+        ("  fmt: pass slow ms", "duration is not a number"),
+        (
+            "  fmt: pass 12 seconds",
+            "expected `<status> <ms> ms` after the name",
+        ),
+        ("fmt: pass 12 ms", "expected `  <name>: <status> <ms> ms`"),
+    ] {
+        let err = parse_step(input).expect_err(input);
+        assert!(
+            matches!(err, CheckResultError::Malformed { ref line, reason: found } if line == input && found == reason),
+            "{input}: {err:?}"
+        );
+    }
 }
 
 #[test]
