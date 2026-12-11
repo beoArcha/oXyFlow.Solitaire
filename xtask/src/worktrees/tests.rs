@@ -3,7 +3,7 @@
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
+use std::sync::{Arc, Mutex, Weak};
 
 use super::inspect::{Entry, Listing, State, inspect};
 use super::pulls::PullRequests;
@@ -103,15 +103,25 @@ fn commit(dir: &Path, file: &str) {
     run_git(dir, &["commit", "-q", "-m", file]);
 }
 
-fn template_fixture() -> &'static Fixture {
-    static TEMPLATE: OnceLock<Fixture> = OnceLock::new();
-    TEMPLATE.get_or_init(build_template)
+/// The shared template of the repository tests. The static holds only a weak handle, so the
+/// `TempDir` of the template is dropped, and the folder removed, by the last test that copies it;
+/// a test that arrives later builds the template again. Holding the strong handle for the whole
+/// copy also keeps the folder alive under a parallel test.
+fn template() -> Arc<Fixture> {
+    static TEMPLATE: Mutex<Option<Weak<Fixture>>> = Mutex::new(None);
+    let mut slot = TEMPLATE.lock().expect("the template slot is not poisoned");
+    if let Some(template) = slot.as_ref().and_then(Weak::upgrade) {
+        return template;
+    }
+    let template = Arc::new(build_template());
+    *slot = Some(Arc::downgrade(&template));
+    template
 }
 
 /// `wt-ancestor` is merged with a merge commit, `wt-squash` with a squash merge and a deleted upstream,
 /// `wt-open` is still open and `wt-fresh` was never pushed, so it is an ancestor of `main` yet open.
 fn set_up(name: &str) -> Fixture {
-    let template = template_fixture();
+    let template = template();
     let base = TempDir::new(&format!("worktrees-{name}"));
     copy_dir_all(template.path(), base.path());
     relink_worktrees(base.path());
@@ -313,7 +323,7 @@ fn missing_origin_main_is_an_error() {
 
 #[test]
 fn copied_fixture_relinks_origin_and_worktrees_away_from_template() {
-    let template = template_fixture();
+    let template = template();
     let fixture = set_up("isolated");
     let template_name = template
         .path()
@@ -363,7 +373,7 @@ fn copied_fixture_relinks_origin_and_worktrees_away_from_template() {
 
 #[test]
 fn template_repos_persist_disabled_background_maintenance() {
-    let template = template_fixture();
+    let template = template();
     let common = [
         ("gc.auto", "0"),
         ("gc.autoDetach", "false"),
