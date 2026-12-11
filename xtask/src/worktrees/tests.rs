@@ -284,6 +284,32 @@ fn remove_deletes_merged_worktrees_and_prunes_missing_folders() {
     assert!(is_listed(&after, "wt-open"));
 }
 
+/// The listing is taken before the file appears, as when a file is saved between `inspect` and the removal.
+#[test]
+fn forced_removal_deletes_a_worktree_that_gained_changes() {
+    let fixture = set_up("forced");
+    let stale = inspect(&fixture.repo(), &NoPulls).expect("inspect");
+    fs::write(fixture.path().join("wt-squash").join("draft.txt"), "wip\n").expect("write");
+
+    let failed = remove_merged(&fixture.repo(), &stale, true).expect("remove");
+
+    assert_eq!(failed, 0);
+    assert!(!fixture.path().join("wt-squash").exists());
+    assert!(fixture.path().join("wt-open").exists());
+}
+
+#[test]
+fn removal_without_force_keeps_a_worktree_that_gained_changes() {
+    let fixture = set_up("unforced");
+    let stale = inspect(&fixture.repo(), &NoPulls).expect("inspect");
+    fs::write(fixture.path().join("wt-squash").join("draft.txt"), "wip\n").expect("write");
+
+    let failed = remove_merged(&fixture.repo(), &stale, false).expect("remove");
+
+    assert_eq!(failed, 1);
+    assert!(fixture.path().join("wt-squash").exists());
+}
+
 #[test]
 fn unregistered_worktree_folders_are_orphans() {
     let fixture = Fixture::new("orphans", true);
@@ -298,6 +324,21 @@ fn unregistered_worktree_folders_are_orphans() {
     fs::write(stray.join(".git"), "gitdir: /nowhere/.git/worktrees/x\n").expect("write the marker");
     let plain = fixture.path().join("plain");
     fs::create_dir_all(plain.join(".git")).expect("create a repository folder");
+
+    let listing = inspect(&repo, &NoPulls).expect("inspect");
+
+    assert_eq!(listing.orphans.len(), 1);
+    assert_eq!(listing.orphans[0].file_name(), Some(OsStr::new("ghost")));
+}
+
+#[test]
+fn orphan_folder_beside_the_main_checkout_is_listed() {
+    let fixture = Fixture::new("orphans-beside", true);
+    let repo = fixture.repo();
+    let ghost = fixture.path().join("ghost");
+    fs::create_dir_all(&ghost).expect("create the folder");
+    let admin = format!("{}/.git/worktrees/ghost", porcelain_main_path(&repo));
+    fs::write(ghost.join(".git"), format!("gitdir: {admin}\n")).expect("write the marker");
 
     let listing = inspect(&repo, &NoPulls).expect("inspect");
 

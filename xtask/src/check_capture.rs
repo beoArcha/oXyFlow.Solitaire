@@ -77,3 +77,63 @@ fn spawn_reader<R: Read + Send + 'static>(
         }
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use std::env;
+    use std::io::ErrorKind;
+
+    use super::{TAIL_LINES, run_cargo};
+    use crate::error::XtaskError;
+    use crate::test_support::TempDir;
+
+    /// The name of the helper test, which the tail test runs in a binary of its own.
+    const HELPER: &str = "check_capture::tests::helper_prints_more_lines_than_the_tail";
+
+    /// More lines than `TAIL_LINES`, so the tail must drop the earliest ones.
+    const PRINTED_LINES: usize = 40;
+
+    #[test]
+    fn a_command_that_cannot_start_is_a_spawn_error() {
+        let dir = TempDir::new("check-capture-spawn");
+
+        let error = run_cargo("oxysol-no-such-cargo-step", dir.path(), &["--version"])
+            .err()
+            .expect("the program does not exist");
+
+        match error {
+            XtaskError::Spawn { program, source } => {
+                assert_eq!(program, "oxysol-no-such-cargo-step");
+                assert_eq!(source.kind(), ErrorKind::NotFound);
+            }
+            other => panic!("expected a spawn error, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn tail_keeps_the_last_lines_and_drops_the_earlier_ones() {
+        let dir = TempDir::new("check-capture-tail");
+        let exe = env::current_exe().expect("the test binary path");
+        let program = exe.to_string_lossy();
+
+        let captured = run_cargo(
+            &program,
+            dir.path(),
+            &["--exact", "--ignored", "--nocapture", HELPER],
+        )
+        .unwrap_or_else(|error| panic!("the test binary did not run: {error}"));
+
+        assert!(captured.passed, "the helper test failed");
+        assert_eq!(captured.tail.len(), TAIL_LINES);
+        assert!(captured.tail.iter().any(|line| line == "tail-line-40"));
+        assert!(!captured.tail.iter().any(|line| line == "tail-line-05"));
+    }
+
+    #[test]
+    #[ignore = "helper for `tail_keeps_the_last_lines_and_drops_the_earlier_ones`: it only prints the lines that test counts"]
+    fn helper_prints_more_lines_than_the_tail() {
+        for index in 1..=PRINTED_LINES {
+            println!("tail-line-{index:02}");
+        }
+    }
+}

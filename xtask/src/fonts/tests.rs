@@ -6,7 +6,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use super::{FontsError, Glyphs, Paths, Source, build, find_python, glyph_sources, probe_python};
+use super::{
+    FontsError, Glyphs, Paths, Source, build, find_python, glyph_sources, probe_python, run_builder,
+};
 use crate::test_support::TempDir;
 
 const SVG_HEAD: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 2380\">";
@@ -146,6 +148,26 @@ fn test_glyph_sources_reject_file_name_outside_style_guide() {
             assert!(reason.contains("[a-z][a-z0-9-]*"), "{reason}");
         }
         other => panic!("expected a glyph error, got {other:?}"),
+    }
+}
+
+#[test]
+fn test_run_builder_reports_a_python_that_cannot_start() {
+    let dir = scratch("spawn");
+    let paths = Paths {
+        cards: dir.path().join("cards"),
+        registry: dir.path().join("codepoints.toml"),
+        base: dir.path().join("base.ttf"),
+        out: dir.path().join("out.ttf"),
+        preview: dir.path().join("preview.html"),
+        script: dir.path().join("build_font.py"),
+    };
+
+    let error = run_builder("oxysol-no-such-python-3.11", &paths, &[]).unwrap_err();
+
+    match error {
+        FontsError::Spawn { program, .. } => assert_eq!(program, "oxysol-no-such-python-3.11"),
+        other => panic!("expected a spawn error, got {other:?}"),
     }
 }
 
