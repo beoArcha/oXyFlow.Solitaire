@@ -25,6 +25,14 @@ file = "music/jazz_1.mid"
 sha512 = "edd057f1c20bfb042e2fcc5246915446853018a208ed8d43b9946b77bbda82c9e84b3891792aa0cebfd9ba49edd87e55a71376bea4b0d7ec036c0252e85356c9"
 
 [[sound]]
+id = "jazz_2"
+kind = "music"
+title = "Two Sugars"
+tags = ["in-game", "jazz"]
+file = "music/jazz_2.mid"
+sha512 = "e7979bbec8b754437efdf1a9d9a63b6296747626694e3f34bd468b6139d13dc10a0bf2ebf0da58af0a5c5ecab6f75a3aa8cc54f5a9d35ccfd04de1077370dd3d"
+
+[[sound]]
 id = "menu_1"
 kind = "music"
 title = "First Deal"
