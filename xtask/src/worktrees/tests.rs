@@ -1,16 +1,14 @@
 //! Tests of the worktree check. The repository tests build a temporary repository with a bare `origin`.
 
 use std::ffi::OsStr;
-use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::OnceLock;
 
 use super::inspect::{Entry, Listing, State, inspect};
 use super::pulls::PullRequests;
 use super::{WorktreesError, remove_merged};
-use crate::test_support::TempDir;
+use crate::test_support::{BARE_QUIET_CONFIG, REPO_QUIET_CONFIG, TempDir, append_config, run_git};
 
 /// The linked worktrees of the template; copies have both link files written afresh by
 /// `relink_worktrees`, because the temporary root can be spelled differently (a short 8.3 name
@@ -43,19 +41,19 @@ impl Fixture {
         let fixture = Self { base };
         if with_origin {
             let origin = fixture.origin();
-            git(
+            run_git(
                 fixture.path(),
                 &["init", "-q", "--bare", "-b", "main", text(&origin)],
             );
             append_config(&origin.join("config"), BARE_QUIET_CONFIG);
         }
-        git(fixture.path(), &["init", "-q", "-b", "main", "repo"]);
+        run_git(fixture.path(), &["init", "-q", "-b", "main", "repo"]);
         append_config(&fixture.repo().join(".git/config"), REPO_QUIET_CONFIG);
         commit(&fixture.repo(), "README.md");
         if with_origin {
             let origin_url = slashed(&fixture.origin());
-            git(&fixture.repo(), &["remote", "add", "origin", &origin_url]);
-            git(&fixture.repo(), &["push", "-q", "-u", "origin", "main"]);
+            run_git(&fixture.repo(), &["remote", "add", "origin", &origin_url]);
+            run_git(&fixture.repo(), &["push", "-q", "-u", "origin", "main"]);
         }
         fixture
     }
@@ -75,12 +73,12 @@ impl Fixture {
     /// A worktree beside the repository on a new branch from `main`, with one commit pushed upstream.
     fn feature(&self, branch: &str, folder: &str) -> PathBuf {
         let path = self.base.path().join(folder);
-        git(
+        run_git(
             &self.repo(),
             &["worktree", "add", "-q", "-b", branch, text(&path), "main"],
         );
         commit(&path, &format!("{folder}.txt"));
-        git(&path, &["push", "-q", "-u", "origin", branch]);
+        run_git(&path, &["push", "-q", "-u", "origin", branch]);
         path
     }
 }
@@ -89,95 +87,20 @@ fn text(path: &Path) -> &str {
     path.to_str().expect("the temporary path is UTF-8")
 }
 
-/// No automatic `gc`, detached maintenance or commit signing in fixture git calls.
-const QUIET_GIT: [&str; 10] = [
-    "-c",
-    "gc.auto=0",
-    "-c",
-    "gc.autoDetach=false",
-    "-c",
-    "maintenance.auto=false",
-    "-c",
-    "maintenance.autoDetach=false",
-    "-c",
-    "commit.gpgsign=false",
-];
-
-const NULL_CONFIG: &str = if cfg!(windows) { "NUL" } else { "/dev/null" };
-
-/// Persisted in `origin.git/config`: `git push` unsets `GIT_CONFIG_PARAMETERS` before invoking
-/// `git-receive-pack`, so CLI `-c` flags alone do not stop detached maintenance in the bare remote.
-const BARE_QUIET_CONFIG: &str = "\
-[gc]\n\
-\tauto = 0\n\
-\tautoDetach = false\n\
-[maintenance]\n\
-\tauto = false\n\
-\tautoDetach = false\n\
-[receive]\n\
-\tautogc = false\n";
-
-/// Persisted in `repo/.git/config` so both test setup and the production `git` calls under test
-/// share the test identity and never spawn detached maintenance or fsmonitor daemons.
-const REPO_QUIET_CONFIG: &str = "\
-[user]\n\
-\tname = Test\n\
-\temail = test@example.invalid\n\
-[commit]\n\
-\tgpgsign = false\n\
-[core]\n\
-\tfsmonitor = false\n\
-[gc]\n\
-\tauto = 0\n\
-\tautoDetach = false\n\
-[maintenance]\n\
-\tauto = false\n\
-\tautoDetach = false\n";
-
-fn append_config(config_path: &Path, section: &str) {
-    let mut file = OpenOptions::new()
-        .append(true)
-        .open(config_path)
-        .expect("open git config");
-    file.write_all(section.as_bytes())
-        .expect("append git config");
-}
-
-fn git(dir: &Path, args: &[&str]) {
-    let _ = git_stdout(dir, args);
-}
-
-fn git_stdout(dir: &Path, args: &[&str]) -> String {
-    let output = Command::new("git")
-        .env("GIT_CONFIG_NOSYSTEM", "1")
-        .env("GIT_CONFIG_GLOBAL", NULL_CONFIG)
-        .args(QUIET_GIT)
-        .args(args)
-        .current_dir(dir)
-        .output()
-        .expect("git starts");
-    assert!(
-        output.status.success(),
-        "git {args:?} failed: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    String::from_utf8(output.stdout).expect("UTF-8 output")
-}
-
 /// The value of `key` stored in the config file itself: `--file` reads that file only, so the
 /// `-c` overrides every fixture command passes cannot supply it.
 fn persisted(config: &Path, key: &str) -> String {
     let file = config.to_string_lossy();
     let dir = config.parent().expect("a config file has a folder");
-    git_stdout(dir, &["config", "--file", &file, "--get", key])
+    run_git(dir, &["config", "--file", &file, "--get", key])
         .trim()
         .to_owned()
 }
 
 fn commit(dir: &Path, file: &str) {
     fs::write(dir.join(file), format!("{file}\n")).expect("write a file");
-    git(dir, &["add", "-A"]);
-    git(dir, &["commit", "-q", "-m", file]);
+    run_git(dir, &["add", "-A"]);
+    run_git(dir, &["commit", "-q", "-m", file]);
 }
 
 fn template_fixture() -> &'static Fixture {
@@ -194,7 +117,7 @@ fn set_up(name: &str) -> Fixture {
     relink_worktrees(base.path());
     let fixture = Fixture { base };
     let origin_url = slashed(&fixture.origin());
-    git(
+    run_git(
         &fixture.repo(),
         &["remote", "set-url", "origin", &origin_url],
     );
@@ -231,7 +154,7 @@ fn build_template() -> Fixture {
     fixture.feature("feat/ancestor", "wt-ancestor");
     fixture.feature("feat/squash", "wt-squash");
     fixture.feature("feat/open", "wt-open");
-    git(
+    run_git(
         &fixture.repo(),
         &[
             "worktree",
@@ -244,15 +167,15 @@ fn build_template() -> Fixture {
         ],
     );
     let repo = fixture.repo();
-    git(
+    run_git(
         &repo,
         &["merge", "-q", "--no-ff", "-m", "merge", "feat/ancestor"],
     );
-    git(&repo, &["merge", "-q", "--squash", "feat/squash"]);
-    git(&repo, &["commit", "-q", "-m", "squash feat/squash"]);
-    git(&repo, &["push", "-q", "origin", "main"]);
-    git(&repo, &["push", "-q", "origin", "--delete", "feat/squash"]);
-    git(&repo, &["fetch", "-q", "--prune", "origin"]);
+    run_git(&repo, &["merge", "-q", "--squash", "feat/squash"]);
+    run_git(&repo, &["commit", "-q", "-m", "squash feat/squash"]);
+    run_git(&repo, &["push", "-q", "origin", "main"]);
+    run_git(&repo, &["push", "-q", "origin", "--delete", "feat/squash"]);
+    run_git(&repo, &["fetch", "-q", "--prune", "origin"]);
     let fetch_head = repo.join(".git/FETCH_HEAD");
     if fetch_head.exists() {
         fs::remove_file(&fetch_head).expect("remove template FETCH_HEAD");
@@ -373,7 +296,7 @@ fn unregistered_worktree_folders_are_orphans() {
 }
 
 fn porcelain_main_path(repo: &Path) -> String {
-    let text = git_stdout(repo, &["worktree", "list", "--porcelain"]);
+    let text = run_git(repo, &["worktree", "list", "--porcelain"]);
     let first = text.lines().next().expect("the main worktree is listed");
     first
         .strip_prefix("worktree ")
@@ -398,7 +321,7 @@ fn copied_fixture_relinks_origin_and_worktrees_away_from_template() {
         .expect("template folder name")
         .to_string_lossy();
 
-    let origin_url = git_stdout(&fixture.repo(), &["remote", "get-url", "origin"]);
+    let origin_url = run_git(&fixture.repo(), &["remote", "get-url", "origin"]);
     fixture.feature("feat/isolated-probe", "wt-isolated-probe");
 
     assert_eq!(origin_url.trim(), slashed(&fixture.origin()));

@@ -1,4 +1,8 @@
-//! Test-only temporary directories: unique per process and counter, removed on drop.
+//! Test-only helpers: temporary directories and git fixtures.
+
+mod git;
+
+pub(crate) use git::{BARE_QUIET_CONFIG, REPO_QUIET_CONFIG, TempRepo, append_config, run_git};
 
 use std::fs;
 use std::io::ErrorKind;

@@ -1,14 +1,12 @@
 //! Tests of the preflight. The repository tests build a temporary repository per test.
 
 use std::fs;
-use std::path::Path;
-use std::process::Command;
 
 use super::card::{self, Card};
 use super::git;
 use super::glob::matches;
 use super::{PreflightError, parse_options};
-use crate::test_support::TempDir;
+use crate::test_support::{TempRepo, run_git};
 
 const TASK_LIST: &str = "# Phase 4\n\
 \n\
@@ -23,45 +21,10 @@ const TASK_LIST: &str = "# Phase 4\n\
 \n\
 - **Files:** `.github/workflows/release.yml`\n";
 
-struct Repo {
-    dir: TempDir,
-}
-
-impl Repo {
-    fn new(name: &str) -> Self {
-        let dir = TempDir::new(&format!("preflight-{name}"));
-        let repo = Self { dir };
-        git(repo.path(), &["init", "-q", "-b", "main"]);
-        git(repo.path(), &["config", "user.name", "Test"]);
-        git(
-            repo.path(),
-            &["config", "user.email", "test@example.invalid"],
-        );
-        repo
-    }
-
-    fn path(&self) -> &Path {
-        self.dir.path()
-    }
-}
-
-fn git(dir: &Path, args: &[&str]) {
-    let output = Command::new("git")
-        .args(args)
-        .current_dir(dir)
-        .output()
-        .expect("git starts");
-    assert!(
-        output.status.success(),
-        "git {args:?} failed: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-}
-
-fn commit(dir: &Path, file: &str) {
-    fs::write(dir.join(file), format!("{file}\n")).expect("write a file");
-    git(dir, &["add", "-A"]);
-    git(dir, &["commit", "-q", "-m", file]);
+fn commit(repo: &TempRepo, file: &str) {
+    fs::write(repo.path().join(file), format!("{file}\n")).expect("write a file");
+    run_git(repo.path(), &["add", "-A"]);
+    run_git(repo.path(), &["commit", "-q", "-m", file]);
 }
 
 fn words(items: &[&str]) -> Vec<String> {
@@ -70,28 +33,34 @@ fn words(items: &[&str]) -> Vec<String> {
 
 #[test]
 fn counts_commits_behind_and_ahead_of_the_base() {
-    let repo = Repo::new("divergence");
-    commit(repo.path(), "README.md");
-    git(repo.path(), &["checkout", "-q", "-b", "feature"]);
-    commit(repo.path(), "first.txt");
-    commit(repo.path(), "second.txt");
-    git(repo.path(), &["checkout", "-q", "main"]);
-    commit(repo.path(), "upstream.txt");
-    git(repo.path(), &["checkout", "-q", "feature"]);
-    assert_eq!(git::divergence(repo.path(), "main").ok(), Some((1, 2)));
+    let repo = TempRepo::new("preflight-divergence");
+    commit(&repo, "README.md");
+    run_git(repo.path(), &["checkout", "-q", "-b", "feature"]);
+    commit(&repo, "first.txt");
+    commit(&repo, "second.txt");
+    run_git(repo.path(), &["checkout", "-q", "main"]);
+    commit(&repo, "upstream.txt");
+    run_git(repo.path(), &["checkout", "-q", "feature"]);
+    assert_eq!(
+        git::divergence(repo.path(), "main").expect("count divergence"),
+        (1, 2)
+    );
 }
 
 #[test]
 fn a_branch_without_new_commits_is_neither_behind_nor_ahead() {
-    let repo = Repo::new("level");
-    commit(repo.path(), "README.md");
-    assert_eq!(git::divergence(repo.path(), "main").ok(), Some((0, 0)));
+    let repo = TempRepo::new("preflight-level");
+    commit(&repo, "README.md");
+    assert_eq!(
+        git::divergence(repo.path(), "main").expect("count divergence"),
+        (0, 0)
+    );
 }
 
 #[test]
 fn a_missing_base_is_an_error() {
-    let repo = Repo::new("missing-base");
-    commit(repo.path(), "README.md");
+    let repo = TempRepo::new("preflight-missing-base");
+    commit(&repo, "README.md");
     assert!(matches!(
         git::divergence(repo.path(), "origin/absent"),
         Err(PreflightError::Git { .. })
@@ -100,25 +69,25 @@ fn a_missing_base_is_an_error() {
 
 #[test]
 fn changed_files_include_commits_edits_and_untracked_files() {
-    let repo = Repo::new("changed");
-    commit(repo.path(), "README.md");
-    git(repo.path(), &["checkout", "-q", "-b", "feature"]);
-    commit(repo.path(), "committed.txt");
+    let repo = TempRepo::new("preflight-changed");
+    commit(&repo, "README.md");
+    run_git(repo.path(), &["checkout", "-q", "-b", "feature"]);
+    commit(&repo, "committed.txt");
     fs::write(repo.path().join("README.md"), "edited\n").expect("edit a tracked file");
     fs::write(repo.path().join("untracked.txt"), "new\n").expect("write an untracked file");
     assert_eq!(
-        git::changed_files(repo.path(), "main").ok(),
-        Some(words(&["README.md", "committed.txt", "untracked.txt"]))
+        git::changed_files(repo.path(), "main").expect("list changed files"),
+        words(&["README.md", "committed.txt", "untracked.txt"])
     );
 }
 
 #[test]
 fn an_unchanged_branch_has_no_changed_files() {
-    let repo = Repo::new("unchanged");
-    commit(repo.path(), "README.md");
+    let repo = TempRepo::new("preflight-unchanged");
+    commit(&repo, "README.md");
     assert_eq!(
-        git::changed_files(repo.path(), "main").ok(),
-        Some(Vec::new())
+        git::changed_files(repo.path(), "main").expect("list changed files"),
+        Vec::<String>::new()
     );
 }
 
@@ -160,7 +129,7 @@ fn a_card_id_must_match_the_whole_heading_id() {
 
 #[test]
 fn an_unknown_card_is_an_error() {
-    let repo = Repo::new("unknown-card");
+    let repo = TempRepo::new("preflight-unknown-card");
     fs::create_dir_all(repo.path().join("docs").join("task_list")).expect("create the task list");
     fs::write(repo.path().join("docs/task_list/phase-4.md"), TASK_LIST)
         .expect("write the task list");
@@ -172,7 +141,7 @@ fn an_unknown_card_is_an_error() {
 
 #[test]
 fn a_known_card_is_found_in_the_task_list_folder() {
-    let repo = Repo::new("known-card");
+    let repo = TempRepo::new("preflight-known-card");
     fs::create_dir_all(repo.path().join("docs").join("task_list")).expect("create the task list");
     fs::write(repo.path().join("docs/task_list/phase-4.md"), TASK_LIST)
         .expect("write the task list");
