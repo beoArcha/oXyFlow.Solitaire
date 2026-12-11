@@ -196,6 +196,16 @@ fn a_files_value_stops_at_a_blank_line() {
 }
 
 #[test]
+fn a_star_or_plus_item_ends_the_files_value() {
+    let text =
+        "### O-70 — Wrapped\n\n- **Files:** `a.rs`,\n  `b.rs`\n* see `star.rs`\n+ see `plus.rs`\n";
+
+    let card = card::parse(text, "O-70").expect("the card exists");
+
+    assert_eq!(card.patterns, words(&["a.rs", "b.rs"]));
+}
+
+#[test]
 fn a_numbered_item_ends_the_files_value() {
     let text = "### O-70 — Wrapped\n\n- **Files:** `a.rs`,\n  `b.rs`\n1. see `decoy.rs`\n";
 

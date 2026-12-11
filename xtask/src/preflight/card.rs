@@ -81,8 +81,16 @@ pub fn parse(text: &str, id: &str) -> Option<Card> {
     })
 }
 
+/// The markers that open a Markdown list item.
+const BULLET_MARKERS: [char; 3] = ['-', '*', '+'];
+
 fn is_bullet(trimmed: &str) -> bool {
-    trimmed == "-" || trimmed.starts_with("- ") || is_numbered_item(trimmed)
+    let marker_item = BULLET_MARKERS.iter().any(|&marker| {
+        trimmed
+            .strip_prefix(marker)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))
+    });
+    marker_item || is_numbered_item(trimmed)
 }
 
 fn is_numbered_item(trimmed: &str) -> bool {
