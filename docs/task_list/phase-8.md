@@ -1488,6 +1488,23 @@ generator bug) and O-174 (a path made injectable). Test code and data count less
   `KNOWN_CFG_TEST_MOD_VIOLATIONS`.
 - **Acceptance:** the list is empty and the architecture test passes.
 
+### O-183 — Preflight: a wrapped `Files` line and `{a,b}` in a path
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P2. Found on 2026-12-11 by O-169, O-172 and O-177: preflight warned about files the card names.
+- **Depends on:** —
+- **Files:** `xtask/src/preflight/card.rs`, `xtask/src/preflight/glob.rs`, `xtask/src/preflight/tests.rs`,
+  `docs/tech/workflow.md` (only if it describes the `Files` line)
+- **Problem:** `card::parse` reads only the bullet line that starts with `**Files:**`; the paths on its wrapped
+  continuation lines (indented lines of the same bullet) are dropped, so `cargo xtask preflight` warns about files the card
+  does name. `glob::matches` knows `*`, `?` and `**` but not the `{a,b}` alternatives that many cards use (for example
+  `crates/core/src/solver/{packed,hash,mod}.rs`), so those paths never match either.
+- **Fix:** the `Files` value runs until the next bullet, blank line or heading of the card; a path segment may hold one
+  `{a,b,…}` group whose alternatives are tried in turn (no nesting needed). `**Shared files:**` gets the same treatment.
+- **Acceptance:** tests: a card whose `Files` bullet wraps over two and three lines yields every path; a following bullet
+  (`- **Problem:**`) is not read as files; `{a,b}` matches each alternative and nothing else, also beside `*` and `**`;
+  running preflight on the cards O-169 and O-177 against their merged changes gives no warning for a named file.
+
 ## Achievements: the rest of the list (2026-12-07)
 
 Decision T-71: phase 7 gets the counters, the first five achievements, the events and the screen (O-121, O-158, O-159).

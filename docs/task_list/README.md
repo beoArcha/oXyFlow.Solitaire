@@ -544,6 +544,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-177 | xtask: sharper assertions and honest test names | Small | — | TODO |
 | O-178 | xtask: one behaviour per test | Small | O-177 | TODO |
 | O-179 | Test-only modules follow the file naming of the tests | Small | P8-27 | TODO |
+| O-183 | Preflight: a wrapped `Files` line and `{a,b}` in a path | Small | — | TODO |
 | P8-63 | Code size: split the production files over 300 lines | Medium | — | DONE |
 | P8-64 | Game menu: the title and the search stay in place | Small | P8-63 | DONE |
 | P8-65 | Board messages: the right reason for every refusal | Small | P8-62 | DONE |
