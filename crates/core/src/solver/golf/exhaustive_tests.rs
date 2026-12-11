@@ -9,7 +9,7 @@ use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{no_finish, pile};
+use crate::solver::tests::{NO_FINISH, pile};
 use crate::solver::{SolveBudget, Verdict, solve};
 use std::collections::HashSet;
 
@@ -67,10 +67,10 @@ fn engine_can_win(seed: u64, prefix: &[Move]) -> Option<bool> {
 }
 
 fn model_can_win(position: &Position) -> bool {
-    match run(Strategy::DepthFirst, position, MODEL_BUDGET, &no_finish).outcome {
+    match run(Strategy::DepthFirst, position, MODEL_BUDGET, NO_FINISH).outcome {
         Outcome::Won(_) => true,
         Outcome::Exhausted => false,
-        Outcome::OutOfBudget => panic!("small position exceeded model budget"),
+        Outcome::OutOfBudget | Outcome::Stopped => panic!("small position exceeded model budget"),
     }
 }
 

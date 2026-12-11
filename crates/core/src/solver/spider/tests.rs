@@ -2,7 +2,7 @@ use super::*;
 use crate::game::{Game, SuitCount, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{check_steps, no_finish, pile, run_of, same_moves, walk};
+use crate::solver::tests::{NO_FINISH, check_steps, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
 
 const SUITS: [SuitCount; 3] = [SuitCount::One, SuitCount::Two, SuitCount::Four];
@@ -61,7 +61,7 @@ fn the_last_run_without_its_ace_is_a_dead_end() {
         pile(PileRef::Tableau(3), "", "9S"),
     ]);
     let position = Position::from_piles(&piles).unwrap();
-    let searched = run(Strategy::DepthFirst, &position, 10_000, &no_finish);
+    let searched = run(Strategy::DepthFirst, &position, 10_000, NO_FINISH);
     assert!(matches!(searched.outcome, Outcome::Exhausted));
 }
 
@@ -75,7 +75,7 @@ fn the_last_run_with_its_ace_is_won_and_collected() {
     ]);
     let position = Position::from_piles(&piles).unwrap();
     assert_eq!(position.removed, 7);
-    let searched = run(Strategy::DepthFirst, &position, 10_000, &no_finish);
+    let searched = run(Strategy::DepthFirst, &position, 10_000, NO_FINISH);
     assert!(matches!(searched.outcome, Outcome::Won(_)));
 }
 
@@ -109,7 +109,7 @@ fn multi_suit_search_never_reports_exhausted() {
         pile(PileRef::Tableau(3), "", "9S"),
     ]);
     let position = Position::from_piles(&piles).unwrap();
-    let searched = super::search_multi(&position, 10_000, &no_finish);
+    let searched = super::search_multi(&position, 10_000, NO_FINISH);
     assert!(matches!(searched.outcome, Outcome::OutOfBudget));
 }
 
@@ -139,6 +139,6 @@ fn position_with_stock_and_under_ten_tableau_cards_is_dead() {
     ];
     let position = Position::from_piles(&piles).unwrap();
     assert!(position.is_dead());
-    let searched = super::search_multi(&position, 10_000, &no_finish);
+    let searched = super::search_multi(&position, 10_000, NO_FINISH);
     assert!(matches!(searched.outcome, Outcome::OutOfBudget));
 }

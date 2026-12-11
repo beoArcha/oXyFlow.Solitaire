@@ -3,7 +3,7 @@ use crate::game::{Game, Variant};
 use crate::games::tripeaks::POSITIONS;
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{check_steps, no_finish, pile, same_moves, walk};
+use crate::solver::tests::{NO_FINISH, check_steps, pile, same_moves, walk};
 use std::collections::HashSet;
 
 fn make(game: &dyn Game) -> Option<Position> {
@@ -31,7 +31,7 @@ fn table(slots: &[((u8, u8), &str)], stock: &str, waste: &str) -> Vec<PileSnapsh
 
 fn search(piles: &[PileSnapshot]) -> Outcome {
     let position = Position::from_piles(piles).unwrap();
-    run(Strategy::DepthFirst, &position, 100_000, &no_finish).outcome
+    run(Strategy::DepthFirst, &position, 100_000, NO_FINISH).outcome
 }
 
 #[test]

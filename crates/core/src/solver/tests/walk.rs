@@ -4,7 +4,7 @@ use super::naive::{Naive, NaiveRules};
 use crate::game::{Game, Variant, deal};
 use crate::moves::Move;
 use crate::rng::SplitMix64;
-use crate::solver::search::{Model, StepBuf};
+use crate::solver::search::{Finisher, Model, StepBuf};
 use std::collections::HashSet;
 
 const SEEDS: u64 = 25;
@@ -37,9 +37,11 @@ pub(in crate::solver) fn same_moves(model: Vec<Move>, engine: Vec<Move>, context
     assert_eq!(model, engine, "{context}");
 }
 
-pub(in crate::solver) fn no_finish(_: &[Move]) -> Option<Vec<Move>> {
-    None
-}
+/// A search without the engine's finishing moves and never stopped.
+pub(in crate::solver) const NO_FINISH: Finisher<'static> = Finisher {
+    finish: &|_| None,
+    stop: &|| false,
+};
 
 /// Along random playouts of `variant`: every step of the model, applied to the model, gives the
 /// moves that are legal on the engine and lead to the position the model computed.

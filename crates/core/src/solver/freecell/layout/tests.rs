@@ -11,7 +11,7 @@ use crate::solver::freecell::layout::tables::{LOWEST_CHILD, fits_tail};
 use crate::solver::search::{
     Model, Outcome, Searched, Strategy, run, run_best_first_whole, run_stored,
 };
-use crate::solver::tests::{no_finish, pile, run_of, walk};
+use crate::solver::tests::{NO_FINISH, pile, run_of, walk};
 use std::collections::HashSet;
 use std::mem::discriminant;
 
@@ -285,7 +285,7 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
 fn won_moves(outcome: &Outcome) -> Option<&[Move]> {
     match outcome {
         Outcome::Won(moves) => Some(moves),
-        Outcome::Exhausted | Outcome::OutOfBudget => None,
+        Outcome::Exhausted | Outcome::OutOfBudget | Outcome::Stopped => None,
     }
 }
 
@@ -331,7 +331,7 @@ fn a_root_that_cannot_be_packed_is_still_solved() {
         &missing,
     );
     assert!(ClassicLayout::of(&position).is_none());
-    let searched = run(Strategy::BestFirst, &position, 1_000, &no_finish);
+    let searched = run(Strategy::BestFirst, &position, 1_000, NO_FINISH);
     assert!(matches!(searched.outcome, Outcome::Exhausted));
 }
 
@@ -341,8 +341,8 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
     for seed in 0..COMPARED_SEEDS {
         let root = dealt(seed);
         assert!(ClassicLayout::of(&root).is_some(), "seed {seed}");
-        let whole = run_best_first_whole(&root, COMPARED_BUDGET, &no_finish);
-        let packed = run_stored(&root, CheckingStore::of, COMPARED_BUDGET, &no_finish);
+        let whole = run_best_first_whole(&root, COMPARED_BUDGET, NO_FINISH);
+        let packed = run_stored(&root, CheckingStore::of, COMPARED_BUDGET, NO_FINISH);
         assert_eq!(packed.nodes, whole.nodes, "seed {seed}");
         assert_eq!(
             won_moves(&packed.outcome),
@@ -354,8 +354,8 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
         ends.insert(end);
     }
     let capped_root = dealt(128);
-    let whole_capped = run_best_first_whole(&capped_root, SHORT_BUDGET, &no_finish);
-    let packed_capped = run_stored(&capped_root, CheckingStore::of, SHORT_BUDGET, &no_finish);
+    let whole_capped = run_best_first_whole(&capped_root, SHORT_BUDGET, NO_FINISH);
+    let packed_capped = run_stored(&capped_root, CheckingStore::of, SHORT_BUDGET, NO_FINISH);
     assert_eq!(packed_capped.nodes, whole_capped.nodes);
     assert_eq!(
         discriminant(&packed_capped.outcome),
@@ -364,8 +364,8 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
     ends.insert(discriminant(&packed_capped.outcome));
     let dead = dead_end();
     assert!(ClassicLayout::of(&dead).is_some());
-    let whole_dead = run_best_first_whole(&dead, 1_000, &no_finish);
-    let packed_dead = run_stored(&dead, CheckingStore::of, 1_000, &no_finish);
+    let whole_dead = run_best_first_whole(&dead, 1_000, NO_FINISH);
+    let packed_dead = run_stored(&dead, CheckingStore::of, 1_000, NO_FINISH);
     assert_eq!(packed_dead.nodes, whole_dead.nodes);
     assert_eq!(
         discriminant(&packed_dead.outcome),
@@ -381,8 +381,8 @@ fn seeds_0_to_199_match_whole_search_and_round_trip_every_position() {
     for seed in 0..FULL_SEEDS {
         let root = dealt(seed);
         assert!(ClassicLayout::of(&root).is_some(), "seed {seed}");
-        let whole = run_best_first_whole(&root, DEFAULT_FREECELL_NODES, &no_finish);
-        let packed = run_stored(&root, CheckingStore::of, DEFAULT_FREECELL_NODES, &no_finish);
+        let whole = run_best_first_whole(&root, DEFAULT_FREECELL_NODES, NO_FINISH);
+        let packed = run_stored(&root, CheckingStore::of, DEFAULT_FREECELL_NODES, NO_FINISH);
         assert_eq!(packed.nodes, whole.nodes, "seed {seed}");
         assert_eq!(
             won_moves(&packed.outcome),
@@ -404,13 +404,13 @@ fn packed_and_whole_searches_match_for_eight_off_and_seahaven() {
         (FreeCellRules::SeahavenTowers, 4, 0),
     ] {
         let root = dealt_with(rules, cells, seed);
-        let whole = run_best_first_whole(&root, COMPARED_BUDGET, &no_finish);
+        let whole = run_best_first_whole(&root, COMPARED_BUDGET, NO_FINISH);
         let packed = match rules {
             FreeCellRules::EightOff => {
-                run_stored(&root, Layout::<8, 8, 0>::of, COMPARED_BUDGET, &no_finish)
+                run_stored(&root, Layout::<8, 8, 0>::of, COMPARED_BUDGET, NO_FINISH)
             }
             FreeCellRules::SeahavenTowers => {
-                run_stored(&root, Layout::<10, 4, 0>::of, COMPARED_BUDGET, &no_finish)
+                run_stored(&root, Layout::<10, 4, 0>::of, COMPARED_BUDGET, NO_FINISH)
             }
             _ => unreachable!(),
         };

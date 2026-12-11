@@ -4,6 +4,7 @@
 //! out, so giving up is always `OutOfBudget`, never `Exhausted`.
 
 use super::best_first::{Chunks, Store, Whole, new_open_heap, push_open};
+use super::poll::Poll;
 use super::step_buf::StepBuf;
 use super::{Finisher, Model, Outcome, Searched, path_to, solution};
 use crate::solver::hash::seen_with_budget;
@@ -110,6 +111,7 @@ fn search_stored<M: Model, S: Store<M>>(
     }
     let mut sink = Vec::new();
     let mut candidates = StepBuf::new();
+    let mut poll = Poll::starting_at(finish.stop, used);
     while let Some(Reverse((_, Reverse(id)))) = tree.open.pop() {
         let Some((parent, parent_depth)) = tree.restore(id) else {
             return Searched {
@@ -128,6 +130,12 @@ fn search_stored<M: Model, S: Store<M>>(
             if used >= limit {
                 return Searched {
                     outcome: Outcome::OutOfBudget,
+                    nodes: used,
+                };
+            }
+            if poll.stopped(used) {
+                return Searched {
+                    outcome: Outcome::Stopped,
                     nodes: used,
                 };
             }
