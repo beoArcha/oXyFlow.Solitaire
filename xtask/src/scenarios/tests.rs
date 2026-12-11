@@ -79,11 +79,11 @@ fn custom_viewports_out_dir_and_names_are_parsed() {
 #[test]
 fn invalid_viewports_and_flags_are_rejected() {
     for bad in ["0x24", "80x0", "80", "abcx24", "80x24x1"] {
-        match parse_options(&strings(&["--viewport", bad])) {
-            Err(XtaskError::Scenarios(ScenariosError::InvalidViewport { value }))
-                if value == bad => {}
-            other => panic!("{bad}: {other:?}"),
-        }
+        let result = parse_options(&strings(&["--viewport", bad]));
+        assert!(
+            matches!(&result, Err(XtaskError::Scenarios(ScenariosError::InvalidViewport { value })) if value == bad),
+            "{bad}: {result:?}"
+        );
     }
     for flags in [
         strings(&["--viewport"]),
@@ -91,10 +91,11 @@ fn invalid_viewports_and_flags_are_rejected() {
         strings(&["--out", ""]),
         strings(&["--unknown"]),
     ] {
-        match parse_options(&flags) {
-            Err(XtaskError::Usage(_)) => {}
-            other => panic!("{flags:?}: {other:?}"),
-        }
+        let result = parse_options(&flags);
+        assert!(
+            matches!(&result, Err(XtaskError::Usage(_))),
+            "{flags:?}: {result:?}"
+        );
     }
 }
 
