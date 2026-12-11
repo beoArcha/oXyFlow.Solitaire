@@ -1,9 +1,10 @@
 //! How the seed screen reacts to keys and clicks on each of its pages.
 
-use ratatui::crossterm::event::{KeyEvent, MouseEvent};
+use ratatui::crossterm::event::{KeyEvent, MouseEvent, MouseEventKind};
 
 use super::{CHOICES, Choice, Outcome, Page, SeedScreen};
 use crate::action::Nav;
+use crate::mouse::wheel_action;
 use crate::screens::main_menu::seed::SeedField;
 use crate::screens::main_menu::seed_levels;
 use oxysol_core::GameOptions;
@@ -50,7 +51,9 @@ impl SeedScreen {
 
     /// Handles a mouse event: a click on a row chooses it, a click on a button presses it.
     pub fn handle_mouse(&mut self, event: &MouseEvent, options: GameOptions) -> Outcome {
-        self.notice = None;
+        if matches!(event.kind, MouseEventKind::Down(_)) || wheel_action(event).is_some() {
+            self.notice = None;
+        }
         match &mut self.page {
             Page::Typing(field) => {
                 let step = field.handle_mouse(event);
