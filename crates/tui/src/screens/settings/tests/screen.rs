@@ -201,25 +201,67 @@ fn sound_rows_do_nothing_without_audio() {
     );
 }
 
+fn focus_popular_sound_row(screen: &mut SettingsScreen, ctx: &ViewCtx<'_>) {
+    let sound_index = Tab::Popular
+        .fields()
+        .iter()
+        .position(|field| *field == Field::Sound(SoundField::MASTER))
+        .unwrap_or_default();
+    for _ in 0..sound_index {
+        act(screen, ctx, Nav::Down);
+    }
+}
+
 #[test]
 fn the_reason_names_a_remote_session() {
     let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
+    let ctx = fixture.ctx(AudioStatus::RemoteSession);
     let mut screen = SettingsScreen::new();
-    let lines = render(&mut screen, &fixture.ctx(AudioStatus::RemoteSession));
+    focus_popular_sound_row(&mut screen, &ctx);
+    let lines = render(&mut screen, &ctx);
     assert!(lines.iter().any(|text| text.contains("remote session")));
 }
 
 #[test]
 fn a_build_without_sound_says_sound_is_not_included() {
     let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
+    let ctx = fixture.ctx(AudioStatus::NotBuilt);
     let mut screen = SettingsScreen::new();
-    let lines = render(&mut screen, &fixture.ctx(AudioStatus::NotBuilt));
+    focus_popular_sound_row(&mut screen, &ctx);
+    let lines = render(&mut screen, &ctx);
     assert!(
         lines
             .iter()
             .any(|text| text.contains("Sound is not included in this build."))
     );
     assert!(!lines.iter().any(|text| text.contains("audio device")));
+}
+
+#[test]
+fn no_sound_unavailable_line_shows_on_a_non_sound_row() {
+    let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
+    let ctx = fixture.ctx(AudioStatus::NoDevice);
+    let mut screen = SettingsScreen::new();
+    let lines = render(&mut screen, &ctx);
+    let reason = t("settings.audio.no_device").into_owned();
+    assert!(
+        !lines.iter().any(|text| text.contains(&reason)),
+        "Language row shows the sound reason: {lines:?}"
+    );
+}
+
+#[test]
+fn the_sound_unavailable_line_shows_on_a_sound_row() {
+    let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
+    let ctx = fixture.ctx(AudioStatus::NoDevice);
+    let mut screen = SettingsScreen::new();
+    focus_popular_sound_row(&mut screen, &ctx);
+    let lines = render(&mut screen, &ctx);
+    let reason = t("settings.audio.no_device").into_owned();
+    assert!(
+        lines.iter().any(|text| text.contains(&reason)),
+        "Sound row hides the sound reason: {lines:?}"
+    );
 }
 
 #[test]

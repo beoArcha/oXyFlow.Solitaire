@@ -302,8 +302,7 @@ felt = "Feutre"
 lined = "Ligné"
 
 [table]
-low_contrast = "{name} (contraste faible)"
-reason = "Les cartes de cette table échouent au test de contraste ; elle s'affiche dans la nuance la plus proche qui le réussit, {shade}."
+reason = "Contraste faible : affichée dans la nuance la plus proche qui passe, {shade}."
 
 [color_vision]
 normal = "Normale"

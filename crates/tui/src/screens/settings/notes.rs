@@ -40,11 +40,18 @@ impl SettingsScreen {
         {
             return Some(t(key).into_owned());
         }
+        if let Some(note) = table_note(self.focused_field(), ctx) {
+            return Some(note);
+        }
         if self.previewing {
             return Some(t("settings.preview.note").into_owned());
         }
-        table_note(self.focused_field(), ctx)
-            .or_else(|| unavailable_reason_key(ctx.audio_status).map(|key| t(key).into_owned()))
+        let focused = self.focused_field();
+        let on_sound_row = matches!(focused, Some(Field::Sound(_)));
+        on_sound_row
+            .then(|| unavailable_reason_key(ctx.audio_status))
+            .flatten()
+            .map(|key| t(key).into_owned())
     }
 }
 
