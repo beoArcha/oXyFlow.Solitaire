@@ -2,8 +2,27 @@
 //! to the waste top, plays first.
 
 use super::position::Position;
-use crate::games::golf::{COLUMNS, ranks_adjacent};
-use std::cmp::Reverse;
+use crate::games::golf::{COLUMN_CARDS, COLUMNS, ranks_adjacent};
+use crate::solver::search::StepBuf;
+
+/// Bit shift separating `next_plays` (0..=COLUMNS) from `height` (0..=COLUMN_CARDS) in the packed
+/// `u32` score so order matches `Option<(usize, usize)>`.
+const HEIGHT_SHIFT: u32 = 4;
+
+const _: () = {
+    assert!(COLUMNS < (1 << HEIGHT_SHIFT));
+    assert!(COLUMN_CARDS < (1 << HEIGHT_SHIFT));
+};
+
+fn pack_score(score: Option<(usize, usize)>) -> u32 {
+    match score {
+        None => 0,
+        Some((next_plays, height)) => {
+            1 + ((u32::try_from(next_plays).unwrap_or(0) << HEIGHT_SHIFT)
+                | u32::try_from(height).unwrap_or(0))
+        }
+    }
+}
 
 /// One edge of the search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -16,7 +35,7 @@ pub(in crate::solver) enum Step {
 
 impl Position {
     /// Every legal move: the stock turn, then each column play.
-    pub(super) fn direct(&self, out: &mut Vec<Step>) {
+    pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
         if self.can_draw() {
             out.push(Step::Draw);
         }
@@ -47,17 +66,42 @@ impl Position {
         (next_plays, self.height(column))
     }
 
-    fn score_step(&self, step: Step) -> Option<(usize, usize)> {
+    fn score_step(&self, step: Step) -> u32 {
         match step {
-            Step::Draw => None,
-            Step::Play(column) => Some(self.score(usize::from(column))),
+            Step::Draw => pack_score(None),
+            Step::Play(column) => pack_score(Some(self.score(usize::from(column)))),
         }
     }
 
     /// The steps worth searching, best first: plays by [`Position::score`], the stock turn last.
-    pub(super) fn ordered(&self, out: &mut Vec<Step>) {
-        let start = out.len();
+    pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
+        out.clear();
         self.direct(out);
-        out[start..].sort_by_key(|&step| Reverse(self.score_step(step)));
+        out.sort_desc_by_score(|step| self.score_step(step));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::pack_score;
+    use crate::games::golf::{COLUMN_CARDS, COLUMNS};
+
+    #[test]
+    fn packed_score_preserves_tuple_order_on_full_range() {
+        let mut cases = vec![None];
+        for next_plays in 0..=COLUMNS {
+            for height in 0..=COLUMN_CARDS {
+                cases.push(Some((next_plays, height)));
+            }
+        }
+        for &a in &cases {
+            for &b in &cases {
+                assert_eq!(
+                    pack_score(a).cmp(&pack_score(b)),
+                    a.cmp(&b),
+                    "{a:?} vs {b:?}"
+                );
+            }
+        }
     }
 }

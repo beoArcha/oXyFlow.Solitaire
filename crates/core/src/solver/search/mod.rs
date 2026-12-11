@@ -4,6 +4,7 @@
 mod beam;
 mod best_first;
 mod depth_first;
+mod step_buf;
 mod visited;
 mod weighted_best_first;
 
@@ -11,6 +12,7 @@ pub(super) use beam::BeamConfig;
 pub(super) use beam::search as beam_search;
 pub(super) use best_first::Store;
 pub(in crate::solver) use depth_first::search_with_table as run_depth_first_table;
+pub(in crate::solver) use step_buf::StepBuf;
 pub(super) use weighted_best_first::WeightedConfig;
 pub(super) use weighted_best_first::search as weighted_best_first_search;
 
@@ -36,7 +38,7 @@ pub(super) trait Model: Clone {
 
     /// The steps worth trying, best first. Complete: no winning line is ever left out, only
     /// reordered, so an exhausted search proves the position unwinnable.
-    fn steps(&self, out: &mut Vec<Self::Step>);
+    fn steps(&self, out: &mut StepBuf<Self::Step>);
 
     /// Performs `step` and every safe automatic move after it; appends the engine moves.
     fn apply(&mut self, step: Self::Step, moves: &mut Vec<Move>);
@@ -44,15 +46,14 @@ pub(super) trait Model: Clone {
     /// The safe automatic moves of a position that did not come out of [`Model::apply`].
     fn settle(&mut self, moves: &mut Vec<Move>);
 
-    /// The steps worth trying when a search keeps only the best `cap` of them, best first, with
-    /// their scores. Unlike [`Model::steps`] a model may leave steps out here, so a search that
-    /// keeps only some of them can never call a position unwinnable. The default keeps the first
-    /// `cap` steps, scored alike; a model with a move heuristic overrides it.
-    fn ranked_steps(&self, cap: usize, out: &mut Vec<(u32, Self::Step)>) {
-        let mut steps = Vec::new();
-        self.steps(&mut steps);
+    /// The steps worth trying when a search keeps only the best `cap` of them, best first. Unlike
+    /// [`Model::steps`] a model may leave steps out here, so a search that keeps only some of them
+    /// can never call a position unwinnable. The default keeps the first `cap` steps; a model with
+    /// a move heuristic overrides it.
+    fn ranked_steps(&self, cap: usize, out: &mut StepBuf<Self::Step>) {
         out.clear();
-        out.extend(steps.into_iter().take(cap).map(|step| (0, step)));
+        self.steps(out);
+        out.truncate(cap);
     }
 
     /// A cheap test that the engine's `forced_finish` will certainly finish this position.

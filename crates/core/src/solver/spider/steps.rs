@@ -3,7 +3,7 @@
 
 use super::position::{Position, RUN};
 use crate::solver::face::{Face, suit};
-use std::cmp::Reverse;
+use crate::solver::search::StepBuf;
 
 /// One edge of the search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,7 +19,7 @@ fn index(value: usize) -> u8 {
 }
 
 impl Position {
-    pub(super) fn direct(&self, out: &mut Vec<Step>) {
+    pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
         if self.can_deal() {
             out.push(Step::Deal);
         }
@@ -28,7 +28,7 @@ impl Position {
         }
     }
 
-    fn run_moves(&self, from: usize, out: &mut Vec<Step>) {
+    fn run_moves(&self, from: usize, out: &mut StepBuf<Step>) {
         let first_empty = self.first_empty_column();
         for count in 1..=self.run_len(from) {
             let card = self.cols[from][self.len[from] - count];
@@ -47,15 +47,10 @@ impl Position {
 
     /// The steps worth searching, best first. Only moves that cannot matter are left out: a whole
     /// column with nothing face down to an empty column only swaps two columns.
-    pub(super) fn ordered(&self, out: &mut Vec<Step>) {
-        let mut all = Vec::new();
-        self.direct(&mut all);
-        let mut scored: Vec<(u32, Step)> = all
-            .into_iter()
-            .filter_map(|step| self.score_step(step).map(|score| (score, step)))
-            .collect();
-        scored.sort_by_key(|&(score, _)| Reverse(score));
-        out.extend(scored.into_iter().map(|(_, step)| step));
+    pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
+        out.clear();
+        self.direct(out);
+        out.score_and_sort_desc(|step| self.score_step(step));
     }
 
     fn score_step(&self, step: Step) -> Option<u32> {

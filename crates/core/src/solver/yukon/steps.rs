@@ -4,7 +4,7 @@
 
 use super::position::{COLUMNS, Position, SUITS};
 use crate::solver::face::Face;
-use std::cmp::Reverse;
+use crate::solver::search::StepBuf;
 
 /// Where a card from the waste goes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,7 +32,7 @@ fn index(value: usize) -> u8 {
 
 impl Position {
     /// Every legal move except the stock draws, each once (onto an empty column, only the first).
-    pub(super) fn direct(&self, out: &mut Vec<Step>) {
+    pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
         for from in 0..COLUMNS {
             self.column_moves(from, out);
         }
@@ -57,7 +57,7 @@ impl Position {
         })
     }
 
-    fn column_moves(&self, from: usize, out: &mut Vec<Step>) {
+    fn column_moves(&self, from: usize, out: &mut StepBuf<Step>) {
         if self
             .top(from)
             .is_some_and(|top| self.foundation_accepts(top))
@@ -77,7 +77,7 @@ impl Position {
     }
 
     /// The plays of `card`, the waste top after `draws` stock moves.
-    fn placements(&self, card: Face, draws: u8, out: &mut Vec<Step>) {
+    fn placements(&self, card: Face, draws: u8, out: &mut StepBuf<Step>) {
         if self.foundation_accepts(card) {
             out.push(Step::Talon {
                 draws,
@@ -92,7 +92,7 @@ impl Position {
         }
     }
 
-    fn retreats(&self, suit: usize, out: &mut Vec<Step>) {
+    fn retreats(&self, suit: usize, out: &mut StepBuf<Step>) {
         let Some(card) = self.foundation_top(suit) else {
             return;
         };
@@ -106,7 +106,7 @@ impl Position {
 
     /// The plays of every card the stock can still bring to the top of the waste. Drawing without
     /// playing is never a step of its own: it can always be postponed until the play it prepares.
-    fn talon_plays(&self, out: &mut Vec<Step>) {
+    fn talon_plays(&self, out: &mut StepBuf<Step>) {
         for draws in 1..=self.talon.stock_len {
             if let Some(card) = self.talon.top_after(draws) {
                 self.placements(card, index(draws), out);
@@ -116,16 +116,11 @@ impl Position {
 
     /// The steps worth searching, best first. Only a move that cannot matter is left out: a whole
     /// column without face-down cards to an empty column only swaps two columns.
-    pub(super) fn ordered(&self, out: &mut Vec<Step>) {
-        let mut all = Vec::new();
-        self.direct(&mut all);
-        self.talon_plays(&mut all);
-        let mut scored: Vec<(u32, Step)> = all
-            .into_iter()
-            .filter_map(|step| self.score_step(step).map(|score| (score, step)))
-            .collect();
-        scored.sort_by_key(|&(score, _)| Reverse(score));
-        out.extend(scored.into_iter().map(|(_, step)| step));
+    pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
+        out.clear();
+        self.direct(out);
+        self.talon_plays(out);
+        out.score_and_sort_desc(|step| self.score_step(step));
     }
 
     fn score_step(&self, step: Step) -> Option<u32> {

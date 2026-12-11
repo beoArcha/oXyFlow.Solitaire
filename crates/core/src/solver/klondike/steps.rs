@@ -3,7 +3,7 @@
 
 use super::position::{COLUMNS, Position, SUITS};
 use crate::solver::face::Face;
-use std::cmp::Reverse;
+use crate::solver::search::StepBuf;
 
 /// Where a card from the talon goes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,16 +28,13 @@ pub(in crate::solver) enum Step {
 /// More stock moves than a full pass through the talon can need.
 const MAX_DRAWS: u8 = 64;
 
-/// More steps than most positions have, so that the list of them seldom grows.
-const ROOM_FOR_STEPS: usize = 32;
-
 fn index(value: usize) -> u8 {
     u8::try_from(value).unwrap_or(u8::MAX)
 }
 
 impl Position {
     /// Every legal move except the stock draws, each once (onto an empty column, only the first).
-    pub(super) fn direct(&self, out: &mut Vec<Step>) {
+    pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
         for from in 0..COLUMNS {
             self.column_moves(from, out);
         }
@@ -49,7 +46,7 @@ impl Position {
         }
     }
 
-    fn column_moves(&self, from: usize, out: &mut Vec<Step>) {
+    fn column_moves(&self, from: usize, out: &mut StepBuf<Step>) {
         let up = self.face_up(from);
         if self
             .top(from)
@@ -75,7 +72,7 @@ impl Position {
     }
 
     /// The plays of `card`, the waste top after `draws` stock moves.
-    fn placements(&self, card: Face, draws: u8, out: &mut Vec<Step>) {
+    fn placements(&self, card: Face, draws: u8, out: &mut StepBuf<Step>) {
         if self.foundation_accepts(card) {
             out.push(Step::Talon {
                 draws,
@@ -94,7 +91,7 @@ impl Position {
         }
     }
 
-    fn retreats(&self, suit: usize, out: &mut Vec<Step>) {
+    fn retreats(&self, suit: usize, out: &mut StepBuf<Step>) {
         let Some(card) = self.foundation_top(suit) else {
             return;
         };
@@ -113,7 +110,7 @@ impl Position {
     /// The plays of every card the stock can bring to the top of the waste, with the number of
     /// stock moves each needs. Drawing without playing is never a step of its own: it can always
     /// be postponed until the play it prepares.
-    fn talon_plays(&self, out: &mut Vec<Step>) {
+    fn talon_plays(&self, out: &mut StepBuf<Step>) {
         let waste_mask = |talon: &super::position::Talon| -> u32 {
             u32::try_from(talon.in_order().1)
                 .ok()
@@ -141,17 +138,11 @@ impl Position {
     /// The steps worth searching, best first. Only moves that cannot matter are left out: a whole
     /// column to an empty column only swaps two columns, and a safe card never has to come back
     /// from its foundation (T-29).
-    pub(super) fn ordered(&self, out: &mut Vec<Step>) {
-        let mut all = Vec::with_capacity(ROOM_FOR_STEPS);
-        self.direct(&mut all);
-        self.talon_plays(&mut all);
-        let mut scored: Vec<(u32, Step)> = Vec::with_capacity(all.len());
-        scored.extend(
-            all.into_iter()
-                .filter_map(|step| self.score_step(step).map(|score| (score, step))),
-        );
-        scored.sort_by_key(|&(score, _)| Reverse(score));
-        out.extend(scored.into_iter().map(|(_, step)| step));
+    pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
+        out.clear();
+        self.direct(out);
+        self.talon_plays(out);
+        out.score_and_sort_desc(|step| self.score_step(step));
     }
 
     fn score_step(&self, step: Step) -> Option<u32> {

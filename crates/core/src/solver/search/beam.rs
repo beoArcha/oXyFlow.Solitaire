@@ -3,6 +3,7 @@
 //! deals still in the stock) from crowding each other out. The steps come from
 //! [`Model::ranked_steps`], which may leave some out, so giving up is always `OutOfBudget`.
 
+use super::step_buf::StepBuf;
 use super::{Finisher, Model, Outcome, Searched, path_to, solution};
 use crate::moves::Move;
 use crate::solver::hash::{Seen, seen_with_budget};
@@ -41,7 +42,7 @@ struct Beam<'a, M: Model> {
     finish: Finisher<'a>,
     seen: Seen<M::Key>,
     history: Vec<HistoryEntry<M::Step>>,
-    candidates: Vec<(u32, M::Step)>,
+    candidates: StepBuf<M::Step>,
     sink: Vec<Move>,
 }
 
@@ -66,7 +67,7 @@ pub(in crate::solver) fn search<M: Model>(
             parent: 0,
             step: None,
         }],
-        candidates: Vec::new(),
+        candidates: StepBuf::new(),
         sink: Vec::new(),
     };
     let mut beam = vec![BeamItem {
@@ -105,7 +106,7 @@ impl<M: Model> Beam<'_, M> {
     fn expand(&mut self, item: &BeamItem<M>, next: &mut Vec<Candidate<M>>) -> Option<Searched> {
         item.state
             .ranked_steps(self.config.children, &mut self.candidates);
-        for &(_, step) in &self.candidates {
+        for step in self.candidates.iter() {
             let mut child = item.state.clone();
             self.sink.clear();
             child.apply(step, &mut self.sink);
