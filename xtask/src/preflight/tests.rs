@@ -159,7 +159,8 @@ fn a_card_without_a_files_line_names_nothing() {
 
 #[test]
 fn a_files_bullet_wrapped_over_two_lines_yields_every_path() {
-    let text = "### O-70 — Wrapped\n\n- **Files:** `a.rs`, `b.rs`,\n  `c.rs`\n- **Scope:** nothing\n";
+    let text =
+        "### O-70 — Wrapped\n\n- **Files:** `a.rs`, `b.rs`,\n  `c.rs`\n- **Scope:** nothing\n";
 
     let card = card::parse(text, "O-70").expect("the card exists");
 
@@ -177,7 +178,8 @@ fn a_files_bullet_wrapped_over_three_lines_yields_every_path() {
 
 #[test]
 fn a_following_problem_bullet_is_not_read_as_files() {
-    let text = "### O-70 — Wrapped\n\n- **Files:** `a.rs`,\n  `b.rs`\n- **Problem:** see `decoy.rs`\n";
+    let text =
+        "### O-70 — Wrapped\n\n- **Files:** `a.rs`,\n  `b.rs`\n- **Problem:** see `decoy.rs`\n";
 
     let card = card::parse(text, "O-70").expect("the card exists");
 
@@ -204,7 +206,8 @@ fn a_numbered_item_ends_the_files_value() {
 
 #[test]
 fn a_wrapped_shared_files_bullet_yields_every_path() {
-    let text = "### O-70 — Wrapped\n\n- **Shared files:** `a.rs`,\n  `b.rs`\n- **Scope:** nothing\n";
+    let text =
+        "### O-70 — Wrapped\n\n- **Shared files:** `a.rs`,\n  `b.rs`\n- **Scope:** nothing\n";
 
     let card = card::parse(text, "O-70").expect("the card exists");
 
@@ -287,8 +290,14 @@ fn braces_beside_a_star_match() {
 #[test]
 fn braces_beside_double_star_match() {
     assert!(matches("**/{packed,hash}.rs", "packed.rs"));
-    assert!(matches("**/{packed,hash}.rs", "crates/core/src/solver/hash.rs"));
-    assert!(!matches("**/{packed,hash}.rs", "crates/core/src/solver/mod.rs"));
+    assert!(matches(
+        "**/{packed,hash}.rs",
+        "crates/core/src/solver/hash.rs"
+    ));
+    assert!(!matches(
+        "**/{packed,hash}.rs",
+        "crates/core/src/solver/mod.rs"
+    ));
 }
 
 #[test]
