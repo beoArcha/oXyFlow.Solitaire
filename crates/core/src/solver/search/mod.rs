@@ -4,6 +4,7 @@
 mod beam;
 mod best_first;
 mod depth_first;
+mod poll;
 mod step_buf;
 mod visited;
 mod weighted_best_first;
@@ -89,6 +90,8 @@ pub(super) enum Outcome {
     Won(Vec<Move>),
     Exhausted,
     OutOfBudget,
+    /// The caller's stop signal ended the search; it proves nothing.
+    Stopped,
 }
 
 /// The outcome and the number of positions generated.
@@ -104,8 +107,15 @@ pub(super) enum Strategy {
     BestFirst,
 }
 
-/// Moves that finish the game after `moves`, when the engine says the rest is a certain win.
-pub(super) type Finisher<'a> = &'a dyn Fn(&[Move]) -> Option<Vec<Move>>;
+/// What a search calls back into besides its model, both injected by the caller: `finish` gives
+/// the moves that finish the game after `moves` when the engine says the rest is a certain win,
+/// and `stop` says that the caller no longer wants the answer. The drivers ask `stop` every
+/// [`STOP_POLL_NODES`](crate::solver::STOP_POLL_NODES) candidate children they examine.
+#[derive(Clone, Copy)]
+pub(super) struct Finisher<'a> {
+    pub(super) finish: &'a dyn Fn(&[Move]) -> Option<Vec<Move>>,
+    pub(super) stop: &'a dyn Fn() -> bool,
+}
 
 /// `start` after its safe moves, and those moves, or the answer when that is already a win.
 fn settled<M: Model>(start: &M, finish: Finisher) -> Result<(M, Vec<Move>), Searched> {
@@ -243,6 +253,6 @@ pub(super) fn solution<M: Model>(
     if won {
         return Some(moves);
     }
-    moves.extend(finish(&moves)?);
+    moves.extend((finish.finish)(&moves)?);
     Some(moves)
 }

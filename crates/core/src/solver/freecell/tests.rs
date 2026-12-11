@@ -3,7 +3,7 @@ use crate::game::{FreeCellCells, FreeCellRules, Game, GameOptions, Variant, deal
 use crate::games::freecell::{FreeCell, freecell_run_capacity};
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{check_steps, no_finish, pile, run_of, same_moves, walk};
+use crate::solver::tests::{NO_FINISH, check_steps, pile, run_of, same_moves, walk};
 use crate::solver::{SolveBudget, Verdict, report_from_with};
 use crate::test_support::normalized;
 
@@ -87,7 +87,7 @@ fn four_full_cells_and_no_empty_column_are_a_dead_end() {
         &spades_behind_cells(4),
     )
     .unwrap();
-    let searched = run(Strategy::BestFirst, &position, 1_000, &no_finish);
+    let searched = run(Strategy::BestFirst, &position, 1_000, NO_FINISH);
     assert!(matches!(searched.outcome, Outcome::Exhausted));
 }
 
@@ -98,7 +98,7 @@ fn a_free_cell_makes_the_same_layout_winnable() {
     piles.push(pile(PileRef::Tableau(1), "", "7S 6S"));
     let position =
         Position::from_piles(FreeCellRules::Classic, FreeCellCells::Four.count(), &piles).unwrap();
-    let searched = run(Strategy::BestFirst, &position, 10_000, &no_finish);
+    let searched = run(Strategy::BestFirst, &position, 10_000, NO_FINISH);
     assert!(matches!(searched.outcome, Outcome::Won(_)));
 }
 
@@ -209,7 +209,7 @@ fn solver_handles_bakers_game_and_fewer_cells() {
         &one_cell_bakers,
     )
     .unwrap();
-    let searched = run(Strategy::BestFirst, &pos, 1_000, &no_finish);
+    let searched = run(Strategy::BestFirst, &pos, 1_000, NO_FINISH);
     assert!(matches!(searched.outcome, Outcome::Won(_)));
 
     let report = report_from_with(
@@ -218,6 +218,7 @@ fn solver_handles_bakers_game_and_fewer_cells() {
         options,
         &[],
         SolveBudget::nodes(2_000),
+        NO_FINISH.stop,
     );
     if let Verdict::Winnable { moves } = report.verdict {
         let mut game = deal_with(Variant::FreeCell(FreeCellRules::BakersGame), 0, options);
@@ -253,7 +254,7 @@ fn solver_enforces_king_only_empty_columns_and_no_empty_doubling_for_eight_off_a
             })
             .collect();
         assert_eq!(empty_runs, vec![5]);
-        let searched = run(Strategy::BestFirst, &pos, 1_000, &no_finish);
+        let searched = run(Strategy::BestFirst, &pos, 1_000, NO_FINISH);
         assert!(matches!(searched.outcome, Outcome::Won(_)));
     }
 }
@@ -270,6 +271,7 @@ fn solver_solves_and_replays_eight_off_and_seahaven_deals() {
             GameOptions::DEFAULT,
             &[],
             SolveBudget::default_for(Variant::FreeCell(rules)),
+            NO_FINISH.stop,
         );
         let Verdict::Winnable { moves } = report.verdict else {
             panic!("{rules:?} seed {seed} should be winnable");
