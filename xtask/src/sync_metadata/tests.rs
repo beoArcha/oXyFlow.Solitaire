@@ -105,61 +105,52 @@ version = "0.1.0"
 
 #[test]
 fn test_missing_project_key_is_error() {
-    let missing_version = r#"[project]
+    let cases: [(&str, &str); 4] = [
+        (
+            "version",
+            r#"[project]
 description = "Solitaire"
 license = "MIT"
 repository_url = "https://example.com"
-"#;
-    let err = match sync(CARGO_SAMPLE, missing_version) {
-        Ok(_) => panic!("expected error"),
-        Err(err) => err,
-    };
-    assert!(matches!(
-        err,
-        SyncMetadataError::MissingProjectKey("version")
-    ));
-
-    let missing_desc = r#"[project]
+"#,
+        ),
+        (
+            "description",
+            r#"[project]
 version = "0.1.0"
 license = "MIT"
 repository_url = "https://example.com"
-"#;
-    let err = match sync(CARGO_SAMPLE, missing_desc) {
-        Ok(_) => panic!("expected error"),
-        Err(err) => err,
-    };
-    assert!(matches!(
-        err,
-        SyncMetadataError::MissingProjectKey("description")
-    ));
-
-    let missing_lic = r#"[project]
+"#,
+        ),
+        (
+            "license",
+            r#"[project]
 version = "0.1.0"
 description = "Solitaire"
 repository_url = "https://example.com"
-"#;
-    let err = match sync(CARGO_SAMPLE, missing_lic) {
-        Ok(_) => panic!("expected error"),
-        Err(err) => err,
-    };
-    assert!(matches!(
-        err,
-        SyncMetadataError::MissingProjectKey("license")
-    ));
-
-    let missing_repo = r#"[project]
+"#,
+        ),
+        (
+            "repository_url",
+            r#"[project]
 version = "0.1.0"
 description = "Solitaire"
 license = "MIT"
-"#;
-    let err = match sync(CARGO_SAMPLE, missing_repo) {
-        Ok(_) => panic!("expected error"),
-        Err(err) => err,
-    };
-    assert!(matches!(
-        err,
-        SyncMetadataError::MissingProjectKey("repository_url")
-    ));
+"#,
+        ),
+    ];
+
+    for (missing, metadata) in cases {
+        let err = match sync(CARGO_SAMPLE, metadata) {
+            Ok(_) => panic!("expected error for missing {missing}"),
+            Err(err) => err,
+        };
+
+        assert!(
+            matches!(&err, SyncMetadataError::MissingProjectKey(key) if *key == missing),
+            "missing {missing}: {err:?}"
+        );
+    }
 }
 
 #[test]

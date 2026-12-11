@@ -6,38 +6,50 @@ use super::super::{Command, parse_command};
 use super::render::setup_render_fixture;
 use super::write_file;
 
-#[test]
-fn parse_command_accepts_render_variants_and_rejects_bad_flags() {
-    let args = |items: &[&str]| items.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-    assert_eq!(
-        parse_command(&args(&["render", "a.mst"])),
-        Some(Command::Render {
-            file: PathBuf::from("a.mst"),
-            style: None,
-        })
-    );
-    assert_eq!(
-        parse_command(&args(&["render", "a.mst", "--style", "retro"])),
-        Some(Command::Render {
-            file: PathBuf::from("a.mst"),
-            style: Some("retro".to_owned()),
-        })
-    );
-    assert_eq!(
-        parse_command(&args(&["render", "--style", "retro", "a.mst"])),
-        Some(Command::Render {
-            file: PathBuf::from("a.mst"),
-            style: Some("retro".to_owned()),
-        })
-    );
-    assert_eq!(parse_command(&args(&["render"])), None);
-    assert_eq!(parse_command(&args(&["render", "--style", "retro"])), None);
-    assert_eq!(parse_command(&args(&["render", "a.mst", "--bad"])), None);
+fn args(items: &[&str]) -> Vec<String> {
+    items.iter().map(|s| (*s).to_owned()).collect()
 }
 
 #[test]
-fn unknown_style_and_broken_sheet_fail_with_clear_errors() {
-    let dir = setup_render_fixture("mst-render-errors");
+fn parse_command_accepts_render_with_and_without_a_style_in_either_order() {
+    let cases: Vec<(Vec<&str>, Option<&str>)> = vec![
+        (vec!["render", "a.mst"], None),
+        (vec!["render", "a.mst", "--style", "retro"], Some("retro")),
+        (vec!["render", "--style", "retro", "a.mst"], Some("retro")),
+    ];
+
+    for (items, style) in cases {
+        let parsed = parse_command(&args(&items));
+
+        assert_eq!(
+            parsed,
+            Some(Command::Render {
+                file: PathBuf::from("a.mst"),
+                style: style.map(str::to_owned),
+            }),
+            "{items:?}"
+        );
+    }
+}
+
+#[test]
+fn parse_command_rejects_render_without_a_file_or_with_an_unknown_flag() {
+    let cases: Vec<Vec<&str>> = vec![
+        vec!["render"],
+        vec!["render", "--style", "retro"],
+        vec!["render", "a.mst", "--bad"],
+    ];
+
+    for items in cases {
+        let parsed = parse_command(&args(&items));
+
+        assert_eq!(parsed, None, "{items:?}");
+    }
+}
+
+#[test]
+fn render_with_an_unknown_style_fails_with_unknown_style() {
+    let dir = setup_render_fixture("mst-render-unknown-style");
     let good = "\
 mst 1
 title \"Good\"
@@ -48,6 +60,7 @@ parts lead
 lead A4:8
 ";
     write_file(dir.path(), "assets/audio/default/good.mst", good.as_bytes());
+
     let err = render_at(
         dir.path(),
         Path::new("assets/audio/default/good.mst"),
@@ -55,8 +68,13 @@ lead A4:8
         false,
     )
     .unwrap_err();
-    assert!(matches!(err, MstError::UnknownStyle { ref id, .. } if id == "missing"));
 
+    assert!(matches!(err, MstError::UnknownStyle { ref id, .. } if id == "missing"));
+}
+
+#[test]
+fn render_with_a_broken_sheet_fails_and_writes_nothing() {
+    let dir = setup_render_fixture("mst-render-broken");
     let broken = "\
 mst 1
 title \"Broken\"
@@ -71,6 +89,7 @@ lead A4:8
         "assets/audio/default/broken.mst",
         broken.as_bytes(),
     );
+
     let err = render_at(
         dir.path(),
         Path::new("assets/audio/default/broken.mst"),
@@ -78,6 +97,7 @@ lead A4:8
         true,
     )
     .unwrap_err();
+
     assert!(matches!(err, MstError::Failed { count } if count >= 1));
     assert!(!dir.path().join("target/audio").exists());
 }

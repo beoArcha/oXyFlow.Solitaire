@@ -169,10 +169,7 @@ bass | ff C3:1 | % |
     assert!(item.sections[1].loudness_db > item.sections[0].loudness_db);
 }
 
-#[test]
-fn known_sine_matches_expected_peak_and_loudness() {
-    let dir = setup_render_fixture("mst-render-sine");
-    let effect_sine = "\
+const EFFECT_SINE: &str = "\
 mst 1
 title \"Sine Effect\"
 kind effect
@@ -185,11 +182,36 @@ order main
 section main
 lead | A4:4@127 |
 ";
-    write_file(
-        dir.path(),
+
+const MUSIC_SINE: &str = "\
+mst 1
+title \"Sine Music\"
+description \"Pure sine test piece at 60 BPM for gain calibration.\"
+kind music
+tags in-game calm
+tempo 60
+time 1/4
+parts lead
+order main
+
+section main
+lead | A4:4@127 |
+";
+
+fn sine_dir(label: &str, rel: &str, sheet: &str) -> TempDir {
+    let dir = setup_render_fixture(label);
+    write_file(dir.path(), rel, sheet.as_bytes());
+    dir
+}
+
+#[test]
+fn a_known_effect_sine_matches_the_expected_peak_and_loudness() {
+    let dir = sine_dir(
+        "mst-render-effect-sine",
         "assets/audio/default/sine.mst",
-        effect_sine.as_bytes(),
+        EFFECT_SINE,
     );
+
     let effect_report = render_at(
         dir.path(),
         Path::new("assets/audio/default/sine.mst"),
@@ -197,6 +219,7 @@ lead | A4:4@127 |
         false,
     )
     .unwrap();
+
     let eff = &effect_report.styles[0];
     assert_eq!(eff.total_samples, 44_101);
     assert!(
@@ -217,26 +240,16 @@ lead | A4:4@127 |
         "expected loudness {expected_eff_db:.3}, got {:.3}",
         eff.loudness_db
     );
+}
 
-    let music_sine = "\
-mst 1
-title \"Sine Music\"
-description \"Pure sine test piece at 60 BPM for gain calibration.\"
-kind music
-tags in-game calm
-tempo 60
-time 1/4
-parts lead
-order main
-
-section main
-lead | A4:4@127 |
-";
-    write_file(
-        dir.path(),
+#[test]
+fn a_known_music_sine_matches_the_expected_peak() {
+    let dir = sine_dir(
+        "mst-render-music-sine",
         "assets/audio/music/sine_music.mst",
-        music_sine.as_bytes(),
+        MUSIC_SINE,
     );
+
     let music_report = render_at(
         dir.path(),
         Path::new("assets/audio/music/sine_music.mst"),
@@ -244,8 +257,41 @@ lead | A4:4@127 |
         false,
     )
     .unwrap();
+
     let mus = &music_report.styles[0];
     assert!((mus.peak_before_limiter - 0.5).abs() < 1e-3);
+}
+
+#[test]
+fn music_sine_loudness_is_attenuated_against_the_effect_sine() {
+    let dir = sine_dir(
+        "mst-render-music-attenuation",
+        "assets/audio/default/sine.mst",
+        EFFECT_SINE,
+    );
+    write_file(
+        dir.path(),
+        "assets/audio/music/sine_music.mst",
+        MUSIC_SINE.as_bytes(),
+    );
+
+    let effect_report = render_at(
+        dir.path(),
+        Path::new("assets/audio/default/sine.mst"),
+        Some("default"),
+        false,
+    )
+    .unwrap();
+    let music_report = render_at(
+        dir.path(),
+        Path::new("assets/audio/music/sine_music.mst"),
+        Some("default"),
+        false,
+    )
+    .unwrap();
+
+    let eff = &effect_report.styles[0];
+    let mus = &music_report.styles[0];
     assert!(
         mus.loudness_db < eff.loudness_db - 5.5,
         "music gain should attenuate loudness by ~6 dB (effect {:.2}, music {:.2})",

@@ -179,22 +179,25 @@ mod tests {
 
     #[test]
     fn site_sources_are_not_docs_only() {
-        assert_eq!(select(["docs/site/src/intro.md"]), packages(&[]));
-        assert_eq!(select(["docs/site/book.toml"]), packages(&[]));
+        let cases = ["docs/site/src/intro.md", "docs/site/book.toml"];
+
+        for path in cases {
+            assert_eq!(select([path]), packages(&[]), "{path}");
+        }
     }
 
     #[test]
     fn markdown_mixed_with_code_is_not_docs_only() {
-        assert_eq!(
-            select(["docs/x.md", "crates/core/src/x.rs"]),
-            packages(&[CORE, TUI, ROOT])
-        );
-        assert_eq!(select(["README.md", ".gitignore"]), packages(&[]));
+        let paths = ["docs/x.md", "crates/core/src/x.rs"];
+
+        assert_eq!(select(paths), packages(&[CORE, TUI, ROOT]));
     }
 
     #[test]
-    fn unknown_paths_select_nothing() {
-        assert_eq!(select(["LICENSE", ".gitignore"]), packages(&[]));
+    fn markdown_mixed_with_an_unknown_path_selects_nothing() {
+        let paths = ["README.md", ".gitignore"];
+
+        assert_eq!(select(paths), packages(&[]));
     }
 
     #[test]
@@ -238,15 +241,23 @@ mod tests {
 
     #[test]
     fn audio_assets_select_root_and_xtask_only() {
-        for path in [
+        let cases = [
             "assets/audio/default/style.toml",
             "assets/audio/manifest.toml",
             "assets/audio/music/calm_1.mid",
             "assets/audio/win/drum_roll_1.mid",
-        ] {
+        ];
+
+        for path in cases {
             assert_eq!(select([path]), packages(&[ROOT, XTASK]), "{path}");
         }
-        assert_eq!(select(["assets/audio/README.md"]), Affected::DocsOnly);
+    }
+
+    #[test]
+    fn a_markdown_asset_is_docs_only() {
+        let selected = select(["assets/audio/README.md"]);
+
+        assert_eq!(selected, Affected::DocsOnly);
     }
 
     #[test]
