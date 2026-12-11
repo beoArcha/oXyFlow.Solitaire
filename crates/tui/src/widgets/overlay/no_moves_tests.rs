@@ -13,7 +13,7 @@ use ratatui::style::Modifier;
 
 use super::no_moves::text;
 use crate::app::{FontFacts, Modal, Screen};
-use crate::audio::AudioStatus;
+use crate::audio::{AudioStatus, SoundCue};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::{Glyphs, is_wgl4};
 use crate::i18n::{self, Locale, t};
@@ -23,7 +23,7 @@ use crate::screens::{Effect, ViewCtx};
 use crate::settings::Settings;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, SavedGame};
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
 use crate::widgets::overlay;
 use crate::widgets::overlay::TextDialog;
@@ -68,6 +68,34 @@ fn find_blocked_tableau_game() -> (Variant, u64, Vec<Move>) {
 }
 
 fn resumed(variant: Variant, seed: u64, moves: &[Move], undo_allowed: bool) -> Harness {
+    resumed_with_dialog(variant, seed, moves, undo_allowed, true)
+}
+
+fn resumed_with_dialog(
+    variant: Variant,
+    seed: u64,
+    moves: &[Move],
+    undo_allowed: bool,
+    no_moves_dialog: bool,
+) -> Harness {
+    resumed_with_dialog_caps(
+        variant,
+        seed,
+        moves,
+        undo_allowed,
+        no_moves_dialog,
+        TRUE_COLOR,
+    )
+}
+
+fn resumed_with_dialog_caps(
+    variant: Variant,
+    seed: u64,
+    moves: &[Move],
+    undo_allowed: bool,
+    no_moves_dialog: bool,
+    caps: TerminalCaps,
+) -> Harness {
     let mut session = Session::new(variant, seed);
     for mv in moves {
         assert_eq!(session.apply(*mv), Ok(()));
@@ -75,6 +103,10 @@ fn resumed(variant: Variant, seed: u64, moves: &[Move], undo_allowed: bool) -> H
     let mut row = HistoryRow::open(1, variant, seed);
     row.undo_allowed = undo_allowed;
     let storage = MemoryStorage {
+        settings: Some(Settings {
+            no_moves_dialog,
+            ..Settings::default()
+        }),
         game: Some(SavedGame {
             id: GameId(1),
             record: session.record(),
@@ -84,7 +116,7 @@ fn resumed(variant: Variant, seed: u64, moves: &[Move], undo_allowed: bool) -> H
         history: vec![row],
         ..MemoryStorage::default()
     };
-    let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+    let mut h = Harness::with(storage, caps, 100, 30);
     h.app.apply(Effect::Resume);
     h
 }
@@ -351,6 +383,114 @@ fn esc_keeps_board_and_stuck_bar_and_never_reopens_for_same_position() {
             .modal()
             .is_none()
     );
+}
+
+#[test]
+fn with_the_switch_off_the_final_move_opens_nothing_and_the_board_names_the_way_out() {
+    let (seed, moves) = find_blocked_stock_game(Variant::TriPeaks);
+    let (last, earlier) = moves.split_last().expect("at least one move");
+    let mut h = resumed_with_dialog(Variant::TriPeaks, seed, earlier, true, false);
+    assert!(h.app.modal().is_none());
+    play_last_move(&mut h, *last);
+    assert_eq!(h.app.modal(), None);
+    let screen = h.text();
+    assert!(
+        screen.contains(&*t("board.action.stuck_no_dialog")),
+        "{screen}"
+    );
+    assert!(screen.contains("u: undo"), "{screen}");
+    assert!(screen.contains("n: new game"), "{screen}");
+    assert!(screen.contains("restart"), "{screen}");
+}
+
+#[test]
+fn with_the_switch_off_and_no_undo_the_board_offers_restart_and_new_game_without_undo() {
+    let (seed, moves) = find_blocked_stock_game(Variant::TriPeaks);
+    let (last, earlier) = moves.split_last().expect("at least one move");
+    let mut h = resumed_with_dialog(Variant::TriPeaks, seed, earlier, false, false);
+    play_last_move(&mut h, *last);
+    assert_eq!(h.app.modal(), None);
+    let screen = h.text();
+    assert!(
+        screen.contains(&*t("board.action.stuck_no_dialog")),
+        "{screen}"
+    );
+    assert!(!screen.contains("u: undo"), "{screen}");
+    assert!(screen.contains("n: new game"), "{screen}");
+    assert!(screen.contains("restart"), "{screen}");
+}
+
+#[test]
+fn with_the_switch_off_a_hint_opens_the_dialog_with_undo() {
+    let (seed, moves) = find_blocked_stock_game(Variant::TriPeaks);
+    let (last, earlier) = moves.split_last().expect("at least one move");
+    let mut h = resumed_with_dialog(Variant::TriPeaks, seed, earlier, true, false);
+    play_last_move(&mut h, *last);
+    assert_eq!(h.app.modal(), None);
+    h.type_char('h');
+    assert_eq!(h.app.modal(), Some(&Modal::no_moves(true)));
+}
+
+#[test]
+fn with_the_switch_off_and_no_undo_a_hint_opens_the_dialog_without_undo() {
+    let (seed, moves) = find_blocked_stock_game(Variant::TriPeaks);
+    let (last, earlier) = moves.split_last().expect("at least one move");
+    let mut h = resumed_with_dialog(Variant::TriPeaks, seed, earlier, false, false);
+    play_last_move(&mut h, *last);
+    assert_eq!(h.app.modal(), None);
+    h.type_char('h');
+    assert_eq!(h.app.modal(), Some(&Modal::no_moves(false)));
+}
+
+#[test]
+fn the_final_move_sound_stays_with_the_switch_on_and_off() {
+    let (seed, moves) = find_blocked_stock_game(Variant::TriPeaks);
+    let (last, earlier) = moves.split_last().expect("at least one move");
+    let mut on = resumed_with_dialog(Variant::TriPeaks, seed, earlier, true, true);
+    play_last_move(&mut on, *last);
+    assert_eq!(on.app.modal(), Some(&Modal::no_moves(true)));
+    let mut off = resumed_with_dialog(Variant::TriPeaks, seed, earlier, true, false);
+    play_last_move(&mut off, *last);
+    assert_eq!(off.app.modal(), None);
+    assert!(
+        on.audio.borrow().cues.contains(&SoundCue::StockDeal),
+        "{:?}",
+        on.audio.borrow().cues
+    );
+    assert!(
+        off.audio.borrow().cues.contains(&SoundCue::StockDeal),
+        "{:?}",
+        off.audio.borrow().cues
+    );
+}
+
+#[test]
+fn the_stuck_board_with_the_switch_off_fits_100_by_30_in_every_locale() {
+    let (seed, moves) = find_blocked_stock_game(Variant::TriPeaks);
+    for locale in Locale::offered() {
+        for caps in [TRUE_COLOR, PLAIN] {
+            let mut h =
+                resumed_with_dialog_caps(Variant::TriPeaks, seed, &moves, true, false, caps);
+            h.app.apply(Effect::Apply(Settings {
+                locale,
+                no_moves_dialog: false,
+                ..Settings::default()
+            }));
+            assert_eq!(h.app.modal(), None, "{locale:?}");
+            let screen = h.text();
+            let flat: String = screen.split_whitespace().collect::<Vec<_>>().join(" ");
+            assert!(
+                flat.contains(&*t("board.action.stuck_no_dialog"))
+                    || flat.contains(&*t("board.action.stuck")),
+                "{locale:?} {caps:?}: {flat}"
+            );
+            assert!(
+                screen.lines().all(|line| line.chars().count() <= 100),
+                "{locale:?} {caps:?}"
+            );
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
 }
 
 #[test]

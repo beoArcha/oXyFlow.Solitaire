@@ -100,6 +100,9 @@ pub struct Settings {
     /// What `e` does on the board: off, semi-automatic (to the focused pile), or automatic. An
     /// older saved value without the field loads as `Automatic`.
     pub waste_key: WasteKey,
+    /// Whether the no-moves-left dialog opens by itself when a game has no legal moves. An older
+    /// saved value without the field loads as `true`.
+    pub no_moves_dialog: bool,
     /// Which halos the board draws. An older saved value without the field loads as `Full`.
     pub aura: AuraMode,
     /// Whether the board marks the places a carried run can go (`+` and the target halo). An older
@@ -185,6 +188,7 @@ impl Default for Settings {
             auto_finish: true,
             quick_move: true,
             waste_key: WasteKey::Automatic,
+            no_moves_dialog: true,
             aura: AuraMode::Full,
             target_marks: true,
             full_screen: FullScreen::Auto,

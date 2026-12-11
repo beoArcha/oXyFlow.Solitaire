@@ -296,6 +296,7 @@ impl BoardScreen {
         }
         if let Some(session) = self.session.as_ref()
             && session.game().legal_moves().is_empty()
+            && self.drawn.aids.no_moves_dialog
         {
             return Effect::Open(Modal::no_moves(self.undo_allowed && session.can_undo()));
         }

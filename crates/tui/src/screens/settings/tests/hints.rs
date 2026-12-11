@@ -35,6 +35,7 @@ fn the_aid_rows_and_then_the_game_options_sit_in_their_tabs_in_this_order() {
     let game_options = [
         Field::Aid(Aid::QuickMove),
         Field::Aid(Aid::WasteKey),
+        Field::Aid(Aid::NoMovesDialog),
         Field::GameOption(GameOptionField::KlondikePasses),
         Field::GameOption(GameOptionField::KlondikeEmptyColumn),
         Field::GameOption(GameOptionField::SpiderDeal),
@@ -119,6 +120,20 @@ fn the_focused_aid_row_is_explained_in_every_locale() {
         }
     }
     set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_gameplay_tab_has_the_no_moves_dialog_row_and_it_steps() {
+    let mut h = open_settings();
+    h.resize(140, 46);
+    switch_to_tab(&mut h, Tab::Gameplay);
+    assert!(bare(&line_of(&mut h, "No moves dialog")).ends_with("On"));
+    focus_in_tab(&mut h, Tab::Gameplay, Field::Aid(Aid::NoMovesDialog));
+    h.press(KeyCode::Enter);
+    assert!(!h.app.settings().no_moves_dialog);
+    assert!(bare(&line_of(&mut h, "No moves dialog")).ends_with("Off"));
+    let saved = h.storage.borrow().settings.clone();
+    assert!(saved.is_some_and(|s| !s.no_moves_dialog));
 }
 
 #[test]
