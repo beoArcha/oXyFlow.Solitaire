@@ -72,8 +72,14 @@ fn a_clean_diff_is_one_line() {
 
 #[test]
 fn the_nine_locales_in_the_working_tree_are_clean() {
-    assert!(run(&workspace(), &options(None, None)).is_ok());
-    assert!(run(&workspace(), &options(Some("pl-PL"), None)).is_ok());
+    match run(&workspace(), &options(None, None)) {
+        Ok(()) => {}
+        Err(err) => panic!("all locales differ from en-US: {err:?}"),
+    }
+    match run(&workspace(), &options(Some("pl-PL"), None)) {
+        Ok(()) => {}
+        Err(err) => panic!("pl-PL differs from en-US: {err:?}"),
+    }
 }
 
 #[test]
@@ -93,14 +99,14 @@ fn an_unknown_ref_is_an_error() {
 
 fn write_locale(root: &Path, locale: &str, extra: &str) {
     let dir = root.join("locales").join(locale);
-    assert!(fs::create_dir_all(&dir).is_ok());
+    fs::create_dir_all(&dir).expect("create locale dir");
     for area in Locale::area_names() {
         let text = if area == "common" {
             format!("[x]\nhello = \"Hello {{name}}\"\n{extra}")
         } else {
             String::new()
         };
-        assert!(fs::write(dir.join(format!("{area}.toml")), text).is_ok());
+        fs::write(dir.join(format!("{area}.toml")), text).expect("write locale file");
     }
 }
 

@@ -51,8 +51,12 @@ fn ico_round_trips_entries_including_256() {
 #[test]
 fn truncated_ico_is_an_error() {
     let bytes = ico::build(&[(16, vec![1, 2, 3])]);
-    assert!(ico::parse(&bytes[..bytes.len() - 1]).is_err());
-    assert!(ico::parse(&[0, 0]).is_err());
+    let err = ico::parse(&bytes[..bytes.len() - 1]).expect_err("truncated entry");
+    assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
+    assert!(err.to_string().contains("entry outside the file"), "{err}");
+    let err = ico::parse(&[0, 0]).expect_err("truncated header");
+    assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
+    assert!(err.to_string().contains("truncated header"), "{err}");
 }
 
 #[test]

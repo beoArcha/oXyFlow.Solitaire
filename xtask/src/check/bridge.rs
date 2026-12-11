@@ -95,12 +95,16 @@ mod tests {
                 .to_owned(),
             "test result: ok. 35 passed; 0 failed; 0 ignored; finished in 1.20s".to_owned(),
         ];
-        assert_eq!(count_passed(&tail), TESTS);
+        assert_eq!(count_passed(&tail), 70);
     }
 
     #[test]
     fn lines_that_are_not_a_result_line_do_not_count() {
         assert_eq!(passed("running 60 tests"), None);
+    }
+
+    #[test]
+    fn a_failed_result_line_still_counts_its_passes() {
         assert_eq!(
             passed("test result: FAILED. 1 passed; 1 failed; finished in 0.01s"),
             Some(1)
