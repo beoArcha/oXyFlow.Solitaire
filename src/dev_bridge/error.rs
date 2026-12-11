@@ -72,6 +72,12 @@ pub enum ProtocolError {
     NameOutsideScript,
     #[error("frame name `{0}` must be 1 to 64 characters of a-z, 0-9, `-` and `_`")]
     InvalidFrameName(String),
+    #[error("two outputs name the same file `{0}`")]
+    SameOutputFile(String),
+    #[error("no game is running to export")]
+    NoGameToExport,
+    #[error(transparent)]
+    Export(#[from] crate::snapshot::SnapshotError),
     #[error(transparent)]
     Image(#[from] ImageError),
     #[error("headless step failed")]

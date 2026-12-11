@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use super::ProtocolError;
 use super::images::ImageError;
-use super::manifest::{ExitReason, Manifest, Viewport};
+use super::manifest::{ExitReason, FrameEntry, Manifest, Viewport};
 use super::script::{
     MARKER_FILE, frame_failure_message, is_frame_file, is_ours, scenario_text, validate_name,
 };
@@ -44,9 +44,13 @@ fn a_folder_is_ours_only_with_the_marker_and_the_run_files() {
 fn frames_are_cleared_only_when_every_entry_is_a_frame_file() {
     assert!(is_frame_file("0001-menu.svg"));
     assert!(is_frame_file("12345-frame-7.png"));
+    assert!(is_frame_file("0001-menu.json"));
     assert!(!is_frame_file("notes.txt"));
     assert!(!is_frame_file("001-menu.svg"));
     assert!(!is_frame_file("0001-menu.txt"));
+    assert!(!is_frame_file("0001-My notes.json"));
+    assert!(!is_frame_file("0001-menu.backup.json"));
+    assert!(!is_frame_file("0001-.json"));
 }
 
 #[test]
@@ -81,6 +85,49 @@ fn scenario_paths_use_slashes_on_every_system() {
         scenario_text(Path::new(r"dev\scenarios\menu.jsonl")),
         "dev/scenarios/menu.jsonl"
     );
+}
+
+#[test]
+fn a_frame_without_a_game_leaves_the_json_field_out_of_the_manifest() {
+    let entry = |json: Option<String>| FrameEntry {
+        name: "menu".to_owned(),
+        svg: "frames/0001-menu.svg".to_owned(),
+        png: "frames/0001-menu.png".to_owned(),
+        json,
+        frame_id: 0,
+        cols: 120,
+        rows: 40,
+        width: 1080,
+        height: 760,
+    };
+    let mut manifest = minimal_manifest();
+    manifest.frames = vec![entry(None)];
+    let text = manifest.to_json().unwrap();
+    assert!(
+        !text.contains("\"json\""),
+        "no json field without a game:\n{text}"
+    );
+
+    manifest.frames = vec![entry(Some("frames/0001-menu.json".to_owned()))];
+    let text = manifest.to_json().unwrap();
+    assert!(
+        text.contains("\"json\": \"frames/0001-menu.json\""),
+        "json field with a game:\n{text}"
+    );
+}
+
+fn minimal_manifest() -> Manifest {
+    Manifest {
+        version: "0.6.0",
+        scenario: "dev/menu.jsonl".to_owned(),
+        seed: None,
+        viewports: Vec::new(),
+        elapsed_ms: 0,
+        frames: Vec::new(),
+        errors: Vec::new(),
+        warnings: Vec::new(),
+        exit_reason: ExitReason::Ok,
+    }
 }
 
 #[test]

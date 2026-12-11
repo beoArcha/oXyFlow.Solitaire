@@ -4,6 +4,7 @@
 mod capture;
 pub mod entry;
 mod error;
+mod export;
 mod handlers;
 #[cfg(test)]
 mod image_tests;
