@@ -1,0 +1,169 @@
+{
+  "format": 1,
+  "game": "spider_one",
+  "options": {
+    "klondike_passes": "unlimited",
+    "klondike_any_empty": false,
+    "spider_deal_empty": false,
+    "golf_wrap": false,
+    "golf_king_stops": false,
+    "tripeaks_no_wrap": false,
+    "freecell_cells": "four"
+  },
+  "view": "player",
+  "counters": {
+    "moves": 0,
+    "elapsed_seconds": 0,
+    "recycles": 0,
+    "recycles_left": 0,
+    "deals_left": 5
+  },
+  "piles": [
+    {
+      "code": "S",
+      "count": 50
+    },
+    {
+      "code": "F1"
+    },
+    {
+      "code": "F2"
+    },
+    {
+      "code": "F3"
+    },
+    {
+      "code": "F4"
+    },
+    {
+      "code": "F5"
+    },
+    {
+      "code": "F6"
+    },
+    {
+      "code": "F7"
+    },
+    {
+      "code": "F8"
+    },
+    {
+      "code": "T1",
+      "cards": [
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "TS"
+      ]
+    },
+    {
+      "code": "T2",
+      "cards": [
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "JS"
+      ]
+    },
+    {
+      "code": "T3",
+      "cards": [
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "7S"
+      ]
+    },
+    {
+      "code": "T4",
+      "cards": [
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "AS"
+      ]
+    },
+    {
+      "code": "T5",
+      "cards": [
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "JS"
+      ]
+    },
+    {
+      "code": "T6",
+      "cards": [
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "QS"
+      ]
+    },
+    {
+      "code": "T7",
+      "cards": [
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "JS"
+      ]
+    },
+    {
+      "code": "T8",
+      "cards": [
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "KS"
+      ]
+    },
+    {
+      "code": "T9",
+      "cards": [
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "KS"
+      ]
+    },
+    {
+      "code": "T10",
+      "cards": [
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "2S"
+      ]
+    }
+  ],
+  "legal_moves": [
+    "S",
+    "T1-T2",
+    "T1-T5",
+    "T1-T7",
+    "T2-T6",
+    "T4-T10",
+    "T5-T6",
+    "T6-T8",
+    "T6-T9",
+    "T7-T6"
+  ],
+  "rules": "Spider\n\nGoal: assemble eight complete same-suit runs from King down to Ace and move them to the foundations.\n\nLayout: 104 cards. Ten tableau columns: the first 4 hold 6 cards, the other 6 hold 5, top\ncards face up. The stock holds the other 50 cards. There are 8 foundations.\n\nMoves:\n- Tableau builds down by rank, any suit.\n- Only a descending same-suit run may move as a group.\n- An empty column takes any card or run.\n- A complete same-suit King-to-Ace run on top of a column moves automatically to the first\n  free foundation; the card beneath then flips. No moves come from the foundations.\n\nStock: deals one face-up card onto each of the 10 columns. It is not allowed while a column\nis empty (unless the spider_deal_empty option allows it) or when the stock is empty.\n\nVariants: 1 suit (8 spades), 2 suits (4 spades and 4 hearts), 4 suits (two full decks).\n\nWinning: 8 complete runs on the foundations.\n",
+  "guide": "How to read this export\n\nThis text describes one solitaire game in progress. It is written for a reader who cannot\nsee the board, so every card, pile and move has a short code.\n\nFields, in order:\n- format: the version of this export format.\n- game: the stable name of the variant (for example klondike_one, free_cell, tri_peaks).\n- options: the rule options of this game. The game in the \"game\" field reads only the\n  options that belong to it; the rest stand at their defaults.\n- view: player or full (see below).\n- counters: moves made so far, elapsed_seconds, and the stock counters that apply:\n  recycles made, recycles_left (absent when the stock is unlimited or the game has no\n  stock), and deals_left where a stock deal remains.\n- piles: every pile of the game, each with its code and its cards from bottom to top.\n  In the player view the stock pile instead has a count and no cards.\n- legal_moves: the codes of the moves that can be played now.\n- rules: how this game is played.\n- guide: this text.\n- seed and moves (full view only): the deal's seed as a decimal string, and the codes of\n  every move played from the start. Replaying them from the seed reproduces this position.\n\nCard codes: rank then suit. Ranks are A 2 3 4 5 6 7 8 9 T J Q K (T is ten); suits are\nS spades, H hearts, D diamonds, C clubs. A code is read rank first, then suit: the ace of\nspades is written rank A then suit S, the ten of hearts rank T then suit H. XX is a\nface-down card whose face is not shown.\n\nPile codes: S stock, W waste, T1.. tableau, F1.. foundation, C1.. free cell, R1.. reserve,\nand P<row>.<position> for a pyramid or TriPeaks peak position. Indexes start at 1. The\nbottom of a pile is listed first, so the last card of a pile is its top card.\n\nMove codes: <from>-<to> moves cards between piles, with x<n> appended when more than one\ncard moves (T2-T5x3 moves 3 cards from tableau 2 to tableau 5). S alone turns the stock.\nA removal names its places (W-P4.2 removes the pair at both; W- removes a lone king).\n\nThe two views:\n- player (the default): what a player at the board can see. Face-down cards are XX, the\n  stock gives only its count, and there is no seed and no move history. You cannot know\n  which cards are hidden, the order of the stock, or what was played before. Do not guess\n  hidden cards; say they are unknown when a question needs them.\n- full: for a fault report. Every card by its face, the stock in order, the seed, and all\n  moves played from the start.\n\nTo answer questions about the position: the top card of a pile is the last card listed for\nit. legal_moves lists every move the rules allow right now; naming one of those codes is\nhow a move is described.\n"
+}
