@@ -26,6 +26,8 @@ pub struct FrameEntry {
     pub name: String,
     pub svg: String,
     pub png: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub json: Option<String>,
     pub frame_id: u64,
     pub cols: u16,
     pub rows: u16,

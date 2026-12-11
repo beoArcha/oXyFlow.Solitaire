@@ -1,6 +1,9 @@
-use serde_json::Value;
+use serde_json::{Value, json};
 
-use super::support::program::{bridge, bridge_responses, run_with_input};
+use super::support::program::{
+    bridge, bridge_responses, bridge_values, frame_files, path_arg, read_bytes, read_json,
+    run_script, run_with_input, stderr_of, write_scenario,
+};
 
 fn find_cell(text_frame: &str, needle: &str) -> Option<(u16, u16)> {
     text_frame.lines().enumerate().find_map(|(row, line)| {
@@ -255,5 +258,302 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
     assert_eq!(log_warnings[0]["severity"], "warning");
     assert_eq!(log_warnings[0]["frame_id"], 3);
     assert!(log_warnings[0]["rect"].is_object());
+    Ok(())
+}
+
+#[test]
+fn snapshot_writes_the_game_export_beside_the_pictures_of_the_same_frame() -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let svg_path = dir.path().join("frame.svg");
+    let png_path = dir.path().join("frame.png");
+    let json_path = dir.path().join("frame.json");
+    let player_path = dir.path().join("player.json");
+    let (code, responses) = bridge_values(
+        &["--dev-bridge"],
+        &[
+            json!({"cmd": "start", "game": "klondike", "seed": 12345, "include_state": false}),
+            json!({"cmd": "tick", "ms": 2000, "include_state": false}),
+            json!({"cmd": "snapshot", "include_state": false, "include_text": false,
+                "svg_path": path_arg(&svg_path), "png_path": path_arg(&png_path),
+                "json_path": path_arg(&json_path)}),
+            json!({"cmd": "snapshot", "include_state": false, "include_text": false,
+                "json_path": path_arg(&player_path), "view": "player"}),
+        ],
+    )?;
+    assert_eq!(code, 0);
+    assert!(responses.iter().all(|r| r["ok"] == true), "{responses:?}");
+    let snap = &responses[2];
+    assert_eq!(snap["frame_id"], responses[1]["frame_id"]);
+    let reported = snap["json"].as_str().unwrap_or_default().replace('\\', "/");
+    assert_eq!(reported, path_arg(&json_path).replace('\\', "/"));
+    let images = snap["images"].as_array().ok_or("images missing")?;
+    let formats: Vec<&str> = images
+        .iter()
+        .map(|image| image["format"].as_str().unwrap_or_default())
+        .collect();
+    assert_eq!(
+        formats,
+        ["svg", "png"],
+        "the export is not an image: {images:?}"
+    );
+
+    let export = read_json(&json_path)?;
+    assert_eq!(
+        export["view"], "full",
+        "the developer default view: {export}"
+    );
+    assert_eq!(export["seed"], "12345");
+    assert_eq!(export["counters"]["elapsed_seconds"], 2);
+    assert_eq!(export["counters"]["moves"], 0);
+    assert_eq!(export["moves"], json!([]));
+    assert!(
+        export["piles"]
+            .as_array()
+            .is_some_and(|piles| !piles.is_empty())
+    );
+
+    assert_eq!(responses[3]["frame_id"], snap["frame_id"]);
+    let player = read_json(&player_path)?;
+    assert_eq!(player["view"], "player");
+    assert!(
+        player.get("seed").is_none(),
+        "no seed in the player view: {player}"
+    );
+    assert!(
+        player.get("moves").is_none(),
+        "no moves in the player view: {player}"
+    );
+    Ok(())
+}
+
+#[test]
+fn snapshot_json_path_without_a_game_is_an_error_and_writes_no_picture() -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let svg_path = dir.path().join("menu.svg");
+    let json_path = dir.path().join("menu.json");
+    let (code, responses) = bridge_values(
+        &["--dev-bridge"],
+        &[
+            json!({"cmd": "start", "game": "menu", "include_state": false}),
+            json!({"cmd": "snapshot", "include_state": false, "include_text": false,
+                "svg_path": path_arg(&svg_path), "json_path": path_arg(&json_path)}),
+            json!({"cmd": "snapshot", "include_state": false, "include_text": false}),
+        ],
+    )?;
+    assert_eq!(code, 0);
+    assert_eq!(responses[1]["ok"], false);
+    assert_eq!(responses[1]["frame_id"], 0);
+    let error = responses[1]["error"].as_str().unwrap_or_default();
+    assert!(
+        error.contains("no game is running to export"),
+        "error: {error}"
+    );
+    assert!(!svg_path.exists(), "no picture is written without a game");
+    assert!(!json_path.exists());
+    assert_eq!(
+        responses[2]["ok"], true,
+        "the session stays alive: {responses:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn snapshot_outputs_that_share_a_file_are_refused_and_nothing_is_written() -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let shared = dir.path().join("deal.out");
+    let path = path_arg(&shared);
+    let (code, responses) = bridge_values(
+        &["--dev-bridge"],
+        &[
+            json!({"cmd": "start", "game": "klondike", "seed": 12345, "include_state": false}),
+            json!({"cmd": "snapshot", "svg_path": path, "json_path": path}),
+            json!({"cmd": "snapshot", "png_path": path, "json_path": path}),
+            json!({"cmd": "snapshot", "svg_path": path, "png_path": path}),
+        ],
+    )?;
+    assert_eq!(code, 0);
+    for response in &responses[1..4] {
+        assert_eq!(response["ok"], false);
+        let error = response["error"].as_str().unwrap_or_default();
+        assert!(
+            error.contains("two outputs name the same file"),
+            "error names the cause: {error}"
+        );
+    }
+    assert!(!shared.exists(), "a refused snapshot writes no file");
+    Ok(())
+}
+
+#[test]
+fn snapshot_json_path_into_a_missing_folder_is_ok_false_and_the_pictures_stay() -> Result<(), String>
+{
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let svg_path = dir.path().join("deal.svg");
+    let missing = dir.path().join("no-such-folder");
+    let json_path = missing.join("deal.json");
+    let (code, responses) = bridge_values(
+        &["--dev-bridge"],
+        &[
+            json!({"cmd": "start", "game": "klondike", "seed": 12345, "include_state": false}),
+            json!({"cmd": "snapshot", "include_state": false, "include_text": false,
+                "svg_path": path_arg(&svg_path), "json_path": path_arg(&json_path)}),
+            json!({"cmd": "snapshot", "include_state": false, "include_text": false}),
+        ],
+    )?;
+    assert_eq!(code, 0);
+    assert_eq!(responses[1]["ok"], false);
+    assert_eq!(responses[1]["frame_id"], 0);
+    let error = responses[1]["error"].as_str().unwrap_or_default();
+    assert!(error.contains("deal.json"), "error names the path: {error}");
+    assert!(
+        error.contains("does not exist"),
+        "error names the cause: {error}"
+    );
+    assert!(
+        responses[1].get("json").is_none(),
+        "no json reported: {responses:?}"
+    );
+    assert!(
+        responses[1].get("images").is_none(),
+        "images omitted as for pictures: {responses:?}"
+    );
+    assert!(
+        svg_path.exists(),
+        "the picture written before the export stays"
+    );
+    assert!(!missing.exists(), "the folder is never created");
+    assert_eq!(
+        responses[2]["ok"], true,
+        "the session stays alive: {responses:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn a_script_writes_the_export_beside_each_game_picture_and_lists_it_in_the_manifest()
+-> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let scenario = write_scenario(
+        dir.path(),
+        "export.jsonl",
+        &[
+            r#"{"cmd":"start","game":"menu"}"#,
+            r#"{"cmd":"snapshot","name":"menu"}"#,
+            r#"{"cmd":"start","game":"klondike","seed":12345}"#,
+            r#"{"cmd":"tick","ms":2000}"#,
+            r#"{"cmd":"snapshot","name":"board"}"#,
+            r#"{"cmd":"quit"}"#,
+        ],
+    )?;
+    let first = dir.path().join("first");
+    let second = dir.path().join("second");
+    for out in [&first, &second] {
+        let output = run_script(&scenario, out, &[])?;
+        assert_eq!(
+            output.status.code(),
+            Some(0),
+            "stderr: {}",
+            stderr_of(&output)
+        );
+    }
+    assert_eq!(
+        frame_files(&first)?,
+        [
+            "0001-menu.png",
+            "0001-menu.svg",
+            "0002-board.json",
+            "0002-board.png",
+            "0002-board.svg"
+        ]
+    );
+    let manifest = read_json(&first.join("manifest.json"))?;
+    assert_eq!(manifest["errors"], json!([]));
+    let frames = manifest["frames"]
+        .as_array()
+        .ok_or("frames is not a list")?;
+    assert!(
+        frames[0].get("json").is_none(),
+        "menu frame has no export: {frames:?}"
+    );
+    assert_eq!(frames[1]["json"], "frames/0002-board.json");
+    assert_eq!(frames[1]["frame_id"], 1);
+    let export = read_json(&first.join("frames").join("0002-board.json"))?;
+    assert_eq!(
+        export["view"], "full",
+        "the developer default view: {export}"
+    );
+    assert_eq!(export["counters"]["elapsed_seconds"], 2);
+
+    for name in [
+        "0002-board.json",
+        "0002-board.svg",
+        "logs.jsonl",
+        "manifest.json",
+    ] {
+        let a = if name.starts_with("0002") {
+            read_bytes(&first.join("frames").join(name))?
+        } else {
+            read_bytes(&first.join(name))?
+        };
+        let b = if name.starts_with("0002") {
+            read_bytes(&second.join("frames").join(name))?
+        } else {
+            read_bytes(&second.join(name))?
+        };
+        assert_eq!(a, b, "{name} identical across runs");
+    }
+
+    let rerun = run_script(&scenario, &first, &[])?;
+    assert_eq!(
+        rerun.status.code(),
+        Some(0),
+        "stderr: {}",
+        stderr_of(&rerun)
+    );
+    assert_eq!(
+        frame_files(&first)?.len(),
+        5,
+        "a rerun clears the earlier json frames"
+    );
+    Ok(())
+}
+
+#[test]
+fn a_script_refuses_json_path_but_accepts_the_view() -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let scenario = write_scenario(
+        dir.path(),
+        "refusals.jsonl",
+        &[
+            r#"{"cmd":"start","game":"klondike","seed":7}"#,
+            r#"{"cmd":"snapshot","name":"own","json_path":"x.json"}"#,
+            r#"{"cmd":"snapshot","name":"board","view":"player"}"#,
+            r#"{"cmd":"quit"}"#,
+        ],
+    )?;
+    let out = dir.path().join("out");
+    let output = run_script(&scenario, &out, &[])?;
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "stderr: {}",
+        stderr_of(&output)
+    );
+    let manifest = read_json(&out.join("manifest.json"))?;
+    let errors = manifest["errors"]
+        .as_array()
+        .ok_or("errors is not a list")?;
+    assert_eq!(errors.len(), 1, "one refusal: {manifest}");
+    let message = errors[0]["message"].as_str().unwrap_or_default();
+    assert!(
+        message.contains("`json_path` is not allowed in a script"),
+        "message: {message}"
+    );
+    assert_eq!(
+        frame_files(&out)?,
+        ["0001-board.json", "0001-board.png", "0001-board.svg"]
+    );
+    let export = read_json(&out.join("frames").join("0001-board.json"))?;
+    assert_eq!(export["view"], "player", "the view is accepted: {export}");
     Ok(())
 }

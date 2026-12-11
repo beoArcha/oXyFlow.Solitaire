@@ -3,6 +3,8 @@
 use oxysol_tui::{CellPos, FocusSnapshot, LayoutWarning, OverlayKind, ScreenKind, UiSnapshot};
 use serde::{Deserialize, Serialize};
 
+use crate::snapshot::View;
+
 use super::capture::ImageInfo;
 
 /// Columns of a `start` that names none, and of the bridge's own default session.
@@ -124,6 +126,8 @@ pub struct SnapshotArgs {
     pub include_state: bool,
     pub svg_path: Option<String>,
     pub png_path: Option<String>,
+    pub json_path: Option<String>,
+    pub view: Option<View>,
     pub scale: Option<u32>,
     pub name: Option<String>,
 }
@@ -207,6 +211,8 @@ pub struct Response {
     pub events: Vec<BridgeEvent>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub images: Vec<ImageInfo>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub json: Option<String>,
     pub warnings: Vec<LayoutWarning>,
 }
 
@@ -220,6 +226,7 @@ impl Response {
             text_frame: None,
             events: Vec::new(),
             images: Vec::new(),
+            json: None,
             warnings: Vec::new(),
         }
     }
