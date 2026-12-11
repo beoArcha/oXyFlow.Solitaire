@@ -46,7 +46,7 @@ kind = "music"
 title = "Windows Down"
 tags = ["in-game", "pop"]
 file = "music/pop_2.mid"
-sha512 = "0e4d0e1ef52b6119666b254f6ef248a547351d94b7c69a58d979b17c6533ff19522241e54671cc2b02e71137ff1594c5e2a1c1ef1e14b99350463dda4cb955c6"
+sha512 = "33ae2166896870966e94b94fdab8cfb10c7df0a11f6b2a690213efc88a89f3cfc219d51670161399543b401fdeee3d6bb204e0b204efa1e0fb8adad151327038"
 
 [[sound]]
 id = "drum_roll_1"
