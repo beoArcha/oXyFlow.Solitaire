@@ -354,10 +354,16 @@ lead | C4:1 |
         short_music.as_bytes(),
     );
     let outcome = build_at(dir.path()).unwrap();
-    let texts: Vec<String> = outcome.diagnostics.iter().map(ToString::to_string).collect();
+    let texts: Vec<String> = outcome
+        .diagnostics
+        .iter()
+        .map(ToString::to_string)
+        .collect();
     assert!(
-        texts.iter().any(|d| d.contains("assets/audio/music/custom.mst")
-            && d.contains("duration 2 s is out of range for `music`, expected 60..=120 s")),
+        texts
+            .iter()
+            .any(|d| d.contains("assets/audio/music/custom.mst")
+                && d.contains("duration 2 s is out of range for `music`, expected 60..=120 s")),
         "expected duration diagnostic, got: {texts:?}"
     );
     assert_eq!(outcome.written_files, 0);

@@ -87,7 +87,13 @@ fn the_three_seeds_nearest_the_quintile_median_are_picked_by_seed_on_ties() {
     let picks = pick(&sorted);
     assert_eq!(
         picks,
-        Some([[1, 2, 3], [7, 8, 9], [13, 14, 15], [19, 20, 21], [25, 26, 27]])
+        Some([
+            [1, 2, 3],
+            [7, 8, 9],
+            [13, 14, 15],
+            [19, 20, 21],
+            [25, 26, 27]
+        ])
     );
 }
 
