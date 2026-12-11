@@ -25,11 +25,12 @@ In this order (the contract of P8-34):
 # The two views
 
 The **player view** (the default) is what a player at the board can see: a face-down card is
-`XX`, the stock pile gives only its `count` and no cards, and there is no seed, no move
+`XX`, the stock pile gives its `count` and names only the face-up cards on its top (Pyramid
+shows its stock top; elsewhere the stock lists no cards), and there is no seed, no move
 history and no redo tail. Nothing in the text names a hidden card.
 
-The **full view** is for a fault report: every card by its face, the stock in order, the
-seed, and every move played from the start. Replaying `moves` from `seed` under `options`
+The **full view** is for a fault report: every card by its face, the stock in order, a
+`face_down` count on each pile with cards lying face down at its bottom, the seed, and every move played from the start. Replaying `moves` from `seed` under `options`
 reproduces the position exactly (the test `full_moves_replay_from_the_seed_to_the_same_state`
 checks this).
 

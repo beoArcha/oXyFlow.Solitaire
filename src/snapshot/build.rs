@@ -77,8 +77,9 @@ fn pile_export(variant: Variant, pile: &PileSnapshot, full: bool) -> PileExport 
     if !full && pile.pile == PileRef::Stock {
         return PileExport {
             code,
-            cards: Vec::new(),
+            cards: visible_stock_cards(pile),
             count: Some(pile.cards.len()),
+            face_down: None,
         };
     }
     let card = |table_card: &oxysol_core::TableCard| {
@@ -92,7 +93,28 @@ fn pile_export(variant: Variant, pile: &PileSnapshot, full: bool) -> PileExport 
         code,
         cards: pile.cards.iter().map(card).collect(),
         count: None,
+        face_down: full
+            .then(|| face_down_below(pile))
+            .filter(|&count| count > 0),
     }
+}
+
+/// The face-up cards at the top of a stock (Pyramid shows its top card): visible at the
+/// board, so the player view names them, while the rest of the stock stays a count.
+fn visible_stock_cards(pile: &PileSnapshot) -> Vec<String> {
+    let hidden = pile
+        .cards
+        .iter()
+        .rposition(|card| !card.face_up)
+        .map_or(0, |index| index + 1);
+    pile.cards[hidden..]
+        .iter()
+        .map(|card| card_code(card.card))
+        .collect()
+}
+
+fn face_down_below(pile: &PileSnapshot) -> usize {
+    pile.cards.iter().take_while(|card| !card.face_up).count()
 }
 
 fn codes(variant: Variant, moves: &[Move]) -> Vec<String> {

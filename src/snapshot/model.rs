@@ -59,11 +59,15 @@ pub struct Counters {
 pub struct PileExport {
     /// The pile's code (`T3`, `F1`, `S`, `P4.2`, ...).
     pub code: String,
-    /// The card codes, bottom to top; left out when the pile is empty or is the player
-    /// view's stock.
+    /// The card codes, bottom to top; left out when empty. The player view's stock lists
+    /// only its face-up top cards (Pyramid), the rest is in `count`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cards: Vec<String>,
     /// How many cards the pile holds; only the player view's stock gives a count.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub count: Option<usize>,
+    /// The full view only: how many cards at the bottom of the pile lie face down at the
+    /// board; left out when none do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub face_down: Option<usize>,
 }

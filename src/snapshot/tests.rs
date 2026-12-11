@@ -229,15 +229,59 @@ fn player_stock_gives_only_its_count() {
 }
 
 #[test]
-fn pyramid_stock_top_is_masked_in_the_player_view() {
+fn pyramid_stock_top_is_visible_in_the_player_view() {
     let session = fresh(Variant::Pyramid(PyramidRules::Relaxed));
-    let full = parse_json(&export(&session, View::Full, Format::Json, 0).unwrap());
-    let full_stock = full.piles.iter().find(|pile| pile.code == "S").unwrap();
-    assert_eq!(full_stock.cards.last().map(String::as_str), Some("TC"));
+
     let player = parse_json(&export(&session, View::Player, Format::Json, 0).unwrap());
-    let player_stock = player.piles.iter().find(|pile| pile.code == "S").unwrap();
-    assert_eq!(player_stock.count, Some(full_stock.cards.len()));
-    assert!(player_stock.cards.is_empty());
+
+    let stock = player.piles.iter().find(|pile| pile.code == "S").unwrap();
+    assert_eq!(stock.cards, vec!["TC".to_owned()]);
+    assert_eq!(stock.count, Some(24));
+}
+
+#[test]
+fn full_view_counts_the_face_down_cards_of_a_pile() {
+    let session = fresh(Variant::Klondike(DrawCount::One));
+
+    let full = parse_json(&export(&session, View::Full, Format::Json, 0).unwrap());
+
+    let face_down: Vec<Option<usize>> = full
+        .piles
+        .iter()
+        .filter(|pile| pile.code.starts_with('T'))
+        .map(|pile| pile.face_down)
+        .collect();
+    assert_eq!(
+        face_down,
+        vec![None, Some(1), Some(2), Some(3), Some(4), Some(5), Some(6)]
+    );
+}
+
+#[test]
+fn face_down_cards_always_lie_below_the_face_up_ones() {
+    let sessions = Variant::ALL
+        .iter()
+        .flat_map(|&variant| [fresh(variant), played(variant, 40)]);
+
+    let misplaced: Vec<String> = sessions
+        .flat_map(|session| {
+            let variant = session.variant();
+            session
+                .game()
+                .piles()
+                .into_iter()
+                .filter(|pile| {
+                    pile.cards
+                        .iter()
+                        .skip_while(|card| !card.face_up)
+                        .any(|card| !card.face_up)
+                })
+                .map(move |pile| format!("{variant:?} {:?}", pile.pile))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+
+    assert!(misplaced.is_empty(), "{misplaced:?}");
 }
 
 #[test]
