@@ -27,8 +27,8 @@ P6-10, P6-11, P6-15, P6-17, P7-13, O-119, O-137 and P8-06 came here from phase 7
 
 On 2026-12-06 (decision T-70, `docs/tech/solver-review-2026-12.md`) lane C became small pull requests towards one shared
 solver engine: the new cards P8-58 to P8-61, P6-15 narrowed to Pyramid with the Yukon family split off as P8-61, and the
-core half of P8-31 split off as P8-59. Solvers of new games are not on the release path: the Scorpion family is an
-optional tail of lane C, Canfield and La Belle Lucie are post-0.9 backlog.
+core half of P8-31 split off as P8-59. Solvers of new games are not on the phase 8 path: the Scorpion family and
+Canfield get theirs in phase 9 (P9-27, P9-28, decision T-82), and La Belle Lucie's is post-0.9 backlog.
 
 Order of work: the section "Order of work and pairs" below (decision T-68).
 
@@ -60,7 +60,7 @@ in the order of T-70, during steps 1 to 3. Lane A starts P8-29 only after them.
 | P7-13 | the solver for the game options | new tables per option |
 | O-137 | the rest onto the engine, legacy paths removed, the curated table again | curated table only |
 | P6-11 → P6-10 | hints off the redraw path; what a hint may know | — |
-| optional tail | a Scorpion family solver, only when the lane has time; otherwise post-0.9 backlog | — |
+| optional tail | none: the Scorpion family solver moved to phase 9 as P9-27 (T-82) | — |
 
 Every card of lane C changes `crates/core/src/solver/**`, so they run one after another, never two at once. Each measures
 alone, with nothing else running `cargo`.
@@ -477,8 +477,8 @@ the old paths go last (O-137). The order of lane C is in "Order of work and pair
   `docs/wiki/rules/canfield.md` (new), `docs/tech/architecture.md` (the games list)
 - **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
 - **Scope:** Canfield as a module of `oxysol-core` on the game contract, with its reserve pile, its stock and the
-  foundation rule as in the confirmed rules text. No solver in this card: the Canfield solver is post-0.9 backlog
-  (decision T-70), so the winnable option stays off for Canfield. Entry, rules tab and rules page as in P4-10.
+  foundation rule as in the confirmed rules text. No solver in this card: the Canfield solver is P9-28
+  (decision T-82), so the winnable option stays off for Canfield until then. Entry, rules tab and rules page as in P4-10.
 - **Acceptance:** engine tests for the reserve, the stock and the foundations; the same seed gives the same deal; the
   variant is stored and read back; both locales.
 

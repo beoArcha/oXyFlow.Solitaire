@@ -22,7 +22,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 19 | 55 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 39 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, solvers for the Scorpion family and Canfield, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 41 |
 
 ## Roles
 
@@ -104,7 +104,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
    files share a pull request. **Milestone: 0.8.**
 9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-04 (Medium) →
-   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15 and P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, done before U-03 →
+   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, done before U-03 →
    seven languages (T-62): P9-16 and P9-17 at any point before, then P9-18 to P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
 
@@ -578,7 +578,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-13 | Pop piece 4 | Medium | P8-09 to P8-12, P9-09 | TODO |
 | P9-14 | Electro piece 4 | Medium | P8-09 to P8-12, P9-10 | TODO |
 | P9-15 | Calm piece 4 | Medium | P8-09 to P8-12, P9-11 | TODO |
-| P9-26 | Winnable check: how hard is the win? | Medium | O-115, O-137, P9-06 | TODO |
+| P9-27 | Solver: the Scorpion family | Medium | O-137 | TODO |
+| P9-28 | Solver: Canfield | Medium | O-137, P8-05 | TODO |
+| P9-26 | Winnable check: how hard is the win? | Medium | O-115, O-137, P9-06, P9-27, P9-28 | TODO |
 | P9-16 | Text width: characters that take two cells | Medium | — | TODO |
 | P9-17 | Seven new languages: the list, plural rules and flags | Small | — | TODO |
 | P9-18 | Translation: Czech (`cs-CZ`) | Small | P9-17, P9-05 to P9-07, P9-26 | TODO |
