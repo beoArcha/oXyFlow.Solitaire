@@ -17,6 +17,14 @@ file = "music/electro_1.mid"
 sha512 = "4ca03e11ad4b9c5ff14987a8ddf68625d6ea2e9a14be4918d69e91f06701671cef53603215401ccbdebf986342a89dc50733da7c9e4fdb37caf82b756b1b80ef"
 
 [[sound]]
+id = "electro_2"
+kind = "music"
+title = "Green Wave"
+tags = ["in-game", "electro"]
+file = "music/electro_2.mid"
+sha512 = "1cf11aa979a35da024729a21991514721a85011839d90b9daaffe5ec6e912fee59d7c6d683ffdd2b7e42531e7fa26f2ccf739822d8f397506904e1b14f618ebf"
+
+[[sound]]
 id = "jazz_1"
 kind = "music"
 title = "Blue Tableau"
