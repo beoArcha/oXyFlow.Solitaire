@@ -607,7 +607,9 @@ pub struct NullClipboard;                                // every copy fails wit
 - **Modals:** while a modal is open it takes all input, and the board clock stops. `overlay::handle`
   returns `None` (stay open) or `Some(effect)` (close, then apply). The six text dialogs (pause, confirm,
   graphics check, alert, search, no moves) are the `TextDialog` sub-enum and share one size, drawing, focus
-  ring, Enter and Esc; the win screen is `WinDialog`. Every match on `Modal` and `TextDialog` is exhaustive,
+  ring, Enter and Esc; the win screen is `WinDialog`. Centred dialogs draw through `dialog::draw_box`, which
+  clears the frame plus one cell of margin at its sides, so nothing under a dialog touches its left or right border
+  (P8-66). Every match on `Modal` and `TextDialog` is exhaustive,
   so a new dialog cannot inherit a default. Ctrl+C is the one key `App` takes
   before the modal layer: it opens the quit question as a layer of its own (`App::quit_asked`, the focused
   button), built as a `Modal::Text(TextDialog::Confirm)` only for its drawing and its answers (under the
@@ -630,7 +632,10 @@ pub struct NullClipboard;                                // every copy fails wit
   height, `overlay::dock::split_for`: its width is the room beyond the board's minimum width (`BOARD_MIN_WIDTH`),
   between the active `DockScale`'s `min_width` and `max_width` (30 and 60 columns at the default `M` step), and
   the rest of the screen (the board) draws beside it. Below the active step's `standard_min_width` (130 columns at
-  `M`) it stays centred and a note says so. Its text is word-wrapped and scrolls by wrapped lines (`dock/dock_view.rs`);
+  `M`) it stays centred and a note names the remembered side and that width, taken from the scale
+  table, never from the translated text. Its title shortens with the ellipsis of the glyph set
+  (`widgets/text.rs::clip_end`) before it reaches the placement button, keeping one border cell
+  between the title and the button, which stays whole. Its text is word-wrapped and scrolls by wrapped lines (`dock/dock_view.rs`);
   Keys is one column of topics whose shortcut rows have two columns (O-77): a 12-column key column and the
   description beside it, wrapping under itself; a key longer than 10 characters, or a description word wider than its
   column, puts the key on its own line and the description indented below. Keys: while it is open the board keeps the keys (its clock runs) until F6 gives the
@@ -675,7 +680,8 @@ pub struct NullClipboard;                                // every copy fails wit
   drawn from `Deps::seeds` only while the history has a game to replay.
 - **How to play (P3-10, O-14, O-15):** `Modal::Help(HelpWindow)` holds the three tabs (`HelpKeys` the keys table,
   `HowToPlay { rules, scroll }` the rules pages and `CommandLine { scroll }` the options of `oxysol --help`) and forms the help
-  window (`widgets/overlay/`): three top tabs ("Keys", "Rules" and "Command line") switch between them by
+  window (`widgets/overlay/`): its centred box is as wide as the widest text any offered locale needs at
+  the active scale step, the same outer width in every language (P8-66). Three top tabs ("Keys", "Rules" and "Command line") switch between them by
   Tab / Shift+Tab (all tabs, wrapping), Left-Right (Keys and Command line), `?` and `i` and mouse clicks.
   The Command line tab (`overlay/command_line.rs`) shows the `cli.help` text, the same key `--help` prints, so
   the two cannot differ; it scrolls by Up/Down/PgUp/PgDn/Home/End and the wheel inside the box of the Keys tab. The rules tab (`widgets/overlay/how_to_play/`)
