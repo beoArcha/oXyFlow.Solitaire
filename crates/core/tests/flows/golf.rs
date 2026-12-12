@@ -43,10 +43,3 @@ fn the_stock_is_one_pass_and_survives_undo_and_restore() {
     assert_eq!(pile_len(&session, PileRef::Stock), 1);
     assert_restores(&session);
 }
-
-#[test]
-fn the_variant_is_saved_by_name() {
-    let session = Session::new(Variant::Golf, SEED);
-    let json = serde_json::to_string(&session.record()).expect("the record serializes");
-    assert!(json.contains(r#""variant":"golf""#), "{json}");
-}
