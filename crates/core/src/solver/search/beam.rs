@@ -46,7 +46,6 @@ struct Beam<'a, M: Model> {
     seen: Seen<M::Key>,
     history: Vec<HistoryEntry<M::Step>>,
     candidates: StepBuf<M::Step>,
-    sink: Vec<Move>,
 }
 
 /// Searches from `root` (settled and alive) with `used` positions already spent and `limit` as the
@@ -75,7 +74,6 @@ pub(in crate::solver) fn search<M: Model>(
             step: None,
         }],
         candidates: StepBuf::new(),
-        sink: Vec::new(),
     };
     let mut beam = vec![BeamItem {
         state: root.clone(),
@@ -125,8 +123,7 @@ impl<M: Model> Beam<'_, M> {
                 });
             }
             let mut child = item.state.clone();
-            self.sink.clear();
-            child.apply(step, &mut self.sink);
+            child.apply(step);
             if child.is_dead() || !self.seen.insert(child.key()) {
                 continue;
             }

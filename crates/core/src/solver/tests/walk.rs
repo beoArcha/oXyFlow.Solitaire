@@ -56,7 +56,7 @@ pub(in crate::solver) fn check_steps<M: Model>(
         for step in steps.iter().take(STEPS_CHECKED) {
             let mut child = position.clone();
             let mut moves = Vec::new();
-            child.apply(step, &mut moves);
+            child.replay(step, &mut moves);
             let mut fresh = deal(variant, seed);
             for &mv in history.iter().chain(&moves) {
                 fresh.apply(mv).unwrap();

@@ -34,7 +34,9 @@ impl Model for Spin {
         out.extend(0..DUPLICATES);
     }
 
-    fn apply(&mut self, _: u16, _: &mut Vec<Move>) {}
+    fn apply(&mut self, _: u16) {}
+
+    fn replay(&mut self, _: u16, _: &mut Vec<Move>) {}
 
     fn settle(&mut self, _: &mut Vec<Move>) {}
 }

@@ -89,7 +89,6 @@ fn search_with<M: Model, V: VisitedSet<M::Key>>(
     };
     let mut stack = vec![arena.frame(root.clone())];
     let mut path: Vec<M::Step> = Vec::new();
-    let mut sink = Vec::new();
     loop {
         let Some(top) = stack.last_mut() else {
             return (
@@ -117,8 +116,7 @@ fn search_with<M: Model, V: VisitedSet<M::Key>>(
             );
         }
         let mut child = top.state.clone();
-        sink.clear();
-        child.apply(step, &mut sink);
+        child.apply(step);
         if child.is_dead() || !seen.insert(child.key()) {
             continue;
         }

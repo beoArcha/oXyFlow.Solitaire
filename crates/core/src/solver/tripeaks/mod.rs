@@ -11,7 +11,9 @@ pub(in crate::solver) use position::Position;
 
 use crate::moves::Move;
 use crate::pile::PileRef;
-use crate::solver::search::{Finisher, Model, Searched, StepBuf, run_depth_first_table};
+use crate::solver::search::{
+    Finisher, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_table,
+};
 use position::PLACES;
 use steps::Step;
 
@@ -21,14 +23,14 @@ fn peak(at: usize) -> PileRef {
 }
 
 impl Position {
-    fn play_step(&mut self, step: Step, moves: &mut Vec<Move>) {
+    fn play_step(&mut self, step: Step, sink: &mut impl MoveSink) {
         match step {
             Step::Draw => {
-                moves.push(Move::Stock);
+                sink.emit(|| Move::Stock);
                 self.draw();
             }
             Step::Play(at) => {
-                moves.push(Move::Transfer {
+                sink.emit(|| Move::Transfer {
                     from: peak(usize::from(at)),
                     to: PileRef::Waste,
                     count: 1,
@@ -62,7 +64,11 @@ impl Model for Position {
         self.ordered(out);
     }
 
-    fn apply(&mut self, step: Step, moves: &mut Vec<Move>) {
+    fn apply(&mut self, step: Step) {
+        self.play_step(step, &mut NoMoves);
+    }
+
+    fn replay(&mut self, step: Step, moves: &mut Vec<Move>) {
         self.play_step(step, moves);
     }
 

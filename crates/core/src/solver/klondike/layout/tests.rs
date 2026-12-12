@@ -91,7 +91,7 @@ fn random_reachable_positions_come_back_from_a_dealt_and_a_mid_game_root() {
                     break;
                 };
                 let before = position.found;
-                position.apply(step, &mut Vec::new());
+                position.apply(step);
                 shown.card_back_from_a_foundation |=
                     (0..SUITS).any(|suit| position.found[suit] < before[suit]);
                 shown.add(&root, &position);
@@ -116,7 +116,7 @@ fn every_position_of_a_random_game_is_a_root_and_so_are_its_children() {
             root.steps(&mut steps);
             for step in steps.iter() {
                 let mut child = root.clone();
-                child.apply(step, &mut Vec::new());
+                child.apply(step);
                 assert_comes_back(&layout, &child);
             }
         });

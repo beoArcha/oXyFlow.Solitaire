@@ -17,7 +17,9 @@ use crate::game::FreeCellRules;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, NONE, is_red, rank};
-use crate::solver::search::{Finisher, Model, Searched, StepBuf, run_stored_settled};
+use crate::solver::search::{
+    Finisher, Model, MoveSink, NoMoves, Searched, StepBuf, run_stored_settled,
+};
 use layout::Layout;
 use position::SUITS;
 use steps::Step;
@@ -60,13 +62,13 @@ impl Position {
         transfer(from, PileRef::Foundation(self.foundation_index(card)), 1)
     }
 
-    fn settle_once(&mut self, moves: &mut Vec<Move>) -> bool {
+    fn settle_once(&mut self, sink: &mut impl MoveSink) -> bool {
         for column in 0..self.column_count {
             let Some(card) = self.top(column) else {
                 continue;
             };
             if self.foundation_accepts(card) && self.is_safe(card) {
-                moves.push(self.foundation_move(tableau(column), card));
+                sink.emit(|| self.foundation_move(tableau(column), card));
                 self.pop(column);
                 self.place_home(card);
                 return true;
@@ -75,7 +77,7 @@ impl Position {
         for index in 0..self.cell_count {
             let card = self.cells[index];
             if card != NONE && self.foundation_accepts(card) && self.is_safe(card) {
-                moves.push(self.foundation_move(cell(index), card));
+                sink.emit(|| self.foundation_move(cell(index), card));
                 self.cells[index] = NONE;
                 self.place_home(card);
                 return true;
@@ -84,11 +86,15 @@ impl Position {
         false
     }
 
-    fn play(&mut self, step: Step, moves: &mut Vec<Move>) {
+    fn settle_with(&mut self, sink: &mut impl MoveSink) {
+        while self.settle_once(sink) {}
+    }
+
+    fn play(&mut self, step: Step, sink: &mut impl MoveSink) {
         match step {
             Step::Run { from, to, count } => {
                 let (from, to, count) = (usize::from(from), usize::from(to), usize::from(count));
-                moves.push(transfer(tableau(from), tableau(to), count));
+                sink.emit(|| transfer(tableau(from), tableau(to), count));
                 let start = self.len[from] - count;
                 for offset in 0..count {
                     self.push(to, self.cols[from][start + offset]);
@@ -98,20 +104,20 @@ impl Position {
             Step::ToCell { from } => {
                 let from = usize::from(from);
                 if let Some(free) = self.first_free_cell() {
-                    moves.push(transfer(tableau(from), cell(free), 1));
+                    sink.emit(|| transfer(tableau(from), cell(free), 1));
                     self.cells[free] = self.pop(from);
                 }
             }
             Step::FromCell { cell: index, to } => {
                 let (index, to) = (usize::from(index), usize::from(to));
-                moves.push(transfer(cell(index), tableau(to), 1));
+                sink.emit(|| transfer(cell(index), tableau(to), 1));
                 self.push(to, self.cells[index]);
                 self.cells[index] = NONE;
             }
             Step::Up { from } => {
                 let from = usize::from(from);
                 if let Some(card) = self.top(from) {
-                    moves.push(self.foundation_move(tableau(from), card));
+                    sink.emit(|| self.foundation_move(tableau(from), card));
                     self.pop(from);
                     self.place_home(card);
                 }
@@ -119,11 +125,16 @@ impl Position {
             Step::UpCell { cell: index } => {
                 let index = usize::from(index);
                 let card = self.cells[index];
-                moves.push(self.foundation_move(cell(index), card));
+                sink.emit(|| self.foundation_move(cell(index), card));
                 self.cells[index] = NONE;
                 self.place_home(card);
             }
         }
+    }
+
+    fn apply_with(&mut self, step: Step, sink: &mut impl MoveSink) {
+        self.play(step, sink);
+        self.settle_with(sink);
     }
 
     /// The engine move of a step, for the tests.
@@ -151,13 +162,16 @@ impl Model for Position {
         self.useful(out);
     }
 
-    fn apply(&mut self, step: Step, moves: &mut Vec<Move>) {
-        self.play(step, moves);
-        self.settle(moves);
+    fn apply(&mut self, step: Step) {
+        self.apply_with(step, &mut NoMoves);
+    }
+
+    fn replay(&mut self, step: Step, moves: &mut Vec<Move>) {
+        self.apply_with(step, moves);
     }
 
     fn settle(&mut self, moves: &mut Vec<Move>) {
-        while self.settle_once(moves) {}
+        self.settle_with(moves);
     }
 
     fn may_finish(&self) -> bool {
