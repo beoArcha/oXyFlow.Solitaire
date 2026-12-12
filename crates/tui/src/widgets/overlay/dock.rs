@@ -165,6 +165,16 @@ pub fn max_scroll(help: &HelpWindow, rect: Rect) -> u16 {
     u16::try_from(total.saturating_sub(view)).unwrap_or(u16::MAX)
 }
 
+fn capture_anchor(help: &mut HelpWindow, rect: Rect) {
+    let rows = dock_view::body(help, text_width(rect));
+    let counts = super::scroll_anchor::counts_of_rows(&rows);
+    match help.tab {
+        HelpTab::Keys => help.keys.note_anchor(&counts),
+        HelpTab::Rules => help.rules.note_anchor(&counts),
+        HelpTab::CommandLine => help.command_line.note_anchor(&counts),
+    }
+}
+
 fn switch_to(help: &mut HelpWindow, tab: HelpTab) {
     if help.tab != tab {
         help.tab = tab;
@@ -203,6 +213,7 @@ pub fn handle_key(
     if let Some(scrolling) = super::scroll::key(action, page) {
         let max = max_scroll(help, rect);
         help.set_scroll(super::scroll::target(help.scroll(), max, scrolling));
+        capture_anchor(help, rect);
         return None;
     }
     match key.code {
@@ -270,6 +281,7 @@ pub fn handle_mouse(help: &mut HelpWindow, rect: Rect, event: &MouseEvent) -> Op
     if let Some(scrolling) = super::scroll::wheel(event, WHEEL_LINES) {
         let max = max_scroll(help, rect);
         help.set_scroll(super::scroll::target(help.scroll(), max, scrolling));
+        capture_anchor(help, rect);
     }
     let press = mouse::left_press(event)?;
     if mouse::contains(close_rect(rect), press) {

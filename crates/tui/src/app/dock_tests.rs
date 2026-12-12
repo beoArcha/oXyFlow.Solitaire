@@ -309,3 +309,219 @@ fn docked_switching_tabs_keeps_scroll_of_keys_and_rules() {
     h.press(KeyCode::Tab);
     assert!(!h.text().contains("Goal"));
 }
+
+fn text_row(line: &str, x: u16, width: u16) -> String {
+    line.chars()
+        .skip(usize::from(x))
+        .take(usize::from(width))
+        .collect::<String>()
+        .trim()
+        .to_owned()
+}
+
+fn starts_with_words(row: &str, start: &str) -> bool {
+    let mut rest = row;
+    for word in start.split_whitespace().take(3) {
+        let Some(at) = rest.find(word) else {
+            return false;
+        };
+        rest = &rest[at + word.len()..];
+    }
+    true
+}
+
+fn docked_rect(h: &Harness, width: u16, height: u16) -> ratatui::layout::Rect {
+    crate::widgets::overlay::dock::split_for(
+        ratatui::layout::Rect::new(0, 0, width, height),
+        h.app.settings().help_dock,
+        h.app.settings().interface_size,
+    )
+    .expect("docked at this size")
+    .0
+}
+
+fn first_docked_row(h: &mut Harness, width: u16, height: u16) -> String {
+    let rect = docked_rect(h, width, height);
+    let lines = h.lines();
+    text_row(
+        &lines[3],
+        rect.x + 2,
+        crate::widgets::overlay::dock::text_width(rect),
+    )
+}
+
+fn first_centred_rules_row(h: &mut Harness, width: u16, height: u16) -> String {
+    let area = ratatui::layout::Rect::new(0, 0, width, height);
+    let modal = h.app.modal().expect("help open");
+    let frame = crate::widgets::overlay::dock::dock_view::centred_frame_for(
+        modal,
+        area,
+        h.app.settings().interface_size,
+    )
+    .expect("centred frame");
+    let lines = h.lines();
+    text_row(
+        &lines[usize::from(frame.y + 3)],
+        frame.x + 2,
+        frame.width - 4,
+    )
+}
+
+fn tab_scroll(h: &Harness, tab: crate::widgets::overlay::HelpTab) -> u16 {
+    if let Some(Modal::Help(state)) = h.app.modal() {
+        match tab {
+            crate::widgets::overlay::HelpTab::Keys => state.keys.scroll,
+            crate::widgets::overlay::HelpTab::Rules => state.rules.scroll,
+            crate::widgets::overlay::HelpTab::CommandLine => state.command_line.scroll,
+        }
+    } else {
+        0
+    }
+}
+
+fn open_docked(h: &mut Harness) {
+    h.start_first_game();
+    h.type_char('?');
+    h.type_char('d');
+    h.press(KeyCode::F(6));
+}
+
+fn press_down(h: &mut Harness, count: usize) {
+    for _ in 0..count {
+        h.press(KeyCode::Down);
+    }
+}
+
+#[test]
+fn docked_rules_keeps_its_place_over_resizes_in_two_locales() {
+    use crate::widgets::overlay::HelpTab;
+
+    for locale in [crate::i18n::Locale::EnUs, crate::i18n::Locale::UkUa] {
+        let mut storage = MemoryStorage::new();
+        storage.settings = Some(Settings {
+            locale,
+            help_dock: DockSide::Right,
+            ..Settings::default()
+        });
+        let mut h = Harness::with(storage, TRUE_COLOR, 160, 50);
+        open_docked(&mut h);
+        h.press(KeyCode::Tab);
+        press_down(&mut h, 6);
+        let before = first_docked_row(&mut h, 160, 50);
+        let offset = tab_scroll(&h, HelpTab::Rules);
+        h.resize(130, 40);
+        let at130 = first_docked_row(&mut h, 130, 40);
+        assert!(
+            starts_with_words(&at130, &before),
+            "{}: at 160x50 first row {before:?}, at 130x40 first row {at130:?}",
+            locale.id()
+        );
+        h.resize(100, 30);
+        let at100 = first_centred_rules_row(&mut h, 100, 30);
+        assert!(
+            starts_with_words(&at100, &before),
+            "{}: at 160x50 first row {before:?}, centred at 100x30 first row {at100:?}",
+            locale.id()
+        );
+        h.resize(130, 40);
+        h.resize(160, 50);
+        assert_eq!(tab_scroll(&h, HelpTab::Rules), offset, "{}", locale.id());
+        assert_eq!(first_docked_row(&mut h, 160, 50), before, "{}", locale.id());
+    }
+    crate::i18n::set_locale(crate::i18n::Locale::EnUs);
+}
+
+#[test]
+fn docked_command_line_keeps_its_place_over_a_resize() {
+    use crate::widgets::overlay::HelpTab;
+
+    let mut h = harness(160, 50);
+    open_docked(&mut h);
+    h.press(KeyCode::Tab);
+    h.press(KeyCode::Tab);
+    press_down(&mut h, 14);
+    let before = first_docked_row(&mut h, 160, 50);
+    let offset = tab_scroll(&h, HelpTab::CommandLine);
+    h.resize(130, 40);
+    let at130 = first_docked_row(&mut h, 130, 40);
+    assert!(
+        starts_with_words(&at130, &before),
+        "at 160x50 first row {before:?}, at 130x40 first row {at130:?}"
+    );
+    h.resize(160, 50);
+    assert_eq!(tab_scroll(&h, HelpTab::CommandLine), offset);
+    assert_eq!(first_docked_row(&mut h, 160, 50), before);
+}
+
+#[test]
+fn docked_keys_keeps_its_place_over_a_resize() {
+    use crate::widgets::overlay::HelpTab;
+
+    let mut h = harness(160, 50);
+    open_docked(&mut h);
+    press_down(&mut h, 25);
+    let before = first_docked_row(&mut h, 160, 50);
+    let offset = tab_scroll(&h, HelpTab::Keys);
+    h.resize(130, 40);
+    let at130 = first_docked_row(&mut h, 130, 40);
+    assert!(
+        starts_with_words(&at130, &before),
+        "at 160x50 first row {before:?}, at 130x40 first row {at130:?}"
+    );
+    h.resize(160, 50);
+    assert_eq!(tab_scroll(&h, HelpTab::Keys), offset);
+    assert_eq!(first_docked_row(&mut h, 160, 50), before);
+}
+
+#[test]
+fn docked_rules_keeps_its_place_through_centred_and_back() {
+    use crate::widgets::overlay::HelpTab;
+
+    let mut h = harness(160, 50);
+    open_docked(&mut h);
+    h.press(KeyCode::Tab);
+    press_down(&mut h, 6);
+    let before = first_docked_row(&mut h, 160, 50);
+    let offset = tab_scroll(&h, HelpTab::Rules);
+    h.type_char('d');
+    h.type_char('d');
+    let centred = first_centred_rules_row(&mut h, 160, 50);
+    assert!(
+        starts_with_words(&centred, &before),
+        "docked first row {before:?}, centred first row {centred:?}"
+    );
+    h.type_char('d');
+    assert_eq!(tab_scroll(&h, HelpTab::Rules), offset);
+    assert_eq!(first_docked_row(&mut h, 160, 50), before);
+}
+
+#[test]
+fn docked_rules_stays_at_the_start_and_the_end_over_a_resize() {
+    use crate::widgets::overlay::HelpTab;
+
+    let mut h = harness(160, 50);
+    open_docked(&mut h);
+    h.press(KeyCode::Tab);
+    let top = first_docked_row(&mut h, 160, 50);
+    h.resize(130, 40);
+    assert_eq!(tab_scroll(&h, HelpTab::Rules), 0);
+    assert_eq!(first_docked_row(&mut h, 130, 40), top);
+    h.resize(160, 50);
+    h.press(KeyCode::End);
+    let end_top = first_docked_row(&mut h, 160, 50);
+    let end_offset = tab_scroll(&h, HelpTab::Rules);
+    h.resize(130, 40);
+    let rect = docked_rect(&h, 130, 40);
+    if let Some(Modal::Help(state)) = h.app.modal() {
+        assert!(
+            tab_scroll(&h, HelpTab::Rules)
+                <= crate::widgets::overlay::dock::max_scroll(state, rect)
+        );
+    }
+    assert!(starts_with_words(
+        &first_docked_row(&mut h, 130, 40),
+        &end_top
+    ));
+    h.resize(160, 50);
+    assert_eq!(tab_scroll(&h, HelpTab::Rules), end_offset);
+}

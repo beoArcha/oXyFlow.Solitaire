@@ -117,6 +117,10 @@ impl App {
                 state.refresh(total, view);
             }
         }
+        let docked = self.dock_split().map(|(rect, _)| rect);
+        if let Some(Modal::Help(help)) = &mut self.modal {
+            help.reanchor(area, self.settings.interface_size, docked);
+        }
     }
 
     pub(super) fn play_board_cues(&mut self) {
