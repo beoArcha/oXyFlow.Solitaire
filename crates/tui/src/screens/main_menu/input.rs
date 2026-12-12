@@ -1,7 +1,7 @@
 use ratatui::crossterm::event::MouseEvent;
 
 use super::banner::{self, BannerButton, BannerOutcome};
-use super::items::{Activation, Entry, entries};
+use super::items::{Activation, MenuItem, activation, entries};
 use super::{MainMenu, MenuFocus, Stage, language_effect};
 use crate::action::Nav;
 use crate::app::Modal;
@@ -58,7 +58,7 @@ impl MainMenu {
         match self.list.on_action(action, entries.len()) {
             Some(index) => entries
                 .get(index)
-                .map_or(Effect::None, |entry| self.activate(entry)),
+                .map_or(Effect::None, |item| self.activate(*item)),
             None => Effect::None,
         }
     }
@@ -126,14 +126,14 @@ impl MainMenu {
             self.focus = MenuFocus::Items;
         }
         match clicked.and_then(|index| entries.get(index)) {
-            Some(entry) => self.activate(entry),
+            Some(item) => self.activate(*item),
             None => Effect::None,
         }
     }
 
-    fn activate(&mut self, entry: &Entry) -> Effect {
-        match &entry.activation {
-            Activation::Effect(effect) => effect.clone(),
+    fn activate(&mut self, item: MenuItem) -> Effect {
+        match activation(item) {
+            Activation::Effect(effect) => effect,
             Activation::GamesBeforeSeed => {
                 self.stage = Stage::Games(GameSelect::before_seed());
                 Effect::None

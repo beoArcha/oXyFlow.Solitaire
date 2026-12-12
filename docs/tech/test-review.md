@@ -53,6 +53,7 @@ The owner accepted the proposals with the changes below (decision T-66). Where a
 - [Evaluation of Every Candidate Lever](#evaluation-of-every-candidate-lever)
 - [Gain Without Removing or Weakening Any Test](#gain-without-removing-or-weakening-any-test)
 - [Pull-Request Cards (P8-45 to P8-51)](#pull-request-cards-p8-45-to-p8-51)
+- [Navigation by Counted Keys (O-165)](#navigation-by-counted-keys-o-165)
 
 ## P7-53 Quality Review: Summary of the Four Suites
 
@@ -657,3 +658,84 @@ Not testable as text, and why:
 - **Root `[target.'cfg(windows)'.build-dependencies]`** (`winresource`): the section walker reads top-level sections only, so the target-specific build table is not allowlisted yet (it is today exactly `{winresource}`).
 
 Known `#[cfg(test)] mod name;` declarations whose file the test-file conventions do not exclude (10, listed in `KNOWN_CFG_TEST_MOD_VIOLATIONS`, reported instead of renamed; renaming them is a separate card): `test_support.rs` in core/music/audio, solver `exhaustive.rs` in golf/klondike/yukon, audio player `fake_device.rs`/`log_capture.rs`, `src/audio/genre_pieces.rs`, `src/priority/fake.rs`. The enforcement test fails on any new one.
+
+## Navigation by Counted Keys (O-165)
+
+Card O-165, decision T-80: a script, scene, scenario or test reaches a menu entry or a settings tab by a stable id taken from the program's own list, never by a count of key presses and never from a copy of the list. This section is the review of O-165 step (a): every place that navigates by counted keys today, what it reaches, how it gets there, whether it breaks silently when an entry is added, and what it uses instead. The `Now` column is filled by O-165 PR 2, which moves each one.
+
+`Silent break` means: a new entry or tab makes the script reach something else and the run still passes, apart from the assertion the caller happens to make. `Now` names the id the script uses instead; `kept` means the keys stay, with the reason.
+
+### Scenes of `cargo xtask screenshots`
+
+| Where | Reaches | How | Silent break | Now |
+|---|---|---|---|---|
+| `xtask/src/screenshots/stills.rs:83-96` | Settings screen | `Down` ×4, `Enter` | yes — the bug P8-68 found | PR 2: `settings` |
+| `xtask/src/screenshots/stills.rs:98-105` | Achievements screen | `Down` ×3, `Enter` | yes | PR 2: `achievements` |
+| `xtask/src/screenshots/motion.rs:62` | Klondike board, through New game and the focused game | `Enter`, `Enter` | yes — an entry above New game opens instead | PR 2: `new_game`, then `Enter` in the picker |
+| `xtask/src/screenshots/motion.rs:81` | Resume of the saved game | `Enter` on the first entry | yes — the first entry is Resume only while a save exists | PR 2: `resume` |
+| `xtask/src/screenshots/stills.rs:126-135` | a board with a hint and the guide, for the theme shots | `Right` ×6, `Enter`, `Right`, `Up`, `Enter`, `h` | no — board navigation, not a menu | kept |
+| `xtask/src/screenshots/stills.rs:107-111`, `120-124` | Help window, hinted board | `?`, `h` | no | kept |
+
+### Scenarios of `dev/scenarios`
+
+| Where | Reaches | How | Silent break | Now |
+|---|---|---|---|---|
+| `settings.jsonl:2-6` | Settings screen | `Down` ×4, `Enter` | yes | PR 2: `settings` |
+| `settings.jsonl:8-15` | Cards, Screen, Sound and Gameplay tabs | `Tab` between two snapshots | yes — an inserted or reordered tab captures the wrong one | PR 2: `cards`, `screen`, `sound`, `gameplay` |
+| `achievements.jsonl:2-5` | Achievements screen | `Down` ×3, `Enter` | yes | PR 2: `achievements` |
+| `achievements.jsonl:8-11` | New game from seed, from a focus left on Achievements | `Up` ×3, `Enter` | yes | PR 2: `new_game_from_seed` |
+| `achievements.jsonl:15-19` | Achievements again, after a save exists and Resume shifts every row by one | `Down` ×4, `Enter` | yes — and it depends on the save appearing | PR 2: `achievements` |
+| `stats.jsonl:2-4` | Statistics screen | `Down` ×2, `Enter` | yes | PR 2: `stats` |
+| `game_select.jsonl:2` | Game picker through New game | `Enter` on the first entry | yes | PR 2: `new_game` |
+| `menu.jsonl:3-5` | language selector, opened list | `Up`, `Enter` | no — the selector above the list, not an entry | kept |
+| `dialogs.jsonl` | new game, restart, pause and quit dialogs | direct keys (`n`, `R`, `p`, `q`) | no | kept |
+| `klondike`, `freecell`, `pyramid`, `spider`, `yukon`, `winnable`, `board_windows` | boards and their windows | direct keys (`o`, `g`, `v`, `s`, `w`) | no | kept |
+
+**Not covered, deliberately:** `help.jsonl:4,6,8,12,14,16,19,21` switches the three tabs of the help window with `Tab`, in three dock states, and would break the same way. That is a window, not a menu or a settings tab: `action` names the entries of a screen, and the card's files do not include `crates/tui/src/widgets/overlay/**`. The gap is visible here so that a later card can close it.
+
+### Bridge and integration tests
+
+| Where | Reaches | How | Silent break | Now |
+|---|---|---|---|---|
+| `tests/integration/support/menu.rs:12-21`, `24-30` | — | **a copy of the main menu order and of the tab order** | yes — the card's second complaint | PR 2: removed, the index comes from `MenuItem::ALL` and `Tab::ALL` |
+| `tests/integration/support/menu.rs:34-48`, `50-55` | every entry and tab by name | `Down`/`Tab` × `position` in that copy | no, once the copy is the program's list | PR 2: the same two helpers, reading the program's list |
+| `tests/integration/dev_bridge.rs:30-34` | Settings screen | `Down` ×4, `Enter` | yes | PR 2: `action id=settings` |
+| `tests/integration/dev_bridge.rs:36-41` | Game picker through New game | `Up` ×4, `Enter` | yes | PR 2: `action id=new_game` |
+| `tests/integration/autosave.rs:41-42` | Klondike through New game | `Enter` ×2 | yes | PR 2: `new_game`, then `Enter` in the picker |
+| `tests/integration/autosave.rs:66` | Resume | `Enter` on the first entry | yes | PR 2: `resume` |
+| `tests/integration/autosave.rs:110-113` | New game over a save | `Esc`, `Down`, `Enter`, `Enter` | yes | PR 2: `new_game`, then `Enter` in the picker |
+| `tests/integration/audio/device_tests.rs:222-224` | Settings, Sound tab | the two helpers above | yes | PR 2: through the helpers |
+| `tests/integration/audio.rs:31-35` | the quit question, only to make menu cues | `Down`, `Up`, `q`, `Left`, `Enter` | no — a sound test | kept |
+
+### Interface tests of `crates/tui`
+
+| Where | Reaches | How | Silent break | Now |
+|---|---|---|---|---|
+| `screens/settings/tests.rs:92-107` | index of Settings | scans the drawn focus mark, `unwrap_or_default()` | yes — a miss silently becomes row 0 | PR 2: the id |
+| `screens/settings/tests.rs:415-423` | Settings, then `Esc` | `Down` × `settings_menu_index()` | yes | PR 2: `settings` |
+| `screens/stats/tests/support.rs:14`, `70-78` | Statistics screen | `Down` × `STATISTICS_ITEM` (2), `Enter` | yes — a literal index; used by `zone.rs:12`, `screen.rs:46,84`, `render.rs:67` | PR 2: `stats` |
+| `screens/main_menu/tests.rs:32-35` | New game from seed | `Down`, `Enter` | yes | PR 2: `new_game_from_seed` |
+| `screens/main_menu/tests.rs:37-42` | seed field of the first game | `Down`, `Enter`, `Enter`, `Enter` | yes | PR 2: `new_game_from_seed` |
+| `screens/main_menu/seed_flow_tests.rs:66` | same helper, a copy | `Down`, `Enter` | yes | PR 2: `new_game_from_seed` |
+| `screens/main_menu/seed_history_flow_tests.rs:62` | seed options of a game | `Down`, `Enter`, … | yes | PR 2: `new_game_from_seed` |
+| `app/tests.rs:39-47` | any entry by label | text scan, `Down` ×8, gives up silently | yes — used at `:52`, `:154` and others | PR 2: the id |
+| `app/tests.rs:229-236`, `249-256` | seed field of the first game | `Down`, `Enter`, `Enter`, `Enter` | yes | PR 2: `new_game_from_seed` |
+| `app/quit_tests.rs:17-21`, `23-28` | board; entries by label | `Enter` ×2; text scan | yes | PR 2: `new_game`; the id |
+| `app/path_tests.rs:12-22` | any entry by label | text scan, `Down` ×12 | yes | PR 2: the id |
+| `app/display_tests.rs:206-215`, `274` | Settings, then a row | text scan, `Down` ×16 | yes | PR 2: `settings` |
+| `app/listen_tests.rs:64`, `app/win_tests.rs:266` | settings rows | `Down` in a loop | rows, not entries | PR 2: `settings`, then the rows as before |
+| `glyphs/wgl4/tests.rs:121-126`, `141-149` | Settings (`Down` ×4); Achievements (`Down` ×3) | literals | yes | PR 2: `settings`, `achievements` |
+| `widgets/overlay/tab_focus_tests.rs:304` | Settings | `Down` ×4 | yes | PR 2: `settings` |
+| `layout/scale_tests.rs:300` | Settings, Interface size | text scan | yes | PR 2: `settings` |
+| `accessibility_tests.rs:105-124` | entries by position and by label | `Down` loops over the drawn rows | partly — the text, not a copy | PR 2: the id |
+| `accessibility_tests.rs:275-281` | the five tabs | `for tab in [Popular, Cards, Screen, Sound, Gameplay]` | yes — a copy of `Tab::ALL` | PR 2: `Tab::ALL` |
+
+### Tests about navigation itself, which keep their keys
+
+- `screens/main_menu/tests.rs:44-95` `every_item_is_reached_by_keyboard` walks the whole list one `Down` per entry: it is the acceptance test of the arrow keys, and PR 2 adds the assertion that the walk covers exactly `MenuItem::ALL`.
+- `screens/main_menu/tests.rs` `every_item_is_reached_by_mouse`, `banner_tests.rs`, `focus_tests.rs`, `language_tests.rs`: the edges of the list and the selector.
+- `widgets/menu_list.rs` unit tests: wrapping of `Up`/`Down` and `Tab`/`Shift`+`Tab`.
+- `screens/settings/tests/tabs.rs`: `next()` and `previous()` wrap; `screens/settings/tests/focus.rs`: `Up`/`Down` inside a tab.
+- the navigation of the board and of the game picker (`screens/board/**`, `screens/game_select/**`).
+
+No test in the tree asserts only a key count: each also asserts an outcome, so this review found none to remove. If PR 2 finds one, it goes with a reason in that pull request.

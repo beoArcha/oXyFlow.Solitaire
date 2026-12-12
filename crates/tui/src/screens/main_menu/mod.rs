@@ -39,6 +39,8 @@ use crate::widgets::footer::{FooterMap, KeyHint};
 use crate::widgets::language_picker::LanguagePicker;
 use crate::widgets::menu_list::{Highlight, MenuList};
 
+pub use self::items::MenuItem;
+
 /// Empty columns kept on each side of the footer row, so that the version label and the key line
 /// do not touch a docked help window beside the menu.
 pub(super) const FOOTER_MARGIN: u16 = 1;
@@ -243,7 +245,7 @@ impl MainMenu {
                 self.list.focus(),
                 entries(saved)
                     .get(self.list.focus())
-                    .map(|entry| entry.label_key),
+                    .map(|item| item.label_key()),
                 self.picker
                     .dev_tooltip_visible(self.focus == MenuFocus::Language),
             ),

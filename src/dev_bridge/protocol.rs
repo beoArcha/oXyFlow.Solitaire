@@ -90,6 +90,18 @@ pub struct MouseArgs {
     pub capture: Option<CaptureArgs>,
 }
 
+/// Parameters of the `action` command.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionArgs {
+    pub id: String,
+    #[serde(default)]
+    pub include_text: bool,
+    #[serde(default = "default_true")]
+    pub include_state: bool,
+    pub capture: Option<CaptureArgs>,
+}
+
 /// Parameters of the `resize` command.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -158,6 +170,7 @@ pub enum Command {
     Start(StartArgs),
     Key(KeyArgs),
     Mouse(MouseArgs),
+    Action(ActionArgs),
     Resize(ResizeArgs),
     Tick(TickArgs),
     Snapshot(SnapshotArgs),
