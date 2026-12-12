@@ -1,8 +1,9 @@
 //! Stepping a setting one option forward or back.
 
 use super::options::{
-    AURA_COLOURS, AURA_SIZES, AURA_STYLES, CARD_BACKS, COLOR_MODES, FULL_SCREEN_MODES, Field,
-    GLYPH_MODES, Step, WINDOW_SIZES, back_styles, front_styles, theme_options,
+    AURA_COLOURS, AURA_SIZES, AURA_STYLES, CARD_BACKS, COLOR_MODES, EXPORT_FORMATS, EXPORT_VIEWS,
+    FULL_SCREEN_MODES, Field, GLYPH_MODES, Step, WINDOW_SIZES, back_styles, front_styles,
+    theme_options,
 };
 use crate::app::FontFacts;
 use crate::audio::StyleInfo;
@@ -122,6 +123,12 @@ pub fn changed_for_facts(
         Field::AuraStyle => next.aura_style = cycle(&AURA_STYLES, settings.aura_style, step),
         Field::AuraSize => next.aura_size = cycle(&AURA_SIZES, settings.aura_size, step),
         Field::WinnableOnly => next.winnable_only = !settings.winnable_only,
+        Field::ExportView => {
+            next.export_view = cycle(&EXPORT_VIEWS, settings.export_view, step);
+        }
+        Field::ExportFormat => {
+            next.export_format = cycle(&EXPORT_FORMATS, settings.export_format, step);
+        }
         Field::Priority => {
             next.process_priority = cycle(&ProcessPriority::ALL, settings.process_priority, step);
         }

@@ -8,6 +8,7 @@ use super::{
     WasteKey, WindowSize,
 };
 use crate::audio::AudioOptions;
+use crate::export::{ExportFormat, ExportView};
 use crate::i18n::Locale;
 use crate::theme::ThemeId;
 
@@ -39,6 +40,8 @@ pub(super) struct SettingsFile {
     quick_move: Option<bool>,
     waste_key: Option<WasteKey>,
     no_moves_dialog: Option<bool>,
+    export_view: Option<ExportView>,
+    export_format: Option<ExportFormat>,
     aura: Option<AuraMode>,
     target_marks: Option<bool>,
     full_screen: Option<FullScreen>,
@@ -97,6 +100,8 @@ impl From<SettingsFile> for Settings {
             quick_move: file.quick_move.unwrap_or(defaults.quick_move),
             waste_key: file.waste_key.unwrap_or(defaults.waste_key),
             no_moves_dialog: file.no_moves_dialog.unwrap_or(defaults.no_moves_dialog),
+            export_view: file.export_view.unwrap_or(defaults.export_view),
+            export_format: file.export_format.unwrap_or(defaults.export_format),
             aura: file.aura.unwrap_or(defaults.aura),
             target_marks: file.target_marks.unwrap_or(defaults.target_marks),
             full_screen: file.full_screen.unwrap_or(defaults.full_screen),

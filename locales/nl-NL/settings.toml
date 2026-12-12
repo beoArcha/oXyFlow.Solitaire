@@ -38,6 +38,8 @@ quick_move = "Snelle zet"
 waste_key = "Aflegtoets (e)"
 no_moves_dialog = "Dialog geen zetten"
 winnable_only = "Alleen winbare spellen"
+export_view = "Exportweergave"
+export_format = "Exportformaat"
 aura = "Auragebied"
 aura_colour = "Aurakleur"
 aura_style = "Aurastijl"
@@ -122,6 +124,8 @@ quick_move = "Uit: a, e en dubbelklik doen niets; het zettenvenster (v) zegt waa
 waste_key = "Wat e doet: Uit zet hem uit; Halfautomatisch speelt op de stapel onder de cursor; Automatisch kiest het beste doel."
 no_moves_dialog = "Uit: niets opent vanzelf; het bord zegt dat het spel verloren is en een hint opent het venster."
 winnable_only = "Een nieuw spel zoekt dan naar een bewijsbaar winbaar spel; een getypte seed wordt direct gedeeld. Niet elk spel heeft deze zoekfunctie, en geen enkel met gewijzigde regels."
+export_view = "Speler: wat je op tafel ziet. Volledig: ook de dichte kaarten, de stapel op volgorde, de seed en elke zet."
+export_format = "Het formaat van het geëxporteerde bestand. JSON en TOML bevatten dezelfde gegevens."
 aura = "Auragebied: Volledig markeert focus, vastgehouden kaarten en doelen; Alleen focus markeert focus."
 aura_colour = "De kleur van de gloed rond de focus, een opgepakte reeks en de doelen. Thema gebruikt de kleuren van het thema."
 aura_style = "Halo arceert cellen; Kader trekt een lijn; Alleen markeringen toont geen gloed en blokkeert de aura-opties eronder."
@@ -186,6 +190,14 @@ xl = "XL"
 [aura]
 full = "Volledig"
 focus_only = "Alleen focus"
+
+[export_view]
+player = "Speler"
+full = "Volledig"
+
+[export_format]
+json = "JSON"
+toml = "TOML"
 
 [card_back]
 theme = "Thema"

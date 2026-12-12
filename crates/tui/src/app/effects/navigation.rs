@@ -2,7 +2,7 @@
 //! earned achievements, the clipboard announcement of a copied seed and the export of a game.
 
 use super::super::{App, Modal, Screen};
-use crate::export::{ExportFormat, ExportRequest, ExportView};
+use crate::export::ExportRequest;
 
 /// The text of `error` with every source under it, for one log line: `Display` of an
 /// [`crate::export::ExportError`] names the step, and the sources name the cause.
@@ -125,8 +125,8 @@ impl App {
         let elapsed_seconds = self.screens.board.elapsed(self.now).as_secs();
         let request = ExportRequest {
             session,
-            view: ExportView::default(),
-            format: ExportFormat::default(),
+            view: self.settings.export_view,
+            format: self.settings.export_format,
             elapsed_seconds,
         };
         let outcome = match self.exporter.export(request) {

@@ -11,6 +11,7 @@ use crate::app::Modal;
 use crate::export::{ExportFormat, ExportView};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::Effect;
+use crate::settings::Settings;
 use crate::test_support::PLAIN;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
@@ -54,6 +55,22 @@ fn the_export_key_writes_the_player_json_and_the_now_row_names_the_file() {
     assert_eq!(written[0].format, ExportFormat::Json);
     let now = now_row(&mut h);
     assert!(now.contains(&format!("Saved {NAME}")), "{now}");
+}
+
+#[test]
+fn the_export_key_sends_the_view_and_format_from_the_settings() {
+    let mut h = game_at(STANDARD);
+    let settings = Settings {
+        export_view: ExportView::Full,
+        export_format: ExportFormat::Toml,
+        ..h.app.settings().clone()
+    };
+    h.app.apply(Effect::Apply(settings));
+    h.type_char('x');
+    let written = exports(&h);
+    assert_eq!(written.len(), 1, "one export for one press");
+    assert_eq!(written[0].view, ExportView::Full);
+    assert_eq!(written[0].format, ExportFormat::Toml);
 }
 
 #[test]

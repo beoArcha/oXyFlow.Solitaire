@@ -38,6 +38,8 @@ quick_move = "Coup rapide"
 waste_key = "Touche défausse (e)"
 no_moves_dialog = "Boîte sans coups"
 winnable_only = "Donnes gagnables uniquement"
+export_view = "Vue d'exportation"
+export_format = "Format d'exportation"
 aura = "Portée de l'aura"
 aura_colour = "Couleur de l'aura"
 aura_style = "Style de l'aura"
@@ -122,6 +124,8 @@ quick_move = "Désactivé : a, e et le double-clic ne font rien ; la fenêtre de
 waste_key = "Action de e : Non la désactive ; Semi-auto pose sur la pile sous le curseur ; Automatique choisit la meilleure cible."
 no_moves_dialog = "Non : rien ne s’ouvre seul ; le plateau annonce la partie perdue et un indice ouvre la boîte."
 winnable_only = "Une nouvelle partie cherche alors une donne gagnable prouvée ; une graine saisie est distribuée telle quelle. Certains jeux n'ont pas cette recherche, et aucun avec des règles changées."
+export_view = "Joueur : ce que vous voyez sur la table. Complète : aussi les cartes face cachée, la pioche dans l'ordre, la graine et chaque coup."
+export_format = "Le format du fichier exporté. JSON et TOML contiennent les mêmes données."
 aura = "Portée de l'aura : Complète sur focus, cartes portées et cibles ; Focus seul, sur le focus."
 aura_colour = "La couleur de la lueur autour du focus, d'une suite portée et des cibles. Thème reprend les couleurs du thème."
 aura_style = "Halo ombre les cases ; Cadre trace une ligne ; Repères seuls n'affiche pas de lueur et désactive l'aura dessous."
@@ -186,6 +190,14 @@ xl = "XL"
 [aura]
 full = "Complète"
 focus_only = "Focus seul"
+
+[export_view]
+player = "Joueur"
+full = "Complète"
+
+[export_format]
+json = "JSON"
+toml = "TOML"
 
 [card_back]
 theme = "Thème"

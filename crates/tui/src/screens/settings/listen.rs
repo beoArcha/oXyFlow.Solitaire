@@ -41,6 +41,8 @@ fn sample_of(field: Field, settings: &Settings) -> Option<SoundSample> {
         | Field::AuraSize
         | Field::Priority
         | Field::WinnableOnly
+        | Field::ExportView
+        | Field::ExportFormat
         | Field::ClearHistory => None,
     }
 }
