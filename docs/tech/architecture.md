@@ -391,7 +391,7 @@ the next move to the live game. Tests inject a toy game through crate-private co
 deal function; the public API only offers `new` and `restore`, which use `deal`.
 
 `Session` also keeps one position key beside the move log: the key of the deal and one after each
-move, so as many keys as moves plus one (T-85). The key is a FNV-1a hash of `piles()` — every pile,
+move, so as many keys as moves plus one (T-85). The key is a hash of `piles()` — every pile,
 its card ids and which cards are face up — and it is derived, never saved, so the record format does
 not change. A new move truncates the keys together with the moves; undo and redo only move the
 cursor, because the positions the game has had are always `..=cursor`. `Session::hint` asks the game

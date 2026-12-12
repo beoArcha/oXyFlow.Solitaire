@@ -2,17 +2,13 @@
 //! can recognise a hint that would return to a position the game already had (T-85).
 
 use crate::pile::PileSnapshot;
+use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
-
-/// The FNV-1a offset basis and prime: the key must be the same in every run of a build, unlike the
-/// randomly seeded keys of a [`std::collections::HashMap`].
-const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
-const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
 
 /// The key of a position: the piles, their card ids and which cards are face up. Keys are derived
 /// from the game and never saved, so a key means something only within one session.
 pub(super) fn position_key(piles: &[PileSnapshot]) -> u64 {
-    let mut hasher = FnvHasher::default();
+    let mut hasher = DefaultHasher::new();
     for snapshot in piles {
         snapshot.pile.hash(&mut hasher);
         snapshot.cards.len().hash(&mut hasher);
@@ -22,27 +18,6 @@ pub(super) fn position_key(piles: &[PileSnapshot]) -> u64 {
         }
     }
     hasher.finish()
-}
-
-struct FnvHasher(u64);
-
-impl Default for FnvHasher {
-    fn default() -> Self {
-        Self(FNV_OFFSET_BASIS)
-    }
-}
-
-impl Hasher for FnvHasher {
-    fn finish(&self) -> u64 {
-        self.0
-    }
-
-    fn write(&mut self, bytes: &[u8]) {
-        for &byte in bytes {
-            self.0 ^= u64::from(byte);
-            self.0 = self.0.wrapping_mul(FNV_PRIME);
-        }
-    }
 }
 
 #[cfg(test)]
