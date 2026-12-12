@@ -221,8 +221,8 @@ fn mouse(kind: MouseEventKind) -> Input {
     })
 }
 
-/// A board with the help window docked and holding the focus: the frame has two panes with primary
-/// focus, so the layout linter reports it.
+/// The seed screen with the help window docked and holding the focus: the frame has two panes
+/// with primary focus, so the layout linter reports it.
 fn docked_help_session() -> Headless {
     let mut session = Headless::new(HeadlessConfig {
         cols: 160,
@@ -230,7 +230,8 @@ fn docked_help_session() -> Headless {
         ..HeadlessConfig::default()
     })
     .unwrap();
-    session.start_game(Variant::Golf, None, true);
+    open(&mut session, "new_game_from_seed").unwrap();
+    key(&mut session, KeyCode::Enter);
     key(&mut session, KeyCode::Char('?'));
     key(&mut session, KeyCode::Char('d'));
     key(&mut session, KeyCode::F(6));

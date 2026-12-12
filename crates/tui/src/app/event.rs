@@ -57,8 +57,7 @@ impl App {
                 }
             }
             Input::Resize(width, height) => {
-                self.area = Some((width, height));
-                self.screens.board.resize(width, height);
+                self.after_resize(width, height);
                 Effect::None
             }
             Input::Tick => {
@@ -87,6 +86,37 @@ impl App {
         self.settle_sample();
         self.play_board_cues();
         self.dispatch_events();
+    }
+
+    fn after_resize(&mut self, width: u16, height: u16) {
+        self.area = Some((width, height));
+        self.screens.board.resize(width, height);
+        let area = Rect::new(0, 0, width, height);
+        let ctx = view_ctx!(self);
+        let chrome = self.screens.board.chrome_at(area, &ctx);
+        let (panel_shown, refresh_guide) = match &self.modal {
+            Some(Modal::Guide(_)) => (chrome.guide.is_some(), chrome.guide.is_none()),
+            Some(Modal::Moves(_)) => (chrome.moves.is_some(), false),
+            Some(Modal::Help(_) | Modal::Quick(_) | Modal::Win(_) | Modal::Text(_)) | None => {
+                (false, false)
+            }
+        };
+        if panel_shown {
+            self.close_modal();
+            return;
+        }
+        if refresh_guide {
+            let size = self.settings.interface_size;
+            let total = self
+                .screens
+                .board
+                .guide_lines(overlay::guide_window::text_width_in(area, size), &ctx)
+                .len();
+            let view = overlay::guide_window::text_rows_in(area, size);
+            if let Some(Modal::Guide(state)) = &mut self.modal {
+                state.refresh(total, view);
+            }
+        }
     }
 
     pub(super) fn play_board_cues(&mut self) {

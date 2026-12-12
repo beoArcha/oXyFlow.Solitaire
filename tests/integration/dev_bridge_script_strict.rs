@@ -14,7 +14,9 @@ fn a_script_records_layout_warnings_in_manifest_and_log() -> Result<(), String> 
         dir.path(),
         "dock_board.jsonl",
         &[
-            r#"{"cmd":"start","game":"klondike","seed":12345}"#,
+            r#"{"cmd":"start","game":"menu"}"#,
+            r#"{"cmd":"action","id":"new_game_from_seed"}"#,
+            r#"{"cmd":"key","key":"Enter"}"#,
             r#"{"cmd":"key","key":"?"}"#,
             r#"{"cmd":"key","key":"d"}"#,
             r#"{"cmd":"key","key":"F6"}"#,
@@ -56,7 +58,9 @@ fn dev_strict_exits_nonzero_on_lint_warnings_and_still_writes_outputs() -> Resul
         dir.path(),
         "dock_board.jsonl",
         &[
-            r#"{"cmd":"start","game":"klondike","seed":12345}"#,
+            r#"{"cmd":"start","game":"menu"}"#,
+            r#"{"cmd":"action","id":"new_game_from_seed"}"#,
+            r#"{"cmd":"key","key":"Enter"}"#,
             r#"{"cmd":"key","key":"?"}"#,
             r#"{"cmd":"key","key":"d"}"#,
             r#"{"cmd":"key","key":"F6"}"#,
@@ -83,11 +87,7 @@ fn dev_strict_exits_nonzero_on_lint_warnings_and_still_writes_outputs() -> Resul
     );
     assert_eq!(
         frame_files(&out)?,
-        [
-            "0001-docked-focus.json",
-            "0001-docked-focus.png",
-            "0001-docked-focus.svg"
-        ]
+        ["0001-docked-focus.png", "0001-docked-focus.svg"]
     );
     let manifest = read_json(&out.join("manifest.json"))?;
     assert_eq!(manifest["exit_reason"], "lint_issues");

@@ -91,14 +91,14 @@ fn reference_o73_main_menu_and_docked_help_avoid_dual_active_focus() {
 }
 
 #[test]
-fn docked_help_focused_over_board_reports_dual_active_focus() {
+fn docked_help_focused_over_board_avoids_dual_active_focus() {
     let mut headless = Headless::new(config(160, 50)).unwrap();
     headless.start_game(Variant::Klondike(DrawCount::One), Some(12345), true);
     headless.step(char_key('?')).unwrap();
     headless.step(char_key('d')).unwrap();
     headless.step(key(KeyCode::F(6))).unwrap();
     assert!(
-        has_code(&headless, LintCode::DualActiveFocus),
+        !has_code(&headless, LintCode::DualActiveFocus),
         "{:?}",
         headless.warnings()
     );

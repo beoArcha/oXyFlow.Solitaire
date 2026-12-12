@@ -121,6 +121,9 @@ impl BoardScreen {
         let game = session.game();
         let piles = game.piles();
         let mut marks = marks::build(&piles, &self.cursor, self.pick.as_ref(), self.hint);
+        if self.other_pane_focused {
+            marks.focus = None;
+        }
         marks.blocked = marks::blocked(game, &piles);
         if !self.drawn.aids.target_marks {
             marks.targets.clear();

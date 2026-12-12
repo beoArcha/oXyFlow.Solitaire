@@ -189,7 +189,9 @@ pub(super) fn draw(
         chrome: board.chrome(),
         geometry: board.placed(),
         entries: &entries,
-        focus: board.panel_focus.filter(|_| board.moves_shown()),
+        focus: board
+            .panel_focus
+            .filter(|_| board.moves_shown() && !board.other_pane_focused),
     };
     render(frame, &scene, ctx)
 }
