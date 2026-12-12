@@ -12,8 +12,12 @@ impl Observer for LogObserver {
             AppEvent::GameStarted { variant } => {
                 tracing::debug!(?variant, "game started");
             }
-            AppEvent::GameWon { variant, restarted } => {
-                tracing::debug!(?variant, restarted, "game won");
+            AppEvent::GameWon {
+                variant,
+                restarted,
+                without_help,
+            } => {
+                tracing::debug!(?variant, restarted, without_help, "game won");
             }
             AppEvent::GameRestarted { variant } => {
                 tracing::debug!(?variant, "game restarted");

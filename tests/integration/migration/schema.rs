@@ -43,7 +43,7 @@ const VERSION_ONE: &str = "
 ";
 
 /// The migrations after version 1, in order: the statements of one version and its stamp.
-const STEPS: [&str; 6] = [
+const STEPS: [&str; 7] = [
     "
     ALTER TABLE games ADD COLUMN moves INTEGER;
     ALTER TABLE games ADD COLUMN undo_allowed INTEGER NOT NULL DEFAULT 1;
@@ -75,6 +75,17 @@ const STEPS: [&str; 6] = [
     "
     ALTER TABLE games ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0;
     PRAGMA user_version = 7;
+",
+    "
+    CREATE TABLE IF NOT EXISTS counters (
+        key TEXT PRIMARY KEY,
+        value INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS achievements (
+        id TEXT PRIMARY KEY,
+        earned_at INTEGER NOT NULL
+    );
+    PRAGMA user_version = 8;
 ",
 ];
 

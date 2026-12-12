@@ -44,3 +44,67 @@ condition = "Win a game after restarting"
 [item.ten_wins]
 name = "Ten wins"
 condition = "Win 10 games"
+
+[item.klondike_family_won]
+name = "Klondike family won"
+condition = "Win every Klondike variant"
+
+[item.spider_family_won]
+name = "Spider family won"
+condition = "Win every Spider variant"
+
+[item.free_cell_family_won]
+name = "FreeCell family won"
+condition = "Win every FreeCell variant"
+
+[item.pyramid_family_won]
+name = "Pyramid family won"
+condition = "Win every Pyramid variant"
+
+[item.yukon_family_won]
+name = "Yukon family won"
+condition = "Win every Yukon variant"
+
+[item.scorpion_family_won]
+name = "Scorpion family won"
+condition = "Win every Scorpion variant"
+
+[item.golf_family_won]
+name = "Golf family won"
+condition = "Win every Golf variant"
+
+[item.tri_peaks_family_won]
+name = "TriPeaks family won"
+condition = "Win every TriPeaks variant"
+
+[item.every_variant_started]
+name = "Every variant started"
+condition = "Start every variant at least once"
+
+[item.win_streak_3]
+name = "Three wins in a row"
+condition = "Win 3 games in a row"
+
+[item.win_streak_5]
+name = "Five wins in a row"
+condition = "Win 5 games in a row"
+
+[item.win_streak_10]
+name = "Ten wins in a row"
+condition = "Win 10 games in a row"
+
+[item.fifty_wins]
+name = "Fifty wins"
+condition = "Win 50 games"
+
+[item.hundred_wins]
+name = "A hundred wins"
+condition = "Win 100 games"
+
+[item.five_hundred_wins]
+name = "Five hundred wins"
+condition = "Win 500 games"
+
+[item.win_without_help]
+name = "Win without help"
+condition = "Win a game without a hint or an undo"

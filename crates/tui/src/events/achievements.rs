@@ -11,28 +11,128 @@ use super::{AppEvent, Icon, Notice, Observer, Outbox, SharedStorage};
 use crate::i18n::t;
 use crate::storage::StorageError;
 
+const ACHIEVEMENT_KEYS: &[(&str, &str, &str)] = &[
+    (
+        ids::FIRST_GAME,
+        "achievements.item.first_game.name",
+        "achievements.item.first_game.condition",
+    ),
+    (
+        ids::FIRST_WIN,
+        "achievements.item.first_win.name",
+        "achievements.item.first_win.condition",
+    ),
+    (
+        ids::FIRST_RESTART,
+        "achievements.item.first_restart.name",
+        "achievements.item.first_restart.condition",
+    ),
+    (
+        ids::WIN_AFTER_RESTART,
+        "achievements.item.win_after_restart.name",
+        "achievements.item.win_after_restart.condition",
+    ),
+    (
+        ids::TEN_WINS,
+        "achievements.item.ten_wins.name",
+        "achievements.item.ten_wins.condition",
+    ),
+    (
+        ids::KLONDIKE_FAMILY_WON,
+        "achievements.item.klondike_family_won.name",
+        "achievements.item.klondike_family_won.condition",
+    ),
+    (
+        ids::SPIDER_FAMILY_WON,
+        "achievements.item.spider_family_won.name",
+        "achievements.item.spider_family_won.condition",
+    ),
+    (
+        ids::FREE_CELL_FAMILY_WON,
+        "achievements.item.free_cell_family_won.name",
+        "achievements.item.free_cell_family_won.condition",
+    ),
+    (
+        ids::PYRAMID_FAMILY_WON,
+        "achievements.item.pyramid_family_won.name",
+        "achievements.item.pyramid_family_won.condition",
+    ),
+    (
+        ids::YUKON_FAMILY_WON,
+        "achievements.item.yukon_family_won.name",
+        "achievements.item.yukon_family_won.condition",
+    ),
+    (
+        ids::SCORPION_FAMILY_WON,
+        "achievements.item.scorpion_family_won.name",
+        "achievements.item.scorpion_family_won.condition",
+    ),
+    (
+        ids::GOLF_FAMILY_WON,
+        "achievements.item.golf_family_won.name",
+        "achievements.item.golf_family_won.condition",
+    ),
+    (
+        ids::TRI_PEAKS_FAMILY_WON,
+        "achievements.item.tri_peaks_family_won.name",
+        "achievements.item.tri_peaks_family_won.condition",
+    ),
+    (
+        ids::EVERY_VARIANT_STARTED,
+        "achievements.item.every_variant_started.name",
+        "achievements.item.every_variant_started.condition",
+    ),
+    (
+        ids::WIN_STREAK_3,
+        "achievements.item.win_streak_3.name",
+        "achievements.item.win_streak_3.condition",
+    ),
+    (
+        ids::WIN_STREAK_5,
+        "achievements.item.win_streak_5.name",
+        "achievements.item.win_streak_5.condition",
+    ),
+    (
+        ids::WIN_STREAK_10,
+        "achievements.item.win_streak_10.name",
+        "achievements.item.win_streak_10.condition",
+    ),
+    (
+        ids::FIFTY_WINS,
+        "achievements.item.fifty_wins.name",
+        "achievements.item.fifty_wins.condition",
+    ),
+    (
+        ids::HUNDRED_WINS,
+        "achievements.item.hundred_wins.name",
+        "achievements.item.hundred_wins.condition",
+    ),
+    (
+        ids::FIVE_HUNDRED_WINS,
+        "achievements.item.five_hundred_wins.name",
+        "achievements.item.five_hundred_wins.condition",
+    ),
+    (
+        ids::WIN_WITHOUT_HELP,
+        "achievements.item.win_without_help.name",
+        "achievements.item.win_without_help.condition",
+    ),
+];
+
 /// Localization key of the display name for a built-in achievement identifier.
 pub fn achievement_name_key(id: &str) -> Option<&'static str> {
-    match id {
-        ids::FIRST_GAME => Some("achievements.item.first_game.name"),
-        ids::FIRST_WIN => Some("achievements.item.first_win.name"),
-        ids::FIRST_RESTART => Some("achievements.item.first_restart.name"),
-        ids::WIN_AFTER_RESTART => Some("achievements.item.win_after_restart.name"),
-        ids::TEN_WINS => Some("achievements.item.ten_wins.name"),
-        _ => None,
-    }
+    ACHIEVEMENT_KEYS
+        .iter()
+        .find(|(entry_id, _, _)| *entry_id == id)
+        .map(|(_, name, _)| *name)
 }
 
 /// Localization key of the unlock condition for a built-in achievement identifier.
 pub fn achievement_condition_key(id: &str) -> Option<&'static str> {
-    match id {
-        ids::FIRST_GAME => Some("achievements.item.first_game.condition"),
-        ids::FIRST_WIN => Some("achievements.item.first_win.condition"),
-        ids::FIRST_RESTART => Some("achievements.item.first_restart.condition"),
-        ids::WIN_AFTER_RESTART => Some("achievements.item.win_after_restart.condition"),
-        ids::TEN_WINS => Some("achievements.item.ten_wins.condition"),
-        _ => None,
-    }
+    ACHIEVEMENT_KEYS
+        .iter()
+        .find(|(entry_id, _, _)| *entry_id == id)
+        .map(|(_, _, condition)| *condition)
 }
 
 fn system_unix_ms() -> i64 {

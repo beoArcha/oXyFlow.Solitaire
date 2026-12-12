@@ -39,6 +39,8 @@ fn worst() -> AssistCounters {
         finish: 99_999,
         failed: 99_999,
         longest_streak: 99_999,
+        hints: 99_999,
+        undos: 99_999,
     }
 }
 
@@ -82,6 +84,8 @@ fn the_line_names_the_share_the_failures_the_run_and_the_finish() {
             finish: 12,
             failed: 3,
             longest_streak: 5,
+            hints: 3,
+            undos: 2,
         });
         let expected = [
             tf(

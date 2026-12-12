@@ -217,6 +217,7 @@ fn win_made_by_last_move_produces_exactly_one_won_event() {
             vec![AppEvent::GameWon {
                 variant: KLONDIKE,
                 restarted: false,
+                without_help: true,
             }]
         );
     }
@@ -239,6 +240,7 @@ fn restart_before_win_is_recorded_regardless_of_undo_mode() {
             vec![AppEvent::GameWon {
                 variant: KLONDIKE,
                 restarted: true,
+                without_help: true,
             }]
         );
     }
@@ -504,6 +506,7 @@ fn a_win_from_a_moves_window_button_emits_once_and_runs_apply_once() {
         vec![AppEvent::GameWon {
             variant: KLONDIKE,
             restarted: false,
+            without_help: true,
         }]
     );
     let storage = h.storage.borrow();

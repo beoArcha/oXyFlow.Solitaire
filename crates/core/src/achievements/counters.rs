@@ -12,6 +12,7 @@ pub mod keys {
     pub const WINS_AFTER_RESTART: &str = "wins_after_restart";
     pub const WIN_STREAK: &str = "win_streak";
     pub const BEST_WIN_STREAK: &str = "best_win_streak";
+    pub const WINS_WITHOUT_HELP: &str = "wins_without_help";
 }
 
 const STARTED_PREFIX: &str = "started.";
