@@ -124,7 +124,7 @@ fn played_states(variant: Variant, seed: u64) -> Vec<Vec<PileSnapshot>> {
     let mut session = Session::new(variant, seed);
     let mut states = vec![session.game().piles()];
     for step in 0..160_usize {
-        let moves = session.game().legal_moves();
+        let moves = session.legal_moves();
         if moves.is_empty() {
             break;
         }

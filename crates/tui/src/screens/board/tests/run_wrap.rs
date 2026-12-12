@@ -23,7 +23,7 @@ fn row(h: &mut Harness, prefix: &str) -> String {
 /// of that position that offers a run of more than one card.
 fn deal_with_a_run(variant: Variant) -> (Harness, PileRef) {
     let mut session = Session::new(variant, SEED);
-    let legal = session.game().legal_moves();
+    let legal = session.legal_moves();
     let first = legal
         .iter()
         .copied()

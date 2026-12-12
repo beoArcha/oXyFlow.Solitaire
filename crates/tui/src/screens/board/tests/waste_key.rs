@@ -284,8 +284,7 @@ fn automatic_gives_the_same_move_as_before_and_carrying_refuses_in_every_mode() 
         put_cursor(&mut h_auto, rejected);
         let mut expected =
             oxysol_core::Session::restore(session(&h_auto).record()).expect("restore session");
-        let choice =
-            super::super::choices::waste_quick(&expected.game().legal_moves()).expect("choice");
+        let choice = super::super::choices::waste_quick(expected.legal_moves()).expect("choice");
         expected.apply(choice.mv).expect("apply waste_quick");
         let expected_piles = expected.game().piles();
         let before = moves_made(&h_auto);

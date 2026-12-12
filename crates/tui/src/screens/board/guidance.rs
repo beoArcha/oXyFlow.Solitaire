@@ -140,7 +140,7 @@ impl BoardScreen {
         if game.is_won() {
             return Some(won());
         }
-        let legal = game.legal_moves();
+        let legal = session.legal_moves();
         if legal.is_empty() {
             return Some(stuck(
                 session,
@@ -151,7 +151,7 @@ impl BoardScreen {
         let piles = game.piles();
         Some(match &self.pick {
             Some(pick) => carrying(session.variant(), &piles, pick, self.drawn.aids.quick_move),
-            None => self.browsing(&piles, &legal, session),
+            None => self.browsing(&piles, legal, session),
         })
     }
 
@@ -176,7 +176,7 @@ impl BoardScreen {
         let variant = session.variant();
         let runs = Requirement::Runs.satisfied(variant)
             && snapshot.is_some_and(|snapshot| max_depth(snapshot) > 1);
-        let hint = session.game().hint().is_some();
+        let hint = session.hint().is_some();
 
         let mut possible = Vec::new();
         let mut usable = Vec::new();

@@ -378,6 +378,7 @@ impl Session {
     pub fn can_redo(&self) -> bool;                               // cursor < moves.len()
     pub fn restart(&mut self);                                    // same deal, empty history
     pub fn game(&self) -> &dyn Game;
+    pub fn legal_moves(&self) -> &[Move];                         // worked out once per position, then kept
     pub fn hint(&self) -> Option<Move>;                           // first candidate whose result is a new position; pure
     pub fn variant(&self) -> Variant;
     pub fn seed(&self) -> u64;
@@ -398,7 +399,13 @@ cursor, because the positions the game has had are always `..=cursor`. `Session:
 for its candidates, applies each to a `fork` and takes the first whose position is not among those
 keys, so following the hints cannot walk in a circle (a full stock round that returns to the deal is
 such a repeat); it returns `None` when every candidate repeats. It is pure: the game, the record and
-the keys are unchanged. A hint is computed when it is asked for, never per frame (T-85).
+the keys are unchanged.
+
+Both answers of a position — `legal_moves` and `hint` — are worked out at the first question and kept
+in two `OnceCell`s beside the game, not in the record (T-85). Every change that moves the position
+(`apply`, `undo`, `redo`, `restart`) drops them in one place after it succeeds, so a refused move keeps
+them and a redraw of an unchanged position asks the game nothing; the TUI calls `Session::legal_moves`
+and `Session::hint`, never the game, for what the board shows. A hint is computed when it is asked for, never per frame (T-85).
 
 Serialized types (`SessionRecord`, `Move`, `PileRef`, `Variant`) have stable serde names.
 
@@ -752,7 +759,9 @@ pub struct NullClipboard;                                // every copy fails wit
   actions of this exact state with their keys from `KEY_TABLE`; parts are dropped, least useful first, when the row
   is wider than the board, but a fixed tail always stays: `?: keys` and `Esc: menu` (while cards are carried Esc
   puts them back, so the tail is `?: keys` only). `screens/board/guidance.rs` builds both rows from the
-  controller state and `Session` (`legal_moves`, `hint`, `can_undo`/`can_redo`); no rule is decided in the TUI.
+  controller state and `Session` (`legal_moves`, `hint`, `can_undo`/`can_redo`); no rule is decided in the TUI,
+  and the session answers the first two once per position and keeps them (T-85), so drawing the board
+  again asks the game nothing, and the `h` entry appears exactly when `Session::hint` has an answer.
   `BoardCommand::Export` (key `x`, help group Game, P8-40) writes the export of the running game through
   `Deps::exporter` (`oxysol_tui::Exporter`, which hands back the file name only; `oxysol` implements it as
   `snapshot::FileExporter`) with `Settings::export_view` and `Settings::export_format` (the two rows of the

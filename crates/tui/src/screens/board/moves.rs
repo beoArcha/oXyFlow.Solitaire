@@ -81,8 +81,8 @@ impl BoardScreen {
             self.cue(SoundCue::Illegal);
             return Effect::None;
         }
-        let legal = session.game().legal_moves();
-        if let Some(choice) = self.waste_move(&legal) {
+        let legal = session.legal_moves();
+        if let Some(choice) = self.waste_move(legal) {
             return self.play_from(choice.mv, MoveSource::Quick);
         }
         match self.drawn.aids.waste_key {
@@ -175,7 +175,7 @@ impl BoardScreen {
             return Err(Refusal::Error(MoveError::FaceDown));
         }
         let count = u8::try_from(depth).unwrap_or(u8::MAX);
-        let found = choices(&session.game().legal_moves(), pile, count);
+        let found = choices(session.legal_moves(), pile, count);
         if !found.is_empty() {
             return Ok((count, found));
         }
@@ -295,7 +295,7 @@ impl BoardScreen {
             return Effect::Open(Modal::win());
         }
         if let Some(session) = self.session.as_ref()
-            && session.game().legal_moves().is_empty()
+            && session.legal_moves().is_empty()
             && self.drawn.aids.no_moves_dialog
         {
             return Effect::Open(Modal::no_moves(self.undo_allowed && session.can_undo()));

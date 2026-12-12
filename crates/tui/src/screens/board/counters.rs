@@ -37,5 +37,5 @@ pub(super) fn stock_text(session: &Session) -> Option<String> {
 /// Whether an empty stock can be turned over again: the engine lists [`Move::Stock`] as legal then,
 /// and only then (the waste has cards and a pass is left). The board does not repeat that rule.
 pub(super) fn can_recycle(session: &Session) -> bool {
-    pile_len(session, PileRef::Stock) == 0 && session.game().legal_moves().contains(&Move::Stock)
+    pile_len(session, PileRef::Stock) == 0 && session.legal_moves().contains(&Move::Stock)
 }

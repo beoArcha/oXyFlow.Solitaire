@@ -167,7 +167,7 @@ fn a_position_without_moves_offers_undo_restart_and_a_new_game() {
     let stuck = (1..80_u64).find_map(|seed| {
         let moves = hint_moves(variant, seed);
         let h = resumed(variant, seed, &moves);
-        let done = session(&h).game().legal_moves().is_empty() && !session(&h).game().is_won();
+        let done = session(&h).legal_moves().is_empty() && !session(&h).game().is_won();
         done.then_some((seed, moves))
     });
     let Some((seed, moves)) = stuck else {
