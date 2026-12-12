@@ -1,23 +1,24 @@
-# Phase 8 (0.8) — Faster checks, better hints, Russian cards and Canfield
+# Phase 8 (0.8) — Faster checks, better hints and Russian cards
 
-Goal: the checks, the developer tools and the tests become faster and better; the settings, the hints and the end of a game are improved; a JSON snapshot describes a game; the Russian card style and the Canfield game are added; the code is reviewed and cleaned, and the technical documentation describes it. The player site, the release files and the installers moved to phase 9 on 2026-12-04 (T-68). Version 0.8.x.
+Goal: the checks, the developer tools and the tests become faster and better; the settings, the hints and the end of a game are improved; a JSON snapshot describes a game; the Russian and Portuguese card styles, two themes and the first part of five languages are added; the code is reviewed and cleaned, and the technical documentation describes it. The player site, the release files and the installers moved to phase 9 on 2026-12-04 (T-68). Version 0.8.x.
 
 Exit criteria:
 
 - P7-03 is DONE;
-- P8-04 and P8-05 are DONE;
+- P8-04 is DONE;
 - the layout linter P8-06, its strict gate P8-07, the snapshot crate P8-69 and the MCP server P8-08 are DONE (decisions T-44,
   T-76 and T-78);
 - the second set of music, P8-09 to P8-12, is DONE (decision T-55);
 - the rest of the Settings review, O-148, is DONE (decision T-56);
-- the code review, P8-13 to P8-17, is DONE (decision T-57);
+- the code review, P8-13 to P8-16, is DONE (decision T-57);
+- the nine small cards from phase 9, P7-01, P9-05, P9-07 and P9-17 to P9-22, are DONE (decision T-84);
 - the changes to the integration, e2e, architecture and engine tests, P8-22 and P8-26 to P8-28, are DONE (decisions T-58 and T-64);
 - the faster checks P8-47, P8-49 and P8-50 are DONE (decision T-66);
 - the solver and hint cards from phase 7, P6-15, P6-17, P7-13, O-137, P6-11 and P6-10, and O-119, are DONE (decisions
   T-60 and T-69);
 - the solver engine cards P8-58 to P8-61 are DONE, and `crates/core/tests/solver_memory.rs` shows at most 32 MiB for both
   solver lanes together at the real node budgets (decision T-70);
-- the hints and the end of a game, P8-29 to P8-33, are DONE (decision T-64);
+- the hints and the end of a game, P8-29 to P8-31 and P8-33, are DONE (decision T-64);
 - the snapshot, P8-34, P8-35, P8-37, P8-40, P8-41 and P8-70 (decisions T-77 and T-79), and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
 - the rest of the interface inventory, O-154 and O-155, is DONE;
 - the owner's remarks on the settings and on new games, P8-53, P8-54, P8-56 and P8-71, are DONE.
@@ -30,6 +31,9 @@ solver engine: the new cards P8-58 to P8-61, P6-15 narrowed to Pyramid with the 
 core half of P8-31 split off as P8-59. Solvers of new games are not on the phase 8 path: the Scorpion family and
 Canfield get theirs in phase 9 (P9-27, P9-28, decision T-82), and La Belle Lucie's is post-0.9 backlog.
 
+On 2026-12-12 (decision T-84) three medium cards left this phase, P8-05 and P8-32 for phase 9 and P8-17 for phase 10, and
+nine small ones came from phase 9: P7-01, P9-05, P9-07 and P9-17 to P9-22.
+
 Order of work: the section "Order of work and pairs" below (decision T-68).
 
 This phase has no micro cards: M-30 to M-33 moved to phase 9 with the player site (T-68).
@@ -40,10 +44,10 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it had 63; on 2026-12-10 (T-81) the xtask test review added O-169 to O-179, so it had 74; on 2026-12-11 O-183 was added, so it had 75; on 2026-12-12 (T-83) P8-71 was added, so it has 76.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it had 63; on 2026-12-10 (T-81) the xtask test review added O-169 to O-179, so it had 74; on 2026-12-11 O-183 was added, so it had 75; on 2026-12-12 (T-83) P8-71 was added, so it had 76; on 2026-12-12 (T-84) three cards left and nine came, so it has 82.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
-P8-13 during step 4 (P8-34 was settled by decision T-77). The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
+P8-13 during step 4 (P8-34 was settled by decision T-77). A lane that
 waits takes the next card of the list "Fillers".
 
 **Lane C**, from 2026-12-05 (T-69), on the faster computer when it is there: the solver and hint cards, since 2026-12-06
@@ -70,11 +74,11 @@ alone, with nothing else running `cargo`.
 | 1. Developer tools, lighter tests | P8-06 → P8-49 → P8-07 | P8-47 → P8-50 → P8-69 → P8-08 (after P8-06) | the layout linter with its strict gate, the MCP server and lighter interface tests help every interface card |
 | 2. Tests | P8-22 → P8-27 | after P8-22: P8-26 → P8-28 | later cards write their tests with the shared helpers |
 | 3. Interface | **O-148 + P8-54** → P8-53 → **P8-56 + P8-33** | O-154 → O-155 → O-119 | small, visible, and before the super hint and the snapshot change the same screens |
-| 4. Engine and snapshot | P8-05 → P8-29 → P8-30 → P8-31 → P8-32 | P8-35 → **P8-37 + P8-41** → P8-40 → P8-70 | Canfield first, so that the hints and the meta files know it |
-| 5. Clean code | P8-43 → P8-44 → P8-14 → P8-15 → P8-16 → P8-17 | P8-04 → **P8-09 + P8-10** → **P8-11 + P8-12** | the clean code changes all sources, so beside it run only cards that change none: a card style and music |
+| 4. Engine and snapshot | P8-29 → P8-30 → P8-31 | P8-35 → **P8-37 + P8-41** → P8-40 → P8-70 | the hints wait for lane C |
+| 5. Clean code | P8-43 → P8-44 → P8-14 → P8-15 → P8-16 | P8-04 → **P8-09 + P8-10** → **P8-11 + P8-12** | the clean code changes all sources, so beside it run only cards that change none: a card style and music |
 | 6. End | P7-03, then the gate | | the documentation describes the final code |
 
-**Fillers**, for a lane that waits in step 1 to 4: the cards of lane B in step 5.
+**Fillers**, for a lane that waits in step 1 to 4: the cards of lane B in step 5, and the cards from phase 9 (T-84).
 
 **P8-63** (code size, T-74): group 1 runs first in lane B, before P8-47, because the interface cards of step 3, P8-62 and
 O-160 change those files; groups 2 and 3 are fillers.
@@ -88,12 +92,11 @@ Rules for a pair:
 
 Never at the same time, although the lanes would allow it:
 
-- P8-32 and P8-40: both change the keys, the settings and the board.
 - O-119, P6-10 and P8-31 (and P8-33): all change `crates/tui/src/widgets/overlay/quick_options.rs`; O-119 goes first,
   then P6-10, then P8-31 (T-70).
 - P7-13, P6-10 and P8-31: all change `crates/tui/src/solver.rs` (the `solver_covers` gate, the shared path to the solver,
   the `Answer`); in this order.
-- P8-31 and P8-32, P8-40, O-154 and O-155: they change `crates/tui/src/screens/board/**` (the header and the
+- P8-31, P8-40, O-154 and O-155: they change `crates/tui/src/screens/board/**` (the header and the
   winnable line); never two of them at once.
 - A measurement of a faster check and anything else that runs `cargo`. The other lane pauses for it.
 
@@ -477,22 +480,6 @@ the old paths go last (O-137). The order of lane C is in "Order of work and pair
   - The same rules as P4-08 (ASCII letters, colour tokens, no font glyphs needed, colour never the only signal).
 - **Acceptance:** the same tests as P4-08; the cited source is in the PR description; both locales carry the style name.
 
-### P8-05 — Game: Canfield
-
-- **Owner:** Medium
-- **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a public-domain rules source the owner names)
-- **Depends on:** P7-05, P8-28 (a new variant then needs its golden deal and its playout)
-- **Files:** `crates/core/src/games/mod.rs`, `crates/core/src/games/canfield/**`, `crates/core/src/solver/canfield*` (only if
-  the solver is in this card), the variant list of `oxysol-core` where the games are matched,
-  `crates/tui/src/screens/main_menu/**` (the entry only), `locales/*/rules.toml`, `locales/*/menu.toml`,
-  `docs/wiki/rules/canfield.md` (new), `docs/tech/architecture.md` (the games list)
-- **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
-- **Scope:** Canfield as a module of `oxysol-core` on the game contract, with its reserve pile, its stock and the
-  foundation rule as in the confirmed rules text. No solver in this card: the Canfield solver is P9-28
-  (decision T-82), so the winnable option stays off for Canfield until then. Entry, rules tab and rules page as in P4-10.
-- **Acceptance:** engine tests for the reserve, the stock and the foundations; the same seed gives the same deal; the
-  variant is stored and read back; both locales.
-
 ## Developer testing infrastructure: the strict gate and MCP inside the game
 
 The linter itself, P8-06, moved to phase 7 on 2026-12-04 (decision T-67).
@@ -674,9 +661,10 @@ The findings are in `docs/tech/settings-review.md`. The other cards of the revie
 ## Code review: Clean Code and Clean Architecture
 
 Owner request 2026-12-02, decision T-57. These cards run after the other code cards of this phase, because they touch
-every crate. They run one at a time, in this order: P8-13, P8-14, P8-15, P8-16, P8-17.
+every crate. They run one at a time, in this order: P8-13, P8-14, P8-15, P8-16.
+P8-17 (the application, the sound crates and `xtask`) follows the same rules in phase 10 (T-84).
 
-Rules for P8-14 to P8-17:
+Rules for P8-14 to P8-17 (P8-17 is in `phase-10.md`):
 
 - **No behavior change.** No expected value in a test changes, no public contract changes, no new dependency.
 - **Comments:** remove each one that repeats the code, including `///` and `//!`. Keep what describes a public API, the meaning of a constant, the reason behind a non-trivial solution, a `// SAFETY:` or a TODO. Correct a kept comment that is no longer true.
@@ -700,7 +688,7 @@ Rules for P8-14 to P8-17:
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-05, P8-13, O-137, P8-44
+- **Depends on:** P8-13, O-137, P8-44
 - **Files:** `crates/core/src/**`
 - **Scope:** the rules above, for the engine, the games and the solver.
 - **Acceptance:** all tests pass unchanged, with the same solver node counts; `solver_perf.rs` is at most 5% slower; the PR lists the comments that were wrong.
@@ -722,15 +710,6 @@ Rules for P8-14 to P8-17:
 - **Files:** `crates/tui/src/**`
 - **Scope:** the rules above, for everything outside `screens/`: the application, widgets, themes, card styles, input, mouse and localization. Localization keys used in more than one place get one constant.
 - **Acceptance:** as P8-15.
-
-### P8-17 — Clean code: the application, the sound crates and `xtask`
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-16, O-152
-- **Files:** `src/**`, `crates/music/src/**`, `crates/mst/src/**`, `crates/audio/src/**`, `xtask/src/**`
-- **Scope:** the rules above. In the synthesizer a number says what it sets and in which unit; in the storage each table, column and key name exists once, and migrations that were released are not edited.
-- **Acceptance:** all tests pass unchanged; two renders of the same piece, before and after on the same machine, are identical; a database of 0.7 opens.
 
 ## Tests
 
@@ -905,7 +884,7 @@ card off a foundation, the look ahead sees it as a loss of 100 points for the ca
 the answer whenever nothing else fits, also when turning it changes nothing.
 
 These cards build on P6-11 (ranked candidates, no repeated positions), O-115 (a check of the current position) and P6-10 (what
-a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 goes with P8-56.
+a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31, then P8-32 in phase 9 (T-84); P8-33 goes with P8-56.
 
 ### P8-29 — Hints: a ranking per game, the stock last, cards back from a foundation
 
@@ -971,9 +950,9 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 g
   - **Memory (T-70):** at most one heavy search (Spider 2 and 4 suits, Pyramid Relaxed, Australian Patience) runs at a
     time. When `Lane::Position` needs one while `Lane::Deals` runs one, the deals search is stopped and asked again
     after the position answer. Both lanes together stay within 32 MiB of solver heap with no budget cut.
-  - **Animation:** one `SolverWorkWidget`, the same at all five places where the solver works: the search for a winnable
-    deal, the check of a chosen deal in the header, the check in the statistics, the check of O-115 and the best move of
-    P8-32. It moves with the tick of the interface (200 ms), in Unicode and ASCII, always with a word beside it. With
+  - **Animation:** one `SolverWorkWidget`, the same at all four places where the solver works: the search for a winnable
+    deal, the check of a chosen deal in the header, the check in the statistics and the check of O-115. P8-32 (phase 9) uses
+    it for the best move. It moves with the tick of the interface (200 ms), in Unicode and ASCII, always with a word beside it. With
     reduced motion it is a still sign with the text.
   - **When it takes long:** after about one second the line also says how to stop it (`Esc` in a dialog; a key or button where
     there is none) and how long it has worked; `App` measures the time. Stopping works at any time and by mouse too.
@@ -983,34 +962,6 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31 → P8-32; P8-33 g
   the next question starts at once; a test that a heavy deals search is stopped for a heavy position question and asked
   again; the solver table of seeds 0-49 is unchanged and at most 2 % slower; tests with a held solver for every place:
   the animation moves, stands still with reduced motion, the stop is offered and works by keyboard and mouse.
-
-### P8-32 — Super hint: the best move, found by the solver
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-04.
-- **Depends on:** P8-30, P8-31
-- **Files:** `crates/tui/src/app/**` (the question to the solver), `crates/tui/src/solver.rs`, `src/solver.rs`,
-  `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`,
-  `crates/tui/src/{action,input}.rs`, `crates/tui/src/input/**`, `crates/tui/src/screens/board/**`,
-  `crates/tui/src/widgets/{guide,overlay}/**`, `locales/*/{board,help,settings}.toml`, `docs/tech/architecture.md`, tests
-- **Scope:**
-  - A new action **Best move** on the key `b` (free today), in the guide, in the help and as a button of the quick options. It
-    solves the current position with the search of O-115, in the background, with the animation and the stop of P8-31.
-  - **Answers:** the first move of a proven winning line, marked like a hint; **No win is possible from here**, only after a
-    complete search; or **Not found**, when the budget ran out, and then the normal hint is offered.
-  - The winning line is kept: while the player follows it, the next best move comes at once without a new search. Another move,
-    an undo or a new game drops it.
-  - It knows every card, also the face-down ones, so the text says that it looks at the hidden cards. It counts as a hint
-    everywhere a hint counts (O-121, "Win without help").
-  - A game or rule option without a solver says that the best move is not available, and the normal hint still works.
-  - A switch **Best move** in Settings (Gameplay) and in the quick options, on by default. Off: the key is refused with a line
-    that names the setting, the action leaves the guide, the help hints and the quick options, and no search starts.
-  - The full knowledge of P6-10 and this action share one path to the solver. There is no second one.
-  - The winning line is `Answer.moves` of P8-31, and a position already checked by O-115 reuses that cached answer
-    instead of a new search (T-70).
-- **Acceptance:** following only best moves wins every deal of seeds 0-49 that the solver proves winnable, in every variant with
-  a solver; tests for each answer, for following and leaving the line, for a move while it thinks, for the stop, for the
-  switch off, and for a variant without a solver; an old settings file reads as on; every offered locale fits at 100 × 30.
 
 ### P8-33 — Settings: the "No moves left" dialog can be switched off
 
@@ -1155,7 +1106,7 @@ Order: P8-35 → P8-37 → P8-41 and P8-40 (P8-40 also after P8-62) → P8-70 (a
 
 Owner request 2026-12-04, decision T-65. Each card first writes its review as a document and then fixes what it found, in
 separate PRs. The orchestrator confirms the list before the fixes start; the owner decides about texts for the player and about
-every change of a contract. Both run before the clean code cards P8-14 to P8-17, which change no behavior.
+every change of a contract. Both run before the clean code cards P8-14 to P8-16, which change no behavior.
 
 ### P8-43 — Review of the error handling
 
@@ -1715,3 +1666,125 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Fix:** run the landing test; check fragments against the built ids; start the check on changes to `docs/wiki/` and
   `README.md`.
 - **Acceptance:** a branch with a broken fragment fails the job; the current tree passes.
+
+## From phase 9 (2026-12-12)
+
+Decision T-84. Nine small cards that wait for nothing in phase 9; they keep their IDs. P9-17 runs before the five translations.
+The translations are best after O-160 and P8-67, which still change texts.
+
+### P7-01 — E2E harness and core scenarios
+
+- **Owner:** Small
+- **Depends on:** P3-09, P4-02
+- **Files:** `tests/e2e/**`
+- **Scope:** in-process tests (decision T-12): a `Harness` combining `App`, a 120 × 40
+  `TestBackend`, `SqliteStorage` in a temp dir, a recording `Audio` double and a fixed seed, with
+  helpers to press keys, click cells and read the screen. Core scenarios:
+  1. start → menu → quit;
+  2. Klondike: new game → legal moves → undo → redo → hint;
+  3. an illegal move shows a message and leaves the board unchanged;
+  4. save → new instance → resume the same game; the same seed gives the same deal;
+  5. a corrupt save → alert → menu;
+  6. pause stops the clock;
+  7. binary smoke test: `--version`, `--help`, `--seed`, an unknown argument (exit code 2).
+  Finalize micro cards M-28 and M-29 with a worked example and mark them `READY`.
+- **Acceptance:** all scenarios pass in `main.yml` on the three systems; tests depend neither on
+  real time nor on the home directory.
+
+### P9-05 — Card style: Portuguese suits (Unicode)
+
+- **Owner:** Small
+- **Depends on:** P8-04
+- **Files:** `assets/cards/fronts/portuguese/style.toml` (new), `locales/*/cards.toml` (the style name key)
+- **Shared files:** `locales/en-US/cards.toml`, `locales/pl-PL/cards.toml`
+- **Scope:** the last new card style of the plan: the Portuguese suits Copas, Espadas, Ouros and Paus, with the court
+  labels Valete, Dama and Rei. The names and labels are checked against a cited source named in the PR. The same rules as
+  P4-08.
+- **Acceptance:** the same tests as P4-08; the cited source is in the PR description; both locales carry the style name.
+
+### P9-07 — New themes
+
+- **Owner:** Small
+- **Depends on:** P3-36
+- **Files:** `assets/themes/{nord,gruvbox}.toml` (new), `crates/tui/src/theme/**` (the list of the themes, if it
+  needs an entry; tests), `locales/*/settings.toml` (the theme names), `docs/tech/decisions.md` (the credit, as T-32 gives it)
+- **Scope:** owner request, phase 9: two more themes, **Nord** and **Gruvbox** (dark), after the themes-as-data change of P3-36, each based on a public colour
+  scheme whose licence allows the use (Nord: github.com/nordtheme/nord, MIT; Gruvbox:
+  github.com/morhetz/gruvbox, MIT/X11 as its README states; checked 2026-12-12), credited in `decisions.md` as T-32 credits Monokai and Dracula. Each theme maps every
+  token, including the card faces, the aura, the 16-color fallback and the four-colour deck.
+- **Acceptance:** both themes selectable and remembered; the contrast tests pass for them; renders of the board in both
+  themes; the names in every offered locale.
+
+### P9-17 — Seven new languages: the list, plural rules and flags
+
+- **Owner:** Small
+- **Depends on:** none
+- **Files:** `crates/tui/src/i18n/**`, `crates/tui/src/widgets/language_picker/**`, `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO,zh-CN,ja-JP}/**` (new),
+  `crates/tui/src/glyphs/wgl4.rs` (tests), `docs/tech/architecture.md`
+- **Scope:**
+  - The seven locales as incomplete copies of `en-US`, as T-36 describes, with the CLDR plural rules for whole numbers: Czech
+    one/few/other, Romanian one/few/other with its own ranges, Swedish and Turkish one/other, Indonesian, Chinese and
+    Japanese only other.
+  - Flags and two-letter codes. The language list holds sixteen entries at 100 × 30 and scrolls where it must.
+  - The language of the system: `zh` with a traditional script or region (`zh-TW`, `zh-HK`, `zh-Hant`) does not choose
+    Simplified Chinese.
+  - The search in the game list works with the Turkish dotted and dotless i.
+  - Say in the report which letters of the seven languages the fonts of the classic Windows console lack (Romanian ș and ț,
+    Chinese, Japanese), what the player sees there, and how the game can warn before such a language is chosen.
+- **Acceptance:** tests for each plural rule at its borders and for the choice by system language; none of the seven is
+  offered yet.
+
+### P9-18 — Translation: Czech (`cs-CZ`)
+
+- **Owner:** Small (translation), Medium (review by another model)
+- **Depends on:** P9-17
+- **Files:** `locales/cs-CZ/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
+- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
+  texts the game has now in natural language, not word by word. The language stays off (`complete = false`): the texts that
+  change later, and `complete = true`, belong to P9-29.
+- **Acceptance:** `cargo xtask locale-diff cs-CZ` reports no difference; the fit tests pass in a run with the language switched on; a second model reviews every text
+  against the glossary and the English meaning, and the PR lists what it changed.
+
+### P9-19 — Translation: Swedish (`sv-SE`)
+
+- **Owner:** Small (translation), Medium (review by another model)
+- **Depends on:** P9-17
+- **Files:** `locales/sv-SE/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
+- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
+  texts the game has now in natural language, not word by word. The language stays off (`complete = false`): the texts that
+  change later, and `complete = true`, belong to P9-29. Plain words that readers of Danish and Norwegian know too, where Swedish offers the choice.
+- **Acceptance:** `cargo xtask locale-diff sv-SE` reports no difference; the fit tests pass in a run with the language switched on; a second model reviews every text
+  against the glossary and the English meaning, and the PR lists what it changed.
+
+### P9-20 — Translation: Turkish (`tr-TR`)
+
+- **Owner:** Small (translation), Medium (review by another model)
+- **Depends on:** P9-17
+- **Files:** `locales/tr-TR/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
+- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
+  texts the game has now in natural language, not word by word. The language stays off (`complete = false`): the texts that
+  change later, and `complete = true`, belong to P9-29.
+- **Acceptance:** `cargo xtask locale-diff tr-TR` reports no difference; the fit tests pass in a run with the language switched on; a second model reviews every text
+  against the glossary and the English meaning, and the PR lists what it changed.
+
+### P9-21 — Translation: Indonesian (`id-ID`)
+
+- **Owner:** Small (translation), Medium (review by another model)
+- **Depends on:** P9-17
+- **Files:** `locales/id-ID/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
+- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
+  texts the game has now in natural language, not word by word. The language stays off (`complete = false`): the texts that
+  change later, and `complete = true`, belong to P9-29.
+- **Acceptance:** `cargo xtask locale-diff id-ID` reports no difference; the fit tests pass in a run with the language switched on; a second model reviews every text
+  against the glossary and the English meaning, and the PR lists what it changed.
+
+### P9-22 — Translation: Romanian (`ro-RO`)
+
+- **Owner:** Small (translation), Medium (review by another model)
+- **Depends on:** P9-17
+- **Files:** `locales/ro-RO/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
+- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
+  texts the game has now in natural language, not word by word. The language stays off (`complete = false`): the texts that
+  change later, and `complete = true`, belong to P9-29. Use ș and ț with a comma below, not with a cedilla.
+- **Acceptance:** `cargo xtask locale-diff ro-RO` reports no difference; the fit tests pass in a run with the language switched on; a second model reviews every text
+  against the glossary and the English meaning, and the PR lists what it changed.

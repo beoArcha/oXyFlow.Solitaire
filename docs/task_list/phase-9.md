@@ -1,21 +1,50 @@
 # Phase 9 (0.9) — Final tests, polish and the stable release
 
-Goal: the final round before the plan ends. A UI/UX test plan with keyboard and mouse journeys per screen and per game; locale fit at the minimum size; an accessibility audit; the E2E scenarios; the terminal matrix on real machines (U-03); the last card style (Portuguese) and the last game (La Belle Lucie); new themes; the release files, installers and the player site; fixes and polish; the final review; and the stable 0.9 release that ends the plan. Version 0.9.x. The plan ends when this phase is done: nothing raises the minor after it, and 1.0.0 is a later decision of the owner (R-25).
+Goal: the final round before the plan ends. A UI/UX test plan with keyboard and mouse journeys per screen and per game; locale fit at the minimum size; an accessibility audit; the terminal matrix on real machines (U-03); the super hint (P8-32) and the last games (Canfield and La Belle Lucie); the release files, installers and the player site; fixes and polish; the final review; and the stable 0.9 release that ends the plan. Version 0.9.x. The plan ends when this phase is done: nothing raises the minor after it, and 1.0.0 is a later decision of the owner (R-25).
 
 Exit criteria:
 
 - the U-03 table is filled in by the user, and every finding is fixed or listed as a known limitation in the player FAQ;
 - the third and fourth sets of music, P9-08 to P9-15, are DONE (decision T-55);
-- the seven new languages, P9-16 to P9-25, are DONE (decision T-62);
+- the seven new languages, P9-16 to P9-25 and P9-29, are DONE (decisions T-62 and T-84);
+- the super hint P8-32 and the Canfield game P8-05, moved from phase 8, are DONE (decision T-84);
 - the release files and installers, P8-18 to P8-21, the build scripts P8-24, the download page P8-25, the player documentation M-30 to M-33 and the player site P7-02 are DONE (decisions T-57, T-61 and T-68);
 - the solvers of the Scorpion family and of Canfield, P9-27 and P9-28, are DONE (decision T-82);
 - the winnable check says how hard the win is, P9-26 (decision T-67);
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
-Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, and are done before the terminal matrix. The test plan first; then the E2E scenarios and the journeys; the accessibility audit; the last card style, game and themes; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
+Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, and are done before the terminal matrix. P8-32 first, then P8-05, so that the test plan knows them; the test plan; the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
 
-Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E scenarios, DRAFT until P7-01 is merged), and M-30 to M-33 (player documentation, DRAFT until the orchestrator has brought their sources up to date, after P8-25 and before P7-02).
+Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E scenarios, DRAFT until P7-01 of phase 8 is merged; they may then run at any time), and M-30 to M-33 (player documentation, DRAFT until the orchestrator has brought their sources up to date, after P8-25 and before P7-02).
+
+### P8-32 — Super hint: the best move, found by the solver
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-04.
+- **Depends on:** P8-30, P8-31
+- **Files:** `crates/tui/src/app/**` (the question to the solver), `crates/tui/src/solver.rs`, `src/solver.rs`,
+  `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`,
+  `crates/tui/src/{action,input}.rs`, `crates/tui/src/input/**`, `crates/tui/src/screens/board/**`,
+  `crates/tui/src/widgets/{guide,overlay}/**`, `locales/*/{board,help,settings}.toml`, `docs/tech/architecture.md`, tests
+- **Scope:**
+  - A new action **Best move** on the key `b` (free today), in the guide, in the help and as a button of the quick options. It
+    solves the current position with the search of O-115, in the background, with the animation and the stop of P8-31.
+  - **Answers:** the first move of a proven winning line, marked like a hint; **No win is possible from here**, only after a
+    complete search; or **Not found**, when the budget ran out, and then the normal hint is offered.
+  - The winning line is kept: while the player follows it, the next best move comes at once without a new search. Another move,
+    an undo or a new game drops it.
+  - It knows every card, also the face-down ones, so the text says that it looks at the hidden cards. It counts as a hint
+    everywhere a hint counts (O-121, "Win without help").
+  - A game or rule option without a solver says that the best move is not available, and the normal hint still works.
+  - A switch **Best move** in Settings (Gameplay) and in the quick options, on by default. Off: the key is refused with a line
+    that names the setting, the action leaves the guide, the help hints and the quick options, and no search starts.
+  - The full knowledge of P6-10 and this action share one path to the solver. There is no second one.
+  - The winning line is `Answer.moves` of P8-31, and a position already checked by O-115 reuses that cached answer
+    instead of a new search (T-70).
+- **Acceptance:** following only best moves wins every deal of seeds 0-49 that the solver proves winnable, in every variant with
+  a solver; tests for each answer, for following and leaving the line, for a move while it thinks, for the stop, for the
+  switch off, and for a variant without a solver; an old settings file reads as on; every offered locale fits at 100 × 30.
 
 ### P9-01 — UI/UX test plan
 
@@ -31,25 +60,6 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 - **Acceptance:** the plan lists every screen and every game; every journey has an ID, a start state and an expected
   result; Opus reviews it before P7-01 and P9-02 start.
 
-### P7-01 — E2E harness and core scenarios
-
-- **Owner:** Small
-- **Depends on:** P3-09, P4-02
-- **Files:** `tests/e2e/**`
-- **Scope:** in-process tests (decision T-12): a `Harness` combining `App`, a 120 × 40
-  `TestBackend`, `SqliteStorage` in a temp dir, a recording `Audio` double and a fixed seed, with
-  helpers to press keys, click cells and read the screen. Core scenarios:
-  1. start → menu → quit;
-  2. Klondike: new game → legal moves → undo → redo → hint;
-  3. an illegal move shows a message and leaves the board unchanged;
-  4. save → new instance → resume the same game; the same seed gives the same deal;
-  5. a corrupt save → alert → menu;
-  6. pause stops the clock;
-  7. binary smoke test: `--version`, `--help`, `--seed`, an unknown argument (exit code 2).
-  Finalize micro cards M-28 and M-29 with a worked example and mark them `READY`.
-- **Acceptance:** all scenarios pass in `main.yml` on the three systems; tests depend neither on
-  real time nor on the home directory.
-
 ### P9-02 — Keyboard and mouse journeys per screen and per game
 
 - **Owner:** Medium
@@ -64,7 +74,7 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 ### P9-03 — Locale fit at the minimum size, all sixteen languages
 
 - **Owner:** Small
-- **Depends on:** P9-01, O-57, P9-18 to P9-24
+- **Depends on:** P9-01, O-57, P9-18 to P9-24, P9-29
 - **Files:** `crates/tui/src/**/tests*` (layout tests over every complete locale), `locales/*/*.toml` (text fit only)
 - **Shared files:** `locales/en-US/*.toml`, `locales/pl-PL/*.toml` (only if the source text itself must change)
 - **Scope:** every screen and overlay of the plan is drawn at 100 × 30 in each of the sixteen complete locales and checked for
@@ -110,16 +120,21 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
   mouse-only play of one full game, terminal state after exit and after a forced panic.
 - **Acceptance:** the table filled in here; problems described well enough to reproduce.
 
-### P9-05 — Card style: Portuguese suits (Unicode)
+### P8-05 — Game: Canfield
 
-- **Owner:** Small
-- **Depends on:** P8-04
-- **Files:** `assets/cards/fronts/portuguese/style.toml` (new), `locales/*/cards.toml` (the style name key)
-- **Shared files:** `locales/en-US/cards.toml`, `locales/pl-PL/cards.toml`
-- **Scope:** the last new card style of the plan: the Portuguese suits Copas, Espadas, Ouros and Paus, with the court
-  labels Valete, Dama and Rei. The names and labels are checked against a cited source named in the PR. The same rules as
-  P4-08.
-- **Acceptance:** the same tests as P4-08; the cited source is in the PR description; both locales carry the style name.
+- **Owner:** Medium
+- **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a public-domain rules source the owner names)
+- **Depends on:** P7-05, P8-28 (a new variant then needs its golden deal and its playout)
+- **Files:** `crates/core/src/games/mod.rs`, `crates/core/src/games/canfield/**`, `crates/core/src/solver/canfield*` (only if
+  the solver is in this card), the variant list of `oxysol-core` where the games are matched,
+  `crates/tui/src/screens/main_menu/**` (the entry only), `locales/*/rules.toml`, `locales/*/menu.toml`,
+  `docs/wiki/rules/canfield.md` (new), `docs/tech/architecture.md` (the games list)
+- **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
+- **Scope:** Canfield as a module of `oxysol-core` on the game contract, with its reserve pile, its stock and the
+  foundation rule as in the confirmed rules text. No solver in this card: the Canfield solver is P9-28
+  (decision T-82), so the winnable option stays off for Canfield until then. Entry, rules tab and rules page as in P4-10.
+- **Acceptance:** engine tests for the reserve, the stock and the foundations; the same seed gives the same deal; the
+  variant is stored and read back; both locales.
 
 ### P9-06 — Game: La Belle Lucie
 
@@ -135,18 +150,6 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
   as in P4-10.
 - **Acceptance:** engine tests for the fans and the foundations; the same seed gives the same deal; the variant is stored
   and read back; both locales.
-
-### P9-07 — New themes
-
-- **Owner:** Small
-- **Status:** DRAFT (the owner names the two themes and their public source before dispatch)
-- **Depends on:** P3-36
-- **Files:** `assets/themes/<name>.toml` (two new files), `docs/tech/decisions.md` (the credit, as T-32 gives it)
-- **Scope:** owner request, phase 9: two more themes after the themes-as-data change of P3-36, each based on a public colour
-  scheme whose licence allows the use, credited in `decisions.md` as T-32 credits Monokai and Dracula. Each theme maps every
-  token, including the card faces, the aura, the 16-color fallback and the four-colour deck.
-- **Acceptance:** both themes selectable and remembered; the contrast tests pass for them; renders of the board in both
-  themes; both locales.
 
 ## Music: the third and fourth sets
 
@@ -294,15 +297,16 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
     never says that N moves are needed.
   - Not winnable and unknown have no level. A variant without a solver says what it says today.
 - **Acceptance:** tests for the limits of each level, for both answers and for the cases without a level; the texts are in
-  before the translations P9-18 to P9-24 start, which wait for this card; the curated deals get the level
+  before the translations P9-23, P9-24 and P9-29 start, which wait for this card; the curated deals get the level
   they are listed under, or the PR explains each difference; the check does not get slower; the level is readable without color;
   every offered language fits at 100 × 30.
 
 ## Seven new languages
 
-Owner decision 2026-12-03, T-62. Swedish also serves readers of Danish and Norwegian. The translations start when the last
-texts of the game are in (P9-05 to P9-07, and the difficulty texts of P9-26, T-70), so nothing is translated twice; P9-16
-and P9-17 can run earlier.
+Owner decision 2026-12-03, T-62. Swedish also serves readers of Danish and Norwegian. Since 2026-12-12
+(T-84) five of them, P9-18 to P9-22, are translated in phase 8 with the texts the game has then, and P9-17 comes before them.
+P9-29 adds the last texts here and turns them on. Chinese and Japanese, P9-23 and P9-24, wait for P9-16 and for the last
+texts of the game (P8-05, P8-32, P9-06 and the difficulty texts of P9-26, T-70).
 
 ### P9-16 — Text width: characters that take two cells
 
@@ -320,79 +324,19 @@ and P9-17 can run earlier.
 - **Acceptance:** a test locale with wide characters (tests only) is drawn on every screen at 100 × 30: nothing overlaps,
   frames stay straight and a click hits the button drawn there. No snapshot of the present languages changes.
 
-### P9-17 — Seven new languages: the list, plural rules and flags
-
-- **Owner:** Small
-- **Depends on:** none
-- **Files:** `crates/tui/src/i18n/**`, `crates/tui/src/widgets/language_picker/**`, `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO,zh-CN,ja-JP}/**` (new),
-  `crates/tui/src/glyphs/wgl4.rs` (tests), `docs/tech/architecture.md`
-- **Scope:**
-  - The seven locales as incomplete copies of `en-US`, as T-36 describes, with the CLDR plural rules for whole numbers: Czech
-    one/few/other, Romanian one/few/other with its own ranges, Swedish and Turkish one/other, Indonesian, Chinese and
-    Japanese only other.
-  - Flags and two-letter codes. The language list holds sixteen entries at 100 × 30 and scrolls where it must.
-  - The language of the system: `zh` with a traditional script or region (`zh-TW`, `zh-HK`, `zh-Hant`) does not choose
-    Simplified Chinese.
-  - The search in the game list works with the Turkish dotted and dotless i.
-  - Say in the report which letters of the seven languages the fonts of the classic Windows console lack (Romanian ș and ț,
-    Chinese, Japanese), what the player sees there, and how the game can warn before such a language is chosen.
-- **Acceptance:** tests for each plural rule at its borders and for the choice by system language; none of the seven is
-  offered yet.
-
-### P9-18 — Translation: Czech (`cs-CZ`)
+### P9-29 — The last texts of the five languages from phase 8
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-17, P9-05 to P9-07, P9-26
-- **Files:** `locales/cs-CZ/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
-- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
-  texts in natural language, not word by word, and `complete = true`.
-- **Acceptance:** `cargo xtask locale-diff cs-CZ` reports no difference; the fit tests pass; a second model reviews every text
-  against the glossary and the English meaning, and the PR lists what it changed.
-
-### P9-19 — Translation: Swedish (`sv-SE`)
-
-- **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-17, P9-05 to P9-07, P9-26
-- **Files:** `locales/sv-SE/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
-- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
-  texts in natural language, not word by word, and `complete = true`. Plain words that readers of Danish and Norwegian know too, where Swedish offers the choice.
-- **Acceptance:** `cargo xtask locale-diff sv-SE` reports no difference; the fit tests pass; a second model reviews every text
-  against the glossary and the English meaning, and the PR lists what it changed.
-
-### P9-20 — Translation: Turkish (`tr-TR`)
-
-- **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-17, P9-05 to P9-07, P9-26
-- **Files:** `locales/tr-TR/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
-- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
-  texts in natural language, not word by word, and `complete = true`.
-- **Acceptance:** `cargo xtask locale-diff tr-TR` reports no difference; the fit tests pass; a second model reviews every text
-  against the glossary and the English meaning, and the PR lists what it changed.
-
-### P9-21 — Translation: Indonesian (`id-ID`)
-
-- **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-17, P9-05 to P9-07, P9-26
-- **Files:** `locales/id-ID/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
-- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
-  texts in natural language, not word by word, and `complete = true`.
-- **Acceptance:** `cargo xtask locale-diff id-ID` reports no difference; the fit tests pass; a second model reviews every text
-  against the glossary and the English meaning, and the PR lists what it changed.
-
-### P9-22 — Translation: Romanian (`ro-RO`)
-
-- **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-17, P9-05 to P9-07, P9-26
-- **Files:** `locales/ro-RO/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
-- **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
-  texts in natural language, not word by word, and `complete = true`. Use ș and ț with a comma below, not with a cedilla.
-- **Acceptance:** `cargo xtask locale-diff ro-RO` reports no difference; the fit tests pass; a second model reviews every text
-  against the glossary and the English meaning, and the PR lists what it changed.
+- **Depends on:** P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26
+- **Files:** `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, `docs/tech/glossaries/**`
+- **Scope:** the texts that are new or changed since P9-18 to P9-22, found by comparing the history of `locales/en-US`, with the
+  glossary of each language; then `complete = true`. One commit per language on one branch.
+- **Acceptance:** as P9-18, for each of the five, and the five languages are offered in the game.
 
 ### P9-23 — Translation: Simplified Chinese (`zh-CN`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-16, P9-17, P9-05 to P9-07, P9-26
+- **Depends on:** P9-16, P9-17, P8-05, P8-32, P9-06, P9-26
 - **Files:** `locales/zh-CN/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`. Use the card and solitaire terms of the region; texts stay within the cells, not the characters, of the English layout.
@@ -402,7 +346,7 @@ and P9-17 can run earlier.
 ### P9-24 — Translation: Japanese (`ja-JP`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-16, P9-17, P9-05 to P9-07, P9-26
+- **Depends on:** P9-16, P9-17, P8-05, P8-32, P9-06, P9-26
 - **Files:** `locales/ja-JP/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`. Use the polite form (です/ます) in sentences and short noun forms on buttons; texts stay within the cells, not the characters, of the English layout.
@@ -412,7 +356,7 @@ and P9-17 can run earlier.
 ### P9-25 — Player site in the seven new languages
 
 - **Owner:** Medium
-- **Depends on:** P8-25, P9-18 to P9-24
+- **Depends on:** P8-25, P9-18 to P9-24, P9-29
 - **Files:** `docs/site/**`
 - **Scope:** the pages the present languages have, in the seven new ones, with the glossaries of the game. The landing page
   shows sixteen languages without getting crowded, also at phone width. Every language page asks, in that language, for
