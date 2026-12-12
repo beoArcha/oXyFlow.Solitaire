@@ -75,10 +75,10 @@ sauf la famille Scorpion.
   le plateau dit alors que la partie ne peut plus être gagnée et nomme ces touches, et un indice (`h`) ouvre la boîte.
 - **Annuler et rétablir** (`u`, `r`), avec une option pour jouer sans annulation.
 - **Exporter la partie** (`x`) : enregistre la partie en cours dans un fichier qu’une personne ou une IA peut lire,
-  dans le dossier `snapshots` à côté de la partie enregistrée. La ligne sous le plateau donne le nom du fichier. Les
-  paramètres, onglet Jouabilité, offrent deux choix pour cela. La vue d’exportation est Joueur, seulement ce que vous
-  voyez sur la table, ou Complète, avec les cartes face cachée, la pioche dans l’ordre, la graine et chaque coup. Le
-  format d’exportation est JSON ou TOML, avec les mêmes données.
+  dans le dossier `snapshots` à côté de la partie enregistrée. La ligne sous le plateau donne le nom du fichier. La vue
+  et le format se choisissent dans les paramètres, onglet Jouabilité. La vue Joueur contient seulement ce que vous voyez
+  sur la table ; la vue Complète ajoute les cartes face cachée, la pioche dans l’ordre, la graine et tous les coups. Le
+  format est JSON ou TOML, avec les mêmes données.
 
 ## Clavier et souris
 
@@ -102,7 +102,7 @@ Les paramètres comportent cinq onglets :
 - **Son** regroupe le timbre, le son général, un interrupteur et un niveau pour la musique et pour les effets du jeu, de
   victoire et du menu, les genres musicaux, où la musique joue, si elle baisse à la victoire et les célébrations de
   victoire. Le timbre change le son de chaque effet et de chaque morceau ; les genres choisissent quels morceaux jouent.
-  Le bouton au bout d’une ligne en joue un échantillon et l’arrête à nouveau ; `p` fait de même pour la ligne choisie.
+  Le bouton au bout d’une ligne joue un extrait, et un second clic l’arrête ; `p` fait de même pour la ligne choisie.
 - **Jouabilité** regroupe les aides : panneaux du guide et des coups possibles, fin automatique, coup rapide,
   touche défausse, boîte sans coups, donnes gagnables uniquement, la vue et le format de la partie exportée, les sept
   [options de règles](#options-de-règles) et l’effacement de l’historique et des statistiques.

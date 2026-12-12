@@ -71,9 +71,10 @@ Schorpioen-familie.
   het bord zegt dan dat dit spel niet meer te winnen is en noemt die toetsen, en een hint (`h`) opent het venster.
 - **Ongedaan maken en opnieuw** (`u`, `r`), met een optie om zonder ongedaan maken te spelen.
 - **Spel exporteren** (`x`): slaat het spel dat je speelt op als een bestand dat een mens of een AI kan lezen, in de
-  map `snapshots` naast het opgeslagen spel. De regel onder het speelveld noemt het bestand. In Instellingen, op het
-  tabblad Spel, staan er twee keuzes voor. De exportweergave is Speler, alleen wat je op tafel ziet, of Volledig, met de
-  dichte kaarten, de stapel op volgorde, de seed en elke zet. Het exportformaat is JSON of TOML, met dezelfde gegevens.
+  map `snapshots` naast het opgeslagen spel. De regel onder het speelveld noemt het bestand. De weergave en het
+  formaat kies je in Instellingen, op het tabblad Spel. De weergave Speler bevat alleen wat je op tafel ziet; Volledig
+  bevat ook de dichte kaarten, de stapel op volgorde, de seed en alle zetten. Het formaat is JSON of TOML, met dezelfde
+  gegevens.
 
 ## Toetsenbord en muis
 
@@ -97,7 +98,7 @@ Instellingen heeft vijf tabbladen:
 - **Geluid** bevat de klankkleur, het totale geluid, een schakelaar en een niveau voor muziek, spel-, winst- en
   menugeluiden, de muziekgenres, waar muziek speelt, of muziek bij winst dempt, en de winstvieringen. De klankkleur
   verandert hoe elk effect en elk stuk klinkt; de genres kiezen welke stukken spelen. De knop aan het eind van een rij
-  speelt er een fragment van en stopt het weer; `p` doet hetzelfde voor de gekozen rij.
+  speelt een fragment en een tweede klik stopt het; `p` doet hetzelfde voor de gekozen rij.
 - **Spel** bevat de hulpmiddelen: het gidspaneel en het zettenpaneel, automatisch voltooien, snelle zet, de aflegtoets,
   het dialog geen zetten, alleen winbare spellen, de weergave en het formaat van het geëxporteerde spel, de zeven
   [regelopties](#regelopties) en het wissen van geschiedenis en statistieken.

@@ -75,10 +75,10 @@ Skorpion-Familie.
   den Dialog.
 - **Rückgängig und Wiederholen** (`u`, `r`), mit einer Option, ohne Rückgängig zu spielen.
 - **Spiel exportieren** (`x`): speichert das laufende Spiel als Datei, die ein Mensch oder eine KI lesen kann, im
-  Ordner `snapshots` neben dem gespeicherten Spiel. Die Zeile unter dem Spielfeld nennt die Datei. Die Einstellungen im
-  Reiter Spielablauf haben dafür zwei Auswahlmöglichkeiten. Die Exportansicht ist Spieler, also nur, was du am Tisch
-  siehst, oder Voll, mit den verdeckten Karten, dem Talon in Reihenfolge, dem Seed und jedem Zug. Das Exportformat ist
-  JSON oder TOML, mit denselben Daten.
+  Ordner `snapshots` neben dem gespeicherten Spiel. Die Zeile unter dem Spielfeld nennt die Datei. Ansicht und Format wählst
+  du in den Einstellungen im Reiter Spielablauf. Die Ansicht „Spieler“ enthält nur, was du am Tisch siehst, „Voll“ auch
+  die verdeckten Karten, den Talon in seiner Reihenfolge, den Seed und alle Züge. Das Format ist JSON oder TOML, die
+  Daten sind dieselben.
 
 ## Tastatur und Maus
 
@@ -102,9 +102,9 @@ Die Einstellungen haben fünf Reiter:
 - **Ton** enthält die Klangfarbe, den Ton insgesamt, je einen Schalter und Pegel für Musik, Spiel-, Gewinn- und
   Menüeffekte, die Musikgenres, wo sie spielt, ob die Musik bei einem Gewinn leiser wird und die Gewinnfeiern. Die
   Klangfarbe ändert, wie jeder Effekt und jedes Stück klingt; die Genres wählen, welche Stücke spielen. Der Knopf am
-  Ende einer Zeile spielt eine Hörprobe davon und stoppt sie wieder; `p` tut dasselbe für die gewählte Zeile.
+  Ende einer Zeile spielt eine Hörprobe, ein zweiter Klick stoppt sie; `p` tut dasselbe für die gewählte Zeile.
 - **Spielablauf** enthält die Hilfen: die Leitfaden- und Züge-Leiste, Automatisches Beenden, den schnellen Zug, die
-  Ablage-Taste, den Kein-Zug-Dialog, nur gewinnbare Spiele, die Exportansicht und das Exportformat des exportierten
+  Ablage-Taste, den Kein-Zug-Dialog, nur gewinnbare Spiele, Ansicht und Format des exportierten
   Spiels, die sieben [Regeloptionen](#regeloptionen) und das Löschen von Verlauf und Statistik.
 
 Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst, auf Beliebt, Karten und Bildschirm. Die Liste

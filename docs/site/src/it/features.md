@@ -72,10 +72,10 @@ tranne la famiglia Scorpione.
   la partita non può più essere vinta e nomina quei tasti, e un suggerimento (`h`) apre la finestra.
 - **Annulla e ripeti** (`u`, `r`), con un'opzione per giocare senza annulla.
 - **Esporta la partita** (`x`): salva la partita in corso come file che una persona o un'IA possono leggere, nella
-  cartella `snapshots` accanto alla partita salvata. La riga sotto il tavolo indica il nome del file. Le impostazioni,
-  scheda Gioco, offrono due scelte per questo. La vista di esportazione è Giocatore, solo quello che vedi sul tavolo, o
-  Completa, con le carte coperte, il mazzo in ordine, il seed e ogni mossa. Il formato di esportazione è JSON o TOML,
-  con gli stessi dati.
+  cartella `snapshots` accanto alla partita salvata. La riga sotto il tavolo indica il nome del file. La vista e il
+  formato si scelgono nelle impostazioni, scheda Gioco. La vista Giocatore contiene solo quello che vedi sul tavolo; la
+  vista Completa aggiunge le carte coperte, il mazzo in ordine, il seed e tutte le mosse. Il formato è JSON o TOML, con
+  gli stessi dati.
 
 ## Tastiera e mouse
 
@@ -100,7 +100,7 @@ Le impostazioni hanno cinque schede:
 - **Audio** contiene il timbro, l'audio generale, un interruttore e un livello per musica, effetti di gioco, effetti
   vittoria ed effetti menu, i generi musicali, dove suona la musica, se la musica sfuma alla vittoria e le celebrazioni
   di vittoria. Il timbro cambia il suono di ogni effetto e di ogni brano; i generi scelgono quali brani suonano. Il
-  pulsante alla fine di una riga ne riproduce un estratto e lo ferma di nuovo; `p` fa lo stesso per la riga scelta.
+  pulsante alla fine di una riga riproduce un estratto e un secondo clic lo ferma; `p` fa lo stesso per la riga scelta.
 - **Gioco** contiene gli aiuti: i pannelli guida e mosse possibili, completamento auto, mossa rapida, il tasto scarti,
   la finestra senza mosse, solo smazzate vincibili, la vista e il formato della partita esportata, le sette
   [opzioni delle regole](#opzioni-delle-regole) e la cancellazione di cronologia e statistiche.
