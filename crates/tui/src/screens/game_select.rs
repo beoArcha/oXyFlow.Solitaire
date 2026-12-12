@@ -125,8 +125,6 @@ pub(crate) struct DevGameSelect {
     pub label: Option<String>,
 }
 
-/// The name of `variant` in the list. With winnable deals on, it also says when the search can
-/// take long or that the game has none.
 #[cfg(test)]
 pub(super) fn expected_switch_line(label_key: &str, key: &str, chosen_on: bool) -> String {
     let on_word = t("settings.value.on").into_owned();
@@ -143,6 +141,8 @@ pub(super) fn expected_switch_line(label_key: &str, key: &str, chosen_on: bool) 
     format!("{label} {on_shown}  {off_shown}").trim().to_owned()
 }
 
+/// The name of `variant` in the list. With winnable deals on, it also says when the search can
+/// take long or that the game has none.
 fn label_of(variant: Variant, winnable: bool) -> String {
     let name = t(variant_label_key(variant));
     if !winnable {
