@@ -1,0 +1,65 @@
+use crate::pile::{PileRef, PileSnapshot};
+use crate::solver::face::{self, Face, NONE, fill};
+use crate::solver::hash::PositionHash;
+
+/// A stock of at most `CARDS` cards and its waste, both with the top last. The stock is drawn once,
+/// one card at a time.
+#[derive(Clone)]
+pub(in crate::solver) struct Talon<const CARDS: usize> {
+    stock: [Face; CARDS],
+    waste: [Face; CARDS],
+    stock_len: u8,
+    waste_len: u8,
+}
+
+impl<const CARDS: usize> Talon<CARDS> {
+    /// `None` when the stock and the waste hold more than `CARDS` cards.
+    pub(in crate::solver) fn from_piles(piles: &[PileSnapshot]) -> Option<Self> {
+        const { assert!(CARDS <= u8::MAX as usize) };
+        let (mut stock, mut waste) = ([NONE; CARDS], [NONE; CARDS]);
+        let stock_len = fill(&mut stock, face::cards_of(piles, PileRef::Stock))?;
+        let waste_len = fill(&mut waste, face::cards_of(piles, PileRef::Waste))?;
+        (usize::from(stock_len) + usize::from(waste_len) <= CARDS).then_some(Self {
+            stock,
+            waste,
+            stock_len,
+            waste_len,
+        })
+    }
+
+    pub(in crate::solver) fn is_empty(&self) -> bool {
+        self.stock_len == 0 && self.waste_len == 0
+    }
+
+    pub(in crate::solver) fn waste_top(&self) -> Option<Face> {
+        let top = self.waste_len.checked_sub(1)?;
+        Some(self.waste[usize::from(top)])
+    }
+
+    /// The card that `draws` stock moves bring to the top of the waste, from the first draw on.
+    pub(in crate::solver) fn drawn_by(&self, draws: u8) -> Option<Face> {
+        let at = self.stock_len.checked_sub(draws)?;
+        self.stock[..usize::from(self.stock_len)]
+            .get(usize::from(at))
+            .copied()
+    }
+
+    pub(in crate::solver) fn pop_waste(&mut self) {
+        self.waste_len = self.waste_len.saturating_sub(1);
+    }
+
+    /// One [`Move::Stock`](crate::moves::Move::Stock): the top stock card to the waste.
+    pub(in crate::solver) fn draw(&mut self) {
+        if let Some(card) = self.drawn_by(1) {
+            self.waste[usize::from(self.waste_len)] = card;
+            self.waste_len += 1;
+            self.stock_len -= 1;
+        }
+    }
+
+    /// The length of the stock stands for its cards, because the rest of it never changes order.
+    pub(in crate::solver) fn feed(&self, hash: &mut PositionHash) {
+        hash.feed(u64::from(self.stock_len));
+        hash.feed_bytes(&self.waste[..usize::from(self.waste_len)]);
+    }
+}

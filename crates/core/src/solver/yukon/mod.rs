@@ -16,82 +16,34 @@ pub(in crate::solver) use position::Position;
 
 use crate::moves::Move;
 use crate::pile::PileRef;
-use crate::solver::face::Face;
+use crate::solver::board::{tableau, transfer};
 use crate::solver::search::{Model, MoveSink, NoMoves, StepBuf};
 use position::COLUMNS;
 pub(in crate::solver) use steps::{Dest, Step};
 
-fn tableau(column: usize) -> PileRef {
-    PileRef::Tableau(u8::try_from(column).unwrap_or(u8::MAX))
-}
-
-fn transfer(from: PileRef, to: PileRef, count: usize) -> Move {
-    Move::Transfer {
-        from,
-        to,
-        count: u8::try_from(count).unwrap_or(u8::MAX),
-    }
-}
-
 impl Position {
-    fn foundation_move(&self, from: PileRef, card: Face) -> Move {
-        let to = PileRef::Foundation(self.foundation_index(card));
-        transfer(from, to, 1)
-    }
-
-    fn settle_once(&mut self, sink: &mut impl MoveSink) -> bool {
-        if let Some(card) = self.talon.waste_top()
-            && self.foundation_accepts(card)
-            && self.is_safe(card)
-        {
-            sink.emit(|| self.foundation_move(PileRef::Waste, card));
-            self.talon.pop_waste();
-            self.place_home(card);
-            return true;
-        }
-        for column in 0..COLUMNS {
-            let Some(card) = self.top(column) else {
-                continue;
-            };
-            if self.foundation_accepts(card) && self.is_safe(card) {
-                sink.emit(|| self.foundation_move(tableau(column), card));
-                self.pop(column);
-                self.place_home(card);
-                return true;
-            }
-        }
-        false
-    }
-
-    fn settle_with(&mut self, sink: &mut impl MoveSink) {
-        while self.settle_once(sink) {}
-    }
-
     fn play(&mut self, step: Step, sink: &mut impl MoveSink) {
         match step {
             Step::Group { from, to, count } => {
-                let (from, to, count) = (usize::from(from), usize::from(to), usize::from(count));
+                let (from, to) = (usize::from(from), usize::from(to));
                 sink.emit(|| transfer(tableau(from), tableau(to), count));
-                self.move_group(from, to, count);
+                self.columns.move_top(from, to, count);
             }
             Step::Up { from } => {
                 let from = usize::from(from);
-                if let Some(card) = self.top(from) {
-                    sink.emit(|| self.foundation_move(tableau(from), card));
-                    self.pop(from);
-                    self.place_home(card);
+                if let Some(card) = self.columns.top(from) {
+                    sink.emit(|| transfer(tableau(from), self.foundations.pile_for(card), 1));
+                    self.columns.pop(from);
+                    self.foundations.place(card);
                 }
             }
             Step::Talon { draws, to } => self.play_talon(draws, to, sink),
             Step::Down { suit, to } => {
-                let suit = usize::from(suit);
-                if let Some(card) = self.foundation_top(suit) {
-                    sink.emit(|| {
-                        let from = PileRef::Foundation(self.foundation_slot(suit));
-                        transfer(from, tableau(usize::from(to)), 1)
-                    });
-                    self.lift_home(suit);
-                    self.push(usize::from(to), card);
+                let to = usize::from(to);
+                if let Some(card) = self.foundations.top(suit) {
+                    sink.emit(|| transfer(self.foundations.pile_for(card), tableau(to), 1));
+                    self.foundations.lift(suit);
+                    self.columns.push(to, card);
                 }
             }
         }
@@ -107,12 +59,13 @@ impl Position {
         };
         match to {
             Dest::Foundation => {
-                sink.emit(|| self.foundation_move(PileRef::Waste, card));
-                self.place_home(card);
+                sink.emit(|| transfer(PileRef::Waste, self.foundations.pile_for(card), 1));
+                self.foundations.place(card);
             }
             Dest::Column(column) => {
-                sink.emit(|| transfer(PileRef::Waste, tableau(usize::from(column)), 1));
-                self.push(usize::from(column), card);
+                let column = usize::from(column);
+                sink.emit(|| transfer(PileRef::Waste, tableau(column), 1));
+                self.columns.push(column, card);
             }
         }
         self.talon.pop_waste();
@@ -138,7 +91,7 @@ impl Model for Position {
     type Key = u128;
 
     fn is_won(&self) -> bool {
-        Position::is_won(self)
+        self.foundations.are_full()
     }
 
     fn key(&self) -> u128 {
@@ -173,6 +126,7 @@ impl Model for Position {
     /// cleared by the engine's finish: the lowest card left is always on top of its column.
     fn may_finish(&self) -> bool {
         self.talon.is_empty()
-            && (0..COLUMNS).all(|column| self.hidden[column] == 0 && self.is_descending(column))
+            && (0..COLUMNS)
+                .all(|column| self.columns.hidden(column) == 0 && self.is_descending(column))
     }
 }
