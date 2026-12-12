@@ -297,7 +297,11 @@ Rules of the `Game` contract:
   plans (`spider::multi`, run via `search::run_pruned`) return `PrunedSearched`/`PrunedOutcome`,
   which has no `Exhausted` variant, so an exhausted pruned search can never become `Unwinnable`,
   while a provably dead Spider 2- or 4-suit root answers `Unwinnable` at the shared root gate
-  (P8-60, T-70). The solver sees the whole deal (face-down cards and stock
+  (P8-60, T-70). On the hot search loop, `Model::apply` mutates only the solver state without
+  building engine `Move`s or touching a `Vec<Move>`; when a win or `may_finish` is reached, cold
+  `Model::replay` expands the winning steps into engine `Move`s once (every family shares one
+  transition and settle implementation parameterized by `search::MoveSink`, with zero-sized
+  `NoMoves` on the hot path and `Vec<Move>` on replay). The solver sees the whole deal (face-down cards and stock
   order), so "winnable" means thoroughly solvable. Each game has a compact model of its rules built
   from `piles()`; the search never calls the engine except for the replays and for `forced_finish`,
   which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid,
