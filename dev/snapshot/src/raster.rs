@@ -4,7 +4,7 @@ use std::io;
 use std::sync::{Arc, OnceLock};
 
 use resvg::tiny_skia::{Pixmap, Transform};
-use resvg::usvg::{self, fontdb};
+use resvg::usvg::{self, FontdbResolver, fontdb};
 use thiserror::Error;
 
 /// Largest integer scale accepted for PNG output.
@@ -17,7 +17,7 @@ pub const MAX_PIXELS: u64 = 100_000_000;
 const FONT_BYTES: &[u8] = include_bytes!("../../../assets/fonts/oXySolMono-Regular.ttf");
 const FONT_FAMILY: &str = "oXySol Mono";
 
-static FONT_DATABASE: OnceLock<Arc<fontdb::Database>> = OnceLock::new();
+static FONT_RESOLVER: OnceLock<FontdbResolver> = OnceLock::new();
 
 /// Error while parsing an SVG or rasterizing it to pixels or PNG.
 #[derive(Debug, Error)]
@@ -93,14 +93,14 @@ pub struct SvgTree(usvg::Tree);
 impl SvgTree {
     /// Parses an SVG string with the embedded font database.
     pub fn parse(svg: &str) -> Result<Self, SnapshotError> {
-        usvg::Tree::from_str(svg, &usvg_options())
+        usvg::Tree::from_str(svg, &usvg_options(), &usvg_resolvers())
             .map(Self)
             .map_err(SnapshotError::Svg)
     }
 
     /// Parses raw SVG bytes with the embedded font database.
     pub fn from_bytes(data: &[u8]) -> Result<Self, SnapshotError> {
-        usvg::Tree::from_data(data, &usvg_options())
+        usvg::Tree::from_data(data, &usvg_options(), &usvg_resolvers())
             .map(Self)
             .map_err(SnapshotError::Svg)
     }
@@ -161,23 +161,31 @@ fn render_with_transform(
     Ok(Canvas(pixmap))
 }
 
-fn usvg_options() -> usvg::Options<'static> {
+fn usvg_options() -> usvg::Options {
     usvg::Options {
         font_family: FONT_FAMILY.to_owned(),
-        fontdb: font_database(),
         ..usvg::Options::default()
     }
 }
 
+fn usvg_resolvers() -> usvg::Resolvers<'static> {
+    usvg::Resolvers {
+        font: font_resolver(),
+        ..usvg::Resolvers::default()
+    }
+}
+
+fn font_resolver() -> &'static FontdbResolver {
+    FONT_RESOLVER.get_or_init(|| FontdbResolver::new(font_database))
+}
+
 fn font_database() -> Arc<fontdb::Database> {
-    Arc::clone(FONT_DATABASE.get_or_init(|| {
-        let mut database = fontdb::Database::new();
-        database.load_font_data(FONT_BYTES.to_vec());
-        database.set_serif_family(FONT_FAMILY);
-        database.set_sans_serif_family(FONT_FAMILY);
-        database.set_monospace_family(FONT_FAMILY);
-        Arc::new(database)
-    }))
+    let mut database = fontdb::Database::new();
+    database.load_font_data(FONT_BYTES.to_vec());
+    database.set_serif_family(FONT_FAMILY);
+    database.set_sans_serif_family(FONT_FAMILY);
+    database.set_monospace_family(FONT_FAMILY);
+    Arc::new(database)
 }
 
 fn scaled_pixels(value: f32, scale: u32) -> u32 {
