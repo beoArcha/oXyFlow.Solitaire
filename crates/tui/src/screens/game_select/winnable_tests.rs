@@ -2,7 +2,8 @@ use oxysol_core::{GameOptions, ScorpionRules, Session, StockPasses, Variant, Yuk
 use ratatui::crossterm::event::KeyCode;
 
 use crate::app::Screen;
-use crate::i18n::{Locale, set_locale, t};
+use crate::i18n::{Locale, set_locale, t, tf};
+use crate::screens::variant_label_key;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
@@ -298,4 +299,137 @@ fn the_scorpion_family_skips_winnable_search_chosen_check_and_resume_check() {
             "{rules:?}"
         );
     }
+}
+
+fn golf_rules_changed() -> Harness {
+    let options = GameOptions {
+        golf_wrap: true,
+        ..GameOptions::DEFAULT
+    };
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            winnable_only: true,
+            game_options: options,
+            ..Settings::default()
+        }),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+    h
+}
+
+fn marked_as_without_search(variant: Variant) -> String {
+    let name = t(variant_label_key(variant)).into_owned();
+    tf("common.select.no_search", &[("variant", &name)])
+}
+
+fn row_of(h: &mut Harness, needle: &str) -> u16 {
+    h.find(needle).expect("a line of the screen").1
+}
+
+#[test]
+fn the_changed_golf_rule_marks_only_golf() {
+    let mut h = golf_rules_changed();
+    let text = h.text();
+    assert!(
+        text.contains(&marked_as_without_search(Variant::Golf)),
+        "Golf with its rule changed carries the mark\n{text}"
+    );
+    assert!(
+        !text.contains(&marked_as_without_search(Variant::Klondike(
+            oxysol_core::DrawCount::One
+        ))),
+        "Klondike keeps the search and carries no mark\n{text}"
+    );
+}
+
+#[test]
+fn the_note_follows_the_focused_game_when_golf_rules_change() {
+    let mut h = golf_rules_changed();
+    h.focus_game_variant(Variant::Golf);
+    let text = h.text();
+    assert!(
+        text.contains(t("menu.winnable.options_hint").as_ref()),
+        "Golf focused: the note names the changed rules\n{text}"
+    );
+    assert!(
+        !text.contains(t("menu.winnable.on_hint").as_ref()),
+        "Golf focused: the note does not promise a search\n{text}"
+    );
+    h.focus_game_variant(Variant::Klondike(oxysol_core::DrawCount::One));
+    let text = h.text();
+    assert!(
+        text.contains(t("menu.winnable.on_hint").as_ref()),
+        "Klondike focused: the note promises the search\n{text}"
+    );
+    assert!(
+        !text.contains(t("menu.winnable.options_hint").as_ref()),
+        "Klondike focused: the note does not warn about Golf\n{text}"
+    );
+}
+
+#[test]
+fn the_no_search_note_fits_at_100_by_30_in_every_locale() {
+    for locale in Locale::offered() {
+        set_locale(locale);
+        let storage = MemoryStorage {
+            settings: Some(Settings {
+                locale,
+                winnable_only: true,
+                ..Settings::for_caps(&TRUE_COLOR)
+            }),
+            ..MemoryStorage::new()
+        };
+        let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+        h.press(KeyCode::Enter);
+        assert_eq!(h.app.screen(), Screen::GameSelect, "{locale:?}");
+        h.focus_game_variant(Variant::Scorpion(ScorpionRules::Classic));
+        let note = t("menu.winnable.no_search_hint").into_owned();
+        assert!(
+            h.text().contains(&note),
+            "{locale:?}: {note:?} is not drawn whole at 100x30\n{}",
+            h.text()
+        );
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn moving_focus_between_golf_and_klondike_moves_no_chrome_row() {
+    let mut h = golf_rules_changed();
+    let positions_of = |h: &mut Harness| {
+        (
+            row_of(h, &t("common.select.title")),
+            row_of(h, &t(variant_label_key(Variant::ALL[0]))),
+            row_of(h, &t("settings.row.winnable_only")),
+        )
+    };
+    h.focus_game_variant(Variant::Golf);
+    let golf_positions = positions_of(&mut h);
+    h.focus_game_variant(Variant::Klondike(oxysol_core::DrawCount::One));
+    assert_eq!(positions_of(&mut h), golf_positions);
+}
+
+#[test]
+fn a_focused_switch_keeps_the_note_of_the_last_game() {
+    let mut h = golf_rules_changed();
+    h.focus_game_variant(Variant::Golf);
+    h.press(KeyCode::Tab);
+    let text = h.text();
+    assert!(
+        text.contains(t("menu.winnable.options_hint").as_ref()),
+        "{text}"
+    );
+}
+
+#[test]
+fn a_family_heading_shows_the_general_note() {
+    let mut h = golf_rules_changed();
+    h.focus_game_variant(Variant::Golf);
+    h.press(KeyCode::Up);
+    assert_eq!(h.app.game_select_focused_variant(), None, "the heading");
+    let text = h.text();
+    assert!(text.contains(t("menu.winnable.on_hint").as_ref()), "{text}");
 }

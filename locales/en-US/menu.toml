@@ -105,6 +105,7 @@ clear = "Esc clears"
 on_hint = "On: a new game searches for a deal proven winnable; a typed seed is dealt as typed"
 off_hint = "Off: a new game deals any deal, winnable or not"
 options_hint = "On: a new game searches for a deal proven winnable, except games with changed rules (Settings)"
+no_search_hint = "On, but this game has no search: any deal can come up"
 
 [low_vision]
 prompt = "Low-vision mode? (7:1 contrast, larger cards, bold text)"

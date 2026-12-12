@@ -152,7 +152,8 @@ impl GameSelect {
             return;
         }
         let winnable = self.offers_winnable() && ctx.settings.winnable_only;
-        let label = |variant: Variant| label_of(variant, winnable);
+        let options = ctx.settings.game_options;
+        let label = |variant: Variant| label_of(variant, winnable, options);
         let content = Content {
             rows,
             favourites: &ctx.settings.favourites,
@@ -237,7 +238,11 @@ impl GameSelect {
             toggles::SwitchHits::default()
         };
         let winnable_hint = offers_winnable.then_some(winnable_hint_area);
-        toggles::draw_hints(frame, undo_hint_area, winnable_hint, ctx);
+        let focused_variant = match self.list.focused_item(&rows, &ctx.settings.favourites) {
+            Some(FocusItem::Variant(variant)) => Some(variant),
+            Some(FocusItem::Heading(_)) | None => None,
+        };
+        toggles::draw_hints(frame, undo_hint_area, winnable_hint, focused_variant, ctx);
         let segments = self.footer_segments(&rows, filtering, ctx);
         self.footer = footer::draw(
             frame,
