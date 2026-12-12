@@ -10,6 +10,10 @@ baton = "bastos"
 coin = "oros"
 cup = "copas"
 sword = "espadas"
+kresti = "kresti"
+bubny = "bubny"
+chervi = "chervi"
+piki = "piki"
 
 [style]
 spanish = "Español"
