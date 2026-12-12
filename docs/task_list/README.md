@@ -103,8 +103,8 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    cards, since T-70 P8-58 → P8-59 → P8-60 → P6-15 → P8-61 → P6-17 → P7-13 → O-137 → P6-11 → P6-10 towards one shared solver
    engine (`docs/tech/solver-review-2026-12.md`); the interface half of P8-31 stays in lane A: faster checks and developer tools → tests →
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
-   files share a pull request. Since T-84 nine small cards of phase 9 fill the lanes that wait: P7-01, P9-05, P9-07, P9-17, then P9-18 to P9-22. **Milestone: 0.8.**
-9. Phase 9 (0.9): P8-32 and P8-05 from phase 8 (T-84) → P9-01 test plan (Medium) → P9-02 (Medium) with P9-04 (Medium) →
+   files share a pull request. Since T-84 nine small cards of phase 9 fill the lanes that wait: P7-01, P9-05, P9-07, P9-17, then P9-18 to P9-22; the listen buttons P8-72 → P8-73 (T-86) come before the translations. **Milestone: 0.8.**
+9. Phase 9 (0.9): the music player P9-30 → P9-31 (T-86), P8-32 and P8-05 from phase 8 (T-84) → P9-01 test plan (Medium) → P9-02 (Medium) with P9-04 (Medium) →
    P9-06 (Medium), after its DRAFT is final, with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, done before U-03 →
    seven languages (T-62): P9-16 at any point before, then P9-29, P9-23 and P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
@@ -484,7 +484,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
 | P8-06 | Layout linter: frame trace and the six rules | Medium | P6-09 | DONE |
-| O-119 | Quick options always offer New game, Restart and the winnable check | Medium | O-115, O-117, O-150 | TODO |
+| O-119 | Quick options always offer New game, Restart and the winnable check | Medium | O-115, O-117, O-150 | DONE |
 | P6-15 | Pyramid: an exact 64-bit store, the dead test in the model, best-first for Relaxed | Medium | P6-12, P6-14, P7-56, P8-60 | TODO |
 | P6-17 | Spider 2 and 4 suits: a beam stratified by deals left | Medium | P7-58, P8-60 | TODO |
 | P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56, P8-60 | TODO |
@@ -512,7 +512,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-22 | Integration tests: one shared harness, the missing storage tests | Medium | P7-53, P7-54 | DONE |
 | P8-26 | E2E tests of the binary: nothing passes silently, the missing error paths | Small | P8-22 | DONE |
 | P8-27 | Architecture tests: the rules as data, all boundaries of `AGENTS.md` | Medium | P8-22 | DONE |
-| P8-28 | Engine tests of `crates/core/tests`: every variant pinned, every option played | Medium | P8-22 | TODO |
+| P8-28 | Engine tests of `crates/core/tests`: every variant pinned, every option played | Medium | P8-22 | DONE |
 | P8-47 | `xtask`: music pieces in parallel, the lint reads a file once | Medium | P7-54 | DONE |
 | P8-49 | Interface tests of the board: draw only what is checked | Medium | P7-54 | DONE |
 | P8-50 | Interface tests of the settings and windows: move without drawing | Medium | P7-54 | DONE |
@@ -556,6 +556,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-54 | Settings: the preview follows the table color and the table feel | Small | — | DONE |
 | P8-56 | "Winnable deals only": a row in the settings and a readable switch | Medium | O-148 | DONE |
 | P8-71 | "Choose a game": the winnable note speaks of the chosen game | Small | P8-56 | DONE |
+| P8-72 | Settings, Sound: fewer and clearer listen buttons | Small | P8-53 | TODO |
+| P8-73 | Sound: a sample names its piece, and every row has its own turn | Medium | P8-72 | TODO |
+| O-184 | One focus beside docked Help on every screen; the German moves footer fits | Small | P8-66 | TODO |
 | P7-01 | E2E harness and core scenarios | Small | P3-09, P4-02 | TODO |
 | P9-05 | Card style: Portuguese suits (Unicode) | Small | P8-04 | TODO |
 | P9-07 | New themes: Nord and Gruvbox | Small | P3-36 | TODO |
@@ -571,7 +574,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
 | P8-32 | Super hint: the best move, found by the solver | Medium | P8-30, P8-31 | TODO |
-| P9-01 | UI/UX test plan | Medium | P8-04, P8-05, P7-03 | TODO |
+| P9-30 | Player window: every piece in one list | Medium | P8-73 | TODO |
+| P9-31 | Player window: timbre, volume and the next piece | Small | P9-30 | TODO |
+| P9-01 | UI/UX test plan | Medium | P8-04, P8-05, P7-03, P9-31 | TODO |
 | P9-02 | Keyboard and mouse journeys per screen and per game | Medium | P9-01, P7-01 | TODO |
 | P9-03 | Locale fit at the minimum size, all sixteen languages | Small | P9-01, O-57, P9-18 to P9-24, P9-29 | TODO |
 | P9-04 | Accessibility audit | Medium | P9-01, P3-34, P3-35 | TODO |
@@ -590,9 +595,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-28 | Solver: Canfield | Medium | O-137, P8-05 | TODO |
 | P9-26 | Winnable check: how hard is the win? | Medium | O-115, O-137, P9-06, P9-27, P9-28 | TODO |
 | P9-16 | Text width: characters that take two cells | Medium | — | TODO |
-| P9-23 | Translation: Simplified Chinese (`zh-CN`) | Small | P9-16, P9-17, P8-05, P8-32, P9-06, P9-26 | TODO |
-| P9-24 | Translation: Japanese (`ja-JP`) | Small | P9-16, P9-17, P8-05, P8-32, P9-06, P9-26 | TODO |
-| P9-29 | The last texts of the five languages from phase 8 | Small | P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26 | TODO |
+| P9-23 | Translation: Simplified Chinese (`zh-CN`) | Small | P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31 | TODO |
+| P9-24 | Translation: Japanese (`ja-JP`) | Small | P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31 | TODO |
+| P9-29 | The last texts of the five languages from phase 8 | Small | P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26, P9-31 | TODO |
 | P9-25 | Player site in the seven new languages | Medium | P8-25, P9-18 to P9-24, P9-29 | TODO |
 | P8-18 | Review of the release files and choice of the tools | Medium | — | TODO |
 | P8-19 | Windows: ARM64 build and installers | Medium | P8-18 | TODO |
