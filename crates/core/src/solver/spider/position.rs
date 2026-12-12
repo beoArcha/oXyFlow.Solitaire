@@ -2,7 +2,8 @@
 //! order it will be dealt, and the number of complete runs already collected.
 
 use crate::pile::{PileRef, PileSnapshot};
-use crate::solver::face::{self, Face, NONE, fill, hidden_count, rank, suit};
+use crate::rules::BuildRule;
+use crate::solver::face::{self, Face, NONE, fill, hidden_count, rank};
 use crate::solver::hash::{PositionHash, column_hash};
 
 pub(super) const COLUMNS: usize = 10;
@@ -19,10 +20,6 @@ pub(in crate::solver) struct Position {
     pub(super) stock: [Face; STOCK_CAPACITY],
     pub(super) stock_len: usize,
     pub(super) removed: u8,
-}
-
-fn same_suit_below(upper: Face, lower: Face) -> bool {
-    rank(upper) == rank(lower) + 1 && suit(upper) == suit(lower)
 }
 
 impl Position {
@@ -68,7 +65,7 @@ impl Position {
         let linked = up
             .windows(2)
             .rev()
-            .take_while(|pair| same_suit_below(pair[0], pair[1]))
+            .take_while(|pair| face::fits(BuildRule::DownSameSuit, pair[0], pair[1]))
             .count();
         if up.is_empty() { 0 } else { linked + 1 }
     }
@@ -100,7 +97,9 @@ impl Position {
         let start = self.len[column] - RUN;
         let run = &self.cols[column][start..self.len[column]];
         let complete = rank(run[0]) == face::KING
-            && run.windows(2).all(|pair| same_suit_below(pair[0], pair[1]));
+            && run
+                .windows(2)
+                .all(|pair| face::fits(BuildRule::DownSameSuit, pair[0], pair[1]));
         if complete {
             self.len[column] = start;
             self.removed += 1;

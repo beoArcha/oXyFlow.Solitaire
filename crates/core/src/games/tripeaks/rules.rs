@@ -3,9 +3,9 @@
 
 use super::{ROW_LENS, TriPeaks, slot_exists};
 use crate::card::Card;
-use crate::games::ranks_adjacent_with;
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
+use crate::rules::{RankWrap, rank_plays_onto};
 
 impl TriPeaks {
     pub(super) fn execute(&mut self, mv: Move) -> Result<(), MoveError> {
@@ -76,7 +76,11 @@ impl TriPeaks {
         self.waste
             .last()
             .is_some_and(|waste| {
-                ranks_adjacent_with(card.rank.index(), waste.rank.index(), self.wrap)
+                rank_plays_onto(
+                    card.rank.index(),
+                    waste.rank.index(),
+                    RankWrap::from_bool(self.wrap),
+                )
             })
             .then_some(())
             .ok_or(MoveError::TargetRejects)

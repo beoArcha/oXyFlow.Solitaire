@@ -2,7 +2,8 @@
 //! to the waste top, plays first.
 
 use super::position::Position;
-use crate::games::golf::{COLUMN_CARDS, COLUMNS, ranks_adjacent};
+use crate::games::golf::{COLUMN_CARDS, COLUMNS};
+use crate::rules::{RankWrap, rank_plays_onto};
 use crate::solver::search::StepBuf;
 
 /// Bit shift separating `next_plays` (0..=COLUMNS) from `height` (0..=COLUMN_CARDS) in the packed
@@ -86,7 +87,7 @@ impl Position {
                 } else {
                     self.top(other)
                 };
-                top.filter(|&top| ranks_adjacent(top, played))
+                top.filter(|&top| rank_plays_onto(top, played, RankWrap::NoWrap))
             })
             .count();
         (next_plays, self.height(column))

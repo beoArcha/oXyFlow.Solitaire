@@ -2,7 +2,8 @@
 //! adjacent to the waste top, plays first.
 
 use super::position::{COVERS, PLACES, Position};
-use crate::games::tripeaks::{POSITIONS, ranks_adjacent};
+use crate::games::tripeaks::POSITIONS;
+use crate::rules::{RankWrap, rank_plays_onto};
 use crate::solver::search::StepBuf;
 
 /// Maximum row index in [`PLACES`] (4 rows, 0..=3).
@@ -86,7 +87,7 @@ impl Position {
         let next_plays = (0..POSITIONS)
             .filter(|&other| {
                 Position::is_free_under(next_mask, other)
-                    && ranks_adjacent(self.ranks[other], played)
+                    && rank_plays_onto(self.ranks[other], played, RankWrap::Wrap)
             })
             .count();
         let row = PLACES[at].0;

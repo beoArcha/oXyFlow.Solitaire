@@ -2,10 +2,9 @@
 //! Australian Patience (stock and waste, order known), the foundation heights and where the engine
 //! keeps each foundation. Which card fits onto which comes from the engine's building rule.
 
-use crate::card::{Card, CardId, Rank, Suit};
 use crate::game::YukonRules;
-use crate::games::yukon::BuildRule;
 use crate::pile::{PileRef, PileSnapshot};
+use crate::rules::BuildRule;
 use crate::solver::face::{self, Face, KING, NONE, RANKS, fill, hidden_count, rank, suit};
 use crate::solver::hash::{PositionHash, column_hash, feed_unordered};
 
@@ -14,14 +13,6 @@ pub(super) const SUITS: usize = 4;
 pub(super) const DECK: u8 = 52;
 pub(super) const COLUMN_CAPACITY: usize = 52;
 pub(super) const TALON_CAPACITY: usize = 24;
-
-fn card_of(face: Face) -> Option<Card> {
-    Some(Card {
-        id: CardId(0),
-        suit: *Suit::ALL.get(usize::from(suit(face)))?,
-        rank: *Rank::ALL.get(usize::from(rank(face)))?,
-    })
-}
 
 /// The cards one rank away from `card`, the only ones a building rule can put next to it.
 fn neighbours(card: Face) -> impl Iterator<Item = Face> {
@@ -147,9 +138,7 @@ impl Position {
 
     /// Whether `card` may be built onto `top` under the rule set's building rule.
     pub(super) fn fits(&self, top: Face, card: Face) -> bool {
-        card_of(top)
-            .zip(card_of(card))
-            .is_some_and(|(top, card)| self.build.fits(top, card))
+        face::fits(self.build, top, card)
     }
 
     /// Whether a group with `card` at its bottom may go onto `column`: onto a top it fits, or a

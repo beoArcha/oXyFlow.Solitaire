@@ -1,5 +1,5 @@
 //! Validation and execution of Yukon moves, including the automatic flip of a face-down card.
-//! Which card fits onto a column comes from the rule set's [`super::setup::BuildRule`].
+//! Which card fits onto a column comes from the rule set's [`crate::rules::BuildRule`].
 
 use super::{COLUMNS, Column, FOUNDATIONS, Yukon};
 use crate::card::{Card, Rank};

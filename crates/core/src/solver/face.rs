@@ -1,23 +1,18 @@
 //! Compact card faces for the solver models: `suit * 13 + rank` with the suit in the order of
 //! [`Suit::ALL`] and the rank from 0 (ace) to 12 (king). The solver never needs card ids.
 
-use crate::card::{Card, Suit};
+use crate::card::Card;
 use crate::pile::{PileRef, PileSnapshot, TableCard};
+pub(super) use crate::rules::RANKS;
+use crate::rules::{BuildRule, fits_by_rule, is_red_suit, suit_index};
 
 pub(super) type Face = u8;
 
-pub(super) const RANKS: u8 = 13;
 pub(super) const KING: u8 = 12;
 pub(super) const NONE: Face = u8::MAX;
 
 pub(super) fn face(card: Card) -> Face {
-    let suit = match card.suit {
-        Suit::Clubs => 0,
-        Suit::Diamonds => 1,
-        Suit::Hearts => 2,
-        Suit::Spades => 3,
-    };
-    suit * RANKS + card.rank.index()
+    suit_index(card.suit) * RANKS + card.rank.index()
 }
 
 pub(super) fn suit(face: Face) -> u8 {
@@ -29,12 +24,19 @@ pub(super) fn rank(face: Face) -> u8 {
 }
 
 pub(super) fn is_red(face: Face) -> bool {
-    matches!(suit(face), 1 | 2)
+    is_red_suit(suit(face))
+}
+
+/// Whether `lower` may be built onto `upper` under `rule`.
+#[inline]
+pub(super) fn fits(rule: BuildRule, upper: Face, lower: Face) -> bool {
+    fits_by_rule(rule, suit(upper), rank(upper), suit(lower), rank(lower))
 }
 
 /// `lower` may be built onto `upper`: one rank below and the opposite color.
+#[inline]
 pub(super) fn fits_alternating(upper: Face, lower: Face) -> bool {
-    rank(upper) == rank(lower) + 1 && is_red(upper) != is_red(lower)
+    fits(BuildRule::DownAlternating, upper, lower)
 }
 
 /// The cards of the pile `pile`, or an empty slice when the snapshot has no such pile.
@@ -84,8 +86,8 @@ pub(super) fn rank_groups(rank_bits: u16, adjacent: impl Fn(u8, u8) -> bool) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::card::{CardId, Rank};
-    use crate::games::{golf, tripeaks};
+    use crate::card::{CardId, Rank, Suit};
+    use crate::rules::{RankWrap, rank_plays_onto};
 
     fn card(suit: Suit, rank: Rank) -> Card {
         Card {
@@ -139,15 +141,17 @@ mod tests {
 
     #[test]
     fn rank_groups_matches_graph_components_for_every_mask() {
+        let golf_adj = |a, b| rank_plays_onto(a, b, RankWrap::NoWrap);
+        let tripeaks_adj = |a, b| rank_plays_onto(a, b, RankWrap::Wrap);
         for mask in 0u16..(1 << RANKS) {
             assert_eq!(
-                rank_groups(mask, golf::ranks_adjacent),
-                graph_components(mask, golf::ranks_adjacent),
+                rank_groups(mask, golf_adj),
+                graph_components(mask, golf_adj),
                 "golf mask {mask:#06x}"
             );
             assert_eq!(
-                rank_groups(mask, tripeaks::ranks_adjacent),
-                graph_components(mask, tripeaks::ranks_adjacent),
+                rank_groups(mask, tripeaks_adj),
+                graph_components(mask, tripeaks_adj),
                 "tripeaks mask {mask:#06x}"
             );
         }

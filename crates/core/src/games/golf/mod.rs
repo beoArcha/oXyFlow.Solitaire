@@ -5,10 +5,6 @@
 //!
 //! The module follows the shared layout of the games: state and deal here, validation and
 //! execution in `rules`, move generation and the hint in `moves`, the forced win in `finish`.
-//!
-//! Whether a king and an ace are adjacent is the single constant [`KING_ACE_ADJACENT`]; the
-//! traditional rule, kept here, is that they are not, so only a queen goes onto a king and only
-//! a two onto an ace.
 
 mod finish;
 mod moves;
@@ -20,20 +16,12 @@ use crate::card::Card;
 use crate::deck;
 use crate::game::{Game, GameOptions, StockStatus};
 use crate::games::progress::{self, HintProfile};
-use crate::games::{index_ref, ranks_adjacent_with, snapshot};
+use crate::games::{index_ref, snapshot};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot};
 
 pub(crate) const COLUMNS: usize = 7;
 pub(crate) const COLUMN_CARDS: usize = 5;
-
-/// Whether a king and an ace count as adjacent ranks. Traditional Golf: they do not.
-pub(crate) const KING_ACE_ADJACENT: bool = false;
-
-/// Whether two ranks, given by [`crate::Rank::index`], are one apart under the default Golf rule.
-pub(crate) fn ranks_adjacent(a: u8, b: u8) -> bool {
-    ranks_adjacent_with(a, b, KING_ACE_ADJACENT)
-}
 
 /// A Golf game. The top card of every pile is the last element of its vector.
 #[derive(Debug, Clone)]
