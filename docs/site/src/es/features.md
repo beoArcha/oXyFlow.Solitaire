@@ -34,7 +34,7 @@ Cada reparto tiene una **semilla**. Cópiala con `c` para repetir el reparto o c
 
 - **Solo partidas ganables.** Una partida nueva puede esperar a un reparto que el solucionador integrado haya
   demostrado ganable. El solucionador conoce todas las cartas, así que "ganable" significa que el reparto se puede
-  ganar, no que sea fácil. Se activa con `w` en el menú de juegos.
+  ganar, no que sea fácil. Se activa con `w` en el menú de juegos o en Ajustes, pestaña Juego.
 - **¿Es ganable?** Durante una partida, `w` hace dos preguntas al solucionador a la vez y muestra ambas respuestas en
   el tablero: si esta partida se puede ganar (`Partida:`) y si todavía se puede ganar desde donde estás
   (`Desde aquí:`). Cada respuesta es ganable, no ganable o desconocida, con un signo además de un color.
@@ -69,6 +69,9 @@ excepto en la familia Escorpión.
   y una nueva partida. Se puede desactivar en Ajustes, pestaña Juego, y en las opciones rápidas; el tablero dice
   entonces que la partida ya no se puede ganar y nombra esas teclas, y una pista (`h`) abre la ventana.
 - **Deshacer y rehacer** (`u`, `r`), con una opción para jugar sin deshacer.
+- **Exportar la partida** (`x`): guarda la partida que estás jugando como un archivo JSON que una persona o una IA
+  pueden leer, en la carpeta `snapshots` junto a la partida guardada. Las cartas boca abajo siguen ocultas en él. La
+  línea bajo el tablero indica el nombre del archivo.
 
 ## Teclado y ratón
 
@@ -94,16 +97,16 @@ Ajustes tiene cinco pestañas:
   celebraciones de victoria. El timbre cambia cómo suena cada efecto y cada pieza; los géneros eligen qué piezas
   suenan.
 - **Juego** contiene las ayudas: los paneles de guía y de jugadas posibles, autoterminar, la jugada rápida, la tecla
-  descarte, el diálogo sin jugadas, las siete [opciones de reglas](#opciones-de-reglas) y el borrado del historial y
-  las estadísticas.
+  descarte, el diálogo sin jugadas, solo repartos ganables, las siete [opciones de reglas](#opciones-de-reglas) y el
+  borrado del historial y las estadísticas.
 
 Una vista previa junto a la lista muestra un cambio antes de que lo conserves en Populares, Cartas y Pantalla. La
 lista permanece en su sitio mientras cambias un valor. Sonido y Juego no tienen vista previa y centran su lista.
 
 ## Cartas y mesa
 
-- **Siete estilos de caras**: Internacional, Francés, Alemán, Italiano, Español, Suizo y Húngaro, cada uno con sus
-  propios signos de palo o emblemas de figuras.
+- **Ocho estilos de caras**: Internacional, Francés, Alemán, Italiano, Español, Suizo, Húngaro y Ruso, cada uno con
+  sus propios signos de palo o emblemas de figuras.
 - **Dos estilos de reversos** (Celosía y Ornamento) y el **color de los reversos** del tema, Monokai o Dracula.
 - **Color de las caras**: el del propio tema, blanco, marfil, gris claro u oscuro.
 - **Color de la mesa**: el del tema, fieltro verde, azul, rojo, gris, marrón o negro. **Textura de la mesa**: lisa, de
