@@ -7,6 +7,7 @@ pub use super::font_rows::FontField;
 pub use super::game_option_rows::GameOptionField;
 pub use super::sound_rows::{SoundField, SoundSlider};
 use crate::card_style::CardStyles;
+use crate::export::{ExportFormat, ExportView};
 use crate::settings::{
     Aid, AuraColour, AuraSize, AuraStyle, CardBack, ColorMode, FullScreen, GlyphMode, WindowSize,
 };
@@ -39,6 +40,8 @@ pub enum Field {
     AuraSize,
     Priority,
     WinnableOnly,
+    ExportView,
+    ExportFormat,
     Sound(SoundField),
     Aid(Aid),
     GameOption(GameOptionField),
@@ -89,6 +92,8 @@ pub(super) const COLOR_MODES: [ColorMode; 4] = [
 pub(super) const FULL_SCREEN_MODES: [FullScreen; 3] =
     [FullScreen::Auto, FullScreen::On, FullScreen::Off];
 pub(super) const WINDOW_SIZES: [WindowSize; 3] = WindowSize::ALL;
+pub(super) const EXPORT_VIEWS: [ExportView; 2] = [ExportView::Player, ExportView::Full];
+pub(super) const EXPORT_FORMATS: [ExportFormat; 2] = [ExportFormat::Json, ExportFormat::Toml];
 
 /// The theme choices offered in Settings, with `Custom` appended when a valid user theme exists.
 pub(super) fn theme_options(has_custom: bool) -> &'static [ThemeId] {
@@ -131,6 +136,8 @@ impl Field {
             | Field::AuraStyle
             | Field::Priority
             | Field::WinnableOnly
+            | Field::ExportView
+            | Field::ExportFormat
             | Field::ClearHistory => 0,
         }
     }
@@ -167,6 +174,8 @@ impl Field {
             | Field::AuraSize
             | Field::Priority
             | Field::WinnableOnly
+            | Field::ExportView
+            | Field::ExportFormat
             | Field::ClearHistory => false,
         }
     }
@@ -202,6 +211,8 @@ impl Field {
             | Field::AuraSize
             | Field::Priority
             | Field::WinnableOnly
+            | Field::ExportView
+            | Field::ExportFormat
             | Field::ClearHistory => false,
         }
     }
@@ -237,7 +248,9 @@ impl Field {
             | Field::AuraStyle
             | Field::AuraSize
             | Field::Priority
-            | Field::WinnableOnly => false,
+            | Field::WinnableOnly
+            | Field::ExportView
+            | Field::ExportFormat => false,
         }
     }
 
@@ -270,6 +283,8 @@ impl Field {
             Field::AuraSize => "settings.row.aura_size",
             Field::Priority => "settings.row.priority",
             Field::WinnableOnly => "settings.row.winnable_only",
+            Field::ExportView => "settings.row.export_view",
+            Field::ExportFormat => "settings.row.export_format",
             Field::FullScreen => "settings.row.full_screen",
             Field::WindowSize => "settings.row.window_size",
             Field::ClearHistory => "settings.row.clear_history",

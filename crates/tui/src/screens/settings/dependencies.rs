@@ -84,6 +84,8 @@ pub(crate) const fn dependent_switch(
         | Field::AuraStyle
         | Field::Priority
         | Field::WinnableOnly
+        | Field::ExportView
+        | Field::ExportFormat
         | Field::GameOption(..)
         | Field::Font(..)
         | Field::ClearHistory => None,

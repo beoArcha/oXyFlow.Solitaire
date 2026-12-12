@@ -1,4 +1,5 @@
 use super::*;
+use crate::export::{ExportFormat, ExportView};
 
 const TRUE_COLOR: TerminalCaps = TerminalCaps {
     color: ColorDepth::TrueColor,
@@ -96,6 +97,41 @@ fn winnable_only_is_off_by_default_and_round_trips() {
     let text = toml::to_string(&settings).unwrap_or_default();
     let back = toml::from_str::<Settings>(&text);
     assert!(matches!(back, Ok(ref s) if s.winnable_only));
+}
+
+#[test]
+fn the_export_view_and_format_default_to_player_and_json_and_round_trip() {
+    assert_eq!(Settings::default().export_view, ExportView::Player);
+    assert_eq!(Settings::default().export_format, ExportFormat::Json);
+
+    let settings = Settings {
+        export_view: ExportView::Full,
+        export_format: ExportFormat::Toml,
+        ..Settings::default()
+    };
+    let text = toml::to_string(&settings).unwrap_or_default();
+    assert!(text.contains("export_view = \"full\""), "{text}");
+    assert!(text.contains("export_format = \"toml\""), "{text}");
+    let back = toml::from_str::<Settings>(&text);
+    assert!(matches!(back, Ok(ref s) if *s == settings));
+}
+
+#[test]
+fn an_old_settings_file_without_the_export_keys_loads_player_and_json() {
+    let parsed = toml::from_str::<Settings>("volume = 10");
+    assert!(matches!(
+        parsed,
+        Ok(ref s) if s.export_view == ExportView::Player
+        && s.export_format == ExportFormat::Json
+    ));
+}
+
+#[test]
+fn an_unknown_export_value_is_refused_like_any_other_unknown_setting() {
+    let unknown_view = toml::from_str::<Settings>("export_view = \"mirror\"");
+    let unknown_aura = toml::from_str::<Settings>("aura = \"mirror\"");
+    assert!(unknown_view.is_err(), "{unknown_view:?}");
+    assert!(unknown_aura.is_err(), "{unknown_aura:?}");
 }
 
 #[test]

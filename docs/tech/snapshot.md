@@ -56,8 +56,9 @@ system offset is unknown), or `.toml` when the format setting says so. The name 
 export that lands in the same second gets `-2`, `-3`, ... before the extension, and an existing file
 is never touched; a file an export created and could not finish is removed. The status line names
 the file it wrote, and a failure is announced in the same line while the log keeps the cause. The
-board asks for the player view in JSON; the view and the format become settings of their own in a
-later card, and the dev bridge asks for the full view (P8-41).
+board uses the two export settings (P8-40, rows of the Gameplay tab): the view (`player`, the
+default, or `full`) and the format (`json`, the default, or `toml`). The dev bridge asks for the
+full view of its own (P8-41).
 
 # Caveats
 

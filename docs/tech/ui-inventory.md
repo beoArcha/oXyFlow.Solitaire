@@ -416,8 +416,8 @@ shapes differ in both. The logo (`widgets/logo.rs`) has one form for each set.
 ## 6. Configurable today (Settings screen)
 
 Source: `screens/settings/tab_fields.rs` (rows of each tab), `locales/en-US/settings.toml` (names), `settings.rs` and
-`audio/options.rs` (defaults). The table has every row of the Sound tab and the older rows of the other tabs; all 50 rows
-are in `FIELDS` (`screens/settings/options.rs`). A row changes with ←/→ or Enter. Rows that need the sound output are locked
+`audio/options.rs` (defaults). The table has every row of the Sound tab and the older rows of the other tabs; all 57
+canonical rows are listed in `screens/settings/tab_fields.rs`. A row changes with ←/→ or Enter. Rows that need the sound output are locked
 when it is unavailable (`is_unavailable` in `screens/settings/values.rs`), and rows under a switch that is off are
 skipped (`screens/settings/dependencies.rs`).
 
@@ -460,6 +460,8 @@ The other rows that change the look:
 | Waste key (`e`) | Off, Semi-automatic, Automatic | Automatic | Gameplay, Quick options |
 | No moves dialog | on / off | on | Gameplay, Quick options; off: nothing opens by itself, the board says the game is lost, and a hint opens the dialog |
 | Winnable deals only | on / off | off | Gameplay and game selection (one switch, chosen answer bracketed); on: a new game searches for a proven winnable deal, a typed seed is dealt as typed, games with changed rules are not searched |
+| Export view | Player, Full | Player | Gameplay, directly after Winnable deals only; Player is what the table shows, Full also gives the face-down cards, the stock in order, the seed and every move; the board command `x` uses it |
+| Export format | JSON, TOML | JSON | Gameplay, under Export view; the text format of the file `x` writes |
 | Full screen | Auto, On, Off | Auto | Screen |
 | Window size (own console window only) | 130×40, 195×60, 260×80 | 130×40 | Screen |
 | oXySol font, Font, Font size | section 4.3 | off, Default, Default | Screen |

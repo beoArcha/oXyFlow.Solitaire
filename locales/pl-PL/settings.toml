@@ -38,6 +38,8 @@ quick_move = "Szybki ruch"
 waste_key = "Klawisz odrzuconych (e)"
 no_moves_dialog = "Okno: brak ruchów"
 winnable_only = "Tylko rozdania do wygrania"
+export_view = "Widok eksportu"
+export_format = "Format eksportu"
 aura = "Zakres aury"
 aura_colour = "Kolor aury"
 aura_style = "Styl aury"
@@ -122,6 +124,8 @@ quick_move = "Wyłączony: klawisze a i e oraz podwójne kliknięcie nic nie rob
 waste_key = "Co robi e: wyłączony nic nie robi; półautomatyczny kładzie na stos pod kursorem; automatyczny wybiera najlepszy cel."
 no_moves_dialog = "Wyłączone: nic się samo nie otwiera; plansza mówi, że gra jest przegrana, a podpowiedź otwiera okno."
 winnable_only = "Nowa gra szuka wtedy rozdania, które na pewno da się wygrać; wpisane ziarno jest rozdawane bez zmian. Nie w każdej grze to działa, a po zmianie zasad w żadnej."
+export_view = "Gracz: to, co widać na stole. Pełny: także zakryte karty, talia w kolejności, ziarno i każdy ruch."
+export_format = "Format eksportowanego pliku. JSON i TOML zawierają te same dane."
 aura = "Zakres aury: pełna – fokus, niesione karty i cele; tylko fokus – sam fokus."
 aura_colour = "Kolor poświaty wokół fokusu, niesionego ciągu i celów. Motyw używa kolorów motywu."
 aura_style = "Halo cieniuje pola wokół kart; Ramka rysuje linię; Tylko znaczniki nie rysuje poświaty i blokuje opcje aury poniżej."
@@ -186,6 +190,14 @@ xl = "XL"
 [aura]
 full = "Pełna"
 focus_only = "Tylko fokus"
+
+[export_view]
+player = "Gracz"
+full = "Pełny"
+
+[export_format]
+json = "JSON"
+toml = "TOML"
 
 [card_back]
 theme = "Motyw"
