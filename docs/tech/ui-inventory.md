@@ -282,7 +282,7 @@ and XL. Everything that it changes is in `SCALES` (`layout/scale_table.rs`); whe
 | Wide class from (`wide_min_width`) | 174 / 180 / 186 / 192 columns |
 | Side panel, Standard (`guide_width`) | 26 / 30 / 34 / 38 columns |
 | Side panel, Wide (`guide_width_wide`) | 34 / 40 / 46 / 52 columns |
-| Possible moves in the side column (`moves_rows`) | 13 / 13 / 14 / 15 rows; 24 / 24 / 25 / 26 from a column of 56 rows |
+| Possible moves in the side column (`moves_rows`) | 15 / 15 / 15 / 16 rows; 24 / 24 / 25 / 26 from a column of 56 rows |
 
 A Compact screen has no side panel. The header row is drawn only when there is no guide panel. The board keeps the size of
 the window in `BoardScreen::screen`; every draw sets it first, so its start value `DEFAULT_SCREEN` (120 × 40) is never drawn.
@@ -371,12 +371,12 @@ Frames:
 
 Card styles (`card_style.rs`) are data in `assets/cards/`:
 
-- Seven faces: International (default), French, German, Hungarian, Italian, Spanish and Swiss. They differ in the
+- Eight faces: International (default), French, German, Hungarian, Italian, Russian, Spanish and Swiss. They differ in the
   suit symbols, the court letters or both.
 - Two backs: Lattice (▒, ASCII `#`, default) and Ornament (┼, `%`).
 - In Font mode a card shows one large glyph, the court emblem or the suit, instead of the block picture. The glyphs are in the
   Private Use Area, U+E6BC to U+E6FF (`assets/cards/codepoints.toml`). International, French, German and Italian have them; the
-  other three draw Unicode.
+  other four draw Unicode.
 
 The suit pictures of the other modes (`widgets/card/art.rs`) use block characters in Unicode and `# / \ ^ v < >` in ASCII. The four
 shapes differ in both. The logo (`widgets/logo.rs`) has one form for each set.
@@ -425,7 +425,7 @@ skipped (`screens/settings/dependencies.rs`).
 |---|---|---|---|---|---|
 | Language | nine locales | en-US | tabs Popular and Screen | `i18n/locale.rs` (`offered`); `settings.rs` | own setting (language) |
 | Theme | Dark, Light, High Contrast, Monokai, Dracula, Custom (when `theme.toml` valid) | Dark | tabs Popular and Screen; `assets/themes/*.toml` + optional `theme.toml` | `options.rs`, `settings.rs` | theme |
-| Face style | the folders of `assets/cards/fronts/` (seven) | International | tabs Popular and Cards | `card_style.rs`; `settings.rs` | card face |
+| Face style | the folders of `assets/cards/fronts/` (eight) | International | tabs Popular and Cards | `card_style.rs`; `settings.rs` | card face |
 | Back style | Lattice, Ornament (`assets/cards/backs/`) | Lattice | tab Cards | `card_style.rs`; `settings.rs` | card back |
 | Symbols | Unicode, ASCII, oXySol font | Unicode | tab Screen; the font draws as Unicode until it is confirmed (`drawn_glyph_mode`) | `options.rs`; `settings.rs` | glyphs |
 | Reduced motion | on / off | off | tab Screen, after Interface size; shows final static celebration frame at once | `options.rs`; `settings.rs` | own setting (`reduced_motion`) |

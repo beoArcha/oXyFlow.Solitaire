@@ -20,7 +20,7 @@ Exit criteria:
 - the hints and the end of a game, P8-29 to P8-33, are DONE (decision T-64);
 - the snapshot, P8-34, P8-35, P8-37, P8-40, P8-41 and P8-70 (decisions T-77 and T-79), and the reviews of errors and logging, P8-43 and P8-44, are DONE (decision T-65);
 - the rest of the interface inventory, O-154 and O-155, is DONE;
-- the owner's remarks on the settings and on new games, P8-53, P8-54 and P8-56, are DONE.
+- the owner's remarks on the settings and on new games, P8-53, P8-54, P8-56 and P8-71, are DONE.
 
 On 2026-12-05 (decision T-69) P8-45, P8-46, P8-48, P8-51, P8-52, P8-55, P8-57, O-152 and O-153 moved to phase 7, and
 P6-10, P6-11, P6-15, P6-17, P7-13, O-119, O-137 and P8-06 came here from phase 7.
@@ -40,7 +40,7 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it had 63; on 2026-12-10 (T-81) the xtask test review added O-169 to O-179, so it has 74.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it had 63; on 2026-12-10 (T-81) the xtask test review added O-169 to O-179, so it had 74; on 2026-12-11 O-183 was added, so it had 75; on 2026-12-12 (T-83) P8-71 was added, so it has 76.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-13 during step 4 (P8-34 was settled by decision T-77). The orchestrator finalizes the draft of P8-05 by the end of step 2. A lane that
@@ -629,8 +629,10 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P7-51
 - **Files:** `assets/audio/music/electro_2.mst`, `assets/audio/music/electro_2.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `electro`; a title of its own.
-- **Description:** "A city seen from a car at night: neon on wet asphalt, always moving, never in a hurry."
+- **Scope:** music structure; tags `in-game`, `electro`; a title of its own: "Raise the Floor".
+- **Description:** "A dance floor wakes up: the beat pulls everybody in, holds its breath, and lifts off."
+- **Changed (T-83):** the first piece for this card, about a city at night, sounded calm and not electro to the owner. It
+  became P9-11, and this card got a new description.
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ### P8-12 — Calm piece 2
@@ -1105,6 +1107,8 @@ Order: P8-35 → P8-37 → P8-41 and P8-40 (P8-40 also after P8-62) → P8-70 (a
   and knows neither files, JSON nor TOML.
 - **Acceptance:** tests by key and by mouse; a folder that cannot be written gives a message and the game goes on; an
   existing file is never overwritten; the help lists the command; every offered locale fits at 100 × 30.
+- **State (2026-12-12):** two pull requests. The first is merged (#534): the command `x`, the file and the status line,
+  always with the player view and JSON. The second adds the two settings, view and format.
 
 ### P8-41 — Snapshot: the export beside the pictures of the developer tools
 
@@ -1273,6 +1277,21 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
   - The same words for the two states in both places, in every language.
 - **Acceptance:** tests for keyboard and mouse in both places, for the shared value, for ASCII, for the longest translation at
   the smallest supported size, and for a game with changed rules. Pictures of both screens are in the PR.
+
+### P8-71 — "Choose a game": the winnable note speaks of the chosen game
+
+- **Owner:** Small
+- **Priority:** P3. Found in the review of P8-56 (decision T-83).
+- **Depends on:** P8-56
+- **Files:** `crates/tui/src/screens/game_select.rs`, `crates/tui/src/screens/game_select/**`, tests
+- **Problem:** the note under the switch "Winnable deals only" asks whether any rule option is changed
+  (`options.is_default()` in `winnable_hint`), but the search asks only about the options of the chosen game
+  (`is_default_for(variant)` in `crates/tui/src/solver.rs`). With a changed Golf rule the note warns under Klondike too,
+  which is still searched. The mark "no search for winnable deals" in the list has the opposite gap: it does not look at
+  the options, so a game with changed rules looks as if it were searched.
+- **Scope:** the note and the mark use the same question as the search. No new text if the existing keys say it.
+- **Acceptance:** tests with one changed option: the game it belongs to shows the mark and the note, and a game it does
+  not belong to shows neither; they fail without the fix.
 
 ## Commands per screen (2026-12-07)
 

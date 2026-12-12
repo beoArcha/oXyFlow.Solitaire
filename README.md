@@ -43,8 +43,8 @@ still arriving.
 - **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; five themes,
   including High contrast, and your own colors in a `theme.toml`; color-vision modes for protanopia, deuteranopia,
   tritanopia and monochrome; a four-color deck; and focus that is always marked by a symbol, never by color alone.
-- **Cards your way.** Seven face styles (International, French, German, Italian, Spanish, Swiss and Hungarian), two back styles,
-  table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
+- **Cards your way.** Eight face styles (International, French, German, Italian, Spanish, Swiss, Hungarian and Russian),
+  two back styles, table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
   XL) that scales cards, spacing, panels and windows together.
 - **Statistics and history.** Wins, streaks, personal bests and every game you played, in your local time, with a mark
   for each deal that was checked as winnable.
@@ -149,6 +149,7 @@ sit beside the board. Press `?` in the game for every key. The ones you will use
 | `n` / `Shift+R` | New game / restart this deal |
 | `p` / `m` | Pause / main menu |
 | `c` | Copy the seed of this deal |
+| `x` | Export the game to a JSON file |
 | `i` / `?` | How to play / help with every key |
 | `q` | Quit, after a question, from every screen |
 
@@ -176,6 +177,7 @@ and in a window you can choose its size in Settings (130 × 40, 195 × 60 or 260
 
 Settings, the saved game and the history live in one file, `oxysol.db`, next to the log, `oxysol.log`, in
 `%APPDATA%\oXyFlow\oXySol\data` on Windows and in your system's application data folder on Linux and macOS.
+Games exported with `x` go to the `snapshots` folder beside them.
 `OXYSOL_HOME` points the game at another folder. A `-portable` build keeps everything in a `data` folder next to the
 program and writes nothing anywhere else.
 

@@ -12,8 +12,8 @@ turn it on, and what to choose when your terminal shows squares instead of symbo
   command-line option `--ascii` does the same for one run.
 - **oXySol font** draws card glyphs from the oXySol Mono font: the suit signs of the face style and an emblem for the
   jack, queen and king. A face-up card that is large enough shows one of them in its center. The font has glyphs for
-  the International, French, German and Italian faces and for both back styles; Spanish, Swiss and Hungarian faces keep
-  their Unicode symbols.
+  the International, French, German and Italian faces and for both back styles; Spanish, Swiss, Hungarian and Russian
+  faces keep their Unicode symbols.
 
 ## The font
 
