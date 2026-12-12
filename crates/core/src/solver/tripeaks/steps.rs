@@ -74,12 +74,9 @@ impl Position {
         }
     }
 
-    /// The steps worth searching, best first; empty on a dead position.
+    /// The steps worth searching, best first: plays by [`Position::score`], the stock turn last.
     pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
         out.clear();
-        if self.is_dead() {
-            return;
-        }
         self.direct(out);
         out.sort_desc_by_score(|step| self.score_step(step));
     }

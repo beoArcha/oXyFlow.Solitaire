@@ -1,7 +1,7 @@
 use super::*;
 use crate::game::{Game, SuitCount, Variant};
 use crate::pile::PileSnapshot;
-use crate::solver::search::{Outcome, Strategy, run};
+use crate::solver::search::{Outcome, PrunedOutcome, Strategy, run, run_pruned};
 use crate::solver::tests::{NO_FINISH, check_steps, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
 
@@ -62,7 +62,7 @@ fn the_last_run_without_its_ace_is_a_dead_end() {
     ]);
     let position = Position::from_piles(&piles).unwrap();
     let searched = run(Strategy::DepthFirst, &position, 10_000, NO_FINISH);
-    assert!(matches!(searched.outcome, Outcome::Exhausted));
+    assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
 }
 
 #[test]
@@ -109,7 +109,7 @@ fn multi_suit_search_never_reports_exhausted() {
         pile(PileRef::Tableau(3), "", "9S"),
     ]);
     let position = Position::from_piles(&piles).unwrap();
-    let searched = super::search_multi(&position, 10_000, NO_FINISH);
+    let searched = run_pruned(&position, 10_000, NO_FINISH, super::search_multi);
     assert!(matches!(searched.outcome, Outcome::OutOfBudget));
 }
 
@@ -139,6 +139,20 @@ fn position_with_stock_and_under_ten_tableau_cards_is_dead() {
     ];
     let position = Position::from_piles(&piles).unwrap();
     assert!(position.is_dead());
-    let searched = super::search_multi(&position, 10_000, NO_FINISH);
-    assert!(matches!(searched.outcome, Outcome::OutOfBudget));
+    let searched = run_pruned(&position, 10_000, NO_FINISH, super::search_multi);
+    assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
+    assert_eq!(searched.nodes, 1);
+    for suits in [SuitCount::Two, SuitCount::Four] {
+        let via_piles = crate::solver::position_search::search_from_piles(
+            Variant::Spider(suits),
+            &piles,
+            None,
+            crate::solver::SolveBudget::nodes(10_000),
+            NO_FINISH,
+        );
+        assert!(matches!(via_piles.outcome, Outcome::Exhausted(_)));
+        assert_eq!(via_piles.nodes, 1);
+    }
+    let direct = super::search_multi(&position, &[], 1, NO_FINISH);
+    assert!(matches!(direct.outcome, PrunedOutcome::OutOfBudget));
 }

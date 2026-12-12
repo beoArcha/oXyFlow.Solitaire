@@ -68,6 +68,10 @@ impl Model for Position {
 
     fn settle(&mut self, _moves: &mut Vec<Move>) {}
 
+    fn is_dead(&self) -> bool {
+        Position::is_dead(self)
+    }
+
     fn search_depth_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
         run_depth_first_table(self, prefix, budget, finish)
     }

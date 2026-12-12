@@ -141,7 +141,7 @@ fn a_damaged_position_ends_the_search_without_a_proof() {
     let root = dead_end();
     assert!(matches!(
         run(Strategy::BestFirst, &root, 1_000, NO_FINISH).outcome,
-        Outcome::Exhausted
+        Outcome::Exhausted(_)
     ));
     let searched = search_with_fault(&root, NEVER, 0);
     assert!(matches!(searched.outcome, Outcome::OutOfBudget));
@@ -153,7 +153,7 @@ fn a_position_that_cannot_be_kept_ends_the_search_without_a_proof() {
     let root = dead_end();
     assert!(matches!(
         run(Strategy::BestFirst, &root, 1_000, NO_FINISH).outcome,
-        Outcome::Exhausted
+        Outcome::Exhausted(_)
     ));
     let searched = search_with_fault(&root, 0, NEVER);
     assert!(matches!(searched.outcome, Outcome::OutOfBudget));

@@ -4,7 +4,7 @@
 use super::poll::Poll;
 use super::step_buf::StepBuf;
 use super::visited::{VisitedKey, VisitedSet, VisitedTable};
-use super::{Finisher, Model, Outcome, Searched, solution};
+use super::{Finisher, Model, Outcome, Searched, exhausted, solution};
 use crate::moves::Move;
 use crate::solver::hash::seen_with_budget;
 
@@ -45,25 +45,17 @@ impl<M: Model> Arena<M> {
     }
 }
 
-fn dead_root() -> Searched {
-    Searched {
-        outcome: Outcome::Exhausted,
-        nodes: 1,
-    }
-}
-
+/// Depth-first search with a reserved `HashSet`; the root is settled and alive.
 pub(super) fn search<M: Model>(
     root: &M,
     prefix: &[Move],
     budget: u64,
     finish: Finisher,
 ) -> Searched {
-    if root.is_dead() {
-        return dead_root();
-    }
     search_with(root, prefix, budget, seen_with_budget(budget), finish).0
 }
 
+/// Depth-first search with an open-addressed [`VisitedTable`]; the root is settled and alive.
 pub(in crate::solver) fn search_with_table<M>(
     root: &M,
     prefix: &[Move],
@@ -74,9 +66,6 @@ where
     M: Model,
     M::Key: VisitedKey,
 {
-    if root.is_dead() {
-        return dead_root();
-    }
     let seen = VisitedTable::with_budget(budget);
     let initial_capacity = seen.capacity();
     let (searched, seen) = search_with(root, prefix, budget, seen, finish);
@@ -105,7 +94,7 @@ fn search_with<M: Model, V: VisitedSet<M::Key>>(
         let Some(top) = stack.last_mut() else {
             return (
                 Searched {
-                    outcome: Outcome::Exhausted,
+                    outcome: exhausted(),
                     nodes,
                 },
                 seen,

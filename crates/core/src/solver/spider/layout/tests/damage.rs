@@ -1,7 +1,7 @@
 //! Codes and stores that are damaged on purpose: none may turn into a position or a win.
 
 use super::*;
-use crate::solver::search::{WeightedConfig, weighted_best_first_search};
+use crate::solver::search::{PrunedOutcome, WeightedConfig, weighted_best_first_search};
 use std::cell::Cell;
 
 const NEVER: u32 = u32::MAX;
@@ -191,9 +191,16 @@ fn a_damaged_code_or_failed_keep_ends_weighted_search_as_out_of_budget() {
         keeps_left: Cell::new(NEVER),
         restores_left: Cell::new(0),
     };
-    let on_restore =
-        weighted_best_first_search(&root, Some(&faulty_restore), 1, 5_000, config, NO_FINISH);
-    assert!(matches!(on_restore.outcome, Outcome::OutOfBudget));
+    let on_restore = weighted_best_first_search(
+        &root,
+        &[],
+        Some(&faulty_restore),
+        1,
+        5_000,
+        config,
+        NO_FINISH,
+    );
+    assert!(matches!(on_restore.outcome, PrunedOutcome::OutOfBudget));
     assert_eq!(on_restore.nodes, 1);
 
     let faulty_keep = Faulty {
@@ -202,7 +209,7 @@ fn a_damaged_code_or_failed_keep_ends_weighted_search_as_out_of_budget() {
         restores_left: Cell::new(NEVER),
     };
     let on_keep =
-        weighted_best_first_search(&root, Some(&faulty_keep), 1, 5_000, config, NO_FINISH);
-    assert!(matches!(on_keep.outcome, Outcome::OutOfBudget));
+        weighted_best_first_search(&root, &[], Some(&faulty_keep), 1, 5_000, config, NO_FINISH);
+    assert!(matches!(on_keep.outcome, PrunedOutcome::OutOfBudget));
     assert_eq!(on_keep.nodes, 1);
 }

@@ -69,7 +69,7 @@ fn engine_can_win(seed: u64, prefix: &[Move]) -> Option<bool> {
 fn model_can_win(position: &Position) -> bool {
     match run(Strategy::DepthFirst, position, MODEL_BUDGET, NO_FINISH).outcome {
         Outcome::Won(_) => true,
-        Outcome::Exhausted => false,
+        Outcome::Exhausted(_) => false,
         Outcome::OutOfBudget | Outcome::Stopped => panic!("small position exceeded model budget"),
     }
 }

@@ -172,7 +172,7 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
 fn won_moves(outcome: &Outcome) -> Option<&[Move]> {
     match outcome {
         Outcome::Won(moves) => Some(moves),
-        Outcome::Exhausted | Outcome::OutOfBudget | Outcome::Stopped => None,
+        Outcome::Exhausted(_) | Outcome::OutOfBudget | Outcome::Stopped => None,
     }
 }
 
@@ -203,7 +203,7 @@ fn a_root_that_cannot_be_packed_is_still_solved() {
         card_missing.push(pile(PileRef::Tableau(0), "", "KS"));
         let position = settled(draw, &card_missing);
         assert!(Layout::of(&position).is_none());
-        assert!(matches!(search(&position).outcome, Outcome::Exhausted));
+        assert!(matches!(search(&position).outcome, Outcome::Exhausted(_)));
     }
 }
 
