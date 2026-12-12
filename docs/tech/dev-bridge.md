@@ -115,7 +115,7 @@ A `start` that ran is recorded (`started` or `restarted`) even when its response
 
 ## MCP (`--dev-mcp`, decision T-78)
 
-With feature `dev-mcp` (a superset of `dev-bridge`), `oxysol --dev-mcp` serves the same session over the Model Context Protocol on stdio instead of JSON lines. One process is one game; the MCP client starts it. The protocol lives in the `oxysol-mcp` package (`dev/mcp-server`, `rmcp` on `tokio`), which depends on no project package and receives an injected handler taking and returning the bridge JSON, so `--dev-bridge` and `--dev-mcp` share one command handler (`src/dev_bridge/mcp.rs`). Registration in MCP clients is described in [`dev/mcp-server/README.md`](../../dev/mcp-server/README.md).
+With feature `dev-mcp` (a superset of `dev-bridge`), `oxysol --dev-mcp` serves the same session over the Model Context Protocol on stdio instead of JSON lines. One process is one game; the MCP client starts it. The protocol lives in the `oxysol-mcp` package (`dev/mcp-server`, `rmcp` on `tokio`), which depends on no project package and receives an injected handler taking and returning the bridge JSON, so `--dev-bridge` and `--dev-mcp` share one command handler (`src/dev_bridge/mcp.rs`). The repository registers the server for its agents in `.mcp.json` at its root; the launch command, the start times and the registration in MCP clients are described in [`dev/mcp-server/README.md`](../../dev/mcp-server/README.md).
 
 | MCP tool | Bridge command | Result |
 |---|---|---|

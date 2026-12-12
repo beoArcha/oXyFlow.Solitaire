@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "oxysol": {
+      "command": "cargo",
+      "args": [
+        "run",
+        "-q",
+        "--features",
+        "dev-mcp",
+        "--target-dir",
+        "target/mcp",
+        "--",
+        "--dev-mcp"
+      ]
+    }
+  }
+}
