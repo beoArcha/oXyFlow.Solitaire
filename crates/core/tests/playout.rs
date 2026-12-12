@@ -1,6 +1,6 @@
 //! Random playouts over every variant: the contract checks every game must keep, stub or real.
 
-use oxysol_core::{Move, PileRef, PileSnapshot, Session, SplitMix64, Variant, deal};
+use oxysol_core::{Move, PileRef, PileSnapshot, Session, SplitMix64, Variant};
 
 const SEEDS: u64 = 50;
 const MAX_STEPS: usize = 200;
@@ -143,14 +143,5 @@ fn random_playouts_keep_the_game_contract() {
         for seed in 0..SEEDS {
             check_variant_and_seed(variant, seed);
         }
-    }
-}
-
-#[test]
-fn deals_are_reproducible_and_seed_dependent() {
-    for variant in Variant::ALL {
-        let first = deal(variant, 42).piles();
-        assert_eq!(first, deal(variant, 42).piles(), "{variant:?}");
-        assert_ne!(first, deal(variant, 43).piles(), "{variant:?}");
     }
 }

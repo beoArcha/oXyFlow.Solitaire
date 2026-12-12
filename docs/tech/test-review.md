@@ -294,6 +294,34 @@ Not fixed here: the `reopen timed out` failure comes from `crates/audio/src/play
 wall-clock deadline in the audio crate's own unit-test helper. `tests/integration` waits end on their condition with a
 60-second guard. The audio helper is outside the card's files and needs its own change.
 
+## What P8-28 Changed in `crates/core/tests` (2026-12-12)
+
+This is PR 1 of 3. The playout with non-default `GameOptions` and `forced_finish()`, the shared table
+and timing of `solver_perf`/`hint_perf`, and the fast check of one curated deal per variant follow in
+the next two PRs.
+
+| Test | What it proves |
+|---|---|
+| `golden::every_variant_deal_is_pinned` | One seed-42 text per deal for all 21 entries of `Variant::ALL`, with a face-down card in brackets (`T2: [3H] KC`). `golden()` matches every variant without a `_` arm, so a new variant does not compile without a text, and the test reports every differing variant together. Klondike Draw 1/3, FreeCell Classic/BakersGame, Pyramid Relaxed/Classic, Yukon Classic/Russian/Alaska/Moosehide and Scorpion Classic/Wasp share one text because their deals are identical. |
+| `tripeaks::two_legal_plays_uncover_the_parent_and_undo_re_covers_it` | On seed 1, P4.8 then P4.7 leave P3.7 covered after the first card, uncovered after the second, covered again by undo and uncovered by redo (`Game::is_covered`). |
+| `record::every_move_form_round_trips_through_its_pinned_json` | The exact JSON of `Move::Stock`, `Transfer`, `Remove` with one card and `Remove` with a pair, both serialized and parsed. |
+| `record::every_pile_kind_round_trips_through_its_pinned_json` | The exact JSON of `PileRef::Stock`, `Waste`, `Foundation`, `Tableau`, `Cell` and `Pyramid`; `pinned_pile_json` has one arm per kind and no `_`, so a new kind does not compile until it is pinned. |
+| `record::a_pyramid_pair_record_restores_the_pair_removal` | A pinned Pyramid Relaxed record (two stock turns, then a `Remove` pair of a peak and the waste) replays and empties the position. |
+| `record::a_freecell_cell_record_restores_the_card_in_the_cell` | A pinned FreeCell Classic record with a `Transfer` to `Cell(0)` replays and leaves the card there. |
+| `curated_seeds.rs` | The comment and the ignore message no longer claim 210 deals; the table holds 270 curated deals today (18 variants x 5 levels x 3 seeds), and both texts now say "every curated deal" so they cannot go stale again. |
+
+The golden and TriPeaks tests were broken once: one card of a golden text failed with the variant and
+both texts, and one move in place of the TriPeaks pair failed at the second `apply`. The duplicates
+below were removed only after the surviving test was opened and confirmed to assert the same fault.
+
+| Gone | Named test that catches the same fault |
+|---|---|
+| `playout::deals_are_reproducible_and_seed_dependent` | `crates/core/src/game.rs` `deal_is_deterministic_and_depends_on_the_seed` (seeds 42 and 43 over `Variant::ALL`, plus `deal_with`) |
+| `golf::the_variant_is_saved_by_name` | `crates/core/src/game.rs` `variant_json_is_stable` (pins `"golf"`) and `record::a_small_record_serializes_to_the_pinned_json` (pins the `"variant"` key) |
+| `tripeaks::the_variant_is_saved_by_name` | `crates/core/src/game.rs` `variant_json_is_stable` (pins `"tri_peaks"`) and `record::a_small_record_serializes_to_the_pinned_json` |
+| `stock::pyramid_classic_refuses_the_first_recycle` | `crates/core/src/games/pyramid/tests/stock.rs` `classic_has_no_recycle_and_refuses_it_at_once` |
+| `stock::freecell_has_no_stock_status_in_a_session` | `crates/core/src/games/freecell/tests/stock.rs` `freecell_has_no_stock_status` |
+
 ## What P8-26 Changed in `tests/e2e` (2026-12-10)
 
 The structure landed in `test(e2e): one helper for the binary tests [P8-26]`. `tests/e2e/support/program.rs` makes the

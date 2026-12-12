@@ -2,8 +2,8 @@
 
 use crate::common::SEED;
 use oxysol_core::{
-    DrawCount, FreeCellRules, Move, MoveError, PyramidRules, Session, SessionRecord, StockStatus,
-    SuitCount, Variant,
+    DrawCount, Move, MoveError, PyramidRules, Session, SessionRecord, StockStatus, SuitCount,
+    Variant,
 };
 
 const KLONDIKE_PILE: usize = 24;
@@ -82,14 +82,6 @@ fn pyramid_relaxed_counts_passes_and_survives_restore() {
 }
 
 #[test]
-fn pyramid_classic_refuses_the_first_recycle() {
-    let mut session = Session::new(Variant::Pyramid(PyramidRules::Classic), 7);
-    draw(&mut session, PYRAMID_STOCK);
-    assert_eq!(session.apply(Move::Stock), Err(MoveError::StockEmpty));
-    assert_eq!(status(&session), stock_status(0, Some(0)));
-}
-
-#[test]
 fn spider_deals_left_follow_undo_and_restore() {
     let mut session = Session::new(Variant::Spider(SuitCount::One), SEED);
     draw(&mut session, SPIDER_ROWS);
@@ -104,10 +96,4 @@ fn spider_deals_left_follow_undo_and_restore() {
     assert_eq!(deals_left(&restored), Some(1));
     assert!(restored.redo());
     assert_eq!(deals_left(&restored), Some(0));
-}
-
-#[test]
-fn freecell_has_no_stock_status_in_a_session() {
-    let session = Session::new(Variant::FreeCell(FreeCellRules::Classic), SEED);
-    assert_eq!(status(&session), None);
 }

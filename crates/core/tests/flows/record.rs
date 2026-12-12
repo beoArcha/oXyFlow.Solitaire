@@ -8,6 +8,59 @@ use oxysol_core::{
 const SMALL_RECORD: &str = r#"{"variant":{"klondike":"three"},"seed":42,"moves":["stock",{"transfer":{"from":{"tableau":2},"to":{"foundation":0},"count":1}},"stock"],"cursor":2}"#;
 const LARGEST_SEED: &str =
     r#"{"variant":{"klondike":"one"},"seed":18446744073709551615,"moves":[],"cursor":0}"#;
+const PYRAMID_PAIR_RECORD: &str = r#"{"variant":{"pyramid":"relaxed"},"seed":42,"moves":["stock","stock",{"remove":{"first":{"pyramid":{"row":6,"index":0}},"second":"waste"}}],"cursor":3}"#;
+const FREECELL_CELL_RECORD: &str = r#"{"variant":{"free_cell":"classic"},"seed":42,"moves":[{"transfer":{"from":{"tableau":0},"to":{"cell":0},"count":1}}],"cursor":1}"#;
+
+const MOVE_CASES: [(Move, &str); 4] = [
+    (Move::Stock, r#""stock""#),
+    (
+        Move::Transfer {
+            from: PileRef::Waste,
+            to: PileRef::Tableau(2),
+            count: 1,
+        },
+        r#"{"transfer":{"from":"waste","to":{"tableau":2},"count":1}}"#,
+    ),
+    (
+        Move::Remove {
+            first: PileRef::Waste,
+            second: None,
+        },
+        r#"{"remove":{"first":"waste","second":null}}"#,
+    ),
+    (
+        Move::Remove {
+            first: PileRef::Waste,
+            second: Some(PileRef::Pyramid { row: 7, index: 1 }),
+        },
+        r#"{"remove":{"first":"waste","second":{"pyramid":{"row":7,"index":1}}}}"#,
+    ),
+];
+
+const PILE_CASES: [(PileRef, &str); 6] = [
+    (PileRef::Stock, r#""stock""#),
+    (PileRef::Waste, r#""waste""#),
+    (PileRef::Foundation(2), r#"{"foundation":2}"#),
+    (PileRef::Tableau(6), r#"{"tableau":6}"#),
+    (PileRef::Cell(1), r#"{"cell":1}"#),
+    (
+        PileRef::Pyramid { row: 3, index: 1 },
+        r#"{"pyramid":{"row":3,"index":1}}"#,
+    ),
+];
+
+fn pinned_pile_json(pile: PileRef) -> String {
+    match pile {
+        PileRef::Stock => r#""stock""#.to_owned(),
+        PileRef::Waste => r#""waste""#.to_owned(),
+        PileRef::Foundation(index) => format!(r#"{{"foundation":{index}}}"#),
+        PileRef::Tableau(index) => format!(r#"{{"tableau":{index}}}"#),
+        PileRef::Cell(index) => format!(r#"{{"cell":{index}}}"#),
+        PileRef::Pyramid { row, index } => {
+            format!(r#"{{"pyramid":{{"row":{row},"index":{index}}}}}"#)
+        }
+    }
+}
 
 fn small_record() -> SessionRecord {
     SessionRecord {
@@ -67,4 +120,75 @@ fn non_default_options_round_trip_in_session_record() {
     let parsed: SessionRecord = serde_json::from_str(&json).expect("record parses");
     let restored = Session::restore(parsed).expect("restores with options");
     assert_eq!(restored.options(), options);
+}
+
+#[test]
+fn every_move_form_round_trips_through_its_pinned_json() {
+    for (mv, json) in MOVE_CASES {
+        assert_eq!(
+            serde_json::to_string(&mv).expect("a move serializes"),
+            json,
+            "{mv:?}"
+        );
+        assert_eq!(
+            serde_json::from_str::<Move>(json).expect("the pinned JSON parses"),
+            mv,
+            "{json}"
+        );
+    }
+}
+
+#[test]
+fn every_pile_kind_round_trips_through_its_pinned_json() {
+    for (pile, json) in PILE_CASES {
+        assert_eq!(pinned_pile_json(pile), json, "{pile:?}");
+        assert_eq!(
+            serde_json::to_string(&pile).expect("a pile serializes"),
+            json,
+            "{pile:?}"
+        );
+        assert_eq!(
+            serde_json::from_str::<PileRef>(json).expect("the pinned JSON parses"),
+            pile,
+            "{json}"
+        );
+    }
+}
+
+#[test]
+fn a_pyramid_pair_record_restores_the_pair_removal() {
+    let record: SessionRecord =
+        serde_json::from_str(PYRAMID_PAIR_RECORD).expect("the pinned JSON parses");
+    let restored = Session::restore(record.clone()).expect("the pinned record replays");
+    assert_eq!(restored.record(), record);
+    let removed = PileRef::Pyramid { row: 6, index: 0 };
+    let snapshot = restored
+        .game()
+        .piles()
+        .into_iter()
+        .find(|pile| pile.pile == removed)
+        .expect("the pyramid position exists");
+    assert!(
+        snapshot.cards.is_empty(),
+        "Pyramid Relaxed: the pair left {removed:?} occupied"
+    );
+}
+
+#[test]
+fn a_freecell_cell_record_restores_the_card_in_the_cell() {
+    let record: SessionRecord =
+        serde_json::from_str(FREECELL_CELL_RECORD).expect("the pinned JSON parses");
+    let restored = Session::restore(record.clone()).expect("the pinned record replays");
+    assert_eq!(restored.record(), record);
+    let cell = restored
+        .game()
+        .piles()
+        .into_iter()
+        .find(|pile| pile.pile == PileRef::Cell(0))
+        .expect("the cell exists");
+    assert_eq!(
+        cell.cards.len(),
+        1,
+        "FreeCell Classic: the move left the cell empty"
+    );
 }

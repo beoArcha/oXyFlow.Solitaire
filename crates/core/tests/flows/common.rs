@@ -1,31 +1,29 @@
 //! Helpers shared by the flow tests: a fixed seed, a compact text form of a table, and the pile,
 //! waste and stock checks that the golf and TriPeaks flows share.
 
-use oxysol_core::notation::{card_code, pile_code, player_card_code};
+use oxysol_core::notation::{card_code, pile_code};
 use oxysol_core::{
-    Move, MoveError, PileRef, PileSnapshot, Session, SessionRecord, StockStatus, TableCard, Variant,
+    Move, MoveError, PileRef, PileSnapshot, Session, SessionRecord, StockStatus, Variant,
 };
 
 pub const SEED: u64 = 42;
 
-/// One line per pile in `piles()` order: `T2: 4S 9D KH`, every card by its face, bottom to top.
+/// One line per pile in `piles()` order, bottom to top, with a face-down card in brackets:
+/// `T2: [3H] KC`.
 pub fn layout(variant: Variant, piles: &[PileSnapshot]) -> String {
-    lines(variant, piles, |card| card_code(card.card))
-}
-
-/// Like [`layout`], but a face-down card is `XX` as the player view writes it.
-pub fn player_layout(variant: Variant, piles: &[PileSnapshot]) -> String {
-    lines(variant, piles, |card| player_card_code(*card))
-}
-
-fn lines(variant: Variant, piles: &[PileSnapshot], code: impl Fn(&TableCard) -> String) -> String {
     let lines: Vec<String> = piles
         .iter()
         .map(|pile| {
             let cards: String = pile
                 .cards
                 .iter()
-                .map(|card| format!(" {}", code(card)))
+                .map(|card| {
+                    if card.face_up {
+                        format!(" {}", card_code(card.card))
+                    } else {
+                        format!(" [{}]", card_code(card.card))
+                    }
+                })
                 .collect();
             format!("{}:{cards}", pile_code(variant, pile.pile))
         })

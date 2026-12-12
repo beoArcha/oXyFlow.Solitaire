@@ -1,5 +1,6 @@
 //! Every curated seed is proven winnable within [`PROOF_BUDGET_FACTOR`] times the default budget, and
-//! its move list wins the deal when replayed. Solves 210 deals, so it runs in release only.
+//! its move list wins the deal when replayed. Solving every curated deal is slow, so it runs in
+//! release only.
 
 use oxysol_core::curated::{Difficulty, seeds};
 use oxysol_core::solver::{SolveBudget, Verdict, solve_report};
@@ -22,7 +23,7 @@ fn winning_moves(verdict: Verdict) -> Option<Vec<Move>> {
 }
 
 #[test]
-#[ignore = "slow in debug: solves 210 curated deals; release run about 40 s"]
+#[ignore = "slow in debug: solves every curated deal; release run about 40 s"]
 fn every_curated_seed_is_winnable_and_replays() {
     for variant in Variant::ALL {
         for level in Difficulty::ALL {
