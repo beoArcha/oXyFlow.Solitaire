@@ -10,6 +10,10 @@ baton = "staven"
 coin = "munten"
 cup = "bekers"
 sword = "zwaarden"
+kresti = "kresti"
+bubny = "bubny"
+chervi = "chervi"
+piki = "piki"
 
 [style]
 spanish = "Spaans"

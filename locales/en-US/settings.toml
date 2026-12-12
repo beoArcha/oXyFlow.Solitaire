@@ -70,6 +70,7 @@ german = "German"
 swiss = "Swiss"
 hungarian = "Hungarian"
 italian = "Italian"
+russian = "Russian"
 
 [desc]
 klondike_passes = "How many times the stock may be gone through. Applies to the next Klondike game; only Unlimited has the winnable search."

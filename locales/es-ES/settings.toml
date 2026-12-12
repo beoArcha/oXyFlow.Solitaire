@@ -70,6 +70,7 @@ german = "Alemán"
 swiss = "Suizo"
 hungarian = "Húngaro"
 italian = "Italiano"
+russian = "Ruso"
 
 [desc]
 klondike_passes = "Cuántas veces se puede recorrer el mazo. Se aplica a la próxima partida de Klondike; solo Sin límite tiene la búsqueda de repartos ganables."
