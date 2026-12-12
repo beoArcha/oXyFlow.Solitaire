@@ -1,9 +1,9 @@
 //! The steps of a Spider position: the row deal and every movable run onto every column that takes
 //! it (onto an empty column only the first one), ordered by what the move achieves.
 
-use super::position::{Position, RUN};
+use super::position::{COLUMN_CAPACITY, COLUMNS, Position, RUN};
 use crate::solver::face::{Face, suit};
-use crate::solver::search::StepBuf;
+use crate::solver::search::{StepBuf, take_step_bits};
 
 /// One edge of the search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -12,6 +12,59 @@ pub(in crate::solver) enum Step {
     Run { from: u8, to: u8, count: u8 },
     /// One card from the stock onto every column.
     Deal,
+}
+
+const TAG_BITS: u32 = 1;
+const TAG_RUN: u8 = 0;
+const TAG_DEAL: u8 = 1;
+const COL_BITS: u32 = 4;
+const COUNT_BITS: u32 = 7;
+
+const _: () = {
+    assert!(COLUMNS <= (1 << COL_BITS));
+    assert!(COLUMN_CAPACITY < (1 << COUNT_BITS));
+    assert!(TAG_BITS + COL_BITS + COL_BITS + COUNT_BITS <= u16::BITS);
+};
+
+impl Step {
+    pub(super) fn pack(self) -> Option<u16> {
+        match self {
+            Self::Run { from, to, count } => {
+                if usize::from(from) >= COLUMNS
+                    || usize::from(to) >= COLUMNS
+                    || count == 0
+                    || usize::from(count) > COLUMN_CAPACITY
+                {
+                    return None;
+                }
+                let payload = u16::from(from)
+                    | (u16::from(to) << COL_BITS)
+                    | (u16::from(count) << (2 * COL_BITS));
+                Some(u16::from(TAG_RUN) | (payload << TAG_BITS))
+            }
+            Self::Deal => Some(u16::from(TAG_DEAL)),
+        }
+    }
+
+    pub(super) fn unpack(mut raw: u16) -> Option<Self> {
+        let step = match take_step_bits(&mut raw, TAG_BITS) {
+            TAG_RUN => {
+                let (from, to, count) = (
+                    take_step_bits(&mut raw, COL_BITS),
+                    take_step_bits(&mut raw, COL_BITS),
+                    take_step_bits(&mut raw, COUNT_BITS),
+                );
+                (usize::from(from) < COLUMNS
+                    && usize::from(to) < COLUMNS
+                    && count > 0
+                    && usize::from(count) <= COLUMN_CAPACITY)
+                    .then_some(Self::Run { from, to, count })?
+            }
+            TAG_DEAL => Self::Deal,
+            _ => return None,
+        };
+        (raw == 0).then_some(step)
+    }
 }
 
 fn index(value: usize) -> u8 {

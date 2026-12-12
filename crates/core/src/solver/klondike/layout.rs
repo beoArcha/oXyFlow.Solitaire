@@ -20,7 +20,7 @@ mod tests;
 use super::position::{COLUMNS, DECK, Position, SUITS, TALON_CAPACITY, Talon};
 use crate::solver::face::{Face, KING, NONE, RANKS, is_red, rank, suit};
 use crate::solver::packed::{Packed, Reader, Writer};
-use crate::solver::search::Store;
+use crate::solver::search::StateCodec;
 
 pub(super) type Word = [u64; 2];
 pub(super) type Code = Packed<Word>;
@@ -226,14 +226,14 @@ fn read_foundation(suit: usize, reader: &mut Reader<Word>, unplaced: &mut Unplac
     (height <= RANKS).then_some(height)
 }
 
-impl Store<Position> for Layout {
-    type Kept = Code;
+impl StateCodec<Position> for Layout {
+    type Code = Code;
 
-    fn keep(&self, position: Position) -> Option<Code> {
-        self.encode(&position)
+    fn encode(&self, position: &Position) -> Option<Code> {
+        Layout::encode(self, position)
     }
 
-    fn restore(&self, kept: &Code) -> Option<Position> {
-        self.decode(*kept)
+    fn decode(&self, code: &Code) -> Option<Position> {
+        Layout::decode(self, *code)
     }
 }

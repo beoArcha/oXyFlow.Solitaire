@@ -16,7 +16,7 @@ use crate::solver::search::{
     Finisher, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_table,
 };
 use position::{PLACES, value};
-use steps::Step;
+pub(in crate::solver) use steps::Step;
 
 fn pile(slot: Slot) -> PileRef {
     match slot {
@@ -108,6 +108,14 @@ impl Model for Position {
 
     fn replay(&mut self, step: Step, moves: &mut Vec<Move>) {
         self.apply_with(step, moves);
+    }
+
+    fn pack_step(step: Step) -> Option<u16> {
+        step.pack()
+    }
+
+    fn unpack_step(raw: u16) -> Option<Step> {
+        Step::unpack(raw)
     }
 
     fn settle(&mut self, moves: &mut Vec<Move>) {

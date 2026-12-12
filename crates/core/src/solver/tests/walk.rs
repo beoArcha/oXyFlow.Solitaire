@@ -43,18 +43,29 @@ pub(in crate::solver) const NO_FINISH: Finisher<'static> = Finisher {
     stop: &|| false,
 };
 
-/// Along random playouts of `variant`: every step of the model gives the same state via hot
-/// [`Model::apply`] and cold [`Model::replay`], and the replayed moves are legal on the engine and
-/// lead to the position the model computed.
+/// Along random playouts of `variant`: every step of the model round-trips through
+/// [`Model::pack_step`]/[`Model::unpack_step`], gives the same state via hot [`Model::apply`] and
+/// cold [`Model::replay`], and the replayed moves are legal on the engine and lead to the position
+/// the model computed.
 pub(in crate::solver) fn check_steps<M: Model>(
     variant: Variant,
     make: impl Fn(&dyn Game) -> Option<M>,
-) {
+) where
+    M::Step: std::fmt::Debug + Eq,
+{
     walk(variant, |game, seed, history| {
         let position = make(game).unwrap();
         let mut steps = StepBuf::new();
         position.steps(&mut steps);
         for step in steps.iter().take(STEPS_CHECKED) {
+            let code = M::pack_step(step).unwrap_or_else(|| {
+                panic!("{variant:?} seed {seed}: step {step:?} did not pack into u16")
+            });
+            assert_eq!(
+                M::unpack_step(code),
+                Some(step),
+                "{variant:?} seed {seed}: step {step:?} failed u16 round-trip"
+            );
             let mut hot = position.clone();
             hot.apply(step);
             let mut child = position.clone();

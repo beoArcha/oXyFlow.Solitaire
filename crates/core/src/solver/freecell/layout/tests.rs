@@ -72,18 +72,18 @@ impl CheckingStore {
     }
 }
 
-impl Store<Position> for CheckingStore {
-    type Kept = Code;
+impl StateCodec<Position> for CheckingStore {
+    type Code = Code;
 
-    fn keep(&self, position: Position) -> Option<Code> {
-        let code = self.0.encode(&position)?;
+    fn encode(&self, position: &Position) -> Option<Code> {
+        let code = self.0.encode(position)?;
         let restored = self.0.decode(code)?;
-        assert!(restored.same(&position));
+        assert!(restored.same(position));
         Some(code)
     }
 
-    fn restore(&self, kept: &Code) -> Option<Position> {
-        self.0.decode(*kept)
+    fn decode(&self, code: &Code) -> Option<Position> {
+        self.0.decode(*code)
     }
 }
 

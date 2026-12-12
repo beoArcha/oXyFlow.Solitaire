@@ -24,7 +24,7 @@ use crate::solver::search::{
 };
 use layout::Layout;
 use position::{COLUMNS, DRAW_ONE, SUITS};
-use steps::{Dest, Step};
+pub(in crate::solver) use steps::{Dest, Step};
 
 /// A card of rank `r`, ace = 0, is safe only when the other foundation of its color holds at least
 /// `r - PARTNER_LAG` cards. The one card it then lacks that could still be stacked there is its next
@@ -191,6 +191,14 @@ impl Model for Position {
 
     fn replay(&mut self, step: Step, moves: &mut Vec<Move>) {
         self.apply_with(step, moves);
+    }
+
+    fn pack_step(step: Step) -> Option<u16> {
+        step.pack()
+    }
+
+    fn unpack_step(raw: u16) -> Option<Step> {
+        Step::unpack(raw)
     }
 
     fn settle(&mut self, moves: &mut Vec<Move>) {

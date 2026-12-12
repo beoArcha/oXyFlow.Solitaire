@@ -4,13 +4,12 @@
 mod best_first;
 mod depth_first;
 
-pub(in crate::solver) use best_first::Store;
-pub(super) use best_first::{Chunks, Whole, new_open_heap, push_open};
 pub(in crate::solver) use depth_first::search_with_table as run_depth_first_table;
 
+use super::store::{StateCodec, Whole};
 use super::{
-    Finisher, Model, Outcome, PrunedSearched, Searched, Strategy, path_to, poll, solution,
-    step_buf, visited,
+    Finisher, Model, Outcome, PrunedSearched, Searched, Strategy, poll, solution, step_buf, store,
+    visited,
 };
 use crate::moves::Move;
 
@@ -122,9 +121,9 @@ pub(in crate::solver) fn run_best_first_whole<M: Model>(
 /// The best-first search with its positions in the store `store_for` makes for the settled root.
 /// A root it has no store for is searched with whole positions: more memory, the same answer.
 #[cfg(test)]
-pub(in crate::solver) fn run_stored<M: Model, S: Store<M>>(
+pub(in crate::solver) fn run_stored<M: Model, C: StateCodec<M>>(
     start: &M,
-    store_for: impl FnOnce(&M) -> Option<S>,
+    codec_for: impl FnOnce(&M) -> Option<C>,
     budget: u64,
     finish: Finisher,
 ) -> Searched {
@@ -132,15 +131,15 @@ pub(in crate::solver) fn run_stored<M: Model, S: Store<M>>(
         Ok(settled) => settled,
         Err(done) => return done,
     };
-    run_stored_settled(&root, &prefix, store_for, budget, finish)
+    run_stored_settled(&root, &prefix, codec_for, budget, finish)
 }
 
 /// Runs a short depth-first pass of at most `dfs_budget` positions before the stored best-first
 /// search, sharing `budget` and freeing the pass's visited set before best-first starts.
-pub(in crate::solver) fn run_depth_first_then_stored<M: Model, S: Store<M>>(
+pub(in crate::solver) fn run_depth_first_then_stored<M: Model, C: StateCodec<M>>(
     start: &M,
     dfs_budget: u64,
-    store_for: impl FnOnce(&M) -> Option<S>,
+    codec_for: impl FnOnce(&M) -> Option<C>,
     budget: u64,
     finish: Finisher,
 ) -> Searched {
@@ -157,21 +156,21 @@ pub(in crate::solver) fn run_depth_first_then_stored<M: Model, S: Store<M>>(
     if remaining == 0 {
         return probe;
     }
-    let mut best = run_stored_settled(&root, &prefix, store_for, remaining, finish);
+    let mut best = run_stored_settled(&root, &prefix, codec_for, remaining, finish);
     best.nodes += probe.nodes;
     best
 }
 
-/// Runs best-first with `store_for(root)` (or whole positions); the root is settled and alive.
-pub(in crate::solver) fn run_stored_settled<M: Model, S: Store<M>>(
+/// Runs best-first with `codec_for(root)` (or whole positions); the root is settled and alive.
+pub(in crate::solver) fn run_stored_settled<M: Model, C: StateCodec<M>>(
     root: &M,
     prefix: &[Move],
-    store_for: impl FnOnce(&M) -> Option<S>,
+    codec_for: impl FnOnce(&M) -> Option<C>,
     budget: u64,
     finish: Finisher,
 ) -> Searched {
-    match store_for(root) {
-        Some(store) => best_first::search(root, prefix, &store, budget, finish),
+    match codec_for(root) {
+        Some(codec) => best_first::search(root, prefix, &codec, budget, finish),
         None => best_first::search(root, prefix, &Whole, budget, finish),
     }
 }

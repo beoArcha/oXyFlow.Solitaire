@@ -34,6 +34,32 @@ pub(in crate::solver) enum Step {
     Play(u8),
 }
 
+const CODE_DRAW: u16 = 0;
+
+const _: () = {
+    assert!(POSITIONS < u16::MAX as usize);
+    assert!(POSITIONS <= u8::MAX as usize);
+};
+
+impl Step {
+    pub(super) fn pack(self) -> Option<u16> {
+        match self {
+            Self::Draw => Some(CODE_DRAW),
+            Self::Play(at) => (usize::from(at) < POSITIONS).then_some(1 + u16::from(at)),
+        }
+    }
+
+    pub(super) fn unpack(raw: u16) -> Option<Self> {
+        if raw == CODE_DRAW {
+            return Some(Self::Draw);
+        }
+        let at = usize::from(raw - 1);
+        (at < POSITIONS)
+            .then(|| u8::try_from(at).ok().map(Self::Play))
+            .flatten()
+    }
+}
+
 impl Position {
     /// Every legal move: the stock turn, then each playable peak card.
     pub(super) fn direct(&self, out: &mut StepBuf<Step>) {

@@ -33,6 +33,32 @@ pub(in crate::solver) enum Step {
     Play(u8),
 }
 
+const CODE_DRAW: u16 = 0;
+
+const _: () = {
+    assert!(COLUMNS < u16::MAX as usize);
+    assert!(COLUMNS <= u8::MAX as usize);
+};
+
+impl Step {
+    pub(super) fn pack(self) -> Option<u16> {
+        match self {
+            Self::Draw => Some(CODE_DRAW),
+            Self::Play(column) => (usize::from(column) < COLUMNS).then_some(1 + u16::from(column)),
+        }
+    }
+
+    pub(super) fn unpack(raw: u16) -> Option<Self> {
+        if raw == CODE_DRAW {
+            return Some(Self::Draw);
+        }
+        let column = usize::from(raw - 1);
+        (column < COLUMNS)
+            .then(|| u8::try_from(column).ok().map(Self::Play))
+            .flatten()
+    }
+}
+
 impl Position {
     /// Every legal move: the stock turn, then each column play.
     pub(super) fn direct(&self, out: &mut StepBuf<Step>) {

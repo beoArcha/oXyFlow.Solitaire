@@ -37,7 +37,7 @@ crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audib
 crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs notation/ (mod.rs card.rs pile.rs moves.rs error.rs tests/) achievements/ (mod.rs counters.rs rules.rs registry.rs)
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
                          (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ and scorpion/ add setup.rs)
-crates/core/src/solver/  mod.rs (API) position_search.rs face.rs hash.rs packed.rs search/ (complete/ depth-first & best-first, weighted best-first, beam, poll, step_buf, visited) klondike/ spider/
+crates/core/src/solver/  mod.rs (API) position_search.rs face.rs hash.rs packed.rs search/ (complete/ depth-first & best-first, weighted best-first, beam, store, poll, step_buf, visited) klondike/ spider/
                          freecell/ pyramid/ yukon/ golf/ tripeaks/ (each: mod.rs position.rs steps.rs tests.rs) tests/
 crates/core/tests/       playout.rs (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)
@@ -307,11 +307,20 @@ Rules of the `Game` contract:
   which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid,
   Golf, TriPeaks and the Yukon family use a depth-first search, Klondike and FreeCell a best-first search; Golf and TriPeaks
   keep exact 64-bit keys in the visited set (the whole position relative to the root of the search, in fixed bit fields), and the other games
-  keep 128-bit canonical keys (column and cell order ignored). The best-first search keeps every
-  generated position through a `Store`: Klondike packed into `[u64; 2]` (128 bits, `solver/klondike/layout.rs`) and FreeCell packed into `[u64; 3]` (192 bits, `solver/freecell/layout.rs`) relative to the root
-  (`solver/packed.rs` defines the `Word` trait for `u64`, `[u64; 2]` and `[u64; 3]`, and writes and checks the fields). A root that does not
-  fit its layout is searched with whole positions, and a packed position whose check fails ends the search as `Unknown`. Spider with 2 and 4 suits mostly answers
-  `Unknown`. `SolveBudget::default_for` is tuned to about half a second per deal in a release build.
+  keep 128-bit canonical keys (column and cell order ignored). Best-first, weighted best-first and
+  beam share one generic node store (`search/store.rs`: `StateCodec<M>`, `Whole`, `Chunks<T>`,
+  `Node<C>`, `NodeArena` and `OpenHeap`; non-`'static` models such as `Position<'a>` are supported):
+  each node holds `{ code: C, parent: u32, depth: u16, step: u16 }` with root at index `0` (16 B
+  with `u64`, 24 B with `[u64; 2]`, 32 B with `[u64; 3]`, 104 B with Spider's `[u8; 96]`), packing
+  steps through `Model::pack_step` / `Model::unpack_step`. Klondike packs positions into `[u64; 2]`
+  (128 bits, `solver/klondike/layout.rs`), FreeCell into `[u64; 3]` (192 bits,
+  `solver/freecell/layout.rs`) and Spider into `[u8; 96]` (`solver/spider/layout.rs`) relative to
+  the root (`solver/packed.rs` defines the `Word` trait for `u64`, `[u64; 2]` and `[u64; 3]`, and
+  writes and checks the fields). A root that does not fit its codec is searched with `Whole`
+  positions; any codec failure, out-of-range or invalid step code, or `parent`/`depth` bound
+  overflow ends the search cleanly as `Unknown` without panicking or claiming exhaustion. Spider
+  with 2 and 4 suits mostly answers `Unknown`. `SolveBudget::default_for` is tuned to about half a
+  second per deal in a release build.
 - Serialized names are snake_case: `{"klondike":"three"}`, `{"free_cell":"classic"}`, `{"free_cell":"bakers_game"}`, `{"free_cell":"eight_off"}`, `{"free_cell":"seahaven_towers"}` (legacy `"free_cell"` also deserializes as Classic), `{"pyramid":"classic"}`,
   `{"yukon":"classic"}`, `{"yukon":"russian"}`, `{"yukon":"alaska"}`, `{"yukon":"moosehide"}`, `{"yukon":"australian"}`, `{"scorpion":"classic"}`, `{"scorpion":"wasp"}`, `{"scorpion":"three_blind_mice"}`, `"golf"`, `"tri_peaks"`.
 

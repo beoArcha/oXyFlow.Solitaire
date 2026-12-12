@@ -7,18 +7,22 @@ mod complete;
 mod completeness_tests;
 mod poll;
 mod step_buf;
+mod store;
+#[cfg(test)]
+mod store_tests;
 mod visited;
 mod weighted_best_first;
 
 pub(super) use beam::BeamConfig;
 pub(super) use beam::search as beam_search;
 pub(in crate::solver) use complete::{
-    Exhausted, Store, run, run_depth_first_table, run_depth_first_then_stored, run_pruned,
+    Exhausted, run, run_depth_first_table, run_depth_first_then_stored, run_pruned,
     run_stored_settled,
 };
 #[cfg(test)]
 pub(super) use complete::{run_best_first_whole, run_stored};
 pub(in crate::solver) use step_buf::StepBuf;
+pub(in crate::solver) use store::StateCodec;
 pub(super) use weighted_best_first::WeightedConfig;
 pub(super) use weighted_best_first::search as weighted_best_first_search;
 
@@ -46,6 +50,14 @@ impl MoveSink for Vec<Move> {
     }
 }
 
+/// Extracts the lowest `width` bits (`width <= 8`) from `raw` and shifts `raw` right.
+#[inline]
+pub(in crate::solver) fn take_step_bits(raw: &mut u16, width: u32) -> u8 {
+    let value = (*raw & ((1_u16 << width) - 1)) as u8;
+    *raw >>= width;
+    value
+}
+
 /// One game as the solver sees it. Positions are small, `Clone` and hashed canonically.
 pub(super) trait Model: Clone {
     /// One edge of the search; may stand for several engine moves (a stock draw run and a play).
@@ -71,6 +83,13 @@ pub(super) trait Model: Clone {
 
     /// Performs `step` and every safe automatic move, appending the engine moves (cold path).
     fn replay(&mut self, step: Self::Step, moves: &mut Vec<Move>);
+
+    /// Encodes `step` into a 16-bit code for compact node storage, or `None` if a field is out of
+    /// range.
+    fn pack_step(step: Self::Step) -> Option<u16>;
+
+    /// Decodes a 16-bit step code produced by [`Model::pack_step`], or `None` if invalid.
+    fn unpack_step(raw: u16) -> Option<Self::Step>;
 
     /// The safe automatic moves of a position that did not come out of [`Model::apply`].
     fn settle(&mut self, moves: &mut Vec<Move>);
@@ -174,25 +193,6 @@ pub(super) enum Strategy {
 pub(super) struct Finisher<'a> {
     pub(super) finish: &'a dyn Fn(&[Move]) -> Option<Vec<Move>>,
     pub(super) stop: &'a dyn Fn() -> bool,
-}
-
-/// The steps from the search root to node `last`, root first. `up` walks one node index to the
-/// parent and the step that led there; it answers `None` past the stored nodes.
-pub(super) fn path_to<S: Copy>(
-    last: usize,
-    mut up: impl FnMut(usize) -> Option<(usize, Option<S>)>,
-) -> Vec<S> {
-    let mut path = Vec::new();
-    let mut at = last;
-    while let Some((parent, step)) = up(at) {
-        let Some(step) = step else {
-            break;
-        };
-        path.push(step);
-        at = parent;
-    }
-    path.reverse();
-    path
 }
 
 /// The whole winning move list when `at`, reached from `root` by `steps`, is won or a forced win.

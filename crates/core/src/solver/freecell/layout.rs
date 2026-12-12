@@ -20,7 +20,7 @@ use super::position::{COLUMN_CAPACITY, DECK, MAX_CELLS, MAX_COLUMNS, Position, S
 use crate::game::FreeCellRules;
 use crate::solver::face::{Face, NONE, RANKS};
 use crate::solver::packed::{Packed, Writer};
-use crate::solver::search::Store;
+use crate::solver::search::StateCodec;
 use tables::{
     CHILDREN, FIRST_BASE, FIRST_OF_SECOND_PAIR, MAX_PREFIX, NON_ACE_FACE, build_prefix_masks,
     child_of, child_of_same_suit, col_head_u64, fits_tail_for, non_ace_code, prefix_len,
@@ -298,18 +298,18 @@ fn take_cell(value: u64, unplaced: &mut u64) -> Option<Face> {
     Some(value as Face)
 }
 
-impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: u32> Store<Position>
-    for Layout<ACTIVE_COLUMNS, ACTIVE_CELLS, PARENT_BITS>
+impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: u32>
+    StateCodec<Position> for Layout<ACTIVE_COLUMNS, ACTIVE_CELLS, PARENT_BITS>
 {
-    type Kept = Code;
+    type Code = Code;
 
     #[inline]
-    fn keep(&self, position: Position) -> Option<Code> {
-        self.encode(&position)
+    fn encode(&self, position: &Position) -> Option<Code> {
+        Layout::encode(self, position)
     }
 
     #[inline]
-    fn restore(&self, kept: &Code) -> Option<Position> {
-        self.decode(*kept)
+    fn decode(&self, code: &Code) -> Option<Position> {
+        Layout::decode(self, *code)
     }
 }

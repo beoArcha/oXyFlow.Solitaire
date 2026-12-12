@@ -14,7 +14,7 @@ mod tests;
 
 use super::position::{COLUMN_CAPACITY, COLUMNS, Position, RUN, RUNS_TO_WIN, STOCK_CAPACITY};
 use crate::solver::face::{Face, RANKS};
-use crate::solver::search::Store;
+use crate::solver::search::StateCodec;
 use std::mem::size_of;
 
 const SUITS: u8 = 4;
@@ -269,16 +269,16 @@ fn checksum(payload: &[u8]) -> [u8; CHECK_BYTES] {
     sum
 }
 
-impl Store<Position> for Layout {
-    type Kept = Code;
+impl StateCodec<Position> for Layout {
+    type Code = Code;
 
     #[inline]
-    fn keep(&self, position: Position) -> Option<Code> {
-        self.encode(&position)
+    fn encode(&self, position: &Position) -> Option<Code> {
+        Layout::encode(self, position)
     }
 
     #[inline]
-    fn restore(&self, kept: &Code) -> Option<Position> {
-        self.decode(*kept)
+    fn decode(&self, code: &Code) -> Option<Position> {
+        Layout::decode(self, *code)
     }
 }

@@ -1,7 +1,7 @@
-use super::complete::Whole;
+use super::store::Whole;
 use super::{
-    BeamConfig, Finisher, Model, Outcome, PrunedOutcome, StepBuf, Store, Strategy, WeightedConfig,
-    beam_search, run, run_pruned, run_stored, weighted_best_first_search,
+    BeamConfig, Finisher, Model, Outcome, PrunedOutcome, StateCodec, StepBuf, Strategy,
+    WeightedConfig, beam_search, run, run_pruned, run_stored, weighted_best_first_search,
 };
 use crate::moves::Move;
 use std::cell::Cell;
@@ -49,6 +49,14 @@ impl Model for DeadRoot {
 
     fn replay(&mut self, _: u8, _: &mut Vec<Move>) {}
 
+    fn pack_step(step: u8) -> Option<u16> {
+        Some(u16::from(step))
+    }
+
+    fn unpack_step(raw: u16) -> Option<u8> {
+        u8::try_from(raw).ok()
+    }
+
     fn settle(&mut self, _: &mut Vec<Move>) {}
 
     fn is_dead(&self) -> bool {
@@ -74,10 +82,10 @@ struct ModelStore<'a> {
     counters: &'a CountingStore,
 }
 
-impl<M: Model> Store<M> for ModelStore<'_> {
-    type Kept = M;
+impl<M: Model> StateCodec<M> for ModelStore<'_> {
+    type Code = M;
 
-    fn keep(&self, position: M) -> Option<M> {
+    fn encode(&self, position: &M) -> Option<M> {
         self.counters
             .keep_calls
             .set(self.counters.keep_calls.get() + 1);
@@ -86,11 +94,11 @@ impl<M: Model> Store<M> for ModelStore<'_> {
                 .dead_keep_calls
                 .set(self.counters.dead_keep_calls.get() + 1);
         }
-        Some(position)
+        Some(position.clone())
     }
 
-    fn restore(&self, kept: &M) -> Option<M> {
-        Some(kept.clone())
+    fn decode(&self, code: &M) -> Option<M> {
+        Some(code.clone())
     }
 }
 
@@ -145,6 +153,14 @@ impl Model for DeadChildThenWin {
         self.apply(step);
     }
 
+    fn pack_step(step: u8) -> Option<u16> {
+        Some(u16::from(step))
+    }
+
+    fn unpack_step(raw: u16) -> Option<u8> {
+        u8::try_from(raw).ok()
+    }
+
     fn settle(&mut self, _: &mut Vec<Move>) {}
 
     fn is_dead(&self) -> bool {
@@ -181,6 +197,14 @@ impl Model for FiniteDeadEnd {
 
     fn replay(&mut self, step: u8, _: &mut Vec<Move>) {
         self.apply(step);
+    }
+
+    fn pack_step(step: u8) -> Option<u16> {
+        Some(u16::from(step))
+    }
+
+    fn unpack_step(raw: u16) -> Option<u8> {
+        u8::try_from(raw).ok()
     }
 
     fn settle(&mut self, _: &mut Vec<Move>) {}
@@ -294,7 +318,8 @@ fn pruned_drivers_return_out_of_budget_when_live_space_is_exhausted() {
     assert!(is_pruned_out_of_budget(&weighted_direct.outcome));
     assert_eq!(weighted_direct.nodes, 2);
 
-    let beam_direct = beam_search(&root, &[], 1, 100, beam, NO_FINISH);
+    let beam_direct =
+        beam_search::<FiniteDeadEnd, Whole>(&root, &[], None, 1, 100, beam, NO_FINISH);
     assert!(is_pruned_out_of_budget(&beam_direct.outcome));
     assert_eq!(beam_direct.nodes, 2);
 
@@ -305,9 +330,10 @@ fn pruned_drivers_return_out_of_budget_when_live_space_is_exhausted() {
     assert_eq!(via_weighted.nodes, 2);
 
     let via_beam = run_pruned(&root, 100, NO_FINISH, |r, p, budget, finish| {
-        beam_search(
+        beam_search::<FiniteDeadEnd, Whole>(
             r,
             p,
+            None,
             1,
             budget,
             BeamConfig {
