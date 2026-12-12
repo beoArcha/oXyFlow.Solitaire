@@ -4,7 +4,7 @@
 use super::position::{COVERS, PLACES, Position};
 use crate::games::tripeaks::POSITIONS;
 use crate::rules::{RankWrap, rank_plays_onto};
-use crate::solver::search::StepBuf;
+use crate::solver::search::{StepBuf, pack_draw_or_play, unpack_draw_or_play};
 
 /// Maximum row index in [`PLACES`] (4 rows, 0..=3).
 const MAX_ROW: u8 = 3;
@@ -35,29 +35,17 @@ pub(in crate::solver) enum Step {
     Play(u8),
 }
 
-const CODE_DRAW: u16 = 0;
-
-const _: () = {
-    assert!(POSITIONS < u16::MAX as usize);
-    assert!(POSITIONS <= u8::MAX as usize);
-};
-
 impl Step {
     pub(super) fn pack(self) -> Option<u16> {
-        match self {
-            Self::Draw => Some(CODE_DRAW),
-            Self::Play(at) => (usize::from(at) < POSITIONS).then_some(1 + u16::from(at)),
-        }
+        let play = match self {
+            Self::Draw => None,
+            Self::Play(at) => Some(at),
+        };
+        pack_draw_or_play(POSITIONS, play)
     }
 
     pub(super) fn unpack(raw: u16) -> Option<Self> {
-        if raw == CODE_DRAW {
-            return Some(Self::Draw);
-        }
-        let at = usize::from(raw - 1);
-        (at < POSITIONS)
-            .then(|| u8::try_from(at).ok().map(Self::Play))
-            .flatten()
+        unpack_draw_or_play(POSITIONS, raw, Self::Draw, Self::Play)
     }
 }
 

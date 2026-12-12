@@ -4,7 +4,7 @@
 
 use super::position::{COLUMN_CAPACITY, COLUMNS, Position, SUITS, TALON_CAPACITY};
 use crate::solver::face::Face;
-use crate::solver::search::{StepBuf, take_step_bits};
+use crate::solver::search::{Field, StepBuf, pack_run, unpack_run};
 
 /// Where a card from the waste goes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -26,101 +26,66 @@ pub(in crate::solver) enum Step {
     Down { suit: u8, to: u8 },
 }
 
-const TAG_BITS: u32 = 2;
+const TAG: Field = Field::below(4);
 const TAG_GROUP: u8 = 0;
 const TAG_UP: u8 = 1;
 const TAG_TALON: u8 = 2;
 const TAG_DOWN: u8 = 3;
-const COL_BITS: u32 = 3;
-const COUNT_BITS: u32 = 6;
-const DRAWS_BITS: u32 = 5;
-const DEST_BITS: u32 = 3;
-const SUIT_BITS: u32 = 2;
+const COLUMN: Field = Field::below(COLUMNS);
+const CARDS: Field = Field::below(COLUMN_CAPACITY + 1);
+const DRAWS: Field = Field::below(TALON_CAPACITY + 1);
+/// A column, or [`COLUMNS`] for the foundation.
+const DEST: Field = Field::below(COLUMNS + 1);
+const SUIT: Field = Field::below(SUITS);
 
 const _: () = {
-    assert!(COLUMNS <= (1 << COL_BITS));
-    assert!(COLUMN_CAPACITY < (1 << COUNT_BITS));
-    assert!(TALON_CAPACITY < (1 << DRAWS_BITS));
-    assert!(COLUMNS < (1 << DEST_BITS));
-    assert!(SUITS <= (1 << SUIT_BITS));
-    assert!(TAG_BITS + COL_BITS + COL_BITS + COUNT_BITS <= u16::BITS);
-    assert!(TAG_BITS + DRAWS_BITS + DEST_BITS <= u16::BITS);
-    assert!(TAG_BITS + SUIT_BITS + COL_BITS <= u16::BITS);
+    assert!(TAG.bits + 2 * COLUMN.bits + CARDS.bits <= u16::BITS);
+    assert!(TAG.bits + DRAWS.bits + DEST.bits <= u16::BITS);
+    assert!(TAG.bits + SUIT.bits + COLUMN.bits <= u16::BITS);
 };
-
-fn checked_col(value: u8) -> Option<u16> {
-    (usize::from(value) < COLUMNS).then_some(u16::from(value))
-}
 
 impl Step {
     pub(super) fn pack(self) -> Option<u16> {
         let (tag, payload) = match self {
             Self::Group { from, to, count } => {
-                if count == 0 || usize::from(count) > COLUMN_CAPACITY {
-                    return None;
-                }
-                let p = checked_col(from)?
-                    | (checked_col(to)? << COL_BITS)
-                    | (u16::from(count) << (2 * COL_BITS));
-                (TAG_GROUP, p)
+                (TAG_GROUP, pack_run((COLUMN, CARDS), (from, to, count))?)
             }
-            Self::Up { from } => (TAG_UP, checked_col(from)?),
+            Self::Up { from } => (TAG_UP, COLUMN.checked(from)?),
             Self::Talon { draws, to } => {
-                if usize::from(draws) > TALON_CAPACITY {
-                    return None;
-                }
                 let dest = match to {
                     Dest::Foundation => COLUMNS as u16,
-                    Dest::Column(column) => checked_col(column)?,
+                    Dest::Column(column) => COLUMN.checked(column)?,
                 };
-                (TAG_TALON, u16::from(draws) | (dest << DRAWS_BITS))
+                (TAG_TALON, DRAWS.checked(draws)? | (dest << DRAWS.bits))
             }
-            Self::Down { suit, to } => {
-                if usize::from(suit) >= SUITS {
-                    return None;
-                }
-                (TAG_DOWN, u16::from(suit) | (checked_col(to)? << SUIT_BITS))
-            }
+            Self::Down { suit, to } => (
+                TAG_DOWN,
+                SUIT.checked(suit)? | (COLUMN.checked(to)? << SUIT.bits),
+            ),
         };
-        Some(u16::from(tag) | (payload << TAG_BITS))
+        Some(u16::from(tag) | (payload << TAG.bits))
     }
 
     pub(super) fn unpack(mut raw: u16) -> Option<Self> {
-        let step = match take_step_bits(&mut raw, TAG_BITS) {
+        let step = match TAG.take(&mut raw)? {
             TAG_GROUP => {
-                let (from, to, count) = (
-                    take_step_bits(&mut raw, COL_BITS),
-                    take_step_bits(&mut raw, COL_BITS),
-                    take_step_bits(&mut raw, COUNT_BITS),
-                );
-                (usize::from(from) < COLUMNS
-                    && usize::from(to) < COLUMNS
-                    && count > 0
-                    && usize::from(count) <= COLUMN_CAPACITY)
-                    .then_some(Self::Group { from, to, count })?
+                let (from, to, count) = unpack_run((COLUMN, CARDS), &mut raw)?;
+                Self::Group { from, to, count }
             }
-            TAG_UP => {
-                let from = take_step_bits(&mut raw, COL_BITS);
-                (usize::from(from) < COLUMNS).then_some(Self::Up { from })?
-            }
-            TAG_TALON => {
-                let draws = take_step_bits(&mut raw, DRAWS_BITS);
-                let dest = take_step_bits(&mut raw, DEST_BITS);
-                let to = match usize::from(dest) {
-                    d if d == COLUMNS => Dest::Foundation,
-                    d if d < COLUMNS => Dest::Column(dest),
-                    _ => return None,
-                };
-                (usize::from(draws) <= TALON_CAPACITY).then_some(Self::Talon { draws, to })?
-            }
-            TAG_DOWN => {
-                let (suit, to) = (
-                    take_step_bits(&mut raw, SUIT_BITS),
-                    take_step_bits(&mut raw, COL_BITS),
-                );
-                (usize::from(suit) < SUITS && usize::from(to) < COLUMNS)
-                    .then_some(Self::Down { suit, to })?
-            }
+            TAG_UP => Self::Up {
+                from: COLUMN.take(&mut raw)?,
+            },
+            TAG_TALON => Self::Talon {
+                draws: DRAWS.take(&mut raw)?,
+                to: match DEST.take(&mut raw)? {
+                    dest if usize::from(dest) == COLUMNS => Dest::Foundation,
+                    column => Dest::Column(column),
+                },
+            },
+            TAG_DOWN => Self::Down {
+                suit: SUIT.take(&mut raw)?,
+                to: COLUMN.take(&mut raw)?,
+            },
             _ => return None,
         };
         (raw == 0).then_some(step)

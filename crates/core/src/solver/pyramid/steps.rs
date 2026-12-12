@@ -2,7 +2,7 @@
 //! available cards that sum to 13, ordered by how many cards the removal frees.
 
 use super::position::{COVERS, KING_VALUE, POSITIONS, Position, Slot, TARGET};
-use crate::solver::search::{StepBuf, take_step_bits};
+use crate::solver::search::{Field, StepBuf};
 
 /// One edge of the search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14,18 +14,17 @@ pub(in crate::solver) enum Step {
 }
 
 const MAX_AVAILABLE: usize = POSITIONS + 2;
-const TAG_BITS: u32 = 1;
+const TAG: Field = Field::below(2);
 const TAG_DRAW: u8 = 0;
 const TAG_REMOVE: u8 = 1;
-const SLOT_BITS: u32 = 5;
 const SLOT_STOCK: u8 = 0;
 const SLOT_WASTE: u8 = 1;
 const SLOT_PYRAMID_BASE: u8 = 2;
 
-const _: () = {
-    assert!(POSITIONS + (SLOT_PYRAMID_BASE as usize) < (1 << SLOT_BITS));
-    assert!(TAG_BITS + SLOT_BITS + SLOT_BITS <= u16::BITS);
-};
+/// A slot, or for the second one 0 for none and else the slot plus 1.
+const SLOT: Field = Field::below(POSITIONS + SLOT_PYRAMID_BASE as usize + 1);
+
+const _: () = assert!(TAG.bits + 2 * SLOT.bits <= u16::BITS);
 
 fn pack_slot(slot: Slot) -> Option<u8> {
     match slot {
@@ -56,19 +55,18 @@ impl Step {
                     None => 0,
                     Some(slot) => u16::from(pack_slot(slot)?) + 1,
                 };
-                let payload = first | (second << SLOT_BITS);
-                Some(u16::from(TAG_REMOVE) | (payload << TAG_BITS))
+                let payload = first | (second << SLOT.bits);
+                Some(u16::from(TAG_REMOVE) | (payload << TAG.bits))
             }
         }
     }
 
     pub(super) fn unpack(mut raw: u16) -> Option<Self> {
-        let step = match take_step_bits(&mut raw, TAG_BITS) {
+        let step = match TAG.take(&mut raw)? {
             TAG_DRAW => Self::Draw,
             TAG_REMOVE => {
-                let first = unpack_slot(take_step_bits(&mut raw, SLOT_BITS))?;
-                let second_raw = take_step_bits(&mut raw, SLOT_BITS);
-                let second = match second_raw.checked_sub(1) {
+                let first = unpack_slot(SLOT.take(&mut raw)?)?;
+                let second = match SLOT.take(&mut raw)?.checked_sub(1) {
                     None => None,
                     Some(code) => Some(unpack_slot(code)?),
                 };
