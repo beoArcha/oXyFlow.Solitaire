@@ -6,7 +6,7 @@ use super::layout::Layout;
 use super::position::Position;
 use crate::moves::Move;
 use crate::solver::search::{
-    BeamConfig, Finisher, PrunedOutcome, PrunedSearched, Store, WeightedConfig, beam_search,
+    BeamConfig, Finisher, PrunedOutcome, PrunedSearched, StateCodec, WeightedConfig, beam_search,
     weighted_best_first_search,
 };
 
@@ -45,12 +45,12 @@ pub(in crate::solver) fn search(
     search_with(root, prefix, layout.as_ref(), budget, finish)
 }
 
-/// Runs the four-phase pruned search with `store` (or whole positions); the root is settled and
+/// Runs the four-phase pruned search with `codec` (or whole positions); the root is settled and
 /// alive.
-pub(super) fn search_with<S: Store<Position>>(
+pub(super) fn search_with<C: StateCodec<Position>>(
     root: &Position,
     prefix: &[Move],
-    store: Option<&S>,
+    codec: Option<&C>,
     budget: u64,
     finish: Finisher,
 ) -> PrunedSearched {
@@ -63,7 +63,7 @@ pub(super) fn search_with<S: Store<Position>>(
     let phase1 = weighted_best_first_search(
         root,
         prefix,
-        store,
+        codec,
         1,
         budget.min(PHASE1_CAP),
         PHASE1,
@@ -72,15 +72,15 @@ pub(super) fn search_with<S: Store<Position>>(
     if is_final(&phase1, budget) {
         return phase1;
     }
-    let phase2 = beam_search(root, prefix, phase1.nodes, budget, PHASE2, finish);
+    let phase2 = beam_search(root, prefix, codec, phase1.nodes, budget, PHASE2, finish);
     if is_final(&phase2, budget) {
         return phase2;
     }
-    let phase3 = beam_search(root, prefix, phase2.nodes, budget, PHASE3, finish);
+    let phase3 = beam_search(root, prefix, codec, phase2.nodes, budget, PHASE3, finish);
     if is_final(&phase3, budget) {
         return phase3;
     }
-    weighted_best_first_search(root, prefix, store, phase3.nodes, budget, PHASE4, finish)
+    weighted_best_first_search(root, prefix, codec, phase3.nodes, budget, PHASE4, finish)
 }
 
 fn is_final(searched: &PrunedSearched, budget: u64) -> bool {

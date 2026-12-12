@@ -44,16 +44,16 @@ impl WholeRecorder {
     }
 }
 
-impl Store<Position> for WholeRecorder {
-    type Kept = Position;
+impl StateCodec<Position> for WholeRecorder {
+    type Code = Position;
 
-    fn keep(&self, position: Position) -> Option<Position> {
-        Some(position)
+    fn encode(&self, position: &Position) -> Option<Position> {
+        Some(position.clone())
     }
 
-    fn restore(&self, kept: &Position) -> Option<Position> {
-        self.expanded.borrow_mut().push(kept.key());
-        Some(kept.clone())
+    fn decode(&self, code: &Position) -> Option<Position> {
+        self.expanded.borrow_mut().push(code.key());
+        Some(code.clone())
     }
 }
 
@@ -73,19 +73,19 @@ impl CheckingRecorder {
     }
 }
 
-impl Store<Position> for CheckingRecorder {
-    type Kept = Code;
+impl StateCodec<Position> for CheckingRecorder {
+    type Code = Code;
 
-    fn keep(&self, position: Position) -> Option<Code> {
-        let code = self.layout.encode(&position)?;
+    fn encode(&self, position: &Position) -> Option<Code> {
+        let code = self.layout.encode(position)?;
         let restored = self.layout.decode(code)?;
-        assert!(restored.same(&position));
+        assert!(restored.same(position));
         *self.kept.borrow_mut() += 1;
         Some(code)
     }
 
-    fn restore(&self, kept: &Code) -> Option<Position> {
-        let restored = self.layout.decode(*kept)?;
+    fn decode(&self, code: &Code) -> Option<Position> {
+        let restored = self.layout.decode(*code)?;
         self.expanded.borrow_mut().push(restored.key());
         Some(restored)
     }

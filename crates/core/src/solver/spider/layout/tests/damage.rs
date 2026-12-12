@@ -160,21 +160,21 @@ fn is_the_last(left: &Cell<u32>) -> bool {
     before == 0
 }
 
-impl Store<Position> for Faulty {
-    type Kept = Code;
+impl StateCodec<Position> for Faulty {
+    type Code = Code;
 
-    fn keep(&self, position: Position) -> Option<Code> {
+    fn encode(&self, position: &Position) -> Option<Code> {
         if is_the_last(&self.keeps_left) {
             return None;
         }
-        self.layout.keep(position)
+        StateCodec::encode(&self.layout, position)
     }
 
-    fn restore(&self, kept: &Code) -> Option<Position> {
+    fn decode(&self, code: &Code) -> Option<Position> {
         if is_the_last(&self.restores_left) {
-            return self.layout.restore(&kept.with_flipped_bit(0));
+            return StateCodec::decode(&self.layout, &code.with_flipped_bit(0));
         }
-        self.layout.restore(kept)
+        StateCodec::decode(&self.layout, code)
     }
 }
 

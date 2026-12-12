@@ -2,8 +2,9 @@ use super::Poll;
 use crate::moves::Move;
 use crate::solver::STOP_POLL_NODES;
 use crate::solver::search::complete::{
-    Whole, search_best_first_default as best_first, search_depth_first_default as depth_first,
+    search_best_first_default as best_first, search_depth_first_default as depth_first,
 };
+use crate::solver::search::store::Whole;
 use crate::solver::search::{
     BeamConfig, Finisher, Model, Outcome, Searched, StepBuf, WeightedConfig, beam_search,
     weighted_best_first_search,
@@ -113,6 +114,6 @@ fn every_driver_stops_within_one_interval_when_every_candidate_is_a_duplicate() 
         stratum: |_: &Spin| 0,
     };
     assert_stopped_among_duplicates("beam", |finisher| {
-        beam_search(&Spin, &[], 1, BUDGET, beam, finisher).into_searched()
+        beam_search::<Spin, Whole>(&Spin, &[], None, 1, BUDGET, beam, finisher).into_searched()
     });
 }

@@ -5,7 +5,8 @@
 
 use super::poll::Poll;
 use super::step_buf::StepBuf;
-use super::{Finisher, Model, PrunedOutcome, PrunedSearched, path_to, solution};
+use super::store::{NodeArena, StateCodec, Whole};
+use super::{Finisher, Model, PrunedOutcome, PrunedSearched, solution};
 use crate::moves::Move;
 use crate::solver::hash::{Seen, seen_with_budget};
 
@@ -17,25 +18,16 @@ pub(in crate::solver) struct BeamConfig<M: Model> {
     pub(in crate::solver) stratum: fn(&M) -> u32,
 }
 
-struct BeamItem<M: Model> {
-    state: M,
-    history_id: usize,
-}
-
-struct HistoryEntry<S> {
-    parent: usize,
-    step: Option<S>,
-}
-
-struct Candidate<M: Model> {
+struct Candidate<C> {
     score: u32,
     stratum: u32,
-    state: M,
-    parent: usize,
-    step: M::Step,
+    code: C,
+    parent: u32,
+    depth: u16,
+    step: u16,
 }
 
-struct Beam<'a, M: Model> {
+struct Beam<'a, M: Model, C: StateCodec<M>> {
     root: &'a M,
     prefix: &'a [Move],
     used: u64,
@@ -44,15 +36,31 @@ struct Beam<'a, M: Model> {
     finish: Finisher<'a>,
     poll: Poll<'a>,
     seen: Seen<M::Key>,
-    history: Vec<HistoryEntry<M::Step>>,
+    arena: NodeArena<'a, M, C>,
     candidates: StepBuf<M::Step>,
 }
 
 /// Searches from `root` (settled and alive) with `used` positions already spent and `limit` as the
-/// total.
-pub(in crate::solver) fn search<M: Model>(
+/// total, encoding stored positions with `codec` (or keeping whole positions when `None`).
+pub(in crate::solver) fn search<M: Model, C: StateCodec<M>>(
     root: &M,
     prefix: &[Move],
+    codec: Option<&C>,
+    used: u64,
+    limit: u64,
+    config: BeamConfig<M>,
+    finish: Finisher,
+) -> PrunedSearched {
+    match codec {
+        Some(codec) => search_stored(root, prefix, codec, used, limit, config, finish),
+        None => search_stored(root, prefix, &Whole, used, limit, config, finish),
+    }
+}
+
+fn search_stored<M: Model, C: StateCodec<M>>(
+    root: &M,
+    prefix: &[Move],
+    codec: &C,
     used: u64,
     limit: u64,
     config: BeamConfig<M>,
@@ -60,6 +68,13 @@ pub(in crate::solver) fn search<M: Model>(
 ) -> PrunedSearched {
     let mut seen = seen_with_budget(limit.saturating_sub(used));
     seen.insert(root.key());
+    let mut arena = NodeArena::new(codec);
+    let Some(root_id) = arena.push_root(root) else {
+        return PrunedSearched {
+            outcome: PrunedOutcome::OutOfBudget,
+            nodes: used,
+        };
+    };
     let mut search = Beam {
         root,
         prefix,
@@ -69,20 +84,14 @@ pub(in crate::solver) fn search<M: Model>(
         finish,
         poll: Poll::new(finish.stop),
         seen,
-        history: vec![HistoryEntry {
-            parent: 0,
-            step: None,
-        }],
+        arena,
         candidates: StepBuf::new(),
     };
-    let mut beam = vec![BeamItem {
-        state: root.clone(),
-        history_id: 0,
-    }];
+    let mut beam = vec![root_id];
     while !beam.is_empty() {
         let mut next = Vec::new();
-        for item in &beam {
-            if let Some(done) = search.expand(item, &mut next) {
+        for &id in &beam {
+            if let Some(done) = search.expand(id, &mut next) {
                 return done;
             }
         }
@@ -90,31 +99,33 @@ pub(in crate::solver) fn search<M: Model>(
         keep_best(&mut next, search.config.width);
         beam.clear();
         for candidate in next {
-            let history_id = search.history.len();
-            search.history.push(HistoryEntry {
-                parent: candidate.parent,
-                step: Some(candidate.step),
-            });
-            beam.push(BeamItem {
-                state: candidate.state,
-                history_id,
-            });
+            let Some(id) = search.arena.push_encoded(
+                candidate.code,
+                candidate.parent,
+                candidate.step,
+                candidate.depth,
+            ) else {
+                return search.out_of_budget();
+            };
+            beam.push(id);
         }
     }
-    PrunedSearched {
-        outcome: PrunedOutcome::OutOfBudget,
-        nodes: search.used,
-    }
+    search.out_of_budget()
 }
 
-impl<M: Model> Beam<'_, M> {
-    fn expand(
-        &mut self,
-        item: &BeamItem<M>,
-        next: &mut Vec<Candidate<M>>,
-    ) -> Option<PrunedSearched> {
-        item.state
-            .ranked_steps(self.config.children, &mut self.candidates);
+impl<M: Model, C: StateCodec<M>> Beam<'_, M, C> {
+    fn out_of_budget(&self) -> PrunedSearched {
+        PrunedSearched {
+            outcome: PrunedOutcome::OutOfBudget,
+            nodes: self.used,
+        }
+    }
+
+    fn expand(&mut self, id: u32, next: &mut Vec<Candidate<C::Code>>) -> Option<PrunedSearched> {
+        let Some((parent, parent_depth)) = self.arena.restore(id) else {
+            return Some(self.out_of_budget());
+        };
+        parent.ranked_steps(self.config.children, &mut self.candidates);
         for step in self.candidates.iter() {
             if self.poll.stopped() {
                 return Some(PrunedSearched {
@@ -122,39 +133,46 @@ impl<M: Model> Beam<'_, M> {
                     nodes: self.used,
                 });
             }
-            let mut child = item.state.clone();
+            let mut child = parent.clone();
             child.apply(step);
             if child.is_dead() || !self.seen.insert(child.key()) {
                 continue;
             }
             if self.used >= self.limit {
-                return Some(PrunedSearched {
-                    outcome: PrunedOutcome::OutOfBudget,
-                    nodes: self.used,
-                });
+                return Some(self.out_of_budget());
             }
             self.used += 1;
-            if let Some(done) = self.finished(item.history_id, step, &child) {
+            if let Some(done) = self.finished(id, step, &child) {
                 return Some(done);
             }
+            let Some(depth) = parent_depth.checked_add(1) else {
+                return Some(self.out_of_budget());
+            };
+            let Some(step_code) = M::pack_step(step) else {
+                return Some(self.out_of_budget());
+            };
+            let Some(code) = self.arena.encode(&child) else {
+                return Some(self.out_of_budget());
+            };
             next.push(Candidate {
                 score: child.score(),
                 stratum: (self.config.stratum)(&child),
-                state: child,
-                parent: item.history_id,
-                step,
+                code,
+                parent: id,
+                depth,
+                step: step_code,
             });
         }
         None
     }
 
-    fn finished(&self, parent: usize, step: M::Step, child: &M) -> Option<PrunedSearched> {
+    fn finished(&self, parent: u32, step: M::Step, child: &M) -> Option<PrunedSearched> {
         if !child.is_won() && !child.may_finish() {
             return None;
         }
-        let mut path = path_to(parent, |at| {
-            self.history.get(at).map(|entry| (entry.parent, entry.step))
-        });
+        let Some(mut path) = self.arena.path(parent) else {
+            return Some(self.out_of_budget());
+        };
         path.push(step);
         let moves = solution(self.root, self.prefix, &path, child, self.finish)?;
         Some(PrunedSearched {
@@ -165,7 +183,7 @@ impl<M: Model> Beam<'_, M> {
 }
 
 /// `candidates` must be sorted by stratum, then by score.
-fn keep_best<M: Model>(candidates: &mut Vec<Candidate<M>>, width: usize) {
+fn keep_best<C>(candidates: &mut Vec<Candidate<C>>, width: usize) {
     let mut stratum = None;
     let mut taken = 0usize;
     candidates.retain(|candidate| {
