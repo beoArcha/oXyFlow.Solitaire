@@ -1,7 +1,19 @@
 use super::*;
+use crate::game::GameOptions;
 
 fn with_column(waste: &str, column: &str) -> Golf {
     let mut game = table(waste, "");
+    set_column(&mut game, 0, column);
+    game
+}
+
+/// A table whose option flags come from [`Golf::deal_with`], so that a test proves the options reach
+/// the game instead of setting the fields itself.
+fn with_options(waste: &str, column: &str, options: GameOptions) -> Golf {
+    let mut game = Golf::deal_with(0, options);
+    game.stock.clear();
+    game.waste = cards(waste);
+    game.columns = Default::default();
     set_column(&mut game, 0, column);
     game
 }
@@ -210,29 +222,44 @@ fn every_dealt_game_keeps_its_cards_through_random_play() {
 }
 
 #[test]
-fn king_ace_wrap_allows_king_on_ace_and_ace_on_king_when_enabled() {
-    let mut game = with_column("AS", "KH");
-    game.wrap = true;
-    assert_accepted(&mut game, play(0));
+fn each_option_alone_decides_its_move_differently_from_the_default() {
+    let wrap_only = GameOptions {
+        golf_wrap: true,
+        ..GameOptions::DEFAULT
+    };
+    let king_stops_only = GameOptions {
+        golf_king_stops: true,
+        ..GameOptions::DEFAULT
+    };
+    let both = GameOptions {
+        golf_wrap: true,
+        golf_king_stops: true,
+        ..GameOptions::DEFAULT
+    };
 
-    let mut game = with_column("KS", "AH");
-    game.wrap = true;
-    assert_accepted(&mut game, play(0));
-}
+    assert_rejected(
+        &with_options("AS", "KH", GameOptions::DEFAULT),
+        play(0),
+        MoveError::TargetRejects,
+    );
+    assert_accepted(&mut with_options("AS", "KH", wrap_only), play(0));
+    assert_accepted(&mut with_options("KS", "AH", wrap_only), play(0));
+    assert_rejected(
+        &with_options("AS", "KH", king_stops_only),
+        play(0),
+        MoveError::TargetRejects,
+    );
 
-#[test]
-fn king_ends_waste_refuses_queen_and_wrapped_ace_on_king() {
-    let mut game = with_column("KS", "QH");
-    game.king_stops = true;
-    assert_rejected(&game, play(0), MoveError::TargetRejects);
-
-    let mut wrapped = with_column("KS", "AH");
-    wrapped.wrap = true;
-    wrapped.king_stops = true;
-    assert_rejected(&wrapped, play(0), MoveError::TargetRejects);
-
-    let mut onto_ace = with_column("AS", "KH");
-    onto_ace.wrap = true;
-    onto_ace.king_stops = true;
-    assert_accepted(&mut onto_ace, play(0));
+    assert_accepted(&mut with_options("KS", "QH", GameOptions::DEFAULT), play(0));
+    assert_rejected(
+        &with_options("KS", "QH", king_stops_only),
+        play(0),
+        MoveError::TargetRejects,
+    );
+    assert_rejected(
+        &with_options("KS", "AH", both),
+        play(0),
+        MoveError::TargetRejects,
+    );
+    assert_accepted(&mut with_options("AS", "KH", both), play(0));
 }

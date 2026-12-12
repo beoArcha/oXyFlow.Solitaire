@@ -1,14 +1,19 @@
 //! Hint playout benchmark: `cargo test -p oxysol-core --release --test hint_perf -- --ignored
 //! --nocapture`. Plays seeds 0..=199 per variant using `Game::hint()` only and prints wins,
-//! losses/stalls, repeated-position loops, and timing.
+//! losses/stalls, repeated-position loops, and timing. `OXYSOL_HINT_ONLY` filters by substring of
+//! the variant debug name.
+
+mod perf_support;
 
 use oxysol_core::{PileSnapshot, Variant, deal};
+use perf_support::{Only, Timing, percent};
 use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
-const SEEDS: u64 = 200;
+const SEEDS: u32 = 200;
 const STEP_CAP: usize = 2_000;
+const ONLY_VARIABLE: &str = "OXYSOL_HINT_ONLY";
 
 fn hash_piles(piles: &[PileSnapshot]) -> u64 {
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
@@ -30,24 +35,22 @@ struct Tally {
     repeated: u32,
     capped: u32,
     total_steps: u64,
-    total_time: Duration,
-    slowest_hint: Duration,
+    timing: Timing,
 }
 
 impl Tally {
     fn line(&self, variant: Variant) -> String {
-        let pct = |n: u32| f64::from(n) * 100.0 / SEEDS as f64;
         format!(
             "{variant:?}: won {}/{} ({:.1}%), stuck {}, repeated {}, capped {} | avg steps {}, total {:.0} ms, slowest hint {:.2} ms",
             self.won,
             SEEDS,
-            pct(self.won),
+            percent(self.won, SEEDS),
             self.stuck,
             self.repeated,
             self.capped,
-            self.total_steps / SEEDS,
-            self.total_time.as_secs_f64() * 1000.0,
-            self.slowest_hint.as_secs_f64() * 1000.0,
+            self.total_steps / u64::from(SEEDS),
+            self.timing.total_ms(),
+            self.timing.slowest_ms(),
         )
     }
 }
@@ -55,13 +58,13 @@ impl Tally {
 #[test]
 #[ignore = "benchmark: run with --release -- --ignored --nocapture"]
 fn play_two_hundred_seeds_by_hints_only() {
-    let only = std::env::var("OXYSOL_HINT_ONLY").unwrap_or_default();
+    let only = Only::from_env(ONLY_VARIABLE);
     for variant in Variant::ALL {
-        if !format!("{variant:?}").contains(&only) {
+        if !only.accepts(variant) {
             continue;
         }
         let mut tally = Tally::default();
-        for seed in 0..SEEDS {
+        for seed in 0..u64::from(SEEDS) {
             let mut game = deal(variant, seed);
             let mut seen = HashSet::new();
             seen.insert(hash_piles(&game.piles()));
@@ -78,8 +81,7 @@ fn play_two_hundred_seeds_by_hints_only() {
                 let t0 = Instant::now();
                 let hint = game.hint();
                 let took = t0.elapsed();
-                tally.total_time += took;
-                tally.slowest_hint = tally.slowest_hint.max(took);
+                tally.timing.record(took);
                 let Some(mv) = hint else {
                     tally.stuck += 1;
                     break;

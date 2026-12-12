@@ -5,12 +5,17 @@
 //! timings. `OXYSOL_SOLVER_NODES` overrides the node budget and `OXYSOL_SOLVER_ONLY` filters by
 //! substring of the variant debug name.
 
+mod perf_support;
+
 use oxysol_core::solver::{Report, SolveBudget, Verdict, default_budget, has_model, solve_report};
 use oxysol_core::{DrawCount, FreeCellRules, PyramidRules, SuitCount, Variant, YukonRules, deal};
+use perf_support::{Only, Timing, percent};
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
-const SEEDS: u64 = 50;
+const SEEDS: u32 = 50;
+const NODES_VARIABLE: &str = "OXYSOL_SOLVER_NODES";
+const ONLY_VARIABLE: &str = "OXYSOL_SOLVER_ONLY";
 
 const KLONDIKE: &[Variant] = &[
     Variant::Klondike(DrawCount::One),
@@ -49,8 +54,7 @@ struct Tally {
     unwinnable: u32,
     unknown: u32,
     nodes: u64,
-    total: Duration,
-    slowest: Duration,
+    timing: Timing,
 }
 
 impl Tally {
@@ -61,40 +65,38 @@ impl Tally {
             Verdict::Unknown => self.unknown += 1,
         }
         self.nodes += report.nodes;
-        self.total += took;
-        self.slowest = self.slowest.max(took);
+        self.timing.record(took);
     }
 
     fn line(&self, variant: Variant, budget: u64) -> String {
-        let share = |count: u32| f64::from(count) * 100.0 / SEEDS as f64;
         format!(
             "{variant:?} budget {budget}: winnable {:.0}% unwinnable {:.0}% unknown {:.0}% | avg {:.1} ms, slowest {:.1} ms, avg {} nodes",
-            share(self.winnable),
-            share(self.unwinnable),
-            share(self.unknown),
-            self.total.as_secs_f64() * 1000.0 / SEEDS as f64,
-            self.slowest.as_secs_f64() * 1000.0,
-            self.nodes / SEEDS,
+            percent(self.winnable, SEEDS),
+            percent(self.unwinnable, SEEDS),
+            percent(self.unknown, SEEDS),
+            self.timing.total_ms() / f64::from(SEEDS),
+            self.timing.slowest_ms(),
+            self.nodes / u64::from(SEEDS),
         )
     }
 }
 
 fn budget_for(variant: Variant) -> u64 {
-    std::env::var("OXYSOL_SOLVER_NODES")
+    std::env::var(NODES_VARIABLE)
         .ok()
         .and_then(|text| text.parse().ok())
         .unwrap_or(SolveBudget::default_for(variant).nodes)
 }
 
 fn bench_variants(variants: &[Variant]) {
-    let only = std::env::var("OXYSOL_SOLVER_ONLY").unwrap_or_default();
+    let only = Only::from_env(ONLY_VARIABLE);
     for &variant in variants {
-        if !has_model(variant) || !format!("{variant:?}").contains(&only) {
+        if !has_model(variant) || !only.accepts(variant) {
             continue;
         }
         let budget = budget_for(variant);
         let mut tally = Tally::default();
-        for seed in 0..SEEDS {
+        for seed in 0..u64::from(SEEDS) {
             let started = Instant::now();
             let report = solve_report(variant, seed, SolveBudget::nodes(budget));
             tally.add(&report, started.elapsed());

@@ -9,6 +9,7 @@ use oxysol_core::{
 
 use super::kinds::{MoveKind, pinned_kinds};
 use super::options::option_sets;
+use crate::forced_finish;
 
 /// Seeds `0..BASE_SEEDS` are played for every variant.
 const BASE_SEEDS: u64 = 1;
@@ -229,31 +230,7 @@ impl Check<'_> {
             self.stats.finishes += 1;
             self.counted = true;
         }
-        let restored = Session::restore(session.record());
-        assert!(
-            restored.is_ok(),
-            "{}: the forced finish does not restore: {:?}",
-            self.label,
-            restored.as_ref().err()
-        );
-        #[expect(
-            clippy::expect_used,
-            reason = "the assertion above fails first when the record does not restore"
-        )]
-        let mut replay = restored.expect("the record was checked above");
-        for (index, mv) in moves.into_iter().enumerate() {
-            assert_eq!(
-                replay.apply(mv),
-                Ok(()),
-                "{}: forced move {index} {mv:?} was rejected",
-                self.label
-            );
-        }
-        assert!(
-            replay.game().is_won(),
-            "{}: the forced finish does not win",
-            self.label
-        );
+        forced_finish::replay(session, &moves, self.label);
     }
 }
 
