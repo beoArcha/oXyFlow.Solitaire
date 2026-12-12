@@ -54,6 +54,14 @@ impl GuideWindow {
         self.view = rows;
     }
 
+    /// Replaces the line count and the visible rows after a resize and keeps the scroll inside
+    /// the new range.
+    pub fn refresh(&mut self, total: usize, view: u16) {
+        self.total = u16::try_from(total).unwrap_or(u16::MAX);
+        self.view = view;
+        self.scroll = self.scroll.min(self.max_scroll());
+    }
+
     fn max_scroll(&self) -> u16 {
         self.total.saturating_sub(self.view)
     }

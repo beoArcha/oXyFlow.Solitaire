@@ -635,7 +635,9 @@ pub struct NullClipboard;                                // every copy fails wit
   description beside it, wrapping under itself; a key longer than 10 characters, or a description word wider than its
   column, puts the key on its own line and the description indented below. Keys: while it is open the board keeps the keys (its clock runs) until F6 gives the
   window the focus (F6 again returns it); the window then takes Tab, Left/Right, Up/Down, PgUp/PgDn, Home/End,
-  Esc and Enter (close); `?` closes it from the board. The wheel and clicks over the window go to it; the arrows
+  Esc and Enter (close); `?` closes it from the board. While it has the focus the board beside it
+  draws no card focus and no focused entry of the possible moves panel; its cursor and a picked
+  run stay marked and show their focus again with F6 (P8-66). The wheel and clicks over the window go to it; the arrows
   of its tab and game rows and its Close button are clickable. Focus shows without colour: the title carries
   a marker and reversed text.
 - **Language selector (P3-37):** the top-left corner of the main menu (`widgets/language_picker/`, state `LanguagePicker`,
@@ -776,7 +778,11 @@ pub struct NullClipboard;                                // every copy fails wit
   reaches the board. The `Do:` row of a Compact screen carries `g: guide` in its fixed tail (before `?: keys`),
   and the settings row reads `Guide panel: On (needs <needed> columns, now <now>)` (`settings.value.needs_columns`;
   `Aid::value_for_size` uses `standard_min_width` of the active `InterfaceSize`). From `standard_min_width` `g`
-  hides and shows the side panel as before.
+  hides and shows the side panel as before. On a resize (`App::after_resize`, P8-66) a `Guide` or
+  `Moves` window closes through `close_modal` when its panel is drawn at the new size (the setting
+  is on and `BoardScreen::chrome_at` at the new size gives the panel); otherwise it stays, with
+  its line count, visible rows and scroll (Guide) or its focused entry (Moves) refitted to the
+  new size. Shrinking opens no window.
 - **Possible moves panel (P3-26):** `widgets/moves.rs` (the framed list, `MoveEntry`, `PanelMap`),
   `screens/board/moves_panel.rs` (entries, focus, clicks) and `widgets/overlay/moves_window.rs`. Every board
   action (stock draw, deal or recycle, pick up or drop, quick move or send to foundation, put back, hint, undo,
@@ -1092,8 +1098,9 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   (`app/records.rs`, `personal_best`): the time is a personal best when it beats the shortest earlier win of the same
   variant and undo mode in `Storage::history` (the game itself and open or lost rows do not count), the moves when they beat
   the fewest; a first win is no best. Three buttons, `New game`, `Same seed` (`Effect::SameSeed`, which deals the same
-  seed again through `start_game`) and `Menu`; Tab and the arrows move the focus, a click presses. `Modal::Text(TextDialog::Pause)` hides the cards
-  (`BoardScreen::set_covered`); the clock stops for every modal and after a win.
+  seed again through `start_game`) and `Menu`; Tab and the arrows move the focus, a click presses. `Modal::Text(TextDialog::Pause)` hides the cards and both side panels
+  (`BoardScreen::set_covered`; while covered the board is laid out without the guide and moves
+  panels, so the header row with the clock stays at the top, P8-66); the clock stops for every modal and after a win.
 - **Auto-finish (P3-19):** `board/finish.rs`. After every change `settle` asks `Session::forced_finish`
   and keeps the moves (`forced`). With the setting `auto_finish` (default on) `BoardScreen::advance(now, auto)`,
   called by `App` after each event while the board shows with no modal, plays them one per `STEP` (400 ms)

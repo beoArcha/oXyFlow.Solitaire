@@ -11,6 +11,7 @@ mod export;
 mod face_down;
 mod finish;
 mod focus;
+mod focus_resize_pause;
 mod footer;
 mod frame;
 mod guidance;

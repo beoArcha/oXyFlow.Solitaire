@@ -15,8 +15,10 @@ fn warning_codes(response: &serde_json::Value) -> Vec<&str> {
         .unwrap_or_default()
 }
 
-const DOCKED_HELP: [&str; 4] = [
-    r#"{"cmd":"start","game":"klondike","seed":12345,"cols":160,"rows":50,"include_state":false}"#,
+const DOCKED_HELP: [&str; 6] = [
+    r#"{"cmd":"start","game":"menu","cols":160,"rows":50,"include_state":false}"#,
+    r#"{"cmd":"action","id":"new_game_from_seed","include_state":false}"#,
+    r#"{"cmd":"key","key":"Enter","include_state":false}"#,
     r#"{"cmd":"key","key":"?","include_state":false}"#,
     r#"{"cmd":"key","key":"d","include_state":false}"#,
     r#"{"cmd":"key","key":"F6","include_state":false}"#,
@@ -31,6 +33,8 @@ fn a_command_reports_the_findings_of_every_frame_it_drew_once() -> Result<(), St
             DOCKED_HELP[1],
             DOCKED_HELP[2],
             DOCKED_HELP[3],
+            DOCKED_HELP[4],
+            DOCKED_HELP[5],
             r#"{"cmd":"mouse","action":"double_click","x":110,"y":5,"include_state":false}"#,
             r#"{"cmd":"quit"}"#,
         ],
@@ -38,15 +42,18 @@ fn a_command_reports_the_findings_of_every_frame_it_drew_once() -> Result<(), St
     assert_eq!(code, 0);
     assert!(responses.iter().all(|response| response["ok"] == true));
 
-    let clicked = &responses[4];
+    let clicked = &responses[6];
     assert_eq!(
         warning_codes(clicked),
         ["DUAL_ACTIVE_FOCUS"],
-        "the four frames of the double click all show the dock and the board with primary focus, \
+        "the four frames of the double click all show the dock and the seed list with primary focus, \
          and the finding is reported once"
     );
     assert_eq!(
-        clicked["warnings"][0]["frame_id"], 4,
+        clicked["warnings"][0]["frame_id"],
+        responses[5]["frame_id"]
+            .as_u64()
+            .map_or(0, |frame| frame + 1),
         "it is the first frame of the command, not the last one: {clicked}"
     );
     Ok(())
@@ -59,7 +66,9 @@ fn a_script_records_the_findings_of_every_frame_of_a_command() -> Result<(), Str
         dir.path(),
         "warnings.jsonl",
         &[
-            r#"{"cmd":"start","game":"klondike","seed":12345,"cols":160,"rows":50}"#,
+            r#"{"cmd":"start","game":"menu","cols":160,"rows":50}"#,
+            r#"{"cmd":"action","id":"new_game_from_seed"}"#,
+            r#"{"cmd":"key","key":"Enter"}"#,
             r#"{"cmd":"key","key":"?"}"#,
             r#"{"cmd":"key","key":"d"}"#,
             r#"{"cmd":"key","key":"F6"}"#,
@@ -86,7 +95,7 @@ fn a_script_records_the_findings_of_every_frame_of_a_command() -> Result<(), Str
         .collect();
     assert_eq!(
         frames,
-        [3, 4],
+        [6, 7],
         "the focus key and the first frame of the click: {warnings:?}"
     );
     Ok(())

@@ -106,6 +106,7 @@ pub struct BoardScreen {
     pub(super) cues: Vec<SoundCue>,
     pub(super) dirty: bool,
     pub(super) covered: bool,
+    pub(super) other_pane_focused: bool,
     pub(super) pointer: Pointer,
     /// The buttons of the `Do:` and `Now:` rows as drawn last.
     pub(super) buttons: controls::Buttons,
@@ -140,6 +141,7 @@ impl Default for BoardScreen {
             cues: Vec::new(),
             dirty: false,
             covered: false,
+            other_pane_focused: false,
             pointer: Pointer::default(),
             buttons: controls::Buttons::default(),
             moves_map: PanelMap::default(),
@@ -234,6 +236,12 @@ impl BoardScreen {
         self.covered = covered;
     }
 
+    /// Records whether a docked pane holds the focus, so the board keeps its cursor and its
+    /// picked run but draws no card focus and no focused moves entry.
+    pub fn set_other_pane_focused(&mut self, focused: bool) {
+        self.other_pane_focused = focused;
+    }
+
     /// The sound cues emitted since the last call, oldest first.
     pub fn take_cues(&mut self) -> Vec<SoundCue> {
         std::mem::take(&mut self.cues)
@@ -258,10 +266,11 @@ impl BoardScreen {
         let settings = ctx.settings;
         let mut aids = settings.aids();
         aids.waste_key = settings.effective_waste_key();
+        let panels = !self.covered;
         let chrome = layout::chrome_panels_for(
             area,
-            aids.guide_panel,
-            aids.moves_panel,
+            panels && aids.guide_panel,
+            panels && aids.moves_panel,
             ctx.theme.field_edge(),
             settings.interface_size,
         );
@@ -284,5 +293,9 @@ impl BoardScreen {
             chrome,
             geometry,
         }
+    }
+
+    pub(crate) fn chrome_at(&self, area: Rect, ctx: &ViewCtx<'_>) -> layout::Chrome {
+        self.place(area, ctx).chrome
     }
 }

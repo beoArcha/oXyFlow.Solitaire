@@ -206,7 +206,9 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
     let log_path = temp.path().join("warn.jsonl");
     let log_arg = log_path.to_string_lossy().into_owned();
     let script = [
-        r#"{"cmd":"start","cols":160,"rows":50,"game":"klondike","seed":12345,"include_state":false}"#,
+        r#"{"cmd":"start","cols":160,"rows":50,"game":"menu","include_state":false}"#,
+        r#"{"cmd":"action","id":"new_game_from_seed","include_state":false}"#,
+        r#"{"cmd":"key","key":"Enter","include_state":false}"#,
         r#"{"cmd":"key","key":"?","include_state":false}"#,
         r#"{"cmd":"key","key":"d","include_state":false}"#,
         r#"{"cmd":"key","key":"F6","include_state":false}"#,
@@ -221,16 +223,16 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
             "missing warnings array in {resp}"
         );
     }
-    let f6_warnings = responses[3]["warnings"]
+    let f6_warnings = responses[5]["warnings"]
         .as_array()
         .ok_or("missing warnings on F6")?;
     assert!(
         f6_warnings.iter().any(|w| w["code"] == "DUAL_ACTIVE_FOCUS"
             && w["severity"] == "warning"
-            && w["frame_id"] == 3),
+            && w["frame_id"] == 6),
         "expected DUAL_ACTIVE_FOCUS warning: {f6_warnings:?}"
     );
-    assert_eq!(responses[4]["warnings"], responses[3]["warnings"]);
+    assert_eq!(responses[6]["warnings"], responses[5]["warnings"]);
 
     let log_text = std::fs::read_to_string(&log_path).map_err(|err| format!("read log: {err}"))?;
     let entries: Vec<Value> = log_text
@@ -248,7 +250,7 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
     );
     assert_eq!(log_warnings[0]["code"], "DUAL_ACTIVE_FOCUS");
     assert_eq!(log_warnings[0]["severity"], "warning");
-    assert_eq!(log_warnings[0]["frame_id"], 3);
+    assert_eq!(log_warnings[0]["frame_id"], 6);
     assert!(log_warnings[0]["rect"].is_object());
     Ok(())
 }
