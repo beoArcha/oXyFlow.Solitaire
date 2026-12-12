@@ -25,7 +25,7 @@ use ratatui::layout::Rect;
 pub use self::state::{HowToPlay, Rules, RulesContext};
 #[cfg(test)]
 pub use self::view::geometry;
-pub use self::view::{draw, geometry_for};
+pub use self::view::{draw, geometry_for, text_rows_for};
 use super::dialog;
 use crate::action::Nav;
 use crate::layout::InterfaceSize;
@@ -62,6 +62,7 @@ pub fn handle_for(
     );
     if let Some(scrolling) = super::scroll::key(action, PAGE_LINES) {
         state.scroll = super::scroll::target(state.scroll, state.max_scroll(), scrolling);
+        state.capture_anchor();
         return None;
     }
     match action? {
@@ -99,6 +100,7 @@ pub fn handle_mouse_for(
     state.set_layout(parts.text.height, text_width);
     if let Some(scrolling) = super::scroll::wheel(event, WHEEL_LINES) {
         state.scroll = super::scroll::target(state.scroll, state.max_scroll(), scrolling);
+        state.capture_anchor();
     }
     let track = scrollbar::track_of(parts.text);
     let metrics = state.metrics_for(track.height, text_width);

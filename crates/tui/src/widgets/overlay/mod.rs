@@ -40,6 +40,7 @@ mod quick_sound;
 #[cfg(test)]
 mod render_tests;
 mod scroll;
+mod scroll_anchor;
 mod search;
 #[cfg(test)]
 mod separator_tests;

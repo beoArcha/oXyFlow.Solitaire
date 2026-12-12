@@ -635,7 +635,15 @@ pub struct NullClipboard;                                // every copy fails wit
   `M`) it stays centred and a note names the remembered side and that width, taken from the scale
   table, never from the translated text. Its title shortens with the ellipsis of the glyph set
   (`widgets/text.rs::clip_end`) before it reaches the placement button, keeping one border cell
-  between the title and the button, which stays whole. Its text is word-wrapped and scrolls by wrapped lines (`dock/dock_view.rs`);
+  between the title and the button, which stays whole. Its text is word-wrapped and scrolls by wrapped lines (`dock/dock_view.rs`); the
+  scroll is kept as an anchor instead of a line number (`widgets/overlay/scroll_anchor.rs`): the number of non-blank
+  characters (lead and text) in the rows above the first visible row, taken when the player scrolls (key, wheel or scroll
+  bar) and applied on a resize and on a change between docked and centred, for Rules, Command line and the docked Keys tab,
+  whose texts have the same non-blank characters in the same order in both forms. It is not recomputed on a resize, so a
+  dragged border does not make the text creep, and offset 0 stays 0. The centred Keys tab scrolls its two columns together,
+  which have no single order to count, so it keeps its offset, clamped; its lines do not rewrap. The centred Rules and
+  Command line tabs take the same anchor, and a Guide window is left alone because its text width cannot change on a resize
+  at a fixed interface size (every guide box fits the 100-column minimum terminal), so `GuideWindow::refresh` only clamps;
   Keys is one column of topics whose shortcut rows have two columns (O-77): a 12-column key column and the
   description beside it, wrapping under itself; a key longer than 10 characters, or a description word wider than its
   column, puts the key on its own line and the description indented below. Keys: while it is open the board keeps the keys (its clock runs) until F6 gives the

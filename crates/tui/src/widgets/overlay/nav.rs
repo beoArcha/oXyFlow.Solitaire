@@ -144,6 +144,45 @@ impl HelpWindow {
             HelpTab::CommandLine => self.command_line.scroll = scroll,
         }
     }
+
+    /// Puts every tab's scroll on its stored anchor for the form it takes in `area`: the docked
+    /// rectangle `docked`, or the centred box when it is `None`. The centred Keys tab only
+    /// clamps, because its two columns have no single order to count.
+    pub fn reanchor(&mut self, area: Rect, size: InterfaceSize, docked: Option<Rect>) {
+        self.sync_waste_key();
+        match docked {
+            Some(rect) => {
+                let view = super::dock::parts(rect).text.height;
+                for tab in [HelpTab::Keys, HelpTab::Rules, HelpTab::CommandLine] {
+                    let mut probe = *self;
+                    probe.tab = tab;
+                    let rows = super::dock::dock_view::body(&probe, super::dock::text_width(rect));
+                    let counts = super::scroll_anchor::counts_of_rows(&rows);
+                    match tab {
+                        HelpTab::Keys => self.keys.reanchor_docked(&counts, view),
+                        HelpTab::Rules => self.rules.apply_anchor(&counts, view),
+                        HelpTab::CommandLine => self.command_line.apply_anchor(&counts, view),
+                    }
+                }
+            }
+            None => {
+                let scale = help::scale_in(area, size);
+                let rows = how_to_play::content::rows_for_mode(
+                    self.rules.rules,
+                    self.rules.options,
+                    self.rules.waste_key,
+                    scale.how_to_play.text_width,
+                );
+                let counts = super::scroll_anchor::counts_of_rows(&rows);
+                self.rules
+                    .apply_anchor(&counts, how_to_play::text_rows_for(area, size));
+                let counts = super::scroll_anchor::counts_of_lines(&command_line::lines());
+                self.command_line
+                    .apply_anchor(&counts, help::view_rows_for(area, size));
+                self.keys.reanchor_centred(help::view_rows_for(area, size));
+            }
+        }
+    }
 }
 
 /// The tab a key switches to. Tab and Shift+Tab step between the main Help tabs from every tab;
