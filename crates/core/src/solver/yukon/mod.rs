@@ -17,7 +17,7 @@ pub(in crate::solver) use position::Position;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::Face;
-use crate::solver::search::{Model, StepBuf};
+use crate::solver::search::{Model, MoveSink, NoMoves, StepBuf};
 use position::COLUMNS;
 use steps::{Dest, Step};
 
@@ -39,12 +39,12 @@ impl Position {
         transfer(from, to, 1)
     }
 
-    fn settle_once(&mut self, moves: &mut Vec<Move>) -> bool {
+    fn settle_once(&mut self, sink: &mut impl MoveSink) -> bool {
         if let Some(card) = self.talon.waste_top()
             && self.foundation_accepts(card)
             && self.is_safe(card)
         {
-            moves.push(self.foundation_move(PileRef::Waste, card));
+            sink.emit(|| self.foundation_move(PileRef::Waste, card));
             self.talon.pop_waste();
             self.place_home(card);
             return true;
@@ -54,7 +54,7 @@ impl Position {
                 continue;
             };
             if self.foundation_accepts(card) && self.is_safe(card) {
-                moves.push(self.foundation_move(tableau(column), card));
+                sink.emit(|| self.foundation_move(tableau(column), card));
                 self.pop(column);
                 self.place_home(card);
                 return true;
@@ -63,27 +63,33 @@ impl Position {
         false
     }
 
-    fn play(&mut self, step: Step, moves: &mut Vec<Move>) {
+    fn settle_with(&mut self, sink: &mut impl MoveSink) {
+        while self.settle_once(sink) {}
+    }
+
+    fn play(&mut self, step: Step, sink: &mut impl MoveSink) {
         match step {
             Step::Group { from, to, count } => {
                 let (from, to, count) = (usize::from(from), usize::from(to), usize::from(count));
-                moves.push(transfer(tableau(from), tableau(to), count));
+                sink.emit(|| transfer(tableau(from), tableau(to), count));
                 self.move_group(from, to, count);
             }
             Step::Up { from } => {
                 let from = usize::from(from);
                 if let Some(card) = self.top(from) {
-                    moves.push(self.foundation_move(tableau(from), card));
+                    sink.emit(|| self.foundation_move(tableau(from), card));
                     self.pop(from);
                     self.place_home(card);
                 }
             }
-            Step::Talon { draws, to } => self.play_talon(draws, to, moves),
+            Step::Talon { draws, to } => self.play_talon(draws, to, sink),
             Step::Down { suit, to } => {
                 let suit = usize::from(suit);
                 if let Some(card) = self.foundation_top(suit) {
-                    let from = PileRef::Foundation(self.foundation_slot(suit));
-                    moves.push(transfer(from, tableau(usize::from(to)), 1));
+                    sink.emit(|| {
+                        let from = PileRef::Foundation(self.foundation_slot(suit));
+                        transfer(from, tableau(usize::from(to)), 1)
+                    });
                     self.lift_home(suit);
                     self.push(usize::from(to), card);
                 }
@@ -91,9 +97,9 @@ impl Position {
         }
     }
 
-    fn play_talon(&mut self, draws: u8, to: Dest, moves: &mut Vec<Move>) {
+    fn play_talon(&mut self, draws: u8, to: Dest, sink: &mut impl MoveSink) {
         for _ in 0..draws {
-            moves.push(Move::Stock);
+            sink.emit(|| Move::Stock);
             self.talon.draw();
         }
         let Some(card) = self.talon.waste_top() else {
@@ -101,15 +107,20 @@ impl Position {
         };
         match to {
             Dest::Foundation => {
-                moves.push(self.foundation_move(PileRef::Waste, card));
+                sink.emit(|| self.foundation_move(PileRef::Waste, card));
                 self.place_home(card);
             }
             Dest::Column(column) => {
-                moves.push(transfer(PileRef::Waste, tableau(usize::from(column)), 1));
+                sink.emit(|| transfer(PileRef::Waste, tableau(usize::from(column)), 1));
                 self.push(usize::from(column), card);
             }
         }
         self.talon.pop_waste();
+    }
+
+    fn apply_with(&mut self, step: Step, sink: &mut impl MoveSink) {
+        self.play(step, sink);
+        self.settle_with(sink);
     }
 
     /// The engine move of a direct step; talon plays carry their draws separately.
@@ -138,13 +149,16 @@ impl Model for Position {
         self.ordered(out);
     }
 
-    fn apply(&mut self, step: Step, moves: &mut Vec<Move>) {
-        self.play(step, moves);
-        self.settle(moves);
+    fn apply(&mut self, step: Step) {
+        self.apply_with(step, &mut NoMoves);
+    }
+
+    fn replay(&mut self, step: Step, moves: &mut Vec<Move>) {
+        self.apply_with(step, moves);
     }
 
     fn settle(&mut self, moves: &mut Vec<Move>) {
-        while self.settle_once(moves) {}
+        self.settle_with(moves);
     }
 
     /// With every card face up and no talon left, columns that never rise from the bottom up are

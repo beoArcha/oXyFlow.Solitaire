@@ -175,7 +175,6 @@ pub(super) fn search<M: Model, S: Store<M>>(
     if tree.add(root.clone(), 0, None, 0).is_none() {
         return tree.end(Outcome::OutOfBudget);
     }
-    let mut sink = Vec::new();
     let mut steps = StepBuf::new();
     let mut poll = Poll::new(finish.stop);
     while let Some(Reverse((_, Reverse(id)))) = tree.open.pop() {
@@ -189,8 +188,7 @@ pub(super) fn search<M: Model, S: Store<M>>(
                 return tree.end(Outcome::Stopped);
             }
             let mut child = parent.clone();
-            sink.clear();
-            child.apply(step, &mut sink);
+            child.apply(step);
             if child.is_dead() || !seen.insert(child.key()) {
                 continue;
             }

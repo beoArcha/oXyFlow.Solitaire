@@ -45,7 +45,9 @@ impl Model for DeadRoot {
         out.push(1);
     }
 
-    fn apply(&mut self, _: u8, _: &mut Vec<Move>) {}
+    fn apply(&mut self, _: u8) {}
+
+    fn replay(&mut self, _: u8, _: &mut Vec<Move>) {}
 
     fn settle(&mut self, _: &mut Vec<Move>) {}
 
@@ -133,10 +135,14 @@ impl Model for DeadChildThenWin {
         }
     }
 
-    fn apply(&mut self, step: u8, _: &mut Vec<Move>) {
+    fn apply(&mut self, step: u8) {
         self.id = step;
         self.dead = step == 1;
         self.won = step == 2;
+    }
+
+    fn replay(&mut self, step: u8, _: &mut Vec<Move>) {
+        self.apply(step);
     }
 
     fn settle(&mut self, _: &mut Vec<Move>) {}
@@ -169,8 +175,12 @@ impl Model for FiniteDeadEnd {
         }
     }
 
-    fn apply(&mut self, step: u8, _: &mut Vec<Move>) {
+    fn apply(&mut self, step: u8) {
         self.id = step;
+    }
+
+    fn replay(&mut self, step: u8, _: &mut Vec<Move>) {
+        self.apply(step);
     }
 
     fn settle(&mut self, _: &mut Vec<Move>) {}

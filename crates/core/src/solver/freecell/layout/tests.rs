@@ -140,7 +140,7 @@ fn random_reachable_positions_come_back_from_a_dealt_and_a_mid_game_root() {
             let Some(step) = steps.get(pick) else {
                 break;
             };
-            position.apply(step, &mut Vec::new());
+            position.apply(step);
             shown.add(&root, &position);
             assert_comes_back(&from_deal, &position);
             assert_comes_back(&from_middle, &position);
@@ -165,7 +165,7 @@ fn every_position_of_a_random_game_is_a_root_and_so_are_its_children() {
         root.steps(&mut steps);
         for step in steps.iter() {
             let mut child = root.clone();
-            child.apply(step, &mut Vec::new());
+            child.apply(step);
             assert_comes_back(&layout, &child);
         }
     });
@@ -191,7 +191,7 @@ fn check_variant_round_trips<
                 break;
             }
             let pick = usize::try_from(rng.below(u64::try_from(steps.len()).unwrap())).unwrap();
-            position.apply(steps.get(pick).unwrap(), &mut Vec::new());
+            position.apply(steps.get(pick).unwrap());
             assert_comes_back(&layout, &position);
         }
     }

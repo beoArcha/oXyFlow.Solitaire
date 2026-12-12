@@ -12,7 +12,9 @@ pub(in crate::solver) use position::{Position, Slot};
 
 use crate::moves::Move;
 use crate::pile::PileRef;
-use crate::solver::search::{Finisher, Model, Searched, StepBuf, run_depth_first_table};
+use crate::solver::search::{
+    Finisher, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_table,
+};
 use position::{PLACES, value};
 use steps::Step;
 
@@ -28,8 +30,8 @@ fn pile(slot: Slot) -> PileRef {
 }
 
 impl Position {
-    fn remove(&mut self, first: Slot, second: Option<Slot>, moves: &mut Vec<Move>) {
-        moves.push(Move::Remove {
+    fn remove(&mut self, first: Slot, second: Option<Slot>, sink: &mut impl MoveSink) {
+        sink.emit(|| Move::Remove {
             first: pile(first),
             second: second.map(pile),
         });
@@ -39,14 +41,36 @@ impl Position {
         }
     }
 
-    fn play(&mut self, step: Step, moves: &mut Vec<Move>) {
+    fn play(&mut self, step: Step, sink: &mut impl MoveSink) {
         match step {
             Step::Draw => {
-                moves.push(Move::Stock);
+                sink.emit(|| Move::Stock);
                 self.draw();
             }
-            Step::Remove { first, second } => self.remove(first, second, moves),
+            Step::Remove { first, second } => self.remove(first, second, sink),
         }
+    }
+
+    /// Nothing is removed from a won table: the engine refuses every move then, even a king that
+    /// the winning removal uncovers.
+    fn settle_with(&mut self, sink: &mut impl MoveSink) {
+        while !self.is_won() {
+            let king = self
+                .available()
+                .items()
+                .iter()
+                .find(|&&(_, value)| value == position::KING_VALUE)
+                .map(|&(slot, _)| slot);
+            let Some(slot) = king else {
+                return;
+            };
+            self.remove(slot, None, sink);
+        }
+    }
+
+    fn apply_with(&mut self, step: Step, sink: &mut impl MoveSink) {
+        self.play(step, sink);
+        self.settle_with(sink);
     }
 
     /// The engine move of a step, for the tests.
@@ -78,26 +102,16 @@ impl Model for Position {
         self.ordered(out);
     }
 
-    fn apply(&mut self, step: Step, moves: &mut Vec<Move>) {
-        self.play(step, moves);
-        self.settle(moves);
+    fn apply(&mut self, step: Step) {
+        self.apply_with(step, &mut NoMoves);
     }
 
-    /// Nothing is removed from a won table: the engine refuses every move then, even a king that
-    /// the winning removal uncovers.
+    fn replay(&mut self, step: Step, moves: &mut Vec<Move>) {
+        self.apply_with(step, moves);
+    }
+
     fn settle(&mut self, moves: &mut Vec<Move>) {
-        while !self.is_won() {
-            let king = self
-                .available()
-                .items()
-                .iter()
-                .find(|&&(_, value)| value == position::KING_VALUE)
-                .map(|&(slot, _)| slot);
-            let Some(slot) = king else {
-                return;
-            };
-            self.remove(slot, None, moves);
-        }
+        self.settle_with(moves);
     }
 
     fn search_depth_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {

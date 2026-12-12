@@ -25,6 +25,27 @@ pub(super) use weighted_best_first::search as weighted_best_first_search;
 use crate::moves::Move;
 use std::hash::Hash;
 
+/// Receives engine [`Move`]s during a transition. Hot search paths pass [`NoMoves`]; cold replay
+/// passes `&mut Vec<Move>`.
+pub(in crate::solver) trait MoveSink {
+    fn emit(&mut self, mv: impl FnOnce() -> Move);
+}
+
+/// Zero-sized sink that discards moves without evaluating the closure.
+pub(in crate::solver) struct NoMoves;
+
+impl MoveSink for NoMoves {
+    #[inline]
+    fn emit(&mut self, _mv: impl FnOnce() -> Move) {}
+}
+
+impl MoveSink for Vec<Move> {
+    #[inline]
+    fn emit(&mut self, mv: impl FnOnce() -> Move) {
+        self.push(mv());
+    }
+}
+
 /// One game as the solver sees it. Positions are small, `Clone` and hashed canonically.
 pub(super) trait Model: Clone {
     /// One edge of the search; may stand for several engine moves (a stock draw run and a play).
@@ -45,8 +66,11 @@ pub(super) trait Model: Clone {
     /// reordered, so an exhausted search proves the position unwinnable.
     fn steps(&self, out: &mut StepBuf<Self::Step>);
 
-    /// Performs `step` and every safe automatic move after it; appends the engine moves.
-    fn apply(&mut self, step: Self::Step, moves: &mut Vec<Move>);
+    /// Performs `step` and every safe automatic move on the solver state (hot path; builds no moves).
+    fn apply(&mut self, step: Self::Step);
+
+    /// Performs `step` and every safe automatic move, appending the engine moves (cold path).
+    fn replay(&mut self, step: Self::Step, moves: &mut Vec<Move>);
 
     /// The safe automatic moves of a position that did not come out of [`Model::apply`].
     fn settle(&mut self, moves: &mut Vec<Move>);
@@ -186,7 +210,7 @@ pub(super) fn solution<M: Model>(
     let mut moves = prefix.to_vec();
     let mut state = root.clone();
     for &step in steps {
-        state.apply(step, &mut moves);
+        state.replay(step, &mut moves);
     }
     if won {
         return Some(moves);
