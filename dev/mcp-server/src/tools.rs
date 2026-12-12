@@ -58,7 +58,7 @@ pub struct StepArgs {
     pub include_text: Option<bool>,
 }
 
-/// One `step` action, mapped to one bridge command (`key`, `mouse`, `resize` or `tick`).
+/// One `step` action, mapped to one bridge command (`key`, `mouse`, `action`, `resize` or `tick`).
 #[derive(Debug, Clone, Deserialize, schemars::JsonSchema)]
 #[schemars(crate = "rmcp::schemars")]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -80,6 +80,11 @@ pub enum StepAction {
         y: u16,
         /// Key modifiers held during the event (default none).
         modifiers: Option<Vec<String>>,
+    },
+    /// A menu entry or a settings tab, opened by the keys the player presses.
+    Action {
+        /// The id of the entry, from the `actions` of the state the bridge returns.
+        id: String,
     },
     /// Resize the terminal grid.
     Resize {
@@ -122,6 +127,10 @@ impl StepAction {
                 map.insert("x".to_owned(), Value::from(x));
                 map.insert("y".to_owned(), Value::from(y));
                 insert_opt(&mut map, "modifiers", modifiers);
+            }
+            Self::Action { id } => {
+                map.insert("cmd".to_owned(), Value::String("action".to_owned()));
+                map.insert("id".to_owned(), Value::String(id));
             }
             Self::Resize { cols, rows } => {
                 map.insert("cmd".to_owned(), Value::String("resize".to_owned()));

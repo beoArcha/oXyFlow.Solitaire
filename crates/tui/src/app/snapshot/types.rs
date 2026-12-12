@@ -32,7 +32,7 @@ impl DevMainMenu {
             let target = if yes { "banner_yes" } else { "banner_not_now" };
             ("items", target, None, None)
         } else {
-            ("items", "menu_item", Some(index), label_key)
+            ("items", MENU_ITEM_TARGET, Some(index), label_key)
         };
         Self {
             mode,
@@ -180,6 +180,13 @@ pub struct FocusSnapshot {
     pub label: Option<String>,
 }
 
+/// The `focus.area` of the main menu.
+pub(crate) const MENU_AREA: &str = "main_menu";
+/// The `focus.area` of the settings screen.
+pub(crate) const SETTINGS_AREA: &str = "settings";
+/// The `focus.target` of the main menu's item list, where its entries are chosen.
+pub(crate) const MENU_ITEM_TARGET: &str = "menu_item";
+
 /// Active board game counters.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct GameStats {
@@ -202,6 +209,17 @@ pub struct LegalAction {
     pub reason: Option<String>,
 }
 
+/// One entry a screen offers by name: a menu entry or a settings tab (O-165).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ScreenAction {
+    /// The stable id, in the vocabulary of the board's action names; it is what a script names.
+    pub id: String,
+    pub label: String,
+    /// Whether the screen offers the entry now; a menu entry is unavailable while it waits for a
+    /// saved game.
+    pub available: bool,
+}
+
 /// Complete read-only snapshot of the application's UI state.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct UiSnapshot {
@@ -217,4 +235,5 @@ pub struct UiSnapshot {
     pub last_error: Option<String>,
     pub game_stats: Option<GameStats>,
     pub legal_actions: Option<Vec<LegalAction>>,
+    pub actions: Option<Vec<ScreenAction>>,
 }

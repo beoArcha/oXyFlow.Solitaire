@@ -10,6 +10,8 @@ mod autosave;
 #[cfg(feature = "dev-bridge")]
 mod dev_bridge;
 #[cfg(feature = "dev-bridge")]
+mod dev_bridge_actions;
+#[cfg(feature = "dev-bridge")]
 mod dev_bridge_capture;
 #[cfg(feature = "dev-bridge")]
 mod dev_bridge_scenarios;

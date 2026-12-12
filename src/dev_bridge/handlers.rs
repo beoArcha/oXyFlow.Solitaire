@@ -12,8 +12,8 @@ use super::events::diff_events;
 use super::export;
 use super::input_map::{StartTarget, build_start_config, parse_key_event, parse_mouse_inputs};
 use super::protocol::{
-    BridgeEvent, CaptureArgs, ExportArgs, KeyArgs, MouseArgs, ResizeArgs, Response, SnapshotArgs,
-    StartArgs, TickArgs,
+    ActionArgs, BridgeEvent, CaptureArgs, ExportArgs, KeyArgs, MouseArgs, ResizeArgs, Response,
+    SnapshotArgs, StartArgs, TickArgs,
 };
 
 impl BridgeSession {
@@ -67,6 +67,22 @@ impl BridgeSession {
         for input in inputs {
             headless.step(input)?;
         }
+        let response = step_response(
+            headless,
+            &before,
+            Vec::new(),
+            args.include_text,
+            args.include_state,
+        );
+        self.script.record_warnings(&response.warnings);
+        self.finish(response, args.capture.as_ref(), None)
+    }
+
+    pub(super) fn handle_action(&mut self, args: ActionArgs) -> Result<Response, ProtocolError> {
+        self.check_capture(args.capture.as_ref())?;
+        let headless = self.headless_mut()?;
+        let before = headless.snapshot();
+        headless.open_action(&args.id)?;
         let response = step_response(
             headless,
             &before,

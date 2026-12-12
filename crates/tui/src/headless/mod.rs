@@ -2,9 +2,12 @@
 //! Single-threaded and deterministic: in-memory storage, silent audio, recording clipboard,
 //! sequential seed counter and synchronous solver.
 
+pub mod actions;
 pub mod lint;
 pub mod trace;
 
+#[cfg(test)]
+mod action_tests;
 #[cfg(test)]
 mod snapshot_tests;
 #[cfg(test)]
@@ -21,6 +24,7 @@ use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
+pub use self::actions::ActionError;
 use self::lint::{LayoutWarning, LintInput};
 use self::trace::LayoutTrace;
 
