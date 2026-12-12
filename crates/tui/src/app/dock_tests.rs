@@ -68,6 +68,58 @@ fn a_narrow_screen_keeps_the_window_centred_with_a_note() {
 }
 
 #[test]
+fn pressing_d_below_the_width_names_the_remembered_side_each_time_in_every_locale() {
+    for locale in crate::i18n::Locale::offered() {
+        let mut storage = MemoryStorage::new();
+        storage.settings = Some(Settings {
+            locale,
+            help_dock: DockSide::Centre,
+            ..Settings::default()
+        });
+        let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+        h.start_first_game();
+        h.type_char('?');
+        let note = |side: DockSide| {
+            crate::i18n::tf(
+                "help.dock.too_narrow",
+                &[
+                    ("side", &crate::i18n::t(side.label_key())),
+                    ("width", "130"),
+                ],
+            )
+        };
+        h.type_char('d');
+        assert_eq!(h.app.settings().help_dock, DockSide::Right);
+        assert!(
+            h.text().contains(&note(DockSide::Right)),
+            "{} after the first d",
+            locale.id()
+        );
+        h.type_char('d');
+        assert_eq!(h.app.settings().help_dock, DockSide::Left);
+        let text = h.text();
+        assert!(
+            text.contains(&note(DockSide::Left)),
+            "{} after the second d",
+            locale.id()
+        );
+        assert!(
+            !text.contains(&note(DockSide::Right)),
+            "{} after the second d",
+            locale.id()
+        );
+        h.type_char('d');
+        assert_eq!(h.app.settings().help_dock, DockSide::Centre);
+        assert!(
+            !h.text().contains(&note(DockSide::Left)),
+            "{} after the third d",
+            locale.id()
+        );
+    }
+    crate::i18n::set_locale(crate::i18n::Locale::EnUs);
+}
+
+#[test]
 fn clicking_the_first_cell_of_the_drawn_dock_label_on_a_narrow_screen_toggles_the_dock() {
     let label = crate::widgets::overlay::dock::button_label(DockSide::Centre);
     for (initial, expected) in [

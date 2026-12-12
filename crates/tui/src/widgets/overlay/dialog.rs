@@ -211,8 +211,22 @@ pub fn draw_box(frame: &mut Frame, geometry: &Geometry, title: &str, ctx: &ViewC
             ctx.theme.style(Token::Accent, Token::Surface),
         ))
         .style(ctx.theme.surface());
-    frame.render_widget(Clear, geometry.frame);
+    let halo = halo_of(geometry.frame, frame.area());
+    frame.render_widget(Clear, halo);
+    frame.render_widget(Block::new().style(ctx.theme.surface()), halo);
     frame.render_widget(block, geometry.frame);
+}
+
+/// The rectangle the box clears: its frame with one cell of margin at its sides, inside `area`,
+/// so nothing drawn under the dialog touches its left or right border.
+fn halo_of(frame: Rect, area: Rect) -> Rect {
+    Rect::new(
+        frame.x.saturating_sub(1),
+        frame.y,
+        frame.width.saturating_add(2),
+        frame.height,
+    )
+    .intersection(area)
 }
 
 /// Draws the text lines centered in `area`, with one column of margin on each side.

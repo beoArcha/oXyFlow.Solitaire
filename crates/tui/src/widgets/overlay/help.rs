@@ -252,7 +252,10 @@ fn width_for_scale(columns: &Columns, scale: &HelpScale) -> u16 {
         .max(tabs::rules_footer_min_width())
 }
 
-fn sizing_width_for_scale(scale: &HelpScale) -> u16 {
+/// The width the current language needs at `scale`: this alone decides whether a larger step
+/// fits the terminal, so no language loses a step to a wider translation.
+fn sizing_width_for_scale(scale: &Scale) -> u16 {
+    let help = &scale.help;
     [
         Screen::MainMenu,
         Screen::GameSelect,
@@ -263,11 +266,43 @@ fn sizing_width_for_scale(scale: &HelpScale) -> u16 {
     ]
     .into_iter()
     .map(|scope| {
-        let columns = Columns::new_with(scale.key_padding, scope, WasteKey::Automatic);
-        width_for_scale(&columns, scale)
+        let columns = Columns::new_with(help.key_padding, scope, WasteKey::Automatic);
+        width_for_scale(&columns, help)
     })
     .max()
-    .unwrap_or(scale.min_width)
+    .unwrap_or(help.min_width)
+}
+
+/// The widest width any offered locale needs at each step, in [`InterfaceSize::ALL`] order:
+/// the drawn box has this outer width in every language, so a translated text never narrows
+/// it, and the box is still limited to the terminal. A test recomputes these from the
+/// catalogs and pins them, so a longer translation fails the test instead of narrowing
+/// the window.
+const COMMON_WIDTHS: [u16; InterfaceSize::ALL.len()] = [99, 102, 106, 110];
+
+fn common_width_for_scale(scale: &Scale) -> u16 {
+    let index = InterfaceSize::ALL
+        .iter()
+        .position(|size| *size == scale.size)
+        .unwrap_or(0);
+    COMMON_WIDTHS[index]
+}
+
+/// The widest width any offered locale needs at `scale`, measured from the catalogs; the
+/// test that pins [`COMMON_WIDTHS`] uses it.
+#[cfg(test)]
+pub(super) fn measured_common_width(scale: &Scale) -> u16 {
+    let saved = crate::i18n::locale();
+    let width = crate::i18n::Locale::offered()
+        .iter()
+        .map(|offered| {
+            crate::i18n::set_locale(*offered);
+            sizing_width_for_scale(scale)
+        })
+        .max()
+        .unwrap_or(scale.help.min_width);
+    crate::i18n::set_locale(saved);
+    width
 }
 
 /// The resolved scale step for the help window inside `area` (falls back if narrower than `area`).
@@ -276,7 +311,7 @@ pub(super) fn scale_in(area: Rect, size: InterfaceSize) -> &'static Scale {
         if scale.help.min_width > area.width {
             return false;
         }
-        scale.size <= InterfaceSize::M || sizing_width_for_scale(&scale.help) <= area.width
+        scale.size <= InterfaceSize::M || sizing_width_for_scale(scale) <= area.width
     })
     .scale()
 }
@@ -290,7 +325,7 @@ pub(super) fn geometry(area: Rect) -> Geometry {
 /// The box of the help window, centered in `area` at `size`.
 pub(super) fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
     let scale = scale_in(area, size);
-    let width = sizing_width_for_scale(&scale.help);
+    let width = common_width_for_scale(scale);
     dialog::boxed_for(
         area,
         width,
