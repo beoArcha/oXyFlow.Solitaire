@@ -11,6 +11,8 @@ help = "Aiuto"
 select_seed = "Scegli un gioco per il seed {seed}"
 version = "v{version}"
 variant_hint = "{level}: {description}"
+switch_line = "{label} ({key}): {on}  {off}"
+undo_label = "Annulla"
 
 favourites = "Preferiti"
 legend = "{star} popolare   {favourite} preferito ({key})"
@@ -99,7 +101,6 @@ label = "Cerca"
 clear = "Esc cancella"
 
 [winnable]
-button = "[ {key} Solo distribuzioni risolvibili: {state} ]"
 on_hint = "Attivo: una nuova partita cerca una mano dimostrata risolvibile; un seed digitato viene distribuito così com'è"
 off_hint = "Disattivo: una nuova partita distribuisce qualsiasi mano, risolvibile o no"
 options_hint = "Attivo: una nuova partita cerca una smazzata vincibile, tranne i giochi con regole cambiate (Impostazioni)"

@@ -110,8 +110,8 @@ pub struct GameSelect {
     focus: Focus,
     search: Option<String>,
     search_area: Rect,
-    toggle: Rect,
-    winnable: Rect,
+    toggle: toggles::SwitchHits,
+    winnable: toggles::SwitchHits,
     footer: FooterMap,
 }
 

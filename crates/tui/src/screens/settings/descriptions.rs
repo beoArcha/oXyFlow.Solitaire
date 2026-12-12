@@ -73,6 +73,7 @@ impl Field {
             | Field::AuraStyle
             | Field::AuraSize
             | Field::Priority
+            | Field::WinnableOnly
             | Field::FullScreen
             | Field::ClearHistory => self.description_key(),
         };
@@ -107,6 +108,7 @@ impl Field {
             Field::AuraStyle => "settings.desc.aura_style",
             Field::AuraSize => "settings.desc.aura_size",
             Field::Priority => "settings.desc.priority",
+            Field::WinnableOnly => "settings.desc.winnable_only",
             Field::FullScreen => "settings.desc.full_screen",
             Field::WindowSize => "settings.desc.window_size",
             Field::ClearHistory => "settings.desc.clear_history",

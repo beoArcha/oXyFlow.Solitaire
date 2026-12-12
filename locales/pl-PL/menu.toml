@@ -10,6 +10,8 @@ achievements = "Osiągnięcia"
 help = "Pomoc"
 version = "v{version}"
 variant_hint = "Poziom {level}: {description}"
+switch_line = "{label} ({key}): {on}  {off}"
+undo_label = "Cofanie"
 select_seed = "Wybierz grę dla ziarna {seed}"
 
 favourites = "Ulubione"
@@ -99,7 +101,6 @@ label = "Szukaj"
 clear = "Esc czyści"
 
 [winnable]
-button = "[ {key} Tylko do wygrania: {state} ]"
 on_hint = "Włączone: nowa gra szuka rozdania możliwego do wygrania; wpisane ziarno zostaje bez zmian"
 off_hint = "Wyłączone: nowa gra rozdaje dowolne rozdanie, do wygrania lub nie"
 options_hint = "Włączone: nowa gra szuka rozdania do wygrania, poza grami ze zmienionymi zasadami (Ustawienia)"

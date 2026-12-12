@@ -1,22 +1,39 @@
-use oxysol_core::{ScorpionRules, Session, Variant, YukonRules};
+use oxysol_core::{GameOptions, ScorpionRules, Session, StockPasses, Variant, YukonRules};
 use ratatui::crossterm::event::KeyCode;
 
 use crate::app::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 
-fn button(state: &str) -> String {
-    tf("menu.winnable.button", &[("key", "w"), ("state", state)])
+fn switch_line(chosen_on: bool) -> String {
+    let on_word = t("settings.value.on").into_owned();
+    let off_word = t("settings.value.off").into_owned();
+    let (on_shown, off_shown) = if chosen_on {
+        (format!("[{on_word}]"), format!(" {off_word} "))
+    } else {
+        (format!(" {on_word} "), format!("[{off_word}]"))
+    };
+    tf(
+        "menu.switch_line",
+        &[
+            ("label", &t("settings.row.winnable_only")),
+            ("key", "w"),
+            ("on", &on_shown),
+            ("off", &off_shown),
+        ],
+    )
+    .trim()
+    .to_owned()
 }
 
 fn off() -> String {
-    button(&t("common.select.off"))
+    switch_line(false)
 }
 
 fn on() -> String {
-    button(&t("common.select.on"))
+    switch_line(true)
 }
 const SLOW: &str = "(the search can take long)";
 
@@ -60,12 +77,101 @@ fn enter_on_the_focused_toggle_switches_it_and_it_is_remembered() {
 #[test]
 fn a_click_on_the_toggle_switches_it_without_starting_a_game() {
     let mut h = select();
-    let (column, row) = h.find(&off()).unwrap_or_default();
+    let label = t("settings.row.winnable_only").into_owned();
+    let (column, row) = h.find(&label).unwrap_or_default();
     h.click(column + 4, row);
     assert!(h.text().contains(&on()));
     assert!(stored_winnable(&h));
     assert_eq!(h.app.screen(), Screen::GameSelect);
     assert!(h.storage.borrow().history.is_empty());
+}
+
+fn click_in_switch_line(h: &mut Harness, needle: &str, offset: u16) {
+    let label = t("settings.row.winnable_only").into_owned();
+    let found = h.lines().iter().enumerate().find_map(|(row, line)| {
+        if !line.contains(&label) {
+            return None;
+        }
+        let byte = line.find(needle)?;
+        let column = u16::try_from(line[..byte].chars().count()).ok()?;
+        Some((column + offset, u16::try_from(row).ok()?))
+    });
+    let (column, row) = found.unwrap_or_default();
+    h.click(column, row);
+}
+
+#[test]
+fn a_click_on_an_answer_sets_it_and_a_click_on_the_chosen_one_keeps_it() {
+    let mut h = select();
+    let off_word = t("settings.value.off").into_owned();
+    let on_word = t("settings.value.on").into_owned();
+    click_in_switch_line(&mut h, &format!(" {on_word} "), 1);
+    assert!(h.text().contains(&on()));
+    assert!(h.app.settings().winnable_only);
+    click_in_switch_line(&mut h, &format!("[{on_word}]"), 1);
+    assert!(h.text().contains(&on()));
+    assert!(h.app.settings().winnable_only);
+    click_in_switch_line(&mut h, &format!(" {off_word}"), 2);
+    assert!(h.text().contains(&off()));
+    assert!(!h.app.settings().winnable_only);
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+}
+
+#[test]
+fn the_switch_uses_the_same_words_in_ascii() {
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            winnable_only: true,
+            ..Settings::for_caps(&PLAIN)
+        }),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, PLAIN, 120, 40);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+    let label = t("settings.row.winnable_only").into_owned();
+    assert!(h.text().contains(&format!("{label} (w):")), "{}", h.text());
+    assert!(h.text().contains(&on()), "{}", h.text());
+    h.press(KeyCode::Tab);
+    h.press(KeyCode::Tab);
+    assert!(
+        h.text().contains(&format!("> {label} (w):")),
+        "ASCII focus marker in {}",
+        h.text()
+    );
+}
+
+#[test]
+fn a_game_with_its_rules_changed_is_not_searched_and_the_hint_says_so() {
+    let options = GameOptions {
+        klondike_passes: StockPasses::Three,
+        ..GameOptions::DEFAULT
+    };
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            winnable_only: true,
+            game_options: options,
+            ..Settings::default()
+        }),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+    let variant = Variant::Klondike(oxysol_core::DrawCount::Three);
+    h.focus_game_variant(variant);
+    assert!(
+        h.text().contains(t("menu.winnable.options_hint").as_ref()),
+        "{}",
+        h.text()
+    );
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::Board);
+    assert_eq!(h.app.board().session().map(|s| s.variant()), Some(variant));
+    assert!(
+        h.solver.borrow().submitted.is_empty(),
+        "no seed is queued for a changed-rules game"
+    );
 }
 
 #[test]

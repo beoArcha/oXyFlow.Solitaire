@@ -11,6 +11,8 @@ help = "Help"
 select_seed = "Kies een spel voor seed {seed}"
 version = "v{version}"
 variant_hint = "{level}: {description}"
+switch_line = "{label} ({key}): {on}  {off}"
+undo_label = "Ongedaan maken"
 
 favourites = "Favorieten"
 legend = "{star} populair   {favourite} favoriet ({key})"
@@ -100,7 +102,6 @@ label = "Zoeken"
 clear = "Esc wist"
 
 [winnable]
-button = "[ {key} Alleen winbare spellen: {state} ]"
 on_hint = "Aan: een nieuw spel zoekt naar een bewijsbaar winbaar spel; een getypte seed wordt direct gedeeld"
 off_hint = "Uit: een nieuw spel deelt elke deal uit, winbaar of niet"
 options_hint = "Aan: een nieuw spel zoekt een winbaar spel, behalve spellen met gewijzigde regels (Instellingen)"

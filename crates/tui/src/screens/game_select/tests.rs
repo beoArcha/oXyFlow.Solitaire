@@ -7,8 +7,8 @@ use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::test_support::{Harness, TRUE_COLOR};
 
-const UNDO_ON: &str = "[ Undo: on ]";
-const UNDO_OFF: &str = "[ Undo: off ]";
+const UNDO_ON: &str = "Undo (u): [On]   Off";
+const UNDO_OFF: &str = "Undo (u):  On   [Off]";
 
 fn select() -> Harness {
     let mut h = Harness::new();
@@ -56,10 +56,38 @@ fn the_u_key_switches_the_mode_and_it_is_remembered_in_the_settings() {
 #[test]
 fn a_click_on_the_toggle_switches_the_mode() {
     let mut h = select();
-    let (column, row) = h.find(UNDO_ON).unwrap_or_default();
+    let (column, row) = h.find("Undo (u)").unwrap_or_default();
     h.click(column + 2, row);
     assert!(h.text().contains(UNDO_OFF));
     assert!(!h.app.settings().undo_allowed);
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+}
+
+fn click_in_undo_line(h: &mut Harness, needle: &str, offset: u16) {
+    let found = h.lines().iter().enumerate().find_map(|(row, line)| {
+        if !line.contains("Undo (u)") {
+            return None;
+        }
+        let byte = line.find(needle)?;
+        let column = u16::try_from(line[..byte].chars().count()).ok()?;
+        Some((column + offset, u16::try_from(row).ok()?))
+    });
+    let (column, row) = found.unwrap_or_default();
+    h.click(column, row);
+}
+
+#[test]
+fn a_click_on_an_answer_sets_it_and_a_click_on_the_chosen_one_keeps_it() {
+    let mut h = select();
+    click_in_undo_line(&mut h, " Off", 2);
+    assert!(h.text().contains(UNDO_OFF));
+    assert!(!h.app.settings().undo_allowed);
+    click_in_undo_line(&mut h, "[Off]", 1);
+    assert!(h.text().contains(UNDO_OFF));
+    assert!(!h.app.settings().undo_allowed);
+    click_in_undo_line(&mut h, " On ", 1);
+    assert!(h.text().contains(UNDO_ON));
+    assert!(h.app.settings().undo_allowed);
     assert_eq!(h.app.screen(), Screen::GameSelect);
 }
 

@@ -9,13 +9,22 @@ use crate::screens::focus::marked_text;
 use crate::screens::variant_label_key;
 use crate::test_support::Harness;
 
-const TOGGLE_ON: &str = "[ Undo: on ]";
-const TOGGLE_OFF: &str = "[ Undo: off ]";
+const TOGGLE_ON: &str = "Undo (u): [On]   Off";
+const TOGGLE_OFF: &str = "Undo (u):  On   [Off]";
 fn winnable_off() -> String {
+    let on = t("settings.value.on").into_owned();
+    let off = t("settings.value.off").into_owned();
     tf(
-        "menu.winnable.button",
-        &[("key", "w"), ("state", &t("common.select.off"))],
+        "menu.switch_line",
+        &[
+            ("label", &t("settings.row.winnable_only")),
+            ("key", "w"),
+            ("on", &format!(" {on} ")),
+            ("off", &format!("[{off}]")),
+        ],
     )
+    .trim()
+    .to_owned()
 }
 
 fn select() -> Harness {
@@ -26,14 +35,19 @@ fn select() -> Harness {
 }
 
 fn focused(h: &mut Harness) -> Option<String> {
-    marked_text(&h.lines(), "►").map(|text| match text.strip_prefix('[') {
-        Some(_) => text,
-        None => {
-            let label = text.splitn(3, ' ').nth(2).unwrap_or_default().trim();
-            label
-                .strip_suffix(['█', '░', '#', ':'])
-                .map_or(label, str::trim_end)
-                .to_owned()
+    marked_text(&h.lines(), "►").map(|text| {
+        if text.contains(" (u):") || text.contains(" (w):") {
+            return text;
+        }
+        match text.strip_prefix('[') {
+            Some(_) => text,
+            None => {
+                let label = text.splitn(3, ' ').nth(2).unwrap_or_default().trim();
+                label
+                    .strip_suffix(['█', '░', '#', ':'])
+                    .map_or(label, str::trim_end)
+                    .to_owned()
+            }
         }
     })
 }
@@ -136,9 +150,9 @@ fn the_toggle_is_drawn_as_a_button_and_marked_only_while_focused() {
     let mut h = select();
     assert!(!h.text().contains("► [ Undo"));
     h.press(KeyCode::Tab);
-    assert!(h.text().contains("► [ Undo: on ]"));
+    assert!(h.text().contains("► Undo (u): [On]"));
     h.press(KeyCode::Tab);
-    assert!(!h.text().contains("► [ Undo"));
+    assert!(!h.text().contains("► Undo (u)"));
     assert!(h.text().contains(TOGGLE_ON));
 }
 

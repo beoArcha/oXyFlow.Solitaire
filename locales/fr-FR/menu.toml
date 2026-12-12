@@ -11,6 +11,8 @@ help = "Aide"
 select_seed = "Choisir un jeu pour la graine {seed}"
 version = "v{version}"
 variant_hint = "{level} : {description}"
+switch_line = "{label} ({key}) : {on}  {off}"
+undo_label = "Annuler"
 
 favourites = "Favoris"
 legend = "{star} populaire   {favourite} favori ({key})"
@@ -99,7 +101,6 @@ label = "Chercher"
 clear = "Échap efface"
 
 [winnable]
-button = "[ {key} Donnes gagnables uniquement : {state} ]"
 on_hint = "Activé : une nouvelle partie cherche une donne garantie gagnable ; une graine saisie est distribuée telle quelle"
 off_hint = "Désactivé : une nouvelle partie distribue n'importe quelle donne, gagnable ou non"
 options_hint = "Activé : une nouvelle partie cherche une donne gagnable, sauf les jeux aux règles changées (Réglages)"

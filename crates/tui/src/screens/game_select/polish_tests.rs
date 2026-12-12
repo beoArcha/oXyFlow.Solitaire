@@ -43,8 +43,25 @@ fn description_of_first_variant() -> String {
     )
 }
 
-fn winnable_button(state: &str) -> String {
-    tf("menu.winnable.button", &[("key", "w"), ("state", state)])
+fn winnable_button(chosen_on: bool) -> String {
+    let on_word = t("settings.value.on").into_owned();
+    let off_word = t("settings.value.off").into_owned();
+    let (on_shown, off_shown) = if chosen_on {
+        (format!("[{on_word}]"), format!(" {off_word} "))
+    } else {
+        (format!(" {on_word} "), format!("[{off_word}]"))
+    };
+    tf(
+        "menu.switch_line",
+        &[
+            ("label", &t("settings.row.winnable_only")),
+            ("key", "w"),
+            ("on", &on_shown),
+            ("off", &off_shown),
+        ],
+    )
+    .trim()
+    .to_owned()
 }
 
 fn footer_entries() -> Vec<String> {
@@ -130,13 +147,11 @@ fn an_empty_row_separates_the_favorites_from_the_first_family() {
 #[test]
 fn the_w_key_switches_the_winnable_deals_option() {
     let mut h = select(Locale::EnUs);
-    let off = t("common.select.off").into_owned();
-    let on = t("common.select.on").into_owned();
-    assert!(h.text().contains(&winnable_button(&off)));
+    assert!(h.text().contains(&winnable_button(false)));
     assert!(h.text().contains(t("menu.winnable.off_hint").as_ref()));
     h.type_char('w');
     assert!(h.app.settings().winnable_only);
-    assert!(h.text().contains(&winnable_button(&on)));
+    assert!(h.text().contains(&winnable_button(true)));
     assert!(h.text().contains(t("menu.winnable.on_hint").as_ref()));
     assert!(
         h.storage
@@ -147,7 +162,7 @@ fn the_w_key_switches_the_winnable_deals_option() {
     );
     h.type_char('w');
     assert!(!h.app.settings().winnable_only);
-    assert!(h.text().contains(&winnable_button(&off)));
+    assert!(h.text().contains(&winnable_button(false)));
 }
 
 #[test]
@@ -174,7 +189,7 @@ fn the_screen_fits_at_100_by_30_in_every_locale() {
         let mut h = select(locale);
         let text = h.text();
         let mut needles = footer_entries();
-        needles.push(winnable_button(&t("common.select.off")));
+        needles.push(winnable_button(false));
         needles.push(t("menu.winnable.off_hint").into_owned());
         needles.push(description_of_first_variant());
         for needle in needles {
@@ -183,6 +198,12 @@ fn the_screen_fits_at_100_by_30_in_every_locale() {
                 "{locale:?}: {needle:?} is not drawn"
             );
         }
+        h.type_char('w');
+        let on_line = winnable_button(true);
+        assert!(
+            h.text().contains(&on_line),
+            "{locale:?} on: {on_line:?} is not drawn at 100x30"
+        );
     }
     set_locale(Locale::EnUs);
 }
