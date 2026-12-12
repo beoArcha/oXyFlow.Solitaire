@@ -2,12 +2,13 @@
 //! search walks positions, never touches the engine, and hands back the engine moves of the path.
 
 mod beam;
-mod best_first;
-mod depth_first;
+mod complete;
 mod poll;
 mod step_buf;
 mod visited;
 mod weighted_best_first;
+
+use complete::{best_first, depth_first};
 
 pub(super) use beam::BeamConfig;
 pub(super) use beam::search as beam_search;

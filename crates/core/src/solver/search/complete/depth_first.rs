@@ -52,7 +52,7 @@ fn dead_root() -> Searched {
     }
 }
 
-pub(super) fn search<M: Model>(
+pub(in crate::solver::search) fn search<M: Model>(
     root: &M,
     prefix: &[Move],
     budget: u64,

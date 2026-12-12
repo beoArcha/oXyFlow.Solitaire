@@ -20,7 +20,7 @@ pub(in crate::solver) trait Store<M> {
     fn restore(&self, kept: &Self::Kept) -> Option<M>;
 }
 
-pub(super) struct Whole;
+pub(in crate::solver::search) struct Whole;
 
 impl<M: Clone> Store<M> for Whole {
     type Kept = M;
@@ -48,7 +48,7 @@ const CHUNK: usize = 4096;
 /// doubles with an old+new copy at its peak.
 pub(super) const INITIAL_HEAP_CAPACITY: usize = 4096;
 
-pub(super) fn new_open_heap(max_capacity: usize) -> BinaryHeap<Reverse<(u32, Reverse<u32>)>> {
+pub(in crate::solver::search) fn new_open_heap(max_capacity: usize) -> BinaryHeap<Reverse<(u32, Reverse<u32>)>> {
     BinaryHeap::with_capacity(max_capacity.min(INITIAL_HEAP_CAPACITY))
 }
 
@@ -59,7 +59,7 @@ fn grow_open_heap(open: &mut BinaryHeap<Reverse<(u32, Reverse<u32>)>>, max_capac
 }
 
 #[inline]
-pub(super) fn push_open(
+pub(in crate::solver::search) fn push_open(
     open: &mut BinaryHeap<Reverse<(u32, Reverse<u32>)>>,
     max_capacity: usize,
     entry: Reverse<(u32, Reverse<u32>)>,
@@ -71,24 +71,24 @@ pub(super) fn push_open(
 }
 
 /// A list that only grows, in chunks: a `Vec` holds the old and the new copy while it grows.
-pub(super) struct Chunks<T> {
+pub(in crate::solver::search) struct Chunks<T> {
     chunks: Vec<Vec<T>>,
     len: usize,
 }
 
 impl<T> Chunks<T> {
-    pub(super) fn new() -> Self {
+    pub(in crate::solver::search) fn new() -> Self {
         Self {
             chunks: Vec::new(),
             len: 0,
         }
     }
 
-    pub(super) fn len(&self) -> usize {
+    pub(in crate::solver::search) fn len(&self) -> usize {
         self.len
     }
 
-    pub(super) fn push(&mut self, value: T) {
+    pub(in crate::solver::search) fn push(&mut self, value: T) {
         if self.len.is_multiple_of(CHUNK) {
             self.chunks.push(Vec::with_capacity(CHUNK));
         }
@@ -98,7 +98,7 @@ impl<T> Chunks<T> {
         }
     }
 
-    pub(super) fn get(&self, at: usize) -> Option<&T> {
+    pub(in crate::solver::search) fn get(&self, at: usize) -> Option<&T> {
         self.chunks.get(at / CHUNK)?.get(at % CHUNK)
     }
 }
@@ -150,7 +150,7 @@ impl<M: Model, S: Store<M>> Tree<'_, M, S> {
     }
 }
 
-pub(super) fn search<M: Model, S: Store<M>>(
+pub(in crate::solver::search) fn search<M: Model, S: Store<M>>(
     root: &M,
     prefix: &[Move],
     store: &S,
