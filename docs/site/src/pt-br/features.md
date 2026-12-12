@@ -34,7 +34,7 @@ Toda distribuição tem uma **semente**. Copie-a com `c` para repetir a distribu
 
 - **Apenas jogos vencíveis.** Um novo jogo pode esperar por uma distribuição que o resolvedor integrado comprovou como
   vencível. O resolvedor conhece cada carta, então "vencível" significa que a distribuição pode ser vencida, não que
-  seja fácil. Ligue ou desligue com `w` no menu de jogos.
+  seja fácil. Ligue ou desligue com `w` no menu de jogos ou em Configurações, Jogabilidade.
 - **Vencível?** Durante o jogo, `w` faz ao resolvedor duas perguntas de uma vez e mostra as duas respostas na mesa: se
   esta distribuição pode ser vencida (`Este jogo:`) e se ela ainda pode ser vencida de onde você está (`Daqui:`). Cada
   resposta é vencível, não vencível ou incerto, com um sinal além de uma cor.
@@ -69,6 +69,9 @@ Escorpião.
   jogo. Pode ser desligada em Configurações, Jogabilidade e nas opções rápidas; a mesa então diz que o jogo não
   pode mais ser vencido e nomeia essas teclas, e uma dica (`h`) abre a janela.
 - **Desfazer e refazer** (`u`, `r`), com uma opção para jogar sem desfazer.
+- **Exportar a partida** (`x`): salva a partida que você está jogando como um arquivo JSON que uma pessoa ou uma IA
+  pode ler, na pasta `snapshots`, ao lado do jogo salvo. As cartas viradas para baixo ficam ocultas nele. A linha
+  sob a mesa mostra o nome do arquivo.
 
 ## Teclado e mouse
 
@@ -93,16 +96,16 @@ Configurações tem cinco abas:
   menu, os gêneros musicais, onde a música toca, se a música suaviza na vitória e as celebrações de vitória. O timbre muda
   o som de cada efeito e de cada peça; os gêneros escolhem quais peças tocam.
 - **Jogabilidade** guarda as ajudas: os painéis guia e de movimentos, a conclusão automática, a jogada rápida, a tecla
-  descarte, o diálogo sem jogadas, as sete [opções de regra](#opções-de-regra) e a limpeza do histórico e das
-  estatísticas.
+  descarte, o diálogo sem jogadas, só distribuições vencíveis, as sete [opções de regra](#opções-de-regra) e a limpeza
+  do histórico e das estatísticas.
 
 Uma prévia ao lado da lista mostra uma mudança antes de você mantê-la em Populares, Cartas e Tela. A lista fica no
 lugar enquanto você muda um valor. Som e Jogabilidade não têm prévia e centralizam a lista.
 
 ## Cartas e mesa
 
-- **Sete estilos de face**: Internacional, Francês, Alemão, Italiano, Espanhol, Suíço e Húngaro, cada um com seus
-  próprios símbolos de naipe ou letras das figuras.
+- **Oito estilos de face**: Internacional, Francês, Alemão, Italiano, Espanhol, Suíço, Húngaro e Russo, cada um com
+  seus próprios símbolos de naipe ou letras das figuras.
 - **Dois estilos de verso** (Treliça e Ornamento) e a **cor dos versos** do tema, Monokai ou Dracula.
 - **Cor das faces**: a do tema, branco, marfim, cinza claro ou escuro.
 - **Cor da mesa**: a do tema, feltro verde, azul, vermelho, cinza, marrom ou preto. **Textura da mesa**: lisa, feltro ou
