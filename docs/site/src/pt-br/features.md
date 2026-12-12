@@ -35,7 +35,7 @@ Toda distribuição tem uma **semente**. Copie-a com `c` para repetir a distribu
 - **Apenas jogos vencíveis.** Um novo jogo pode esperar por uma distribuição que o resolvedor integrado comprovou como
   vencível. O resolvedor conhece cada carta, então "vencível" significa que a distribuição pode ser vencida, não que
   seja fácil. Ligue ou desligue com `w` no menu de jogos ou em Configurações, Jogabilidade. O menu de jogos marca
-  cada jogo sem tal busca, inclusive um cujas regras você alterou.
+  os jogos que não têm essa busca, inclusive aqueles cujas regras você alterou.
 - **Vencível?** Durante o jogo, `w` faz ao resolvedor duas perguntas de uma vez e mostra as duas respostas na mesa: se
   esta distribuição pode ser vencida (`Este jogo:`) e se ela ainda pode ser vencida de onde você está (`Daqui:`). Cada
   resposta é vencível, não vencível ou incerto, com um sinal além de uma cor.
@@ -71,10 +71,10 @@ Escorpião.
   pode mais ser vencido e nomeia essas teclas, e uma dica (`h`) abre a janela.
 - **Desfazer e refazer** (`u`, `r`), com uma opção para jogar sem desfazer.
 - **Exportar a partida** (`x`): salva a partida que você está jogando como um arquivo que uma pessoa ou uma IA pode
-  ler, na pasta `snapshots`, ao lado do jogo salvo. A linha sob a mesa mostra o nome do arquivo. Configurações,
-  Jogabilidade tem duas opções para ele. A visão é Jogador, apenas o que você pode ver na mesa, ou Completa, com as
-  cartas viradas para baixo, o monte em ordem, a semente e cada jogada. O formato é JSON ou TOML, com os mesmos
-  dados.
+  ler, na pasta `snapshots`, ao lado do jogo salvo. A linha sob a mesa mostra o nome do arquivo. Em
+  Configurações, Jogabilidade, você escolhe a visão e o formato. A visão Jogador contém apenas o que você pode ver na
+  mesa; a visão Completa inclui também as cartas viradas para baixo, o monte em ordem, a semente e todas as jogadas. O
+  formato é JSON ou TOML, com os mesmos dados.
 
 ## Teclado e mouse
 
@@ -98,7 +98,7 @@ Configurações tem cinco abas:
 - **Som** guarda o timbre, o som geral, um interruptor e um nível para música e para os efeitos de jogo, de vitória e de
   menu, os gêneros musicais, onde a música toca, se a música suaviza na vitória e as celebrações de vitória. O timbre muda
   o som de cada efeito e de cada peça; os gêneros escolhem quais peças tocam. O botão no fim de uma linha toca uma
-  amostra dela e para de novo; `p` faz o mesmo com a linha escolhida.
+  amostra, e outro clique a interrompe; `p` faz o mesmo com a linha escolhida.
 - **Jogabilidade** guarda as ajudas: os painéis guia e de movimentos, a conclusão automática, a jogada rápida, a tecla
   descarte, o diálogo sem jogadas, só distribuições vencíveis, a visão e o formato da partida exportada, as sete
   [opções de regra](#opções-de-regra) e a limpeza

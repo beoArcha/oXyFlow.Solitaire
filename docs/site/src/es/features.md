@@ -35,7 +35,7 @@ Cada reparto tiene una **semilla**. Cópiala con `c` para repetir el reparto o c
 - **Solo partidas ganables.** Una partida nueva puede esperar a un reparto que el solucionador integrado haya
   demostrado ganable. El solucionador conoce todas las cartas, así que "ganable" significa que el reparto se puede
   ganar, no que sea fácil. Se activa con `w` en el menú de juegos o en Ajustes, pestaña Juego. El menú de juegos marca
-  cada juego sin tal búsqueda, también uno cuyas reglas has cambiado.
+  los juegos que no tienen esa búsqueda, también aquellos cuyas reglas has cambiado.
 - **¿Es ganable?** Durante una partida, `w` hace dos preguntas al solucionador a la vez y muestra ambas respuestas en
   el tablero: si esta partida se puede ganar (`Partida:`) y si todavía se puede ganar desde donde estás
   (`Desde aquí:`). Cada respuesta es ganable, no ganable o desconocida, con un signo además de un color.
@@ -72,9 +72,9 @@ excepto en la familia Escorpión.
 - **Deshacer y rehacer** (`u`, `r`), con una opción para jugar sin deshacer.
 - **Exportar la partida** (`x`): guarda la partida que estás jugando como un archivo que una persona o una IA pueden
   leer, en la carpeta `snapshots` junto a la partida guardada. La línea bajo el tablero indica el nombre del archivo.
-  Ajustes, pestaña Juego tiene dos opciones para ello. La vista es Jugador, solo lo que puedes ver en la mesa, o
-  Completa, con las cartas boca abajo, el mazo en orden, la semilla y cada jugada. El formato es JSON o TOML, con los
-  mismos datos.
+  En Ajustes, pestaña Juego, eliges la vista y el formato. La vista Jugador contiene solo lo que puedes ver en la mesa;
+  la vista Completa añade las cartas boca abajo, el mazo en orden, la semilla y todas las jugadas. El formato es JSON o
+  TOML, con los mismos datos.
 
 ## Teclado y ratón
 
@@ -98,7 +98,7 @@ Ajustes tiene cinco pestañas:
 - **Sonido** contiene el timbre, el sonido general, un interruptor y un nivel para la música y los efectos de juego,
   de victoria y del menú, los géneros musicales, dónde suena la música, si la música baja al ganar y las
   celebraciones de victoria. El timbre cambia cómo suena cada efecto y cada pieza; los géneros eligen qué piezas
-  suenan. El botón al final de una fila reproduce una muestra de esa fila y la detiene de nuevo; `p` hace lo mismo con
+  suenan. El botón al final de una fila reproduce una muestra, y otro clic la detiene; `p` hace lo mismo con
   la fila elegida.
 - **Juego** contiene las ayudas: los paneles de guía y de jugadas posibles, autoterminar, la jugada rápida, la tecla
   descarte, el diálogo sin jugadas, solo repartos ganables, la vista y el formato de la partida exportada, las siete
