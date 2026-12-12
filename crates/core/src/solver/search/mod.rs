@@ -12,12 +12,12 @@ mod weighted_best_first;
 
 pub(super) use beam::BeamConfig;
 pub(super) use beam::search as beam_search;
-#[cfg(test)]
-pub(super) use complete::{run_best_first_whole, run_stored};
 pub(in crate::solver) use complete::{
-    Exhausted, Store, run, run_depth_first_then_stored, run_depth_first_table, run_pruned,
+    Exhausted, Store, run, run_depth_first_table, run_depth_first_then_stored, run_pruned,
     run_stored_settled,
 };
+#[cfg(test)]
+pub(super) use complete::{run_best_first_whole, run_stored};
 pub(in crate::solver) use step_buf::StepBuf;
 pub(super) use weighted_best_first::WeightedConfig;
 pub(super) use weighted_best_first::search as weighted_best_first_search;

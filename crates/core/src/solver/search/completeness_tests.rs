@@ -76,7 +76,9 @@ impl<M: Model> Store<M> for ModelStore<'_> {
     type Kept = M;
 
     fn keep(&self, position: M) -> Option<M> {
-        self.counters.keep_calls.set(self.counters.keep_calls.get() + 1);
+        self.counters
+            .keep_calls
+            .set(self.counters.keep_calls.get() + 1);
         if position.is_dead() {
             self.counters
                 .dead_keep_calls
@@ -187,7 +189,11 @@ fn best_first_skips_dead_children_before_counting_storing_or_inserting() {
     let counters = CountingStore::new();
     let searched = run_stored(
         &root,
-        |_| Some(ModelStore { counters: &counters }),
+        |_| {
+            Some(ModelStore {
+                counters: &counters,
+            })
+        },
         2,
         NO_FINISH,
     );
@@ -212,7 +218,11 @@ fn run_exhausts_dead_root_without_hashing_storing_or_expanding() {
     let counters = CountingStore::new();
     let stored = run_stored(
         &root,
-        |_| Some(ModelStore { counters: &counters }),
+        |_| {
+            Some(ModelStore {
+                counters: &counters,
+            })
+        },
         100,
         NO_FINISH,
     );
@@ -262,8 +272,15 @@ fn pruned_drivers_return_out_of_budget_when_live_space_is_exhausted() {
         children: 4,
         stratum: |_: &FiniteDeadEnd| 0,
     };
-    let weighted_direct =
-        weighted_best_first_search::<FiniteDeadEnd, Whole>(&root, &[], None, 1, 100, weighted, NO_FINISH);
+    let weighted_direct = weighted_best_first_search::<FiniteDeadEnd, Whole>(
+        &root,
+        &[],
+        None,
+        1,
+        100,
+        weighted,
+        NO_FINISH,
+    );
     assert!(is_pruned_out_of_budget(&weighted_direct.outcome));
     assert_eq!(weighted_direct.nodes, 2);
 

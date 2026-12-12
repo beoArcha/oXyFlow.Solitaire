@@ -48,7 +48,9 @@ const CHUNK: usize = 4096;
 /// doubles with an old+new copy at its peak.
 pub(super) const INITIAL_HEAP_CAPACITY: usize = 4096;
 
-pub(in crate::solver::search) fn new_open_heap(max_capacity: usize) -> BinaryHeap<Reverse<(u32, Reverse<u32>)>> {
+pub(in crate::solver::search) fn new_open_heap(
+    max_capacity: usize,
+) -> BinaryHeap<Reverse<(u32, Reverse<u32>)>> {
     BinaryHeap::with_capacity(max_capacity.min(INITIAL_HEAP_CAPACITY))
 }
 

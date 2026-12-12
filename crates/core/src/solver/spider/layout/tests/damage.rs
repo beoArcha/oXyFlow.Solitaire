@@ -191,8 +191,15 @@ fn a_damaged_code_or_failed_keep_ends_weighted_search_as_out_of_budget() {
         keeps_left: Cell::new(NEVER),
         restores_left: Cell::new(0),
     };
-    let on_restore =
-        weighted_best_first_search(&root, &[], Some(&faulty_restore), 1, 5_000, config, NO_FINISH);
+    let on_restore = weighted_best_first_search(
+        &root,
+        &[],
+        Some(&faulty_restore),
+        1,
+        5_000,
+        config,
+        NO_FINISH,
+    );
     assert!(matches!(on_restore.outcome, PrunedOutcome::OutOfBudget));
     assert_eq!(on_restore.nodes, 1);
 

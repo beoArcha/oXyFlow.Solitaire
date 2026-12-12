@@ -67,7 +67,10 @@ fn search(piles: &[PileSnapshot]) -> Outcome {
 
 #[test]
 fn a_card_without_a_second_partner_is_unwinnable() {
-    assert!(matches!(search(&small_pyramid(vec![])), Outcome::Exhausted(_)));
+    assert!(matches!(
+        search(&small_pyramid(vec![])),
+        Outcome::Exhausted(_)
+    ));
 }
 
 #[test]
