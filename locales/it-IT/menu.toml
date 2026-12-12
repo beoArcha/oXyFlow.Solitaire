@@ -104,6 +104,7 @@ clear = "Esc cancella"
 on_hint = "Attivo: una nuova partita cerca una mano dimostrata risolvibile; un seed digitato viene distribuito così com'è"
 off_hint = "Disattivo: una nuova partita distribuisce qualsiasi mano, risolvibile o no"
 options_hint = "Attivo: una nuova partita cerca una smazzata vincibile, tranne i giochi con regole cambiate (Impostazioni)"
+no_search_hint = "Attivo, ma questo gioco non ha ricerca: può uscire qualsiasi smazzata"
 
 [low_vision]
 prompt = "Modalità ipovisione? (contrasto 7:1, carte grandi, grassetto)"

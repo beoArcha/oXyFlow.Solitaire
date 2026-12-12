@@ -1,7 +1,8 @@
 //! The two switches under the variants list and the hints that explain them. Each switch shows both
 //! answers; the chosen one is bracketed, so the state reads by shape in both glyph modes too.
 
-use oxysol_core::GameOptions;
+use oxysol_core::solver::has_model;
+use oxysol_core::{GameOptions, Variant};
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::Style;
@@ -15,6 +16,7 @@ use crate::mouse::contains;
 use crate::screens::ViewCtx;
 use crate::screens::focus::{button_style, marker};
 use crate::settings::Settings;
+use crate::solver::solver_covers;
 use crate::theme::Token;
 
 use super::{Effect, Focus, GameSelect};
@@ -145,13 +147,14 @@ pub(super) fn draw_winnable(
     )
 }
 
-/// The hint under the winnable toggle. With a rule option changed in the settings, the hint says
-/// that those games deal any deal: the solver models the default rules only (T-53).
-fn winnable_hint(on: bool, options: GameOptions) -> String {
-    let key = match (on, options.is_default()) {
+/// The hint under the winnable toggle, of the focused game (T-53, P8-71).
+fn winnable_hint(on: bool, focused: Option<Variant>, options: GameOptions) -> String {
+    let key = match (on, focused) {
         (false, _) => "menu.winnable.off_hint",
-        (true, true) => "menu.winnable.on_hint",
-        (true, false) => "menu.winnable.options_hint",
+        (true, None) => "menu.winnable.on_hint",
+        (true, Some(variant)) if solver_covers(variant, options) => "menu.winnable.on_hint",
+        (true, Some(variant)) if has_model(variant) => "menu.winnable.options_hint",
+        (true, Some(_)) => "menu.winnable.no_search_hint",
     };
     t(key).into_owned()
 }
@@ -160,6 +163,7 @@ pub(super) fn draw_hints(
     frame: &mut Frame,
     undo_area: Rect,
     winnable_area: Option<Rect>,
+    focused: Option<Variant>,
     ctx: &ViewCtx<'_>,
 ) {
     let key = primary_key(GameSelectCommand::ToggleUndo).unwrap_or_default();
@@ -170,7 +174,11 @@ pub(super) fn draw_hints(
         draw_centered(
             frame,
             area,
-            winnable_hint(ctx.settings.winnable_only, ctx.settings.game_options),
+            winnable_hint(
+                ctx.settings.winnable_only,
+                focused,
+                ctx.settings.game_options,
+            ),
             muted,
         );
     }

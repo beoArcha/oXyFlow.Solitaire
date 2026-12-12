@@ -17,12 +17,11 @@ use crate::action::Action;
 use crate::action::{GameSelectCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::settings::GameGroup;
-use crate::solver::slow_to_prove;
+use crate::solver::{slow_to_prove, solver_covers};
 use crate::widgets::footer::FooterMap;
 #[cfg(test)]
 use crate::widgets::footer::KeyHint;
-use oxysol_core::Variant;
-use oxysol_core::solver::has_model;
+use oxysol_core::{GameOptions, Variant};
 
 mod catalog;
 mod draw;
@@ -143,11 +142,11 @@ pub(super) fn expected_switch_line(label_key: &str, key: &str, chosen_on: bool) 
 
 /// The name of `variant` in the list. With winnable deals on, it also says when the search can
 /// take long or that the game has none.
-fn label_of(variant: Variant, winnable: bool) -> String {
+fn label_of(variant: Variant, winnable: bool, options: GameOptions) -> String {
     let name = t(variant_label_key(variant));
     if !winnable {
         name.into_owned()
-    } else if !has_model(variant) {
+    } else if !solver_covers(variant, options) {
         tf("common.select.no_search", &[("variant", &name)])
     } else if slow_to_prove(variant) {
         tf("common.select.slow_search", &[("variant", &name)])

@@ -104,6 +104,7 @@ clear = "Esc borra"
 on_hint = "Activado: una partida nueva busca una mano con victoria demostrada; una semilla escrita se reparte tal cual"
 off_hint = "Desactivado: una partida nueva reparte cualquier mano, ganable o no"
 options_hint = "Activado: una partida nueva busca un reparto ganable, salvo juegos con reglas cambiadas (Ajustes)"
+no_search_hint = "Activado, pero este juego no tiene búsqueda: puede salir cualquier reparto"
 
 [low_vision]
 prompt = "¿Modo baja visión? (contraste 7:1, cartas grandes, negrita)"
