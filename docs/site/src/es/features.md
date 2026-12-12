@@ -34,7 +34,8 @@ Cada reparto tiene una **semilla**. Cópiala con `c` para repetir el reparto o c
 
 - **Solo partidas ganables.** Una partida nueva puede esperar a un reparto que el solucionador integrado haya
   demostrado ganable. El solucionador conoce todas las cartas, así que "ganable" significa que el reparto se puede
-  ganar, no que sea fácil. Se activa con `w` en el menú de juegos o en Ajustes, pestaña Juego.
+  ganar, no que sea fácil. Se activa con `w` en el menú de juegos o en Ajustes, pestaña Juego. El menú de juegos marca
+  cada juego sin tal búsqueda, también uno cuyas reglas has cambiado.
 - **¿Es ganable?** Durante una partida, `w` hace dos preguntas al solucionador a la vez y muestra ambas respuestas en
   el tablero: si esta partida se puede ganar (`Partida:`) y si todavía se puede ganar desde donde estás
   (`Desde aquí:`). Cada respuesta es ganable, no ganable o desconocida, con un signo además de un color.
@@ -69,9 +70,11 @@ excepto en la familia Escorpión.
   y una nueva partida. Se puede desactivar en Ajustes, pestaña Juego, y en las opciones rápidas; el tablero dice
   entonces que la partida ya no se puede ganar y nombra esas teclas, y una pista (`h`) abre la ventana.
 - **Deshacer y rehacer** (`u`, `r`), con una opción para jugar sin deshacer.
-- **Exportar la partida** (`x`): guarda la partida que estás jugando como un archivo JSON que una persona o una IA
-  pueden leer, en la carpeta `snapshots` junto a la partida guardada. Las cartas boca abajo siguen ocultas en él. La
-  línea bajo el tablero indica el nombre del archivo.
+- **Exportar la partida** (`x`): guarda la partida que estás jugando como un archivo que una persona o una IA pueden
+  leer, en la carpeta `snapshots` junto a la partida guardada. La línea bajo el tablero indica el nombre del archivo.
+  Ajustes, pestaña Juego tiene dos opciones para ello. La vista es Jugador, solo lo que puedes ver en la mesa, o
+  Completa, con las cartas boca abajo, el mazo en orden, la semilla y cada jugada. El formato es JSON o TOML, con los
+  mismos datos.
 
 ## Teclado y ratón
 
@@ -95,9 +98,11 @@ Ajustes tiene cinco pestañas:
 - **Sonido** contiene el timbre, el sonido general, un interruptor y un nivel para la música y los efectos de juego,
   de victoria y del menú, los géneros musicales, dónde suena la música, si la música baja al ganar y las
   celebraciones de victoria. El timbre cambia cómo suena cada efecto y cada pieza; los géneros eligen qué piezas
-  suenan.
+  suenan. El botón al final de una fila reproduce una muestra de esa fila y la detiene de nuevo; `p` hace lo mismo con
+  la fila elegida.
 - **Juego** contiene las ayudas: los paneles de guía y de jugadas posibles, autoterminar, la jugada rápida, la tecla
-  descarte, el diálogo sin jugadas, solo repartos ganables, las siete [opciones de reglas](#opciones-de-reglas) y el
+  descarte, el diálogo sin jugadas, solo repartos ganables, la vista y el formato de la partida exportada, las siete
+  [opciones de reglas](#opciones-de-reglas) y el
   borrado del historial y las estadísticas.
 
 Una vista previa junto a la lista muestra un cambio antes de que lo conserves en Populares, Cartas y Pantalla. La
