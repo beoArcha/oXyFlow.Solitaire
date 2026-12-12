@@ -13,11 +13,6 @@ use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKin
 
 const FIRST_VARIANT: Variant = Variant::Klondike(DrawCount::One);
 
-fn start_first_game(h: &mut Harness) {
-    h.press(KeyCode::Enter);
-    h.press(KeyCode::Enter);
-}
-
 fn saved_game(variant: Variant, seed: u64) -> SavedGame {
     SavedGame {
         id: crate::storage::GameId(7),
@@ -30,7 +25,7 @@ fn saved_game(variant: Variant, seed: u64) -> SavedGame {
 #[test]
 fn starting_a_game_uses_the_injected_seed_and_records_it() {
     let mut h = Harness::new();
-    start_first_game(&mut h);
+    h.start_first_game();
     assert_eq!(h.app.screen(), Screen::Board);
     let session = h.app.board().session();
     assert!(session.is_some_and(|s| s.variant() == FIRST_VARIANT && s.seed() == 42));
@@ -59,7 +54,7 @@ fn every_variant_can_be_started_from_the_list() {
 fn a_game_that_cannot_be_recorded_still_starts_with_an_alert() {
     let mut h = Harness::new();
     h.storage.borrow_mut().failing = true;
-    start_first_game(&mut h);
+    h.start_first_game();
     assert_eq!(h.app.screen(), Screen::Board);
     assert!(matches!(
         h.app.modal(),
@@ -72,7 +67,7 @@ fn a_game_that_cannot_be_recorded_still_starts_with_an_alert() {
 #[test]
 fn the_clock_runs_on_the_board_and_stops_in_modals() {
     let mut h = Harness::new();
-    start_first_game(&mut h);
+    h.start_first_game();
     h.advance(65);
     assert!(h.text().contains("seed 42 | Time 1:05"));
     h.type_char('?');
@@ -86,7 +81,7 @@ fn the_clock_runs_on_the_board_and_stops_in_modals() {
 #[test]
 fn leaving_the_board_stops_the_clock() {
     let mut h = Harness::new();
-    start_first_game(&mut h);
+    h.start_first_game();
     h.advance(10);
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::MainMenu);

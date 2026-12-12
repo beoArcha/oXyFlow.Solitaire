@@ -30,8 +30,7 @@ fn type_text(h: &mut Harness, text: &str) {
 
 /// Opens "New game from seed": the game list comes first.
 fn open_game_list(h: &mut Harness) {
-    h.press(KeyCode::Down);
-    h.press(KeyCode::Enter);
+    h.open_menu_entry("new_game_from_seed");
 }
 
 /// The typing page of the first game: the game list, the first game, then "Type a seed".
@@ -43,6 +42,27 @@ fn open_typing(h: &mut Harness) {
 
 #[test]
 fn every_item_is_reached_by_keyboard() {
+    let offered: Vec<items::MenuItem> = items::MenuItem::ALL
+        .into_iter()
+        .filter(|item| item.offered(false))
+        .collect();
+    let mut walked = Harness::new();
+    let mut visited = Vec::new();
+    for _ in 0..offered.len() {
+        visited.push(walked.app.menu_index());
+        walked.press(KeyCode::Down);
+    }
+    assert_eq!(
+        visited,
+        (0..offered.len()).map(Some).collect::<Vec<_>>(),
+        "the walk visits exactly the entries the menu offers"
+    );
+    assert_eq!(
+        walked.app.menu_index(),
+        None,
+        "Down on the last entry leaves the item list"
+    );
+
     let mut h = Harness::new();
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::GameSelect);

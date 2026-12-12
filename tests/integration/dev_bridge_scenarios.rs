@@ -8,7 +8,9 @@ use std::path::{Path, PathBuf};
 use oxysol::dev_bridge::protocol::Command;
 use serde_json::{Value, json};
 
-use super::support::program::{path_arg, png_size, read_bytes, read_json, run_script, stderr_of};
+use super::support::program::{
+    bridge_responses, path_arg, png_size, read_bytes, read_json, read_text, run_script, stderr_of,
+};
 
 const MAX_NAME_LEN: usize = 64;
 const FORBIDDEN_KEYS: [&str; 4] = ["cols", "rows", "x", "y"];
@@ -155,6 +157,72 @@ fn a_baseline_scenario_runs_at_100x30_with_clean_manifest_and_identical_svgs() -
             read_bytes(&second.join(svg_rel))?,
             "{svg_rel}"
         );
+    }
+    Ok(())
+}
+
+/// The scenarios that walk a menu, which reach it by id.
+const MENU_SCENARIOS: [&str; 4] = [
+    "achievements.jsonl",
+    "game_select.jsonl",
+    "settings.jsonl",
+    "stats.jsonl",
+];
+
+fn commands_of(name: &str) -> Result<Vec<Command>, String> {
+    let path = scenarios_dir().join(name);
+    read_text(&path)?
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| {
+            serde_json::from_str(line).map_err(|err| format!("{}: {line}: {err}", path.display()))
+        })
+        .collect()
+}
+
+#[test]
+fn the_menu_scenarios_never_count_key_presses() -> Result<(), String> {
+    for name in MENU_SCENARIOS {
+        for cmd in commands_of(name)? {
+            if let Command::Key(args) = cmd {
+                assert!(
+                    !matches!(args.key.as_str(), "Down" | "Up"),
+                    "{name}: `{}` counts key presses instead of naming an entry",
+                    args.key
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn the_settings_scenario_reaches_its_tabs_with_a_longer_menu_too() -> Result<(), String> {
+    let mut lines = vec![
+        json!({"cmd":"start","game":"klondike","seed":7,"include_state":false}).to_string(),
+        json!({"cmd":"key","key":"Esc","include_state":false}).to_string(),
+    ];
+    let mut ids: Vec<String> = Vec::new();
+    for cmd in commands_of("settings.jsonl")? {
+        if let Command::Action(args) = cmd {
+            lines.push(json!({"cmd":"action","id":args.id,"include_state":true}).to_string());
+            ids.push(args.id);
+        }
+    }
+    lines.push(json!({"cmd":"quit"}).to_string());
+    let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
+
+    let (code, responses) = bridge_responses(&["--dev-bridge"], &refs)?;
+    assert_eq!(code, 0);
+    assert!(responses.iter().all(|response| response["ok"] == true));
+    assert_eq!(responses[2]["state"]["screen"], "settings");
+    assert_eq!(
+        responses[2]["frame_id"], 7,
+        "the saved game puts Resume and one row before every entry"
+    );
+    assert_eq!(ids[0], "settings");
+    for (index, id) in ids.iter().enumerate().skip(1) {
+        assert_eq!(responses[index + 2]["state"]["mode"], id.as_str());
     }
     Ok(())
 }

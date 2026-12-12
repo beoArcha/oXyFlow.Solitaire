@@ -5,11 +5,17 @@ dialogs and game boards across terminal sizes.
 
 ## Running the pack
 
-Run every scenario at all four baseline viewports (`80x24`, `100x30`, `120x40`, `160x50`):
+Run every scenario at all three baseline viewports (`100x30`, `120x40`, `160x50`):
 
 ```sh
-cargo xtask scenarios
+cargo xtask-art scenarios
 ```
+
+A scenario that opens a screen entry by id (`action`) cannot run at a viewport smaller than the
+game's minimum grid (`100x30`, `oxysol_tui::widgets::too_small`): there the app takes no key at all
+and every frame is the too-small notice. The runner skips that pair with a line saying so, and a
+smaller viewport passed on `--viewport` is skipped the same way. A scenario that only presses keys
+still runs, and its frames at such a size show the too-small notice — the pack keeps that picture.
 
 Select viewports, an output folder, or specific scenarios by name (the file name without `.jsonl`):
 
@@ -23,9 +29,8 @@ Output is written to `<out>/<cols>x<rows>/<scenario>/` (by default
 `manifest.json`. Running twice into the same folder
 replaces the earlier run's output.
 
-At `80x24`, every frame shows the too-small notice; at `100x30` and `120x40`, docked help stays
-centred because docking requires at least 130 columns, and `g` / `v` open modal windows instead
-of toggling side panels.
+At `100x30` and `120x40`, docked help stays centred because docking requires at least 130 columns,
+and `g` / `v` open modal windows instead of toggling side panels.
 
 ## Scenarios
 

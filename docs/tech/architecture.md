@@ -1333,7 +1333,7 @@ per-section start, length, peak voices, peak before the synth limiter and RMS lo
 | `cargo xtask affected --base <ref>` | the affected packages, `*` for all, `docs` when only `*.md`, `docs/**` (not `docs/site/**`), `LICENSE` or `.github/pull_request_template.md` changed | `pr.yml`, `check --pr` |
 | `cargo xtask check` | everything: `mst check` in static gates, all test targets and `sync-metadata --check` | `main.yml` and `release.yml` on three systems |
 | `cargo xtask report` | prints `target/check-result.txt` (written by every `check`) as Markdown for the PR body | local |
-| `cargo xtask scenarios` | builds `oxysol` with `dev-bridge` and runs `dev/scenarios/*.jsonl` at `80x24`, `100x30`, `120x40` and `160x50` | local, after interface changes |
+| `cargo xtask-art scenarios` | builds `oxysol` with `dev-bridge` and runs `dev/scenarios/*.jsonl` at `100x30`, `120x40` and `160x50`; a smaller viewport is skipped for a scenario that opens entries by id, because the game takes no key below its minimum grid (`oxysol_tui::widgets::too_small`) | local, after interface changes |
 | `cargo xtask-art locale-diff [<lang>] [--ref <git-ref>]` | missing, extra and placeholder-mismatched keys of a locale against `en-US` (plural-aware) | local, translations |
 
 The commands that need the application crates or the snapshot renderer (`icon`, `locale-diff`, `screenshots`) sit behind

@@ -25,11 +25,6 @@ fn harness_with(winnable_only: bool, width: u16, height: u16) -> Harness {
     Harness::with(storage, TRUE_COLOR, width, height)
 }
 
-fn start_first_game(h: &mut Harness) {
-    h.press(KeyCode::Enter);
-    h.press(KeyCode::Enter);
-}
-
 fn tick(h: &mut Harness) {
     h.send(Input::Tick);
 }
@@ -63,7 +58,7 @@ fn proofs(h: &Harness) -> Vec<Option<Proof>> {
 fn the_search_stops_at_the_nth_seed_and_deals_it_marked_winnable() {
     let mut h = harness_with(true, 120, 40);
     h.solver.borrow_mut().accept_nth = Some(3);
-    start_first_game(&mut h);
+    h.start_first_game();
     assert_eq!(h.app.screen(), Screen::Board);
     assert!(h.app.modal().is_none());
     assert_eq!(seed_of_board(&h), Some(44));
@@ -78,7 +73,7 @@ fn the_search_stops_at_the_nth_seed_and_deals_it_marked_winnable() {
 fn the_search_shows_progress_and_a_cancelled_search_deals_nothing() {
     let mut h = harness_with(true, 120, 40);
     h.solver.borrow_mut().held = true;
-    start_first_game(&mut h);
+    h.start_first_game();
     assert!(search_modal(&h).is_none());
     h.advance(1);
     assert_eq!(search_modal(&h).map(|p| (p.tried, p.cap)), Some((0, 40)));
@@ -103,7 +98,7 @@ fn the_search_shows_progress_and_a_cancelled_search_deals_nothing() {
 fn a_click_on_the_cancel_button_cancels_too() {
     let mut h = harness_with(true, 120, 40);
     h.solver.borrow_mut().held = true;
-    start_first_game(&mut h);
+    h.start_first_game();
     h.advance(1);
     let (column, row) = h.find("Cancel").unwrap_or_default();
     h.click(column + 1, row);
@@ -114,7 +109,7 @@ fn a_click_on_the_cancel_button_cancels_too() {
 #[test]
 fn cancelling_a_search_started_over_a_running_game_keeps_that_game() {
     let mut h = harness_with(false, 120, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     assert_eq!(seed_of_board(&h), Some(42));
     h.solver.borrow_mut().held = true;
     let settings = Settings {
@@ -138,7 +133,7 @@ fn cancelling_a_search_started_over_a_running_game_keeps_that_game() {
 #[test]
 fn the_search_is_capped_and_offers_the_best_candidate_as_unknown() {
     let mut h = harness_with(true, 120, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     assert_eq!(h.solver.borrow().submitted.len(), 40);
     let progress = search_modal(&h);
     assert_eq!(progress.map(|p| (p.tried, p.capped)), Some((40, true)));
@@ -162,7 +157,7 @@ fn the_search_is_capped_and_offers_the_best_candidate_as_unknown() {
 fn keeping_on_searching_tries_another_batch_and_finds_a_later_seed() {
     let mut h = harness_with(true, 120, 40);
     h.solver.borrow_mut().accept_nth = Some(45);
-    start_first_game(&mut h);
+    h.start_first_game();
     assert!(search_modal(&h).is_some_and(|p| p.capped));
     h.press(KeyCode::Tab);
     h.press(KeyCode::Enter);
@@ -182,7 +177,7 @@ fn without_an_undecided_seed_the_dialog_offers_no_unknown_game() {
             .verdicts
             .insert(seed, Proof::Unwinnable);
     }
-    start_first_game(&mut h);
+    h.start_first_game();
     assert!(search_modal(&h).is_some_and(|p| p.capped && !p.can_play_unproven));
     let text = h.text();
     assert!(!text.contains("Play as unknown"));
@@ -211,7 +206,7 @@ fn the_marker_is_in_the_header_on_a_compact_screen_and_in_the_game_box_on_a_wide
     for (width, height) in [(100, 30), (130, 40), (200, 60)] {
         let mut h = harness_with(true, width, height);
         h.solver.borrow_mut().accept_nth = Some(1);
-        start_first_game(&mut h);
+        h.start_first_game();
         let text = h.text();
         assert_eq!(
             text.matches("This deal: √ winnable").count(),
@@ -235,7 +230,7 @@ fn the_search_dialog_and_the_marker_are_translated() {
         Harness::with(storage, TRUE_COLOR, 120, 40)
     };
     let mut capped = polish();
-    start_first_game(&mut capped);
+    capped.start_first_game();
     let text = capped.text();
     assert!(
         text.contains("Nie znaleziono rozdania do wygrania w 40 ziarnach"),
@@ -244,7 +239,7 @@ fn the_search_dialog_and_the_marker_are_translated() {
     assert!(text.contains("Zagraj jako nieznane"), "{text}");
     let mut found = polish();
     found.solver.borrow_mut().accept_nth = Some(1);
-    start_first_game(&mut found);
+    found.start_first_game();
     assert!(found.text().contains("Układ: √ do wygrania"));
 }
 
@@ -252,7 +247,7 @@ fn the_search_dialog_and_the_marker_are_translated() {
 fn a_quick_search_never_opens_its_dialog() {
     let mut h = harness_with(true, 120, 40);
     h.solver.borrow_mut().accept_nth = Some(1);
-    start_first_game(&mut h);
+    h.start_first_game();
     assert!(search_modal(&h).is_none());
     assert_eq!(seed_of_board(&h), Some(42));
     assert_eq!(h.app.board().deal(), DealCheck::Known(Proof::Winnable));
@@ -264,7 +259,7 @@ fn a_quick_search_never_opens_its_dialog() {
 fn the_progress_dialog_opens_after_half_a_second() {
     let mut h = harness_with(true, 120, 40);
     h.solver.borrow_mut().held = true;
-    start_first_game(&mut h);
+    h.start_first_game();
     advance_ms(&mut h, 400);
     assert!(search_modal(&h).is_none());
     advance_ms(&mut h, 99);
@@ -278,7 +273,7 @@ fn a_deal_found_just_after_the_dialog_opened_keeps_it_readable() {
     let mut h = harness_with(true, 120, 40);
     h.solver.borrow_mut().held = true;
     h.solver.borrow_mut().verdicts.insert(42, Proof::Winnable);
-    start_first_game(&mut h);
+    h.start_first_game();
     advance_ms(&mut h, 500);
     assert!(search_modal(&h).is_some());
     h.solver.borrow_mut().release(1);
@@ -296,7 +291,7 @@ fn a_deal_found_just_after_the_dialog_opened_keeps_it_readable() {
 fn esc_cancels_a_search_before_its_dialog_opens() {
     let mut h = harness_with(true, 120, 40);
     h.solver.borrow_mut().held = true;
-    start_first_game(&mut h);
+    h.start_first_game();
     assert_eq!(h.app.screen(), Screen::GameSelect);
     assert!(h.app.search.is_some());
     assert!(h.app.modal().is_none());
@@ -313,7 +308,7 @@ fn esc_cancels_a_search_before_its_dialog_opens() {
 #[test]
 fn a_key_or_click_between_the_start_and_the_dialog_does_not_reach_the_game() {
     let mut h = harness_with(false, 120, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     let before = h
         .app
         .board()

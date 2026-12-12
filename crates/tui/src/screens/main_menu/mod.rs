@@ -40,6 +40,7 @@ use crate::widgets::language_picker::LanguagePicker;
 use crate::widgets::menu_list::{Highlight, MenuList};
 
 pub use self::items::MenuItem;
+pub(crate) use self::items::move_keys;
 
 /// Empty columns kept on each side of the footer row, so that the version label and the key line
 /// do not touch a docked help window beside the menu.
@@ -145,6 +146,14 @@ impl MainMenu {
     pub fn focus_resume(&mut self) {
         self.focus = MenuFocus::Items;
         self.list = MenuList::new();
+    }
+
+    /// The focused entry of the item list, or `None` when the menu is on another page or the list
+    /// does not have the keys.
+    #[cfg(test)]
+    pub(crate) fn focused_index(&self) -> Option<usize> {
+        (matches!(self.stage, Stage::Items) && self.focus == MenuFocus::Items)
+            .then(|| self.list.focus())
     }
 
     /// Whether the seed field has the focus, so that typed characters are text.

@@ -100,3 +100,40 @@ fn stills_pick_the_named_games() {
         );
     }
 }
+
+/// A saved game, so the main menu carries Resume first and every entry below it is one row lower:
+/// the same shift a new entry causes.
+fn saved_game() -> oxysol_tui::SavedGame {
+    oxysol_tui::SavedGame {
+        id: oxysol_tui::storage::GameId(1),
+        record: oxysol_core::Session::new(
+            oxysol_core::Variant::Klondike(oxysol_core::DrawCount::One),
+            7,
+        )
+        .record(),
+        elapsed_ms: 1_000,
+        undo_allowed: true,
+    }
+}
+
+#[test]
+fn the_menu_scenes_reach_their_screen_whatever_the_length_of_the_menu() {
+    for saved in [None, Some(saved_game())] {
+        let settings =
+            stills::settings(Locale::EnUs, saved.clone()).expect("the settings scene renders");
+        let text = buffer_text(settings.buffer());
+        assert!(
+            text.contains("[Popular]") && text.contains("Settings"),
+            "the settings scene shows the settings:\n{text}"
+        );
+        assert!(!text.contains("New game"), "the menu is gone:\n{text}");
+
+        let achievements =
+            stills::achievements(Locale::EnUs, saved).expect("the achievements scene renders");
+        let text = buffer_text(achievements.buffer());
+        assert!(
+            text.contains("Achievements"),
+            "the achievements scene shows the achievements:\n{text}"
+        );
+    }
+}

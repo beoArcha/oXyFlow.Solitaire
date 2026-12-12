@@ -17,7 +17,7 @@ Optional flags valid alongside `--dev-bridge`:
 - `--seed <u64>`: default starting seed used by `start` when `seed` is omitted in JSON (and initial seed counter for games dealt from the menu).
 - `--dev-log <path>`: append-only JSON-lines trace file recording every command, state transition, focus change, move result, and engine/protocol error with `frame_id`. Fails immediately at start-up with a non-zero exit code if `<path>` cannot be opened. Passing `--dev-log` without `--dev-bridge` exits with code 2.
 
-To run a whole scenario file instead of typing commands, see [Running a script](#running-a-script). A baseline pack of scenarios for every screen and dialog lives in [the baseline scenario pack](../../dev/scenarios/README.md) and runs across viewports via `cargo xtask scenarios`.
+To run a whole scenario file instead of typing commands, see [Running a script](#running-a-script). A baseline pack of scenarios for every screen and dialog lives in [the baseline scenario pack](../../dev/scenarios/README.md) and runs across viewports via `cargo xtask-art scenarios`.
 
 ## Protocol commands (`stdin`)
 
@@ -44,6 +44,8 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 `actions` is `null` on the board, on the game picker, on the statistics and on the achievements screens: those have no entries to name, and `action` is refused there. An entry the screen knows but does not offer now stays in the list with `"available": false` (today the Resume of the main menu before a game is saved).
 
 The command presses the keys and steps one frame per key, so `frame_id` advances by the number of presses: an entry takes one `Down` or `Up` per row between the focused entry and the wanted one, then `Enter`; a tab takes one `Tab` per tab between the open one and the wanted one, wrapping at the last. The response is the last frame's, with the events of the whole command and the layout warnings of **every** frame it drew, each finding once (the same code, place and message describe one problem, however many frames it appears in), as for `mouse`. Before `Enter` the command checks that the entry has the focus, and after it that the screen, the page or the window changed; a key that no longer reaches the entry fails instead of taking the wrong picture.
+
+While the terminal is smaller than the minimum grid (100 × 30) the game takes no key at all: `action` presses its keys, each frame shows the too-small notice, and the answer is `ok: true` with the state unchanged, exactly as a player's presses behave there. That is the only size where a plan does not have to reach its entry.
 
 Every refusal before the first press is `ok: false` and steps no frame:
 

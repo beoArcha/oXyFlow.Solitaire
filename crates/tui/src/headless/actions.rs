@@ -119,12 +119,7 @@ fn plan_menu(
                 id: id.to_owned(),
                 screen,
             })?;
-    let key = if target >= focused {
-        KeyCode::Down
-    } else {
-        KeyCode::Up
-    };
-    let mut keys = vec![key; target.abs_diff(focused)];
+    let mut keys = crate::screens::main_menu::move_keys(focused, target);
     keys.push(KeyCode::Enter);
     Ok(Plan {
         keys,
@@ -156,9 +151,8 @@ fn plan_tab(snapshot: &UiSnapshot, id: &str) -> Result<Plan, ActionError> {
             screen,
         });
     };
-    let steps = (target + tabs.len() - current) % tabs.len();
     Ok(Plan {
-        keys: vec![KeyCode::Tab; steps],
+        keys: crate::screens::settings::tabs::tab_keys(current, target),
         finish: Finish::Tab,
     })
 }
@@ -182,7 +176,7 @@ impl Headless {
                 for key in route.keys {
                     self.press(key, warnings)?;
                 }
-                if self.app.snapshot().mode.as_deref() == Some(id) {
+                if self.app.snapshot().mode.as_deref() == Some(id) || self.takes_no_keys() {
                     Ok(())
                 } else {
                     Err(not_reached())
@@ -201,6 +195,10 @@ impl Headless {
                     .focus
                     .is_some_and(|focus| focus.index == Some(index));
                 if !reached {
+                    if self.takes_no_keys() {
+                        self.press(*enter, warnings)?;
+                        return Ok(());
+                    }
                     return Err(not_reached());
                 }
                 let before = self.app.snapshot();
@@ -212,6 +210,12 @@ impl Headless {
                 }
             }
         }
+    }
+
+    /// Whether the terminal is below the minimum grid, where the game takes no key at all: a
+    /// player's presses do nothing there, and so do the command's.
+    fn takes_no_keys(&self) -> bool {
+        crate::widgets::too_small::is_too_small(self.buffer().area)
     }
 
     fn press(

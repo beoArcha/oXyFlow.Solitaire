@@ -39,6 +39,12 @@ pub enum ScreenshotError {
     NoWinningLine { variant: &'static str, seed: u64 },
     #[error("the winning line of the scene is not legal")]
     IllegalLine(#[source] MoveError),
+    #[error("the scene cannot open the entry `{id}`")]
+    Entry {
+        id: &'static str,
+        #[source]
+        source: oxysol_tui::ActionError,
+    },
     #[error("the scene `{name}` produced no frames")]
     NoFrames { name: &'static str },
 }
@@ -97,6 +103,14 @@ pub(super) fn headless(
 
 pub(super) fn press(headless: &mut Headless, code: KeyCode) -> io::Result<()> {
     headless.step(Input::Key(KeyEvent::new(code, KeyModifiers::NONE)))
+}
+
+/// Opens the menu entry or settings tab `id` by the keys a player presses, so a scene follows the
+/// program's list instead of a count of key presses.
+pub(super) fn open(headless: &mut Headless, id: &'static str) -> Result<(), ScreenshotError> {
+    headless
+        .open_action(id, &mut Vec::new())
+        .map_err(|source| ScreenshotError::Entry { id, source })
 }
 
 pub(super) fn press_all(headless: &mut Headless, codes: &[KeyCode]) -> io::Result<()> {

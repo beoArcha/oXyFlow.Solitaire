@@ -360,3 +360,30 @@ fn snapshot_names(path: &Path) -> Vec<String> {
     }
     names
 }
+
+#[test]
+fn a_viewport_below_the_minimum_grid_is_not_supported() {
+    assert!(!Viewport { cols: 80, rows: 24 }.is_supported());
+    assert!(
+        !Viewport {
+            cols: 100,
+            rows: 29
+        }
+        .is_supported()
+    );
+    assert!(!Viewport { cols: 99, rows: 30 }.is_supported());
+    assert!(
+        Viewport {
+            cols: 100,
+            rows: 30
+        }
+        .is_supported()
+    );
+    assert!(
+        Viewport {
+            cols: 160,
+            rows: 50
+        }
+        .is_supported()
+    );
+}

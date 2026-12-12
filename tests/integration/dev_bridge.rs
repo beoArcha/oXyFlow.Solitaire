@@ -27,17 +27,9 @@ fn dev_bridge_drives_menus_seeded_klondike_keyboard_mouse_resize_and_quit() -> R
             r#"{"cmd":"start","cols":120,"rows":40,"game":"menu","ascii":false,"colors":"truecolor","lang":"en-US","theme":"dark"}"#,
             r#"{"cmd":"key","key":"?"}"#,
             r#"{"cmd":"key","key":"Esc"}"#,
-            r#"{"cmd":"key","key":"Down"}"#,
-            r#"{"cmd":"key","key":"Down"}"#,
-            r#"{"cmd":"key","key":"Down"}"#,
-            r#"{"cmd":"key","key":"Down"}"#,
-            r#"{"cmd":"key","key":"Enter"}"#,
+            r#"{"cmd":"action","id":"settings"}"#,
             r#"{"cmd":"key","key":"Esc"}"#,
-            r#"{"cmd":"key","key":"Up"}"#,
-            r#"{"cmd":"key","key":"Up"}"#,
-            r#"{"cmd":"key","key":"Up"}"#,
-            r#"{"cmd":"key","key":"Up"}"#,
-            r#"{"cmd":"key","key":"Enter"}"#,
+            r#"{"cmd":"action","id":"new_game"}"#,
             r#"{"cmd":"key","key":"Esc"}"#,
             r#"{"cmd":"start","cols":120,"rows":40,"game":"klondike","seed":12345,"include_text":true}"#,
             r#"{"cmd":"key","key":"s"}"#,
@@ -50,16 +42,18 @@ fn dev_bridge_drives_menus_seeded_klondike_keyboard_mouse_resize_and_quit() -> R
     )?;
 
     assert_eq!(code, 0);
-    assert_eq!(responses.len(), 22);
+    assert_eq!(responses.len(), 14);
     assert!(responses.iter().all(|r| r["ok"] == true));
     assert_eq!(responses[0]["frame_id"], 0);
     assert_eq!(responses[0]["state"]["screen"], "main_menu");
     assert_eq!(responses[1]["state"]["active_overlay"], "help");
     assert_eq!(responses[2]["state"]["active_overlay"], Value::Null);
-    assert_eq!(responses[7]["state"]["screen"], "settings");
-    assert_eq!(responses[13]["state"]["screen"], "game_select");
+    assert_eq!(responses[3]["state"]["screen"], "settings");
+    assert_eq!(responses[3]["frame_id"], 7, "four Downs and Enter");
+    assert_eq!(responses[5]["state"]["screen"], "game_select");
+    assert_eq!(responses[5]["frame_id"], 13, "Up four entries and Enter");
 
-    let klondike = &responses[15];
+    let klondike = &responses[7];
     assert_eq!(klondike["frame_id"], 0);
     assert_eq!(klondike["state"]["screen"], "board");
     assert_eq!(klondike["state"]["game_stats"]["seed"], 12345);
@@ -68,21 +62,21 @@ fn dev_bridge_drives_menus_seeded_klondike_keyboard_mouse_resize_and_quit() -> R
         .as_str()
         .ok_or_else(|| "missing klondike text_frame".to_owned())?;
 
-    let after_stock = &responses[16];
+    let after_stock = &responses[8];
     assert_eq!(after_stock["state"]["game_stats"]["moves"], 1);
     assert!(has_event(after_stock, "move_applied"));
 
-    let after_resize = &responses[18];
+    let after_resize = &responses[10];
     let resized_text = after_resize["text_frame"]
         .as_str()
         .ok_or_else(|| "missing resized text_frame".to_owned())?;
     assert!(resized_text.contains("Terminal too small"));
     assert!(has_event(after_resize, "resized"));
 
-    assert_eq!(responses[19]["state"]["game_stats"]["elapsed_ms"], 1000);
-    assert!(responses[20]["text_frame"].is_string());
-    assert!(responses[20]["state"].is_object());
-    assert!(has_event(&responses[21], "quit"));
+    assert_eq!(responses[11]["state"]["game_stats"]["elapsed_ms"], 1000);
+    assert!(responses[12]["text_frame"].is_string());
+    assert!(responses[12]["state"].is_object());
+    assert!(has_event(&responses[13], "quit"));
 
     let (x, y) = find_cell(board_text, "x24")
         .map(|(col, row)| (col, row.saturating_sub(1)))

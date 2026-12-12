@@ -219,8 +219,8 @@ fn app_tick_reopens_device_and_settings_reflect_every_state() {
     let script = FakeScript::default();
     script.push_ok(44_100);
     let mut app = app_with_audio(audio::with_opener(script.opener(), 7));
-    open_main_menu(&mut app, "common.menu.settings");
-    open_settings_tab(&mut app, "settings.tab.sound");
+    open_main_menu(&mut app, "settings", false);
+    open_settings_tab(&mut app, "sound");
     app.press(KeyCode::Down);
     assert_eq!(app.app.settings().sound_style, "default");
     app.press(KeyCode::Right);

@@ -88,24 +88,6 @@ pub(super) fn bare(line: &str) -> &str {
         .trim_end()
 }
 
-/// The most main menu rows that are looked through for the Settings item.
-const MAX_MENU_STEPS: usize = 32;
-
-/// Position of Settings in the main menu without a saved game, found by its focus mark.
-fn settings_menu_index() -> usize {
-    let mut h = Harness::new();
-    let mark = format!("► {}", t("common.menu.settings"));
-    (0..MAX_MENU_STEPS)
-        .find(|_| {
-            let shown = h.lines().iter().any(|line| line.contains(&mark));
-            if !shown {
-                h.press(KeyCode::Down);
-            }
-            shown
-        })
-        .unwrap_or_default()
-}
-
 /// A window 130 columns wide and as high as the tallest tab needs with its chrome, so every row
 /// of any tab is drawn.
 pub(super) fn fitting_size() -> (u16, u16) {
@@ -136,12 +118,7 @@ pub(super) fn is_focused_row(line: &str, field: Field) -> bool {
 }
 
 pub(super) fn switch_to_tab(h: &mut Harness, target: Tab) {
-    for _ in 0..Tab::ALL.len() {
-        if h.app.settings_focus().0 == target.index() {
-            return;
-        }
-        h.press(KeyCode::Tab);
-    }
+    h.open_settings_tab(target.id());
 }
 
 pub(super) fn focus_in_tab(h: &mut Harness, tab: Tab, field: Field) {
@@ -177,12 +154,6 @@ fn open_settings() -> Harness {
 pub(super) fn goto_settings(h: &mut Harness) {
     h.app.apply(Effect::Goto(Screen::Settings));
     assert_eq!(h.app.screen(), Screen::Settings);
-}
-
-fn move_down(h: &mut Harness, rows: usize) {
-    for _ in 0..rows {
-        h.press(KeyCode::Down);
-    }
 }
 
 /// The rows that only an owned classic Windows console lets the game change; the default test
@@ -329,7 +300,9 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
             let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
             goto_settings(&mut h);
             switch_to_tab(&mut h, tab);
-            move_down(&mut h, index);
+            for _ in 0..index {
+                h.press(KeyCode::Down);
+            }
             let before = h.app.settings().clone();
             let step = if field.is_sound_row() {
                 h.press(KeyCode::Left);
@@ -415,8 +388,7 @@ fn a_save_with_the_hidden_row_keeps_it_and_opens_the_five_tabs() {
 #[test]
 fn escape_returns_to_the_main_menu() {
     let mut h = Harness::new();
-    move_down(&mut h, settings_menu_index());
-    h.press(KeyCode::Enter);
+    h.open_menu_entry("settings");
     assert_eq!(h.app.screen(), Screen::Settings);
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::MainMenu);

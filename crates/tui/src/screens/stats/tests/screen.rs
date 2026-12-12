@@ -1,7 +1,7 @@
 use oxysol_core::Variant;
 use ratatui::crossterm::event::KeyCode;
 
-use super::support::{KLONDIKE, STATISTICS_ITEM, click_text, ctrl_c, open_stats, three_games};
+use super::support::{KLONDIKE, click_text, ctrl_c, open_stats, three_games};
 use crate::app::Screen;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
@@ -43,10 +43,7 @@ fn an_empty_history_says_so_and_offers_only_back() {
 fn a_failing_history_read_shows_a_message_not_an_empty_history() {
     let mut h = Harness::with(three_games(), TRUE_COLOR, 100, 30);
     h.storage.borrow_mut().failing = true;
-    for _ in 0..STATISTICS_ITEM {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
+    h.open_menu_entry("stats");
     assert!(h.text().contains("could not be read"));
 }
 
@@ -81,10 +78,7 @@ fn the_history_is_listed_newest_first_with_its_columns_and_a_summary() {
 fn the_selected_row_is_marked_without_color_in_both_glyph_sets() {
     for caps in [TRUE_COLOR, PLAIN] {
         let mut h = Harness::with(three_games(), caps, 100, 30);
-        for _ in 0..STATISTICS_ITEM {
-            h.press(KeyCode::Down);
-        }
-        h.press(KeyCode::Enter);
+        h.open_menu_entry("stats");
         let left = if caps.unicode { "►" } else { ">" };
         let marked: Vec<String> = h
             .lines()

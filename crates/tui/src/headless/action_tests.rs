@@ -283,3 +283,21 @@ fn a_run_keeps_the_warnings_of_every_frame_without_duplicates() {
         "a run collects what the same inputs collect one at a time"
     );
 }
+
+#[test]
+fn a_terminal_below_the_minimum_takes_no_key_and_no_error() {
+    let mut session = Headless::new(HeadlessConfig {
+        cols: 60,
+        rows: 20,
+        ..HeadlessConfig::default()
+    })
+    .unwrap();
+    let mut warnings = Vec::new();
+    session.open_action("settings", &mut warnings).unwrap();
+    assert_eq!(session.snapshot().screen, ScreenKind::MainMenu);
+    assert_eq!(
+        session.frame_id(),
+        5,
+        "the keys are pressed and ignored, as a player's are on the too-small notice"
+    );
+}

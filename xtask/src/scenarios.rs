@@ -15,6 +15,8 @@ use std::path::{Path, PathBuf};
 
 use runner::{build_dev_binary, print_table, run_one};
 
+use oxysol_tui::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH};
+
 use crate::error::XtaskError;
 
 const SCENARIOS_REL: &str = "dev/scenarios";
@@ -69,6 +71,14 @@ pub enum ScenariosError {
     NoScenarios { dir: PathBuf },
     #[error("unknown scenario `{name}`; known scenarios: {known}")]
     UnknownScenario { name: String, known: String },
+    #[error("invalid scenario line in `{path}`")]
+    Scenario {
+        path: PathBuf,
+        #[source]
+        source: serde_json::Error,
+    },
+    #[error("no scenario could run at the requested viewports")]
+    NoSupportedViewport,
     #[error("invalid viewport `{value}`; expected <cols>x<rows> with non-zero sizes")]
     InvalidViewport { value: String },
     #[error("invalid manifest `{path}`")]
@@ -94,6 +104,11 @@ impl Viewport {
         let cols = cols.parse::<u16>().ok().filter(|&n| n > 0)?;
         let rows = rows.parse::<u16>().ok().filter(|&n| n > 0)?;
         Some(Self { cols, rows })
+    }
+
+    /// Whether the game takes keys at this size; below its minimum grid it takes none.
+    fn is_supported(self) -> bool {
+        self.cols >= MIN_WIDTH && self.rows >= MIN_HEIGHT
     }
 }
 
@@ -180,9 +195,15 @@ pub fn run(root: &Path, options: &Options) -> Result<(), ScenariosError> {
         root.join(&options.out_dir)
     };
 
-    let mut rows = Vec::with_capacity(selected.len() * options.viewports.len());
+    let mut rows = Vec::new();
     for viewport in &options.viewports {
         for name in &selected {
+            if !viewport.is_supported() && opens_entries(root, name)? {
+                println!(
+                    "skipping {name} at {viewport}: it opens entries by id and the game takes no key below {MIN_WIDTH}x{MIN_HEIGHT}"
+                );
+                continue;
+            }
             rows.push(run_one(
                 root,
                 &exe,
@@ -193,6 +214,9 @@ pub fn run(root: &Path, options: &Options) -> Result<(), ScenariosError> {
             )?);
         }
     }
+    if rows.is_empty() {
+        return Err(ScenariosError::NoSupportedViewport);
+    }
 
     print_table(&rows);
     let failed = rows.iter().filter(|row| row.errors > 0).count();
@@ -200,6 +224,28 @@ pub fn run(root: &Path, options: &Options) -> Result<(), ScenariosError> {
         return Err(ScenariosError::Failed { count: failed });
     }
     Ok(())
+}
+
+/// Whether the scenario opens a screen entry by id, which needs the game to take keys: below its
+/// minimum grid it takes none, so such a scenario cannot run there. Every other scenario only
+/// presses keys, which the game accepts at any size, and keeps its frames of the too-small notice.
+fn opens_entries(root: &Path, name: &str) -> Result<bool, ScenariosError> {
+    let path = root.join(SCENARIOS_REL).join(format!("{name}.jsonl"));
+    let text = fs::read_to_string(&path).map_err(|source| ScenariosError::Io {
+        path: path.clone(),
+        source,
+    })?;
+    for line in text.lines().filter(|line| !line.trim().is_empty()) {
+        let value: serde_json::Value =
+            serde_json::from_str(line).map_err(|source| ScenariosError::Scenario {
+                path: path.clone(),
+                source,
+            })?;
+        if value.get("cmd").and_then(|cmd| cmd.as_str()) == Some("action") {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn discover_scenarios(root: &Path) -> Result<Vec<String>, ScenariosError> {

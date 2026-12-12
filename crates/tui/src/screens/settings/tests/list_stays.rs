@@ -16,7 +16,7 @@ use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::ViewCtx;
 use crate::settings::{Settings, TableColour};
-use crate::test_support::{TRUE_COLOR, sound_styles};
+use crate::test_support::{Harness, TRUE_COLOR, sound_styles};
 use crate::theme::table::{felt_in, hex};
 use crate::theme::{Theme, ThemeId};
 
@@ -124,7 +124,15 @@ fn stepping_every_row_by_keyboard_leaves_the_list_where_it_was() {
                 }
                 previous = current;
             }
+            answer_graphics_check(&mut h);
         }
+    }
+}
+
+/// Answers the graphics check that the glyph row opens, so the walk reaches the next tab.
+fn answer_graphics_check(h: &mut Harness) {
+    if h.app.modal().is_some() {
+        h.press(KeyCode::Enter);
     }
 }
 

@@ -4,6 +4,7 @@
 use crate::app::{Modal, Screen};
 use crate::screens::Effect;
 use crate::screens::listed_enum;
+use ratatui::crossterm::event::KeyCode;
 
 listed_enum! {
     /// One entry of the item list.
@@ -70,6 +71,17 @@ impl MenuItem {
     pub const fn offered(self, has_saved_game: bool) -> bool {
         has_saved_game || !self.resumes()
     }
+}
+
+/// The keys that move the item list from the entry at `from` to the entry at `target`: Down below
+/// it, Up above it.
+pub fn move_keys(from: usize, target: usize) -> Vec<KeyCode> {
+    let key = if target >= from {
+        KeyCode::Down
+    } else {
+        KeyCode::Up
+    };
+    vec![key; target.abs_diff(from)]
 }
 
 /// The entries the menu offers now, in the order it shows them.

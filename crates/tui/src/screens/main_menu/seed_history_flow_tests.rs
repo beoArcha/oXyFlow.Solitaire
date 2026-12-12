@@ -60,8 +60,7 @@ fn row(when: &str, outcome: Outcome, seed: u64) -> String {
 }
 
 fn open_seed_options(h: &mut Harness) {
-    h.press(KeyCode::Down);
-    h.press(KeyCode::Enter);
+    h.open_menu_entry("new_game_from_seed");
     h.press(KeyCode::Enter);
 }
 
