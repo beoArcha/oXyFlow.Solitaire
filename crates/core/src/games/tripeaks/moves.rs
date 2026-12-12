@@ -77,20 +77,18 @@ impl TriPeaks {
         })
     }
 
-    /// Prefers a play that uncovers a face-down card or opens follow-up plays; falls back to the
-    /// stock turn when no peak card fits.
-    pub(super) fn suggest(&self) -> Option<Move> {
-        let best = positions().filter(|&from| self.can_play(from)).fold(
-            None::<((usize, usize), PileRef)>,
-            |best, from| {
-                let score = self.hint_score(from);
-                match best {
-                    Some((top, _)) if top >= score => best,
-                    _ => Some((score, from)),
-                }
-            },
-        );
-        best.map(|(_, from)| play(from))
-            .or_else(|| (!self.stock.is_empty()).then_some(Move::Stock))
+    /// The hint candidates: a play that uncovers a face-down card or opens follow-up plays first,
+    /// the stock turn last.
+    pub(super) fn suggestions(&self) -> Vec<Move> {
+        let mut plays: Vec<((usize, usize), Move)> = positions()
+            .filter(|&from| self.can_play(from))
+            .map(|from| (self.hint_score(from), play(from)))
+            .collect();
+        plays.sort_by_key(|&(score, _)| std::cmp::Reverse(score));
+        let mut ranked: Vec<Move> = plays.into_iter().map(|(_, mv)| mv).collect();
+        if !self.stock.is_empty() {
+            ranked.push(Move::Stock);
+        }
+        ranked
     }
 }

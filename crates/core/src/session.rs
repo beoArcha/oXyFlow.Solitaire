@@ -6,6 +6,10 @@ use crate::moves::{Move, MoveError};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+mod position;
+
+use position::position_key;
+
 type Dealer = fn(Variant, u64, GameOptions) -> Box<dyn Game>;
 
 /// Everything needed to rebuild a session: the deal, its options, the move log and the history cursor.
@@ -46,6 +50,9 @@ pub struct Session {
     game: Box<dyn Game>,
     moves: Vec<Move>,
     cursor: usize,
+    /// The key of every position from the deal up to `moves.len()`: as many entries as moves plus
+    /// one, so the positions the game has had so far are `..=cursor` (T-85).
+    positions: Vec<u64>,
 }
 
 fn replay(
@@ -54,13 +61,15 @@ fn replay(
     seed: u64,
     options: GameOptions,
     moves: &[Move],
-) -> Result<Box<dyn Game>, RestoreError> {
+) -> Result<(Box<dyn Game>, Vec<u64>), RestoreError> {
     let mut game = dealer(variant, seed, options);
+    let mut positions = vec![position_key(&game.piles())];
     for (index, &mv) in moves.iter().enumerate() {
         game.apply(mv)
             .map_err(|source| RestoreError::MoveRejected { index, source })?;
+        positions.push(position_key(&game.piles()));
     }
-    Ok(game)
+    Ok((game, positions))
 }
 
 impl Session {
@@ -81,14 +90,17 @@ impl Session {
         dealer: Dealer,
     ) -> Self {
         let options = options.for_variant(variant);
+        let game = dealer(variant, seed, options);
+        let positions = vec![position_key(&game.piles())];
         Self {
             variant,
             seed,
             options,
             dealer,
-            game: dealer(variant, seed, options),
+            game,
             moves: Vec::new(),
             cursor: 0,
+            positions,
         }
     }
 
@@ -117,10 +129,12 @@ impl Session {
             });
         }
         let applied = moves.get(..cursor).unwrap_or_default();
-        let game = replay(dealer, variant, seed, options, applied)?;
-        if cursor < moves.len() {
-            replay(dealer, variant, seed, options, &moves)?;
-        }
+        let (game, applied_positions) = replay(dealer, variant, seed, options, applied)?;
+        let positions = if cursor < moves.len() {
+            replay(dealer, variant, seed, options, &moves)?.1
+        } else {
+            applied_positions
+        };
         Ok(Self {
             variant,
             seed,
@@ -129,6 +143,7 @@ impl Session {
             game,
             moves,
             cursor,
+            positions,
         })
     }
 
@@ -150,6 +165,8 @@ impl Session {
         self.moves.truncate(self.cursor);
         self.moves.push(mv);
         self.cursor = self.moves.len();
+        self.positions.truncate(self.cursor);
+        self.positions.push(position_key(&self.game.piles()));
         Ok(())
     }
 
@@ -159,7 +176,8 @@ impl Session {
             return false;
         };
         let applied = self.moves.get(..target).unwrap_or_default();
-        let Ok(game) = replay(self.dealer, self.variant, self.seed, self.options, applied) else {
+        let Ok((game, _)) = replay(self.dealer, self.variant, self.seed, self.options, applied)
+        else {
             return false;
         };
         self.game = game;
@@ -206,11 +224,31 @@ impl Session {
         self.game = (self.dealer)(self.variant, self.seed, self.options);
         self.moves.clear();
         self.cursor = 0;
+        self.positions.clear();
+        self.positions.push(position_key(&self.game.piles()));
     }
 
     /// The current game, read-only; every change goes through [`Session::apply`].
     pub fn game(&self) -> &dyn Game {
         self.game.as_ref()
+    }
+
+    /// The best hint that does not return to a position this game has already had: the first of
+    /// [`Game::hint_candidates`] whose result is not among the positions so far. `None` when every
+    /// candidate repeats. Pure: neither the game nor the history changes.
+    pub fn hint(&self) -> Option<Move> {
+        self.game.hint_candidates().into_iter().find(|&mv| {
+            let mut next = self.game.fork();
+            next.apply(mv)
+                .is_ok_and(|()| !self.reached(position_key(&next.piles())))
+        })
+    }
+
+    fn reached(&self, key: u64) -> bool {
+        self.positions
+            .get(..=self.cursor)
+            .unwrap_or_default()
+            .contains(&key)
     }
 
     /// The moves that finish the current game when it is a certain win, see

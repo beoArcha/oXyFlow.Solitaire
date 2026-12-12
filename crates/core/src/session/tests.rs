@@ -6,6 +6,7 @@ use crate::pile::{PileRef, PileSnapshot, TableCard};
 const LIMIT: u16 = 6;
 const VARIANT: Variant = Variant::Klondike(DrawCount::One);
 
+#[derive(Clone)]
 struct Counter {
     count: u16,
 }
@@ -27,8 +28,12 @@ impl Game for Counter {
         }
     }
 
-    fn hint(&self) -> Option<Move> {
-        self.legal_moves().into_iter().next()
+    fn hint_candidates(&self) -> Vec<Move> {
+        self.legal_moves()
+    }
+
+    fn fork(&self) -> Box<dyn Game> {
+        Box::new(self.clone())
     }
 
     fn forced_finish(&self) -> Option<Vec<Move>> {
@@ -66,6 +71,207 @@ fn counter_deal(_: Variant, seed: u64, _: GameOptions) -> Box<dyn Game> {
     Box::new(Counter {
         count: u16::try_from(seed % 3).unwrap_or(0),
     })
+}
+
+const WALK_B: Move = Move::Transfer {
+    from: PileRef::Waste,
+    to: PileRef::Tableau(0),
+    count: 1,
+};
+const WALK_C: Move = Move::Remove {
+    first: PileRef::Waste,
+    second: None,
+};
+const WALK_D: Move = Move::Transfer {
+    from: PileRef::Waste,
+    to: PileRef::Tableau(1),
+    count: 1,
+};
+const WALK_F: Move = Move::Transfer {
+    from: PileRef::Waste,
+    to: PileRef::Tableau(2),
+    count: 1,
+};
+const WALK_G: Move = Move::Transfer {
+    from: PileRef::Waste,
+    to: PileRef::Tableau(3),
+    count: 1,
+};
+
+/// A fake game of four states, `WALK[state]` listing its candidates and the state each one leads
+/// to: 1 comes back from 0, and 3 from 0 and 1.
+const WALK: [&[(Move, u8)]; 4] = [
+    &[(Move::Stock, 1), (WALK_B, 3)],
+    &[(WALK_C, 0), (WALK_D, 3)],
+    &[],
+    &[(WALK_F, 1), (WALK_G, 0)],
+];
+
+/// A fake game whose positions repeat in a small cycle, so a hint can lead back.
+#[derive(Clone)]
+struct Walker {
+    at: u8,
+}
+
+impl Walker {
+    fn steps(&self) -> &'static [(Move, u8)] {
+        WALK.get(usize::from(self.at)).copied().unwrap_or_default()
+    }
+}
+
+impl Game for Walker {
+    fn apply(&mut self, mv: Move) -> Result<(), MoveError> {
+        let next = self
+            .steps()
+            .iter()
+            .find(|(step, _)| *step == mv)
+            .map(|(_, next)| *next);
+        match next {
+            Some(next) => {
+                self.at = next;
+                Ok(())
+            }
+            None => Err(MoveError::Unsupported),
+        }
+    }
+
+    fn legal_moves(&self) -> Vec<Move> {
+        self.steps().iter().map(|&(mv, _)| mv).collect()
+    }
+
+    fn hint_candidates(&self) -> Vec<Move> {
+        self.legal_moves()
+    }
+
+    fn fork(&self) -> Box<dyn Game> {
+        Box::new(self.clone())
+    }
+
+    fn is_won(&self) -> bool {
+        false
+    }
+
+    fn piles(&self) -> Vec<PileSnapshot> {
+        let cards = (0..u16::from(self.at))
+            .map(|id| TableCard {
+                card: Card {
+                    id: CardId(id),
+                    suit: Suit::Hearts,
+                    rank: Rank::Two,
+                },
+                face_up: true,
+            })
+            .collect();
+        vec![PileSnapshot {
+            pile: PileRef::Tableau(0),
+            cards,
+        }]
+    }
+
+    fn stock_status(&self) -> Option<StockStatus> {
+        None
+    }
+
+    fn forced_finish(&self) -> Option<Vec<Move>> {
+        None
+    }
+}
+
+fn walker_deal(_: Variant, _: u64, _: GameOptions) -> Box<dyn Game> {
+    Box::new(Walker { at: 0 })
+}
+
+fn walker() -> Session {
+    Session::with_dealer(VARIANT, 0, GameOptions::DEFAULT, walker_deal)
+}
+
+fn walk(session: &mut Session, moves: &[Move]) {
+    for &mv in moves {
+        assert_eq!(session.apply(mv), Ok(()), "{mv:?}");
+    }
+}
+
+#[test]
+fn the_hint_skips_a_candidate_that_returns_to_an_earlier_position() {
+    let mut session = walker();
+    assert_eq!(session.hint(), Some(Move::Stock));
+    walk(&mut session, &[Move::Stock]);
+    assert_eq!(
+        session.hint(),
+        Some(WALK_D),
+        "WALK_C leads back to the deal"
+    );
+}
+
+#[test]
+fn the_hint_is_none_when_every_candidate_repeats() {
+    let mut session = walker();
+    walk(&mut session, &[Move::Stock, WALK_D]);
+    assert_eq!(session.hint(), None);
+}
+
+#[test]
+fn an_undone_position_may_be_offered_again() {
+    let mut session = walker();
+    walk(&mut session, &[Move::Stock, WALK_D]);
+    assert_eq!(session.hint(), None);
+    assert!(session.undo());
+    assert_eq!(session.hint(), Some(WALK_D));
+    assert!(session.undo());
+    assert_eq!(session.hint(), Some(Move::Stock));
+}
+
+#[test]
+fn a_dropped_redo_tail_may_be_offered_again() {
+    let mut session = walker();
+    walk(&mut session, &[Move::Stock, WALK_D]);
+    assert!(session.undo());
+    walk(&mut session, &[WALK_C]);
+    assert_eq!(
+        session.hint(),
+        Some(WALK_B),
+        "the dropped state 3 is new again"
+    );
+}
+
+#[test]
+fn a_restored_session_gives_the_same_hint_and_the_hint_changes_nothing() {
+    let mut session = walker();
+    walk(&mut session, &[Move::Stock, WALK_D]);
+    assert!(session.undo());
+    let record = session.record();
+    let piles = session.game().piles();
+    let hint = session.hint();
+    assert_eq!(session.record(), record);
+    assert_eq!(session.game().piles(), piles);
+    assert_eq!(session.hint(), hint);
+    let restored = Session::restore_with(record, walker_deal);
+    let Ok(restored) = restored else {
+        panic!("a walker record must restore");
+    };
+    assert_eq!(restored.hint(), hint);
+}
+
+#[test]
+fn a_full_stock_round_does_not_lead_to_another_round() {
+    let mut session = Session::new(VARIANT, 2);
+    let draws = session
+        .game()
+        .piles()
+        .iter()
+        .find(|pile| pile.pile == PileRef::Stock)
+        .map_or(0, |pile| pile.cards.len());
+    for _ in 0..draws {
+        assert_eq!(session.apply(Move::Stock), Ok(()));
+    }
+    assert_ne!(session.hint(), Some(Move::Stock), "a play is better");
+    assert_eq!(session.apply(Move::Stock), Ok(()), "the recycle");
+    assert_eq!(session.game().hint_candidates(), vec![Move::Stock]);
+    assert_eq!(
+        session.hint(),
+        None,
+        "another round would return to the deal"
+    );
 }
 
 fn session(seed: u64) -> Session {

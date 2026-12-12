@@ -1,7 +1,7 @@
 //! Move generation and the hint of Klondike.
 
 use super::{COLUMNS, FOUNDATIONS, Klondike, index_ref};
-use crate::games::{first_matching_hint, transfers_from};
+use crate::games::{ranked_hints, transfers_from};
 use crate::moves::Move;
 use crate::pile::PileRef;
 
@@ -46,13 +46,16 @@ impl Klondike {
         moves
     }
 
-    /// The best legal move: a foundation move, then a whole run onto a column, then the waste onto
+    /// The hint candidates: a foundation move, then a whole run onto a column, then the waste onto
     /// a column, then a king that uncovers a face-down card, then the stock. Never a move out of a
     /// foundation, a king from the bottom of a column to an empty column, or part of a run.
-    pub(super) fn suggest(&self) -> Option<Move> {
+    pub(super) fn suggestions(&self) -> Vec<Move> {
         let moves = self.enumerate_moves();
-        first_matching_hint(self, &moves, &HINT_RULES)
-            .or_else(|| moves.contains(&Move::Stock).then_some(Move::Stock))
+        let mut ranked = ranked_hints(self, &moves, &HINT_RULES);
+        if moves.contains(&Move::Stock) {
+            ranked.push(Move::Stock);
+        }
+        ranked
     }
 
     fn to_foundation(&self, from: PileRef, to: PileRef, _count: u8) -> bool {

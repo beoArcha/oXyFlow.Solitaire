@@ -3,7 +3,7 @@
 use super::rules::run_len;
 use super::{COLUMNS, Column, Spider, index_ref};
 use crate::card::Card;
-use crate::games::{first_matching_hint, transfers_from};
+use crate::games::{ranked_hints, transfers_from};
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::rules;
@@ -40,14 +40,17 @@ impl Spider {
         moves
     }
 
-    /// The best legal move: one that extends a same-suit run, then one that flips a face-down
-    /// card, then one that empties a column, then one that builds on another suit, then the stock.
-    /// Only whole runs are moved, and a column with no face-down card is never moved to an empty
-    /// column.
-    pub(super) fn suggest(&self) -> Option<Move> {
+    /// The hint candidates, best first: one that extends a same-suit run, then one that flips a
+    /// face-down card, then one that empties a column, then one that builds on another suit, then
+    /// the stock. Only whole runs are moved, and a column with no face-down card is never moved to
+    /// an empty column.
+    pub(super) fn suggestions(&self) -> Vec<Move> {
         let moves = self.enumerate_moves();
-        first_matching_hint(self, &moves, &HINT_RULES)
-            .or_else(|| moves.contains(&Move::Stock).then_some(Move::Stock))
+        let mut ranked = ranked_hints(self, &moves, &HINT_RULES);
+        if moves.contains(&Move::Stock) {
+            ranked.push(Move::Stock);
+        }
+        ranked
     }
 
     /// The column and the index of the first moved card, when `count` cards are the whole movable

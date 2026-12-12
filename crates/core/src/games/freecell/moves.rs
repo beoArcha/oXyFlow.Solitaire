@@ -3,7 +3,7 @@
 use super::rules::fits;
 use super::{FOUNDATIONS, FreeCell, index_ref};
 use crate::card::Card;
-use crate::games::{first_matching_hint, transfers_from};
+use crate::games::{ranked_hints, transfers_from};
 use crate::moves::Move;
 use crate::pile::PileRef;
 
@@ -48,12 +48,12 @@ impl FreeCell {
         moves
     }
 
-    /// The best legal move: a card to a foundation, a column move onto a non-empty column, a cell
-    /// to a column, a column to an empty column, then a column to a cell. Never a whole column
-    /// (a lone card included) to an empty column: that only swaps two columns.
-    pub(super) fn suggest(&self) -> Option<Move> {
+    /// The hint candidates, best first: a card to a foundation, a column move onto a non-empty
+    /// column, a cell to a column, a column to an empty column, then a column to a cell. Never a
+    /// whole column (a lone card included) to an empty column: that only swaps two columns.
+    pub(super) fn suggestions(&self) -> Vec<Move> {
         let moves = self.enumerate_moves();
-        first_matching_hint(self, &moves, &HINT_RULES)
+        ranked_hints(self, &moves, &HINT_RULES)
     }
 
     fn column(&self, pile: PileRef) -> Option<&[Card]> {

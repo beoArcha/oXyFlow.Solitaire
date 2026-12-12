@@ -1,7 +1,7 @@
 //! Move generation and the hint of Yukon.
 
 use super::{COLUMNS, FOUNDATIONS, Yukon, index_ref};
-use crate::games::{first_matching_hint, transfers_from};
+use crate::games::{ranked_hints, transfers_from};
 use crate::moves::Move;
 use crate::pile::PileRef;
 
@@ -45,15 +45,18 @@ impl Yukon {
             .collect()
     }
 
-    /// The best legal move: a card to a foundation, then a group that uncovers a face-down card,
-    /// then a group that leaves a card it did not fit on, or empties a column, then the waste onto
-    /// a column, and last the stock turn. Never a move out of a foundation and never a group that
-    /// already rests on a card it fits, so following the hints cannot move a group back and forth.
-    /// `None` when no such move exists.
-    pub(super) fn suggest(&self) -> Option<Move> {
+    /// The hint candidates, best first: a card to a foundation, then a group that uncovers a
+    /// face-down card, then a group that leaves a card it did not fit on, or empties a column,
+    /// then the waste onto a column, and last the stock turn. Never a move out of a foundation and
+    /// never a group that already rests on a card it fits, so following the hints cannot move a
+    /// group back and forth.
+    pub(super) fn suggestions(&self) -> Vec<Move> {
         let moves = self.enumerate_moves();
-        first_matching_hint(self, &moves, &HINT_RULES)
-            .or_else(|| moves.contains(&Move::Stock).then_some(Move::Stock))
+        let mut ranked = ranked_hints(self, &moves, &HINT_RULES);
+        if moves.contains(&Move::Stock) {
+            ranked.push(Move::Stock);
+        }
+        ranked
     }
 
     fn to_foundation(&self, from: PileRef, to: PileRef, _count: u8) -> bool {

@@ -107,13 +107,17 @@ impl Game for Spider {
         self.enumerate_moves()
     }
 
-    fn hint(&self) -> Option<Move> {
+    fn hint_candidates(&self) -> Vec<Move> {
         if self.is_won() {
-            return None;
+            return Vec::new();
         }
-        progress::hint(self, HINT_PROFILE, progress::PLAY_KNOWLEDGE, || {
-            self.suggest()
+        progress::candidates(self, HINT_PROFILE, progress::PLAY_KNOWLEDGE, || {
+            self.suggestions()
         })
+    }
+
+    fn fork(&self) -> Box<dyn Game> {
+        Box::new(self.clone())
     }
 
     fn is_won(&self) -> bool {

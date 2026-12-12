@@ -1,8 +1,10 @@
 //! Hint profiles (P5-07). Every game ranks its moves by its own rules; a profile says whether the
-//! hint first looks ahead for the legal move that improves the table the most. The profile of each
-//! game is the one that won the most deals played by hints only (decision T-48).
+//! hint first looks ahead for the legal moves that improve the table the most. The profile of each
+//! game is the one that won the most deals played by hints only (decision T-48), and the result is
+//! a ranked list of candidates that the session filters by position (T-85).
 
 use crate::game::Game;
+use crate::games::append_unique;
 use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot, TableCard};
 
@@ -94,20 +96,21 @@ pub(crate) enum HintKnowledge {
 /// stock cards.
 pub(crate) const PLAY_KNOWLEDGE: HintKnowledge = HintKnowledge::Player { stock_memory: 3 };
 
-/// The hint of `game` under `profile` and `knowledge`; `rules` is the game's own ranked
-/// suggestion.
-pub(crate) fn hint<G: Game + Clone>(
+/// The hint candidates of `game` under `profile` and `knowledge`, best first and without
+/// duplicates; `rules` is the game's own ranked list (T-85).
+pub(crate) fn candidates<G: Game + Clone>(
     game: &G,
     profile: HintProfile,
     knowledge: HintKnowledge,
-    rules: impl FnOnce() -> Option<Move>,
-) -> Option<Move> {
-    let looked = match profile {
-        HintProfile::Rules => None,
-        HintProfile::Step => best_step(game, false, knowledge),
-        HintProfile::Lookahead => best_step(game, true, knowledge),
+    rules: impl FnOnce() -> Vec<Move>,
+) -> Vec<Move> {
+    let mut ranked = match profile {
+        HintProfile::Rules => Vec::new(),
+        HintProfile::Step => ranked_steps(game, false, knowledge),
+        HintProfile::Lookahead => ranked_steps(game, true, knowledge),
     };
-    looked.or_else(rules)
+    append_unique(&mut ranked, rules());
+    ranked
 }
 
 /// Face-down cards on the table and cards in the stock: a move that lowers either shows the
@@ -122,32 +125,50 @@ fn unseen(piles: &[PileSnapshot]) -> usize {
         .sum()
 }
 
-/// The look-ahead step: the legal move with the largest strict gain in [`score`]; when no move gains,
-/// the move that sets up the largest gain two moves deep (a free cell used, a run split to reach a
-/// card). The first move wins a tie. `None` when neither exists.
-fn best_step<G: Game + Clone>(game: &G, setups: bool, knowledge: HintKnowledge) -> Option<Move> {
+/// The look-ahead candidates: the legal moves with a strict gain in [`score`], the largest gain
+/// first; then, when nothing gains and `setups` is on, the moves that set up the largest gain two
+/// moves deep (a free cell used, a run split to reach a card). The first of equals keeps the order
+/// of [`Game::legal_moves`].
+fn ranked_steps<G: Game + Clone>(game: &G, setups: bool, knowledge: HintKnowledge) -> Vec<Move> {
     let piles = game.piles();
     let base = score(&piles);
     let hidden = unseen(&piles);
     let firsts: Vec<(Move, G)> = successors(game).collect();
     let mut budget = LOOK_BUDGET.saturating_sub(firsts.len());
-    let mut gain_now: Option<(i32, Move)> = None;
-    let mut setup: Option<(i32, Move)> = None;
-    for (mv, next) in firsts {
-        let next_piles = next.piles();
-        let gain = score(&next_piles) - base;
-        let reveals = unseen(&next_piles) < hidden;
-        let may_look = knowledge == HintKnowledge::Full || !reveals;
-        if gain > 0 {
-            keep_best(&mut gain_now, gain, mv);
-        } else if setups && may_look && gain_now.is_none() && budget > 0 {
-            let reach = best_gain(&next, &mut budget).map_or(gain, |follow| gain + follow);
-            if reach > 0 {
-                keep_best(&mut setup, reach, mv);
-            }
-        }
+    let looked: Vec<(i32, bool, Move, G)> = firsts
+        .into_iter()
+        .map(|(mv, next)| {
+            let next_piles = next.piles();
+            let gain = score(&next_piles) - base;
+            (gain, unseen(&next_piles) < hidden, mv, next)
+        })
+        .collect();
+    let gains: Vec<(i32, Move)> = looked
+        .iter()
+        .filter(|step| step.0 > 0)
+        .map(|step| (step.0, step.2))
+        .collect();
+    if !gains.is_empty() || !setups {
+        return ranked_by_gain(gains);
     }
-    gain_now.or(setup).map(|(_, mv)| mv)
+    let setups = looked
+        .into_iter()
+        .filter(|(_, reveals, _, _)| knowledge == HintKnowledge::Full || !reveals)
+        .filter_map(|(gain, _, mv, next)| {
+            if budget == 0 {
+                return None;
+            }
+            let reach = best_gain(&next, &mut budget).map_or(gain, |follow| gain + follow);
+            (reach > 0).then_some((reach, mv))
+        })
+        .collect();
+    ranked_by_gain(setups)
+}
+
+/// `scored` by score, the highest first; a stable sort keeps the original order between equals.
+fn ranked_by_gain(mut scored: Vec<(i32, Move)>) -> Vec<Move> {
+    scored.sort_by_key(|&(score, _)| std::cmp::Reverse(score));
+    scored.into_iter().map(|(_, mv)| mv).collect()
 }
 
 fn successors<G: Game + Clone>(game: &G) -> impl Iterator<Item = (Move, G)> + '_ {
@@ -173,98 +194,5 @@ fn best_gain<G: Game + Clone>(game: &G, budget: &mut usize) -> Option<i32> {
     best
 }
 
-fn keep_best(best: &mut Option<(i32, Move)>, gain: i32, mv: Move) {
-    if best.is_none_or(|(top, _)| gain > top) {
-        *best = Some((gain, mv));
-    }
-}
-
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::card::{Card, CardId, Rank, Suit};
-    use crate::game::Variant;
-
-    fn table_card(rank: Rank, suit: Suit, face_up: bool) -> TableCard {
-        TableCard {
-            card: Card {
-                id: CardId(0),
-                suit,
-                rank,
-            },
-            face_up,
-        }
-    }
-
-    fn pile(pile: PileRef, cards: Vec<TableCard>) -> PileSnapshot {
-        PileSnapshot { pile, cards }
-    }
-
-    #[test]
-    fn a_card_home_outweighs_everything_and_a_hidden_card_costs() {
-        let home = [pile(
-            PileRef::Foundation(0),
-            vec![table_card(Rank::Ace, Suit::Spades, true)],
-        )];
-        let hidden = [pile(
-            PileRef::Tableau(0),
-            vec![table_card(Rank::Two, Suit::Spades, false)],
-        )];
-        assert_eq!(score(&home), HOME);
-        assert_eq!(score(&hidden), -HIDDEN);
-        assert_eq!(
-            score(&[pile(PileRef::Tableau(0), Vec::new())]),
-            EMPTY_COLUMN
-        );
-    }
-
-    #[test]
-    fn a_link_counts_more_in_suit() {
-        let linked = |suit| {
-            pile(
-                PileRef::Tableau(0),
-                vec![
-                    table_card(Rank::Three, Suit::Spades, true),
-                    table_card(Rank::Two, suit, true),
-                ],
-            )
-        };
-        assert_eq!(score(&[linked(Suit::Hearts)]), LINKED);
-        assert_eq!(score(&[linked(Suit::Spades)]), LINKED + SAME_SUIT);
-    }
-
-    #[test]
-    fn the_stock_and_face_down_cards_are_unseen() {
-        let piles = [
-            pile(
-                PileRef::Stock,
-                vec![table_card(Rank::Four, Suit::Clubs, false); 3],
-            ),
-            pile(
-                PileRef::Tableau(0),
-                vec![
-                    table_card(Rank::Five, Suit::Clubs, false),
-                    table_card(Rank::Six, Suit::Clubs, true),
-                ],
-            ),
-        ];
-        assert_eq!(unseen(&piles), 4);
-    }
-
-    #[test]
-    fn every_hint_is_a_legal_move_in_every_variant() {
-        for variant in Variant::ALL {
-            for seed in 0..5 {
-                let mut game = crate::deal(variant, seed);
-                for _ in 0..40 {
-                    let Some(mv) = game.hint() else { break };
-                    assert!(
-                        game.legal_moves().contains(&mv),
-                        "{variant:?} {seed} {mv:?}"
-                    );
-                    assert_eq!(game.apply(mv), Ok(()), "{variant:?} {seed} {mv:?}");
-                }
-            }
-        }
-    }
-}
+mod tests;

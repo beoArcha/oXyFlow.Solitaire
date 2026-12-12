@@ -1,7 +1,7 @@
 //! Move generation and the hint of Scorpion.
 
 use super::Scorpion;
-use crate::games::{ends_with_complete_run, first_matching_hint, index_ref, transfers_from};
+use crate::games::{ends_with_complete_run, index_ref, ranked_hints, transfers_from};
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::rules;
@@ -43,13 +43,16 @@ impl Scorpion {
             .collect()
     }
 
-    /// The best legal move: completing a king-to-ace run, uncovering a face-down card, building
-    /// down in suit when the moved group does not already fit where it lies, splitting a partial
-    /// group into an empty column, and last the stock deal.
-    pub(super) fn suggest(&self) -> Option<Move> {
+    /// The hint candidates, best first: completing a king-to-ace run, uncovering a face-down card,
+    /// building down in suit when the moved group does not already fit where it lies, splitting a
+    /// partial group into an empty column, and last the stock deal.
+    pub(super) fn suggestions(&self) -> Vec<Move> {
         let moves = self.enumerate_moves();
-        first_matching_hint(self, &moves, &HINT_RULES)
-            .or_else(|| moves.contains(&Move::Stock).then_some(Move::Stock))
+        let mut ranked = ranked_hints(self, &moves, &HINT_RULES);
+        if moves.contains(&Move::Stock) {
+            ranked.push(Move::Stock);
+        }
+        ranked
     }
 
     fn moves_all_face_up(&self, from: PileRef, count: u8) -> bool {
