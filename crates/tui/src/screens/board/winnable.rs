@@ -64,7 +64,7 @@ fn fact(question: Question, check: DealCheck, glyphs: &Glyphs) -> Option<String>
 impl BoardScreen {
     /// Whether the solver can answer for the running game: it models the variant, the game keeps
     /// the default rules and it is not won yet.
-    pub(super) fn winnable_available(&self) -> bool {
+    pub(crate) fn winnable_available(&self) -> bool {
         self.session.as_ref().is_some_and(|session| {
             !session.game().is_won() && solver_covers(session.variant(), session.options())
         })
@@ -82,7 +82,7 @@ impl BoardScreen {
     }
 
     /// The texts of the two facts about winnability.
-    pub(super) fn answers(&self, glyphs: &Glyphs) -> Answers {
+    pub(crate) fn answers(&self, glyphs: &Glyphs) -> Answers {
         Answers {
             deal: fact(Question::Deal, self.deal, glyphs),
             here: fact(Question::Here, self.here, glyphs),

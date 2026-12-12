@@ -9,7 +9,7 @@ use ratatui::layout::Rect;
 
 use super::quit::QUIT_PROMPT;
 use super::{App, Modal, Screen};
-use crate::action::{Action, Nav};
+use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::input::{
     Input, action_for_key_in, action_for_overlay_key, is_text_key, primary_key_event,
     without_caps_lock,
@@ -251,6 +251,11 @@ impl App {
     pub(super) fn finish_modal(&mut self, outcome: Option<Effect>) -> Effect {
         match outcome {
             Some(effect @ Effect::Board(_)) if matches!(self.modal, Some(Modal::Moves(_))) => {
+                effect
+            }
+            Some(effect @ Effect::Board(BoardInput::Command(BoardCommand::Winnable)))
+                if matches!(self.modal, Some(Modal::Quick(_))) =>
+            {
                 effect
             }
             Some(effect) => {

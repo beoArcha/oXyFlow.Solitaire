@@ -242,6 +242,7 @@ footer = "{up}/{down}: scegli   {left}/{right}: cambia   {select}: attiva"
 sound = "Audio"
 sound_desc = "Tutto l'audio; disattivarlo silenzia la Musica. Invio commuta, Sinistra/Destra 5%."
 music_desc = "Musica di sottofondo: Invio attiva/disattiva, Sinistra/Destra 5%."
+button = "{label} [{key}]"
 
 [moves]
 title = "Mosse possibili ({key}: nascondi)"

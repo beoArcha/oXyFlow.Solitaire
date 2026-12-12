@@ -242,6 +242,7 @@ footer = "{up}/{down}: kiezen   {left}/{right}: wijzigen   {select}: wisselen"
 sound = "Geluid"
 sound_desc = "Al het geluid; Uit zet ook Muziek uit. Enter wisselt, Links/Rechts 5%."
 music_desc = "Achtergrondmuziek: Enter wisselt, Links/Rechts 5%."
+button = "{label} [{key}]"
 
 [moves]
 title = "Mogelijke zetten ({key})"
