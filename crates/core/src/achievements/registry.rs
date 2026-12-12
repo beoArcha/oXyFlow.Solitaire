@@ -41,83 +41,44 @@ const FIFTY_WINS_TARGET: u64 = 50;
 const HUNDRED_WINS_TARGET: u64 = 100;
 const FIVE_HUNDRED_WINS_TARGET: u64 = 500;
 
-const FIRST_GAME_RULE: Threshold = Threshold {
-    id: ids::FIRST_GAME,
-    counter: keys::GAMES_STARTED,
-    at_least: 1,
-};
+const fn at_least(id: &'static str, counter: &'static str, at_least: u64) -> Threshold {
+    Threshold {
+        id,
+        counter,
+        at_least,
+    }
+}
 
-const FIRST_WIN_RULE: Threshold = Threshold {
-    id: ids::FIRST_WIN,
-    counter: keys::WINS,
-    at_least: 1,
-};
+const fn family_won(id: &'static str, family: GameFamily) -> EveryVariant {
+    EveryVariant {
+        id,
+        family: Some(family),
+        key: won_key,
+    }
+}
 
-const FIRST_RESTART_RULE: Threshold = Threshold {
-    id: ids::FIRST_RESTART,
-    counter: keys::RESTARTS,
-    at_least: 1,
-};
+const fn icon(unicode: &'static str, ascii: &'static str) -> AchievementIcon {
+    AchievementIcon { unicode, ascii }
+}
 
-const WIN_AFTER_RESTART_RULE: Threshold = Threshold {
-    id: ids::WIN_AFTER_RESTART,
-    counter: keys::WINS_AFTER_RESTART,
-    at_least: 1,
-};
-
-const TEN_WINS_RULE: Threshold = Threshold {
-    id: ids::TEN_WINS,
-    counter: keys::WINS,
-    at_least: TEN_WINS_TARGET,
-};
-
-const KLONDIKE_FAMILY_RULE: EveryVariant = EveryVariant {
-    id: ids::KLONDIKE_FAMILY_WON,
-    family: Some(GameFamily::Klondike),
-    key: won_key,
-};
-
-const SPIDER_FAMILY_RULE: EveryVariant = EveryVariant {
-    id: ids::SPIDER_FAMILY_WON,
-    family: Some(GameFamily::Spider),
-    key: won_key,
-};
-
-const FREE_CELL_FAMILY_RULE: EveryVariant = EveryVariant {
-    id: ids::FREE_CELL_FAMILY_WON,
-    family: Some(GameFamily::FreeCell),
-    key: won_key,
-};
-
-const PYRAMID_FAMILY_RULE: EveryVariant = EveryVariant {
-    id: ids::PYRAMID_FAMILY_WON,
-    family: Some(GameFamily::Pyramid),
-    key: won_key,
-};
-
-const YUKON_FAMILY_RULE: EveryVariant = EveryVariant {
-    id: ids::YUKON_FAMILY_WON,
-    family: Some(GameFamily::Yukon),
-    key: won_key,
-};
-
-const SCORPION_FAMILY_RULE: EveryVariant = EveryVariant {
-    id: ids::SCORPION_FAMILY_WON,
-    family: Some(GameFamily::Scorpion),
-    key: won_key,
-};
-
-const GOLF_FAMILY_RULE: EveryVariant = EveryVariant {
-    id: ids::GOLF_FAMILY_WON,
-    family: Some(GameFamily::Golf),
-    key: won_key,
-};
-
-const TRI_PEAKS_FAMILY_RULE: EveryVariant = EveryVariant {
-    id: ids::TRI_PEAKS_FAMILY_WON,
-    family: Some(GameFamily::TriPeaks),
-    key: won_key,
-};
+const FIRST_GAME_RULE: Threshold = at_least(ids::FIRST_GAME, keys::GAMES_STARTED, 1);
+const FIRST_WIN_RULE: Threshold = at_least(ids::FIRST_WIN, keys::WINS, 1);
+const FIRST_RESTART_RULE: Threshold = at_least(ids::FIRST_RESTART, keys::RESTARTS, 1);
+const WIN_AFTER_RESTART_RULE: Threshold =
+    at_least(ids::WIN_AFTER_RESTART, keys::WINS_AFTER_RESTART, 1);
+const TEN_WINS_RULE: Threshold = at_least(ids::TEN_WINS, keys::WINS, TEN_WINS_TARGET);
+const KLONDIKE_FAMILY_RULE: EveryVariant =
+    family_won(ids::KLONDIKE_FAMILY_WON, GameFamily::Klondike);
+const SPIDER_FAMILY_RULE: EveryVariant = family_won(ids::SPIDER_FAMILY_WON, GameFamily::Spider);
+const FREE_CELL_FAMILY_RULE: EveryVariant =
+    family_won(ids::FREE_CELL_FAMILY_WON, GameFamily::FreeCell);
+const PYRAMID_FAMILY_RULE: EveryVariant = family_won(ids::PYRAMID_FAMILY_WON, GameFamily::Pyramid);
+const YUKON_FAMILY_RULE: EveryVariant = family_won(ids::YUKON_FAMILY_WON, GameFamily::Yukon);
+const SCORPION_FAMILY_RULE: EveryVariant =
+    family_won(ids::SCORPION_FAMILY_WON, GameFamily::Scorpion);
+const GOLF_FAMILY_RULE: EveryVariant = family_won(ids::GOLF_FAMILY_WON, GameFamily::Golf);
+const TRI_PEAKS_FAMILY_RULE: EveryVariant =
+    family_won(ids::TRI_PEAKS_FAMILY_WON, GameFamily::TriPeaks);
 
 const EVERY_VARIANT_STARTED_RULE: EveryVariant = EveryVariant {
     id: ids::EVERY_VARIANT_STARTED,
@@ -125,196 +86,113 @@ const EVERY_VARIANT_STARTED_RULE: EveryVariant = EveryVariant {
     key: started_key,
 };
 
-const WIN_STREAK_3_RULE: Threshold = Threshold {
-    id: ids::WIN_STREAK_3,
-    counter: keys::BEST_WIN_STREAK,
-    at_least: WIN_STREAK_3_TARGET,
-};
-
-const WIN_STREAK_5_RULE: Threshold = Threshold {
-    id: ids::WIN_STREAK_5,
-    counter: keys::BEST_WIN_STREAK,
-    at_least: WIN_STREAK_5_TARGET,
-};
-
-const WIN_STREAK_10_RULE: Threshold = Threshold {
-    id: ids::WIN_STREAK_10,
-    counter: keys::BEST_WIN_STREAK,
-    at_least: WIN_STREAK_10_TARGET,
-};
-
-const FIFTY_WINS_RULE: Threshold = Threshold {
-    id: ids::FIFTY_WINS,
-    counter: keys::WINS,
-    at_least: FIFTY_WINS_TARGET,
-};
-
-const HUNDRED_WINS_RULE: Threshold = Threshold {
-    id: ids::HUNDRED_WINS,
-    counter: keys::WINS,
-    at_least: HUNDRED_WINS_TARGET,
-};
-
-const FIVE_HUNDRED_WINS_RULE: Threshold = Threshold {
-    id: ids::FIVE_HUNDRED_WINS,
-    counter: keys::WINS,
-    at_least: FIVE_HUNDRED_WINS_TARGET,
-};
-
-const WIN_WITHOUT_HELP_RULE: Threshold = Threshold {
-    id: ids::WIN_WITHOUT_HELP,
-    counter: keys::WINS_WITHOUT_HELP,
-    at_least: 1,
-};
+const WIN_STREAK_3_RULE: Threshold = at_least(
+    ids::WIN_STREAK_3,
+    keys::BEST_WIN_STREAK,
+    WIN_STREAK_3_TARGET,
+);
+const WIN_STREAK_5_RULE: Threshold = at_least(
+    ids::WIN_STREAK_5,
+    keys::BEST_WIN_STREAK,
+    WIN_STREAK_5_TARGET,
+);
+const WIN_STREAK_10_RULE: Threshold = at_least(
+    ids::WIN_STREAK_10,
+    keys::BEST_WIN_STREAK,
+    WIN_STREAK_10_TARGET,
+);
+const FIFTY_WINS_RULE: Threshold = at_least(ids::FIFTY_WINS, keys::WINS, FIFTY_WINS_TARGET);
+const HUNDRED_WINS_RULE: Threshold = at_least(ids::HUNDRED_WINS, keys::WINS, HUNDRED_WINS_TARGET);
+const FIVE_HUNDRED_WINS_RULE: Threshold =
+    at_least(ids::FIVE_HUNDRED_WINS, keys::WINS, FIVE_HUNDRED_WINS_TARGET);
+const WIN_WITHOUT_HELP_RULE: Threshold =
+    at_least(ids::WIN_WITHOUT_HELP, keys::WINS_WITHOUT_HELP, 1);
 
 /// Ordered list of all achievements known to this build.
 pub const REGISTRY: &[AchievementEntry] = &[
     AchievementEntry {
         rule: &FIRST_GAME_RULE,
-        icon: AchievementIcon {
-            unicode: "☺",
-            ascii: ":)",
-        },
+        icon: icon("☺", ":)"),
     },
     AchievementEntry {
         rule: &FIRST_WIN_RULE,
-        icon: AchievementIcon {
-            unicode: "☼",
-            ascii: "*",
-        },
+        icon: icon("☼", "*"),
     },
     AchievementEntry {
         rule: &FIRST_RESTART_RULE,
-        icon: AchievementIcon {
-            unicode: "◊",
-            ascii: "<>",
-        },
+        icon: icon("◊", "<>"),
     },
     AchievementEntry {
         rule: &WIN_AFTER_RESTART_RULE,
-        icon: AchievementIcon {
-            unicode: "‼",
-            ascii: "!!",
-        },
+        icon: icon("‼", "!!"),
     },
     AchievementEntry {
         rule: &TEN_WINS_RULE,
-        icon: AchievementIcon {
-            unicode: "∞",
-            ascii: "10",
-        },
+        icon: icon("∞", "10"),
     },
     AchievementEntry {
         rule: &KLONDIKE_FAMILY_RULE,
-        icon: AchievementIcon {
-            unicode: "▲",
-            ascii: "K1",
-        },
+        icon: icon("▲", "K1"),
     },
     AchievementEntry {
         rule: &SPIDER_FAMILY_RULE,
-        icon: AchievementIcon {
-            unicode: "●",
-            ascii: "S1",
-        },
+        icon: icon("●", "S1"),
     },
     AchievementEntry {
         rule: &FREE_CELL_FAMILY_RULE,
-        icon: AchievementIcon {
-            unicode: "■",
-            ascii: "FC",
-        },
+        icon: icon("■", "FC"),
     },
     AchievementEntry {
         rule: &PYRAMID_FAMILY_RULE,
-        icon: AchievementIcon {
-            unicode: "▄",
-            ascii: "P1",
-        },
+        icon: icon("▄", "P1"),
     },
     AchievementEntry {
         rule: &YUKON_FAMILY_RULE,
-        icon: AchievementIcon {
-            unicode: "▼",
-            ascii: "Y1",
-        },
+        icon: icon("▼", "Y1"),
     },
     AchievementEntry {
         rule: &SCORPION_FAMILY_RULE,
-        icon: AchievementIcon {
-            unicode: "◙",
-            ascii: "C1",
-        },
+        icon: icon("◙", "C1"),
     },
     AchievementEntry {
         rule: &GOLF_FAMILY_RULE,
-        icon: AchievementIcon {
-            unicode: "○",
-            ascii: "G1",
-        },
+        icon: icon("○", "G1"),
     },
     AchievementEntry {
         rule: &TRI_PEAKS_FAMILY_RULE,
-        icon: AchievementIcon {
-            unicode: "◦",
-            ascii: "T1",
-        },
+        icon: icon("◦", "T1"),
     },
     AchievementEntry {
         rule: &EVERY_VARIANT_STARTED_RULE,
-        icon: AchievementIcon {
-            unicode: "□",
-            ascii: "21",
-        },
+        icon: icon("□", "[]"),
     },
     AchievementEntry {
         rule: &WIN_STREAK_3_RULE,
-        icon: AchievementIcon {
-            unicode: "►",
-            ascii: "3>",
-        },
+        icon: icon("►", "3>"),
     },
     AchievementEntry {
         rule: &WIN_STREAK_5_RULE,
-        icon: AchievementIcon {
-            unicode: "»",
-            ascii: "5>",
-        },
+        icon: icon("»", "5>"),
     },
     AchievementEntry {
         rule: &WIN_STREAK_10_RULE,
-        icon: AchievementIcon {
-            unicode: "›",
-            ascii: ">>",
-        },
+        icon: icon("›", ">>"),
     },
     AchievementEntry {
         rule: &FIFTY_WINS_RULE,
-        icon: AchievementIcon {
-            unicode: "♪",
-            ascii: "50",
-        },
+        icon: icon("♪", "50"),
     },
     AchievementEntry {
         rule: &HUNDRED_WINS_RULE,
-        icon: AchievementIcon {
-            unicode: "♫",
-            ascii: "1H",
-        },
+        icon: icon("♫", "1H"),
     },
     AchievementEntry {
         rule: &FIVE_HUNDRED_WINS_RULE,
-        icon: AchievementIcon {
-            unicode: "‰",
-            ascii: "5H",
-        },
+        icon: icon("‰", "5H"),
     },
     AchievementEntry {
         rule: &WIN_WITHOUT_HELP_RULE,
-        icon: AchievementIcon {
-            unicode: "§",
-            ascii: "0H",
-        },
+        icon: icon("§", "0H"),
     },
 ];
 

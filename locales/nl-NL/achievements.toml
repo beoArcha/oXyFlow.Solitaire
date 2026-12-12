@@ -47,39 +47,39 @@ condition = "Win 10 spellen"
 
 [item.klondike_family_won]
 name = "Klondike-familie gewonnen"
-condition = "Win elk Klondike-spel"
+condition = "Win elke Klondike-variant"
 
 [item.spider_family_won]
 name = "Spider-familie gewonnen"
-condition = "Win elk Spider-spel"
+condition = "Win elke Spider-variant"
 
 [item.free_cell_family_won]
 name = "FreeCell-familie gewonnen"
-condition = "Win elk FreeCell-spel"
+condition = "Win elke FreeCell-variant"
 
 [item.pyramid_family_won]
 name = "Piramide-familie gewonnen"
-condition = "Win elk Piramide-spel"
+condition = "Win elke Piramide-variant"
 
 [item.yukon_family_won]
 name = "Yukon-familie gewonnen"
-condition = "Win elk Yukon-spel"
+condition = "Win elke Yukon-variant"
 
 [item.scorpion_family_won]
 name = "Schorpioen-familie gewonnen"
-condition = "Win elk Schorpioen-spel"
+condition = "Win elke Schorpioen-variant"
 
 [item.golf_family_won]
 name = "Golf-familie gewonnen"
-condition = "Win elk Golf-spel"
+condition = "Win elke Golf-variant"
 
 [item.tri_peaks_family_won]
 name = "TriPeaks-familie gewonnen"
-condition = "Win elk TriPeaks-spel"
+condition = "Win elke TriPeaks-variant"
 
 [item.every_variant_started]
-name = "Elk spel gestart"
-condition = "Start elk spel minstens één keer"
+name = "Elke variant gestart"
+condition = "Start elke variant minstens één keer"
 
 [item.win_streak_3]
 name = "Drie winsten op rij"
@@ -107,4 +107,4 @@ condition = "Win 500 spellen"
 
 [item.win_without_help]
 name = "Winst zonder hulp"
-condition = "Win een spel zonder Hint of ongedaan maken"
+condition = "Win een spel zonder hint of ongedaan maken"

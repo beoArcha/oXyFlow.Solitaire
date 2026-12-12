@@ -47,39 +47,39 @@ condition = "Win 10 games"
 
 [item.klondike_family_won]
 name = "Klondike family won"
-condition = "Win every Klondike game"
+condition = "Win every Klondike variant"
 
 [item.spider_family_won]
 name = "Spider family won"
-condition = "Win every Spider game"
+condition = "Win every Spider variant"
 
 [item.free_cell_family_won]
 name = "FreeCell family won"
-condition = "Win every FreeCell game"
+condition = "Win every FreeCell variant"
 
 [item.pyramid_family_won]
 name = "Pyramid family won"
-condition = "Win every Pyramid game"
+condition = "Win every Pyramid variant"
 
 [item.yukon_family_won]
 name = "Yukon family won"
-condition = "Win every Yukon game"
+condition = "Win every Yukon variant"
 
 [item.scorpion_family_won]
 name = "Scorpion family won"
-condition = "Win every Scorpion game"
+condition = "Win every Scorpion variant"
 
 [item.golf_family_won]
 name = "Golf family won"
-condition = "Win every Golf game"
+condition = "Win every Golf variant"
 
 [item.tri_peaks_family_won]
 name = "TriPeaks family won"
-condition = "Win every TriPeaks game"
+condition = "Win every TriPeaks variant"
 
 [item.every_variant_started]
-name = "Every game started"
-condition = "Start every game at least once"
+name = "Every variant started"
+condition = "Start every variant at least once"
 
 [item.win_streak_3]
 name = "Three wins in a row"

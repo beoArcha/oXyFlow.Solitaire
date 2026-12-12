@@ -47,39 +47,39 @@ condition = "Виграй 10 ігор"
 
 [item.klondike_family_won]
 name = "Усі ігри Klondike виграно"
-condition = "Виграй усі ігри Klondike"
+condition = "Виграй кожен варіант Klondike"
 
 [item.spider_family_won]
 name = "Усі ігри Spider виграно"
-condition = "Виграй усі ігри Spider"
+condition = "Виграй кожен варіант Spider"
 
 [item.free_cell_family_won]
 name = "Усі ігри FreeCell виграно"
-condition = "Виграй усі ігри FreeCell"
+condition = "Виграй кожен варіант FreeCell"
 
 [item.pyramid_family_won]
 name = "Усі ігри Піраміди виграно"
-condition = "Виграй усі ігри Піраміди"
+condition = "Виграй кожен варіант Піраміди"
 
 [item.yukon_family_won]
 name = "Усі ігри Юкона виграно"
-condition = "Виграй усі ігри Юкона"
+condition = "Виграй кожен варіант Юкона"
 
 [item.scorpion_family_won]
 name = "Усі ігри Скорпіона виграно"
-condition = "Виграй усі ігри Скорпіона"
+condition = "Виграй кожен варіант Скорпіона"
 
 [item.golf_family_won]
 name = "Усі ігри Гольфу виграно"
-condition = "Виграй усі ігри Гольфу"
+condition = "Виграй кожен варіант Гольфу"
 
 [item.tri_peaks_family_won]
 name = "Усі ігри TriPeaks виграно"
-condition = "Виграй усі ігри TriPeaks"
+condition = "Виграй кожен варіант TriPeaks"
 
 [item.every_variant_started]
-name = "Кожна гра почата"
-condition = "Почни кожну гру принаймні раз"
+name = "Кожен варіант почато"
+condition = "Почни кожен варіант принаймні раз"
 
 [item.win_streak_3]
 name = "Три перемоги поспіль"

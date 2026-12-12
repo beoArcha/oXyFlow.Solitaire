@@ -47,39 +47,39 @@ condition = "Gewinne 10 Spiele"
 
 [item.klondike_family_won]
 name = "Klondike-Familie gewonnen"
-condition = "Gewinne jedes Klondike-Spiel"
+condition = "Gewinne jede Klondike-Variante"
 
 [item.spider_family_won]
 name = "Spider-Familie gewonnen"
-condition = "Gewinne jedes Spider-Spiel"
+condition = "Gewinne jede Spider-Variante"
 
 [item.free_cell_family_won]
 name = "FreeCell-Familie gewonnen"
-condition = "Gewinne jedes FreeCell-Spiel"
+condition = "Gewinne jede FreeCell-Variante"
 
 [item.pyramid_family_won]
 name = "Pyramide-Familie gewonnen"
-condition = "Gewinne jedes Pyramide-Spiel"
+condition = "Gewinne jede Pyramide-Variante"
 
 [item.yukon_family_won]
 name = "Yukon-Familie gewonnen"
-condition = "Gewinne jedes Yukon-Spiel"
+condition = "Gewinne jede Yukon-Variante"
 
 [item.scorpion_family_won]
 name = "Skorpion-Familie gewonnen"
-condition = "Gewinne jedes Skorpion-Spiel"
+condition = "Gewinne jede Skorpion-Variante"
 
 [item.golf_family_won]
 name = "Golf-Familie gewonnen"
-condition = "Gewinne jedes Golf-Spiel"
+condition = "Gewinne jede Golf-Variante"
 
 [item.tri_peaks_family_won]
 name = "TriPeaks-Familie gewonnen"
-condition = "Gewinne jedes TriPeaks-Spiel"
+condition = "Gewinne jede TriPeaks-Variante"
 
 [item.every_variant_started]
-name = "Jedes Spiel gestartet"
-condition = "Starte jedes Spiel mindestens einmal"
+name = "Jede Variante gestartet"
+condition = "Starte jede Variante mindestens einmal"
 
 [item.win_streak_3]
 name = "Drei Siege in Folge"

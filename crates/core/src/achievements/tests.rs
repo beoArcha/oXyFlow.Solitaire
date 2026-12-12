@@ -161,7 +161,7 @@ fn registry_has_twenty_one_with_unique_ids_and_valid_icons() {
         (ids::SCORPION_FAMILY_WON, "◙", "C1"),
         (ids::GOLF_FAMILY_WON, "○", "G1"),
         (ids::TRI_PEAKS_FAMILY_WON, "◦", "T1"),
-        (ids::EVERY_VARIANT_STARTED, "□", "21"),
+        (ids::EVERY_VARIANT_STARTED, "□", "[]"),
         (ids::WIN_STREAK_3, "►", "3>"),
         (ids::WIN_STREAK_5, "»", "5>"),
         (ids::WIN_STREAK_10, "›", ">>"),

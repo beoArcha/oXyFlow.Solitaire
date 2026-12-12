@@ -47,39 +47,39 @@ condition = "Vença 10 jogos"
 
 [item.klondike_family_won]
 name = "Família Klondike vencida"
-condition = "Vença todas as partidas de Klondike"
+condition = "Vença cada variante de Klondike"
 
 [item.spider_family_won]
 name = "Família Spider vencida"
-condition = "Vença todas as partidas de Spider"
+condition = "Vença cada variante de Spider"
 
 [item.free_cell_family_won]
 name = "Família FreeCell vencida"
-condition = "Vença todas as partidas de FreeCell"
+condition = "Vença cada variante de FreeCell"
 
 [item.pyramid_family_won]
 name = "Família Pirâmide vencida"
-condition = "Vença todas as partidas de Pirâmide"
+condition = "Vença cada variante de Pirâmide"
 
 [item.yukon_family_won]
 name = "Família Yukon vencida"
-condition = "Vença todas as partidas de Yukon"
+condition = "Vença cada variante de Yukon"
 
 [item.scorpion_family_won]
 name = "Família Escorpião vencida"
-condition = "Vença todas as partidas de Escorpião"
+condition = "Vença cada variante de Escorpião"
 
 [item.golf_family_won]
 name = "Família Golf vencida"
-condition = "Vença todas as partidas de Golf"
+condition = "Vença cada variante de Golf"
 
 [item.tri_peaks_family_won]
 name = "Família TriPeaks vencida"
-condition = "Vença todas as partidas de TriPeaks"
+condition = "Vença cada variante de TriPeaks"
 
 [item.every_variant_started]
-name = "Todas as partidas iniciadas"
-condition = "Inicie cada partida pelo menos uma vez"
+name = "Todas as variantes iniciadas"
+condition = "Inicie cada variante pelo menos uma vez"
 
 [item.win_streak_3]
 name = "Três vitórias seguidas"
