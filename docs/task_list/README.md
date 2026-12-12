@@ -21,8 +21,9 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 51 | 25 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, solvers for the Scorpion family and Canfield, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 40 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 51 | 31 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 34 |
+| 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84) | planned | 0 | 1 |
 
 ## Roles
 
@@ -102,11 +103,12 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    cards, since T-70 P8-58 → P8-59 → P8-60 → P6-15 → P8-61 → P6-17 → P7-13 → O-137 → P6-11 → P6-10 towards one shared solver
    engine (`docs/tech/solver-review-2026-12.md`); the interface half of P8-31 stays in lane A: faster checks and developer tools → tests →
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
-   files share a pull request. **Milestone: 0.8.**
-9. Phase 9 (0.9): P9-01 test plan (Medium) → P7-01 (Small) → P9-02 (Medium) with P9-04 (Medium) →
-   P9-05 (Small), P9-06 (Medium) and P9-07 (Small), each after its DRAFT is final, with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, done before U-03 →
-   seven languages (T-62): P9-16 and P9-17 at any point before, then P9-18 to P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
+   files share a pull request. Since T-84 nine small cards of phase 9 fill the lanes that wait: P7-01, P9-05, P9-07, P9-17, then P9-18 to P9-22. **Milestone: 0.8.**
+9. Phase 9 (0.9): P8-32 and P8-05 from phase 8 (T-84) → P9-01 test plan (Medium) → P9-02 (Medium) with P9-04 (Medium) →
+   P9-06 (Medium), after its DRAFT is final, with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, done before U-03 →
+   seven languages (T-62): P9-16 at any point before, then P9-29, P9-23 and P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
+10. Phase 10, after the plan: clean-up, with P8-17 (T-84).
 
 Micro tasks run alongside; `micro.md` lists what each one waits for. Fifteen of them need only P0-01.
 
@@ -477,7 +479,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-157 | Settings: `p` on "Fades on a win" plays the fade itself | Small | O-144 | DONE |
 | O-30 | Player site: screenshots, both languages, latest release, build from source | Sonnet | — | DONE |
 
-### Phase 8 (0.8.x) — Faster checks, better hints, Russian cards, Canfield
+### Phase 8 (0.8.x) — Faster checks, better hints, Russian cards
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -495,7 +497,6 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-61 | Yukon family onto the engine: best-first, one comparison for a fit | Medium | P6-15, P8-60 | TODO |
 | P7-03 | Technical documentation and README | Small | P3-09 | TODO |
 | P8-04 | Card style: Russian suits (Unicode) | Small | P7-04 | DONE |
-| P8-05 | Game: Canfield | Medium | P7-05, P8-28 | DRAFT |
 | P8-07 | Layout linter: `--dev-strict` gate | Small | P8-06, P7-08 | DONE |
 | P8-69 | Snapshot crate: the SVG and PNG pictures as an injected tool | Medium | P8-06 | DONE |
 | P8-08 | MCP inside the game: `--dev-mcp` | Medium (three parts, T-78) | P8-06, P7-07, P8-69 | DONE |
@@ -505,10 +506,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-12 | Calm piece 2 | Medium | P7-51 | DONE |
 | O-148 | Settings: a list that stays in place and notes that fit | Small | O-147 | DONE |
 | P8-13 | Architecture review: dependencies, layers and responsibilities | Medium | P7-43 | TODO |
-| P8-14 | Clean code: `oxysol-core` | Medium | P8-05, P8-13, O-137, P8-44 | TODO |
+| P8-14 | Clean code: `oxysol-core` | Medium | P8-13, O-137, P8-44 | TODO |
 | P8-15 | Clean code: the screens of `oxysol-tui` | Medium | P8-14, P8-06, O-148 | TODO |
 | P8-16 | Clean code: the rest of `oxysol-tui` | Medium | P8-15 | TODO |
-| P8-17 | Clean code: the application, the sound crates and `xtask` | Medium | P8-16, O-152 | TODO |
 | P8-22 | Integration tests: one shared harness, the missing storage tests | Medium | P7-53, P7-54 | DONE |
 | P8-26 | E2E tests of the binary: nothing passes silently, the missing error paths | Small | P8-22 | DONE |
 | P8-27 | Architecture tests: the rules as data, all boundaries of `AGENTS.md` | Medium | P8-22 | DONE |
@@ -519,7 +519,6 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-29 | Hints: a ranking per game, the stock last, cards back from a foundation | Medium | P6-11, P6-10, O-137 | TODO |
 | P8-30 | Hints: say when the game can no longer be won | Medium | P8-29 | TODO |
 | P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137, P8-59 | TODO |
-| P8-32 | Super hint: the best move, found by the solver | Medium | P8-30, P8-31 | TODO |
 | P8-33 | Settings: the "No moves left" dialog can be switched off | Small | — | DONE |
 | P8-34 | Snapshot: the decisions (settled by T-77) | Orchestrator with the owner | — | DONE |
 | P8-35 | Snapshot: codes of cards, piles and moves | Small | P8-34 | DONE |
@@ -557,20 +556,28 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-54 | Settings: the preview follows the table color and the table feel | Small | — | DONE |
 | P8-56 | "Winnable deals only": a row in the settings and a readable switch | Medium | O-148 | DONE |
 | P8-71 | "Choose a game": the winnable note speaks of the chosen game | Small | P8-56 | DONE |
+| P7-01 | E2E harness and core scenarios | Small | P3-09, P4-02 | TODO |
+| P9-05 | Card style: Portuguese suits (Unicode) | Small | P8-04 | TODO |
+| P9-07 | New themes: Nord and Gruvbox | Small | P3-36 | TODO |
+| P9-17 | Seven new languages: the list, plural rules and flags | Small | — | TODO |
+| P9-18 | Translation: Czech (`cs-CZ`) | Small | P9-17 | TODO |
+| P9-19 | Translation: Swedish (`sv-SE`) | Small | P9-17 | TODO |
+| P9-20 | Translation: Turkish (`tr-TR`) | Small | P9-17 | TODO |
+| P9-21 | Translation: Indonesian (`id-ID`) | Small | P9-17 | TODO |
+| P9-22 | Translation: Romanian (`ro-RO`) | Small | P9-17 | TODO |
 
 ### Phase 9 (0.9.x) — Final tests and the stable release
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| P8-32 | Super hint: the best move, found by the solver | Medium | P8-30, P8-31 | TODO |
 | P9-01 | UI/UX test plan | Medium | P8-04, P8-05, P7-03 | TODO |
-| P7-01 | E2E harness and core scenarios | Small | P3-09, P4-02 | TODO |
 | P9-02 | Keyboard and mouse journeys per screen and per game | Medium | P9-01, P7-01 | TODO |
-| P9-03 | Locale fit at the minimum size, all sixteen languages | Small | P9-01, O-57, P9-18 to P9-24 | TODO |
+| P9-03 | Locale fit at the minimum size, all sixteen languages | Small | P9-01, O-57, P9-18 to P9-24, P9-29 | TODO |
 | P9-04 | Accessibility audit | Medium | P9-01, P3-34, P3-35 | TODO |
 | U-03 | Terminal matrix | User | P7-01, P9-03, P8-21, P8-24 | TODO |
-| P9-05 | Card style: Portuguese suits (Unicode) | Small | P8-04 | TODO |
+| P8-05 | Game: Canfield | Medium | P7-05, P8-28 | DRAFT |
 | P9-06 | Game: La Belle Lucie | Medium | P8-05 | DRAFT |
-| P9-07 | New themes | Small | P3-36 | DRAFT |
 | P9-08 | Jazz piece 3 | Medium | P8-09 to P8-12 | TODO |
 | P9-09 | Pop piece 3 | Medium | P8-09 to P8-12 | TODO |
 | P9-10 | Electro piece 3 | Medium | P8-09 to P8-12 | TODO |
@@ -583,15 +590,10 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-28 | Solver: Canfield | Medium | O-137, P8-05 | TODO |
 | P9-26 | Winnable check: how hard is the win? | Medium | O-115, O-137, P9-06, P9-27, P9-28 | TODO |
 | P9-16 | Text width: characters that take two cells | Medium | — | TODO |
-| P9-17 | Seven new languages: the list, plural rules and flags | Small | — | TODO |
-| P9-18 | Translation: Czech (`cs-CZ`) | Small | P9-17, P9-05 to P9-07, P9-26 | TODO |
-| P9-19 | Translation: Swedish (`sv-SE`) | Small | P9-17, P9-05 to P9-07, P9-26 | TODO |
-| P9-20 | Translation: Turkish (`tr-TR`) | Small | P9-17, P9-05 to P9-07, P9-26 | TODO |
-| P9-21 | Translation: Indonesian (`id-ID`) | Small | P9-17, P9-05 to P9-07, P9-26 | TODO |
-| P9-22 | Translation: Romanian (`ro-RO`) | Small | P9-17, P9-05 to P9-07, P9-26 | TODO |
-| P9-23 | Translation: Simplified Chinese (`zh-CN`) | Small | P9-16, P9-17, P9-05 to P9-07, P9-26 | TODO |
-| P9-24 | Translation: Japanese (`ja-JP`) | Small | P9-16, P9-17, P9-05 to P9-07, P9-26 | TODO |
-| P9-25 | Player site in the seven new languages | Medium | P8-25, P9-18 to P9-24 | TODO |
+| P9-23 | Translation: Simplified Chinese (`zh-CN`) | Small | P9-16, P9-17, P8-05, P8-32, P9-06, P9-26 | TODO |
+| P9-24 | Translation: Japanese (`ja-JP`) | Small | P9-16, P9-17, P8-05, P8-32, P9-06, P9-26 | TODO |
+| P9-29 | The last texts of the five languages from phase 8 | Small | P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26 | TODO |
+| P9-25 | Player site in the seven new languages | Medium | P8-25, P9-18 to P9-24, P9-29 | TODO |
 | P8-18 | Review of the release files and choice of the tools | Medium | — | TODO |
 | P8-19 | Windows: ARM64 build and installers | Medium | P8-18 | TODO |
 | P8-20 | Linux: `.deb` and `.rpm` packages with sound | Medium | P8-19 | TODO |
@@ -604,8 +606,14 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |
 | P8-03 | Stable 0.9 release that ends the plan | Small + User | F-03, P7-02 | TODO |
 
-Micro cards (`micro.md`, not in this index): the list is closed, no new ones are added. Six are open, all in phase 9 and DRAFT:
-M-28 and M-29 (until P7-01 is merged) and M-30 to M-33 (until their sources are up to date).
+### Phase 10 — Clean-up after the stable release
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| P8-17 | Clean code: the application, the sound crates and `xtask` | Medium | P8-16, O-152 | TODO |
+
+Micro cards (`micro.md`, not in this index): the list is closed, no new ones are added. Six are open, all DRAFT:
+M-28 and M-29 (until P7-01 of phase 8 is merged) and M-30 to M-33 (until their sources are up to date).
 
 ## Start prompts
 
