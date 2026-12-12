@@ -44,3 +44,67 @@ condition = "Vinci dopo aver riavviato"
 [item.ten_wins]
 name = "Dieci vittorie"
 condition = "Vinci 10 partite"
+
+[item.klondike_family_won]
+name = "Famiglia Klondike vinta"
+condition = "Vinci ogni variante di Klondike"
+
+[item.spider_family_won]
+name = "Famiglia Spider vinta"
+condition = "Vinci ogni variante di Spider"
+
+[item.free_cell_family_won]
+name = "Famiglia FreeCell vinta"
+condition = "Vinci ogni variante di FreeCell"
+
+[item.pyramid_family_won]
+name = "Famiglia Piramide vinta"
+condition = "Vinci ogni variante di Piramide"
+
+[item.yukon_family_won]
+name = "Famiglia Yukon vinta"
+condition = "Vinci ogni variante di Yukon"
+
+[item.scorpion_family_won]
+name = "Famiglia Scorpione vinta"
+condition = "Vinci ogni variante di Scorpione"
+
+[item.golf_family_won]
+name = "Famiglia Golf vinta"
+condition = "Vinci ogni variante di Golf"
+
+[item.tri_peaks_family_won]
+name = "Famiglia TriPeaks vinta"
+condition = "Vinci ogni variante di TriPeaks"
+
+[item.every_variant_started]
+name = "Tutte le varianti avviate"
+condition = "Avvia ogni variante almeno una volta"
+
+[item.win_streak_3]
+name = "Tre vittorie di fila"
+condition = "Vinci 3 partite di fila"
+
+[item.win_streak_5]
+name = "Cinque vittorie di fila"
+condition = "Vinci 5 partite di fila"
+
+[item.win_streak_10]
+name = "Dieci vittorie di fila"
+condition = "Vinci 10 partite di fila"
+
+[item.fifty_wins]
+name = "Cinquanta vittorie"
+condition = "Vinci 50 partite"
+
+[item.hundred_wins]
+name = "Cento vittorie"
+condition = "Vinci 100 partite"
+
+[item.five_hundred_wins]
+name = "Cinquecento vittorie"
+condition = "Vinci 500 partite"
+
+[item.win_without_help]
+name = "Vittoria senza aiuto"
+condition = "Vinci una partita senza aiuto né annullamento"

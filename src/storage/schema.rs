@@ -61,6 +61,10 @@ pub(super) const MIGRATIONS: &[&str] = &[
         earned_at INTEGER NOT NULL
     );
 ",
+    "
+    ALTER TABLE games ADD COLUMN hint_moves INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE games ADD COLUMN undo_moves INTEGER NOT NULL DEFAULT 0;
+",
 ];
 
 /// The schema version this build writes.

@@ -2,6 +2,7 @@
 //! streak and the auto-finish, counted on scripted games, stored with the history row and kept
 //! through a resume. They are information only.
 
+use oxysol_core::achievements::{ids, keys};
 use oxysol_core::{DrawCount, PileRef, Variant};
 
 use super::finish::{KLONDIKE_SEED, at_forced_win};
@@ -33,6 +34,8 @@ impl Observed {
             finish: 0,
             failed: self.failed,
             longest_streak: self.longest,
+            hints: 0,
+            undos: 0,
         }
     }
 }
@@ -149,16 +152,110 @@ fn a_resumed_game_keeps_its_counters_and_starts_a_new_streak() {
 }
 
 #[test]
-fn a_restart_counts_from_zero_again() {
+fn a_restart_counts_from_zero_again_but_keeps_the_undo() {
     let mut h = start_no_undo(KLONDIKE, SEED);
     let seen = play_script(&mut h);
     assert!(seen.quick + seen.manual > 0);
     h.app.apply(Effect::Restart);
-    assert_eq!(board(&h).assist(), AssistCounters::default());
-    assert_eq!(
-        h.storage.borrow().history[0].counters.assist,
-        AssistCounters::default()
+    let expected = AssistCounters {
+        undos: 1,
+        ..AssistCounters::default()
+    };
+    assert_eq!(board(&h).assist(), expected);
+    assert_eq!(h.storage.borrow().history[0].counters.assist, expected);
+}
+
+fn wins_without_help(h: &Harness) -> u64 {
+    h.storage.borrow().counters.get(keys::WINS_WITHOUT_HELP)
+}
+
+#[test]
+fn a_win_without_help_counts() {
+    let (mut h, _, _) = at_forced_win(KLONDIKE, KLONDIKE_SEED, false);
+    h.type_char('f');
+    assert!(board(&h).is_won());
+    assert_eq!(wins_without_help(&h), 1);
+    assert!(
+        h.storage
+            .borrow()
+            .achievements
+            .contains_key(ids::WIN_WITHOUT_HELP)
     );
+}
+
+#[test]
+fn a_win_after_a_hint_is_not_without_help() {
+    let (mut h, _, _) = at_forced_win(KLONDIKE, KLONDIKE_SEED, false);
+    h.type_char('h');
+    assert_eq!(board(&h).assist().hints, 1);
+    assert_eq!(h.storage.borrow().history[0].counters.assist.hints, 1);
+    h.type_char('f');
+    assert!(board(&h).is_won());
+    assert_eq!(wins_without_help(&h), 0);
+}
+
+#[test]
+fn a_win_after_one_undo_is_not_without_help() {
+    let (mut h, _, _) = at_forced_win(KLONDIKE, KLONDIKE_SEED, false);
+    h.type_char('u');
+    assert_eq!(board(&h).assist().undos, 1);
+    h.type_char('r');
+    h.type_char('f');
+    assert!(board(&h).is_won());
+    assert_eq!(wins_without_help(&h), 0);
+}
+
+#[test]
+fn undo_then_redo_counts_one_undo() {
+    let (mut h, _, _) = at_forced_win(KLONDIKE, KLONDIKE_SEED, false);
+    h.type_char('u');
+    h.type_char('r');
+    assert_eq!(board(&h).assist().undos, 1);
+    h.type_char('f');
+    assert!(board(&h).is_won());
+    assert_eq!(h.storage.borrow().history[0].counters.assist.undos, 1);
+    assert_eq!(wins_without_help(&h), 0);
+}
+
+#[test]
+fn a_restart_after_a_move_counts_as_one_undo() {
+    let mut h = start(KLONDIKE, SEED);
+    h.type_char('s');
+    assert!(moves_made(&h) > 0);
+    h.app.apply(Effect::Restart);
+    let expected = AssistCounters {
+        undos: 1,
+        ..AssistCounters::default()
+    };
+    assert_eq!(board(&h).assist(), expected);
+    assert!(!board(&h).without_help());
+    assert_eq!(h.storage.borrow().history[0].counters.assist, expected);
+}
+
+#[test]
+fn a_hint_count_survives_quit_and_resume() {
+    let mut h = start(KLONDIKE, SEED);
+    h.type_char('h');
+    assert_eq!(board(&h).assist().hints, 1);
+    assert_eq!(h.storage.borrow().history[0].counters.assist.hints, 1);
+    let storage = MemoryStorage {
+        game: h.storage.borrow().game.clone(),
+        history: h.storage.borrow().history.clone(),
+        ..MemoryStorage::default()
+    };
+    let mut resumed = Harness::with(storage, TRUE_COLOR, 120, 40);
+    resumed.app.apply(Effect::Resume);
+    assert_eq!(board(&resumed).assist().hints, 1);
+    assert!(!board(&resumed).without_help());
+}
+
+#[test]
+fn a_refused_undo_counts_nothing() {
+    let mut h = start_no_undo(KLONDIKE, SEED);
+    h.type_char('s');
+    h.type_char('u');
+    assert_eq!(board(&h).assist().undos, 0);
+    assert!(board(&h).without_help());
 }
 
 #[test]

@@ -21,6 +21,10 @@ pub struct AssistCounters {
     pub failed: u32,
     /// The most quick moves made in a row.
     pub longest_streak: u32,
+    /// Times a hint was shown in this game.
+    pub hints: u32,
+    /// Times a move was taken back in this game, a restart after a move included.
+    pub undos: u32,
 }
 
 /// How one move came about.
@@ -52,6 +56,21 @@ impl AssistCounters {
     /// Counts a quick move that found no target.
     pub fn count_failed(&mut self) {
         self.failed = self.failed.saturating_add(1);
+    }
+
+    /// Counts one shown hint.
+    pub fn count_hint(&mut self) {
+        self.hints = self.hints.saturating_add(1);
+    }
+
+    /// Counts one move taken back.
+    pub fn count_undo(&mut self) {
+        self.undos = self.undos.saturating_add(1);
+    }
+
+    /// Whether this game saw neither a hint nor a move taken back.
+    pub fn without_help(&self) -> bool {
+        self.hints == 0 && self.undos == 0
     }
 
     /// Moves the player or the quick move decided, the base of the share.

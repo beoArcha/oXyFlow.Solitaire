@@ -191,10 +191,12 @@ fn keyboard_and_mouse_navigate_scroll_and_return_to_menu() {
         &settings,
     ))
     .join("\n");
-    assert!(bottom.contains("Ten wins") && !bottom.contains("First game"));
+    assert!(bottom.contains("Win without help") && !bottom.contains("First game"));
 
-    screen.handle_mouse(&mouse(MouseEventKind::ScrollUp, 10, 5));
-    assert_eq!(screen.focus_place(), (0, 3));
+    screen.handle(&key(KeyCode::Home), Some(Nav::Home));
+    assert_eq!(screen.focus_place(), (0, 0));
+    screen.handle_mouse(&mouse(MouseEventKind::ScrollDown, 10, 5));
+    assert_eq!(screen.focus_place(), (0, 1));
 
     let mid_lines = buffer_lines(&draw_screen(
         &mut screen,
@@ -273,7 +275,7 @@ fn scrollbar_click_scrolls_when_viewport_is_shorter_than_list() {
         &settings,
     ))
     .join("\n");
-    assert!(after.contains("Ten wins"), "{after}");
+    assert!(!after.contains("First game"), "{after}");
 }
 
 #[test]
