@@ -212,7 +212,7 @@ gate P8-07.
 - **Depends on:** P6-06, P6-14, P6-16, P6-17, P7-10, P7-12, P7-55, P7-56, P8-60
 - **Refactor:** runs before O-137, on the engine contract of P8-60.
 - **Files:** `crates/core/src/solver/{klondike,freecell,spider,golf,tripeaks}/**`, `crates/core/src/solver/mod.rs` (the entry with
-  options), `crates/core/src/rules.rs` (only `rank_plays_onto`, if P8-60 left it out), `crates/tui/src/solver.rs` (the
+  options), `crates/core/src/rules.rs` (only the direction of `rank_plays_onto`), `crates/tui/src/solver.rs` (the
   `solver_covers` gate), `crates/tui/src/app/deals.rs`, `crates/tui/src/screens/game_select/**` (the "winnable search is
   off" note goes away for options the solver covers), `crates/core/tests/solver_perf.rs`,
   `docs/tech/architecture.md` (the `solve_from` contract), `docs/tech/decisions.md` (T-29), tests
@@ -228,7 +228,8 @@ gate P8-07.
   - `klondike_any_empty`: the position uses the 192-bit word of P7-56 (32 bytes per node);
   - `spider_deal_empty`: the Spider dead test "stock left and fewer than ten cards on the table" is off, because a deal
     onto an empty column is then legal;
-  - `golf_king_stops`: the rank-group bound of P6-16 uses the directed `rank_plays_onto`, not the symmetric adjacency;
+  - `golf_king_stops`: the rank-group bound of P6-16 uses a directed test, not the symmetric adjacency. The shared
+    `rank_plays_onto` of P8-60 is symmetric, so this card adds the direction;
   - `tripeaks_no_wrap`: `Model::is_dead` of TriPeaks (about 11 % of the positions, measured in P6-16) builds its rank
     groups without the King–Ace wrap.
 - **Contract:** `docs/tech/architecture.md` says today that `solve_from` covers only the default `GameOptions`; this PR
@@ -249,10 +250,15 @@ gate P8-07.
   `docs/tech/decisions.md` (T-29, T-49), tests
 - **Scope:** two PRs.
   - **The rest onto the engine:** the families that P6-15, P8-61 and P6-17 did not move (Klondike, the FreeCell family,
-    Golf, TriPeaks, Spider 1 suit) use the shared plan, store, `StepBuf`, `board/` parts and contract tests of P8-60.
-    The legacy bypasses go: the private Klondike driver `run_depth_first_then_stored` becomes a plan, the family copies
-    of foundations, columns, talon and `settle_once` go, and the family `exhaustive.rs` files keep only their fixtures on
-    the shared oracle driver. Each family keeps its own `is_safe`.
+    Golf, TriPeaks, Spider 1 suit) use the shared plan, store and `StepBuf` of P8-60. The legacy bypasses go: the
+    private Klondike driver `run_depth_first_then_stored` becomes a plan, and the family copies of foundations, columns,
+    talon and `settle_once` go. Each family keeps its own `is_safe`. The contract tests and the oracle driver already
+    cover every family (#549).
+  - **The `board/` parts**, which only the Yukon family uses after P8-60 (#552): Klondike takes foundations, columns and
+    the talon, which first needs redeals, draw 3 and a settle loop that can leave the waste alone; the FreeCell family
+    takes foundations and columns, and needs a settle loop without a talon that covers the cells; Spider takes the
+    columns, for all suit counts together, because they share one position. Golf, TriPeaks and Pyramid take none: they
+    have no foundations.
   - **Curated table:** generated again with the final solvers by a `cargo xtask` command, never by hand, because draw 3
     seed 22 ("easy") needs 33 times the default budget, and because the depth-first pass of P7-55 changes both measures
     of the score in T-49: the positions (E) and the length of the solution (L). Check on some deals of each level that
@@ -394,6 +400,9 @@ the old paths go last (O-137). The order of lane C is in "Order of work and pair
   contract methods), `crates/core/src/rules.rs`, `crates/core/src/games/{freecell,yukon,golf,tripeaks}/**` (only the calls
   of the shared rules), `crates/core/src/solver/tests/**` (new `contract.rs`, `oracle.rs`), `docs/tech/architecture.md`
   (the solver contract), `docs/tech/decisions.md` (T-29), tests
+- **Result (2026-12-12):** done in eight PRs, #542, #544, #546 and #548 to #552. `search::Finisher` is now `Hooks`. A stored
+  node is 24 or 32 bytes for Klondike and FreeCell and 104 for Spider, whose code alone is 96. The dead test of Pyramid
+  still sits in its step ordering; P6-15 moves it.
 - **Scope:** three PRs.
   - **Completeness:** `best_first.rs` calls `is_dead` on every child, and every driver calls it on the root, before a
     node is counted, stored or inserted. `Outcome::Exhausted` gets a private constructor: only the complete drivers
@@ -430,11 +439,11 @@ the old paths go last (O-137). The order of lane C is in "Order of work and pair
 - **Fix:**
   - `score()` and best-first on the shared engine for Yukon, Russian Solitaire, Alaska, Moosehide and Australian
     Patience; the stored code is 128 bits, 192 where a variant does not fit.
-  - `fits()` uses `fits_by_rule` of `rules.rs`: one integer comparison, no `Card` values.
+  - Done in P8-60: `fits()` uses the shared rule of `rules.rs` (#548).
   - The `Down` step goes only for the same-suit-down variants, Russian Solitaire and Australian Patience: a card moved
     back could only take the lower card of its suit, which is already home. Yukon, Alaska and Moosehide keep `Down`,
     where a group can build onto it, but not for a card that is safe at home.
-  - `settle_foundations` gets the Yukon `is_safe`, which follows `fits`, never Klondike's.
+  - Done in P8-60: `settle_foundations` gets the Yukon `is_safe`, never Klondike's (#552).
 - **Memory (T-70):** the budgets stay (100,000; Australian Patience 300,000, a heavy search of about 15.7 MiB).
 - **Acceptance:** seeds 0-199: no verdict flips; Unknown on seeds 0-49 lower for Yukon (32 %) and Australian Patience
   (34 %); the peak within the formula of the review; time and peak memory before and after are in the PR; the Yukon
@@ -1226,7 +1235,7 @@ O-154, because both change code of the theme; O-155 goes with P8-57.
 
 ## Settings, new games and the scenario pictures (2026-12-04)
 
-Remarks of the owner while playing, and faults seen in the pictures of `cargo xtask scenarios` (P7-09). The cards that
+Remarks of the owner while playing, and faults seen in the pictures of `cargo xtask-art scenarios` (P7-09). The cards that
 share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56) run in one lane.
 
 ### P8-53 — Settings, Sound: an icon to listen to every sample
@@ -1654,7 +1663,7 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
   `crates/tui/src/screens/board/view.rs`, tests
 - **Problem:** with Help docked beside the board at 160 × 50 the board keeps drawing its card focus while the docked
   Help has the focus; the layout linter of P8-06 reports it as `DUAL_ACTIVE_FOCUS` (seven frames of the `help`
-  scenario, the only issues of the baseline pack, so `cargo xtask scenarios --strict` fails on them until this is
+  scenario, the only issues of the baseline pack, so `cargo xtask-art scenarios --strict` fails on them until this is
   fixed). After a resize a Guide or moves window stays and its side panel is drawn too, so it shows twice; the docked
   Help title is cut to "Rul" and runs into the dock label at 130 columns; the Help scroll position jumps to the middle of
   the page on a resize; below 130 columns `d` changes the remembered side with no visible change; Pause hides the board

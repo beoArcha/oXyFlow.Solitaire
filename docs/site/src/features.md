@@ -34,7 +34,7 @@ Every deal has a **seed**. Copy it with `c` to replay or share the deal.
 
 - **Winnable deals only.** A new game can wait for a deal that the built-in solver has proven winnable. The solver
   knows every card, so "winnable" means the deal can be won, not that it is easy. Switch it with `w` in the game menu or
-  in Settings, Gameplay.
+  in Settings, Gameplay. The game menu marks every game that has no such search, also one whose rules you changed.
 - **Is it winnable?** During a game, `w` asks the solver two questions at once and shows both answers on the board:
   whether this deal can be won (`This deal:`) and whether it can still be won from where you are (`From here:`). Each
   answer is winnable, not winnable or unknown, with a sign as well as a color.
@@ -66,8 +66,10 @@ Winnable deals, the winnable check and the curated deals work in every game exce
   off in Settings, Gameplay and in the quick options; the board then says that the game can no longer be won and names
   those keys, and a hint (`h`) opens the window.
 - **Undo and redo** (`u`, `r`), with an option to play without undo.
-- **Export the game** (`x`): saves the game you are playing as a JSON file that a person or an AI can read, in the
-  `snapshots` folder beside the saved game. Face-down cards stay hidden in it. The line under the board names the file.
+- **Export the game** (`x`): saves the game you are playing as a file that a person or an AI can read, in the
+  `snapshots` folder beside the saved game. The line under the board names the file. Settings, Gameplay has two choices
+  for it. The view is Player, only what you can see at the table, or Full, with the face-down cards, the stock in order,
+  the seed and every move. The format is JSON or TOML, with the same data.
 
 ## Keyboard and mouse
 
@@ -88,9 +90,10 @@ Settings has five tabs:
   symbols, color depth, full screen and window size, the oXySol font, the font and its size, and the process priority.
 - **Sound** holds the timbre, the overall sound, a switch and a level each for music, game, win and menu effects,
   the music genres, where it plays, whether music fades on a win, and the win celebrations. The timbre changes how every effect and every piece
-  sounds; the genres choose which pieces play.
+  sounds; the genres choose which pieces play. The button at the end of a row plays a sample of it and stops it again;
+  `p` does the same for the chosen row.
 - **Gameplay** holds the aids: the guide and moves panels, auto-finish, quick move, the waste key, the no moves window, winnable
-  deals only, the seven [rule options](#rule-options) and clearing the history and statistics.
+  deals only, the view and the format of the exported game, the seven [rule options](#rule-options) and clearing the history and statistics.
 
 A preview beside the list shows a change before you keep it on Popular, Cards and Screen. The list stays in place
 while you change a value. Sound and Gameplay have no

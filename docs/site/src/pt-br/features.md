@@ -34,7 +34,8 @@ Toda distribuição tem uma **semente**. Copie-a com `c` para repetir a distribu
 
 - **Apenas jogos vencíveis.** Um novo jogo pode esperar por uma distribuição que o resolvedor integrado comprovou como
   vencível. O resolvedor conhece cada carta, então "vencível" significa que a distribuição pode ser vencida, não que
-  seja fácil. Ligue ou desligue com `w` no menu de jogos ou em Configurações, Jogabilidade.
+  seja fácil. Ligue ou desligue com `w` no menu de jogos ou em Configurações, Jogabilidade. O menu de jogos marca
+  os jogos que não têm essa busca, inclusive aqueles cujas regras você alterou.
 - **Vencível?** Durante o jogo, `w` faz ao resolvedor duas perguntas de uma vez e mostra as duas respostas na mesa: se
   esta distribuição pode ser vencida (`Este jogo:`) e se ela ainda pode ser vencida de onde você está (`Daqui:`). Cada
   resposta é vencível, não vencível ou incerto, com um sinal além de uma cor.
@@ -69,9 +70,11 @@ Escorpião.
   jogo. Pode ser desligada em Configurações, Jogabilidade e nas opções rápidas; a mesa então diz que o jogo não
   pode mais ser vencido e nomeia essas teclas, e uma dica (`h`) abre a janela.
 - **Desfazer e refazer** (`u`, `r`), com uma opção para jogar sem desfazer.
-- **Exportar a partida** (`x`): salva a partida que você está jogando como um arquivo JSON que uma pessoa ou uma IA
-  pode ler, na pasta `snapshots`, ao lado do jogo salvo. As cartas viradas para baixo ficam ocultas nele. A linha
-  sob a mesa mostra o nome do arquivo.
+- **Exportar a partida** (`x`): salva a partida que você está jogando como um arquivo que uma pessoa ou uma IA pode
+  ler, na pasta `snapshots`, ao lado do jogo salvo. A linha sob a mesa mostra o nome do arquivo. Em
+  Configurações, Jogabilidade, você escolhe a visão e o formato. A visão Jogador contém apenas o que você pode ver na
+  mesa; a visão Completa inclui também as cartas viradas para baixo, o monte em ordem, a semente e todas as jogadas. O
+  formato é JSON ou TOML, com os mesmos dados.
 
 ## Teclado e mouse
 
@@ -94,9 +97,11 @@ Configurações tem cinco abas:
   prioridade do processo.
 - **Som** guarda o timbre, o som geral, um interruptor e um nível para música e para os efeitos de jogo, de vitória e de
   menu, os gêneros musicais, onde a música toca, se a música suaviza na vitória e as celebrações de vitória. O timbre muda
-  o som de cada efeito e de cada peça; os gêneros escolhem quais peças tocam.
+  o som de cada efeito e de cada peça; os gêneros escolhem quais peças tocam. O botão no fim de uma linha toca uma
+  amostra, e outro clique a interrompe; `p` faz o mesmo com a linha escolhida.
 - **Jogabilidade** guarda as ajudas: os painéis guia e de movimentos, a conclusão automática, a jogada rápida, a tecla
-  descarte, o diálogo sem jogadas, só distribuições vencíveis, as sete [opções de regra](#opções-de-regra) e a limpeza
+  descarte, o diálogo sem jogadas, só distribuições vencíveis, a visão e o formato da partida exportada, as sete
+  [opções de regra](#opções-de-regra) e a limpeza
   do histórico e das estatísticas.
 
 Uma prévia ao lado da lista mostra uma mudança antes de você mantê-la em Populares, Cartas e Tela. A lista fica no
