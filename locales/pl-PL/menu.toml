@@ -10,7 +10,7 @@ achievements = "Osiągnięcia"
 help = "Pomoc"
 version = "v{version}"
 variant_hint = "Poziom {level}: {description}"
-switch_line = "{label} ({key}): {on}  {off}"
+switch_label = "{label} ({key}):"
 undo_label = "Cofanie"
 select_seed = "Wybierz grę dla ziarna {seed}"
 

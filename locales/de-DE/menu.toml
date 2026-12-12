@@ -11,7 +11,7 @@ help = "Hilfe"
 select_seed = "Wähle ein Spiel für Seed {seed}"
 version = "v{version}"
 variant_hint = "{level}: {description}"
-switch_line = "{label} ({key}): {on}  {off}"
+switch_label = "{label} ({key}):"
 undo_label = "Rückgängig"
 
 favourites = "Favoriten"

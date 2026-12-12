@@ -44,24 +44,7 @@ fn description_of_first_variant() -> String {
 }
 
 fn winnable_button(chosen_on: bool) -> String {
-    let on_word = t("settings.value.on").into_owned();
-    let off_word = t("settings.value.off").into_owned();
-    let (on_shown, off_shown) = if chosen_on {
-        (format!("[{on_word}]"), format!(" {off_word} "))
-    } else {
-        (format!(" {on_word} "), format!("[{off_word}]"))
-    };
-    tf(
-        "menu.switch_line",
-        &[
-            ("label", &t("settings.row.winnable_only")),
-            ("key", "w"),
-            ("on", &on_shown),
-            ("off", &off_shown),
-        ],
-    )
-    .trim()
-    .to_owned()
+    super::expected_switch_line("settings.row.winnable_only", "w", chosen_on)
 }
 
 fn footer_entries() -> Vec<String> {

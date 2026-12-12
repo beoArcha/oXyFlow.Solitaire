@@ -843,7 +843,7 @@ pub struct NullClipboard;                                // every copy fails wit
   them out of the `Do:` row and the guide panel and adds a "No undo" badge to the game information.
   `Settings::undo_allowed` (default `true`, an older value without the field loads as `true`) is the last
   choice; the game selection (also the first step of "New game from seed", and of `--seed`) shows the undo switch
-  `Undo (u): [On]  Off` or `Undo (u):  On  [Off]` (chosen answer bracketed; `menu.switch_line` with `menu.undo_label`),
+  `Undo (u): [On]  Off` or `Undo (u):  On  [Off]` (chosen answer bracketed; `menu.switch_label` with `menu.undo_label`),
   switched by `GameSelectCommand::ToggleUndo` (`u`), the editing keys, a click on an answer (which sets it) or a click
   on the label (which flips it), through `Effect::Apply`. A new game from the board keeps
   the mode of the running game; "Play this seed again" in the statistics replays the row's own mode.

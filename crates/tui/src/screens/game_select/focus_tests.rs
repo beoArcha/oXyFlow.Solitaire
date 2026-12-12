@@ -4,27 +4,21 @@ use oxysol_core::Variant;
 use ratatui::crossterm::event::KeyCode;
 
 use crate::app::Screen;
-use crate::i18n::{t, tf};
+use crate::i18n::t;
 use crate::screens::focus::marked_text;
 use crate::screens::variant_label_key;
 use crate::test_support::Harness;
 
-const TOGGLE_ON: &str = "Undo (u): [On]   Off";
-const TOGGLE_OFF: &str = "Undo (u):  On   [Off]";
+fn toggle_on() -> String {
+    super::expected_switch_line("menu.undo_label", "u", true)
+}
+
+fn toggle_off() -> String {
+    super::expected_switch_line("menu.undo_label", "u", false)
+}
+
 fn winnable_off() -> String {
-    let on = t("settings.value.on").into_owned();
-    let off = t("settings.value.off").into_owned();
-    tf(
-        "menu.switch_line",
-        &[
-            ("label", &t("settings.row.winnable_only")),
-            ("key", "w"),
-            ("on", &format!(" {on} ")),
-            ("off", &format!("[{off}]")),
-        ],
-    )
-    .trim()
-    .to_owned()
+    super::expected_switch_line("settings.row.winnable_only", "w", false)
 }
 
 fn select() -> Harness {
@@ -66,7 +60,7 @@ fn the_list_has_the_focus_at_first() {
 fn tab_moves_the_focus_from_the_list_to_the_undo_toggle() {
     let mut h = select();
     h.press(KeyCode::Tab);
-    assert_eq!(focused(&mut h).as_deref(), Some(TOGGLE_ON));
+    assert_eq!(focused(&mut h).as_deref(), Some(toggle_on().as_str()));
     assert_eq!(
         h.lines().iter().filter(|line| line.contains('►')).count(),
         1
@@ -89,7 +83,7 @@ fn shift_tab_from_the_list_wraps_to_the_winnable_toggle() {
     h.press(KeyCode::BackTab);
     assert_eq!(focused(&mut h).as_deref(), Some(winnable_off().as_str()));
     h.press(KeyCode::BackTab);
-    assert_eq!(focused(&mut h).as_deref(), Some(TOGGLE_ON));
+    assert_eq!(focused(&mut h).as_deref(), Some(toggle_on().as_str()));
 }
 
 #[test]
@@ -97,7 +91,7 @@ fn enter_on_the_toggle_switches_undo_and_starts_no_game() {
     let mut h = select();
     h.press(KeyCode::Tab);
     h.press(KeyCode::Enter);
-    assert!(h.text().contains(TOGGLE_OFF));
+    assert!(h.text().contains(toggle_off().as_str()));
     assert!(!h.app.settings().undo_allowed);
     assert_eq!(h.app.screen(), Screen::GameSelect);
 }
@@ -107,9 +101,9 @@ fn space_on_the_toggle_switches_undo_back() {
     let mut h = select();
     h.press(KeyCode::Tab);
     h.type_char(' ');
-    assert!(h.text().contains(TOGGLE_OFF));
+    assert!(h.text().contains(toggle_off().as_str()));
     h.type_char(' ');
-    assert!(h.text().contains(TOGGLE_ON));
+    assert!(h.text().contains(toggle_on().as_str()));
     assert!(h.app.settings().undo_allowed);
 }
 
@@ -118,9 +112,9 @@ fn left_and_right_switch_undo_while_the_toggle_has_the_focus() {
     let mut h = select();
     h.press(KeyCode::Tab);
     h.press(KeyCode::Right);
-    assert!(h.text().contains(TOGGLE_OFF));
+    assert!(h.text().contains(toggle_off().as_str()));
     h.press(KeyCode::Left);
-    assert!(h.text().contains(TOGGLE_ON));
+    assert!(h.text().contains(toggle_on().as_str()));
 }
 
 #[test]
@@ -153,7 +147,7 @@ fn the_toggle_is_drawn_as_a_button_and_marked_only_while_focused() {
     assert!(h.text().contains("► Undo (u): [On]"));
     h.press(KeyCode::Tab);
     assert!(!h.text().contains("► Undo (u)"));
-    assert!(h.text().contains(TOGGLE_ON));
+    assert!(h.text().contains(toggle_on().as_str()));
 }
 
 #[test]
@@ -162,9 +156,9 @@ fn the_winnable_toggle_leaves_the_ring_when_the_picker_leads_to_a_seed() {
     h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
     h.press(KeyCode::Tab);
-    assert_eq!(focused(&mut h).as_deref(), Some(TOGGLE_ON));
+    assert_eq!(focused(&mut h).as_deref(), Some(toggle_on().as_str()));
     h.press(KeyCode::Tab);
     assert_eq!(focused(&mut h), Some(label_of(Variant::ALL[0])));
     h.press(KeyCode::BackTab);
-    assert_eq!(focused(&mut h).as_deref(), Some(TOGGLE_ON));
+    assert_eq!(focused(&mut h).as_deref(), Some(toggle_on().as_str()));
 }

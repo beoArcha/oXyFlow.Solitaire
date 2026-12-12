@@ -16,17 +16,11 @@ fn switch_line(on: bool) -> String {
     } else {
         (format!(" {on_word} "), format!("[{off_word}]"))
     };
-    tf(
-        "menu.switch_line",
-        &[
-            ("label", &t("settings.row.winnable_only")),
-            ("key", "w"),
-            ("on", &on_shown),
-            ("off", &off_shown),
-        ],
-    )
-    .trim()
-    .to_owned()
+    let label = tf(
+        "menu.switch_label",
+        &[("label", &t("settings.row.winnable_only")), ("key", "w")],
+    );
+    format!("{label} {on_shown}  {off_shown}").trim().to_owned()
 }
 
 fn normalized(text: &str) -> String {

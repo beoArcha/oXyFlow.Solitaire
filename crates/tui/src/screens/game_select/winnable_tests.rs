@@ -2,38 +2,17 @@ use oxysol_core::{GameOptions, ScorpionRules, Session, StockPasses, Variant, Yuk
 use ratatui::crossterm::event::KeyCode;
 
 use crate::app::Screen;
-use crate::i18n::{Locale, set_locale, t, tf};
+use crate::i18n::{Locale, set_locale, t};
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 
-fn switch_line(chosen_on: bool) -> String {
-    let on_word = t("settings.value.on").into_owned();
-    let off_word = t("settings.value.off").into_owned();
-    let (on_shown, off_shown) = if chosen_on {
-        (format!("[{on_word}]"), format!(" {off_word} "))
-    } else {
-        (format!(" {on_word} "), format!("[{off_word}]"))
-    };
-    tf(
-        "menu.switch_line",
-        &[
-            ("label", &t("settings.row.winnable_only")),
-            ("key", "w"),
-            ("on", &on_shown),
-            ("off", &off_shown),
-        ],
-    )
-    .trim()
-    .to_owned()
-}
-
 fn off() -> String {
-    switch_line(false)
+    super::expected_switch_line("settings.row.winnable_only", "w", false)
 }
 
 fn on() -> String {
-    switch_line(true)
+    super::expected_switch_line("settings.row.winnable_only", "w", true)
 }
 const SLOW: &str = "(the search can take long)";
 

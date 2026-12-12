@@ -90,26 +90,17 @@ impl GameSelect {
     pub fn handle_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Effect {
         let pressed = left_press(event);
         if let Some(cell) = pressed
-            && let Some(answer) = self.toggle.answer_at(cell)
+            && let Some(on) = self.toggle.pressed(cell, ctx.settings.undo_allowed)
         {
             self.focus = Focus::Undo;
-            return Self::set_undo(ctx, answer);
+            return Self::set_undo(ctx, on);
         }
-        if pressed.is_some_and(|cell| self.toggle.label_at(cell)) {
-            self.focus = Focus::Undo;
-            return Self::toggle_undo(ctx);
-        }
-        if self.offers_winnable() {
-            if let Some(cell) = pressed
-                && let Some(answer) = self.winnable.answer_at(cell)
-            {
-                self.focus = Focus::Winnable;
-                return Self::set_winnable(ctx, answer);
-            }
-            if pressed.is_some_and(|cell| self.winnable.label_at(cell)) {
-                self.focus = Focus::Winnable;
-                return Self::toggle_winnable(ctx);
-            }
+        if self.offers_winnable()
+            && let Some(cell) = pressed
+            && let Some(on) = self.winnable.pressed(cell, ctx.settings.winnable_only)
+        {
+            self.focus = Focus::Winnable;
+            return Self::set_winnable(ctx, on);
         }
         if pressed.is_some_and(|cell| contains(self.search_area, cell)) {
             self.open_search();

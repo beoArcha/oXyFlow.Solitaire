@@ -11,7 +11,7 @@ help = "Довідка"
 select_seed = "Обери гру для зерна {seed}"
 version = "v{version}"
 variant_hint = "{level}: {description}"
-switch_line = "{label} ({key}): {on}  {off}"
+switch_label = "{label} ({key}):"
 undo_label = "Скасування"
 
 favourites = "Улюблені"
