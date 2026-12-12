@@ -4,7 +4,7 @@ use crate::games::freecell::FreeCell;
 use crate::pile::PileSnapshot;
 use crate::rules::{EmptyColumn, RunTarget, freecell_run_capacity};
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{NO_HOOKS, check_steps, pile, run_of, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk};
 use crate::solver::{SolveBudget, Verdict, report_from_with};
 use crate::test_support::normalized;
 
@@ -41,19 +41,6 @@ fn direct_steps_are_the_engine_moves() {
                 &format!("{rules:?} seed {seed} after {}", history.len()),
             );
         });
-    }
-}
-
-#[test]
-fn steps_play_legally_and_reach_the_engine_position() {
-    for rules in [
-        FreeCellRules::Classic,
-        FreeCellRules::BakersGame,
-        FreeCellRules::EightOff,
-        FreeCellRules::SeahavenTowers,
-    ] {
-        let cells = rules.cell_count(GameOptions::DEFAULT);
-        check_steps(Variant::FreeCell(rules), |game| make(rules, cells, game));
     }
 }
 

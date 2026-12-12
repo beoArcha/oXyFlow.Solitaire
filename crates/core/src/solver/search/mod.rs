@@ -97,7 +97,8 @@ pub(super) trait Model: Clone {
     /// The steps worth trying when a search keeps only the best `cap` of them, best first. Unlike
     /// [`Model::steps`] a model may leave steps out here, so a search that keeps only some of them
     /// can never call a position unwinnable. The default keeps the first `cap` steps; a model with
-    /// a move heuristic overrides it.
+    /// a move heuristic overrides it, and may add one step that must not compete for a place (the
+    /// deal of Spider).
     fn ranked_steps(&self, cap: usize, out: &mut StepBuf<Self::Step>) {
         out.clear();
         self.steps(out);

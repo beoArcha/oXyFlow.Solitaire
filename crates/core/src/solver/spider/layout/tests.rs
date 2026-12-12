@@ -2,22 +2,23 @@ mod damage;
 
 use super::*;
 use crate::game::{SuitCount, Variant, deal};
-use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
-use crate::rng::SplitMix64;
 use crate::solver::face::NONE;
-use crate::solver::search::{Model, PrunedOutcome, PrunedSearched};
+use crate::solver::search::{Outcome, PrunedOutcome, Searched};
 use crate::solver::spider::multi::search_with;
-use crate::solver::tests::{NO_HOOKS, pile, run_of, walk};
+use crate::solver::tests::{
+    Checking, CodecContract, NO_HOOKS, Picks, assert_same_search, pile, run_of,
+};
 use crate::solver::{DEFAULT_SPIDER_MULTI_NODES, DEFAULT_SPIDER_NODES, SolveBudget, solve_report};
 use std::cell::RefCell;
-use std::mem::{align_of, discriminant};
+use std::mem::align_of;
 
 const SUITS: [SuitCount; 3] = [SuitCount::One, SuitCount::Two, SuitCount::Four];
 const RANDOM_SEEDS: u64 = 12;
-const RANDOM_STEPS: usize = 80;
-const STEPS_PER_ROOT: usize = 20;
-const STEPS_TO_PICK_FROM: usize = 4;
+const PICKS: Picks = Picks {
+    steps: 80,
+    choices: 4,
+};
 const COMPARED_BUDGET: u64 = 20_000;
 const FULL_SEEDS: u64 = 50;
 
@@ -25,11 +26,14 @@ fn dealt(suits: SuitCount, seed: u64) -> Position {
     Position::from_piles(&deal(Variant::Spider(suits), seed).piles()).unwrap()
 }
 
+const CONTRACT: CodecContract<Position, fn(&Position) -> Option<Layout>> = CodecContract {
+    codec_of: Layout::of,
+    same: Position::same,
+};
+
 #[track_caller]
 fn assert_comes_back(layout: &Layout, position: &Position) {
-    let code = layout.encode(position).unwrap();
-    let restored = layout.decode(code).unwrap();
-    assert!(restored.same(position));
+    CONTRACT.assert_comes_back(layout, position);
 }
 
 struct WholeRecorder {
@@ -58,7 +62,7 @@ impl StateCodec<Position> for WholeRecorder {
 }
 
 struct CheckingRecorder {
-    layout: Layout,
+    checking: Checking<Position, Layout>,
     expanded: RefCell<Vec<u128>>,
     kept: RefCell<u64>,
 }
@@ -66,7 +70,7 @@ struct CheckingRecorder {
 impl CheckingRecorder {
     fn of(root: &Position) -> Option<Self> {
         Some(Self {
-            layout: Layout::of(root)?,
+            checking: Checking::of(Layout::of(root), Position::same)?,
             expanded: RefCell::new(Vec::new()),
             kept: RefCell::new(0),
         })
@@ -77,44 +81,25 @@ impl StateCodec<Position> for CheckingRecorder {
     type Code = Code;
 
     fn encode(&self, position: &Position) -> Option<Code> {
-        let code = self.layout.encode(position)?;
-        let restored = self.layout.decode(code)?;
-        assert!(restored.same(position));
+        let code = self.checking.encode(position)?;
         *self.kept.borrow_mut() += 1;
         Some(code)
     }
 
     fn decode(&self, code: &Code) -> Option<Position> {
-        let restored = self.layout.decode(*code)?;
+        let restored = self.checking.decode(code)?;
         self.expanded.borrow_mut().push(restored.key());
         Some(restored)
     }
 }
 
-fn won_moves(outcome: &PrunedOutcome) -> Option<&[Move]> {
-    match outcome {
-        PrunedOutcome::Won(moves) => Some(moves),
-        PrunedOutcome::OutOfBudget | PrunedOutcome::Stopped => None,
-    }
-}
-
 #[track_caller]
-fn assert_same_search(root: &Position, budget: u64, label: &str) -> PrunedSearched {
+fn assert_same_order(root: &Position, budget: u64, label: &str) -> Searched {
     let whole_store = WholeRecorder::new();
     let packed_store = CheckingRecorder::of(root).unwrap();
-    let whole = search_with(root, &[], Some(&whole_store), budget, NO_HOOKS);
-    let packed = search_with(root, &[], Some(&packed_store), budget, NO_HOOKS);
-    assert_eq!(packed.nodes, whole.nodes, "{label}");
-    assert_eq!(
-        won_moves(&packed.outcome),
-        won_moves(&whole.outcome),
-        "{label}"
-    );
-    assert_eq!(
-        discriminant(&packed.outcome),
-        discriminant(&whole.outcome),
-        "{label}"
-    );
+    let whole = search_with(root, &[], Some(&whole_store), budget, NO_HOOKS).into_searched();
+    let packed = search_with(root, &[], Some(&packed_store), budget, NO_HOOKS).into_searched();
+    assert_same_search(&packed, &whole, label);
     assert_eq!(
         *packed_store.expanded.borrow(),
         *whole_store.expanded.borrow(),
@@ -166,27 +151,8 @@ fn random_reachable_positions_round_trip_from_dealt_and_mid_game_roots() {
     let mut shown = Shown::default();
     for suits in SUITS {
         for seed in 0..RANDOM_SEEDS {
-            let mut rng = SplitMix64::new(seed);
             let root = dealt(suits, seed);
-            let from_deal = Layout::of(&root).unwrap();
-            let mut from_middle = Layout::of(&root).unwrap();
-            let mut position = root.clone();
-            for played in 1..=RANDOM_STEPS {
-                let mut steps = crate::solver::search::StepBuf::new();
-                position.steps(&mut steps);
-                let choices = steps.len().min(STEPS_TO_PICK_FROM);
-                if choices == 0 {
-                    break;
-                }
-                let pick = usize::try_from(rng.below(u64::try_from(choices).unwrap())).unwrap();
-                position.apply(steps.get(pick).unwrap());
-                shown.add(&root, &position);
-                assert_comes_back(&from_deal, &position);
-                assert_comes_back(&from_middle, &position);
-                if played % STEPS_PER_ROOT == 0 {
-                    from_middle = Layout::of(&position).unwrap();
-                }
-            }
+            CONTRACT.check_walk(&root, seed, PICKS, |_, after| shown.add(&root, after));
         }
     }
     assert!(shown.all());
@@ -195,16 +161,8 @@ fn random_reachable_positions_round_trip_from_dealt_and_mid_game_roots() {
 #[test]
 fn every_position_of_a_random_game_is_a_root_and_so_are_its_children() {
     for suits in SUITS {
-        walk(Variant::Spider(suits), |game, _, _| {
-            let root = Position::from_piles(&game.piles()).unwrap();
-            let layout = Layout::of(&root).unwrap();
-            let mut steps = crate::solver::search::StepBuf::new();
-            root.steps(&mut steps);
-            for step in steps.iter() {
-                let mut child = root.clone();
-                child.apply(step);
-                assert_comes_back(&layout, &child);
-            }
+        CONTRACT.check_random_games(Variant::Spider(suits), |game| {
+            Position::from_piles(&game.piles()).unwrap()
         });
     }
 }
@@ -256,12 +214,12 @@ fn a_root_above_max_hidden_falls_back_to_whole_positions() {
 
 #[test]
 fn packed_and_whole_searches_keep_the_same_order_verdict_and_nodes() {
-    let win_two = assert_same_search(&dealt(SuitCount::Two, 286), 5_000, "2-suit seed 286");
-    assert!(matches!(win_two.outcome, PrunedOutcome::Won(_)));
-    let win_four = assert_same_search(&dealt(SuitCount::Four, 45), 15_000, "4-suit seed 45");
-    assert!(matches!(win_four.outcome, PrunedOutcome::Won(_)));
+    let win_two = assert_same_order(&dealt(SuitCount::Two, 286), 5_000, "2-suit seed 286");
+    assert!(matches!(win_two.outcome, Outcome::Won(_)));
+    let win_four = assert_same_order(&dealt(SuitCount::Four, 45), 15_000, "4-suit seed 45");
+    assert!(matches!(win_four.outcome, Outcome::Won(_)));
     for seed in [0_u64, 1, 2] {
-        assert_same_search(
+        assert_same_order(
             &dealt(SuitCount::Four, seed),
             COMPARED_BUDGET,
             &format!("4-suit seed {seed}"),
@@ -282,12 +240,12 @@ fn seeds_0_to_49_match_whole_search_order_and_round_trip_every_position() {
             SolveBudget::nodes(DEFAULT_SPIDER_NODES),
         );
         assert!(report.nodes > 0, "1-suit seed {seed}");
-        assert_same_search(
+        assert_same_order(
             &dealt(SuitCount::Two, seed),
             DEFAULT_SPIDER_MULTI_NODES,
             &format!("2-suit seed {seed}"),
         );
-        assert_same_search(
+        assert_same_order(
             &dealt(SuitCount::Four, seed),
             DEFAULT_SPIDER_MULTI_NODES,
             &format!("4-suit seed {seed}"),

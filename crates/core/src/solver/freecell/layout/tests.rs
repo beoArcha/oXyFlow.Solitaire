@@ -2,24 +2,20 @@ mod damage;
 
 use super::*;
 use crate::game::{FreeCellCells, FreeCellRules, GameOptions, Variant, deal_with};
-use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
-use crate::rng::SplitMix64;
 use crate::solver::DEFAULT_FREECELL_NODES;
 use crate::solver::face::rank;
 use crate::solver::freecell::layout::tables::{LOWEST_CHILD, fits_tail};
-use crate::solver::search::{
-    Model, Outcome, Searched, Strategy, run, run_best_first_whole, run_stored,
-};
-use crate::solver::tests::{NO_HOOKS, pile, run_of, walk};
+use crate::solver::search::{Model, Outcome, Strategy, run};
+use crate::solver::tests::{CodecContract, NO_HOOKS, Picks, pile, run_of};
 use std::collections::HashSet;
 use std::mem::discriminant;
 
 const SEEDS: u64 = 100;
-const STEPS: usize = 120;
-/// How often a walk takes the position it is in as the root of a new layout.
-const STEPS_PER_ROOT: usize = 20;
-const STEPS_TO_PICK_FROM: usize = 4;
+const PICKS: Picks = Picks {
+    steps: 120,
+    choices: 4,
+};
 const COMPARED_SEEDS: u64 = 10;
 const COMPARED_BUDGET: u64 = 20_000;
 const SHORT_BUDGET: u64 = 100;
@@ -50,41 +46,14 @@ fn dealt_with(rules: FreeCellRules, cells: usize, seed: u64) -> Position {
     )
 }
 
+const CONTRACT: CodecContract<Position, fn(&Position) -> Option<ClassicLayout>> = CodecContract {
+    codec_of: ClassicLayout::of,
+    same: Position::same,
+};
+
 #[track_caller]
-fn assert_comes_back<
-    const ACTIVE_COLUMNS: usize,
-    const ACTIVE_CELLS: usize,
-    const PARENT_BITS: u32,
->(
-    layout: &Layout<ACTIVE_COLUMNS, ACTIVE_CELLS, PARENT_BITS>,
-    position: &Position,
-) {
-    let packed = layout.encode(position).unwrap();
-    assert!(layout.decode(packed).unwrap().same(position));
-}
-
-/// Wraps [`ClassicLayout`] to assert that every kept position round-trips unchanged during search.
-struct CheckingStore(ClassicLayout);
-
-impl CheckingStore {
-    fn of(root: &Position) -> Option<Self> {
-        ClassicLayout::of(root).map(Self)
-    }
-}
-
-impl StateCodec<Position> for CheckingStore {
-    type Code = Code;
-
-    fn encode(&self, position: &Position) -> Option<Code> {
-        let code = self.0.encode(position)?;
-        let restored = self.0.decode(code)?;
-        assert!(restored.same(position));
-        Some(code)
-    }
-
-    fn decode(&self, code: &Code) -> Option<Position> {
-        self.0.decode(*code)
-    }
+fn assert_comes_back(layout: &ClassicLayout, position: &Position) {
+    CONTRACT.assert_comes_back(layout, position);
 }
 
 /// What the random positions have shown, so a walk too tame to test a field is noticed.
@@ -127,47 +96,17 @@ impl Shown {
 fn random_reachable_positions_come_back_from_a_dealt_and_a_mid_game_root() {
     let mut shown = Shown::default();
     for seed in 0..SEEDS {
-        let mut rng = SplitMix64::new(seed);
         let root = dealt(seed);
-        let from_deal = ClassicLayout::of(&root).unwrap();
-        let mut from_middle = ClassicLayout::of(&root).unwrap();
-        let mut position = root.clone();
-        for played in 1..=STEPS {
-            let mut steps = crate::solver::search::StepBuf::new();
-            position.steps(&mut steps);
-            let choices = steps.len().min(STEPS_TO_PICK_FROM);
-            let pick = usize::try_from(rng.below(u64::try_from(choices).unwrap())).unwrap();
-            let Some(step) = steps.get(pick) else {
-                break;
-            };
-            position.apply(step);
-            shown.add(&root, &position);
-            assert_comes_back(&from_deal, &position);
-            assert_comes_back(&from_middle, &position);
-            if played % STEPS_PER_ROOT == 0 {
-                from_middle = ClassicLayout::of(&position).unwrap();
-            }
-        }
+        CONTRACT.check_walk(&root, seed, PICKS, |_, after| shown.add(&root, after));
     }
     assert!(shown.all());
 }
 
 #[test]
 fn every_position_of_a_random_game_is_a_root_and_so_are_its_children() {
-    walk(Variant::FreeCell(FreeCellRules::Classic), |game, _, _| {
-        let root = settled(
-            FreeCellRules::Classic,
-            FreeCellCells::Four.count(),
-            &game.piles(),
-        );
-        let layout = ClassicLayout::of(&root).unwrap();
-        let mut steps = crate::solver::search::StepBuf::new();
-        root.steps(&mut steps);
-        for step in steps.iter() {
-            let mut child = root.clone();
-            child.apply(step);
-            assert_comes_back(&layout, &child);
-        }
+    let (rules, cells) = (FreeCellRules::Classic, FreeCellCells::Four.count());
+    CONTRACT.check_random_games(Variant::FreeCell(rules), |game| {
+        settled(rules, cells, &game.piles())
     });
 }
 
@@ -179,21 +118,17 @@ fn check_variant_round_trips<
     rules: FreeCellRules,
     cells: usize,
 ) {
+    let contract = CodecContract {
+        codec_of: Layout::<ACTIVE_COLUMNS, ACTIVE_CELLS, PARENT_BITS>::of,
+        same: Position::same,
+    };
+    let picks = Picks {
+        steps: 30,
+        choices: usize::MAX,
+    };
     for seed in 0..8 {
         let root = dealt_with(rules, cells, seed);
-        let layout = Layout::<ACTIVE_COLUMNS, ACTIVE_CELLS, PARENT_BITS>::of(&root).unwrap();
-        let mut position = root.clone();
-        let mut rng = SplitMix64::new(seed + 100);
-        for _ in 0..30 {
-            let mut steps = crate::solver::search::StepBuf::new();
-            position.steps(&mut steps);
-            if steps.is_empty() {
-                break;
-            }
-            let pick = usize::try_from(rng.below(u64::try_from(steps.len()).unwrap())).unwrap();
-            position.apply(steps.get(pick).unwrap());
-            assert_comes_back(&layout, &position);
-        }
+        contract.check_walk(&root, seed + 100, picks, |_, _| {});
     }
 }
 
@@ -282,13 +217,6 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
     assert_comes_back(&mid_layout, &mid);
 }
 
-fn won_moves(outcome: &Outcome) -> Option<&[Move]> {
-    match outcome {
-        Outcome::Won(moves) => Some(moves),
-        Outcome::Exhausted(_) | Outcome::OutOfBudget | Outcome::Stopped => None,
-    }
-}
-
 fn dead_end() -> Position {
     let mut piles = vec![
         pile(PileRef::Foundation(0), "", &run_of('C', 1)),
@@ -338,40 +266,15 @@ fn a_root_that_cannot_be_packed_is_still_solved() {
 #[test]
 fn the_packed_and_the_whole_search_are_the_same_search() {
     let mut ends = HashSet::new();
+    let mut compare = |root: &Position, budget, context: &str| {
+        let searched = CONTRACT.assert_same_best_first(root, budget, context);
+        ends.insert(discriminant(&searched.outcome));
+    };
     for seed in 0..COMPARED_SEEDS {
-        let root = dealt(seed);
-        assert!(ClassicLayout::of(&root).is_some(), "seed {seed}");
-        let whole = run_best_first_whole(&root, COMPARED_BUDGET, NO_HOOKS);
-        let packed = run_stored(&root, CheckingStore::of, COMPARED_BUDGET, NO_HOOKS);
-        assert_eq!(packed.nodes, whole.nodes, "seed {seed}");
-        assert_eq!(
-            won_moves(&packed.outcome),
-            won_moves(&whole.outcome),
-            "seed {seed}"
-        );
-        let end = discriminant(&packed.outcome);
-        assert_eq!(end, discriminant(&whole.outcome), "seed {seed}");
-        ends.insert(end);
+        compare(&dealt(seed), COMPARED_BUDGET, &format!("seed {seed}"));
     }
-    let capped_root = dealt(128);
-    let whole_capped = run_best_first_whole(&capped_root, SHORT_BUDGET, NO_HOOKS);
-    let packed_capped = run_stored(&capped_root, CheckingStore::of, SHORT_BUDGET, NO_HOOKS);
-    assert_eq!(packed_capped.nodes, whole_capped.nodes);
-    assert_eq!(
-        discriminant(&packed_capped.outcome),
-        discriminant(&whole_capped.outcome)
-    );
-    ends.insert(discriminant(&packed_capped.outcome));
-    let dead = dead_end();
-    assert!(ClassicLayout::of(&dead).is_some());
-    let whole_dead = run_best_first_whole(&dead, 1_000, NO_HOOKS);
-    let packed_dead = run_stored(&dead, CheckingStore::of, 1_000, NO_HOOKS);
-    assert_eq!(packed_dead.nodes, whole_dead.nodes);
-    assert_eq!(
-        discriminant(&packed_dead.outcome),
-        discriminant(&whole_dead.outcome)
-    );
-    ends.insert(discriminant(&packed_dead.outcome));
+    compare(&dealt(128), SHORT_BUDGET, "a spent budget");
+    compare(&dead_end(), 1_000, "a dead end");
     assert_eq!(ends.len(), 3, "a win, a proof and a spent budget");
 }
 
@@ -379,46 +282,23 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
 #[ignore = "heavy: compares packed and whole searches on FreeCell seeds 0-199 at full budget"]
 fn seeds_0_to_199_match_whole_search_and_round_trip_every_position() {
     for seed in 0..FULL_SEEDS {
-        let root = dealt(seed);
-        assert!(ClassicLayout::of(&root).is_some(), "seed {seed}");
-        let whole = run_best_first_whole(&root, DEFAULT_FREECELL_NODES, NO_HOOKS);
-        let packed = run_stored(&root, CheckingStore::of, DEFAULT_FREECELL_NODES, NO_HOOKS);
-        assert_eq!(packed.nodes, whole.nodes, "seed {seed}");
-        assert_eq!(
-            won_moves(&packed.outcome),
-            won_moves(&whole.outcome),
-            "seed {seed}"
-        );
-        assert_eq!(
-            discriminant(&packed.outcome),
-            discriminant(&whole.outcome),
-            "seed {seed}"
-        );
+        let context = format!("seed {seed}");
+        CONTRACT.assert_same_best_first(&dealt(seed), DEFAULT_FREECELL_NODES, &context);
     }
 }
 
 #[test]
 fn packed_and_whole_searches_match_for_eight_off_and_seahaven() {
-    for (rules, cells, seed) in [
-        (FreeCellRules::EightOff, 8, 0),
-        (FreeCellRules::SeahavenTowers, 4, 0),
-    ] {
-        let root = dealt_with(rules, cells, seed);
-        let whole = run_best_first_whole(&root, COMPARED_BUDGET, NO_HOOKS);
-        let packed = match rules {
-            FreeCellRules::EightOff => {
-                run_stored(&root, Layout::<8, 8, 0>::of, COMPARED_BUDGET, NO_HOOKS)
-            }
-            FreeCellRules::SeahavenTowers => {
-                run_stored(&root, Layout::<10, 4, 0>::of, COMPARED_BUDGET, NO_HOOKS)
-            }
-            _ => unreachable!(),
-        };
-        assert_eq!(packed.nodes, whole.nodes, "{rules:?} seed {seed}");
-        assert_eq!(
-            won_moves(&packed.outcome),
-            won_moves(&whole.outcome),
-            "{rules:?} seed {seed}"
-        );
-    }
+    let eight_off = CodecContract {
+        codec_of: Layout::<8, 8, 0>::of,
+        same: Position::same,
+    };
+    let root = dealt_with(FreeCellRules::EightOff, 8, 0);
+    eight_off.assert_same_best_first(&root, COMPARED_BUDGET, "Eight Off");
+    let seahaven = CodecContract {
+        codec_of: Layout::<10, 4, 0>::of,
+        same: Position::same,
+    };
+    let root = dealt_with(FreeCellRules::SeahavenTowers, 4, 0);
+    seahaven.assert_same_best_first(&root, COMPARED_BUDGET, "Seahaven Towers");
 }

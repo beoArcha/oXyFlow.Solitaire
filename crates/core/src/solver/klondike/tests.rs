@@ -4,12 +4,8 @@ use crate::game::{DrawCount, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::DEFAULT_KLONDIKE_NODES;
 use crate::solver::search::Outcome;
-use crate::solver::tests::{NO_HOOKS, check_steps, pile, run_of, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
-
-fn make(draw: DrawCount) -> impl Fn(&dyn crate::game::Game) -> Option<Position> {
-    move |game| Position::from_piles(draw, &game.piles())
-}
 
 #[test]
 fn direct_steps_are_the_engine_moves() {
@@ -35,13 +31,6 @@ fn direct_steps_are_the_engine_moves() {
                 &format!("{draw:?} seed {seed} after {}", history.len()),
             );
         });
-    }
-}
-
-#[test]
-fn steps_play_legally_and_reach_the_engine_position() {
-    for draw in [DrawCount::One, DrawCount::Three] {
-        check_steps(Variant::Klondike(draw), make(draw));
     }
 }
 

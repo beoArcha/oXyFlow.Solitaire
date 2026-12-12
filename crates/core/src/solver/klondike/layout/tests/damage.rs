@@ -1,25 +1,17 @@
 //! Words and stores that are damaged on purpose: none may turn into a position or a proof.
 
 use super::*;
+use crate::rng::SplitMix64;
 use crate::solver::packed::Word as PackedWord;
 use crate::solver::search::run_stored;
-use std::cell::Cell;
-
-/// More calls than any search here makes.
-const NEVER: u32 = u32::MAX;
+use crate::solver::tests::Faults;
 
 #[test]
 fn a_flipped_bit_anywhere_is_never_taken_for_a_position() {
     for draw in DRAWS {
         let root = dealt(draw, 3);
         let layout = Layout::of(&root).unwrap();
-        let packed = layout.encode(&root).unwrap();
-        for bit in 0..Word::BITS {
-            assert!(
-                layout.decode(packed.with_flipped_bit(bit)).is_none(),
-                "{bit}"
-            );
-        }
+        CONTRACT.refuses_flipped_bits(&layout, &root, Word::BITS, Code::with_flipped_bit);
     }
 }
 
@@ -84,71 +76,16 @@ fn a_column_with_more_face_down_cards_than_the_root_is_refused() {
     }
 }
 
-/// Loses one position when it is kept and damages the word of one when it is restored, each after
-/// so many that go well.
-struct Faulty {
-    layout: Layout,
-    keeps_left: Cell<u32>,
-    restores_left: Cell<u32>,
-}
-
-fn is_the_last(left: &Cell<u32>) -> bool {
-    let before = left.get();
-    left.set(before.wrapping_sub(1));
-    before == 0
-}
-
-impl StateCodec<Position> for Faulty {
-    type Code = Code;
-
-    fn encode(&self, position: &Position) -> Option<Code> {
-        if is_the_last(&self.keeps_left) {
-            return None;
-        }
-        StateCodec::encode(&self.layout, position)
-    }
-
-    fn decode(&self, code: &Code) -> Option<Position> {
-        if is_the_last(&self.restores_left) {
-            return StateCodec::decode(&self.layout, &code.with_flipped_bit(0));
-        }
-        StateCodec::decode(&self.layout, code)
-    }
-}
-
-fn search_with_fault(root: &Position, keeps_left: u32, restores_left: u32) -> Searched {
-    let faulty = |root: &Position| {
-        Some(Faulty {
-            layout: Layout::of(root)?,
-            keeps_left: Cell::new(keeps_left),
-            restores_left: Cell::new(restores_left),
-        })
+#[test]
+fn a_damaged_or_lost_position_ends_the_search_without_a_proof() {
+    let root = dealt(DrawCount::One, UNWINNABLE_SEED);
+    assert!(matches!(search(&root).outcome, Outcome::Exhausted(_)));
+    let faults = Faults {
+        damage: |code: &Code| code.with_flipped_bit(0),
+        restores: &[0, 1, 50],
+        keeps: &[0, 1, 2, 50, 1_000],
     };
-    run_stored(root, faulty, BUDGET, NO_HOOKS)
-}
-
-#[test]
-fn a_damaged_position_ends_the_search_without_a_proof() {
-    let root = dealt(DrawCount::One, UNWINNABLE_SEED);
-    assert!(matches!(search(&root).outcome, Outcome::Exhausted(_)));
-    for restores_left in [0, 1, 50] {
-        let searched = search_with_fault(&root, NEVER, restores_left);
-        assert!(matches!(searched.outcome, Outcome::OutOfBudget));
-        assert!(searched.nodes < BUDGET);
-    }
-}
-
-/// The first position kept is the root, so every later one is a child.
-#[test]
-fn a_position_that_cannot_be_kept_ends_the_search_without_a_proof() {
-    let root = dealt(DrawCount::One, UNWINNABLE_SEED);
-    assert!(matches!(search(&root).outcome, Outcome::Exhausted(_)));
-    for keeps_left in [0, 1, 2, 50, 1_000] {
-        let searched = search_with_fault(&root, keeps_left, NEVER);
-        assert!(
-            matches!(searched.outcome, Outcome::OutOfBudget),
-            "{keeps_left}"
-        );
-        assert_eq!(searched.nodes, u64::from(keeps_left));
-    }
+    CONTRACT.check_faults(&root, &faults, |faulty| {
+        run_stored(&root, |_| Some(faulty), BUDGET, NO_HOOKS)
+    });
 }

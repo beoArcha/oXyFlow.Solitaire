@@ -1,4 +1,5 @@
-//! The verdicts of the model checked against the naive search of `tests/naive.rs`.
+//! The verdicts of the model judged by the oracle of `tests/oracle.rs` with the naive rules of
+//! `tests/naive.rs`.
 
 use super::{Position, search};
 use crate::game::{DrawCount, Variant};
@@ -6,21 +7,23 @@ use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::{Face, fits_alternating};
 use crate::solver::search::Outcome;
 use crate::solver::tests::{
-    NO_HOOKS, Naive, NaiveRules, check_naive_rules, foundations, pile, random_position,
+    Claim, NO_HOOKS, Naive, NaiveRules, Tally, check_naive_rules, foundations, pile,
+    random_position,
 };
 
 const RANDOM_POSITIONS: u64 = 1_000;
-const LEAST_OF_EACH_VERDICT: u32 = 50;
+const LEAST: Tally = Tally {
+    won: 50,
+    lost: 50,
+    dead: 0,
+};
 const NAIVE_LIMIT: usize = 1_000_000;
 const MODEL_BUDGET: u64 = 1_000_000;
 
-fn model_can_win(draw: DrawCount, piles: &[PileSnapshot]) -> bool {
+fn searched(draw: DrawCount, piles: &[PileSnapshot]) -> (Position, Outcome) {
     let position = Position::from_piles(draw, piles).unwrap();
-    match search(&position, MODEL_BUDGET, NO_HOOKS).outcome {
-        Outcome::Won(_) => true,
-        Outcome::Exhausted(_) => false,
-        Outcome::OutOfBudget | Outcome::Stopped => panic!("the position is too large"),
-    }
+    let outcome = search(&position, MODEL_BUDGET, NO_HOOKS).outcome;
+    (position, outcome)
 }
 
 fn naive_rules(draw: DrawCount) -> NaiveRules<'static> {
@@ -55,19 +58,16 @@ fn run_length(column: &[Face]) -> usize {
 
 #[test]
 fn the_model_agrees_with_the_naive_search_on_random_small_positions() {
-    let mut verdicts = [0_u32; 2];
+    let mut tally = Tally::default();
     for draw in [DrawCount::One, DrawCount::Three] {
         for seed in 0..RANDOM_POSITIONS {
             let piles = random_position(seed, true, run_length);
-            let expected = naive_can_win(draw, &piles);
-            assert_eq!(model_can_win(draw, &piles), expected, "{draw:?} {seed}");
-            verdicts[usize::from(expected)] += 1;
+            let truth = naive_can_win(draw, &piles);
+            let (position, outcome) = searched(draw, &piles);
+            tally.judge_model(&format!("{draw:?} {seed}"), truth, &position, &outcome);
         }
     }
-    assert!(
-        verdicts.iter().all(|&count| count >= LEAST_OF_EACH_VERDICT),
-        "{verdicts:?}"
-    );
+    tally.assert_at_least(LEAST, "Klondike");
 }
 
 /// The queen of spades is on top and both red jacks are home, but the ten of clubs can only leave
@@ -80,6 +80,6 @@ fn a_card_a_returning_foundation_card_needs_as_a_base_stays_out() {
     piles.push(pile(PileRef::Tableau(1), "JC", "QS"));
     for draw in [DrawCount::One, DrawCount::Three] {
         assert!(naive_can_win(draw, &piles), "{draw:?}");
-        assert!(model_can_win(draw, &piles), "{draw:?}");
+        assert_eq!(searched(draw, &piles).1.can_win(), Some(true), "{draw:?}");
     }
 }

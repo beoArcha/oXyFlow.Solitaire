@@ -1,12 +1,15 @@
-//! A second, naive search of Klondike and the Yukon family that forces no move and prunes none, so
-//! that a mistake in a model cannot hide in both. Every face-up card moves with the cards above it;
-//! in Klondike these always make a run.
+//! Naive rules of Klondike and the Yukon family for the [`oracle`]. Every face-up card moves with the
+//! cards above it; in Klondike these always make a run.
 
+use super::oracle::{self, Table};
+use crate::game::Variant;
 use crate::pile::{PileRef, PileSnapshot, TableCard};
 use crate::solver::face::{self, Face, KING, RANKS, rank, suit};
-use std::collections::{BinaryHeap, HashSet};
 
-const DECK: u8 = 52;
+const DECK: usize = 52;
+/// The two sides of seven columns, the stock, the waste and the foundations.
+const PILES: usize = 20;
+const END_OF_PILE: Face = Face::MAX;
 
 #[derive(Clone, Copy)]
 pub(in crate::solver) struct NaiveRules<'a> {
@@ -42,7 +45,7 @@ impl Column {
 }
 
 /// The columns are sorted: the rules treat them alike.
-#[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Clone)]
 pub(in crate::solver) struct Naive {
     columns: [Column; 7],
     stock: Vec<Face>,
@@ -80,7 +83,7 @@ impl Naive {
         naive
     }
 
-    pub(in crate::solver) fn successors(&self, rules: NaiveRules) -> Vec<Self> {
+    fn successors(&self, rules: NaiveRules) -> Vec<Self> {
         let mut out = Vec::new();
         self.turn_stock(rules, &mut out);
         if let Some(&card) = self.waste.last() {
@@ -151,28 +154,62 @@ impl Naive {
         }
     }
 
-    fn home_count(&self) -> u8 {
-        self.found.iter().sum()
+    fn cards_left(&self) -> usize {
+        DECK - self.found.into_iter().map(usize::from).sum::<usize>()
     }
 
-    /// Takes the position with the most cards home first, which only finds a win sooner. `None` when
-    /// more than `limit` positions would be needed.
-    pub(in crate::solver) fn can_win(self, rules: NaiveRules, limit: usize) -> Option<bool> {
-        let mut seen = HashSet::from([self.clone()]);
-        let mut open = BinaryHeap::from([(self.home_count(), self)]);
-        while let Some((home, position)) = open.pop() {
-            if home == DECK {
-                return Some(true);
-            }
-            for next in position.successors(rules) {
-                if seen.insert(next.clone()) {
-                    open.push((next.home_count(), next));
-                }
-            }
-            if seen.len() > limit {
-                return None;
-            }
+    /// Every pile in one list, each closed by [`END_OF_PILE`].
+    fn code(&self) -> Vec<Face> {
+        let columns = self
+            .columns
+            .iter()
+            .flat_map(|column| [&column.down, &column.up]);
+        let mut code = Vec::with_capacity(DECK + PILES);
+        for pile in columns.chain([&self.stock, &self.waste]) {
+            code.extend(pile);
+            code.push(END_OF_PILE);
         }
-        Some(false)
+        code.extend(self.found);
+        code
+    }
+
+    /// Whether the position can be won, as [`oracle::can_win`] finds out.
+    pub(in crate::solver) fn can_win(self, rules: NaiveRules, limit: usize) -> Option<bool> {
+        oracle::can_win(self.under(rules), limit)
+    }
+
+    fn under(self, rules: NaiveRules) -> NaiveTable {
+        NaiveTable {
+            position: self,
+            rules,
+        }
+    }
+}
+
+/// Along random playouts of `variant`: the naive search has exactly the moves of the engine.
+pub(in crate::solver) fn check_naive_rules(variant: Variant, rules: NaiveRules) {
+    oracle::check_table_rules(variant, |piles| Naive::from_piles(piles).under(rules));
+}
+
+struct NaiveTable<'a> {
+    position: Naive,
+    rules: NaiveRules<'a>,
+}
+
+impl Table for NaiveTable<'_> {
+    type Key = Vec<Face>;
+
+    fn is_won(&self) -> bool {
+        self.position.cards_left() == 0
+    }
+
+    fn successors(&self) -> impl Iterator<Item = Self> {
+        let rules = self.rules;
+        let positions = self.position.successors(rules).into_iter();
+        positions.map(move |position| Self { position, rules })
+    }
+
+    fn key_and_cards_left(&self) -> (Vec<Face>, usize) {
+        (self.position.code(), self.position.cards_left())
     }
 }
