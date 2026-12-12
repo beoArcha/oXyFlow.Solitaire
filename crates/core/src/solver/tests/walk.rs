@@ -43,8 +43,9 @@ pub(in crate::solver) const NO_FINISH: Finisher<'static> = Finisher {
     stop: &|| false,
 };
 
-/// Along random playouts of `variant`: every step of the model, applied to the model, gives the
-/// moves that are legal on the engine and lead to the position the model computed.
+/// Along random playouts of `variant`: every step of the model gives the same state via hot
+/// [`Model::apply`] and cold [`Model::replay`], and the replayed moves are legal on the engine and
+/// lead to the position the model computed.
 pub(in crate::solver) fn check_steps<M: Model>(
     variant: Variant,
     make: impl Fn(&dyn Game) -> Option<M>,
@@ -54,9 +55,20 @@ pub(in crate::solver) fn check_steps<M: Model>(
         let mut steps = StepBuf::new();
         position.steps(&mut steps);
         for step in steps.iter().take(STEPS_CHECKED) {
+            let mut hot = position.clone();
+            hot.apply(step);
             let mut child = position.clone();
             let mut moves = Vec::new();
             child.replay(step, &mut moves);
+            assert!(
+                hot.key() == child.key()
+                    && hot.is_won() == child.is_won()
+                    && hot.is_dead() == child.is_dead()
+                    && hot.score() == child.score()
+                    && hot.may_finish() == child.may_finish(),
+                "{variant:?} seed {seed} after {} moves: apply diverged from replay",
+                history.len()
+            );
             let mut fresh = deal(variant, seed);
             for &mv in history.iter().chain(&moves) {
                 fresh.apply(mv).unwrap();
