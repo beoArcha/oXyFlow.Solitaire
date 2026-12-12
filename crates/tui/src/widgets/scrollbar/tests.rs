@@ -154,6 +154,7 @@ fn drawn(mode: GlyphMode, at: Metrics) -> Vec<String> {
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
         notice: None,
+        playing_sample: None,
     };
     let mut terminal = Terminal::new(TestBackend::new(12, 24)).expect("terminal");
     terminal

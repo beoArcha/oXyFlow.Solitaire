@@ -81,11 +81,16 @@ pub(super) fn line_of(h: &mut Harness, label: &str) -> String {
 /// A row's text without the scroll bar or the arrows that frame the value of the focused row, so
 /// that its end is the value.
 pub(super) fn bare(line: &str) -> &str {
-    line.trim_end()
+    let line = line
+        .trim_end()
         .trim_end_matches(['█', '░', '#', ':'])
-        .trim_end()
-        .trim_end_matches(['►', '>'])
-        .trim_end()
+        .trim_end();
+    let line = ["[►]", "[■]", "[>]", "[#]"]
+        .iter()
+        .find_map(|icon| line.strip_suffix(icon))
+        .unwrap_or(line)
+        .trim_end();
+    line.trim_end_matches(['►', '>']).trim_end()
 }
 
 /// A window 130 columns wide and as high as the tallest tab needs with its chrome, so every row

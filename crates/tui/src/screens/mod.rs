@@ -20,7 +20,7 @@ pub use variant_ui::{VariantUi, variant_ui};
 
 use crate::action::BoardInput;
 use crate::app::{FontFacts, Modal, Screen, SearchCommand};
-use crate::audio::{AudioStatus, StyleInfo};
+use crate::audio::{AudioStatus, SoundSample, StyleInfo};
 use crate::caps::TerminalCaps;
 use crate::events::Notice;
 use crate::glyphs::Glyphs;
@@ -52,6 +52,8 @@ pub struct ViewCtx<'a> {
     pub font: FontFacts,
     /// The active notification to display in the status area, if any.
     pub notice: Option<&'a Notice>,
+    /// The Sound row and sample that play now, owned by `App`; `None` while silent.
+    pub playing_sample: Option<(settings::options::Field, SoundSample)>,
 }
 
 /// A request from a screen or a dialog to the application.

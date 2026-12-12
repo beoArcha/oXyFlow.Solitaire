@@ -54,6 +54,9 @@ impl SettingsScreen {
             self.typed = None;
             self.genre_refused = false;
         }
+        if let Some(effect) = self.listen_icon_mouse(event, ctx) {
+            return effect;
+        }
         if let Some(effect) = self.sound_row_mouse(event, ctx) {
             return effect;
         }
@@ -83,6 +86,13 @@ impl SettingsScreen {
             Some((index, _)) => self.activate_row(*index, ctx),
             None => Effect::None,
         }
+    }
+
+    fn listen_icon_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Option<Effect> {
+        let cell = left_press(event)?;
+        let (index, _) = self.listen.iter().find(|(_, area)| contains(*area, cell))?;
+        self.focus[self.tab.index()] = *index;
+        Some(self.listen(ctx))
     }
 
     fn sound_row_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Option<Effect> {

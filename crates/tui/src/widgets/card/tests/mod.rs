@@ -76,6 +76,7 @@ impl Fixture {
             now: Instant::now(),
             font: crate::app::FontFacts::default(),
             notice: None,
+            playing_sample: None,
         }
     }
 }

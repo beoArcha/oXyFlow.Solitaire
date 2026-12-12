@@ -58,6 +58,7 @@ fn draw_screen(
         now: Instant::now(),
         font: FontFacts::default(),
         notice: None,
+        playing_sample: None,
     };
     terminal
         .draw(|frame| screen.draw(frame, frame.area(), &ctx))

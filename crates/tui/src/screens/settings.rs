@@ -60,6 +60,7 @@ pub struct SettingsScreen {
     tab_bar: Option<TabBar>,
     rows: Vec<(usize, Rect)>,
     arrows: Option<Arrows>,
+    listen: Vec<(usize, Rect)>,
     track: Rect,
     drag: Option<u16>,
     footer: FooterMap,
@@ -116,6 +117,7 @@ impl SettingsScreen {
     fn switch_tab(&mut self, tab: Tab) {
         self.tab = tab;
         self.arrows = None;
+        self.listen.clear();
         self.track = Rect::default();
         self.drag = None;
         self.typed = None;
@@ -251,12 +253,14 @@ impl SettingsScreen {
                 first_shown: self.first_shown[tab_index],
                 columns: area.width,
                 typed: self.typed.as_ref(),
+                on_sound_tab: self.tab == Tab::Sound,
             },
             &mut self.sound_rows,
             ctx,
         );
         self.rows = drawn.rows;
         self.arrows = drawn.arrows;
+        self.listen = drawn.listen;
         self.track = drawn.track;
         if self.track.width == 0 {
             self.drag = None;
