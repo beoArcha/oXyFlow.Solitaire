@@ -159,7 +159,7 @@ jobs:
           FEATURES: ${{ matrix.features }}
         run: cargo build --release --locked $FEATURES --target "$TARGET" -p oxysol
       - name: Install cargo-about
-        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-about@0.9.3,cargo-cyclonedx@0.5.10
       - name: Generate the third-party licenses
