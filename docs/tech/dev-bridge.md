@@ -17,7 +17,7 @@ Optional flags valid alongside `--dev-bridge`:
 - `--seed <u64>`: default starting seed used by `start` when `seed` is omitted in JSON (and initial seed counter for games dealt from the menu).
 - `--dev-log <path>`: append-only JSON-lines trace file recording every command, state transition, focus change, move result, and engine/protocol error with `frame_id`. Fails immediately at start-up with a non-zero exit code if `<path>` cannot be opened. Passing `--dev-log` without `--dev-bridge` exits with code 2.
 
-To run a whole scenario file instead of typing commands, see [Running a script](#running-a-script). A baseline pack of scenarios for every screen and dialog lives in [the baseline scenario pack](../../dev/scenarios/README.md) and runs across viewports via `cargo xtask scenarios`.
+To run a whole scenario file instead of typing commands, see [Running a script](#running-a-script). A baseline pack of scenarios for every screen and dialog lives in [the baseline scenario pack](../../dev/scenarios/README.md) and runs across viewports via `cargo xtask-art scenarios`.
 
 ## Protocol commands (`stdin`)
 
@@ -47,6 +47,7 @@ The command presses the keys and steps one frame per key, so `frame_id` advances
 
 Every refusal before the first press is `ok: false` and steps no frame:
 
+- a terminal below the minimum grid, where the game takes no key: ``the terminal is smaller than the game's minimum of 100x30, where it takes no key``;
 - an unknown id lists the ids that work now: ``unknown action `stat` on the main menu; the ids are: new_game, new_game_from_seed, stats, achievements, settings, how_to_play, help, quit``;
 - an id the screen knows but does not offer now: ``action `resume` is not available on the main menu now``;
 - a screen without ids: ``the board offers no action ids in this state``;

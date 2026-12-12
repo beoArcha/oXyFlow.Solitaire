@@ -36,21 +36,11 @@ fn focus_is_marked_by_a_symbol_without_color() {
     assert!(text.is_ascii());
 }
 
-fn focus_item(h: &mut Harness, label: &str) {
-    let marked = format!("► {label}");
-    for _ in 0..8 {
-        if h.text().contains(&marked) {
-            return;
-        }
-        h.press(KeyCode::Down);
-    }
-}
-
 #[test]
 fn focus_marker_follows_the_cursor() {
     let mut h = Harness::new();
     assert!(h.text().contains("► New game"));
-    focus_item(&mut h, "Settings");
+    h.focus_menu_entry("settings");
     let text = h.text();
     assert!(text.contains("► Settings"));
     assert!(!text.contains("► New game from seed"));
@@ -76,8 +66,7 @@ fn ctrl_c_asks_before_it_quits_from_anywhere() {
 #[test]
 fn the_quit_item_asks_confirmation_and_quits_on_yes() {
     let mut h = Harness::new();
-    focus_item(&mut h, "Quit");
-    h.press(KeyCode::Enter);
+    h.open_menu_entry("quit");
     assert!(!h.app.should_quit());
     assert!(h.app.modal().is_some());
     h.press(KeyCode::Right);
@@ -149,8 +138,7 @@ fn menu_leads_to_game_selection_and_back() {
 #[test]
 fn menu_leads_to_settings_and_back() {
     let mut h = Harness::new();
-    focus_item(&mut h, "Settings");
-    h.press(KeyCode::Enter);
+    h.open_menu_entry("settings");
     assert_eq!(h.app.screen(), Screen::Settings);
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::MainMenu);

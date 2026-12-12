@@ -1,4 +1,4 @@
 {"cmd":"start","game":"menu","include_state":false}
-{"cmd":"key","key":"Enter","include_state":false}
+{"cmd":"action","id":"new_game","include_state":false}
 {"cmd":"snapshot","name":"choose-a-game","include_text":false,"include_state":false}
 {"cmd":"quit"}

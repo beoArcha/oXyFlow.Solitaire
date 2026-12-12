@@ -118,6 +118,30 @@ fn the_entry_signs_differ_in_both_sets() {
 }
 
 #[test]
+fn the_listen_icons_differ_in_both_sets_and_are_allowed() {
+    for mode in [GlyphMode::Unicode, GlyphMode::Ascii] {
+        let glyphs = Glyphs::new(mode);
+        assert_ne!(
+            glyphs.listen_icon(false),
+            glyphs.listen_icon(true),
+            "{mode:?}"
+        );
+        assert_eq!(glyphs.listen_icon(false).chars().count(), 1, "{mode:?}");
+        assert_eq!(glyphs.listen_icon(true).chars().count(), 1, "{mode:?}");
+    }
+    let unicode = Glyphs::new(GlyphMode::Unicode);
+    for icon in [unicode.listen_play, unicode.listen_stop] {
+        for ch in icon.chars() {
+            assert!(is_wgl4(ch), "{icon:?} has non-WGL4 char {ch:?}");
+        }
+    }
+    let ascii = Glyphs::new(GlyphMode::Ascii);
+    for icon in [ascii.listen_play, ascii.listen_stop] {
+        assert!(icon.is_ascii(), "{icon:?}");
+    }
+}
+
+#[test]
 fn font_mode_falls_back_to_unicode() {
     assert_eq!(
         Glyphs::new(GlyphMode::Font),

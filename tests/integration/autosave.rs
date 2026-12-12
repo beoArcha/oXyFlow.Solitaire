@@ -12,6 +12,7 @@ use oxysol_tui::{Outcome, Proof, Screen, Settings, Storage};
 use self::failing::FailingSaves;
 use super::support::app::TestApp;
 use super::support::home::TempHome;
+use super::support::menu::open_main_menu;
 
 mod failing;
 
@@ -38,7 +39,7 @@ fn position(app: &TestApp) -> Option<usize> {
 }
 
 fn play_some_moves(app: &mut TestApp) {
-    app.press(KeyCode::Enter);
+    open_main_menu(app, "new_game", false);
     app.press(KeyCode::Enter);
     app.type_char('s');
     app.wait(30);
@@ -63,7 +64,7 @@ fn resume_in_a_new_app_restores_piles_history_seed_and_time() {
     let mut second = launch(Box::new(home.open()));
     assert_eq!(second.app.screen(), Screen::MainMenu);
     assert!(second.app.modal().is_none());
-    second.press(KeyCode::Enter);
+    open_main_menu(&mut second, "resume", true);
     assert_eq!(second.app.screen(), Screen::Board);
     assert_eq!(piles(&second), dealt);
     assert_eq!(position(&second), Some(2));
@@ -108,8 +109,7 @@ fn dealing_over_a_save_records_the_old_game_as_abandoned() {
     let mut player = launch(Box::new(home.open()));
     play_some_moves(&mut player);
     player.press(KeyCode::Esc);
-    player.press(KeyCode::Down);
-    player.press(KeyCode::Enter);
+    open_main_menu(&mut player, "new_game", true);
     player.press(KeyCode::Enter);
     assert_eq!(position(&player), Some(0));
     drop(player);

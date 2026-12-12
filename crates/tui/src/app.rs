@@ -67,6 +67,7 @@ macro_rules! view_ctx {
             now: $app.now,
             font: $app.font_facts(),
             notice: $app.notices.current(),
+            playing_sample: $app.sample,
         }
     };
 }
@@ -172,6 +173,18 @@ impl App {
     #[cfg(test)]
     pub(crate) fn settings_focus(&self) -> (usize, usize) {
         self.screens.settings.focus_place()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn menu_index(&self) -> Option<usize> {
+        (self.screen == Screen::MainMenu)
+            .then(|| self.screens.menu.focused_index())
+            .flatten()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn has_saved_game(&self) -> bool {
+        self.saved.is_some()
     }
 
     #[cfg(test)]

@@ -300,10 +300,7 @@ fn settings_dialogs_and_confirmations_update_button_focus_by_keyboard_and_mouse(
         ColorDepth::Ansi16,
         false,
     );
-    for _ in 0..4 {
-        settings_h.press(KeyCode::Down);
-    }
-    settings_h.press(KeyCode::Enter);
+    settings_h.open_menu_entry("settings");
     assert_eq!(settings_h.app.screen(), Screen::Settings);
     settings_h.app.apply(Effect::Open(Modal::confirm_or(
         "settings.confirm.keep_interface",

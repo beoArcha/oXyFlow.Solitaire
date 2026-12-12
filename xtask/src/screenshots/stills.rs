@@ -4,12 +4,12 @@ use oxysol_core::{
     DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
 };
 use oxysol_snapshot::Options;
-use oxysol_tui::Headless;
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::theme::ThemeId;
+use oxysol_tui::{Headless, SavedGame};
 
-use super::{Body, Image, ScreenshotError, headless, press_all, type_text};
+use super::{Body, Image, ScreenshotError, headless, open, press_all, type_text};
 
 const SEED: u64 = 7;
 const BOARD: (u16, u16) = (140, 40);
@@ -50,10 +50,10 @@ pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {
         ),
         still("golf", board(locale, ThemeId::Dark, GOLF)?),
         still("tripeaks", board(locale, ThemeId::Dark, TRIPEAKS)?),
-        still("settings", settings(locale)?),
+        still("settings", settings(locale, None)?),
         still("help", help(locale)?),
         still("guide", hinted(locale, ThemeId::Dark)?),
-        still("achievements", achievements(locale)?),
+        still("achievements", achievements(locale, None)?),
     ];
     for (name, theme) in THEMES {
         images.push(still(name, opening(locale, theme)?));
@@ -80,27 +80,23 @@ fn menu(locale: Locale) -> Result<Headless, ScreenshotError> {
     session(locale, ThemeId::Dark, SCREEN)
 }
 
-fn settings(locale: Locale) -> Result<Headless, ScreenshotError> {
-    let mut h = session(locale, ThemeId::Dark, SCREEN)?;
-    press_all(
-        &mut h,
-        &[
-            KeyCode::Down,
-            KeyCode::Down,
-            KeyCode::Down,
-            KeyCode::Down,
-            KeyCode::Enter,
-        ],
-    )?;
+/// The settings screen, reached by its id; `saved` changes the length of the menu above it.
+pub(super) fn settings(
+    locale: Locale,
+    saved: Option<SavedGame>,
+) -> Result<Headless, ScreenshotError> {
+    let mut h = headless(locale, ThemeId::Dark, SCREEN, SEED, saved)?;
+    open(&mut h, "settings")?;
     Ok(h)
 }
 
-fn achievements(locale: Locale) -> Result<Headless, ScreenshotError> {
-    let mut h = session(locale, ThemeId::Dark, SCREEN)?;
-    press_all(
-        &mut h,
-        &[KeyCode::Down, KeyCode::Down, KeyCode::Down, KeyCode::Enter],
-    )?;
+/// The achievements screen, reached by its id.
+pub(super) fn achievements(
+    locale: Locale,
+    saved: Option<SavedGame>,
+) -> Result<Headless, ScreenshotError> {
+    let mut h = headless(locale, ThemeId::Dark, SCREEN, SEED, saved)?;
+    open(&mut h, "achievements")?;
     Ok(h)
 }
 

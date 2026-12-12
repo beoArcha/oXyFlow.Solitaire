@@ -79,8 +79,6 @@ pub enum ProtocolError {
     #[error("`export` is not allowed in a script: `snapshot` writes the export beside the picture")]
     ExportInScript,
     #[error(transparent)]
-    Action(#[from] oxysol_tui::ActionError),
-    #[error(transparent)]
     Export(#[from] crate::snapshot::SnapshotError),
     #[error(transparent)]
     Image(#[from] ImageError),

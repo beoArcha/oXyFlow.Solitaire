@@ -8,18 +8,6 @@ use crate::test_support::{Harness, TRUE_COLOR, wheel};
 use oxysol_core::Variant;
 use ratatui::crossterm::event::{KeyCode, MouseEventKind};
 
-const MENU_ITEMS_AT_MOST: usize = 12;
-
-fn focus_menu_item(h: &mut Harness, label: &str) {
-    let marked = format!("► {label}");
-    for _ in 0..MENU_ITEMS_AT_MOST {
-        if h.text().contains(&marked) {
-            return;
-        }
-        h.press(KeyCode::Down);
-    }
-}
-
 fn click_text(h: &mut Harness, needle: &str) {
     let found = h.find(needle);
     assert!(found.is_some(), "{needle} is not drawn:\n{}", h.text());
@@ -68,8 +56,7 @@ fn every_game_goes_from_the_menu_through_the_settings_to_quit_by_keyboard() {
         assert_eq!(h.app.screen(), Screen::MainMenu, "{variant:?}");
         assert!(h.text().contains(t("menu.resume").as_ref()), "{variant:?}");
 
-        focus_menu_item(&mut h, &t("common.menu.settings"));
-        h.press(KeyCode::Enter);
+        h.open_menu_entry("settings");
         assert_eq!(h.app.screen(), Screen::Settings, "{variant:?}");
         let before = h.app.settings().aids();
         h.press(KeyCode::BackTab);
@@ -79,8 +66,7 @@ fn every_game_goes_from_the_menu_through_the_settings_to_quit_by_keyboard() {
         h.press(KeyCode::Esc);
         assert_eq!(h.app.screen(), Screen::MainMenu, "{variant:?}");
 
-        focus_menu_item(&mut h, &t("common.menu.quit"));
-        h.press(KeyCode::Enter);
+        h.open_menu_entry("quit");
         assert!(
             h.app.modal().is_some(),
             "{variant:?}: quit asks confirmation"

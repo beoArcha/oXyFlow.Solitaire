@@ -18,6 +18,7 @@ use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::{binding_for, primary_key};
 use crate::screens::focus::marked_text;
+use crate::screens::main_menu::MenuItem;
 use crate::screens::settings::tab_fields::canonical_fields;
 use crate::screens::settings::tabs::Tab;
 use crate::settings::{GlyphMode, Settings};
@@ -113,62 +114,33 @@ fn menu_without_banner() -> Harness {
     )
 }
 
-fn menu_at(index: usize) -> Harness {
-    let mut h = menu_without_banner();
-    for _ in 0..index {
-        h.press(KeyCode::Down);
-    }
-    h
-}
-
-/// The position of a main menu item, by the localization key of its label.
-fn menu_index(key: &str) -> usize {
-    let label = t(key).into_owned();
-    rows(&mut menu_without_banner())
-        .iter()
-        .position(|row| *row == label)
-        .unwrap_or_default()
-}
-
-/// Every main menu item that a new game without a saved game shows, by the localization key of its
-/// label. Each needs an expected outcome in `check_menu_outcome`.
-const MENU_KEYS: [&str; 8] = [
-    "common.menu.new_game",
-    "menu.new_game_from_seed",
-    "stats.label",
-    "menu.achievements",
-    "common.menu.settings",
-    "menu.how_to_play.label",
-    "menu.help",
-    "common.menu.quit",
-];
-
-fn check_menu_outcome(key: &str, h: &mut Harness) {
-    match key {
-        "common.menu.new_game" => assert_eq!(h.app.screen(), Screen::GameSelect),
-        "menu.new_game_from_seed" => assert!(
+/// What opening `item` must do, for every entry of the menu: a new entry fails to compile here.
+fn check_menu_outcome(item: MenuItem, h: &mut Harness) {
+    match item {
+        MenuItem::Resume => assert_eq!(h.app.screen(), Screen::Board),
+        MenuItem::NewGame => assert_eq!(h.app.screen(), Screen::GameSelect),
+        MenuItem::NewGameFromSeed => assert!(
             h.text().contains(&t("menu.seed.choose_game").into_owned()),
             "the seed item opens the game list"
         ),
-        "stats.label" => assert_eq!(h.app.screen(), Screen::Stats),
-        "menu.achievements" => assert_eq!(h.app.screen(), Screen::Achievements),
-        "common.menu.settings" => assert_eq!(h.app.screen(), Screen::Settings),
-        "menu.how_to_play.label" => assert!(matches!(
+        MenuItem::Stats => assert_eq!(h.app.screen(), Screen::Stats),
+        MenuItem::Achievements => assert_eq!(h.app.screen(), Screen::Achievements),
+        MenuItem::Settings => assert_eq!(h.app.screen(), Screen::Settings),
+        MenuItem::HowToPlay => assert!(matches!(
             h.app.modal(),
             Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Rules
         )),
-        "menu.help" => assert!(matches!(
+        MenuItem::Help => assert!(matches!(
             h.app.modal(),
             Some(Modal::Help(state)) if state.tab == crate::widgets::overlay::HelpTab::Keys
         )),
-        "common.menu.quit" => assert!(matches!(
+        MenuItem::Quit => assert!(matches!(
             h.app.modal(),
             Some(Modal::Text(TextDialog::Confirm {
                 prompt: "board.confirm.quit",
                 ..
             }))
         )),
-        other => panic!("{other} has no expected outcome"),
     }
 }
 
@@ -194,21 +166,24 @@ fn every_action_has_a_key_and_a_help_line() {
 
 #[test]
 fn every_main_menu_item_is_reached_and_runs_by_keyboard() {
-    let labels = rows(&mut menu_without_banner());
-    for key in MENU_KEYS {
-        let label = t(key).into_owned();
-        assert!(labels.contains(&label), "{key} is not reached: {labels:?}");
-    }
-    for (index, label) in labels.iter().enumerate() {
-        let Some(key) = MENU_KEYS
-            .into_iter()
-            .find(|key| t(key).as_ref() == label.as_str())
-        else {
-            panic!("{label:?} has no key in MENU_KEYS");
-        };
-        let mut h = menu_at(index);
+    let offered: Vec<MenuItem> = MenuItem::ALL
+        .into_iter()
+        .filter(|item| item.offered(false))
+        .collect();
+    let expected: Vec<String> = offered
+        .iter()
+        .map(|item| t(item.label_key()).into_owned())
+        .collect();
+    assert_eq!(
+        rows(&mut menu_without_banner()),
+        expected,
+        "the walk shows exactly the entries the menu offers"
+    );
+    for item in offered {
+        let mut h = menu_without_banner();
+        h.focus_menu_entry(item.id());
         h.press(KeyCode::Enter);
-        check_menu_outcome(key, &mut h);
+        check_menu_outcome(item, &mut h);
     }
 }
 
@@ -236,8 +211,8 @@ fn every_variant_is_reached_and_dealt_by_keyboard() {
 
 #[test]
 fn a_seed_typed_by_keyboard_deals_the_chosen_variant() {
-    let mut h = menu_at(menu_index("menu.new_game_from_seed"));
-    h.press(KeyCode::Enter);
+    let mut h = menu_without_banner();
+    h.open_menu_entry("new_game_from_seed");
     h.press(KeyCode::Enter);
     h.press(KeyCode::Enter);
     for digit in "771".chars() {
@@ -257,19 +232,10 @@ fn every_settings_row_is_reached_by_keyboard_while_its_switches_are_on() {
         ..MemoryStorage::default()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
-    for _ in 0..menu_index("common.menu.settings") {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
+    h.open_menu_entry("settings");
     assert_eq!(h.app.screen(), Screen::Settings);
     let mut canonical_rows = 0;
-    for tab in [
-        Tab::Popular,
-        Tab::Cards,
-        Tab::Screen,
-        Tab::Sound,
-        Tab::Gameplay,
-    ] {
+    for tab in Tab::ALL {
         let tab_rows = rows(&mut h);
         assert_eq!(tab_rows.len(), tab.fields().len(), "{tab:?}: {tab_rows:?}");
         if tab != Tab::Popular {
@@ -286,8 +252,8 @@ fn every_main_menu_item_is_reached_by_tab_and_settings_tabs_switch_by_tab() {
         rows_by_tab(&mut menu_without_banner()),
         rows(&mut menu_without_banner())
     );
-    let mut h = menu_at(menu_index("common.menu.settings"));
-    h.press(KeyCode::Enter);
+    let mut h = menu_without_banner();
+    h.open_menu_entry("settings");
     assert!(
         h.text()
             .contains(&format!("[{}]", t(Tab::Popular.label_key())))

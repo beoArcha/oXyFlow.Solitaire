@@ -20,6 +20,7 @@ mod locale_diff;
 mod mst;
 mod preflight;
 mod report;
+#[cfg(feature = "art")]
 mod scenarios;
 #[cfg(feature = "art")]
 mod screenshots;
@@ -42,7 +43,7 @@ use check::Mode;
 use error::XtaskError;
 use version::Output;
 
-const USAGE: &str = "usage: cargo xtask <check [--quick | --pr <base>] | report | affected --base <ref> | lint | docs | fonts | mst <fmt [--check] | build | check | render <file.mst> [--style <id>]> | scenarios [--viewport <cols>x<rows>]... [--out <dir>] [--strict] [<name>...] | sync-metadata [--check] | worktrees [--remove [--force]] | preflight [--card <ID>] [--base <ref>] [--ci] | version [--base | --tag]> (cargo xtask-art: icon [--check] | locale-diff [<lang>] [--ref <git-ref>] | screenshots | curated-seeds)";
+const USAGE: &str = "usage: cargo xtask <check [--quick | --pr <base>] | report | affected --base <ref> | lint | docs | fonts | mst <fmt [--check] | build | check | render <file.mst> [--style <id>]> | sync-metadata [--check] | worktrees [--remove [--force]] | preflight [--card <ID>] [--base <ref>] [--ci] | version [--base | --tag]> (cargo xtask-art: icon [--check] | locale-diff [<lang>] [--ref <git-ref>] | screenshots | curated-seeds | scenarios [--viewport <cols>x<rows>]... [--out <dir>] [--strict] [<name>...])";
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -85,10 +86,6 @@ fn dispatch(args: &[String]) -> Result<(), XtaskError> {
             &check::workspace_root()?,
             &preflight::parse_options(flags).ok_or_else(usage)?,
         ),
-        "scenarios" => Ok(scenarios::run(
-            &check::workspace_root()?,
-            &scenarios::parse_options(flags)?,
-        )?),
         "version" => version::run(parse_version_flags(flags)?),
         _ => Err(usage()),
     }

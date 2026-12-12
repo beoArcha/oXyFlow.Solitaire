@@ -10,7 +10,7 @@ use oxysol_tui::theme::ThemeId;
 use oxysol_tui::{Headless, Modal, SavedGame};
 
 use super::svg::Frame;
-use super::{Body, Image, ScreenshotError, headless, press, press_all};
+use super::{Body, Image, ScreenshotError, headless, open, press, press_all};
 
 const SIZE: (u16, u16) = (120, 34);
 const MOVE_SEED: u64 = 7;
@@ -59,7 +59,8 @@ fn snap(headless: &Headless, millis: u32) -> Frame {
 
 fn moving_frames(locale: Locale) -> Result<Vec<Frame>, ScreenshotError> {
     let mut h = session(locale, None)?;
-    press_all(&mut h, &[KeyCode::Enter, KeyCode::Enter])?;
+    open(&mut h, "new_game")?;
+    press(&mut h, KeyCode::Enter)?;
     let mut frames = vec![snap(&h, 900)];
     for _ in 0..2 {
         press_all(&mut h, &[KeyCode::Right; 3])?;
@@ -78,7 +79,7 @@ fn moving_frames(locale: Locale) -> Result<Vec<Frame>, ScreenshotError> {
 
 fn finishing_frames(locale: Locale) -> Result<Vec<Frame>, ScreenshotError> {
     let mut h = session(locale, Some(forced_win_save()?))?;
-    press(&mut h, KeyCode::Enter)?;
+    open(&mut h, "resume")?;
     let mut frames = vec![snap(&h, 900)];
     let mut after_win = 0;
     for _ in 0..MAX_STEPS {

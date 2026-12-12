@@ -57,6 +57,7 @@ fn render(
         now,
         font: crate::app::FontFacts::default(),
         notice: None,
+        playing_sample: None,
     };
     let board = timed_board(now);
     let mut terminal =

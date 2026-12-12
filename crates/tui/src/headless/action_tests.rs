@@ -283,3 +283,17 @@ fn a_run_keeps_the_warnings_of_every_frame_without_duplicates() {
         "a run collects what the same inputs collect one at a time"
     );
 }
+
+#[test]
+fn a_terminal_below_the_minimum_refuses_the_action_before_the_first_key() {
+    let mut session = Headless::new(HeadlessConfig {
+        cols: 60,
+        rows: 20,
+        ..HeadlessConfig::default()
+    })
+    .unwrap();
+    let refused = session.open_action("settings", &mut Vec::new());
+    assert!(matches!(refused, Err(ActionError::TooSmall)), "{refused:?}");
+    assert_eq!(session.snapshot().screen, ScreenKind::MainMenu);
+    assert_eq!(session.frame_id(), 0, "nothing was pressed");
+}

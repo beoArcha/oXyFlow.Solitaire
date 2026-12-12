@@ -15,21 +15,6 @@ fn ctrl_c(h: &mut Harness) {
     )));
 }
 
-fn start_first_game(h: &mut Harness) {
-    h.press(KeyCode::Enter);
-    h.press(KeyCode::Enter);
-}
-
-fn focus_item(h: &mut Harness, label: &str) {
-    let marked = format!("► {label}");
-    for _ in 0..8 {
-        if h.text().contains(&marked) {
-            return;
-        }
-        h.press(KeyCode::Down);
-    }
-}
-
 fn pick_up_a_card(h: &mut Harness) -> bool {
     for _ in 0..4 {
         for key in [
@@ -58,7 +43,7 @@ fn quit_question(h: &mut Harness) -> bool {
 #[test]
 fn ctrl_c_asks_before_it_quits_on_the_board() {
     let mut h = Harness::new();
-    start_first_game(&mut h);
+    h.start_first_game();
     ctrl_c(&mut h);
     assert!(!h.app.should_quit());
     assert!(quit_question(&mut h));
@@ -73,8 +58,7 @@ fn ctrl_c_asks_on_the_main_menu_and_in_the_settings() {
     assert!(quit_question(&mut h));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
-    focus_item(&mut h, "Settings");
-    h.press(KeyCode::Enter);
+    h.open_menu_entry("settings");
     ctrl_c(&mut h);
     assert!(!h.app.should_quit());
     assert!(quit_question(&mut h));
@@ -87,7 +71,7 @@ fn ctrl_c_asks_on_the_main_menu_and_in_the_settings() {
 #[test]
 fn the_quit_question_opens_over_an_open_window_and_esc_brings_it_back() {
     let mut h = Harness::new();
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
     ctrl_c(&mut h);
@@ -121,7 +105,7 @@ fn ctrl_c_asks_while_a_seed_is_typed() {
 #[test]
 fn the_second_ctrl_c_quits() {
     let mut h = Harness::new();
-    start_first_game(&mut h);
+    h.start_first_game();
     ctrl_c(&mut h);
     assert!(!h.app.should_quit());
     ctrl_c(&mut h);
@@ -131,7 +115,7 @@ fn the_second_ctrl_c_quits() {
 #[test]
 fn ctrl_c_quits_from_the_quit_question_that_q_opened() {
     let mut h = Harness::new();
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('q');
     assert!(quit_question(&mut h));
     ctrl_c(&mut h);
@@ -141,7 +125,7 @@ fn ctrl_c_quits_from_the_quit_question_that_q_opened() {
 #[test]
 fn ctrl_c_over_a_docked_help_window_leaves_its_side_and_focus_alone() {
     let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.lines();
     h.type_char('?');
     h.type_char('d');
@@ -163,7 +147,7 @@ fn ctrl_c_over_a_docked_help_window_leaves_its_side_and_focus_alone() {
 #[test]
 fn ctrl_c_over_the_win_screen_does_not_restart_its_celebration() {
     let mut h = Harness::new();
-    start_first_game(&mut h);
+    h.start_first_game();
     h.app.apply(Effect::Open(Modal::win()));
     assert!(matches!(h.app.modal(), Some(Modal::Win { .. })));
     let before = h.app.modal().cloned();
@@ -179,7 +163,7 @@ fn ctrl_c_over_the_win_screen_does_not_restart_its_celebration() {
 #[test]
 fn a_click_on_no_closes_the_quit_question_and_a_click_on_yes_quits() {
     let mut h = Harness::new();
-    start_first_game(&mut h);
+    h.start_first_game();
     ctrl_c(&mut h);
     let no = h.find("No").unwrap_or_default();
     h.click(no.0, no.1);
@@ -195,7 +179,7 @@ fn a_click_on_no_closes_the_quit_question_and_a_click_on_yes_quits() {
 #[test]
 fn esc_in_the_quit_question_keeps_a_picked_card_in_hand() {
     let mut h = Harness::new();
-    start_first_game(&mut h);
+    h.start_first_game();
     assert!(pick_up_a_card(&mut h));
     let seed = h.app.board().session().map(Session::seed);
     ctrl_c(&mut h);
@@ -397,7 +381,7 @@ fn q_asks_before_quitting_on_every_screen_with_the_same_question_as_ctrl_c() {
         match screen {
             Screen::MainMenu => {}
             Screen::GameSelect => h.app.apply(Effect::Goto(Screen::GameSelect)),
-            Screen::Board => start_first_game(&mut h),
+            Screen::Board => h.start_first_game(),
             Screen::Settings => h.app.apply(Effect::Goto(Screen::Settings)),
             Screen::Stats => h.app.apply(Effect::Goto(Screen::Stats)),
             Screen::Achievements => h.app.apply(Effect::Goto(Screen::Achievements)),

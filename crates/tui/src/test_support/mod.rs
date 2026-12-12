@@ -4,6 +4,7 @@
 mod audio;
 mod fixtures;
 mod harness;
+mod menu;
 mod pane;
 mod render;
 mod scrollbar;

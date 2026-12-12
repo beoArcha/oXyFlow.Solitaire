@@ -1,7 +1,7 @@
 use oxysol_core::Variant;
 use ratatui::crossterm::event::{KeyCode, MouseEventKind};
 
-use super::support::{STATISTICS_ITEM, many_games, open_stats, row, three_games, wheel};
+use super::support::{many_games, open_stats, row, three_games, wheel};
 use crate::app::Screen;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, t, tf};
@@ -64,10 +64,7 @@ fn the_screen_fits_100_by_60_in_both_locales_with_only_wgl4_glyphs() {
         storage.settings = Some(settings);
         for caps in [TRUE_COLOR, PLAIN] {
             let mut h = Harness::with(storage_clone(&storage), caps, 100, 60);
-            for _ in 0..STATISTICS_ITEM {
-                h.press(KeyCode::Down);
-            }
-            h.press(KeyCode::Enter);
+            h.open_menu_entry("stats");
             assert_eq!(h.app.screen(), Screen::Stats);
             h.type_char('c');
             let lines = h.lines();
