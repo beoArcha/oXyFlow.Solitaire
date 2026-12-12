@@ -30,7 +30,7 @@ kind = "music"
 title = "Raise the Floor"
 tags = ["in-game", "electro"]
 file = "music/electro_2.mid"
-sha512 = "c93cc8a4c59be887f79432b57f007d8b160a13e5612797712eb52bcf7dae3283b8e8e289370895789a517b1def6e8a4d0cbae40bdf16b128b9d151836a53ab06"
+sha512 = "5d561a2884bc5367fa3cc82440d04ab97fb78386175557140320223c4a9c9fcd0c73d15b208bcb368406a0368b84670d5724af493cf83352bbb41ab596559202"
 
 [[sound]]
 id = "jazz_1"
