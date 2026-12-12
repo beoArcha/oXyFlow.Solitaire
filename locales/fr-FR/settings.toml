@@ -71,6 +71,7 @@ german = "Allemand"
 swiss = "Suisse"
 hungarian = "Hongrois"
 italian = "Italien"
+russian = "Russe"
 
 [desc]
 klondike_passes = "Combien de fois le talon peut être parcouru. S'applique à la prochaine partie de Klondike ; seul Illimité a la recherche de donnes gagnables."

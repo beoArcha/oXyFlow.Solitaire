@@ -71,6 +71,7 @@ german = "Alemão"
 swiss = "Suíço"
 hungarian = "Húngaro"
 italian = "Italiano"
+russian = "Russo"
 
 [desc]
 klondike_passes = "Quantas vezes o monte pode ser percorrido. Vale para o próximo jogo de Klondike; só Sem limite tem a busca de distribuições vencíveis."
