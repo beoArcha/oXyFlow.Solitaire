@@ -34,7 +34,8 @@ Elke verdeling heeft een **seed**. Kopieer die met `c` om de verdeling opnieuw t
 
 - **Alleen winbare verdelingen.** Een nieuw spel kan wachten op een verdeling waarvan de ingebouwde oplosser heeft
   bewezen dat hij winbaar is. De oplosser kent elke kaart, dus "winbaar" betekent dat de verdeling te winnen is, niet
-  dat hij makkelijk is. Zet dit aan of uit met `w` in het spelmenu of in Instellingen, op het tabblad Spel.
+  dat hij makkelijk is. Zet dit aan of uit met `w` in het spelmenu of in Instellingen, op het tabblad Spel. Het spelmenu
+  markeert elk spel zonder deze zoekfunctie, ook een spel waarvan je de regels hebt gewijzigd.
 - **Is het winbaar?** Tijdens een spel stelt `w` de oplosser twee vragen tegelijk en toont beide antwoorden op het
   speelveld: of deze verdeling te winnen is (`Dit spel:`) en of hij vanaf jouw plek nog te winnen is (`Vanaf hier:`).
   Elk antwoord is winbaar, onwinbaar of onbekend, met een teken én een kleur.
@@ -69,9 +70,10 @@ Schorpioen-familie.
   starten en een nieuw spel. Je kunt het uitzetten in Instellingen, op het tabblad Spel, en in de snelle opties;
   het bord zegt dan dat dit spel niet meer te winnen is en noemt die toetsen, en een hint (`h`) opent het venster.
 - **Ongedaan maken en opnieuw** (`u`, `r`), met een optie om zonder ongedaan maken te spelen.
-- **Spel exporteren** (`x`): slaat het spel dat je speelt op als een JSON-bestand dat een mens of een AI kan lezen, in de
-  map `snapshots` naast het opgeslagen spel. Dichte kaarten blijven erin verborgen. De regel onder het speelveld
-  noemt het bestand.
+- **Spel exporteren** (`x`): slaat het spel dat je speelt op als een bestand dat een mens of een AI kan lezen, in de
+  map `snapshots` naast het opgeslagen spel. De regel onder het speelveld noemt het bestand. In Instellingen, op het
+  tabblad Spel, staan er twee keuzes voor. De exportweergave is Speler, alleen wat je op tafel ziet, of Volledig, met de
+  dichte kaarten, de stapel op volgorde, de seed en elke zet. Het exportformaat is JSON of TOML, met dezelfde gegevens.
 
 ## Toetsenbord en muis
 
@@ -94,10 +96,11 @@ Instellingen heeft vijf tabbladen:
   procesprioriteit.
 - **Geluid** bevat de klankkleur, het totale geluid, een schakelaar en een niveau voor muziek, spel-, winst- en
   menugeluiden, de muziekgenres, waar muziek speelt, of muziek bij winst dempt, en de winstvieringen. De klankkleur
-  verandert hoe elk effect en elk stuk klinkt; de genres kiezen welke stukken spelen.
+  verandert hoe elk effect en elk stuk klinkt; de genres kiezen welke stukken spelen. De knop aan het eind van een rij
+  speelt er een fragment van en stopt het weer; `p` doet hetzelfde voor de gekozen rij.
 - **Spel** bevat de hulpmiddelen: het gidspaneel en het zettenpaneel, automatisch voltooien, snelle zet, de aflegtoets,
-  het dialog geen zetten, alleen winbare spellen, de zeven [regelopties](#regelopties) en het wissen van geschiedenis
-  en statistieken.
+  het dialog geen zetten, alleen winbare spellen, de weergave en het formaat van het geëxporteerde spel, de zeven
+  [regelopties](#regelopties) en het wissen van geschiedenis en statistieken.
 
 Een voorbeeld naast de lijst toont een wijziging voordat je die bewaart, op Populair, Kaarten en Scherm. De lijst
 blijft staan terwijl je een waarde wijzigt. Geluid en Spel hebben geen voorbeeld en centreren hun lijst.
