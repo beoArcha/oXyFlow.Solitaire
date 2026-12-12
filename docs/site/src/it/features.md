@@ -35,6 +35,7 @@ Ogni distribuzione ha un **seed**. Copialo con `c` per rigiocare la distribuzion
 - **Solo distribuzioni risolvibili.** Una nuova partita può attendere una distribuzione che il risolutore integrato ha
   dimostrato risolvibile. Il risolutore conosce ogni carta, quindi "risolvibile" significa che la distribuzione si può
   vincere, non che sia facile. Si attiva e si disattiva con `w` nel menu dei giochi o nelle impostazioni, scheda Gioco.
+  Il menu dei giochi segna ogni gioco che non ha questa ricerca, anche uno a cui hai cambiato le regole.
 - **È vincibile?** Durante una partita, `w` pone al risolutore due domande insieme e mostra entrambe le risposte sul
   tavolo: se questa distribuzione si può vincere (`La mano:`) e se si può ancora vincere da dove sei (`Da qui:`). Ogni
   risposta è vincibile, non vincibile o ignoto, con un segno oltre che con un colore.
@@ -70,9 +71,11 @@ tranne la famiglia Scorpione.
   nuova partita. Si può disattivare nelle impostazioni, scheda Gioco, e nelle opzioni rapide; il tavolo dice allora che
   la partita non può più essere vinta e nomina quei tasti, e un suggerimento (`h`) apre la finestra.
 - **Annulla e ripeti** (`u`, `r`), con un'opzione per giocare senza annulla.
-- **Esporta la partita** (`x`): salva la partita in corso come file JSON che una persona o un'IA possono leggere, nella
-  cartella `snapshots` accanto alla partita salvata. Le carte coperte restano nascoste. La riga sotto il tavolo indica
-  il nome del file.
+- **Esporta la partita** (`x`): salva la partita in corso come file che una persona o un'IA possono leggere, nella
+  cartella `snapshots` accanto alla partita salvata. La riga sotto il tavolo indica il nome del file. Le impostazioni,
+  scheda Gioco, offrono due scelte per questo. La vista di esportazione è Giocatore, solo quello che vedi sul tavolo, o
+  Completa, con le carte coperte, il mazzo in ordine, il seed e ogni mossa. Il formato di esportazione è JSON o TOML,
+  con gli stessi dati.
 
 ## Tastiera e mouse
 
@@ -96,10 +99,11 @@ Le impostazioni hanno cinque schede:
   carattere e la sua dimensione e la priorità del processo.
 - **Audio** contiene il timbro, l'audio generale, un interruttore e un livello per musica, effetti di gioco, effetti
   vittoria ed effetti menu, i generi musicali, dove suona la musica, se la musica sfuma alla vittoria e le celebrazioni
-  di vittoria. Il timbro cambia il suono di ogni effetto e di ogni brano; i generi scelgono quali brani suonano.
+  di vittoria. Il timbro cambia il suono di ogni effetto e di ogni brano; i generi scelgono quali brani suonano. Il
+  pulsante alla fine di una riga ne riproduce un estratto e lo ferma di nuovo; `p` fa lo stesso per la riga scelta.
 - **Gioco** contiene gli aiuti: i pannelli guida e mosse possibili, completamento auto, mossa rapida, il tasto scarti,
-  la finestra senza mosse, solo smazzate vincibili, le sette [opzioni delle regole](#opzioni-delle-regole) e la
-  cancellazione di cronologia e statistiche.
+  la finestra senza mosse, solo smazzate vincibili, la vista e il formato della partita esportata, le sette
+  [opzioni delle regole](#opzioni-delle-regole) e la cancellazione di cronologia e statistiche.
 
 Un'anteprima accanto all'elenco mostra una modifica prima che tu la tenga, su Popolari, Carte e Schermo. L'elenco resta
 al suo posto mentre cambi un valore. Audio e Gioco non hanno anteprima e centrano il loro elenco.
