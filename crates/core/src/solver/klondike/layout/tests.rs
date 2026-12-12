@@ -2,22 +2,20 @@ mod damage;
 
 use super::*;
 use crate::game::{DrawCount, Variant, deal};
-use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
-use crate::rng::SplitMix64;
 use crate::solver::klondike;
-use crate::solver::search::{Model, Outcome, Searched, run_best_first_whole, run_stored};
-use crate::solver::tests::{NO_HOOKS, pile, run_of, walk};
+use crate::solver::search::{Model, Outcome, Searched};
+use crate::solver::tests::{CodecContract, NO_HOOKS, Picks, pile, run_of};
 use std::collections::HashSet;
 use std::mem::discriminant;
 
 const DRAWS: [DrawCount; 2] = [DrawCount::One, DrawCount::Three];
 const SEEDS: u64 = 100;
-const STEPS: usize = 120;
-/// How often a walk takes the position it is in as the root of a new layout.
-const STEPS_PER_ROOT: usize = 20;
-/// A walk picks among this many of the best steps, or it would hardly ever clear a column.
-const STEPS_TO_PICK_FROM: usize = 3;
+/// Picked among few of the best steps, or a walk would hardly ever clear a column.
+const PICKS: Picks = Picks {
+    steps: 120,
+    choices: 3,
+};
 const BUDGET: u64 = 100_000;
 /// A draw-1 deal whose whole space is exhausted.
 const UNWINNABLE_SEED: u64 = 20;
@@ -34,10 +32,14 @@ fn dealt(draw: DrawCount, seed: u64) -> Position {
     settled(draw, &deal(Variant::Klondike(draw), seed).piles())
 }
 
+const CONTRACT: CodecContract<Position, fn(&Position) -> Option<Layout>> = CodecContract {
+    codec_of: Layout::of,
+    same: Position::same,
+};
+
 #[track_caller]
 fn assert_comes_back(layout: &Layout, position: &Position) {
-    let packed = layout.encode(position).unwrap();
-    assert!(layout.decode(packed).unwrap().same(position));
+    CONTRACT.assert_comes_back(layout, position);
 }
 
 /// What the random positions have shown, so that a walk too tame to test a field is noticed.
@@ -77,30 +79,12 @@ fn random_reachable_positions_come_back_from_a_dealt_and_a_mid_game_root() {
     for draw in DRAWS {
         let mut shown = Shown::default();
         for seed in 0..SEEDS {
-            let mut rng = SplitMix64::new(seed);
             let root = dealt(draw, seed);
-            let from_deal = Layout::of(&root).unwrap();
-            let mut from_middle = Layout::of(&root).unwrap();
-            let mut position = root.clone();
-            for played in 1..=STEPS {
-                let mut steps = crate::solver::search::StepBuf::new();
-                position.steps(&mut steps);
-                let choices = steps.len().min(STEPS_TO_PICK_FROM);
-                let pick = usize::try_from(rng.below(u64::try_from(choices).unwrap())).unwrap();
-                let Some(step) = steps.get(pick) else {
-                    break;
-                };
-                let before = position.found;
-                position.apply(step);
+            CONTRACT.check_walk(&root, seed, PICKS, |before, after| {
                 shown.card_back_from_a_foundation |=
-                    (0..SUITS).any(|suit| position.found[suit] < before[suit]);
-                shown.add(&root, &position);
-                assert_comes_back(&from_deal, &position);
-                assert_comes_back(&from_middle, &position);
-                if played % STEPS_PER_ROOT == 0 {
-                    from_middle = Layout::of(&position).unwrap();
-                }
-            }
+                    (0..SUITS).any(|suit| after.found[suit] < before.found[suit]);
+                shown.add(&root, after);
+            });
         }
         assert!(shown.all(), "{draw:?}");
     }
@@ -109,17 +93,7 @@ fn random_reachable_positions_come_back_from_a_dealt_and_a_mid_game_root() {
 #[test]
 fn every_position_of_a_random_game_is_a_root_and_so_are_its_children() {
     for draw in DRAWS {
-        walk(Variant::Klondike(draw), |game, _, _| {
-            let root = settled(draw, &game.piles());
-            let layout = Layout::of(&root).unwrap();
-            let mut steps = crate::solver::search::StepBuf::new();
-            root.steps(&mut steps);
-            for step in steps.iter() {
-                let mut child = root.clone();
-                child.apply(step);
-                assert_comes_back(&layout, &child);
-            }
-        });
+        CONTRACT.check_random_games(Variant::Klondike(draw), |game| settled(draw, &game.piles()));
     }
 }
 
@@ -169,13 +143,6 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
     }
 }
 
-fn won_moves(outcome: &Outcome) -> Option<&[Move]> {
-    match outcome {
-        Outcome::Won(moves) => Some(moves),
-        Outcome::Exhausted(_) | Outcome::OutOfBudget | Outcome::Stopped => None,
-    }
-}
-
 fn search(position: &Position) -> Searched {
     klondike::search(position, BUDGET, NO_HOOKS)
 }
@@ -207,47 +174,15 @@ fn a_root_that_cannot_be_packed_is_still_solved() {
     }
 }
 
-struct CheckingStore(Layout);
-
-impl CheckingStore {
-    fn of(root: &Position) -> Option<Self> {
-        Layout::of(root).map(Self)
-    }
-}
-
-impl StateCodec<Position> for CheckingStore {
-    type Code = Code;
-
-    fn encode(&self, position: &Position) -> Option<Code> {
-        let code = self.0.encode(position)?;
-        let restored = self.0.decode(code)?;
-        assert!(restored.same(position));
-        Some(code)
-    }
-
-    fn decode(&self, code: &Code) -> Option<Position> {
-        self.0.decode(*code)
-    }
-}
-
 #[test]
 fn the_packed_and_the_whole_search_are_the_same_search() {
     let mut ends = HashSet::new();
     for draw in DRAWS {
         for seed in (0..COMPARED_SEEDS).chain([UNWINNABLE_SEED]) {
             let root = dealt(draw, seed);
-            assert!(Layout::of(&root).is_some(), "{draw:?} seed {seed}");
-            let whole = run_best_first_whole(&root, COMPARED_BUDGET, NO_HOOKS);
-            let packed = run_stored(&root, CheckingStore::of, COMPARED_BUDGET, NO_HOOKS);
-            assert_eq!(packed.nodes, whole.nodes, "{draw:?} seed {seed}");
-            assert_eq!(
-                won_moves(&packed.outcome),
-                won_moves(&whole.outcome),
-                "{draw:?} seed {seed}"
-            );
-            let end = discriminant(&packed.outcome);
-            assert_eq!(end, discriminant(&whole.outcome), "{draw:?} seed {seed}");
-            ends.insert(end);
+            let context = format!("{draw:?} seed {seed}");
+            let searched = CONTRACT.assert_same_best_first(&root, COMPARED_BUDGET, &context);
+            ends.insert(discriminant(&searched.outcome));
         }
     }
     assert_eq!(ends.len(), 3, "a win, a proof and a spent budget");
@@ -258,21 +193,8 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
 fn seeds_0_to_199_match_whole_search_and_round_trip_every_position() {
     for draw in DRAWS {
         for seed in 0..200 {
-            let root = dealt(draw, seed);
-            assert!(Layout::of(&root).is_some(), "{draw:?} seed {seed}");
-            let whole = run_best_first_whole(&root, BUDGET, NO_HOOKS);
-            let packed = run_stored(&root, CheckingStore::of, BUDGET, NO_HOOKS);
-            assert_eq!(packed.nodes, whole.nodes, "{draw:?} seed {seed}");
-            assert_eq!(
-                won_moves(&packed.outcome),
-                won_moves(&whole.outcome),
-                "{draw:?} seed {seed}"
-            );
-            assert_eq!(
-                discriminant(&packed.outcome),
-                discriminant(&whole.outcome),
-                "{draw:?} seed {seed}"
-            );
+            let context = format!("{draw:?} seed {seed}");
+            CONTRACT.assert_same_best_first(&dealt(draw, seed), BUDGET, &context);
         }
     }
 }

@@ -1,77 +1,37 @@
-//! Exhaustive checks of the Golf dead test and solver against unpruned searches: on real late-game
-//! engine positions (`Game::legal_moves`, full pile keys) and on small constructed tables.
+//! The Golf dead test and solver judged by the oracle of `tests/oracle.rs`: on real late-game engine
+//! positions and on small constructed tables.
 
 use super::Position;
-use crate::card::{CardId, Rank, Suit};
-use crate::game::{Game, Variant, deal};
+use crate::card::{Rank, Suit};
+use crate::game::{Variant, deal};
 use crate::games::golf::{COLUMN_CARDS, COLUMNS};
 use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{NO_HOOKS, pile};
+use crate::solver::tests::{
+    NO_HOOKS, Table, Tally, after, can_win, check_table_rules, dealt, pile,
+};
 use crate::solver::{SolveBudget, Verdict, solve};
-use std::collections::HashSet;
 
-const ENGINE_PER_VERDICT: usize = 30;
+const ENGINE_PER_VERDICT: u32 = 30;
+const LEAST_LATE: Tally = Tally {
+    won: 0,
+    lost: ENGINE_PER_VERDICT,
+    dead: 10,
+};
 const CONSTRUCTED_POSITIONS: u64 = 400;
-const LEAST_CONSTRUCTED_PER_VERDICT: usize = 50;
+const LEAST_CONSTRUCTED: Tally = Tally {
+    won: 50,
+    lost: 50,
+    dead: 25,
+};
 const MAX_ENGINE_NODES: usize = 4_000;
 const MODEL_BUDGET: u64 = 100_000;
 const QUICK_SOLVE_BUDGET: u64 = 5_000;
 
-type EngineKey = Vec<(PileRef, Vec<CardId>)>;
-
-fn engine_key(game: &dyn Game) -> EngineKey {
-    game.piles()
-        .into_iter()
-        .map(|p| (p.pile, p.cards.into_iter().map(|c| c.card.id).collect()))
-        .collect()
-}
-
-fn replay(seed: u64, prefix: &[Move], tail: &[Move]) -> Box<dyn Game> {
-    let mut game = deal(Variant::Golf, seed);
-    for &mv in prefix.iter().chain(tail) {
-        game.apply(mv).unwrap();
-    }
-    game
-}
-
-/// Completely unpruned exhaustive DFS on the real Golf engine from `(seed, prefix)`.
-fn engine_can_win(seed: u64, prefix: &[Move]) -> Option<bool> {
-    let start = replay(seed, prefix, &[]);
-    if start.is_won() {
-        return Some(true);
-    }
-    let mut seen = HashSet::from([engine_key(start.as_ref())]);
-    let mut stack: Vec<Vec<Move>> = vec![Vec::new()];
-    while let Some(path) = stack.pop() {
-        let game = replay(seed, prefix, &path);
-        for mv in game.legal_moves() {
-            let mut next_path = path.clone();
-            next_path.push(mv);
-            let next_game = replay(seed, prefix, &next_path);
-            if next_game.is_won() {
-                return Some(true);
-            }
-            if !seen.insert(engine_key(next_game.as_ref())) {
-                continue;
-            }
-            if seen.len() > MAX_ENGINE_NODES {
-                return None;
-            }
-            stack.push(next_path);
-        }
-    }
-    Some(false)
-}
-
-fn model_can_win(position: &Position) -> bool {
-    match run(Strategy::DepthFirst, position, MODEL_BUDGET, NO_HOOKS).outcome {
-        Outcome::Won(_) => true,
-        Outcome::Exhausted(_) => false,
-        Outcome::OutOfBudget | Outcome::Stopped => panic!("small position exceeded model budget"),
-    }
+fn searched(position: &Position) -> Outcome {
+    run(Strategy::DepthFirst, position, MODEL_BUDGET, NO_HOOKS).outcome
 }
 
 fn remaining_counts(piles: &[PileSnapshot]) -> (usize, usize) {
@@ -118,69 +78,99 @@ fn winnable_late_prefix(seed: u64) -> Option<Vec<Move>> {
     Some(moves[..cut].to_vec())
 }
 
-fn check_engine_position(seed: u64, prefix: &[Move]) -> Option<(bool, bool)> {
-    let expected = engine_can_win(seed, prefix)?;
-    let game = replay(seed, prefix, &[]);
+/// Judges the position after `prefix` and returns whether it can be won. `None` when the exhaustive
+/// search would be too large.
+fn judge_engine_position(seed: u64, prefix: &[Move], tally: &mut Tally) -> Option<bool> {
+    let game = after(dealt(Variant::Golf, seed).as_ref(), prefix);
     let position = Position::from_piles(&game.piles()).unwrap();
-    let dead = position.is_dead();
-    if dead {
-        assert!(!expected, "seed {seed}: dead test rejected a winnable deal");
-    }
-    assert_eq!(model_can_win(&position), expected, "seed {seed}");
-    Some((expected, dead))
+    let truth = can_win(game, MAX_ENGINE_NODES)?;
+    let context = format!("seed {seed} after {} moves", prefix.len());
+    tally.judge_model(&context, truth, &position, &searched(&position));
+    Some(truth)
 }
 
 #[test]
 fn dead_test_and_solver_agree_with_exhaustive_engine_on_late_positions() {
-    let mut winnable = 0;
-    let mut unwinnable = 0;
-    let mut dead_hits = 0;
+    let (mut near_wins, mut random) = (Tally::default(), Tally::default());
     let mut seed = 0u64;
-    while winnable < ENGINE_PER_VERDICT || unwinnable < ENGINE_PER_VERDICT {
+    while near_wins.won < ENGINE_PER_VERDICT || random.lost < ENGINE_PER_VERDICT {
         seed += 1;
-        if winnable < ENGINE_PER_VERDICT
+        if near_wins.won < ENGINE_PER_VERDICT
             && let Some(prefix) = winnable_late_prefix(seed)
-            && let Some((won, _)) = check_engine_position(seed, &prefix)
-            && won
         {
-            winnable += 1;
+            judge_engine_position(seed, &prefix, &mut near_wins);
         }
-        if unwinnable < ENGINE_PER_VERDICT
+        if random.lost < ENGINE_PER_VERDICT
             && let Some(prefix) = random_late_prefix(seed)
-            && let Some((won, dead)) = check_engine_position(seed, &prefix)
-            && !won
         {
-            unwinnable += 1;
-            dead_hits += usize::from(dead);
+            judge_engine_position(seed, &prefix, &mut random);
         }
     }
-    assert!(dead_hits >= 10, "dead_hits={dead_hits}");
+    random.assert_at_least(LEAST_LATE, "late positions");
 }
 
-fn unpruned_can_win(start: &Position) -> bool {
-    if start.is_won() {
-        return true;
-    }
-    let mut seen = HashSet::from([start.key()]);
-    let mut stack = vec![start.clone()];
-    let mut steps = crate::solver::search::StepBuf::new();
-    let mut sink = Vec::new();
-    while let Some(state) = stack.pop() {
-        steps.clear();
-        state.direct(&mut steps);
-        for step in steps.iter() {
-            let mut next = state.clone();
-            sink.clear();
-            next.play_step(step, &mut sink);
-            if next.is_won() {
-                return true;
-            }
-            if seen.insert(next.key()) {
-                stack.push(next);
+/// The ranks of a constructed table, the top card of every pile last.
+#[derive(Clone, PartialEq, Eq, Hash)]
+struct GolfTable {
+    columns: Vec<Vec<u8>>,
+    stock: Vec<u8>,
+    waste: Option<u8>,
+}
+
+impl GolfTable {
+    fn from_piles(piles: &[PileSnapshot]) -> Self {
+        let mut table = Self {
+            columns: Vec::new(),
+            stock: Vec::new(),
+            waste: None,
+        };
+        for snapshot in piles {
+            let mut ranks = snapshot.cards.iter().map(|card| card.card.rank.index());
+            match snapshot.pile {
+                PileRef::Tableau(_) => table.columns.push(ranks.collect()),
+                PileRef::Stock => table.stock = ranks.collect(),
+                _ => table.waste = ranks.next_back(),
             }
         }
+        table
     }
-    false
+}
+
+impl Table for GolfTable {
+    type Key = Self;
+
+    fn is_won(&self) -> bool {
+        self.columns.iter().all(Vec::is_empty)
+    }
+
+    fn successors(&self) -> impl Iterator<Item = Self> {
+        let mut out = Vec::new();
+        let mut turned = self.clone();
+        if let Some(card) = turned.stock.pop() {
+            turned.waste = Some(card);
+            out.push(turned);
+        }
+        for column in 0..self.columns.len() {
+            let mut played = self.clone();
+            let card = played.columns[column].pop();
+            if let (Some(card), Some(waste)) = (card, self.waste)
+                && card.abs_diff(waste) == 1
+            {
+                played.waste = Some(card);
+                out.push(played);
+            }
+        }
+        out.into_iter()
+    }
+
+    fn key_and_cards_left(&self) -> (Self, usize) {
+        (self.clone(), self.columns.iter().map(Vec::len).sum())
+    }
+}
+
+#[test]
+fn the_constructed_tables_have_the_engine_rules() {
+    check_table_rules(Variant::Golf, GolfTable::from_piles);
 }
 
 const RANK_CODES: [&str; 13] = [
@@ -202,7 +192,7 @@ fn card_code(suit: Suit, rank: Rank) -> String {
     )
 }
 
-fn constructed_position(seed: u64) -> Position {
+fn constructed_table(seed: u64) -> Vec<PileSnapshot> {
     let mut rng = SplitMix64::new(seed);
     let mut below = |n: usize| usize::try_from(rng.below(u64::try_from(n).unwrap())).unwrap();
     let compact = seed.is_multiple_of(2);
@@ -253,42 +243,18 @@ fn constructed_position(seed: u64) -> Position {
             &text,
         ));
     }
-    Position::from_piles(&piles).unwrap()
+    piles
 }
 
 #[test]
 fn dead_test_and_solver_agree_with_unpruned_search_on_constructed_positions() {
-    let mut winnable = 0;
-    let mut unwinnable = 0;
-    let mut dead_hits = 0;
+    let mut tally = Tally::default();
     for seed in 0..CONSTRUCTED_POSITIONS {
-        let position = constructed_position(seed);
-        let expected = unpruned_can_win(&position);
-        if position.is_dead() {
-            assert!(
-                !expected,
-                "constructed seed {seed}: dead test rejected a winnable position"
-            );
-            dead_hits += 1;
-        }
-        assert_eq!(
-            model_can_win(&position),
-            expected,
-            "constructed seed {seed}"
-        );
-        if expected {
-            winnable += 1;
-        } else {
-            unwinnable += 1;
-        }
+        let piles = constructed_table(seed);
+        let position = Position::from_piles(&piles).unwrap();
+        let truth = can_win(GolfTable::from_piles(&piles), usize::MAX).unwrap();
+        let context = format!("constructed seed {seed}");
+        tally.judge_model(&context, truth, &position, &searched(&position));
     }
-    assert!(
-        winnable >= LEAST_CONSTRUCTED_PER_VERDICT,
-        "winnable={winnable}"
-    );
-    assert!(
-        unwinnable >= LEAST_CONSTRUCTED_PER_VERDICT,
-        "unwinnable={unwinnable}"
-    );
-    assert!(dead_hits >= 25, "dead_hits={dead_hits}");
+    tally.assert_at_least(LEAST_CONSTRUCTED, "constructed positions");
 }

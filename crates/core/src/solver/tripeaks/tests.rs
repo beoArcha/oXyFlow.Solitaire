@@ -3,7 +3,7 @@ use crate::game::{Game, Variant};
 use crate::games::tripeaks::POSITIONS;
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{NO_HOOKS, check_steps, pile, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, pile, same_moves, walk};
 use std::collections::HashSet;
 
 fn make(game: &dyn Game) -> Option<Position> {
@@ -50,19 +50,6 @@ fn direct_steps_are_the_engine_moves() {
             &format!("seed {seed} after {}", history.len()),
         );
     });
-}
-
-#[test]
-fn steps_play_legally_and_reach_the_engine_position() {
-    check_steps(Variant::TriPeaks, make);
-}
-
-#[test]
-fn the_model_reads_every_dealt_game() {
-    for seed in 0..50 {
-        let game = crate::game::deal(Variant::TriPeaks, seed);
-        assert!(make(game.as_ref()).is_some(), "seed {seed}");
-    }
 }
 
 #[test]

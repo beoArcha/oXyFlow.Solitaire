@@ -4,7 +4,7 @@ use crate::game::{Variant, YukonRules};
 use crate::pile::PileSnapshot;
 use crate::solver::face::{KING, RANKS, rank, suit};
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{NO_HOOKS, check_steps, pile, run_of, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
 
 pub(super) const FAMILY: [YukonRules; 5] = [
@@ -14,10 +14,6 @@ pub(super) const FAMILY: [YukonRules; 5] = [
     YukonRules::Moosehide,
     YukonRules::Australian,
 ];
-
-fn make(rules: YukonRules) -> impl Fn(&dyn crate::game::Game) -> Option<Position> {
-    move |game| Position::from_piles(rules, &game.piles())
-}
 
 #[test]
 fn direct_steps_are_the_engine_moves() {
@@ -43,13 +39,6 @@ fn direct_steps_are_the_engine_moves() {
                 &format!("{rules:?} seed {seed} after {}", history.len()),
             );
         });
-    }
-}
-
-#[test]
-fn steps_play_legally_and_reach_the_engine_position() {
-    for rules in FAMILY {
-        check_steps(Variant::Yukon(rules), make(rules));
     }
 }
 

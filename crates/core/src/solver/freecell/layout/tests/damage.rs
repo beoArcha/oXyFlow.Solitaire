@@ -1,23 +1,16 @@
 //! Words and stores that are damaged on purpose: none may turn into a position or a proof.
 
 use super::*;
+use crate::rng::SplitMix64;
 use crate::solver::packed::Word as PackedWord;
 use crate::solver::search::run_stored;
-use std::cell::Cell;
-
-const NEVER: u32 = u32::MAX;
+use crate::solver::tests::Faults;
 
 #[test]
 fn a_flipped_bit_anywhere_is_never_taken_for_a_position() {
     let root = dealt(3);
     let layout = ClassicLayout::of(&root).unwrap();
-    let packed = layout.encode(&root).unwrap();
-    for bit in 0..Word::BITS {
-        assert!(
-            layout.decode(packed.with_flipped_bit(bit)).is_none(),
-            "{bit}"
-        );
-    }
+    CONTRACT.refuses_flipped_bits(&layout, &root, Word::BITS, Code::with_flipped_bit);
 }
 
 #[test]
@@ -95,67 +88,19 @@ fn a_column_prefix_longer_than_the_root_and_a_cell_past_deck_are_refused() {
     assert!(layout.decode(bad_cell.seal(payload).unwrap()).is_none());
 }
 
-struct Faulty {
-    layout: ClassicLayout,
-    keeps_left: Cell<u32>,
-    restores_left: Cell<u32>,
-}
-
-fn is_the_last(left: &Cell<u32>) -> bool {
-    let before = left.get();
-    left.set(before.wrapping_sub(1));
-    before == 0
-}
-
-impl StateCodec<Position> for Faulty {
-    type Code = Code;
-
-    fn encode(&self, position: &Position) -> Option<Code> {
-        if is_the_last(&self.keeps_left) {
-            return None;
-        }
-        StateCodec::encode(&self.layout, position)
-    }
-
-    fn decode(&self, code: &Code) -> Option<Position> {
-        if is_the_last(&self.restores_left) {
-            return StateCodec::decode(&self.layout, &code.with_flipped_bit(0));
-        }
-        StateCodec::decode(&self.layout, code)
-    }
-}
-
-fn search_with_fault(root: &Position, keeps_left: u32, restores_left: u32) -> Searched {
-    let faulty = |root: &Position| {
-        Some(Faulty {
-            layout: ClassicLayout::of(root)?,
-            keeps_left: Cell::new(keeps_left),
-            restores_left: Cell::new(restores_left),
-        })
+#[test]
+fn a_damaged_or_lost_position_ends_the_search_without_a_proof() {
+    let root = dead_end();
+    assert!(matches!(
+        run(Strategy::BestFirst, &root, 1_000, NO_HOOKS).outcome,
+        Outcome::Exhausted(_)
+    ));
+    let faults = Faults {
+        damage: |code: &Code| code.with_flipped_bit(0),
+        restores: &[0],
+        keeps: &[0],
     };
-    run_stored(root, faulty, 1_000, NO_HOOKS)
-}
-
-#[test]
-fn a_damaged_position_ends_the_search_without_a_proof() {
-    let root = dead_end();
-    assert!(matches!(
-        run(Strategy::BestFirst, &root, 1_000, NO_HOOKS).outcome,
-        Outcome::Exhausted(_)
-    ));
-    let searched = search_with_fault(&root, NEVER, 0);
-    assert!(matches!(searched.outcome, Outcome::OutOfBudget));
-    assert!(searched.nodes < 1_000);
-}
-
-#[test]
-fn a_position_that_cannot_be_kept_ends_the_search_without_a_proof() {
-    let root = dead_end();
-    assert!(matches!(
-        run(Strategy::BestFirst, &root, 1_000, NO_HOOKS).outcome,
-        Outcome::Exhausted(_)
-    ));
-    let searched = search_with_fault(&root, 0, NEVER);
-    assert!(matches!(searched.outcome, Outcome::OutOfBudget));
-    assert_eq!(searched.nodes, 0);
+    CONTRACT.check_faults(&root, &faults, |faulty| {
+        run_stored(&root, |_| Some(faulty), 1_000, NO_HOOKS)
+    });
 }

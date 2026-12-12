@@ -1,10 +1,10 @@
 //! Codes and stores that are damaged on purpose: none may turn into a position or a win.
 
 use super::*;
-use crate::solver::search::{PrunedOutcome, WeightedConfig, weighted_best_first_search};
-use std::cell::Cell;
+use crate::rng::SplitMix64;
+use crate::solver::search::{WeightedConfig, weighted_best_first_search};
+use crate::solver::tests::Faults;
 
-const NEVER: u32 = u32::MAX;
 const RANDOM_TRIALS: usize = 100_000;
 
 fn payload_of(code: Code) -> [u8; PAYLOAD_BYTES] {
@@ -28,22 +28,11 @@ fn write_meta(payload: &mut [u8; PAYLOAD_BYTES], hidden: [usize; COLUMNS], stock
 fn a_flipped_bit_anywhere_is_never_taken_for_a_position() {
     let root = dealt(SuitCount::Four, 3);
     let layout = Layout::of(&root).unwrap();
-    let code = layout.encode(&root).unwrap();
-    for bit in 0..Code::BITS {
-        assert!(
-            layout.decode(code.with_flipped_bit(bit)).is_none(),
-            "root bit {bit}"
-        );
-    }
     let mut dealt_twice = root.clone();
     dealt_twice.deal_row();
     dealt_twice.deal_row();
-    let mid_code = layout.encode(&dealt_twice).unwrap();
-    for bit in 0..Code::BITS {
-        assert!(
-            layout.decode(mid_code.with_flipped_bit(bit)).is_none(),
-            "mid bit {bit}"
-        );
+    for position in [root, dealt_twice] {
+        CONTRACT.refuses_flipped_bits(&layout, &position, Code::BITS, Code::with_flipped_bit);
     }
 }
 
@@ -148,68 +137,20 @@ fn positions_with_changed_hidden_cards_or_stock_are_not_encoded() {
     assert!(layout.encode(&other_deal).is_none());
 }
 
-struct Faulty {
-    layout: Layout,
-    keeps_left: Cell<u32>,
-    restores_left: Cell<u32>,
-}
-
-fn is_the_last(left: &Cell<u32>) -> bool {
-    let before = left.get();
-    left.set(before.wrapping_sub(1));
-    before == 0
-}
-
-impl StateCodec<Position> for Faulty {
-    type Code = Code;
-
-    fn encode(&self, position: &Position) -> Option<Code> {
-        if is_the_last(&self.keeps_left) {
-            return None;
-        }
-        StateCodec::encode(&self.layout, position)
-    }
-
-    fn decode(&self, code: &Code) -> Option<Position> {
-        if is_the_last(&self.restores_left) {
-            return StateCodec::decode(&self.layout, &code.with_flipped_bit(0));
-        }
-        StateCodec::decode(&self.layout, code)
-    }
-}
-
 #[test]
-fn a_damaged_code_or_failed_keep_ends_weighted_search_as_out_of_budget() {
+fn a_damaged_or_lost_position_ends_the_search_without_a_win() {
     let root = dealt(SuitCount::Two, 286);
     let config = WeightedConfig {
         g_weight: 4,
         children: 8,
     };
-
-    let faulty_restore = Faulty {
-        layout: Layout::of(&root).unwrap(),
-        keeps_left: Cell::new(NEVER),
-        restores_left: Cell::new(0),
+    let faults = Faults {
+        damage: |code: &Code| code.with_flipped_bit(0),
+        restores: &[0],
+        keeps: &[0],
     };
-    let on_restore = weighted_best_first_search(
-        &root,
-        &[],
-        Some(&faulty_restore),
-        1,
-        5_000,
-        config,
-        NO_HOOKS,
-    );
-    assert!(matches!(on_restore.outcome, PrunedOutcome::OutOfBudget));
-    assert_eq!(on_restore.nodes, 1);
-
-    let faulty_keep = Faulty {
-        layout: Layout::of(&root).unwrap(),
-        keeps_left: Cell::new(0),
-        restores_left: Cell::new(NEVER),
-    };
-    let on_keep =
-        weighted_best_first_search(&root, &[], Some(&faulty_keep), 1, 5_000, config, NO_HOOKS);
-    assert!(matches!(on_keep.outcome, PrunedOutcome::OutOfBudget));
-    assert_eq!(on_keep.nodes, 1);
+    CONTRACT.check_faults(&root, &faults, |faulty| {
+        weighted_best_first_search(&root, &[], Some(&faulty), 1, 5_000, config, NO_HOOKS)
+            .into_searched()
+    });
 }

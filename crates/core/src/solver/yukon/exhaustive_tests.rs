@@ -1,4 +1,5 @@
-//! The verdicts of the model checked against the naive search of `tests/naive.rs`.
+//! The verdicts of the model judged by the oracle of `tests/oracle.rs` with the naive rules of
+//! `tests/naive.rs`.
 
 use super::Position;
 use super::position::DECK;
@@ -8,15 +9,19 @@ use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::Face;
 use crate::solver::search::{Outcome, Strategy, run};
 use crate::solver::tests::{
-    NO_HOOKS, Naive, NaiveRules, cards, check_naive_rules, foundations, pile, random_position,
+    Claim, NO_HOOKS, Naive, NaiveRules, Tally, cards, check_naive_rules, foundations, pile,
+    random_position,
 };
 
 const RANDOM_POSITIONS: u64 = 500;
 /// Whole foundations come back when a rule builds in suit or on three suits, so a position with no
 /// way out can be too large for the naive search and is left out.
 const NAIVE_LIMIT: usize = 1_000;
-const LEAST_WINNABLE: u32 = 400;
-const LEAST_UNWINNABLE: u32 = 5;
+const LEAST: Tally = Tally {
+    won: 400,
+    lost: 5,
+    dead: 0,
+};
 const MODEL_BUDGET: u64 = 1_000_000;
 
 fn fits(rules: YukonRules) -> impl Fn(Face, Face) -> bool {
@@ -40,13 +45,10 @@ fn naive_can_win(rules: YukonRules, piles: &[PileSnapshot]) -> Option<bool> {
     Naive::from_piles(piles).can_win(naive_rules(&fits(rules)), NAIVE_LIMIT)
 }
 
-fn model_can_win(rules: YukonRules, piles: &[PileSnapshot]) -> bool {
+fn searched(rules: YukonRules, piles: &[PileSnapshot]) -> (Position, Outcome) {
     let position = Position::from_piles(rules, piles).unwrap();
-    match run(Strategy::DepthFirst, &position, MODEL_BUDGET, NO_HOOKS).outcome {
-        Outcome::Won(_) => true,
-        Outcome::Exhausted(_) => false,
-        Outcome::OutOfBudget | Outcome::Stopped => panic!("the position is too large"),
-    }
+    let outcome = run(Strategy::DepthFirst, &position, MODEL_BUDGET, NO_HOOKS).outcome;
+    (position, outcome)
 }
 
 #[test]
@@ -58,20 +60,16 @@ fn the_naive_rules_are_the_engine_rules() {
 
 fn agrees_with_the_naive_search(rules: YukonRules) {
     let has_stock = rules == YukonRules::Australian;
-    let mut verdicts = [0_u32; 2];
+    let mut tally = Tally::default();
     for seed in 0..RANDOM_POSITIONS {
         let piles = random_position(seed, has_stock, <[Face]>::len);
-        let Some(expected) = naive_can_win(rules, &piles) else {
+        let Some(truth) = naive_can_win(rules, &piles) else {
             continue;
         };
-        assert_eq!(model_can_win(rules, &piles), expected, "{rules:?} {seed}");
-        verdicts[usize::from(expected)] += 1;
+        let (position, outcome) = searched(rules, &piles);
+        tally.judge_model(&format!("{rules:?} {seed}"), truth, &position, &outcome);
     }
-    let [unwinnable, winnable] = verdicts;
-    assert!(
-        unwinnable >= LEAST_UNWINNABLE && winnable >= LEAST_WINNABLE,
-        "{rules:?} {verdicts:?}"
-    );
+    tally.assert_at_least(LEAST, &format!("{rules:?}"));
 }
 
 #[test]
@@ -107,7 +105,8 @@ fn assert_the_queen_stays_out(clubs_home: u8, down: &str, up: &str, under_the_qu
     piles.push(pile(PileRef::Tableau(0), down, up));
     piles.push(pile(PileRef::Tableau(1), under_the_queen, "QS"));
     assert_eq!(naive_can_win(YukonRules::Classic, &piles), Some(true));
-    assert!(model_can_win(YukonRules::Classic, &piles));
+    let (_, outcome) = searched(YukonRules::Classic, &piles);
+    assert_eq!(outcome.can_win(), Some(true));
 }
 
 #[test]

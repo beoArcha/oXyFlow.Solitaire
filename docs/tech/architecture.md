@@ -324,6 +324,17 @@ Rules of the `Game` contract:
   overflow ends the search cleanly as `Unknown` without panicking or claiming exhaustion. Spider
   with 2 and 4 suits mostly answers `Unknown`. `SolveBudget::default_for` is tuned to about half a
   second per deal in a release build.
+
+  Every model is held to one contract by `solver/tests/` (P8-60), with one list of models in
+  `models.rs`. `contract.rs` plays the steps of `steps` and `ranked_steps` and the moves of `settle`
+  on the engine and compares the positions, compares `apply` with `replay`, confirms `may_finish`
+  with `forced_finish`, and reads all 65,536 step codes. `contract/codecs.rs` gives a family the
+  checks of its own layout: the round trip, a code that is damaged or lost (the search ends as
+  `Unknown`, never as a proof) and, as a separate check that only a code with check bits needs,
+  every flipped bit. `oracle.rs` is the only exhaustive search: it walks the engine or a naive copy
+  of the rules (`Table`), never a model, and judges each claim of the solver: a position the dead
+  test gives up is lost, a win is a win, and an exhausted space holds none. A new family is added to
+  `models.rs`, runs these checks, and supplies only its extreme steps and its small positions.
 - Serialized names are snake_case: `{"klondike":"three"}`, `{"free_cell":"classic"}`, `{"free_cell":"bakers_game"}`, `{"free_cell":"eight_off"}`, `{"free_cell":"seahaven_towers"}` (legacy `"free_cell"` also deserializes as Classic), `{"pyramid":"classic"}`,
   `{"yukon":"classic"}`, `{"yukon":"russian"}`, `{"yukon":"alaska"}`, `{"yukon":"moosehide"}`, `{"yukon":"australian"}`, `{"scorpion":"classic"}`, `{"scorpion":"wasp"}`, `{"scorpion":"three_blind_mice"}`, `"golf"`, `"tri_peaks"`.
 

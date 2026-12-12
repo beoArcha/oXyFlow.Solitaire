@@ -2,7 +2,7 @@ use super::*;
 use crate::game::{Game, PyramidRules, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{NO_HOOKS, check_steps, pile, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, pile, same_moves, walk};
 
 const RULES: [PyramidRules; 2] = [PyramidRules::Relaxed, PyramidRules::Classic];
 
@@ -30,13 +30,6 @@ fn direct_steps_are_the_engine_moves() {
                 &format!("{rules:?} seed {seed} after {}", history.len()),
             );
         });
-    }
-}
-
-#[test]
-fn steps_play_legally_and_reach_the_engine_position() {
-    for rules in RULES {
-        check_steps(Variant::Pyramid(rules), make(rules));
     }
 }
 

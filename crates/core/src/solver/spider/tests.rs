@@ -2,7 +2,7 @@ use super::*;
 use crate::game::{Game, SuitCount, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, PrunedOutcome, Strategy, run, run_pruned};
-use crate::solver::tests::{NO_HOOKS, check_steps, pile, run_of, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
 
 const SUITS: [SuitCount; 3] = [SuitCount::One, SuitCount::Two, SuitCount::Four];
@@ -34,13 +34,6 @@ fn direct_steps_are_the_engine_moves() {
                 &format!("{suits:?} seed {seed} after {}", history.len()),
             );
         });
-    }
-}
-
-#[test]
-fn steps_play_legally_and_reach_the_engine_position() {
-    for suits in SUITS {
-        check_steps(Variant::Spider(suits), make);
     }
 }
 
