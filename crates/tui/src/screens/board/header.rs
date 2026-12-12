@@ -32,7 +32,7 @@ pub(super) struct Facts {
 
 /// What the solver answered, as the texts of the two facts about winnability.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(super) struct Answers {
+pub(crate) struct Answers {
     pub deal: Option<String>,
     pub here: Option<String>,
 }

@@ -242,6 +242,7 @@ footer = "{up}/{down} : choisir   {left}/{right} : changer   {select} : basculer
 sound = "Son"
 sound_desc = "Tout le son ; coupé, coupe aussi la Musique. Entrée bascule, Gauche/Droite 5 %."
 music_desc = "Musique de fond : Entrée bascule, Gauche/Droite 5 %."
+button = "{label} [{key}]"
 
 [moves]
 title = "Coups possibles ({key} : masquer)"

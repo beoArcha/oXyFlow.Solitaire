@@ -242,6 +242,7 @@ footer = "{up}/{down}: escolher   {left}/{right}: mudar   {select}: alternar"
 sound = "Som"
 sound_desc = "Todo o som; Desligado silencia a Música. Enter alterna, Esquerda/Direita 5%."
 music_desc = "Música de fundo: Enter alterna, Esquerda/Direita 5%."
+button = "{label} [{key}]"
 
 [moves]
 title = "Jogadas possíveis ({key}: ocultar)"

@@ -73,7 +73,7 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
     assert!(!h.app.settings().audio.music.enabled);
 
     h.press(KeyCode::BackTab);
-    assert_eq!(quick_focus(&h), Some(Aid::ALL.len() + 2));
+    assert_eq!(quick_focus(&h), Some(Aid::ALL.len() + 2 + 3));
 
     let board = BoardScreen::new();
     for locale in Locale::ALL {
