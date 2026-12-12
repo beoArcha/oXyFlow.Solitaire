@@ -1670,7 +1670,8 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 ## From phase 9 (2026-12-12)
 
 Decision T-84. Nine small cards that wait for nothing in phase 9; they keep their IDs. P9-17 runs before the five translations.
-The translations are best after O-160 and P8-67, which still change texts.
+The translations are best after O-160 and P8-67, which still change texts. Each new glossary names the commit of
+`locales/en-US` that was translated, so that P9-29 finds every text that changed after it.
 
 ### P7-01 — E2E harness and core scenarios
 

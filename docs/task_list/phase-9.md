@@ -58,7 +58,7 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
   or manual (U-03). The plan also names the minimum size (100 × 30), the 130 × 40 and 200 × 60 sizes, the sixteen locales
   (P9-03) and the accessibility audit items (P9-04).
 - **Acceptance:** the plan lists every screen and every game; every journey has an ID, a start state and an expected
-  result; Opus reviews it before P7-01 and P9-02 start.
+  result; Opus reviews it before P9-02 starts.
 
 ### P9-02 — Keyboard and mouse journeys per screen and per game
 
@@ -329,8 +329,8 @@ texts of the game (P8-05, P8-32, P9-06 and the difficulty texts of P9-26, T-70).
 - **Owner:** Small (translation), Medium (review by another model)
 - **Depends on:** P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26
 - **Files:** `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, `docs/tech/glossaries/**`
-- **Scope:** the texts that are new or changed since P9-18 to P9-22, found by comparing the history of `locales/en-US`, with the
-  glossary of each language; then `complete = true`. One commit per language on one branch.
+- **Scope:** the texts that are new or changed since P9-18 to P9-22, found with `git diff` of `locales/en-US` from the
+  commit that the glossary of each language names (T-84), in the words of that glossary; then `complete = true`. One commit per language on one branch.
 - **Acceptance:** as P9-18, for each of the five, and the five languages are offered in the game.
 
 ### P9-23 — Translation: Simplified Chinese (`zh-CN`)
