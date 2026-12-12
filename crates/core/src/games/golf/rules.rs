@@ -3,9 +3,9 @@
 
 use super::{COLUMNS, Golf};
 use crate::card::{Card, Rank};
-use crate::games::ranks_adjacent_with;
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
+use crate::rules::{RankWrap, rank_plays_onto};
 
 impl Golf {
     pub(super) fn execute(&mut self, mv: Move) -> Result<(), MoveError> {
@@ -47,7 +47,12 @@ impl Golf {
         if self.king_stops && waste.rank == Rank::King {
             return None;
         }
-        ranks_adjacent_with(card.rank.index(), waste.rank.index(), self.wrap).then_some(card)
+        rank_plays_onto(
+            card.rank.index(),
+            waste.rank.index(),
+            RankWrap::from_bool(self.wrap),
+        )
+        .then_some(card)
     }
 
     pub(super) fn can_play(&self, from: PileRef) -> bool {

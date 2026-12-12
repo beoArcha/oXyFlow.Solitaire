@@ -3,6 +3,7 @@
 
 use crate::card::{Card, Rank};
 use crate::game::{FreeCellCells, FreeCellRules, GameOptions};
+use crate::rules::{BuildRule, EmptyColumn};
 
 pub(crate) const CLASSIC_COLUMNS: usize = 8;
 const SEAHAVEN_COLUMNS: usize = 10;
@@ -20,14 +21,15 @@ const EIGHT_OFF_FILLED_CELLS: &[usize] = &[0, 1, 2, 3];
 /// Middle two of the four cells start filled in Seahaven Towers.
 const SEAHAVEN_FILLED_CELLS: &[usize] = &[1, 2];
 
-/// Which card may start an empty tableau column.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum EmptyColumn {
-    Any,
-    KingOnly,
-}
-
 impl FreeCellRules {
+    /// Building rule of this variant on non-empty columns.
+    pub(crate) const fn build(self) -> BuildRule {
+        match self {
+            Self::Classic => BuildRule::DownAlternating,
+            Self::BakersGame | Self::EightOff | Self::SeahavenTowers => BuildRule::DownSameSuit,
+        }
+    }
+
     /// Number of tableau columns on the table.
     pub(crate) const fn column_count(self) -> usize {
         match self {

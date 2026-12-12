@@ -14,8 +14,7 @@ pub(crate) mod yukon;
 use crate::card::{Card, Rank};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot, TableCard};
-
-const RANKS: u8 = 13;
+use crate::rules::RANKS;
 
 /// A pile reference index as `u8`; a count that cannot occur saturates instead of panicking.
 pub(crate) fn index_ref(index: usize) -> u8 {
@@ -33,12 +32,6 @@ pub(crate) fn snapshot(pile: PileRef, down: &[Card], up: &[Card]) -> PileSnapsho
             .chain(up.iter().map(face(true)))
             .collect(),
     }
-}
-
-/// Whether two ranks, given by [`crate::Rank::index`], are one apart under `wrap`.
-pub(crate) fn ranks_adjacent_with(a: u8, b: u8, wrap: bool) -> bool {
-    let apart = a.abs_diff(b);
-    apart == 1 || (wrap && apart == RANKS - 1)
 }
 
 /// Validates `from`/`to` pile existence, extracts the movable cards of `from` and returns the

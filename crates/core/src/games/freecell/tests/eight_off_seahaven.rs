@@ -1,8 +1,8 @@
 use super::*;
 use crate::game::deal_with;
-use crate::games::freecell::freecell_run_capacity;
 use crate::moves::MoveError::{CountOutOfRange, NoSuchPile, NotEnoughSpace, TargetRejects};
 use crate::rng::SplitMix64;
+use crate::rules::{RunTarget, freecell_run_capacity};
 use std::collections::HashSet;
 
 #[test]
@@ -102,9 +102,14 @@ fn empty_columns_do_not_raise_run_capacity_in_eight_off_or_seahaven() {
     for rules in [FreeCellRules::EightOff, FreeCellRules::SeahavenTowers] {
         for free_cells in 0..=rules.cell_count(GameOptions::DEFAULT) {
             for empty_columns in 0..=4 {
-                for target_is_empty in [false, true] {
+                for target in [RunTarget::Occupied, RunTarget::Empty] {
                     assert_eq!(
-                        freecell_run_capacity(rules, free_cells, empty_columns, target_is_empty),
+                        freecell_run_capacity(
+                            rules.empty_column(),
+                            free_cells,
+                            empty_columns,
+                            target,
+                        ),
                         free_cells + 1
                     );
                 }

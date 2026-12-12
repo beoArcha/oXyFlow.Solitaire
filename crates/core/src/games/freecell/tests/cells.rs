@@ -1,7 +1,7 @@
 use super::*;
 use crate::game::deal_with;
-use crate::games::freecell::freecell_run_capacity;
 use crate::moves::MoveError::{NoSuchPile, NotEnoughSpace};
+use crate::rules::{EmptyColumn, RunTarget, freecell_run_capacity};
 
 const LONG_SAME_SUIT: &str = "KS QS JS 10S 9S 8S 7S 6S 5S 4S 3S 2S AS";
 const FILLERS: [&str; 6] = ["2C", "2D", "2H", "3C", "3D", "3H"];
@@ -60,7 +60,7 @@ fn each_cell_count_has_only_that_many_cells_and_deals_the_same_columns() {
 fn run_limit_scales_with_each_cell_count_and_empty_columns() {
     for cells in FreeCellCells::ALL {
         let free = cells.count();
-        let no_other_empty = freecell_run_capacity(FreeCellRules::BakersGame, free, 1, true);
+        let no_other_empty = freecell_run_capacity(EmptyColumn::Any, free, 1, RunTarget::Empty);
         assert_eq!(no_other_empty, free + 1);
         let mut game = run_table(cells, &[2, 3, 4, 5, 6, 7]);
         let max = u8::try_from(no_other_empty).unwrap();
@@ -68,7 +68,7 @@ fn run_limit_scales_with_each_cell_count_and_empty_columns() {
         let too_many = run_table(cells, &[2, 3, 4, 5, 6, 7]);
         assert_rejected(&too_many, transfer(tab(0), tab(1), max + 1), NotEnoughSpace);
 
-        let one_other_empty = freecell_run_capacity(FreeCellRules::BakersGame, free, 2, true);
+        let one_other_empty = freecell_run_capacity(EmptyColumn::Any, free, 2, RunTarget::Empty);
         assert_eq!(one_other_empty, (free + 1) * 2);
         let mut with_empty = run_table(cells, &[3, 4, 5, 6, 7]);
         let max_empty = u8::try_from(one_other_empty).unwrap();
@@ -80,7 +80,8 @@ fn run_limit_scales_with_each_cell_count_and_empty_columns() {
             NotEnoughSpace,
         );
 
-        let non_empty_target = freecell_run_capacity(FreeCellRules::BakersGame, free, 1, false);
+        let non_empty_target =
+            freecell_run_capacity(EmptyColumn::Any, free, 1, RunTarget::Occupied);
         assert_eq!(non_empty_target, (free + 1) * 2);
     }
 }

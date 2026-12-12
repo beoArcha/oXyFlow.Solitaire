@@ -2,6 +2,7 @@
 //! free cell only the first one, the others are interchangeable).
 
 use super::position::{COLUMN_CAPACITY, MAX_CELLS, MAX_COLUMNS, Position};
+use crate::rules::RunTarget;
 use crate::solver::face::NONE;
 use crate::solver::search::{StepBuf, take_step_bits};
 
@@ -132,7 +133,7 @@ impl Position {
             out.push(Step::ToCell { from: index(from) });
         }
         let run = self.run_len(from);
-        let onto_card = self.capacity(false);
+        let onto_card = self.capacity(RunTarget::Occupied);
         for to in (0..self.column_count).filter(|&to| to != from) {
             let Some(target) = self.top(to) else {
                 continue;
@@ -148,7 +149,7 @@ impl Position {
             }
         }
         if let Some(empty) = self.first_empty_column() {
-            for count in 1..=run.min(self.capacity(true)) {
+            for count in 1..=run.min(self.capacity(RunTarget::Empty)) {
                 let bottom = self.cols[from][self.len[from] - count];
                 if self.accepts(empty, bottom) {
                     out.push(Step::Run {

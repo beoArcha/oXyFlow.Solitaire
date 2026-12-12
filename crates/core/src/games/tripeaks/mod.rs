@@ -14,21 +14,14 @@ mod tests;
 use crate::card::Card;
 use crate::deck;
 use crate::game::{Game, GameOptions, StockStatus};
+use crate::games::index_ref;
 use crate::games::progress::{self, HintProfile};
-use crate::games::{index_ref, ranks_adjacent_with};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot, TableCard};
 
 pub(crate) const ROWS: usize = 4;
 pub(crate) const ROW_LENS: [usize; ROWS] = [3, 6, 9, 10];
 pub(crate) const POSITIONS: usize = 28;
-
-/// Whether two ranks, given by [`crate::Rank::index`], are one apart under the default TriPeaks rule,
-/// where a king and an ace are adjacent. The solver uses this default rule only; games with the
-/// `tripeaks_no_wrap` option use [`ranks_adjacent_with`] with their own setting.
-pub(crate) fn ranks_adjacent(a: u8, b: u8) -> bool {
-    ranks_adjacent_with(a, b, true)
-}
 
 /// Whether `(row, index)` is a valid peak slot.
 pub(crate) fn slot_exists(row: usize, index: usize) -> bool {
