@@ -17,6 +17,14 @@ file = "music/calm_2.mid"
 sha512 = "43fe84bf45dd4fae74585355a9f7c7c106cc776b8a7b337412792b5e515ce7d376b125601bd80222ae9280a33e6b1d8536d64854bd905ef6250e0d3699d3bdb5"
 
 [[sound]]
+id = "calm_3"
+kind = "music"
+title = "Green Wave"
+tags = ["in-game", "calm"]
+file = "music/calm_3.mid"
+sha512 = "80653127c566cd7a7d62b17ab1a01053632295fe7c6f03791ceea5134dafb61c569e8ced1f9a0a63092b9b3527554e58dcbcd3088aa678e97e69fe0af77eebd1"
+
+[[sound]]
 id = "electro_1"
 kind = "music"
 title = "Stock Pulse"
