@@ -23,6 +23,9 @@ const ICON_COLS: usize = 2;
 const COL_GAP: usize = 2;
 const MARKER_COLS: usize = 2;
 const SCROLLBAR_COLS: usize = 2;
+/// Columns an earned date takes (`YYYY-MM-DD HH:MM`); reserved from the start, so the table
+/// does not widen when a date replaces the not-yet words (QA-R1-04).
+const DATE_COLS: usize = 16;
 
 struct RowData {
     sign: &'static str,
@@ -125,7 +128,7 @@ impl AchievementsScreen {
             t(status_key),
         ];
         let name_w = col_max(&items, &headers[0], |r| &r.name);
-        let status_w = col_max(&items, &headers[2], |r| &r.status);
+        let status_w = col_max(&items, &headers[2], |r| &r.status).max(DATE_COLS);
         let fixed = MARKER_COLS + ICON_COLS + 1 + name_w + COL_GAP * 2 + status_w + SCROLLBAR_COLS;
         let cond_w = col_max(&items, &headers[1], |r| &r.condition)
             .min(usize::from(list_area.width).saturating_sub(fixed));

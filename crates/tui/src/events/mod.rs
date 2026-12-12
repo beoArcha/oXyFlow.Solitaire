@@ -15,7 +15,10 @@ use std::rc::Rc;
 
 use oxysol_core::Variant;
 
-pub use achievements::{AchievementObserver, achievement_condition_key, achievement_name_key};
+pub use achievements::{
+    AchievementObserver, LatestAchievement, achievement_condition_key, achievement_name_key,
+    latest_earned,
+};
 pub use counters::{CounterObserver, counter_changes};
 pub use log::LogObserver;
 pub use notice::{Icon, NOTICE_DURATION, Notice, NoticeQueue};
@@ -61,6 +64,7 @@ impl AppEvent {
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Outbox {
     notices: Vec<Notice>,
+    latest: Option<LatestAchievement>,
 }
 
 impl Outbox {
@@ -69,8 +73,17 @@ impl Outbox {
         self.notices.push(notice);
     }
 
+    /// Records the newest achievement earned while dispatching; a later one replaces it.
+    pub fn push_latest(&mut self, latest: LatestAchievement) {
+        self.latest = Some(latest);
+    }
+
     pub(crate) fn take_notices(&mut self) -> Vec<Notice> {
         std::mem::take(&mut self.notices)
+    }
+
+    pub(crate) fn take_latest(&mut self) -> Option<LatestAchievement> {
+        self.latest.take()
     }
 }
 

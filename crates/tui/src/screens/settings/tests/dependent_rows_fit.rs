@@ -64,6 +64,7 @@ fn make_ctx<'a>(
         now: Instant::now(),
         font: FontFacts::default(),
         notice: None,
+        latest_achievement: None,
         playing_sample: None,
     }
 }
@@ -132,6 +133,7 @@ fn check_blocked_fit_100x30(locale: Locale, caps: TerminalCaps, styles: &[StyleI
         now: Instant::now(),
         font: FontFacts::default(),
         notice: None,
+        latest_achievement: None,
         playing_sample: None,
     };
     let mut screen = SettingsScreen::new();

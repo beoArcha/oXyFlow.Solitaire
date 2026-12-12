@@ -127,6 +127,12 @@ impl MainMenu {
             Paragraph::new(right_line).alignment(Alignment::Right),
             footer_area,
         );
+        crate::screens::latest::draw_right(
+            frame,
+            Rect::new(area.x, area.y, area.width, 1),
+            ctx.theme.style(Token::Success, Token::Background),
+            ctx,
+        );
         self.picker.draw(
             frame,
             area,

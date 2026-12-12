@@ -257,6 +257,7 @@ pub(super) fn render_piles(
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
         notice: None,
+        latest_achievement: None,
         playing_sample: None,
     };
     let mut buf = Buffer::empty(area);

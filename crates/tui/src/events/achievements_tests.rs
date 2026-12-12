@@ -8,8 +8,8 @@ use tracing::Level;
 
 use super::tests::LogCapture;
 use super::*;
-use crate::storage::Storage;
 use crate::storage::memory::MemoryStorage;
+use crate::storage::{EarnedAchievement, Storage};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const FREECELL: Variant = Variant::FreeCell(FreeCellRules::Classic);
@@ -299,6 +299,60 @@ fn a_win_without_help_increments_its_counter_and_earns() {
             .expect("read earned")
             .iter()
             .any(|entry| entry.id == ids::WIN_WITHOUT_HELP)
+    );
+}
+
+fn earned(id: &str, earned_at_ms: i64) -> EarnedAchievement {
+    EarnedAchievement {
+        id: id.to_owned(),
+        earned_at_ms,
+    }
+}
+
+#[test]
+fn no_earned_achievement_means_no_latest() {
+    assert_eq!(latest_earned(&[]), None);
+    assert_eq!(latest_earned(&[earned("from_a_newer_version", 10)]), None);
+}
+
+#[test]
+fn the_latest_is_the_newest_by_time() {
+    let latest = latest_earned(&[
+        earned(ids::TEN_WINS, 100),
+        earned(ids::FIRST_WIN, 200),
+        earned(ids::FIRST_GAME, 50),
+    ]);
+    assert_eq!(latest.map(|entry| entry.id), Some(ids::FIRST_WIN));
+}
+
+#[test]
+fn on_equal_times_the_later_registry_entry_is_the_latest() {
+    let latest = latest_earned(&[
+        earned(ids::TEN_WINS, 100),
+        earned(ids::FIRST_WIN, 100),
+        earned(ids::FIRST_GAME, 100),
+    ]);
+    assert_eq!(latest.map(|entry| entry.id), Some(ids::TEN_WINS));
+}
+
+#[test]
+fn an_unknown_id_is_skipped_for_the_latest() {
+    let latest = latest_earned(&[
+        earned("from_a_newer_version", 999),
+        earned(ids::FIRST_WIN, 100),
+    ]);
+    assert_eq!(latest.map(|entry| entry.id), Some(ids::FIRST_WIN));
+}
+
+#[test]
+fn a_new_achievement_reaches_the_outbox_as_the_latest() {
+    let storage = shared_storage(MemoryStorage::new());
+    let mut dispatcher = achievement_dispatcher(&storage);
+    let mut out = Outbox::default();
+    dispatcher.dispatch(&AppEvent::GameStarted { variant: KLONDIKE }, &mut out);
+    assert_eq!(
+        out.take_latest().map(|latest| latest.id),
+        Some(ids::FIRST_GAME)
     );
 }
 

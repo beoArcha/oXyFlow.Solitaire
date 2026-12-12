@@ -164,6 +164,7 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool) {
         now: Instant::now(),
         font: FontFacts::default(),
         notice: None,
+        latest_achievement: None,
         playing_sample: None,
     };
     let modal = Modal::no_moves(can_undo);

@@ -7,6 +7,7 @@ pub mod achievements;
 pub mod board;
 pub mod focus;
 pub mod game_select;
+pub mod latest;
 pub mod main_menu;
 pub mod settings;
 pub mod stats;
@@ -22,7 +23,7 @@ use crate::action::BoardInput;
 use crate::app::{FontFacts, Modal, Screen, SearchCommand};
 use crate::audio::{AudioStatus, SoundSample, StyleInfo};
 use crate::caps::TerminalCaps;
-use crate::events::Notice;
+use crate::events::{LatestAchievement, Notice};
 use crate::glyphs::Glyphs;
 use crate::settings::{CardSizeSetting, Settings};
 use crate::theme::Theme;
@@ -52,6 +53,9 @@ pub struct ViewCtx<'a> {
     pub font: FontFacts,
     /// The active notification to display in the status area, if any.
     pub notice: Option<&'a Notice>,
+    /// The latest earned achievement, for the corner of the menu and the board; `None` before
+    /// the first one is earned.
+    pub latest_achievement: Option<&'a LatestAchievement>,
     /// The Sound row and sample that play now, owned by `App`; `None` while silent.
     pub playing_sample: Option<(settings::options::Field, SoundSample)>,
 }

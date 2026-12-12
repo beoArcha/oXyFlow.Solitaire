@@ -104,6 +104,7 @@ fn draw_panel(frame: &mut Frame, rect: Rect, scene: &Scene<'_>, ctx: &ViewCtx<'_
         game: &lines,
     };
     guide::draw(frame.buffer_mut(), rect, &panel, ctx);
+    super::latest::on_game_box(frame, rect, ctx);
 }
 
 /// Draws the whole board screen into the parts of `scene.chrome`.
@@ -115,7 +116,12 @@ pub(super) fn render(
     let parts = scene.chrome;
     if let (Some(rect), Some(facts)) = (parts.header, scene.facts) {
         let row = facts.row(rect, ctx.theme.style(Token::Accent, Token::Background));
+        let shown_end = row
+            .area
+            .x
+            .saturating_add(u16::try_from(row.line.width()).unwrap_or(u16::MAX));
         frame.render_widget(Paragraph::new(row.line), row.area);
+        super::latest::on_header(frame, rect, shown_end, ctx);
     }
     let felt = ctx.theme.with_table(ctx.settings.table_colour);
     let table = ViewCtx {

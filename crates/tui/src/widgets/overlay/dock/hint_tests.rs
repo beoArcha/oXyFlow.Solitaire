@@ -48,6 +48,7 @@ fn draw_docked(screen: Rect, side: DockSide, locale: Locale) -> (Vec<String>, Re
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
         notice: None,
+        latest_achievement: None,
         playing_sample: None,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
@@ -96,6 +97,7 @@ fn draw_docked_modal(
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
         notice: None,
+        latest_achievement: None,
         playing_sample: None,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
@@ -184,6 +186,7 @@ fn a_centred_window_on_a_narrow_screen_names_centre_in_its_title_even_when_docki
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
         notice: None,
+        latest_achievement: None,
         playing_sample: None,
     };
     let modal = Modal::help();

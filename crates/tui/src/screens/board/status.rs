@@ -208,8 +208,9 @@ impl BoardScreen {
     }
 
     /// Records the event of the last action, unless the board already says why it stopped.
+    /// A won game records none: the win dialog and the achievement notices take the slot.
     pub(super) fn announce_event(&mut self, key: &'static str) {
-        if self.status.is_none() {
+        if self.status.is_none() && !self.is_won() {
             self.set_message(key);
         }
     }

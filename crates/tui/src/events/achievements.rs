@@ -4,12 +4,13 @@
 use std::collections::BTreeSet;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use oxysol_core::achievements::{check, find, ids};
+use oxysol_core::achievements::{AchievementIcon, REGISTRY, check, find, ids};
 
 use super::counters::counter_changes;
 use super::{AppEvent, Icon, Notice, Observer, Outbox, SharedStorage};
+use crate::glyphs::Glyphs;
 use crate::i18n::t;
-use crate::storage::StorageError;
+use crate::storage::{EarnedAchievement, StorageError};
 
 const ACHIEVEMENT_KEYS: &[(&str, &str, &str)] = &[
     (
@@ -145,6 +146,53 @@ fn system_unix_ms() -> i64 {
     }
 }
 
+/// The latest earned achievement of this build: its identifier and icon. The name is resolved
+/// through localization when drawn, so a language change needs no new value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LatestAchievement {
+    pub id: &'static str,
+    pub icon: Icon,
+}
+
+impl LatestAchievement {
+    /// The corner text: the icon in `glyphs` mode, a space, and the localized name.
+    pub fn text(&self, glyphs: &Glyphs) -> String {
+        let icon = glyphs.achievement_icon(AchievementIcon {
+            unicode: self.icon.unicode,
+            ascii: self.icon.ascii,
+        });
+        let name = achievement_name_key(self.id)
+            .map_or_else(|| self.id.to_owned(), |key| t(key).into_owned());
+        format!("{icon} {name}")
+    }
+}
+
+/// The newest of `earned` among the achievements this build knows: the greatest `earned_at_ms`,
+/// on a tie the later one in [`REGISTRY`]. Unknown identifiers are skipped.
+pub fn latest_earned(earned: &[EarnedAchievement]) -> Option<LatestAchievement> {
+    let mut latest: Option<(i64, usize, LatestAchievement)> = None;
+    for (index, entry) in REGISTRY.iter().enumerate() {
+        let Some(record) = earned.iter().find(|record| record.id == entry.id()) else {
+            continue;
+        };
+        let candidate = (
+            record.earned_at_ms,
+            index,
+            LatestAchievement {
+                id: entry.id(),
+                icon: Icon::new(entry.icon.unicode, entry.icon.ascii),
+            },
+        );
+        if latest
+            .as_ref()
+            .is_none_or(|(at, seen, _)| (candidate.0, candidate.1) > (*at, *seen))
+        {
+            latest = Some(candidate);
+        }
+    }
+    latest.map(|(_, _, achievement)| achievement)
+}
+
 fn achievement_notice(id: &'static str) -> Option<Notice> {
     let entry = find(id)?;
     let icon = Icon::new(entry.icon.unicode, entry.icon.ascii);
@@ -210,6 +258,12 @@ impl AchievementObserver {
                 }
                 if newly_recorded {
                     tracing::info!(id, "achievement earned");
+                    if let Some(entry) = find(id) {
+                        out.push_latest(LatestAchievement {
+                            id,
+                            icon: Icon::new(entry.icon.unicode, entry.icon.ascii),
+                        });
+                    }
                     if let Some(notice) = achievement_notice(id) {
                         out.push_notice(notice);
                     }
