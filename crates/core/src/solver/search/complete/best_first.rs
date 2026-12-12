@@ -189,7 +189,7 @@ pub(super) fn search<M: Model, S: Store<M>>(
             let mut child = parent.clone();
             sink.clear();
             child.apply(step, &mut sink);
-            if !seen.insert(child.key()) {
+            if child.is_dead() || !seen.insert(child.key()) {
                 continue;
             }
             if tree.nodes.len as u64 >= budget {

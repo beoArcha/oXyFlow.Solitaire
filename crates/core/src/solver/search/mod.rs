@@ -3,6 +3,8 @@
 
 mod beam;
 mod complete;
+#[cfg(test)]
+mod completeness_tests;
 mod poll;
 mod step_buf;
 mod visited;
