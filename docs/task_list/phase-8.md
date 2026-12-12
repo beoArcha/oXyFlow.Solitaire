@@ -12,6 +12,7 @@ Exit criteria:
 - the rest of the Settings review, O-148, is DONE (decision T-56);
 - the code review, P8-13 to P8-16, is DONE (decision T-57);
 - the nine small cards from phase 9, P7-01, P9-05, P9-07 and P9-17 to P9-22, are DONE (decision T-84);
+- the listen buttons of the Sound tab, P8-72 and P8-73, are DONE (decision T-86);
 - the changes to the integration, e2e, architecture and engine tests, P8-22 and P8-26 to P8-28, are DONE (decisions T-58 and T-64);
 - the faster checks P8-47, P8-49 and P8-50 are DONE (decision T-66);
 - the solver and hint cards from phase 7, P6-15, P6-17, P7-13, O-137, P6-11 and P6-10, and O-119, are DONE (decisions
@@ -44,7 +45,7 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it had 63; on 2026-12-10 (T-81) the xtask test review added O-169 to O-179, so it had 74; on 2026-12-11 O-183 was added, so it had 75; on 2026-12-12 (T-83) P8-71 was added, so it had 76; on 2026-12-12 (T-84) three cards left and nine came, so it has 82.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it had 63; on 2026-12-10 (T-81) the xtask test review added O-169 to O-179, so it had 74; on 2026-12-11 O-183 was added, so it had 75; on 2026-12-12 (T-83) P8-71 was added, so it had 76; on 2026-12-12 (T-84) three cards left and nine came, so it had 82; on 2026-12-12 (T-86) P8-72, P8-73 and O-184 were added, so it has 85.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-13 during step 4 (P8-34 was settled by decision T-77). A lane that
@@ -1253,6 +1254,53 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
 - **Acceptance:** tests with one changed option: the game it belongs to shows the mark and the note, and a game it does
   not belong to shows neither; they fail without the fix.
 
+### P8-72 — Settings, Sound: fewer and clearer listen buttons
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-12 (decision T-86).
+- **Depends on:** P8-53
+- **Files:** `crates/tui/src/screens/settings/**`, `crates/tui/src/glyphs.rs`, `crates/tui/src/glyphs/**`,
+  `crates/tui/src/app/listen.rs`, `crates/tui/src/app/listen_tests.rs`, `crates/tui/src/app/listen_tests/**`,
+  `crates/tui/src/app/menu_cues/**`, `locales/*/settings.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`
+- **Problem:** all 13 rows end with the same `[►]`, which is also the focus marker and the value arrow, so every row looks as if
+  it played. The 13 buttons have 10 different samples: Sound plays the same as Timbre, Where it plays the same as Music, Win
+  effects the same as Win celebration. The footer says "Listen" while the same key stops. At a level of 0% the button shows
+  that it plays and nothing is heard. Each step of the Music level plays a menu tick over the music sample.
+- **Scope:**
+  - A button stands only on rows that change which music is heard or how it sounds: Timbre, Music, the four genres, Fades on a
+    win and Win celebration. Sound, Where it plays and the three effects rows have none; an effect is heard when its level moves.
+  - The button is `[♪]` when silent and `[■]` while playing; in ASCII `[p]` and `[#]`.
+  - The footer says "Listen" or "Stop". On a row without a button it does not name `p`, and `p` plays the unavailable cue.
+  - With the master level at 0%, or the level the sample uses at 0%, there is no button, and the reason line says that the
+    volume is 0%.
+  - A step of the Music level plays no menu cue while a sample plays.
+- **Acceptance:** tests for the rows with and without a button, both signs in both glyph sets, the footer in each state, `p` on a
+  row without a button, a level of 0%, and a level step during a sample. No row moves. The key line fits at 100 × 30 in every
+  locale. Pictures of both states are in the PR.
+
+### P8-73 — Sound: a sample names its piece, and every row has its own turn
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-12 (decision T-86).
+- **Depends on:** P8-72
+- **Files:** `crates/audio/src/library.rs`, `crates/audio/src/library/**`, `crates/audio/src/engine/listen.rs`,
+  `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/app/**`, `crates/tui/src/screens/mod.rs`,
+  `crates/tui/src/screens/settings/**`, `crates/tui/src/test_doubles.rs`, `src/audio/**`, `locales/*/settings.toml`,
+  `docs/tech/architecture.md`
+- **Problem:** the library reads the titles of the manifest and drops them, so nobody knows which piece plays. All rows share one
+  counter (`src/audio/sample.rs`), so going back and forth between two genres with two pieces always plays the same piece of each.
+  The sample of "Fades on a win" starts the menu music again from its beginning, where O-157 asked for "as it was before".
+- **Scope:**
+  - The library lists its music and win pieces with id, title, tags and length.
+  - The `Audio` trait offers this list and the piece that plays now. The contract text changes in the same PR.
+  - Each genre, Music and Win celebration has its own turn: a new sample of a row is the next piece of that row.
+  - The line under the list shows "Playing: <title> (<genre>, 1 of 2)" while a sample plays. Titles are names and stay in
+    English in every language (T-86); the rest of the line is a localization key.
+  - After the sample of "Fades on a win" the menu music goes on from where it was (its own commit).
+- **Acceptance:** a test that switches between two genres hears every piece of both; every music and win piece has a title and a
+  length above zero; the line disappears at the end and on stop, and fits at 100 × 30 in every locale; the architecture test
+  passes.
+
 ## Commands per screen (2026-12-07)
 
 ### P8-62 — Input: navigation and one command enum per screen
@@ -1667,10 +1715,26 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
   `README.md`.
 - **Acceptance:** a branch with a broken fragment fails the job; the current tree passes.
 
+### O-184 — One focus beside docked Help on every screen; the German moves footer fits
+
+- **Owner:** Small
+- **Priority:** P3. Found while working on P8-66.
+- **Depends on:** P8-66
+- **Files:** `crates/tui/src/screens/main_menu/**` (the seed screen), `crates/tui/src/screens/{game_select,settings,stats,achievements}/**`,
+  `crates/tui/src/app/screen.rs`, `crates/tui/src/widgets/overlay/moves_window.rs`, `locales/de-DE/board.toml`, tests,
+  `tests/integration/dev_bridge*.rs`
+- **Problem:** with Help docked and focused, the seed screen still draws its own focus (`DUAL_ACTIVE_FOCUS` at 160 × 50). The game
+  picker, Settings, Statistics and Achievements do the same, but emit no pane trace, so the linter is silent. In German at
+  100 × 30 the footer of the possible moves window is 56 columns wide in a row of 50 (`RECT_CLIP_OR_OVERFLOW`, Klondike, seed 42, `v`).
+- **Fix:** every screen mutes its focus while a docked pane has it, as the board and the main menu do, and emits the trace. The
+  German footer fits. The tests that use the seed screen as the example of a layout warning get another, permanent trigger.
+- **Acceptance:** a test over all screens with Help docked and focused, without `DUAL_ACTIVE_FOCUS`; the footer of the moves window
+  fits at 100 × 30 in every locale.
+
 ## From phase 9 (2026-12-12)
 
 Decision T-84. Nine small cards that wait for nothing in phase 9; they keep their IDs. P9-17 runs before the five translations.
-The translations are best after O-160 and P8-67, which still change texts. Each new glossary names the commit of
+The translations are best after O-160, P8-67, P8-72 and P8-73, which still change texts. Each new glossary names the commit of
 `locales/en-US` that was translated, so that P9-29 finds every text that changed after it.
 
 ### P7-01 — E2E harness and core scenarios

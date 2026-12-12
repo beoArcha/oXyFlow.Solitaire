@@ -8,13 +8,14 @@ Exit criteria:
 - the third and fourth sets of music, P9-08 to P9-15, are DONE (decision T-55);
 - the seven new languages, P9-16 to P9-25 and P9-29, are DONE (decisions T-62 and T-84);
 - the super hint P8-32 and the Canfield game P8-05, moved from phase 8, are DONE (decision T-84);
+- the music player, P9-30 and P9-31, is DONE (decision T-86);
 - the release files and installers, P8-18 to P8-21, the build scripts P8-24, the download page P8-25, the player documentation M-30 to M-33 and the player site P7-02 are DONE (decisions T-57, T-61 and T-68);
 - the solvers of the Scorpion family and of Canfield, P9-27 and P9-28, are DONE (decision T-82);
 - the winnable check says how hard the win is, P9-26 (decision T-67);
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
-Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, and are done before the terminal matrix. P8-32 first, then P8-05, so that the test plan knows them; the test plan; the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
+Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, and are done before the terminal matrix. The music player first, P9-30 → P9-31, so that each new piece can be heard in full (T-86); then P8-32 and P8-05, so that the test plan knows them; the test plan; the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
 
 Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E scenarios, DRAFT until P7-01 of phase 8 is merged; they may then run at any time), and M-30 to M-33 (player documentation, DRAFT until the orchestrator has brought their sources up to date, after P8-25 and before P7-02).
 
@@ -49,7 +50,7 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 ### P9-01 — UI/UX test plan
 
 - **Owner:** Medium
-- **Depends on:** P8-04, P8-05, P7-03
+- **Depends on:** P8-04, P8-05, P7-03, P9-31
 - **Files:** `docs/tech/ui-test-plan.md` (new)
 - **Scope:** a plan, not code. For every screen (main menu, game menu, the board of every game, Settings and each of its
   sections, How to play with its three tabs, Statistics, the overlays: pause, win, dialogs and confirmations, the size
@@ -150,6 +151,67 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
   as in P4-10.
 - **Acceptance:** engine tests for the fans and the foundations; the same seed gives the same deal; the variant is stored
   and read back; both locales.
+
+## Music player (2026-12-12)
+
+Decision T-86. A window that plays every piece in full, with the sound settings of the player. It comes before the music sets
+below. An analysis compared three forms: buttons alone reach only 10 seconds of a piece, and a player inside the Sound tab
+crowds the tab.
+
+```text
+┌──────────────────────────── Player ────────────────────────────┐
+│    Title              Genre       Where it plays Allowed Length│
+│    Blue Tableau       Jazz        In game        On       1:45 │
+│  ■ Two Sugars         Jazz        In game        On       1:47 │
+│ ►  Open Columns       Pop         In game        On       1:38 │
+│    First Deal         –           Main menu      On       1:29 │
+│    Full Table         Drum roll   After a win    On       0:12 │
+│                                                                │
+│  Playing: Two Sugars (Jazz)   0:42 / 1:47                      │
+│    Timbre ............   Soft                                  │
+│    Sound .............   On   [███──────────────────]  15%     │
+│         [ Previous ]   [ Stop ]   [ Next ]   [ Close ]         │
+└────────────────────────────────────────────────────────────────┘
+```
+
+### P9-30 — Player window: every piece in one list
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-12 (decision T-86).
+- **Depends on:** P8-73
+- **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/app/**`, `crates/tui/src/{action,audio}.rs`,
+  `crates/tui/src/input/**`, `crates/tui/src/audio/**`, `crates/tui/src/screens/mod.rs`, `crates/tui/src/screens/settings/**`,
+  `crates/tui/src/headless/**`, `crates/tui/src/test_doubles.rs`, `src/audio/**`, `src/dev_bridge/**`,
+  `locales/*/{settings,help}.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, tests
+- **Problem:** a player cannot choose a piece, hear it to its end, or hear the main menu piece from the Sound tab.
+- **Scope:**
+  - A row "Player" at the end of the Sound tab opens the window, and only that row. Esc returns to the same row.
+  - The list shows title, genre, where it plays, allowed or not, and length, for all music and win pieces of the library; new
+    pieces appear by themselves. It scrolls when needed.
+  - Up and Down choose, Enter plays the chosen piece, `p` stops or plays, Tab reaches the buttons. A click on a piece plays it, and
+    the wheel scrolls. A piece plays to its end, also when its genre is off. The chosen and the playing piece have their own
+    signs in separate columns, in ASCII too.
+  - The line under the list shows the title and the time. The current timbre and levels apply.
+  - The menu music is silent while the window is open, so Stop means silence, and it goes on when the window closes.
+  - With Sound off, no device or a build without sound, nothing plays and the reason is shown.
+- **Out of scope:** effects, switching off a single piece, seeking inside a piece.
+- **Acceptance:** tests for each action by key and by mouse, the end of a piece, closing while one plays, a genre that is off, Sound
+  off, a lost device, ASCII, and a list longer than the window. Every locale fits at 100 × 30. Pictures in both glyph sets
+  are in the PR.
+
+### P9-31 — Player window: timbre, volume and the next piece
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-12 (decision T-86).
+- **Depends on:** P9-30
+- **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/app/**`, `locales/*/settings.toml`, `docs/tech/architecture.md`,
+  `docs/tech/ui-inventory.md`, tests
+- **Problem:** to compare the two timbres or to change the volume the player must leave the window, and this stops the piece.
+- **Scope:**
+  - The rows Timbre and Sound stand under the list. They change the real settings, as Quick options does, and the piece goes on.
+  - When a piece ends, the next one in the list starts. Playback stops after the last one and on Stop.
+- **Acceptance:** a change of timbre or level does not start the piece again and is saved; the next piece starts once; nothing starts
+  after Stop, after the last piece or after closing; all fields are reached by Tab and by mouse.
 
 ## Music: the third and fourth sets
 
@@ -306,7 +368,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 Owner decision 2026-12-03, T-62. Swedish also serves readers of Danish and Norwegian. Since 2026-12-12
 (T-84) five of them, P9-18 to P9-22, are translated in phase 8 with the texts the game has then, and P9-17 comes before them.
 P9-29 adds the last texts here and turns them on. Chinese and Japanese, P9-23 and P9-24, wait for P9-16 and for the last
-texts of the game (P8-05, P8-32, P9-06 and the difficulty texts of P9-26, T-70).
+texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the difficulty texts of P9-26, T-70).
 
 ### P9-16 — Text width: characters that take two cells
 
@@ -327,7 +389,7 @@ texts of the game (P8-05, P8-32, P9-06 and the difficulty texts of P9-26, T-70).
 ### P9-29 — The last texts of the five languages from phase 8
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26
+- **Depends on:** P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26, P9-31
 - **Files:** `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, `docs/tech/glossaries/**`
 - **Scope:** the texts that are new or changed since P9-18 to P9-22, found with `git diff` of `locales/en-US` from the
   commit that the glossary of each language names (T-84), in the words of that glossary; then `complete = true`. One commit per language on one branch.
@@ -336,7 +398,7 @@ texts of the game (P8-05, P8-32, P9-06 and the difficulty texts of P9-26, T-70).
 ### P9-23 — Translation: Simplified Chinese (`zh-CN`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-16, P9-17, P8-05, P8-32, P9-06, P9-26
+- **Depends on:** P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31
 - **Files:** `locales/zh-CN/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`. Use the card and solitaire terms of the region; texts stay within the cells, not the characters, of the English layout.
@@ -346,7 +408,7 @@ texts of the game (P8-05, P8-32, P9-06 and the difficulty texts of P9-26, T-70).
 ### P9-24 — Translation: Japanese (`ja-JP`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-16, P9-17, P8-05, P8-32, P9-06, P9-26
+- **Depends on:** P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31
 - **Files:** `locales/ja-JP/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`. Use the polite form (です/ます) in sentences and short noun forms on buttons; texts stay within the cells, not the characters, of the English layout.
