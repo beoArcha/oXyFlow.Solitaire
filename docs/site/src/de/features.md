@@ -34,7 +34,7 @@ Jede Austeilung hat einen **Seed**. Kopiere ihn mit `c`, um die Austeilung noch 
 
 - **Nur lösbare Austeilungen.** Ein neues Spiel kann auf eine Austeilung warten, die der eingebaute Löser als lösbar
   nachgewiesen hat. Der Löser kennt jede Karte, „lösbar“ heißt also: Die Austeilung lässt sich gewinnen, nicht: sie ist
-  leicht. Mit `w` im Spielmenü schaltest du das um.
+  leicht. Mit `w` im Spielmenü oder in den Einstellungen im Reiter Spielablauf schaltest du das um.
 - **Ist sie lösbar?** Während eines Spiels fragt `w` den Löser zwei Dinge auf einmal und zeigt beide Antworten auf dem
   Spielfeld: ob sich diese Austeilung gewinnen lässt (`Das Spiel:`) und ob sie von deiner Stelle aus noch zu gewinnen
   ist (`Von hier:`). Jede Antwort lautet lösbar, nicht lösbar oder unbekannt und trägt ein Zeichen und nicht nur eine
@@ -73,6 +73,9 @@ Skorpion-Familie.
   Spielfeld sagt dann, dass das Spiel nicht mehr zu gewinnen ist, und nennt diese Tasten, und ein Hinweis (`h`) öffnet
   den Dialog.
 - **Rückgängig und Wiederholen** (`u`, `r`), mit einer Option, ohne Rückgängig zu spielen.
+- **Spiel exportieren** (`x`): speichert das laufende Spiel als JSON-Datei, die ein Mensch oder eine KI lesen kann, im
+  Ordner `snapshots` neben dem gespeicherten Spiel. Verdeckte Karten bleiben darin verborgen. Die Zeile unter dem
+  Spielfeld nennt die Datei.
 
 ## Tastatur und Maus
 
@@ -97,8 +100,8 @@ Die Einstellungen haben fünf Reiter:
   Menüeffekte, die Musikgenres, wo sie spielt, ob die Musik bei einem Gewinn leiser wird und die Gewinnfeiern. Die
   Klangfarbe ändert, wie jeder Effekt und jedes Stück klingt; die Genres wählen, welche Stücke spielen.
 - **Spielablauf** enthält die Hilfen: die Leitfaden- und Züge-Leiste, Automatisches Beenden, den schnellen Zug, die
-  Ablage-Taste, den Kein-Zug-Dialog, die sieben [Regeloptionen](#regeloptionen) und das Löschen von Verlauf und
-  Statistik.
+  Ablage-Taste, den Kein-Zug-Dialog, nur gewinnbare Spiele, die sieben [Regeloptionen](#regeloptionen) und das Löschen
+  von Verlauf und Statistik.
 
 Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst, auf Beliebt, Karten und Bildschirm. Die Liste
 bleibt an Ort und Stelle, während du einen Wert änderst. Ton und Spielablauf haben keine Vorschau und zentrieren ihre
@@ -106,8 +109,8 @@ Liste.
 
 ## Karten und Tisch
 
-- **Sieben Vorderseiten-Stile**: International, Französisch, Deutsch, Italienisch, Spanisch, Schweizer und Ungarisch,
-  jeweils mit eigenen Farbzeichen oder Bildkarten-Emblemen.
+- **Acht Vorderseiten-Stile**: International, Französisch, Deutsch, Italienisch, Spanisch, Schweizer, Ungarisch und
+  Russisch, jeweils mit eigenen Farbzeichen oder Bildkarten-Emblemen.
 - **Zwei Rückseiten-Stile** (Gitter und Ornament) und die **Rückseitenfarbe** aus dem Design, Monokai oder Dracula.
 - **Vorderseitenfarbe**: die des Designs, Weiß, Elfenbein, Hellgrau oder Dunkel.
 - **Tischfarbe**: die Farbe des Designs, Grünfilz, Blau, Rot, Grau, Braun oder Schwarz. **Tischstruktur**: Schlicht,
