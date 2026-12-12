@@ -235,6 +235,7 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps) {
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
         notice: None,
+        playing_sample: None,
     };
     let mut screen = SettingsScreen::new();
     let mut terminal =

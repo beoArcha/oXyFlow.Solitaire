@@ -1,5 +1,11 @@
 //! The sample the Sound tab plays for its focused row, and why it cannot play one.
 
+use ratatui::Frame;
+use ratatui::layout::Rect;
+use ratatui::style::{Modifier, Style};
+use ratatui::text::Line;
+use ratatui::widgets::Paragraph;
+
 use super::options::Field;
 use super::tabs::Tab;
 use super::values::unavailable_reason_key;
@@ -9,6 +15,7 @@ use crate::audio::{AudioStatus, SoundSample};
 use crate::i18n::t;
 use crate::input::primary_key;
 use crate::settings::Settings;
+use crate::theme::Token;
 use crate::widgets::footer::Segment;
 
 fn sample_of(field: Field, settings: &Settings) -> Option<SoundSample> {
@@ -65,6 +72,44 @@ pub(super) fn segment(ctx: &ViewCtx<'_>) -> Segment {
     }
 }
 
+/// The sample `field` plays on the Sound tab; `None` while nothing can be heard or the row has none.
+pub(super) fn sample_for(
+    field: Field,
+    settings: &Settings,
+    status: AudioStatus,
+) -> Option<SoundSample> {
+    if silence_reason_key(settings, status).is_some() {
+        return None;
+    }
+    sample_of(field, settings)
+}
+
+/// Draws the listen button of one row into `icon`: the play sign while silent, the stop sign in the
+/// accent color while this row's sample plays.
+pub(super) fn draw_icon(
+    frame: &mut Frame,
+    icon: Rect,
+    playing: bool,
+    focused: bool,
+    row_style: Style,
+    ctx: &ViewCtx<'_>,
+) {
+    let style = if playing {
+        let background = if focused {
+            Token::FocusBg
+        } else {
+            Token::Background
+        };
+        ctx.theme
+            .style(Token::Accent, background)
+            .add_modifier(Modifier::BOLD)
+    } else {
+        row_style
+    };
+    let text = format!("[{}]", ctx.glyphs.listen_icon(playing));
+    frame.render_widget(Paragraph::new(Line::styled(text, style)), icon);
+}
+
 impl SettingsScreen {
     /// The focused row of the Sound tab with its sample; `None` on another tab and while nothing can
     /// be heard.
@@ -73,11 +118,11 @@ impl SettingsScreen {
         settings: &Settings,
         status: AudioStatus,
     ) -> Option<(Field, SoundSample)> {
-        if self.tab != Tab::Sound || silence_reason_key(settings, status).is_some() {
+        if self.tab != Tab::Sound {
             return None;
         }
         let field = self.focused_field()?;
-        Some((field, sample_of(field, settings)?))
+        Some((field, sample_for(field, settings, status)?))
     }
 
     pub(super) fn listen(&mut self, ctx: &ViewCtx<'_>) -> Effect {

@@ -6,13 +6,18 @@ use crate::audio::SoundSample;
 use crate::screens::settings::options::Field;
 
 impl App {
-    /// Starts the sample of the focused row, or stops the one that plays.
+    /// Starts the sample of the focused row, stops it while it plays, or switches to it from the
+    /// sample of another row that plays.
     pub(super) fn toggle_sample(&mut self) {
-        if self.sample.is_some() && self.audio.sample_playing() {
+        let wanted = self.wanted_sample();
+        if self.audio.sample_playing() {
+            let playing = self.sample;
             self.end_sample();
-            return;
+            if wanted == playing {
+                return;
+            }
         }
-        self.sample = self.wanted_sample();
+        self.sample = wanted;
         if let Some((_, sample)) = self.sample {
             self.audio.start_sample(sample);
         }

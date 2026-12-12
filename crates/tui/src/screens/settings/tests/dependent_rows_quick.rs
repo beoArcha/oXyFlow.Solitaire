@@ -100,6 +100,7 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
                 now: Instant::now(),
                 font: FontFacts::default(),
                 notice: None,
+                playing_sample: None,
             };
             let mut term =
                 Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});

@@ -43,6 +43,7 @@ fn test_ctx<'a>(glyphs: &'a Glyphs, theme: &'a Theme, settings: &'a Settings) ->
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
         notice: None,
+        playing_sample: None,
     }
 }
 

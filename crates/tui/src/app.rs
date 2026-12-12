@@ -67,6 +67,7 @@ macro_rules! view_ctx {
             now: $app.now,
             font: $app.font_facts(),
             notice: $app.notices.current(),
+            playing_sample: $app.sample,
         }
     };
 }

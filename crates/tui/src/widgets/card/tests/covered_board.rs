@@ -257,6 +257,7 @@ pub(super) fn render_piles(
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
         notice: None,
+        playing_sample: None,
     };
     let mut buf = Buffer::empty(area);
     for (snapshot, placed) in piles.iter().zip(&geometry.piles) {

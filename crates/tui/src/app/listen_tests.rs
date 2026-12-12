@@ -1,6 +1,7 @@
 //! The sample of the Sound tab: what each row asks for, the button, and every way a sample ends.
 
 mod ends;
+mod icon;
 
 use std::cell::RefCell;
 use std::rc::Rc;

@@ -243,6 +243,7 @@ fn a_narrow_low_window_keeps_the_long_list_and_says_the_preview_is_hidden() {
             now: Instant::now(),
             font: crate::app::FontFacts::default(),
             notice: None,
+            playing_sample: None,
         };
         let mut screen = SettingsScreen::new();
         screen.handle(

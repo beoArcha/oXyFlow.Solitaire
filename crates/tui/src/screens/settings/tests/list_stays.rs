@@ -36,6 +36,7 @@ fn width_for(settings: &Settings, tab: Tab) -> u16 {
         now: Instant::now(),
         font: crate::app::FontFacts::default(),
         notice: None,
+        playing_sample: None,
     };
     list_width(tab.fields(), 100, None, &ctx)
 }
