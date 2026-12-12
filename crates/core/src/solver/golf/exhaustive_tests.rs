@@ -125,11 +125,11 @@ impl GolfTable {
             waste: None,
         };
         for snapshot in piles {
-            let ranks = snapshot.cards.iter().map(|card| card.card.rank.index());
+            let mut ranks = snapshot.cards.iter().map(|card| card.card.rank.index());
             match snapshot.pile {
                 PileRef::Tableau(_) => table.columns.push(ranks.collect()),
                 PileRef::Stock => table.stock = ranks.collect(),
-                _ => table.waste = ranks.last(),
+                _ => table.waste = ranks.next_back(),
             }
         }
         table
