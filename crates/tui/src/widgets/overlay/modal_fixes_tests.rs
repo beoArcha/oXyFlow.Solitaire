@@ -223,6 +223,122 @@ fn assert_renders_cleanly(window: Window, locale: Locale, caps: TerminalCaps) {
 }
 
 #[test]
+fn the_help_window_has_the_same_outer_width_in_every_locale() {
+    let mut widths = Vec::new();
+    for locale in Locale::offered() {
+        i18n::set_locale(locale);
+        widths.push(help::geometry(Rect::new(0, 0, 160, 50)).frame.width);
+    }
+    assert!(
+        widths.iter().all(|width| *width == widths[0]),
+        "widths by locale: {widths:?}"
+    );
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_common_help_width_is_the_widest_width_the_catalogs_need_at_every_step() {
+    for size in crate::layout::InterfaceSize::ALL {
+        let area = Rect::new(0, 0, 300, 80);
+        let drawn = help::geometry_for(area, size).frame.width;
+        assert_eq!(drawn, help::measured_common_width(size.scale()), "{size:?}");
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn a_language_keeps_its_larger_step_even_when_the_common_box_is_wider() {
+    for (locale, width) in [(Locale::EnUs, 106_u16), (Locale::PlPl, 104)] {
+        i18n::set_locale(locale);
+        let area = Rect::new(0, 0, width, 50);
+        assert_eq!(
+            help::scale_in(area, crate::layout::InterfaceSize::XL).size,
+            crate::layout::InterfaceSize::XL,
+            "{} at {width} columns",
+            locale.id()
+        );
+        assert_eq!(
+            help::geometry_for(area, crate::layout::InterfaceSize::XL)
+                .frame
+                .width,
+            width,
+            "{} at {width} columns",
+            locale.id()
+        );
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn no_card_shows_inside_or_beside_the_quit_dialog_frame_in_any_locale() {
+    const CARD: [char; 16] = [
+        '┌', '┐', '└', '┘', '┬', '┴', '├', '┤', '▒', '▄', '▀', '█', '♣', '♦', '♥', '♠',
+    ];
+    for locale in Locale::offered() {
+        i18n::set_locale(locale);
+        let mut storage = MemoryStorage::new();
+        storage.settings = Some(crate::settings::Settings {
+            locale,
+            ..crate::settings::Settings::default()
+        });
+        let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+        h.app.apply(Effect::Start {
+            variant: Variant::Klondike(DrawCount::Three),
+            seed: Some(1),
+            undo_allowed: true,
+        });
+        h.type_char('q');
+        assert!(
+            h.text().contains(&*i18n::t("common.dialog.confirm_title")),
+            "{}: quit dialog is open",
+            locale.id()
+        );
+        let area = Rect::new(0, 0, 120, 40);
+        let modal = Modal::confirm("board.confirm.quit", Effect::Quit);
+        let frame = super::geometry_for(
+            area,
+            &modal,
+            h.app.board(),
+            h.now,
+            crate::layout::InterfaceSize::default(),
+        )
+        .frame;
+        let grid: Vec<Vec<char>> = h
+            .lines()
+            .iter()
+            .map(|line| line.chars().collect())
+            .collect();
+        let at = |x: u16, y: u16| {
+            grid.get(usize::from(y))
+                .and_then(|row| row.get(usize::from(x)))
+                .copied()
+                .unwrap_or(' ')
+        };
+        for y in frame.y..frame.bottom() {
+            for x in [frame.x.saturating_sub(1), frame.right()] {
+                let symbol = at(x, y);
+                assert!(
+                    !CARD.contains(&symbol),
+                    "{}: card glyph {symbol:?} beside the frame at ({x}, {y})",
+                    locale.id()
+                );
+            }
+            if y > frame.y && y < frame.bottom() - 1 {
+                for x in frame.x + 1..frame.right() - 1 {
+                    let symbol = at(x, y);
+                    assert!(
+                        !CARD.contains(&symbol),
+                        "{}: card glyph {symbol:?} inside the frame at ({x}, {y})",
+                        locale.id()
+                    );
+                }
+            }
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
 fn every_window_renders_at_100_by_30_in_both_locales_with_only_wgl4_or_ascii() {
     for locale in Locale::offered() {
         for caps in [TRUE_COLOR, PLAIN] {

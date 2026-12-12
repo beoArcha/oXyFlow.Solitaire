@@ -4,18 +4,19 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
 
+use super::super::{HelpTab, HelpWindow};
 use super::dock_view;
 use super::{self as dock, DockState};
 use crate::action::DockCommand;
 use crate::app::Modal;
 use crate::audio::AudioStatus;
-use crate::caps::ColorDepth;
+use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale, t, tf};
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::settings::{DockSide, Settings};
-use crate::test_support::TRUE_COLOR;
+use crate::test_support::{PLAIN, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
 
 const SCREEN_130: Rect = Rect::new(0, 0, 130, 40);
@@ -69,6 +70,49 @@ fn draw_docked(screen: Rect, side: DockSide, locale: Locale) -> (Vec<String>, Re
 
 fn row_of(lines: &[String], row: u16) -> &str {
     lines.get(usize::from(row)).map_or("", String::as_str)
+}
+
+fn draw_docked_modal(
+    screen: Rect,
+    side: DockSide,
+    locale: Locale,
+    caps: TerminalCaps,
+    modal: &Modal,
+    focused: bool,
+) -> (Vec<String>, Rect) {
+    i18n::set_locale(locale);
+    let settings = Settings::for_caps(&caps);
+    let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
+    let glyphs = Glyphs::new(settings.glyph_mode);
+    let ctx = ViewCtx {
+        theme: &theme,
+        glyphs: &glyphs,
+        settings: &settings,
+        caps: &caps,
+        audio_status: AudioStatus::NoDevice,
+        sound_styles: &[],
+        saved: None,
+        pointer: None,
+        now: Instant::now(),
+        font: crate::app::FontFacts::default(),
+        notice: None,
+        playing_sample: None,
+    };
+    let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
+    let mut terminal = Terminal::new(TestBackend::new(screen.width, screen.height))
+        .unwrap_or_else(|never| match never {});
+    terminal
+        .draw(|frame| {
+            dock_view::draw(frame, rect, modal, &DockState { focused }, side, &ctx);
+        })
+        .unwrap_or_else(|never| match never {});
+    (screen_lines(&terminal), rect)
+}
+
+fn help_on(tab: HelpTab) -> Modal {
+    let mut help = HelpWindow::new();
+    help.tab = tab;
+    Modal::Help(help)
 }
 
 #[test]
@@ -169,4 +213,105 @@ fn a_centred_window_on_a_narrow_screen_names_centre_in_its_title_even_when_docki
             );
         }
     }
+}
+
+/// The top row of the docked window at `rect` as chars, the char index where the placement
+/// label starts inside it, and the title text shown before the border cell next to the label.
+fn docked_top(lines: &[String], rect: Rect, side: DockSide) -> (String, String, char) {
+    let top: Vec<char> = row_of(lines, rect.y).chars().collect();
+    let segment: Vec<char> = top
+        .iter()
+        .skip(usize::from(rect.x))
+        .take(usize::from(rect.width))
+        .copied()
+        .collect();
+    let label: Vec<char> = dock::button_label(side).chars().collect();
+    let at = segment
+        .windows(label.len())
+        .position(|window| window == label.as_slice())
+        .unwrap_or_else(|| panic!("label missing in {segment:?}"));
+    let raw: String = segment[1..at - 1].iter().collect();
+    let shown = raw.trim_end_matches(['\u{2550}', '-']).trim().to_owned();
+    (segment.iter().collect(), shown, segment[at - 1])
+}
+
+#[test]
+fn the_docked_title_shortens_with_an_ellipsis_before_it_touches_the_placement_label() {
+    let tabs = [HelpTab::Keys, HelpTab::Rules, HelpTab::CommandLine];
+    for locale in Locale::offered() {
+        for side in [DockSide::Right, DockSide::Left] {
+            for focused in [false, true] {
+                for tab in tabs {
+                    let modal = help_on(tab);
+                    let (lines, rect) =
+                        draw_docked_modal(SCREEN_130, side, locale, TRUE_COLOR, &modal, focused);
+                    let (segment, shown, gap) = docked_top(&lines, rect, side);
+                    assert_eq!(
+                        gap,
+                        '═',
+                        "{} {side:?} focused={focused} {tab:?}: {segment:?}",
+                        locale.id()
+                    );
+                    let glyphs = Glyphs::new(Settings::for_caps(&TRUE_COLOR).glyph_mode);
+                    let Modal::Help(help) = &modal else {
+                        panic!("help modal");
+                    };
+                    let title = help.title(&glyphs);
+                    let full = if focused {
+                        format!("{} {title}", glyphs.focus_left)
+                    } else {
+                        title
+                    };
+                    let stem = shown.strip_suffix('\u{2026}').unwrap_or(&shown);
+                    assert!(
+                        full.starts_with(stem),
+                        "{} {side:?} focused={focused} {tab:?}: shown={shown:?} full={full:?}",
+                        locale.id()
+                    );
+                    if shown.chars().count() < full.chars().count() {
+                        assert!(
+                            shown.ends_with('\u{2026}'),
+                            "{} {side:?} focused={focused} {tab:?}: shown={shown:?}",
+                            locale.id()
+                        );
+                    }
+                }
+            }
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_docked_title_keeps_a_border_cell_before_the_label_in_ascii_mode() {
+    for locale in Locale::offered() {
+        for side in [DockSide::Right, DockSide::Left] {
+            for tab in [HelpTab::Keys, HelpTab::Rules, HelpTab::CommandLine] {
+                let modal = help_on(tab);
+                let (lines, rect) =
+                    draw_docked_modal(SCREEN_130, side, locale, PLAIN, &modal, true);
+                let (segment, shown, gap) = docked_top(&lines, rect, side);
+                assert_eq!(gap, '-', "{} {side:?} {tab:?}: {segment:?}", locale.id());
+                let glyphs = Glyphs::new(Settings::for_caps(&PLAIN).glyph_mode);
+                let Modal::Help(help) = &modal else {
+                    panic!("help modal");
+                };
+                let full = format!("{} {}", glyphs.focus_left, help.title(&glyphs));
+                let stem = shown.strip_suffix("...").unwrap_or(&shown);
+                assert!(
+                    full.starts_with(stem),
+                    "{} {side:?} {tab:?}: shown={shown:?} full={full:?}",
+                    locale.id()
+                );
+                if shown.chars().count() < full.chars().count() && shown.chars().count() > 3 {
+                    assert!(
+                        shown.ends_with("..."),
+                        "{} {side:?} {tab:?}: shown={shown:?}",
+                        locale.id()
+                    );
+                }
+            }
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
 }

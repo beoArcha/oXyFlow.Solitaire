@@ -30,6 +30,25 @@ pub fn clip(text: &str, width: usize) -> String {
     format!("{head}{ELLIPSIS}")
 }
 
+/// `text` cut to `width` columns, keeping its start: a cut text ends with an ellipsis, one cell of
+/// `…` in Unicode mode and the three ASCII dots in ASCII mode.
+pub fn clip_end(text: &str, width: usize, unicode: bool) -> String {
+    let mark = if unicode { "\u{2026}" } else { ELLIPSIS };
+    let total = text.chars().count();
+    if total <= width {
+        return text.to_owned();
+    }
+    let ellipsis = mark.chars().count();
+    if width == 1 && unicode {
+        return mark.to_owned();
+    }
+    if width <= ellipsis {
+        return text.chars().take(width).collect();
+    }
+    let head: String = text.chars().take(width - ellipsis).collect();
+    format!("{head}{mark}")
+}
+
 /// `text` cut to `width` columns, keeping its end: a cut text starts with an ellipsis, one cell of
 /// `…` in Unicode mode and the three ASCII dots in ASCII mode.
 pub fn clip_start(text: &str, width: usize, unicode: bool) -> String {
@@ -63,6 +82,16 @@ mod tests {
         assert_eq!(clip("abcdefgh", 6), "abc...");
         assert_eq!(clip("abcdefgh", 2), "ab");
         assert_eq!(clip("abc", 0), "");
+    }
+
+    #[test]
+    fn a_long_text_keeps_its_start_with_the_ellipsis_of_the_glyph_set() {
+        assert_eq!(clip_end("Help · Rules", 20, true), "Help · Rules");
+        assert_eq!(clip_end("Help · Rules", 6, true), "Help …");
+        assert_eq!(clip_end("Help · Rules", 6, false), "Hel...");
+        assert_eq!(clip_end("abcdefgh", 2, false), "ab");
+        assert_eq!(clip_end("abcdefgh", 1, true), "\u{2026}");
+        assert_eq!(clip_end("abcdefgh", 0, true), "");
     }
 
     #[test]

@@ -20,11 +20,16 @@ use crate::action::DockCommand;
 use crate::app::Modal;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
-use crate::layout::InterfaceSize;
+use crate::layout::{BOARD_MIN_WIDTH, InterfaceSize};
 use crate::screens::ViewCtx;
 use crate::settings::DockSide;
 use crate::theme::Token;
 use crate::widgets::scrollbar::{self, Metrics};
+use crate::widgets::text::clip_end;
+
+/// Cells around the title in its span that are not title text: the corner, the two blanks of the
+/// span and the one border cell that stays between the title and the placement button.
+const TITLE_BORDER_CELLS: u16 = 4;
 
 mod text;
 
@@ -102,6 +107,14 @@ pub fn draw_help(
         title = format!("{} {title}", ctx.glyphs.focus_left);
         title_style = title_style.add_modifier(Modifier::BOLD | Modifier::REVERSED);
     }
+    let button = button_rect(rect, side);
+    let room = usize::from(
+        button
+            .x
+            .saturating_sub(rect.x)
+            .saturating_sub(TITLE_BORDER_CELLS),
+    );
+    let title = clip_end(&title, room, ctx.glyphs.unicode);
     let block = Block::bordered()
         .border_set(dialog::border_set(ctx))
         .border_style(ctx.theme.style(Token::BorderFocus, Token::Surface))
@@ -185,8 +198,10 @@ pub fn hints_rect(rect: Rect) -> Rect {
     Rect::new(footer.x, footer.y, width, footer.height)
 }
 
-/// Draws the note that docking is not possible at this size, on the last row of `area`.
-pub fn draw_note(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+/// Draws the note that docking is not possible at this size, on the last row of `area`: it names
+/// the side the settings remember and the width docking needs at the active interface size, so a
+/// press of the dock key shows what it changed even while the window stays centred.
+pub fn draw_note(frame: &mut Frame, area: Rect, side: DockSide, ctx: &ViewCtx<'_>) {
     let Some(row) = area.height.checked_sub(1).map(|offset| Rect {
         y: area.y + offset,
         height: 1,
@@ -194,11 +209,16 @@ pub fn draw_note(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
     }) else {
         return;
     };
-    frame.render_widget(Clear, row);
-    frame.render_widget(
-        Paragraph::new(Line::styled(t("help.dock.too_narrow"), ctx.theme.surface())),
-        row,
+    let width = BOARD_MIN_WIDTH + ctx.settings.interface_size.scale().dock.min_width;
+    let note = tf(
+        "help.dock.too_narrow",
+        &[
+            ("side", &t(side.label_key())),
+            ("width", &width.to_string()),
+        ],
     );
+    frame.render_widget(Clear, row);
+    frame.render_widget(Paragraph::new(Line::styled(note, ctx.theme.surface())), row);
 }
 
 /// Draws what a centred help window adds to its box: the placement button on the top border, and
@@ -215,7 +235,7 @@ pub fn draw_placement(
     };
     draw_button(frame, boxed, DockSide::Centre, ctx);
     if side != DockSide::Centre {
-        draw_note(frame, area, ctx);
+        draw_note(frame, area, side, ctx);
     }
 }
 
