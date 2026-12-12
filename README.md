@@ -149,7 +149,7 @@ sit beside the board. Press `?` in the game for every key. The ones you will use
 | `n` / `Shift+R` | New game / restart this deal |
 | `p` / `m` | Pause / main menu |
 | `c` | Copy the seed of this deal |
-| `x` | Export the game to a JSON file |
+| `x` | Export the game to a JSON or TOML file |
 | `i` / `?` | How to play / help with every key |
 | `q` | Quit, after a question, from every screen |
 
