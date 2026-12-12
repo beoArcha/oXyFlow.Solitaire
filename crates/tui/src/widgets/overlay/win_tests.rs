@@ -80,6 +80,7 @@ fn render_win(modal: &Modal, unicode: bool, locale: Locale, now: Instant) -> (St
         now,
         font: Default::default(),
         notice: None,
+        latest_achievement: None,
         playing_sample: None,
     };
     let area = Rect::new(0, 0, 100, 30);

@@ -20,7 +20,9 @@ use crate::audio::{Audio, SoundSample, StyleInfo};
 use crate::caps::TerminalCaps;
 use crate::celebration::CelebrationPicker;
 use crate::clipboard::Clipboard;
-use crate::events::{AppEvent, Dispatcher, Notice, NoticeQueue, Observer, Outbox, SharedStorage};
+use crate::events::{
+    AppEvent, Dispatcher, LatestAchievement, Notice, NoticeQueue, Observer, Outbox, SharedStorage,
+};
 use crate::export::Exporter;
 use crate::glyphs::Glyphs;
 use crate::i18n;
@@ -67,6 +69,7 @@ macro_rules! view_ctx {
             now: $app.now,
             font: $app.font_facts(),
             notice: $app.notices.current(),
+            latest_achievement: $app.latest_achievement.as_ref(),
             playing_sample: $app.sample,
         }
     };
@@ -114,6 +117,7 @@ pub struct App {
     dispatcher: Dispatcher,
     pending_events: Vec<AppEvent>,
     notices: NoticeQueue,
+    latest_achievement: Option<LatestAchievement>,
     game_restarted: bool,
     quit: bool,
     #[cfg(test)]
@@ -222,6 +226,11 @@ impl App {
         self.notices.current()
     }
 
+    /// The latest earned achievement shown in the corner, if any.
+    pub fn latest_achievement(&self) -> Option<&LatestAchievement> {
+        self.latest_achievement.as_ref()
+    }
+
     #[cfg(test)]
     pub(crate) fn apply_calls(&self) -> usize {
         self.apply_calls
@@ -242,6 +251,9 @@ impl App {
         }
         for notice in outbox.take_notices() {
             self.notices.push(notice, self.now);
+        }
+        if let Some(latest) = outbox.take_latest() {
+            self.latest_achievement = Some(latest);
         }
     }
 }

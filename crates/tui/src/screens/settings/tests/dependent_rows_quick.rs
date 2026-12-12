@@ -100,6 +100,7 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
                 now: Instant::now(),
                 font: FontFacts::default(),
                 notice: None,
+                latest_achievement: None,
                 playing_sample: None,
             };
             let mut term =

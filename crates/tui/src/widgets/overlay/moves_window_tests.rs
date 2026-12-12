@@ -40,6 +40,7 @@ fn render_with(state: &MovesWindow, caps: TerminalCaps) -> Terminal<TestBackend>
         now: std::time::Instant::now(),
         font: crate::app::FontFacts::default(),
         notice: None,
+        latest_achievement: None,
         playing_sample: None,
     };
     let mut terminal =

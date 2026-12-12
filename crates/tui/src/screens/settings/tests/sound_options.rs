@@ -200,6 +200,7 @@ fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
             now: Instant::now(),
             font: crate::app::FontFacts::default(),
             notice: None,
+            latest_achievement: None,
             playing_sample: None,
         };
         let mut screen = SettingsScreen::new();

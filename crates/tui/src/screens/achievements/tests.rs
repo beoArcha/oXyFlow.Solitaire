@@ -58,6 +58,7 @@ fn draw_screen(
         now: Instant::now(),
         font: FontFacts::default(),
         notice: None,
+        latest_achievement: None,
         playing_sample: None,
     };
     terminal
@@ -317,6 +318,73 @@ fn all_offered_locales_fit_at_100_by_30_without_clipping() {
                 "{locale:?} missing {name} / {cond}"
             );
         }
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_table_columns_do_not_move_when_dates_appear() {
+    let (theme, glyphs, settings) = (
+        Theme::new(ThemeId::Dark, ColorDepth::TrueColor),
+        Glyphs::new(GlyphMode::Unicode),
+        Settings::default(),
+    );
+    let earned_all: Vec<EarnedAchievement> = REGISTRY
+        .iter()
+        .map(|entry| EarnedAchievement {
+            id: entry.id().to_owned(),
+            earned_at_ms: 1_700_000_000_000,
+        })
+        .collect();
+    for locale in Locale::offered() {
+        set_locale(locale);
+        let mut plain_screen = AchievementsScreen::new(Zone::Utc);
+        plain_screen.show(Vec::new());
+        let plain = buffer_lines(&draw_screen(
+            &mut plain_screen,
+            100,
+            30,
+            &theme,
+            &glyphs,
+            &settings,
+        ));
+        let mut dated_screen = AchievementsScreen::new(Zone::Utc);
+        dated_screen.show(earned_all.clone());
+        let dated = buffer_lines(&draw_screen(
+            &mut dated_screen,
+            100,
+            30,
+            &theme,
+            &glyphs,
+            &settings,
+        ));
+
+        let status_header = t("achievements.header.status_utc").into_owned();
+        let at = |lines: &[String], needle: &str| {
+            lines
+                .iter()
+                .find_map(|line| line.find(needle).map(|byte| line[..byte].chars().count()))
+                .unwrap_or_else(|| panic!("{needle:?} missing in {lines:?}"))
+        };
+        assert_eq!(
+            at(&plain, &status_header),
+            at(&dated, &status_header),
+            "{locale:?} status column moved"
+        );
+        let not_yet = t("achievements.status.not_yet").into_owned();
+        assert_eq!(
+            at(&plain, &not_yet),
+            at(&dated, "2023-11-14 22:13"),
+            "{locale:?} status values do not start in the same column"
+        );
+        let first_name = achievement_name_key(REGISTRY[0].id())
+            .map(|key| t(key).into_owned())
+            .unwrap_or_default();
+        assert_eq!(
+            at(&plain, &first_name),
+            at(&dated, &first_name),
+            "{locale:?} achievement column moved"
+        );
     }
     set_locale(Locale::EnUs);
 }

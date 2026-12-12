@@ -11,7 +11,9 @@ use super::screen::Screens;
 use super::{App, Deps, Modal, Screen};
 use crate::card_style::{CardStyles, DEFAULT_BACK, DEFAULT_FRONT};
 use crate::celebration::CelebrationPicker;
-use crate::events::{AchievementObserver, CounterObserver, Dispatcher, LogObserver, NoticeQueue};
+use crate::events::{
+    AchievementObserver, CounterObserver, Dispatcher, LogObserver, NoticeQueue, latest_earned,
+};
 use crate::glyphs::Glyphs;
 use crate::settings::{DEFAULT_SOUND_STYLE, Settings};
 use crate::storage::StorageError;
@@ -96,12 +98,14 @@ impl App {
             dispatcher,
             pending_events: Vec::new(),
             notices: NoticeQueue::default(),
+            latest_achievement: None,
             game_restarted: false,
             quit: false,
             #[cfg(test)]
             apply_calls: 0,
         };
         app.load_stored_state();
+        app.load_latest_achievement();
         app.check_user_theme();
         app.fit_theme();
         app.refresh_menu_history();
@@ -165,6 +169,15 @@ impl App {
                 ) {
                     self.discard_unusable_save(None);
                 }
+            }
+        }
+    }
+
+    fn load_latest_achievement(&mut self) {
+        match self.storage.borrow().earned_achievements() {
+            Ok(earned) => self.latest_achievement = latest_earned(&earned),
+            Err(error) => {
+                tracing::warn!(%error, "the earned achievements could not be read for the corner");
             }
         }
     }
