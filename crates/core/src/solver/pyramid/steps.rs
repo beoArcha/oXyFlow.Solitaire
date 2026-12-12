@@ -2,7 +2,7 @@
 //! available cards that sum to 13, ordered by how many cards the removal frees.
 
 use super::position::{COVERS, KING_VALUE, POSITIONS, Position, Slot, TARGET};
-use crate::solver::search::StepBuf;
+use crate::solver::search::{StepBuf, take_step_bits};
 
 /// One edge of the search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14,6 +14,71 @@ pub(in crate::solver) enum Step {
 }
 
 const MAX_AVAILABLE: usize = POSITIONS + 2;
+const TAG_BITS: u32 = 1;
+const TAG_DRAW: u8 = 0;
+const TAG_REMOVE: u8 = 1;
+const SLOT_BITS: u32 = 5;
+const SLOT_STOCK: u8 = 0;
+const SLOT_WASTE: u8 = 1;
+const SLOT_PYRAMID_BASE: u8 = 2;
+
+const _: () = {
+    assert!(POSITIONS + (SLOT_PYRAMID_BASE as usize) < (1 << SLOT_BITS));
+    assert!(TAG_BITS + SLOT_BITS + SLOT_BITS <= u16::BITS);
+};
+
+fn pack_slot(slot: Slot) -> Option<u8> {
+    match slot {
+        Slot::Stock => Some(SLOT_STOCK),
+        Slot::Waste => Some(SLOT_WASTE),
+        Slot::Pyramid(at) => (usize::from(at) < POSITIONS).then_some(SLOT_PYRAMID_BASE + at),
+    }
+}
+
+fn unpack_slot(code: u8) -> Option<Slot> {
+    match code {
+        SLOT_STOCK => Some(Slot::Stock),
+        SLOT_WASTE => Some(Slot::Waste),
+        c if usize::from(c) < POSITIONS + usize::from(SLOT_PYRAMID_BASE) => {
+            Some(Slot::Pyramid(c - SLOT_PYRAMID_BASE))
+        }
+        _ => None,
+    }
+}
+
+impl Step {
+    pub(super) fn pack(self) -> Option<u16> {
+        match self {
+            Self::Draw => Some(u16::from(TAG_DRAW)),
+            Self::Remove { first, second } => {
+                let first = u16::from(pack_slot(first)?);
+                let second = match second {
+                    None => 0,
+                    Some(slot) => u16::from(pack_slot(slot)?) + 1,
+                };
+                let payload = first | (second << SLOT_BITS);
+                Some(u16::from(TAG_REMOVE) | (payload << TAG_BITS))
+            }
+        }
+    }
+
+    pub(super) fn unpack(mut raw: u16) -> Option<Self> {
+        let step = match take_step_bits(&mut raw, TAG_BITS) {
+            TAG_DRAW => Self::Draw,
+            TAG_REMOVE => {
+                let first = unpack_slot(take_step_bits(&mut raw, SLOT_BITS))?;
+                let second_raw = take_step_bits(&mut raw, SLOT_BITS);
+                let second = match second_raw.checked_sub(1) {
+                    None => None,
+                    Some(code) => Some(unpack_slot(code)?),
+                };
+                Self::Remove { first, second }
+            }
+            _ => return None,
+        };
+        (raw == 0).then_some(step)
+    }
+}
 
 /// The cards that may leave the table, in the canonical order: stock top, waste top, then the
 /// uncovered pyramid cards row by row.

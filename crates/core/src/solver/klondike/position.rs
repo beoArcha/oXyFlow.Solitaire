@@ -11,7 +11,7 @@ pub(super) const SUITS: usize = 4;
 pub(super) const DECK: u8 = 52;
 /// The draw count of a draw-1 talon.
 pub(super) const DRAW_ONE: usize = 1;
-const COLUMN_CAPACITY: usize = 20;
+pub(super) const COLUMN_CAPACITY: usize = 20;
 pub(super) const TALON_CAPACITY: usize = 24;
 
 /// The stock (top last) and the waste (top last).

@@ -46,6 +46,14 @@ impl MoveSink for Vec<Move> {
     }
 }
 
+/// Extracts the lowest `width` bits (`width <= 8`) from `raw` and shifts `raw` right.
+#[inline]
+pub(in crate::solver) fn take_step_bits(raw: &mut u16, width: u32) -> u8 {
+    let value = (*raw & ((1_u16 << width) - 1)) as u8;
+    *raw >>= width;
+    value
+}
+
 /// One game as the solver sees it. Positions are small, `Clone` and hashed canonically.
 pub(super) trait Model: Clone {
     /// One edge of the search; may stand for several engine moves (a stock draw run and a play).
@@ -71,6 +79,13 @@ pub(super) trait Model: Clone {
 
     /// Performs `step` and every safe automatic move, appending the engine moves (cold path).
     fn replay(&mut self, step: Self::Step, moves: &mut Vec<Move>);
+
+    /// Encodes `step` into a 16-bit code for compact node storage, or `None` if a field is out of
+    /// range.
+    fn pack_step(step: Self::Step) -> Option<u16>;
+
+    /// Decodes a 16-bit step code produced by [`Model::pack_step`], or `None` if invalid.
+    fn unpack_step(raw: u16) -> Option<Self::Step>;
 
     /// The safe automatic moves of a position that did not come out of [`Model::apply`].
     fn settle(&mut self, moves: &mut Vec<Move>);

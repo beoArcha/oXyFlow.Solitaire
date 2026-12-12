@@ -6,6 +6,7 @@ mod from_position;
 mod late_positions;
 mod naive;
 mod small_positions;
+mod step_codes;
 mod walk;
 
 pub(super) use cards::{pile, run_of};

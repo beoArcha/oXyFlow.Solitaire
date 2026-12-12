@@ -1,9 +1,9 @@
 //! The steps of a Klondike position: every direct move, the talon plays that need stock draws first,
 //! and the pruned, ordered list the search walks.
 
-use super::position::{COLUMNS, Position, SUITS};
+use super::position::{COLUMN_CAPACITY, COLUMNS, Position, SUITS};
 use crate::solver::face::Face;
-use crate::solver::search::StepBuf;
+use crate::solver::search::{StepBuf, take_step_bits};
 
 /// Where a card from the talon goes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,6 +27,107 @@ pub(in crate::solver) enum Step {
 
 /// More stock moves than a full pass through the talon can need.
 const MAX_DRAWS: u8 = 64;
+
+const TAG_BITS: u32 = 2;
+const TAG_RUN: u8 = 0;
+const TAG_UP: u8 = 1;
+const TAG_TALON: u8 = 2;
+const TAG_DOWN: u8 = 3;
+const COL_BITS: u32 = 3;
+const COUNT_BITS: u32 = 5;
+const DRAWS_BITS: u32 = 7;
+const DEST_BITS: u32 = 3;
+const SUIT_BITS: u32 = 2;
+
+const _: () = {
+    assert!(COLUMNS <= (1 << COL_BITS));
+    assert!(COLUMN_CAPACITY < (1 << COUNT_BITS));
+    assert!((MAX_DRAWS as usize) < (1 << DRAWS_BITS));
+    assert!(COLUMNS < (1 << DEST_BITS));
+    assert!(SUITS <= (1 << SUIT_BITS));
+    assert!(TAG_BITS + COL_BITS + COL_BITS + COUNT_BITS <= u16::BITS);
+    assert!(TAG_BITS + DRAWS_BITS + DEST_BITS <= u16::BITS);
+    assert!(TAG_BITS + SUIT_BITS + COL_BITS <= u16::BITS);
+};
+
+fn checked_col(value: u8) -> Option<u16> {
+    (usize::from(value) < COLUMNS).then_some(u16::from(value))
+}
+
+impl Step {
+    pub(super) fn pack(self) -> Option<u16> {
+        let (tag, payload) = match self {
+            Self::Run { from, to, count } => {
+                if count == 0 || usize::from(count) > COLUMN_CAPACITY {
+                    return None;
+                }
+                let p = checked_col(from)?
+                    | (checked_col(to)? << COL_BITS)
+                    | (u16::from(count) << (2 * COL_BITS));
+                (TAG_RUN, p)
+            }
+            Self::Up { from } => (TAG_UP, checked_col(from)?),
+            Self::Talon { draws, to } => {
+                if draws > MAX_DRAWS {
+                    return None;
+                }
+                let dest = match to {
+                    Dest::Foundation => COLUMNS as u16,
+                    Dest::Column(column) => checked_col(column)?,
+                };
+                (TAG_TALON, u16::from(draws) | (dest << DRAWS_BITS))
+            }
+            Self::Down { suit, to } => {
+                if usize::from(suit) >= SUITS {
+                    return None;
+                }
+                (TAG_DOWN, u16::from(suit) | (checked_col(to)? << SUIT_BITS))
+            }
+        };
+        Some(u16::from(tag) | (payload << TAG_BITS))
+    }
+
+    pub(super) fn unpack(mut raw: u16) -> Option<Self> {
+        let step = match take_step_bits(&mut raw, TAG_BITS) {
+            TAG_RUN => {
+                let (from, to, count) = (
+                    take_step_bits(&mut raw, COL_BITS),
+                    take_step_bits(&mut raw, COL_BITS),
+                    take_step_bits(&mut raw, COUNT_BITS),
+                );
+                (usize::from(from) < COLUMNS
+                    && usize::from(to) < COLUMNS
+                    && count > 0
+                    && usize::from(count) <= COLUMN_CAPACITY)
+                    .then_some(Self::Run { from, to, count })?
+            }
+            TAG_UP => {
+                let from = take_step_bits(&mut raw, COL_BITS);
+                (usize::from(from) < COLUMNS).then_some(Self::Up { from })?
+            }
+            TAG_TALON => {
+                let draws = take_step_bits(&mut raw, DRAWS_BITS);
+                let dest = take_step_bits(&mut raw, DEST_BITS);
+                let to = match usize::from(dest) {
+                    d if d == COLUMNS => Dest::Foundation,
+                    d if d < COLUMNS => Dest::Column(dest),
+                    _ => return None,
+                };
+                (draws <= MAX_DRAWS).then_some(Self::Talon { draws, to })?
+            }
+            TAG_DOWN => {
+                let (suit, to) = (
+                    take_step_bits(&mut raw, SUIT_BITS),
+                    take_step_bits(&mut raw, COL_BITS),
+                );
+                (usize::from(suit) < SUITS && usize::from(to) < COLUMNS)
+                    .then_some(Self::Down { suit, to })?
+            }
+            _ => return None,
+        };
+        (raw == 0).then_some(step)
+    }
+}
 
 fn index(value: usize) -> u8 {
     u8::try_from(value).unwrap_or(u8::MAX)

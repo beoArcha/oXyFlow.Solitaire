@@ -1,9 +1,9 @@
 //! The steps of a FreeCell position: every legal move, each once (onto an empty column or into a
 //! free cell only the first one, the others are interchangeable).
 
-use super::position::Position;
+use super::position::{COLUMN_CAPACITY, MAX_CELLS, MAX_COLUMNS, Position};
 use crate::solver::face::NONE;
-use crate::solver::search::StepBuf;
+use crate::solver::search::{StepBuf, take_step_bits};
 
 /// One edge of the search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -18,6 +18,93 @@ pub(in crate::solver) enum Step {
     Up { from: u8 },
     /// A cell card onto its foundation.
     UpCell { cell: u8 },
+}
+
+const TAG_BITS: u32 = 3;
+const TAG_RUN: u8 = 0;
+const TAG_TO_CELL: u8 = 1;
+const TAG_FROM_CELL: u8 = 2;
+const TAG_UP: u8 = 3;
+const TAG_UP_CELL: u8 = 4;
+const COL_BITS: u32 = 4;
+const CELL_BITS: u32 = 3;
+const COUNT_BITS: u32 = 5;
+
+const _: () = {
+    assert!(MAX_COLUMNS <= (1 << COL_BITS));
+    assert!(MAX_CELLS <= (1 << CELL_BITS));
+    assert!(COLUMN_CAPACITY < (1 << COUNT_BITS));
+    assert!(TAG_BITS + COL_BITS + COL_BITS + COUNT_BITS <= u16::BITS);
+    assert!(TAG_BITS + CELL_BITS + COL_BITS <= u16::BITS);
+};
+
+fn checked_col(value: u8) -> Option<u16> {
+    (usize::from(value) < MAX_COLUMNS).then_some(u16::from(value))
+}
+
+fn checked_cell(value: u8) -> Option<u16> {
+    (usize::from(value) < MAX_CELLS).then_some(u16::from(value))
+}
+
+impl Step {
+    pub(super) fn pack(self) -> Option<u16> {
+        let (tag, payload) = match self {
+            Self::Run { from, to, count } => {
+                if count == 0 || usize::from(count) > COLUMN_CAPACITY {
+                    return None;
+                }
+                let p = checked_col(from)?
+                    | (checked_col(to)? << COL_BITS)
+                    | (u16::from(count) << (2 * COL_BITS));
+                (TAG_RUN, p)
+            }
+            Self::ToCell { from } => (TAG_TO_CELL, checked_col(from)?),
+            Self::FromCell { cell, to } => (
+                TAG_FROM_CELL,
+                checked_cell(cell)? | (checked_col(to)? << CELL_BITS),
+            ),
+            Self::Up { from } => (TAG_UP, checked_col(from)?),
+            Self::UpCell { cell } => (TAG_UP_CELL, checked_cell(cell)?),
+        };
+        Some(u16::from(tag) | (payload << TAG_BITS))
+    }
+
+    pub(super) fn unpack(mut raw: u16) -> Option<Self> {
+        let step = match take_step_bits(&mut raw, TAG_BITS) {
+            TAG_RUN => {
+                let (from, to, count) = (
+                    take_step_bits(&mut raw, COL_BITS),
+                    take_step_bits(&mut raw, COL_BITS),
+                    take_step_bits(&mut raw, COUNT_BITS),
+                );
+                (usize::from(from) < MAX_COLUMNS
+                    && usize::from(to) < MAX_COLUMNS
+                    && count > 0
+                    && usize::from(count) <= COLUMN_CAPACITY)
+                    .then_some(Self::Run { from, to, count })?
+            }
+            TAG_TO_CELL => {
+                let from = take_step_bits(&mut raw, COL_BITS);
+                (usize::from(from) < MAX_COLUMNS).then_some(Self::ToCell { from })?
+            }
+            TAG_FROM_CELL => {
+                let cell = take_step_bits(&mut raw, CELL_BITS);
+                let to = take_step_bits(&mut raw, COL_BITS);
+                (usize::from(cell) < MAX_CELLS && usize::from(to) < MAX_COLUMNS)
+                    .then_some(Self::FromCell { cell, to })?
+            }
+            TAG_UP => {
+                let from = take_step_bits(&mut raw, COL_BITS);
+                (usize::from(from) < MAX_COLUMNS).then_some(Self::Up { from })?
+            }
+            TAG_UP_CELL => {
+                let cell = take_step_bits(&mut raw, CELL_BITS);
+                (usize::from(cell) < MAX_CELLS).then_some(Self::UpCell { cell })?
+            }
+            _ => return None,
+        };
+        (raw == 0).then_some(step)
+    }
 }
 
 fn index(value: usize) -> u8 {

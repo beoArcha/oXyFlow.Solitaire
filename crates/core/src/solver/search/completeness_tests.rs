@@ -49,6 +49,14 @@ impl Model for DeadRoot {
 
     fn replay(&mut self, _: u8, _: &mut Vec<Move>) {}
 
+    fn pack_step(step: u8) -> Option<u16> {
+        Some(u16::from(step))
+    }
+
+    fn unpack_step(raw: u16) -> Option<u8> {
+        u8::try_from(raw).ok()
+    }
+
     fn settle(&mut self, _: &mut Vec<Move>) {}
 
     fn is_dead(&self) -> bool {
@@ -145,6 +153,14 @@ impl Model for DeadChildThenWin {
         self.apply(step);
     }
 
+    fn pack_step(step: u8) -> Option<u16> {
+        Some(u16::from(step))
+    }
+
+    fn unpack_step(raw: u16) -> Option<u8> {
+        u8::try_from(raw).ok()
+    }
+
     fn settle(&mut self, _: &mut Vec<Move>) {}
 
     fn is_dead(&self) -> bool {
@@ -181,6 +197,14 @@ impl Model for FiniteDeadEnd {
 
     fn replay(&mut self, step: u8, _: &mut Vec<Move>) {
         self.apply(step);
+    }
+
+    fn pack_step(step: u8) -> Option<u16> {
+        Some(u16::from(step))
+    }
+
+    fn unpack_step(raw: u16) -> Option<u8> {
+        u8::try_from(raw).ok()
     }
 
     fn settle(&mut self, _: &mut Vec<Move>) {}

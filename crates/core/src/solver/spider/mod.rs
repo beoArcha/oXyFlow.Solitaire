@@ -21,7 +21,7 @@ use crate::pile::PileRef;
 use crate::solver::search::{Model, MoveSink, NoMoves, StepBuf};
 use multi_moves::collect_pruned_moves;
 use position::COLUMNS;
-use steps::Step;
+pub(in crate::solver) use steps::Step;
 
 fn tableau(column: usize) -> PileRef {
     PileRef::Tableau(u8::try_from(column).unwrap_or(u8::MAX))
@@ -81,6 +81,14 @@ impl Model for Position {
 
     fn replay(&mut self, step: Step, moves: &mut Vec<Move>) {
         self.play(step, moves);
+    }
+
+    fn pack_step(step: Step) -> Option<u16> {
+        step.pack()
+    }
+
+    fn unpack_step(raw: u16) -> Option<Step> {
+        Step::unpack(raw)
     }
 
     fn settle(&mut self, _moves: &mut Vec<Move>) {}

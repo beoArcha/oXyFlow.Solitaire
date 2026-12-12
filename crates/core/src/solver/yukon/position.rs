@@ -12,8 +12,8 @@ use crate::solver::hash::{PositionHash, column_hash, feed_unordered};
 pub(super) const COLUMNS: usize = 7;
 pub(super) const SUITS: usize = 4;
 pub(super) const DECK: u8 = 52;
-const COLUMN_CAPACITY: usize = 52;
-const TALON_CAPACITY: usize = 24;
+pub(super) const COLUMN_CAPACITY: usize = 52;
+pub(super) const TALON_CAPACITY: usize = 24;
 
 fn card_of(face: Face) -> Option<Card> {
     Some(Card {

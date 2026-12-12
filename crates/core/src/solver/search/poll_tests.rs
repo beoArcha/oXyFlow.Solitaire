@@ -38,6 +38,14 @@ impl Model for Spin {
 
     fn replay(&mut self, _: u16, _: &mut Vec<Move>) {}
 
+    fn pack_step(step: u16) -> Option<u16> {
+        Some(step)
+    }
+
+    fn unpack_step(raw: u16) -> Option<u16> {
+        Some(raw)
+    }
+
     fn settle(&mut self, _: &mut Vec<Move>) {}
 }
 
