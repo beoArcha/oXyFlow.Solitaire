@@ -36,6 +36,7 @@ mod tabs;
 mod unavailable;
 mod waste_key;
 mod window_size;
+mod winnable;
 
 use super::options::{Field, FontField, SoundField, Step};
 use super::tab_fields::canonical_fields;

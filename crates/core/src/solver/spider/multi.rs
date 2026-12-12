@@ -78,5 +78,5 @@ pub(super) fn search_with<S: Store<Position>>(
 }
 
 fn is_final(searched: &Searched, budget: u64) -> bool {
-    matches!(searched.outcome, Outcome::Won(_)) || searched.nodes >= budget
+    matches!(searched.outcome, Outcome::Won(_) | Outcome::Stopped) || searched.nodes >= budget
 }

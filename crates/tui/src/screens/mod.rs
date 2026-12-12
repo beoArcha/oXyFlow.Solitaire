@@ -104,6 +104,8 @@ pub enum Effect {
     Listen,
     /// Copy the seed to the clipboard and announce the result.
     CopySeed(u64),
+    /// Write the export of the running game and announce the file it wrote.
+    Export,
     /// Ask the solver whether the running deal and the position in play can be won.
     Winnable,
     /// Ask the solver whether these games of the history were winnable; the answers are stored.
@@ -135,6 +137,7 @@ impl Effect {
             | Effect::Board(_)
             | Effect::HowToPlay
             | Effect::CopySeed(_)
+            | Effect::Export
             | Effect::Winnable
             | Effect::CheckWinnable(_)
             | Effect::ClearHistory
@@ -189,6 +192,7 @@ mod tests {
         assert!(
             !Effect::Board(BoardInput::Command(crate::action::BoardCommand::Stock)).is_silent()
         );
+        assert!(!Effect::Export.is_silent());
         assert!(!Effect::Quit.is_silent());
         assert!(!Effect::Goto(Screen::Board).is_silent());
     }

@@ -165,7 +165,7 @@ impl BoardScreen {
             return Effect::None;
         };
         if !entry.active {
-            self.status = Some(status::NOT_POSSIBLE);
+            self.set_message(status::NOT_POSSIBLE);
             self.cue(SoundCue::Illegal);
             return Effect::None;
         }

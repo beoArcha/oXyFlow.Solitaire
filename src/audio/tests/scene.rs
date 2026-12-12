@@ -15,7 +15,8 @@ fn electro_switch_controls_the_electro_piece() {
     only_electro.music.enabled = true;
     let mut electro_eng = configured_engine(&lib, "default", only_electro, 1);
     electro_eng.apply(Command::Scene(lib.tag("in-game")));
-    assert_eq!(electro_eng.current_music(), Some("electro_1"));
+    let electro_piece = electro_eng.current_music().expect("an electro piece plays");
+    assert!(lib.music_with_tag("electro").contains(&electro_piece));
 
     let mut only_calm = only_electro;
     only_calm.genres = MusicGenres {
@@ -24,7 +25,8 @@ fn electro_switch_controls_the_electro_piece() {
     };
     let mut calm_eng = configured_engine(&lib, "default", only_calm, 1);
     calm_eng.apply(Command::Scene(lib.tag("in-game")));
-    assert_eq!(calm_eng.current_music(), Some("calm_1"));
+    let calm_piece = calm_eng.current_music().expect("a calm piece plays");
+    assert!(lib.music_with_tag("calm").contains(&calm_piece));
 }
 
 #[cfg(feature = "audio")]

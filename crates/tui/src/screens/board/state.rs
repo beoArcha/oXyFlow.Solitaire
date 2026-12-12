@@ -91,8 +91,7 @@ pub struct BoardScreen {
     pub(super) cursor: Cursor,
     pub(super) pick: Option<Pick>,
     pub(super) hint: Option<Move>,
-    pub(super) status: Option<&'static str>,
-    pub(super) copy_note: Option<(u64, bool)>,
+    pub(super) status: Option<super::status::StatusNote>,
     pub(super) hint_note: bool,
     pub(super) undo_allowed: bool,
     pub(super) restarts: u32,
@@ -127,7 +126,6 @@ impl Default for BoardScreen {
             pick: None,
             hint: None,
             status: None,
-            copy_note: None,
             hint_note: false,
             undo_allowed: true,
             restarts: 0,
@@ -177,7 +175,16 @@ impl BoardScreen {
 
     /// Records how copying the seed ended, for the status line, until the next action.
     pub fn announce_copy(&mut self, seed: u64, copied: bool) {
-        self.copy_note = Some((seed, copied));
+        self.status = Some(super::status::StatusNote::SeedCopy { seed, copied });
+    }
+
+    /// Records how exporting the game ended, for the status line, until the next action. A failure
+    /// keeps only that it failed: the cause is in the log.
+    pub fn announce_export(&mut self, name: Option<String>) {
+        self.status = Some(match name {
+            Some(name) => super::status::StatusNote::Exported(name),
+            None => super::status::StatusNote::ExportFailed,
+        });
     }
 
     /// The running session, if a game was started.
@@ -240,6 +247,8 @@ impl BoardScreen {
     /// The localization key of the status message, if one is shown.
     pub fn status_key(&self) -> Option<&'static str> {
         self.status
+            .as_ref()
+            .and_then(super::status::StatusNote::status_key)
     }
 
     /// The screen as it is drawn now: the aids, the values that place the board, and the split and

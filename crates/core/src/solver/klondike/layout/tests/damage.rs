@@ -124,7 +124,7 @@ fn search_with_fault(root: &Position, keeps_left: u32, restores_left: u32) -> Se
             restores_left: Cell::new(restores_left),
         })
     };
-    run_stored(root, faulty, BUDGET, &no_finish)
+    run_stored(root, faulty, BUDGET, NO_FINISH)
 }
 
 #[test]

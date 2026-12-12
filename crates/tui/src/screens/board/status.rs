@@ -89,6 +89,61 @@ pub(super) enum Tone {
     Error,
 }
 
+/// One status line: its text, its tone, and which end of it a row too narrow keeps. A file name
+/// keeps its end, so the date, the time and the extension stay readable.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Event {
+    pub text: String,
+    pub tone: Tone,
+    pub from_end: bool,
+}
+
+impl Event {
+    const fn new(text: String, tone: Tone) -> Self {
+        Self {
+            text,
+            tone,
+            from_end: false,
+        }
+    }
+
+    /// An event a narrow row cuts at its start, keeping the end of the text.
+    const fn ending(text: String, tone: Tone) -> Self {
+        Self {
+            text,
+            tone,
+            from_end: true,
+        }
+    }
+}
+
+/// The last event of the board, the one thing the `Now:` row shows until the next action. One slot,
+/// so its last writer wins by construction: a refusal, an answer of the solver or a hint replaces
+/// what an earlier action put there, and the other way round.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum StatusNote {
+    /// A message key of `board.status.*`.
+    Message(&'static str),
+    /// A seed copied to the clipboard, or a copy that failed.
+    SeedCopy { seed: u64, copied: bool },
+    /// The name of the file an export wrote.
+    Exported(String),
+    /// An export that could not be written.
+    ExportFailed,
+}
+
+impl StatusNote {
+    /// The message key of a note that is a message; `None` for the notes with a text of their own.
+    pub(super) const fn status_key(&self) -> Option<&'static str> {
+        match self {
+            StatusNote::Message(key) => Some(*key),
+            StatusNote::SeedCopy { .. } | StatusNote::Exported(_) | StatusNote::ExportFailed => {
+                None
+            }
+        }
+    }
+}
+
 const REFUSALS: [&str; 17] = [
     NO_TARGETS,
     NOTHING_TO_UNDO,
@@ -119,31 +174,43 @@ pub(super) fn tone_of(key: &str) -> Tone {
 }
 
 impl BoardScreen {
-    /// The last event, if there is one: the text of the copy result or of the status message, with
-    /// its tone. Short on purpose, it shares the `Now:` row.
-    pub(super) fn event(&self) -> Option<(String, Tone)> {
-        match self.copy_note {
-            Some((seed, true)) => Some((
+    /// The last event, if there is one: its text and tone. Short on purpose, it shares the `Now:`
+    /// row.
+    pub(super) fn event(&self) -> Option<Event> {
+        Some(match self.status.as_ref()? {
+            StatusNote::Message(key) => Event::new(t(key).into_owned(), tone_of(key)),
+            StatusNote::SeedCopy { seed, copied: true } => Event::new(
                 tf("board.status.seed_copied", &[("seed", &seed.to_string())]),
                 Tone::Success,
-            )),
-            Some((_, false)) => {
-                Some((t("board.status.seed_copy_failed").into_owned(), Tone::Error))
+            ),
+            StatusNote::SeedCopy { copied: false, .. } => {
+                Event::new(t("board.status.seed_copy_failed").into_owned(), Tone::Error)
             }
-            None => self.status.map(|key| (t(key).into_owned(), tone_of(key))),
-        }
+            StatusNote::Exported(name) => Event::ending(
+                tf("board.status.exported", &[("name", name.as_str())]),
+                Tone::Success,
+            ),
+            StatusNote::ExportFailed => {
+                Event::new(t("board.status.export_failed").into_owned(), Tone::Error)
+            }
+        })
+    }
+
+    /// Records a message key as the last event, replacing whatever was there.
+    pub(super) fn set_message(&mut self, key: &'static str) {
+        self.status = Some(StatusNote::Message(key));
     }
 
     /// Puts the full-screen hint, the localization key of a sentence naming the terminal's own
     /// key, in the event slot until the next action.
     pub fn announce_full_screen_hint(&mut self, key: &'static str) {
-        self.status = Some(key);
+        self.set_message(key);
     }
 
     /// Records the event of the last action, unless the board already says why it stopped.
     pub(super) fn announce_event(&mut self, key: &'static str) {
         if self.status.is_none() {
-            self.status = Some(key);
+            self.set_message(key);
         }
     }
 }

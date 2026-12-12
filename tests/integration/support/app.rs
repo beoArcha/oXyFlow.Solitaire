@@ -7,6 +7,7 @@ use oxysol::audio::style_list;
 use oxysol_tui::app::DisplayDeps;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use oxysol_tui::export::NullExporter;
 use oxysol_tui::theme::UserTheme;
 use oxysol_tui::widgets::overlay::TextDialog;
 use oxysol_tui::{
@@ -98,6 +99,7 @@ impl TestApp {
             storage,
             audio,
             clipboard: Box::new(NullClipboard),
+            exporter: Box::new(NullExporter),
             caps: CAPS,
             seeds: Box::new(move || seed),
             celebration_seed: CELEBRATION_SEED,

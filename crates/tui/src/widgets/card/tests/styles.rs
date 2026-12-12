@@ -289,6 +289,45 @@ fn hungarian_jack_needs_two_letters_and_the_ten_fits_the_smallest_card() {
 }
 
 #[test]
+fn russian_in_font_mode_draws_its_unicode_symbols_and_renders_like_unicode_mode() {
+    assert_fontless_front_draws_its_unicode_symbols("russian");
+}
+
+#[test]
+fn russian_cards_at_the_smallest_size_match_the_snapshot() {
+    let fixture = Fixture::styled(GlyphMode::Unicode, "russian", "lattice");
+    assert_eq!(
+        card_lines(&fixture, (7, 5), card(Rank::Ace, Suit::Clubs)),
+        ["┌T♣───┐", "│     │", "│  ♣  │", "│     │", "└───T♣┘"]
+    );
+    let ascii = Fixture::styled(GlyphMode::Ascii, "russian", "lattice");
+    assert_eq!(
+        card_lines(&ascii, (7, 5), card(Rank::King, Suit::Clubs)),
+        ["+Kk---+", "|     |", "|  k  |", "|     |", "+---Kk+"]
+    );
+}
+
+#[test]
+fn the_russian_letters_tell_its_face_from_french_and_international() {
+    let corners = |front: &str| {
+        let fixture = Fixture::styled(GlyphMode::Unicode, front, "lattice");
+        [Rank::Ace, Rank::Jack, Rank::Queen, Rank::King].map(|rank| {
+            let lines = card_lines(&fixture, (9, 7), card(rank, Suit::Hearts));
+            lines[0].chars().skip(1).take(2).collect::<String>()
+        })
+    };
+    let differing = |left: &[String; 4], right: &[String; 4]| {
+        left.iter()
+            .zip(right)
+            .filter(|(left, right)| left != right)
+            .count()
+    };
+    let russian = corners("russian");
+    assert_eq!(differing(&russian, &corners("french")), 2);
+    assert_eq!(differing(&russian, &corners("international")), 3);
+}
+
+#[test]
 fn font_mode_without_font_glyphs_in_the_style_draws_the_unicode_symbols() {
     let plain = Glyphs::new(GlyphMode::Unicode);
     let font_without_style = Glyphs::new(GlyphMode::Font);
@@ -340,6 +379,14 @@ fn the_court_labels_of_a_skin_replace_the_localized_ones() {
     assert_eq!(
         corner("hungarian", GlyphMode::Ascii, Rank::Jack, Suit::Clubs),
         "AL"
+    );
+    assert_eq!(
+        corner("russian", GlyphMode::Unicode, Rank::Ace, Suit::Diamonds),
+        "T♦"
+    );
+    assert_eq!(
+        corner("russian", GlyphMode::Ascii, Rank::Queen, Suit::Spades),
+        "Dp"
     );
     assert_eq!(
         corner("international", GlyphMode::Ascii, Rank::Jack, Suit::Hearts),

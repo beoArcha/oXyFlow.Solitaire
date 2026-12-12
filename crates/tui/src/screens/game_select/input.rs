@@ -89,13 +89,18 @@ impl GameSelect {
     /// variants toggle favourites or start games.
     pub fn handle_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Effect {
         let pressed = left_press(event);
-        if pressed.is_some_and(|cell| contains(self.toggle, cell)) {
+        if let Some(cell) = pressed
+            && let Some(on) = self.toggle.pressed(cell, ctx.settings.undo_allowed)
+        {
             self.focus = Focus::Undo;
-            return Self::toggle_undo(ctx);
+            return Self::set_undo(ctx, on);
         }
-        if self.offers_winnable() && pressed.is_some_and(|cell| contains(self.winnable, cell)) {
+        if self.offers_winnable()
+            && let Some(cell) = pressed
+            && let Some(on) = self.winnable.pressed(cell, ctx.settings.winnable_only)
+        {
             self.focus = Focus::Winnable;
-            return Self::toggle_winnable(ctx);
+            return Self::set_winnable(ctx, on);
         }
         if pressed.is_some_and(|cell| contains(self.search_area, cell)) {
             self.open_search();

@@ -9,7 +9,7 @@ use oxysol_core::{Rank, Suit};
 use super::*;
 use crate::glyphs::is_wgl4;
 
-const FONTLESS_FRONTS: &[&str] = &["hungarian", "spanish", "swiss"];
+const FONTLESS_FRONTS: &[&str] = &["hungarian", "russian", "spanish", "swiss"];
 
 const REGISTRY: &str = r#"
 [glyphs]
@@ -136,6 +136,7 @@ fn the_fronts_and_backs_of_the_card_are_found_the_default_first() {
             "german",
             "hungarian",
             "italian",
+            "russian",
             "spanish",
             "swiss"
         ]
@@ -472,6 +473,29 @@ fn hungarian_suits_differ_in_shape_and_letter_and_its_courts_keep_their_labels()
     assert_eq!(hungarian.rank_label(Rank::Jack), Some("AL"));
     assert_eq!(hungarian.rank_label(Rank::Queen), Some("F"));
     assert_eq!(hungarian.rank_label(Rank::King), Some("K"));
+}
+
+#[test]
+fn russian_keeps_the_french_shapes_and_its_own_letters_and_names() {
+    let styles = embedded().styles;
+    let Some(russian) = styles.fronts().iter().find(|front| front.id == "russian") else {
+        panic!("the russian style is not embedded");
+    };
+    assert!(!russian.has_font());
+    assert_eq!(
+        russian.suit_symbols(GlyphMode::Unicode),
+        ["♣", "♦", "♥", "♠"]
+    );
+    assert_eq!(russian.suit_symbols(GlyphMode::Ascii), ["k", "b", "c", "p"]);
+    assert_eq!(russian.suit(Suit::Clubs).name_key, "cards.suit.kresti");
+    assert_eq!(russian.suit(Suit::Diamonds).name_key, "cards.suit.bubny");
+    assert_eq!(russian.suit(Suit::Hearts).name_key, "cards.suit.chervi");
+    assert_eq!(russian.suit(Suit::Spades).name_key, "cards.suit.piki");
+    assert_eq!(russian.rank_label(Rank::Ace), Some("T"));
+    assert_eq!(russian.rank_label(Rank::Jack), Some("V"));
+    assert_eq!(russian.rank_label(Rank::Queen), Some("D"));
+    assert_eq!(russian.rank_label(Rank::King), Some("K"));
+    assert_eq!(russian.court_emblem(Rank::King), None);
 }
 
 #[test]

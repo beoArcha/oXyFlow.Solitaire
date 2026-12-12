@@ -13,7 +13,7 @@ use oxysol_core::{
 
 use super::build::{Input, build_from};
 use super::rules::rules_for;
-use super::{Export, Format, View, export};
+use super::{Export, FileExporter, Format, View, export};
 
 const SEED: u64 = 42;
 
@@ -30,6 +30,33 @@ const FAMILIES: [(&str, Variant); 8] = [
 
 fn fresh(variant: Variant) -> Session {
     Session::new(variant, SEED)
+}
+
+#[test]
+fn the_exporter_writes_the_bytes_of_the_pure_export_into_its_folder() {
+    use oxysol_tui::{ExportFormat, ExportRequest, ExportView, Exporter, Zone};
+
+    let session = fresh(Variant::Klondike(DrawCount::One));
+    let dir = tempfile::tempdir().expect("temporary folder");
+    let mut exporter = FileExporter::new(dir.path(), Zone::Utc);
+    let name = exporter
+        .export(ExportRequest {
+            session: &session,
+            view: ExportView::Player,
+            format: ExportFormat::Json,
+            elapsed_seconds: 0,
+        })
+        .expect("the export is written");
+    assert!(
+        name.starts_with("klondike_one-") && name.ends_with(".json"),
+        "{name}"
+    );
+    let written = std::fs::read_to_string(dir.path().join("snapshots").join(&name))
+        .expect("the file is readable");
+    let expected = export(&session, View::Player, Format::Json, 0).expect("the export is made");
+    assert_eq!(written, expected);
+    assert!(written.contains("XX"), "the player view masks hidden cards");
+    assert!(!written.contains("\"seed\""), "the player view has no seed");
 }
 
 fn played(variant: Variant, moves: usize) -> Session {

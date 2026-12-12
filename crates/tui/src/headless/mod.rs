@@ -35,7 +35,9 @@ use crate::solver::SyncSolver;
 use crate::storage::SavedGame;
 use crate::storage::memory::MemoryStorage;
 use crate::terminal;
-use crate::test_doubles::{ClipboardLog, RecordingClipboard, SharedStorage, sound_styles};
+use crate::test_doubles::{
+    ClipboardLog, ExporterLog, RecordingClipboard, RecordingExporter, SharedStorage, sound_styles,
+};
 use crate::theme::{Theme, UserTheme};
 
 /// Configuration for building a [`Headless`] session.
@@ -88,6 +90,7 @@ pub struct Headless {
     frame_id: u64,
     storage: Rc<RefCell<MemoryStorage>>,
     clipboard: Rc<RefCell<ClipboardLog>>,
+    exporter: Rc<RefCell<ExporterLog>>,
     last_trace: LayoutTrace,
     prev_snapshot: Option<UiSnapshot>,
     warnings: Vec<LayoutWarning>,
@@ -112,6 +115,7 @@ impl Headless {
         memory.game = config.saved;
         let storage = Rc::new(RefCell::new(memory));
         let clipboard = Rc::new(RefCell::new(ClipboardLog::default()));
+        let exporter = Rc::new(RefCell::new(ExporterLog::default()));
         let mut next_seed = config.seed_start;
         let clock = config
             .base_time
@@ -120,6 +124,7 @@ impl Headless {
             storage: Box::new(SharedStorage(Rc::clone(&storage))),
             audio: Box::new(NullAudio::new(config.audio_status)),
             clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
+            exporter: Box::new(RecordingExporter(Rc::clone(&exporter))),
             caps: config.caps,
             seeds: Box::new(move || {
                 let seed = next_seed;
@@ -154,6 +159,7 @@ impl Headless {
             frame_id: 0,
             storage,
             clipboard,
+            exporter,
             last_trace,
             prev_snapshot: None,
             warnings,
@@ -281,6 +287,11 @@ impl Headless {
     /// Texts written to the recording clipboard, in order.
     pub fn clipboard_copies(&self) -> Vec<String> {
         self.clipboard.borrow().copies.clone()
+    }
+
+    /// Games written to the recording exporter, in order.
+    pub fn exports(&self) -> Vec<crate::test_doubles::ExportedGame> {
+        self.exporter.borrow().exports.clone()
     }
 
     /// Shared in-memory storage backing this session.

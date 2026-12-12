@@ -9,6 +9,7 @@ use super::*;
 use crate::action::Nav;
 use crate::app::{Deps, DisplayDeps, Zone};
 use crate::audio::{AudioOptions, AudioSettings, AudioStatus, NullAudio, SILENT};
+use crate::export::NullExporter;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::{Input, primary_key};
 use crate::layout::InterfaceSize;
@@ -268,6 +269,7 @@ fn without_a_sound_device_sound_rows_are_dimmed_show_reason_and_focus_starts_on_
         storage: Box::new(SharedStorage(Rc::clone(&storage))),
         audio: Box::new(NullAudio::new(AudioStatus::NoDevice)),
         clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
+        exporter: Box::new(NullExporter),
         caps: TRUE_COLOR,
         seeds: Box::new(|| 5),
         celebration_seed: 0,

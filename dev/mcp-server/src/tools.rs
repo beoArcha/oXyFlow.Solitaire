@@ -157,6 +157,60 @@ impl CaptureScreenshotArgs {
     }
 }
 
+/// Parameters of the `get_state` MCP tool, mapped to the bridge `export` command.
+#[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
+#[schemars(crate = "rmcp::schemars")]
+pub struct GetStateArgs {
+    /// Export view: `"player"` (the default, hides face-down cards, the stock order, the seed and the move history) or `"full"` (everything, only on request).
+    pub view: Option<String>,
+    /// Export format: `"json"` (the default) or `"toml"`.
+    pub format: Option<String>,
+}
+
+impl GetStateArgs {
+    /// Refuses a view or format the bridge does not take, before any bridge call.
+    pub(crate) fn validate(&self) -> Result<(), String> {
+        match self.view.as_deref() {
+            None => {}
+            Some(view)
+                if view.eq_ignore_ascii_case("player") || view.eq_ignore_ascii_case("full") => {}
+            Some(view) => {
+                return Err(format!(
+                    "get_state supports only \"player\" or \"full\" for view, got \"{view}\""
+                ));
+            }
+        }
+        match self.format.as_deref() {
+            None => {}
+            Some(format)
+                if format.eq_ignore_ascii_case("json") || format.eq_ignore_ascii_case("toml") => {}
+            Some(format) => {
+                return Err(format!(
+                    "get_state supports only \"json\" or \"toml\" for format, got \"{format}\""
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    /// Builds the bridge `export` JSON command, naming only the values given.
+    pub(crate) fn into_bridge_command(self) -> Value {
+        let mut map = Map::new();
+        map.insert("cmd".to_owned(), Value::String("export".to_owned()));
+        insert_opt(
+            &mut map,
+            "view",
+            self.view.map(|view| view.to_ascii_lowercase()),
+        );
+        insert_opt(
+            &mut map,
+            "format",
+            self.format.map(|format| format.to_ascii_lowercase()),
+        );
+        Value::Object(map)
+    }
+}
+
 /// Parameters of the `get_logs` MCP tool, read from the server's ring buffer of bridge responses.
 #[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
 #[schemars(crate = "rmcp::schemars")]

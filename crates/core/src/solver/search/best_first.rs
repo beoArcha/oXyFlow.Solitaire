@@ -2,6 +2,7 @@
 //! [`Model::STEP_PENALTY`] for every step taken, is expanded next, the newest first among equals.
 //! Every generated position stays in memory, so the budget also bounds the memory.
 
+use super::poll::Poll;
 use super::step_buf::StepBuf;
 use super::{Finisher, Model, Outcome, Searched, path_to, solution};
 use crate::moves::Move;
@@ -173,6 +174,7 @@ pub(super) fn search<M: Model, S: Store<M>>(
     }
     let mut sink = Vec::new();
     let mut steps = StepBuf::new();
+    let mut poll = Poll::new(finish.stop);
     while let Some(Reverse((_, Reverse(id)))) = tree.open.pop() {
         steps.clear();
         let Some((parent, depth)) = tree.restore(id) else {
@@ -180,6 +182,9 @@ pub(super) fn search<M: Model, S: Store<M>>(
         };
         parent.steps(&mut steps);
         for step in steps.iter() {
+            if poll.stopped() {
+                return tree.end(Outcome::Stopped);
+            }
             let mut child = parent.clone();
             sink.clear();
             child.apply(step, &mut sink);

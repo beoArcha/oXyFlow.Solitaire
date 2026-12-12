@@ -234,7 +234,7 @@ impl GameSelect {
         self.winnable = if offers_winnable {
             toggles::draw_winnable(frame, winnable_area, self.focus == Focus::Winnable, ctx)
         } else {
-            Rect::default()
+            toggles::SwitchHits::default()
         };
         let winnable_hint = offers_winnable.then_some(winnable_hint_area);
         toggles::draw_hints(frame, undo_hint_area, winnable_hint, ctx);

@@ -54,8 +54,10 @@ fn a_killed_run_folder_is_used_again_and_leaves_no_old_frame() -> Result<(), Str
         [
             "0001-menu.png",
             "0001-menu.svg",
+            "0002-quick.json",
             "0002-quick.png",
             "0002-quick.svg",
+            "0003-frame-2.json",
             "0003-frame-2.png",
             "0003-frame-2.svg",
         ]

@@ -65,6 +65,9 @@ excepto en la familia Escorpión.
   si acepta la carta) o No. Se ajusta en Ajustes, pestaña Juego, y en las opciones rápidas.
 - **Autoterminar**: cuando la victoria es segura, las jugadas restantes se hacen por ti. Se puede desactivar; entonces
   `f` termina la partida en cuanto la victoria es segura.
+- **Sin jugadas restantes**: cuando una partida no tiene ninguna jugada válida, una ventana ofrece deshacer, reiniciar
+  y una nueva partida. Se puede desactivar en Ajustes, pestaña Juego, y en las opciones rápidas; el tablero dice
+  entonces que la partida ya no se puede ganar y nombra esas teclas, y una pista (`h`) abre la ventana.
 - **Deshacer y rehacer** (`u`, `r`), con una opción para jugar sin deshacer.
 
 ## Teclado y ratón
@@ -91,10 +94,11 @@ Ajustes tiene cinco pestañas:
   celebraciones de victoria. El timbre cambia cómo suena cada efecto y cada pieza; los géneros eligen qué piezas
   suenan.
 - **Juego** contiene las ayudas: los paneles de guía y de jugadas posibles, autoterminar, la jugada rápida, la tecla
-  descarte, las siete [opciones de reglas](#opciones-de-reglas) y el borrado del historial y las estadísticas.
+  descarte, el diálogo sin jugadas, las siete [opciones de reglas](#opciones-de-reglas) y el borrado del historial y
+  las estadísticas.
 
-Una vista previa junto a la lista muestra un cambio antes de que lo conserves en Populares, Cartas y Pantalla. Sonido
-y Juego no tienen vista previa y centran su lista.
+Una vista previa junto a la lista muestra un cambio antes de que lo conserves en Populares, Cartas y Pantalla. La
+lista permanece en su sitio mientras cambias un valor. Sonido y Juego no tienen vista previa y centran su lista.
 
 ## Cartas y mesa
 

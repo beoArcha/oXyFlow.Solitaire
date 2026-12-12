@@ -7,6 +7,7 @@ use super::*;
 use crate::audio::{AudioChannel, AudioStatus, NullAudio, SoundCue};
 use crate::celebration::{CelebrationId, CelebrationPicker};
 use crate::clipboard::NullClipboard;
+use crate::export::NullExporter;
 use crate::screens::Effect;
 use crate::settings::{CelebrationFamilies, CelebrationFamily, Settings};
 use crate::solver::NullSolver;
@@ -29,6 +30,7 @@ fn app_with(
         storage: Box::new(SharedStorage(storage)),
         audio,
         clipboard: Box::new(NullClipboard),
+        exporter: Box::new(NullExporter),
         caps: TRUE_COLOR,
         seeds: Box::new(move || {
             let next = deal_calls.get() + 1;

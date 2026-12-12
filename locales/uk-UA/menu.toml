@@ -11,6 +11,8 @@ help = "Довідка"
 select_seed = "Обери гру для зерна {seed}"
 version = "v{version}"
 variant_hint = "{level}: {description}"
+switch_label = "{label} ({key}):"
+undo_label = "Скасування"
 
 favourites = "Улюблені"
 legend = "{star} популярні   {favourite} улюблена ({key})"
@@ -99,7 +101,6 @@ label = "Пошук"
 clear = "Esc очищає"
 
 [winnable]
-button = "[ {key} Лише виграшні роздачі: {state} ]"
 on_hint = "Увімкнено: нова гра шукатиме виграшну роздачу; введене зерно роздається без змін"
 off_hint = "Вимкнено: нова гра роздає будь-яку роздачу, виграшну чи ні"
 options_hint = "Увімкнено: нова гра шукає виграшну роздачу, крім ігор зі зміненими правилами (Налаштування)"

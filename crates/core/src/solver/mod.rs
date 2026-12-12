@@ -33,7 +33,7 @@ use crate::game::{
 };
 use crate::moves::Move;
 use position_search::search_from_piles;
-use search::Outcome;
+use search::{Finisher, Outcome};
 
 /// What the solver found out about a deal or a position.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,11 +109,19 @@ pub const DEFAULT_AUSTRALIAN_NODES: u64 = 300_000;
 pub const DEFAULT_GOLF_NODES: u64 = 1_600_000;
 pub const DEFAULT_TRIPEAKS_NODES: u64 = 600_000;
 
+/// How many candidate positions a search examines between two questions to the stop signal of
+/// [`solve_stoppable`]. Every candidate counts, also a duplicate or dead one that adds no node, so
+/// a search that is told to stop ends within this many more candidates, a few milliseconds in a
+/// release build for every variant.
+pub const STOP_POLL_NODES: u64 = 1024;
+
 /// A verdict together with the positions it cost.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Report {
     pub verdict: Verdict,
     pub nodes: u64,
+    /// The stop signal ended the search; the verdict is then `Unknown` and proves nothing.
+    pub stopped: bool,
 }
 
 /// Solves the deal of `variant` and `seed`, with the default rules, within `budget`.
@@ -134,8 +142,33 @@ pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBud
     report_from(variant, seed, played, budget).verdict
 }
 
+/// Like [`solve_from`], and also reports the positions generated. The search asks `stop` every
+/// [`STOP_POLL_NODES`] candidate positions; once it answers true, the search ends with `Unknown` and
+/// `stopped: true`. A `stop` that never answers true gives the verdict and node count of
+/// [`solve_from`]. The caller builds the signal (a flag, a clock); the core never waits.
+pub fn solve_stoppable(
+    variant: Variant,
+    seed: u64,
+    played: &[Move],
+    budget: SolveBudget,
+    stop: &dyn Fn() -> bool,
+) -> Report {
+    report_from_with(variant, seed, GameOptions::DEFAULT, played, budget, stop)
+}
+
 fn report_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Report {
-    report_from_with(variant, seed, GameOptions::DEFAULT, played, budget)
+    report_from_with(
+        variant,
+        seed,
+        GameOptions::DEFAULT,
+        played,
+        budget,
+        &never_stop,
+    )
+}
+
+fn never_stop() -> bool {
+    false
 }
 
 pub(in crate::solver) fn report_from_with(
@@ -144,8 +177,13 @@ pub(in crate::solver) fn report_from_with(
     options: GameOptions,
     played: &[Move],
     budget: SolveBudget,
+    stop: &dyn Fn() -> bool,
 ) -> Report {
-    let at_once = |verdict| Report { verdict, nodes: 0 };
+    let at_once = |verdict| Report {
+        verdict,
+        nodes: 0,
+        stopped: false,
+    };
     let Some(game) = replayed_with(variant, seed, options, played) else {
         return at_once(Verdict::Unknown);
     };
@@ -153,7 +191,18 @@ pub(in crate::solver) fn report_from_with(
         return at_once(Verdict::Winnable { moves: Vec::new() });
     }
     let finish = |moves: &[Move]| finishing_tail(variant, seed, options, played, moves);
-    let searched = search_from_piles(variant, &game.piles(), game.stock_status(), budget, &finish);
+    let finisher = Finisher {
+        finish: &finish,
+        stop,
+    };
+    let searched = search_from_piles(
+        variant,
+        &game.piles(),
+        game.stock_status(),
+        budget,
+        finisher,
+    );
+    let stopped = matches!(searched.outcome, Outcome::Stopped);
     let verdict = match searched.outcome {
         Outcome::Won(moves)
             if replays_to_win_with(variant, seed, options, played.iter().chain(&moves)) =>
@@ -161,11 +210,12 @@ pub(in crate::solver) fn report_from_with(
             Verdict::Winnable { moves }
         }
         Outcome::Exhausted => Verdict::Unwinnable,
-        Outcome::Won(_) | Outcome::OutOfBudget => Verdict::Unknown,
+        Outcome::Won(_) | Outcome::OutOfBudget | Outcome::Stopped => Verdict::Unknown,
     };
     Report {
         verdict,
         nodes: searched.nodes,
+        stopped,
     }
 }
 

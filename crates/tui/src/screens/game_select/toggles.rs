@@ -1,15 +1,17 @@
-//! The two toggles under the variants list and the hints that explain them.
+//! The two switches under the variants list and the hints that explain them. Each switch shows both
+//! answers; the chosen one is bracketed, so the state reads by shape in both glyph modes too.
 
 use oxysol_core::GameOptions;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::Style;
-use ratatui::text::Line;
+use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
 use crate::action::GameSelectCommand;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
+use crate::mouse::contains;
 use crate::screens::ViewCtx;
 use crate::screens::focus::{button_style, marker};
 use crate::settings::Settings;
@@ -17,36 +19,111 @@ use crate::theme::Token;
 
 use super::{Effect, Focus, GameSelect};
 
-fn state_text(on: bool) -> String {
-    if on {
-        t("common.select.on").into_owned()
-    } else {
-        t("common.select.off").into_owned()
+/// The click cells of one switch: the label (which flips the value), the On answer and the Off answer.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(super) struct SwitchHits {
+    label: Rect,
+    on: Rect,
+    off: Rect,
+}
+
+impl SwitchHits {
+    /// What a press on this switch asks for: On gives `true`, Off gives `false`, the label gives the
+    /// opposite of `now_on`, and anything else (or nothing drawn) gives `None`.
+    pub(super) fn pressed(&self, cell: (u16, u16), now_on: bool) -> Option<bool> {
+        if contains(self.on, cell) {
+            Some(true)
+        } else if contains(self.off, cell) {
+            Some(false)
+        } else if contains(self.label, cell) {
+            Some(!now_on)
+        } else {
+            None
+        }
     }
 }
 
-/// Draws one toggle centered in `area` and returns the cells that answer a click.
-fn draw_toggle(
-    frame: &mut Frame,
-    area: Rect,
-    text: String,
+/// One switch to draw: its label key, the command whose key it names, its value and its focus.
+pub(super) struct Switch {
+    label_key: &'static str,
+    command: GameSelectCommand,
+    on: bool,
     focused: bool,
-    ctx: &ViewCtx<'_>,
-) -> Rect {
-    let text = format!("{} {text}", marker(ctx, focused));
-    let width = u16::try_from(text.chars().count()).unwrap_or(u16::MAX);
-    let x = area.x + area.width.saturating_sub(width) / 2;
-    frame.render_widget(
-        Paragraph::new(Line::styled(text, button_style(ctx, focused))).alignment(Alignment::Center),
-        area,
-    );
-    Rect::new(x, area.y, width, 1).intersection(area)
 }
 
-pub(super) fn draw_undo(frame: &mut Frame, area: Rect, focused: bool, ctx: &ViewCtx<'_>) -> Rect {
-    let state = state_text(ctx.settings.undo_allowed);
-    let label = tf("common.select.undo", &[("state", &state)]);
-    draw_toggle(frame, area, label, focused, ctx)
+fn width_of(text: &str) -> u16 {
+    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
+}
+
+fn draw_switch(frame: &mut Frame, area: Rect, switch: Switch, ctx: &ViewCtx<'_>) -> SwitchHits {
+    let key = primary_key(switch.command).unwrap_or_default();
+    let label = tf(
+        "menu.switch_label",
+        &[("label", &t(switch.label_key)), ("key", &key)],
+    );
+    let head = format!("{} {label} ", marker(ctx, switch.focused));
+    let on_word = t("settings.value.on").into_owned();
+    let off_word = t("settings.value.off").into_owned();
+    let on_text = if switch.on {
+        format!("[{on_word}]")
+    } else {
+        format!(" {on_word} ")
+    };
+    let off_text = if switch.on {
+        format!(" {off_word} ")
+    } else {
+        format!("[{off_word}]")
+    };
+    let gap = "  ";
+    let style: Style = button_style(ctx, switch.focused);
+    let parts = [head.as_str(), on_text.as_str(), gap, off_text.as_str()];
+    let line = Line::from(
+        parts
+            .iter()
+            .map(|text| Span::styled(*text, style))
+            .collect::<Vec<_>>(),
+    );
+    let total: u16 = parts
+        .iter()
+        .fold(0u16, |sum, text| sum.saturating_add(width_of(text)));
+    let x = area.x.saturating_add(area.width.saturating_sub(total) / 2);
+    frame.render_widget(
+        Paragraph::new(line),
+        Rect::new(x, area.y, total, 1).intersection(area),
+    );
+    let head_w = width_of(&head);
+    let on_w = width_of(&on_text);
+    let off_w = width_of(&off_text);
+    let cell = |start: u16, width: u16| Rect::new(start, area.y, width, 1).intersection(area);
+    SwitchHits {
+        label: cell(x, head_w),
+        on: cell(x.saturating_add(head_w), on_w),
+        off: cell(
+            x.saturating_add(head_w)
+                .saturating_add(on_w)
+                .saturating_add(width_of(gap)),
+            off_w,
+        ),
+    }
+}
+
+pub(super) fn draw_undo(
+    frame: &mut Frame,
+    area: Rect,
+    focused: bool,
+    ctx: &ViewCtx<'_>,
+) -> SwitchHits {
+    draw_switch(
+        frame,
+        area,
+        Switch {
+            label_key: "menu.undo_label",
+            command: GameSelectCommand::ToggleUndo,
+            on: ctx.settings.undo_allowed,
+            focused,
+        },
+        ctx,
+    )
 }
 
 pub(super) fn draw_winnable(
@@ -54,11 +131,18 @@ pub(super) fn draw_winnable(
     area: Rect,
     focused: bool,
     ctx: &ViewCtx<'_>,
-) -> Rect {
-    let state = state_text(ctx.settings.winnable_only);
-    let key = primary_key(GameSelectCommand::ToggleWinnable).unwrap_or_default();
-    let label = tf("menu.winnable.button", &[("key", &key), ("state", &state)]);
-    draw_toggle(frame, area, label, focused, ctx)
+) -> SwitchHits {
+    draw_switch(
+        frame,
+        area,
+        Switch {
+            label_key: "settings.row.winnable_only",
+            command: GameSelectCommand::ToggleWinnable,
+            on: ctx.settings.winnable_only,
+            focused,
+        },
+        ctx,
+    )
 }
 
 /// The hint under the winnable toggle. With a rule option changed in the settings, the hint says
@@ -100,18 +184,34 @@ fn draw_centered(frame: &mut Frame, area: Rect, text: String, style: Style) {
 }
 
 impl GameSelect {
+    pub(super) fn set_undo(ctx: &ViewCtx<'_>, on: bool) -> Effect {
+        if ctx.settings.undo_allowed == on {
+            Effect::None
+        } else {
+            Effect::Apply(Settings {
+                undo_allowed: on,
+                ..ctx.settings.clone()
+            })
+        }
+    }
+
+    pub(super) fn set_winnable(ctx: &ViewCtx<'_>, on: bool) -> Effect {
+        if ctx.settings.winnable_only == on {
+            Effect::None
+        } else {
+            Effect::Apply(Settings {
+                winnable_only: on,
+                ..ctx.settings.clone()
+            })
+        }
+    }
+
     pub(super) fn toggle_undo(ctx: &ViewCtx<'_>) -> Effect {
-        Effect::Apply(Settings {
-            undo_allowed: !ctx.settings.undo_allowed,
-            ..ctx.settings.clone()
-        })
+        Self::set_undo(ctx, !ctx.settings.undo_allowed)
     }
 
     pub(super) fn toggle_winnable(ctx: &ViewCtx<'_>) -> Effect {
-        Effect::Apply(Settings {
-            winnable_only: !ctx.settings.winnable_only,
-            ..ctx.settings.clone()
-        })
+        Self::set_winnable(ctx, !ctx.settings.winnable_only)
     }
 
     pub(super) fn press_toggle(&self, ctx: &ViewCtx<'_>) -> Effect {

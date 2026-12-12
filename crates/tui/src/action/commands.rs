@@ -106,6 +106,7 @@ pub enum BoardCommand {
     Pause,
     Menu,
     CopySeed,
+    Export,
 }
 
 impl BoardCommand {
@@ -133,6 +134,7 @@ impl BoardCommand {
             BoardCommand::Pause => "help.action.pause",
             BoardCommand::Menu => "help.action.menu",
             BoardCommand::CopySeed => "help.action.copy_seed",
+            BoardCommand::Export => "help.action.export",
         }
     }
 }

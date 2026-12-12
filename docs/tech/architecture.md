@@ -14,7 +14,7 @@ Any contract change lands in this file in the same PR. Rationale: `decisions.md`
 | `oxysol-tui` | `crates/tui` | rendering, layout, input, themes, localization, screens, accessibility, the search for winnable deals (state only; the solving runs behind the `Solver` trait) | `oxysol-core`, `ratatui` (Crossterm via `ratatui::crossterm`), `serde`, `toml`, `thiserror`, `tracing` |
 | `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio asset embedding and TUI-to-audio adapter, clipboard, logging, panic hook | `oxysol-core`, `oxysol-audio`, `oxysol-tui`, `rusqlite` (`bundled`), `serde_json`, `directories`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror`, `oxysol-snapshot` (feature `dev-bridge` only; `oxysol-music` in dev dependencies) |
 | `oxysol-snapshot` | `dev/snapshot/` | deterministic cell-buffer-to-SVG renderer and SVG-to-PNG rasterizer with the embedded `oXySol Mono` font (`publish = false`, never linked into default/release `oxysol`) | `ratatui` (default features off), `resvg` (with `text`), `thiserror` |
-| `oxysol-mcp` | `dev/mcp-server/` | MCP stdio server (`--dev-mcp`, decision T-78) that turns MCP tool calls into dev-bridge JSON commands through a handler injected by `oxysol`: tools `new_game`, `step`, `capture_screenshot` (PNG as MCP image content), `get_logs` (ring buffer of the last 200 bridge responses) and `quit`; knows no game types (`publish = false`, never linked into default/release `oxysol`) | `rmcp`, `tokio`, `base64`, `serde`, `serde_json`, `tempfile`, `thiserror` |
+| `oxysol-mcp` | `dev/mcp-server/` | MCP stdio server (`--dev-mcp`, decision T-78) that turns MCP tool calls into dev-bridge JSON commands through a handler injected by `oxysol`: tools `new_game`, `step`, `capture_screenshot` (PNG as MCP image content), `get_state` (the export text as MCP text content), `get_logs` (ring buffer of the last 200 bridge responses) and `quit`; knows no game types (`publish = false`, never linked into default/release `oxysol`) | `rmcp`, `tokio`, `base64`, `serde`, `serde_json`, `tempfile`, `thiserror` |
 | `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `mst`, `scenarios`, `version` | `oxysol-audio` (without `device`), `oxysol-mst`, `oxysol-music`, `midly`, `serde`, `serde_json`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer`; optional `oxysol-core`, `oxysol-tui`, `oxysol-snapshot`, `ratatui` (feature `art` only) |
 
 `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-audio` → `oxysol-music`,
@@ -37,10 +37,11 @@ crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audib
 crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs notation/ (mod.rs card.rs pile.rs moves.rs error.rs tests/) achievements/ (mod.rs counters.rs rules.rs registry.rs)
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
                          (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ and scorpion/ add setup.rs)
-crates/core/src/solver/  mod.rs (API) position_search.rs face.rs hash.rs packed.rs search/ (depth-first, best-first) klondike/ spider/
+crates/core/src/solver/  mod.rs (API) position_search.rs face.rs hash.rs packed.rs search/ (depth-first, best-first, weighted best-first, beam, poll) klondike/ spider/
                          freecell/ pyramid/ yukon/ golf/ tripeaks/ (each: mod.rs position.rs steps.rs tests.rs) tests/
 crates/core/tests/       playout.rs (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)
+                         solver_stop.rs (the cooperative stop of every driver, P8-59)
                          flows/ (per-variant Session scenarios, golden deals, pinned save JSON)
 crates/mst/src/          lib.rs problems.rs tokens.rs headers.rs (+ headers/fields.rs headers/time_order.rs) bars.rs (+ bars/item.rs bars/target.rs bars/timed.rs bars/resolve.rs) compile.rs
 crates/music/src/        lib.rs role.rs sequence.rs synth.rs (+ synth/voice.rs synth/voice_setup.rs) timbre.rs
@@ -244,6 +245,10 @@ Rules of the `Game` contract:
   pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict;
   pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used
   pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Verdict;  // O-115
+  pub struct Report { pub verdict: Verdict, pub nodes: u64, pub stopped: bool }
+  pub const STOP_POLL_NODES: u64 = 1024;                     // candidates between two questions to `stop`
+  pub fn solve_stoppable(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget,
+                         stop: &dyn Fn() -> bool) -> Report; // P8-59, T-70: the cooperative stop
   pub const fn has_model(variant: Variant) -> bool;          // default_budget(variant).is_some(); false: Unknown at once, 0 nodes
   ```
 
@@ -263,6 +268,19 @@ Rules of the `Game` contract:
   start at that position, without `played`; a won position gives `Winnable` with no moves, and an
   illegal move in `played` gives `Unknown`. `solve` is the case with nothing played. The search itself
   (`solver/position_search.rs`, `search_from_piles`) takes only `piles()` and `stock_status()`.
+
+  `solve_stoppable` (P8-59, T-70) is `solve_from` with a report and a stop signal that the caller
+  builds (a cancel flag, a deadline); `oxysol-core` gets no clock, thread or atomic. Every driver
+  (depth-first, best-first, weighted best-first, beam) receives the signal with the engine's
+  finishing moves in one injected `search::Finisher` and asks it through `search::poll::Poll`: at
+  its first candidate child and then once every `STOP_POLL_NODES` candidate children it examines.
+  Every candidate counts, also a duplicate or a dead position that adds no node, and the count is
+  the poll's own, never a bit mask on the node count, so a stretch of duplicates and a driver that
+  starts at any node count (after the depth-first probe of Klondike, between the Spider phases)
+  still ask on time. At the first
+  `true` the search ends within one interval as `Unknown` with `stopped: true`, which proves
+  nothing and must not be stored as a proof; a later phase of a search does not start. A signal
+  that never answers `true` gives the verdict and node count of `solve_from`.
 
   Pure and deterministic: the same input gives the same verdict, moves and node count. `played` and
   then the `Winnable` moves are replayed on a fresh `deal` and must end in `is_won()`, otherwise the
@@ -349,7 +367,7 @@ Piles per game: Klondike `S W F1-F4 T1-T7`; Spider `S F1-F8 T1-T10`; FreeCell `F
 `F1-F4 T1-T7` (Australian Patience adds `S W`); Scorpion `F1-F4 T1-T7 S` (Three Blind Mice
 `F1-F4 T1-T10 R1-R2`); Golf `S W T1-T7`; TriPeaks `S W` and the peaks `P1.1`..`P4.10`.
 
-The export of a game (P8-37, decision T-77) lives in `oxysol` (`src/snapshot.rs`, `src/snapshot/`): one serde structure (`Export`, `Counters`, `PileExport`) written as JSON by `serde_json` or as TOML by `toml`, fields in the P8-34 order (`format`, `game`, `options`, `view`, `counters`, `piles`, `legal_moves`, `rules`, `guide`, and in the full view `seed` and `moves`). `export(&Session, View, Format, elapsed_seconds)` is pure and deterministic — the same game gives the same bytes — and keeps no clock of its own, so the caller passes the measured elapsed time. The player view (the default) masks every face-down card as `XX`, gives the stock only its `count`, and carries no seed, no move history and no redo tail; the full view lists every card, the stock in order, the seed as a decimal string (a `u64` seed can exceed TOML's i64 and JSON reader precision) and the played move codes, which replayed from the seed reproduce the position. The rules text of each game (shortened from `docs/wiki/rules/`) and the guide are assets under `assets/snapshot/`, embedded with `include_str!`; `docs/tech/snapshot.md` describes the format.
+The export of a game (P8-37, decision T-77) lives in `oxysol` (`src/snapshot.rs`, `src/snapshot/`): one serde structure (`Export`, `Counters`, `PileExport`) written as JSON by `serde_json` or as TOML by `toml`, fields in the P8-34 order (`format`, `game`, `options`, `view`, `counters`, `piles`, `legal_moves`, `rules`, `guide`, and in the full view `seed` and `moves`). `export(&Session, View, Format, elapsed_seconds)` is pure and deterministic — the same game gives the same bytes — and keeps no clock of its own, so the caller passes the measured elapsed time. The player view (the default) masks every face-down card as `XX`, gives the stock only its `count`, and carries no seed, no move history and no redo tail; the full view lists every card, the stock in order, the seed as a decimal string (a `u64` seed can exceed TOML's i64 and JSON reader precision) and the played move codes, which replayed from the seed reproduce the position. The rules text of each game (shortened from `docs/wiki/rules/`) and the guide are assets under `assets/snapshot/`, embedded with `include_str!`; `docs/tech/snapshot.md` describes the format. `View` and `Format` are the interface's own pair (`oxysol_tui::ExportView` and `ExportFormat`), re-exported under these names: one definition serves the export, the bridge and the file. Writing the file is `src/snapshot/file.rs` (`FileExporter`), the one place that knows a folder, a clock and a name.
 
 Achievements (`crate::achievements`, O-121, decision T-71) stay pure and depend only on counters, never on history, clocks, files or SQL:
 
@@ -381,6 +399,7 @@ pub struct Deps {
     pub storage: Box<dyn Storage>,
     pub audio: Box<dyn Audio>,
     pub clipboard: Box<dyn Clipboard>,
+    pub exporter: Box<dyn Exporter>,      // writes the export of the game (P8-40); the TUI never sees a file
     pub caps: TerminalCaps,
     pub seeds: Box<dyn FnMut() -> u64>,   // fresh seed for "New game"; a typed seed bypasses it
     pub celebration_seed: u64,            // entertainment RNG seed for win celebrations (T-54)
@@ -650,6 +669,15 @@ pub struct NullClipboard;                                // every copy fails wit
   is wider than the board, but a fixed tail always stays: `?: keys` and `Esc: menu` (while cards are carried Esc
   puts them back, so the tail is `?: keys` only). `screens/board/guidance.rs` builds both rows from the
   controller state and `Session` (`legal_moves`, `hint`, `can_undo`/`can_redo`); no rule is decided in the TUI.
+  `BoardCommand::Export` (key `x`, help group Game, P8-40) writes the export of the running game through
+  `Deps::exporter` (`oxysol_tui::Exporter`, which hands back the file name only; `oxysol` implements it as
+  `snapshot::FileExporter`) and puts that name in the event slot as `board.status.exported`; a failed export
+  says `board.status.export_failed` and the log keeps the cause, and the game goes on. Its mouse button is
+  its row of the Possible moves list, in the side panel and in the window of a narrow screen. The event slot
+  holds one note (`screens/board/status.rs`, `StatusNote`), so the last writer wins: a refusal, an answer of
+  the solver or a hint replaces the export's note and the other way round, and the event row keeps the end
+  of a long name (`clip_start` in `widgets/text.rs`, one cell of `…` in Unicode and `...` in ASCII), so the
+  date, the time and the extension stay readable.
   `BoardCommand::WasteQuickMove` (key `e`, help group Board) obeys `Settings::waste_key` (`WasteKey { Off, SemiAutomatic, Automatic }`
   in `settings/waste_key.rs`, default `Automatic`; `Settings::effective_waste_key()` is `Off` while `quick_move` is
   false, and the board keeps that effective value). With `quick_move` off, `e` refuses with `board.status.quick_off`;
@@ -738,7 +766,7 @@ pub struct NullClipboard;                                // every copy fails wit
   `true`; when off, `a`, `e` and a double-click are refused with `board.status.quick_off`, the `Do:` row and the guide leave
   out quick move and waste quick move, and the moves window shows quick move unavailable with `board.moves.reason.quick_off`), `waste_key` (`WasteKey`, default `Automatic`, an older value loads as `Automatic`, `e` mode while `quick_move` is on) and `no_moves_dialog` (P8-33, default `true`, an older value loads as `true`; when off, `settle` opens nothing by itself, the stuck guidance says the game can no longer be won and offers undo, restart, new game and a hint, and a hint with no legal moves opens the dialog; the switch gates only the by-itself opening, never a hint answer); `settings/aids.rs` holds them as
   `Aids` (a `Copy` value; `Settings::aids()` and `with_aids()`) and `Aid` (one row: label, description and value keys,
-  `toggled`, `stepped`, `value_for`), shared by the Settings screen and the quick options dialog. Settings places the look aids (aura, target marks) on `Cards` and the others (guide panel, possible moves panel, auto-finish, quick move, waste key (`e`), no moves dialog) on `Gameplay` (`O-103`, replacing the old Board and Hints groups). There is one rule everywhere: every change in Settings, in quick options, and via `g` or `v` on the board (`Effect::Apply`) applies at once and saves to `Settings` for all games. The board and the modal layer draw directly with `App::settings` (`ViewCtx::settings`), so changes in Settings reach a paused and resumed game too. `target_marks: false` leaves `Marks::targets`
+  `toggled`, `stepped`, `value_for`), shared by the Settings screen and the quick options dialog. Settings places the look aids (aura, target marks) on `Cards` and the others (guide panel, possible moves panel, auto-finish, quick move, waste key (`e`), no moves dialog) on `Gameplay` (`O-103`, replacing the old Board and Hints groups). `Gameplay` also holds the `winnable_only` row (`Field::WinnableOnly`, P8-56), after no moves dialog and before the game options: the same `Settings::winnable_only` the game selection switches read below, changed through `Effect::Apply` so a flip in either screen shows in the other at once. There is one rule everywhere: every change in Settings, in quick options, and via `g` or `v` on the board (`Effect::Apply`) applies at once and saves to `Settings` for all games. The board and the modal layer draw directly with `App::settings` (`ViewCtx::settings`), so changes in Settings reach a paused and resumed game too. `target_marks: false` leaves `Marks::targets`
   empty (no `+` and no target halo); the focus and the carried run stay marked. *Quick options:* key `o`
   (`BoardCommand::Options`, help group Moves, `board.action.options`) and the footer button `o: options` in the fixed tail
   of the `Do:` row open `Modal::Quick(QuickOptions)` (`widgets/overlay/quick_options.rs`). The dialog holds `sound` (`audio.enabled`, `audio.master`), `music` (`audio.music`), the eight `aids` (`widgets/overlay/quick_aids.rs`), `audio_available`, and two shared `SoundRow` widgets (`widgets/sound_row.rs`). Its rows in order are Sound, Music, Aura, Target marks, Guide panel, Possible moves panel, Auto-finish, Quick move, Waste key (`e`), No moves dialog, followed by the single Close button (Tab, Shift+Tab, Up, Down wrap; Left/Right change a row; Enter and Space press; a click presses; Esc, `o` and Close close). Focus starts on Sound when audio is available (so `o`, Enter mutes and `o`, Enter again restores the level), or on the first usable row (Aura) when there is no sound device. Without a sound device (`!audio_available`), Sound and Music are dimmed when unfocused, stay reachable so their description shows the `settings.audio.*` reason (reusing `settings::unavailable_reason_key`), and editing keys or drags on them change nothing while clicks only focus them. Dependency blocking follows Settings (`settings::dependencies::blocking_switch_parts` and `blocking_aid`): when audio is available and Sound is off, Music is blocked; when Quick move is off, Waste key (`e`) is blocked (dimmed, its value in parentheses, skipped by Up/Down/Tab/Shift+Tab, and clicking it moves focus to its blocking switch without changing settings). After each key or click `App::sync_quick` compares the dialog's `aids`, `sound` and `music` against `App::settings` and applies and saves the updated `Settings` only when a value changed (avoiding redundant writes on a mouse drag within one step). The two sound rows (`Sound`, `Music`) use the shared `widgets/sound_row.rs` widget without the typed field:
@@ -814,8 +842,10 @@ pub struct NullClipboard;                                // every copy fails wit
   refuses `BoardCommand::Undo` and `BoardCommand::Redo` (status `board.status.undo_off`, an illegal-move cue), leaves
   them out of the `Do:` row and the guide panel and adds a "No undo" badge to the game information.
   `Settings::undo_allowed` (default `true`, an older value without the field loads as `true`) is the last
-  choice; the game selection (also the first step of "New game from seed", and of `--seed`) shows `[ Undo: on|off ]`,
-  switched by `GameSelectCommand::ToggleUndo` (`u`) or a click, through `Effect::Apply`. A new game from the board keeps
+  choice; the game selection (also the first step of "New game from seed", and of `--seed`) shows the undo switch
+  `Undo (u): [On]  Off` or `Undo (u):  On  [Off]` (chosen answer bracketed; `menu.switch_label` with `menu.undo_label`),
+  switched by `GameSelectCommand::ToggleUndo` (`u`), the editing keys, a click on an answer (which sets it) or a click
+  on the label (which flips it), through `Effect::Apply`. A new game from the board keeps
   the mode of the running game; "Play this seed again" in the statistics replays the row's own mode.
   *Game menu (P4-09, O-123, P7-60):* the game selection lists the variants under family headings in the fixed order of
   `screens/game_select/catalog.rs` (`Family`, wrapping `oxysol_core::GameFamily` in `GameFamily::ALL` order, with
@@ -867,8 +897,11 @@ pub struct NullClipboard;                                // every copy fails wit
   what T-60 says. A thread that has stopped answers `Unknown` for every query of its lane, so a search never waits for
   ever; when the threads cannot start `main` uses `NullSolver` (answers `Unknown` at once). `App` polls on every input, and
   the event loop's 200 ms tick advances a search. `Settings::winnable_only` (default `false`, an older value without
-  the field loads as `false`) is the option `[ Winnable deals only: on|off ]` of the game selection (focus ring: list,
-  undo toggle, this toggle; a click also switches it), remembered through `Effect::Apply`. *Search:* a new game whose
+  the field loads as `false`) is the option `Winnable deals only (w): [On]  Off` / `…  On  [Off]` of the game selection
+  and the `Winnable deals only` row of Settings `Gameplay` — one label key (`settings.row.winnable_only`) and one pair of
+  state words (`settings.value.on`/`off`) for both screens, the chosen answer bracketed so the state reads by shape
+  (focus ring: list, undo switch, this switch; a click on an answer sets it, a click on the label flips it), remembered
+  through `Effect::Apply`. *Search:* a new game whose
   seed is `None` (`Effect::Start`, from the selection or from the board's "new game") with the option on starts a
   search instead of dealing: `app/search.rs` (state) and `app/deals.rs` (flow) queue
   `SEED_CAP` = 40 fresh seeds from `Deps::seeds`. The progress dialog (`Modal::Text(TextDialog::Search(SearchProgress))`,
@@ -1144,7 +1177,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   window knows (written by a newer version) stays. Stored text that is not a readable JSON object is
   replaced as before.
 - **Command line (T-10, T-28):** `src/cli.rs` parses `--version`, `--help` / `-h`, `--ascii`, `--colors`, `--seed`,
-  `--fullscreen` / `-fs`, `--no-fullscreen` (the last full-screen flag wins), `--priority <level>` and `--new-window` / `-n` by hand (`Cli::new_window`). Under feature `dev-bridge` (`dev-bridge = ["oxysol-tui/dev", "dep:oxysol-snapshot"]`, off by default), `--dev-bridge` (with optional `--dev-log <path>`) starts the synchronous JSON-lines bridge (`src/dev_bridge/`, decision T-42; see `docs/tech/dev-bridge.md`) over `stdin`/`stdout` without touching SQLite or the terminal, emitting layout-linter `warnings` in every bridge response and `"kind":"warning"` entries in `--dev-log` (P8-06). The bridge writes frame images (P7-07, `src/dev_bridge/images.rs` and `capture.rs`) through the injected `oxysol-snapshot` crate (passing `headless.theme().default_rgb()` for the SVG options, and rasterizing the PNG with a font database holding only the embedded `oXySol Mono`, never system fonts), each file written atomically (temporary file in the same folder, then rename); default builds reject both flags as unknown and `--help` never lists them. Under feature `dev-mcp` (`dev-mcp = ["dev-bridge", "dep:oxysol-mcp"]`, decision T-78), `--dev-mcp` serves the same bridge session over MCP on stdio through `oxysol-mcp` (`src/dev_bridge/mcp.rs` injects the shared `step_value` handler; `--dev-bridge` is unchanged): the tools `new_game`, `step`, `capture_screenshot`, `get_logs` and `quit` become bridge commands, one handler serving both transports (see `docs/tech/dev-bridge.md`). `--dev-script <file> --dev-out <dir>` (P7-08, `src/dev_bridge/script.rs`, `manifest.rs`, `entry.rs`; `--dev-viewport <cols>x<rows>` sizes a `start` that names none) runs a scenario file through the same session and log as the bridge, with no `stdin` or terminal: `snapshot` writes numbered frames, and `logs.jsonl` and `manifest.json` (including accumulated `warnings`) go into the output folder. A failing command is recorded, the run goes on, and the exit code is 1; the flags, the folder rules and the manifest are in `docs/tech/dev-bridge.md`. `--version` prints two lines from `src/about.rs`: the effective version (`OXYSOL_VERSION`, T-21, R-23: the metadata version with the patch derived from git, `<version>+src` without git history; computed only by the root `build.rs` with `xtask/src/version_scheme.rs`; the binary gives it to the TUI as `Deps::version` for the main menu label, so `oxysol-tui` has no build script and does not rebuild after a commit; it is also the Windows file version) and the
+  `--fullscreen` / `-fs`, `--no-fullscreen` (the last full-screen flag wins), `--priority <level>` and `--new-window` / `-n` by hand (`Cli::new_window`). Under feature `dev-bridge` (`dev-bridge = ["oxysol-tui/dev", "dep:oxysol-snapshot"]`, off by default), `--dev-bridge` (with optional `--dev-log <path>`) starts the synchronous JSON-lines bridge (`src/dev_bridge/`, decision T-42; see `docs/tech/dev-bridge.md`) over `stdin`/`stdout` without touching SQLite or the terminal, emitting layout-linter `warnings` in every bridge response and `"kind":"warning"` entries in `--dev-log` (P8-06). The bridge writes frame images (P7-07, `src/dev_bridge/images.rs` and `capture.rs`) through the injected `oxysol-snapshot` crate (passing `headless.theme().default_rgb()` for the SVG options, and rasterizing the PNG with a font database holding only the embedded `oXySol Mono`, never system fonts), each file written atomically (temporary file in the same folder, then rename); default builds reject both flags as unknown and `--help` never lists them. Under feature `dev-mcp` (`dev-mcp = ["dev-bridge", "dep:oxysol-mcp"]`, decision T-78), `--dev-mcp` serves the same bridge session over MCP on stdio through `oxysol-mcp` (`src/dev_bridge/mcp.rs` injects the shared `step_value` handler; `--dev-bridge` is unchanged): the tools `new_game`, `step`, `capture_screenshot`, `get_state`, `get_logs` and `quit` become bridge commands, one handler serving both transports (see `docs/tech/dev-bridge.md`). `--dev-script <file> --dev-out <dir>` (P7-08, `src/dev_bridge/script.rs`, `manifest.rs`, `entry.rs`; `--dev-viewport <cols>x<rows>` sizes a `start` that names none) runs a scenario file through the same session and log as the bridge, with no `stdin` or terminal: `snapshot` writes numbered frames, and `logs.jsonl` and `manifest.json` (including accumulated `warnings`) go into the output folder. A failing command is recorded, the run goes on, and the exit code is 1; the flags, the folder rules and the manifest are in `docs/tech/dev-bridge.md`. `--version` prints two lines from `src/about.rs`: the effective version (`OXYSOL_VERSION`, T-21, R-23: the metadata version with the patch derived from git, `<version>+src` without git history; computed only by the root `build.rs` with `xtask/src/version_scheme.rs`; the binary gives it to the TUI as `Deps::version` for the main menu label, so `oxysol-tui` has no build script and does not rebuild after a commit; it is also the Windows file version) and the
   copyright with the license, built from `CARGO_PKG_AUTHORS` and `CARGO_PKG_LICENSE` through `cli.version_legal`. With `--new-window`, `main` starts only the log and calls
   `new_window::open`, which tries the plans of `new_window::plans(&Context)` in order and returns; the parent exits
   with 0, or with 2 (`AppError::NewWindow`) when no console could be started. `Context` holds the OS

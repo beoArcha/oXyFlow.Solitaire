@@ -83,6 +83,7 @@ pub(crate) const fn dependent_switch(
         | Field::ReducedMotion
         | Field::AuraStyle
         | Field::Priority
+        | Field::WinnableOnly
         | Field::GameOption(..)
         | Field::Font(..)
         | Field::ClearHistory => None,

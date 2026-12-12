@@ -1,6 +1,7 @@
 //! Depth-first search with a visited set: children in the order of [`Model::steps`], one clone per
 //! child, memory proportional to the depth plus the visited keys.
 
+use super::poll::Poll;
 use super::step_buf::StepBuf;
 use super::visited::{VisitedKey, VisitedSet, VisitedTable};
 use super::{Finisher, Model, Outcome, Searched, solution};
@@ -92,6 +93,7 @@ fn search_with<M: Model, V: VisitedSet<M::Key>>(
 ) -> (Searched, V) {
     seen.insert(root.key());
     let mut nodes = 1u64;
+    let mut poll = Poll::new(finish.stop);
     let mut arena = Arena {
         steps: Vec::new(),
         scratch: StepBuf::new(),
@@ -116,6 +118,15 @@ fn search_with<M: Model, V: VisitedSet<M::Key>>(
             continue;
         };
         top.next += 1;
+        if poll.stopped() {
+            return (
+                Searched {
+                    outcome: Outcome::Stopped,
+                    nodes,
+                },
+                seen,
+            );
+        }
         let mut child = top.state.clone();
         sink.clear();
         child.apply(step, &mut sink);
