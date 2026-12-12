@@ -6,7 +6,7 @@
 use super::poll::Poll;
 use super::step_buf::StepBuf;
 use super::store::{NodeArena, StateCodec, Whole};
-use super::{Finisher, Model, PrunedOutcome, PrunedSearched, solution};
+use super::{Hooks, Model, PrunedOutcome, PrunedSearched, solution};
 use crate::moves::Move;
 use crate::solver::hash::{Seen, seen_with_budget};
 
@@ -33,7 +33,7 @@ struct Beam<'a, M: Model, C: StateCodec<M>> {
     used: u64,
     limit: u64,
     config: BeamConfig<M>,
-    finish: Finisher<'a>,
+    hooks: Hooks<'a>,
     poll: Poll<'a>,
     seen: Seen<M::Key>,
     arena: NodeArena<'a, M, C>,
@@ -49,11 +49,11 @@ pub(in crate::solver) fn search<M: Model, C: StateCodec<M>>(
     used: u64,
     limit: u64,
     config: BeamConfig<M>,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> PrunedSearched {
     match codec {
-        Some(codec) => search_stored(root, prefix, codec, used, limit, config, finish),
-        None => search_stored(root, prefix, &Whole, used, limit, config, finish),
+        Some(codec) => search_stored(root, prefix, codec, used, limit, config, hooks),
+        None => search_stored(root, prefix, &Whole, used, limit, config, hooks),
     }
 }
 
@@ -64,7 +64,7 @@ fn search_stored<M: Model, C: StateCodec<M>>(
     used: u64,
     limit: u64,
     config: BeamConfig<M>,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> PrunedSearched {
     let mut seen = seen_with_budget(limit.saturating_sub(used));
     seen.insert(root.key());
@@ -81,8 +81,8 @@ fn search_stored<M: Model, C: StateCodec<M>>(
         used,
         limit,
         config,
-        finish,
-        poll: Poll::new(finish.stop),
+        hooks,
+        poll: Poll::new(hooks.stop),
         seen,
         arena,
         candidates: StepBuf::new(),
@@ -174,7 +174,7 @@ impl<M: Model, C: StateCodec<M>> Beam<'_, M, C> {
             return Some(self.out_of_budget());
         };
         path.push(step);
-        let moves = solution(self.root, self.prefix, &path, child, self.finish)?;
+        let moves = solution(self.root, self.prefix, &path, child, self.hooks)?;
         Some(PrunedSearched {
             outcome: PrunedOutcome::Won(moves),
             nodes: self.used,

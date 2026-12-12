@@ -8,7 +8,7 @@ pub(in crate::solver) use depth_first::search_with_table as run_depth_first_tabl
 
 use super::store::{StateCodec, Whole};
 use super::{
-    Finisher, Model, Outcome, PrunedSearched, Searched, Strategy, poll, solution, step_buf, store,
+    Hooks, Model, Outcome, PrunedSearched, Searched, Strategy, poll, solution, step_buf, store,
     visited,
 };
 use crate::moves::Move;
@@ -29,11 +29,11 @@ fn dead_root() -> Searched {
 }
 
 /// `start` after its safe moves, and those moves, or the answer when it is already won or dead.
-fn settled<M: Model>(start: &M, finish: Finisher) -> Result<(M, Vec<Move>), Searched> {
+fn settled<M: Model>(start: &M, hooks: Hooks) -> Result<(M, Vec<Move>), Searched> {
     let mut root = start.clone();
     let mut prefix = Vec::new();
     root.settle(&mut prefix);
-    if let Some(moves) = solution(&root, &prefix, &[], &root, finish) {
+    if let Some(moves) = solution(&root, &prefix, &[], &root, hooks) {
         return Err(Searched {
             outcome: Outcome::Won(moves),
             nodes: 1,
@@ -50,9 +50,9 @@ pub(super) fn search_depth_first_default<M: Model>(
     root: &M,
     prefix: &[Move],
     budget: u64,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Searched {
-    depth_first::search(root, prefix, budget, finish)
+    depth_first::search(root, prefix, budget, hooks)
 }
 
 /// Default best-first driver for [`Model::search_best_first`]; the root is settled and alive.
@@ -60,9 +60,9 @@ pub(super) fn search_best_first_default<M: Model>(
     root: &M,
     prefix: &[Move],
     budget: u64,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Searched {
-    best_first::search(root, prefix, &Whole, budget, finish)
+    best_first::search(root, prefix, &Whole, budget, hooks)
 }
 
 /// Searches from `start` with at most `budget` positions generated (the first one included).
@@ -70,15 +70,15 @@ pub(in crate::solver) fn run<M: Model>(
     strategy: Strategy,
     start: &M,
     budget: u64,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Searched {
-    let (root, prefix) = match settled(start, finish) {
+    let (root, prefix) = match settled(start, hooks) {
         Ok(settled) => settled,
         Err(done) => return done,
     };
     match strategy {
-        Strategy::DepthFirst => root.search_depth_first(&prefix, budget, finish),
-        Strategy::BestFirst => root.search_best_first(&prefix, budget, finish),
+        Strategy::DepthFirst => root.search_depth_first(&prefix, budget, hooks),
+        Strategy::BestFirst => root.search_best_first(&prefix, budget, hooks),
     }
 }
 
@@ -87,10 +87,10 @@ pub(in crate::solver) fn run<M: Model>(
 pub(in crate::solver) fn run_pruned<M: Model>(
     start: &M,
     budget: u64,
-    finish: Finisher,
-    plan: impl FnOnce(&M, &[Move], u64, Finisher) -> PrunedSearched,
+    hooks: Hooks,
+    plan: impl FnOnce(&M, &[Move], u64, Hooks) -> PrunedSearched,
 ) -> Searched {
-    let (root, prefix) = match settled(start, finish) {
+    let (root, prefix) = match settled(start, hooks) {
         Ok(settled) => settled,
         Err(done) => return done,
     };
@@ -100,7 +100,7 @@ pub(in crate::solver) fn run_pruned<M: Model>(
             nodes: budget.min(1),
         };
     }
-    plan(&root, &prefix, budget, finish).into_searched()
+    plan(&root, &prefix, budget, hooks).into_searched()
 }
 
 /// The best-first search keeping whole positions, for tests that compare a packed store against
@@ -109,13 +109,13 @@ pub(in crate::solver) fn run_pruned<M: Model>(
 pub(in crate::solver) fn run_best_first_whole<M: Model>(
     start: &M,
     budget: u64,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Searched {
-    let (root, prefix) = match settled(start, finish) {
+    let (root, prefix) = match settled(start, hooks) {
         Ok(settled) => settled,
         Err(done) => return done,
     };
-    best_first::search(&root, &prefix, &Whole, budget, finish)
+    best_first::search(&root, &prefix, &Whole, budget, hooks)
 }
 
 /// The best-first search with its positions in the store `store_for` makes for the settled root.
@@ -125,13 +125,13 @@ pub(in crate::solver) fn run_stored<M: Model, C: StateCodec<M>>(
     start: &M,
     codec_for: impl FnOnce(&M) -> Option<C>,
     budget: u64,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Searched {
-    let (root, prefix) = match settled(start, finish) {
+    let (root, prefix) = match settled(start, hooks) {
         Ok(settled) => settled,
         Err(done) => return done,
     };
-    run_stored_settled(&root, &prefix, codec_for, budget, finish)
+    run_stored_settled(&root, &prefix, codec_for, budget, hooks)
 }
 
 /// Runs a short depth-first pass of at most `dfs_budget` positions before the stored best-first
@@ -141,13 +141,13 @@ pub(in crate::solver) fn run_depth_first_then_stored<M: Model, C: StateCodec<M>>
     dfs_budget: u64,
     codec_for: impl FnOnce(&M) -> Option<C>,
     budget: u64,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Searched {
-    let (root, prefix) = match settled(start, finish) {
+    let (root, prefix) = match settled(start, hooks) {
         Ok(settled) => settled,
         Err(done) => return done,
     };
-    let probe = depth_first::search(&root, &prefix, budget.min(dfs_budget), finish);
+    let probe = depth_first::search(&root, &prefix, budget.min(dfs_budget), hooks);
     match probe.outcome {
         Outcome::OutOfBudget => {}
         Outcome::Won(_) | Outcome::Exhausted(_) | Outcome::Stopped => return probe,
@@ -156,7 +156,7 @@ pub(in crate::solver) fn run_depth_first_then_stored<M: Model, C: StateCodec<M>>
     if remaining == 0 {
         return probe;
     }
-    let mut best = run_stored_settled(&root, &prefix, codec_for, remaining, finish);
+    let mut best = run_stored_settled(&root, &prefix, codec_for, remaining, hooks);
     best.nodes += probe.nodes;
     best
 }
@@ -167,10 +167,10 @@ pub(in crate::solver) fn run_stored_settled<M: Model, C: StateCodec<M>>(
     prefix: &[Move],
     codec_for: impl FnOnce(&M) -> Option<C>,
     budget: u64,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Searched {
     match codec_for(root) {
-        Some(codec) => best_first::search(root, prefix, &codec, budget, finish),
-        None => best_first::search(root, prefix, &Whole, budget, finish),
+        Some(codec) => best_first::search(root, prefix, &codec, budget, hooks),
+        None => best_first::search(root, prefix, &Whole, budget, hooks),
     }
 }

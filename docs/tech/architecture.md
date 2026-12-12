@@ -275,7 +275,7 @@ Rules of the `Game` contract:
   `solve_stoppable` (P8-59, T-70) is `solve_from` with a report and a stop signal that the caller
   builds (a cancel flag, a deadline); `oxysol-core` gets no clock, thread or atomic. Every driver
   (depth-first, best-first, weighted best-first, beam) receives the signal with the engine's
-  finishing moves in one injected `search::Finisher` and asks it through `search::poll::Poll`: at
+  finishing moves in one injected `search::Hooks` and asks it through `search::poll::Poll`: at
   its first candidate child and then once every `STOP_POLL_NODES` candidate children it examines.
   Every candidate counts, also a duplicate or a dead position that adds no node, and the count is
   the poll's own, never a bit mask on the node count, so a stretch of duplicates and a driver that

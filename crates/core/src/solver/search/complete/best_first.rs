@@ -5,7 +5,7 @@
 use super::poll::Poll;
 use super::step_buf::StepBuf;
 use super::store::{NodeArena, OpenHeap, StateCodec};
-use super::{Finisher, Model, Outcome, Searched, exhausted, solution};
+use super::{Hooks, Model, Outcome, Searched, exhausted, solution};
 use crate::moves::Move;
 use crate::solver::hash::seen_with_budget;
 
@@ -22,7 +22,7 @@ pub(super) fn search<M: Model, C: StateCodec<M>>(
     prefix: &[Move],
     codec: &C,
     budget: u64,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Searched {
     let mut seen = seen_with_budget(budget);
     seen.insert(root.key());
@@ -33,7 +33,7 @@ pub(super) fn search<M: Model, C: StateCodec<M>>(
     };
     open.push(root.score(), root_id);
     let mut steps = StepBuf::new();
-    let mut poll = Poll::new(finish.stop);
+    let mut poll = Poll::new(hooks.stop);
     while let Some(id) = open.pop() {
         steps.clear();
         let Some((parent, depth)) = arena.restore(id) else {
@@ -57,7 +57,7 @@ pub(super) fn search<M: Model, C: StateCodec<M>>(
                     return end(&arena, Outcome::OutOfBudget);
                 };
                 path.push(step);
-                if let Some(moves) = solution(root, prefix, &path, &child, finish) {
+                if let Some(moves) = solution(root, prefix, &path, &child, hooks) {
                     return Searched {
                         outcome: Outcome::Won(moves),
                         nodes: arena.len() as u64 + 1,

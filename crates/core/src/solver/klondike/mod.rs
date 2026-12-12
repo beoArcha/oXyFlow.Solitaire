@@ -19,7 +19,7 @@ use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, rank, suit};
 use crate::solver::search::{
-    Finisher, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_then_stored,
+    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_then_stored,
     run_stored_settled,
 };
 use layout::Layout;
@@ -47,8 +47,8 @@ fn transfer(from: PileRef, to: PileRef, count: usize) -> Move {
 /// without building the best-first heap and lowers Unknown on seeds 0-199 more than 2k or 10k.
 const DFS_PASS_NODES: u64 = 5_000;
 
-pub(in crate::solver) fn search(start: &Position, budget: u64, finish: Finisher) -> Searched {
-    run_depth_first_then_stored(start, DFS_PASS_NODES, Layout::of, budget, finish)
+pub(in crate::solver) fn search(start: &Position, budget: u64, hooks: Hooks) -> Searched {
+    run_depth_first_then_stored(start, DFS_PASS_NODES, Layout::of, budget, hooks)
 }
 
 impl Position {
@@ -213,7 +213,7 @@ impl Model for Position {
         self.talon.is_empty() && self.hidden.iter().all(|&hidden| hidden == 0)
     }
 
-    fn search_best_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
-        run_stored_settled(self, prefix, Layout::of, budget, finish)
+    fn search_best_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
+        run_stored_settled(self, prefix, Layout::of, budget, hooks)
     }
 }

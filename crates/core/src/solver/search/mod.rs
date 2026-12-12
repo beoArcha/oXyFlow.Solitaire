@@ -122,14 +122,14 @@ pub(super) trait Model: Clone {
     /// Runs the depth-first search; the root is settled and alive. High-budget depth-first
     /// families override this via [`run_depth_first_table`]; the default uses the reserved
     /// `HashSet`.
-    fn search_depth_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
-        complete::search_depth_first_default(self, prefix, budget, finish)
+    fn search_depth_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
+        complete::search_depth_first_default(self, prefix, budget, hooks)
     }
 
     /// Runs the best-first search; the root is settled and alive. Models with a packed layout
     /// override this via [`run_stored_settled`]; the default keeps whole positions.
-    fn search_best_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
-        complete::search_best_first_default(self, prefix, budget, finish)
+    fn search_best_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
+        complete::search_best_first_default(self, prefix, budget, hooks)
     }
 }
 
@@ -190,7 +190,7 @@ pub(super) enum Strategy {
 /// and `stop` says that the caller no longer wants the answer. The drivers ask `stop` every
 /// [`STOP_POLL_NODES`](crate::solver::STOP_POLL_NODES) candidate children they examine.
 #[derive(Clone, Copy)]
-pub(super) struct Finisher<'a> {
+pub(super) struct Hooks<'a> {
     pub(super) finish: &'a dyn Fn(&[Move]) -> Option<Vec<Move>>,
     pub(super) stop: &'a dyn Fn() -> bool,
 }
@@ -201,7 +201,7 @@ pub(super) fn solution<M: Model>(
     prefix: &[Move],
     steps: &[M::Step],
     at: &M,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Option<Vec<Move>> {
     let won = at.is_won();
     if !won && !at.may_finish() {
@@ -215,6 +215,6 @@ pub(super) fn solution<M: Model>(
     if won {
         return Some(moves);
     }
-    moves.extend((finish.finish)(&moves)?);
+    moves.extend((hooks.finish)(&moves)?);
     Some(moves)
 }

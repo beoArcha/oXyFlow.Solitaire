@@ -12,7 +12,7 @@ pub(in crate::solver) use position::Position;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::search::{
-    Finisher, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_table,
+    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_table,
 };
 use position::PLACES;
 pub(in crate::solver) use steps::Step;
@@ -86,7 +86,7 @@ impl Model for Position {
         Position::is_dead(self)
     }
 
-    fn search_depth_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
-        run_depth_first_table(self, prefix, budget, finish)
+    fn search_depth_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
+        run_depth_first_table(self, prefix, budget, hooks)
     }
 }

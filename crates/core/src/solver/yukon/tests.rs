@@ -4,7 +4,7 @@ use crate::game::{Variant, YukonRules};
 use crate::pile::PileSnapshot;
 use crate::solver::face::{KING, RANKS, rank, suit};
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{NO_FINISH, check_steps, pile, run_of, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, check_steps, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
 
 pub(super) const FAMILY: [YukonRules; 5] = [
@@ -78,7 +78,7 @@ fn buried_ace() -> Vec<PileSnapshot> {
 fn a_position_with_no_way_out_is_exhausted() {
     for rules in [YukonRules::Russian, YukonRules::Australian] {
         let position = Position::from_piles(rules, &buried_ace()).unwrap();
-        let searched = run(Strategy::DepthFirst, &position, 1_000, NO_FINISH);
+        let searched = run(Strategy::DepthFirst, &position, 1_000, NO_HOOKS);
         assert!(
             matches!(searched.outcome, Outcome::Exhausted(_)),
             "{rules:?}"
@@ -90,7 +90,7 @@ fn a_position_with_no_way_out_is_exhausted() {
 fn kings_and_queens_back_from_their_foundations_free_the_buried_ace() {
     for rules in [YukonRules::Classic, YukonRules::Moosehide] {
         let position = Position::from_piles(rules, &buried_ace()).unwrap();
-        let searched = run(Strategy::DepthFirst, &position, 1_000, NO_FINISH);
+        let searched = run(Strategy::DepthFirst, &position, 1_000, NO_HOOKS);
         assert!(matches!(searched.outcome, Outcome::Won(_)), "{rules:?}");
     }
 }
@@ -110,7 +110,7 @@ fn spades_in_every_column() -> Vec<PileSnapshot> {
 fn a_moosehide_position_with_no_way_out_is_exhausted() {
     for rules in [YukonRules::Moosehide, YukonRules::Classic] {
         let position = Position::from_piles(rules, &spades_in_every_column()).unwrap();
-        let searched = run(Strategy::DepthFirst, &position, 1_000, NO_FINISH);
+        let searched = run(Strategy::DepthFirst, &position, 1_000, NO_HOOKS);
         assert!(
             matches!(searched.outcome, Outcome::Exhausted(_)),
             "{rules:?}"
@@ -129,7 +129,7 @@ fn an_empty_column_frees_the_ace_and_wins() {
     ));
     for rules in FAMILY {
         let position = Position::from_piles(rules, &piles).unwrap();
-        let searched = run(Strategy::DepthFirst, &position, 1_000, NO_FINISH);
+        let searched = run(Strategy::DepthFirst, &position, 1_000, NO_HOOKS);
         assert!(matches!(searched.outcome, Outcome::Won(_)), "{rules:?}");
     }
 }

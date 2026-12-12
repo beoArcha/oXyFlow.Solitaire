@@ -133,14 +133,14 @@ fn search_with_fault(root: &Position, keeps_left: u32, restores_left: u32) -> Se
             restores_left: Cell::new(restores_left),
         })
     };
-    run_stored(root, faulty, 1_000, NO_FINISH)
+    run_stored(root, faulty, 1_000, NO_HOOKS)
 }
 
 #[test]
 fn a_damaged_position_ends_the_search_without_a_proof() {
     let root = dead_end();
     assert!(matches!(
-        run(Strategy::BestFirst, &root, 1_000, NO_FINISH).outcome,
+        run(Strategy::BestFirst, &root, 1_000, NO_HOOKS).outcome,
         Outcome::Exhausted(_)
     ));
     let searched = search_with_fault(&root, NEVER, 0);
@@ -152,7 +152,7 @@ fn a_damaged_position_ends_the_search_without_a_proof() {
 fn a_position_that_cannot_be_kept_ends_the_search_without_a_proof() {
     let root = dead_end();
     assert!(matches!(
-        run(Strategy::BestFirst, &root, 1_000, NO_FINISH).outcome,
+        run(Strategy::BestFirst, &root, 1_000, NO_HOOKS).outcome,
         Outcome::Exhausted(_)
     ));
     let searched = search_with_fault(&root, 0, NEVER);

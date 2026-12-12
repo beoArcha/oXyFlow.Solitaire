@@ -3,7 +3,7 @@
 
 use crate::game::{StockStatus, SuitCount, Variant};
 use crate::pile::PileSnapshot;
-use crate::solver::search::{self, Finisher, Model, Outcome, Searched, Strategy};
+use crate::solver::search::{self, Hooks, Model, Outcome, Searched, Strategy};
 use crate::solver::{SolveBudget, freecell, golf, klondike, pyramid, spider, tripeaks, yukon};
 
 fn unknown() -> Searched {
@@ -20,11 +20,11 @@ pub(super) fn search_from_piles(
     piles: &[PileSnapshot],
     stock_status: Option<StockStatus>,
     budget: SolveBudget,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Searched {
     match variant {
         Variant::Klondike(draw) => match klondike::Position::from_piles(draw, piles) {
-            Some(start) => klondike::search(&start, budget.nodes, finish),
+            Some(start) => klondike::search(&start, budget.nodes, hooks),
             None => unknown(),
         },
         Variant::FreeCell(rules) => solve_model(
@@ -32,10 +32,10 @@ pub(super) fn search_from_piles(
             freecell::Position::cells_in_piles(piles)
                 .and_then(|cells| freecell::Position::from_piles(rules, cells, piles)),
             budget,
-            finish,
+            hooks,
         ),
         Variant::Spider(suits) => {
-            solve_spider(suits, spider::Position::from_piles(piles), budget, finish)
+            solve_spider(suits, spider::Position::from_piles(piles), budget, hooks)
         }
         Variant::Pyramid(rules) => {
             let recycles = stock_status.and_then(|status| status.recycles_left);
@@ -43,27 +43,27 @@ pub(super) fn search_from_piles(
                 Strategy::DepthFirst,
                 pyramid::Position::from_piles(rules, piles, recycles.unwrap_or(0)),
                 budget,
-                finish,
+                hooks,
             )
         }
         Variant::Yukon(rules) => solve_model(
             Strategy::DepthFirst,
             yukon::Position::from_piles(rules, piles),
             budget,
-            finish,
+            hooks,
         ),
         Variant::Scorpion(_) => unknown(),
         Variant::Golf => solve_model(
             Strategy::DepthFirst,
             golf::Position::from_piles(piles),
             budget,
-            finish,
+            hooks,
         ),
         Variant::TriPeaks => solve_model(
             Strategy::DepthFirst,
             tripeaks::Position::from_piles(piles),
             budget,
-            finish,
+            hooks,
         ),
     }
 }
@@ -74,10 +74,10 @@ fn solve_model<M: Model>(
     strategy: Strategy,
     start: Option<M>,
     budget: SolveBudget,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Searched {
     match start {
-        Some(start) => search::run(strategy, &start, budget.nodes, finish),
+        Some(start) => search::run(strategy, &start, budget.nodes, hooks),
         None => unknown(),
     }
 }
@@ -88,15 +88,15 @@ fn solve_spider(
     suits: SuitCount,
     start: Option<spider::Position>,
     budget: SolveBudget,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Searched {
     let Some(start) = start else {
         return unknown();
     };
     match suits {
-        SuitCount::One => search::run(Strategy::DepthFirst, &start, budget.nodes, finish),
+        SuitCount::One => search::run(Strategy::DepthFirst, &start, budget.nodes, hooks),
         SuitCount::Two | SuitCount::Four => {
-            search::run_pruned(&start, budget.nodes, finish, spider::search_multi)
+            search::run_pruned(&start, budget.nodes, hooks, spider::search_multi)
         }
     }
 }

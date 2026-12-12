@@ -3,7 +3,7 @@ use crate::game::{Game, Variant};
 use crate::games::tripeaks::POSITIONS;
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{NO_FINISH, check_steps, pile, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, check_steps, pile, same_moves, walk};
 use std::collections::HashSet;
 
 fn make(game: &dyn Game) -> Option<Position> {
@@ -31,7 +31,7 @@ fn table(slots: &[((u8, u8), &str)], stock: &str, waste: &str) -> Vec<PileSnapsh
 
 fn search(piles: &[PileSnapshot]) -> Outcome {
     let position = Position::from_piles(piles).unwrap();
-    run(Strategy::DepthFirst, &position, 100_000, NO_FINISH).outcome
+    run(Strategy::DepthFirst, &position, 100_000, NO_HOOKS).outcome
 }
 
 #[test]
@@ -100,7 +100,7 @@ fn dead_child_is_pruned_before_being_counted_and_steps_stays_pure() {
     let live_piles = table(&[((3, 0), "9S"), ((3, 1), "5H")], "7C", "6D");
     let live = Position::from_piles(&live_piles).unwrap();
     assert!(!Model::is_dead(&live));
-    let searched = run(Strategy::DepthFirst, &live, 100, NO_FINISH);
+    let searched = run(Strategy::DepthFirst, &live, 100, NO_HOOKS);
     assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
     assert_eq!(searched.nodes, 2);
 }

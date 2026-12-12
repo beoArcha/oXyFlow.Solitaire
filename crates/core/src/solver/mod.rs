@@ -33,7 +33,7 @@ use crate::game::{
 };
 use crate::moves::Move;
 use position_search::search_from_piles;
-use search::{Finisher, Outcome};
+use search::{Hooks, Outcome};
 
 /// What the solver found out about a deal or a position.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -191,17 +191,11 @@ pub(in crate::solver) fn report_from_with(
         return at_once(Verdict::Winnable { moves: Vec::new() });
     }
     let finish = |moves: &[Move]| finishing_tail(variant, seed, options, played, moves);
-    let finisher = Finisher {
+    let hooks = Hooks {
         finish: &finish,
         stop,
     };
-    let searched = search_from_piles(
-        variant,
-        &game.piles(),
-        game.stock_status(),
-        budget,
-        finisher,
-    );
+    let searched = search_from_piles(variant, &game.piles(), game.stock_status(), budget, hooks);
     let stopped = matches!(searched.outcome, Outcome::Stopped);
     let verdict = match searched.outcome {
         Outcome::Won(moves)

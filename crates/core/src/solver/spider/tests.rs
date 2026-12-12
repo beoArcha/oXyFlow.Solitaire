@@ -2,7 +2,7 @@ use super::*;
 use crate::game::{Game, SuitCount, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, PrunedOutcome, Strategy, run, run_pruned};
-use crate::solver::tests::{NO_FINISH, check_steps, pile, run_of, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, check_steps, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
 
 const SUITS: [SuitCount; 3] = [SuitCount::One, SuitCount::Two, SuitCount::Four];
@@ -61,7 +61,7 @@ fn the_last_run_without_its_ace_is_a_dead_end() {
         pile(PileRef::Tableau(3), "", "9S"),
     ]);
     let position = Position::from_piles(&piles).unwrap();
-    let searched = run(Strategy::DepthFirst, &position, 10_000, NO_FINISH);
+    let searched = run(Strategy::DepthFirst, &position, 10_000, NO_HOOKS);
     assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
 }
 
@@ -75,7 +75,7 @@ fn the_last_run_with_its_ace_is_won_and_collected() {
     ]);
     let position = Position::from_piles(&piles).unwrap();
     assert_eq!(position.removed, 7);
-    let searched = run(Strategy::DepthFirst, &position, 10_000, NO_FINISH);
+    let searched = run(Strategy::DepthFirst, &position, 10_000, NO_HOOKS);
     assert!(matches!(searched.outcome, Outcome::Won(_)));
 }
 
@@ -109,7 +109,7 @@ fn multi_suit_search_never_reports_exhausted() {
         pile(PileRef::Tableau(3), "", "9S"),
     ]);
     let position = Position::from_piles(&piles).unwrap();
-    let searched = run_pruned(&position, 10_000, NO_FINISH, super::search_multi);
+    let searched = run_pruned(&position, 10_000, NO_HOOKS, super::search_multi);
     assert!(matches!(searched.outcome, Outcome::OutOfBudget));
 }
 
@@ -139,7 +139,7 @@ fn position_with_stock_and_under_ten_tableau_cards_is_dead() {
     ];
     let position = Position::from_piles(&piles).unwrap();
     assert!(position.is_dead());
-    let searched = run_pruned(&position, 10_000, NO_FINISH, super::search_multi);
+    let searched = run_pruned(&position, 10_000, NO_HOOKS, super::search_multi);
     assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
     assert_eq!(searched.nodes, 1);
     for suits in [SuitCount::Two, SuitCount::Four] {
@@ -148,11 +148,11 @@ fn position_with_stock_and_under_ten_tableau_cards_is_dead() {
             &piles,
             None,
             crate::solver::SolveBudget::nodes(10_000),
-            NO_FINISH,
+            NO_HOOKS,
         );
         assert!(matches!(via_piles.outcome, Outcome::Exhausted(_)));
         assert_eq!(via_piles.nodes, 1);
     }
-    let direct = super::search_multi(&position, &[], 1, NO_FINISH);
+    let direct = super::search_multi(&position, &[], 1, NO_HOOKS);
     assert!(matches!(direct.outcome, PrunedOutcome::OutOfBudget));
 }
