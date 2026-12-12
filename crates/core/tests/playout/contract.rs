@@ -12,9 +12,9 @@ use super::options::option_sets;
 
 /// Seeds `0..BASE_SEEDS` are played for every variant.
 const BASE_SEEDS: u64 = 1;
-/// The first step count that reaches every pinned kind: Klondike Draw 3 plays Foundation-Tableau
-/// first at step 35 (zero-based) on seed 0.
-const MAX_STEPS: usize = 36;
+/// Every pinned kind appears within 36 steps. The rest lets a Klondike game turn its stock over,
+/// where the pass limits start to matter, and a Spider game complete a run.
+const MAX_STEPS: usize = 200;
 const PROBE_EVERY: usize = 5;
 const PROBES_DRAWN: usize = 32;
 const PROBES_KEPT: usize = 8;
@@ -85,9 +85,12 @@ fn family_of(variant: Variant) -> GameFamily {
         ) => GameFamily::FreeCell,
         Variant::Pyramid(PyramidRules::Relaxed | PyramidRules::Classic) => GameFamily::Pyramid,
         Variant::Yukon(
-            YukonRules::Classic | YukonRules::Russian | YukonRules::Alaska | YukonRules::Moosehide,
+            YukonRules::Classic
+            | YukonRules::Russian
+            | YukonRules::Alaska
+            | YukonRules::Moosehide
+            | YukonRules::Australian,
         ) => GameFamily::Yukon,
-        Variant::Yukon(YukonRules::Australian) => GameFamily::Yukon,
         Variant::Scorpion(
             ScorpionRules::Classic | ScorpionRules::Wasp | ScorpionRules::ThreeBlindMice,
         ) => GameFamily::Scorpion,
@@ -152,7 +155,6 @@ fn check_variant_and_seed(
     play_out(&mut session, &ids, &mut rng, &mut check);
 
     let finished = session.game().piles();
-    let label = format!("{variant:?} {options:?} seed {seed}");
     let restored = Session::restore(session.record());
     assert!(
         restored.is_ok(),

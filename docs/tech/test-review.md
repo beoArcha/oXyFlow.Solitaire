@@ -317,7 +317,7 @@ The seed and step cost, measured on this machine:
 | | Games | Steps | Time |
 |---|---|---|---|
 | before | 1050 (21 variants x 50 seeds) | up to 200 each | 10.34-14.34 s (three runs) |
-| after | 54 | 1,307 in total, at most 36 each | 0.20-0.25 s (three runs) |
+| after | 54 | 4,535 in total, at most 200 each | 0.33 s |
 
 The 500-seed measurement with the same probe sequence found that every kind appears on seed 0 except
 FreeCell Classic/BakersGame `Tableau-Tableau` (first seed 1, in 481/397 of 500 games), FreeCell
@@ -325,7 +325,11 @@ EightOff `Tableau-Foundation` (seed 2, 371/500) and `Cell-Foundation` (seed 1, 2
 Seahaven `Cell-Foundation` (seed 5, 190/500), Pyramid Relaxed/Classic `Remove{Waste,None}` (seed 2,
 272/222), Yukon Russian `Foundation-Tableau` (seed 2, 154/500), and Yukon Australian
 `Foundation-Tableau` (seed 3, 336/500). Those are the extra seed lists; Klondike Draw 3 needs 36
-steps because `Foundation-Tableau` first appears at step 35. `forced_finish()` returned `None` at every
+steps because `Foundation-Tableau` first appears at step 35. The limit is 200 steps all the same: at 36
+the Klondike games with three passes or any card on an empty column were the default game again, move
+for move, because the stock had not been turned over yet. At 200 the pass limits change the game and
+Spider One Suit completes runs. Two options still never change a random game here: `spider_deal_empty`
+(no column is empty while the stock has cards) and `klondike_any_empty` in Draw 3. `forced_finish()` returned `None` at every
 probe and last position of the 54 games, so each variant reports 0 finishes; PR 3 is where a solved
 deal proves that branch.
 
