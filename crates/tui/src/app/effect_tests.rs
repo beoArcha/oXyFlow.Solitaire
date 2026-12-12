@@ -321,6 +321,7 @@ fn entering_and_leaving_the_board_updates_audio_in_game_state() {
     use crate::audio::{Audio, AudioChannel, AudioStatus};
     use crate::caps::TerminalCaps;
     use crate::clipboard::NullClipboard;
+    use crate::export::NullExporter;
     use crate::solver::NullSolver;
     use crate::storage::memory::MemoryStorage;
     use crate::test_support::{TEST_VERSION, sound_styles};
@@ -345,6 +346,7 @@ fn entering_and_leaving_the_board_updates_audio_in_game_state() {
         storage: Box::new(MemoryStorage::new()),
         audio: Box::new(TrackInGame(std::rc::Rc::clone(&states))),
         clipboard: Box::new(NullClipboard),
+        exporter: Box::new(NullExporter),
         caps: TerminalCaps {
             color: crate::caps::ColorDepth::TrueColor,
             unicode: true,

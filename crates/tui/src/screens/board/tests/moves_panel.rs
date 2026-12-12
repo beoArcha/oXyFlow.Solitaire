@@ -412,7 +412,7 @@ fn a_game_lists_stock_and_waste_moves_only_when_allowed_by_variant_spec() {
         );
     }
     let freecell = start(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), SEED);
-    assert_eq!(entries(&freecell).len(), 10);
+    assert_eq!(entries(&freecell).len(), 11);
 }
 
 #[test]

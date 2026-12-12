@@ -67,7 +67,8 @@ pub(in crate::widgets::overlay) fn handle_shortcuts(
         | BoardCommand::NewGame
         | BoardCommand::Pause
         | BoardCommand::Menu
-        | BoardCommand::CopySeed => false,
+        | BoardCommand::CopySeed
+        | BoardCommand::Export => false,
     }
 }
 

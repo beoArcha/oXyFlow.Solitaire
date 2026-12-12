@@ -9,7 +9,9 @@ mod render;
 mod scrollbar;
 mod solver;
 
-pub use crate::test_doubles::{ClipboardLog, RecordingClipboard, SharedStorage, sound_styles};
+pub use crate::test_doubles::{
+    ClipboardLog, ExporterLog, RecordingClipboard, RecordingExporter, SharedStorage, sound_styles,
+};
 pub use audio::{AudioCall, AudioLog, RecordingAudio};
 pub use fixtures::{PLAIN, TEST_VERSION, TRUE_COLOR};
 pub use harness::Harness;

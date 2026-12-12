@@ -58,7 +58,7 @@ impl BoardScreen {
     /// moves are played at once and the win dialog follows the last one.
     pub(super) fn finish_key(&mut self) -> Effect {
         let Some(moves) = self.forced.clone() else {
-            self.status = Some(status::NO_FINISH);
+            self.set_message(status::NO_FINISH);
             self.cue(SoundCue::Illegal);
             return Effect::None;
         };
@@ -92,7 +92,7 @@ impl BoardScreen {
             moves: moves.into(),
             due: now + STEP,
         });
-        self.status = Some(status::FINISHING);
+        self.set_message(status::FINISHING);
     }
 
     fn step(&mut self, now: Instant) -> Effect {
@@ -118,7 +118,7 @@ impl BoardScreen {
         if let Some(finishing) = self.finishing.as_mut() {
             finishing.due = now + STEP;
         }
-        self.status = Some(status::FINISHING);
+        self.set_message(status::FINISHING);
         effect
     }
 

@@ -15,6 +15,7 @@ use oxysol::console::{self, display};
 use oxysol::error::AppError;
 use oxysol::paths::AppPaths;
 use oxysol::priority::{Native, ProcessControl, SystemPriority};
+use oxysol::snapshot::FileExporter;
 use oxysol::solver::ThreadSolver;
 use oxysol::storage::SqliteStorage;
 use oxysol::theme::load_user_theme;
@@ -125,6 +126,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
         storage: Box::new(storage),
         audio: audio::create_with_seed(&caps, seed::fresh()),
         clipboard: Box::new(SystemClipboard::new(caps.remote)),
+        exporter: Box::new(FileExporter::new(paths.data_dir(), zone)),
         caps,
         seeds: Box::new(seed::fresh),
         celebration_seed: seed::fresh(),

@@ -33,7 +33,7 @@ pub(super) struct Guidance {
     pub usable: Vec<BoardInput>,
 }
 
-pub(super) const ALWAYS: [BoardInput; 14] = [
+pub(super) const ALWAYS: [BoardInput; 15] = [
     BoardInput::Nav(Nav::Up),
     BoardInput::Nav(Nav::Down),
     BoardInput::Nav(Nav::Left),
@@ -43,6 +43,7 @@ pub(super) const ALWAYS: [BoardInput; 14] = [
     BoardInput::Command(BoardCommand::Guide),
     BoardInput::Command(BoardCommand::Moves),
     BoardInput::Command(BoardCommand::Options),
+    BoardInput::Command(BoardCommand::Export),
     BoardInput::Command(BoardCommand::Restart),
     BoardInput::Command(BoardCommand::NewGame),
     BoardInput::Command(BoardCommand::Pause),

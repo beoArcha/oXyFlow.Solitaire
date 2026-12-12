@@ -10,6 +10,7 @@ pub mod celebration;
 pub mod clipboard;
 pub mod clock;
 pub mod events;
+pub mod export;
 pub mod glyphs;
 #[cfg(feature = "dev")]
 pub mod headless;
@@ -44,6 +45,7 @@ pub use clipboard::{Clipboard, ClipboardError, NullClipboard};
 #[cfg(feature = "dev")]
 pub use clock::VirtualClock;
 pub use clock::{Clock, SystemClock};
+pub use export::{ExportError, ExportFormat, ExportRequest, ExportView, Exporter, NullExporter};
 #[cfg(feature = "dev")]
 pub use headless::lint::{LayoutWarning, LintCode, LintInput, Severity};
 #[cfg(feature = "dev")]

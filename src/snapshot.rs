@@ -5,41 +5,23 @@
 //! the board, P8-41 beside the developer pictures.
 
 mod build;
+mod file;
 mod model;
 mod rules;
 #[cfg(test)]
 mod tests;
 
+pub use file::FileExporter;
 pub use model::{Counters, Export, PileExport};
+/// The view and the format are the interface's own pair (P8-40): one definition, two names.
+pub use oxysol_tui::{ExportFormat as Format, ExportView as View};
 
 use oxysol_core::Session;
-use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 /// The version of the export format. A renamed or removed field raises it; a new optional
 /// field does not.
 pub const FORMAT_VERSION: u32 = 1;
-
-/// Which knowledge an export carries.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum View {
-    /// The default: face-down cards are `XX`, the stock gives only its count, and there is
-    /// no seed and no move history.
-    Player,
-    /// Every card, the stock in order, the seed and the moves from the start.
-    Full,
-}
-
-/// The text format of an export.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Format {
-    /// JSON, the base format.
-    Json,
-    /// TOML, written from the same structure.
-    Toml,
-}
 
 /// Why an export text could not be written.
 #[derive(Debug, Error)]

@@ -8,6 +8,7 @@ use ratatui::layout::Rect;
 use crate::app::{App, Deps, DisplayDeps, Modal, SearchProgress, Zone};
 use crate::audio::{AudioStatus, NullAudio};
 use crate::clipboard::NullClipboard;
+use crate::export::NullExporter;
 use crate::glyphs::Glyphs;
 use crate::screens::Effect;
 use crate::screens::ViewCtx;
@@ -121,6 +122,7 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
         storage: Box::new(MemoryStorage::new()),
         audio: Box::new(NullAudio::new(AudioStatus::NotBuilt)),
         clipboard: Box::new(NullClipboard),
+        exporter: Box::new(NullExporter),
         caps: TRUE_COLOR,
         seeds: Box::new(|| 1),
         celebration_seed: 0,
