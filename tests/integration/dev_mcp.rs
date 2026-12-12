@@ -7,6 +7,8 @@ use serde_json::{Value, json};
 
 use super::support::program::{bridge_values, path_arg, stderr_of};
 
+mod actions;
+
 const EXIT_TIMEOUT: Duration = Duration::from_secs(5);
 const POLL_INTERVAL: Duration = Duration::from_millis(20);
 

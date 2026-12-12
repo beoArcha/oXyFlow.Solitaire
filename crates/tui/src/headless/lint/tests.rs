@@ -33,6 +33,7 @@ fn base_snapshot() -> UiSnapshot {
             won: false,
         }),
         legal_actions: None,
+        actions: None,
     }
 }
 

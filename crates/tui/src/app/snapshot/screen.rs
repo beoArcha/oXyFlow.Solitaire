@@ -2,10 +2,11 @@ use oxysol_core::PileRef;
 
 use super::super::screen::Active;
 use super::super::{App, Modal};
-use super::types::FocusSnapshot;
+use super::types::{FocusSnapshot, MENU_AREA, SETTINGS_AREA, ScreenAction};
 use crate::action::Action;
 use crate::i18n::t;
 use crate::screens::game_select::DevGameSelect;
+use crate::screens::main_menu::MenuItem;
 use crate::screens::settings::tabs::Tab;
 use crate::screens::variant_label_key;
 use crate::widgets::overlay;
@@ -16,6 +17,7 @@ pub(super) struct ScreenData {
     pub tooltip_visible: bool,
     pub status_line: Option<String>,
     pub last_error: Option<String>,
+    pub actions: Option<Vec<ScreenAction>>,
 }
 
 impl App {
@@ -54,7 +56,7 @@ impl App {
         ScreenData {
             mode: Some(m.mode.to_owned()),
             focus: Some(FocusSnapshot {
-                area: "main_menu".to_owned(),
+                area: MENU_AREA.to_owned(),
                 target: m.focus_target.to_owned(),
                 index: m.focus_index,
                 label: m.label_key.map(|k| t(k).into_owned()),
@@ -62,6 +64,7 @@ impl App {
             tooltip_visible: m.tooltip_visible,
             status_line: m.notice_key.map(|k| t(k).into_owned()),
             last_error: m.error_key.map(|k| t(k).into_owned()),
+            actions: (m.mode == "items").then(|| menu_actions(self.saved.is_some())),
         }
     }
 
@@ -89,6 +92,7 @@ impl App {
             tooltip_visible: false,
             status_line,
             last_error,
+            actions: None,
         }
     }
 
@@ -120,23 +124,19 @@ impl App {
 
     fn settings_snapshot(&self, settings: &crate::screens::settings::SettingsScreen) -> ScreenData {
         let (tab, index, field, previewing) = settings.dev_state();
-        let mode = match tab {
-            Tab::Popular => "popular",
-            Tab::Cards => "cards",
-            Tab::Screen => "screen",
-            Tab::Sound => "sound",
-            Tab::Gameplay => "gameplay",
-        };
+        let mode = tab.id();
         let focus = field.map(|f| {
             (
-                "settings",
+                SETTINGS_AREA,
                 f.label_key(),
                 Some(index),
                 Some(t(f.label_key()).into_owned()),
             )
         });
         let status = previewing.then(|| t("settings.preview.note").into_owned());
-        simple_screen(mode, focus, (status, None))
+        let mut data = simple_screen(mode, focus, (status, None));
+        data.actions = Some(tab_actions());
+        data
     }
 
     fn stats_snapshot(stats: &crate::screens::stats::StatsScreen) -> ScreenData {
@@ -176,7 +176,32 @@ fn simple_screen(
         tooltip_visible: false,
         status_line: messages.0,
         last_error: messages.1,
+        actions: None,
     }
+}
+
+/// The main menu's entries, named; Resume is listed even while it waits for a saved game.
+fn menu_actions(has_saved_game: bool) -> Vec<ScreenAction> {
+    MenuItem::ALL
+        .into_iter()
+        .map(|item| ScreenAction {
+            id: item.id().to_owned(),
+            label: t(item.label_key()).into_owned(),
+            available: item.offered(has_saved_game),
+        })
+        .collect()
+}
+
+/// The settings tabs, left to right; all of them are offered at every size and in every state.
+fn tab_actions() -> Vec<ScreenAction> {
+    Tab::ALL
+        .into_iter()
+        .map(|tab| ScreenAction {
+            id: tab.id().to_owned(),
+            label: t(tab.label_key()).into_owned(),
+            available: true,
+        })
+        .collect()
 }
 
 fn game_select_data(area: &str, mode: &str, state: DevGameSelect) -> ScreenData {

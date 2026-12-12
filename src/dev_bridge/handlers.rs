@@ -2,7 +2,7 @@
 //! builds the response; `capture` writes the frame after the step and is refused before it when
 //! its scale is invalid or when the session is a script, which writes its own frames.
 
-use oxysol_tui::{Headless, Input, UiSnapshot};
+use oxysol_tui::{Headless, Input, LayoutWarning, UiSnapshot};
 
 use super::BridgeSession;
 use super::ProtocolError;
@@ -12,8 +12,8 @@ use super::events::diff_events;
 use super::export;
 use super::input_map::{StartTarget, build_start_config, parse_key_event, parse_mouse_inputs};
 use super::protocol::{
-    BridgeEvent, CaptureArgs, ExportArgs, KeyArgs, MouseArgs, ResizeArgs, Response, SnapshotArgs,
-    StartArgs, TickArgs,
+    ActionArgs, BridgeEvent, CaptureArgs, ExportArgs, KeyArgs, MouseArgs, ResizeArgs, Response,
+    SnapshotArgs, StartArgs, TickArgs,
 };
 
 impl BridgeSession {
@@ -48,14 +48,14 @@ impl BridgeSession {
         let headless = self.headless_mut()?;
         let before = headless.snapshot();
         headless.step(Input::Key(key_event))?;
-        let response = step_response(
-            headless,
-            &before,
+        let warnings = headless.warnings().to_vec();
+        let response = self.stepped(
+            before,
             Vec::new(),
+            warnings,
             args.include_text,
             args.include_state,
-        );
-        self.script.record_warnings(&response.warnings);
+        )?;
         self.finish(response, args.capture.as_ref(), None)
     }
 
@@ -64,18 +64,35 @@ impl BridgeSession {
         let inputs = parse_mouse_inputs(&args.action, args.x, args.y, &args.modifiers)?;
         let headless = self.headless_mut()?;
         let before = headless.snapshot();
-        for input in inputs {
-            headless.step(input)?;
-        }
-        let response = step_response(
-            headless,
-            &before,
+        let mut warnings = Vec::new();
+        headless.step_all(inputs, &mut warnings)?;
+        let response = self.stepped(
+            before,
             Vec::new(),
+            warnings,
             args.include_text,
             args.include_state,
-        );
-        self.script.record_warnings(&response.warnings);
+        )?;
         self.finish(response, args.capture.as_ref(), None)
+    }
+
+    pub(super) fn handle_action(&mut self, args: ActionArgs) -> Result<Response, ProtocolError> {
+        self.check_capture(args.capture.as_ref())?;
+        let headless = self.headless_mut()?;
+        let before = headless.snapshot();
+        let mut warnings = Vec::new();
+        let outcome = headless.open_action(&args.id, &mut warnings);
+        let response = self.stepped(
+            before,
+            Vec::new(),
+            warnings,
+            args.include_text,
+            args.include_state,
+        )?;
+        match outcome {
+            Ok(()) => self.finish(response, args.capture.as_ref(), None),
+            Err(error) => Ok(failed(response, &error)),
+        }
     }
 
     pub(super) fn handle_resize(&mut self, args: ResizeArgs) -> Result<Response, ProtocolError> {
@@ -89,18 +106,18 @@ impl BridgeSession {
         let headless = self.headless_mut()?;
         let before = headless.snapshot();
         headless.resize(args.cols, args.rows)?;
-        let response = step_response(
-            headless,
-            &before,
+        let warnings = headless.warnings().to_vec();
+        let response = self.stepped(
+            before,
             vec![BridgeEvent::Resized {
                 cols: args.cols,
                 rows: args.rows,
             }],
+            warnings,
             args.include_text,
             args.include_state,
-        );
+        )?;
         self.script.note_viewport((args.cols, args.rows));
-        self.script.record_warnings(&response.warnings);
         self.finish(response, args.capture.as_ref(), None)
     }
 
@@ -109,15 +126,15 @@ impl BridgeSession {
         let headless = self.headless_mut()?;
         let before = headless.snapshot();
         headless.tick(args.ms)?;
-        let response = step_response(
-            headless,
-            &before,
+        let warnings = headless.warnings().to_vec();
+        let response = self.stepped(
+            before,
             Vec::new(),
+            warnings,
             args.include_text,
             args.include_state,
-        );
+        )?;
         self.script.add_elapsed(args.ms);
-        self.script.record_warnings(&response.warnings);
         self.finish(response, args.capture.as_ref(), None)
     }
 
@@ -191,6 +208,32 @@ impl BridgeSession {
         capture::validate(capture)
     }
 
+    /// The response of a command that stepped the session one or more times: the last frame, the
+    /// events of the whole run and the layout warnings of every frame it drew, recorded for the
+    /// script, so that an `action` or a `mouse` checks as much as the key presses it replaces.
+    fn stepped(
+        &mut self,
+        before: UiSnapshot,
+        extra: Vec<BridgeEvent>,
+        warnings: Vec<LayoutWarning>,
+        include_text: bool,
+        include_state: bool,
+    ) -> Result<Response, ProtocolError> {
+        let response = {
+            let headless = self.headless.as_ref().ok_or(ProtocolError::NotStarted)?;
+            step_response(
+                headless,
+                &before,
+                extra,
+                include_text,
+                include_state,
+                warnings,
+            )
+        };
+        self.script.record_warnings(&response.warnings);
+        Ok(response)
+    }
+
     /// Writes the frame named by `capture` and the export `json` asks for. A failed write
     /// keeps the step's response (its `frame_id`, `events` and requested
     /// `state`/`text_frame`) and marks it `ok: false`.
@@ -215,12 +258,21 @@ impl BridgeSession {
     }
 }
 
+/// The response of a command that ran before failing: it keeps its frame, state, events and
+/// warnings, so a refusal that happened after a few presses still reports what it drew.
+fn failed(mut response: Response, error: &dyn std::error::Error) -> Response {
+    response.ok = false;
+    response.error = Some(describe(error));
+    response
+}
+
 fn step_response(
     headless: &Headless,
     before: &UiSnapshot,
     mut extra: Vec<BridgeEvent>,
     include_text: bool,
     include_state: bool,
+    warnings: Vec<LayoutWarning>,
 ) -> Response {
     let after = headless.snapshot();
     let mut events = diff_events(before, &after);
@@ -238,7 +290,7 @@ fn step_response(
         images: Vec::new(),
         json: None,
         export: None,
-        warnings: headless.warnings().to_vec(),
+        warnings,
     }
 }
 

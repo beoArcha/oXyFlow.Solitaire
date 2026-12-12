@@ -2,9 +2,12 @@
 //! Single-threaded and deterministic: in-memory storage, silent audio, recording clipboard,
 //! sequential seed counter and synchronous solver.
 
+pub mod actions;
 pub mod lint;
 pub mod trace;
 
+#[cfg(test)]
+mod action_tests;
 #[cfg(test)]
 mod snapshot_tests;
 #[cfg(test)]
@@ -21,6 +24,7 @@ use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
+pub use self::actions::ActionError;
 use self::lint::{LayoutWarning, LintInput};
 use self::trace::LayoutTrace;
 
@@ -105,6 +109,22 @@ fn draw_traced(terminal: &mut Terminal<TestBackend>, app: &mut App) -> LayoutTra
             .unwrap_or_else(|never| match never {});
     });
     trace
+}
+
+/// Appends the findings of `frame` to `all`, keeping one of each: the same code, severity, place
+/// and message describe one problem, however many frames it was drawn in.
+fn collect_warnings(all: &mut Vec<LayoutWarning>, frame: &[LayoutWarning]) {
+    for warning in frame {
+        let known = all.iter().any(|seen| {
+            seen.code == warning.code
+                && seen.severity == warning.severity
+                && seen.rect == warning.rect
+                && seen.message == warning.message
+        });
+        if !known {
+            all.push(warning.clone());
+        }
+    }
 }
 
 impl Headless {
@@ -222,6 +242,21 @@ impl Headless {
     pub fn resize(&mut self, cols: u16, rows: u16) -> io::Result<()> {
         self.terminal.backend_mut().resize(cols, rows);
         self.step(Input::Resize(cols, rows))
+    }
+
+    /// Steps each of `inputs`, appending the layout warnings of every frame it draws to `warnings`
+    /// without duplicates, and stops at the first failing step. The warnings of the frames that ran
+    /// before a failure stay in `warnings`.
+    pub fn step_all(
+        &mut self,
+        inputs: impl IntoIterator<Item = Input>,
+        warnings: &mut Vec<LayoutWarning>,
+    ) -> io::Result<()> {
+        for input in inputs {
+            self.step(input)?;
+            collect_warnings(warnings, &self.warnings);
+        }
+        Ok(())
     }
 
     /// Advances the virtual clock by `ms` milliseconds and steps with [`Input::Tick`].

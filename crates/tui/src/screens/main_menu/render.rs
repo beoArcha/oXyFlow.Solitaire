@@ -29,13 +29,13 @@ impl MainMenu {
         let entries = entries(ctx.saved.is_some());
         let list_rows: Vec<Row> = entries
             .iter()
-            .map(|entry| {
-                if entry.resumes
+            .map(|item| {
+                if item.resumes()
                     && let Some(saved) = ctx.saved
                 {
                     resume::row(saved, area.width)
                 } else {
-                    Row::new(t(entry.label_key).into_owned())
+                    Row::new(t(item.label_key()).into_owned())
                 }
             })
             .collect();

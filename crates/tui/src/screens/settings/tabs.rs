@@ -12,31 +12,37 @@ use super::tab_fields::{
 use crate::i18n::t;
 use crate::mouse::contains;
 use crate::screens::ViewCtx;
+use crate::screens::listed_enum;
 use crate::theme::Token;
 
 const ARROW_WIDTH: u16 = 2;
 const SEPARATOR_WIDTH: u16 = 3;
 const TAB_PADDING: u16 = 2;
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum Tab {
-    #[default]
-    Popular,
-    Cards,
-    Screen,
-    Sound,
-    Gameplay,
+listed_enum! {
+    #[derive(Default)]
+    pub enum Tab {
+        #[default]
+        Popular,
+        Cards,
+        Screen,
+        Sound,
+        Gameplay,
+    }
 }
 
 impl Tab {
-    /// Left to right, as drawn and as `Tab` moves.
-    pub const ALL: [Tab; 5] = [
-        Tab::Popular,
-        Tab::Cards,
-        Tab::Screen,
-        Tab::Sound,
-        Tab::Gameplay,
-    ];
+    /// The stable id of the tab, in the vocabulary of the board's action names; it is also the
+    /// `mode` the snapshot reports while the tab is open.
+    pub const fn id(self) -> &'static str {
+        match self {
+            Tab::Popular => "popular",
+            Tab::Cards => "cards",
+            Tab::Screen => "screen",
+            Tab::Sound => "sound",
+            Tab::Gameplay => "gameplay",
+        }
+    }
 
     pub fn index(self) -> usize {
         Self::ALL.iter().position(|tab| *tab == self).unwrap_or(0)
@@ -52,7 +58,6 @@ impl Tab {
         Self::ALL[(self.index() + Self::ALL.len() - 1) % Self::ALL.len()]
     }
 
-    /// Localization key of the tab label.
     pub const fn label_key(self) -> &'static str {
         match self {
             Tab::Popular => "settings.tab.popular",
@@ -220,5 +225,19 @@ mod tests {
         assert!(Tab::Screen.has_preview());
         assert!(!Tab::Sound.has_preview());
         assert!(!Tab::Gameplay.has_preview());
+    }
+
+    #[test]
+    fn every_tab_has_a_unique_slug_and_the_index_is_its_place_in_the_bar() {
+        let mut ids = Vec::new();
+        for (place, tab) in Tab::ALL.into_iter().enumerate() {
+            assert_eq!(tab.index(), place, "{tab:?}");
+            assert!(
+                tab.id().chars().all(|c| c.is_ascii_lowercase() || c == '_'),
+                "{tab:?}"
+            );
+            ids.push(tab.id());
+        }
+        assert_eq!(ids, ["popular", "cards", "screen", "sound", "gameplay"]);
     }
 }

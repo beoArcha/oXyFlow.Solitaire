@@ -13,8 +13,9 @@ use screen::{action_name, modal_focus};
 pub(crate) use types::DevMainMenu;
 pub use types::{
     CellPos, DockSnapshot, FocusSnapshot, GameStats, LegalAction, OverlayKind, RectSnapshot,
-    ScreenKind, UiSnapshot,
+    ScreenAction, ScreenKind, UiSnapshot,
 };
+pub(crate) use types::{MENU_AREA, MENU_ITEM_TARGET, SETTINGS_AREA};
 
 impl App {
     /// Read-only snapshot of the current UI state. Never mutates application state.
@@ -78,6 +79,7 @@ impl App {
             last_error,
             game_stats: self.game_stats_snapshot(),
             legal_actions: self.legal_actions_snapshot(),
+            actions: data.actions,
         }
     }
 

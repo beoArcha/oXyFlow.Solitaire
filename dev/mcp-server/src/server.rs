@@ -107,7 +107,7 @@ impl OxysolServer {
 
     #[tool(
         name = "step",
-        description = "Run one action or a short batch of 1 to 32 actions (key, mouse, resize, tick) on the session, in order, and return the latest state and warnings (and, when include_text is set, the text frame of the last action). Stops at the first failed action and reports its index in failed_action_index. Mouse x and y are 0-based terminal cells (x = column, y = row); resize cols/rows are cells; tick ms is milliseconds of virtual time."
+        description = "Run one action or a short batch of 1 to 32 actions (key, mouse, action, resize, tick) on the session, in order, and return the latest state and warnings (and, when include_text is set, the text frame of the last action). Stops at the first failed action and reports its index in failed_action_index. Mouse x and y are 0-based terminal cells (x = column, y = row); resize cols/rows are cells; tick ms is milliseconds of virtual time; an action opens a menu entry or a settings tab by an id from the state's actions list, by the same keys a player presses."
     )]
     fn step(&self, Parameters(args): Parameters<StepArgs>) -> CallToolResult {
         if args.actions.is_empty() {
