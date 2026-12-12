@@ -10,6 +10,10 @@ baton = "buławy"
 coin = "monety"
 cup = "puchary"
 sword = "miecze"
+kresti = "kresti"
+bubny = "bubny"
+chervi = "chervi"
+piki = "piki"
 
 [style]
 spanish = "Hiszpański"

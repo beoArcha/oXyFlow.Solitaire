@@ -70,6 +70,7 @@ german = "Deutsch"
 swiss = "Schweizer"
 hungarian = "Ungarisch"
 italian = "Italienisch"
+russian = "Russisch"
 
 [desc]
 klondike_passes = "Wie oft der Stapel durchgegangen werden darf. Gilt für das nächste Klondike-Spiel; nur Unbegrenzt hat die Suche nach gewinnbaren Spielen."

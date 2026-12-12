@@ -1,0 +1,37 @@
+# Russian deck: the French suits under their Russian names, crosses (Крести), diamonds (Бубны),
+# hearts (Черви) and spades (Пики), with the court labels Туз, Валет, Дама and Король.
+# No font keys: the deck prints the French signs, so Font mode draws the Unicode symbols below.
+# The letters T, V, D and K are the transliterated initials of Туз, Валет, Дама and Король; a label
+# is at most two ASCII capitals.
+
+name = "settings.style.russian"
+
+[ranks]
+ace = "T"
+jack = "V"
+queen = "D"
+king = "K"
+
+[suits.clubs]
+name = "cards.suit.kresti"
+unicode = "♣"
+ascii = "k"
+color = "card_black"
+
+[suits.diamonds]
+name = "cards.suit.bubny"
+unicode = "♦"
+ascii = "b"
+color = "card_red"
+
+[suits.hearts]
+name = "cards.suit.chervi"
+unicode = "♥"
+ascii = "c"
+color = "card_red"
+
+[suits.spades]
+name = "cards.suit.piki"
+unicode = "♠"
+ascii = "p"
+color = "card_black"
