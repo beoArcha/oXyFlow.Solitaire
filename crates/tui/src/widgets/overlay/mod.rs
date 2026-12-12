@@ -32,6 +32,9 @@ mod no_moves;
 mod no_moves_tests;
 mod pause;
 mod quick_aids;
+mod quick_buttons;
+#[cfg(test)]
+mod quick_buttons_tests;
 mod quick_options;
 mod quick_sound;
 #[cfg(test)]
@@ -100,7 +103,7 @@ fn geometry_for(
         Modal::Help(_) => help::geometry_for(area, size),
         Modal::Guide(_) => guide_window::geometry_for(area, size),
         Modal::Moves(state) => moves_window::geometry_for(area, state, size),
-        Modal::Quick(state) => quick_options::geometry_for(area, state, size),
+        Modal::Quick(state) => quick_buttons::geometry_for(area, state, size),
         Modal::Win(dialog) => win::geometry_for(area, board, now, dialog, size),
         Modal::Text(dialog) => dialog.geometry_for(area, size),
     }
@@ -142,7 +145,7 @@ pub fn draw(
         Modal::Guide(state) => guide_window::draw(frame, area, state, board, ctx),
         Modal::Moves(state) => moves_window::draw(frame, area, state, ctx),
         Modal::Quick(state) => {
-            quick_options::draw(frame, area, state, ctx);
+            quick_options::draw(frame, area, state, board, ctx);
             FooterMap::default()
         }
         Modal::Win(dialog) => {
@@ -207,7 +210,7 @@ pub fn handle_for_size(
             if action == Some(Action::Board(BoardCommand::Options)) {
                 Some(Effect::None)
             } else {
-                quick_options::handle(state, key, action.and_then(Action::nav))
+                quick_options::handle(state, key, action)
             }
         }
         Modal::Win(dialog) => win::handle(dialog, key, action),

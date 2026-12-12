@@ -1,7 +1,9 @@
 //! The quick options dialog of the board: Sound, Music and the board aids (aura, target marks,
-//! guide panel, possible moves panel, auto-finish, quick move, waste key, no moves dialog). Every change takes effect at once
-//! and is saved for all games. Rows and Close form one focus ring: Tab, Shift+Tab, Up and Down
-//! walk it; Left and Right change a row.
+//! guide panel, possible moves panel, auto-finish, quick move, waste key, no moves dialog), then
+//! the answers of the winnable check and the buttons New game, Restart, Winnable? and Close
+//! ([`super::quick_buttons`]). Every change takes effect at once and is saved for all games.
+//! Rows and buttons form one focus ring: Tab, Shift+Tab, Up and Down walk it; Left and Right
+//! change a row and move between the buttons.
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
@@ -10,14 +12,16 @@ use ratatui::style::Style;
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Wrap};
 
-use super::dialog::{self, Button, Geometry};
-use super::{quick_aids, quick_sound};
-use crate::action::Nav;
+use super::dialog;
+use super::quick_buttons::QuickButton;
+use super::{quick_aids, quick_buttons, quick_sound};
+use crate::action::{Action, Nav};
 use crate::audio::ChannelSettings;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
 use crate::mouse::{self, contains};
+use crate::screens::board::BoardScreen;
 use crate::screens::focus::{step, tab_forward};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, Aids, Settings};
@@ -26,12 +30,13 @@ use crate::widgets::sound_row::SoundRow;
 
 const AID_ROWS: u16 = Aid::ALL.len() as u16;
 const DESCRIPTION_ROWS: u16 = 2;
-const BODY_ROWS: u16 = 1 + 1 + quick_sound::ROWS + AID_ROWS + 1 + DESCRIPTION_ROWS + 1;
+const ANSWERS_ROWS: u16 = 1;
+pub(super) const BODY_ROWS: u16 =
+    1 + 1 + quick_sound::ROWS + AID_ROWS + 1 + ANSWERS_ROWS + DESCRIPTION_ROWS + 1;
 pub(super) const SOUND: usize = 0;
 pub(super) const MUSIC: usize = 1;
 pub(super) const AID_START: usize = 2;
-const CLOSE: usize = AID_START + Aid::ALL.len();
-const RING: usize = CLOSE + 1;
+const RING: usize = QuickButton::Close.index() + 1;
 
 /// The open dialog: Sound, Music, the board aids, audio availability and the focused element.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -64,12 +69,14 @@ impl QuickOptions {
     }
 
     fn press(&mut self) -> Option<Effect> {
+        if let Some(button) = QuickButton::at(self.focus) {
+            return Some(button.effect());
+        }
         match self.focus {
             SOUND | MUSIC => {
                 self.refused = !self.audio_available;
                 None
             }
-            CLOSE => Some(Effect::None),
             index => {
                 quick_aids::step(self, index, true);
                 None
@@ -78,9 +85,12 @@ impl QuickOptions {
     }
 
     fn sideways(&mut self, forward: bool) {
+        if let Some(button) = QuickButton::at(self.focus) {
+            self.focus = button.sideways(forward);
+            return;
+        }
         match self.focus {
             SOUND | MUSIC => self.refused = !self.audio_available,
-            CLOSE => {}
             index => quick_aids::step(self, index, forward),
         }
     }
@@ -111,42 +121,21 @@ impl QuickOptions {
     }
 }
 
-fn buttons(state: &QuickOptions) -> Vec<Button> {
-    let close = tf(
-        "help.rules.close",
-        &[("key", &primary_key(Nav::Back).unwrap_or_default())],
-    );
-    vec![Button {
-        label: close,
-        focused: state.focus == CLOSE,
-    }]
-}
-
-/// The box of the dialog, centered in `area` at `size`.
-pub fn geometry_for(area: Rect, state: &QuickOptions, size: InterfaceSize) -> Geometry {
-    let resolved = size.fit(|scale| scale.quick_options.box_width <= area.width);
-    dialog::boxed_for(
-        area,
-        resolved.scale().quick_options.box_width,
-        BODY_ROWS,
-        &buttons(state),
-        resolved,
-    )
-}
-
 struct Parts {
     note: Rect,
     rows: Vec<Rect>,
+    answers: Rect,
     description: Rect,
     footer: Rect,
 }
 
 fn parts(body: Rect) -> Parts {
-    let [note, _, list, _, description, footer] = Layout::vertical([
+    let [note, _, list, _, answers, description, footer] = Layout::vertical([
         Constraint::Length(1),
         Constraint::Length(1),
         Constraint::Length(quick_sound::ROWS + AID_ROWS),
         Constraint::Length(1),
+        Constraint::Length(ANSWERS_ROWS),
         Constraint::Length(DESCRIPTION_ROWS),
         Constraint::Length(1),
     ])
@@ -157,6 +146,7 @@ fn parts(body: Rect) -> Parts {
     Parts {
         note,
         rows,
+        answers,
         description,
         footer,
     }
@@ -203,8 +193,14 @@ fn footer_text() -> String {
 }
 
 /// Draws the dialog over `area`.
-pub fn draw(frame: &mut Frame, area: Rect, state: &QuickOptions, ctx: &ViewCtx<'_>) {
-    let geometry = geometry_for(area, state, ctx.settings.interface_size);
+pub fn draw(
+    frame: &mut Frame,
+    area: Rect,
+    state: &QuickOptions,
+    board: &BoardScreen,
+    ctx: &ViewCtx<'_>,
+) {
+    let geometry = quick_buttons::geometry_for(area, state, ctx.settings.interface_size);
     dialog::draw_box(frame, &geometry, &t("board.options.title"), ctx);
     let parts = parts(geometry.body);
     let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
@@ -216,6 +212,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &QuickOptions, ctx: &ViewCtx<'
         quick_sound::draw(frame, sound, music, state, ctx);
     }
     quick_aids::draw(frame, &parts.rows, state, area.width, ctx);
+    quick_buttons::draw_answers(frame, parts.answers, board, ctx);
     let description = quick_sound::description(state.focus, ctx)
         .or_else(|| state.aid().map(|aid| t(aid.description_key()).into_owned()));
     if let Some(description) = description {
@@ -230,16 +227,21 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &QuickOptions, ctx: &ViewCtx<'
         Paragraph::new(Line::styled(footer_text(), muted)).alignment(Alignment::Center),
         parts.footer,
     );
-    dialog::draw_buttons(frame, &geometry, &buttons(state), ctx);
+    dialog::draw_buttons(frame, &geometry, &QuickButton::buttons(state.focus), ctx);
 }
 
-/// Handles a key while the dialog is open. `None` keeps it open; `Some(effect)` closes it.
-pub fn handle(state: &mut QuickOptions, key: &KeyEvent, action: Option<Nav>) -> Option<Effect> {
+/// Handles a key while the dialog is open. `None` keeps it open; `Some(effect)` closes it,
+/// except the effect of the winnable button, which the application applies with the dialog open.
+pub fn handle(state: &mut QuickOptions, key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
     state.repair_focus();
-    if quick_sound::key(state, key, action) {
+    if let Some(effect) = QuickButton::effect_for(action) {
+        return Some(effect);
+    }
+    let nav = action.and_then(Action::nav);
+    if quick_sound::key(state, key, nav) {
         return None;
     }
-    let action = action?;
+    let action = nav?;
     if let Some(forward) = tab_forward(action) {
         state.step_focus(forward);
         return None;
@@ -266,7 +268,7 @@ pub fn handle(state: &mut QuickOptions, key: &KeyEvent, action: Option<Nav>) -> 
 }
 
 /// Handles a mouse event: a click on a row focuses and switches it, a click or drag on the volume
-/// track sets the level, a click on Close closes it.
+/// track sets the level, a click on a button focuses and presses it.
 pub fn handle_mouse_for(
     state: &mut QuickOptions,
     area: Rect,
@@ -274,7 +276,7 @@ pub fn handle_mouse_for(
     size: InterfaceSize,
 ) -> Option<Effect> {
     state.repair_focus();
-    let geometry = geometry_for(area, state, size);
+    let geometry = quick_buttons::geometry_for(area, state, size);
     let rows = parts(geometry.body).rows;
     let sound = rows.get(SOUND).copied().unwrap_or_default();
     let music = rows.get(MUSIC).copied().unwrap_or_default();
@@ -282,9 +284,9 @@ pub fn handle_mouse_for(
         return None;
     }
     let cell = mouse::left_press(event)?;
-    if dialog::button_at(&geometry, cell).is_some() {
-        state.focus = CLOSE;
-        return state.press();
+    if let Some(button) = QuickButton::at_point(&geometry, cell) {
+        state.focus = button.index();
+        return Some(button.effect());
     }
     let offset = rows
         .iter()

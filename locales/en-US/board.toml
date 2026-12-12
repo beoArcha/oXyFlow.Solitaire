@@ -242,6 +242,7 @@ footer = "{up}/{down}: choose   {left}/{right}: change   {select}: switch"
 sound = "Sound"
 sound_desc = "All game sound; Off also silences Music. Enter switches, Left/Right 5%."
 music_desc = "Background music: Enter switches, Left/Right 5%."
+button = "{label} [{key}]"
 
 [moves]
 title = "Possible moves ({key}: hide)"

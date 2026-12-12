@@ -20,7 +20,7 @@ const WIDE: (u16, u16) = (140, 40);
 const SOUND: usize = 0;
 const MUSIC: usize = 1;
 const AID_START: usize = 2;
-const CLOSE: usize = AID_START + Aid::ALL.len();
+const CLOSE: usize = AID_START + Aid::ALL.len() + 3;
 
 fn game_with(settings: Settings, caps: crate::caps::TerminalCaps, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
@@ -81,7 +81,7 @@ fn click_row(h: &mut Harness, label_key: &str) {
 }
 
 #[test]
-fn o_opens_the_dialog_on_sound_with_close_as_only_button_and_esc_closes() {
+fn o_opens_the_dialog_on_sound_and_esc_closes() {
     let mut h = game();
     open(&mut h);
     assert_eq!(dialog_focus(&h), Some(SOUND));
@@ -200,7 +200,7 @@ fn every_row_switches_by_mouse_and_saves_to_settings_and_storage() {
 }
 
 #[test]
-fn tab_walks_the_rows_then_close_and_wraps_both_ways() {
+fn tab_walks_the_rows_then_the_buttons_and_wraps_both_ways() {
     let mut h = game();
     open(&mut h);
     for expected in 1..=CLOSE {
@@ -216,7 +216,7 @@ fn tab_walks_the_rows_then_close_and_wraps_both_ways() {
 }
 
 #[test]
-fn left_and_right_on_close_do_nothing() {
+fn left_and_right_on_the_last_button_stop_at_the_end_and_step_back() {
     let mut h = game();
     open(&mut h);
     h.press(KeyCode::Up);
@@ -224,7 +224,7 @@ fn left_and_right_on_close_do_nothing() {
     h.press(KeyCode::Right);
     assert_eq!(dialog_focus(&h), Some(CLOSE));
     h.press(KeyCode::Left);
-    assert_eq!(dialog_focus(&h), Some(CLOSE));
+    assert_eq!(dialog_focus(&h), Some(CLOSE - 1));
     assert_eq!(h.app.settings().aids(), defaults());
 }
 

@@ -243,6 +243,7 @@ footer = "{up}/{down}: wybierz   {left}/{right}: zmień   {select}: przełącz"
 sound = "Dźwięk"
 sound_desc = "Cały dźwięk gry; wyłączenie wycisza też Muzykę. Enter przełącza, Lewo/Prawo 5%."
 music_desc = "Muzyka w tle: Enter przełącza, Lewo/Prawo 5%."
+button = "{label} [{key}]"
 
 [moves]
 title = "Możliwe ruchy ({key}: ukryj)"
