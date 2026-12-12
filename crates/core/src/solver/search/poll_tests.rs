@@ -6,7 +6,7 @@ use crate::solver::search::complete::{
 };
 use crate::solver::search::store::Whole;
 use crate::solver::search::{
-    BeamConfig, Finisher, Model, Outcome, Searched, StepBuf, WeightedConfig, beam_search,
+    BeamConfig, Hooks, Model, Outcome, Searched, StepBuf, WeightedConfig, beam_search,
     weighted_best_first_search,
 };
 use std::cell::Cell;
@@ -52,21 +52,21 @@ impl Model for Spin {
 
 /// Runs `search` with a signal that says stop at its second question; the outcome and the number
 /// of questions.
-fn stopped_at_second_ask(search: impl FnOnce(Finisher) -> Searched) -> (Searched, u32) {
+fn stopped_at_second_ask(search: impl FnOnce(Hooks) -> Searched) -> (Searched, u32) {
     let asked = Cell::new(0u32);
     let stop = || {
         asked.set(asked.get() + 1);
         asked.get() >= 2
     };
-    let finisher = Finisher {
+    let hooks = Hooks {
         finish: &|_| None,
         stop: &stop,
     };
-    let searched = search(finisher);
+    let searched = search(hooks);
     (searched, asked.get())
 }
 
-fn assert_stopped_among_duplicates(driver: &str, search: impl FnOnce(Finisher) -> Searched) {
+fn assert_stopped_among_duplicates(driver: &str, search: impl FnOnce(Hooks) -> Searched) {
     let (searched, asked) = stopped_at_second_ask(search);
     assert!(
         matches!(searched.outcome, Outcome::Stopped),
@@ -94,18 +94,16 @@ fn a_poll_asks_at_its_first_candidate_and_then_once_per_interval() {
 
 #[test]
 fn every_driver_stops_within_one_interval_when_every_candidate_is_a_duplicate() {
-    assert_stopped_among_duplicates("depth-first", |finisher| {
-        depth_first(&Spin, &[], BUDGET, finisher)
+    assert_stopped_among_duplicates("depth-first", |hooks| {
+        depth_first(&Spin, &[], BUDGET, hooks)
     });
-    assert_stopped_among_duplicates("best-first", |finisher| {
-        best_first(&Spin, &[], BUDGET, finisher)
-    });
+    assert_stopped_among_duplicates("best-first", |hooks| best_first(&Spin, &[], BUDGET, hooks));
     let weighted = WeightedConfig {
         g_weight: 1,
         children: usize::from(DUPLICATES),
     };
-    assert_stopped_among_duplicates("weighted best-first", |finisher| {
-        weighted_best_first_search::<Spin, Whole>(&Spin, &[], None, 1, BUDGET, weighted, finisher)
+    assert_stopped_among_duplicates("weighted best-first", |hooks| {
+        weighted_best_first_search::<Spin, Whole>(&Spin, &[], None, 1, BUDGET, weighted, hooks)
             .into_searched()
     });
     let beam = BeamConfig {
@@ -113,7 +111,7 @@ fn every_driver_stops_within_one_interval_when_every_candidate_is_a_duplicate() 
         children: usize::from(DUPLICATES),
         stratum: |_: &Spin| 0,
     };
-    assert_stopped_among_duplicates("beam", |finisher| {
-        beam_search::<Spin, Whole>(&Spin, &[], None, 1, BUDGET, beam, finisher).into_searched()
+    assert_stopped_among_duplicates("beam", |hooks| {
+        beam_search::<Spin, Whole>(&Spin, &[], None, 1, BUDGET, beam, hooks).into_searched()
     });
 }

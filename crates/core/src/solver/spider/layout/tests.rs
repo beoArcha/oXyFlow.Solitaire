@@ -8,7 +8,7 @@ use crate::rng::SplitMix64;
 use crate::solver::face::NONE;
 use crate::solver::search::{Model, PrunedOutcome, PrunedSearched};
 use crate::solver::spider::multi::search_with;
-use crate::solver::tests::{NO_FINISH, pile, run_of, walk};
+use crate::solver::tests::{NO_HOOKS, pile, run_of, walk};
 use crate::solver::{DEFAULT_SPIDER_MULTI_NODES, DEFAULT_SPIDER_NODES, SolveBudget, solve_report};
 use std::cell::RefCell;
 use std::mem::{align_of, discriminant};
@@ -102,8 +102,8 @@ fn won_moves(outcome: &PrunedOutcome) -> Option<&[Move]> {
 fn assert_same_search(root: &Position, budget: u64, label: &str) -> PrunedSearched {
     let whole_store = WholeRecorder::new();
     let packed_store = CheckingRecorder::of(root).unwrap();
-    let whole = search_with(root, &[], Some(&whole_store), budget, NO_FINISH);
-    let packed = search_with(root, &[], Some(&packed_store), budget, NO_FINISH);
+    let whole = search_with(root, &[], Some(&whole_store), budget, NO_HOOKS);
+    let packed = search_with(root, &[], Some(&packed_store), budget, NO_HOOKS);
     assert_eq!(packed.nodes, whole.nodes, "{label}");
     assert_eq!(
         won_moves(&packed.outcome),
@@ -249,7 +249,7 @@ fn a_root_above_max_hidden_falls_back_to_whole_positions() {
     deep.len[0] = MAX_HIDDEN + 2;
     deep.hidden[0] = MAX_HIDDEN + 1;
     assert!(Layout::of(&deep).is_none());
-    let searched = super::super::search_multi(&deep, &[], 500, NO_FINISH);
+    let searched = super::super::search_multi(&deep, &[], 500, NO_HOOKS);
     assert!(matches!(searched.outcome, PrunedOutcome::OutOfBudget));
     assert!(searched.nodes > 1);
 }

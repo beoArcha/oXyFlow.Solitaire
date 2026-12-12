@@ -4,7 +4,7 @@ use crate::game::{DrawCount, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::DEFAULT_KLONDIKE_NODES;
 use crate::solver::search::Outcome;
-use crate::solver::tests::{NO_FINISH, check_steps, pile, run_of, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, check_steps, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
 
 fn make(draw: DrawCount) -> impl Fn(&dyn crate::game::Game) -> Option<Position> {
@@ -67,7 +67,7 @@ fn blocked_spades() -> Vec<PileSnapshot> {
 fn a_position_with_no_move_that_helps_is_exhausted() {
     for draw in [DrawCount::One, DrawCount::Three] {
         let position = Position::from_piles(draw, &blocked_spades()).unwrap();
-        let searched = search(&position, 1_000, NO_FINISH);
+        let searched = search(&position, 1_000, NO_HOOKS);
         assert!(
             matches!(searched.outcome, Outcome::Exhausted(_)),
             "{draw:?}"
@@ -82,7 +82,7 @@ fn a_free_column_turns_the_blocked_position_into_a_win() {
     piles.push(pile(PileRef::Stock, "3S 4S 5S 6S 7S 8S", ""));
     piles.retain(|snapshot| snapshot.pile != PileRef::Stock || snapshot.cards.len() == 6);
     let position = Position::from_piles(DrawCount::One, &piles).unwrap();
-    let searched = search(&position, DEFAULT_KLONDIKE_NODES, NO_FINISH);
+    let searched = search(&position, DEFAULT_KLONDIKE_NODES, NO_HOOKS);
     assert!(matches!(searched.outcome, Outcome::Won(_)));
 }
 
@@ -246,18 +246,18 @@ fn depth_first_pass_shares_budget_with_best_first() {
     let position = Position::from_piles(DrawCount::One, &piles).unwrap();
     let dfs_cap = 5_u64;
 
-    let capped = run_depth_first_then_stored(&position, dfs_cap, Layout::of, dfs_cap, NO_FINISH);
+    let capped = run_depth_first_then_stored(&position, dfs_cap, Layout::of, dfs_cap, NO_HOOKS);
     assert!(matches!(capped.outcome, Outcome::OutOfBudget));
     assert_eq!(capped.nodes, dfs_cap);
 
-    let won = run_depth_first_then_stored(&position, dfs_cap, Layout::of, 20_000, NO_FINISH);
+    let won = run_depth_first_then_stored(&position, dfs_cap, Layout::of, 20_000, NO_HOOKS);
     let Outcome::Won(moves) = won.outcome else {
         panic!("seed 1 should win after the depth-first pass");
     };
     assert!(won.nodes > dfs_cap);
 
     let short =
-        run_depth_first_then_stored(&position, dfs_cap, Layout::of, won.nodes - 1, NO_FINISH);
+        run_depth_first_then_stored(&position, dfs_cap, Layout::of, won.nodes - 1, NO_HOOKS);
     assert!(matches!(short.outcome, Outcome::OutOfBudget));
     assert_eq!(short.nodes, won.nodes - 1);
 

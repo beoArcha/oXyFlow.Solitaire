@@ -7,7 +7,7 @@ use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::solver::klondike;
 use crate::solver::search::{Model, Outcome, Searched, run_best_first_whole, run_stored};
-use crate::solver::tests::{NO_FINISH, pile, run_of, walk};
+use crate::solver::tests::{NO_HOOKS, pile, run_of, walk};
 use std::collections::HashSet;
 use std::mem::discriminant;
 
@@ -177,7 +177,7 @@ fn won_moves(outcome: &Outcome) -> Option<&[Move]> {
 }
 
 fn search(position: &Position) -> Searched {
-    klondike::search(position, BUDGET, NO_FINISH)
+    klondike::search(position, BUDGET, NO_HOOKS)
 }
 
 #[test]
@@ -237,8 +237,8 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
         for seed in (0..COMPARED_SEEDS).chain([UNWINNABLE_SEED]) {
             let root = dealt(draw, seed);
             assert!(Layout::of(&root).is_some(), "{draw:?} seed {seed}");
-            let whole = run_best_first_whole(&root, COMPARED_BUDGET, NO_FINISH);
-            let packed = run_stored(&root, CheckingStore::of, COMPARED_BUDGET, NO_FINISH);
+            let whole = run_best_first_whole(&root, COMPARED_BUDGET, NO_HOOKS);
+            let packed = run_stored(&root, CheckingStore::of, COMPARED_BUDGET, NO_HOOKS);
             assert_eq!(packed.nodes, whole.nodes, "{draw:?} seed {seed}");
             assert_eq!(
                 won_moves(&packed.outcome),
@@ -260,8 +260,8 @@ fn seeds_0_to_199_match_whole_search_and_round_trip_every_position() {
         for seed in 0..200 {
             let root = dealt(draw, seed);
             assert!(Layout::of(&root).is_some(), "{draw:?} seed {seed}");
-            let whole = run_best_first_whole(&root, BUDGET, NO_FINISH);
-            let packed = run_stored(&root, CheckingStore::of, BUDGET, NO_FINISH);
+            let whole = run_best_first_whole(&root, BUDGET, NO_HOOKS);
+            let packed = run_stored(&root, CheckingStore::of, BUDGET, NO_HOOKS);
             assert_eq!(packed.nodes, whole.nodes, "{draw:?} seed {seed}");
             assert_eq!(
                 won_moves(&packed.outcome),

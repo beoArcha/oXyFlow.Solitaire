@@ -3,7 +3,7 @@
 
 use super::store::{Node, NodeArena, StateCodec, Whole};
 use super::{
-    BeamConfig, Finisher, Model, Outcome, PrunedOutcome, StepBuf, Strategy, WeightedConfig,
+    BeamConfig, Hooks, Model, Outcome, PrunedOutcome, StepBuf, Strategy, WeightedConfig,
     beam_search, run, run_stored, weighted_best_first_search,
 };
 use crate::moves::Move;
@@ -11,7 +11,7 @@ use crate::solver::packed::Packed;
 use std::cell::Cell;
 use std::mem::size_of;
 
-const NO_FINISH: Finisher<'static> = Finisher {
+const NO_HOOKS: Hooks<'static> = Hooks {
     finish: &|_| None,
     stop: &|| false,
 };
@@ -209,7 +209,7 @@ fn node_sizes_match_packed_targets() {
 #[test]
 fn pack_step_failure_ends_search_as_out_of_budget_without_panicking() {
     let root = LineModel::new(2, true, false);
-    let best = run(Strategy::BestFirst, &root, 20, NO_FINISH);
+    let best = run(Strategy::BestFirst, &root, 20, NO_HOOKS);
     assert!(matches!(best.outcome, Outcome::OutOfBudget));
 
     let weighted = weighted_best_first_search::<LineModel, Whole>(
@@ -222,7 +222,7 @@ fn pack_step_failure_ends_search_as_out_of_budget_without_panicking() {
             g_weight: 1,
             children: 4,
         },
-        NO_FINISH,
+        NO_HOOKS,
     );
     assert!(matches!(weighted.outcome, PrunedOutcome::OutOfBudget));
 
@@ -237,7 +237,7 @@ fn pack_step_failure_ends_search_as_out_of_budget_without_panicking() {
             children: 4,
             stratum: |_: &LineModel| 0,
         },
-        NO_FINISH,
+        NO_HOOKS,
     );
     assert!(matches!(beam.outcome, PrunedOutcome::OutOfBudget));
 }
@@ -245,7 +245,7 @@ fn pack_step_failure_ends_search_as_out_of_budget_without_panicking() {
 #[test]
 fn unpack_step_failure_on_stored_history_ends_search_as_out_of_budget() {
     let root = LineModel::new(2, false, true);
-    let best = run(Strategy::BestFirst, &root, 20, NO_FINISH);
+    let best = run(Strategy::BestFirst, &root, 20, NO_HOOKS);
     assert!(matches!(best.outcome, Outcome::OutOfBudget));
 
     let weighted = weighted_best_first_search::<LineModel, Whole>(
@@ -258,7 +258,7 @@ fn unpack_step_failure_on_stored_history_ends_search_as_out_of_budget() {
             g_weight: 1,
             children: 4,
         },
-        NO_FINISH,
+        NO_HOOKS,
     );
     assert!(matches!(weighted.outcome, PrunedOutcome::OutOfBudget));
 
@@ -273,7 +273,7 @@ fn unpack_step_failure_on_stored_history_ends_search_as_out_of_budget() {
             children: 4,
             stratum: |_: &LineModel| 0,
         },
-        NO_FINISH,
+        NO_HOOKS,
     );
     assert!(matches!(beam.outcome, PrunedOutcome::OutOfBudget));
 }
@@ -306,7 +306,7 @@ fn beam_search_uses_state_codec_for_winning_paths_and_failures() {
         children: 4,
         stratum: |_: &LineModel| 0,
     };
-    let won = beam_search(&root, &[], Some(&codec), 1, 20, config, NO_FINISH);
+    let won = beam_search(&root, &[], Some(&codec), 1, 20, config, NO_HOOKS);
     let PrunedOutcome::Won(moves) = won.outcome else {
         panic!("expected beam win");
     };
@@ -326,7 +326,7 @@ fn beam_search_uses_state_codec_for_winning_paths_and_failures() {
             children: 4,
             stratum: |_: &LineModel| 0,
         },
-        NO_FINISH,
+        NO_HOOKS,
     );
     assert!(matches!(failed.outcome, PrunedOutcome::OutOfBudget));
 }
@@ -341,7 +341,7 @@ fn borrowed_non_static_model_solves_through_every_driver() {
     let codec = BorrowedCodec { target: &deal };
 
     for strategy in [Strategy::DepthFirst, Strategy::BestFirst] {
-        let searched = run(strategy, &root, 20, NO_FINISH);
+        let searched = run(strategy, &root, 20, NO_HOOKS);
         let Outcome::Won(moves) = searched.outcome else {
             panic!("expected win");
         };
@@ -352,7 +352,7 @@ fn borrowed_non_static_model_solves_through_every_driver() {
         &root,
         |_| Some(BorrowedCodec { target: &deal }),
         20,
-        NO_FINISH,
+        NO_HOOKS,
     );
     assert!(matches!(stored.outcome, Outcome::Won(moves) if moves.len() == 3));
 
@@ -366,7 +366,7 @@ fn borrowed_non_static_model_solves_through_every_driver() {
             g_weight: 1,
             children: 4,
         },
-        NO_FINISH,
+        NO_HOOKS,
     );
     assert!(matches!(weighted.outcome, PrunedOutcome::Won(moves) if moves.len() == 3));
 
@@ -381,7 +381,7 @@ fn borrowed_non_static_model_solves_through_every_driver() {
             children: 4,
             stratum: |_: &Borrowed<'_>| 0,
         },
-        NO_FINISH,
+        NO_HOOKS,
     );
     assert!(matches!(beam.outcome, PrunedOutcome::Won(moves) if moves.len() == 3));
 }

@@ -6,7 +6,7 @@
 use super::poll::Poll;
 use super::step_buf::StepBuf;
 use super::store::{NodeArena, OpenHeap, StateCodec, Whole};
-use super::{Finisher, Model, PrunedOutcome, PrunedSearched, solution};
+use super::{Hooks, Model, PrunedOutcome, PrunedSearched, solution};
 use crate::moves::Move;
 use crate::solver::hash::seen_with_budget;
 
@@ -31,11 +31,11 @@ pub(in crate::solver) fn search<M: Model, C: StateCodec<M>>(
     used: u64,
     limit: u64,
     config: WeightedConfig,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> PrunedSearched {
     match codec {
-        Some(codec) => search_stored(root, prefix, codec, used, limit, config, finish),
-        None => search_stored(root, prefix, &Whole, used, limit, config, finish),
+        Some(codec) => search_stored(root, prefix, codec, used, limit, config, hooks),
+        None => search_stored(root, prefix, &Whole, used, limit, config, hooks),
     }
 }
 
@@ -46,7 +46,7 @@ fn search_stored<M: Model, C: StateCodec<M>>(
     mut used: u64,
     limit: u64,
     config: WeightedConfig,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> PrunedSearched {
     let remaining = limit.saturating_sub(used);
     let mut seen = seen_with_budget(remaining);
@@ -58,7 +58,7 @@ fn search_stored<M: Model, C: StateCodec<M>>(
     };
     open.push(root.score(), root_id);
     let mut candidates = StepBuf::new();
-    let mut poll = Poll::new(finish.stop);
+    let mut poll = Poll::new(hooks.stop);
     while let Some(id) = open.pop() {
         let Some((parent, parent_depth)) = arena.restore(id) else {
             return end(PrunedOutcome::OutOfBudget, used);
@@ -82,7 +82,7 @@ fn search_stored<M: Model, C: StateCodec<M>>(
                     return end(PrunedOutcome::OutOfBudget, used);
                 };
                 path.push(step);
-                if let Some(moves) = solution(root, prefix, &path, &child, finish) {
+                if let Some(moves) = solution(root, prefix, &path, &child, hooks) {
                     return end(PrunedOutcome::Won(moves), used);
                 }
             }

@@ -12,4 +12,4 @@ mod walk;
 pub(super) use cards::{pile, run_of};
 pub(super) use naive::{Naive, NaiveRules};
 pub(super) use small_positions::{cards, foundations, random_position};
-pub(super) use walk::{NO_FINISH, check_naive_rules, check_steps, same_moves, walk};
+pub(super) use walk::{NO_HOOKS, check_naive_rules, check_steps, same_moves, walk};

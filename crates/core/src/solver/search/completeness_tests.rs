@@ -1,13 +1,13 @@
 use super::store::Whole;
 use super::{
-    BeamConfig, Finisher, Model, Outcome, PrunedOutcome, StateCodec, StepBuf, Strategy,
+    BeamConfig, Hooks, Model, Outcome, PrunedOutcome, StateCodec, StepBuf, Strategy,
     WeightedConfig, beam_search, run, run_pruned, run_stored, weighted_best_first_search,
 };
 use crate::moves::Move;
 use std::cell::Cell;
 use std::rc::Rc;
 
-const NO_FINISH: Finisher<'static> = Finisher {
+const NO_HOOKS: Hooks<'static> = Hooks {
     finish: &|_| None,
     stop: &|| false,
 };
@@ -229,7 +229,7 @@ fn best_first_skips_dead_children_before_counting_storing_or_inserting() {
             })
         },
         2,
-        NO_FINISH,
+        NO_HOOKS,
     );
     assert!(matches!(searched.outcome, Outcome::Won(_)));
     assert_eq!(searched.nodes, 2);
@@ -242,7 +242,7 @@ fn best_first_skips_dead_children_before_counting_storing_or_inserting() {
 fn run_exhausts_dead_root_without_hashing_storing_or_expanding() {
     for strategy in [Strategy::DepthFirst, Strategy::BestFirst] {
         let root = DeadRoot::new();
-        let searched = run(strategy, &root, 100, NO_FINISH);
+        let searched = run(strategy, &root, 100, NO_HOOKS);
         assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
         assert_eq!(searched.nodes, 1);
         assert_eq!(root.key_calls.get(), 0);
@@ -258,7 +258,7 @@ fn run_exhausts_dead_root_without_hashing_storing_or_expanding() {
             })
         },
         100,
-        NO_FINISH,
+        NO_HOOKS,
     );
     assert!(matches!(stored.outcome, Outcome::Exhausted(_)));
     assert_eq!(stored.nodes, 1);
@@ -270,7 +270,7 @@ fn run_exhausts_dead_root_without_hashing_storing_or_expanding() {
 #[test]
 fn run_pruned_exhausts_dead_root_without_calling_plan() {
     let root = DeadRoot::new();
-    let searched = run_pruned(&root, 100, NO_FINISH, |_, _, _, _| {
+    let searched = run_pruned(&root, 100, NO_HOOKS, |_, _, _, _| {
         panic!("pruned plan must not run on a dead root");
     });
     assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
@@ -282,12 +282,12 @@ fn run_pruned_exhausts_dead_root_without_calling_plan() {
 #[test]
 fn run_pruned_keeps_zero_nodes_for_zero_budget_on_live_root() {
     let root = FiniteDeadEnd { id: 0 };
-    let zero = run_pruned(&root, 0, NO_FINISH, |_, _, _, _| {
+    let zero = run_pruned(&root, 0, NO_HOOKS, |_, _, _, _| {
         panic!("plan must not run at budget 0");
     });
     assert!(matches!(zero.outcome, Outcome::OutOfBudget));
     assert_eq!(zero.nodes, 0);
-    let one = run_pruned(&root, 1, NO_FINISH, |_, _, _, _| {
+    let one = run_pruned(&root, 1, NO_HOOKS, |_, _, _, _| {
         panic!("plan must not run at budget 1");
     });
     assert!(matches!(one.outcome, Outcome::OutOfBudget));
@@ -313,23 +313,22 @@ fn pruned_drivers_return_out_of_budget_when_live_space_is_exhausted() {
         1,
         100,
         weighted,
-        NO_FINISH,
+        NO_HOOKS,
     );
     assert!(is_pruned_out_of_budget(&weighted_direct.outcome));
     assert_eq!(weighted_direct.nodes, 2);
 
-    let beam_direct =
-        beam_search::<FiniteDeadEnd, Whole>(&root, &[], None, 1, 100, beam, NO_FINISH);
+    let beam_direct = beam_search::<FiniteDeadEnd, Whole>(&root, &[], None, 1, 100, beam, NO_HOOKS);
     assert!(is_pruned_out_of_budget(&beam_direct.outcome));
     assert_eq!(beam_direct.nodes, 2);
 
-    let via_weighted = run_pruned(&root, 100, NO_FINISH, |r, p, budget, finish| {
-        weighted_best_first_search::<FiniteDeadEnd, Whole>(r, p, None, 1, budget, weighted, finish)
+    let via_weighted = run_pruned(&root, 100, NO_HOOKS, |r, p, budget, hooks| {
+        weighted_best_first_search::<FiniteDeadEnd, Whole>(r, p, None, 1, budget, weighted, hooks)
     });
     assert!(matches!(via_weighted.outcome, Outcome::OutOfBudget));
     assert_eq!(via_weighted.nodes, 2);
 
-    let via_beam = run_pruned(&root, 100, NO_FINISH, |r, p, budget, finish| {
+    let via_beam = run_pruned(&root, 100, NO_HOOKS, |r, p, budget, hooks| {
         beam_search::<FiniteDeadEnd, Whole>(
             r,
             p,
@@ -341,7 +340,7 @@ fn pruned_drivers_return_out_of_budget_when_live_space_is_exhausted() {
                 children: 4,
                 stratum: |_: &FiniteDeadEnd| 0,
             },
-            finish,
+            hooks,
         )
     });
     assert!(matches!(via_beam.outcome, Outcome::OutOfBudget));

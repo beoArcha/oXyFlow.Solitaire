@@ -4,7 +4,7 @@
 use super::poll::Poll;
 use super::step_buf::StepBuf;
 use super::visited::{VisitedKey, VisitedSet, VisitedTable};
-use super::{Finisher, Model, Outcome, Searched, exhausted, solution};
+use super::{Hooks, Model, Outcome, Searched, exhausted, solution};
 use crate::moves::Move;
 use crate::solver::hash::seen_with_budget;
 
@@ -46,13 +46,8 @@ impl<M: Model> Arena<M> {
 }
 
 /// Depth-first search with a reserved `HashSet`; the root is settled and alive.
-pub(super) fn search<M: Model>(
-    root: &M,
-    prefix: &[Move],
-    budget: u64,
-    finish: Finisher,
-) -> Searched {
-    search_with(root, prefix, budget, seen_with_budget(budget), finish).0
+pub(super) fn search<M: Model>(root: &M, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
+    search_with(root, prefix, budget, seen_with_budget(budget), hooks).0
 }
 
 /// Depth-first search with an open-addressed [`VisitedTable`]; the root is settled and alive.
@@ -60,7 +55,7 @@ pub(in crate::solver) fn search_with_table<M>(
     root: &M,
     prefix: &[Move],
     budget: u64,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> Searched
 where
     M: Model,
@@ -68,7 +63,7 @@ where
 {
     let seen = VisitedTable::with_budget(budget);
     let initial_capacity = seen.capacity();
-    let (searched, seen) = search_with(root, prefix, budget, seen, finish);
+    let (searched, seen) = search_with(root, prefix, budget, seen, hooks);
     debug_assert_eq!(seen.capacity(), initial_capacity);
     searched
 }
@@ -78,11 +73,11 @@ fn search_with<M: Model, V: VisitedSet<M::Key>>(
     prefix: &[Move],
     budget: u64,
     mut seen: V,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> (Searched, V) {
     seen.insert(root.key());
     let mut nodes = 1u64;
-    let mut poll = Poll::new(finish.stop);
+    let mut poll = Poll::new(hooks.stop);
     let mut arena = Arena {
         steps: Vec::new(),
         scratch: StepBuf::new(),
@@ -131,7 +126,7 @@ fn search_with<M: Model, V: VisitedSet<M::Key>>(
         }
         nodes += 1;
         path.push(step);
-        if let Some(moves) = solution(root, prefix, &path, &child, finish) {
+        if let Some(moves) = solution(root, prefix, &path, &child, hooks) {
             return (
                 Searched {
                     outcome: Outcome::Won(moves),

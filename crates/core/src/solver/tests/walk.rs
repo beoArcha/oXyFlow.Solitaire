@@ -4,7 +4,7 @@ use super::naive::{Naive, NaiveRules};
 use crate::game::{Game, Variant, deal};
 use crate::moves::Move;
 use crate::rng::SplitMix64;
-use crate::solver::search::{Finisher, Model, StepBuf};
+use crate::solver::search::{Hooks, Model, StepBuf};
 use std::collections::HashSet;
 
 const SEEDS: u64 = 25;
@@ -38,7 +38,7 @@ pub(in crate::solver) fn same_moves(model: Vec<Move>, engine: Vec<Move>, context
 }
 
 /// A search without the engine's finishing moves and never stopped.
-pub(in crate::solver) const NO_FINISH: Finisher<'static> = Finisher {
+pub(in crate::solver) const NO_HOOKS: Hooks<'static> = Hooks {
     finish: &|_| None,
     stop: &|| false,
 };

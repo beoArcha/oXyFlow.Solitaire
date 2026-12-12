@@ -6,7 +6,7 @@ use super::layout::Layout;
 use super::position::Position;
 use crate::moves::Move;
 use crate::solver::search::{
-    BeamConfig, Finisher, PrunedOutcome, PrunedSearched, StateCodec, WeightedConfig, beam_search,
+    BeamConfig, Hooks, PrunedOutcome, PrunedSearched, StateCodec, WeightedConfig, beam_search,
     weighted_best_first_search,
 };
 
@@ -39,10 +39,10 @@ pub(in crate::solver) fn search(
     root: &Position,
     prefix: &[Move],
     budget: u64,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> PrunedSearched {
     let layout = Layout::of(root);
-    search_with(root, prefix, layout.as_ref(), budget, finish)
+    search_with(root, prefix, layout.as_ref(), budget, hooks)
 }
 
 /// Runs the four-phase pruned search with `codec` (or whole positions); the root is settled and
@@ -52,7 +52,7 @@ pub(super) fn search_with<C: StateCodec<Position>>(
     prefix: &[Move],
     codec: Option<&C>,
     budget: u64,
-    finish: Finisher,
+    hooks: Hooks,
 ) -> PrunedSearched {
     if budget <= 1 {
         return PrunedSearched {
@@ -67,20 +67,20 @@ pub(super) fn search_with<C: StateCodec<Position>>(
         1,
         budget.min(PHASE1_CAP),
         PHASE1,
-        finish,
+        hooks,
     );
     if is_final(&phase1, budget) {
         return phase1;
     }
-    let phase2 = beam_search(root, prefix, codec, phase1.nodes, budget, PHASE2, finish);
+    let phase2 = beam_search(root, prefix, codec, phase1.nodes, budget, PHASE2, hooks);
     if is_final(&phase2, budget) {
         return phase2;
     }
-    let phase3 = beam_search(root, prefix, codec, phase2.nodes, budget, PHASE3, finish);
+    let phase3 = beam_search(root, prefix, codec, phase2.nodes, budget, PHASE3, hooks);
     if is_final(&phase3, budget) {
         return phase3;
     }
-    weighted_best_first_search(root, prefix, codec, phase3.nodes, budget, PHASE4, finish)
+    weighted_best_first_search(root, prefix, codec, phase3.nodes, budget, PHASE4, hooks)
 }
 
 fn is_final(searched: &PrunedSearched, budget: u64) -> bool {

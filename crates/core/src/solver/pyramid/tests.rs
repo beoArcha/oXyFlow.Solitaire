@@ -2,7 +2,7 @@ use super::*;
 use crate::game::{Game, PyramidRules, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{NO_FINISH, check_steps, pile, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, check_steps, pile, same_moves, walk};
 
 const RULES: [PyramidRules; 2] = [PyramidRules::Relaxed, PyramidRules::Classic];
 
@@ -62,7 +62,7 @@ fn small_pyramid(extra: Vec<PileSnapshot>) -> Vec<PileSnapshot> {
 
 fn search(piles: &[PileSnapshot]) -> Outcome {
     let position = Position::from_piles(PyramidRules::Relaxed, piles, 2).unwrap();
-    run(Strategy::DepthFirst, &position, 10_000, NO_FINISH).outcome
+    run(Strategy::DepthFirst, &position, 10_000, NO_HOOKS).outcome
 }
 
 #[test]

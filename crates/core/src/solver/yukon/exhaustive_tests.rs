@@ -8,7 +8,7 @@ use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::Face;
 use crate::solver::search::{Outcome, Strategy, run};
 use crate::solver::tests::{
-    NO_FINISH, Naive, NaiveRules, cards, check_naive_rules, foundations, pile, random_position,
+    NO_HOOKS, Naive, NaiveRules, cards, check_naive_rules, foundations, pile, random_position,
 };
 
 const RANDOM_POSITIONS: u64 = 500;
@@ -42,7 +42,7 @@ fn naive_can_win(rules: YukonRules, piles: &[PileSnapshot]) -> Option<bool> {
 
 fn model_can_win(rules: YukonRules, piles: &[PileSnapshot]) -> bool {
     let position = Position::from_piles(rules, piles).unwrap();
-    match run(Strategy::DepthFirst, &position, MODEL_BUDGET, NO_FINISH).outcome {
+    match run(Strategy::DepthFirst, &position, MODEL_BUDGET, NO_HOOKS).outcome {
         Outcome::Won(_) => true,
         Outcome::Exhausted(_) => false,
         Outcome::OutOfBudget | Outcome::Stopped => panic!("the position is too large"),
