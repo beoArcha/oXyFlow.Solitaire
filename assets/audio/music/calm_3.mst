@@ -1,0 +1,136 @@
+mst 1
+title "Green Wave"
+description "A city seen from a car at night: neon on wet asphalt, always moving, never in a hurry."
+kind music
+tags in-game calm
+tempo 98
+time 4/4
+parts lead answer keys pad pluck bell bass drums
+order intro chorus verse chorus_2 verse_2 chorus_3 outro
+
+# Intro: Gm9 | Gm9 | Ebmaj7/G | F/G. The pulse in the bass starts here and runs to the last bar.
+# A chord and its two echoes, a dotted quarter apart, are the first lights on the wet road.
+section intro
+keys   | p R:1 | D4+A4:8@34 R:4 D4+A4:8@24 R:4 D4+A4:8@16 R:8 | R:1 |
+keys   | A3+C4+F4:8@34 R:4 A3+C4+F4:8@24 R:4 A3+C4+F4:8@16 R:8 |
+pad    | pp F3+Bb3+D4:1~@22 | F3+Bb3+D4:1@22 | G3+Bb3+D4:1@22 | F3+A3+C4:1@22 |
+pluck  | p R:1 | R:1 | R:8 G4:8@32 D5:4@28 R:8 Bb4:8@30 R:4 | R:2 R:8 C5:8@28 A4:4@24 |
+bass   | mp G2:4@42 G2:4@34 G2:4@38 G2:4@34 | G2:4@42 G2:4@34 G2:4@38 G2:4@34 |
+bass   | G2:4@42 G2:4@34 G2:4@38 G2:4@34 | G2:4@42 G2:4@34 G2:4@38 A2:4@34 |
+drums  | p R:1 | k:4@24 R:4 k:4@20 R:4 | k:4@24 R:4 k:4@20 R:4 | k+h:4@24 h:4@14 k+h:4@22 h:4@14 |
+
+# Chorus, two bars each: Cm9 | Gm9 | Ebmaj9 | Dm7.
+# A long line, and the answer gives it back a bar later and much softer, like neon from the asphalt.
+section chorus
+lead   | mf R:4 G4:4@84 Bb4:4@85 D5:4~@85 | D5:2.@85 R:4 | R:4 D5:4.@85 C5:8@86 A4:4~@84 |
+lead   | A4:2.@84 R:4 | R:4 G4:4@84 Bb4:4@85 F5:4~@83 | F5:2.@83 R:4 |
+lead   | R:4 D5:8@85 C5:8@86 A4:4@84 F4:4~@82 | F4:2.@82 R:4 |
+answer | mp R:1 | R:4 G4:4@48 Bb4:4@49 D5:4@49 | R:1 | R:4 D5:4.@49 C5:8@50 A4:4@48 | R:1 |
+answer | R:4 G4:4@48 Bb4:4@49 F5:4@47 | R:1 | R:4 D5:8@49 C5:8@50 A4:4@48 F4:4@46 |
+pad    | pp Eb3+Bb3+D4:1~@24 | Eb3+Bb3+D4:1@24 | F3+D4:1~@24 | F3+D4:1@24 | G3+Bb3+D4:1~@24 |
+pad    | G3+Bb3+D4:1@24 | F3+A3+C4:1~@24 | F3+A3+C4:1@24 |
+bass   | mp C3:4@46 C3:4@38 C3:4@42 C3:4@38 | C3:4@46 C3:4@38 C3:4@42 Bb2:4@38 |
+bass   | G2:4@46 G2:4@38 G2:4@42 G2:4@38 | G2:4@46 G2:4@38 G2:4@42 Bb2:4@38 |
+bass   | Eb3:4@46 Eb3:4@38 Eb3:4@42 Eb3:4@38 | Eb3:4@46 Eb3:4@38 Eb3:4@42 D3:4@38 |
+bass   | D3:4@46 D3:4@38 D3:4@42 D3:4@38 | D3:4@46 D3:4@38 D3:4@42 A2:4@38 |
+drums  | p k+h:4@28 h:4@16 s+h:4@24 h:4@16 | k+h:4@28 h:4@16 s+h:4@24 h:8@16 k:8@22 |
+drums  | k+h:4@28 h:4@16 s+h:4@24 h:4@16 | k+h:4.@28 k:8@20 s+h:4@24 h:4@16 |
+drums  | k+h:4@28 h:4@16 s+h:4@24 h:4@16 | k+h:4@28 h:4@16 s+h:4@24 h:8@16 k:8@22 |
+drums  | k+h:4@28 h:4@16 s+h:4@24 h:4@16 | k+h:4@28 h:4@16 s+h:4@24 t:8@22 t:8@26 |
+
+# Verse, two bars each: Gm9 | Dm7/F | Ebmaj9 | F6. The pad is gone: streets without signs.
+# The tune lies low, the chords echo themselves, and drops of the guitar answer the ends of the lines.
+section verse
+lead   | mf Bb4:4.@79 A4:8~@78 A4:4@78 G4:4@78 | D4:2.@75 R:4 | A4:4.@78 G4:8~@78 G4:4@78 F4:4@76 |
+lead   | D4:2.@75 R:4 | G4:4.@78 F4:8~@76 F4:4@76 D4:4@75 | Bb4:2.@79 R:4 |
+lead   | A4:4.@78 C5:8~@80 C5:4@80 D5:4@79 | C5:2.@80 R:4 |
+keys   | p F3+Bb3+D4:8@34 R:4 F3+Bb3+D4:8@24 R:4 F3+Bb3+D4:8@16 R:8 | R:1 |
+keys   | F3+A3+C4:8@34 R:4 F3+A3+C4:8@24 R:4 F3+A3+C4:8@16 R:8 | R:1 |
+keys   | G3+Bb3+D4:8@34 R:4 G3+Bb3+D4:8@24 R:4 G3+Bb3+D4:8@16 R:8 | R:1 |
+keys   | F3+A3+C4:8@34 R:4 F3+A3+C4:8@24 R:4 F3+A3+C4:8@16 R:8 | R:1 |
+pluck  | p R:1 | R:2 R:8 A4:8@28 G4:4@24 | R:1 | R:2 R:8 G4:8@28 F4:4@24 | R:1 |
+pluck  | R:2 R:8 G4:8@28 D5:4@24 | R:1 | R:8 A4:8@32 F4:4@28 R:8 C5:8@30 R:4 |
+bass   | mp G2:4@44 G2:4@36 G2:4@40 G2:4@36 | G2:4@44 G2:4@36 G2:4@40 G2:4@36 |
+bass   | F2:4@44 F2:4@36 F2:4@40 F2:4@36 | F2:4@44 F2:4@36 F2:4@40 F2:4@36 |
+bass   | Eb2:4@44 Eb2:4@36 Eb2:4@40 Eb2:4@36 | Eb2:4@44 Eb2:4@36 Eb2:4@40 Eb2:4@36 |
+bass   | F2:4@44 F2:4@36 F2:4@40 F2:4@36 | F2:4@44 F2:4@36 F2:4@40 G2:4@36 |
+drums  | p k+h:4@28 h:4@16 s+h:4@24 h:4@16 | k+h:4@28 h:4@16 s+h:4@24 h:4@16 |
+drums  | k+h:4@28 h:4@16 s+h:4@24 h:8@16 k:8@22 | k+h:4@28 h:4@16 s+h:4@24 h:4@16 |
+drums  | k+h:4@28 h:4@16 s+h:4@24 h:4@16 | k+h:4.@28 k:8@20 s+h:4@24 h:4@16 |
+drums  | k+h:4@28 h:4@16 s+h:4@24 h:4@16 | k+h:4@26 h:4@14 t:4@22 t:8@20 t:8@24 |
+
+# Chorus 2, two bars each: Cm9 | Gm9/Bb | Abmaj7 | D7sus4. The line turns into a side street at Ab.
+# The pad returns and the guitar moves in the gaps of the pulse.
+section chorus_2
+lead   | mf R:4 G4:4@84 Bb4:4@85 D5:4~@85 | D5:2.@85 R:4 | R:4 D5:4.@85 C5:8@86 A4:4~@84 |
+lead   | A4:2.@84 R:4 | R:4 G4:4@84 C5:4@86 Eb5:4~@84 | Eb5:2.@84 R:4 |
+lead   | R:4 D5:4.@85 C5:8@86 A4:4~@84 | A4:4@84 G4:2@84 R:4 |
+answer | mp R:1 | R:4 G4:4@48 Bb4:4@49 D5:4@49 | R:1 | R:4 D5:4.@49 C5:8@50 A4:4@48 | R:1 |
+answer | R:4 G4:4@48 C5:4@50 Eb5:4@48 | R:1 | R:1 |
+pad    | pp Eb3+Bb3+D4:1~@24 | Eb3+Bb3+D4:1@24 | F3+D4:1~@24 | F3+D4:1@24 | G3+C4+Eb4:1~@24 |
+pad    | G3+C4+Eb4:1@24 | G3+C4:1~@24 | G3+C4:1@24 |
+pluck  | p R:8 D4:8@32 G4:4@28 R:8 Bb4:8@30 R:4 | R:1 | R:8 D4:8@32 F4:4@28 R:8 G4:8@30 R:4 |
+pluck  | R:2 R:8 F4:8@28 D4:4@24 | R:8 Eb4:8@32 R:4 G4:8@28 C5:8@26 R:4 | R:1 |
+pluck  | R:8 D4:8@32 R:4 A4:8@28 C5:8@26 R:4 | R:2 R:8 C5:8@28 G4:4@24 |
+bell   | p D5:1@26 | R:1 | R:1 | R:1 | G5:1@26 | R:1 | R:1 | R:1 |
+bass   | mp C3:4@46 C3:4@38 C3:4@42 C3:4@38 | C3:4@46 C3:4@38 C3:4@42 C3:4@38 |
+bass   | Bb2:4@46 Bb2:4@38 Bb2:4@42 Bb2:4@38 | Bb2:4@46 Bb2:4@38 Bb2:4@42 Bb2:4@38 |
+bass   | Ab2:4@46 Ab2:4@38 Ab2:4@42 Ab2:4@38 | Ab2:4@46 Ab2:4@38 Ab2:4@42 C3:4@38 |
+bass   | D3:4@46 D3:4@38 D3:4@42 D3:4@38 | D3:4@46 D3:4@38 D3:4@42 F2:4@38 |
+drums  | p c+k:4@26 h:4@16 s+h:4@24 h:4@16 | k+h:4@28 h:4@16 s+h:4@24 h:8@16 k:8@22 |
+drums  | k+h:4@28 h:4@16 s+h:4@24 h:4@16 | k+h:4.@28 k:8@20 s+h:4@24 h:4@16 |
+drums  | c+k:4@26 h:4@16 s+h:4@24 h:4@16 | k+h:4@28 h:4@16 s+h:4@24 h:8@16 k:8@22 |
+drums  | k+h:4@28 h:4@16 s+h:4@24 h:4@16 | k+h:4@28 h:4@16 s+h:4@24 t:8@22 t:8@26 |
+
+# Verse 2, two bars each: Ebmaj7 | Bb/D | Cm7 | D7sus4 D. The drums are gone for six bars; the car only rolls.
+# The answer sings now and the lead is the reflection.
+section verse_2
+lead   | mp R:1 | R:2 Bb4:4@51 G4:4@50 | R:1 | R:2 D5:4@51 Bb4:4@51 | R:1 | R:2 Eb5:4@50 C5:4@52 |
+lead   | R:1 | R:1 |
+answer | mf Bb4:2@81 G4:2~@80 | G4:2@80 R:2 | D5:2@81 Bb4:2~@81 | Bb4:2@81 R:2 | Eb5:2@80 C5:2~@82 |
+answer | C5:2@82 R:2 | D5:4@81 C5:4@82 A4:2~@80 | A4:4@80 F#4:2@79 R:4 |
+pad    | pp G3+Bb3+D4:1~@28 | G3+Bb3+D4:1@28 | F3+Bb3+D4:1~@28 | F3+Bb3+D4:1@28 | Eb3+G3+Bb3:1~@28 |
+pad    | Eb3+G3+Bb3:1@28 | G3+C4:1@28 | F#3+A3+D4:1@28 |
+pluck  | p R:1 | R:8 Bb4:8@22 D5:4@20 R:2 | R:1 | R:8 F4:8@22 D4:4@20 R:2 | R:1 |
+pluck  | R:8 G4:8@22 Eb5:4@20 R:2 |
+pluck  | R:1 | R:1 |
+bell   | p G5:1@26 | R:1 | F5:1@26 | R:1 | G5:1@26 | R:1 | R:1 | R:1 |
+bass   | mp Eb3:4@42 Eb3:4@34 Eb3:4@38 Eb3:4@34 | Eb3:4@42 Eb3:4@34 Eb3:4@38 Eb3:4@34 |
+bass   | D3:4@42 D3:4@34 D3:4@38 D3:4@34 | D3:4@42 D3:4@34 D3:4@38 D3:4@34 |
+bass   | C3:4@42 C3:4@34 C3:4@38 C3:4@34 | C3:4@42 C3:4@34 C3:4@38 C3:4@34 |
+bass   | D3:4@42 D3:4@34 D3:4@38 D3:4@34 | D3:4@42 D3:4@34 D3:4@38 D3:4@34 |
+drums  | p R:1 | R:1 | R:1 | R:1 | R:1 | R:1 | k:4@24 R:4 k:4@20 R:4 |
+drums  | k+h:4@26 h:4@14 t:4@22 t:8@20 t:8@24 |
+
+# Chorus 3: Cm9 | Cm9 | Gm9 | Gm7/F | Ebmaj9 | Ebmaj9 | F6 | Dm7.
+# Two voices side by side now, and a small bell keeps the reflection; the guitar stays out.
+section chorus_3
+lead   | mf R:4 G4:4@84 Bb4:4@85 D5:4~@85 | D5:2.@85 R:4 | R:4 D5:4.@85 C5:8@86 A4:4~@84 |
+lead   | A4:2.@84 R:4 | R:4 G4:4@84 Bb4:4@85 G5:4~@82 | G5:4@82 F5:2@83 R:4 |
+lead   | R:4 D5:4.@85 C5:8@86 A4:4~@84 | A4:2.@84 R:4 |
+answer | mp R:4 Eb4:4@60 G4:4@62 Bb4:4~@63 | Bb4:2.@63 R:4 | R:4 Bb4:4.@63 A4:8@62 F4:4~@60 |
+answer | F4:2.@60 R:4 | R:4 Eb4:4@60 G4:4@62 Bb4:4~@63 | Bb4:2.@63 R:4 |
+answer | R:4 A4:4.@62 A4:8@62 F4:4~@60 | F4:2.@60 R:4 |
+pad    | pp Eb3+G3+Bb3:1~@24 | Eb3+G3+Bb3:1@24 | F3+D4:1~@24 | F3+D4:1@24 | G3+Bb3+Eb4:1~@24 |
+pad    | G3+Bb3+Eb4:1@24 | F3+A3+C4:1~@24 | F3+A3+C4:1@24 |
+bell   | p R:1 | R:4 G5:4@26 Bb5:4@22 R:4 | R:1 | R:4 D5:4@26 C5:4@22 A4:4@20 | R:1 |
+bell   | R:4 G4:4@26 Bb4:4@24 G5:4@22 | R:1 | R:4 D5:4@26 C5:4@22 A4:4@20 |
+bass   | mp C3:4@46 C3:4@38 C3:4@42 C3:4@38 | C3:4@46 C3:4@38 C3:4@42 Bb2:4@38 |
+bass   | G2:4@46 G2:4@38 G2:4@42 G2:4@38 | F2:4@46 F2:4@38 F2:4@42 F2:4@38 |
+bass   | Eb3:4@46 Eb3:4@38 Eb3:4@42 Eb3:4@38 | Eb3:4@46 Eb3:4@38 Eb3:4@42 Eb3:4@38 |
+bass   | F2:4@46 F2:4@38 F2:4@42 F2:4@38 | D3:4@46 D3:4@38 D3:4@42 A2:4@38 |
+drums  | p c+k:4@26 h:4@16 s+h:4@24 h:4@16 | k+h:4@28 h:4@16 s+h:4@24 h:4@16 |
+drums  | k+h:4@28 h:4@16 s+h:4@24 h:8@16 k:8@22 | k+h:4@28 h:4@16 s+h:4@24 h:4@16 |
+drums  | k+h:4.@28 k:8@20 s+h:4@24 h:4@16 | k+h:4@28 h:4@16 s+h:4@24 h:4@16 |
+drums  | k+h:4@28 h:4@16 s+h:4@24 h:8@16 k:8@22 | k+h:4@26 h:4@14 t:4@22 t:8@20 t:8@24 |
+
+# Outro: Gm9 | Gm9 | Ebmaj7/G | Gm. The layers leave one after the other; the pulse is the last to go.
+section outro
+lead   | mp R:4 G4:4@70 Bb4:4@71 D5:4~@71 | D5:2.@71 R:4 | R:1 | R:1 |
+answer | mp R:1 | R:4 G4:4@44 Bb4:4@45 D5:4@45 | R:1 | R:1 |
+keys   | p R:1 | R:1 | Bb3+D4:8@34 R:4 Bb3+D4:8@24 R:4 Bb3+D4:8@16 R:8 | R:1 |
+pad    | pp F3+Bb3+D4:1~@22 | F3+Bb3+D4:1@22 | G3+Bb3+D4:1@22 | D3+Bb3:2.@22 R:4 |
+bell   | p R:1 | R:1 | R:4 G4:4@20 Bb4:4@18 D5:4@16 | R:1 |
+bass   | mp G2:4@40 G2:4@32 G2:4@36 G2:4@32 | G2:4@40 G2:4@32 G2:4@36 G2:4@32 |
+bass   | G2:4@40 G2:4@32 G2:4@36 G2:4@32 | G2:4@36 G2:4@30 G2:4@26 R:4 |
+drums  | p k+h:4@24 h:4@14 k+h:4@22 h:4@14 | k:4@24 R:4 k:4@20 R:4 | R:1 | R:1 |
