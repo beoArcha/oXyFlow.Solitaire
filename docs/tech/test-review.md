@@ -296,8 +296,11 @@ wall-clock deadline in the audio crate's own unit-test helper. `tests/integratio
 
 ## What P8-28 Changed in `crates/core/tests` (2026-12-12)
 
-This is PR 1 and PR 2 of 3. PR 3 still brings the shared table and timing of
-`solver_perf`/`hint_perf` and the fast check of one curated deal per variant.
+Three PRs landed together. The first pinned every variant, move and pile form; the second rebuilt the
+playout around the fewest seeds and steps that still reach every kind of move; the third shares the
+timing of the two manual benchmarks and adds the fast check of one solved deal per variant, which is
+also the first proof of the `forced_finish()` branch. Its Golf options test lives in
+`crates/core/src/games/golf/tests`.
 
 | Test | What it proves |
 |---|---|
@@ -311,6 +314,10 @@ This is PR 1 and PR 2 of 3. PR 3 still brings the shared table and timing of
 | `playout::klondike_playouts_keep_the_contract` (and the seven sibling tests, one per `GameFamily`) | Every variant is played with the default options and with each single non-default option on the family's seeds. Each game keeps the illegal probes, hint legality, card set, restore (with its options), undo and redo; `forced_finish()` is replayed from a restored record when it is `Some`; the default playouts must play exactly the kinds `pinned_kinds` names. |
 | `playout/options::option_sets` | Builds the default set and every single non-default option from a full `GameOptions` destructuring, so a new option breaks the compile until its values are added. |
 | `playout/kinds.rs` | `MoveKind` for stock, transfer kind to kind and remove one or two with their kinds; `pinned_kinds` has no `_` arm, so a new variant or nested rule value breaks the compile until its kinds are pinned. |
+| `curated_seeds::one_very_easy_deal_per_variant_is_winnable_and_replays` | For every variant where `has_model` is true, taken from `Variant::ALL`, the first `Difficulty::VeryEasy` curated seed is solved at 40 times the default budget, the line replays through a `Session` and wins, and the first `forced_finish()` on the way is played from a session restored from the record at that point: every move legal, the last one a win. A variant with a solver and no curated seed fails with its name; no variant is skipped, Golf included. |
+| `curated_seeds::every_curated_seed_is_winnable_and_replays` | The same solve-and-replay for all 270 curated deals, forced finish included, and the assertion that the variants that never present a finish are exactly `NO_FORCED_FINISH`, empty today; it prints how many deals of each variant reach one. |
+| `perf_support` (shared by `solver_perf` and `hint_perf`) | One `Timing` (total and slowest), one `percent` and one `Only` filter for the `*_ONLY` variables serve both benchmarks; what each measures, prints and names stays as it was. The family table stays only in `solver_perf`, its only user; `solver_memory` and `solver_stop` keep their own per-variant data because neither is a copy of it. |
+| `games::golf::tests::rules::each_option_alone_decides_its_move_differently_from_the_default` | The game is built by `Golf::deal_with` from `GameOptions`, so the test proves `golf_wrap` and `golf_king_stops` reach the private fields and are not swapped: wrap alone accepts a king on an ace and an ace on a king that the default refuses; king stops alone refuses a queen on a king that the default accepts; with both, king stops refuses the wrapped ace on a king while a king still goes onto an ace. It replaces the two tests that set the fields directly. |
 
 The seed and step cost, measured on this machine:
 
@@ -330,8 +337,50 @@ the Klondike games with three passes or any card on an empty column were the def
 for move, because the stock had not been turned over yet. At 200 the pass limits change the game and
 Spider One Suit completes runs. Two options still never change a random game here: `spider_deal_empty`
 (no column is empty while the stock has cards) and `klondike_any_empty` in Draw 3. `forced_finish()` returned `None` at every
-probe and last position of the 54 games, so each variant reports 0 finishes; PR 3 is where a solved
-deal proves that branch.
+probe and last position of the 54 games, so each variant reports 0 finishes; the solved deals below
+are where that branch first answers.
+
+### The Fast Solved-Deal Check and the Forced Finish (2026-12-12)
+
+`curated_seeds::one_very_easy_deal_per_variant_is_winnable_and_replays` solves the first very easy
+curated deal of every variant in debug. Times are from one run with `--nocapture --test-threads=1`;
+the whole test took 0.10-0.28 s in five runs (the slowest while another agent was building), and the
+last column says how many moves of the winning line were still to play when `forced_finish()` first
+answered.
+
+| Variant | Seed | Moves | Time | First forced finish |
+|---|---:|---:|---:|---:|
+| Klondike Draw 1 | 11 | 128 | 0 ms | 3 moves before the end |
+| Klondike Draw 3 | 62 | 144 | 0 ms | 14 moves before the end |
+| Spider One Suit | 14 | 340 | 2 ms | 2 moves before the end |
+| Spider Two Suits | 6 | 130 | 7 ms | 6 moves before the end |
+| Spider Four Suits | 25 | 156 | 60 ms | 6 moves before the end |
+| FreeCell Classic | 1 | 90 | 4 ms | 14 moves before the end |
+| FreeCell BakersGame | 11 | 80 | 2 ms | 14 moves before the end |
+| FreeCell EightOff | 13 | 82 | 3 ms | 10 moves before the end |
+| FreeCell Seahaven | 48 | 79 | 2 ms | 16 moves before the end |
+| Pyramid Relaxed | 18 | 47 | 1 ms | 1 move before the end |
+| Pyramid Classic | 79 | 36 | 17 ms | 10 moves before the end |
+| Yukon Classic | 0 | 91 | 1 ms | 23 moves before the end |
+| Yukon Russian | 762 | 78 | 0 ms | 9 moves before the end |
+| Yukon Alaska | 33 | 92 | 1 ms | 11 moves before the end |
+| Yukon Moosehide | 0 | 89 | 1 ms | 17 moves before the end |
+| Yukon Australian | 22 | 103 | 0 ms | 8 moves before the end |
+| Golf | 96 | 49 | 2 ms | 2 moves before the end |
+| TriPeaks | 0 | 45 | 1 ms | 2 moves before the end |
+
+All three very easy seeds were measured before that choice: the first seed alone takes 0-59 ms for
+every variant, and Golf's second and third seeds take 208 ms and 1 ms, so the first one keeps the whole
+test well inside the 3 s goal and no variant had to leave for the ignored test. The slowest variant of
+the whole test was Spider Four Suits at 60-84 ms across the runs.
+
+The ignored `every_curated_seed_is_winnable_and_replays` ran in release in 12.1-16.4 s (two runs, the
+second while another agent was building). Klondike Draw 1
+reaches a forced finish on 14 of its 15 deals and Draw 3 on 13; the other 16 variants on all 15. The
+three deals that miss it end with a waste card to a foundation as the last move (Draw 1 very easy seed
+67, Draw 3 easy seeds 2 and 22), and Klondike's `finishing_moves` needs an empty stock and waste, so no
+position before that move qualifies: the documented bound, and a deal, not a variant. No variant is
+ever without a finish, so `NO_FORCED_FINISH` stays empty and both tests assert it.
 
 The golden and TriPeaks tests were broken once: one card of a golden text failed with the variant and
 both texts, and one move in place of the TriPeaks pair failed at the second `apply`. The playout was
@@ -339,8 +388,17 @@ broken twice too: removing `Stock` from the Klondike pinned set failed with
 `Klondike(One): the default playouts no longer play exactly the pinned kinds` and the two sets, and
 dropping FreeCell Seahaven's extra seed 5 failed with
 `FreeCell(SeahavenTowers): the default playouts no longer play exactly the pinned kinds`, with
-`Cell-Foundation` only in the expected set. The duplicates below were removed only after the surviving
-test was opened and confirmed to assert the same fault.
+`Cell-Foundation` only in the expected set. The new checks were broken six times: the two option lines
+of `Golf::deal_with` swapped failed
+`each_option_alone_decides_its_move_differently_from_the_default` with
+`Transfer { from: Tableau(0), to: Waste, count: 1 } not listed as legal`; `NO_FORCED_FINISH` set to
+`&[Variant::Golf]` failed with `left: [] right: [Golf]`; cutting two moves off the winning line failed
+with `Klondike(One) VeryEasy seed 11 does not win`; cutting the last forced move failed with
+`Klondike(One) seed 11: the forced finish does not win`; appending `Move::Stock` to it failed with
+`Klondike(One) seed 11: forced move 3 Stock was rejected` and `left: Err(Unsupported)`; the curated
+seed replaced by an empty list failed with `Klondike(One) has a solver but no very easy curated seed`.
+The duplicates below were removed only after the surviving test was opened and confirmed to assert the
+same fault.
 
 | Gone | Named test that catches the same fault |
 |---|---|

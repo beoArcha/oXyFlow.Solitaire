@@ -2,6 +2,8 @@
 //! offers, the forced finish and the kinds of moves it plays.
 
 mod contract;
+#[path = "../support/forced_finish.rs"]
+mod forced_finish;
 mod kinds;
 mod options;
 
