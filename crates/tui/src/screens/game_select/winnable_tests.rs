@@ -402,7 +402,7 @@ fn moving_focus_between_golf_and_klondike_moves_no_chrome_row() {
     let positions_of = |h: &mut Harness| {
         (
             row_of(h, &t("common.select.title")),
-            row_of(h, &t("menu.search.label")) + 2,
+            row_of(h, &t(variant_label_key(Variant::ALL[0]))),
             row_of(h, &t("settings.row.winnable_only")),
         )
     };
