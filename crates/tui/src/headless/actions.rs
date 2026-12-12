@@ -4,6 +4,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use thiserror::Error;
 
 use super::Headless;
+use super::lint::LayoutWarning;
 use crate::app::snapshot::{
     MENU_AREA, MENU_ITEM_TARGET, SETTINGS_AREA, ScreenAction, ScreenKind, UiSnapshot,
 };
@@ -34,8 +35,8 @@ pub enum ActionError {
     Unavailable { id: String, screen: &'static str },
     #[error("{screen} offers no action ids in this state")]
     NoActions { screen: &'static str },
-    #[error("{screen} does not have the keys for its entries in this state")]
-    NotOnTheScreen { screen: &'static str },
+    #[error("the keyboard focus is not on the entries of {screen}")]
+    FocusElsewhere { screen: &'static str },
     #[error("the keys did not reach `{id}`")]
     NotReached { id: String },
     #[error("headless step failed")]
@@ -108,7 +109,7 @@ fn plan_menu(
         .as_ref()
         .filter(|focus| focus.area == MENU_AREA && focus.target == MENU_ITEM_TARGET)
         .and_then(|focus| focus.index)
-        .ok_or(ActionError::NotOnTheScreen { screen })?;
+        .ok_or(ActionError::FocusElsewhere { screen })?;
     let offered = offered(actions);
     let target =
         offered
@@ -139,7 +140,7 @@ fn plan_tab(snapshot: &UiSnapshot, id: &str) -> Result<Plan, ActionError> {
         .as_ref()
         .is_some_and(|focus| focus.area == SETTINGS_AREA);
     if !on_settings {
-        return Err(ActionError::NotOnTheScreen { screen });
+        return Err(ActionError::FocusElsewhere { screen });
     }
     let tabs = offered(snapshot.actions.as_deref().unwrap_or_default());
     let Some(current) = snapshot
@@ -147,7 +148,7 @@ fn plan_tab(snapshot: &UiSnapshot, id: &str) -> Result<Plan, ActionError> {
         .as_deref()
         .and_then(|mode| tabs.iter().position(|tab| *tab == mode))
     else {
-        return Err(ActionError::NotOnTheScreen { screen });
+        return Err(ActionError::FocusElsewhere { screen });
     };
     let Some(target) = tabs.iter().position(|tab| *tab == id) else {
         return Err(ActionError::Unavailable {
@@ -165,16 +166,21 @@ fn plan_tab(snapshot: &UiSnapshot, id: &str) -> Result<Plan, ActionError> {
 impl Headless {
     /// Selects and opens the entry `id` of the current screen the way a player does: Down or Up to
     /// a menu entry and Enter, or Tab to a settings tab. Every press goes through
-    /// [`Headless::step`], so the session cannot do anything a key could not. Fails without
-    /// pressing anything when the id is unknown, not offered now, or the screen's keys are
-    /// elsewhere.
-    pub fn open_action(&mut self, id: &str) -> Result<(), ActionError> {
+    /// [`Headless::step_all`], so the session cannot do anything a key could not, and the layout
+    /// warnings of every frame it draws are appended to `warnings`, including the frames drawn
+    /// before a failure. Fails without pressing anything when the id is unknown, not offered now,
+    /// or the keyboard focus is not on the entries.
+    pub fn open_action(
+        &mut self,
+        id: &str,
+        warnings: &mut Vec<LayoutWarning>,
+    ) -> Result<(), ActionError> {
         let route = plan(&self.app.snapshot(), id)?;
         let not_reached = || ActionError::NotReached { id: id.to_owned() };
         match route.finish {
             Finish::Tab => {
                 for key in route.keys {
-                    self.press(key)?;
+                    self.press(key, warnings)?;
                 }
                 if self.app.snapshot().mode.as_deref() == Some(id) {
                     Ok(())
@@ -187,7 +193,7 @@ impl Headless {
                     return Err(not_reached());
                 };
                 for key in moves {
-                    self.press(*key)?;
+                    self.press(*key, warnings)?;
                 }
                 let reached = self
                     .app
@@ -198,7 +204,7 @@ impl Headless {
                     return Err(not_reached());
                 }
                 let before = self.app.snapshot();
-                self.press(*enter)?;
+                self.press(*enter, warnings)?;
                 if opened(&before, &self.app.snapshot()) {
                     Ok(())
                 } else {
@@ -208,9 +214,16 @@ impl Headless {
         }
     }
 
-    fn press(&mut self, key: KeyCode) -> Result<(), ActionError> {
-        self.step(Input::Key(KeyEvent::new(key, KeyModifiers::NONE)))
-            .map_err(ActionError::Step)
+    fn press(
+        &mut self,
+        key: KeyCode,
+        warnings: &mut Vec<LayoutWarning>,
+    ) -> Result<(), ActionError> {
+        self.step_all(
+            [Input::Key(KeyEvent::new(key, KeyModifiers::NONE))],
+            warnings,
+        )
+        .map_err(ActionError::Step)
     }
 }
 

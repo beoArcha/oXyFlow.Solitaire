@@ -23,6 +23,8 @@ mod dev_bridge_script_folder;
 mod dev_bridge_script_refusals;
 #[cfg(feature = "dev-bridge")]
 mod dev_bridge_script_strict;
+#[cfg(feature = "dev-bridge")]
+mod dev_bridge_warnings;
 #[cfg(feature = "dev-mcp")]
 mod dev_mcp;
 mod migration;

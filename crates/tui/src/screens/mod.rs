@@ -151,6 +151,32 @@ pub const fn variant_label_key(variant: Variant) -> &'static str {
     variant_ui(variant).label_key
 }
 
+/// Declares an enum together with its `ALL`, both from one list of variants in the order they are
+/// written. A list written twice drifts: a variant missing from a hand-written `ALL` still
+/// compiles, and no check over that `ALL` can see it, so the menu or the tab bar would silently
+/// lose an entry. Here the list exists once, and `ALL` cannot disagree with it.
+macro_rules! listed_enum {
+    (
+        $(#[$meta:meta])*
+        $vis:vis enum $name:ident {
+            $( $(#[$variant_meta:meta])* $variant:ident ),+ $(,)?
+        }
+    ) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        $vis enum $name {
+            $( $(#[$variant_meta])* $variant, )+
+        }
+
+        impl $name {
+            /// Every variant, in the order it is declared.
+            pub const ALL: [Self; [$($name::$variant),+].len()] = [$($name::$variant),+];
+        }
+    };
+}
+
+pub(crate) use listed_enum;
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashSet;

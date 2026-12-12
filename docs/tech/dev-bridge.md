@@ -43,16 +43,16 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 
 `actions` is `null` on the board, on the game picker, on the statistics and on the achievements screens: those have no entries to name, and `action` is refused there. An entry the screen knows but does not offer now stays in the list with `"available": false` (today the Resume of the main menu before a game is saved).
 
-The command presses the keys and steps one frame per key, so `frame_id` advances by the number of presses: an entry takes one `Down` or `Up` per row between the focused entry and the wanted one, then `Enter`; a tab takes one `Tab` per tab between the open one and the wanted one, wrapping at the last. The response is the last frame's, with the events of the whole command, as for `mouse`. Before `Enter` the command checks that the entry has the focus, and after it that the screen, the page or the window changed; a key that no longer reaches the entry fails instead of taking the wrong picture.
+The command presses the keys and steps one frame per key, so `frame_id` advances by the number of presses: an entry takes one `Down` or `Up` per row between the focused entry and the wanted one, then `Enter`; a tab takes one `Tab` per tab between the open one and the wanted one, wrapping at the last. The response is the last frame's, with the events of the whole command and the layout warnings of **every** frame it drew, each finding once (the same code, place and message describe one problem, however many frames it appears in), as for `mouse`. Before `Enter` the command checks that the entry has the focus, and after it that the screen, the page or the window changed; a key that no longer reaches the entry fails instead of taking the wrong picture.
 
 Every refusal before the first press is `ok: false` and steps no frame:
 
 - an unknown id lists the ids that work now: ``unknown action `stat` on the main menu; the ids are: new_game, new_game_from_seed, stats, achievements, settings, how_to_play, help, quit``;
 - an id the screen knows but does not offer now: ``action `resume` is not available on the main menu now``;
 - a screen without ids: ``the board offers no action ids in this state``;
-- the menu's keys are elsewhere — the language selector, a focused docked help window, or a window over the menu: ``the main menu does not have the keys for its entries in this state``.
+- the menu's keys are elsewhere — the language selector, a focused docked help window, or a window over the menu: ``the keyboard focus is not on the entries of the main menu``.
 
-A key that no longer reaches the entry is ``the keys did not reach `settings` ``: the command has already stepped by then, and the response is a failure without a frame, because the run is a bug in the keys or in the list, not a wrong path.
+A key that no longer reaches the entry is ``the keys did not reach `settings` ``: the command has already stepped by then, so its response is the last frame it drew, `ok: false` with that message and the warnings of the frames before the failure, and no `capture` is written; the run is a bug in the keys or in the list, not a wrong path.
 
 ## Image files
 
@@ -99,7 +99,7 @@ Every command returns one flushed JSON line:
 - `images`: the image files written by `capture` or `snapshot` (`path`, `format`, `width`, `height`); left out when no file was written
 - `json`: the absolute path of the export file written by `snapshot` with a `json_path`; left out when none was written
 - `export`: the text of the export answered by the `export` command; left out when none was answered
-- `warnings`: the layout linter's findings for the frame just drawn (P8-06), each `{code, severity, message, rect, frame_id}`; an empty list when the frame is clean or nothing was drawn. The codes and their fixed severities: `OVERLAY_TOOLTIP_LEAK`, `RECT_CLIP_OR_OVERFLOW`, `MODAL_GEOMETRY_JUMP` and `STATUS_FOOTER_COLLISION` are `error`; `DUAL_ACTIVE_FOCUS` and `STICKY_HOVER_AFTER_KEY` are `warning`
+- `warnings`: the layout linter's findings for every frame the command drew (P8-06), each `{code, severity, message, rect, frame_id}`, one entry per finding even when several frames show it; an empty list when the frames are clean or nothing was drawn. The codes and their fixed severities: `OVERLAY_TOOLTIP_LEAK`, `RECT_CLIP_OR_OVERFLOW`, `MODAL_GEOMETRY_JUMP` and `STATUS_FOOTER_COLLISION` are `error`; `DUAL_ACTIVE_FOCUS` and `STICKY_HOVER_AFTER_KEY` are `warning`
 
 When `--dev-log <path>` is active, each processed step appends JSON lines tagged by `"kind"`:
 

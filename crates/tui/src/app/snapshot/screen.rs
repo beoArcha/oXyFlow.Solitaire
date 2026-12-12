@@ -187,7 +187,7 @@ fn menu_actions(has_saved_game: bool) -> Vec<ScreenAction> {
         .map(|item| ScreenAction {
             id: item.id().to_owned(),
             label: t(item.label_key()).into_owned(),
-            available: has_saved_game || !item.resumes(),
+            available: item.offered(has_saved_game),
         })
         .collect()
 }

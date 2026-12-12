@@ -12,30 +12,26 @@ use super::tab_fields::{
 use crate::i18n::t;
 use crate::mouse::contains;
 use crate::screens::ViewCtx;
+use crate::screens::listed_enum;
 use crate::theme::Token;
 
 const ARROW_WIDTH: u16 = 2;
 const SEPARATOR_WIDTH: u16 = 3;
 const TAB_PADDING: u16 = 2;
 
-/// Room for every tab of [`Tab::ALL`]; a tab added to the chain of [`Tab::following`] needs one
-/// more here, and the assertion below says when.
-const TABS: usize = 5;
-
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum Tab {
-    #[default]
-    Popular,
-    Cards,
-    Screen,
-    Sound,
-    Gameplay,
+listed_enum! {
+    #[derive(Default)]
+    pub enum Tab {
+        #[default]
+        Popular,
+        Cards,
+        Screen,
+        Sound,
+        Gameplay,
+    }
 }
 
 impl Tab {
-    /// Every tab, left to right, as drawn and as `Tab` moves.
-    pub const ALL: [Tab; TABS] = chain().0;
-
     /// The stable id of the tab, in the vocabulary of the board's action names; it is also the
     /// `mode` the snapshot reports while the tab is open.
     pub const fn id(self) -> &'static str {
@@ -45,17 +41,6 @@ impl Tab {
             Tab::Screen => "screen",
             Tab::Sound => "sound",
             Tab::Gameplay => "gameplay",
-        }
-    }
-
-    /// The tab drawn directly to the right, or `None` after the last.
-    const fn following(self) -> Option<Tab> {
-        match self {
-            Tab::Popular => Some(Tab::Cards),
-            Tab::Cards => Some(Tab::Screen),
-            Tab::Screen => Some(Tab::Sound),
-            Tab::Sound => Some(Tab::Gameplay),
-            Tab::Gameplay => None,
         }
     }
 
@@ -73,7 +58,6 @@ impl Tab {
         Self::ALL[(self.index() + Self::ALL.len() - 1) % Self::ALL.len()]
     }
 
-    /// Localization key of the tab label.
     pub const fn label_key(self) -> &'static str {
         match self {
             Tab::Popular => "settings.tab.popular",
@@ -103,34 +87,6 @@ impl Tab {
         }
     }
 }
-
-/// The chain of [`Tab::following`] from the first tab on, and how many tabs it holds.
-///
-/// [`Tab::ALL`] is read off this chain, so that a tab cannot exist without a place in the bar: a
-/// variant reaches `following` (every `match` on it is exhaustive), and the assertions below fail
-/// at compile time whether the chain ends before the array is full or runs past it.
-const fn chain() -> ([Tab; TABS], usize) {
-    let mut all = [Tab::Popular; TABS];
-    let mut count = 0;
-    let mut current = Tab::Popular;
-    while count < TABS {
-        all[count] = current;
-        count += 1;
-        match current.following() {
-            Some(next) => current = next,
-            None => break,
-        }
-    }
-    (all, count)
-}
-
-const _: () = {
-    assert!(chain().1 == TABS, "a settings tab is missing from Tab::ALL");
-    assert!(
-        Tab::ALL[TABS - 1].following().is_none(),
-        "Tab::ALL is shorter than the chain of `following`"
-    );
-};
 
 /// Clickable rectangles recorded when drawing the tab bar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

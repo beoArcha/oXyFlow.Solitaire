@@ -3,29 +3,24 @@
 
 use crate::app::{Modal, Screen};
 use crate::screens::Effect;
+use crate::screens::listed_enum;
 
-/// One entry of the item list.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MenuItem {
-    Resume,
-    NewGame,
-    NewGameFromSeed,
-    Stats,
-    Achievements,
-    Settings,
-    HowToPlay,
-    Help,
-    Quit,
+listed_enum! {
+    /// One entry of the item list.
+    pub enum MenuItem {
+        Resume,
+        NewGame,
+        NewGameFromSeed,
+        Stats,
+        Achievements,
+        Settings,
+        HowToPlay,
+        Help,
+        Quit,
+    }
 }
 
-/// Room for every entry of [`MenuItem::ALL`]; one more than the last entry of the chain of
-/// [`MenuItem::following`] must be added here too, and the assertion below says when.
-const MENU_ITEMS: usize = 9;
-
 impl MenuItem {
-    /// Every entry, in the order the menu shows them while a game is saved.
-    pub const ALL: [MenuItem; MENU_ITEMS] = chain().0;
-
     /// The stable id of the entry, in the vocabulary of the board's action names.
     pub const fn id(self) -> &'static str {
         match self {
@@ -41,7 +36,6 @@ impl MenuItem {
         }
     }
 
-    /// Localization key of the label.
     pub const fn label_key(self) -> &'static str {
         match self {
             MenuItem::Resume => "menu.resume",
@@ -56,7 +50,7 @@ impl MenuItem {
         }
     }
 
-    /// Whether the entry is offered only while a game is saved.
+    /// Whether the entry shows only while a game is saved.
     pub const fn resumes(self) -> bool {
         match self {
             MenuItem::Resume => true,
@@ -71,58 +65,18 @@ impl MenuItem {
         }
     }
 
-    /// The entry drawn directly below this one, or `None` below the last.
-    const fn following(self) -> Option<MenuItem> {
-        match self {
-            MenuItem::Resume => Some(MenuItem::NewGame),
-            MenuItem::NewGame => Some(MenuItem::NewGameFromSeed),
-            MenuItem::NewGameFromSeed => Some(MenuItem::Stats),
-            MenuItem::Stats => Some(MenuItem::Achievements),
-            MenuItem::Achievements => Some(MenuItem::Settings),
-            MenuItem::Settings => Some(MenuItem::HowToPlay),
-            MenuItem::HowToPlay => Some(MenuItem::Help),
-            MenuItem::Help => Some(MenuItem::Quit),
-            MenuItem::Quit => None,
-        }
+    /// Whether a menu that has a saved game or not offers the entry now: the one rule for the
+    /// rows the menu draws, the list the state reports and the count a script presses.
+    pub const fn offered(self, has_saved_game: bool) -> bool {
+        has_saved_game || !self.resumes()
     }
 }
-
-/// The chain of [`MenuItem::following`] from the first entry on, and how many entries it holds.
-///
-/// [`MenuItem::ALL`] is read off this chain, so that an entry cannot exist without a place in the
-/// list: a variant reaches `following` (every `match` on it is exhaustive), and the assertions
-/// below fail at compile time whether the chain ends before the array is full or runs past it.
-const fn chain() -> ([MenuItem; MENU_ITEMS], usize) {
-    let mut all = [MenuItem::Resume; MENU_ITEMS];
-    let mut count = 0;
-    let mut current = MenuItem::Resume;
-    while count < MENU_ITEMS {
-        all[count] = current;
-        count += 1;
-        match current.following() {
-            Some(next) => current = next,
-            None => break,
-        }
-    }
-    (all, count)
-}
-
-const _: () = {
-    assert!(
-        chain().1 == MENU_ITEMS,
-        "a menu entry is missing from MenuItem::ALL"
-    );
-    assert!(
-        MenuItem::ALL[MENU_ITEMS - 1].following().is_none(),
-        "MenuItem::ALL is shorter than the chain of `following`"
-    );
-};
 
 /// The entries the menu offers now, in the order it shows them.
 pub(super) fn entries(has_saved_game: bool) -> Vec<MenuItem> {
     MenuItem::ALL
         .into_iter()
-        .filter(|item| has_saved_game || !item.resumes())
+        .filter(|item| item.offered(has_saved_game))
         .collect()
 }
 
@@ -134,7 +88,6 @@ pub(super) enum Activation {
     GamesBeforeSeed,
 }
 
-/// The activation of `item`.
 pub(super) fn activation(item: MenuItem) -> Activation {
     match item {
         MenuItem::Resume => Activation::Effect(Effect::Resume),
@@ -204,6 +157,10 @@ mod tests {
             MenuItem::ALL.iter().filter(|item| item.resumes()).count(),
             1
         );
+        for item in MenuItem::ALL {
+            assert!(item.offered(true), "{item:?}");
+            assert_eq!(item.offered(false), !item.resumes(), "{item:?}");
+        }
     }
 
     #[test]

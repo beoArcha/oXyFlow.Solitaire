@@ -111,6 +111,22 @@ fn draw_traced(terminal: &mut Terminal<TestBackend>, app: &mut App) -> LayoutTra
     trace
 }
 
+/// Appends the findings of `frame` to `all`, keeping one of each: the same code, severity, place
+/// and message describe one problem, however many frames it was drawn in.
+fn collect_warnings(all: &mut Vec<LayoutWarning>, frame: &[LayoutWarning]) {
+    for warning in frame {
+        let known = all.iter().any(|seen| {
+            seen.code == warning.code
+                && seen.severity == warning.severity
+                && seen.rect == warning.rect
+                && seen.message == warning.message
+        });
+        if !known {
+            all.push(warning.clone());
+        }
+    }
+}
+
 impl Headless {
     /// Starts a headless session with `config`, drawing the initial frame (`frame_id = 0`).
     pub fn new(config: HeadlessConfig) -> io::Result<Self> {
@@ -226,6 +242,21 @@ impl Headless {
     pub fn resize(&mut self, cols: u16, rows: u16) -> io::Result<()> {
         self.terminal.backend_mut().resize(cols, rows);
         self.step(Input::Resize(cols, rows))
+    }
+
+    /// Steps each of `inputs`, appending the layout warnings of every frame it draws to `warnings`
+    /// without duplicates, and stops at the first failing step. The warnings of the frames that ran
+    /// before a failure stay in `warnings`.
+    pub fn step_all(
+        &mut self,
+        inputs: impl IntoIterator<Item = Input>,
+        warnings: &mut Vec<LayoutWarning>,
+    ) -> io::Result<()> {
+        for input in inputs {
+            self.step(input)?;
+            collect_warnings(warnings, &self.warnings);
+        }
+        Ok(())
     }
 
     /// Advances the virtual clock by `ms` milliseconds and steps with [`Input::Tick`].
