@@ -14,6 +14,7 @@ Exit criteria:
 - the nine small cards from phase 9, P7-01, P9-05, P9-07 and P9-17 to P9-22, are DONE (decision T-84);
 - the listen buttons of the Sound tab, P8-72 and P8-73, are DONE (decision T-86);
 - the MCP cards P8-74 to P8-78 and the analysis O-185 are DONE (decision T-87);
+- the cards for one place that knows the games, P8-79 to P8-85, are DONE (decision T-88);
 - the changes to the integration, e2e, architecture and engine tests, P8-22 and P8-26 to P8-28, are DONE (decisions T-58 and T-64);
 - the faster checks P8-47, P8-49 and P8-50 are DONE (decision T-66);
 - the solver and hint cards from phase 7, P6-15, P6-17, P7-13, O-137, P6-11 and P6-10, and O-119, are DONE (decisions
@@ -46,17 +47,19 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it had 63; on 2026-12-10 (T-81) the xtask test review added O-169 to O-179, so it had 74; on 2026-12-11 O-183 was added, so it had 75; on 2026-12-12 (T-83) P8-71 was added, so it had 76; on 2026-12-12 (T-84) three cards left and nine came, so it had 82; on 2026-12-12 (T-86) P8-72, P8-73 and O-184 were added, so it had 85; on 2026-12-12 (T-87) P8-74 to P8-78 and O-185 were added, so it has 91.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it had 63; on 2026-12-10 (T-81) the xtask test review added O-169 to O-179, so it had 74; on 2026-12-11 O-183 was added, so it had 75; on 2026-12-12 (T-83) P8-71 was added, so it had 76; on 2026-12-12 (T-84) three cards left and nine came, so it had 82; on 2026-12-12 (T-86) P8-72, P8-73 and O-184 were added, so it had 85; on 2026-12-12 (T-87) P8-74 to P8-78 and O-185 were added, so it had 91; on 2026-12-12 (T-88) P8-79 to P8-85 were added, so it has 98.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-13 during step 4 (P8-34 was settled by decision T-77). A lane that
 waits takes the next card of the list "Fillers".
 
 **Lane C**, from 2026-12-05 (T-69), on the faster computer when it is there: the solver and hint cards, since 2026-12-06
-in the order of T-70, during steps 1 to 3. Lane A starts P8-29 only after them.
+in the order of T-70, during steps 1 to 3. Lane A starts P8-29 only after them. Since 2026-12-12 (T-88) P8-79, P8-80 and P8-81 come
+first in this lane: they give every game its solver recipe, and P6-15 starts after them.
 
 | Lane C, in this order | What it does | Verdicts or node counts |
 |---|---|---|
+| P8-79 → P8-80 → P8-81 | one list of games, each family describes itself with its options and its recipe (T-88); before P6-15 | unchanged |
 | P8-58 | visited table, preallocated heap, `StepBuf`, memory and perf tests | unchanged |
 | P8-59 | cooperative stop in `oxysol-core` (the core half of P8-31) | unchanged while not stopped |
 | P8-60 | the engine contract: dead tests everywhere, private `Exhausted`, step codes, shared rules, `board/`, contract tests | changed, listed in the card |
@@ -174,7 +177,7 @@ gate P8-07.
 - **Owner:** Medium
 - **Priority:** P2. Solver review 2026-11-25 (item 6, Pyramid part); narrowed to Pyramid on 2026-12-06 (decision T-70),
   the Yukon family is P8-61.
-- **Depends on:** P6-12, P6-14 (same approach), P7-56 (the packed words), P8-60 (the engine contract)
+- **Depends on:** P6-12, P6-14 (same approach), P7-56 (the packed words), P8-60 (the engine contract), P8-81 (the solver recipe)
 - **Refactor:** the first family that moves onto the shared engine of T-70; O-137 follows.
 - **Files:** `crates/core/src/solver/pyramid/**`, `crates/core/src/solver/{packed,hash,mod}.rs`,
   `crates/core/src/solver/search/**`, `solver/tests/api.rs`, `crates/core/tests/solver_memory.rs` (the Pyramid rows),
@@ -214,7 +217,7 @@ gate P8-07.
 
 - **Owner:** Medium
 - **Priority:** P2. Follow-up of P6-06 (owner rule 2026-11-25: new solver features go to the next phase).
-- **Depends on:** P6-06, P6-14, P6-16, P6-17, P7-10, P7-12, P7-55, P7-56, P8-60
+- **Depends on:** P6-06, P6-14, P6-16, P6-17, P7-10, P7-12, P7-55, P7-56, P8-60, P8-81 (the recipe says which options it covers)
 - **Refactor:** runs before O-137, on the engine contract of P8-60.
 - **Files:** `crates/core/src/solver/{klondike,freecell,spider,golf,tripeaks}/**`, `crates/core/src/solver/mod.rs` (the entry with
   options), `crates/core/src/rules.rs` (only the direction of `rank_plays_onto`), `crates/tui/src/solver.rs` (the
@@ -690,7 +693,7 @@ Rules for P8-14 to P8-17 (P8-17 is in `phase-10.md`):
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-13, O-137, P8-44
+- **Depends on:** P8-13, O-137, P8-44, P8-81
 - **Files:** `crates/core/src/**`
 - **Scope:** the rules above, for the engine, the games and the solver.
 - **Acceptance:** all tests pass unchanged, with the same solver node counts; `solver_perf.rs` is at most 5% slower; the PR lists the comments that were wrong.
@@ -1785,7 +1788,7 @@ program should know its games, their variants and their options from one place.
 
 - **Owner:** Small (reviewer Opus)
 - **Priority:** P3. Owner request 2026-12-12 (decision T-87).
-- **Depends on:** P8-76
+- **Depends on:** P8-76, P8-81 (the names and values of the options come from their definitions)
 - **Files:** `src/dev_bridge/**`, `crates/tui/src/headless/**`, `dev/mcp-server/src/**`, `docs/tech/dev-bridge.md`,
   `tests/integration/dev_bridge*.rs`, `tests/integration/dev_mcp.rs`
 - **Problem:** a game with other rules (three passes in Klondike, two free cells) can only be reached by clicking through the settings.
@@ -1836,6 +1839,166 @@ program should know its games, their variants and their options from one place.
   - **e) Proposal.** One way with reasons, and the change as small cards that each leave a working program.
 - **Acceptance:** a second search with other patterns finds no list that the inventory misses; every row has a file and a line; the owner can
   decide from the document alone; what it changes in T-72 is said openly.
+
+## One place that knows the games (2026-12-12)
+
+Decision T-88, from the analysis O-185 (`docs/tech/game-catalog-review.md`, section 13 has the shape). Families and variants
+are enums, written once; each rule set answers one trait, `GameRules`, and is put together from parts; the interface has its
+own trait for the board. These seven cards replace the nine of section 11 of the analysis: the same work, cut by family
+instead of by layer, so that a small model can do most of it.
+
+Order: **P8-79 → P8-80 → P8-81**, and only then the solver cards of lane C, from P6-15 on. P8-82 → P8-83 → P8-84 change only
+the interface: P8-82 waits for nothing and can run beside P8-79; P8-83 and P8-84 wait for P8-81 and run beside the solver
+cards. P8-85 is the last and waits for O-137.
+
+### How these cards are worked
+
+A large model writes the shape once; a small model fills it in, in small steps that are checked at once.
+
+- **One card, one branch, one pull request.** The steps of a card (a, b, c …) are commits on that branch. Each commit
+  compiles, passes the tests of the crates it touches and leaves a working program.
+- **After each step** the implementer pushes the commit, ends the turn and reports: the commit, the files, the last lines of
+  the tests, and anything that did not fit the pattern. It does not start the next step and opens no pull request.
+- **The orchestrator answers every step**: it reviews the commit itself, or gives it to the large model. A step marked
+  **[large]** always goes to the large model. Findings are fixed in a new commit before the next step, never by rewriting
+  history.
+- **The pull request comes last**, when every step is accepted: rebase on `main`, `cargo xtask preflight`,
+  `cargo xtask check --quick`, one pull request for the whole card. The last review looks only at how the steps fit
+  together. Cards P8-80 and P8-81 may grow past 400 lines for this reason.
+- **The review rules** are the checklist that P8-79 writes into `docs/tech/game-rules.md`. A step that cannot follow the
+  pattern is a question to the orchestrator, never a new pattern of the implementer.
+- **Nothing changes for the player** in all seven cards: the same deals, hints, verdicts, node counts, texts, and saved data.
+
+### P8-79 — The shape: the list of names, the trait, two families as a pattern
+
+- **Owner:** Large
+- **Priority:** P1. Everything below and the solver cards wait for it.
+- **Depends on:** O-185
+- **Files:** `docs/tech/game-rules.md` (new), `docs/tech/architecture.md`, `crates/core/src/game.rs`,
+  `crates/core/src/game/**`, `crates/core/src/games/{yukon,golf}/**`, `crates/core/src/solver/{mod,recipe}.rs`,
+  `crates/core/src/solver/{yukon,golf}/mod.rs`, `crates/core/src/lib.rs`
+- **Scope:** the types and the rules, not the mass of the work. Two pull requests are fine (a and b, then c to e).
+  - **a) Pin the saved texts** before anything moves: a test with the saved form of every variant, of `GameOptions` with every
+    option changed, of the folded groups, of the achievement ids, and the old `"free_cell"`. Most of it exists; add what is missing.
+  - **b) One list of names.** `game_list!` writes `GameFamily`, `Variant`, both `ALL` lists and the enum that reads saves. A
+    rule set value that is missing from the list does not compile. `game.rs` (401 lines) is split by topic.
+  - **c) The trait `GameRules`**, without any default method: family, stable key, facts, options, deal, solver recipe. With it
+    the types it needs: `OptionId` and `OptionDef` (name in a save, values, get, set), and `SolverRecipe` (budget, covered
+    options, the search with its model and strategy already chosen). Decide here what is `pub` and what is `pub(crate)`.
+  - **d) Two patterns, complete:** Yukon, a family whose variants differ only in their parts, and Golf, a family with one variant
+    and two options. Each has `games/<family>/family.rs`. The old tables stay and stay in use; a test compares every answer
+    of the trait with the old table for the families that have moved.
+  - **e) `docs/tech/game-rules.md`**, short: the file tree after all seven cards; what belongs into which file; the trait with the
+    meaning of each method; the signature of the interface traits and tables for P8-83 and P8-84 (`BoardLayout`,
+    `FamilyUi`, `OptionUi`); a worked example "add a variant" and "add a family"; and **the review checklist**, where every line can be answered
+    with yes or no by reading the diff.
+- **Not in this card:** the other six families, and any switch of a caller to the trait.
+- **Acceptance:** the saved texts are unchanged; a test or a compile-fail note shows that a variant left out of the list is
+  an error; the checklist has been applied to Yukon and Golf themselves; a small model can do step a of P8-80 from
+  `game-rules.md` and `games/golf/family.rs` alone.
+
+### P8-80 — Six families describe themselves
+
+- **Owner:** Small
+- **Priority:** P1.
+- **Depends on:** P8-79
+- **Files:** `crates/core/src/games/{tripeaks,pyramid,scorpion,freecell,klondike,spider}/**`,
+  `crates/core/src/solver/{tripeaks,pyramid,freecell,klondike,spider}/mod.rs` (reading a start position), the comparison test of P8-79
+- **Scope:** for each family a `family.rs` with its implementation of `GameRules`, after the pattern of P8-79, and the family
+  added to the comparison test. The old tables stay in use. One family is one step, from the simplest to the hardest:
+  - **a) TriPeaks** (one variant, one option; the twin of Golf);
+  - **b) Pyramid** (two rule sets, no option; its solver needs the recycles left);
+  - **c) Scorpion** (three rule sets, no solver: `None`; `has_stock` follows from the deal; its own copy of `EmptyColumn` goes);
+  - **d) FreeCell** (four rule sets; the cell count is an option only of FreeCell and Baker's Game);
+  - **e) Klondike** (two options; the recipe holds its own search as it is) **[large]**;
+  - **f) Spider** (one option; plain search for one suit, pruned search for two and four) **[large]**.
+- **Acceptance:** the comparison test covers all 21 variants; no file outside the list changed; node counts are unchanged.
+
+### P8-81 — The engine asks the rules: switch over, old tables removed
+
+- **Owner:** Small
+- **Priority:** P1. The solver cards of lane C start after it.
+- **Depends on:** P8-80
+- **Files:** `crates/core/src/game/**`, `crates/core/src/solver/{mod,recipe,position_search}.rs`,
+  `crates/core/src/solver/freecell/{mod,layout}.rs`, `crates/core/src/solver/klondike/position.rs`,
+  `crates/core/src/achievements/**`, `crates/core/src/notation/pile.rs`, `crates/core/tests/playout/options.rs`,
+  `crates/tui/src/solver.rs`, callers that the compiler names because a function is no longer `const`, `docs/tech/architecture.md`
+- **Scope:**
+  - **a) One dispatch.** `Variant::rules()`, written by the list of names, is the only `match` from a variant to its rules;
+    `spec()`, `family()`, `from_slug` and `deal_with` ask it. The long `match` of `variant_spec.rs` goes. **[large]**
+  - **b) The solver.** `search_from_piles`, `default_budget`, `has_model` and `solver_covers` ask the recipe. The verdicts and node
+    counts of the contract tests are identical. **[large]**
+  - **c) The options.** `for_variant`, `is_default_for` and the option sets of the playouts follow from the definitions. A new field
+    of `GameOptions` without a definition does not compile in the test.
+  - **d) The achievements of the families** are built from `GameFamily::ALL`, with the same ids, names and icons.
+  - **e) What is left over:** the comparison test and rows 15, 19, 24, 25 and 27 of the inventory in O-185.
+- **Acceptance:** the second opinion of the tests (rows 70 to 72 and 74 of the inventory) is untouched and passes;
+  `solver_perf.rs` is at most 5 % slower; a search for `match` on a variant or family in `crates/core/src` finds only the
+  places that `game-rules.md` allows; `architecture.md` describes the result.
+
+### P8-82 — Interface: a family has one name
+
+- **Owner:** Small
+- **Priority:** P2.
+- **Depends on:** —
+- **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/screens/game_select/**`, `crates/tui/src/settings/modes.rs`,
+  `crates/tui/src/settings.rs`, `crates/tui/src/screens/variant_ui.rs` (its test), `crates/tui/src/headless/snapshot_tests.rs`,
+  `locales/*/rules.toml`
+- **Scope:**
+  - **a)** `Rules` of the rules window becomes `GameFamily`; `Rules::ALL` and `from_family` go.
+  - **b)** The wrapper `Family` of the game menu goes; `GameFamily` is used directly.
+  - **c)** `GameGroup` becomes "favourites, or a `GameFamily`", saved exactly as before; a test pins every saved text first.
+  - **d)** The keys `rules.game.freecell` and `rules.game.tripeaks` become `free_cell` and `tri_peaks` in all nine locales, like
+    `menu.family` and the saved names, so that a family has one key everywhere. No text changes.
+- **Acceptance:** settings saved before the change load the same; no enum in `crates/tui` lists the eight families.
+
+### P8-83 — Interface: texts by key, one table per family, boards behind a trait
+
+- **Owner:** Small
+- **Priority:** P2.
+- **Depends on:** P8-81, P8-82
+- **Files:** `crates/tui/src/screens/{game_ui,variant_ui,mod}.rs`, `crates/tui/src/screens/game_select/{catalog,rows}.rs`,
+  `crates/tui/src/widgets/overlay/how_to_play/**`, `crates/tui/src/layout/**`, `crates/tui/src/events/achievements.rs`,
+  `docs/tech/architecture.md`
+- **Scope:**
+  - **a) Names by key.** The name of a variant is `common.variant.<key>` and of a family `menu.family.<key>` and
+    `rules.game.<key>`, put together in one function each; `label_key`, `title_key` and `name_key` go. First a test that every such key
+    has a text in every offered locale, because the compiler does not see a key that is put together.
+  - **b) The board.** The trait `BoardLayout` with three implementations, columns, pyramid and peaks, over the code of today; the
+    family names its board. **[large]**
+  - **c) `family_ui`**: the board, the star, the rules page and the keys of the achievement in one exhaustive table.
+  - **d)** The fanned waste of Klondike asks the facts how many cards are drawn, and names no game.
+- **Acceptance:** the snapshots of every screen are unchanged in every locale; the real board looks the same for one variant of
+  each family at 100 × 30 and 160 × 50 (`--dev-bridge`).
+
+### P8-84 — Interface: the options come from the games
+
+- **Owner:** Small
+- **Priority:** P2.
+- **Depends on:** P8-81, P8-82
+- **Files:** `crates/tui/src/screens/settings/{game_option_rows,tab_fields,options,values,change,descriptions}.rs` and the settings
+  tests, `crates/tui/src/screens/board/header.rs`, `crates/tui/src/screens/game_ui.rs`, `docs/tech/architecture.md`
+- **Scope:** the options stay in the Gameplay tab (owner, T-88).
+  - **a) `option_ui`**: label, description, value and header keys of each option in one exhaustive table, with a test that an option has as
+    many value texts as values.
+  - **b)** The rows of the tab, their values and the change to the next value come from the option definitions; `GameOptionField`
+    and its lists go.
+  - **c)** The header of the board shows the options that differ from their default, from the same definitions.
+- **Acceptance:** the same rows in the same order with the same texts; no file of the interface lists the seven options except `option_ui`.
+
+### P8-85 — The list of games as a value, and the copies in the tests
+
+- **Owner:** Small
+- **Priority:** P3. May wait without harm.
+- **Depends on:** P8-83, P8-84, O-137
+- **Files:** `crates/core/src/game/catalog.rs` (new), `crates/core/src/curated/{mod,table}.rs`,
+  `crates/tui/src/app/deps.rs`, `crates/tui/src/screens/{game_select/rows,stats/summary}.rs`, `xtask/src/curated_seeds/**`, tests
+- **Scope:**
+  - **a)** `Catalog`, a small value with the families, handed by the composition root to the code that walks over all games (menu,
+    statistics, curated scan). Code that has one game in its hand keeps asking the variant.
+  - **b)** The curated table uses the stable key of the variant; the two matches in `render.rs` go. The seeds do not change.
+  - **c)** The copies in the tests, rows 73, 75, 77, 79, 80, 80b and 80c of the inventory.
+- **Acceptance:** the inventory of O-185 is searched again with its own patterns, and the report names every list that is left and why.
 
 ## From phase 9 (2026-12-12)
 

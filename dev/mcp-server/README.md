@@ -54,7 +54,7 @@ One process is one game, and the process runs the code of the build it was start
 - `new_game` first: it starts the session, and one process holds one game.
 - `step` to play: keys, mouse clicks, `action` ids from the state, `resize`, `tick`. Read the text frame with `include_text` when the words matter; a batch of up to 32 actions keeps the calls down.
 - `capture_screenshot` when the look matters: layout, colour, a focus marker or a picture around a dialog. Text alone cannot show them.
-- `get_state` when the rules of the position matter: every pile, the legal moves as codes, the counters. Ask for `view: "full"` only when a player must not see the hidden cards.
+- `get_state` when the rules of the position matter: every pile, the legal moves as codes, the counters. The default view shows what a player may see; ask for `view: "full"` only when the check needs the hidden cards, the stock order, the seed or the move history.
 - `get_logs` when a step failed and its answer was not kept: the last responses are still there.
 - `quit` to end the process; closing the client's input ends it too.
 

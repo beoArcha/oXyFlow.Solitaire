@@ -145,8 +145,10 @@ check whether a deal was winnable.
 
 ## Achievements
 
-Five achievements to earn: First game, First win, First restart, Win after restart and Ten wins. When you earn one, a
-notice with its icon and name appears for a few seconds at the bottom of the screen. The Achievements screen in the
+There are 21 achievements to earn: the first game, win and restart, every variant of a family won, every variant started,
+wins in a row and in total, and a win without hints or undo. When you earn one, a notice with its icon and name appears
+for a few seconds at the bottom of the screen, and the latest one is shown in the top right corner of the main menu and the
+board when there is room. The Achievements screen in the
 main menu lists them all with their condition and the date each was earned; one not yet earned shows `·` and
 "Not yet", so the difference does not depend on color.
 
