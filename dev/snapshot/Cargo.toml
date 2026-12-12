@@ -10,7 +10,7 @@ publish = false
 
 [dependencies]
 ratatui = { workspace = true, default-features = false }
-resvg = { workspace = true, features = ["text"] }
+resvg = { workspace = true, features = ["text", "fontdb"] }
 thiserror.workspace = true
 
 [lints]
