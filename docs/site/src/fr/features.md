@@ -34,7 +34,7 @@ Chaque donne a une **graine**. Copiez-la avec `c` pour rejouer la donne ou la pa
 
 - **Donnes gagnables uniquement.** Une nouvelle partie peut attendre une donne que le solveur intégré a prouvée
   gagnable. Le solveur connaît chaque carte : « gagnable » signifie donc que la donne peut être gagnée, pas qu’elle est
-  facile. Activez ou désactivez ce choix avec `w` dans le menu des jeux.
+  facile. Activez ou désactivez ce choix avec `w` dans le menu des jeux ou dans les paramètres, onglet Jouabilité.
 - **Est-elle gagnable ?** Pendant une partie, `w` pose au solveur deux questions à la fois et affiche les deux réponses
   sur le plateau : si cette donne peut être gagnée (`La donne:`) et si elle peut encore être gagnée d’où vous êtes
   (`D'ici:`). Chaque réponse est gagnable, non gagnable ou inconnue, avec un signe en plus d’une couleur.
@@ -73,6 +73,9 @@ sauf la famille Scorpion.
   nouvelle partie. Elle peut être désactivée dans les Paramètres, onglet Jouabilité, et dans les options rapides ;
   le plateau dit alors que la partie ne peut plus être gagnée et nomme ces touches, et un indice (`h`) ouvre la boîte.
 - **Annuler et rétablir** (`u`, `r`), avec une option pour jouer sans annulation.
+- **Exporter la partie** (`x`) : enregistre la partie en cours dans un fichier JSON qu’une personne ou une IA peut
+  lire, dans le dossier `snapshots` à côté de la partie enregistrée. Les cartes face cachée y restent cachées. La
+  ligne sous le plateau donne le nom du fichier.
 
 ## Clavier et souris
 
@@ -97,16 +100,16 @@ Les paramètres comportent cinq onglets :
   victoire et du menu, les genres musicaux, où la musique joue, si elle baisse à la victoire et les célébrations de
   victoire. Le timbre change le son de chaque effet et de chaque morceau ; les genres choisissent quels morceaux jouent.
 - **Jouabilité** regroupe les aides : panneaux du guide et des coups possibles, fin automatique, coup rapide,
-  touche défausse, boîte sans coups, les sept [options de règles](#options-de-règles) et l’effacement de
-  l’historique et des statistiques.
+  touche défausse, boîte sans coups, donnes gagnables uniquement, les sept [options de règles](#options-de-règles) et
+  l’effacement de l’historique et des statistiques.
 
 Un aperçu à côté de la liste montre une modification avant que vous la gardiez dans Populaires, Cartes et Écran. La liste reste
 en place pendant que vous changez une valeur. Son et Jouabilité n’ont pas d’aperçu et centrent leur liste.
 
 ## Cartes et table
 
-- **Sept styles de faces** : International, Français, Allemand, Italien, Espagnol, Suisse et Hongrois, chacun avec ses
-  propres signes de couleur ou emblèmes des figures.
+- **Huit styles de faces** : International, Français, Allemand, Italien, Espagnol, Suisse, Hongrois et Russe, chacun
+  avec ses propres signes de couleur ou emblèmes des figures.
 - **Deux styles de dos** (Treillis et Ornement) et la **couleur des dos** du thème, Monokai ou Dracula.
 - **Couleur des faces** : celle du thème, blanc, ivoire, gris clair ou sombre.
 - **Couleur de la table** : celle du thème, feutre vert, bleu, rouge, gris, brun ou noir. **Texture de la table** : uni,
