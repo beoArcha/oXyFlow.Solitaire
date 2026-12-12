@@ -14,6 +14,7 @@ use super::typed_value::{MAX_TYPED_CHARS, TypedValue};
 use crate::app::{CardFontState, FontFacts};
 use crate::audio::{AudioStatus, StyleInfo};
 use crate::card_style::CardStyles;
+use crate::export::{ExportFormat, ExportView};
 use crate::i18n::{t, tf};
 use crate::settings::{CardBack, ColorMode, FullScreen, GlyphMode, Settings, TerminalKind};
 use crate::theme::ThemeId;
@@ -59,6 +60,20 @@ const fn full_screen_key(mode: FullScreen) -> &'static str {
         FullScreen::Auto => "settings.full_screen.auto",
         FullScreen::On => "settings.value.on",
         FullScreen::Off => "settings.value.off",
+    }
+}
+
+const fn export_view_key(view: ExportView) -> &'static str {
+    match view {
+        ExportView::Player => "settings.export_view.player",
+        ExportView::Full => "settings.export_view.full",
+    }
+}
+
+const fn export_format_key(format: ExportFormat) -> &'static str {
+    match format {
+        ExportFormat::Json => "settings.export_format.json",
+        ExportFormat::Toml => "settings.export_format.toml",
     }
 }
 
@@ -141,6 +156,8 @@ fn value_text_with(field: Field, settings: &Settings, sound_styles: &[StyleInfo]
         Field::AuraStyle => t(settings.aura_style.label_key()).into_owned(),
         Field::AuraSize => t(settings.aura_size.label_key()).into_owned(),
         Field::WinnableOnly => switch_text(settings.winnable_only),
+        Field::ExportView => t(export_view_key(settings.export_view)).into_owned(),
+        Field::ExportFormat => t(export_format_key(settings.export_format)).into_owned(),
         Field::Priority => t(settings.process_priority.label_key()).into_owned(),
         Field::FullScreen => t(full_screen_key(settings.full_screen)).into_owned(),
         Field::WindowSize => t(settings.window_size.label_key()).into_owned(),
@@ -192,6 +209,8 @@ pub(super) fn is_unavailable(field: Field, audio_available: bool, facts: FontFac
         | Field::AuraSize
         | Field::Priority
         | Field::WinnableOnly
+        | Field::ExportView
+        | Field::ExportFormat
         | Field::ClearHistory => false,
     }
 }
@@ -352,6 +371,8 @@ fn value_for_draw(
         | Field::FullScreen
         | Field::WindowSize
         | Field::WinnableOnly
+        | Field::ExportView
+        | Field::ExportFormat
         | Field::GameOption(..)
         | Field::ClearHistory => value_text_with(field, settings, sound_styles),
     }

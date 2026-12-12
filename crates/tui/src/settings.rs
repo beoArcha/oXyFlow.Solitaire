@@ -41,6 +41,7 @@ pub use window_size::WindowSize;
 use crate::audio::{AudioOptions, AudioSettings, SILENT};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::card_style::{DEFAULT_BACK, DEFAULT_FRONT};
+use crate::export::{ExportFormat, ExportView};
 use crate::i18n::Locale;
 use crate::theme::ThemeId;
 use file::SettingsFile;
@@ -103,6 +104,12 @@ pub struct Settings {
     /// Whether the no-moves-left dialog opens by itself when a game has no legal moves. An older
     /// saved value without the field loads as `true`.
     pub no_moves_dialog: bool,
+    /// What the export of the game shows: the player view, as at the table, or the full view for
+    /// a fault report. An older saved value without the field loads as `Player`.
+    pub export_view: ExportView,
+    /// The text format of the exported file. An older saved value without the field loads as
+    /// `Json`.
+    pub export_format: ExportFormat,
     /// Which halos the board draws. An older saved value without the field loads as `Full`.
     pub aura: AuraMode,
     /// Whether the board marks the places a carried run can go (`+` and the target halo). An older
@@ -189,6 +196,8 @@ impl Default for Settings {
             quick_move: true,
             waste_key: WasteKey::Automatic,
             no_moves_dialog: true,
+            export_view: ExportView::Player,
+            export_format: ExportFormat::Json,
             aura: AuraMode::Full,
             target_marks: true,
             full_screen: FullScreen::Auto,
