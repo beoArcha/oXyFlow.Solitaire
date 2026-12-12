@@ -94,17 +94,15 @@ pub(super) fn draw_icon(
     row_style: Style,
     ctx: &ViewCtx<'_>,
 ) {
-    let style = if playing {
-        let background = if focused {
-            Token::FocusBg
-        } else {
-            Token::Background
-        };
+    let on = |background| {
         ctx.theme
             .style(Token::Accent, background)
             .add_modifier(Modifier::BOLD)
-    } else {
-        row_style
+    };
+    let style = match (playing, focused) {
+        (false, _) => row_style,
+        (true, true) => on(Token::FocusBg),
+        (true, false) => on(Token::Background),
     };
     let text = format!("[{}]", ctx.glyphs.listen_icon(playing));
     frame.render_widget(Paragraph::new(Line::styled(text, style)), icon);
