@@ -70,7 +70,7 @@ const fn board_row(
 }
 
 /// Single source of truth for every board action across Possible moves, `Do:` and the guide.
-pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
+pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
     panel_row(
         cmd(BoardCommand::Stock),
         Requirement::Stock,
@@ -291,6 +291,14 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 22] = [
         Requirement::Always,
         Some("board.action.moves"),
         Some(priority::MOVES),
+        None,
+        None,
+    ),
+    panel_row(
+        cmd(BoardCommand::Export),
+        Requirement::Always,
+        fixed(Some("board.moves.label.export"), None, None),
+        ReasonRule::AlwaysActive,
         None,
         None,
     ),

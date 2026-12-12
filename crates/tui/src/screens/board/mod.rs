@@ -81,7 +81,7 @@ impl BoardScreen {
         self.finishing = None;
         self.cues.clear();
         self.pointer = Pointer::default();
-        self.copy_note = None;
+        self.status = None;
         self.undo_allowed = undo_allowed;
         self.restarts = 0;
         self.assist = AssistTally::default();
@@ -174,7 +174,7 @@ impl BoardScreen {
             now: self.guidance().map(|guidance| guidance.now),
             event: self
                 .event()
-                .map(|(text, tone)| (text, matches!(tone, status::Tone::Error))),
+                .map(|event| (event.text, matches!(event.tone, status::Tone::Error))),
             panel_focus: self.panel_focus,
             covered: self.covered,
             finishing: self.finishing.is_some(),

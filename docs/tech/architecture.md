@@ -367,7 +367,7 @@ Piles per game: Klondike `S W F1-F4 T1-T7`; Spider `S F1-F8 T1-T10`; FreeCell `F
 `F1-F4 T1-T7` (Australian Patience adds `S W`); Scorpion `F1-F4 T1-T7 S` (Three Blind Mice
 `F1-F4 T1-T10 R1-R2`); Golf `S W T1-T7`; TriPeaks `S W` and the peaks `P1.1`..`P4.10`.
 
-The export of a game (P8-37, decision T-77) lives in `oxysol` (`src/snapshot.rs`, `src/snapshot/`): one serde structure (`Export`, `Counters`, `PileExport`) written as JSON by `serde_json` or as TOML by `toml`, fields in the P8-34 order (`format`, `game`, `options`, `view`, `counters`, `piles`, `legal_moves`, `rules`, `guide`, and in the full view `seed` and `moves`). `export(&Session, View, Format, elapsed_seconds)` is pure and deterministic — the same game gives the same bytes — and keeps no clock of its own, so the caller passes the measured elapsed time. The player view (the default) masks every face-down card as `XX`, gives the stock only its `count`, and carries no seed, no move history and no redo tail; the full view lists every card, the stock in order, the seed as a decimal string (a `u64` seed can exceed TOML's i64 and JSON reader precision) and the played move codes, which replayed from the seed reproduce the position. The rules text of each game (shortened from `docs/wiki/rules/`) and the guide are assets under `assets/snapshot/`, embedded with `include_str!`; `docs/tech/snapshot.md` describes the format.
+The export of a game (P8-37, decision T-77) lives in `oxysol` (`src/snapshot.rs`, `src/snapshot/`): one serde structure (`Export`, `Counters`, `PileExport`) written as JSON by `serde_json` or as TOML by `toml`, fields in the P8-34 order (`format`, `game`, `options`, `view`, `counters`, `piles`, `legal_moves`, `rules`, `guide`, and in the full view `seed` and `moves`). `export(&Session, View, Format, elapsed_seconds)` is pure and deterministic — the same game gives the same bytes — and keeps no clock of its own, so the caller passes the measured elapsed time. The player view (the default) masks every face-down card as `XX`, gives the stock only its `count`, and carries no seed, no move history and no redo tail; the full view lists every card, the stock in order, the seed as a decimal string (a `u64` seed can exceed TOML's i64 and JSON reader precision) and the played move codes, which replayed from the seed reproduce the position. The rules text of each game (shortened from `docs/wiki/rules/`) and the guide are assets under `assets/snapshot/`, embedded with `include_str!`; `docs/tech/snapshot.md` describes the format. `View` and `Format` are the interface's own pair (`oxysol_tui::ExportView` and `ExportFormat`), re-exported under these names: one definition serves the export, the bridge and the file. Writing the file is `src/snapshot/file.rs` (`FileExporter`), the one place that knows a folder, a clock and a name.
 
 Achievements (`crate::achievements`, O-121, decision T-71) stay pure and depend only on counters, never on history, clocks, files or SQL:
 
@@ -399,6 +399,7 @@ pub struct Deps {
     pub storage: Box<dyn Storage>,
     pub audio: Box<dyn Audio>,
     pub clipboard: Box<dyn Clipboard>,
+    pub exporter: Box<dyn Exporter>,      // writes the export of the game (P8-40); the TUI never sees a file
     pub caps: TerminalCaps,
     pub seeds: Box<dyn FnMut() -> u64>,   // fresh seed for "New game"; a typed seed bypasses it
     pub celebration_seed: u64,            // entertainment RNG seed for win celebrations (T-54)
@@ -668,6 +669,15 @@ pub struct NullClipboard;                                // every copy fails wit
   is wider than the board, but a fixed tail always stays: `?: keys` and `Esc: menu` (while cards are carried Esc
   puts them back, so the tail is `?: keys` only). `screens/board/guidance.rs` builds both rows from the
   controller state and `Session` (`legal_moves`, `hint`, `can_undo`/`can_redo`); no rule is decided in the TUI.
+  `BoardCommand::Export` (key `x`, help group Game, P8-40) writes the export of the running game through
+  `Deps::exporter` (`oxysol_tui::Exporter`, which hands back the file name only; `oxysol` implements it as
+  `snapshot::FileExporter`) and puts that name in the event slot as `board.status.exported`; a failed export
+  says `board.status.export_failed` and the log keeps the cause, and the game goes on. Its mouse button is
+  its row of the Possible moves list, in the side panel and in the window of a narrow screen. The event slot
+  holds one note (`screens/board/status.rs`, `StatusNote`), so the last writer wins: a refusal, an answer of
+  the solver or a hint replaces the export's note and the other way round, and the event row keeps the end
+  of a long name (`clip_start` in `widgets/text.rs`, one cell of `…` in Unicode and `...` in ASCII), so the
+  date, the time and the extension stay readable.
   `BoardCommand::WasteQuickMove` (key `e`, help group Board) obeys `Settings::waste_key` (`WasteKey { Off, SemiAutomatic, Automatic }`
   in `settings/waste_key.rs`, default `Automatic`; `Settings::effective_waste_key()` is `Off` while `quick_move` is
   false, and the board keeps that effective value). With `quick_move` off, `e` refuses with `board.status.quick_off`;

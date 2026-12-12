@@ -30,6 +30,22 @@ pub fn clip(text: &str, width: usize) -> String {
     format!("{head}{ELLIPSIS}")
 }
 
+/// `text` cut to `width` columns, keeping its end: a cut text starts with an ellipsis, one cell of
+/// `…` in Unicode mode and the three ASCII dots in ASCII mode.
+pub fn clip_start(text: &str, width: usize, unicode: bool) -> String {
+    let mark = if unicode { "\u{2026}" } else { ELLIPSIS };
+    let total = text.chars().count();
+    if total <= width {
+        return text.to_owned();
+    }
+    let ellipsis = mark.chars().count();
+    if width <= ellipsis {
+        return text.chars().skip(total - width).collect();
+    }
+    let tail: String = text.chars().skip(total - (width - ellipsis)).collect();
+    format!("{mark}{tail}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -47,5 +63,36 @@ mod tests {
         assert_eq!(clip("abcdefgh", 6), "abc...");
         assert_eq!(clip("abcdefgh", 2), "ab");
         assert_eq!(clip("abc", 0), "");
+    }
+
+    #[test]
+    fn a_text_that_fits_is_kept_whole() {
+        assert_eq!(clip_start("Saved a.json", 40, true), "Saved a.json");
+        assert_eq!(clip_start("Saved a.json", 12, false), "Saved a.json");
+    }
+
+    #[test]
+    fn a_long_name_keeps_its_tail_with_one_cell_of_ellipsis_in_unicode() {
+        let text = "Saved scorpion_three_blind_mice-20261212-101530.json";
+        let cut = clip_start(text, 40, true);
+        assert_eq!(cut.chars().count(), 40);
+        assert!(cut.starts_with('\u{2026}'), "{cut}");
+        assert!(cut.ends_with("20261212-101530.json"), "{cut}");
+        assert!(cut.contains("three_blind_mice"), "{cut}");
+    }
+
+    #[test]
+    fn a_long_name_keeps_its_tail_with_three_dots_in_ascii() {
+        let text = "Saved scorpion_three_blind_mice-20261212-101530.json";
+        let cut = clip_start(text, 40, false);
+        assert_eq!(cut.chars().count(), 40);
+        assert!(cut.starts_with("..."), "{cut}");
+        assert!(cut.ends_with("20261212-101530.json"), "{cut}");
+    }
+
+    #[test]
+    fn a_width_smaller_than_the_ellipsis_keeps_the_last_cells_without_one() {
+        assert_eq!(clip_start("abcdefgh", 2, false), "gh");
+        assert_eq!(clip_start("abcdefgh", 1, true), "h");
     }
 }

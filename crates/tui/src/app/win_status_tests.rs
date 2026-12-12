@@ -12,6 +12,7 @@ use super::*;
 use crate::audio::{Audio, AudioChannel, AudioSettings, AudioStatus, SoundCue};
 use crate::celebration::CelebrationFrame;
 use crate::clipboard::NullClipboard;
+use crate::export::NullExporter;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
 use crate::screens::Effect;
@@ -67,6 +68,7 @@ fn setup(initial: AudioStatus) -> StatusApp {
             stopped: Rc::clone(&stopped),
         }),
         clipboard: Box::new(NullClipboard),
+        exporter: Box::new(NullExporter),
         caps: TRUE_COLOR,
         seeds: Box::new(|| 1),
         celebration_seed: 0,

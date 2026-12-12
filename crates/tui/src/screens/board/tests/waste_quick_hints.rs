@@ -167,8 +167,10 @@ fn do_row_hides_waste_quick_move_when_waste_cannot_move_in_every_offered_locale(
     set_locale(Locale::EnUs);
 }
 
+/// The side panel of a wide screen asks for one row per move and action; the guide above it keeps
+/// its keys at 130 × 40 in every language.
 #[test]
-fn all_eleven_entries_and_guide_fit_at_130x40_with_both_panels_open() {
+fn every_panel_entry_and_the_guide_fit_at_130x40_with_both_panels_open() {
     let variants = [
         KLONDIKE_ONE,
         Variant::Klondike(DrawCount::Three),

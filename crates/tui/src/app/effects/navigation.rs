@@ -1,7 +1,21 @@
 //! Changing screens and loading what each screen shows: the menu history, the statistics, the
-//! earned achievements and the clipboard announcement of a copied seed.
+//! earned achievements, the clipboard announcement of a copied seed and the export of a game.
 
 use super::super::{App, Modal, Screen};
+use crate::export::{ExportFormat, ExportRequest, ExportView};
+
+/// The text of `error` with every source under it, for one log line: `Display` of an
+/// [`crate::export::ExportError`] names the step, and the sources name the cause.
+fn cause_chain(error: &dyn std::error::Error) -> String {
+    let mut text = error.to_string();
+    let mut next = error.source();
+    while let Some(error) = next {
+        text.push_str(": ");
+        text.push_str(&error.to_string());
+        next = error.source();
+    }
+    text
+}
 
 impl App {
     pub(in crate::app) fn goto(&mut self, screen: Screen) {
@@ -100,5 +114,60 @@ impl App {
         };
         self.screens.stats.announce_copy(seed, copied);
         self.screens.board.announce_copy(seed, copied);
+    }
+
+    /// Writes the export of the running game and announces the file it wrote, or why there is none.
+    /// A failure is logged here, once per attempt, and the game goes on.
+    pub(super) fn export_game(&mut self) {
+        let Some(session) = self.screens.board.session() else {
+            return;
+        };
+        let elapsed_seconds = self.screens.board.elapsed(self.now).as_secs();
+        let request = ExportRequest {
+            session,
+            view: ExportView::default(),
+            format: ExportFormat::default(),
+            elapsed_seconds,
+        };
+        let outcome = match self.exporter.export(request) {
+            Ok(name) => Some(name),
+            Err(error) => {
+                tracing::warn!(
+                    error = %cause_chain(&error),
+                    "the game could not be exported"
+                );
+                None
+            }
+        };
+        self.screens.board.announce_export(outcome);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::error::Error;
+
+    use super::*;
+    use crate::export::ExportError;
+
+    #[derive(Debug, thiserror::Error)]
+    #[error("the export of `{game}` is not valid JSON")]
+    struct Invalid {
+        game: String,
+    }
+
+    #[test]
+    fn one_log_line_names_the_step_and_every_cause_under_it() {
+        let inner = Invalid {
+            game: "klondike_one".to_owned(),
+        };
+        let error = ExportError::Io(std::io::Error::other(inner));
+        let chain = cause_chain(&error);
+        assert_eq!(
+            chain,
+            "the export could not be written: the export of `klondike_one` is not valid JSON"
+        );
+        assert!(chain.contains("klondike_one"));
+        assert!(error.source().is_some(), "the io error keeps its source");
     }
 }

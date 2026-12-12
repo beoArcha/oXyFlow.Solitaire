@@ -74,7 +74,7 @@ impl_into_action!(
 
 impl Action {
     /// Every action binding, in the order the help overlay lists them.
-    pub const ALL: [Action; 49] = [
+    pub const ALL: [Action; 50] = [
         Action::Nav(Nav::Up),
         Action::Nav(Nav::Down),
         Action::Nav(Nav::Left),
@@ -108,6 +108,7 @@ impl Action {
         Action::Board(BoardCommand::Pause),
         Action::Board(BoardCommand::Menu),
         Action::Board(BoardCommand::CopySeed),
+        Action::Board(BoardCommand::Export),
         Action::GameSelect(GameSelectCommand::Search),
         Action::GameSelect(GameSelectCommand::ToggleFavourite),
         Action::GameSelect(GameSelectCommand::ToggleUndo),

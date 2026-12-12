@@ -7,6 +7,7 @@ mod bottom_bar_aes;
 mod commands;
 mod compressed;
 mod counters;
+mod export;
 mod face_down;
 mod finish;
 mod focus;

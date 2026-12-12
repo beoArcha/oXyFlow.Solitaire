@@ -21,6 +21,7 @@ use crate::caps::TerminalCaps;
 use crate::celebration::CelebrationPicker;
 use crate::clipboard::Clipboard;
 use crate::events::{AppEvent, Dispatcher, Notice, NoticeQueue, Observer, Outbox, SharedStorage};
+use crate::export::Exporter;
 use crate::glyphs::Glyphs;
 use crate::i18n;
 use crate::screens::board::BoardScreen;
@@ -75,6 +76,7 @@ pub struct App {
     storage: SharedStorage,
     audio: Box<dyn Audio>,
     clipboard: Box<dyn Clipboard>,
+    exporter: Box<dyn Exporter>,
     seeds: Box<dyn FnMut() -> u64>,
     celebrations: CelebrationPicker,
     solver: Box<dyn Solver>,
