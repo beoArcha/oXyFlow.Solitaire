@@ -6,6 +6,7 @@ mod complete;
 #[cfg(test)]
 mod completeness_tests;
 mod poll;
+mod step_bits;
 mod step_buf;
 mod store;
 #[cfg(test)]
@@ -21,6 +22,9 @@ pub(in crate::solver) use complete::{
 };
 #[cfg(test)]
 pub(super) use complete::{run_best_first_whole, run_stored};
+pub(in crate::solver) use step_bits::{
+    Field, pack_draw_or_play, pack_run, unpack_draw_or_play, unpack_run,
+};
 pub(in crate::solver) use step_buf::StepBuf;
 pub(in crate::solver) use store::StateCodec;
 pub(super) use weighted_best_first::WeightedConfig;
@@ -48,14 +52,6 @@ impl MoveSink for Vec<Move> {
     fn emit(&mut self, mv: impl FnOnce() -> Move) {
         self.push(mv());
     }
-}
-
-/// Extracts the lowest `width` bits (`width <= 8`) from `raw` and shifts `raw` right.
-#[inline]
-pub(in crate::solver) fn take_step_bits(raw: &mut u16, width: u32) -> u8 {
-    let value = (*raw & ((1_u16 << width) - 1)) as u8;
-    *raw >>= width;
-    value
 }
 
 /// One game as the solver sees it. Positions are small, `Clone` and hashed canonically.

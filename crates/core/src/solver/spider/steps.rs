@@ -3,7 +3,7 @@
 
 use super::position::{COLUMN_CAPACITY, COLUMNS, Position, RUN};
 use crate::solver::face::{Face, suit};
-use crate::solver::search::{StepBuf, take_step_bits};
+use crate::solver::search::{Field, StepBuf, pack_run, unpack_run};
 
 /// One edge of the search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14,51 +14,30 @@ pub(in crate::solver) enum Step {
     Deal,
 }
 
-const TAG_BITS: u32 = 1;
+const TAG: Field = Field::below(2);
 const TAG_RUN: u8 = 0;
 const TAG_DEAL: u8 = 1;
-const COL_BITS: u32 = 4;
-const COUNT_BITS: u32 = 7;
+const COLUMN: Field = Field::below(COLUMNS);
+const CARDS: Field = Field::below(COLUMN_CAPACITY + 1);
 
-const _: () = {
-    assert!(COLUMNS <= (1 << COL_BITS));
-    assert!(COLUMN_CAPACITY < (1 << COUNT_BITS));
-    assert!(TAG_BITS + COL_BITS + COL_BITS + COUNT_BITS <= u16::BITS);
-};
+const _: () = assert!(TAG.bits + 2 * COLUMN.bits + CARDS.bits <= u16::BITS);
 
 impl Step {
     pub(super) fn pack(self) -> Option<u16> {
-        match self {
+        let (tag, payload) = match self {
             Self::Run { from, to, count } => {
-                if usize::from(from) >= COLUMNS
-                    || usize::from(to) >= COLUMNS
-                    || count == 0
-                    || usize::from(count) > COLUMN_CAPACITY
-                {
-                    return None;
-                }
-                let payload = u16::from(from)
-                    | (u16::from(to) << COL_BITS)
-                    | (u16::from(count) << (2 * COL_BITS));
-                Some(u16::from(TAG_RUN) | (payload << TAG_BITS))
+                (TAG_RUN, pack_run((COLUMN, CARDS), (from, to, count))?)
             }
-            Self::Deal => Some(u16::from(TAG_DEAL)),
-        }
+            Self::Deal => (TAG_DEAL, 0),
+        };
+        Some(u16::from(tag) | (payload << TAG.bits))
     }
 
     pub(super) fn unpack(mut raw: u16) -> Option<Self> {
-        let step = match take_step_bits(&mut raw, TAG_BITS) {
+        let step = match TAG.take(&mut raw)? {
             TAG_RUN => {
-                let (from, to, count) = (
-                    take_step_bits(&mut raw, COL_BITS),
-                    take_step_bits(&mut raw, COL_BITS),
-                    take_step_bits(&mut raw, COUNT_BITS),
-                );
-                (usize::from(from) < COLUMNS
-                    && usize::from(to) < COLUMNS
-                    && count > 0
-                    && usize::from(count) <= COLUMN_CAPACITY)
-                    .then_some(Self::Run { from, to, count })?
+                let (from, to, count) = unpack_run((COLUMN, CARDS), &mut raw)?;
+                Self::Run { from, to, count }
             }
             TAG_DEAL => Self::Deal,
             _ => return None,

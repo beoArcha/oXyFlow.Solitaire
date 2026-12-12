@@ -4,7 +4,7 @@
 use super::position::Position;
 use crate::games::golf::{COLUMN_CARDS, COLUMNS};
 use crate::rules::{RankWrap, rank_plays_onto};
-use crate::solver::search::StepBuf;
+use crate::solver::search::{StepBuf, pack_draw_or_play, unpack_draw_or_play};
 
 /// Bit shift separating `next_plays` (0..=COLUMNS) from `height` (0..=COLUMN_CARDS) in the packed
 /// `u32` score so order matches `Option<(usize, usize)>`.
@@ -34,29 +34,17 @@ pub(in crate::solver) enum Step {
     Play(u8),
 }
 
-const CODE_DRAW: u16 = 0;
-
-const _: () = {
-    assert!(COLUMNS < u16::MAX as usize);
-    assert!(COLUMNS <= u8::MAX as usize);
-};
-
 impl Step {
     pub(super) fn pack(self) -> Option<u16> {
-        match self {
-            Self::Draw => Some(CODE_DRAW),
-            Self::Play(column) => (usize::from(column) < COLUMNS).then_some(1 + u16::from(column)),
-        }
+        let play = match self {
+            Self::Draw => None,
+            Self::Play(column) => Some(column),
+        };
+        pack_draw_or_play(COLUMNS, play)
     }
 
     pub(super) fn unpack(raw: u16) -> Option<Self> {
-        if raw == CODE_DRAW {
-            return Some(Self::Draw);
-        }
-        let column = usize::from(raw - 1);
-        (column < COLUMNS)
-            .then(|| u8::try_from(column).ok().map(Self::Play))
-            .flatten()
+        unpack_draw_or_play(COLUMNS, raw, Self::Draw, Self::Play)
     }
 }
 

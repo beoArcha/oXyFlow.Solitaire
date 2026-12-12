@@ -315,7 +315,9 @@ Rules of the `Game` contract:
   `Node<C>`, `NodeArena` and `OpenHeap`; non-`'static` models such as `Position<'a>` are supported):
   each node holds `{ code: C, parent: u32, depth: u16, step: u16 }` with root at index `0` (16 B
   with `u64`, 24 B with `[u64; 2]`, 32 B with `[u64; 3]`, 104 B with Spider's `[u8; 96]`), packing
-  steps through `Model::pack_step` / `Model::unpack_step`. Klondike packs positions into `[u64; 2]`
+  steps through `Model::pack_step` / `Model::unpack_step`. Each family lists its own step fields and
+  builds the code from the shared parts in `search/step_bits.rs` (a range-checked `Field`, a run, a
+  draw or a play). Klondike packs positions into `[u64; 2]`
   (128 bits, `solver/klondike/layout.rs`), FreeCell into `[u64; 3]` (192 bits,
   `solver/freecell/layout.rs`) and Spider into `[u8; 96]` (`solver/spider/layout.rs`) relative to
   the root (`solver/packed.rs` defines the `Word` trait for `u64`, `[u64; 2]` and `[u64; 3]`, and
