@@ -10,12 +10,7 @@ quit = "Afsluiten"
 
 [select]
 title = "Kies een spel"
-undo = "[ Ongedaan maken: {state} ]"
-on = "aan"
-off = "uit"
 undo_hint = "{key} of een klik schakelt ongedaan maken in of uit voor het volgende spel"
-winnable = "[ Alleen winbare spellen: {state} ]"
-winnable_hint = "Een nieuw spel zoekt naar een bewijsbaar winbaar spel; een getypte seed wordt direct gedeeld"
 slow_search = "{variant}  (het zoeken kan lang duren)"
 no_search = "{variant}  (niet zoeken naar winbare spellen)"
 

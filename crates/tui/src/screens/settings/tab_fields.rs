@@ -71,6 +71,7 @@ pub(super) const GAMEPLAY_FIELDS: &[Field] = &[
     Field::Aid(Aid::QuickMove),
     Field::Aid(Aid::WasteKey),
     Field::Aid(Aid::NoMovesDialog),
+    Field::WinnableOnly,
     Field::GameOption(GameOptionField::KlondikePasses),
     Field::GameOption(GameOptionField::KlondikeEmptyColumn),
     Field::GameOption(GameOptionField::SpiderDeal),

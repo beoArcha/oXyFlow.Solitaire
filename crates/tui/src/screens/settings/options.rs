@@ -38,6 +38,7 @@ pub enum Field {
     AuraStyle,
     AuraSize,
     Priority,
+    WinnableOnly,
     Sound(SoundField),
     Aid(Aid),
     GameOption(GameOptionField),
@@ -129,6 +130,7 @@ impl Field {
             | Field::ReducedMotion
             | Field::AuraStyle
             | Field::Priority
+            | Field::WinnableOnly
             | Field::ClearHistory => 0,
         }
     }
@@ -164,6 +166,7 @@ impl Field {
             | Field::AuraStyle
             | Field::AuraSize
             | Field::Priority
+            | Field::WinnableOnly
             | Field::ClearHistory => false,
         }
     }
@@ -198,6 +201,7 @@ impl Field {
             | Field::AuraStyle
             | Field::AuraSize
             | Field::Priority
+            | Field::WinnableOnly
             | Field::ClearHistory => false,
         }
     }
@@ -232,7 +236,8 @@ impl Field {
             | Field::AuraColour
             | Field::AuraStyle
             | Field::AuraSize
-            | Field::Priority => false,
+            | Field::Priority
+            | Field::WinnableOnly => false,
         }
     }
 
@@ -264,6 +269,7 @@ impl Field {
             Field::AuraStyle => "settings.row.aura_style",
             Field::AuraSize => "settings.row.aura_size",
             Field::Priority => "settings.row.priority",
+            Field::WinnableOnly => "settings.row.winnable_only",
             Field::FullScreen => "settings.row.full_screen",
             Field::WindowSize => "settings.row.window_size",
             Field::ClearHistory => "settings.row.clear_history",

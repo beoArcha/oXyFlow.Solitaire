@@ -121,6 +121,7 @@ pub fn changed_for_facts(
         }
         Field::AuraStyle => next.aura_style = cycle(&AURA_STYLES, settings.aura_style, step),
         Field::AuraSize => next.aura_size = cycle(&AURA_SIZES, settings.aura_size, step),
+        Field::WinnableOnly => next.winnable_only = !settings.winnable_only,
         Field::Priority => {
             next.process_priority = cycle(&ProcessPriority::ALL, settings.process_priority, step);
         }

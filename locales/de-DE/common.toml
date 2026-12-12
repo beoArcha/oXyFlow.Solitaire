@@ -10,12 +10,7 @@ quit = "Beenden"
 
 [select]
 title = "Spiel wählen"
-undo = "[ Rückgängig: {state} ]"
-on = "ein"
-off = "aus"
 undo_hint = "{key} oder Klick schaltet Rückgängig für das nächste Spiel ein oder aus"
-winnable = "[ Nur lösbare Spiele: {state} ]"
-winnable_hint = "Ein neues Spiel sucht nachweislich lösbare Spiele; ein eingegebener Seed wird direkt ausgeteilt"
 slow_search = "{variant}  (Suche kann lange dauern)"
 no_search = "{variant}  (keine Suche nach gewinnbaren Blättern)"
 

@@ -10,12 +10,7 @@ quit = "Zakończ"
 
 [select]
 title = "Wybierz grę"
-undo = "[ Cofanie: {state} ]"
-on = "włączone"
-off = "wyłączone"
 undo_hint = "{key} lub kliknięcie przełącza cofanie w następnej grze"
-winnable = "[ Tylko do wygrania: {state} ]"
-winnable_hint = "Nowa gra szuka rozdania możliwego do wygrania; wpisane ziarno zostaje bez zmian"
 slow_search = "{variant}  (szukanie może długo trwać)"
 no_search = "{variant}  (bez szukania rozdań do wygrania)"
 

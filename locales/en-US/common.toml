@@ -10,12 +10,7 @@ quit = "Quit"
 
 [select]
 title = "Choose a game"
-undo = "[ Undo: {state} ]"
-on = "on"
-off = "off"
 undo_hint = "{key} or a click switches undo on or off for the next game"
-winnable = "[ Winnable deals only: {state} ]"
-winnable_hint = "A new game then searches for a deal proven winnable; a typed seed is dealt as typed"
 slow_search = "{variant}  (the search can take long)"
 no_search = "{variant}  (no search for winnable deals)"
 

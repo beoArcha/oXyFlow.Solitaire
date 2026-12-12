@@ -459,6 +459,7 @@ The other rows that change the look:
 | Quick move | on / off | on | Gameplay, Quick options |
 | Waste key (`e`) | Off, Semi-automatic, Automatic | Automatic | Gameplay, Quick options |
 | No moves dialog | on / off | on | Gameplay, Quick options; off: nothing opens by itself, the board says the game is lost, and a hint opens the dialog |
+| Winnable deals only | on / off | off | Gameplay and game selection (one switch, chosen answer bracketed); on: a new game searches for a proven winnable deal, a typed seed is dealt as typed, games with changed rules are not searched |
 | Full screen | Auto, On, Off | Auto | Screen |
 | Window size (own console window only) | 130×40, 195×60, 260×80 | 130×40 | Screen |
 | oXySol font, Font, Font size | section 4.3 | off, Default, Default | Screen |
@@ -467,7 +468,7 @@ Quick options (`o` on the board) has Sound, Music, Aura scope, Target marks, Gui
 Quick move, Waste key (`e`) (blocked when Quick move is off) and No moves dialog. A change there works at once and is saved for all games (`widgets/overlay/quick_options.rs`, `widgets/overlay/quick_aids.rs`).
 
 Saved in `Settings` but not on this screen:
-`undo_allowed` (default on), `winnable_only` (default off), and `folded_families` (default empty — every
+`undo_allowed` (default on) and `folded_families` (default empty — every
 family open, `settings.rs`); they are offered in the game selection, where group headings carry
 `[-]` (open) or `[+]` (folded, with game count) in both Unicode and ASCII modes, and the list
 scrolls by mouse wheel (3 rows), `PageUp`/`PageDown`, `Home`/`End`, and the shared vertical
