@@ -89,6 +89,23 @@ fn a_dead_rank_group_position_is_exhausted_immediately() {
 }
 
 #[test]
+fn dead_child_is_pruned_before_being_counted_and_steps_stays_pure() {
+    let dead_piles = table(&[((3, 0), "9S"), ((3, 1), "3H")], "2C", "7D");
+    let dead = Position::from_piles(&dead_piles).unwrap();
+    assert!(Model::is_dead(&dead));
+    let mut steps = StepBuf::new();
+    Model::steps(&dead, &mut steps);
+    assert_eq!(steps.to_vec(), vec![Step::Draw]);
+
+    let live_piles = table(&[((3, 0), "9S"), ((3, 1), "5H")], "7C", "6D");
+    let live = Position::from_piles(&live_piles).unwrap();
+    assert!(!Model::is_dead(&live));
+    let searched = run(Strategy::DepthFirst, &live, 100, NO_FINISH);
+    assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
+    assert_eq!(searched.nodes, 2);
+}
+
+#[test]
 fn plays_come_before_the_stock_turn() {
     let piles = table(&[((3, 0), "5S"), ((3, 1), "9H")], "2C", "6D");
     let position = Position::from_piles(&piles).unwrap();

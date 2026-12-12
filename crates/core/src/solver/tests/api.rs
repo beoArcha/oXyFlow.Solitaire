@@ -53,7 +53,7 @@ pub(super) const WINNABLE: [(Variant, u64, u64); 25] = [
     (GOLF, 7, 1076),
     (GOLF, 9, 2750),
     (TRIPEAKS, 0, 46),
-    (TRIPEAKS, 8, 3824),
+    (TRIPEAKS, 8, 3103),
 ];
 
 /// Deals whose search space the solver exhausts without a win. No Moosehide deal among seeds 0 to

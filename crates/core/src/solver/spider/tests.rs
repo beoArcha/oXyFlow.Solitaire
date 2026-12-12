@@ -142,6 +142,17 @@ fn position_with_stock_and_under_ten_tableau_cards_is_dead() {
     let searched = run_pruned(&position, 10_000, NO_FINISH, super::search_multi);
     assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
     assert_eq!(searched.nodes, 1);
+    for suits in [SuitCount::Two, SuitCount::Four] {
+        let via_piles = crate::solver::position_search::search_from_piles(
+            Variant::Spider(suits),
+            &piles,
+            None,
+            crate::solver::SolveBudget::nodes(10_000),
+            NO_FINISH,
+        );
+        assert!(matches!(via_piles.outcome, Outcome::Exhausted(_)));
+        assert_eq!(via_piles.nodes, 1);
+    }
     let direct = super::search_multi(&position, &[], 1, NO_FINISH);
     assert!(matches!(direct.outcome, PrunedOutcome::OutOfBudget));
 }
