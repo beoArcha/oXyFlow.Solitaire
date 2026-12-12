@@ -2,8 +2,7 @@
 //! `tests/naive.rs`.
 
 use super::Position;
-use super::position::DECK;
-use super::tests::FAMILY;
+use super::tests::{DECK, FAMILY};
 use crate::game::{Variant, YukonRules};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::Face;

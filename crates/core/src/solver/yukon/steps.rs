@@ -2,7 +2,8 @@
 //! they need (Australian Patience), the moves back from a foundation, and the ordered list the
 //! search walks. Nothing that can matter is left out, so an exhausted search is a proof.
 
-use super::position::{COLUMN_CAPACITY, COLUMNS, Position, SUITS, TALON_CAPACITY};
+use super::position::{COLUMN_CAPACITY, COLUMNS, Position, TALON_CAPACITY};
+use crate::solver::board::SUITS;
 use crate::solver::face::Face;
 use crate::solver::search::{Field, StepBuf, pack_run, unpack_run};
 
@@ -105,13 +106,13 @@ impl Position {
         if let Some(card) = self.talon.waste_top() {
             self.placements(card, 0, out);
         }
-        for suit in 0..SUITS {
+        for suit in 0..index(SUITS) {
             self.retreats(suit, out);
         }
     }
 
     fn first_empty(&self) -> Option<usize> {
-        (0..COLUMNS).find(|&to| self.len[to] == 0)
+        (0..COLUMNS).find(|&to| self.columns.is_empty(to))
     }
 
     fn targets(&self, card: Face, from: Option<usize>) -> impl Iterator<Item = usize> + '_ {
@@ -119,24 +120,24 @@ impl Position {
         (0..COLUMNS).filter(move |&to| {
             Some(to) != from
                 && self.accepts(to, card)
-                && (self.len[to] > 0 || first_empty == Some(to))
+                && (!self.columns.is_empty(to) || first_empty == Some(to))
         })
     }
 
     fn column_moves(&self, from: usize, out: &mut StepBuf<Step>) {
         if self
+            .columns
             .top(from)
-            .is_some_and(|top| self.foundation_accepts(top))
+            .is_some_and(|top| self.foundations.accepts(top))
         {
             out.push(Step::Up { from: index(from) });
         }
-        for count in 1..=self.face_up(from) {
-            let card = self.cols[from][self.len[from] - count];
+        for (count, &card) in (1..).zip(self.columns.face_up(from).iter().rev()) {
             for to in self.targets(card, Some(from)) {
                 out.push(Step::Group {
                     from: index(from),
                     to: index(to),
-                    count: index(count),
+                    count,
                 });
             }
         }
@@ -144,7 +145,7 @@ impl Position {
 
     /// The plays of `card`, the waste top after `draws` stock moves.
     fn placements(&self, card: Face, draws: u8, out: &mut StepBuf<Step>) {
-        if self.foundation_accepts(card) {
+        if self.foundations.accepts(card) {
             out.push(Step::Talon {
                 draws,
                 to: Dest::Foundation,
@@ -158,13 +159,13 @@ impl Position {
         }
     }
 
-    fn retreats(&self, suit: usize, out: &mut StepBuf<Step>) {
-        let Some(card) = self.foundation_top(suit) else {
+    fn retreats(&self, suit: u8, out: &mut StepBuf<Step>) {
+        let Some(card) = self.foundations.top(suit) else {
             return;
         };
         for to in self.targets(card, None) {
             out.push(Step::Down {
-                suit: index(suit),
+                suit,
                 to: index(to),
             });
         }
@@ -173,10 +174,9 @@ impl Position {
     /// The plays of every card the stock can still bring to the top of the waste. Drawing without
     /// playing is never a step of its own: it can always be postponed until the play it prepares.
     fn talon_plays(&self, out: &mut StepBuf<Step>) {
-        for draws in 1..=self.talon.stock_len {
-            if let Some(card) = self.talon.top_after(draws) {
-                self.placements(card, index(draws), out);
-            }
+        let drawn = (1..).map_while(|draws| Some((draws, self.talon.drawn_by(draws)?)));
+        for (draws, card) in drawn {
+            self.placements(card, draws, out);
         }
     }
 
@@ -196,13 +196,14 @@ impl Position {
             }
             Step::Up { from } => {
                 let from = usize::from(from);
-                let reveals = self.face_up(from) == 1 && self.hidden[from] > 0;
+                let reveals =
+                    self.columns.face_up(from).len() == 1 && self.columns.hidden(from) > 0;
                 Some(if reveals { 900 } else { 800 })
             }
             Step::Talon { draws, to } => {
                 let base: u32 = match to {
                     Dest::Foundation => 750,
-                    Dest::Column(column) if self.len[usize::from(column)] == 0 => 650,
+                    Dest::Column(column) if self.columns.is_empty(usize::from(column)) => 650,
                     Dest::Column(_) => 600,
                 };
                 Some(base.saturating_sub(20 * u32::from(draws)))
@@ -211,29 +212,21 @@ impl Position {
         }
     }
 
-    /// Whether the group of the top `count` cards of `from` lies on a face-up card it fits.
-    fn rests_on_fit(&self, from: usize, count: usize) -> bool {
-        let at = self.len[from] - count;
-        count < self.face_up(from) && self.fits(self.cols[from][at - 1], self.cols[from][at])
-    }
-
     fn score_group(&self, from: usize, to: usize, count: usize) -> Option<u32> {
-        let whole = count == self.face_up(from);
-        let to_empty = self.len[to] == 0;
-        if whole && to_empty && self.hidden[from] == 0 {
-            return None;
-        }
-        if whole && self.hidden[from] > 0 {
-            return Some(1000 + 30 * u32::try_from(self.hidden[from]).unwrap_or(0));
-        }
-        if whole {
-            return Some(450);
-        }
-        let exposed = self.cols[from][self.len[from] - count - 1];
-        if self.foundation_accepts(exposed) {
+        let (up, hidden) = (self.columns.face_up(from), self.columns.hidden(from));
+        let to_empty = self.columns.is_empty(to);
+        let (rest, group) = up.split_at_checked(up.len().checked_sub(count)?)?;
+        let Some(&exposed) = rest.last() else {
+            return match hidden {
+                0 if to_empty => None,
+                0 => Some(450),
+                _ => Some(1000 + 30 * u32::from(hidden)),
+            };
+        };
+        if self.foundations.accepts(exposed) {
             return Some(700);
         }
-        if self.rests_on_fit(from, count) {
+        if group.first().is_some_and(|&card| self.fits(exposed, card)) {
             return Some(100);
         }
         Some(if to_empty { 400 } else { 300 })
