@@ -5,7 +5,7 @@
 
 use super::poll::Poll;
 use super::step_buf::StepBuf;
-use super::{Finisher, Model, Outcome, Searched, path_to, solution};
+use super::{Finisher, Model, PrunedOutcome, PrunedSearched, path_to, solution};
 use crate::moves::Move;
 use crate::solver::hash::{Seen, seen_with_budget};
 
@@ -37,6 +37,7 @@ struct Candidate<M: Model> {
 
 struct Beam<'a, M: Model> {
     root: &'a M,
+    prefix: &'a [Move],
     used: u64,
     limit: u64,
     config: BeamConfig<M>,
@@ -48,18 +49,21 @@ struct Beam<'a, M: Model> {
     sink: Vec<Move>,
 }
 
-/// Searches from `root` with `used` positions already spent and `limit` as the total.
+/// Searches from `root` (settled and alive) with `used` positions already spent and `limit` as the
+/// total.
 pub(in crate::solver) fn search<M: Model>(
     root: &M,
+    prefix: &[Move],
     used: u64,
     limit: u64,
     config: BeamConfig<M>,
     finish: Finisher,
-) -> Searched {
+) -> PrunedSearched {
     let mut seen = seen_with_budget(limit.saturating_sub(used));
     seen.insert(root.key());
     let mut search = Beam {
         root,
+        prefix,
         used,
         limit,
         config,
@@ -99,20 +103,24 @@ pub(in crate::solver) fn search<M: Model>(
             });
         }
     }
-    Searched {
-        outcome: Outcome::OutOfBudget,
+    PrunedSearched {
+        outcome: PrunedOutcome::OutOfBudget,
         nodes: search.used,
     }
 }
 
 impl<M: Model> Beam<'_, M> {
-    fn expand(&mut self, item: &BeamItem<M>, next: &mut Vec<Candidate<M>>) -> Option<Searched> {
+    fn expand(
+        &mut self,
+        item: &BeamItem<M>,
+        next: &mut Vec<Candidate<M>>,
+    ) -> Option<PrunedSearched> {
         item.state
             .ranked_steps(self.config.children, &mut self.candidates);
         for step in self.candidates.iter() {
             if self.poll.stopped() {
-                return Some(Searched {
-                    outcome: Outcome::Stopped,
+                return Some(PrunedSearched {
+                    outcome: PrunedOutcome::Stopped,
                     nodes: self.used,
                 });
             }
@@ -123,8 +131,8 @@ impl<M: Model> Beam<'_, M> {
                 continue;
             }
             if self.used >= self.limit {
-                return Some(Searched {
-                    outcome: Outcome::OutOfBudget,
+                return Some(PrunedSearched {
+                    outcome: PrunedOutcome::OutOfBudget,
                     nodes: self.used,
                 });
             }
@@ -143,7 +151,7 @@ impl<M: Model> Beam<'_, M> {
         None
     }
 
-    fn finished(&self, parent: usize, step: M::Step, child: &M) -> Option<Searched> {
+    fn finished(&self, parent: usize, step: M::Step, child: &M) -> Option<PrunedSearched> {
         if !child.is_won() && !child.may_finish() {
             return None;
         }
@@ -151,9 +159,9 @@ impl<M: Model> Beam<'_, M> {
             self.history.get(at).map(|entry| (entry.parent, entry.step))
         });
         path.push(step);
-        let moves = solution(self.root, &[], &path, child, self.finish)?;
-        Some(Searched {
-            outcome: Outcome::Won(moves),
+        let moves = solution(self.root, self.prefix, &path, child, self.finish)?;
+        Some(PrunedSearched {
+            outcome: PrunedOutcome::Won(moves),
             nodes: self.used,
         })
     }

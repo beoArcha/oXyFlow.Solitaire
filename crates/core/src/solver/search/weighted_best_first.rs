@@ -3,10 +3,11 @@
 //! limit bounds the memory too. The steps come from [`Model::ranked_steps`], which may leave some
 //! out, so giving up is always `OutOfBudget`, never `Exhausted`.
 
-use super::best_first::{Chunks, Store, Whole, new_open_heap, push_open};
+use super::complete::{Chunks, Store, Whole, new_open_heap, push_open};
 use super::poll::Poll;
 use super::step_buf::StepBuf;
-use super::{Finisher, Model, Outcome, Searched, path_to, solution};
+use super::{Finisher, Model, PrunedOutcome, PrunedSearched, path_to, solution};
+use crate::moves::Move;
 use crate::solver::hash::seen_with_budget;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
@@ -67,30 +68,32 @@ impl<M: Model, S: Store<M>> Tree<'_, M, S> {
     }
 }
 
-/// Searches from `root` with `used` positions already spent and `limit` as the total, keeping
-/// generated positions in `store` (or whole positions when `store` is `None`).
+/// Searches from `root` (settled and alive) with `used` positions already spent and `limit` as the
+/// total, keeping generated positions in `store` (or whole positions when `store` is `None`).
 pub(in crate::solver) fn search<M: Model, S: Store<M>>(
     root: &M,
+    prefix: &[Move],
     store: Option<&S>,
     used: u64,
     limit: u64,
     config: WeightedConfig,
     finish: Finisher,
-) -> Searched {
+) -> PrunedSearched {
     match store {
-        Some(store) => search_stored(root, store, used, limit, config, finish),
-        None => search_stored(root, &Whole, used, limit, config, finish),
+        Some(store) => search_stored(root, prefix, store, used, limit, config, finish),
+        None => search_stored(root, prefix, &Whole, used, limit, config, finish),
     }
 }
 
 fn search_stored<M: Model, S: Store<M>>(
     root: &M,
+    prefix: &[Move],
     store: &S,
     used: u64,
     limit: u64,
     config: WeightedConfig,
     finish: Finisher,
-) -> Searched {
+) -> PrunedSearched {
     let mut used = used;
     let remaining = limit.saturating_sub(used);
     let mut seen = seen_with_budget(remaining);
@@ -104,8 +107,8 @@ fn search_stored<M: Model, S: Store<M>>(
         g_weight: config.g_weight,
     };
     if tree.add(root.clone(), 0, None, 0).is_none() {
-        return Searched {
-            outcome: Outcome::OutOfBudget,
+        return PrunedSearched {
+            outcome: PrunedOutcome::OutOfBudget,
             nodes: used,
         };
     }
@@ -114,16 +117,16 @@ fn search_stored<M: Model, S: Store<M>>(
     let mut poll = Poll::new(finish.stop);
     while let Some(Reverse((_, Reverse(id)))) = tree.open.pop() {
         let Some((parent, parent_depth)) = tree.restore(id) else {
-            return Searched {
-                outcome: Outcome::OutOfBudget,
+            return PrunedSearched {
+                outcome: PrunedOutcome::OutOfBudget,
                 nodes: used,
             };
         };
         parent.ranked_steps(config.children, &mut candidates);
         for step in candidates.iter() {
             if poll.stopped() {
-                return Searched {
-                    outcome: Outcome::Stopped,
+                return PrunedSearched {
+                    outcome: PrunedOutcome::Stopped,
                     nodes: used,
                 };
             }
@@ -134,8 +137,8 @@ fn search_stored<M: Model, S: Store<M>>(
                 continue;
             }
             if used >= limit {
-                return Searched {
-                    outcome: Outcome::OutOfBudget,
+                return PrunedSearched {
+                    outcome: PrunedOutcome::OutOfBudget,
                     nodes: used,
                 };
             }
@@ -143,24 +146,24 @@ fn search_stored<M: Model, S: Store<M>>(
             if child.is_won() || child.may_finish() {
                 let mut path = tree.path(id);
                 path.push(step);
-                if let Some(moves) = solution(root, &[], &path, &child, finish) {
-                    return Searched {
-                        outcome: Outcome::Won(moves),
+                if let Some(moves) = solution(root, prefix, &path, &child, finish) {
+                    return PrunedSearched {
+                        outcome: PrunedOutcome::Won(moves),
                         nodes: used,
                     };
                 }
             }
             let child_depth = parent_depth.saturating_add(1);
             if tree.add(child, id, Some(step), child_depth).is_none() {
-                return Searched {
-                    outcome: Outcome::OutOfBudget,
+                return PrunedSearched {
+                    outcome: PrunedOutcome::OutOfBudget,
                     nodes: used,
                 };
             }
         }
     }
-    Searched {
-        outcome: Outcome::OutOfBudget,
+    PrunedSearched {
+        outcome: PrunedOutcome::OutOfBudget,
         nodes: used,
     }
 }

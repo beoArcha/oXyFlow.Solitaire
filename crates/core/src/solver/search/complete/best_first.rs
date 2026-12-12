@@ -4,7 +4,7 @@
 
 use super::poll::Poll;
 use super::step_buf::StepBuf;
-use super::{Finisher, Model, Outcome, Searched, path_to, solution};
+use super::{Finisher, Model, Outcome, Searched, exhausted, path_to, solution};
 use crate::moves::Move;
 use crate::solver::hash::seen_with_budget;
 use std::cmp::Reverse;
@@ -150,7 +150,8 @@ impl<M: Model, S: Store<M>> Tree<'_, M, S> {
     }
 }
 
-pub(in crate::solver::search) fn search<M: Model, S: Store<M>>(
+/// Best-first search with positions kept in `store`; the root is settled and alive.
+pub(super) fn search<M: Model, S: Store<M>>(
     root: &M,
     prefix: &[Move],
     store: &S,
@@ -210,5 +211,5 @@ pub(in crate::solver::search) fn search<M: Model, S: Store<M>>(
             }
         }
     }
-    tree.end(Outcome::Exhausted)
+    tree.end(exhausted())
 }

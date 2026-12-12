@@ -79,7 +79,7 @@ fn a_position_with_no_way_out_is_exhausted() {
     for rules in [YukonRules::Russian, YukonRules::Australian] {
         let position = Position::from_piles(rules, &buried_ace()).unwrap();
         let searched = run(Strategy::DepthFirst, &position, 1_000, NO_FINISH);
-        assert!(matches!(searched.outcome, Outcome::Exhausted), "{rules:?}");
+        assert!(matches!(searched.outcome, Outcome::Exhausted(_)), "{rules:?}");
     }
 }
 
@@ -108,7 +108,7 @@ fn a_moosehide_position_with_no_way_out_is_exhausted() {
     for rules in [YukonRules::Moosehide, YukonRules::Classic] {
         let position = Position::from_piles(rules, &spades_in_every_column()).unwrap();
         let searched = run(Strategy::DepthFirst, &position, 1_000, NO_FINISH);
-        assert!(matches!(searched.outcome, Outcome::Exhausted), "{rules:?}");
+        assert!(matches!(searched.outcome, Outcome::Exhausted(_)), "{rules:?}");
     }
 }
 

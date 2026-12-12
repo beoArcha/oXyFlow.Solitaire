@@ -6,7 +6,7 @@ use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::solver::face::NONE;
-use crate::solver::search::{Model, Outcome, Searched};
+use crate::solver::search::{Model, PrunedOutcome, PrunedSearched};
 use crate::solver::spider::multi::search_with;
 use crate::solver::tests::{NO_FINISH, pile, run_of, walk};
 use crate::solver::{DEFAULT_SPIDER_MULTI_NODES, DEFAULT_SPIDER_NODES, SolveBudget, solve_report};
@@ -91,19 +91,19 @@ impl Store<Position> for CheckingRecorder {
     }
 }
 
-fn won_moves(outcome: &Outcome) -> Option<&[Move]> {
+fn won_moves(outcome: &PrunedOutcome) -> Option<&[Move]> {
     match outcome {
-        Outcome::Won(moves) => Some(moves),
-        Outcome::Exhausted | Outcome::OutOfBudget | Outcome::Stopped => None,
+        PrunedOutcome::Won(moves) => Some(moves),
+        PrunedOutcome::OutOfBudget | PrunedOutcome::Stopped => None,
     }
 }
 
 #[track_caller]
-fn assert_same_search(root: &Position, budget: u64, label: &str) -> Searched {
+fn assert_same_search(root: &Position, budget: u64, label: &str) -> PrunedSearched {
     let whole_store = WholeRecorder::new();
     let packed_store = CheckingRecorder::of(root).unwrap();
-    let whole = search_with(root, Some(&whole_store), budget, NO_FINISH);
-    let packed = search_with(root, Some(&packed_store), budget, NO_FINISH);
+    let whole = search_with(root, &[], Some(&whole_store), budget, NO_FINISH);
+    let packed = search_with(root, &[], Some(&packed_store), budget, NO_FINISH);
     assert_eq!(packed.nodes, whole.nodes, "{label}");
     assert_eq!(
         won_moves(&packed.outcome),
@@ -249,17 +249,17 @@ fn a_root_above_max_hidden_falls_back_to_whole_positions() {
     deep.len[0] = MAX_HIDDEN + 2;
     deep.hidden[0] = MAX_HIDDEN + 1;
     assert!(Layout::of(&deep).is_none());
-    let searched = super::super::search_multi(&deep, 500, NO_FINISH);
-    assert!(matches!(searched.outcome, Outcome::OutOfBudget));
+    let searched = super::super::search_multi(&deep, &[], 500, NO_FINISH);
+    assert!(matches!(searched.outcome, PrunedOutcome::OutOfBudget));
     assert!(searched.nodes > 1);
 }
 
 #[test]
 fn packed_and_whole_searches_keep_the_same_order_verdict_and_nodes() {
     let win_two = assert_same_search(&dealt(SuitCount::Two, 286), 5_000, "2-suit seed 286");
-    assert!(matches!(win_two.outcome, Outcome::Won(_)));
+    assert!(matches!(win_two.outcome, PrunedOutcome::Won(_)));
     let win_four = assert_same_search(&dealt(SuitCount::Four, 45), 15_000, "4-suit seed 45");
-    assert!(matches!(win_four.outcome, Outcome::Won(_)));
+    assert!(matches!(win_four.outcome, PrunedOutcome::Won(_)));
     for seed in [0_u64, 1, 2] {
         assert_same_search(
             &dealt(SuitCount::Four, seed),

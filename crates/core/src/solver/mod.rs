@@ -209,7 +209,7 @@ pub(in crate::solver) fn report_from_with(
         {
             Verdict::Winnable { moves }
         }
-        Outcome::Exhausted => Verdict::Unwinnable,
+        Outcome::Exhausted(_) => Verdict::Unwinnable,
         Outcome::Won(_) | Outcome::OutOfBudget | Outcome::Stopped => Verdict::Unknown,
     };
     Report {

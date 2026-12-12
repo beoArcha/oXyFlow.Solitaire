@@ -285,7 +285,7 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
 fn won_moves(outcome: &Outcome) -> Option<&[Move]> {
     match outcome {
         Outcome::Won(moves) => Some(moves),
-        Outcome::Exhausted | Outcome::OutOfBudget | Outcome::Stopped => None,
+        Outcome::Exhausted(_) | Outcome::OutOfBudget | Outcome::Stopped => None,
     }
 }
 
@@ -332,7 +332,7 @@ fn a_root_that_cannot_be_packed_is_still_solved() {
     );
     assert!(ClassicLayout::of(&position).is_none());
     let searched = run(Strategy::BestFirst, &position, 1_000, NO_FINISH);
-    assert!(matches!(searched.outcome, Outcome::Exhausted));
+    assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
 }
 
 #[test]

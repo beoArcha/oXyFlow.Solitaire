@@ -8,18 +8,19 @@ mod step_buf;
 mod visited;
 mod weighted_best_first;
 
-use complete::{best_first, depth_first};
-
 pub(super) use beam::BeamConfig;
 pub(super) use beam::search as beam_search;
-pub(super) use best_first::Store;
-pub(in crate::solver) use depth_first::search_with_table as run_depth_first_table;
+#[cfg(test)]
+pub(super) use complete::{run_best_first_whole, run_stored};
+pub(in crate::solver) use complete::{
+    Exhausted, Store, run, run_depth_first_then_stored, run_depth_first_table, run_pruned,
+    run_stored_settled,
+};
 pub(in crate::solver) use step_buf::StepBuf;
 pub(super) use weighted_best_first::WeightedConfig;
 pub(super) use weighted_best_first::search as weighted_best_first_search;
 
 use crate::moves::Move;
-use best_first::Whole;
 use std::hash::Hash;
 
 /// One game as the solver sees it. Positions are small, `Clone` and hashed canonically.
@@ -73,23 +74,25 @@ pub(super) trait Model: Clone {
         false
     }
 
-    /// Runs the depth-first search from this settled root. High-budget depth-first families
-    /// override this via [`run_depth_first_table`]; the default uses the reserved `HashSet`.
+    /// Runs the depth-first search; the root is settled and alive. High-budget depth-first
+    /// families override this via [`run_depth_first_table`]; the default uses the reserved
+    /// `HashSet`.
     fn search_depth_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
-        depth_first::search(self, prefix, budget, finish)
+        complete::search_depth_first_default(self, prefix, budget, finish)
     }
 
-    /// Runs the best-first search from this settled root. Models with a packed layout override
-    /// this via [`run_stored_settled`]; the default keeps whole positions.
+    /// Runs the best-first search; the root is settled and alive. Models with a packed layout
+    /// override this via [`run_stored_settled`]; the default keeps whole positions.
     fn search_best_first(&self, prefix: &[Move], budget: u64, finish: Finisher) -> Searched {
-        best_first::search(self, prefix, &Whole, budget, finish)
+        complete::search_best_first_default(self, prefix, budget, finish)
     }
 }
 
-/// How a search ended.
+/// How a search ended. [`Outcome::Exhausted`] carries a proof token constructible only inside
+/// `search::complete`, so pruned drivers and plans cannot build it.
 pub(super) enum Outcome {
     Won(Vec<Move>),
-    Exhausted,
+    Exhausted(Exhausted),
     OutOfBudget,
     /// The caller's stop signal ended the search; it proves nothing.
     Stopped,
@@ -99,6 +102,35 @@ pub(super) enum Outcome {
 pub(super) struct Searched {
     pub(super) outcome: Outcome,
     pub(super) nodes: u64,
+}
+
+/// How a pruned search ended. It has no `Exhausted` variant: a search that drops steps or beam
+/// candidates can never prove a position unwinnable.
+pub(in crate::solver) enum PrunedOutcome {
+    Won(Vec<Move>),
+    OutOfBudget,
+    /// The caller's stop signal ended the search; it proves nothing.
+    Stopped,
+}
+
+/// The outcome and node count of a pruned search.
+pub(in crate::solver) struct PrunedSearched {
+    pub(in crate::solver) outcome: PrunedOutcome,
+    pub(in crate::solver) nodes: u64,
+}
+
+impl PrunedSearched {
+    pub(super) fn into_searched(self) -> Searched {
+        let outcome = match self.outcome {
+            PrunedOutcome::Won(moves) => Outcome::Won(moves),
+            PrunedOutcome::OutOfBudget => Outcome::OutOfBudget,
+            PrunedOutcome::Stopped => Outcome::Stopped,
+        };
+        Searched {
+            outcome,
+            nodes: self.nodes,
+        }
+    }
 }
 
 /// Which order the search expands positions in.
@@ -116,103 +148,6 @@ pub(super) enum Strategy {
 pub(super) struct Finisher<'a> {
     pub(super) finish: &'a dyn Fn(&[Move]) -> Option<Vec<Move>>,
     pub(super) stop: &'a dyn Fn() -> bool,
-}
-
-/// `start` after its safe moves, and those moves, or the answer when that is already a win.
-fn settled<M: Model>(start: &M, finish: Finisher) -> Result<(M, Vec<Move>), Searched> {
-    let mut root = start.clone();
-    let mut prefix = Vec::new();
-    root.settle(&mut prefix);
-    match solution(&root, &prefix, &[], &root, finish) {
-        Some(moves) => Err(Searched {
-            outcome: Outcome::Won(moves),
-            nodes: 1,
-        }),
-        None => Ok((root, prefix)),
-    }
-}
-
-/// Searches from `start` with at most `budget` positions generated (the first one included).
-pub(super) fn run<M: Model>(
-    strategy: Strategy,
-    start: &M,
-    budget: u64,
-    finish: Finisher,
-) -> Searched {
-    let (root, prefix) = match settled(start, finish) {
-        Ok(settled) => settled,
-        Err(won) => return won,
-    };
-    match strategy {
-        Strategy::DepthFirst => root.search_depth_first(&prefix, budget, finish),
-        Strategy::BestFirst => root.search_best_first(&prefix, budget, finish),
-    }
-}
-
-/// The best-first search keeping whole positions, for tests that compare a packed store against
-/// the unpacked baseline.
-#[cfg(test)]
-pub(super) fn run_best_first_whole<M: Model>(start: &M, budget: u64, finish: Finisher) -> Searched {
-    let (root, prefix) = match settled(start, finish) {
-        Ok(settled) => settled,
-        Err(won) => return won,
-    };
-    best_first::search(&root, &prefix, &Whole, budget, finish)
-}
-
-/// The best-first search with its positions in the store `store_for` makes for the settled root.
-/// A root it has no store for is searched with whole positions: more memory, the same answer.
-#[cfg(test)]
-pub(super) fn run_stored<M: Model, S: Store<M>>(
-    start: &M,
-    store_for: impl FnOnce(&M) -> Option<S>,
-    budget: u64,
-    finish: Finisher,
-) -> Searched {
-    let (root, prefix) = match settled(start, finish) {
-        Ok(settled) => settled,
-        Err(won) => return won,
-    };
-    run_stored_settled(&root, &prefix, store_for, budget, finish)
-}
-
-/// Runs a short depth-first pass of at most `dfs_budget` positions before the stored best-first
-/// search, sharing `budget` and freeing the pass's visited set before best-first starts.
-pub(super) fn run_depth_first_then_stored<M: Model, S: Store<M>>(
-    start: &M,
-    dfs_budget: u64,
-    store_for: impl FnOnce(&M) -> Option<S>,
-    budget: u64,
-    finish: Finisher,
-) -> Searched {
-    let (root, prefix) = match settled(start, finish) {
-        Ok(settled) => settled,
-        Err(won) => return won,
-    };
-    let probe = depth_first::search(&root, &prefix, budget.min(dfs_budget), finish);
-    if !matches!(probe.outcome, Outcome::OutOfBudget) {
-        return probe;
-    }
-    let remaining = budget.saturating_sub(probe.nodes);
-    if remaining == 0 {
-        return probe;
-    }
-    let mut best = run_stored_settled(&root, &prefix, store_for, remaining, finish);
-    best.nodes += probe.nodes;
-    best
-}
-
-pub(in crate::solver) fn run_stored_settled<M: Model, S: Store<M>>(
-    root: &M,
-    prefix: &[Move],
-    store_for: impl FnOnce(&M) -> Option<S>,
-    budget: u64,
-    finish: Finisher,
-) -> Searched {
-    match store_for(root) {
-        Some(store) => best_first::search(root, prefix, &store, budget, finish),
-        None => best_first::search(root, prefix, &Whole, budget, finish),
-    }
 }
 
 /// The steps from the search root to node `last`, root first. `up` walks one node index to the

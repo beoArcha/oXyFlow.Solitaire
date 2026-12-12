@@ -74,10 +74,10 @@ fn a_king_and_an_ace_wrap_around() {
 #[test]
 fn a_covered_card_cannot_be_played_until_both_children_leave() {
     let piles = table(&[((2, 0), "7H"), ((3, 0), "8C"), ((3, 1), "9D")], "", "6S");
-    assert!(matches!(search(&piles), Outcome::Exhausted));
+    assert!(matches!(search(&piles), Outcome::Exhausted(_)));
 
     let piles = table(&[((2, 0), "6H"), ((3, 0), "7C"), ((3, 1), "5D")], "", "6S");
-    assert!(matches!(search(&piles), Outcome::Exhausted));
+    assert!(matches!(search(&piles), Outcome::Exhausted(_)));
 }
 
 #[test]
@@ -85,7 +85,7 @@ fn a_dead_rank_group_position_is_exhausted_immediately() {
     let piles = table(&[((3, 0), "9S"), ((3, 1), "3H")], "", "4D");
     let pos = Position::from_piles(&piles).unwrap();
     assert!(pos.is_dead());
-    assert!(matches!(search(&piles), Outcome::Exhausted));
+    assert!(matches!(search(&piles), Outcome::Exhausted(_)));
 }
 
 #[test]
