@@ -10,12 +10,7 @@ quit = "Quitter"
 
 [select]
 title = "Choisir une partie"
-undo = "[ Annuler : {state} ]"
-on = "activé"
-off = "désactivé"
 undo_hint = "{key} ou un clic active/désactive l'annulation pour la prochaine partie"
-winnable = "[ Donnes gagnables uniquement : {state} ]"
-winnable_hint = "Une nouvelle partie cherchera une donne garantie gagnable ; une graine saisie est distribuée telle quelle"
 slow_search = "{variant}  (la recherche peut durer longtemps)"
 no_search = "{variant}  (pas de recherche de donnes gagnables)"
 

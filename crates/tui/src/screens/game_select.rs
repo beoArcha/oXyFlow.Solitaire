@@ -110,8 +110,8 @@ pub struct GameSelect {
     focus: Focus,
     search: Option<String>,
     search_area: Rect,
-    toggle: Rect,
-    winnable: Rect,
+    toggle: toggles::SwitchHits,
+    winnable: toggles::SwitchHits,
     footer: FooterMap,
 }
 
@@ -123,6 +123,22 @@ pub(crate) struct DevGameSelect {
     pub focus_index: Option<usize>,
     pub variant: Option<Variant>,
     pub label: Option<String>,
+}
+
+#[cfg(test)]
+pub(super) fn expected_switch_line(label_key: &str, key: &str, chosen_on: bool) -> String {
+    let on_word = t("settings.value.on").into_owned();
+    let off_word = t("settings.value.off").into_owned();
+    let (on_shown, off_shown) = if chosen_on {
+        (format!("[{on_word}]"), format!(" {off_word} "))
+    } else {
+        (format!(" {on_word} "), format!("[{off_word}]"))
+    };
+    let label = tf(
+        "menu.switch_label",
+        &[("label", &t(label_key)), ("key", key)],
+    );
+    format!("{label} {on_shown}  {off_shown}").trim().to_owned()
 }
 
 /// The name of `variant` in the list. With winnable deals on, it also says when the search can

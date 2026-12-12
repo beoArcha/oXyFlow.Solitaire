@@ -38,6 +38,7 @@ const fn family_tag(field: Field) -> &'static str {
         | Field::AuraStyle
         | Field::AuraSize
         | Field::Priority
+        | Field::WinnableOnly
         | Field::ClearHistory => "standalone",
     }
 }

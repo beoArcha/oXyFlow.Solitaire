@@ -140,6 +140,7 @@ fn value_text_with(field: Field, settings: &Settings, sound_styles: &[StyleInfo]
         Field::AuraColour => t(settings.aura_colour.label_key()).into_owned(),
         Field::AuraStyle => t(settings.aura_style.label_key()).into_owned(),
         Field::AuraSize => t(settings.aura_size.label_key()).into_owned(),
+        Field::WinnableOnly => switch_text(settings.winnable_only),
         Field::Priority => t(settings.process_priority.label_key()).into_owned(),
         Field::FullScreen => t(full_screen_key(settings.full_screen)).into_owned(),
         Field::WindowSize => t(settings.window_size.label_key()).into_owned(),
@@ -190,6 +191,7 @@ pub(super) fn is_unavailable(field: Field, audio_available: bool, facts: FontFac
         | Field::AuraStyle
         | Field::AuraSize
         | Field::Priority
+        | Field::WinnableOnly
         | Field::ClearHistory => false,
     }
 }
@@ -349,6 +351,7 @@ fn value_for_draw(
         | Field::AuraSize
         | Field::FullScreen
         | Field::WindowSize
+        | Field::WinnableOnly
         | Field::GameOption(..)
         | Field::ClearHistory => value_text_with(field, settings, sound_styles),
     }
