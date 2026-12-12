@@ -8,6 +8,8 @@ mod completeness_tests;
 mod poll;
 mod step_buf;
 mod store;
+#[cfg(test)]
+mod store_tests;
 mod visited;
 mod weighted_best_first;
 
