@@ -37,16 +37,13 @@ const MOVE_CASES: [(Move, &str); 4] = [
     ),
 ];
 
-const PILE_CASES: [(PileRef, &str); 6] = [
-    (PileRef::Stock, r#""stock""#),
-    (PileRef::Waste, r#""waste""#),
-    (PileRef::Foundation(2), r#"{"foundation":2}"#),
-    (PileRef::Tableau(6), r#"{"tableau":6}"#),
-    (PileRef::Cell(1), r#"{"cell":1}"#),
-    (
-        PileRef::Pyramid { row: 3, index: 1 },
-        r#"{"pyramid":{"row":3,"index":1}}"#,
-    ),
+const PILES: [PileRef; 6] = [
+    PileRef::Stock,
+    PileRef::Waste,
+    PileRef::Foundation(2),
+    PileRef::Tableau(6),
+    PileRef::Cell(1),
+    PileRef::Pyramid { row: 3, index: 1 },
 ];
 
 fn pinned_pile_json(pile: PileRef) -> String {
@@ -140,15 +137,15 @@ fn every_move_form_round_trips_through_its_pinned_json() {
 
 #[test]
 fn every_pile_kind_round_trips_through_its_pinned_json() {
-    for (pile, json) in PILE_CASES {
-        assert_eq!(pinned_pile_json(pile), json, "{pile:?}");
+    for pile in PILES {
+        let json = pinned_pile_json(pile);
         assert_eq!(
             serde_json::to_string(&pile).expect("a pile serializes"),
             json,
             "{pile:?}"
         );
         assert_eq!(
-            serde_json::from_str::<PileRef>(json).expect("the pinned JSON parses"),
+            serde_json::from_str::<PileRef>(&json).expect("the pinned JSON parses"),
             pile,
             "{json}"
         );
