@@ -1,4 +1,4 @@
-//! Process execution and summary printing for `cargo xtask scenarios`.
+//! Process execution and summary printing for `cargo xtask-art scenarios`.
 
 use std::fs;
 use std::io::{BufRead, BufReader};

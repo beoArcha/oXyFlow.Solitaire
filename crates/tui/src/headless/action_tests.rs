@@ -285,19 +285,15 @@ fn a_run_keeps_the_warnings_of_every_frame_without_duplicates() {
 }
 
 #[test]
-fn a_terminal_below_the_minimum_takes_no_key_and_no_error() {
+fn a_terminal_below_the_minimum_refuses_the_action_before_the_first_key() {
     let mut session = Headless::new(HeadlessConfig {
         cols: 60,
         rows: 20,
         ..HeadlessConfig::default()
     })
     .unwrap();
-    let mut warnings = Vec::new();
-    session.open_action("settings", &mut warnings).unwrap();
+    let refused = session.open_action("settings", &mut Vec::new());
+    assert!(matches!(refused, Err(ActionError::TooSmall)), "{refused:?}");
     assert_eq!(session.snapshot().screen, ScreenKind::MainMenu);
-    assert_eq!(
-        session.frame_id(),
-        5,
-        "the keys are pressed and ignored, as a player's are on the too-small notice"
-    );
+    assert_eq!(session.frame_id(), 0, "nothing was pressed");
 }

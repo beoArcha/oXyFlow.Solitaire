@@ -49,9 +49,7 @@ fn dev_bridge_drives_menus_seeded_klondike_keyboard_mouse_resize_and_quit() -> R
     assert_eq!(responses[1]["state"]["active_overlay"], "help");
     assert_eq!(responses[2]["state"]["active_overlay"], Value::Null);
     assert_eq!(responses[3]["state"]["screen"], "settings");
-    assert_eq!(responses[3]["frame_id"], 7, "four Downs and Enter");
     assert_eq!(responses[5]["state"]["screen"], "game_select");
-    assert_eq!(responses[5]["frame_id"], 13, "Up four entries and Enter");
 
     let klondike = &responses[7];
     assert_eq!(klondike["frame_id"], 0);

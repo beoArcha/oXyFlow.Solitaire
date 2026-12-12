@@ -45,10 +45,9 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 
 The command presses the keys and steps one frame per key, so `frame_id` advances by the number of presses: an entry takes one `Down` or `Up` per row between the focused entry and the wanted one, then `Enter`; a tab takes one `Tab` per tab between the open one and the wanted one, wrapping at the last. The response is the last frame's, with the events of the whole command and the layout warnings of **every** frame it drew, each finding once (the same code, place and message describe one problem, however many frames it appears in), as for `mouse`. Before `Enter` the command checks that the entry has the focus, and after it that the screen, the page or the window changed; a key that no longer reaches the entry fails instead of taking the wrong picture.
 
-While the terminal is smaller than the minimum grid (100 × 30) the game takes no key at all: `action` presses its keys, each frame shows the too-small notice, and the answer is `ok: true` with the state unchanged, exactly as a player's presses behave there. That is the only size where a plan does not have to reach its entry.
-
 Every refusal before the first press is `ok: false` and steps no frame:
 
+- a terminal below the minimum grid, where the game takes no key: ``the terminal is smaller than the game's minimum of 100x30, where it takes no key``;
 - an unknown id lists the ids that work now: ``unknown action `stat` on the main menu; the ids are: new_game, new_game_from_seed, stats, achievements, settings, how_to_play, help, quit``;
 - an id the screen knows but does not offer now: ``action `resume` is not available on the main menu now``;
 - a screen without ids: ``the board offers no action ids in this state``;

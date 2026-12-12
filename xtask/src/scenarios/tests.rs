@@ -7,7 +7,9 @@ use serde_json::Value;
 
 use super::runner::{RunRow, summarize_output};
 use super::summary::{CargoLine, extract_cargo_line, parse_manifest};
-use super::{ScenariosError, Viewport, discover_scenarios, parse_options, select_scenarios};
+use super::{
+    ScenariosError, Viewport, discover_scenarios, opens_entries, parse_options, select_scenarios,
+};
 use crate::check::workspace_root;
 use crate::error::XtaskError;
 use crate::test_support::TempDir;
@@ -386,4 +388,11 @@ fn a_viewport_below_the_minimum_grid_is_not_supported() {
         }
         .is_supported()
     );
+}
+
+#[test]
+fn only_a_scenario_that_opens_entries_by_id_needs_the_minimum_grid() {
+    let root = workspace_root().expect("the workspace root");
+    assert!(opens_entries(&root, "settings").expect("the settings scenario"));
+    assert!(!opens_entries(&root, "help").expect("the help scenario"));
 }

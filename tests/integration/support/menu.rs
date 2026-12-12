@@ -3,6 +3,7 @@
 
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::screens::main_menu::MenuItem;
+#[cfg(feature = "audio")]
 use oxysol_tui::screens::settings::Tab;
 
 use super::app::TestApp;
@@ -22,6 +23,7 @@ pub(crate) fn open_main_menu(app: &mut TestApp, id: &str, has_saved_game: bool) 
 }
 
 /// Makes the settings tab `id` the open one, from the first tab.
+#[cfg(feature = "audio")]
 pub(crate) fn open_settings_tab(app: &mut TestApp, id: &str) {
     let wanted = format!("the settings have a `{id}` tab");
     let position = Tab::ALL

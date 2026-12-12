@@ -1,4 +1,4 @@
-//! `cargo xtask scenarios`: builds the dev-bridge binary once and runs `dev/scenarios/*.jsonl`
+//! `cargo xtask-art scenarios`: builds the dev-bridge binary once and runs `dev/scenarios/*.jsonl`
 //! through `--dev-script` across the target viewports.
 
 mod runner;

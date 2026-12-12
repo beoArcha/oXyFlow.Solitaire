@@ -4,6 +4,7 @@
 use crate::app::{Modal, Screen};
 use crate::screens::Effect;
 use crate::screens::listed_enum;
+#[cfg(any(test, feature = "dev"))]
 use ratatui::crossterm::event::KeyCode;
 
 listed_enum! {
@@ -75,6 +76,7 @@ impl MenuItem {
 
 /// The keys that move the item list from the entry at `from` to the entry at `target`: Down below
 /// it, Up above it.
+#[cfg(any(test, feature = "dev"))]
 pub fn move_keys(from: usize, target: usize) -> Vec<KeyCode> {
     let key = if target >= from {
         KeyCode::Down

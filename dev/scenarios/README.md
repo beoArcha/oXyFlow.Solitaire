@@ -5,7 +5,7 @@ dialogs and game boards across terminal sizes.
 
 ## Running the pack
 
-Run every scenario at all three baseline viewports (`100x30`, `120x40`, `160x50`):
+Run every scenario at all four baseline viewports (`80x24`, `100x30`, `120x40`, `160x50`):
 
 ```sh
 cargo xtask-art scenarios
@@ -20,7 +20,7 @@ still runs, and its frames at such a size show the too-small notice — the pack
 Select viewports, an output folder, or specific scenarios by name (the file name without `.jsonl`):
 
 ```sh
-cargo xtask scenarios --viewport 100x30 --viewport 120x40 --out target/scenarios menu help
+cargo xtask-art scenarios --viewport 100x30 --viewport 120x40 --out target/scenarios menu help
 ```
 
 Output is written to `<out>/<cols>x<rows>/<scenario>/` (by default

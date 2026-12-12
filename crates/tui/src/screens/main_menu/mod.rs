@@ -40,6 +40,7 @@ use crate::widgets::language_picker::LanguagePicker;
 use crate::widgets::menu_list::{Highlight, MenuList};
 
 pub use self::items::MenuItem;
+#[cfg(any(test, feature = "dev"))]
 pub(crate) use self::items::move_keys;
 
 /// Empty columns kept on each side of the footer row, so that the version label and the key line

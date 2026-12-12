@@ -9,6 +9,7 @@ use crate::app::snapshot::{
     MENU_AREA, MENU_ITEM_TARGET, SETTINGS_AREA, ScreenAction, ScreenKind, UiSnapshot,
 };
 use crate::input::Input;
+use crate::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH, is_too_small};
 
 /// The screen as the errors name it.
 fn screen_name(snapshot: &UiSnapshot) -> &'static str {
@@ -37,6 +38,10 @@ pub enum ActionError {
     NoActions { screen: &'static str },
     #[error("the keyboard focus is not on the entries of {screen}")]
     FocusElsewhere { screen: &'static str },
+    #[error(
+        "the terminal is smaller than the game's minimum of {MIN_WIDTH}x{MIN_HEIGHT}, where it takes no key"
+    )]
+    TooSmall,
     #[error("the keys did not reach `{id}`")]
     NotReached { id: String },
     #[error("headless step failed")]
@@ -162,13 +167,16 @@ impl Headless {
     /// a menu entry and Enter, or Tab to a settings tab. Every press goes through
     /// [`Headless::step_all`], so the session cannot do anything a key could not, and the layout
     /// warnings of every frame it draws are appended to `warnings`, including the frames drawn
-    /// before a failure. Fails without pressing anything when the id is unknown, not offered now,
-    /// or the keyboard focus is not on the entries.
+    /// before a failure. Fails without pressing anything when the terminal is below the minimum
+    /// grid, the id is unknown or not offered now, or the keyboard focus is not on the entries.
     pub fn open_action(
         &mut self,
         id: &str,
         warnings: &mut Vec<LayoutWarning>,
     ) -> Result<(), ActionError> {
+        if is_too_small(self.buffer().area) {
+            return Err(ActionError::TooSmall);
+        }
         let route = plan(&self.app.snapshot(), id)?;
         let not_reached = || ActionError::NotReached { id: id.to_owned() };
         match route.finish {
@@ -176,7 +184,7 @@ impl Headless {
                 for key in route.keys {
                     self.press(key, warnings)?;
                 }
-                if self.app.snapshot().mode.as_deref() == Some(id) || self.takes_no_keys() {
+                if self.app.snapshot().mode.as_deref() == Some(id) {
                     Ok(())
                 } else {
                     Err(not_reached())
@@ -195,10 +203,6 @@ impl Headless {
                     .focus
                     .is_some_and(|focus| focus.index == Some(index));
                 if !reached {
-                    if self.takes_no_keys() {
-                        self.press(*enter, warnings)?;
-                        return Ok(());
-                    }
                     return Err(not_reached());
                 }
                 let before = self.app.snapshot();
@@ -210,12 +214,6 @@ impl Headless {
                 }
             }
         }
-    }
-
-    /// Whether the terminal is below the minimum grid, where the game takes no key at all: a
-    /// player's presses do nothing there, and so do the command's.
-    fn takes_no_keys(&self) -> bool {
-        crate::widgets::too_small::is_too_small(self.buffer().area)
     }
 
     fn press(

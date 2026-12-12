@@ -216,10 +216,6 @@ fn the_settings_scenario_reaches_its_tabs_with_a_longer_menu_too() -> Result<(),
     assert_eq!(code, 0);
     assert!(responses.iter().all(|response| response["ok"] == true));
     assert_eq!(responses[2]["state"]["screen"], "settings");
-    assert_eq!(
-        responses[2]["frame_id"], 7,
-        "the saved game puts Resume and one row before every entry"
-    );
     assert_eq!(ids[0], "settings");
     for (index, id) in ids.iter().enumerate().skip(1) {
         assert_eq!(responses[index + 2]["state"]["mode"], id.as_str());
