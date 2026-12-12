@@ -37,7 +37,7 @@ crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audib
 crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs session.rs notation/ (mod.rs card.rs pile.rs moves.rs error.rs tests/) achievements/ (mod.rs counters.rs rules.rs registry.rs)
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
                          (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ and scorpion/ add setup.rs)
-crates/core/src/solver/  mod.rs (API) position_search.rs face.rs hash.rs packed.rs search/ (depth-first, best-first, weighted best-first, beam, poll) klondike/ spider/
+crates/core/src/solver/  mod.rs (API) position_search.rs face.rs hash.rs packed.rs search/ (complete/ depth-first & best-first, weighted best-first, beam, poll, step_buf, visited) klondike/ spider/
                          freecell/ pyramid/ yukon/ golf/ tripeaks/ (each: mod.rs position.rs steps.rs tests.rs) tests/
 crates/core/tests/       playout.rs (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)
@@ -286,7 +286,18 @@ Rules of the `Game` contract:
   then the `Winnable` moves are replayed on a fresh `deal` and must end in `is_won()`, otherwise the
   answer is `Unknown`.
   `Unwinnable` only when the search space was exhausted within the budget (no pruning drops a line a
-  win could need); otherwise `Unknown`. The solver sees the whole deal (face-down cards and stock
+  win could need) or the root itself fails a sound `Model::is_dead`; otherwise `Unknown`. Every
+  search enters through one shared `settled` root gate in `search::complete` (safe auto-moves,
+  immediate win check, then `Model::is_dead` before any driver allocates, hashes or stores the root),
+  and all four drivers (`depth_first`, `best_first`, `weighted_best_first`, `beam`) call
+  `Model::is_dead` on every child before inserting into the visited set, counting or storing it;
+  TriPeaks delegates its circular rank-group check to `Model::is_dead`. `Outcome::Exhausted` carries
+  a zero-sized proof token whose constructor is private to `search::complete` (depth-first,
+  best-first and the shared root gate); pruned drivers (`weighted_best_first`, `beam`) and pruned
+  plans (`spider::multi`, run via `search::run_pruned`) return `PrunedSearched`/`PrunedOutcome`,
+  which has no `Exhausted` variant, so an exhausted pruned search can never become `Unwinnable`,
+  while a provably dead Spider 2- or 4-suit root answers `Unwinnable` at the shared root gate
+  (P8-60, T-70). The solver sees the whole deal (face-down cards and stock
   order), so "winnable" means thoroughly solvable. Each game has a compact model of its rules built
   from `piles()`; the search never calls the engine except for the replays and for `forced_finish`,
   which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid,

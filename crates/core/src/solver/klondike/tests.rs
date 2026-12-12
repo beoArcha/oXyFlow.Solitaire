@@ -68,7 +68,10 @@ fn a_position_with_no_move_that_helps_is_exhausted() {
     for draw in [DrawCount::One, DrawCount::Three] {
         let position = Position::from_piles(draw, &blocked_spades()).unwrap();
         let searched = search(&position, 1_000, NO_FINISH);
-        assert!(matches!(searched.outcome, Outcome::Exhausted), "{draw:?}");
+        assert!(
+            matches!(searched.outcome, Outcome::Exhausted(_)),
+            "{draw:?}"
+        );
     }
 }
 

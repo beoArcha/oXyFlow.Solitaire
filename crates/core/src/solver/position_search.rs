@@ -95,6 +95,8 @@ fn solve_spider(
     };
     match suits {
         SuitCount::One => search::run(Strategy::DepthFirst, &start, budget.nodes, finish),
-        SuitCount::Two | SuitCount::Four => spider::search_multi(&start, budget.nodes, finish),
+        SuitCount::Two | SuitCount::Four => {
+            search::run_pruned(&start, budget.nodes, finish, spider::search_multi)
+        }
     }
 }

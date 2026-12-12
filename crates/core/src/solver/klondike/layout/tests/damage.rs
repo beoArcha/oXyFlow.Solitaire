@@ -130,7 +130,7 @@ fn search_with_fault(root: &Position, keeps_left: u32, restores_left: u32) -> Se
 #[test]
 fn a_damaged_position_ends_the_search_without_a_proof() {
     let root = dealt(DrawCount::One, UNWINNABLE_SEED);
-    assert!(matches!(search(&root).outcome, Outcome::Exhausted));
+    assert!(matches!(search(&root).outcome, Outcome::Exhausted(_)));
     for restores_left in [0, 1, 50] {
         let searched = search_with_fault(&root, NEVER, restores_left);
         assert!(matches!(searched.outcome, Outcome::OutOfBudget));
@@ -142,7 +142,7 @@ fn a_damaged_position_ends_the_search_without_a_proof() {
 #[test]
 fn a_position_that_cannot_be_kept_ends_the_search_without_a_proof() {
     let root = dealt(DrawCount::One, UNWINNABLE_SEED);
-    assert!(matches!(search(&root).outcome, Outcome::Exhausted));
+    assert!(matches!(search(&root).outcome, Outcome::Exhausted(_)));
     for keeps_left in [0, 1, 2, 50, 1_000] {
         let searched = search_with_fault(&root, keeps_left, NEVER);
         assert!(

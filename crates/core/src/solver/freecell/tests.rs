@@ -88,7 +88,7 @@ fn four_full_cells_and_no_empty_column_are_a_dead_end() {
     )
     .unwrap();
     let searched = run(Strategy::BestFirst, &position, 1_000, NO_FINISH);
-    assert!(matches!(searched.outcome, Outcome::Exhausted));
+    assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
 }
 
 #[test]

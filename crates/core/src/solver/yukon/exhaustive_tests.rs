@@ -44,7 +44,7 @@ fn model_can_win(rules: YukonRules, piles: &[PileSnapshot]) -> bool {
     let position = Position::from_piles(rules, piles).unwrap();
     match run(Strategy::DepthFirst, &position, MODEL_BUDGET, NO_FINISH).outcome {
         Outcome::Won(_) => true,
-        Outcome::Exhausted => false,
+        Outcome::Exhausted(_) => false,
         Outcome::OutOfBudget | Outcome::Stopped => panic!("the position is too large"),
     }
 }

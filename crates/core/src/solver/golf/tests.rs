@@ -71,13 +71,13 @@ fn a_column_that_goes_down_with_the_waste_is_won() {
 #[test]
 fn a_king_does_not_take_an_ace() {
     let piles = table(&["KS"], "", "AD");
-    assert!(matches!(search(&piles), Outcome::Exhausted));
+    assert!(matches!(search(&piles), Outcome::Exhausted(_)));
 }
 
 #[test]
 fn the_stock_brings_the_card_that_starts_the_play() {
     let piles = table(&["7S"], "", "KD");
-    assert!(matches!(search(&piles), Outcome::Exhausted));
+    assert!(matches!(search(&piles), Outcome::Exhausted(_)));
     let piles = table(&["7S"], "6C", "KD");
     assert!(matches!(search(&piles), Outcome::Won(moves) if moves.len() == 2));
 }
@@ -85,7 +85,7 @@ fn the_stock_brings_the_card_that_starts_the_play() {
 #[test]
 fn a_card_with_no_neighbour_left_is_unwinnable() {
     let piles = table(&["9S", "3H"], "", "4D");
-    assert!(matches!(search(&piles), Outcome::Exhausted));
+    assert!(matches!(search(&piles), Outcome::Exhausted(_)));
 }
 
 #[test]
@@ -228,6 +228,6 @@ fn dead_root_position_exhausts_at_once() {
     let position = Position::from_piles(&piles).unwrap();
     assert!(position.is_dead());
     let searched = run(Strategy::DepthFirst, &position, 100_000, NO_FINISH);
-    assert!(matches!(searched.outcome, Outcome::Exhausted));
+    assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
     assert_eq!(searched.nodes, 1);
 }
