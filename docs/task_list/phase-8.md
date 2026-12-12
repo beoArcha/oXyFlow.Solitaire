@@ -13,6 +13,7 @@ Exit criteria:
 - the code review, P8-13 to P8-16, is DONE (decision T-57);
 - the nine small cards from phase 9, P7-01, P9-05, P9-07 and P9-17 to P9-22, are DONE (decision T-84);
 - the listen buttons of the Sound tab, P8-72 and P8-73, are DONE (decision T-86);
+- the MCP cards P8-74 to P8-78 and the analysis O-185 are DONE (decision T-87);
 - the changes to the integration, e2e, architecture and engine tests, P8-22 and P8-26 to P8-28, are DONE (decisions T-58 and T-64);
 - the faster checks P8-47, P8-49 and P8-50 are DONE (decision T-66);
 - the solver and hint cards from phase 7, P6-15, P6-17, P7-13, O-137, P6-11 and P6-10, and O-119, are DONE (decisions
@@ -45,7 +46,7 @@ Owner, 2026-12-04, decision T-68: the phase takes as little time as possible. Th
 first (checks, developer tools, tests), and small cards that touch the same files share one pull request, because the branch,
 the review and the CI cost the same for a small change as for a large one. The 52 cards became 39 pull requests. On
 2026-12-05 (T-69) nine small cards went to phase 7 and eight cards came from phase 7, so the phase had 51 cards; on
-2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it had 63; on 2026-12-10 (T-81) the xtask test review added O-169 to O-179, so it had 74; on 2026-12-11 O-183 was added, so it had 75; on 2026-12-12 (T-83) P8-71 was added, so it had 76; on 2026-12-12 (T-84) three cards left and nine came, so it had 82; on 2026-12-12 (T-86) P8-72, P8-73 and O-184 were added, so it has 85.
+2026-12-06 (T-70) four solver engine cards were added, so it has 55; on 2026-12-07 (T-71) O-160 was added, so it had 56; on 2026-12-07 (T-73) P8-62 was added, so it had 57; on 2026-12-09 (T-74) P8-63 was added, so it had 58; on 2026-12-09 (T-75) the QA cards P8-64 to P8-68 and O-161 were added, so it had 64; on 2026-12-09 (T-76) P8-69 was added, so it had 65; on 2026-12-10 (T-77) the snapshot went from nine cards to five, P8-38 and P8-39 into P8-37 and P8-36 and P8-42 to the post-0.9 backlog, so it had 61; on 2026-12-10 (T-79) P8-70 was added, so it had 62; on 2026-12-10 (T-80) O-165 was added, so it had 63; on 2026-12-10 (T-81) the xtask test review added O-169 to O-179, so it had 74; on 2026-12-11 O-183 was added, so it had 75; on 2026-12-12 (T-83) P8-71 was added, so it had 76; on 2026-12-12 (T-84) three cards left and nine came, so it had 82; on 2026-12-12 (T-86) P8-72, P8-73 and O-184 were added, so it had 85; on 2026-12-12 (T-87) P8-74 to P8-78 and O-185 were added, so it has 91.
 
 **Three places.** Two lanes, A and B, change code. The third place is for cards that only write a document and run no `cargo`:
 P8-13 during step 4 (P8-34 was settled by decision T-77). A lane that
@@ -1730,6 +1731,111 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
   German footer fits. The tests that use the seed screen as the example of a layout warning get another, permanent trigger.
 - **Acceptance:** a test over all screens with Help docked and focused, without `DUAL_ACTIVE_FOCUS`; the footer of the moves window
   fits at 100 × 30 in every locale.
+
+## MCP for our agents, and one list of games (2026-12-12)
+
+Decision T-87. The MCP server works (P8-08, P8-70), but no agent uses it, and a play session through it still has gaps. The five small
+cards below close them one by one, in this order, because they change the same files. O-185 is an analysis beside them: the whole
+program should know its games, their variants and their options from one place.
+
+### P8-74 — MCP: our agents can start the server
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P2. Owner request 2026-12-12 (decision T-87).
+- **Depends on:** P8-08
+- **Files:** `.mcp.json` (new), `dev/mcp-server/README.md`, `docs/tech/dev-bridge.md`, `docs/tech/workflow.md`
+- **Problem:** the README shows how to register the server, but the repository registers nothing, so every agent drives the game through
+  `--dev-bridge` in a shell and looks at pictures by reading files.
+- **Scope:**
+  - A project `.mcp.json` that starts `oxysol --dev-mcp` with the feature `dev-mcp`, with no machine path in it. It builds into its own
+    target folder under `target/`, because a running server keeps its program file open on Windows and would block every other build.
+  - The README says how long the first start takes, how to build before it when the client gives up waiting, and that the server
+    shows the code of the moment it was started, so it must be restarted after a change.
+  - A trial: one real check of the interface done only through MCP, with a short list of what helped and what was missing in the PR.
+- **Acceptance:** a client started in a fresh checkout lists the tools; `cargo xtask check --quick` passes while the server
+  runs; the list from the trial is in the PR.
+
+### P8-75 — MCP: the list of games comes from the program
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P2. Owner request 2026-12-12 (decision T-87).
+- **Depends on:** P8-74
+- **Files:** `dev/mcp-server/src/**`, `src/dev_bridge/**`, `docs/tech/architecture.md`, `docs/tech/dev-bridge.md`,
+  `tests/integration/dev_mcp.rs`
+- **Problem:** `new_game` accepts all 21 variants, because the bridge asks `Variant::from_slug`, but its description names 15: it is a
+  copy typed by hand in `dev/mcp-server/src/tools.rs`. The names of the themes there are a copy too.
+- **Fix:** `oxysol` hands the server what it can offer (games, themes, languages) when it starts it, beside the command handler. The
+  server puts these names into the input schema of `new_game` as the allowed values. `oxysol-mcp` still depends on no project
+  package and names no game. The bridge's error for an unknown game lists the same names.
+- **Acceptance:** a test compares the schema that the running server sends with `Variant::ALL`, the themes and the offered locales;
+  no name of a game, theme or language is left in `dev/mcp-server/src` outside its tests.
+
+### P8-76 — MCP: the text of the screen on request
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P3. Owner request 2026-12-12 (decision T-87).
+- **Depends on:** P8-75
+- **Files:** `dev/mcp-server/src/**`, `dev/mcp-server/README.md`, `docs/tech/dev-bridge.md`, `tests/integration/dev_mcp.rs`
+- **Problem:** the text frame comes only with `new_game` and, on request, with `step`. Between two steps a model must ask for a picture.
+- **Fix:** a tool `get_screen` that answers with the text frame as text content and with the state and warnings as the structured
+  result, through the bridge's `snapshot` command, without advancing the frame.
+- **Acceptance:** two calls in a row give the same text and the same `frame_id`; the text equals the one of the `step` before it.
+
+### P8-77 — MCP and the bridge: a game starts with chosen rule options
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P3. Owner request 2026-12-12 (decision T-87).
+- **Depends on:** P8-76
+- **Files:** `src/dev_bridge/**`, `crates/tui/src/headless/**`, `dev/mcp-server/src/**`, `docs/tech/dev-bridge.md`,
+  `tests/integration/dev_bridge*.rs`, `tests/integration/dev_mcp.rs`
+- **Problem:** a game with other rules (three passes in Klondike, two free cells) can only be reached by clicking through the settings.
+- **Fix:** `start` and `new_game` take `options`, an object in the serialized form of `GameOptions`, and `undo` (default true). An
+  unknown option, and one that does not belong to the variant, is an error that names the options that do. The game is dealt through
+  the same path as a game from the menu. The option names in the schema come from the program, as in P8-75.
+- **Acceptance:** a test per option: the started game has it and the exported state shows it; both errors are tested; a `start`
+  without `options` answers as before.
+
+### P8-78 — MCP and the bridge: a move is played by its code
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P2. Owner request 2026-12-12 (decision T-87).
+- **Depends on:** P8-77
+- **Files:** `src/dev_bridge/**`, `crates/tui/src/headless/**`, `crates/tui/src/screens/board/**` (one entry point), `dev/mcp-server/src/**`,
+  `docs/tech/dev-bridge.md`, `tests/integration/dev_bridge*.rs`, `tests/integration/dev_mcp.rs`
+- **Problem:** `get_state` lists the legal moves in the codes of the snapshot, but none can be played by its code. The model must find the
+  card on the screen and click it.
+- **Fix:** a bridge command and a `step` action `play` with a move code, read by `notation::read_move`. It goes the way of a move chosen
+  in the possible moves window, so counters, sounds, save and win are the same as for a player. An unreadable code and
+  an illegal move are errors with their reason and change nothing. The description of `get_state` stops explaining the detour.
+- **Acceptance:** a test plays a won game to its end only with codes from `get_state`; the two errors; a played move counts as made by
+  hand; `play` outside the board is an error.
+
+### O-185 — Analysis: one place that knows the games, their variants and their options
+
+- **Owner:** Small (inventory: a small model; conclusions and design: Opus; the owner decides)
+- **Priority:** P2. Owner request 2026-12-12 (decision T-87).
+- **Depends on:** —; before P8-13, P8-14 and P7-13, and before the next game (P8-05)
+- **Files:** `docs/tech/game-catalog-review.md` (new); no code
+- **Question of the owner:** there should be one list, of families and their variants. Every other list of games should be unnecessary, and
+  the rest of the program should simply ask the configuration of the game. The options of a game belong to it too. One structure,
+  composed of parts and handed to its users (dependency injection), following SOLID.
+- **What is there (T-72):** `Variant::ALL` with `Variant::spec()` in the core and `variant_ui()` in the interface. Known places beside them:
+  `GameOptions` (one flat structure for all games, with `for_variant`), `game_option_rows.rs`, the family enums of
+  `settings/modes.rs`, `how_to_play/state.rs` and `game_select/catalog.rs`, `src/snapshot/rules.rs`, the budgets and the dispatch of
+  `solver/`, the curated table, `layout/mod.rs`, `notation/pile.rs`, the lists in `xtask`, and the names in `dev/mcp-server`.
+- **Scope:**
+  - **a) Inventory.** Every list, enum, `match` and text table over games, variants or options in `crates/`, `src/`, `dev/` and `xtask/`:
+    where, what it says, who asks it, and which kind it is: a copy, derived from the one list, or real behaviour of a game.
+  - **b) Judgement.** What can go at once, what can be derived, and what must stay an exhaustive `match` so that a forgotten game is a
+    compile error.
+  - **c) Design.** At least two ways: to finish the tables of T-72, and a description of a family composed of parts (deal, rules,
+    hints, solver recipe, options with their allowed values, presentation) that a composition root builds and injects. For
+    each: what the core may know (no locale keys, no terminal), who owns the options and how a game describes its own, tests with a made-up
+    game, the cost at run time, and which design patterns earn their place and which do not. The form of the saved games does not change.
+  - **d) Measure.** The number of files to touch to add a variant, a family and an option: today and in each way.
+  - **e) Proposal.** One way with reasons, and the change as small cards that each leave a working program.
+- **Acceptance:** a second search with other patterns finds no list that the inventory misses; every row has a file and a line; the owner can
+  decide from the document alone; what it changes in T-72 is said openly.
 
 ## From phase 9 (2026-12-12)
 
