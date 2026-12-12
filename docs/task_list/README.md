@@ -2,7 +2,7 @@
 
 Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 were replanned.
 Phases 0 to 7 are done, phase 8 is in progress.
-Statuses synced with `main` on 2026-12-10.
+Statuses synced with `main` on 2026-12-12.
 Contract behind the cards: `docs/tech/architecture.md`. Decisions: `docs/tech/decisions.md`.
 
 ## Phases
@@ -21,8 +21,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 38 | 36 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, solvers for the Scorpion family and Canfield, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 0 | 41 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards, Canfield | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian suits, Canfield, code review | in progress (now) | 46 | 30 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, Portuguese cards, La Belle Lucie, solvers for the Scorpion family and Canfield, new themes, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 40 |
 
 ## Roles
 
@@ -494,15 +494,15 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-60 | Solver engine: one contract, dead tests everywhere, shared rules and board parts | Medium | P8-59, P7-10, P7-11 | TODO |
 | P8-61 | Yukon family onto the engine: best-first, one comparison for a fit | Medium | P6-15, P8-60 | TODO |
 | P7-03 | Technical documentation and README | Small | P3-09 | TODO |
-| P8-04 | Card style: Russian suits (Unicode) | Small | P7-04 | TODO |
+| P8-04 | Card style: Russian suits (Unicode) | Small | P7-04 | DONE |
 | P8-05 | Game: Canfield | Medium | P7-05, P8-28 | DRAFT |
 | P8-07 | Layout linter: `--dev-strict` gate | Small | P8-06, P7-08 | DONE |
 | P8-69 | Snapshot crate: the SVG and PNG pictures as an injected tool | Medium | P8-06 | DONE |
 | P8-08 | MCP inside the game: `--dev-mcp` | Medium (three parts, T-78) | P8-06, P7-07, P8-69 | DONE |
-| P8-09 | Jazz piece 2 | Medium | P7-51 | TODO |
-| P8-10 | Pop piece 2 | Medium | P7-51 | TODO |
-| P8-11 | Electro piece 2 | Medium | P7-51 | TODO |
-| P8-12 | Calm piece 2 | Medium | P7-51 | TODO |
+| P8-09 | Jazz piece 2 | Medium | P7-51 | DONE |
+| P8-10 | Pop piece 2 | Medium | P7-51 | DONE |
+| P8-11 | Electro piece 2 | Medium | P7-51 | DONE |
+| P8-12 | Calm piece 2 | Medium | P7-51 | DONE |
 | O-148 | Settings: a list that stays in place and notes that fit | Small | O-147 | DONE |
 | P8-13 | Architecture review: dependencies, layers and responsibilities | Medium | P7-43 | TODO |
 | P8-14 | Clean code: `oxysol-core` | Medium | P8-05, P8-13, O-137, P8-44 | TODO |
@@ -524,9 +524,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-34 | Snapshot: the decisions (settled by T-77) | Orchestrator with the owner | — | DONE |
 | P8-35 | Snapshot: codes of cards, piles and moves | Small | P8-34 | DONE |
 | P8-37 | Snapshot: the export of a game, JSON or TOML | Small | P8-35 | DONE |
-| P8-40 | Snapshot: export the game from the board | Small | P8-37, P8-62 | TODO |
-| P8-41 | Snapshot: the export beside the pictures of the developer tools | Small | P8-37, P7-08 | TODO |
-| P8-70 | MCP: the state of the game as a tool | Small | P8-37, P8-41, P8-08 | TODO |
+| P8-40 | Snapshot: export the game from the board | Small | P8-37, P8-62 | IN PROGRESS |
+| P8-41 | Snapshot: the export beside the pictures of the developer tools | Small | P8-37, P7-08 | DONE |
+| P8-70 | MCP: the state of the game as a tool | Small | P8-37, P8-41, P8-08 | DONE |
 | P8-43 | Review of the error handling | Medium | P8-13 | TODO |
 | P8-44 | Review of the logging | Medium | P8-43 | TODO |
 | O-154 | WGL4 test: the real character set; old comments of the interface code | Small | O-153 | DONE |
@@ -555,7 +555,8 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-155 | Seed screen: the reason stays after a mouse click | Small | P7-19 | DONE |
 | P8-53 | Settings, Sound: an icon to listen to every sample | Medium | O-148 | TODO |
 | P8-54 | Settings: the preview follows the table color and the table feel | Small | — | DONE |
-| P8-56 | "Winnable deals only": a row in the settings and a readable switch | Medium | O-148 | TODO |
+| P8-56 | "Winnable deals only": a row in the settings and a readable switch | Medium | O-148 | DONE |
+| P8-71 | "Choose a game": the winnable note speaks of the chosen game | Small | P8-56 | TODO |
 
 ### Phase 9 (0.9.x) — Final tests and the stable release
 
@@ -573,7 +574,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-08 | Jazz piece 3 | Medium | P8-09 to P8-12 | TODO |
 | P9-09 | Pop piece 3 | Medium | P8-09 to P8-12 | TODO |
 | P9-10 | Electro piece 3 | Medium | P8-09 to P8-12 | TODO |
-| P9-11 | Calm piece 3 | Medium | P8-09 to P8-12 | TODO |
+| P9-11 | Calm piece 3 | Medium | P8-09 to P8-12 | DONE |
 | P9-12 | Jazz piece 4 | Medium | P8-09 to P8-12, P9-08 | TODO |
 | P9-13 | Pop piece 4 | Medium | P8-09 to P8-12, P9-09 | TODO |
 | P9-14 | Electro piece 4 | Medium | P8-09 to P8-12, P9-10 | TODO |

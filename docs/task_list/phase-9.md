@@ -189,8 +189,9 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Priority:** P3. Owner request 2026-12-02.
 - **Depends on:** P8-09 to P8-12
 - **Files:** `assets/audio/music/calm_3.mst`, `assets/audio/music/calm_3.mid`, `assets/audio/manifest.toml`
-- **Scope:** music structure; tags `in-game`, `calm`; a title of its own.
-- **Description:** "Snow falls outside while the stove is warm: safe, soft, and a little sleepy."
+- **Scope:** music structure; tags `in-game`, `calm`; a title of its own: "Green Wave".
+- **Description:** "A city seen from a car at night: neon on wet asphalt, always moving, never in a hurry."
+- **Changed (T-83):** done early, on 2026-12-11. The piece was written for P8-11, and the owner heard it as calm.
 - **Acceptance:** as "Every piece" in `phase-7.md`.
 
 ### P9-12 — Jazz piece 4

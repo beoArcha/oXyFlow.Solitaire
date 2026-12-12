@@ -19,7 +19,8 @@ cargo xtask scenarios --viewport 100x30 --viewport 120x40 --out target/scenarios
 
 Output is written to `<out>/<cols>x<rows>/<scenario>/` (by default
 `target/scenarios/<cols>x<rows>/<scenario>/`), containing `frames/NNNN-<name>.svg`,
-`frames/NNNN-<name>.png`, `logs.jsonl` and `manifest.json`. Running twice into the same folder
+`frames/NNNN-<name>.png`, for a frame with a game `frames/NNNN-<name>.json` (its export), `logs.jsonl` and
+`manifest.json`. Running twice into the same folder
 replaces the earlier run's output.
 
 At `80x24`, every frame shows the too-small notice; at `100x30` and `120x40`, docked help stays
