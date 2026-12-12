@@ -38,6 +38,8 @@ quick_move = "Schneller Zug"
 waste_key = "Ablage-Taste (e)"
 no_moves_dialog = "Kein-Zug-Dialog"
 winnable_only = "Nur gewinnbare Spiele"
+export_view = "Exportansicht"
+export_format = "Exportformat"
 aura = "Leuchtbereich"
 aura_colour = "Leuchtfarbe"
 aura_style = "Leuchtstil"
@@ -122,6 +124,8 @@ quick_move = "Aus: a, e und Doppelklick tun nichts; das Zugfenster (v) nennt den
 waste_key = "Wirkung von e: Aus tut nichts; Halbautomatisch spielt auf den Stapel unter dem Cursor; Automatisch wählt das beste Ziel."
 no_moves_dialog = "Aus: Nichts öffnet sich von selbst; das Brett meldet das verlorene Spiel, ein Tipp öffnet den Dialog."
 winnable_only = "Ein neues Spiel sucht dann nach einem nachweislich gewinnbaren Spiel; ein eingegebener Seed wird direkt ausgeteilt. Nicht jedes Spiel hat diese Suche, und keines mit geänderten Regeln."
+export_view = "Spieler: was du am Tisch siehst. Voll: auch die verdeckten Karten, den Talon in Reihenfolge, den Seed und jeden Zug."
+export_format = "Das Format der exportierten Datei. JSON und TOML enthalten dieselben Daten."
 aura = "Leuchtbereich: Voll markiert Fokus, gehaltene Karten und Ziele; Nur Fokus nur den Fokus."
 aura_colour = "Die Farbe des Leuchtens um den Fokus, einen getragenen Stapel und Ziele. Design nimmt die Farben des Designs."
 aura_style = "Hof schattiert Felder um Karten; Rahmen zeichnet eine Linie; Nur Marken zeigt kein Leuchten und sperrt Aura-Optionen darunter."
@@ -186,6 +190,14 @@ xl = "XL"
 [aura]
 full = "Voll"
 focus_only = "Nur Fokus"
+
+[export_view]
+player = "Spieler"
+full = "Voll"
+
+[export_format]
+json = "JSON"
+toml = "TOML"
 
 [card_back]
 theme = "Design"

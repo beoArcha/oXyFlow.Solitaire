@@ -11,6 +11,7 @@ mod custom_theme;
 mod dependent_rows;
 mod dependent_rows_fit;
 mod dependent_rows_quick;
+mod export;
 mod families;
 mod focus;
 mod font_rows;

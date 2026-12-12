@@ -38,6 +38,8 @@ quick_move = "Jugada rápida"
 waste_key = "Tecla descarte (e)"
 no_moves_dialog = "Diálogo sin jugadas"
 winnable_only = "Solo repartos ganables"
+export_view = "Vista de exportación"
+export_format = "Formato de exportación"
 aura = "Alcance del aura"
 aura_colour = "Color del aura"
 aura_style = "Estilo del aura"
@@ -122,6 +124,8 @@ quick_move = "Desactivada: a, e y el doble clic no hacen nada; la ventana de jug
 waste_key = "Qué hace e: No la desactiva; Semiautomático juega al montón bajo el cursor; Automático elige el mejor destino."
 no_moves_dialog = "No: nada se abre solo; el tablero dice que la partida está perdida y una pista abre el diálogo."
 winnable_only = "Una partida nueva busca entonces un reparto ganable demostrado; una semilla escrita se reparte tal cual. No todos los juegos tienen esta búsqueda, y ninguno con reglas cambiadas."
+export_view = "Jugador: lo que ves en la mesa. Completa: también las cartas boca abajo, el mazo en orden, la semilla y cada jugada."
+export_format = "El formato del archivo exportado. JSON y TOML contienen los mismos datos."
 aura = "Alcance del aura: Completa resalta foco, cartas y destinos; Solo foco, el foco."
 aura_colour = "El color del brillo alrededor del foco, una serie llevada y los destinos. Tema usa los colores del tema."
 aura_style = "Halo sombrea celdas; Marco dibuja una línea; Solo marcas no muestra brillo y bloquea las opciones de aura debajo."
@@ -186,6 +190,14 @@ xl = "XL"
 [aura]
 full = "Completa"
 focus_only = "Solo foco"
+
+[export_view]
+player = "Jugador"
+full = "Completa"
+
+[export_format]
+json = "JSON"
+toml = "TOML"
 
 [card_back]
 theme = "Tema"

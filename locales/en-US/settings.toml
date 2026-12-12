@@ -38,6 +38,8 @@ quick_move = "Quick move"
 waste_key = "Waste key (e)"
 no_moves_dialog = "No moves dialog"
 winnable_only = "Winnable deals only"
+export_view = "Export view"
+export_format = "Export format"
 aura = "Aura scope"
 aura_colour = "Aura color"
 aura_style = "Aura style"
@@ -122,6 +124,8 @@ quick_move = "Off: a, e and double-click do nothing; the moves window (v) says w
 waste_key = "What e does: Off disables it; Semi-automatic plays onto the pile under the cursor; Automatic picks the best target."
 no_moves_dialog = "Off: nothing opens by itself; the board says the game is lost, and a hint opens the dialog."
 winnable_only = "A new game then searches for a deal proven winnable; a typed seed is dealt as typed. Not every game has this search, and none has it with changed rules."
+export_view = "Player: what you can see at the table. Full: also the face-down cards, the stock in order, the seed and every move."
+export_format = "The format of the exported file. JSON and TOML hold the same data."
 aura = "Aura scope: Full marks the focus, carried cards and targets; Focus only, the focus."
 aura_colour = "The color of the glow around the focus, a carried run and targets. Theme uses the theme's own colors."
 aura_style = "Halo shades cells around cards; Frame draws a line; Marks only draws no glow and disables the aura rows below."
@@ -186,6 +190,14 @@ xl = "XL"
 [aura]
 full = "Full"
 focus_only = "Focus only"
+
+[export_view]
+player = "Player"
+full = "Full"
+
+[export_format]
+json = "JSON"
+toml = "TOML"
 
 [card_back]
 theme = "Theme"
