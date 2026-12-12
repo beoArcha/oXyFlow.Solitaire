@@ -52,6 +52,11 @@ impl App {
     /// Moves the help window to the next side (centre, right, left) and remembers the choice.
     pub(super) fn cycle_dock(&mut self) {
         self.settings.help_dock = self.settings.help_dock.next();
+        let docked = self.dock_split().map(|(rect, _)| rect);
+        let area = self.screen_rect();
+        if let Some(Modal::Help(help)) = &mut self.modal {
+            help.reanchor(area, self.settings.interface_size, docked);
+        }
         self.sync_clock();
         self.persist_settings();
     }

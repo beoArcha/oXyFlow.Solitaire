@@ -25,6 +25,8 @@ const PAGE_LINES: i32 = 20;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HelpKeys {
     pub scroll: u16,
+    pub anchor: usize,
+    anchor_valid: bool,
     drag: Option<u16>,
     view: u16,
     pub scope: Screen,
@@ -47,6 +49,8 @@ impl HelpKeys {
     pub const fn new() -> Self {
         Self {
             scroll: 0,
+            anchor: 0,
+            anchor_valid: true,
             drag: None,
             view: VIEW_ROWS as u16,
             scope: Screen::Board,
@@ -89,6 +93,41 @@ impl HelpKeys {
     fn scroll_to_line(&mut self, line: usize) {
         let clamped = line.min(usize::from(self.max_scroll()));
         self.scroll = u16::try_from(clamped).unwrap_or(0);
+        self.anchor_valid = false;
+    }
+
+    /// Takes the docked anchor of the current scroll from `counts`, one non-blank count per row.
+    pub(super) fn note_anchor(&mut self, counts: &[usize]) {
+        self.anchor = super::scroll_anchor::anchor_of(counts, usize::from(self.scroll));
+        self.anchor_valid = true;
+    }
+
+    /// Forgets the docked anchor after a scroll in the centred two columns, which have no single
+    /// order to count.
+    pub(super) fn invalidate_anchor(&mut self) {
+        self.anchor_valid = false;
+    }
+
+    /// Clamps the centred scroll to `view` rows; its lines do not rewrap, so the offset keeps
+    /// its place.
+    pub(super) fn reanchor_centred(&mut self, view: u16) {
+        self.set_view(view);
+        self.scroll = self.scroll.min(self.max_scroll());
+    }
+
+    /// Puts the docked scroll on the stored anchor in `counts`, clamped to `view` rows; without a
+    /// valid anchor it keeps the offset, clamped, and takes the anchor there.
+    pub(super) fn reanchor_docked(&mut self, counts: &[usize], view: u16) {
+        self.set_view(view);
+        if self.anchor_valid {
+            let offset = super::scroll_anchor::offset_of(counts, self.anchor, usize::from(view));
+            self.scroll = u16::try_from(offset).unwrap_or(0);
+        } else {
+            let max = counts.len().saturating_sub(usize::from(view));
+            let clamped = usize::from(self.scroll).min(max);
+            self.scroll = u16::try_from(clamped).unwrap_or(0);
+            self.note_anchor(counts);
+        }
     }
 
     pub(super) fn metrics(&self) -> Metrics {
@@ -111,7 +150,11 @@ pub fn handle_key_for(
 ) -> Option<Effect> {
     state.set_view(view_rows_for(area, size));
     if let Some(scrolling) = scroll::key(action, PAGE_LINES) {
+        let before = state.scroll;
         state.scroll = scroll::target(state.scroll, state.max_scroll(), scrolling);
+        if state.scroll != before {
+            state.invalidate_anchor();
+        }
         return None;
     }
     nav::close_help(key, action)
@@ -128,7 +171,11 @@ pub fn handle_mouse_for(
     let (_, text, _, _) = parts(geometry.body);
     state.set_view(text.height);
     if let Some(scrolling) = scroll::wheel(event, WHEEL_LINES) {
+        let before = state.scroll;
         state.scroll = scroll::target(state.scroll, state.max_scroll(), scrolling);
+        if state.scroll != before {
+            state.invalidate_anchor();
+        }
     }
     let track = scrollbar::track_of(text);
     let metrics = state.metrics();

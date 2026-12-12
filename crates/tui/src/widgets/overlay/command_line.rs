@@ -32,6 +32,7 @@ const HEADING_SUFFIX: char = ':';
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CommandLine {
     pub scroll: u16,
+    pub anchor: usize,
     drag: Option<u16>,
     view: u16,
 }
@@ -47,6 +48,7 @@ impl CommandLine {
     pub const fn new() -> Self {
         Self {
             scroll: 0,
+            anchor: 0,
             drag: None,
             view: VIEW_ROWS as u16,
         }
@@ -67,11 +69,30 @@ impl CommandLine {
         let target = i32::from(self.scroll).saturating_add(lines);
         let clamped = target.clamp(0, i32::from(self.max_scroll()));
         self.scroll = u16::try_from(clamped).unwrap_or(0);
+        self.capture_anchor();
     }
 
     /// Scrolls to the first (`false`) or the last line.
     pub fn scroll_to(&mut self, end: bool) {
         self.scroll = if end { self.max_scroll() } else { 0 };
+        self.capture_anchor();
+    }
+
+    /// Takes the anchor of the current scroll from the centred lines.
+    pub fn capture_anchor(&mut self) {
+        let counts = super::scroll_anchor::counts_of_lines(&lines());
+        self.note_anchor(&counts);
+    }
+
+    /// Takes the anchor of the current scroll from `counts`, one non-blank count per row.
+    pub fn note_anchor(&mut self, counts: &[usize]) {
+        self.anchor = super::scroll_anchor::anchor_of(counts, usize::from(self.scroll));
+    }
+
+    /// Puts the first visible row on the stored anchor in `counts`, clamped to `view` rows.
+    pub fn apply_anchor(&mut self, counts: &[usize], view: u16) {
+        let offset = super::scroll_anchor::offset_of(counts, self.anchor, usize::from(view));
+        self.scroll = u16::try_from(offset).unwrap_or(0);
     }
 
     fn metrics(&self, view: u16) -> Metrics {
@@ -85,6 +106,7 @@ impl CommandLine {
     fn scroll_to_line(&mut self, line: usize) {
         let clamped = line.min(usize::from(self.max_scroll()));
         self.scroll = u16::try_from(clamped).unwrap_or(0);
+        self.capture_anchor();
     }
 }
 
@@ -108,6 +130,7 @@ pub fn handle_for(
     state.set_view(help::view_rows_for(area, size));
     if let Some(scrolling) = super::scroll::key(action, PAGE_LINES) {
         state.scroll = super::scroll::target(state.scroll, state.max_scroll(), scrolling);
+        state.capture_anchor();
         return None;
     }
     match action? {
@@ -142,6 +165,7 @@ pub fn handle_mouse_for(
     state.set_view(text.height);
     if let Some(scrolling) = super::scroll::wheel(event, WHEEL_LINES) {
         state.scroll = super::scroll::target(state.scroll, state.max_scroll(), scrolling);
+        state.capture_anchor();
     }
     let track = scrollbar::track_of(text);
     let metrics = state.metrics(track.height);

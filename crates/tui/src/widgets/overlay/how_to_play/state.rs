@@ -2,6 +2,7 @@
 
 use oxysol_core::{GameFamily, GameOptions, Variant};
 
+use super::super::scroll_anchor;
 use super::content;
 use crate::glyphs::Glyphs;
 use crate::i18n::{t, tf};
@@ -118,6 +119,7 @@ pub struct HowToPlay {
     pub options: GameOptions,
     pub waste_key: WasteKey,
     pub scroll: u16,
+    pub anchor: usize,
     pub from_help: bool,
     pub(super) drag: Option<u16>,
     view: u16,
@@ -137,6 +139,7 @@ impl HowToPlay {
             options,
             waste_key: WasteKey::Automatic,
             scroll: 0,
+            anchor: 0,
             from_help: false,
             drag: None,
             view: content::VIEW_ROWS as u16,
@@ -234,11 +237,31 @@ impl HowToPlay {
         let target = i32::from(self.scroll).saturating_add(lines);
         let clamped = target.clamp(0, i32::from(self.max_scroll()));
         self.scroll = u16::try_from(clamped).unwrap_or(0);
+        self.capture_anchor();
     }
 
     /// Scrolls to the first (`false`) or the last line.
     pub fn scroll_to(&mut self, end: bool) {
         self.scroll = if end { self.max_scroll() } else { 0 };
+        self.capture_anchor();
+    }
+
+    /// Takes the anchor of the current scroll from the centred text at the stored width.
+    pub fn capture_anchor(&mut self) {
+        let rows =
+            content::rows_for_mode(self.rules, self.options, self.waste_key, self.text_width);
+        self.note_anchor(&scroll_anchor::counts_of_rows(&rows));
+    }
+
+    /// Takes the anchor of the current scroll from `counts`, one non-blank count per row.
+    pub fn note_anchor(&mut self, counts: &[usize]) {
+        self.anchor = scroll_anchor::anchor_of(counts, usize::from(self.scroll));
+    }
+
+    /// Puts the first visible row on the stored anchor in `counts`, clamped to `view` rows.
+    pub fn apply_anchor(&mut self, counts: &[usize], view: u16) {
+        let offset = scroll_anchor::offset_of(counts, self.anchor, usize::from(view));
+        self.scroll = u16::try_from(offset).unwrap_or(0);
     }
 
     /// The scroll bar's view of the text: its lines, the `view` rows that show and the position.
@@ -261,5 +284,6 @@ impl HowToPlay {
     pub fn scroll_to_line(&mut self, line: usize) {
         let clamped = line.min(usize::from(self.max_scroll()));
         self.scroll = u16::try_from(clamped).unwrap_or(0);
+        self.capture_anchor();
     }
 }
