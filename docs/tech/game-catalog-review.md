@@ -1,7 +1,7 @@
 # One place that knows the games, their variants and their options
 
 Card O-185, decision T-87. Analysis only: nothing in the code changes with this document. The code was read at commit
-`b6f9fd97` (2026-12-12). The Rust sketches show the shape of the types; they were not compiled.
+`b6f9fd97` (2026-12-12). The Rust sketches show the shape of the types; they were not compiled, except the one in section 13.
 
 ## Abstract
 
@@ -25,6 +25,8 @@ family then changes 7 existing files instead of 19. A catalog that is built at r
 but it trades compile errors for run-time errors and gives nothing back while the set of games is fixed. Injection is used
 where it pays: in the code that walks through all games.
 
+**Decided on 2026-12-12 (T-88):** design C with a trait, in seven cards; section 13 has the owner's answers and the shape.
+
 **The price** is nine small cards. Three of them should come before P7-13.
 
 ## Contents
@@ -41,6 +43,7 @@ where it pays: in the code that walks through all games.
 - [10. Measure: files to touch today and in each design](#10-measure-files-to-touch-today-and-in-each-design)
 - [11. Proposal: design C in nine small cards](#11-proposal-design-c-in-nine-small-cards)
 - [12. Questions for the owner](#12-questions-for-the-owner)
+- [13. The owner's answers and the shape with a trait (T-88)](#13-the-owners-answers-and-the-shape-with-a-trait-t-88)
 
 ## 1. Why there are several lists: the short answer
 
@@ -719,3 +722,67 @@ Cards 5 and 6 change only the interface and can run beside the core cards.
 5. **Should the short rules in the export be made from the rules pages?** They are a second text that must be kept in step by
    hand (rows 87 and 88). *Recommendation: no. They are written for a different reader; a line in the card of every new game
    is cheaper than a generator.*
+
+## 13. The owner's answers and the shape with a trait (T-88)
+
+The owner answered on 2026-12-12: no games from outside, so design C; P7-13 waits; the macro is accepted for this one list;
+the options stay in the settings tab; the short rules of the export stay written by hand.
+
+One thing differs from section 8. A family is described by **a trait without default methods** and not by a table with functions in
+it. The objection of section 9 was that defaults hide what a game forgot to say; without defaults a forgotten answer does not
+compile, and a trait is easier to read. The price: a method of a trait is not `const`, so `spec()`, `default_budget()` and the
+functions built on them lose that word. No caller needs it at compile time except the rules of the family achievements, which P8-81 builds
+from the list.
+
+This sketch compiles and was run with Yukon and Golf. Names and visibility are settled by P8-79.
+
+```rust
+// The only list. The macro writes GameFamily, Variant, both ALL lists, the reading of saves and rules().
+game_list! {
+    Yukon(YukonRules) [Classic, Russian, Alaska, Moosehide, Australian];
+    Golf = GolfRules;                                  // a family with one variant
+}
+
+impl Variant {
+    pub fn rules(&self) -> &dyn GameRules {            // written by the macro, the one dispatch
+        match self { Self::Yukon(rules) => rules, Self::Golf => &GolfRules }
+    }
+}
+
+pub trait GameRules {
+    fn family(&self) -> GameFamily;
+    fn key(&self) -> &'static str;                     // "yukon_russian": saves, and the end of a text key
+    fn facts(&self) -> Facts;                          // deck, stock, runs, foundations
+    fn options(&self) -> &'static [OptionId];
+    fn deal(&self, seed: u64, options: GameOptions) -> Box<dyn Game>;
+    fn solver(&self) -> Option<SolverRecipe>;          // None: a game without a solver
+}
+
+// games/yukon/family.rs: the variants differ only in their parts.
+struct Plan { key: &'static str, build: BuildRule, deal: Deal }
+
+impl YukonRules {
+    const fn plan(self) -> Plan {
+        match self {
+            Self::Russian => Plan { key: "yukon_russian", build: BuildRule::DownSameSuit, deal: CLASSIC_DEAL },
+            Self::Australian => Plan { key: "yukon_australian", build: BuildRule::DownSameSuit, deal: AUSTRALIAN_DEAL },
+            /* the other three */
+        }
+    }
+}
+impl GameRules for YukonRules {
+    fn key(&self) -> &'static str { self.plan().key }
+    /* the other five */
+}
+
+// The interface adds the prefix and owns the board.
+fn variant_name_key(variant: Variant) -> String { format!("common.variant.{}", variant.rules().key()) }
+pub trait BoardLayout { /* places the piles on the screen */ }
+fn board(family: GameFamily) -> &'static dyn BoardLayout { /* columns, pyramid or peaks */ }
+```
+
+Leaving `Australian` out of the list gives the compile error "pattern `YukonRules::Australian` not covered", which closes the first
+gap of section 3.
+
+The nine cards of section 11 became seven, P8-79 to P8-85 in `docs/task_list/phase-8.md`: the same work, cut by family and not by
+layer. A large model writes the shape and two families as a pattern; a small model repeats it, one family per commit.

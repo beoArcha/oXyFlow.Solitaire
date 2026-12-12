@@ -125,11 +125,13 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 
 - **Owner:** Medium
 - **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a public-domain rules source the owner names)
-- **Depends on:** P7-05, P8-28 (a new variant then needs its golden deal and its playout)
-- **Files:** `crates/core/src/games/mod.rs`, `crates/core/src/games/canfield/**`, `crates/core/src/solver/canfield*` (only if
-  the solver is in this card), the variant list of `oxysol-core` where the games are matched,
-  `crates/tui/src/screens/main_menu/**` (the entry only), `locales/*/rules.toml`, `locales/*/menu.toml`,
-  `docs/wiki/rules/canfield.md` (new), `docs/tech/architecture.md` (the games list)
+- **Depends on:** P7-05, P8-28 (a new variant then needs its golden deal and its playout), P8-83, P8-84 (T-88: the family describes itself)
+- **Files:** the orchestrator fills this list from "add a family" in `docs/tech/game-rules.md` (P8-79) before dispatch. At least:
+  `crates/core/src/games/mod.rs`, `crates/core/src/games/canfield/**`, the list of names and `GameFamily` in
+  `crates/core/src/game/**`, the tables `family_ui` and `variant_ui` in `crates/tui/src/screens/**`, the rules page in
+  `crates/tui/src/widgets/overlay/how_to_play/pages/**`, `locales/*/{common,menu,rules,achievements}.toml`, the short rules of the export
+  (`src/snapshot/rules.rs`, `assets/snapshot/rules/canfield.md`), `docs/wiki/rules/canfield.md` (new),
+  `docs/tech/architecture.md` (the games list), the golden deal and the playout in `crates/core/tests/**`
 - **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
 - **Scope:** Canfield as a module of `oxysol-core` on the game contract, with its reserve pile, its stock and the
   foundation rule as in the confirmed rules text. No solver in this card: the Canfield solver is P9-28
