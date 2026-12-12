@@ -1,11 +1,12 @@
 //! Hint playout benchmark: `cargo test -p oxysol-core --release --test hint_perf -- --ignored
-//! --nocapture`. Plays seeds 0..=199 per variant using `Game::hint()` only and prints wins,
-//! losses/stalls, repeated-position loops, and timing. `OXYSOL_HINT_ONLY` filters by substring of
-//! the variant debug name.
+//! --nocapture`. Plays seeds 0..=199 per variant using `Session::hint()` only and applies every
+//! hint through the session, so a hint that would return to a position the game already had is
+//! skipped. Prints wins, losses/stalls, repeated-position loops, and timing. `OXYSOL_HINT_ONLY`
+//! filters by substring of the variant debug name.
 
 mod perf_support;
 
-use oxysol_core::{PileSnapshot, Variant, deal};
+use oxysol_core::{PileSnapshot, Session, Variant};
 use perf_support::{Only, Timing, percent};
 use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
@@ -65,12 +66,12 @@ fn play_two_hundred_seeds_by_hints_only() {
         }
         let mut tally = Tally::default();
         for seed in 0..u64::from(SEEDS) {
-            let mut game = deal(variant, seed);
+            let mut session = Session::new(variant, seed);
             let mut seen = HashSet::new();
-            seen.insert(hash_piles(&game.piles()));
+            seen.insert(hash_piles(&session.game().piles()));
             let mut steps = 0usize;
             loop {
-                if game.is_won() {
+                if session.game().is_won() {
                     tally.won += 1;
                     break;
                 }
@@ -79,16 +80,16 @@ fn play_two_hundred_seeds_by_hints_only() {
                     break;
                 }
                 let t0 = Instant::now();
-                let hint = game.hint();
+                let hint = session.hint();
                 let took = t0.elapsed();
                 tally.timing.record(took);
                 let Some(mv) = hint else {
                     tally.stuck += 1;
                     break;
                 };
-                assert_eq!(game.apply(mv), Ok(()), "{variant:?} seed {seed}: {mv:?}");
+                assert_eq!(session.apply(mv), Ok(()), "{variant:?} seed {seed}: {mv:?}");
                 steps += 1;
-                if !seen.insert(hash_piles(&game.piles())) {
+                if !seen.insert(hash_piles(&session.game().piles())) {
                     tally.repeated += 1;
                     break;
                 }

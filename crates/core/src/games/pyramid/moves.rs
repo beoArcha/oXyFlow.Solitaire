@@ -73,10 +73,11 @@ impl Pyramid {
         moves
     }
 
-    /// The best legal move by [`hint_rank`]; ties keep the order of [`Pyramid::enumerate_moves`].
-    pub(super) fn suggest(&self) -> Option<Move> {
-        self.enumerate_moves()
-            .into_iter()
-            .min_by_key(|&mv| hint_rank(mv))
+    /// Every hint candidate, best first by [`hint_rank`]; ties keep the order of
+    /// [`Pyramid::enumerate_moves`].
+    pub(super) fn suggestions(&self) -> Vec<Move> {
+        let mut moves = self.enumerate_moves();
+        moves.sort_by_key(|&mv| hint_rank(mv));
+        moves
     }
 }

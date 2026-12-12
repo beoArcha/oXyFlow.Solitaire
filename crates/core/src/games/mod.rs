@@ -100,17 +100,27 @@ pub(crate) fn transfers_from<I: Iterator<Item = PileRef>>(
 /// Predicate deciding whether a transfer `(from, to, count)` matches a hint rule for `T`.
 pub(crate) type HintRule<T> = fn(&T, PileRef, PileRef, u8) -> bool;
 
-/// The first transfer move in `moves` matching the highest-priority predicate in `rules`.
-pub(crate) fn first_matching_hint<T>(
-    state: &T,
-    moves: &[Move],
-    rules: &[HintRule<T>],
-) -> Option<Move> {
-    rules.iter().find_map(|&rule| {
-        moves.iter().copied().find(|&mv| {
+/// Every transfer in `moves` matching a rule, best first: the ones matching the first rule in the
+/// order of `moves`, then those matching the second, and so on. A move matching two rules appears
+/// once, and a move matching none is left out, so the first of the result is the best hinted move.
+pub(crate) fn ranked_hints<T>(state: &T, moves: &[Move], rules: &[HintRule<T>]) -> Vec<Move> {
+    let mut ranked = Vec::new();
+    for &rule in rules {
+        let matched = moves.iter().copied().filter(|&mv| {
             transfer_parts(mv).is_some_and(|(from, to, count)| rule(state, from, to, count))
-        })
-    })
+        });
+        append_unique(&mut ranked, matched);
+    }
+    ranked
+}
+
+/// Appends the moves of `extra` that `ranked` does not hold yet, keeping the order.
+pub(crate) fn append_unique(ranked: &mut Vec<Move>, extra: impl IntoIterator<Item = Move>) {
+    for mv in extra {
+        if !ranked.contains(&mv) {
+            ranked.push(mv);
+        }
+    }
 }
 
 /// Turns the top face-down card of `down` onto `up` when `up` is empty.

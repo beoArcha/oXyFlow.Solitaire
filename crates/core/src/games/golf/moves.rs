@@ -25,22 +25,21 @@ impl Golf {
         stock.into_iter().chain(plays).collect()
     }
 
-    /// The play from the column with the most cards left (the lowest column on a tie), because
-    /// a tall column is the hardest to clear; the stock turn only when no column card fits.
-    /// `None` when neither exists.
-    pub(super) fn suggest(&self) -> Option<Move> {
-        let tallest = columns().filter(|&from| self.can_play(from)).fold(
-            None::<(usize, PileRef)>,
-            |best, from| {
-                let len = self.column(from).map_or(0, Vec::len);
-                match best {
-                    Some((most, _)) if most >= len => best,
-                    _ => Some((len, from)),
-                }
-            },
-        );
-        tallest
-            .map(|(_, from)| play(from))
-            .or_else(|| (!self.stock.is_empty()).then_some(Move::Stock))
+    /// The hint candidates: the play from the column with the most cards left first (the lowest
+    /// column on a tie), because a tall column is the hardest to clear; the stock turn last.
+    pub(super) fn suggestions(&self) -> Vec<Move> {
+        let mut plays: Vec<(std::cmp::Reverse<usize>, Move)> = columns()
+            .filter(|&from| self.can_play(from))
+            .map(|from| {
+                let height = self.column(from).map_or(0, Vec::len);
+                (std::cmp::Reverse(height), play(from))
+            })
+            .collect();
+        plays.sort_by_key(|&(height, _)| height);
+        let mut ranked: Vec<Move> = plays.into_iter().map(|(_, mv)| mv).collect();
+        if !self.stock.is_empty() {
+            ranked.push(Move::Stock);
+        }
+        ranked
     }
 }

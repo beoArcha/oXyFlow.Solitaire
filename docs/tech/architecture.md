@@ -136,7 +136,9 @@ pub struct StockStatus { pub recycles: u32, pub recycles_left: Option<u32>, pub 
 pub trait Game {
     fn apply(&mut self, mv: Move) -> Result<(), MoveError>;
     fn legal_moves(&self) -> Vec<Move>;
-    fn hint(&self) -> Option<Move>;
+    fn hint_candidates(&self) -> Vec<Move>;              // legal, best first, no duplicates; not every legal move is a candidate
+    fn hint(&self) -> Option<Move>;                      // provided: the first candidate
+    fn fork(&self) -> Box<dyn Game>;                     // an independent copy
     fn is_won(&self) -> bool;
     fn piles(&self) -> Vec<PileSnapshot>;
     fn stock_status(&self) -> Option<StockStatus>;       // None for a game without a stock (Variant::has_stock)
@@ -161,6 +163,15 @@ Rules of the `Game` contract:
   Pyramid pair: `legal_moves()` lists each pair once, `apply` accepts both orders.
 - Once `is_won()` is true the game is closed: `legal_moves()` is empty, `hint()` is `None` and
   `apply` returns `MoveError::Unsupported`.
+- `hint_candidates()` (T-85) is the ranked list the hints are chosen from: legal moves, best first,
+  no duplicates, and the first of them is what `hint()` answers (a provided method, so no game
+  writes `hint` any more). A game leaves out the moves its rules refuse on purpose — Klondike never
+  empties a foundation, FreeCell never moves a card off the card it builds on — so a candidate is
+  not the whole of `legal_moves()`; the tie of equal ranks keeps the order of `legal_moves()`.
+  `hint_candidates` is pure and stateless like the rest of the game.
+- `fork()` returns an independent copy of the running game (`Box::new(self.clone())` in every
+  game), so a caller can apply a candidate and look at the result without touching its own game.
+  `Session::hint` and the look ahead of a hint profile use it; nothing else needs it.
 - `MoveError` is an expected validation result, not a system error.
 - Game modules are `pub(crate)`; the outside world sees only `Game`, `Variant`, `deal` and `Session`.
 - `Game` has no supertraits (no `Send`, no `Debug`): the TUI is single-threaded. A bound can be added later.
@@ -367,6 +378,7 @@ impl Session {
     pub fn can_redo(&self) -> bool;                               // cursor < moves.len()
     pub fn restart(&mut self);                                    // same deal, empty history
     pub fn game(&self) -> &dyn Game;
+    pub fn hint(&self) -> Option<Move>;                           // first candidate whose result is a new position; pure
     pub fn variant(&self) -> Variant;
     pub fn seed(&self) -> u64;
     pub fn moves_made(&self) -> usize;                            // applied moves = the cursor; undo takes one back
@@ -377,6 +389,16 @@ impl Session {
 neither the game nor the history. `undo` replays `moves[..cursor - 1]` from the seed; `redo` applies
 the next move to the live game. Tests inject a toy game through crate-private constructors that take a
 deal function; the public API only offers `new` and `restore`, which use `deal`.
+
+`Session` also keeps one position key beside the move log: the key of the deal and one after each
+move, so as many keys as moves plus one (T-85). The key is a FNV-1a hash of `piles()` — every pile,
+its card ids and which cards are face up — and it is derived, never saved, so the record format does
+not change. A new move truncates the keys together with the moves; undo and redo only move the
+cursor, because the positions the game has had are always `..=cursor`. `Session::hint` asks the game
+for its candidates, applies each to a `fork` and takes the first whose position is not among those
+keys, so following the hints cannot walk in a circle (a full stock round that returns to the deal is
+such a repeat); it returns `None` when every candidate repeats. It is pure: the game, the record and
+the keys are unchanged. A hint is computed when it is asked for, never per frame (T-85).
 
 Serialized types (`SessionRecord`, `Move`, `PileRef`, `Variant`) have stable serde names.
 
