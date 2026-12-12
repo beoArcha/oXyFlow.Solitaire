@@ -34,7 +34,8 @@ Każde rozdanie ma **ziarno**. Skopiuj je klawiszem `c`, żeby powtórzyć rozda
 
 - **Tylko rozdania do wygrania.** Nowa gra może poczekać na rozdanie, które wbudowany solver udowodnił jako możliwe do
   wygrania. Solver zna każdą kartę, więc „do wygrania” znaczy, że rozdanie da się wygrać, a nie że jest łatwe.
-  Przełączasz to klawiszem `w` w menu gry albo w Ustawieniach, na zakładce Rozgrywka.
+  Przełączasz to klawiszem `w` w menu gry albo w Ustawieniach, na zakładce Rozgrywka. Menu gier oznacza każdą grę bez
+  takiego wyszukiwania, także tę, której zasady zmieniłeś.
 - **Da się wygrać?** W trakcie gry `w` zadaje solverowi dwa pytania naraz i pokazuje obie odpowiedzi na planszy: czy to
   rozdanie da się wygrać (`Układ:`) i czy wciąż da się je wygrać stąd, gdzie jesteś (`Stąd:`). Każda odpowiedź
   brzmi: do wygrania, nie do wygrania albo nie wiadomo, i ma znak obok koloru.
@@ -70,8 +71,10 @@ Skorpiona.
   grę. Można je wyłączyć w Ustawieniach, na zakładce Rozgrywka, i w szybkich opcjach; plansza mówi wtedy, że tej
   gry nie da się już wygrać, i wymienia te klawisze, a podpowiedź (`h`) otwiera okno.
 - **Cofnij i ponów** (`u`, `r`), z opcją gry bez cofania.
-- **Wyeksportuj grę** (`x`): zapisuje grę, w którą grasz, jako plik JSON, który może odczytać człowiek albo AI, w
-  folderze `snapshots` obok zapisanej gry. Karty zakryte zostają w nim ukryte. Wiersz pod planszą podaje jego nazwę.
+- **Wyeksportuj grę** (`x`): zapisuje grę, w którą grasz, jako plik, który może odczytać człowiek albo AI, w folderze
+  `snapshots` obok zapisanej gry. Wiersz pod planszą podaje jego nazwę. Ustawienia, zakładka Rozgrywka ma dla niego
+  dwie opcje. Widok to Gracz, tylko to, co widać na stole, albo Pełny, z kartami zakrytymi, talią w kolejności,
+  ziarnem i każdym ruchem. Format to JSON albo TOML, z tymi samymi danymi.
 
 ## Klawiatura i mysz
 
@@ -94,9 +97,11 @@ Ustawienia mają pięć zakładek:
   procesu.
 - **Dźwięk** zawiera brzmienie, dźwięk ogólny, przełącznik i poziom dla Muzyki, Efektów gry, Efektów wygranej i
   Efektów menu, gatunki muzyki, miejsce jej odtwarzania, cichnięcie po wygranej i celebrację wygranej. Brzmienie
-  zmienia to, jak brzmi każdy efekt i każdy utwór; gatunki wybierają, które utwory grają.
+  zmienia to, jak brzmi każdy efekt i każdy utwór; gatunki wybierają, które utwory grają. Przycisk na końcu wiersza
+  odtwarza próbkę tego wiersza i zatrzymuje ją z powrotem; `p` robi to samo z wybranym wierszem.
 - **Rozgrywka** zawiera pomoce: panele przewodnika i możliwych ruchów, automatyczne kończenie, szybki ruch, klawisz
-  odrzuconych, okno braku ruchów, tylko rozdania do wygrania, siedem [opcji zasad](#opcje-zasad) oraz czyszczenie
+  odrzuconych, okno braku ruchów, tylko rozdania do wygrania, widok i format eksportowanej gry, siedem [opcji
+  zasad](#opcje-zasad) oraz czyszczenie
   historii i statystyk.
 
 Podgląd obok listy pokazuje zmianę, zanim ją zachowasz, na zakładkach Popularne, Karty i Ekran. Lista zostaje w
