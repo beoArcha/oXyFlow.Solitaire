@@ -12,6 +12,7 @@
 //! A game without a model ([`has_model`] is false) answers `Unknown` for every deal at once,
 //! with no nodes spent.
 
+mod board;
 mod face;
 mod freecell;
 mod golf;

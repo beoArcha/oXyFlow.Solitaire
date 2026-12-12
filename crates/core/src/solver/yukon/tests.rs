@@ -1,12 +1,14 @@
-use super::position::{DECK, SUITS};
+use super::position::is_safe;
 use super::*;
 use crate::game::{Variant, YukonRules};
 use crate::pile::PileSnapshot;
+use crate::solver::board::{Foundations, SUITS};
 use crate::solver::face::{KING, RANKS, rank, suit};
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, foundations, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
 
+pub(super) const DECK: u8 = 52;
 pub(super) const FAMILY: [YukonRules; 5] = [
     YukonRules::Classic,
     YukonRules::Russian,
@@ -20,18 +22,19 @@ fn direct_steps_are_the_engine_moves() {
     for rules in FAMILY {
         walk(Variant::Yukon(rules), |game, seed, history| {
             let position = Position::from_piles(rules, &game.piles()).unwrap();
+            let lens: [usize; COLUMNS] = std::array::from_fn(|i| position.columns.cards(i).len());
             let mut steps = StepBuf::new();
             position.direct(&mut steps);
             let model = steps
                 .iter()
                 .filter_map(|step| position.engine_move(step))
-                .map(|mv| normalized(mv, &position.len, None))
+                .map(|mv| normalized(mv, &lens, None))
                 .collect();
             let engine = game
                 .legal_moves()
                 .into_iter()
                 .filter(|&mv| mv != Move::Stock)
-                .map(|mv| normalized(mv, &position.len, None))
+                .map(|mv| normalized(mv, &lens, None))
                 .collect();
             same_moves(
                 model,
@@ -132,26 +135,16 @@ fn safety_follows_the_building_rule() {
     ];
     let safe = |rules: YukonRules, column: usize| {
         let position = Position::from_piles(rules, &piles).unwrap();
-        position.is_safe(position.cols[column][0])
+        is_safe(
+            rules.build(),
+            &position.foundations,
+            position.columns.cards(column)[0],
+        )
     };
     assert!(!safe(YukonRules::Classic, 0), "2H can still go onto 3S");
     assert!(safe(YukonRules::Russian, 1), "only 2D goes onto 3D");
     assert!(!safe(YukonRules::Alaska, 1), "4D can still go onto 3D");
     assert!(!safe(YukonRules::Moosehide, 1), "2S can still go onto 3D");
-}
-
-#[test]
-fn the_stock_is_drawn_once_without_a_redeal() {
-    let piles = vec![pile(PileRef::Stock, "AC 2C", "")];
-    let mut position = Position::from_piles(YukonRules::Australian, &piles).unwrap();
-    assert_eq!(position.talon.top_after(1), Some(1));
-    assert_eq!(position.talon.top_after(2), Some(0));
-    assert_eq!(position.talon.top_after(3), None);
-    position.talon.draw();
-    position.talon.draw();
-    position.talon.draw();
-    assert_eq!(position.talon.waste_top(), Some(0));
-    assert_eq!(position.talon.stock_len, 0);
 }
 
 #[test]
@@ -194,22 +187,23 @@ fn lowest_safe_foundations(rules: YukonRules, own: usize, next: u8) -> Option<[u
 #[test]
 fn a_card_is_safe_exactly_when_the_other_foundations_are_high_enough() {
     for rules in FAMILY {
-        let mut position = Position::from_piles(rules, &[]).unwrap();
+        let safe = |heights: [u8; SUITS], card| {
+            let home = Foundations::from_piles(&foundations(heights)).unwrap();
+            is_safe(rules.build(), &home, card)
+        };
         for card in 0..DECK {
             let own = usize::from(suit(card));
             let Some(lowest) = lowest_safe_foundations(rules, own, rank(card)) else {
-                position.found = [RANKS; SUITS];
-                position.found[own] = rank(card);
-                assert!(!position.is_safe(card), "{rules:?} {card}");
+                let mut heights = [RANKS; SUITS];
+                heights[own] = rank(card);
+                assert!(!safe(heights, card), "{rules:?} {card}");
                 continue;
             };
-            position.found = lowest;
-            assert!(position.is_safe(card), "{rules:?} {card} {lowest:?}");
+            assert!(safe(lowest, card), "{rules:?} {card} {lowest:?}");
             for other in (0..SUITS).filter(|&s| s != own && lowest[s] > 0) {
-                position.found = lowest;
-                position.found[other] -= 1;
-                let found = position.found;
-                assert!(!position.is_safe(card), "{rules:?} {card} {found:?}");
+                let mut heights = lowest;
+                heights[other] -= 1;
+                assert!(!safe(heights, card), "{rules:?} {card} {heights:?}");
             }
         }
     }
