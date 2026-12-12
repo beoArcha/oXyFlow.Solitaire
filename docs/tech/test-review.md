@@ -296,9 +296,8 @@ wall-clock deadline in the audio crate's own unit-test helper. `tests/integratio
 
 ## What P8-28 Changed in `crates/core/tests` (2026-12-12)
 
-This is PR 1 of 3. The playout with non-default `GameOptions` and `forced_finish()`, the shared table
-and timing of `solver_perf`/`hint_perf`, and the fast check of one curated deal per variant follow in
-the next two PRs.
+This is PR 1 and PR 2 of 3. PR 3 still brings the shared table and timing of
+`solver_perf`/`hint_perf` and the fast check of one curated deal per variant.
 
 | Test | What it proves |
 |---|---|
@@ -309,10 +308,35 @@ the next two PRs.
 | `record::a_pyramid_pair_record_restores_the_pair_removal` | A pinned Pyramid Relaxed record (two stock turns, then a `Remove` pair of a peak and the waste) replays and empties the position. |
 | `record::a_freecell_cell_record_restores_the_card_in_the_cell` | A pinned FreeCell Classic record with a `Transfer` to `Cell(0)` replays and leaves the card there. |
 | `curated_seeds.rs` | The comment and the ignore message no longer claim 210 deals; the table holds 270 curated deals today (18 variants x 5 levels x 3 seeds), and both texts now say "every curated deal" so they cannot go stale again. |
+| `playout::klondike_playouts_keep_the_contract` (and the seven sibling tests, one per `GameFamily`) | Every variant is played with the default options and with each single non-default option on the family's seeds. Each game keeps the illegal probes, hint legality, card set, restore (with its options), undo and redo; `forced_finish()` is replayed from a restored record when it is `Some`; the default playouts must play exactly the kinds `pinned_kinds` names. |
+| `playout/options::option_sets` | Builds the default set and every single non-default option from a full `GameOptions` destructuring, so a new option breaks the compile until its values are added. |
+| `playout/kinds.rs` | `MoveKind` for stock, transfer kind to kind and remove one or two with their kinds; `pinned_kinds` has no `_` arm, so a new variant or nested rule value breaks the compile until its kinds are pinned. |
+
+The seed and step cost, measured on this machine:
+
+| | Games | Steps | Time |
+|---|---|---|---|
+| before | 1050 (21 variants x 50 seeds) | up to 200 each | 10.34-14.34 s (three runs) |
+| after | 54 | 1,307 in total, at most 36 each | 0.20-0.25 s (three runs) |
+
+The 500-seed measurement with the same probe sequence found that every kind appears on seed 0 except
+FreeCell Classic/BakersGame `Tableau-Tableau` (first seed 1, in 481/397 of 500 games), FreeCell
+EightOff `Tableau-Foundation` (seed 2, 371/500) and `Cell-Foundation` (seed 1, 297/500), FreeCell
+Seahaven `Cell-Foundation` (seed 5, 190/500), Pyramid Relaxed/Classic `Remove{Waste,None}` (seed 2,
+272/222), Yukon Russian `Foundation-Tableau` (seed 2, 154/500), and Yukon Australian
+`Foundation-Tableau` (seed 3, 336/500). Those are the extra seed lists; Klondike Draw 3 needs 36
+steps because `Foundation-Tableau` first appears at step 35. `forced_finish()` returned `None` at every
+probe and last position of the 54 games, so each variant reports 0 finishes; PR 3 is where a solved
+deal proves that branch.
 
 The golden and TriPeaks tests were broken once: one card of a golden text failed with the variant and
-both texts, and one move in place of the TriPeaks pair failed at the second `apply`. The duplicates
-below were removed only after the surviving test was opened and confirmed to assert the same fault.
+both texts, and one move in place of the TriPeaks pair failed at the second `apply`. The playout was
+broken twice too: removing `Stock` from the Klondike pinned set failed with
+`Klondike(One): the default playouts no longer play exactly the pinned kinds` and the two sets, and
+dropping FreeCell Seahaven's extra seed 5 failed with
+`FreeCell(SeahavenTowers): the default playouts no longer play exactly the pinned kinds`, with
+`Cell-Foundation` only in the expected set. The duplicates below were removed only after the surviving
+test was opened and confirmed to assert the same fault.
 
 | Gone | Named test that catches the same fault |
 |---|---|
