@@ -44,3 +44,67 @@ condition = "Виграй гру після перезапуску"
 [item.ten_wins]
 name = "Десять перемог"
 condition = "Виграй 10 ігор"
+
+[item.klondike_family_won]
+name = "Усі ігри Klondike виграно"
+condition = "Виграй усі ігри Klondike"
+
+[item.spider_family_won]
+name = "Усі ігри Spider виграно"
+condition = "Виграй усі ігри Spider"
+
+[item.free_cell_family_won]
+name = "Усі ігри FreeCell виграно"
+condition = "Виграй усі ігри FreeCell"
+
+[item.pyramid_family_won]
+name = "Усі ігри Піраміди виграно"
+condition = "Виграй усі ігри Піраміди"
+
+[item.yukon_family_won]
+name = "Усі ігри Юкона виграно"
+condition = "Виграй усі ігри Юкона"
+
+[item.scorpion_family_won]
+name = "Усі ігри Скорпіона виграно"
+condition = "Виграй усі ігри Скорпіона"
+
+[item.golf_family_won]
+name = "Усі ігри Гольфу виграно"
+condition = "Виграй усі ігри Гольфу"
+
+[item.tri_peaks_family_won]
+name = "Усі ігри TriPeaks виграно"
+condition = "Виграй усі ігри TriPeaks"
+
+[item.every_variant_started]
+name = "Кожна гра почата"
+condition = "Почни кожну гру принаймні раз"
+
+[item.win_streak_3]
+name = "Три перемоги поспіль"
+condition = "Виграй 3 ігри поспіль"
+
+[item.win_streak_5]
+name = "П’ять перемог поспіль"
+condition = "Виграй 5 ігор поспіль"
+
+[item.win_streak_10]
+name = "Десять перемог поспіль"
+condition = "Виграй 10 ігор поспіль"
+
+[item.fifty_wins]
+name = "П’ятдесят перемог"
+condition = "Виграй 50 ігор"
+
+[item.hundred_wins]
+name = "Сто перемог"
+condition = "Виграй 100 ігор"
+
+[item.five_hundred_wins]
+name = "П’ятсот перемог"
+condition = "Виграй 500 ігор"
+
+[item.win_without_help]
+name = "Перемога без допомоги"
+condition = "Виграй гру без підказки та скасування"

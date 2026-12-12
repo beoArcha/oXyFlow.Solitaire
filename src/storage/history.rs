@@ -21,7 +21,7 @@ struct RawRow {
     undo_allowed: i64,
     proof: Option<String>,
     restarts: i64,
-    assist: [i64; 5],
+    assist: [i64; 7],
     options: String,
 }
 
@@ -45,6 +45,8 @@ impl RawRow {
                 row.get(13)?,
                 row.get(14)?,
                 row.get(15)?,
+                row.get(17)?,
+                row.get(18)?,
             ],
             options: row.get(16)?,
         })
@@ -75,6 +77,8 @@ impl RawRow {
                     finish: count_from_column(self.assist[2])?,
                     failed: count_from_column(self.assist[3])?,
                     longest_streak: count_from_column(self.assist[4])?,
+                    hints: count_from_column(self.assist[5])?,
+                    undos: count_from_column(self.assist[6])?,
                 },
             },
         })
@@ -85,7 +89,7 @@ pub(super) fn read_all(conn: &Connection) -> Result<Vec<GameRecord>, Fault> {
     let mut statement = conn.prepare(
         "SELECT id, variant, seed, started_at, finished_at, outcome, elapsed_ms, moves, undo_allowed,
                 proof, restarts, manual_moves, quick_moves, finish_moves, failed_quick, quick_streak,
-                options
+                options, hint_moves, undo_moves
          FROM games WHERE is_deleted = 0 ORDER BY id",
     )?;
     let rows = statement.query_map([], RawRow::read)?;

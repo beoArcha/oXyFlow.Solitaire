@@ -1,4 +1,4 @@
-//! Forward migration of the database: a file of version 1 to 7 opens as the current version and
+//! Forward migration of the database: a file of version 1 to 8 opens as the current version and
 //! keeps every row, its settings and its saved game; a migration that fails changes nothing.
 
 use oxysol::storage::SqliteStorage;
@@ -126,7 +126,7 @@ fn a_migrated_database_is_stamped_with_the_current_version_and_records_new_games
 
     let version = stored_version(&home);
     assert_eq!(version, SqliteStorage::supported_schema_version());
-    assert_eq!(SqliteStorage::supported_schema_version(), 8);
+    assert_eq!(SqliteStorage::supported_schema_version(), 9);
     assert!(rows.iter().all(|row| row.counters.restarts == 0));
     assert!(rows.iter().all(|row| row.proof.is_none()));
 }
@@ -220,6 +220,8 @@ fn assist_counters_written_after_the_migration_survive_a_reopen() {
         finish: 12,
         failed: 3,
         longest_streak: 17,
+        hints: 4,
+        undos: 2,
     };
     let target = GameId(2);
     {
@@ -316,4 +318,18 @@ fn a_version_seven_database_starts_and_gains_counters_and_achievements_tables() 
             && a[0].id == ids::FIRST_WIN
             && a[0].earned_at_ms == 42_000
     ));
+}
+
+#[test]
+fn a_version_eight_database_opens_as_version_nine_with_zero_hint_and_undo_counts() {
+    let home = database_at(8);
+    let storage = home.open();
+    let rows = storage.history().expect("the history reads");
+    assert!(!rows.is_empty());
+    assert!(
+        rows.iter()
+            .all(|row| row.counters.assist.hints == 0 && row.counters.assist.undos == 0)
+    );
+    assert_eq!(stored_version(&home), 9);
+    assert_eq!(SqliteStorage::supported_schema_version(), 9);
 }

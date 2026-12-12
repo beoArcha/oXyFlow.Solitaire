@@ -27,6 +27,19 @@ impl AssistTally {
     fn count_failed(&mut self) {
         self.counters.count_failed();
     }
+
+    pub(super) fn restarted(&mut self, moves_applied: bool) {
+        let help = AssistCounters {
+            hints: self.counters.hints,
+            undos: self.counters.undos,
+            ..AssistCounters::default()
+        };
+        self.counters = help;
+        if moves_applied {
+            self.counters.count_undo();
+        }
+        self.streak = 0;
+    }
 }
 
 impl BoardScreen {
@@ -47,5 +60,19 @@ impl BoardScreen {
     pub(super) fn count_failed_quick(&mut self) {
         self.assist.count_failed();
         self.dirty = true;
+    }
+
+    pub(super) fn count_hint(&mut self) {
+        self.assist.counters.count_hint();
+        self.dirty = true;
+    }
+
+    pub(super) fn count_undo(&mut self) {
+        self.assist.counters.count_undo();
+    }
+
+    /// Whether this game saw neither a hint nor a move taken back.
+    pub fn without_help(&self) -> bool {
+        self.assist.counters.without_help()
     }
 }

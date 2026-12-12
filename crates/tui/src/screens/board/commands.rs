@@ -218,6 +218,9 @@ impl BoardScreen {
             .session
             .as_mut()
             .is_some_and(|session| session.can_undo() && session.undo());
+        if done {
+            self.count_undo();
+        }
         self.after_history(done, status::NOTHING_TO_UNDO, status::UNDONE)
     }
 
@@ -266,6 +269,7 @@ impl BoardScreen {
         if self.hint != Some(mv) {
             self.hint = Some(mv);
             self.cue(SoundCue::Hint);
+            self.count_hint();
         }
         self.status = None;
         self.hint_note = true;

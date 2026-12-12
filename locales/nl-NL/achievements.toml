@@ -44,3 +44,67 @@ condition = "Win een spel na herstart"
 [item.ten_wins]
 name = "Tien keer winnen"
 condition = "Win 10 spellen"
+
+[item.klondike_family_won]
+name = "Klondike-familie gewonnen"
+condition = "Win elk Klondike-spel"
+
+[item.spider_family_won]
+name = "Spider-familie gewonnen"
+condition = "Win elk Spider-spel"
+
+[item.free_cell_family_won]
+name = "FreeCell-familie gewonnen"
+condition = "Win elk FreeCell-spel"
+
+[item.pyramid_family_won]
+name = "Piramide-familie gewonnen"
+condition = "Win elk Piramide-spel"
+
+[item.yukon_family_won]
+name = "Yukon-familie gewonnen"
+condition = "Win elk Yukon-spel"
+
+[item.scorpion_family_won]
+name = "Schorpioen-familie gewonnen"
+condition = "Win elk Schorpioen-spel"
+
+[item.golf_family_won]
+name = "Golf-familie gewonnen"
+condition = "Win elk Golf-spel"
+
+[item.tri_peaks_family_won]
+name = "TriPeaks-familie gewonnen"
+condition = "Win elk TriPeaks-spel"
+
+[item.every_variant_started]
+name = "Elk spel gestart"
+condition = "Start elk spel minstens één keer"
+
+[item.win_streak_3]
+name = "Drie winsten op rij"
+condition = "Win 3 spellen op rij"
+
+[item.win_streak_5]
+name = "Vijf winsten op rij"
+condition = "Win 5 spellen op rij"
+
+[item.win_streak_10]
+name = "Tien winsten op rij"
+condition = "Win 10 spellen op rij"
+
+[item.fifty_wins]
+name = "Vijftig winsten"
+condition = "Win 50 spellen"
+
+[item.hundred_wins]
+name = "Honderd winsten"
+condition = "Win 100 spellen"
+
+[item.five_hundred_wins]
+name = "Vijfhonderd winsten"
+condition = "Win 500 spellen"
+
+[item.win_without_help]
+name = "Winst zonder hulp"
+condition = "Win een spel zonder Hint of ongedaan maken"

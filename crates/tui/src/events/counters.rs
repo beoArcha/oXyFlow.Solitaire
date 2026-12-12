@@ -11,7 +11,11 @@ pub fn counter_changes(event: &AppEvent) -> Vec<CounterChange> {
             CounterChange::add_one(keys::GAMES_STARTED),
             CounterChange::add_one(started_key(variant)),
         ],
-        AppEvent::GameWon { variant, restarted } => {
+        AppEvent::GameWon {
+            variant,
+            restarted,
+            without_help,
+        } => {
             let mut changes = vec![
                 CounterChange::add_one(keys::WINS),
                 CounterChange::add_one(won_key(variant)),
@@ -20,6 +24,9 @@ pub fn counter_changes(event: &AppEvent) -> Vec<CounterChange> {
             ];
             if restarted {
                 changes.push(CounterChange::add_one(keys::WINS_AFTER_RESTART));
+            }
+            if without_help {
+                changes.push(CounterChange::add_one(keys::WINS_WITHOUT_HELP));
             }
             changes
         }

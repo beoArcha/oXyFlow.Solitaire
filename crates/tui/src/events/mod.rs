@@ -28,10 +28,21 @@ pub type SharedStorage = Rc<RefCell<Box<dyn Storage>>>;
 /// A domain event produced by the application when a game changes state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AppEvent {
-    GameStarted { variant: Variant },
-    GameWon { variant: Variant, restarted: bool },
-    GameRestarted { variant: Variant },
-    GameAbandoned { variant: Variant, moved: bool },
+    GameStarted {
+        variant: Variant,
+    },
+    GameWon {
+        variant: Variant,
+        restarted: bool,
+        without_help: bool,
+    },
+    GameRestarted {
+        variant: Variant,
+    },
+    GameAbandoned {
+        variant: Variant,
+        moved: bool,
+    },
 }
 
 impl AppEvent {

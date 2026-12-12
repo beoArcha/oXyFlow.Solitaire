@@ -179,14 +179,16 @@ impl SqliteStorage {
         let tx = self.conn.transaction()?;
         let changed = tx.execute(
             "UPDATE games SET manual_moves = ?1, quick_moves = ?2, finish_moves = ?3,
-                 failed_quick = ?4, quick_streak = ?5
-             WHERE id = ?6",
+                 failed_quick = ?4, quick_streak = ?5, hint_moves = ?6, undo_moves = ?7
+             WHERE id = ?8",
             params![
                 count_to_column(assist.manual),
                 count_to_column(assist.quick),
                 count_to_column(assist.finish),
                 count_to_column(assist.failed),
                 count_to_column(assist.longest_streak),
+                count_to_column(assist.hints),
+                count_to_column(assist.undos),
                 id.0
             ],
         )?;

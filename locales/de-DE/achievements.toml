@@ -44,3 +44,67 @@ condition = "Gewinne ein Spiel nach Neustart"
 [item.ten_wins]
 name = "Zehn Siege"
 condition = "Gewinne 10 Spiele"
+
+[item.klondike_family_won]
+name = "Klondike-Familie gewonnen"
+condition = "Gewinne jedes Klondike-Spiel"
+
+[item.spider_family_won]
+name = "Spider-Familie gewonnen"
+condition = "Gewinne jedes Spider-Spiel"
+
+[item.free_cell_family_won]
+name = "FreeCell-Familie gewonnen"
+condition = "Gewinne jedes FreeCell-Spiel"
+
+[item.pyramid_family_won]
+name = "Pyramide-Familie gewonnen"
+condition = "Gewinne jedes Pyramide-Spiel"
+
+[item.yukon_family_won]
+name = "Yukon-Familie gewonnen"
+condition = "Gewinne jedes Yukon-Spiel"
+
+[item.scorpion_family_won]
+name = "Skorpion-Familie gewonnen"
+condition = "Gewinne jedes Skorpion-Spiel"
+
+[item.golf_family_won]
+name = "Golf-Familie gewonnen"
+condition = "Gewinne jedes Golf-Spiel"
+
+[item.tri_peaks_family_won]
+name = "TriPeaks-Familie gewonnen"
+condition = "Gewinne jedes TriPeaks-Spiel"
+
+[item.every_variant_started]
+name = "Jedes Spiel gestartet"
+condition = "Starte jedes Spiel mindestens einmal"
+
+[item.win_streak_3]
+name = "Drei Siege in Folge"
+condition = "Gewinne 3 Spiele in Folge"
+
+[item.win_streak_5]
+name = "Fünf Siege in Folge"
+condition = "Gewinne 5 Spiele in Folge"
+
+[item.win_streak_10]
+name = "Zehn Siege in Folge"
+condition = "Gewinne 10 Spiele in Folge"
+
+[item.fifty_wins]
+name = "Fünfzig Siege"
+condition = "Gewinne 50 Spiele"
+
+[item.hundred_wins]
+name = "Hundert Siege"
+condition = "Gewinne 100 Spiele"
+
+[item.five_hundred_wins]
+name = "Fünfhundert Siege"
+condition = "Gewinne 500 Spiele"
+
+[item.win_without_help]
+name = "Sieg ohne Hilfe"
+condition = "Gewinne ohne Hinweis und Rückgängig"

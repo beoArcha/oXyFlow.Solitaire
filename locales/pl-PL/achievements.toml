@@ -44,3 +44,67 @@ condition = "Wygraj grę po restarcie"
 [item.ten_wins]
 name = "Dziesięć wygranych"
 condition = "Wygraj 10 gier"
+
+[item.klondike_family_won]
+name = "Wygrana rodzina Klondike"
+condition = "Wygraj wszystkie gry z rodziny Klondike"
+
+[item.spider_family_won]
+name = "Wygrana rodzina Pająka"
+condition = "Wygraj wszystkie gry z rodziny Pająka"
+
+[item.free_cell_family_won]
+name = "Wygrana rodzina FreeCell"
+condition = "Wygraj wszystkie gry z rodziny FreeCell"
+
+[item.pyramid_family_won]
+name = "Wygrana rodzina Piramidy"
+condition = "Wygraj wszystkie gry z rodziny Piramidy"
+
+[item.yukon_family_won]
+name = "Wygrana rodzina Yukon"
+condition = "Wygraj wszystkie gry z rodziny Yukon"
+
+[item.scorpion_family_won]
+name = "Wygrana rodzina Skorpiona"
+condition = "Wygraj wszystkie gry z rodziny Skorpiona"
+
+[item.golf_family_won]
+name = "Wygrana rodzina Golfa"
+condition = "Wygraj wszystkie gry z rodziny Golfa"
+
+[item.tri_peaks_family_won]
+name = "Wygrana rodzina TriPeaks"
+condition = "Wygraj wszystkie gry z rodziny TriPeaks"
+
+[item.every_variant_started]
+name = "Każda gra rozpoczęta"
+condition = "Rozpocznij każdą grę co najmniej raz"
+
+[item.win_streak_3]
+name = "Trzy wygrane z rzędu"
+condition = "Wygraj 3 gry z rzędu"
+
+[item.win_streak_5]
+name = "Pięć wygranych z rzędu"
+condition = "Wygraj 5 gier z rzędu"
+
+[item.win_streak_10]
+name = "Dziesięć wygranych z rzędu"
+condition = "Wygraj 10 gier z rzędu"
+
+[item.fifty_wins]
+name = "Pięćdziesiąt wygranych"
+condition = "Wygraj 50 gier"
+
+[item.hundred_wins]
+name = "Sto wygranych"
+condition = "Wygraj 100 gier"
+
+[item.five_hundred_wins]
+name = "Pięćset wygranych"
+condition = "Wygraj 500 gier"
+
+[item.win_without_help]
+name = "Wygrana bez pomocy"
+condition = "Wygraj grę bez podpowiedzi i bez cofania"

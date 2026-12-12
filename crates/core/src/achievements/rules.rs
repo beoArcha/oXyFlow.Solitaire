@@ -3,6 +3,8 @@
 use std::borrow::Borrow;
 use std::collections::BTreeSet;
 
+use crate::game::{GameFamily, Variant};
+
 use super::counters::Counters;
 
 /// One achievement rule evaluated solely against [`Counters`].
@@ -29,6 +31,31 @@ impl Achievement for Threshold {
 
     fn earned(&self, counters: &Counters) -> bool {
         counters.get(self.counter) >= self.at_least
+    }
+}
+
+/// Rule over a set of variants: every variant in the set, all of [`Variant::ALL`] when `family` is
+/// `None`, has a positive value under the counter `key` builds for it.
+#[derive(Debug, Clone, Copy)]
+pub struct EveryVariant {
+    pub id: &'static str,
+    pub family: Option<GameFamily>,
+    pub key: fn(Variant) -> String,
+}
+
+impl Achievement for EveryVariant {
+    fn id(&self) -> &'static str {
+        self.id
+    }
+
+    fn earned(&self, counters: &Counters) -> bool {
+        Variant::ALL
+            .iter()
+            .filter(|variant| {
+                self.family
+                    .is_none_or(|family| variant.spec().family == family)
+            })
+            .all(|variant| counters.get(&(self.key)(*variant)) >= 1)
     }
 }
 

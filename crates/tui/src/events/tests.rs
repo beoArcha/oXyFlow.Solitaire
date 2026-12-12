@@ -157,6 +157,7 @@ fn log_observer_writes_one_debug_line_per_event_and_info_when_notice_shown() {
             AppEvent::GameWon {
                 variant: KLONDIKE,
                 restarted: true,
+                without_help: false,
             },
             AppEvent::GameAbandoned {
                 variant: Variant::FreeCell(FreeCellRules::Classic),

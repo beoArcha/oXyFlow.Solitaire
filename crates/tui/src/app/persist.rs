@@ -31,6 +31,7 @@ impl App {
                 self.emit(AppEvent::GameWon {
                     variant: session.variant(),
                     restarted: self.game_restarted,
+                    without_help: self.screens.board.without_help(),
                 });
             }
             self.finish_won();

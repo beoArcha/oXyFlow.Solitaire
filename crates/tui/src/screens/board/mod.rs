@@ -96,11 +96,12 @@ impl BoardScreen {
         let Some(session) = self.session.as_mut() else {
             return false;
         };
+        let moves_applied = session.moves_made() > 0;
         session.restart();
         self.cursor = Cursor::initial(&session.game().piles());
         self.pointer = Pointer::default();
         self.finishing = None;
-        self.assist = AssistTally::default();
+        self.assist.restarted(moves_applied);
         self.here = DealCheck::Unchecked;
         self.clock = GameClock::stopped(Duration::ZERO);
         self.clock.resume(now);

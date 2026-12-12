@@ -167,9 +167,21 @@ fn achievement_icons_and_unearned_signs_are_valid_and_distinct() {
     assert_eq!(ascii.achievement_unearned, "-");
     assert!(is_wgl4('·'));
 
+    let mut seen_unicode = std::collections::HashSet::new();
+    let mut seen_ascii = std::collections::HashSet::new();
     for entry in REGISTRY {
         let u = unicode.achievement_icon(entry.icon);
         let a = ascii.achievement_icon(entry.icon);
+        assert!(
+            seen_unicode.insert(u),
+            "{} repeats unicode icon {u:?}",
+            entry.id()
+        );
+        assert!(
+            seen_ascii.insert(a),
+            "{} repeats ascii icon {a:?}",
+            entry.id()
+        );
         assert_eq!(u.chars().count(), 1, "{}", entry.id());
         assert!(u.chars().all(is_wgl4), "{} -> {u:?}", entry.id());
         assert!(!a.is_empty() && a.bytes().all(|b| b.is_ascii_graphic()));

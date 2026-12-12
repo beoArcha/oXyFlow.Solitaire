@@ -41,6 +41,7 @@ fn counter_observer_applies_expected_changes_for_every_event() {
         &AppEvent::GameWon {
             variant: KLONDIKE,
             restarted: false,
+            without_help: false,
         },
         &mut out,
     );
@@ -49,6 +50,7 @@ fn counter_observer_applies_expected_changes_for_every_event() {
         &AppEvent::GameWon {
             variant: FREECELL,
             restarted: true,
+            without_help: false,
         },
         &mut out,
     );
@@ -107,6 +109,7 @@ fn first_game_restart_and_win_each_earn_once_with_one_notice() {
         &AppEvent::GameWon {
             variant: KLONDIKE,
             restarted: false,
+            without_help: false,
         },
         &mut out,
     );
@@ -114,6 +117,7 @@ fn first_game_restart_and_win_each_earn_once_with_one_notice() {
         &AppEvent::GameWon {
             variant: FREECELL,
             restarted: false,
+            without_help: false,
         },
         &mut out,
     );
@@ -126,12 +130,14 @@ fn first_game_restart_and_win_each_earn_once_with_one_notice() {
         &AppEvent::GameWon {
             variant: KLONDIKE,
             restarted: true,
+            without_help: false,
         },
         &mut out,
     );
     let restart_win_notices = out.take_notices();
-    assert_eq!(restart_win_notices.len(), 1);
+    assert_eq!(restart_win_notices.len(), 2);
     assert_eq!(restart_win_notices[0].icon, Icon::new("‼", "!!"));
+    assert_eq!(restart_win_notices[1].icon, Icon::new("►", "3>"));
 
     let earned = storage.borrow().earned_achievements().expect("read earned");
     let ids_earned: Vec<&str> = earned.iter().map(|entry| entry.id.as_str()).collect();
@@ -142,6 +148,7 @@ fn first_game_restart_and_win_each_earn_once_with_one_notice() {
             ids::FIRST_RESTART,
             ids::FIRST_WIN,
             ids::WIN_AFTER_RESTART,
+            ids::WIN_STREAK_3,
         ]
     );
     assert!(
@@ -170,6 +177,7 @@ fn ten_wins_and_pre_earned_achievements_behave_correctly() {
         &AppEvent::GameWon {
             variant: KLONDIKE,
             restarted: false,
+            without_help: false,
         },
         &mut out,
     );
@@ -182,6 +190,7 @@ fn ten_wins_and_pre_earned_achievements_behave_correctly() {
         &AppEvent::GameWon {
             variant: KLONDIKE,
             restarted: false,
+            without_help: false,
         },
         &mut out,
     );
@@ -242,6 +251,55 @@ fn earning_an_achievement_logs_info() {
         .filter(|(level, msg)| *level == Level::INFO && msg.contains("achievement earned"))
         .collect();
     assert_eq!(infos.len(), 1, "{infos:?}");
+}
+
+#[test]
+fn a_win_without_help_increments_its_counter_and_earns() {
+    let storage = shared_storage(MemoryStorage::new());
+    let mut dispatcher = achievement_dispatcher(&storage);
+    let mut out = Outbox::default();
+
+    dispatcher.dispatch(
+        &AppEvent::GameWon {
+            variant: KLONDIKE,
+            restarted: false,
+            without_help: false,
+        },
+        &mut out,
+    );
+    assert_eq!(
+        storage
+            .borrow()
+            .counters()
+            .expect("read counters")
+            .get(keys::WINS_WITHOUT_HELP),
+        0
+    );
+
+    dispatcher.dispatch(
+        &AppEvent::GameWon {
+            variant: KLONDIKE,
+            restarted: false,
+            without_help: true,
+        },
+        &mut out,
+    );
+    assert_eq!(
+        storage
+            .borrow()
+            .counters()
+            .expect("read counters")
+            .get(keys::WINS_WITHOUT_HELP),
+        1
+    );
+    assert!(
+        storage
+            .borrow()
+            .earned_achievements()
+            .expect("read earned")
+            .iter()
+            .any(|entry| entry.id == ids::WIN_WITHOUT_HELP)
+    );
 }
 
 #[test]

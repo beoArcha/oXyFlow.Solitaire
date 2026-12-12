@@ -1,6 +1,6 @@
 use std::collections::{BTreeSet, HashSet};
 
-use crate::game::Variant;
+use crate::game::{GameFamily, Variant};
 
 use super::*;
 
@@ -91,7 +91,7 @@ fn ten_wins_triggers_at_ten_wins_and_not_at_nine() {
 fn adding_a_threshold_to_the_registry_needs_no_change_to_check() {
     const STREAK_THREE: Threshold = Threshold {
         id: "streak_three",
-        counter: keys::BEST_WIN_STREAK,
+        counter: "made_up_counter",
         at_least: 3,
     };
     let mut extended = REGISTRY.to_vec();
@@ -106,7 +106,7 @@ fn adding_a_threshold_to_the_registry_needs_no_change_to_check() {
     assert!(
         check_in(
             &extended,
-            &counters_with(&[(keys::BEST_WIN_STREAK, 2)]),
+            &counters_with(&[("made_up_counter", 2)]),
             &empty_earned()
         )
         .is_empty()
@@ -114,7 +114,7 @@ fn adding_a_threshold_to_the_registry_needs_no_change_to_check() {
     assert_eq!(
         check_in(
             &extended,
-            &counters_with(&[(keys::BEST_WIN_STREAK, 3)]),
+            &counters_with(&[("made_up_counter", 3)]),
             &empty_earned()
         ),
         vec!["streak_three"]
@@ -123,7 +123,7 @@ fn adding_a_threshold_to_the_registry_needs_no_change_to_check() {
     assert!(
         check_in(
             &extended,
-            &counters_with(&[(keys::BEST_WIN_STREAK, 4)]),
+            &counters_with(&[("made_up_counter", 4)]),
             &earned
         )
         .is_empty()
@@ -138,10 +138,14 @@ fn unknown_counter_keys_and_unknown_earned_ids_are_ignored() {
 }
 
 #[test]
-fn registry_has_the_first_five_with_unique_ids_and_valid_icons() {
-    assert_eq!(REGISTRY.len(), 5);
+fn registry_has_twenty_one_with_unique_ids_and_valid_icons() {
+    assert_eq!(REGISTRY.len(), 21);
     let unique: HashSet<&str> = REGISTRY.iter().map(AchievementEntry::id).collect();
     assert_eq!(unique.len(), REGISTRY.len());
+    let unicode_icons: HashSet<&str> = REGISTRY.iter().map(|entry| entry.icon.unicode).collect();
+    assert_eq!(unicode_icons.len(), REGISTRY.len());
+    let ascii_icons: HashSet<&str> = REGISTRY.iter().map(|entry| entry.icon.ascii).collect();
+    assert_eq!(ascii_icons.len(), REGISTRY.len());
 
     let expected = [
         (ids::FIRST_GAME, "☺", ":)"),
@@ -149,6 +153,22 @@ fn registry_has_the_first_five_with_unique_ids_and_valid_icons() {
         (ids::FIRST_RESTART, "◊", "<>"),
         (ids::WIN_AFTER_RESTART, "‼", "!!"),
         (ids::TEN_WINS, "∞", "10"),
+        (ids::KLONDIKE_FAMILY_WON, "▲", "K1"),
+        (ids::SPIDER_FAMILY_WON, "●", "S1"),
+        (ids::FREE_CELL_FAMILY_WON, "■", "FC"),
+        (ids::PYRAMID_FAMILY_WON, "▄", "P1"),
+        (ids::YUKON_FAMILY_WON, "▼", "Y1"),
+        (ids::SCORPION_FAMILY_WON, "◙", "C1"),
+        (ids::GOLF_FAMILY_WON, "○", "G1"),
+        (ids::TRI_PEAKS_FAMILY_WON, "◦", "T1"),
+        (ids::EVERY_VARIANT_STARTED, "□", "21"),
+        (ids::WIN_STREAK_3, "►", "3>"),
+        (ids::WIN_STREAK_5, "»", "5>"),
+        (ids::WIN_STREAK_10, "›", ">>"),
+        (ids::FIFTY_WINS, "♪", "50"),
+        (ids::HUNDRED_WINS, "♫", "1H"),
+        (ids::FIVE_HUNDRED_WINS, "‰", "5H"),
+        (ids::WIN_WITHOUT_HELP, "§", "0H"),
     ];
     for (id, unicode, ascii) in expected {
         let entry = find(id);
@@ -157,12 +177,205 @@ fn registry_has_the_first_five_with_unique_ids_and_valid_icons() {
             assert_eq!(entry.icon, AchievementIcon { unicode, ascii });
             assert_eq!(entry.icon.unicode.chars().count(), 1);
             assert!(
+                !['♠', '♣', '♥', '♦'].contains(&entry.icon.unicode.chars().next().unwrap_or(' '))
+            );
+            assert!(
                 !entry.icon.ascii.is_empty()
+                    && entry.icon.ascii.chars().count() <= 2
                     && entry.icon.ascii.bytes().all(|byte| byte.is_ascii_graphic())
             );
         }
     }
     assert!(find("unknown_achievement").is_none());
+}
+
+fn variants_of(family: GameFamily) -> Vec<Variant> {
+    Variant::ALL
+        .into_iter()
+        .filter(|variant| variant.family() == family)
+        .collect()
+}
+
+fn counters_setting(keys_and_values: &[(String, u64)]) -> Counters {
+    let mut counters = Counters::new();
+    for (key, value) in keys_and_values {
+        counters.set(key.clone(), *value);
+    }
+    counters
+}
+
+fn won_counters(variants: &[Variant]) -> Counters {
+    counters_setting(
+        &variants
+            .iter()
+            .map(|variant| (won_key(*variant), 1))
+            .collect::<Vec<_>>(),
+    )
+}
+
+fn started_counters(variants: &[Variant]) -> Counters {
+    counters_setting(
+        &variants
+            .iter()
+            .map(|variant| (started_key(*variant), 1))
+            .collect::<Vec<_>>(),
+    )
+}
+
+fn family_id(family: GameFamily) -> &'static str {
+    match family {
+        GameFamily::Klondike => ids::KLONDIKE_FAMILY_WON,
+        GameFamily::Spider => ids::SPIDER_FAMILY_WON,
+        GameFamily::FreeCell => ids::FREE_CELL_FAMILY_WON,
+        GameFamily::Pyramid => ids::PYRAMID_FAMILY_WON,
+        GameFamily::Yukon => ids::YUKON_FAMILY_WON,
+        GameFamily::Scorpion => ids::SCORPION_FAMILY_WON,
+        GameFamily::Golf => ids::GOLF_FAMILY_WON,
+        GameFamily::TriPeaks => ids::TRI_PEAKS_FAMILY_WON,
+    }
+}
+
+#[test]
+fn every_family_needs_every_variant_won() {
+    for family in GameFamily::ALL {
+        let variants = variants_of(family);
+        let id = family_id(family);
+        let almost = won_counters(&variants[..variants.len() - 1]);
+        assert!(
+            !check(&almost, &empty_earned()).contains(&id),
+            "{family:?} earned with one variant missing"
+        );
+        let complete = won_counters(&variants);
+        assert!(
+            check(&complete, &empty_earned()).contains(&id),
+            "{family:?} not earned with every variant won"
+        );
+    }
+}
+
+#[test]
+fn every_variant_started_needs_every_variant() {
+    let almost = started_counters(&Variant::ALL[..Variant::ALL.len() - 1]);
+    assert!(!check(&almost, &empty_earned()).contains(&ids::EVERY_VARIANT_STARTED));
+    let complete = started_counters(&Variant::ALL);
+    assert!(check(&complete, &empty_earned()).contains(&ids::EVERY_VARIANT_STARTED));
+}
+
+#[test]
+fn an_earned_family_stays_earned_when_a_variant_is_added() {
+    let variants = variants_of(GameFamily::Klondike);
+    let earned = BTreeSet::from([ids::KLONDIKE_FAMILY_WON.to_owned()]);
+    let now_incomplete = won_counters(&variants[..variants.len() - 1]);
+    let newly = check(&now_incomplete, &earned);
+    assert!(!newly.contains(&ids::KLONDIKE_FAMILY_WON));
+    assert!(earned.contains(ids::KLONDIKE_FAMILY_WON));
+    let complete_again = won_counters(&variants);
+    assert!(
+        !check(&complete_again, &earned).contains(&ids::KLONDIKE_FAMILY_WON),
+        "an earned family achievement must not be earned twice"
+    );
+}
+
+#[test]
+fn win_streak_three_triggers_at_three() {
+    assert!(
+        !check(
+            &counters_with(&[(keys::BEST_WIN_STREAK, 2)]),
+            &empty_earned()
+        )
+        .contains(&ids::WIN_STREAK_3)
+    );
+    assert!(
+        check(
+            &counters_with(&[(keys::BEST_WIN_STREAK, 3)]),
+            &empty_earned()
+        )
+        .contains(&ids::WIN_STREAK_3)
+    );
+}
+
+#[test]
+fn win_streak_five_triggers_at_five() {
+    assert!(
+        !check(
+            &counters_with(&[(keys::BEST_WIN_STREAK, 4)]),
+            &empty_earned()
+        )
+        .contains(&ids::WIN_STREAK_5)
+    );
+    assert!(
+        check(
+            &counters_with(&[(keys::BEST_WIN_STREAK, 5)]),
+            &empty_earned()
+        )
+        .contains(&ids::WIN_STREAK_5)
+    );
+}
+
+#[test]
+fn win_streak_ten_triggers_at_ten() {
+    assert!(
+        !check(
+            &counters_with(&[(keys::BEST_WIN_STREAK, 9)]),
+            &empty_earned()
+        )
+        .contains(&ids::WIN_STREAK_10)
+    );
+    assert!(
+        check(
+            &counters_with(&[(keys::BEST_WIN_STREAK, 10)]),
+            &empty_earned()
+        )
+        .contains(&ids::WIN_STREAK_10)
+    );
+}
+
+#[test]
+fn fifty_wins_triggers_at_fifty() {
+    assert!(
+        !check(&counters_with(&[(keys::WINS, 49)]), &empty_earned()).contains(&ids::FIFTY_WINS)
+    );
+    assert!(check(&counters_with(&[(keys::WINS, 50)]), &empty_earned()).contains(&ids::FIFTY_WINS));
+}
+
+#[test]
+fn hundred_wins_triggers_at_a_hundred() {
+    assert!(
+        !check(&counters_with(&[(keys::WINS, 99)]), &empty_earned()).contains(&ids::HUNDRED_WINS)
+    );
+    assert!(
+        check(&counters_with(&[(keys::WINS, 100)]), &empty_earned()).contains(&ids::HUNDRED_WINS)
+    );
+}
+
+#[test]
+fn five_hundred_wins_triggers_at_five_hundred() {
+    assert!(
+        !check(&counters_with(&[(keys::WINS, 499)]), &empty_earned())
+            .contains(&ids::FIVE_HUNDRED_WINS)
+    );
+    assert!(
+        check(&counters_with(&[(keys::WINS, 500)]), &empty_earned())
+            .contains(&ids::FIVE_HUNDRED_WINS)
+    );
+}
+
+#[test]
+fn win_without_help_triggers_at_one() {
+    assert!(
+        !check(
+            &counters_with(&[(keys::WINS_WITHOUT_HELP, 0)]),
+            &empty_earned()
+        )
+        .contains(&ids::WIN_WITHOUT_HELP)
+    );
+    assert!(
+        check(
+            &counters_with(&[(keys::WINS_WITHOUT_HELP, 1)]),
+            &empty_earned()
+        )
+        .contains(&ids::WIN_WITHOUT_HELP)
+    );
 }
 
 #[test]
