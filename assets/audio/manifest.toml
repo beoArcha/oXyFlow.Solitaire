@@ -25,6 +25,14 @@ file = "music/electro_1.mid"
 sha512 = "4ca03e11ad4b9c5ff14987a8ddf68625d6ea2e9a14be4918d69e91f06701671cef53603215401ccbdebf986342a89dc50733da7c9e4fdb37caf82b756b1b80ef"
 
 [[sound]]
+id = "electro_2"
+kind = "music"
+title = "Raise the Floor"
+tags = ["in-game", "electro"]
+file = "music/electro_2.mid"
+sha512 = "c93cc8a4c59be887f79432b57f007d8b160a13e5612797712eb52bcf7dae3283b8e8e289370895789a517b1def6e8a4d0cbae40bdf16b128b9d151836a53ab06"
+
+[[sound]]
 id = "jazz_1"
 kind = "music"
 title = "Blue Tableau"
