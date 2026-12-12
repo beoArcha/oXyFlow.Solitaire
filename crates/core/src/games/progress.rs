@@ -20,8 +20,8 @@ const FREE_CELL: i32 = 3;
 const LINKED: i32 = 4;
 /// A linked card that also follows the suit of the card beneath it.
 const SAME_SUIT: i32 = 2;
-/// Most positions one hint looks at, both depths together, so a hint stays near a millisecond
-/// (the interface asks for it on every redraw).
+/// Most positions one hint looks at, both depths together, so a hint stays near a millisecond; the
+/// interface asks for it once per position and keeps the answer (T-85).
 const LOOK_BUDGET: usize = 400;
 
 /// How far the table is towards a win; higher is better.

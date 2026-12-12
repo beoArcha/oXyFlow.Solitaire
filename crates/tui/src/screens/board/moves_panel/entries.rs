@@ -238,7 +238,7 @@ impl BoardScreen {
 
     fn waste_quick_to_foundation(&self, session: &Session) -> bool {
         let target = self
-            .waste_move(&session.game().legal_moves())
+            .waste_move(session.legal_moves())
             .and_then(|choice| choice.target);
         target.is_some_and(PileRef::is_foundation)
     }

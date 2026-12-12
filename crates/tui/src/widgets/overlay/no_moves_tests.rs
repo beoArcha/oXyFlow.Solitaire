@@ -36,12 +36,11 @@ fn find_blocked_stock_game(variant: Variant) -> (u64, Vec<Move>) {
         .find_map(|seed| {
             let mut session = Session::new(variant, seed);
             let mut moves = Vec::new();
-            while session.game().legal_moves().contains(&Move::Stock) {
+            while session.legal_moves().contains(&Move::Stock) {
                 session.apply(Move::Stock).ok()?;
                 moves.push(Move::Stock);
             }
-            (!session.game().is_won() && session.game().legal_moves().is_empty())
-                .then_some((seed, moves))
+            (!session.game().is_won() && session.legal_moves().is_empty()).then_some((seed, moves))
         })
         .expect("a deal runs out of moves after exhausting the stock")
 }
@@ -53,16 +52,14 @@ fn find_blocked_tableau_game() -> (Variant, u64, Vec<Move>) {
             let mut session = Session::new(variant, seed);
             let mut moves = Vec::new();
             for _ in 0..40 {
-                let Some(&mv) = session.game().legal_moves().first() else {
+                let Some(&mv) = session.legal_moves().first() else {
                     break;
                 };
                 session.apply(mv).ok()?;
                 moves.push(mv);
             }
-            (!moves.is_empty()
-                && !session.game().is_won()
-                && session.game().legal_moves().is_empty())
-            .then_some((variant, seed, moves))
+            (!moves.is_empty() && !session.game().is_won() && session.legal_moves().is_empty())
+                .then_some((variant, seed, moves))
         })
         .expect("some Russian Solitaire deal blocks")
 }

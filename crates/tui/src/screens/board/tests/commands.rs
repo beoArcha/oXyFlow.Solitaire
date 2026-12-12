@@ -81,7 +81,7 @@ fn a_new_move_after_undo_drops_the_redo_tail() {
 #[test]
 fn the_hint_highlights_its_cards_and_stays_while_repeated() {
     let mut h = start(KLONDIKE, SEED);
-    let Some(Move::Transfer { from, to, .. }) = session(&h).game().hint() else {
+    let Some(Move::Transfer { from, to, .. }) = session(&h).hint() else {
         unreachable!("seed 5 hints a transfer")
     };
     h.type_char('h');
@@ -103,11 +103,11 @@ fn the_hint_highlights_its_cards_and_stays_while_repeated() {
 fn a_stock_hint_names_the_stock() {
     let mut session = oxysol_core::Session::new(KLONDIKE, SEED);
     let mut prefix = Vec::new();
-    while let Some(mv) = session.game().hint().filter(|mv| *mv != Move::Stock) {
+    while let Some(mv) = session.hint().filter(|mv| *mv != Move::Stock) {
         assert_eq!(session.apply(mv), Ok(()));
         prefix.push(mv);
     }
-    assert_eq!(session.game().hint(), Some(Move::Stock));
+    assert_eq!(session.hint(), Some(Move::Stock));
     let mut h = resumed(KLONDIKE, SEED, &prefix);
     h.type_char('h');
     assert_eq!(status(&h), None);

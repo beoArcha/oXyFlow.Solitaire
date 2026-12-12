@@ -42,7 +42,7 @@ fn klondike_seed() -> Option<u64> {
             .filter(|table| table.face_up)
             .map(|table| table.card.suit)
             .collect();
-        let movable = session.game().legal_moves().iter().any(|mv| {
+        let movable = session.legal_moves().iter().any(|mv| {
             matches!(
                 mv,
                 Move::Transfer {

@@ -81,8 +81,7 @@ fn window_open(h: &Harness) -> bool {
 }
 
 fn assert_entries_match_the_engine(h: &Harness) {
-    let game = session(h).game();
-    let legal = game.legal_moves();
+    let legal = session(h).legal_moves();
     let stock = entries(h)
         .into_iter()
         .find(|entry| entry.action == BoardInput::Command(BoardCommand::Stock));
@@ -90,7 +89,7 @@ fn assert_entries_match_the_engine(h: &Harness) {
         stock.is_some_and(|entry| entry.active),
         legal.contains(&Move::Stock)
     );
-    assert_eq!(active(h, BoardCommand::Hint), game.hint().is_some());
+    assert_eq!(active(h, BoardCommand::Hint), session(h).hint().is_some());
     assert_eq!(active(h, BoardCommand::Undo), session(h).can_undo());
     assert_eq!(active(h, BoardCommand::Redo), session(h).can_redo());
     assert!(active(h, BoardCommand::Restart));

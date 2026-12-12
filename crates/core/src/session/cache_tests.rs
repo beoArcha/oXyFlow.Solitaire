@@ -1,0 +1,179 @@
+//! A position answers `legal_moves` and `hint` once, and every change of the position asks again.
+
+use super::*;
+use crate::card::{Card, CardId, Rank, Suit};
+use crate::game::StockStatus;
+use crate::pile::{PileRef, PileSnapshot, TableCard};
+use std::cell::Cell;
+
+const LIMIT: u16 = 3;
+
+thread_local! {
+    /// How often the fake game was asked for its legal moves and for its hint candidates.
+    static ASKS: Cell<(u16, u16)> = const { Cell::new((0, 0)) };
+}
+
+fn asks() -> (u16, u16) {
+    ASKS.with(Cell::get)
+}
+
+fn reset_asks() {
+    ASKS.with(|asks| asks.set((0, 0)));
+}
+
+fn offer(count: u16) -> Move {
+    Move::Transfer {
+        from: PileRef::Waste,
+        to: PileRef::Tableau(u8::try_from(count).unwrap_or(0)),
+        count: 1,
+    }
+}
+
+#[derive(Clone)]
+struct Counted {
+    count: u16,
+}
+
+impl Counted {
+    fn offers(&self) -> Option<Move> {
+        (self.count < LIMIT).then(|| offer(self.count))
+    }
+}
+
+impl Game for Counted {
+    fn apply(&mut self, mv: Move) -> Result<(), MoveError> {
+        if self.offers() != Some(mv) {
+            return Err(MoveError::Unsupported);
+        }
+        self.count += 1;
+        Ok(())
+    }
+
+    fn legal_moves(&self) -> Vec<Move> {
+        ASKS.with(|asks| asks.set((asks.get().0 + 1, asks.get().1)));
+        self.offers().into_iter().collect()
+    }
+
+    fn hint_candidates(&self) -> Vec<Move> {
+        ASKS.with(|asks| asks.set((asks.get().0, asks.get().1 + 1)));
+        self.offers().into_iter().collect()
+    }
+
+    fn fork(&self) -> Box<dyn Game> {
+        Box::new(self.clone())
+    }
+
+    fn is_won(&self) -> bool {
+        false
+    }
+
+    fn piles(&self) -> Vec<PileSnapshot> {
+        let cards = (0..self.count)
+            .map(|id| TableCard {
+                card: Card {
+                    id: CardId(id),
+                    suit: Suit::Diamonds,
+                    rank: Rank::Three,
+                },
+                face_up: true,
+            })
+            .collect();
+        vec![PileSnapshot {
+            pile: PileRef::Waste,
+            cards,
+        }]
+    }
+
+    fn stock_status(&self) -> Option<StockStatus> {
+        None
+    }
+
+    fn forced_finish(&self) -> Option<Vec<Move>> {
+        None
+    }
+}
+
+fn counted_deal(_: Variant, _: u64, _: GameOptions) -> Box<dyn Game> {
+    Box::new(Counted { count: 0 })
+}
+
+fn counted() -> Session {
+    Session::with_dealer(
+        Variant::Klondike(crate::game::DrawCount::One),
+        0,
+        GameOptions::DEFAULT,
+        counted_deal,
+    )
+}
+
+#[test]
+fn one_position_asks_the_game_once() {
+    let session = counted();
+    reset_asks();
+    for _ in 0..4 {
+        assert_eq!(session.hint(), Some(offer(0)));
+        assert_eq!(session.legal_moves(), [offer(0)].as_slice());
+    }
+    assert_eq!(asks(), (1, 1));
+}
+
+#[test]
+fn every_change_asks_again_and_answers_for_the_new_position() {
+    let mut session = counted();
+    assert_eq!(session.hint(), Some(offer(0)));
+    assert_eq!(asks(), (0, 1));
+
+    assert_eq!(session.apply(offer(0)), Ok(()));
+    assert_eq!(session.hint(), Some(offer(1)));
+    assert_eq!(asks(), (0, 2));
+
+    assert!(session.undo());
+    assert_eq!(session.hint(), Some(offer(0)));
+    assert_eq!(asks(), (0, 3));
+
+    assert!(session.redo());
+    assert_eq!(session.hint(), Some(offer(1)));
+    assert_eq!(asks(), (0, 4));
+
+    session.restart();
+    assert_eq!(session.hint(), Some(offer(0)));
+    assert_eq!(asks(), (0, 5));
+}
+
+#[test]
+fn a_new_position_lists_its_moves_once_more() {
+    let mut session = counted();
+    assert_eq!(session.legal_moves(), [offer(0)].as_slice());
+    assert_eq!(asks(), (1, 0));
+
+    assert_eq!(session.apply(offer(0)), Ok(()));
+    assert_eq!(session.legal_moves(), [offer(1)].as_slice());
+    assert_eq!(asks(), (2, 0));
+
+    assert!(session.undo());
+    assert_eq!(session.legal_moves(), [offer(0)].as_slice());
+    assert_eq!(asks(), (3, 0));
+}
+
+#[test]
+fn a_refused_move_keeps_the_answers() {
+    let mut session = counted();
+    assert_eq!(session.hint(), Some(offer(0)));
+    assert_eq!(session.legal_moves(), [offer(0)].as_slice());
+    assert_eq!(asks(), (1, 1));
+
+    assert_eq!(session.apply(offer(1)), Err(MoveError::Unsupported));
+    assert_eq!(session.hint(), Some(offer(0)));
+    assert_eq!(session.legal_moves(), [offer(0)].as_slice());
+    assert_eq!(asks(), (1, 1));
+}
+
+#[test]
+fn the_end_of_the_history_a_refused_undo_and_a_refused_redo_keep_the_answers() {
+    let mut session = counted();
+    assert_eq!(session.hint(), Some(offer(0)));
+    assert!(!session.undo());
+    assert!(!session.redo());
+    assert_eq!(session.hint(), Some(offer(0)));
+    assert_eq!(asks(), (0, 1));
+}

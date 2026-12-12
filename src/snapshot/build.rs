@@ -23,13 +23,13 @@ pub(super) struct Input<'a> {
 /// stock counters.
 pub(super) fn build(session: &Session, view: View, elapsed_seconds: u64) -> Export {
     let piles = session.game().piles();
-    let legal_moves = session.game().legal_moves();
+    let legal_moves = session.legal_moves();
     let input = Input {
         variant: session.variant(),
         options: session.options(),
         elapsed_seconds,
         piles: &piles,
-        legal_moves: &legal_moves,
+        legal_moves,
         stock_status: session.game().stock_status(),
         seed: session.seed(),
         played: session.played(),

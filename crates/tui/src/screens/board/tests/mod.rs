@@ -4,6 +4,7 @@ mod assist;
 mod aura;
 mod aura_look;
 mod bottom_bar_aes;
+mod cache;
 mod commands;
 mod compressed;
 mod counters;
@@ -99,6 +100,8 @@ pub(super) fn resumed(variant: Variant, seed: u64, moves: &[Move]) -> Harness {
     h
 }
 
+/// The positions after the game's own hints, not the session's: a fixture that must reach a stuck
+/// or a won position, which the session's filtered hint does not promise.
 pub(super) fn hint_moves(variant: Variant, seed: u64) -> Vec<Move> {
     let mut session = Session::new(variant, seed);
     let mut moves = Vec::new();
@@ -134,7 +137,7 @@ pub(super) fn session(h: &Harness) -> &Session {
 }
 
 pub(super) fn legal(h: &Harness) -> Vec<Move> {
-    session(h).game().legal_moves()
+    session(h).legal_moves().to_vec()
 }
 
 pub(super) fn put_cursor(h: &mut Harness, pile: PileRef) {

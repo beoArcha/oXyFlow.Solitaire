@@ -4,6 +4,7 @@
 use crate::game::{Game, GameOptions, Variant, deal_with};
 use crate::moves::{Move, MoveError};
 use serde::{Deserialize, Serialize};
+use std::cell::OnceCell;
 use thiserror::Error;
 
 mod position;
@@ -53,6 +54,16 @@ pub struct Session {
     /// The key of every position from the deal up to `moves.len()`: as many entries as moves plus
     /// one, so the positions the game has had so far are `..=cursor` (T-85).
     positions: Vec<u64>,
+    /// What this position answers, kept until the position changes (T-85).
+    answers: Answers,
+}
+
+/// The answers of one position, worked out at the first question. A new position gets an empty
+/// set, so nothing computed for the old one can leak into it.
+#[derive(Default)]
+struct Answers {
+    legal_moves: OnceCell<Vec<Move>>,
+    hint: OnceCell<Option<Move>>,
 }
 
 fn replay(
@@ -61,13 +72,19 @@ fn replay(
     seed: u64,
     options: GameOptions,
     moves: &[Move],
+    keys: bool,
 ) -> Result<(Box<dyn Game>, Vec<u64>), RestoreError> {
     let mut game = dealer(variant, seed, options);
-    let mut positions = vec![position_key(&game.piles())];
+    let mut positions = Vec::new();
+    if keys {
+        positions.push(position_key(&game.piles()));
+    }
     for (index, &mv) in moves.iter().enumerate() {
         game.apply(mv)
             .map_err(|source| RestoreError::MoveRejected { index, source })?;
-        positions.push(position_key(&game.piles()));
+        if keys {
+            positions.push(position_key(&game.piles()));
+        }
     }
     Ok((game, positions))
 }
@@ -101,6 +118,7 @@ impl Session {
             moves: Vec::new(),
             cursor: 0,
             positions,
+            answers: Answers::default(),
         }
     }
 
@@ -129,9 +147,9 @@ impl Session {
             });
         }
         let applied = moves.get(..cursor).unwrap_or_default();
-        let (game, applied_positions) = replay(dealer, variant, seed, options, applied)?;
+        let (game, applied_positions) = replay(dealer, variant, seed, options, applied, true)?;
         let positions = if cursor < moves.len() {
-            replay(dealer, variant, seed, options, &moves)?.1
+            replay(dealer, variant, seed, options, &moves, true)?.1
         } else {
             applied_positions
         };
@@ -144,6 +162,7 @@ impl Session {
             moves,
             cursor,
             positions,
+            answers: Answers::default(),
         })
     }
 
@@ -167,6 +186,7 @@ impl Session {
         self.cursor = self.moves.len();
         self.positions.truncate(self.cursor);
         self.positions.push(position_key(&self.game.piles()));
+        self.position_changed();
         Ok(())
     }
 
@@ -176,12 +196,19 @@ impl Session {
             return false;
         };
         let applied = self.moves.get(..target).unwrap_or_default();
-        let Ok((game, _)) = replay(self.dealer, self.variant, self.seed, self.options, applied)
-        else {
+        let Ok((game, _)) = replay(
+            self.dealer,
+            self.variant,
+            self.seed,
+            self.options,
+            applied,
+            false,
+        ) else {
             return false;
         };
         self.game = game;
         self.cursor = target;
+        self.position_changed();
         true
     }
 
@@ -194,6 +221,7 @@ impl Session {
             return false;
         }
         self.cursor += 1;
+        self.position_changed();
         true
     }
 
@@ -226,6 +254,7 @@ impl Session {
         self.cursor = 0;
         self.positions.clear();
         self.positions.push(position_key(&self.game.piles()));
+        self.position_changed();
     }
 
     /// The current game, read-only; every change goes through [`Session::apply`].
@@ -233,10 +262,23 @@ impl Session {
         self.game.as_ref()
     }
 
+    /// Every move the game allows now, as [`Game::legal_moves`] gives them. Worked out at the
+    /// first question and kept until the position changes.
+    pub fn legal_moves(&self) -> &[Move] {
+        self.answers
+            .legal_moves
+            .get_or_init(|| self.game.legal_moves())
+    }
+
     /// The best hint that does not return to a position this game has already had: the first of
     /// [`Game::hint_candidates`] whose result is not among the positions so far. `None` when every
-    /// candidate repeats. Pure: neither the game nor the history changes.
+    /// candidate repeats. Pure: neither the game nor the history changes, and the answer is
+    /// worked out at the first question and kept until the position changes.
     pub fn hint(&self) -> Option<Move> {
+        *self.answers.hint.get_or_init(|| self.find_hint())
+    }
+
+    fn find_hint(&self) -> Option<Move> {
         self.game.hint_candidates().into_iter().find(|&mv| {
             let mut next = self.game.fork();
             next.apply(mv)
@@ -249,6 +291,10 @@ impl Session {
             .get(..=self.cursor)
             .unwrap_or_default()
             .contains(&key)
+    }
+
+    fn position_changed(&mut self) {
+        self.answers = Answers::default();
     }
 
     /// The moves that finish the current game when it is a certain win, see
@@ -274,5 +320,7 @@ impl Session {
     }
 }
 
+#[cfg(test)]
+mod cache_tests;
 #[cfg(test)]
 mod tests;
