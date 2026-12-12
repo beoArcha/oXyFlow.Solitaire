@@ -8,11 +8,12 @@ use super::BridgeSession;
 use super::ProtocolError;
 use super::capture::{self, JsonRequest};
 use super::describe;
+use super::events::diff_events;
 use super::export;
 use super::input_map::{StartTarget, build_start_config, parse_key_event, parse_mouse_inputs};
 use super::protocol::{
-    BridgeEvent, CaptureArgs, KeyArgs, MouseArgs, ResizeArgs, Response, SnapshotArgs, StartArgs,
-    TickArgs, diff_events,
+    BridgeEvent, CaptureArgs, ExportArgs, KeyArgs, MouseArgs, ResizeArgs, Response, SnapshotArgs,
+    StartArgs, TickArgs,
 };
 
 impl BridgeSession {
@@ -137,11 +138,27 @@ impl BridgeSession {
         capture::validate(Some(&capture))?;
         let json = args.json_path.as_ref().map(|path| JsonRequest {
             path: path.clone(),
-            view: args.view.unwrap_or(export::DEFAULT_VIEW),
+            view: args.view.unwrap_or(export::DEFAULT_VIEW_BESIDE_PICTURE),
         });
         let headless = self.headless.as_ref().ok_or(ProtocolError::NotStarted)?;
         let response = response_of(headless, Vec::new(), args.include_text, args.include_state);
         self.finish(response, Some(&capture), json.as_ref())
+    }
+
+    pub(super) fn handle_export(&mut self, args: ExportArgs) -> Result<Response, ProtocolError> {
+        if self.script.is_enabled() {
+            return Err(ProtocolError::ExportInScript);
+        }
+        let headless = self.headless.as_ref().ok_or(ProtocolError::NotStarted)?;
+        let mut response = response_of(headless, Vec::new(), false, true);
+        match export::command_text(headless, args.view, args.format) {
+            Ok(text) => response.export = Some(text),
+            Err(err) => {
+                response.ok = false;
+                response.error = Some(describe(&err));
+            }
+        }
+        Ok(response)
     }
 
     pub(super) fn handle_quit(&self) -> Response {
@@ -156,6 +173,7 @@ impl BridgeSession {
                 events: vec![BridgeEvent::Quit],
                 images: Vec::new(),
                 json: None,
+                export: None,
                 warnings: Vec::new(),
             },
         }
@@ -219,6 +237,7 @@ fn step_response(
         events,
         images: Vec::new(),
         json: None,
+        export: None,
         warnings: headless.warnings().to_vec(),
     }
 }
@@ -238,6 +257,7 @@ fn response_of(
         events,
         images: Vec::new(),
         json: None,
+        export: None,
         warnings: headless.warnings().to_vec(),
     }
 }
