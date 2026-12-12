@@ -167,6 +167,7 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool) {
         now: Instant::now(),
         font: FontFacts::default(),
         notice: None,
+        playing_sample: None,
     };
     let modal = Modal::no_moves(can_undo);
     let mut terminal = Terminal::new(TestBackend::new(AREA.width, AREA.height)).expect("term");

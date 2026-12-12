@@ -64,6 +64,7 @@ fn make_ctx<'a>(
         now: Instant::now(),
         font: FontFacts::default(),
         notice: None,
+        playing_sample: None,
     }
 }
 
@@ -131,6 +132,7 @@ fn check_blocked_fit_100x30(locale: Locale, caps: TerminalCaps, styles: &[StyleI
         now: Instant::now(),
         font: FontFacts::default(),
         notice: None,
+        playing_sample: None,
     };
     let mut screen = SettingsScreen::new();
     let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
@@ -179,6 +181,7 @@ fn scrollbar_drag_and_last_blocked_rows_keep_reachable_focus_and_show_tail() {
                 first_shown: offset,
                 columns: 80,
                 typed: None,
+                on_sound_tab: false,
             },
             &mut sound_rows,
             &ctx,

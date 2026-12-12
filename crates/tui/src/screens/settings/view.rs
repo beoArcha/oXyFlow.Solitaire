@@ -7,7 +7,9 @@ use ratatui::widgets::{Paragraph, Wrap};
 
 use super::arrows::{Arrows, glyphs, locate};
 use super::dependencies::is_blocked;
+use super::listen::{draw_icon, sample_for};
 use super::options::{Field, SoundField};
+use super::tabs::Tab;
 use super::typed_value::TypedValue;
 use super::values::{
     ARROWS_FRAMING, BLOCKED_FRAMING, MIN_LEADERS, PLAIN_FRAMING, is_unavailable, label_width,
@@ -25,11 +27,16 @@ use crate::widgets::sound_row::SoundRow;
 pub(super) const CHROME_ROWS: u16 = 10;
 /// Columns of the focus marker and the space after it at the start of a row.
 const MARKER_COLUMNS: u16 = 2;
+/// Columns of the listen button at the right end of a Sound row: `[►]`.
+pub(super) const LISTEN_BUTTON_COLUMNS: u16 = 3;
+/// Columns the Sound tab always reserves at the right end of its rows: the gap and the button.
+pub(super) const LISTEN_RESERVE_COLUMNS: u16 = LISTEN_BUTTON_COLUMNS + 1;
 
 pub(super) struct DrawnList {
     pub rows: Vec<(usize, Rect)>,
     pub arrows: Option<Arrows>,
     pub track: Rect,
+    pub listen: Vec<(usize, Rect)>,
 }
 
 pub(super) struct ListView<'a> {
@@ -38,6 +45,7 @@ pub(super) struct ListView<'a> {
     pub first_shown: usize,
     pub columns: u16,
     pub typed: Option<&'a TypedValue>,
+    pub on_sound_tab: bool,
 }
 
 pub(super) fn is_unavailable_field(field: Field, ctx: &ViewCtx<'_>) -> bool {
@@ -118,12 +126,17 @@ pub(super) fn list_width(
     ctx: &ViewCtx<'_>,
 ) -> u16 {
     let widest_label = label_width(fields);
-    fields
+    let widest = fields
         .iter()
         .map(|field| row_width(*field, widest_label, columns, typed, ctx))
         .max()
-        .unwrap_or_default()
-        .min(columns)
+        .unwrap_or_default();
+    let reserve = if fields == Tab::Sound.fields() {
+        LISTEN_RESERVE_COLUMNS
+    } else {
+        0
+    };
+    widest.saturating_add(reserve).min(columns)
 }
 
 pub(super) fn draw_title(
@@ -162,6 +175,7 @@ pub(super) fn draw_list(
         first_shown,
         columns,
         typed,
+        on_sound_tab,
     } = view;
     for row in sound_rows.iter_mut() {
         row.prepare_draw();
@@ -186,6 +200,7 @@ pub(super) fn draw_list(
         rows: Vec::new(),
         arrows: None,
         track,
+        listen: Vec::new(),
     };
     let visible = fields.get(first_shown..).unwrap_or_default();
     for (offset, field) in visible.iter().copied().enumerate() {
@@ -200,6 +215,12 @@ pub(super) fn draw_list(
         let blocked = is_blocked(field, ctx);
         let text = row_text(field, fields, focused, columns, typed, ctx);
         let cell = Rect::new(area.x, area.y + dy, row_width, 1);
+        let text_width = if on_sound_tab {
+            row_width.saturating_sub(LISTEN_RESERVE_COLUMNS)
+        } else {
+            row_width
+        };
+        let text_cell = Rect::new(cell.x, cell.y, text_width, 1);
         let style = if focused {
             ctx.theme.focus()
         } else if blocked || is_unavailable_field(field, ctx) {
@@ -208,16 +229,33 @@ pub(super) fn draw_list(
             ctx.theme.base()
         };
         if focused && !blocked && !field.is_sound_row() {
-            drawn.arrows = locate(index, &text, cell, glyphs(ctx));
+            drawn.arrows = locate(index, &text, text_cell, glyphs(ctx));
         }
-        drawn.rows.push((index, cell));
+        drawn.rows.push((index, text_cell));
         if let Field::Sound(SoundField::Slider(slider)) = field
             && !blocked
             && let Some(row) = sound_rows.get_mut(slider.slot())
         {
-            row.draw(frame, cell, &text, style);
+            row.draw(frame, text_cell, &text, style);
         } else {
-            frame.render_widget(Paragraph::new(Line::styled(text, style)), cell);
+            frame.render_widget(Paragraph::new(Line::styled(text, style)), text_cell);
+        }
+        if on_sound_tab
+            && !blocked
+            && text_width.saturating_add(LISTEN_RESERVE_COLUMNS) <= row_width
+            && sample_for(field, ctx.settings, ctx.audio_status).is_some()
+        {
+            let playing = ctx
+                .playing_sample
+                .is_some_and(|(playing_field, _)| playing_field == field);
+            let icon = Rect::new(
+                cell.x.saturating_add(text_width).saturating_add(1),
+                cell.y,
+                LISTEN_BUTTON_COLUMNS,
+                1,
+            );
+            draw_icon(frame, icon, playing, focused, style, ctx);
+            drawn.listen.push((index, icon));
         }
     }
     for row in sound_rows.iter_mut() {

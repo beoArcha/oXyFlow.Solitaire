@@ -75,6 +75,10 @@ pub struct Glyphs {
     pub not_favourite: &'static str,
     /// Sign of an achievement that has not been earned yet.
     pub achievement_unearned: &'static str,
+    /// The listen button of a silent sample, inside its brackets.
+    pub listen_play: &'static str,
+    /// The listen button of a playing sample, inside its brackets.
+    pub listen_stop: &'static str,
     pub border: BorderType,
 }
 
@@ -110,6 +114,8 @@ const UNICODE: Glyphs = Glyphs {
     favourite: "♥",
     not_favourite: "·",
     achievement_unearned: "·",
+    listen_play: "►",
+    listen_stop: "■",
     border: BorderType::Plain,
 };
 
@@ -145,6 +151,8 @@ const ASCII: Glyphs = Glyphs {
     favourite: "!",
     not_favourite: ".",
     achievement_unearned: "-",
+    listen_play: ">",
+    listen_stop: "#",
     border: BorderType::Plain,
 };
 
@@ -227,6 +235,15 @@ impl Glyphs {
             icon.unicode
         } else {
             icon.ascii
+        }
+    }
+
+    /// The listen button sign: play while silent, stop while this row's sample plays.
+    pub const fn listen_icon(&self, playing: bool) -> &'static str {
+        if playing {
+            self.listen_stop
+        } else {
+            self.listen_play
         }
     }
 

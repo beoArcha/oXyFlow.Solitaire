@@ -421,6 +421,12 @@ canonical rows are listed in `screens/settings/tab_fields.rs`. A row changes wit
 when it is unavailable (`is_unavailable` in `screens/settings/values.rs`), and rows under a switch that is off are
 skipped (`screens/settings/dependencies.rs`).
 
+Every row of the Sound tab that has a sample ends with a listen button of three columns (`[►]` silent,
+`[■]` while its sample plays, ASCII `[>]`/`[#]`; the playing form is also `Accent` and bold). The button
+column is always reserved on the Sound tab, so rows never move. A click on it focuses the row and plays
+or stops its sample without changing the row's value, as `p` does; with Sound off, no device or a build
+without sound there is no button (`screens/settings/listen.rs`, `screens/settings/view.rs`).
+
 | Row (`Field`) | Options | Default | Notes | Source | Changed by |
 |---|---|---|---|---|---|
 | Language | nine locales | en-US | tabs Popular and Screen | `i18n/locale.rs` (`offered`); `settings.rs` | own setting (language) |
