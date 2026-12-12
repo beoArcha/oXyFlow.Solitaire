@@ -2,13 +2,41 @@
 
 `oxysol --dev-mcp` (feature `dev-mcp`, decision T-78) serves one headless oXySol session over the Model Context Protocol on stdio. The same bridge commands as `--dev-bridge` drive it (see [`docs/tech/dev-bridge.md`](../../docs/tech/dev-bridge.md#mcp---dev-mcp-decision-t-78)); `--dev-bridge` itself is unchanged. Default and release builds do not know the flag and do not build this package.
 
-Build and run it with:
+## Starting it from this repository
 
-```sh
-cargo run --features dev-mcp -- --dev-mcp
+The repository registers the server for its agents in `.mcp.json` at its root, in the Claude Code project format:
+
+```json
+{
+  "mcpServers": {
+    "oxysol": {
+      "command": "cargo",
+      "args": [
+        "run",
+        "-q",
+        "--features",
+        "dev-mcp",
+        "--target-dir",
+        "target/mcp",
+        "--",
+        "--dev-mcp"
+      ]
+    }
+  }
+}
 ```
 
-or point your MCP client at a built binary, for example `target/debug/oxysol` (Windows: `target\debug\oxysol.exe`). One process is one game: the client starts the process, and the `quit` tool (or end of input) ends it.
+The command holds no machine path, so it works in every checkout, and every client that starts a project-level server from the repository root finds it there.
+
+`--target-dir target/mcp` gives the server a target folder of its own. On Windows a running server keeps its program file open, and a build into the shared `target/` would fail to replace `oxysol.exe` while the server runs; `target/mcp` lies under `target/`, which git ignores. `-q` keeps cargo quiet: cargo's own messages would go to `stderr`, and `stdout` carries the protocol only.
+
+The first start compiles every dependency into an empty `target/mcp`: 461 s on Windows in the P8-74 trial (2026-12-12), about 8 minutes. Later starts reuse the folder and answer the client's `initialize` after 0.6 s. A client that gives up waiting during the first start is served by a build made before it:
+
+```sh
+cargo build --features dev-mcp --target-dir target/mcp
+```
+
+One process is one game, and the process runs the code of the build it was started from: after a change to the game, restart the server (reconnect the client) to see the new screens.
 
 ## Tools
 
@@ -21,38 +49,38 @@ or point your MCP client at a built binary, for example `target/debug/oxysol` (W
 | `get_logs(tail = 50, warnings_only = false)` | Returns the last `tail` bridge **responses** recorded by the server (ring buffer of 200: `frame_id`, `events`, `warnings`, `error`); `warnings_only` keeps only responses that carried warnings. These are not `--dev-log` file lines. |
 | `quit` | Ends the session cleanly and stops the server; the process exits after this call. |
 
+## Which tool when
+
+- `new_game` first: it starts the session, and one process holds one game.
+- `step` to play: keys, mouse clicks, `action` ids from the state, `resize`, `tick`. Read the text frame with `include_text` when the words matter; a batch of up to 32 actions keeps the calls down.
+- `capture_screenshot` when the look matters: layout, colour, a focus marker or a picture around a dialog. Text alone cannot show them.
+- `get_state` when the rules of the position matter: every pile, the legal moves as codes, the counters. Ask for `view: "full"` only when a player must not see the hidden cards.
+- `get_logs` when a step failed and its answer was not kept: the last responses are still there.
+- `quit` to end the process; closing the client's input ends it too.
+
 ## Registering the server in a client
 
-In every client the launch command is the same: the `oxysol` binary built with `--features dev-mcp`, with the single argument `--dev-mcp`. Use an absolute path to the binary; below it is written as `oxysol`.
+In every client the launch command is the `.mcp.json` one, run from the repository root:
+
+```text
+cargo run -q --features dev-mcp --target-dir target/mcp -- --dev-mcp
+```
+
+A client that cannot start a process through cargo starts the built binary instead: `target/mcp/debug/oxysol` (Windows: `target\mcp\debug\oxysol.exe`), with the single argument `--dev-mcp`.
 
 ### Claude Code (verified)
 
-Claude Code's documentation describes local stdio servers added with `claude mcp add <name> -- <command> [args...]` (everything after `--` goes to the server), or an `mcpServers` entry in `.mcp.json`:
+Claude Code's documentation describes local stdio servers added with `claude mcp add <name> -- <command> [args...]` (everything after `--` goes to the server), or an `mcpServers` entry in `.mcp.json`. The repository root already holds that entry, so a Claude Code session started in the repository sees the server; to add the same one to another project:
 
 ```sh
-claude mcp add oxysol -- oxysol --dev-mcp
-```
-
-```json
-{
-  "mcpServers": {
-    "oxysol": {
-      "command": "oxysol",
-      "args": ["--dev-mcp"]
-    }
-  }
-}
+claude mcp add oxysol -- cargo run -q --features dev-mcp --target-dir target/mcp -- --dev-mcp
 ```
 
 Source: <https://code.claude.com/docs/en/mcp> (checked 2026-12-10).
 
 ### VS Code (verified flow, file format not quoted)
 
-VS Code's current documentation registers a local server through the guided flow — *MCP: Add Server* from the Command Palette, *Command (stdio)*, the launch command, and a server ID such as `oxysol` — with the configuration stored globally or, for sharing, in the workspace-root `.mcp.json`. The launch command to enter is:
-
-```text
-oxysol --dev-mcp
-```
+VS Code's current documentation registers a local server through the guided flow — *MCP: Add Server* from the Command Palette, *Command (stdio)*, the launch command, and a server ID such as `oxysol` — with the configuration stored globally or, for sharing, in the workspace-root `.mcp.json`. The launch command to enter is the one above.
 
 Source: <https://code.visualstudio.com/docs/copilot/customization/mcp-servers> (checked 2026-12-10). The JSON fields of the workspace file were not quoted on that page, so this README does not invent them; let the guided flow write the file.
 

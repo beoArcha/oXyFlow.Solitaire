@@ -210,6 +210,12 @@ target viewports (`80x24`, `100x30`, `120x40`, `160x50`), run `cargo xtask-art s
 (`stills.rs`, `motion.rs`); alternative texts are in `labels.rs`. The command depends on `oxysol-tui`,
 `oxysol-core` and `ratatui`; the TUI exposes nothing extra for it.
 
+To look at the real screens of a changed build from an agent, drive the game's own MCP server, which the repository
+registers in `.mcp.json` ([`dev/mcp-server/README.md`](../../dev/mcp-server/README.md): `new_game`, `step`, a
+screenshot, the state with its layout warnings); an agent without MCP drives the same session with
+`--dev-bridge` ([dev-bridge.md](dev-bridge.md)). Either process runs the build it was started from, so restart it
+after a change.
+
 ## Versions (T-21, R-23)
 
 The version is `major.minor.patch`.
