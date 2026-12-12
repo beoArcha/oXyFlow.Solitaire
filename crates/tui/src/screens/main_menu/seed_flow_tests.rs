@@ -64,8 +64,7 @@ fn variant_without_curated_deals() -> Option<Variant> {
 }
 
 fn open_game_list(h: &mut Harness) {
-    h.press(KeyCode::Down);
-    h.press(KeyCode::Enter);
+    h.open_menu_entry("new_game_from_seed");
 }
 
 #[test]

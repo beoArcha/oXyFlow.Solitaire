@@ -1,6 +1,4 @@
-use ratatui::crossterm::event::KeyCode;
-
-use super::support::{STATISTICS_ITEM, three_games};
+use super::support::three_games;
 use crate::app::{Screen, Zone};
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::Settings;
@@ -9,10 +7,7 @@ use crate::test_support::{Harness, TRUE_COLOR};
 
 fn open(storage: MemoryStorage, zone: Zone, height: u16) -> Harness {
     let mut h = Harness::with_zone(storage, TRUE_COLOR, 100, height, zone);
-    for _ in 0..STATISTICS_ITEM {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
+    h.open_menu_entry("stats");
     assert_eq!(h.app.screen(), Screen::Stats);
     h
 }

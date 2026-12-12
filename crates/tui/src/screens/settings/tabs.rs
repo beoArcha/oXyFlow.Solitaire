@@ -1,6 +1,8 @@
 //! The tabs of the settings screen and their bar.
 
 use ratatui::Frame;
+#[cfg(any(test, feature = "dev"))]
+use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
@@ -86,6 +88,14 @@ impl Tab {
             Tab::Sound | Tab::Gameplay => false,
         }
     }
+}
+
+/// The `Tab` presses that take the bar from the tab at `from` to the tab at `to`, wrapping at the
+/// last.
+#[cfg(any(test, feature = "dev"))]
+pub fn tab_keys(from: usize, to: usize) -> Vec<KeyCode> {
+    let steps = (to + Tab::ALL.len() - from) % Tab::ALL.len();
+    vec![KeyCode::Tab; steps]
 }
 
 /// Clickable rectangles recorded when drawing the tab bar.

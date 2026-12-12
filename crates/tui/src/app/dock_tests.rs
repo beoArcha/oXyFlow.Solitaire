@@ -8,12 +8,6 @@ fn harness(width: u16, height: u16) -> Harness {
     Harness::with(MemoryStorage::new(), TRUE_COLOR, width, height)
 }
 
-fn start_first_game(h: &mut Harness) {
-    h.press(KeyCode::Enter);
-    h.press(KeyCode::Enter);
-    h.lines();
-}
-
 fn pick_up_a_card(h: &mut Harness) -> bool {
     for _ in 0..4 {
         for key in [
@@ -40,7 +34,7 @@ fn column_of(h: &mut Harness, needle: &str) -> Option<u16> {
 #[test]
 fn the_help_window_docks_at_the_right_at_130_by_40() {
     let mut h = harness(130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     h.type_char('d');
     let column = column_of(&mut h, "Dock: right");
@@ -51,7 +45,7 @@ fn the_help_window_docks_at_the_right_at_130_by_40() {
 #[test]
 fn the_help_window_docks_at_the_left_at_200_by_60() {
     let mut h = harness(200, 60);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     h.type_char('d');
     h.type_char('d');
@@ -63,7 +57,7 @@ fn the_help_window_docks_at_the_left_at_200_by_60() {
 #[test]
 fn a_narrow_screen_keeps_the_window_centred_with_a_note() {
     let mut h = harness(100, 30);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     h.type_char('d');
     assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
@@ -86,7 +80,7 @@ fn clicking_the_first_cell_of_the_drawn_dock_label_on_a_narrow_screen_toggles_th
             ..Settings::default()
         });
         let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
-        start_first_game(&mut h);
+        h.start_first_game();
         h.type_char('?');
         let (column, row) = h.find(&label).expect("drawn centre dock button");
         h.click(column, row);
@@ -103,7 +97,7 @@ fn the_chosen_side_is_remembered_in_the_settings() {
         ..Settings::default()
     });
     let mut h = Harness::with(storage, TRUE_COLOR, 130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     assert!(column_of(&mut h, "Dock: left").is_some_and(|column| column < 30));
     let saved = h.storage.borrow().settings.as_ref().map(|s| s.help_dock);
@@ -113,7 +107,7 @@ fn the_chosen_side_is_remembered_in_the_settings() {
 #[test]
 fn the_board_keeps_the_keys_while_the_docked_window_is_open() {
     let mut h = harness(130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     h.type_char('d');
     assert!(h.app.modal().is_some());
@@ -130,7 +124,7 @@ fn f6_focuses_the_docked_window_and_tab_then_steps_its_tabs() {
     use crate::widgets::overlay::HelpTab;
 
     let mut h = harness(130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     h.type_char('d');
     h.press(KeyCode::F(6));
@@ -150,7 +144,7 @@ fn f6_focuses_the_docked_window_and_tab_then_steps_its_tabs() {
 #[test]
 fn question_mark_closes_a_docked_window_the_board_has_the_keys_of() {
     let mut h = harness(130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     h.type_char('d');
     h.type_char('?');
@@ -160,7 +154,7 @@ fn question_mark_closes_a_docked_window_the_board_has_the_keys_of() {
 #[test]
 fn a_click_on_the_placement_button_cycles_the_side_and_keeps_the_window_open() {
     let mut h = harness(130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     let key = crate::input::primary_key(crate::action::DockCommand::Toggle).unwrap_or_default();
     let label = crate::i18n::tf(
@@ -179,7 +173,7 @@ fn a_click_on_the_placement_button_cycles_the_side_and_keeps_the_window_open() {
 #[test]
 fn a_click_inside_the_docked_window_gives_it_the_focus() {
     let mut h = harness(130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     h.type_char('d');
     h.click(115, 20);
@@ -191,7 +185,7 @@ fn a_click_inside_the_docked_window_gives_it_the_focus() {
 #[test]
 fn the_wheel_outside_the_docked_window_does_not_reach_it() {
     let mut h = harness(130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     h.type_char('d');
     h.send(Input::Mouse(MouseEvent {
@@ -207,7 +201,7 @@ fn the_wheel_outside_the_docked_window_does_not_reach_it() {
 #[test]
 fn esc_closes_a_docked_help_window_before_the_board_when_nothing_is_picked() {
     let mut h = harness(130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     h.type_char('d');
     h.press(KeyCode::Esc);
@@ -218,7 +212,7 @@ fn esc_closes_a_docked_help_window_before_the_board_when_nothing_is_picked() {
 #[test]
 fn esc_puts_a_picked_card_back_and_keeps_the_docked_help_window_open() {
     let mut h = harness(130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     h.type_char('d');
     assert!(pick_up_a_card(&mut h));
@@ -231,7 +225,7 @@ fn esc_puts_a_picked_card_back_and_keeps_the_docked_help_window_open() {
 #[test]
 fn esc_without_a_docked_help_window_still_leaves_the_board_for_the_menu() {
     let mut h = harness(130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
     assert_eq!(h.app.screen(), Screen::MainMenu);
@@ -240,7 +234,7 @@ fn esc_without_a_docked_help_window_still_leaves_the_board_for_the_menu() {
 #[test]
 fn docked_switching_tabs_keeps_scroll_of_keys_and_rules() {
     let mut h = harness(130, 40);
-    start_first_game(&mut h);
+    h.start_first_game();
     h.type_char('?');
     h.type_char('d');
     h.press(KeyCode::F(6));

@@ -283,8 +283,7 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
     set_locale(Locale::EnUs);
     let mut h = harness_for(Locale::EnUs, InterfaceSize::XL, (100, 30));
     h.app.apply(Effect::Goto(Screen::Settings));
-    h.press(KeyCode::Tab);
-    h.press(KeyCode::Tab);
+    h.open_settings_tab("screen");
     let screen_tab = crate::screens::settings::tabs::Tab::Screen;
     let target = screen_tab
         .fields()

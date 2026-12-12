@@ -121,10 +121,7 @@ fn main_menu_and_help_are_all_wgl4() {
 #[test]
 fn settings_screen_is_all_wgl4() {
     let mut h = Harness::new();
-    for _ in 0..4 {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
+    h.open_menu_entry("settings");
     h.lines();
     assert_buffer_wgl4(h.terminal.backend().buffer());
 }
@@ -143,10 +140,7 @@ fn achievements_screen_is_all_wgl4() {
         Ok(true)
     ));
     let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
-    for _ in 0..3 {
-        h.press(KeyCode::Down);
-    }
-    h.press(KeyCode::Enter);
+    h.open_menu_entry("achievements");
     h.lines();
     assert_buffer_wgl4(h.terminal.backend().buffer());
 }

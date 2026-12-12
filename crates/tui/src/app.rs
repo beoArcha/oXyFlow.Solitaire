@@ -176,6 +176,18 @@ impl App {
     }
 
     #[cfg(test)]
+    pub(crate) fn menu_index(&self) -> Option<usize> {
+        (self.screen == Screen::MainMenu)
+            .then(|| self.screens.menu.focused_index())
+            .flatten()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn has_saved_game(&self) -> bool {
+        self.saved.is_some()
+    }
+
+    #[cfg(test)]
     pub(crate) fn game_select_focused_variant(&self) -> Option<oxysol_core::Variant> {
         self.screens
             .select
