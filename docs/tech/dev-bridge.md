@@ -30,11 +30,29 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 | `start` | `cols` and `rows` (`120` and `40`; in a script, the `--dev-viewport` value of each one that is not named), `game` (`"menu"` or variant slug), `seed`, `ascii` (`false`), `colors` (`"truecolor"`), `lang` (`"en-US"`), `theme` (`"dark"`), `include_text` (`false`), `include_state` (`true`), `capture` | Creates or replaces the headless session at `frame_id: 0`. Game slugs include `klondike`, `klondike_three`, `spider`, `spider_two`, `spider_four`, `freecell`, `pyramid`, `pyramid_classic`, `yukon`, `yukon_russian`, `yukon_alaska`, `yukon_moosehide`, `yukon_australian`, `golf`, `tripeaks`. |
 | `key` | `key`, `modifiers` (`[]`: `"shift"`, `"ctrl"`, `"alt"`), `include_text` (`false`), `include_state` (`true`), `capture` | Sends a single key event and steps one frame. Named keys: `Enter`, `Esc`, `Tab`, `BackTab`, `Space`, `Backspace`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Delete`, `Insert`, `F1`–`F12`, or any single character. An upper-case letter without modifiers is sent with Shift, so `"R"` is Restart and `"r"` is Redo. |
 | `mouse` | `action` (`"move"`, `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`), `x`, `y`, `modifiers` (`[]`), `include_text` (`false`), `include_state` (`true`), `capture` | Dispatches mouse events in a single command without wall-clock waits. |
+| `action` | `id`, `include_text` (`false`), `include_state` (`true`), `capture` | Selects and opens the menu entry or the settings tab `id` by the keys a player presses: `Down`/`Up` to the entry and `Enter`, or `Tab` to the tab. The ids are the ones the state reports in `actions`, described under [Actions by id](#actions-by-id). |
 | `resize` | `cols`, `rows`, `include_text` (`false`), `include_state` (`true`), `capture` | Resizes `TestBackend` and emits a `resized` event. |
 | `tick` | `ms` (`0`), `include_text` (`false`), `include_state` (`true`), `capture` | Advances `VirtualClock` deterministically and steps one tick. |
 | `snapshot` | `include_text` (`true`), `include_state` (`true`), `svg_path`, `png_path`, `json_path`, `view` (`"full"`), `scale` (`1`), `name` | Returns the current `frame_id`, optional rendered screen text, and `UiSnapshot` without advancing state; with `svg_path` or `png_path` it also writes the frame, and with `json_path` the export of the game (see [Image files](#image-files)). `name` is only for a script run (see [Running a script](#running-a-script)). |
 | `export` | `view` (`"player"`), `format` (`"json"`) | Answers with the export of the game ([Snapshot export](snapshot.md)) as text in the `export` field of the response, with the state, without advancing the frame. Unlike `snapshot`'s `json_path`, whose view defaults to `"full"`, `view` here defaults to `"player"` and `format` to `"json"`; `"full"` and `"toml"` are answers only when asked for. A frame without a game (see [Image files](#image-files) for what counts as a game) is `ok: false` (`no game is running to export`) with the state still included. In a script `export` is refused (see [Running a script](#running-a-script)). |
 | `quit` | — | Emits a `quit` event and terminates the bridge loop cleanly. |
+
+## Actions by id
+
+`action` reaches a screen entry by its name, never by a count of key presses: a script that wants the settings says `settings`, so an entry added above it moves the presses, not the name. The ids come from the screen's own list — `MenuItem` of the main menu and `Tab` of the settings — and every state reports that list in `actions`, in the order the screen draws it. `actions` is the list a script reads; this page does not repeat it.
+
+`actions` is `null` on the board, on the game picker, on the statistics and on the achievements screens: those have no entries to name, and `action` is refused there. An entry the screen knows but does not offer now stays in the list with `"available": false` (today the Resume of the main menu before a game is saved).
+
+The command presses the keys and steps one frame per key, so `frame_id` advances by the number of presses: an entry takes one `Down` or `Up` per row between the focused entry and the wanted one, then `Enter`; a tab takes one `Tab` per tab between the open one and the wanted one, wrapping at the last. The response is the last frame's, with the events of the whole command and the layout warnings of **every** frame it drew, each finding once (the same code, place and message describe one problem, however many frames it appears in), as for `mouse`. Before `Enter` the command checks that the entry has the focus, and after it that the screen, the page or the window changed; a key that no longer reaches the entry fails instead of taking the wrong picture.
+
+Every refusal before the first press is `ok: false` and steps no frame:
+
+- an unknown id lists the ids that work now: ``unknown action `stat` on the main menu; the ids are: new_game, new_game_from_seed, stats, achievements, settings, how_to_play, help, quit``;
+- an id the screen knows but does not offer now: ``action `resume` is not available on the main menu now``;
+- a screen without ids: ``the board offers no action ids in this state``;
+- the menu's keys are elsewhere — the language selector, a focused docked help window, or a window over the menu: ``the keyboard focus is not on the entries of the main menu``.
+
+A key that no longer reaches the entry is ``the keys did not reach `settings` ``: the command has already stepped by then, so its response is the last frame it drew, `ok: false` with that message and the warnings of the frames before the failure, and no `capture` is written; the run is a bug in the keys or in the list, not a wrong path.
 
 ## Image files
 
@@ -81,7 +99,7 @@ Every command returns one flushed JSON line:
 - `images`: the image files written by `capture` or `snapshot` (`path`, `format`, `width`, `height`); left out when no file was written
 - `json`: the absolute path of the export file written by `snapshot` with a `json_path`; left out when none was written
 - `export`: the text of the export answered by the `export` command; left out when none was answered
-- `warnings`: the layout linter's findings for the frame just drawn (P8-06), each `{code, severity, message, rect, frame_id}`; an empty list when the frame is clean or nothing was drawn. The codes and their fixed severities: `OVERLAY_TOOLTIP_LEAK`, `RECT_CLIP_OR_OVERFLOW`, `MODAL_GEOMETRY_JUMP` and `STATUS_FOOTER_COLLISION` are `error`; `DUAL_ACTIVE_FOCUS` and `STICKY_HOVER_AFTER_KEY` are `warning`
+- `warnings`: the layout linter's findings for every frame the command drew (P8-06), each `{code, severity, message, rect, frame_id}`, one entry per finding even when several frames show it; an empty list when the frames are clean or nothing was drawn. The codes and their fixed severities: `OVERLAY_TOOLTIP_LEAK`, `RECT_CLIP_OR_OVERFLOW`, `MODAL_GEOMETRY_JUMP` and `STATUS_FOOTER_COLLISION` are `error`; `DUAL_ACTIVE_FOCUS` and `STICKY_HOVER_AFTER_KEY` are `warning`
 
 When `--dev-log <path>` is active, each processed step appends JSON lines tagged by `"kind"`:
 
@@ -101,7 +119,7 @@ With feature `dev-mcp` (a superset of `dev-bridge`), `oxysol --dev-mcp` serves t
 | MCP tool | Bridge command | Result |
 |---|---|---|
 | `new_game(cols, rows, game, seed, theme, lang, ascii)` | `start` (with `include_state` and `include_text`) | state and text frame |
-| `step(actions[], include_text)` | one `key` / `mouse` / `resize` / `tick` command per action, in order | latest state and `warnings`; `include_text` only on the last action. Stops at the first failed action and adds `failed_action_index`. An empty batch, or more than 32 actions, is an error without a bridge call. |
+| `step(actions[], include_text)` | one `key` / `mouse` / `action` / `resize` / `tick` command per action, in order | latest state and `warnings`; `include_text` only on the last action. Stops at the first failed action and adds `failed_action_index`. An empty batch, or more than 32 actions, is an error without a bridge call. |
 | `capture_screenshot(format = "png")` | `snapshot` with a `png_path` in a private temp folder with a random name (created lazily on the first capture) | the PNG as base64 MCP image content (`image/png`), the file path in `images`, and the state with its `warnings`. Any other `format` is an error without a bridge call. The temp folder is removed when the server ends, on every ending. |
 | `get_state(view = "player", format = "json")` | `export` | the export as MCP text content, with the rest of the bridge response (`frame_id`, `state`, `warnings`, `events`) as structured content, without advancing the frame. Any other `view` or `format` is an error without a bridge call. |
 | `get_logs(tail = 50, warnings_only = false)` | — (no bridge command) | the last `tail` entries of a 200-entry ring buffer of bridge **responses** (`frame_id`, `events`, `warnings`, `error`); with `warnings_only`, only responses that carried warnings. These are bridge responses, not `--dev-log` lines. |

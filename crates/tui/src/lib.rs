@@ -36,7 +36,7 @@ mod test_support;
 #[cfg(feature = "dev")]
 pub use app::snapshot::{
     CellPos, DockSnapshot, FocusSnapshot, GameStats, LegalAction, OverlayKind, RectSnapshot,
-    ScreenKind, UiSnapshot,
+    ScreenAction, ScreenKind, UiSnapshot,
 };
 pub use app::{App, Deps, Modal, Screen, SearchCommand, SearchProgress, Zone};
 pub use audio::{Audio, AudioSettings, AudioStatus, NullAudio, SoundCue, StyleInfo};
@@ -51,7 +51,7 @@ pub use headless::lint::{LayoutWarning, LintCode, LintInput, Severity};
 #[cfg(feature = "dev")]
 pub use headless::trace::{LayoutTrace, TraceEntry, TraceRole};
 #[cfg(feature = "dev")]
-pub use headless::{Headless, HeadlessConfig};
+pub use headless::{ActionError, Headless, HeadlessConfig};
 pub use input::Input;
 /// The terminal event types of [`Input`], so that callers can build input without their own dependency.
 pub use ratatui::crossterm;

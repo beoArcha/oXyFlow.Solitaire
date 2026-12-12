@@ -334,7 +334,7 @@ fn the_seed_parser_accepts_digits_and_names_each_refusal() {
 fn the_entries_are_one_ordered_table_of_real_labels() {
     let labels: Vec<&str> = items::entries(false)
         .iter()
-        .map(|entry| entry.label_key)
+        .map(|entry| entry.label_key())
         .collect();
     assert_eq!(
         labels,
@@ -351,14 +351,14 @@ fn the_entries_are_one_ordered_table_of_real_labels() {
     );
     let with_save = items::entries(true);
     assert_eq!(with_save.len(), labels.len() + 1);
-    assert_eq!(with_save[0].label_key, "menu.resume");
-    assert!(with_save[0].resumes);
+    assert_eq!(with_save[0].label_key(), "menu.resume");
+    assert!(with_save[0].resumes());
     for entry in &with_save {
         assert_ne!(
-            crate::i18n::t(entry.label_key).as_ref(),
-            entry.label_key,
+            crate::i18n::t(entry.label_key()).as_ref(),
+            entry.label_key(),
             "{} has no label",
-            entry.label_key
+            entry.label_key()
         );
     }
 }
