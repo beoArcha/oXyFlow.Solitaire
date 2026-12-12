@@ -34,7 +34,8 @@ Jede Austeilung hat einen **Seed**. Kopiere ihn mit `c`, um die Austeilung noch 
 
 - **Nur lösbare Austeilungen.** Ein neues Spiel kann auf eine Austeilung warten, die der eingebaute Löser als lösbar
   nachgewiesen hat. Der Löser kennt jede Karte, „lösbar“ heißt also: Die Austeilung lässt sich gewinnen, nicht: sie ist
-  leicht. Mit `w` im Spielmenü oder in den Einstellungen im Reiter Spielablauf schaltest du das um.
+  leicht. Mit `w` im Spielmenü oder in den Einstellungen im Reiter Spielablauf schaltest du das um. Das Spielmenü
+  markiert jedes Spiel ohne diese Suche, auch eines mit geänderten Regeln.
 - **Ist sie lösbar?** Während eines Spiels fragt `w` den Löser zwei Dinge auf einmal und zeigt beide Antworten auf dem
   Spielfeld: ob sich diese Austeilung gewinnen lässt (`Das Spiel:`) und ob sie von deiner Stelle aus noch zu gewinnen
   ist (`Von hier:`). Jede Antwort lautet lösbar, nicht lösbar oder unbekannt und trägt ein Zeichen und nicht nur eine
@@ -73,9 +74,11 @@ Skorpion-Familie.
   Spielfeld sagt dann, dass das Spiel nicht mehr zu gewinnen ist, und nennt diese Tasten, und ein Hinweis (`h`) öffnet
   den Dialog.
 - **Rückgängig und Wiederholen** (`u`, `r`), mit einer Option, ohne Rückgängig zu spielen.
-- **Spiel exportieren** (`x`): speichert das laufende Spiel als JSON-Datei, die ein Mensch oder eine KI lesen kann, im
-  Ordner `snapshots` neben dem gespeicherten Spiel. Verdeckte Karten bleiben darin verborgen. Die Zeile unter dem
-  Spielfeld nennt die Datei.
+- **Spiel exportieren** (`x`): speichert das laufende Spiel als Datei, die ein Mensch oder eine KI lesen kann, im
+  Ordner `snapshots` neben dem gespeicherten Spiel. Die Zeile unter dem Spielfeld nennt die Datei. Die Einstellungen im
+  Reiter Spielablauf haben dafür zwei Auswahlmöglichkeiten. Die Exportansicht ist Spieler, also nur, was du am Tisch
+  siehst, oder Voll, mit den verdeckten Karten, dem Talon in Reihenfolge, dem Seed und jedem Zug. Das Exportformat ist
+  JSON oder TOML, mit denselben Daten.
 
 ## Tastatur und Maus
 
@@ -98,10 +101,11 @@ Die Einstellungen haben fünf Reiter:
   sowie die Prozesspriorität.
 - **Ton** enthält die Klangfarbe, den Ton insgesamt, je einen Schalter und Pegel für Musik, Spiel-, Gewinn- und
   Menüeffekte, die Musikgenres, wo sie spielt, ob die Musik bei einem Gewinn leiser wird und die Gewinnfeiern. Die
-  Klangfarbe ändert, wie jeder Effekt und jedes Stück klingt; die Genres wählen, welche Stücke spielen.
+  Klangfarbe ändert, wie jeder Effekt und jedes Stück klingt; die Genres wählen, welche Stücke spielen. Der Knopf am
+  Ende einer Zeile spielt eine Hörprobe davon und stoppt sie wieder; `p` tut dasselbe für die gewählte Zeile.
 - **Spielablauf** enthält die Hilfen: die Leitfaden- und Züge-Leiste, Automatisches Beenden, den schnellen Zug, die
-  Ablage-Taste, den Kein-Zug-Dialog, nur gewinnbare Spiele, die sieben [Regeloptionen](#regeloptionen) und das Löschen
-  von Verlauf und Statistik.
+  Ablage-Taste, den Kein-Zug-Dialog, nur gewinnbare Spiele, die Exportansicht und das Exportformat des exportierten
+  Spiels, die sieben [Regeloptionen](#regeloptionen) und das Löschen von Verlauf und Statistik.
 
 Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst, auf Beliebt, Karten und Bildschirm. Die Liste
 bleibt an Ort und Stelle, während du einen Wert änderst. Ton und Spielablauf haben keine Vorschau und zentrieren ihre
