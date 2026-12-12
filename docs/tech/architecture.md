@@ -780,9 +780,8 @@ pub struct NullClipboard;                                // every copy fails wit
   `Aid::value_for_size` uses `standard_min_width` of the active `InterfaceSize`). From `standard_min_width` `g`
   hides and shows the side panel as before. On a resize (`App::after_resize`, P8-66) a `Guide` or
   `Moves` window closes through `close_modal` when its panel is drawn at the new size (the setting
-  is on and `BoardScreen::chrome_at` at the new size gives the panel); otherwise it stays, with
-  its line count, visible rows and scroll (Guide) or its focused entry (Moves) refitted to the
-  new size. Shrinking opens no window.
+  is on and `BoardScreen::chrome_at` at the new size gives the panel); otherwise it stays, and
+  the Guide window refits its line count, visible rows and scroll to the new size. Shrinking opens no window.
 - **Possible moves panel (P3-26):** `widgets/moves.rs` (the framed list, `MoveEntry`, `PanelMap`),
   `screens/board/moves_panel.rs` (entries, focus, clicks) and `widgets/overlay/moves_window.rs`. Every board
   action (stock draw, deal or recycle, pick up or drop, quick move or send to foundation, put back, hint, undo,

@@ -49,11 +49,6 @@ impl MovesWindow {
         self.refused = false;
     }
 
-    /// Keeps the focused index inside the ring after a resize.
-    pub fn clamp_focus(&mut self) {
-        self.focus = self.focus.min(self.entries.len());
-    }
-
     fn rows(&self) -> u16 {
         u16::try_from(self.entries.len() + 1).unwrap_or(u16::MAX)
     }

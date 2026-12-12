@@ -117,9 +117,6 @@ impl App {
                 state.refresh(total, view);
             }
         }
-        if let Some(Modal::Moves(state)) = &mut self.modal {
-            state.clamp_focus();
-        }
     }
 
     pub(super) fn play_board_cues(&mut self) {
