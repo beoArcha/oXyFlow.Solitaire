@@ -5,7 +5,7 @@ use oxysol_core::{DrawCount, PileRef, PyramidRules, Variant, YukonRules};
 use super::footer::board_game;
 use super::waste_quick::{KLONDIKE_ONE, find_playable_waste};
 use super::*;
-use crate::action::{BoardCommand, BoardInput};
+use crate::action::BoardCommand;
 use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::i18n::{Locale, set_locale, t, tf};
@@ -167,10 +167,10 @@ fn do_row_hides_waste_quick_move_when_waste_cannot_move_in_every_offered_locale(
     set_locale(Locale::EnUs);
 }
 
-/// The side panel of a wide screen has 12 rows, so it shows every move and action but the export,
-/// which the window of a narrow screen lists and which its own key always reaches.
+/// The side panel of a wide screen asks for one row per move and action; the guide above it keeps
+/// its keys at 130 × 40 in every language.
 #[test]
-fn all_eleven_entries_and_guide_fit_at_130x40_with_both_panels_open() {
+fn every_panel_entry_and_the_guide_fit_at_130x40_with_both_panels_open() {
     let variants = [
         KLONDIKE_ONE,
         Variant::Klondike(DrawCount::Three),
@@ -204,12 +204,7 @@ fn all_eleven_entries_and_guide_fit_at_130x40_with_both_panels_open() {
 {guide_text}"
                 );
             }
-            let export = BoardInput::Command(BoardCommand::Export);
-            for entry in board(&h)
-                .move_entries()
-                .into_iter()
-                .filter(|entry| entry.action != export)
-            {
+            for entry in board(&h).move_entries() {
                 let prefix: String = entry.label.chars().take(16).collect();
                 assert!(
                     moves_text.contains(&prefix),

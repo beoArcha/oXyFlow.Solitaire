@@ -57,6 +57,89 @@ fn the_export_key_writes_the_player_json_and_the_now_row_names_the_file() {
 }
 
 #[test]
+fn a_refusal_of_the_moves_panel_replaces_the_export_note() {
+    let mut h = game_at(STANDARD);
+    for _ in 0..20 {
+        h.press(KeyCode::Tab);
+        if board(&h).panel_focus.is_some() {
+            break;
+        }
+    }
+    assert!(board(&h).panel_focus.is_some(), "the panel has the focus");
+    h.type_char('x');
+    assert!(now_row(&mut h).contains(&format!("Saved {NAME}")));
+    for _ in 0..20 {
+        let index = board(&h).panel_focus.unwrap_or_default();
+        let inactive = board(&h)
+            .move_entries()
+            .get(index)
+            .is_some_and(|entry| !entry.active);
+        if inactive {
+            break;
+        }
+        h.press(KeyCode::Down);
+    }
+    assert!(now_row(&mut h).contains(&format!("Saved {NAME}")));
+    h.press(KeyCode::Enter);
+    let now = now_row(&mut h);
+    assert!(now.contains(&*t("board.status.not_possible")), "{now}");
+    assert!(!now.contains("Saved"), "{now}");
+}
+
+#[test]
+fn a_solver_answer_replaces_the_export_note() {
+    let mut h = super::winnable::crowded(
+        Locale::EnUs,
+        crate::solver::Proof::Winnable,
+        crate::solver::Proof::Unwinnable,
+    );
+    h.solver.borrow_mut().held = true;
+    super::winnable::ask_after_a_move(&mut h);
+    h.type_char('x');
+    assert!(now_row(&mut h).contains(&format!("Saved {NAME}")));
+    h.solver.borrow_mut().release(2);
+    h.send(crate::input::Input::Tick);
+    let now = now_row(&mut h);
+    assert!(now.contains(&*t("board.status.winnable_here_no")), "{now}");
+    assert!(!now.contains("Saved"), "{now}");
+}
+
+#[test]
+fn a_click_on_the_export_row_of_the_side_panel_writes_the_export_at_130_by_40() {
+    let mut h = game_at(STANDARD);
+    assert!(
+        board(&h).chrome().guide.is_some() && board(&h).chrome().moves.is_some(),
+        "both panels are open at 130 columns"
+    );
+    let Some((column, row)) = h.find("• Export the game") else {
+        unreachable!("the side panel lists the export row at 130 columns");
+    };
+    h.click(column + 1, row);
+    assert_eq!(exports(&h).len(), 1);
+}
+
+#[test]
+fn the_export_row_is_drawn_at_every_interface_size() {
+    for size in crate::settings::InterfaceSize::ALL {
+        let mut h = game_at((size.scale().chrome.standard_min_width, 40));
+        let settings = crate::settings::Settings {
+            interface_size: size,
+            ..h.app.settings().clone()
+        };
+        h.app.apply(Effect::Apply(settings));
+        h.lines();
+        assert!(
+            h.text().contains("• Export the game"),
+            "{size:?} at {} columns",
+            size.scale().chrome.standard_min_width
+        );
+    }
+    let mut tall = game_at((200, 60));
+    tall.lines();
+    assert!(tall.text().contains("• Export the game"), "the tall panel");
+}
+
+#[test]
 fn a_click_on_the_export_row_of_the_moves_window_writes_the_export_at_100_by_30() {
     let mut h = game_at(COMPACT);
     assert!(

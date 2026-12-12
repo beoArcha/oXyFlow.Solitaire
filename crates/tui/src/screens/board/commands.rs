@@ -59,8 +59,6 @@ impl BoardScreen {
                 ) => Effect::None,
             };
         }
-        self.copy_note = None;
-        self.export_note = None;
         self.status = None;
         self.hint_note = false;
         match action {
@@ -207,7 +205,7 @@ impl BoardScreen {
     }
 
     fn undo_refused(&mut self) -> Effect {
-        self.status = Some(status::UNDO_OFF);
+        self.set_message(status::UNDO_OFF);
         self.cue(SoundCue::Illegal);
         Effect::None
     }
@@ -241,7 +239,7 @@ impl BoardScreen {
         success: &'static str,
     ) -> Effect {
         if !done {
-            self.status = Some(refusal);
+            self.set_message(refusal);
             self.cue(SoundCue::Illegal);
             return Effect::None;
         }
@@ -261,7 +259,7 @@ impl BoardScreen {
             {
                 return Effect::Open(Modal::no_moves(self.undo_allowed && session.can_undo()));
             }
-            self.status = Some(status::NO_HINT);
+            self.set_message(status::NO_HINT);
             self.cue(SoundCue::Illegal);
             return Effect::None;
         };

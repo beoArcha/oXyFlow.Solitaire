@@ -45,10 +45,7 @@ pub use clipboard::{Clipboard, ClipboardError, NullClipboard};
 #[cfg(feature = "dev")]
 pub use clock::VirtualClock;
 pub use clock::{Clock, SystemClock};
-pub use export::{
-    DEFAULT_EXPORT_FORMAT, DEFAULT_EXPORT_VIEW, ExportError, ExportFormat, ExportRequest,
-    ExportView, Exporter, NullExporter,
-};
+pub use export::{ExportError, ExportFormat, ExportRequest, ExportView, Exporter, NullExporter};
 #[cfg(feature = "dev")]
 pub use headless::lint::{LayoutWarning, LintCode, LintInput, Severity};
 #[cfg(feature = "dev")]

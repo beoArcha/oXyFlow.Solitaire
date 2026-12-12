@@ -2,9 +2,9 @@
 //! goes first. The numbers are distinct, so the order never depends on where a part stands in the
 //! row. Pause and Moves go last of all, before only the pick-up (or drop, or new game) entry and
 //! the way out to the menu: the `Do:` row is the only place their mouse buttons live, and every
-//! action must stay reachable by mouse — the export has its own button in the Possible moves
-//! window, so its `Do:` part may be dropped before theirs. The `Now:` row never carries buttons: a
-//! hint that does not fit is dropped, not moved there.
+//! action must stay reachable by mouse. The export has its button in the Possible moves list, so it
+//! needs no part here and no number of its own. The `Now:` row never carries buttons: a hint that
+//! does not fit is dropped, not moved there.
 
 pub(super) const PRIMARY: u8 = 0;
 pub(super) const MENU: u8 = 1;

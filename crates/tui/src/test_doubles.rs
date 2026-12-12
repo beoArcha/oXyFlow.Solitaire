@@ -2,7 +2,6 @@
 //! a recording clipboard and the sound styles of the test application.
 
 use std::cell::RefCell;
-use std::path::PathBuf;
 use std::rc::Rc;
 
 use oxysol_core::Variant;
@@ -146,7 +145,7 @@ pub struct ExporterLog {
 pub struct RecordingExporter(pub Rc<RefCell<ExporterLog>>);
 
 impl Exporter for RecordingExporter {
-    fn export(&mut self, request: ExportRequest<'_>) -> Result<PathBuf, ExportError> {
+    fn export(&mut self, request: ExportRequest<'_>) -> Result<String, ExportError> {
         let mut log = self.0.borrow_mut();
         if log.failing {
             return Err(ExportError::Unavailable);
@@ -158,7 +157,7 @@ impl Exporter for RecordingExporter {
             format: request.format,
             elapsed_seconds: request.elapsed_seconds,
         });
-        Ok(PathBuf::from("snapshots").join(format!("{game}-20261212-101530.json")))
+        Ok(format!("{game}-20261212-101530.json"))
     }
 }
 

@@ -107,36 +107,41 @@ impl Event {
         }
     }
 
-    /// Keeps the end of the text when the row is too narrow.
-    const fn keeping_end(mut self, from_end: bool) -> Self {
-        self.from_end = from_end;
-        self
+    /// An event a narrow row cuts at its start, keeping the end of the text.
+    const fn ending(text: String, tone: Tone) -> Self {
+        Self {
+            text,
+            tone,
+            from_end: true,
+        }
     }
 }
 
-/// How the last export ended, for the status line.
+/// The last event of the board, the one thing the `Now:` row shows until the next action. One slot,
+/// so its last writer wins by construction: a refusal, an answer of the solver or a hint replaces
+/// what an earlier action put there, and the other way round.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum ExportNote {
-    /// The name of the file the export wrote.
-    Saved(String),
-    /// The export could not be written.
-    Failed,
+pub(super) enum StatusNote {
+    /// A message key of `board.status.*`.
+    Message(&'static str),
+    /// A seed copied to the clipboard, or a copy that failed.
+    SeedCopy { seed: u64, copied: bool },
+    /// The name of the file an export wrote.
+    Exported(String),
+    /// An export that could not be written.
+    ExportFailed,
 }
 
-/// `text` cut to `width` cells, keeping its end; a cut text starts with an ellipsis. Unicode mode
-/// spends one cell on `…`, ASCII three on `...`.
-pub(super) fn clip_start(text: &str, width: usize, unicode: bool) -> String {
-    let ellipsis = if unicode { "\u{2026}" } else { "..." };
-    let total = text.chars().count();
-    if total <= width {
-        return text.to_owned();
+impl StatusNote {
+    /// The message key of a note that is a message; `None` for the notes with a text of their own.
+    pub(super) const fn status_key(&self) -> Option<&'static str> {
+        match self {
+            StatusNote::Message(key) => Some(*key),
+            StatusNote::SeedCopy { .. } | StatusNote::Exported(_) | StatusNote::ExportFailed => {
+                None
+            }
+        }
     }
-    let mark = ellipsis.chars().count();
-    if width <= mark {
-        return text.chars().skip(total - width).collect();
-    }
-    let tail: String = text.chars().skip(total - (width - mark)).collect();
-    format!("{ellipsis}{tail}")
 }
 
 const REFUSALS: [&str; 17] = [
@@ -169,82 +174,43 @@ pub(super) fn tone_of(key: &str) -> Tone {
 }
 
 impl BoardScreen {
-    /// The last event, if there is one: the text of the copy result, of the export result or of the
-    /// status message, with its tone. Short on purpose, it shares the `Now:` row.
+    /// The last event, if there is one: its text and tone. Short on purpose, it shares the `Now:`
+    /// row.
     pub(super) fn event(&self) -> Option<Event> {
-        if let Some((seed, copied)) = self.copy_note {
-            let event = if copied {
-                Event::new(
-                    tf("board.status.seed_copied", &[("seed", &seed.to_string())]),
-                    Tone::Success,
-                )
-            } else {
+        Some(match self.status.as_ref()? {
+            StatusNote::Message(key) => Event::new(t(key).into_owned(), tone_of(key)),
+            StatusNote::SeedCopy { seed, copied: true } => Event::new(
+                tf("board.status.seed_copied", &[("seed", &seed.to_string())]),
+                Tone::Success,
+            ),
+            StatusNote::SeedCopy { copied: false, .. } => {
                 Event::new(t("board.status.seed_copy_failed").into_owned(), Tone::Error)
-            };
-            return Some(event);
-        }
-        if let Some(note) = &self.export_note {
-            return Some(match note {
-                ExportNote::Saved(name) => Event::new(
-                    tf("board.status.exported", &[("name", name.as_str())]),
-                    Tone::Success,
-                )
-                .keeping_end(true),
-                ExportNote::Failed => {
-                    Event::new(t("board.status.export_failed").into_owned(), Tone::Error)
-                }
-            });
-        }
-        self.status
-            .map(|key| Event::new(t(key).into_owned(), tone_of(key)))
+            }
+            StatusNote::Exported(name) => Event::ending(
+                tf("board.status.exported", &[("name", name.as_str())]),
+                Tone::Success,
+            ),
+            StatusNote::ExportFailed => {
+                Event::new(t("board.status.export_failed").into_owned(), Tone::Error)
+            }
+        })
+    }
+
+    /// Records a message key as the last event, replacing whatever was there.
+    pub(super) fn set_message(&mut self, key: &'static str) {
+        self.status = Some(StatusNote::Message(key));
     }
 
     /// Puts the full-screen hint, the localization key of a sentence naming the terminal's own
     /// key, in the event slot until the next action.
     pub fn announce_full_screen_hint(&mut self, key: &'static str) {
-        self.status = Some(key);
+        self.set_message(key);
     }
 
     /// Records the event of the last action, unless the board already says why it stopped.
     pub(super) fn announce_event(&mut self, key: &'static str) {
         if self.status.is_none() {
-            self.status = Some(key);
+            self.set_message(key);
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_text_that_fits_is_kept_whole() {
-        assert_eq!(clip_start("Saved a.json", 40, true), "Saved a.json");
-        assert_eq!(clip_start("Saved a.json", 12, false), "Saved a.json");
-    }
-
-    #[test]
-    fn a_long_name_keeps_its_tail_with_one_cell_of_ellipsis_in_unicode() {
-        let text = "Saved scorpion_three_blind_mice-20261212-101530.json";
-        let cut = clip_start(text, 40, true);
-        assert_eq!(cut.chars().count(), 40);
-        assert!(cut.starts_with('…'), "{cut}");
-        assert!(cut.ends_with("20261212-101530.json"), "{cut}");
-        assert!(cut.contains("three_blind_mice"), "{cut}");
-    }
-
-    #[test]
-    fn a_long_name_keeps_its_tail_with_three_dots_in_ascii() {
-        let text = "Saved scorpion_three_blind_mice-20261212-101530.json";
-        let cut = clip_start(text, 40, false);
-        assert_eq!(cut.chars().count(), 40);
-        assert!(cut.starts_with("..."), "{cut}");
-        assert!(cut.ends_with("20261212-101530.json"), "{cut}");
-    }
-
-    #[test]
-    fn a_width_smaller_than_the_ellipsis_keeps_the_last_cells_without_one() {
-        assert_eq!(clip_start("abcdefgh", 2, false), "gh");
-        assert_eq!(clip_start("abcdefgh", 1, true), "h");
     }
 }

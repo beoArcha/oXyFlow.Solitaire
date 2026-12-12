@@ -81,8 +81,7 @@ impl BoardScreen {
         self.finishing = None;
         self.cues.clear();
         self.pointer = Pointer::default();
-        self.copy_note = None;
-        self.export_note = None;
+        self.status = None;
         self.undo_allowed = undo_allowed;
         self.restarts = 0;
         self.assist = AssistTally::default();

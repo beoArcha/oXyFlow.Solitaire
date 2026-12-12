@@ -2,9 +2,7 @@
 //! asks for one and shows the name of the file it got back.
 //!
 //! The view and the format are settings of their own (a later card); until then the board asks for
-//! the player view in JSON, which [`DEFAULT_EXPORT_VIEW`] and [`DEFAULT_EXPORT_FORMAT`] fix.
-
-use std::path::PathBuf;
+//! the player view in JSON, the defaults of the two types.
 
 use oxysol_core::Session;
 use serde::{Deserialize, Serialize};
@@ -33,11 +31,6 @@ pub enum ExportFormat {
     Toml,
 }
 
-/// The view the board asks for while there is no setting for it.
-pub const DEFAULT_EXPORT_VIEW: ExportView = ExportView::Player;
-/// The format the board asks for while there is no setting for it.
-pub const DEFAULT_EXPORT_FORMAT: ExportFormat = ExportFormat::Json;
-
 /// Why an export was not written.
 #[derive(Debug, Error)]
 pub enum ExportError {
@@ -64,8 +57,8 @@ pub struct ExportRequest<'a> {
 /// Writes the export of a game in progress beside the database. Implementations must never block
 /// for long and never fail the game.
 pub trait Exporter {
-    /// Writes the export and returns the file it wrote; the caller shows the name only.
-    fn export(&mut self, request: ExportRequest<'_>) -> Result<PathBuf, ExportError>;
+    /// Writes the export and returns the name of the file it wrote, without its folder.
+    fn export(&mut self, request: ExportRequest<'_>) -> Result<String, ExportError>;
 }
 
 /// An exporter that is never there: every export fails with [`ExportError::Unavailable`].
@@ -73,7 +66,7 @@ pub trait Exporter {
 pub struct NullExporter;
 
 impl Exporter for NullExporter {
-    fn export(&mut self, _request: ExportRequest<'_>) -> Result<PathBuf, ExportError> {
+    fn export(&mut self, _request: ExportRequest<'_>) -> Result<String, ExportError> {
         Err(ExportError::Unavailable)
     }
 }
@@ -89,20 +82,12 @@ mod tests {
     }
 
     #[test]
-    fn the_board_asks_for_the_player_view_in_json_until_a_setting_exists() {
-        assert_eq!(DEFAULT_EXPORT_VIEW, ExportView::Player);
-        assert_eq!(DEFAULT_EXPORT_FORMAT, ExportFormat::Json);
-        assert_eq!(ExportView::default(), ExportView::Player);
-        assert_eq!(ExportFormat::default(), ExportFormat::Json);
-    }
-
-    #[test]
     fn the_null_exporter_always_fails() {
         let game = session();
         let request = ExportRequest {
             session: &game,
-            view: DEFAULT_EXPORT_VIEW,
-            format: DEFAULT_EXPORT_FORMAT,
+            view: ExportView::default(),
+            format: ExportFormat::default(),
             elapsed_seconds: 0,
         };
         assert!(matches!(

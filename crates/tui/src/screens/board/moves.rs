@@ -64,7 +64,7 @@ impl BoardScreen {
             return self.refuse_quick_off();
         }
         if !self.drawn.aids.waste_key.plays() {
-            self.status = Some(status::WASTE_QUICK_OFF);
+            self.set_message(status::WASTE_QUICK_OFF);
             self.cue(SoundCue::Illegal);
             return Effect::None;
         }
@@ -72,12 +72,12 @@ impl BoardScreen {
             return Effect::None;
         };
         if session.game().is_won() {
-            self.status = Some(status::SOLVED);
+            self.set_message(status::SOLVED);
             self.cue(SoundCue::Illegal);
             return Effect::None;
         }
         if self.pick.is_some() {
-            self.status = Some(status::NOT_POSSIBLE);
+            self.set_message(status::NOT_POSSIBLE);
             self.cue(SoundCue::Illegal);
             return Effect::None;
         }
@@ -92,7 +92,7 @@ impl BoardScreen {
                     session.game().piles().iter().any(|snapshot| {
                         snapshot.pile == PileRef::Waste && !snapshot.cards.is_empty()
                     });
-                self.status = Some(if has_waste {
+                self.set_message(if has_waste {
                     status::WASTE_TARGET_REJECTS
                 } else {
                     status::NO_WASTE_CARD
@@ -105,7 +105,7 @@ impl BoardScreen {
     }
 
     fn refuse_quick_off(&mut self) -> Effect {
-        self.status = Some(status::QUICK_OFF);
+        self.set_message(status::QUICK_OFF);
         self.cue(SoundCue::Illegal);
         Effect::None
     }
@@ -213,7 +213,7 @@ impl BoardScreen {
             Refusal::NoTargets => match self.pick_error() {
                 Some(error) => self.reject(&error),
                 None => {
-                    self.status = Some(status::NO_TARGETS);
+                    self.set_message(status::NO_TARGETS);
                     self.cue(SoundCue::Illegal);
                 }
             },
@@ -228,7 +228,7 @@ impl BoardScreen {
     }
 
     fn reject(&mut self, error: &MoveError) {
-        self.status = Some(self.refusal_key(error));
+        self.set_message(self.refusal_key(error));
         self.cue(SoundCue::Illegal);
     }
 

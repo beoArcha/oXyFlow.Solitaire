@@ -11,13 +11,13 @@ use ratatui::text::Line;
 use ratatui::widgets::{Block, Paragraph};
 
 use super::guidance::Guidance;
-use super::status::{Event, Tone, clip_start, fit_notice};
+use super::status::{Event, Tone, fit_notice};
 use crate::action::Action;
 use crate::i18n::tf;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
 use crate::widgets::footer::{self, FooterMap};
-use crate::widgets::text::clip;
+use crate::widgets::text::{clip, clip_start};
 
 /// Longest event text (including the 2-cell status sign), in columns.
 const EVENT_WIDTH: usize = 42;

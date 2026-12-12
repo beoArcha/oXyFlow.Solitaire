@@ -76,7 +76,7 @@ impl BoardScreen {
         if self.winnable_available() {
             return Effect::Winnable;
         }
-        self.status = Some(NO_CHECK);
+        self.set_message(NO_CHECK);
         self.cue(SoundCue::Illegal);
         Effect::None
     }
@@ -125,8 +125,9 @@ impl BoardScreen {
         let shown =
             fact(question, check, glyphs).is_some_and(|text| self.fact_visible(&text, now, glyphs));
         if !shown {
-            self.status = Some(answer_key(question, proof));
-        } else if self.status == Some(ASKED) && !self.checking() {
+            self.set_message(answer_key(question, proof));
+        } else if self.status == Some(super::status::StatusNote::Message(ASKED)) && !self.checking()
+        {
             self.status = None;
         }
     }
@@ -140,13 +141,13 @@ impl BoardScreen {
         let checking = t("board.header.answer_checking");
         let sample = tf(fact_key(Question::Here), &[("answer", &checking)]);
         if !self.fact_visible(&sample, now, glyphs) {
-            self.status = Some(ASKED);
+            self.set_message(ASKED);
         }
     }
 
     /// Repeats an answer in the status line, which is what `w` does at a position it already
     /// knows.
     pub fn repeat_answer(&mut self, question: Question, proof: Proof) {
-        self.status = Some(answer_key(question, proof));
+        self.set_message(answer_key(question, proof));
     }
 }

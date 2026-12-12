@@ -58,7 +58,7 @@ impl BoardScreen {
         match zoom_step(shown, largest, zoom) {
             Zoomed::To(size) => Effect::CardSize(size),
             Zoomed::AtLimit => {
-                self.status = Some(match zoom {
+                self.set_message(match zoom {
                     Zoom::In => status::ZOOM_LARGEST,
                     Zoom::Out => status::ZOOM_SMALLEST,
                 });
@@ -68,7 +68,7 @@ impl BoardScreen {
     }
 
     fn zoom_auto(&mut self) -> Effect {
-        self.status = Some(status::ZOOM_AUTO);
+        self.set_message(status::ZOOM_AUTO);
         if self.drawn.card_size == CardSizeSetting::Auto {
             Effect::None
         } else {

@@ -1,30 +1,79 @@
-//! The file of an export (P8-40): the name from the game, the date and the time, and a new file
-//! for every export, so an earlier one is never overwritten. The date and the time are the wall
-//! clock in the zone the binary read at startup: the TUI has no clock but the game's one.
+//! The export as a file (P8-40): the exporter the game uses, the name from the game, the date and
+//! the time, and a new file for every export, so an earlier one is never overwritten. The date and
+//! the time are the wall clock in the zone the binary read at startup: the TUI has no clock but the
+//! game's one.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 
-use oxysol_tui::{ExportError, Zone};
+use oxysol_tui::{ExportError, ExportFormat, ExportRequest, Exporter, Zone};
 use time::{OffsetDateTime, UtcOffset};
 
+use super::export;
 /// The folder of the exports, beside the database.
-pub const FOLDER: &str = "snapshots";
+const FOLDER: &str = "snapshots";
 
 /// How many names of one second are tried before the export gives up.
 const NAME_ATTEMPTS: u32 = 100;
 
+/// The seconds of one minute, for the zone offset of the name.
+const SECONDS_PER_MINUTE: i32 = 60;
+
+/// The exporter the game uses: the pure export written into `snapshots/` beside the database.
+pub struct FileExporter {
+    folder: PathBuf,
+    zone: Zone,
+}
+
+impl FileExporter {
+    /// An exporter that writes into `snapshots` under `data_dir`, in the zone of the history.
+    pub fn new(data_dir: &Path, zone: Zone) -> Self {
+        Self {
+            folder: data_dir.join(FOLDER),
+            zone,
+        }
+    }
+}
+
+impl Exporter for FileExporter {
+    fn export(&mut self, request: ExportRequest<'_>) -> Result<String, ExportError> {
+        let text = export(
+            request.session,
+            request.view,
+            request.format,
+            request.elapsed_seconds,
+        )
+        .map_err(|error| ExportError::Io(std::io::Error::other(error)))?;
+        let game = request.session.variant().spec().name;
+        write(
+            &self.folder,
+            game,
+            now(self.zone),
+            extension(request.format),
+            &text,
+        )
+    }
+}
+
+/// The file extension of a format.
+const fn extension(format: ExportFormat) -> &'static str {
+    match format {
+        ExportFormat::Json => "json",
+        ExportFormat::Toml => "toml",
+    }
+}
+
 /// The moment of the name: UTC from the system clock, shown in the zone of the history.
-pub(super) fn now(zone: Zone) -> OffsetDateTime {
-    let seconds = zone.minutes().saturating_mul(60);
+fn now(zone: Zone) -> OffsetDateTime {
+    let seconds = zone.minutes().saturating_mul(SECONDS_PER_MINUTE);
     let offset = UtcOffset::from_whole_seconds(seconds).unwrap_or(UtcOffset::UTC);
     OffsetDateTime::now_utc().to_offset(offset)
 }
 
 /// The name of an export: `<game>-<YYYYMMDD>-<HHMMSS>.<extension>`, or the same with `-2`, `-3`, …
 /// before the extension when the plain name is taken.
-pub fn file_name(game: &str, at: OffsetDateTime, extension: &str) -> String {
+fn file_name(game: &str, at: OffsetDateTime, extension: &str) -> String {
     format!(
         "{game}-{:04}{:02}{:02}-{:02}{:02}{:02}.{extension}",
         at.year(),
@@ -36,15 +85,15 @@ pub fn file_name(game: &str, at: OffsetDateTime, extension: &str) -> String {
     )
 }
 
-/// Writes `text` as a new file of `game` in `folder` and returns the file written. A file that
+/// Writes `text` as a new file of `game` in `folder` and returns the name written. A file that
 /// already exists is never touched; a file this call created and could not finish is removed.
-pub fn write(
+fn write(
     folder: &Path,
     game: &str,
     at: OffsetDateTime,
     extension: &str,
     text: &str,
-) -> Result<PathBuf, ExportError> {
+) -> Result<String, ExportError> {
     fs::create_dir_all(folder)?;
     let plain = file_name(game, at, extension);
     for attempt in 1..=NAME_ATTEMPTS {
@@ -52,9 +101,9 @@ pub fn write(
             1 => plain.clone(),
             _ => numbered(&plain, attempt),
         };
-        let path = folder.join(name);
+        let path = folder.join(&name);
         match OpenOptions::new().write(true).create_new(true).open(&path) {
-            Ok(file) => return finish(file, path, text),
+            Ok(file) => return finish(file, path, text).map(|()| name),
             Err(error) if error.kind() == ErrorKind::AlreadyExists => {}
             Err(error) => return Err(ExportError::Io(error)),
         }
@@ -71,14 +120,22 @@ fn numbered(name: &str, attempt: u32) -> String {
 }
 
 /// Writes the text into the file just created. A failure removes that file, so no broken export
-/// stays beside the good ones; a failure to remove it is left to the log of the caller.
-fn finish(mut file: File, path: PathBuf, text: &str) -> Result<PathBuf, ExportError> {
+/// stays beside the good ones, and logs a removal that fails too.
+fn finish(mut file: File, path: PathBuf, text: &str) -> Result<(), ExportError> {
     if let Err(error) = file.write_all(text.as_bytes()) {
         drop(file);
-        let _removed = fs::remove_file(&path);
+        remove_leftover(&path);
         return Err(ExportError::Io(error));
     }
-    Ok(path)
+    Ok(())
+}
+
+fn remove_leftover(path: &Path) {
+    if let Err(source) = fs::remove_file(path)
+        && source.kind() != ErrorKind::NotFound
+    {
+        tracing::warn!(path = %path.display(), error = %source, "cannot remove a broken export");
+    }
 }
 
 #[cfg(test)]
@@ -121,8 +178,9 @@ mod tests {
     #[test]
     fn an_export_writes_its_text_into_a_fresh_file_of_its_folder() {
         let (_dir, folder) = temp();
-        let path = write(&folder, "golf", at(), "json", "{\n}\n").expect("written");
-        assert_eq!(path, folder.join("golf-20261212-101530.json"));
+        let name = write(&folder, "golf", at(), "json", "{\n}\n").expect("written");
+        assert_eq!(name, "golf-20261212-101530.json");
+        let path = folder.join(&name);
         assert_eq!(fs::read_to_string(&path).expect("read"), "{\n}\n");
     }
 
@@ -132,28 +190,28 @@ mod tests {
         let first = write(&folder, "golf", at(), "json", "one").expect("first");
         let second = write(&folder, "golf", at(), "json", "two").expect("second");
         assert_ne!(first, second);
+        assert_eq!(second, "golf-20261212-101530-2.json");
         assert_eq!(
-            second.file_name().and_then(|name| name.to_str()),
-            Some("golf-20261212-101530-2.json")
+            fs::read_to_string(folder.join(&first)).expect("first kept"),
+            "one"
         );
-        assert_eq!(fs::read_to_string(&first).expect("first kept"), "one");
-        assert_eq!(fs::read_to_string(&second).expect("second"), "two");
+        assert_eq!(
+            fs::read_to_string(folder.join(&second)).expect("second"),
+            "two"
+        );
     }
 
     #[test]
     fn every_name_of_a_second_is_used_once_and_then_the_export_gives_up() {
         let (_dir, folder) = temp();
         for attempt in 1..=NAME_ATTEMPTS {
-            let path = write(&folder, "golf", at(), "json", "x").expect("a free name");
+            let name = write(&folder, "golf", at(), "json", "x").expect("a free name");
             let expected = if attempt == 1 {
                 "golf-20261212-101530.json".to_owned()
             } else {
                 numbered("golf-20261212-101530.json", attempt)
             };
-            assert_eq!(
-                path.file_name().and_then(|name| name.to_str()),
-                Some(&*expected)
-            );
+            assert_eq!(name, expected);
         }
         assert!(matches!(
             write(&folder, "golf", at(), "json", "x"),
