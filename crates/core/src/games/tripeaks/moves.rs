@@ -1,9 +1,10 @@
 //! Move generation and the hint of TriPeaks.
 
 use super::{ROW_LENS, ROWS, TriPeaks, children_of};
-use crate::games::{index_ref, ranks_adjacent_with};
+use crate::games::index_ref;
 use crate::moves::Move;
 use crate::pile::PileRef;
+use crate::rules::{RankWrap, rank_plays_onto};
 
 pub(super) fn positions() -> impl Iterator<Item = PileRef> {
     (0..ROWS).flat_map(|row| {
@@ -68,7 +69,11 @@ impl TriPeaks {
         self.slot(r, i).is_some_and(|slot| {
             slot.face_up
                 && !self.covered(r, i)
-                && ranks_adjacent_with(slot.card.rank.index(), waste_rank, self.wrap)
+                && rank_plays_onto(
+                    slot.card.rank.index(),
+                    waste_rank,
+                    RankWrap::from_bool(self.wrap),
+                )
         })
     }
 

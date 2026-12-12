@@ -1,7 +1,8 @@
 //! Compile-time lookup tables and prefix helpers for the FreeCell packed layout.
 
-use super::super::position::{COLUMN_CAPACITY, DECK, MAX_COLUMNS, Position, SUITS, fits_same_suit};
-use crate::solver::face::{Face, NONE, RANKS, rank};
+use super::super::position::{COLUMN_CAPACITY, DECK, MAX_COLUMNS, Position, SUITS};
+use crate::rules::BuildRule;
+use crate::solver::face::{Face, NONE, RANKS, fits, rank};
 
 pub(super) const MAX_PREFIX: usize = 15;
 pub(super) const FIRST_BASE: u64 = MAX_PREFIX as u64 + 1;
@@ -97,7 +98,10 @@ pub(super) fn fits_tail(upper: Face, lower: Face) -> bool {
 #[inline]
 pub(super) fn fits_tail_for(same_suit: bool, upper: Face, lower: Face) -> bool {
     if same_suit {
-        upper < DECK && lower < DECK && rank(lower) >= LOWEST_CHILD && fits_same_suit(upper, lower)
+        upper < DECK
+            && lower < DECK
+            && rank(lower) >= LOWEST_CHILD
+            && fits(BuildRule::DownSameSuit, upper, lower)
     } else {
         fits_tail(upper, lower)
     }

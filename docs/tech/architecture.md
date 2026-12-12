@@ -181,6 +181,10 @@ Rules of the `Game` contract:
   turn), budget 5000 positions; TriPeaks — the same kind of search over peak plays only (no stock
   turn), budget 5000 positions. `Session::forced_finish` delegates; nothing is applied until the
   caller plays the moves through `Session::apply`.
+- **Rules shared with the solver (P8-60):** `rules.rs` has one definition of each rule that a game and its
+  solver both need, on plain suit and rank numbers: `fits_by_rule` with a `BuildRule` (`BuildRule::fits` is the
+  same for two `Card`s), `freecell_run_capacity` with an `EmptyColumn` and a `RunTarget`, and `rank_plays_onto`
+  with a `RankWrap`. A solver family never writes such a rule again.
 - **The Yukon family (P4-10a):** `games/yukon/` plays every rule set with one move code. A rule set is a
   `YukonRules` value; `games/yukon/setup.rs` maps it to its building rule (`YukonRules::build` →
   `BuildRule`, checked by `BuildRule::fits(top, card)`) and its deal (`YukonRules::deal_plan` → `Deal
@@ -218,9 +222,8 @@ Rules of the `Game` contract:
   and one waste (`PileRef::Stock`, `PileRef::Waste`), no foundation. The deal turns the first stock card
   onto the waste, so 16 cards stay in the stock. The only card move is `Move::Transfer { from:
   Tableau(i), to: Waste, count: 1 }`, legal when the column top is one rank higher or lower than the
-  waste top, in any suit. A king and an ace are **not** adjacent (no wrap-around): the single constant
-  `games::golf::KING_ACE_ADJACENT` (false) is the rule, shared with the solver through
-  `ranks_adjacent`. `Move::Stock` turns one card onto the waste; an empty stock is
+  waste top, in any suit. A king and an ace are **not** adjacent by default (`GameOptions::golf_wrap` makes them so):
+  `rules::rank_plays_onto` with a `RankWrap` is the rule, shared by Golf, TriPeaks and their solvers. `Move::Stock` turns one card onto the waste; an empty stock is
   `MoveError::StockEmpty` and the waste never goes back (one pass), so `stock_status` reports
   `recycles_left: Some(0)`. Cards never leave the waste. The game is won when every column is empty,
   whatever is left in the stock. The hint is the play from the tallest column (the lowest on a tie),
@@ -253,7 +256,7 @@ Rules of the `Game` contract:
   ```
 
   Every variant except the Scorpion family has a model. The Yukon family (P4-10f, decision T-41) is one model for all five rule
-  sets, which reads the building rule from `games/yukon` (`BuildRule`, re-exported by the module): a
+  sets, which reads the building rule from `YukonRules::build` (`rules::BuildRule`): a
   card goes home at once when every card the rule lets onto it is home, and every card the rule lets
   onto those, Australian Patience plays a
   waste card together with the stock draws before it (one pass), and moves back from a foundation stay

@@ -1,7 +1,8 @@
 use super::*;
 use crate::game::{FreeCellCells, FreeCellRules, Game, GameOptions, Variant, deal_with};
-use crate::games::freecell::{FreeCell, freecell_run_capacity};
+use crate::games::freecell::FreeCell;
 use crate::pile::PileSnapshot;
+use crate::rules::{EmptyColumn, RunTarget, freecell_run_capacity};
 use crate::solver::search::{Outcome, Strategy, run};
 use crate::solver::tests::{NO_FINISH, check_steps, pile, run_of, same_moves, walk};
 use crate::solver::{SolveBudget, Verdict, report_from_with};
@@ -117,20 +118,20 @@ fn capacity_counts_free_cells_and_empty_columns_and_matches_the_engine() {
         let position =
             Position::from_piles(FreeCellRules::BakersGame, cells.count(), &piles).unwrap();
         assert_eq!(
-            position.capacity(false),
-            freecell_run_capacity(FreeCellRules::BakersGame, cells.count(), 7, false)
+            position.capacity(RunTarget::Occupied),
+            freecell_run_capacity(EmptyColumn::Any, cells.count(), 7, RunTarget::Occupied)
         );
         assert_eq!(
-            position.capacity(true),
-            freecell_run_capacity(FreeCellRules::BakersGame, cells.count(), 7, true)
+            position.capacity(RunTarget::Empty),
+            freecell_run_capacity(EmptyColumn::Any, cells.count(), 7, RunTarget::Empty)
         );
 
         let game_piles = engine.piles();
         let dealt_pos =
             Position::from_piles(FreeCellRules::BakersGame, cells.count(), &game_piles).unwrap();
         assert_eq!(
-            dealt_pos.capacity(false),
-            freecell_run_capacity(FreeCellRules::BakersGame, cells.count(), 0, false)
+            dealt_pos.capacity(RunTarget::Occupied),
+            freecell_run_capacity(EmptyColumn::Any, cells.count(), 0, RunTarget::Occupied)
         );
         let mv = Move::Transfer {
             from: PileRef::Tableau(0),
@@ -142,8 +143,8 @@ fn capacity_counts_free_cells_and_empty_columns_and_matches_the_engine() {
             Position::from_piles(FreeCellRules::BakersGame, cells.count(), &engine.piles())
                 .unwrap();
         assert_eq!(
-            after_pos.capacity(false),
-            freecell_run_capacity(FreeCellRules::BakersGame, cells.count() - 1, 0, false)
+            after_pos.capacity(RunTarget::Occupied),
+            freecell_run_capacity(EmptyColumn::Any, cells.count() - 1, 0, RunTarget::Occupied)
         );
     }
 }
@@ -241,8 +242,8 @@ fn solver_enforces_king_only_empty_columns_and_no_empty_doubling_for_eight_off_a
             piles.push(pile(PileRef::Cell(i), "", ""));
         }
         let pos = Position::from_piles(rules, cells, &piles).unwrap();
-        assert_eq!(pos.capacity(false), cells + 1);
-        assert_eq!(pos.capacity(true), cells + 1);
+        assert_eq!(pos.capacity(RunTarget::Occupied), cells + 1);
+        assert_eq!(pos.capacity(RunTarget::Empty), cells + 1);
 
         let mut steps = StepBuf::new();
         pos.direct(&mut steps);

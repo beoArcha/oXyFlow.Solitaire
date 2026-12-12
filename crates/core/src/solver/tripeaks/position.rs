@@ -1,8 +1,9 @@
 //! The TriPeaks position of the solver: which of the 28 peak cards remain (a bit mask), the
 //! stock ranks and length, and the waste top rank.
 
-use crate::games::tripeaks::{POSITIONS, ROW_LENS, ROWS, children_of, ranks_adjacent};
+use crate::games::tripeaks::{POSITIONS, ROW_LENS, ROWS, children_of};
 use crate::pile::{PileRef, PileSnapshot};
+use crate::rules::{RankWrap, rank_plays_onto};
 use crate::solver::face::{self, NONE, cards_of, rank, rank_groups};
 
 pub(super) const STOCK_CAPACITY: usize = 24;
@@ -111,7 +112,9 @@ impl Position {
     }
 
     pub(super) fn can_play(&self, at: usize) -> bool {
-        self.is_free(at) && self.waste != NO_WASTE && ranks_adjacent(self.ranks[at], self.waste)
+        self.is_free(at)
+            && self.waste != NO_WASTE
+            && rank_plays_onto(self.ranks[at], self.waste, RankWrap::Wrap)
     }
 
     pub(super) fn can_draw(&self) -> bool {
@@ -145,7 +148,7 @@ impl Position {
                 rank_bits |= 1 << self.ranks[at];
             }
         }
-        let components = rank_groups(rank_bits, ranks_adjacent);
+        let components = rank_groups(rank_bits, |a, b| rank_plays_onto(a, b, RankWrap::Wrap));
         let can_start_now = usize::from((0..POSITIONS).any(|at| self.can_play(at)));
         components > self.stock_len + can_start_now
     }

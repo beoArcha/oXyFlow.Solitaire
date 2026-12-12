@@ -2,8 +2,8 @@
 //! and where the engine keeps each foundation.
 
 use crate::game::FreeCellRules;
-use crate::games::freecell::{EmptyColumn, freecell_run_capacity};
 use crate::pile::{PileRef, PileSnapshot};
+use crate::rules::{EmptyColumn, RunTarget, freecell_run_capacity};
 use crate::solver::face::{self, Face, NONE, RANKS, fill, rank, suit};
 use crate::solver::hash::{PositionHash, column_hash, feed_unordered};
 
@@ -13,10 +13,6 @@ pub(super) const SUITS: usize = 4;
 pub(super) const DECK: u8 = 52;
 pub(super) const COLUMN_CAPACITY: usize = 24;
 const KING_RANK: u8 = RANKS - 1;
-
-pub(super) fn fits_same_suit(upper: Face, lower: Face) -> bool {
-    rank(upper) == rank(lower) + 1 && suit(upper) == suit(lower)
-}
 
 #[derive(Clone)]
 pub(in crate::solver) struct Position {
@@ -115,12 +111,7 @@ impl Position {
     }
 
     pub(super) fn fits(&self, upper: Face, lower: Face) -> bool {
-        match self.rules {
-            FreeCellRules::Classic => face::fits_alternating(upper, lower),
-            FreeCellRules::BakersGame | FreeCellRules::EightOff | FreeCellRules::SeahavenTowers => {
-                fits_same_suit(upper, lower)
-            }
-        }
+        face::fits(self.rules.build(), upper, lower)
     }
 
     pub(super) fn free_cells(&self) -> usize {
@@ -161,12 +152,12 @@ impl Position {
     }
 
     /// The most cards that move onto a column at once, shared with the engine.
-    pub(super) fn capacity(&self, target_is_empty: bool) -> usize {
+    pub(super) fn capacity(&self, target: RunTarget) -> usize {
         freecell_run_capacity(
-            self.rules,
+            self.rules.empty_column(),
             self.free_cells(),
             self.empty_columns(),
-            target_is_empty,
+            target,
         )
     }
 

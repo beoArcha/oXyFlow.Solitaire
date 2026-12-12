@@ -9,9 +9,6 @@ mod setup;
 #[cfg(test)]
 mod tests;
 
-pub(crate) use rules::freecell_run_capacity;
-pub(crate) use setup::EmptyColumn;
-
 use crate::card::Card;
 use crate::deck;
 use crate::game::{FreeCellRules, Game, GameOptions, StockStatus};

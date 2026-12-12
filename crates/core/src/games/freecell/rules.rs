@@ -1,42 +1,15 @@
 //! Validation and execution of FreeCell transfers, including the supermove capacity.
 
-use super::{EmptyColumn, FOUNDATIONS, FreeCell};
+use super::{FOUNDATIONS, FreeCell};
 use crate::card::Card;
 use crate::game::FreeCellRules;
 use crate::games::{check_pile_transfer, split_transfer};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
-use crate::rules;
-
-/// Largest run that can move at once: `(free_cells + 1) × 2^(empty_columns)` (excluding an empty
-/// target column) when empty columns take any card, or `free_cells + 1` when empty columns take
-/// kings only (empty columns do not raise it).
-pub(crate) fn freecell_run_capacity(
-    rules: FreeCellRules,
-    free_cells: usize,
-    empty_columns: usize,
-    target_is_empty: bool,
-) -> usize {
-    match rules.empty_column() {
-        EmptyColumn::Any => {
-            let usable_empties = empty_columns.saturating_sub(usize::from(target_is_empty));
-            let doubling = u32::try_from(usable_empties)
-                .ok()
-                .and_then(|shift| 1usize.checked_shl(shift))
-                .unwrap_or(usize::MAX);
-            (free_cells + 1).saturating_mul(doubling)
-        }
-        EmptyColumn::KingOnly => free_cells + 1,
-    }
-}
+use crate::rules::{self, RunTarget, freecell_run_capacity};
 
 pub(super) fn fits(rules: FreeCellRules, upper: Card, lower: Card) -> bool {
-    match rules {
-        FreeCellRules::Classic => rules::fits_alternating(upper, lower),
-        FreeCellRules::BakersGame | FreeCellRules::EightOff | FreeCellRules::SeahavenTowers => {
-            rules::fits_same_suit(upper, lower)
-        }
-    }
+    rules.build().fits(upper, lower)
 }
 
 /// The longest descending run under `rules` at the top of a column, as a suffix of it.
@@ -114,7 +87,12 @@ impl FreeCell {
                     .get(usize::from(i))
                     .is_some_and(Vec::is_empty)
         );
-        freecell_run_capacity(self.rules, free_cells, empty_columns, target_is_empty)
+        let target = if target_is_empty {
+            RunTarget::Empty
+        } else {
+            RunTarget::Occupied
+        };
+        freecell_run_capacity(self.rules.empty_column(), free_cells, empty_columns, target)
     }
 
     /// Why `count` cards of `from` cannot go onto `to`, or `Ok` when the move is legal.

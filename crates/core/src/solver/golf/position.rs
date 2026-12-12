@@ -2,8 +2,9 @@
 //! card, and only the rank of the waste top matters, so a position is the column heights, the
 //! stock size and that rank.
 
-use crate::games::golf::{COLUMN_CARDS, COLUMNS, ranks_adjacent};
+use crate::games::golf::{COLUMN_CARDS, COLUMNS};
 use crate::pile::{PileRef, PileSnapshot};
+use crate::rules::{RankWrap, rank_plays_onto};
 use crate::solver::face::{self, NONE, cards_of, rank, rank_groups};
 
 pub(super) const STOCK_CAPACITY: usize = 24;
@@ -81,8 +82,9 @@ impl Position {
     }
 
     pub(super) fn can_play(&self, column: usize) -> bool {
-        self.top(column)
-            .is_some_and(|top| self.waste != NO_WASTE && ranks_adjacent(top, self.waste))
+        self.top(column).is_some_and(|top| {
+            self.waste != NO_WASTE && rank_plays_onto(top, self.waste, RankWrap::NoWrap)
+        })
     }
 
     pub(super) fn height(&self, column: usize) -> usize {
@@ -127,7 +129,7 @@ impl Position {
         if rank_bits == 0 {
             return false;
         }
-        let groups = rank_groups(rank_bits, ranks_adjacent);
+        let groups = rank_groups(rank_bits, |a, b| rank_plays_onto(a, b, RankWrap::NoWrap));
         let can_start_now = usize::from((0..COLUMNS).any(|column| self.can_play(column)));
         groups > self.stock_len + can_start_now
     }
