@@ -78,7 +78,7 @@ fn switch_parts(
         if !before.is_empty() {
             let part = match parts.last().map(|(part, _)| *part) {
                 Some(Part::On) => Part::Gap,
-                _ => Part::Label,
+                Some(Part::Label) | Some(Part::Off) | Some(Part::Gap) | None => Part::Label,
             };
             if part == Part::Gap {
                 parts.push((Part::Gap, before.to_owned()));
