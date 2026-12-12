@@ -411,3 +411,25 @@ fn moving_focus_between_golf_and_klondike_moves_no_chrome_row() {
     h.focus_game_variant(Variant::Klondike(oxysol_core::DrawCount::One));
     assert_eq!(positions_of(&mut h), golf_positions);
 }
+
+#[test]
+fn a_focused_switch_keeps_the_note_of_the_last_game() {
+    let mut h = golf_rules_changed();
+    h.focus_game_variant(Variant::Golf);
+    h.press(KeyCode::Tab);
+    let text = h.text();
+    assert!(
+        text.contains(t("menu.winnable.options_hint").as_ref()),
+        "{text}"
+    );
+}
+
+#[test]
+fn a_family_heading_shows_the_general_note() {
+    let mut h = golf_rules_changed();
+    h.focus_game_variant(Variant::Golf);
+    h.press(KeyCode::Up);
+    assert_eq!(h.app.game_select_focused_variant(), None, "the heading");
+    let text = h.text();
+    assert!(text.contains(t("menu.winnable.on_hint").as_ref()), "{text}");
+}
