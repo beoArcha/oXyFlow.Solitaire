@@ -72,7 +72,10 @@ fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
         let list_resp: Value = serde_json::from_str(&line).unwrap();
         let tools = list_resp["result"]["tools"].as_array().unwrap();
         let names: Vec<&str> = tools.iter().filter_map(|t| t["name"].as_str()).collect();
-        assert_eq!(names, vec!["capture_screenshot", "get_logs", "new_game", "quit", "step"]);
+        assert_eq!(
+            names,
+            vec!["capture_screenshot", "get_logs", "get_state", "new_game", "quit", "step"]
+        );
 
         let new_game = r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"new_game","arguments":{"game":"klondike","seed":12345}}}"#;
         write_half.write_all(new_game.as_bytes()).await.unwrap();
@@ -321,6 +324,127 @@ fn server_step_capture_and_get_logs_via_injected_handler() {
     assert_eq!(commands[1]["include_text"], true);
     assert_eq!(commands[2]["cmd"], "snapshot");
     assert_eq!(commands[3]["cmd"], "quit");
+}
+
+#[test]
+fn server_get_state_maps_validates_and_returns_the_export_as_text() {
+    let runtime = Builder::new_current_thread().enable_all().build().unwrap();
+    let local = LocalSet::new();
+    let seen = Rc::new(RefCell::new(Vec::<Value>::new()));
+    let seen_clone = Rc::clone(&seen);
+
+    local.block_on(&runtime, async move {
+        let (client_io, server_io) = tokio::io::duplex(64 * 1024);
+        let server_task = tokio::task::spawn_local(async move {
+            serve_transport(
+                move |cmd: Value| {
+                    seen_clone.borrow_mut().push(cmd.clone());
+                    match cmd.get("cmd").and_then(Value::as_str) {
+                        Some("export") => json!({
+                            "frame_id": 7, "ok": true,
+                            "state": { "screen": "board" },
+                            "export": "EXPORT-TEXT",
+                            "events": [],
+                            "warnings": [{ "code": "RECT_CLIP_OR_OVERFLOW" }]
+                        }),
+                        Some("quit") => json!({
+                            "frame_id": 7, "ok": true,
+                            "events": [{ "kind": "quit" }], "warnings": []
+                        }),
+                        _ => json!({ "frame_id": 7, "ok": true, "events": [], "warnings": [] }),
+                    }
+                },
+                server_io,
+            )
+            .await
+        });
+
+        let (read_half, mut write_half) = tokio::io::split(client_io);
+        let mut reader = BufReader::new(read_half);
+        let mut line = String::new();
+        write_half
+            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{},\"clientInfo\":{\"name\":\"test\",\"version\":\"0.1\"}}}\n")
+            .await
+            .unwrap();
+        reader.read_line(&mut line).await.unwrap();
+        write_half
+            .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n")
+            .await
+            .unwrap();
+
+        let call = |id: u64, arguments: &str| {
+            format!(
+                "{{\"jsonrpc\":\"2.0\",\"id\":{id},\"method\":\"tools/call\",\"params\":{{\"name\":\"get_state\",\"arguments\":{arguments}}}}}"
+            )
+        };
+        for (id, arguments) in [
+            (2_u64, r#"{"view":"FULL","format":"TOML"}"#),
+            (3, r#"{"view":"bogus"}"#),
+            (4, r#"{"format":"yaml"}"#),
+            (5, "{}"),
+        ] {
+            write_half
+                .write_all(call(id, arguments).as_bytes())
+                .await
+                .unwrap();
+            write_half.write_all(b"\n").await.unwrap();
+            write_half.flush().await.unwrap();
+            line.clear();
+            reader.read_line(&mut line).await.unwrap();
+            let resp: Value = serde_json::from_str(&line).unwrap();
+            match id {
+                2 | 5 => {
+                    assert_eq!(resp["result"]["isError"], false, "{resp}");
+                    let content = resp["result"]["content"].as_array().unwrap();
+                    assert_eq!(content.len(), 1, "{resp}");
+                    assert_eq!(content[0]["type"], "text");
+                    assert_eq!(content[0]["text"], "EXPORT-TEXT");
+                    let structured = &resp["result"]["structuredContent"];
+                    assert_eq!(structured["frame_id"], 7);
+                    assert_eq!(structured["state"]["screen"], "board");
+                    assert_eq!(structured["warnings"].as_array().unwrap().len(), 1);
+                    assert!(structured.get("export").is_none(), "{structured}");
+                }
+                3 => {
+                    assert_eq!(resp["result"]["isError"], true, "{resp}");
+                    let error = resp["result"]["structuredContent"]["error"]
+                        .as_str()
+                        .unwrap_or_default();
+                    assert!(error.contains("\"bogus\""), "{error}");
+                }
+                _ => {
+                    assert_eq!(resp["result"]["isError"], true, "{resp}");
+                    let error = resp["result"]["structuredContent"]["error"]
+                        .as_str()
+                        .unwrap_or_default();
+                    assert!(error.contains("\"yaml\""), "{error}");
+                }
+            }
+        }
+
+        write_half
+            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"name\":\"quit\",\"arguments\":{}}}\n")
+            .await
+            .unwrap();
+        write_half.flush().await.unwrap();
+        line.clear();
+        reader.read_line(&mut line).await.unwrap();
+        server_task.await.unwrap().unwrap();
+    });
+
+    let commands = seen.borrow();
+    assert_eq!(
+        commands.len(),
+        3,
+        "refused calls never reach the bridge: {commands:?}"
+    );
+    assert_eq!(commands[0]["cmd"], "export");
+    assert_eq!(commands[0]["view"], "full");
+    assert_eq!(commands[0]["format"], "toml");
+    assert_eq!(commands[1]["cmd"], "export");
+    assert!(commands[1].get("view").is_none(), "{}", commands[1]);
+    assert!(commands[1].get("format").is_none(), "{}", commands[1]);
+    assert_eq!(commands[2]["cmd"], "quit");
 }
 
 #[test]

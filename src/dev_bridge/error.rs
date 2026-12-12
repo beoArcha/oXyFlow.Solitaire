@@ -76,6 +76,8 @@ pub enum ProtocolError {
     SameOutputFile(String),
     #[error("no game is running to export")]
     NoGameToExport,
+    #[error("`export` is not allowed in a script: `snapshot` writes the export beside the picture")]
+    ExportInScript,
     #[error(transparent)]
     Export(#[from] crate::snapshot::SnapshotError),
     #[error(transparent)]
