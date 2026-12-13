@@ -5,6 +5,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::log::DevLog;
+use super::offered::{game_names, locale_names, theme_names};
 use super::protocol::Response;
 use super::{BridgeError, BridgeSession, step_value};
 
@@ -14,11 +15,22 @@ pub(super) fn run(
 ) -> Result<(), BridgeError> {
     let mut dev_log = dev_log_path.map(DevLog::open).transpose()?;
     let mut session = BridgeSession::new(default_seed);
-    oxysol_mcp::serve_stdio(move |command: Value| {
-        let outcome = step_value(&mut session, command, dev_log.as_mut());
-        serialize_response(&outcome.response)
-    })?;
+    oxysol_mcp::serve_stdio(
+        move |command: Value| {
+            let outcome = step_value(&mut session, command, dev_log.as_mut());
+            serialize_response(&outcome.response)
+        },
+        offered_names()?,
+    )?;
     Ok(())
+}
+
+fn offered_names() -> Result<oxysol_mcp::OfferedNames, BridgeError> {
+    Ok(oxysol_mcp::OfferedNames {
+        games: game_names(),
+        themes: theme_names().map_err(BridgeError::OfferedNames)?,
+        langs: locale_names(),
+    })
 }
 
 fn serialize_response(response: &Response) -> Value {

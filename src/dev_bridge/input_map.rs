@@ -11,6 +11,7 @@ use oxysol_tui::theme::ThemeId;
 use oxysol_tui::{HeadlessConfig, Input};
 
 use super::ProtocolError;
+use super::offered::{MENU, game_names, locale_names, theme_names};
 use super::protocol::StartArgs;
 
 /// What a `start` command opens: the main menu or a specific dealt variant.
@@ -67,12 +68,15 @@ pub fn parse_game(game: Option<&str>) -> Result<StartTarget, ProtocolError> {
         return Ok(StartTarget::Menu);
     };
     let trimmed = raw.trim();
-    if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("menu") {
+    if trimmed.is_empty() || trimmed.eq_ignore_ascii_case(MENU) {
         return Ok(StartTarget::Menu);
     }
     Variant::from_slug(trimmed)
         .map(StartTarget::Game)
-        .ok_or_else(|| ProtocolError::InvalidGame(raw.to_owned()))
+        .ok_or_else(|| ProtocolError::InvalidGame {
+            name: raw.to_owned(),
+            valid: game_names().join(", "),
+        })
 }
 
 fn parse_colors(colors: &str) -> Result<(ColorDepth, ColorMode), ProtocolError> {
@@ -92,18 +96,29 @@ fn parse_locale(lang: &str) -> Result<Locale, ProtocolError> {
     {
         return Ok(exact);
     }
-    Locale::from_language_tag(lang).ok_or_else(|| ProtocolError::InvalidLocale(lang.to_owned()))
+    Locale::from_language_tag(lang).ok_or_else(|| ProtocolError::InvalidLocale {
+        name: lang.to_owned(),
+        valid: locale_names().join(", "),
+    })
 }
 
 fn parse_theme(theme: &str) -> Result<ThemeId, ProtocolError> {
-    match theme.trim().to_ascii_lowercase().as_str() {
-        "dark" => Ok(ThemeId::Dark),
-        "light" => Ok(ThemeId::Light),
-        "high_contrast" | "highcontrast" => Ok(ThemeId::HighContrast),
-        "monokai" => Ok(ThemeId::Monokai),
-        "dracula" => Ok(ThemeId::Dracula),
-        _ => Err(ProtocolError::InvalidTheme(theme.to_owned())),
+    let normalized = theme.trim().to_ascii_lowercase();
+    if normalized == "highcontrast" {
+        return Ok(ThemeId::HighContrast);
     }
+    let names = theme_names()?;
+    if let Some((id, _)) = ThemeId::ALL
+        .iter()
+        .zip(&names)
+        .find(|(_, name)| **name == normalized)
+    {
+        return Ok(*id);
+    }
+    Err(ProtocolError::InvalidTheme {
+        name: theme.to_owned(),
+        valid: names.join(", "),
+    })
 }
 
 /// Parses modifier strings (`"shift"`, `"ctrl"`, `"alt"`).
