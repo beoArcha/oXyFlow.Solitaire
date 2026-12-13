@@ -1860,7 +1860,8 @@ before P8-82 to P8-85; a card that is ready may still merge earlier.
 
 A large model writes the shape once; a small model fills it in, in small steps that are checked at once.
 
-- **One card, one branch, one pull request.** The steps of a card (a, b, c …) are commits on that branch. Each commit
+- **One card, one branch, one pull request,** unless the card names more: a card above about 400 lines of production code is cut
+  into several. The steps of a card (a, b, c …) are commits on that branch. Each commit
   compiles, passes the tests of the crates it touches and leaves a working program.
 - **After each step** the implementer pushes the commit, ends the turn and reports: the commit, the files, the last lines of
   the tests, and anything that did not fit the pattern. It does not start the next step and opens no pull request.
@@ -1983,7 +1984,8 @@ A large model writes the shape once; a small model fills it in, in small steps t
   - **c) `family_ui`**: the board, the star and the rules page in one exhaustive table. The keys of an achievement are put together
     from its identifier, as in step a.
   - **d)** The fanned waste of Klondike asks the facts how many cards are drawn, and names no game.
-- **Structure:** signatures, tables and the cut into pull requests are in `docs/tech/game-rules.md`, section 6.
+- **Two pull requests:** step a, then steps b to d.
+- **Structure:** signatures and tables are in `docs/tech/game-rules.md`, section 6.
 - **Acceptance:** the snapshots of every screen are unchanged in every locale; the real board looks the same for one variant of
   each family at 100 × 30 and 160 × 50 (`--dev-bridge`).
 
