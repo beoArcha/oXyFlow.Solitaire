@@ -11,7 +11,7 @@ One macro (`game_list!`) names every solitaire family and variant once. Each fam
 - [1. File tree after P8-79 to P8-85](#1-file-tree-after-p8-79-to-p8-85)
 - [2. Core contracts (`GameRules`, `OptionDef`, `SolverRecipe`)](#2-core-contracts-gamerules-optiondef-solverrecipe)
 - [3. Future `SolverRecipe` and `Start` extensions](#3-future-solverrecipe-and-start-extensions)
-- [4. How to move one family in P8-80](#4-how-to-move-one-family-in-p8-80)
+- [4. How to add a family](#4-how-to-add-a-family)
 - [5. Reading options from outside `oxysol-core` (P8-77)](#5-reading-options-from-outside-oxysol-core-p8-77)
 - [6. Interface contracts for P8-83 and P8-84](#6-interface-contracts-for-p8-83-and-p8-84)
 - [7. Worked examples](#7-worked-examples)
@@ -55,7 +55,8 @@ crates/tui/src/
   1. `game/names.rs` (`game_list!` expansion and the legacy `"free_cell"` shim);
   2. `games/<family>/family.rs` (one family matching on its own rule-set enum);
   3. `games/<family>/**` and `solver/<family>/**` (matching on that family's own rule-set enum, or `Variant::<Family>(rules)` in `FromStart`);
-  4. Test second-opinion tables (`game/tests.rs`, `game/variant_spec_tests.rs`, `solver/tests/{models,contract,api}.rs`, `tests/solver_memory.rs`, `tests/flows/golden.rs`, `tests/playout/`).
+  4. Test second-opinion tables (`game/tests.rs`, `game/variant_spec_tests.rs`, `solver/tests/{models,contract,api}.rs`, `tests/solver_memory.rs`, `tests/flows/golden.rs`, `tests/playout/`);
+  5. `achievements/registry.rs` (`family_achievement`, one exhaustive match on `GameFamily`).
 
 ---
 
@@ -145,38 +146,25 @@ impl SolverRecipe {
 
 ---
 
-## 4. How to move one family in P8-80 (done, kept as the pattern for a new family)
+## 4. How to add a family
 
-Follow these steps in order for each family (one commit per family, starting from `games/golf/family.rs` or `games/yukon/family.rs` as template):
+P8-80 moved the first eight families this way. Follow these steps in order for a new family (starting from `games/golf/family.rs` or `games/yukon/family.rs` as template):
 
-1. **Pin solver verdicts and node counts first** *(skip if the family has no solver)*:
-   - Check `crates/core/src/solver/tests/api.rs`. Every variant in the family must already have a winnable deal with exact node count in `WINNABLE`, **plus** one position after moves (`solve_stoppable` with exact `nodes` and `replays_to_win`) and one bounded run (`solve_report` at a fixed cap yielding `Verdict::Unknown` and `report.nodes == cap`).
-   - Measure the missing numbers against today's code **before** changing `position_search.rs`, then pin them in `solver/tests/api.rs`.
+1. **Pin solver verdicts and node counts when the family's solver is written** *(skip if the family has no solver)*:
+   - Check `crates/core/src/solver/tests/api.rs`. Every variant in the family gets a winnable deal with exact node count in `WINNABLE`, **plus** one position after moves (`solve_stoppable` with exact `nodes` and `replays_to_win`) and one bounded run (`solve_report` at a fixed cap yielding `Verdict::Unknown` and `report.nodes == cap`).
+   - Measure the numbers against the solver as written, then pin them in `solver/tests/api.rs`.
 2. **Write `crates/core/src/games/<family>/family.rs`** and add `mod family;` to `games/<family>/mod.rs`:
    - Implement all six `GameRules` methods for the family's rule-set enum (or single-variant marker struct).
    - State every field of `Facts` explicitly (no `..BASE`).
    - Define the family's options with `OptionDef::bool` or `OptionDef::choice` (default value at index `0`).
-   - Move the family's solver budget constant(s) here together with the measurement/decision reason comment (`T-29`, `T-52`, etc.).
+   - State the family's solver budget constant here together with the measurement/decision reason comment (`T-29`, `T-52`, etc.).
 3. **Add `FromStart` and `recipe` in `crates/core/src/solver/<family>/mod.rs`** *(skip if no solver)*:
    - Expose `pub(crate) mod <family>;` in `crates/core/src/solver/mod.rs`.
    - Implement `FromStart for Position` and `pub(crate) const fn recipe(...) -> SolverRecipe`.
-4. **Switch only this family's arm in `crates/core/src/solver/position_search.rs`**:
-   - Replace the family's arm with `run_recipe(...)` and remove the now-unused `use crate::solver::<family>` import.
-5. **Delete family-local duplicates only**:
-   - Remove redundant matches inside `games/<family>/` that `Plan` now owns (e.g. Scorpion's duplicate `EmptyColumn` and `has_stock`).
-   - Do **not** remove `variant_spec.rs`, `GameOptions::for_variant`, `deal_with` or `solver::default_budget` — P8-81 switched those over to `Variant::rules()` and deleted the hand-written tables behind them; the wrappers stay.
-6. **Verify:** `cargo fmt --all -- --check`, `cargo clippy -p oxysol-core --all-targets -- -D warnings`, `cargo test -p oxysol-core --tests`, `cargo check --workspace --all-targets`, and `cargo xtask lint`. All step-1 pinned node counts must pass untouched.
-
-### Special notes per family in P8-80
-
-| Step | Family | What is special |
-|---|---|---|
-| **a** | **TriPeaks** | Twin of Golf: marker `TriPeaksRules`, one bool option `OptionId::TriPeaksNoWrap` (`"tripeaks_no_wrap"`), `aliases: &["tripeaks"]`, `pyramid: PyramidKind::Peak`, depth-first budget `600_000` (T-52, lowered in P6-16). |
-| **b** | **Pyramid** | Two rule sets (`Relaxed`, `Classic`), no options, `pair_removal: true`, `foundation: FoundationOrder::PairsToThirteen`, `pyramid: PyramidKind::Pyramid`, `waste_moves: true`, `runs: false`, depth-first budget `500_000` (T-29). **Needs `recycles_left`**: add `pub stock: Option<StockStatus>` to `Start<'a>` in `solver/recipe.rs` and pass `stock_status` into `run_recipe` in `position_search.rs`. |
-| **c** | **Scorpion** | Three rule sets (`Classic`, `Wasp`, `ThreeBlindMice`), **no solver** (`solver()` returns `None`; skip steps 1, 3 and 4). Derive `has_stock` from `plan.deal.stock > 0` (`ThreeBlindMice`: `StockKind::None`, `draw_count: 0`, `has_reserve: true`; `Classic`/`Wasp`: `StockKind::DealRows`, `draw_count: 3`, `has_reserve: false`). Delete `games/scorpion/setup.rs`'s duplicate `EmptyColumn` and reuse `crate::rules::EmptyColumn`. |
-| **d** | **FreeCell** | Four rule sets (`Classic`, `BakersGame`, `EightOff`, `SeahavenTowers`), `Strategy::BestFirst` (`100_000`, T-29 / P7-10 / P7-11), `FromStart` reads cell count via `Position::cells_in_piles(start.piles)`. Multi-choice `OptionDef::choice` for `OptionId::FreeCellCells` (`"freecell_cells"`, `&["four", "three", "two", "one"]` — default first!) returned **only** by `Classic` and `BakersGame`; `EightOff` and `SeahavenTowers` return `&[]`. |
-| **e** | **Klondike `[large]`** | Two rule sets (`DrawCount::One`, `Three`), `draw_count` is `1` or `3`, two options: `OptionDef::choice` for `OptionId::KlondikePasses` (`"klondike_passes"`, `&["unlimited", "three", "one"]`) and `OptionDef::bool` for `OptionId::KlondikeAnyEmpty` (`"klondike_any_empty"`). Budget `100_000` (T-29, P7-55). Add `run_from_start` and `SolverRecipe::custom` to `solver/recipe.rs` so Klondike keeps `klondike::search` until O-137. |
-| **f** | **Spider `[large]`** | Three rule sets (`SuitCount::One`, `Two`, `Four`), `deck_size: DOUBLE_DECK_SIZE`, `stock: StockKind::DealRows`, `draw_count: 10`, `foundation: FoundationOrder::KingDown`, one bool option `OptionId::SpiderDealEmpty` (`"spider_deal_empty"`). Add `PrunedPlan` and `SolverRecipe::pruned` to `solver/recipe.rs`. `solver::spider::recipe(suits, budget)` uses `complete(Strategy::DepthFirst, 60_000)` for `One` and `pruned::<MultiPlan>(150_000)` for `Two | Four` (T-29, P5-05, P7-58). |
+4. **Enter the family in `game_list!`**:
+   - The search asks `variant.rules().solver()`; there is no arm to switch in `position_search.rs`.
+   - Add the rule-set enum (or marker) and one line to `game_list!` in `game/names.rs`. The compiler then follows through `Variant::rules()` and names every exhaustive table that needs the new family.
+5. **Verify:** `cargo fmt --all -- --check`, `cargo clippy -p oxysol-core --all-targets -- -D warnings`, `cargo test -p oxysol-core --tests`, `cargo check --workspace --all-targets`, and `cargo xtask lint`. All step-1 pinned node counts must pass untouched.
 
 ---
 
@@ -265,15 +253,14 @@ Variant and family display names are built from their stable keys (`common.varia
 
 Every item can be answered **yes** or **no** from the diff alone:
 
-1. Are verdicts and exact node counts (winnable, after moves, bounded run) pinned in `solver/tests/api.rs` before the family's arm in `position_search.rs` changes, and do they pass untouched?
+1. Are verdicts and exact node counts (winnable, after moves, bounded run) pinned in `solver/tests/api.rs` when the family's solver was written, and do they pass untouched?
 2. Does `games/<family>/family.rs` implement all six `GameRules` methods with no `..BASE` shortcut in `Facts`?
 3. Does `facts()` derive `stock` / `waste_moves` / `draw_count` from the deal plan where variants differ only by deal (no second `has_stock` table)?
 4. Does every option use `OptionDef::bool` or `OptionDef::choice`, with the default value at index `0`, and return `false` without mutating on an out-of-range index?
 5. Does every solver budget constant in `family.rs` carry a `///` comment stating its measurement or decision rationale?
 6. Is `FromStart` + `pub(crate) const fn recipe(...) -> SolverRecipe` placed in `solver/<family>/mod.rs` (keeping `Model`, `Hooks`, `Searched` and `Start` inside `crate::solver`)?
-7. Does `position_search.rs` switch only the moved family's arm to `run_recipe` and drop its unused solver module import?
-8. Is the family added to both `MOVED_FAMILIES` and `moved_rules` in `game/rules_comparison_tests.rs`?
-9. Are there zero comments inside function bodies, zero `unwrap`/`expect`/`panic` outside tests, zero `#[allow]` attributes, zero `_` arms on project enums, and zero production files above 300 code lines?
-10. Are all `family.rs` doc comments and neighboring module docs (such as `games/<family>/mod.rs`) free of stale references to moved tables?
-11. Does `oxysol-core` remain free of locale keys, terminal types, clocks and I/O?
-12. Do `cargo fmt --all -- --check`, `cargo clippy -p oxysol-core --all-targets -- -D warnings`, `cargo test -p oxysol-core --tests`, `cargo check --workspace --all-targets` and `cargo xtask lint` all pass?
+7. Does the family reach the solver only through `Variant::rules().solver()` (entered in `game_list!`), with no arm to switch in `position_search.rs`?
+8. Are there zero comments inside function bodies, zero `unwrap`/`expect`/`panic` outside tests, zero `#[allow]` attributes, zero `_` arms on project enums, and zero production files above 300 code lines?
+9. Are all `family.rs` doc comments and neighboring module docs (such as `games/<family>/mod.rs`) free of stale references to deleted tables?
+10. Does `oxysol-core` remain free of locale keys, terminal types, clocks and I/O?
+11. Do `cargo fmt --all -- --check`, `cargo clippy -p oxysol-core --all-targets -- -D warnings`, `cargo test -p oxysol-core --tests`, `cargo check --workspace --all-targets` and `cargo xtask lint` all pass?
