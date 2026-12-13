@@ -14,13 +14,15 @@ use crate::pile::{PileRef, PileSnapshot};
 
 mod names;
 mod options;
+mod rules;
 mod variant_spec;
 
 pub use names::{
     DrawCount, FreeCellRules, GameFamily, GolfRules, PyramidRules, ScorpionRules, SuitCount,
     TriPeaksRules, Variant, YukonRules,
 };
-pub use options::{FreeCellCells, GameOptions, StockPasses};
+pub use options::{FreeCellCells, GameOptions, OptionDef, OptionId, OptionValues, StockPasses};
+pub use rules::{Facts, GameRules, PyramidKind};
 pub use variant_spec::{
     DOUBLE_DECK_SIZE, FoundationOrder, SINGLE_DECK_SIZE, StockKind, VariantSpec,
 };

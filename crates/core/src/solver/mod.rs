@@ -21,12 +21,15 @@ mod klondike;
 mod packed;
 mod position_search;
 mod pyramid;
+pub(crate) mod recipe;
 mod search;
 mod spider;
 #[cfg(test)]
 mod tests;
 mod tripeaks;
 mod yukon;
+
+pub use recipe::SolverRecipe;
 
 use crate::game::{
     DrawCount, FreeCellRules, Game, GameOptions, PyramidRules, ScorpionRules, SuitCount, Variant,
