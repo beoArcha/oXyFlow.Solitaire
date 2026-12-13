@@ -36,6 +36,7 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 | `tick` | `ms` (`0`), `include_text` (`false`), `include_state` (`true`), `capture` | Advances `VirtualClock` deterministically and steps one tick. |
 | `snapshot` | `include_text` (`true`), `include_state` (`true`), `svg_path`, `png_path`, `json_path`, `view` (`"full"`), `scale` (`1`), `name` | Returns the current `frame_id`, optional rendered screen text, and `UiSnapshot` without advancing state; with `svg_path` or `png_path` it also writes the frame, and with `json_path` the export of the game (see [Image files](#image-files)). `name` is only for a script run (see [Running a script](#running-a-script)). |
 | `export` | `view` (`"player"`), `format` (`"json"`) | Answers with the export of the game ([Snapshot export](snapshot.md)) as text in the `export` field of the response, with the state, without advancing the frame. Unlike `snapshot`'s `json_path`, whose view defaults to `"full"`, `view` here defaults to `"player"` and `format` to `"json"`; `"full"` and `"toml"` are answers only when asked for. A frame without a game (see [Image files](#image-files) for what counts as a game) is `ok: false` (`no game is running to export`) with the state still included. In a script `export` is refused (see [Running a script](#running-a-script)). |
+| `describe` | — | Answers what a `start` accepts, in the `offered` field: the games, the themes, the languages and the rule options of the games (see [What a start offers](#what-a-start-offers)). It takes no field, may be sent before any `start`, creates no session, draws no frame and changes nothing; `frame_id` is the running frame or `null`. Refused in a script. |
 | `quit` | — | Emits a `quit` event and terminates the bridge loop cleanly. |
 
 ## Rule options of a deal
@@ -57,6 +58,29 @@ The optional values are the serialized form of `GameOptions`: `klondike_passes` 
 - a value the option does not take: ``rule option `klondike_passes` has no value `two`; the values are: unlimited, three, one``.
 
 The keys are read in alphabetical order, the order of the map the command is parsed into, and the first refusal is answered. `null` counts as not given, as for every optional field of `start`.
+
+## What a start offers
+
+`describe` answers, before any game and without a frame, the values a `start` accepts: the games (`"menu"` first, then the slug of every variant in menu order), the themes by their serde names, the languages by their id, and the rule options of the games. It takes no field, creates no session and changes nothing; only the answer's own `offered` field differs from an empty response.
+
+```json
+{"cmd":"describe"}
+```
+
+```json
+{"frame_id":null,"ok":true,"events":[],"warnings":[],
+ "offered":{
+   "games":["menu","klondike_one","klondike_three","…"],
+   "themes":["dark","light","high_contrast","monokai","dracula"],
+   "langs":["en-US","pl-PL","…"],
+   "options":[
+     {"name":"klondike_passes","type":"choice","choices":["unlimited","three","one"],
+      "games":["klondike_one","klondike_three"]},
+     {"name":"golf_wrap","type":"bool","games":["golf"]}
+   ]}}
+```
+
+An option is listed once, with the stable keys of every game that takes it; the default of a `choice` is its first entry and a `bool` defaults to `false`. The list is the one the errors of `start` and the MCP server's schema are built from, so the three cannot disagree. `offered` appears in this answer only.
 
 ## Actions by id
 
@@ -202,6 +226,7 @@ Contents:
 - A command that fails is recorded and the run goes on with the next line.
 - A script refuses `svg_path`, `png_path`, `json_path` and `capture`, because the runner chooses the frame files: `` `svg_path` is not allowed in a script: the runner chooses the frame files ``. `view` is accepted and chooses the view of the export the runner writes beside a game frame (see [Frames and the manifest](#frames-and-the-manifest)).
 - A script refuses `export`, because its text would go nowhere in a run: `` `export` is not allowed in a script: `snapshot` writes the export beside the picture ``. The refusal is a recorded command error and the run goes on.
+- A script refuses `describe` the same way, because its answer would go nowhere in a run: `` `describe` is not allowed in a script: its answer would go nowhere in a run ``.
 - `name` in a snapshot names the frame. It has 1 to 64 characters of `a-z`, `0-9`, `-` and `_`; any other name is the error ``frame name `…` must be 1 to 64 characters of a-z, 0-9, `-` and `_` ``. Outside a script `name` is refused: ``` `name` is only for a script run (`--dev-script`) ```.
 
 ### The output folder

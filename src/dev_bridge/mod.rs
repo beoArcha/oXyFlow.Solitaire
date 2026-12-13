@@ -232,6 +232,7 @@ impl BridgeSession {
             Command::Tick(args) => self.handle_tick(args),
             Command::Snapshot(args) => self.handle_snapshot(args),
             Command::Export(args) => self.handle_export(args),
+            Command::Describe(_args) => self.handle_describe(),
             Command::Quit => unreachable!(),
         }
     }
@@ -284,13 +285,15 @@ fn command_name(cmd: &Command) -> &'static str {
         Command::Tick(_) => "tick",
         Command::Snapshot(_) => "snapshot",
         Command::Export(_) => "export",
+        Command::Describe(_) => "describe",
         Command::Quit => "quit",
     }
 }
 
 /// The names of the commands of the protocol.
-pub(super) const COMMANDS: [&str; 10] = [
-    "start", "key", "play", "mouse", "action", "resize", "tick", "snapshot", "export", "quit",
+pub(super) const COMMANDS: [&str; 11] = [
+    "start", "key", "play", "mouse", "action", "resize", "tick", "snapshot", "export", "describe",
+    "quit",
 ];
 
 fn parse_command(line: &str) -> Result<Command, ProtocolError> {

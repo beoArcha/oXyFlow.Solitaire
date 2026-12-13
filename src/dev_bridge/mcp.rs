@@ -2,11 +2,10 @@
 
 use std::path::Path;
 
-use oxysol_core::OptionValues;
 use serde_json::Value;
 
 use super::log::DevLog;
-use super::offered::{game_names, locale_names, theme_names};
+use super::offered::{OfferedValues, game_names, locale_names, theme_names};
 use super::options::offered_options;
 use super::protocol::Response;
 use super::{BridgeError, BridgeSession, step_value};
@@ -36,12 +35,12 @@ fn offered_names() -> Result<oxysol_mcp::OfferedNames, BridgeError> {
     })
 }
 
-fn offered_option(option: super::options::OfferedOption) -> oxysol_mcp::OfferedOption {
+fn offered_option(option: super::offered::OfferedOption) -> oxysol_mcp::OfferedOption {
     oxysol_mcp::OfferedOption {
         name: option.name.to_owned(),
         values: match option.values {
-            OptionValues::Bool => oxysol_mcp::OfferedValues::Bool,
-            OptionValues::Choices(choices) => oxysol_mcp::OfferedValues::Choices(
+            OfferedValues::Bool => oxysol_mcp::OfferedValues::Bool,
+            OfferedValues::Choice { choices } => oxysol_mcp::OfferedValues::Choices(
                 choices.iter().map(|text| (*text).to_owned()).collect(),
             ),
         },

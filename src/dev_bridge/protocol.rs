@@ -169,6 +169,11 @@ pub struct ExportArgs {
     pub format: Option<Format>,
 }
 
+/// Parameters of the `describe` command: it takes none.
+#[derive(Debug, Clone, Copy, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DescribeArgs {}
+
 impl SnapshotArgs {
     /// The `capture` fields of this `snapshot` command, as the same type the other commands use.
     pub fn capture(&self) -> CaptureArgs {
@@ -193,6 +198,7 @@ pub enum Command {
     Tick(TickArgs),
     Snapshot(SnapshotArgs),
     Export(ExportArgs),
+    Describe(DescribeArgs),
     Quit,
 }
 
@@ -255,6 +261,8 @@ pub struct Response {
     pub json: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub export: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub offered: Option<super::offered::Offered>,
     pub warnings: Vec<LayoutWarning>,
 }
 
@@ -270,6 +278,7 @@ impl Response {
             images: Vec::new(),
             json: None,
             export: None,
+            offered: None,
             warnings: Vec::new(),
         }
     }

@@ -11,6 +11,7 @@ use super::describe;
 use super::events::diff_events;
 use super::export;
 use super::input_map::{StartTarget, build_start_config, parse_key_event, parse_mouse_inputs};
+use super::offered::offered;
 use super::protocol::{
     ActionArgs, BridgeEvent, CaptureArgs, ExportArgs, KeyArgs, MouseArgs, PlayArgs, ResizeArgs,
     Response, SnapshotArgs, StartArgs, TickArgs,
@@ -201,6 +202,25 @@ impl BridgeSession {
         Ok(response)
     }
 
+    pub(super) fn handle_describe(&self) -> Result<Response, ProtocolError> {
+        if self.script.is_enabled() {
+            return Err(ProtocolError::DescribeInScript);
+        }
+        Ok(Response {
+            frame_id: self.frame_id(),
+            ok: true,
+            error: None,
+            state: None,
+            text_frame: None,
+            events: Vec::new(),
+            images: Vec::new(),
+            json: None,
+            export: None,
+            offered: Some(offered()?),
+            warnings: Vec::new(),
+        })
+    }
+
     pub(super) fn handle_quit(&self) -> Response {
         match &self.headless {
             Some(headless) => response_of(headless, vec![BridgeEvent::Quit], false, true),
@@ -214,6 +234,7 @@ impl BridgeSession {
                 images: Vec::new(),
                 json: None,
                 export: None,
+                offered: None,
                 warnings: Vec::new(),
             },
         }
@@ -313,6 +334,7 @@ fn step_response(
         images: Vec::new(),
         json: None,
         export: None,
+        offered: None,
         warnings,
     }
 }
@@ -333,6 +355,7 @@ fn response_of(
         images: Vec::new(),
         json: None,
         export: None,
+        offered: None,
         warnings: headless.warnings().to_vec(),
     }
 }
