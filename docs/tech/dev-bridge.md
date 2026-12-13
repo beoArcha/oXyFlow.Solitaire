@@ -27,7 +27,7 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 
 | `cmd` | Parameters (`defaults`) | Description |
 |---|---|---|
-| `start` | `cols` and `rows` (`120` and `40`; in a script, the `--dev-viewport` value of each one that is not named), `game` (`"menu"` or variant slug), `seed`, `ascii` (`false`), `colors` (`"truecolor"`), `lang` (`"en-US"`), `theme` (`"dark"`), `include_text` (`false`), `include_state` (`true`), `capture` | Creates or replaces the headless session at `frame_id: 0`. `game` is `"menu"` or the slug of a variant; an unknown game, theme or language is answered with the valid names, for example ``unknown game `…`; valid games are: …``. |
+| `start` | `cols` and `rows` (`120` and `40`; in a script, the `--dev-viewport` value of each one that is not named), `game` (`"menu"` or variant slug), `seed`, `options`, `undo` (`true`), `ascii` (`false`), `colors` (`"truecolor"`), `lang` (`"en-US"`), `theme` (`"dark"`), `include_text` (`false`), `include_state` (`true`), `capture` | Creates or replaces the headless session at `frame_id: 0`. `game` is `"menu"` or the slug of a variant; an unknown game, theme or language is answered with the valid names, for example ``unknown game `…`; valid games are: …``. `options` holds the rule options of the game and `undo` whether undo and redo are allowed (see [Rule options of a deal](#rule-options-of-a-deal)). |
 | `key` | `key`, `modifiers` (`[]`: `"shift"`, `"ctrl"`, `"alt"`), `include_text` (`false`), `include_state` (`true`), `capture` | Sends a single key event and steps one frame. Named keys: `Enter`, `Esc`, `Tab`, `BackTab`, `Space`, `Backspace`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Delete`, `Insert`, `F1`–`F12`, or any single character. An upper-case letter without modifiers is sent with Shift, so `"R"` is Restart and `"r"` is Redo. |
 | `play` | `code`, `include_text` (`false`), `include_state` (`true`), `capture` | Plays one move by its code (`S`, `T2-T5x3`, `W-P4.2`, …), the codes the export writes in `legal_moves` and `moves`, as the player's own move: the same counters, sounds, save, undo, hints and win handling, one frame per move. A refused code is `ok: false` with the reason and changes nothing, not even the frame. See [Playing a move by its code](#playing-a-move-by-its-code). |
 | `mouse` | `action` (`"move"`, `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`), `x`, `y`, `modifiers` (`[]`), `include_text` (`false`), `include_state` (`true`), `capture` | Dispatches mouse events in a single command without wall-clock waits. |
@@ -37,6 +37,26 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 | `snapshot` | `include_text` (`true`), `include_state` (`true`), `svg_path`, `png_path`, `json_path`, `view` (`"full"`), `scale` (`1`), `name` | Returns the current `frame_id`, optional rendered screen text, and `UiSnapshot` without advancing state; with `svg_path` or `png_path` it also writes the frame, and with `json_path` the export of the game (see [Image files](#image-files)). `name` is only for a script run (see [Running a script](#running-a-script)). |
 | `export` | `view` (`"player"`), `format` (`"json"`) | Answers with the export of the game ([Snapshot export](snapshot.md)) as text in the `export` field of the response, with the state, without advancing the frame. Unlike `snapshot`'s `json_path`, whose view defaults to `"full"`, `view` here defaults to `"player"` and `format` to `"json"`; `"full"` and `"toml"` are answers only when asked for. A frame without a game (see [Image files](#image-files) for what counts as a game) is `ok: false` (`no game is running to export`) with the state still included. In a script `export` is refused (see [Running a script](#running-a-script)). |
 | `quit` | — | Emits a `quit` event and terminates the bridge loop cleanly. |
+
+## Rule options of a deal
+
+`options` of `start` is an object of the rule options of the game, by their saved names and values, and `undo` says whether undo and redo are allowed (default `true`). The options are the ones the export lists under `options` (see [Snapshot export](snapshot.md)), and the names, the values and the messages of the errors come from the definitions the games carry, so they cannot drift apart. A game with no rule options takes none, and the main menu takes no game at all. The options become the rule options of the session, as a click in Settings would set them, so the settings screen shows them, New game deals with them again and the winnable search stays off for rules it does not model; they live in memory, never in a file.
+
+```json
+{"cmd":"start","game":"klondike","seed":12345,"options":{"klondike_passes":"three"}}
+{"cmd":"start","game":"freecell","seed":12345,"options":{"freecell_cells":"two"},"undo":false}
+```
+
+The optional values are the serialized form of `GameOptions`: `klondike_passes` is `unlimited`, `three` or `one`, `freecell_cells` is `four`, `three`, `two` or `one`, the other options are `true` or `false`. A refused `start` leaves the running game as it was and answers with one of these, before anything is dealt:
+
+- `options` is not an object: `` `options` must be an object of rule options, such as {"freecell_cells": "two"} ``;
+- a name no game takes: ``unknown rule option `foo`; the options are: klondike_passes, klondike_any_empty, spider_deal_empty, freecell_cells, golf_wrap, golf_king_stops, tripeaks_no_wrap``;
+- a name of another game: ``rule option `golf_wrap` does not belong to `klondike`; its options are: klondike_passes, klondike_any_empty``;
+- a game without rule options: ``` `pyramid` has no rule options, so `golf_wrap` cannot be set ```;
+- a value of the wrong type: ``rule option `klondike_any_empty` takes true or false, got `"yes"` ``;
+- a value the option does not take: ``rule option `klondike_passes` has no value `two`; the values are: unlimited, three, one``.
+
+The keys are read in alphabetical order, the order of the map the command is parsed into, and the first refusal is answered.
 
 ## Actions by id
 

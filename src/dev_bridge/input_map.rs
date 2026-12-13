@@ -12,6 +12,7 @@ use oxysol_tui::{HeadlessConfig, Input};
 
 use super::ProtocolError;
 use super::offered::{MENU, game_names, locale_names, theme_names};
+use super::options::{menu_options, options_of};
 use super::protocol::StartArgs;
 
 /// What a `start` command opens: the main menu or a specific dealt variant.
@@ -37,6 +38,11 @@ pub fn build_start_config(
     let (color_depth, color_mode) = parse_colors(&args.colors)?;
     let locale = parse_locale(&args.lang)?;
     let theme = parse_theme(&args.theme)?;
+    let game_name = game_name(&target, args.game.as_deref());
+    let rule_options = match target {
+        StartTarget::Game(variant) => options_of(variant, &game_name, args.options.as_ref())?,
+        StartTarget::Menu => menu_options(args.options.as_ref())?,
+    };
     let caps = TerminalCaps {
         color: color_depth,
         unicode: !args.ascii,
@@ -51,6 +57,8 @@ pub fn build_start_config(
     } else {
         GlyphMode::Unicode
     };
+    settings.game_options = rule_options;
+    settings.undo_allowed = args.undo;
     let config = HeadlessConfig {
         cols,
         rows,
@@ -60,6 +68,17 @@ pub fn build_start_config(
         ..HeadlessConfig::default()
     };
     Ok((config, target))
+}
+
+/// The game as the option errors name it: the name the request gave, else the stable key of the
+/// variant.
+fn game_name(target: &StartTarget, requested: Option<&str>) -> String {
+    let given = requested.map(str::trim).filter(|name| !name.is_empty());
+    match (*target, given) {
+        (StartTarget::Game(_), Some(name)) => name.to_owned(),
+        (StartTarget::Game(variant), None) => variant.rules().key().to_owned(),
+        (StartTarget::Menu, _) => MENU.to_owned(),
+    }
 }
 
 /// Parses a `game` name (`"menu"`, `None`, or any variant slug).
