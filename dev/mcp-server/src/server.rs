@@ -114,7 +114,7 @@ impl OxysolServer {
 
     #[tool(
         name = "step",
-        description = "Run one action or a short batch of 1 to 32 actions (key, mouse, action, resize, tick) on the session, in order, and return the latest state and warnings (and, when include_text is set, the text frame of the last action). Stops at the first failed action and reports its index in failed_action_index. Mouse x and y are 0-based terminal cells (x = column, y = row); resize cols/rows are cells; tick ms is milliseconds of virtual time; an action opens a menu entry or a settings tab by an id from the state's actions list, by the same keys a player presses."
+        description = "Run one action or a short batch of 1 to 32 actions (key, play, mouse, action, resize, tick) on the session, in order, and return the latest state and warnings (and, when include_text is set, the text frame of the last action). Stops at the first failed action and reports its index in failed_action_index. Mouse x and y are 0-based terminal cells (x = column, y = row); resize cols/rows are cells; tick ms is milliseconds of virtual time; an action opens a menu entry or a settings tab by an id from the state's actions list, by the same keys a player presses. play takes one move code from the legal_moves of get_state and plays it exactly as the player would (counters, sounds, save, undo and the win screen included); a code holds only for the position it was listed for, so ask get_state again after a move. A refused code is an error that changes nothing."
     )]
     fn step(&self, Parameters(args): Parameters<StepArgs>) -> CallToolResult {
         if args.actions.is_empty() {
@@ -199,7 +199,7 @@ impl OxysolServer {
 
     #[tool(
         name = "get_state",
-        description = "Return the export of the game being played as text content, with the state, frame_id and warnings in the structured result, without advancing the frame. view \"player\" (the default) hides face-down cards, the stock order, the seed and the move history; view \"full\" shows everything and is only sent on request. The structured state still names the seed, as in every other tool. format \"json\" (the default) or \"toml\". The legal_moves codes name piles and cards, not screen actions: no step action plays a code directly — play a named move by clicking its cards (find them in the text frame: click the source card, then the target pile; the stock turn is one step key \"s\")."
+        description = "Return the export of the game being played as text content, with the state, frame_id and warnings in the structured result, without advancing the frame. view \"player\" (the default) hides face-down cards, the stock order, the seed and the move history; view \"full\" shows everything and is only sent on request. The structured state still names the seed, as in every other tool. format \"json\" (the default) or \"toml\". legal_moves lists the moves the rules allow now, as codes of piles and cards (S, T2-T5x3, W-P4.2); step with the play action and one of those codes plays it. A code holds only for the position it was listed for, so ask get_state again after a move. Clicking the cards in the text frame still works (click the source card, then the target pile; the stock turn is one step key \"s\")."
     )]
     fn get_state(&self, Parameters(args): Parameters<GetStateArgs>) -> CallToolResult {
         if let Err(message) = args.validate() {

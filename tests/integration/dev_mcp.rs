@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 use super::support::program::{bridge_values, path_arg, stderr_of};
 
 mod actions;
+mod play;
 mod screen;
 
 const EXIT_TIMEOUT: Duration = Duration::from_secs(5);
@@ -172,8 +173,21 @@ fn dev_mcp_handshake_new_game_and_quit_exits_cleanly() -> Result<(), String> {
         "get_state description must state the player default: {get_state_desc}"
     );
     assert!(
-        get_state_desc.contains("no step action plays a code directly"),
-        "get_state description must not promise a direct move action: {get_state_desc}"
+        get_state_desc.contains("legal_moves") && get_state_desc.contains("play action"),
+        "get_state description must say that step plays a legal move code: {get_state_desc}"
+    );
+    assert!(
+        !get_state_desc.contains("no step action plays a code"),
+        "get_state description must not deny the play action: {get_state_desc}"
+    );
+    let step_desc = description_of("step");
+    assert!(
+        step_desc.contains("play") && step_desc.contains("legal_moves"),
+        "step description must name the play action and where its code comes from: {step_desc}"
+    );
+    assert!(
+        step_desc.contains("position it was listed for"),
+        "step description must say a code holds for its position only: {step_desc}"
     );
     assert!(
         description_of("capture_screenshot").contains("without advancing"),
