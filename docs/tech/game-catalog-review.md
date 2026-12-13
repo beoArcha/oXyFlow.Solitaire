@@ -734,7 +734,8 @@ compile, and a trait is easier to read. The price: a method of a trait is not `c
 functions built on them lose that word. No caller needs it at compile time except the rules of the family achievements, which P8-81 builds
 from the list.
 
-This sketch compiles and was run with Yukon and Golf. Names and visibility are settled by P8-79.
+This sketch compiles and was run with Yukon and Golf. Names and visibility are settled by P8-79; decision T-89 says what it changed, and
+`docs/tech/game-rules.md` describes the result.
 
 ```rust
 // The only list. The macro writes GameFamily, Variant, both ALL lists, the reading of saves and rules().
