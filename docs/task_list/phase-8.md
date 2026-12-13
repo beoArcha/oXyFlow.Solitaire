@@ -2020,25 +2020,56 @@ A large model writes the shape once; a small model fills it in, in small steps t
 
 ### P8-86 — MCP: the server answers before the client gives up
 
-- **Owner:** Small (reviewer Opus)
-- **Priority:** P1 after P8-81 and P8-77, before the other cards of this section. Owner request 2026-12-13 (decision T-90).
+- **Owner:** PR 1 Small, PR 2 Large, PR 3 Small (reviewer Opus)
+- **Priority:** P1 after P8-81 and P8-77, before the other cards of this section. Owner request 2026-12-13 (decisions T-90 and T-91).
 - **Depends on:** P8-77
-- **Files:** `.mcp.json`, `dev/mcp-server/README.md`, `docs/tech/dev-bridge.md`; what starts the server, as step a decides
-- **Problem:** `.mcp.json` starts the server with `cargo run`, so the client waits for the build. Claude Code gives up after 30
-  seconds, and after most changes to the code the build takes longer (1 min 49 s after a morning of merges, 2026-12-13). On that
-  day the server did not connect to the orchestrator's session once. Time was only half of it: the build in `target/mcp` ended with
-  link errors in `oxysol-core`, most likely because the client stopped the compiler in the middle of its work. Until this card is done,
-  `cargo clean -p oxysol-core --target-dir target/mcp` and one build by hand repair it.
-- **Scope:**
-  - **a) Analysis first, reviewed before any code.** Measure the start without a change, after a change in `crates/core` and in an empty
-    `target/mcp`. Compare at least: a longer limit in the configuration of the client, if clients offer one; a build made beforehand by
-    something that runs anyway; a small starter that answers the client at once and builds behind it. Take the simplest
-    one that works on Windows, Linux and macOS.
-  - **b)** The chosen way, with no machine path in `.mcp.json`.
-  - **c)** The answer of `new_game` says which code the server runs (the commit, and whether files were changed after it), so that nobody
-    checks a screen of old code without knowing it.
-- **Acceptance:** after a change in `crates/core`, a client with a limit of 30 seconds connects and lists the tools; a build that fails
-  reaches the client as a clear error; nothing but the protocol is written to `stdout`.
+- **Files:** `dev/mcp-server/**`, `.mcp.json`, `src/dev_bridge/**`, `src/cli.rs`, `src/cli/tests.rs`, `Cargo.toml`, `Cargo.lock`,
+  `xtask/src/affected.rs`, `xtask/src/check.rs`, `xtask/src/check/bridge.rs`, `tests/architecture/**`, `tests/integration/main.rs`,
+  `tests/integration/dev_bridge*.rs`, `tests/integration/dev_mcp.rs`, `tests/integration/dev_mcp/**`, `AGENTS.md`,
+  `docs/tech/{architecture,dev-bridge,workflow}.md`
+- **Problem:** `.mcp.json` starts the server with `cargo run`, so the client waits for the build of the whole game. Claude Code gives up
+  after 30 seconds. Three things go wrong (2026-12-13):
+  - after a morning of merges the build took 1 min 49 s;
+  - the build in `target/mcp` then ended with link errors in `oxysol-core` at every start, most likely because the client had stopped
+    the compiler in the middle of its work. Until this card is done, `cargo clean -p oxysol-core --target-dir target/mcp` and one build
+    by hand repair it;
+  - on Windows a running server keeps `oxysol.exe` open, so the game cannot be built again while a client is connected.
+- **Measured (Windows, 2026-12-13):**
+
+  | Build | Server inside the game | `oxysol-mcp` alone | Game with the bridge, without audio |
+  |---|---|---|---|
+  | nothing changed | 1.3 s | 0.5 to 1 s | 0.9 s |
+  | `crates/core` marked as changed | 19 to 32 s | 0.5 to 1 s | 11 to 15 s |
+  | empty target folder | 461 s | 72 s | 208 s |
+
+- **Solution (T-91):** `oxysol-mcp` is a program of its own. It answers the client at once, builds the game behind it and drives it over
+  `--dev-bridge`.
+  - **Build.** The server starts `cargo build -q --no-default-features --features dev-bridge --target-dir target/mcp` when it starts and again
+    at every `new_game`, so a new game always runs the code of today; cargo itself knows whether there is anything to do. It never
+    stops a build that runs, also not when the client goes away.
+  - **Waiting.** A tool call waits for the build for at most 20 seconds. Then it answers with an error that says the game is being built, for
+    how long so far, and that the call can be repeated. A build that fails gives the last lines of the compiler.
+  - **Game.** The server runs a copy of the built program from its private temp folder, so a build is never blocked. A game that
+    runs is replaced only by `new_game`, and only after the new program has accepted the start: a wrong name, a failed build or a
+    program that does not answer leaves the old game as it was.
+  - **Schema.** The names of games, themes, languages and rule options come from the new bridge command `describe` and are kept in
+    `target/mcp/offered.json` for the next start. They can be older than the code, so they are only suggestions: the arguments are
+    plain text, the names stand in their descriptions, and the schema never refuses a name. The game alone decides, and answers a wrong
+    name with the valid ones, as today. This replaces the list of allowed values of P8-75. After every successful build the
+    server asks again and replaces the names, for the running connection as well as in the file; a client sees them when it next
+    lists the tools, and is not notified.
+  - **Which code.** The answer of `new_game` has `build` with the short commit and whether the working tree had changes.
+- **Three pull requests**, each leaves a working server:
+  - **1)** The bridge command `describe`: what a `start` offers, before any game and without a frame.
+  - **2)** The program `oxysol-mcp`, and `.mcp.json` starts it. **[large]**
+  - **3)** `--dev-mcp`, the feature `dev-mcp` and the dependency of `oxysol` on `oxysol-mcp` go; the tests move to
+    `dev/mcp-server/tests/`; `AGENTS.md`, `architecture.md`, `dev-bridge.md` and `workflow.md` describe the new arrangement.
+- **Acceptance:** after a change in `crates/core`, a client with a limit of 30 seconds connects and lists the tools; `new_game` then runs
+  the new code; a build that fails reaches the client as a clear error and the next `new_game` tries again; nothing but the protocol
+  is written to `stdout`; after `quit` or the end of input no game process is left. In a fresh checkout the first connection may
+  still fail, because the server itself has to be built once; the README says how to do that beforehand.
+- **Tests:** no test starts a real build. The builder is injected, so the waiting, the failure, the repeat and the replacement of the game are
+  tested with a fake one.
 
 ## From phase 9 (2026-12-12)
 
