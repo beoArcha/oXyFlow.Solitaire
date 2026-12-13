@@ -1,7 +1,7 @@
 //! The one list of game families and variants (decision T-88). `game_list!` defines [`GameFamily`],
-//! [`Variant`], both `ALL` lists, [`Variant::family`], the deserialization wire enum, and a
-//! compile-time exhaustiveness check per rule-set enum so a rule-set value left out of the list
-//! does not compile.
+//! [`Variant`], both `ALL` lists, [`Variant::family`], the marker structs of single-variant
+//! families, the save deserialization wire enum, and a compile-time exhaustiveness check per
+//! rule-set enum so a rule-set value left out of the list does not compile.
 
 use serde::{Deserialize, Serialize};
 
@@ -75,9 +75,15 @@ pub enum ScorpionRules {
     ThreeBlindMice,
 }
 
-/// Declares [`GameFamily`], [`Variant`], both `ALL` lists, [`Variant::family`], the marker structs
-/// of single-variant families, `VariantWire` for save deserialization, and one exhaustive match per
-/// rule-set enum so a forgotten variant does not compile.
+/// Entries take one of two forms:
+/// - `Family(RulesEnum) [Member, ...];` for a multi-variant family backed by a rule-set enum;
+/// - `Family = MarkerStruct;` for a single-variant family (unit variant on `Variant` plus a
+///   zero-sized marker struct).
+///
+/// The `@parse` arms walk the entries into separate accumulators so every `enum`, `ALL` array and
+/// `match` body is emitted in one final expansion (Rust forbids macro calls in match-arm position).
+/// The catch-all entry arm must stay last so internal `@parse` invocations match their own rules
+/// instead of recursing into it.
 macro_rules! game_list {
     (@parse
         families: [ $( $family:ident, )* ]
