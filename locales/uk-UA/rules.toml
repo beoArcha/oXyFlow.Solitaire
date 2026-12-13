@@ -4,12 +4,12 @@
 [game]
 klondike = "Klondike"
 spider = "Павук"
-freecell = "FreeCell"
+free_cell = "FreeCell"
 pyramid = "Піраміда"
 yukon = "Юкон"
 scorpion = "Скорпіон"
 golf = "Гольф"
-tripeaks = "TriPeaks"
+tri_peaks = "TriPeaks"
 
 [section]
 goal = "Мета"

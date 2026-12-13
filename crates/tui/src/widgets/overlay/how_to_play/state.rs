@@ -50,12 +50,12 @@ pub const fn name_key(family: GameFamily) -> &'static str {
     match family {
         GameFamily::Klondike => "rules.game.klondike",
         GameFamily::Spider => "rules.game.spider",
-        GameFamily::FreeCell => "rules.game.freecell",
+        GameFamily::FreeCell => "rules.game.free_cell",
         GameFamily::Pyramid => "rules.game.pyramid",
         GameFamily::Yukon => "rules.game.yukon",
         GameFamily::Scorpion => "rules.game.scorpion",
         GameFamily::Golf => "rules.game.golf",
-        GameFamily::TriPeaks => "rules.game.tripeaks",
+        GameFamily::TriPeaks => "rules.game.tri_peaks",
     }
 }
 
