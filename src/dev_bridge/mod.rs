@@ -16,6 +16,7 @@ mod manifest;
 #[cfg(feature = "dev-mcp")]
 mod mcp;
 mod offered;
+mod options;
 pub mod protocol;
 pub mod script;
 #[cfg(test)]

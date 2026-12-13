@@ -45,6 +45,11 @@ pub struct StartArgs {
     pub rows: Option<u16>,
     pub game: Option<String>,
     pub seed: Option<u64>,
+    /// Rule options of the dealt game: the saved names of the options it takes, with their values.
+    pub options: Option<serde_json::Value>,
+    /// Whether undo and redo are allowed in the dealt game (default `true`).
+    #[serde(default = "default_true")]
+    pub undo: bool,
     #[serde(default)]
     pub ascii: bool,
     #[serde(default = "default_colors")]
