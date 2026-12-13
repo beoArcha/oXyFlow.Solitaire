@@ -6,6 +6,7 @@
 //! The module follows the shared layout of the games: state and deal here, validation and
 //! execution in `rules`, move generation and the hint in `moves`, the forced win in `finish`.
 
+mod family;
 mod finish;
 mod moves;
 mod rules;

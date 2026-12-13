@@ -15,8 +15,9 @@ pub(in crate::solver) use position::Position;
 
 use crate::moves::Move;
 use crate::pile::PileRef;
+use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
-    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_table,
+    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
 };
 pub(in crate::solver) use steps::Step;
 
@@ -92,4 +93,15 @@ impl Model for Position {
     fn search_depth_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
         run_depth_first_table(self, prefix, budget, hooks)
     }
+}
+
+impl FromStart for Position {
+    fn from_start(start: &Start<'_>) -> Option<Self> {
+        Self::from_piles(start.piles)
+    }
+}
+
+/// Depth-first search recipe for Golf with default node budget `budget`.
+pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
+    SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget)
 }

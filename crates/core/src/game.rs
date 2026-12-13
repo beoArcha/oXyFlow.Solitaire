@@ -110,6 +110,8 @@ pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn G
 }
 
 #[cfg(test)]
+mod rules_comparison_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod variant_spec_tests;

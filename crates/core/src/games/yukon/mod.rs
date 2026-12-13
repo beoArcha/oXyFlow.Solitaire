@@ -12,6 +12,7 @@
 //! `Deal::stock` above 0 (Australian Patience) turns on the stock and the waste: [`Move::Stock`]
 //! draws one card, the waste top moves like a column card, and there is no redeal.
 
+mod family;
 mod finish;
 mod moves;
 mod rules;

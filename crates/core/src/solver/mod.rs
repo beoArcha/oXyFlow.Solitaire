@@ -15,7 +15,7 @@
 mod board;
 mod face;
 mod freecell;
-mod golf;
+pub(crate) mod golf;
 mod hash;
 mod klondike;
 mod packed;
@@ -27,7 +27,7 @@ mod spider;
 #[cfg(test)]
 mod tests;
 mod tripeaks;
-mod yukon;
+pub(crate) mod yukon;
 
 pub use recipe::SolverRecipe;
 
