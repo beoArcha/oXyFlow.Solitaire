@@ -1,7 +1,6 @@
 use oxysol_core::{DrawCount, GameFamily, Variant, YukonRules};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
-use super::catalog::Family;
 use crate::app::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::focus::marked_text;
@@ -152,7 +151,7 @@ fn scrollbar_appears_only_when_list_scrolls() {
 
     let mut folded = select_with(
         Settings {
-            folded_families: Family::ALL.into_iter().map(Family::group).collect(),
+            folded_families: GameFamily::ALL.into_iter().map(GameGroup::Family).collect(),
             ..Settings::default()
         },
         TRUE_COLOR,

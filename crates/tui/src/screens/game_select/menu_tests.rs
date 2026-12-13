@@ -1,7 +1,7 @@
-use oxysol_core::Variant;
+use oxysol_core::{GameFamily, Variant};
 use ratatui::crossterm::event::KeyCode;
 
-use super::catalog::{Family, is_popular};
+use super::catalog::{is_popular, title_key};
 use super::rows::{self, Heading, Row, items};
 use crate::app::Screen;
 use crate::caps::TerminalCaps;
@@ -50,7 +50,7 @@ fn line_index(lines: &[String], needle: &str) -> Option<usize> {
 #[test]
 fn the_groups_follow_the_fixed_family_order() {
     let rows = rows::build(&[], &[], "");
-    let headings: Vec<Family> = rows
+    let headings: Vec<GameFamily> = rows
         .iter()
         .filter_map(|row| match row {
             Row::Heading {
@@ -60,9 +60,9 @@ fn the_groups_follow_the_fixed_family_order() {
             _ => None,
         })
         .collect();
-    let expected: Vec<Family> = Family::ALL
+    let expected: Vec<GameFamily> = GameFamily::ALL
         .into_iter()
-        .filter(|family| Variant::ALL.iter().any(|v| Family::of(*v) == *family))
+        .filter(|family| Variant::ALL.iter().any(|v| v.family() == *family))
         .collect();
     assert_eq!(headings, expected);
     assert_eq!(items(&rows), Variant::ALL.to_vec());
@@ -82,7 +82,7 @@ fn every_variant_sits_under_the_heading_of_its_family() {
                 heading: Heading::Favourites,
                 ..
             } => panic!("no favourites were set"),
-            Row::Item(variant) => assert_eq!(current, Some(Family::of(variant))),
+            Row::Item(variant) => assert_eq!(current, Some(variant.family())),
             Row::Gap => {}
         }
     }
@@ -225,11 +225,11 @@ fn the_menu_fits_at_100_by_30_in_every_offered_locale() {
                 h.press(KeyCode::PageDown);
                 seen.push_str(&h.text());
             }
-            for family in Family::ALL {
+            for family in GameFamily::ALL {
                 assert!(
-                    seen.contains(&t(family.title_key()).into_owned()),
+                    seen.contains(&t(title_key(family)).into_owned()),
                     "{context}: {} is not reachable",
-                    family.title_key()
+                    title_key(family)
                 );
             }
             assert!(
