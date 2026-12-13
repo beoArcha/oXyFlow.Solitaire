@@ -260,6 +260,11 @@ pub(crate) fn quit_command() -> Value {
     serde_json::json!({ "cmd": "quit" })
 }
 
+/// Builds the bridge `describe` JSON command for the offered `new_game` schema values.
+pub(crate) fn describe_command() -> Value {
+    serde_json::json!({ "cmd": "describe" })
+}
+
 fn insert_opt<T: Into<Value>>(map: &mut Map<String, Value>, key: &str, value: Option<T>) {
     if let Some(val) = value {
         map.insert(key.to_owned(), val.into());

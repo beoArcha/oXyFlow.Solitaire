@@ -8,6 +8,14 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[lib]
+name = "oxysol_mcp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "oxysol-mcp"
+path = "src/main.rs"
+
 [dependencies]
 base64.workspace = true
 rmcp.workspace = true
