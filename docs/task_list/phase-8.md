@@ -1853,8 +1853,8 @@ instead of by layer, so that a small model can do most of it.
 
 Order: **P8-79 → P8-80 → P8-81**, and only then the solver cards of lane C, from P6-15 on. P8-82 → P8-83 → P8-84 change only
 the interface: P8-82 waits for nothing and can run beside P8-79; P8-83 and P8-84 wait for P8-81 and run beside the solver
-cards. P8-85 is the last and, since T-90, no longer waits for O-137. Since T-89 the MCP cards, with P8-77 right after P8-81, come before
-P8-82 to P8-85; P8-86 may come after them.
+cards. P8-85 is the last and, since T-90, no longer waits for O-137. Since T-89 the MCP cards, with P8-77 right after P8-81, and then P8-86, come
+before P8-82 to P8-85; a card that is ready may still merge earlier.
 
 ### How these cards are worked
 
@@ -2015,7 +2015,7 @@ A large model writes the shape once; a small model fills it in, in small steps t
 ### P8-86 — MCP: the server answers before the client gives up
 
 - **Owner:** Small (reviewer Opus)
-- **Priority:** P3. Owner request 2026-12-13 (decision T-90), after P8-77.
+- **Priority:** P1 after P8-81 and P8-77, before the other cards of this section. Owner request 2026-12-13 (decision T-90).
 - **Depends on:** P8-77
 - **Files:** `.mcp.json`, `dev/mcp-server/README.md`, `docs/tech/dev-bridge.md`; what starts the server, as step a decides
 - **Problem:** `.mcp.json` starts the server with `cargo run`, so the client waits for the build. Claude Code gives up after 30
