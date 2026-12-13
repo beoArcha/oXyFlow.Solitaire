@@ -16,4 +16,8 @@ pub enum McpError {
     Task(#[from] tokio::task::JoinError),
     #[error("cannot remove the screenshot folder")]
     ScreenshotCleanup(#[source] io::Error),
+    #[error("the tool router has no `{tool}` tool")]
+    MissingTool { tool: &'static str },
+    #[error("the `{tool}` tool schema has no `{field}` property")]
+    MissingSchemaProperty { tool: &'static str, field: String },
 }

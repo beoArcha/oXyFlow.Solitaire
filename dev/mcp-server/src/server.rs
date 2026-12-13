@@ -21,6 +21,7 @@ use tokio::task::LocalSet;
 
 use crate::BridgeHandler;
 use crate::error::McpError;
+use crate::offered::{NEW_GAME_TOOL, OfferedNames, apply_offered};
 use crate::tools::{
     CaptureScreenshotArgs, GetLogsArgs, GetStateArgs, MAX_STEP_ACTIONS, NewGameArgs, StepArgs,
     quit_command,
@@ -55,15 +56,21 @@ pub(crate) struct OxysolServer {
 
 #[tool_router]
 impl OxysolServer {
-    pub(crate) fn new(handler: Rc<RefCell<dyn BridgeHandler>>, shutdown: Rc<Notify>) -> Self {
-        Self {
+    pub(crate) fn new(
+        handler: Rc<RefCell<dyn BridgeHandler>>,
+        shutdown: Rc<Notify>,
+        offered: &OfferedNames,
+    ) -> Result<Self, McpError> {
+        let mut tool_router = Self::tool_router();
+        apply_offered_to_router(&mut tool_router, offered)?;
+        Ok(Self {
             handler,
             shutdown,
             logs: Rc::new(RefCell::new(VecDeque::new())),
             screenshots: Rc::new(Cell::new(0)),
             screenshot_folder: Rc::new(RefCell::new(None)),
-            tool_router: Self::tool_router(),
-        }
+            tool_router,
+        })
     }
 
     pub(crate) fn shared_screenshot_folder(&self) -> Rc<RefCell<Option<TempDir>>> {
@@ -334,6 +341,22 @@ fn error_response(message: &str) -> Value {
     })
 }
 
+fn apply_offered_to_router(
+    router: &mut ToolRouter<OxysolServer>,
+    offered: &OfferedNames,
+) -> Result<(), McpError> {
+    let route = router
+        .map
+        .get_mut(NEW_GAME_TOOL)
+        .ok_or(McpError::MissingTool {
+            tool: NEW_GAME_TOOL,
+        })?;
+    apply_offered(
+        std::sync::Arc::make_mut(&mut route.attr.input_schema),
+        offered,
+    )
+}
+
 /// Maps how `running.waiting()` ended to the server outcome: a clean close or cancellation is
 /// success; a failed server task is a typed error.
 pub(crate) fn serve_outcome(
@@ -346,8 +369,9 @@ pub(crate) fn serve_outcome(
     }
 }
 
-/// Runs the MCP server over `stdin` and `stdout` until `quit` or end of input.
-pub fn serve_stdio<H>(handler: H) -> Result<(), McpError>
+/// Runs the MCP server over `stdin` and `stdout` until `quit` or end of input, offering
+/// `offered` as the allowed `new_game` values in its input schema.
+pub fn serve_stdio<H>(handler: H, offered: OfferedNames) -> Result<(), McpError>
 where
     H: BridgeHandler + 'static,
 {
@@ -356,19 +380,27 @@ where
         .build()
         .map_err(McpError::Runtime)?;
     let local = LocalSet::new();
-    let result = local.block_on(&runtime, serve_transport(handler, stdio()));
+    let result = local.block_on(&runtime, serve_transport(handler, offered, stdio()));
     runtime.shutdown_background();
     result
 }
 
-pub(crate) async fn serve_transport<H, T, E, A>(handler: H, transport: T) -> Result<(), McpError>
+pub(crate) async fn serve_transport<H, T, E, A>(
+    handler: H,
+    offered: OfferedNames,
+    transport: T,
+) -> Result<(), McpError>
 where
     H: BridgeHandler + 'static,
     T: IntoTransport<rmcp::RoleServer, E, A>,
     E: std::error::Error + Send + Sync + 'static,
 {
     let shutdown = Rc::new(Notify::new());
-    let server = OxysolServer::new(Rc::new(RefCell::new(handler)), Rc::clone(&shutdown));
+    let server = OxysolServer::new(
+        Rc::new(RefCell::new(handler)),
+        Rc::clone(&shutdown),
+        &offered,
+    )?;
     let folder = server.shared_screenshot_folder();
     let running = serve_server(server, transport)
         .await
