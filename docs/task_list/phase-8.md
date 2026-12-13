@@ -1738,8 +1738,8 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 ## MCP for our agents, and one list of games (2026-12-12)
 
 Decision T-87. The MCP server works (P8-08, P8-70), but no agent uses it, and a play session through it still has gaps. The five small
-cards below close them one by one, in this order, because they change the same files. O-185 is an analysis beside them: the whole
-program should know its games, their variants and their options from one place.
+cards below close them one by one. Order (T-89): P8-74 → P8-75 → P8-76 → P8-78, and P8-77 last, after P8-79 to P8-81.
+O-185 is an analysis beside them: the whole program should know its games, their variants and their options from one place.
 
 ### P8-74 — MCP: our agents can start the server
 
@@ -1788,7 +1788,7 @@ program should know its games, their variants and their options from one place.
 
 - **Owner:** Small (reviewer Opus)
 - **Priority:** P3. Owner request 2026-12-12 (decision T-87).
-- **Depends on:** P8-76, P8-81 (the names and values of the options come from their definitions)
+- **Depends on:** P8-78, P8-81 (the names and values of the options come from their definitions, `OptionDef`)
 - **Files:** `src/dev_bridge/**`, `crates/tui/src/headless/**`, `dev/mcp-server/src/**`, `docs/tech/dev-bridge.md`,
   `tests/integration/dev_bridge*.rs`, `tests/integration/dev_mcp.rs`
 - **Problem:** a game with other rules (three passes in Klondike, two free cells) can only be reached by clicking through the settings.
@@ -1802,9 +1802,11 @@ program should know its games, their variants and their options from one place.
 
 - **Owner:** Small (reviewer Opus)
 - **Priority:** P2. Owner request 2026-12-12 (decision T-87).
-- **Depends on:** P8-77
-- **Files:** `src/dev_bridge/**`, `crates/tui/src/headless/**`, `crates/tui/src/screens/board/**` (one entry point), `dev/mcp-server/src/**`,
-  `docs/tech/dev-bridge.md`, `tests/integration/dev_bridge*.rs`, `tests/integration/dev_mcp.rs`
+- **Depends on:** P8-76
+- **Files:** `src/dev_bridge/**`, `crates/tui/src/headless/**`, `crates/tui/src/screens/board/**` (one entry point), `crates/tui/src/app.rs`,
+  `crates/tui/src/app/{event,play}.rs`, `dev/mcp-server/src/**`, `docs/tech/dev-bridge.md`, `tests/integration/main.rs`,
+  `tests/integration/dev_bridge*.rs`, `tests/integration/dev_mcp.rs`
+- **Two pull requests:** the bridge command `play`, then the `step` action of the MCP server.
 - **Problem:** `get_state` lists the legal moves in the codes of the snapshot, but none can be played by its code. The model must find the
   card on the screen and click it.
 - **Fix:** a bridge command and a `step` action `play` with a move code, read by `notation::read_move`. It goes the way of a move chosen
@@ -1849,7 +1851,7 @@ instead of by layer, so that a small model can do most of it.
 
 Order: **P8-79 → P8-80 → P8-81**, and only then the solver cards of lane C, from P6-15 on. P8-82 → P8-83 → P8-84 change only
 the interface: P8-82 waits for nothing and can run beside P8-79; P8-83 and P8-84 wait for P8-81 and run beside the solver
-cards. P8-85 is the last and waits for O-137.
+cards. P8-85 is the last and waits for O-137. Since T-89 the MCP cards, with P8-77 right after P8-81, come before P8-82 to P8-85.
 
 ### How these cards are worked
 
@@ -1876,7 +1878,8 @@ A large model writes the shape once; a small model fills it in, in small steps t
 - **Depends on:** O-185
 - **Files:** `docs/tech/game-rules.md` (new), `docs/tech/architecture.md`, `crates/core/src/game.rs`,
   `crates/core/src/game/**`, `crates/core/src/games/{yukon,golf}/**`, `crates/core/src/solver/{mod,recipe}.rs`,
-  `crates/core/src/solver/{yukon,golf}/mod.rs`, `crates/core/src/lib.rs`
+  `crates/core/src/solver/{yukon,golf}/mod.rs`, `crates/core/src/lib.rs`, the tests of `crates/core/src/{solver,achievements}`,
+  `xtask/src/lint/wildcard_arms/**` (the lint has to find the enums that the macro writes)
 - **Scope:** the types and the rules, not the mass of the work. Two pull requests are fine (a and b, then c to e).
   - **a) Pin the saved texts** before anything moves: a test with the saved form of every variant, of `GameOptions` with every
     option changed, of the folded groups, of the achievement ids, and the old `"free_cell"`. Most of it exists; add what is missing.
@@ -1887,7 +1890,8 @@ A large model writes the shape once; a small model fills it in, in small steps t
     options, the search with its model and strategy already chosen). Decide here what is `pub` and what is `pub(crate)`.
   - **d) Two patterns, complete:** Yukon, a family whose variants differ only in their parts, and Golf, a family with one variant
     and two options. Each has `games/<family>/family.rs`. The old tables stay and stay in use; a test compares every answer
-    of the trait with the old table for the families that have moved.
+    of the trait with the old table for the families that have moved. The one exception (T-89): a family that has moved is solved
+    through its recipe, so its arm of the solver dispatch changes at once; its verdicts and node counts are pinned in step a.
   - **e) `docs/tech/game-rules.md`**, short: the file tree after all seven cards; what belongs into which file; the trait with the
     meaning of each method; the signature of the interface traits and tables for P8-83 and P8-84 (`BoardLayout`,
     `FamilyUi`, `OptionUi`); a worked example "add a variant" and "add a family"; and **the review checklist**, where every line can be answered
@@ -1903,15 +1907,19 @@ A large model writes the shape once; a small model fills it in, in small steps t
 - **Priority:** P1.
 - **Depends on:** P8-79
 - **Files:** `crates/core/src/games/{tripeaks,pyramid,scorpion,freecell,klondike,spider}/**`,
-  `crates/core/src/solver/{tripeaks,pyramid,freecell,klondike,spider}/mod.rs` (reading a start position), the comparison test of P8-79
+  `crates/core/src/solver/{tripeaks,pyramid,freecell,klondike,spider}/mod.rs` (reading a start position),
+  `crates/core/src/solver/{mod,recipe}.rs`, the tests of `crates/core/src/solver`, the comparison test of P8-79
 - **Scope:** for each family a `family.rs` with its implementation of `GameRules`, after the pattern of P8-79, and the family
-  added to the comparison test. The old tables stay in use. One family is one step, from the simplest to the hardest:
+  added to the comparison test. Each family switches its own arm of the solver dispatch to its recipe, after its verdicts and node
+  counts are pinned (T-89). The other old tables stay in use. One family is one step, from the simplest to the hardest:
   - **a) TriPeaks** (one variant, one option; the twin of Golf);
   - **b) Pyramid** (two rule sets, no option; its solver needs the recycles left);
   - **c) Scorpion** (three rule sets, no solver: `None`; `has_stock` follows from the deal; its own copy of `EmptyColumn` goes);
   - **d) FreeCell** (four rule sets; the cell count is an option only of FreeCell and Baker's Game);
-  - **e) Klondike** (two options; the recipe holds its own search as it is) **[large]**;
-  - **f) Spider** (one option; plain search for one suit, pruned search for two and four) **[large]**.
+  - **e) Klondike** (two options; the recipe holds its own search as it is, through the constructor `custom`
+    that this step adds) **[large]**;
+  - **f) Spider** (one option; plain search for one suit, pruned search for two and four, through the constructor
+    `pruned` that this step adds) **[large]**.
 - **Acceptance:** the comparison test covers all 21 variants; no file outside the list changed; node counts are unchanged.
 
 ### P8-81 — The engine asks the rules: switch over, old tables removed
@@ -1926,7 +1934,8 @@ A large model writes the shape once; a small model fills it in, in small steps t
 - **Scope:**
   - **a) One dispatch.** `Variant::rules()`, written by the list of names, is the only `match` from a variant to its rules;
     `spec()`, `family()`, `from_slug` and `deal_with` ask it. The long `match` of `variant_spec.rs` goes. **[large]**
-  - **b) The solver.** `search_from_piles`, `default_budget`, `has_model` and `solver_covers` ask the recipe. The verdicts and node
+  - **b) The solver.** The `match` of `search_from_piles`, whose arms already use the recipes, goes; `default_budget`, `has_model`
+    and `solver_covers` ask the recipe. The verdicts and node
     counts of the contract tests are identical. **[large]**
   - **c) The options.** `for_variant`, `is_default_for` and the option sets of the playouts follow from the definitions. A new field
     of `GameOptions` without a definition does not compile in the test.
