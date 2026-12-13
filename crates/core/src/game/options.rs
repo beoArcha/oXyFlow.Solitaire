@@ -2,9 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{
-    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
-};
+use super::Variant;
 
 /// Number of free cells in FreeCell and Baker's Game (P7-10, T-53, T-70).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -92,45 +90,12 @@ impl GameOptions {
     };
 
     /// Keeps only the options that apply to `variant`; resets every other field to its default.
-    pub const fn for_variant(self, variant: Variant) -> Self {
-        match variant {
-            Variant::Klondike(DrawCount::One | DrawCount::Three) => Self {
-                klondike_passes: self.klondike_passes,
-                klondike_any_empty: self.klondike_any_empty,
-                ..Self::DEFAULT
-            },
-            Variant::Spider(SuitCount::One | SuitCount::Two | SuitCount::Four) => Self {
-                spider_deal_empty: self.spider_deal_empty,
-                ..Self::DEFAULT
-            },
-            Variant::FreeCell(FreeCellRules::Classic | FreeCellRules::BakersGame) => Self {
-                freecell_cells: self.freecell_cells,
-                ..Self::DEFAULT
-            },
-            Variant::FreeCell(FreeCellRules::EightOff | FreeCellRules::SeahavenTowers) => {
-                Self::DEFAULT
-            }
-            Variant::Golf => Self {
-                golf_wrap: self.golf_wrap,
-                golf_king_stops: self.golf_king_stops,
-                ..Self::DEFAULT
-            },
-            Variant::TriPeaks => Self {
-                tripeaks_no_wrap: self.tripeaks_no_wrap,
-                ..Self::DEFAULT
-            },
-            Variant::Pyramid(PyramidRules::Relaxed | PyramidRules::Classic)
-            | Variant::Yukon(
-                YukonRules::Classic
-                | YukonRules::Russian
-                | YukonRules::Alaska
-                | YukonRules::Moosehide
-                | YukonRules::Australian,
-            )
-            | Variant::Scorpion(
-                ScorpionRules::Classic | ScorpionRules::Wasp | ScorpionRules::ThreeBlindMice,
-            ) => Self::DEFAULT,
+    pub fn for_variant(self, variant: Variant) -> Self {
+        let mut projected = Self::DEFAULT;
+        for opt in variant.rules().options() {
+            opt.copy_from(&self, &mut projected);
         }
+        projected
     }
 
     /// Whether every field equals the default rules.
@@ -140,7 +105,11 @@ impl GameOptions {
 
     /// Whether every option that applies to `variant` equals the default rules.
     pub fn is_default_for(self, variant: Variant) -> bool {
-        self.for_variant(variant).is_default()
+        variant
+            .rules()
+            .options()
+            .iter()
+            .all(|opt| opt.is_default(&self))
     }
 }
 
@@ -256,6 +225,18 @@ impl OptionDef {
             }
         }
         true
+    }
+
+    /// Copies this option's value from `source` into `target`. The index is read from this
+    /// option's own getter, so it is always one of this option's values and the range check in
+    /// `apply` can never refuse it; the accessors are therefore used directly.
+    pub fn copy_from(&self, source: &GameOptions, target: &mut GameOptions) {
+        match self.access {
+            Access::Bool { get, set } => set(target, get(source)),
+            Access::Choice { get, set } => {
+                set(target, get(source));
+            }
+        }
     }
 
     /// Whether `options` holds the default value for this option.
