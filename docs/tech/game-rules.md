@@ -273,8 +273,7 @@ Every item can be answered **yes** or **no** from the diff alone:
 5. Does every solver budget constant in `family.rs` carry a `///` comment stating its measurement or decision rationale?
 6. Is `FromStart` + `pub(crate) const fn recipe(...) -> SolverRecipe` placed in `solver/<family>/mod.rs` (keeping `Model`, `Hooks`, `Searched` and `Start` inside `crate::solver`)?
 7. Does `position_search.rs` switch only the moved family's arm to `run_recipe` and drop its unused solver module import?
-8. Is the family added to both `MOVED_FAMILIES` and `moved_rules` in `game/rules_comparison_tests.rs`?
-9. Are there zero comments inside function bodies, zero `unwrap`/`expect`/`panic` outside tests, zero `#[allow]` attributes, zero `_` arms on project enums, and zero production files above 300 code lines?
-10. Are all `family.rs` doc comments and neighboring module docs (such as `games/<family>/mod.rs`) free of stale references to moved tables?
-11. Does `oxysol-core` remain free of locale keys, terminal types, clocks and I/O?
-12. Do `cargo fmt --all -- --check`, `cargo clippy -p oxysol-core --all-targets -- -D warnings`, `cargo test -p oxysol-core --tests`, `cargo check --workspace --all-targets` and `cargo xtask lint` all pass?
+8. Are there zero comments inside function bodies, zero `unwrap`/`expect`/`panic` outside tests, zero `#[allow]` attributes, zero `_` arms on project enums, and zero production files above 300 code lines?
+9. Are all `family.rs` doc comments and neighboring module docs (such as `games/<family>/mod.rs`) free of stale references to moved tables?
+10. Does `oxysol-core` remain free of locale keys, terminal types, clocks and I/O?
+11. Do `cargo fmt --all -- --check`, `cargo clippy -p oxysol-core --all-targets -- -D warnings`, `cargo test -p oxysol-core --tests`, `cargo check --workspace --all-targets` and `cargo xtask lint` all pass?

@@ -102,32 +102,30 @@ const FIVE_HUNDRED_WINS_RULE: Threshold =
 const WIN_WITHOUT_HELP_RULE: Threshold =
     at_least(ids::WIN_WITHOUT_HELP, keys::WINS_WITHOUT_HELP, 1);
 
-/// The won-a-game-of-the-family rules, in `GameFamily::ALL` order.
-const FAMILY_RULE_VALUES: [EveryVariant; GameFamily::ALL.len()] = {
-    let mut rules = [EveryVariant {
-        id: "",
-        family: None,
+const fn family_rule(family: GameFamily) -> EveryVariant {
+    let (id, _) = family_achievement(family);
+    EveryVariant {
+        id,
+        family: Some(family),
         key: won_key,
-    }; GameFamily::ALL.len()];
+    }
+}
+
+/// The family rules stand in a const of their own because the entries may only refer to a const's elements, not to temporaries a loop creates (E0716).
+const FAMILY_RULE_VALUES: [EveryVariant; GameFamily::ALL.len()] = {
+    let mut rules = [family_rule(GameFamily::ALL[0]); GameFamily::ALL.len()];
     let mut index = 0;
     while index < GameFamily::ALL.len() {
-        let family = GameFamily::ALL[index];
-        let (id, _) = family_achievement(family);
-        rules[index] = EveryVariant {
-            id,
-            family: Some(family),
-            key: won_key,
-        };
+        rules[index] = family_rule(GameFamily::ALL[index]);
         index += 1;
     }
     rules
 };
 
-/// The won-a-game-of-the-family entries, in `GameFamily::ALL` order.
 const FAMILY_RULES: [AchievementEntry; GameFamily::ALL.len()] = {
     let mut entries = [AchievementEntry {
-        rule: &EVERY_VARIANT_STARTED_RULE,
-        icon: icon("", ""),
+        rule: &FAMILY_RULE_VALUES[0],
+        icon: family_achievement(GameFamily::ALL[0]).1,
     }; GameFamily::ALL.len()];
     let mut index = 0;
     while index < GameFamily::ALL.len() {
@@ -141,7 +139,6 @@ const FAMILY_RULES: [AchievementEntry; GameFamily::ALL.len()] = {
     entries
 };
 
-/// The achievements listed before the family ones.
 const BEFORE_FAMILIES: [AchievementEntry; 5] = [
     AchievementEntry {
         rule: &FIRST_GAME_RULE,
@@ -165,7 +162,6 @@ const BEFORE_FAMILIES: [AchievementEntry; 5] = [
     },
 ];
 
-/// The achievements listed after the family ones.
 const AFTER_FAMILIES: [AchievementEntry; 8] = [
     AchievementEntry {
         rule: &EVERY_VARIANT_STARTED_RULE,
@@ -201,27 +197,30 @@ const AFTER_FAMILIES: [AchievementEntry; 8] = [
     },
 ];
 
-const REGISTRY_ENTRIES: [AchievementEntry;
-    BEFORE_FAMILIES.len() + FAMILY_RULES.len() + AFTER_FAMILIES.len()] = {
-    let mut entries =
-        [BEFORE_FAMILIES[0]; BEFORE_FAMILIES.len() + FAMILY_RULES.len() + AFTER_FAMILIES.len()];
+const fn placed<const N: usize>(
+    mut entries: [AchievementEntry; N],
+    start: usize,
+    part: &[AchievementEntry],
+) -> [AchievementEntry; N] {
     let mut index = 0;
-    while index < BEFORE_FAMILIES.len() {
-        entries[index] = BEFORE_FAMILIES[index];
+    while index < part.len() {
+        entries[start + index] = part[index];
         index += 1;
     }
-    let mut family_index = 0;
-    while family_index < FAMILY_RULES.len() {
-        entries[BEFORE_FAMILIES.len() + family_index] = FAMILY_RULES[family_index];
-        family_index += 1;
-    }
-    let mut after_index = 0;
-    while after_index < AFTER_FAMILIES.len() {
-        entries[BEFORE_FAMILIES.len() + FAMILY_RULES.len() + after_index] =
-            AFTER_FAMILIES[after_index];
-        after_index += 1;
-    }
     entries
+}
+
+const ENTRY_COUNT: usize = BEFORE_FAMILIES.len() + FAMILY_RULES.len() + AFTER_FAMILIES.len();
+
+const REGISTRY_ENTRIES: [AchievementEntry; ENTRY_COUNT] = {
+    let entries = [BEFORE_FAMILIES[0]; ENTRY_COUNT];
+    let entries = placed(entries, 0, &BEFORE_FAMILIES);
+    let entries = placed(entries, BEFORE_FAMILIES.len(), &FAMILY_RULES);
+    placed(
+        entries,
+        BEFORE_FAMILIES.len() + FAMILY_RULES.len(),
+        &AFTER_FAMILIES,
+    )
 };
 
 /// Ordered list of all achievements known to this build.
