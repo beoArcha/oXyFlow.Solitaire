@@ -17,7 +17,7 @@ mod face;
 mod freecell;
 pub(crate) mod golf;
 mod hash;
-mod klondike;
+pub(crate) mod klondike;
 mod packed;
 mod position_search;
 pub(crate) mod pyramid;

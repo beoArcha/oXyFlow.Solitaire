@@ -2,6 +2,7 @@
 //! foundations. The module follows the shared layout of the games: state and deal here, validation
 //! and execution in `rules`, move generation and the hint in `moves`.
 
+mod family;
 mod finish;
 mod moves;
 mod rules;

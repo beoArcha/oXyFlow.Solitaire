@@ -15,9 +15,11 @@ mod tests;
 
 pub(in crate::solver) use position::Position;
 
+use crate::game::Variant;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, rank, suit};
+use crate::solver::recipe::{FromStart, SolverRecipe, Start, run_from_start};
 use crate::solver::search::{
     Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_then_stored,
     run_stored_settled,
@@ -47,7 +49,7 @@ fn transfer(from: PileRef, to: PileRef, count: usize) -> Move {
 /// without building the best-first heap and lowers Unknown on seeds 0-199 more than 2k or 10k.
 const DFS_PASS_NODES: u64 = 5_000;
 
-pub(in crate::solver) fn search(start: &Position, budget: u64, hooks: Hooks) -> Searched {
+fn search(start: &Position, budget: u64, hooks: Hooks) -> Searched {
     run_depth_first_then_stored(start, DFS_PASS_NODES, Layout::of, budget, hooks)
 }
 
@@ -216,4 +218,23 @@ impl Model for Position {
     fn search_best_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
         run_stored_settled(self, prefix, Layout::of, budget, hooks)
     }
+}
+
+impl FromStart for Position {
+    fn from_start(start: &Start<'_>) -> Option<Self> {
+        let Variant::Klondike(draw) = start.variant else {
+            return None;
+        };
+        Self::from_piles(draw, start.piles)
+    }
+}
+
+fn search_from_start(start: &Start<'_>, budget: u64, hooks: Hooks<'_>) -> Searched {
+    run_from_start::<Position>(start, budget, hooks, search)
+}
+
+/// Multi-stage depth-first + packed best-first recipe for Klondike with default node budget
+/// `budget`.
+pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
+    SolverRecipe::custom(budget, search_from_start)
 }

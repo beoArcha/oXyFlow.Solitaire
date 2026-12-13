@@ -37,16 +37,29 @@ fn unknown() -> Searched {
     }
 }
 
+/// Builds `M` from `start` and passes it to `search`, returning `OutOfBudget` at 0 nodes when the
+/// snapshot does not fit `M`.
+pub(in crate::solver) fn run_from_start<M: FromStart>(
+    start: &Start<'_>,
+    budget: u64,
+    hooks: Hooks<'_>,
+    search: impl FnOnce(&M, u64, Hooks<'_>) -> Searched,
+) -> Searched {
+    match M::from_start(start) {
+        Some(position) => search(&position, budget, hooks),
+        None => unknown(),
+    }
+}
+
 fn run_complete<M: FromStart>(
     strategy: Strategy,
     start: &Start<'_>,
     budget: u64,
     hooks: Hooks<'_>,
 ) -> Searched {
-    match M::from_start(start) {
-        Some(position) => search::run(strategy, &position, budget, hooks),
-        None => unknown(),
-    }
+    run_from_start::<M>(start, budget, hooks, |position, budget, hooks| {
+        search::run(strategy, position, budget, hooks)
+    })
 }
 
 fn run_depth_first<M: FromStart>(start: &Start<'_>, budget: u64, hooks: Hooks<'_>) -> Searched {
@@ -64,6 +77,12 @@ impl SolverRecipe {
             Strategy::DepthFirst => run_depth_first::<M>,
             Strategy::BestFirst => run_best_first::<M>,
         };
+        Self { budget, search }
+    }
+
+    /// Custom search entry point (used by Klondike's multi-stage search until O-137 turns it into
+    /// a shared plan) with default node budget `budget`.
+    pub(in crate::solver) const fn custom(budget: u64, search: SearchFn) -> Self {
         Self { budget, search }
     }
 

@@ -274,6 +274,9 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         (RELAXED, 113, 2, 29),
         (CLASSIC, 113, 2, 179),
         (CLASSIC, 160, 3, 412),
+        (KLONDIKE_1, 71, 2, 42),
+        (KLONDIKE_1, 111, 2, 63),
+        (KLONDIKE_3, 156, 2, 45),
     ];
     for (variant, seed, prefix_len, expected_nodes) in after_moves {
         let Verdict::Winnable { moves } = solve(variant, seed, budget(variant)) else {
@@ -306,6 +309,10 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         (RELAXED, 113, 10),
         (CLASSIC, 113, 100),
         (CLASSIC, 160, 412),
+        (KLONDIKE_1, 111, 40),
+        (KLONDIKE_3, 156, 30),
+        (KLONDIKE_1, 47, 5_500),
+        (KLONDIKE_3, 159, 5_500),
     ];
     for (variant, seed, cap) in bounded {
         let report = solve_report(variant, seed, SolveBudget::nodes(cap));

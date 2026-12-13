@@ -5,7 +5,7 @@ use crate::game::{GameRules, GolfRules, StockStatus, SuitCount, TriPeaksRules, V
 use crate::pile::PileSnapshot;
 use crate::solver::recipe::Start;
 use crate::solver::search::{self, Hooks, Model, Outcome, Searched, Strategy};
-use crate::solver::{SolveBudget, freecell, klondike, spider};
+use crate::solver::{SolveBudget, freecell, spider};
 
 fn unknown() -> Searched {
     Searched {
@@ -43,10 +43,7 @@ pub(super) fn search_from_piles(
     hooks: Hooks,
 ) -> Searched {
     match variant {
-        Variant::Klondike(draw) => match klondike::Position::from_piles(draw, piles) {
-            Some(start) => klondike::search(&start, budget.nodes, hooks),
-            None => unknown(),
-        },
+        Variant::Klondike(draw) => run_recipe(&draw, variant, piles, stock_status, budget, hooks),
         Variant::FreeCell(rules) => solve_model(
             Strategy::BestFirst,
             freecell::Position::cells_in_piles(piles)
