@@ -14,6 +14,9 @@ use super::{
 /// Binary stem built by `cargo build --no-default-features --features dev-bridge`.
 const GAME_BINARY_STEM: &str = "oxysol";
 
+/// Cargo puts the program in another folder when this variable names a target, even the machine's own.
+const BUILD_TARGET_VARIABLE: &str = "CARGO_BUILD_TARGET";
+
 #[cfg(windows)]
 /// Windows creation flag placing `cargo` in its own process group so console signals skip it.
 const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
@@ -55,6 +58,7 @@ impl GameBuilder for CargoBuilder {
         let mut command = Command::new("cargo");
         command
             .current_dir(&self.repo_root)
+            .env_remove(BUILD_TARGET_VARIABLE)
             .args([
                 "build",
                 "-q",

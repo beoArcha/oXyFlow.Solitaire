@@ -1,6 +1,6 @@
 //! The values the host offers for the `new_game` arguments, written into its input schema.
 
-use std::io;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use rmcp::model::JsonObject;
@@ -256,23 +256,22 @@ pub(crate) fn read_offered(path: &Path) -> Result<Option<OfferedNames>, OfferedE
 
 /// Writes `offered` to `path` in the `offered.json` wire format.
 pub(crate) fn write_offered(path: &Path, offered: &OfferedNames) -> Result<(), OfferedError> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent).map_err(|source| OfferedError::Write {
-            path: parent.to_path_buf(),
-            source,
-        })?;
-    }
-    let wire = WireOffered::from(offered);
-    let bytes = serde_json::to_vec_pretty(&wire)?;
-    let tmp_path = path.with_extension("json.tmp");
-    std::fs::write(&tmp_path, bytes).map_err(|source| OfferedError::Write {
-        path: tmp_path.clone(),
-        source,
-    })?;
-    std::fs::rename(&tmp_path, path).map_err(|source| OfferedError::Write {
+    let bytes = serde_json::to_vec_pretty(&WireOffered::from(offered))?;
+    write_whole(path, &bytes).map_err(|source| OfferedError::Write {
         path: path.to_path_buf(),
         source,
     })
+}
+
+/// Replaces `path` through a temporary file of its own, so that two servers in one checkout never
+/// leave a half-written file.
+fn write_whole(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let folder = path.parent().unwrap_or(Path::new("."));
+    std::fs::create_dir_all(folder)?;
+    let mut staged = tempfile::NamedTempFile::new_in(folder)?;
+    staged.write_all(bytes)?;
+    staged.persist(path)?;
+    Ok(())
 }
 
 /// Extracts `OfferedNames` from a bridge `describe` response.

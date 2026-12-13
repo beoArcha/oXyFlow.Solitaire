@@ -19,8 +19,8 @@ use crate::process::{GAME_QUIT_TIMEOUT, GameLauncher, ProcessError, RunningGame}
 use crate::tools::{describe_command, quit_command};
 
 use responses::{
-    ActiveGame, GameSlot, NewGameGuard, attach_build_field, build_failed_error, building_error,
-    dead_game_error, error_json, response_is_ok, synthetic_quit_ok, take_running,
+    ActiveGame, GameSlot, attach_build_field, build_failed_error, building_error, dead_game_error,
+    error_json, quit_without_state, response_is_ok, take_running,
 };
 
 /// Configuration for [`ManagedSession`].
@@ -40,7 +40,7 @@ pub(crate) struct ManagedSession {
     response_timeout: Duration,
     offered: Rc<RefCell<Option<OfferedNames>>>,
     described_build: Cell<u64>,
-    active_new_games: Cell<usize>,
+    new_game: Mutex<()>,
     slot: Mutex<GameSlot>,
 }
 
@@ -58,7 +58,7 @@ impl ManagedSession {
             response_timeout: config.response_timeout,
             offered: Rc::new(RefCell::new(initial_offered)),
             described_build: Cell::new(0),
-            active_new_games: Cell::new(0),
+            new_game: Mutex::new(()),
             slot: Mutex::new(GameSlot::NotStarted),
         }
     }
@@ -79,7 +79,10 @@ impl ManagedSession {
     pub(crate) async fn watch_builds_for_describe(self: Rc<Self>, stop: Rc<Notify>) {
         let mut rx = self.builds.subscribe();
         loop {
-            self.describe_latest_if_idle().await;
+            tokio::select! {
+                () = stop.notified() => break,
+                () = self.describe_latest_if_idle() => {}
+            }
             tokio::select! {
                 () = stop.notified() => break,
                 changed = rx.changed() => {
@@ -163,7 +166,7 @@ impl ManagedSession {
     }
 
     async fn describe_latest_if_idle(&self) {
-        if self.active_new_games.get() > 0 {
+        if self.new_game.try_lock().is_err() {
             return;
         }
         let Some((id, built)) = self.builds.latest_built() else {
@@ -180,7 +183,7 @@ impl ManagedSession {
                 return;
             }
         };
-        self.refresh_offered(&mut *game).await;
+        self.refresh_offered(&mut *game, id).await;
         game.shutdown().await;
     }
 
@@ -195,8 +198,9 @@ impl ManagedSession {
     }
 
     async fn handle_new_game(&self, command: Value) -> Value {
-        self.active_new_games.set(self.active_new_games.get() + 1);
-        let _guard = NewGameGuard(&self.active_new_games);
+        let Ok(_only_one) = self.new_game.try_lock() else {
+            return error_json("another new_game is still running; call this tool again");
+        };
         let (id, built) = match self.builds.rebuild_for_new_game().await {
             BuildWait::Ready { id, built } => (id, built),
             BuildWait::Building { elapsed } => return building_error(elapsed),
@@ -208,7 +212,7 @@ impl ManagedSession {
         if self.can_reuse_running(&built.stamp).await {
             return self.restart_in_place(built.revision, command).await;
         }
-        self.start_fresh_process(built, command).await
+        self.start_fresh_process(id, built, command).await
     }
 
     async fn can_reuse_running(&self, stamp: &BinaryStamp) -> bool {
@@ -225,7 +229,6 @@ impl ManagedSession {
             drop(slot);
             return error_json("running game ended before restart; call new_game again");
         };
-        self.refresh_offered(&mut *active.game).await;
         match active.game.request(command, self.response_timeout).await {
             Ok(mut response) => {
                 attach_build_field(&mut response, revision.as_ref());
@@ -239,12 +242,12 @@ impl ManagedSession {
         }
     }
 
-    async fn start_fresh_process(&self, built: BuiltGame, command: Value) -> Value {
+    async fn start_fresh_process(&self, id: u64, built: BuiltGame, command: Value) -> Value {
         let mut fresh = match self.launcher.launch(built.binary).await {
             Ok(game) => game,
             Err(err) => return self.fail_keeping_old(err, "cannot start new game").await,
         };
-        self.refresh_offered(&mut *fresh).await;
+        self.refresh_offered(&mut *fresh, id).await;
         let response = match fresh.request(command, self.response_timeout).await {
             Ok(response) => response,
             Err(err) => {
@@ -291,17 +294,18 @@ impl ManagedSession {
             take_running(&mut slot)
         };
         let Some(mut active) = active else {
-            return synthetic_quit_ok();
+            return quit_without_state(&[]);
         };
         let response = match active.game.request(quit_command(), GAME_QUIT_TIMEOUT).await {
             Ok(response) if response_is_ok(&response) => response,
-            Ok(_) | Err(_) => synthetic_quit_ok(),
+            Ok(_) | Err(_) => quit_without_state(&["the game gave no final state and was stopped"]),
         };
         active.game.shutdown().await;
         response
     }
 
-    async fn refresh_offered(&self, game: &mut dyn RunningGame) {
+    /// Asks `game`, the program of build `id`, for its names; those of an older build are dropped.
+    async fn refresh_offered(&self, game: &mut dyn RunningGame, id: u64) {
         let response = match game
             .request(describe_command(), self.response_timeout)
             .await
@@ -312,6 +316,9 @@ impl ManagedSession {
                 return;
             }
         };
+        if id < self.described_build.get() {
+            return;
+        }
         match parse_describe_response(&response) {
             Ok(offered) => {
                 *self.offered.borrow_mut() = Some(offered.clone());

@@ -100,7 +100,7 @@ impl GameProcess {
 
 impl RunningGame for GameProcess {
     fn is_alive(&self) -> bool {
-        self.alive
+        self.alive && is_running(&self.guard)
     }
 
     fn request(
@@ -266,6 +266,13 @@ fn exchange_one(
         });
     }
     serde_json::from_str(line).map_err(ProcessError::Json)
+}
+
+fn is_running(slot: &Mutex<Option<ChildGuard>>) -> bool {
+    let mut locked = slot.lock().unwrap_or_else(PoisonError::into_inner);
+    locked
+        .as_mut()
+        .is_some_and(|guard| matches!(guard.child.try_wait(), Ok(None)))
 }
 
 fn reap_child(slot: &Mutex<Option<ChildGuard>>, grace: Duration) {

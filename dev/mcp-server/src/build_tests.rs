@@ -35,7 +35,7 @@ fn initialize_ping_tools_list_and_get_logs_answer_while_initial_build_runs() {
             FakeLauncher::new(Arc::clone(&launcher_state)),
             ManagedConfig {
                 offered_path: dir.path().join("offered.json"),
-                wait_limit: Duration::from_millis(60),
+                wait_limit: Duration::from_millis(500),
                 response_timeout: Duration::from_secs(2),
             },
             None,

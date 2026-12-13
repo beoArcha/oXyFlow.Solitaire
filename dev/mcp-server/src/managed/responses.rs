@@ -1,6 +1,5 @@
 //! Slot state and structured bridge JSON response builders used by [`super::ManagedSession`].
 
-use std::cell::Cell;
 use std::time::Duration;
 
 use serde_json::{Value, json};
@@ -17,14 +16,6 @@ pub(super) enum GameSlot {
     NotStarted,
     Running(ActiveGame),
     Dead(String),
-}
-
-pub(super) struct NewGameGuard<'a>(pub(super) &'a Cell<usize>);
-
-impl Drop for NewGameGuard<'_> {
-    fn drop(&mut self) {
-        self.0.set(self.0.get().saturating_sub(1));
-    }
 }
 
 pub(super) fn take_running(slot: &mut GameSlot) -> Option<ActiveGame> {
@@ -62,12 +53,13 @@ pub(super) fn dead_game_error(detail: &str) -> Value {
     ))
 }
 
-pub(super) fn synthetic_quit_ok() -> Value {
+/// The answer to `quit` when no game can give its final state; `warnings` says why, if there was one.
+pub(super) fn quit_without_state(warnings: &[&str]) -> Value {
     json!({
         "frame_id": Value::Null,
         "ok": true,
         "events": [{ "kind": "quit" }],
-        "warnings": [],
+        "warnings": warnings,
     })
 }
 

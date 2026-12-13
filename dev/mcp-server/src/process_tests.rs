@@ -193,7 +193,7 @@ fn hanging_game_answers_ping_times_out_as_dead_and_new_game_replaces_it() {
             ManagedConfig {
                 offered_path: dir.path().join("offered.json"),
                 wait_limit: Duration::from_secs(2),
-                response_timeout: Duration::from_millis(80),
+                response_timeout: Duration::from_millis(500),
             },
             None,
         ));

@@ -49,6 +49,7 @@ cargo build --no-default-features --features dev-bridge --target-dir target/mcp
 - The server copies the built game binary into a private temp folder before spawning `--dev-bridge`, so Windows never locks `target/mcp/debug/oxysol.exe` during rebuilds.
 - If the built binary changed, `new_game` launches the new process and switches to it only once `start` succeeds. If the build fails or the new `start` is refused, the previously running game stays active and continues answering `get_state`, `get_screen`, `step` and `capture_screenshot`.
 - If a build takes longer than 20 s, tool calls return `ok: false` with the elapsed build time and ask the client to call the tool again. `ping`, `tools/list` and `get_logs` remain responsive while a build or game call is in flight.
+- Only one `new_game` runs at a time; a second one is told to call again.
 - After every successful build, the server asks the game `{"cmd":"describe"}` and stores the offered game, theme, language and option names in memory (for later `tools/list` calls on the same connection) and in `target/mcp/offered.json` (for the next start). The schema advertises plain arguments with those names as suggestions in descriptions rather than `enum`s, so a cached file older than the code never refuses a valid name.
 
 ## Tools
