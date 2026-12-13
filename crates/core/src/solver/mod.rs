@@ -17,13 +17,13 @@ mod face;
 mod freecell;
 pub(crate) mod golf;
 mod hash;
-mod klondike;
+pub(crate) mod klondike;
 mod packed;
 mod position_search;
 pub(crate) mod pyramid;
 pub(crate) mod recipe;
 mod search;
-mod spider;
+pub(crate) mod spider;
 #[cfg(test)]
 mod tests;
 pub(crate) mod tripeaks;
