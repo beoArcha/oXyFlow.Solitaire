@@ -8,8 +8,9 @@ use super::support::program::{
 
 /// The moves of Pyramid Relaxed, seed 2, from the deal to the win: found once by a greedy run over
 /// the codes of the export, then frozen here. Every one is checked against the `legal_moves` of the
-/// export of its own step, so the list cannot drift away from what the game offers.
-const PYRAMID_WIN: [&str; 39] = [
+/// export of its own step, so the list cannot drift away from what the game offers. The MCP session
+/// test plays the same list, so it lives here once.
+pub(super) const PYRAMID_WIN: [&str; 39] = [
     "S-P7.3",
     "P7.4-P7.5",
     "S-P7.1",
@@ -404,6 +405,57 @@ fn a_script_plays_a_code_and_refuses_a_capture_on_it() -> Result<(), String> {
     assert_eq!(
         frames[1]["frame_id"], frames[0]["frame_id"],
         "the refused play lost no frame"
+    );
+    Ok(())
+}
+
+/// Runs a scenario and answers its manifest.
+fn manifest_of(dir: &std::path::Path, name: &str, lines: &[&str]) -> Result<Value, String> {
+    let scenario = write_scenario(dir, name, lines)?;
+    let out = dir.join(name.replace('.', "-"));
+    let output = run_script(&scenario, &out, &[])?;
+    assert!(
+        output.status.code().is_some(),
+        "stderr: {}",
+        stderr_of(&output)
+    );
+    read_json(&out.join("manifest.json"))
+}
+
+#[test]
+fn a_refused_play_records_no_findings_of_the_frame_it_did_not_draw() -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
+    let warned = [
+        r#"{"cmd":"start","game":"menu","cols":160,"rows":50}"#,
+        r#"{"cmd":"action","id":"new_game_from_seed"}"#,
+        r#"{"cmd":"key","key":"Enter"}"#,
+        r#"{"cmd":"key","key":"?"}"#,
+        r#"{"cmd":"key","key":"d"}"#,
+        r#"{"cmd":"key","key":"F6"}"#,
+        r#"{"cmd":"mouse","action":"double_click","x":110,"y":5}"#,
+        r#"{"cmd":"quit"}"#,
+    ];
+    let mut refused_lines = warned.to_vec();
+    refused_lines.insert(warned.len() - 1, r#"{"cmd":"play","code":"S"}"#);
+
+    let control = manifest_of(dir.path(), "control.jsonl", &warned)?;
+    let refused = manifest_of(dir.path(), "refused.jsonl", &refused_lines)?;
+
+    let findings = control["warnings"].as_array().ok_or("warnings is a list")?;
+    assert!(
+        !findings.is_empty(),
+        "the scenario has to draw a frame with a layout finding: {control}"
+    );
+    assert_eq!(
+        refused["warnings"], control["warnings"],
+        "a refused play draws no frame, so it adds no finding"
+    );
+    let errors = refused["errors"].as_array().ok_or("errors is a list")?;
+    assert_eq!(errors.len(), 1, "one refused play: {refused}");
+    assert_eq!(errors[0]["cmd"], "play");
+    assert_eq!(
+        errors[0]["message"],
+        "play works only on the board; the main menu is shown now"
     );
     Ok(())
 }

@@ -58,7 +58,8 @@ pub struct StepArgs {
     pub include_text: Option<bool>,
 }
 
-/// One `step` action, mapped to one bridge command (`key`, `mouse`, `action`, `resize` or `tick`).
+/// One `step` action, mapped to one bridge command (`key`, `play`, `mouse`, `action`, `resize` or
+/// `tick`).
 #[derive(Debug, Clone, Deserialize, schemars::JsonSchema)]
 #[schemars(crate = "rmcp::schemars")]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -69,6 +70,11 @@ pub enum StepAction {
         key: String,
         /// Key modifiers: `"shift"`, `"ctrl"`, `"alt"` (default none).
         modifiers: Option<Vec<String>>,
+    },
+    /// One move by its code, played as the player's own move.
+    Play {
+        /// A move code from the `legal_moves` of `get_state` at this position (for example `S`, `T2-T5x3` or `W-P4.2`). A code holds for the position it was listed for; ask `get_state` again after every move.
+        code: String,
     },
     /// A mouse event at cell coordinates.
     Mouse {
@@ -115,6 +121,10 @@ impl StepAction {
                 map.insert("cmd".to_owned(), Value::String("key".to_owned()));
                 map.insert("key".to_owned(), Value::String(key));
                 insert_opt(&mut map, "modifiers", modifiers);
+            }
+            Self::Play { code } => {
+                map.insert("cmd".to_owned(), Value::String("play".to_owned()));
+                map.insert("code".to_owned(), Value::String(code));
             }
             Self::Mouse {
                 action,
