@@ -1971,6 +1971,7 @@ A large model writes the shape once; a small model fills it in, in small steps t
 - **Priority:** P2.
 - **Depends on:** P8-81, P8-82
 - **Files:** `crates/tui/src/screens/{game_ui,variant_ui,mod}.rs`, `crates/tui/src/screens/game_select/{catalog,rows}.rs`,
+  `crates/tui/src/screens/board/{state,zoom}.rs`, the callers of the old key functions,
   `crates/tui/src/widgets/overlay/how_to_play/**`, `crates/tui/src/layout/**`, `crates/tui/src/events/achievements.rs`,
   `docs/tech/architecture.md`
 - **Scope:**
@@ -1979,8 +1980,10 @@ A large model writes the shape once; a small model fills it in, in small steps t
     has a text in every offered locale, because the compiler does not see a key that is put together.
   - **b) The board.** The trait `BoardLayout` with three implementations, columns, pyramid and peaks, over the code of today; the
     family names its board. **[large]**
-  - **c) `family_ui`**: the board, the star, the rules page and the keys of the achievement in one exhaustive table.
+  - **c) `family_ui`**: the board, the star and the rules page in one exhaustive table. The keys of an achievement are put together
+    from its identifier, as in step a.
   - **d)** The fanned waste of Klondike asks the facts how many cards are drawn, and names no game.
+- **Structure:** signatures, tables and the cut into pull requests are in `docs/tech/game-rules.md`, section 6.
 - **Acceptance:** the snapshots of every screen are unchanged in every locale; the real board looks the same for one variant of
   each family at 100 × 30 and 160 × 50 (`--dev-bridge`).
 
@@ -1990,13 +1993,14 @@ A large model writes the shape once; a small model fills it in, in small steps t
 - **Priority:** P2.
 - **Depends on:** P8-81, P8-82
 - **Files:** `crates/tui/src/screens/settings/{game_option_rows,tab_fields,options,values,change,descriptions}.rs` and the settings
-  tests, `crates/tui/src/screens/board/header.rs`, `crates/tui/src/screens/game_ui.rs`, `docs/tech/architecture.md`
+  tests, `crates/tui/src/screens/board/header.rs`, `crates/tui/src/screens/{option_ui,mod}.rs`, `docs/tech/architecture.md`
 - **Scope:** the options stay in the Gameplay tab (owner, T-88).
   - **a) `option_ui`**: label, description, value and header keys of each option in one exhaustive table, with a test that an option has as
     many value texts as values.
   - **b)** The rows of the tab, their values and the change to the next value come from the option definitions; `GameOptionField`
     and its lists go.
   - **c)** The header of the board shows the options that differ from their default, from the same definitions.
+- **Structure:** `docs/tech/game-rules.md`, section 6. `option_ui` has a file of its own, `screens/option_ui.rs`.
 - **Acceptance:** the same rows in the same order with the same texts; no file of the interface lists the seven options except `option_ui`.
 
 ### P8-85 — The list of games as a value, and the copies in the tests
@@ -2020,7 +2024,9 @@ A large model writes the shape once; a small model fills it in, in small steps t
 - **Files:** `.mcp.json`, `dev/mcp-server/README.md`, `docs/tech/dev-bridge.md`; what starts the server, as step a decides
 - **Problem:** `.mcp.json` starts the server with `cargo run`, so the client waits for the build. Claude Code gives up after 30
   seconds, and after most changes to the code the build takes longer (1 min 49 s after a morning of merges, 2026-12-13). On that
-  day the server did not connect to the orchestrator's session once.
+  day the server did not connect to the orchestrator's session once. Time was only half of it: the build in `target/mcp` ended with
+  link errors in `oxysol-core`, most likely because the client stopped the compiler in the middle of its work. Until this card is done,
+  `cargo clean -p oxysol-core --target-dir target/mcp` and one build by hand repair it.
 - **Scope:**
   - **a) Analysis first, reviewed before any code.** Measure the start without a change, after a change in `crates/core` and in an empty
     `target/mcp`. Compare at least: a longer limit in the configuration of the client, if clients offer one; a build made beforehand by
