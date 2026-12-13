@@ -24,7 +24,7 @@ use crate::error::McpError;
 use crate::offered::{NEW_GAME_TOOL, OfferedNames, apply_offered};
 use crate::tools::{
     CaptureScreenshotArgs, GetLogsArgs, GetStateArgs, MAX_STEP_ACTIONS, NewGameArgs, StepArgs,
-    quit_command,
+    quit_command, screen_command,
 };
 
 const SERVER_NAME: &str = "oxysol-mcp";
@@ -205,22 +205,45 @@ impl OxysolServer {
         if let Err(message) = args.validate() {
             return CallToolResult::structured_error(error_response(&message));
         }
-        let response = self.call_bridge_value(args.into_bridge_command());
+        self.bridge_text_result(
+            args.into_bridge_command(),
+            "export",
+            "bridge response to `export` carries no export text",
+        )
+    }
+
+    #[tool(
+        name = "get_screen",
+        description = "Return the current screen as text content, with the state, frame_id and warnings in the structured result, without advancing the frame. Ask for it to read the words, focus or dialogs between steps; ask for get_state for the export of the game (every pile, the legal moves and the counters), and for capture_screenshot when the look of the screen matters, not its words."
+    )]
+    fn get_screen(&self) -> CallToolResult {
+        self.bridge_text_result(
+            screen_command(),
+            "text_frame",
+            "bridge response to `snapshot` carries no text frame",
+        )
+    }
+
+    fn bridge_text_result(
+        &self,
+        command: Value,
+        field: &str,
+        missing_message: &str,
+    ) -> CallToolResult {
+        let response = self.call_bridge_value(command);
         if !response_is_ok(&response) {
             return CallToolResult::structured_error(response);
         }
         let Some(text) = response
-            .get("export")
+            .get(field)
             .and_then(Value::as_str)
             .map(str::to_owned)
         else {
-            return CallToolResult::structured_error(error_response(
-                "bridge response to `export` carries no export text",
-            ));
+            return CallToolResult::structured_error(error_response(missing_message));
         };
         let mut structured = response;
         if let Some(object) = structured.as_object_mut() {
-            object.remove("export");
+            object.remove(field);
         }
         let mut result = CallToolResult::structured(structured);
         result.content = vec![ContentBlock::text(text)];

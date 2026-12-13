@@ -84,7 +84,15 @@ fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
         let names: Vec<&str> = tools.iter().filter_map(|t| t["name"].as_str()).collect();
         assert_eq!(
             names,
-            vec!["capture_screenshot", "get_logs", "get_state", "new_game", "quit", "step"]
+            vec![
+                "capture_screenshot",
+                "get_logs",
+                "get_screen",
+                "get_state",
+                "new_game",
+                "quit",
+                "step"
+            ]
         );
         let new_game_tool = tools
             .iter()
@@ -474,6 +482,96 @@ fn server_get_state_maps_validates_and_returns_the_export_as_text() {
     assert!(commands[1].get("view").is_none(), "{}", commands[1]);
     assert!(commands[1].get("format").is_none(), "{}", commands[1]);
     assert_eq!(commands[2]["cmd"], "quit");
+}
+
+#[test]
+fn server_get_screen_sends_snapshot_and_returns_the_text_only_as_content() {
+    let runtime = Builder::new_current_thread().enable_all().build().unwrap();
+    let local = LocalSet::new();
+    let seen = Rc::new(RefCell::new(Vec::<Value>::new()));
+    let seen_clone = Rc::clone(&seen);
+
+    local.block_on(&runtime, async move {
+        let (client_io, server_io) = tokio::io::duplex(64 * 1024);
+        let server_task = tokio::task::spawn_local(async move {
+            serve_transport(
+                move |cmd: Value| {
+                    seen_clone.borrow_mut().push(cmd.clone());
+                    match cmd.get("cmd").and_then(Value::as_str) {
+                        Some("snapshot") => json!({
+                            "frame_id": 7,
+                            "ok": true,
+                            "state": { "screen": "board" },
+                            "text_frame": "SCREEN-TEXT",
+                            "events": [],
+                            "warnings": [{ "code": "RECT_CLIP_OR_OVERFLOW" }]
+                        }),
+                        Some("quit") => json!({
+                            "frame_id": 7, "ok": true,
+                            "events": [{ "kind": "quit" }], "warnings": []
+                        }),
+                        _ => json!({ "frame_id": 7, "ok": true, "events": [], "warnings": [] }),
+                    }
+                },
+                offered(),
+                server_io,
+            )
+            .await
+        });
+
+        let (read_half, mut write_half) = tokio::io::split(client_io);
+        let mut reader = BufReader::new(read_half);
+        let mut line = String::new();
+        write_half
+            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{},\"clientInfo\":{\"name\":\"test\",\"version\":\"0.1\"}}}\n")
+            .await
+            .unwrap();
+        write_half.flush().await.unwrap();
+        reader.read_line(&mut line).await.unwrap();
+        write_half
+            .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n")
+            .await
+            .unwrap();
+        write_half
+            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"get_screen\",\"arguments\":{}}}\n")
+            .await
+            .unwrap();
+        write_half.flush().await.unwrap();
+        line.clear();
+        reader.read_line(&mut line).await.unwrap();
+        let resp: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(resp["result"]["isError"], false, "{resp}");
+        let content = resp["result"]["content"].as_array().unwrap();
+        assert_eq!(content.len(), 1, "{resp}");
+        assert_eq!(content[0]["type"], "text");
+        assert_eq!(content[0]["text"], "SCREEN-TEXT");
+        let structured = &resp["result"]["structuredContent"];
+        assert_eq!(structured["frame_id"], 7);
+        assert_eq!(structured["state"]["screen"], "board");
+        assert_eq!(structured["warnings"].as_array().unwrap().len(), 1);
+        assert!(
+            structured.get("text_frame").is_none(),
+            "the text frame must not be in the structured result twice: {structured}"
+        );
+
+        write_half
+            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"quit\",\"arguments\":{}}}\n")
+            .await
+            .unwrap();
+        write_half.flush().await.unwrap();
+        line.clear();
+        reader.read_line(&mut line).await.unwrap();
+        server_task.await.unwrap().unwrap();
+    });
+
+    let commands = seen.borrow();
+    assert_eq!(commands.len(), 2, "{commands:?}");
+    assert_eq!(commands[0]["cmd"], "snapshot");
+    assert_eq!(commands[0]["include_text"], true);
+    assert_eq!(commands[0]["include_state"], true);
+    assert!(commands[0].get("png_path").is_none(), "{}", commands[0]);
+    assert!(commands[0].get("json_path").is_none(), "{}", commands[0]);
+    assert_eq!(commands[1]["cmd"], "quit");
 }
 
 #[test]

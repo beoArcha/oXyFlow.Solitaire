@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 use super::support::program::{bridge_values, path_arg, stderr_of};
 
 mod actions;
+mod screen;
 
 const EXIT_TIMEOUT: Duration = Duration::from_secs(5);
 const POLL_INTERVAL: Duration = Duration::from_millis(20);
@@ -140,6 +141,7 @@ fn dev_mcp_handshake_new_game_and_quit_exits_cleanly() -> Result<(), String> {
         vec![
             "capture_screenshot",
             "get_logs",
+            "get_screen",
             "get_state",
             "new_game",
             "quit",
