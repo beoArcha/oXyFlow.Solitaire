@@ -2,7 +2,6 @@
 //! anything itself: a [`Solver`] runs queries off the UI thread (the binary wires a worker thread,
 //! tests a stub) and the application collects the [`Answer`]s on every input and tick.
 
-use oxysol_core::solver::has_model;
 use oxysol_core::{GameOptions, Move, SolveBudget, Variant, Verdict, solve_from};
 use serde::{Deserialize, Serialize};
 
@@ -167,10 +166,12 @@ impl Solver for SyncSolver {
     }
 }
 
-/// Whether the solver models `variant` under `options`: only variants with a solver model
-/// under their default rules (T-53).
+/// Whether the solver models `variant` under `options`, as declared by its [`SolverRecipe`](oxysol_core::SolverRecipe).
 pub(crate) fn solver_covers(variant: Variant, options: GameOptions) -> bool {
-    has_model(variant) && options.is_default_for(variant)
+    variant
+        .rules()
+        .solver()
+        .is_some_and(|recipe| recipe.covers(options.for_variant(variant)))
 }
 
 /// Variants of which the solver proves only a small share of the deals winnable (decision T-29:
@@ -283,6 +284,36 @@ mod tests {
                     ..GameOptions::DEFAULT
                 };
                 assert!(solver_covers(variant, options), "{rules:?} {cells:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn solver_covers_ignores_other_families_options_across_all_variants() {
+        let golf_wrap = GameOptions {
+            golf_wrap: true,
+            ..GameOptions::DEFAULT
+        };
+        assert!(solver_covers(Variant::Klondike(DrawCount::One), golf_wrap));
+        assert!(!solver_covers(Variant::Golf, golf_wrap));
+
+        let mut samples = vec![GameOptions::DEFAULT];
+        for variant in Variant::ALL {
+            for opt in variant.rules().options() {
+                let mut changed = GameOptions::DEFAULT;
+                assert!(opt.apply(&mut changed, 1), "{variant:?} {}", opt.name);
+                if !samples.contains(&changed) {
+                    samples.push(changed);
+                }
+            }
+        }
+        for variant in Variant::ALL {
+            for &options in &samples {
+                assert_eq!(
+                    solver_covers(variant, options),
+                    oxysol_core::solver::has_model(variant) && options.is_default_for(variant),
+                    "{variant:?} {options:?}"
+                );
             }
         }
     }

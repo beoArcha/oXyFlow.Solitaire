@@ -2,7 +2,7 @@ use super::position::DECK;
 use super::*;
 use crate::game::{DrawCount, Variant};
 use crate::pile::PileSnapshot;
-use crate::solver::DEFAULT_KLONDIKE_NODES;
+use crate::solver::SolveBudget;
 use crate::solver::search::Outcome;
 use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
@@ -71,7 +71,8 @@ fn a_free_column_turns_the_blocked_position_into_a_win() {
     piles.push(pile(PileRef::Stock, "3S 4S 5S 6S 7S 8S", ""));
     piles.retain(|snapshot| snapshot.pile != PileRef::Stock || snapshot.cards.len() == 6);
     let position = Position::from_piles(DrawCount::One, &piles).unwrap();
-    let searched = search(&position, DEFAULT_KLONDIKE_NODES, NO_HOOKS);
+    let budget = SolveBudget::default_for(Variant::Klondike(DrawCount::One)).nodes;
+    let searched = search(&position, budget, NO_HOOKS);
     assert!(matches!(searched.outcome, Outcome::Won(_)));
 }
 

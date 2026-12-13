@@ -31,10 +31,7 @@ pub(crate) mod yukon;
 
 pub use recipe::SolverRecipe;
 
-use crate::game::{
-    DrawCount, FreeCellRules, Game, GameOptions, PyramidRules, ScorpionRules, SuitCount, Variant,
-    YukonRules, deal_with,
-};
+use crate::game::{Game, GameOptions, Variant, deal_with};
 use crate::moves::Move;
 use position_search::search_from_piles;
 use search::{Hooks, Outcome};
@@ -62,56 +59,21 @@ impl SolveBudget {
     }
 
     /// The budget that answers most deals of `variant` in about half a second in a release build.
-    pub const fn default_for(variant: Variant) -> Self {
-        match default_budget(variant) {
-            Some(nodes) => Self::nodes(nodes),
-            None => Self::nodes(0),
-        }
+    pub fn default_for(variant: Variant) -> Self {
+        Self::nodes(default_budget(variant).unwrap_or(0))
     }
 }
 
 /// Default node budget for `variant`, or `None` when the solver has no model for it.
-pub const fn default_budget(variant: Variant) -> Option<u64> {
-    match variant {
-        Variant::Klondike(DrawCount::One | DrawCount::Three) => Some(DEFAULT_KLONDIKE_NODES),
-        Variant::FreeCell(
-            FreeCellRules::Classic
-            | FreeCellRules::BakersGame
-            | FreeCellRules::EightOff
-            | FreeCellRules::SeahavenTowers,
-        ) => Some(DEFAULT_FREECELL_NODES),
-        Variant::Spider(SuitCount::One) => Some(DEFAULT_SPIDER_NODES),
-        Variant::Spider(SuitCount::Two | SuitCount::Four) => Some(DEFAULT_SPIDER_MULTI_NODES),
-        Variant::Pyramid(PyramidRules::Relaxed | PyramidRules::Classic) => {
-            Some(DEFAULT_PYRAMID_NODES)
-        }
-        Variant::Yukon(
-            YukonRules::Classic | YukonRules::Russian | YukonRules::Alaska | YukonRules::Moosehide,
-        ) => Some(DEFAULT_YUKON_NODES),
-        Variant::Yukon(YukonRules::Australian) => Some(DEFAULT_AUSTRALIAN_NODES),
-        Variant::Scorpion(
-            ScorpionRules::Classic | ScorpionRules::Wasp | ScorpionRules::ThreeBlindMice,
-        ) => None,
-        Variant::Golf => Some(DEFAULT_GOLF_NODES),
-        Variant::TriPeaks => Some(DEFAULT_TRIPEAKS_NODES),
-    }
+pub fn default_budget(variant: Variant) -> Option<u64> {
+    variant.rules().solver().map(|recipe| recipe.budget())
 }
 
 /// Whether the solver has a model of `variant`. Without one, [`solve`] answers `Unknown` at once,
 /// so a search for a winnable deal of that variant cannot succeed.
-pub const fn has_model(variant: Variant) -> bool {
-    default_budget(variant).is_some()
+pub fn has_model(variant: Variant) -> bool {
+    variant.rules().solver().is_some()
 }
-
-pub const DEFAULT_KLONDIKE_NODES: u64 = 100_000;
-pub const DEFAULT_FREECELL_NODES: u64 = 100_000;
-pub const DEFAULT_SPIDER_NODES: u64 = 60_000;
-pub const DEFAULT_SPIDER_MULTI_NODES: u64 = 150_000;
-pub const DEFAULT_PYRAMID_NODES: u64 = 500_000;
-pub const DEFAULT_YUKON_NODES: u64 = 100_000;
-pub const DEFAULT_AUSTRALIAN_NODES: u64 = 300_000;
-pub const DEFAULT_GOLF_NODES: u64 = 1_600_000;
-pub const DEFAULT_TRIPEAKS_NODES: u64 = 600_000;
 
 /// How many candidate positions a search examines between two questions to the stop signal of
 /// [`solve_stoppable`]. Every candidate counts, also a duplicate or dead one that adds no node, so

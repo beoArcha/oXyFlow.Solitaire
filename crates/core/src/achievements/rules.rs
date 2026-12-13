@@ -51,10 +51,7 @@ impl Achievement for EveryVariant {
     fn earned(&self, counters: &Counters) -> bool {
         Variant::ALL
             .iter()
-            .filter(|variant| {
-                self.family
-                    .is_none_or(|family| variant.spec().family == family)
-            })
+            .filter(|variant| self.family.is_none_or(|family| variant.family() == family))
             .all(|variant| counters.get(&(self.key)(*variant)) >= 1)
     }
 }
