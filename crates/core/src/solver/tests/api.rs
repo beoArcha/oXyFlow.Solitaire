@@ -6,6 +6,7 @@ use crate::game::{
 };
 use crate::solver::{
     SolveBudget, Verdict, default_budget, has_model, replays_to_win, solve, solve_report,
+    solve_stoppable,
 };
 
 const KLONDIKE_1: Variant = Variant::Klondike(DrawCount::One);
@@ -258,4 +259,50 @@ fn every_tripeaks_winnable_verdict_of_seeds_0_to_49_replays_on_the_engine() {
         }
     }
     assert!(winnable >= 30, "only {winnable} of 50 proven winnable");
+}
+
+#[test]
+fn yukon_and_golf_verdicts_and_nodes_are_pinned_after_moves_and_under_a_cap() {
+    let after_moves = [
+        (YUKON, 7u64, 2usize, 4252u64),
+        (RUSSIAN, 18, 2, 23),
+        (ALASKA, 13, 2, 92),
+        (MOOSEHIDE, 4, 2, 48),
+        (AUSTRALIAN, 15, 2, 3956),
+        (GOLF, 7, 2, 1074),
+    ];
+    for (variant, seed, prefix_len, expected_nodes) in after_moves {
+        let Verdict::Winnable { moves } = solve(variant, seed, budget(variant)) else {
+            panic!("{variant:?} seed {seed} should be winnable");
+        };
+        let played = &moves[..prefix_len];
+        let report = solve_stoppable(variant, seed, played, budget(variant), &|| false);
+        let Verdict::Winnable { moves: tail } = report.verdict else {
+            panic!(
+                "{variant:?} seed {seed} after {prefix_len} moves: {:?}",
+                report.verdict
+            );
+        };
+        assert!(
+            replays_to_win(variant, seed, played.iter().chain(&tail)),
+            "{variant:?} seed {seed}"
+        );
+        assert!(!report.stopped, "{variant:?} seed {seed}");
+        assert_eq!(report.nodes, expected_nodes, "{variant:?} seed {seed}");
+    }
+
+    let bounded = [
+        (YUKON, 7u64, 500u64),
+        (RUSSIAN, 18, 10),
+        (ALASKA, 13, 50),
+        (MOOSEHIDE, 4, 20),
+        (AUSTRALIAN, 15, 500),
+        (GOLF, 7, 500),
+    ];
+    for (variant, seed, cap) in bounded {
+        let report = solve_report(variant, seed, SolveBudget::nodes(cap));
+        assert_eq!(report.verdict, Verdict::Unknown, "{variant:?} seed {seed}");
+        assert_eq!(report.nodes, cap, "{variant:?} seed {seed}");
+        assert!(!report.stopped, "{variant:?} seed {seed}");
+    }
 }
