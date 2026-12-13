@@ -11,7 +11,7 @@ One macro (`game_list!`) names every solitaire family and variant once. Each fam
 - [1. File tree after P8-79 to P8-85](#1-file-tree-after-p8-79-to-p8-85)
 - [2. Core contracts (`GameRules`, `OptionDef`, `SolverRecipe`)](#2-core-contracts-gamerules-optiondef-solverrecipe)
 - [3. Future `SolverRecipe` and `Start` extensions](#3-future-solverrecipe-and-start-extensions)
-- [4. How to move one family in P8-80](#4-how-to-move-one-family-in-p8-80)
+- [4. How to add a family](#4-how-to-add-a-family)
 - [5. Reading options from outside `oxysol-core` (P8-77)](#5-reading-options-from-outside-oxysol-core-p8-77)
 - [6. Interface contracts for P8-83 and P8-84](#6-interface-contracts-for-p8-83-and-p8-84)
 - [7. Worked examples](#7-worked-examples)
