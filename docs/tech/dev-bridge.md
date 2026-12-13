@@ -154,7 +154,7 @@ With feature `dev-mcp` (a superset of `dev-bridge`), `oxysol --dev-mcp` serves t
 
 | MCP tool | Bridge command | Result |
 |---|---|---|
-| `new_game(cols, rows, game, seed, theme, lang, ascii)` | `start` (with `include_state` and `include_text`) | state and text frame |
+| `new_game(cols, rows, game, seed, options, undo, theme, lang, ascii)` | `start` (with `include_state` and `include_text`) | state and text frame; `options` and `undo` are the bridge's own fields |
 | `step(actions[], include_text)` | one `key` / `play` / `mouse` / `action` / `resize` / `tick` command per action, in order | latest state and `warnings`; `include_text` only on the last action. Stops at the first failed action and adds `failed_action_index`. An empty batch, or more than 32 actions, is an error without a bridge call. `play` takes a `code` from the `legal_moves` of `get_state` and plays it as the player's own move; a code holds only for the position it was listed for. |
 | `capture_screenshot(format = "png")` | `snapshot` with a `png_path` in a private temp folder with a random name (created lazily on the first capture) | the PNG as base64 MCP image content (`image/png`), the file path in `images`, and the state with its `warnings`. Any other `format` is an error without a bridge call. The temp folder is removed when the server ends, on every ending. |
 | `get_screen` | `snapshot` (with `include_text` and `include_state`, without advancing the frame) | the text frame as MCP text content, with the rest of the bridge response (`frame_id`, `state`, `warnings`, `events`) as structured content; the text frame is not repeated in the structured result. Before `new_game` it is the bridge's `no session started` error, as for the other tools. |
