@@ -5,7 +5,7 @@ use oxysol_core::{GameOptions, OptionDef, OptionValues, Variant};
 use serde_json::Value;
 
 use super::ProtocolError;
-use super::offered::MENU;
+use super::offered::{MENU, OfferedOption};
 
 /// The options `variant` is dealt with: the defaults, with every requested value applied. `game` is
 /// the name the request used, which the errors repeat.
@@ -78,14 +78,6 @@ fn definition_of(variant: Variant, game: &str, name: &str) -> Result<OptionDef, 
     })
 }
 
-/// One rule option as the `new_game` schema offers it: its name, its values (default first) and the
-/// stable keys of the games that take it.
-pub(super) struct OfferedOption {
-    pub name: &'static str,
-    pub values: OptionValues,
-    pub games: Vec<String>,
-}
-
 /// Every rule option of every variant, once each, in menu order, with the games that take it.
 pub(super) fn offered_options() -> Vec<OfferedOption> {
     let mut offered: Vec<OfferedOption> = Vec::new();
@@ -94,17 +86,12 @@ pub(super) fn offered_options() -> Vec<OfferedOption> {
             let game = variant.rules().key().to_owned();
             match offered.iter_mut().find(|seen| seen.name == option.name) {
                 Some(seen) => seen.games.push(game),
-                None => offered.push(OfferedOption {
-                    name: option.name,
-                    values: option.values,
-                    games: vec![game],
-                }),
+                None => offered.push(OfferedOption::new(option.name, option.values, vec![game])),
             }
         }
     }
     offered
 }
-
 fn index_of(definition: OptionDef, value: &Value) -> Result<usize, ProtocolError> {
     let name = definition.name.to_owned();
     match definition.values {
