@@ -262,7 +262,7 @@ fn every_tripeaks_winnable_verdict_of_seeds_0_to_49_replays_on_the_engine() {
 }
 
 #[test]
-fn yukon_golf_tripeaks_and_pyramid_verdicts_and_nodes_are_pinned_after_moves_and_under_a_cap() {
+fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
     let after_moves = [
         (YUKON, 7u64, 2usize, 4252u64),
         (RUSSIAN, 18, 2, 23),
