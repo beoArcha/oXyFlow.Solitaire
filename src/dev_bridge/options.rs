@@ -92,6 +92,7 @@ pub(super) fn offered_options() -> Vec<OfferedOption> {
     }
     offered
 }
+
 fn index_of(definition: OptionDef, value: &Value) -> Result<usize, ProtocolError> {
     let name = definition.name.to_owned();
     match definition.values {

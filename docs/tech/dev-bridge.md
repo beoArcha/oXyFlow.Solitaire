@@ -57,7 +57,7 @@ The optional values are the serialized form of `GameOptions`: `klondike_passes` 
 - a value of the wrong type: ``rule option `klondike_any_empty` takes true or false, got `"yes"` ``;
 - a value the option does not take: ``rule option `klondike_passes` has no value `two`; the values are: unlimited, three, one``.
 
-The keys are read in alphabetical order, the order of the map the command is parsed into, and the first refusal is answered.
+The keys are read in alphabetical order, the order of the map the command is parsed into, and the first refusal is answered. `null` counts as not given, as for every optional field of `start`.
 
 ## What a start offers
 
@@ -80,7 +80,7 @@ The keys are read in alphabetical order, the order of the map the command is par
    ]}}
 ```
 
-An option is listed once, with the stable keys of every game that takes it; the default of a `choice` is its first entry and a `bool` defaults to `false`. The list is the one the errors of `start` and the MCP server's schema are built from, so the three cannot disagree. `offered` appears in this answer only. `null` counts as not given, as for every optional field of `start`.
+An option is listed once, with the stable keys of every game that takes it; the default of a `choice` is its first entry and a `bool` defaults to `false`. The list is the one the errors of `start` and the MCP server's schema are built from, so the three cannot disagree. `offered` appears in this answer only.
 
 ## Actions by id
 
