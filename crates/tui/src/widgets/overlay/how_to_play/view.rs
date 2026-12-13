@@ -3,6 +3,7 @@
 //! brackets and drawn bold and underlined in the accent color, so it shows without color and stays
 //! distinct from the focused button; arrows and tabs are plain WGL4 or ASCII characters.
 
+use oxysol_core::GameFamily;
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Margin, Rect};
 use ratatui::style::Modifier;
@@ -10,7 +11,7 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
 use super::content::{self, Kind, Row};
-use super::state::{HowToPlay, Rules};
+use super::state::{HowToPlay, name_key};
 use crate::i18n::t;
 use crate::layout::{HowToPlayScale, InterfaceSize, Scale};
 use crate::screens::ViewCtx;
@@ -40,7 +41,7 @@ pub struct Parts {
 pub struct Tabs {
     pub previous: Rect,
     pub next: Rect,
-    pub games: Vec<(Rules, Rect)>,
+    pub games: Vec<(GameFamily, Rect)>,
 }
 
 /// The resolved scale step for the Rules tab in `area`.
@@ -89,13 +90,13 @@ fn columns_of(text: &str) -> u16 {
     u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
 }
 
-fn tab_width(rules: Rules, scale: &HowToPlayScale) -> u16 {
-    columns_of(&t(rules.name_key())).saturating_add(scale.tab_padding)
+fn tab_width(rules: GameFamily, scale: &HowToPlayScale) -> u16 {
+    columns_of(&t(name_key(rules))).saturating_add(scale.tab_padding)
 }
 
 /// Places the arrows and tabs centered in `row` using `scale`'s spacing.
 pub fn tabs_for(row: Rect, scale: &HowToPlayScale) -> Tabs {
-    let widths: Vec<u16> = Rules::ALL
+    let widths: Vec<u16> = GameFamily::ALL
         .iter()
         .map(|rules| tab_width(*rules, scale))
         .collect();
@@ -108,7 +109,7 @@ pub fn tabs_for(row: Rect, scale: &HowToPlayScale) -> Tabs {
         rect
     };
     let previous = place(scale.arrow_columns);
-    let games = Rules::ALL
+    let games = GameFamily::ALL
         .iter()
         .zip(&widths)
         .map(|(rules, width)| (*rules, place(*width)))
@@ -134,7 +135,7 @@ fn draw_tabs(
     frame.render_widget(Paragraph::new(Line::styled(left, plain)), placed.previous);
     frame.render_widget(Paragraph::new(Line::styled(right, plain)), placed.next);
     for (rules, rect) in placed.games {
-        let name = t(rules.name_key());
+        let name = t(name_key(rules));
         let (text, style) = if rules == state.rules {
             (format!("[{name}]"), ctx.theme.active_tab())
         } else {

@@ -1,46 +1,20 @@
-//! The structure of the game menu: the families the games belong to, in the order of
-//! [`GameFamily::ALL`], and which games carry the popularity star.
+//! The structure of the game menu: the heading of a family, its variants and the games that carry
+//! the popularity star. The order of the menu is the order of [`GameFamily::ALL`], and of
+//! [`Variant::ALL`] inside a family.
 
-use crate::settings::GameGroup;
 use oxysol_core::{GameFamily, Variant};
 
-/// A menu group wrapping a core [`GameFamily`]. The order of [`Family::ALL`] follows
-/// [`GameFamily::ALL`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Family(GameFamily);
-
-const fn all_families() -> [Family; GameFamily::ALL.len()] {
-    let mut out = [Family(GameFamily::ALL[0]); GameFamily::ALL.len()];
-    let mut index = 0;
-    while index < GameFamily::ALL.len() {
-        out[index] = Family(GameFamily::ALL[index]);
-        index += 1;
-    }
-    out
-}
-
-impl Family {
-    pub(super) const ALL: [Family; GameFamily::ALL.len()] = all_families();
-
-    pub(super) fn of(variant: Variant) -> Family {
-        Family(variant.family())
-    }
-
-    pub(super) const fn title_key(self) -> &'static str {
-        match self.0 {
-            GameFamily::Klondike => "menu.family.klondike",
-            GameFamily::Spider => "menu.family.spider",
-            GameFamily::FreeCell => "menu.family.free_cell",
-            GameFamily::Pyramid => "menu.family.pyramid",
-            GameFamily::Yukon => "menu.family.yukon",
-            GameFamily::Scorpion => "menu.family.scorpion",
-            GameFamily::Golf => "menu.family.golf",
-            GameFamily::TriPeaks => "menu.family.tri_peaks",
-        }
-    }
-
-    pub(super) const fn group(self) -> GameGroup {
-        GameGroup::from_family(self.0)
+/// Localization key of the heading of `family`.
+pub(super) const fn title_key(family: GameFamily) -> &'static str {
+    match family {
+        GameFamily::Klondike => "menu.family.klondike",
+        GameFamily::Spider => "menu.family.spider",
+        GameFamily::FreeCell => "menu.family.free_cell",
+        GameFamily::Pyramid => "menu.family.pyramid",
+        GameFamily::Yukon => "menu.family.yukon",
+        GameFamily::Scorpion => "menu.family.scorpion",
+        GameFamily::Golf => "menu.family.golf",
+        GameFamily::TriPeaks => "menu.family.tri_peaks",
     }
 }
 
@@ -55,10 +29,10 @@ pub(super) fn is_popular(variant: Variant) -> bool {
 }
 
 /// The variants of `family` in the order of [`Variant::ALL`].
-pub(super) fn variants_of(family: Family) -> impl Iterator<Item = Variant> {
+pub(super) fn variants_of(family: GameFamily) -> impl Iterator<Item = Variant> {
     Variant::ALL
         .into_iter()
-        .filter(move |variant| Family::of(*variant) == family)
+        .filter(move |variant| variant.family() == family)
 }
 
 #[cfg(test)]
@@ -66,19 +40,48 @@ mod tests {
     use super::*;
 
     #[test]
-    fn catalog_families_mirror_game_family_order_and_titles() {
-        let families: Vec<GameFamily> = Family::ALL.into_iter().map(|family| family.0).collect();
-        assert_eq!(families, GameFamily::ALL);
+    fn every_variant_is_offered_under_its_family_once() {
+        let mut offered = Vec::new();
+        for family in GameFamily::ALL {
+            let variants: Vec<Variant> = variants_of(family).collect();
+            offered.extend(variants);
+        }
+        assert_eq!(
+            offered,
+            Variant::ALL.to_vec(),
+            "the menu offers every variant once, in the order of the list"
+        );
+    }
+
+    #[test]
+    fn the_menu_heading_and_the_rules_tab_end_in_the_key_of_the_family() {
+        for family in GameFamily::ALL {
+            let heading = title_key(family);
+            let tab = crate::widgets::overlay::name_key(family);
+            assert!(
+                heading.ends_with(family.key()),
+                "{family:?}: `{heading}` does not end in `{}`",
+                family.key()
+            );
+            assert!(
+                tab.ends_with(family.key()),
+                "{family:?}: `{tab}` does not end in `{}`",
+                family.key()
+            );
+        }
+    }
+
+    #[test]
+    fn only_the_four_popular_families_carry_the_star() {
         for variant in Variant::ALL {
-            assert_eq!(Family::of(variant), Family(variant.family()), "{variant:?}");
-            let expected_popular = matches!(
+            let popular = matches!(
                 variant.family(),
                 GameFamily::Klondike
                     | GameFamily::Spider
                     | GameFamily::FreeCell
                     | GameFamily::Pyramid
             );
-            assert_eq!(is_popular(variant), expected_popular, "{variant:?}");
+            assert_eq!(is_popular(variant), popular, "{variant:?}");
         }
     }
 }

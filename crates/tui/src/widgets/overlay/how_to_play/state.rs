@@ -12,14 +12,14 @@ use crate::widgets::scrollbar::Metrics;
 /// A game's rules page paired with the rule options in force for it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RulesContext {
-    pub rules: Rules,
+    pub rules: GameFamily,
     pub options: GameOptions,
     pub waste_key: WasteKey,
 }
 
 impl RulesContext {
     /// Pairs `rules` with `options`.
-    pub const fn new(rules: Rules, options: GameOptions) -> Self {
+    pub const fn new(rules: GameFamily, options: GameOptions) -> Self {
         Self {
             rules,
             options,
@@ -35,87 +35,34 @@ impl RulesContext {
 
     /// The page and `options` of `variant`.
     pub fn for_variant(variant: Variant, options: GameOptions) -> Self {
-        Self::new(Rules::of(variant), options)
+        Self::new(variant.family(), options)
     }
 }
 
-impl From<Rules> for RulesContext {
-    fn from(rules: Rules) -> Self {
+impl From<GameFamily> for RulesContext {
+    fn from(rules: GameFamily) -> Self {
         Self::new(rules, GameOptions::DEFAULT)
     }
 }
 
-/// The games the window explains. Variants of one game share a page.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Rules {
-    Klondike,
-    Spider,
-    FreeCell,
-    Pyramid,
-    Yukon,
-    Scorpion,
-    Golf,
-    TriPeaks,
-}
-
-impl Rules {
-    /// Every game, in tab order.
-    pub const ALL: [Rules; 8] = [
-        Rules::Klondike,
-        Rules::Spider,
-        Rules::FreeCell,
-        Rules::Pyramid,
-        Rules::Yukon,
-        Rules::Scorpion,
-        Rules::Golf,
-        Rules::TriPeaks,
-    ];
-
-    /// The rules page for a game family.
-    pub const fn from_family(family: GameFamily) -> Self {
-        match family {
-            GameFamily::Klondike => Rules::Klondike,
-            GameFamily::Spider => Rules::Spider,
-            GameFamily::FreeCell => Rules::FreeCell,
-            GameFamily::Pyramid => Rules::Pyramid,
-            GameFamily::Yukon => Rules::Yukon,
-            GameFamily::Scorpion => Rules::Scorpion,
-            GameFamily::Golf => Rules::Golf,
-            GameFamily::TriPeaks => Rules::TriPeaks,
-        }
-    }
-
-    /// The game a variant belongs to.
-    pub fn of(variant: Variant) -> Self {
-        Self::from_family(variant.family())
-    }
-
-    /// Localization key of the name shown on the tab.
-    pub const fn name_key(self) -> &'static str {
-        match self {
-            Rules::Klondike => "rules.game.klondike",
-            Rules::Spider => "rules.game.spider",
-            Rules::FreeCell => "rules.game.freecell",
-            Rules::Pyramid => "rules.game.pyramid",
-            Rules::Yukon => "rules.game.yukon",
-            Rules::Scorpion => "rules.game.scorpion",
-            Rules::Golf => "rules.game.golf",
-            Rules::TriPeaks => "rules.game.tripeaks",
-        }
-    }
-
-    fn index(self) -> usize {
-        Self::ALL
-            .iter()
-            .position(|rules| *rules == self)
-            .unwrap_or(0)
+/// Localization key of the name a family shows on its rules tab.
+pub const fn name_key(family: GameFamily) -> &'static str {
+    match family {
+        GameFamily::Klondike => "rules.game.klondike",
+        GameFamily::Spider => "rules.game.spider",
+        GameFamily::FreeCell => "rules.game.free_cell",
+        GameFamily::Pyramid => "rules.game.pyramid",
+        GameFamily::Yukon => "rules.game.yukon",
+        GameFamily::Scorpion => "rules.game.scorpion",
+        GameFamily::Golf => "rules.game.golf",
+        GameFamily::TriPeaks => "rules.game.tri_peaks",
     }
 }
 
 /// The open window: the game on show and the first visible line of its text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HowToPlay {
-    pub rules: Rules,
+    pub rules: GameFamily,
     pub options: GameOptions,
     pub waste_key: WasteKey,
     pub scroll: u16,
@@ -128,12 +75,12 @@ pub struct HowToPlay {
 
 impl HowToPlay {
     /// The window opened on `rules`, at the top, with the default game options.
-    pub const fn new(rules: Rules) -> Self {
+    pub const fn new(rules: GameFamily) -> Self {
         Self::with_options(rules, GameOptions::DEFAULT)
     }
 
     /// The window opened on `rules` under `options`, at the top.
-    pub const fn with_options(rules: Rules, options: GameOptions) -> Self {
+    pub const fn with_options(rules: GameFamily, options: GameOptions) -> Self {
         Self {
             rules,
             options,
@@ -197,23 +144,26 @@ impl HowToPlay {
 
     /// The window opened on the game of `variant` under `options`.
     pub fn for_variant(variant: Variant, options: GameOptions) -> Self {
-        Self::with_options(Rules::of(variant), options)
+        Self::with_options(variant.family(), options)
     }
 
     /// Shows the next game (`forward`) or the previous one, wrapping around, from the top.
     pub fn switch(&mut self, forward: bool) {
-        let count = Rules::ALL.len();
-        let index = self.rules.index();
+        let count = GameFamily::ALL.len();
+        let index = GameFamily::ALL
+            .iter()
+            .position(|family| *family == self.rules)
+            .unwrap_or(0);
         let next = if forward {
             (index + 1) % count
         } else {
             (index + count - 1) % count
         };
-        self.show(Rules::ALL[next]);
+        self.show(GameFamily::ALL[next]);
     }
 
     /// Shows `rules` from the top, keeping the active options and window layout.
-    pub fn show(&mut self, rules: Rules) {
+    pub fn show(&mut self, rules: GameFamily) {
         let from_help = self.from_help;
         let view = self.view;
         let text_width = self.text_width;

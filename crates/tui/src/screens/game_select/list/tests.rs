@@ -2,11 +2,11 @@ use crate::action::Nav;
 use oxysol_core::Variant;
 
 use super::*;
-use crate::screens::game_select::catalog::Family;
 use crate::screens::game_select::rows::items;
+use oxysol_core::GameFamily;
 
 fn long_rows(groups: usize, per_group: usize) -> Vec<Row> {
-    let families = Family::ALL;
+    let families = GameFamily::ALL;
     let mut rows = Vec::new();
     for g in 0..groups {
         let family = families[g % families.len()];
@@ -18,7 +18,7 @@ fn long_rows(groups: usize, per_group: usize) -> Vec<Row> {
         rows.extend(
             Variant::ALL
                 .iter()
-                .filter(|v| Family::of(**v) == family)
+                .filter(|v| v.family() == family)
                 .cycle()
                 .take(per_group)
                 .copied()

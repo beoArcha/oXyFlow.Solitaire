@@ -1,7 +1,6 @@
-use oxysol_core::{DrawCount, Variant, YukonRules};
+use oxysol_core::{DrawCount, GameFamily, Variant, YukonRules};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
-use super::catalog::Family;
 use crate::app::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::focus::marked_text;
@@ -152,7 +151,7 @@ fn scrollbar_appears_only_when_list_scrolls() {
 
     let mut folded = select_with(
         Settings {
-            folded_families: Family::ALL.into_iter().map(Family::group).collect(),
+            folded_families: GameFamily::ALL.into_iter().map(GameGroup::Family).collect(),
             ..Settings::default()
         },
         TRUE_COLOR,
@@ -280,7 +279,10 @@ fn families_fold_and_unfold_by_keys_and_mouse_with_count() {
     let text = joined(&lines);
     assert!(text.contains("[+] Klondike family (2)"), "{text}");
     assert!(!text.contains("Klondike, Draw 1"), "{text}");
-    assert_eq!(h.app.settings().folded_families, vec![GameGroup::Klondike]);
+    assert_eq!(
+        h.app.settings().folded_families,
+        vec![GameGroup::Family(GameFamily::Klondike)]
+    );
     assert_eq!(focused_line_in(&lines), "[+] Klondike family (2)");
 
     h.press(KeyCode::Enter);
@@ -333,7 +335,7 @@ fn favourites_group_folds_like_a_family_and_folded_set_survives_restart() {
 fn search_opens_matching_folded_families_and_restores_folding_when_cleared() {
     let mut h = select_with(
         Settings {
-            folded_families: vec![GameGroup::Yukon],
+            folded_families: vec![GameGroup::Family(GameFamily::Yukon)],
             ..Settings::default()
         },
         TRUE_COLOR,
@@ -350,7 +352,10 @@ fn search_opens_matching_folded_families_and_restores_folding_when_cleared() {
     let text = h.text();
     assert!(text.contains("[-] Yukon family"), "{text}");
     assert!(text.contains("Alaska"), "{text}");
-    assert_eq!(h.app.settings().folded_families, vec![GameGroup::Yukon]);
+    assert_eq!(
+        h.app.settings().folded_families,
+        vec![GameGroup::Family(GameFamily::Yukon)]
+    );
 
     h.press(KeyCode::Esc);
     let after_clear = h.text();
@@ -359,7 +364,10 @@ fn search_opens_matching_folded_families_and_restores_folding_when_cleared() {
         "{after_clear}"
     );
     assert!(!after_clear.contains("Alaska"), "{after_clear}");
-    assert_eq!(h.app.settings().folded_families, vec![GameGroup::Yukon]);
+    assert_eq!(
+        h.app.settings().folded_families,
+        vec![GameGroup::Family(GameFamily::Yukon)]
+    );
 }
 
 #[test]
@@ -454,7 +462,7 @@ fn folded_and_heading_states_fit_at_100_by_30_in_every_offered_locale() {
         let mut h = select_with(
             Settings {
                 locale,
-                folded_families: vec![GameGroup::Klondike],
+                folded_families: vec![GameGroup::Family(GameFamily::Klondike)],
                 ..Settings::default()
             },
             TRUE_COLOR,

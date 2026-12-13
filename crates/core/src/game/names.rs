@@ -231,6 +231,24 @@ game_list! {
     TriPeaks = TriPeaksRules;
 }
 
+impl GameFamily {
+    /// The stable key of the family: the text its saved name and the end of its text keys are built
+    /// from. The settings of the game menu store a folded group by it, `menu.family.<key>` names the
+    /// heading of the group and `rules.game.<key>` the tab of the rules window, so it may not move.
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::Klondike => "klondike",
+            Self::Spider => "spider",
+            Self::FreeCell => "free_cell",
+            Self::Pyramid => "pyramid",
+            Self::Yukon => "yukon",
+            Self::Scorpion => "scorpion",
+            Self::Golf => "golf",
+            Self::TriPeaks => "tri_peaks",
+        }
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum LegacyVariant {
@@ -252,5 +270,21 @@ impl<'de> Deserialize<'de> for Variant {
                 Ok(Self::FreeCell(FreeCellRules::Classic))
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod key_tests {
+    use super::*;
+
+    /// The saved settings and the text keys of the menu and the rules window are built from these
+    /// texts, so they may not move.
+    #[test]
+    fn every_family_keeps_the_key_of_its_saved_name() {
+        let keys: Vec<&str> = GameFamily::ALL.iter().map(|family| family.key()).collect();
+        assert_eq!(
+            keys.join(" "),
+            "klondike spider free_cell pyramid yukon scorpion golf tri_peaks"
+        );
     }
 }

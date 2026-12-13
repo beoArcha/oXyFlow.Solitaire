@@ -970,10 +970,11 @@ pub struct NullClipboard;                                // every copy fails wit
   switched by `GameSelectCommand::ToggleUndo` (`u`), the editing keys, a click on an answer (which sets it) or a click
   on the label (which flips it), through `Effect::Apply`. A new game from the board keeps
   the mode of the running game; "Play this seed again" in the statistics replays the row's own mode.
-  *Game menu (P4-09, O-123, P7-60):* the game selection lists the variants under family headings in the fixed order of
-  `screens/game_select/catalog.rs` (`Family`, wrapping `oxysol_core::GameFamily` in `GameFamily::ALL` order, with
-  `GameGroup::from_family`), the favourites group first; a favourite appears only
-  there. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`is_popular`, exhaustive on `GameFamily`). `Settings::favourites` (a list of
+  *Game menu (P4-09, O-123, P7-60):* the game selection lists the variants under family headings in the order of
+  `GameFamily::ALL` (`screens/game_select/{catalog,rows}.rs`: `title_key(family)` names the heading, `is_popular` marks
+  the star), the favourites group first; a favourite appears only
+  there. A folded or unfolded group is a `GameGroup` — `Favourites` or `Family(GameFamily)` — saved as `favourites` or
+  the `GameFamily::key()` of the family, so the saved settings of an older version read back unchanged. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`is_popular`, exhaustive on `GameFamily`). `Settings::favourites` (a list of
   variants, an older value without the field loads as empty) is toggled by `GameSelectCommand::ToggleFavourite` (`f`) or a click on the
   marks, through `Effect::Apply`. Headings also take the focus and carry `[-]` (open) or `[+]` (folded, with the game
   count) in both Unicode and ASCII modes; Enter, Space or a click on a heading, and Left/Right on a heading or any
@@ -990,7 +991,8 @@ pub struct NullClipboard;                                // every copy fails wit
   *Variant presentation table (P7-60, T-72):* `screens/variant_ui.rs` holds one exhaustive `const fn variant_ui(variant) -> VariantUi`
   over every concrete `Variant` (no `_` or `Family(_)` arm) with literal localization keys (`label_key`, `difficulty_key`,
   `hint_key`, `goal_key`) and `slow_to_prove`, backing `screens::variant_label_key`, game-select hints, the guide goal and
-  `solver::slow_to_prove`. Family-level mappings (`Family`, `GameGroup::from_family`, `Rules::from_family`, and `layout::compute_for_scale`)
+  `solver::slow_to_prove`. Family-level mappings (`title_key` and `is_popular` of the game menu, `GameGroup`, `name_key` of
+  the rules window, and `layout::compute_for_scale`)
   match exhaustively on `GameFamily`; board presentation and interaction (`marks::completion`, stock verbs, pair-removal fallback,
   guide waste/run/stock rows) read `Variant::spec()`. Adding a variant to an existing family therefore touches only `screens/variant_ui.rs`
   in the TUI.

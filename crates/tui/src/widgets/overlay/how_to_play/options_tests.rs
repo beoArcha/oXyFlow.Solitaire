@@ -5,7 +5,7 @@ use oxysol_core::{DrawCount, FreeCellCells, GameOptions, StockPasses, SuitCount,
 use ratatui::crossterm::event::KeyCode;
 
 use super::content::{self, Kind, TEXT_WIDTH};
-use super::state::{HowToPlay, Rules};
+use super::state::HowToPlay;
 use crate::app::Modal;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale};
@@ -14,8 +14,9 @@ use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use crate::widgets::overlay::HelpWindow;
+use oxysol_core::GameFamily;
 
-fn joined(rules: Rules, options: GameOptions) -> String {
+fn joined(rules: GameFamily, options: GameOptions) -> String {
     content::rows_with_options(rules, options)
         .into_iter()
         .map(|row| row.text)
@@ -75,7 +76,7 @@ fn collect_modal_text(h: &mut Harness, min_col: usize) -> String {
 
 #[test]
 fn default_options_match_default_rows_for_every_game() {
-    for rules in Rules::ALL {
+    for rules in GameFamily::ALL {
         assert_eq!(
             content::rows_with_options(rules, GameOptions::DEFAULT),
             content::rows(rules),
@@ -90,7 +91,7 @@ fn klondike_options_replace_matching_lines_and_drop_default_only_tip() {
         klondike_any_empty: true,
         ..GameOptions::DEFAULT
     };
-    let text = joined(Rules::Klondike, any_empty);
+    let text = joined(GameFamily::Klondike, any_empty);
     assert!(text.contains(&*i18n::t("rules.klondike.moves_2_any_empty")));
     assert!(!text.contains(&*i18n::t("rules.klondike.moves_2")));
     assert!(!text.contains(&*i18n::t("rules.klondike.tips_3")));
@@ -100,7 +101,7 @@ fn klondike_options_replace_matching_lines_and_drop_default_only_tip() {
         klondike_passes: StockPasses::Three,
         ..GameOptions::DEFAULT
     };
-    let text = joined(Rules::Klondike, three_passes);
+    let text = joined(GameFamily::Klondike, three_passes);
     assert!(text.contains(&*i18n::t("rules.klondike.moves_5_passes_3")));
     assert!(!text.contains(&*i18n::t("rules.klondike.moves_5")));
     assert!(text.contains(&*i18n::t("rules.klondike.moves_2")));
@@ -110,7 +111,7 @@ fn klondike_options_replace_matching_lines_and_drop_default_only_tip() {
         klondike_passes: StockPasses::One,
         ..GameOptions::DEFAULT
     };
-    let text = joined(Rules::Klondike, one_pass);
+    let text = joined(GameFamily::Klondike, one_pass);
     assert!(text.contains(&*i18n::t("rules.klondike.moves_5_passes_1")));
     assert!(!text.contains(&*i18n::t("rules.klondike.moves_5")));
 }
@@ -121,7 +122,7 @@ fn spider_and_golf_options_replace_matching_lines_for_every_combination() {
         spider_deal_empty: true,
         ..GameOptions::DEFAULT
     };
-    let spider_text = joined(Rules::Spider, spider);
+    let spider_text = joined(GameFamily::Spider, spider);
     assert!(spider_text.contains(&*i18n::t("rules.spider.moves_5_deal_empty")));
     assert!(!spider_text.contains(&*i18n::t("rules.spider.moves_5")));
 
@@ -141,7 +142,7 @@ fn spider_and_golf_options_replace_matching_lines_for_every_combination() {
             golf_king_stops: *king_stops,
             ..GameOptions::DEFAULT
         };
-        let text = joined(Rules::Golf, options);
+        let text = joined(GameFamily::Golf, options);
         let expected = &all_keys[index];
         assert!(text.contains(expected), "wrap={wrap} stops={king_stops}");
         for (other_idx, other) in all_keys.iter().enumerate() {
@@ -164,10 +165,10 @@ fn other_games_stay_unchanged_under_non_default_options() {
         freecell_cells: FreeCellCells::Four,
     };
     for rules in [
-        Rules::FreeCell,
-        Rules::Pyramid,
-        Rules::Yukon,
-        Rules::TriPeaks,
+        GameFamily::FreeCell,
+        GameFamily::Pyramid,
+        GameFamily::Yukon,
+        GameFamily::TriPeaks,
     ] {
         assert_eq!(
             content::rows_with_options(rules, non_default),
@@ -208,7 +209,12 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
     for locale in Locale::offered() {
         i18n::set_locale(locale);
         for options in option_sets {
-            for rules in [Rules::Klondike, Rules::Spider, Rules::FreeCell, Rules::Golf] {
+            for rules in [
+                GameFamily::Klondike,
+                GameFamily::Spider,
+                GameFamily::FreeCell,
+                GameFamily::Golf,
+            ] {
                 let rows = content::rows_with_options(rules, options);
                 assert_eq!(rows.iter().filter(|r| r.kind == Kind::Heading).count(), 5);
                 for row in &rows {
@@ -222,7 +228,12 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
         for caps in [TRUE_COLOR, PLAIN] {
             let mut h = Harness::with(MemoryStorage::new(), caps, 100, 30);
             for options in option_sets {
-                for rules in [Rules::Klondike, Rules::Spider, Rules::FreeCell, Rules::Golf] {
+                for rules in [
+                    GameFamily::Klondike,
+                    GameFamily::Spider,
+                    GameFamily::FreeCell,
+                    GameFamily::Golf,
+                ] {
                     let modal = Modal::Help(HelpWindow::for_rules(HowToPlay::with_options(
                         rules, options,
                     )));
@@ -382,7 +393,7 @@ fn docked_rules_tab_and_help_switch_keep_active_options() {
 
 #[test]
 fn tripeaks_option_swaps_the_king_ace_line_and_drops_its_tip() {
-    let default = joined(Rules::TriPeaks, GameOptions::DEFAULT);
+    let default = joined(GameFamily::TriPeaks, GameOptions::DEFAULT);
     assert!(default.contains(&*i18n::t("rules.tripeaks.moves_2")));
     assert!(default.contains(&*i18n::t("rules.tripeaks.tips_2")));
 
@@ -390,7 +401,7 @@ fn tripeaks_option_swaps_the_king_ace_line_and_drops_its_tip() {
         tripeaks_no_wrap: true,
         ..GameOptions::DEFAULT
     };
-    let text = joined(Rules::TriPeaks, no_wrap);
+    let text = joined(GameFamily::TriPeaks, no_wrap);
     assert!(text.contains(&*i18n::t("rules.tripeaks.moves_2_no_wrap")));
     assert!(!text.contains(&*i18n::t("rules.tripeaks.moves_2")));
     assert!(!text.contains(&*i18n::t("rules.tripeaks.tips_2")));
@@ -403,14 +414,14 @@ fn tripeaks_option_does_not_change_the_golf_rules_tab() {
         ..GameOptions::DEFAULT
     };
     assert_eq!(
-        joined(Rules::Golf, no_wrap),
-        joined(Rules::Golf, GameOptions::DEFAULT)
+        joined(GameFamily::Golf, no_wrap),
+        joined(GameFamily::Golf, GameOptions::DEFAULT)
     );
 }
 
 #[test]
 fn freecell_rules_tab_mentions_bakers_game_and_reflects_cell_count() {
-    let default = joined(Rules::FreeCell, GameOptions::DEFAULT);
+    let default = joined(GameFamily::FreeCell, GameOptions::DEFAULT);
     assert!(default.contains(&*i18n::t("rules.freecell.layout_2")));
     assert!(default.contains(&*i18n::t("rules.freecell.layout_3")));
     assert!(default.contains(&*i18n::t("rules.freecell.tips_2")));
@@ -424,7 +435,7 @@ fn freecell_rules_tab_mentions_bakers_game_and_reflects_cell_count() {
             freecell_cells: cells,
             ..GameOptions::DEFAULT
         };
-        let text = joined(Rules::FreeCell, options);
+        let text = joined(GameFamily::FreeCell, options);
         assert!(text.contains(&*i18n::t(expected_key)), "{cells:?}");
         assert!(text.contains(&*i18n::t("rules.freecell.tips_2_fewer")));
         assert!(!text.contains(&*i18n::t("rules.freecell.tips_2")));

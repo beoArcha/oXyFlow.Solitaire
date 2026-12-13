@@ -61,7 +61,7 @@ mod win_tests;
 
 use std::time::Instant;
 
-use oxysol_core::GameOptions;
+use oxysol_core::{GameFamily, GameOptions};
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
@@ -73,7 +73,7 @@ use self::dialog::Geometry;
 pub use self::graphics_check::GraphicsCheck;
 pub use self::guide_window::GuideWindow;
 pub use self::help_keys::HelpKeys;
-pub use self::how_to_play::{HowToPlay, Rules, RulesContext};
+pub use self::how_to_play::{HowToPlay, RulesContext, name_key};
 pub use self::moves_window::MovesWindow;
 pub use self::nav::HelpWindow;
 pub use self::quick_options::QuickOptions;
@@ -165,7 +165,7 @@ pub fn draw(
 pub fn rules_context(board: &BoardScreen, settings: GameOptions) -> RulesContext {
     match board.session() {
         Some(session) => RulesContext::for_variant(session.variant(), session.options()),
-        None => RulesContext::new(Rules::Klondike, settings),
+        None => RulesContext::new(GameFamily::Klondike, settings),
     }
 }
 
