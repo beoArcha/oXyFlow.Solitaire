@@ -571,8 +571,8 @@ fn folded_families_default_empty_for_old_saves_and_round_trip() {
     let settings = Settings {
         folded_families: vec![
             GameGroup::Favourites,
-            GameGroup::FreeCell,
-            GameGroup::TriPeaks,
+            GameGroup::Family(oxysol_core::GameFamily::FreeCell),
+            GameGroup::Family(oxysol_core::GameFamily::TriPeaks),
         ],
         ..Settings::default()
     };

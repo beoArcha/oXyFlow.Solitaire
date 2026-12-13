@@ -40,7 +40,7 @@ impl Family {
     }
 
     pub(super) const fn group(self) -> GameGroup {
-        GameGroup::from_family(self.0)
+        GameGroup::Family(self.0)
     }
 }
 
