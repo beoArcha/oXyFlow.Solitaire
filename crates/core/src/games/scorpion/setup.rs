@@ -1,9 +1,5 @@
-//! The parameters of a Scorpion rule set: what goes onto an empty column ([`EmptyColumn`]) and
-//! how the deck is dealt ([`Deal`]). A new member of the family is one [`ScorpionRules`] value
-//! mapped here.
-
-use crate::game::ScorpionRules;
-use crate::rules::EmptyColumn;
+//! The deal layouts of the Scorpion family ([`Deal`]). Each rule set picks one in
+//! `family.rs`, which also says what may go onto an empty column.
 
 /// How the shuffled deck is dealt to the columns, column 1 first: `down[i]` face-down cards with
 /// `up[i]` face-up cards on top; the `stock` cards that remain stay in the stock pile, and
@@ -33,26 +29,3 @@ pub(super) const THREE_BLIND_MICE_DEAL: Deal = Deal {
     stock: 0,
     reserves: 2,
 };
-
-impl ScorpionRules {
-    /// What may be moved onto an empty column.
-    pub(crate) const fn empty_column(self) -> EmptyColumn {
-        match self {
-            ScorpionRules::Classic | ScorpionRules::ThreeBlindMice => EmptyColumn::KingOnly,
-            ScorpionRules::Wasp => EmptyColumn::Any,
-        }
-    }
-
-    /// The deal of this rule set.
-    pub(crate) const fn deal_plan(self) -> Deal {
-        match self {
-            ScorpionRules::Classic | ScorpionRules::Wasp => CLASSIC_DEAL,
-            ScorpionRules::ThreeBlindMice => THREE_BLIND_MICE_DEAL,
-        }
-    }
-
-    /// Whether the deal leaves cards in a stock.
-    pub(crate) const fn has_stock(self) -> bool {
-        self.deal_plan().stock > 0
-    }
-}

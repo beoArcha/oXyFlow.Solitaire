@@ -3,9 +3,9 @@
 
 use crate::game::{GameRules, GolfRules, StockStatus, TriPeaksRules, Variant};
 use crate::pile::PileSnapshot;
+use crate::solver::SolveBudget;
 use crate::solver::recipe::Start;
 use crate::solver::search::{Hooks, Outcome, Searched};
-use crate::solver::SolveBudget;
 
 fn unknown() -> Searched {
     Searched {
@@ -55,4 +55,3 @@ pub(super) fn search_from_piles(
         }
     }
 }
-
