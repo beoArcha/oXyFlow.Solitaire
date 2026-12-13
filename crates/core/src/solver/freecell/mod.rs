@@ -16,6 +16,7 @@ pub(in crate::solver) use position::Position;
 use crate::game::{FreeCellRules, Variant};
 use crate::moves::Move;
 use crate::pile::PileRef;
+use crate::rules::BuildRule;
 use crate::solver::face::{Face, NONE, is_red, rank};
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
@@ -44,19 +45,15 @@ fn transfer(from: PileRef, to: PileRef, count: usize) -> Move {
 impl Position {
     /// A card may go to its foundation for good when nothing can still need it as a base.
     fn is_safe(&self, card: Face) -> bool {
-        match self.rules {
-            FreeCellRules::Classic => {
-                let needed = rank(card);
-                let red = is_red(card);
-                needed <= 1
-                    || (0..SUITS)
-                        .filter(|&s| (s == 1 || s == 2) != red)
-                        .all(|s| self.found[s] >= needed)
-            }
-            FreeCellRules::BakersGame | FreeCellRules::EightOff | FreeCellRules::SeahavenTowers => {
-                true
-            }
+        if !matches!(self.rules.build(), BuildRule::DownAlternating) {
+            return true;
         }
+        let needed = rank(card);
+        let red = is_red(card);
+        needed <= 1
+            || (0..SUITS)
+                .filter(|&s| (s == 1 || s == 2) != red)
+                .all(|s| self.found[s] >= needed)
     }
 
     fn foundation_move(&self, from: PileRef, card: Face) -> Move {

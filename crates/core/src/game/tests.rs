@@ -407,3 +407,161 @@ fn every_game_options_field_belongs_to_a_definition() {
         );
     }
 }
+
+#[test]
+fn choice_option_def_applies_valid_indices_and_refuses_out_of_range() {
+    const PASSES: OptionDef = OptionDef::choice(
+        OptionId::KlondikePasses,
+        "klondike_passes",
+        &["unlimited", "three", "one"],
+        |o| match o.klondike_passes {
+            StockPasses::Unlimited => 0,
+            StockPasses::Three => 1,
+            StockPasses::One => 2,
+        },
+        |o, index| {
+            o.klondike_passes = match index {
+                0 => StockPasses::Unlimited,
+                1 => StockPasses::Three,
+                2 => StockPasses::One,
+                _ => return false,
+            };
+            true
+        },
+    );
+
+    let mut opts = GameOptions::DEFAULT;
+    assert_eq!(PASSES.value_str(&opts), Some("unlimited"));
+    assert!(PASSES.apply(&mut opts, 1));
+    assert_eq!(opts.klondike_passes, StockPasses::Three);
+    assert_eq!(PASSES.value_str(&opts), Some("three"));
+    assert!(!PASSES.apply(&mut opts, 3));
+    assert_eq!(opts.klondike_passes, StockPasses::Three);
+}
+
+#[test]
+fn value_str_returns_none_when_getter_exceeds_values() {
+    const BROKEN: OptionDef = OptionDef::choice(
+        OptionId::KlondikePasses,
+        "klondike_passes",
+        &["unlimited"],
+        |_| 5,
+        |_, _| false,
+    );
+    assert_eq!(BROKEN.value_str(&GameOptions::DEFAULT), None);
+}
+
+#[test]
+fn options_of_every_variant_project_serde_and_stay_in_bounds() {
+    let all_changed = GameOptions {
+        klondike_passes: StockPasses::One,
+        klondike_any_empty: true,
+        spider_deal_empty: true,
+        golf_wrap: true,
+        golf_king_stops: true,
+        tripeaks_no_wrap: true,
+        freecell_cells: FreeCellCells::Two,
+    };
+    for variant in Variant::ALL {
+        let rules = variant.rules();
+        let mut projected = GameOptions::DEFAULT;
+        for opt in rules.options() {
+            assert!(opt.is_default(&GameOptions::DEFAULT), "{}", opt.name);
+            assert_eq!(opt.index(&GameOptions::DEFAULT), 0, "{}", opt.name);
+            let target = opt.index(&all_changed);
+            assert!(opt.apply(&mut projected, target), "{}", opt.name);
+        }
+        assert_eq!(projected, all_changed.for_variant(variant), "{variant:?}");
+
+        for opt in rules.options() {
+            let strs = opt.values.as_strs();
+            assert!(!strs.is_empty(), "{}", opt.name);
+            for (index, &expected_str) in strs.iter().enumerate() {
+                let mut opts = GameOptions::DEFAULT;
+                assert!(opt.apply(&mut opts, index), "{}[{index}]", opt.name);
+                assert_eq!(opt.index(&opts), index, "{}[{index}]", opt.name);
+                assert_eq!(
+                    opt.value_str(&opts),
+                    Some(expected_str),
+                    "{}[{index}]",
+                    opt.name
+                );
+                assert_eq!(
+                    opts.is_default_for(variant),
+                    index == 0,
+                    "{}[{index}]",
+                    opt.name
+                );
+                let json = serde_json::to_value(opts).expect("options serialize");
+                let field = &json[opt.name];
+                match opt.values {
+                    OptionValues::Bool => {
+                        assert_eq!(field.as_bool(), Some(index == 1), "{}[{index}]", opt.name);
+                    }
+                    OptionValues::Choices(_) => {
+                        assert_eq!(field.as_str(), Some(expected_str), "{}[{index}]", opt.name);
+                    }
+                }
+            }
+            let mut unchanged = GameOptions::DEFAULT;
+            assert!(!opt.apply(&mut unchanged, strs.len()), "{}", opt.name);
+            assert_eq!(unchanged, GameOptions::DEFAULT, "{}", opt.name);
+        }
+    }
+}
+
+#[test]
+fn facts_draw_count_and_pyramid_kind_are_pinned() {
+    fn expected_pyramid_kind(family: GameFamily) -> PyramidKind {
+        match family {
+            GameFamily::Pyramid => PyramidKind::Pyramid,
+            GameFamily::TriPeaks => PyramidKind::Peak,
+            GameFamily::Klondike
+            | GameFamily::Spider
+            | GameFamily::FreeCell
+            | GameFamily::Yukon
+            | GameFamily::Scorpion
+            | GameFamily::Golf => PyramidKind::None,
+        }
+    }
+
+    fn expected_draw_count(variant: Variant) -> u8 {
+        match variant {
+            Variant::Klondike(DrawCount::Three) => 3,
+            Variant::Klondike(DrawCount::One)
+            | Variant::Pyramid(PyramidRules::Relaxed | PyramidRules::Classic)
+            | Variant::Yukon(YukonRules::Australian)
+            | Variant::Golf
+            | Variant::TriPeaks => 1,
+            Variant::Spider(SuitCount::One | SuitCount::Two | SuitCount::Four) => 10,
+            Variant::Scorpion(ScorpionRules::Classic | ScorpionRules::Wasp) => 3,
+            Variant::FreeCell(
+                FreeCellRules::Classic
+                | FreeCellRules::BakersGame
+                | FreeCellRules::EightOff
+                | FreeCellRules::SeahavenTowers,
+            )
+            | Variant::Yukon(
+                YukonRules::Classic
+                | YukonRules::Russian
+                | YukonRules::Alaska
+                | YukonRules::Moosehide,
+            )
+            | Variant::Scorpion(ScorpionRules::ThreeBlindMice) => 0,
+        }
+    }
+
+    for variant in Variant::ALL {
+        let facts = variant.rules().facts();
+        assert_eq!(
+            facts.draw_count,
+            expected_draw_count(variant),
+            "{variant:?}"
+        );
+        assert_eq!(
+            facts.pyramid,
+            expected_pyramid_kind(variant.family()),
+            "{variant:?}"
+        );
+    }
+}

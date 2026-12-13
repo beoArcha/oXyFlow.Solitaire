@@ -28,7 +28,7 @@ crates/core/src/
     names.rs                   rule-set enums, game_list! (GameFamily, Variant, ALL, family, rules, VariantWire), legacy "free_cell"
     options.rs                 FreeCellCells, StockPasses, GameOptions, OptionId, OptionValues, OptionDef
     rules.rs                   PyramidKind, Facts, GameRules
-    variant_spec.rs            SINGLE_DECK_SIZE, DOUBLE_DECK_SIZE, StockKind, FoundationOrder, VariantSpec (delegates to rules() after P8-81)
+    variant_spec.rs            SINGLE_DECK_SIZE, DOUBLE_DECK_SIZE, StockKind, FoundationOrder, VariantSpec (built from rules())
     catalog.rs                 Catalog value walking families/variants/options (P8-85)
     tests.rs                   saved-text pins (Variant, GameOptions, legacy "free_cell") and deal invariants
     variant_spec_tests.rs      second-opinion tests of VariantSpec against fresh deals and rules
@@ -37,7 +37,7 @@ crates/core/src/
     setup.rs                   deal grids / rule parameters shared by the family (Yukon, Scorpion, FreeCell)
     mod.rs rules.rs moves.rs   game state and move rules (reads only its own options)
   solver/
-    mod.rs                     public solver API (delegates to Variant::rules().solver() after P8-81)
+    mod.rs                     public solver API (delegates to Variant::rules().solver())
     recipe.rs                  Start, FromStart, PrunedPlan, SolverRecipe
     <family>/mod.rs            Model impl, FromStart impl, pub(crate) const fn recipe(...) -> SolverRecipe
 
@@ -51,7 +51,7 @@ crates/tui/src/
 
 - **Core (`oxysol-core`):** names, domain facts, option definitions and serialization names, dealing, move rules, solver recipes and budgets, achievement rules. Never locale keys, colours, terminal types, clocks or files.
 - **Interface (`oxysol-tui`):** `BoardLayout`, `FamilyUi`, `OptionUi`, `variant_ui`, localization prefixes (`common.variant.<key>`, `menu.family.<key>`, `rules.game.<key>`). Never game rules or copies of `GameFamily` / `OptionId`.
-- **Allowed `match` sites on `Variant`, `GameFamily` or rule-set enums in `crates/core/src` after P8-81:**
+- **Allowed `match` sites on `Variant`, `GameFamily` or rule-set enums in `crates/core/src`:**
   1. `game/names.rs` (`game_list!` expansion and the legacy `"free_cell"` shim);
   2. `games/<family>/family.rs` (one family matching on its own rule-set enum);
   3. `games/<family>/**` and `solver/<family>/**` (matching on that family's own rule-set enum, or `Variant::<Family>(rules)` in `FromStart`);
@@ -167,7 +167,7 @@ Follow these steps in order for each family (one commit per family, starting fro
    - Move its arm in `moved_rules` from `None` to `Some(rules)` (or `Some(&TriPeaksRules)`).
 6. **Delete family-local duplicates only**:
    - Remove redundant matches inside `games/<family>/` that `Plan` now owns (e.g. Scorpion's duplicate `EmptyColumn` and `has_stock`).
-   - Do **not** remove `variant_spec.rs`, `GameOptions::for_variant`, `deal_with` or `solver::default_budget` — P8-81 switches those over and deletes them.
+   - Do **not** remove `variant_spec.rs`, `GameOptions::for_variant`, `deal_with` or `solver::default_budget` — P8-81 switched those over to `Variant::rules()` and deleted the hand-written tables behind them; the wrappers stay.
 7. **Verify:** `cargo fmt --all -- --check`, `cargo clippy -p oxysol-core --all-targets -- -D warnings`, `cargo test -p oxysol-core --tests`, `cargo check --workspace --all-targets`, and `cargo xtask lint`. All step-1 pinned node counts must pass untouched.
 
 ### Special notes per family in P8-80
@@ -185,7 +185,7 @@ Follow these steps in order for each family (one commit per family, starting fro
 
 ## 5. Reading options from outside `oxysol-core` (P8-77)
 
-Once P8-81 adds `Variant::rules(&self) -> &dyn GameRules`, any caller outside core (such as `src/dev_bridge/` and MCP schema generation) uses only public types:
+`Variant::rules(&self) -> &dyn GameRules` exists since P8-81. Any caller outside core (such as `src/dev_bridge/` and MCP schema generation) uses only public types:
 
 1. **Options of one variant:** `variant.rules().options()` yields `&'static [OptionDef]`. Each entry gives its serialized JSON field name (`opt.name`) and allowed values (`opt.values` / `opt.values.as_strs()`).
 2. **Schema type of one option:** match `opt.values`:
