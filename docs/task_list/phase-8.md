@@ -2050,7 +2050,8 @@ A large model writes the shape once; a small model fills it in, in small steps t
   - **Waiting.** A tool call waits for the build for at most 20 seconds. Then it answers with an error that says the game is being built, for
     how long so far, and that the call can be repeated. A build that fails gives the last lines of the compiler.
   - **Game.** The server runs a copy of the built program from its private temp folder, so a build is never blocked. A game that
-    runs is replaced only by `new_game`.
+    runs is replaced only by `new_game`, and only after the new program has accepted the start: a wrong name, a failed build or a
+    program that does not answer leaves the old game as it was.
   - **Schema.** The names of games, themes, languages and rule options come from the new bridge command `describe` and are kept in
     `target/mcp/offered.json` for the next start. They can be older than the code, so they are only suggestions: the arguments are
     plain text, the names stand in their descriptions, and the schema never refuses a name. The game alone decides, and answers a wrong
