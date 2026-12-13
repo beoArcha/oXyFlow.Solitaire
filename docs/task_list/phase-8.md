@@ -2052,8 +2052,11 @@ A large model writes the shape once; a small model fills it in, in small steps t
   - **Game.** The server runs a copy of the built program from its private temp folder, so a build is never blocked. A game that
     runs is replaced only by `new_game`.
   - **Schema.** The names of games, themes, languages and rule options come from the new bridge command `describe` and are kept in
-    `target/mcp/offered.json` for the next start. Without that file the arguments are plain text; a wrong name is answered by the game
-    with the valid ones, as today.
+    `target/mcp/offered.json` for the next start. They can be older than the code, so they are only suggestions: the arguments are
+    plain text, the names stand in their descriptions, and the schema never refuses a name. The game alone decides, and answers a wrong
+    name with the valid ones, as today. This replaces the list of allowed values of P8-75. After every successful build the
+    server asks again and replaces the names, for the running connection as well as in the file; a client sees them when it next
+    lists the tools, and is not notified.
   - **Which code.** The answer of `new_game` has `build` with the short commit and whether the working tree had changes.
 - **Three pull requests**, each leaves a working server:
   - **1)** The bridge command `describe`: what a `start` offers, before any game and without a frame.
