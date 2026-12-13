@@ -17,7 +17,7 @@ mod tables;
 mod tests;
 
 use super::position::{COLUMN_CAPACITY, DECK, MAX_CELLS, MAX_COLUMNS, Position, SUITS};
-use crate::game::FreeCellRules;
+use crate::rules::BuildRule;
 use crate::solver::face::{Face, NONE, RANKS};
 use crate::solver::packed::{Packed, Writer};
 use crate::solver::search::StateCodec;
@@ -69,11 +69,10 @@ impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: 
     /// The layout for the search from `root`, or `None` when `root` does not match this layout's
     /// column count, cell count or parent mode, or does not round-trip unchanged.
     pub(super) fn of(root: &Position) -> Option<Self> {
-        let rules_fit = match root.rules {
-            FreeCellRules::Classic => PARENT_BITS == ALTERNATING_PARENT_BITS,
-            FreeCellRules::BakersGame | FreeCellRules::EightOff | FreeCellRules::SeahavenTowers => {
-                PARENT_BITS == SAME_SUIT_PARENT_BITS
-            }
+        let rules_fit = if matches!(root.rules.build(), BuildRule::DownAlternating) {
+            PARENT_BITS == ALTERNATING_PARENT_BITS
+        } else {
+            PARENT_BITS == SAME_SUIT_PARENT_BITS
         };
         if !rules_fit || root.column_count != ACTIVE_COLUMNS || root.cell_count != ACTIVE_CELLS {
             return None;

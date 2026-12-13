@@ -1,7 +1,7 @@
 //! The Klondike position of the solver: columns with their face-down counts, the talon (stock and
 //! waste, order known), the foundation heights and where the engine keeps each foundation.
 
-use crate::game::DrawCount;
+use crate::game::{DrawCount, GameRules};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::{self, Face, NONE, fill, hidden_count, rank, suit};
 use crate::solver::hash::{PositionHash, column_hash, feed_unordered};
@@ -125,10 +125,7 @@ impl Position {
     /// Reads the snapshot of a Klondike game. `None` when it does not look like one.
     pub(in crate::solver) fn from_piles(draw: DrawCount, piles: &[PileSnapshot]) -> Option<Self> {
         let mut position = Self {
-            draw: match draw {
-                DrawCount::One => DRAW_ONE,
-                DrawCount::Three => 3,
-            },
+            draw: usize::from(draw.facts().draw_count),
             cols: [[NONE; COLUMN_CAPACITY]; COLUMNS],
             len: [0; COLUMNS],
             hidden: [0; COLUMNS],
