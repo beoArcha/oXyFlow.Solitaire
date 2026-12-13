@@ -133,14 +133,18 @@ fn moved_rules_options_match_for_variant_serde_and_bounds() {
         assert_eq!(projected, all_changed.for_variant(variant), "{variant:?}");
 
         for opt in rules.options() {
-            assert!(!opt.values.is_empty(), "{}", opt.name);
             let strs = opt.values.as_strs();
-            assert_eq!(strs.len(), opt.values.len(), "{}", opt.name);
+            assert!(!strs.is_empty(), "{}", opt.name);
             for (index, &expected_str) in strs.iter().enumerate() {
                 let mut opts = GameOptions::DEFAULT;
                 assert!(opt.apply(&mut opts, index), "{}[{index}]", opt.name);
                 assert_eq!(opt.index(&opts), index, "{}[{index}]", opt.name);
-                assert_eq!(opt.value_str(&opts), expected_str, "{}[{index}]", opt.name);
+                assert_eq!(
+                    opt.value_str(&opts),
+                    Some(expected_str),
+                    "{}[{index}]",
+                    opt.name
+                );
                 assert_eq!(
                     opts.is_default_for(variant),
                     index == 0,
@@ -159,7 +163,7 @@ fn moved_rules_options_match_for_variant_serde_and_bounds() {
                 }
             }
             let mut unchanged = GameOptions::DEFAULT;
-            assert!(!opt.apply(&mut unchanged, opt.values.len()), "{}", opt.name);
+            assert!(!opt.apply(&mut unchanged, strs.len()), "{}", opt.name);
             assert_eq!(unchanged, GameOptions::DEFAULT, "{}", opt.name);
         }
     }
@@ -173,7 +177,7 @@ fn moved_rules_deal_matches_deal_with() {
         };
         let mut option_sets = vec![GameOptions::DEFAULT];
         for opt in rules.options() {
-            for index in 1..opt.values.len() {
+            for index in 1..opt.values.as_strs().len() {
                 let mut opts = GameOptions::DEFAULT;
                 assert!(opt.apply(&mut opts, index));
                 option_sets.push(opts);
@@ -246,10 +250,22 @@ fn choice_option_def_applies_valid_indices_and_refuses_out_of_range() {
     );
 
     let mut opts = GameOptions::DEFAULT;
-    assert_eq!(PASSES.value_str(&opts), "unlimited");
+    assert_eq!(PASSES.value_str(&opts), Some("unlimited"));
     assert!(PASSES.apply(&mut opts, 1));
     assert_eq!(opts.klondike_passes, StockPasses::Three);
-    assert_eq!(PASSES.value_str(&opts), "three");
+    assert_eq!(PASSES.value_str(&opts), Some("three"));
     assert!(!PASSES.apply(&mut opts, 3));
     assert_eq!(opts.klondike_passes, StockPasses::Three);
+}
+
+#[test]
+fn value_str_returns_none_when_getter_exceeds_values() {
+    const BROKEN: OptionDef = OptionDef::choice(
+        OptionId::KlondikePasses,
+        "klondike_passes",
+        &["unlimited"],
+        |_| 5,
+        |_, _| false,
+    );
+    assert_eq!(BROKEN.value_str(&GameOptions::DEFAULT), None);
 }

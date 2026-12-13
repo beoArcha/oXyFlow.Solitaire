@@ -169,16 +169,6 @@ pub enum OptionValues {
 }
 
 impl OptionValues {
-    /// Number of allowed values.
-    pub const fn len(self) -> usize {
-        self.as_strs().len()
-    }
-
-    /// Whether no values are allowed (always `false` for well-formed options).
-    pub const fn is_empty(self) -> bool {
-        self.as_strs().is_empty()
-    }
-
     /// Every allowed value in serialized text form, default at index `0`.
     pub const fn as_strs(self) -> &'static [&'static str] {
         match self {
@@ -262,7 +252,7 @@ impl OptionDef {
                 _ => return false,
             },
             Access::Choice { set, .. } => {
-                return index < self.values.len() && set(options, index);
+                return index < self.values.as_strs().len() && set(options, index);
             }
         }
         true
@@ -273,14 +263,9 @@ impl OptionDef {
         self.index(options) == 0
     }
 
-    /// Serialized text of this option's current value in `options`.
-    pub fn value_str(&self, options: &GameOptions) -> &'static str {
-        let values = self.values.as_strs();
-        let index = self.index(options);
-        values
-            .get(index)
-            .or_else(|| values.first())
-            .copied()
-            .unwrap_or("")
+    /// Serialized text of this option's current value in `options`, or `None` when the getter
+    /// returns an index outside [`OptionDef::values`].
+    pub fn value_str(&self, options: &GameOptions) -> Option<&'static str> {
+        self.values.as_strs().get(self.index(options)).copied()
     }
 }
