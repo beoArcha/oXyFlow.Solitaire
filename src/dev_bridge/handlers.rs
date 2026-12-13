@@ -25,7 +25,7 @@ impl BridgeSession {
         let size = (config.cols, config.rows);
         let mut headless = Headless::new(config)?;
         if let StartTarget::Game(variant) = target {
-            headless.start_game(variant, args.seed.or(self.default_seed), true);
+            headless.start_game(variant, args.seed.or(self.default_seed), args.undo);
         }
         if self.script.is_enabled() {
             let seed = headless

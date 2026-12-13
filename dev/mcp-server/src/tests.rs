@@ -6,7 +6,7 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::runtime::Builder;
 use tokio::task::LocalSet;
 
-use crate::offered::{OfferedNames, apply_offered};
+use crate::offered::{OfferedNames, OfferedOption, OfferedValues, apply_offered};
 use crate::server::serve_transport;
 
 fn offered() -> OfferedNames {
@@ -14,6 +14,18 @@ fn offered() -> OfferedNames {
         games: vec!["made-up-game".to_owned()],
         themes: vec!["made-up-theme".to_owned()],
         langs: vec!["xx-XX".to_owned()],
+        options: vec![
+            OfferedOption {
+                name: "made_up_switch".to_owned(),
+                values: OfferedValues::Bool,
+                games: vec!["made-up-game".to_owned()],
+            },
+            OfferedOption {
+                name: "made_up_choice".to_owned(),
+                values: OfferedValues::Choices(vec!["one".to_owned(), "two".to_owned()]),
+                games: vec!["made-up-game".to_owned()],
+            },
+        ],
     }
 }
 

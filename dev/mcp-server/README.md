@@ -42,7 +42,7 @@ One process is one game, and the process runs the code of the build it was start
 
 | Tool | What it does |
 |---|---|
-| `new_game(cols, rows, game, seed, theme, lang, ascii)` | Starts or restarts the session (`start`); returns the state and text frame. |
+| `new_game(cols, rows, game, seed, options, undo, theme, lang, ascii)` | Starts or restarts the session (`start`); returns the state and text frame. `options` holds the rule options of the game and `undo` whether undo is allowed, as in the bridge's `start`. |
 | `step(actions[], include_text)` | Runs one action or a batch of at most 32 actions (`key`, `play`, `mouse`, `resize`, `tick`, `action`), in order; only the last action carries state (and the text frame when `include_text` is set). Stops at the first failed action and reports `failed_action_index`. `play` takes one move code from the `legal_moves` of `get_state` and plays it as the player would: counters, sounds, save, undo and the win screen included. A code holds only for the position it was listed for. |
 | `capture_screenshot(format = "png")` | Captures the frame as a PNG (`snapshot`, without advancing a frame): returned as MCP image content, with the file path and the state with its `warnings`. Screenshots are written under a private temp folder with a random name (created on the first capture), which is removed when the server ends. |
 | `get_screen` | Returns the current screen as text content, with the state, `frame_id` and `warnings` in the structured result, without advancing a frame. Between two steps it gives the screen as the last step left it, even when that step asked for no text frame. |
@@ -52,7 +52,7 @@ One process is one game, and the process runs the code of the build it was start
 
 ## Which tool when
 
-- `new_game` first: it starts the session, and one process holds one game.
+- `new_game` first: it starts the session, and one process holds one game. `options` and `undo` choose the rules and whether undo is allowed, for example `{"game": "klondike", "seed": 12345, "options": {"klondike_passes": "three"}}` or `{"game": "freecell", "options": {"freecell_cells": "two"}, "undo": false}`; the schema lists the names and values each game takes, and an option of another game is an error naming the ones this game does take.
 - `step` to play: keys, mouse clicks, `play` codes from `get_state`, `action` ids from the state, `resize`, `tick`. Read the text frame with `include_text` when the words matter; a batch of up to 32 actions keeps the calls down.
 - `get_screen` when the words matter between steps: what the screen says now, where the focus is, what a dialog asks — without advancing the frame and without asking for a picture. Two calls in a row give the same text; after a `step` without `include_text` it gives the screen that step left.
 - `capture_screenshot` when the look matters: layout, colour, a focus marker or a picture around a dialog. Text alone cannot show them.

@@ -55,6 +55,30 @@ pub enum ProtocolError {
     InvalidDimensions { cols: u16, rows: u16 },
     #[error("unknown game `{name}`; valid games are: {valid}")]
     InvalidGame { name: String, valid: String },
+    #[error("`options` must be an object of rule options, such as {{\"freecell_cells\": \"two\"}}")]
+    OptionsNotAnObject,
+    #[error("unknown rule option `{name}`; the options are: {known}")]
+    UnknownOption { name: String, known: String },
+    #[error("rule option `{name}` does not belong to `{game}`; its options are: {known}")]
+    OptionOfAnotherGame {
+        name: String,
+        game: String,
+        known: String,
+    },
+    #[error("`{game}` has no rule options, so `{name}` cannot be set")]
+    NoRuleOptions { name: String, game: String },
+    #[error("rule option `{name}` takes {expected}, got {got}")]
+    OptionType {
+        name: String,
+        expected: String,
+        got: String,
+    },
+    #[error("rule option `{name}` has no value `{value}`; the values are: {known}")]
+    OptionValue {
+        name: String,
+        value: String,
+        known: String,
+    },
     #[error("unknown color mode `{0}`")]
     InvalidColors(String),
     #[error("unknown language `{name}`; valid languages are: {valid}")]

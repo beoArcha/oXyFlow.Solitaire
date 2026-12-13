@@ -12,6 +12,7 @@ use super::support::program::stderr_of;
 mod actions;
 mod capture;
 mod handshake;
+mod options;
 mod play;
 mod schema;
 mod screen;

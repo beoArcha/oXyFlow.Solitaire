@@ -22,6 +22,10 @@ pub struct NewGameArgs {
     pub game: Option<String>,
     /// Optional RNG seed for deterministic deals.
     pub seed: Option<u64>,
+    /// Rule options of the game, by their saved name and value; the allowed names, values and the games that take them are in this schema. An option the game does not take is an error that names the ones it does.
+    pub options: Option<Map<String, Value>>,
+    /// Whether undo and redo are allowed in the game (default true).
+    pub undo: Option<bool>,
     /// Theme to start with (a built-in default when omitted). An unknown name is answered with the valid ones.
     pub theme: Option<String>,
     /// Interface language to start with (the source locale when omitted). An unknown name is answered with the valid ones.
@@ -41,6 +45,8 @@ impl NewGameArgs {
         insert_opt(&mut map, "rows", self.rows);
         insert_opt(&mut map, "game", self.game);
         insert_opt(&mut map, "seed", self.seed);
+        insert_opt(&mut map, "options", self.options.map(Value::Object));
+        insert_opt(&mut map, "undo", self.undo);
         insert_opt(&mut map, "theme", self.theme);
         insert_opt(&mut map, "lang", self.lang);
         insert_opt(&mut map, "ascii", self.ascii);
