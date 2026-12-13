@@ -3,10 +3,11 @@ use ratatui::crossterm::event::{
 };
 use ratatui::layout::Rect;
 
-use super::super::{HelpTab, HelpWindow, HowToPlay, Rules};
+use super::super::{HelpTab, HelpWindow, HowToPlay};
 use super::dock_view;
 use super::{self as dock};
 use crate::app::Modal;
+use oxysol_core::GameFamily;
 
 #[path = "keys_tests.rs"]
 mod keys_tests;
@@ -74,7 +75,7 @@ fn docking_falls_back_to_centre_on_a_narrow_screen_and_for_the_centre_side() {
 fn only_the_help_window_is_dockable() {
     assert!(dock_view::is_dockable(&Modal::help()));
     assert!(dock_view::is_dockable(&Modal::Help(HelpWindow::for_rules(
-        HowToPlay::new(Rules::Klondike)
+        HowToPlay::new(GameFamily::Klondike)
     ))));
     assert!(dock_view::is_dockable(&Modal::Help(
         HelpWindow::for_command_line()
@@ -106,8 +107,8 @@ fn the_placement_button_sits_on_the_top_border_and_is_clickable() {
 fn every_wrapped_row_fits_the_docked_width() {
     let windows = [
         HelpWindow::new(),
-        HelpWindow::for_rules(HowToPlay::new(Rules::Klondike)),
-        HelpWindow::for_rules(HowToPlay::new(Rules::Pyramid)),
+        HelpWindow::for_rules(HowToPlay::new(GameFamily::Klondike)),
+        HelpWindow::for_rules(HowToPlay::new(GameFamily::Pyramid)),
         HelpWindow::for_command_line(),
     ];
     for width in [28_u16, 58] {
@@ -160,11 +161,11 @@ fn left_and_right_switch_games_on_the_rules_tab_and_tabs_elsewhere() {
     let mut help = HelpWindow::new();
     press(&mut help, rect, KeyCode::Right);
     assert_eq!(help.tab, HelpTab::Rules);
-    assert_eq!(help.rules.rules, Rules::Klondike);
+    assert_eq!(help.rules.rules, GameFamily::Klondike);
     press(&mut help, rect, KeyCode::Right);
-    assert_eq!(help.rules.rules, Rules::ALL[1]);
+    assert_eq!(help.rules.rules, GameFamily::ALL[1]);
     press(&mut help, rect, KeyCode::Left);
-    assert_eq!(help.rules.rules, Rules::Klondike);
+    assert_eq!(help.rules.rules, GameFamily::Klondike);
 }
 
 #[test]
@@ -264,10 +265,10 @@ fn docked_tab_switch_through_command_line_keeps_waste_key_game_and_from_help() {
     use crate::settings::WasteKey;
 
     let rect = dock_at(DockSide::Right, SCREEN_130);
-    let mut help = HelpWindow::for_rules(HowToPlay::new(Rules::Klondike))
+    let mut help = HelpWindow::for_rules(HowToPlay::new(GameFamily::Klondike))
         .with_waste_key(WasteKey::SemiAutomatic);
     press(&mut help, rect, KeyCode::Right);
-    assert_eq!(help.rules.rules, Rules::Spider);
+    assert_eq!(help.rules.rules, GameFamily::Spider);
     assert!(!help.rules.from_help);
 
     press(&mut help, rect, KeyCode::Tab);
@@ -276,7 +277,7 @@ fn docked_tab_switch_through_command_line_keeps_waste_key_game_and_from_help() {
 
     press(&mut help, rect, KeyCode::BackTab);
     assert_eq!(help.tab, HelpTab::Rules);
-    assert_eq!(help.rules.rules, Rules::Spider);
+    assert_eq!(help.rules.rules, GameFamily::Spider);
     assert!(!help.rules.from_help);
     assert_eq!(help.waste_key, WasteKey::SemiAutomatic);
     assert_eq!(help.rules.waste_key, WasteKey::SemiAutomatic);

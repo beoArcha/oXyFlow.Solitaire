@@ -3,8 +3,8 @@
 //! pages themselves are data in `pages/data.rs`; `pages/resolve.rs` swaps a key by the rule it
 //! shows.
 
-use super::state::Rules;
 use crate::action::Action;
+use oxysol_core::GameFamily;
 
 mod controls;
 mod data;
@@ -31,15 +31,15 @@ pub struct Page {
 }
 
 /// The page of `rules`.
-pub const fn page(rules: Rules) -> Page {
+pub const fn page(rules: GameFamily) -> Page {
     match rules {
-        Rules::Klondike => data::KLONDIKE,
-        Rules::Spider => data::SPIDER,
-        Rules::FreeCell => data::FREECELL,
-        Rules::Pyramid => data::PYRAMID,
-        Rules::Yukon => data::YUKON,
-        Rules::Scorpion => data::SCORPION,
-        Rules::Golf => data::GOLF,
-        Rules::TriPeaks => data::TRIPEAKS,
+        GameFamily::Klondike => data::KLONDIKE,
+        GameFamily::Spider => data::SPIDER,
+        GameFamily::FreeCell => data::FREECELL,
+        GameFamily::Pyramid => data::PYRAMID,
+        GameFamily::Yukon => data::YUKON,
+        GameFamily::Scorpion => data::SCORPION,
+        GameFamily::Golf => data::GOLF,
+        GameFamily::TriPeaks => data::TRIPEAKS,
     }
 }

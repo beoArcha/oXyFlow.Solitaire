@@ -3,9 +3,9 @@
 //! whose name contains it, ignoring case, opens every group with a match without changing what is
 //! folded in settings, and drops the groups left empty.
 
-use oxysol_core::Variant;
+use oxysol_core::{GameFamily, Variant};
 
-use super::catalog::{Family, variants_of};
+use super::catalog::{title_key, variants_of};
 use crate::i18n::{t, tf};
 use crate::screens::variant_label_key;
 use crate::settings::GameGroup;
@@ -13,21 +13,21 @@ use crate::settings::GameGroup;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Heading {
     Favourites,
-    Family(Family),
+    Family(GameFamily),
 }
 
 impl Heading {
     pub(super) const fn title_key(self) -> &'static str {
         match self {
             Heading::Favourites => "menu.favourites",
-            Heading::Family(family) => family.title_key(),
+            Heading::Family(family) => title_key(family),
         }
     }
 
     pub(super) const fn group(self) -> GameGroup {
         match self {
             Heading::Favourites => GameGroup::Favourites,
-            Heading::Family(family) => family.group(),
+            Heading::Family(family) => GameGroup::Family(family),
         }
     }
 
@@ -35,7 +35,7 @@ impl Heading {
         if favourites.contains(&variant) {
             Self::Favourites
         } else {
-            Self::Family(Family::of(variant))
+            Self::Family(variant.family())
         }
     }
 }
@@ -126,7 +126,7 @@ pub(super) fn build(favourites: &[Variant], folded: &[GameGroup], query: &str) -
         .collect();
     group(&mut rows, Heading::Favourites, starred, folded, filtering);
     let mut families = Vec::new();
-    for family in Family::ALL {
+    for family in GameFamily::ALL {
         let members: Vec<Variant> = variants_of(family)
             .filter(|variant| !favourites.contains(variant) && shown(variant))
             .collect();

@@ -7,7 +7,7 @@ use ratatui::crossterm::event::{KeyCode, MouseEvent, MouseEventKind};
 use ratatui::crossterm::event::{KeyModifiers, MouseButton};
 
 use super::content;
-use super::state::{HowToPlay, Rules};
+use super::state::HowToPlay;
 use crate::app::{Modal, Screen};
 use crate::caps::TerminalCaps;
 use crate::glyphs::is_wgl4;
@@ -17,6 +17,7 @@ use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use crate::widgets::overlay::{HelpTab, HelpWindow};
+use oxysol_core::GameFamily;
 
 const WIDTH: u16 = 100;
 const HEIGHT: u16 = 30;
@@ -42,7 +43,7 @@ fn shown(h: &Harness) -> Option<HowToPlay> {
     }
 }
 
-fn open(h: &mut Harness, rules: Rules) {
+fn open(h: &mut Harness, rules: GameFamily) {
     h.app.apply(Effect::Open(Modal::Help(HelpWindow::for_rules(
         HowToPlay::new(rules),
     ))));
@@ -75,7 +76,7 @@ fn the_menu_item_opens_klondike_by_keyboard() {
         h.press(KeyCode::Down);
     }
     h.press(KeyCode::Enter);
-    assert_eq!(shown(&h), Some(HowToPlay::new(Rules::Klondike)));
+    assert_eq!(shown(&h), Some(HowToPlay::new(GameFamily::Klondike)));
     let text = h.text();
     assert!(text.contains("Help"));
     assert!(text.contains("[Rules]"));
@@ -87,7 +88,7 @@ fn the_menu_item_opens_klondike_by_keyboard() {
 fn the_menu_item_opens_by_mouse() {
     let mut h = harness(TRUE_COLOR);
     click_text(&mut h, "How to play");
-    assert_eq!(shown(&h), Some(HowToPlay::new(Rules::Klondike)));
+    assert_eq!(shown(&h), Some(HowToPlay::new(GameFamily::Klondike)));
 }
 
 #[test]
@@ -96,19 +97,19 @@ fn the_menu_item_opens_on_the_last_played_game() {
     h.type_char('m');
     assert_eq!(h.app.screen(), Screen::MainMenu);
     click_text(&mut h, "How to play");
-    assert_eq!(shown(&h), Some(HowToPlay::new(Rules::Pyramid)));
+    assert_eq!(shown(&h), Some(HowToPlay::new(GameFamily::Pyramid)));
 }
 
 #[test]
 fn the_board_key_opens_the_rules_of_the_current_game() {
     let cases = [
-        (Variant::Klondike(DrawCount::Three), Rules::Klondike),
-        (Variant::Spider(SuitCount::Four), Rules::Spider),
+        (Variant::Klondike(DrawCount::Three), GameFamily::Klondike),
+        (Variant::Spider(SuitCount::Four), GameFamily::Spider),
         (
             Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
-            Rules::FreeCell,
+            GameFamily::FreeCell,
         ),
-        (Variant::Pyramid(PyramidRules::Classic), Rules::Pyramid),
+        (Variant::Pyramid(PyramidRules::Classic), GameFamily::Pyramid),
     ];
     for (variant, rules) in cases {
         let mut h = playing(variant);
@@ -156,14 +157,14 @@ fn the_arrows_and_tabs_switch_the_game_by_mouse() {
     let mut h = playing(Variant::Klondike(DrawCount::One));
     h.type_char('i');
     click_text(&mut h, "FreeCell");
-    assert_eq!(shown(&h).map(|s| s.rules), Some(Rules::FreeCell));
+    assert_eq!(shown(&h).map(|s| s.rules), Some(GameFamily::FreeCell));
     click_text(&mut h, "►");
-    assert_eq!(shown(&h).map(|s| s.rules), Some(Rules::Pyramid));
+    assert_eq!(shown(&h).map(|s| s.rules), Some(GameFamily::Pyramid));
     let (column, row) = h.find("◄").unwrap_or_default();
     h.click(column, row);
-    assert_eq!(shown(&h).map(|s| s.rules), Some(Rules::FreeCell));
+    assert_eq!(shown(&h).map(|s| s.rules), Some(GameFamily::FreeCell));
     click_text(&mut h, "Spider");
-    assert_eq!(shown(&h).map(|s| s.rules), Some(Rules::Spider));
+    assert_eq!(shown(&h).map(|s| s.rules), Some(GameFamily::Spider));
 }
 
 #[test]
@@ -181,7 +182,7 @@ fn keys_and_the_wheel_scroll_the_text() {
     wheel(&mut h, MouseEventKind::ScrollDown);
     wheel(&mut h, MouseEventKind::ScrollDown);
     wheel(&mut h, MouseEventKind::ScrollDown);
-    let state = shown(&h).unwrap_or(HowToPlay::new(Rules::Klondike));
+    let state = shown(&h).unwrap_or(HowToPlay::new(GameFamily::Klondike));
     assert_eq!(state.scroll, state.max_scroll());
     assert!(h.text().contains("Stuck?"));
     h.press(KeyCode::Home);
@@ -217,7 +218,7 @@ fn a_click_on_the_text_keeps_the_window_open() {
 fn the_key_opens_the_window_on_the_menu_too() {
     let mut h = harness(TRUE_COLOR);
     h.type_char('i');
-    assert_eq!(shown(&h), Some(HowToPlay::new(Rules::Klondike)));
+    assert_eq!(shown(&h), Some(HowToPlay::new(GameFamily::Klondike)));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
 }
@@ -228,7 +229,7 @@ fn every_game_draws_inside_100_by_30_with_only_wgl4_or_ascii_glyphs() {
         i18n::set_locale(locale);
         for caps in [TRUE_COLOR, PLAIN] {
             let mut h = harness(caps);
-            for rules in Rules::ALL {
+            for rules in GameFamily::ALL {
                 open(&mut h, rules);
                 let lines = h.lines();
                 let context = format!("{locale:?} unicode={} {rules:?}", caps.unicode);
@@ -256,7 +257,7 @@ fn the_first_and_the_last_line_of_every_page_can_be_read() {
     for locale in Locale::offered() {
         i18n::set_locale(locale);
         let mut h = harness(TRUE_COLOR);
-        for rules in Rules::ALL {
+        for rules in GameFamily::ALL {
             open(&mut h, rules);
             let rows = content::rows(rules);
             let (first, last) = (rows.first(), rows.last());
@@ -276,7 +277,7 @@ fn the_first_and_the_last_line_of_every_page_can_be_read() {
 #[test]
 fn the_window_does_not_cover_the_terminal_edges_in_ascii_mode() {
     let mut h = harness(PLAIN);
-    open(&mut h, Rules::Spider);
+    open(&mut h, GameFamily::Spider);
     let text = h.text();
     assert!(text.is_ascii());
     assert!(text.contains("> Close [Esc] <"));
