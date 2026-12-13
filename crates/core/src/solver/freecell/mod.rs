@@ -13,12 +13,13 @@ mod tests;
 
 pub(in crate::solver) use position::Position;
 
-use crate::game::FreeCellRules;
+use crate::game::{FreeCellRules, Variant};
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::face::{Face, NONE, is_red, rank};
+use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
-    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, run_stored_settled,
+    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy, run_stored_settled,
 };
 use layout::Layout;
 use position::SUITS;
@@ -231,4 +232,19 @@ impl Model for Position {
             ),
         }
     }
+}
+
+impl FromStart for Position {
+    fn from_start(start: &Start<'_>) -> Option<Self> {
+        let Variant::FreeCell(rules) = start.variant else {
+            return None;
+        };
+        let cells = Position::cells_in_piles(start.piles)?;
+        Self::from_piles(rules, cells, start.piles)
+    }
+}
+
+/// Best-first search recipe for FreeCell variants with default node budget `budget`.
+pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
+    SolverRecipe::complete::<Position>(Strategy::BestFirst, budget)
 }

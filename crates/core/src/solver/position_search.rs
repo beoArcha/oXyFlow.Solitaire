@@ -4,8 +4,8 @@
 use crate::game::{GameRules, GolfRules, StockStatus, TriPeaksRules, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::recipe::Start;
-use crate::solver::search::{self, Hooks, Model, Outcome, Searched, Strategy};
-use crate::solver::{SolveBudget, freecell};
+use crate::solver::search::{Hooks, Outcome, Searched};
+use crate::solver::SolveBudget;
 
 fn unknown() -> Searched {
     Searched {
@@ -44,17 +44,11 @@ pub(super) fn search_from_piles(
 ) -> Searched {
     match variant {
         Variant::Klondike(draw) => run_recipe(&draw, variant, piles, stock_status, budget, hooks),
-        Variant::FreeCell(rules) => solve_model(
-            Strategy::BestFirst,
-            freecell::Position::cells_in_piles(piles)
-                .and_then(|cells| freecell::Position::from_piles(rules, cells, piles)),
-            budget,
-            hooks,
-        ),
+        Variant::FreeCell(rules) => run_recipe(&rules, variant, piles, stock_status, budget, hooks),
         Variant::Spider(suits) => run_recipe(&suits, variant, piles, stock_status, budget, hooks),
         Variant::Pyramid(rules) => run_recipe(&rules, variant, piles, stock_status, budget, hooks),
         Variant::Yukon(rules) => run_recipe(&rules, variant, piles, stock_status, budget, hooks),
-        Variant::Scorpion(_) => unknown(),
+        Variant::Scorpion(rules) => run_recipe(&rules, variant, piles, stock_status, budget, hooks),
         Variant::Golf => run_recipe(&GolfRules, variant, piles, stock_status, budget, hooks),
         Variant::TriPeaks => {
             run_recipe(&TriPeaksRules, variant, piles, stock_status, budget, hooks)
@@ -62,16 +56,3 @@ pub(super) fn search_from_piles(
     }
 }
 
-/// Searches from `start` with `strategy`, or answers `Unknown` when the piles do not fit the model
-/// at all.
-fn solve_model<M: Model>(
-    strategy: Strategy,
-    start: Option<M>,
-    budget: SolveBudget,
-    hooks: Hooks,
-) -> Searched {
-    match start {
-        Some(start) => search::run(strategy, &start, budget.nodes, hooks),
-        None => unknown(),
-    }
-}
