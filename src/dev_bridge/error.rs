@@ -37,6 +37,9 @@ pub enum BridgeError {
     #[cfg(feature = "dev-mcp")]
     #[error("MCP stdio server failed")]
     Mcp(#[from] oxysol_mcp::McpError),
+    #[cfg(feature = "dev-mcp")]
+    #[error("cannot build the offered names for the MCP server")]
+    OfferedNames(#[source] ProtocolError),
 }
 
 /// Recoverable protocol or command error returned as `ok: false` in the JSON response.
@@ -50,14 +53,16 @@ pub enum ProtocolError {
     NotStarted,
     #[error("invalid terminal dimensions {cols}x{rows}")]
     InvalidDimensions { cols: u16, rows: u16 },
-    #[error("unknown game `{0}`")]
-    InvalidGame(String),
+    #[error("unknown game `{name}`; valid games are: {valid}")]
+    InvalidGame { name: String, valid: String },
     #[error("unknown color mode `{0}`")]
     InvalidColors(String),
-    #[error("unknown language `{0}`")]
-    InvalidLocale(String),
-    #[error("unknown theme `{0}`")]
-    InvalidTheme(String),
+    #[error("unknown language `{name}`; valid languages are: {valid}")]
+    InvalidLocale { name: String, valid: String },
+    #[error("unknown theme `{name}`; valid themes are: {valid}")]
+    InvalidTheme { name: String, valid: String },
+    #[error("cannot name theme `{0:?}`")]
+    UnnameableTheme(oxysol_tui::theme::ThemeId),
     #[error("unknown key `{0}`")]
     InvalidKey(String),
     #[error("unknown modifier `{0}`")]

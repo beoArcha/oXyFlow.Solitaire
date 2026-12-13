@@ -2,6 +2,8 @@ use std::io::Cursor;
 
 use oxysol_core::Variant;
 use oxysol_tui::crossterm::event::{KeyCode, KeyModifiers};
+use oxysol_tui::i18n::Locale;
+use oxysol_tui::theme::ThemeId;
 use oxysol_tui::{Clock, Input, OverlayKind, ScreenKind};
 
 use super::input_map::{StartTarget, parse_game, parse_key_event, parse_mouse_inputs};
@@ -160,6 +162,58 @@ fn parse_game_accepts_menu_and_every_variant_slug_and_alias() {
     }
 
     assert!(parse_game(Some("nonexistent")).is_err());
+}
+
+#[test]
+fn start_errors_list_the_valid_names_and_highcontrast_still_parses() {
+    let responses = drive(&[
+        r#"{"cmd":"start","game":"nope"}"#,
+        r#"{"cmd":"start","theme":"nope"}"#,
+        r#"{"cmd":"start","lang":"nope"}"#,
+        r#"{"cmd":"start","theme":"highcontrast","game":"klondike"}"#,
+    ]);
+    let mut games = vec!["menu".to_owned()];
+    games.extend(
+        Variant::ALL
+            .into_iter()
+            .map(|variant| variant.spec().name.to_owned()),
+    );
+    let themes: Vec<String> = ThemeId::ALL
+        .into_iter()
+        .map(|theme| {
+            serde_json::to_value(theme)
+                .unwrap()
+                .as_str()
+                .unwrap()
+                .to_owned()
+        })
+        .collect();
+    assert_eq!(themes.len(), ThemeId::ALL.len());
+    let langs: Vec<String> = Locale::offered()
+        .into_iter()
+        .map(|locale| locale.id().to_owned())
+        .collect();
+    for (response, valid) in [
+        (
+            &responses[0],
+            format!("valid games are: {}", games.join(", ")),
+        ),
+        (
+            &responses[1],
+            format!("valid themes are: {}", themes.join(", ")),
+        ),
+        (
+            &responses[2],
+            format!("valid languages are: {}", langs.join(", ")),
+        ),
+    ] {
+        assert_eq!(response["ok"], false, "{response}");
+        assert!(
+            response["error"].as_str().unwrap().contains(&valid),
+            "error must list the valid names: {response}"
+        );
+    }
+    assert_eq!(responses[3]["ok"], true, "{}", responses[3]);
 }
 
 #[test]
