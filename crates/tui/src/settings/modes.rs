@@ -74,6 +74,44 @@ mod tests {
 
     use super::*;
 
+    /// The saved text of every group, exactly as the settings of the versions before P8-82 stored
+    /// it. An unknown text makes the whole settings unreadable, so none of these may ever move.
+    const SAVED: [(&str, GameGroup); 9] = [
+        ("favourites", GameGroup::Favourites),
+        ("klondike", GameGroup::Klondike),
+        ("spider", GameGroup::Spider),
+        ("free_cell", GameGroup::FreeCell),
+        ("pyramid", GameGroup::Pyramid),
+        ("yukon", GameGroup::Yukon),
+        ("scorpion", GameGroup::Scorpion),
+        ("golf", GameGroup::Golf),
+        ("tri_peaks", GameGroup::TriPeaks),
+    ];
+
+    #[test]
+    fn every_group_keeps_the_saved_text_it_had() {
+        for (text, group) in SAVED {
+            assert_eq!(
+                toml::Value::try_from(group).ok(),
+                Some(toml::Value::String(text.to_owned())),
+                "{group:?} must be saved as {text}"
+            );
+            assert_eq!(
+                toml::Value::String(text.to_owned())
+                    .try_into::<GameGroup>()
+                    .ok(),
+                Some(group),
+                "{text} must load as {group:?}"
+            );
+        }
+        assert!(
+            toml::Value::String("nope".to_owned())
+                .try_into::<GameGroup>()
+                .is_err(),
+            "an unknown group is an error, never a silently dropped group"
+        );
+    }
+
     #[test]
     fn from_family_maps_every_game_family_to_a_distinct_group() {
         let mut groups = HashSet::new();

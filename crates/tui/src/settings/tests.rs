@@ -581,3 +581,121 @@ fn folded_families_default_empty_for_old_saves_and_round_trip() {
     let back = toml::from_str::<Settings>(&text);
     assert!(matches!(back, Ok(ref s) if *s == settings));
 }
+
+/// The settings text the version before P8-82 wrote with every group folded, taken from that
+/// version: a player who folded every group must keep them after the change.
+const SETTINGS_WITH_EVERY_GROUP_FOLDED: &str = r#"locale = "en-US"
+theme = "dark"
+front_style = "international"
+back_style = "lattice"
+glyph_mode = "unicode"
+font_confirmed = false
+console_font = false
+console_face = "default"
+console_font_size = 0
+color_mode = "auto"
+sound_style = "default"
+reduced_motion = false
+guide_panel = true
+moves_panel = true
+help_dock = "centre"
+undo_allowed = true
+winnable_only = false
+auto_finish = true
+quick_move = true
+waste_key = "automatic"
+no_moves_dialog = true
+export_view = "player"
+export_format = "json"
+aura = "full"
+target_marks = true
+full_screen = "auto"
+window_size = "small"
+card_back = "theme"
+card_face = "theme"
+color_vision = "normal"
+four_color_deck = false
+table_colour = "theme"
+table_feel = "plain"
+card_size = "auto"
+interface_size = "m"
+aura_colour = "theme"
+aura_style = "halo"
+aura_size = "thin"
+process_priority = "normal"
+low_vision = false
+low_vision_offered = false
+favourites = []
+folded_families = ["favourites", "klondike", "spider", "free_cell", "pyramid", "yukon", "scorpion", "golf", "tri_peaks"]
+
+[audio]
+enabled = true
+master = 70
+music_place = "in_game_only"
+fades_on_win = true
+
+[audio.music]
+enabled = false
+level = 100
+
+[audio.game]
+enabled = true
+level = 100
+
+[audio.win]
+enabled = true
+level = 100
+
+[audio.menu]
+enabled = true
+level = 100
+
+[audio.genres]
+jazz = true
+pop = true
+electro = true
+calm = true
+
+[celebrations]
+drum_roll = true
+trumpets = true
+
+[game_options]
+klondike_passes = "unlimited"
+klondike_any_empty = false
+spider_deal_empty = false
+golf_wrap = false
+golf_king_stops = false
+tripeaks_no_wrap = false
+freecell_cells = "four"
+"#;
+
+/// The folded groups of the text above, in the order that version wrote them.
+const EVERY_GROUP_FOLDED: &str = r#"folded_families = ["favourites", "klondike", "spider", "free_cell", "pyramid", "yukon", "scorpion", "golf", "tri_peaks"]"#;
+
+#[test]
+fn the_settings_of_the_earlier_version_keep_their_group_texts_in_their_order() {
+    let settings = toml::from_str::<Settings>(SETTINGS_WITH_EVERY_GROUP_FOLDED)
+        .expect("the settings text of the earlier version loads");
+    assert_eq!(
+        settings.folded_families.len(),
+        oxysol_core::GameFamily::ALL.len() + 1,
+        "every group is folded, the favourites one first"
+    );
+    let written = toml::to_string(&settings).expect("the settings are written again");
+    assert!(
+        written.contains(EVERY_GROUP_FOLDED),
+        "the same texts in the same order: {written}"
+    );
+    let back = toml::from_str::<Settings>(&written).expect("the written settings load");
+    assert_eq!(back.folded_families, settings.folded_families);
+}
+
+#[test]
+fn a_settings_text_with_an_unknown_group_is_an_error() {
+    let unknown = toml::from_str::<Settings>(r#"folded_families = ["klondike", "nope"]"#);
+    assert!(
+        unknown.is_err(),
+        "an unknown group fails the whole settings file, as it did before"
+    );
+}
