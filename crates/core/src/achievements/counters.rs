@@ -18,9 +18,9 @@ pub mod keys {
 const STARTED_PREFIX: &str = "started.";
 const WON_PREFIX: &str = "won.";
 
-/// Stable snake_case name per concrete variant, from [`Variant::spec`].
-pub const fn variant_name(variant: Variant) -> &'static str {
-    variant.spec().name
+/// Stable snake_case name per concrete variant, from [`Variant::rules`].
+pub fn variant_name(variant: Variant) -> &'static str {
+    variant.rules().key()
 }
 
 /// Counter key for deals started of `variant`: `started.<name>`.

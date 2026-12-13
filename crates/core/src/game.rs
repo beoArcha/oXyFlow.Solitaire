@@ -1,14 +1,6 @@
-//! The contract between the engine and the TUI: the [`Game`] trait, the playable [`Variant`]s and
-//! [`deal`], the only place that knows every game.
+//! The contract between the engine and the TUI: the [`Game`] trait, the playable [`Variant`]s,
+//! [`GameRules`], and [`deal`].
 
-use crate::games::freecell::FreeCell;
-use crate::games::golf::Golf;
-use crate::games::klondike::Klondike;
-use crate::games::pyramid::Pyramid;
-use crate::games::scorpion::Scorpion;
-use crate::games::spider::Spider;
-use crate::games::tripeaks::TriPeaks;
-use crate::games::yukon::Yukon;
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot};
 
@@ -97,16 +89,7 @@ pub fn deal(variant: Variant, seed: u64) -> Box<dyn Game> {
 
 /// Deals `variant` from `seed` under `options`. Each game reads only its own fields.
 pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn Game> {
-    match variant {
-        Variant::Klondike(draw) => Box::new(Klondike::deal_with(draw, seed, options)),
-        Variant::Spider(suits) => Box::new(Spider::deal_with(suits, seed, options)),
-        Variant::FreeCell(rules) => Box::new(FreeCell::deal_with(rules, seed, options)),
-        Variant::Pyramid(rules) => Box::new(Pyramid::deal(rules, seed)),
-        Variant::Yukon(rules) => Box::new(Yukon::deal(rules, seed)),
-        Variant::Scorpion(rules) => Box::new(Scorpion::deal(rules, seed)),
-        Variant::Golf => Box::new(Golf::deal_with(seed, options)),
-        Variant::TriPeaks => Box::new(TriPeaks::deal_with(seed, options)),
-    }
+    variant.rules().deal(seed, options)
 }
 
 #[cfg(test)]

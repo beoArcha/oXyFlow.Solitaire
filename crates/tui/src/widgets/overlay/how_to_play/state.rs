@@ -34,7 +34,7 @@ impl RulesContext {
     }
 
     /// The page and `options` of `variant`.
-    pub const fn for_variant(variant: Variant, options: GameOptions) -> Self {
+    pub fn for_variant(variant: Variant, options: GameOptions) -> Self {
         Self::new(Rules::of(variant), options)
     }
 }
@@ -86,7 +86,7 @@ impl Rules {
     }
 
     /// The game a variant belongs to.
-    pub const fn of(variant: Variant) -> Self {
+    pub fn of(variant: Variant) -> Self {
         Self::from_family(variant.family())
     }
 
@@ -196,7 +196,7 @@ impl HowToPlay {
     }
 
     /// The window opened on the game of `variant` under `options`.
-    pub const fn for_variant(variant: Variant, options: GameOptions) -> Self {
+    pub fn for_variant(variant: Variant, options: GameOptions) -> Self {
         Self::with_options(Rules::of(variant), options)
     }
 

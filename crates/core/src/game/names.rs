@@ -1,7 +1,7 @@
 //! The one list of game families and variants (decision T-88). `game_list!` defines [`GameFamily`],
-//! [`Variant`], both `ALL` lists, [`Variant::family`], the marker structs of single-variant
-//! families, the save deserialization wire enum, and a compile-time exhaustiveness check per
-//! rule-set enum so a rule-set value left out of the list does not compile.
+//! [`Variant`], both `ALL` lists, [`Variant::rules`], [`Variant::family`], the marker structs of
+//! single-variant families, the save deserialization wire enum, and a compile-time exhaustiveness
+//! check per rule-set enum so a rule-set value left out of the list does not compile.
 
 use serde::{Deserialize, Serialize};
 
@@ -90,7 +90,7 @@ macro_rules! game_list {
         variants: [ $( $variant:tt )* ]
         markers: [ $( $marker:ident, )* ]
         all: [ $( $all_item:expr, )* ]
-        family_arms: [ $( $family_arm:tt )* ]
+        rules_arms: [ $( $rules_arm:tt )* ]
         wire_arms: [ $( $wire_arm:tt )* ]
         checks: [ $( $check:item )* ]
         rest: []
@@ -141,11 +141,16 @@ macro_rules! game_list {
                 $( $all_item, )*
             ];
 
-            /// Game family that owns this variant.
-            pub const fn family(self) -> GameFamily {
+            /// The rule description of this variant.
+            pub fn rules(&self) -> &dyn super::GameRules {
                 match self {
-                    $( $family_arm )*
+                    $( $rules_arm )*
                 }
+            }
+
+            /// Game family that owns this variant.
+            pub fn family(self) -> GameFamily {
+                self.rules().family()
             }
         }
 
@@ -157,7 +162,7 @@ macro_rules! game_list {
         variants: [ $( $variant:tt )* ]
         markers: [ $( $marker:ident, )* ]
         all: [ $( $all_item:expr, )* ]
-        family_arms: [ $( $family_arm:tt )* ]
+        rules_arms: [ $( $rules_arm:tt )* ]
         wire_arms: [ $( $wire_arm:tt )* ]
         checks: [ $( $check:item )* ]
         rest: [ $name:ident ( $rules:ident ) [ $( $member:ident ),+ $(,)? ]; $( $rest:tt )* ]
@@ -167,7 +172,7 @@ macro_rules! game_list {
             variants: [ $( $variant )* $name($rules), ]
             markers: [ $( $marker, )* ]
             all: [ $( $all_item, )* $( Variant::$name($rules::$member), )+ ]
-            family_arms: [ $( $family_arm )* Self::$name(_) => GameFamily::$name, ]
+            rules_arms: [ $( $rules_arm )* Self::$name(rules) => rules, ]
             wire_arms: [ $( $wire_arm )* VariantWire::$name(rules) => Self::$name(rules), ]
             checks: [
                 $( $check )*
@@ -184,7 +189,7 @@ macro_rules! game_list {
         variants: [ $( $variant:tt )* ]
         markers: [ $( $marker:ident, )* ]
         all: [ $( $all_item:expr, )* ]
-        family_arms: [ $( $family_arm:tt )* ]
+        rules_arms: [ $( $rules_arm:tt )* ]
         wire_arms: [ $( $wire_arm:tt )* ]
         checks: [ $( $check:item )* ]
         rest: [ $name:ident = $unit_rules:ident; $( $rest:tt )* ]
@@ -194,7 +199,7 @@ macro_rules! game_list {
             variants: [ $( $variant )* $name, ]
             markers: [ $( $marker, )* $unit_rules, ]
             all: [ $( $all_item, )* Variant::$name, ]
-            family_arms: [ $( $family_arm )* Self::$name => GameFamily::$name, ]
+            rules_arms: [ $( $rules_arm )* Self::$name => &$unit_rules, ]
             wire_arms: [ $( $wire_arm )* VariantWire::$name => Self::$name, ]
             checks: [ $( $check )* ]
             rest: [ $( $rest )* ]
@@ -207,7 +212,7 @@ macro_rules! game_list {
             variants: []
             markers: []
             all: []
-            family_arms: []
+            rules_arms: []
             wire_arms: []
             checks: []
             rest: [ $( $entry )* ]
