@@ -4,11 +4,17 @@
 //! and forwards commands as [`serde_json::Value`] to [`BridgeHandler`].
 
 mod build;
+#[cfg(test)]
+mod build_tests;
 mod error;
 mod managed;
 mod offered;
 mod process;
+#[cfg(test)]
+mod process_tests;
 mod server;
+#[cfg(test)]
+mod test_support;
 #[cfg(test)]
 mod tests;
 mod tools;
@@ -17,9 +23,8 @@ mod transport;
 use serde_json::Value;
 
 pub use error::McpError;
-pub use managed::serve_repo_stdio;
 pub use offered::{OfferedNames, OfferedOption, OfferedValues};
-pub use transport::serve_stdio;
+pub use transport::{serve_repo_stdio, serve_stdio};
 
 /// Bridge command executor injected by the host application.
 pub trait BridgeHandler {

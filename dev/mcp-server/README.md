@@ -1,6 +1,6 @@
 # oXySol MCP server (`oxysol-mcp`)
 
-`oxysol --dev-mcp` (feature `dev-mcp`, decision T-78) serves one headless oXySol session over the Model Context Protocol on stdio. The same bridge commands as `--dev-bridge` drive it (see [`docs/tech/dev-bridge.md`](../../docs/tech/dev-bridge.md#mcp---dev-mcp-decision-t-78)); `--dev-bridge` itself is unchanged. Default and release builds do not know the flag and do not build this package.
+`oxysol-mcp` (decision T-91) is a standalone MCP stdio server that builds oXySol in the background and drives it as a child process over `--dev-bridge` (see [`docs/tech/dev-bridge.md`](../../docs/tech/dev-bridge.md)). Because `oxysol-mcp` depends on no game crate, it answers MCP `initialize`, `ping` and `tools/list` immediately while the game compiles.
 
 ## Starting it from this repository
 
@@ -14,68 +14,81 @@ The repository registers the server for its agents in `.mcp.json` at its root, i
       "args": [
         "run",
         "-q",
-        "--features",
-        "dev-mcp",
+        "-p",
+        "oxysol-mcp",
         "--target-dir",
-        "target/mcp",
-        "--",
-        "--dev-mcp"
+        "target/mcp-server"
       ]
     }
   }
 }
 ```
 
-The command holds no machine path, so it works in every checkout, and every client that starts a project-level server from the repository root finds it there.
+The command holds no machine path, so it works in every checkout, and every client that starts a project-level server from the repository root finds it there. `oxysol-mcp` locates the repository root from its working directory and requires no command-line arguments.
 
-`--target-dir target/mcp` gives the server a target folder of its own. On Windows a running server keeps its program file open, and a build into the shared `target/` would fail to replace `oxysol.exe` while the server runs; `target/mcp` lies under `target/`, which git ignores. `-q` keeps cargo quiet: cargo's own messages would go to `stderr`, and `stdout` carries the protocol only.
+`--target-dir target/mcp-server` gives the server binary its own Cargo target folder so it never waits on the lock of the game build (`target/mcp`). `-q` keeps Cargo quiet; `stdout` carries the MCP JSON-RPC protocol only, and any server diagnostics go to `stderr`.
 
-The first start compiles every dependency into an empty `target/mcp`: 461 s on Windows in the P8-74 trial (2026-12-12), about 8 minutes. Later starts reuse the folder and answer the client's `initialize` after 0.6 s. A client that gives up waiting during the first start is served by a build made before it:
+### Pre-building in a fresh checkout
+
+In a fresh checkout, the first connection compiles `oxysol-mcp` itself into `target/mcp-server`, which can exceed a client's 30 s startup limit (about 72 s on Windows). Build the server once beforehand to avoid a cold-start timeout:
 
 ```sh
-cargo build --features dev-mcp --target-dir target/mcp
+cargo build -p oxysol-mcp --target-dir target/mcp-server
 ```
 
-One process is one game, and the process runs the code of the build it was started from: after a change to the game, restart the server (reconnect the client) to see the new screens.
+To also warm the game build before connecting:
+
+```sh
+cargo build --no-default-features --features dev-bridge --target-dir target/mcp
+```
+
+### What happens after a code change
+
+- When `oxysol-mcp` starts, it starts `cargo build -q --no-default-features --features dev-bridge --target-dir target/mcp` in the background (detached in its own process group, never killed even when the server exits).
+- Each `new_game` runs `cargo build` again (~0.9 s when nothing changed) and reports the git revision observed when the build started in `build` (`{"commit", "has_changes"}`, or `null` outside git).
+- The server copies the built game binary into a private temp folder before spawning `--dev-bridge`, so Windows never locks `target/mcp/debug/oxysol.exe` during rebuilds.
+- If the built binary changed, `new_game` launches the new process and switches to it only once `start` succeeds. If the build fails or the new `start` is refused, the previously running game stays active and continues answering `get_state`, `get_screen`, `step` and `capture_screenshot`.
+- If a build takes longer than 20 s, tool calls return `ok: false` with the elapsed build time and ask the client to call the tool again. `ping`, `tools/list` and `get_logs` remain responsive while a build or game call is in flight.
+- After every successful build, the server asks the game `{"cmd":"describe"}` and stores the offered game, theme, language and option names in memory (for later `tools/list` calls on the same connection) and in `target/mcp/offered.json` (for the next start). The schema advertises plain arguments with those names as suggestions in descriptions rather than `enum`s, so a cached file older than the code never refuses a valid name.
 
 ## Tools
 
 | Tool | What it does |
 |---|---|
-| `new_game(cols, rows, game, seed, options, undo, theme, lang, ascii)` | Starts or restarts the session (`start`); returns the state and text frame. `options` holds the rule options of the game and `undo` whether undo is allowed, as in the bridge's `start`. |
-| `step(actions[], include_text)` | Runs one action or a batch of at most 32 actions (`key`, `play`, `mouse`, `resize`, `tick`, `action`), in order; only the last action carries state (and the text frame when `include_text` is set). Stops at the first failed action and reports `failed_action_index`. `play` takes one move code from the `legal_moves` of `get_state` and plays it as the player would: counters, sounds, save, undo and the win screen included. A code holds only for the position it was listed for. |
-| `capture_screenshot(format = "png")` | Captures the frame as a PNG (`snapshot`, without advancing a frame): returned as MCP image content, with the file path and the state with its `warnings`. Screenshots are written under a private temp folder with a random name (created on the first capture), which is removed when the server ends. |
-| `get_screen` | Returns the current screen as text content, with the state, `frame_id` and `warnings` in the structured result, without advancing a frame. Between two steps it gives the screen as the last step left it, even when that step asked for no text frame. |
-| `get_state(view = "player", format = "json")` | Returns the export of the game being played (`export`, without advancing a frame) as text content, with the state and its `warnings` in the structured result. The player view hides face-down cards, the stock order, the seed and the move history; the full view shows everything and is sent only on request. The structured state still names the seed, as in every other tool. |
-| `get_logs(tail = 50, warnings_only = false)` | Returns the last `tail` bridge **responses** recorded by the server (ring buffer of 200: `frame_id`, `events`, `warnings`, `error`); `warnings_only` keeps only responses that carried warnings. These are not `--dev-log` file lines. |
-| `quit` | Ends the session cleanly and stops the server; the process exits after this call. |
+| `new_game(cols, rows, game, seed, options, undo, theme, lang, ascii)` | Builds the game if needed, replaces the game process when the binary changed (keeping the old game if the build or `start` fails), starts a session and returns the state, text frame and `build` revision. |
+| `step(actions[], include_text)` | Runs one action or an atomic batch of at most 32 actions (`key`, `play`, `mouse`, `resize`, `tick`, `action`), in order; only the last action carries state (and the text frame when `include_text` is set). Stops at the first failed action and reports `failed_action_index`. |
+| `capture_screenshot(format = "png")` | Captures the current frame as a PNG (`snapshot`, without advancing a frame): returned as MCP image content, with the file path and the state with its `warnings`. Screenshots are written under a private temp folder removed when the server ends. |
+| `get_screen` | Returns the current screen as text content, with the state, `frame_id` and `warnings` in the structured result, without advancing a frame. |
+| `get_state(view = "player", format = "json")` | Returns the export of the game being played (`export`, without advancing a frame) as text content, with the state and its `warnings` in the structured result. The player view hides face-down cards, stock order, seed and move history; `view: "full"` shows everything. |
+| `get_logs(tail = 50, warnings_only = false)` | Returns the last `tail` bridge responses recorded by the server (ring buffer of 200: `frame_id`, `events`, `warnings`, `error`); `warnings_only` keeps only responses that carried warnings. Never waits on a build. |
+| `quit` | Forwards `quit` to any running game (returning its final state), ends the game process, and stops the server without killing any running build. |
 
 ## Which tool when
 
-- `new_game` first: it starts the session, and one process holds one game. `options` and `undo` choose the rules and whether undo is allowed, for example `{"game": "klondike", "seed": 12345, "options": {"klondike_passes": "three"}}` or `{"game": "freecell", "options": {"freecell_cells": "two"}, "undo": false}`; the schema lists the names and values each game takes, and an option of another game is an error naming the ones this game does take.
-- `step` to play: keys, mouse clicks, `play` codes from `get_state`, `action` ids from the state, `resize`, `tick`. Read the text frame with `include_text` when the words matter; a batch of up to 32 actions keeps the calls down.
-- `get_screen` when the words matter between steps: what the screen says now, where the focus is, what a dialog asks — without advancing the frame and without asking for a picture. Two calls in a row give the same text; after a `step` without `include_text` it gives the screen that step left.
-- `capture_screenshot` when the look matters: layout, colour, a focus marker or a picture around a dialog. Text alone cannot show them.
-- `get_state` when the rules of the position matter: every pile, the legal moves as codes, the counters. `step` with `play` and one of those codes plays it. The default view shows what a player may see; ask for `view: "full"` only when the check needs the hidden cards, the stock order, the seed or the move history.
-- `get_logs` when a step failed and its answer was not kept: the last responses are still there.
-- `quit` to end the process; closing the client's input ends it too.
+- `new_game` first: starts a session on the current code (rebuilding automatically after edits). `options` and `undo` choose the rules and whether undo is allowed, for example `{"game": "klondike", "seed": 12345, "options": {"klondike_passes": "three"}}` or `{"game": "freecell", "options": {"freecell_cells": "two"}, "undo": false}`.
+- `step` to play: keys, mouse clicks, `play` codes from `get_state`, `action` ids from the state, `resize`, `tick`.
+- `get_screen` when the words, focus or dialogs matter between steps.
+- `capture_screenshot` when visual layout, colour or card rendering matters.
+- `get_state` when piles, `legal_moves` codes or counters matter.
+- `get_logs` to inspect recent bridge responses and warnings without waiting on a build.
+- `quit` (or closing `stdin`) to end the game child and stop the server cleanly.
 
 ## Registering the server in a client
 
 In every client the launch command is the `.mcp.json` one, run from the repository root:
 
 ```text
-cargo run -q --features dev-mcp --target-dir target/mcp -- --dev-mcp
+cargo run -q -p oxysol-mcp --target-dir target/mcp-server
 ```
 
-A client that cannot start a process through cargo starts the built binary instead: `target/mcp/debug/oxysol` (Windows: `target\mcp\debug\oxysol.exe`), with the single argument `--dev-mcp`.
+A client that cannot start a process through Cargo can start the built binary directly from the repository root: `target/mcp-server/debug/oxysol-mcp` (Windows: `target\mcp-server\debug\oxysol-mcp.exe`), with no arguments.
 
 ### Claude Code (verified)
 
-Claude Code's documentation describes local stdio servers added with `claude mcp add <name> -- <command> [args...]` (everything after `--` goes to the server), or an `mcpServers` entry in `.mcp.json`. The repository root already holds that entry, so a Claude Code session started in the repository sees the server; to add the same one to another project:
+Claude Code's documentation describes local stdio servers added with `claude mcp add <name> -- <command> [args...]` (everything after `--` goes to the server), or an `mcpServers` entry in `.mcp.json`. The repository root already holds that entry, so a Claude Code session started in the repository sees the server; to add the same one to another checkout:
 
 ```sh
-claude mcp add oxysol -- cargo run -q --features dev-mcp --target-dir target/mcp -- --dev-mcp
+claude mcp add oxysol -- cargo run -q -p oxysol-mcp --target-dir target/mcp-server
 ```
 
 Source: <https://code.claude.com/docs/en/mcp> (checked 2026-12-10).
@@ -88,8 +101,8 @@ Source: <https://code.visualstudio.com/docs/copilot/customization/mcp-servers> (
 
 ### Gemini CLI (unverified)
 
-**Unverified:** the settings format (expected: an `mcpServers` entry with `command` and `args` in the Gemini CLI settings file) was not checked against the current Gemini CLI documentation for this README. The command and argument above are the values to register; confirm the exact file and keys in your Gemini CLI version's documentation before relying on a copied snippet.
+**Unverified:** the settings format (expected: an `mcpServers` entry with `command` and `args` in the Gemini CLI settings file) was not checked against the current Gemini CLI documentation for this README. The command and arguments above are the values to register; confirm the exact file and keys in your Gemini CLI version's documentation before relying on a copied snippet.
 
 ### Antigravity (unverified)
 
-**Unverified:** Antigravity's MCP configuration location and format were not verified against its current documentation for this README. Register a stdio server with the command and argument above through Antigravity's MCP settings UI, and confirm the stored format there.
+**Unverified:** Antigravity's MCP configuration location and format were not verified against its current documentation for this README. Register a stdio server with the command and arguments above through Antigravity's MCP settings UI, and confirm the stored format there.

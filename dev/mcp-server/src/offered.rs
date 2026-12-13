@@ -256,19 +256,41 @@ pub(crate) fn read_offered(path: &Path) -> Result<Option<OfferedNames>, OfferedE
 
 /// Writes `offered` to `path` in the `offered.json` wire format.
 pub(crate) fn write_offered(path: &Path, offered: &OfferedNames) -> Result<(), OfferedError> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|source| OfferedError::Write {
+            path: parent.to_path_buf(),
+            source,
+        })?;
+    }
     let wire = WireOffered::from(offered);
-    let bytes = serde_json::to_vec(&wire)?;
-    let _ = (path, bytes);
-    Err(OfferedError::Write {
+    let bytes = serde_json::to_vec_pretty(&wire)?;
+    let tmp_path = path.with_extension("json.tmp");
+    std::fs::write(&tmp_path, bytes).map_err(|source| OfferedError::Write {
+        path: tmp_path.clone(),
+        source,
+    })?;
+    std::fs::rename(&tmp_path, path).map_err(|source| OfferedError::Write {
         path: path.to_path_buf(),
-        source: io::Error::other("stub"),
+        source,
     })
 }
 
 /// Extracts `OfferedNames` from a bridge `describe` response.
 pub(crate) fn parse_describe_response(response: &Value) -> Result<OfferedNames, OfferedError> {
-    let _ = response;
-    Err(OfferedError::DescribeRejected {
-        message: "stub".to_owned(),
-    })
+    let ok = response.get("ok").and_then(Value::as_bool).unwrap_or(false);
+    if !ok {
+        let message = response
+            .get("error")
+            .and_then(Value::as_str)
+            .unwrap_or("unknown describe error")
+            .to_owned();
+        return Err(OfferedError::DescribeRejected { message });
+    }
+    let Some(payload) = response.get("offered") else {
+        return Err(OfferedError::DescribeRejected {
+            message: "describe response carries no `offered` field".to_owned(),
+        });
+    };
+    let wire: WireOffered = serde_json::from_value(payload.clone())?;
+    Ok(wire.into())
 }

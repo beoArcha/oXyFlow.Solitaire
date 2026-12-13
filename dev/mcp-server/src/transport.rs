@@ -1,7 +1,9 @@
 //! Transport wiring and backend selection for the `oxysol-mcp` stdio server.
 
 use std::cell::RefCell;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use rmcp::serve_server;
 use rmcp::service::QuitReason;
@@ -13,9 +15,13 @@ use tokio::sync::Notify;
 use tokio::task::LocalSet;
 
 use crate::BridgeHandler;
+use crate::build::{
+    BUILD_WAIT_LIMIT, CargoBuilder, GAME_TARGET_SUBDIR, GameBuilder, OFFERED_FILE_NAME,
+};
 use crate::error::McpError;
-use crate::managed::ManagedSession;
-use crate::offered::OfferedNames;
+use crate::managed::{ManagedConfig, ManagedSession};
+use crate::offered::{OfferedNames, read_offered};
+use crate::process::{ChildGameLauncher, GAME_RESPONSE_TIMEOUT, GameLauncher};
 use crate::server::OxysolServer;
 
 /// Dispatches bridge commands either to an in-process handler (`--dev-mcp`) or to a managed child
@@ -34,9 +40,28 @@ impl Backend {
         }
     }
 
-    pub(crate) fn shutdown(&self) {
+    pub(crate) async fn handle_step(&self, commands: Vec<Value>) -> Vec<Value> {
+        match self {
+            Self::Direct(handler) => {
+                let mut guard = handler.borrow_mut();
+                let mut responses = Vec::with_capacity(commands.len());
+                for command in commands {
+                    let response = guard.handle(command);
+                    let ok = response.get("ok").and_then(Value::as_bool).unwrap_or(false);
+                    responses.push(response);
+                    if !ok {
+                        break;
+                    }
+                }
+                responses
+            }
+            Self::Managed(session) => session.handle_step(commands).await,
+        }
+    }
+
+    pub(crate) async fn shutdown(&self) {
         if let Self::Managed(session) = self {
-            session.shutdown();
+            session.shutdown().await;
         }
     }
 }
@@ -69,6 +94,33 @@ where
     result
 }
 
+/// Runs the standalone MCP stdio server against the repository at `repo_root`.
+pub fn serve_repo_stdio(repo_root: PathBuf) -> Result<(), McpError> {
+    let target_dir = repo_root.join(GAME_TARGET_SUBDIR);
+    let offered_path = target_dir.join(OFFERED_FILE_NAME);
+    let initial_offered = load_initial_offered(&offered_path);
+    let builder: Arc<dyn GameBuilder> = Arc::new(CargoBuilder::new(repo_root, target_dir));
+    let launcher: Box<dyn GameLauncher> = Box::new(ChildGameLauncher::new());
+    let session = Rc::new(ManagedSession::new(
+        builder,
+        launcher,
+        ManagedConfig {
+            offered_path,
+            wait_limit: BUILD_WAIT_LIMIT,
+            response_timeout: GAME_RESPONSE_TIMEOUT,
+        },
+        initial_offered,
+    ));
+    let runtime = Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(McpError::Runtime)?;
+    let local = LocalSet::new();
+    let result = local.block_on(&runtime, serve_managed_transport(session, stdio()));
+    runtime.shutdown_background();
+    result
+}
+
 pub(crate) async fn serve_transport<H, T, E, A>(
     handler: H,
     offered: OfferedNames,
@@ -95,8 +147,18 @@ where
     T: IntoTransport<rmcp::RoleServer, E, A>,
     E: std::error::Error + Send + Sync + 'static,
 {
+    session.start_initial_build();
+    let stop_watcher = Rc::new(Notify::new());
+    let watcher = tokio::task::spawn_local(
+        Rc::clone(&session).watch_builds_for_describe(Rc::clone(&stop_watcher)),
+    );
     let offered = session.shared_offered();
-    serve_backend_transport(Backend::Managed(session), offered, transport).await
+    let result = serve_backend_transport(Backend::Managed(session), offered, transport).await;
+    stop_watcher.notify_one();
+    if let Err(err) = watcher.await {
+        eprintln!("oxysol-mcp: describe watcher ended with error: {err}");
+    }
+    result
 }
 
 async fn serve_backend_transport<T, E, A>(
@@ -120,8 +182,18 @@ where
         cancel.cancel();
     });
     let outcome = serve_outcome(running.waiting().await);
-    backend.shutdown();
+    backend.shutdown().await;
     outcome.and(remove_screenshot_folder(&folder))
+}
+
+pub(crate) fn load_initial_offered(path: &Path) -> Option<OfferedNames> {
+    match read_offered(path) {
+        Ok(offered) => offered,
+        Err(err) => {
+            eprintln!("oxysol-mcp: {err}; using plain tool arguments");
+            None
+        }
+    }
 }
 
 fn remove_screenshot_folder(slot: &Rc<RefCell<Option<TempDir>>>) -> Result<(), McpError> {

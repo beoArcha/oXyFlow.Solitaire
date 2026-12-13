@@ -22,7 +22,7 @@ pub struct NewGameArgs {
     pub game: Option<String>,
     /// Optional RNG seed for deterministic deals.
     pub seed: Option<u64>,
-    /// Rule options of the game, by their saved name and value; the allowed names, values and the games that take them are in this schema. An option the game does not take is an error that names the ones it does.
+    /// Rule options of the game, by their saved name and value; known names and values from the last build appear in the descriptions when available, and any name is forwarded to the game. An unknown option or one the game does not take is an error that names the ones it does.
     pub options: Option<Map<String, Value>>,
     /// Whether undo and redo are allowed in the game (default true).
     pub undo: Option<bool>,

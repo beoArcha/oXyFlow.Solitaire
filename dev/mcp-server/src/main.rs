@@ -34,3 +34,20 @@ fn find_repo_root(start: &Path) -> Result<PathBuf, McpError> {
         start: start.to_path_buf(),
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::find_repo_root;
+
+    #[test]
+    fn find_repo_root_walks_up_to_workspace_root() {
+        let dir = tempfile::tempdir().unwrap();
+        let manifest = dir.path().join("dev").join("mcp-server").join("Cargo.toml");
+        std::fs::create_dir_all(manifest.parent().unwrap()).unwrap();
+        std::fs::write(&manifest, "[package]\nname = \"oxysol-mcp\"\n").unwrap();
+        let nested = dir.path().join("crates").join("core").join("src");
+        std::fs::create_dir_all(&nested).unwrap();
+
+        assert_eq!(find_repo_root(&nested).unwrap(), dir.path());
+    }
+}

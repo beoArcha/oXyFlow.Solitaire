@@ -152,12 +152,19 @@ impl OxysolServer {
         }
         let include_text = args.include_text.unwrap_or(false);
         let last_index = args.actions.len() - 1;
+        let commands: Vec<Value> = args
+            .actions
+            .into_iter()
+            .enumerate()
+            .map(|(index, action)| action.into_bridge_command(index == last_index, include_text))
+            .collect();
+        let responses = self.backend.handle_step(commands).await;
         let mut latest = Value::Null;
-        for (index, action) in args.actions.into_iter().enumerate() {
-            let is_last = index == last_index;
-            let response = self
-                .call_bridge_value(action.into_bridge_command(is_last, include_text))
-                .await;
+        for (index, response) in responses.into_iter().enumerate() {
+            self.record_log(&response);
+            if response_is_ok(&response) && response_quits(&response) {
+                self.shutdown.notify_one();
+            }
             if !response_is_ok(&response) {
                 let mut failed = response;
                 if let Some(object) = failed.as_object_mut() {
