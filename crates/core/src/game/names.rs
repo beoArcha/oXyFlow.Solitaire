@@ -1,0 +1,251 @@
+//! The one list of game families and variants (decision T-88). `game_list!` defines [`GameFamily`],
+//! [`Variant`], both `ALL` lists, [`Variant::family`], the marker structs of single-variant
+//! families, the save deserialization wire enum, and a compile-time exhaustiveness check per
+//! rule-set enum so a rule-set value left out of the list does not compile.
+
+use serde::{Deserialize, Serialize};
+
+/// Cards turned over from the stock at once in Klondike.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DrawCount {
+    One,
+    Three,
+}
+
+/// Number of suits in a Spider deal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SuitCount {
+    One,
+    Two,
+    Four,
+}
+
+/// Pyramid rule set (R-11): `Relaxed` allows 3 passes through the stock and is won when the pyramid
+/// is empty; `Classic` allows 1 pass and is won when all 52 cards are removed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PyramidRules {
+    Relaxed,
+    Classic,
+}
+
+/// Rule set of the Yukon family (P4-10a). Every rule set shares the Yukon group moves; it chooses
+/// only how columns are built and how the cards are dealt (`games::yukon::setup`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum YukonRules {
+    /// Classic Yukon: columns build down in alternating colours; 21 face-down, 31 face-up cards.
+    Classic,
+    /// Russian Solitaire: the classic deal; columns build downward in the same suit.
+    Russian,
+    /// Alaska: the classic deal; columns build up or down by one rank in the same suit.
+    Alaska,
+    /// Moosehide: the classic deal; columns build down by one rank in any suit but the card's own.
+    Moosehide,
+    /// Australian Patience: seven columns of four face-up cards, a stock turned once to a waste;
+    /// columns build downward in the same suit.
+    Australian,
+}
+
+/// Rule set of the FreeCell family (P7-10, P7-11): `Classic` builds columns down in alternating
+/// colors, `BakersGame` in the same suit, `EightOff` and `SeahavenTowers` in the same suit with
+/// kings only on empty columns.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FreeCellRules {
+    Classic,
+    BakersGame,
+    EightOff,
+    SeahavenTowers,
+}
+
+/// Rule set of the Scorpion family (P7-05, P7-57): the same moves; the deal and the empty-column
+/// rule differ (`games::scorpion::setup`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ScorpionRules {
+    /// Scorpion: an empty column accepts only a king, or a group with a king at the bottom.
+    Classic,
+    /// Wasp: an empty column accepts any face-up card or group.
+    Wasp,
+    /// Three Blind Mice: ten columns, two reserve cards instead of a stock; the empty-column rule
+    /// of Scorpion.
+    ThreeBlindMice,
+}
+
+/// Entries take one of two forms:
+/// - `Family(RulesEnum) [Member, ...];` for a multi-variant family backed by a rule-set enum;
+/// - `Family = MarkerStruct;` for a single-variant family (unit variant on `Variant` plus a
+///   zero-sized marker struct).
+///
+/// The `@parse` arms walk the entries into separate accumulators so every `enum`, `ALL` array and
+/// `match` body is emitted in one final expansion (Rust forbids macro calls in match-arm position).
+/// The catch-all entry arm must stay last so internal `@parse` invocations match their own rules
+/// instead of recursing into it.
+macro_rules! game_list {
+    (@parse
+        families: [ $( $family:ident, )* ]
+        variants: [ $( $variant:tt )* ]
+        markers: [ $( $marker:ident, )* ]
+        all: [ $( $all_item:expr, )* ]
+        family_arms: [ $( $family_arm:tt )* ]
+        wire_arms: [ $( $wire_arm:tt )* ]
+        checks: [ $( $check:item )* ]
+        rest: []
+    ) => {
+        /// Top-level grouping of related solitaire games.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+        pub enum GameFamily {
+            $( $family, )*
+        }
+
+        impl GameFamily {
+            /// Every family in menu order.
+            pub const ALL: [GameFamily; [ $( GameFamily::$family ),* ].len()] = [
+                $( GameFamily::$family, )*
+            ];
+        }
+
+        $(
+            /// Zero-sized rule-set marker for this single-variant family.
+            #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+            pub struct $marker;
+        )*
+
+        /// A playable game with its rule set. Serialized with stable snake_case names.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+        #[serde(rename_all = "snake_case")]
+        pub enum Variant {
+            $( $variant )*
+        }
+
+        #[derive(Deserialize)]
+        #[serde(rename_all = "snake_case")]
+        enum VariantWire {
+            $( $variant )*
+        }
+
+        impl From<VariantWire> for Variant {
+            fn from(wire: VariantWire) -> Self {
+                match wire {
+                    $( $wire_arm )*
+                }
+            }
+        }
+
+        impl Variant {
+            /// Every concrete variant the menu can offer, in menu order.
+            pub const ALL: [Variant; [ $( $all_item ),* ].len()] = [
+                $( $all_item, )*
+            ];
+
+            /// Game family that owns this variant.
+            pub const fn family(self) -> GameFamily {
+                match self {
+                    $( $family_arm )*
+                }
+            }
+        }
+
+        $( $check )*
+    };
+
+    (@parse
+        families: [ $( $family:ident, )* ]
+        variants: [ $( $variant:tt )* ]
+        markers: [ $( $marker:ident, )* ]
+        all: [ $( $all_item:expr, )* ]
+        family_arms: [ $( $family_arm:tt )* ]
+        wire_arms: [ $( $wire_arm:tt )* ]
+        checks: [ $( $check:item )* ]
+        rest: [ $name:ident ( $rules:ident ) [ $( $member:ident ),+ $(,)? ]; $( $rest:tt )* ]
+    ) => {
+        game_list!(@parse
+            families: [ $( $family, )* $name, ]
+            variants: [ $( $variant )* $name($rules), ]
+            markers: [ $( $marker, )* ]
+            all: [ $( $all_item, )* $( Variant::$name($rules::$member), )+ ]
+            family_arms: [ $( $family_arm )* Self::$name(_) => GameFamily::$name, ]
+            wire_arms: [ $( $wire_arm )* VariantWire::$name(rules) => Self::$name(rules), ]
+            checks: [
+                $( $check )*
+                const _: fn($rules) = |rules| match rules {
+                    $( $rules::$member => {}, )+
+                };
+            ]
+            rest: [ $( $rest )* ]
+        );
+    };
+
+    (@parse
+        families: [ $( $family:ident, )* ]
+        variants: [ $( $variant:tt )* ]
+        markers: [ $( $marker:ident, )* ]
+        all: [ $( $all_item:expr, )* ]
+        family_arms: [ $( $family_arm:tt )* ]
+        wire_arms: [ $( $wire_arm:tt )* ]
+        checks: [ $( $check:item )* ]
+        rest: [ $name:ident = $unit_rules:ident; $( $rest:tt )* ]
+    ) => {
+        game_list!(@parse
+            families: [ $( $family, )* $name, ]
+            variants: [ $( $variant )* $name, ]
+            markers: [ $( $marker, )* $unit_rules, ]
+            all: [ $( $all_item, )* Variant::$name, ]
+            family_arms: [ $( $family_arm )* Self::$name => GameFamily::$name, ]
+            wire_arms: [ $( $wire_arm )* VariantWire::$name => Self::$name, ]
+            checks: [ $( $check )* ]
+            rest: [ $( $rest )* ]
+        );
+    };
+
+    ( $( $entry:tt )* ) => {
+        game_list!(@parse
+            families: []
+            variants: []
+            markers: []
+            all: []
+            family_arms: []
+            wire_arms: []
+            checks: []
+            rest: [ $( $entry )* ]
+        );
+    };
+}
+
+game_list! {
+    Klondike(DrawCount) [One, Three];
+    Spider(SuitCount) [One, Two, Four];
+    FreeCell(FreeCellRules) [Classic, BakersGame, EightOff, SeahavenTowers];
+    Pyramid(PyramidRules) [Relaxed, Classic];
+    Yukon(YukonRules) [Classic, Russian, Alaska, Moosehide, Australian];
+    Scorpion(ScorpionRules) [Classic, Wasp, ThreeBlindMice];
+    Golf = GolfRules;
+    TriPeaks = TriPeaksRules;
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum LegacyVariant {
+    FreeCell,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum VariantInput {
+    Current(VariantWire),
+    Legacy(LegacyVariant),
+}
+
+impl<'de> Deserialize<'de> for Variant {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        match VariantInput::deserialize(deserializer)? {
+            VariantInput::Current(wire) => Ok(Self::from(wire)),
+            VariantInput::Legacy(LegacyVariant::FreeCell) => {
+                Ok(Self::FreeCell(FreeCellRules::Classic))
+            }
+        }
+    }
+}
