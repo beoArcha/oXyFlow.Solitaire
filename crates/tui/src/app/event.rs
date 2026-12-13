@@ -77,6 +77,13 @@ impl App {
         if let Some(before) = menu_before {
             self.play_menu_cue(&before, acted);
         }
+        self.after_input();
+    }
+
+    /// What follows every input once its effect is applied: the auto-finish, the save or the end of
+    /// a won game, the solver, the sample, the sound cues and the events. A move played by its code
+    /// runs it too, so it ends exactly as a move of the hand (P8-78).
+    pub(super) fn after_input(&mut self) {
         let finish = self.advance_finish();
         if !matches!(finish, Effect::None) {
             self.apply(finish);

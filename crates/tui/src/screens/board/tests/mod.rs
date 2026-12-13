@@ -28,6 +28,8 @@ mod navigation;
 mod new_game_button;
 mod now_row;
 mod persist;
+#[cfg(feature = "dev")]
+mod play;
 mod pyramid;
 mod quick;
 mod quick_look;

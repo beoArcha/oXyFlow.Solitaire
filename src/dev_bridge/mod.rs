@@ -224,6 +224,7 @@ impl BridgeSession {
         match cmd {
             Command::Start(args) => self.handle_start(args),
             Command::Key(args) => self.handle_key(args),
+            Command::Play(args) => self.handle_play(args),
             Command::Mouse(args) => self.handle_mouse(args),
             Command::Action(args) => self.handle_action(args),
             Command::Resize(args) => self.handle_resize(args),
@@ -275,6 +276,7 @@ fn command_name(cmd: &Command) -> &'static str {
     match cmd {
         Command::Start(_) => "start",
         Command::Key(_) => "key",
+        Command::Play(_) => "play",
         Command::Mouse(_) => "mouse",
         Command::Action(_) => "action",
         Command::Resize(_) => "resize",
@@ -286,8 +288,8 @@ fn command_name(cmd: &Command) -> &'static str {
 }
 
 /// The names of the commands of the protocol.
-pub(super) const COMMANDS: [&str; 9] = [
-    "start", "key", "mouse", "action", "resize", "tick", "snapshot", "export", "quit",
+pub(super) const COMMANDS: [&str; 10] = [
+    "start", "key", "play", "mouse", "action", "resize", "tick", "snapshot", "export", "quit",
 ];
 
 fn parse_command(line: &str) -> Result<Command, ProtocolError> {

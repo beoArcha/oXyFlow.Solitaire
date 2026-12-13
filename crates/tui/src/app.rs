@@ -41,6 +41,8 @@ pub use font::{
     CardFontState, ConsoleFont, FontFacts, FontStep, NullConsoleFont, font_step_for_key,
 };
 pub use modal::Modal;
+#[cfg(feature = "dev")]
+pub use play::PlayRefusal;
 pub use priority::{NullPriority, PriorityControl, PriorityDeps, PriorityOutcome};
 pub use search::{SEED_CAP, SearchCommand, SearchProgress};
 
@@ -273,6 +275,8 @@ mod listen;
 mod menu_cues;
 mod modal;
 mod persist;
+#[cfg(feature = "dev")]
+mod play;
 mod priority;
 mod quick;
 mod quit;

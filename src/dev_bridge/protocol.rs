@@ -74,6 +74,18 @@ pub struct KeyArgs {
     pub capture: Option<CaptureArgs>,
 }
 
+/// Parameters of the `play` command: one move by its code, as the export writes it.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlayArgs {
+    pub code: String,
+    #[serde(default)]
+    pub include_text: bool,
+    #[serde(default = "default_true")]
+    pub include_state: bool,
+    pub capture: Option<CaptureArgs>,
+}
+
 /// Parameters of the `mouse` command.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -169,6 +181,7 @@ impl SnapshotArgs {
 pub enum Command {
     Start(StartArgs),
     Key(KeyArgs),
+    Play(PlayArgs),
     Mouse(MouseArgs),
     Action(ActionArgs),
     Resize(ResizeArgs),

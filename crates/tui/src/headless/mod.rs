@@ -4,10 +4,13 @@
 
 pub mod actions;
 pub mod lint;
+mod play;
 pub mod trace;
 
 #[cfg(test)]
 mod action_tests;
+#[cfg(test)]
+mod play_tests;
 #[cfg(test)]
 mod snapshot_tests;
 #[cfg(test)]
@@ -213,29 +216,36 @@ impl Headless {
             app,
             terminal,
             clock,
-            frame_id,
             ..
         } = self;
         terminal::step(app, clock, input, &mut |app| {
             drawn_trace = Some(draw_traced(terminal, app));
             Ok(())
         })?;
-        *frame_id += 1;
-        if let Some(trace) = drawn_trace {
-            self.last_trace = trace;
-            let snapshot = self.app.snapshot();
-            self.warnings = lint::check(&LintInput {
-                trace: &self.last_trace,
-                snapshot: &snapshot,
-                buffer: self.terminal.backend().buffer(),
-                prev_snapshot: Some(&prev),
-                frame_id: self.frame_id,
-            });
-        } else {
-            self.warnings.clear();
+        self.record_frame(prev, drawn_trace);
+        Ok(())
+    }
+
+    /// Counts the frame a step drew: the counter, the layout trace and the linter's findings, and
+    /// keeps the snapshot the next frame is compared with. A step that drew nothing keeps no
+    /// findings.
+    fn record_frame(&mut self, prev: UiSnapshot, trace: Option<LayoutTrace>) {
+        self.frame_id += 1;
+        match trace {
+            Some(trace) => {
+                self.last_trace = trace;
+                let snapshot = self.app.snapshot();
+                self.warnings = lint::check(&LintInput {
+                    trace: &self.last_trace,
+                    snapshot: &snapshot,
+                    buffer: self.terminal.backend().buffer(),
+                    prev_snapshot: Some(&prev),
+                    frame_id: self.frame_id,
+                });
+            }
+            None => self.warnings.clear(),
         }
         self.prev_snapshot = Some(prev);
-        Ok(())
     }
 
     /// Resizes the backing `TestBackend` and steps with [`Input::Resize`].
