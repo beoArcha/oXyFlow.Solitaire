@@ -13,7 +13,7 @@ mod tools;
 use serde_json::Value;
 
 pub use error::McpError;
-pub use offered::OfferedNames;
+pub use offered::{OfferedNames, OfferedOption, OfferedValues};
 pub use server::serve_stdio;
 
 /// Bridge command executor injected by the host application.

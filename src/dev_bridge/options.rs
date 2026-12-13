@@ -78,6 +78,33 @@ fn definition_of(variant: Variant, game: &str, name: &str) -> Result<OptionDef, 
     })
 }
 
+/// One rule option as the `new_game` schema offers it: its name, its values (default first) and the
+/// stable keys of the games that take it.
+pub(super) struct OfferedOption {
+    pub name: &'static str,
+    pub values: OptionValues,
+    pub games: Vec<String>,
+}
+
+/// Every rule option of every variant, once each, in menu order, with the games that take it.
+pub(super) fn offered_options() -> Vec<OfferedOption> {
+    let mut offered: Vec<OfferedOption> = Vec::new();
+    for variant in Variant::ALL {
+        for option in variant.rules().options() {
+            let game = variant.rules().key().to_owned();
+            match offered.iter_mut().find(|seen| seen.name == option.name) {
+                Some(seen) => seen.games.push(game),
+                None => offered.push(OfferedOption {
+                    name: option.name,
+                    values: option.values,
+                    games: vec![game],
+                }),
+            }
+        }
+    }
+    offered
+}
+
 fn index_of(definition: OptionDef, value: &Value) -> Result<usize, ProtocolError> {
     let name = definition.name.to_owned();
     match definition.values {
@@ -112,26 +139,16 @@ fn index_of(definition: OptionDef, value: &Value) -> Result<usize, ProtocolError
 }
 
 fn has_option(name: &str) -> bool {
-    Variant::ALL.into_iter().any(|variant| {
-        variant
-            .rules()
-            .options()
-            .iter()
-            .any(|option| option.name == name)
-    })
+    offered_options().iter().any(|option| option.name == name)
 }
 
 /// The names of every rule option of every variant, in menu order, once each.
 fn all_names() -> String {
-    let mut names: Vec<&'static str> = Vec::new();
-    for variant in Variant::ALL {
-        for option in variant.rules().options() {
-            if !names.contains(&option.name) {
-                names.push(option.name);
-            }
-        }
-    }
-    names.join(", ")
+    offered_options()
+        .iter()
+        .map(|option| option.name)
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 fn names_of(options: &[OptionDef]) -> String {
