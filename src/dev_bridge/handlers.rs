@@ -100,7 +100,11 @@ impl BridgeSession {
         let headless = self.headless_mut()?;
         let before = headless.snapshot();
         let outcome = headless.play(&args.code);
-        let warnings = headless.warnings().to_vec();
+        let warnings = if outcome.is_ok() {
+            headless.warnings().to_vec()
+        } else {
+            Vec::new()
+        };
         let response = self.stepped(
             before,
             Vec::new(),

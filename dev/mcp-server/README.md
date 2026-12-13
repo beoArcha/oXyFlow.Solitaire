@@ -43,7 +43,7 @@ One process is one game, and the process runs the code of the build it was start
 | Tool | What it does |
 |---|---|
 | `new_game(cols, rows, game, seed, theme, lang, ascii)` | Starts or restarts the session (`start`); returns the state and text frame. |
-| `step(actions[], include_text)` | Runs one action or a batch of at most 32 actions (`key`, `mouse`, `resize`, `tick`), in order; only the last action carries state (and the text frame when `include_text` is set). Stops at the first failed action and reports `failed_action_index`. |
+| `step(actions[], include_text)` | Runs one action or a batch of at most 32 actions (`key`, `play`, `mouse`, `resize`, `tick`, `action`), in order; only the last action carries state (and the text frame when `include_text` is set). Stops at the first failed action and reports `failed_action_index`. `play` takes one move code from the `legal_moves` of `get_state` and plays it as the player would: counters, sounds, save, undo and the win screen included. A code holds only for the position it was listed for. |
 | `capture_screenshot(format = "png")` | Captures the frame as a PNG (`snapshot`, without advancing a frame): returned as MCP image content, with the file path and the state with its `warnings`. Screenshots are written under a private temp folder with a random name (created on the first capture), which is removed when the server ends. |
 | `get_screen` | Returns the current screen as text content, with the state, `frame_id` and `warnings` in the structured result, without advancing a frame. Between two steps it gives the screen as the last step left it, even when that step asked for no text frame. |
 | `get_state(view = "player", format = "json")` | Returns the export of the game being played (`export`, without advancing a frame) as text content, with the state and its `warnings` in the structured result. The player view hides face-down cards, the stock order, the seed and the move history; the full view shows everything and is sent only on request. The structured state still names the seed, as in every other tool. |
@@ -53,10 +53,10 @@ One process is one game, and the process runs the code of the build it was start
 ## Which tool when
 
 - `new_game` first: it starts the session, and one process holds one game.
-- `step` to play: keys, mouse clicks, `action` ids from the state, `resize`, `tick`. Read the text frame with `include_text` when the words matter; a batch of up to 32 actions keeps the calls down.
+- `step` to play: keys, mouse clicks, `play` codes from `get_state`, `action` ids from the state, `resize`, `tick`. Read the text frame with `include_text` when the words matter; a batch of up to 32 actions keeps the calls down.
 - `get_screen` when the words matter between steps: what the screen says now, where the focus is, what a dialog asks — without advancing the frame and without asking for a picture. Two calls in a row give the same text; after a `step` without `include_text` it gives the screen that step left.
 - `capture_screenshot` when the look matters: layout, colour, a focus marker or a picture around a dialog. Text alone cannot show them.
-- `get_state` when the rules of the position matter: every pile, the legal moves as codes, the counters. The default view shows what a player may see; ask for `view: "full"` only when the check needs the hidden cards, the stock order, the seed or the move history.
+- `get_state` when the rules of the position matter: every pile, the legal moves as codes, the counters. `step` with `play` and one of those codes plays it. The default view shows what a player may see; ask for `view: "full"` only when the check needs the hidden cards, the stock order, the seed or the move history.
 - `get_logs` when a step failed and its answer was not kept: the last responses are still there.
 - `quit` to end the process; closing the client's input ends it too.
 
