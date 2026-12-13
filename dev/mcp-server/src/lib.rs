@@ -4,6 +4,7 @@
 //! and forwards commands as [`serde_json::Value`] to [`BridgeHandler`].
 
 mod error;
+mod offered;
 mod server;
 #[cfg(test)]
 mod tests;
@@ -12,6 +13,7 @@ mod tools;
 use serde_json::Value;
 
 pub use error::McpError;
+pub use offered::OfferedNames;
 pub use server::serve_stdio;
 
 /// Bridge command executor injected by the host application.

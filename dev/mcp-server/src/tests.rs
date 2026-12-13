@@ -6,7 +6,16 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::runtime::Builder;
 use tokio::task::LocalSet;
 
+use crate::offered::{OfferedNames, apply_offered};
 use crate::server::serve_transport;
+
+fn offered() -> OfferedNames {
+    OfferedNames {
+        games: vec!["made-up-game".to_owned()],
+        themes: vec!["made-up-theme".to_owned()],
+        langs: vec!["xx-XX".to_owned()],
+    }
+}
 
 #[test]
 fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
@@ -40,6 +49,7 @@ fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
                         })
                     }
                 },
+                offered(),
                 server_io,
             )
             .await
@@ -76,6 +86,22 @@ fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
             names,
             vec!["capture_screenshot", "get_logs", "get_state", "new_game", "quit", "step"]
         );
+        let new_game_tool = tools
+            .iter()
+            .find(|tool| tool["name"] == "new_game")
+            .unwrap();
+        let properties = &new_game_tool["inputSchema"]["properties"];
+        assert_eq!(
+            properties["game"]["enum"],
+            json!(["made-up-game", Value::Null]),
+            "the game enum carries what the host handed over, plus null: {new_game_tool}"
+        );
+        assert_eq!(
+            properties["theme"]["enum"],
+            json!(["made-up-theme", Value::Null])
+        );
+        assert_eq!(properties["lang"]["enum"], json!(["xx-XX", Value::Null]));
+        assert_eq!(properties["game"]["type"], json!(["string", "null"]));
 
         let new_game = r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"new_game","arguments":{"game":"klondike","seed":12345}}}"#;
         write_half.write_all(new_game.as_bytes()).await.unwrap();
@@ -132,6 +158,7 @@ fn server_maps_bridge_error_to_is_error_and_exits_on_eof() {
                         "warnings": []
                     })
                 },
+                offered(),
                 server_io,
             )
             .await
@@ -212,6 +239,7 @@ fn server_step_capture_and_get_logs_via_injected_handler() {
                         }),
                     }
                 },
+                offered(),
                 server_io,
             )
             .await
@@ -354,6 +382,7 @@ fn server_get_state_maps_validates_and_returns_the_export_as_text() {
                         _ => json!({ "frame_id": 7, "ok": true, "events": [], "warnings": [] }),
                     }
                 },
+                offered(),
                 server_io,
             )
             .await
@@ -470,6 +499,23 @@ fn serve_outcome_maps_join_error_to_a_task_error_and_clean_endings_to_ok() {
         assert!(serve_outcome(Ok(QuitReason::Closed)).is_ok());
         assert!(serve_outcome(Ok(QuitReason::Cancelled)).is_ok());
     });
+}
+
+#[test]
+fn apply_offered_refuses_a_schema_without_the_property() {
+    let mut schema = serde_json::Map::new();
+    schema.insert(
+        "properties".to_owned(),
+        json!({ "game": { "type": ["string", "null"] } }),
+    );
+    let result = apply_offered(&mut schema, &offered());
+    assert!(
+        matches!(
+            result,
+            Err(crate::McpError::MissingSchemaProperty { ref field, .. }) if field == "theme"
+        ),
+        "a schema without a theme property must refuse: {result:?}"
+    );
 }
 
 fn decode_base64(text: &str) -> Vec<u8> {

@@ -18,13 +18,13 @@ pub struct NewGameArgs {
     pub cols: Option<u16>,
     /// Terminal height in rows (default 40).
     pub rows: Option<u16>,
-    /// `"menu"` (the default) or a variant slug: `"klondike"`, `"klondike_three"`, `"spider"`, `"spider_two"`, `"spider_four"`, `"freecell"`, `"pyramid"`, `"pyramid_classic"`, `"yukon"`, `"yukon_russian"`, `"yukon_alaska"`, `"yukon_moosehide"`, `"yukon_australian"`, `"golf"`, `"tripeaks"`.
+    /// Game to start: the main menu (the default) or a variant slug. An unknown name is answered with the valid ones.
     pub game: Option<String>,
     /// Optional RNG seed for deterministic deals.
     pub seed: Option<u64>,
-    /// Theme name (`"dark"`, `"light"`, `"high_contrast"`, `"monokai"`, `"dracula"`).
+    /// Theme to start with (a built-in default when omitted). An unknown name is answered with the valid ones.
     pub theme: Option<String>,
-    /// Locale tag such as `"en-US"` or `"pl-PL"`.
+    /// Interface language to start with (the source locale when omitted). An unknown name is answered with the valid ones.
     pub lang: Option<String>,
     /// Draw cards with ASCII characters only.
     pub ascii: Option<bool>,
