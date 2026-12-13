@@ -17,8 +17,8 @@ pub(crate) use child::ChildGameLauncher;
 pub(crate) const GAME_QUIT_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// Maximum time the server waits for one bridge JSON line from a running game before declaring it
-/// dead and killing it.
-pub(crate) const GAME_RESPONSE_TIMEOUT: Duration = Duration::from_secs(10);
+/// dead and killing it: long enough for a screenshot of a debug build while another build runs.
+pub(crate) const GAME_RESPONSE_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// Local (non-`Send`) boxed future returned by async traits on the server's `LocalSet`.
 pub(crate) type BoxLocalFuture<'a, T> = Pin<Box<dyn Future<Output = T> + 'a>>;

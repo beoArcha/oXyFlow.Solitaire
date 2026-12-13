@@ -222,6 +222,10 @@ fn hanging_game_answers_ping_times_out_as_dead_and_new_game_replaces_it() {
             ping_resp.get("result").is_some(),
             "ping must be answered while the game hangs: {ping_resp}"
         );
+        assert!(
+            !client.has_received(hang_id),
+            "ping must be answered before the hung call times out"
+        );
 
         let hang_resp = client.recv_id(hang_id).await;
         assert_eq!(hang_resp["result"]["isError"], true);

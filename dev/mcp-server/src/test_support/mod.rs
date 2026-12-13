@@ -367,6 +367,11 @@ impl McpClient {
         }
     }
 
+    /// Whether the answer to `id` already came while another one was awaited.
+    pub(crate) fn has_received(&self, id: u64) -> bool {
+        self.buffered.contains_key(&id)
+    }
+
     pub(crate) async fn close(mut self) {
         self.writer.shutdown().await.unwrap();
     }

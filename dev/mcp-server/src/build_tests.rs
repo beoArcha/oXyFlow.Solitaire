@@ -66,6 +66,10 @@ fn initialize_ping_tools_list_and_get_logs_answer_while_initial_build_runs() {
         let ping_id = client.send_request("ping", None).await;
         let ping_resp = client.recv_id(ping_id).await;
         assert!(ping_resp.get("result").is_some(), "{ping_resp}");
+        assert!(
+            !client.has_received(wait_id),
+            "ping must be answered before the wait for the build ends"
+        );
 
         let wait_resp = client.recv_id(wait_id).await;
         assert_eq!(wait_resp["result"]["isError"], true);

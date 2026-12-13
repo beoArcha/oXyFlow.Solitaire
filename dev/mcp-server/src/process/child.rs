@@ -60,7 +60,7 @@ impl GameProcess {
             .arg("--dev-bridge")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
+            .stderr(Stdio::inherit())
             .spawn()
             .map_err(|source| ProcessError::Spawn {
                 path: copy_path,
