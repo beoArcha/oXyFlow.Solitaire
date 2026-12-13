@@ -14,7 +14,7 @@
 
 mod board;
 mod face;
-mod freecell;
+pub(crate) mod freecell;
 pub(crate) mod golf;
 mod hash;
 pub(crate) mod klondike;

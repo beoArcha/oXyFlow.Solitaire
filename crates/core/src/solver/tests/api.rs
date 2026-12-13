@@ -280,6 +280,10 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         (SPIDER_1, 160, 2, 158),
         (SPIDER_2, 286, 2, 3547),
         (SPIDER_4, 45, 2, 12738),
+        (FREECELL, 128, 2, 257),
+        (BAKERS_GAME, 0, 3, 313),
+        (EIGHT_OFF, 0, 2, 443),
+        (SEAHAVEN_TOWERS, 0, 2, 661),
     ];
     for (variant, seed, prefix_len, expected_nodes) in after_moves {
         let Verdict::Winnable { moves } = solve(variant, seed, budget(variant)) else {
@@ -320,6 +324,10 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         (SPIDER_2, 286, 500),
         (SPIDER_4, 45, 500),
         (SPIDER_4, 44, 16_000),
+        (FREECELL, 128, 100),
+        (BAKERS_GAME, 0, 100),
+        (EIGHT_OFF, 0, 100),
+        (SEAHAVEN_TOWERS, 0, 500),
     ];
     for (variant, seed, cap) in bounded {
         let report = solve_report(variant, seed, SolveBudget::nodes(cap));

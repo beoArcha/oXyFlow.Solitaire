@@ -1,13 +1,12 @@
 //! Validation and execution of Scorpion moves, including the automatic flip of an exposed
 //! face-down card, the one-time stock deal, and automatic collection of complete runs.
 
-use super::setup::EmptyColumn;
 use super::{Column, FOUNDATIONS, STOCK_DEAL, Scorpion};
 use crate::card::{Card, Rank};
 use crate::games::{check_pile_transfer, collect_complete_run, flip_exposed, split_transfer};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
-use crate::rules;
+use crate::rules::{self, EmptyColumn};
 
 impl Scorpion {
     pub(super) fn execute(&mut self, mv: Move) -> Result<(), MoveError> {
