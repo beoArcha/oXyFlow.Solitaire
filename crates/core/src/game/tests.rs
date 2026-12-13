@@ -1,4 +1,4 @@
-﻿use super::*;
+use super::*;
 use std::collections::HashSet;
 
 fn card_ids(game: &dyn Game) -> Vec<u16> {
