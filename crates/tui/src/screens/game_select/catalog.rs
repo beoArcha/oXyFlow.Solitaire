@@ -22,7 +22,7 @@ const fn all_families() -> [Family; GameFamily::ALL.len()] {
 impl Family {
     pub(super) const ALL: [Family; GameFamily::ALL.len()] = all_families();
 
-    pub(super) const fn of(variant: Variant) -> Family {
+    pub(super) fn of(variant: Variant) -> Family {
         Family(variant.family())
     }
 
@@ -45,7 +45,7 @@ impl Family {
 }
 
 /// Whether the game menu marks `variant` with the popularity star.
-pub(super) const fn is_popular(variant: Variant) -> bool {
+pub(super) fn is_popular(variant: Variant) -> bool {
     match variant.family() {
         GameFamily::Klondike | GameFamily::Spider | GameFamily::FreeCell | GameFamily::Pyramid => {
             true

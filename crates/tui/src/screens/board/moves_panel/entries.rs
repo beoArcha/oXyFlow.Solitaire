@@ -34,7 +34,7 @@ pub(crate) enum Requirement {
 
 impl Requirement {
     /// Whether `variant` satisfies the rule requirement (ignoring live settings such as undo).
-    pub(crate) const fn satisfied(self, variant: Variant) -> bool {
+    pub(crate) fn satisfied(self, variant: Variant) -> bool {
         let spec = variant.spec();
         match self {
             Requirement::Always | Requirement::Undo => true,
