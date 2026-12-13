@@ -20,6 +20,8 @@ mod moves;
 pub(crate) mod moves_panel;
 mod moves_reasons;
 mod now;
+#[cfg(feature = "dev")]
+mod play_code;
 mod priority;
 mod state;
 mod status;
@@ -39,6 +41,8 @@ use ratatui::layout::Rect;
 use self::assist::AssistTally;
 use self::cursor::Cursor;
 use self::mouse::Pointer;
+#[cfg(feature = "dev")]
+pub use self::play_code::PlayError;
 pub(in crate::screens::board) use self::state::Pick;
 pub use self::state::{BoardScreen, Start};
 pub use self::winnable::Question;
