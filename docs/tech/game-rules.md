@@ -43,7 +43,8 @@ crates/core/src/
 
 crates/tui/src/
   layout/mod.rs                BoardLayout trait + ColumnsLayout, PyramidLayout, PeaksLayout (P8-83)
-  screens/game_ui.rs           FamilyUi, family_ui(GameFamily), OptionUi, option_ui(OptionId) (P8-83, P8-84)
+  screens/game_ui.rs           names by key, FamilyUi, family_ui(GameFamily) (P8-83)
+  screens/option_ui.rs         OptionUi, option_ui(OptionId) (P8-84)
   screens/variant_ui.rs        variant_ui(Variant): difficulty, hint, goal, slow_to_prove (names derived by key in P8-83)
 ```
 
@@ -185,7 +186,30 @@ P8-80 moved the first eight families this way. Follow these steps in order for a
 
 ## 6. Interface contracts for P8-83 and P8-84
 
-Core knows no text keys and no screen geometry. The interface joins its tables to core by `GameFamily`, `Variant::rules().key()` and `OptionId`.
+Core knows no text keys and no screen geometry. The interface joins its tables to core by `GameFamily`, `Variant::rules().key()` and `OptionId`. The structure below was prepared on 2026-12-13; the code follows later.
+
+### Pull requests
+
+| Pull request | Scope | Waits for |
+|---|---|---|
+| 1 | P8-83a: names by key | nothing |
+| 2 | P8-83b, c, d: boards, `family_ui`, the fanned waste | pull request 1 |
+| 3 | P8-84: options from their definitions, in a file of its own (`screens/option_ui.rs`) | nothing; runs beside 1 and 2 |
+
+Pull requests 1 and 3 both touch `screens/mod.rs` (one `mod` line each) and `board/header.rs` (different functions). The second one to merge updates `architecture.md`.
+
+### Names by key (`crates/tui/src/screens/game_ui.rs`, P8-83a)
+
+```rust
+pub fn variant_label_key(variant: Variant) -> String;   // common.variant.<key>
+pub fn family_title_key(family: GameFamily) -> String;  // menu.family.<key>
+pub fn rules_name_key(family: GameFamily) -> String;    // rules.game.<key>
+```
+
+- They replace `VariantUi::label_key`, the `variant_label_key` of `screens/mod.rs`, `title_key` of `game_select/catalog.rs` and `name_key` of `how_to_play/state.rs`. The callers pass `&key` to `t`; `Heading::title_key` becomes a `Cow`, because the favourites heading keeps a fixed key.
+- No locale key is renamed: all nine offered locales already have these keys for every variant and family.
+- The achievements work the same way: every one of the 21 keys is `achievements.item.<id>.name` or `achievements.item.<id>.condition`. `ACHIEVEMENT_KEYS` in `events/achievements.rs` goes; the two functions ask `find(id)` and put the key together, so an unknown identifier still gives `None`.
+- The test comes first: in every `Locale::offered()` each key put together has a text that is not the key itself, and the names of two variants or two families differ. A missing text shows on screen as its key, and no snapshot in another language would notice.
 
 ### `BoardLayout` (`crates/tui/src/layout/mod.rs`, P8-83b)
 
@@ -203,20 +227,39 @@ pub trait BoardLayout: Sync {
 }
 ```
 
-Three unit-struct implementations (`ColumnsLayout`, `PyramidLayout`, `PeaksLayout`) wrap today's `columns::compute`, `pyramid::compute` and `tripeaks::compute`. `columns::compute` checks `facts.stock == StockKind::DrawToWaste && facts.draw_count > 1` for the fanned waste instead of naming Klondike.
+- Three unit structs, `ColumnsLayout`, `PyramidLayout` and `PeaksLayout`, wrap today's `columns::compute`, `pyramid::compute` and `tripeaks::compute`.
+- `layout` never imports `screens`. `compute_for_scale` takes a `&dyn BoardLayout` in place of its `match` on the family, calls it and clamps the result; its two callers, `board/state.rs` and `board/zoom.rs`, pass `family_ui(variant.family()).board`.
+- `compute`, `compute_within` and `compute_with` are called by tests only. They move to the test support.
+- The call through the trait happens once for each drawn frame, which costs nothing that can be measured.
 
-### `FamilyUi` and `OptionUi` (`crates/tui/src/screens/game_ui.rs`, P8-83c and P8-84a)
+### The fanned waste (`crates/tui/src/layout/columns.rs`, P8-83d)
+
+`facts.stock == StockKind::DrawToWaste && facts.draw_count > 1` takes the place of the comparison with Klondike. Only Klondike with three cards meets it today. A test covers that variant with three cards in the waste, and one game that draws one card.
+
+### `FamilyUi` (`crates/tui/src/screens/game_ui.rs`, P8-83c)
 
 ```rust
 pub struct FamilyUi {
     pub popular: bool,
     pub board: &'static dyn BoardLayout,
     pub page: &'static Page,
-    pub achievement_keys: (&'static str, &'static str),
 }
 
 pub fn family_ui(family: GameFamily) -> &'static FamilyUi { /* exhaustive match on GameFamily */ }
+```
 
+| Family | `popular` | `board` |
+|---|---|---|
+| Klondike, Spider, FreeCell | yes | columns |
+| Pyramid | yes | pyramid |
+| Yukon, Scorpion, Golf | no | columns |
+| TriPeaks | no | peaks |
+
+`page` is the rules page of the family in `how_to_play/pages/data.rs`. The table replaces `is_popular` in `game_select/catalog.rs`, the `match` of `layout/mod.rs` and `page()` in `how_to_play/pages.rs`.
+
+### `OptionUi` (`crates/tui/src/screens/option_ui.rs`, P8-84a)
+
+```rust
 pub struct OptionUi {
     pub label_key: &'static str,
     pub description_key: &'static str,
@@ -229,7 +272,28 @@ pub struct OptionUi {
 pub const fn option_ui(id: OptionId) -> &'static OptionUi { /* exhaustive match on OptionId */ }
 ```
 
-Variant and family display names are built from their stable keys (`common.variant.<key>`, `menu.family.<key>`, `rules.game.<key>`), guarded by a test checking every constructed key exists in every offered locale (P8-83a). A test checks that every `OptionDef` has `value_keys.len() == header_keys.len() == def.values.as_strs().len()` (P8-84a).
+| Option | Row (`settings.row.*`, `settings.desc.*`) | Values (`settings.game_option.*`) | Header (`board.header.option.*`) |
+|---|---|---|---|
+| `KlondikePasses` | `klondike_passes` | `passes_unlimited`, `passes_three`, `passes_one` | –, `passes_three`, `passes_one` |
+| `KlondikeAnyEmpty` | `klondike_empty_column` | `king_only`, `any_card` | –, `any_empty` |
+| `SpiderDealEmpty` | `spider_deal` | `columns_filled`, `any_time` | –, `spider_deal` |
+| `FreeCellCells` | `freecell_cells` | `cells_four`, `cells_three`, `cells_two`, `cells_one` | –, `freecell_cells_three`, `freecell_cells_two`, `freecell_cells_one` |
+| `GolfWrap` | `golf_wrap` | `not_adjacent`, `adjacent` | –, `golf_wrap` |
+| `GolfKingStops` | `golf_king_stops` | `queen_follows`, `nothing_follows` | –, `golf_king_stops` |
+| `TriPeaksNoWrap` | `tripeaks_wrap` | `adjacent`, `not_adjacent` | –, `tripeaks_no_wrap` |
+
+### Settings and header from the definitions (P8-84b and c)
+
+- `Field::GameOption(OptionId)` takes the place of `GameOptionField`, which goes together with its lists of values.
+- The rows of the Gameplay tab are the definitions of all games in the order of `Variant::ALL`, each option once. That is today's order; a test pins the seven.
+- The next value is `(index + 1) % count` and the previous one `(index + count - 1) % count`, applied with `OptionDef::apply`. The order of the definitions is the order the tab steps through today.
+- The header asks the options of the variant on the table and shows `header_keys[index]` when there is one, so an option of another game can never appear.
+
+### What a snapshot does not show
+
+- A wrong order in `value_keys` or `header_keys` compiles and passes the snapshots of the default settings. A test checks the text of every value, not only of the default.
+- The snapshots of a fresh deal have an empty waste, so they say nothing about the fan.
+- One variant of each family is looked at on the real board at 100 × 30 and 160 × 50 (`--dev-bridge`).
 
 ---
 
