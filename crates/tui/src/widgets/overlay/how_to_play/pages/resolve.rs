@@ -1,20 +1,22 @@
 //! Which template key a page line uses under the game options: a line that only the default rules
 //! show disappears or names the rule that is on instead.
 
-use oxysol_core::{FreeCellCells, GameOptions, StockPasses};
-
-use super::super::state::Rules;
+use oxysol_core::{FreeCellCells, GameFamily, GameOptions, StockPasses};
 
 /// Resolves a template key of `rules` under `options`, returning `None` when a default-only line
 /// does not apply to the active rules.
-pub fn resolve_key(rules: Rules, options: GameOptions, key: &'static str) -> Option<&'static str> {
+pub fn resolve_key(
+    rules: GameFamily,
+    options: GameOptions,
+    key: &'static str,
+) -> Option<&'static str> {
     match rules {
-        Rules::Klondike => resolve_klondike(options, key),
-        Rules::Spider => resolve_spider(options, key),
-        Rules::FreeCell => resolve_freecell(options, key),
-        Rules::Golf => resolve_golf(options, key),
-        Rules::TriPeaks => resolve_tripeaks(options, key),
-        Rules::Pyramid | Rules::Yukon | Rules::Scorpion => Some(key),
+        GameFamily::Klondike => resolve_klondike(options, key),
+        GameFamily::Spider => resolve_spider(options, key),
+        GameFamily::FreeCell => resolve_freecell(options, key),
+        GameFamily::Golf => resolve_golf(options, key),
+        GameFamily::TriPeaks => resolve_tripeaks(options, key),
+        GameFamily::Pyramid | GameFamily::Yukon | GameFamily::Scorpion => Some(key),
     }
 }
 

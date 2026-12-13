@@ -1,10 +1,9 @@
 //! The text of a page as display rows: section headings, word-wrapped paragraphs and bullets, and
 //! the controls with their keys read from the key table, so a rebound key shows up here too.
 
-use oxysol_core::GameOptions;
+use oxysol_core::{GameFamily, GameOptions};
 
 use super::pages::{Control, page, resolve_key};
-use super::state::Rules;
 use crate::action::{Action, BoardCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::input::{binding_for, primary_key};
@@ -107,7 +106,7 @@ fn push_heading(rows: &mut Vec<Row>, key: &str) {
 
 fn push_paragraphs(
     rows: &mut Vec<Row>,
-    rules: Rules,
+    rules: GameFamily,
     options: GameOptions,
     keys: &[&'static str],
     bullets: bool,
@@ -162,31 +161,31 @@ fn push_controls(
 
 /// Every row of the page of `rules` at the default interface scale with default options.
 #[cfg(test)]
-pub fn rows(rules: Rules) -> Vec<Row> {
+pub fn rows(rules: GameFamily) -> Vec<Row> {
     rows_for(rules, TEXT_WIDTH)
 }
 
 /// Every row of the page of `rules` under `options` at the default interface scale.
 #[cfg(test)]
-pub fn rows_with_options(rules: Rules, options: GameOptions) -> Vec<Row> {
+pub fn rows_with_options(rules: GameFamily, options: GameOptions) -> Vec<Row> {
     rows_for_options(rules, options, TEXT_WIDTH)
 }
 
 /// Every row of the page of `rules` with default options, word-wrapped to `text_width` columns.
 #[cfg(test)]
-pub fn rows_for(rules: Rules, text_width: usize) -> Vec<Row> {
+pub fn rows_for(rules: GameFamily, text_width: usize) -> Vec<Row> {
     rows_for_options(rules, GameOptions::DEFAULT, text_width)
 }
 
 /// Every row of the page of `rules` under `options`, word-wrapped to `text_width` columns.
 #[cfg(test)]
-pub fn rows_for_options(rules: Rules, options: GameOptions, text_width: usize) -> Vec<Row> {
+pub fn rows_for_options(rules: GameFamily, options: GameOptions, text_width: usize) -> Vec<Row> {
     rows_for_mode(rules, options, WasteKey::Automatic, text_width)
 }
 
 /// Every row of the page of `rules` under `options` and `waste_key`, word-wrapped to `text_width`.
 pub fn rows_for_mode(
-    rules: Rules,
+    rules: GameFamily,
     options: GameOptions,
     waste_key: WasteKey,
     text_width: usize,

@@ -13,7 +13,7 @@ Exit criteria:
 - the code review, P8-13 to P8-16, is DONE (decision T-57);
 - the nine small cards from phase 9, P7-01, P9-05, P9-07 and P9-17 to P9-22, are DONE (decision T-84);
 - the listen buttons of the Sound tab, P8-72 and P8-73, are DONE (decision T-86);
-- the MCP cards P8-74 to P8-78 and the analysis O-185 are DONE (decision T-87);
+- the MCP cards P8-74 to P8-78 and P8-86 and the analysis O-185 are DONE (decisions T-87 and T-90);
 - the cards for one place that knows the games, P8-79 to P8-85, are DONE (decision T-88);
 - the changes to the integration, e2e, architecture and engine tests, P8-22 and P8-26 to P8-28, are DONE (decisions T-58 and T-64);
 - the faster checks P8-47, P8-49 and P8-50 are DONE (decision T-66);
@@ -253,7 +253,7 @@ gate P8-07.
   it covers their variants too; since T-70 the end of the strangler migration). It takes in the former O-138 (decision
   T-60). It does not wait for any new game's solver.
 - **Depends on:** O-134, P6-14, P6-15, P6-16, P6-17, P7-13, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61
-- **Files:** `crates/core/src/solver/**`, `crates/core/src/curated/table.rs`, `crates/core/tests/curated_seeds.rs`,
+- **Files:** `crates/core/src/solver/**`, `crates/core/src/curated/{mod,table}.rs`, `crates/core/tests/curated_seeds.rs`,
   `xtask/src/**` (the command that writes the curated table), `docs/tech/architecture.md` (the solver contract),
   `docs/tech/decisions.md` (T-29, T-49), tests
 - **Scope:** two PRs.
@@ -272,6 +272,8 @@ gate P8-07.
     of the score in T-49: the positions (E) and the length of the solution (L). Check on some deals of each level that
     the order still makes sense to a player; if it does not, propose another measure in the report instead of changing
     T-49. Then `PROOF_BUDGET_FACTOR` in `curated_seeds.rs` goes away.
+  - **The key of the curated table** (from P8-85, decision T-90): the generated table names a variant by its stable key
+    (`"yukon_russian"`), so the two matches in `xtask/src/curated_seeds/render.rs` go. A test finds the variant of every key.
 - **Acceptance:**
   - The first PR changes no behaviour: identical verdicts and exact node counts across all variants and options on the
     recorded seeds; `size_of` of every stored code not larger than before (asserted in tests); `solver_perf.rs` average
@@ -1851,7 +1853,8 @@ instead of by layer, so that a small model can do most of it.
 
 Order: **P8-79 → P8-80 → P8-81**, and only then the solver cards of lane C, from P6-15 on. P8-82 → P8-83 → P8-84 change only
 the interface: P8-82 waits for nothing and can run beside P8-79; P8-83 and P8-84 wait for P8-81 and run beside the solver
-cards. P8-85 is the last and waits for O-137. Since T-89 the MCP cards, with P8-77 right after P8-81, come before P8-82 to P8-85.
+cards. P8-85 is the last and, since T-90, no longer waits for O-137. Since T-89 the MCP cards, with P8-77 right after P8-81, and then P8-86, come
+before P8-82 to P8-85; a card that is ready may still merge earlier.
 
 ### How these cards are worked
 
@@ -1929,7 +1932,8 @@ A large model writes the shape once; a small model fills it in, in small steps t
 - **Depends on:** P8-80
 - **Files:** `crates/core/src/game/**`, `crates/core/src/solver/{mod,recipe,position_search}.rs`,
   `crates/core/src/solver/freecell/{mod,layout}.rs`, `crates/core/src/solver/klondike/position.rs`,
-  `crates/core/src/achievements/**`, `crates/core/src/notation/pile.rs`, `crates/core/tests/playout/options.rs`,
+  `crates/core/src/achievements/**`, `crates/core/src/notation/pile.rs`, `crates/core/tests/playout/options.rs`, the solver tests that name
+  a deleted constant,
   `crates/tui/src/solver.rs`, callers that the compiler names because a function is no longer `const`, `docs/tech/architecture.md`
 - **Scope:**
   - **a) One dispatch.** `Variant::rules()`, written by the list of names, is the only `match` from a variant to its rules;
@@ -1999,15 +2003,34 @@ A large model writes the shape once; a small model fills it in, in small steps t
 
 - **Owner:** Small
 - **Priority:** P3. May wait without harm.
-- **Depends on:** P8-83, P8-84, O-137
-- **Files:** `crates/core/src/game/catalog.rs` (new), `crates/core/src/curated/{mod,table}.rs`,
-  `crates/tui/src/app/deps.rs`, `crates/tui/src/screens/{game_select/rows,stats/summary}.rs`, `xtask/src/curated_seeds/**`, tests
+- **Depends on:** P8-83, P8-84
+- **Files:** `crates/core/src/game/catalog.rs` (new), `crates/tui/src/app/deps.rs`,
+  `crates/tui/src/screens/{game_select/rows,stats/summary}.rs`, `xtask/src/curated_seeds/**` (the scan over all games), tests
 - **Scope:**
   - **a)** `Catalog`, a small value with the families, handed by the composition root to the code that walks over all games (menu,
     statistics, curated scan). Code that has one game in its hand keeps asking the variant.
-  - **b)** The curated table uses the stable key of the variant; the two matches in `render.rs` go. The seeds do not change.
-  - **c)** The copies in the tests, rows 73, 75, 77, 79, 80, 80b and 80c of the inventory.
+  - **b)** The copies in the tests, rows 73, 75, 77, 79, 80, 80b and 80c of the inventory.
 - **Acceptance:** the inventory of O-185 is searched again with its own patterns, and the report names every list that is left and why.
+
+### P8-86 — MCP: the server answers before the client gives up
+
+- **Owner:** Small (reviewer Opus)
+- **Priority:** P1 after P8-81 and P8-77, before the other cards of this section. Owner request 2026-12-13 (decision T-90).
+- **Depends on:** P8-77
+- **Files:** `.mcp.json`, `dev/mcp-server/README.md`, `docs/tech/dev-bridge.md`; what starts the server, as step a decides
+- **Problem:** `.mcp.json` starts the server with `cargo run`, so the client waits for the build. Claude Code gives up after 30
+  seconds, and after most changes to the code the build takes longer (1 min 49 s after a morning of merges, 2026-12-13). On that
+  day the server did not connect to the orchestrator's session once.
+- **Scope:**
+  - **a) Analysis first, reviewed before any code.** Measure the start without a change, after a change in `crates/core` and in an empty
+    `target/mcp`. Compare at least: a longer limit in the configuration of the client, if clients offer one; a build made beforehand by
+    something that runs anyway; a small starter that answers the client at once and builds behind it. Take the simplest
+    one that works on Windows, Linux and macOS.
+  - **b)** The chosen way, with no machine path in `.mcp.json`.
+  - **c)** The answer of `new_game` says which code the server runs (the commit, and whether files were changed after it), so that nobody
+    checks a screen of old code without knowing it.
+- **Acceptance:** after a change in `crates/core`, a client with a limit of 30 seconds connects and lists the tools; a build that fails
+  reaches the client as a clear error; nothing but the protocol is written to `stdout`.
 
 ## From phase 9 (2026-12-12)
 
