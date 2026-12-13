@@ -170,22 +170,16 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
 
 #[cfg(test)]
 mod tests {
-    use oxysol_core::GameFamily;
-
     use super::*;
     use crate::screens::variant_label_key;
     use crate::solver::slow_to_prove;
-    use crate::widgets::overlay::Rules;
 
     #[test]
-    fn variant_ui_agrees_with_accessors_and_rules_pages() {
-        assert_eq!(GameFamily::ALL.map(Rules::from_family), Rules::ALL);
+    fn variant_ui_agrees_with_the_accessors() {
         for variant in Variant::ALL {
             let ui = variant_ui(variant);
             assert_eq!(variant_label_key(variant), ui.label_key, "{variant:?}");
             assert_eq!(slow_to_prove(variant), ui.slow_to_prove, "{variant:?}");
-            let expected_rules = Rules::from_family(variant.family());
-            assert_eq!(Rules::of(variant), expected_rules, "{variant:?}");
         }
     }
 }

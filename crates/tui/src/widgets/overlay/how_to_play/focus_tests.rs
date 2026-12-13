@@ -1,5 +1,6 @@
 //! Key groups, accessibility without color, and footer behavior on the Rules tab.
 
+use oxysol_core::GameFamily;
 use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
@@ -106,10 +107,10 @@ fn left_and_right_switch_the_game_from_the_rules_text_in_every_locale() {
         assert_eq!(state(&h).scroll, 1, "{locale:?}");
 
         h.press(KeyCode::Right);
-        assert_eq!(state(&h).rules, Rules::Spider, "{locale:?}");
+        assert_eq!(state(&h).rules, GameFamily::Spider, "{locale:?}");
         assert_eq!(state(&h).scroll, 0, "{locale:?}");
-        let spider = i18n::t(Rules::Spider.name_key());
-        let spider_text = content::rows(Rules::Spider)[0].text.clone();
+        let spider = i18n::t(name_key(GameFamily::Spider));
+        let spider_text = content::rows(GameFamily::Spider)[0].text.clone();
         let rendered = h.text();
         assert!(
             rendered.contains(&format!("[{spider}]")),
@@ -121,8 +122,8 @@ fn left_and_right_switch_the_game_from_the_rules_text_in_every_locale() {
         );
 
         h.press(KeyCode::Left);
-        assert_eq!(state(&h).rules, Rules::Klondike, "{locale:?}");
-        let klondike = i18n::t(Rules::Klondike.name_key());
+        assert_eq!(state(&h).rules, GameFamily::Klondike, "{locale:?}");
+        let klondike = i18n::t(name_key(GameFamily::Klondike));
         assert!(
             h.text().contains(&format!("[{klondike}]")),
             "{locale:?}: missing [{klondike}]"

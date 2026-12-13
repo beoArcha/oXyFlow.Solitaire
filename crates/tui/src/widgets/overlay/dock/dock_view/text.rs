@@ -7,11 +7,11 @@ use super::super::command_text;
 use crate::app::Screen;
 use crate::settings::WasteKey;
 use crate::widgets::overlay::help;
-use crate::widgets::overlay::how_to_play::Rules;
 use crate::widgets::overlay::how_to_play::content::{self, Kind, Row};
 use crate::widgets::overlay::nav::HelpWindow;
 use crate::widgets::overlay::tabs::HelpTab;
 use crate::widgets::text::wrap;
+use oxysol_core::GameFamily;
 
 const DETAIL_INDENT: &str = "  ";
 const KEY_COLUMN: usize = 12;
@@ -117,7 +117,12 @@ fn keys_body(scope: Screen, waste_key: WasteKey, width: usize) -> Vec<Row> {
     rows
 }
 
-fn rules_body(rules: Rules, options: GameOptions, waste_key: WasteKey, width: usize) -> Vec<Row> {
+fn rules_body(
+    rules: GameFamily,
+    options: GameOptions,
+    waste_key: WasteKey,
+    width: usize,
+) -> Vec<Row> {
     let mut rows = Vec::new();
     let mut detail = false;
     for row in content::rows_for_mode(rules, options, waste_key, content::TEXT_WIDTH) {

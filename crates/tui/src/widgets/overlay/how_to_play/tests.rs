@@ -1,7 +1,7 @@
 //! Unit tests of the window's state, text and key handling. Drawing, the entry points and the
 //! mouse are tested through the application in `render_tests.rs`.
 
-use oxysol_core::{DrawCount, GameOptions, PyramidRules, SuitCount, Variant};
+use oxysol_core::{DrawCount, GameFamily, GameOptions, PyramidRules, SuitCount, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::layout::Rect;
 
@@ -25,13 +25,13 @@ fn press(state: &mut HowToPlay, code: KeyCode) -> Option<Effect> {
 #[test]
 fn every_variant_maps_to_the_page_of_its_game() {
     let cases = [
-        (Variant::Klondike(DrawCount::Three), Rules::Klondike),
-        (Variant::Spider(SuitCount::Two), Rules::Spider),
+        (Variant::Klondike(DrawCount::Three), GameFamily::Klondike),
+        (Variant::Spider(SuitCount::Two), GameFamily::Spider),
         (
             Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
-            Rules::FreeCell,
+            GameFamily::FreeCell,
         ),
-        (Variant::Pyramid(PyramidRules::Classic), Rules::Pyramid),
+        (Variant::Pyramid(PyramidRules::Classic), GameFamily::Pyramid),
     ];
     for (variant, rules) in cases {
         assert_eq!(
@@ -40,26 +40,26 @@ fn every_variant_maps_to_the_page_of_its_game() {
         );
     }
     for variant in Variant::ALL {
-        assert!(Rules::ALL.contains(&Rules::of(variant)), "{variant:?}");
+        assert!(GameFamily::ALL.contains(&variant.family()), "{variant:?}");
     }
 }
 
 #[test]
 fn switching_wraps_around_and_returns_to_the_top() {
-    let mut state = HowToPlay::new(Rules::Klondike);
+    let mut state = HowToPlay::new(GameFamily::Klondike);
     state.scroll_by(5);
     state.switch(true);
-    assert_eq!(state, HowToPlay::new(Rules::Spider));
+    assert_eq!(state, HowToPlay::new(GameFamily::Spider));
     state.switch(false);
     state.switch(false);
-    assert_eq!(state, HowToPlay::new(Rules::TriPeaks));
+    assert_eq!(state, HowToPlay::new(GameFamily::TriPeaks));
     state.switch(true);
-    assert_eq!(state.rules, Rules::Klondike);
+    assert_eq!(state.rules, GameFamily::Klondike);
 }
 
 #[test]
 fn scrolling_stays_inside_the_text() {
-    for rules in Rules::ALL {
+    for rules in GameFamily::ALL {
         let mut state = HowToPlay::new(rules);
         assert!(state.max_scroll() > 0, "{rules:?} fits without scrolling");
         state.scroll_by(-3);
@@ -77,7 +77,7 @@ fn scrolling_stays_inside_the_text() {
 
 #[test]
 fn keys_scroll_switch_and_close() {
-    let mut state = HowToPlay::new(Rules::Klondike);
+    let mut state = HowToPlay::new(GameFamily::Klondike);
     assert_eq!(press(&mut state, KeyCode::Down), None);
     assert_eq!(state.scroll, 1);
     assert_eq!(press(&mut state, KeyCode::Char('j')), None);
@@ -95,12 +95,12 @@ fn keys_scroll_switch_and_close() {
     assert_eq!(state.scroll, 0);
 
     assert_eq!(press(&mut state, KeyCode::Right), None);
-    assert_eq!(state.rules, Rules::Spider);
+    assert_eq!(state.rules, GameFamily::Spider);
     assert_eq!(press(&mut state, KeyCode::Left), None);
     assert_eq!(press(&mut state, KeyCode::Left), None);
-    assert_eq!(state.rules, Rules::TriPeaks);
+    assert_eq!(state.rules, GameFamily::TriPeaks);
     assert_eq!(press(&mut state, KeyCode::Right), None);
-    assert_eq!(state.rules, Rules::Klondike);
+    assert_eq!(state.rules, GameFamily::Klondike);
 
     for code in [KeyCode::Esc, KeyCode::Enter, KeyCode::Char(' ')] {
         assert_eq!(press(&mut state, code), Some(Effect::None), "{code:?}");
@@ -114,7 +114,7 @@ fn keys_scroll_switch_and_close() {
 fn every_row_fits_the_text_width_in_both_locales() {
     for locale in Locale::offered() {
         i18n::set_locale(locale);
-        for rules in Rules::ALL {
+        for rules in GameFamily::ALL {
             for row in content::rows(rules) {
                 let width = row.lead.chars().count() + row.text.chars().count();
                 assert!(width <= TEXT_WIDTH, "{rules:?} {}: {width}", row.text);
@@ -128,7 +128,7 @@ fn every_row_fits_the_text_width_in_both_locales() {
 fn every_page_is_written_in_both_locales_without_loose_placeholders() {
     for locale in Locale::offered() {
         i18n::set_locale(locale);
-        for rules in Rules::ALL {
+        for rules in GameFamily::ALL {
             let rows = content::rows(rules);
             let headings = rows.iter().filter(|row| row.kind == Kind::Heading).count();
             assert_eq!(headings, 5, "{rules:?}");
@@ -137,7 +137,7 @@ fn every_page_is_written_in_both_locales_without_loose_placeholders() {
                 assert!(!text.contains("rules."), "{locale:?} missing text: {text}");
                 assert!(!text.contains('{'), "{locale:?} placeholder: {text}");
             }
-            assert_ne!(i18n::t(rules.name_key()), rules.name_key());
+            assert_ne!(i18n::t(name_key(rules)), name_key(rules));
         }
     }
     i18n::set_locale(Locale::EnUs);
@@ -145,7 +145,7 @@ fn every_page_is_written_in_both_locales_without_loose_placeholders() {
 
 #[test]
 fn controls_list_the_keys_of_the_key_table() {
-    for rules in Rules::ALL {
+    for rules in GameFamily::ALL {
         let rows = content::rows(rules);
         let leads: Vec<&str> = rows
             .iter()
@@ -163,7 +163,7 @@ fn controls_list_the_keys_of_the_key_table() {
 
 #[test]
 fn control_keys_are_the_documented_defaults() {
-    let rows = content::rows(Rules::Klondike);
+    let rows = content::rows(GameFamily::Klondike);
     let leads: Vec<&str> = rows
         .iter()
         .filter(|row| row.kind == Kind::Key)
@@ -185,21 +185,21 @@ fn control_keys_are_the_documented_defaults() {
 
 #[test]
 fn only_games_with_a_stock_list_the_stock_key() {
-    let has_stock_row = |rules: Rules| {
+    let has_stock_row = |rules: GameFamily| {
         content::rows(rules)
             .iter()
             .any(|row| row.kind == Kind::Key && row.lead.trim_end() == "s")
     };
-    assert!(has_stock_row(Rules::Klondike));
-    assert!(has_stock_row(Rules::Spider));
-    assert!(has_stock_row(Rules::Pyramid));
-    assert!(!has_stock_row(Rules::FreeCell));
+    assert!(has_stock_row(GameFamily::Klondike));
+    assert!(has_stock_row(GameFamily::Spider));
+    assert!(has_stock_row(GameFamily::Pyramid));
+    assert!(!has_stock_row(GameFamily::FreeCell));
 }
 
 #[test]
 fn the_scorpion_page_names_the_game_in_every_line_about_the_stock() {
     i18n::set_locale(Locale::EnUs);
-    let page = page(Rules::Scorpion);
+    let page = page(GameFamily::Scorpion);
     let controls = page.controls.iter().map(|control| control.text);
     let lines: Vec<String> = [page.goal, page.layout, page.moves, page.tips]
         .concat()
@@ -218,7 +218,7 @@ fn the_scorpion_page_names_the_game_in_every_line_about_the_stock() {
 
 #[test]
 fn tips_name_the_current_keys_instead_of_hard_coded_ones() {
-    let text: String = content::rows(Rules::Klondike)
+    let text: String = content::rows(GameFamily::Klondike)
         .iter()
         .map(|row| row.text.as_str())
         .collect::<Vec<_>>()

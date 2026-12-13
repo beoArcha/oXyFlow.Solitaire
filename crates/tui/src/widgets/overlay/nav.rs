@@ -5,7 +5,7 @@ use ratatui::Frame;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
-use super::how_to_play::{HowToPlay, Rules};
+use super::how_to_play::HowToPlay;
 use super::tabs::{self, HelpTab};
 use super::{CommandLine, HelpKeys, command_line, help, help_keys, how_to_play};
 use crate::action::Nav;
@@ -17,6 +17,7 @@ use crate::mouse;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::WasteKey;
 use crate::widgets::footer::FooterMap;
+use oxysol_core::GameFamily;
 
 /// The single help window holding its active tab, the three tab states and one waste-key mode.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,7 +41,7 @@ impl HelpWindow {
         Self {
             tab: HelpTab::Keys,
             keys: HelpKeys::new(),
-            rules: HowToPlay::new(Rules::Klondike).reached_from_help(),
+            rules: HowToPlay::new(GameFamily::Klondike).reached_from_help(),
             command_line: CommandLine::new(),
             waste_key: WasteKey::Automatic,
         }
@@ -122,7 +123,7 @@ impl HelpWindow {
     /// Localization key of the active sub-tab's name, if this tab has sub-tabs.
     pub const fn sub_tab_label_key(&self) -> Option<&'static str> {
         match self.tab {
-            HelpTab::Rules => Some(self.rules.rules.name_key()),
+            HelpTab::Rules => Some(how_to_play::name_key(self.rules.rules)),
             HelpTab::Keys | HelpTab::CommandLine => None,
         }
     }

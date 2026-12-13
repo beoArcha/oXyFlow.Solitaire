@@ -22,7 +22,7 @@ mod view;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
-pub use self::state::{HowToPlay, Rules, RulesContext};
+pub use self::state::{HowToPlay, RulesContext, name_key};
 #[cfg(test)]
 pub use self::view::geometry;
 pub use self::view::{draw, geometry_for, text_rows_for};

@@ -3,12 +3,13 @@
 
 use std::time::Instant;
 
+use oxysol_core::GameFamily;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::layout::Rect;
 
 use super::render_tests::{assert_renders_cleanly, timed_board};
 use super::{
-    GraphicsCheck, GuideWindow, HelpTab, HelpWindow, HowToPlay, MovesWindow, QuickOptions, Rules,
+    GraphicsCheck, GuideWindow, HelpTab, HelpWindow, HowToPlay, MovesWindow, QuickOptions,
     TextDialog,
 };
 use crate::action::{Action, Nav};
@@ -32,7 +33,7 @@ fn all_modals() -> Vec<Modal> {
     };
     vec![
         Modal::help(),
-        Modal::Help(HelpWindow::for_rules(HowToPlay::new(Rules::Klondike))),
+        Modal::Help(HelpWindow::for_rules(HowToPlay::new(GameFamily::Klondike))),
         Modal::Help(HelpWindow::for_command_line()),
         Modal::Guide(GuideWindow::new(40)),
         Modal::Moves(MovesWindow::new(Vec::new())),

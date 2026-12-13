@@ -283,7 +283,7 @@ fn clicking_close_at_non_default_scale_hits_scaled_button_across_every_overlay()
         let mut modals = vec![
             Modal::confirm("common.dialog.win_body", Effect::Quit),
             Modal::help(),
-            Modal::Help(HelpWindow::for_rules(HowToPlay::new(Rules::Klondike))),
+            Modal::Help(HelpWindow::for_rules(HowToPlay::new(GameFamily::Klondike))),
             Modal::Help(HelpWindow::for_command_line()),
             Modal::Guide(GuideWindow::new(40)),
             Modal::Moves(MovesWindow::new(vec![entry.clone()])),
@@ -383,7 +383,10 @@ fn every_help_tab_and_rules_row_kind_is_handled_exhaustively() {
     assert_eq!(HelpTab::from_nav(Nav::Help), Some(HelpTab::Keys));
     assert_eq!(HelpTab::from_nav(Nav::Rules), Some(HelpTab::Rules));
 
-    let rules_rows = dock_view::body(&HelpWindow::for_rules(HowToPlay::new(Rules::Klondike)), 30);
+    let rules_rows = dock_view::body(
+        &HelpWindow::for_rules(HowToPlay::new(GameFamily::Klondike)),
+        30,
+    );
     let mut kinds = [false; 3];
     for row in rules_rows {
         match row.kind {
