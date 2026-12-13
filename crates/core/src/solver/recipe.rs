@@ -5,8 +5,9 @@
 //! dispatch in the inner loop.
 
 use crate::game::{GameOptions, StockStatus, Variant};
+use crate::moves::Move;
 use crate::pile::PileSnapshot;
-use crate::solver::search::{self, Hooks, Model, Outcome, Searched, Strategy};
+use crate::solver::search::{self, Hooks, Model, Outcome, PrunedSearched, Searched, Strategy};
 
 /// Snapshot inputs a solver model reads to construct its root position.
 pub(in crate::solver) struct Start<'a> {
@@ -18,6 +19,14 @@ pub(in crate::solver) struct Start<'a> {
 /// How a solver [`Model`] reads its root position from an engine snapshot.
 pub(in crate::solver) trait FromStart: Model + Sized {
     fn from_start(start: &Start<'_>) -> Option<Self>;
+}
+
+/// Pruned search plan whose return type ([`PrunedSearched`]) cannot construct
+/// [`Outcome::Exhausted`](crate::solver::search::Outcome::Exhausted), preserving the P8-60
+/// completeness boundary at compile time.
+pub(in crate::solver) trait PrunedPlan {
+    type Model: FromStart;
+    fn run(root: &Self::Model, prefix: &[Move], budget: u64, hooks: Hooks<'_>) -> PrunedSearched;
 }
 
 type SearchFn = fn(&Start<'_>, u64, Hooks<'_>) -> Searched;
@@ -70,6 +79,12 @@ fn run_best_first<M: FromStart>(start: &Start<'_>, budget: u64, hooks: Hooks<'_>
     run_complete::<M>(Strategy::BestFirst, start, budget, hooks)
 }
 
+fn run_pruned_plan<P: PrunedPlan>(start: &Start<'_>, budget: u64, hooks: Hooks<'_>) -> Searched {
+    run_from_start::<P::Model>(start, budget, hooks, |position, budget, hooks| {
+        search::run_pruned(position, budget, hooks, P::run)
+    })
+}
+
 impl SolverRecipe {
     /// Complete search (`DepthFirst` or `BestFirst`) over `M` with default node budget `budget`.
     pub(in crate::solver) const fn complete<M: FromStart>(strategy: Strategy, budget: u64) -> Self {
@@ -84,6 +99,15 @@ impl SolverRecipe {
     /// a shared plan) with default node budget `budget`.
     pub(in crate::solver) const fn custom(budget: u64, search: SearchFn) -> Self {
         Self { budget, search }
+    }
+
+    /// Pruned search over `P` with default node budget `budget`. Only the shared root gate in
+    /// `search::run_pruned` can prove a position unwinnable; `P::run` returns [`PrunedSearched`].
+    pub(in crate::solver) const fn pruned<P: PrunedPlan>(budget: u64) -> Self {
+        Self {
+            budget,
+            search: run_pruned_plan::<P>,
+        }
     }
 
     /// Default node budget for this variant.

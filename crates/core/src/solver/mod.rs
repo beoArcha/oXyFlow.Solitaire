@@ -23,7 +23,7 @@ mod position_search;
 pub(crate) mod pyramid;
 pub(crate) mod recipe;
 mod search;
-mod spider;
+pub(crate) mod spider;
 #[cfg(test)]
 mod tests;
 pub(crate) mod tripeaks;

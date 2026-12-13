@@ -277,6 +277,9 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         (KLONDIKE_1, 71, 2, 42),
         (KLONDIKE_1, 111, 2, 63),
         (KLONDIKE_3, 156, 2, 45),
+        (SPIDER_1, 160, 2, 158),
+        (SPIDER_2, 286, 2, 3547),
+        (SPIDER_4, 45, 2, 12738),
     ];
     for (variant, seed, prefix_len, expected_nodes) in after_moves {
         let Verdict::Winnable { moves } = solve(variant, seed, budget(variant)) else {
@@ -313,6 +316,10 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         (KLONDIKE_3, 156, 30),
         (KLONDIKE_1, 47, 5_500),
         (KLONDIKE_3, 159, 5_500),
+        (SPIDER_1, 160, 100),
+        (SPIDER_2, 286, 500),
+        (SPIDER_4, 45, 500),
+        (SPIDER_4, 44, 16_000),
     ];
     for (variant, seed, cap) in bounded {
         let report = solve_report(variant, seed, SolveBudget::nodes(cap));

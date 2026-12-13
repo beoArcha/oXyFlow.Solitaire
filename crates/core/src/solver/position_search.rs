@@ -1,11 +1,11 @@
 //! The search of one position, given as the engine shows it: the piles and the stock counters. It
 //! knows no seed and verifies nothing; that is up to the caller.
 
-use crate::game::{GameRules, GolfRules, StockStatus, SuitCount, TriPeaksRules, Variant};
+use crate::game::{GameRules, GolfRules, StockStatus, TriPeaksRules, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::recipe::Start;
 use crate::solver::search::{self, Hooks, Model, Outcome, Searched, Strategy};
-use crate::solver::{SolveBudget, freecell, spider};
+use crate::solver::{SolveBudget, freecell};
 
 fn unknown() -> Searched {
     Searched {
@@ -51,9 +51,7 @@ pub(super) fn search_from_piles(
             budget,
             hooks,
         ),
-        Variant::Spider(suits) => {
-            solve_spider(suits, spider::Position::from_piles(piles), budget, hooks)
-        }
+        Variant::Spider(suits) => run_recipe(&suits, variant, piles, stock_status, budget, hooks),
         Variant::Pyramid(rules) => run_recipe(&rules, variant, piles, stock_status, budget, hooks),
         Variant::Yukon(rules) => run_recipe(&rules, variant, piles, stock_status, budget, hooks),
         Variant::Scorpion(_) => unknown(),
@@ -75,24 +73,5 @@ fn solve_model<M: Model>(
     match start {
         Some(start) => search::run(strategy, &start, budget.nodes, hooks),
         None => unknown(),
-    }
-}
-
-/// Spider: the plain depth-first search for one suit, the pruned multi-phase search for two and
-/// four suits.
-fn solve_spider(
-    suits: SuitCount,
-    start: Option<spider::Position>,
-    budget: SolveBudget,
-    hooks: Hooks,
-) -> Searched {
-    let Some(start) = start else {
-        return unknown();
-    };
-    match suits {
-        SuitCount::One => search::run(Strategy::DepthFirst, &start, budget.nodes, hooks),
-        SuitCount::Two | SuitCount::Four => {
-            search::run_pruned(&start, budget.nodes, hooks, spider::search_multi)
-        }
     }
 }

@@ -15,12 +15,14 @@ mod steps;
 #[cfg(test)]
 mod tests;
 
-pub(in crate::solver) use multi::search as search_multi;
+use multi::search as search_multi;
 pub(in crate::solver) use position::Position;
 
+use crate::game::SuitCount;
 use crate::moves::Move;
 use crate::pile::PileRef;
-use crate::solver::search::{Model, MoveSink, NoMoves, StepBuf};
+use crate::solver::recipe::{FromStart, PrunedPlan, SolverRecipe, Start};
+use crate::solver::search::{Hooks, Model, MoveSink, NoMoves, PrunedSearched, StepBuf, Strategy};
 use multi_moves::collect_pruned_moves;
 use position::COLUMNS;
 pub(in crate::solver) use steps::Step;
@@ -107,5 +109,30 @@ impl Model for Position {
 
     fn is_dead(&self) -> bool {
         Position::is_dead(self)
+    }
+}
+
+impl FromStart for Position {
+    fn from_start(start: &Start<'_>) -> Option<Self> {
+        Self::from_piles(start.piles)
+    }
+}
+
+struct MultiPlan;
+
+impl PrunedPlan for MultiPlan {
+    type Model = Position;
+
+    fn run(root: &Position, prefix: &[Move], budget: u64, hooks: Hooks<'_>) -> PrunedSearched {
+        search_multi(root, prefix, budget, hooks)
+    }
+}
+
+/// Search recipe for Spider: complete depth-first for one suit, pruned multi-phase for two and
+/// four suits.
+pub(crate) const fn recipe(suits: SuitCount, budget: u64) -> SolverRecipe {
+    match suits {
+        SuitCount::One => SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget),
+        SuitCount::Two | SuitCount::Four => SolverRecipe::pruned::<MultiPlan>(budget),
     }
 }
