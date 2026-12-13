@@ -230,6 +230,15 @@ pub struct GetLogsArgs {
     pub warnings_only: Option<bool>,
 }
 
+/// Builds the bridge `snapshot` JSON command for the text frame of the current frame, with state.
+pub(crate) fn screen_command() -> Value {
+    serde_json::json!({
+        "cmd": "snapshot",
+        "include_state": true,
+        "include_text": true,
+    })
+}
+
 /// Builds the bridge `quit` JSON command.
 pub(crate) fn quit_command() -> Value {
     serde_json::json!({ "cmd": "quit" })
