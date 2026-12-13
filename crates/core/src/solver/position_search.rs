@@ -5,7 +5,7 @@ use crate::game::{GameRules, GolfRules, StockStatus, SuitCount, TriPeaksRules, V
 use crate::pile::PileSnapshot;
 use crate::solver::recipe::Start;
 use crate::solver::search::{self, Hooks, Model, Outcome, Searched, Strategy};
-use crate::solver::{SolveBudget, freecell, klondike, pyramid, spider};
+use crate::solver::{SolveBudget, freecell, klondike, spider};
 
 fn unknown() -> Searched {
     Searched {
@@ -18,13 +18,18 @@ fn run_recipe(
     rules: &dyn GameRules,
     variant: Variant,
     piles: &[PileSnapshot],
+    stock_status: Option<StockStatus>,
     budget: SolveBudget,
     hooks: Hooks<'_>,
 ) -> Searched {
     let Some(recipe) = rules.solver() else {
         return unknown();
     };
-    let start = Start { variant, piles };
+    let start = Start {
+        variant,
+        piles,
+        stock: stock_status,
+    };
     recipe.run(&start, budget.nodes, hooks)
 }
 
@@ -52,19 +57,13 @@ pub(super) fn search_from_piles(
         Variant::Spider(suits) => {
             solve_spider(suits, spider::Position::from_piles(piles), budget, hooks)
         }
-        Variant::Pyramid(rules) => {
-            let recycles = stock_status.and_then(|status| status.recycles_left);
-            solve_model(
-                Strategy::DepthFirst,
-                pyramid::Position::from_piles(rules, piles, recycles.unwrap_or(0)),
-                budget,
-                hooks,
-            )
-        }
-        Variant::Yukon(rules) => run_recipe(&rules, variant, piles, budget, hooks),
+        Variant::Pyramid(rules) => run_recipe(&rules, variant, piles, stock_status, budget, hooks),
+        Variant::Yukon(rules) => run_recipe(&rules, variant, piles, stock_status, budget, hooks),
         Variant::Scorpion(_) => unknown(),
-        Variant::Golf => run_recipe(&GolfRules, variant, piles, budget, hooks),
-        Variant::TriPeaks => run_recipe(&TriPeaksRules, variant, piles, budget, hooks),
+        Variant::Golf => run_recipe(&GolfRules, variant, piles, stock_status, budget, hooks),
+        Variant::TriPeaks => {
+            run_recipe(&TriPeaksRules, variant, piles, stock_status, budget, hooks)
+        }
     }
 }
 

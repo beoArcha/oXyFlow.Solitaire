@@ -20,7 +20,7 @@ mod hash;
 mod klondike;
 mod packed;
 mod position_search;
-mod pyramid;
+pub(crate) mod pyramid;
 pub(crate) mod recipe;
 mod search;
 mod spider;

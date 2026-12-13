@@ -262,7 +262,7 @@ fn every_tripeaks_winnable_verdict_of_seeds_0_to_49_replays_on_the_engine() {
 }
 
 #[test]
-fn yukon_golf_and_tripeaks_verdicts_and_nodes_are_pinned_after_moves_and_under_a_cap() {
+fn yukon_golf_tripeaks_and_pyramid_verdicts_and_nodes_are_pinned_after_moves_and_under_a_cap() {
     let after_moves = [
         (YUKON, 7u64, 2usize, 4252u64),
         (RUSSIAN, 18, 2, 23),
@@ -271,6 +271,9 @@ fn yukon_golf_and_tripeaks_verdicts_and_nodes_are_pinned_after_moves_and_under_a
         (AUSTRALIAN, 15, 2, 3956),
         (GOLF, 7, 2, 1074),
         (TRIPEAKS, 8, 2, 3101),
+        (RELAXED, 113, 2, 29),
+        (CLASSIC, 113, 2, 179),
+        (CLASSIC, 160, 3, 412),
     ];
     for (variant, seed, prefix_len, expected_nodes) in after_moves {
         let Verdict::Winnable { moves } = solve(variant, seed, budget(variant)) else {
@@ -300,6 +303,9 @@ fn yukon_golf_and_tripeaks_verdicts_and_nodes_are_pinned_after_moves_and_under_a
         (AUSTRALIAN, 15, 500),
         (GOLF, 7, 500),
         (TRIPEAKS, 8, 500),
+        (RELAXED, 113, 10),
+        (CLASSIC, 113, 100),
+        (CLASSIC, 160, 412),
     ];
     for (variant, seed, cap) in bounded {
         let report = solve_report(variant, seed, SolveBudget::nodes(cap));

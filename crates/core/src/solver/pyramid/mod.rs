@@ -10,10 +10,12 @@ mod tests;
 
 pub(in crate::solver) use position::{Position, Slot};
 
+use crate::game::Variant;
 use crate::moves::Move;
 use crate::pile::PileRef;
+use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
-    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_table,
+    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
 };
 use position::{PLACES, value};
 pub(in crate::solver) use steps::Step;
@@ -125,4 +127,19 @@ impl Model for Position {
     fn search_depth_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
         run_depth_first_table(self, prefix, budget, hooks)
     }
+}
+
+impl FromStart for Position {
+    fn from_start(start: &Start<'_>) -> Option<Self> {
+        let Variant::Pyramid(rules) = start.variant else {
+            return None;
+        };
+        let recycles = start.stock.and_then(|status| status.recycles_left);
+        Self::from_piles(rules, start.piles, recycles.unwrap_or(0))
+    }
+}
+
+/// Depth-first search recipe for Pyramid with default node budget `budget`.
+pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
+    SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget)
 }
