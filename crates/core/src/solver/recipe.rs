@@ -4,7 +4,7 @@
 //! pointer at compile time, so the universal solver dispatches once per search with zero dynamic
 //! dispatch in the inner loop.
 
-use crate::game::{GameOptions, Variant};
+use crate::game::{GameOptions, StockStatus, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::search::{self, Hooks, Model, Outcome, Searched, Strategy};
 
@@ -12,6 +12,7 @@ use crate::solver::search::{self, Hooks, Model, Outcome, Searched, Strategy};
 pub(in crate::solver) struct Start<'a> {
     pub variant: Variant,
     pub piles: &'a [PileSnapshot],
+    pub stock: Option<StockStatus>,
 }
 
 /// How a solver [`Model`] reads its root position from an engine snapshot.

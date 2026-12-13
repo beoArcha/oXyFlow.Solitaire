@@ -20,13 +20,13 @@ mod hash;
 mod klondike;
 mod packed;
 mod position_search;
-mod pyramid;
+pub(crate) mod pyramid;
 pub(crate) mod recipe;
 mod search;
 mod spider;
 #[cfg(test)]
 mod tests;
-mod tripeaks;
+pub(crate) mod tripeaks;
 pub(crate) mod yukon;
 
 pub use recipe::SolverRecipe;

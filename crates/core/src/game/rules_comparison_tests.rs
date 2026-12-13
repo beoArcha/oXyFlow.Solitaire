@@ -9,18 +9,22 @@ use crate::solver::{default_budget, has_model};
 
 use super::*;
 
-const MOVED_FAMILIES: &[GameFamily] = &[GameFamily::Yukon, GameFamily::Golf];
+const MOVED_FAMILIES: &[GameFamily] = &[
+    GameFamily::Yukon,
+    GameFamily::Golf,
+    GameFamily::TriPeaks,
+    GameFamily::Pyramid,
+];
 
 fn moved_rules(variant: &Variant) -> Option<&dyn GameRules> {
     match variant {
         Variant::Yukon(rules) => Some(rules),
         Variant::Golf => Some(&GolfRules),
-        Variant::Klondike(_)
-        | Variant::Spider(_)
-        | Variant::FreeCell(_)
-        | Variant::Pyramid(_)
-        | Variant::Scorpion(_)
-        | Variant::TriPeaks => None,
+        Variant::TriPeaks => Some(&TriPeaksRules),
+        Variant::Pyramid(rules) => Some(rules),
+        Variant::Klondike(_) | Variant::Spider(_) | Variant::FreeCell(_) | Variant::Scorpion(_) => {
+            None
+        }
     }
 }
 
