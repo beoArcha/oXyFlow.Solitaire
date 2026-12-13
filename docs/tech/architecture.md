@@ -487,7 +487,7 @@ pub struct EveryVariant { pub id: &'static str, pub family: Option<GameFamily>, 
 pub struct AchievementIcon { pub unicode: &'static str, pub ascii: &'static str }
 pub struct AchievementEntry { pub rule: &'static dyn Achievement, pub icon: AchievementIcon }
 pub mod ids { /* FIRST_GAME, FIRST_WIN, FIRST_RESTART, WIN_AFTER_RESTART, TEN_WINS, KLONDIKE_FAMILY_WON, SPIDER_FAMILY_WON, FREE_CELL_FAMILY_WON, PYRAMID_FAMILY_WON, YUKON_FAMILY_WON, SCORPION_FAMILY_WON, GOLF_FAMILY_WON, TRI_PEAKS_FAMILY_WON, EVERY_VARIANT_STARTED, WIN_STREAK_3, WIN_STREAK_5, WIN_STREAK_10, FIFTY_WINS, HUNDRED_WINS, FIVE_HUNDRED_WINS, WIN_WITHOUT_HELP */ }
-pub const REGISTRY: &[AchievementEntry];                            // 21 achievements with WGL4 Unicode and printable ASCII icons (O-160)
+pub const REGISTRY: &[AchievementEntry];                            // 21 achievements with WGL4 Unicode and printable ASCII icons (O-160); the eight family entries are built from `GameFamily::ALL` via `family_achievement` in `achievements/registry.rs`
 pub fn find(id: &str) -> Option<&'static AchievementEntry>;
 pub fn check<S: Borrow<str> + Ord>(counters: &Counters, already_earned: &BTreeSet<S>) -> Vec<&'static str>;
 pub fn check_in<S: Borrow<str> + Ord>(registry: &[AchievementEntry], counters: &Counters, already_earned: &BTreeSet<S>) -> Vec<&'static str>;

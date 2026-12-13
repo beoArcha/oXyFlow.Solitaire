@@ -55,7 +55,8 @@ crates/tui/src/
   1. `game/names.rs` (`game_list!` expansion and the legacy `"free_cell"` shim);
   2. `games/<family>/family.rs` (one family matching on its own rule-set enum);
   3. `games/<family>/**` and `solver/<family>/**` (matching on that family's own rule-set enum, or `Variant::<Family>(rules)` in `FromStart`);
-  4. Test second-opinion tables (`game/tests.rs`, `game/variant_spec_tests.rs`, `solver/tests/{models,contract,api}.rs`, `tests/solver_memory.rs`, `tests/flows/golden.rs`, `tests/playout/`).
+  4. Test second-opinion tables (`game/tests.rs`, `game/variant_spec_tests.rs`, `solver/tests/{models,contract,api}.rs`, `tests/solver_memory.rs`, `tests/flows/golden.rs`, `tests/playout/`);
+  5. `achievements/registry.rs` (`family_achievement`, one exhaustive match on `GameFamily`).
 
 ---
 
