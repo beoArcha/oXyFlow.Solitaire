@@ -1,11 +1,11 @@
 //! The search of one position, given as the engine shows it: the piles and the stock counters. It
 //! knows no seed and verifies nothing; that is up to the caller.
 
-use crate::game::{GameRules, GolfRules, StockStatus, SuitCount, Variant};
+use crate::game::{GameRules, GolfRules, StockStatus, SuitCount, TriPeaksRules, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::recipe::Start;
 use crate::solver::search::{self, Hooks, Model, Outcome, Searched, Strategy};
-use crate::solver::{SolveBudget, freecell, klondike, pyramid, spider, tripeaks};
+use crate::solver::{SolveBudget, freecell, klondike, pyramid, spider};
 
 fn unknown() -> Searched {
     Searched {
@@ -64,12 +64,7 @@ pub(super) fn search_from_piles(
         Variant::Yukon(rules) => run_recipe(&rules, variant, piles, budget, hooks),
         Variant::Scorpion(_) => unknown(),
         Variant::Golf => run_recipe(&GolfRules, variant, piles, budget, hooks),
-        Variant::TriPeaks => solve_model(
-            Strategy::DepthFirst,
-            tripeaks::Position::from_piles(piles),
-            budget,
-            hooks,
-        ),
+        Variant::TriPeaks => run_recipe(&TriPeaksRules, variant, piles, budget, hooks),
     }
 }
 

@@ -5,6 +5,7 @@
 //! the `tripeaks_no_wrap` option makes them not adjacent. The stock turns one card onto the waste
 //! with no redeal. The game is won when all 28 peak cards are played.
 
+mod family;
 mod finish;
 mod moves;
 mod rules;
