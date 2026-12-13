@@ -16,6 +16,7 @@ const MOVED_FAMILIES: &[GameFamily] = &[
     GameFamily::Pyramid,
     GameFamily::Klondike,
     GameFamily::Spider,
+    GameFamily::Scorpion,
 ];
 
 fn moved_rules(variant: &Variant) -> Option<&dyn GameRules> {
@@ -26,7 +27,8 @@ fn moved_rules(variant: &Variant) -> Option<&dyn GameRules> {
         Variant::Pyramid(rules) => Some(rules),
         Variant::Klondike(draw) => Some(draw),
         Variant::Spider(suits) => Some(suits),
-        Variant::FreeCell(_) | Variant::Scorpion(_) => None,
+        Variant::Scorpion(rules) => Some(rules),
+        Variant::FreeCell(_) => None,
     }
 }
 

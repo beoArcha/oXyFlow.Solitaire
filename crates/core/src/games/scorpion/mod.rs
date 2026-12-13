@@ -2,6 +2,7 @@
 //! card above it, a one-time stock deal onto the first three columns or a reserve whose cards only
 //! leave it, and complete king-to-ace runs collected automatically into the four foundations.
 
+mod family;
 mod finish;
 mod moves;
 mod rules;
