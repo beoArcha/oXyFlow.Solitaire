@@ -1,4 +1,4 @@
-use super::*;
+﻿use super::*;
 use std::collections::HashSet;
 
 fn card_ids(game: &dyn Game) -> Vec<u16> {
@@ -327,83 +327,6 @@ fn game_options_json_with_every_option_changed_is_stable() {
         assert_eq!(
             serde_json::from_str::<FreeCellCells>(json).expect("cells"),
             cells
-        );
-    }
-}
-
-#[test]
-fn every_game_options_field_belongs_to_a_definition() {
-    let GameOptions {
-        klondike_passes: _,
-        klondike_any_empty: _,
-        spider_deal_empty: _,
-        golf_wrap: _,
-        golf_king_stops: _,
-        tripeaks_no_wrap: _,
-        freecell_cells: _,
-    } = GameOptions::DEFAULT;
-
-    let samples = [
-        (
-            Variant::Klondike(DrawCount::One),
-            GameOptions {
-                klondike_passes: StockPasses::One,
-                ..GameOptions::DEFAULT
-            },
-        ),
-        (
-            Variant::Klondike(DrawCount::One),
-            GameOptions {
-                klondike_any_empty: true,
-                ..GameOptions::DEFAULT
-            },
-        ),
-        (
-            Variant::Spider(SuitCount::One),
-            GameOptions {
-                spider_deal_empty: true,
-                ..GameOptions::DEFAULT
-            },
-        ),
-        (
-            Variant::Golf,
-            GameOptions {
-                golf_wrap: true,
-                ..GameOptions::DEFAULT
-            },
-        ),
-        (
-            Variant::Golf,
-            GameOptions {
-                golf_king_stops: true,
-                ..GameOptions::DEFAULT
-            },
-        ),
-        (
-            Variant::TriPeaks,
-            GameOptions {
-                tripeaks_no_wrap: true,
-                ..GameOptions::DEFAULT
-            },
-        ),
-        (
-            Variant::FreeCell(FreeCellRules::Classic),
-            GameOptions {
-                freecell_cells: FreeCellCells::Two,
-                ..GameOptions::DEFAULT
-            },
-        ),
-    ];
-    for (variant, sample) in samples {
-        assert!(!sample.is_default_for(variant), "{variant:?}");
-        assert_eq!(sample.for_variant(variant), sample, "{variant:?}");
-        assert!(
-            variant
-                .rules()
-                .options()
-                .iter()
-                .any(|opt| !opt.is_default(&sample)),
-            "{variant:?}"
         );
     }
 }

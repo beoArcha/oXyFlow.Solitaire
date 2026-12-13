@@ -165,7 +165,7 @@ pub fn deal(variant: Variant, seed: u64) -> Box<dyn Game>;    // the only place 
 pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn Game>;  // asks variant.rules().deal(seed, options); each game reads its own fields
 pub enum OptionId { KlondikePasses, KlondikeAnyEmpty, SpiderDealEmpty, FreeCellCells, GolfWrap, GolfKingStops, TriPeaksNoWrap }
 pub enum OptionValues { Bool, Choices(&'static [&'static str]) } // as_strs(); default at index 0
-pub struct OptionDef { pub id: OptionId, pub name: &'static str, pub values: OptionValues, /* private access */ } // bool(), choice(), index(), #[must_use] apply() -> bool, copy_from(), is_default(), value_str() -> Option<&'static str>
+pub struct OptionDef { pub id: OptionId, pub name: &'static str, pub values: OptionValues, /* private access */ } // bool(), choice(), index(), #[must_use] apply() -> bool, is_default(), value_str() -> Option<&'static str>
 pub enum StockPasses { Unlimited, Three, One }            // Klondike passes through the stock (default Unlimited)
 pub struct GameOptions {                                   // P6-06, T-53; Default = every rule as before, serde(default)
     pub klondike_passes: StockPasses, pub klondike_any_empty: bool, pub spider_deal_empty: bool,

@@ -145,7 +145,7 @@ impl SolverRecipe {
 
 ---
 
-## 4. How to move one family in P8-80
+## 4. How to move one family in P8-80 (done, kept as the pattern for a new family)
 
 Follow these steps in order for each family (one commit per family, starting from `games/golf/family.rs` or `games/yukon/family.rs` as template):
 
@@ -162,13 +162,10 @@ Follow these steps in order for each family (one commit per family, starting fro
    - Implement `FromStart for Position` and `pub(crate) const fn recipe(...) -> SolverRecipe`.
 4. **Switch only this family's arm in `crates/core/src/solver/position_search.rs`**:
    - Replace the family's arm with `run_recipe(...)` and remove the now-unused `use crate::solver::<family>` import.
-5. **Register the family in `crates/core/src/game/rules_comparison_tests.rs`**:
-   - Add the `GameFamily` to `MOVED_FAMILIES`.
-   - Move its arm in `moved_rules` from `None` to `Some(rules)` (or `Some(&TriPeaksRules)`).
-6. **Delete family-local duplicates only**:
+5. **Delete family-local duplicates only**:
    - Remove redundant matches inside `games/<family>/` that `Plan` now owns (e.g. Scorpion's duplicate `EmptyColumn` and `has_stock`).
    - Do **not** remove `variant_spec.rs`, `GameOptions::for_variant`, `deal_with` or `solver::default_budget` — P8-81 switched those over to `Variant::rules()` and deleted the hand-written tables behind them; the wrappers stay.
-7. **Verify:** `cargo fmt --all -- --check`, `cargo clippy -p oxysol-core --all-targets -- -D warnings`, `cargo test -p oxysol-core --tests`, `cargo check --workspace --all-targets`, and `cargo xtask lint`. All step-1 pinned node counts must pass untouched.
+6. **Verify:** `cargo fmt --all -- --check`, `cargo clippy -p oxysol-core --all-targets -- -D warnings`, `cargo test -p oxysol-core --tests`, `cargo check --workspace --all-targets`, and `cargo xtask lint`. All step-1 pinned node counts must pass untouched.
 
 ### Special notes per family in P8-80
 

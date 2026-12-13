@@ -227,10 +227,8 @@ impl OptionDef {
         true
     }
 
-    /// Copies this option's value from `source` into `target`. The index is read from this
-    /// option's own getter, so it is always one of this option's values and the range check in
-    /// `apply` can never refuse it; the accessors are therefore used directly.
-    pub fn copy_from(&self, source: &GameOptions, target: &mut GameOptions) {
+    /// Copies this option's value from `source` into `target`; the setter's answer needs no check because the index is this option's own.
+    fn copy_from(&self, source: &GameOptions, target: &mut GameOptions) {
         match self.access {
             Access::Bool { get, set } => set(target, get(source)),
             Access::Choice { get, set } => {
