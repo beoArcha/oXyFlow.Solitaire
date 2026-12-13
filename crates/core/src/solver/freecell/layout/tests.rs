@@ -3,7 +3,7 @@ mod damage;
 use super::*;
 use crate::game::{FreeCellCells, FreeCellRules, GameOptions, Variant, deal_with};
 use crate::pile::{PileRef, PileSnapshot};
-use crate::solver::DEFAULT_FREECELL_NODES;
+use crate::solver::SolveBudget;
 use crate::solver::face::rank;
 use crate::solver::freecell::layout::tables::{LOWEST_CHILD, fits_tail};
 use crate::solver::search::{Model, Outcome, Strategy, run};
@@ -283,7 +283,8 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
 fn seeds_0_to_199_match_whole_search_and_round_trip_every_position() {
     for seed in 0..FULL_SEEDS {
         let context = format!("seed {seed}");
-        CONTRACT.assert_same_best_first(&dealt(seed), DEFAULT_FREECELL_NODES, &context);
+        let budget = SolveBudget::default_for(Variant::FreeCell(FreeCellRules::Classic)).nodes;
+        CONTRACT.assert_same_best_first(&dealt(seed), budget, &context);
     }
 }
 

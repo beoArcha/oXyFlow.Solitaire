@@ -9,7 +9,7 @@ use crate::solver::spider::multi::search_with;
 use crate::solver::tests::{
     Checking, CodecContract, NO_HOOKS, Picks, assert_same_search, pile, run_of,
 };
-use crate::solver::{DEFAULT_SPIDER_MULTI_NODES, DEFAULT_SPIDER_NODES, SolveBudget, solve_report};
+use crate::solver::{SolveBudget, solve_report};
 use std::cell::RefCell;
 use std::mem::align_of;
 
@@ -237,17 +237,17 @@ fn seeds_0_to_49_match_whole_search_order_and_round_trip_every_position() {
         let report = solve_report(
             Variant::Spider(SuitCount::One),
             seed,
-            SolveBudget::nodes(DEFAULT_SPIDER_NODES),
+            SolveBudget::default_for(Variant::Spider(SuitCount::One)),
         );
         assert!(report.nodes > 0, "1-suit seed {seed}");
         assert_same_order(
             &dealt(SuitCount::Two, seed),
-            DEFAULT_SPIDER_MULTI_NODES,
+            SolveBudget::default_for(Variant::Spider(SuitCount::Two)).nodes,
             &format!("2-suit seed {seed}"),
         );
         assert_same_order(
             &dealt(SuitCount::Four, seed),
-            DEFAULT_SPIDER_MULTI_NODES,
+            SolveBudget::default_for(Variant::Spider(SuitCount::Four)).nodes,
             &format!("4-suit seed {seed}"),
         );
     }

@@ -1,10 +1,7 @@
 use super::*;
+use crate::game::Variant;
 use crate::rng::SplitMix64;
-use crate::solver::{
-    DEFAULT_AUSTRALIAN_NODES, DEFAULT_FREECELL_NODES, DEFAULT_GOLF_NODES, DEFAULT_KLONDIKE_NODES,
-    DEFAULT_PYRAMID_NODES, DEFAULT_SPIDER_MULTI_NODES, DEFAULT_SPIDER_NODES,
-    DEFAULT_TRIPEAKS_NODES, DEFAULT_YUKON_NODES,
-};
+use crate::solver::default_budget;
 use std::collections::HashSet;
 use std::fmt::Debug;
 
@@ -119,17 +116,9 @@ fn differential_u128_random_and_low_bit_keys() {
 
 #[test]
 fn default_budgets_stay_at_or_below_load_limit_without_growth() {
-    for budget in [
-        DEFAULT_SPIDER_NODES,
-        DEFAULT_KLONDIKE_NODES,
-        DEFAULT_FREECELL_NODES,
-        DEFAULT_YUKON_NODES,
-        DEFAULT_SPIDER_MULTI_NODES,
-        DEFAULT_AUSTRALIAN_NODES,
-        DEFAULT_PYRAMID_NODES,
-        DEFAULT_TRIPEAKS_NODES,
-        DEFAULT_GOLF_NODES,
-    ] {
+    let mut checked = 0;
+    for budget in Variant::ALL.into_iter().filter_map(default_budget) {
+        checked += 1;
         let slots = slots_for_budget(budget);
         let max_entries = budget + 1;
         assert!(
@@ -141,6 +130,7 @@ fn default_budgets_stay_at_or_below_load_limit_without_growth() {
             "budget {budget} max_load below max_entries"
         );
     }
+    assert!(checked > 0);
 
     let budget = 10_000;
     let mut table = VisitedTable::<u64>::with_budget(budget);
