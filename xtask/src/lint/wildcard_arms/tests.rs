@@ -345,3 +345,38 @@ fn project_enums_names_the_workspace_types() {
             .contains(&("Variant".to_owned(), "Golf".to_owned()))
     );
 }
+
+#[test]
+fn wildcard_over_macro_generated_variant_and_game_family_is_flagged() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("xtask lives in the workspace");
+    let enums = project_enums(root).expect("the crates are readable");
+    let code = r#"
+            fn pick_variant(variant: Variant) -> u8 {
+                match variant {
+                    Variant::Golf => 1,
+                    _ => 2,
+                }
+            }
+
+            fn pick_family(family: GameFamily) -> u8 {
+                match family {
+                    GameFamily::Golf => 1,
+                    _ => 2,
+                }
+            }
+
+            fn pick_payload(variant: Variant) -> u8 {
+                match variant {
+                    Variant::Klondike(_) => 1,
+                    Variant::Golf => 2,
+                }
+            }
+        "#;
+    let findings = check(&source(SAMPLE, code), &enums);
+    assert_eq!(findings.len(), 3, "{findings:?}");
+    assert!(findings[0].message.contains("Variant"));
+    assert!(findings[1].message.contains("GameFamily"));
+    assert!(findings[2].message.contains("Variant::Klondike"));
+}

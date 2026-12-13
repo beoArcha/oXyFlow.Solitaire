@@ -1,7 +1,8 @@
 //! Static domain descriptor for every concrete [`Variant`] and its [`GameFamily`] (decision T-72).
 
 use super::{
-    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
+    DrawCount, FreeCellRules, GameFamily, PyramidRules, ScorpionRules, SuitCount, Variant,
+    YukonRules,
 };
 
 /// Standard single-deck card count.
@@ -9,33 +10,6 @@ pub const SINGLE_DECK_SIZE: u16 = 52;
 
 /// Double-deck card count used by Spider.
 pub const DOUBLE_DECK_SIZE: u16 = 104;
-
-/// Top-level grouping of related solitaire games.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum GameFamily {
-    Klondike,
-    Spider,
-    FreeCell,
-    Pyramid,
-    Yukon,
-    Scorpion,
-    Golf,
-    TriPeaks,
-}
-
-impl GameFamily {
-    /// Every family in menu order.
-    pub const ALL: [GameFamily; 8] = [
-        GameFamily::Klondike,
-        GameFamily::Spider,
-        GameFamily::FreeCell,
-        GameFamily::Pyramid,
-        GameFamily::Yukon,
-        GameFamily::Scorpion,
-        GameFamily::Golf,
-        GameFamily::TriPeaks,
-    ];
-}
 
 /// How a variant's stock behaves when triggered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -296,11 +270,6 @@ impl Variant {
                 foundation: FoundationOrder::None,
             },
         }
-    }
-
-    /// Game family that owns this variant.
-    pub const fn family(self) -> GameFamily {
-        self.spec().family
     }
 
     /// Whether the variant deals part of the deck to a stock.
