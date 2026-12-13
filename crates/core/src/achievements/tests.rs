@@ -189,6 +189,35 @@ fn registry_has_twenty_one_with_unique_ids_and_valid_icons() {
     assert!(find("unknown_achievement").is_none());
 }
 
+#[test]
+fn achievement_ids_are_pinned_as_saved_literals() {
+    let actual: Vec<&str> = REGISTRY.iter().map(AchievementEntry::id).collect();
+    let expected = [
+        "first_game",
+        "first_win",
+        "first_restart",
+        "win_after_restart",
+        "ten_wins",
+        "klondike_family_won",
+        "spider_family_won",
+        "free_cell_family_won",
+        "pyramid_family_won",
+        "yukon_family_won",
+        "scorpion_family_won",
+        "golf_family_won",
+        "tri_peaks_family_won",
+        "every_variant_started",
+        "win_streak_3",
+        "win_streak_5",
+        "win_streak_10",
+        "fifty_wins",
+        "hundred_wins",
+        "five_hundred_wins",
+        "win_without_help",
+    ];
+    assert_eq!(actual, expected);
+}
+
 fn variants_of(family: GameFamily) -> Vec<Variant> {
     Variant::ALL
         .into_iter()

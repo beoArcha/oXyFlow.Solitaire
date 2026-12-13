@@ -14,6 +14,8 @@ mod dev_bridge_actions;
 #[cfg(feature = "dev-bridge")]
 mod dev_bridge_capture;
 #[cfg(feature = "dev-bridge")]
+mod dev_bridge_play;
+#[cfg(feature = "dev-bridge")]
 mod dev_bridge_scenarios;
 #[cfg(feature = "dev-bridge")]
 mod dev_bridge_script;

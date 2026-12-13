@@ -283,3 +283,50 @@ fn tripeaks_no_wrap_round_trips_through_json() {
         options
     );
 }
+
+#[test]
+fn game_options_json_with_every_option_changed_is_stable() {
+    let all_changed = GameOptions {
+        klondike_passes: StockPasses::Three,
+        klondike_any_empty: true,
+        spider_deal_empty: true,
+        golf_wrap: true,
+        golf_king_stops: true,
+        tripeaks_no_wrap: true,
+        freecell_cells: FreeCellCells::Two,
+    };
+    let pinned = r#"{"klondike_passes":"three","klondike_any_empty":true,"spider_deal_empty":true,"golf_wrap":true,"golf_king_stops":true,"tripeaks_no_wrap":true,"freecell_cells":"two"}"#;
+    assert_eq!(
+        serde_json::to_string(&all_changed).expect("options serialize"),
+        pinned
+    );
+    assert_eq!(
+        serde_json::from_str::<GameOptions>(pinned).expect("options parse"),
+        all_changed
+    );
+
+    for (passes, json) in [
+        (StockPasses::Unlimited, r#""unlimited""#),
+        (StockPasses::Three, r#""three""#),
+        (StockPasses::One, r#""one""#),
+    ] {
+        assert_eq!(serde_json::to_string(&passes).expect("passes"), json);
+        assert_eq!(
+            serde_json::from_str::<StockPasses>(json).expect("passes"),
+            passes
+        );
+    }
+
+    for (cells, json) in [
+        (FreeCellCells::One, r#""one""#),
+        (FreeCellCells::Two, r#""two""#),
+        (FreeCellCells::Three, r#""three""#),
+        (FreeCellCells::Four, r#""four""#),
+    ] {
+        assert_eq!(serde_json::to_string(&cells).expect("cells"), json);
+        assert_eq!(
+            serde_json::from_str::<FreeCellCells>(json).expect("cells"),
+            cells
+        );
+    }
+}

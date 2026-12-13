@@ -3,6 +3,7 @@
 use std::collections::HashSet;
 use std::path::{Component, Path};
 
+use syn::parse::Parse;
 use syn::visit::Visit;
 
 use super::ProjectEnums;
@@ -53,6 +54,13 @@ impl<'ast> Visit<'ast> for EnumNames<'_> {
     fn visit_item_enum(&mut self, node: &'ast syn::ItemEnum) {
         self.names.insert(node.ident.to_string());
     }
+
+    fn visit_item_macro(&mut self, node: &'ast syn::ItemMacro) {
+        if is_game_list(&node.mac) {
+            self.names.insert("GameFamily".to_owned());
+            self.names.insert("Variant".to_owned());
+        }
+    }
 }
 
 struct PayloadVariants<'a> {
@@ -75,15 +83,66 @@ impl<'ast> Visit<'ast> for PayloadVariants<'_> {
             }
         }
     }
+
+    fn visit_item_macro(&mut self, node: &'ast syn::ItemMacro) {
+        if !is_game_list(&node.mac) {
+            return;
+        }
+        let Ok(entries) = syn::parse::Parser::parse2(parse_game_list, node.mac.tokens.clone())
+        else {
+            return;
+        };
+        for (family, payload) in entries {
+            if payload.is_some_and(|ty| self.names.contains(&ty)) {
+                self.payloads.insert(("Variant".to_owned(), family));
+            }
+        }
+    }
 }
 
-fn holds_project_enum(ty: &syn::Type, names: &HashSet<String>) -> bool {
+fn is_game_list(mac: &syn::Macro) -> bool {
+    mac.path
+        .segments
+        .last()
+        .is_some_and(|segment| segment.ident == "game_list")
+}
+
+fn parse_game_list(
+    input: syn::parse::ParseStream<'_>,
+) -> syn::Result<Vec<(String, Option<String>)>> {
+    let mut entries = Vec::new();
+    while !input.is_empty() {
+        let family: syn::Ident = input.parse()?;
+        let payload = if input.peek(syn::token::Paren) {
+            let rules_ty;
+            syn::parenthesized!(rules_ty in input);
+            let ty: syn::Type = rules_ty.parse()?;
+            let members;
+            syn::bracketed!(members in input);
+            members.parse_terminated(syn::Ident::parse, syn::Token![,])?;
+            last_type_ident(&ty)
+        } else {
+            input.parse::<syn::Token![=]>()?;
+            let _: syn::Ident = input.parse()?;
+            None
+        };
+        input.parse::<syn::Token![;]>()?;
+        entries.push((family.to_string(), payload));
+    }
+    Ok(entries)
+}
+
+fn last_type_ident(ty: &syn::Type) -> Option<String> {
     match ty {
         syn::Type::Path(path) => path
             .path
             .segments
             .last()
-            .is_some_and(|segment| names.contains(&segment.ident.to_string())),
-        _ => false,
+            .map(|segment| segment.ident.to_string()),
+        _ => None,
     }
+}
+
+fn holds_project_enum(ty: &syn::Type, names: &HashSet<String>) -> bool {
+    last_type_ident(ty).is_some_and(|name| names.contains(&name))
 }
