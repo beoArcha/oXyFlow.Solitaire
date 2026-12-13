@@ -14,10 +14,12 @@ mod tests;
 
 pub(in crate::solver) use position::Position;
 
+use crate::game::Variant;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::board::{tableau, transfer};
-use crate::solver::search::{Model, MoveSink, NoMoves, StepBuf};
+use crate::solver::recipe::{FromStart, SolverRecipe, Start};
+use crate::solver::search::{Model, MoveSink, NoMoves, StepBuf, Strategy};
 use position::COLUMNS;
 pub(in crate::solver) use steps::{Dest, Step};
 
@@ -129,4 +131,18 @@ impl Model for Position {
             && (0..COLUMNS)
                 .all(|column| self.columns.hidden(column) == 0 && self.is_descending(column))
     }
+}
+
+impl FromStart for Position {
+    fn from_start(start: &Start<'_>) -> Option<Self> {
+        let Variant::Yukon(rules) = start.variant else {
+            return None;
+        };
+        Self::from_piles(rules, start.piles)
+    }
+}
+
+/// Depth-first search recipe for a Yukon-family variant with default node budget `budget`.
+pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
+    SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget)
 }

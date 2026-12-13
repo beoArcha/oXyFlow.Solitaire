@@ -1,0 +1,90 @@
+//! Search recipes carried by each variant's [`crate::game::GameRules`] (decision T-88).
+//!
+//! A [`SolverRecipe`] binds a concrete [`Model`] and search [`Strategy`] into a single function
+//! pointer at compile time, so the universal solver dispatches once per search with zero dynamic
+//! dispatch in the inner loop.
+
+use crate::game::{GameOptions, Variant};
+use crate::pile::PileSnapshot;
+use crate::solver::search::{self, Hooks, Model, Outcome, Searched, Strategy};
+
+/// Snapshot inputs a solver model reads to construct its root position.
+pub(in crate::solver) struct Start<'a> {
+    pub variant: Variant,
+    pub piles: &'a [PileSnapshot],
+}
+
+/// How a solver [`Model`] reads its root position from an engine snapshot.
+pub(in crate::solver) trait FromStart: Model + Sized {
+    fn from_start(start: &Start<'_>) -> Option<Self>;
+}
+
+type SearchFn = fn(&Start<'_>, u64, Hooks<'_>) -> Searched;
+
+/// Search configuration carried by a variant: its default node budget, which options it covers,
+/// and the monomorphized search entry point.
+#[derive(Clone, Copy)]
+pub struct SolverRecipe {
+    budget: u64,
+    search: SearchFn,
+}
+
+fn unknown() -> Searched {
+    Searched {
+        outcome: Outcome::OutOfBudget,
+        nodes: 0,
+    }
+}
+
+fn run_complete<M: FromStart>(
+    strategy: Strategy,
+    start: &Start<'_>,
+    budget: u64,
+    hooks: Hooks<'_>,
+) -> Searched {
+    match M::from_start(start) {
+        Some(position) => search::run(strategy, &position, budget, hooks),
+        None => unknown(),
+    }
+}
+
+fn run_depth_first<M: FromStart>(start: &Start<'_>, budget: u64, hooks: Hooks<'_>) -> Searched {
+    run_complete::<M>(Strategy::DepthFirst, start, budget, hooks)
+}
+
+fn run_best_first<M: FromStart>(start: &Start<'_>, budget: u64, hooks: Hooks<'_>) -> Searched {
+    run_complete::<M>(Strategy::BestFirst, start, budget, hooks)
+}
+
+impl SolverRecipe {
+    /// Complete search (`DepthFirst` or `BestFirst`) over `M` with default node budget `budget`.
+    pub(in crate::solver) const fn complete<M: FromStart>(strategy: Strategy, budget: u64) -> Self {
+        let search = match strategy {
+            Strategy::DepthFirst => run_depth_first::<M>,
+            Strategy::BestFirst => run_best_first::<M>,
+        };
+        Self { budget, search }
+    }
+
+    /// Default node budget for this variant.
+    pub const fn budget(&self) -> u64 {
+        self.budget
+    }
+
+    /// Whether this recipe models `variant_options` (already narrowed with
+    /// [`GameOptions::for_variant`]). Today every solver covers default options only; P7-13
+    /// extends this per family.
+    pub fn covers(&self, variant_options: GameOptions) -> bool {
+        variant_options.is_default()
+    }
+
+    /// Runs the bound model and strategy from `start` within `budget` nodes.
+    pub(in crate::solver) fn run(
+        self,
+        start: &Start<'_>,
+        budget: u64,
+        hooks: Hooks<'_>,
+    ) -> Searched {
+        (self.search)(start, budget, hooks)
+    }
+}

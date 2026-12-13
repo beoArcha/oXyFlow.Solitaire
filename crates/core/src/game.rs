@@ -14,13 +14,15 @@ use crate::pile::{PileRef, PileSnapshot};
 
 mod names;
 mod options;
+mod rules;
 mod variant_spec;
 
 pub use names::{
     DrawCount, FreeCellRules, GameFamily, GolfRules, PyramidRules, ScorpionRules, SuitCount,
     TriPeaksRules, Variant, YukonRules,
 };
-pub use options::{FreeCellCells, GameOptions, StockPasses};
+pub use options::{FreeCellCells, GameOptions, OptionDef, OptionId, OptionValues, StockPasses};
+pub use rules::{Facts, GameRules, PyramidKind};
 pub use variant_spec::{
     DOUBLE_DECK_SIZE, FoundationOrder, SINGLE_DECK_SIZE, StockKind, VariantSpec,
 };
@@ -107,6 +109,8 @@ pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn G
     }
 }
 
+#[cfg(test)]
+mod rules_comparison_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

@@ -8,10 +8,11 @@
 //! building rule is [`crate::rules::BuildRule`] (returned by `YukonRules::build`) and its layout a
 //! `setup::Deal` (returned by `YukonRules::deal_plan`). Russian Solitaire, Alaska and Moosehide
 //! add a `YukonRules` value, a `BuildRule` variant with its arm in `fits_by_rule` if the rule is
-//! new, and the two `match` arms in `setup`; the move code stays as it is. A deal with
+//! new, and one `Plan` arm in `family`; the move code stays as it is. A deal with
 //! `Deal::stock` above 0 (Australian Patience) turns on the stock and the waste: [`Move::Stock`]
 //! draws one card, the waste top moves like a column card, and there is no redeal.
 
+mod family;
 mod finish;
 mod moves;
 mod rules;

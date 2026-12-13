@@ -18,12 +18,13 @@ mod test_support;
 
 pub use card::{Card, CardId, Color, Rank, Suit};
 pub use game::{
-    DrawCount, FoundationOrder, FreeCellCells, FreeCellRules, Game, GameFamily, GameOptions,
-    PyramidRules, ScorpionRules, StockKind, StockPasses, StockStatus, SuitCount, Variant,
+    DrawCount, Facts, FoundationOrder, FreeCellCells, FreeCellRules, Game, GameFamily, GameOptions,
+    GameRules, GolfRules, OptionDef, OptionId, OptionValues, PyramidKind, PyramidRules,
+    ScorpionRules, StockKind, StockPasses, StockStatus, SuitCount, TriPeaksRules, Variant,
     VariantSpec, YukonRules, deal, deal_with,
 };
 pub use moves::{Move, MoveError};
 pub use pile::{PileRef, PileSnapshot, TableCard};
 pub use rng::SplitMix64;
 pub use session::{RestoreError, Session, SessionRecord};
-pub use solver::{Report, SolveBudget, Verdict, solve, solve_from, solve_stoppable};
+pub use solver::{Report, SolveBudget, SolverRecipe, Verdict, solve, solve_from, solve_stoppable};

@@ -1,16 +1,31 @@
 //! The search of one position, given as the engine shows it: the piles and the stock counters. It
 //! knows no seed and verifies nothing; that is up to the caller.
 
-use crate::game::{StockStatus, SuitCount, Variant};
+use crate::game::{GameRules, GolfRules, StockStatus, SuitCount, Variant};
 use crate::pile::PileSnapshot;
+use crate::solver::recipe::Start;
 use crate::solver::search::{self, Hooks, Model, Outcome, Searched, Strategy};
-use crate::solver::{SolveBudget, freecell, golf, klondike, pyramid, spider, tripeaks, yukon};
+use crate::solver::{SolveBudget, freecell, klondike, pyramid, spider, tripeaks};
 
 fn unknown() -> Searched {
     Searched {
         outcome: Outcome::OutOfBudget,
         nodes: 0,
     }
+}
+
+fn run_recipe(
+    rules: &dyn GameRules,
+    variant: Variant,
+    piles: &[PileSnapshot],
+    budget: SolveBudget,
+    hooks: Hooks<'_>,
+) -> Searched {
+    let Some(recipe) = rules.solver() else {
+        return unknown();
+    };
+    let start = Start { variant, piles };
+    recipe.run(&start, budget.nodes, hooks)
 }
 
 /// The unverified search from `piles`; no work and `OutOfBudget` when the variant has no model or
@@ -46,19 +61,9 @@ pub(super) fn search_from_piles(
                 hooks,
             )
         }
-        Variant::Yukon(rules) => solve_model(
-            Strategy::DepthFirst,
-            yukon::Position::from_piles(rules, piles),
-            budget,
-            hooks,
-        ),
+        Variant::Yukon(rules) => run_recipe(&rules, variant, piles, budget, hooks),
         Variant::Scorpion(_) => unknown(),
-        Variant::Golf => solve_model(
-            Strategy::DepthFirst,
-            golf::Position::from_piles(piles),
-            budget,
-            hooks,
-        ),
+        Variant::Golf => run_recipe(&GolfRules, variant, piles, budget, hooks),
         Variant::TriPeaks => solve_model(
             Strategy::DepthFirst,
             tripeaks::Position::from_piles(piles),
