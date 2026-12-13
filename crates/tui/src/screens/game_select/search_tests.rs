@@ -1,7 +1,7 @@
-use oxysol_core::Variant;
+use oxysol_core::{GameFamily, Variant};
 use ratatui::crossterm::event::KeyCode;
 
-use super::catalog::Family;
+use super::catalog::title_key;
 use crate::app::Screen;
 use crate::i18n::t;
 use crate::screens::Effect;
@@ -102,9 +102,9 @@ fn the_search_ignores_case_and_headings_without_matches_disappear() {
     type_text(&mut h, &word);
     assert!(!shown(&mut h).is_empty());
     let text = h.text();
-    let family_titles: Vec<String> = Family::ALL
+    let family_titles: Vec<String> = GameFamily::ALL
         .into_iter()
-        .map(|family| t(family.title_key()).into_owned())
+        .map(|family| t(title_key(family)).into_owned())
         .collect();
     let drawn = family_titles
         .iter()

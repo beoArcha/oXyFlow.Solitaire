@@ -386,10 +386,7 @@ fn the_entries_are_one_ordered_table_of_real_labels() {
 #[test]
 fn the_folded_families_place_the_focus_before_the_first_draw() {
     let menu = MainMenu::start(Some(5), TEST_VERSION);
-    let folded: Vec<GameGroup> = GameFamily::ALL
-        .into_iter()
-        .map(GameGroup::from_family)
-        .collect();
+    let folded: Vec<GameGroup> = GameFamily::ALL.into_iter().map(GameGroup::Family).collect();
     assert_eq!(
         menu.focus_place(&[], &folded),
         (super::stages::VIEW_GAMES, 0),

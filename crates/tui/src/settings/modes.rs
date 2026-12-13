@@ -1,7 +1,7 @@
 //! Small display and menu mode enums stored in [`Settings`](super::Settings).
 
 use oxysol_core::GameFamily;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// How cards and markers are drawn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -31,58 +31,84 @@ pub enum AuraMode {
     FocusOnly,
 }
 
-/// A collapsible group in the game menu: the favourites group or a game family.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+/// A collapsible group in the game menu: the favourites group or a game family. The settings save
+/// it as one text, `favourites` or the key of the family (`free_cell`, `tri_peaks`, …), so a group
+/// folded by an older version is read again and written back as it was.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GameGroup {
     Favourites,
-    Klondike,
-    Spider,
-    FreeCell,
-    Pyramid,
-    Yukon,
-    Scorpion,
-    Golf,
-    TriPeaks,
+    Family(GameFamily),
 }
 
-impl GameGroup {
-    /// The menu group for a game family.
-    pub const fn from_family(family: GameFamily) -> Self {
-        match family {
-            GameFamily::Klondike => Self::Klondike,
-            GameFamily::Spider => Self::Spider,
-            GameFamily::FreeCell => Self::FreeCell,
-            GameFamily::Pyramid => Self::Pyramid,
-            GameFamily::Yukon => Self::Yukon,
-            GameFamily::Scorpion => Self::Scorpion,
-            GameFamily::Golf => Self::Golf,
-            GameFamily::TriPeaks => Self::TriPeaks,
-        }
+/// The saved text of the favourites group; a family is saved as its key.
+const FAVOURITES: &str = "favourites";
+
+impl Serialize for GameGroup {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(match *self {
+            Self::Favourites => FAVOURITES,
+            Self::Family(family) => family.key(),
+        })
     }
 }
 
-impl From<GameFamily> for GameGroup {
-    fn from(family: GameFamily) -> Self {
-        Self::from_family(family)
+impl<'de> Deserialize<'de> for GameGroup {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let text = String::deserialize(deserializer)?;
+        if text == FAVOURITES {
+            return Ok(Self::Favourites);
+        }
+        GameFamily::ALL
+            .into_iter()
+            .find(|family| family.key() == text)
+            .map(Self::Family)
+            .ok_or_else(|| {
+                serde::de::Error::custom(format!(
+                    "unknown game group `{text}`, expected `{FAVOURITES}` or the key of a game family"
+                ))
+            })
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
-
     use super::*;
 
+    /// The saved text of every group, exactly as the settings of the versions before P8-82 stored
+    /// it. An unknown text makes the whole settings unreadable, so none of these may ever move.
+    const SAVED: [(&str, GameGroup); 9] = [
+        ("favourites", GameGroup::Favourites),
+        ("klondike", GameGroup::Family(GameFamily::Klondike)),
+        ("spider", GameGroup::Family(GameFamily::Spider)),
+        ("free_cell", GameGroup::Family(GameFamily::FreeCell)),
+        ("pyramid", GameGroup::Family(GameFamily::Pyramid)),
+        ("yukon", GameGroup::Family(GameFamily::Yukon)),
+        ("scorpion", GameGroup::Family(GameFamily::Scorpion)),
+        ("golf", GameGroup::Family(GameFamily::Golf)),
+        ("tri_peaks", GameGroup::Family(GameFamily::TriPeaks)),
+    ];
+
     #[test]
-    fn from_family_maps_every_game_family_to_a_distinct_group() {
-        let mut groups = HashSet::new();
-        for family in GameFamily::ALL {
-            let group = GameGroup::from_family(family);
-            assert_ne!(group, GameGroup::Favourites, "{family:?}");
-            assert_eq!(GameGroup::from(family), group, "{family:?}");
-            assert!(groups.insert(group), "duplicate group for {family:?}");
+    fn every_group_keeps_the_saved_text_it_had() {
+        for (text, group) in SAVED {
+            assert_eq!(
+                toml::Value::try_from(group).ok(),
+                Some(toml::Value::String(text.to_owned())),
+                "{group:?} must be saved as {text}"
+            );
+            assert_eq!(
+                toml::Value::String(text.to_owned())
+                    .try_into::<GameGroup>()
+                    .ok(),
+                Some(group),
+                "{text} must load as {group:?}"
+            );
         }
-        assert_eq!(groups.len(), GameFamily::ALL.len());
+        assert!(
+            toml::Value::String("nope".to_owned())
+                .try_into::<GameGroup>()
+                .is_err(),
+            "an unknown group is an error, never a silently dropped group"
+        );
     }
 }

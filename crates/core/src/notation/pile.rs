@@ -1,7 +1,7 @@
 //! Pile codes: a kind letter then a one-based index (`T3`, `F1`, `C1`, `R1`), `S` and `W` for the
 //! stock and the waste, and row then position (`P4.2`) for a pyramid or a peak.
 
-use crate::game::{GameFamily, Variant};
+use crate::game::{PyramidKind, Variant};
 use crate::pile::PileRef;
 
 use super::error::NotationError;
@@ -133,14 +133,8 @@ fn cell_name(variant: Variant) -> &'static str {
 }
 
 fn position_name(variant: Variant) -> &'static str {
-    match variant.family() {
-        GameFamily::TriPeaks => "peak",
-        GameFamily::Klondike
-        | GameFamily::Spider
-        | GameFamily::FreeCell
-        | GameFamily::Pyramid
-        | GameFamily::Yukon
-        | GameFamily::Scorpion
-        | GameFamily::Golf => "pyramid",
+    match variant.rules().facts().pyramid {
+        PyramidKind::Peak => "peak",
+        PyramidKind::Pyramid | PyramidKind::None => "pyramid",
     }
 }
