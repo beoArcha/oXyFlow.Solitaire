@@ -56,7 +56,7 @@ The optional values are the serialized form of `GameOptions`: `klondike_passes` 
 - a value of the wrong type: ``rule option `klondike_any_empty` takes true or false, got `"yes"` ``;
 - a value the option does not take: ``rule option `klondike_passes` has no value `two`; the values are: unlimited, three, one``.
 
-The keys are read in alphabetical order, the order of the map the command is parsed into, and the first refusal is answered.
+The keys are read in alphabetical order, the order of the map the command is parsed into, and the first refusal is answered. `null` counts as not given, as for every optional field of `start`.
 
 ## Actions by id
 
