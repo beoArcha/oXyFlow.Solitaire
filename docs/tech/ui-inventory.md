@@ -422,7 +422,7 @@ when it is unavailable (`is_unavailable` in `screens/settings/values.rs`), and r
 skipped (`screens/settings/dependencies.rs`).
 
 Eight rows of the Sound tab end with a listen button of three columns (`[♪]` silent, `[■]` while its
-sample plays, ASCII `[p]`/`[#]`; the playing form is also `Accent` and bold): Timbre, Music, the four
+sample plays, ASCII `[p]`/`[#]`; the playing form is also bold, and `Accent` on a row without the focus): Timbre, Music, the four
 genres, Fades on a win and Win celebration. Sound, Where it plays and the three effects rows have no
 button; an effect is heard when its level moves instead. The button column is always reserved on the
 Sound tab, so rows never move. A click on a button focuses the row and plays or stops its sample
