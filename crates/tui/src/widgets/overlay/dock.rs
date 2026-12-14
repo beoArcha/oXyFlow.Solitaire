@@ -292,7 +292,7 @@ pub fn handle_mouse(help: &mut HelpWindow, rect: Rect, event: &MouseEvent) -> Op
         switch_tab(help, forward);
     }
     if let Some(label_key) = help.sub_tab_label_key()
-        && let Some(forward) = arrow_at(places.games, &t(label_key), press)
+        && let Some(forward) = arrow_at(places.games, &t(&label_key), press)
     {
         step(help, forward);
     }

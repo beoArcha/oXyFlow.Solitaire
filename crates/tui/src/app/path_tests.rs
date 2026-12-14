@@ -19,7 +19,8 @@ fn click_text(h: &mut Harness, needle: &str) {
 /// (the favourite mark, then the star or a blank), because a family heading can contain the same
 /// word.
 fn click_variant(h: &mut Harness, variant: Variant) {
-    let label = t(variant_label_key(variant));
+    let key = variant_label_key(variant);
+    let label = t(&key);
     let needles = [format!("· * {label}"), format!("·   {label}")];
     let mut found = needles.iter().find_map(|needle| h.find(needle));
     for _ in 0..10 {

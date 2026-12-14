@@ -115,7 +115,7 @@ impl AchievementsScreen {
             Stop::List => {
                 let label = REGISTRY.get(self.selected).map(|entry| {
                     achievement_name_key(entry.id())
-                        .map_or_else(|| entry.id().to_owned(), |key| t(key).into_owned())
+                        .map_or_else(|| entry.id().to_owned(), |key| t(&key).into_owned())
                 });
                 ("achievement_list", Some(self.selected), label)
             }

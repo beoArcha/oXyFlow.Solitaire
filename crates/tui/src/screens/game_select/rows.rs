@@ -3,11 +3,13 @@
 //! whose name contains it, ignoring case, opens every group with a match without changing what is
 //! folded in settings, and drops the groups left empty.
 
+use std::borrow::Cow;
+
 use oxysol_core::{GameFamily, Variant};
 
-use super::catalog::{title_key, variants_of};
+use super::catalog::variants_of;
 use crate::i18n::{t, tf};
-use crate::screens::variant_label_key;
+use crate::screens::{family_title_key, variant_label_key};
 use crate::settings::GameGroup;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -17,10 +19,12 @@ pub(super) enum Heading {
 }
 
 impl Heading {
-    pub(super) const fn title_key(self) -> &'static str {
+    /// The fixed key of the favourites heading stays a borrowed text; a family heading is built
+    /// from the key of the family.
+    pub(super) fn title_key(self) -> Cow<'static, str> {
         match self {
-            Heading::Favourites => "menu.favourites",
-            Heading::Family(family) => title_key(family),
+            Heading::Favourites => Cow::Borrowed("menu.favourites"),
+            Heading::Family(family) => Cow::Owned(family_title_key(family)),
         }
     }
 
@@ -73,7 +77,8 @@ impl Row {
 }
 
 pub(super) fn heading_text(heading: Heading, folded: bool, count: usize) -> String {
-    let title = t(heading.title_key());
+    let key = heading.title_key();
+    let title = t(&key);
     if folded {
         let count_text = count.to_string();
         let label = tf(
@@ -89,7 +94,7 @@ pub(super) fn heading_text(heading: Heading, folded: bool, count: usize) -> Stri
 fn matches_query(variant: Variant, query: &str) -> bool {
     let needle = query.trim().to_lowercase();
     needle.is_empty()
-        || t(variant_label_key(variant))
+        || t(&variant_label_key(variant))
             .to_lowercase()
             .contains(&needle)
 }

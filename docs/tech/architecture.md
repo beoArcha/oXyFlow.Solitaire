@@ -972,8 +972,8 @@ pub struct NullClipboard;                                // every copy fails wit
   on the label (which flips it), through `Effect::Apply`. A new game from the board keeps
   the mode of the running game; "Play this seed again" in the statistics replays the row's own mode.
   *Game menu (P4-09, O-123, P7-60):* the game selection lists the variants under family headings in the order of
-  `GameFamily::ALL` (`screens/game_select/{catalog,rows}.rs`: `title_key(family)` names the heading, `is_popular` marks
-  the star), the favourites group first; a favourite appears only
+  `GameFamily::ALL` (`screens/game_ui.rs::family_title_key(family)` names the heading, `is_popular` in
+  `screens/game_select/catalog.rs` marks the star), the favourites group first; a favourite appears only
   there. A folded or unfolded group is a `GameGroup` — `Favourites` or `Family(GameFamily)` — saved as `favourites` or
   the `GameFamily::key()` of the family, so the saved settings of an older version read back unchanged. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`is_popular`, exhaustive on `GameFamily`). `Settings::favourites` (a list of
   variants, an older value without the field loads as empty) is toggled by `GameSelectCommand::ToggleFavourite` (`f`) or a click on the
@@ -990,10 +990,12 @@ pub struct NullClipboard;                                // every copy fails wit
   scrolls). The footer names only the keys that act in the current focus (`Fold`/`Unfold` on a heading,
   `Play`/`Seed options` on a variant, `Change` on a toggle, `Clear` and `F1 Help` while typing in search).
   *Variant presentation table (P7-60, T-72):* `screens/variant_ui.rs` holds one exhaustive `const fn variant_ui(variant) -> VariantUi`
-  over every concrete `Variant` (no `_` or `Family(_)` arm) with literal localization keys (`label_key`, `difficulty_key`,
-  `hint_key`, `goal_key`) and `slow_to_prove`, backing `screens::variant_label_key`, game-select hints, the guide goal and
-  `solver::slow_to_prove`. Family-level mappings (`title_key` and `is_popular` of the game menu, `GameGroup`, `name_key` of
-  the rules window, and `layout::compute_for_scale`)
+  over every concrete `Variant` (no `_` or `Family(_)` arm) with literal localization keys (`difficulty_key`,
+  `hint_key`, `goal_key`) and `slow_to_prove`, backing game-select hints, the guide goal and `solver::slow_to_prove`.
+  The name of a variant and the two names of a family are put together from the key core gives them by
+  `screens/game_ui.rs` (`variant_label_key`, `family_title_key`, `rules_name_key`), as are the name and the
+  condition of an achievement from its identifier (`events/achievements.rs`); a test checks every such key
+  against the catalog of each offered locale. Other family-level mappings (`is_popular` of the game menu, `GameGroup`, and `layout::compute_for_scale`)
   match exhaustively on `GameFamily`; board presentation and interaction (`marks::completion`, stock verbs, pair-removal fallback,
   guide waste/run/stock rows) read `Variant::spec()`. Adding a variant to an existing family therefore touches only `screens/variant_ui.rs`
   in the TUI.

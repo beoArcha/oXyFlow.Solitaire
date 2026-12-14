@@ -17,7 +17,8 @@ fn label_key(command: SearchCommand) -> &'static str {
 
 fn lines(progress: &SearchProgress) -> Vec<String> {
     let cap = progress.cap.to_string();
-    let variant = t(variant_label_key(progress.variant));
+    let key = variant_label_key(progress.variant);
+    let variant = t(&key);
     if progress.capped {
         let found = tf("common.search.capped", &[("cap", &cap)]);
         let offer = if progress.can_play_unproven {
