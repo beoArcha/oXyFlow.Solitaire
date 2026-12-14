@@ -2,7 +2,7 @@
 //! naive copy of the rules and never a solver model, forces no move and prunes none, so that a
 //! mistake in a model cannot hide in both. Each family keeps its own tables and positions.
 
-use super::engine::{Engine, after};
+use super::engine::advanced;
 use super::walk::walk;
 use crate::game::{Game, Variant};
 use crate::pile::{PileRef, PileSnapshot};
@@ -66,7 +66,7 @@ pub(in crate::solver) fn check_table_rules<T: Table>(
         let engine: HashSet<T::Key> = game
             .legal_moves()
             .into_iter()
-            .map(|mv| key(read(&after(game, &[mv]).piles())))
+            .map(|mv| key(read(&advanced(game, &[mv]).piles())))
             .collect();
         assert!(
             naive == engine,
@@ -83,7 +83,7 @@ type PileCode = Vec<u16>;
 /// interchangeable, each kind sorted on its own, and the recycles left.
 type EngineKey = ([Vec<PileCode>; 4], Option<u32>);
 
-impl Table for Box<dyn Engine> {
+impl Table for Box<dyn Game> {
     type Key = EngineKey;
 
     fn is_won(&self) -> bool {
@@ -92,7 +92,7 @@ impl Table for Box<dyn Engine> {
 
     fn successors(&self) -> impl Iterator<Item = Self> {
         let moves = self.legal_moves().into_iter();
-        moves.map(|mv| after(self.as_ref(), &[mv]))
+        moves.map(|mv| advanced(self.as_ref(), &[mv]))
     }
 
     /// Cells, foundations and columns are interchangeable, except the columns of a Spider stock,

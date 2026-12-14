@@ -3,8 +3,8 @@
 use std::collections::BTreeSet;
 
 use oxysol_core::{
-    DrawCount, FreeCellRules, GameFamily, GameOptions, Move, PileRef, PileSnapshot, PyramidRules,
-    ScorpionRules, Session, SplitMix64, SuitCount, Variant, YukonRules,
+    Catalog, DrawCount, FreeCellRules, GameFamily, GameOptions, Move, PileRef, PileSnapshot,
+    PyramidRules, ScorpionRules, Session, SplitMix64, SuitCount, Variant, YukonRules,
 };
 
 use super::kinds::{MoveKind, pinned_kinds};
@@ -74,37 +74,8 @@ fn run_variant(variant: Variant) -> VariantStats {
     stats
 }
 
-fn family_of(variant: Variant) -> GameFamily {
-    match variant {
-        Variant::Klondike(DrawCount::One | DrawCount::Three) => GameFamily::Klondike,
-        Variant::Spider(SuitCount::One | SuitCount::Two | SuitCount::Four) => GameFamily::Spider,
-        Variant::FreeCell(
-            FreeCellRules::Classic
-            | FreeCellRules::BakersGame
-            | FreeCellRules::EightOff
-            | FreeCellRules::SeahavenTowers,
-        ) => GameFamily::FreeCell,
-        Variant::Pyramid(PyramidRules::Relaxed | PyramidRules::Classic) => GameFamily::Pyramid,
-        Variant::Yukon(
-            YukonRules::Classic
-            | YukonRules::Russian
-            | YukonRules::Alaska
-            | YukonRules::Moosehide
-            | YukonRules::Australian,
-        ) => GameFamily::Yukon,
-        Variant::Scorpion(
-            ScorpionRules::Classic | ScorpionRules::Wasp | ScorpionRules::ThreeBlindMice,
-        ) => GameFamily::Scorpion,
-        Variant::Golf => GameFamily::Golf,
-        Variant::TriPeaks => GameFamily::TriPeaks,
-    }
-}
-
 fn variants_of(family: GameFamily) -> Vec<Variant> {
-    Variant::ALL
-        .into_iter()
-        .filter(|variant| family_of(*variant) == family)
-        .collect()
+    Catalog::STANDARD.variants_of(family).collect()
 }
 
 fn seeds_for(variant: Variant) -> Vec<u64> {

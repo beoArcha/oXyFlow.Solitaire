@@ -145,17 +145,26 @@ fn deal_is_deterministic_and_depends_on_the_seed() {
     }
 }
 
+/// Every option at its last value: the input that changes every field from its default.
+fn all_options_at_last_value() -> GameOptions {
+    let mut options = GameOptions::DEFAULT;
+    let mut seen: Vec<OptionId> = Vec::new();
+    for variant in Catalog::STANDARD.variants() {
+        for def in variant.rules().options() {
+            if seen.contains(&def.id) {
+                continue;
+            }
+            seen.push(def.id);
+            let last = def.values.as_strs().len() - 1;
+            assert!(def.apply(&mut options, last), "{:?}", def.id);
+        }
+    }
+    options
+}
+
 #[test]
 fn game_options_for_variant_keeps_only_that_variants_fields() {
-    let all = GameOptions {
-        klondike_passes: StockPasses::One,
-        klondike_any_empty: true,
-        spider_deal_empty: true,
-        golf_wrap: true,
-        golf_king_stops: true,
-        tripeaks_no_wrap: true,
-        freecell_cells: FreeCellCells::Two,
-    };
+    let all = all_options_at_last_value();
     assert_eq!(
         all.for_variant(Variant::Klondike(DrawCount::One)),
         GameOptions {
@@ -189,14 +198,14 @@ fn game_options_for_variant_keeps_only_that_variants_fields() {
     assert_eq!(
         all.for_variant(Variant::FreeCell(FreeCellRules::Classic)),
         GameOptions {
-            freecell_cells: FreeCellCells::Two,
+            freecell_cells: FreeCellCells::One,
             ..GameOptions::DEFAULT
         }
     );
     assert_eq!(
         all.for_variant(Variant::FreeCell(FreeCellRules::BakersGame)),
         GameOptions {
-            freecell_cells: FreeCellCells::Two,
+            freecell_cells: FreeCellCells::One,
             ..GameOptions::DEFAULT
         }
     );

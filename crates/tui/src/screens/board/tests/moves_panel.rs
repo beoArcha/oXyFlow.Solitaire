@@ -11,20 +11,13 @@ use crate::caps::TerminalCaps;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
 use crate::settings::Settings;
-use crate::test_support::PLAIN;
+use crate::test_support::{GAMES, PLAIN};
 use crate::widgets::moves::MoveEntry;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::Three);
 const SEED: u64 = 5;
 const STANDARD: (u16, u16) = (130, 40);
 const COMPACT: (u16, u16) = (100, 30);
-
-const GAMES: [Variant; 4] = [
-    KLONDIKE,
-    Variant::Spider(SuitCount::Two),
-    Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
-    Variant::Pyramid(PyramidRules::Relaxed),
-];
 
 fn shown(
     variant: Variant,

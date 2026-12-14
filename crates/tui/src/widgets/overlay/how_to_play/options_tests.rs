@@ -153,6 +153,16 @@ fn spider_and_golf_options_replace_matching_lines_for_every_combination() {
     }
 }
 
+/// Every option at its last value: the input that changes every field from its default.
+fn all_options_at_last_value() -> GameOptions {
+    let mut options = GameOptions::DEFAULT;
+    for def in crate::screens::option_ui::all_option_defs() {
+        let last = def.values.as_strs().len() - 1;
+        assert!(def.apply(&mut options, last), "{:?}", def.id);
+    }
+    options
+}
+
 #[test]
 fn other_games_stay_unchanged_under_non_default_options() {
     let non_default = GameOptions {
@@ -256,15 +266,7 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
 
 #[test]
 fn menu_and_tab_switching_follow_settings_options_when_no_game_is_running() {
-    let settings_options = GameOptions {
-        klondike_passes: StockPasses::One,
-        klondike_any_empty: true,
-        spider_deal_empty: true,
-        golf_wrap: true,
-        golf_king_stops: true,
-        tripeaks_no_wrap: false,
-        freecell_cells: FreeCellCells::Four,
-    };
+    let settings_options = all_options_at_last_value();
     let mut h = harness_with(settings_options, DockSide::Centre, 100, 30);
     h.type_char('i');
     let klondike = collect_modal_text(&mut h, 0);

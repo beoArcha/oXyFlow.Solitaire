@@ -3,8 +3,8 @@
 //! check bits are a check of their own ([`CodecContract::refuses_flipped_bits`]), because a codec
 //! may have none.
 
-use super::super::engine::Engine;
 use super::super::walk::{NO_HOOKS, walk};
+use crate::game::Game;
 use crate::game::Variant;
 use crate::moves::Move;
 use crate::rng::SplitMix64;
@@ -84,7 +84,7 @@ impl<M: Model, C: StateCodec<M>, F: Fn(&M) -> Option<C>> CodecContract<M, F> {
     pub(in crate::solver) fn check_random_games(
         &self,
         variant: Variant,
-        root_of: impl Fn(&dyn Engine) -> M,
+        root_of: impl Fn(&dyn Game) -> M,
     ) {
         walk(variant, |game, _, _| {
             let root = root_of(game);
