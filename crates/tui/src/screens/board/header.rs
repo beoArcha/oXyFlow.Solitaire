@@ -7,7 +7,7 @@
 
 use std::time::{Duration, Instant};
 
-use oxysol_core::{FreeCellCells, GameOptions, Session, StockPasses};
+use oxysol_core::{GameOptions, Session, Variant};
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
@@ -52,41 +52,19 @@ fn span_of(text: &str, from: usize, to: usize) -> String {
     text.chars().skip(from).take(to - from).collect()
 }
 
-/// One fact for every rule option of the game that differs from the default, as words.
-fn option_facts(options: GameOptions) -> Vec<String> {
-    let passes = match options.klondike_passes {
-        StockPasses::Unlimited => None,
-        StockPasses::Three => Some("board.header.option.passes_three"),
-        StockPasses::One => Some("board.header.option.passes_one"),
-    };
-    let freecell_cells = match options.freecell_cells {
-        FreeCellCells::One => Some("board.header.option.freecell_cells_one"),
-        FreeCellCells::Two => Some("board.header.option.freecell_cells_two"),
-        FreeCellCells::Three => Some("board.header.option.freecell_cells_three"),
-        FreeCellCells::Four => None,
-    };
-    let switches = [
-        (options.klondike_any_empty, "board.header.option.any_empty"),
-        (options.spider_deal_empty, "board.header.option.spider_deal"),
-        (options.golf_wrap, "board.header.option.golf_wrap"),
-        (
-            options.golf_king_stops,
-            "board.header.option.golf_king_stops",
-        ),
-        (
-            options.tripeaks_no_wrap,
-            "board.header.option.tripeaks_no_wrap",
-        ),
-    ];
-    passes
-        .into_iter()
-        .chain(freecell_cells)
-        .chain(
-            switches
-                .into_iter()
-                .filter(|(on, _)| *on)
-                .map(|(_, key)| key),
-        )
+/// One fact for every rule option of `variant` that differs from the default, as words.
+fn option_facts(variant: Variant, options: GameOptions) -> Vec<String> {
+    variant
+        .rules()
+        .options()
+        .iter()
+        .filter_map(|def| {
+            crate::screens::option_ui::option_ui(def.id)
+                .header_keys
+                .get(def.index(&options))
+                .copied()
+                .flatten()
+        })
         .map(|key| t(key).into_owned())
         .collect()
 }
@@ -125,7 +103,7 @@ impl Facts {
                 facts.push(tf("board.header.restarts", &[("count", &count)]));
             }
         }
-        facts.extend(option_facts(session.options()));
+        facts.extend(option_facts(session.variant(), session.options()));
         let first_answer = facts.len();
         facts.extend([answers.deal, answers.here].into_iter().flatten());
         droppable.extend((first_answer..facts.len()).rev());
@@ -258,11 +236,16 @@ impl BoardScreen {
 
 #[cfg(test)]
 mod tests {
+    use oxysol_core::{FreeCellCells, FreeCellRules, StockPasses};
+
     use super::*;
+    use crate::i18n::{Locale, set_locale};
 
     #[test]
     fn option_facts_show_non_default_freecell_cell_counts() {
-        assert!(option_facts(GameOptions::DEFAULT).is_empty());
+        set_locale(Locale::EnUs);
+        let variant = Variant::FreeCell(FreeCellRules::Classic);
+        assert!(option_facts(variant, GameOptions::DEFAULT).is_empty());
         for (cells, key) in [
             (FreeCellCells::One, "board.header.option.freecell_cells_one"),
             (FreeCellCells::Two, "board.header.option.freecell_cells_two"),
@@ -275,7 +258,73 @@ mod tests {
                 freecell_cells: cells,
                 ..GameOptions::DEFAULT
             };
-            assert_eq!(option_facts(options), vec![t(key).into_owned()]);
+            assert_eq!(
+                option_facts(variant, options),
+                vec![t(key).into_owned()],
+                "{cells:?}"
+            );
         }
+    }
+
+    #[test]
+    fn an_option_of_another_game_never_appears_in_the_header() {
+        set_locale(Locale::EnUs);
+        let all_changed = GameOptions {
+            klondike_passes: StockPasses::Three,
+            klondike_any_empty: true,
+            spider_deal_empty: true,
+            golf_wrap: true,
+            golf_king_stops: true,
+            tripeaks_no_wrap: true,
+            freecell_cells: FreeCellCells::One,
+        };
+        let klondike = Variant::Klondike(oxysol_core::DrawCount::One);
+        assert_eq!(
+            option_facts(klondike, all_changed),
+            vec![
+                t("board.header.option.passes_three").into_owned(),
+                t("board.header.option.any_empty").into_owned(),
+            ]
+        );
+        let freecell = Variant::FreeCell(FreeCellRules::Classic);
+        assert_eq!(
+            option_facts(freecell, all_changed),
+            vec![t("board.header.option.freecell_cells_one").into_owned()]
+        );
+        let pyramid_variant = Variant::Pyramid(oxysol_core::PyramidRules::Relaxed);
+        assert!(option_facts(pyramid_variant, all_changed).is_empty());
+        let eight_off = Variant::FreeCell(FreeCellRules::EightOff);
+        assert!(option_facts(eight_off, all_changed).is_empty());
+    }
+
+    #[test]
+    fn every_value_of_every_option_shows_its_header_text() {
+        set_locale(Locale::EnUs);
+        use oxysol_core::OptionId;
+        let mut seen: Vec<(Variant, OptionId)> = Vec::new();
+        for variant in Variant::ALL {
+            for def in variant.rules().options() {
+                if seen.iter().any(|(_, id)| *id == def.id) {
+                    continue;
+                }
+                seen.push((variant, def.id));
+                let ui = crate::screens::option_ui::option_ui(def.id);
+                for index in 0..def.values.as_strs().len() {
+                    let mut options = GameOptions::DEFAULT;
+                    assert!(def.apply(&mut options, index), "{variant:?} {:?}", def.id);
+                    let expected: Vec<String> = ui.header_keys[index]
+                        .map(|key| t(key).into_owned())
+                        .into_iter()
+                        .collect();
+                    assert_eq!(
+                        option_facts(variant, options),
+                        expected,
+                        "{variant:?} {:?} index {index}",
+                        def.id
+                    );
+                }
+            }
+        }
+        assert_eq!(seen.len(), 7, "options pinned: {seen:?}");
     }
 }

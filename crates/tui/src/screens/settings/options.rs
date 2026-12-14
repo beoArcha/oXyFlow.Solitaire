@@ -4,7 +4,6 @@
 //! under `assets/cards`; the sound styles are the list the application passes in.
 
 pub use super::font_rows::FontField;
-pub use super::game_option_rows::GameOptionField;
 pub use super::sound_rows::{SoundField, SoundSlider};
 use crate::card_style::CardStyles;
 use crate::export::{ExportFormat, ExportView};
@@ -12,6 +11,7 @@ use crate::settings::{
     Aid, AuraColour, AuraSize, AuraStyle, CardBack, ColorMode, FullScreen, GlyphMode, WindowSize,
 };
 use crate::theme::ThemeId;
+use oxysol_core::OptionId;
 
 /// One setting row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -44,7 +44,7 @@ pub enum Field {
     ExportFormat,
     Sound(SoundField),
     Aid(Aid),
-    GameOption(GameOptionField),
+    GameOption(OptionId),
     Font(FontField),
     ClearHistory,
 }
@@ -112,7 +112,6 @@ impl Field {
             Field::AuraColour | Field::AuraSize => 2,
             Field::Aid(aid) => aid.indent(),
             Field::Sound(sound) => sound.indent(),
-            Field::GameOption(option) => option.indent(),
             Field::Font(font) => font.indent(),
             Field::Language
             | Field::Colors
@@ -138,6 +137,7 @@ impl Field {
             | Field::WinnableOnly
             | Field::ExportView
             | Field::ExportFormat
+            | Field::GameOption(..)
             | Field::ClearHistory => 0,
         }
     }
@@ -259,7 +259,7 @@ impl Field {
         match self {
             Field::Aid(aid) => aid.label_key(),
             Field::Sound(sound) => sound.label_key(),
-            Field::GameOption(option) => option.label_key(),
+            Field::GameOption(option) => crate::screens::option_ui::option_ui(option).label_key,
             Field::Font(font) => font.label_key(),
             Field::Language => "settings.row.language",
             Field::LowVision => "settings.row.low_vision",

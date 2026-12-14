@@ -82,7 +82,11 @@ pub fn changed_for_facts(
         }
         Field::Sound(sound) => return sound.changed(settings, step, sound_styles),
         Field::GameOption(option) => {
-            next.game_options = option.changed(settings.game_options, step);
+            next.game_options = crate::screens::option_ui::stepped(
+                option,
+                settings.game_options,
+                step == Step::Next,
+            );
         }
         Field::Font(font) => font.changed(&mut next, step),
         Field::Language => next.locale = cycle(&Locale::offered(), settings.locale, step),

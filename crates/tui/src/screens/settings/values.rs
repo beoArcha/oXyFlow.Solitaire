@@ -133,7 +133,9 @@ fn value_text_with(field: Field, settings: &Settings, sound_styles: &[StyleInfo]
     match field {
         Field::Aid(aid) => aid.value_text(&settings.aids()),
         Field::Sound(sound) => sound.value_text(settings, sound_styles),
-        Field::GameOption(option) => option.value(settings.game_options),
+        Field::GameOption(option) => {
+            crate::screens::option_ui::value_text(option, &settings.game_options)
+        }
         Field::Font(font) => font.value_text(settings),
         Field::Language => settings.locale.own_name().to_owned(),
         Field::LowVision => switch_text(settings.low_vision),

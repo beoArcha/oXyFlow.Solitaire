@@ -1,4 +1,6 @@
-use super::options::{Field, FontField, GameOptionField, SoundField, SoundSlider};
+use oxysol_core::OptionId;
+
+use super::options::{Field, FontField, SoundField, SoundSlider};
 #[cfg(test)]
 use super::tabs::Tab;
 use crate::audio::{AudioChannel, MusicGenre};
@@ -74,13 +76,13 @@ pub(super) const GAMEPLAY_FIELDS: &[Field] = &[
     Field::WinnableOnly,
     Field::ExportView,
     Field::ExportFormat,
-    Field::GameOption(GameOptionField::KlondikePasses),
-    Field::GameOption(GameOptionField::KlondikeEmptyColumn),
-    Field::GameOption(GameOptionField::SpiderDeal),
-    Field::GameOption(GameOptionField::FreeCellCells),
-    Field::GameOption(GameOptionField::GolfWrap),
-    Field::GameOption(GameOptionField::GolfKingStops),
-    Field::GameOption(GameOptionField::TriPeaksWrap),
+    Field::GameOption(OptionId::KlondikePasses),
+    Field::GameOption(OptionId::KlondikeAnyEmpty),
+    Field::GameOption(OptionId::SpiderDealEmpty),
+    Field::GameOption(OptionId::FreeCellCells),
+    Field::GameOption(OptionId::GolfWrap),
+    Field::GameOption(OptionId::GolfKingStops),
+    Field::GameOption(OptionId::TriPeaksNoWrap),
     Field::ClearHistory,
 ];
 

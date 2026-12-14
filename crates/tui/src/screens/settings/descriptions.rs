@@ -87,7 +87,9 @@ impl Field {
         match self {
             Field::Aid(aid) => aid.description_key(),
             Field::Sound(sound) => sound.description_key(),
-            Field::GameOption(option) => option.description_key(),
+            Field::GameOption(option) => {
+                crate::screens::option_ui::option_ui(option).description_key
+            }
             Field::Font(font) => font.description_key(),
             Field::Language => "settings.desc.language",
             Field::LowVision => "settings.desc.low_vision_other",

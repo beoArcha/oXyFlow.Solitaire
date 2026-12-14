@@ -7,7 +7,6 @@ mod controls;
 pub(crate) mod dependencies;
 mod descriptions;
 mod font_rows;
-mod game_option_rows;
 mod key_line;
 mod list;
 mod listen;
