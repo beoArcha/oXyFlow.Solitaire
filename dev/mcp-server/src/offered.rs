@@ -20,7 +20,7 @@ const OPTIONS_DESCRIPTION: &str =
 /// The values the host offers for `new_game`: the allowed `game`, `theme` and `lang` values, and the
 /// rule options the games take.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct OfferedNames {
+pub(crate) struct OfferedNames {
     pub games: Vec<String>,
     pub themes: Vec<String>,
     pub langs: Vec<String>,
@@ -29,7 +29,7 @@ pub struct OfferedNames {
 
 /// One rule option the host offers for the `options` argument of `new_game`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct OfferedOption {
+pub(crate) struct OfferedOption {
     /// The saved name of the option.
     pub name: String,
     /// The values it takes.
@@ -40,7 +40,7 @@ pub struct OfferedOption {
 
 /// The values a rule option takes, the default first.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum OfferedValues {
+pub(crate) enum OfferedValues {
     /// A boolean, `false` by default.
     Bool,
     /// A closed list of snake_case texts, its first entry the default.

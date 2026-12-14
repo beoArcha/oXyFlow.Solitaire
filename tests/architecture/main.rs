@@ -365,11 +365,10 @@ fn product_packages_do_not_depend_on_dev_tooling() {
         .and_then(|features| features.get("default"))
         .and_then(toml::Value::as_array);
     assert!(
-        default_features.is_some_and(|arr| !arr.iter().any(|value| matches!(
-            value.as_str(),
-            Some("dev-bridge" | "dev-mcp" | "oxysol-snapshot" | "oxysol-mcp")
-        ))),
-        "Cargo.toml default features must not enable dev-bridge, dev-mcp, oxysol-snapshot, or oxysol-mcp"
+        default_features.is_some_and(|arr| !arr
+            .iter()
+            .any(|value| matches!(value.as_str(), Some("dev-bridge" | "oxysol-snapshot")))),
+        "Cargo.toml default features must not enable dev-bridge or oxysol-snapshot"
     );
 }
 

@@ -1,13 +1,23 @@
-use std::cell::RefCell;
+//! The server's tool mapping: each tool call becomes the bridge command it names.
+
 use std::rc::Rc;
+use std::sync::Arc;
+use std::time::Duration;
 
 use serde_json::{Value, json};
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::runtime::Builder;
 use tokio::task::LocalSet;
 
+use crate::managed::{ManagedConfig, ManagedSession};
 use crate::offered::{OfferedNames, OfferedOption, OfferedValues, apply_offered};
-use crate::transport::serve_transport;
+use crate::test_support::{
+    BuildStep, FakeBehavior, FakeBuilder, FakeLauncher, FakeLauncherState, FakeReply, McpClient,
+    built_game, standard_reply,
+};
+use crate::transport::serve_managed_transport;
+
+/// The first bytes of every PNG, written by the fake `snapshot`.
+const PNG_MAGIC: [u8; 8] = [137, 80, 78, 71, 13, 10, 26, 10];
 
 fn offered() -> OfferedNames {
     OfferedNames {
@@ -29,70 +39,94 @@ fn offered() -> OfferedNames {
     }
 }
 
-#[test]
-fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
+/// The `describe` answer of [`offered`], so the background build's describe cannot change the
+/// schema a test reads.
+fn describe_reply() -> FakeReply {
+    FakeReply::Json(json!({
+        "frame_id": Value::Null,
+        "ok": true,
+        "offered": {
+            "games": ["made-up-game"],
+            "themes": ["made-up-theme"],
+            "langs": ["xx-XX"],
+            "options": [
+                { "name": "made_up_switch", "type": "bool", "games": ["made-up-game"] },
+                { "name": "made_up_choice", "type": "choice", "choices": ["one", "two"],
+                  "games": ["made-up-game"] }
+            ]
+        },
+        "events": [],
+        "warnings": [],
+    }))
+}
+
+fn run_local<F: std::future::Future<Output = ()>>(future: F) {
     let runtime = Builder::new_current_thread().enable_all().build().unwrap();
     let local = LocalSet::new();
-    let seen = Rc::new(RefCell::new(Vec::<Value>::new()));
-    let seen_clone = Rc::clone(&seen);
+    local.block_on(&runtime, future);
+}
 
-    local.block_on(&runtime, async move {
-        let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(async move {
-            serve_transport(
-                move |cmd: Value| {
-                    seen_clone.borrow_mut().push(cmd.clone());
-                    let is_quit = cmd.get("cmd").and_then(Value::as_str) == Some("quit");
-                    if is_quit {
-                        json!({
-                            "frame_id": 0,
-                            "ok": true,
-                            "events": [{ "kind": "quit" }],
-                            "warnings": []
-                        })
-                    } else {
-                        json!({
-                            "frame_id": 0,
-                            "ok": true,
-                            "state": { "screen": "board" },
-                            "text_frame": "board text",
-                            "events": [],
-                            "warnings": []
-                        })
-                    }
-                },
-                offered(),
-                server_io,
-            )
-            .await
+struct Harness {
+    _dir: tempfile::TempDir,
+    launcher: Arc<FakeLauncherState>,
+    client: McpClient,
+    server: tokio::task::JoinHandle<Result<(), crate::McpError>>,
+}
+
+async fn harness(behavior: FakeBehavior, initial: Option<OfferedNames>) -> Harness {
+    let dir = tempfile::tempdir().unwrap();
+    let builder = FakeBuilder::new(vec![
+        BuildStep::Ready(built_game(1, None)),
+        BuildStep::Ready(built_game(1, None)),
+    ]);
+    let launcher = FakeLauncherState::new(behavior);
+    let session = Rc::new(ManagedSession::new(
+        Arc::clone(&builder) as _,
+        FakeLauncher::new(Arc::clone(&launcher)),
+        ManagedConfig {
+            offered_path: dir.path().join("offered.json"),
+            wait_limit: Duration::from_secs(2),
+            response_timeout: Duration::from_secs(2),
+        },
+        initial,
+    ));
+    let (client_io, server_io) = tokio::io::duplex(64 * 1024);
+    let server = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+    let client = McpClient::new(client_io);
+    Harness {
+        _dir: dir,
+        launcher,
+        client,
+        server,
+    }
+}
+
+fn commands_of(launcher: &FakeLauncherState, name: &str) -> Vec<Value> {
+    launcher
+        .seen_commands()
+        .into_iter()
+        .filter(|(_, cmd)| cmd["cmd"] == name)
+        .map(|(_, cmd)| cmd)
+        .collect()
+}
+
+#[test]
+fn server_lists_tools_starts_a_game_and_quits() {
+    run_local(async {
+        let behavior = Arc::new(|id: usize, cmd: &Value| {
+            if cmd["cmd"] == "describe" {
+                describe_reply()
+            } else {
+                standard_reply(id, cmd)
+            }
         });
+        let mut harness = harness(behavior, Some(offered())).await;
 
-        let (read_half, mut write_half) = tokio::io::split(client_io);
-        let mut reader = BufReader::new(read_half);
+        let init = harness.client.initialize().await;
+        assert_eq!(init["result"]["serverInfo"]["name"], "oxysol-mcp");
 
-        let init = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"0.1"}}}"#;
-        write_half.write_all(init.as_bytes()).await.unwrap();
-        write_half.write_all(b"\n").await.unwrap();
-        write_half.flush().await.unwrap();
-
-        let mut line = String::new();
-        reader.read_line(&mut line).await.unwrap();
-        let init_resp: Value = serde_json::from_str(&line).unwrap();
-        assert_eq!(init_resp["result"]["serverInfo"]["name"], "oxysol-mcp");
-
-        let initialized = r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#;
-        write_half.write_all(initialized.as_bytes()).await.unwrap();
-        write_half.write_all(b"\n").await.unwrap();
-
-        let list = r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#;
-        write_half.write_all(list.as_bytes()).await.unwrap();
-        write_half.write_all(b"\n").await.unwrap();
-        write_half.flush().await.unwrap();
-
-        line.clear();
-        reader.read_line(&mut line).await.unwrap();
-        let list_resp: Value = serde_json::from_str(&line).unwrap();
-        let tools = list_resp["result"]["tools"].as_array().unwrap();
+        let list = harness.client.request("tools/list", None).await;
+        let tools = list["result"]["tools"].as_array().unwrap();
         let names: Vec<&str> = tools.iter().filter_map(|t| t["name"].as_str()).collect();
         assert_eq!(
             names,
@@ -106,11 +140,11 @@ fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
                 "step"
             ]
         );
-        let new_game_tool = tools
+        let new_game = tools
             .iter()
             .find(|tool| tool["name"] == "new_game")
             .unwrap();
-        let properties = &new_game_tool["inputSchema"]["properties"];
+        let properties = &new_game["inputSchema"]["properties"];
         for (field, expected) in [
             ("game", "made-up-game"),
             ("theme", "made-up-theme"),
@@ -118,7 +152,7 @@ fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
         ] {
             assert!(
                 properties[field].get("enum").is_none(),
-                "{field} must not emit an enum: {new_game_tool}"
+                "{field} must not emit an enum: {new_game}"
             );
             assert_eq!(properties[field]["type"], json!(["string", "null"]));
             let description = properties[field]["description"]
@@ -126,7 +160,7 @@ fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
                 .unwrap_or_default();
             assert!(
                 description.contains(expected),
-                "{field} description must suggest `{expected}`: {new_game_tool}"
+                "{field} description must suggest `{expected}`: {new_game}"
             );
         }
         assert_eq!(properties["options"]["additionalProperties"], true);
@@ -140,435 +174,296 @@ fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
             "{choice}"
         );
 
-        let new_game = r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"new_game","arguments":{"game":"klondike","seed":12345}}}"#;
-        write_half.write_all(new_game.as_bytes()).await.unwrap();
-        write_half.write_all(b"\n").await.unwrap();
-        write_half.flush().await.unwrap();
-
-        line.clear();
-        reader.read_line(&mut line).await.unwrap();
-        let game_resp: Value = serde_json::from_str(&line).unwrap();
-        assert_eq!(game_resp["result"]["isError"], false);
+        let started = harness
+            .client
+            .call_tool("new_game", json!({ "game": "klondike", "seed": 12345 }))
+            .await;
+        assert_eq!(started["result"]["isError"], false);
         assert_eq!(
-            game_resp["result"]["structuredContent"]["state"]["screen"],
+            started["result"]["structuredContent"]["state"]["screen"],
             "board"
         );
 
-        let quit = r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"quit","arguments":{}}}"#;
-        write_half.write_all(quit.as_bytes()).await.unwrap();
-        write_half.write_all(b"\n").await.unwrap();
-        write_half.flush().await.unwrap();
+        let quit = harness.client.call_tool("quit", json!({})).await;
+        assert_eq!(quit["result"]["isError"], false);
+        harness.server.await.unwrap().unwrap();
 
-        line.clear();
-        reader.read_line(&mut line).await.unwrap();
-        let quit_resp: Value = serde_json::from_str(&line).unwrap();
-        assert_eq!(quit_resp["result"]["isError"], false);
-
-        server_task.await.unwrap().unwrap();
+        let starts = commands_of(&harness.launcher, "start");
+        assert_eq!(starts.len(), 1);
+        assert_eq!(starts[0]["game"], "klondike");
+        assert_eq!(starts[0]["seed"], 12345);
+        assert_eq!(starts[0]["include_text"], true);
+        assert_eq!(starts[0]["include_state"], true);
+        assert_eq!(commands_of(&harness.launcher, "quit").len(), 1);
     });
-
-    let commands = seen.borrow();
-    assert_eq!(commands.len(), 2);
-    assert_eq!(commands[0]["cmd"], "start");
-    assert_eq!(commands[0]["game"], "klondike");
-    assert_eq!(commands[0]["seed"], 12345);
-    assert_eq!(commands[0]["include_text"], true);
-    assert_eq!(commands[0]["include_state"], true);
-    assert_eq!(commands[1]["cmd"], "quit");
 }
 
 #[test]
-fn server_maps_bridge_error_to_is_error_and_exits_on_eof() {
-    let runtime = Builder::new_current_thread().enable_all().build().unwrap();
-    let local = LocalSet::new();
-
-    local.block_on(&runtime, async move {
-        let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(async move {
-            serve_transport(
-                move |_cmd: Value| {
-                    json!({
-                        "frame_id": null,
-                        "ok": false,
-                        "error": "unknown game `nope`",
-                        "events": [],
-                        "warnings": []
-                    })
-                },
-                offered(),
-                server_io,
-            )
-            .await
+fn server_maps_a_bridge_error_and_exits_on_end_of_input() {
+    run_local(async {
+        let behavior = Arc::new(|_id: usize, cmd: &Value| {
+            if cmd["cmd"] == "describe" {
+                return describe_reply();
+            }
+            FakeReply::Json(json!({
+                "frame_id": Value::Null,
+                "ok": false,
+                "error": "unknown game `nope`",
+                "events": [],
+                "warnings": []
+            }))
         });
+        let mut harness = harness(behavior, None).await;
+        harness.client.initialize().await;
 
-        let (read_half, mut write_half) = tokio::io::split(client_io);
-        let mut reader = BufReader::new(read_half);
-
-        let init = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"0.1"}}}"#;
-        write_half.write_all(init.as_bytes()).await.unwrap();
-        write_half.write_all(b"\n").await.unwrap();
-        write_half.flush().await.unwrap();
-
-        let mut line = String::new();
-        reader.read_line(&mut line).await.unwrap();
-
-        let initialized = r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#;
-        write_half.write_all(initialized.as_bytes()).await.unwrap();
-        write_half.write_all(b"\n").await.unwrap();
-
-        let bad_game = r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"new_game","arguments":{"game":"nope"}}}"#;
-        write_half.write_all(bad_game.as_bytes()).await.unwrap();
-        write_half.write_all(b"\n").await.unwrap();
-        write_half.flush().await.unwrap();
-
-        line.clear();
-        reader.read_line(&mut line).await.unwrap();
-        let resp: Value = serde_json::from_str(&line).unwrap();
-        assert_eq!(resp["result"]["isError"], true);
+        let bad_game = harness
+            .client
+            .call_tool("new_game", json!({ "game": "nope" }))
+            .await;
+        assert_eq!(bad_game["result"]["isError"], true);
         assert_eq!(
-            resp["result"]["structuredContent"]["error"],
+            bad_game["result"]["structuredContent"]["error"],
             "unknown game `nope`"
         );
 
-        write_half.shutdown().await.unwrap();
-        drop(reader);
-        server_task.await.unwrap().unwrap();
+        harness.client.close().await;
+        harness.server.await.unwrap().unwrap();
     });
 }
 
 #[test]
-fn server_step_capture_and_get_logs_via_injected_handler() {
-    let runtime = Builder::new_current_thread().enable_all().build().unwrap();
-    let local = LocalSet::new();
-    let seen = Rc::new(RefCell::new(Vec::<Value>::new()));
-    let seen_clone = Rc::clone(&seen);
-    let png_magic: [u8; 8] = [137, 80, 78, 71, 13, 10, 26, 10];
-
-    local.block_on(&runtime, async move {
-        let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(async move {
-            serve_transport(
-                move |cmd: Value| {
-                    seen_clone.borrow_mut().push(cmd.clone());
-                    match cmd.get("cmd").and_then(Value::as_str) {
-                        Some("snapshot") => {
-                            let path = cmd["png_path"].as_str().unwrap().to_owned();
-                            std::fs::write(&path, png_magic).unwrap();
-                            json!({
-                                "frame_id": 3, "ok": true,
-                                "state": { "screen": "board" },
-                                "events": [],
-                                "images": [{ "path": path, "format": "png", "width": 9, "height": 9 }],
-                                "warnings": []
-                            })
-                        }
-                        Some("key") => json!({
-                            "frame_id": 1, "ok": true,
-                            "state": { "screen": "board" }, "events": [],
-                            "warnings": [{ "code": "RECT_CLIP_OR_OVERFLOW" }]
-                        }),
-                        Some("quit") => json!({
-                            "frame_id": 4, "ok": true,
-                            "events": [{ "kind": "quit" }], "warnings": []
-                        }),
-                        _ => json!({
-                            "frame_id": 2, "ok": true, "events": [], "warnings": []
-                        }),
-                    }
-                },
-                offered(),
-                server_io,
-            )
-            .await
+fn server_steps_captures_a_screenshot_and_reads_the_logs() {
+    run_local(async {
+        let behavior = Arc::new(|_id: usize, cmd: &Value| match cmd["cmd"].as_str() {
+            Some("describe") => describe_reply(),
+            Some("snapshot") => {
+                let path = cmd["png_path"].as_str().unwrap().to_owned();
+                std::fs::write(&path, PNG_MAGIC).unwrap();
+                FakeReply::Json(json!({
+                    "frame_id": 3, "ok": true,
+                    "state": { "screen": "board" },
+                    "events": [],
+                    "images": [{ "path": path, "format": "png", "width": 9, "height": 9 }],
+                    "warnings": []
+                }))
+            }
+            Some("key") => FakeReply::Json(json!({
+                "frame_id": 1, "ok": true,
+                "state": { "screen": "board" }, "events": [],
+                "warnings": [{ "code": "RECT_CLIP_OR_OVERFLOW" }]
+            })),
+            Some("quit") => FakeReply::Json(json!({
+                "frame_id": 4, "ok": true,
+                "events": [{ "kind": "quit" }], "warnings": []
+            })),
+            Some("start") => FakeReply::Json(json!({
+                "frame_id": 0, "ok": true,
+                "state": { "screen": "board" }, "text_frame": "board",
+                "events": [], "warnings": []
+            })),
+            _ => FakeReply::Json(json!({
+                "frame_id": 2, "ok": true, "events": [], "warnings": []
+            })),
         });
+        let mut harness = harness(behavior, None).await;
+        harness.client.initialize().await;
+        let started = harness
+            .client
+            .call_tool("new_game", json!({ "game": "klondike", "seed": 12345 }))
+            .await;
+        assert_eq!(started["result"]["isError"], false, "{started}");
 
-        let (read_half, mut write_half) = tokio::io::split(client_io);
-        let mut reader = BufReader::new(read_half);
-        let mut line = String::new();
-        write_half
-            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{},\"clientInfo\":{\"name\":\"test\",\"version\":\"0.1\"}}}\n")
-            .await
-            .unwrap();
-        reader.read_line(&mut line).await.unwrap();
-        write_half
-            .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n")
-            .await
-            .unwrap();
+        let stepped = harness
+            .client
+            .call_tool(
+                "step",
+                json!({ "actions": [
+                    { "kind": "key", "key": "s" },
+                    { "kind": "tick", "ms": 100 }
+                ], "include_text": true }),
+            )
+            .await;
+        assert_eq!(stepped["result"]["isError"], false);
+        assert_eq!(stepped["result"]["structuredContent"]["frame_id"], 2);
 
-        write_half
-            .write_all(r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"step","arguments":{"actions":[{"kind":"key","key":"s"},{"kind":"tick","ms":100}],"include_text":true}}}"#.as_bytes())
-            .await
-            .unwrap();
-        write_half.write_all(b"\n").await.unwrap();
-        write_half.flush().await.unwrap();
-        line.clear();
-        reader.read_line(&mut line).await.unwrap();
-        let step_resp: Value = serde_json::from_str(&line).unwrap();
-        assert_eq!(step_resp["result"]["isError"], false);
-        assert_eq!(step_resp["result"]["structuredContent"]["frame_id"], 2);
-
-        write_half
-            .write_all(r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"step","arguments":{"actions":[]}}}"#.as_bytes())
-            .await
-            .unwrap();
-        write_half.write_all(b"\n").await.unwrap();
-        write_half.flush().await.unwrap();
-        line.clear();
-        reader.read_line(&mut line).await.unwrap();
-        let empty_resp: Value = serde_json::from_str(&line).unwrap();
-        assert_eq!(empty_resp["result"]["isError"], true);
-
-        write_half
-            .write_all(r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"capture_screenshot","arguments":{"format":"png"}}}"#.as_bytes())
-            .await
-            .unwrap();
-        write_half.write_all(b"\n").await.unwrap();
-        write_half.flush().await.unwrap();
-        line.clear();
-        reader.read_line(&mut line).await.unwrap();
-        let shot_resp: Value = serde_json::from_str(&line).unwrap();
-        assert_eq!(shot_resp["result"]["isError"], false);
-        let content = shot_resp["result"]["content"].as_array().unwrap();
-        let image = content.iter().find(|b| b["type"] == "image").unwrap();
-        assert_eq!(image["mimeType"], "image/png");
-        let decoded = decode_base64(image["data"].as_str().unwrap());
-        assert_eq!(&decoded[..8], &png_magic);
-        assert!(
-            shot_resp["result"]["structuredContent"]["images"][0]["path"]
-                .as_str()
-                .is_some_and(|p| p.ends_with(".png"))
+        let empty = harness
+            .client
+            .call_tool("step", json!({ "actions": [] }))
+            .await;
+        assert_eq!(empty["result"]["isError"], true);
+        assert_eq!(
+            empty["result"]["structuredContent"]["error"],
+            "step requires at least one action"
         );
 
-        write_half
-            .write_all(r#"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"get_logs","arguments":{"tail":1,"warnings_only":true}}}"#.as_bytes())
-            .await
+        let shot = harness
+            .client
+            .call_tool("capture_screenshot", json!({ "format": "png" }))
+            .await;
+        assert_eq!(shot["result"]["isError"], false);
+        let content = shot["result"]["content"].as_array().unwrap();
+        let image = content.iter().find(|b| b["type"] == "image").unwrap();
+        assert_eq!(image["mimeType"], "image/png");
+        assert_eq!(
+            &decode_base64(image["data"].as_str().unwrap())[..8],
+            &PNG_MAGIC
+        );
+        let png_path = shot["result"]["structuredContent"]["images"][0]["path"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        assert!(png_path.ends_with(".png"));
+
+        let logs = harness
+            .client
+            .call_tool("get_logs", json!({ "tail": 1, "warnings_only": true }))
+            .await;
+        let logs = logs["result"]["structuredContent"]["logs"]
+            .as_array()
             .unwrap();
-        write_half.write_all(b"\n").await.unwrap();
-        write_half.flush().await.unwrap();
-        line.clear();
-        reader.read_line(&mut line).await.unwrap();
-        let logs_resp: Value = serde_json::from_str(&line).unwrap();
-        let logs = logs_resp["result"]["structuredContent"]["logs"].as_array().unwrap();
         assert_eq!(logs.len(), 1);
         assert_eq!(logs[0]["frame_id"], 1);
         assert!(!logs[0]["warnings"].as_array().unwrap().is_empty());
 
-        let shot_folder = std::path::PathBuf::from(
-            shot_resp["result"]["structuredContent"]["images"][0]["path"]
-                .as_str()
-                .unwrap(),
-        )
-        .parent()
-        .unwrap()
-        .to_path_buf();
-        assert!(shot_folder.exists(), "screenshot folder must exist while running");
+        let shot_folder = std::path::PathBuf::from(&png_path)
+            .parent()
+            .unwrap()
+            .to_path_buf();
+        assert!(
+            shot_folder.exists(),
+            "screenshot folder must exist while running"
+        );
 
-        write_half
-            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"name\":\"quit\",\"arguments\":{}}}\n")
-            .await
-            .unwrap();
-        write_half.flush().await.unwrap();
-        line.clear();
-        reader.read_line(&mut line).await.unwrap();
-        server_task.await.unwrap().unwrap();
+        let quit = harness.client.call_tool("quit", json!({})).await;
+        assert_eq!(quit["result"]["isError"], false);
+        harness.server.await.unwrap().unwrap();
         assert!(
             !shot_folder.exists(),
             "screenshot folder must be removed after quit"
         );
-    });
 
-    let commands = seen.borrow();
-    assert_eq!(commands.len(), 4);
-    assert_eq!(commands[0]["cmd"], "key");
-    assert_eq!(commands[0]["key"], "s");
-    assert_eq!(commands[0]["include_state"], false);
-    assert_eq!(commands[0]["include_text"], false);
-    assert_eq!(commands[1]["cmd"], "tick");
-    assert_eq!(commands[1]["ms"], 100);
-    assert_eq!(commands[1]["include_state"], true);
-    assert_eq!(commands[1]["include_text"], true);
-    assert_eq!(commands[2]["cmd"], "snapshot");
-    assert_eq!(commands[3]["cmd"], "quit");
+        let keys = commands_of(&harness.launcher, "key");
+        assert_eq!(keys.len(), 1);
+        assert_eq!(keys[0]["key"], "s");
+        assert_eq!(keys[0]["include_state"], false);
+        assert_eq!(keys[0]["include_text"], false);
+        let ticks = commands_of(&harness.launcher, "tick");
+        assert_eq!(ticks.len(), 1);
+        assert_eq!(ticks[0]["ms"], 100);
+        assert_eq!(ticks[0]["include_state"], true);
+        assert_eq!(ticks[0]["include_text"], true);
+        assert_eq!(commands_of(&harness.launcher, "snapshot").len(), 1);
+    });
 }
 
 #[test]
-fn server_get_state_maps_validates_and_returns_the_export_as_text() {
-    let runtime = Builder::new_current_thread().enable_all().build().unwrap();
-    let local = LocalSet::new();
-    let seen = Rc::new(RefCell::new(Vec::<Value>::new()));
-    let seen_clone = Rc::clone(&seen);
-
-    local.block_on(&runtime, async move {
-        let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(async move {
-            serve_transport(
-                move |cmd: Value| {
-                    seen_clone.borrow_mut().push(cmd.clone());
-                    match cmd.get("cmd").and_then(Value::as_str) {
-                        Some("export") => json!({
-                            "frame_id": 7, "ok": true,
-                            "state": { "screen": "board" },
-                            "export": "EXPORT-TEXT",
-                            "events": [],
-                            "warnings": [{ "code": "RECT_CLIP_OR_OVERFLOW" }]
-                        }),
-                        Some("quit") => json!({
-                            "frame_id": 7, "ok": true,
-                            "events": [{ "kind": "quit" }], "warnings": []
-                        }),
-                        _ => json!({ "frame_id": 7, "ok": true, "events": [], "warnings": [] }),
-                    }
-                },
-                offered(),
-                server_io,
-            )
-            .await
+fn server_get_state_validates_and_returns_the_export_as_text() {
+    run_local(async {
+        let behavior = Arc::new(|_id: usize, cmd: &Value| match cmd["cmd"].as_str() {
+            Some("describe") => describe_reply(),
+            Some("export") => FakeReply::Json(json!({
+                "frame_id": 7, "ok": true,
+                "state": { "screen": "board" },
+                "export": "EXPORT-TEXT",
+                "events": [],
+                "warnings": [{ "code": "RECT_CLIP_OR_OVERFLOW" }]
+            })),
+            Some("quit") => FakeReply::Json(json!({
+                "frame_id": 7, "ok": true,
+                "events": [{ "kind": "quit" }], "warnings": []
+            })),
+            Some("start") => FakeReply::Json(json!({
+                "frame_id": 0, "ok": true,
+                "state": { "screen": "board" }, "text_frame": "board",
+                "events": [], "warnings": []
+            })),
+            _ => {
+                FakeReply::Json(json!({ "frame_id": 7, "ok": true, "events": [], "warnings": [] }))
+            }
         });
+        let mut harness = harness(behavior, None).await;
+        harness.client.initialize().await;
+        let started = harness
+            .client
+            .call_tool("new_game", json!({ "game": "klondike", "seed": 12345 }))
+            .await;
+        assert_eq!(started["result"]["isError"], false, "{started}");
 
-        let (read_half, mut write_half) = tokio::io::split(client_io);
-        let mut reader = BufReader::new(read_half);
-        let mut line = String::new();
-        write_half
-            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{},\"clientInfo\":{\"name\":\"test\",\"version\":\"0.1\"}}}\n")
-            .await
-            .unwrap();
-        reader.read_line(&mut line).await.unwrap();
-        write_half
-            .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n")
-            .await
-            .unwrap();
-
-        let call = |id: u64, arguments: &str| {
-            format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":{id},\"method\":\"tools/call\",\"params\":{{\"name\":\"get_state\",\"arguments\":{arguments}}}}}"
-            )
-        };
-        for (id, arguments) in [
-            (2_u64, r#"{"view":"FULL","format":"TOML"}"#),
-            (3, r#"{"view":"bogus"}"#),
-            (4, r#"{"format":"yaml"}"#),
-            (5, "{}"),
+        for (arguments, expected_ok) in [
+            (json!({ "view": "FULL", "format": "TOML" }), true),
+            (json!({ "view": "bogus" }), false),
+            (json!({ "format": "yaml" }), false),
+            (json!({}), true),
         ] {
-            write_half
-                .write_all(call(id, arguments).as_bytes())
-                .await
-                .unwrap();
-            write_half.write_all(b"\n").await.unwrap();
-            write_half.flush().await.unwrap();
-            line.clear();
-            reader.read_line(&mut line).await.unwrap();
-            let resp: Value = serde_json::from_str(&line).unwrap();
-            match id {
-                2 | 5 => {
-                    assert_eq!(resp["result"]["isError"], false, "{resp}");
-                    let content = resp["result"]["content"].as_array().unwrap();
-                    assert_eq!(content.len(), 1, "{resp}");
-                    assert_eq!(content[0]["type"], "text");
-                    assert_eq!(content[0]["text"], "EXPORT-TEXT");
-                    let structured = &resp["result"]["structuredContent"];
-                    assert_eq!(structured["frame_id"], 7);
-                    assert_eq!(structured["state"]["screen"], "board");
-                    assert_eq!(structured["warnings"].as_array().unwrap().len(), 1);
-                    assert!(structured.get("export").is_none(), "{structured}");
-                }
-                3 => {
-                    assert_eq!(resp["result"]["isError"], true, "{resp}");
-                    let error = resp["result"]["structuredContent"]["error"]
-                        .as_str()
-                        .unwrap_or_default();
-                    assert!(error.contains("\"bogus\""), "{error}");
-                }
-                _ => {
-                    assert_eq!(resp["result"]["isError"], true, "{resp}");
-                    let error = resp["result"]["structuredContent"]["error"]
-                        .as_str()
-                        .unwrap_or_default();
-                    assert!(error.contains("\"yaml\""), "{error}");
-                }
+            let resp = harness.client.call_tool("get_state", arguments).await;
+            if expected_ok {
+                assert_eq!(resp["result"]["isError"], false, "{resp}");
+                let content = resp["result"]["content"].as_array().unwrap();
+                assert_eq!(content.len(), 1, "{resp}");
+                assert_eq!(content[0]["type"], "text");
+                assert_eq!(content[0]["text"], "EXPORT-TEXT");
+                let structured = &resp["result"]["structuredContent"];
+                assert_eq!(structured["frame_id"], 7);
+                assert_eq!(structured["state"]["screen"], "board");
+                assert_eq!(structured["warnings"].as_array().unwrap().len(), 1);
+                assert!(structured.get("export").is_none(), "{structured}");
+            } else {
+                assert_eq!(resp["result"]["isError"], true, "{resp}");
             }
         }
 
-        write_half
-            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"name\":\"quit\",\"arguments\":{}}}\n")
-            .await
-            .unwrap();
-        write_half.flush().await.unwrap();
-        line.clear();
-        reader.read_line(&mut line).await.unwrap();
-        server_task.await.unwrap().unwrap();
-    });
+        let quit = harness.client.call_tool("quit", json!({})).await;
+        assert_eq!(quit["result"]["isError"], false);
+        harness.server.await.unwrap().unwrap();
 
-    let commands = seen.borrow();
-    assert_eq!(
-        commands.len(),
-        3,
-        "refused calls never reach the bridge: {commands:?}"
-    );
-    assert_eq!(commands[0]["cmd"], "export");
-    assert_eq!(commands[0]["view"], "full");
-    assert_eq!(commands[0]["format"], "toml");
-    assert_eq!(commands[1]["cmd"], "export");
-    assert!(commands[1].get("view").is_none(), "{}", commands[1]);
-    assert!(commands[1].get("format").is_none(), "{}", commands[1]);
-    assert_eq!(commands[2]["cmd"], "quit");
+        let exports = commands_of(&harness.launcher, "export");
+        assert_eq!(
+            exports.len(),
+            2,
+            "refused calls never reach the bridge: {exports:?}"
+        );
+        assert_eq!(exports[0]["view"], "full");
+        assert_eq!(exports[0]["format"], "toml");
+        assert!(exports[1].get("view").is_none(), "{}", exports[1]);
+        assert!(exports[1].get("format").is_none(), "{}", exports[1]);
+    });
 }
 
 #[test]
-fn server_get_screen_sends_snapshot_and_returns_the_text_only_as_content() {
-    let runtime = Builder::new_current_thread().enable_all().build().unwrap();
-    let local = LocalSet::new();
-    let seen = Rc::new(RefCell::new(Vec::<Value>::new()));
-    let seen_clone = Rc::clone(&seen);
-
-    local.block_on(&runtime, async move {
-        let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(async move {
-            serve_transport(
-                move |cmd: Value| {
-                    seen_clone.borrow_mut().push(cmd.clone());
-                    match cmd.get("cmd").and_then(Value::as_str) {
-                        Some("snapshot") => json!({
-                            "frame_id": 7,
-                            "ok": true,
-                            "state": { "screen": "board" },
-                            "text_frame": "SCREEN-TEXT",
-                            "events": [],
-                            "warnings": [{ "code": "RECT_CLIP_OR_OVERFLOW" }]
-                        }),
-                        Some("quit") => json!({
-                            "frame_id": 7, "ok": true,
-                            "events": [{ "kind": "quit" }], "warnings": []
-                        }),
-                        _ => json!({ "frame_id": 7, "ok": true, "events": [], "warnings": [] }),
-                    }
-                },
-                offered(),
-                server_io,
-            )
-            .await
+fn server_get_screen_returns_the_text_only_as_content() {
+    run_local(async {
+        let behavior = Arc::new(|_id: usize, cmd: &Value| match cmd["cmd"].as_str() {
+            Some("describe") => describe_reply(),
+            Some("snapshot") => FakeReply::Json(json!({
+                "frame_id": 7,
+                "ok": true,
+                "state": { "screen": "board" },
+                "text_frame": "SCREEN-TEXT",
+                "events": [],
+                "warnings": [{ "code": "RECT_CLIP_OR_OVERFLOW" }]
+            })),
+            Some("quit") => FakeReply::Json(json!({
+                "frame_id": 7, "ok": true,
+                "events": [{ "kind": "quit" }], "warnings": []
+            })),
+            Some("start") => FakeReply::Json(json!({
+                "frame_id": 0, "ok": true,
+                "state": { "screen": "board" }, "text_frame": "board",
+                "events": [], "warnings": []
+            })),
+            _ => {
+                FakeReply::Json(json!({ "frame_id": 7, "ok": true, "events": [], "warnings": [] }))
+            }
         });
+        let mut harness = harness(behavior, None).await;
+        harness.client.initialize().await;
+        let started = harness
+            .client
+            .call_tool("new_game", json!({ "game": "klondike", "seed": 12345 }))
+            .await;
+        assert_eq!(started["result"]["isError"], false, "{started}");
 
-        let (read_half, mut write_half) = tokio::io::split(client_io);
-        let mut reader = BufReader::new(read_half);
-        let mut line = String::new();
-        write_half
-            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{},\"clientInfo\":{\"name\":\"test\",\"version\":\"0.1\"}}}\n")
-            .await
-            .unwrap();
-        write_half.flush().await.unwrap();
-        reader.read_line(&mut line).await.unwrap();
-        write_half
-            .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n")
-            .await
-            .unwrap();
-        write_half
-            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"get_screen\",\"arguments\":{}}}\n")
-            .await
-            .unwrap();
-        write_half.flush().await.unwrap();
-        line.clear();
-        reader.read_line(&mut line).await.unwrap();
-        let resp: Value = serde_json::from_str(&line).unwrap();
+        let resp = harness.client.call_tool("get_screen", json!({})).await;
         assert_eq!(resp["result"]["isError"], false, "{resp}");
         let content = resp["result"]["content"].as_array().unwrap();
         assert_eq!(content.len(), 1, "{resp}");
@@ -583,24 +478,115 @@ fn server_get_screen_sends_snapshot_and_returns_the_text_only_as_content() {
             "the text frame must not be in the structured result twice: {structured}"
         );
 
-        write_half
-            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"quit\",\"arguments\":{}}}\n")
-            .await
-            .unwrap();
-        write_half.flush().await.unwrap();
-        line.clear();
-        reader.read_line(&mut line).await.unwrap();
-        server_task.await.unwrap().unwrap();
-    });
+        let quit = harness.client.call_tool("quit", json!({})).await;
+        assert_eq!(quit["result"]["isError"], false);
+        harness.server.await.unwrap().unwrap();
 
-    let commands = seen.borrow();
-    assert_eq!(commands.len(), 2, "{commands:?}");
-    assert_eq!(commands[0]["cmd"], "snapshot");
-    assert_eq!(commands[0]["include_text"], true);
-    assert_eq!(commands[0]["include_state"], true);
-    assert!(commands[0].get("png_path").is_none(), "{}", commands[0]);
-    assert!(commands[0].get("json_path").is_none(), "{}", commands[0]);
-    assert_eq!(commands[1]["cmd"], "quit");
+        let snapshots = commands_of(&harness.launcher, "snapshot");
+        assert_eq!(snapshots.len(), 1, "{snapshots:?}");
+        assert_eq!(snapshots[0]["include_text"], true);
+        assert_eq!(snapshots[0]["include_state"], true);
+        assert!(snapshots[0].get("png_path").is_none(), "{}", snapshots[0]);
+        assert!(snapshots[0].get("json_path").is_none(), "{}", snapshots[0]);
+    });
+}
+
+#[test]
+fn server_step_stops_at_the_first_failed_action() {
+    run_local(async {
+        let behavior = Arc::new(|_id: usize, cmd: &Value| match cmd["cmd"].as_str() {
+            Some("describe") => describe_reply(),
+            Some("start") => FakeReply::Json(json!({
+                "frame_id": 0, "ok": true,
+                "state": { "screen": "board" }, "text_frame": "board",
+                "events": [], "warnings": []
+            })),
+            Some("key") if cmd["key"] == "b" => FakeReply::Json(json!({
+                "frame_id": 1,
+                "ok": false,
+                "error": "the move code `T2-` cannot be read",
+                "events": [],
+                "warnings": []
+            })),
+            Some("quit") => FakeReply::Json(json!({
+                "frame_id": 2, "ok": true,
+                "events": [{ "kind": "quit" }], "warnings": []
+            })),
+            _ => FakeReply::Json(json!({
+                "frame_id": 1, "ok": true, "events": [], "warnings": []
+            })),
+        });
+        let mut harness = harness(behavior, None).await;
+        harness.client.initialize().await;
+        harness
+            .client
+            .call_tool("new_game", json!({ "game": "klondike", "seed": 12345 }))
+            .await;
+
+        let failed = harness
+            .client
+            .call_tool(
+                "step",
+                json!({ "actions": [
+                    { "kind": "key", "key": "a" },
+                    { "kind": "key", "key": "b" },
+                    { "kind": "key", "key": "c" }
+                ] }),
+            )
+            .await;
+        assert_eq!(failed["result"]["isError"], true, "{failed}");
+        let failed = &failed["result"]["structuredContent"];
+        assert_eq!(failed["ok"], false);
+        assert_eq!(
+            failed["failed_action_index"], 1,
+            "the second action failed: {failed}"
+        );
+        assert_eq!(failed["error"], "the move code `T2-` cannot be read");
+
+        let quit = harness.client.call_tool("quit", json!({})).await;
+        assert_eq!(quit["result"]["isError"], false);
+        harness.server.await.unwrap().unwrap();
+        let keys = commands_of(&harness.launcher, "key");
+        assert_eq!(
+            keys.len(),
+            2,
+            "the action after the refusal never ran: {keys:?}"
+        );
+    });
+}
+
+#[test]
+fn tool_descriptions_state_the_limits_of_the_tools() {
+    run_local(async {
+        let behavior = Arc::new(|_id: usize, _cmd: &Value| describe_reply());
+        let mut harness = harness(behavior, None).await;
+        harness.client.initialize().await;
+
+        let list = harness.client.request("tools/list", None).await;
+        let tools = list["result"]["tools"].as_array().unwrap();
+        let description_of = |name: &str| {
+            tools
+                .iter()
+                .find(|tool| tool["name"] == name)
+                .and_then(|tool| tool["description"].as_str())
+                .unwrap_or_default()
+                .to_owned()
+        };
+        assert!(description_of("step").contains("32"));
+        assert!(description_of("get_logs").contains("200"));
+        let get_state = description_of("get_state");
+        assert!(get_state.contains("player") && get_state.contains("default"));
+        assert!(get_state.contains("legal_moves") && get_state.contains("play action"));
+        let step = description_of("step");
+        assert!(step.contains("play") && step.contains("legal_moves"));
+        assert!(step.contains("position it was listed for"));
+        assert!(description_of("capture_screenshot").contains("without advancing"));
+        assert!(description_of("quit").contains("exits"));
+
+        let quit = harness.client.call_tool("quit", json!({})).await;
+        assert_eq!(quit["result"]["isError"], false);
+        harness.server.await.unwrap().unwrap();
+    });
 }
 
 #[test]

@@ -13,8 +13,6 @@ mod images;
 mod input_map;
 pub mod log;
 mod manifest;
-#[cfg(feature = "dev-mcp")]
-mod mcp;
 mod offered;
 mod options;
 pub mod protocol;
@@ -92,39 +90,6 @@ fn step_line(
     Ok(outcome)
 }
 
-/// Runs one JSON command value through `session` and appends it to `dev_log`, sharing the same
-/// execution and logging path as [`step_line`]. A failed log write does not lose the outcome: the
-/// command has already run, so its real response is stamped `ok: false` with the log error instead
-/// of being replaced by a synthetic error at the pre-command frame.
-#[cfg(any(test, feature = "dev-mcp"))]
-fn step_value(
-    session: &mut BridgeSession,
-    value: serde_json::Value,
-    dev_log: Option<&mut DevLog>,
-) -> Outcome {
-    let was_started = session.headless.is_some();
-    let raw = dev_log.is_some().then(|| value.to_string());
-    let mut outcome = session.process_value(value);
-    if let Some(raw_text) = raw.as_deref()
-        && let Err(err) = record_outcome(session, raw_text, was_started, &outcome, dev_log)
-    {
-        tracing::error!(%err, "dev log write failed");
-        stamp_log_failure(&mut outcome, &err);
-    }
-    outcome
-}
-
-/// Marks `outcome`'s response failed with the dev-log error, keeping its frame, state and events.
-#[cfg(any(test, feature = "dev-mcp"))]
-fn stamp_log_failure(outcome: &mut Outcome, error: &BridgeError) {
-    outcome.response.ok = false;
-    let detail = describe(error);
-    outcome.response.error = Some(match outcome.response.error.take() {
-        Some(existing) => format!("{existing}; dev log write failed: {detail}"),
-        None => format!("dev log write failed: {detail}"),
-    });
-}
-
 fn record_outcome(
     session: &BridgeSession,
     raw: &str,
@@ -183,11 +148,6 @@ impl BridgeSession {
 
     fn process_line(&mut self, line: &str) -> Outcome {
         self.process_parsed(parse_command(line))
-    }
-
-    #[cfg(any(test, feature = "dev-mcp"))]
-    fn process_value(&mut self, value: serde_json::Value) -> Outcome {
-        self.process_parsed(parse_command_value(value))
     }
 
     fn process_parsed(&mut self, parsed: Result<Command, ProtocolError>) -> Outcome {
@@ -303,20 +263,6 @@ fn parse_command(line: &str) -> Result<Command, ProtocolError> {
             if let Ok(value) = serde_json::from_str::<serde_json::Value>(line)
                 && let Some(cmd_name) = unknown_command_name(&value)
             {
-                return Err(ProtocolError::UnknownCommand(cmd_name));
-            }
-            Err(ProtocolError::InvalidJson(err.to_string()))
-        }
-    }
-}
-
-#[cfg(any(test, feature = "dev-mcp"))]
-fn parse_command_value(value: serde_json::Value) -> Result<Command, ProtocolError> {
-    let unknown = unknown_command_name(&value);
-    match serde_json::from_value::<Command>(value) {
-        Ok(cmd) => Ok(cmd),
-        Err(err) => {
-            if let Some(cmd_name) = unknown {
                 return Err(ProtocolError::UnknownCommand(cmd_name));
             }
             Err(ProtocolError::InvalidJson(err.to_string()))
