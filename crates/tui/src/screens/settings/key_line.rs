@@ -41,8 +41,10 @@ impl SettingsScreen {
         if !inert {
             groups.push(key_segments(&hints[..1]));
         }
-        if self.tab == Tab::Sound {
-            groups.push(vec![listen::segment(ctx)]);
+        if self.tab == Tab::Sound
+            && let Some(segment) = listen::segment(ctx, focus)
+        {
+            groups.push(vec![segment]);
         }
         groups.push(key_segments(&hints[1..]));
         joined(groups)

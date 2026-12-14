@@ -85,7 +85,7 @@ pub(super) fn bare(line: &str) -> &str {
         .trim_end()
         .trim_end_matches(['█', '░', '#', ':'])
         .trim_end();
-    let line = ["[►]", "[■]", "[>]", "[#]"]
+    let line = ["[♪]", "[■]", "[p]", "[#]"]
         .iter()
         .find_map(|icon| line.strip_suffix(icon))
         .unwrap_or(line)
