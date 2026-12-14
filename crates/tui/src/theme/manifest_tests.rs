@@ -156,6 +156,66 @@ fn expected_dracula() -> Palette {
     }
 }
 
+fn expected_nord() -> Palette {
+    Palette {
+        background: swatch(46, 52, 64, Color::Black),
+        surface: swatch(59, 66, 82, Color::Black),
+        text: swatch(236, 239, 244, Color::White),
+        text_muted: swatch(216, 222, 233, Color::Gray),
+        accent: swatch(136, 192, 208, Color::LightCyan),
+        border: swatch(129, 161, 193, Color::Gray),
+        border_focus: swatch(235, 203, 139, Color::LightYellow),
+        focus_fg: swatch(46, 52, 64, Color::Black),
+        focus_bg: swatch(136, 192, 208, Color::LightCyan),
+        error: swatch(217, 162, 168, Color::LightRed),
+        success: swatch(163, 190, 140, Color::LightGreen),
+        table: swatch(67, 76, 94, Color::Black),
+        table_text: swatch(236, 239, 244, Color::White),
+        slot: swatch(129, 161, 193, Color::Blue),
+        card_face: swatch(236, 239, 244, Color::White),
+        card_back: swatch(216, 222, 233, Color::Gray),
+        card_back_mark: swatch(46, 52, 64, Color::Black),
+        card_red: swatch(174, 71, 80, Color::Red),
+        card_black: swatch(46, 52, 64, Color::Black),
+        target: swatch(163, 190, 140, Color::LightGreen),
+        selection: swatch(136, 192, 208, Color::LightCyan),
+        hint: swatch(235, 203, 139, Color::LightYellow),
+        aura_focus: swatch(236, 239, 244, Color::White),
+        aura_carry: swatch(235, 203, 139, Color::LightYellow),
+        field_edge: true,
+    }
+}
+
+fn expected_gruvbox() -> Palette {
+    Palette {
+        background: swatch(40, 40, 40, Color::Black),
+        surface: swatch(50, 48, 47, Color::Black),
+        text: swatch(235, 219, 178, Color::White),
+        text_muted: swatch(213, 196, 161, Color::Gray),
+        accent: swatch(142, 192, 124, Color::LightGreen),
+        border: swatch(146, 131, 116, Color::Gray),
+        border_focus: swatch(254, 128, 25, Color::LightYellow),
+        focus_fg: swatch(40, 40, 40, Color::Black),
+        focus_bg: swatch(250, 189, 47, Color::LightYellow),
+        error: swatch(252, 111, 95, Color::LightRed),
+        success: swatch(184, 187, 38, Color::LightGreen),
+        table: swatch(60, 56, 54, Color::Black),
+        table_text: swatch(235, 219, 178, Color::White),
+        slot: swatch(168, 153, 132, Color::DarkGray),
+        card_face: swatch(251, 241, 199, Color::White),
+        card_back: swatch(213, 196, 161, Color::Gray),
+        card_back_mark: swatch(40, 40, 40, Color::Black),
+        card_red: swatch(204, 36, 29, Color::Red),
+        card_black: swatch(40, 40, 40, Color::Black),
+        target: swatch(184, 187, 38, Color::LightGreen),
+        selection: swatch(131, 165, 152, Color::LightCyan),
+        hint: swatch(250, 189, 47, Color::LightYellow),
+        aura_focus: swatch(251, 241, 199, Color::White),
+        aura_carry: swatch(142, 192, 124, Color::LightGreen),
+        field_edge: true,
+    }
+}
+
 #[test]
 fn every_builtin_toml_parses_passes_contrast_and_matches_previous_table_token_by_token() {
     let expected = [
@@ -164,6 +224,8 @@ fn every_builtin_toml_parses_passes_contrast_and_matches_previous_table_token_by
         (ThemeId::HighContrast, expected_high_contrast()),
         (ThemeId::Monokai, expected_monokai()),
         (ThemeId::Dracula, expected_dracula()),
+        (ThemeId::Nord, expected_nord()),
+        (ThemeId::Gruvbox, expected_gruvbox()),
     ];
     for (id, prev) in expected {
         let parsed = parse_palette(builtin_toml(id));

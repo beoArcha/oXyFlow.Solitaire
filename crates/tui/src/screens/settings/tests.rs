@@ -201,13 +201,17 @@ fn themes_and_languages_cycle_both_ways() {
     assert_eq!(monokai.theme, ThemeId::Monokai);
     let dracula = changed(Field::Theme, &monokai, Step::Next);
     assert_eq!(dracula.theme, ThemeId::Dracula);
+    let nord = changed(Field::Theme, &dracula, Step::Next);
+    assert_eq!(nord.theme, ThemeId::Nord);
+    let gruvbox = changed(Field::Theme, &nord, Step::Next);
+    assert_eq!(gruvbox.theme, ThemeId::Gruvbox);
     assert_eq!(
-        changed(Field::Theme, &dracula, Step::Next).theme,
+        changed(Field::Theme, &gruvbox, Step::Next).theme,
         ThemeId::Dark
     );
     assert_eq!(
         changed(Field::Theme, &base, Step::Previous).theme,
-        ThemeId::Dracula
+        ThemeId::Gruvbox
     );
     let polish = changed(Field::Language, &base, Step::Next);
     assert_eq!(polish.locale, Locale::PlPl);
@@ -218,6 +222,25 @@ fn themes_and_languages_cycle_both_ways() {
     assert_eq!(
         Some(changed(Field::Language, &base, Step::Previous).locale),
         Locale::offered().last().copied()
+    );
+}
+
+#[test]
+fn the_new_themes_are_remembered_and_an_old_settings_file_still_reads() {
+    for (theme, name) in [(ThemeId::Nord, "nord"), (ThemeId::Gruvbox, "gruvbox")] {
+        let settings = Settings {
+            theme,
+            ..Settings::default()
+        };
+        let text = toml::to_string(&settings).unwrap_or_default();
+        assert!(text.contains(&format!("theme = \"{name}\"")), "{text}");
+        let read = toml::from_str::<Settings>(&text);
+        assert!(matches!(read, Ok(ref back) if *back == settings), "{text}");
+    }
+    let old = toml::from_str::<Settings>("theme = \"dracula\"\nvolume = 10");
+    assert!(
+        matches!(old, Ok(ref s) if s.theme == ThemeId::Dracula && s.audio.master == 10),
+        "{old:?}"
     );
 }
 

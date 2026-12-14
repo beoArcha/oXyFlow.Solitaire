@@ -21,18 +21,18 @@ fn custom_palette() -> crate::theme::Palette {
 #[test]
 fn custom_appears_at_the_end_only_when_a_valid_user_theme_is_loaded() {
     let base = Settings::default();
-    let dracula = Settings {
-        theme: ThemeId::Dracula,
+    let last = Settings {
+        theme: ThemeId::Gruvbox,
         ..base.clone()
     };
     assert_eq!(
-        changed(Field::Theme, &dracula, Step::Next).theme,
+        changed(Field::Theme, &last, Step::Next).theme,
         ThemeId::Dark
     );
     assert_eq!(
         changed_with_custom(
             Field::Theme,
-            &dracula,
+            &last,
             Step::Next,
             &crate::test_support::sound_styles()
         )
