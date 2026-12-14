@@ -1,6 +1,7 @@
 //! Child game process driving `oxysol --dev-bridge` over line-delimited JSON on its own thread.
 
 mod child;
+mod spawn;
 
 use std::future::Future;
 use std::io;

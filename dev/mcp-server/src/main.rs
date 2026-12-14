@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use oxysol_mcp::{McpError, serve_repo_stdio};
+use oxysol_mcp::{McpError, describe_error, serve_repo_stdio};
 
 /// Relative path that identifies the repository root without naming any game.
 const MCP_MANIFEST_REL: &str = "dev/mcp-server/Cargo.toml";
@@ -12,7 +12,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
-            eprintln!("oxysol-mcp: {err}");
+            eprintln!("oxysol-mcp: {}", describe_error(&err));
             ExitCode::FAILURE
         }
     }

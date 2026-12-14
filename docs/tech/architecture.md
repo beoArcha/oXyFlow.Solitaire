@@ -34,12 +34,12 @@ metadata.toml            canonical metadata (name, version, license, URL)
 about.toml about.hbs     cargo-about configuration and template for THIRD-PARTY-LICENSES.md (release time only, T-31)
 src/                     main.rs lib.rs about.rs cli.rs new_window.rs console.rs console/display.rs paths.rs storage/ logging.rs panic_hook.rs error.rs clipboard.rs solver.rs snapshot.rs snapshot/ (model.rs build.rs rules.rs tests/) audio/ (mod.rs assets.rs sample.rs step.rs) dev_bridge/ (under feature `dev-bridge`)
 crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audible.rs library/error.rs library/manifest.rs library/styles.rs) engine.rs (+ engine/audition.rs engine/command.rs engine/control.rs engine/playlist.rs engine/render.rs) player.rs (+ player/active.rs player/device.rs player/loss.rs player/queue.rs player/reopen.rs player/shared.rs player/worker.rs)
-crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs game/ (names.rs options.rs rules.rs variant_spec.rs) session.rs notation/ (mod.rs card.rs pile.rs moves.rs error.rs tests/) achievements/ (mod.rs counters.rs rules.rs registry.rs)
+crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs game/ (names.rs options.rs rules.rs variant_spec.rs) session.rs (+ session/position.rs) curated/ (mod.rs table.rs) notation/ (mod.rs card.rs pile.rs moves.rs error.rs tests/) achievements/ (mod.rs counters.rs rules.rs registry.rs)
 crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
-                         (each: mod.rs rules.rs moves.rs tests.rs and tests/; yukon/ and golf/ add family.rs; yukon/ and scorpion/ add setup.rs)
-crates/core/src/solver/  mod.rs (API) position_search.rs recipe.rs face.rs hash.rs packed.rs search/ (complete/ depth-first & best-first, weighted best-first, beam, store, poll, step_buf, visited) klondike/ spider/
+                         (each: mod.rs family.rs rules.rs moves.rs finish.rs tests.rs and tests/; yukon/, scorpion/ and freecell/ add setup.rs)
+crates/core/src/solver/  mod.rs (API) position_search.rs recipe.rs face.rs hash.rs packed.rs board/ (columns, foundations, talon) search/ (complete/ depth-first & best-first, weighted best-first, beam, store, poll, step_buf, visited) klondike/ spider/
                          freecell/ pyramid/ yukon/ golf/ tripeaks/ (each: mod.rs position.rs steps.rs tests.rs) tests/
-crates/core/tests/       playout.rs (random playouts over Variant::ALL)
+crates/core/tests/       playout/ (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)
                          solver_stop.rs (the cooperative stop of every driver, P8-59)
                          flows/ (per-variant Session scenarios, golden deals, pinned save JSON)
@@ -47,7 +47,7 @@ crates/mst/src/          lib.rs problems.rs tokens.rs headers.rs (+ headers/fiel
 crates/music/src/        lib.rs role.rs sequence.rs synth.rs (+ synth/voice.rs synth/voice_setup.rs) timbre.rs
 crates/tui/build.rs      embeds assets/cards/{fronts,backs}/*/style.toml and codepoints.toml (reruns only on assets/cards)
 crates/tui/src/          lib.rs terminal.rs app.rs (+ snapshot/ under feature `dev`) action.rs input.rs mouse.rs caps.rs clock.rs glyphs.rs card_style.rs (+ card_style/manifest.rs) celebration.rs (+ celebration/picker.rs playback.rs fireworks.rs drums.rs trumpets.rs)
-                         events/ (mod.rs, achievements.rs, counters.rs, log.rs, notice.rs) headless/ (mod.rs, trace.rs, lint/, under feature `dev`) i18n.rs (+ i18n/locale.rs i18n/plural.rs i18n/flags.rs) settings.rs solver.rs storage.rs (+ storage/memory.rs) audio.rs clipboard.rs announce.rs
+                         events/ (mod.rs, achievements.rs, counters.rs, log.rs, notice.rs) headless/ (mod.rs, trace.rs, lint/, under feature `dev`) i18n.rs (+ i18n/locale.rs i18n/plural.rs i18n/flags.rs) settings.rs solver.rs storage.rs (+ storage/memory.rs) audio.rs clipboard.rs export.rs announce.rs
                          theme/ layout/ widgets/ screens/
 locales/<lang>/          meta.toml common.toml menu.toml board.toml settings.toml help.toml cards.toml cli.toml
                          audio.toml rules.toml stats.toml achievements.toml
@@ -61,10 +61,12 @@ assets/audio/win/              *.mst *.mid — shared win celebration sounds
 assets/audio/<style>/          style.toml *.mst *.mid
 dev/snapshot/src/        lib.rs grid.rs shapes.rs raster.rs tests.rs
 dev/mcp-server/src/      lib.rs main.rs server.rs transport.rs offered.rs tools.rs error.rs build/ managed/ process/ test_support/ tests.rs real_game_tests.rs
+dev/scenarios/           *.jsonl sessions run by `cargo xtask-art scenarios`
 xtask/src/               main.rs check.rs affected.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs mst/ scenarios.rs scenarios/ icon/ screenshots/
 tests/                   architecture/ integration/ e2e/   (each with main.rs)
 docs/                    site/ wiki/ tech/ task_list/
-.github/workflows/       pr.yml main.yml release.yml
+.github/workflows/       pr.yml main.yml release.yml site.yml
+build/                   install and developer build scripts for Windows, Linux and macOS
 ```
 
 ## Engine (`oxysol-core`)
