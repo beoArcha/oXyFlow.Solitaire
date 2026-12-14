@@ -25,16 +25,6 @@ fn all_option_defs() -> Vec<&'static OptionDef> {
     defs
 }
 
-const ROWS: [OptionId; 7] = [
-    OptionId::KlondikePasses,
-    OptionId::KlondikeAnyEmpty,
-    OptionId::SpiderDealEmpty,
-    OptionId::FreeCellCells,
-    OptionId::GolfWrap,
-    OptionId::GolfKingStops,
-    OptionId::TriPeaksNoWrap,
-];
-
 #[test]
 fn every_game_option_row_shows_its_label_and_value_at_100_by_30_in_every_locale() {
     let mut h = open_settings();
@@ -44,7 +34,7 @@ fn every_game_option_row_shows_its_label_and_value_at_100_by_30_in_every_locale(
             locale,
             ..Settings::default()
         }));
-        for option in ROWS {
+        for option in all_option_defs().into_iter().map(|def| def.id) {
             let field = Field::GameOption(option);
             focus_in_tab(&mut h, Tab::Gameplay, field);
             let label = t(field.label_key()).into_owned();
@@ -99,13 +89,7 @@ fn right_on_a_game_option_row_changes_that_option_for_the_next_game() {
 
 #[test]
 fn every_game_option_steps_next_and_previous_over_all_values_with_wrap() {
-    let defs = all_option_defs();
-    assert_eq!(
-        defs.iter().map(|def| def.id).collect::<Vec<_>>(),
-        ROWS.to_vec(),
-        "the seven options in Variant::ALL order"
-    );
-    for def in defs {
+    for def in all_option_defs() {
         let field = Field::GameOption(def.id);
         let count = def.values.as_strs().len();
         let mut settings = Settings::default();

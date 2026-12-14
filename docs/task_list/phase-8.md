@@ -2003,7 +2003,8 @@ A large model writes the shape once; a small model fills it in, in small steps t
     and its lists go.
   - **c)** The header of the board shows the options that differ from their default, from the same definitions.
 - **Structure:** `docs/tech/game-rules.md`, section 6. `option_ui` has a file of its own, `screens/option_ui.rs`.
-- **Acceptance:** the same rows in the same order with the same texts; no file of the interface lists the seven options except `option_ui`.
+- **Acceptance:** the same rows in the same order with the same texts; no file of the interface lists the seven options except `option_ui`
+  and the one test that pins the order of the rows (`settings/tests/hints.rs`).
 
 ### P8-85 — The list of games as a value, and the copies in the tests
 
