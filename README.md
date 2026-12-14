@@ -163,7 +163,7 @@ cards back.
 
 | Option | What it does |
 |---|---|
-| `--seed <number>` | Choose a game for this seed at once |
+| `--seed <number>` | Open the game choice with this seed (every game is dealt from it) |
 | `-n`, `--new-window` | Open the game in its own console window and return to the prompt |
 | `-fs`, `--fullscreen` / `--no-fullscreen` | Start in full screen or in a window, whatever the setting says |
 | `--ascii` | Draw cards with ASCII characters only |

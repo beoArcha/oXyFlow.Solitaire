@@ -157,19 +157,9 @@ P8-80 moved the first eight families this way. Follow these steps in order for a
 
 ## 6. Interface contracts for P8-83 and P8-84
 
-Core knows no text keys and no screen geometry. The interface joins its tables to core by `GameFamily`, `Variant::rules().key()` and `OptionId`. The structure below was prepared on 2026-12-13, before the code.
+Core knows no text keys and no screen geometry. The interface joins its tables to core by `GameFamily`, `Variant::rules().key()` and `OptionId`.
 
-### Pull requests
-
-| Pull request | Scope | Waits for |
-|---|---|---|
-| 1 | P8-83a: names by key | nothing |
-| 2 | P8-83b, c, d: boards, `family_ui`, the fanned waste | pull request 1 |
-| 3 | P8-84: options from their definitions, in a file of its own (`screens/option_ui.rs`) | nothing; runs beside 1 and 2 |
-
-Pull requests 1 and 3 both touch `screens/mod.rs` (one `mod` line each) and `board/header.rs` (different functions). The second one to merge updates `architecture.md`.
-
-### Names by key (`crates/tui/src/screens/game_ui.rs`, P8-83a)
+### Names by key (`crates/tui/src/screens/game_ui.rs`)
 
 ```rust
 pub fn variant_label_key(variant: Variant) -> String;   // common.variant.<key>

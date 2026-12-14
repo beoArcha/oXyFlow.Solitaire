@@ -274,7 +274,7 @@ It writes `out/menu/frames/0001-menu.svg`, `0001-menu.png`, `0002-quick-options.
 
 ```json
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "scenario": "menu.jsonl",
   "seed": 12345,
   "viewports": [
