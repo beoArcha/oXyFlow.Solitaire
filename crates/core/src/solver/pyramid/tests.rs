@@ -104,13 +104,13 @@ fn a_pyramid_card_nothing_can_pair_with_is_dead_in_every_driver() {
 }
 
 #[test]
-fn classic_with_unmatched_talon_card_is_dead() {
+fn classic_with_an_unmatched_talon_card_is_exhausted_by_search() {
     let piles = vec![pile(PileRef::Stock, "", "5S")];
     let classic = Position::from_piles(PyramidRules::Classic, &piles, 0).unwrap();
-    assert!(classic.is_dead());
+    assert!(!classic.is_dead());
     let searched = run(Strategy::DepthFirst, &classic, 10_000, NO_HOOKS);
     assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
-    assert_eq!(searched.nodes, 1);
+    assert_eq!(searched.nodes, 2);
 
     let relaxed = Position::from_piles(PyramidRules::Relaxed, &piles, 2).unwrap();
     assert!(relaxed.is_won());

@@ -1,11 +1,8 @@
-//! Sound dead-position checks for Pyramid (Relaxed and Classic).
+//! Sound dead-position check for Pyramid (Relaxed and Classic).
 //!
-//! A position is dead when no legal sequence of removals can clear the required cards:
-//! - some non-king value has more cards on the pyramid than partners (`13 - v`) left on the table;
-//! - in Classic (where every card must leave), some value and its partner differ in total count;
-//! - some non-king pyramid card has no partner in the talon and every remaining pyramid partner
-//!   either covers it or is covered by it (directly or transitively), so neither can ever be
-//!   available at the same time.
+//! A position is dead when some non-king pyramid card has no partner (`13 - v`) in the talon and
+//! every remaining pyramid partner either covers it or is covered by it (directly or transitively),
+//! including when no partner remains on the table at all.
 
 use super::position::{COVERS, PLACES, POSITIONS, Position, ROWS, TARGET, VALUE_SLOTS, row_start};
 
@@ -49,33 +46,21 @@ fn is_closed_upwards(mask: u32) -> bool {
 }
 
 impl Position {
-    /// True when no sequence of removals can reach a win from this position.
+    /// True when some pyramid card cannot be paired with any partner left on the table.
     pub(super) fn is_dead(&self) -> bool {
-        let mut pyramid = [0u8; VALUE_SLOTS];
+        if self.mask == 0 || !is_closed_upwards(self.mask) {
+            return false;
+        }
+        let mut talon_has = 0u16;
+        for value in self.talon_values() {
+            talon_has |= 1u16 << value;
+        }
         let mut pyramid_mask = [0u32; VALUE_SLOTS];
-        let mut talon = [0u8; VALUE_SLOTS];
         let mut remaining = self.mask;
         while remaining != 0 {
             let at = remaining.trailing_zeros() as usize;
             remaining &= remaining - 1;
-            let value = usize::from(self.values[at]);
-            pyramid[value] += 1;
-            pyramid_mask[value] |= 1 << at;
-        }
-        for value in self.talon_values() {
-            talon[usize::from(value)] += 1;
-        }
-        let unmatched = (1..TARGET).any(|v| {
-            let (own, partner) = (usize::from(v), usize::from(TARGET - v));
-            let own_table = pyramid[own] + talon[own];
-            let partner_table = pyramid[partner] + talon[partner];
-            pyramid[own] > partner_table || (self.classic && own_table != partner_table)
-        });
-        if unmatched {
-            return true;
-        }
-        if !is_closed_upwards(self.mask) {
-            return false;
+            pyramid_mask[usize::from(self.values[at])] |= 1 << at;
         }
         let mut remaining = self.mask;
         while remaining != 0 {
@@ -83,8 +68,10 @@ impl Position {
             remaining &= remaining - 1;
             let value = self.values[at];
             if value < TARGET {
-                let partner = usize::from(TARGET - value);
-                if talon[partner] == 0 && (pyramid_mask[partner] & !BLOCKED[at]) == 0 {
+                let partner = TARGET - value;
+                if talon_has & (1u16 << partner) == 0
+                    && (pyramid_mask[usize::from(partner)] & !BLOCKED[at]) == 0
+                {
                     return true;
                 }
             }

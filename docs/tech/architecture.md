@@ -332,8 +332,8 @@ Rules of the `Game` contract:
   immediate win check, then `Model::is_dead` before any driver allocates, hashes or stores the root),
   and all four drivers (`depth_first`, `best_first`, `weighted_best_first`, `beam`) call
   `Model::is_dead` on every child before inserting into the visited set, counting or storing it;
-  TriPeaks delegates its circular rank-group check and Pyramid delegates its partner-count, Classic
-  parity and blocked-partner checks to `Model::is_dead`. `Outcome::Exhausted` carries
+  TriPeaks delegates its circular rank-group check and Pyramid delegates its blocked-partner check
+  to `Model::is_dead`. `Outcome::Exhausted` carries
   a zero-sized proof token whose constructor is private to `search::complete` (depth-first,
   best-first and the shared root gate); pruned drivers (`weighted_best_first`, `beam`) and pruned
   plans (`spider::multi`, run via `search::run_pruned`) return `PrunedSearched`/`PrunedOutcome`,
