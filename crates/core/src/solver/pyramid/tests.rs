@@ -39,6 +39,21 @@ fn cover_table_matches_the_pyramid_shape() {
     assert!(position::COVERS[21..].iter().all(|&mask| mask == 0));
     assert_eq!(position::PLACES[27], (6, 6));
     assert_eq!(position::PLACES[3], (2, 0));
+    assert_eq!(dead::BLOCKED[0], ((1u32 << position::POSITIONS) - 1) ^ 1);
+    assert_eq!(dead::BLOCKED[1].count_ones(), 21);
+    assert_eq!(
+        dead::BLOCKED[21],
+        (1 << 0) | (1 << 1) | (1 << 3) | (1 << 6) | (1 << 10) | (1 << 15)
+    );
+    for a in 0..position::POSITIONS {
+        assert_eq!(dead::BLOCKED[a] & (1 << a), 0);
+        for b in 0..position::POSITIONS {
+            assert_eq!(
+                dead::BLOCKED[a] & (1 << b) != 0,
+                dead::BLOCKED[b] & (1 << a) != 0
+            );
+        }
+    }
 }
 
 fn small_pyramid(extra: Vec<PileSnapshot>) -> Vec<PileSnapshot> {
@@ -86,6 +101,44 @@ fn a_pyramid_card_nothing_can_pair_with_is_dead_in_every_driver() {
         assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
         assert_eq!(searched.nodes, 1);
     }
+}
+
+#[test]
+fn classic_with_unmatched_talon_card_is_dead() {
+    let piles = vec![pile(PileRef::Stock, "", "5S")];
+    let classic = Position::from_piles(PyramidRules::Classic, &piles, 0).unwrap();
+    assert!(classic.is_dead());
+    let searched = run(Strategy::DepthFirst, &classic, 10_000, NO_HOOKS);
+    assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
+    assert_eq!(searched.nodes, 1);
+
+    let relaxed = Position::from_piles(PyramidRules::Relaxed, &piles, 2).unwrap();
+    assert!(relaxed.is_won());
+    assert!(!relaxed.is_dead());
+}
+
+#[test]
+fn a_card_whose_only_partners_are_blocked_by_it_is_dead() {
+    let slot = |row, index| PileRef::Pyramid { row, index };
+    let piles = vec![
+        pile(slot(0, 0), "", "6S"),
+        pile(slot(1, 0), "", "7C"),
+        pile(slot(1, 1), "", "KD"),
+    ];
+    for rules in RULES {
+        let recycles = if rules == PyramidRules::Relaxed { 2 } else { 0 };
+        let position = Position::from_piles(rules, &piles, recycles).unwrap();
+        assert!(position.is_dead(), "{rules:?}");
+    }
+}
+
+#[test]
+fn a_synthetic_pyramid_with_a_hole_is_not_falsely_marked_dead() {
+    let slot = |row, index| PileRef::Pyramid { row, index };
+    let piles = vec![pile(slot(0, 0), "", "6S"), pile(slot(2, 0), "", "7C")];
+    let position = Position::from_piles(PyramidRules::Relaxed, &piles, 2).unwrap();
+    assert!(!position.is_dead());
+    assert!(matches!(search(&piles), Outcome::Won(_)));
 }
 
 #[test]

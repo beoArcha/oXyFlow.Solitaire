@@ -220,7 +220,7 @@ fn late_freecell_positions_are_judged_as_the_oracle_judges_them() {
 
 #[test]
 fn late_pyramid_positions_are_judged_as_the_oracle_judges_them() {
-    check_family(GameFamily::Pyramid, 40, 0);
+    check_family(GameFamily::Pyramid, 40, 20);
 }
 
 #[test]

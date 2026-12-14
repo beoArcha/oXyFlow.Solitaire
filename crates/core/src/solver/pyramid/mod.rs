@@ -3,6 +3,7 @@
 //! Classic deals are provably unwinnable. Lone kings are removed at once (nothing can need a
 //! king); every other removal and the stock move are steps, removals first.
 
+mod dead;
 mod layout;
 mod position;
 mod steps;
