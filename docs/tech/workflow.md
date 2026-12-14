@@ -56,8 +56,8 @@ needs no change there. The `cargo check -p oxysol-tui
 - Unit tests: next to the code (`tests.rs`, `*_tests.rs`); run in every workspace test step.
 - Crate integration tests: `crates/<crate>/tests/` (the public API of one crate); run for the affected package in `check --pr` and in the workspace step of `check` and `--quick`.
 - Workspace integration tests: `tests/integration/` (cross-crate journeys, real SQLite); the `dev_bridge*` ones run only in the dev-bridge step.
-- Architecture tests: `tests/architecture/` (dependency and source boundaries); run in every `check --pr` and in the full check.
-- E2E tests: `tests/e2e/`; they run the built binary as a child process and never start the terminal interface; run in every `check --pr` and in the full check.
+- Architecture tests: `tests/architecture/` (dependency and source boundaries); run in every `check`, also with `--quick` or `--pr`.
+- E2E tests: `tests/e2e/`; they run the built binary as a child process and never start the terminal interface; run in every `check`, also with `--quick` or `--pr`.
 - Ignored benchmarks: `crates/core/tests/solver_perf.rs` and its peers; run by hand with `--ignored`.
 
 ### Before you open a PR

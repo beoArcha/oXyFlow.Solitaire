@@ -124,6 +124,7 @@ impl Player {
     pub fn stop(&mut self, tag: &str);
     pub fn audition(&mut self, clips: &[(&str, Duration)]);
     pub fn listen(&mut self, plan: &ListenPlan<'_>);
+    pub fn end_audition(&mut self);
     pub fn is_auditioning(&self) -> bool;
     pub fn tick(&mut self, now: Instant);                 // reopens a lost device
     pub fn is_running(&self) -> bool;
