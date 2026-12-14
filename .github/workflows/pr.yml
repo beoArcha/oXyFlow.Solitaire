@@ -37,7 +37,7 @@ jobs:
       - name: Install the ALSA development package for the audio feature
         if: steps.scope.outputs.docs != 'true'
         run: |
-          sudo apt-get install -y --no-install-recommends libasound2-dev || (sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev)
+          sudo apt-get install -y --no-install-recommends libasound2-dev || { sudo apt-get update || true; sudo apt-get install -y --no-install-recommends libasound2-dev; }
       - name: Check the pull request
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -165,7 +165,7 @@ jobs:
         run: |
           sh build/install.sh --check --no-audio
           sh build/install.sh --list --no-audio
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libasound2-dev
+          sudo apt-get update || true; sudo apt-get install -y --no-install-recommends pkg-config libasound2-dev
           sh build/install.sh --check
           sh build/install.sh --list
       - name: Run install.sh --check and --list (macOS)

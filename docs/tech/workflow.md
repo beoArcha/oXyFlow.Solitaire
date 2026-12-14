@@ -340,6 +340,8 @@ repository, make this much faster:
 
 ## Limitations
 
+- The jobs on Ubuntu go on when `apt-get update` fails, because the runner image also lists package sources that this project does not
+  use. The installation that follows decides: without the package the job fails.
 - `promote` trusts the GitHub SSH host keys pinned in `.github/known_hosts` (`StrictHostKeyChecking
   yes`). If GitHub rotates them, promotion fails until the file is refreshed with
   `gh api meta --jq '.ssh_keys[] | "github.com " + .' > .github/known_hosts`.

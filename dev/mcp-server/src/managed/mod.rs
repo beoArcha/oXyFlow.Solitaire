@@ -14,6 +14,7 @@ use tokio::sync::{Mutex, Notify};
 use crate::build::{
     BinaryStamp, BuildCoordinator, BuildRevision, BuildWait, BuiltGame, GameBuilder,
 };
+use crate::error::describe_error;
 use crate::offered::{OfferedNames, parse_describe_response, write_offered};
 use crate::process::{GAME_QUIT_TIMEOUT, GameLauncher, ProcessError, RunningGame};
 use crate::tools::{describe_command, quit_command};
@@ -155,7 +156,7 @@ impl ManagedSession {
                     }
                 }
                 Err(err) => {
-                    let detail = err.to_string();
+                    let detail = describe_error(&err);
                     *slot = GameSlot::Dead(detail.clone());
                     responses.push(dead_game_error(&detail));
                     break;
@@ -179,7 +180,10 @@ impl ManagedSession {
         let mut game = match self.launcher.launch(built.binary).await {
             Ok(game) => game,
             Err(err) => {
-                eprintln!("oxysol-mcp: cannot launch game for describe: {err}");
+                eprintln!(
+                    "oxysol-mcp: cannot launch game for describe: {}",
+                    describe_error(&err)
+                );
                 return;
             }
         };
@@ -235,7 +239,7 @@ impl ManagedSession {
                 response
             }
             Err(err) => {
-                let detail = err.to_string();
+                let detail = describe_error(&err);
                 *slot = GameSlot::Dead(detail.clone());
                 dead_game_error(&detail)
             }
@@ -279,7 +283,7 @@ impl ManagedSession {
     }
 
     async fn fail_keeping_old(&self, err: ProcessError, context: &str) -> Value {
-        let detail = err.to_string();
+        let detail = describe_error(&err);
         let mut slot = self.slot.lock().await;
         if matches!(&*slot, GameSlot::Running(active) if active.game.is_alive()) {
             return error_json(&format!("{context}; the running game was kept: {detail}"));
@@ -312,7 +316,7 @@ impl ManagedSession {
         {
             Ok(response) => response,
             Err(err) => {
-                eprintln!("oxysol-mcp: describe failed: {err}");
+                eprintln!("oxysol-mcp: describe failed: {}", describe_error(&err));
                 return;
             }
         };
@@ -323,10 +327,10 @@ impl ManagedSession {
             Ok(offered) => {
                 *self.offered.borrow_mut() = Some(offered.clone());
                 if let Err(err) = write_offered(&self.offered_path, &offered) {
-                    eprintln!("oxysol-mcp: {err}");
+                    eprintln!("oxysol-mcp: {}", describe_error(&err));
                 }
             }
-            Err(err) => eprintln!("oxysol-mcp: {err}"),
+            Err(err) => eprintln!("oxysol-mcp: {}", describe_error(&err)),
         }
     }
 
