@@ -19,7 +19,7 @@ mod help_height_tests;
 mod help_keys;
 #[cfg(test)]
 mod help_rules_tests;
-mod how_to_play;
+pub(crate) mod how_to_play;
 #[cfg(test)]
 mod modal_fixes_tests;
 #[cfg(test)]

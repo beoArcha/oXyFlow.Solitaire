@@ -5,11 +5,11 @@ use ratatui::style::Modifier;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use super::super::catalog::is_popular;
 use super::super::rows::{Heading, Row, heading_text};
 use super::Content;
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
+use crate::screens::game_ui::family_ui;
 use crate::theme::Token;
 
 const MARKS_WIDTH: usize = 6;
@@ -76,7 +76,7 @@ pub(super) fn draw_item(
     } else {
         ctx.glyphs.not_favourite
     };
-    let star = if is_popular(variant) {
+    let star = if family_ui(variant.family()).popular {
         ctx.glyphs.star
     } else {
         " "

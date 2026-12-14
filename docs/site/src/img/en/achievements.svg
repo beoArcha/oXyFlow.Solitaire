@@ -4,60 +4,235 @@
 <rect width="900" height="646" fill="#181c26"/>
 <g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
 <text x="396 405 414 423 432 441 450 459 468 477 486 495" y="14" fill="#8cbeff">Achievements</text>
-<text x="396" y="33" fill="#b8c2d6">0</text>
-<text x="414 423" y="33" fill="#b8c2d6">of</text>
-<text x="441" y="33" fill="#b8c2d6">5</text>
+<text x="387" y="33" fill="#b8c2d6">0</text>
+<text x="405 414" y="33" fill="#b8c2d6">of</text>
+<text x="432 441" y="33" fill="#b8c2d6">21</text>
 <text x="459 468 477 486 495 504" y="33" fill="#b8c2d6">earned</text>
-<text x="189 198 207 216 225 234 243 252 261 270 279" y="71" fill="#b8c2d6">Achievement</text>
-<text x="360 369 378 387 396 405 414 423 432" y="71" fill="#b8c2d6">Condition</text>
-<text x="621 630 639 648 657 666" y="71" fill="#b8c2d6">Earned</text>
-<text x="684 693 702 711 720" y="71" fill="#b8c2d6">(UTC)</text>
-<rect x="144" y="76" width="585" height="19" fill="#ffd666"/>
-<text x="144" y="90" fill="#141820">►</text>
-<text x="162" y="90" fill="#141820">·</text>
-<text x="189 198 207 216 225" y="90" fill="#141820">First</text>
-<text x="243 252 261 270" y="90" fill="#141820">game</text>
-<text x="360 369 378 387 396" y="90" fill="#141820">Start</text>
-<text x="414 423 432 441" y="90" fill="#141820">your</text>
-<text x="459 468 477 486 495" y="90" fill="#141820">first</text>
-<text x="513 522 531 540" y="90" fill="#141820">game</text>
-<text x="621 630 639" y="90" fill="#141820">Not</text>
-<text x="657 666 675" y="90" fill="#141820">yet</text>
-<text x="162" y="109" fill="#b8c2d6">·</text>
-<text x="189 198 207 216 225" y="109" fill="#b8c2d6">First</text>
-<text x="243 252 261" y="109" fill="#b8c2d6">win</text>
-<text x="360 369 378" y="109" fill="#b8c2d6">Win</text>
-<text x="396" y="109" fill="#b8c2d6">a</text>
-<text x="414 423 432 441" y="109" fill="#b8c2d6">game</text>
-<text x="621 630 639" y="109" fill="#b8c2d6">Not</text>
-<text x="657 666 675" y="109" fill="#b8c2d6">yet</text>
-<text x="162" y="128" fill="#b8c2d6">·</text>
-<text x="189 198 207 216 225" y="128" fill="#b8c2d6">First</text>
-<text x="243 252 261 270 279 288 297" y="128" fill="#b8c2d6">restart</text>
-<text x="360 369 378 387 396 405 414" y="128" fill="#b8c2d6">Restart</text>
-<text x="432" y="128" fill="#b8c2d6">a</text>
-<text x="450 459 468 477" y="128" fill="#b8c2d6">game</text>
-<text x="621 630 639" y="128" fill="#b8c2d6">Not</text>
-<text x="657 666 675" y="128" fill="#b8c2d6">yet</text>
-<text x="162" y="147" fill="#b8c2d6">·</text>
-<text x="189 198 207" y="147" fill="#b8c2d6">Win</text>
-<text x="225 234 243 252 261" y="147" fill="#b8c2d6">after</text>
-<text x="279 288 297 306 315 324 333" y="147" fill="#b8c2d6">restart</text>
-<text x="360 369 378" y="147" fill="#b8c2d6">Win</text>
-<text x="396" y="147" fill="#b8c2d6">a</text>
-<text x="414 423 432 441" y="147" fill="#b8c2d6">game</text>
-<text x="459 468 477 486 495" y="147" fill="#b8c2d6">after</text>
-<text x="513 522 531 540 549 558 567 576 585 594" y="147" fill="#b8c2d6">restarting</text>
-<text x="621 630 639" y="147" fill="#b8c2d6">Not</text>
-<text x="657 666 675" y="147" fill="#b8c2d6">yet</text>
-<text x="162" y="166" fill="#b8c2d6">·</text>
-<text x="189 198 207" y="166" fill="#b8c2d6">Ten</text>
-<text x="225 234 243 252" y="166" fill="#b8c2d6">wins</text>
-<text x="360 369 378" y="166" fill="#b8c2d6">Win</text>
-<text x="396 405" y="166" fill="#b8c2d6">10</text>
-<text x="423 432 441 450 459" y="166" fill="#b8c2d6">games</text>
-<text x="621 630 639" y="166" fill="#b8c2d6">Not</text>
-<text x="657 666 675" y="166" fill="#b8c2d6">yet</text>
+<text x="117 126 135 144 153 162 171 180 189 198 207" y="71" fill="#b8c2d6">Achievement</text>
+<text x="324 333 342 351 360 369 378 387 396" y="71" fill="#b8c2d6">Condition</text>
+<text x="666 675 684 693 702 711" y="71" fill="#b8c2d6">Earned</text>
+<text x="729 738 747 756 765" y="71" fill="#b8c2d6">(UTC)</text>
+<rect x="72" y="76" width="738" height="19" fill="#ffd666"/>
+<text x="72" y="90" fill="#141820">►</text>
+<text x="90" y="90" fill="#141820">·</text>
+<text x="117 126 135 144 153" y="90" fill="#141820">First</text>
+<text x="171 180 189 198" y="90" fill="#141820">game</text>
+<text x="324 333 342 351 360" y="90" fill="#141820">Start</text>
+<text x="378 387 396 405" y="90" fill="#141820">your</text>
+<text x="423 432 441 450 459" y="90" fill="#141820">first</text>
+<text x="477 486 495 504" y="90" fill="#141820">game</text>
+<text x="666 675 684" y="90" fill="#141820">Not</text>
+<text x="702 711 720" y="90" fill="#141820">yet</text>
+<text x="90" y="109" fill="#b8c2d6">·</text>
+<text x="117 126 135 144 153" y="109" fill="#b8c2d6">First</text>
+<text x="171 180 189" y="109" fill="#b8c2d6">win</text>
+<text x="324 333 342" y="109" fill="#b8c2d6">Win</text>
+<text x="360" y="109" fill="#b8c2d6">a</text>
+<text x="378 387 396 405" y="109" fill="#b8c2d6">game</text>
+<text x="666 675 684" y="109" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="109" fill="#b8c2d6">yet</text>
+<text x="90" y="128" fill="#b8c2d6">·</text>
+<text x="117 126 135 144 153" y="128" fill="#b8c2d6">First</text>
+<text x="171 180 189 198 207 216 225" y="128" fill="#b8c2d6">restart</text>
+<text x="324 333 342 351 360 369 378" y="128" fill="#b8c2d6">Restart</text>
+<text x="396" y="128" fill="#b8c2d6">a</text>
+<text x="414 423 432 441" y="128" fill="#b8c2d6">game</text>
+<text x="666 675 684" y="128" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="128" fill="#b8c2d6">yet</text>
+<text x="90" y="147" fill="#b8c2d6">·</text>
+<text x="117 126 135" y="147" fill="#b8c2d6">Win</text>
+<text x="153 162 171 180 189" y="147" fill="#b8c2d6">after</text>
+<text x="207 216 225 234 243 252 261" y="147" fill="#b8c2d6">restart</text>
+<text x="324 333 342" y="147" fill="#b8c2d6">Win</text>
+<text x="360" y="147" fill="#b8c2d6">a</text>
+<text x="378 387 396 405" y="147" fill="#b8c2d6">game</text>
+<text x="423 432 441 450 459" y="147" fill="#b8c2d6">after</text>
+<text x="477 486 495 504 513 522 531 540 549 558" y="147" fill="#b8c2d6">restarting</text>
+<text x="666 675 684" y="147" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="147" fill="#b8c2d6">yet</text>
+<text x="90" y="166" fill="#b8c2d6">·</text>
+<text x="117 126 135" y="166" fill="#b8c2d6">Ten</text>
+<text x="153 162 171 180" y="166" fill="#b8c2d6">wins</text>
+<text x="324 333 342" y="166" fill="#b8c2d6">Win</text>
+<text x="360 369" y="166" fill="#b8c2d6">10</text>
+<text x="387 396 405 414 423" y="166" fill="#b8c2d6">games</text>
+<text x="666 675 684" y="166" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="166" fill="#b8c2d6">yet</text>
+<text x="90" y="185" fill="#b8c2d6">·</text>
+<text x="117 126 135 144 153 162 171 180" y="185" fill="#b8c2d6">Klondike</text>
+<text x="198 207 216 225 234 243" y="185" fill="#b8c2d6">family</text>
+<text x="261 270 279" y="185" fill="#b8c2d6">won</text>
+<text x="324 333 342" y="185" fill="#b8c2d6">Win</text>
+<text x="360 369 378 387 396" y="185" fill="#b8c2d6">every</text>
+<text x="414 423 432 441 450 459 468 477" y="185" fill="#b8c2d6">Klondike</text>
+<text x="495 504 513 522 531 540 549" y="185" fill="#b8c2d6">variant</text>
+<text x="666 675 684" y="185" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="185" fill="#b8c2d6">yet</text>
+<text x="90" y="204" fill="#b8c2d6">·</text>
+<text x="117 126 135 144 153 162" y="204" fill="#b8c2d6">Spider</text>
+<text x="180 189 198 207 216 225" y="204" fill="#b8c2d6">family</text>
+<text x="243 252 261" y="204" fill="#b8c2d6">won</text>
+<text x="324 333 342" y="204" fill="#b8c2d6">Win</text>
+<text x="360 369 378 387 396" y="204" fill="#b8c2d6">every</text>
+<text x="414 423 432 441 450 459" y="204" fill="#b8c2d6">Spider</text>
+<text x="477 486 495 504 513 522 531" y="204" fill="#b8c2d6">variant</text>
+<text x="666 675 684" y="204" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="204" fill="#b8c2d6">yet</text>
+<text x="90" y="223" fill="#b8c2d6">·</text>
+<text x="117 126 135 144 153 162 171 180" y="223" fill="#b8c2d6">FreeCell</text>
+<text x="198 207 216 225 234 243" y="223" fill="#b8c2d6">family</text>
+<text x="261 270 279" y="223" fill="#b8c2d6">won</text>
+<text x="324 333 342" y="223" fill="#b8c2d6">Win</text>
+<text x="360 369 378 387 396" y="223" fill="#b8c2d6">every</text>
+<text x="414 423 432 441 450 459 468 477" y="223" fill="#b8c2d6">FreeCell</text>
+<text x="495 504 513 522 531 540 549" y="223" fill="#b8c2d6">variant</text>
+<text x="666 675 684" y="223" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="223" fill="#b8c2d6">yet</text>
+<text x="90" y="242" fill="#b8c2d6">·</text>
+<text x="117 126 135 144 153 162 171" y="242" fill="#b8c2d6">Pyramid</text>
+<text x="189 198 207 216 225 234" y="242" fill="#b8c2d6">family</text>
+<text x="252 261 270" y="242" fill="#b8c2d6">won</text>
+<text x="324 333 342" y="242" fill="#b8c2d6">Win</text>
+<text x="360 369 378 387 396" y="242" fill="#b8c2d6">every</text>
+<text x="414 423 432 441 450 459 468" y="242" fill="#b8c2d6">Pyramid</text>
+<text x="486 495 504 513 522 531 540" y="242" fill="#b8c2d6">variant</text>
+<text x="666 675 684" y="242" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="242" fill="#b8c2d6">yet</text>
+<text x="90" y="261" fill="#b8c2d6">·</text>
+<text x="117 126 135 144 153" y="261" fill="#b8c2d6">Yukon</text>
+<text x="171 180 189 198 207 216" y="261" fill="#b8c2d6">family</text>
+<text x="234 243 252" y="261" fill="#b8c2d6">won</text>
+<text x="324 333 342" y="261" fill="#b8c2d6">Win</text>
+<text x="360 369 378 387 396" y="261" fill="#b8c2d6">every</text>
+<text x="414 423 432 441 450" y="261" fill="#b8c2d6">Yukon</text>
+<text x="468 477 486 495 504 513 522" y="261" fill="#b8c2d6">variant</text>
+<text x="666 675 684" y="261" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="261" fill="#b8c2d6">yet</text>
+<text x="90" y="280" fill="#b8c2d6">·</text>
+<text x="117 126 135 144 153 162 171 180" y="280" fill="#b8c2d6">Scorpion</text>
+<text x="198 207 216 225 234 243" y="280" fill="#b8c2d6">family</text>
+<text x="261 270 279" y="280" fill="#b8c2d6">won</text>
+<text x="324 333 342" y="280" fill="#b8c2d6">Win</text>
+<text x="360 369 378 387 396" y="280" fill="#b8c2d6">every</text>
+<text x="414 423 432 441 450 459 468 477" y="280" fill="#b8c2d6">Scorpion</text>
+<text x="495 504 513 522 531 540 549" y="280" fill="#b8c2d6">variant</text>
+<text x="666 675 684" y="280" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="280" fill="#b8c2d6">yet</text>
+<text x="90" y="299" fill="#b8c2d6">·</text>
+<text x="117 126 135 144" y="299" fill="#b8c2d6">Golf</text>
+<text x="162 171 180 189 198 207" y="299" fill="#b8c2d6">family</text>
+<text x="225 234 243" y="299" fill="#b8c2d6">won</text>
+<text x="324 333 342" y="299" fill="#b8c2d6">Win</text>
+<text x="360 369 378 387 396" y="299" fill="#b8c2d6">every</text>
+<text x="414 423 432 441" y="299" fill="#b8c2d6">Golf</text>
+<text x="459 468 477 486 495 504 513" y="299" fill="#b8c2d6">variant</text>
+<text x="666 675 684" y="299" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="299" fill="#b8c2d6">yet</text>
+<text x="90" y="318" fill="#b8c2d6">·</text>
+<text x="117 126 135 144 153 162 171 180" y="318" fill="#b8c2d6">TriPeaks</text>
+<text x="198 207 216 225 234 243" y="318" fill="#b8c2d6">family</text>
+<text x="261 270 279" y="318" fill="#b8c2d6">won</text>
+<text x="324 333 342" y="318" fill="#b8c2d6">Win</text>
+<text x="360 369 378 387 396" y="318" fill="#b8c2d6">every</text>
+<text x="414 423 432 441 450 459 468 477" y="318" fill="#b8c2d6">TriPeaks</text>
+<text x="495 504 513 522 531 540 549" y="318" fill="#b8c2d6">variant</text>
+<text x="666 675 684" y="318" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="318" fill="#b8c2d6">yet</text>
+<text x="90" y="337" fill="#b8c2d6">·</text>
+<text x="117 126 135 144 153" y="337" fill="#b8c2d6">Every</text>
+<text x="171 180 189 198 207 216 225" y="337" fill="#b8c2d6">variant</text>
+<text x="243 252 261 270 279 288 297" y="337" fill="#b8c2d6">started</text>
+<text x="324 333 342 351 360" y="337" fill="#b8c2d6">Start</text>
+<text x="378 387 396 405 414" y="337" fill="#b8c2d6">every</text>
+<text x="432 441 450 459 468 477 486" y="337" fill="#b8c2d6">variant</text>
+<text x="504 513" y="337" fill="#b8c2d6">at</text>
+<text x="531 540 549 558 567" y="337" fill="#b8c2d6">least</text>
+<text x="585 594 603 612" y="337" fill="#b8c2d6">once</text>
+<text x="666 675 684" y="337" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="337" fill="#b8c2d6">yet</text>
+<text x="90" y="356" fill="#b8c2d6">·</text>
+<text x="117 126 135 144 153" y="356" fill="#b8c2d6">Three</text>
+<text x="171 180 189 198" y="356" fill="#b8c2d6">wins</text>
+<text x="216 225" y="356" fill="#b8c2d6">in</text>
+<text x="243" y="356" fill="#b8c2d6">a</text>
+<text x="261 270 279" y="356" fill="#b8c2d6">row</text>
+<text x="324 333 342" y="356" fill="#b8c2d6">Win</text>
+<text x="360" y="356" fill="#b8c2d6">3</text>
+<text x="378 387 396 405 414" y="356" fill="#b8c2d6">games</text>
+<text x="432 441" y="356" fill="#b8c2d6">in</text>
+<text x="459" y="356" fill="#b8c2d6">a</text>
+<text x="477 486 495" y="356" fill="#b8c2d6">row</text>
+<text x="666 675 684" y="356" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="356" fill="#b8c2d6">yet</text>
+<text x="90" y="375" fill="#b8c2d6">·</text>
+<text x="117 126 135 144" y="375" fill="#b8c2d6">Five</text>
+<text x="162 171 180 189" y="375" fill="#b8c2d6">wins</text>
+<text x="207 216" y="375" fill="#b8c2d6">in</text>
+<text x="234" y="375" fill="#b8c2d6">a</text>
+<text x="252 261 270" y="375" fill="#b8c2d6">row</text>
+<text x="324 333 342" y="375" fill="#b8c2d6">Win</text>
+<text x="360" y="375" fill="#b8c2d6">5</text>
+<text x="378 387 396 405 414" y="375" fill="#b8c2d6">games</text>
+<text x="432 441" y="375" fill="#b8c2d6">in</text>
+<text x="459" y="375" fill="#b8c2d6">a</text>
+<text x="477 486 495" y="375" fill="#b8c2d6">row</text>
+<text x="666 675 684" y="375" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="375" fill="#b8c2d6">yet</text>
+<text x="90" y="394" fill="#b8c2d6">·</text>
+<text x="117 126 135" y="394" fill="#b8c2d6">Ten</text>
+<text x="153 162 171 180" y="394" fill="#b8c2d6">wins</text>
+<text x="198 207" y="394" fill="#b8c2d6">in</text>
+<text x="225" y="394" fill="#b8c2d6">a</text>
+<text x="243 252 261" y="394" fill="#b8c2d6">row</text>
+<text x="324 333 342" y="394" fill="#b8c2d6">Win</text>
+<text x="360 369" y="394" fill="#b8c2d6">10</text>
+<text x="387 396 405 414 423" y="394" fill="#b8c2d6">games</text>
+<text x="441 450" y="394" fill="#b8c2d6">in</text>
+<text x="468" y="394" fill="#b8c2d6">a</text>
+<text x="486 495 504" y="394" fill="#b8c2d6">row</text>
+<text x="666 675 684" y="394" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="394" fill="#b8c2d6">yet</text>
+<text x="90" y="413" fill="#b8c2d6">·</text>
+<text x="117 126 135 144 153" y="413" fill="#b8c2d6">Fifty</text>
+<text x="171 180 189 198" y="413" fill="#b8c2d6">wins</text>
+<text x="324 333 342" y="413" fill="#b8c2d6">Win</text>
+<text x="360 369" y="413" fill="#b8c2d6">50</text>
+<text x="387 396 405 414 423" y="413" fill="#b8c2d6">games</text>
+<text x="666 675 684" y="413" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="413" fill="#b8c2d6">yet</text>
+<text x="90" y="432" fill="#b8c2d6">·</text>
+<text x="117" y="432" fill="#b8c2d6">A</text>
+<text x="135 144 153 162 171 180 189" y="432" fill="#b8c2d6">hundred</text>
+<text x="207 216 225 234" y="432" fill="#b8c2d6">wins</text>
+<text x="324 333 342" y="432" fill="#b8c2d6">Win</text>
+<text x="360 369 378" y="432" fill="#b8c2d6">100</text>
+<text x="396 405 414 423 432" y="432" fill="#b8c2d6">games</text>
+<text x="666 675 684" y="432" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="432" fill="#b8c2d6">yet</text>
+<text x="90" y="451" fill="#b8c2d6">·</text>
+<text x="117 126 135 144" y="451" fill="#b8c2d6">Five</text>
+<text x="162 171 180 189 198 207 216" y="451" fill="#b8c2d6">hundred</text>
+<text x="234 243 252 261" y="451" fill="#b8c2d6">wins</text>
+<text x="324 333 342" y="451" fill="#b8c2d6">Win</text>
+<text x="360 369 378" y="451" fill="#b8c2d6">500</text>
+<text x="396 405 414 423 432" y="451" fill="#b8c2d6">games</text>
+<text x="666 675 684" y="451" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="451" fill="#b8c2d6">yet</text>
+<text x="90" y="470" fill="#b8c2d6">·</text>
+<text x="117 126 135" y="470" fill="#b8c2d6">Win</text>
+<text x="153 162 171 180 189 198 207" y="470" fill="#b8c2d6">without</text>
+<text x="225 234 243 252" y="470" fill="#b8c2d6">help</text>
+<text x="324 333 342" y="470" fill="#b8c2d6">Win</text>
+<text x="360" y="470" fill="#b8c2d6">a</text>
+<text x="378 387 396 405" y="470" fill="#b8c2d6">game</text>
+<text x="423 432 441 450 459 468 477" y="470" fill="#b8c2d6">without</text>
+<text x="495" y="470" fill="#b8c2d6">a</text>
+<text x="513 522 531 540" y="470" fill="#b8c2d6">hint</text>
+<text x="558 567" y="470" fill="#b8c2d6">or</text>
+<text x="585 594" y="470" fill="#b8c2d6">an</text>
+<text x="612 621 630 639" y="470" fill="#b8c2d6">undo</text>
+<text x="666 675 684" y="470" fill="#b8c2d6">Not</text>
+<text x="702 711 720" y="470" fill="#b8c2d6">yet</text>
 <text x="423" y="622" fill="#8cbeff">[</text>
 <text x="441 450 459 468" y="622" fill="#8cbeff">Back</text>
 <text x="486" y="622" fill="#8cbeff">]</text>

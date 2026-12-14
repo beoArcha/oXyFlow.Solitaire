@@ -4,57 +4,222 @@
 <rect width="900" height="646" fill="#181c26"/>
 <g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
 <text x="405 414 423 432 441 450 459 468 477 486" y="14" fill="#8cbeff">Досягнення</text>
-<text x="396 405 414 423 432 441 450" y="33" fill="#b8c2d6">Здобуто</text>
-<text x="468" y="33" fill="#b8c2d6">0</text>
-<text x="486" y="33" fill="#b8c2d6">з</text>
-<text x="504" y="33" fill="#b8c2d6">5</text>
-<text x="153 162 171 180 189 198 207 216 225 234" y="71" fill="#b8c2d6">Досягнення</text>
-<text x="378 387 396 405 414" y="71" fill="#b8c2d6">Умова</text>
-<text x="648 657 666 675 684 693 702" y="71" fill="#b8c2d6">Здобуто</text>
-<text x="720 729 738 747 756" y="71" fill="#b8c2d6">(UTC)</text>
-<rect x="108" y="76" width="657" height="19" fill="#ffd666"/>
-<text x="108" y="90" fill="#141820">►</text>
-<text x="126" y="90" fill="#141820">·</text>
-<text x="153 162 171 180 189" y="90" fill="#141820">Перша</text>
-<text x="207 216 225" y="90" fill="#141820">гра</text>
-<text x="378 387 396 405 414" y="90" fill="#141820">Почни</text>
-<text x="432 441 450 459" y="90" fill="#141820">свою</text>
-<text x="477 486 495 504 513" y="90" fill="#141820">першу</text>
-<text x="531 540 549" y="90" fill="#141820">гру</text>
-<text x="648 657" y="90" fill="#141820">Ще</text>
-<text x="675 684" y="90" fill="#141820">ні</text>
-<text x="126" y="109" fill="#b8c2d6">·</text>
-<text x="153 162 171 180 189" y="109" fill="#b8c2d6">Перша</text>
-<text x="207 216 225 234 243 252 261 270" y="109" fill="#b8c2d6">перемога</text>
-<text x="378 387 396 405 414 423" y="109" fill="#b8c2d6">Виграй</text>
-<text x="441 450 459" y="109" fill="#b8c2d6">гру</text>
-<text x="648 657" y="109" fill="#b8c2d6">Ще</text>
-<text x="675 684" y="109" fill="#b8c2d6">ні</text>
-<text x="126" y="128" fill="#b8c2d6">·</text>
-<text x="153 162 171 180 189 198" y="128" fill="#b8c2d6">Перший</text>
-<text x="216 225 234 243 252 261 270 279 288 297" y="128" fill="#b8c2d6">перезапуск</text>
-<text x="378 387 396 405 414 423 432 441 450 459 468" y="128" fill="#b8c2d6">Перезапусти</text>
-<text x="486 495 504" y="128" fill="#b8c2d6">гру</text>
-<text x="648 657" y="128" fill="#b8c2d6">Ще</text>
-<text x="675 684" y="128" fill="#b8c2d6">ні</text>
-<text x="126" y="147" fill="#b8c2d6">·</text>
-<text x="153 162 171 180 189 198 207 216" y="147" fill="#b8c2d6">Перемога</text>
-<text x="234 243 252 261 270" y="147" fill="#b8c2d6">після</text>
-<text x="288 297 306 315 324 333 342 351" y="147" fill="#b8c2d6">рестарту</text>
-<text x="378 387 396 405 414 423" y="147" fill="#b8c2d6">Виграй</text>
-<text x="441 450 459" y="147" fill="#b8c2d6">гру</text>
-<text x="477 486 495 504 513" y="147" fill="#b8c2d6">після</text>
-<text x="531 540 549 558 567 576 585 594 603 612 621" y="147" fill="#b8c2d6">перезапуску</text>
-<text x="648 657" y="147" fill="#b8c2d6">Ще</text>
-<text x="675 684" y="147" fill="#b8c2d6">ні</text>
-<text x="126" y="166" fill="#b8c2d6">·</text>
-<text x="153 162 171 180 189 198" y="166" fill="#b8c2d6">Десять</text>
-<text x="216 225 234 243 252 261 270" y="166" fill="#b8c2d6">перемог</text>
-<text x="378 387 396 405 414 423" y="166" fill="#b8c2d6">Виграй</text>
-<text x="441 450" y="166" fill="#b8c2d6">10</text>
-<text x="468 477 486 495" y="166" fill="#b8c2d6">ігор</text>
-<text x="648 657" y="166" fill="#b8c2d6">Ще</text>
-<text x="675 684" y="166" fill="#b8c2d6">ні</text>
+<text x="387 396 405 414 423 432 441" y="33" fill="#b8c2d6">Здобуто</text>
+<text x="459" y="33" fill="#b8c2d6">0</text>
+<text x="477" y="33" fill="#b8c2d6">з</text>
+<text x="495 504" y="33" fill="#b8c2d6">21</text>
+<text x="90 99 108 117 126 135 144 153 162 171" y="71" fill="#b8c2d6">Досягнення</text>
+<text x="342 351 360 369 378" y="71" fill="#b8c2d6">Умова</text>
+<text x="693 702 711 720 729 738 747" y="71" fill="#b8c2d6">Здобуто</text>
+<text x="765 774 783 792 801" y="71" fill="#b8c2d6">(UTC)</text>
+<rect x="45" y="76" width="792" height="19" fill="#ffd666"/>
+<text x="45" y="90" fill="#141820">►</text>
+<text x="63" y="90" fill="#141820">·</text>
+<text x="90 99 108 117 126" y="90" fill="#141820">Перша</text>
+<text x="144 153 162" y="90" fill="#141820">гра</text>
+<text x="342 351 360 369 378" y="90" fill="#141820">Почни</text>
+<text x="396 405 414 423" y="90" fill="#141820">свою</text>
+<text x="441 450 459 468 477" y="90" fill="#141820">першу</text>
+<text x="495 504 513" y="90" fill="#141820">гру</text>
+<text x="693 702" y="90" fill="#141820">Ще</text>
+<text x="720 729" y="90" fill="#141820">ні</text>
+<text x="63" y="109" fill="#b8c2d6">·</text>
+<text x="90 99 108 117 126" y="109" fill="#b8c2d6">Перша</text>
+<text x="144 153 162 171 180 189 198 207" y="109" fill="#b8c2d6">перемога</text>
+<text x="342 351 360 369 378 387" y="109" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423" y="109" fill="#b8c2d6">гру</text>
+<text x="693 702" y="109" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="109" fill="#b8c2d6">ні</text>
+<text x="63" y="128" fill="#b8c2d6">·</text>
+<text x="90 99 108 117 126 135" y="128" fill="#b8c2d6">Перший</text>
+<text x="153 162 171 180 189 198 207 216 225 234" y="128" fill="#b8c2d6">перезапуск</text>
+<text x="342 351 360 369 378 387 396 405 414 423 432" y="128" fill="#b8c2d6">Перезапусти</text>
+<text x="450 459 468" y="128" fill="#b8c2d6">гру</text>
+<text x="693 702" y="128" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="128" fill="#b8c2d6">ні</text>
+<text x="63" y="147" fill="#b8c2d6">·</text>
+<text x="90 99 108 117 126 135 144 153" y="147" fill="#b8c2d6">Перемога</text>
+<text x="171 180 189 198 207" y="147" fill="#b8c2d6">після</text>
+<text x="225 234 243 252 261 270 279 288" y="147" fill="#b8c2d6">рестарту</text>
+<text x="342 351 360 369 378 387" y="147" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423" y="147" fill="#b8c2d6">гру</text>
+<text x="441 450 459 468 477" y="147" fill="#b8c2d6">після</text>
+<text x="495 504 513 522 531 540 549 558 567 576 585" y="147" fill="#b8c2d6">перезапуску</text>
+<text x="693 702" y="147" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="147" fill="#b8c2d6">ні</text>
+<text x="63" y="166" fill="#b8c2d6">·</text>
+<text x="90 99 108 117 126 135" y="166" fill="#b8c2d6">Десять</text>
+<text x="153 162 171 180 189 198 207" y="166" fill="#b8c2d6">перемог</text>
+<text x="342 351 360 369 378 387" y="166" fill="#b8c2d6">Виграй</text>
+<text x="405 414" y="166" fill="#b8c2d6">10</text>
+<text x="432 441 450 459" y="166" fill="#b8c2d6">ігор</text>
+<text x="693 702" y="166" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="166" fill="#b8c2d6">ні</text>
+<text x="63" y="185" fill="#b8c2d6">·</text>
+<text x="90 99 108" y="185" fill="#b8c2d6">Усі</text>
+<text x="126 135 144 153" y="185" fill="#b8c2d6">ігри</text>
+<text x="171 180 189 198 207 216 225 234" y="185" fill="#b8c2d6">Klondike</text>
+<text x="252 261 270 279 288 297 306" y="185" fill="#b8c2d6">виграно</text>
+<text x="342 351 360 369 378 387" y="185" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423 432 441" y="185" fill="#b8c2d6">кожен</text>
+<text x="459 468 477 486 495 504 513" y="185" fill="#b8c2d6">варіант</text>
+<text x="531 540 549 558 567 576 585 594" y="185" fill="#b8c2d6">Klondike</text>
+<text x="693 702" y="185" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="185" fill="#b8c2d6">ні</text>
+<text x="63" y="204" fill="#b8c2d6">·</text>
+<text x="90 99 108" y="204" fill="#b8c2d6">Усі</text>
+<text x="126 135 144 153" y="204" fill="#b8c2d6">ігри</text>
+<text x="171 180 189 198 207 216" y="204" fill="#b8c2d6">Spider</text>
+<text x="234 243 252 261 270 279 288" y="204" fill="#b8c2d6">виграно</text>
+<text x="342 351 360 369 378 387" y="204" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423 432 441" y="204" fill="#b8c2d6">кожен</text>
+<text x="459 468 477 486 495 504 513" y="204" fill="#b8c2d6">варіант</text>
+<text x="531 540 549 558 567 576" y="204" fill="#b8c2d6">Spider</text>
+<text x="693 702" y="204" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="204" fill="#b8c2d6">ні</text>
+<text x="63" y="223" fill="#b8c2d6">·</text>
+<text x="90 99 108" y="223" fill="#b8c2d6">Усі</text>
+<text x="126 135 144 153" y="223" fill="#b8c2d6">ігри</text>
+<text x="171 180 189 198 207 216 225 234" y="223" fill="#b8c2d6">FreeCell</text>
+<text x="252 261 270 279 288 297 306" y="223" fill="#b8c2d6">виграно</text>
+<text x="342 351 360 369 378 387" y="223" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423 432 441" y="223" fill="#b8c2d6">кожен</text>
+<text x="459 468 477 486 495 504 513" y="223" fill="#b8c2d6">варіант</text>
+<text x="531 540 549 558 567 576 585 594" y="223" fill="#b8c2d6">FreeCell</text>
+<text x="693 702" y="223" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="223" fill="#b8c2d6">ні</text>
+<text x="63" y="242" fill="#b8c2d6">·</text>
+<text x="90 99 108" y="242" fill="#b8c2d6">Усі</text>
+<text x="126 135 144 153" y="242" fill="#b8c2d6">ігри</text>
+<text x="171 180 189 198 207 216 225 234" y="242" fill="#b8c2d6">Піраміди</text>
+<text x="252 261 270 279 288 297 306" y="242" fill="#b8c2d6">виграно</text>
+<text x="342 351 360 369 378 387" y="242" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423 432 441" y="242" fill="#b8c2d6">кожен</text>
+<text x="459 468 477 486 495 504 513" y="242" fill="#b8c2d6">варіант</text>
+<text x="531 540 549 558 567 576 585 594" y="242" fill="#b8c2d6">Піраміди</text>
+<text x="693 702" y="242" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="242" fill="#b8c2d6">ні</text>
+<text x="63" y="261" fill="#b8c2d6">·</text>
+<text x="90 99 108" y="261" fill="#b8c2d6">Усі</text>
+<text x="126 135 144 153" y="261" fill="#b8c2d6">ігри</text>
+<text x="171 180 189 198 207" y="261" fill="#b8c2d6">Юкона</text>
+<text x="225 234 243 252 261 270 279" y="261" fill="#b8c2d6">виграно</text>
+<text x="342 351 360 369 378 387" y="261" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423 432 441" y="261" fill="#b8c2d6">кожен</text>
+<text x="459 468 477 486 495 504 513" y="261" fill="#b8c2d6">варіант</text>
+<text x="531 540 549 558 567" y="261" fill="#b8c2d6">Юкона</text>
+<text x="693 702" y="261" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="261" fill="#b8c2d6">ні</text>
+<text x="63" y="280" fill="#b8c2d6">·</text>
+<text x="90 99 108" y="280" fill="#b8c2d6">Усі</text>
+<text x="126 135 144 153" y="280" fill="#b8c2d6">ігри</text>
+<text x="171 180 189 198 207 216 225 234 243" y="280" fill="#b8c2d6">Скорпіона</text>
+<text x="261 270 279 288 297 306 315" y="280" fill="#b8c2d6">виграно</text>
+<text x="342 351 360 369 378 387" y="280" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423 432 441" y="280" fill="#b8c2d6">кожен</text>
+<text x="459 468 477 486 495 504 513" y="280" fill="#b8c2d6">варіант</text>
+<text x="531 540 549 558 567 576 585 594 603" y="280" fill="#b8c2d6">Скорпіона</text>
+<text x="693 702" y="280" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="280" fill="#b8c2d6">ні</text>
+<text x="63" y="299" fill="#b8c2d6">·</text>
+<text x="90 99 108" y="299" fill="#b8c2d6">Усі</text>
+<text x="126 135 144 153" y="299" fill="#b8c2d6">ігри</text>
+<text x="171 180 189 198 207 216" y="299" fill="#b8c2d6">Гольфу</text>
+<text x="234 243 252 261 270 279 288" y="299" fill="#b8c2d6">виграно</text>
+<text x="342 351 360 369 378 387" y="299" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423 432 441" y="299" fill="#b8c2d6">кожен</text>
+<text x="459 468 477 486 495 504 513" y="299" fill="#b8c2d6">варіант</text>
+<text x="531 540 549 558 567 576" y="299" fill="#b8c2d6">Гольфу</text>
+<text x="693 702" y="299" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="299" fill="#b8c2d6">ні</text>
+<text x="63" y="318" fill="#b8c2d6">·</text>
+<text x="90 99 108" y="318" fill="#b8c2d6">Усі</text>
+<text x="126 135 144 153" y="318" fill="#b8c2d6">ігри</text>
+<text x="171 180 189 198 207 216 225 234" y="318" fill="#b8c2d6">TriPeaks</text>
+<text x="252 261 270 279 288 297 306" y="318" fill="#b8c2d6">виграно</text>
+<text x="342 351 360 369 378 387" y="318" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423 432 441" y="318" fill="#b8c2d6">кожен</text>
+<text x="459 468 477 486 495 504 513" y="318" fill="#b8c2d6">варіант</text>
+<text x="531 540 549 558 567 576 585 594" y="318" fill="#b8c2d6">TriPeaks</text>
+<text x="693 702" y="318" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="318" fill="#b8c2d6">ні</text>
+<text x="63" y="337" fill="#b8c2d6">·</text>
+<text x="90 99 108 117 126" y="337" fill="#b8c2d6">Кожен</text>
+<text x="144 153 162 171 180 189 198" y="337" fill="#b8c2d6">варіант</text>
+<text x="216 225 234 243 252 261" y="337" fill="#b8c2d6">почато</text>
+<text x="342 351 360 369 378" y="337" fill="#b8c2d6">Почни</text>
+<text x="396 405 414 423 432" y="337" fill="#b8c2d6">кожен</text>
+<text x="450 459 468 477 486 495 504" y="337" fill="#b8c2d6">варіант</text>
+<text x="522 531 540 549 558 567 576 585 594" y="337" fill="#b8c2d6">принаймні</text>
+<text x="612 621 630" y="337" fill="#b8c2d6">раз</text>
+<text x="693 702" y="337" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="337" fill="#b8c2d6">ні</text>
+<text x="63" y="356" fill="#b8c2d6">·</text>
+<text x="90 99 108" y="356" fill="#b8c2d6">Три</text>
+<text x="126 135 144 153 162 171 180 189" y="356" fill="#b8c2d6">перемоги</text>
+<text x="207 216 225 234 243 252 261" y="356" fill="#b8c2d6">поспіль</text>
+<text x="342 351 360 369 378 387" y="356" fill="#b8c2d6">Виграй</text>
+<text x="405" y="356" fill="#b8c2d6">3</text>
+<text x="423 432 441 450" y="356" fill="#b8c2d6">ігри</text>
+<text x="468 477 486 495 504 513 522" y="356" fill="#b8c2d6">поспіль</text>
+<text x="693 702" y="356" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="356" fill="#b8c2d6">ні</text>
+<text x="63" y="375" fill="#b8c2d6">·</text>
+<text x="90 99 108 117 126" y="375" fill="#b8c2d6">П’ять</text>
+<text x="144 153 162 171 180 189 198" y="375" fill="#b8c2d6">перемог</text>
+<text x="216 225 234 243 252 261 270" y="375" fill="#b8c2d6">поспіль</text>
+<text x="342 351 360 369 378 387" y="375" fill="#b8c2d6">Виграй</text>
+<text x="405" y="375" fill="#b8c2d6">5</text>
+<text x="423 432 441 450" y="375" fill="#b8c2d6">ігор</text>
+<text x="468 477 486 495 504 513 522" y="375" fill="#b8c2d6">поспіль</text>
+<text x="693 702" y="375" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="375" fill="#b8c2d6">ні</text>
+<text x="63" y="394" fill="#b8c2d6">·</text>
+<text x="90 99 108 117 126 135" y="394" fill="#b8c2d6">Десять</text>
+<text x="153 162 171 180 189 198 207" y="394" fill="#b8c2d6">перемог</text>
+<text x="225 234 243 252 261 270 279" y="394" fill="#b8c2d6">поспіль</text>
+<text x="342 351 360 369 378 387" y="394" fill="#b8c2d6">Виграй</text>
+<text x="405 414" y="394" fill="#b8c2d6">10</text>
+<text x="432 441 450 459" y="394" fill="#b8c2d6">ігор</text>
+<text x="477 486 495 504 513 522 531" y="394" fill="#b8c2d6">поспіль</text>
+<text x="693 702" y="394" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="394" fill="#b8c2d6">ні</text>
+<text x="63" y="413" fill="#b8c2d6">·</text>
+<text x="90 99 108 117 126 135 144 153 162" y="413" fill="#b8c2d6">П’ятдесят</text>
+<text x="180 189 198 207 216 225 234" y="413" fill="#b8c2d6">перемог</text>
+<text x="342 351 360 369 378 387" y="413" fill="#b8c2d6">Виграй</text>
+<text x="405 414" y="413" fill="#b8c2d6">50</text>
+<text x="432 441 450 459" y="413" fill="#b8c2d6">ігор</text>
+<text x="693 702" y="413" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="413" fill="#b8c2d6">ні</text>
+<text x="63" y="432" fill="#b8c2d6">·</text>
+<text x="90 99 108" y="432" fill="#b8c2d6">Сто</text>
+<text x="126 135 144 153 162 171 180" y="432" fill="#b8c2d6">перемог</text>
+<text x="342 351 360 369 378 387" y="432" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423" y="432" fill="#b8c2d6">100</text>
+<text x="441 450 459 468" y="432" fill="#b8c2d6">ігор</text>
+<text x="693 702" y="432" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="432" fill="#b8c2d6">ні</text>
+<text x="63" y="451" fill="#b8c2d6">·</text>
+<text x="90 99 108 117 126 135 144" y="451" fill="#b8c2d6">П’ятсот</text>
+<text x="162 171 180 189 198 207 216" y="451" fill="#b8c2d6">перемог</text>
+<text x="342 351 360 369 378 387" y="451" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423" y="451" fill="#b8c2d6">500</text>
+<text x="441 450 459 468" y="451" fill="#b8c2d6">ігор</text>
+<text x="693 702" y="451" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="451" fill="#b8c2d6">ні</text>
+<text x="63" y="470" fill="#b8c2d6">·</text>
+<text x="90 99 108 117 126 135 144 153" y="470" fill="#b8c2d6">Перемога</text>
+<text x="171 180 189" y="470" fill="#b8c2d6">без</text>
+<text x="207 216 225 234 243 252 261 270" y="470" fill="#b8c2d6">допомоги</text>
+<text x="342 351 360 369 378 387" y="470" fill="#b8c2d6">Виграй</text>
+<text x="405 414 423" y="470" fill="#b8c2d6">гру</text>
+<text x="441 450 459" y="470" fill="#b8c2d6">без</text>
+<text x="477 486 495 504 513 522 531 540" y="470" fill="#b8c2d6">підказки</text>
+<text x="558 567" y="470" fill="#b8c2d6">та</text>
+<text x="585 594 603 612 621 630 639 648 657 666" y="470" fill="#b8c2d6">скасування</text>
+<text x="693 702" y="470" fill="#b8c2d6">Ще</text>
+<text x="720 729" y="470" fill="#b8c2d6">ні</text>
 <text x="414" y="622" fill="#8cbeff">[</text>
 <text x="432 441 450 459 468" y="622" fill="#8cbeff">Назад</text>
 <text x="486" y="622" fill="#8cbeff">]</text>

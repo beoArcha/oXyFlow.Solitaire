@@ -19,6 +19,9 @@
 <text x="684 693 702 711 720 729 738 747 756" y="14" fill="#8cbeff">Повернень</text>
 <text x="774 783 792 801 810 819 828" y="14" fill="#8cbeff">колоди:</text>
 <text x="846" y="14" fill="#8cbeff">0</text>
+<text x="981" y="14" fill="#96e6a0">☺</text>
+<text x="999 1008 1017 1026 1035" y="14" fill="#96e6a0">Перша</text>
+<text x="1053 1062 1071" y="14" fill="#96e6a0">гра</text>
 <rect x="0" y="19" width="171" height="19" fill="#287850"/>
 <rect x="171" y="19" width="81" height="19" fill="#b8d0f8"/>
 <rect x="252" y="19" width="828" height="19" fill="#287850"/>

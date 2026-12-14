@@ -951,7 +951,7 @@ pub struct NullClipboard;                                // every copy fails wit
   `ZoomOut` (`[`) and `ZoomAuto` (`0`) are rows of `KEY_TABLE` in the help group Display, and Ctrl+mouse wheel up or down is the same
   as `]` or `[` where the terminal delivers it; `+` and `-` stay `RunMore` / `RunLess`. The step is the pure
   `settings::zoom_step(shown, largest, Zoom) -> Zoomed::{To(setting), AtLimit}`: `shown` is the size drawn now and `largest` the size
-  of `layout::compute` for the same `chrome().body`, so the field inset of a theme with a frame (`FRAME_INSET`, only when
+  of `layout::compute_for_scale` with the board of the variant for the same `chrome().body`, so the field inset of a theme with a frame (`FRAME_INSET`, only when
   `Theme::field_edge`) counts. Zooming in stops at the largest that fits and zooming out at 7 × 5, and the event slot says so
   (`board.status.zoom_largest` / `zoom_smallest`, both refusals). The board returns `Effect::CardSize(setting)`, which `App` saves
   with the settings; `0` says `board.status.zoom_auto`. The help window's
@@ -977,10 +977,10 @@ pub struct NullClipboard;                                // every copy fails wit
   on the label (which flips it), through `Effect::Apply`. A new game from the board keeps
   the mode of the running game; "Play this seed again" in the statistics replays the row's own mode.
   *Game menu (P4-09, O-123, P7-60):* the game selection lists the variants under family headings in the order of
-  `GameFamily::ALL` (`screens/game_ui.rs::family_title_key(family)` names the heading, `is_popular` in
-  `screens/game_select/catalog.rs` marks the star), the favourites group first; a favourite appears only
+  `GameFamily::ALL` (`screens/game_ui.rs::family_title_key(family)` names the heading, `family_ui(family).popular`
+  marks the star), the favourites group first; a favourite appears only
   there. A folded or unfolded group is a `GameGroup` — `Favourites` or `Family(GameFamily)` — saved as `favourites` or
-  the `GameFamily::key()` of the family, so the saved settings of an older version read back unchanged. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`is_popular`, exhaustive on `GameFamily`). `Settings::favourites` (a list of
+  the `GameFamily::key()` of the family, so the saved settings of an older version read back unchanged. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`family_ui(family).popular`, exhaustive on `GameFamily`). `Settings::favourites` (a list of
   variants, an older value without the field loads as empty) is toggled by `GameSelectCommand::ToggleFavourite` (`f`) or a click on the
   marks, through `Effect::Apply`. Headings also take the focus and carry `[-]` (open) or `[+]` (folded, with the game
   count) in both Unicode and ASCII modes; Enter, Space or a click on a heading, and Left/Right on a heading or any
@@ -1000,8 +1000,9 @@ pub struct NullClipboard;                                // every copy fails wit
   The name of a variant and the two names of a family are put together from the key core gives them by
   `screens/game_ui.rs` (`variant_label_key`, `family_title_key`, `rules_name_key`), as are the name and the
   condition of an achievement from its identifier (`events/achievements.rs`); a test checks every such key
-  against the catalog of each offered locale. Other family-level mappings (`is_popular` of the game menu, `GameGroup`, and `layout::compute_for_scale`)
-  match exhaustively on `GameFamily`; board presentation and interaction (`marks::completion`, stock verbs, pair-removal fallback,
+  against the catalog of each offered locale. The family table `screens/game_ui.rs::family_ui` holds, for every
+  `GameFamily` in one exhaustive match, whether the menu marks it as popular, its `BoardLayout` and its rules page,
+  and `GameGroup` matches exhaustively on `GameFamily` too; board presentation and interaction (`marks::completion`, stock verbs, pair-removal fallback,
   guide waste/run/stock rows) read `Variant::spec()`. Adding a variant to an existing family therefore touches only `screens/variant_ui.rs`
   in the TUI.
   *Restarts (P4-05):* Restart stays allowed without undo but is counted. `BoardScreen::restart` returns whether it
@@ -1192,8 +1193,9 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   `board.status.finishing`. Any key or mouse press calls `interrupt_finish`, which leaves the position to the
   player until it changes; the `f` key (`BoardCommand::Finish`) restarts the paced finish. With the setting off, `f`
   plays all moves at once; the action line offers `f: finish game` when a forced win is not played out by itself.
-- **Geometry:** `layout::compute_for_scale(variant, &piles, body, limit, wider_fan, interface_size) -> BoardGeometry`
-  (`compute`, `compute_within` and `compute_with` use `InterfaceSize::M`) returns rectangles for piles
+- **Geometry:** `layout::compute_for_scale(board, variant, &piles, body, limit, wider_fan, interface_size) -> BoardGeometry`
+  takes the `&dyn BoardLayout` of the family (`family_ui(variant.family()).board`), calls it and clamps every rectangle to
+  `body`; the test support wraps it as `compute`, `compute_within` and `compute_with` at `InterfaceSize::M`. It returns rectangles for piles
   and cards (`BoardGeometry::hit(col, row)` for the mouse); `layout::chrome_panels_for` splits the screen into
   an optional header row, the `field` (the playing area), its `body` (the area to pass to `compute`) and the two
   rows of the controls strip; `chrome_with(area, guide, frame)` also reserves the full-height guide panel at the
@@ -1204,8 +1206,8 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   `BoardScreen` places the screen in `draw`: it keeps the aids, the screen split and the piles it drew as one value
   (`Drawn`), and the keys, the mouse and `commands.rs` read that value, so a click meets the screen the player saw
   even when a setting changed after the last draw.
-  `Chrome { class, header: Option<Rect>, field, body, guide: Option<Rect>, moves: Option<Rect>, now, possible }`. The same result drives rendering and hit-testing. Two layouts:
-  columns (Klondike, Spider, FreeCell, Yukon, Scorpion, Golf) and pyramid/TriPeaks. Card size is the largest of 13×11, 11×9, 9×7, 7×5
+  `Chrome { class, header: Option<Rect>, field, body, guide: Option<Rect>, moves: Option<Rect>, now, possible }`. The same result drives rendering and hit-testing. Three layouts behind `BoardLayout`: columns
+  (Klondike, Spider, FreeCell, Yukon, Scorpion, Golf), the pyramid and the peaks (TriPeaks). Card size is the largest of 13×11, 11×9, 9×7, 7×5
   that fits the window and is not above `min(Settings::card_size, scale.card_cap)`; a step in `layout::SCALES`
   (`Settings::interface_size`: `S`, `M` default, `L`, `XL`; older saves without `interface_size` load as `M`, and
   it belongs to `Settings::with_interface_of` for Settings preview) jointly sets `card_cap`, gaps, fan steps,

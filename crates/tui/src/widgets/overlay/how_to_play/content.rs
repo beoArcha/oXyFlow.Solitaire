@@ -3,11 +3,12 @@
 
 use oxysol_core::{GameFamily, GameOptions};
 
-use super::pages::{Control, page, resolve_key};
+use super::pages::{Control, resolve_key};
 use crate::action::{Action, BoardCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::input::{binding_for, primary_key};
 use crate::layout::InterfaceSize;
+use crate::screens::game_ui::family_ui;
 use crate::settings::WasteKey;
 pub use crate::widgets::text::wrap;
 
@@ -190,7 +191,7 @@ pub fn rows_for_mode(
     waste_key: WasteKey,
     text_width: usize,
 ) -> Vec<Row> {
-    let page = page(rules);
+    let page = *family_ui(rules).page;
     let owned = placeholders();
     let params: Vec<(&str, &str)> = owned
         .iter()

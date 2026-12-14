@@ -10,7 +10,7 @@ use ratatui::layout::Rect;
 use crate::audio::AudioStatus;
 use crate::card_style::{FONT_FIRST, FONT_LAST};
 use crate::glyphs::Glyphs;
-use crate::layout::{self, BoardGeometry, CardSize, SIZES};
+use crate::layout::{BoardGeometry, CardSize, SIZES};
 use crate::screens::ViewCtx;
 use crate::settings::{CardSizeSetting, GlyphMode, Settings};
 use crate::test_support::TRUE_COLOR;
@@ -274,7 +274,7 @@ fn every_card_size_and_glyph_mode_in_the_three_games_has_no_partial_pips() {
         let game = deal(variant, 7);
         let piles = game.piles();
         for size in SIZES {
-            let geometry = layout::compute_within(variant, &piles, area, Some(size));
+            let geometry = crate::test_support::compute_within(variant, &piles, area, Some(size));
             assert_eq!(geometry.card, size, "{variant:?}");
             for mode in ALL_MODES {
                 let (buf, glyphs) = render_piles(&*game, &piles, &geometry, area, mode);

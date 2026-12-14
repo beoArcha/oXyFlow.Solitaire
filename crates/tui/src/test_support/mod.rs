@@ -4,6 +4,7 @@
 mod audio;
 mod fixtures;
 mod harness;
+mod layout;
 mod menu;
 mod pane;
 mod render;
@@ -16,6 +17,7 @@ pub use crate::test_doubles::{
 pub use audio::{AudioCall, AudioLog, RecordingAudio};
 pub use fixtures::{PLAIN, TEST_VERSION, TRUE_COLOR};
 pub use harness::Harness;
+pub use layout::{compute, compute_with, compute_within};
 pub use pane::pane_bounds;
 pub use render::{lines_without_pane, pane_cells};
 pub use scrollbar::{BarFrame, bar_column, bar_column_in, bar_x_in, open_screen, wheel};

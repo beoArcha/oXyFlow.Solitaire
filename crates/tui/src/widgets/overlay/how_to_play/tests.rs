@@ -6,12 +6,11 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::layout::Rect;
 
 use super::content::{self, Kind, TEXT_WIDTH, VIEW_ROWS};
-use super::pages::page;
 use super::*;
 use crate::app::Screen;
 use crate::i18n::{self, Locale};
 use crate::input::{action_for_overlay_key, primary_key};
-use crate::screens::game_ui::rules_name_key;
+use crate::screens::game_ui::{family_ui, rules_name_key};
 
 fn press(state: &mut HowToPlay, code: KeyCode) -> Option<Effect> {
     let key = KeyEvent::new(code, KeyModifiers::NONE);
@@ -154,8 +153,12 @@ fn controls_list_the_keys_of_the_key_table() {
             .filter(|row| row.kind == Kind::Key)
             .map(|row| row.lead.trim_end())
             .collect();
-        assert_eq!(leads.len(), page(rules).controls.len(), "{rules:?}");
-        for control in page(rules).controls {
+        assert_eq!(
+            leads.len(),
+            family_ui(rules).page.controls.len(),
+            "{rules:?}"
+        );
+        for control in family_ui(rules).page.controls {
             let keys = content::keys_of(control.actions);
             assert!(!keys.is_empty());
             assert!(leads.contains(&keys.as_str()), "{rules:?}: {keys}");
@@ -201,7 +204,7 @@ fn only_games_with_a_stock_list_the_stock_key() {
 #[test]
 fn the_scorpion_page_names_the_game_in_every_line_about_the_stock() {
     i18n::set_locale(Locale::EnUs);
-    let page = page(GameFamily::Scorpion);
+    let page = *family_ui(GameFamily::Scorpion).page;
     let controls = page.controls.iter().map(|control| control.text);
     let lines: Vec<String> = [page.goal, page.layout, page.moves, page.tips]
         .concat()

@@ -1,4 +1,5 @@
 use super::*;
+use crate::test_support::compute;
 use oxysol_core::{DrawCount, PyramidRules, deal};
 
 const SMALL: Rect = Rect::new(0, 0, 100, 27);
