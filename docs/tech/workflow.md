@@ -216,6 +216,8 @@ screenshot, the state with its layout warnings); an agent without MCP drives the
 `--dev-bridge` ([dev-bridge.md](dev-bridge.md)). Either process runs the build it was started from, so restart it
 after a change.
 
+In a fresh checkout, `build/build-dev.ps1` on Windows and `build/build-dev.sh` on Linux/macOS build `oxysol-mcp` and the game into the same target folders the MCP server uses, so the first `new_game` compiles nothing; the scripts only check for `cargo`, `git` and (on Linux/macOS) `cc` and install nothing.
+
 ## Versions (T-21, R-23)
 
 The version is `major.minor.patch`.

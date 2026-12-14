@@ -133,15 +133,17 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Lint install.sh with ShellCheck
+      - name: Lint install.sh and build-dev.sh with ShellCheck
         run: |
           sh -n build/install.sh
-          shellcheck build/install.sh
-      - name: Lint install.ps1 with PSScriptAnalyzer
+          sh -n build/build-dev.sh
+          shellcheck build/install.sh build/build-dev.sh
+      - name: Lint install.ps1 and build-dev.ps1 with PSScriptAnalyzer
         shell: pwsh
         run: |
           Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
           Invoke-ScriptAnalyzer -Path build/install.ps1 -EnableExit
+          Invoke-ScriptAnalyzer -Path build/build-dev.ps1 -EnableExit
       - name: Run --list on minimal Ubuntu container without ALSA headers
         run: |
           output="$(docker run --rm -v "$PWD:/work:ro" ubuntu:24.04 sh /work/build/install.sh --list)"
@@ -177,3 +179,45 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File build/install.ps1 --check
           powershell -NoProfile -ExecutionPolicy Bypass -File build/install.ps1 --list
+      - name: Run build-dev.sh with a stand-in cargo (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: sh
+        run: |
+          fake_dir="$(mktemp -d)"
+          record="$fake_dir/calls.txt"
+          cat > "$fake_dir/cargo" <<EOF
+          #!/bin/sh
+          printf '%s\n' "\$*" >> "$record"
+          EOF
+          chmod +x "$fake_dir/cargo"
+          PATH="$fake_dir:$PATH" sh build/build-dev.sh
+          grep -Fx 'build -q -p oxysol-mcp --target-dir target/mcp-server' "$record"
+          grep -Fx 'build -q --no-default-features --features dev-bridge --target-dir target/mcp' "$record"
+          [ "$(grep -c '' "$record")" = "2" ]
+          status=0
+          output="$(PATH=/usr/bin:/bin sh build/build-dev.sh 2>&1)" || status=$?
+          [ "$status" -ne 0 ]
+          printf '%s\n' "$output" | grep -q 'cargo'
+      - name: Run build-dev.ps1 with a stand-in cargo (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $fakeDir = Join-Path $env:RUNNER_TEMP ('fake-cargo-' + [Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $fakeDir | Out-Null
+          $record = Join-Path $fakeDir 'calls.txt'
+          $env:CARGO_RECORD_FILE = $record
+          Set-Content -LiteralPath (Join-Path $fakeDir 'cargo.cmd') -Value @('@echo off', 'echo %* >> "%CARGO_RECORD_FILE%"')
+          $env:PATH = "$fakeDir;$env:PATH"
+          powershell -NoProfile -ExecutionPolicy Bypass -File build/build-dev.ps1
+          if ($LASTEXITCODE -ne 0) { throw "build-dev.ps1 exited with $LASTEXITCODE" }
+          $calls = @(Get-Content -LiteralPath $record | ForEach-Object { $_.Trim() })
+          if ($calls -notcontains 'build -q -p oxysol-mcp --target-dir target/mcp-server') { throw 'Missing MCP server build call' }
+          if ($calls -notcontains 'build -q --no-default-features --features dev-bridge --target-dir target/mcp') { throw 'Missing game build call' }
+          if ($calls.Count -ne 2) { throw "Expected 2 cargo calls, got $($calls.Count)" }
+          $emptyDir = Join-Path $fakeDir 'empty'
+          New-Item -ItemType Directory -Path $emptyDir | Out-Null
+          $env:PATH = "$emptyDir;$env:SystemRoot\System32"
+          $output = & "$PSHOME\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File build/build-dev.ps1 2>&1 | Out-String
+          $status = $LASTEXITCODE
+          if ($status -eq 0) { throw 'build-dev.ps1 succeeded without cargo' }
+          if ($output -notmatch 'cargo') { throw 'build-dev.ps1 did not name cargo' }

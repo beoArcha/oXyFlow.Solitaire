@@ -42,6 +42,8 @@ To also warm the game build before connecting:
 cargo build --no-default-features --features dev-bridge --target-dir target/mcp
 ```
 
+On Windows, `build/build-dev.ps1` runs checks and both builds; on Linux/macOS, `build/build-dev.sh` does the same. Each script checks for the programs it needs first and installs nothing.
+
 ### What happens after a code change
 
 - When `oxysol-mcp` starts, it starts `cargo build -q --no-default-features --features dev-bridge --target-dir target/mcp` in the background (detached in its own process group, never killed even when the server exits).
