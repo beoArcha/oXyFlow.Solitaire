@@ -7,6 +7,7 @@ mod depth_first;
 pub(in crate::solver) use depth_first::search_with_table as run_depth_first_table;
 
 use super::store::{StateCodec, Whole};
+use super::visited::VisitedKey;
 use super::{
     Hooks, Model, Outcome, PrunedSearched, Searched, Strategy, poll, solution, step_buf, store,
     visited,
@@ -172,5 +173,25 @@ pub(in crate::solver) fn run_stored_settled<M: Model, C: StateCodec<M>>(
     match codec_for(root) {
         Some(codec) => best_first::search(root, prefix, &codec, budget, hooks),
         None => best_first::search(root, prefix, &Whole, budget, hooks),
+    }
+}
+
+/// Runs best-first with an open-addressed [`visited::VisitedTable`] and `codec_for(root)` (or
+/// whole positions); the root is settled and alive.
+pub(in crate::solver) fn run_stored_table_settled<M, C>(
+    root: &M,
+    prefix: &[Move],
+    codec_for: impl FnOnce(&M) -> Option<C>,
+    budget: u64,
+    hooks: Hooks,
+) -> Searched
+where
+    M: Model,
+    M::Key: VisitedKey,
+    C: StateCodec<M>,
+{
+    match codec_for(root) {
+        Some(codec) => best_first::search_with_table(root, prefix, &codec, budget, hooks),
+        None => best_first::search_with_table(root, prefix, &Whole, budget, hooks),
     }
 }

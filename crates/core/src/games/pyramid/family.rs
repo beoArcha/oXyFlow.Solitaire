@@ -65,6 +65,6 @@ impl GameRules for PyramidRules {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        Some(solver::pyramid::recipe(SOLVER_BUDGET))
+        Some(solver::pyramid::recipe(*self, SOLVER_BUDGET))
     }
 }

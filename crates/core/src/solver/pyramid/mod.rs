@@ -1,9 +1,11 @@
-//! Pyramid for the solver (Relaxed and Classic). The pyramid is a bit mask and the talon a short
-//! known sequence, so the state space is small and the depth-first search often exhausts it: most
-//! Classic deals are provably unwinnable. Lone kings are removed at once (nothing can need a
-//! king); every other removal and the stock move are steps, removals first.
+//! Pyramid for the solver (Relaxed and Classic). The pyramid is a 28-bit mask and the talon a
+//! 24-bit presence mask over the root order, so every position fits in one exact 59-bit `u64`.
+//! Lone kings are removed at once (nothing can need a king); every other removal and the stock
+//! move are steps, removals first. Relaxed uses best-first with the exact 64-bit store; Classic
+//! stays depth-first and usually exhausts its smaller space.
 
 mod dead;
+mod heuristic;
 mod layout;
 mod position;
 mod steps;
@@ -12,13 +14,13 @@ mod tests;
 
 pub(in crate::solver) use position::{Position, Slot};
 
-use crate::game::Variant;
+use crate::game::{PyramidRules, Variant};
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
     Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
-    run_stored_settled,
+    run_stored_table_settled,
 };
 use layout::Layout;
 use position::PLACES;
@@ -92,6 +94,8 @@ impl Model for Position {
     type Step = Step;
     type Key = u64;
 
+    const STEP_PENALTY: u32 = heuristic::PER_STEP_TAKEN;
+
     fn is_won(&self) -> bool {
         Position::is_won(self)
     }
@@ -133,12 +137,16 @@ impl Model for Position {
         Position::is_dead(self)
     }
 
+    fn score(&self) -> u32 {
+        self.work_left()
+    }
+
     fn search_depth_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
         run_depth_first_table(self, prefix, budget, hooks)
     }
 
     fn search_best_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
-        run_stored_settled(self, prefix, Layout::of, budget, hooks)
+        run_stored_table_settled(self, prefix, Layout::of, budget, hooks)
     }
 }
 
@@ -152,7 +160,12 @@ impl FromStart for Position {
     }
 }
 
-/// Depth-first search recipe for Pyramid with default node budget `budget`.
-pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
-    SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget)
+/// Search recipe for Pyramid: best-first for Relaxed, depth-first for Classic, both with default
+/// node budget `budget`.
+pub(crate) const fn recipe(rules: PyramidRules, budget: u64) -> SolverRecipe {
+    let strategy = match rules {
+        PyramidRules::Relaxed => Strategy::BestFirst,
+        PyramidRules::Classic => Strategy::DepthFirst,
+    };
+    SolverRecipe::complete::<Position>(strategy, budget)
 }
