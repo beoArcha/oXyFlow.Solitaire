@@ -12,8 +12,8 @@ Any contract change lands in this file in the same PR. Rationale: `decisions.md`
 | `oxysol-mst` | `crates/mst` | `.mst` music sheet parser and MIDI compiler (text in, bytes out; never linked into `oxysol`) | `oxysol-music`, `midly`, `thiserror` |
 | `oxysol-audio` | `crates/audio` | manifest and style loading into `Library`, tag `Settings`/`Rule` to `Mix`, playlist, scenes, win pause, real-time `Engine`, `Player` (`cpal` under feature `device`) | `oxysol-music`, `serde`, `toml`, `thiserror`, `tracing`, optional `cpal` (feature `device`) |
 | `oxysol-tui` | `crates/tui` | rendering, layout, input, themes, localization, screens, accessibility, the search for winnable deals (state only; the solving runs behind the `Solver` trait) | `oxysol-core`, `ratatui` (Crossterm via `ratatui::crossterm`), `serde`, `toml`, `thiserror`, `tracing` |
-| `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio asset embedding and TUI-to-audio adapter, clipboard, logging, panic hook | `oxysol-core`, `oxysol-audio`, `oxysol-tui`, `rusqlite` (`bundled`), `serde_json`, `directories`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror`, `oxysol-snapshot` (feature `dev-bridge` only; `oxysol-music` in dev dependencies) |
-| `oxysol-snapshot` | `dev/snapshot/` | deterministic cell-buffer-to-SVG renderer and SVG-to-PNG rasterizer with the embedded `oXySol Mono` font (`publish = false`, never linked into default/release `oxysol`) | `ratatui` (default features off), `resvg` (with `text`), `thiserror` |
+| `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio asset embedding and TUI-to-audio adapter, clipboard, logging, panic hook | `oxysol-core`, `oxysol-audio`, `oxysol-tui`, `rusqlite` (`bundled`), `serde`, `serde_json`, `toml`, `time`, `directories`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror`, `oxysol-snapshot` (feature `dev-bridge` only; `winresource` in the Windows build dependencies; `midly`, `oxysol-music`, `tempfile` in dev dependencies) |
+| `oxysol-snapshot` | `dev/snapshot/` | deterministic cell-buffer-to-SVG renderer and SVG-to-PNG rasterizer with the embedded `oXySol Mono` font (`publish = false`, never linked into default/release `oxysol`) | `ratatui` (default features off), `resvg` (with `text` and `fontdb`), `thiserror` |
 | `oxysol-mcp` | `dev/mcp-server/` | standalone MCP stdio server (decision T-91) that builds `oxysol` and drives it as a child process over `--dev-bridge`, so the session and every rule stay in `oxysol`: tools `new_game`, `step`, `capture_screenshot` (PNG as MCP image content), `get_state` (the export text as MCP text content), `get_screen` (the text frame as MCP text content), `get_logs` (ring buffer of the last 200 bridge responses) and `quit`; learns the games, themes, languages and rule options from the bridge's `describe` and writes them as suggestions in the `new_game` argument descriptions, never as `enum`s (`publish = false`, never linked into `oxysol`) | `rmcp`, `tokio`, `base64`, `serde`, `serde_json`, `tempfile`, `thiserror` |
 | `xtask` | `xtask/` | `check`, `affected`, `lint`, `sync-metadata`, `fonts`, `mst`, `scenarios`, `version` | `oxysol-audio` (without `device`), `oxysol-mst`, `oxysol-music`, `midly`, `serde`, `serde_json`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer`; optional `oxysol-core`, `oxysol-tui`, `oxysol-snapshot`, `ratatui` (feature `art` only) |
 
@@ -32,10 +32,10 @@ package, no product package (`oxysol-core`, `oxysol-tui`, `oxysol-music`, `oxyso
 ```text
 metadata.toml            canonical metadata (name, version, license, URL)
 about.toml about.hbs     cargo-about configuration and template for THIRD-PARTY-LICENSES.md (release time only, T-31)
-src/                     main.rs lib.rs about.rs cli.rs new_window.rs console.rs console/display.rs paths.rs storage/ logging.rs panic_hook.rs error.rs clipboard.rs solver.rs snapshot.rs snapshot/ (model.rs build.rs rules.rs tests/) audio/ (mod.rs assets.rs sample.rs step.rs) dev_bridge/ (under feature `dev-bridge`)
-crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audible.rs library/error.rs library/manifest.rs library/styles.rs) engine.rs (+ engine/audition.rs engine/command.rs engine/control.rs engine/playlist.rs engine/render.rs) player.rs (+ player/active.rs player/device.rs player/loss.rs player/queue.rs player/reopen.rs player/shared.rs player/worker.rs)
-crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs game/ (names.rs options.rs rules.rs variant_spec.rs) session.rs (+ session/position.rs) curated/ (mod.rs table.rs) notation/ (mod.rs card.rs pile.rs moves.rs error.rs tests/) achievements/ (mod.rs counters.rs rules.rs registry.rs)
-crates/core/src/games/   mod.rs (helpers shared by the games) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
+src/                     main.rs lib.rs about.rs cli.rs new_window.rs console.rs console/display.rs console/card_font.rs console/font.rs console/sizing.rs paths.rs storage/ logging.rs panic_hook.rs error.rs clipboard.rs solver.rs seed.rs theme.rs priority.rs snapshot.rs snapshot/ (model.rs build.rs rules.rs file.rs tests/) audio/ (mod.rs assets.rs sample.rs step.rs genre_pieces.rs) dev_bridge/ (under feature `dev-bridge`)
+crates/audio/src/        lib.rs settings.rs style.rs library.rs (+ library/audible.rs library/error.rs library/manifest.rs library/styles.rs) engine.rs (+ engine/audition.rs engine/command.rs engine/control.rs engine/listen.rs engine/playlist.rs engine/render.rs) player.rs (+ player/active.rs player/device.rs player/loss.rs player/queue.rs player/reopen.rs player/shared.rs player/worker.rs)
+crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.rs game/ (names.rs options.rs rules.rs variant_spec.rs catalog.rs) session.rs (+ session/position.rs) curated/ (mod.rs table.rs) notation/ (mod.rs card.rs pile.rs moves.rs error.rs tests/) achievements/ (mod.rs counters.rs rules.rs registry.rs)
+crates/core/src/games/   mod.rs (helpers shared by the games) finish.rs progress.rs klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/
                          (each: mod.rs family.rs rules.rs moves.rs finish.rs tests.rs and tests/; yukon/, scorpion/ and freecell/ add setup.rs)
 crates/core/src/solver/  mod.rs (API) position_search.rs recipe.rs face.rs hash.rs packed.rs board/ (columns, foundations, talon) search/ (complete/ depth-first & best-first, weighted best-first, beam, store, poll, step_buf, visited) klondike/ spider/
                          freecell/ pyramid/ yukon/ golf/ tripeaks/ (each: mod.rs position.rs steps.rs tests.rs) tests/
@@ -43,7 +43,7 @@ crates/core/tests/       playout/ (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)
                          solver_stop.rs (the cooperative stop of every driver, P8-59)
                          flows/ (per-variant Session scenarios, golden deals, pinned save JSON)
-crates/mst/src/          lib.rs problems.rs tokens.rs headers.rs (+ headers/fields.rs headers/time_order.rs) bars.rs (+ bars/item.rs bars/target.rs bars/timed.rs bars/resolve.rs) compile.rs
+crates/mst/src/          lib.rs problems.rs tokens.rs headers.rs (+ headers/fields.rs headers/time_order.rs) bars.rs (+ bars/item.rs bars/target.rs bars/timed.rs bars/resolve.rs) compile.rs format.rs meta.rs rules.rs (+ rules/sections.rs rules/tags.rs)
 crates/music/src/        lib.rs role.rs sequence.rs synth.rs (+ synth/voice.rs synth/voice_setup.rs) timbre.rs
 crates/tui/build.rs      embeds assets/cards/{fronts,backs}/*/style.toml and codepoints.toml (reruns only on assets/cards)
 crates/tui/src/          lib.rs terminal.rs app.rs (+ snapshot/ under feature `dev`) action.rs input.rs mouse.rs caps.rs clock.rs glyphs.rs card_style.rs (+ card_style/manifest.rs) celebration.rs (+ celebration/picker.rs playback.rs fireworks.rs drums.rs trumpets.rs)
@@ -412,6 +412,8 @@ impl Session {
     pub fn game(&self) -> &dyn Game;
     pub fn legal_moves(&self) -> &[Move];                         // worked out once per position, then kept
     pub fn hint(&self) -> Option<Move>;                           // first candidate whose result is a new position; pure
+    pub fn played(&self) -> &[Move];
+    pub fn forced_finish(&self) -> Option<Vec<Move>>;
     pub fn variant(&self) -> Variant;
     pub fn seed(&self) -> u64;
     pub fn moves_made(&self) -> usize;                            // applied moves = the cursor; undo takes one back
@@ -474,7 +476,7 @@ Piles per game: Klondike `S W F1-F4 T1-T7`; Spider `S F1-F8 T1-T10`; FreeCell `F
 `F1-F4 T1-T7` (Australian Patience adds `S W`); Scorpion `F1-F4 T1-T7 S` (Three Blind Mice
 `F1-F4 T1-T10 R1-R2`); Golf `S W T1-T7`; TriPeaks `S W` and the peaks `P1.1`..`P4.10`.
 
-The export of a game (P8-37, decision T-77) lives in `oxysol` (`src/snapshot.rs`, `src/snapshot/`): one serde structure (`Export`, `Counters`, `PileExport`) written as JSON by `serde_json` or as TOML by `toml`, fields in the P8-34 order (`format`, `game`, `options`, `view`, `counters`, `piles`, `legal_moves`, `rules`, `guide`, and in the full view `seed` and `moves`). `export(&Session, View, Format, elapsed_seconds)` is pure and deterministic — the same game gives the same bytes — and keeps no clock of its own, so the caller passes the measured elapsed time. The player view (the default) masks every face-down card as `XX`, gives the stock only its `count`, and carries no seed, no move history and no redo tail; the full view lists every card, the stock in order, the seed as a decimal string (a `u64` seed can exceed TOML's i64 and JSON reader precision) and the played move codes, which replayed from the seed reproduce the position. The rules text of each game (shortened from `docs/wiki/rules/`) and the guide are assets under `assets/snapshot/`, embedded with `include_str!`; `docs/tech/snapshot.md` describes the format. `View` and `Format` are the interface's own pair (`oxysol_tui::ExportView` and `ExportFormat`), re-exported under these names: one definition serves the export, the bridge and the file. Writing the file is `src/snapshot/file.rs` (`FileExporter`), the one place that knows a folder, a clock and a name.
+The export of a game (P8-37, decision T-77) lives in `oxysol` (`src/snapshot.rs`, `src/snapshot/`): one serde structure (`Export`, `Counters`, `PileExport`) written as JSON by `serde_json` or as TOML by `toml`, fields in the P8-34 order (`format`, `game`, `options`, `view`, `counters`, `piles`, `legal_moves`, `rules`, `guide`, and in the full view `seed` and `moves`). `export(&Session, View, Format, elapsed_seconds)` is pure and deterministic — the same game gives the same bytes — and keeps no clock of its own, so the caller passes the measured elapsed time. The player view (the default) masks every face-down card as `XX`, gives the stock its `count` and only the face-up cards on its top (Pyramid shows its stock top; elsewhere no stock cards), and carries no seed, no move history and no redo tail; the full view lists every card, the stock in order, the seed as a decimal string (a `u64` seed can exceed TOML's i64 and JSON reader precision) and the played move codes, which replayed from the seed reproduce the position. The rules text of each game (shortened from `docs/wiki/rules/`) and the guide are assets under `assets/snapshot/`, embedded with `include_str!`; `docs/tech/snapshot.md` describes the format. `View` and `Format` are the interface's own pair (`oxysol_tui::ExportView` and `ExportFormat`), re-exported under these names: one definition serves the export, the bridge and the file. Writing the file is `src/snapshot/file.rs` (`FileExporter`), the one place that knows a folder, a clock and a name.
 
 Achievements (`crate::achievements`, O-121, decision T-71) stay pure and depend only on counters, never on history, clocks, files or SQL:
 
@@ -880,7 +882,7 @@ pub struct NullClipboard;                                // every copy fails wit
   older value without the field loads as `true`) through `Effect::Apply`. *Layout:* `layout::chrome_panels_for(area,
   guide, moves, frame, interface_size)` (`chrome_panels` / `chrome_with` use `M`) puts the panels in the one side
   column of the size class: alone either takes the full height (without the guide the header row is back); together
-  the guide is above and the moves panel below it with `ChromeScale::moves_rows` rows (`13` at `M`, `moves_rows_tall`
+  the guide is above and the moves panel below it with `ChromeScale::moves_rows` rows (`15` at `M`, `moves_rows_tall`
   from column height `moves_reasons_from`, where the reasons fit), at most half the column. `Chrome::moves` is the
   new rectangle; the board width never changes. On Compact screens `v` opens `Modal::Moves(MovesWindow)` with the
   same entries (`MovesWindowScale::box_width` from `layout::SCALES`); Up, Down and Tab choose one, Enter or a
@@ -1007,8 +1009,8 @@ pub struct NullClipboard;                                // every copy fails wit
   against the catalog of each offered locale. The family table `screens/game_ui.rs::family_ui` holds, for every
   `GameFamily` in one exhaustive match, whether the menu marks it as popular, its `BoardLayout` and its rules page,
   and `GameGroup` matches exhaustively on `GameFamily` too; board presentation and interaction (`marks::completion`, stock verbs, pair-removal fallback,
-  guide waste/run/stock rows) read `Variant::spec()`. Adding a variant to an existing family therefore touches only `screens/variant_ui.rs`
-  in the TUI.
+  guide waste/run/stock rows) read `Variant::spec()`. Adding a variant to an existing family therefore touches `screens/variant_ui.rs`
+  and the `common.variant.<key>` text in every complete locale (and, when it has a solver, the curated table).
   *Restarts (P4-05):* Restart stays allowed without undo but is counted. `BoardScreen::restart` returns whether it
   counted (only when `undo_allowed` is false) and `App::restart_game` then calls `Storage::record_restart` at once, so
   a quit or a crash cannot lose it; a game with undo never counts one. The header shows `Restarts: N` (`Od nowa: N`)
@@ -1020,8 +1022,8 @@ pub struct NullClipboard;                                // every copy fails wit
   *Copy the seed:* `BoardCommand::CopySeed`, key `c` (help group Game; `StatsCommand::CopySeed` on the statistics screen is the same
   key and the same effect), and a click on the seed (underlined, in the header row or in the `Game` compartment), return
   `Effect::CopySeed`; `App::copy_seed` announces the result on the statistics screen and as the last event of
-  the board ("Seed N copied", or "Could not copy the seed"; the seed is always visible as text). The statistics summary shows every group (up to 9 games × 2 modes = 18
-  rows) and leaves the history list at least 2 rows at the minimum size (`MIN_LIST_ROWS`).
+  the board ("Seed N copied", or "Could not copy the seed"; the seed is always visible as text). The statistics summary has one group per variant and mode with a finished game
+  and leaves the history list at least 4 rows at the minimum size (`MIN_LIST_ROWS`).
 - **Winnable deals (P3-20):** `solver.rs` holds the service the TUI asks: `Proof { Winnable, Unwinnable, Unknown }`,
   `Query { id, variant, seed, played: Vec<Move> }` (`played` is empty for a deal, and the moves from the deal to a position
   in play otherwise, O-115), `Answer { id, proof }`, `enum Lane { Deals, Position }` and
@@ -1300,7 +1302,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
 
 - **Autosave (P4-03):** `app/persist.rs`. A new game calls `Storage::start_game` and logs the deal at
   `info`. After every session change, when leaving the board and on quit, `App` writes
-  `SavedGame { id, record, elapsed_ms }` and keeps a copy in memory (the Resume item reads it; its row names the variant, the time and the moves, `main_menu/resume.rs`, and shortens itself when the row is narrow). A won
+  `SavedGame { id, record, elapsed_ms, undo_allowed }` and keeps a copy in memory (the Resume item reads it; its row names the variant, the time and the moves, `main_menu/resume.rs`, and shortens itself when the row is narrow). A won
   game calls `finish_game(Won)` and `clear_game`; dealing over a save calls `finish_game(Abandoned)`
   first; quitting keeps the save. A corrupt or incompatible save at startup, or one that
   `Session::restore` rejects, gives one alert, `clear_game` (and `Abandoned` for a known id) and the
@@ -1311,7 +1313,7 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
 
 - **Persistence:** `SqliteStorage` implements `Storage` over `oxysol.db` in the data directory
   (`OXYSOL_HOME` overrides; an `oxysol.portable` file beside the executable selects `data/` beside it, R-21). Tables: `settings` (one row, JSON), `games` (id, variant, seed,
-  started_at, finished_at, outcome, elapsed_ms, moves, undo_allowed, proof, restarts, is_deleted, hint_moves, undo_moves), `saved_game` (one row: game id, `SessionRecord`
+  started_at, finished_at, outcome, elapsed_ms, moves, undo_allowed, options, proof, restarts, manual_moves, quick_moves, finish_moves, failed_quick, quick_streak, is_deleted, hint_moves, undo_moves), `saved_game` (one row: game id, `SessionRecord`
   as JSON, elapsed_ms, app_version), `counters` (`key TEXT PRIMARY KEY, value INTEGER NOT NULL`) and `achievements` (`id TEXT PRIMARY KEY, earned_at INTEGER NOT NULL`). Counter updates (`src/storage/counters.rs`) run in one transaction with one `INSERT ... ON CONFLICT DO UPDATE ... RETURNING value` statement per change (never read-modify-write) so two windows do not lose an update; achievements write with `INSERT OR IGNORE` using the caller's `earned_at_ms` timestamp, and `clear_history` leaves both tables untouched. Schema version in `PRAGMA user_version` (9: v9 added `games.hint_moves` and `games.undo_moves`, each `INTEGER NOT NULL DEFAULT 0`, so older rows read 0, O-160; 8: v8 added `counters` and `achievements` with `CREATE TABLE IF NOT EXISTS` and no backfill from old history, O-121; 7: v7 added `games.is_deleted INTEGER NOT NULL DEFAULT 0` for soft-deleting history while keeping `saved_game`, O-120; 6: v6 added `games.options TEXT NOT NULL DEFAULT '{}'`; 5: v5 added `games.manual_moves`, `quick_moves`, `finish_moves`, `failed_quick` and `quick_streak`, each `INTEGER NOT NULL DEFAULT 0`, so older rows read 0 and show no assist line; 4: v4 added `games.restarts INTEGER NOT NULL DEFAULT 0`, so older rows read 0; 3: v3 added `games.proof TEXT`, NULL until the solver has answered; 2: v2 added `games.moves` — NULL for older rows — and `games.undo_allowed INTEGER NOT NULL DEFAULT 1`, by forward migration); a version newer than
   the app knows is `StorageError::Incompatible`; a file that is not a readable database is
   `StorageError::Corrupt` and is renamed to `*.corrupt`. A missing row is `Ok(None)`. The TUI decides
@@ -1415,7 +1417,11 @@ starts with `version = 1` followed by `[[sound]]` tables sorted by `(kind, style
 
 `cargo xtask mst check` verifies formatting, parses and checks every `.mst` sheet, recompiles and
 compares `.mid` bytes, verifies hashes and manifest contents, and rejects orphans (`.mid` in the
-manifest without a sheet, sheet missing its `.mid`, or manifest entry without a file).
+manifest without a sheet, sheet missing its `.mid`, or manifest entry without a file). The hash
+alone does not prove that a `.mid` matches its sheet; the recompile and byte comparison do.
+Parallel piece changes conflict in this file: merge `main` and run `cargo xtask mst build`.
+`.gitattributes` keeps `*.mst` as `text eol=lf` and `*.mid` as `binary`, so a Windows checkout
+gives the same bytes.
 
 `cargo xtask mst render <file.mst> [--style <id>]` compiles a sheet and renders it with every style
 (or one `--style`) into 16-bit 44100 Hz mono WAVs under `target/audio/`, printing per-file and
@@ -1425,11 +1431,11 @@ per-section start, length, peak voices, peak before the synth limiter and RMS lo
 
 | Command | Steps | Where |
 |---|---|---|
-| `cargo xtask check --quick` | fmt check, Clippy `-D warnings`, `xtask lint` (including conflict markers in every tracked file and decision-ID uniqueness), `mst check`, every test target in one `cargo test --workspace --tests` call | locally before a PR |
+| `cargo xtask check --quick` | fmt check, `mst check`, Clippy `-D warnings` with `xtask/art`, `cargo check -p oxysol-tui --all-targets` without `dev`, `xtask lint` (including conflict markers in every tracked file and decision-ID uniqueness), `cargo test --workspace --features xtask/art --tests`, then the dev-bridge step (the `oxysol-mcp` tests, the `oxysol` dev-bridge tests and the live tests against the built game) | locally before a PR |
 | `cargo xtask check --pr <base>` | fmt, Clippy, lint, `mst check`, the `architecture` and `e2e` suites, unit and integration tests of the packages that `affected --base <base>` selects; when only documentation changed (see `affected`), it runs `cargo xtask docs` instead | `pr.yml` (Linux, Windows) |
 | `cargo xtask docs` | conflict-marker and decision-ID lints, then a relative-link check (`docs/**/*.md`, `README.md`, `AGENTS.md`; every relative link and image target exists; anchors are not checked) | docs-only PRs, local |
 | `cargo xtask affected --base <ref>` | the affected packages, `*` for all, `docs` when only `*.md`, `docs/**` (not `docs/site/**`), `LICENSE` or `.github/pull_request_template.md` changed | `pr.yml`, `check --pr` |
-| `cargo xtask check` | everything: `mst check` in static gates, all test targets and `sync-metadata --check` | `main.yml` and `release.yml` on three systems |
+| `cargo xtask check` | everything: the static gates of `--quick`, `cargo test --workspace --features xtask/art`, the dev-bridge step (the `oxysol-mcp` tests, the `oxysol` dev-bridge tests and the live tests against the built game), then `sync-metadata --check` | `main.yml` and `release.yml` on three systems |
 | `cargo xtask report` | prints `target/check-result.txt` (written by every `check`) as Markdown for the PR body | local |
 | `cargo xtask-art scenarios` | builds `oxysol` with `dev-bridge` and runs `dev/scenarios/*.jsonl` at `80x24`, `100x30`, `120x40` and `160x50`; a viewport below the minimum grid is skipped for a scenario that opens entries by id, because the game takes no key below its minimum grid (`oxysol_tui::widgets::too_small`) | local, after interface changes |
 | `cargo xtask-art locale-diff [<lang>] [--ref <git-ref>]` | missing, extra and placeholder-mismatched keys of a locale against `en-US` (plural-aware) | local, translations |
@@ -1441,7 +1447,7 @@ feature they fail with that hint. `cargo xtask check` builds and tests `xtask` w
 (a unit test) still runs in every gate. `fonts` needs only Python and stays light.
 
 Curated deals (P5-06, decision T-49): `oxysol_core::curated` reads `crates/core/src/curated/table.rs`, three seeds per
-difficulty level (very easy to very hard) for each of the 15 variants, and `cargo xtask-art curated-seeds` writes that
+difficulty level (very easy to very hard) for each variant that has a solver, and `cargo xtask-art curated-seeds` writes that
 table and `docs/tech/curated-seeds.md` (E, L, H and D of every chosen seed). The generator scans seeds from 0 with
 `solve_report` at `SolveBudget::default_for`, plays `Game::hint()` alone, scores the pool by rank percentiles, cuts it
 into five quintiles, and replays every chosen seed before writing. Run it in a release build:
