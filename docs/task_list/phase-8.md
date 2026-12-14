@@ -2071,6 +2071,30 @@ A large model writes the shape once; a small model fills it in, in small steps t
 - **Tests:** no test starts a real build. The builder is injected, so the waiting, the failure, the repeat and the replacement of the game are
   tested with a fake one.
 
+### P8-87 — Scripts that build the developer version
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-13.
+- **Depends on:** P8-86
+- **Files:** `build/build-dev.ps1` (new), `build/build-dev.sh` (new), `build/README.md`, `.github/workflows/pr.yml`,
+  `docs/tech/workflow.md`, `dev/mcp-server/README.md`
+- **Problem:** in a fresh checkout the first connection to the MCP server can fail, because the server and the game behind it have to be
+  built first, and nothing says what that build needs.
+- **Scope:** one small script for Windows and one for Linux and macOS. Each does two things and has no options:
+  1. checks that the needed programs are there: `cargo`, `git` and, on Linux and macOS, `cc`. It names everything that is missing in one go,
+     points to `build/install.ps1 --list` or `build/install.sh --list` and ends with an error;
+  2. builds `oxysol-mcp` and the game with the bridge, with the same arguments and into the same target folders as `.mcp.json` and the
+     server use, so that the first connection finds both ready.
+- **Not in scope (owner):** the scripts install nothing, ask nothing and leave `~/.cargo/bin` alone; a release has no developer files.
+  Whoever wants the developer version builds it in a checkout. The game is built without audio, so ALSA is not checked.
+- **Simple on purpose:** a developer reads the whole script in a minute. The long search for MSVC in `install.ps1` is
+  not copied: when the linker is missing, `rustc` says so, the build fails, and the script points to the list.
+- **Acceptance:** each script works from any folder; after it, `.mcp.json` starts a server whose first `new_game` compiles nothing; a
+  missing program gives a clear message and a non-zero exit code.
+- **Tests:** the lint job runs ShellCheck and PSScriptAnalyzer on them. The `install-scripts` job runs them on the three systems with a
+  stand-in for `cargo` that only records its arguments, and once without `cargo`. The real build is checked by hand and quoted in the
+  report.
+
 ## From phase 9 (2026-12-12)
 
 Decision T-84. Nine small cards that wait for nothing in phase 9; they keep their IDs. P9-17 runs before the five translations.
