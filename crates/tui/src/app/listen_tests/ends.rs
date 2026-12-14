@@ -205,14 +205,16 @@ fn another_win_celebration_ends_the_sample_of_the_old_one() {
 }
 
 #[test]
-fn a_sample_plays_without_a_menu_cue_and_menu_cues_leave_it_alone() {
+fn a_music_step_during_a_sample_plays_no_cue_but_the_sample_goes_on() {
     let (mut h, spy) = listening();
     assert_eq!(spy.borrow().cues.last(), Some(&SoundCue::MenuMove));
     spy.borrow_mut().cues.clear();
     h.press(KeyCode::Left);
-    assert_eq!(spy.borrow().cues, [SoundCue::MenuStep(AudioChannel::Music)]);
+    assert_eq!(h.app.settings().audio.music.level, 95);
+    assert_eq!(spy.borrow().cues, []);
     assert!(spy.borrow().playing.is_some());
     spy.borrow_mut().cues.clear();
     press_listen(&mut h);
     assert_eq!(spy.borrow().cues, []);
+    assert_eq!(spy.borrow().playing, None);
 }

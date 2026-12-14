@@ -35,6 +35,7 @@ fn place_for(screen: Screen) -> Place {
         modal_takes_keys: false,
         focus: (0, 0),
         settings: Settings::default(),
+        sample_playing: false,
     }
 }
 
@@ -79,6 +80,32 @@ fn the_first_cue_of_the_order_wins() {
     assert_eq!(
         menu_cue(&before, &after, refused),
         Some(SoundCue::MenuUnavailable)
+    );
+}
+
+#[test]
+fn a_music_step_during_a_sample_is_dropped_but_another_channel_step_is_not() {
+    let outcome = Outcome {
+        acted: true,
+        refused: false,
+    };
+    let mut before = place_for(Screen::Settings);
+    before.sample_playing = true;
+    let mut after = before.clone();
+    after.settings.audio.music.level = 55;
+    assert_eq!(menu_cue(&before, &after, outcome), None);
+    after.settings = before.settings.clone();
+    after.settings.audio.game.level = 55;
+    assert_eq!(
+        menu_cue(&before, &after, outcome),
+        Some(SoundCue::MenuStep(AudioChannel::Game))
+    );
+    before.sample_playing = false;
+    after.settings = before.settings.clone();
+    after.settings.audio.music.level = 55;
+    assert_eq!(
+        menu_cue(&before, &after, outcome),
+        Some(SoundCue::MenuStep(AudioChannel::Music))
     );
 }
 
