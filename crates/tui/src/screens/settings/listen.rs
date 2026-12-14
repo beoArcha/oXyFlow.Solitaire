@@ -1,4 +1,4 @@
-//! The sample the Sound tab plays for its focused row, and why it cannot play one.
+//! Whether a row of the Sound tab has a listen button, the sample it plays, and why not.
 
 use ratatui::Frame;
 use ratatui::layout::Rect;
@@ -6,6 +6,7 @@ use ratatui::style::{Modifier, Style};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
+use super::dependencies::dependent_switch;
 use super::options::Field;
 use super::tabs::Tab;
 use super::values::unavailable_reason_key;
@@ -18,74 +19,87 @@ use crate::settings::Settings;
 use crate::theme::Token;
 use crate::widgets::footer::Segment;
 
-fn sample_of(field: Field, settings: &Settings) -> Option<SoundSample> {
-    match field {
-        Field::Sound(sound) => Some(sound.sample(settings)),
-        Field::Aid(..)
-        | Field::GameOption(..)
-        | Field::Font(..)
-        | Field::Language
-        | Field::Colors
-        | Field::FullScreen
-        | Field::WindowSize
-        | Field::LowVision
-        | Field::Theme
-        | Field::ColorVision
-        | Field::CardBack
-        | Field::CardFace
-        | Field::FourColorDeck
-        | Field::TableColour
-        | Field::TableFeel
-        | Field::FrontStyle
-        | Field::BackStyle
-        | Field::Glyphs
-        | Field::ConsoleFont
-        | Field::CardSize
-        | Field::InterfaceSize
-        | Field::ReducedMotion
-        | Field::AuraColour
-        | Field::AuraStyle
-        | Field::AuraSize
-        | Field::Priority
-        | Field::WinnableOnly
-        | Field::ExportView
-        | Field::ExportFormat
-        | Field::ClearHistory => None,
+/// What listening offers on one row: its sample, or nothing, with the reason where one is owed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum ListenDecision {
+    /// The row has a listen button playing this sample.
+    Play(SoundSample),
+    /// The row has no button and nothing can be heard: the key is the reason line's text.
+    Silent(&'static str),
+    /// The row never has a button, or its switch blocks it.
+    NoButton,
+}
+
+fn channels_silent(sample: SoundSample, settings: &Settings) -> bool {
+    let audio = &settings.audio;
+    match sample {
+        SoundSample::Overall => audio.game.level == 0 && audio.win.level == 0,
+        SoundSample::Win(_) => audio.win.level == 0,
+        SoundSample::Music(_) => audio.music.level == 0,
+        SoundSample::FadeOnWin { .. } => audio.music.level == 0 && audio.win.level == 0,
     }
 }
 
-/// Localization key of the reason why no sample can be heard; `None` when one can.
-pub(super) fn silence_reason_key(settings: &Settings, status: AudioStatus) -> Option<&'static str> {
-    unavailable_reason_key(status)
-        .or_else(|| (!settings.audio.enabled).then_some("settings.audio.off"))
-}
-
-/// The footer button of the sample; plain text in parentheses, as the value of a blocked row, while
-/// nothing can be heard.
-pub(super) fn segment(ctx: &ViewCtx<'_>) -> Segment {
-    let key = primary_key(SettingsCommand::Listen).unwrap_or_default();
-    let text = format!("{key} {}", t("settings.footer.listen"));
-    if silence_reason_key(ctx.settings, ctx.audio_status).is_some() {
-        Segment::plain(format!("({text})"))
-    } else {
-        Segment::button(SettingsCommand::Listen, text)
-    }
-}
-
-/// The sample `field` plays on the Sound tab; `None` while nothing can be heard or the row has none.
-pub(super) fn sample_for(
+/// The one answer drawing, the footer, the key `p`, a click and the reason line all share.
+pub(super) fn listen_decision(
     field: Field,
     settings: &Settings,
     status: AudioStatus,
-) -> Option<SoundSample> {
-    if silence_reason_key(settings, status).is_some() {
-        return None;
+) -> ListenDecision {
+    let Field::Sound(sound) = field else {
+        return ListenDecision::NoButton;
+    };
+    if let Some(key) = unavailable_reason_key(status) {
+        return ListenDecision::Silent(key);
     }
-    sample_of(field, settings)
+    if !settings.audio.enabled {
+        return ListenDecision::Silent("settings.audio.off");
+    }
+    if settings.audio.master == 0 {
+        return ListenDecision::Silent("settings.audio.level_zero");
+    }
+    let Some(sample) = sound.sample(settings) else {
+        return ListenDecision::NoButton;
+    };
+    let blocked = dependent_switch(
+        field,
+        settings.audio.enabled,
+        settings.audio.music.enabled,
+        settings.aura_style,
+        settings.quick_move,
+    )
+    .is_some();
+    if blocked {
+        return ListenDecision::NoButton;
+    }
+    if channels_silent(sample, settings) {
+        return ListenDecision::Silent("settings.audio.level_zero");
+    }
+    ListenDecision::Play(sample)
 }
 
-/// Draws the listen button of one row into `icon`: the play sign while silent, the stop sign in the
-/// accent color while this row's sample plays.
+/// The footer button of the focused row's sample: Listen, or Stop while it plays.
+pub(super) fn segment(ctx: &ViewCtx<'_>, focused: Option<Field>) -> Option<Segment> {
+    let field = focused?;
+    let ListenDecision::Play(sample) = listen_decision(field, ctx.settings, ctx.audio_status)
+    else {
+        return None;
+    };
+    let key = primary_key(SettingsCommand::Listen).unwrap_or_default();
+    let word = if ctx.playing_sample == Some((field, sample)) {
+        t("settings.footer.stop")
+    } else {
+        t("settings.footer.listen")
+    };
+    Some(Segment::button(
+        SettingsCommand::Listen,
+        format!("{key} {word}"),
+    ))
+}
+
+/// Draws the listen button of one row into `icon`: the play sign while silent. While this row's
+/// sample plays the sign is bold in the row's own style on the focused row, and in the accent color
+/// on a row without the focus.
 pub(super) fn draw_icon(
     frame: &mut Frame,
     icon: Rect,
@@ -101,7 +115,7 @@ pub(super) fn draw_icon(
     };
     let style = match (playing, focused) {
         (false, _) => row_style,
-        (true, true) => on(Token::FocusBg),
+        (true, true) => row_style.add_modifier(Modifier::BOLD),
         (true, false) => on(Token::Background),
     };
     let text = format!("[{}]", ctx.glyphs.listen_icon(playing));
@@ -109,8 +123,8 @@ pub(super) fn draw_icon(
 }
 
 impl SettingsScreen {
-    /// The focused row of the Sound tab with its sample; `None` on another tab and while nothing can
-    /// be heard.
+    /// The focused row of the Sound tab with its sample; `None` on another tab and on a row
+    /// without a listen button.
     pub(crate) fn sample(
         &self,
         settings: &Settings,
@@ -120,7 +134,10 @@ impl SettingsScreen {
             return None;
         }
         let field = self.focused_field()?;
-        Some((field, sample_for(field, settings, status)?))
+        match listen_decision(field, settings, status) {
+            ListenDecision::Play(sample) => Some((field, sample)),
+            ListenDecision::Silent(_) | ListenDecision::NoButton => None,
+        }
     }
 
     pub(super) fn listen(&mut self, ctx: &ViewCtx<'_>) -> Effect {

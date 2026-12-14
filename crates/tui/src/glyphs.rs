@@ -114,7 +114,7 @@ const UNICODE: Glyphs = Glyphs {
     favourite: "♥",
     not_favourite: "·",
     achievement_unearned: "·",
-    listen_play: "►",
+    listen_play: "♪",
     listen_stop: "■",
     border: BorderType::Plain,
 };
@@ -151,7 +151,7 @@ const ASCII: Glyphs = Glyphs {
     favourite: "!",
     not_favourite: ".",
     achievement_unearned: "-",
-    listen_play: ">",
+    listen_play: "p",
     listen_stop: "#",
     border: BorderType::Plain,
 };

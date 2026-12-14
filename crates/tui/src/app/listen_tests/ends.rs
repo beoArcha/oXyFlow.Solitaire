@@ -28,7 +28,7 @@ fn every_way_out_of_the_row_ends_the_sample_once() {
     type Way = (&'static str, fn(&mut Harness));
     let ways: [Way; 12] = [
         ("p again", press_listen),
-        ("the button again", |h| click_text(h, &button())),
+        ("the button again", |h| click_text(h, &stop_button())),
         ("another row by key", |h| h.press(KeyCode::Down)),
         ("another row by mouse", |h| {
             click_row(h, Field::Sound(SoundField::Style))
@@ -73,14 +73,32 @@ fn every_way_out_of_the_row_ends_the_sample_once() {
 }
 
 #[test]
-fn switching_the_sound_off_on_its_own_row_ends_the_sample() {
-    let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
-    press_listen(&mut h);
-    assert_eq!(spy.borrow().playing, Some(SoundSample::Overall));
-    h.press(KeyCode::Enter);
-    assert!(!h.app.settings().audio.enabled);
+fn stepping_the_music_level_to_zero_ends_the_sample() {
+    let (mut h, spy) = listening();
+    h.press(KeyCode::Home);
+    assert_eq!(h.app.settings().audio.music.level, 0);
     assert_eq!(spy.borrow().playing, None);
-    h.press(KeyCode::Enter);
+    assert_eq!(spy.borrow().stopped, 1);
+    assert_eq!(h.app.sample, None);
+    assert!(h.text().contains(&*t("settings.audio.level_zero")));
+}
+
+#[test]
+fn setting_the_master_level_to_zero_by_mouse_ends_the_sample() {
+    let (mut h, spy) = listening();
+    let label = format!("{} .", t(Field::Sound(SoundField::MASTER).label_key()));
+    let (_, row) = h
+        .find(&label)
+        .unwrap_or_else(|| panic!("{label} is not drawn"));
+    let line = h.lines()[usize::from(row)].clone();
+    let open = line.chars().position(|symbol| symbol == '[');
+    let track = u16::try_from(open.unwrap_or_default()).unwrap_or_default() + 1;
+    h.click(track, row);
+    assert_eq!(h.app.settings().audio.master, 0);
+    assert_eq!(spy.borrow().playing, None);
+    assert_eq!(spy.borrow().stopped, 1);
+    assert_eq!(h.app.sample, None);
+    h.send(Input::Tick);
     assert_eq!(spy.borrow().started.len(), 1);
 }
 
@@ -127,6 +145,8 @@ fn a_level_a_switch_and_a_timbre_change_without_a_restart() {
     h.type_char('5');
     h.press(KeyCode::Enter);
     assert_eq!(h.app.settings().audio.music.level, 55);
+    assert_eq!(spy.borrow().playing, None);
+    assert_eq!(spy.borrow().stopped, 1);
 
     press_listen(&mut h);
     focus(&mut h, Field::Sound(SoundField::Style));
@@ -136,8 +156,8 @@ fn a_level_a_switch_and_a_timbre_change_without_a_restart() {
     assert_ne!(h.app.settings().sound_style, before);
     h.send(Input::Tick);
     assert_eq!(spy.borrow().playing, Some(SoundSample::Overall));
-    assert_eq!(spy.borrow().started.len(), 2);
-    assert_eq!(spy.borrow().stopped, 1);
+    assert_eq!(spy.borrow().started.len(), 3);
+    assert_eq!(spy.borrow().stopped, 2);
 }
 
 #[test]
@@ -185,14 +205,16 @@ fn another_win_celebration_ends_the_sample_of_the_old_one() {
 }
 
 #[test]
-fn a_sample_plays_without_a_menu_cue_and_menu_cues_leave_it_alone() {
+fn a_music_step_during_a_sample_plays_no_cue_but_the_sample_goes_on() {
     let (mut h, spy) = listening();
     assert_eq!(spy.borrow().cues.last(), Some(&SoundCue::MenuMove));
     spy.borrow_mut().cues.clear();
     h.press(KeyCode::Left);
-    assert_eq!(spy.borrow().cues, [SoundCue::MenuStep(AudioChannel::Music)]);
+    assert_eq!(h.app.settings().audio.music.level, 95);
+    assert_eq!(spy.borrow().cues, []);
     assert!(spy.borrow().playing.is_some());
     spy.borrow_mut().cues.clear();
     press_listen(&mut h);
     assert_eq!(spy.borrow().cues, []);
+    assert_eq!(spy.borrow().playing, None);
 }

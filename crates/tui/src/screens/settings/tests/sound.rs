@@ -1,15 +1,28 @@
-use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use std::time::Instant;
 
+use ratatui::Terminal;
+use ratatui::backend::TestBackend;
+use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use ratatui::layout::Rect;
+use ratatui::style::Color;
+
+use super::super::listen::draw_icon;
 use super::super::options::{Field, SoundField, SoundSlider};
 use super::super::tabs::Tab;
 use super::{focus_in_tab, line_of, open_settings};
-use crate::audio::{AudioChannel, MusicGenre, MusicPlace, SILENT};
+use crate::app::FontFacts;
+use crate::audio::{AudioChannel, AudioStatus, MusicGenre, MusicPlace, SILENT};
+use crate::caps::ColorDepth;
+use crate::glyphs::Glyphs;
 use crate::i18n::t;
 use crate::input::Input;
-use crate::screens::Effect;
-use crate::settings::Settings;
+use crate::screens::{Effect, ViewCtx};
+use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::theme::Theme;
+use crate::theme::ThemeId;
+use crate::theme::contrast::contrast_ratio;
 
 const SOUND_ROWS: [SoundSlider; 5] = SoundSlider::ALL;
 
@@ -287,43 +300,128 @@ fn sound_settings_persist_into_a_new_app_instance() {
 }
 
 #[test]
-fn every_sound_field_has_a_sample_and_non_sound_tabs_have_none() {
-    use crate::audio::{AudioStatus, SoundSample};
+fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
+    use crate::audio::{AudioStatus, MusicGenres, SoundSample};
     use crate::screens::settings::SettingsScreen;
+    use crate::settings::CelebrationFamilies;
 
     let settings = Settings::default();
-    for sound in SoundField::ALL {
-        let sample = sound.sample(&settings);
-        match sound {
-            SoundField::Style | SoundField::Slider(SoundSlider::Master) => {
-                assert_eq!(sample, SoundSample::Overall);
-            }
-            SoundField::Slider(SoundSlider::Channel(channel)) => {
-                assert_eq!(sample, SoundSample::of_channel(channel, &settings));
-            }
-            SoundField::MusicPlace => {
-                assert_eq!(
-                    sample,
-                    SoundSample::of_channel(AudioChannel::Music, &settings)
-                );
-            }
-            SoundField::FadesOnWin => {
-                assert_eq!(
-                    sample,
-                    SoundSample::FadeOnWin {
-                        genres: settings.audio.genres,
-                        families: settings.celebrations,
-                    }
-                );
-            }
-            SoundField::Genre(genre) => {
-                assert!(matches!(sample, SoundSample::Music(g) if g.contains(genre)));
-            }
-            SoundField::Celebration => {
-                assert_eq!(sample, SoundSample::Win(settings.celebrations));
-            }
-        }
+    let expected: [(SoundField, Option<SoundSample>); 13] = [
+        (SoundField::MASTER, None),
+        (SoundField::Style, Some(SoundSample::Overall)),
+        (
+            SoundField::MUSIC,
+            Some(SoundSample::Music(MusicGenres::ALL)),
+        ),
+        (SoundField::MusicPlace, None),
+        (
+            SoundField::Genre(MusicGenre::Jazz),
+            Some(SoundSample::Music(MusicGenres {
+                jazz: true,
+                pop: false,
+                electro: false,
+                calm: false,
+            })),
+        ),
+        (
+            SoundField::Genre(MusicGenre::Pop),
+            Some(SoundSample::Music(MusicGenres {
+                jazz: false,
+                pop: true,
+                electro: false,
+                calm: false,
+            })),
+        ),
+        (
+            SoundField::Genre(MusicGenre::Electro),
+            Some(SoundSample::Music(MusicGenres {
+                jazz: false,
+                pop: false,
+                electro: true,
+                calm: false,
+            })),
+        ),
+        (
+            SoundField::Genre(MusicGenre::Calm),
+            Some(SoundSample::Music(MusicGenres {
+                jazz: false,
+                pop: false,
+                electro: false,
+                calm: true,
+            })),
+        ),
+        (
+            SoundField::FadesOnWin,
+            Some(SoundSample::FadeOnWin {
+                genres: MusicGenres::ALL,
+                families: CelebrationFamilies::ALL,
+            }),
+        ),
+        (
+            SoundField::Slider(SoundSlider::Channel(AudioChannel::Game)),
+            None,
+        ),
+        (
+            SoundField::Slider(SoundSlider::Channel(AudioChannel::Win)),
+            None,
+        ),
+        (
+            SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu)),
+            None,
+        ),
+        (
+            SoundField::Celebration,
+            Some(SoundSample::Win(CelebrationFamilies::ALL)),
+        ),
+    ];
+    for (sound, sample) in expected {
+        assert_eq!(sound.sample(&settings), sample, "{sound:?}");
     }
     let screen = SettingsScreen::new();
     assert_eq!(screen.sample(&settings, AudioStatus::Ready), None);
+}
+
+#[test]
+fn the_playing_sign_reaches_the_text_contrast_target_in_every_theme_on_both_rows() {
+    for id in ThemeId::ALL {
+        let theme = Theme::new(id, ColorDepth::TrueColor);
+        let glyphs = Glyphs::new(GlyphMode::Unicode);
+        let settings = Settings::default();
+        let ctx = ViewCtx {
+            theme: &theme,
+            glyphs: &glyphs,
+            settings: &settings,
+            caps: &TRUE_COLOR,
+            audio_status: AudioStatus::Ready,
+            sound_styles: &[],
+            saved: None,
+            pointer: None,
+            now: Instant::now(),
+            font: FontFacts::default(),
+            notice: None,
+            latest_achievement: None,
+            playing_sample: None,
+        };
+        for focused in [true, false] {
+            let row_style = if focused { theme.focus() } else { theme.base() };
+            let mut term =
+                Terminal::new(TestBackend::new(3, 1)).unwrap_or_else(|never| match never {});
+            term.draw(|frame| {
+                draw_icon(frame, Rect::new(0, 0, 3, 1), true, focused, row_style, &ctx);
+            })
+            .unwrap_or_else(|never| match never {});
+            let cell = &term.backend().buffer()[(1, 0)];
+            let (Color::Rgb(fr, fg, fb), Color::Rgb(br, bg, bb)) = (cell.fg, cell.bg) else {
+                panic!(
+                    "{id:?} focused={focused}: sign drawn as {:?} on {:?}",
+                    cell.fg, cell.bg
+                );
+            };
+            let ratio = contrast_ratio([fr, fg, fb], [br, bg, bb]);
+            assert!(
+                ratio >= id.contrast_target(),
+                "{id:?} focused={focused}: contrast {ratio}"
+            );
+        }
+    }
 }

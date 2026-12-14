@@ -1,6 +1,6 @@
 use super::*;
 
-const ICON_FORMS: [&str; 4] = ["[►]", "[■]", "[>]", "[#]"];
+const ICON_FORMS: [&str; 4] = ["[♪]", "[■]", "[p]", "[#]"];
 
 fn icon_cell(h: &mut Harness, field: Field) -> (u16, u16) {
     let label = format!("{} .", t(field.label_key()));
@@ -51,21 +51,21 @@ fn a_click_on_the_icon_focuses_the_row_and_plays_and_a_second_click_stops() {
     assert!(line_of(&mut h, Field::Sound(SoundField::MUSIC)).contains("[■]"));
     click_icon(&mut h, Field::Sound(SoundField::MUSIC));
     assert_eq!(spy.borrow().playing, None);
-    assert!(line_of(&mut h, Field::Sound(SoundField::MUSIC)).contains("[►]"));
+    assert!(line_of(&mut h, Field::Sound(SoundField::MUSIC)).contains("[♪]"));
 }
 
 #[test]
 fn p_starts_and_stops_and_the_icon_follows() {
     let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
     let music = Field::Sound(SoundField::MUSIC);
-    assert!(line_of(&mut h, music).contains("[►]"));
+    assert!(line_of(&mut h, music).contains("[♪]"));
     focus(&mut h, music);
     press_listen(&mut h);
     assert!(spy.borrow().playing.is_some());
     assert!(line_of(&mut h, music).contains("[■]"));
     press_listen(&mut h);
     assert_eq!(spy.borrow().playing, None);
-    assert!(line_of(&mut h, music).contains("[►]"));
+    assert!(line_of(&mut h, music).contains("[♪]"));
 }
 
 #[test]
@@ -78,7 +78,7 @@ fn the_end_of_the_sample_returns_the_icon_without_any_input() {
     spy.borrow_mut().playing = None;
     h.send(Input::Tick);
     assert_eq!(h.app.sample, None);
-    assert!(line_of(&mut h, music).contains("[►]"));
+    assert!(line_of(&mut h, music).contains("[♪]"));
 }
 
 #[test]
@@ -95,14 +95,14 @@ fn a_click_on_another_rows_icon_stops_the_old_sample_and_starts_the_new_one() {
     assert_eq!(spy.borrow().stopped, 1);
     assert!(is_focused(&line_of(&mut h, style)));
     assert!(line_of(&mut h, style).contains("[■]"));
-    assert!(line_of(&mut h, music).contains("[►]"));
+    assert!(line_of(&mut h, music).contains("[♪]"));
 }
 
 #[test]
 fn a_click_on_the_icon_changes_no_value_including_on_a_slider_row() {
     let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
     for field in [
-        Field::Sound(SoundField::MASTER),
+        Field::Sound(SoundField::Style),
         Field::Sound(SoundField::MUSIC),
         Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
         Field::Sound(SoundField::Celebration),
@@ -119,21 +119,67 @@ fn a_click_on_the_icon_changes_no_value_including_on_a_slider_row() {
 }
 
 #[test]
-fn every_sound_row_has_a_silent_icon_and_a_row_that_is_off_keeps_its_icon() {
+fn only_the_eight_button_rows_have_an_icon_and_an_off_row_keeps_its_icon() {
     let mut settings = music_on();
     settings.audio.genres.jazz = false;
-    settings.audio.game.enabled = false;
+    let (mut h, _) = open_sound_tab(settings, AudioStatus::Ready);
+    assert_eq!(h.text().matches("[♪]").count(), 8);
+    assert!(line_of(&mut h, Field::Sound(SoundField::Genre(MusicGenre::Jazz))).contains("[♪]"));
+    for field in [
+        Field::Sound(SoundField::MASTER),
+        Field::Sound(SoundField::MusicPlace),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu))),
+    ] {
+        let line = line_of(&mut h, field);
+        for icon in ICON_FORMS {
+            assert!(!line.contains(icon), "{field:?} {icon} in {line}");
+        }
+    }
+}
+
+#[test]
+fn a_click_on_the_empty_end_of_a_row_without_a_button_changes_nothing() {
+    let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
+    let (column, _) = icon_cell(&mut h, Field::Sound(SoundField::MUSIC));
+    let label = format!("{} .", t(Field::Sound(SoundField::MASTER).label_key()));
+    let (_, row) = h
+        .find(&label)
+        .unwrap_or_else(|| panic!("{label} is not drawn"));
+    let before = h.app.settings().clone();
+    let focus_before = h.app.screens.settings.focus_place();
+    h.click(column, row);
+    assert_eq!(h.app.settings(), &before);
+    assert_eq!(h.app.screens.settings.focus_place(), focus_before);
+    assert_eq!(spy.borrow().started, []);
+}
+
+#[test]
+fn a_level_back_above_zero_brings_the_icon_back_without_playing() {
+    let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
+    let music = Field::Sound(SoundField::MUSIC);
+    focus(&mut h, music);
+    h.press(KeyCode::Home);
+    assert_eq!(h.app.settings().audio.music.level, 0);
+    assert!(!line_of(&mut h, music).contains("[♪]"));
+    h.press(KeyCode::Right);
+    assert_eq!(h.app.settings().audio.music.level, 5);
+    assert!(line_of(&mut h, music).contains("[♪]"));
+    assert_eq!(spy.borrow().started, []);
+    assert_eq!(spy.borrow().playing, None);
+}
+
+#[test]
+fn a_zero_master_level_hides_every_icon() {
+    let mut settings = music_on();
+    settings.audio.master = 0;
     let (mut h, _) = open_sound_tab(settings, AudioStatus::Ready);
     let text = h.text();
-    assert_eq!(text.matches("[►]").count(), Tab::Sound.fields().len());
-    assert!(line_of(&mut h, Field::Sound(SoundField::Genre(MusicGenre::Jazz))).contains("[►]"));
-    assert!(
-        line_of(
-            &mut h,
-            Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game)))
-        )
-        .contains("[►]")
-    );
+    for icon in ICON_FORMS {
+        assert!(!text.contains(icon), "{icon} in:\n{text}");
+    }
+    assert!(text.contains(&*t("settings.audio.level_zero")));
 }
 
 #[test]
@@ -143,8 +189,8 @@ fn ascii_forms_replace_the_unicode_ones() {
     let (mut h, spy) = open_sound_tab(settings, AudioStatus::Ready);
     let music = Field::Sound(SoundField::MUSIC);
     let text = h.text();
-    assert!(text.contains("[>]"), "{text}");
-    assert!(!text.contains("[►]"), "{text}");
+    assert!(text.contains("[p]"), "{text}");
+    assert!(!text.contains("[♪]"), "{text}");
     focus(&mut h, music);
     press_listen(&mut h);
     assert!(spy.borrow().playing.is_some());

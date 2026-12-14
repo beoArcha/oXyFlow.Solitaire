@@ -239,6 +239,7 @@ remote = "Sonido no disponible: esta es una sesión remota."
 not_built = "El sonido no está incluido en esta versión."
 style_failed = "Sonido no disponible: no se pudo cargar el timbre seleccionado."
 off = "El sonido está desactivado: actívalo para escuchar."
+level_zero = "Volumen al 0 %: sube el nivel para escuchar."
 
 [footer]
 change = "Cambiar"
@@ -247,6 +248,7 @@ tabs = "{prev} / {next}: pestaña"
 
 toggle = "Sí/No"
 listen = "Escuchar"
+stop = "Detener"
 editing = "Intro: aplicar  Esc: cancelar"
 
 [graphics]

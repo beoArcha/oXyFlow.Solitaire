@@ -108,14 +108,6 @@ impl SoundSlider {
         self.channel_settings(settings).level
     }
 
-    /// The sample played when listening on this slider row.
-    pub fn sample(self, settings: &Settings) -> SoundSample {
-        match self {
-            Self::Master => SoundSample::Overall,
-            Self::Channel(channel) => SoundSample::of_channel(channel, settings),
-        }
-    }
-
     /// Copy of `settings` after stepping this slider one increment.
     pub fn changed(self, settings: &Settings, step: Step) -> Settings {
         let updated = sound_row::step_value(self.channel_settings(settings), step == Step::Next);
@@ -248,22 +240,24 @@ impl SoundField {
         next
     }
 
-    /// The sample played when listening on this row.
-    pub fn sample(self, settings: &Settings) -> SoundSample {
+    /// The sample played when listening on this row, or `None` on a row without a listen button.
+    pub fn sample(self, settings: &Settings) -> Option<SoundSample> {
         match self {
-            Self::Style => SoundSample::Overall,
-            Self::Slider(slider) => slider.sample(settings),
-            Self::MusicPlace => SoundSample::of_channel(AudioChannel::Music, settings),
-            Self::FadesOnWin => SoundSample::FadeOnWin {
+            Self::Style => Some(SoundSample::Overall),
+            Self::Slider(SoundSlider::Channel(AudioChannel::Music)) => {
+                Some(SoundSample::Music(settings.audio.genres))
+            }
+            Self::FadesOnWin => Some(SoundSample::FadeOnWin {
                 genres: settings.audio.genres,
                 families: settings.celebrations,
-            },
+            }),
             Self::Genre(genre) => {
                 let mut only = MusicGenres::NONE;
                 only.set(genre, true);
-                SoundSample::Music(only)
+                Some(SoundSample::Music(only))
             }
-            Self::Celebration => SoundSample::Win(settings.celebrations),
+            Self::Celebration => Some(SoundSample::Win(settings.celebrations)),
+            Self::Slider(SoundSlider::Master | SoundSlider::Channel(_)) | Self::MusicPlace => None,
         }
     }
 }

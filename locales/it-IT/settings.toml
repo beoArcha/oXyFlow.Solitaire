@@ -239,6 +239,7 @@ remote = "Audio non disponibile: sessione remota."
 not_built = "L'audio non è incluso in questa versione."
 style_failed = "Audio non disponibile: impossibile caricare il timbro scelto."
 off = "L'audio è disattivato: attivalo per ascoltare."
+level_zero = "Volume allo 0%: alza il livello per ascoltare."
 
 [footer]
 change = "Cambia"
@@ -247,6 +248,7 @@ tabs = "{prev} / {next}: scheda"
 
 toggle = "Sì/No"
 listen = "Ascolta"
+stop = "Ferma"
 editing = "Invio: applica  Esc: annulla"
 
 [graphics]

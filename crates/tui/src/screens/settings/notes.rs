@@ -7,7 +7,7 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::SettingsScreen;
-use super::listen::silence_reason_key;
+use super::listen::{ListenDecision, listen_decision};
 use super::options::Field;
 use super::tabs::Tab;
 use super::typed_value::TypedValue;
@@ -36,7 +36,9 @@ impl SettingsScreen {
             return Some(t("settings.value.last_genre").into_owned());
         }
         if self.tab == Tab::Sound
-            && let Some(key) = silence_reason_key(ctx.settings, ctx.audio_status)
+            && let Some(field) = self.focused_field()
+            && let ListenDecision::Silent(key) =
+                listen_decision(field, ctx.settings, ctx.audio_status)
         {
             return Some(t(key).into_owned());
         }
