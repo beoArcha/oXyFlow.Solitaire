@@ -1637,7 +1637,6 @@ dependencies = [
  "midly",
  "oxysol-audio",
  "oxysol-core",
- "oxysol-mcp",
  "oxysol-music",
  "oxysol-snapshot",
  "oxysol-tui",

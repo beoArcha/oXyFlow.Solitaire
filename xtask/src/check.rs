@@ -164,8 +164,22 @@ impl Runner<'_> {
     }
 
     fn dev_bridge_check(&mut self) -> Result<(), XtaskError> {
-        self.run_cargo_checked("dev-mcp", &bridge::mcp_args(), Some(bridge::MCP_TESTS))?;
-        self.run_cargo_checked("dev-bridge", &bridge::args(), Some(bridge::TESTS))
+        self.run_cargo_checked("mcp", &bridge::mcp_args(), Some(bridge::MCP_TESTS))?;
+        self.run_cargo_checked("dev-bridge", &bridge::args(), Some(bridge::TESTS))?;
+        self.mcp_live_check()
+    }
+
+    /// Builds the game and runs the `oxysol-mcp` tests that drive the real program, for a change
+    /// that does not touch the game's own bridge tests.
+    fn mcp_live_check(&mut self) -> Result<(), XtaskError> {
+        self.run_cargo("mcp-build", &bridge::build_args())?;
+        let program = bridge::game_program(self.root);
+        self.run_cargo_checked_env(
+            "dev-mcp-live",
+            &bridge::live_args(),
+            Some(bridge::LIVE_TESTS),
+            &[("OXYSOL_GAME", program.as_path())],
+        )
     }
 
     fn pr_tests(&mut self, base: &str, affected: Affected) -> Result<(), XtaskError> {
@@ -184,6 +198,8 @@ impl Runner<'_> {
                 }
                 if packages.contains(ROOT) {
                     self.dev_bridge_check()?;
+                } else if packages.contains(affected::MCP) {
+                    self.mcp_live_check()?;
                 }
                 Ok(())
             }
@@ -198,17 +214,27 @@ impl Runner<'_> {
         self.run_cargo_checked(step, args, None)
     }
 
-    /// Checks the exit code and, when `expected` is set, that the last lines report at least that
-    /// many passed tests: a filter that matches nothing exits successfully.
     fn run_cargo_checked(
         &mut self,
         step: &'static str,
         args: &[&str],
         expected: Option<usize>,
     ) -> Result<(), XtaskError> {
+        self.run_cargo_checked_env(step, args, expected, &[])
+    }
+
+    /// Checks the exit code and, when `expected` is set, that the last lines report at least that
+    /// many passed tests: a filter that matches nothing exits successfully.
+    fn run_cargo_checked_env(
+        &mut self,
+        step: &'static str,
+        args: &[&str],
+        expected: Option<usize>,
+        envs: &[(&str, &Path)],
+    ) -> Result<(), XtaskError> {
         println!("==> {step}: cargo {}", args.join(" "));
         let started = Instant::now();
-        let captured = check_capture::run_cargo(self.cargo, self.root, args)?;
+        let captured = check_capture::run_cargo_with_env(self.cargo, self.root, args, envs)?;
         let ran = bridge::count_passed(&captured.tail);
         let too_few = expected.filter(|expected| ran < *expected);
         let mut tail = captured.tail;
@@ -257,10 +283,6 @@ fn package_test_args(package: &str) -> Vec<&str> {
         args.extend(["--features", "device"]);
     } else if package == affected::TUI {
         args.extend(["--features", "dev"]);
-    }
-    if package == affected::MCP {
-        args.push("--lib");
-        return args;
     }
     args.push("--tests");
     args
@@ -321,10 +343,10 @@ mod tests {
     }
 
     #[test]
-    fn mcp_is_tested_as_lib_only() {
+    fn mcp_is_tested_with_every_test_target() {
         assert_eq!(
             package_test_args(affected::MCP),
-            ["test", "-p", "oxysol-mcp", "--lib"]
+            ["test", "-p", "oxysol-mcp", "--tests"]
         );
     }
 

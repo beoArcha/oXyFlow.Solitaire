@@ -1,4 +1,4 @@
-//! `rmcp` server implementation wired to an injected [`Backend`].
+//! `rmcp` server implementation wired to the managed game session.
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
@@ -21,12 +21,12 @@ use tempfile::TempDir;
 use tokio::sync::Notify;
 
 use crate::error::McpError;
+use crate::managed::ManagedSession;
 use crate::offered::{NEW_GAME_TOOL, OfferedNames, apply_offered};
 use crate::tools::{
     CaptureScreenshotArgs, GetLogsArgs, GetStateArgs, MAX_STEP_ACTIONS, NewGameArgs, StepArgs,
     quit_command, screen_command,
 };
-use crate::transport::Backend;
 
 const SERVER_NAME: &str = "oxysol-mcp";
 
@@ -47,7 +47,7 @@ const PNG_FORMAT: &str = "png";
 
 #[derive(Clone)]
 pub(crate) struct OxysolServer {
-    backend: Backend,
+    session: Rc<ManagedSession>,
     shutdown: Rc<Notify>,
     offered: Rc<RefCell<Option<OfferedNames>>>,
     logs: Rc<RefCell<VecDeque<Value>>>,
@@ -59,7 +59,7 @@ pub(crate) struct OxysolServer {
 #[tool_router]
 impl OxysolServer {
     pub(crate) fn new(
-        backend: Backend,
+        session: Rc<ManagedSession>,
         shutdown: Rc<Notify>,
         offered: Rc<RefCell<Option<OfferedNames>>>,
     ) -> Result<Self, McpError> {
@@ -75,7 +75,7 @@ impl OxysolServer {
             apply_offered(&mut schema, initial)?;
         }
         Ok(Self {
-            backend,
+            session,
             shutdown,
             offered,
             logs: Rc::new(RefCell::new(VecDeque::new())),
@@ -100,7 +100,7 @@ impl OxysolServer {
     }
 
     async fn call_bridge_value(&self, command: Value) -> Value {
-        let response = self.backend.handle(command).await;
+        let response = self.session.handle(command).await;
         self.record_log(&response);
         if response_is_ok(&response) && response_quits(&response) {
             self.shutdown.notify_one();
@@ -158,7 +158,7 @@ impl OxysolServer {
             .enumerate()
             .map(|(index, action)| action.into_bridge_command(index == last_index, include_text))
             .collect();
-        let responses = self.backend.handle_step(commands).await;
+        let responses = self.session.handle_step(commands).await;
         let mut latest = Value::Null;
         for (index, response) in responses.into_iter().enumerate() {
             self.record_log(&response);
