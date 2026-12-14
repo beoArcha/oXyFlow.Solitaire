@@ -539,7 +539,7 @@ the cards P8-19 to P8-21 removes it for its system, together with its links on t
   - The part about building from source moves to its own page and links to `build/README.md`. All nine languages.
   - What the game needs (from M-30, T-93): the smallest window, what a terminal without colors or Unicode shows, where the
     files are, and the card font. The FAQ of P7-02 gets its questions about installing, updating, removing and the sound on
-    Linux here.
+    Linux here, in all nine languages.
 - **Acceptance:** every link is checked against a real release; the page works with the keyboard and at phone width; the
   owner follows the Windows steps on a real computer.
 
@@ -553,7 +553,7 @@ wait for no installer.
 - **Owner:** Medium
 - **Priority:** P2.
 - **Depends on:** —
-- **Files:** `xtask/src/site_pages/**` (new), `xtask/src/{art,main}.rs`, `crates/tui/src/widgets/overlay/how_to_play/**` and
+- **Files:** `xtask/src/site_pages/**` (new), `xtask/src/{art,main,affected}.rs`, `crates/tui/src/widgets/overlay/how_to_play/**` and
   `crates/tui/src/widgets/overlay/help.rs` (only what the generator has to read), `docs/site/src/**` (the generated pages and
   `SUMMARY.md`), `docs/tech/{architecture,workflow}.md`
 - **Scope:** `cargo xtask-art site-pages` writes the pages in every offered language, in two pull requests:
@@ -563,7 +563,8 @@ wait for no installer.
     The page shows the default rules and says what each rule option changes. No `{placeholder}` is left.
   - The generator asks the code that the help window and How to play ask. It has no list of games, keys or texts of its own.
   - The written pages are committed. A unit test of `xtask` compares them with what the generator writes, as for the icon, so
-    every gate finds a stale page; the message names the command that repairs it.
+    every gate finds a stale page; the message names the command that repairs it. A change of
+    the interface alone selects no test of `xtask` today, so `affected` selects `xtask` also for the files the pages are made from.
 - **Acceptance:** the test fails after a changed text and passes after the command; a new game or language needs no change in the
   generator; the pages read well on a phone, and one English and one other page are in the PR as a picture; the site build
   and the link check pass; `cargo xtask check --quick` passes.
@@ -575,7 +576,8 @@ wait for no installer.
 - **Files:** a) `docs/tech/workflow.md`, `.github/workflows/{release,site}.yml`; b) and c) `docs/site/**`, `docs/wiki/**`, `README.md`,
   `.github/workflows/pr.yml` (the link check of the wiki)
 - **Scope:** one pull request for each step.
-  - **a) The stable release, step by step,** in `workflow.md`: raise the minor, wait until `release` is at the tested commit (with
+  - **a) The stable release, step by step,** in `workflow.md`: check that `metadata.toml` has the minor to release
+    (the pull request that closes the phase before raises it, R-23), wait until `release` is at the tested commit (with
     the command that shows it), start the workflow with `stable: true`, then a checklist for afterwards: the checksums, the
     attestation, the fonts in an archive, the first start, the links of the site. A stable version is released directly
     (T-93); turning a pre-release into a stable one is described only as a way out that nobody has tried with immutable
