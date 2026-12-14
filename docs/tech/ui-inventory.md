@@ -421,11 +421,16 @@ canonical rows are listed in `screens/settings/tab_fields.rs`. A row changes wit
 when it is unavailable (`is_unavailable` in `screens/settings/values.rs`), and rows under a switch that is off are
 skipped (`screens/settings/dependencies.rs`).
 
-Every row of the Sound tab that has a sample ends with a listen button of three columns (`[►]` silent,
-`[■]` while its sample plays, ASCII `[>]`/`[#]`; the playing form is also `Accent` and bold). The button
-column is always reserved on the Sound tab, so rows never move. A click on it focuses the row and plays
-or stops its sample without changing the row's value, as `p` does; with Sound off, no device or a build
-without sound there is no button (`screens/settings/listen.rs`, `screens/settings/view.rs`).
+Eight rows of the Sound tab end with a listen button of three columns (`[♪]` silent, `[■]` while its
+sample plays, ASCII `[p]`/`[#]`; the playing form is also `Accent` and bold): Timbre, Music, the four
+genres, Fades on a win and Win celebration. Sound, Where it plays and the three effects rows have no
+button; an effect is heard when its level moves instead. The button column is always reserved on the
+Sound tab, so rows never move. A click on a button focuses the row and plays or stops its sample
+without changing the row's value, as `p` does. The footer says Listen, or Stop while the focused row's
+sample plays, and omits `p` on a row without a button. With Sound off, no device, a build without
+sound, or the master level and every level the sample uses at 0% there is no button and the reason
+line says why; `p` then plays the unavailable cue (`screens/settings/listen.rs`,
+`screens/settings/view.rs`).
 
 | Row (`Field`) | Options | Default | Notes | Source | Changed by |
 |---|---|---|---|---|---|
