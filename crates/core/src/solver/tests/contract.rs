@@ -60,8 +60,11 @@ fn step_codes_of<M: Model>(position: &M) -> Vec<Option<u16>> {
 }
 
 #[track_caller]
-fn assert_same_position<M: Model>(one: &M, other: &M, context: &str) {
-    assert!(one.key() == other.key(), "{context}: another position");
+fn assert_same_position<M: Model>(one: &M, other: &M, same_root: bool, context: &str) {
+    if same_root {
+        assert!(one.key() == other.key(), "{context}: another key");
+    }
+    assert!(one.same_state(other), "{context}: another position");
     assert_eq!(one.is_won(), other.is_won(), "{context}");
     assert_eq!(one.is_dead(), other.is_dead(), "{context}");
     assert_eq!(one.score(), other.score(), "{context}");
@@ -105,7 +108,7 @@ impl<M: Model<Step: Debug + Eq>, R: Fn(&dyn Game) -> Option<M>> Soundness<'_, R>
         let mut cold = position.clone();
         let mut moves = Vec::new();
         cold.replay(step, &mut moves);
-        assert_same_position(&hot, &cold, place);
+        assert_same_position(&hot, &cold, true, place);
         self.assert_engine_reaches(&cold, game, &moves, place);
     }
 
@@ -113,7 +116,7 @@ impl<M: Model<Step: Debug + Eq>, R: Fn(&dyn Game) -> Option<M>> Soundness<'_, R>
         let next = after(game, moves);
         assert_eq!(position.is_won(), next.is_won(), "{place}: {moves:?}");
         let read = (self.read)(next.as_ref()).unwrap();
-        assert_same_position(position, &read, place);
+        assert_same_position(position, &read, false, place);
     }
 
     fn check_settle(&mut self, game: &dyn Engine, position: &M, place: &str) {

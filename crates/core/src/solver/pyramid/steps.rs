@@ -102,11 +102,12 @@ impl Position {
             items: [(Slot::Stock, 0); MAX_AVAILABLE],
             len: 0,
         };
-        if let Some(value) = self.stock_top() {
-            available.push(Slot::Stock, value);
+        let (stock_top, waste_top) = self.talon_tops();
+        if let Some(bit) = stock_top {
+            available.push(Slot::Stock, self.talon_value(bit));
         }
-        if let Some(value) = self.waste_top() {
-            available.push(Slot::Waste, value);
+        if let Some(bit) = waste_top {
+            available.push(Slot::Waste, self.talon_value(bit));
         }
         for at in (0..POSITIONS).filter(|&at| self.is_free(at)) {
             available.push(

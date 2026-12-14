@@ -3,6 +3,7 @@
 //! Classic deals are provably unwinnable. Lone kings are removed at once (nothing can need a
 //! king); every other removal and the stock move are steps, removals first.
 
+mod layout;
 mod position;
 mod steps;
 #[cfg(test)]
@@ -16,8 +17,10 @@ use crate::pile::PileRef;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
     Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
+    run_stored_settled,
 };
-use position::{PLACES, value};
+use layout::Layout;
+use position::PLACES;
 pub(in crate::solver) use steps::Step;
 
 fn pile(slot: Slot) -> PileRef {
@@ -82,22 +85,23 @@ impl Position {
         self.clone().play(step, &mut moves);
         moves.pop()
     }
-
-    fn talon_values(&self) -> impl Iterator<Item = u8> + '_ {
-        self.talon_faces().map(value)
-    }
 }
 
 impl Model for Position {
     type Step = Step;
-    type Key = u128;
+    type Key = u64;
 
     fn is_won(&self) -> bool {
         Position::is_won(self)
     }
 
-    fn key(&self) -> u128 {
+    fn key(&self) -> u64 {
         Position::key(self)
+    }
+
+    #[cfg(test)]
+    fn same_state(&self, other: &Self) -> bool {
+        Position::same_state(self, other)
     }
 
     fn steps(&self, out: &mut StepBuf<Step>) {
@@ -126,6 +130,10 @@ impl Model for Position {
 
     fn search_depth_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
         run_depth_first_table(self, prefix, budget, hooks)
+    }
+
+    fn search_best_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
+        run_stored_settled(self, prefix, Layout::of, budget, hooks)
     }
 }
 

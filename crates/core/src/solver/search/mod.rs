@@ -70,6 +70,13 @@ pub(super) trait Model: Clone {
     /// The canonical key: equal for positions that differ only by equivalent permutations.
     fn key(&self) -> Self::Key;
 
+    /// Logical table equality across positions built from different search roots. Defaults to
+    /// comparing [`Model::key`]; models with root-relative keys override it.
+    #[cfg(test)]
+    fn same_state(&self, other: &Self) -> bool {
+        self.key() == other.key()
+    }
+
     /// The steps worth trying, best first. Complete: no winning line is ever left out, only
     /// reordered, so an exhausted search proves the position unwinnable.
     fn steps(&self, out: &mut StepBuf<Self::Step>);
