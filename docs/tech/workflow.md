@@ -53,6 +53,8 @@ needs no change there. The `cargo check -p oxysol-tui
 
 ### Where tests live
 
+A change of documentation only runs none of them: `check --pr` then runs just `cargo xtask docs`.
+
 - Unit tests: next to the code (`tests.rs`, `*_tests.rs`); run in every workspace test step.
 - Crate integration tests: `crates/<crate>/tests/` (the public API of one crate); run for the affected package in `check --pr` and in the workspace step of `check` and `--quick`.
 - Workspace integration tests: `tests/integration/` (cross-crate journeys, real SQLite); the `dev_bridge*` ones run only in the dev-bridge step.
