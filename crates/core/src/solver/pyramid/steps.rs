@@ -102,11 +102,12 @@ impl Position {
             items: [(Slot::Stock, 0); MAX_AVAILABLE],
             len: 0,
         };
-        if let Some(value) = self.stock_top() {
-            available.push(Slot::Stock, value);
+        let (stock_top, waste_top) = self.talon_tops();
+        if let Some(bit) = stock_top {
+            available.push(Slot::Stock, self.talon_value(bit));
         }
-        if let Some(value) = self.waste_top() {
-            available.push(Slot::Waste, value);
+        if let Some(bit) = waste_top {
+            available.push(Slot::Waste, self.talon_value(bit));
         }
         for at in (0..POSITIONS).filter(|&at| self.is_free(at)) {
             available.push(
@@ -171,29 +172,10 @@ impl Position {
         }
     }
 
-    /// The steps worth searching, best first. Nothing is dropped, except in a position where some
-    /// pyramid card has no partner left at all.
+    /// The steps worth searching, best first. Complete: nothing is dropped.
     pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
         out.clear();
-        if self.is_hopeless() {
-            return;
-        }
         self.direct(out);
         out.sort_desc_by_score(|step| self.score_step(step));
-    }
-
-    /// Whether some value has more cards on the pyramid than the table has partners (cards worth
-    /// 13 minus it) in the pyramid, stock and waste together: those cards can never all be removed.
-    fn is_hopeless(&self) -> bool {
-        let mut pyramid = [0u8; 14];
-        let mut table = [0u8; 14];
-        for at in (0..POSITIONS).filter(|&at| self.mask & (1 << at) != 0) {
-            pyramid[usize::from(self.values[at])] += 1;
-            table[usize::from(self.values[at])] += 1;
-        }
-        for value in self.talon_values() {
-            table[usize::from(value)] += 1;
-        }
-        (1..TARGET).any(|v| pyramid[usize::from(v)] > table[usize::from(TARGET - v)])
     }
 }
