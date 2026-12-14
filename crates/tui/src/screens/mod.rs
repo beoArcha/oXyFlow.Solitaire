@@ -10,6 +10,7 @@ pub mod game_select;
 pub mod game_ui;
 pub mod latest;
 pub mod main_menu;
+pub mod option_ui;
 pub mod settings;
 pub mod stats;
 pub mod variant_ui;
