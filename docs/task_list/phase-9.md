@@ -9,15 +9,15 @@ Exit criteria:
 - the seven new languages, P9-16 to P9-25 and P9-29, are DONE (decisions T-62 and T-84);
 - the super hint P8-32 and the Canfield game P8-05, moved from phase 8, are DONE (decision T-84);
 - the music player, P9-30 and P9-31, is DONE (decision T-86);
-- the release files and installers, P8-18 to P8-21, the build scripts P8-24, the download page P8-25, the player documentation M-30 to M-33 and the player site P7-02 are DONE (decisions T-57, T-61 and T-68);
+- the release files and installers, P8-18 to P8-21, the build scripts P8-24, the download page P8-25, the generated player pages P9-32 and the player site P7-02 are DONE (decisions T-57, T-61, T-68 and T-93);
 - the solvers of the Scorpion family and of Canfield, P9-27 and P9-28, are DONE (decision T-82);
 - the winnable check says how hard the win is, P9-26 (decision T-67);
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
-Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25 → M-30 to M-33 → P7-02, and are done before the terminal matrix. The music player first, P9-30 → P9-31, so that each new piece can be heard in full (T-86); then P8-32 and P8-05, so that the test plan knows them; the test plan; the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
+Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, and are done before the terminal matrix. The player pages P9-32 → P7-02 wait for none of them and may run at any time (T-93). The music player first, P9-30 → P9-31, so that each new piece can be heard in full (T-86); then P8-32 and P8-05, so that the test plan knows them; the test plan; the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
 
-Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E scenarios, DRAFT until P7-01 of phase 8 is merged; they may then run at any time), and M-30 to M-33 (player documentation, DRAFT until the orchestrator has brought their sources up to date, after P8-25 and before P7-02).
+Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E scenarios, DRAFT until P7-01 of phase 8 is merged; they may then run at any time). M-30 to M-33 are replaced by P9-32, P7-02 and P8-25 (T-93).
 
 ### P8-32 — Super hint: the best move, found by the solver
 
@@ -420,9 +420,10 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 ### P9-25 — Player site in the seven new languages
 
 - **Owner:** Medium
-- **Depends on:** P8-25, P9-18 to P9-24, P9-29
+- **Depends on:** P7-02, P8-25, P9-18 to P9-24, P9-29
 - **Files:** `docs/site/**`
-- **Scope:** the pages the present languages have, in the seven new ones, with the glossaries of the game. The landing page
+- **Scope:** the pages the present languages have, in the seven new ones, with the glossaries of the game. The rules and the
+  controls come from the generator of P9-32; the other pages are translated. The landing page
   shows sixteen languages without getting crowded, also at phone width. Every language page asks, in that language, for
   corrections of the translation and links to the issue form, because the project has no native reviewer for most of them.
 - **Acceptance:** `node docs/site/landing.test.js` and the site build pass; every page exists in every language; the PR shows the
@@ -432,7 +433,7 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 
 Owner request 2026-12-02, decision T-57. State of 0.6.23: four targets, each with a normal and a `-portable` archive that
 differ only in the file `oxysol.portable`, and no installer. The order is P8-18, then P8-19, P8-20 and P8-21 one at a time,
-because they all change `release.yml`, then P8-24 and P8-25 (T-61), and then P7-02, which describes the result. These cards
+because they all change `release.yml`, then P8-24 and P8-25 (T-61). These cards
 moved here from phase 8 on 2026-12-04 (T-68) and keep their IDs: they prepare the stable release. They change almost no Rust
 source, so they run beside the other cards from the start of the phase, and are done before U-03, so that the terminal matrix
 tries the real installers.
@@ -536,21 +537,60 @@ the cards P8-19 to P8-21 removes it for its system, together with its links on t
     what to do then, how to update and how to remove. Linux says which package fits which distribution and that the
     portable build has no sound.
   - The part about building from source moves to its own page and links to `build/README.md`. All nine languages.
+  - What the game needs (from M-30, T-93): the smallest window, what a terminal without colors or Unicode shows, where the
+    files are, and the card font. The FAQ of P7-02 gets its questions about installing, updating, removing and the sound on
+    Linux here.
 - **Acceptance:** every link is checked against a real release; the page works with the keyboard and at phone width; the
   owner follows the Windows steps on a real computer.
 
+## Player pages
+
+Owner decision 2026-12-14, T-93. The site is the one home of the player documentation. P9-32 comes first, then P7-02; both
+wait for no installer.
+
+### P9-32 — Player site: the rules and the keys come from the game
+
+- **Owner:** Medium
+- **Priority:** P2.
+- **Depends on:** —
+- **Files:** `xtask/src/site_pages/**` (new), `xtask/src/{art,main}.rs`, `crates/tui/src/widgets/overlay/how_to_play/**` and
+  `crates/tui/src/widgets/overlay/help.rs` (only what the generator has to read), `docs/site/src/**` (the generated pages and
+  `SUMMARY.md`), `docs/tech/{architecture,workflow}.md`
+- **Scope:** `cargo xtask-art site-pages` writes the pages in every offered language, in two pull requests:
+  - **a) Controls:** one page from `KEY_TABLE` in the groups of the help window, with the key names the game shows, and the
+    mouse. A key that means something else on another screen is listed with its screen.
+  - **b) Rules:** one page for each family and a page that lists them, from the texts of How to play in the order of the game.
+    The page shows the default rules and says what each rule option changes. No `{placeholder}` is left.
+  - The generator asks the code that the help window and How to play ask. It has no list of games, keys or texts of its own.
+  - The written pages are committed. A unit test of `xtask` compares them with what the generator writes, as for the icon, so
+    every gate finds a stale page; the message names the command that repairs it.
+- **Acceptance:** the test fails after a changed text and passes after the command; a new game or language needs no change in the
+  generator; the pages read well on a phone, and one English and one other page are in the PR as a picture; the site build
+  and the link check pass; `cargo xtask check --quick` passes.
+
 ### P7-02 — Player site and stable release procedure
 
-- **Owner:** Small
-- **Depends on:** P0-04, P5-01, M-30…M-33, P8-25
-- **Files:** `docs/site/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`
-- **Scope:** the build, tag and release pipeline already exists (P0-04). Grow `docs/site/` into the
-  player wiki (rules from `docs/wiki/rules/`, installation, controls, decks, accessibility, FAQ),
-  add the card fonts to the release assets, and describe the stable release procedure in
-  `workflow.md`: version in `metadata.toml` → `main` → promotion → `release.yml` with `stable: true`.
-- **Acceptance:** the site builds locally with mdBook; the font files appear in a pre-release made
-  from the PR's merge; state plainly what was observed on GitHub.
-- **Out of scope:** a browser version of the game.
+- **Owner:** Small (pages and translation), Medium (review)
+- **Depends on:** P9-32 for step b and c; step a waits for nothing
+- **Files:** a) `docs/tech/workflow.md`, `.github/workflows/{release,site}.yml`; b) and c) `docs/site/**`, `docs/wiki/**`, `README.md`,
+  `.github/workflows/pr.yml` (the link check of the wiki)
+- **Scope:** one pull request for each step.
+  - **a) The stable release, step by step,** in `workflow.md`: raise the minor, wait until `release` is at the tested commit (with
+    the command that shows it), start the workflow with `stable: true`, then a checklist for afterwards: the checksums, the
+    attestation, the fonts in an archive, the first start, the links of the site. A stable version is released directly
+    (T-93); turning a pre-release into a stable one is described only as a way out that nobody has tried with immutable
+    releases. In the workflows: the lists of components (SBOM) get the attestation that `workflow.md` promises, the `site` job
+    of a release runs the same landing test and link check as `site.yml`, and the step names say nine languages.
+  - **b) Three short English pages:** **Cards, themes and sound**; **Accessibility**, from `docs/wiki/accessibility.md`, with what is not
+    supported said plainly, such as no promise about screen readers; and **Questions**: sharing and repeating a deal, what
+    "winnable" means and where it ends, where the files are, the notice about the size, changing the language. Every answer is
+    checked in the code. Questions about installing wait for P8-25.
+  - **c) The other eight languages, and the way there:** the translations with the glossaries of the game; links from the start
+    page and from every language page; the parts of `features.md` that a new page says better become a link; `docs/wiki` keeps
+    only links to the site.
+- **Acceptance:** no page repeats the key table or the rules; nobody is sent to an English page from another language; the
+  landing test, the site build and the link check pass; someone who has not released before can follow step a without a question.
+- **Out of scope:** the download page (P8-25), the seven new languages (P9-25), a browser version of the game.
 
 ## Polish, review and release
 
@@ -562,7 +602,7 @@ the cards P8-19 to P8-21 removes it for its system, together with its links on t
 - **Scope:** fix the matrix findings, each with a reproducing test where possible. Then a visual
   pass against the product priorities: readability of board and cards, consistent borders and
   spacing, hierarchy of header and footer, visibility of focus, the look at 100 × 30 and on a large window.
-- **Acceptance:** every U-03 finding closed or documented as a known limitation in the wiki FAQ;
+- **Acceptance:** every U-03 finding closed or documented as a known limitation in the player FAQ;
   `cargo xtask check` passes.
 - **Out of scope:** new features.
 
@@ -597,7 +637,7 @@ the cards P8-19 to P8-21 removes it for its system, together with its links on t
 ### P8-03 — Stable 0.9 release that ends the plan
 
 - **Owner:** Small + User
-- **Depends on:** F-03, P7-02
+- **Depends on:** F-03, P7-02, P8-25, P9-25
 - **Files:** `metadata.toml`, `Cargo.toml`, `Cargo.lock`
 - **Scope:** Haiku: `metadata.toml` reads `0.9.0` from the PR that closed phase 8 (R-23, R-25); the version
   released is the current `0.9.<patch>` (patch = merges since then). User: wait for `main.yml` to promote to `release`, run
