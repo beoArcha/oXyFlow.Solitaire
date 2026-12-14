@@ -40,11 +40,14 @@ struct GameProcess {
 }
 
 impl GameProcess {
-    fn spawn_blocking(binary: &Path) -> Result<Self, ProcessError> {
-        let copy_dir = tempfile::Builder::new()
-            .prefix(GAME_COPY_FOLDER_PREFIX)
-            .tempdir()
-            .map_err(ProcessError::TempDir)?;
+    fn spawn_blocking(binary: &Path, copies_in: Option<&Path>) -> Result<Self, ProcessError> {
+        let mut folder = tempfile::Builder::new();
+        folder.prefix(GAME_COPY_FOLDER_PREFIX);
+        let copy_dir = match copies_in {
+            Some(parent) => folder.tempdir_in(parent),
+            None => folder.tempdir(),
+        }
+        .map_err(ProcessError::TempDir)?;
         let file_name = binary
             .file_name()
             .map(PathBuf::from)
@@ -183,11 +186,21 @@ impl Drop for GameProcess {
 
 /// Real launcher that copies and starts [`GameProcess`] off the async thread.
 #[derive(Debug, Default)]
-pub(crate) struct ChildGameLauncher;
+pub(crate) struct ChildGameLauncher {
+    /// Where the private copies go; the system's temp folder when `None`.
+    copies_in: Option<PathBuf>,
+}
 
 impl ChildGameLauncher {
     pub(crate) fn new() -> Self {
-        Self
+        Self::default()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn with_copies_in(parent: PathBuf) -> Self {
+        Self {
+            copies_in: Some(parent),
+        }
     }
 }
 
@@ -196,12 +209,13 @@ impl GameLauncher for ChildGameLauncher {
         &self,
         binary: PathBuf,
     ) -> BoxLocalFuture<'_, Result<Box<dyn RunningGame>, ProcessError>> {
+        let copies_in = self.copies_in.clone();
         Box::pin(async move {
             let (tx, rx) = oneshot::channel();
             std::thread::Builder::new()
                 .name("oxysol-mcp-launch".to_owned())
                 .spawn(move || {
-                    let outcome = GameProcess::spawn_blocking(&binary);
+                    let outcome = GameProcess::spawn_blocking(&binary, copies_in.as_deref());
                     if tx.send(outcome).is_err() {
                         eprintln!("oxysol-mcp: launch caller dropped before spawn finished");
                     }

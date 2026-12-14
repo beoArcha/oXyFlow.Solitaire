@@ -23,10 +23,19 @@ enum Stream {
     Stderr,
 }
 
-pub fn run_cargo(cargo: &str, root: &Path, args: &[&str]) -> Result<Captured, XtaskError> {
-    let mut child = Command::new(cargo)
-        .args(args)
-        .current_dir(root)
+/// Runs one cargo step with the given environment variables.
+pub fn run_cargo_with_env(
+    cargo: &str,
+    root: &Path,
+    args: &[&str],
+    envs: &[(&str, &Path)],
+) -> Result<Captured, XtaskError> {
+    let mut command = Command::new(cargo);
+    command.args(args).current_dir(root);
+    for (name, value) in envs {
+        command.env(name, value);
+    }
+    let mut child = command
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
@@ -87,7 +96,7 @@ mod tests {
     use std::collections::VecDeque;
     use std::io::ErrorKind;
 
-    use super::{TAIL_LINES, keep_tail, run_cargo};
+    use super::{TAIL_LINES, keep_tail, run_cargo_with_env};
     use crate::error::XtaskError;
     use crate::test_support::TempDir;
 
@@ -98,9 +107,10 @@ mod tests {
     fn a_command_that_cannot_start_is_a_spawn_error() {
         let dir = TempDir::new("check-capture-spawn");
 
-        let error = run_cargo("oxysol-no-such-cargo-step", dir.path(), &["--version"])
-            .err()
-            .expect("the program does not exist");
+        let error =
+            run_cargo_with_env("oxysol-no-such-cargo-step", dir.path(), &["--version"], &[])
+                .err()
+                .expect("the program does not exist");
 
         match error {
             XtaskError::Spawn { program, source } => {

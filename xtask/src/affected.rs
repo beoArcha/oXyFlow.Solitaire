@@ -32,7 +32,7 @@ const DEPENDENTS: [(&str, &[&str]); 9] = [
     (MST, &[]),
     (MUSIC, &[AUDIO, ROOT, XTASK]),
     (SNAPSHOT, &[ROOT, XTASK]),
-    (MCP, &[ROOT]),
+    (MCP, &[]),
     (TUI, &[ROOT]),
     (ROOT, &[]),
     (XTASK, &[]),
@@ -274,11 +274,8 @@ mod tests {
     }
 
     #[test]
-    fn mcp_source_selects_mcp_and_root() {
-        assert_eq!(
-            select(["dev/mcp-server/src/server.rs"]),
-            packages(&[MCP, ROOT])
-        );
+    fn mcp_source_selects_mcp_only() {
+        assert_eq!(select(["dev/mcp-server/src/server.rs"]), packages(&[MCP]));
     }
 
     #[test]

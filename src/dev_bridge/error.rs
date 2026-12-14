@@ -34,12 +34,6 @@ pub enum BridgeError {
     OutputNotEmpty { path: String },
     #[error("the manifest cannot be written")]
     Manifest(#[source] ImageError),
-    #[cfg(feature = "dev-mcp")]
-    #[error("MCP stdio server failed")]
-    Mcp(#[from] oxysol_mcp::McpError),
-    #[cfg(feature = "dev-mcp")]
-    #[error("cannot build the offered names for the MCP server")]
-    OfferedNames(#[source] ProtocolError),
 }
 
 /// Recoverable protocol or command error returned as `ok: false` in the JSON response.
