@@ -1,0 +1,29 @@
+# The Gruvbox theme: warm retro background with bright autumn accents.
+# Every text pair reaches a contrast ratio of at least 4.5.
+
+field_edge = true
+
+background = { rgb = [40, 40, 40], ansi16 = "black" }
+surface = { rgb = [50, 48, 47], ansi16 = "black" }
+text = { rgb = [235, 219, 178], ansi16 = "white" }
+text_muted = { rgb = [213, 196, 161], ansi16 = "gray" }
+accent = { rgb = [142, 192, 124], ansi16 = "light_green" }
+border = { rgb = [146, 131, 116], ansi16 = "gray" }
+border_focus = { rgb = [254, 128, 25], ansi16 = "light_yellow" }
+focus_fg = { rgb = [40, 40, 40], ansi16 = "black" }
+focus_bg = { rgb = [250, 189, 47], ansi16 = "light_yellow" }
+error = { rgb = [252, 111, 95], ansi16 = "light_red" }
+success = { rgb = [184, 187, 38], ansi16 = "light_green" }
+table = { rgb = [60, 56, 54], ansi16 = "black" }
+table_text = { rgb = [235, 219, 178], ansi16 = "white" }
+slot = { rgb = [168, 153, 132], ansi16 = "dark_gray" }
+card_face = { rgb = [251, 241, 199], ansi16 = "white" }
+card_back = { rgb = [213, 196, 161], ansi16 = "gray" }
+card_back_mark = { rgb = [40, 40, 40], ansi16 = "black" }
+card_red = { rgb = [204, 36, 29], ansi16 = "red" }
+card_black = { rgb = [40, 40, 40], ansi16 = "black" }
+target = { rgb = [184, 187, 38], ansi16 = "light_green" }
+selection = { rgb = [131, 165, 152], ansi16 = "light_cyan" }
+hint = { rgb = [250, 189, 47], ansi16 = "light_yellow" }
+aura_focus = { rgb = [251, 241, 199], ansi16 = "white" }
+aura_carry = { rgb = [142, 192, 124], ansi16 = "light_green" }

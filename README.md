@@ -85,8 +85,8 @@ still arriving.
   </tr>
 </table>
 
-Every image is rendered from the real game by `cargo xtask-art screenshots`. More screens, animations and all five
-themes are in the [gallery](https://beoarcha.github.io/oXyFlow.Solitaire/gallery.html).
+Every image is rendered from the real game by `cargo xtask-art screenshots`. More screens, animations and the themes
+are in the [gallery](https://beoarcha.github.io/oXyFlow.Solitaire/gallery.html).
 
 ## Install
 

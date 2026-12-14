@@ -18,6 +18,8 @@ const LIGHT_TOML: &str = include_str!("../../../../assets/themes/light.toml");
 const HIGH_CONTRAST_TOML: &str = include_str!("../../../../assets/themes/high_contrast.toml");
 const MONOKAI_TOML: &str = include_str!("../../../../assets/themes/monokai.toml");
 const DRACULA_TOML: &str = include_str!("../../../../assets/themes/dracula.toml");
+const NORD_TOML: &str = include_str!("../../../../assets/themes/nord.toml");
+const GRUVBOX_TOML: &str = include_str!("../../../../assets/themes/gruvbox.toml");
 
 const FALLBACK_PALETTE: Palette = Palette {
     background: swatch(0, 0, 0, Color::Black),
@@ -288,6 +290,8 @@ pub(super) fn builtin_toml(id: ThemeId) -> &'static str {
         ThemeId::HighContrast => HIGH_CONTRAST_TOML,
         ThemeId::Monokai => MONOKAI_TOML,
         ThemeId::Dracula => DRACULA_TOML,
+        ThemeId::Nord => NORD_TOML,
+        ThemeId::Gruvbox => GRUVBOX_TOML,
     }
 }
 
@@ -307,6 +311,8 @@ pub(super) fn builtin_palette(id: ThemeId) -> Palette {
     static HIGH_CONTRAST: OnceLock<Palette> = OnceLock::new();
     static MONOKAI: OnceLock<Palette> = OnceLock::new();
     static DRACULA: OnceLock<Palette> = OnceLock::new();
+    static NORD: OnceLock<Palette> = OnceLock::new();
+    static GRUVBOX: OnceLock<Palette> = OnceLock::new();
 
     match id {
         ThemeId::Dark | ThemeId::Custom => *DARK.get_or_init(|| load_builtin(ThemeId::Dark)),
@@ -314,5 +320,7 @@ pub(super) fn builtin_palette(id: ThemeId) -> Palette {
         ThemeId::HighContrast => *HIGH_CONTRAST.get_or_init(|| load_builtin(ThemeId::HighContrast)),
         ThemeId::Monokai => *MONOKAI.get_or_init(|| load_builtin(ThemeId::Monokai)),
         ThemeId::Dracula => *DRACULA.get_or_init(|| load_builtin(ThemeId::Dracula)),
+        ThemeId::Nord => *NORD.get_or_init(|| load_builtin(ThemeId::Nord)),
+        ThemeId::Gruvbox => *GRUVBOX.get_or_init(|| load_builtin(ThemeId::Gruvbox)),
     }
 }

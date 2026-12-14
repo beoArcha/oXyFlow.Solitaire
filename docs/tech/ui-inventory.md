@@ -81,32 +81,32 @@ the mark on `Table`. Any other card uses its own fill for the frame (`look` in `
 Format: `R,G,B · ansi16`. Source: `assets/themes/*.toml`. The test
 `every_builtin_toml_parses_passes_contrast_and_matches_previous_table_token_by_token` pins the values.
 
-| Token | Dark | Light | High Contrast | Monokai | Dracula |
-|---|---|---|---|---|---|
-| Background | 24,28,38 · Black | 244,246,248 · White | 0,0,0 · Black | 39,40,34 · Black | 40,42,54 · Black |
-| Surface | 36,42,58 · Black | 255,255,255 · White | 16,16,16 · Black | 46,47,39 · Black | 68,71,90 · Black |
-| Text | 232,236,244 · White | 24,28,36 · Black | 255,255,255 · White | 248,248,242 · White | 248,248,242 · White |
-| TextMuted | 184,194,214 · Gray | 96,104,116 · DarkGray | 255,255,255 · White | 185,182,164 · Gray | 190,195,225 · Gray |
-| Accent | 140,190,255 · LightCyan | 18,76,160 · Blue | 0,255,255 · Cyan | 102,217,239 · LightCyan | 139,233,253 · LightCyan |
-| Border | 110,122,150 · Gray | 140,146,158 · Gray | 255,255,255 · White | 130,126,105 · Gray | 155,165,205 · Gray |
-| BorderFocus | 255,214,102 · LightYellow | 0,12,40 · Black | 255,255,0 · Yellow | 230,219,116 · LightYellow | 241,250,140 · LightYellow |
-| FocusFg | 20,24,32 · Black | 255,255,255 · White | 0,0,0 · Black | 39,40,34 · Black | 40,42,54 · Black |
-| FocusBg | 255,214,102 · LightYellow | 28,92,196 · Blue | 255,255,0 · Yellow | 230,219,116 · LightYellow | 241,250,140 · LightYellow |
-| Error | 255,160,150 · LightRed | 180,24,24 · Red | 255,128,128 · LightRed | 255,110,150 · LightRed | 255,155,155 · LightRed |
-| Success | 150,230,160 · LightGreen | 20,116,48 · Green | 0,255,0 · LightGreen | 166,226,46 · LightGreen | 80,250,123 · LightGreen |
-| Table | 40,120,80 · Green | 32,114,70 · Green | 0,0,0 · Black | 46,128,70 · Green | 40,130,94 · Green |
-| TableText | 236,246,240 · White | 245,252,248 · White | 255,255,255 · White | 255,255,255 · White | 255,255,255 · White |
-| Slot | 170,220,190 · LightGreen | 200,230,210 · White | 255,255,255 · White | 166,226,46 · LightGreen | 140,245,180 · LightGreen |
-| CardFace | 250,250,244 · White | 255,255,255 · White | 255,255,255 · White | 248,248,242 · White | 248,248,242 · White |
-| CardBack | 184,208,248 · White | 0,14,46 · Black | 0,160,255 · LightBlue | 30,31,26 · Black | 30,32,42 · Black |
-| CardBackMark | 16,20,40 · Black | 230,240,255 · White | 0,0,0 · Black | 230,219,116 · LightYellow | 139,233,253 · LightCyan |
-| CardRed | 166,20,20 · Red | 176,24,24 · Red | 160,0,0 · Red | 180,24,48 · Red | 185,25,30 · Red |
-| CardBlack | 16,16,20 · Black | 20,20,24 · Black | 0,0,0 · Black | 39,40,34 · Black | 40,42,54 · Black |
-| Target | 255,214,102 · LightYellow | 255,214,102 · Yellow | 0,255,0 · LightGreen | 230,219,116 · LightYellow | 80,250,123 · LightGreen |
-| Selection | 150,220,255 · LightCyan | 80,200,255 · LightCyan | 0,255,255 · LightCyan | 118,224,244 · LightCyan | 139,233,253 · LightCyan |
-| Hint | 255,196,110 · LightYellow | 255,186,70 · LightYellow | 255,255,0 · LightYellow | 255,198,70 · LightYellow | 241,250,140 · LightYellow |
-| AuraFocus | 255,246,184 · LightYellow | 255,236,140 · Yellow | 255,255,0 · Yellow | 255,255,180 · LightYellow | 255,255,185 · LightYellow |
-| AuraCarry | 210,244,255 · LightCyan | 172,240,255 · LightCyan | 0,255,255 · LightCyan | 210,255,255 · LightCyan | 230,255,255 · LightCyan |
+| Token | Dark | Light | High Contrast | Monokai | Dracula | Nord | Gruvbox |
+|---|---|---|---|---|---|---|---|
+| Background | 24,28,38 · Black | 244,246,248 · White | 0,0,0 · Black | 39,40,34 · Black | 40,42,54 · Black | 46,52,64 · Black | 40,40,40 · Black |
+| Surface | 36,42,58 · Black | 255,255,255 · White | 16,16,16 · Black | 46,47,39 · Black | 68,71,90 · Black | 59,66,82 · Black | 50,48,47 · Black |
+| Text | 232,236,244 · White | 24,28,36 · Black | 255,255,255 · White | 248,248,242 · White | 248,248,242 · White | 236,239,244 · White | 235,219,178 · White |
+| TextMuted | 184,194,214 · Gray | 96,104,116 · DarkGray | 255,255,255 · White | 185,182,164 · Gray | 190,195,225 · Gray | 216,222,233 · Gray | 213,196,161 · Gray |
+| Accent | 140,190,255 · LightCyan | 18,76,160 · Blue | 0,255,255 · Cyan | 102,217,239 · LightCyan | 139,233,253 · LightCyan | 136,192,208 · LightCyan | 142,192,124 · LightGreen |
+| Border | 110,122,150 · Gray | 140,146,158 · Gray | 255,255,255 · White | 130,126,105 · Gray | 155,165,205 · Gray | 129,161,193 · Gray | 146,131,116 · Gray |
+| BorderFocus | 255,214,102 · LightYellow | 0,12,40 · Black | 255,255,0 · Yellow | 230,219,116 · LightYellow | 241,250,140 · LightYellow | 235,203,139 · LightYellow | 254,128,25 · LightYellow |
+| FocusFg | 20,24,32 · Black | 255,255,255 · White | 0,0,0 · Black | 39,40,34 · Black | 40,42,54 · Black | 46,52,64 · Black | 40,40,40 · Black |
+| FocusBg | 255,214,102 · LightYellow | 28,92,196 · Blue | 255,255,0 · Yellow | 230,219,116 · LightYellow | 241,250,140 · LightYellow | 136,192,208 · LightCyan | 250,189,47 · LightYellow |
+| Error | 255,160,150 · LightRed | 180,24,24 · Red | 255,128,128 · LightRed | 255,110,150 · LightRed | 255,155,155 · LightRed | 217,162,168 · LightRed | 252,111,95 · LightRed |
+| Success | 150,230,160 · LightGreen | 20,116,48 · Green | 0,255,0 · LightGreen | 166,226,46 · LightGreen | 80,250,123 · LightGreen | 163,190,140 · LightGreen | 184,187,38 · LightGreen |
+| Table | 40,120,80 · Green | 32,114,70 · Green | 0,0,0 · Black | 46,128,70 · Green | 40,130,94 · Green | 67,76,94 · Black | 60,56,54 · Black |
+| TableText | 236,246,240 · White | 245,252,248 · White | 255,255,255 · White | 255,255,255 · White | 255,255,255 · White | 236,239,244 · White | 235,219,178 · White |
+| Slot | 170,220,190 · LightGreen | 200,230,210 · White | 255,255,255 · White | 166,226,46 · LightGreen | 140,245,180 · LightGreen | 129,161,193 · Blue | 168,153,132 · DarkGray |
+| CardFace | 250,250,244 · White | 255,255,255 · White | 255,255,255 · White | 248,248,242 · White | 248,248,242 · White | 236,239,244 · White | 251,241,199 · White |
+| CardBack | 184,208,248 · White | 0,14,46 · Black | 0,160,255 · LightBlue | 30,31,26 · Black | 30,32,42 · Black | 216,222,233 · Gray | 213,196,161 · Gray |
+| CardBackMark | 16,20,40 · Black | 230,240,255 · White | 0,0,0 · Black | 230,219,116 · LightYellow | 139,233,253 · LightCyan | 46,52,64 · Black | 40,40,40 · Black |
+| CardRed | 166,20,20 · Red | 176,24,24 · Red | 160,0,0 · Red | 180,24,48 · Red | 185,25,30 · Red | 174,71,80 · Red | 204,36,29 · Red |
+| CardBlack | 16,16,20 · Black | 20,20,24 · Black | 0,0,0 · Black | 39,40,34 · Black | 40,42,54 · Black | 46,52,64 · Black | 40,40,40 · Black |
+| Target | 255,214,102 · LightYellow | 255,214,102 · Yellow | 0,255,0 · LightGreen | 230,219,116 · LightYellow | 80,250,123 · LightGreen | 163,190,140 · LightGreen | 184,187,38 · LightGreen |
+| Selection | 150,220,255 · LightCyan | 80,200,255 · LightCyan | 0,255,255 · LightCyan | 118,224,244 · LightCyan | 139,233,253 · LightCyan | 136,192,208 · LightCyan | 131,165,152 · LightCyan |
+| Hint | 255,196,110 · LightYellow | 255,186,70 · LightYellow | 255,255,0 · LightYellow | 255,198,70 · LightYellow | 241,250,140 · LightYellow | 235,203,139 · LightYellow | 250,189,47 · LightYellow |
+| AuraFocus | 255,246,184 · LightYellow | 255,236,140 · Yellow | 255,255,0 · Yellow | 255,255,180 · LightYellow | 255,255,185 · LightYellow | 236,239,244 · White | 251,241,199 · White |
+| AuraCarry | 210,244,255 · LightCyan | 172,240,255 · LightCyan | 0,255,255 · LightCyan | 210,255,255 · LightCyan | 230,255,255 · LightCyan | 235,203,139 · LightYellow | 142,192,124 · LightGreen |
 
 Tokens that share one RGB value, where both carry a meaning or a highlight:
 
@@ -116,6 +116,8 @@ Tokens that share one RGB value, where both carry a meaning or a highlight:
 | High Contrast | BorderFocus, FocusBg, Hint, AuraFocus; Accent, Selection, AuraCarry; Success, Target; Table, Background |
 | Monokai | BorderFocus, FocusBg, CardBackMark, Target; Success, Slot |
 | Dracula | Accent, CardBackMark, Selection; BorderFocus, FocusBg, Hint; Success, Target |
+| Nord | Accent, Selection, FocusBg; Success, Target; BorderFocus, Hint, AuraCarry; Border, Slot |
+| Gruvbox | Success, Target; Accent, AuraCarry; Hint, FocusBg |
 
 ### 1.4 Contrast: what is computed and what the tests check
 
@@ -142,37 +144,37 @@ bright enough to read as yellow or pink is 1.19:1 to 1.72:1 on the white `Surfac
 
 **Computed ratios.** `T` = in `TEXT_PAIRS`, `G` = in `GRAPHIC_PAIRS`, `M` = in `MARK_PAIRS`, `E` = the field edge.
 
-| Pair (fg on bg) | Dark | Light | High Contrast | Monokai | Dracula | Tested |
-|---|---|---|---|---|---|---|
-| Text on Background | 14.39 | 15.75 | 21.00 | 13.94 | 13.36 | T |
-| Text on Surface | 12.09 | 17.07 | 19.03 | 12.69 | 8.59 | T |
-| TextMuted on Background | 9.51 | 5.20 | 21.00 | 7.28 | 8.19 | T |
-| TextMuted on Surface | 7.99 | 5.63 | 19.03 | 6.63 | 5.27 | T |
-| Accent on Background | 8.86 | 7.55 | 16.75 | 9.01 | 10.29 | T |
-| Accent on Surface | 7.45 | 8.18 | 15.18 | 8.21 | 6.61 | T |
-| FocusFg on FocusBg | 12.75 | 6.22 | 19.56 | 10.44 | 12.74 | T |
-| Error on Background | 8.70 | 6.28 | 8.65 | 5.61 | 7.06 | T |
-| Error on Surface | 7.31 | 6.81 | 7.84 | 5.10 | 4.54 | T |
-| Success on Background | 11.45 | 5.43 | 15.30 | 9.58 | 10.38 | T |
-| Success on Surface | 9.63 | 5.88 | 13.87 | 8.72 | 6.67 | T |
-| TableText on Table | 4.88 | 5.67 | 21.00 | 4.89 | 4.72 | T |
-| CardRed on CardFace | 7.34 | 7.02 | 8.42 | 6.33 | 6.12 | T |
-| CardBlack on CardFace | 18.12 | 18.37 | 21.00 | 13.94 | 13.36 | T |
-| CardBackMark on CardBack | 11.64 | 16.58 | 7.47 | 11.65 | 11.71 | T |
-| AuraFocus on Table | 4.91 | 4.96 | 19.56 | 4.71 | 4.56 | T |
-| AuraCarry on Table | 4.66 | 4.68 | 16.75 | 4.54 | 4.52 | T |
-| BorderFocus on Table (not drawn: the frame is on Surface) | 3.87 | 3.28 | 19.56 | 3.44 | 4.23 | — |
-| CardBack on Table (edge of a face-down card) | 3.45 | 3.23 | 7.47 | 3.39 | 3.43 | G |
-| Slot on Table | 3.52 | 4.42 | 21.00 | 3.15 | 3.56 | G, M |
-| Target on Table | 3.87 | 4.23 | 15.30 | 3.44 | 3.44 | G, M |
-| Selection on Table | 3.59 | 3.11 | 16.75 | 3.20 | 3.41 | G, M |
-| Hint on Table | 3.44 | 3.48 | 19.56 | 3.13 | 4.23 | G, M |
-| Border on Surface (panel frame) | 3.33 | 3.12 | 19.03 | 3.31 | 3.77 | M |
-| Table on Background (field edge without a frame) | 3.16 | 5.45 | 1.00 | 3.04 | 3.01 | E, not High Contrast |
-| Border on Background (field frame, High Contrast only) | 3.96 | 2.88 | 21.00 | 3.64 | 5.87 | E, High Contrast |
-| BorderFocus on Surface (dialog and focused card frame) | 10.27 | 19.39 | 17.72 | 9.50 | 8.19 | M |
-| CardFace on Table (edge of a face-up card) | 5.15 | 5.90 | 21.00 | 4.59 | 4.43 | — |
-| FocusBg on Background | 12.22 | 5.74 | 19.56 | 10.44 | 12.74 | — |
+| Pair (fg on bg) | Dark | Light | High Contrast | Monokai | Dracula | Nord | Gruvbox | Tested |
+|---|---|---|---|---|---|---|---|---|
+| Text on Background | 14.39 | 15.75 | 21.00 | 13.94 | 13.36 | 10.84 | 10.75 | T |
+| Text on Surface | 12.09 | 17.07 | 19.03 | 12.69 | 8.59 | 8.73 | 9.57 | T |
+| TextMuted on Background | 9.51 | 5.20 | 21.00 | 7.28 | 8.19 | 9.25 | 8.59 | T |
+| TextMuted on Surface | 7.99 | 5.63 | 19.03 | 6.63 | 5.27 | 7.45 | 7.65 | T |
+| Accent on Background | 8.86 | 7.55 | 16.75 | 9.01 | 10.29 | 6.24 | 7.01 | T |
+| Accent on Surface | 7.45 | 8.18 | 15.18 | 8.21 | 6.61 | 5.03 | 6.24 | T |
+| FocusFg on FocusBg | 12.75 | 6.22 | 19.56 | 10.44 | 12.74 | 6.24 | 8.69 | T |
+| Error on Background | 8.70 | 6.28 | 8.65 | 5.61 | 7.06 | 5.76 | 5.32 | T |
+| Error on Surface | 7.31 | 6.81 | 7.84 | 5.10 | 4.54 | 4.64 | 4.74 | T |
+| Success on Background | 11.45 | 5.43 | 15.30 | 9.58 | 10.38 | 6.13 | 7.14 | T |
+| Success on Surface | 9.63 | 5.88 | 13.87 | 8.72 | 6.67 | 4.94 | 6.36 | T |
+| TableText on Table | 4.88 | 5.67 | 21.00 | 4.89 | 4.72 | 7.49 | 8.45 | T |
+| CardRed on CardFace | 7.34 | 7.02 | 8.42 | 6.33 | 6.12 | 4.77 | 4.82 | T |
+| CardBlack on CardFace | 18.12 | 18.37 | 21.00 | 13.94 | 13.36 | 10.84 | 12.99 | T |
+| CardBackMark on CardBack | 11.64 | 16.58 | 7.47 | 11.65 | 11.71 | 9.25 | 8.59 | T |
+| AuraFocus on Table | 4.91 | 4.96 | 19.56 | 4.71 | 4.56 | 7.49 | 10.22 | T |
+| AuraCarry on Table | 4.66 | 4.68 | 16.75 | 4.54 | 4.52 | 5.52 | 5.51 | T |
+| BorderFocus on Table (not drawn: the frame is on Surface) | 3.87 | 3.28 | 19.56 | 3.44 | 4.23 | 5.52 | 4.59 | — |
+| CardBack on Table (edge of a face-down card) | 3.45 | 3.23 | 7.47 | 3.39 | 3.43 | 6.39 | 6.76 | G |
+| Slot on Table | 3.52 | 4.42 | 21.00 | 3.15 | 3.56 | 3.21 | 4.17 | G, M |
+| Target on Table | 3.87 | 4.23 | 15.30 | 3.44 | 3.44 | 4.23 | 5.62 | G, M |
+| Selection on Table | 3.59 | 3.11 | 16.75 | 3.20 | 3.41 | 4.31 | 4.31 | G, M |
+| Hint on Table | 3.44 | 3.48 | 19.56 | 3.13 | 4.23 | 5.52 | 6.84 | G, M |
+| Border on Surface (panel frame) | 3.33 | 3.12 | 19.03 | 3.31 | 3.77 | 3.74 | 3.58 | M |
+| Table on Background (field edge without a frame) | 3.16 | 5.45 | 1.00 | 3.04 | 3.01 | 1.45 | 1.27 | E, not High Contrast, Nord or Gruvbox |
+| Border on Background (field frame of the framed themes) | 3.96 | 2.88 | 21.00 | 3.64 | 5.87 | 4.64 | 4.02 | E, High Contrast, Nord and Gruvbox |
+| BorderFocus on Surface (dialog and focused card frame) | 10.27 | 19.39 | 17.72 | 9.50 | 8.19 | 6.44 | 5.20 | M |
+| CardFace on Table (edge of a face-up card) | 5.15 | 5.90 | 21.00 | 4.59 | 4.43 | 7.49 | 10.22 | — |
+| FocusBg on Background | 12.22 | 5.74 | 19.56 | 10.44 | 12.74 | 6.24 | 8.69 | — |
 
 **The focus frame in the light color vision modes (O-153).** Protanopia, Deuteranopia and Tritanopia
 kept `BorderFocus` light (`250,240,100` yellow, `255,178,170` pink), which is 1.19:1 and 1.72:1 on the
@@ -190,7 +192,8 @@ never drawn. In Low vision the light felt drops below 3:1 against the background
 **High Contrast field edge (P3-23).** `Table` and `Background` are both black there, and no pair of values can meet both
 bars with white text: 7:1 on `Table` needs a `Table` luminance of at most 0.10, and 3:1 against black needs at least 0.10.
 So the edge is a drawn line, and only in this theme (owner decision 2026-11-19): `Palette::field_edge` is `true`, and
-`widgets/edge.rs` draws a one-cell `Border` frame around the field. The board is laid out inside it (`FRAME_INSET`,
+`widgets/edge.rs` draws a one-cell `Border` frame around the field. Nord and Gruvbox draw the same frame, because their
+felt is a shade of the background too close to be an edge (1.45 and 1.27). The board is laid out inside it (`FRAME_INSET`,
 `Chrome::field` and `Chrome::body` in `layout/chrome.rs`), so no card covers the frame and no click lands on it. It costs
 two columns and two rows.
 
@@ -430,7 +433,7 @@ without sound there is no button (`screens/settings/listen.rs`, `screens/setting
 | Row (`Field`) | Options | Default | Notes | Source | Changed by |
 |---|---|---|---|---|---|
 | Language | nine locales | en-US | tabs Popular and Screen | `i18n/locale.rs` (`offered`); `settings.rs` | own setting (language) |
-| Theme | Dark, Light, High Contrast, Monokai, Dracula, Custom (when `theme.toml` valid) | Dark | tabs Popular and Screen; `assets/themes/*.toml` + optional `theme.toml` | `options.rs`, `settings.rs` | theme |
+| Theme | Dark, Light, High Contrast, Monokai, Dracula, Nord, Gruvbox, Custom (when `theme.toml` valid) | Dark | tabs Popular and Screen; `assets/themes/*.toml` + optional `theme.toml` | `options.rs`, `settings.rs` | theme |
 | Face style | the folders of `assets/cards/fronts/` (eight) | International | tabs Popular and Cards | `card_style.rs`; `settings.rs` | card face |
 | Back style | Lattice, Ornament (`assets/cards/backs/`) | Lattice | tab Cards | `card_style.rs`; `settings.rs` | card back |
 | Symbols | Unicode, ASCII, oXySol font | Unicode | tab Screen; the font draws as Unicode until it is confirmed (`drawn_glyph_mode`) | `options.rs`; `settings.rs` | glyphs |
@@ -495,7 +498,7 @@ font and font size outside the classic Windows console, single aura and frame gl
 ### 7.1 Meaning carried by color alone, or by hue pairs
 
 1. **Equal colors for different meanings.** Focus and target are the same yellow in Dark and Monokai; focus and hint are the same
-   in High Contrast and Dracula (section 1.3). Shape carries the difference: frames, `►`, `+`, `?→` and the halo symbols.
+   in High Contrast, Dracula and Gruvbox (section 1.3). Shape carries the difference: frames, `►`, `+`, `?→` and the halo symbols.
 2. **Error and success by hue only.** Closed by P3-35 for the last event on the board, which starts with √ or ×. The seed error and
    the message that the statistics cannot be read have only the color and their words.
 3. **Red and black suits.** Closed by P3-35: the settings have a Four-color deck and Color vision modes. Suit shapes always differ.

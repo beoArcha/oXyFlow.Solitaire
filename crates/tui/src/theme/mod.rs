@@ -31,26 +31,32 @@ pub enum ThemeId {
     HighContrast,
     Monokai,
     Dracula,
+    Nord,
+    Gruvbox,
     Custom,
 }
 
 impl ThemeId {
     /// Every built-in theme, in the order of the settings screen.
-    pub const ALL: [ThemeId; 5] = [
+    pub const ALL: [ThemeId; 7] = [
         ThemeId::Dark,
         ThemeId::Light,
         ThemeId::HighContrast,
         ThemeId::Monokai,
         ThemeId::Dracula,
+        ThemeId::Nord,
+        ThemeId::Gruvbox,
     ];
 
     /// Every theme including `Custom`, in the order of the settings screen.
-    pub const ALL_WITH_CUSTOM: [ThemeId; 6] = [
+    pub const ALL_WITH_CUSTOM: [ThemeId; 8] = [
         ThemeId::Dark,
         ThemeId::Light,
         ThemeId::HighContrast,
         ThemeId::Monokai,
         ThemeId::Dracula,
+        ThemeId::Nord,
+        ThemeId::Gruvbox,
         ThemeId::Custom,
     ];
 
@@ -66,6 +72,8 @@ impl ThemeId {
             | ThemeId::Light
             | ThemeId::Monokai
             | ThemeId::Dracula
+            | ThemeId::Nord
+            | ThemeId::Gruvbox
             | ThemeId::Custom => 4.5,
             ThemeId::HighContrast => 7.0,
         }

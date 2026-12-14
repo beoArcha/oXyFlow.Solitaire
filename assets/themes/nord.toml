@@ -1,0 +1,29 @@
+# The Nord theme: arctic blue-grey background with frost and aurora accents.
+# Every text pair reaches a contrast ratio of at least 4.5.
+
+field_edge = true
+
+background = { rgb = [46, 52, 64], ansi16 = "black" }
+surface = { rgb = [59, 66, 82], ansi16 = "black" }
+text = { rgb = [236, 239, 244], ansi16 = "white" }
+text_muted = { rgb = [216, 222, 233], ansi16 = "gray" }
+accent = { rgb = [136, 192, 208], ansi16 = "light_cyan" }
+border = { rgb = [129, 161, 193], ansi16 = "gray" }
+border_focus = { rgb = [235, 203, 139], ansi16 = "light_yellow" }
+focus_fg = { rgb = [46, 52, 64], ansi16 = "black" }
+focus_bg = { rgb = [136, 192, 208], ansi16 = "light_cyan" }
+error = { rgb = [217, 162, 168], ansi16 = "light_red" }
+success = { rgb = [163, 190, 140], ansi16 = "light_green" }
+table = { rgb = [67, 76, 94], ansi16 = "black" }
+table_text = { rgb = [236, 239, 244], ansi16 = "white" }
+slot = { rgb = [129, 161, 193], ansi16 = "blue" }
+card_face = { rgb = [236, 239, 244], ansi16 = "white" }
+card_back = { rgb = [216, 222, 233], ansi16 = "gray" }
+card_back_mark = { rgb = [46, 52, 64], ansi16 = "black" }
+card_red = { rgb = [174, 71, 80], ansi16 = "red" }
+card_black = { rgb = [46, 52, 64], ansi16 = "black" }
+target = { rgb = [163, 190, 140], ansi16 = "light_green" }
+selection = { rgb = [136, 192, 208], ansi16 = "light_cyan" }
+hint = { rgb = [235, 203, 139], ansi16 = "light_yellow" }
+aura_focus = { rgb = [236, 239, 244], ansi16 = "white" }
+aura_carry = { rgb = [235, 203, 139], ansi16 = "light_yellow" }

@@ -168,7 +168,9 @@ fn felt_in_uses_custom_palette_only_for_custom_theme() {
             | ThemeId::Light
             | ThemeId::HighContrast
             | ThemeId::Monokai
-            | ThemeId::Dracula => felt_for(id, TableColour::Green),
+            | ThemeId::Dracula
+            | ThemeId::Nord
+            | ThemeId::Gruvbox => felt_for(id, TableColour::Green),
         };
         assert_eq!(felt_in(id, Some(&custom), TableColour::Green), expected);
     }

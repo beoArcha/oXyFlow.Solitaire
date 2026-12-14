@@ -27,6 +27,8 @@ const fn theme_key(theme: ThemeId) -> &'static str {
         ThemeId::HighContrast => "settings.theme.high_contrast",
         ThemeId::Monokai => "settings.theme.monokai",
         ThemeId::Dracula => "settings.theme.dracula",
+        ThemeId::Nord => "settings.theme.nord",
+        ThemeId::Gruvbox => "settings.theme.gruvbox",
         ThemeId::Custom => "settings.theme.custom",
     }
 }
