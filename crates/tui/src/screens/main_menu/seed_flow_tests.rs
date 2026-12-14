@@ -52,7 +52,7 @@ fn seed_options_under(variant: Variant, options: GameOptions) -> Harness {
 }
 
 fn game_title(variant: Variant) -> String {
-    let game = t(variant_label_key(variant)).into_owned();
+    let game = t(&variant_label_key(variant)).into_owned();
     tf("menu.seed.title_game", &[("game", game.as_str())])
 }
 
@@ -136,7 +136,7 @@ fn the_mouse_chooses_a_game_then_types_a_seed_for_it() {
         40,
     );
     open_game_list(&mut h);
-    let (column, row) = h.find(&t(variant_label_key(variant))).unwrap_or_default();
+    let (column, row) = h.find(&t(&variant_label_key(variant))).unwrap_or_default();
     h.click(column, row);
     assert!(h.text().contains(&game_title(variant)));
     let (column, row) = h.find(&t("menu.seed.type_seed")).unwrap_or_default();

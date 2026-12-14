@@ -1,20 +1,20 @@
 use oxysol_core::{GameFamily, Variant};
 use ratatui::crossterm::event::KeyCode;
 
-use super::catalog::{is_popular, title_key};
+use super::catalog::is_popular;
 use super::rows::{self, Heading, Row, items};
 use crate::app::Screen;
 use crate::caps::TerminalCaps;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::focus::marked_text;
-use crate::screens::variant_label_key;
+use crate::screens::{family_title_key, variant_label_key};
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 
 fn label_of(variant: Variant) -> String {
-    t(variant_label_key(variant)).into_owned()
+    t(&variant_label_key(variant)).into_owned()
 }
 
 fn select_with(favourites: Vec<Variant>, caps: TerminalCaps) -> Harness {
@@ -226,10 +226,10 @@ fn the_menu_fits_at_100_by_30_in_every_offered_locale() {
                 seen.push_str(&h.text());
             }
             for family in GameFamily::ALL {
+                let key = family_title_key(family);
                 assert!(
-                    seen.contains(&t(title_key(family)).into_owned()),
-                    "{context}: {} is not reachable",
-                    title_key(family)
+                    seen.contains(&t(&key).into_owned()),
+                    "{context}: {key} is not reachable"
                 );
             }
             assert!(

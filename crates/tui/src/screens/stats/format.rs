@@ -74,7 +74,7 @@ pub fn legend_line(glyphs: &Glyphs) -> String {
 }
 
 fn variant_label(variant: Variant) -> String {
-    t(variant_label_key(variant)).into_owned()
+    t(&variant_label_key(variant)).into_owned()
 }
 
 fn char_width(text: &str) -> usize {

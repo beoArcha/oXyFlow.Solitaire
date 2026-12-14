@@ -7,6 +7,7 @@ pub mod achievements;
 pub mod board;
 pub mod focus;
 pub mod game_select;
+pub mod game_ui;
 pub mod latest;
 pub mod main_menu;
 pub mod option_ui;
@@ -18,6 +19,7 @@ use std::time::{Duration, Instant};
 
 use oxysol_core::{GameOptions, Variant};
 
+pub use game_ui::{family_title_key, rules_name_key, variant_label_key};
 pub use variant_ui::{VariantUi, variant_ui};
 
 use crate::action::BoardInput;
@@ -153,11 +155,6 @@ impl Effect {
     }
 }
 
-/// Localization key of the name of a game variant.
-pub const fn variant_label_key(variant: Variant) -> &'static str {
-    variant_ui(variant).label_key
-}
-
 /// Declares an enum together with its `ALL`, both from one list of variants in the order they are
 /// written. A list written twice drifts: a variant missing from a hand-written `ALL` still
 /// compiles, and no check over that `ALL` can see it, so the menu or the tab bar would silently
@@ -186,28 +183,20 @@ pub(crate) use listed_enum;
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
-
     use super::*;
     use crate::i18n::{Locale, set_locale, t};
 
     #[test]
-    fn every_variant_has_a_distinct_localized_name() {
+    fn every_variant_has_its_hints_and_goal_in_every_locale() {
         for locale in Locale::offered() {
             set_locale(locale);
-            let mut names = HashSet::new();
             for variant in Variant::ALL {
                 let ui = variant_ui(variant);
-                assert_eq!(variant_label_key(variant), ui.label_key, "{variant:?}");
-                for key in [ui.label_key, ui.difficulty_key, ui.hint_key, ui.goal_key] {
+                for key in [ui.difficulty_key, ui.hint_key, ui.goal_key] {
                     let text = t(key);
                     assert_ne!(text.as_ref(), key, "{locale:?} {variant:?} {key}");
                     assert!(!text.is_empty(), "{locale:?} {variant:?} {key}");
                 }
-                assert!(
-                    names.insert(t(ui.label_key).into_owned()),
-                    "{locale:?} duplicate label for {variant:?}"
-                );
             }
         }
         set_locale(Locale::EnUs);

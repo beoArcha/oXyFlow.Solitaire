@@ -143,7 +143,8 @@ pub(super) fn expected_switch_line(label_key: &str, key: &str, chosen_on: bool) 
 /// The name of `variant` in the list. With winnable deals on, it also says when the search can
 /// take long or that the game has none.
 fn label_of(variant: Variant, winnable: bool, options: GameOptions) -> String {
-    let name = t(variant_label_key(variant));
+    let key = variant_label_key(variant);
+    let name = t(&key);
     if !winnable {
         name.into_owned()
     } else if !solver_covers(variant, options) {
@@ -271,7 +272,7 @@ impl GameSelect {
                         "heading",
                         focusable_idx,
                         None,
-                        Some(t(heading.title_key()).into_owned()),
+                        Some(t(&heading.title_key()).into_owned()),
                     ),
                     Some(FocusItem::Variant(v)) => {
                         let var_idx = items(&rows).iter().position(|item| *item == v);

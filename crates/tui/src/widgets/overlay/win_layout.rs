@@ -108,7 +108,7 @@ fn body_lines(
         &[("moves", &moves.to_string())],
     ));
     if let Some(variant) = variant {
-        let game = t(variant_label_key(variant)).into_owned();
+        let game = t(&variant_label_key(variant)).into_owned();
         if best.time {
             lines.push(tf("help.overlay.best_time", &[("game", &game)]));
         }

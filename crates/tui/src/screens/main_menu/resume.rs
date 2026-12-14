@@ -13,7 +13,7 @@ const MARGIN: u16 = 4;
 
 /// The Resume label for `saved`, in the longest of its three forms that fits `columns`.
 pub fn label(saved: SavedSummary, columns: u16) -> String {
-    let game = t(variant_label_key(saved.variant)).into_owned();
+    let game = t(&variant_label_key(saved.variant)).into_owned();
     let time = format_elapsed(saved.elapsed);
     let moves = saved.moves.to_string();
     let full = tf(

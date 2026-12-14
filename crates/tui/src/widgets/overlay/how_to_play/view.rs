@@ -11,10 +11,11 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
 use super::content::{self, Kind, Row};
-use super::state::{HowToPlay, name_key};
+use super::state::HowToPlay;
 use crate::i18n::t;
 use crate::layout::{HowToPlayScale, InterfaceSize, Scale};
 use crate::screens::ViewCtx;
+use crate::screens::game_ui::rules_name_key;
 use crate::theme::Token;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay::dialog::{self, Geometry};
@@ -91,7 +92,7 @@ fn columns_of(text: &str) -> u16 {
 }
 
 fn tab_width(rules: GameFamily, scale: &HowToPlayScale) -> u16 {
-    columns_of(&t(name_key(rules))).saturating_add(scale.tab_padding)
+    columns_of(&t(&rules_name_key(rules))).saturating_add(scale.tab_padding)
 }
 
 /// Places the arrows and tabs centered in `row` using `scale`'s spacing.
@@ -135,7 +136,8 @@ fn draw_tabs(
     frame.render_widget(Paragraph::new(Line::styled(left, plain)), placed.previous);
     frame.render_widget(Paragraph::new(Line::styled(right, plain)), placed.next);
     for (rules, rect) in placed.games {
-        let name = t(name_key(rules));
+        let key = rules_name_key(rules);
+        let name = t(&key);
         let (text, style) = if rules == state.rules {
             (format!("[{name}]"), ctx.theme.active_tab())
         } else {

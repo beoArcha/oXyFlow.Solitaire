@@ -201,7 +201,7 @@ impl BuildCoordinator {
             .spawn(move || {
                 let result = match catch_unwind(AssertUnwindSafe(|| builder.build())) {
                     Ok(Ok(built)) => Ok(built),
-                    Ok(Err(err)) => Err(err.to_string()),
+                    Ok(Err(err)) => Err(crate::error::describe_error(&err)),
                     Err(_) => Err("game build thread panicked".to_owned()),
                 };
                 {
