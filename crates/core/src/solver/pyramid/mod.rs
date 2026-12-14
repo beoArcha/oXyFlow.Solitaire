@@ -128,6 +128,10 @@ impl Model for Position {
         self.settle_with(moves);
     }
 
+    fn is_dead(&self) -> bool {
+        Position::is_dead(self)
+    }
+
     fn search_depth_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
         run_depth_first_table(self, prefix, budget, hooks)
     }

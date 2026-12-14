@@ -9,6 +9,7 @@ pub(super) const POSITIONS: usize = 28;
 const ROWS: usize = 7;
 pub(super) const TALON_CAPACITY: usize = 24;
 pub(super) const TARGET: u8 = 13;
+const VALUE_SLOTS: usize = TARGET as usize + 1;
 pub(super) const KING_VALUE: u8 = 13;
 pub(super) const MAX_RELAXED_RECYCLES: u8 = 2;
 
@@ -225,6 +226,21 @@ impl Position {
 
     pub(super) fn is_won(&self) -> bool {
         self.mask == 0 && (!self.classic || self.talon_mask == 0)
+    }
+
+    /// True when some value on the pyramid has more cards than partners (`13 - v`) left on the
+    /// table, so no sequence of removals can clear the pyramid.
+    pub(super) fn is_dead(&self) -> bool {
+        let mut pyramid = [0u8; VALUE_SLOTS];
+        let mut table = [0u8; VALUE_SLOTS];
+        for at in (0..POSITIONS).filter(|&at| self.mask & (1 << at) != 0) {
+            pyramid[usize::from(self.values[at])] += 1;
+            table[usize::from(self.values[at])] += 1;
+        }
+        for value in self.talon_values() {
+            table[usize::from(value)] += 1;
+        }
+        (1..TARGET).any(|v| pyramid[usize::from(v)] > table[usize::from(TARGET - v)])
     }
 
     #[inline]

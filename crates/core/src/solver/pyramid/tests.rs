@@ -73,13 +73,19 @@ fn the_missing_partner_in_the_stock_makes_it_winnable() {
 }
 
 #[test]
-fn a_pyramid_card_nothing_can_pair_with_is_hopeless() {
+fn a_pyramid_card_nothing_can_pair_with_is_dead_in_every_driver() {
     let slot = PileRef::Pyramid { row: 0, index: 0 };
-    let piles = vec![pile(slot, "", "5S")];
+    let piles = vec![pile(slot, "", "5S"), pile(PileRef::Stock, "", "2H")];
     let position = Position::from_piles(PyramidRules::Relaxed, &piles, 2).unwrap();
+    assert!(position.is_dead());
     let mut steps = StepBuf::new();
     position.steps(&mut steps);
-    assert!(steps.is_empty());
+    assert_eq!(steps.iter().collect::<Vec<_>>(), vec![Step::Draw]);
+    for strategy in [Strategy::DepthFirst, Strategy::BestFirst] {
+        let searched = run(strategy, &position, 10_000, NO_HOOKS);
+        assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
+        assert_eq!(searched.nodes, 1);
+    }
 }
 
 #[test]
