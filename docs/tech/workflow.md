@@ -21,10 +21,10 @@ names the file and the line. A debugger that needs the full information gets it 
 
 | Command | What it runs | CI |
 |---|---|---|
-| `cargo xtask check --quick` | fmt check, `mst check`, Clippy `-D warnings`, `cargo check -p oxysol-tui --all-targets` without `dev`, lint (including conflict markers in every tracked file), every default test target, plus the `oxysol-mcp` unit tests and the `oxysol` tests that need `--features oxysol/dev-mcp` (a superset of `dev-bridge`) | run before opening a PR |
-| `cargo xtask check --pr origin/main` | fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, `architecture` and `e2e`, then unit and integration tests of the affected packages (`oxysol-tui` once, with `dev`; the `dev-mcp` step — `oxysol-mcp` unit tests plus the `dev-bridge`/`dev_mcp` tests of `oxysol` — when `oxysol` is affected, which a `dev/mcp-server/**` change selects through its dependent `oxysol`); a documentation-only change runs `cargo xtask docs` instead | `pr.yml` |
+| `cargo xtask check --quick` | fmt check, `mst check`, Clippy `-D warnings`, `cargo check -p oxysol-tui --all-targets` without `dev`, lint (including conflict markers in every tracked file), every default test target, plus the `oxysol-mcp` tests, the `oxysol` tests that need `--features oxysol/dev-bridge`, and the `oxysol-mcp` tests that drive the built game | run before opening a PR |
+| `cargo xtask check --pr origin/main` | fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, `architecture` and `e2e`, then unit and integration tests of the affected packages (`oxysol-tui` once, with `dev`; the `dev-bridge` step — the `oxysol-mcp` tests, the `dev-bridge` tests of `oxysol` and the live tests against the built game — when `oxysol` is affected; a `dev/mcp-server/**` change selects `oxysol-mcp`, so it builds the game and runs only its live tests); a documentation-only change runs `cargo xtask docs` instead | `pr.yml` |
 | `cargo xtask docs` | conflict-marker and decision-ID lints and a relative-link check over `docs/**/*.md`, `README.md` and `AGENTS.md` (anchors are not checked) | docs-only PRs, local |
-| `cargo xtask check` | everything: fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, all default test targets, the `oxysol-mcp` unit tests and the `dev-mcp` tests, then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
+| `cargo xtask check` | everything: fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, all default test targets, the `oxysol-mcp` tests, the `dev-bridge` tests of `oxysol` and the live tests against the built game, then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
 | `cargo xtask mst fmt [--check]` | formats every `.mst` sheet under `assets/audio/`; `--check` writes nothing, names each unformatted file and fails | authoring |
 | `cargo xtask mst build` | parses and checks every `.mst` sheet, writes sibling `.mid` files and regenerates `assets/audio/manifest.toml` (writes nothing on error; idempotent) | authoring |
 | `cargo xtask mst check` | checks `.mst` formatting, rules, compiled `.mid` bytes, SHA-512 hashes, `assets/audio/manifest.toml` and orphans without writing | static gate of every `check` mode |
@@ -39,14 +39,16 @@ names the file and the line. A debugger that needs the full information gets it 
 
 Since P8-45 the `dev-bridge` step runs only the tests that the default build does not have: the
 `dev_bridge` module, the command-line tests of the script flags in `src/cli/dev_script_tests.rs` and
-`tests/integration/dev_bridge*.rs`. Since P8-08 the step builds with `--features dev-mcp` (a superset
-of `dev-bridge`), so `tests/integration/dev_mcp.rs` runs in it too, and a preceding `dev-mcp` step runs
-the `oxysol-mcp` unit tests (`cargo test -p oxysol-mcp --lib`); both steps count their passed tests in
-`xtask/src/check/bridge.rs`. It no longer repeats the `oxysol-tui` tests, which the
-workspace run builds with `dev` anyway and which `check --pr` names for a single package. The step
-counts the passed tests and fails below the number in `xtask/src/check/bridge.rs`, so a filter that
-matches nothing cannot turn it into a step that passes without running anything; a new bridge test needs
-no change there. The `cargo check -p oxysol-tui
+`tests/integration/dev_bridge*.rs`. The feature is `dev-bridge`; since P8-86 the game has no MCP
+server of its own, so the old in-game MCP integration tests are gone. The `mcp` step runs
+`cargo test -p oxysol-mcp` (every test target, so the `main.rs` test runs too), the `dev-bridge` step
+runs the game's bridge tests, and the `dev-mcp-live` step builds the game and runs the ignored
+`oxysol-mcp` tests against it with `OXYSOL_GAME` set to the built program. All steps count their
+passed tests in `xtask/src/check/bridge.rs`. It no longer repeats the `oxysol-tui` tests, which the
+workspace run builds with `dev` anyway and which `check --pr` names for a single package. The steps
+count the passed tests and fail below the numbers in `xtask/src/check/bridge.rs`, so a filter that
+matches nothing cannot turn one into a step that passes without running anything; a new bridge test
+needs no change there. The `cargo check -p oxysol-tui
 --all-targets` step keeps proving that the package builds without `dev`.
 
 ### Before you open a PR
@@ -59,7 +61,8 @@ check --pr origin/main` is the same gate CI runs (`preflight --ci` runs it after
 
 Affected packages (T-22): `crates/audio` selects `oxysol-audio`, `oxysol` and `xtask`; `crates/core` selects `oxysol-core`, `oxysol-tui` and `oxysol`;
 `crates/mst` selects `oxysol-mst`; `crates/music` selects `oxysol-music`, `oxysol-audio`, `oxysol` and `xtask`; `crates/tui` selects `oxysol-tui` and `oxysol`;
-`src/` and `tests/` select `oxysol`; `dev/mcp-server/` selects `oxysol-mcp` and its dependent `oxysol`;
+`src/` and `tests/` select `oxysol`; `dev/mcp-server/` selects `oxysol-mcp` (its tests plus the live
+game tests);
 `dev/snapshot/` selects `oxysol-snapshot`, `oxysol` and `xtask`; `xtask/` selects `xtask`; `metadata.toml` selects `xtask` and
 `oxysol`; `assets/audio/` selects `oxysol` and `xtask`. `check --pr` tests `oxysol-audio` with `--features device`, so its
 `Player` tests also run for a change to that crate alone. `Cargo.toml`, `Cargo.lock`,
@@ -210,11 +213,11 @@ target viewports (`80x24`, `100x30`, `120x40`, `160x50`), run `cargo xtask-art s
 (`stills.rs`, `motion.rs`); alternative texts are in `labels.rs`. The command depends on `oxysol-tui`,
 `oxysol-core` and `ratatui`; the TUI exposes nothing extra for it.
 
-To look at the real screens of a changed build from an agent, drive the game's own MCP server, which the repository
+To look at the real screens of a changed build from an agent, drive the standalone MCP server, which the repository
 registers in `.mcp.json` ([`dev/mcp-server/README.md`](../../dev/mcp-server/README.md): `new_game`, `step`, a
-screenshot, the state with its layout warnings); an agent without MCP drives the same session with
-`--dev-bridge` ([dev-bridge.md](dev-bridge.md)). Either process runs the build it was started from, so restart it
-after a change.
+screenshot, the state with its layout warnings); it builds the game and drives it over `--dev-bridge`, and an
+agent without MCP drives the same session with `--dev-bridge` ([dev-bridge.md](dev-bridge.md)). Either process runs the
+build it was started from, so restart it after a change.
 
 ## Versions (T-21, R-23)
 

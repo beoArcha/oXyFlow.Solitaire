@@ -19,12 +19,10 @@ path = "src/main.rs"
 default = ["audio"]
 audio = ["oxysol-audio/device"]
 dev-bridge = ["oxysol-tui/dev", "dep:oxysol-snapshot"]
-dev-mcp = ["dev-bridge", "dep:oxysol-mcp"]
 
 [dependencies]
 oxysol-audio.workspace = true
 oxysol-core.workspace = true
-oxysol-mcp = { workspace = true, optional = true }
 oxysol-snapshot = { workspace = true, optional = true }
 oxysol-tui.workspace = true
 arboard.workspace = true
@@ -64,7 +62,6 @@ description = "Ultimate Office Solitaire for the terminal"
 [workspace.dependencies]
 oxysol-audio = { path = "crates/audio" }
 oxysol-core = { path = "crates/core" }
-oxysol-mcp = { path = "dev/mcp-server" }
 oxysol-mst = { path = "crates/mst" }
 oxysol-music = { path = "crates/music" }
 oxysol-snapshot = { path = "dev/snapshot" }

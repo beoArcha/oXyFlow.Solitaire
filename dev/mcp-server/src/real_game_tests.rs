@@ -1,0 +1,252 @@
+//! The tools against the real game: the fake builder returns the program named by `OXYSOL_GAME`,
+//! the real `ChildGameLauncher` starts it, so the tools and the bridge must agree.
+
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
+use tokio::runtime::Builder;
+use tokio::task::LocalSet;
+
+use crate::build::{BinaryStamp, BuiltGame};
+use crate::managed::{ManagedConfig, ManagedSession};
+use crate::process::ChildGameLauncher;
+use crate::test_support::{BuildStep, FakeBuilder, McpClient};
+use crate::transport::serve_managed_transport;
+
+/// Environment variable with the path to a built `oxysol` program.
+const GAME_VARIABLE: &str = "OXYSOL_GAME";
+
+/// How long one real `--dev-bridge` answer may take before the server calls the game dead.
+const GAME_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// How long `tools/list` may wait for the background build's `describe`.
+const DESCRIBE_TIMEOUT: Duration = Duration::from_secs(60);
+
+const POLL_INTERVAL: Duration = Duration::from_millis(10);
+
+fn game_program() -> PathBuf {
+    let Ok(path) = std::env::var(GAME_VARIABLE) else {
+        panic!(
+            "set `{GAME_VARIABLE}` to a built oxysol program; `cargo xtask check` sets it for these tests"
+        );
+    };
+    PathBuf::from(path)
+}
+
+fn built(program: &Path) -> BuiltGame {
+    BuiltGame {
+        binary: program.to_path_buf(),
+        stamp: BinaryStamp {
+            len: 1,
+            modified_nanos: None,
+        },
+        revision: None,
+    }
+}
+
+async fn start(
+    dir: &tempfile::TempDir,
+    steps: Vec<BuildStep>,
+) -> (
+    McpClient,
+    tokio::task::JoinHandle<Result<(), crate::McpError>>,
+) {
+    let builder = FakeBuilder::new(steps);
+    let session = Rc::new(ManagedSession::new(
+        Arc::clone(&builder) as _,
+        Box::new(ChildGameLauncher::with_copies_in(dir.path().to_path_buf())),
+        ManagedConfig {
+            offered_path: dir.path().join("offered.json"),
+            wait_limit: GAME_TIMEOUT,
+            response_timeout: GAME_TIMEOUT,
+        },
+        None,
+    ));
+    let (client_io, server_io) = tokio::io::duplex(64 * 1024);
+    let server = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+    let mut client = McpClient::new(client_io);
+    client.initialize().await;
+    (client, server)
+}
+
+fn program_folders(parent: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(parent)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.is_dir())
+        .collect()
+}
+
+fn run_local<F: std::future::Future<Output = ()>>(future: F) {
+    let runtime = Builder::new_current_thread().enable_all().build().unwrap();
+    let local = LocalSet::new();
+    local.block_on(&runtime, future);
+}
+
+#[test]
+#[ignore = "needs the built game; cargo xtask check runs them"]
+fn one_session_starts_plays_reads_the_screen_and_quits() {
+    let program = game_program();
+    run_local(async move {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut client, server) = start(
+            &dir,
+            vec![
+                BuildStep::Ready(built(&program)),
+                BuildStep::Ready(built(&program)),
+            ],
+        )
+        .await;
+
+        let started = client
+            .call_tool(
+                "new_game",
+                json!({
+                    "cols": 120,
+                    "rows": 40,
+                    "game": "freecell",
+                    "seed": 7,
+                    "options": { "freecell_cells": "two" }
+                }),
+            )
+            .await;
+        assert_eq!(started["result"]["isError"], false, "{started}");
+        let state = &started["result"]["structuredContent"];
+        assert_eq!(state["state"]["screen"], "board", "{started}");
+        assert_eq!(state["state"]["game_stats"]["seed"], 7, "{started}");
+
+        let export = client.call_tool("get_state", json!({})).await;
+        assert_eq!(export["result"]["isError"], false, "{export}");
+        let export_text = export["result"]["content"][0]["text"]
+            .as_str()
+            .ok_or("get_state must return the export as text")
+            .unwrap();
+        let export: Value = serde_json::from_str(export_text).unwrap();
+        assert_eq!(export["game"], "free_cell");
+        assert_eq!(export["options"]["freecell_cells"], "two");
+        let code = export["legal_moves"]
+            .as_array()
+            .and_then(|moves| moves.first())
+            .and_then(Value::as_str)
+            .ok_or("a dealt freecell game must offer a legal move")
+            .unwrap()
+            .to_owned();
+
+        let played = client
+            .call_tool(
+                "step",
+                json!({ "actions": [{ "kind": "play", "code": code }] }),
+            )
+            .await;
+        assert_eq!(played["result"]["isError"], false, "{played}");
+        assert_eq!(
+            played["result"]["structuredContent"]["state"]["game_stats"]["moves"], 1,
+            "the play counts one move: {played}"
+        );
+
+        let screen = client.call_tool("get_screen", json!({})).await;
+        assert_eq!(screen["result"]["isError"], false, "{screen}");
+        assert!(
+            screen["result"]["content"][0]["text"]
+                .as_str()
+                .is_some_and(|text| !text.is_empty()),
+            "get_screen must return the text frame: {screen}"
+        );
+
+        let shot = client
+            .call_tool("capture_screenshot", json!({ "format": "png" }))
+            .await;
+        assert_eq!(shot["result"]["isError"], false, "{shot}");
+        let image = shot["result"]["content"]
+            .as_array()
+            .and_then(|content| content.iter().find(|block| block["type"] == "image"))
+            .ok_or("capture_screenshot must return an image block")
+            .unwrap();
+        assert_eq!(image["mimeType"], "image/png");
+        let png_path = shot["result"]["structuredContent"]["images"][0]["path"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let png = std::fs::read(&png_path).unwrap();
+        assert_eq!(&png[..8], &[137, 80, 78, 71, 13, 10, 26, 10], "PNG header");
+
+        let quit = client.call_tool("quit", json!({})).await;
+        assert_eq!(quit["result"]["isError"], false, "{quit}");
+        assert_eq!(
+            quit["result"]["structuredContent"]["state"]["screen"], "board",
+            "quit returns the final state: {quit}"
+        );
+        server.await.unwrap().unwrap();
+    });
+}
+
+#[test]
+#[ignore = "needs the built game; cargo xtask check runs them"]
+fn tools_list_names_the_games_the_real_describe_gave() {
+    let program = game_program();
+    run_local(async move {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut client, server) = start(&dir, vec![BuildStep::Ready(built(&program))]).await;
+
+        let deadline = Instant::now() + DESCRIBE_TIMEOUT;
+        let mut description = String::new();
+        while Instant::now() < deadline {
+            let list = client.request("tools/list", None).await;
+            description = list["result"]["tools"]
+                .as_array()
+                .and_then(|tools| tools.iter().find(|tool| tool["name"] == "new_game"))
+                .and_then(|tool| tool["inputSchema"]["properties"]["game"]["description"].as_str())
+                .unwrap_or_default()
+                .to_owned();
+            if description.contains("klondike_one") {
+                break;
+            }
+            tokio::time::sleep(POLL_INTERVAL).await;
+        }
+        assert!(
+            description.contains("menu") && description.contains("klondike_one"),
+            "the schema must name the games the real describe gave: {description}"
+        );
+
+        let quit = client.call_tool("quit", json!({})).await;
+        assert_eq!(quit["result"]["isError"], false, "{quit}");
+        server.await.unwrap().unwrap();
+    });
+}
+
+#[test]
+#[ignore = "needs the built game; cargo xtask check runs them"]
+fn end_of_input_stops_the_server_and_removes_the_private_program_folder() {
+    let program = game_program();
+    run_local(async move {
+        let dir = tempfile::tempdir().unwrap();
+        let steps = vec![
+            BuildStep::Failed(
+                "the first build fails, so only new_game launches the game".to_owned(),
+            ),
+            BuildStep::Ready(built(&program)),
+        ];
+        let (mut client, server) = start(&dir, steps).await;
+
+        let started = client
+            .call_tool("new_game", json!({ "game": "klondike", "seed": 12345 }))
+            .await;
+        assert_eq!(started["result"]["isError"], false, "{started}");
+        assert_eq!(
+            program_folders(dir.path()).len(),
+            1,
+            "the game must run from a private copy folder"
+        );
+
+        client.close().await;
+        server.await.unwrap().unwrap();
+        let left = program_folders(dir.path());
+        assert!(
+            left.is_empty(),
+            "the copied program folder must be gone after end of input: {left:?}"
+        );
+    });
+}
