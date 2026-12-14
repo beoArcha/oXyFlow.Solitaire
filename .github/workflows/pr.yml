@@ -217,7 +217,8 @@ jobs:
           $emptyDir = Join-Path $fakeDir 'empty'
           New-Item -ItemType Directory -Path $emptyDir | Out-Null
           $env:PATH = "$emptyDir;$env:SystemRoot\System32"
-          $output = & "$PSHOME\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File build/build-dev.ps1 2>&1 | Out-String
-          $status = $LASTEXITCODE
-          if ($status -eq 0) { throw 'build-dev.ps1 succeeded without cargo' }
+          $errFile = Join-Path $fakeDir 'missing.txt'
+          $proc = Start-Process -FilePath "$PSHOME\powershell.exe" -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'build/build-dev.ps1' -RedirectStandardError $errFile -NoNewWindow -Wait -PassThru
+          if ($proc.ExitCode -eq 0) { throw 'build-dev.ps1 succeeded without cargo' }
+          $output = Get-Content -Raw -LiteralPath $errFile
           if ($output -notmatch 'cargo') { throw 'build-dev.ps1 did not name cargo' }
