@@ -23,5 +23,5 @@ mod tests;
 mod tools;
 mod transport;
 
-pub use error::McpError;
+pub use error::{McpError, describe_error};
 pub use transport::serve_repo_stdio;

@@ -10,6 +10,7 @@ use serde_json::Value;
 use tempfile::TempDir;
 use tokio::sync::oneshot;
 
+use super::spawn::spawn_when_not_busy;
 use super::{BoxLocalFuture, GAME_QUIT_TIMEOUT, GameLauncher, ProcessError, RunningGame};
 
 /// Prefix of the private temp folder holding a copied game executable so builds are never locked.
@@ -59,13 +60,14 @@ impl GameProcess {
             source,
         })?;
 
-        let mut child = Command::new(&copy_path)
+        let mut command = Command::new(&copy_path);
+        command
             .arg("--dev-bridge")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::inherit())
-            .spawn()
-            .map_err(|source| ProcessError::Spawn {
+            .stderr(Stdio::inherit());
+        let mut child =
+            spawn_when_not_busy(|| command.spawn()).map_err(|source| ProcessError::Spawn {
                 path: copy_path,
                 source,
             })?;
