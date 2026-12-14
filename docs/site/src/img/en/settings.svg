@@ -13,46 +13,46 @@
 <text x="513 522 531 540 549" y="52" fill="#e8ecf4">Sound</text>
 <text x="603 612 621 630 639 648 657 666" y="52" fill="#e8ecf4">Gameplay</text>
 <text x="693" y="52" fill="#e8ecf4">►</text>
-<rect x="171" y="76" width="387" height="19" fill="#ffd666"/>
-<text x="171" y="90" fill="#141820">►</text>
-<text x="189 198 207 216 225 234 243 252" y="90" fill="#141820">Language</text>
-<text x="270 279 288 297 306 315 324 333 342 351 360 369 378 387 396" y="90" fill="#141820">...............</text>
-<text x="414" y="90" fill="#141820">◄</text>
-<text x="432 441 450 459 468 477 486" y="90" fill="#141820">English</text>
-<text x="504 513 522 531" y="90" fill="#141820">(US)</text>
-<text x="549" y="90" fill="#141820">►</text>
-<text x="189 198 207 216 225" y="109" fill="#e8ecf4">Theme</text>
-<text x="243 252 261 270 279 288 297 306 315 324 333 342 351 360 369 378 387 396" y="109" fill="#e8ecf4">..................</text>
-<text x="432 441 450 459" y="109" fill="#e8ecf4">Dark</text>
-<text x="189 198 207" y="128" fill="#e8ecf4">Low</text>
-<text x="225 234 243 252 261 270" y="128" fill="#e8ecf4">vision</text>
-<text x="288 297 306 315 324 333 342 351 360 369 378 387 396" y="128" fill="#e8ecf4">.............</text>
-<text x="432 441 450" y="128" fill="#e8ecf4">Off</text>
-<text x="189 198 207 216" y="147" fill="#e8ecf4">Card</text>
-<text x="234 243 252 261" y="147" fill="#e8ecf4">size</text>
-<text x="279 288 297 306 315 324 333 342 351 360 369 378 387 396" y="147" fill="#e8ecf4">..............</text>
-<text x="432 441 450 459" y="147" fill="#e8ecf4">Auto</text>
-<text x="189 198 207 216" y="166" fill="#e8ecf4">Face</text>
-<text x="234 243 252 261 270" y="166" fill="#e8ecf4">style</text>
-<text x="288 297 306 315 324 333 342 351 360 369 378 387 396" y="166" fill="#e8ecf4">.............</text>
-<text x="432 441 450 459 468 477 486 495 504 513 522 531 540" y="166" fill="#e8ecf4">International</text>
-<path fill="#e8ecf4" d="M486 171h9v19h-9zM495 171h9v19h-9zM504 171h9v19h-9zM513 171h9v19h-9zM522 171h9v19h-9zM531 171h9v19h-9zM540 171h9v19h-9zM549 171h9v19h-9zM558 171h9v19h-9zM567 171h9v19h-9zM576 171h9v19h-9zM585 171h9v19h-9zM594 171h9v19h-9zM603 171h9v19h-9zM612 171h9v19h-9zM621 180h5v1h-5zM625 180h5v1h-5zM630 180h5v1h-5zM634 180h5v1h-5zM639 180h5v1h-5zM643 180h5v1h-5zM648 180h5v1h-5zM652 180h5v1h-5zM657 180h5v1h-5zM661 180h5v1h-5zM666 180h5v1h-5zM670 180h5v1h-5z"/>
-<text x="189 198 207 216 225" y="185" fill="#e8ecf4">Sound</text>
-<text x="243 252 261 270 279 288 297 306 315 324 333 342 351 360 369 378 387 396" y="185" fill="#e8ecf4">..................</text>
-<text x="432 441" y="185" fill="#e8ecf4">On</text>
-<text x="477" y="185" fill="#e8ecf4">[</text>
-<text x="675" y="185" fill="#e8ecf4">]</text>
-<text x="702 711 720" y="185" fill="#e8ecf4">70%</text>
-<path fill="#4c5059" d="M486 190h9v19h-9zM495 190h9v19h-9zM504 190h9v19h-9zM513 190h9v19h-9zM522 190h9v19h-9zM531 190h9v19h-9zM540 190h9v19h-9zM549 190h9v19h-9zM558 190h9v19h-9zM567 190h9v19h-9zM576 190h9v19h-9zM585 190h9v19h-9zM594 190h9v19h-9zM603 190h9v19h-9zM612 190h9v19h-9zM621 190h9v19h-9zM630 190h9v19h-9zM639 190h9v19h-9zM648 190h9v19h-9zM657 190h9v19h-9zM666 190h9v19h-9z"/>
-<text x="189 198 207 216 225" y="204" fill="#e8ecf4">Music</text>
-<text x="243 252 261 270 279 288 297 306 315 324 333 342 351 360 369 378 387 396" y="204" fill="#e8ecf4">..................</text>
-<text x="432 441 450" y="204" fill="#e8ecf4">Off</text>
-<text x="477" y="204" fill="#e8ecf4">[</text>
-<text x="675" y="204" fill="#e8ecf4">]</text>
-<text x="693 702 711 720" y="204" fill="#e8ecf4">100%</text>
-<text x="189 198 207 216 225 234 243 252 261 270 279" y="223" fill="#e8ecf4">Auto-finish</text>
-<text x="297 306 315 324 333 342 351 360 369 378 387 396" y="223" fill="#e8ecf4">............</text>
-<text x="432 441" y="223" fill="#e8ecf4">On</text>
+<rect x="198" y="76" width="297" height="19" fill="#ffd666"/>
+<text x="198" y="90" fill="#141820">►</text>
+<text x="216 225 234 243 252 261 270 279" y="90" fill="#141820">Language</text>
+<text x="297 306 315 324 333" y="90" fill="#141820">.....</text>
+<text x="351" y="90" fill="#141820">◄</text>
+<text x="369 378 387 396 405 414 423" y="90" fill="#141820">English</text>
+<text x="441 450 459 468" y="90" fill="#141820">(US)</text>
+<text x="486" y="90" fill="#141820">►</text>
+<text x="216 225 234 243 252" y="109" fill="#e8ecf4">Theme</text>
+<text x="270 279 288 297 306 315 324 333" y="109" fill="#e8ecf4">........</text>
+<text x="369 378 387 396" y="109" fill="#e8ecf4">Dark</text>
+<text x="216 225 234" y="128" fill="#e8ecf4">Low</text>
+<text x="252 261 270 279 288 297" y="128" fill="#e8ecf4">vision</text>
+<text x="315 324 333" y="128" fill="#e8ecf4">...</text>
+<text x="369 378 387" y="128" fill="#e8ecf4">Off</text>
+<text x="216 225 234 243" y="147" fill="#e8ecf4">Card</text>
+<text x="261 270 279 288" y="147" fill="#e8ecf4">size</text>
+<text x="306 315 324 333" y="147" fill="#e8ecf4">....</text>
+<text x="369 378 387 396" y="147" fill="#e8ecf4">Auto</text>
+<text x="216 225 234 243" y="166" fill="#e8ecf4">Face</text>
+<text x="261 270 279 288 297" y="166" fill="#e8ecf4">style</text>
+<text x="315 324 333" y="166" fill="#e8ecf4">...</text>
+<text x="369 378 387 396 405 414 423 432 441 450 459 468 477" y="166" fill="#e8ecf4">International</text>
+<path fill="#e8ecf4" d="M423 171h9v19h-9zM432 171h9v19h-9zM441 171h9v19h-9zM450 171h9v19h-9zM459 171h9v19h-9zM468 171h9v19h-9zM477 171h9v19h-9zM486 171h9v19h-9zM495 171h9v19h-9zM504 171h9v19h-9zM513 171h9v19h-9zM522 171h9v19h-9zM531 171h9v19h-9zM540 171h9v19h-9zM549 171h9v19h-9zM558 180h5v1h-5zM562 180h5v1h-5zM567 180h5v1h-5zM571 180h5v1h-5zM576 180h5v1h-5zM580 180h5v1h-5zM585 180h5v1h-5zM589 180h5v1h-5zM594 180h5v1h-5zM598 180h5v1h-5zM603 180h5v1h-5zM607 180h5v1h-5z"/>
+<text x="216 225 234 243 252" y="185" fill="#e8ecf4">Sound</text>
+<text x="270 279 288 297 306 315 324 333" y="185" fill="#e8ecf4">........</text>
+<text x="369 378" y="185" fill="#e8ecf4">On</text>
+<text x="414" y="185" fill="#e8ecf4">[</text>
+<text x="612" y="185" fill="#e8ecf4">]</text>
+<text x="639 648 657" y="185" fill="#e8ecf4">70%</text>
+<path fill="#4c5059" d="M423 190h9v19h-9zM432 190h9v19h-9zM441 190h9v19h-9zM450 190h9v19h-9zM459 190h9v19h-9zM468 190h9v19h-9zM477 190h9v19h-9zM486 190h9v19h-9zM495 190h9v19h-9zM504 190h9v19h-9zM513 190h9v19h-9zM522 190h9v19h-9zM531 190h9v19h-9zM540 190h9v19h-9zM549 190h9v19h-9zM558 190h9v19h-9zM567 190h9v19h-9zM576 190h9v19h-9zM585 190h9v19h-9zM594 190h9v19h-9zM603 190h9v19h-9z"/>
+<text x="216 225 234 243 252" y="204" fill="#e8ecf4">Music</text>
+<text x="270 279 288 297 306 315 324 333" y="204" fill="#e8ecf4">........</text>
+<text x="369 378 387" y="204" fill="#e8ecf4">Off</text>
+<text x="414" y="204" fill="#e8ecf4">[</text>
+<text x="612" y="204" fill="#e8ecf4">]</text>
+<text x="630 639 648 657" y="204" fill="#e8ecf4">100%</text>
+<text x="216 225 234 243 252 261 270 279 288 297 306" y="223" fill="#e8ecf4">Auto-finish</text>
+<text x="324 333" y="223" fill="#e8ecf4">..</text>
+<text x="369 378" y="223" fill="#e8ecf4">On</text>
 <rect x="126" y="247" width="639" height="19" fill="#287850"/>
 <text x="414 423 432 441 450 459 468" y="261" fill="#ecf6f0">Preview</text>
 <rect x="126" y="266" width="639" height="19" fill="#287850"/>

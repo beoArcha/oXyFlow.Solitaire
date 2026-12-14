@@ -4,58 +4,227 @@
 <rect width="900" height="646" fill="#181c26"/>
 <g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
 <text x="423 432 441 450 459 468" y="14" fill="#8cbeff">Logros</text>
-<text x="387" y="33" fill="#b8c2d6">0</text>
-<text x="405 414" y="33" fill="#b8c2d6">de</text>
-<text x="432" y="33" fill="#b8c2d6">5</text>
+<text x="378" y="33" fill="#b8c2d6">0</text>
+<text x="396 405" y="33" fill="#b8c2d6">de</text>
+<text x="423 432" y="33" fill="#b8c2d6">21</text>
 <text x="450 459 468 477 486 495 504 513" y="33" fill="#b8c2d6">logrados</text>
-<text x="171 180 189 198 207" y="71" fill="#b8c2d6">Logro</text>
-<text x="387 396 405 414 423 432 441 450 459" y="71" fill="#b8c2d6">Condición</text>
-<text x="630 639 648 657 666 675 684" y="71" fill="#b8c2d6">Logrado</text>
-<text x="702 711 720 729 738" y="71" fill="#b8c2d6">(UTC)</text>
-<rect x="126" y="76" width="621" height="19" fill="#ffd666"/>
-<text x="126" y="90" fill="#141820">►</text>
-<text x="144" y="90" fill="#141820">·</text>
-<text x="171 180 189 198 207 216 225" y="90" fill="#141820">Primera</text>
-<text x="243 252 261 270 279 288 297" y="90" fill="#141820">partida</text>
-<text x="387 396 405 414 423 432" y="90" fill="#141820">Inicia</text>
-<text x="450 459" y="90" fill="#141820">tu</text>
-<text x="477 486 495 504 513 522 531" y="90" fill="#141820">primera</text>
-<text x="549 558 567 576 585 594 603" y="90" fill="#141820">partida</text>
-<text x="630 639 648" y="90" fill="#141820">Aún</text>
-<text x="666 675" y="90" fill="#141820">no</text>
-<text x="144" y="109" fill="#b8c2d6">·</text>
-<text x="171 180 189 198 207 216 225" y="109" fill="#b8c2d6">Primera</text>
-<text x="243 252 261 270 279 288 297 306" y="109" fill="#b8c2d6">victoria</text>
-<text x="387 396 405 414" y="109" fill="#b8c2d6">Gana</text>
-<text x="432 441 450" y="109" fill="#b8c2d6">una</text>
-<text x="468 477 486 495 504 513 522" y="109" fill="#b8c2d6">partida</text>
-<text x="630 639 648" y="109" fill="#b8c2d6">Aún</text>
-<text x="666 675" y="109" fill="#b8c2d6">no</text>
-<text x="144" y="128" fill="#b8c2d6">·</text>
-<text x="171 180 189 198 207 216" y="128" fill="#b8c2d6">Primer</text>
-<text x="234 243 252 261 270 279 288 297" y="128" fill="#b8c2d6">reinicio</text>
-<text x="387 396 405 414 423 432 441 450" y="128" fill="#b8c2d6">Reinicia</text>
-<text x="468 477 486" y="128" fill="#b8c2d6">una</text>
-<text x="504 513 522 531 540 549 558" y="128" fill="#b8c2d6">partida</text>
-<text x="630 639 648" y="128" fill="#b8c2d6">Aún</text>
-<text x="666 675" y="128" fill="#b8c2d6">no</text>
-<text x="144" y="147" fill="#b8c2d6">·</text>
-<text x="171 180 189 198 207 216 225 234" y="147" fill="#b8c2d6">Victoria</text>
-<text x="252 261 270 279" y="147" fill="#b8c2d6">tras</text>
-<text x="297 306 315 324 333 342 351 360" y="147" fill="#b8c2d6">reinicio</text>
-<text x="387 396 405 414" y="147" fill="#b8c2d6">Gana</text>
-<text x="432 441 450 459" y="147" fill="#b8c2d6">tras</text>
-<text x="477 486 495 504 513 522 531 540 549" y="147" fill="#b8c2d6">reiniciar</text>
-<text x="630 639 648" y="147" fill="#b8c2d6">Aún</text>
-<text x="666 675" y="147" fill="#b8c2d6">no</text>
-<text x="144" y="166" fill="#b8c2d6">·</text>
-<text x="171 180 189 198" y="166" fill="#b8c2d6">Diez</text>
-<text x="216 225 234 243 252 261 270 279 288" y="166" fill="#b8c2d6">victorias</text>
-<text x="387 396 405 414" y="166" fill="#b8c2d6">Gana</text>
-<text x="432 441" y="166" fill="#b8c2d6">10</text>
-<text x="459 468 477 486 495 504 513 522" y="166" fill="#b8c2d6">partidas</text>
-<text x="630 639 648" y="166" fill="#b8c2d6">Aún</text>
-<text x="666 675" y="166" fill="#b8c2d6">no</text>
+<text x="72 81 90 99 108" y="71" fill="#b8c2d6">Logro</text>
+<text x="351 360 369 378 387 396 405 414 423" y="71" fill="#b8c2d6">Condición</text>
+<text x="711 720 729 738 747 756 765" y="71" fill="#b8c2d6">Logrado</text>
+<text x="783 792 801 810 819" y="71" fill="#b8c2d6">(UTC)</text>
+<rect x="27" y="76" width="828" height="19" fill="#ffd666"/>
+<text x="27" y="90" fill="#141820">►</text>
+<text x="45" y="90" fill="#141820">·</text>
+<text x="72 81 90 99 108 117 126" y="90" fill="#141820">Primera</text>
+<text x="144 153 162 171 180 189 198" y="90" fill="#141820">partida</text>
+<text x="351 360 369 378 387 396" y="90" fill="#141820">Inicia</text>
+<text x="414 423" y="90" fill="#141820">tu</text>
+<text x="441 450 459 468 477 486 495" y="90" fill="#141820">primera</text>
+<text x="513 522 531 540 549 558 567" y="90" fill="#141820">partida</text>
+<text x="711 720 729" y="90" fill="#141820">Aún</text>
+<text x="747 756" y="90" fill="#141820">no</text>
+<text x="45" y="109" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="109" fill="#b8c2d6">Primera</text>
+<text x="144 153 162 171 180 189 198 207" y="109" fill="#b8c2d6">victoria</text>
+<text x="351 360 369 378" y="109" fill="#b8c2d6">Gana</text>
+<text x="396 405 414" y="109" fill="#b8c2d6">una</text>
+<text x="432 441 450 459 468 477 486" y="109" fill="#b8c2d6">partida</text>
+<text x="711 720 729" y="109" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="109" fill="#b8c2d6">no</text>
+<text x="45" y="128" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117" y="128" fill="#b8c2d6">Primer</text>
+<text x="135 144 153 162 171 180 189 198" y="128" fill="#b8c2d6">reinicio</text>
+<text x="351 360 369 378 387 396 405 414" y="128" fill="#b8c2d6">Reinicia</text>
+<text x="432 441 450" y="128" fill="#b8c2d6">una</text>
+<text x="468 477 486 495 504 513 522" y="128" fill="#b8c2d6">partida</text>
+<text x="711 720 729" y="128" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="128" fill="#b8c2d6">no</text>
+<text x="45" y="147" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126 135" y="147" fill="#b8c2d6">Victoria</text>
+<text x="153 162 171 180" y="147" fill="#b8c2d6">tras</text>
+<text x="198 207 216 225 234 243 252 261" y="147" fill="#b8c2d6">reinicio</text>
+<text x="351 360 369 378" y="147" fill="#b8c2d6">Gana</text>
+<text x="396 405 414 423" y="147" fill="#b8c2d6">tras</text>
+<text x="441 450 459 468 477 486 495 504 513" y="147" fill="#b8c2d6">reiniciar</text>
+<text x="711 720 729" y="147" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="147" fill="#b8c2d6">no</text>
+<text x="45" y="166" fill="#b8c2d6">·</text>
+<text x="72 81 90 99" y="166" fill="#b8c2d6">Diez</text>
+<text x="117 126 135 144 153 162 171 180 189" y="166" fill="#b8c2d6">victorias</text>
+<text x="351 360 369 378" y="166" fill="#b8c2d6">Gana</text>
+<text x="396 405" y="166" fill="#b8c2d6">10</text>
+<text x="423 432 441 450 459 468 477 486" y="166" fill="#b8c2d6">partidas</text>
+<text x="711 720 729" y="166" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="166" fill="#b8c2d6">no</text>
+<text x="45" y="185" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="185" fill="#b8c2d6">Familia</text>
+<text x="144 153 162 171 180 189 198 207" y="185" fill="#b8c2d6">Klondike</text>
+<text x="225 234 243 252 261 270" y="185" fill="#b8c2d6">ganada</text>
+<text x="351 360 369 378" y="185" fill="#b8c2d6">Gana</text>
+<text x="396 405 414 423" y="185" fill="#b8c2d6">cada</text>
+<text x="441 450 459 468 477 486 495 504" y="185" fill="#b8c2d6">variante</text>
+<text x="522 531" y="185" fill="#b8c2d6">de</text>
+<text x="549 558 567 576 585 594 603 612" y="185" fill="#b8c2d6">Klondike</text>
+<text x="711 720 729" y="185" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="185" fill="#b8c2d6">no</text>
+<text x="45" y="204" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="204" fill="#b8c2d6">Familia</text>
+<text x="144 153 162 171 180 189" y="204" fill="#b8c2d6">Spider</text>
+<text x="207 216 225 234 243 252" y="204" fill="#b8c2d6">ganada</text>
+<text x="351 360 369 378" y="204" fill="#b8c2d6">Gana</text>
+<text x="396 405 414 423" y="204" fill="#b8c2d6">cada</text>
+<text x="441 450 459 468 477 486 495 504" y="204" fill="#b8c2d6">variante</text>
+<text x="522 531" y="204" fill="#b8c2d6">de</text>
+<text x="549 558 567 576 585 594" y="204" fill="#b8c2d6">Spider</text>
+<text x="711 720 729" y="204" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="204" fill="#b8c2d6">no</text>
+<text x="45" y="223" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="223" fill="#b8c2d6">Familia</text>
+<text x="144 153 162 171 180 189 198 207" y="223" fill="#b8c2d6">FreeCell</text>
+<text x="225 234 243 252 261 270" y="223" fill="#b8c2d6">ganada</text>
+<text x="351 360 369 378" y="223" fill="#b8c2d6">Gana</text>
+<text x="396 405 414 423" y="223" fill="#b8c2d6">cada</text>
+<text x="441 450 459 468 477 486 495 504" y="223" fill="#b8c2d6">variante</text>
+<text x="522 531" y="223" fill="#b8c2d6">de</text>
+<text x="549 558 567 576 585 594 603 612" y="223" fill="#b8c2d6">FreeCell</text>
+<text x="711 720 729" y="223" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="223" fill="#b8c2d6">no</text>
+<text x="45" y="242" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="242" fill="#b8c2d6">Familia</text>
+<text x="144 153 162 171 180 189 198 207" y="242" fill="#b8c2d6">Pirámide</text>
+<text x="225 234 243 252 261 270" y="242" fill="#b8c2d6">ganada</text>
+<text x="351 360 369 378" y="242" fill="#b8c2d6">Gana</text>
+<text x="396 405 414 423" y="242" fill="#b8c2d6">cada</text>
+<text x="441 450 459 468 477 486 495 504" y="242" fill="#b8c2d6">variante</text>
+<text x="522 531" y="242" fill="#b8c2d6">de</text>
+<text x="549 558 567 576 585 594 603 612" y="242" fill="#b8c2d6">Pirámide</text>
+<text x="711 720 729" y="242" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="242" fill="#b8c2d6">no</text>
+<text x="45" y="261" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="261" fill="#b8c2d6">Familia</text>
+<text x="144 153 162 171 180" y="261" fill="#b8c2d6">Yukon</text>
+<text x="198 207 216 225 234 243" y="261" fill="#b8c2d6">ganada</text>
+<text x="351 360 369 378" y="261" fill="#b8c2d6">Gana</text>
+<text x="396 405 414 423" y="261" fill="#b8c2d6">cada</text>
+<text x="441 450 459 468 477 486 495 504" y="261" fill="#b8c2d6">variante</text>
+<text x="522 531" y="261" fill="#b8c2d6">de</text>
+<text x="549 558 567 576 585" y="261" fill="#b8c2d6">Yukon</text>
+<text x="711 720 729" y="261" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="261" fill="#b8c2d6">no</text>
+<text x="45" y="280" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="280" fill="#b8c2d6">Familia</text>
+<text x="144 153 162 171 180 189 198 207 216" y="280" fill="#b8c2d6">Escorpión</text>
+<text x="234 243 252 261 270 279" y="280" fill="#b8c2d6">ganada</text>
+<text x="351 360 369 378" y="280" fill="#b8c2d6">Gana</text>
+<text x="396 405 414 423" y="280" fill="#b8c2d6">cada</text>
+<text x="441 450 459 468 477 486 495 504" y="280" fill="#b8c2d6">variante</text>
+<text x="522 531" y="280" fill="#b8c2d6">de</text>
+<text x="549 558 567 576 585 594 603 612 621" y="280" fill="#b8c2d6">Escorpión</text>
+<text x="711 720 729" y="280" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="280" fill="#b8c2d6">no</text>
+<text x="45" y="299" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="299" fill="#b8c2d6">Familia</text>
+<text x="144 153 162 171" y="299" fill="#b8c2d6">Golf</text>
+<text x="189 198 207 216 225 234" y="299" fill="#b8c2d6">ganada</text>
+<text x="351 360 369 378" y="299" fill="#b8c2d6">Gana</text>
+<text x="396 405 414 423" y="299" fill="#b8c2d6">cada</text>
+<text x="441 450 459 468 477 486 495 504" y="299" fill="#b8c2d6">variante</text>
+<text x="522 531" y="299" fill="#b8c2d6">de</text>
+<text x="549 558 567 576" y="299" fill="#b8c2d6">Golf</text>
+<text x="711 720 729" y="299" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="299" fill="#b8c2d6">no</text>
+<text x="45" y="318" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="318" fill="#b8c2d6">Familia</text>
+<text x="144 153 162 171 180 189 198 207" y="318" fill="#b8c2d6">TriPeaks</text>
+<text x="225 234 243 252 261 270" y="318" fill="#b8c2d6">ganada</text>
+<text x="351 360 369 378" y="318" fill="#b8c2d6">Gana</text>
+<text x="396 405 414 423" y="318" fill="#b8c2d6">cada</text>
+<text x="441 450 459 468 477 486 495 504" y="318" fill="#b8c2d6">variante</text>
+<text x="522 531" y="318" fill="#b8c2d6">de</text>
+<text x="549 558 567 576 585 594 603 612" y="318" fill="#b8c2d6">TriPeaks</text>
+<text x="711 720 729" y="318" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="318" fill="#b8c2d6">no</text>
+<text x="45" y="337" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108" y="337" fill="#b8c2d6">Todas</text>
+<text x="126 135 144" y="337" fill="#b8c2d6">las</text>
+<text x="162 171 180 189 198 207 216 225 234" y="337" fill="#b8c2d6">variantes</text>
+<text x="252 261 270 279 288 297 306 315 324" y="337" fill="#b8c2d6">iniciadas</text>
+<text x="351 360 369 378 387 396" y="337" fill="#b8c2d6">Inicia</text>
+<text x="414 423 432 441" y="337" fill="#b8c2d6">cada</text>
+<text x="459 468 477 486 495 504 513 522" y="337" fill="#b8c2d6">variante</text>
+<text x="540 549" y="337" fill="#b8c2d6">al</text>
+<text x="567 576 585 594 603" y="337" fill="#b8c2d6">menos</text>
+<text x="621 630 639" y="337" fill="#b8c2d6">una</text>
+<text x="657 666 675" y="337" fill="#b8c2d6">vez</text>
+<text x="711 720 729" y="337" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="337" fill="#b8c2d6">no</text>
+<text x="45" y="356" fill="#b8c2d6">·</text>
+<text x="72 81 90 99" y="356" fill="#b8c2d6">Tres</text>
+<text x="117 126 135 144 153 162 171 180 189" y="356" fill="#b8c2d6">victorias</text>
+<text x="207 216 225 234 243 252 261 270" y="356" fill="#b8c2d6">seguidas</text>
+<text x="351 360 369 378" y="356" fill="#b8c2d6">Gana</text>
+<text x="396" y="356" fill="#b8c2d6">3</text>
+<text x="414 423 432 441 450 459 468 477" y="356" fill="#b8c2d6">partidas</text>
+<text x="495 504 513 522 531 540 549 558" y="356" fill="#b8c2d6">seguidas</text>
+<text x="711 720 729" y="356" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="356" fill="#b8c2d6">no</text>
+<text x="45" y="375" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108" y="375" fill="#b8c2d6">Cinco</text>
+<text x="126 135 144 153 162 171 180 189 198" y="375" fill="#b8c2d6">victorias</text>
+<text x="216 225 234 243 252 261 270 279" y="375" fill="#b8c2d6">seguidas</text>
+<text x="351 360 369 378" y="375" fill="#b8c2d6">Gana</text>
+<text x="396" y="375" fill="#b8c2d6">5</text>
+<text x="414 423 432 441 450 459 468 477" y="375" fill="#b8c2d6">partidas</text>
+<text x="495 504 513 522 531 540 549 558" y="375" fill="#b8c2d6">seguidas</text>
+<text x="711 720 729" y="375" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="375" fill="#b8c2d6">no</text>
+<text x="45" y="394" fill="#b8c2d6">·</text>
+<text x="72 81 90 99" y="394" fill="#b8c2d6">Diez</text>
+<text x="117 126 135 144 153 162 171 180 189" y="394" fill="#b8c2d6">victorias</text>
+<text x="207 216 225 234 243 252 261 270" y="394" fill="#b8c2d6">seguidas</text>
+<text x="351 360 369 378" y="394" fill="#b8c2d6">Gana</text>
+<text x="396 405" y="394" fill="#b8c2d6">10</text>
+<text x="423 432 441 450 459 468 477 486" y="394" fill="#b8c2d6">partidas</text>
+<text x="504 513 522 531 540 549 558 567" y="394" fill="#b8c2d6">seguidas</text>
+<text x="711 720 729" y="394" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="394" fill="#b8c2d6">no</text>
+<text x="45" y="413" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126 135 144" y="413" fill="#b8c2d6">Cincuenta</text>
+<text x="162 171 180 189 198 207 216 225 234" y="413" fill="#b8c2d6">victorias</text>
+<text x="351 360 369 378" y="413" fill="#b8c2d6">Gana</text>
+<text x="396 405" y="413" fill="#b8c2d6">50</text>
+<text x="423 432 441 450 459 468 477 486" y="413" fill="#b8c2d6">partidas</text>
+<text x="711 720 729" y="413" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="413" fill="#b8c2d6">no</text>
+<text x="45" y="432" fill="#b8c2d6">·</text>
+<text x="72 81 90 99" y="432" fill="#b8c2d6">Cien</text>
+<text x="117 126 135 144 153 162 171 180 189" y="432" fill="#b8c2d6">victorias</text>
+<text x="351 360 369 378" y="432" fill="#b8c2d6">Gana</text>
+<text x="396 405 414" y="432" fill="#b8c2d6">100</text>
+<text x="432 441 450 459 468 477 486 495" y="432" fill="#b8c2d6">partidas</text>
+<text x="711 720 729" y="432" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="432" fill="#b8c2d6">no</text>
+<text x="45" y="451" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126 135 144 153" y="451" fill="#b8c2d6">Quinientas</text>
+<text x="171 180 189 198 207 216 225 234 243" y="451" fill="#b8c2d6">victorias</text>
+<text x="351 360 369 378" y="451" fill="#b8c2d6">Gana</text>
+<text x="396 405 414" y="451" fill="#b8c2d6">500</text>
+<text x="432 441 450 459 468 477 486 495" y="451" fill="#b8c2d6">partidas</text>
+<text x="711 720 729" y="451" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="451" fill="#b8c2d6">no</text>
+<text x="45" y="470" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126 135" y="470" fill="#b8c2d6">Victoria</text>
+<text x="153 162 171" y="470" fill="#b8c2d6">sin</text>
+<text x="189 198 207 216 225" y="470" fill="#b8c2d6">ayuda</text>
+<text x="351 360 369 378" y="470" fill="#b8c2d6">Gana</text>
+<text x="396 405 414" y="470" fill="#b8c2d6">una</text>
+<text x="432 441 450 459 468 477 486" y="470" fill="#b8c2d6">partida</text>
+<text x="504 513 522" y="470" fill="#b8c2d6">sin</text>
+<text x="540 549 558 567 576" y="470" fill="#b8c2d6">pista</text>
+<text x="594 603" y="470" fill="#b8c2d6">ni</text>
+<text x="621 630 639 648 657 666 675 684" y="470" fill="#b8c2d6">deshacer</text>
+<text x="711 720 729" y="470" fill="#b8c2d6">Aún</text>
+<text x="747 756" y="470" fill="#b8c2d6">no</text>
 <text x="414" y="622" fill="#8cbeff">[</text>
 <text x="432 441 450 459 468 477" y="622" fill="#8cbeff">Volver</text>
 <text x="495" y="622" fill="#8cbeff">]</text>

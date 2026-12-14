@@ -20,6 +20,9 @@
 <text x="774 783 792" y="14" fill="#8cbeff">del</text>
 <text x="810 819 828 837 846 855" y="14" fill="#8cbeff">mazzo:</text>
 <text x="873" y="14" fill="#8cbeff">0</text>
+<text x="945" y="14" fill="#96e6a0">☺</text>
+<text x="963 972 981 990 999" y="14" fill="#96e6a0">Prima</text>
+<text x="1017 1026 1035 1044 1053 1062 1071" y="14" fill="#96e6a0">partita</text>
 <rect x="0" y="19" width="171" height="19" fill="#287850"/>
 <rect x="171" y="19" width="81" height="19" fill="#b8d0f8"/>
 <rect x="252" y="19" width="828" height="19" fill="#287850"/>

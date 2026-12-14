@@ -4,57 +4,222 @@
 <rect width="900" height="646" fill="#181c26"/>
 <g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
 <text x="405 414 423 432 441 450 459 468 477 486 495" y="14" fill="#8cbeff">Osiągnięcia</text>
-<text x="396 405 414 423 432 441 450" y="33" fill="#b8c2d6">Zdobyto</text>
-<text x="468" y="33" fill="#b8c2d6">0</text>
-<text x="486" y="33" fill="#b8c2d6">z</text>
-<text x="504" y="33" fill="#b8c2d6">5</text>
-<text x="162 171 180 189 198 207 216 225 234 243 252" y="71" fill="#b8c2d6">Osiągnięcie</text>
-<text x="360 369 378 387 396 405 414" y="71" fill="#b8c2d6">Warunek</text>
-<text x="639 648 657 666 675 684 693" y="71" fill="#b8c2d6">Zdobyto</text>
-<text x="711 720 729 738 747" y="71" fill="#b8c2d6">(UTC)</text>
-<rect x="117" y="76" width="639" height="19" fill="#ffd666"/>
-<text x="117" y="90" fill="#141820">►</text>
-<text x="135" y="90" fill="#141820">·</text>
-<text x="162 171 180 189 198 207 216 225" y="90" fill="#141820">Pierwsza</text>
-<text x="243 252 261" y="90" fill="#141820">gra</text>
-<text x="360 369 378 387 396 405 414 423 432 441" y="90" fill="#141820">Rozpocznij</text>
-<text x="459 468 477 486 495" y="90" fill="#141820">swoją</text>
-<text x="513 522 531 540 549 558 567 576" y="90" fill="#141820">pierwszą</text>
-<text x="594 603 612" y="90" fill="#141820">grę</text>
-<text x="639 648 657 666 675 684 693" y="90" fill="#141820">Jeszcze</text>
-<text x="711 720 729" y="90" fill="#141820">nie</text>
-<text x="135" y="109" fill="#b8c2d6">·</text>
-<text x="162 171 180 189 198 207 216 225" y="109" fill="#b8c2d6">Pierwsza</text>
-<text x="243 252 261 270 279 288 297" y="109" fill="#b8c2d6">wygrana</text>
-<text x="360 369 378 387 396 405" y="109" fill="#b8c2d6">Wygraj</text>
-<text x="423 432 441" y="109" fill="#b8c2d6">grę</text>
-<text x="639 648 657 666 675 684 693" y="109" fill="#b8c2d6">Jeszcze</text>
-<text x="711 720 729" y="109" fill="#b8c2d6">nie</text>
-<text x="135" y="128" fill="#b8c2d6">·</text>
-<text x="162 171 180 189 198 207 216 225" y="128" fill="#b8c2d6">Pierwszy</text>
-<text x="243 252 261 270 279 288 297" y="128" fill="#b8c2d6">restart</text>
-<text x="360 369 378 387 396 405 414 423 432 441" y="128" fill="#b8c2d6">Zrestartuj</text>
-<text x="459 468 477" y="128" fill="#b8c2d6">grę</text>
-<text x="639 648 657 666 675 684 693" y="128" fill="#b8c2d6">Jeszcze</text>
-<text x="711 720 729" y="128" fill="#b8c2d6">nie</text>
-<text x="135" y="147" fill="#b8c2d6">·</text>
-<text x="162 171 180 189 198 207 216" y="147" fill="#b8c2d6">Wygrana</text>
-<text x="234 243" y="147" fill="#b8c2d6">po</text>
-<text x="261 270 279 288 297 306 315 324 333" y="147" fill="#b8c2d6">restarcie</text>
-<text x="360 369 378 387 396 405" y="147" fill="#b8c2d6">Wygraj</text>
-<text x="423 432 441" y="147" fill="#b8c2d6">grę</text>
-<text x="459 468" y="147" fill="#b8c2d6">po</text>
-<text x="486 495 504 513 522 531 540 549 558" y="147" fill="#b8c2d6">restarcie</text>
-<text x="639 648 657 666 675 684 693" y="147" fill="#b8c2d6">Jeszcze</text>
-<text x="711 720 729" y="147" fill="#b8c2d6">nie</text>
-<text x="135" y="166" fill="#b8c2d6">·</text>
-<text x="162 171 180 189 198 207 216 225" y="166" fill="#b8c2d6">Dziesięć</text>
-<text x="243 252 261 270 279 288 297 306 315" y="166" fill="#b8c2d6">wygranych</text>
-<text x="360 369 378 387 396 405" y="166" fill="#b8c2d6">Wygraj</text>
-<text x="423 432" y="166" fill="#b8c2d6">10</text>
-<text x="450 459 468 477" y="166" fill="#b8c2d6">gier</text>
-<text x="639 648 657 666 675 684 693" y="166" fill="#b8c2d6">Jeszcze</text>
-<text x="711 720 729" y="166" fill="#b8c2d6">nie</text>
+<text x="387 396 405 414 423 432 441" y="33" fill="#b8c2d6">Zdobyto</text>
+<text x="459" y="33" fill="#b8c2d6">0</text>
+<text x="477" y="33" fill="#b8c2d6">z</text>
+<text x="495 504" y="33" fill="#b8c2d6">21</text>
+<text x="72 81 90 99 108 117 126 135 144 153 162" y="71" fill="#b8c2d6">Osiągnięcie</text>
+<text x="324 333 342 351 360 369 378" y="71" fill="#b8c2d6">Warunek</text>
+<text x="702 711 720 729 738 747 756" y="71" fill="#b8c2d6">Zdobyto</text>
+<text x="774 783 792 801 810" y="71" fill="#b8c2d6">(UTC)</text>
+<rect x="27" y="76" width="819" height="19" fill="#ffd666"/>
+<text x="27" y="90" fill="#141820">►</text>
+<text x="45" y="90" fill="#141820">·</text>
+<text x="72 81 90 99 108 117 126 135" y="90" fill="#141820">Pierwsza</text>
+<text x="153 162 171" y="90" fill="#141820">gra</text>
+<text x="324 333 342 351 360 369 378 387 396 405" y="90" fill="#141820">Rozpocznij</text>
+<text x="423 432 441 450 459" y="90" fill="#141820">swoją</text>
+<text x="477 486 495 504 513 522 531 540" y="90" fill="#141820">pierwszą</text>
+<text x="558 567 576" y="90" fill="#141820">grę</text>
+<text x="702 711 720 729 738 747 756" y="90" fill="#141820">Jeszcze</text>
+<text x="774 783 792" y="90" fill="#141820">nie</text>
+<text x="45" y="109" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126 135" y="109" fill="#b8c2d6">Pierwsza</text>
+<text x="153 162 171 180 189 198 207" y="109" fill="#b8c2d6">wygrana</text>
+<text x="324 333 342 351 360 369" y="109" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405" y="109" fill="#b8c2d6">grę</text>
+<text x="702 711 720 729 738 747 756" y="109" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="109" fill="#b8c2d6">nie</text>
+<text x="45" y="128" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126 135" y="128" fill="#b8c2d6">Pierwszy</text>
+<text x="153 162 171 180 189 198 207" y="128" fill="#b8c2d6">restart</text>
+<text x="324 333 342 351 360 369 378 387 396 405" y="128" fill="#b8c2d6">Zrestartuj</text>
+<text x="423 432 441" y="128" fill="#b8c2d6">grę</text>
+<text x="702 711 720 729 738 747 756" y="128" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="128" fill="#b8c2d6">nie</text>
+<text x="45" y="147" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="147" fill="#b8c2d6">Wygrana</text>
+<text x="144 153" y="147" fill="#b8c2d6">po</text>
+<text x="171 180 189 198 207 216 225 234 243" y="147" fill="#b8c2d6">restarcie</text>
+<text x="324 333 342 351 360 369" y="147" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405" y="147" fill="#b8c2d6">grę</text>
+<text x="423 432" y="147" fill="#b8c2d6">po</text>
+<text x="450 459 468 477 486 495 504 513 522" y="147" fill="#b8c2d6">restarcie</text>
+<text x="702 711 720 729 738 747 756" y="147" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="147" fill="#b8c2d6">nie</text>
+<text x="45" y="166" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126 135" y="166" fill="#b8c2d6">Dziesięć</text>
+<text x="153 162 171 180 189 198 207 216 225" y="166" fill="#b8c2d6">wygranych</text>
+<text x="324 333 342 351 360 369" y="166" fill="#b8c2d6">Wygraj</text>
+<text x="387 396" y="166" fill="#b8c2d6">10</text>
+<text x="414 423 432 441" y="166" fill="#b8c2d6">gier</text>
+<text x="702 711 720 729 738 747 756" y="166" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="166" fill="#b8c2d6">nie</text>
+<text x="45" y="185" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="185" fill="#b8c2d6">Wygrana</text>
+<text x="144 153 162 171 180 189 198" y="185" fill="#b8c2d6">rodzina</text>
+<text x="216 225 234 243 252 261 270 279" y="185" fill="#b8c2d6">Klondike</text>
+<text x="324 333 342 351 360 369" y="185" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405 414 423" y="185" fill="#b8c2d6">każdy</text>
+<text x="441 450 459 468 477 486 495" y="185" fill="#b8c2d6">wariant</text>
+<text x="513 522 531 540 549 558 567 576" y="185" fill="#b8c2d6">Klondike</text>
+<text x="702 711 720 729 738 747 756" y="185" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="185" fill="#b8c2d6">nie</text>
+<text x="45" y="204" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="204" fill="#b8c2d6">Wygrana</text>
+<text x="144 153 162 171 180 189 198" y="204" fill="#b8c2d6">rodzina</text>
+<text x="216 225 234 243 252 261" y="204" fill="#b8c2d6">Pająka</text>
+<text x="324 333 342 351 360 369" y="204" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405 414 423" y="204" fill="#b8c2d6">każdy</text>
+<text x="441 450 459 468 477 486 495" y="204" fill="#b8c2d6">wariant</text>
+<text x="513 522 531 540 549 558" y="204" fill="#b8c2d6">Pająka</text>
+<text x="702 711 720 729 738 747 756" y="204" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="204" fill="#b8c2d6">nie</text>
+<text x="45" y="223" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="223" fill="#b8c2d6">Wygrana</text>
+<text x="144 153 162 171 180 189 198" y="223" fill="#b8c2d6">rodzina</text>
+<text x="216 225 234 243 252 261 270 279" y="223" fill="#b8c2d6">FreeCell</text>
+<text x="324 333 342 351 360 369" y="223" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405 414 423" y="223" fill="#b8c2d6">każdy</text>
+<text x="441 450 459 468 477 486 495" y="223" fill="#b8c2d6">wariant</text>
+<text x="513 522 531 540 549 558 567 576" y="223" fill="#b8c2d6">FreeCell</text>
+<text x="702 711 720 729 738 747 756" y="223" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="223" fill="#b8c2d6">nie</text>
+<text x="45" y="242" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="242" fill="#b8c2d6">Wygrana</text>
+<text x="144 153 162 171 180 189 198" y="242" fill="#b8c2d6">rodzina</text>
+<text x="216 225 234 243 252 261 270 279" y="242" fill="#b8c2d6">Piramidy</text>
+<text x="324 333 342 351 360 369" y="242" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405 414 423" y="242" fill="#b8c2d6">każdy</text>
+<text x="441 450 459 468 477 486 495" y="242" fill="#b8c2d6">wariant</text>
+<text x="513 522 531 540 549 558 567 576" y="242" fill="#b8c2d6">Piramidy</text>
+<text x="702 711 720 729 738 747 756" y="242" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="242" fill="#b8c2d6">nie</text>
+<text x="45" y="261" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="261" fill="#b8c2d6">Wygrana</text>
+<text x="144 153 162 171 180 189 198" y="261" fill="#b8c2d6">rodzina</text>
+<text x="216 225 234 243 252" y="261" fill="#b8c2d6">Yukon</text>
+<text x="324 333 342 351 360 369" y="261" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405 414 423" y="261" fill="#b8c2d6">każdy</text>
+<text x="441 450 459 468 477 486 495" y="261" fill="#b8c2d6">wariant</text>
+<text x="513 522 531 540 549" y="261" fill="#b8c2d6">Yukon</text>
+<text x="702 711 720 729 738 747 756" y="261" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="261" fill="#b8c2d6">nie</text>
+<text x="45" y="280" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="280" fill="#b8c2d6">Wygrana</text>
+<text x="144 153 162 171 180 189 198" y="280" fill="#b8c2d6">rodzina</text>
+<text x="216 225 234 243 252 261 270 279 288" y="280" fill="#b8c2d6">Skorpiona</text>
+<text x="324 333 342 351 360 369" y="280" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405 414 423" y="280" fill="#b8c2d6">każdy</text>
+<text x="441 450 459 468 477 486 495" y="280" fill="#b8c2d6">wariant</text>
+<text x="513 522 531 540 549 558 567 576 585" y="280" fill="#b8c2d6">Skorpiona</text>
+<text x="702 711 720 729 738 747 756" y="280" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="280" fill="#b8c2d6">nie</text>
+<text x="45" y="299" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="299" fill="#b8c2d6">Wygrana</text>
+<text x="144 153 162 171 180 189 198" y="299" fill="#b8c2d6">rodzina</text>
+<text x="216 225 234 243 252" y="299" fill="#b8c2d6">Golfa</text>
+<text x="324 333 342 351 360 369" y="299" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405 414 423" y="299" fill="#b8c2d6">każdy</text>
+<text x="441 450 459 468 477 486 495" y="299" fill="#b8c2d6">wariant</text>
+<text x="513 522 531 540 549" y="299" fill="#b8c2d6">Golfa</text>
+<text x="702 711 720 729 738 747 756" y="299" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="299" fill="#b8c2d6">nie</text>
+<text x="45" y="318" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="318" fill="#b8c2d6">Wygrana</text>
+<text x="144 153 162 171 180 189 198" y="318" fill="#b8c2d6">rodzina</text>
+<text x="216 225 234 243 252 261 270 279" y="318" fill="#b8c2d6">TriPeaks</text>
+<text x="324 333 342 351 360 369" y="318" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405 414 423" y="318" fill="#b8c2d6">każdy</text>
+<text x="441 450 459 468 477 486 495" y="318" fill="#b8c2d6">wariant</text>
+<text x="513 522 531 540 549 558 567 576" y="318" fill="#b8c2d6">TriPeaks</text>
+<text x="702 711 720 729 738 747 756" y="318" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="318" fill="#b8c2d6">nie</text>
+<text x="45" y="337" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108" y="337" fill="#b8c2d6">Każdy</text>
+<text x="126 135 144 153 162 171 180" y="337" fill="#b8c2d6">wariant</text>
+<text x="198 207 216 225 234 243 252 261 270 279" y="337" fill="#b8c2d6">rozpoczęty</text>
+<text x="324 333 342 351 360 369 378 387 396 405" y="337" fill="#b8c2d6">Rozpocznij</text>
+<text x="423 432 441 450 459" y="337" fill="#b8c2d6">każdy</text>
+<text x="477 486 495 504 513 522 531" y="337" fill="#b8c2d6">wariant</text>
+<text x="549 558" y="337" fill="#b8c2d6">co</text>
+<text x="576 585 594 603 612 621 630 639" y="337" fill="#b8c2d6">najmniej</text>
+<text x="657 666 675" y="337" fill="#b8c2d6">raz</text>
+<text x="702 711 720 729 738 747 756" y="337" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="337" fill="#b8c2d6">nie</text>
+<text x="45" y="356" fill="#b8c2d6">·</text>
+<text x="72 81 90 99" y="356" fill="#b8c2d6">Trzy</text>
+<text x="117 126 135 144 153 162 171" y="356" fill="#b8c2d6">wygrane</text>
+<text x="189" y="356" fill="#b8c2d6">z</text>
+<text x="207 216 225 234 243" y="356" fill="#b8c2d6">rzędu</text>
+<text x="324 333 342 351 360 369" y="356" fill="#b8c2d6">Wygraj</text>
+<text x="387" y="356" fill="#b8c2d6">3</text>
+<text x="405 414 423" y="356" fill="#b8c2d6">gry</text>
+<text x="441" y="356" fill="#b8c2d6">z</text>
+<text x="459 468 477 486 495" y="356" fill="#b8c2d6">rzędu</text>
+<text x="702 711 720 729 738 747 756" y="356" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="356" fill="#b8c2d6">nie</text>
+<text x="45" y="375" fill="#b8c2d6">·</text>
+<text x="72 81 90 99" y="375" fill="#b8c2d6">Pięć</text>
+<text x="117 126 135 144 153 162 171 180 189" y="375" fill="#b8c2d6">wygranych</text>
+<text x="207" y="375" fill="#b8c2d6">z</text>
+<text x="225 234 243 252 261" y="375" fill="#b8c2d6">rzędu</text>
+<text x="324 333 342 351 360 369" y="375" fill="#b8c2d6">Wygraj</text>
+<text x="387" y="375" fill="#b8c2d6">5</text>
+<text x="405 414 423 432" y="375" fill="#b8c2d6">gier</text>
+<text x="450" y="375" fill="#b8c2d6">z</text>
+<text x="468 477 486 495 504" y="375" fill="#b8c2d6">rzędu</text>
+<text x="702 711 720 729 738 747 756" y="375" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="375" fill="#b8c2d6">nie</text>
+<text x="45" y="394" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126 135" y="394" fill="#b8c2d6">Dziesięć</text>
+<text x="153 162 171 180 189 198 207 216 225" y="394" fill="#b8c2d6">wygranych</text>
+<text x="243" y="394" fill="#b8c2d6">z</text>
+<text x="261 270 279 288 297" y="394" fill="#b8c2d6">rzędu</text>
+<text x="324 333 342 351 360 369" y="394" fill="#b8c2d6">Wygraj</text>
+<text x="387 396" y="394" fill="#b8c2d6">10</text>
+<text x="414 423 432 441" y="394" fill="#b8c2d6">gier</text>
+<text x="459" y="394" fill="#b8c2d6">z</text>
+<text x="477 486 495 504 513" y="394" fill="#b8c2d6">rzędu</text>
+<text x="702 711 720 729 738 747 756" y="394" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="394" fill="#b8c2d6">nie</text>
+<text x="45" y="413" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126 135 144 153 162 171" y="413" fill="#b8c2d6">Pięćdziesiąt</text>
+<text x="189 198 207 216 225 234 243 252 261" y="413" fill="#b8c2d6">wygranych</text>
+<text x="324 333 342 351 360 369" y="413" fill="#b8c2d6">Wygraj</text>
+<text x="387 396" y="413" fill="#b8c2d6">50</text>
+<text x="414 423 432 441" y="413" fill="#b8c2d6">gier</text>
+<text x="702 711 720 729 738 747 756" y="413" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="413" fill="#b8c2d6">nie</text>
+<text x="45" y="432" fill="#b8c2d6">·</text>
+<text x="72 81 90" y="432" fill="#b8c2d6">Sto</text>
+<text x="108 117 126 135 144 153 162 171 180" y="432" fill="#b8c2d6">wygranych</text>
+<text x="324 333 342 351 360 369" y="432" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405" y="432" fill="#b8c2d6">100</text>
+<text x="423 432 441 450" y="432" fill="#b8c2d6">gier</text>
+<text x="702 711 720 729 738 747 756" y="432" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="432" fill="#b8c2d6">nie</text>
+<text x="45" y="451" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="451" fill="#b8c2d6">Pięćset</text>
+<text x="144 153 162 171 180 189 198 207 216" y="451" fill="#b8c2d6">wygranych</text>
+<text x="324 333 342 351 360 369" y="451" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405" y="451" fill="#b8c2d6">500</text>
+<text x="423 432 441 450" y="451" fill="#b8c2d6">gier</text>
+<text x="702 711 720 729 738 747 756" y="451" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="451" fill="#b8c2d6">nie</text>
+<text x="45" y="470" fill="#b8c2d6">·</text>
+<text x="72 81 90 99 108 117 126" y="470" fill="#b8c2d6">Wygrana</text>
+<text x="144 153 162" y="470" fill="#b8c2d6">bez</text>
+<text x="180 189 198 207 216 225" y="470" fill="#b8c2d6">pomocy</text>
+<text x="324 333 342 351 360 369" y="470" fill="#b8c2d6">Wygraj</text>
+<text x="387 396 405" y="470" fill="#b8c2d6">grę</text>
+<text x="423 432 441" y="470" fill="#b8c2d6">bez</text>
+<text x="459 468 477 486 495 504 513 522 531 540 549" y="470" fill="#b8c2d6">podpowiedzi</text>
+<text x="567" y="470" fill="#b8c2d6">i</text>
+<text x="585 594 603" y="470" fill="#b8c2d6">bez</text>
+<text x="621 630 639 648 657 666 675" y="470" fill="#b8c2d6">cofania</text>
+<text x="702 711 720 729 738 747 756" y="470" fill="#b8c2d6">Jeszcze</text>
+<text x="774 783 792" y="470" fill="#b8c2d6">nie</text>
 <text x="414" y="622" fill="#8cbeff">[</text>
 <text x="432 441 450 459 468 477" y="622" fill="#8cbeff">Wstecz</text>
 <text x="495" y="622" fill="#8cbeff">]</text>
