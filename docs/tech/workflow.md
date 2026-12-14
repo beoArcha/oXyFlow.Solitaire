@@ -162,7 +162,7 @@ gh workflow run release.yml --ref release
    the release already exists: published assets are never edited, replaced or re-uploaded (no
    `--clobber`). To change a release, publish a new version.
 6. `site` builds `docs/site` with a pinned mdBook (v0.4.52, SHA-256 checked), inserts the tag and the
-   release link into every page (`{{VERSION}}` and `{{RELEASE_URL}}`, English and Polish, and fails if a
+   release link into every page (`{{VERSION}}` and `{{RELEASE_URL}}`, in all nine languages, and fails if a
    placeholder is left), and deploys GitHub Pages. The link points at the release that this run just
    published, so it is always the newest build, pre-releases included (`/releases/latest` ignores them).
 
@@ -179,9 +179,9 @@ the site keeps the content of the last successful run.
 
 ## Player site
 
-The site is an mdBook in `docs/site`: English pages in `docs/site/src`, Polish pages in
-`docs/site/src/pl` with the same file names, one `SUMMARY.md` with a Polish part, and one build. Every page
-starts with a link to its twin in the other language. Text lives in the pages; the release link is injected by
+The site is an mdBook in `docs/site` in nine languages: the English pages are in `docs/site/src`, every other
+language has a folder there (`pl`, `de`, `es`, `fr`, `it`, `nl`, `pt-br`, `uk`) with the same file names. One
+`SUMMARY.md` holds a part for each language, and one build makes the whole site. Every page starts with links to its twins in the other languages. Text lives in the pages; the release link is injected by
 the `site` job. To check the site locally, install mdBook (the release binary of the pinned version, or
 `cargo install mdbook --version 0.4.52 --locked`) and run `mdbook build docs/site`. Locally the placeholders
 `{{VERSION}}` and `{{RELEASE_URL}}` stay as they are.
@@ -199,9 +199,8 @@ binary assets untouched.
 `cargo xtask-art screenshots` renders scripted scenes of the real application: it builds an `App` with in-memory
 services, drives it with key presses on a Ratatui `TestBackend` terminal and writes each frame buffer as SVG
 (background runs as rectangles, glyphs as text with an explicit x per glyph, box and block characters as paths so
-they join in any font). It writes both languages (`en-US` and `pl-PL`) to `docs/site/src/img/en/` and
-`docs/site/src/img/pl/`: the `menu`, `klondike`, `spider`, `freecell`, `pyramid`, `settings`, `help` and `guide`
-screens, the board in each theme (`theme-dark`, `theme-light`, `theme-high-contrast`, `theme-monokai`,
+they join in any font). It writes every offered language to its folder `docs/site/src/img/<language>/`: the `menu`, `settings`, `help`,
+`guide` and `achievements` screens, one board of each game family and of Wasp and Three Blind Mice, the board in each theme (`theme-dark`, `theme-light`, `theme-high-contrast`, `theme-monokai`,
 `theme-dracula`) and three animations (`anim-move`, `anim-auto-finish`, `anim-win`). An animation is one SVG:
 the first frame, then for each next frame only the changed runs of cells, shown by CSS keyframes in a loop (with
 `prefers-reduced-motion` it shows the last frame and does not move).
@@ -216,8 +215,9 @@ target viewports (`80x24`, `100x30`, `120x40`, `160x50`), run `cargo xtask-art s
 To look at the real screens of a changed build from an agent, drive the standalone MCP server, which the repository
 registers in `.mcp.json` ([`dev/mcp-server/README.md`](../../dev/mcp-server/README.md): `new_game`, `step`, a
 screenshot, the state with its layout warnings); it builds the game and drives it over `--dev-bridge`, and an
-agent without MCP drives the same session with `--dev-bridge` ([dev-bridge.md](dev-bridge.md)). Either process runs the
-build it was started from, so restart it after a change.
+agent without MCP drives the same session with `--dev-bridge` ([dev-bridge.md](dev-bridge.md)). After a change to the game, the
+MCP server builds and starts the new code at the next `new_game`; a `--dev-bridge` process keeps running the build it was started
+from, so restart it.
 
 In a fresh checkout, `build/build-dev.ps1` on Windows and `build/build-dev.sh` on Linux/macOS build `oxysol-mcp` and the game into the same target folders the MCP server uses, so the first `new_game` compiles nothing; the scripts only check for `cargo`, `git` and (on Linux/macOS) `cc` and install nothing.
 
@@ -229,7 +229,7 @@ The version is `major.minor.patch`.
   `main` since the commit that last changed the `version` line of `metadata.toml`. Squash merges give one
   commit per merge, so every merge to `main` raises the patch by 1. Nobody edits it and no bot commits.
 - **Minor: raised by hand when a plan phase closes.** The minor counts completed phases: completing phase N
-  gives minor N+1 (phases 0–5 done: 0.6.x; phase 6 is worked on now; the plan ends at 0.9 with phase 9, see R-25; 1.0.0 is a later owner decision).
+  gives minor N+1 (the plan ends at 0.9 with phase 9, see R-25; the task list says which phase is worked on; 1.0.0 is a later owner decision).
   One PR does it: set `version = "0.<N+1>.0"` in `metadata.toml`, run `cargo xtask sync-metadata` (it updates
   `[workspace.package]` in `Cargo.toml`), run `cargo build` so `Cargo.lock` follows, and change nothing else.
   Once that PR is merged the patch counts again from 0.
@@ -237,7 +237,7 @@ The version is `major.minor.patch`.
   one in `metadata.toml`, `--tag` the release tag). `build.rs` computes the same value through the same code
   (`xtask/src/version_scheme.rs`) and exports it as `OXYSOL_VERSION`: `--version`, the main menu label and
   the Windows file version use it. `Cargo.toml` and `Cargo.lock` keep `major.minor.0`. On a build that
-  cannot read git history (a source archive, a shallow clone, no `git`) the version is `0.6.0+src`; the
+  cannot read git history (a source archive, a shallow clone, no `git`) the version is the one of `metadata.toml` with `+src`, such as `0.7.0+src`; the
   release workflow always checks out the full history.
 - **Release.** Each `release.yml` run publishes the tag `v<effective version>` as a pre-release; with
   `stable: true` it publishes the same tag as a full release (or promotes the pre-release of the same
@@ -342,4 +342,6 @@ repository, make this much faster:
 - `promote` trusts the GitHub SSH host keys pinned in `.github/known_hosts` (`StrictHostKeyChecking
   yes`). If GitHub rotates them, promotion fails until the file is refreshed with
   `gh api meta --jq '.ssh_keys[] | "github.com " + .' > .github/known_hosts`.
-- Windows and macOS run the full check only on `main` and `release`, not on pull requests (R-16).
+- A pull request is checked on Ubuntu and Windows: formatting, Clippy, the lint and the architecture and e2e tests for the whole
+  workspace, the other tests only for the affected packages. On macOS it runs only the install scripts. The full check runs on `main`
+  and in a release, on all three systems (R-16).

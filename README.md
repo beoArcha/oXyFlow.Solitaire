@@ -213,6 +213,7 @@ oXySol is a Rust workspace:
 | `crates/mst` | `oxysol-mst`: the `.mst` score format and its MIDI compiler, used by `cargo xtask`, never by the game |
 | `crates/tui` | `oxysol-tui`: rendering, input, themes and localization |
 | `src/` | `oxysol`: the program that wires it together: storage, audio, logging, arguments |
+| `dev/` | Tools for developers, never in a release: `snapshot` draws the screens as SVG and PNG, [`mcp-server`](dev/mcp-server/README.md) lets an agent build and play the game over MCP, `scenarios` holds scripted sessions |
 | `xtask/` | `cargo xtask`: quality gates, release tooling, the screenshot and curated-seed generators |
 
 ```sh
@@ -221,6 +222,9 @@ cargo xtask check --quick      # format, Clippy, lint and the fast tests: run be
 cargo xtask check              # everything, as CI does on main
 cargo xtask-art screenshots    # regenerate the screenshots and animations of the website
 ```
+
+`build/build-dev.ps1` (Windows) and `build/build-dev.sh` (Linux and macOS) check the needed programs and build the developer
+version: the MCP server and the game behind it. They install nothing.
 
 Start with [`AGENTS.md`](AGENTS.md) for the rules of the code, then [`docs/tech/`](docs/tech): the
 [architecture](docs/tech/architecture.md), the [workflow](docs/tech/workflow.md) and the
