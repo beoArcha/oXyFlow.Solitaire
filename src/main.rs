@@ -137,6 +137,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
         display: display_deps(args, native),
         version: env!("OXYSOL_VERSION"),
         zone,
+        catalog: oxysol_core::Catalog::STANDARD,
     };
     oxysol_tui::run(deps).map_err(|error| {
         tracing::error!(%error, "the terminal interface stopped");

@@ -34,6 +34,7 @@ use crate::action::Action;
 use crate::app::Zone;
 use crate::storage::GameRecord;
 use crate::widgets::footer::FooterMap;
+use oxysol_core::Catalog;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Button {
@@ -63,7 +64,7 @@ enum Notice {
 }
 
 /// State of the statistics screen.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct StatsScreen {
     records: Vec<GameRecord>,
     summaries: Vec<Summary>,
@@ -80,6 +81,7 @@ pub struct StatsScreen {
     drag: Option<u16>,
     track: Rect,
     zone: Zone,
+    catalog: Catalog,
 }
 
 #[cfg(feature = "dev")]
@@ -92,19 +94,33 @@ pub(crate) struct DevStats {
 }
 
 impl StatsScreen {
-    /// An empty screen showing its times in `zone`; `App` fills it with [`StatsScreen::show`] when
-    /// it opens.
-    pub fn new(zone: Zone) -> Self {
+    /// An empty screen showing its times in `zone` and the summaries of `catalog`; `App` fills
+    /// it with [`StatsScreen::show`] when it opens.
+    pub fn new(zone: Zone, catalog: Catalog) -> Self {
         Self {
+            records: Vec::new(),
+            summaries: Vec::new(),
+            show_modes: false,
+            list: ListState::default(),
+            load_failed: false,
+            refused: false,
+            notice: None,
+            run: None,
+            stop: Stop::List,
+            buttons: Vec::new(),
+            rows: Vec::new(),
+            footer: FooterMap::default(),
+            drag: None,
+            track: Rect::default(),
             zone,
-            ..Self::default()
+            catalog,
         }
     }
 
     /// Replaces the history (in any order) and selects the newest game.
     pub fn show(&mut self, mut records: Vec<GameRecord>) {
         records.sort_by_key(|record| std::cmp::Reverse(record.id.0));
-        self.summaries = summarize(&records);
+        self.summaries = summarize(self.catalog, &records);
         self.show_modes = has_several_modes(&records);
         self.records = records;
         self.list = ListState::default();

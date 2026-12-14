@@ -135,7 +135,7 @@ impl MainMenu {
         match activation(item) {
             Activation::Effect(effect) => effect,
             Activation::GamesBeforeSeed => {
-                self.stage = Stage::Games(GameSelect::before_seed());
+                self.stage = Stage::Games(GameSelect::before_seed(self.catalog));
                 Effect::None
             }
         }

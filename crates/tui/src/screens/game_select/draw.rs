@@ -167,13 +167,18 @@ impl GameSelect {
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         let filtering = !self.query().trim().is_empty();
         let rows = rows::build(
+            self.catalog,
             &ctx.settings.favourites,
             &ctx.settings.folded_families,
             self.query(),
         );
         let room = area.height.saturating_sub(CHROME_ROWS).max(1);
         let layout_rows = if filtering {
-            rows::layout_len(&ctx.settings.favourites, &ctx.settings.folded_families)
+            rows::layout_len(
+                self.catalog,
+                &ctx.settings.favourites,
+                &ctx.settings.folded_families,
+            )
         } else {
             rows.len()
         };

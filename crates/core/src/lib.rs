@@ -18,10 +18,10 @@ mod test_support;
 
 pub use card::{Card, CardId, Color, Rank, Suit};
 pub use game::{
-    DrawCount, Facts, FoundationOrder, FreeCellCells, FreeCellRules, Game, GameFamily, GameOptions,
-    GameRules, GolfRules, OptionDef, OptionId, OptionValues, PyramidKind, PyramidRules,
-    ScorpionRules, StockKind, StockPasses, StockStatus, SuitCount, TriPeaksRules, Variant,
-    VariantSpec, YukonRules, deal, deal_with,
+    Catalog, DrawCount, Facts, FoundationOrder, FreeCellCells, FreeCellRules, Game, GameFamily,
+    GameOptions, GameRules, GolfRules, OptionDef, OptionId, OptionValues, PyramidKind,
+    PyramidRules, ScorpionRules, StockKind, StockPasses, StockStatus, SuitCount, TriPeaksRules,
+    Variant, VariantSpec, YukonRules, deal, deal_with,
 };
 pub use moves::{Move, MoveError};
 pub use pile::{PileRef, PileSnapshot, TableCard};

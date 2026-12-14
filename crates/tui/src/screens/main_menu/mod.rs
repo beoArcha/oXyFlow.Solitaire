@@ -38,6 +38,7 @@ use crate::storage::{GameRecord, StorageError};
 use crate::widgets::footer::{FooterMap, KeyHint};
 use crate::widgets::language_picker::LanguagePicker;
 use crate::widgets::menu_list::{Highlight, MenuList};
+use oxysol_core::Catalog;
 
 pub use self::items::MenuItem;
 #[cfg(any(test, feature = "dev"))]
@@ -78,7 +79,7 @@ enum Stage {
 }
 
 /// State of the main menu.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct MainMenu {
     list: MenuList,
     stage: Stage,
@@ -89,15 +90,24 @@ pub struct MainMenu {
     played: Played,
     other_pane_focused: bool,
     version: &'static str,
+    catalog: Catalog,
 }
 
 impl MainMenu {
     /// A menu focused on its first item, or one that opens on the games dealt from `seed`, as if
     /// the seed had just been submitted. `version` is the effective version shown in the footer.
-    pub fn start(seed: Option<u64>, version: &'static str) -> Self {
+    pub fn start(seed: Option<u64>, version: &'static str, catalog: Catalog) -> Self {
         let menu = Self {
+            list: MenuList::default(),
+            stage: Stage::Items,
+            focus: MenuFocus::Items,
+            footer: FooterMap::default(),
+            picker: LanguagePicker::default(),
+            banner: Banner::default(),
+            played: Played::default(),
+            other_pane_focused: false,
             version,
-            ..Self::default()
+            catalog,
         };
         match seed {
             Some(seed) => menu.for_seed(seed),
@@ -107,7 +117,7 @@ impl MainMenu {
 
     fn for_seed(self, seed: u64) -> Self {
         Self {
-            stage: Stage::Games(GameSelect::for_seed(seed)),
+            stage: Stage::Games(GameSelect::for_seed(seed, self.catalog)),
             ..self
         }
     }

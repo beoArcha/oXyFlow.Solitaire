@@ -45,6 +45,7 @@ fn app_with(
         display: DisplayDeps::none(),
         version: TEST_VERSION,
         zone: Zone::Utc,
+        catalog: oxysol_core::Catalog::STANDARD,
     })
 }
 

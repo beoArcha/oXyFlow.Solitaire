@@ -1,7 +1,7 @@
 //! Statistics over the game history: one [`Summary`] per variant and undo mode. Pure functions
 //! on [`GameRecord`]s, so every number is testable with a fixed history.
 
-use oxysol_core::Variant;
+use oxysol_core::{Catalog, Variant};
 
 use crate::storage::{GameRecord, Outcome};
 
@@ -80,16 +80,17 @@ fn summarize_group(variant: Variant, undo_allowed: bool, group: &[&GameRecord]) 
     }
 }
 
-/// One summary per variant and undo mode that has a finished game, in menu order (undo first).
-/// Streaks follow the order in which the games were dealt, whatever the order of `records`.
-pub fn summarize(records: &[GameRecord]) -> Vec<Summary> {
+/// One summary per variant of `catalog` and undo mode that has a finished game, in catalog
+/// order (undo first). Streaks follow the order in which the games were dealt, whatever the
+/// order of `records`.
+pub fn summarize(catalog: Catalog, records: &[GameRecord]) -> Vec<Summary> {
     let mut finished: Vec<&GameRecord> = records
         .iter()
         .filter(|record| record.outcome.is_some())
         .collect();
     finished.sort_by_key(|record| record.id.0);
     let mut summaries = Vec::new();
-    for variant in Variant::ALL {
+    for variant in catalog.variants() {
         for undo_allowed in [true, false] {
             let group: Vec<&GameRecord> = finished
                 .iter()

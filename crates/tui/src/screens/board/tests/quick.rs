@@ -380,6 +380,7 @@ fn g_and_v_save_immediately_and_survive_a_restart() {
         display: DisplayDeps::none(),
         version: TEST_VERSION,
         zone: Zone::Utc,
+        catalog: oxysol_core::Catalog::STANDARD,
     });
     restarted.apply(Effect::Resume);
     assert!(!restarted.settings().guide_panel);

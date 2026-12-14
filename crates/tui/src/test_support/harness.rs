@@ -144,6 +144,7 @@ impl Harness {
             display: display.unwrap_or_else(DisplayDeps::none),
             version: TEST_VERSION,
             zone,
+            catalog: oxysol_core::Catalog::STANDARD,
         });
         Self {
             app,

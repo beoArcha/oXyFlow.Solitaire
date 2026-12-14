@@ -6,7 +6,7 @@ use crate::settings::{GameGroup, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TEST_VERSION, TRUE_COLOR};
 use crate::widgets::overlay::TextDialog;
-use oxysol_core::{GameFamily, Session, Variant};
+use oxysol_core::{Catalog, GameFamily, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 fn with_save() -> MemoryStorage {
@@ -385,7 +385,7 @@ fn the_entries_are_one_ordered_table_of_real_labels() {
 
 #[test]
 fn the_folded_families_place_the_focus_before_the_first_draw() {
-    let menu = MainMenu::start(Some(5), TEST_VERSION);
+    let menu = MainMenu::start(Some(5), TEST_VERSION, Catalog::STANDARD);
     let folded: Vec<GameGroup> = GameFamily::ALL.into_iter().map(GameGroup::Family).collect();
     assert_eq!(
         menu.focus_place(&[], &folded),
