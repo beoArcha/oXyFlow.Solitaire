@@ -71,13 +71,13 @@ impl Tab {
     }
 
     /// The rows shown while this tab is active.
-    pub const fn fields(self) -> &'static [Field] {
+    pub fn fields(self) -> &'static [Field] {
         match self {
             Tab::Popular => POPULAR_FIELDS,
             Tab::Cards => CARDS_FIELDS,
             Tab::Screen => SCREEN_FIELDS,
             Tab::Sound => SOUND_FIELDS,
-            Tab::Gameplay => GAMEPLAY_FIELDS,
+            Tab::Gameplay => &GAMEPLAY_FIELDS,
         }
     }
 

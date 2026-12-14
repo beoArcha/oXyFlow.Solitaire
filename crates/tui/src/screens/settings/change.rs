@@ -8,6 +8,7 @@ use super::options::{
 use crate::app::FontFacts;
 use crate::audio::StyleInfo;
 use crate::i18n::Locale;
+use crate::screens::option_ui::stepped;
 use crate::settings::{
     CardFaceTint, CardSizeSetting, ColorVision, InterfaceSize, ProcessPriority, Settings,
     TableColour, TableFeel, TerminalKind,
@@ -82,7 +83,7 @@ pub fn changed_for_facts(
         }
         Field::Sound(sound) => return sound.changed(settings, step, sound_styles),
         Field::GameOption(option) => {
-            next.game_options = option.changed(settings.game_options, step);
+            next.game_options = stepped(option, settings.game_options, step == Step::Next);
         }
         Field::Font(font) => font.changed(&mut next, step),
         Field::Language => next.locale = cycle(&Locale::offered(), settings.locale, step),
