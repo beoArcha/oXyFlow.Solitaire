@@ -14,6 +14,7 @@ use crate::app::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::screens::Effect;
+use crate::screens::game_ui::family_ui;
 use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
@@ -103,10 +104,12 @@ fn downward_and_fit_resolve_largest_fitting_step() {
 
 #[test]
 fn board_layout_scales_card_cap_gaps_and_panels_across_steps() {
-    let piles = deal(Variant::Klondike(DrawCount::Three), 5).piles();
+    let klondike = Variant::Klondike(DrawCount::Three);
+    let piles = deal(klondike, 5).piles();
     let large_board = Rect::new(0, 0, 150, 50);
     let small_scaled = compute_for_scale(
-        Variant::Klondike(DrawCount::Three),
+        family_ui(klondike.family()).board,
+        klondike,
         &piles,
         large_board,
         None,
@@ -114,7 +117,8 @@ fn board_layout_scales_card_cap_gaps_and_panels_across_steps() {
         InterfaceSize::S,
     );
     let xl_scaled = compute_for_scale(
-        Variant::Klondike(DrawCount::Three),
+        family_ui(klondike.family()).board,
+        klondike,
         &piles,
         large_board,
         None,
@@ -149,6 +153,7 @@ fn board_layout_falls_back_cleanly_when_viewport_is_narrower_than_xl() {
     let spider = deal(Variant::Spider(SuitCount::Two), 5).piles();
     let narrow = Rect::new(0, 0, 82, 26);
     let geo = compute_for_scale(
+        family_ui(Variant::Spider(SuitCount::Two).family()).board,
         Variant::Spider(SuitCount::Two),
         &spider,
         narrow,
@@ -167,6 +172,7 @@ fn board_layout_falls_back_cleanly_when_viewport_is_narrower_than_xl() {
     let tripeaks = deal(Variant::TriPeaks, 5).piles();
     let compact_tri = Rect::new(0, 0, 74, 24);
     let tri_geo = compute_for_scale(
+        family_ui(Variant::TriPeaks.family()).board,
         Variant::TriPeaks,
         &tripeaks,
         compact_tri,

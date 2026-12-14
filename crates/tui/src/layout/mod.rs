@@ -1,8 +1,9 @@
 //! Board geometry: where every pile and every card sits on the terminal grid. One
 //! [`BoardGeometry`] feeds both drawing and mouse hit-testing, so what is drawn is what is clicked.
 //!
-//! Two layouts exist: columns (Klondike, Spider, FreeCell, Yukon) and the pyramid. The card size is the
-//! largest of [`SIZES`] that fits the window; gaps and margins grow with it.
+//! Three layouts exist: columns (Klondike, Spider, FreeCell, Yukon, Scorpion, Golf), the pyramid and
+//! the peaks. The card size is the largest of [`SIZES`] that fits the window; gaps and margins grow
+//! with it.
 
 mod chrome;
 #[cfg(test)]
@@ -27,7 +28,7 @@ mod tripeaks;
 #[cfg(test)]
 mod zoom_tests;
 
-use oxysol_core::{GameFamily, PileRef, PileSnapshot, Variant};
+use oxysol_core::{PileRef, PileSnapshot, Variant};
 use ratatui::layout::{Position, Rect};
 
 pub use chrome::{
@@ -113,45 +114,76 @@ impl BoardGeometry {
     }
 }
 
-/// Places the piles of `variant` (as listed by `Game::piles()`) inside `area`, with the largest
-/// card size that fits. Every rectangle lies inside `area`.
-pub fn compute(variant: Variant, piles: &[PileSnapshot], area: Rect) -> BoardGeometry {
-    compute_with(variant, piles, area, None, false)
+/// How a family places its piles on the board.
+pub trait BoardLayout: Sync {
+    /// Places the piles of `variant` (as listed by `Game::piles()`) inside `area`, with the largest
+    /// card size that fits and no larger than `limit`.
+    fn compute(
+        &self,
+        variant: Variant,
+        piles: &[PileSnapshot],
+        area: Rect,
+        limit: Option<CardSize>,
+        wider_fan: bool,
+        interface_size: InterfaceSize,
+    ) -> BoardGeometry;
 }
 
-/// Like [`compute`], with cards no larger than `limit` (the size the player chose); a limit that
-/// does not fit falls back to the largest size that does.
-pub fn compute_within(
-    variant: Variant,
-    piles: &[PileSnapshot],
-    area: Rect,
-    limit: Option<CardSize>,
-) -> BoardGeometry {
-    compute_with(variant, piles, area, limit, false)
+/// The column layout: a top row of stock, waste, cells and foundations above fanned tableaus.
+pub struct ColumnsLayout;
+
+/// The pyramid layout: seven overlapping rows with the stock, waste and removed cards below.
+pub struct PyramidLayout;
+
+/// The peaks layout: four overlapping rows forming three peaks, with the stock and waste below.
+pub struct PeaksLayout;
+
+impl BoardLayout for ColumnsLayout {
+    fn compute(
+        &self,
+        variant: Variant,
+        piles: &[PileSnapshot],
+        area: Rect,
+        limit: Option<CardSize>,
+        wider_fan: bool,
+        interface_size: InterfaceSize,
+    ) -> BoardGeometry {
+        columns::compute(variant, piles, area, limit, wider_fan, interface_size)
+    }
 }
 
-/// Like [`compute_within`], optionally widening tableau, waste and pyramid fan steps when room
-/// permits (low-vision mode).
-pub fn compute_with(
-    variant: Variant,
-    piles: &[PileSnapshot],
-    area: Rect,
-    limit: Option<CardSize>,
-    wider_fan: bool,
-) -> BoardGeometry {
-    compute_for_scale(
-        variant,
-        piles,
-        area,
-        limit,
-        wider_fan,
-        InterfaceSize::default(),
-    )
+impl BoardLayout for PyramidLayout {
+    fn compute(
+        &self,
+        _variant: Variant,
+        piles: &[PileSnapshot],
+        area: Rect,
+        limit: Option<CardSize>,
+        wider_fan: bool,
+        interface_size: InterfaceSize,
+    ) -> BoardGeometry {
+        pyramid::compute(piles, area, limit, wider_fan, interface_size)
+    }
 }
 
-/// Like [`compute_with`], applying the requested `interface_size` scale (falling back to the
-/// largest step that fits `area`).
+impl BoardLayout for PeaksLayout {
+    fn compute(
+        &self,
+        _variant: Variant,
+        piles: &[PileSnapshot],
+        area: Rect,
+        limit: Option<CardSize>,
+        wider_fan: bool,
+        interface_size: InterfaceSize,
+    ) -> BoardGeometry {
+        tripeaks::compute(piles, area, limit, wider_fan, interface_size)
+    }
+}
+
+/// Like [`BoardLayout::compute`] of `board`, with the requested `interface_size` scale (falling
+/// back to the largest step that fits `area`) and every rectangle clamped to `area`.
 pub fn compute_for_scale(
+    board: &dyn BoardLayout,
     variant: Variant,
     piles: &[PileSnapshot],
     area: Rect,
@@ -159,18 +191,7 @@ pub fn compute_for_scale(
     wider_fan: bool,
     interface_size: InterfaceSize,
 ) -> BoardGeometry {
-    let mut geometry = match variant.family() {
-        GameFamily::Pyramid => pyramid::compute(piles, area, limit, wider_fan, interface_size),
-        GameFamily::TriPeaks => tripeaks::compute(piles, area, limit, wider_fan, interface_size),
-        GameFamily::Klondike
-        | GameFamily::Spider
-        | GameFamily::FreeCell
-        | GameFamily::Yukon
-        | GameFamily::Scorpion
-        | GameFamily::Golf => {
-            columns::compute(variant, piles, area, limit, wider_fan, interface_size)
-        }
-    };
+    let mut geometry = board.compute(variant, piles, area, limit, wider_fan, interface_size);
     geometry.clamp(area);
     geometry
 }

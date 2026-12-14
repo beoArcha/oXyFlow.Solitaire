@@ -8,7 +8,7 @@ use super::covered_board::{
     ALL_MODES, THREE_GAMES, check_board_buffer, render_piles, settings_for,
 };
 use crate::glyphs::Glyphs;
-use crate::layout::{self, BoardGeometry, SIZES, chrome_with};
+use crate::layout::{BoardGeometry, SIZES, chrome_with};
 use crate::screens::Effect;
 use crate::settings::{CardSizeSetting, GlyphMode};
 use crate::storage::memory::MemoryStorage;
@@ -42,7 +42,7 @@ fn check_harness_screen(
     };
     let body = chrome_with(Rect::new(0, 0, screen.0, screen.1), true, false).body;
     let piles = session.game().piles();
-    let geometry = layout::compute_within(variant, &piles, body, card_size.size());
+    let geometry = crate::test_support::compute_within(variant, &piles, body, card_size.size());
     let glyphs = Glyphs::styled(mode, &settings.front_style, &settings.back_style);
     let what = format!("{variant:?} {screen:?} {mode:?} {card_size:?}");
     check_board_buffer(
@@ -136,7 +136,7 @@ fn pyramid_card_with_one_child_removed_still_shows_no_partial_pip_on_exposed_hal
     assert_eq!(game.apply(mv), Ok(()));
     let piles = game.piles();
     for size in SIZES {
-        let geometry = layout::compute_within(variant, &piles, area, Some(size));
+        let geometry = crate::test_support::compute_within(variant, &piles, area, Some(size));
         for mode in ALL_MODES {
             let (buf, _) = render_piles(&*game, &piles, &geometry, area, mode);
             for (row, index) in (0..6_u8).flat_map(|r| (0..=r).map(move |i| (r, i))) {
@@ -166,7 +166,7 @@ fn other_column_games_never_show_partial_pips_on_covered_face_up_cards() {
         }
         let piles = game.piles();
         for size in SIZES {
-            let geometry = layout::compute_within(variant, &piles, area, Some(size));
+            let geometry = crate::test_support::compute_within(variant, &piles, area, Some(size));
             for mode in ALL_MODES {
                 let (buf, glyphs) = render_piles(&*game, &piles, &geometry, area, mode);
                 check_board_buffer(

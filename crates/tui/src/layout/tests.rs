@@ -1,5 +1,6 @@
 use super::*;
-use oxysol_core::{Card, CardId, DrawCount, Rank, Session, Suit, SuitCount, TableCard, deal};
+use crate::test_support::{compute, compute_within};
+use oxysol_core::{Card, CardId, DrawCount, Move, Rank, Session, Suit, SuitCount, TableCard, deal};
 
 const SMALL: Rect = Rect::new(0, 0, 100, 27);
 const LARGE: Rect = Rect::new(0, 0, 160, 47);
@@ -328,6 +329,30 @@ fn klondike_draw_one_waste_is_a_single_card() {
     let geometry = check(variant, &piles, SMALL, "draw 1 waste");
     let waste = geometry.pile(PileRef::Waste);
     assert!(waste.is_some_and(|p| p.cards.iter().all(|rect| *rect == p.slot)));
+}
+
+#[test]
+fn only_a_stock_that_draws_several_cards_fans_the_waste() {
+    let draw_three = Variant::Klondike(DrawCount::Three);
+    let mut session = Session::new(draw_three, 7);
+    session.apply(Move::Stock).ok();
+    let geometry = compute(draw_three, &session.game().piles(), LARGE);
+    let waste = geometry.pile(PileRef::Waste).expect("waste");
+    assert_eq!(geometry.card, CardSize::new(13, 11));
+    assert_eq!(waste.slot, Rect::new(41, 0, 13, 11));
+    assert_eq!(waste.area, Rect::new(41, 0, 27, 11));
+    let xs: Vec<u16> = waste.cards.iter().map(|rect| rect.x).collect();
+    assert_eq!(xs, [41, 44, 47]);
+
+    let draw_one = Variant::Klondike(DrawCount::One);
+    let mut session = Session::new(draw_one, 7);
+    session.apply(Move::Stock).ok();
+    let geometry = compute(draw_one, &session.game().piles(), LARGE);
+    let waste = geometry.pile(PileRef::Waste).expect("waste");
+    assert_eq!(waste.slot, Rect::new(41, 0, 13, 11));
+    assert_eq!(waste.area, Rect::new(41, 0, 13, 11));
+    let xs: Vec<u16> = waste.cards.iter().map(|rect| rect.x).collect();
+    assert_eq!(xs, [41]);
 }
 
 fn slot_of(geometry: &BoardGeometry, pile: PileRef) -> Rect {

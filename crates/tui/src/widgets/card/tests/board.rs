@@ -3,10 +3,11 @@ use ratatui::layout::Rect;
 
 use crate::caps::TerminalCaps;
 use crate::i18n::{Locale, set_locale, t};
-use crate::layout::{BoardGeometry, chrome_with, compute};
+use crate::layout::{BoardGeometry, chrome_with};
 use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
+use crate::test_support::compute;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 
 pub(super) const KLONDIKE_THREE: Variant = Variant::Klondike(DrawCount::Three);

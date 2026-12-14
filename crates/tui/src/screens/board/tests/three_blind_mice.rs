@@ -7,7 +7,7 @@ use ratatui::layout::Rect;
 use super::*;
 use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::{Locale, set_locale};
-use crate::layout::compute;
+use crate::test_support::compute;
 
 const MICE: Variant = Variant::Scorpion(ScorpionRules::ThreeBlindMice);
 const SIZES: [(u16, u16); 3] = [(100, 30), (130, 40), (200, 60)];

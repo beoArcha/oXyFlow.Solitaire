@@ -7,7 +7,7 @@ use super::controls::{
     WASTE_QUICK_MOVE, WINNABLE,
 };
 
-pub(super) const KLONDIKE: Page = Page {
+pub(crate) const KLONDIKE: Page = Page {
     goal: &["rules.klondike.goal"],
     layout: &[
         "rules.klondike.layout_1",
@@ -42,7 +42,7 @@ pub(super) const KLONDIKE: Page = Page {
     ],
 };
 
-pub(super) const SPIDER: Page = Page {
+pub(crate) const SPIDER: Page = Page {
     goal: &["rules.spider.goal"],
     layout: &[
         "rules.spider.layout_1",
@@ -68,7 +68,7 @@ pub(super) const SPIDER: Page = Page {
     ],
 };
 
-pub(super) const FREECELL: Page = Page {
+pub(crate) const FREECELL: Page = Page {
     goal: &["rules.freecell.goal"],
     layout: &[
         "rules.freecell.layout_1",
@@ -96,7 +96,7 @@ pub(super) const FREECELL: Page = Page {
     ],
 };
 
-pub(super) const PYRAMID: Page = Page {
+pub(crate) const PYRAMID: Page = Page {
     goal: &["rules.pyramid.goal"],
     layout: &[
         "rules.pyramid.layout_1",
@@ -129,7 +129,7 @@ pub(super) const PYRAMID: Page = Page {
     ],
 };
 
-pub(super) const YUKON: Page = Page {
+pub(crate) const YUKON: Page = Page {
     goal: &["rules.yukon.goal"],
     layout: &[
         "rules.yukon.layout_1",
@@ -158,7 +158,7 @@ pub(super) const YUKON: Page = Page {
     ],
 };
 
-pub(super) const SCORPION: Page = Page {
+pub(crate) const SCORPION: Page = Page {
     goal: &["rules.scorpion.goal"],
     layout: &[
         "rules.scorpion.layout_1",
@@ -193,7 +193,7 @@ pub(super) const SCORPION: Page = Page {
     ],
 };
 
-pub(super) const GOLF: Page = Page {
+pub(crate) const GOLF: Page = Page {
     goal: &["rules.golf.goal"],
     layout: &["rules.golf.layout_1", "rules.golf.layout_2"],
     moves: &[
@@ -213,7 +213,7 @@ pub(super) const GOLF: Page = Page {
     ],
 };
 
-pub(super) const TRIPEAKS: Page = Page {
+pub(crate) const TRIPEAKS: Page = Page {
     goal: &["rules.tripeaks.goal"],
     layout: &["rules.tripeaks.layout_1", "rules.tripeaks.layout_2"],
     moves: &[

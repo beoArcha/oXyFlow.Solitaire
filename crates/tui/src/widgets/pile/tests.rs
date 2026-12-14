@@ -11,7 +11,6 @@ use ratatui::style::Modifier;
 use super::{Marks, draw};
 use crate::audio::AudioStatus;
 use crate::glyphs::Glyphs;
-use crate::layout;
 use crate::screens::ViewCtx;
 use crate::settings::{GlyphMode, Settings};
 use crate::test_support::TRUE_COLOR;
@@ -75,7 +74,7 @@ fn a_fresh_pyramid_deal_draws_the_covered_cards_in_the_blocked_style() {
         let variant = Variant::Pyramid(PyramidRules::Relaxed);
         let game = deal(variant, SEED);
         let piles = game.piles();
-        let geometry = layout::compute(variant, &piles, AREA);
+        let geometry = crate::test_support::compute(variant, &piles, AREA);
         let blocked: Vec<PileRef> = piles
             .iter()
             .map(|snapshot| snapshot.pile)

@@ -1,7 +1,7 @@
 //! The column layout: a top row of stock, waste, cells and foundations above fanned tableau
 //! columns. Cells and the stock sit on the left, foundations on the right.
 
-use oxysol_core::{DrawCount, PileRef, PileSnapshot, Rank, Variant};
+use oxysol_core::{PileRef, PileSnapshot, Rank, StockKind, Variant};
 use ratatui::layout::Rect;
 
 use super::fan::{fan_for, fits_cleanly};
@@ -280,7 +280,8 @@ pub(super) fn compute(
     interface_size: InterfaceSize,
 ) -> BoardGeometry {
     let counts = Counts::of(piles);
-    let fanned = variant == Variant::Klondike(DrawCount::Three);
+    let facts = variant.rules().facts();
+    let fanned = facts.stock == StockKind::DrawToWaste && facts.draw_count > 1;
     let grid = Grid::new(
         counts,
         fanned,

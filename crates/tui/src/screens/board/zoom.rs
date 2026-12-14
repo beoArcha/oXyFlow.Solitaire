@@ -10,6 +10,7 @@ use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::{t, tf};
 use crate::layout::{self, CardSize};
 use crate::screens::Effect;
+use crate::screens::game_ui::family_ui;
 use crate::settings::{CardSizeSetting, Zoom, Zoomed, zoom_step};
 
 impl BoardScreen {
@@ -82,6 +83,7 @@ impl BoardScreen {
         let piles = session.game().piles();
         let body = self.chrome().body;
         let shown = layout::compute_for_scale(
+            family_ui(session.variant().family()).board,
             session.variant(),
             &piles,
             body,
@@ -90,6 +92,7 @@ impl BoardScreen {
             self.drawn.interface_size,
         );
         let largest = layout::compute_for_scale(
+            family_ui(session.variant().family()).board,
             session.variant(),
             &piles,
             body,
