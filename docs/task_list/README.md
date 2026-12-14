@@ -21,7 +21,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 72 | 28 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 73 | 27 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 37 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84) | planned | 0 | 1 |
 
@@ -556,7 +556,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-54 | Settings: the preview follows the table color and the table feel | Small | — | DONE |
 | P8-56 | "Winnable deals only": a row in the settings and a readable switch | Medium | O-148 | DONE |
 | P8-71 | "Choose a game": the winnable note speaks of the chosen game | Small | P8-56 | DONE |
-| P8-72 | Settings, Sound: fewer and clearer listen buttons | Small | P8-53 | TODO |
+| P8-72 | Settings, Sound: fewer and clearer listen buttons | Small | P8-53 | DONE |
 | P8-73 | Sound: a sample names its piece, and every row has its own turn | Medium | P8-72 | TODO |
 | O-184 | One focus beside docked Help on every screen; the German moves footer fits | Small | P8-66 | TODO |
 | P8-74 | MCP: our agents can start the server | Small | P8-08 | DONE |

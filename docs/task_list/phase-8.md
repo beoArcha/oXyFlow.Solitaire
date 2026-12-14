@@ -2145,6 +2145,9 @@ The translations are best after O-160, P8-67, P8-72 and P8-73, which still chang
   token, including the card faces, the aura, the 16-color fallback and the four-colour deck.
 - **Acceptance:** both themes selectable and remembered; the contrast tests pass for them; renders of the board in both
   themes; the names in every offered locale.
+- **State 2026-12-14:** the themes are in the game (#615). Left is a second pull request: the pictures of both themes
+  (`xtask/src/screenshots/{stills,labels}.rs`, `docs/site/src/img/**`), the pages of the site that count or show the themes, in
+  nine languages, and the list of the pictures in `docs/tech/workflow.md`.
 
 ### P9-17 — Seven new languages: the list, plural rules and flags
 
