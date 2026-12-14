@@ -6,9 +6,8 @@ use std::path::PathBuf;
 
 use oxysol_core::notation::{card_code, read_move};
 use oxysol_core::{
-    Card, CardId, DrawCount, FreeCellRules, GameOptions, Move, PileRef, PileSnapshot, PyramidRules,
-    Rank, ScorpionRules, Session, StockPasses, StockStatus, Suit, SuitCount, TableCard, Variant,
-    YukonRules,
+    Card, CardId, Catalog, DrawCount, FreeCellRules, GameOptions, Move, PileRef, PileSnapshot,
+    PyramidRules, Rank, Session, StockPasses, StockStatus, Suit, TableCard, Variant,
 };
 
 use super::build::{Input, build_from};
@@ -17,16 +16,20 @@ use super::{Export, FileExporter, Format, View, export};
 
 const SEED: u64 = 42;
 
-const FAMILIES: [(&str, Variant); 8] = [
-    ("klondike", Variant::Klondike(DrawCount::One)),
-    ("spider", Variant::Spider(SuitCount::One)),
-    ("freecell", Variant::FreeCell(FreeCellRules::Classic)),
-    ("pyramid", Variant::Pyramid(PyramidRules::Relaxed)),
-    ("yukon", Variant::Yukon(YukonRules::Classic)),
-    ("scorpion", Variant::Scorpion(ScorpionRules::Classic)),
-    ("golf", Variant::Golf),
-    ("tripeaks", Variant::TriPeaks),
-];
+/// One variant per family of the standard catalog: the first of each family, named by the
+/// family's key without the underscore (the base name of its golden files).
+fn families() -> Vec<(String, Variant)> {
+    Catalog::STANDARD
+        .families()
+        .map(|family| {
+            let variant = Catalog::STANDARD
+                .variants_of(family)
+                .next()
+                .expect("every family has a variant");
+            (family.key().replace('_', ""), variant)
+        })
+        .collect()
+}
 
 fn fresh(variant: Variant) -> Session {
     Session::new(variant, SEED)
@@ -89,11 +92,11 @@ fn golden_path(family: &str, extension: &str) -> PathBuf {
 #[test]
 fn golden_files_match_the_player_export_of_each_family() {
     let update = std::env::var("OXYSOL_UPDATE_GOLDEN").is_ok_and(|value| value == "1");
-    for (family, variant) in FAMILIES {
+    for (family, variant) in families() {
         let session = fresh(variant);
         for (format, extension) in [(Format::Json, "json"), (Format::Toml, "toml")] {
             let generated = export(&session, View::Player, format, 0).unwrap();
-            let path = golden_path(family, extension);
+            let path = golden_path(&family, extension);
             if update {
                 if let Some(parent) = path.parent() {
                     std::fs::create_dir_all(parent).unwrap();
@@ -110,7 +113,7 @@ fn golden_files_match_the_player_export_of_each_family() {
 
 #[test]
 fn json_and_toml_read_back_to_the_same_export() {
-    for (_, variant) in FAMILIES {
+    for (_, variant) in families() {
         let session = played(variant, 2);
         let json = export(&session, View::Player, Format::Json, 0).unwrap();
         let toml = export(&session, View::Player, Format::Toml, 0).unwrap();
@@ -120,7 +123,7 @@ fn json_and_toml_read_back_to_the_same_export() {
 
 #[test]
 fn same_game_gives_the_same_bytes() {
-    for (_, variant) in FAMILIES {
+    for (_, variant) in families() {
         let session = played(variant, 2);
         for format in [Format::Json, Format::Toml] {
             assert_eq!(

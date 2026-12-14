@@ -34,11 +34,8 @@ impl Catalog {
 
     /// Every variant of every family of the catalog, family by family in catalog order.
     pub fn variants(self) -> impl Iterator<Item = Variant> {
-        self.families().flat_map(move |family| {
-            Variant::ALL
-                .into_iter()
-                .filter(move |variant| variant.family() == family)
-        })
+        self.families()
+            .flat_map(move |family| self.variants_of(family))
     }
 }
 

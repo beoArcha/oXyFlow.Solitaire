@@ -1,7 +1,7 @@
 //! The guide on screens too narrow for the side panel: the window that `g` opens, the `Do:` part
 //! that names the key, and the panel of a short wide screen.
 
-use oxysol_core::{DrawCount, PyramidRules, SuitCount, Variant};
+use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};
 
 use super::*;
@@ -12,17 +12,10 @@ use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::{Input, primary_key};
 use crate::settings::Settings;
-use crate::test_support::PLAIN;
+use crate::test_support::{GAMES, PLAIN};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::Three);
 const NARROW: [(u16, u16); 2] = [(100, 30), (115, 35)];
-
-const GAMES: [Variant; 4] = [
-    KLONDIKE,
-    Variant::Spider(SuitCount::Two),
-    Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
-    Variant::Pyramid(PyramidRules::Relaxed),
-];
 
 fn shown(
     variant: Variant,

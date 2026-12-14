@@ -3,15 +3,13 @@
 
 use super::Position;
 use crate::card::{Rank, Suit};
-use crate::game::{Variant, deal};
+use crate::game::{GameOptions, Variant, deal, deal_with};
 use crate::games::golf::{COLUMN_CARDS, COLUMNS};
 use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::solver::search::{Outcome, Strategy, run};
-use crate::solver::tests::{
-    NO_HOOKS, Table, Tally, after, can_win, check_table_rules, dealt, pile,
-};
+use crate::solver::tests::{NO_HOOKS, Table, Tally, advanced, can_win, check_table_rules, pile};
 use crate::solver::{SolveBudget, Verdict, solve};
 
 const ENGINE_PER_VERDICT: u32 = 30;
@@ -81,7 +79,8 @@ fn winnable_late_prefix(seed: u64) -> Option<Vec<Move>> {
 /// Judges the position after `prefix` and returns whether it can be won. `None` when the exhaustive
 /// search would be too large.
 fn judge_engine_position(seed: u64, prefix: &[Move], tally: &mut Tally) -> Option<bool> {
-    let game = after(dealt(Variant::Golf, seed).as_ref(), prefix);
+    let start_game = deal_with(Variant::Golf, seed, GameOptions::DEFAULT);
+    let game = advanced(start_game.as_ref(), prefix);
     let position = Position::from_piles(&game.piles()).unwrap();
     let truth = can_win(game, MAX_ENGINE_NODES)?;
     let context = format!("seed {seed} after {} moves", prefix.len());

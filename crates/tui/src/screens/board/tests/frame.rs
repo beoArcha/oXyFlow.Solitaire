@@ -2,26 +2,19 @@
 //! one-cell line around the felt, in Unicode and in ASCII, that no card covers and no click reaches.
 //! The other themes have no frame and keep the full board area.
 
-use oxysol_core::{DrawCount, PyramidRules, SuitCount, Variant};
+use oxysol_core::{DrawCount, Variant};
 use ratatui::layout::{Position, Rect};
 
 use super::*;
 use crate::caps::TerminalCaps;
 use crate::layout::{self, CardSize};
 use crate::settings::Settings;
-use crate::test_support::PLAIN;
+use crate::test_support::{GAMES, PLAIN};
 use crate::theme::ThemeId;
 
 const SEED: u64 = 5;
 const SIZES: [(u16, u16); 5] = [(100, 30), (115, 35), (130, 30), (180, 36), (200, 60)];
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::Three);
-const GAMES: [Variant; 4] = [
-    KLONDIKE,
-    Variant::Spider(SuitCount::Two),
-    Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
-    Variant::Pyramid(PyramidRules::Relaxed),
-];
-
 fn started(variant: Variant, theme: ThemeId, caps: TerminalCaps, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
         settings: Some(Settings {

@@ -1,7 +1,6 @@
 //! Random playouts of the real engine, and what several checks along them share.
 
-use super::engine::{Engine, dealt};
-use crate::game::Variant;
+use crate::game::{Game, GameOptions, Variant, deal_with};
 use crate::moves::Move;
 use crate::rng::SplitMix64;
 use crate::solver::search::Hooks;
@@ -12,9 +11,9 @@ const STEPS: usize = 140;
 
 /// Plays random legal moves on `SEEDS` deals and calls `check` with the game, the seed and the
 /// moves played so far before each move.
-pub(in crate::solver) fn walk(variant: Variant, mut check: impl FnMut(&dyn Engine, u64, &[Move])) {
+pub(in crate::solver) fn walk(variant: Variant, mut check: impl FnMut(&dyn Game, u64, &[Move])) {
     for seed in 0..SEEDS {
-        let mut game = dealt(variant, seed);
+        let mut game = deal_with(variant, seed, GameOptions::DEFAULT);
         let mut history = Vec::new();
         let mut rng = SplitMix64::new(seed);
         for _ in 0..STEPS {

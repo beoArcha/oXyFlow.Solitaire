@@ -15,7 +15,7 @@ mod walk;
 
 pub(super) use cards::{pile, run_of};
 pub(super) use contract::{Checking, CodecContract, Faults, Picks, assert_same_search};
-pub(super) use engine::{Engine, after, dealt};
+pub(super) use engine::advanced;
 pub(super) use naive::{Naive, NaiveRules, check_naive_rules};
 pub(super) use oracle::{Claim, Table, Tally, can_win, check_table_rules};
 pub(super) use small_positions::{cards, foundations, random_position};

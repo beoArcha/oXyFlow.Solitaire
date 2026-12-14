@@ -1,7 +1,7 @@
 //! The board screen per size class: where the game information, the controls strip and the guide
 //! panel are, that no fact is shown twice, and that every render stays inside WGL4 or ASCII.
 
-use oxysol_core::{DrawCount, PyramidRules, ScorpionRules, SuitCount, Variant};
+use oxysol_core::{DrawCount, PyramidRules, ScorpionRules, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
@@ -9,7 +9,7 @@ use crate::caps::TerminalCaps;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, tf};
 use crate::settings::Settings;
-use crate::test_support::PLAIN;
+use crate::test_support::{GAMES, PLAIN};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::Three);
 const SEED: u64 = 5;
@@ -23,13 +23,6 @@ const SIZES: [(u16, u16); 5] = [(100, 30), (115, 35), (130, 30), (130, 40), (200
 /// One compact and one panel layout: the translated texts sit in the header below 130 columns and in
 /// the guide panel from 130 on, so every language is drawn in both.
 const LOCALE_SIZES: [(u16, u16); 2] = [(100, 30), (130, 40)];
-
-const GAMES: [Variant; 4] = [
-    KLONDIKE,
-    Variant::Spider(SuitCount::Two),
-    Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
-    Variant::Pyramid(PyramidRules::Relaxed),
-];
 
 fn shown_undrawn(
     variant: Variant,

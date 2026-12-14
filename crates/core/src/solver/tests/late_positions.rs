@@ -7,8 +7,8 @@
 
 use super::api::WINNABLE;
 use super::models::{ModelVisitor, with_model};
-use super::{Engine, Naive, NaiveRules, Tally, after, can_win, cards, dealt};
-use crate::game::{DrawCount, Game, GameFamily, Variant, YukonRules, deal};
+use super::{Naive, NaiveRules, Tally, advanced, can_win, cards};
+use crate::game::{DrawCount, Game, GameFamily, GameOptions, Variant, YukonRules, deal, deal_with};
 use crate::moves::Move;
 use crate::pile::PileSnapshot;
 use crate::rng::SplitMix64;
@@ -49,7 +49,7 @@ fn yukon_can_win(rules: YukonRules, piles: &[PileSnapshot]) -> Option<bool> {
     Naive::from_piles(piles).can_win(naive, EXHAUSTIVE_LIMIT)
 }
 
-fn truth(variant: Variant, game: &dyn Engine) -> Option<bool> {
+fn truth(variant: Variant, game: &dyn Game) -> Option<bool> {
     match variant {
         Variant::Klondike(draw) => {
             let naive = NaiveRules {
@@ -67,13 +67,13 @@ fn truth(variant: Variant, game: &dyn Engine) -> Option<bool> {
         | Variant::Spider(_)
         | Variant::Pyramid(_)
         | Variant::Golf
-        | Variant::TriPeaks => can_win(game.copy(), EXHAUSTIVE_LIMIT),
+        | Variant::TriPeaks => can_win(game.fork(), EXHAUSTIVE_LIMIT),
         Variant::Scorpion(_) => None,
     }
 }
 
 /// Whether the dead test of the model gives a game up.
-struct IsDead<'a>(&'a dyn Engine);
+struct IsDead<'a>(&'a dyn Game);
 
 impl ModelVisitor for IsDead<'_> {
     type Output = bool;
@@ -111,14 +111,17 @@ fn late_position(variant: Variant, seed: u64, line: &[Move], branch: u64) -> Vec
 
 /// Judges the position after `played`, unless one of the two searches would be too large.
 fn judge(variant: Variant, seed: u64, played: &[Move], tally: &mut Tally) {
-    let game = after(dealt(variant, seed).as_ref(), played);
+    let game = advanced(
+        deal_with(variant, seed, GameOptions::DEFAULT).as_ref(),
+        played,
+    );
     let Some(truth) = truth(variant, game.as_ref()) else {
         return;
     };
     let context = format!("{variant:?} seed {seed} after {played:?}");
     let verdict = solve_from(variant, seed, played, SolveBudget::nodes(SOLVER_NODES));
     if let Verdict::Winnable { moves } = &verdict {
-        assert!(after(game.as_ref(), moves).is_won(), "{context}");
+        assert!(advanced(game.as_ref(), moves).is_won(), "{context}");
     }
     let is_dead = with_model(variant, IsDead(game.as_ref()));
     tally.judge(&context, truth, is_dead, &verdict);
@@ -164,7 +167,7 @@ fn cramped_positions_of_random_games(variant: Variant, tally: &mut Tally) {
 /// Random games, judged at the first position that the dead test of the model gives up.
 fn given_up_positions_of_random_games(variant: Variant, tally: &mut Tally) {
     for seed in 0..RANDOM_DEALS {
-        let mut game = dealt(variant, seed);
+        let mut game = deal_with(variant, seed, GameOptions::DEFAULT);
         let mut rng = SplitMix64::new(seed);
         let mut played = Vec::new();
         while played.len() < MOST_MOVES_OF_A_RANDOM_GAME {

@@ -8,7 +8,7 @@
 mod perf_support;
 
 use oxysol_core::solver::{Report, SolveBudget, Verdict, default_budget, has_model, solve_report};
-use oxysol_core::{DrawCount, FreeCellRules, PyramidRules, SuitCount, Variant, YukonRules, deal};
+use oxysol_core::{Catalog, GameFamily, Variant, deal};
 use perf_support::{Only, Timing, percent};
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
@@ -16,37 +16,6 @@ use std::time::{Duration, Instant};
 const SEEDS: u32 = 50;
 const NODES_VARIABLE: &str = "OXYSOL_SOLVER_NODES";
 const ONLY_VARIABLE: &str = "OXYSOL_SOLVER_ONLY";
-
-const KLONDIKE: &[Variant] = &[
-    Variant::Klondike(DrawCount::One),
-    Variant::Klondike(DrawCount::Three),
-];
-const SPIDER: &[Variant] = &[
-    Variant::Spider(SuitCount::One),
-    Variant::Spider(SuitCount::Two),
-    Variant::Spider(SuitCount::Four),
-];
-const FREECELL: &[Variant] = &[
-    Variant::FreeCell(FreeCellRules::Classic),
-    Variant::FreeCell(FreeCellRules::BakersGame),
-    Variant::FreeCell(FreeCellRules::EightOff),
-    Variant::FreeCell(FreeCellRules::SeahavenTowers),
-];
-const PYRAMID: &[Variant] = &[
-    Variant::Pyramid(PyramidRules::Relaxed),
-    Variant::Pyramid(PyramidRules::Classic),
-];
-const YUKON: &[Variant] = &[
-    Variant::Yukon(YukonRules::Classic),
-    Variant::Yukon(YukonRules::Russian),
-    Variant::Yukon(YukonRules::Alaska),
-    Variant::Yukon(YukonRules::Moosehide),
-    Variant::Yukon(YukonRules::Australian),
-];
-const GOLF: &[Variant] = &[Variant::Golf];
-const TRIPEAKS: &[Variant] = &[Variant::TriPeaks];
-
-const FAMILIES: &[&[Variant]] = &[KLONDIKE, SPIDER, FREECELL, PYRAMID, YUKON, GOLF, TRIPEAKS];
 
 #[derive(Default)]
 struct Tally {
@@ -88,6 +57,11 @@ fn budget_for(variant: Variant) -> u64 {
         .unwrap_or(SolveBudget::default_for(variant).nodes)
 }
 
+fn bench_family(family: GameFamily) {
+    let variants: Vec<Variant> = Catalog::STANDARD.variants_of(family).collect();
+    bench_variants(&variants);
+}
+
 fn bench_variants(variants: &[Variant]) {
     let only = Only::from_env(ONLY_VARIABLE);
     for &variant in variants {
@@ -112,18 +86,18 @@ fn bench_variants(variants: &[Variant]) {
 #[test]
 fn benchmark_families_cover_every_variant_with_a_solver() {
     let mut covered = HashSet::new();
-    for family in FAMILIES {
-        for &variant in *family {
-            assert!(has_model(variant), "{variant:?} has no solver model");
-            assert!(
-                default_budget(variant).is_some(),
-                "{variant:?} has no default budget"
-            );
-            assert!(
-                covered.insert(variant),
-                "{variant:?} is listed in more than one benchmark family"
-            );
+    for variant in Catalog::STANDARD.variants() {
+        if !has_model(variant) {
+            continue;
         }
+        assert!(
+            default_budget(variant).is_some(),
+            "{variant:?} has no default budget"
+        );
+        assert!(
+            covered.insert(variant),
+            "{variant:?} is listed in more than one benchmark family"
+        );
     }
     let expected: HashSet<Variant> = Variant::ALL
         .into_iter()
@@ -135,41 +109,41 @@ fn benchmark_families_cover_every_variant_with_a_solver() {
 #[test]
 #[ignore = "benchmark: run with --release -- --ignored --nocapture"]
 fn klondike() {
-    bench_variants(KLONDIKE);
+    bench_family(GameFamily::Klondike);
 }
 
 #[test]
 #[ignore = "benchmark: run with --release -- --ignored --nocapture"]
 fn spider() {
-    bench_variants(SPIDER);
+    bench_family(GameFamily::Spider);
 }
 
 #[test]
 #[ignore = "benchmark: run with --release -- --ignored --nocapture"]
 fn freecell() {
-    bench_variants(FREECELL);
+    bench_family(GameFamily::FreeCell);
 }
 
 #[test]
 #[ignore = "benchmark: run with --release -- --ignored --nocapture"]
 fn pyramid() {
-    bench_variants(PYRAMID);
+    bench_family(GameFamily::Pyramid);
 }
 
 #[test]
 #[ignore = "benchmark: run with --release -- --ignored --nocapture"]
 fn yukon() {
-    bench_variants(YUKON);
+    bench_family(GameFamily::Yukon);
 }
 
 #[test]
 #[ignore = "benchmark: run with --release -- --ignored --nocapture"]
 fn golf() {
-    bench_variants(GOLF);
+    bench_family(GameFamily::Golf);
 }
 
 #[test]
 #[ignore = "benchmark: run with --release -- --ignored --nocapture"]
 fn tripeaks() {
-    bench_variants(TRIPEAKS);
+    bench_family(GameFamily::TriPeaks);
 }

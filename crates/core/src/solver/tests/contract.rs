@@ -12,10 +12,10 @@ mod step_codes;
 pub(in crate::solver) use codecs::{Checking, CodecContract, Faults, Picks, assert_same_search};
 
 use super::api::WINNABLE;
-use super::engine::{Engine, after, dealt};
+use super::engine::advanced;
 use super::models::{ModelVisitor, with_model};
 use super::walk::walk;
-use crate::game::{Game, GameFamily, Variant, deal};
+use crate::game::{Game, GameFamily, GameOptions, Variant, deal, deal_with};
 use crate::moves::Move;
 use crate::solver::search::{Model, StepBuf};
 use crate::solver::{SolveBudget, Verdict, has_model, solve};
@@ -80,7 +80,7 @@ struct Soundness<'a, R> {
 }
 
 impl<M: Model<Step: Debug + Eq>, R: Fn(&dyn Game) -> Option<M>> Soundness<'_, R> {
-    fn check(&mut self, game: &dyn Engine, place: &str) {
+    fn check(&mut self, game: &dyn Game, place: &str) {
         let position = (self.read)(game).unwrap();
         let mut steps = StepBuf::new();
         position.steps(&mut steps);
@@ -100,7 +100,7 @@ impl<M: Model<Step: Debug + Eq>, R: Fn(&dyn Game) -> Option<M>> Soundness<'_, R>
         self.check_finish(game, &position, place);
     }
 
-    fn check_step(&self, game: &dyn Engine, position: &M, step: M::Step, place: &str) {
+    fn check_step(&self, game: &dyn Game, position: &M, step: M::Step, place: &str) {
         let code = M::pack_step(step).unwrap_or_else(|| panic!("{place}: {step:?} has no code"));
         assert_eq!(M::unpack_step(code), Some(step), "{place}");
         let mut hot = position.clone();
@@ -112,14 +112,14 @@ impl<M: Model<Step: Debug + Eq>, R: Fn(&dyn Game) -> Option<M>> Soundness<'_, R>
         self.assert_engine_reaches(&cold, game, &moves, place);
     }
 
-    fn assert_engine_reaches(&self, position: &M, game: &dyn Engine, moves: &[Move], place: &str) {
-        let next = after(game, moves);
+    fn assert_engine_reaches(&self, position: &M, game: &dyn Game, moves: &[Move], place: &str) {
+        let next = advanced(game, moves);
         assert_eq!(position.is_won(), next.is_won(), "{place}: {moves:?}");
         let read = (self.read)(next.as_ref()).unwrap();
         assert_same_position(position, &read, false, place);
     }
 
-    fn check_settle(&mut self, game: &dyn Engine, position: &M, place: &str) {
+    fn check_settle(&mut self, game: &dyn Game, position: &M, place: &str) {
         let mut settled = position.clone();
         let mut moves = Vec::new();
         settled.settle(&mut moves);
@@ -130,14 +130,14 @@ impl<M: Model<Step: Debug + Eq>, R: Fn(&dyn Game) -> Option<M>> Soundness<'_, R>
         assert!(moves.is_empty(), "{place}: settled twice");
     }
 
-    fn check_finish(&mut self, game: &dyn Engine, position: &M, place: &str) {
+    fn check_finish(&mut self, game: &dyn Game, position: &M, place: &str) {
         if position.is_won() || !position.may_finish() {
             return;
         }
         let moves = game
             .forced_finish()
             .unwrap_or_else(|| panic!("{place}: no forced finish"));
-        assert!(after(game, &moves).is_won(), "{place}");
+        assert!(advanced(game, &moves).is_won(), "{place}");
         self.coverage.finished += 1;
     }
 
@@ -157,7 +157,7 @@ impl<M: Model<Step: Debug + Eq>, R: Fn(&dyn Game) -> Option<M>> Soundness<'_, R>
             else {
                 panic!("{variant:?} seed {seed} should be winnable");
             };
-            let mut game = dealt(variant, seed);
+            let mut game = deal_with(variant, seed, GameOptions::DEFAULT);
             for (at, mv) in moves.into_iter().enumerate() {
                 let place = format!("{variant:?} seed {seed} before move {at} of its win");
                 self.check(game.as_ref(), &place);
