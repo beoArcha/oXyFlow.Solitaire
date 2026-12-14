@@ -115,6 +115,14 @@ fn button() -> String {
     )
 }
 
+fn stop_button() -> String {
+    format!(
+        "{} {}",
+        primary_key(SettingsCommand::Listen).unwrap_or_default(),
+        t("settings.footer.stop")
+    )
+}
+
 fn click_text(h: &mut Harness, text: &str) {
     let (column, row) = h
         .find(text)
@@ -122,77 +130,88 @@ fn click_text(h: &mut Harness, text: &str) {
     h.click(column, row);
 }
 
-fn only(genre: MusicGenre) -> SoundSample {
-    let mut genres = MusicGenres::NONE;
-    genres.set(genre, true);
-    SoundSample::Music(genres)
-}
-
 #[test]
-fn every_row_plays_its_sample_by_key_and_by_button() {
+fn every_button_row_plays_its_literal_sample_by_key_and_by_the_footer_button() {
     let settings = Settings {
         celebrations: CelebrationChoice::Trumpets.to_families(),
         ..music_on()
     };
-    let win = SoundSample::Win(settings.celebrations);
-    let music = SoundSample::Music(settings.audio.genres);
-    let fades = SoundSample::FadeOnWin {
-        genres: settings.audio.genres,
-        families: settings.celebrations,
-    };
-    let expected = |field| match field {
-        Field::Sound(SoundField::MASTER | SoundField::Style) => SoundSample::Overall,
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))) => {
-            SoundSample::Game
-        }
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu))) => {
-            SoundSample::Menu
-        }
-        Field::Sound(
-            SoundField::Slider(SoundSlider::Channel(AudioChannel::Win)) | SoundField::Celebration,
-        ) => win,
-        Field::Sound(SoundField::Genre(genre)) => only(genre),
-        Field::Sound(SoundField::FadesOnWin) => fades,
-        _ => music,
-    };
+    let expected: [(Field, SoundSample); 8] = [
+        (Field::Sound(SoundField::Style), SoundSample::Overall),
+        (
+            Field::Sound(SoundField::MUSIC),
+            SoundSample::Music(MusicGenres::ALL),
+        ),
+        (
+            Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
+            SoundSample::Music({
+                let mut genres = MusicGenres::NONE;
+                genres.set(MusicGenre::Jazz, true);
+                genres
+            }),
+        ),
+        (
+            Field::Sound(SoundField::Genre(MusicGenre::Pop)),
+            SoundSample::Music({
+                let mut genres = MusicGenres::NONE;
+                genres.set(MusicGenre::Pop, true);
+                genres
+            }),
+        ),
+        (
+            Field::Sound(SoundField::Genre(MusicGenre::Electro)),
+            SoundSample::Music({
+                let mut genres = MusicGenres::NONE;
+                genres.set(MusicGenre::Electro, true);
+                genres
+            }),
+        ),
+        (
+            Field::Sound(SoundField::Genre(MusicGenre::Calm)),
+            SoundSample::Music({
+                let mut genres = MusicGenres::NONE;
+                genres.set(MusicGenre::Calm, true);
+                genres
+            }),
+        ),
+        (
+            Field::Sound(SoundField::FadesOnWin),
+            SoundSample::FadeOnWin {
+                genres: MusicGenres::ALL,
+                families: settings.celebrations,
+            },
+        ),
+        (
+            Field::Sound(SoundField::Celebration),
+            SoundSample::Win(settings.celebrations),
+        ),
+    ];
     let (mut h, spy) = open_sound_tab(settings, AudioStatus::Ready);
-    for field in Tab::Sound.fields().iter().copied() {
+    for (field, sample) in expected {
         focus(&mut h, field);
         spy.borrow_mut().started.clear();
         press_listen(&mut h);
+        assert_eq!(spy.borrow().playing, Some(sample), "{field:?}");
         press_listen(&mut h);
         click_text(&mut h, &button());
-        click_text(&mut h, &button());
-        assert_eq!(spy.borrow().started, [expected(field); 2], "{field:?}");
+        assert_eq!(spy.borrow().playing, Some(sample), "{field:?}");
+        click_text(&mut h, &stop_button());
+        assert_eq!(spy.borrow().started, [sample; 2], "{field:?}");
         assert_eq!(spy.borrow().playing, None, "{field:?}");
     }
 }
 
 #[test]
-fn a_row_that_is_off_plays_its_sample_and_listening_changes_and_saves_nothing() {
+fn a_button_row_that_is_off_plays_its_sample_and_listening_changes_and_saves_nothing() {
     let mut settings = music_on();
     settings.audio.genres.jazz = false;
-    for channel in [
-        &mut settings.audio.game,
-        &mut settings.audio.win,
-        &mut settings.audio.menu,
-    ] {
-        channel.enabled = false;
-    }
     let (mut h, spy) = open_sound_tab(settings.clone(), AudioStatus::Ready);
     h.storage.borrow_mut().settings = None;
     let configured = spy.borrow().configured;
-    for field in [
-        Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu))),
-    ] {
-        focus(&mut h, field);
-        press_listen(&mut h);
-        assert!(spy.borrow().playing.is_some(), "{field:?}");
-        press_listen(&mut h);
-    }
+    focus(&mut h, Field::Sound(SoundField::Genre(MusicGenre::Jazz)));
+    press_listen(&mut h);
+    assert!(spy.borrow().playing.is_some());
+    press_listen(&mut h);
     assert_eq!(h.storage.borrow().settings, None);
     assert_eq!(*h.app.settings(), settings);
     assert_eq!(spy.borrow().configured, configured);
@@ -208,36 +227,85 @@ fn a_row_that_is_off_plays_its_sample_and_listening_changes_and_saves_nothing() 
 }
 
 #[test]
-fn the_button_is_dimmed_with_the_reason_while_nothing_can_be_heard() {
-    let mut off = Settings::default();
+fn p_on_a_silent_row_plays_the_unavailable_cue_and_the_reason_line_says_why() {
+    let mut off = music_on();
     off.audio.enabled = false;
-    for (settings, status, reason) in [
-        (off, AudioStatus::Ready, "settings.audio.off"),
+    let mut master_zero = music_on();
+    master_zero.audio.master = 0;
+    let mut music_zero = music_on();
+    music_zero.audio.music.level = 0;
+    let both_rows = [
+        Field::Sound(SoundField::MUSIC),
+        Field::Sound(SoundField::Celebration),
+    ];
+    for (settings, status, reason, fields) in [
         (
-            Settings::default(),
-            AudioStatus::NoDevice,
-            "settings.audio.no_device",
+            off,
+            AudioStatus::Ready,
+            "settings.audio.off",
+            vec![
+                Field::Sound(SoundField::MASTER),
+                Field::Sound(SoundField::Celebration),
+            ],
         ),
         (
-            Settings::default(),
+            music_on(),
+            AudioStatus::NoDevice,
+            "settings.audio.no_device",
+            both_rows.to_vec(),
+        ),
+        (
+            music_on(),
             AudioStatus::NotBuilt,
             "settings.audio.not_built",
+            both_rows.to_vec(),
+        ),
+        (
+            master_zero,
+            AudioStatus::Ready,
+            "settings.audio.level_zero",
+            both_rows.to_vec(),
+        ),
+        (
+            music_zero,
+            AudioStatus::Ready,
+            "settings.audio.level_zero",
+            vec![Field::Sound(SoundField::MUSIC)],
         ),
     ] {
         let (mut h, spy) = open_sound_tab(settings, status);
-        for field in [
-            Field::Sound(SoundField::MASTER),
-            Field::Sound(SoundField::Celebration),
-        ] {
+        for field in fields {
             focus(&mut h, field);
-            assert!(h.text().contains(&format!("({})", button())), "{reason}");
-            assert!(h.text().contains(&*t(reason)), "{reason}");
+            let text = h.text();
+            assert!(!text.contains(&button()), "{reason} {field:?}");
+            assert!(!text.contains(&stop_button()), "{reason} {field:?}");
+            assert!(text.contains(&*t(reason)), "{reason} {field:?}");
             spy.borrow_mut().cues.clear();
             press_listen(&mut h);
             assert_eq!(spy.borrow().cues, [SoundCue::MenuUnavailable], "{reason}");
-            click_text(&mut h, &button());
             assert_eq!(spy.borrow().started, [], "{reason}");
         }
+    }
+}
+
+#[test]
+fn p_on_a_row_without_a_button_plays_the_unavailable_cue() {
+    let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
+    for field in [
+        Field::Sound(SoundField::MASTER),
+        Field::Sound(SoundField::MusicPlace),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu))),
+    ] {
+        focus(&mut h, field);
+        let text = h.text();
+        assert!(!text.contains(&button()), "{field:?}");
+        assert!(!text.contains(&stop_button()), "{field:?}");
+        spy.borrow_mut().cues.clear();
+        press_listen(&mut h);
+        assert_eq!(spy.borrow().cues, [SoundCue::MenuUnavailable], "{field:?}");
+        assert_eq!(spy.borrow().started, [], "{field:?}");
     }
 }
 
@@ -290,6 +358,14 @@ fn the_key_line_fits_at_100_by_30_in_every_locale() {
             t("help.action.help")
         )
     };
+    let footer_line = |h: &mut Harness, locale: Locale| {
+        let tail = help(locale);
+        h.lines()
+            .into_iter()
+            .find(|line| line.trim().ends_with(&tail))
+            .map(|line| line.trim().to_owned())
+            .unwrap_or_default()
+    };
     for locale in Locale::ALL {
         for (enabled, status) in [
             (true, AudioStatus::Ready),
@@ -307,12 +383,43 @@ fn the_key_line_fits_at_100_by_30_in_every_locale() {
                 Field::Sound(SoundField::Celebration),
             ] {
                 focus(&mut h, field);
-                let lines = h.lines();
-                let line = lines.iter().find(|line| line.contains(&button()));
-                let line = line.map(|line| line.trim()).unwrap_or_default();
+                let line = footer_line(&mut h, locale);
                 assert!(line.ends_with(&help(locale)), "{locale:?}: {line}");
+                let expect_listen = field == Field::Sound(SoundField::Celebration)
+                    && enabled
+                    && status == AudioStatus::Ready;
+                assert_eq!(
+                    line.contains(&button()),
+                    expect_listen,
+                    "{locale:?} {field:?}: {line}"
+                );
             }
         }
+        let mut settings = Settings {
+            locale,
+            ..music_on()
+        };
+        settings.audio.master = 0;
+        let (mut h, _) = open_sound_tab(settings, AudioStatus::Ready);
+        focus(&mut h, Field::Sound(SoundField::MUSIC));
+        let line = footer_line(&mut h, locale);
+        assert!(line.ends_with(&help(locale)), "{locale:?}: {line}");
+        assert!(!line.contains(&button()), "{locale:?}: {line}");
+        assert!(
+            h.text().contains(&*t("settings.audio.level_zero")),
+            "{locale:?}"
+        );
+
+        let settings = Settings {
+            locale,
+            ..music_on()
+        };
+        let (mut h, _) = open_sound_tab(settings, AudioStatus::Ready);
+        focus(&mut h, Field::Sound(SoundField::MUSIC));
+        press_listen(&mut h);
+        let line = footer_line(&mut h, locale);
+        assert!(line.ends_with(&help(locale)), "{locale:?}: {line}");
+        assert!(line.contains(&stop_button()), "{locale:?}: {line}");
     }
     set_locale(Locale::EnUs);
 }

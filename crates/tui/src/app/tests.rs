@@ -334,6 +334,7 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
                 for _ in 0..3 {
                     h.type_char(']');
                 }
+                h.press(KeyCode::Down);
             } else {
                 h.press(KeyCode::Down);
             }

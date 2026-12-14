@@ -241,6 +241,7 @@ remote = "Áudio indisponível: esta é uma sessão remota."
 not_built = "Áudio não incluído nesta versão."
 style_failed = "Áudio indisponível: o timbre selecionado não pôde ser carregado."
 off = "O som está desligado: ligue-o para ouvir."
+level_zero = "Volume a 0%: aumente o nível para ouvir."
 
 [footer]
 change = "Mudar"
@@ -249,6 +250,7 @@ tabs = "{prev} / {next}: aba"
 
 toggle = "Ligado/Desligado"
 listen = "Ouvir"
+stop = "Parar"
 editing = "Enter: aplicar  Esc: cancelar"
 
 [graphics]

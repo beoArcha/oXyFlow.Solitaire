@@ -241,6 +241,7 @@ remote = "Dźwięk jest niedostępny: sesja zdalna."
 not_built = "Ta wersja programu nie zawiera obsługi dźwięku."
 style_failed = "Dźwięk jest niedostępny: nie można wczytać wybranego brzmienia."
 off = "Dźwięk jest wyłączony: włącz go, aby posłuchać."
+level_zero = "Głośność to 0%: podnieś poziom, aby posłuchać."
 
 [footer]
 change = "Zmień"
@@ -249,6 +250,7 @@ tabs = "{prev} / {next}: zakładka"
 
 toggle = "Tak/Nie"
 listen = "Posłuchaj"
+stop = "Stop"
 editing = "Enter: zastosuj  Esc: anuluj"
 
 [graphics]

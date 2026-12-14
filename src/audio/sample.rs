@@ -49,8 +49,6 @@ pub(super) fn clips(sample: SoundSample, library: &Library, turn: u64) -> Vec<(&
             let (phrase, longest) = WIN_PHRASE;
             vec![effect(SoundCue::CardPlace), (phrase.id(), longest)]
         }
-        SoundSample::Game => vec![effect(SoundCue::CardPlace)],
-        SoundSample::Menu => vec![effect(SoundCue::MenuSelect)],
         SoundSample::Win(families) => one_of(&win_pieces(families), LONGEST_WIN, turn),
         SoundSample::Music(genres) => one_of(&music_pieces(genres, library), LONGEST_MUSIC, turn),
         SoundSample::FadeOnWin { .. } => Vec::new(),

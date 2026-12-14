@@ -241,6 +241,7 @@ remote = "Geluid niet beschikbaar: dit is een sessie op afstand."
 not_built = "Geluid is niet inbegrepen in deze versie."
 style_failed = "Geluid niet beschikbaar: gekozen klankkleur kan niet geladen worden."
 off = "Het geluid staat uit: zet het aan om te luisteren."
+level_zero = "Volume is 0%: verhoog het niveau om te luisteren."
 
 [footer]
 change = "Wijzigen"
@@ -249,6 +250,7 @@ tabs = "{prev} / {next}: tab"
 
 toggle = "Aan/Uit"
 listen = "Luisteren"
+stop = "Stop"
 editing = "Enter: toepassen  Esc: annuleren"
 
 [graphics]

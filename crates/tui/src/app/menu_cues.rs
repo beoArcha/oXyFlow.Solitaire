@@ -16,7 +16,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, MouseEventKind}
 use self::changes::settings_cue;
 use super::screen::{ScreenCues, SubviewCues};
 use super::{App, Modal, Screen};
-use crate::audio::SoundCue;
+use crate::audio::{AudioChannel, SoundCue};
 use crate::input::Input;
 use crate::settings::Settings;
 use crate::widgets::overlay;
@@ -49,6 +49,7 @@ pub(super) struct Place {
     modal_takes_keys: bool,
     focus: (usize, usize),
     settings: Settings,
+    sample_playing: bool,
 }
 
 /// What an input did that the two places around it do not show.
@@ -61,7 +62,7 @@ pub(super) struct Outcome {
 /// One cue for one input; the first that fits wins. A change of place comes before a change of a
 /// value, that before a button, and a button before a move of the focus.
 pub(super) fn menu_cue(before: &Place, after: &Place, outcome: Outcome) -> Option<SoundCue> {
-    passage_cue(before, after, outcome.acted)
+    let cue = passage_cue(before, after, outcome.acted)
         .or_else(|| settings_cue(&before.settings, &after.settings))
         .or_else(|| {
             let pressed = outcome.acted || before.win_playing != after.win_playing;
@@ -69,7 +70,11 @@ pub(super) fn menu_cue(before: &Place, after: &Place, outcome: Outcome) -> Optio
         })
         .or_else(|| (before.field_open && !after.field_open).then_some(SoundCue::MenuBack))
         .or_else(|| (before.focus != after.focus).then_some(SoundCue::MenuMove))
-        .or_else(|| outcome.refused.then_some(SoundCue::MenuUnavailable))
+        .or_else(|| outcome.refused.then_some(SoundCue::MenuUnavailable));
+    if before.sample_playing && cue == Some(SoundCue::MenuStep(AudioChannel::Music)) {
+        return None;
+    }
+    cue
 }
 
 /// The cue of an input that opened or closed something. A button that closes its dialog and acts or
@@ -163,6 +168,7 @@ impl App {
             modal_takes_keys: self.modal_takes_keys(),
             focus,
             settings: self.settings.clone(),
+            sample_playing: self.audio.sample_playing(),
         }
     }
 }

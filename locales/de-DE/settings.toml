@@ -241,6 +241,7 @@ remote = "Ton nicht verfügbar: Dies ist eine Remote-Sitzung."
 not_built = "Ton ist in dieser Version nicht enthalten."
 style_failed = "Ton nicht verfügbar: Die gewählte Klangfarbe kann nicht geladen werden."
 off = "Der Ton ist aus: zum Anhören einschalten."
+level_zero = "Die Lautstärke ist 0 %: zum Anhören erhöhen."
 
 [footer]
 change = "Ändern"
@@ -249,6 +250,7 @@ tabs = "{prev} / {next}: Reiter"
 
 toggle = "Ein/Aus"
 listen = "Anhören"
+stop = "Stopp"
 editing = "Eingabe: anwenden  Esc: abbrechen"
 
 [graphics]

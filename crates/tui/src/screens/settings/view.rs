@@ -7,7 +7,7 @@ use ratatui::widgets::{Paragraph, Wrap};
 
 use super::arrows::{Arrows, glyphs, locate};
 use super::dependencies::is_blocked;
-use super::listen::{draw_icon, sample_for};
+use super::listen::{ListenDecision, draw_icon, listen_decision};
 use super::options::{Field, SoundField};
 use super::tabs::Tab;
 use super::typed_value::TypedValue;
@@ -27,7 +27,7 @@ use crate::widgets::sound_row::SoundRow;
 pub(super) const CHROME_ROWS: u16 = 10;
 /// Columns of the focus marker and the space after it at the start of a row.
 const MARKER_COLUMNS: u16 = 2;
-/// Columns of the listen button at the right end of a Sound row: `[►]`.
+/// Columns of the listen button at the right end of a Sound row: `[♪]`.
 pub(super) const LISTEN_BUTTON_COLUMNS: u16 = 3;
 /// Columns the Sound tab always reserves at the right end of its rows: the gap and the button.
 pub(super) const LISTEN_RESERVE_COLUMNS: u16 = LISTEN_BUTTON_COLUMNS + 1;
@@ -241,9 +241,11 @@ pub(super) fn draw_list(
             frame.render_widget(Paragraph::new(Line::styled(text, style)), text_cell);
         }
         if on_sound_tab
-            && !blocked
             && text_width.saturating_add(LISTEN_RESERVE_COLUMNS) <= row_width
-            && sample_for(field, ctx.settings, ctx.audio_status).is_some()
+            && matches!(
+                listen_decision(field, ctx.settings, ctx.audio_status),
+                ListenDecision::Play(_)
+            )
         {
             let playing = ctx
                 .playing_sample
