@@ -280,6 +280,7 @@ fn without_a_sound_device_sound_rows_are_dimmed_show_reason_and_focus_starts_on_
         display: DisplayDeps::none(),
         version: crate::test_support::TEST_VERSION,
         zone: Zone::Utc,
+        catalog: oxysol_core::Catalog::STANDARD,
     });
     app.apply(Effect::Start {
         variant: KLONDIKE,

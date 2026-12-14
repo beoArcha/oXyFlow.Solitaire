@@ -162,6 +162,7 @@ impl Headless {
             display: DisplayDeps::none(),
             version: config.version,
             zone: config.zone,
+            catalog: oxysol_core::Catalog::STANDARD,
         });
         let mut terminal = Terminal::new(TestBackend::new(config.cols, config.rows))
             .unwrap_or_else(|never| match never {});

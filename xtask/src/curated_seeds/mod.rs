@@ -12,7 +12,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use oxysol_core::Variant;
+use oxysol_core::Catalog;
 use thiserror::Error;
 
 const TABLE_PATH: &str = "crates/core/src/curated/table.rs";
@@ -42,10 +42,10 @@ pub enum CuratedSeedsError {
     },
 }
 
-/// Scans every variant, then writes the table and the report under `root`.
-pub fn run(root: &Path) -> Result<(), CuratedSeedsError> {
+/// Scans every variant of `catalog`, then writes the table and the report under `root`.
+pub fn run(root: &Path, catalog: Catalog) -> Result<(), CuratedSeedsError> {
     let started = Instant::now();
-    let scans = scan_all()?;
+    let scans = scan_all(catalog)?;
     let elapsed = started.elapsed();
     for scan in &scans {
         println!("{}", render::summary_line(scan));
@@ -59,10 +59,10 @@ pub fn run(root: &Path) -> Result<(), CuratedSeedsError> {
     Ok(())
 }
 
-fn scan_all() -> Result<Vec<scan::VariantScan>, CuratedSeedsError> {
+fn scan_all(catalog: Catalog) -> Result<Vec<scan::VariantScan>, CuratedSeedsError> {
     std::thread::scope(|scope| {
-        let handles: Vec<_> = Variant::ALL
-            .into_iter()
+        let handles: Vec<_> = catalog
+            .variants()
             .filter(|&variant| oxysol_core::solver::has_model(variant))
             .map(|variant| (variant, scope.spawn(move || scan::variant(variant))))
             .collect();

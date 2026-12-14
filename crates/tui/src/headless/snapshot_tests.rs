@@ -134,6 +134,7 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
         display: DisplayDeps::none(),
         version: TEST_VERSION,
         zone: Zone::Utc,
+        catalog: oxysol_core::Catalog::STANDARD,
     });
     app.apply(Effect::Apply(settings));
     app.apply(Effect::Open(Modal::help()));

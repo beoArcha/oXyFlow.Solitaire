@@ -20,7 +20,12 @@ const STATISTICS_STEPS: usize = 2;
 const CLASSIC_KLONDIKE_LEVELS: usize = 3;
 
 fn place_for(screen: Screen) -> Place {
-    let screens = crate::app::screen::Screens::new(None, "", crate::app::Zone::Utc);
+    let screens = crate::app::screen::Screens::new(
+        None,
+        "",
+        crate::app::Zone::Utc,
+        oxysol_core::Catalog::STANDARD,
+    );
     Place {
         screen,
         cues: screens.active(screen).cues(),

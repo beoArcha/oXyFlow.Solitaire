@@ -118,7 +118,7 @@ fn a_click_beside_a_docked_window_is_heard_when_the_screen_refuses_it() {
 
 #[test]
 fn a_new_history_forgets_an_old_refusal() {
-    let mut stats = StatsScreen::new(Zone::Utc);
+    let mut stats = StatsScreen::new(Zone::Utc, oxysol_core::Catalog::STANDARD);
     let key = KeyEvent::new(KeyCode::Char('w'), KeyModifiers::NONE);
     stats.handle(&key, None);
     stats.show(Vec::new());

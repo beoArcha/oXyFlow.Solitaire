@@ -1,4 +1,4 @@
-use oxysol_core::{DrawCount, GameFamily, Variant, YukonRules};
+use oxysol_core::{Catalog, DrawCount, GameFamily, Variant, YukonRules};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
 use crate::app::Screen;
@@ -374,7 +374,7 @@ fn search_opens_matching_folded_families_and_restores_folding_when_cleared() {
 fn old_settings_file_loads_with_every_family_open() {
     let parsed: Settings = toml::from_str("undo_allowed = false\n").unwrap_or_default();
     assert!(parsed.folded_families.is_empty());
-    let rows = super::rows::build(&[], &parsed.folded_families, "");
+    let rows = super::rows::build(Catalog::STANDARD, &[], &parsed.folded_families, "");
     assert!(
         !rows
             .iter()

@@ -516,6 +516,7 @@ pub struct Deps {
     pub solver: Box<dyn Solver>,          // checks deals off the UI thread (P3-20)
     pub display: DisplayDeps,             // console (O-16, P3-16): `Box<dyn ConsoleDisplay>`, `DisplayFacts { owns_window, kind, flag }`, `Box<dyn ConsoleFont>`
     pub zone: Zone,                       // statistics history (O-97): `Zone::Local { minutes }` = the system's offset from UTC, or `Zone::Utc` when it is unknown
+    pub catalog: Catalog,                 // the families the menu and the statistics walk over (P8-85); the binary hands in `Catalog::STANDARD`
 }
 pub enum Input { Key(KeyEvent), Mouse(MouseEvent), Resize(u16, u16), Tick }
 pub enum Screen { MainMenu, GameSelect, Board, Settings, Stats, Achievements }
@@ -977,7 +978,8 @@ pub struct NullClipboard;                                // every copy fails wit
   on the label (which flips it), through `Effect::Apply`. A new game from the board keeps
   the mode of the running game; "Play this seed again" in the statistics replays the row's own mode.
   *Game menu (P4-09, O-123, P7-60):* the game selection lists the variants under family headings in the order of
-  `GameFamily::ALL` (`screens/game_ui.rs::family_title_key(family)` names the heading, `family_ui(family).popular`
+  its catalog (`Deps::catalog`, handed in as `Catalog::STANDARD`, which holds `GameFamily::ALL`)
+  (`screens/game_ui.rs::family_title_key(family)` names the heading, `family_ui(family).popular`
   marks the star), the favourites group first; a favourite appears only
   there. A folded or unfolded group is a `GameGroup` — `Favourites` or `Family(GameFamily)` — saved as `favourites` or
   the `GameFamily::key()` of the family, so the saved settings of an older version read back unchanged. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`family_ui(family).popular`, exhaustive on `GameFamily`). `Settings::favourites` (a list of

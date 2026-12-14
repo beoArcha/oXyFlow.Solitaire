@@ -41,6 +41,7 @@ impl App {
             display,
             version,
             zone,
+            catalog,
         } = deps;
         let (display, priority) = display.split_priority();
         let settings = Settings::for_caps(&caps);
@@ -90,7 +91,7 @@ impl App {
             dock: overlay::dock::DockState::default(),
             zone,
             sample: None,
-            screens: Screens::new(start_seed, version, zone),
+            screens: Screens::new(start_seed, version, zone, catalog),
             area: None,
             pointer: None,
             modal_footer: FooterMap::default(),

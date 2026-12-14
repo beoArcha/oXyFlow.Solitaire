@@ -356,6 +356,7 @@ fn entering_and_leaving_the_board_updates_audio_in_game_state() {
         display: DisplayDeps::none(),
         version: TEST_VERSION,
         zone: crate::app::Zone::Utc,
+        catalog: oxysol_core::Catalog::STANDARD,
     });
     assert_eq!(*states.borrow(), vec![false]);
     app.apply(Effect::Start {

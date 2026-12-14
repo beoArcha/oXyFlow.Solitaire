@@ -82,7 +82,7 @@ impl MainMenu {
         match outcome {
             Outcome::Stay => Effect::None,
             Outcome::Leave => {
-                self.stage = Stage::Games(GameSelect::before_seed());
+                self.stage = Stage::Games(GameSelect::before_seed(self.catalog));
                 Effect::None
             }
             Outcome::Start { variant, seed } => {
