@@ -1738,6 +1738,37 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Acceptance:** a test over all screens with Help docked and focused, without `DUAL_ACTIVE_FOCUS`; the footer of the moves window
   fits at 100 × 30 in every locale.
 
+### O-186 — Every theme keeps its contrast with 256 colors
+
+- **Owner:** Small
+- **Priority:** P2. Found by the review of #615.
+- **Depends on:** P9-07
+- **Files:** `crates/tui/src/theme/**`, `assets/themes/*.toml` (only if a color has to move), `docs/tech/{architecture,ui-inventory}.md`
+- **Problem:** the tests check the contrast of the true colors and of the 16 colors. With 256 colors each color is replaced by the
+  nearest of the fixed list (`Swatch::resolve`), and nothing checks the result. Six of the seven themes then miss a limit, also
+  the default one: for example 3.91 instead of 4.5 for the text on the table of Dark, 3.59 for the error text of Dracula on its
+  surface, and 2.50 instead of 3 for a card back on the table of Light. Only High contrast passes.
+- **Fix:** the simplest way that keeps the true colors and the 16 colors as they are. First compare two ways in the plan: the
+  conversion takes the nearest color that keeps the limits of its pairs, or a theme may name a 256-color index for a token.
+- **Acceptance:** the pair tests of the theme run on the resolved colors of all three depths, for every built-in theme, also with the
+  color-vision modes and the low-vision mode; no limit is lowered; pictures of the board of Dark, Light and Nord with 256 colors.
+
+### O-187 — One unknown setting does not reset all the others
+
+- **Owner:** Small
+- **Priority:** P2. Found by the review of #615.
+- **Depends on:** —
+- **Files:** `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `src/storage/**`, `docs/tech/architecture.md`, tests
+- **Problem:** the settings are one JSON row that is read as a whole. One value that this version does not know, such as a theme of
+  a newer version after going back to an older one, makes the whole row unreadable: the game starts with the defaults, and the next
+  change of any setting writes these defaults over the row (`merged_json` without a kept value). All other settings are lost.
+- **Fix:** a value that cannot be read counts as missing for its own key only, with one log line that names the key. The row keeps the
+  unknown value until the player changes that setting, so going forward again restores it. A row that is no JSON object behaves as
+  today.
+- **Acceptance:** a row with an unknown theme, an unknown language and a wrong type inside the sound settings keeps every other
+  setting; saving another setting leaves the unknown values in the row; the merge between two windows (O-152) works as before;
+  an old settings row still reads as before.
+
 ## MCP for our agents, and one list of games (2026-12-12)
 
 Decision T-87. The MCP server works (P8-08, P8-70), but no agent uses it, and a play session through it still has gaps. The five small
