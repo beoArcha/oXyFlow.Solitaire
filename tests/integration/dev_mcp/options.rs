@@ -52,7 +52,7 @@ fn dev_mcp_new_game_schema_lists_every_rule_option_of_the_program() -> Result<()
         .ok_or("tools/list has no new_game tool")?;
     let options = &new_game["inputSchema"]["properties"]["options"];
     assert_eq!(options["type"], json!(["object", "null"]), "{options}");
-    assert_eq!(options["additionalProperties"], false, "{options}");
+    assert_eq!(options["additionalProperties"], true, "{options}");
     let properties = options["properties"]
         .as_object()
         .ok_or_else(|| format!("options is not an object: {options}"))?;
@@ -75,20 +75,20 @@ fn dev_mcp_new_game_schema_lists_every_rule_option_of_the_program() -> Result<()
             description.contains(game.as_str()),
             "`{name}` must name the game that takes it (`{game}`): {property}"
         );
+        assert!(property.get("enum").is_none(), "{name}: {property}");
         match values {
             OptionValues::Bool => {
                 assert_eq!(property["type"], "boolean", "{name}: {property}");
-                assert_eq!(property["default"], false, "{name}: {property}");
-                assert!(property.get("enum").is_none(), "{name}: {property}");
+                assert!(description.contains("false"), "{name}: {property}");
             }
             OptionValues::Choices(choices) => {
                 assert_eq!(property["type"], "string", "{name}: {property}");
-                let listed: Vec<&str> = property["enum"]
-                    .as_array()
-                    .map(|values| values.iter().filter_map(Value::as_str).collect())
-                    .unwrap_or_default();
-                assert_eq!(listed, *choices, "{name}: {property}");
-                assert_eq!(property["default"], choices[0], "{name}: {property}");
+                for choice in *choices {
+                    assert!(
+                        description.contains(choice),
+                        "`{name}` description must suggest `{choice}`: {property}"
+                    );
+                }
             }
         }
     }

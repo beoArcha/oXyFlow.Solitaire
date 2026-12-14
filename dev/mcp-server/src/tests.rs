@@ -7,7 +7,7 @@ use tokio::runtime::Builder;
 use tokio::task::LocalSet;
 
 use crate::offered::{OfferedNames, OfferedOption, OfferedValues, apply_offered};
-use crate::server::serve_transport;
+use crate::transport::serve_transport;
 
 fn offered() -> OfferedNames {
     OfferedNames {
@@ -111,17 +111,34 @@ fn server_handles_initialize_list_new_game_and_quit_via_injected_handler() {
             .find(|tool| tool["name"] == "new_game")
             .unwrap();
         let properties = &new_game_tool["inputSchema"]["properties"];
-        assert_eq!(
-            properties["game"]["enum"],
-            json!(["made-up-game", Value::Null]),
-            "the game enum carries what the host handed over, plus null: {new_game_tool}"
+        for (field, expected) in [
+            ("game", "made-up-game"),
+            ("theme", "made-up-theme"),
+            ("lang", "xx-XX"),
+        ] {
+            assert!(
+                properties[field].get("enum").is_none(),
+                "{field} must not emit an enum: {new_game_tool}"
+            );
+            assert_eq!(properties[field]["type"], json!(["string", "null"]));
+            let description = properties[field]["description"]
+                .as_str()
+                .unwrap_or_default();
+            assert!(
+                description.contains(expected),
+                "{field} description must suggest `{expected}`: {new_game_tool}"
+            );
+        }
+        assert_eq!(properties["options"]["additionalProperties"], true);
+        let choice = &properties["options"]["properties"]["made_up_choice"];
+        assert!(choice.get("enum").is_none(), "{choice}");
+        assert!(
+            choice["description"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("one, two"),
+            "{choice}"
         );
-        assert_eq!(
-            properties["theme"]["enum"],
-            json!(["made-up-theme", Value::Null])
-        );
-        assert_eq!(properties["lang"]["enum"], json!(["xx-XX", Value::Null]));
-        assert_eq!(properties["game"]["type"], json!(["string", "null"]));
 
         let new_game = r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"new_game","arguments":{"game":"klondike","seed":12345}}}"#;
         write_half.write_all(new_game.as_bytes()).await.unwrap();
@@ -590,7 +607,7 @@ fn server_get_screen_sends_snapshot_and_returns_the_text_only_as_content() {
 fn serve_outcome_maps_join_error_to_a_task_error_and_clean_endings_to_ok() {
     use rmcp::service::QuitReason;
 
-    use crate::server::serve_outcome;
+    use crate::transport::serve_outcome;
 
     let runtime = Builder::new_current_thread().enable_all().build().unwrap();
     let local = LocalSet::new();

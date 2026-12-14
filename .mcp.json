@@ -5,12 +5,10 @@
       "args": [
         "run",
         "-q",
-        "--features",
-        "dev-mcp",
+        "-p",
+        "oxysol-mcp",
         "--target-dir",
-        "target/mcp",
-        "--",
-        "--dev-mcp"
+        "target/mcp-server"
       ]
     }
   }

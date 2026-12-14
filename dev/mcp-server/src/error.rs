@@ -1,6 +1,7 @@
 //! Error types for the `oxysol-mcp` stdio server.
 
 use std::io;
+use std::path::PathBuf;
 
 use rmcp::service::ServerInitializeError;
 use thiserror::Error;
@@ -8,6 +9,10 @@ use thiserror::Error;
 /// Errors returned when starting or running the MCP stdio server.
 #[derive(Debug, Error)]
 pub enum McpError {
+    #[error("cannot read the current working directory")]
+    CurrentDir(#[source] io::Error),
+    #[error("cannot find the repository root above {}", start.display())]
+    RepoRoot { start: PathBuf },
     #[error("cannot create tokio runtime")]
     Runtime(#[source] io::Error),
     #[error("MCP stdio handshake failed")]

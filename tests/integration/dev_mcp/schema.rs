@@ -37,15 +37,6 @@ fn expected_lang_values() -> Vec<String> {
         .collect()
 }
 
-fn enum_with_null(values: &[String]) -> Value {
-    let mut members: Vec<Value> = values
-        .iter()
-        .map(|value| Value::String(value.clone()))
-        .collect();
-    members.push(Value::Null);
-    Value::Array(members)
-}
-
 #[test]
 fn dev_mcp_new_game_schema_lists_the_offered_names_and_each_one_starts() -> Result<(), String> {
     let games = expected_game_values();
@@ -79,12 +70,20 @@ fn dev_mcp_new_game_schema_lists_the_offered_names_and_each_one_starts() -> Resu
         .clone();
     let properties = &new_game_tool["inputSchema"]["properties"];
     for (field, expected) in [("game", &games), ("theme", &themes), ("lang", &langs)] {
-        assert_eq!(
-            properties[field]["enum"],
-            enum_with_null(expected),
-            "the {field} enum must be the offered names plus null: {new_game_tool}"
+        assert!(
+            properties[field].get("enum").is_none(),
+            "the {field} property must not emit an enum: {new_game_tool}"
         );
         assert_eq!(properties[field]["type"], json!(["string", "null"]));
+        let description = properties[field]["description"]
+            .as_str()
+            .unwrap_or_default();
+        for name in expected {
+            assert!(
+                description.contains(name.as_str()),
+                "the {field} description must suggest `{name}`: {new_game_tool}"
+            );
+        }
     }
 
     let mut next_id = 3_u64;

@@ -1,31 +1,32 @@
-//! `rmcp` server implementation wired to an injected [`BridgeHandler`].
+//! `rmcp` server implementation wired to an injected [`Backend`].
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
-use rmcp::model::{CallToolResult, ContentBlock, Implementation, ServerCapabilities, ServerConfig};
-use rmcp::service::QuitReason;
-use rmcp::transport::{IntoTransport, stdio};
-use rmcp::{ServerHandler, serve_server, tool, tool_handler, tool_router};
+use rmcp::model::{
+    CacheScope, CallToolResult, ContentBlock, Implementation, ListToolsResult,
+    PaginatedRequestParams, ProtocolVersion, ResultType, ServerCapabilities, ServerConfig, Tool,
+};
+use rmcp::service::RequestContext;
+use rmcp::{ErrorData, RoleServer, ServerHandler, tool, tool_handler, tool_router};
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use tokio::runtime::Builder;
 use tokio::sync::Notify;
-use tokio::task::LocalSet;
 
-use crate::BridgeHandler;
 use crate::error::McpError;
 use crate::offered::{NEW_GAME_TOOL, OfferedNames, apply_offered};
 use crate::tools::{
     CaptureScreenshotArgs, GetLogsArgs, GetStateArgs, MAX_STEP_ACTIONS, NewGameArgs, StepArgs,
     quit_command, screen_command,
 };
+use crate::transport::Backend;
 
 const SERVER_NAME: &str = "oxysol-mcp";
 
@@ -46,8 +47,9 @@ const PNG_FORMAT: &str = "png";
 
 #[derive(Clone)]
 pub(crate) struct OxysolServer {
-    handler: Rc<RefCell<dyn BridgeHandler>>,
+    backend: Backend,
     shutdown: Rc<Notify>,
+    offered: Rc<RefCell<Option<OfferedNames>>>,
     logs: Rc<RefCell<VecDeque<Value>>>,
     screenshots: Rc<Cell<usize>>,
     screenshot_folder: Rc<RefCell<Option<TempDir>>>,
@@ -57,15 +59,25 @@ pub(crate) struct OxysolServer {
 #[tool_router]
 impl OxysolServer {
     pub(crate) fn new(
-        handler: Rc<RefCell<dyn BridgeHandler>>,
+        backend: Backend,
         shutdown: Rc<Notify>,
-        offered: &OfferedNames,
+        offered: Rc<RefCell<Option<OfferedNames>>>,
     ) -> Result<Self, McpError> {
-        let mut tool_router = Self::tool_router();
-        apply_offered_to_router(&mut tool_router, offered)?;
+        let tool_router = Self::tool_router();
+        let route = tool_router
+            .map
+            .get(NEW_GAME_TOOL)
+            .ok_or(McpError::MissingTool {
+                tool: NEW_GAME_TOOL,
+            })?;
+        if let Some(initial) = offered.borrow().as_ref() {
+            let mut schema = (*route.attr.input_schema).clone();
+            apply_offered(&mut schema, initial)?;
+        }
         Ok(Self {
-            handler,
+            backend,
             shutdown,
+            offered,
             logs: Rc::new(RefCell::new(VecDeque::new())),
             screenshots: Rc::new(Cell::new(0)),
             screenshot_folder: Rc::new(RefCell::new(None)),
@@ -77,8 +89,18 @@ impl OxysolServer {
         Rc::clone(&self.screenshot_folder)
     }
 
-    fn call_bridge_value(&self, command: Value) -> Value {
-        let response = self.handler.borrow_mut().handle(command);
+    fn decorate_tool(&self, mut tool: Tool) -> Tool {
+        if tool.name == NEW_GAME_TOOL
+            && let Some(offered) = self.offered.borrow().as_ref()
+            && let Err(err) = apply_offered(Arc::make_mut(&mut tool.input_schema), offered)
+        {
+            eprintln!("oxysol-mcp: {err}");
+        }
+        tool
+    }
+
+    async fn call_bridge_value(&self, command: Value) -> Value {
+        let response = self.backend.handle(command).await;
         self.record_log(&response);
         if response_is_ok(&response) && response_quits(&response) {
             self.shutdown.notify_one();
@@ -86,8 +108,8 @@ impl OxysolServer {
         response
     }
 
-    fn call_bridge(&self, command: Value) -> CallToolResult {
-        bridge_result(self.call_bridge_value(command))
+    async fn call_bridge(&self, command: Value) -> CallToolResult {
+        bridge_result(self.call_bridge_value(command).await)
     }
 
     fn record_log(&self, response: &Value) {
@@ -108,15 +130,15 @@ impl OxysolServer {
         name = "new_game",
         description = "Start or restart the headless oXySol session (main menu or a dealt solitaire game) and return the state (screen, focus, overlay, game stats), the text frame, frame_id, events and warnings. All arguments are optional; cols and rows default to 120x40 cells."
     )]
-    fn new_game(&self, Parameters(args): Parameters<NewGameArgs>) -> CallToolResult {
-        self.call_bridge(args.into_bridge_command())
+    async fn new_game(&self, Parameters(args): Parameters<NewGameArgs>) -> CallToolResult {
+        self.call_bridge(args.into_bridge_command()).await
     }
 
     #[tool(
         name = "step",
         description = "Run one action or a short batch of 1 to 32 actions (key, play, mouse, action, resize, tick) on the session, in order, and return the latest state and warnings (and, when include_text is set, the text frame of the last action). Stops at the first failed action and reports its index in failed_action_index. Mouse x and y are 0-based terminal cells (x = column, y = row); resize cols/rows are cells; tick ms is milliseconds of virtual time; an action opens a menu entry or a settings tab by an id from the state's actions list, by the same keys a player presses. play takes one move code from the legal_moves of get_state and plays it exactly as the player would (counters, sounds, save, undo and the win screen included); a code holds only for the position it was listed for, so ask get_state again after a move. A refused code is an error that changes nothing."
     )]
-    fn step(&self, Parameters(args): Parameters<StepArgs>) -> CallToolResult {
+    async fn step(&self, Parameters(args): Parameters<StepArgs>) -> CallToolResult {
         if args.actions.is_empty() {
             return CallToolResult::structured_error(error_response(
                 "step requires at least one action",
@@ -130,11 +152,19 @@ impl OxysolServer {
         }
         let include_text = args.include_text.unwrap_or(false);
         let last_index = args.actions.len() - 1;
+        let commands: Vec<Value> = args
+            .actions
+            .into_iter()
+            .enumerate()
+            .map(|(index, action)| action.into_bridge_command(index == last_index, include_text))
+            .collect();
+        let responses = self.backend.handle_step(commands).await;
         let mut latest = Value::Null;
-        for (index, action) in args.actions.into_iter().enumerate() {
-            let is_last = index == last_index;
-            let response =
-                self.call_bridge_value(action.into_bridge_command(is_last, include_text));
+        for (index, response) in responses.into_iter().enumerate() {
+            self.record_log(&response);
+            if response_is_ok(&response) && response_quits(&response) {
+                self.shutdown.notify_one();
+            }
             if !response_is_ok(&response) {
                 let mut failed = response;
                 if let Some(object) = failed.as_object_mut() {
@@ -151,7 +181,7 @@ impl OxysolServer {
         name = "capture_screenshot",
         description = "Capture the current frame as a PNG image (format \"png\" only, the default) without advancing the frame: returns the PNG as MCP image content, the written file path and pixel size in images[0], and the current state with its warnings. The file is written under a private temp folder with a random name, removed when the server ends."
     )]
-    fn capture_screenshot(
+    async fn capture_screenshot(
         &self,
         Parameters(args): Parameters<CaptureScreenshotArgs>,
     ) -> CallToolResult {
@@ -168,7 +198,9 @@ impl OxysolServer {
             }
         };
         let png_path_text = png_path.to_string_lossy().into_owned();
-        let response = self.call_bridge_value(args.into_bridge_command(png_path_text));
+        let response = self
+            .call_bridge_value(args.into_bridge_command(png_path_text))
+            .await;
         if !response_is_ok(&response) {
             return CallToolResult::structured_error(response);
         }
@@ -201,7 +233,7 @@ impl OxysolServer {
         name = "get_state",
         description = "Return the export of the game being played as text content, with the state, frame_id and warnings in the structured result, without advancing the frame. view \"player\" (the default) hides face-down cards, the stock order, the seed and the move history; view \"full\" shows everything and is only sent on request. The structured state still names the seed, as in every other tool. format \"json\" (the default) or \"toml\". legal_moves lists the moves the rules allow now, as codes of piles and cards (S, T2-T5x3, W-P4.2); step with the play action and one of those codes plays it. A code holds only for the position it was listed for, so ask get_state again after a move. Clicking the cards in the text frame still works (click the source card, then the target pile; the stock turn is one step key \"s\")."
     )]
-    fn get_state(&self, Parameters(args): Parameters<GetStateArgs>) -> CallToolResult {
+    async fn get_state(&self, Parameters(args): Parameters<GetStateArgs>) -> CallToolResult {
         if let Err(message) = args.validate() {
             return CallToolResult::structured_error(error_response(&message));
         }
@@ -210,27 +242,29 @@ impl OxysolServer {
             "export",
             "bridge response to `export` carries no export text",
         )
+        .await
     }
 
     #[tool(
         name = "get_screen",
         description = "Return the current screen as text content, with the state, frame_id and warnings in the structured result, without advancing the frame. Ask for it to read the words, focus or dialogs between steps; ask for get_state for the export of the game (every pile, the legal moves and the counters), and for capture_screenshot when the look of the screen matters, not its words."
     )]
-    fn get_screen(&self) -> CallToolResult {
+    async fn get_screen(&self) -> CallToolResult {
         self.bridge_text_result(
             screen_command(),
             "text_frame",
             "bridge response to `snapshot` carries no text frame",
         )
+        .await
     }
 
-    fn bridge_text_result(
+    async fn bridge_text_result(
         &self,
         command: Value,
         field: &str,
         missing_message: &str,
     ) -> CallToolResult {
-        let response = self.call_bridge_value(command);
+        let response = self.call_bridge_value(command).await;
         if !response_is_ok(&response) {
             return CallToolResult::structured_error(response);
         }
@@ -286,8 +320,8 @@ impl OxysolServer {
         name = "quit",
         description = "End the oXySol session cleanly and stop the MCP server: the process exits after this call, so call new_game in a new process to play again. Returns the final state and the quit event."
     )]
-    fn quit(&self) -> CallToolResult {
-        let response = self.call_bridge_value(quit_command());
+    async fn quit(&self) -> CallToolResult {
+        let response = self.call_bridge_value(quit_command()).await;
         if response_is_ok(&response) {
             self.shutdown.notify_one();
         }
@@ -323,6 +357,38 @@ impl ServerHandler for OxysolServer {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(Implementation::new(SERVER_NAME, env!("CARGO_PKG_VERSION")))
     }
+
+    async fn list_tools(
+        &self,
+        request: Option<PaginatedRequestParams>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<ListToolsResult, ErrorData> {
+        rmcp::handler::server::common::reject_cursor(request.as_ref())?;
+        let supports_cache_hints = context
+            .protocol_version()
+            .is_some_and(|version| version >= ProtocolVersion::V_2026_07_28);
+        let tools = self
+            .tool_router
+            .list_all()
+            .into_iter()
+            .map(|tool| self.decorate_tool(tool))
+            .collect();
+        Ok(ListToolsResult {
+            result_type: Some(ResultType::COMPLETE),
+            tools,
+            meta: None,
+            next_cursor: None,
+            ttl_ms: supports_cache_hints.then_some(0),
+            cache_scope: supports_cache_hints.then_some(CacheScope::Public),
+        })
+    }
+
+    fn get_tool(&self, name: &str) -> Option<Tool> {
+        self.tool_router
+            .get(name)
+            .cloned()
+            .map(|tool| self.decorate_tool(tool))
+    }
 }
 
 fn bridge_result(response: Value) -> CallToolResult {
@@ -346,14 +412,6 @@ fn response_quits(response: &Value) -> bool {
         .any(|event| event.get("kind").and_then(Value::as_str) == Some("quit"))
 }
 
-fn remove_screenshot_folder(slot: &Rc<RefCell<Option<TempDir>>>) -> Result<(), McpError> {
-    let folder = slot.borrow_mut().take();
-    match folder {
-        None => Ok(()),
-        Some(dir) => dir.close().map_err(McpError::ScreenshotCleanup),
-    }
-}
-
 fn error_response(message: &str) -> Value {
     json!({
         "frame_id": Value::Null,
@@ -362,77 +420,4 @@ fn error_response(message: &str) -> Value {
         "events": [],
         "warnings": [],
     })
-}
-
-fn apply_offered_to_router(
-    router: &mut ToolRouter<OxysolServer>,
-    offered: &OfferedNames,
-) -> Result<(), McpError> {
-    let route = router
-        .map
-        .get_mut(NEW_GAME_TOOL)
-        .ok_or(McpError::MissingTool {
-            tool: NEW_GAME_TOOL,
-        })?;
-    apply_offered(
-        std::sync::Arc::make_mut(&mut route.attr.input_schema),
-        offered,
-    )
-}
-
-/// Maps how `running.waiting()` ended to the server outcome: a clean close or cancellation is
-/// success; a failed server task is a typed error.
-pub(crate) fn serve_outcome(
-    reason: Result<QuitReason, tokio::task::JoinError>,
-) -> Result<(), McpError> {
-    match reason {
-        Ok(QuitReason::JoinError(err)) => Err(McpError::Task(err)),
-        Ok(_) => Ok(()),
-        Err(err) => Err(McpError::Task(err)),
-    }
-}
-
-/// Runs the MCP server over `stdin` and `stdout` until `quit` or end of input, offering
-/// `offered` as the allowed `new_game` values in its input schema.
-pub fn serve_stdio<H>(handler: H, offered: OfferedNames) -> Result<(), McpError>
-where
-    H: BridgeHandler + 'static,
-{
-    let runtime = Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .map_err(McpError::Runtime)?;
-    let local = LocalSet::new();
-    let result = local.block_on(&runtime, serve_transport(handler, offered, stdio()));
-    runtime.shutdown_background();
-    result
-}
-
-pub(crate) async fn serve_transport<H, T, E, A>(
-    handler: H,
-    offered: OfferedNames,
-    transport: T,
-) -> Result<(), McpError>
-where
-    H: BridgeHandler + 'static,
-    T: IntoTransport<rmcp::RoleServer, E, A>,
-    E: std::error::Error + Send + Sync + 'static,
-{
-    let shutdown = Rc::new(Notify::new());
-    let server = OxysolServer::new(
-        Rc::new(RefCell::new(handler)),
-        Rc::clone(&shutdown),
-        &offered,
-    )?;
-    let folder = server.shared_screenshot_folder();
-    let running = serve_server(server, transport)
-        .await
-        .map_err(|err| McpError::Initialize(Box::new(err)))?;
-    let cancel = running.cancellation_token();
-    tokio::task::spawn_local(async move {
-        shutdown.notified().await;
-        cancel.cancel();
-    });
-    let outcome = serve_outcome(running.waiting().await);
-    outcome.and(remove_screenshot_folder(&folder))
 }

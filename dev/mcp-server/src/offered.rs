@@ -1,7 +1,12 @@
 //! The values the host offers for the `new_game` arguments, written into its input schema.
 
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+
 use rmcp::model::JsonObject;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use thiserror::Error;
 
 use crate::error::McpError;
 
@@ -42,11 +47,11 @@ pub enum OfferedValues {
     Choices(Vec<String>),
 }
 
-/// Writes `offered` as the `enum` of the `game`, `theme` and `lang` properties of `schema` and as
-/// the object of its `options` property.
+/// Writes `offered` into the descriptions of the `game`, `theme`, `lang` and `options`
+/// properties of `schema` as suggestions from the last build.
 ///
-/// The properties stay optional and keep their `null` type: `null` joins each enum, so a
-/// client that sends explicit nulls for omitted arguments stays valid.
+/// The schema never emits `enum` and allows unknown option names, so a cached list older than the
+/// code never refuses a valid argument; the game validates every value and reports the valid ones.
 pub(crate) fn apply_offered(
     schema: &mut JsonObject,
     offered: &OfferedNames,
@@ -57,7 +62,7 @@ pub(crate) fn apply_offered(
         ("lang", &offered.langs),
     ];
     for (field, values) in fields {
-        insert_enum(schema, field, values)?;
+        append_suggestions(schema, field, values)?;
     }
     insert_options(schema, &offered.options)
 }
@@ -69,7 +74,7 @@ fn insert_options(schema: &mut JsonObject, options: &[OfferedOption]) -> Result<
     }
     let mut object = JsonObject::new();
     object.insert("type".to_owned(), json!(["object", "null"]));
-    object.insert("additionalProperties".to_owned(), Value::Bool(false));
+    object.insert("additionalProperties".to_owned(), Value::Bool(true));
     object.insert(
         "description".to_owned(),
         Value::String(OPTIONS_DESCRIPTION.to_owned()),
@@ -78,21 +83,20 @@ fn insert_options(schema: &mut JsonObject, options: &[OfferedOption]) -> Result<
     insert_property(schema, "options", Value::Object(object))
 }
 
-/// The schema of one rule option: its type, its allowed values, its default and the games it serves.
+/// The schema of one rule option: plain boolean or string with its known values, default and games
+/// in the description, never an `enum`.
 fn option_schema(option: &OfferedOption) -> Value {
     let games = option.games.join(", ");
     match &option.values {
         OfferedValues::Bool => json!({
             "type": "boolean",
-            "default": false,
             "description": format!("Games that take it: {games}. The default is false."),
         }),
         OfferedValues::Choices(choices) => json!({
             "type": "string",
-            "enum": choices,
-            "default": choices.first(),
             "description": format!(
-                "Games that take it: {games}. The default is `{}`.",
+                "Games that take it: {games}. Known from the last build: {}. The default is `{}`.",
+                choices.join(", "),
                 choices.first().map(String::as_str).unwrap_or_default()
             ),
         }),
@@ -112,7 +116,11 @@ fn insert_property(schema: &mut JsonObject, field: &str, property: Value) -> Res
     Ok(())
 }
 
-fn insert_enum(schema: &mut JsonObject, field: &str, values: &[String]) -> Result<(), McpError> {
+fn append_suggestions(
+    schema: &mut JsonObject,
+    field: &str,
+    values: &[String],
+) -> Result<(), McpError> {
     let property = schema
         .get_mut("properties")
         .and_then(Value::as_object_mut)
@@ -122,11 +130,166 @@ fn insert_enum(schema: &mut JsonObject, field: &str, values: &[String]) -> Resul
             tool: NEW_GAME_TOOL,
             field: field.to_owned(),
         })?;
-    let mut members: Vec<Value> = values
-        .iter()
-        .map(|value| Value::String(value.clone()))
-        .collect();
-    members.push(Value::Null);
-    property.insert("enum".to_owned(), Value::Array(members));
+    if values.is_empty() {
+        return Ok(());
+    }
+    let existing = property
+        .get("description")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let note = format!("Known from the last build: {}.", values.join(", "));
+    let combined = if existing.is_empty() {
+        note
+    } else {
+        format!("{existing} {note}")
+    };
+    property.insert("description".to_owned(), Value::String(combined));
     Ok(())
+}
+
+/// Errors returned when reading, writing or decoding the cached `offered.json` payload.
+#[derive(Debug, Error)]
+pub(crate) enum OfferedError {
+    #[error("cannot read offered names from {}", path.display())]
+    Read {
+        path: PathBuf,
+        #[source]
+        source: io::Error,
+    },
+    #[error("cannot write offered names to {}", path.display())]
+    Write {
+        path: PathBuf,
+        #[source]
+        source: io::Error,
+    },
+    #[error("invalid offered names JSON")]
+    Json(#[from] serde_json::Error),
+    #[error("bridge `describe` failed: {message}")]
+    DescribeRejected { message: String },
+}
+
+/// Wire layout matching `target/mcp/offered.json` and the `offered` field of `describe`.
+#[derive(Debug, Serialize, Deserialize)]
+struct WireOffered {
+    games: Vec<String>,
+    themes: Vec<String>,
+    langs: Vec<String>,
+    options: Vec<WireOption>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct WireOption {
+    name: String,
+    #[serde(flatten)]
+    values: WireValues,
+    games: Vec<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+enum WireValues {
+    Bool,
+    Choice { choices: Vec<String> },
+}
+
+impl From<&OfferedNames> for WireOffered {
+    fn from(offered: &OfferedNames) -> Self {
+        Self {
+            games: offered.games.clone(),
+            themes: offered.themes.clone(),
+            langs: offered.langs.clone(),
+            options: offered
+                .options
+                .iter()
+                .map(|option| WireOption {
+                    name: option.name.clone(),
+                    values: match &option.values {
+                        OfferedValues::Bool => WireValues::Bool,
+                        OfferedValues::Choices(choices) => WireValues::Choice {
+                            choices: choices.clone(),
+                        },
+                    },
+                    games: option.games.clone(),
+                })
+                .collect(),
+        }
+    }
+}
+
+impl From<WireOffered> for OfferedNames {
+    fn from(wire: WireOffered) -> Self {
+        Self {
+            games: wire.games,
+            themes: wire.themes,
+            langs: wire.langs,
+            options: wire
+                .options
+                .into_iter()
+                .map(|option| OfferedOption {
+                    name: option.name,
+                    values: match option.values {
+                        WireValues::Bool => OfferedValues::Bool,
+                        WireValues::Choice { choices } => OfferedValues::Choices(choices),
+                    },
+                    games: option.games,
+                })
+                .collect(),
+        }
+    }
+}
+
+/// Reads cached offered names from `path`, returning `Ok(None)` when the file does not exist.
+pub(crate) fn read_offered(path: &Path) -> Result<Option<OfferedNames>, OfferedError> {
+    let text = match std::fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(source) => {
+            return Err(OfferedError::Read {
+                path: path.to_path_buf(),
+                source,
+            });
+        }
+    };
+    let wire: WireOffered = serde_json::from_str(&text)?;
+    Ok(Some(wire.into()))
+}
+
+/// Writes `offered` to `path` in the `offered.json` wire format.
+pub(crate) fn write_offered(path: &Path, offered: &OfferedNames) -> Result<(), OfferedError> {
+    let bytes = serde_json::to_vec_pretty(&WireOffered::from(offered))?;
+    write_whole(path, &bytes).map_err(|source| OfferedError::Write {
+        path: path.to_path_buf(),
+        source,
+    })
+}
+
+/// Replaces `path` through a temporary file of its own, so that two servers in one checkout never
+/// leave a half-written file.
+fn write_whole(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let folder = path.parent().unwrap_or(Path::new("."));
+    std::fs::create_dir_all(folder)?;
+    let mut staged = tempfile::NamedTempFile::new_in(folder)?;
+    staged.write_all(bytes)?;
+    staged.persist(path)?;
+    Ok(())
+}
+
+/// Extracts `OfferedNames` from a bridge `describe` response.
+pub(crate) fn parse_describe_response(response: &Value) -> Result<OfferedNames, OfferedError> {
+    let ok = response.get("ok").and_then(Value::as_bool).unwrap_or(false);
+    if !ok {
+        let message = response
+            .get("error")
+            .and_then(Value::as_str)
+            .unwrap_or("unknown describe error")
+            .to_owned();
+        return Err(OfferedError::DescribeRejected { message });
+    }
+    let Some(payload) = response.get("offered") else {
+        return Err(OfferedError::DescribeRejected {
+            message: "describe response carries no `offered` field".to_owned(),
+        });
+    };
+    let wire: WireOffered = serde_json::from_value(payload.clone())?;
+    Ok(wire.into())
 }
