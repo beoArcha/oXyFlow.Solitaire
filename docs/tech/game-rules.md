@@ -10,7 +10,7 @@ One macro (`game_list!`) names every solitaire family and variant once. Each fam
 
 - [1. File tree after P8-79 to P8-85](#1-file-tree-after-p8-79-to-p8-85)
 - [2. Core contracts (`GameRules`, `OptionDef`, `SolverRecipe`)](#2-core-contracts-gamerules-optiondef-solverrecipe)
-- [3. Future `SolverRecipe` and `Start` extensions](#3-future-solverrecipe-and-start-extensions)
+- [3. Solver options: the extension still to come (P7-13)](#3-solver-options-the-extension-still-to-come-p7-13)
 - [4. How to add a family](#4-how-to-add-a-family)
 - [5. Reading options from outside `oxysol-core` (P8-77)](#5-reading-options-from-outside-oxysol-core-p8-77)
 - [6. Interface contracts for P8-83 and P8-84](#6-interface-contracts-for-p8-83-and-p8-84)
@@ -39,6 +39,7 @@ crates/core/src/
   solver/
     mod.rs                     public solver API (delegates to Variant::rules().solver())
     recipe.rs                  Start, FromStart, PrunedPlan, SolverRecipe
+    board/                     what the models share: columns, foundations, talon
     <family>/mod.rs            Model impl, FromStart impl, pub(crate) const fn recipe(...) -> SolverRecipe
 
 crates/tui/src/
@@ -91,51 +92,21 @@ Reference implementations:
 
 - `SolverRecipe` is `pub` with private fields (`budget: u64`, `search: SearchFn`), `pub const fn budget(&self) -> u64`, and `pub fn covers(&self, variant_options: GameOptions) -> bool` (expects options already narrowed via `GameOptions::for_variant`).
 - `Start<'a>` and `FromStart` stay `pub(in crate::solver)`: solver internals never leak into `games/` or outside `oxysol-core`.
+- A recipe is made in one of three ways: `complete::<M>(strategy, budget)` for a complete depth-first or best-first search, `pruned::<P>(budget)` for a plan that drops positions, whose own failure therefore never proves that a deal is lost (Spider with 2 and 4 suits), and `custom(budget, search)` for a search of its own (Klondike, until O-137).
+- `Start::stock` carries the state of the stock for the models that need it.
 - Each solver family exposes `pub(crate) const fn recipe(...) -> SolverRecipe` in `crates/core/src/solver/<family>/mod.rs`. Inside the bound search function the model type is concrete, so the search loop is statically monomorphized with zero dynamic dispatch.
 
 ---
 
-## 3. Future `SolverRecipe` and `Start` extensions
+## 3. Solver options: the extension still to come (P7-13)
 
-Add each extension only in the card that first calls it (so Clippy `-D warnings` stays clean with no `#[allow]`):
+Pyramid, Klondike and Spider brought their extensions in P8-80: `Start::stock`, `SolverRecipe::custom` with `run_from_start`, and `SolverRecipe::pruned` with the trait `PrunedPlan`. They are described in section 2. One extension is left; add it in the card that first calls it, so Clippy `-D warnings` stays clean with no `#[allow]`:
 
 | Card | File | Addition |
 |---|---|---|
-| **P8-80b** (Pyramid) | `crates/core/src/solver/recipe.rs` | Add `pub stock: Option<StockStatus>` to `Start<'a>` (passed from `position_search.rs::run_recipe`). |
-| **P8-80e** (Klondike `[large]`) | `crates/core/src/solver/recipe.rs` | Add `run_from_start` and `SolverRecipe::custom`: |
-| **P8-80f** (Spider `[large]`) | `crates/core/src/solver/recipe.rs` | Add `PrunedPlan` and `SolverRecipe::pruned`: |
 | **P7-13** (solver options) | `crates/core/src/solver/recipe.rs` | Add `pub options: GameOptions` to `Start<'a>`, a `covers: fn(GameOptions) -> bool` field to `SolverRecipe`, and `SolverRecipe::with_covers`: |
 
 ```rust
-// P8-80e (Klondike): legacy multi-stage search until O-137 turns it into a shared plan
-pub(in crate::solver) fn run_from_start<M: FromStart>(
-    start: &Start<'_>,
-    budget: u64,
-    hooks: Hooks<'_>,
-    search: impl FnOnce(&M, u64, Hooks<'_>) -> Searched,
-) -> Searched {
-    match M::from_start(start) {
-        Some(position) => search(&position, budget, hooks),
-        None => unknown(),
-    }
-}
-
-impl SolverRecipe {
-    pub(in crate::solver) const fn custom(budget: u64, search: SearchFn) -> Self {
-        Self { budget, search }
-    }
-}
-
-// P8-80f (Spider 2 and 4 suits): preserves P8-60's compile-time PrunedSearched guarantee
-pub(in crate::solver) trait PrunedPlan {
-    type Model: FromStart;
-    fn run(root: &Self::Model, prefix: &[Move], budget: u64, hooks: Hooks<'_>) -> PrunedSearched;
-}
-
-impl SolverRecipe {
-    pub(in crate::solver) const fn pruned<P: PrunedPlan>(budget: u64) -> Self;
-}
-
 // P7-13 (solver for GameOptions): widens covers per family from default-only
 impl SolverRecipe {
     pub(in crate::solver) const fn with_covers(
@@ -186,7 +157,7 @@ P8-80 moved the first eight families this way. Follow these steps in order for a
 
 ## 6. Interface contracts for P8-83 and P8-84
 
-Core knows no text keys and no screen geometry. The interface joins its tables to core by `GameFamily`, `Variant::rules().key()` and `OptionId`. The structure below was prepared on 2026-12-13; the code follows later.
+Core knows no text keys and no screen geometry. The interface joins its tables to core by `GameFamily`, `Variant::rules().key()` and `OptionId`. The structure below was prepared on 2026-12-13, before the code.
 
 ### Pull requests
 
