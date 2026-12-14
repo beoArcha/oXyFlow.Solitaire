@@ -10,6 +10,7 @@ use super::super::tabs::Tab;
 use super::{bare, changed, focus_in_tab, line_of, open_settings, value};
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
+use crate::screens::option_ui::value_text;
 use crate::settings::Settings;
 
 fn all_option_defs() -> Vec<&'static OptionDef> {
@@ -49,8 +50,7 @@ fn every_game_option_row_shows_its_label_and_value_at_100_by_30_in_every_locale(
             let label = t(field.label_key()).into_owned();
             let line = line_of(&mut h, &label);
             assert!(!line.is_empty(), "{locale:?} {field:?}: row not shown");
-            let value =
-                crate::screens::option_ui::value_text(option, &Settings::default().game_options);
+            let value = value_text(option, &Settings::default().game_options);
             assert!(
                 bare(&line).ends_with(&value),
                 "{locale:?} {field:?}: {line}"

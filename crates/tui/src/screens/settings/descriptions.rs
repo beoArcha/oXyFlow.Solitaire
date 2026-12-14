@@ -1,6 +1,7 @@
 use super::options::Field;
 use crate::app::{CardFontState, FontFacts};
 use crate::i18n::t;
+use crate::screens::option_ui::option_ui;
 use crate::settings::TerminalKind;
 
 fn window_size_key(facts: FontFacts) -> &'static str {
@@ -87,9 +88,7 @@ impl Field {
         match self {
             Field::Aid(aid) => aid.description_key(),
             Field::Sound(sound) => sound.description_key(),
-            Field::GameOption(option) => {
-                crate::screens::option_ui::option_ui(option).description_key
-            }
+            Field::GameOption(option) => option_ui(option).description_key,
             Field::Font(font) => font.description_key(),
             Field::Language => "settings.desc.language",
             Field::LowVision => "settings.desc.low_vision_other",

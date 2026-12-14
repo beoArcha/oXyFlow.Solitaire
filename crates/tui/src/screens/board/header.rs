@@ -16,6 +16,7 @@ use super::{BoardScreen, counters};
 use crate::clock::format_elapsed;
 use crate::glyphs::Glyphs;
 use crate::i18n::{t, tf};
+use crate::screens::option_ui::option_ui;
 use crate::screens::variant_label_key;
 
 /// Index of the seed among the facts, and so the row of it in the `Game` box.
@@ -59,7 +60,7 @@ fn option_facts(variant: Variant, options: GameOptions) -> Vec<String> {
         .options()
         .iter()
         .filter_map(|def| {
-            crate::screens::option_ui::option_ui(def.id)
+            option_ui(def.id)
                 .header_keys
                 .get(def.index(&options))
                 .copied()
@@ -308,7 +309,7 @@ mod tests {
                     continue;
                 }
                 seen.push((variant, def.id));
-                let ui = crate::screens::option_ui::option_ui(def.id);
+                let ui = option_ui(def.id);
                 for index in 0..def.values.as_strs().len() {
                     let mut options = GameOptions::DEFAULT;
                     assert!(def.apply(&mut options, index), "{variant:?} {:?}", def.id);

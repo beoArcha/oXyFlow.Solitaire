@@ -3,15 +3,17 @@
 //! each row and in what order is in `tab_fields`. Front and back styles are the folders found
 //! under `assets/cards`; the sound styles are the list the application passes in.
 
+use oxysol_core::OptionId;
+
 pub use super::font_rows::FontField;
 pub use super::sound_rows::{SoundField, SoundSlider};
 use crate::card_style::CardStyles;
 use crate::export::{ExportFormat, ExportView};
+use crate::screens::option_ui::option_ui;
 use crate::settings::{
     Aid, AuraColour, AuraSize, AuraStyle, CardBack, ColorMode, FullScreen, GlyphMode, WindowSize,
 };
 use crate::theme::ThemeId;
-use oxysol_core::OptionId;
 
 /// One setting row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -259,7 +261,7 @@ impl Field {
         match self {
             Field::Aid(aid) => aid.label_key(),
             Field::Sound(sound) => sound.label_key(),
-            Field::GameOption(option) => crate::screens::option_ui::option_ui(option).label_key,
+            Field::GameOption(option) => option_ui(option).label_key,
             Field::Font(font) => font.label_key(),
             Field::Language => "settings.row.language",
             Field::LowVision => "settings.row.low_vision",

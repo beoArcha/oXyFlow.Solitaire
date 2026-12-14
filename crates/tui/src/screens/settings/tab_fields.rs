@@ -1,9 +1,10 @@
-use oxysol_core::OptionId;
+use std::sync::LazyLock;
 
 use super::options::{Field, FontField, SoundField, SoundSlider};
 #[cfg(test)]
 use super::tabs::Tab;
 use crate::audio::{AudioChannel, MusicGenre};
+use crate::screens::option_ui::all_option_defs;
 use crate::settings::Aid;
 
 pub(super) const POPULAR_FIELDS: &[Field] = &[
@@ -66,25 +67,26 @@ pub(super) const SOUND_FIELDS: &[Field] = &[
     Field::Sound(SoundField::Celebration),
 ];
 
-pub(super) const GAMEPLAY_FIELDS: &[Field] = &[
-    Field::Aid(Aid::GuidePanel),
-    Field::Aid(Aid::MovesPanel),
-    Field::Aid(Aid::AutoFinish),
-    Field::Aid(Aid::QuickMove),
-    Field::Aid(Aid::WasteKey),
-    Field::Aid(Aid::NoMovesDialog),
-    Field::WinnableOnly,
-    Field::ExportView,
-    Field::ExportFormat,
-    Field::GameOption(OptionId::KlondikePasses),
-    Field::GameOption(OptionId::KlondikeAnyEmpty),
-    Field::GameOption(OptionId::SpiderDealEmpty),
-    Field::GameOption(OptionId::FreeCellCells),
-    Field::GameOption(OptionId::GolfWrap),
-    Field::GameOption(OptionId::GolfKingStops),
-    Field::GameOption(OptionId::TriPeaksNoWrap),
-    Field::ClearHistory,
-];
+pub(super) static GAMEPLAY_FIELDS: LazyLock<Vec<Field>> = LazyLock::new(|| {
+    let mut fields = vec![
+        Field::Aid(Aid::GuidePanel),
+        Field::Aid(Aid::MovesPanel),
+        Field::Aid(Aid::AutoFinish),
+        Field::Aid(Aid::QuickMove),
+        Field::Aid(Aid::WasteKey),
+        Field::Aid(Aid::NoMovesDialog),
+        Field::WinnableOnly,
+        Field::ExportView,
+        Field::ExportFormat,
+    ];
+    fields.extend(
+        all_option_defs()
+            .iter()
+            .map(|def| Field::GameOption(def.id)),
+    );
+    fields.push(Field::ClearHistory);
+    fields
+});
 
 /// Every canonical tab, in the order its rows are listed.
 #[cfg(test)]
