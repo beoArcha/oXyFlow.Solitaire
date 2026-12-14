@@ -80,40 +80,12 @@ length   = 1 2 4 8 16 32, with "." (dotted) or "t" (triplet)
 
 ## Example
 
-`assets/audio/win/drum_roll_1.mst` (every bar adds up; total length is 13.91 s at 138 BPM):
+[assets/audio/win/drum_roll_1.mst](../../assets/audio/win/drum_roll_1.mst) is a complete win sheet: solo drums in the intro and outro around two main sections, in 2/4 at 132 BPM, with the parts lead, answer, brass, keys, bass, drums and fireworks. Every bar adds up to the time signature.
+
+A tie with explicit velocities, from `assets/audio/music/calm_2.mst`:
 
 ```text
-mst 1
-title "Full Table"
-description "A snare roll grows into the tune, and the full table celebrates the win."
-kind win
-tags drums
-tempo 138
-time 4/4
-parts lead keys bass drums fireworks
-order intro main_1 main_2 outro
-
-# Two short solo lines, one bar each: a snare roll that grows into the tune.
-section intro
-drums     | p < s:16*16 | s:32*24 f k+c:4 |
-
-section main_1
-lead      | f G5:4 E5:8 G5:8 C6:4. A5:8~ | A5:8 G5:8 F5:8 E5:8 D5:2 |
-keys      | mf C4+E4+G4:4 R:4 C4+E4+G4:4 R:4 | F4+A4+C5:4 R:4 G4+B4+D5:4 R:4 |
-bass      | mf C3:4 G2:4 C3:4 E3:4 | F2:4 A2:4 G2:4 B2:4 |
-drums     | mf k+h:8 h:8 s+h:8 h:8 k+h:8 h:8 s+h:8 h:8 | % |
-fireworks | b:4 R:2. | R:2 r:2 |
-
-section main_2
-lead      | f A5:4 F5:8 A5:8 C6:4. B5:8 | C6:4t B5:8t A5:4t B5:8t C6:2 |
-keys      | mf F4+A4+C5:4 R:4 F4+A4+C5:4 R:4 | G4+B4+D5:4 R:4 C4+E4+G4:2 |
-bass      | mf F2:4 C3:4 F2:4 A2:4 | G2:4 B2:4 C3:2 |
-drums     | mf k+h:8 h:8 s+h:8 h:8 k+h:8 h:8 s+h:8 h:8 | k+h:8 h:8 s+h:8 s:8 k+c:4 R:4 |
-fireworks | b:4 R:4 b:4 R:4 | R:2 r:2 |
-
-# The solo line again, fading out.
-section outro
-drums     | f > s:32*16 s:16*8 | p s:8 s:8 s:4 pp k:2 |
+keys | p G3:4t@26 B3:4t@28 D4:4t~@30 D4:2 | A3:4t@26 C4:4t@28 E4:4t~@30 E4:2 |
 ```
 
 A free cue without `time`:
