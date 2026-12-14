@@ -4,10 +4,9 @@
 //! shows.
 
 use crate::action::Action;
-use oxysol_core::GameFamily;
 
 mod controls;
-mod data;
+pub(crate) mod data;
 mod resolve;
 
 pub use self::resolve::resolve_key;
@@ -28,18 +27,4 @@ pub struct Page {
     pub controls: &'static [Control],
     pub controls_note: &'static str,
     pub tips: &'static [&'static str],
-}
-
-/// The page of `rules`.
-pub const fn page(rules: GameFamily) -> Page {
-    match rules {
-        GameFamily::Klondike => data::KLONDIKE,
-        GameFamily::Spider => data::SPIDER,
-        GameFamily::FreeCell => data::FREECELL,
-        GameFamily::Pyramid => data::PYRAMID,
-        GameFamily::Yukon => data::YUKON,
-        GameFamily::Scorpion => data::SCORPION,
-        GameFamily::Golf => data::GOLF,
-        GameFamily::TriPeaks => data::TRIPEAKS,
-    }
 }

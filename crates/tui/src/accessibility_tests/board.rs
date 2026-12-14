@@ -183,7 +183,7 @@ fn halo_symbols(h: &mut Harness, pos: CardPos) -> Vec<String> {
     let Some(session) = h.app.board().session() else {
         unreachable!("a game is running")
     };
-    let geometry = layout::compute(session.variant(), &session.game().piles(), body);
+    let geometry = crate::test_support::compute(session.variant(), &session.game().piles(), body);
     let Some(rect) = aura::run_rect(&geometry, pos) else {
         unreachable!("the focused pile has a rectangle")
     };

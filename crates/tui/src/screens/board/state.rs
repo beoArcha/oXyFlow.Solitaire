@@ -17,6 +17,7 @@ use crate::audio::SoundCue;
 use crate::clock::GameClock;
 use crate::layout::{self, BoardGeometry};
 use crate::screens::ViewCtx;
+use crate::screens::game_ui::family_ui;
 use crate::settings::{Aids, CardSizeSetting, InterfaceSize, Settings};
 use crate::solver::DealCheck;
 use crate::storage::GameId;
@@ -276,6 +277,7 @@ impl BoardScreen {
         );
         let geometry = self.session.as_ref().map(|session| {
             layout::compute_for_scale(
+                family_ui(session.variant().family()).board,
                 session.variant(),
                 &session.game().piles(),
                 chrome.body,

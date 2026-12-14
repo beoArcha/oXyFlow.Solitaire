@@ -1,9 +1,10 @@
 use super::*;
 use crate::audio::AudioStatus;
 use crate::glyphs::Glyphs;
-use crate::layout::{chrome, compute};
+use crate::layout::chrome;
 use crate::screens::ViewCtx;
 use crate::settings::{GlyphMode, Settings};
+use crate::test_support::compute;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
 use crate::widgets::card::{self, Face, Hint, Mark, Placeholder};

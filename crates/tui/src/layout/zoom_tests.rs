@@ -3,6 +3,7 @@
 use oxysol_core::{DrawCount, PyramidRules, Session, Variant};
 
 use super::*;
+use crate::test_support::{compute, compute_within};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const PYRAMID: Variant = Variant::Pyramid(PyramidRules::Relaxed);

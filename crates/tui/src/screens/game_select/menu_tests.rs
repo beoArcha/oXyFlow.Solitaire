@@ -1,13 +1,13 @@
 use oxysol_core::{GameFamily, Variant};
 use ratatui::crossterm::event::KeyCode;
 
-use super::catalog::is_popular;
 use super::rows::{self, Heading, Row, items};
 use crate::app::Screen;
 use crate::caps::TerminalCaps;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::focus::marked_text;
+use crate::screens::game_ui::family_ui;
 use crate::screens::{family_title_key, variant_label_key};
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
@@ -113,7 +113,11 @@ fn popular_games_carry_the_star_in_unicode_and_ascii() {
         let text = h.text();
         for variant in Variant::ALL {
             let starred = text.contains(&format!("{star} {}", label_of(variant)));
-            assert_eq!(starred, is_popular(variant), "{variant:?} {mode:?}");
+            assert_eq!(
+                starred,
+                family_ui(variant.family()).popular,
+                "{variant:?} {mode:?}"
+            );
         }
     }
 }

@@ -12,6 +12,7 @@ use crate::glyphs::Glyphs;
 use crate::screens::ViewCtx;
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
+use crate::test_support::compute;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
 use crate::widgets::card::{self, Face, Hint, Mark, label};

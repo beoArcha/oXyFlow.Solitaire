@@ -62,7 +62,7 @@ fn board_renders_all_three_peaks_stock_and_waste_at_100x30_and_130x40() {
             assert_eq!(lines.len(), usize::from(size.1));
             let body = layout::chrome_with(Rect::new(0, 0, size.0, size.1), true, false).body;
             let piles = session(&h).game().piles();
-            let geometry = layout::compute(Variant::TriPeaks, &piles, body);
+            let geometry = crate::test_support::compute(Variant::TriPeaks, &piles, body);
             let glyphs = Glyphs::new(mode);
 
             for tip in [peak(0, 0), peak(0, 1), peak(0, 2)] {
@@ -116,7 +116,7 @@ fn covered_cards_are_distinguishable_from_playable_cards_without_color() {
         let lines = h.lines();
         let body = layout::chrome_with(Rect::new(0, 0, 130, 40), true, false).body;
         let piles = session(&h).game().piles();
-        let geometry = layout::compute(Variant::TriPeaks, &piles, body);
+        let geometry = crate::test_support::compute(Variant::TriPeaks, &piles, body);
         let glyphs = Glyphs::new(mode);
         let buf = h.terminal.backend().buffer();
 
