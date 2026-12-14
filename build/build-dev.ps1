@@ -14,13 +14,13 @@ $exitCode = 0
 $oldBuildTarget = [Environment]::GetEnvironmentVariable('CARGO_BUILD_TARGET')
 Push-Location -LiteralPath $repoRoot
 try {
-    & cargo build -q -p oxysol-mcp --target-dir target/mcp-server
+    & cargo build -p oxysol-mcp --target-dir target/mcp-server
     if ($LASTEXITCODE -ne 0) {
         $exitCode = $LASTEXITCODE
         [Console]::Error.WriteLine('The MCP server build failed. Run build/install.ps1 --list for the install commands.')
     } else {
         [Environment]::SetEnvironmentVariable('CARGO_BUILD_TARGET', $null)
-        & cargo build -q --no-default-features --features dev-bridge --target-dir target/mcp
+        & cargo build --no-default-features --features dev-bridge --target-dir target/mcp
         if ($LASTEXITCODE -ne 0) {
             $exitCode = $LASTEXITCODE
             [Console]::Error.WriteLine('The game build failed. Run build/install.ps1 --list for the install commands.')

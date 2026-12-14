@@ -42,7 +42,7 @@ To also warm the game build before connecting:
 cargo build --no-default-features --features dev-bridge --target-dir target/mcp
 ```
 
-On Windows, `build/build-dev.ps1` runs checks and both builds; on Linux/macOS, `build/build-dev.sh` does the same. Each script checks for the programs it needs first and installs nothing.
+`build/build-dev.ps1` (Windows) and `build/build-dev.sh` (Linux and macOS) check that the needed programs are there and run both builds.
 
 ### What happens after a code change
 

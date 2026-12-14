@@ -191,8 +191,8 @@ jobs:
           EOF
           chmod +x "$fake_dir/cargo"
           PATH="$fake_dir:$PATH" sh build/build-dev.sh
-          grep -Fx 'build -q -p oxysol-mcp --target-dir target/mcp-server' "$record"
-          grep -Fx 'build -q --no-default-features --features dev-bridge --target-dir target/mcp' "$record"
+          grep -Fx 'build -p oxysol-mcp --target-dir target/mcp-server' "$record"
+          grep -Fx 'build --no-default-features --features dev-bridge --target-dir target/mcp' "$record"
           [ "$(grep -c '' "$record")" = "2" ]
           status=0
           output="$(PATH=/usr/bin:/bin sh build/build-dev.sh 2>&1)" || status=$?
@@ -211,8 +211,8 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File build/build-dev.ps1
           if ($LASTEXITCODE -ne 0) { throw "build-dev.ps1 exited with $LASTEXITCODE" }
           $calls = @(Get-Content -LiteralPath $record | ForEach-Object { $_.Trim() })
-          if ($calls -notcontains 'build -q -p oxysol-mcp --target-dir target/mcp-server') { throw 'Missing MCP server build call' }
-          if ($calls -notcontains 'build -q --no-default-features --features dev-bridge --target-dir target/mcp') { throw 'Missing game build call' }
+          if ($calls -notcontains 'build -p oxysol-mcp --target-dir target/mcp-server') { throw 'Missing MCP server build call' }
+          if ($calls -notcontains 'build --no-default-features --features dev-bridge --target-dir target/mcp') { throw 'Missing game build call' }
           if ($calls.Count -ne 2) { throw "Expected 2 cargo calls, got $($calls.Count)" }
           $emptyDir = Join-Path $fakeDir 'empty'
           New-Item -ItemType Directory -Path $emptyDir | Out-Null

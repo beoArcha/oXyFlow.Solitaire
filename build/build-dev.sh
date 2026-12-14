@@ -21,5 +21,5 @@ fail() {
 }
 
 cd "$repo_root"
-cargo build -q -p oxysol-mcp --target-dir target/mcp-server || fail 'The MCP server build failed.'
-(unset CARGO_BUILD_TARGET; cargo build -q --no-default-features --features dev-bridge --target-dir target/mcp) || fail 'The game build failed.'
+cargo build -p oxysol-mcp --target-dir target/mcp-server || fail 'The MCP server build failed.'
+(unset CARGO_BUILD_TARGET; cargo build --no-default-features --features dev-bridge --target-dir target/mcp) || fail 'The game build failed.'
