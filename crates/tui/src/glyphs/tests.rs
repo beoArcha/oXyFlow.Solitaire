@@ -130,12 +130,20 @@ fn the_listen_icons_differ_in_both_sets_and_are_allowed() {
         assert_eq!(glyphs.listen_icon(true).chars().count(), 1, "{mode:?}");
     }
     let unicode = Glyphs::new(GlyphMode::Unicode);
+    assert_eq!(
+        (unicode.listen_icon(false), unicode.listen_icon(true)),
+        ("♪", "■")
+    );
     for icon in [unicode.listen_play, unicode.listen_stop] {
         for ch in icon.chars() {
             assert!(is_wgl4(ch), "{icon:?} has non-WGL4 char {ch:?}");
         }
     }
     let ascii = Glyphs::new(GlyphMode::Ascii);
+    assert_eq!(
+        (ascii.listen_icon(false), ascii.listen_icon(true)),
+        ("p", "#")
+    );
     for icon in [ascii.listen_play, ascii.listen_stop] {
         assert!(icon.is_ascii(), "{icon:?}");
     }
