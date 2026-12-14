@@ -29,7 +29,7 @@ with twenty-one games in eight families, from Klondike to TriPeaks. Do not renam
   engine state only through `Session`.
 - `src/` (package `oxysol`) wires the application: persistence, audio output, logging, panic hook, arguments.
 - `dev/snapshot` (package `oxysol-snapshot`, `publish = false`) renders Ratatui cell buffers to deterministic SVG and rasterizes SVGs to PNG with the embedded `oXySol Mono` font; it depends only on `ratatui` (buffer and style types), `resvg` and `thiserror`, with no project package, files, terminal, clock or localization.
-- `dev/mcp-server` (package `oxysol-mcp`, `publish = false`) is a standalone MCP stdio server (`rmcp`, `tokio`, `base64`, `tempfile`) that builds the game and drives it over `--dev-bridge`; it depends on no project package and knows no game types, reading the names it offers from the bridge's `describe` answer.
+- `dev/mcp-server` (package `oxysol-mcp`, `publish = false`) is a standalone MCP stdio server (`rmcp`, `tokio`, `base64`, `serde`, `serde_json`, `tempfile`, `thiserror`) that builds the game and drives it over `--dev-bridge`; it depends on no project package and knows no game types, reading the names it offers from the bridge's `describe` answer.
 - Dependency direction: `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-audio` →
   `oxysol-music`, `oxysol-mst` → `oxysol-music`, `xtask` → `oxysol-audio` (without feature
   `device`), `oxysol` (feature `dev-bridge`) → `oxysol-snapshot`, and `xtask` (feature `art`) →
