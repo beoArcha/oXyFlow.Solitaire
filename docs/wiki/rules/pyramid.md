@@ -45,7 +45,7 @@ Card values:
 
 ## Winnable deals
 
-The solver covers both Pyramid variants. With "Winnable deals only" on, a new game is a deal the solver has proven winnable, and the statistics check (`w` / `W`) answers for Pyramid games too. On seeds 0–49, measured in November 2026 (decision T-29, 2026-11-19), Relaxed was 70 % winnable, 8 % unwinnable and 22 % unknown, and Classic 8 % winnable, 90 % unwinnable and 2 % unknown. Curated deals are available for both variants at all five difficulty levels.
+The solver covers both Pyramid variants. With "Winnable deals only" on, a new game is a deal the solver has proven winnable, and the statistics check (`w` / `W`) answers for Pyramid games too. On seeds 0–49, measured in December 2026 (decision T-29, 2026-12-14), Relaxed was 74 % winnable, 22 % unwinnable and 4 % unknown, and Classic 8 % winnable, 92 % unwinnable and 0 % unknown. Curated deals are available for both variants at all five difficulty levels.
 
 ## Variants
 

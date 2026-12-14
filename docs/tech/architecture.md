@@ -332,8 +332,8 @@ Rules of the `Game` contract:
   immediate win check, then `Model::is_dead` before any driver allocates, hashes or stores the root),
   and all four drivers (`depth_first`, `best_first`, `weighted_best_first`, `beam`) call
   `Model::is_dead` on every child before inserting into the visited set, counting or storing it;
-  TriPeaks delegates its circular rank-group check and Pyramid delegates its partner-count check to
-  `Model::is_dead`. `Outcome::Exhausted` carries
+  TriPeaks delegates its circular rank-group check and Pyramid delegates its partner-count, Classic
+  parity and blocked-partner checks to `Model::is_dead`. `Outcome::Exhausted` carries
   a zero-sized proof token whose constructor is private to `search::complete` (depth-first,
   best-first and the shared root gate); pruned drivers (`weighted_best_first`, `beam`) and pruned
   plans (`spider::multi`, run via `search::run_pruned`) return `PrunedSearched`/`PrunedOutcome`,
@@ -346,11 +346,12 @@ Rules of the `Game` contract:
   `NoMoves` on the hot path and `Vec<Move>` on replay). The solver sees the whole deal (face-down cards and stock
   order), so "winnable" means thoroughly solvable. Each game has a compact model of its rules built
   from `piles()`; the search never calls the engine except for the replays and for `forced_finish`,
-  which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid,
-  Golf, TriPeaks and the Yukon family use a depth-first search, Klondike and FreeCell a best-first
-  search; Golf keeps exact 32-bit keys and TriPeaks and Pyramid keep exact 64-bit keys in the
-  visited set (the whole position relative to the root of the search, in fixed bit fields), and the
-  other games keep 128-bit canonical keys (column and cell order ignored). Best-first, weighted best-first and
+  which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid
+  Classic, Golf, TriPeaks and the Yukon family use a depth-first search, while Klondike, FreeCell
+  and Pyramid Relaxed use a best-first search; Golf keeps exact 32-bit keys and TriPeaks and
+  Pyramid keep exact 64-bit keys in the visited set (the whole position relative to the root of the
+  search, in fixed bit fields), and the other games keep 128-bit canonical keys (column and cell
+  order ignored). Best-first, weighted best-first and
   beam share one generic node store (`search/store.rs`: `StateCodec<M>`, `Whole`, `Chunks<T>`,
   `Node<C>`, `NodeArena` and `OpenHeap`; non-`'static` models such as `Position<'a>` are supported):
   each node holds `{ code: C, parent: u32, depth: u16, step: u16 }` with root at index `0` (16 B
@@ -358,7 +359,8 @@ Rules of the `Game` contract:
   steps through `Model::pack_step` / `Model::unpack_step`. Each family lists its own step fields and
   builds the code from the shared parts in `search/step_bits.rs` (a range-checked `Field`, a run, a
   draw or a play). Pyramid packs positions into an exact `u64` (59 bits, no check bits,
-  `solver/pyramid/layout.rs`), Klondike packs positions into `[u64; 2]`
+  `solver/pyramid/layout.rs`, searched with `VisitedTable<u64>` via `run_stored_table_settled`),
+  Klondike packs positions into `[u64; 2]`
   (128 bits, `solver/klondike/layout.rs`), FreeCell into `[u64; 3]` (192 bits,
   `solver/freecell/layout.rs`) and Spider into `[u8; 96]` (`solver/spider/layout.rs`) relative to
   the root (`solver/packed.rs` defines the `Word` trait for `u64`, `[u64; 2]` and `[u64; 3]`, and
