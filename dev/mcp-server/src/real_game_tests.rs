@@ -1,10 +1,9 @@
 //! The tools against the real game: the fake builder returns the program named by `OXYSOL_GAME`,
 //! the real `ChildGameLauncher` starts it, so the tools and the bridge must agree.
 
-use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
@@ -20,9 +19,6 @@ use crate::transport::serve_managed_transport;
 /// Environment variable with the path to a built `oxysol` program.
 const GAME_VARIABLE: &str = "OXYSOL_GAME";
 
-/// Prefix of the private folder holding the copied game program.
-const COPY_FOLDER_PREFIX: &str = "oxysol-mcp-bin-";
-
 /// How long one real `--dev-bridge` answer may take before the server calls the game dead.
 const GAME_TIMEOUT: Duration = Duration::from_secs(60);
 
@@ -30,10 +26,6 @@ const GAME_TIMEOUT: Duration = Duration::from_secs(60);
 const DESCRIBE_TIMEOUT: Duration = Duration::from_secs(60);
 
 const POLL_INTERVAL: Duration = Duration::from_millis(10);
-
-/// The three tests copy the same program into the temp folder; one at a time keeps the folder
-/// checks of the third test free of a neighbour's folder.
-static SERIAL: Mutex<()> = Mutex::new(());
 
 fn game_program() -> PathBuf {
     let Ok(path) = std::env::var(GAME_VARIABLE) else {
@@ -65,7 +57,7 @@ async fn start(
     let builder = FakeBuilder::new(steps);
     let session = Rc::new(ManagedSession::new(
         Arc::clone(&builder) as _,
-        Box::new(ChildGameLauncher::new()),
+        Box::new(ChildGameLauncher::with_copies_in(dir.path().to_path_buf())),
         ManagedConfig {
             offered_path: dir.path().join("offered.json"),
             wait_limit: GAME_TIMEOUT,
@@ -80,21 +72,12 @@ async fn start(
     (client, server)
 }
 
-fn program_folders() -> BTreeSet<PathBuf> {
-    let mut folders = BTreeSet::new();
-    let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else {
-        return folders;
-    };
-    for entry in entries.flatten() {
-        if entry
-            .file_name()
-            .to_string_lossy()
-            .starts_with(COPY_FOLDER_PREFIX)
-        {
-            folders.insert(entry.path());
-        }
-    }
-    folders
+fn program_folders(parent: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(parent)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.is_dir())
+        .collect()
 }
 
 fn run_local<F: std::future::Future<Output = ()>>(future: F) {
@@ -103,14 +86,9 @@ fn run_local<F: std::future::Future<Output = ()>>(future: F) {
     local.block_on(&runtime, future);
 }
 
-fn serial_guard() -> std::sync::MutexGuard<'static, ()> {
-    SERIAL.lock().unwrap_or_else(PoisonError::into_inner)
-}
-
 #[test]
 #[ignore = "needs the built game; cargo xtask check runs them"]
 fn one_session_starts_plays_reads_the_screen_and_quits() {
-    let _serial = serial_guard();
     let program = game_program();
     run_local(async move {
         let dir = tempfile::tempdir().unwrap();
@@ -208,7 +186,6 @@ fn one_session_starts_plays_reads_the_screen_and_quits() {
 #[test]
 #[ignore = "needs the built game; cargo xtask check runs them"]
 fn tools_list_names_the_games_the_real_describe_gave() {
-    let _serial = serial_guard();
     let program = game_program();
     run_local(async move {
         let dir = tempfile::tempdir().unwrap();
@@ -243,10 +220,8 @@ fn tools_list_names_the_games_the_real_describe_gave() {
 #[test]
 #[ignore = "needs the built game; cargo xtask check runs them"]
 fn end_of_input_stops_the_server_and_removes_the_private_program_folder() {
-    let _serial = serial_guard();
     let program = game_program();
     run_local(async move {
-        let before = program_folders();
         let dir = tempfile::tempdir().unwrap();
         let steps = vec![
             BuildStep::Failed(
@@ -260,15 +235,15 @@ fn end_of_input_stops_the_server_and_removes_the_private_program_folder() {
             .call_tool("new_game", json!({ "game": "klondike", "seed": 12345 }))
             .await;
         assert_eq!(started["result"]["isError"], false, "{started}");
-        let created: Vec<PathBuf> = program_folders().difference(&before).cloned().collect();
-        assert!(
-            !created.is_empty(),
+        assert_eq!(
+            program_folders(dir.path()).len(),
+            1,
             "the game must run from a private copy folder"
         );
 
         client.close().await;
         server.await.unwrap().unwrap();
-        let left: Vec<&PathBuf> = created.iter().filter(|folder| folder.exists()).collect();
+        let left = program_folders(dir.path());
         assert!(
             left.is_empty(),
             "the copied program folder must be gone after end of input: {left:?}"
