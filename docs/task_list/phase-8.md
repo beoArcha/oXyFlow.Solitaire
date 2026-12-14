@@ -39,7 +39,7 @@ nine small ones came from phase 9: P7-01, P9-05, P9-07 and P9-17 to P9-22.
 
 Order of work: the section "Order of work and pairs" below (decision T-68).
 
-This phase has no micro cards: M-30 to M-33 moved to phase 9 with the player site (T-68).
+This phase has no micro cards.
 
 ## Order of work and pairs
 
@@ -464,15 +464,16 @@ the old paths go last (O-137). The order of lane C is in "Order of work and pair
 ### P7-03 — Technical documentation and README
 
 - **Owner:** Small
-- **Depends on:** P3-09
-- **Files:** `docs/tech/**` (except `master_prompt.md` and `spikes/`), `README.md`
-- **Scope:** reconcile `architecture.md` with the code (signatures, layout). Add `conventions.md`
-  (code rules, error handling, localization, themes, accessibility rules, lint exceptions) and
-  `testing.md` (test categories, what runs on a PR and what on `main`, how to run each locally).
-  Keep `decisions.md` current. `README`: description, installation, running, key summary, links to
-  the wiki and releases.
-- **Acceptance:** every signature and path in the documents exists in the code; nothing is stated
-  twice across files; `README` promises nothing outside MVP.
+- **Depends on:** the clean-code cards P8-14 to P8-16
+- **Files:** `README.md`, `AGENTS.md` (the architecture boundaries only), `docs/tech/{architecture,workflow,dev-bridge,game-rules,snapshot,mst,sound}.md`
+- **State 2026-12-14:** a first comparison found 21 errors, mostly in numbers, tables and examples; they are corrected
+  (#612). This card repeats the comparison at the end of the phase, when the code is final.
+- **Scope:** compare every path, module, type, signature, command, limit and number in these documents with the code, and
+  correct what is wrong, missing or said twice. Each contract has one home, and the other documents link to it. No new
+  `conventions.md` and no `testing.md`: the code rules are in `AGENTS.md`, the commands and the kinds of tests in
+  `workflow.md`. A number that the next game would make wrong is left out, except in the README.
+- **Acceptance:** a table of the findings, each with its place in the document and in the code; `README.md` describes only what
+  the current version does, and its tables match the argument parser and the key table; `cargo xtask docs` passes.
 
 ### P8-04 — Card style: Russian suits (Unicode)
 
