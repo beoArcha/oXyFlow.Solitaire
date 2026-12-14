@@ -50,12 +50,13 @@ fn assert_stops_within_one_interval(variant: Variant, seed: u64, past: u64) {
 
 #[test]
 fn the_depth_first_search_stops_within_one_interval() {
-    assert_stops_within_one_interval(Variant::Pyramid(PyramidRules::Relaxed), 0, 3_000);
+    assert_stops_within_one_interval(Variant::Pyramid(PyramidRules::Classic), 7, 3_000);
 }
 
 #[test]
 fn the_best_first_search_stops_within_one_interval() {
     assert_stops_within_one_interval(Variant::FreeCell(FreeCellRules::Classic), 10, 3_000);
+    assert_stops_within_one_interval(Variant::Pyramid(PyramidRules::Relaxed), 7, 3_000);
 }
 
 /// The depth-first probe of Klondike ends at 5,000 nodes and best-first goes on from there.

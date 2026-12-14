@@ -50,7 +50,7 @@ impl VisitedKey for u128 {
     }
 }
 
-/// Common insert interface shared by [`Seen`] and [`VisitedTable`] inside depth-first search.
+/// Common insert interface shared by [`Seen`] and [`VisitedTable`] inside the complete searches.
 pub(super) trait VisitedSet<K> {
     fn insert(&mut self, key: K) -> bool;
 }

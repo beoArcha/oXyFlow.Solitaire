@@ -1,5 +1,6 @@
 //! Description of the Pyramid family: two rule sets over the same deal, differing in the passes
-//! through the stock and the win condition, with a depth-first solver.
+//! through the stock and the win condition, with a best-first solver for Relaxed and a depth-first
+//! solver for Classic.
 
 use super::Pyramid;
 use crate::game::{
@@ -8,8 +9,9 @@ use crate::game::{
 };
 use crate::solver::{self, SolverRecipe};
 
-/// Default solver budget for Pyramid variants (T-29: on seeds 0–49, Relaxed averaged 117 ms with
-/// 427 ms the slowest deal and Classic 102 ms with 475 ms the slowest, in release builds).
+/// Default solver budget for Pyramid variants (T-29: best-first for Relaxed, depth-first for
+/// Classic; on seeds 0–49 in release builds, Relaxed averages 28 ms with 427 ms slowest and
+/// Classic averages 51 ms with 287 ms slowest).
 const SOLVER_BUDGET: u64 = 500_000;
 
 struct Plan {
@@ -65,6 +67,6 @@ impl GameRules for PyramidRules {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        Some(solver::pyramid::recipe(SOLVER_BUDGET))
+        Some(solver::pyramid::recipe(*self, SOLVER_BUDGET))
     }
 }
