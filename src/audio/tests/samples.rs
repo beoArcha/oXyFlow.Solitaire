@@ -20,8 +20,6 @@ fn library() -> Arc<Library> {
 fn every_sample() -> Vec<SoundSample> {
     let mut samples = vec![
         SoundSample::Overall,
-        SoundSample::Game,
-        SoundSample::Menu,
         SoundSample::Win(CelebrationFamilies::ALL),
         SoundSample::Music(MusicGenres::ALL),
     ];

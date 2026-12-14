@@ -7,12 +7,12 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::dependencies::dependent_switch;
-use super::options::{Field, SoundField, SoundSlider};
+use super::options::Field;
 use super::tabs::Tab;
 use super::values::unavailable_reason_key;
 use super::{Effect, SettingsScreen, ViewCtx};
 use crate::action::SettingsCommand;
-use crate::audio::{AudioChannel, AudioStatus, SoundSample};
+use crate::audio::{AudioStatus, SoundSample};
 use crate::i18n::t;
 use crate::input::primary_key;
 use crate::settings::Settings;
@@ -30,27 +30,10 @@ pub(super) enum ListenDecision {
     NoButton,
 }
 
-fn button_sample(field: Field, settings: &Settings) -> Option<SoundSample> {
-    let Field::Sound(sound) = field else {
-        return None;
-    };
-    match sound {
-        SoundField::Style
-        | SoundField::Slider(SoundSlider::Channel(AudioChannel::Music))
-        | SoundField::Genre(_)
-        | SoundField::FadesOnWin
-        | SoundField::Celebration => Some(sound.sample(settings)),
-        SoundField::Slider(SoundSlider::Master | SoundSlider::Channel(_))
-        | SoundField::MusicPlace => None,
-    }
-}
-
 fn channels_silent(sample: SoundSample, settings: &Settings) -> bool {
     let audio = &settings.audio;
     match sample {
         SoundSample::Overall => audio.game.level == 0 && audio.win.level == 0,
-        SoundSample::Game => audio.game.level == 0,
-        SoundSample::Menu => audio.menu.level == 0,
         SoundSample::Win(_) => audio.win.level == 0,
         SoundSample::Music(_) => audio.music.level == 0,
         SoundSample::FadeOnWin { .. } => audio.music.level == 0 && audio.win.level == 0,
@@ -63,7 +46,7 @@ pub(super) fn listen_decision(
     settings: &Settings,
     status: AudioStatus,
 ) -> ListenDecision {
-    let Field::Sound(_) = field else {
+    let Field::Sound(sound) = field else {
         return ListenDecision::NoButton;
     };
     if let Some(key) = unavailable_reason_key(status) {
@@ -75,7 +58,7 @@ pub(super) fn listen_decision(
     if settings.audio.master == 0 {
         return ListenDecision::Silent("settings.audio.level_zero");
     }
-    let Some(sample) = button_sample(field, settings) else {
+    let Some(sample) = sound.sample(settings) else {
         return ListenDecision::NoButton;
     };
     let blocked = dependent_switch(

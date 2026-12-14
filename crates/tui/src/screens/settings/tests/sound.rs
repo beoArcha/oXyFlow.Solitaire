@@ -300,42 +300,82 @@ fn sound_settings_persist_into_a_new_app_instance() {
 }
 
 #[test]
-fn every_sound_field_has_a_sample_and_non_sound_tabs_have_none() {
-    use crate::audio::{AudioStatus, SoundSample};
+fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
+    use crate::audio::{AudioStatus, MusicGenres, SoundSample};
     use crate::screens::settings::SettingsScreen;
+    use crate::settings::CelebrationFamilies;
 
     let settings = Settings::default();
-    for sound in SoundField::ALL {
-        let sample = sound.sample(&settings);
-        match sound {
-            SoundField::Style | SoundField::Slider(SoundSlider::Master) => {
-                assert_eq!(sample, SoundSample::Overall);
-            }
-            SoundField::Slider(SoundSlider::Channel(channel)) => {
-                assert_eq!(sample, SoundSample::of_channel(channel, &settings));
-            }
-            SoundField::MusicPlace => {
-                assert_eq!(
-                    sample,
-                    SoundSample::of_channel(AudioChannel::Music, &settings)
-                );
-            }
-            SoundField::FadesOnWin => {
-                assert_eq!(
-                    sample,
-                    SoundSample::FadeOnWin {
-                        genres: settings.audio.genres,
-                        families: settings.celebrations,
-                    }
-                );
-            }
-            SoundField::Genre(genre) => {
-                assert!(matches!(sample, SoundSample::Music(g) if g.contains(genre)));
-            }
-            SoundField::Celebration => {
-                assert_eq!(sample, SoundSample::Win(settings.celebrations));
-            }
-        }
+    let expected: [(SoundField, Option<SoundSample>); 13] = [
+        (SoundField::MASTER, None),
+        (SoundField::Style, Some(SoundSample::Overall)),
+        (
+            SoundField::MUSIC,
+            Some(SoundSample::Music(MusicGenres::ALL)),
+        ),
+        (SoundField::MusicPlace, None),
+        (
+            SoundField::Genre(MusicGenre::Jazz),
+            Some(SoundSample::Music(MusicGenres {
+                jazz: true,
+                pop: false,
+                electro: false,
+                calm: false,
+            })),
+        ),
+        (
+            SoundField::Genre(MusicGenre::Pop),
+            Some(SoundSample::Music(MusicGenres {
+                jazz: false,
+                pop: true,
+                electro: false,
+                calm: false,
+            })),
+        ),
+        (
+            SoundField::Genre(MusicGenre::Electro),
+            Some(SoundSample::Music(MusicGenres {
+                jazz: false,
+                pop: false,
+                electro: true,
+                calm: false,
+            })),
+        ),
+        (
+            SoundField::Genre(MusicGenre::Calm),
+            Some(SoundSample::Music(MusicGenres {
+                jazz: false,
+                pop: false,
+                electro: false,
+                calm: true,
+            })),
+        ),
+        (
+            SoundField::FadesOnWin,
+            Some(SoundSample::FadeOnWin {
+                genres: MusicGenres::ALL,
+                families: CelebrationFamilies::ALL,
+            }),
+        ),
+        (
+            SoundField::Slider(SoundSlider::Channel(AudioChannel::Game)),
+            None,
+        ),
+        (
+            SoundField::Slider(SoundSlider::Channel(AudioChannel::Win)),
+            None,
+        ),
+        (
+            SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu)),
+            None,
+        ),
+        (
+            SoundField::Celebration,
+            Some(SoundSample::Win(CelebrationFamilies::ALL)),
+        ),
+    ];
+    for (sound, sample) in expected {
+        assert_eq!(sound.sample(&settings), sample, "{sound:?}");
     }
     let screen = SettingsScreen::new();
     assert_eq!(screen.sample(&settings, AudioStatus::Ready), None);
@@ -363,9 +403,7 @@ fn the_playing_sign_reaches_the_text_contrast_target_in_every_theme_on_both_rows
             playing_sample: None,
         };
         for focused in [true, false] {
-            let row_style = focused
-                .then(|| theme.focus())
-                .unwrap_or_else(|| theme.base());
+            let row_style = if focused { theme.focus() } else { theme.base() };
             let mut term =
                 Terminal::new(TestBackend::new(3, 1)).unwrap_or_else(|never| match never {});
             term.draw(|frame| {

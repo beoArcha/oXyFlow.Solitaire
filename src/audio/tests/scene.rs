@@ -230,8 +230,10 @@ mod runner_scene_tests {
         assert!(!runner.sample_playing());
         assert!(peak(&pull(&slot, 2 * SECOND)) > 1e-4);
 
-        runner.start_sample(SoundSample::Game);
-        pull(&slot, 2 * SECOND);
+        runner.start_sample(SoundSample::Win(CelebrationFamilies::ALL));
+        pull(&slot, SECOND);
+        assert!(runner.sample_playing());
+        runner.stop_sample();
         assert!(!runner.sample_playing());
     }
 }

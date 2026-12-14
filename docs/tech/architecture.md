@@ -595,7 +595,7 @@ pub struct AudioOptions { pub enabled: bool, pub master: u8, pub music: ChannelS
 pub struct AudioSettings { pub style: String, pub audio: AudioOptions }
 pub enum AudioStatus { Ready, RemoteSession, NotBuilt, NoDevice, StyleFailed }   // why sound is or is not available
 pub struct StyleInfo { pub id: String, pub name: String }                        // a sound style the settings offer
-pub enum SoundSample { Overall, Game, Menu, Win(CelebrationFamilies), Music(MusicGenres) }   // what the Sound tab lets the player hear
+pub enum SoundSample { Overall, Win(CelebrationFamilies), Music(MusicGenres), FadeOnWin { genres: MusicGenres, families: CelebrationFamilies } }   // what the Sound tab lets the player hear
 pub trait Audio {
     fn status(&self) -> AudioStatus;                     // the only status that plays is `Ready`
     fn available(&self) -> bool;                         // provided: `status() == Ready`
