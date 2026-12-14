@@ -21,7 +21,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 66 | 34 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 66 | 36 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 36 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84) | planned | 0 | 1 |
 
@@ -572,8 +572,8 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-83 | Interface: texts by key, one table per family, boards behind a trait | Small | P8-81, P8-82 | TODO |
 | P8-84 | Interface: the options come from the games | Small | P8-81, P8-82 | TODO |
 | P8-85 | The list of games as a value, and the copies in the tests | Small | P8-83, P8-84 | TODO |
-| P8-86 | MCP: the server answers before the client gives up | Small | P8-77 | TODO |
-| P8-87 | Scripts that build the developer version | Small | P8-86 | TODO |
+| P8-86 | MCP: the server answers before the client gives up | Small | P8-77 | DONE |
+| P8-87 | Scripts that build the developer version | Small | P8-86 | DONE |
 | P7-01 | E2E harness and core scenarios | Small | P3-09, P4-02 | TODO |
 | P9-05 | Card style: Portuguese suits (Unicode) | Small | P8-04 | TODO |
 | P9-07 | New themes: Nord and Gruvbox | Small | P3-36 | TODO |
