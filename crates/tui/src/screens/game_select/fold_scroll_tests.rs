@@ -73,7 +73,7 @@ fn mouse_wheel_scrolls_three_rows_and_keeps_focus_visible() {
         30,
     );
     let lines = h.lines();
-    let (col, row) = row_of_in(&lines, &t(variant_label_key(Variant::TriPeaks)));
+    let (col, row) = row_of_in(&lines, &t(&variant_label_key(Variant::TriPeaks)));
     let text = joined(&lines);
     assert!(text.contains("[-] Favorites"));
     let bar_before = bar_column_in(&lines, ('█', '░'), BarFrame::Screen);
@@ -94,9 +94,8 @@ fn mouse_wheel_scrolls_three_rows_and_keeps_focus_visible() {
         "expected variant focus: {focused}"
     );
 
-    let spider_one = t(variant_label_key(Variant::Spider(
-        oxysol_core::SuitCount::One,
-    )));
+    let spider_one_key = variant_label_key(Variant::Spider(oxysol_core::SuitCount::One));
+    let spider_one = t(&spider_one_key);
     h.focus_game_variant(Variant::Spider(oxysol_core::SuitCount::One));
     let (col, row) = list_row_of(&mut h, &spider_one);
     wheel(&mut h, MouseEventKind::ScrollUp, col, row);
@@ -109,8 +108,8 @@ fn mouse_wheel_scrolls_three_rows_and_keeps_focus_visible() {
 #[test]
 fn page_up_page_down_home_and_end_move_focus_and_scroll() {
     let mut h = select_30();
-    let first = t(variant_label_key(Variant::ALL[0])).into_owned();
-    let last = t(variant_label_key(Variant::ALL[Variant::ALL.len() - 1])).into_owned();
+    let first = t(&variant_label_key(Variant::ALL[0])).into_owned();
+    let last = t(&variant_label_key(Variant::ALL[Variant::ALL.len() - 1])).into_owned();
     let lines = h.lines();
     assert!(focused_line_in(&lines).contains(&first));
     let top_bar = bar_column_in(&lines, ('█', '░'), BarFrame::Screen);
@@ -180,7 +179,7 @@ fn clicking_track_pages_and_dragging_thumb_scrolls_in_unicode_and_ascii() {
         h.click(x, groove_below);
         let lines = h.lines();
         let text = joined(&lines);
-        assert!(text.contains(t(variant_label_key(Variant::TriPeaks)).as_ref()));
+        assert!(text.contains(t(&variant_label_key(Variant::TriPeaks)).as_ref()));
         let focused = focused_line_in(&lines);
         assert!(text.contains(&focused));
 
@@ -194,7 +193,7 @@ fn clicking_track_pages_and_dragging_thumb_scrolls_in_unicode_and_ascii() {
         let lines = h.lines();
         assert!(
             joined(&lines)
-                .contains(t(variant_label_key(Variant::Klondike(DrawCount::One))).as_ref())
+                .contains(t(&variant_label_key(Variant::Klondike(DrawCount::One))).as_ref())
         );
 
         let cells = bar_column_in(&lines, (thumb, groove), BarFrame::Screen);
@@ -224,7 +223,7 @@ fn clicking_track_pages_and_dragging_thumb_scrolls_in_unicode_and_ascii() {
         }));
         let lines = h.lines();
         let text = joined(&lines);
-        assert!(text.contains(t(variant_label_key(Variant::TriPeaks)).as_ref()));
+        assert!(text.contains(t(&variant_label_key(Variant::TriPeaks)).as_ref()));
         let focused = focused_line_in(&lines);
         assert!(text.contains(&focused));
     }
@@ -258,7 +257,8 @@ fn scrollbar_never_cuts_row_text_in_any_offered_locale() {
             }
             for variant in Variant::ALL {
                 h.focus_game_variant(variant);
-                let name = t(variant_label_key(variant));
+                let key = variant_label_key(variant);
+                let name = t(&key);
                 assert!(
                     h.text().contains(name.as_ref()),
                     "{locale:?} missing {variant:?}"
@@ -499,7 +499,7 @@ fn dev_snapshot_reports_heading_and_variant_focus() {
     assert_eq!(focus.map(|f| f.target.as_str()), Some("variant"));
     assert_eq!(
         focus.and_then(|f| f.label.as_deref()),
-        Some(t(variant_label_key(Variant::Klondike(DrawCount::One))).as_ref())
+        Some(t(&variant_label_key(Variant::Klondike(DrawCount::One))).as_ref())
     );
 
     h.press(KeyCode::Up);

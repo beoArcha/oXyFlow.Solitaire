@@ -47,7 +47,7 @@ fn focused(h: &mut Harness) -> Option<String> {
 }
 
 fn label_of(variant: Variant) -> String {
-    t(variant_label_key(variant)).into_owned()
+    t(&variant_label_key(variant)).into_owned()
 }
 
 #[test]

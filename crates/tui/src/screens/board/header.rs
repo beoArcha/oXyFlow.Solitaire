@@ -105,7 +105,7 @@ impl Facts {
             .find(&seed)
             .map_or(0, |byte| cells(&seed_fact[..byte]));
         let mut facts = vec![
-            t(variant_label_key(session.variant())).into_owned(),
+            t(&variant_label_key(session.variant())).into_owned(),
             seed_fact,
             tf("board.header.time", &[("time", &format_elapsed(elapsed))]),
             tf(

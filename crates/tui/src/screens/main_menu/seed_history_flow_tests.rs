@@ -203,7 +203,7 @@ fn the_played_seeds_fit_in_every_locale_at_100_by_30_and_100_by_60() {
             let mut h = Harness::with(storage, PLAIN, 100, height);
             open_seed_options(&mut h);
             let text = h.text();
-            let game = t(title).into_owned();
+            let game = t(&title).into_owned();
             assert!(
                 text.contains(&tf("menu.seed.title_game", &[("game", &game)])),
                 "{locale:?} {height}\n{text}"

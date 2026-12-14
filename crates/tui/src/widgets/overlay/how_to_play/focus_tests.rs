@@ -9,6 +9,7 @@ use super::*;
 use crate::app::Modal;
 use crate::caps::TerminalCaps;
 use crate::i18n::{self, Locale};
+use crate::screens::game_ui::rules_name_key;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use crate::widgets::overlay::HelpTab;
@@ -109,7 +110,8 @@ fn left_and_right_switch_the_game_from_the_rules_text_in_every_locale() {
         h.press(KeyCode::Right);
         assert_eq!(state(&h).rules, GameFamily::Spider, "{locale:?}");
         assert_eq!(state(&h).scroll, 0, "{locale:?}");
-        let spider = i18n::t(name_key(GameFamily::Spider));
+        let spider_key = rules_name_key(GameFamily::Spider);
+        let spider = i18n::t(&spider_key);
         let spider_text = content::rows(GameFamily::Spider)[0].text.clone();
         let rendered = h.text();
         assert!(
@@ -123,7 +125,8 @@ fn left_and_right_switch_the_game_from_the_rules_text_in_every_locale() {
 
         h.press(KeyCode::Left);
         assert_eq!(state(&h).rules, GameFamily::Klondike, "{locale:?}");
-        let klondike = i18n::t(name_key(GameFamily::Klondike));
+        let klondike_key = rules_name_key(GameFamily::Klondike);
+        let klondike = i18n::t(&klondike_key);
         assert!(
             h.text().contains(&format!("[{klondike}]")),
             "{locale:?}: missing [{klondike}]"

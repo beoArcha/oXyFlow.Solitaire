@@ -14,6 +14,7 @@ use crate::glyphs::Glyphs;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
 use crate::mouse;
+use crate::screens::game_ui::rules_name_key;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::WasteKey;
 use crate::widgets::footer::FooterMap;
@@ -121,9 +122,9 @@ impl HelpWindow {
     }
 
     /// Localization key of the active sub-tab's name, if this tab has sub-tabs.
-    pub const fn sub_tab_label_key(&self) -> Option<&'static str> {
+    pub fn sub_tab_label_key(&self) -> Option<String> {
         match self.tab {
-            HelpTab::Rules => Some(how_to_play::name_key(self.rules.rules)),
+            HelpTab::Rules => Some(rules_name_key(self.rules.rules)),
             HelpTab::Keys | HelpTab::CommandLine => None,
         }
     }

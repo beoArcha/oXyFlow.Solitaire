@@ -124,7 +124,7 @@ pub fn draw_help(
     let places = parts(rect);
     draw_row(frame, places.top, &t(help.tab.label_key()), ctx);
     if let Some(label_key) = help.sub_tab_label_key() {
-        draw_row(frame, places.games, &t(label_key), ctx);
+        draw_row(frame, places.games, &t(&label_key), ctx);
     }
     let rows = body(help, text_width(rect));
     let height = usize::from(places.text.height);

@@ -1,17 +1,16 @@
 use oxysol_core::{GameFamily, Variant};
 use ratatui::crossterm::event::KeyCode;
 
-use super::catalog::title_key;
 use crate::app::Screen;
 use crate::i18n::t;
 use crate::screens::Effect;
 use crate::screens::focus::marked_text;
-use crate::screens::variant_label_key;
+use crate::screens::{family_title_key, variant_label_key};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 
 fn label_of(variant: Variant) -> String {
-    t(variant_label_key(variant)).into_owned()
+    t(&variant_label_key(variant)).into_owned()
 }
 
 fn select() -> Harness {
@@ -104,7 +103,10 @@ fn the_search_ignores_case_and_headings_without_matches_disappear() {
     let text = h.text();
     let family_titles: Vec<String> = GameFamily::ALL
         .into_iter()
-        .map(|family| t(title_key(family)).into_owned())
+        .map(|family| {
+            let key = family_title_key(family);
+            t(&key).into_owned()
+        })
         .collect();
     let drawn = family_titles
         .iter()
