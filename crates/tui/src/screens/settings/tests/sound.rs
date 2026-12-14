@@ -1,15 +1,28 @@
-use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use std::time::Instant;
 
+use ratatui::Terminal;
+use ratatui::backend::TestBackend;
+use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use ratatui::layout::Rect;
+use ratatui::style::Color;
+
+use super::super::listen::draw_icon;
 use super::super::options::{Field, SoundField, SoundSlider};
 use super::super::tabs::Tab;
 use super::{focus_in_tab, line_of, open_settings};
-use crate::audio::{AudioChannel, MusicGenre, MusicPlace, SILENT};
+use crate::app::FontFacts;
+use crate::audio::{AudioChannel, AudioStatus, MusicGenre, MusicPlace, SILENT};
+use crate::caps::ColorDepth;
+use crate::glyphs::Glyphs;
 use crate::i18n::t;
 use crate::input::Input;
-use crate::screens::Effect;
-use crate::settings::Settings;
+use crate::screens::{Effect, ViewCtx};
+use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::theme::Theme;
+use crate::theme::ThemeId;
+use crate::theme::contrast::contrast_ratio;
 
 const SOUND_ROWS: [SoundSlider; 5] = SoundSlider::ALL;
 
@@ -326,4 +339,51 @@ fn every_sound_field_has_a_sample_and_non_sound_tabs_have_none() {
     }
     let screen = SettingsScreen::new();
     assert_eq!(screen.sample(&settings, AudioStatus::Ready), None);
+}
+
+#[test]
+fn the_playing_sign_reaches_the_text_contrast_target_in_every_theme_on_both_rows() {
+    for id in ThemeId::ALL {
+        let theme = Theme::new(id, ColorDepth::TrueColor);
+        let glyphs = Glyphs::new(GlyphMode::Unicode);
+        let settings = Settings::default();
+        let ctx = ViewCtx {
+            theme: &theme,
+            glyphs: &glyphs,
+            settings: &settings,
+            caps: &TRUE_COLOR,
+            audio_status: AudioStatus::Ready,
+            sound_styles: &[],
+            saved: None,
+            pointer: None,
+            now: Instant::now(),
+            font: FontFacts::default(),
+            notice: None,
+            latest_achievement: None,
+            playing_sample: None,
+        };
+        for focused in [true, false] {
+            let row_style = focused
+                .then(|| theme.focus())
+                .unwrap_or_else(|| theme.base());
+            let mut term =
+                Terminal::new(TestBackend::new(3, 1)).unwrap_or_else(|never| match never {});
+            term.draw(|frame| {
+                draw_icon(frame, Rect::new(0, 0, 3, 1), true, focused, row_style, &ctx);
+            })
+            .unwrap_or_else(|never| match never {});
+            let cell = &term.backend().buffer()[(1, 0)];
+            let (Color::Rgb(fr, fg, fb), Color::Rgb(br, bg, bb)) = (cell.fg, cell.bg) else {
+                panic!(
+                    "{id:?} focused={focused}: sign drawn as {:?} on {:?}",
+                    cell.fg, cell.bg
+                );
+            };
+            let ratio = contrast_ratio([fr, fg, fb], [br, bg, bb]);
+            assert!(
+                ratio >= id.contrast_target(),
+                "{id:?} focused={focused}: contrast {ratio}"
+            );
+        }
+    }
 }

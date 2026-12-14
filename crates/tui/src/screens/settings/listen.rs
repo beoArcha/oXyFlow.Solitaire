@@ -114,8 +114,9 @@ pub(super) fn segment(ctx: &ViewCtx<'_>, focused: Option<Field>) -> Option<Segme
     ))
 }
 
-/// Draws the listen button of one row into `icon`: the play sign while silent, the stop sign in the
-/// accent color while this row's sample plays.
+/// Draws the listen button of one row into `icon`: the play sign while silent. While this row's
+/// sample plays the sign is bold in the row's own style on the focused row, and in the accent color
+/// on a row without the focus.
 pub(super) fn draw_icon(
     frame: &mut Frame,
     icon: Rect,
@@ -131,7 +132,7 @@ pub(super) fn draw_icon(
     };
     let style = match (playing, focused) {
         (false, _) => row_style,
-        (true, true) => on(Token::FocusBg),
+        (true, true) => row_style.add_modifier(Modifier::BOLD),
         (true, false) => on(Token::Background),
     };
     let text = format!("[{}]", ctx.glyphs.listen_icon(playing));
