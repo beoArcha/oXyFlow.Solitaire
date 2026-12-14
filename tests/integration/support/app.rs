@@ -110,6 +110,7 @@ impl TestApp {
             display: DisplayDeps::none(),
             version: VERSION,
             zone: Zone::Utc,
+            catalog: oxysol_core::Catalog::STANDARD,
         });
         Self {
             app,

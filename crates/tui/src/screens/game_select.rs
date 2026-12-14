@@ -21,9 +21,8 @@ use crate::solver::{slow_to_prove, solver_covers};
 use crate::widgets::footer::FooterMap;
 #[cfg(test)]
 use crate::widgets::footer::KeyHint;
-use oxysol_core::{GameOptions, Variant};
+use oxysol_core::{Catalog, GameOptions, Variant};
 
-mod catalog;
 mod draw;
 mod favourites;
 mod hints;
@@ -101,7 +100,7 @@ pub enum Purpose {
 }
 
 /// State of the game selection screen.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct GameSelect {
     list: ListView,
     seed: Option<u64>,
@@ -112,6 +111,7 @@ pub struct GameSelect {
     toggle: toggles::SwitchHits,
     winnable: toggles::SwitchHits,
     footer: FooterMap,
+    catalog: Catalog,
 }
 
 #[cfg(feature = "dev")]
@@ -158,24 +158,33 @@ fn label_of(variant: Variant, winnable: bool, options: GameOptions) -> String {
 
 impl GameSelect {
     /// A list focused on the first variant; the variants are dealt from fresh seeds.
-    pub fn new() -> Self {
-        Self::default()
+    pub fn new(catalog: Catalog) -> Self {
+        Self::build(catalog, None, Purpose::Play)
     }
 
     /// A list whose variants are dealt from `seed`.
-    pub fn for_seed(seed: u64) -> Self {
-        Self {
-            seed: Some(seed),
-            ..Self::default()
-        }
+    pub fn for_seed(seed: u64, catalog: Catalog) -> Self {
+        Self::build(catalog, Some(seed), Purpose::Play)
     }
 
     /// The list of "New game from seed": the game is chosen before its seed, and Enter names that
     /// next step.
-    pub fn before_seed() -> Self {
+    pub fn before_seed(catalog: Catalog) -> Self {
+        Self::build(catalog, None, Purpose::BeforeSeed)
+    }
+
+    fn build(catalog: Catalog, seed: Option<u64>, purpose: Purpose) -> Self {
         Self {
-            purpose: Purpose::BeforeSeed,
-            ..Self::default()
+            list: ListView::default(),
+            seed,
+            purpose,
+            focus: Focus::List,
+            search: None,
+            search_area: Rect::default(),
+            toggle: toggles::SwitchHits::default(),
+            winnable: toggles::SwitchHits::default(),
+            footer: FooterMap::default(),
+            catalog,
         }
     }
 
@@ -202,6 +211,7 @@ impl GameSelect {
 
     fn rows(&self, ctx: &ViewCtx<'_>) -> Vec<Row> {
         rows::build(
+            self.catalog,
             &ctx.settings.favourites,
             &ctx.settings.folded_families,
             self.query(),
@@ -228,7 +238,7 @@ impl GameSelect {
             Focus::Undo => UNDO_TOGGLE_ROW,
             Focus::Winnable => WINNABLE_TOGGLE_ROW,
             Focus::List => {
-                let rows = rows::build(favourites, folded, self.query());
+                let rows = rows::build(self.catalog, favourites, folded, self.query());
                 self.list
                     .focused_row(&rows, favourites)
                     .unwrap_or(NO_FOCUSED_ROW)
@@ -245,7 +255,7 @@ impl GameSelect {
         if self.focus != Focus::List {
             return None;
         }
-        let rows = rows::build(favourites, folded, self.query());
+        let rows = rows::build(self.catalog, favourites, folded, self.query());
         match self.list.focused_item(&rows, favourites) {
             Some(FocusItem::Variant(variant)) => Some(variant),
             Some(FocusItem::Heading(_)) | None => None,
@@ -258,7 +268,7 @@ impl GameSelect {
             Focus::Undo => ("undo_toggle", None, None, None),
             Focus::Winnable => ("winnable_toggle", None, None, None),
             Focus::List => {
-                let rows = rows::build(favourites, folded, self.query());
+                let rows = rows::build(self.catalog, favourites, folded, self.query());
                 let row_idx = self.list.focused_row(&rows, favourites);
                 let focusable_idx = row_idx.map(|pos| {
                     rows[..=pos]

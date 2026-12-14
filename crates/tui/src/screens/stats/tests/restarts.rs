@@ -1,7 +1,7 @@
 //! Restarts in the statistics (P4-05): wins without a restart beside all wins for games without
 //! undo, and the restart count in the history. Everything fits 100 columns in both locales.
 
-use oxysol_core::{PyramidRules, Variant};
+use oxysol_core::{Catalog, PyramidRules, Variant};
 
 use super::support::history_row;
 use super::support::{many_games, open_stats, row};
@@ -38,7 +38,7 @@ fn wins_without_a_restart_are_counted_apart_for_games_without_undo() {
         },
         record(5, KLONDIKE, Some(Won), Some(1), Some(1)),
     ];
-    let summaries = summarize(&history);
+    let summaries = summarize(Catalog::STANDARD, &history);
     let (undo, no_undo) = (&summaries[0], &summaries[1]);
     assert!(undo.undo_allowed && !no_undo.undo_allowed);
     assert_eq!(undo.clean_wins, None);
@@ -48,14 +48,20 @@ fn wins_without_a_restart_are_counted_apart_for_games_without_undo() {
 
 #[test]
 fn the_clean_wins_column_exists_only_when_a_game_without_undo_was_finished() {
-    let undo_only = summarize(&[record(1, KLONDIKE, Some(Won), Some(1), Some(1))]);
+    let undo_only = summarize(
+        Catalog::STANDARD,
+        &[record(1, KLONDIKE, Some(Won), Some(1), Some(1))],
+    );
     let lines = summary_lines(&undo_only, false, true);
     assert!(!lines[0].contains("No restart"), "{lines:?}");
-    let mixed = summarize(&[
-        record(1, KLONDIKE, Some(Won), Some(1), Some(1)),
-        played_without_undo(2, 1),
-        played_without_undo(3, 0),
-    ]);
+    let mixed = summarize(
+        Catalog::STANDARD,
+        &[
+            record(1, KLONDIKE, Some(Won), Some(1), Some(1)),
+            played_without_undo(2, 1),
+            played_without_undo(3, 0),
+        ],
+    );
     let lines = summary_lines(&mixed, true, true);
     assert!(lines[0].contains("Won No restart"), "{lines:?}");
     let words =

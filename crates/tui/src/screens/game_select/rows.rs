@@ -5,9 +5,8 @@
 
 use std::borrow::Cow;
 
-use oxysol_core::{GameFamily, Variant};
+use oxysol_core::{Catalog, GameFamily, Variant};
 
-use super::catalog::variants_of;
 use crate::i18n::{t, tf};
 use crate::screens::{family_title_key, variant_label_key};
 use crate::settings::GameGroup;
@@ -120,19 +119,25 @@ fn group(
     }
 }
 
-/// The rows for the given favourites, folded groups and search text.
-pub(super) fn build(favourites: &[Variant], folded: &[GameGroup], query: &str) -> Vec<Row> {
+/// The rows of `catalog` for the given favourites, folded groups and search text.
+pub(super) fn build(
+    catalog: Catalog,
+    favourites: &[Variant],
+    folded: &[GameGroup],
+    query: &str,
+) -> Vec<Row> {
     let filtering = !query.trim().is_empty();
     let shown = |variant: &Variant| matches_query(*variant, query);
     let mut rows = Vec::new();
-    let starred: Vec<Variant> = Variant::ALL
-        .into_iter()
+    let starred: Vec<Variant> = catalog
+        .variants()
         .filter(|variant| favourites.contains(variant) && shown(variant))
         .collect();
     group(&mut rows, Heading::Favourites, starred, folded, filtering);
     let mut families = Vec::new();
-    for family in GameFamily::ALL {
-        let members: Vec<Variant> = variants_of(family)
+    for family in catalog.families() {
+        let members: Vec<Variant> = catalog
+            .variants_of(family)
             .filter(|variant| !favourites.contains(variant) && shown(variant))
             .collect();
         group(
@@ -154,8 +159,8 @@ const NO_SEARCH: &str = "";
 
 /// The number of rows the menu shows with no search text. The height of the list block is
 /// computed from it, so typing in the search shrinks only the list and moves no chrome row.
-pub(super) fn layout_len(favourites: &[Variant], folded: &[GameGroup]) -> usize {
-    build(favourites, folded, NO_SEARCH).len()
+pub(super) fn layout_len(catalog: Catalog, favourites: &[Variant], folded: &[GameGroup]) -> usize {
+    build(catalog, favourites, folded, NO_SEARCH).len()
 }
 
 /// The visible variants of `rows`, top to bottom.

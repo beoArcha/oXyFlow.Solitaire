@@ -1,7 +1,7 @@
 //! The assist counters in the statistics (P4-06): the assisted count in the summary, and the assist
 //! line of the selected game. Both fit their terminal width in every offered locale.
 
-use oxysol_core::Variant;
+use oxysol_core::{Catalog, Variant};
 
 use super::support::{many_games, open_stats, row};
 use super::{KLONDIKE, record};
@@ -54,7 +54,7 @@ fn the_summary_counts_the_assisted_games_at_the_threshold() {
         with_assist(3, share_of(total, total)),
         with_assist(4, AssistCounters::default()),
     ];
-    let summaries = summarize(&history);
+    let summaries = summarize(Catalog::STANDARD, &history);
     assert_eq!(summaries.len(), 1);
     assert_eq!(summaries[0].assisted, 2);
     assert_eq!(summaries[0].played, 4);
@@ -64,7 +64,7 @@ fn the_summary_counts_the_assisted_games_at_the_threshold() {
 fn the_assisted_column_is_shown_from_110_columns_in_every_offered_locale() {
     for locale in Locale::offered() {
         set_locale(locale);
-        let summaries = summarize(&[with_assist(1, worst())]);
+        let summaries = summarize(Catalog::STANDARD, &[with_assist(1, worst())]);
         let wide = summary_lines(&summaries, true, true);
         let narrow = summary_lines(&summaries, true, false);
         let width = |lines: &[String]| lines.iter().map(|line| line.chars().count()).max();

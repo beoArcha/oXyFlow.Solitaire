@@ -1,4 +1,4 @@
-use oxysol_core::{GameFamily, Variant};
+use oxysol_core::{Catalog, DrawCount, GameFamily, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::rows::{self, Heading, Row, items};
@@ -49,7 +49,7 @@ fn line_index(lines: &[String], needle: &str) -> Option<usize> {
 
 #[test]
 fn the_groups_follow_the_fixed_family_order() {
-    let rows = rows::build(&[], &[], "");
+    let rows = rows::build(Catalog::STANDARD, &[], &[], "");
     let headings: Vec<GameFamily> = rows
         .iter()
         .filter_map(|row| match row {
@@ -70,7 +70,7 @@ fn the_groups_follow_the_fixed_family_order() {
 
 #[test]
 fn every_variant_sits_under_the_heading_of_its_family() {
-    let rows = rows::build(&[], &[], "");
+    let rows = rows::build(Catalog::STANDARD, &[], &[], "");
     let mut current = None;
     for row in rows {
         match row {
@@ -91,7 +91,7 @@ fn every_variant_sits_under_the_heading_of_its_family() {
 #[test]
 fn favourites_form_the_first_group_and_leave_their_family() {
     let last = Variant::ALL[Variant::ALL.len() - 1];
-    let rows = rows::build(&[last], &[], "");
+    let rows = rows::build(Catalog::STANDARD, &[last], &[], "");
     assert_eq!(
         rows[0],
         Row::Heading {
@@ -103,6 +103,31 @@ fn favourites_form_the_first_group_and_leave_their_family() {
     assert_eq!(rows[1], Row::Item(last));
     assert_eq!(items(&rows).len(), Variant::ALL.len());
     assert_eq!(items(&rows).iter().filter(|v| **v == last).count(), 1);
+}
+
+#[test]
+fn a_catalog_of_two_families_gives_only_them_in_catalog_order() {
+    let catalog = Catalog::new(&[GameFamily::TriPeaks, GameFamily::Klondike]);
+    let rows = rows::build(catalog, &[], &[], "");
+    let headings: Vec<GameFamily> = rows
+        .iter()
+        .filter_map(|row| match row {
+            Row::Heading {
+                heading: Heading::Family(family),
+                ..
+            } => Some(*family),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(headings, [GameFamily::TriPeaks, GameFamily::Klondike]);
+    assert_eq!(
+        items(&rows),
+        [
+            Variant::TriPeaks,
+            Variant::Klondike(DrawCount::One),
+            Variant::Klondike(DrawCount::Three),
+        ]
+    );
 }
 
 #[test]

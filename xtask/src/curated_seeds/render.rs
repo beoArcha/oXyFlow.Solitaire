@@ -71,7 +71,7 @@ fn import_line(scans: &[VariantScan]) -> String {
     format!("use crate::game::{{{}}};\n", imported.join(", "))
 }
 
-/// The complete `table.rs`, one entry per scanned variant in `Variant::ALL` order.
+/// The complete `table.rs`, one entry per scanned variant in catalog order.
 pub fn table(scans: &[VariantScan]) -> String {
     let mut out = String::from(TABLE_HEAD);
     out.push_str(&import_line(scans));

@@ -1,7 +1,7 @@
 //! Screen ownership and unified dispatch: `Screens` owns each screen once and maps the active
 //! [`Screen`] tag to a borrowed view ([`Active`] / [`ActiveMut`]) in one place.
 
-use oxysol_core::Variant;
+use oxysol_core::{Catalog, Variant};
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
@@ -48,13 +48,18 @@ pub(super) struct Screens {
 }
 
 impl Screens {
-    pub(super) fn new(start_seed: Option<u64>, version: &'static str, zone: Zone) -> Self {
+    pub(super) fn new(
+        start_seed: Option<u64>,
+        version: &'static str,
+        zone: Zone,
+        catalog: Catalog,
+    ) -> Self {
         Self {
-            menu: MainMenu::start(start_seed, version),
-            select: GameSelect::new(),
+            menu: MainMenu::start(start_seed, version, catalog),
+            select: GameSelect::new(catalog),
             board: BoardScreen::new(),
             settings: SettingsScreen::new(),
-            stats: StatsScreen::new(zone),
+            stats: StatsScreen::new(zone, catalog),
             achievements: AchievementsScreen::new(zone),
         }
     }
@@ -289,7 +294,7 @@ mod tests {
 
     #[test]
     fn every_screen_dispatches_through_active_and_active_mut() {
-        let mut screens = Screens::new(None, "0.7.0-test", Zone::Utc);
+        let mut screens = Screens::new(None, "0.7.0-test", Zone::Utc, Catalog::STANDARD);
         for screen in every_screen() {
             let active = screens.active(screen);
             assert_eq!(active.scope(), screen);

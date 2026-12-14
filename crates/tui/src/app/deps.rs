@@ -8,6 +8,7 @@ use crate::export::Exporter;
 use crate::solver::Solver;
 use crate::storage::Storage;
 use crate::theme::UserTheme;
+use oxysol_core::Catalog;
 
 /// Everything the application needs from the outside world.
 pub struct Deps {
@@ -34,6 +35,8 @@ pub struct Deps {
     pub version: &'static str,
     /// The time zone of the statistics history; the binary reads the system offset at startup.
     pub zone: Zone,
+    /// The families the menu and the statistics walk over; the binary hands in the standard list.
+    pub catalog: Catalog,
 }
 
 /// The time zone the statistics history shows its times in. The binary reads the system's offset

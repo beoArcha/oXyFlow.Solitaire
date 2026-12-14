@@ -34,7 +34,9 @@ pub fn run(command: &str, flags: &[String]) -> Result<(), XtaskError> {
         "icon" => Ok(icon::run(&root, crate::parse_flag(flags, "--check")?)?),
         "screenshots" if flags.is_empty() => Ok(screenshots::run(&root)?),
         "scenarios" => Ok(scenarios::run(&root, &scenarios::parse_options(flags)?)?),
-        "curated-seeds" if flags.is_empty() => Ok(curated_seeds::run(&root)?),
+        "curated-seeds" if flags.is_empty() => {
+            Ok(curated_seeds::run(&root, oxysol_core::Catalog::STANDARD)?)
+        }
         "locale-diff" => {
             let options = locale_diff::parse_options(flags).ok_or_else(crate::usage)?;
             Ok(locale_diff::run(&root, &options)?)

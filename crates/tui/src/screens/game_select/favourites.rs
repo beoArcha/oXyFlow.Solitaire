@@ -14,7 +14,12 @@ impl GameSelect {
             folded_families.push(group);
             self.list.set_focus_item(FocusItem::Heading(heading));
         }
-        let rows = rows::build(&ctx.settings.favourites, &folded_families, self.query());
+        let rows = rows::build(
+            self.catalog,
+            &ctx.settings.favourites,
+            &folded_families,
+            self.query(),
+        );
         self.list
             .keep_resolved_in_view(&rows, &ctx.settings.favourites);
         Effect::Apply(Settings {
@@ -31,7 +36,12 @@ impl GameSelect {
             }
             None => favourites.push(variant),
         }
-        let rows = rows::build(&favourites, &ctx.settings.folded_families, self.query());
+        let rows = rows::build(
+            self.catalog,
+            &favourites,
+            &ctx.settings.folded_families,
+            self.query(),
+        );
         if items(&rows).contains(&variant) {
             self.list.set_focus_item(FocusItem::Variant(variant));
         } else {

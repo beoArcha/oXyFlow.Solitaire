@@ -4,11 +4,13 @@
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot};
 
+mod catalog;
 mod names;
 mod options;
 mod rules;
 mod variant_spec;
 
+pub use catalog::Catalog;
 pub use names::{
     DrawCount, FreeCellRules, GameFamily, GolfRules, PyramidRules, ScorpionRules, SuitCount,
     TriPeaksRules, Variant, YukonRules,

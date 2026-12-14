@@ -100,6 +100,7 @@ fn setup_app(settings: Settings, status: AudioStatus) -> WinApp {
         display: DisplayDeps::none(),
         version: "0.6.0-test",
         zone: Zone::Utc,
+        catalog: oxysol_core::Catalog::STANDARD,
     });
     (app, storage, spy, Instant::now())
 }
