@@ -153,14 +153,14 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
         }),
         Variant::Pyramid(PyramidRules::Relaxed) => Some(MemorySpec {
             node_bytes: 0,
-            key_bytes: 16,
+            key_bytes: 8,
             visited: VisitedKind::Table,
             has_heap: false,
             seed: 113,
         }),
         Variant::Pyramid(PyramidRules::Classic) => Some(MemorySpec {
             node_bytes: 0,
-            key_bytes: 16,
+            key_bytes: 8,
             visited: VisitedKind::Table,
             has_heap: false,
             seed: 113,
