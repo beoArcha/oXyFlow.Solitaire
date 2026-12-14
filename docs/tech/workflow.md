@@ -342,5 +342,6 @@ repository, make this much faster:
 - `promote` trusts the GitHub SSH host keys pinned in `.github/known_hosts` (`StrictHostKeyChecking
   yes`). If GitHub rotates them, promotion fails until the file is refreshed with
   `gh api meta --jq '.ssh_keys[] | "github.com " + .' > .github/known_hosts`.
-- A pull request is checked on Ubuntu and Windows, and only for the affected packages. The full check, and any check on macOS,
-  run only on `main` and in a release (R-16).
+- A pull request is checked on Ubuntu and Windows: formatting, Clippy, the lint and the architecture and e2e tests for the whole
+  workspace, the other tests only for the affected packages. On macOS it runs only the install scripts. The full check runs on `main`
+  and in a release, on all three systems (R-16).
