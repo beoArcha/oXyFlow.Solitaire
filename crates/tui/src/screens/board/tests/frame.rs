@@ -15,6 +15,7 @@ use crate::theme::ThemeId;
 const SEED: u64 = 5;
 const SIZES: [(u16, u16); 5] = [(100, 30), (115, 35), (130, 30), (180, 36), (200, 60)];
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::Three);
+
 fn started(variant: Variant, theme: ThemeId, caps: TerminalCaps, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
         settings: Some(Settings {

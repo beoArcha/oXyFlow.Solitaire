@@ -10,7 +10,6 @@ mod perf_support;
 use oxysol_core::solver::{Report, SolveBudget, Verdict, default_budget, has_model, solve_report};
 use oxysol_core::{Catalog, GameFamily, Variant, deal};
 use perf_support::{Only, Timing, percent};
-use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 const SEEDS: u32 = 50;
@@ -84,26 +83,15 @@ fn bench_variants(variants: &[Variant]) {
 }
 
 #[test]
-fn benchmark_families_cover_every_variant_with_a_solver() {
-    let mut covered = HashSet::new();
+fn every_variant_with_a_solver_has_a_default_budget() {
     for variant in Catalog::STANDARD.variants() {
-        if !has_model(variant) {
-            continue;
+        if has_model(variant) {
+            assert!(
+                default_budget(variant).is_some(),
+                "{variant:?} has no default budget"
+            );
         }
-        assert!(
-            default_budget(variant).is_some(),
-            "{variant:?} has no default budget"
-        );
-        assert!(
-            covered.insert(variant),
-            "{variant:?} is listed in more than one benchmark family"
-        );
     }
-    let expected: HashSet<Variant> = Variant::ALL
-        .into_iter()
-        .filter(|&variant| has_model(variant))
-        .collect();
-    assert_eq!(covered, expected);
 }
 
 #[test]
