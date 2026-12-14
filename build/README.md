@@ -29,3 +29,7 @@ Windows (PowerShell):
 ```
 
 Replace `--list` with `--install` to install dependencies and build.
+
+## Developer build
+
+`build-dev.ps1` (Windows) and `build-dev.sh` (Linux/macOS, POSIX `sh`) build the developer version in a checkout and install nothing: nothing is copied to `~/.cargo/bin`. Each script checks for `cargo` and `git` (and `cc` on Linux/macOS), names everything missing in one message pointing to `--list` above, and otherwise builds `oxysol-mcp` into `target/mcp-server` (the `.mcp.json` target folder) and the game with `dev-bridge` into `target/mcp` (the MCP server's target folder), so the first `new_game` compiles nothing. Both work from any current folder.
