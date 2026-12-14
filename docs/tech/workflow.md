@@ -180,8 +180,8 @@ the site keeps the content of the last successful run.
 ## Player site
 
 The site is an mdBook in `docs/site` in nine languages. `docs/site/src/index.md` chooses the language; the English pages are
-`en/index.md` and the files beside it in `docs/site/src`, and every other language has a folder there (`pl`, `de`, `es`, `fr`, `it`,
-`nl`, `pt-br`, `uk`). One
+`en/index.md` and, directly in `docs/site/src`, `features.md`, `gallery.md` and `install.md`. Every other language has its four pages in
+a folder of its own (`pl`, `de`, `es`, `fr`, `it`, `nl`, `pt-br`, `uk`). One
 `SUMMARY.md` holds a part for each language, and one build makes the whole site. Every page starts with links to its twins in the other languages. Text lives in the pages; the release link is injected by
 the `site` job. To check the site locally, install mdBook (the release binary of the pinned version, or
 `cargo install mdbook --version 0.4.52 --locked`) and run `mdbook build docs/site`. Locally the placeholders
@@ -346,6 +346,6 @@ repository, make this much faster:
   yes`). If GitHub rotates them, promotion fails until the file is refreshed with
   `gh api meta --jq '.ssh_keys[] | "github.com " + .' > .github/known_hosts`.
 - A pull request is checked on Ubuntu and Windows: formatting, Clippy, the lint and the architecture and e2e tests for the whole
-  workspace, the other tests only for the affected packages. A pull request
-  with documents only runs `cargo xtask docs` instead. On macOS it runs only the install scripts. The full check runs on `main`
+  workspace, the other tests only for the affected packages. A
+  documentation-only pull request (which a change in `docs/site` is not) runs `cargo xtask docs` instead. On macOS it runs only the install scripts. The full check runs on `main`
   and in a release, on all three systems (R-16).
