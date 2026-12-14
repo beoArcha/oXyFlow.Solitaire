@@ -321,7 +321,7 @@ fn golf_rules_changed() -> Harness {
 }
 
 fn marked_as_without_search(variant: Variant) -> String {
-    let name = t(variant_label_key(variant)).into_owned();
+    let name = t(&variant_label_key(variant)).into_owned();
     tf("common.select.no_search", &[("variant", &name)])
 }
 
@@ -402,7 +402,7 @@ fn moving_focus_between_golf_and_klondike_moves_no_chrome_row() {
     let positions_of = |h: &mut Harness| {
         (
             row_of(h, &t("common.select.title")),
-            row_of(h, &t(variant_label_key(Variant::ALL[0]))),
+            row_of(h, &t(&variant_label_key(Variant::ALL[0]))),
             row_of(h, &t("settings.row.winnable_only")),
         )
     };

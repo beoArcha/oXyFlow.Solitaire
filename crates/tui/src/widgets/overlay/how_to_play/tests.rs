@@ -11,6 +11,7 @@ use super::*;
 use crate::app::Screen;
 use crate::i18n::{self, Locale};
 use crate::input::{action_for_overlay_key, primary_key};
+use crate::screens::game_ui::rules_name_key;
 
 fn press(state: &mut HowToPlay, code: KeyCode) -> Option<Effect> {
     let key = KeyEvent::new(code, KeyModifiers::NONE);
@@ -137,7 +138,8 @@ fn every_page_is_written_in_both_locales_without_loose_placeholders() {
                 assert!(!text.contains("rules."), "{locale:?} missing text: {text}");
                 assert!(!text.contains('{'), "{locale:?} placeholder: {text}");
             }
-            assert_ne!(i18n::t(name_key(rules)), name_key(rules));
+            let key = rules_name_key(rules);
+            assert_ne!(i18n::t(&key), key);
         }
     }
     i18n::set_locale(Locale::EnUs);

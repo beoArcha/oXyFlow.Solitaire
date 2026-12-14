@@ -207,7 +207,7 @@ fn tab_actions() -> Vec<ScreenAction> {
 fn game_select_data(area: &str, mode: &str, state: DevGameSelect) -> ScreenData {
     let label = state
         .variant
-        .map(|v| t(variant_label_key(v)).into_owned())
+        .map(|v| t(&variant_label_key(v)).into_owned())
         .or(state.label);
     simple_screen(
         mode,

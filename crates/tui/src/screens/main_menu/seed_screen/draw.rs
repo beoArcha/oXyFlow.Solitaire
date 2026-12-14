@@ -35,7 +35,8 @@ fn choice_row(choice: Choice, offered: bool) -> Row {
 
 impl SeedScreen {
     fn title(&self) -> String {
-        let game = t(variant_label_key(self.variant));
+        let key = variant_label_key(self.variant);
+        let game = t(&key);
         tf("menu.seed.title_game", &[("game", game.as_ref())])
     }
 

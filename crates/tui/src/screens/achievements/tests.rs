@@ -308,10 +308,10 @@ fn all_offered_locales_fit_at_100_by_30_without_clipping() {
         );
         for entry in REGISTRY {
             let name = achievement_name_key(entry.id())
-                .map(|k| t(k).into_owned())
+                .map(|k| t(&k).into_owned())
                 .unwrap_or_default();
             let cond = achievement_condition_key(entry.id())
-                .map(|k| t(k).into_owned())
+                .map(|k| t(&k).into_owned())
                 .unwrap_or_default();
             assert!(
                 text.contains(&name) && text.contains(&cond),
@@ -378,7 +378,7 @@ fn the_table_columns_do_not_move_when_dates_appear() {
             "{locale:?} status values do not start in the same column"
         );
         let first_name = achievement_name_key(REGISTRY[0].id())
-            .map(|key| t(key).into_owned())
+            .map(|key| t(&key).into_owned())
             .unwrap_or_default();
         assert_eq!(
             at(&plain, &first_name),

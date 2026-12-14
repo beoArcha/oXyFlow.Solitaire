@@ -60,9 +60,9 @@ fn row_data(
     ctx: &ViewCtx<'_>,
 ) -> RowData {
     let id = entry.id();
-    let name = achievement_name_key(id).map_or_else(|| id.to_owned(), |key| t(key).into_owned());
+    let name = achievement_name_key(id).map_or_else(|| id.to_owned(), |key| t(&key).into_owned());
     let condition =
-        achievement_condition_key(id).map_or_else(String::new, |key| t(key).into_owned());
+        achievement_condition_key(id).map_or_else(String::new, |key| t(&key).into_owned());
     let status = earned_at.map_or_else(
         || t("achievements.status.not_yet").into_owned(),
         |ms| format_date_time(ms, zone),

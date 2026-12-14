@@ -3,7 +3,9 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::{Field, GameOptionField};
+use oxysol_core::OptionId;
+
+use super::super::options::Field;
 use super::super::tabs::Tab;
 use super::{
     bare, canonical_tab, fitting_size, focus_in_tab, line_of, open_settings, switch_to_tab,
@@ -39,13 +41,13 @@ fn the_aid_rows_and_then_the_game_options_sit_in_their_tabs_in_this_order() {
         Field::WinnableOnly,
         Field::ExportView,
         Field::ExportFormat,
-        Field::GameOption(GameOptionField::KlondikePasses),
-        Field::GameOption(GameOptionField::KlondikeEmptyColumn),
-        Field::GameOption(GameOptionField::SpiderDeal),
-        Field::GameOption(GameOptionField::FreeCellCells),
-        Field::GameOption(GameOptionField::GolfWrap),
-        Field::GameOption(GameOptionField::GolfKingStops),
-        Field::GameOption(GameOptionField::TriPeaksWrap),
+        Field::GameOption(OptionId::KlondikePasses),
+        Field::GameOption(OptionId::KlondikeAnyEmpty),
+        Field::GameOption(OptionId::SpiderDealEmpty),
+        Field::GameOption(OptionId::FreeCellCells),
+        Field::GameOption(OptionId::GolfWrap),
+        Field::GameOption(OptionId::GolfKingStops),
+        Field::GameOption(OptionId::TriPeaksNoWrap),
         Field::ClearHistory,
     ];
     assert!(gameplay.ends_with(&game_options));

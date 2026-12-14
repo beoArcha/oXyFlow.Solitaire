@@ -260,7 +260,7 @@ impl Harness {
                 self.press(KeyCode::Down);
             }
         } else {
-            let label = crate::i18n::t(crate::screens::variant_label_key(variant)).into_owned();
+            let label = crate::i18n::t(&crate::screens::variant_label_key(variant)).into_owned();
             for _ in 0..max_steps {
                 if self
                     .lines()

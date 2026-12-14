@@ -45,20 +45,6 @@ impl From<GameFamily> for RulesContext {
     }
 }
 
-/// Localization key of the name a family shows on its rules tab.
-pub const fn name_key(family: GameFamily) -> &'static str {
-    match family {
-        GameFamily::Klondike => "rules.game.klondike",
-        GameFamily::Spider => "rules.game.spider",
-        GameFamily::FreeCell => "rules.game.free_cell",
-        GameFamily::Pyramid => "rules.game.pyramid",
-        GameFamily::Yukon => "rules.game.yukon",
-        GameFamily::Scorpion => "rules.game.scorpion",
-        GameFamily::Golf => "rules.game.golf",
-        GameFamily::TriPeaks => "rules.game.tri_peaks",
-    }
-}
-
 /// The open window: the game on show and the first visible line of its text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HowToPlay {

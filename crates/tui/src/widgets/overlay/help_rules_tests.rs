@@ -11,10 +11,10 @@ use crate::caps::TerminalCaps;
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale};
 use crate::screens::Effect;
+use crate::screens::game_ui::rules_name_key;
 use crate::settings::GlyphMode;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
-use crate::widgets::overlay::name_key;
 
 const WIDTH: u16 = 100;
 const HEIGHT: u16 = 30;
@@ -169,7 +169,8 @@ fn rules_opens_on_current_game_from_board() {
         assert_eq!(current_tab(&h), Some(HelpTab::Keys), "{variant:?}");
         h.press(KeyCode::Tab);
         assert_eq!(shown(&h), Some(rules), "{variant:?}");
-        let name = i18n::t(name_key(rules));
+        let key = rules_name_key(rules);
+        let name = i18n::t(&key);
         assert!(h.text().contains(&format!("[{name}]")));
 
         h.press(KeyCode::Esc);

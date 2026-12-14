@@ -3,7 +3,9 @@
 
 use std::collections::HashSet;
 
-use super::super::options::{Field, FontField, GameOptionField, SoundField, Step};
+use oxysol_core::Variant;
+
+use super::super::options::{Field, FontField, SoundField, Step};
 use super::super::tab_fields::canonical_fields;
 use super::changed;
 use crate::i18n::{Locale, set_locale, t};
@@ -92,12 +94,20 @@ fn every_sub_enum_member_appears_in_canonical_tabs() {
             "missing {sound:?}"
         );
     }
-    for option in GameOptionField::ALL {
-        assert!(
-            canonical.contains(&Field::GameOption(option)),
-            "missing {option:?}"
-        );
+    let mut seen_ids = Vec::new();
+    for variant in Variant::ALL {
+        for def in variant.rules().options() {
+            if !seen_ids.contains(&def.id) {
+                seen_ids.push(def.id);
+                assert!(
+                    canonical.contains(&Field::GameOption(def.id)),
+                    "missing {:?}",
+                    def.id
+                );
+            }
+        }
     }
+    assert_eq!(seen_ids.len(), 7, "the seven options: {seen_ids:?}");
     for font in FontField::ALL {
         assert!(canonical.contains(&Field::Font(font)), "missing {font:?}");
     }

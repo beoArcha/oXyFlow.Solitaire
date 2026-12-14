@@ -73,7 +73,7 @@ use self::dialog::Geometry;
 pub use self::graphics_check::GraphicsCheck;
 pub use self::guide_window::GuideWindow;
 pub use self::help_keys::HelpKeys;
-pub use self::how_to_play::{HowToPlay, RulesContext, name_key};
+pub use self::how_to_play::{HowToPlay, RulesContext};
 pub use self::moves_window::MovesWindow;
 pub use self::nav::HelpWindow;
 pub use self::quick_options::QuickOptions;
