@@ -396,6 +396,14 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 - **Scope:** the texts that are new or changed since P9-18 to P9-22, found with `git diff` of `locales/en-US` from the
   commit that the glossary of each language names (T-84), in the words of that glossary; then `complete = true`. One commit per language on one branch.
 - **Acceptance:** as P9-18, for each of the five, and the five languages are offered in the game.
+- **Known when the five are turned on** (found in P9-18 to P9-22, 2026-12-15):
+  - `at_100_by_30_the_cards_preview_stands_beside_where_it_fits_in_every_locale`
+    (`crates/tui/src/screens/settings/tests/list_stays.rs`) lists the locales where the preview stands beside the list by
+    hand, so every newly offered locale fails it. Derive the expectation from the widths instead of a list, and never shorten
+    a text to pass it.
+  - With `ro-RO` offered, the WGL4 glyph tests fail: ș and ț (comma below) are outside WGL4. Keep the correct letters; the
+    tests accept the characters a complete locale needs, and the classic Windows console shows the font warning that the
+    language may draw boxes there (also for `zh-CN` and `ja-JP` later).
 
 ### P9-23 — Translation: Simplified Chinese (`zh-CN`)
 

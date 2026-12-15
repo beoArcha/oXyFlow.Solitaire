@@ -1786,6 +1786,22 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Acceptance:** focusing the moves panel gives no `DUAL_ACTIVE_FOCUS` and exactly one primary pane; the warning plumbing tests
   pass with the new trigger.
 
+### O-189 — Every theme keeps its contrast with 16 colors, or says which pair it cannot
+
+- **Owner:** Small
+- **Priority:** P3. Found by O-186 (#624), which made the 256 colors pass and listed what the 16 colors still miss.
+- **Depends on:** O-186
+- **Files:** `crates/tui/src/theme/**`, `assets/themes/*.toml` (only if a 16-color choice has to move), `docs/tech/{architecture,ui-inventory}.md`
+- **Problem:** with 16 named colors some pairs stay under their limit: Tritanopia Light, Accent 2.80, Success 2.47 and
+  FocusFg on FocusBg 2.80; Monochrome Light, Border on Surface 1.26; the fixed card reds on a White face 5.15 and on a Light
+  gray face 4.09. The low-vision limit of 7:1 cannot be reached with the named colors at all (High contrast, Error 5.88 and
+  CardRed on CardFace 5.15). Nothing tells the player.
+- **Fix:** first choose, in the plan, between other named colors for the pairs that can pass, and a documented exception list for
+  the pairs that cannot, which the tests read instead of lowering a limit. Low vision with 16 colors gets the second.
+- **Acceptance:** the pair tests run on the resolved 16 colors of every built-in theme with the color-vision modes and low vision;
+  every pair passes or is named in the exception list with its reason; architecture.md names the list; pictures of Tritanopia
+  Light and Monochrome Light with 16 colors in the PR.
+
 ## MCP for our agents, and one list of games (2026-12-12)
 
 Decision T-87. The MCP server works (P8-08, P8-70), but no agent uses it, and a play session through it still has gaps. The five small
