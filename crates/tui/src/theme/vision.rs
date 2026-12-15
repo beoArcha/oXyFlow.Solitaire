@@ -4,6 +4,7 @@
 use ratatui::style::Color;
 
 use super::ThemeId;
+use super::contrast::contrast_ratio;
 use super::palette::{Palette, Swatch, Token, swatch};
 use crate::settings::ColorVision;
 
@@ -250,6 +251,8 @@ fn remap_monochrome(id: ThemeId, palette: Palette) -> Palette {
         gray.error = swatch(186, 186, 186, Color::Gray);
         gray.success = swatch(238, 238, 238, Color::White);
     }
+    gray.field_edge =
+        palette.field_edge || contrast_ratio(gray.table.rgb, gray.background.rgb) < 3.0;
     gray
 }
 
