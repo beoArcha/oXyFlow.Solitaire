@@ -1769,6 +1769,23 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
   setting; saving another setting leaves the unknown values in the row; the merge between two windows (O-152) works as before;
   an old settings row still reads as before.
 
+### O-188 — The moves panel is the only focus on the board
+
+- **Owner:** Small
+- **Priority:** P3. Found while working on O-184.
+- **Depends on:** O-184
+- **Files:** `crates/tui/src/screens/board/view.rs`, `crates/tui/src/widgets/moves.rs`, tests, `tests/integration/dev_bridge*.rs`,
+  `crates/tui/src/headless/action_tests.rs`
+- **Problem:** when the possible-moves panel beside the board has the keyboard focus, the board's pane trace still reports the
+  primary focus (`board_pane`), and the panel is traced once per active entry plus once more. The layout linter then reports
+  `DUAL_ACTIVE_FOCUS` (Klondike, seed 12345, 200 × 60, Right × 6, Tab). O-184 uses this frame as the trigger of the tests of
+  the warning plumbing.
+- **Fix:** the board's trace is primary only while the board itself has the focus; the panel emits one pane trace. The tests of
+  the warning plumbing get another trigger that is not a bug: a synthetic trace in the headless tests, and for the bridge tests
+  the simplest real frame that the plan names.
+- **Acceptance:** focusing the moves panel gives no `DUAL_ACTIVE_FOCUS` and exactly one primary pane; the warning plumbing tests
+  pass with the new trigger.
+
 ## MCP for our agents, and one list of games (2026-12-12)
 
 Decision T-87. The MCP server works (P8-08, P8-70), but no agent uses it, and a play session through it still has gaps. The five small
@@ -2176,6 +2193,7 @@ The translations are best after O-160, P8-67, P8-72 and P8-73, which still chang
   token, including the card faces, the aura, the 16-color fallback and the four-colour deck.
 - **Acceptance:** both themes selectable and remembered; the contrast tests pass for them; renders of the board in both
   themes; the names in every offered locale.
+- **State 2026-12-15:** done. The themes came with #615, their pictures and site pages with #617.
 - **State 2026-12-14:** the themes are in the game (#615). Left is a second pull request: the pictures of both themes
   (`xtask/src/screenshots/{stills,labels}.rs`, `docs/site/src/img/**`), the pages of the site that count or show the themes, in
   nine languages, and the list of the pictures in `docs/tech/workflow.md`.
