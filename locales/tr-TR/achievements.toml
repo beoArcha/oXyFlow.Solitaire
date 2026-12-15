@@ -1,110 +1,110 @@
 # Strings of the achievements screen and achievement unlock notices.
-title = "Achievements"
-earned_count = "{earned} of {total} earned"
-empty = "No achievements are defined."
-load_failed = "The achievements could not be read."
+title = "Başarımlar"
+earned_count = "{total} başarımdan {earned} tanesi kazanıldı"
+empty = "Tanımlanmış başarım yok."
+load_failed = "Başarımlar okunamadı."
 
 [header]
-achievement = "Achievement"
-condition = "Condition"
-status_utc = "Earned (UTC)"
-status_local = "Earned (local)"
+achievement = "Başarım"
+condition = "Koşul"
+status_utc = "Kazanıldı (UTC)"
+status_local = "Kazanıldı (yerel)"
 
 [status]
-not_yet = "Not yet"
+not_yet = "Henüz değil"
 
 [button]
-back = "Back"
+back = "Geri"
 
 [footer]
-scroll = "Up Down Scroll"
-button = "Button"
-list = "List"
-back = "Back"
+scroll = "Yukarı Aşağı Kaydır"
+button = "Düğme"
+list = "Liste"
+back = "Geri"
 
 [notice]
-earned = "Achievement: {name}"
+earned = "Başarım: {name}"
 
 [item.first_game]
-name = "First game"
-condition = "Start your first game"
+name = "İlk oyun"
+condition = "İlk oyununuza başlayın"
 
 [item.first_win]
-name = "First win"
-condition = "Win a game"
+name = "İlk galibiyet"
+condition = "Bir oyun kazanın"
 
 [item.first_restart]
-name = "First restart"
-condition = "Restart a game"
+name = "İlk yeniden başlatma"
+condition = "Bir oyunu yeniden başlatın"
 
 [item.win_after_restart]
-name = "Win after restart"
-condition = "Win a game after restarting"
+name = "Yeniden başlatıp kazan"
+condition = "Bir oyunu yeniden başlattıktan sonra kazanın"
 
 [item.ten_wins]
-name = "Ten wins"
-condition = "Win 10 games"
+name = "On galibiyet"
+condition = "10 oyun kazanın"
 
 [item.klondike_family_won]
-name = "Klondike family won"
-condition = "Win every Klondike variant"
+name = "Klondike ailesi kazanıldı"
+condition = "Her Klondike varyantını kazanın"
 
 [item.spider_family_won]
-name = "Spider family won"
-condition = "Win every Spider variant"
+name = "Spider ailesi kazanıldı"
+condition = "Her Spider varyantını kazanın"
 
 [item.free_cell_family_won]
-name = "FreeCell family won"
-condition = "Win every FreeCell variant"
+name = "FreeCell ailesi kazanıldı"
+condition = "Her FreeCell varyantını kazanın"
 
 [item.pyramid_family_won]
-name = "Pyramid family won"
-condition = "Win every Pyramid variant"
+name = "Piramit ailesi kazanıldı"
+condition = "Her Piramit varyantını kazanın"
 
 [item.yukon_family_won]
-name = "Yukon family won"
-condition = "Win every Yukon variant"
+name = "Yukon ailesi kazanıldı"
+condition = "Her Yukon varyantını kazanın"
 
 [item.scorpion_family_won]
-name = "Scorpion family won"
-condition = "Win every Scorpion variant"
+name = "Akrep ailesi kazanıldı"
+condition = "Her Akrep varyantını kazanın"
 
 [item.golf_family_won]
-name = "Golf family won"
-condition = "Win every Golf variant"
+name = "Golf ailesi kazanıldı"
+condition = "Her Golf varyantını kazanın"
 
 [item.tri_peaks_family_won]
-name = "TriPeaks family won"
-condition = "Win every TriPeaks variant"
+name = "TriPeaks ailesi kazanıldı"
+condition = "Her TriPeaks varyantını kazanın"
 
 [item.every_variant_started]
-name = "Every variant started"
-condition = "Start every variant at least once"
+name = "Her varyant başlatıldı"
+condition = "Her varyantı en az bir kez başlatın"
 
 [item.win_streak_3]
-name = "Three wins in a row"
-condition = "Win 3 games in a row"
+name = "Üst üste üç galibiyet"
+condition = "Üst üste 3 oyun kazanın"
 
 [item.win_streak_5]
-name = "Five wins in a row"
-condition = "Win 5 games in a row"
+name = "Üst üste beş galibiyet"
+condition = "Üst üste 5 oyun kazanın"
 
 [item.win_streak_10]
-name = "Ten wins in a row"
-condition = "Win 10 games in a row"
+name = "Üst üste on galibiyet"
+condition = "Üst üste 10 oyun kazanın"
 
 [item.fifty_wins]
-name = "Fifty wins"
-condition = "Win 50 games"
+name = "Elli galibiyet"
+condition = "50 oyun kazanın"
 
 [item.hundred_wins]
-name = "A hundred wins"
-condition = "Win 100 games"
+name = "Yüz galibiyet"
+condition = "100 oyun kazanın"
 
 [item.five_hundred_wins]
-name = "Five hundred wins"
-condition = "Win 500 games"
+name = "Beş yüz galibiyet"
+condition = "500 oyun kazanın"
 
 [item.win_without_help]
-name = "Win without help"
-condition = "Win a game without a hint or an undo"
+name = "Yardımsız galibiyet"
+condition = "Bir oyunu ipucu veya geri alma olmadan kazanın"
