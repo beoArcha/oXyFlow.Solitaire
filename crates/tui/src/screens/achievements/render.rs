@@ -79,6 +79,16 @@ impl AchievementsScreen {
             footer::key_style(ctx),
             ctx,
         );
+        #[cfg(feature = "dev")]
+        crate::headless::trace::record(
+            crate::headless::trace::TraceEntry::new(
+                crate::headless::trace::TraceRole::Pane,
+                area,
+                area.width,
+                !self.other_pane_focused,
+            )
+            .with_tag("achievements"),
+        );
     }
 
     fn draw_subtitle(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
@@ -122,7 +132,10 @@ impl AchievementsScreen {
         );
         self.back_rect = Some(rect);
         frame.render_widget(
-            Paragraph::new(Line::styled(label, button_style(ctx, focused))),
+            Paragraph::new(Line::styled(
+                label,
+                button_style(ctx, focused && !self.other_pane_focused),
+            )),
             rect,
         );
     }

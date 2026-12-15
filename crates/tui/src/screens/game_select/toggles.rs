@@ -18,6 +18,7 @@ use crate::screens::focus::{button_style, marker};
 use crate::settings::Settings;
 use crate::solver::solver_covers;
 use crate::theme::Token;
+use crate::widgets::menu_list::Highlight;
 
 use super::{Effect, Focus, GameSelect};
 
@@ -50,7 +51,7 @@ pub(super) struct Switch {
     label_key: &'static str,
     command: GameSelectCommand,
     on: bool,
-    focused: bool,
+    highlight: Highlight,
 }
 
 fn width_of(text: &str) -> u16 {
@@ -63,7 +64,10 @@ fn draw_switch(frame: &mut Frame, area: Rect, switch: Switch, ctx: &ViewCtx<'_>)
         "menu.switch_label",
         &[("label", &t(switch.label_key)), ("key", &key)],
     );
-    let head = format!("{} {label} ", marker(ctx, switch.focused));
+    let head = format!(
+        "{} {label} ",
+        marker(ctx, switch.highlight != Highlight::Off)
+    );
     let on_word = t("settings.value.on").into_owned();
     let off_word = t("settings.value.off").into_owned();
     let on_text = if switch.on {
@@ -77,7 +81,7 @@ fn draw_switch(frame: &mut Frame, area: Rect, switch: Switch, ctx: &ViewCtx<'_>)
         format!("[{off_word}]")
     };
     let gap = "  ";
-    let style: Style = button_style(ctx, switch.focused);
+    let style: Style = button_style(ctx, switch.highlight == Highlight::Focused);
     let parts = [head.as_str(), on_text.as_str(), gap, off_text.as_str()];
     let line = Line::from(
         parts
@@ -112,7 +116,7 @@ fn draw_switch(frame: &mut Frame, area: Rect, switch: Switch, ctx: &ViewCtx<'_>)
 pub(super) fn draw_undo(
     frame: &mut Frame,
     area: Rect,
-    focused: bool,
+    highlight: Highlight,
     ctx: &ViewCtx<'_>,
 ) -> SwitchHits {
     draw_switch(
@@ -122,7 +126,7 @@ pub(super) fn draw_undo(
             label_key: "menu.undo_label",
             command: GameSelectCommand::ToggleUndo,
             on: ctx.settings.undo_allowed,
-            focused,
+            highlight,
         },
         ctx,
     )
@@ -131,7 +135,7 @@ pub(super) fn draw_undo(
 pub(super) fn draw_winnable(
     frame: &mut Frame,
     area: Rect,
-    focused: bool,
+    highlight: Highlight,
     ctx: &ViewCtx<'_>,
 ) -> SwitchHits {
     draw_switch(
@@ -141,7 +145,7 @@ pub(super) fn draw_winnable(
             label_key: "settings.row.winnable_only",
             command: GameSelectCommand::ToggleWinnable,
             on: ctx.settings.winnable_only,
-            focused,
+            highlight,
         },
         ctx,
     )

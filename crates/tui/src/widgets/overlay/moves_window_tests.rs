@@ -72,6 +72,43 @@ fn lines_of(terminal: &Terminal<TestBackend>) -> Vec<String> {
         .collect()
 }
 
+fn rendered_at(state: &MovesWindow, locale: Locale) -> String {
+    set_locale(locale);
+    let settings = Settings::for_caps(&PLAIN);
+    let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
+    let glyphs = Glyphs::new(settings.glyph_mode);
+    let ctx = ViewCtx {
+        theme: &theme,
+        glyphs: &glyphs,
+        settings: &settings,
+        caps: &PLAIN,
+        audio_status: AudioStatus::NoDevice,
+        sound_styles: &[],
+        saved: None,
+        pointer: None,
+        now: std::time::Instant::now(),
+        font: crate::app::FontFacts::default(),
+        notice: None,
+        latest_achievement: None,
+        playing_sample: None,
+    };
+    let mut terminal =
+        Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
+    terminal
+        .draw(|frame| {
+            let area = frame.area();
+            draw(frame, area, state, &ctx);
+        })
+        .unwrap_or_else(|never| match never {});
+    terminal
+        .backend()
+        .buffer()
+        .content()
+        .iter()
+        .map(|cell| cell.symbol())
+        .collect()
+}
+
 fn find(terminal: &Terminal<TestBackend>, needle: &str) -> Option<(u16, u16)> {
     lines_of(terminal).iter().enumerate().find_map(|(y, line)| {
         let byte = line.find(needle)?;
@@ -162,4 +199,29 @@ fn focused_row_separates_arrow_from_bullet_and_close_is_not_focused_at_the_same_
         handle(&mut state, &key, Some(Nav::Select)),
         Some(Effect::None)
     );
+}
+
+#[test]
+fn the_footer_fits_at_100_by_30_in_every_offered_locale() {
+    let state = MovesWindow::new(vec![entry(
+        BoardInput::Command(BoardCommand::Stock),
+        true,
+        None,
+    )]);
+    for locale in Locale::offered() {
+        let text = rendered_at(&state, locale);
+        let (hint, close) = footer_texts();
+        let footer = format!("{hint}   {close}");
+        assert!(
+            text.contains(&footer),
+            "{locale:?}: {footer:?} is cut off at 100x30"
+        );
+        let geometry = geometry_for(Rect::new(0, 0, 100, 30), &state, InterfaceSize::default());
+        assert!(
+            usize::from(geometry.frame.width) >= Line::raw(&footer).width() + 4,
+            "{locale:?}: box {} wide for a {}-wide footer",
+            geometry.frame.width,
+            Line::raw(&footer).width()
+        );
+    }
 }
