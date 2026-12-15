@@ -77,7 +77,7 @@ russian = "Rus"
 portuguese = "Portekiz"
 
 [desc]
-klondike_passes = "Destein kaç kez baştan sona geçileceği. Sonraki Klondike oyununa uygulanır; kazanılabilirlik araması yalnızca Sınırsız'da var."
+klondike_passes = "Destenin kaç kez baştan sona geçileceği. Sonraki Klondike oyununa uygulanır; kazanılabilirlik araması yalnızca Sınırsız'da var."
 klondike_empty_column = "Boş sütuna ne konabileceği. Sonraki Klondike oyununa uygulanır; kazanılabilirlik araması yalnızca Yalnızca papaz'da var."
 spider_deal = "Bir sütun boşken bir sıranın dağıtılıp dağıtılamayacağı. Sonraki Spider oyununa uygulanır; varsayılan kazanılabilirlik aramasına sahiptir."
 freecell_cells = "FreeCell ve Baker's Game'in kaç serbest hücresi olduğu (1–4). Sonraki oyuna uygulanır; kazanılabilirlik araması yalnızca 4'te var."
@@ -105,7 +105,7 @@ console_font_missing = "oXySol yazı tipi bu konsolda kurulu değil (wiki sayfas
 console_font_refused = "Konsol oXySol yazı tipini kabul etmedi. Unicode simgeler kalır."
 font_face = "Bu konsolun yazı tipi. Bu bilgisayarda bulunmayan bir yazı tipi kurulu değil olarak bildirilir."
 font_size = "Bu konsolun yazı tipi boyutu, piksel olarak. Ctrl+Artı ve Ctrl+Eksi burada da çalışır."
-font_face_card = "oXySol yazı tipi kullanımda ve yüzü elinde tutuyor. Başka bir tip seçmek için oXySol yazı tipini kapatın."
+font_face_card = "oXySol yazı tipi kullanımda ve yazı tipini belirliyor. Başka bir yazı tipi seçmek için oXySol yazı tipini kapatın."
 font_face_missing = "Bu yazı tipi bu bilgisayarda kurulu değil. Konsol kendi yazı tipini korur."
 font_face_refused = "Konsol bu yazı tipini kabul etmedi. Kendi yazı tipini korur."
 font_terminal_wt = "Windows Terminal kendi yazı tipini çizer ve oyun bunu değiştiremez. Gösterilen kısayolla yakınlaştırın; yazı tipi profilde ayarlanır."
@@ -242,7 +242,7 @@ remote = "Ses kullanılamaz: bu uzaktan oturum."
 not_built = "Bu derlemede ses yok."
 style_failed = "Ses kullanılamaz: seçilen tını yüklenemiyor."
 off = "Ses kapalı: dinlemek için açın."
-level_zero = "Düzey %0: dinlemek için yükseltin."
+level_zero = "Ses düzeyi %0: dinlemek için yükseltin."
 
 [footer]
 change = "Değiştir"

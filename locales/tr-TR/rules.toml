@@ -37,7 +37,7 @@ mouse = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklam
 mouse_scorpion = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Akrep ve Yaban Arısı'nda dağıtmak için desteye tıklayın."
 
 [klondike]
-goal = "52 kartın tümünü dört temele taşıyın. Her temel takıma göre asdan papaza kadar dizilir."
+goal = "52 kartın tümünü dört temele taşıyın. Her temel takıma göre astan papaza kadar dizilir."
 layout_1 = "Yedi sütunda 1 ile 7 kart bulunur. Her sütunun yalnızca en üst kartı açıktır."
 layout_2 = "Kalan 24 kart desteyi oluşturur. Ondan çekilen kartlar ıskartaya gider."
 layout_3 = "1 kart çekme seferde bir kart çevirir. 3 kart çekme üç kart çevirir ve yalnızca ıskartanın en üst kartı oynanabilir."
@@ -71,7 +71,7 @@ tips_3 = "{stock} ile desteden dağıtmadan önce her boş sütunu doldurun."
 tips_4 = "Dağıtmadan önce başka hamleler arayın. Bir dağıtım her sütunu örter."
 
 [freecell]
-goal = "52 kartın tümünü dört temele taşıyın. Her temel takıma göre asdan papaza kadar sıralanır."
+goal = "52 kartın tümünü dört temele taşıyın. Her temel takıma göre astan papaza kadar sıralanır."
 layout_1 = "52 kartın tümü açık olarak sekiz sütuna dağıtılır, böylece her kartı görürsünüz."
 layout_2 = "Dört serbest hücre birer kart tutar. Deste yoktur."
 layout_2_one = "Bir serbest hücre bir kart tutar. Deste yoktur."
@@ -82,7 +82,7 @@ layout_4 = "Eight Off altışar kartlı sekiz sütun ve sekiz serbest hücre da�
 layout_5 = "Seahaven Towers beşer kartlı on sütun ve dört serbest hücre dağıtır; ortadaki iki hücre başta doludur."
 moves_1 = "Sütunları değişen renklerde aşağı doğru dizin (Baker's Game, Eight Off ve Seahaven Towers'da: aynı takımda)."
 moves_2 = "Bir kartı yoldan çekmek için serbest hücreye koyun, uyduğunda yeniden çıkarın."
-moves_3 = "Temeller takıma göre asdan büyür. Kartlar onlardan çıkamaz."
+moves_3 = "Temeller takıma göre astan büyür. Kartlar onlardan çıkamaz."
 moves_4 = "Birkaç kartı aynı anda taşımak için serbest hücrelere veya FreeCell ile Baker's Game'de boş sütunlara ihtiyacınız vardır. Eight Off ve Seahaven Towers'da boş sütunlar dizi sınırını artırmaz."
 moves_5 = "FreeCell ve Baker's Game'de boş bir sütun her kartı veya diziyi alır; Eight Off ve Seahaven Towers'da yalnızca bir papazı ya da papazla başlayan bir diziyi."
 tips_1 = "Önceden planlayın. Hemen her FreeCell eli kazanılabilir; aynı takımlı varyantlar daha az kazanılır."
@@ -106,13 +106,13 @@ tips_2 = "Bir kartı kaldırmadan önce eşinin başka bir çift için gerekmedi
 tips_3 = "Var olan bir çifti veya çekimi görmek için {hint} tuşuna basın."
 
 [yukon]
-goal = "52 kartın tümünü dört temele taşıyın. Her temel takıma göre asdan papaza kadar sıralanır."
+goal = "52 kartın tümünü dört temele taşıyın. Her temel takıma göre astan papaza kadar sıralanır."
 layout_1 = "Yedi sütun. İlki bir açık kart tutar; diğerleri beş açık kart altında 1 ile 6 kapalı kart tutar."
 layout_2 = "52 kartın tümü dağıtılır. Deste ve yeniden dağıtım yoktur."
-layout_3 = "Russian Solitaire aynı şekilde dağıtır, ama sütunları değişen renkler yerine tek takımda aşağı doğru dizer: kupa 6 yalnızca kupa 7 üstüne gider."
+layout_3 = "Rus Solitaire'i aynı şekilde dağıtır, ama sütunları değişen renkler yerine tek takımda aşağı doğru dizer: kupa 6 yalnızca kupa 7 üstüne gider."
 layout_4 = "Alaska aynı şekilde dağıtır, ama sütunları tek takımda bir sıra yukarı veya aşağı dizer: kupa 6 yalnızca kupa 5 veya kupa 7 üstüne gider."
 layout_5 = "Moosehide aynı şekilde dağıtır, ama sütunları aynı olmayan herhangi bir takımda bir sıra aşağı dizer: sinek 6 maça 7 üstüne gider, maça 6 gitmez."
-layout_6 = "Australian Patience dörder açık kartlı yedi sütun dağıtır; kalan 24 kart desteyi oluşturur. Desteyi seferde bir kart ıskartaya çevirin: yalnızca bir tur, yeniden dağıtım yok. Iskartanın en üst kartı bir sütuna veya temele gidebilir. Sütunlar Russian Solitaire'deki gibi tek takımda aşağı doğru dizilir."
+layout_6 = "Australian Patience dörder açık kartlı yedi sütun dağıtır; kalan 24 kart desteyi oluşturur. Desteyi seferde bir kart ıskartaya çevirin: yalnızca bir tur, yeniden dağıtım yok. Iskartanın en üst kartı bir sütuna veya temele gidebilir. Sütunlar Rus Solitaire'indeki gibi tek takımda aşağı doğru dizilir."
 moves_1 = "Sütunları değişen renklerde aşağı doğru dizin, örneğin siyah 7 üstüne kırmızı 6."
 moves_2 = "Herhangi bir açık kart, üstündeki tüm kartlarla birlikte taşınır, sıralı olmasalar bile. Taşınan grubun yalnızca en alt kartı uymalıdır."
 moves_3 = "Boş sütuna yalnızca bir papaz veya en altında papaz olan bir grup gidebilir."

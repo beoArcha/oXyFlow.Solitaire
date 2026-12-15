@@ -100,7 +100,7 @@ drag = "Kartı hedefine taşı"
 mute_now = "Kazanma sesini sustur"
 mute_always = "Kazanma sesi aç/kapat"
 volume = "Kazanma sesi düzeyi"
-skip = "Kazanma animasyonu atla"
+skip = "Kazanma animasyonunu atla"
 
 [overlay]
 continue = "Devam et"

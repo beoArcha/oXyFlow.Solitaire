@@ -20,13 +20,13 @@ Görünüm:
 Oyun:
   --seed <u64>                 bu tohum için hemen bir oyun seç
 
-Başarım:
+Performans:
   --priority <düzey>           işlem önceliği, ayarı geçer:
                                highest, high, normal, low, lowest
 
 Pencere:
   -n, --new-window             oyunu yeni bir konsol penceresinde aç ve
-                               hemen isteme dön
+                               hemen komut istemine dön
 
 Çift tıklama veya konsol:
   Çift tıklama oyunu kendi konsol penceresinde açar; oyun çıkınca
@@ -35,7 +35,7 @@ Pencere:
   pencere Enter'ı bekler.
 
 Tam ekran:
-  Tam ekran ayarı (Oto, Açık, Kapalı) Ayarlar'dadır. Oto yalnızca
+  Tam ekran ayarı (Otomatik, Açık, Kapalı) Ayarlar'dadır. Otomatik yalnızca
   oyunun kendi açtığı pencerede tam ekrana geçer. Klasik Windows
   konsolunu oyun değiştirir; başka yerde Alt+Enter veya F11'e
   (macOS'ta Ctrl+Cmd+F) basın. Oyun bunun için kendini asla

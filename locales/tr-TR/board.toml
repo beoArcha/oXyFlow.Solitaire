@@ -76,7 +76,7 @@ no_targets = "Bu kartların gidebileceği yer yok."
 nothing_to_undo = "Geri alınacak hamle yok."
 nothing_to_redo = "Yinelenecek hamle yok."
 no_hint = "İpucu yok."
-winnable_off = "Bu oyunda kazanılabilirlik yok."
+winnable_off = "Bu oyunda kazanılabilirlik denetimi yok."
 winnable_asked = "Kazanılabilir mi diye denetleniyor..."
 winnable_deal_yes = "Bu el kazanılabilir."
 winnable_deal_no = "Bu el kazanılamaz."
@@ -167,7 +167,7 @@ winnable = "{key}: kazanılabilir mi?"
 undo = "{key}: geri al"
 redo = "{key}: yinele"
 run = "{keys}: dizi boyutu"
-help = "{key}: tuş"
+help = "{key}: tuşlar"
 rules = "{key}: nasıl oynanır"
 guide = "{key}: rehber"
 options = "{key}: seçenek"
@@ -224,9 +224,9 @@ rules = "nasıl oynanır"
 help = "tüm tuşlar"
 
 [guide.goal]
-klondike = "Dört temeli takıma göre asdan papaza kadar dizin."
+klondike = "Dört temeli takıma göre astan papaza kadar dizin."
 spider = "Tek takımda papazdan asa doğru sekiz dizi oluşturun."
-freecell = "Temelleri takıma göre asdan papaza kadar dizin."
+freecell = "Temelleri takıma göre astan papaza kadar dizin."
 pyramid = "Toplamı 13 eden serbest kart çiftlerini kaldırın."
 
 [guide.mouse]
@@ -247,7 +247,7 @@ button = "{label} [{key}]"
 [moves]
 title = "Olası hamleler ({key}: gizle)"
 window_title = "Olası hamleler"
-window_footer = "{up}/{down}: seç, {select}: dizi"
+window_footer = "{up}/{down}: seç, {select}: uygula"
 window_close = "{key}/{back}: kapat"
 
 [moves.label]

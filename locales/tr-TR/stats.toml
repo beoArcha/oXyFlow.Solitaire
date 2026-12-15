@@ -3,7 +3,7 @@ label = "İstatistikler"
 title = "İstatistikler"
 footer_list = "Yukarı Aşağı Seç"
 footer_focus = "Tab Düğmeler"
-footer_replay = "Enter Oyna"
+footer_replay = "Enter Yeniden oyna"
 footer_copy = "c Tohum kopyala"
 footer_check = "w Denetle"
 footer_check_all = "W Tümü denetle"
@@ -16,7 +16,7 @@ copy_failed = "Tohum kopyalanamadı — burada gösteriliyor: {seed}"
 
 [mode]
 undo = "geri al"
-no_undo = "geri al yok"
+no_undo = "geri alma yok"
 
 [outcome]
 won = "Kazanıldı"
@@ -74,8 +74,8 @@ already = "Bu oyun zaten denetlendi"
 nothing = "Tüm oyunlar zaten denetlendi"
 
 [assist]
-share = "Hızlı taşıma: {auto}/{total} %{share}"
-failed = "eksik {failed}"
+share = "Hızlı taşıma: {auto}/{total} (%{share})"
+failed = "kaçırılan {failed}"
 run = "en iyi dizi {run}"
 finish = "otomatik bitiş {finish}"
 tag = "yardımlı"

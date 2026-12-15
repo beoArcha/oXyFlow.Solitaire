@@ -21,17 +21,17 @@ Joc:
   --seed <u64>                 alege imediat un joc pentru această sămânță
 
 Performanță:
-  --priority <level>           prioritatea procesului, are întâietate față de setare:
+  --priority <level>           prioritatea procesului, peste setare:
                                highest, high, normal, low, lowest
 
 Fereastră:
-  -n, --new-window             deschide jocul într-o fereastră de consolă nouă și
+  -n, --new-window             deschide jocul într-o consolă nouă și
                                revine imediat la prompt
 
 Dublu clic sau consolă:
   Un dublu clic deschide jocul în propria fereastră de consolă, care se închide
   la ieșirea din joc. Pornit dintr-o consolă, jocul rulează în acea consolă,
-  dacă nu se dă --new-window. După o eroare la pornire, fereastra așteaptă Enter.
+  dacă nu se dă --new-window. După o eroare la pornire fereastra așteaptă Enter.
 
 Ecran complet:
   Setarea Ecran complet (Automat, Pornit, Oprit) este în Setări. Automat trece
