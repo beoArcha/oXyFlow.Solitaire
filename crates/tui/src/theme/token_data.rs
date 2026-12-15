@@ -55,6 +55,22 @@ const FELT: &[Token] = &[Token::Table];
 const BACK: &[Token] = &[Token::CardBack];
 const FACE: &[Token] = &[Token::CardFace];
 
+/// The ground tokens whose fixed 256 colors anchor the palette resolution.
+pub(crate) const GROUND_TOKENS: [Token; 6] = [
+    Token::Background,
+    Token::Surface,
+    Token::FocusBg,
+    Token::Table,
+    Token::CardFace,
+    Token::CardBack,
+];
+
+/// The face-down back must keep 3:1 against the felt.
+pub(crate) const CARD_BACK_TABLE_PAIR: (Token, Token) = (Token::CardBack, Token::Table);
+
+/// The felt must keep 3:1 against the background when no field frame is drawn.
+pub(crate) const TABLE_BACKGROUND_PAIR: (Token, Token) = (Token::Table, Token::Background);
+
 const fn row(
     token: Token,
     name: &'static str,

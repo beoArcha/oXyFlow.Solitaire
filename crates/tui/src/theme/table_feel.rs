@@ -46,8 +46,9 @@ pub fn draw(buffer: &mut Buffer, area: Rect, theme: &Theme, feel: TableFeel, uni
 
 /// The style of the texture: the felt behind it, and a dim mix of the table text as the glyph.
 fn texture_style(theme: &Theme) -> Style {
-    let felt = theme.palette.table;
-    let [r, g, b] = mix(felt.rgb, theme.palette.table_text.rgb, TEXTURE_PERCENT);
+    let palette = theme.resolved_palette();
+    let felt = palette.table;
+    let [r, g, b] = mix(felt.rgb, palette.table_text.rgb, TEXTURE_PERCENT);
     let ink = swatch(r, g, b, Color::DarkGray);
     Style::new()
         .fg(ink.resolve(theme.depth))

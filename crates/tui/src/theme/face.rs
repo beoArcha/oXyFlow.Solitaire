@@ -4,7 +4,9 @@
 use oxysol_core::Suit;
 use ratatui::style::Color;
 
+use super::ansi::{ansi256_rgb, nearest_index_meeting, rgb_to_ansi256};
 use super::palette::{Palette, Swatch, swatch};
+use crate::caps::ColorDepth;
 use crate::settings::{CardFaceTint, ColorVision};
 
 /// The face and the two suit colors of a card face.
@@ -104,6 +106,72 @@ fn light_four_color(face: Swatch, spades: Swatch, vision: ColorVision) -> SuitCo
             diamonds: swatch(48, 48, 48, Color::DarkGray),
             clubs: swatch(74, 74, 74, Color::Gray),
         },
+    }
+}
+
+const FACE_TARGET: f32 = 7.0;
+const CARD_FACE_COUNT: usize = CardFaceTint::ALL.len();
+
+/// The four-color suit swatches of every card-face tint, resolved for `depth`.
+pub(super) fn resolved_suits(
+    logical: &Palette,
+    resolved: &Palette,
+    vision: ColorVision,
+    depth: ColorDepth,
+    text_target: f32,
+) -> [SuitColors; CARD_FACE_COUNT] {
+    if depth != ColorDepth::Ansi256 {
+        return CardFaceTint::ALL.map(|tint| suit_colors(tint, logical, vision));
+    }
+    CardFaceTint::ALL.map(|tint| resolve_tint_suits(tint, logical, resolved, vision, text_target))
+}
+
+fn resolve_tint_suits(
+    tint: CardFaceTint,
+    logical: &Palette,
+    resolved: &Palette,
+    vision: ColorVision,
+    text_target: f32,
+) -> SuitColors {
+    let raw = suit_colors(tint, logical, vision);
+    let target = if tint == CardFaceTint::Theme {
+        text_target
+    } else {
+        FACE_TARGET
+    };
+    let (face_index, face) = if tint == CardFaceTint::Theme {
+        let face = resolved.card_face;
+        (rgb_to_ansi256(face.rgb[0], face.rgb[1], face.rgb[2]), face)
+    } else {
+        let [r, g, b] = raw.face.rgb;
+        let index = rgb_to_ansi256(r, g, b);
+        let face = Swatch {
+            rgb: ansi256_rgb(index),
+            ..raw.face
+        };
+        (index, face)
+    };
+    let ink = |swatch: Swatch| {
+        nearest_index_meeting(swatch.rgb, face_index, target).map_or_else(
+            || {
+                let [r, g, b] = swatch.rgb;
+                Swatch {
+                    rgb: ansi256_rgb(rgb_to_ansi256(r, g, b)),
+                    ..swatch
+                }
+            },
+            |index| Swatch {
+                rgb: ansi256_rgb(index),
+                ..swatch
+            },
+        )
+    };
+    SuitColors {
+        face,
+        spades: ink(raw.spades),
+        hearts: ink(raw.hearts),
+        diamonds: ink(raw.diamonds),
+        clubs: ink(raw.clubs),
     }
 }
 
