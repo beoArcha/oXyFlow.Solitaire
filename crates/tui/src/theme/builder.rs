@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 
 use super::face;
 use super::palette::Palette;
-use super::{CARD_FACE_COUNT, Theme, ThemeId, resolve};
+use super::{Theme, ThemeId, resolve};
 use crate::caps::ColorDepth;
 use crate::settings::{CardFaceTint, ColorVision};
 
