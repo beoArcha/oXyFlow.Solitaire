@@ -37,6 +37,12 @@ pub enum PluralRule {
     Polish,
     /// Ukrainian: `one` for 1, 21, 31, … but not 11; `few` as Polish; else `many`.
     EastSlavic,
+    /// Czech: `one` for 1, `few` for 2 to 4, else `other`.
+    Czech,
+    /// Romanian: `one` for 1, `few` for 0 and for 2 to 19 in every hundred, else `other`.
+    Romanian,
+    /// Indonesian, Chinese and Japanese: only `other`.
+    OtherOnly,
 }
 
 fn ends_in_two_to_four(count: usize) -> bool {
@@ -56,6 +62,15 @@ impl PluralRule {
             Self::EastSlavic if count % 10 == 1 && count % 100 != 11 => PluralCategory::One,
             Self::Polish | Self::EastSlavic if ends_in_two_to_four(count) => PluralCategory::Few,
             Self::Polish | Self::EastSlavic => PluralCategory::Many,
+            Self::Czech if count == 1 => PluralCategory::One,
+            Self::Czech if (2..=4).contains(&count) => PluralCategory::Few,
+            Self::Czech => PluralCategory::Other,
+            Self::Romanian if count == 1 => PluralCategory::One,
+            Self::Romanian if count == 0 || (1..=19).contains(&(count % 100)) => {
+                PluralCategory::Few
+            }
+            Self::Romanian => PluralCategory::Other,
+            Self::OtherOnly => PluralCategory::Other,
         }
     }
 
@@ -68,6 +83,12 @@ impl PluralRule {
                 PluralCategory::Few,
                 PluralCategory::Many,
             ],
+            Self::Czech | Self::Romanian => &[
+                PluralCategory::One,
+                PluralCategory::Few,
+                PluralCategory::Other,
+            ],
+            Self::OtherOnly => &[PluralCategory::Other],
         }
     }
 }
@@ -127,6 +148,42 @@ mod tests {
             Many, One, Few, Few, Many, Many, Many, One, Few, Many, Few, Many,
         ];
         assert_eq!(forms_of(Locale::UkUa, &COUNTS), expected);
+    }
+
+    fn rule_forms(rule: PluralRule, counts: &[usize]) -> Vec<PluralCategory> {
+        counts.iter().map(|count| rule.category(*count)).collect()
+    }
+
+    #[test]
+    fn czech_says_few_only_for_two_to_four() {
+        let counts = [0, 1, 2, 4, 5, 21, 22, 25, 101, 102];
+        let expected = [
+            Other, One, Few, Few, Other, Other, Other, Other, Other, Other,
+        ];
+        assert_eq!(rule_forms(PluralRule::Czech, &counts), expected);
+        assert_eq!(PluralRule::Czech.forms(), &[One, Few, Other], "czech forms");
+    }
+
+    #[test]
+    fn romanian_says_few_for_zero_and_two_to_nineteen_in_every_hundred() {
+        let counts = [0, 1, 2, 19, 20, 99, 100, 101, 119, 120, 201, 1000, 1001];
+        let expected = [
+            Few, One, Few, Few, Other, Other, Other, Few, Few, Other, Few, Other, Few,
+        ];
+        assert_eq!(rule_forms(PluralRule::Romanian, &counts), expected);
+        assert_eq!(
+            PluralRule::Romanian.forms(),
+            &[One, Few, Other],
+            "romanian forms"
+        );
+    }
+
+    #[test]
+    fn other_only_languages_say_other_for_every_count() {
+        let counts = [0, 1, 2, 5, 100, 101];
+        let expected = [Other, Other, Other, Other, Other, Other];
+        assert_eq!(rule_forms(PluralRule::OtherOnly, &counts), expected);
+        assert_eq!(PluralRule::OtherOnly.forms(), &[Other], "other-only forms");
     }
 
     #[test]
