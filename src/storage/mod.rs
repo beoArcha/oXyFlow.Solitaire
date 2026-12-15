@@ -1,6 +1,7 @@
 //! SQLite implementation of [`oxysol_tui::Storage`]: settings, the saved game and the game history
-//! in one `oxysol.db` file. Every write runs in a transaction. This module logs nothing; the TUI
-//! decides how to react to an error and logs it there.
+//! in one `oxysol.db` file. Every write runs in a transaction. Errors are returned to the TUI,
+//! which decides how to react and logs them there; the one exception is a settings value this
+//! build cannot read, logged once per key where its default takes its place (O-187).
 
 mod convert;
 mod counters;
@@ -9,6 +10,7 @@ mod history;
 mod open;
 mod schema;
 mod settings_merge;
+mod settings_read;
 mod sqlite;
 
 use std::cell::RefCell;

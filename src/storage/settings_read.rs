@@ -1,0 +1,149 @@
+//! Per-key tolerant reading of the stored settings JSON (O-187). A value this build cannot
+//! read counts as missing for its own key only; the paths that had to fall back to their
+//! default are returned so the caller can log each one and keep the stored value in the row.
+
+use oxysol_tui::Settings;
+use serde_json::{Map, Value};
+
+#[cfg(test)]
+#[path = "settings_read_tests.rs"]
+mod tests;
+
+/// Reads the settings from a stored JSON value. A whole value this build cannot read is an
+/// error, as before; inside an object, each unreadable leaf path is dropped so every other
+/// key keeps its stored value. The returned paths are sorted.
+pub(super) fn read(value: &Value) -> Result<(Settings, Vec<String>), serde_json::Error> {
+    match serde_json::from_value::<Settings>(value.clone()) {
+        Ok(settings) => Ok((settings, Vec::new())),
+        Err(error) => {
+            let Value::Object(stored) = value else {
+                return Err(error);
+            };
+            let mut cleaned = stored.clone();
+            let mut bad = Vec::new();
+            prune_object(&mut cleaned, &[], &mut bad);
+            let settings = serde_json::from_value::<Settings>(Value::Object(cleaned))?;
+            bad.sort();
+            Ok((settings, bad))
+        }
+    }
+}
+
+/// The copy of the stored row to keep for the next merge: at each bad path it carries the
+/// loaded value, so an unchanged setting compares equal to `kept` and the merge leaves the
+/// stored (unreadable) value in the row until the player changes that setting.
+pub(super) fn sanitized(stored: &Value, settings: &Settings, bad: &[String]) -> Value {
+    if bad.is_empty() {
+        return stored.clone();
+    }
+    let Ok(loaded) = serde_json::to_value(settings) else {
+        return stored.clone();
+    };
+    let mut kept = stored.clone();
+    for path in bad {
+        let segments: Vec<String> = path.split('.').map(str::to_owned).collect();
+        match value_at(&loaded, &segments) {
+            Some(value) => set_at(&mut kept, &segments, value.clone()),
+            None => remove_at(&mut kept, &segments),
+        }
+    }
+    kept
+}
+
+fn prune_object(map: &mut Map<String, Value>, prefix: &[String], bad: &mut Vec<String>) {
+    for key in map.keys().cloned().collect::<Vec<_>>() {
+        let Some(value) = map.get(&key).cloned() else {
+            continue;
+        };
+        let mut path = prefix.to_vec();
+        path.push(key.clone());
+        if readable(&path, &value) {
+            continue;
+        }
+        if !prune_nested(map, &key, &path, &value, bad) {
+            map.remove(&key);
+            bad.push(path_name(&path));
+        }
+    }
+}
+
+fn prune_nested(
+    map: &mut Map<String, Value>,
+    key: &str,
+    path: &[String],
+    value: &Value,
+    bad: &mut Vec<String>,
+) -> bool {
+    let Value::Object(mut nested) = value.clone() else {
+        return false;
+    };
+    if nested.is_empty() {
+        return false;
+    }
+    prune_object(&mut nested, path, bad);
+    let pruned = Value::Object(nested);
+    if !readable(path, &pruned) {
+        let name = path_name(path);
+        bad.retain(|entry| entry != &name && !entry.starts_with(&format!("{name}.")));
+        return false;
+    }
+    map.insert(key.to_owned(), pruned);
+    true
+}
+
+fn readable(path: &[String], value: &Value) -> bool {
+    let mut probe = value.clone();
+    for segment in path.iter().rev() {
+        let mut object = Map::new();
+        object.insert(segment.clone(), probe);
+        probe = Value::Object(object);
+    }
+    serde_json::from_value::<Settings>(probe).is_ok()
+}
+
+fn path_name(path: &[String]) -> String {
+    path.join(".")
+}
+
+fn value_at<'a>(root: &'a Value, segments: &[String]) -> Option<&'a Value> {
+    let mut current = root;
+    for segment in segments {
+        let Value::Object(map) = current else {
+            return None;
+        };
+        current = map.get(segment)?;
+    }
+    Some(current)
+}
+
+fn set_at(node: &mut Value, segments: &[String], value: Value) {
+    let [first, rest @ ..] = segments else {
+        return;
+    };
+    let Value::Object(map) = node else {
+        return;
+    };
+    if rest.is_empty() {
+        map.insert(first.clone(), value);
+        return;
+    }
+    if let Some(child) = map.get_mut(first) {
+        set_at(child, rest, value);
+    }
+}
+
+fn remove_at(node: &mut Value, segments: &[String]) {
+    let [first, rest @ ..] = segments else {
+        return;
+    };
+    let Value::Object(map) = node else {
+        return;
+    };
+    if rest.is_empty() {
+        map.remove(first);
+        return;
+    }
+    if let Some(child) = map.get_mut(first) {
+        remove_at(child, rest);
+    }
+}

@@ -224,6 +224,177 @@ mod tests {
         );
     }
 
+    fn base_settings() -> Settings {
+        Settings {
+            guide_panel: false,
+            audio: oxysol_tui::audio::AudioOptions {
+                master: 33,
+                music: oxysol_tui::audio::ChannelSettings {
+                    enabled: true,
+                    level: 44,
+                },
+                fades_on_win: false,
+                ..oxysol_tui::audio::AudioOptions::default()
+            },
+            ..Settings::default()
+        }
+    }
+
+    fn write_bad_row(file: &Path, base: &Settings) {
+        let mut stored = settings_json(base);
+        stored["theme"] = json!("from_a_newer_version");
+        stored["locale"] = json!("xx-YY");
+        stored["audio"]["master"] = json!("loud");
+        write_stored_json(file, &stored);
+    }
+
+    fn loaded_after_fallbacks(base: &Settings) -> Settings {
+        Settings {
+            theme: oxysol_tui::theme::ThemeId::Dark,
+            locale: oxysol_tui::i18n::Locale::EnUs,
+            audio: oxysol_tui::audio::AudioOptions {
+                master: 70,
+                ..base.audio
+            },
+            ..base.clone()
+        }
+    }
+
+    #[test]
+    fn a_bad_theme_language_and_audio_value_keep_every_other_setting() {
+        let dir = tempfile::tempdir().expect("temporary folder");
+        let file = dir.path().join("oxysol.db");
+        let base = base_settings();
+        let storage = open(&file, &base);
+        write_bad_row(&file, &base);
+
+        let loaded = storage
+            .load_settings()
+            .expect("tolerant load")
+            .expect("stored settings");
+        assert_eq!(loaded, loaded_after_fallbacks(&base));
+    }
+
+    #[test]
+    fn saving_another_setting_leaves_the_bad_values_in_the_row() {
+        let dir = tempfile::tempdir().expect("temporary folder");
+        let file = dir.path().join("oxysol.db");
+        let base = base_settings();
+        let mut storage = open(&file, &base);
+        write_bad_row(&file, &base);
+        let loaded = storage
+            .load_settings()
+            .expect("tolerant load")
+            .expect("stored settings");
+
+        let mut wanted = loaded;
+        wanted.guide_panel = true;
+        storage.save_settings(&wanted).expect("save");
+
+        let stored = stored_json(&file);
+        assert_eq!(stored["theme"], json!("from_a_newer_version"));
+        assert_eq!(stored["locale"], json!("xx-YY"));
+        assert_eq!(stored["audio"]["master"], json!("loud"));
+        assert_eq!(stored["audio"]["music"]["level"], json!(44));
+        assert_eq!(stored["guide_panel"], json!(true));
+    }
+
+    #[test]
+    fn changing_a_bad_setting_replaces_only_that_value() {
+        let dir = tempfile::tempdir().expect("temporary folder");
+        let file = dir.path().join("oxysol.db");
+        let base = base_settings();
+        let mut storage = open(&file, &base);
+        write_bad_row(&file, &base);
+        let loaded = storage
+            .load_settings()
+            .expect("tolerant load")
+            .expect("stored settings");
+
+        let mut wanted = loaded.clone();
+        wanted.theme = oxysol_tui::theme::ThemeId::Light;
+        storage.save_settings(&wanted).expect("theme save");
+        let stored = stored_json(&file);
+        assert_eq!(stored["theme"], json!("light"));
+        assert_eq!(stored["locale"], json!("xx-YY"));
+        assert_eq!(stored["audio"]["master"], json!("loud"));
+
+        let mut second = SqliteStorage::open_file(&file).expect("second window");
+        let reloaded = second
+            .load_settings()
+            .expect("second tolerant load")
+            .expect("stored settings");
+        assert_eq!(reloaded.theme, oxysol_tui::theme::ThemeId::Light);
+        let mut wanted = reloaded;
+        wanted.audio.master = 80;
+        second.save_settings(&wanted).expect("master save");
+        let stored = stored_json(&file);
+        assert_eq!(stored["theme"], json!("light"));
+        assert_eq!(stored["locale"], json!("xx-YY"));
+        assert_eq!(stored["audio"]["master"], json!(80));
+        assert_eq!(
+            stored["audio"]["music"],
+            json!({"enabled": true, "level": 44})
+        );
+    }
+
+    #[test]
+    fn two_windows_still_merge_around_a_bad_value() {
+        let dir = tempfile::tempdir().expect("temporary folder");
+        let file = dir.path().join("oxysol.db");
+        let base = base_settings();
+        let mut first = open(&file, &base);
+        write_bad_row(&file, &base);
+        let mut second = SqliteStorage::open_file(&file).expect("second window");
+        let first_loaded = first
+            .load_settings()
+            .expect("first tolerant load")
+            .expect("stored settings");
+        let second_loaded = second
+            .load_settings()
+            .expect("second tolerant load")
+            .expect("stored settings");
+
+        let mut first_wanted = first_loaded;
+        first_wanted.guide_panel = true;
+        first.save_settings(&first_wanted).expect("first save");
+
+        let mut second_wanted = second_loaded;
+        second_wanted.undo_allowed = false;
+        second.save_settings(&second_wanted).expect("second save");
+
+        let fresh = SqliteStorage::open_file(&file).expect("fresh window");
+        let loaded = fresh
+            .load_settings()
+            .expect("fresh load")
+            .expect("stored settings");
+        let mut expected = loaded_after_fallbacks(&base);
+        expected.guide_panel = true;
+        expected.undo_allowed = false;
+        assert_eq!(loaded, expected);
+        assert_eq!(stored_json(&file)["theme"], json!("from_a_newer_version"));
+    }
+
+    #[test]
+    fn a_row_that_is_no_json_object_behaves_as_before() {
+        let dir = tempfile::tempdir().expect("temporary folder");
+        let file = dir.path().join("oxysol.db");
+        let mut storage = open(&file, &Settings::default());
+        write_stored_json(&file, &json!([]));
+
+        let loaded = storage.load_settings().expect("load");
+        assert_eq!(loaded, Some(Settings::default()));
+        storage.save_settings(&Settings::default()).expect("save");
+        assert_eq!(stored_json(&file), settings_json(&Settings::default()));
+
+        write_stored_json(&file, &json!("not an object"));
+        let refused = storage.load_settings();
+        assert!(
+            matches!(refused, Err(oxysol_tui::StorageError::Corrupt { .. })),
+            "{refused:?}"
+        );
+    }
+
     #[test]
     fn unreadable_stored_json_is_replaced() {
         let new = json!({"theme": "Light"});
