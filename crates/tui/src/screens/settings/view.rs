@@ -46,6 +46,7 @@ pub(super) struct ListView<'a> {
     pub columns: u16,
     pub typed: Option<&'a TypedValue>,
     pub on_sound_tab: bool,
+    pub other_pane_focused: bool,
 }
 
 pub(super) fn is_unavailable_field(field: Field, ctx: &ViewCtx<'_>) -> bool {
@@ -176,6 +177,7 @@ pub(super) fn draw_list(
         columns,
         typed,
         on_sound_tab,
+        other_pane_focused,
     } = view;
     for row in sound_rows.iter_mut() {
         row.prepare_draw();
@@ -221,9 +223,9 @@ pub(super) fn draw_list(
             row_width
         };
         let text_cell = Rect::new(cell.x, cell.y, text_width, 1);
-        let style = if focused {
+        let style = if focused && !other_pane_focused {
             ctx.theme.focus()
-        } else if blocked || is_unavailable_field(field, ctx) {
+        } else if focused || blocked || is_unavailable_field(field, ctx) {
             ctx.theme.style(Token::TextMuted, Token::Background)
         } else {
             ctx.theme.base()

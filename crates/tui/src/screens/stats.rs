@@ -75,6 +75,7 @@ pub struct StatsScreen {
     notice: Option<Notice>,
     run: Option<Run>,
     stop: Stop,
+    other_pane_focused: bool,
     buttons: Vec<(Button, Rect)>,
     rows: Vec<(usize, Rect)>,
     footer: FooterMap,
@@ -107,6 +108,7 @@ impl StatsScreen {
             notice: None,
             run: None,
             stop: Stop::List,
+            other_pane_focused: false,
             buttons: Vec::new(),
             rows: Vec::new(),
             footer: FooterMap::default(),
@@ -115,6 +117,12 @@ impl StatsScreen {
             zone,
             catalog,
         }
+    }
+
+    /// Records whether a docked pane holds the focus, so the selected row and the focused
+    /// button keep their markers but are drawn muted.
+    pub fn set_other_pane_focused(&mut self, focused: bool) {
+        self.other_pane_focused = focused;
     }
 
     /// Replaces the history (in any order) and selects the newest game.

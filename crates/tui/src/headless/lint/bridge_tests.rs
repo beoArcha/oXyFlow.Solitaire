@@ -6,6 +6,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent, Mou
 use super::LintCode;
 use crate::app::Zone;
 use crate::audio::AudioStatus;
+use crate::headless::trace::TraceRole;
 use crate::headless::{Headless, HeadlessConfig};
 use crate::input::Input;
 use crate::test_support::{TEST_VERSION, TRUE_COLOR, sound_styles};
@@ -102,6 +103,123 @@ fn docked_help_focused_over_board_avoids_dual_active_focus() {
         "{:?}",
         headless.warnings()
     );
+}
+
+fn dock_help(h: &mut Headless) {
+    h.step(char_key('?')).unwrap();
+    h.step(char_key('d')).unwrap();
+}
+
+fn down(h: &mut Headless, times: usize) {
+    for _ in 0..times {
+        h.step(key(KeyCode::Down)).unwrap();
+    }
+}
+
+fn pane(h: &Headless, tag: &str) -> Option<bool> {
+    h.last_trace
+        .entries
+        .iter()
+        .find(|entry| entry.role == TraceRole::Pane && entry.tag == tag)
+        .map(|entry| entry.primary_focus)
+}
+
+fn on_board(h: &mut Headless) {
+    h.start_game(Variant::Klondike(DrawCount::One), Some(12345), true);
+}
+
+fn setup_board(h: &mut Headless) {
+    on_board(h);
+    dock_help(h);
+}
+
+fn setup_game_select(h: &mut Headless) {
+    dock_help(h);
+    h.step(key(KeyCode::Enter)).unwrap();
+}
+
+fn setup_picker_in_menu(h: &mut Headless) {
+    dock_help(h);
+    down(h, 1);
+    h.step(key(KeyCode::Enter)).unwrap();
+}
+
+fn setup_seed_options(h: &mut Headless) {
+    setup_picker_in_menu(h);
+    h.step(key(KeyCode::Enter)).unwrap();
+}
+
+fn setup_seed_typing(h: &mut Headless) {
+    setup_seed_options(h);
+    h.step(key(KeyCode::Enter)).unwrap();
+}
+
+fn setup_settings(h: &mut Headless) {
+    dock_help(h);
+    down(h, 4);
+    h.step(key(KeyCode::Enter)).unwrap();
+}
+
+fn setup_stats(h: &mut Headless) {
+    on_board(h);
+    dock_help(h);
+    h.step(key(KeyCode::Esc)).unwrap();
+    h.step(key(KeyCode::Esc)).unwrap();
+    dock_help(h);
+    down(h, 3);
+    h.step(key(KeyCode::Enter)).unwrap();
+}
+
+fn setup_achievements(h: &mut Headless) {
+    dock_help(h);
+    down(h, 3);
+    h.step(key(KeyCode::Enter)).unwrap();
+}
+
+type Scenario = (&'static str, fn(&mut Headless), &'static str);
+
+#[test]
+fn every_screen_with_docked_help_focused_has_no_dual_active_focus() {
+    let scenarios: [Scenario; 9] = [
+        ("main menu", dock_help, "menu_list"),
+        ("board", setup_board, "board_pane"),
+        ("game select", setup_game_select, "game_select"),
+        ("picker in menu", setup_picker_in_menu, "game_select"),
+        ("seed options", setup_seed_options, "menu_list"),
+        ("seed typing", setup_seed_typing, "seed_typing"),
+        ("settings", setup_settings, "settings"),
+        ("statistics", setup_stats, "stats"),
+        ("achievements", setup_achievements, "achievements"),
+    ];
+    for (name, setup, tag) in scenarios {
+        let mut h = Headless::new(config(160, 50)).unwrap();
+        setup(&mut h);
+        assert_eq!(
+            pane(&h, tag),
+            Some(true),
+            "{name}: pane before docking the focus"
+        );
+        assert!(
+            !has_code(&h, LintCode::DualActiveFocus),
+            "{name}: {:?}",
+            h.warnings()
+        );
+        h.step(key(KeyCode::F(6))).unwrap();
+        assert!(
+            h.snapshot()
+                .dock_mode
+                .is_some_and(|dock| dock.docked && dock.focused),
+            "{name}: dock focused: {:?}",
+            h.snapshot().dock_mode
+        );
+        assert_eq!(pane(&h, "dock_help"), Some(true), "{name}: dock pane");
+        assert_eq!(pane(&h, tag), Some(false), "{name}: screen pane muted");
+        assert!(
+            !has_code(&h, LintCode::DualActiveFocus),
+            "{name} with the dock focused: {:?}",
+            h.warnings()
+        );
+    }
 }
 
 #[test]

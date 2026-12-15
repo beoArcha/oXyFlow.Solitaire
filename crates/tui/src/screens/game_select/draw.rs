@@ -160,7 +160,7 @@ impl GameSelect {
             label_of: &label,
         };
         self.list
-            .draw(frame, area, &content, self.focus == Focus::List, ctx);
+            .draw(frame, area, &content, self.stop_highlight(Focus::List), ctx);
     }
 
     /// Draws the title, the search field, the grouped variants, the two toggles and the key hints.
@@ -227,7 +227,13 @@ impl GameSelect {
             Paragraph::new(title).alignment(Alignment::Center),
             title_area,
         );
-        self.search_area = search::draw_field(frame, search_area, self.search.as_deref(), ctx);
+        self.search_area = search::draw_field(
+            frame,
+            search_area,
+            self.search.as_deref(),
+            self.other_pane_focused,
+            ctx,
+        );
         search::draw_legend(frame, legend_area, ctx);
         self.draw_list(frame, list_area, &rows, ctx);
         let hint = Line::styled(
@@ -236,9 +242,14 @@ impl GameSelect {
         );
         frame.render_widget(Paragraph::new(hint).alignment(Alignment::Center), hint_area);
         let offers_winnable = self.offers_winnable();
-        self.toggle = toggles::draw_undo(frame, undo_area, self.focus == Focus::Undo, ctx);
+        self.toggle = toggles::draw_undo(frame, undo_area, self.stop_highlight(Focus::Undo), ctx);
         self.winnable = if offers_winnable {
-            toggles::draw_winnable(frame, winnable_area, self.focus == Focus::Winnable, ctx)
+            toggles::draw_winnable(
+                frame,
+                winnable_area,
+                self.stop_highlight(Focus::Winnable),
+                ctx,
+            )
         } else {
             toggles::SwitchHits::default()
         };
@@ -256,6 +267,23 @@ impl GameSelect {
             Alignment::Center,
             footer::key_style(ctx),
             ctx,
+        );
+        #[cfg(feature = "dev")]
+        crate::headless::trace::record(
+            crate::headless::trace::TraceEntry::new(
+                crate::headless::trace::TraceRole::Pane,
+                area,
+                area.width,
+                !self.other_pane_focused
+                    && (self.focus != Focus::List
+                        || self.search.is_some()
+                        || !rows.is_empty()
+                        || self
+                            .list
+                            .focused_item(&rows, &ctx.settings.favourites)
+                            .is_some()),
+            )
+            .with_tag("game_select"),
         );
     }
 }

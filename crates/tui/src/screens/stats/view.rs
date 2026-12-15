@@ -157,6 +157,17 @@ impl StatsScreen {
             footer::key_style(ctx),
             ctx,
         );
+        #[cfg(feature = "dev")]
+        crate::headless::trace::record(
+            crate::headless::trace::TraceEntry::new(
+                crate::headless::trace::TraceRole::Pane,
+                area,
+                area.width,
+                !self.other_pane_focused
+                    && (matches!(self.stop, Stop::Button(_)) || !self.records.is_empty()),
+            )
+            .with_tag("stats"),
+        );
     }
 
     fn draw_empty(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
@@ -231,8 +242,11 @@ impl StatsScreen {
                 break;
             };
             let focused = list_focused && index == self.list.selected();
-            let (plain, result) = if focused {
+            let (plain, result) = if focused && !self.other_pane_focused {
                 (ctx.theme.focus(), ctx.theme.focus())
+            } else if focused {
+                let muted = ctx.theme.style(Token::TextMuted, Token::Background);
+                (muted, muted)
             } else {
                 (
                     ctx.theme.base(),
@@ -290,7 +304,10 @@ impl StatsScreen {
             }
             self.buttons.push((button, Rect::new(x, area.y, width, 1)));
             let focused = self.stop == Stop::Button(button);
-            spans.push(Span::styled(label, button_style(ctx, focused)));
+            spans.push(Span::styled(
+                label,
+                button_style(ctx, focused && !self.other_pane_focused),
+            ));
             x += width;
         }
         frame.render_widget(

@@ -76,7 +76,16 @@ fn row_data(
     }
 }
 
-fn row_styles(focused: bool, earned: bool, ctx: &ViewCtx<'_>) -> (Style, Style, Style) {
+fn row_styles(
+    focused: bool,
+    muted: bool,
+    earned: bool,
+    ctx: &ViewCtx<'_>,
+) -> (Style, Style, Style) {
+    if focused && muted {
+        let muted = ctx.theme.style(Token::TextMuted, Token::Background);
+        return (muted, muted, muted);
+    }
     if focused {
         let focus = ctx.theme.focus();
         return (focus, focus, focus);
@@ -163,7 +172,8 @@ impl AchievementsScreen {
                 break;
             };
             let focused = self.stop == Stop::List && index == self.selected;
-            let (sign_style, text_style, status_style) = row_styles(focused, item.earned, ctx);
+            let (sign_style, text_style, status_style) =
+                row_styles(focused, self.other_pane_focused, item.earned, ctx);
             let line = Line::from(vec![
                 Span::styled(format!("{} ", marker(ctx, focused)), text_style),
                 Span::styled(format!("{} ", pad_right(item.sign, ICON_COLS)), sign_style),

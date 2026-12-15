@@ -5,12 +5,13 @@ use ratatui::style::Modifier;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use super::super::rows::{Heading, Row, heading_text};
+use super::super::rows::{Row, heading_text};
 use super::Content;
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
 use crate::screens::game_ui::family_ui;
 use crate::theme::Token;
+use crate::widgets::menu_list::Highlight;
 
 const MARKS_WIDTH: usize = 6;
 pub(super) const MARKS_OFFSET: u16 = 2;
@@ -37,23 +38,31 @@ pub(super) fn block_width(content: &Content<'_>) -> u16 {
 pub(super) fn draw_heading(
     frame: &mut Frame,
     line: Rect,
-    heading: Heading,
-    folded: bool,
-    count: usize,
-    focused: bool,
+    row: &Row,
+    highlight: Highlight,
+    is_focus: bool,
     ctx: &ViewCtx<'_>,
 ) {
-    let style = if focused {
-        ctx.theme.focus()
-    } else {
-        ctx.theme
+    let Row::Heading {
+        heading,
+        folded,
+        count,
+    } = row
+    else {
+        return;
+    };
+    let style = match (highlight, is_focus) {
+        (Highlight::Focused, true) => ctx.theme.focus(),
+        (Highlight::Muted, true) => ctx.theme.style(Token::TextMuted, Token::Background),
+        (Highlight::Focused, false) | (Highlight::Muted, false) | (Highlight::Off, _) => ctx
+            .theme
             .style(Token::Accent, Token::Background)
-            .add_modifier(Modifier::BOLD)
+            .add_modifier(Modifier::BOLD),
     };
     let text = format!(
         "{} {}",
-        marker(ctx, focused),
-        heading_text(heading, folded, count)
+        marker(ctx, is_focus && highlight != Highlight::Off),
+        heading_text(*heading, *folded, *count)
     );
     frame.render_widget(Paragraph::new(Line::styled(text, style)), line);
 }
@@ -62,15 +71,19 @@ pub(super) fn draw_item(
     frame: &mut Frame,
     line: Rect,
     variant: Variant,
-    focused: bool,
+    highlight: Highlight,
+    is_focus: bool,
     content: &Content<'_>,
     ctx: &ViewCtx<'_>,
 ) {
-    let style = if focused {
-        ctx.theme.focus()
-    } else {
-        ctx.theme.base()
+    let style = match (highlight, is_focus) {
+        (Highlight::Focused, true) => ctx.theme.focus(),
+        (Highlight::Muted, true) => ctx.theme.style(Token::TextMuted, Token::Background),
+        (Highlight::Focused, false) | (Highlight::Muted, false) | (Highlight::Off, _) => {
+            ctx.theme.base()
+        }
     };
+    let focused = is_focus && highlight != Highlight::Off;
     let favourite = if content.favourites.contains(&variant) {
         ctx.glyphs.favourite
     } else {

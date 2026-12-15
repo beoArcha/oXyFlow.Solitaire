@@ -21,6 +21,7 @@ use crate::solver::{slow_to_prove, solver_covers};
 use crate::widgets::footer::FooterMap;
 #[cfg(test)]
 use crate::widgets::footer::KeyHint;
+use crate::widgets::menu_list::Highlight;
 use oxysol_core::{Catalog, GameOptions, Variant};
 
 mod draw;
@@ -110,6 +111,7 @@ pub struct GameSelect {
     search_area: Rect,
     toggle: toggles::SwitchHits,
     winnable: toggles::SwitchHits,
+    other_pane_focused: bool,
     footer: FooterMap,
     catalog: Catalog,
 }
@@ -183,6 +185,7 @@ impl GameSelect {
             search_area: Rect::default(),
             toggle: toggles::SwitchHits::default(),
             winnable: toggles::SwitchHits::default(),
+            other_pane_focused: false,
             footer: FooterMap::default(),
             catalog,
         }
@@ -197,6 +200,22 @@ impl GameSelect {
     /// What Enter on a variant means: a game starts, or the game is chosen before its seed.
     pub const fn purpose(&self) -> Purpose {
         self.purpose
+    }
+
+    /// Records whether a docked pane holds the focus, so the screen keeps its markers but
+    /// draws no focused row or switch.
+    pub fn set_other_pane_focused(&mut self, focused: bool) {
+        self.other_pane_focused = focused;
+    }
+
+    fn stop_highlight(&self, stop: Focus) -> Highlight {
+        if self.focus != stop {
+            Highlight::Off
+        } else if self.other_pane_focused {
+            Highlight::Muted
+        } else {
+            Highlight::Focused
+        }
     }
 
     /// Whether typed characters are the search text: the field is open and the list has the focus.
