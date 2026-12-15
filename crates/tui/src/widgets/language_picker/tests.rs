@@ -21,6 +21,7 @@ fn located() -> LanguagePicker {
         down: Rect::new(10, 1, 1, 2),
         list: Rect::new(1, 3, 20, 6),
         entries: vec![Rect::new(2, 4, 18, 2), Rect::new(2, 6, 18, 2)],
+        list_offset: 0,
     };
     picker
 }
@@ -135,6 +136,30 @@ fn an_open_list_chooses_on_a_row_keeps_open_on_its_border_and_closes_outside() {
         Pointed::Choose(Locale::PlPl)
     );
     assert!(!picker.is_open());
+}
+
+#[test]
+fn the_list_window_keeps_the_highlight_visible() {
+    assert_eq!(window_start(16, 0, 12), 0);
+    assert_eq!(window_start(16, 11, 12), 0);
+    assert_eq!(window_start(16, 12, 12), 1);
+    assert_eq!(window_start(16, 15, 12), 4);
+    assert_eq!(window_start(16, 15, 25), 0);
+    assert_eq!(window_start(9, 8, 12), 0);
+    assert_eq!(window_start(16, 5, 1), 5);
+    for len in [1, 9, 16] {
+        for capacity in [1, 12, 25] {
+            for highlighted in 0..len {
+                let start = window_start(len, highlighted, capacity);
+                let shown = capacity.min(len);
+                assert!(
+                    start <= highlighted && highlighted < start + shown,
+                    "len {len} capacity {capacity} highlighted {highlighted} start {start}"
+                );
+                assert!(start + shown <= len);
+            }
+        }
+    }
 }
 
 #[test]

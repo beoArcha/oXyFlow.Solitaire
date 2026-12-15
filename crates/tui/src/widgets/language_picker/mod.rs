@@ -40,6 +40,7 @@ struct Spots {
     down: Rect,
     list: Rect,
     entries: Vec<Rect>,
+    list_offset: usize,
 }
 
 /// State of the selector: whether its list is open and where it was drawn last.
@@ -55,6 +56,14 @@ fn index_of(locale: Locale) -> usize {
         .iter()
         .position(|candidate| *candidate == locale)
         .unwrap_or(0)
+}
+
+fn window_start(len: usize, highlighted: usize, capacity: usize) -> usize {
+    let capacity = capacity.max(1);
+    highlighted
+        .saturating_add(1)
+        .saturating_sub(capacity)
+        .min(len.saturating_sub(capacity))
 }
 
 fn shifted(current: Locale, forward: bool) -> Locale {
@@ -192,7 +201,9 @@ impl LanguagePicker {
             .iter()
             .position(|entry| contains(*entry, cell));
         if event.kind == MouseEventKind::Moved {
-            self.open = over.or(self.open);
+            self.open = over
+                .map(|index| self.spots.list_offset + index)
+                .or(self.open);
         } else if left_press(event).is_some() {
             return self.on_open_press(over, cell);
         }
@@ -200,7 +211,11 @@ impl LanguagePicker {
     }
 
     fn on_open_press(&mut self, over: Option<usize>, cell: (u16, u16)) -> Pointed {
-        match over.and_then(|index| Locale::offered().get(index).copied()) {
+        match over.and_then(|index| {
+            Locale::offered()
+                .get(self.spots.list_offset + index)
+                .copied()
+        }) {
             Some(locale) => {
                 self.open = None;
                 Pointed::Choose(locale)

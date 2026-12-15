@@ -7,7 +7,7 @@ use ratatui::symbols::border;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Clear, Paragraph};
 
-use super::{LanguagePicker, Spots, index_of};
+use super::{LanguagePicker, Spots, index_of, window_start};
 use crate::caps::ColorDepth;
 use crate::i18n::Locale;
 use crate::i18n::flags::{PIXELS, Rgb, flag};
@@ -276,8 +276,17 @@ impl LanguagePicker {
         frame.render_widget(block, outer);
         self.spots.list = outer;
         self.spots.entries.clear();
-        for (index, locale) in languages.iter().enumerate() {
-            let offset = u16::try_from(index).unwrap_or(0) * rows;
+        let capacity = usize::from(inner.height / rows);
+        let start = window_start(languages.len(), highlighted, capacity);
+        self.spots.list_offset = start;
+        for (visible, (index, locale)) in languages
+            .iter()
+            .enumerate()
+            .skip(start)
+            .take(capacity)
+            .enumerate()
+        {
+            let offset = u16::try_from(visible).unwrap_or(0) * rows;
             let rect = Rect::new(inner.x, inner.y + offset, inner.width, rows).intersection(inner);
             let entry = Entry {
                 locale: *locale,
