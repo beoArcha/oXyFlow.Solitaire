@@ -326,6 +326,37 @@ fn two_windows_still_merge_around_a_bad_value() {
 }
 
 #[test]
+fn an_unreadable_sound_switch_keeps_the_master_level_it_loaded_with() {
+    let dir = tempfile::tempdir().expect("temporary folder");
+    let file = dir.path().join("oxysol.db");
+    let mut storage = open(&file, &Settings::default());
+    write_stored_json(&file, &json!({"audio": {"enabled": "future", "master": 0}}));
+
+    let loaded = storage
+        .load_settings()
+        .expect("tolerant load")
+        .expect("stored settings");
+    assert!(!loaded.audio.enabled);
+    assert_eq!(loaded.audio.master, 70);
+
+    let mut wanted = loaded;
+    wanted.guide_panel = false;
+    storage.save_settings(&wanted).expect("unrelated save");
+
+    let stored = stored_json(&file);
+    assert_eq!(stored["audio"]["enabled"], json!("future"));
+    assert_eq!(stored["audio"]["master"], json!(0));
+    assert_eq!(stored["guide_panel"], json!(false));
+
+    let fresh = SqliteStorage::open_file(&file).expect("fresh window");
+    let reloaded = fresh
+        .load_settings()
+        .expect("fresh load")
+        .expect("stored settings");
+    assert!(!reloaded.audio.enabled, "sound is still off");
+}
+
+#[test]
 fn a_row_that_is_no_json_object_behaves_as_before() {
     let dir = tempfile::tempdir().expect("temporary folder");
     let file = dir.path().join("oxysol.db");

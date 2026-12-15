@@ -29,9 +29,12 @@ pub(super) fn read(value: &Value) -> Result<(Settings, Vec<String>), serde_json:
     }
 }
 
-/// The copy of the stored row to keep for the next merge: at each bad path it carries the
-/// loaded value, so an unchanged setting compares equal to `kept` and the merge leaves the
-/// stored (unreadable) value in the row until the player changes that setting.
+/// The copy of the stored row to keep for the next merge: at each bad path its parent carries
+/// the loaded value, so an unchanged setting compares equal to `kept` and the merge leaves the
+/// stored (unreadable) value in the row until the player changes that setting. The parent is
+/// the baseline because loading can rewrite a sibling (an unreadable audio switch turns the
+/// loaded master level into the default), and only the normalized parent keeps the merge from
+/// mistaking that rewrite for a player change.
 pub(super) fn sanitized(stored: &Value, settings: &Settings, bad: &[String]) -> Value {
     if bad.is_empty() {
         return stored.clone();
@@ -42,9 +45,14 @@ pub(super) fn sanitized(stored: &Value, settings: &Settings, bad: &[String]) -> 
     let mut kept = stored.clone();
     for path in bad {
         let segments: Vec<String> = path.split('.').map(str::to_owned).collect();
-        match value_at(&loaded, &segments) {
-            Some(value) => set_at(&mut kept, &segments, value.clone()),
-            None => remove_at(&mut kept, &segments),
+        let parent = if segments.len() > 1 {
+            &segments[..segments.len() - 1]
+        } else {
+            &segments[..]
+        };
+        match value_at(&loaded, parent) {
+            Some(value) => set_at(&mut kept, parent, value.clone()),
+            None => remove_at(&mut kept, parent),
         }
     }
     kept
