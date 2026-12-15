@@ -5,7 +5,7 @@ Indonesian texts in oXySol must use this glossary for consistency. Indonesian no
 | English | Indonesian | Notes |
 |---|---|---|
 | solitaire (a game) | solitaire | The loanword Indonesian apps use for the game; `soliter` is the KBBI adjective spelling and is not the game name in Indonesian software (GNOME and KDE Indonesian keep Solitaire) |
-| foundation | fondasi | Goal pile, ace to king by suit (`tumpukan fondasi` in prose; board name: `Fondasi {number}`, short: `F{number}`) |
+| foundation | fondasi | Goal pile, ace to king by suit; in Spider and Scorpion it takes whole king-to-ace runs (`tumpukan fondasi` in prose; board name: `Fondasi {number}`, short: `F{number}`) |
 | tableau / column | kolom | Playing columns on the board (board name: `Kolom {number}`, short: `K{number}`) |
 | stock | stok | Draw pile (board name: `Stok`) |
 | waste | buangan | Turned-over cards from the stock (board name: `Buangan`) |

@@ -6,12 +6,12 @@ commit to find every English text that changed after it.
 
 | English | Turkish | Notes |
 |---|---|---|
-| foundation | temel | Asdan papaza takıma göre sıralanan hedef yığını (Çoğul: temeller) |
+| foundation | temel | Astan papaza takıma göre sıralanan hedef yığını; Spider ve Akrep'te papazdan asa tam dizileri alır (Çoğul: temeller) |
 | tableau / column | sütun | Masa üzerindeki oyun yığını (Çoğul: sütunlar) |
 | stock | deste | Çekilen kartların kaynağı; `deals_left` = `Kalan dağıtım` |
 | waste | ıskarta | Desteden açılan kartların yığını |
 | free cell | serbest hücre | FreeCell'in geçici kart yeri (Çoğul: serbest hücre) |
-| reserve | yedek (yer) | Three Blind Mice'ın iki kapalı kart alanı |
+| reserve | yedek (yer) | Three Blind Mice'ın iki açık kart alanı |
 | run | dizi | Sıralı kart grubu; `streak` ise istatistikte `seri` |
 | run size | dizi boyutu | Birlikte taşınan kart sayısı (`+/-: dizi boyutu`) |
 | deal (noun) / deal (verb) | el / dağıt | Dağıtılan düzen `el`; eylem `dağıt`; desteden dağıtımlar `dağıtım` |

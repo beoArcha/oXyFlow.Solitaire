@@ -6,7 +6,7 @@ commit to find every English text that changed after it.
 
 | English | Romanian | Notes |
 |---|---|---|
-| foundation | fundație | Grămada de destinație de la as la rege, pe culori (Plural: fundații) |
+| foundation | fundație | Grămada de destinație de la as la rege, pe culori; în Spider și Scorpion primește secvențe întregi de la rege la as (Plural: fundații) |
 | tableau / column | coloană | Grămada de jucat de pe masă (Plural: coloane) |
 | stock | pachet | Sursa cărților trase; `deals_left` = `Împărțiri rămase` |
 | waste | grămadă | Grămada cărților întoarse din pachet; `pile` în mesaje = `grămadă` |

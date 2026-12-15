@@ -281,7 +281,7 @@ thick = "Tebal"
 
 [pane]
 title = "Pratinjau"
-back = "kembali"
+back = "punggung"
 focus = "fokus"
 carried = "terbawa"
 target = "target"

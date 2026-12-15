@@ -126,7 +126,7 @@ tips_4 = "Tıkandınız mı? İpucu için {hint}, bir hamleyi geri almak için {
 [scorpion]
 goal = "Tek takımda papazdan asa doğru dört tam dizi oluşturun. Tamamlanan her dizi sütunlardan ayrılıp bir temele gider."
 layout_1 = "Akrep ve Yaban Arısı: yedi kartlı yedi sütun. İlk dördü dört açık kart altında üç kapalı kart tutar; diğer üçü tamamen açıktır."
-layout_2 = "Kalan üç kart Akrep ve Yaban Arısı'nın destesini oluşturur. Dört temel ve ıskarta yoktur."
+layout_2 = "Kalan üç kart Akrep ve Yaban Arısı'nın destesini oluşturur. Dört temel vardır; ıskarta yoktur."
 layout_3 = "Üç Kör Fare: beş kartlı on sütun. Son üçü iki açık kart altında üç kapalı kart tutar; diğer yedisi tamamen açıktır."
 layout_4 = "Üç Kör Fare'nin kalan iki kartı iki yedek yerde açık durur. Bu oyunda deste yoktur."
 moves_1 = "Sütunları aynı takımda aşağı doğru dizin, örneğin maça 7 üstüne maça 6. Asın üstüne hiçbir şey konmaz."

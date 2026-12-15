@@ -281,7 +281,7 @@ thick = "Tjock"
 
 [pane]
 title = "Förhandsvisning"
-back = "tillbaka"
+back = "baksida"
 focus = "fokus"
 carried = "hålls"
 target = "mål"

@@ -281,7 +281,7 @@ thick = "Silná"
 
 [pane]
 title = "Náhled"
-back = "zpět"
+back = "rub"
 focus = "zaměření"
 carried = "v ruce"
 target = "cíl"
