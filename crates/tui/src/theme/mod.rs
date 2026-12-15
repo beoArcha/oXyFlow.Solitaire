@@ -7,11 +7,15 @@ pub mod face;
 pub mod low_vision;
 pub mod manifest;
 pub mod palette;
+mod resolve;
 pub mod table;
 pub mod table_feel;
 pub mod token_data;
 pub mod vision;
 
+use std::sync::OnceLock;
+
+use face::SuitColors;
 use oxysol_core::{Color as SuitColor, Suit};
 use ratatui::style::{Color, Modifier, Style};
 use serde::{Deserialize, Serialize};
@@ -21,6 +25,10 @@ pub use palette::{GRAPHIC_PAIRS, MARK_PAIRS, Palette, Swatch, TEXT_PAIRS, Token}
 
 use crate::caps::ColorDepth;
 use crate::settings::{CardBack, CardFaceTint, ColorVision, TableColour};
+
+const LOW_VISION_TARGET: f32 = 7.0;
+const CARD_FACE_COUNT: usize = CardFaceTint::ALL.len();
+const BACK_THEME_COUNT: usize = 2 * 3 * 2;
 
 /// A built-in theme, or the player's custom theme from `theme.toml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -89,6 +97,8 @@ pub struct Theme {
     low_vision: bool,
     base: Palette,
     palette: Palette,
+    resolved: Palette,
+    resolved_suits: [SuitColors; CARD_FACE_COUNT],
     custom: Option<Palette>,
 }
 
@@ -111,24 +121,64 @@ fn palette_for(id: ThemeId, base: Palette, vision: ColorVision, low_vision: bool
     }
 }
 
-const CUBE_LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
-
-fn ansi256_rgb(index: u8) -> [u8; 3] {
-    match index {
-        0..=15 => ansi::ANSI16_REFERENCE[usize::from(index)],
-        16..=231 => {
-            let cube = usize::from(index - 16);
-            [
-                CUBE_LEVELS[cube / 36],
-                CUBE_LEVELS[(cube / 6) % 6],
-                CUBE_LEVELS[cube % 6],
-            ]
-        }
-        232..=255 => {
-            let gray = 8 + (index - 232) * 10;
-            [gray, gray, gray]
-        }
+fn text_target(id: ThemeId, low_vision: bool) -> f32 {
+    if low_vision {
+        LOW_VISION_TARGET
+    } else {
+        id.contrast_target()
     }
+}
+
+fn tint_index(tint: CardFaceTint) -> usize {
+    CardFaceTint::ALL
+        .iter()
+        .position(|&other| other == tint)
+        .unwrap_or(0)
+}
+
+fn assemble(
+    id: ThemeId,
+    depth: ColorDepth,
+    vision: ColorVision,
+    low_vision: bool,
+    base: Palette,
+    palette: Palette,
+    custom: Option<Palette>,
+) -> Theme {
+    let target = text_target(id, low_vision);
+    let resolved = resolve::resolve_palette(&palette, depth, target);
+    let resolved_suits = face::resolved_suits(&palette, &resolved, vision, depth, target);
+    Theme {
+        id,
+        depth,
+        vision,
+        low_vision,
+        base,
+        palette,
+        resolved,
+        resolved_suits,
+        custom,
+    }
+}
+
+fn back_theme(id: ThemeId, depth: ColorDepth, low_vision: bool) -> Theme {
+    static CACHE: [OnceLock<Theme>; BACK_THEME_COUNT] =
+        [const { OnceLock::new() }; BACK_THEME_COUNT];
+    let theme = match id {
+        ThemeId::Dracula => 1,
+        _ => 0,
+    };
+    let depth_index = match depth {
+        ColorDepth::Ansi16 => 0,
+        ColorDepth::Ansi256 => 1,
+        ColorDepth::TrueColor => 2,
+    };
+    let slot = theme * 6 + depth_index * 2 + usize::from(low_vision);
+    let target = match id {
+        ThemeId::Dracula => ThemeId::Dracula,
+        _ => ThemeId::Monokai,
+    };
+    *CACHE[slot].get_or_init(|| Theme::new(target, depth).with_low_vision(low_vision))
 }
 
 impl Theme {
@@ -141,11 +191,9 @@ impl Theme {
     }
 
     fn token_rgb(&self, token: Token) -> [u8; 3] {
-        let swatch = self.palette.swatch(token);
-        let [r, g, b] = swatch.rgb;
+        let swatch = self.resolved.swatch(token);
         match self.depth {
-            ColorDepth::TrueColor => swatch.rgb,
-            ColorDepth::Ansi256 => ansi256_rgb(ansi::rgb_to_ansi256(r, g, b)),
+            ColorDepth::TrueColor | ColorDepth::Ansi256 => swatch.rgb,
             ColorDepth::Ansi16 => ansi::ansi16_rgb(swatch.ansi16).unwrap_or(swatch.rgb),
         }
     }
@@ -153,15 +201,7 @@ impl Theme {
     /// Resolves built-in `id` for a terminal of the given color depth.
     pub fn new(id: ThemeId, depth: ColorDepth) -> Self {
         let base = id.palette();
-        Self {
-            id,
-            depth,
-            vision: ColorVision::Normal,
-            low_vision: false,
-            base,
-            palette: base,
-            custom: None,
-        }
+        assemble(id, depth, ColorVision::Normal, false, base, base, None)
     }
 
     /// Resolves `id` with an optional user-defined `custom` palette. Falls back to `Dark` when
@@ -172,15 +212,15 @@ impl Theme {
             (ThemeId::Custom, None) => (ThemeId::Dark, ThemeId::Dark.palette()),
             (other, _) => (other, other.palette()),
         };
-        Self {
-            id: effective_id,
+        assemble(
+            effective_id,
             depth,
-            vision: ColorVision::Normal,
-            low_vision: false,
+            ColorVision::Normal,
+            false,
             base,
-            palette: base,
+            base,
             custom,
-        }
+        )
     }
 
     /// Whether a valid user theme is loaded and offered as `Custom`.
@@ -200,25 +240,41 @@ impl Theme {
 
     /// This theme with its meaning tokens adapted for `vision`.
     pub fn with_color_vision(&self, vision: ColorVision) -> Self {
-        Self {
+        let palette = palette_for(self.id, self.base, vision, self.low_vision);
+        assemble(
+            self.id,
+            self.depth,
             vision,
-            palette: palette_for(self.id, self.base, vision, self.low_vision),
-            ..*self
-        }
+            self.low_vision,
+            self.base,
+            palette,
+            self.custom,
+        )
     }
 
     /// This theme with low-vision contrast (7:1 for every text pair, no dim text) enabled or off.
     pub fn with_low_vision(&self, low_vision: bool) -> Self {
-        Self {
+        let palette = palette_for(self.id, self.base, self.vision, low_vision);
+        assemble(
+            self.id,
+            self.depth,
+            self.vision,
             low_vision,
-            palette: palette_for(self.id, self.base, self.vision, low_vision),
-            ..*self
-        }
+            self.base,
+            palette,
+            self.custom,
+        )
     }
 
-    /// The resolved palette.
+    /// The effective palette of the theme before resolution for its color depth.
     pub fn palette(&self) -> &Palette {
         &self.palette
+    }
+
+    /// The palette resolved for the theme's color depth. At 256 colors its RGB values are the
+    /// chosen fixed ANSI-256 colors; at true color and 16 colors it equals [`Self::palette`].
+    pub fn resolved_palette(&self) -> &Palette {
+        &self.resolved
     }
 
     /// Which theme this is.
@@ -228,12 +284,12 @@ impl Theme {
 
     /// Whether the board draws a one-cell frame around the playing field in this theme.
     pub fn field_edge(&self) -> bool {
-        self.palette.field_edge
+        self.resolved.field_edge
     }
 
     /// The color to emit for a token.
     pub fn color(&self, token: Token) -> Color {
-        self.palette.swatch(token).resolve(self.depth)
+        self.resolved.swatch(token).resolve(self.depth)
     }
 
     /// A style with the given foreground and background tokens.
@@ -271,24 +327,29 @@ impl Theme {
     /// This theme with its felt replaced by the felt of `colour` (or the shade of it that passes the
     /// contrast tests here). Every token of the table, the texture and the cards on it follow.
     pub fn with_table(&self, colour: TableColour) -> Self {
-        let target = if self.low_vision {
-            7.0
-        } else {
-            self.id.contrast_target()
-        };
+        let target = text_target(self.id, self.low_vision);
         let felt = table::felt_with_target(target, &self.palette, colour);
-        Self {
-            palette: Palette {
-                table: felt.swatch,
-                ..self.palette
-            },
-            ..*self
-        }
+        let palette = Palette {
+            table: felt.swatch,
+            ..self.palette
+        };
+        assemble(
+            self.id,
+            self.depth,
+            self.vision,
+            self.low_vision,
+            self.base,
+            palette,
+            self.custom,
+        )
     }
 
     /// The fill and suit style of a face-up card for `tint`. `suit` is the token of its suit color,
     /// `CardRed` or `CardBlack`; `Theme` gives the same style as the theme's own face tokens.
     pub fn card_face_style(&self, tint: CardFaceTint, suit: Token) -> Style {
+        if tint == CardFaceTint::Theme {
+            return self.style(suit, Token::CardFace);
+        }
         let colors = face::face_colors(tint, &self.palette);
         let ink = if suit == Token::CardBlack {
             colors.black
@@ -310,7 +371,11 @@ impl Theme {
             };
             return self.card_face_style(tint, token);
         }
-        let colors = face::suit_colors(tint, &self.palette, self.vision);
+        let colors = if self.depth == ColorDepth::Ansi256 {
+            self.resolved_suits[tint_index(tint)]
+        } else {
+            face::suit_colors(tint, &self.palette, self.vision)
+        };
         Style::new()
             .fg(colors.for_suit(suit).resolve(self.depth))
             .bg(colors.face.resolve(self.depth))
@@ -325,12 +390,12 @@ impl Theme {
     ) -> Style {
         match card_back {
             CardBack::Theme => self.style(mark, background),
-            CardBack::Monokai => Theme::new(ThemeId::Monokai, self.depth)
-                .with_low_vision(self.low_vision)
-                .style(mark, background),
-            CardBack::Dracula => Theme::new(ThemeId::Dracula, self.depth)
-                .with_low_vision(self.low_vision)
-                .style(mark, background),
+            CardBack::Monokai => {
+                back_theme(ThemeId::Monokai, self.depth, self.low_vision).style(mark, background)
+            }
+            CardBack::Dracula => {
+                back_theme(ThemeId::Dracula, self.depth, self.low_vision).style(mark, background)
+            }
         }
     }
 }

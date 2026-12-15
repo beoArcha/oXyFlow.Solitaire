@@ -9,7 +9,7 @@ fn channel_to_linear(c: u8) -> f32 {
     }
 }
 
-fn relative_luminance(rgb: [u8; 3]) -> f32 {
+pub(super) fn relative_luminance(rgb: [u8; 3]) -> f32 {
     let r = channel_to_linear(rgb[0]);
     let g = channel_to_linear(rgb[1]);
     let b = channel_to_linear(rgb[2]);

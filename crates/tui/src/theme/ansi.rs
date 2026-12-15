@@ -51,6 +51,26 @@ pub const fn ansi16_rgb(color: Color) -> Option<[u8; 3]> {
 
 const CUBE_LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
 
+/// Reference RGB value of an ANSI 256-color index, matching the SVG/PNG exporter.
+#[must_use]
+pub fn ansi256_rgb(index: u8) -> [u8; 3] {
+    match index {
+        0..=15 => ANSI16_REFERENCE[usize::from(index)],
+        16..=231 => {
+            let cube = usize::from(index - 16);
+            [
+                CUBE_LEVELS[cube / 36],
+                CUBE_LEVELS[(cube / 6) % 6],
+                CUBE_LEVELS[cube % 6],
+            ]
+        }
+        232..=255 => {
+            let gray = 8 + (index - 232) * 10;
+            [gray, gray, gray]
+        }
+    }
+}
+
 const fn squared_distance(r1: u8, g1: u8, b1: u8, r2: u8, g2: u8, b2: u8) -> u32 {
     let dr = r1 as i32 - r2 as i32;
     let dg = g1 as i32 - g2 as i32;
