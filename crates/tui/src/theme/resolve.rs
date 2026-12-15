@@ -144,8 +144,10 @@ fn choose_ground_move(
     }
 }
 
-fn ground_move_cost(origin: [u8; 3], current: u8, candidate: u8) -> u64 {
-    dist_sq(origin, ansi256_rgb(candidate)) - dist_sq(origin, ansi256_rgb(current))
+fn ground_move_cost(origin: [u8; 3], current: u8, candidate: u8) -> i64 {
+    let candidate_cost = dist_sq(origin, ansi256_rgb(candidate));
+    let current_cost = dist_sq(origin, ansi256_rgb(current));
+    candidate_cost as i64 - current_cost as i64
 }
 
 fn ensure_ground_headroom(

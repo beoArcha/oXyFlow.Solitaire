@@ -122,6 +122,61 @@ fn every_card_face_pair_reaches_its_target_on_resolved_true_color_and_256_colors
 }
 
 #[test]
+fn a_custom_palette_with_a_closer_ground_candidate_does_not_panic_and_keeps_limits_or_falls_back() {
+    let mut palette = ThemeId::Light.palette();
+    let light = super::palette::swatch(172, 172, 172, Color::White);
+    let black = super::palette::swatch(0, 0, 0, Color::Black);
+    let white = super::palette::swatch(255, 255, 255, Color::White);
+    let table = super::palette::swatch(90, 90, 90, Color::Black);
+    palette.set(Token::Background, light);
+    palette.set(Token::Surface, light);
+    palette.set(Token::Text, black);
+    palette.set(Token::TextMuted, black);
+    palette.set(Token::Accent, black);
+    palette.set(Token::Border, black);
+    palette.set(Token::BorderFocus, black);
+    palette.set(Token::FocusFg, white);
+    palette.set(Token::FocusBg, black);
+    palette.set(Token::Error, black);
+    palette.set(Token::Success, black);
+    palette.set(Token::Table, table);
+    palette.set(Token::TableText, white);
+    palette.set(Token::Slot, white);
+    palette.set(Token::CardFace, white);
+    palette.set(Token::CardBack, black);
+    palette.set(Token::CardBackMark, white);
+    palette.set(Token::CardRed, black);
+    palette.set(Token::CardBlack, black);
+    palette.set(Token::Target, white);
+    palette.set(Token::Selection, white);
+    palette.set(Token::Hint, white);
+    palette.set(Token::AuraFocus, white);
+    palette.set(Token::AuraCarry, white);
+    palette.field_edge = false;
+    assert!(validate_contrast(&palette, 4.5).is_ok());
+    let theme = Theme::for_settings(ThemeId::Custom, Some(palette), ColorDepth::Ansi256);
+    let logical = *theme.palette();
+    let resolved = *theme.resolved_palette();
+    let nearest = Token::ALL.iter().all(|&token| {
+        let [r, g, b] = logical.swatch(token).rgb;
+        resolved.swatch(token).rgb == ansi::ansi256_rgb(ansi::rgb_to_ansi256(r, g, b))
+    });
+    let keeps_limits =
+        TEXT_PAIRS.iter().all(|&(fg, bg)| {
+            contrast_ratio(resolved.swatch(fg).rgb, resolved.swatch(bg).rgb) >= 4.5
+        }) && GRAPHIC_PAIRS.into_iter().chain(MARK_PAIRS).all(|(fg, bg)| {
+            contrast_ratio(resolved.swatch(fg).rgb, resolved.swatch(bg).rgb) >= 3.0
+        }) && {
+            let (fg, bg) = resolved.field_edge_pair();
+            contrast_ratio(resolved.swatch(fg).rgb, resolved.swatch(bg).rgb) >= 3.0
+        };
+    assert!(
+        nearest || keeps_limits,
+        "a custom palette must keep the limits or fall back to nearest colors"
+    );
+}
+
+#[test]
 fn a_palette_that_cannot_keep_its_limits_falls_back_to_nearest_256_colors_without_panicking() {
     let palette = ThemeId::Dark.palette();
     let impossible_target = 22.0;
