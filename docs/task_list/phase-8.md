@@ -1794,10 +1794,10 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Files:** `crates/tui/src/theme/**`, `assets/themes/*.toml` (only if a 16-color choice has to move), `docs/tech/{architecture,ui-inventory}.md`
 - **Problem:** with 16 named colors some pairs stay under their limit: Tritanopia Light, Accent 2.80, Success 2.47 and
   FocusFg on FocusBg 2.80; Monochrome Light, Border on Surface 1.26; the fixed card reds on a White face 5.15 and on a Light
-  gray face 4.09. The low-vision limit of 7:1 cannot be reached with the named colors at all (High contrast, Error 5.88 and
+  gray face 4.09. The low-vision limit of 7:1 is not reached by every named-color pair (High contrast, Error 5.88 and
   CardRed on CardFace 5.15). Nothing tells the player.
 - **Fix:** first choose, in the plan, between other named colors for the pairs that can pass, and a documented exception list for
-  the pairs that cannot, which the tests read instead of lowering a limit. Low vision with 16 colors gets the second.
+  the pairs that cannot, which the tests read instead of lowering a limit; low-vision pairs follow the same per-pair choice.
 - **Acceptance:** the pair tests run on the resolved 16 colors of every built-in theme with the color-vision modes and low vision;
   every pair passes or is named in the exception list with its reason; architecture.md names the list; pictures of Tritanopia
   Light and Monochrome Light with 16 colors in the PR.
@@ -2193,7 +2193,7 @@ The translations are best after O-160, P8-67, P8-72 and P8-73, which still chang
 - **Files:** `assets/cards/fronts/portuguese/style.toml` (new), `locales/*/cards.toml` (the style name key)
 - **Shared files:** `locales/en-US/cards.toml`, `locales/pl-PL/cards.toml`
 - **Scope:** the last new card style of the plan: the Portuguese suits Copas, Espadas, Ouros and Paus, with the court
-  labels Valete, Dama and Rei. The names and labels are checked against a cited source named in the PR. The same rules as
+  labels Sota, Cavalo and Rei (S, C, R; the owner's choice of 2026-12-15, as in Portuguese-suited packs, in place of Valete, Dama and Rei). The names and labels are checked against a cited source named in the PR. The same rules as
   P4-08.
 - **Acceptance:** the same tests as P4-08; the cited source is in the PR description; both locales carry the style name.
 
