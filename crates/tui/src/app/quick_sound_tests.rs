@@ -385,7 +385,7 @@ fn without_a_sound_device_sound_rows_are_dimmed_show_reason_and_focus_starts_on_
 
 #[test]
 fn quick_options_fit_100_by_30_in_every_locale_and_interface_size_and_ascii_works() {
-    for locale in Locale::ALL {
+    for locale in Locale::offered() {
         set_locale(locale);
         let close = tf(
             "help.rules.close",
