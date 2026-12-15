@@ -158,8 +158,8 @@ fn full_screen_active_explains_deferred_resize_in_settings() {
 }
 
 #[test]
-fn all_nine_locales_fit_window_size_choices_at_100_by_30() {
-    assert_eq!(Locale::ALL.len(), 9);
+fn all_sixteen_locales_fit_window_size_choices_at_100_by_30() {
+    assert_eq!(Locale::ALL.len(), 16);
     let (mut h, _) = owned_classic(FullScreen::Off);
     h.resize(100, 30);
     focus_in_tab(&mut h, Tab::Screen, Field::WindowSize);

@@ -1,0 +1,99 @@
+[app]
+title = "oXySol"
+tagline = "Ultimate Office Solitaire for the terminal"
+
+[menu]
+title = "Main menu"
+new_game = "New game"
+settings = "Settings"
+quit = "Quit"
+
+[select]
+title = "Choose a game"
+undo_hint = "{key} or a click switches undo on or off for the next game"
+slow_search = "{variant}  (the search can take long)"
+no_search = "{variant}  (no search for winnable deals)"
+
+[variant]
+klondike_one = "Klondike, Draw 1"
+klondike_three = "Klondike, Draw 3"
+spider_one = "Spider, 1 suit"
+spider_two = "Spider, 2 suits"
+spider_four = "Spider, 4 suits"
+free_cell = "FreeCell"
+bakers_game = "Baker's Game"
+eight_off = "Eight Off"
+seahaven_towers = "Seahaven Towers"
+pyramid_relaxed = "Pyramid, Relaxed"
+pyramid_classic = "Pyramid, Classic"
+yukon_classic = "Yukon"
+yukon_russian = "Russian Solitaire"
+yukon_alaska = "Alaska"
+yukon_moosehide = "Moosehide"
+yukon_australian = "Australian"
+scorpion_classic = "Scorpion"
+scorpion_wasp = "Wasp"
+scorpion_three_blind_mice = "Three Blind Mice"
+golf = "Golf"
+tri_peaks = "TriPeaks"
+
+[settings]
+title = "Settings"
+
+[size]
+title = "Terminal too small"
+current = "Current size: {width} x {height}"
+required = "Required size: {width} x {height}"
+hint = "Enlarge the window or zoom out: Ctrl+Minus (Cmd+Minus on a Mac). Press q to quit."
+
+[dialog]
+ok = "OK"
+yes = "Yes"
+no = "No"
+help_title = "Help"
+pause_title = "Paused"
+pause_body = "Press Esc to continue."
+win_title = "You won"
+win_body = "The game is solved."
+win_moves = "Moves: {moves}"
+win_mute_now = "Mute now [{key}]"
+win_muted_now = "Muted now"
+win_mute_now_plain = "Mute now"
+win_mute_always = "Mute always [{key}]"
+win_mute_always_plain = "Mute always"
+win_sound_on = "Win sound on [{key}]"
+win_skip = "Skip [{key}]"
+win_sound_off = "Sound is off in Settings."
+win_footer_focus = "{keys}: focus"
+win_footer_select = "{key}: select"
+win_footer_nav = "{keys}: control"
+win_footer_slider = "{arrows}: volume  {select}: toggle"
+win_footer_volume = "{keys}: volume"
+win_footer_skip = "{key}: skip"
+win_footer_close = "{key}: close"
+alert_title = "Notice"
+confirm_title = "Please confirm"
+
+[search]
+title = "Searching for a winnable deal"
+running = "Looking for a winnable deal of {variant}..."
+progress = "Seeds tried: {tried} of {cap}"
+slow = "This game is rarely proven winnable, so the search can take long."
+escape = "Esc cancels the search."
+capped = "No winnable deal was found in {cap} seeds."
+capped_offer = "Play the best candidate, whose winnability is unknown, or keep searching?"
+capped_offer_none = "None of the seeds could be played as unknown. Keep searching?"
+play_unproven = "Play as unknown"
+more = "Keep searching"
+cancel = "Cancel"
+
+[error]
+storage = "Saving to the database failed. The game continues without saving."
+settings_load = "Stored settings could not be read. Defaults are used."
+resume = "The saved game could not be restored."
+
+[celebration]
+drum_roll_1 = "Steady drum roll"
+drum_roll_2 = "Grand cymbal crash"
+trumpets_1 = "Royal trumpet salute"
+trumpets_2 = "Bright fanfare"

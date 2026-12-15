@@ -46,6 +46,21 @@ fn focused_label(h: &mut Harness) -> Option<String> {
     })
 }
 
+#[test]
+fn turkish_search_matches_the_dotted_capital_but_not_the_dotless_one() {
+    use oxysol_core::{Catalog, SuitCount};
+
+    use super::rows::{build, items};
+
+    crate::i18n::set_locale(crate::i18n::Locale::TrTr);
+    let spider = Variant::Spider(SuitCount::One);
+    let dotted = items(&build(Catalog::STANDARD, &[], &[], "SPİDER"));
+    let dotless = items(&build(Catalog::STANDARD, &[], &[], "SPIDER"));
+    crate::i18n::set_locale(crate::i18n::Locale::EnUs);
+    assert!(dotted.contains(&spider), "{dotted:?}");
+    assert!(!dotless.contains(&spider), "{dotless:?}");
+}
+
 fn first_word(variant: Variant) -> String {
     label_of(variant)
         .split([' ', ','])

@@ -271,3 +271,45 @@ fn pile_rendering_with_marks_for_every_variant_is_all_wgl4() {
         assert_buffer_wgl4(&buf);
     }
 }
+
+#[test]
+fn the_seven_new_languages_against_the_classic_console_set() {
+    use crate::i18n::Locale;
+
+    for text in [
+        "čeština ďěňřšťž ČĎĚŇŠŤŽ",
+        "svenska åäö ÅÄÖ",
+        "Türkçe ğıİşş ĞI",
+        "Bahasa Indonesia",
+        "Română",
+    ] {
+        for ch in text.chars() {
+            assert!(is_wgl4(ch), "{text:?} has non-WGL4 char {ch:?}");
+        }
+    }
+    for ch in ['ș', 'ț', 'Ș', 'Ț', '简', '日'] {
+        assert!(!is_wgl4(ch), "{ch:?} should be outside WGL4");
+    }
+    for locale in [
+        Locale::CsCz,
+        Locale::SvSe,
+        Locale::TrTr,
+        Locale::IdId,
+        Locale::RoRo,
+    ] {
+        for ch in locale.own_name().chars() {
+            assert!(
+                is_wgl4(ch),
+                "{} own_name has non-WGL4 char {ch:?}",
+                locale.id()
+            );
+        }
+    }
+    for locale in [Locale::ZhCn, Locale::JaJp] {
+        assert!(
+            locale.own_name().chars().any(|ch| !is_wgl4(ch)),
+            "{} own_name should be outside WGL4",
+            locale.id()
+        );
+    }
+}

@@ -1,0 +1,81 @@
+# Strings of the statistics screen: the summary per game, the history list and copying a seed.
+label = "Statistics"
+title = "Statistics"
+footer_list = "Up Down Select"
+footer_focus = "Tab Buttons"
+footer_replay = "Enter Play again"
+footer_copy = "c Copy seed"
+footer_check = "w Check"
+footer_check_all = "W Check all"
+footer_back = "Esc Back"
+empty = "No games played yet. Start one from the main menu."
+load_failed = "The game history could not be read."
+position = "Game {current} of {total}"
+copied = "Seed {seed} copied"
+copy_failed = "Could not copy the seed — it is shown here: {seed}"
+
+[mode]
+undo = "undo"
+no_undo = "no undo"
+
+[outcome]
+won = "Won"
+abandoned = "Abandoned"
+open = "In progress"
+
+[summary]
+game = "Game"
+played = "Played"
+won = "Won"
+clean = "No restart"
+rate = "Win rate"
+best_time = "Best time"
+fewest_moves = "Fewest moves"
+streak = "Streak"
+longest = "Best streak"
+assisted = "Assisted"
+
+[history]
+title_utc = "History, newest first, times in UTC"
+title_local = "History, newest first, local time"
+date = "Date"
+variant = "Game"
+seed = "Seed"
+outcome = "Result"
+time = "Time"
+moves = "Moves"
+restarts = "Restarts"
+winnable = "Winnable"
+winnable_short = "Win?"
+
+[legend]
+winnable = "winnable"
+unwinnable = "not winnable"
+unknown = "unknown"
+unchecked = "not checked"
+
+[winnable]
+yes = "yes"
+no = "no"
+unknown = "unknown"
+
+[button]
+replay = "Play this seed again"
+copy = "Copy seed"
+back = "Back"
+check = "Check"
+check_all = "Check all"
+
+[check]
+hint = "w: check this game   W: check all unchecked"
+running = "Checking winnable: {done} of {total}"
+finished = "Winnable check finished ({total})"
+already = "This game is already checked"
+nothing = "Every game is already checked"
+
+[assist]
+share = "Quick moves: {auto} of {total} ({share}%)"
+failed = "missed {failed}"
+run = "best run {run}"
+finish = "auto-finish {finish}"
+tag = "assisted"

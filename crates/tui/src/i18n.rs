@@ -154,6 +154,24 @@ pub fn tn(key: &str, count: usize, params: &[(&str, &str)]) -> String {
     counted(catalog(locale()), catalog(Locale::EnUs), key, form, &all)
 }
 
+/// The text folded for a case-insensitive search in `locale`. Turkish keeps its two dotted
+/// and dotless letters apart: `I` folds to `ı` and `İ` to `i`, where the default Unicode
+/// folding sends `I` to `i` and `İ` to `i` with a combining dot above.
+pub fn fold_search(text: &str, locale: Locale) -> String {
+    if locale != Locale::TrTr {
+        return text.to_lowercase();
+    }
+    let mut folded = String::with_capacity(text.len());
+    for ch in text.chars() {
+        match ch {
+            'I' => folded.push('ı'),
+            'İ' => folded.push('i'),
+            other => folded.extend(other.to_lowercase()),
+        }
+    }
+    folded
+}
+
 #[cfg(test)]
 mod fallback_tests;
 #[cfg(test)]
