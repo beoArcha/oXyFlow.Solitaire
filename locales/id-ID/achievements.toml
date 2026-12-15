@@ -1,110 +1,110 @@
 # Strings of the achievements screen and achievement unlock notices.
-title = "Achievements"
-earned_count = "{earned} of {total} earned"
-empty = "No achievements are defined."
-load_failed = "The achievements could not be read."
+title = "Prestasi"
+earned_count = "{earned} dari {total} diraih"
+empty = "Tidak ada prestasi yang ditetapkan."
+load_failed = "Prestasi tidak dapat dibaca."
 
 [header]
-achievement = "Achievement"
-condition = "Condition"
-status_utc = "Earned (UTC)"
-status_local = "Earned (local)"
+achievement = "Prestasi"
+condition = "Syarat"
+status_utc = "Diraih (UTC)"
+status_local = "Diraih (lokal)"
 
 [status]
-not_yet = "Not yet"
+not_yet = "Belum"
 
 [button]
-back = "Back"
+back = "Kembali"
 
 [footer]
-scroll = "Up Down Scroll"
-button = "Button"
-list = "List"
-back = "Back"
+scroll = "Atas Bawah Gulir"
+button = "Tombol"
+list = "Daftar"
+back = "Kembali"
 
 [notice]
-earned = "Achievement: {name}"
+earned = "Prestasi: {name}"
 
 [item.first_game]
-name = "First game"
-condition = "Start your first game"
+name = "Permainan pertama"
+condition = "Mulai permainan pertama Anda"
 
 [item.first_win]
-name = "First win"
-condition = "Win a game"
+name = "Kemenangan pertama"
+condition = "Menangkan satu permainan"
 
 [item.first_restart]
-name = "First restart"
-condition = "Restart a game"
+name = "Mulai ulang pertama"
+condition = "Mulai ulang satu permainan"
 
 [item.win_after_restart]
-name = "Win after restart"
-condition = "Win a game after restarting"
+name = "Menang setelah mulai ulang"
+condition = "Menangkan setelah mulai ulang"
 
 [item.ten_wins]
-name = "Ten wins"
-condition = "Win 10 games"
+name = "Sepuluh kemenangan"
+condition = "Menangkan 10 permainan"
 
 [item.klondike_family_won]
-name = "Klondike family won"
-condition = "Win every Klondike variant"
+name = "Keluarga Klondike dimenangkan"
+condition = "Menangkan setiap varian Klondike"
 
 [item.spider_family_won]
-name = "Spider family won"
-condition = "Win every Spider variant"
+name = "Keluarga Laba-laba dimenangkan"
+condition = "Menangkan setiap varian Laba-laba"
 
 [item.free_cell_family_won]
-name = "FreeCell family won"
-condition = "Win every FreeCell variant"
+name = "Keluarga FreeCell dimenangkan"
+condition = "Menangkan setiap varian FreeCell"
 
 [item.pyramid_family_won]
-name = "Pyramid family won"
-condition = "Win every Pyramid variant"
+name = "Keluarga Piramida dimenangkan"
+condition = "Menangkan setiap varian Piramida"
 
 [item.yukon_family_won]
-name = "Yukon family won"
-condition = "Win every Yukon variant"
+name = "Keluarga Yukon dimenangkan"
+condition = "Menangkan setiap varian Yukon"
 
 [item.scorpion_family_won]
-name = "Scorpion family won"
-condition = "Win every Scorpion variant"
+name = "Keluarga Kalajengking dimenangkan"
+condition = "Menangkan setiap varian Kalajengking"
 
 [item.golf_family_won]
-name = "Golf family won"
-condition = "Win every Golf variant"
+name = "Keluarga Golf dimenangkan"
+condition = "Menangkan setiap varian Golf"
 
 [item.tri_peaks_family_won]
-name = "TriPeaks family won"
-condition = "Win every TriPeaks variant"
+name = "Keluarga TriPeaks dimenangkan"
+condition = "Menangkan setiap varian TriPeaks"
 
 [item.every_variant_started]
-name = "Every variant started"
-condition = "Start every variant at least once"
+name = "Setiap varian dimulai"
+condition = "Mulai setiap varian minimal sekali"
 
 [item.win_streak_3]
-name = "Three wins in a row"
-condition = "Win 3 games in a row"
+name = "Tiga kemenangan beruntun"
+condition = "Menangkan 3 permainan beruntun"
 
 [item.win_streak_5]
-name = "Five wins in a row"
-condition = "Win 5 games in a row"
+name = "Lima kemenangan beruntun"
+condition = "Menangkan 5 permainan beruntun"
 
 [item.win_streak_10]
-name = "Ten wins in a row"
-condition = "Win 10 games in a row"
+name = "Sepuluh kemenangan beruntun"
+condition = "Menangkan 10 permainan beruntun"
 
 [item.fifty_wins]
-name = "Fifty wins"
-condition = "Win 50 games"
+name = "Lima puluh kemenangan"
+condition = "Menangkan 50 permainan"
 
 [item.hundred_wins]
-name = "A hundred wins"
-condition = "Win 100 games"
+name = "Seratus kemenangan"
+condition = "Menangkan 100 permainan"
 
 [item.five_hundred_wins]
-name = "Five hundred wins"
-condition = "Win 500 games"
+name = "Lima ratus kemenangan"
+condition = "Menangkan 500 permainan"
 
 [item.win_without_help]
-name = "Win without help"
-condition = "Win a game without a hint or an undo"
+name = "Menang tanpa bantuan"
+condition = "Menang tanpa petunjuk atau urungkan"

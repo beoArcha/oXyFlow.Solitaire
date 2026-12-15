@@ -1,0 +1,68 @@
+# Romanian Glossary (ro-RO)
+
+Romanian texts in oXySol must use this glossary for consistency. The translation follows
+`locales/en-US` at commit `8b2b95d59777794c95144c49f6116a8fa083a05a` (P9-05); P9-29 uses that
+commit to find every English text that changed after it.
+
+| English | Romanian | Notes |
+|---|---|---|
+| foundation | fundație | Grămada de destinație de la as la rege, pe culori; în Spider și Scorpion primește secvențe întregi de la rege la as, în Piramidă cărțile eliminate (Plural: fundații) |
+| tableau / column | coloană | Grămada de jucat de pe masă (Plural: coloane) |
+| stock | pachet | Sursa cărților trase; `deals_left` = `Împărțiri rămase` |
+| waste | grămadă | Grămada cărților întoarse din pachet; `pile` în mesaje = `grămadă` |
+| free cell | celulă liberă | Locul temporar din FreeCell (Plural: celule libere) |
+| reserve | rezervă | Cele două locuri de rezervă din Three Blind Mice |
+| run | secvență | Grup ordonat de cărți mutate împreună; `streak` în statistici = `serie` |
+| run size | mărimea secvenței | Numărul de cărți mutate împreună |
+| deal (noun) / deal (verb) | mână / a împărți | Mâna dată = `mână`; verbul = `împarte`; împărțirile din pachet = `împărțiri` |
+| restart (a game) | repornire / repornește | Antet: `Reporniri {count}`; buton: `Repornește`; istoric: `Reporn.`; statistică: `Fără reporniri` |
+| no restart | fără repornire | Coloana din statistici: `Fără reporniri` |
+| best time | timp optim | Coloana din statistici |
+| fewest moves | min. mutări | Coloana din statistici, prescurtată pentru 100 de coloane |
+| win rate | rată câșt. | Coloana din statistici |
+| no undo | fără anulare / anulează | Titlu și statistici: `Fără anulare`; buton: `Anulează`; tip de joc: `(anulare)` / `(fără anulare)` |
+| hints and help | indicii și ajutor | Grup în setări |
+| target marks | marcaje țintă | Marcajele destinațiilor valide |
+| quick options | opțiuni rapide | Panoul de opțiuni din joc |
+| face-up / face-down | cu fața în sus / cu fața în jos | Scurt în texte înguste: `descoperită` / `întoarsă`; a întoarce = `întoarce` |
+| pick up / drop / put back | ridică / lasă / pune înapoi | Acțiuni cu cărțile |
+| undo / redo | anulează / refă | Anularea sau refacerea unei mutări |
+| seed | sămânță | Numărul care determină împărțirea |
+| hint | indiciu | Sugestie de mutare |
+| quick move | mutare rapidă | Trimite cartea direct la cea mai bună destinație |
+| winnable / not winnable / unknown | câștigabil / necâștigabil / necunoscut | Rezultatul solverului; `not checked` = `neverificat` |
+| check (winnability) | verifică | `w: Verifică`, `Verificare câștigabilitate` |
+| rejected move | Mutare nepermisă: … | Prefixul tuturor `board.error.*`; mesajul are cel mult 40 de coloane |
+| move | mutare | Mutarea jucătorului |
+| rank | rang | Rangul cărții; `one rank higher or lower` = `cu un rang mai mare sau mai mic` |
+| value (Pyramid) | valoare | As 1, valet 11, damă 12, rege 13 |
+| suit | culoare | Treflă, caro, inimă, pică; culoarea cărții = `roșu` / `negru` |
+| ace / jack / queen / king | as / valet / damă / rege | Abrevieri pe cărți: `A`, `V`, `D`, `R` |
+| clubs / diamonds / hearts / spades | treflă / caro / inimă / pică | Forma din numele cărții: `{rank} de {suit}`, ex. `6 de treflă` |
+| draw 1 / draw 3 | 1 carte / 3 cărți | Modul de tragere din Klondike |
+| pass (through the stock) | tură | `3 ture prin pachet`, `Tura {pass} din {total}` |
+| Spider / Pyramid | Spider / Piramidă | Piramidă tradus; Spider neschimbat |
+| Scorpion / Wasp / Three Blind Mice | Scorpion / Viespe / Trei șoareci orbi | Nume de jocuri |
+| Klondike / FreeCell / Yukon / Golf / TriPeaks | Klondike / FreeCell / Yukon / Golf / TriPeaks | Neschimbate |
+| Relaxed / Classic | Relaxat / Clasic | Tipurile Piramidei |
+| Russian Solitaire / Australian Patience | Solitaire rusesc / Paciență australiană | Numele traduse |
+| Baker's Game / Eight Off / Seahaven Towers / Alaska / Moosehide | Baker's Game / Eight Off / Seahaven Towers / Alaska / Moosehide | Neschimbate |
+| tab (UI) | filă | Fila din interfață (tasta: Tab) |
+| dock (help window) | fixează | Fixarea ferestrei de ajutor; părțile `stânga`, `centru`, `dreapta` |
+| pause | pauză | `Pauză` = Paused |
+| achievements | realizări | Ecran și notificări |
+| low vision | vedere scăzută | Modul cu contrast mare |
+| theme | temă | Schema de culori |
+| title-bar short pile codes | C / F / CL / RE / R | Coloană, fundație, celulă liberă, rezervă, rândul piramidei (`C10`, `F1`, `CL2`, `RE1`, `R3.4`) |
+| every new text | — | Păstrat scurt pentru lățimea ecranului; `board.error.*` și `board.status.*` au cel mult 40 de coloane |
+
+## Sources
+
+- Romanian Wikipedia, *Carte de joc* (https://ro.wikipedia.org/wiki/Carte_de_joc):
+  the French suits (inimă, romb/caro, treflă, pică) and the court cards.
+- Romanian Wikipedia, *FreeCell* (https://ro.wikipedia.org/wiki/FreeCell): pachet, coloane,
+  sloturi libere and fundații (`mutarea tuturor cărților ... pe cele patru fundații`).
+- dexonline, DEX '09 and DOOM 3 (https://dexonline.ro): entries `treflă`, `pică`, `caro`, `inimă`,
+  `fundație`, `coloană`, `pachet`, `grămadă`, `sămânță`, `secvență`, `întors`, `descoperit`.
+- oXySol's existing glossaries (de-DE, es-ES, fr, it, pt-BR, tr-TR): the row layout and the
+  meaning of each entry.
