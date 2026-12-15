@@ -68,14 +68,14 @@ check_all = "Periksa semua"
 
 [check]
 hint = "w: periksa permainan ini   W: periksa semua yang belum"
-running = "Memeriksa bisa dimenangkan: {done} dari {total}"
+running = "Memeriksa apakah bisa dimenangkan: {done} dari {total}"
 finished = "Pemeriksaan bisa dimenangkan selesai ({total})"
 already = "Permainan ini sudah diperiksa"
 nothing = "Semua permainan sudah diperiksa"
 
 [assist]
 share = "Langkah cepat: {auto} dari {total} ({share}%)"
-failed = "gagal {failed}"
+failed = "terlewat {failed}"
 run = "rentetan {run}"
 finish = "otomatis {finish}"
 tag = "dibantu"
