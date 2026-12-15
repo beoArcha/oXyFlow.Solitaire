@@ -45,6 +45,7 @@ winresource.workspace = true
 [dev-dependencies]
 midly.workspace = true
 oxysol-music.workspace = true
+ratatui.workspace = true
 tempfile.workspace = true
 
 [workspace]

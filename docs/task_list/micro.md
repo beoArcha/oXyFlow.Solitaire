@@ -36,8 +36,8 @@ open, M-28 to M-33, all in phase 9.
 | M-25 | Sound style 1: cues | Small | P6-03 | DONE |
 | M-26 | Sound style 2: cues | Small | P6-03 | DONE |
 | M-27 | Music loops | Small | P6-03 | DONE |
-| M-28 | E2E: Spider and FreeCell | Small | P7-01 | DRAFT |
-| M-29 | E2E: Pyramid and settings | Small | P7-01 | DRAFT |
+| M-28 | E2E: Spider and FreeCell | Small | P7-01 | READY |
+| M-29 | E2E: Pyramid and settings | Small | P7-01 | READY |
 | M-30 | Wiki: installation and requirements | Small | — | replaced by P8-25 |
 | M-31 | Wiki: controls | Small | — | replaced by P9-32 |
 | M-32 | Wiki: decks, themes, sound | Small | — | replaced by P7-02 |
@@ -420,11 +420,26 @@ Count: 12 suit glyphs + 3 court emblems + 10 back glyphs = **25 assigned**; rese
 
 ### M-28, M-29 — Additional E2E scenarios
 
-- **Status:** DRAFT · **Finalized by:** P7-01 (harness API and one worked example)
+- **Status:** READY · **Finalized by:** P7-01
 - **Branch:** `test/M-XX-e2e-<topic>` · **File:** one new file under `tests/e2e/`
 - **Cards:** M-28 — Spider (deal a row, move a run, undo) and FreeCell (cell, foundation, a
   multi-card move, a rejected oversized move). M-29 — Pyramid (a pair, a king, stock passes) and
   settings (language and theme persist across a restart).
+- **Interface:** `tests/e2e/support/harness.rs`, `Harness::new()` (a temporary folder with the real
+  `SqliteStorage` in `oxysol.db`) and `Harness::open_at(folder)` (a new application on the same
+  file, for save/resume). Keys: `press(KeyCode)`, `type_char(c)`, `click(column, row)`,
+  `click_text(needle)`; time: `advance_secs(n)` moves only the harness clock; reading:
+  `lines()`/`text()`/`find(needle)`, `cue_count()`/`cues_since(mark)`, `screen()`, `modal()`,
+  `should_quit()`, `db_file()`.
+  Every new game is dealt from seed 5. Never read the home directory or the wall clock. Assert
+  the concrete state a step names — the header line (`seed 5`, `Moves: N`, `Time M:SS`), the
+  board marks (`app.board().marks()`: focus, selected, targets, hints) and the exact cue
+  sequence — not only that something changed.
+- **Worked example:** `klondike_draw_undo_redo_hint` in `tests/e2e/scenarios.rs`. From the menu:
+  Enter (New game), focus `Klondike, Draw 1`, Enter. The cursor starts on Tableau 1: Right x3,
+  Enter picks Tableau 4 (`marks.selected`, `Carrying:`); Left x3, Enter drops (header `Moves: 1`,
+  cues `CardPick`, `CardPlace`, `CardFlip`); `u` undoes (`Moves: 0`, `Undone.`), `r` redoes, `h`
+  hints (last cue `Hint`, `marks.hints` not empty).
 - **Do:** write the scenarios with the harness, on fixed seeds, by copying the worked example.
 - **Done when:** `cargo test --test e2e` passes.
 

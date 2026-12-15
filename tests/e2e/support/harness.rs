@@ -1,0 +1,269 @@
+//! The in-process harness of decision T-12: the real `App` on a 120 x 40 `TestBackend`, with
+//! `SqliteStorage` in a temporary folder, a recording `Audio` double and a fixed seed. The clock
+//! is an `Instant` base that only the tests advance, so no test depends on real time or on the
+//! home directory.
+
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+use oxysol::storage::SqliteStorage;
+use oxysol_tui::app::DisplayDeps;
+use oxysol_tui::audio::AudioChannel;
+use oxysol_tui::caps::{ColorDepth, TerminalCaps};
+use oxysol_tui::crossterm::event::{
+    KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
+};
+use oxysol_tui::theme::UserTheme;
+use oxysol_tui::{
+    App, Audio, AudioSettings, AudioStatus, Deps, Input, Modal, NullClipboard, NullExporter,
+    NullSolver, Screen, SoundCue, StyleInfo, Zone,
+};
+use ratatui::Terminal;
+use ratatui::backend::TestBackend;
+use tempfile::TempDir;
+
+/// The width of the `TestBackend` every harness draws on.
+const COLS: u16 = 120;
+
+/// The height of the `TestBackend` every harness draws on.
+const ROWS: u16 = 40;
+
+/// The seed every new game is dealt from, whatever in the application asks for a fresh seed.
+const FIXED_SEED: u64 = 5;
+
+/// The name of the database file inside the harness folder.
+const DB_FILE: &str = "oxysol.db";
+
+/// `Audio` double that records every cue it is asked to play, in order, and reports itself ready.
+struct RecordingAudio(Rc<RefCell<Vec<SoundCue>>>);
+
+impl Audio for RecordingAudio {
+    fn status(&self) -> AudioStatus {
+        AudioStatus::Ready
+    }
+
+    fn configure(&mut self, _settings: &AudioSettings) {}
+
+    fn play(&mut self, cue: SoundCue) {
+        self.0.borrow_mut().push(cue);
+    }
+
+    fn stop(&mut self, _channel: AudioChannel) {}
+}
+
+/// The application with its storage, audio double and terminal, driven one input at a time.
+pub(crate) struct Harness {
+    pub(crate) app: App,
+    terminal: Terminal<TestBackend>,
+    now: Instant,
+    #[allow(
+        dead_code,
+        reason = "the folder must live as long as the database inside it; the harness and its folder end with the test"
+    )]
+    dir: Option<TempDir>,
+    db_file: PathBuf,
+    audio: Rc<RefCell<Vec<SoundCue>>>,
+}
+
+impl Harness {
+    /// A harness whose database sits in a new temporary folder, removed when the harness ends.
+    pub(crate) fn new() -> Self {
+        let dir = tempfile::tempdir().expect("a temporary folder for the harness database");
+        let db_file = dir.path().join(DB_FILE);
+        Self::build(db_file, Some(dir))
+    }
+
+    /// A harness on the database file inside `folder`, which the caller keeps alive: dropping
+    /// the harness closes the database but removes nothing.
+    pub(crate) fn open_at(folder: &Path) -> Self {
+        Self::build(folder.join(DB_FILE), None)
+    }
+
+    fn build(db_file: PathBuf, dir: Option<TempDir>) -> Self {
+        let storage = SqliteStorage::open_file(&db_file)
+            .expect("the harness database opens in its temporary folder");
+        let audio = Rc::new(RefCell::new(Vec::new()));
+        let mut app = App::new(Deps {
+            storage: Box::new(storage),
+            audio: Box::new(RecordingAudio(Rc::clone(&audio))),
+            clipboard: Box::new(NullClipboard),
+            exporter: Box::new(NullExporter),
+            caps: TerminalCaps {
+                color: ColorDepth::TrueColor,
+                unicode: true,
+                remote: false,
+            },
+            seeds: Box::new(|| FIXED_SEED),
+            celebration_seed: 0,
+            start_seed: None,
+            sound_styles: vec![
+                StyleInfo {
+                    id: "default".to_owned(),
+                    name: "Default".to_owned(),
+                },
+                StyleInfo {
+                    id: "retro".to_owned(),
+                    name: "Retro".to_owned(),
+                },
+            ],
+            user_theme: UserTheme::Missing,
+            solver: Box::new(NullSolver::default()),
+            display: DisplayDeps::none(),
+            version: env!("OXYSOL_VERSION"),
+            zone: Zone::Utc,
+            catalog: oxysol_core::Catalog::STANDARD,
+        });
+        let mut terminal =
+            Terminal::new(TestBackend::new(COLS, ROWS)).expect("the harness terminal is created");
+        let now = Instant::now();
+        app.handle(Input::Tick, now);
+        terminal
+            .draw(|frame| app.draw(frame))
+            .expect("the harness draws its first frame");
+        Self {
+            app,
+            terminal,
+            now,
+            dir,
+            db_file,
+            audio,
+        }
+    }
+
+    /// The database file of this harness.
+    pub(crate) fn db_file(&self) -> &Path {
+        &self.db_file
+    }
+
+    /// How many cues the audio double has been asked to play so far: a mark for [`Self::cues_since`].
+    pub(crate) fn cue_count(&self) -> usize {
+        self.audio.borrow().len()
+    }
+
+    /// Every cue played since `mark` (see [`Self::cue_count`]), in order.
+    pub(crate) fn cues_since(&self, mark: usize) -> Vec<SoundCue> {
+        self.audio.borrow()[mark..].to_vec()
+    }
+
+    /// The screen behind the modal layer.
+    pub(crate) fn screen(&self) -> Screen {
+        self.app.screen()
+    }
+
+    /// The open modal, if any.
+    pub(crate) fn modal(&self) -> Option<&Modal> {
+        self.app.modal()
+    }
+
+    /// Whether the application asked to quit.
+    pub(crate) fn should_quit(&self) -> bool {
+        self.app.should_quit()
+    }
+
+    /// Hands one input to the application at the harness clock.
+    pub(crate) fn send(&mut self, input: Input) {
+        self.app.handle(input, self.now);
+    }
+
+    /// Presses `code`, with Shift for an upper-case letter as a terminal reports it.
+    pub(crate) fn press(&mut self, code: KeyCode) {
+        let modifiers = if matches!(code, KeyCode::Char(c) if c.is_uppercase()) {
+            KeyModifiers::SHIFT
+        } else {
+            KeyModifiers::NONE
+        };
+        self.send(Input::Key(KeyEvent::new(code, modifiers)));
+    }
+
+    /// Presses the character `c` as a player types it.
+    pub(crate) fn type_char(&mut self, c: char) {
+        self.press(KeyCode::Char(c));
+    }
+
+    /// Clicks the cell at (`column`, `row`) with the left mouse button.
+    pub(crate) fn click(&mut self, column: u16, row: u16) {
+        self.send(Input::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column,
+            row,
+            modifiers: KeyModifiers::NONE,
+        }));
+    }
+
+    /// Clicks the middle of the first drawn occurrence of `needle`; `false` when it is not drawn.
+    pub(crate) fn click_text(&mut self, needle: &str) -> bool {
+        let Some((column, row)) = self.find(needle) else {
+            return false;
+        };
+        let half = u16::try_from(needle.chars().count() / 2).unwrap_or(u16::MAX);
+        self.click(column.saturating_add(half), row);
+        true
+    }
+
+    /// Advances the harness clock by `seconds` and sends a tick, as the event loop would.
+    pub(crate) fn advance_secs(&mut self, seconds: u64) {
+        self.now += Duration::from_secs(seconds);
+        self.send(Input::Tick);
+    }
+
+    /// Renders one frame of the current screen.
+    pub(crate) fn draw(&mut self) {
+        self.terminal
+            .draw(|frame| self.app.draw(frame))
+            .expect("the harness draws the screen");
+    }
+
+    /// Draws the current screen and reads its lines of text.
+    pub(crate) fn lines(&mut self) -> Vec<String> {
+        self.draw();
+        let buffer = self.terminal.backend().buffer();
+        let area = buffer.area;
+        (0..area.height)
+            .map(|y| (0..area.width).map(|x| buffer[(x, y)].symbol()).collect())
+            .collect()
+    }
+
+    /// Draws the current screen and reads it as one text with newlines.
+    pub(crate) fn text(&mut self) -> String {
+        self.lines().join("\n")
+    }
+
+    /// The cell where the drawn text `needle` starts, scanning top to bottom.
+    pub(crate) fn find(&mut self, needle: &str) -> Option<(u16, u16)> {
+        self.lines().iter().enumerate().find_map(|(row, line)| {
+            let byte = line.find(needle)?;
+            let column = line[..byte].chars().count();
+            Some((u16::try_from(column).ok()?, u16::try_from(row).ok()?))
+        })
+    }
+
+    /// Steps `Down` in the game selection until the row with `label` has the focus marker.
+    pub(crate) fn focus_variant(&mut self, label: &str) {
+        let mut focused = false;
+        for _ in 0..(oxysol_core::Variant::ALL.len() + 16) {
+            if self
+                .lines()
+                .iter()
+                .any(|line| is_focused_variant_line(line, label))
+            {
+                focused = true;
+                break;
+            }
+            self.press(KeyCode::Down);
+        }
+        assert!(focused, "variant {label} was not focused");
+    }
+}
+
+fn is_focused_variant_line(line: &str, label: &str) -> bool {
+    let Some(at) = line.find('►').or_else(|| line.find('>')) else {
+        return false;
+    };
+    let s = line[at..].trim_end();
+    let s = s.strip_suffix(['█', '░', '#', ':']).unwrap_or(s).trim_end();
+    let r = s.trim_start_matches(['►', '>', ' ']);
+    let name = r.splitn(3, ' ').nth(2).map(str::trim);
+    !r.starts_with('[') && name.is_some_and(|n| n == label || n.starts_with(&format!("{label}  ")))
+}
