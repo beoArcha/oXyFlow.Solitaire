@@ -40,6 +40,17 @@ const DUTCH_RED: Rgb = [174, 28, 40];
 const DUTCH_BLUE: Rgb = [33, 70, 139];
 const SPANISH_RED: Rgb = [170, 21, 27];
 const SPANISH_YELLOW: Rgb = [241, 191, 0];
+const CZECH_BLUE: Rgb = [17, 69, 126];
+const CZECH_RED: Rgb = [215, 20, 26];
+const SWEDISH_BLUE: Rgb = [0, 106, 167];
+const SWEDISH_YELLOW: Rgb = [254, 204, 0];
+const TURKISH_RED: Rgb = [227, 10, 23];
+const INDONESIAN_RED: Rgb = [231, 0, 17];
+const ROMANIAN_BLUE: Rgb = [0, 43, 127];
+const ROMANIAN_YELLOW: Rgb = [252, 209, 22];
+const CHINESE_RED: Rgb = [222, 41, 16];
+const CHINESE_YELLOW: Rgb = [255, 222, 0];
+const JAPANESE_RED: Rgb = [188, 0, 45];
 
 const fn horizontal(code: &'static str, rows: [Rgb; PIXELS]) -> Flag {
     let [first, second, third, fourth] = rows;
@@ -135,6 +146,75 @@ pub(crate) const ES_ES: Flag = horizontal(
     "ES",
     [SPANISH_RED, SPANISH_YELLOW, SPANISH_YELLOW, SPANISH_RED],
 );
+
+/// Czechia: white over red with a blue triangle at the hoist.
+pub(crate) const CS_CZ: Flag = Flag {
+    code: "CS",
+    pixels: [
+        [CZECH_BLUE, WHITE, WHITE, WHITE],
+        [CZECH_BLUE, CZECH_BLUE, WHITE, WHITE],
+        [CZECH_BLUE, CZECH_BLUE, CZECH_RED, CZECH_RED],
+        [CZECH_BLUE, CZECH_RED, CZECH_RED, CZECH_RED],
+    ],
+};
+
+/// Sweden: a yellow Nordic cross on blue.
+pub(crate) const SV_SE: Flag = Flag {
+    code: "SE",
+    pixels: [
+        [SWEDISH_BLUE, SWEDISH_YELLOW, SWEDISH_BLUE, SWEDISH_BLUE],
+        [
+            SWEDISH_YELLOW,
+            SWEDISH_YELLOW,
+            SWEDISH_YELLOW,
+            SWEDISH_YELLOW,
+        ],
+        [SWEDISH_BLUE, SWEDISH_YELLOW, SWEDISH_BLUE, SWEDISH_BLUE],
+        [SWEDISH_BLUE, SWEDISH_YELLOW, SWEDISH_BLUE, SWEDISH_BLUE],
+    ],
+};
+
+/// Turkey: a white crescent and star on red, simplified to the crescent and two star points.
+pub(crate) const TR_TR: Flag = Flag {
+    code: "TR",
+    pixels: [
+        [TURKISH_RED, WHITE, TURKISH_RED, TURKISH_RED],
+        [WHITE, WHITE, TURKISH_RED, WHITE],
+        [WHITE, WHITE, TURKISH_RED, WHITE],
+        [TURKISH_RED, WHITE, TURKISH_RED, TURKISH_RED],
+    ],
+};
+
+/// Indonesia: red over white.
+pub(crate) const ID_ID: Flag = horizontal("ID", [INDONESIAN_RED, INDONESIAN_RED, WHITE, WHITE]);
+
+/// Romania: blue, yellow and red, upright; the middle band takes two columns.
+pub(crate) const RO_RO: Flag = vertical(
+    "RO",
+    [ROMANIAN_BLUE, ROMANIAN_YELLOW, ROMANIAN_YELLOW, ITALIAN_RED],
+);
+
+/// China: a yellow star in the canton of a red field, simplified to its corner block.
+pub(crate) const ZH_CN: Flag = Flag {
+    code: "CN",
+    pixels: [
+        [CHINESE_YELLOW, CHINESE_YELLOW, CHINESE_RED, CHINESE_RED],
+        [CHINESE_YELLOW, CHINESE_RED, CHINESE_RED, CHINESE_RED],
+        [CHINESE_RED, CHINESE_RED, CHINESE_RED, CHINESE_RED],
+        [CHINESE_RED, CHINESE_RED, CHINESE_RED, CHINESE_RED],
+    ],
+};
+
+/// Japan: a red disc in the middle of a white field.
+pub(crate) const JA_JP: Flag = Flag {
+    code: "JP",
+    pixels: [
+        [WHITE, WHITE, WHITE, WHITE],
+        [WHITE, JAPANESE_RED, JAPANESE_RED, WHITE],
+        [WHITE, JAPANESE_RED, JAPANESE_RED, WHITE],
+        [WHITE, WHITE, WHITE, WHITE],
+    ],
+};
 
 /// The flag of `locale`.
 pub const fn flag(locale: Locale) -> &'static Flag {

@@ -215,6 +215,30 @@ fn start_errors_list_the_valid_names_and_highcontrast_still_parses() {
 }
 
 #[test]
+fn a_start_naming_a_locale_that_is_not_offered_is_refused() {
+    let responses = drive(&[
+        r#"{"cmd":"start","lang":"cs-CZ"}"#,
+        r#"{"cmd":"start","lang":"zh-TW"}"#,
+        r#"{"cmd":"start","lang":"de-AT"}"#,
+    ]);
+    let langs: Vec<String> = Locale::offered()
+        .into_iter()
+        .map(|locale| locale.id().to_owned())
+        .collect();
+    for response in &responses[..2] {
+        assert_eq!(response["ok"], false, "{response}");
+        assert!(
+            response["error"]
+                .as_str()
+                .unwrap()
+                .contains(&format!("valid languages are: {}", langs.join(", "))),
+            "error must list the offered languages only: {response}"
+        );
+    }
+    assert_eq!(responses[2]["ok"], true, "{}", responses[2]);
+}
+
+#[test]
 fn reference_scenarios_o69_o70_o73_o84_pass_cleanly_through_bridge() {
     let responses = drive(&[
         r#"{"cmd":"start","cols":100,"rows":30,"game":"menu"}"#,

@@ -21,6 +21,7 @@ fn located() -> LanguagePicker {
         down: Rect::new(10, 1, 1, 2),
         list: Rect::new(1, 3, 20, 6),
         entries: vec![Rect::new(2, 4, 18, 2), Rect::new(2, 6, 18, 2)],
+        list_offset: 0,
     };
     picker
 }
@@ -135,6 +136,69 @@ fn an_open_list_chooses_on_a_row_keeps_open_on_its_border_and_closes_outside() {
         Pointed::Choose(Locale::PlPl)
     );
     assert!(!picker.is_open());
+}
+
+#[test]
+fn the_list_window_is_sticky_and_moves_only_to_show_the_highlight() {
+    assert_eq!(sticky_window(0, 16, 0, 12), 0);
+    assert_eq!(sticky_window(0, 16, 11, 12), 0);
+    assert_eq!(sticky_window(0, 16, 12, 12), 1);
+    assert_eq!(sticky_window(0, 16, 15, 12), 4);
+    assert_eq!(sticky_window(4, 16, 4, 12), 4);
+    assert_eq!(sticky_window(4, 16, 15, 12), 4);
+    assert_eq!(sticky_window(4, 16, 3, 12), 3);
+    assert_eq!(sticky_window(4, 16, 15, 25), 0);
+    assert_eq!(sticky_window(4, 9, 8, 12), 0);
+    assert_eq!(sticky_window(0, 16, 5, 1), 5);
+    assert_eq!(sticky_window(15, 16, 15, 12), 4);
+    for len in [1, 9, 16] {
+        for capacity in [1, 12, 25] {
+            for previous in [0, 4, 15] {
+                for highlighted in 0..len {
+                    let start = sticky_window(previous, len, highlighted, capacity);
+                    let shown = capacity.max(1).min(len);
+                    assert!(
+                        start <= highlighted && highlighted < start + shown,
+                        "len {len} capacity {capacity} previous {previous} \
+                         highlighted {highlighted} start {start}"
+                    );
+                    assert!(start + shown <= len);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_hover_inside_the_scrolled_window_keeps_the_offset_and_clicks_that_row() {
+    let mut picker = LanguagePicker::new();
+    picker.open = Some(15);
+    picker.offset = sticky_window(0, 16, 15, 12);
+    assert_eq!(picker.offset, 4);
+    picker.spots = Spots {
+        body: Rect::new(1, 1, 10, 2),
+        left: Rect::default(),
+        right: Rect::default(),
+        down: Rect::default(),
+        list: Rect::new(1, 3, 20, 26),
+        entries: (0..12)
+            .map(|index| Rect::new(2, 4 + 2 * index, 18, 2))
+            .collect(),
+        list_offset: picker.offset,
+    };
+    let moved = MouseEvent {
+        kind: MouseEventKind::Moved,
+        column: 5,
+        row: 4,
+        modifiers: KeyModifiers::NONE,
+    };
+    picker.on_mouse(&moved, Locale::EnUs);
+    assert_eq!(picker.open, Some(4));
+    assert_eq!(sticky_window(picker.offset, 16, 4, 12), picker.offset);
+    assert_eq!(
+        picker.on_mouse(&press(5, 4), Locale::EnUs),
+        Pointed::Choose(Locale::offered()[4])
+    );
 }
 
 #[test]

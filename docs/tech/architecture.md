@@ -727,6 +727,8 @@ pub struct NullClipboard;                                // every copy fails wit
   `Locale::offered()` entry (complete locales only, T-36), Down, Enter and Space open the list; in the open list Up/Down move, Enter chooses, Esc closes, and every
   other key is swallowed. Mouse: a click on an arrow chooses or opens, a click on the flag or code gives it the focus, in the
   open list a row chooses (hover and wheel move the highlight) and a click outside closes it without reaching what lies below.
+  The list shows a window of the entries that fit and scrolls so the highlighted entry stays visible, so sixteen
+  offered locales fit a 100 × 30 screen.
   The picker never changes the settings: a choice becomes `Effect::Apply(Settings { locale, .. })`, the same effect as the Language
   row of the settings screen, so the language applies and is saved at once. The tooltip is a framed box under the corner with the
   language's own name (`Locale::own_name()`, from `meta.toml`, independent of the current language); it shows
@@ -1139,31 +1141,40 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   (`Diff::passes`). So a new English key goes into `locales/en-US/` and every complete locale, or a
   locale that cannot get it yet is set back to `complete = false` and shows English for it.
   `cargo xtask-art locale-diff [<lang>] [--ref <git-ref>]` prints the same report for one
-  locale (or a one-line summary per locale) and exits non-zero when anything differs. Tests also
+  locale (or a one-line summary per locale) and exits non-zero when anything differs. The
+  game-list search folds its needle and the labels with `i18n::fold_search`, which in `tr-TR`
+  keeps the dotted and dotless i apart (`I` to `ı`, `İ` to `i`). Tests also
   check that every `"<area>.…"` literal in the sources exists.
 - **Locales (O-41, T-36):** `i18n/locale.rs` holds the one list of locales: each line names the
   `Locale` variant, its folder (also its serde name), its plural rule and its flag constant; the
   macro builds `Locale::ALL`, `id()`, `plural_rule()`, `flag()` and the embedded sources. Each folder
-  has the ten area files and `meta.toml` (`own_name`, the language's name in itself, shown in the
+  has the eleven area files and `meta.toml` (`own_name`, the language's name in itself, shown in the
   selector and the Settings Language row; `complete`). Only complete locales are offered:
   `Locale::offered()` feeds the main-menu selector and the Settings Language row; a saved setting
   (on load in `App`) or an environment language (`LC_ALL`, `LC_MESSAGES`, `LANG`, matched on the
-  language part by `Locale::from_language_tag`, so any `pt` is `pt-BR`) naming an incomplete locale
+  language part by `Locale::from_language_tag`, so any `pt` is `pt-BR`; a `zh` tag with `TW`, `HK`,
+  `MO` or `Hant` matches nothing, never Simplified Chinese) naming an incomplete locale
   falls back to `en-US` through `Locale::or_source()`. UI tests that check fit or text iterate
-  `Locale::offered()`, so a translation is checked as soon as it is marked complete.
+  `Locale::offered()`, so a translation is checked as soon as it is marked complete. Sixteen
+  locales are listed; the seven added by P9-17 (`cs-CZ`, `sv-SE`, `tr-TR`, `id-ID`, `ro-RO`,
+  `zh-CN`, `ja-JP`) carry `complete = false` and are invisible until their translation cards
+  turn them on.
 - **Plurals:** a counted text is a key group `<key>_one`, `_few`, `_many`, `_other`, read with
   `i18n::tn(key, count, params)`, which picks the form by the locale's CLDR rule for whole numbers
-  (`PluralRule`: `OneOther` for en, de, nl, it, es; `ZeroOneOther` for fr, pt-BR; `Polish`;
-  `EastSlavic` for uk). A locale has exactly the forms of its rule (`PluralRule::forms`: one/other
-  or one/few/many); the parity test enforces it for every locale (a form of the rule may be missing
+  (`PluralRule`: `OneOther` for en, de, nl, it, es, sv, tr; `ZeroOneOther` for fr, pt-BR; `Polish`;
+  `EastSlavic` for uk; `Czech` for cs, `few` only for 2–4; `Romanian` for ro, `few` for 0 and
+  2–19 in every hundred; `OtherOnly` for id, zh, ja). A locale has exactly the forms of its rule
+  (`PluralRule::forms`: one/other, one/few/many, one/few/other or other only); the parity test
+  enforces it for every locale (a form of the rule may be missing
   only in an incomplete locale, which then reads the English text). A plural group is recognized by en-US having
   both `<key>_one` and `<key>_other`.
 - **Adding or translating a locale:** a new language adds one line to the list in
   `i18n/locale.rs` (variant, folder, plural rule, flag), its flag in `i18n/flags.rs`, and
   `locales/<lang>/` as a copy of `en-US` with `meta.toml` saying `complete = false` (plural groups
-  given the forms of its rule). It ships hidden. A translation PR then only replaces the ten area
+  given the forms of its rule). It ships hidden. A translation PR then only replaces the eleven area
   files of that folder (same keys, same `{placeholders}`, the plural forms of the rule) and sets
-  `complete = true` in its `meta.toml`; `cargo xtask check --quick` then runs the key-parity,
+  `complete = true` in its `meta.toml` (the one line a translation card flips to offer the
+  language, P9-17); `cargo xtask check --quick` then runs the key-parity,
   placeholder, fit and layout tests for it as well. No code changes.
 - **Board interaction is shared by all games:** after a source is picked, the TUI filters
   `legal_moves()` by `Move::source()`, highlights targets and applies the matching move. A move with
