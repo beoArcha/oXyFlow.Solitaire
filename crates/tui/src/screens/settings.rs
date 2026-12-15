@@ -63,6 +63,7 @@ pub struct SettingsScreen {
     track: Rect,
     drag: Option<u16>,
     footer: FooterMap,
+    other_pane_focused: bool,
     typed: Option<TypedValue>,
     genre_refused: bool,
     refused: bool,
@@ -78,6 +79,12 @@ impl SettingsScreen {
     /// Tells the screen whether interface changes wait for confirmation (the note under the list).
     pub(crate) fn set_previewing(&mut self, previewing: bool) {
         self.previewing = previewing;
+    }
+
+    /// Records whether a docked pane holds the focus, so the focused row keeps its marker
+    /// and its arrows but is drawn muted.
+    pub fn set_other_pane_focused(&mut self, focused: bool) {
+        self.other_pane_focused = focused;
     }
 
     /// Whether the last input hit an inert row; reading it forgets it.
@@ -253,6 +260,7 @@ impl SettingsScreen {
                 columns: area.width,
                 typed: self.typed.as_ref(),
                 on_sound_tab: self.tab == Tab::Sound,
+                other_pane_focused: self.other_pane_focused,
             },
             &mut self.sound_rows,
             ctx,
@@ -281,6 +289,16 @@ impl SettingsScreen {
             Alignment::Center,
             footer::key_style(ctx),
             ctx,
+        );
+        #[cfg(feature = "dev")]
+        crate::headless::trace::record(
+            crate::headless::trace::TraceEntry::new(
+                crate::headless::trace::TraceRole::Pane,
+                area,
+                area.width,
+                !self.other_pane_focused,
+            )
+            .with_tag("settings"),
         );
     }
 }

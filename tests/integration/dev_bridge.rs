@@ -206,12 +206,14 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
     let log_path = temp.path().join("warn.jsonl");
     let log_arg = log_path.to_string_lossy().into_owned();
     let script = [
-        r#"{"cmd":"start","cols":160,"rows":50,"game":"menu","include_state":false}"#,
-        r#"{"cmd":"action","id":"new_game_from_seed","include_state":false}"#,
-        r#"{"cmd":"key","key":"Enter","include_state":false}"#,
-        r#"{"cmd":"key","key":"?","include_state":false}"#,
-        r#"{"cmd":"key","key":"d","include_state":false}"#,
-        r#"{"cmd":"key","key":"F6","include_state":false}"#,
+        r#"{"cmd":"start","cols":200,"rows":60,"game":"klondike","seed":12345,"include_state":false}"#,
+        r#"{"cmd":"key","key":"Right","include_state":false}"#,
+        r#"{"cmd":"key","key":"Right","include_state":false}"#,
+        r#"{"cmd":"key","key":"Right","include_state":false}"#,
+        r#"{"cmd":"key","key":"Right","include_state":false}"#,
+        r#"{"cmd":"key","key":"Right","include_state":false}"#,
+        r#"{"cmd":"key","key":"Right","include_state":false}"#,
+        r#"{"cmd":"key","key":"Tab","include_state":false}"#,
         r#"{"cmd":"snapshot","include_state":false,"include_text":false}"#,
         r#"{"cmd":"quit"}"#,
     ];
@@ -223,16 +225,16 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
             "missing warnings array in {resp}"
         );
     }
-    let f6_warnings = responses[5]["warnings"]
+    let tab_warnings = responses[7]["warnings"]
         .as_array()
-        .ok_or("missing warnings on F6")?;
+        .ok_or("missing warnings on Tab")?;
     assert!(
-        f6_warnings.iter().any(|w| w["code"] == "DUAL_ACTIVE_FOCUS"
+        tab_warnings.iter().any(|w| w["code"] == "DUAL_ACTIVE_FOCUS"
             && w["severity"] == "warning"
-            && w["frame_id"] == 6),
-        "expected DUAL_ACTIVE_FOCUS warning: {f6_warnings:?}"
+            && w["frame_id"] == 7),
+        "expected DUAL_ACTIVE_FOCUS warning: {tab_warnings:?}"
     );
-    assert_eq!(responses[6]["warnings"], responses[5]["warnings"]);
+    assert_eq!(responses[8]["warnings"], responses[7]["warnings"]);
 
     let log_text = std::fs::read_to_string(&log_path).map_err(|err| format!("read log: {err}"))?;
     let entries: Vec<Value> = log_text
@@ -250,7 +252,7 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
     );
     assert_eq!(log_warnings[0]["code"], "DUAL_ACTIVE_FOCUS");
     assert_eq!(log_warnings[0]["severity"], "warning");
-    assert_eq!(log_warnings[0]["frame_id"], 6);
+    assert_eq!(log_warnings[0]["frame_id"], 7);
     assert!(log_warnings[0]["rect"].is_object());
     Ok(())
 }

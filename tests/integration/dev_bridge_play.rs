@@ -426,13 +426,17 @@ fn manifest_of(dir: &std::path::Path, name: &str, lines: &[&str]) -> Result<Valu
 fn a_refused_play_records_no_findings_of_the_frame_it_did_not_draw() -> Result<(), String> {
     let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
     let warned = [
-        r#"{"cmd":"start","game":"menu","cols":160,"rows":50}"#,
-        r#"{"cmd":"action","id":"new_game_from_seed"}"#,
-        r#"{"cmd":"key","key":"Enter"}"#,
-        r#"{"cmd":"key","key":"?"}"#,
-        r#"{"cmd":"key","key":"d"}"#,
-        r#"{"cmd":"key","key":"F6"}"#,
-        r#"{"cmd":"mouse","action":"double_click","x":110,"y":5}"#,
+        r#"{"cmd":"start","game":"klondike","seed":12345,"cols":200,"rows":60}"#,
+        r#"{"cmd":"key","key":"Right"}"#,
+        r#"{"cmd":"key","key":"Right"}"#,
+        r#"{"cmd":"key","key":"Right"}"#,
+        r#"{"cmd":"key","key":"Right"}"#,
+        r#"{"cmd":"key","key":"Right"}"#,
+        r#"{"cmd":"key","key":"Right"}"#,
+        r#"{"cmd":"key","key":"Tab"}"#,
+        r#"{"cmd":"mouse","action":"right_click","x":170,"y":37}"#,
+        r#"{"cmd":"key","key":"Esc"}"#,
+        r#"{"cmd":"key","key":"Esc"}"#,
         r#"{"cmd":"quit"}"#,
     ];
     let mut refused_lines = warned.to_vec();

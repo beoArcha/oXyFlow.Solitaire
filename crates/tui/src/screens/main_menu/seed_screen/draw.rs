@@ -49,7 +49,19 @@ impl SeedScreen {
             .map(|key| t(key).into_owned())
             .unwrap_or_default();
         match &mut self.page {
-            Page::Typing(field) => field.draw(frame, area, ctx, &title),
+            Page::Typing(field) => {
+                field.draw(frame, area, ctx, &title, self.other_pane_focused);
+                #[cfg(feature = "dev")]
+                crate::headless::trace::record(
+                    crate::headless::trace::TraceEntry::new(
+                        crate::headless::trace::TraceRole::Pane,
+                        area,
+                        area.width,
+                        !self.other_pane_focused,
+                    )
+                    .with_tag("seed_typing"),
+                );
+            }
             Page::Options => {
                 let refusal = self.levels_refusal(options);
                 let rows: Vec<Row> = CHOICES
@@ -137,8 +149,12 @@ impl SeedScreen {
                 ctx.theme.style(Token::TextMuted, Token::Background),
             );
         } else {
-            self.list
-                .draw(frame, list_area, rows, ctx, Highlight::Focused);
+            let highlight = if self.other_pane_focused {
+                Highlight::Muted
+            } else {
+                Highlight::Focused
+            };
+            self.list.draw(frame, list_area, rows, ctx, highlight);
         }
         draw_line(
             frame,
