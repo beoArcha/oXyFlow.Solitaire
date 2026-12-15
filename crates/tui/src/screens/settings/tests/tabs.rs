@@ -273,8 +273,8 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps) {
 }
 
 #[test]
-fn all_nine_locales_fit_at_100_by_30_across_all_five_tabs() {
-    assert_eq!(Locale::ALL.len(), 9);
+fn all_sixteen_locales_fit_at_100_by_30_across_all_five_tabs() {
+    assert_eq!(Locale::ALL.len(), 16);
     for locale in Locale::ALL {
         set_locale(locale);
         for caps in [TRUE_COLOR, PLAIN] {
