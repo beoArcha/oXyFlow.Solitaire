@@ -14,7 +14,7 @@ use super::convert::{
     outcome_to_column, proof_to_column, seed_to_column, variant_to_column,
 };
 use super::error::Fault;
-use super::{SqliteStorage, counters, history, settings_merge};
+use super::{SqliteStorage, counters, history, settings_merge, settings_read};
 
 const APP_VERSION: &str = env!("OXYSOL_VERSION");
 
@@ -30,8 +30,12 @@ impl SqliteStorage {
             return Ok(None);
         };
         let value: serde_json::Value = serde_json::from_str(&text)?;
-        let settings: Settings = serde_json::from_value(value.clone())?;
-        self.kept_settings.replace(Some(value));
+        let (settings, bad) = settings_read::read(&value)?;
+        for key in &bad {
+            tracing::warn!(key = %key, "stored setting could not be read; using its default");
+        }
+        let kept = settings_read::sanitized(&value, &settings, &bad);
+        self.kept_settings.replace(Some(kept));
         Ok(Some(settings))
     }
 
