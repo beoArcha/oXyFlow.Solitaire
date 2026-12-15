@@ -122,8 +122,8 @@ al suo posto mentre cambi un valore. Audio e Gioco non hanno anteprima e centran
 
 ## Temi e accessibilità
 
-Cinque temi: **Scuro** e **Chiaro** per il gioco di ogni giorno, **Contrasto elevato** per l'ipovisione, **Monokai** e
-**Dracula**. Ognuno è mostrato qui nella stessa posizione.
+Sette temi: **Scuro** e **Chiaro** per il gioco di ogni giorno, **Contrasto elevato** per l'ipovisione, **Monokai**,
+**Dracula**, **Nord** e **Gruvbox**. Ognuno è mostrato qui nella stessa posizione.
 
 ![Il tema Scuro](../img/it/theme-dark.svg)
 
@@ -134,6 +134,10 @@ Cinque temi: **Scuro** e **Chiaro** per il gioco di ogni giorno, **Contrasto ele
 ![Il tema Monokai](../img/it/theme-monokai.svg)
 
 ![Il tema Dracula](../img/it/theme-dracula.svg)
+
+![Il tema Nord](../img/it/theme-nord.svg)
+
+![Il tema Gruvbox](../img/it/theme-gruvbox.svg)
 
 - **Ipovisione.** Un unico interruttore, offerto al primo avvio e nelle impostazioni: contrasto del testo di almeno 7:1 in
   ogni tema, le carte più grandi che entrano, un'aura spessa, grado e seme in grassetto, indicatori di cursore e di meta

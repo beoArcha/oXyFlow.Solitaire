@@ -2,7 +2,7 @@
 
 use oxysol_tui::i18n::Locale;
 
-const LABELS: [(&str, &str, &str); 23] = [
+const LABELS: [(&str, &str, &str); 25] = [
     ("menu", "The oXySol main menu", "Menu główne oXySol"),
     (
         "klondike",
@@ -43,6 +43,8 @@ const LABELS: [(&str, &str, &str); 23] = [
     ),
     ("theme-monokai", "The Monokai theme", "Motyw Monokai"),
     ("theme-dracula", "The Dracula theme", "Motyw Dracula"),
+    ("theme-nord", "The Nord theme", "Motyw Nord"),
+    ("theme-gruvbox", "The Gruvbox theme", "Motyw Gruvbox"),
     (
         "anim-move",
         "Animation: the cursor picks up the ace of clubs and drops it on a foundation",

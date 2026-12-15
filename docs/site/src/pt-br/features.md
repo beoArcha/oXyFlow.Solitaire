@@ -121,8 +121,8 @@ lugar enquanto você muda um valor. Som e Jogabilidade não têm prévia e centr
 
 ## Temas e acessibilidade
 
-Cinco temas: **Escuro** e **Claro** para o jogo do dia a dia, **Alto contraste** para baixa visão, **Monokai** e
-**Dracula**. Cada um é mostrado aqui na mesma posição.
+Sete temas: **Escuro** e **Claro** para o jogo do dia a dia, **Alto contraste** para baixa visão, **Monokai**,
+**Dracula**, **Nord** e **Gruvbox**. Cada um é mostrado aqui na mesma posição.
 
 ![O tema Escuro](../img/pt/theme-dark.svg)
 
@@ -133,6 +133,10 @@ Cinco temas: **Escuro** e **Claro** para o jogo do dia a dia, **Alto contraste**
 ![O tema Monokai](../img/pt/theme-monokai.svg)
 
 ![O tema Dracula](../img/pt/theme-dracula.svg)
+
+![O tema Nord](../img/pt/theme-nord.svg)
+
+![O tema Gruvbox](../img/pt/theme-gruvbox.svg)
 
 - **Baixa visão.** Um único interruptor, oferecido na primeira execução e em Configurações: contraste de texto de pelo
   menos 7:1 em qualquer tema, as maiores cartas que couberem, uma aura grossa, valor e naipe em negrito, marcas de foco

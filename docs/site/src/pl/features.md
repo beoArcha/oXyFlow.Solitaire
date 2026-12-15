@@ -121,8 +121,8 @@ miejscu, kiedy zmieniasz wartość. Dźwięk i Rozgrywka nie mają podglądu i w
 
 ## Motywy i dostępność
 
-Pięć motywów: **Ciemny** i **Jasny** do codziennej gry, **Wysoki kontrast** dla słabego wzroku, **Monokai** i
-**Dracula**. Każdy pokazano tutaj na tej samej pozycji.
+Siedem motywów: **Ciemny** i **Jasny** do codziennej gry, **Wysoki kontrast** dla słabego wzroku, **Monokai**,
+**Dracula**, **Nord** i **Gruvbox**. Każdy pokazano tutaj na tej samej pozycji.
 
 ![Motyw Ciemny](../img/pl/theme-dark.svg)
 
@@ -133,6 +133,10 @@ Pięć motywów: **Ciemny** i **Jasny** do codziennej gry, **Wysoki kontrast** d
 ![Motyw Monokai](../img/pl/theme-monokai.svg)
 
 ![Motyw Dracula](../img/pl/theme-dracula.svg)
+
+![Motyw Nord](../img/pl/theme-nord.svg)
+
+![Motyw Gruvbox](../img/pl/theme-gruvbox.svg)
 
 - **Tryb słabowidzący.** Jeden przełącznik, proponowany przy pierwszym uruchomieniu i w ustawieniach: kontrast tekstu co
   najmniej 7:1 w każdym motywie, największe karty, jakie się mieszczą, gruba aura, pogrubiona ranga i kolor, większe

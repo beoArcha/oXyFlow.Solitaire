@@ -213,7 +213,7 @@ services, drives it with key presses on a Ratatui `TestBackend` terminal and wri
 (background runs as rectangles, glyphs as text with an explicit x per glyph, box and block characters as paths so
 they join in any font). It writes every offered language to its folder `docs/site/src/img/<language>/`: the `menu`, `settings`, `help`,
 `guide` and `achievements` screens, one board of each game family and of Wasp and Three Blind Mice, the board in each theme (`theme-dark`, `theme-light`, `theme-high-contrast`, `theme-monokai`,
-`theme-dracula`) and three animations (`anim-move`, `anim-auto-finish`, `anim-win`). An animation is one SVG:
+`theme-dracula`, `theme-nord`, `theme-gruvbox`) and three animations (`anim-move`, `anim-auto-finish`, `anim-win`). An animation is one SVG:
 the first frame, then for each next frame only the changed runs of cells, shown by CSS keyframes in a loop (with
 `prefers-reduced-motion` it shows the last frame and does not move).
 

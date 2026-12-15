@@ -120,8 +120,8 @@ blijft staan terwijl je een waarde wijzigt. Geluid en Spel hebben geen voorbeeld
 
 ## Thema's en toegankelijkheid
 
-Vijf thema's: **Donker** en **Licht** voor het dagelijks spel, **Hoog contrast** voor slechtziendheid, **Monokai** en
-**Dracula**. Elk thema staat hieronder in dezelfde positie.
+Zeven thema's: **Donker** en **Licht** voor het dagelijks spel, **Hoog contrast** voor slechtziendheid, **Monokai**,
+**Dracula**, **Nord** en **Gruvbox**. Elk thema staat hieronder in dezelfde positie.
 
 ![Het thema Donker](../img/nl/theme-dark.svg)
 
@@ -132,6 +132,10 @@ Vijf thema's: **Donker** en **Licht** voor het dagelijks spel, **Hoog contrast**
 ![Het thema Monokai](../img/nl/theme-monokai.svg)
 
 ![Het thema Dracula](../img/nl/theme-dracula.svg)
+
+![Het thema Nord](../img/nl/theme-nord.svg)
+
+![Het thema Gruvbox](../img/nl/theme-gruvbox.svg)
 
 - **Slechtziendheid.** Eén schakelaar, aangeboden bij de eerste start en in Instellingen: tekstcontrast van minstens 7:1
   in elk thema, de grootste kaarten die passen, een dikke aura, vette rang en kleurteken, grotere focus- en

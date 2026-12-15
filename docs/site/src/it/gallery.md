@@ -87,7 +87,7 @@ Se il tuo sistema chiede di ridurre il movimento, le animazioni mostrano l’ult
 
 ## Temi
 
-I cinque temi, ciascuno nella stessa posizione:
+I sette temi, ciascuno nella stessa posizione:
 
 ![Il tema Scuro](../img/it/theme-dark.svg)
 
@@ -98,3 +98,7 @@ I cinque temi, ciascuno nella stessa posizione:
 ![Il tema Monokai](../img/it/theme-monokai.svg)
 
 ![Il tema Dracula](../img/it/theme-dracula.svg)
+
+![Il tema Nord](../img/it/theme-nord.svg)
+
+![Il tema Gruvbox](../img/it/theme-gruvbox.svg)

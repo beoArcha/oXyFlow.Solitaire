@@ -87,7 +87,7 @@ Jeśli system prosi o ograniczenie ruchu, animacje pokazują ostatnią klatkę z
 
 ## Motywy
 
-Pięć motywów, każdy na tej samej pozycji:
+Siedem motywów, każdy na tej samej pozycji:
 
 ![Motyw Ciemny](../img/pl/theme-dark.svg)
 
@@ -98,3 +98,7 @@ Pięć motywów, każdy na tej samej pozycji:
 ![Motyw Monokai](../img/pl/theme-monokai.svg)
 
 ![Motyw Dracula](../img/pl/theme-dracula.svg)
+
+![Motyw Nord](../img/pl/theme-nord.svg)
+
+![Motyw Gruvbox](../img/pl/theme-gruvbox.svg)

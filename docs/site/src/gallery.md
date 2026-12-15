@@ -87,7 +87,7 @@ If your system asks for reduced motion, the animations show their last frame ins
 
 ## Themes
 
-The five themes, each on the same position:
+The seven themes, each on the same position:
 
 ![The Dark theme](img/en/theme-dark.svg)
 
@@ -98,3 +98,7 @@ The five themes, each on the same position:
 ![The Monokai theme](img/en/theme-monokai.svg)
 
 ![The Dracula theme](img/en/theme-dracula.svg)
+
+![The Nord theme](img/en/theme-nord.svg)
+
+![The Gruvbox theme](img/en/theme-gruvbox.svg)

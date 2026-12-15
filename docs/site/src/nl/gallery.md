@@ -87,7 +87,7 @@ Als je systeem om minder beweging vraagt, tonen de animaties hun laatste beeld i
 
 ## Thema’s
 
-De vijf thema’s, elk op dezelfde positie:
+De zeven thema’s, elk op dezelfde positie:
 
 ![Het thema Donker](../img/nl/theme-dark.svg)
 
@@ -98,3 +98,7 @@ De vijf thema’s, elk op dezelfde positie:
 ![Het thema Monokai](../img/nl/theme-monokai.svg)
 
 ![Het thema Dracula](../img/nl/theme-dracula.svg)
+
+![Het thema Nord](../img/nl/theme-nord.svg)
+
+![Het thema Gruvbox](../img/nl/theme-gruvbox.svg)
