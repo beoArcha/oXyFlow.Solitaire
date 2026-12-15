@@ -49,6 +49,7 @@ pub struct LanguagePicker {
     open: Option<usize>,
     pointer: Option<(u16, u16)>,
     spots: Spots,
+    offset: usize,
 }
 
 fn index_of(locale: Locale) -> usize {
@@ -58,12 +59,16 @@ fn index_of(locale: Locale) -> usize {
         .unwrap_or(0)
 }
 
-fn window_start(len: usize, highlighted: usize, capacity: usize) -> usize {
-    let capacity = capacity.max(1);
-    highlighted
-        .saturating_add(1)
-        .saturating_sub(capacity)
-        .min(len.saturating_sub(capacity))
+fn sticky_window(previous: usize, len: usize, highlighted: usize, capacity: usize) -> usize {
+    let shown = capacity.max(1).min(len);
+    let max_start = len.saturating_sub(shown);
+    let mut start = previous.min(max_start);
+    if highlighted < start {
+        start = highlighted;
+    } else if shown > 0 && highlighted >= start + shown {
+        start = highlighted + 1 - shown;
+    }
+    start.min(max_start)
 }
 
 fn shifted(current: Locale, forward: bool) -> Locale {

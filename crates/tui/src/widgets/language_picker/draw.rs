@@ -9,7 +9,7 @@ use ratatui::widgets::{Block, Clear, Paragraph};
 
 mod entry;
 
-use super::{LanguagePicker, Spots, index_of, window_start};
+use super::{LanguagePicker, Spots, index_of, sticky_window};
 use crate::caps::ColorDepth;
 use crate::i18n::Locale;
 use crate::i18n::flags::{PIXELS, Rgb, flag};
@@ -221,7 +221,8 @@ impl LanguagePicker {
         self.spots.list = outer;
         self.spots.entries.clear();
         let capacity = usize::from(inner.height / rows);
-        let start = window_start(languages.len(), highlighted, capacity);
+        let start = sticky_window(self.offset, languages.len(), highlighted, capacity);
+        self.offset = start;
         self.spots.list_offset = start;
         for (visible, (index, locale)) in languages
             .iter()
