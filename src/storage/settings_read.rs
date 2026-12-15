@@ -84,7 +84,8 @@ fn prune_nested(
     let pruned = Value::Object(nested);
     if !readable(path, &pruned) {
         let name = path_name(path);
-        bad.retain(|entry| entry != &name && !entry.starts_with(&format!("{name}.")));
+        let prefix = format!("{name}.");
+        bad.retain(|entry| entry != &name && !entry.starts_with(&prefix));
         return false;
     }
     map.insert(key.to_owned(), pruned);
