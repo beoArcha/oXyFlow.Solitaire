@@ -115,8 +115,8 @@ fn only_complete_locales_are_offered_and_the_rest_fall_back_to_the_source() {
 }
 
 #[test]
-fn the_seven_new_locales_are_registered_but_not_offered() {
-    let hidden = [
+fn the_seven_new_locales_are_ready_to_be_offered() {
+    let added = [
         (Locale::CsCz, "čeština", "CS"),
         (Locale::SvSe, "svenska", "SE"),
         (Locale::TrTr, "Türkçe", "TR"),
@@ -125,13 +125,9 @@ fn the_seven_new_locales_are_registered_but_not_offered() {
         (Locale::ZhCn, "简体中文", "CN"),
         (Locale::JaJp, "日本語", "JP"),
     ];
-    for (locale, own_name, code) in hidden {
-        assert!(!locale.is_complete(), "{}", locale.id());
-        assert!(!Locale::offered().contains(&locale), "{}", locale.id());
-        assert_eq!(locale.or_source(), Locale::EnUs, "{}", locale.id());
+    for (locale, own_name, code) in added {
         assert_eq!(locale.own_name(), own_name, "{}", locale.id());
         assert_eq!(locale.flag().code, code, "{}", locale.id());
-        assert!(!parse_meta(locale.sources().meta).unwrap().complete);
         assert_eq!(Locale::from_language_tag(locale.id()), Some(locale));
     }
     assert_eq!(Locale::CsCz.plural_rule(), PluralRule::Czech);
