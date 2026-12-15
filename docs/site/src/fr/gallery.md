@@ -87,7 +87,7 @@ Si votre système demande de réduire les animations, elles affichent leur derni
 
 ## Thèmes
 
-Les cinq thèmes, chacun sur la même position :
+Les sept thèmes, chacun sur la même position :
 
 ![Le thème Sombre](../img/fr/theme-dark.svg)
 
@@ -98,3 +98,7 @@ Les cinq thèmes, chacun sur la même position :
 ![Le thème Monokai](../img/fr/theme-monokai.svg)
 
 ![Le thème Dracula](../img/fr/theme-dracula.svg)
+
+![Le thème Nord](../img/fr/theme-nord.svg)
+
+![Le thème Gruvbox](../img/fr/theme-gruvbox.svg)

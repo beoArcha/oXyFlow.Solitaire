@@ -87,7 +87,7 @@ Wenn dein System reduzierte Bewegung wünscht, zeigen die Animationen ihr letzte
 
 ## Designs
 
-Die fünf Designs, alle auf derselben Position:
+Die sieben Designs, alle auf derselben Position:
 
 ![Das Design Dunkel](../img/de/theme-dark.svg)
 
@@ -98,3 +98,7 @@ Die fünf Designs, alle auf derselben Position:
 ![Das Design Monokai](../img/de/theme-monokai.svg)
 
 ![Das Design Dracula](../img/de/theme-dracula.svg)
+
+![Das Design Nord](../img/de/theme-nord.svg)
+
+![Das Design Gruvbox](../img/de/theme-gruvbox.svg)

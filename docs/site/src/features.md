@@ -112,7 +112,8 @@ preview and center their list.
 
 ## Themes and accessibility
 
-Five themes: **Dark** and **Light** for everyday play, **High contrast** for low vision, **Monokai** and **Dracula**.
+Seven themes: **Dark** and **Light** for everyday play, **High contrast** for low vision, **Monokai**,
+**Dracula**, **Nord** and **Gruvbox**.
 Each one is shown here on the same position.
 
 ![The Dark theme](img/en/theme-dark.svg)
@@ -124,6 +125,10 @@ Each one is shown here on the same position.
 ![The Monokai theme](img/en/theme-monokai.svg)
 
 ![The Dracula theme](img/en/theme-dracula.svg)
+
+![The Nord theme](img/en/theme-nord.svg)
+
+![The Gruvbox theme](img/en/theme-gruvbox.svg)
 
 - **Low vision.** One switch, offered on the first start and in Settings: text contrast of at least 7:1 in any theme,
   the largest cards that fit, a thick aura, bold rank and suit, larger focus and target marks, and in the classic

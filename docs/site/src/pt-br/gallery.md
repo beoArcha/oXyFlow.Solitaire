@@ -87,7 +87,7 @@ Se o seu sistema pede movimento reduzido, as animações mostram o último quadr
 
 ## Temas
 
-Os cinco temas, cada um na mesma posição:
+Os sete temas, cada um na mesma posição:
 
 ![O tema Escuro](../img/pt/theme-dark.svg)
 
@@ -98,3 +98,7 @@ Os cinco temas, cada um na mesma posição:
 ![O tema Monokai](../img/pt/theme-monokai.svg)
 
 ![O tema Dracula](../img/pt/theme-dracula.svg)
+
+![O tema Nord](../img/pt/theme-nord.svg)
+
+![O tema Gruvbox](../img/pt/theme-gruvbox.svg)

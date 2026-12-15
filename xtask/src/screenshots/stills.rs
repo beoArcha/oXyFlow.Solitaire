@@ -26,12 +26,14 @@ const THREE_BLIND_MICE: Variant = Variant::Scorpion(ScorpionRules::ThreeBlindMic
 const GOLF: Variant = Variant::Golf;
 const TRIPEAKS: Variant = Variant::TriPeaks;
 
-const THEMES: [(&str, ThemeId); 5] = [
+const THEMES: [(&str, ThemeId); 7] = [
     ("theme-dark", ThemeId::Dark),
     ("theme-light", ThemeId::Light),
     ("theme-high-contrast", ThemeId::HighContrast),
     ("theme-monokai", ThemeId::Monokai),
     ("theme-dracula", ThemeId::Dracula),
+    ("theme-nord", ThemeId::Nord),
+    ("theme-gruvbox", ThemeId::Gruvbox),
 ];
 
 pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {
