@@ -103,6 +103,13 @@ locales! {
     UkUa => "uk-UA", EastSlavic, UK_UA;
     NlNl => "nl-NL", OneOther, NL_NL;
     EsEs => "es-ES", OneOther, ES_ES;
+    CsCz => "cs-CZ", Czech, CS_CZ;
+    SvSe => "sv-SE", OneOther, SV_SE;
+    TrTr => "tr-TR", OneOther, TR_TR;
+    IdId => "id-ID", OtherOnly, ID_ID;
+    RoRo => "ro-RO", Romanian, RO_RO;
+    ZhCn => "zh-CN", OtherOnly, ZH_CN;
+    JaJp => "ja-JP", OtherOnly, JA_JP;
 }
 
 /// What `meta.toml` says about a locale.
@@ -185,11 +192,15 @@ impl Locale {
     /// The locale for a POSIX or BCP 47 language tag such as `de_AT.UTF-8`, `pt-PT` or `uk`,
     /// matched on the language part. `None` for a language without a locale.
     pub fn from_language_tag(tag: &str) -> Option<Self> {
-        let language = tag
+        let mut subtags = tag
             .split(['_', '-', '.', '@'])
-            .next()
-            .unwrap_or_default()
-            .to_ascii_lowercase();
+            .map(|subtag| subtag.to_ascii_lowercase());
+        let language = subtags.next().unwrap_or_default();
+        if language == "zh"
+            && subtags.any(|subtag| matches!(subtag.as_str(), "tw" | "hk" | "mo" | "hant"))
+        {
+            return None;
+        }
         Self::ALL
             .into_iter()
             .find(|locale| locale.id().split('-').next() == Some(language.as_str()))

@@ -26,12 +26,13 @@ fn names_in(dir: &Path) -> BTreeSet<String> {
 }
 
 #[test]
-fn the_list_holds_the_nine_locales_with_the_source_first() {
+fn the_list_holds_the_sixteen_locales_with_the_source_first() {
     let ids: Vec<&str> = Locale::ALL.iter().map(|locale| locale.id()).collect();
     assert_eq!(
         ids,
         [
-            "en-US", "pl-PL", "de-DE", "fr-FR", "it-IT", "pt-BR", "uk-UA", "nl-NL", "es-ES"
+            "en-US", "pl-PL", "de-DE", "fr-FR", "it-IT", "pt-BR", "uk-UA", "nl-NL", "es-ES",
+            "cs-CZ", "sv-SE", "tr-TR", "id-ID", "ro-RO", "zh-CN", "ja-JP"
         ]
     );
     for (index, locale) in Locale::ALL.iter().enumerate() {
@@ -114,6 +115,35 @@ fn only_complete_locales_are_offered_and_the_rest_fall_back_to_the_source() {
 }
 
 #[test]
+fn the_seven_new_locales_are_registered_but_not_offered() {
+    let hidden = [
+        (Locale::CsCz, "čeština", "CS"),
+        (Locale::SvSe, "svenska", "SE"),
+        (Locale::TrTr, "Türkçe", "TR"),
+        (Locale::IdId, "Bahasa Indonesia", "ID"),
+        (Locale::RoRo, "Română", "RO"),
+        (Locale::ZhCn, "简体中文", "CN"),
+        (Locale::JaJp, "日本語", "JP"),
+    ];
+    for (locale, own_name, code) in hidden {
+        assert!(!locale.is_complete(), "{}", locale.id());
+        assert!(!Locale::offered().contains(&locale), "{}", locale.id());
+        assert_eq!(locale.or_source(), Locale::EnUs, "{}", locale.id());
+        assert_eq!(locale.own_name(), own_name, "{}", locale.id());
+        assert_eq!(locale.flag().code, code, "{}", locale.id());
+        assert!(!parse_meta(locale.sources().meta).unwrap().complete);
+        assert_eq!(Locale::from_language_tag(locale.id()), Some(locale));
+    }
+    assert_eq!(Locale::CsCz.plural_rule(), PluralRule::Czech);
+    assert_eq!(Locale::SvSe.plural_rule(), PluralRule::OneOther);
+    assert_eq!(Locale::TrTr.plural_rule(), PluralRule::OneOther);
+    assert_eq!(Locale::IdId.plural_rule(), PluralRule::OtherOnly);
+    assert_eq!(Locale::RoRo.plural_rule(), PluralRule::Romanian);
+    assert_eq!(Locale::ZhCn.plural_rule(), PluralRule::OtherOnly);
+    assert_eq!(Locale::JaJp.plural_rule(), PluralRule::OtherOnly);
+}
+
+#[test]
 fn a_language_tag_is_matched_on_its_language_part() {
     let cases = [
         ("pl_PL.UTF-8", Some(Locale::PlPl)),
@@ -127,8 +157,23 @@ fn a_language_tag_is_matched_on_its_language_part() {
         ("uk_UA.UTF-8", Some(Locale::UkUa)),
         ("nl_BE@euro", Some(Locale::NlNl)),
         ("ES_mx", Some(Locale::EsEs)),
+        ("cs_CZ", Some(Locale::CsCz)),
+        ("sv-SE", Some(Locale::SvSe)),
+        ("tr_TR.UTF-8", Some(Locale::TrTr)),
+        ("id-ID", Some(Locale::IdId)),
+        ("ro-RO", Some(Locale::RoRo)),
+        ("ja_JP.UTF-8", Some(Locale::JaJp)),
+        ("zh", Some(Locale::ZhCn)),
+        ("zh-CN", Some(Locale::ZhCn)),
+        ("zh_SG.UTF-8", Some(Locale::ZhCn)),
+        ("zh-Hans", Some(Locale::ZhCn)),
+        ("zh-TW", None),
+        ("zh-HK", None),
+        ("zh-MO", None),
+        ("zh-Hant", None),
+        ("zh-Hant-TW", None),
+        ("ZH_hk", None),
         ("C", None),
-        ("cs_CZ", None),
         ("", None),
     ];
     for (tag, expected) in cases {

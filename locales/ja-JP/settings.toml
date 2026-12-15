@@ -1,0 +1,363 @@
+# Strings of the settings area.
+
+[row]
+klondike_passes = "Klondike stock passes"
+klondike_empty_column = "Klondike empty column"
+spider_deal = "Spider deal rule"
+freecell_cells = "FreeCell free cells"
+golf_wrap = "Golf King and Ace"
+golf_king_stops = "Golf on a King"
+tripeaks_wrap = "TriPeaks King and Ace"
+language = "Language"
+low_vision = "Low vision"
+theme = "Theme"
+card_back = "Back color"
+card_face = "Face color"
+color_vision = "Color vision"
+four_color_deck = "Four-color deck"
+table_colour = "Table color"
+table_feel = "Table texture"
+front_style = "Face style"
+back_style = "Back style"
+glyphs = "Symbols"
+console_font = "oXySol font"
+font_face = "Font"
+font_size = "Font size"
+colors = "Color depth"
+card_size = "Card size"
+interface_size = "Interface size"
+reduced_motion = "Reduced motion"
+full_screen = "Full screen"
+window_size = "Window size"
+sound_style = "Timbre"
+guide_panel = "Guide panel"
+moves_panel = "Possible moves panel"
+target_marks = "Target marks"
+auto_finish = "Auto-finish"
+quick_move = "Quick move"
+waste_key = "Waste key (e)"
+no_moves_dialog = "No moves dialog"
+winnable_only = "Winnable deals only"
+export_view = "Export view"
+export_format = "Export format"
+aura = "Aura scope"
+aura_colour = "Aura color"
+aura_style = "Aura style"
+aura_size = "Aura size"
+priority = "Process priority"
+clear_history = "Clear history and statistics"
+line = "{label} {value}"
+
+master = "Sound"
+music_enabled = "Music"
+game_enabled = "Game effects"
+win_enabled = "Win effects"
+menu_enabled = "Menu effects"
+music_place = "Where it plays"
+fades_on_win = "Fades on a win"
+win_celebration = "Win celebration"
+
+[tab]
+popular = "Popular"
+cards = "Cards"
+screen = "Screen"
+sound = "Sound"
+gameplay = "Gameplay"
+
+[style]
+international = "International"
+lattice = "Lattice"
+ornament = "Ornament"
+french = "French"
+german = "German"
+swiss = "Swiss"
+hungarian = "Hungarian"
+italian = "Italian"
+russian = "Russian"
+portuguese = "Portuguese"
+
+[desc]
+klondike_passes = "How many times the stock may be gone through. Applies to the next Klondike game; only Unlimited has the winnable search."
+klondike_empty_column = "What may go on an empty column. Applies to the next Klondike game; only King only has the winnable search."
+spider_deal = "Whether a row may be dealt while a column is empty. Applies to the next Spider game; the default has the winnable search."
+freecell_cells = "How many free cells FreeCell and Baker's Game have (1 to 4). Applies to the next game; only 4 has the winnable search."
+golf_wrap = "Whether a King and an Ace count as one rank apart. Applies to the next Golf game; the default has the winnable search."
+golf_king_stops = "Whether a Queen may be played on a King on the waste. Applies to the next Golf game; the default has the winnable search."
+tripeaks_wrap = "Whether a King and an Ace count as one rank apart. Applies to the next TriPeaks game; the default has the winnable search."
+language = "The language of all text. Changes at once."
+low_vision_console = "High contrast (7:1), largest cards, thick aura, bold text, wider fans, 24+ px font size."
+low_vision_wt = "High contrast (7:1), largest cards, thick aura, bold text, wider fans. Enlarge font: Ctrl+= / Ctrl+-."
+low_vision_other = "High contrast (7:1), largest cards, thick aura, bold text, wider fans. Enlarge your terminal font."
+theme = "The colors of the interface."
+card_back = "The color of the backs of face-down cards. Back style sets the pattern."
+card_face = "The color of face-up cards. Their suits keep the contrast. Theme uses the theme's own colors."
+color_vision = "Adapts status, highlight and suit colors for color vision deficiency or monochrome."
+four_color_deck = "Draws spades black, hearts red, diamonds blue and clubs green."
+table_colour = "The color of the table the cards lie on. Theme keeps the theme's own color. A color that fails the contrast tests is drawn in the nearest shade that passes."
+table_feel = "The texture of the table: Plain has none, Felt a sparse dotted texture, Lined faint rules. The texture never sits under cards or text."
+front_style = "The design of the card faces."
+back_style = "The design of the backs of face-down cards."
+glyphs = "Unicode draws suits and symbols; ASCII uses plain characters only; the oXySol font draws the card glyphs after a graphics check."
+console_font = "Switch this console to the oXySol font, which draws the card glyphs. Classic Windows console only."
+console_font_wt = "Windows Terminal: set the profile font face to \"oXySol Mono\"."
+console_font_other = "This terminal keeps its own font. Use Symbols instead."
+console_font_missing = "The oXySol font is not installed in this console (wiki page \"Card font\"). Unicode symbols stay."
+console_font_refused = "The console did not accept the oXySol font. Unicode symbols stay."
+font_face = "The font face of this console. A face this computer does not have is reported as not installed."
+font_size = "The font size of this console, in pixels. Ctrl+Plus and Ctrl+Minus work here too."
+font_face_card = "The oXySol font is in use and holds the face. Turn off the oXySol font to choose another."
+font_face_missing = "This face is not installed on this computer. The console keeps its font."
+font_face_refused = "The console did not accept this face. It keeps its font."
+font_terminal_wt = "Windows Terminal draws its own font and the game cannot change it. Zoom with the shortcut shown; the face is set in the profile."
+font_terminal_other = "This terminal draws its own font and the game cannot change it. Zoom with the shortcut shown."
+colors = "How many colors the terminal is asked to show. Auto detects it."
+card_size = "Auto fits the window; a size that does not fit falls back. Keys ] [ 0 or Ctrl+wheel."
+interface_size = "Scale of cards, spacing, panels and windows (S, M, L, XL). Steps larger than the window fall back."
+reduced_motion = "Stops animations and shows the final frame of win celebrations at once."
+full_screen = "Auto: on only in the window the game opened itself. In a console: Alt+Enter or F11."
+window_size = "Size of an owned console window when windowed: Small 130x40, Medium 195x60, Large 260x80."
+window_size_full_screen = "Full screen is active; this size applies when the window leaves full screen."
+window_size_not_owned = "Existing console windows keep their size. Start with --new-window or double-click to resize."
+window_size_terminal = "This terminal keeps its own window size and the game cannot resize it."
+sound_style = "Changes how every effect and every piece sounds. The genres choose which pieces play."
+auto_finish = "Plays the last moves by itself once the win is certain."
+quick_move = "Off: a, e and double-click do nothing; the moves window (v) says why."
+waste_key = "What e does: Off disables it; Semi-automatic plays onto the pile under the cursor; Automatic picks the best target."
+no_moves_dialog = "Off: nothing opens by itself; the board says the game is lost, and a hint opens the dialog."
+winnable_only = "A new game then searches for a deal proven winnable; a typed seed is dealt as typed. Not every game has this search, and none has it with changed rules."
+export_view = "Player: what you can see at the table. Full: also the face-down cards, the stock in order, the seed and every move."
+export_format = "The format of the exported file. JSON and TOML hold the same data."
+aura = "Aura scope: Full marks the focus, carried cards and targets; Focus only, the focus."
+aura_colour = "The color of the glow around the focus, a carried run and targets. Theme uses the theme's own colors."
+aura_style = "Halo shades cells around cards; Frame draws a line; Marks only draws no glow and disables the aura rows below."
+aura_size = "How many cells wide the glow is. Thick needs free space around the cards."
+target_marks = "Marks the places a carried run can go with + and a glow."
+guide_panel = "A side panel with hints for the focused card and the keys."
+moves_panel = "A side panel listing every action with its key, active or not."
+priority = "How much processor time the game asks for. Linux and macOS: raising it needs privileges."
+clear_history = "Clears all game history, statistics, played seeds and winnability checks. Keeps any saved game in progress."
+
+master = "All game sound; Off also disables the sound rows below. Enter toggles, Left/Right 5%, digits 0–100; level is kept."
+music_enabled = "Background music; Off also disables its rows below. Enter toggles, Left/Right 5%, digits 0–100; level is kept."
+channel_enabled = "This effects channel. Enter switches on or off; Left/Right 5%, digits type 0–100. Its level stays remembered."
+genre = "Allow this genre in the random music playlist. At least one genre stays on."
+music_place = "Play music only during a game, or in the main menu and other screens too."
+fades_on_win = "Fade background music out while a win celebration plays, then fade it back in."
+celebration = "Choose which celebration plays on the win screen: Random, Drum roll or Trumpets."
+
+[value]
+on = "On"
+off = "Off"
+clear = "Clear..."
+unavailable = "unavailable"
+not_installed = "not installed"
+refused = "refused"
+console_default = "Console default"
+pixels = "{size} px"
+oxysol_font_in_use = "oXySol font"
+terminal_font = "Set by the terminal"
+font_keys_windows_terminal = "Ctrl+= / Ctrl+-"
+font_keys_linux = "Ctrl+Shift+= / Ctrl+-"
+font_keys_macos = "Cmd+= / Cmd+-"
+needs_columns = "{value} (needs {needed} columns, now {now})"
+
+needs_privileges = "needs privileges"
+in_game_only = "Game only"
+everywhere = "Game and main menu"
+invalid_level = "Enter a whole number from 0 to 100."
+last_genre = "At least one genre must stay on."
+
+[full_screen]
+auto = "Auto"
+
+[window_size]
+small = "Small (130x40)"
+medium = "Medium (195x60)"
+large = "Large (260x80)"
+
+[card_size]
+auto = "Auto"
+small = "Small"
+medium = "Medium"
+large = "Large"
+huge = "Huge"
+
+[interface_size]
+s = "S"
+m = "M"
+l = "L"
+xl = "XL"
+
+[aura]
+full = "Full"
+focus_only = "Focus only"
+
+[export_view]
+player = "Player"
+full = "Full"
+
+[export_format]
+json = "JSON"
+toml = "TOML"
+
+[card_back]
+theme = "Theme"
+monokai = "Monokai"
+dracula = "Dracula"
+
+[card_face]
+theme = "Theme"
+white = "White"
+ivory = "Ivory"
+light_grey = "Light gray"
+dark = "Dark"
+
+[theme]
+dark = "Dark"
+light = "Light"
+high_contrast = "High contrast"
+monokai = "Monokai"
+dracula = "Dracula"
+nord = "Nord"
+gruvbox = "Gruvbox"
+custom = "Custom"
+user_unreadable = "The custom theme file (theme.toml) could not be read. See oxysol.log for details."
+user_low_contrast = "The custom theme file (theme.toml) failed the contrast check. See oxysol.log for details."
+user_missing = "The saved custom theme file (theme.toml) was not found. The default theme is used."
+
+[glyph]
+unicode = "Unicode"
+ascii = "ASCII"
+font = "oXySol font"
+
+[color]
+auto = "Auto"
+ansi16 = "16 colors"
+ansi256 = "256 colors"
+true_color = "True color"
+
+[audio]
+no_device = "Sound is unavailable: no working audio device was found."
+remote = "Sound is unavailable: this is a remote session."
+not_built = "Sound is not included in this build."
+style_failed = "Sound is unavailable: the selected timbre cannot be loaded."
+off = "Sound is off: switch it on to listen."
+level_zero = "Volume is 0%: raise the level to listen."
+
+[footer]
+change = "Change"
+arrows = "{arrows} Change"
+tabs = "{prev} / {next}: tab"
+
+toggle = "On/Off"
+listen = "Listen"
+stop = "Stop"
+editing = "Enter: apply  Esc: cancel"
+
+[graphics]
+title = "Graphics check"
+body = "These symbols are drawn with the oXySol card font."
+suits = "Suits: {symbols}"
+courts = "Court emblems: {symbols}"
+back = "Back: {tile}, centre {mosaic}"
+hint_windows_terminal = "Windows Terminal: set the profile font face to \"oXySol Mono\", or to a list that ends with it: \"font\": { \"face\": \"Cascadia Mono, oXySol Mono\" } (lists work from Windows Terminal 1.20.11381)."
+question = "Do they look like card symbols, not like squares or blanks?"
+declined = "The Unicode symbols stay. To see the card font, install oXySol Mono first (wiki page \"Card font\"), then choose it again under Symbols."
+
+[aura_colour]
+theme = "Theme"
+text = "Text color"
+selection = "Selection color"
+hint = "Hint color"
+
+[aura_style]
+halo = "Halo"
+frame = "Frame"
+marks_only = "Marks only"
+
+[aura_size]
+thin = "Thin"
+thick = "Thick"
+
+[pane]
+title = "Preview"
+back = "back"
+focus = "focus"
+carried = "carried"
+target = "target"
+hidden = "Preview needs a larger window."
+
+[preview]
+note = "Preview. Leaving this screen asks whether to keep the changes."
+position = "row {row} of {total}"
+
+[confirm]
+keep_interface = "Keep the changed settings?"
+clear_history = "Clear all game history, statistics, played seeds and winnability checks? Any saved game in progress is kept. This cannot be undone."
+
+[face]
+consolas = "Consolas"
+lucida_console = "Lucida Console"
+cascadia_mono = "Cascadia Mono"
+
+[priority]
+highest = "Highest"
+high = "High"
+normal = "Normal"
+low = "Low"
+lowest = "Lowest"
+
+[table_colour]
+theme = "Theme"
+green = "Green felt"
+blue = "Blue"
+red = "Red"
+grey = "Gray"
+brown = "Brown"
+black = "Black"
+
+[table_feel]
+plain = "Plain"
+felt = "Felt"
+lined = "Lined"
+
+[table]
+reason = "Low contrast: drawn in the nearest passing shade, {shade}."
+
+[color_vision]
+normal = "Normal"
+protanopia = "Protanopia"
+deuteranopia = "Deuteranopia"
+tritanopia = "Tritanopia"
+monochrome = "Monochrome"
+
+[game_option]
+passes_unlimited = "Unlimited"
+passes_three = "3"
+passes_one = "1"
+king_only = "King only"
+any_card = "Any card"
+columns_filled = "Columns filled first"
+any_time = "Even with an empty column"
+not_adjacent = "Not adjacent"
+adjacent = "Adjacent"
+queen_follows = "Queen may follow"
+nothing_follows = "Nothing (harder)"
+cells_one = "1"
+cells_two = "2"
+cells_three = "3"
+cells_four = "4"
+
+[timbre]
+default = "Soft"
+retro = "Retro"
+
+[celebration]
+random = "Random"
+drum_roll = "Drum roll"
+trumpets = "Trumpets"
+
+[waste_key]
+off = "Off"
+semi_automatic = "Semi-automatic"
+automatic = "Automatic"

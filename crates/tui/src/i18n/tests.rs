@@ -160,7 +160,7 @@ fn locale_ids_round_trip() {
     for locale in Locale::ALL {
         assert_eq!(Locale::from_id(locale.id()), Some(locale));
     }
-    assert_eq!(Locale::from_id("cs-CZ"), None);
+    assert_eq!(Locale::from_id("xx-XX"), None);
 }
 
 #[test]
