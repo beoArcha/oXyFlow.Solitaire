@@ -159,7 +159,7 @@ terminal_font = "Nastaveno terminálem"
 font_keys_windows_terminal = "Ctrl+= / Ctrl+-"
 font_keys_linux = "Ctrl+Shift+= / Ctrl+-"
 font_keys_macos = "Cmd+= / Cmd+-"
-needs_columns = "{value} (vyžaduje {needed} sloupců, nyní {now})"
+needs_columns = "{value} (potřebuje {needed} sloupců, teď {now})"
 
 needs_privileges = "vyžaduje oprávnění"
 in_game_only = "Jen hra"
