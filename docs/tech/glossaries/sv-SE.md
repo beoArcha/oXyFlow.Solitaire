@@ -5,7 +5,7 @@ Swedish texts in oXySol must use this glossary for consistency. Where Swedish of
 | English | Swedish | Notes |
 |---|---|---|
 | solitaire (a game) | patiens | Usual Swedish name of the genre; "solitaire" is understood but patiens is the natural word in prose |
-| foundation | grundhög | Ace to king by suit; in Spider and Scorpion it takes whole king-to-ace runs (plural: grundhögar; board name: `Grundhög {number}`, short: `G{number}`). Swedish Wikipedia's "uppsamlingshög" is not the software term |
+| foundation | grundhög | Ace to king by suit; in Spider and Scorpion it takes whole king-to-ace runs, in Pyramid the removed cards (plural: grundhögar; board name: `Grundhög {number}`, short: `G{number}`). Swedish Wikipedia's "uppsamlingshög" is not the software term |
 | tableau / column | kolumn | Playing columns on the board (plural: kolumner; short: `K{number}`) |
 | stock | talong | Draw pile. The classic Swedish patiens word, also Danish talon and Norwegian talong |
 | waste | kasthög | Turned-over cards from the stock |

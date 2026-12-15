@@ -6,7 +6,7 @@ commit to find every English text that changed after it.
 
 | English | Turkish | Notes |
 |---|---|---|
-| foundation | temel | Astan papaza takıma göre sıralanan hedef yığını; Spider ve Akrep'te papazdan asa tam dizileri alır (Çoğul: temeller) |
+| foundation | temel | Astan papaza takıma göre sıralanan hedef yığını; Spider ve Akrep'te papazdan asa tam dizileri, Piramit'te kaldırılan kartları alır (Çoğul: temeller) |
 | tableau / column | sütun | Masa üzerindeki oyun yığını (Çoğul: sütunlar) |
 | stock | deste | Çekilen kartların kaynağı; `deals_left` = `Kalan dağıtım` |
 | waste | ıskarta | Desteden açılan kartların yığını |

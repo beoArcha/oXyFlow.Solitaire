@@ -5,7 +5,7 @@ Czech texts in oXySol must use this glossary for consistency.
 | English | Czech | Notes |
 |---|---|---|
 | solitaire (a game) | pasiáns | Usual Czech name of the genre; "solitaire/solitér" is also understood, but pasiáns is the natural word in prose |
-| foundation | cílová hromádka | Goal pile, ace to king by suit; in Spider and Scorpion it takes whole king-to-ace runs (plural: cílové hromádky; board name: `Cílová hromádka {number}`, short: `C{number}`) |
+| foundation | cílová hromádka | Goal pile, ace to king by suit; in Spider and Scorpion it takes whole king-to-ace runs, in Pyramid the removed cards (plural: cílové hromádky; board name: `Cílová hromádka {number}`, short: `C{number}`) |
 | tableau / column | sloupec | Playing columns on the board (plural: sloupce; short: `S{number}`) |
 | stock | dobírací balíček | Draw pile; short form `balíček` in running text |
 | waste | odkládací hromádka | Turned-over cards from the stock |
