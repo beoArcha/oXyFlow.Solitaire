@@ -7,16 +7,18 @@ use ratatui::symbols::border;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Clear, Paragraph};
 
+mod entry;
+
 use super::{LanguagePicker, Spots, index_of, window_start};
 use crate::caps::ColorDepth;
 use crate::i18n::Locale;
 use crate::i18n::flags::{PIXELS, Rgb, flag};
 use crate::mouse::contains;
 use crate::screens::ViewCtx;
-use crate::screens::focus::marker;
 use crate::theme::Token;
 use crate::theme::palette::swatch;
 use crate::widgets::guide::ASCII_BORDER;
+use entry::{Entry, entry_lines};
 
 fn flags_shown(ctx: &ViewCtx<'_>) -> bool {
     ctx.glyphs.unicode && ctx.settings.color_depth(ctx.caps) != ColorDepth::Ansi16
@@ -161,64 +163,6 @@ fn selector_lines(
         bottom.push(Span::styled(format!(" {code} {down}"), style));
     }
     vec![Line::from(top), Line::from(bottom)]
-}
-
-struct Entry {
-    locale: Locale,
-    highlighted: bool,
-    current: bool,
-    width: u16,
-    flags: bool,
-}
-
-/// A line of spans padded with `style` to `width` columns.
-fn fill(mut spans: Vec<Span<'static>>, width: u16, style: Style) -> Line<'static> {
-    let used = spans
-        .iter()
-        .fold(0, |sum, span| sum + columns_of(&span.content));
-    let filler = " ".repeat(usize::from(width.saturating_sub(used)));
-    spans.push(Span::styled(filler, style));
-    Line::from(spans)
-}
-
-fn entry_lines(entry: &Entry, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
-    let style = if entry.highlighted {
-        ctx.theme.focus()
-    } else {
-        ctx.theme.surface()
-    };
-    let code_style = if entry.highlighted {
-        style
-    } else {
-        ctx.theme.style(Token::TextMuted, Token::Surface)
-    };
-    let mark = marker(ctx, entry.highlighted);
-    let name = entry.locale.own_name();
-    let code = flag(entry.locale).code;
-    let sign = if entry.current {
-        ctx.glyphs.selected
-    } else {
-        " "
-    };
-    if !entry.flags {
-        let spans = vec![
-            Span::styled(format!("{mark} "), style),
-            Span::styled(code, code_style),
-            Span::styled(format!(" {name} {sign}"), style),
-        ];
-        return vec![fill(spans, entry.width, style)];
-    }
-    let mut top = vec![Span::styled(format!("{mark} "), style)];
-    top.extend(flag_spans(entry.locale, 0, ctx));
-    top.push(Span::styled(format!(" {name} {sign}"), style));
-    let mut bottom = vec![Span::styled("  ", style)];
-    bottom.extend(flag_spans(entry.locale, 1, ctx));
-    bottom.push(Span::styled(" ", style));
-    bottom.push(Span::styled(code, code_style));
-    vec![
-        fill(top, entry.width, style),
-        fill(bottom, entry.width, style),
-    ]
 }
 
 impl LanguagePicker {
