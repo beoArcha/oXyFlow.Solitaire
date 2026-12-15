@@ -87,7 +87,7 @@
 
 ## Теми
 
-П’ять тем, кожна на тій самій позиції:
+Сім тем, кожна на тій самій позиції:
 
 ![Тема Темна](../img/uk/theme-dark.svg)
 
@@ -98,3 +98,7 @@
 ![Тема Monokai](../img/uk/theme-monokai.svg)
 
 ![Тема Dracula](../img/uk/theme-dracula.svg)
+
+![Тема Nord](../img/uk/theme-nord.svg)
+
+![Тема Gruvbox](../img/uk/theme-gruvbox.svg)
