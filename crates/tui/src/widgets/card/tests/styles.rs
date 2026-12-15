@@ -261,8 +261,8 @@ fn spanish_cards_at_the_smallest_size_match_the_snapshot() {
 fn portuguese_cards_at_the_smallest_size_match_the_snapshot() {
     let fixture = Fixture::styled(GlyphMode::Unicode, "portuguese", "lattice");
     assert_eq!(
-        card_lines(&fixture, (7, 5), card(Rank::Ace, Suit::Spades)),
-        ["┌A†───┐", "│     │", "│  †  │", "│     │", "└───A†┘"]
+        card_lines(&fixture, (7, 5), card(Rank::Ace, Suit::Clubs)),
+        ["┌A♣───┐", "│     │", "│  ♣  │", "│     │", "└───A♣┘"]
     );
     let ascii = Fixture::styled(GlyphMode::Ascii, "portuguese", "lattice");
     assert_eq!(

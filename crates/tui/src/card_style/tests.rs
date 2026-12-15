@@ -489,7 +489,7 @@ fn portuguese_suits_differ_in_shape_and_letter_and_its_courts_keep_their_labels(
     assert!(!portuguese.has_font());
     assert_eq!(
         portuguese.suit_symbols(GlyphMode::Unicode),
-        ["▌", "●", "♥", "†"]
+        ["♣", "●", "♥", "†"]
     );
     assert_eq!(
         portuguese.suit_symbols(GlyphMode::Ascii),

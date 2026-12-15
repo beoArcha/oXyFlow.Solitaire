@@ -1,8 +1,8 @@
 # Portuguese deck: batons, coins, cups and swords on the clubs, diamonds, hearts and spades of the
 # game. The suits have no font glyphs: Font mode draws the Unicode symbols below. The symbols are WGL4
-# shapes that differ by shape (vertical bar, filled circle, heart, dagger); no WGL4 shape draws a
-# baton, a coin, a cup or a sword, so each one is a simple picture of the suit's shape in the classic
-# console font.
+# shapes that differ by shape (club, filled circle, heart, dagger). No WGL4 shape draws a coin, a cup
+# or a sword, so each one is a simple picture of the suit's shape in the classic console font; the club
+# shows the baton, since ♣ itself is called paus in Portuguese.
 # Court labels: Sota, Cavalo, Rei; the card shows the single letters S, C and R, as the Spanish style
 # does for Sota, Caballo and Rey (a label is at most two ASCII capitals). The court cards use the
 # pictogram of the game.
@@ -18,7 +18,7 @@ king = "R"
 
 [suits.clubs]
 name = "cards.suit.baton"
-unicode = "▌"
+unicode = "♣"
 ascii = "p"
 color = "card_black"
 
