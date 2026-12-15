@@ -13,6 +13,7 @@ use oxysol::paths::{HOME_VARIABLE, LOG_FILE, PORTABLE_DATA_DIR, PORTABLE_MARKER}
 
 use crate::support::program::{Home, built_binary, help, run_beside, run_with_home, version};
 
+mod scenarios;
 mod support;
 
 #[test]
@@ -105,6 +106,24 @@ fn a_wrong_value_exits_with_two() {
             run.stderr()
         );
     }
+}
+
+#[test]
+fn a_seed_with_the_version_exits_zero() {
+    let home = Home::new();
+    let run = home.run(&["--seed", "5", "--version"]);
+    assert!(
+        run.succeeded(),
+        "exit code was {:?}, stderr was {:?}",
+        run.code(),
+        run.stderr()
+    );
+    assert!(
+        run.stdout()
+            .contains(&format!("oXySol {}", env!("OXYSOL_VERSION"))),
+        "stdout was {:?}",
+        run.stdout()
+    );
 }
 
 #[test]
