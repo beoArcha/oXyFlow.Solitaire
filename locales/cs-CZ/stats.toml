@@ -75,7 +75,7 @@ nothing = "Vše už je zkontrolované"
 
 [assist]
 share = "Rychlé tahy: {auto} z {total} ({share}%)"
-failed = "minutých {failed}"
+failed = "zmeškáno {failed}"
 run = "max. řada {run}"
 finish = "auto-konec {finish}"
 tag = "s pomocí"

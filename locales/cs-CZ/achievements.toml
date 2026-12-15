@@ -27,7 +27,7 @@ earned = "Úspěch: {name}"
 
 [item.first_game]
 name = "První partie"
-condition = "Začněte svou první partii"
+condition = "Zahájit svou první partii"
 
 [item.first_win]
 name = "První výhra"

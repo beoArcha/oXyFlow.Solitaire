@@ -22,12 +22,12 @@ Hra:
   --seed <u64>                 okamžitě zvolit hru pro tento seed
 
 Výkon:
-  --priority <level>           priorita procesu, přepíjí nastavení:
+  --priority <level>           priorita procesu, přebíjí nastavení:
                                highest, high, normal, low, lowest
 
 Okno:
   -n, --new-window             otevřít hru v novém okně konzoly a
-                               ihned se vrátit k příkazu
+                               ihned se vrátit k výzvě
 
 Dvojklik nebo konzola:
   Dvojklik otevře hru v jejím vlastním okně konzoly, které se zavře,
@@ -36,7 +36,7 @@ Dvojklik nebo konzola:
   na Enter.
 
 Celá obrazovka:
-  Nastavení Celá obrazovka (Auto, Zapnuto, Vypnuto) je v Nastavení.
+  Volba Celá obrazovka (Auto, Zapnuto, Vypnuto) je v Nastavení.
   Auto jde na celou obrazovku jen v okně, které hra sama otevřela.
   Klasickou konzolu Windows přepne hra; jinde stiskněte Alt+Enter
   nebo F11 (na macOS Ctrl+Cmd+F). Hra se kvůli tomu nikdy sama
