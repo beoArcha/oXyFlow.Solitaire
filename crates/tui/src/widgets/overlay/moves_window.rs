@@ -15,7 +15,7 @@ use super::help;
 use crate::action::{Action, BoardCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
-use crate::layout::InterfaceSize;
+use crate::layout::{InterfaceSize, Scale};
 use crate::mouse::{self, contains};
 use crate::screens::focus::{step, tab_forward};
 use crate::screens::{Effect, ViewCtx};
@@ -79,16 +79,51 @@ fn buttons(state: &MovesWindow) -> Vec<Button> {
     list
 }
 
+/// Columns around the footer row inside the box: one border and one margin on each side.
+const FOOTER_COLUMNS: u16 = 4;
+/// Columns between the hint and the close segment of the footer row.
+const FOOTER_GAP: usize = 3;
+
+/// The hint and the close segment of the footer row, with the keys of this locale.
+fn footer_texts() -> (String, String) {
+    let hint = tf(
+        "board.moves.window_footer",
+        &[
+            ("up", &key_name(Nav::Up)),
+            ("down", &key_name(Nav::Down)),
+            ("select", &key_name(Nav::Select)),
+        ],
+    );
+    let close = tf(
+        "board.moves.window_close",
+        &[
+            ("key", &key_name(BoardCommand::Moves)),
+            ("back", &key_name(Nav::Back)),
+        ],
+    );
+    (hint, close)
+}
+
+fn footer_width() -> u16 {
+    let (hint, close) = footer_texts();
+    let width = hint.chars().count() + FOOTER_GAP + close.chars().count();
+    u16::try_from(width).unwrap_or(u16::MAX)
+}
+
+/// The width of the box at `scale`: the configured width, widened to what the footer row
+/// needs, so the footer is not cut off in any language.
+fn box_width(scale: &Scale) -> u16 {
+    scale
+        .moves_window
+        .box_width
+        .max(footer_width().saturating_add(FOOTER_COLUMNS))
+}
+
 /// The box of the window, centered in `area` at `size`; it is as tall as the list.
 pub fn geometry_for(area: Rect, state: &MovesWindow, size: InterfaceSize) -> Geometry {
-    let resolved = size.fit(|scale| scale.moves_window.box_width <= area.width);
-    dialog::boxed_for(
-        area,
-        resolved.scale().moves_window.box_width,
-        state.rows(),
-        &buttons(state),
-        resolved,
-    )
+    let resolved = size.fit(|scale| box_width(scale) <= area.width);
+    let width = box_width(resolved.scale()).min(area.width);
+    dialog::boxed_for(area, width, state.rows(), &buttons(state), resolved)
 }
 
 fn split(body: Rect) -> (Rect, Rect) {
@@ -150,24 +185,10 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &MovesWindow, ctx: &ViewCtx<'_
             row,
         );
     }
-    let hint = tf(
-        "board.moves.window_footer",
-        &[
-            ("up", &key_name(Nav::Up)),
-            ("down", &key_name(Nav::Down)),
-            ("select", &key_name(Nav::Select)),
-        ],
-    );
-    let close = tf(
-        "board.moves.window_close",
-        &[
-            ("key", &key_name(BoardCommand::Moves)),
-            ("back", &key_name(Nav::Back)),
-        ],
-    );
+    let (hint, close) = footer_texts();
     let segments = [
         Segment::plain(hint),
-        Segment::plain("   "),
+        Segment::plain(" ".repeat(FOOTER_GAP)),
         Segment::button(BoardCommand::Moves, close),
     ];
     let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
