@@ -137,9 +137,14 @@ impl Harness {
         &self.db_file
     }
 
-    /// Every cue the audio double was asked to play, in order.
-    pub(crate) fn cues(&self) -> Vec<SoundCue> {
-        self.audio.borrow().clone()
+    /// How many cues the audio double has been asked to play so far: a mark for [`Self::cues_since`].
+    pub(crate) fn cue_count(&self) -> usize {
+        self.audio.borrow().len()
+    }
+
+    /// Every cue played since `mark` (see [`Self::cue_count`]), in order.
+    pub(crate) fn cues_since(&self, mark: usize) -> Vec<SoundCue> {
+        self.audio.borrow()[mark..].to_vec()
     }
 
     /// The screen behind the modal layer.

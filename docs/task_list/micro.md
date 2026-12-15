@@ -429,7 +429,8 @@ Count: 12 suit glyphs + 3 court emblems + 10 back glyphs = **25 assigned**; rese
   `SqliteStorage` in `oxysol.db`) and `Harness::open_at(folder)` (a new application on the same
   file, for save/resume). Keys: `press(KeyCode)`, `type_char(c)`, `click(column, row)`,
   `click_text(needle)`; time: `advance_secs(n)` moves only the harness clock; reading:
-  `lines()`/`text()`/`find(needle)`, `cues()`, `screen()`, `modal()`, `should_quit()`, `db_file()`.
+  `lines()`/`text()`/`find(needle)`, `cue_count()`/`cues_since(mark)`, `screen()`, `modal()`,
+  `should_quit()`, `db_file()`.
   Every new game is dealt from seed 5. Never read the home directory or the wall clock. Assert
   the concrete state a step names — the header line (`seed 5`, `Moves: N`, `Time M:SS`), the
   board marks (`app.board().marks()`: focus, selected, targets, hints) and the exact cue

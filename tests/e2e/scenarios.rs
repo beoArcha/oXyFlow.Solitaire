@@ -98,31 +98,34 @@ fn klondike_draw_undo_redo_hint() {
     assert!(header.contains("seed 5"), "{header}");
     assert!(header.contains("Moves: 0"), "{header}");
 
+    let mark = h.cue_count();
     play_seed_five_move(&mut h);
     let header = header_line(&mut h);
     assert!(header.contains("Moves: 1"), "{header}");
     assert!(h.text().contains("Cards moved."));
-    assert!(
-        h.cues()
-            .ends_with(&[SoundCue::CardPick, SoundCue::CardPlace, SoundCue::CardFlip]),
-        "the move played pick, place, flip: {:?}",
-        h.cues()
+    assert_eq!(
+        h.cues_since(mark),
+        vec![SoundCue::CardPick, SoundCue::CardPlace, SoundCue::CardFlip]
     );
     assert!(h.app.board().marks().selected.is_none());
 
+    let mark = h.cue_count();
     h.type_char('u');
     let header = header_line(&mut h);
     assert!(header.contains("Moves: 0"), "{header}");
     assert!(h.text().contains("Undone."));
-    assert_eq!(h.cues().last(), Some(&SoundCue::Undo));
+    assert_eq!(h.cues_since(mark), vec![SoundCue::Undo]);
 
+    let mark = h.cue_count();
     h.type_char('r');
     let header = header_line(&mut h);
     assert!(header.contains("Moves: 1"), "{header}");
     assert!(h.text().contains("Redone."));
+    assert_eq!(h.cues_since(mark), vec![SoundCue::Undo]);
 
+    let mark = h.cue_count();
     h.type_char('h');
-    assert_eq!(h.cues().last(), Some(&SoundCue::Hint));
+    assert_eq!(h.cues_since(mark), vec![SoundCue::Hint]);
     let marks = h.app.board().marks();
     assert!(!marks.hints.is_empty(), "the hint marks its cards");
     assert!(
@@ -141,6 +144,7 @@ fn an_illegal_move_shows_a_message_and_leaves_the_board_unchanged() {
     start_klondike(&mut h);
     let initial = h.lines();
 
+    let mark = h.cue_count();
     focus_tableau(&mut h, 3);
     h.press(KeyCode::Enter);
     let marks = h.app.board().marks();
@@ -157,10 +161,9 @@ fn an_illegal_move_shows_a_message_and_leaves_the_board_unchanged() {
     focus_tableau(&mut h, refusing);
     h.press(KeyCode::Enter);
 
-    assert!(
-        h.cues().ends_with(&[SoundCue::CardPick, SoundCue::Illegal]),
-        "the refused drop played pick, illegal: {:?}",
-        h.cues()
+    assert_eq!(
+        h.cues_since(mark),
+        vec![SoundCue::CardPick, SoundCue::Illegal]
     );
     let text = h.text();
     assert!(
