@@ -114,6 +114,7 @@ fn the_front_and_back_style_rows_list_every_style_found_and_cycle_both_ways() {
             "german",
             "hungarian",
             "italian",
+            "portuguese",
             "russian",
             "spanish",
             "swiss"
@@ -143,6 +144,11 @@ fn the_front_and_back_style_rows_list_every_style_found_and_cycle_both_ways() {
         ..Settings::default()
     };
     assert_eq!(value(Field::FrontStyle, &russian), "Russian");
+    let portuguese = Settings {
+        front_style: "portuguese".to_owned(),
+        ..Settings::default()
+    };
+    assert_eq!(value(Field::FrontStyle, &portuguese), "Portuguese");
     let ornament = changed(Field::BackStyle, &base, Step::Next);
     assert_eq!(ornament.back_style, "ornament");
     assert_eq!(

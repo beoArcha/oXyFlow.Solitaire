@@ -12,20 +12,22 @@ fn a_script_records_layout_warnings_in_manifest_and_log() -> Result<(), String> 
     let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
     let scenario = write_scenario(
         dir.path(),
-        "dock_board.jsonl",
+        "moves_panel.jsonl",
         &[
-            r#"{"cmd":"start","game":"menu"}"#,
-            r#"{"cmd":"action","id":"new_game_from_seed"}"#,
-            r#"{"cmd":"key","key":"Enter"}"#,
-            r#"{"cmd":"key","key":"?"}"#,
-            r#"{"cmd":"key","key":"d"}"#,
-            r#"{"cmd":"key","key":"F6"}"#,
-            r#"{"cmd":"snapshot","name":"docked-focus"}"#,
+            r#"{"cmd":"start","game":"klondike","seed":12345}"#,
+            r#"{"cmd":"key","key":"Right"}"#,
+            r#"{"cmd":"key","key":"Right"}"#,
+            r#"{"cmd":"key","key":"Right"}"#,
+            r#"{"cmd":"key","key":"Right"}"#,
+            r#"{"cmd":"key","key":"Right"}"#,
+            r#"{"cmd":"key","key":"Right"}"#,
+            r#"{"cmd":"key","key":"Tab"}"#,
+            r#"{"cmd":"snapshot","name":"moves-panel-focus"}"#,
             r#"{"cmd":"quit"}"#,
         ],
     )?;
     let out = dir.path().join("out");
-    let output = run_script(&scenario, &out, &["--dev-viewport", "160x50"])?;
+    let output = run_script(&scenario, &out, &["--dev-viewport", "200x60"])?;
     assert_eq!(
         output.status.code(),
         Some(0),
@@ -56,15 +58,17 @@ fn dev_strict_exits_nonzero_on_lint_warnings_and_still_writes_outputs() -> Resul
     let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
     let scenario = write_scenario(
         dir.path(),
-        "dock_board.jsonl",
+        "moves_panel.jsonl",
         &[
-            r#"{"cmd":"start","game":"menu"}"#,
-            r#"{"cmd":"action","id":"new_game_from_seed"}"#,
-            r#"{"cmd":"key","key":"Enter"}"#,
-            r#"{"cmd":"key","key":"?"}"#,
-            r#"{"cmd":"key","key":"d"}"#,
-            r#"{"cmd":"key","key":"F6"}"#,
-            r#"{"cmd":"snapshot","name":"docked-focus"}"#,
+            r#"{"cmd":"start","game":"klondike","seed":12345}"#,
+            r#"{"cmd":"key","key":"Right"}"#,
+            r#"{"cmd":"key","key":"Right"}"#,
+            r#"{"cmd":"key","key":"Right"}"#,
+            r#"{"cmd":"key","key":"Right"}"#,
+            r#"{"cmd":"key","key":"Right"}"#,
+            r#"{"cmd":"key","key":"Right"}"#,
+            r#"{"cmd":"key","key":"Tab"}"#,
+            r#"{"cmd":"snapshot","name":"moves-panel-focus"}"#,
             r#"{"cmd":"quit"}"#,
         ],
     )?;
@@ -72,7 +76,7 @@ fn dev_strict_exits_nonzero_on_lint_warnings_and_still_writes_outputs() -> Resul
     let output = run_script(
         &scenario,
         &out,
-        &["--dev-viewport", "160x50", "--dev-strict"],
+        &["--dev-viewport", "200x60", "--dev-strict"],
     )?;
     assert_eq!(
         output.status.code(),
@@ -87,7 +91,11 @@ fn dev_strict_exits_nonzero_on_lint_warnings_and_still_writes_outputs() -> Resul
     );
     assert_eq!(
         frame_files(&out)?,
-        ["0001-docked-focus.png", "0001-docked-focus.svg"]
+        [
+            "0001-moves-panel-focus.json",
+            "0001-moves-panel-focus.png",
+            "0001-moves-panel-focus.svg",
+        ]
     );
     let manifest = read_json(&out.join("manifest.json"))?;
     assert_eq!(manifest["exit_reason"], "lint_issues");

@@ -108,6 +108,7 @@ pub struct SeedScreen {
     /// Localization key of the message under the list, shown until the next key or click.
     notice: Option<&'static str>,
     refused: bool,
+    other_pane_focused: bool,
     list: MenuList,
     footer: FooterMap,
 }
@@ -128,9 +129,16 @@ impl SeedScreen {
             played,
             notice: None,
             refused: false,
+            other_pane_focused: false,
             list: MenuList::new(),
             footer: FooterMap::default(),
         }
+    }
+
+    /// Records whether a docked pane holds the focus, so the list and the typing page keep
+    /// their markers but draw no focused entry.
+    pub(crate) fn set_other_pane_focused(&mut self, focused: bool) {
+        self.other_pane_focused = focused;
     }
 
     /// Whether the typing page has the focus, so that typed characters are the seed.

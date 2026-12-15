@@ -74,6 +74,7 @@ swiss = "Svizzero"
 hungarian = "Ungherese"
 italian = "Italiano"
 russian = "Russo"
+portuguese = "Portoghese"
 
 [desc]
 klondike_passes = "Quante volte si può scorrere il mazzo. Vale per la prossima partita di Klondike; solo Illimitati ha la ricerca di smazzate vincibili."

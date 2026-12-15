@@ -1,9 +1,7 @@
 //! Tests of opening a screen entry by its id (O-165).
 
 use oxysol_core::{FreeCellRules, Session, Variant};
-use ratatui::crossterm::event::{
-    KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
-};
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::lint::LintCode;
 use super::{ActionError, Headless, HeadlessConfig};
@@ -212,46 +210,42 @@ fn key(session: &mut Headless, code: KeyCode) {
         .unwrap();
 }
 
-fn mouse(kind: MouseEventKind) -> Input {
-    Input::Mouse(MouseEvent {
-        kind,
-        column: 10,
-        row: 10,
-        modifiers: KeyModifiers::NONE,
-    })
-}
-
-/// The seed screen with the help window docked and holding the focus: the frame has two panes
-/// with primary focus, so the layout linter reports it.
-fn docked_help_session() -> Headless {
+/// The board with its moves panel focused: the frame has panes with primary focus, so the
+/// layout linter reports it. This permanent fixture replaces the docked-help seed screen
+/// (O-184); it needs a new trigger when the board pane stops ignoring the panel focus.
+fn moves_panel_session() -> Headless {
     let mut session = Headless::new(HeadlessConfig {
-        cols: 160,
-        rows: 50,
+        cols: 200,
+        rows: 60,
         ..HeadlessConfig::default()
     })
     .unwrap();
-    open(&mut session, "new_game_from_seed").unwrap();
-    key(&mut session, KeyCode::Enter);
-    key(&mut session, KeyCode::Char('?'));
-    key(&mut session, KeyCode::Char('d'));
-    key(&mut session, KeyCode::F(6));
+    session.start_game(
+        Variant::Klondike(oxysol_core::DrawCount::One),
+        Some(12345),
+        true,
+    );
+    for _ in 0..6 {
+        key(&mut session, KeyCode::Right);
+    }
+    key(&mut session, KeyCode::Tab);
     session
+}
+
+fn down_input() -> Input {
+    Input::Key(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE))
 }
 
 #[test]
 fn a_run_keeps_the_warnings_of_every_frame_without_duplicates() {
-    let inputs = [
-        mouse(MouseEventKind::Moved),
-        mouse(MouseEventKind::Down(MouseButton::Left)),
-        mouse(MouseEventKind::Up(MouseButton::Left)),
-    ];
-    let mut together = docked_help_session();
+    let inputs = [down_input(), down_input()];
+    let mut together = moves_panel_session();
     let mut collected = Vec::new();
     together
         .step_all(inputs.iter().copied(), &mut collected)
         .unwrap();
 
-    let mut apart = docked_help_session();
+    let mut apart = moves_panel_session();
     let mut frame_by_frame = Vec::new();
     for input in inputs {
         apart.step(input).unwrap();
@@ -276,7 +270,7 @@ fn a_run_keeps_the_warnings_of_every_frame_without_duplicates() {
     assert_eq!(
         codes(&collected),
         [LintCode::DualActiveFocus],
-        "the pointer frame is the one that still has the dock focused"
+        "the panel frames keep the panes with primary focus"
     );
     assert_eq!(
         codes(&collected),

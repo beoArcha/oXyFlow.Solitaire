@@ -39,6 +39,7 @@ pub struct AchievementsScreen {
     load_failed: bool,
     refused: bool,
     stop: Stop,
+    other_pane_focused: bool,
     selected: usize,
     offset: usize,
     page: usize,
@@ -73,6 +74,12 @@ impl AchievementsScreen {
             zone,
             ..Self::default()
         }
+    }
+
+    /// Records whether a docked pane holds the focus, so the selected row and the Back
+    /// button keep their markers but are drawn muted.
+    pub fn set_other_pane_focused(&mut self, focused: bool) {
+        self.other_pane_focused = focused;
     }
 
     /// Replaces the displayed earned timestamps and resets focus and scroll to the top.

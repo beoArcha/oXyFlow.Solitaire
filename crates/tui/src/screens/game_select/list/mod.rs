@@ -13,6 +13,7 @@ use super::rows::{FocusItem, Heading, Row, resolve_position};
 use crate::action::Nav;
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::ViewCtx;
+use crate::widgets::menu_list::Highlight;
 use crate::widgets::scrollbar;
 
 mod draw;
@@ -144,7 +145,7 @@ impl ListView {
         frame: &mut Frame,
         area: Rect,
         content: &Content<'_>,
-        active: bool,
+        highlight: Highlight,
         ctx: &ViewCtx<'_>,
     ) {
         self.area = area;
@@ -182,14 +183,10 @@ impl ListView {
                 break;
             };
             let line = Rect::new(x, area.y + offset, row_width, 1);
-            let focused = active && focus_pos == Some(row_idx);
+            let is_focus = focus_pos == Some(row_idx);
             match row {
-                Row::Heading {
-                    heading,
-                    folded,
-                    count,
-                } => {
-                    draw_heading(frame, line, *heading, *folded, *count, focused, ctx);
+                Row::Heading { heading, .. } => {
+                    draw_heading(frame, line, row, highlight, is_focus, ctx);
                     self.hits.push(Hit {
                         row: line,
                         mark: Rect::default(),
@@ -198,7 +195,7 @@ impl ListView {
                 }
                 Row::Gap => {}
                 Row::Item(variant) => {
-                    draw_item(frame, line, *variant, focused, content, ctx);
+                    draw_item(frame, line, *variant, highlight, is_focus, content, ctx);
                     self.hits.push(Hit {
                         row: line,
                         mark: Rect::new(x + draw::MARKS_OFFSET, line.y, draw::MARKS_CELLS, 1)
