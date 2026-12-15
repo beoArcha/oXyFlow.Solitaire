@@ -156,6 +156,16 @@ fn placeholders_are_replaced() {
 }
 
 #[test]
+fn turkish_search_fold_keeps_dotted_and_dotless_i_apart() {
+    assert_eq!(
+        fold_search("I İ ı i SPİDER", Locale::TrTr),
+        "ı i ı i spider"
+    );
+    assert_eq!(fold_search("I İ", Locale::EnUs), "i i\u{0307}");
+    assert_eq!(fold_search("Spider", Locale::TrTr), "spider");
+}
+
+#[test]
 fn locale_ids_round_trip() {
     for locale in Locale::ALL {
         assert_eq!(Locale::from_id(locale.id()), Some(locale));

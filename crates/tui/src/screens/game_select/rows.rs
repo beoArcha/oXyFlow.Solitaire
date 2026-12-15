@@ -7,7 +7,7 @@ use std::borrow::Cow;
 
 use oxysol_core::{Catalog, GameFamily, Variant};
 
-use crate::i18n::{t, tf};
+use crate::i18n::{fold_search, locale, t, tf};
 use crate::screens::{family_title_key, variant_label_key};
 use crate::settings::GameGroup;
 
@@ -91,11 +91,8 @@ pub(super) fn heading_text(heading: Heading, folded: bool, count: usize) -> Stri
 }
 
 fn matches_query(variant: Variant, query: &str) -> bool {
-    let needle = query.trim().to_lowercase();
-    needle.is_empty()
-        || t(&variant_label_key(variant))
-            .to_lowercase()
-            .contains(&needle)
+    let needle = fold_search(query.trim(), locale());
+    needle.is_empty() || fold_search(&t(&variant_label_key(variant)), locale()).contains(&needle)
 }
 
 fn group(
