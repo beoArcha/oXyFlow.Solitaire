@@ -2,6 +2,7 @@
 //! components use tokens only.
 
 pub mod ansi;
+mod builder;
 pub mod contrast;
 pub mod face;
 pub mod low_vision;
@@ -13,8 +14,7 @@ pub mod table_feel;
 pub mod token_data;
 pub mod vision;
 
-use std::sync::OnceLock;
-
+use builder::{assemble, back_theme, text_target, tint_index};
 use face::SuitColors;
 use oxysol_core::{Color as SuitColor, Suit};
 use ratatui::style::{Color, Modifier, Style};
@@ -26,9 +26,7 @@ pub use palette::{GRAPHIC_PAIRS, MARK_PAIRS, Palette, Swatch, TEXT_PAIRS, Token}
 use crate::caps::ColorDepth;
 use crate::settings::{CardBack, CardFaceTint, ColorVision, TableColour};
 
-const LOW_VISION_TARGET: f32 = 7.0;
 const CARD_FACE_COUNT: usize = CardFaceTint::ALL.len();
-const BACK_THEME_COUNT: usize = 2 * 3 * 2;
 
 /// A built-in theme, or the player's custom theme from `theme.toml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -119,66 +117,6 @@ fn palette_for(id: ThemeId, base: Palette, vision: ColorVision, low_vision: bool
     } else {
         remapped
     }
-}
-
-fn text_target(id: ThemeId, low_vision: bool) -> f32 {
-    if low_vision {
-        LOW_VISION_TARGET
-    } else {
-        id.contrast_target()
-    }
-}
-
-fn tint_index(tint: CardFaceTint) -> usize {
-    CardFaceTint::ALL
-        .iter()
-        .position(|&other| other == tint)
-        .unwrap_or(0)
-}
-
-fn assemble(
-    id: ThemeId,
-    depth: ColorDepth,
-    vision: ColorVision,
-    low_vision: bool,
-    base: Palette,
-    palette: Palette,
-    custom: Option<Palette>,
-) -> Theme {
-    let target = text_target(id, low_vision);
-    let resolved = resolve::resolve_palette(&palette, depth, target);
-    let resolved_suits = face::resolved_suits(&palette, &resolved, vision, depth, target);
-    Theme {
-        id,
-        depth,
-        vision,
-        low_vision,
-        base,
-        palette,
-        resolved,
-        resolved_suits,
-        custom,
-    }
-}
-
-fn back_theme(id: ThemeId, depth: ColorDepth, low_vision: bool) -> Theme {
-    static CACHE: [OnceLock<Theme>; BACK_THEME_COUNT] =
-        [const { OnceLock::new() }; BACK_THEME_COUNT];
-    let theme = match id {
-        ThemeId::Dracula => 1,
-        _ => 0,
-    };
-    let depth_index = match depth {
-        ColorDepth::Ansi16 => 0,
-        ColorDepth::Ansi256 => 1,
-        ColorDepth::TrueColor => 2,
-    };
-    let slot = theme * 6 + depth_index * 2 + usize::from(low_vision);
-    let target = match id {
-        ThemeId::Dracula => ThemeId::Dracula,
-        _ => ThemeId::Monokai,
-    };
-    *CACHE[slot].get_or_init(|| Theme::new(target, depth).with_low_vision(low_vision))
 }
 
 impl Theme {
@@ -402,5 +340,7 @@ impl Theme {
 
 #[cfg(test)]
 mod manifest_tests;
+#[cfg(test)]
+mod resolve_tests;
 #[cfg(test)]
 mod tests;
