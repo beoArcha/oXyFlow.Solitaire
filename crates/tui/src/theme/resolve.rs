@@ -2,31 +2,20 @@
 //! written; at 256 colours the whole palette is fitted to the fixed ANSI-256 list so every
 //! contrast pair keeps its target, taking the nearest fixed colours to the true palette.
 
-use std::sync::OnceLock;
-
-use super::ansi::{ansi256_rgb, rgb_to_ansi256};
-use super::contrast::relative_luminance;
+use super::ansi::{
+    ansi256_rgb, contrast_indices, dist_sq, nearest_contrasting, nearest_index, nearest_palette,
+    nearest_supporting, sorted_candidates, supports,
+};
 use super::palette::{Palette, Swatch, Token};
-use super::token_data::{TOKEN_DATA, TokenKind};
+use super::token_data::{
+    CARD_BACK_TABLE_PAIR, GROUND_TOKENS, TABLE_BACKGROUND_PAIR, TOKEN_DATA, TokenKind,
+};
 use crate::caps::ColorDepth;
 
-const ANSI256_FIRST: u8 = 16;
-const ANSI256_LAST: u8 = 255;
-const ANSI256_COUNT: usize = 240;
-const ANSI256_BLACK: u8 = 16;
-const ANSI256_WHITE: u8 = 231;
 const GRAPHIC_TARGET: f32 = 3.0;
 const MAX_GROUND_PASSES: usize = 8;
 const TOKEN_COUNT: usize = Token::ALL.len();
 const GROUND_COUNT: usize = GROUND_TOKENS.len();
-const GROUND_TOKENS: [Token; 6] = [
-    Token::Background,
-    Token::Surface,
-    Token::FocusBg,
-    Token::Table,
-    Token::CardFace,
-    Token::CardBack,
-];
 
 /// Resolves `palette` for `depth`. True colour and 16 colours return `palette` unchanged; 256
 /// colours return the nearest palette that keeps every contrast pair at its target, or the nearest
@@ -51,79 +40,137 @@ fn resolve_ansi256(palette: &Palette, text_target: f32) -> Option<Palette> {
         }
     });
     let needs = foreground_needs(palette.field_edge, text_target);
-    let mut ground_needs = [0.0f32; GROUND_COUNT];
-    for token_needs in &needs {
-        for g in 0..GROUND_COUNT {
-            ground_needs[g] = ground_needs[g].max(token_needs[g]);
-        }
-    }
+    let ground_needs = ground_needs(&needs);
+    let grounds = repair_grounds(
+        &origins,
+        &ground_indices,
+        &ground_candidates,
+        ground_needs,
+        palette.field_edge,
+    )?;
+    let chosen = fit_foregrounds(ground_indices, &fg_candidates, &needs, &grounds)?;
+    Some(resolved_from_indices(palette, &chosen))
+}
+
+fn repair_grounds(
+    origins: &[[u8; 3]; TOKEN_COUNT],
+    ground_indices: &[usize; GROUND_COUNT],
+    ground_candidates: &[Vec<u8>; GROUND_COUNT],
+    ground_needs: [f32; GROUND_COUNT],
+    field_edge: bool,
+) -> Option<[u8; GROUND_COUNT]> {
     let mut grounds = std::array::from_fn(|g| nearest_index(origins[ground_indices[g]]));
     for _ in 0..MAX_GROUND_PASSES {
-        let mut changed = false;
-        let pairs = [
-            (
-                ground_position(Token::Table).unwrap_or(0),
-                ground_position(Token::Background).unwrap_or(0),
-                !palette.field_edge,
-            ),
-            (
-                ground_position(Token::CardBack).unwrap_or(0),
-                ground_position(Token::Table).unwrap_or(0),
-                true,
-            ),
-        ];
-        for (first, second, active) in pairs {
-            if !active || contrast_indices(grounds[first], grounds[second]) >= GRAPHIC_TARGET {
-                continue;
-            }
-            let first_index = ground_indices[first];
-            let second_index = ground_indices[second];
-            let first_candidate = ground_candidates[first]
-                .iter()
-                .copied()
-                .find(|&index| contrast_indices(index, grounds[second]) >= GRAPHIC_TARGET);
-            let second_candidate = ground_candidates[second]
-                .iter()
-                .copied()
-                .find(|&index| contrast_indices(grounds[first], index) >= GRAPHIC_TARGET);
-            let first_cost = first_candidate.map(|index| {
-                dist_sq(origins[first_index], ansi256_rgb(index))
-                    - dist_sq(origins[first_index], ansi256_rgb(grounds[first]))
-            });
-            let second_cost = second_candidate.map(|index| {
-                dist_sq(origins[second_index], ansi256_rgb(index))
-                    - dist_sq(origins[second_index], ansi256_rgb(grounds[second]))
-            });
-            match (first_candidate, first_cost, second_candidate, second_cost) {
-                (Some(candidate), Some(cost), Some(_), Some(other_cost)) if cost <= other_cost => {
-                    grounds[first] = candidate;
-                }
-                (Some(_), Some(_), Some(other), Some(_)) => grounds[second] = other,
-                (Some(candidate), Some(_), _, _) => grounds[first] = candidate,
-                (_, _, Some(other), Some(_)) => grounds[second] = other,
-                _ => return None,
-            }
-            changed = true;
-        }
-        for g in 0..GROUND_COUNT {
-            let need = ground_needs[g];
-            if need <= 0.0 || supports(grounds[g], need) {
-                continue;
-            }
-            let candidate = ground_candidates[g]
-                .iter()
-                .copied()
-                .find(|&index| supports(index, need))?;
-            grounds[g] = candidate;
-            changed = true;
-        }
-        if !changed {
+        let pairs_changed = repair_ground_pairs(
+            &mut grounds,
+            origins,
+            ground_indices,
+            ground_candidates,
+            field_edge,
+        )?;
+        let headroom_changed =
+            ensure_ground_headroom(&mut grounds, ground_candidates, ground_needs)?;
+        if !pairs_changed && !headroom_changed {
             break;
         }
     }
-    if !grounds_valid(&grounds, palette.field_edge) {
-        return None;
+    grounds_valid(&grounds, field_edge).then_some(grounds)
+}
+
+fn repair_ground_pairs(
+    grounds: &mut [u8; GROUND_COUNT],
+    origins: &[[u8; 3]; TOKEN_COUNT],
+    ground_indices: &[usize; GROUND_COUNT],
+    ground_candidates: &[Vec<u8>; GROUND_COUNT],
+    field_edge: bool,
+) -> Option<bool> {
+    let pairs = [
+        (
+            ground_position(TABLE_BACKGROUND_PAIR.0).unwrap_or(0),
+            ground_position(TABLE_BACKGROUND_PAIR.1).unwrap_or(0),
+            !field_edge,
+        ),
+        (
+            ground_position(CARD_BACK_TABLE_PAIR.0).unwrap_or(0),
+            ground_position(CARD_BACK_TABLE_PAIR.1).unwrap_or(0),
+            true,
+        ),
+    ];
+    let mut changed = false;
+    for (first, second, active) in pairs {
+        if !active || contrast_indices(grounds[first], grounds[second]) >= GRAPHIC_TARGET {
+            continue;
+        }
+        let (position, candidate) = choose_ground_move(
+            grounds,
+            first,
+            second,
+            origins,
+            ground_indices,
+            ground_candidates,
+        )?;
+        grounds[position] = candidate;
+        changed = true;
     }
+    Some(changed)
+}
+
+fn choose_ground_move(
+    grounds: &[u8; GROUND_COUNT],
+    first: usize,
+    second: usize,
+    origins: &[[u8; 3]; TOKEN_COUNT],
+    ground_indices: &[usize; GROUND_COUNT],
+    ground_candidates: &[Vec<u8>; GROUND_COUNT],
+) -> Option<(usize, u8)> {
+    let first_candidate =
+        nearest_contrasting(&ground_candidates[first], grounds[second], GRAPHIC_TARGET);
+    let second_candidate =
+        nearest_contrasting(&ground_candidates[second], grounds[first], GRAPHIC_TARGET);
+    let first_cost = first_candidate.map(|candidate| {
+        ground_move_cost(origins[ground_indices[first]], grounds[first], candidate)
+    });
+    let second_cost = second_candidate.map(|candidate| {
+        ground_move_cost(origins[ground_indices[second]], grounds[second], candidate)
+    });
+    match (first_candidate, first_cost, second_candidate, second_cost) {
+        (Some(candidate), Some(cost), Some(_), Some(other_cost)) if cost <= other_cost => {
+            Some((first, candidate))
+        }
+        (Some(_), Some(_), Some(candidate), Some(_)) => Some((second, candidate)),
+        (Some(candidate), Some(_), _, _) => Some((first, candidate)),
+        (_, _, Some(candidate), Some(_)) => Some((second, candidate)),
+        _ => None,
+    }
+}
+
+fn ground_move_cost(origin: [u8; 3], current: u8, candidate: u8) -> u64 {
+    dist_sq(origin, ansi256_rgb(candidate)) - dist_sq(origin, ansi256_rgb(current))
+}
+
+fn ensure_ground_headroom(
+    grounds: &mut [u8; GROUND_COUNT],
+    ground_candidates: &[Vec<u8>; GROUND_COUNT],
+    ground_needs: [f32; GROUND_COUNT],
+) -> Option<bool> {
+    let mut changed = false;
+    for g in 0..GROUND_COUNT {
+        let need = ground_needs[g];
+        if need <= 0.0 || supports(grounds[g], need) {
+            continue;
+        }
+        grounds[g] = nearest_supporting(&ground_candidates[g], need)?;
+        changed = true;
+    }
+    Some(changed)
+}
+
+fn fit_foregrounds(
+    ground_indices: [usize; GROUND_COUNT],
+    fg_candidates: &[Vec<u8>; TOKEN_COUNT],
+    needs: &[[f32; GROUND_COUNT]; TOKEN_COUNT],
+    grounds: &[u8; GROUND_COUNT],
+) -> Option<[u8; TOKEN_COUNT]> {
     let mut chosen = [0u8; TOKEN_COUNT];
     for (g, &token) in ground_indices.iter().enumerate() {
         chosen[token] = grounds[g];
@@ -132,9 +179,19 @@ fn resolve_ansi256(palette: &Palette, text_target: f32) -> Option<Palette> {
         if ground_position(Token::ALL[token]).is_some() {
             continue;
         }
-        chosen[token] = fit_token(&fg_candidates[token], &needs[token], &grounds)?;
+        chosen[token] = fit_token(&fg_candidates[token], &needs[token], grounds)?;
     }
-    Some(resolved_from_indices(palette, &chosen))
+    Some(chosen)
+}
+
+fn ground_needs(needs: &[[f32; GROUND_COUNT]; TOKEN_COUNT]) -> [f32; GROUND_COUNT] {
+    let mut ground_needs = [0.0f32; GROUND_COUNT];
+    for token_needs in needs {
+        for g in 0..GROUND_COUNT {
+            ground_needs[g] = ground_needs[g].max(token_needs[g]);
+        }
+    }
+    ground_needs
 }
 
 fn origins(palette: &Palette) -> [[u8; 3]; TOKEN_COUNT] {
@@ -199,11 +256,6 @@ fn grounds_valid(grounds: &[u8; GROUND_COUNT], field_edge: bool) -> bool {
     contrast_indices(card_back, table) >= GRAPHIC_TARGET
 }
 
-fn supports(ground: u8, need: f32) -> bool {
-    contrast_indices(ground, ANSI256_BLACK) >= need
-        || contrast_indices(ground, ANSI256_WHITE) >= need
-}
-
 fn fit_token(
     candidates: &[u8],
     needs: &[f32; GROUND_COUNT],
@@ -215,37 +267,6 @@ fn fit_token(
             .enumerate()
             .all(|(g, &need)| need <= 0.0 || contrast_indices(index, grounds[g]) >= need)
     })
-}
-
-fn sorted_candidates(origin: [u8; 3]) -> Vec<u8> {
-    let mut candidates: Vec<u8> = (ANSI256_FIRST..=ANSI256_LAST).collect();
-    candidates.sort_by_key(|&index| (dist_sq(origin, ansi256_rgb(index)), index));
-    candidates
-}
-
-fn nearest_index(rgb: [u8; 3]) -> u8 {
-    rgb_to_ansi256(rgb[0], rgb[1], rgb[2])
-}
-
-fn nearest_swatch(swatch: Swatch) -> Swatch {
-    Swatch {
-        rgb: ansi256_rgb(nearest_index(swatch.rgb)),
-        ..swatch
-    }
-}
-
-pub(super) fn nearest_index_meeting(origin: [u8; 3], ground: u8, target: f32) -> Option<u8> {
-    sorted_candidates(origin)
-        .into_iter()
-        .find(|&index| contrast_indices(index, ground) >= target)
-}
-
-fn nearest_palette(palette: &Palette) -> Palette {
-    let mut resolved = *palette;
-    for token in Token::ALL {
-        resolved.set(token, nearest_swatch(palette.swatch(token)));
-    }
-    resolved
 }
 
 fn resolved_from_indices(palette: &Palette, chosen: &[u8; TOKEN_COUNT]) -> Palette {
@@ -260,26 +281,4 @@ fn resolved_from_indices(palette: &Palette, chosen: &[u8; TOKEN_COUNT]) -> Palet
         );
     }
     resolved
-}
-
-fn luminances() -> &'static [f32; ANSI256_COUNT] {
-    static LUMINANCES: OnceLock<[f32; ANSI256_COUNT]> = OnceLock::new();
-    LUMINANCES.get_or_init(|| {
-        std::array::from_fn(|offset| relative_luminance(ansi256_rgb(ANSI256_FIRST + offset as u8)))
-    })
-}
-
-fn contrast_indices(a: u8, b: u8) -> f32 {
-    let luminances = luminances();
-    let la = luminances[usize::from(a - ANSI256_FIRST)];
-    let lb = luminances[usize::from(b - ANSI256_FIRST)];
-    let (lighter, darker) = if la >= lb { (la, lb) } else { (lb, la) };
-    (lighter + 0.05) / (darker + 0.05)
-}
-
-fn dist_sq(a: [u8; 3], b: [u8; 3]) -> u64 {
-    let dr = i32::from(a[0]) - i32::from(b[0]);
-    let dg = i32::from(a[1]) - i32::from(b[1]);
-    let db = i32::from(a[2]) - i32::from(b[2]);
-    (dr * dr + dg * dg + db * db) as u64
 }

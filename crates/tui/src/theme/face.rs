@@ -4,9 +4,8 @@
 use oxysol_core::Suit;
 use ratatui::style::Color;
 
-use super::ansi::{ansi256_rgb, rgb_to_ansi256};
+use super::ansi::{ansi256_rgb, nearest_index_meeting, rgb_to_ansi256};
 use super::palette::{Palette, Swatch, swatch};
-use super::resolve::nearest_index_meeting;
 use crate::caps::ColorDepth;
 use crate::settings::{CardFaceTint, ColorVision};
 
