@@ -1,110 +1,110 @@
 # Strings of the achievements screen and achievement unlock notices.
-title = "Achievements"
-earned_count = "{earned} of {total} earned"
-empty = "No achievements are defined."
-load_failed = "The achievements could not be read."
+title = "Úspěchy"
+earned_count = "{earned} z {total} získáno"
+empty = "Žádné úspěchy nejsou definovány."
+load_failed = "Úspěchy se nepodařilo načíst."
 
 [header]
-achievement = "Achievement"
-condition = "Condition"
-status_utc = "Earned (UTC)"
-status_local = "Earned (local)"
+achievement = "Úspěch"
+condition = "Podmínka"
+status_utc = "Získáno (UTC)"
+status_local = "Získáno (místní)"
 
 [status]
-not_yet = "Not yet"
+not_yet = "Zatím ne"
 
 [button]
-back = "Back"
+back = "Zpět"
 
 [footer]
-scroll = "Up Down Scroll"
-button = "Button"
-list = "List"
-back = "Back"
+scroll = "Nahoru Dolů Posun"
+button = "Tlačítko"
+list = "Seznam"
+back = "Zpět"
 
 [notice]
-earned = "Achievement: {name}"
+earned = "Úspěch: {name}"
 
 [item.first_game]
-name = "First game"
-condition = "Start your first game"
+name = "První partie"
+condition = "Začněte svou první partii"
 
 [item.first_win]
-name = "First win"
-condition = "Win a game"
+name = "První výhra"
+condition = "Vyhrát partii"
 
 [item.first_restart]
-name = "First restart"
-condition = "Restart a game"
+name = "První restart"
+condition = "Restartovat partii"
 
 [item.win_after_restart]
-name = "Win after restart"
-condition = "Win a game after restarting"
+name = "Výhra po restartu"
+condition = "Vyhrát partii po restartu"
 
 [item.ten_wins]
-name = "Ten wins"
-condition = "Win 10 games"
+name = "Deset výher"
+condition = "Vyhrát 10 partií"
 
 [item.klondike_family_won]
-name = "Klondike family won"
-condition = "Win every Klondike variant"
+name = "Rodina Klondike vyhraná"
+condition = "Vyhrát každou variantu Klondike"
 
 [item.spider_family_won]
-name = "Spider family won"
-condition = "Win every Spider variant"
+name = "Rodina Pavouk vyhraná"
+condition = "Vyhrát každou variantu Pavouka"
 
 [item.free_cell_family_won]
-name = "FreeCell family won"
-condition = "Win every FreeCell variant"
+name = "Rodina FreeCell vyhraná"
+condition = "Vyhrát každou variantu FreeCell"
 
 [item.pyramid_family_won]
-name = "Pyramid family won"
-condition = "Win every Pyramid variant"
+name = "Rodina Pyramida vyhraná"
+condition = "Vyhrát každou variantu Pyramidy"
 
 [item.yukon_family_won]
-name = "Yukon family won"
-condition = "Win every Yukon variant"
+name = "Rodina Yukon vyhraná"
+condition = "Vyhrát každou variantu Yukonu"
 
 [item.scorpion_family_won]
-name = "Scorpion family won"
-condition = "Win every Scorpion variant"
+name = "Rodina Škorpion vyhraná"
+condition = "Vyhrát každou variantu Škorpiona"
 
 [item.golf_family_won]
-name = "Golf family won"
-condition = "Win every Golf variant"
+name = "Rodina Golf vyhraná"
+condition = "Vyhrát každou variantu Golfu"
 
 [item.tri_peaks_family_won]
-name = "TriPeaks family won"
-condition = "Win every TriPeaks variant"
+name = "Rodina TriPeaks vyhraná"
+condition = "Vyhrát každou variantu TriPeaks"
 
 [item.every_variant_started]
-name = "Every variant started"
-condition = "Start every variant at least once"
+name = "Každá varianta zahájena"
+condition = "Zahájit každou variantu alespoň jednou"
 
 [item.win_streak_3]
-name = "Three wins in a row"
-condition = "Win 3 games in a row"
+name = "Tři výhry v řadě"
+condition = "Vyhrát 3 partie v řadě"
 
 [item.win_streak_5]
-name = "Five wins in a row"
-condition = "Win 5 games in a row"
+name = "Pět výher v řadě"
+condition = "Vyhrát 5 partií v řadě"
 
 [item.win_streak_10]
-name = "Ten wins in a row"
-condition = "Win 10 games in a row"
+name = "Deset výher v řadě"
+condition = "Vyhrát 10 partií v řadě"
 
 [item.fifty_wins]
-name = "Fifty wins"
-condition = "Win 50 games"
+name = "Padesát výher"
+condition = "Vyhrát 50 partií"
 
 [item.hundred_wins]
-name = "A hundred wins"
-condition = "Win 100 games"
+name = "Sto výher"
+condition = "Vyhrát 100 partií"
 
 [item.five_hundred_wins]
-name = "Five hundred wins"
-condition = "Win 500 games"
+name = "Pět set výher"
+condition = "Vyhrát 500 partií"
 
 [item.win_without_help]
-name = "Win without help"
-condition = "Win a game without a hint or an undo"
+name = "Výhra bez pomoci"
+condition = "Vyhrát partii bez nápovědy a bez vracení tahů"
