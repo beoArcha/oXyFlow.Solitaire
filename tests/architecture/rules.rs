@@ -115,7 +115,7 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
             "tracing",
             "tracing-subscriber",
         ]),
-        dev_dependencies: SectionRule::Allow(&["midly", "oxysol-music", "tempfile"]),
+        dev_dependencies: SectionRule::Allow(&["midly", "oxysol-music", "ratatui", "tempfile"]),
         build_dependencies: SectionRule::Allow(&["toml", "winresource"]),
         forbidden: &["oxysol-mst", "oxysol-mcp"],
         dependencies_forbidden: &["cpal", "oxysol-music"],
