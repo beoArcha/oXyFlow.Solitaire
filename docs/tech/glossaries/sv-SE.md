@@ -33,7 +33,7 @@ Swedish texts in oXySol must use this glossary for consistency. Where Swedish of
 | face-up / face-down | uppåtvänt / nedåtvänt | Card state; a face-up card is `uppåtvänt kort`, face-down `nedåtvänt kort`; verb: `vända upp` |
 | pick up / drop / put back | ta upp / släpp / lägg tillbaka | Card actions |
 | move (noun) | drag | One card move (plural: drag) |
-| deal (verb) / deal (noun) | dela ut / giv | `Dela ut igen` = redeal; a seed deals one `giv` |
+| deal (verb) / deal (noun) | dela ut / giv | `Dela ut igen` = redeal; a seed deals one `giv` (plural `givar`) |
 | draw / turn the stock | dra / vända talongen | Draw a card from the stock: `dra ett kort från talongen` |
 | seed | seed | Loanword in Swedish software, kept unchanged |
 | hint | tips | Suggested move |

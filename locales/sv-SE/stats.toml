@@ -69,13 +69,13 @@ check_all = "Kontrollera alla"
 [check]
 hint = "w: kontrollera det här spelet   W: kontrollera alla okontrollerade"
 running = "Kontrollerar om det går att vinna: {done} av {total}"
-finished = "Kontrollen av om det går att vinna är klar ({total})"
+finished = "Lösbarhetskontrollen är klar ({total})"
 already = "Det här spelet är redan kontrollerat"
 nothing = "Varje spel är redan kontrollerat"
 
 [assist]
-share = "Snabbdrag: {auto} av {total} ({share} %)"
-failed = "miss {failed}"
+share = "Snabbdrag: {auto} av {total} ({share}%)"
+failed = "missar {failed}"
 run = "max. sekvens {run}"
 finish = "autoavslut {finish}"
 tag = "med hjälp"

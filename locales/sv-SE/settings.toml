@@ -37,7 +37,7 @@ auto_finish = "Slutför automatiskt"
 quick_move = "Snabbdrag"
 waste_key = "Kasthögstangent (e)"
 no_moves_dialog = "Dialogruta för inga drag"
-winnable_only = "Endast lösbara giv"
+winnable_only = "Bara lösbara givar"
 export_view = "Exportvy"
 export_format = "Exportformat"
 aura = "Auraomfattning"
@@ -77,13 +77,13 @@ russian = "Rysk"
 portuguese = "Portugisisk"
 
 [desc]
-klondike_passes = "Hur många gånger talongen får gås igenom. Gäller nästa Klondike-spel; endast Obegränsat har sökningen efter giv som går att vinna."
-klondike_empty_column = "Vad som får läggas på en tom kolumn. Gäller nästa Klondike-spel; endast Endast kung har sökningen efter giv som går att vinna."
-spider_deal = "Om en rad får delas ut medan en kolumn är tom. Gäller nästa Spindeln-spel; standardläget har sökningen efter giv som går att vinna."
-freecell_cells = "Hur många fria celler FreeCell och Baker's Game har (1 till 4). Gäller nästa spel; endast 4 har sökningen efter giv som går att vinna."
-golf_wrap = "Om en kung och ett ess räknas som en valör ifrån varandra. Gäller nästa Golf-spel; standardläget har sökningen efter giv som går att vinna."
-golf_king_stops = "Om en dam får spelas på en kung på kasthögen. Gäller nästa Golf-spel; standardläget har sökningen efter giv som går att vinna."
-tripeaks_wrap = "Om en kung och ett ess räknas som en valör ifrån varandra. Gäller nästa TriPeaks-spel; standardläget har sökningen efter giv som går att vinna."
+klondike_passes = "Hur många gånger talongen får gås igenom. Gäller nästa Klondike-spel; endast Obegränsat har sökningen efter lösbara givar."
+klondike_empty_column = "Vad som får läggas på en tom kolumn. Gäller nästa Klondike-spel; endast valet Endast kung har sökningen efter lösbara givar."
+spider_deal = "Om en rad får delas ut medan en kolumn är tom. Gäller nästa Spindelspel; standardläget har sökningen efter lösbara givar."
+freecell_cells = "Hur många fria celler FreeCell och Baker's Game har (1 till 4). Gäller nästa spel; endast 4 har sökningen efter lösbara givar."
+golf_wrap = "Om en kung och ett ess räknas som intill varandra. Gäller nästa Golfspel; standardläget har sökningen efter lösbara givar."
+golf_king_stops = "Om en dam får spelas på en kung på kasthögen. Gäller nästa Golfspel; standardläget har sökningen efter lösbara givar."
+tripeaks_wrap = "Om en kung och ett ess räknas som intill varandra. Gäller nästa TriPeaks-spel; standardläget har sökningen efter lösbara givar."
 language = "Språket för all text. Ändras direkt."
 low_vision_console = "Hög kontrast (7:1), största korten, tjock aura, fet text, bredare spridning, typsnittsstorlek 24+ px."
 low_vision_wt = "Hög kontrast (7:1), största korten, tjock aura, fet text, bredare spridning. Förstora typsnittet: Ctrl+= / Ctrl+-."
@@ -105,7 +105,7 @@ console_font_missing = "oXySol-typsnittet är inte installerat i den här konsol
 console_font_refused = "Konsolen accepterade inte oXySol-typsnittet. Unicode-symbolerna behålls."
 font_face = "Typsnittet för den här konsolen. Ett typsnitt som datorn inte har rapporteras som ej installerat."
 font_size = "Typsnittsstorleken för den här konsolen, i pixlar. Ctrl+Plus och Ctrl+Minus fungerar här också."
-font_face_card = "oXySol-typsnittet används och innehåller typsnittet. Stäng av oXySol-typsnittet för att välja ett annat."
+font_face_card = "oXySol-typsnittet används och låser typsnittet. Stäng av oXySol-typsnittet för att välja ett annat."
 font_face_missing = "Typsnittet är inte installerat på den här datorn. Konsolen behåller sitt typsnitt."
 font_face_refused = "Konsolen accepterade inte typsnittet. Den behåller sitt typsnitt."
 font_terminal_wt = "Windows Terminal ritar sitt eget typsnitt och spelet kan inte ändra det. Zooma med genvägen som visas; typsnittet ställs in i profilen."
@@ -122,7 +122,7 @@ window_size_terminal = "Den här terminalen behåller sin egen fönsterstorlek o
 sound_style = "Ändrar hur varje effekt och varje stycke låter. Genrerna väljer vilka stycken som spelas."
 auto_finish = "Spelar de sista dragen själv när vinsten är säker."
 quick_move = "Av: a, e och dubbelklick gör ingenting; fönstret Möjliga drag (v) förklarar varför."
-waste_key = "Vad e gör: Av inaktiverar den; Halvautomatisk spelar till högen under markören; Automatisk väljer bästa målet."
+waste_key = "Vad e gör: Av inaktiverar den; Halvautomatisk spelar på högen under markören; Automatisk väljer bästa målet."
 no_moves_dialog = "Av: ingenting öppnas av sig självt; brädet säger att spelet är förlorat, och ett tips öppnar dialogen."
 winnable_only = "Ett nytt spel söker då efter en giv som bevisligen går att vinna; en inskriven seed delas ut som den är. Inte varje spel har den sökningen, och inget spel har den med ändrade regler."
 export_view = "Spelare: vad du kan se vid bordet. Full: också de nedåtvända korten, talongen i ordning, seeden och varje drag."
@@ -135,7 +135,7 @@ target_marks = "Markerar platserna där en hållen sekvens kan gå med + och en 
 guide_panel = "En sidopanel med tips för det fokuserade kortet och tangenterna."
 moves_panel = "En sidopanel som listar varje åtgärd med dess tangent, aktiv eller inte."
 priority = "Hur mycket processortid spelet ber om. Linux och macOS: att höja den kräver privilegier."
-clear_history = "Rensar all spelhistorik, statistik, spelade seedar och kontroller av om giv går att vinna. Behåller ett pågående sparat spel."
+clear_history = "Rensar all spelhistorik, statistik, spelade seedar och lösbarhetskontroller. Behåller ett pågående sparat spel."
 
 master = "Allt spelljud; Av inaktiverar också ljudraderna nedanför. Enter växlar, Vänster/Höger 5 %, siffror 0–100; nivån behålls."
 music_enabled = "Bakgrundsmusik; Av inaktiverar också raderna nedanför. Enter växlar, Vänster/Höger 5 %, siffror 0–100; nivån behålls."
@@ -143,7 +143,7 @@ channel_enabled = "Den här effektkanalen. Enter slår på eller av; Vänster/H�
 genre = "Tillåt den här genren i musikspellistan med slumpmusik. Minst en genre förblir på."
 music_place = "Spela musik bara under ett spel, eller också i huvudmenyn och andra skärmar."
 fades_on_win = "Tona ut bakgrundsmusiken medan ett vinstfirande spelas, och tona sedan in den igen."
-celebration = "Välj vilket firande som spelas på vinstskärmen: Slumpmässigt, Virveltrumma eller Trumpeter."
+celebration = "Välj vilket firande som spelas på vinstskärmen: Slumpmässigt, Trumvirvel eller Trumpeter."
 
 [value]
 on = "På"
@@ -239,7 +239,7 @@ true_color = "Äkta färg"
 [audio]
 no_device = "Ljud är inte tillgängligt: ingen fungerande ljudenhet hittades."
 remote = "Ljud är inte tillgängligt: det här är en fjärrsession."
-not_built = "Ljud ingår inte i den här versionen."
+not_built = "Ljud ingår inte i det här bygget."
 style_failed = "Ljud är inte tillgängligt: den valda klangfärgen kan inte laddas."
 off = "Ljudet är av: slå på det för att lyssna."
 level_zero = "Volymen är 0 %: höj nivån för att lyssna."
@@ -261,7 +261,7 @@ suits = "Färger: {symbols}"
 courts = "Figurer: {symbols}"
 back = "Baksida: {tile}, mitten {mosaic}"
 hint_windows_terminal = "Windows Terminal: ställ in profilens typsnitt till \"oXySol Mono\", eller till en lista som slutar med det: \"font\": { \"face\": \"Cascadia Mono, oXySol Mono\" } (listor fungerar från Windows Terminal 1.20.11381)."
-question = "Ser de ut som kortsymboler, inte som rutor eller blankt?"
+question = "Ser de ut som kortsymboler, inte som rutor eller blanka?"
 declined = "Unicode-symbolerna behålls. Installera först oXySol Mono (wiki-sidan \"Korttypsnitt\") för att se korttypsnittet, och välj det sedan igen under Symboler."
 
 [aura_colour]
@@ -293,7 +293,7 @@ position = "rad {row} av {total}"
 
 [confirm]
 keep_interface = "Behålla de ändrade inställningarna?"
-clear_history = "Rensa all spelhistorik, statistik, spelade seedar och kontroller av om giv går att vinna? Ett pågående sparat spel behålls. Det här går inte att ångra."
+clear_history = "Rensa all spelhistorik, statistik, spelade seedar och lösbarhetskontroller? Ett pågående sparat spel behålls. Det här går inte att ångra."
 
 [face]
 consolas = "Consolas"
@@ -354,7 +354,7 @@ retro = "Retro"
 
 [celebration]
 random = "Slumpmässigt"
-drum_roll = "Virveltrumma"
+drum_roll = "Trumvirvel"
 trumpets = "Trumpeter"
 
 [waste_key]
