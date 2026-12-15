@@ -1,0 +1,41 @@
+# Portuguese deck: batons, coins, cups and swords on the clubs, diamonds, hearts and spades of the
+# game. The suits have no font glyphs: Font mode draws the Unicode symbols below. The symbols are WGL4
+# shapes that differ by shape (vertical bar, filled circle, heart, dagger); no WGL4 shape draws a
+# baton, a coin, a cup or a sword, so each one is a simple picture of the suit's shape in the classic
+# console font.
+# Court labels: Sota, Cavalo, Rei; the card shows the single letters S, C and R, as the Spanish style
+# does for Sota, Caballo and Rey (a label is at most two ASCII capitals). The court cards use the
+# pictogram of the game.
+# Colours: coins and cups are red, batons and swords black, as in the Spanish and Italian pairs.
+
+name = "settings.style.portuguese"
+
+[ranks]
+ace = "A"
+jack = "S"
+queen = "C"
+king = "R"
+
+[suits.clubs]
+name = "cards.suit.baton"
+unicode = "▌"
+ascii = "p"
+color = "card_black"
+
+[suits.diamonds]
+name = "cards.suit.coin"
+unicode = "●"
+ascii = "o"
+color = "card_red"
+
+[suits.hearts]
+name = "cards.suit.cup"
+unicode = "♥"
+ascii = "c"
+color = "card_red"
+
+[suits.spades]
+name = "cards.suit.sword"
+unicode = "†"
+ascii = "e"
+color = "card_black"

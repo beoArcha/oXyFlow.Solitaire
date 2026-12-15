@@ -225,6 +225,11 @@ fn spanish_in_font_mode_draws_its_unicode_symbols_and_renders_like_unicode_mode(
 }
 
 #[test]
+fn portuguese_in_font_mode_draws_its_unicode_symbols_and_renders_like_unicode_mode() {
+    assert_fontless_front_draws_its_unicode_symbols("portuguese");
+}
+
+#[test]
 fn swiss_cards_at_the_smallest_size_match_the_snapshot() {
     let fixture = Fixture::styled(GlyphMode::Unicode, "swiss", "lattice");
     assert_eq!(
@@ -249,6 +254,20 @@ fn spanish_cards_at_the_smallest_size_match_the_snapshot() {
     assert_eq!(
         card_lines(&ascii, (7, 5), card(Rank::King, Suit::Clubs)),
         ["+Rb---+", "|     |", "|  b  |", "|     |", "+---Rb+"]
+    );
+}
+
+#[test]
+fn portuguese_cards_at_the_smallest_size_match_the_snapshot() {
+    let fixture = Fixture::styled(GlyphMode::Unicode, "portuguese", "lattice");
+    assert_eq!(
+        card_lines(&fixture, (7, 5), card(Rank::Ace, Suit::Spades)),
+        ["┌A†───┐", "│     │", "│  †  │", "│     │", "└───A†┘"]
+    );
+    let ascii = Fixture::styled(GlyphMode::Ascii, "portuguese", "lattice");
+    assert_eq!(
+        card_lines(&ascii, (7, 5), card(Rank::King, Suit::Clubs)),
+        ["+Rp---+", "|     |", "|  p  |", "|     |", "+---Rp+"]
     );
 }
 
@@ -387,6 +406,14 @@ fn the_court_labels_of_a_skin_replace_the_localized_ones() {
     assert_eq!(
         corner("russian", GlyphMode::Ascii, Rank::Queen, Suit::Spades),
         "Dp"
+    );
+    assert_eq!(
+        corner("portuguese", GlyphMode::Unicode, Rank::Jack, Suit::Hearts),
+        "S♥"
+    );
+    assert_eq!(
+        corner("portuguese", GlyphMode::Ascii, Rank::Queen, Suit::Spades),
+        "Ce"
     );
     assert_eq!(
         corner("international", GlyphMode::Ascii, Rank::Jack, Suit::Hearts),

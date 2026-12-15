@@ -9,7 +9,7 @@ use oxysol_core::{Rank, Suit};
 use super::*;
 use crate::glyphs::is_wgl4;
 
-const FONTLESS_FRONTS: &[&str] = &["hungarian", "russian", "spanish", "swiss"];
+const FONTLESS_FRONTS: &[&str] = &["hungarian", "portuguese", "russian", "spanish", "swiss"];
 
 const REGISTRY: &str = r#"
 [glyphs]
@@ -136,6 +136,7 @@ fn the_fronts_and_backs_of_the_card_are_found_the_default_first() {
             "german",
             "hungarian",
             "italian",
+            "portuguese",
             "russian",
             "spanish",
             "swiss"
@@ -473,6 +474,36 @@ fn hungarian_suits_differ_in_shape_and_letter_and_its_courts_keep_their_labels()
     assert_eq!(hungarian.rank_label(Rank::Jack), Some("AL"));
     assert_eq!(hungarian.rank_label(Rank::Queen), Some("F"));
     assert_eq!(hungarian.rank_label(Rank::King), Some("K"));
+}
+
+#[test]
+fn portuguese_suits_differ_in_shape_and_letter_and_its_courts_keep_their_labels() {
+    let styles = embedded().styles;
+    let Some(portuguese) = styles
+        .fronts()
+        .iter()
+        .find(|front| front.id == "portuguese")
+    else {
+        panic!("the portuguese style is not embedded");
+    };
+    assert!(!portuguese.has_font());
+    assert_eq!(
+        portuguese.suit_symbols(GlyphMode::Unicode),
+        ["▌", "●", "♥", "†"]
+    );
+    assert_eq!(
+        portuguese.suit_symbols(GlyphMode::Ascii),
+        ["p", "o", "c", "e"]
+    );
+    assert_eq!(portuguese.suit(Suit::Clubs).name_key, "cards.suit.baton");
+    assert_eq!(portuguese.suit(Suit::Diamonds).name_key, "cards.suit.coin");
+    assert_eq!(portuguese.suit(Suit::Hearts).name_key, "cards.suit.cup");
+    assert_eq!(portuguese.suit(Suit::Spades).name_key, "cards.suit.sword");
+    assert_eq!(portuguese.rank_label(Rank::Ace), Some("A"));
+    assert_eq!(portuguese.rank_label(Rank::Jack), Some("S"));
+    assert_eq!(portuguese.rank_label(Rank::Queen), Some("C"));
+    assert_eq!(portuguese.rank_label(Rank::King), Some("R"));
+    assert_eq!(portuguese.court_emblem(Rank::King), None);
 }
 
 #[test]

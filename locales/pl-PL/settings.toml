@@ -74,6 +74,7 @@ swiss = "Szwajcarski"
 hungarian = "Węgierski"
 italian = "Włoski"
 russian = "Rosyjski"
+portuguese = "Portugalski"
 
 [desc]
 klondike_passes = "Ile razy można przejść przez talię. Dotyczy następnej gry Klondike; szukanie rozdań do wygrania tylko przy Bez limitu."
