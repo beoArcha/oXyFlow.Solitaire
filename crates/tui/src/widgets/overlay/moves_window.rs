@@ -7,7 +7,7 @@
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
-use ratatui::text::Line;
+use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
 use super::dialog::{self, Button, Geometry};
@@ -106,8 +106,12 @@ fn footer_texts() -> (String, String) {
 
 fn footer_width() -> u16 {
     let (hint, close) = footer_texts();
-    let width = hint.chars().count() + FOOTER_GAP + close.chars().count();
-    u16::try_from(width).unwrap_or(u16::MAX)
+    let line = Line::from(vec![
+        Span::raw(hint),
+        Span::raw(" ".repeat(FOOTER_GAP)),
+        Span::raw(close),
+    ]);
+    u16::try_from(line.width()).unwrap_or(u16::MAX)
 }
 
 /// The width of the box at `scale`: the configured width, widened to what the footer row

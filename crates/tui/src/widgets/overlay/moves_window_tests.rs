@@ -218,10 +218,10 @@ fn the_footer_fits_at_100_by_30_in_every_offered_locale() {
         );
         let geometry = geometry_for(Rect::new(0, 0, 100, 30), &state, InterfaceSize::default());
         assert!(
-            usize::from(geometry.frame.width) >= footer.chars().count() + 4,
+            usize::from(geometry.frame.width) >= Line::raw(&footer).width() + 4,
             "{locale:?}: box {} wide for a {}-wide footer",
             geometry.frame.width,
-            footer.chars().count()
+            Line::raw(&footer).width()
         );
     }
 }
