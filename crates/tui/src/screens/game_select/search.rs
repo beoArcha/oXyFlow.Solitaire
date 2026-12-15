@@ -25,6 +25,7 @@ pub(super) fn draw_field(
     frame: &mut Frame,
     area: Rect,
     text: Option<&str>,
+    other_focused: bool,
     ctx: &ViewCtx<'_>,
 ) -> Rect {
     let label = t("menu.search.label");
@@ -38,7 +39,7 @@ pub(super) fn draw_field(
     let x = area.x + area.width.saturating_sub(total) / 2;
     let muted = ctx.theme.style(Token::TextMuted, Token::Background);
     let line = Line::from(vec![
-        Span::styled(field, button_style(ctx, text.is_some())),
+        Span::styled(field, button_style(ctx, text.is_some() && !other_focused)),
         Span::styled(tail, muted),
     ]);
     frame.render_widget(Paragraph::new(line).alignment(Alignment::Center), area);

@@ -247,14 +247,26 @@ impl ActiveMut<'_> {
                 menu.set_other_pane_focused(other_pane_focused);
                 menu.draw(frame, area, ctx);
             }
-            ActiveMut::GameSelect(select) => select.draw(frame, area, ctx),
+            ActiveMut::GameSelect(select) => {
+                select.set_other_pane_focused(other_pane_focused);
+                select.draw(frame, area, ctx);
+            }
             ActiveMut::Board(board) => {
                 board.set_other_pane_focused(other_pane_focused);
                 board.draw(frame, area, ctx);
             }
-            ActiveMut::Settings(settings) => settings.draw(frame, area, ctx),
-            ActiveMut::Stats(stats) => stats.draw(frame, area, ctx),
-            ActiveMut::Achievements(achievements) => achievements.draw(frame, area, ctx),
+            ActiveMut::Settings(settings) => {
+                settings.set_other_pane_focused(other_pane_focused);
+                settings.draw(frame, area, ctx);
+            }
+            ActiveMut::Stats(stats) => {
+                stats.set_other_pane_focused(other_pane_focused);
+                stats.draw(frame, area, ctx);
+            }
+            ActiveMut::Achievements(achievements) => {
+                achievements.set_other_pane_focused(other_pane_focused);
+                achievements.draw(frame, area, ctx);
+            }
         }
     }
 

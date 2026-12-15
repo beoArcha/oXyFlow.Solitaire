@@ -19,8 +19,14 @@ impl MainMenu {
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         match &mut self.stage {
             Stage::Items => self.draw_items(frame, area, ctx),
-            Stage::Games(picker) => picker.draw(frame, area, ctx),
-            Stage::Seed(screen) => screen.draw(frame, area, ctx),
+            Stage::Games(picker) => {
+                picker.set_other_pane_focused(self.other_pane_focused);
+                picker.draw(frame, area, ctx);
+            }
+            Stage::Seed(screen) => {
+                screen.set_other_pane_focused(self.other_pane_focused);
+                screen.draw(frame, area, ctx);
+            }
         }
     }
 

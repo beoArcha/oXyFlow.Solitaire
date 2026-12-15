@@ -216,8 +216,16 @@ impl SeedField {
     }
 
     /// Draws the title (the game and the seed prompt), the field, the message, the buttons and the
-    /// key line.
-    pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>, title: &str) {
+    /// key line. While `muted` (a docked pane holds the focus) the field and the buttons keep
+    /// their markers but lose the focus style.
+    pub fn draw(
+        &mut self,
+        frame: &mut Frame,
+        area: Rect,
+        ctx: &ViewCtx<'_>,
+        title: &str,
+        muted: bool,
+    ) {
         let [
             _,
             title_area,
@@ -245,7 +253,7 @@ impl SeedField {
         let accent = ctx.theme.style(Token::Accent, Token::Background);
         draw_line(frame, title_area, title, accent);
         draw_line(frame, prompt_area, &t("menu.seed.prompt"), ctx.theme.base());
-        self.draw_field(frame, field_area, ctx);
+        self.draw_field(frame, field_area, ctx, muted);
         let message = self.error.map(|error| t(error.message_key()).into_owned());
         draw_line(
             frame,
@@ -253,7 +261,7 @@ impl SeedField {
             message.as_deref().unwrap_or(""),
             ctx.theme.style(Token::Error, Token::Background),
         );
-        self.draw_buttons(frame, buttons_area, ctx);
+        self.draw_buttons(frame, buttons_area, ctx, muted);
         let keys = t("menu.seed.keys").into_owned();
         draw_line(
             frame,
@@ -263,20 +271,22 @@ impl SeedField {
         );
     }
 
-    fn draw_field(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+    fn draw_field(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>, muted: bool) {
         let focused = self.stop() == Stop::Field;
         let caret = if focused { "_" } else { "" };
         let shown = format!("{}{caret}", self.text);
         let field = format!("{} [ {shown:<FIELD_WIDTH$}]", marker(ctx, focused));
-        let style = if focused {
+        let style = if focused && !muted {
             ctx.theme.focus()
+        } else if focused {
+            ctx.theme.style(Token::TextMuted, Token::Background)
         } else {
             ctx.theme.base()
         };
         draw_line(frame, area, &field, style);
     }
 
-    fn draw_buttons(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+    fn draw_buttons(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>, muted: bool) {
         let labels = [
             (Button::Continue, t("menu.seed.continue")),
             (Button::Back, t("menu.seed.back")),
@@ -308,7 +318,7 @@ impl SeedField {
                 let focused = self.stop() == Stop::Button(*button);
                 [
                     Span::raw(gap),
-                    Span::styled(text.clone(), button_style(ctx, focused)),
+                    Span::styled(text.clone(), button_style(ctx, focused && !muted)),
                 ]
             })
             .collect();
