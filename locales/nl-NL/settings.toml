@@ -74,6 +74,7 @@ swiss = "Zwitsers"
 hungarian = "Hongaars"
 italian = "Italiaans"
 russian = "Russisch"
+portuguese = "Portugees"
 
 [desc]
 klondike_passes = "Hoe vaak de stapel doorlopen mag worden. Geldt voor het volgende Klondike-spel; alleen Onbeperkt heeft het zoeken naar winbare spellen."
