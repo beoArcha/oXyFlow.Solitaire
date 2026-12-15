@@ -14,14 +14,14 @@ Opsi:
 Tampilan:
   --ascii                      gambar kartu hanya dengan karakter ASCII
   --colors <16|256|truecolor>  kedalaman warna terminal
-  -fs, --fullscreen            mulai layar penuh, apa pun kata pengaturan
-  --no-fullscreen              mulai berjendela, apa pun kata pengaturan
+  -fs, --fullscreen            mulai layar penuh, apa pun pengaturannya
+  --no-fullscreen              mulai berjendela, apa pun pengaturannya
 
 Permainan:
   --seed <u64>                 pilih permainan untuk seed ini segera
 
 Kinerja:
-  --priority <level>           prioritas proses, mengalahkan pengaturan:
+  --priority <level>           prioritas proses, mengatasi pengaturan:
                                highest, high, normal, low, lowest
 
 Jendela:
@@ -35,14 +35,14 @@ Klik dua kali atau konsol:
   jendela menunggu Enter.
 
 Layar penuh:
-  Pengaturan Layar penuh (Otomatis, Aktif, Nonaktif) ada di Pengaturan.
-  Otomatis hanya layar penuh di jendela yang dibuka permainan sendiri.
-  Konsol Windows klasik dialihkan permainan; di tempat lain tekan
+  Pilihan Layar penuh (Otomatis, Aktif, Nonaktif) ada di Pengaturan.
+  Otomatis masuk layar penuh hanya di jendela yang dibuka permainan sendiri.
+  Konsol Windows klasik dialihkan oleh permainan; di tempat lain tekan
   Alt+Enter atau F11 (Ctrl+Cmd+F di macOS). Permainan tidak pernah
-  meluncurkan dirinya lagi untuk ini.
+  menjalankan ulang dirinya untuk ini.
 
 Berkas:
-  OXYSOL_HOME      folder untuk basis data dan log (selalu menang)
+  OXYSOL_HOME      folder untuk basis data dan log (selalu diutamakan)
   oxysol.portable  berkas penanda di samping program: berkas lalu hidup
                    di folder data di sana
   OXYSOL_LOG       tingkat log: error, warn, info, debug atau trace
