@@ -5,7 +5,7 @@ use oxysol_audio::{Audition, MAX_CLIPS};
 use oxysol_tui::audio::SoundSample;
 use oxysol_tui::settings::{CelebrationChoice, CelebrationFamilies};
 
-use super::sample::{clips, listen_plan};
+use super::sample::{Turns, clips, listen_plan};
 use super::step::load_library;
 use super::*;
 
@@ -24,6 +24,7 @@ fn every_sample() -> Vec<SoundSample> {
         SoundSample::Music(MusicGenres::ALL),
     ];
     samples.extend(MusicGenre::ALL.map(|genre| SoundSample::Music(only(genre))));
+    samples.extend(MusicGenre::ALL.map(SoundSample::Genre));
     samples
 }
 
@@ -147,10 +148,15 @@ fn a_music_sample_is_a_piece_of_an_allowed_genre_for_at_most_ten_seconds() {
     for genre in MusicGenre::ALL {
         let expected: BTreeSet<&str> = lib.music_with_tag(genre.id()).into_iter().collect();
         assert!(!expected.is_empty());
-        assert_eq!(
-            first_sounds(&lib, SoundSample::Music(only(genre))),
-            expected
-        );
+        for sample in [SoundSample::Music(only(genre)), SoundSample::Genre(genre)] {
+            assert_eq!(first_sounds(&lib, sample), expected, "{sample:?}");
+            let chosen = clips(sample, &lib, 0);
+            let [(id, longest)] = chosen.clips[..] else {
+                panic!("one piece expected for {sample:?}");
+            };
+            assert_eq!(chosen.piece, Some(id));
+            assert_eq!(longest, LONGEST_MUSIC);
+        }
     }
     let all = first_sounds(&lib, SoundSample::Music(MusicGenres::ALL));
     assert!(all.len() >= MusicGenre::ALL.len());
@@ -160,6 +166,28 @@ fn a_music_sample_is_a_piece_of_an_allowed_genre_for_at_most_ten_seconds() {
     };
     assert_eq!(chosen.piece, Some(id));
     assert_eq!(longest, LONGEST_MUSIC);
+}
+
+#[test]
+fn each_sample_row_takes_its_own_turn_and_overall_takes_none() {
+    let mut turns = Turns::new(0);
+    assert_eq!(turns.next(SoundSample::Overall), 0);
+    assert_eq!(turns.next(SoundSample::Music(MusicGenres::ALL)), 0);
+    assert_eq!(turns.next(SoundSample::Music(MusicGenres::ALL)), 1);
+    for genre in MusicGenre::ALL {
+        assert_eq!(turns.next(SoundSample::Genre(genre)), 0, "{genre:?}");
+        assert_eq!(turns.next(SoundSample::Genre(genre)), 1, "{genre:?}");
+    }
+    let fade = SoundSample::FadeOnWin {
+        genres: MusicGenres::ALL,
+        families: CelebrationFamilies::ALL,
+    };
+    assert_eq!(turns.next(fade), 0);
+    assert_eq!(turns.next(fade), 1);
+    let win = SoundSample::Win(CelebrationFamilies::ALL);
+    assert_eq!(turns.next(win), 0);
+    assert_eq!(turns.next(win), 1);
+    assert_eq!(turns.next(SoundSample::Overall), 0);
 }
 
 #[test]

@@ -2,9 +2,7 @@
 
 use super::change::{cycle, cycle_str};
 use super::options::Step;
-use crate::audio::{
-    AudioChannel, ChannelSettings, MusicGenre, MusicGenres, MusicPlace, SoundSample, StyleInfo,
-};
+use crate::audio::{AudioChannel, ChannelSettings, MusicGenre, MusicPlace, SoundSample, StyleInfo};
 use crate::i18n::t;
 use crate::settings::{CelebrationChoice, Settings};
 use crate::widgets::slider::TRACK_WIDTH;
@@ -251,11 +249,7 @@ impl SoundField {
                 genres: settings.audio.genres,
                 families: settings.celebrations,
             }),
-            Self::Genre(genre) => {
-                let mut only = MusicGenres::NONE;
-                only.set(genre, true);
-                Some(SoundSample::Music(only))
-            }
+            Self::Genre(genre) => Some(SoundSample::Genre(genre)),
             Self::Celebration => Some(SoundSample::Win(settings.celebrations)),
             Self::Slider(SoundSlider::Master | SoundSlider::Channel(_)) | Self::MusicPlace => None,
         }
