@@ -93,16 +93,20 @@ fn same_suit_step(upper: Face, lower: Face) -> bool {
 
 /// The length of the leading run when a king starts it on an empty pile, with nothing face down under it.
 fn clean_king_cards(pos: &Position, column: usize, first: Face, leading_len: u32) -> u32 {
-    let clean = pos.hidden[column] == 0 && rank(first) == KING;
+    let clean = pos.columns.hidden(column) == 0 && rank(first) == KING;
     if clean { leading_len } else { 0 }
 }
 
 fn buried_runs(pos: &Position, column: usize, runs: u32) -> u32 {
-    if pos.hidden[column] > 0 { runs } else { 0 }
+    if pos.columns.hidden(column) > 0 {
+        runs
+    } else {
+        0
+    }
 }
 
 fn scan_column(pos: &Position, column: usize) -> ColumnMetrics {
-    let up = &pos.cols[column][pos.hidden[column]..pos.len[column]];
+    let up = pos.columns.face_up(column);
     let Some(&first) = up.first() else {
         return ColumnMetrics::EMPTY;
     };
@@ -117,15 +121,14 @@ impl Position {
     /// True when the stock still holds cards that can never be dealt because fewer than ten cards
     /// remain on the tableau.
     pub(super) fn is_dead(&self) -> bool {
-        let tableau_cards: usize = self.len.iter().sum();
-        self.stock_len > 0 && tableau_cards < COLUMNS
+        self.stock_len > 0 && self.columns.total_cards() < COLUMNS
     }
 
     /// Estimated work remaining (lower is closer to a win; zero at a won position).
     pub(super) fn work_left(&self) -> u32 {
         let cards_left = DECK_CARDS - CARDS_PER_RUN * u32::from(self.removed);
-        let hidden_total: usize = self.hidden.iter().sum();
-        let empty = self.len.iter().filter(|&&len| len == 0).count();
+        let hidden_total = self.columns.total_hidden();
+        let empty = self.columns.empty_count();
         let stock_len = u32::try_from(self.stock_len).unwrap_or(0);
         let mut runs = 0u32;
         let mut inversions = 0u32;

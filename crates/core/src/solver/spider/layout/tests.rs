@@ -120,14 +120,11 @@ struct Shown {
 
 impl Shown {
     fn add(&mut self, root: &Position, position: &Position) {
-        self.empty_column |= position.len.contains(&0);
+        self.empty_column |= position.columns.first_empty().is_some();
         self.stock_dealt |= position.stock_len < root.stock_len;
         self.stock_empty |= position.stock_len == 0;
-        self.hidden_flipped |= position
-            .hidden
-            .iter()
-            .zip(root.hidden)
-            .any(|(&now, start)| now < start);
+        self.hidden_flipped |=
+            (0..COLUMNS).any(|c| position.columns.hidden(c) < root.columns.hidden(c));
         self.run_removed |= position.removed > root.removed;
     }
 
@@ -180,23 +177,24 @@ fn boundary_values_round_trip_unchanged() {
     assert_comes_back(&layout, &won);
 
     let mut all_up = Position {
-        cols: [[NONE; COLUMN_CAPACITY]; COLUMNS],
-        len: [0; COLUMNS],
-        hidden: [0; COLUMNS],
+        columns: crate::solver::board::Columns::empty(),
         stock: [NONE; STOCK_CAPACITY],
         stock_len: 0,
         removed: 0,
     };
     for slot in 0..MAX_FACE_UP {
-        all_up.cols[0][slot] = u8::try_from(slot % usize::from(DECK_FACES)).unwrap();
+        all_up
+            .columns
+            .push(0, u8::try_from(slot % usize::from(DECK_FACES)).unwrap());
     }
-    all_up.len[0] = MAX_FACE_UP;
     let all_up_layout = Layout::of(&all_up).unwrap();
     assert_comes_back(&all_up_layout, &all_up);
 
     let mut seven_hidden = all_up.clone();
-    seven_hidden.hidden[0] = MAX_HIDDEN;
-    seven_hidden.hidden[COLUMNS - 1] = 0;
+    seven_hidden
+        .columns
+        .set_hidden_for_test(0, u8::try_from(MAX_HIDDEN).unwrap());
+    seven_hidden.columns.set_hidden_for_test(COLUMNS - 1, 0);
     let seven_layout = Layout::of(&seven_hidden).unwrap();
     assert_comes_back(&seven_layout, &seven_hidden);
 }
@@ -204,8 +202,9 @@ fn boundary_values_round_trip_unchanged() {
 #[test]
 fn a_root_above_max_hidden_falls_back_to_whole_positions() {
     let mut deep = dealt(SuitCount::Four, 1);
-    deep.len[0] = MAX_HIDDEN + 2;
-    deep.hidden[0] = MAX_HIDDEN + 1;
+    deep.columns
+        .reset_with_hidden(0, u8::try_from(MAX_HIDDEN + 1).unwrap());
+    deep.columns.push(0, 0);
     assert!(Layout::of(&deep).is_none());
     let searched = super::super::search_multi(&deep, &[], 500, NO_HOOKS);
     assert!(matches!(searched.outcome, PrunedOutcome::OutOfBudget));
