@@ -243,6 +243,7 @@ not_built = "Sound is not included in this build."
 style_failed = "Sound is unavailable: the selected timbre cannot be loaded."
 off = "Sound is off: switch it on to listen."
 level_zero = "Volume is 0%: raise the level to listen."
+playing = "正在播放: {title} ({genre}, {index}/{count})"
 
 [footer]
 change = "Change"

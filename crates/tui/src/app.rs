@@ -26,6 +26,7 @@ use crate::events::{
 use crate::export::Exporter;
 use crate::glyphs::Glyphs;
 use crate::i18n;
+use crate::screens::PlayingPiece;
 use crate::screens::board::BoardScreen;
 use crate::screens::settings::options::Field;
 use crate::settings::Settings;
@@ -72,7 +73,13 @@ macro_rules! view_ctx {
             font: $app.font_facts(),
             notice: $app.notices.current(),
             latest_achievement: $app.latest_achievement.as_ref(),
-            playing_sample: $app.sample,
+            playing_sample: $app
+                .sample
+                .map(|(field, sample)| crate::screens::PlayingSample {
+                    field,
+                    sample,
+                    piece: $app.sample_piece.as_ref(),
+                }),
         }
     };
 }
@@ -111,6 +118,7 @@ pub struct App {
     dock: overlay::dock::DockState,
     zone: Zone,
     sample: Option<(Field, SoundSample)>,
+    sample_piece: Option<PlayingPiece>,
     screens: Screens,
     modal_footer: FooterMap,
     area: Option<(u16, u16)>,

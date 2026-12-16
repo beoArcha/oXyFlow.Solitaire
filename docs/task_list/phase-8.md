@@ -691,6 +691,7 @@ Rules for P8-14 to P8-17 (P8-17 is in `phase-10.md`):
   - Rank the findings by the harm they do, each with file, line, the smallest fix and what it costs. Say also what is good and stays.
   - Propose cards for the findings worth fixing. The orchestrator adds them; the owner decides about every change of a contract.
 - **Acceptance:** every finding names a real place in the code and a real consequence; nothing is proposed only because a book says so.
+- **Outcome:** the owner accepted all six proposals; they are the phase 9 cards P9-34 to P9-39, the sixth replaced by the cycle check P9-39 (T-95, T-97).
 
 ### P8-14 — Clean code: `oxysol-core`
 
@@ -1136,6 +1137,7 @@ every change of a contract. Both run before the clean code cards P8-14 to P8-16,
   - **Missing tests:** an error path with harm for the player that no test covers.
 - **Acceptance:** every finding has file, line, how to cause it and what the player loses; they are ordered by harm; after the
   fixes each has a test that failed before. What stays as it is has a reason.
+- **Outcome:** the fixes are not made here; they are the phase 9 cards P9-40 to P9-43 and part of P9-47 (T-95).
 
 ### P8-44 — Review of the logging
 
@@ -1156,6 +1158,7 @@ every change of a contract. Both run before the clean code cards P8-14 to P8-16,
   - **Cost:** a log call that computes its values although its level is off.
 - **Acceptance:** as P8-43; a test shows that the log of a crashed run is still there after the next start, and one that the size
   stays limited during a run.
+- **Outcome:** the fixes and the two tests are not made here; they are the phase 9 cards P9-44 to P9-47 (T-96).
 
 ## Interface inventory (moved from phase 7)
 

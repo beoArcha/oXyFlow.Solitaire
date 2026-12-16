@@ -243,6 +243,7 @@ not_built = "Ton ist in dieser Version nicht enthalten."
 style_failed = "Ton nicht verfügbar: Die gewählte Klangfarbe kann nicht geladen werden."
 off = "Der Ton ist aus: zum Anhören einschalten."
 level_zero = "Die Lautstärke ist 0 %: zum Anhören erhöhen."
+playing = "Wiedergabe: {title} ({genre}, {index} von {count})"
 
 [footer]
 change = "Ändern"

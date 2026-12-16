@@ -14,6 +14,7 @@ mod mouse_controls;
 mod notes;
 pub(crate) mod options;
 mod plan;
+mod playing;
 mod preview;
 mod priority_row;
 mod sound_rows;
@@ -278,6 +279,7 @@ impl SettingsScreen {
             None if self.tab.has_preview() => {
                 preview::draw_hidden_note(frame, note_area, plan.pane, ctx)
             }
+            None if self.tab == Tab::Sound => playing::draw(frame, note_area, ctx),
             None => {}
         }
         draw_description(frame, description_area, self.focused_field(), ctx);

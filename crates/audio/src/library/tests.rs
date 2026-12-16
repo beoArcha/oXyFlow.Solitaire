@@ -60,6 +60,46 @@ fn loads_valid_bundle_with_styles_and_automatic_kind_tags() {
 }
 
 #[test]
+fn lists_every_music_and_win_piece_with_its_title_tags_and_length() {
+    let bundle = TestBundle::new();
+    let lib = load_bundle(&bundle);
+    let ids: Vec<&str> = lib.pieces().iter().map(|piece| piece.id.as_str()).collect();
+    assert_eq!(
+        ids,
+        [
+            "jazz_1",
+            "calm_1",
+            "pop_1",
+            "electro_1",
+            "menu_1",
+            "menu_2",
+            "drum_roll_1",
+            "trumpets_1",
+        ]
+    );
+    let expected: [(&str, &str, &[&str]); 8] = [
+        ("jazz_1", "Jazz One", &["music", "in-game", "jazz"]),
+        ("calm_1", "Calm One", &["music", "in-game", "calm"]),
+        ("pop_1", "Pop One", &["music", "in-game", "pop"]),
+        ("electro_1", "Electro One", &["music", "in-game", "electro"]),
+        ("menu_1", "Menu One", &["music", "main-menu"]),
+        ("menu_2", "Menu Two", &["music", "main-menu"]),
+        ("drum_roll_1", "Drum Roll", &["win", "drums"]),
+        ("trumpets_1", "Trumpets", &["win", "trumpets"]),
+    ];
+    for (piece, (id, title, tags)) in lib.pieces().iter().zip(expected) {
+        assert_eq!(piece.id, id);
+        assert_eq!(piece.title, title);
+        let actual: Vec<&str> = piece.tags.iter().map(String::as_str).collect();
+        assert_eq!(actual.as_slice(), tags, "{id}");
+    }
+    for piece in lib.pieces() {
+        assert!(!piece.title.trim().is_empty(), "{}", piece.id);
+        assert!(!piece.length.is_zero(), "{} has no length", piece.id);
+    }
+}
+
+#[test]
 fn missing_or_blank_style_name_falls_back_to_id() {
     let unnamed = kit_toml(None, "");
     let styles = [StyleAsset {
