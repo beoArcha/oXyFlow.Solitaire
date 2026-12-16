@@ -53,9 +53,11 @@ struct MemorySpec {
 }
 
 /// A search in phases that each free their memory: best-first phases capped at
-/// `best_first_cap` positions and beam phases whose widest level keeps `width * children`
-/// candidates (`candidate_bytes` each, code included) for `width` live positions
-/// (`live_bytes` each), with back links and a 64-bit visited table over the whole budget.
+/// `best_first_cap` positions and beam phases with back links and a 64-bit visited table over
+/// the whole budget. A beam reserves one level up front: `width` live positions (`live_bytes`
+/// each) and `width * (children + 1)` candidates (`candidate_bytes` each, code included), the
+/// extra child being the deal Spider adds after its ranked moves. This holds for one stratum,
+/// which Spider uses; with more strata a level could outgrow its reservation.
 #[derive(Clone, Copy)]
 struct PhasedSpec {
     best_first_cap: u64,
@@ -69,8 +71,8 @@ impl PhasedSpec {
     const fn beam_peak(self, budget: u64) -> usize {
         let trail = (budget.div_ceil(CHUNK_NODES) * CHUNK_NODES) as usize * TRAIL_LINK_BYTES;
         let visited = table_slots(budget) as usize * BEAM_KEY_BYTES;
-        let level = 2 * (self.width * self.children).next_power_of_two() * self.candidate_bytes
-            + self.width * self.live_bytes;
+        let level =
+            self.width * (self.children + 1) * self.candidate_bytes + self.width * self.live_bytes;
         trail + visited + level + OVERHEAD_BYTES
     }
 }
@@ -129,7 +131,11 @@ impl MemorySpec {
 }
 
 /// The 2- and 4-suit Spider search (`solver/spider/multi.rs`): best-first phases capped at
-/// 120,000 positions, the widest beam 1,000 wide with 10 children, 96-byte codes.
+/// 120,000 positions, the widest beam 1,000 wide with 10 children, 96-byte codes. No deal of seeds
+/// 0-199 fills a beam to the budget (the beam limit is unit-tested in `search/store_tests.rs`), so
+/// the measured seeds are the real peaks: 4-suit seed 44 is `Unknown` and runs the last phase to
+/// its cap (17.36 MiB, more than seed 173's 943,661 beam positions at 13.48 MiB); no 2-suit deal is
+/// `Unknown`, so seed 78 is the one with the most positions.
 const SPIDER_PHASES: PhasedSpec = PhasedSpec {
     best_first_cap: 120_000,
     width: 1000,
@@ -209,7 +215,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             key_bytes: 16,
             visited: VisitedKind::HashSet,
             has_heap: true,
-            seed: 173,
+            seed: 44,
             phased: Some(SPIDER_PHASES),
         }),
         Variant::Pyramid(PyramidRules::Relaxed) => Some(MemorySpec {

@@ -1,7 +1,7 @@
 //! Unit tests for the unified node store: Node sizes, step-code failure handling, depth bounds,
-//! beam codec integration and non-'static borrowed models.
+//! beam codec integration, beam limits and back links, and non-'static borrowed models.
 
-use super::store::{Node, NodeArena, StateCodec, Whole};
+use super::store::{Node, NodeArena, StateCodec, Trail, Whole};
 use super::{
     BeamConfig, Hooks, Model, Outcome, PrunedOutcome, StepBuf, Strategy, WeightedConfig,
     beam_search, run, run_stored, weighted_best_first_search,
@@ -44,14 +44,14 @@ struct LineStep {
 
 impl Model for LineModel {
     type Step = LineStep;
-    type Key = u8;
+    type Key = u32;
 
     fn is_won(&self) -> bool {
         self.at >= self.goal
     }
 
-    fn key(&self) -> u8 {
-        self.at
+    fn key(&self) -> u32 {
+        u32::from(self.at)
     }
 
     fn steps(&self, out: &mut StepBuf<LineStep>) {
@@ -143,14 +143,14 @@ struct Borrowed<'a> {
 
 impl Model for Borrowed<'_> {
     type Step = u8;
-    type Key = usize;
+    type Key = u64;
 
     fn is_won(&self) -> bool {
         self.at >= self.target.len()
     }
 
-    fn key(&self) -> usize {
-        self.at
+    fn key(&self) -> u64 {
+        u64::try_from(self.at).unwrap()
     }
 
     fn steps(&self, out: &mut StepBuf<u8>) {
@@ -384,4 +384,103 @@ fn borrowed_non_static_model_solves_through_every_driver() {
         NO_HOOKS,
     );
     assert!(matches!(beam.outcome, PrunedOutcome::Won(moves) if moves.len() == 3));
+}
+
+/// A binary tree of distinct positions, won only at depth `goal`.
+#[derive(Clone)]
+struct Fan {
+    path: u32,
+    depth: u8,
+    goal: u8,
+}
+
+impl Fan {
+    fn new(goal: u8) -> Self {
+        Self {
+            path: 0,
+            depth: 0,
+            goal,
+        }
+    }
+}
+
+impl Model for Fan {
+    type Step = u8;
+    type Key = u32;
+
+    fn is_won(&self) -> bool {
+        self.depth >= self.goal
+    }
+
+    fn key(&self) -> u32 {
+        (1 << self.depth) | self.path
+    }
+
+    fn steps(&self, out: &mut StepBuf<u8>) {
+        if self.depth < self.goal {
+            out.push(0);
+            out.push(1);
+        }
+    }
+
+    fn apply(&mut self, step: u8) {
+        self.path |= u32::from(step) << self.depth;
+        self.depth += 1;
+    }
+
+    fn replay(&mut self, step: u8, moves: &mut Vec<Move>) {
+        self.apply(step);
+        moves.push(Move::Stock);
+    }
+
+    fn pack_step(step: u8) -> Option<u16> {
+        Some(u16::from(step))
+    }
+
+    fn unpack_step(raw: u16) -> Option<u8> {
+        u8::try_from(raw).ok()
+    }
+
+    fn settle(&mut self, _: &mut Vec<Move>) {}
+}
+
+fn fan_beam(width: usize) -> BeamConfig<Fan> {
+    BeamConfig {
+        width,
+        children: 2,
+        stratum: |_: &Fan| 0,
+    }
+}
+
+#[test]
+fn beam_at_its_limit_stops_with_exactly_the_limit_counted() {
+    let root = Fan::new(16);
+
+    let beam = beam_search::<Fan, Whole>(&root, &[], None, 1, 20, fan_beam(4), NO_HOOKS);
+
+    assert!(matches!(beam.outcome, PrunedOutcome::OutOfBudget));
+    assert_eq!(beam.nodes, 20);
+}
+
+#[test]
+fn beam_win_follows_back_links_through_every_level() {
+    let root = Fan::new(6);
+
+    let beam = beam_search::<Fan, Whole>(&root, &[], None, 1, 1_000, fan_beam(1), NO_HOOKS);
+
+    assert!(matches!(beam.outcome, PrunedOutcome::Won(moves) if moves.len() == 6));
+}
+
+#[test]
+fn trail_path_reads_steps_back_to_the_root_and_rejects_forward_links() {
+    let mut trail = Trail::new();
+    let first = trail.push(0, 1).unwrap();
+    let second = trail.push(first, 0).unwrap();
+    let forward = trail.push(9, 1).unwrap();
+
+    let path = trail.path::<Fan>(second);
+    let broken = trail.path::<Fan>(forward);
+
+    assert_eq!(path, Some(vec![1, 0]));
+    assert_eq!(broken, None);
 }

@@ -175,14 +175,14 @@ struct FiniteDeadEnd {
 
 impl Model for FiniteDeadEnd {
     type Step = u8;
-    type Key = u8;
+    type Key = u32;
 
     fn is_won(&self) -> bool {
         false
     }
 
-    fn key(&self) -> u8 {
-        self.id
+    fn key(&self) -> u32 {
+        u32::from(self.id)
     }
 
     fn steps(&self, out: &mut StepBuf<u8>) {
