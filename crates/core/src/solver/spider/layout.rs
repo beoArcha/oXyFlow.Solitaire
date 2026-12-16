@@ -118,19 +118,23 @@ impl Layout {
         let mut cursor = 0_usize;
         let mut meta = 0_u64;
         for column in 0..COLUMNS {
-            let hidden = position.hidden[column];
-            let len = position.len[column];
-            if hidden > self.root.hidden[column] || hidden > MAX_HIDDEN || len > COLUMN_CAPACITY {
+            let hidden = usize::from(position.columns.hidden(column));
+            let len = position.columns.len(column);
+            if hidden > usize::from(self.root.columns.hidden(column))
+                || hidden > MAX_HIDDEN
+                || len > COLUMN_CAPACITY
+            {
                 return None;
             }
             let up = len.checked_sub(hidden)?;
             if cursor + up > MAX_FACE_UP {
                 return None;
             }
-            if position.cols[column][..hidden] != self.root.cols[column][..hidden] {
+            if position.columns.cards(column)[..hidden] != self.root.columns.cards(column)[..hidden]
+            {
                 return None;
             }
-            let slice = &position.cols[column][hidden..len];
+            let slice = position.columns.face_up(column);
             if slice.iter().any(|&card| card >= DECK_FACES) {
                 return None;
             }
@@ -164,8 +168,6 @@ impl Layout {
         let mut cards = [0_u8; MAX_FACE_UP];
         unpack_cards(&bytes[..CARD_BYTES], total_up, &mut cards)?;
         let mut position = self.root.clone();
-        position.hidden = hidden;
-        position.len = len;
         position.stock_len = stock_len;
         position.removed = removed;
         let mut cursor = 0_usize;
@@ -173,7 +175,12 @@ impl Layout {
             let start = hidden[column];
             let end = len[column];
             let up = end - start;
-            position.cols[column][start..end].copy_from_slice(&cards[cursor..cursor + up]);
+            position
+                .columns
+                .reset_with_hidden(column, u8::try_from(start).ok()?);
+            for &card in &cards[cursor..cursor + up] {
+                position.columns.push(column, card);
+            }
             cursor += up;
         }
         Some(position)
@@ -192,7 +199,7 @@ impl Layout {
         let mut total_up = 0_usize;
         for column in 0..COLUMNS {
             let down = ((meta >> (column as u32 * HIDDEN_BITS)) & HIDDEN_MASK) as usize;
-            if down > self.root.hidden[column] {
+            if down > usize::from(self.root.columns.hidden(column)) {
                 return None;
             }
             let up = usize::from(bytes[FACE_UP_LEN_OFFSET + column]);

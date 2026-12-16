@@ -18,7 +18,7 @@ pub(super) fn collect_pruned_moves(pos: &Position, cap: usize, out: &mut StepBuf
         *slot = pos.run_len(col);
     }
     for from in 0..COLUMNS {
-        if pos.len[from] == 0 {
+        if pos.columns.is_empty(from) {
             continue;
         }
         collect_from_column(pos, from, &run_lens, first_empty, out);
@@ -38,9 +38,10 @@ fn collect_from_column(
     out: &mut StepBuf<Step>,
 ) {
     let max_run = run_lens[from];
+    let cards = pos.columns.cards(from);
     for count in 1..=max_run {
-        let start = pos.len[from] - count;
-        let card = pos.cols[from][start];
+        let start = cards.len() - count;
+        let card = cards[start];
         let is_whole = count == max_run;
         for to in 0..COLUMNS {
             if to == from || !pos.accepts(to, card) {
@@ -76,14 +77,14 @@ fn score_candidate(
     run_lens: &[usize; COLUMNS],
     first_empty: Option<usize>,
 ) -> Option<u32> {
-    let to_empty = pos.len[to] == 0;
+    let to_empty = pos.columns.is_empty(to);
     if to_empty && first_empty != Some(to) {
         return None;
     }
     if to_empty && only_swaps_columns(pos, from, count) {
         return None;
     }
-    let card: Face = pos.cols[from][start];
+    let card: Face = pos.columns.cards(from)[start];
     let joins = pos.top(to).is_some_and(|top| suit(top) == suit(card));
     if !is_whole && !joins {
         return None;
@@ -95,7 +96,7 @@ fn score_candidate(
 
 /// A whole all-face-up column onto an empty one only swaps two columns.
 fn only_swaps_columns(pos: &Position, from: usize, count: usize) -> bool {
-    count == pos.len[from] && pos.hidden[from] == 0
+    count == pos.columns.len(from) && pos.columns.hidden(from) == 0
 }
 
 #[expect(
@@ -117,10 +118,10 @@ fn classify_run_score(
     if joins {
         join_score(pos, from, run_lens[to] + count, is_whole, reveals, empties)
     } else if reveals {
-        1500 + u32::try_from(pos.hidden[from]).unwrap_or(0)
+        1500 + u32::from(pos.columns.hidden(from))
     } else if empties {
         1100
-    } else if pos.len[to] == 0 {
+    } else if pos.columns.is_empty(to) {
         300
     } else {
         base_off_suit_score(pos, from, start, card)
@@ -142,7 +143,7 @@ fn join_score(
     } else if is_whole {
         2000 + 20 * u32::try_from(chain).unwrap_or(0) + bonus(reveals, empties)
     } else if reveals {
-        1500 + u32::try_from(pos.hidden[from]).unwrap_or(0)
+        1500 + u32::from(pos.columns.hidden(from))
     } else if empties {
         1100
     } else {
@@ -152,10 +153,8 @@ fn join_score(
 
 /// What the move achieves on the source column: a face-down card turned over, the column emptied.
 fn move_gains(pos: &Position, from: usize, start: usize) -> (bool, bool) {
-    (
-        start == pos.hidden[from] && pos.hidden[from] > 0,
-        start == 0 && pos.hidden[from] == 0,
-    )
+    let hidden = usize::from(pos.columns.hidden(from));
+    (start == hidden && hidden > 0, start == 0 && hidden == 0)
 }
 
 fn bonus(reveals: bool, empties: bool) -> u32 {
@@ -163,7 +162,7 @@ fn bonus(reveals: bool, empties: bool) -> u32 {
 }
 
 fn base_off_suit_score(pos: &Position, from: usize, start: usize, card: Face) -> u32 {
-    let beneath = pos.cols[from][start - 1];
+    let beneath = pos.columns.cards(from)[start - 1];
     if rank(beneath) == rank(card) + 1 {
         100
     } else if rank(beneath) < rank(card) {

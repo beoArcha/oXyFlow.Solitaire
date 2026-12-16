@@ -55,17 +55,18 @@ impl Position {
         if self.can_deal() {
             out.push(Step::Deal);
         }
-        for from in (0..super::position::COLUMNS).filter(|&from| self.len[from] > 0) {
+        for from in (0..COLUMNS).filter(|&from| !self.columns.is_empty(from)) {
             self.run_moves(from, out);
         }
     }
 
     fn run_moves(&self, from: usize, out: &mut StepBuf<Step>) {
         let first_empty = self.first_empty_column();
+        let cards = self.columns.cards(from);
         for count in 1..=self.run_len(from) {
-            let card = self.cols[from][self.len[from] - count];
-            for to in (0..super::position::COLUMNS).filter(|&to| to != from) {
-                let empty = self.len[to] == 0;
+            let card = cards[cards.len() - count];
+            for to in (0..COLUMNS).filter(|&to| to != from) {
+                let empty = self.columns.is_empty(to);
                 if self.accepts(to, card) && (!empty || first_empty == Some(to)) {
                     out.push(Step::Run {
                         from: index(from),
@@ -95,11 +96,11 @@ impl Position {
     }
 
     fn score_run(&self, from: usize, to: usize, count: usize) -> Option<u32> {
-        let start = self.len[from] - count;
+        let start = self.columns.len(from) - count;
         if self.swaps_columns(from, count, to) {
             return None;
         }
-        let card: Face = self.cols[from][start];
+        let card: Face = self.columns.cards(from)[start];
         let joins = self.joins_suit(to, card);
         let base = self.run_base(from, to, start, count, joins);
         let breaks = self.breaks_suit_run(from, start, card);
@@ -108,7 +109,9 @@ impl Position {
 
     /// A whole all-face-up column onto an empty one only swaps two columns; never searched.
     fn swaps_columns(&self, from: usize, count: usize, to: usize) -> bool {
-        self.len[to] == 0 && count == self.len[from] && self.hidden[from] == 0
+        self.columns.is_empty(to)
+            && count == self.columns.len(from)
+            && self.columns.hidden(from) == 0
     }
 
     /// Whether the moved card lands on a card of its own suit.
@@ -137,9 +140,10 @@ impl Position {
 
     /// A move onto another suit: the reveal first, then emptying a column, the least last.
     fn plain_base(&self, from: usize, to: usize, start: usize) -> u32 {
-        if start == self.hidden[from] && self.hidden[from] > 0 {
-            900 + u32::try_from(self.hidden[from]).unwrap_or(0)
-        } else if self.len[to] == 0 {
+        let hidden = self.columns.hidden(from);
+        if start == usize::from(hidden) && hidden > 0 {
+            900 + u32::from(hidden)
+        } else if self.columns.is_empty(to) {
             80
         } else {
             100
@@ -148,8 +152,10 @@ impl Position {
 
     /// Whether the card left behind still continues a same-suit run.
     fn breaks_suit_run(&self, from: usize, start: usize, card: Face) -> bool {
-        start > self.hidden[from]
-            && self.cols[from][start - 1] / 13 == card / 13
-            && self.cols[from][start - 1] % 13 == card % 13 + 1
+        if start <= usize::from(self.columns.hidden(from)) {
+            return false;
+        }
+        let beneath = self.columns.cards(from)[start - 1];
+        beneath / 13 == card / 13 && beneath % 13 == card % 13 + 1
     }
 }

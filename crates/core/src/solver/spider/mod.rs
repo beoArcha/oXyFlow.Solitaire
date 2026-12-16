@@ -99,8 +99,9 @@ impl Model for Position {
 
     fn may_finish(&self) -> bool {
         self.stock_len == 0
-            && (0..COLUMNS)
-                .all(|column| self.hidden[column] == 0 && self.run_len(column) == self.len[column])
+            && (0..COLUMNS).all(|column| {
+                self.columns.hidden(column) == 0 && self.run_len(column) == self.columns.len(column)
+            })
     }
 
     fn score(&self) -> u32 {
