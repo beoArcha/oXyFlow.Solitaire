@@ -21,7 +21,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 89 | 16 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 94 | 12 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 53 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84) | planned | 0 | 1 |
 
@@ -486,7 +486,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-06 | Layout linter: frame trace and the six rules | Medium | P6-09 | DONE |
 | O-119 | Quick options always offer New game, Restart and the winnable check | Medium | O-115, O-117, O-150 | DONE |
 | P6-15 | Pyramid: an exact 64-bit store, the dead test in the model, best-first for Relaxed | Medium | P6-12, P6-14, P7-56, P8-60, P8-81 | DONE |
-| P6-17 | Spider 2 and 4 suits: a beam stratified by deals left | Medium | P7-58, P8-60 | TODO |
+| P6-17 | Spider 2 and 4 suits: a beam stratified by deals left | Medium | P7-58, P8-60 | DONE |
 | P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56, P8-60, P8-81, O-137 part 1 | TODO |
 | O-137 | Solver: the rest onto the shared engine, legacy paths removed, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61; part 2 also P7-13 | TODO |
 | P6-11 | Hints off the redraw path, and no repeated positions | Medium | P5-07 | DONE |
@@ -494,7 +494,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-58 | Solver engine: visited table, preallocated heap, step buffers, memory test | Medium | P7-56, P7-58 | DONE |
 | P8-59 | Solver engine: a cooperative stop in `oxysol-core` | Medium | P8-58 | DONE |
 | P8-60 | Solver engine: one contract, dead tests everywhere, shared rules and board parts | Medium | P8-59, P7-10, P7-11 | DONE |
-| P8-61 | Yukon family onto the engine: best-first, one comparison for a fit | Medium | P6-15, P8-60 | TODO |
+| P8-61 | Yukon family onto the engine: best-first, one comparison for a fit | Medium | P6-15, P8-60 | DONE |
 | P7-03 | Technical documentation and README | Small | P8-14 to P8-16 | TODO |
 | P8-04 | Card style: Russian suits (Unicode) | Small | P7-04 | DONE |
 | P8-07 | Layout linter: `--dev-strict` gate | Small | P8-06, P7-08 | DONE |
@@ -557,13 +557,14 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-56 | "Winnable deals only": a row in the settings and a readable switch | Medium | O-148 | DONE |
 | P8-71 | "Choose a game": the winnable note speaks of the chosen game | Small | P8-56 | DONE |
 | P8-72 | Settings, Sound: fewer and clearer listen buttons | Small | P8-53 | DONE |
-| P8-73 | Sound: a sample names its piece, and every row has its own turn | Medium | P8-72 | TODO |
+| P8-73 | Sound: a sample names its piece, and every row has its own turn | Medium | P8-72 | DONE |
 | O-184 | One focus beside docked Help on every screen; the German moves footer fits | Small | P8-66 | DONE |
 | O-186 | Every theme keeps its contrast with 256 colors | Small | P9-07 | DONE |
 | O-187 | One unknown setting does not reset all the others | Small | — | DONE |
 | O-188 | The moves panel is the only focus on the board | Small | O-184 | DONE |
-| O-189 | Every theme keeps its contrast with 16 colors, or says which pair it cannot | Small | O-186 | TODO |
+| O-189 | Every theme keeps its contrast with 16 colors, or says which pair it cannot | Small | O-186 | DONE |
 | O-190 | The tooltip of the language selector is no sticky hover while the mouse stays on it | Small | O-188 | TODO |
+| O-191 | The MCP server removes the copy of the game also when Windows still holds it | Small | — | DONE |
 | P8-74 | MCP: our agents can start the server | Small | P8-08 | DONE |
 | P8-75 | MCP: the list of games comes from the program | Small | P8-74 | DONE |
 | P8-76 | MCP: the text of the screen on request | Small | P8-75 | DONE |
