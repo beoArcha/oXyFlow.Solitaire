@@ -1826,6 +1826,20 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Acceptance:** the frame of the problem gives no finding; the warning-plumbing tests of the bridge pass with the new
   trigger, still in one helper; a hover that really stays after the mouse left is still reported (a test).
 
+### O-191 — The MCP server removes the copy of the game also when Windows still holds it
+
+- **Owner:** Opus (orchestrator), 2026-12-16
+- **Priority:** P2. The `Main` workflow on `main` failed once on Windows (run 49838496870, commit `5977f84`).
+- **Depends on:** —
+- **Files:** `dev/mcp-server/src/process/child.rs`
+- **Problem:** the test `end_of_input_stops_the_server_and_removes_the_private_program_folder` found the private copy
+  folder still there after the game had exited. The folder went with the drop of its `TempDir`, which tries once and hides
+  the error; Windows can keep the program file of a process that has just ended open for a moment.
+- **Fix:** after the game has exited, the folder is removed explicitly and tried again for about one second; if it still
+  cannot go, the error is written to stderr instead of being lost.
+- **Acceptance:** two unit tests (a folder with its program file goes, a folder already gone is no error); the real-game
+  tests of the server pass.
+
 ## MCP for our agents, and one list of games (2026-12-12)
 
 Decision T-87. The MCP server works (P8-08, P8-70), but no agent uses it, and a play session through it still has gaps. The five small
