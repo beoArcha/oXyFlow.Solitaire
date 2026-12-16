@@ -21,8 +21,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 86 | 19 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 38 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 89 | 16 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 53 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84) | planned | 0 | 1 |
 
 ## Roles
@@ -105,7 +105,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
    files share a pull request. Since T-84 nine small cards of phase 9 fill the lanes that wait: P7-01, P9-05, P9-07, P9-17, then P9-18 to P9-22; the listen buttons P8-72 → P8-73 (T-86) come before the translations. The interface half of T-88, P8-82 → P8-83 → P8-84, runs beside the solver cards; P8-85 follows them (T-90). **Milestone: 0.8.**
 9. Phase 9 (0.9): the music player P9-30 → P9-31 (T-86), P8-32 and P8-05 from phase 8 (T-84) → P9-01 test plan (Medium) → P9-02 (Medium) with P9-04 (Medium) →
-   P9-06 (Medium), after its DRAFT is final, with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, done before U-03, and the player pages P9-32 → P7-02 and the themes P9-33 (after O-189) at any time (T-93) →
+   P9-06 (Medium), after its DRAFT is final, with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, done before U-03, and the player pages P9-32 → P7-02 and the themes P9-33 (after O-189) at any time (T-93), and the fixes of the three reviews P9-34 to P9-48 at any time, the cycle check P9-39 early (T-97) →
    seven languages (T-62): P9-16 at any point before, then P9-29, P9-23 and P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
 10. Phase 10, after the plan: clean-up, with P8-17 (T-84).
@@ -505,7 +505,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-11 | Electro piece 2 | Medium | P7-51 | DONE |
 | P8-12 | Calm piece 2 | Medium | P7-51 | DONE |
 | O-148 | Settings: a list that stays in place and notes that fit | Small | O-147 | DONE |
-| P8-13 | Architecture review: dependencies, layers and responsibilities | Medium | P7-43, O-185 | TODO |
+| P8-13 | Architecture review: dependencies, layers and responsibilities | Medium | P7-43, O-185 | DONE |
 | P8-14 | Clean code: `oxysol-core` | Medium | P8-13, O-137, P8-44, P8-81 | TODO |
 | P8-15 | Clean code: the screens of `oxysol-tui` | Medium | P8-14, P8-06, O-148 | TODO |
 | P8-16 | Clean code: the rest of `oxysol-tui` | Medium | P8-15 | TODO |
@@ -526,8 +526,8 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-40 | Snapshot: export the game from the board | Small | P8-37, P8-62 | DONE |
 | P8-41 | Snapshot: the export beside the pictures of the developer tools | Small | P8-37, P7-08 | DONE |
 | P8-70 | MCP: the state of the game as a tool | Small | P8-37, P8-41, P8-08 | DONE |
-| P8-43 | Review of the error handling | Medium | P8-13 | TODO |
-| P8-44 | Review of the logging | Medium | P8-43 | TODO |
+| P8-43 | Review of the error handling | Medium | P8-13 | DONE |
+| P8-44 | Review of the logging | Medium | P8-43 | DONE |
 | O-154 | WGL4 test: the real character set; old comments of the interface code | Small | O-153 | DONE |
 | O-160 | Achievements: the rest of the list and the latest one in the corner | Medium | O-159 | DONE |
 | P8-62 | Input: navigation and one command enum per screen | Medium | P7-64, P7-70 | DONE |
@@ -628,6 +628,21 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-32 | Player site: the rules and the keys come from the game | Medium | — | TODO |
 | P7-02 | Player site and stable release procedure | Small | P9-32 | TODO |
 | P9-33 | New themes: Tokyo Night and Miami Day | Small | O-189 | TODO |
+| P9-34 | The stock tells why it is blocked, and the interface asks `Session` instead of replaying | Small | — | TODO |
+| P9-35 | Storage answers one game and the best win without reading the whole history | Small | — | TODO |
+| P9-36 | No cycles between `screens`, `solver`, `action` and `app` | Small | — | TODO |
+| P9-37 | No cycles in the visual settings and between the sound library and engine | Small | — | TODO |
+| P9-38 | The board windows get plain views instead of `BoardScreen` | Medium | P9-36 | TODO |
+| P9-39 | A check for cycles between crates and modules | Small | — | TODO |
+| P9-40 | Alerts wait in a queue, and a failed save after a win is shown | Small | — | TODO |
+| P9-41 | A solver or sound thread that dies does not leave the game waiting | Small | — | TODO |
+| P9-42 | Clearing the history that fails says so | Small | P9-40 | TODO |
+| P9-43 | A damaged database: the game starts with an empty one and says where the old one went | Small | P9-40 | TODO |
+| P9-44 | The log keeps the last run: two files of 512 KiB | Small | — | TODO |
+| P9-45 | The log names no user paths | Small | — | TODO |
+| P9-46 | The log says what broke | Small | P9-41, P9-44 | TODO |
+| P9-47 | The log says each thing once, at the right level, with the same field names | Small | P9-40, P9-46 | TODO |
+| P9-48 | No module cycles are left, and the exception list goes | Small | P9-36, P9-37, P9-38, P9-39 | TODO |
 | P8-01 | Fixes and visual polish | Medium | U-03 | TODO |
 | P8-02 | Final review | Medium | P8-01 | TODO |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |
