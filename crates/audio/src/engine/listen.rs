@@ -43,6 +43,7 @@ struct Running {
     listen: Listen,
     music_entry: usize,
     saved_music: Option<usize>,
+    saved_position: Option<u64>,
     phase: Phase,
     frames_left: u32,
 }
@@ -87,11 +88,12 @@ impl Engine {
         self.win.stop();
         self.win_entry = None;
         let saved_music = self.current_music;
+        let saved_position = self.music.position();
         let Some(music_entry) = self.library.shared_entry(listen.music) else {
             self.listen.finished = listen.id;
             return;
         };
-        if !self.start_music_entry(music_entry) {
+        if !self.start_music_entry(music_entry, None) {
             self.listen.finished = listen.id;
             return;
         }
@@ -99,6 +101,7 @@ impl Engine {
             listen,
             music_entry,
             saved_music,
+            saved_position,
             phase: Phase::Lead,
             frames_left: listen.lead,
         });
@@ -113,8 +116,10 @@ impl Engine {
         self.win_entry = None;
         self.listen.finished = running.listen.id;
         self.music_fade = 1.0;
-        match running.saved_music {
-            Some(entry) if self.playlist.contains(entry) && self.start_music_entry(entry) => {}
+        match (running.saved_music, running.saved_position) {
+            (Some(entry), Some(position))
+                if self.playlist.contains(entry)
+                    && self.start_music_entry(entry, Some(position)) => {}
             _ if self.playlist.len() > 0 => self.start_next_music(),
             _ => self.stop_music(),
         }
@@ -175,12 +180,16 @@ impl Engine {
         running.frames_left = running.listen.tail;
     }
 
-    fn start_music_entry(&mut self, entry: usize) -> bool {
+    fn start_music_entry(&mut self, entry: usize, position: Option<u64>) -> bool {
         let Some(seq) = self.library.entry_sequence(entry) else {
             return false;
         };
         let was_finished = self.music.is_finished();
-        if self.music.start(seq).is_err() {
+        let started = match position {
+            Some(position) => self.music.start_at(seq, position),
+            None => self.music.start(seq),
+        };
+        if started.is_err() {
             return false;
         }
         self.current_music = Some(entry);

@@ -115,6 +115,13 @@ impl Synth {
 
     /// Replaces whatever is playing. Active voices of the previous sequence fade out over 2 ms.
     pub fn start(&mut self, sequence: Arc<Sequence>) -> Result<(), SynthError> {
+        self.start_at(sequence, 0)
+    }
+
+    /// Replaces whatever is playing with `sequence` starting at `position` samples; events before
+    /// that position are skipped and the next one fires on its own sample. Active voices of the
+    /// previous sequence fade out over 2 ms. A position at or past the end leaves nothing playing.
+    pub fn start_at(&mut self, sequence: Arc<Sequence>, position: u64) -> Result<(), SynthError> {
         if sequence.sample_rate() != self.sample_rate {
             return Err(SynthError::SampleRateMismatch {
                 synth: self.sample_rate,
@@ -122,12 +129,23 @@ impl Synth {
             });
         }
         self.cut_active_voices();
-        self.playback = (sequence.length() > 0).then_some(Playback {
-            sequence,
-            cursor: 0,
-            position: 0,
+        let position = position.min(sequence.length());
+        self.playback = (position < sequence.length()).then(|| {
+            let cursor = sequence
+                .events()
+                .partition_point(|event| event.sample < position);
+            Playback {
+                sequence,
+                cursor,
+                position,
+            }
         });
         Ok(())
+    }
+
+    /// The current sample position in the playing sequence, or `None` when nothing plays.
+    pub fn position(&self) -> Option<u64> {
+        self.playback.as_ref().map(|playback| playback.position)
     }
 
     /// Stops the sequence; active voices fade out over 2 ms.
