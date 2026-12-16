@@ -8,6 +8,7 @@ use crate::app::Zone;
 use crate::audio::AudioStatus;
 use crate::headless::trace::TraceRole;
 use crate::headless::{Headless, HeadlessConfig};
+use crate::i18n::Locale;
 use crate::input::Input;
 use crate::test_support::{TEST_VERSION, TRUE_COLOR, sound_styles};
 
@@ -279,6 +280,29 @@ fn reference_o84_board_now_and_do_rows_do_not_collide_under_error() {
         "{:?}",
         headless.warnings()
     );
+}
+
+#[test]
+fn language_tooltip_with_mouse_on_the_selector_is_not_a_sticky_hover() {
+    let mut headless = Headless::new(config(120, 40)).unwrap();
+    headless.step(hover(2, 1)).unwrap();
+    assert!(headless.snapshot().tooltip_visible);
+    assert!(headless.warnings().is_empty(), "{:?}", headless.warnings());
+    headless.step(key(KeyCode::Down)).unwrap();
+    assert!(
+        headless.snapshot().tooltip_visible,
+        "the tooltip stays while the mouse is still on the selector"
+    );
+    assert!(
+        headless.text_frame().contains(Locale::EnUs.own_name()),
+        "the tooltip names the language"
+    );
+    assert!(
+        !has_code(&headless, LintCode::StickyHoverAfterKey),
+        "{:?}",
+        headless.warnings()
+    );
+    assert!(headless.warnings().is_empty(), "{:?}", headless.warnings());
 }
 
 #[test]

@@ -12,9 +12,9 @@ use super::support::program::{
 fn a_script_records_layout_warnings_in_manifest_and_log() -> Result<(), String> {
     let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
     let mut lines = warning_trigger();
-    lines.push(r#"{"cmd":"snapshot","name":"language-tooltip"}"#);
+    lines.push(r#"{"cmd":"snapshot","name":"synthetic-warning"}"#);
     lines.push(r#"{"cmd":"quit"}"#);
-    let scenario = write_scenario(dir.path(), "language-tooltip.jsonl", &lines)?;
+    let scenario = write_scenario(dir.path(), "synthetic-warning.jsonl", &lines)?;
     let out = dir.path().join("out");
     let output = run_script(&scenario, &out, &[])?;
     assert_eq!(
@@ -46,9 +46,9 @@ fn a_script_records_layout_warnings_in_manifest_and_log() -> Result<(), String> 
 fn dev_strict_exits_nonzero_on_lint_warnings_and_still_writes_outputs() -> Result<(), String> {
     let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
     let mut lines = warning_trigger();
-    lines.push(r#"{"cmd":"snapshot","name":"language-tooltip"}"#);
+    lines.push(r#"{"cmd":"snapshot","name":"synthetic-warning"}"#);
     lines.push(r#"{"cmd":"quit"}"#);
-    let scenario = write_scenario(dir.path(), "language-tooltip.jsonl", &lines)?;
+    let scenario = write_scenario(dir.path(), "synthetic-warning.jsonl", &lines)?;
     let out = dir.path().join("out");
     let output = run_script(&scenario, &out, &["--dev-strict"])?;
     assert_eq!(
@@ -64,7 +64,7 @@ fn dev_strict_exits_nonzero_on_lint_warnings_and_still_writes_outputs() -> Resul
     );
     assert_eq!(
         frame_files(&out)?,
-        ["0001-language-tooltip.png", "0001-language-tooltip.svg"]
+        ["0001-synthetic-warning.png", "0001-synthetic-warning.svg"]
     );
     let manifest = read_json(&out.join("manifest.json"))?;
     assert_eq!(manifest["exit_reason"], "lint_issues");

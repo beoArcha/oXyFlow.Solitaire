@@ -12,6 +12,8 @@ use super::events::diff_events;
 use super::export;
 use super::input_map::{StartTarget, build_start_config, parse_key_event, parse_mouse_inputs};
 use super::offered::offered;
+#[cfg(debug_assertions)]
+use super::protocol::SyntheticTraceArgs;
 use super::protocol::{
     ActionArgs, BridgeEvent, CaptureArgs, ExportArgs, KeyArgs, MouseArgs, PlayArgs, ResizeArgs,
     Response, SnapshotArgs, StartArgs, TickArgs,
@@ -200,6 +202,17 @@ impl BridgeSession {
             }
         }
         Ok(response)
+    }
+
+    #[cfg(debug_assertions)]
+    pub(super) fn handle_synthetic_trace(
+        &mut self,
+        args: SyntheticTraceArgs,
+    ) -> Result<Response, ProtocolError> {
+        let headless = self.headless_mut()?;
+        let before = headless.snapshot();
+        let warnings = headless.record_synthetic_hover_frames(args.frames.unwrap_or(1));
+        self.stepped(before, Vec::new(), warnings, false, false)
     }
 
     pub(super) fn handle_describe(&self) -> Result<Response, ProtocolError> {
