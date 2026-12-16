@@ -7,6 +7,7 @@
 
 #[cfg(test)]
 mod exhaustive_tests;
+mod heuristic;
 mod layout;
 mod position;
 mod steps;
@@ -15,7 +16,7 @@ mod tests;
 
 pub(in crate::solver) use position::Position;
 
-use crate::game::Variant;
+use crate::game::{Variant, YukonRules};
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::rules::BuildRule;
@@ -97,6 +98,8 @@ impl Model for Position {
     type Step = Step;
     type Key = u128;
 
+    const STEP_PENALTY: u32 = heuristic::PER_STEP_TAKEN;
+
     fn is_won(&self) -> bool {
         self.foundations.are_full()
     }
@@ -127,6 +130,10 @@ impl Model for Position {
 
     fn settle(&mut self, moves: &mut Vec<Move>) {
         self.settle_with(moves);
+    }
+
+    fn score(&self) -> u32 {
+        self.work_left()
     }
 
     /// With every card face up and no talon left, columns that never rise from the bottom up are
@@ -172,7 +179,20 @@ impl FromStart for Position {
     }
 }
 
-/// Depth-first search recipe for a Yukon-family variant with default node budget `budget`.
-pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
-    SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget)
+/// Depth-first probe budget run before best-first on the multi-parent hidden-card variants
+/// (Classic, Alaska, Moosehide): solves easy deals without allocating the best-first heap and
+/// keeps deals won quickly by depth-first.
+const DFS_PROBE_NODES: u64 = 5_000;
+
+/// Best-first search recipe for a Yukon-family variant with default node budget `budget`:
+/// Australian Patience uses a flat visited table for its 300,000-node budget, Russian uses plain
+/// best-first, and the multi-parent hidden-card variants run a 5,000-node depth-first probe first.
+pub(crate) const fn recipe(rules: YukonRules, budget: u64) -> SolverRecipe {
+    match rules {
+        YukonRules::Australian => SolverRecipe::best_first_table::<Position>(budget),
+        YukonRules::Russian => SolverRecipe::complete::<Position>(Strategy::BestFirst, budget),
+        YukonRules::Classic | YukonRules::Alaska | YukonRules::Moosehide => {
+            SolverRecipe::probe_then_best_first::<Position, DFS_PROBE_NODES>(budget)
+        }
+    }
 }

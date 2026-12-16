@@ -5,7 +5,7 @@
 use oxysol_core::solver::{STOP_POLL_NODES, solve_report};
 use oxysol_core::{
     DrawCount, FreeCellRules, PyramidRules, Report, SolveBudget, SuitCount, Variant, Verdict,
-    solve_stoppable,
+    YukonRules, solve_stoppable,
 };
 use std::cell::Cell;
 
@@ -57,12 +57,15 @@ fn the_depth_first_search_stops_within_one_interval() {
 fn the_best_first_search_stops_within_one_interval() {
     assert_stops_within_one_interval(Variant::FreeCell(FreeCellRules::Classic), 10, 3_000);
     assert_stops_within_one_interval(Variant::Pyramid(PyramidRules::Relaxed), 7, 3_000);
+    assert_stops_within_one_interval(Variant::Yukon(YukonRules::Australian), 4, 3_000);
 }
 
-/// The depth-first probe of Klondike ends at 5,000 nodes and best-first goes on from there.
+/// The depth-first probe of Klondike and Yukon ends at 5,000 nodes and best-first goes on from
+/// there.
 #[test]
 fn klondike_stops_across_the_jump_from_its_depth_first_probe_to_best_first() {
     assert_stops_within_one_interval(Variant::Klondike(DrawCount::One), 1, 5_000);
+    assert_stops_within_one_interval(Variant::Yukon(YukonRules::Classic), 5, 5_000);
 }
 
 /// The weighted first phase of Spider ends at 15,000 nodes and the beam goes on from there.

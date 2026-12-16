@@ -46,7 +46,7 @@ fn naive_can_win(rules: YukonRules, piles: &[PileSnapshot]) -> Option<bool> {
 
 fn searched(rules: YukonRules, piles: &[PileSnapshot]) -> (Position, Outcome) {
     let position = Position::from_piles(rules, piles).unwrap();
-    let outcome = run(Strategy::DepthFirst, &position, MODEL_BUDGET, NO_HOOKS).outcome;
+    let outcome = run(Strategy::BestFirst, &position, MODEL_BUDGET, NO_HOOKS).outcome;
     (position, outcome)
 }
 

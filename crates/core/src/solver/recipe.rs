@@ -8,7 +8,7 @@ use crate::game::{GameOptions, StockStatus, Variant};
 use crate::moves::Move;
 use crate::pile::PileSnapshot;
 use crate::solver::search::{
-    self, Hooks, Model, Outcome, PrunedSearched, Searched, Strategy, VisitedKey,
+    self, HashSetVisited, Hooks, Model, Outcome, PrunedSearched, Searched, Strategy, VisitedKey,
 };
 
 /// Snapshot inputs a solver model reads to construct its root position.
@@ -91,6 +91,16 @@ where
     })
 }
 
+fn run_probe_then_best_first<M: FromStart, const PROBE: u64>(
+    start: &Start<'_>,
+    budget: u64,
+    hooks: Hooks<'_>,
+) -> Searched {
+    run_from_start::<M>(start, budget, hooks, |position, budget, hooks| {
+        search::run_probe_then_best_first(position, PROBE, HashSetVisited, budget, hooks)
+    })
+}
+
 fn run_pruned_plan<P: PrunedPlan>(start: &Start<'_>, budget: u64, hooks: Hooks<'_>) -> Searched {
     run_from_start::<P::Model>(start, budget, hooks, |position, budget, hooks| {
         search::run_pruned(position, budget, hooks, P::run)
@@ -117,6 +127,17 @@ impl SolverRecipe {
         Self {
             budget,
             search: run_best_first_table::<M>,
+        }
+    }
+
+    /// Complete best-first search over `M` preceded by a depth-first probe of `PROBE` positions,
+    /// using a reserved `HashSet` for best-first.
+    pub(in crate::solver) const fn probe_then_best_first<M: FromStart, const PROBE: u64>(
+        budget: u64,
+    ) -> Self {
+        Self {
+            budget,
+            search: run_probe_then_best_first::<M, PROBE>,
         }
     }
 
