@@ -24,6 +24,65 @@ const LISTEN_TAIL: Duration = Duration::from_secs(2);
 /// No effect is as long as this, so effects are never cut.
 const LONGEST_EFFECT: Duration = Duration::from_secs(2);
 
+/// One Sound row that cycles through its own pieces.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Row {
+    Music,
+    Genre(MusicGenre),
+    FadesOnWin,
+    Win,
+}
+
+impl Row {
+    const fn slot(self) -> usize {
+        match self {
+            Self::Music => 0,
+            Self::Genre(MusicGenre::Jazz) => 1,
+            Self::Genre(MusicGenre::Pop) => 2,
+            Self::Genre(MusicGenre::Electro) => 3,
+            Self::Genre(MusicGenre::Calm) => 4,
+            Self::FadesOnWin => 5,
+            Self::Win => 6,
+        }
+    }
+}
+
+const ROW_COUNT: usize = 7;
+
+/// Per-row sample turns: a new sample of a row takes its next turn, while `Overall` takes none.
+#[derive(Debug, Clone)]
+pub(super) struct Turns {
+    counters: [u64; ROW_COUNT],
+}
+
+impl Turns {
+    pub(super) const fn new(first: u64) -> Self {
+        Self {
+            counters: [first; ROW_COUNT],
+        }
+    }
+
+    pub(super) fn next(&mut self, sample: SoundSample) -> u64 {
+        let Some(row) = row_of(sample) else {
+            return 0;
+        };
+        let counter = &mut self.counters[row.slot()];
+        let turn = *counter;
+        *counter = turn.wrapping_add(1);
+        turn
+    }
+}
+
+const fn row_of(sample: SoundSample) -> Option<Row> {
+    match sample {
+        SoundSample::Overall => None,
+        SoundSample::Music(_) => Some(Row::Music),
+        SoundSample::Genre(genre) => Some(Row::Genre(genre)),
+        SoundSample::FadeOnWin { .. } => Some(Row::FadesOnWin),
+        SoundSample::Win(_) => Some(Row::Win),
+    }
+}
+
 /// The sounds of a sample and the music or win piece it names.
 pub(super) struct Chosen<'a> {
     pub clips: Vec<(&'a str, Duration)>,
@@ -73,6 +132,11 @@ pub(super) fn clips(sample: SoundSample, library: &Library, turn: u64) -> Chosen
         SoundSample::Music(genres) => {
             chosen(one_of(&music_pieces(genres, library), LONGEST_MUSIC, turn))
         }
+        SoundSample::Genre(genre) => chosen(one_of(
+            &library.music_with_tag(genre.id()),
+            LONGEST_MUSIC,
+            turn,
+        )),
         SoundSample::FadeOnWin { .. } => Chosen {
             clips: Vec::new(),
             piece: None,

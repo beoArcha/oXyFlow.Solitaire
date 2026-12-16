@@ -62,6 +62,11 @@ fn piece_for(sample: SoundSample, pieces: &[PieceInfo]) -> Option<&str> {
                     .is_some_and(|id| families.contains(id.family()))
         }),
         SoundSample::Music(genres) => music(genres),
+        SoundSample::Genre(genre) => {
+            let mut only = MusicGenres::NONE;
+            only.set(genre, true);
+            music(only)
+        }
         SoundSample::FadeOnWin { genres, .. } => music(genres),
     }
     .map(|piece| piece.id.as_str())
@@ -194,35 +199,19 @@ fn every_button_row_plays_its_literal_sample_by_key_and_by_the_footer_button() {
         ),
         (
             Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
-            SoundSample::Music({
-                let mut genres = MusicGenres::NONE;
-                genres.set(MusicGenre::Jazz, true);
-                genres
-            }),
+            SoundSample::Genre(MusicGenre::Jazz),
         ),
         (
             Field::Sound(SoundField::Genre(MusicGenre::Pop)),
-            SoundSample::Music({
-                let mut genres = MusicGenres::NONE;
-                genres.set(MusicGenre::Pop, true);
-                genres
-            }),
+            SoundSample::Genre(MusicGenre::Pop),
         ),
         (
             Field::Sound(SoundField::Genre(MusicGenre::Electro)),
-            SoundSample::Music({
-                let mut genres = MusicGenres::NONE;
-                genres.set(MusicGenre::Electro, true);
-                genres
-            }),
+            SoundSample::Genre(MusicGenre::Electro),
         ),
         (
             Field::Sound(SoundField::Genre(MusicGenre::Calm)),
-            SoundSample::Music({
-                let mut genres = MusicGenres::NONE;
-                genres.set(MusicGenre::Calm, true);
-                genres
-            }),
+            SoundSample::Genre(MusicGenre::Calm),
         ),
         (
             Field::Sound(SoundField::FadesOnWin),

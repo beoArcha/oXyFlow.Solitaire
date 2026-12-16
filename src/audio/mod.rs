@@ -208,7 +208,7 @@ struct RunnerAudio<S: AudioStream = CpalStream> {
     last_style: String,
     in_game: bool,
     music_place: MusicPlace,
-    sample_turn: u64,
+    sample_turns: sample::Turns,
     pieces: Vec<PieceInfo>,
     pieces_library: Option<Arc<oxysol_audio::Library>>,
     playing_piece: Option<String>,
@@ -240,7 +240,7 @@ impl<S: AudioStream + 'static> RunnerAudio<S> {
             last_style: DEFAULT_STYLE.to_owned(),
             in_game: false,
             music_place: MusicPlace::InGameOnly,
-            sample_turn: first_sample,
+            sample_turns: sample::Turns::new(first_sample),
             pieces,
             pieces_library,
             playing_piece: None,
@@ -315,9 +315,10 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
             self.playing_piece = None;
             return;
         };
+        let turn = self.sample_turns.next(sample);
         match sample {
             SoundSample::FadeOnWin { genres, families } => {
-                match sample::listen_plan(genres, families, &library, self.sample_turn) {
+                match sample::listen_plan(genres, families, &library, turn) {
                     Some(choice) => {
                         self.playing_piece = Some(choice.piece.to_owned());
                         self.player.listen(&choice.plan);
@@ -329,12 +330,11 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
                 }
             }
             other => {
-                let chosen = sample::clips(other, &library, self.sample_turn);
+                let chosen = sample::clips(other, &library, turn);
                 self.playing_piece = chosen.piece.map(str::to_owned);
                 self.player.audition(&chosen.clips);
             }
         }
-        self.sample_turn = self.sample_turn.wrapping_add(1);
     }
 
     fn stop_sample(&mut self) {

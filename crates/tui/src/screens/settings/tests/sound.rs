@@ -316,39 +316,19 @@ fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
         (SoundField::MusicPlace, None),
         (
             SoundField::Genre(MusicGenre::Jazz),
-            Some(SoundSample::Music(MusicGenres {
-                jazz: true,
-                pop: false,
-                electro: false,
-                calm: false,
-            })),
+            Some(SoundSample::Genre(MusicGenre::Jazz)),
         ),
         (
             SoundField::Genre(MusicGenre::Pop),
-            Some(SoundSample::Music(MusicGenres {
-                jazz: false,
-                pop: true,
-                electro: false,
-                calm: false,
-            })),
+            Some(SoundSample::Genre(MusicGenre::Pop)),
         ),
         (
             SoundField::Genre(MusicGenre::Electro),
-            Some(SoundSample::Music(MusicGenres {
-                jazz: false,
-                pop: false,
-                electro: true,
-                calm: false,
-            })),
+            Some(SoundSample::Genre(MusicGenre::Electro)),
         ),
         (
             SoundField::Genre(MusicGenre::Calm),
-            Some(SoundSample::Music(MusicGenres {
-                jazz: false,
-                pop: false,
-                electro: false,
-                calm: true,
-            })),
+            Some(SoundSample::Genre(MusicGenre::Calm)),
         ),
         (
             SoundField::FadesOnWin,
