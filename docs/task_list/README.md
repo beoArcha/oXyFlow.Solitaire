@@ -21,8 +21,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 94 | 12 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 53 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 97 | 10 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 54 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84) | planned | 0 | 1 |
 
 ## Roles
@@ -488,7 +488,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P6-15 | Pyramid: an exact 64-bit store, the dead test in the model, best-first for Relaxed | Medium | P6-12, P6-14, P7-56, P8-60, P8-81 | DONE |
 | P6-17 | Spider 2 and 4 suits: a beam stratified by deals left | Medium | P7-58, P8-60 | DONE |
 | P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56, P8-60, P8-81, O-137 part 1 | TODO |
-| O-137 | Solver: the rest onto the shared engine, legacy paths removed, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61; part 2 also P7-13 | TODO |
+| O-137 | Solver: the rest onto the shared engine, legacy paths removed, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61; part 2 also P7-13 | IN PROGRESS |
 | P6-11 | Hints off the redraw path, and no repeated positions | Medium | P5-07 | DONE |
 | P6-10 | Hint and in-play check knowledge: full, or the player's with a stock memory | Medium | P5-07, O-115, P6-11, O-150 | TODO |
 | P8-58 | Solver engine: visited table, preallocated heap, step buffers, memory test | Medium | P7-56, P7-58 | DONE |
@@ -548,7 +548,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-64 | Game menu: the title and the search stay in place | Small | P8-63 | DONE |
 | P8-65 | Board messages: the right reason for every refusal | Small | P8-62 | DONE |
 | P8-66 | Windows, docking and resizing | Medium | P8-62 | DONE |
-| P8-67 | One word per concept in every language | Small | P8-65 | TODO |
+| P8-67 | One word per concept in every language | Small | P8-65 | DONE |
 | P8-68 | Player site: pictures of every family, the Pyramid winnable deals | Small | O-154 | DONE |
 | O-161 | Site CI: the landing test, fragments, wiki and README links | Small | — | DONE |
 | O-155 | Seed screen: the reason stays after a mouse click | Small | P7-19 | DONE |
@@ -563,8 +563,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-187 | One unknown setting does not reset all the others | Small | — | DONE |
 | O-188 | The moves panel is the only focus on the board | Small | O-184 | DONE |
 | O-189 | Every theme keeps its contrast with 16 colors, or says which pair it cannot | Small | O-186 | DONE |
-| O-190 | The tooltip of the language selector is no sticky hover while the mouse stays on it | Small | O-188 | TODO |
+| O-190 | The tooltip of the language selector is no sticky hover while the mouse stays on it | Small | O-188 | DONE |
 | O-191 | The MCP server removes the copy of the game also when Windows still holds it | Small | — | DONE |
+| O-192 | CI pulls the Ubuntu image from a mirror without Docker Hub limits | Small | — | DONE |
 | P8-74 | MCP: our agents can start the server | Small | P8-08 | DONE |
 | P8-75 | MCP: the list of games comes from the program | Small | P8-74 | DONE |
 | P8-76 | MCP: the text of the screen on request | Small | P8-75 | DONE |
@@ -618,7 +619,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-16 | Text width: characters that take two cells | Medium | — | TODO |
 | P9-23 | Translation: Simplified Chinese (`zh-CN`) | Small | P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31 | TODO |
 | P9-24 | Translation: Japanese (`ja-JP`) | Small | P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31 | TODO |
-| P9-29 | The last texts of the five languages from phase 8 | Small | P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26, P9-31 | TODO |
+| P9-29 | The last texts of the five languages from phase 8 | Small | P9-18 to P9-22, P9-49, P8-05, P8-32, P9-06, P9-26, P9-31 | TODO |
 | P9-25 | Player site in the seven new languages | Medium | P7-02, P8-25, P9-18 to P9-24, P9-29 | TODO |
 | P8-18 | Review of the release files and choice of the tools | Medium | — | TODO |
 | P8-19 | Windows: ARM64 build and installers | Medium | P8-18 | TODO |
@@ -644,6 +645,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-46 | The log says what broke | Small | P9-41, P9-44 | TODO |
 | P9-47 | The log says each thing once, at the right level, with the same field names | Small | P9-40, P9-46 | TODO |
 | P9-48 | No module cycles are left, and the exception list goes | Small | P9-36, P9-37, P9-38, P9-39 | TODO |
+| P9-49 | One word per concept in the seven new languages | Small | P8-67 | TODO |
 | P8-01 | Fixes and visual polish | Medium | U-03 | TODO |
 | P8-02 | Final review | Medium | P8-01 | TODO |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |

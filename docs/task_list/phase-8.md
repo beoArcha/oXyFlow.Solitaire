@@ -288,6 +288,7 @@ gate P8-07.
   - Every `solver/*` file sum-CCN ≤ 30, max function CCN ≤ 8, `from_piles` and `settle_once` CCN ≤ 6, cross-module
     duplication < 15 %.
   - Every curated deal is proven at the default budget.
+- **Progress:** part 1 started 2026-12-16 on the shared board: Spider (#646), the FreeCell family (#648), the board split and the talon prepared for Klondike (#650), all behaviour-neutral. Next: Klondike, then Golf, TriPeaks and Spider 1 suit, then the CCN and duplication targets.
 
 ### P6-11 — Hints off the redraw path, and no repeated positions
 

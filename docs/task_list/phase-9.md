@@ -441,7 +441,7 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 ### P9-29 — The last texts of the five languages from phase 8
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26, P9-31
+- **Depends on:** P9-18 to P9-22, P9-49, P8-05, P8-32, P9-06, P9-26, P9-31
 - **Files:** `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, `docs/tech/glossaries/**`
 - **Scope:** the texts that are new or changed since P9-18 to P9-22, found with `git diff` of `locales/en-US` from the
   commit that the glossary of each language names (T-84), in the words of that glossary; then `complete = true`. One commit per language on one branch.
@@ -454,6 +454,21 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
   - With `ro-RO` offered, the WGL4 glyph tests fail: ș and ț (comma below) are outside WGL4. Keep the correct letters; the
     tests accept the characters a complete locale needs, and the classic Windows console shows the font warning that the
     language may draw boxes there (also for `zh-CN` and `ja-JP` later).
+
+### P9-49 — One word per concept in the seven new languages
+
+- **Owner:** Small (implementer DeepSeek Flash, one step per language on one branch; reviewer Opus)
+- **Priority:** P3. Owner request 2026-12-17, after P8-67.
+- **Depends on:** P8-67; `ja-JP` and `zh-CN` when P9-23 and P9-24 are done
+- **Files:** `docs/tech/glossaries/one-word-per-concept.md`, `docs/tech/glossaries/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}.md`,
+  `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, later the same for `ja-JP` and `zh-CN`, tests
+- **Problem:** P8-67 fixed one word per concept only in the eight older translations; the term table has no column for the
+  languages added in phase 9, so a deal, a hint and help, a goal and a target may still have several words or share one.
+- **Fix:** first add a column per new language to the table of `one-word-per-concept.md`, by the rules of its section 1
+  (deal A and B, help and hint, goal and target, the stock and turning it), and list the values to change in section 3.
+  Then one commit per language on one branch, as in P8-67; each glossary follows the table.
+- **Acceptance:** `cargo xtask-art locale-diff` clean; the dev bridge on the board with a hint, the game menu, Settings,
+  Statistics and the guide window in each language; the 100 × 30 fit tests pass.
 
 ### P9-23 — Translation: Simplified Chinese (`zh-CN`)
 
