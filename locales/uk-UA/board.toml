@@ -189,7 +189,7 @@ deals_left = "Лишилося роздач: {count}"
 [guide]
 title = "Гід ({key}: сховати)"
 window_title = "Гід"
-window_scroll = "{up}/{down}/PgUp/PgDn: прокрутка"
+window_scroll = "{up}/{down}/{page_up}/{page_down}: прокрутка"
 window_close = "{key}/{back}: закрити"
 game_title = "Гра"
 goal_title = "Мета"

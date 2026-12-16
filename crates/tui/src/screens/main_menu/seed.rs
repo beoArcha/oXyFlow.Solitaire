@@ -11,7 +11,7 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
 use crate::action::Nav;
-use crate::i18n::t;
+use crate::i18n::{t, t_keys};
 use crate::mouse::{contains, left_press};
 use crate::screens::ViewCtx;
 use crate::screens::focus::{button_style, marker, step, tab_forward};
@@ -262,7 +262,7 @@ impl SeedField {
             ctx.theme.style(Token::Error, Token::Background),
         );
         self.draw_buttons(frame, buttons_area, ctx, muted);
-        let keys = t("menu.seed.keys").into_owned();
+        let keys = t_keys("menu.seed.keys");
         draw_line(
             frame,
             keys_area,

@@ -9,7 +9,7 @@ use ratatui::layout::Rect;
 use super::help;
 use super::tabs::HelpTab;
 use crate::action::{Action, Nav};
-use crate::i18n::{self, Locale, t, tf};
+use crate::i18n::{self, Locale, t, t_keys, tf};
 use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
@@ -55,10 +55,7 @@ fn every_tab_shows_the_same_footer_entries_in_the_same_order_when_overflowing() 
                 "help.command_line.footer_tab",
                 &[("key", &key_name(Nav::FocusNext))],
             );
-            let move_hint = tf(
-                "help.command_line.footer_move",
-                &[("up", &key_name(Nav::Up)), ("down", &key_name(Nav::Down))],
-            );
+            let move_hint = t_keys("help.command_line.footer_move");
             let close_hint = tf(
                 "help.command_line.footer_close",
                 &[("back", &key_name(Nav::Back))],

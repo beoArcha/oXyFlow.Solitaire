@@ -67,7 +67,7 @@ terminal_keys = "Ctrl +/-/0"
 terminal_text = "Масштаб термінала (Mac: Cmd)"
 
 [game_menu_keys]
-page = "PgUp / PgDn"
+page = "{page_up} / {page_down}"
 home_end = "Home / End"
 search = "/"
 winnable = "w"
@@ -127,7 +127,7 @@ command_line = "Командний рядок"
 
 [command_line]
 footer_tab = "{key}: вкладка"
-footer_move = "{up}/{down}/PgUp/PgDn: рух"
+footer_move = "{up}/{down}/{page_up}/{page_down}: рух"
 footer_close = "{back}: закрити"
 
 [key]
@@ -138,6 +138,7 @@ right = "Вправо"
 space = "Пробіл"
 enter = "Enter"
 esc = "Esc"
+backspace = "Backspace"
 tab = "Tab"
 shift = "Shift"
 ctrl = "Ctrl"

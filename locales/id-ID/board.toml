@@ -187,7 +187,7 @@ deals_left = "Sisa pembagian: {count}"
 [guide]
 title = "Panduan ({key}: sembunyikan)"
 window_title = "Panduan"
-window_scroll = "{up}/{down}/PgUp/PgDn: gulir"
+window_scroll = "{up}/{down}/{page_up}/{page_down}: gulir"
 window_close = "{key}/{back}: tutup"
 game_title = "Permainan"
 goal_title = "Tujuan"

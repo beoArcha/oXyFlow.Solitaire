@@ -67,7 +67,7 @@ terminal_keys = "Ctrl +/-/0"
 terminal_text = "Zoom terminale (Mac: Cmd)"
 
 [game_menu_keys]
-page = "Pag Su / Pag Giù"
+page = "{page_up} / {page_down}"
 home_end = "Inizio / Fine"
 search = "/"
 winnable = "w"
@@ -127,7 +127,7 @@ command_line = "Riga di comando"
 
 [command_line]
 footer_tab = "{key}: scheda"
-footer_move = "{up}/{down}/PgUp/PgDn: scorri"
+footer_move = "{up}/{down}/{page_up}/{page_down}: scorri"
 footer_close = "{back}: chiudi"
 
 [key]
@@ -138,6 +138,7 @@ right = "Destra"
 space = "Spazio"
 enter = "Enter"
 esc = "Esc"
+backspace = "Backspace"
 tab = "Tab"
 shift = "Shift"
 ctrl = "Ctrl"

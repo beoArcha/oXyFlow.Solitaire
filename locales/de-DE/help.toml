@@ -67,7 +67,7 @@ terminal_keys = "Ctrl +/-/0"
 terminal_text = "Terminal-Zoom (Mac: Cmd)"
 
 [game_menu_keys]
-page = "Bild ↑ / Bild ↓"
+page = "{page_up} / {page_down}"
 home_end = "Pos1 / Ende"
 search = "/"
 winnable = "w"
@@ -127,7 +127,7 @@ command_line = "Befehlszeile"
 
 [command_line]
 footer_tab = "{key}: Reiter"
-footer_move = "{up}/{down}/PgUp/PgDn: Scrollen"
+footer_move = "{up}/{down}/{page_up}/{page_down}: Scrollen"
 footer_close = "{back}: Schließen"
 
 [key]
@@ -138,6 +138,7 @@ right = "Rechts"
 space = "Leertaste"
 enter = "Enter"
 esc = "Esc"
+backspace = "Backspace"
 tab = "Tab"
 shift = "Shift"
 ctrl = "Ctrl"

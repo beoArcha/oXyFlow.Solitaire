@@ -67,7 +67,7 @@ terminal_keys = "Ctrl +/-/0"
 terminal_text = "Terminalzoom (Mac: Cmd)"
 
 [game_menu_keys]
-page = "Pg Up / Pg Dn"
+page = "{page_up} / {page_down}"
 home_end = "Home / End"
 search = "/"
 winnable = "w"
@@ -127,7 +127,7 @@ command_line = "Opdrachtregel"
 
 [command_line]
 footer_tab = "{key}: tab"
-footer_move = "{up}/{down}/PgUp/PgDn: scrollen"
+footer_move = "{up}/{down}/{page_up}/{page_down}: scrollen"
 footer_close = "{back}: sluiten"
 
 [key]
@@ -138,11 +138,12 @@ right = "Rechts"
 space = "Spatie"
 enter = "Enter"
 esc = "Esc"
+backspace = "Backspace"
 tab = "Tab"
 shift = "Shift"
 ctrl = "Ctrl"
-page_up = "Pg Up"
-page_down = "Pg Dn"
+page_up = "PgUp"
+page_down = "PgDn"
 home = "Home"
 end = "End"
 

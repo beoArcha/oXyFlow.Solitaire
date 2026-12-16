@@ -7,7 +7,7 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use crate::action::Nav;
-use crate::i18n::{t, tf};
+use crate::i18n::{t, t_keys, tf};
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
@@ -216,10 +216,7 @@ pub fn help_footer_segments(game_switch: bool) -> Vec<Segment> {
         )));
         segments.push(Segment::plain("  "));
     }
-    segments.push(Segment::plain(tf(
-        "help.command_line.footer_move",
-        &[("up", &key_name(Nav::Up)), ("down", &key_name(Nav::Down))],
-    )));
+    segments.push(Segment::plain(t_keys("help.command_line.footer_move")));
     segments.push(Segment::plain("  "));
     segments.push(Segment::button(
         Nav::Back,

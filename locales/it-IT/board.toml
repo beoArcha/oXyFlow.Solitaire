@@ -188,7 +188,7 @@ deals_left = "Distribuzioni rimaste: {count}"
 [guide]
 title = "Guida ({key}: nascondi)"
 window_title = "Guida"
-window_scroll = "{up}/{down}/PgUp/PgDn: scorri"
+window_scroll = "{up}/{down}/{page_up}/{page_down}: scorri"
 window_close = "{key}/{back}: chiudi"
 game_title = "Gioco"
 goal_title = "Scopo"

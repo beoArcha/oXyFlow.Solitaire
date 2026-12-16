@@ -67,7 +67,7 @@ terminal_keys = "Ctrl +/-/0"
 terminal_text = "Zoom (Mac: Cmd)"
 
 [game_menu_keys]
-page = "PgUp / PgDn"
+page = "{page_up} / {page_down}"
 home_end = "Début / Fin"
 search = "/"
 winnable = "w"
@@ -127,7 +127,7 @@ command_line = "Ligne de commande"
 
 [command_line]
 footer_tab = "{key} : onglet suivant"
-footer_move = "{up}/{down}/PgUp/PgDn : défiler"
+footer_move = "{up}/{down}/{page_up}/{page_down} : défiler"
 footer_close = "{back} : fermer"
 
 [key]
@@ -138,6 +138,7 @@ right = "Droite"
 space = "Espace"
 enter = "Enter"
 esc = "Esc"
+backspace = "Backspace"
 tab = "Tab"
 shift = "Shift"
 ctrl = "Ctrl"

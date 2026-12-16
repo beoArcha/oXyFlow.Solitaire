@@ -188,7 +188,7 @@ deals_left = "Delen over: {count}"
 [guide]
 title = "Gids ({key}: verbergen)"
 window_title = "Gids"
-window_scroll = "{up}/{down}/PgUp/PgDn: blader"
+window_scroll = "{up}/{down}/{page_up}/{page_down}: blader"
 window_close = "{key}/{back}: sluiten"
 game_title = "Spel"
 goal_title = "Doel"

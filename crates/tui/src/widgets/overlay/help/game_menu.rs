@@ -2,7 +2,7 @@
 //! actions (family and heading folding with the navigation keys).
 
 use super::Row;
-use crate::i18n::t;
+use crate::i18n::{t, t_keys};
 
 const FOLD_ROWS: [(&str, &str); 2] = [
     ("help.game_menu_keys.fold", "help.game_menu.fold"),
@@ -17,7 +17,7 @@ pub(super) fn extra_rows() -> Vec<Row> {
     FOLD_ROWS
         .iter()
         .map(|(keys, text)| Row {
-            keys: t(keys).into_owned(),
+            keys: t_keys(keys),
             text: t(text).into_owned(),
         })
         .collect()
