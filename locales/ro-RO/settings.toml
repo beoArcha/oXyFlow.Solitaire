@@ -243,6 +243,7 @@ not_built = "Sunetul nu este inclus în această compilație."
 style_failed = "Sunetul nu e disponibil: timbrul ales nu poate fi încărcat."
 off = "Sunetul e oprit: pornește-l ca să asculți."
 level_zero = "Volumul e 0%: ridică nivelul ca să asculți."
+playing = "Se redă: {title} ({genre}, {index} din {count})"
 
 [footer]
 change = "Schimbă"

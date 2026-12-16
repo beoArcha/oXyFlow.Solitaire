@@ -1,12 +1,15 @@
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
+use std::time::Duration;
 
 use oxysol_music::{Kit, Sequence};
 use serde::Deserialize;
 
 use super::error::LibraryError;
 use super::styles::{load_sequence, load_styles};
-use super::{Assets, Library, MAX_SOUNDS, MAX_TAGS, SoundKey, SoundKind, StyleInfo, Tag};
+use super::{
+    Assets, Library, MAX_SOUNDS, MAX_TAGS, PieceInfo, SoundKey, SoundKind, StyleInfo, Tag,
+};
 
 const MANIFEST_VERSION: i64 = 1;
 
@@ -24,8 +27,7 @@ struct RawSound {
     id: String,
     style: Option<String>,
     kind: String,
-    #[serde(rename = "title")]
-    _title: String,
+    title: String,
     tags: Vec<String>,
     file: String,
     #[serde(default, rename = "sha512")]
@@ -82,6 +84,7 @@ pub(super) fn build_library(
         sound_index: BTreeMap::new(),
         entries: Vec::new(),
         music_entries: Vec::new(),
+        pieces: Vec::new(),
     };
     for (index, item) in raw.sound.into_iter().enumerate() {
         add_sound(&mut lib, index, item, &file_map)?;
@@ -118,6 +121,14 @@ fn add_sound(
     register_logical_sound(lib, &id, kind, style_slot, entry_idx)?;
     if kind == SoundKind::Music {
         lib.music_entries.push(entry_idx);
+    }
+    if matches!(kind, SoundKind::Music | SoundKind::Win) {
+        lib.pieces.push(PieceInfo {
+            id: id.clone(),
+            title: raw.title,
+            tags: tag_names.clone(),
+            length: Duration::from_secs_f64(sequence.length() as f64 / f64::from(lib.sample_rate)),
+        });
     }
     lib.entries.push(SoundEntry {
         id,

@@ -3,10 +3,14 @@
 
 use std::cell::RefCell;
 use std::rc::Rc;
+#[cfg(test)]
+use std::time::Duration;
 
 use oxysol_core::Variant;
 use oxysol_core::achievements::{CounterChange, Counters};
 
+#[cfg(test)]
+use crate::audio::PieceInfo;
 use crate::audio::StyleInfo;
 use crate::clipboard::{Clipboard, ClipboardError};
 use crate::export::{ExportError, ExportFormat, ExportRequest, ExportView, Exporter};
@@ -170,4 +174,78 @@ pub fn sound_styles() -> Vec<StyleInfo> {
             name: name.to_owned(),
         })
         .collect()
+}
+
+/// The music and win pieces of the embedded library in tests, with their English titles, tags and
+/// a length.
+#[cfg(test)]
+pub fn sound_pieces() -> Vec<PieceInfo> {
+    [
+        (
+            "calm_1",
+            "Quiet Foundation",
+            &["music", "in-game", "calm"][..],
+            96,
+        ),
+        (
+            "calm_2",
+            "Lifting Mist",
+            &["music", "in-game", "calm"][..],
+            104,
+        ),
+        (
+            "calm_3",
+            "Green Wave",
+            &["music", "in-game", "calm"][..],
+            112,
+        ),
+        (
+            "electro_1",
+            "Stock Pulse",
+            &["music", "in-game", "electro"][..],
+            88,
+        ),
+        (
+            "electro_2",
+            "Raise the Floor",
+            &["music", "in-game", "electro"][..],
+            93,
+        ),
+        (
+            "jazz_1",
+            "Blue Tableau",
+            &["music", "in-game", "jazz"][..],
+            105,
+        ),
+        (
+            "jazz_2",
+            "Two Sugars",
+            &["music", "in-game", "jazz"][..],
+            107,
+        ),
+        (
+            "pop_1",
+            "Open Columns",
+            &["music", "in-game", "pop"][..],
+            98,
+        ),
+        (
+            "pop_2",
+            "Windows Down",
+            &["music", "in-game", "pop"][..],
+            101,
+        ),
+        ("drum_roll_1", "Full Table", &["win", "drums"][..], 12),
+        ("drum_roll_2", "Last Card Home", &["win", "drums"][..], 14),
+        ("trumpets_1", "Kings in Order", &["win", "trumpets"][..], 16),
+        ("trumpets_2", "Royal Finish", &["win", "trumpets"][..], 18),
+    ]
+    .into_iter()
+    .map(|(id, title, tags, seconds)| PieceInfo {
+        id: id.to_owned(),
+        title: title.to_owned(),
+        tags: tags.iter().map(|tag| (*tag).to_owned()).collect(),
+        length: Duration::from_secs(seconds),
+    })
+    .collect()
 }

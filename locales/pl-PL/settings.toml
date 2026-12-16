@@ -243,6 +243,7 @@ not_built = "Ta wersja programu nie zawiera obsługi dźwięku."
 style_failed = "Dźwięk jest niedostępny: nie można wczytać wybranego brzmienia."
 off = "Dźwięk jest wyłączony: włącz go, aby posłuchać."
 level_zero = "Głośność to 0%: podnieś poziom, aby posłuchać."
+playing = "Odtwarzanie: {title} ({genre}, {index} z {count})"
 
 [footer]
 change = "Zmień"

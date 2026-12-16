@@ -251,7 +251,7 @@ pub(super) fn draw_list(
         {
             let playing = ctx
                 .playing_sample
-                .is_some_and(|(playing_field, _)| playing_field == field);
+                .is_some_and(|playing| playing.field == field);
             let icon = Rect::new(
                 cell.x.saturating_add(text_width).saturating_add(1),
                 cell.y,

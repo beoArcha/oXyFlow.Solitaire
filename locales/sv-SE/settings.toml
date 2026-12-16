@@ -243,6 +243,7 @@ not_built = "Ljud ingår inte i det här bygget."
 style_failed = "Ljud är inte tillgängligt: den valda klangfärgen kan inte laddas."
 off = "Ljudet är av: slå på det för att lyssna."
 level_zero = "Volymen är 0 %: höj nivån för att lyssna."
+playing = "Spelar: {title} ({genre}, {index} av {count})"
 
 [footer]
 change = "Ändra"

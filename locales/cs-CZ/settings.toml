@@ -243,6 +243,7 @@ not_built = "Zvuk není v této verzi obsažen."
 style_failed = "Zvuk není k dispozici: vybranou barvu zvuku nelze načíst."
 off = "Zvuk je vypnutý: zapněte ho pro poslech."
 level_zero = "Hlasitost je 0 %: zvyšte úroveň pro poslech."
+playing = "Přehrávání: {title} ({genre}, {index} z {count})"
 
 [footer]
 change = "Změnit"

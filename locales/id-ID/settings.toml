@@ -243,6 +243,7 @@ not_built = "Suara tidak termasuk dalam build ini."
 style_failed = "Suara tidak tersedia: timbre yang dipilih tidak dapat dimuat."
 off = "Suara tidak aktif: aktifkan untuk mendengar."
 level_zero = "Volume 0%: naikkan tingkat untuk mendengar."
+playing = "Memutar: {title} ({genre}, {index} dari {count})"
 
 [footer]
 change = "Ubah"
