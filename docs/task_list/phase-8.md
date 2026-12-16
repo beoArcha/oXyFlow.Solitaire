@@ -66,8 +66,9 @@ first in this lane: they give every game its solver recipe, and P6-15 starts aft
 | P6-15 | Pyramid onto the engine | Unknown lower, no flips |
 | P8-61 | the Yukon family onto the engine (split off P6-15) | Unknown lower, no flips |
 | P6-17 | Spider 2 and 4 suits: the stratified beam | Winnable higher, never Unwinnable |
-| P7-13 | the solver for the game options | new tables per option |
-| O-137 | the rest onto the engine, legacy paths removed, the curated table again | curated table only |
+| O-137, part 1 | the rest onto the engine, legacy paths removed (T-99) | unchanged, exact node counts |
+| P7-13 | the solver for the game options, on the shared engine (T-99) | new tables per option |
+| O-137, part 2 | the curated table again, by its stable keys | curated table only |
 | P6-11 → P6-10 | hints off the redraw path; what a hint may know | — |
 | optional tail | none: the Scorpion family solver moved to phase 9 as P9-27 (T-82) | — |
 
@@ -217,8 +218,11 @@ gate P8-07.
 
 - **Owner:** Medium
 - **Priority:** P2. Follow-up of P6-06 (owner rule 2026-11-25: new solver features go to the next phase).
-- **Depends on:** P6-06, P6-14, P6-16, P6-17, P7-10, P7-12, P7-55, P7-56, P8-60, P8-81 (the recipe says which options it covers)
-- **Refactor:** runs before O-137, on the engine contract of P8-60.
+- **Depends on:** P6-06, P6-14, P6-16, P6-17, P7-10, P7-12, P7-55, P7-56, P8-60, P8-81 (the recipe says which options it covers),
+  O-137 part 1 (T-99)
+- **Refactor:** runs between the two parts of O-137 (T-99): after part 1 every family it changes is on the shared engine, so each
+  option and each safety rule is added once, in the shared plan, and never to a legacy driver; part 2 then generates the curated
+  table with the final solvers.
 - **Files:** `crates/core/src/solver/{klondike,freecell,spider,golf,tripeaks}/**`, `crates/core/src/solver/mod.rs` (the entry with
   options), `crates/core/src/rules.rs` (only the direction of `rank_plays_onto`), `crates/tui/src/solver.rs` (the
   `solver_covers` gate), `crates/tui/src/app/deals.rs`, `crates/tui/src/screens/game_select/**` (the "winnable search is
@@ -252,11 +256,12 @@ gate P8-07.
 - **Priority:** P3. Code quality and solver refactor, the last solver card of lane C (since T-69 after `P7-10..P7-11`, so
   it covers their variants too; since T-70 the end of the strangler migration). It takes in the former O-138 (decision
   T-60). It does not wait for any new game's solver.
-- **Depends on:** O-134, P6-14, P6-15, P6-16, P6-17, P7-13, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61
+- **Depends on:** O-134, P6-14, P6-15, P6-16, P6-17, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61; part 2 also on P7-13 (T-99)
 - **Files:** `crates/core/src/solver/**`, `crates/core/src/curated/{mod,table}.rs`, `crates/core/tests/curated_seeds.rs`,
   `xtask/src/**` (the command that writes the curated table), `docs/tech/architecture.md` (the solver contract),
   `docs/tech/decisions.md` (T-29, T-49), tests
-- **Scope:** two PRs.
+- **Scope:** two parts, each one or more PRs, with P7-13 between them (T-99). **Part 1** is the first two items below and
+  changes no behaviour; **part 2** is the curated table and its key.
   - **The rest onto the engine:** the families that P6-15, P8-61 and P6-17 did not move (Klondike, the FreeCell family,
     Golf, TriPeaks, Spider 1 suit) use the shared plan, store and `StepBuf` of P8-60. The legacy bypasses go: the
     private Klondike driver `run_depth_first_then_stored` becomes a plan, and the family copies of foundations, columns,
