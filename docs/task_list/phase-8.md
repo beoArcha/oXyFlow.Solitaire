@@ -1787,6 +1787,7 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
   the simplest real frame that the plan names.
 - **Acceptance:** focusing the moves panel gives no `DUAL_ACTIVE_FOCUS` and exactly one primary pane; the warning plumbing tests
   pass with the new trigger.
+- **State 2026-12-16:** done (#628). The bridge trigger is now the language tooltip, which O-190 looks at.
 
 ### O-189 — Every theme keeps its contrast with 16 colors, or says which pair it cannot
 
@@ -1803,6 +1804,24 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Acceptance:** the pair tests run on the resolved 16 colors of every built-in theme with the color-vision modes and low vision;
   every pair passes or is named in the exception list with its reason; architecture.md names the list; pictures of Tritanopia
   Light and Monochrome Light with 16 colors in the PR.
+
+### O-190 — The tooltip of the language selector is no sticky hover while the mouse stays on it
+
+- **Owner:** Small
+- **Priority:** P3. Found by O-188 (#628).
+- **Depends on:** O-188
+- **Files:** `crates/tui/src/headless/lint/**`, `crates/tui/src/widgets/language_picker/**` (only if the plan finds the picker
+  wrong), `tests/integration/dev_bridge*.rs`, `crates/tui/src/headless/action_tests.rs`, tests
+- **Problem:** on the main menu, with the mouse on the language selector (cell 2, 1), a key clears the pointer of the app, but
+  the picker keeps its own pointer and still draws its tooltip. The mouse has not moved, so the tooltip is right, yet the
+  layout linter reports `STICKY_HOVER_AFTER_KEY`. O-188 made this frame the permanent trigger of the warning-plumbing tests
+  of the dev bridge (`warning_trigger()` in `tests/integration/dev_bridge_warnings.rs`).
+- **Fix:** first say in the plan which side is wrong: the rule, which does not see the pointer the picker keeps, or the
+  picker, which keeps a pointer the app has cleared. Fix that side only, so that the frame gives no finding. The bridge
+  tests then need another trigger: a real frame whose finding is not a bug, or, if none exists, a test-only way to put a
+  synthetic trace into a bridge frame (behind the feature `dev-bridge`, never in a release build). The plan names which.
+- **Acceptance:** the frame of the problem gives no finding; the warning-plumbing tests of the bridge pass with the new
+  trigger, still in one helper; a hover that really stays after the mouse left is still reported (a test).
 
 ## MCP for our agents, and one list of games (2026-12-12)
 

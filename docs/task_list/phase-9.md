@@ -602,6 +602,29 @@ wait for no installer.
   landing test, the site build and the link check pass; someone who has not released before can follow step a without a question.
 - **Out of scope:** the download page (P8-25), the seven new languages (P9-25), a browser version of the game.
 
+## More themes (2026-12-16)
+
+### P9-33 — New themes: Tokyo Night and Miami Day
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-16.
+- **Depends on:** O-189 (the 16-color pair tests and their exception list)
+- **Decision:** T-94 (the credit of Tokyo Night, written by this card as T-92 credits Nord and Gruvbox)
+- **Files:** `assets/themes/{tokyo_night,miami_day}.toml` (new), `crates/tui/src/theme/**` (the list of the themes, if it
+  needs an entry; tests), `locales/*/settings.toml` (the theme names), `docs/tech/decisions.md` (T-94),
+  `docs/tech/ui-inventory.md` (the list of the themes)
+- **Scope:**
+  - **Tokyo Night**, dark: based on the public Tokyo Night colour scheme. The implementer finds its original source and
+    licence, cites both (repository, file, licence) in T-94 and in the PR, and stops if the licence does not allow the use.
+  - **Miami Day**, light: an original theme of this project, a lighter relative of Tokyo Night in the mood of 1980s Miami:
+    a bright sand or white table, hot pink, turquoise and sunset orange as accents, deep blue or violet for text. No name,
+    logo or picture of any film or show. If colours are taken from a Tokyo Night light variant, T-94 credits them too.
+  - Each theme maps every token, including the card faces, the aura, the 16-color fallback and the four-colour deck, like
+    P9-07. Colour is never the only carrier of information.
+- **Acceptance:** both themes selectable and remembered; the contrast tests of all three depths pass for them, with every
+  colour-vision mode and low vision, and any 16-color pair that cannot pass is in the exception list of O-189 with its
+  reason; pictures of the board in both themes in the PR; the names in every offered locale.
+
 ## Polish, review and release
 
 ### P8-01 — Fixes and visual polish
