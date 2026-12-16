@@ -194,7 +194,7 @@ impl BridgeSession {
             Command::Export(args) => self.handle_export(args),
             Command::Describe(_args) => self.handle_describe(),
             #[cfg(debug_assertions)]
-            Command::SyntheticTrace => self.handle_synthetic_trace(),
+            Command::SyntheticTrace(args) => self.handle_synthetic_trace(args),
             Command::Quit => unreachable!(),
         }
     }
@@ -249,7 +249,7 @@ fn command_name(cmd: &Command) -> &'static str {
         Command::Export(_) => "export",
         Command::Describe(_) => "describe",
         #[cfg(debug_assertions)]
-        Command::SyntheticTrace => "synthetic_trace",
+        Command::SyntheticTrace(_) => "synthetic_trace",
         Command::Quit => "quit",
     }
 }

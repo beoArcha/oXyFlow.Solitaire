@@ -185,6 +185,14 @@ impl SnapshotArgs {
     }
 }
 
+/// Parameters of the debug-only synthetic trace command.
+#[cfg(debug_assertions)]
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SyntheticTraceArgs {
+    pub frames: Option<u16>,
+}
+
 /// Incoming JSON-line command.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "cmd", rename_all = "snake_case")]
@@ -200,7 +208,7 @@ pub enum Command {
     Export(ExportArgs),
     Describe(DescribeArgs),
     #[cfg(debug_assertions)]
-    SyntheticTrace,
+    SyntheticTrace(SyntheticTraceArgs),
     Quit,
 }
 

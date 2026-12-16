@@ -93,22 +93,33 @@ pub fn check(input: &LintInput<'_>) -> Vec<LayoutWarning> {
 }
 
 impl Headless {
-    /// Records one synthetic frame whose footer is drawn hovered with no active pointer, for the
-    /// warning-plumbing tests of the dev bridge.
-    pub fn record_synthetic_hover_frame(&mut self) {
-        let prev = self.snapshot();
-        let viewport = self.last_trace.viewport;
-        let footer = Rect::new(
-            viewport.x,
-            viewport.bottom().saturating_sub(1),
-            viewport.width,
-            1,
-        );
-        let entry = TraceEntry::new(TraceRole::Footer, footer, footer.width, false)
-            .with_hovered(true)
-            .with_tag("synthetic_footer");
-        let mut trace = LayoutTrace::new(viewport);
-        trace.push(entry);
-        self.record_frame(prev, Some(trace));
+    /// Records `frames` synthetic frames whose footer is drawn hovered with no active pointer, for
+    /// the warning-plumbing tests of the dev bridge. Even frames share one tag and odd frames
+    /// another, so a multi-frame command has both a repeated and a distinct finding.
+    pub fn record_synthetic_hover_frames(&mut self, frames: u16) -> Vec<LayoutWarning> {
+        let mut warnings = Vec::new();
+        for index in 0..frames.max(1) {
+            let prev = self.snapshot();
+            let viewport = self.last_trace.viewport;
+            let footer = Rect::new(
+                viewport.x,
+                viewport.bottom().saturating_sub(1),
+                viewport.width,
+                1,
+            );
+            let tag = if index % 2 == 0 {
+                "synthetic_footer"
+            } else {
+                "synthetic_footer_alt"
+            };
+            let entry = TraceEntry::new(TraceRole::Footer, footer, footer.width, false)
+                .with_hovered(true)
+                .with_tag(tag);
+            let mut trace = LayoutTrace::new(viewport);
+            trace.push(entry);
+            self.record_frame(prev, Some(trace));
+            super::collect_warnings(&mut warnings, &self.warnings);
+        }
+        warnings
     }
 }
