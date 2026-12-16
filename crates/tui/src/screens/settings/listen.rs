@@ -35,7 +35,7 @@ fn channels_silent(sample: SoundSample, settings: &Settings) -> bool {
     match sample {
         SoundSample::Overall => audio.game.level == 0 && audio.win.level == 0,
         SoundSample::Win(_) => audio.win.level == 0,
-        SoundSample::Music(_) => audio.music.level == 0,
+        SoundSample::Music(_) | SoundSample::Genre(_) => audio.music.level == 0,
         SoundSample::FadeOnWin { .. } => audio.music.level == 0 && audio.win.level == 0,
     }
 }
