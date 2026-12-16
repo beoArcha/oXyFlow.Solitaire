@@ -56,14 +56,63 @@ pub(super) fn search_depth_first_default<M: Model>(
     depth_first::search(root, prefix, budget, hooks)
 }
 
+/// Visited-set backing chosen by a recipe for best-first search, letting each model supply only
+/// its state codec without hardcoding `HashSet` or [`visited::VisitedTable`].
+pub(in crate::solver) trait BestFirstVisited<M: Model> {
+    fn search<C: StateCodec<M>>(
+        self,
+        root: &M,
+        prefix: &[Move],
+        codec_for: impl FnOnce(&M) -> Option<C>,
+        budget: u64,
+        hooks: Hooks,
+    ) -> Searched;
+}
+
+/// Reserved `HashSet` visited set for moderate-budget best-first searches.
+pub(in crate::solver) struct HashSetVisited;
+
+/// Flat open-addressed [`visited::VisitedTable`] for high-budget best-first searches.
+pub(in crate::solver) struct TableVisited;
+
+impl<M: Model> BestFirstVisited<M> for HashSetVisited {
+    fn search<C: StateCodec<M>>(
+        self,
+        root: &M,
+        prefix: &[Move],
+        codec_for: impl FnOnce(&M) -> Option<C>,
+        budget: u64,
+        hooks: Hooks,
+    ) -> Searched {
+        run_stored_settled(root, prefix, codec_for, budget, hooks)
+    }
+}
+
+impl<M: Model> BestFirstVisited<M> for TableVisited
+where
+    M::Key: VisitedKey,
+{
+    fn search<C: StateCodec<M>>(
+        self,
+        root: &M,
+        prefix: &[Move],
+        codec_for: impl FnOnce(&M) -> Option<C>,
+        budget: u64,
+        hooks: Hooks,
+    ) -> Searched {
+        run_stored_table_settled(root, prefix, codec_for, budget, hooks)
+    }
+}
+
 /// Default best-first driver for [`Model::search_best_first`]; the root is settled and alive.
-pub(super) fn search_best_first_default<M: Model>(
+pub(super) fn search_best_first_default<M: Model, V: BestFirstVisited<M>>(
     root: &M,
     prefix: &[Move],
     budget: u64,
+    visited: V,
     hooks: Hooks,
 ) -> Searched {
-    best_first::search(root, prefix, &Whole, budget, hooks)
+    visited.search(root, prefix, |_| Option::<Whole>::None, budget, hooks)
 }
 
 /// Searches from `start` with at most `budget` positions generated (the first one included).
@@ -79,8 +128,21 @@ pub(in crate::solver) fn run<M: Model>(
     };
     match strategy {
         Strategy::DepthFirst => root.search_depth_first(&prefix, budget, hooks),
-        Strategy::BestFirst => root.search_best_first(&prefix, budget, hooks),
+        Strategy::BestFirst => root.search_best_first(&prefix, budget, HashSetVisited, hooks),
     }
+}
+
+/// Best-first search backed by [`visited::VisitedTable`], entering through the shared root gate.
+pub(in crate::solver) fn run_best_first_table<M>(start: &M, budget: u64, hooks: Hooks) -> Searched
+where
+    M: Model,
+    M::Key: VisitedKey,
+{
+    let (root, prefix) = match settled(start, hooks) {
+        Ok(settled) => settled,
+        Err(done) => return done,
+    };
+    root.search_best_first(&prefix, budget, TableVisited, hooks)
 }
 
 /// Runs a pruned search plan from `start` after the shared settle, win and dead-root gate. Only

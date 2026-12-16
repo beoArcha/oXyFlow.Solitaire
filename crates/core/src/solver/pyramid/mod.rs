@@ -19,8 +19,8 @@ use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
-    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
-    run_stored_table_settled,
+    BestFirstVisited, Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy,
+    run_depth_first_table,
 };
 use layout::Layout;
 use position::PLACES;
@@ -145,8 +145,14 @@ impl Model for Position {
         run_depth_first_table(self, prefix, budget, hooks)
     }
 
-    fn search_best_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
-        run_stored_table_settled(self, prefix, Layout::of, budget, hooks)
+    fn search_best_first<V: BestFirstVisited<Self>>(
+        &self,
+        prefix: &[Move],
+        budget: u64,
+        visited: V,
+        hooks: Hooks,
+    ) -> Searched {
+        visited.search(self, prefix, Layout::of, budget, hooks)
     }
 }
 
@@ -160,12 +166,11 @@ impl FromStart for Position {
     }
 }
 
-/// Search recipe for Pyramid: best-first for Relaxed, depth-first for Classic, both with default
-/// node budget `budget`.
+/// Search recipe for Pyramid: best-first with a visited table for Relaxed, depth-first for
+/// Classic, both with default node budget `budget`.
 pub(crate) const fn recipe(rules: PyramidRules, budget: u64) -> SolverRecipe {
-    let strategy = match rules {
-        PyramidRules::Relaxed => Strategy::BestFirst,
-        PyramidRules::Classic => Strategy::DepthFirst,
-    };
-    SolverRecipe::complete::<Position>(strategy, budget)
+    match rules {
+        PyramidRules::Relaxed => SolverRecipe::best_first_table::<Position>(budget),
+        PyramidRules::Classic => SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget),
+    }
 }

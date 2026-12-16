@@ -17,8 +17,8 @@ mod weighted_best_first;
 pub(super) use beam::BeamConfig;
 pub(super) use beam::search as beam_search;
 pub(in crate::solver) use complete::{
-    Exhausted, run, run_depth_first_table, run_depth_first_then_stored, run_pruned,
-    run_stored_settled, run_stored_table_settled,
+    BestFirstVisited, Exhausted, run, run_best_first_table, run_depth_first_table,
+    run_depth_first_then_stored, run_pruned,
 };
 #[cfg(test)]
 pub(super) use complete::{run_best_first_whole, run_stored};
@@ -27,6 +27,7 @@ pub(in crate::solver) use step_bits::{
 };
 pub(in crate::solver) use step_buf::StepBuf;
 pub(in crate::solver) use store::StateCodec;
+pub(in crate::solver) use visited::VisitedKey;
 pub(super) use weighted_best_first::WeightedConfig;
 pub(super) use weighted_best_first::search as weighted_best_first_search;
 
@@ -130,10 +131,17 @@ pub(super) trait Model: Clone {
         complete::search_depth_first_default(self, prefix, budget, hooks)
     }
 
-    /// Runs the best-first search; the root is settled and alive. Models with a packed layout
-    /// override this via [`run_stored_settled`]; the default keeps whole positions.
-    fn search_best_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
-        complete::search_best_first_default(self, prefix, budget, hooks)
+    /// Runs the best-first search with the recipe's visited-set driver; the root is settled and
+    /// alive. Models with a packed layout override this to pass their codec to `visited.search`;
+    /// the default keeps whole positions.
+    fn search_best_first<V: BestFirstVisited<Self>>(
+        &self,
+        prefix: &[Move],
+        budget: u64,
+        visited: V,
+        hooks: Hooks,
+    ) -> Searched {
+        complete::search_best_first_default(self, prefix, budget, visited, hooks)
     }
 }
 
