@@ -15,8 +15,8 @@ const ONE_SUIT_BUDGET: u64 = 60_000;
 
 /// Default solver budget for 2- and 4-suit Spider (T-29, P5-05, P7-58, P6-17: four-phase pruned
 /// search whose beams keep only back links; on seeds 0–199 in release builds 2-suit averages
-/// about 100 ms and 4-suit about 500 ms, slowest 3.4 s, staying under the 32 MiB paired-lane memory budget of
-/// T-70).
+/// about 100 ms and 4-suit about 500 ms, slowest 3.4 s, staying under the 32 MiB paired-lane
+/// memory budget of T-70).
 const MULTI_SUIT_BUDGET: u64 = 1_000_000;
 
 /// Cards dealt from the stock in one row (one onto each of the ten tableau columns).
