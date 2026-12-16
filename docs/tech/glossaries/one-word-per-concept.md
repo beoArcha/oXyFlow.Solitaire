@@ -90,7 +90,8 @@ and named in the report.
   `"Coups : {moves}"`, `"{key} : indice"`. About 54 values lack it, among them `board.header.moves`, `restarts`,
   `card_size`, `card_size_auto`, `deal`, `here`, `board.status.winnable_deal_unknown`, `winnable_here_unknown` and the 30
   `{key}:` footers of `board.toml`. Use an ordinary space, like the existing values.
-- **turn the stock → piocher:** `board.guide.stock`, `board.moves.label.turn_stock` ("tirer pioche" → "piocher").
+- **turn the stock → piocher:** `board.guide.stock`, `board.moves.label.turn_stock`, `help.action.stock` ("tirer
+  pioche" → "piocher"), `help.mouse.click_stock` ("Tirer de la pioche" → "Piocher").
 - **statistics:** `stats.summary.fewest_moves` "Moins coups" → "Min. coups".
 - **key names:** section 4.
 
@@ -120,8 +121,9 @@ and named in the report.
 - **foundation → basis:** `board.guide.goal.klondike`, `board.guide.goal.freecell`, `rules.klondike.goal`,
   `rules.klondike.moves_3`, `rules.klondike.tips_2`, `rules.spider.goal`, `rules.freecell.goal`, `rules.yukon.goal`,
   `rules.yukon.moves_4` (fundament, fundamenten).
-- **turn the stock → omdraaien:** `board.guide.stock`, `board.moves.label.turn_stock` ("stapel draaien" →
-  "stapel omdraaien"); `board.action.turn_stock` "{key}: omdraaien" stays.
+- **turn the stock → omdraaien:** `board.guide.stock`, `board.moves.label.turn_stock`, `help.action.stock` ("stapel
+  draaien" → "stapel omdraaien"), `help.mouse.click_stock` ("Trek van de stapel" → "Stapel omdraaien");
+  `board.action.turn_stock` "{key}: omdraaien" stays.
 - **goal → speldoel:** `board.guide.goal_title`, `rules.section.goal` (Doel → Speldoel).
 - **statistics:** `stats.history.winnable` "Winkans" (a chance) → "Winbaar".
 - "Hint" stays (owner, QA-R6-44). **key names:** section 4.
@@ -171,8 +173,10 @@ another):
 The code that shows these values fills the placeholders from the key names of `help.key.*`
 (`crates/tui/src/widgets/overlay/guide_window.rs`, `crates/tui/src/widgets/overlay/tabs.rs`,
 `crates/tui/src/screens/main_menu/seed.rs`, `crates/tui/src/widgets/overlay/help/game_menu.rs`). `help.key.backspace`
-is new in every locale. This part is the first commit of P8-67, before any language, so that each language task only
-replaces its literal key names with the placeholders.
+is new. This part is the first commit of P8-67, before any language. It changes the four values and adds
+`help.key.backspace` in **every** locale under `locales/`, the hidden ones (cs, sv, tr, id, ro, ja, zh) included, with
+the placeholders and each locale's own key names, so that the locale parity check stays clean. The language tasks then
+only correct words.
 
 ## 5. How a language task is checked
 

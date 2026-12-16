@@ -1685,8 +1685,8 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Owner:** Small (implementer DeepSeek Flash, one task per language on one branch; reviewer Opus)
 - **Priority:** P3. QA-R6-11 to QA-R6-41, QA-R6-34, QA-R6-44, QA-R6-45, and the notes of the P7-72 translators.
 - **Depends on:** P8-65 (it changes board texts)
-- **Files:** `locales/{de-DE,es-ES,fr-FR,it-IT,nl-NL,pl-PL,pt-BR,uk-UA}/*.toml`, `locales/en-US/help.toml` and
-  `board.toml` and `menu.toml` for the key-name placeholders, the code that fills them,
+- **Files:** `locales/{de-DE,es-ES,fr-FR,it-IT,nl-NL,pl-PL,pt-BR,uk-UA}/*.toml`, and in every locale (hidden ones
+  included) `help.toml`, `board.toml` and `menu.toml` for the key-name placeholders, the code that fills them,
   `docs/tech/glossaries/*.md` and `docs/tech/pl-glossary.md` (the words of the term table), tests
 - **Problem:** one concept has several words in a language: "deal" (it four words, de three, es, pt-BR, uk, pl),
   "winnable" (it), "foundation" (nl, it), the stock action named like the pile (de, uk), goal and target the same word
