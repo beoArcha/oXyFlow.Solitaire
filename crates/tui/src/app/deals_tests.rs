@@ -240,7 +240,7 @@ fn the_search_dialog_and_the_marker_are_translated() {
     let mut found = polish();
     found.solver.borrow_mut().accept_nth = Some(1);
     found.start_first_game();
-    assert!(found.text().contains("Układ: √ do wygrania"));
+    assert!(found.text().contains("Rozdanie: √ do wygrania"));
 }
 
 #[test]

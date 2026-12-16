@@ -12,7 +12,7 @@ golf = "Golf"
 tri_peaks = "TriPeaks"
 
 [section]
-goal = "Cel"
+goal = "Cel gry"
 layout = "Układ"
 moves = "Ruchy"
 controls = "Sterowanie"
@@ -143,7 +143,7 @@ tips_4 = "Nie widzisz ruchu? Naciśnij {hint}, aby zobaczyć podpowiedź, albo {
 [golf]
 goal = "Usuń wszystkie 35 kart z siedmiu kolumn, zagrywając je na stos odrzuconych."
 layout_1 = "Siedem kolumn po pięć odkrytych kart. Pierwsza karta talii trafia na stos odrzuconych, aby go zacząć; pozostałe 16 zostaje w talii."
-layout_2 = "Nie ma stosów bazowych ani ponownego rozdania: talię odkrywasz po jednej karcie, tylko raz."
+layout_2 = "Nie ma stosów końcowych ani ponownego rozdania: talię odkrywasz po jednej karcie, tylko raz."
 moves_1 = "Zagraj wierzchnią kartę kolumny na stos odrzuconych, gdy jej ranga jest o jeden wyższa lub niższa od wierzchniej karty stosu, w dowolnym kolorze: siódemka pasuje do szóstki i ósemki."
 moves_2 = "Król i as nie sąsiadują ze sobą, więc nie ma przejścia przez koniec: na króla pasuje tylko dama, a na asa tylko dwójka."
 moves_2_wrap = "Król i as sąsiadują ze sobą: na króla pasuje as lub dama, a na asa król lub dwójka."
@@ -158,7 +158,7 @@ tips_3 = "Utknąłeś? Naciśnij {hint}, aby zobaczyć podpowiedź, lub {undo}, 
 [tripeaks]
 goal = "Usuń wszystkie 28 kart z trzech szczytów, zagrywając je na stos odrzuconych."
 layout_1 = "28 kart tworzy trzy zachodzące na siebie szczyty w rzędach po 3, 6, 9 i 10 kart. Tylko dolny rząd jest od razu odkryty; zakryta karta odwraca się, gdy znikną obie zasłaniające ją karty."
-layout_2 = "Jedna karta zaczyna stos odrzuconych; pozostałe 23 tworzą talię. Nie ma stosów bazowych ani ponownego rozdania."
+layout_2 = "Jedna karta zaczyna stos odrzuconych; pozostałe 23 tworzą talię. Nie ma stosów końcowych ani ponownego rozdania."
 moves_1 = "Zagraj wolną odkrytą kartę ze szczytu na stos odrzuconych, gdy jej ranga jest o jeden wyższa lub niższa od wierzchniej karty stosu, w dowolnym kolorze: siódemka pasuje do szóstki i ósemki."
 moves_2 = "Król i as łączą się ze sobą: króla możesz zagrać na asa, a asa na króla."
 moves_2_no_wrap = "Król i as nie sąsiadują ze sobą, więc nie ma przejścia przez koniec: na króla pasuje tylko dama, a na asa tylko dwójka."
