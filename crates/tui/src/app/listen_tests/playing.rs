@@ -1,0 +1,124 @@
+use super::*;
+use crate::i18n::tf;
+
+fn line(title: &str, group: &str, index: usize, count: usize) -> String {
+    let index = index.to_string();
+    let count = count.to_string();
+    tf(
+        "settings.audio.playing",
+        &[
+            ("title", title),
+            ("genre", group),
+            ("index", &index),
+            ("count", &count),
+        ],
+    )
+}
+
+#[test]
+fn the_line_under_the_list_names_the_piece_of_the_playing_sample() {
+    let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
+    let cases: [(Field, &str, &str, usize, usize); 4] = [
+        (
+            Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
+            "Blue Tableau",
+            "audio.genre.jazz",
+            1,
+            2,
+        ),
+        (
+            Field::Sound(SoundField::MUSIC),
+            "Quiet Foundation",
+            "audio.genre.calm",
+            1,
+            3,
+        ),
+        (
+            Field::Sound(SoundField::FadesOnWin),
+            "Quiet Foundation",
+            "audio.genre.calm",
+            1,
+            3,
+        ),
+        (
+            Field::Sound(SoundField::Celebration),
+            "Full Table",
+            "settings.celebration.drum_roll",
+            1,
+            2,
+        ),
+    ];
+    for (field, title, group, index, count) in cases {
+        focus(&mut h, field);
+        press_listen(&mut h);
+        assert!(spy.borrow().playing.is_some(), "{field:?}");
+        let expected = line(title, &t(group), index, count);
+        assert!(
+            h.text().contains(&expected),
+            "{field:?}: expected {expected:?} in\n{}",
+            h.text()
+        );
+        press_listen(&mut h);
+        assert_eq!(spy.borrow().playing, None, "{field:?}");
+    }
+
+    focus(&mut h, Field::Sound(SoundField::Style));
+    press_listen(&mut h);
+    assert_eq!(spy.borrow().playing, Some(SoundSample::Overall));
+    assert!(!h.text().contains("Playing:"), "Overall names no piece");
+}
+
+#[test]
+fn the_line_disappears_when_the_sample_ends_and_when_it_stops() {
+    let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
+    focus(&mut h, Field::Sound(SoundField::MUSIC));
+    press_listen(&mut h);
+    let expected = line("Quiet Foundation", &t("audio.genre.calm"), 1, 3);
+    assert!(h.text().contains(&expected));
+
+    spy.borrow_mut().playing = None;
+    h.send(Input::Tick);
+    assert_eq!(h.app.sample, None);
+    assert!(!h.text().contains(&expected));
+
+    press_listen(&mut h);
+    assert!(h.text().contains(&expected));
+    press_listen(&mut h);
+    assert_eq!(spy.borrow().playing, None);
+    assert_eq!(h.app.sample, None);
+    assert!(!h.text().contains(&expected));
+}
+
+#[test]
+fn the_playing_line_fits_at_100_by_30_in_every_locale_and_moves_no_row() {
+    set_locale(Locale::EnUs);
+    for locale in Locale::ALL {
+        let mut settings = music_on();
+        settings.locale = locale;
+        let (mut h, _) = open_sound_tab(settings, AudioStatus::Ready);
+        let field = Field::Sound(SoundField::Genre(MusicGenre::Calm));
+        let label = format!("{} .", t(field.label_key()));
+        focus(&mut h, field);
+        let before = h.find(&label);
+        press_listen(&mut h);
+        let expected = line("Quiet Foundation", &t(MusicGenre::Calm.label_key()), 1, 3);
+        assert!(
+            expected.chars().count() <= 100,
+            "{locale:?}: {expected} is {} columns",
+            expected.chars().count()
+        );
+        let lines = h.lines();
+        assert!(
+            lines.iter().any(|drawn| drawn.contains(&expected)),
+            "{locale:?}: {expected:?} not in {lines:?}"
+        );
+        for (row, drawn) in lines.iter().enumerate() {
+            assert!(
+                drawn.chars().count() <= 100,
+                "{locale:?} row {row} overflows: {drawn}"
+            );
+        }
+        assert_eq!(before, h.find(&label), "{locale:?}: a row moved");
+    }
+    set_locale(Locale::EnUs);
+}

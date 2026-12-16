@@ -90,6 +90,16 @@ pub struct StyleInfo {
     pub name: String,
 }
 
+/// One music or win piece of a loaded library: its manifest id and title, tags (including the
+/// automatic `music` or `win` tag) and length.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PieceInfo {
+    pub id: String,
+    pub title: String,
+    pub tags: Vec<String>,
+    pub length: Duration,
+}
+
 /// Fixed-size `Copy` snapshot of [`Settings`] evaluated against a [`Library`].
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Mix {
@@ -146,6 +156,7 @@ pub struct Library {
     sound_index: BTreeMap<String, SoundKey>,
     entries: Vec<SoundEntry>,
     music_entries: Vec<usize>,
+    pieces: Vec<PieceInfo>,
 }
 
 impl Library {
@@ -188,6 +199,11 @@ impl Library {
 
     pub fn styles(&self) -> &[StyleInfo] {
         &self.style_infos
+    }
+
+    /// Every music and win piece of the library, in manifest order.
+    pub fn pieces(&self) -> &[PieceInfo] {
+        &self.pieces
     }
 
     pub fn has_style(&self, id: &str) -> bool {

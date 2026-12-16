@@ -243,6 +243,7 @@ not_built = "Bu derlemede ses yok."
 style_failed = "Ses kullanılamaz: seçilen tını yüklenemiyor."
 off = "Ses kapalı: dinlemek için açın."
 level_zero = "Ses düzeyi %0: dinlemek için yükseltin."
+playing = "Çalıyor: {title} ({genre}, {count} içinden {index})"
 
 [footer]
 change = "Değiştir"

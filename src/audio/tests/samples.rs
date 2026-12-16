@@ -36,7 +36,7 @@ fn only(genre: MusicGenre) -> MusicGenres {
 /// The sounds `sample` can start with over several turns.
 fn first_sounds(lib: &Library, sample: SoundSample) -> BTreeSet<&str> {
     (0..TURNS)
-        .filter_map(|turn| clips(sample, lib, turn).first().map(|(id, _)| *id))
+        .filter_map(|turn| clips(sample, lib, turn).clips.first().map(|(id, _)| *id))
         .collect()
 }
 
@@ -58,11 +58,34 @@ fn all_off() -> AudioOptions {
 }
 
 #[test]
+fn every_embedded_music_and_win_piece_has_a_title_and_a_length() {
+    let lib = library();
+    assert!(!lib.pieces().is_empty());
+    let (mut music, mut wins) = (0, 0);
+    for piece in lib.pieces() {
+        assert!(!piece.title.trim().is_empty(), "{} has no title", piece.id);
+        assert!(!piece.length.is_zero(), "{} has no length", piece.id);
+        if piece.tags.iter().any(|tag| tag == "music") {
+            music += 1;
+        }
+        if piece.tags.iter().any(|tag| tag == "win") {
+            wins += 1;
+        }
+        assert!(
+            piece.tags.iter().any(|tag| tag == "music" || tag == "win"),
+            "{} is neither a music nor a win piece",
+            piece.id
+        );
+    }
+    assert!(music > 0 && wins > 0, "music {music}, win {wins}");
+}
+
+#[test]
 fn every_sample_is_heard_in_every_style_with_every_row_off_and_keeps_its_limit() {
     let lib = library();
     for style in style_list() {
         for sample in every_sample() {
-            let parts = clips(sample, &lib, 0);
+            let parts = clips(sample, &lib, 0).clips;
             assert!((1..=MAX_CLIPS).contains(&parts.len()), "{sample:?}");
             let longest: Duration = parts.iter().map(|(_, longest)| *longest).sum();
             let mut resolved = [None; MAX_CLIPS];
@@ -87,7 +110,9 @@ fn every_sample_is_heard_in_every_style_with_every_row_off_and_keeps_its_limit()
 #[test]
 fn the_sound_and_its_timbre_are_a_card_and_a_short_win_phrase() {
     let lib = library();
-    let parts = clips(SoundSample::Overall, &lib, 0);
+    let chosen = clips(SoundSample::Overall, &lib, 0);
+    assert_eq!(chosen.piece, None, "the sound sample names no piece");
+    let parts = chosen.clips;
     let [(card, _), (phrase, longest)] = parts[..] else {
         panic!("two sounds expected: {parts:?}");
     };
@@ -107,9 +132,11 @@ fn a_win_sample_is_a_piece_of_the_chosen_celebration_for_at_most_five_seconds() 
             .map(CelebrationId::id)
             .collect();
         assert_eq!(first_sounds(&lib, SoundSample::Win(families)), expected);
-        let [(_, longest)] = clips(SoundSample::Win(families), &lib, 0)[..] else {
+        let chosen = clips(SoundSample::Win(families), &lib, 0);
+        let [(id, longest)] = chosen.clips[..] else {
             panic!("one piece expected");
         };
+        assert_eq!(chosen.piece, Some(id));
         assert_eq!(longest, LONGEST_WIN);
     }
 }
@@ -127,9 +154,11 @@ fn a_music_sample_is_a_piece_of_an_allowed_genre_for_at_most_ten_seconds() {
     }
     let all = first_sounds(&lib, SoundSample::Music(MusicGenres::ALL));
     assert!(all.len() >= MusicGenre::ALL.len());
-    let [(_, longest)] = clips(SoundSample::Music(MusicGenres::ALL), &lib, 0)[..] else {
+    let chosen = clips(SoundSample::Music(MusicGenres::ALL), &lib, 0);
+    let [(id, longest)] = chosen.clips[..] else {
         panic!("one piece expected");
     };
+    assert_eq!(chosen.piece, Some(id));
     assert_eq!(longest, LONGEST_MUSIC);
 }
 
@@ -142,9 +171,11 @@ fn a_fade_on_win_sample_is_a_listen_of_an_allowed_piece_and_a_win_piece() {
         families,
     };
     for turn in 0..TURNS {
-        let Some(plan) = listen_plan(only(MusicGenre::Jazz), families, &lib, turn) else {
+        let Some(choice) = listen_plan(only(MusicGenre::Jazz), families, &lib, turn) else {
             panic!("a listen expected for {sample:?}");
         };
+        let plan = choice.plan;
+        assert_eq!(choice.piece, plan.music, "a listen names its music piece");
         assert!(
             lib.music_with_tag(MusicGenre::Jazz.id())
                 .contains(&plan.music)

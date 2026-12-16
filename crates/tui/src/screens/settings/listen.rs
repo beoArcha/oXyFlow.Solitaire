@@ -86,7 +86,10 @@ pub(super) fn segment(ctx: &ViewCtx<'_>, focused: Option<Field>) -> Option<Segme
         return None;
     };
     let key = primary_key(SettingsCommand::Listen).unwrap_or_default();
-    let word = if ctx.playing_sample == Some((field, sample)) {
+    let word = if ctx
+        .playing_sample
+        .is_some_and(|playing| playing.field == field && playing.sample == sample)
+    {
         t("settings.footer.stop")
     } else {
         t("settings.footer.listen")

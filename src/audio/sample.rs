@@ -24,6 +24,18 @@ const LISTEN_TAIL: Duration = Duration::from_secs(2);
 /// No effect is as long as this, so effects are never cut.
 const LONGEST_EFFECT: Duration = Duration::from_secs(2);
 
+/// The sounds of a sample and the music or win piece it names.
+pub(super) struct Chosen<'a> {
+    pub clips: Vec<(&'a str, Duration)>,
+    pub piece: Option<&'a str>,
+}
+
+/// The listen of a win over music and the music piece it names.
+pub(super) struct ListenChoice<'a> {
+    pub plan: ListenPlan<'a>,
+    pub piece: &'a str,
+}
+
 /// The listen of a win over music of `genres` and win pieces of `families`, or `None` when no piece
 /// of them exists.
 pub(super) fn listen_plan(
@@ -31,27 +43,53 @@ pub(super) fn listen_plan(
     families: CelebrationFamilies,
     library: &Library,
     turn: u64,
-) -> Option<ListenPlan<'_>> {
-    Some(ListenPlan {
-        music: pick(&music_pieces(genres, library), turn)?,
-        win: pick(&win_pieces(families), turn)?,
-        lead: LISTEN_LEAD,
-        win_for: LISTEN_WIN,
-        tail: LISTEN_TAIL,
+) -> Option<ListenChoice<'_>> {
+    let music = pick(&music_pieces(genres, library), turn)?;
+    let win = pick(&win_pieces(families), turn)?;
+    Some(ListenChoice {
+        plan: ListenPlan {
+            music,
+            win,
+            lead: LISTEN_LEAD,
+            win_for: LISTEN_WIN,
+            tail: LISTEN_TAIL,
+        },
+        piece: music,
     })
 }
 
 /// The sounds of `sample` in order, with the longest time each may take. `turn` is the number of the
 /// sample.
-pub(super) fn clips(sample: SoundSample, library: &Library, turn: u64) -> Vec<(&str, Duration)> {
+pub(super) fn clips(sample: SoundSample, library: &Library, turn: u64) -> Chosen<'_> {
     match sample {
         SoundSample::Overall => {
             let (phrase, longest) = WIN_PHRASE;
-            vec![effect(SoundCue::CardPlace), (phrase.id(), longest)]
+            Chosen {
+                clips: vec![effect(SoundCue::CardPlace), (phrase.id(), longest)],
+                piece: None,
+            }
         }
-        SoundSample::Win(families) => one_of(&win_pieces(families), LONGEST_WIN, turn),
-        SoundSample::Music(genres) => one_of(&music_pieces(genres, library), LONGEST_MUSIC, turn),
-        SoundSample::FadeOnWin { .. } => Vec::new(),
+        SoundSample::Win(families) => chosen(one_of(&win_pieces(families), LONGEST_WIN, turn)),
+        SoundSample::Music(genres) => {
+            chosen(one_of(&music_pieces(genres, library), LONGEST_MUSIC, turn))
+        }
+        SoundSample::FadeOnWin { .. } => Chosen {
+            clips: Vec::new(),
+            piece: None,
+        },
+    }
+}
+
+fn chosen<'a>(piece: Option<(&'a str, Duration)>) -> Chosen<'a> {
+    match piece {
+        Some((id, longest)) => Chosen {
+            clips: vec![(id, longest)],
+            piece: Some(id),
+        },
+        None => Chosen {
+            clips: Vec::new(),
+            piece: None,
+        },
     }
 }
 
@@ -65,14 +103,12 @@ const fn effect(cue: SoundCue) -> (&'static str, Duration) {
     (cue_sound_id(cue), LONGEST_EFFECT)
 }
 
-fn one_of<'a>(pieces: &[&'a str], longest: Duration, turn: u64) -> Vec<(&'a str, Duration)> {
+fn one_of<'a>(pieces: &[&'a str], longest: Duration, turn: u64) -> Option<(&'a str, Duration)> {
     let count = u64::try_from(pieces.len()).unwrap_or(u64::MAX).max(1);
     usize::try_from(turn % count)
         .ok()
         .and_then(|index| pieces.get(index))
         .map(|piece| (*piece, longest))
-        .into_iter()
-        .collect()
 }
 
 /// No family switched on means any of them, as after a win.

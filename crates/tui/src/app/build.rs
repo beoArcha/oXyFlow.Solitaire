@@ -91,6 +91,7 @@ impl App {
             dock: overlay::dock::DockState::default(),
             zone,
             sample: None,
+            sample_piece: None,
             screens: Screens::new(start_seed, version, zone, catalog),
             area: None,
             pointer: None,

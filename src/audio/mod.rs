@@ -21,10 +21,10 @@ use oxysol_audio::{MAX_LEVEL, Rule, Settings};
 #[cfg(any(feature = "audio", test))]
 use oxysol_tui::SoundCue;
 use oxysol_tui::audio::MusicGenre;
-#[cfg(feature = "audio")]
-use oxysol_tui::audio::SoundSample;
 #[cfg(any(feature = "audio", test))]
 use oxysol_tui::audio::{AudioChannel, MusicPlace};
+#[cfg(feature = "audio")]
+use oxysol_tui::audio::{PieceInfo, SoundSample};
 use oxysol_tui::caps::TerminalCaps;
 use oxysol_tui::{Audio, AudioSettings, AudioStatus, NullAudio};
 
@@ -207,18 +207,46 @@ struct RunnerAudio<S: AudioStream = CpalStream> {
     in_game: bool,
     music_place: MusicPlace,
     sample_turn: u64,
+    pieces: Vec<PieceInfo>,
+    playing_piece: Option<String>,
+}
+
+#[cfg(feature = "audio")]
+fn translate_pieces(library: &oxysol_audio::Library) -> Vec<PieceInfo> {
+    library
+        .pieces()
+        .iter()
+        .map(|piece| PieceInfo {
+            id: piece.id.clone(),
+            title: piece.title.clone(),
+            tags: piece.tags.clone(),
+            length: piece.length,
+        })
+        .collect()
 }
 
 #[cfg(feature = "audio")]
 impl<S: AudioStream + 'static> RunnerAudio<S> {
     fn new(player: Player<S>, first_sample: u64) -> Self {
+        let pieces = player
+            .library()
+            .map_or_else(Vec::new, |library| translate_pieces(library));
         Self {
             player,
             last_style: DEFAULT_STYLE.to_owned(),
             in_game: false,
             music_place: MusicPlace::InGameOnly,
             sample_turn: first_sample,
+            pieces,
+            playing_piece: None,
         }
+    }
+
+    fn sync_pieces(&mut self) {
+        self.pieces = self
+            .player
+            .library()
+            .map_or_else(Vec::new, |library| translate_pieces(library));
     }
 
     fn has_main_menu(&self) -> bool {
@@ -251,6 +279,7 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
         self.music_place = settings.audio.music_place;
         self.player.configure(&to_runner_settings(settings));
         self.sync_scene();
+        self.sync_pieces();
     }
 
     fn play(&mut self, cue: SoundCue) {
@@ -262,29 +291,52 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
     }
 
     fn start_sample(&mut self, sample: SoundSample) {
+        self.sync_pieces();
         let Some(library) = self.player.library().cloned() else {
+            self.playing_piece = None;
             return;
         };
         match sample {
             SoundSample::FadeOnWin { genres, families } => {
                 match sample::listen_plan(genres, families, &library, self.sample_turn) {
-                    Some(plan) => self.player.listen(&plan),
-                    None => self.player.audition(&[]),
+                    Some(choice) => {
+                        self.playing_piece = Some(choice.piece.to_owned());
+                        self.player.listen(&choice.plan);
+                    }
+                    None => {
+                        self.playing_piece = None;
+                        self.player.audition(&[]);
+                    }
                 }
             }
-            other => self
-                .player
-                .audition(&sample::clips(other, &library, self.sample_turn)),
+            other => {
+                let chosen = sample::clips(other, &library, self.sample_turn);
+                self.playing_piece = chosen.piece.map(str::to_owned);
+                self.player.audition(&chosen.clips);
+            }
         }
         self.sample_turn = self.sample_turn.wrapping_add(1);
     }
 
     fn stop_sample(&mut self) {
+        self.playing_piece = None;
         self.player.end_audition();
     }
 
     fn sample_playing(&self) -> bool {
         self.player.is_auditioning()
+    }
+
+    fn pieces(&self) -> &[PieceInfo] {
+        &self.pieces
+    }
+
+    fn playing_piece(&self) -> Option<&str> {
+        if self.sample_playing() {
+            self.playing_piece.as_deref()
+        } else {
+            None
+        }
     }
 
     fn set_in_game(&mut self, in_game: bool) {
@@ -298,6 +350,7 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
         if !had_library && self.player.library().is_some() {
             self.sync_scene();
         }
+        self.sync_pieces();
     }
 }
 

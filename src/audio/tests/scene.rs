@@ -236,4 +236,62 @@ mod runner_scene_tests {
         runner.stop_sample();
         assert!(!runner.sample_playing());
     }
+
+    #[test]
+    fn the_runner_lists_every_piece_and_names_the_piece_of_the_sample() {
+        let slot = Arc::new(Mutex::new(None));
+        let player = Player::start_with(
+            CaptureOpener {
+                render: Arc::clone(&slot),
+            },
+            loader(),
+            3,
+        );
+        let mut runner = RunnerAudio::new(player, 0);
+        let mut opts = settings();
+        opts.audio.master = 100;
+        runner.configure(&opts);
+        assert!(!runner.pieces().is_empty());
+        assert!(
+            runner
+                .pieces()
+                .iter()
+                .all(|piece| !piece.title.trim().is_empty() && !piece.length.is_zero())
+        );
+        assert_eq!(runner.playing_piece(), None);
+
+        runner.start_sample(SoundSample::Music(MusicGenres::ALL));
+        assert!(runner.sample_playing());
+        let Some(id) = runner.playing_piece().map(str::to_owned) else {
+            panic!("the music sample names a piece");
+        };
+        assert!(
+            runner
+                .pieces()
+                .iter()
+                .any(|piece| piece.id == id && piece.tags.iter().any(|tag| tag == "music")),
+            "music sample named {id}"
+        );
+        runner.stop_sample();
+        assert!(!runner.sample_playing());
+        assert_eq!(runner.playing_piece(), None);
+
+        runner.start_sample(SoundSample::Win(CelebrationFamilies::ALL));
+        assert!(runner.sample_playing());
+        let Some(id) = runner.playing_piece().map(str::to_owned) else {
+            panic!("the win sample names a piece");
+        };
+        assert!(
+            runner
+                .pieces()
+                .iter()
+                .any(|piece| piece.id == id && piece.tags.iter().any(|tag| tag == "win")),
+            "win sample named {id}"
+        );
+        runner.stop_sample();
+
+        runner.start_sample(SoundSample::Overall);
+        assert!(runner.sample_playing());
+        assert_eq!(runner.playing_piece(), None, "Overall names no piece");
+    }
 }

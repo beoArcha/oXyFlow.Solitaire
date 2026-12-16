@@ -2,6 +2,7 @@
 
 mod ends;
 mod icon;
+mod playing;
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -13,8 +14,10 @@ use ratatui::crossterm::event::{
 use super::{Modal, Screen};
 use crate::action::{Nav, SettingsCommand};
 use crate::audio::{
-    Audio, AudioChannel, AudioSettings, AudioStatus, MusicGenre, MusicGenres, SoundCue, SoundSample,
+    Audio, AudioChannel, AudioSettings, AudioStatus, MusicGenre, MusicGenres, PieceInfo, SoundCue,
+    SoundSample,
 };
+use crate::celebration::CelebrationId;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::{Input, primary_key};
 use crate::screens::Effect;
@@ -22,6 +25,7 @@ use crate::screens::settings::options::{Field, SoundField, SoundSlider};
 use crate::screens::settings::tabs::Tab;
 use crate::settings::{CelebrationChoice, Settings};
 use crate::storage::memory::MemoryStorage;
+use crate::test_doubles::sound_pieces;
 use crate::test_support::{Harness, TRUE_COLOR};
 
 struct Spy {
@@ -33,32 +37,74 @@ struct Spy {
     configured: usize,
 }
 
-struct SpyAudio(Rc<RefCell<Spy>>);
+struct SpyAudio {
+    spy: Rc<RefCell<Spy>>,
+    pieces: Vec<PieceInfo>,
+    playing_piece: Option<String>,
+}
+
+fn piece_for(sample: SoundSample, pieces: &[PieceInfo]) -> Option<&str> {
+    let music = |genres: MusicGenres| {
+        pieces.iter().find(|piece| {
+            piece.tags.iter().any(|tag| tag == "music")
+                && piece
+                    .tags
+                    .iter()
+                    .filter_map(|tag| MusicGenre::from_id(tag))
+                    .any(|genre| genres.contains(genre))
+        })
+    };
+    match sample {
+        SoundSample::Overall => None,
+        SoundSample::Win(families) => pieces.iter().find(|piece| {
+            piece.tags.iter().any(|tag| tag == "win")
+                && CelebrationId::from_id(&piece.id)
+                    .is_some_and(|id| families.contains(id.family()))
+        }),
+        SoundSample::Music(genres) => music(genres),
+        SoundSample::FadeOnWin { genres, .. } => music(genres),
+    }
+    .map(|piece| piece.id.as_str())
+}
 
 impl Audio for SpyAudio {
     fn status(&self) -> AudioStatus {
-        self.0.borrow().status
+        self.spy.borrow().status
     }
     fn configure(&mut self, _: &AudioSettings) {
-        self.0.borrow_mut().configured += 1;
+        self.spy.borrow_mut().configured += 1;
     }
     fn play(&mut self, cue: SoundCue) {
-        self.0.borrow_mut().cues.push(cue);
+        self.spy.borrow_mut().cues.push(cue);
     }
     fn stop(&mut self, _: AudioChannel) {}
     fn start_sample(&mut self, sample: SoundSample) {
-        let mut spy = self.0.borrow_mut();
+        let mut spy = self.spy.borrow_mut();
         assert_eq!(spy.playing, None, "two samples at a time");
         spy.playing = Some(sample);
         spy.started.push(sample);
+        drop(spy);
+        self.playing_piece = piece_for(sample, &self.pieces).map(str::to_owned);
     }
     fn stop_sample(&mut self) {
-        let mut spy = self.0.borrow_mut();
+        let mut spy = self.spy.borrow_mut();
         assert!(spy.playing.take().is_some(), "no sample to stop");
         spy.stopped += 1;
+        drop(spy);
+        self.playing_piece = None;
     }
     fn sample_playing(&self) -> bool {
-        self.0.borrow().playing.is_some()
+        self.spy.borrow().playing.is_some()
+    }
+    fn pieces(&self) -> &[PieceInfo] {
+        &self.pieces
+    }
+    fn playing_piece(&self) -> Option<&str> {
+        if self.spy.borrow().playing.is_some() {
+            self.playing_piece.as_deref()
+        } else {
+            None
+        }
     }
 }
 
@@ -77,7 +123,11 @@ fn open_sound_tab(settings: Settings, status: AudioStatus) -> (Harness, Rc<RefCe
         cues: Vec::new(),
         configured: 0,
     }));
-    h.app.audio = Box::new(SpyAudio(Rc::clone(&spy)));
+    h.app.audio = Box::new(SpyAudio {
+        spy: Rc::clone(&spy),
+        pieces: sound_pieces(),
+        playing_piece: None,
+    });
     h.app.apply(Effect::Goto(Screen::Settings));
     for _ in 0..Tab::Sound.index() {
         h.press(KeyCode::Tab);
