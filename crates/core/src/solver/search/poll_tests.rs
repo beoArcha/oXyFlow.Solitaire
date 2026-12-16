@@ -2,7 +2,8 @@ use super::Poll;
 use crate::moves::Move;
 use crate::solver::STOP_POLL_NODES;
 use crate::solver::search::complete::{
-    search_best_first_default as best_first, search_depth_first_default as depth_first,
+    HashSetVisited, search_best_first_default as best_first,
+    search_depth_first_default as depth_first,
 };
 use crate::solver::search::store::Whole;
 use crate::solver::search::{
@@ -97,7 +98,9 @@ fn every_driver_stops_within_one_interval_when_every_candidate_is_a_duplicate() 
     assert_stopped_among_duplicates("depth-first", |hooks| {
         depth_first(&Spin, &[], BUDGET, hooks)
     });
-    assert_stopped_among_duplicates("best-first", |hooks| best_first(&Spin, &[], BUDGET, hooks));
+    assert_stopped_among_duplicates("best-first", |hooks| {
+        best_first(&Spin, &[], BUDGET, HashSetVisited, hooks)
+    });
     let weighted = WeightedConfig {
         g_weight: 1,
         children: usize::from(DUPLICATES),

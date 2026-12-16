@@ -57,6 +57,33 @@ impl<const CARDS: usize> Talon<CARDS> {
         }
     }
 
+    pub(in crate::solver) fn stock(&self) -> &[Face] {
+        &self.stock[..usize::from(self.stock_len)]
+    }
+
+    pub(in crate::solver) fn waste(&self) -> &[Face] {
+        &self.waste[..usize::from(self.waste_len)]
+    }
+
+    pub(in crate::solver) fn set_stock_len(&mut self, len: u8) {
+        self.stock_len = len;
+    }
+
+    pub(in crate::solver) fn clear_waste(&mut self) {
+        self.waste_len = 0;
+    }
+
+    pub(in crate::solver) fn push_waste(&mut self, card: Face) -> Option<()> {
+        let slot = self.waste.get_mut(usize::from(self.waste_len))?;
+        *slot = card;
+        self.waste_len += 1;
+        Some(())
+    }
+
+    pub(in crate::solver) fn same(&self, other: &Self) -> bool {
+        self.stock() == other.stock() && self.waste() == other.waste()
+    }
+
     /// The length of the stock stands for its cards, because the rest of it never changes order.
     pub(in crate::solver) fn feed(&self, hash: &mut PositionHash) {
         hash.feed(u64::from(self.stock_len));

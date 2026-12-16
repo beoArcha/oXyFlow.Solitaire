@@ -7,7 +7,9 @@
 use crate::game::{GameOptions, StockStatus, Variant};
 use crate::moves::Move;
 use crate::pile::PileSnapshot;
-use crate::solver::search::{self, Hooks, Model, Outcome, PrunedSearched, Searched, Strategy};
+use crate::solver::search::{
+    self, Hooks, Model, Outcome, PrunedSearched, Searched, Strategy, VisitedKey,
+};
 
 /// Snapshot inputs a solver model reads to construct its root position.
 pub(in crate::solver) struct Start<'a> {
@@ -79,6 +81,16 @@ fn run_best_first<M: FromStart>(start: &Start<'_>, budget: u64, hooks: Hooks<'_>
     run_complete::<M>(Strategy::BestFirst, start, budget, hooks)
 }
 
+fn run_best_first_table<M>(start: &Start<'_>, budget: u64, hooks: Hooks<'_>) -> Searched
+where
+    M: FromStart,
+    M::Key: VisitedKey,
+{
+    run_from_start::<M>(start, budget, hooks, |position, budget, hooks| {
+        search::run_best_first_table(position, budget, hooks)
+    })
+}
+
 fn run_pruned_plan<P: PrunedPlan>(start: &Start<'_>, budget: u64, hooks: Hooks<'_>) -> Searched {
     run_from_start::<P::Model>(start, budget, hooks, |position, budget, hooks| {
         search::run_pruned(position, budget, hooks, P::run)
@@ -93,6 +105,19 @@ impl SolverRecipe {
             Strategy::BestFirst => run_best_first::<M>,
         };
         Self { budget, search }
+    }
+
+    /// Complete best-first search over `M` backed by an open-addressed visited table, for
+    /// high-budget variants (e.g. Pyramid Relaxed and Australian Patience).
+    pub(in crate::solver) const fn best_first_table<M>(budget: u64) -> Self
+    where
+        M: FromStart,
+        M::Key: VisitedKey,
+    {
+        Self {
+            budget,
+            search: run_best_first_table::<M>,
+        }
     }
 
     /// Custom search entry point (used by Klondike's multi-stage search until O-137 turns it into
