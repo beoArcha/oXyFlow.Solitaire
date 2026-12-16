@@ -33,6 +33,7 @@ impl<const COLUMNS: usize, const DEPTH: usize> Columns<COLUMNS, DEPTH> {
         Some(columns)
     }
 
+    #[inline]
     pub(in crate::solver) fn len(&self, column: usize) -> usize {
         usize::from(self.len[column])
     }
@@ -42,18 +43,27 @@ impl<const COLUMNS: usize, const DEPTH: usize> Columns<COLUMNS, DEPTH> {
         self.len.map(usize::from)
     }
 
+    #[inline]
     pub(in crate::solver) fn cards(&self, column: usize) -> &[Face] {
         &self.cards[column][..usize::from(self.len[column])]
     }
 
+    #[inline]
+    pub(in crate::solver) fn raw(&self, column: usize) -> &[Face; DEPTH] {
+        &self.cards[column]
+    }
+
+    #[inline]
     pub(in crate::solver) fn face_up(&self, column: usize) -> &[Face] {
         &self.cards(column)[usize::from(self.hidden[column])..]
     }
 
+    #[inline]
     pub(in crate::solver) fn hidden(&self, column: usize) -> u8 {
         self.hidden[column]
     }
 
+    #[inline]
     pub(in crate::solver) fn is_empty(&self, column: usize) -> bool {
         self.len[column] == 0
     }
@@ -74,21 +84,25 @@ impl<const COLUMNS: usize, const DEPTH: usize> Columns<COLUMNS, DEPTH> {
         self.hidden.iter().map(|&hidden| usize::from(hidden)).sum()
     }
 
+    #[inline]
     pub(in crate::solver) fn top(&self, column: usize) -> Option<Face> {
         self.cards(column).last().copied()
     }
 
+    #[inline]
     pub(in crate::solver) fn push(&mut self, column: usize, card: Face) {
         self.cards[column][usize::from(self.len[column])] = card;
         self.len[column] += 1;
     }
 
     /// Removes the top card of `column` and turns over the card it uncovers.
+    #[inline]
     pub(in crate::solver) fn pop(&mut self, column: usize) {
         self.drop_top(column, 1);
     }
 
     /// Removes the top `count` cards of `column` and turns over the card they uncover.
+    #[inline]
     pub(in crate::solver) fn drop_top(&mut self, column: usize, count: u8) {
         self.len[column] -= count;
         self.turn_over(column);
@@ -123,22 +137,36 @@ impl<const COLUMNS: usize, const DEPTH: usize> Columns<COLUMNS, DEPTH> {
         self.len[column] = hidden;
     }
 
+    pub(in crate::solver) fn set_len(&mut self, column: usize, len: usize) -> Option<()> {
+        self.len[column] = u8::try_from(len).ok()?;
+        Some(())
+    }
+
     pub(in crate::solver) fn same(&self, other: &Self) -> bool {
         self.hidden == other.hidden
             && self.len == other.len
             && (0..COLUMNS).all(|column| self.cards(column) == other.cards(column))
     }
 
+    #[inline]
     fn turn_over(&mut self, column: usize) {
         if self.len[column] == self.hidden[column] {
             self.hidden[column] = self.hidden[column].saturating_sub(1);
         }
     }
 
+    /// The first `active` columns in any order: two tables that differ only by their order get the
+    /// same key.
+    pub(in crate::solver) fn feed_active(&self, active: usize, hash: &mut PositionHash) {
+        let mut hashes = [0_u64; COLUMNS];
+        for (column, slot) in hashes[..active].iter_mut().enumerate() {
+            *slot = column_hash(self.hidden[column], self.cards(column));
+        }
+        feed_unordered(hash, &mut hashes[..active]);
+    }
+
     /// The columns in any order: two tables that differ only by their order get the same key.
     pub(in crate::solver) fn feed(&self, hash: &mut PositionHash) {
-        let mut hashes: [u64; COLUMNS] =
-            std::array::from_fn(|column| column_hash(self.hidden[column], self.cards(column)));
-        feed_unordered(hash, &mut hashes);
+        self.feed_active(COLUMNS, hash);
     }
 }

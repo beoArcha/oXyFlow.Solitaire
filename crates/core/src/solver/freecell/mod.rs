@@ -15,8 +15,8 @@ pub(in crate::solver) use position::Position;
 
 use crate::game::{FreeCellRules, Variant};
 use crate::moves::Move;
-use crate::pile::PileRef;
 use crate::rules::BuildRule;
+use crate::solver::board::{Foundations, cell, settle_with_cells, tableau, transfer};
 use crate::solver::face::{Face, NONE, is_red, rank};
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
@@ -26,106 +26,70 @@ use layout::Layout;
 use position::SUITS;
 pub(in crate::solver) use steps::Step;
 
-fn tableau(column: usize) -> PileRef {
-    PileRef::Tableau(u8::try_from(column).unwrap_or(u8::MAX))
-}
-
-fn cell(index: usize) -> PileRef {
-    PileRef::Cell(u8::try_from(index).unwrap_or(u8::MAX))
-}
-
-fn transfer(from: PileRef, to: PileRef, count: usize) -> Move {
-    Move::Transfer {
-        from,
-        to,
-        count: u8::try_from(count).unwrap_or(u8::MAX),
+/// A card may go to its foundation for good when nothing can still need it as a base.
+fn is_safe_for(rules: FreeCellRules, foundations: &Foundations, card: Face) -> bool {
+    if !matches!(rules.build(), BuildRule::DownAlternating) {
+        return true;
     }
+    let needed = rank(card);
+    let red = is_red(card);
+    let heights = foundations.heights();
+    needed <= 1
+        || (0..SUITS)
+            .filter(|&s| (s == 1 || s == 2) != red)
+            .all(|s| heights[s] >= needed)
 }
 
 impl Position {
-    /// A card may go to its foundation for good when nothing can still need it as a base.
-    fn is_safe(&self, card: Face) -> bool {
-        if !matches!(self.rules.build(), BuildRule::DownAlternating) {
-            return true;
-        }
-        let needed = rank(card);
-        let red = is_red(card);
-        needed <= 1
-            || (0..SUITS)
-                .filter(|&s| (s == 1 || s == 2) != red)
-                .all(|s| self.found[s] >= needed)
-    }
-
-    fn foundation_move(&self, from: PileRef, card: Face) -> Move {
-        transfer(from, PileRef::Foundation(self.foundation_index(card)), 1)
-    }
-
-    fn settle_once(&mut self, sink: &mut impl MoveSink) -> bool {
-        for column in 0..self.column_count {
-            let Some(card) = self.top(column) else {
-                continue;
-            };
-            if self.foundation_accepts(card) && self.is_safe(card) {
-                sink.emit(|| self.foundation_move(tableau(column), card));
-                self.pop(column);
-                self.place_home(card);
-                return true;
-            }
-        }
-        for index in 0..self.cell_count {
-            let card = self.cells[index];
-            if card != NONE && self.foundation_accepts(card) && self.is_safe(card) {
-                sink.emit(|| self.foundation_move(cell(index), card));
-                self.cells[index] = NONE;
-                self.place_home(card);
-                return true;
-            }
-        }
-        false
-    }
-
     fn settle_with(&mut self, sink: &mut impl MoveSink) {
-        while self.settle_once(sink) {}
+        let rules = self.rules;
+        settle_with_cells(
+            &mut self.foundations,
+            &mut self.columns,
+            self.column_count,
+            &mut self.cells[..self.cell_count],
+            |home, card| is_safe_for(rules, home, card),
+            sink,
+        );
     }
 
     fn play(&mut self, step: Step, sink: &mut impl MoveSink) {
         match step {
             Step::Run { from, to, count } => {
-                let (from, to, count) = (usize::from(from), usize::from(to), usize::from(count));
+                let (from, to) = (usize::from(from), usize::from(to));
                 sink.emit(|| transfer(tableau(from), tableau(to), count));
-                let start = self.len[from] - count;
-                for offset in 0..count {
-                    self.push(to, self.cols[from][start + offset]);
-                }
-                self.len[from] = start;
+                self.columns.move_top(from, to, count);
             }
             Step::ToCell { from } => {
                 let from = usize::from(from);
-                if let Some(free) = self.first_free_cell() {
+                if let Some(free) = self.first_free_cell()
+                    && let Some(card) = self.columns.top(from)
+                {
                     sink.emit(|| transfer(tableau(from), cell(free), 1));
-                    self.cells[free] = self.pop(from);
+                    self.columns.pop(from);
+                    self.cells[free] = card;
                 }
             }
             Step::FromCell { cell: index, to } => {
                 let (index, to) = (usize::from(index), usize::from(to));
                 sink.emit(|| transfer(cell(index), tableau(to), 1));
-                self.push(to, self.cells[index]);
+                self.columns.push(to, self.cells[index]);
                 self.cells[index] = NONE;
             }
             Step::Up { from } => {
                 let from = usize::from(from);
-                if let Some(card) = self.top(from) {
-                    sink.emit(|| self.foundation_move(tableau(from), card));
-                    self.pop(from);
-                    self.place_home(card);
+                if let Some(card) = self.columns.top(from) {
+                    sink.emit(|| transfer(tableau(from), self.foundations.pile_for(card), 1));
+                    self.columns.pop(from);
+                    self.foundations.place(card);
                 }
             }
             Step::UpCell { cell: index } => {
                 let index = usize::from(index);
                 let card = self.cells[index];
-                sink.emit(|| self.foundation_move(cell(index), card));
+                sink.emit(|| transfer(cell(index), self.foundations.pile_for(card), 1));
                 self.cells[index] = NONE;
-                self.place_home(card);
+                self.foundations.place(card);
             }
         }
     }

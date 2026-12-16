@@ -44,7 +44,7 @@ fn a_foundation_higher_than_its_suit_is_refused_though_every_card_has_a_place() 
     assert_comes_back(&layout, &won);
     for suit in 0..SUITS {
         let mut too_high = won.clone();
-        too_high.found[suit] = RANKS + 1;
+        too_high.foundations.set_height(suit, RANKS + 1);
         assert!(refuses(&layout, &too_high), "suit {suit}");
     }
 }
@@ -61,7 +61,7 @@ fn a_column_prefix_longer_than_the_root_and_a_cell_past_deck_are_refused() {
     }
     for column in 0..8 {
         let state = if column == 0 {
-            u64::try_from(root.len[0] + 1).unwrap()
+            u64::try_from(root.columns.len(0) + 1).unwrap()
         } else {
             EMPTY_COLUMN
         };

@@ -1,11 +1,11 @@
-//! The FreeCell position of the solver: up to ten columns and eight cells, the foundation heights
-//! and where the engine keeps each foundation.
+//! The FreeCell position of the solver: up to ten columns and eight cells, and the foundations.
 
 use crate::game::FreeCellRules;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::{EmptyColumn, RunTarget, freecell_run_capacity};
-use crate::solver::face::{self, Face, NONE, RANKS, fill, rank, suit};
-use crate::solver::hash::{PositionHash, column_hash, feed_unordered};
+use crate::solver::board::{Columns, Foundations};
+use crate::solver::face::{self, Face, NONE, RANKS, rank};
+use crate::solver::hash::PositionHash;
 
 pub(super) const MAX_COLUMNS: usize = 10;
 pub(super) const MAX_CELLS: usize = 8;
@@ -19,11 +19,30 @@ pub(in crate::solver) struct Position {
     pub(super) rules: FreeCellRules,
     pub(super) column_count: usize,
     pub(super) cell_count: usize,
-    pub(super) cols: [[Face; COLUMN_CAPACITY]; MAX_COLUMNS],
-    pub(super) len: [usize; MAX_COLUMNS],
+    pub(super) columns: Columns<MAX_COLUMNS, COLUMN_CAPACITY>,
     pub(super) cells: [Face; MAX_CELLS],
-    pub(super) found: [u8; SUITS],
-    slot: [u8; SUITS],
+    pub(super) foundations: Foundations,
+}
+
+fn valid_piles(rules: FreeCellRules, cell_count: usize, piles: &[PileSnapshot]) -> bool {
+    let column_count = rules.column_count();
+    rules.takes_cell_count(cell_count)
+        && piles.iter().all(|snapshot| match snapshot.pile {
+            PileRef::Cell(i) => usize::from(i) < cell_count && snapshot.cards.len() <= 1,
+            PileRef::Tableau(i) => usize::from(i) < column_count,
+            _ => true,
+        })
+}
+
+fn read_cells(cell_count: usize, piles: &[PileSnapshot]) -> Option<[Face; MAX_CELLS]> {
+    let mut cells = [NONE; MAX_CELLS];
+    for (i, slot) in cells[..cell_count].iter_mut().enumerate() {
+        let pile = PileRef::Cell(u8::try_from(i).ok()?);
+        if let Some(first) = face::cards_of(piles, pile).first() {
+            *slot = face::face(first.card);
+        }
+    }
+    Some(cells)
 }
 
 impl Position {
@@ -53,61 +72,21 @@ impl Position {
         cell_count: usize,
         piles: &[PileSnapshot],
     ) -> Option<Self> {
-        if !rules.takes_cell_count(cell_count) {
+        if !valid_piles(rules, cell_count, piles) {
             return None;
         }
-        let column_count = rules.column_count();
-        if piles.iter().any(|snapshot| match snapshot.pile {
-            PileRef::Cell(i) => usize::from(i) >= cell_count || snapshot.cards.len() > 1,
-            PileRef::Tableau(i) => usize::from(i) >= column_count,
-            _ => false,
-        }) {
-            return None;
-        }
-        let mut position = Self {
+        Some(Self {
             rules,
-            column_count,
+            column_count: rules.column_count(),
             cell_count,
-            cols: [[NONE; COLUMN_CAPACITY]; MAX_COLUMNS],
-            len: [0; MAX_COLUMNS],
-            cells: [NONE; MAX_CELLS],
-            found: [0; SUITS],
-            slot: [NONE; SUITS],
-        };
-        for i in 0..column_count {
-            let cards = face::cards_of(piles, PileRef::Tableau(u8::try_from(i).ok()?));
-            position.len[i] = usize::from(fill(&mut position.cols[i], cards)?);
-        }
-        for i in 0..cell_count {
-            let cards = face::cards_of(piles, PileRef::Cell(u8::try_from(i).ok()?));
-            position.cells[i] = cards.first().map_or(NONE, |cell| face::face(cell.card));
-        }
-        for i in 0..SUITS {
-            let cards = face::cards_of(piles, PileRef::Foundation(u8::try_from(i).ok()?));
-            let Some(last) = cards.last() else {
-                continue;
-            };
-            let suit = usize::from(suit(face::face(last.card)));
-            position.found[suit] = u8::try_from(cards.len()).ok()?;
-            position.slot[suit] = u8::try_from(i).ok()?;
-        }
-        Some(position)
+            columns: Columns::from_piles(piles)?,
+            cells: read_cells(cell_count, piles)?,
+            foundations: Foundations::from_piles(piles)?,
+        })
     }
 
     pub(super) fn top(&self, column: usize) -> Option<Face> {
-        self.len[column]
-            .checked_sub(1)
-            .map(|top| self.cols[column][top])
-    }
-
-    pub(super) fn pop(&mut self, column: usize) -> Face {
-        self.len[column] -= 1;
-        self.cols[column][self.len[column]]
-    }
-
-    pub(super) fn push(&mut self, column: usize, card: Face) {
-        self.cols[column][self.len[column]] = card;
-        self.len[column] += 1;
+        self.columns.top(column)
     }
 
     pub(super) fn fits(&self, upper: Face, lower: Face) -> bool {
@@ -128,21 +107,18 @@ impl Position {
     }
 
     pub(super) fn first_empty_column(&self) -> Option<usize> {
-        self.len[..self.column_count]
-            .iter()
-            .position(|&len| len == 0)
+        (0..self.column_count).find(|&column| self.columns.is_empty(column))
     }
 
     pub(super) fn empty_columns(&self) -> usize {
-        self.len[..self.column_count]
-            .iter()
-            .filter(|&&len| len == 0)
+        (0..self.column_count)
+            .filter(|&column| self.columns.is_empty(column))
             .count()
     }
 
     /// The length of the longest descending run under `self.rules` at the top of `column`.
     pub(super) fn run_len(&self, column: usize) -> usize {
-        let cards = &self.cols[column][..self.len[column]];
+        let cards = self.columns.cards(column);
         let linked = cards
             .windows(2)
             .rev()
@@ -171,60 +147,26 @@ impl Position {
         }
     }
 
-    pub(super) fn foundation_accepts(&self, card: Face) -> bool {
-        self.found[usize::from(suit(card))] == rank(card)
-    }
-
-    /// The engine foundation that takes `card`: its own one, or the first empty one for an ace.
-    pub(super) fn foundation_index(&self, card: Face) -> u8 {
-        let own = usize::from(suit(card));
-        if self.found[own] > 0 {
-            return self.slot[own];
-        }
-        (0..SUITS)
-            .filter_map(|i| u8::try_from(i).ok())
-            .find(|&i| (0..SUITS).all(|s| self.found[s] == 0 || self.slot[s] != i))
-            .unwrap_or(0)
-    }
-
-    pub(super) fn place_home(&mut self, card: Face) {
-        let own = usize::from(suit(card));
-        if self.found[own] == 0 {
-            self.slot[own] = self.foundation_index(card);
-        }
-        self.found[own] += 1;
-    }
-
     pub(super) fn same(&self, other: &Self) -> bool {
         self.rules == other.rules
             && self.column_count == other.column_count
             && self.cell_count == other.cell_count
-            && self.found == other.found
+            && self.foundations.heights() == other.foundations.heights()
             && self.cells[..self.cell_count] == other.cells[..other.cell_count]
-            && self.len[..self.column_count] == other.len[..other.column_count]
-            && (0..self.column_count)
-                .all(|i| self.cols[i][..self.len[i]] == other.cols[i][..other.len[i]])
+            && self.columns.same(&other.columns)
     }
 
     pub(super) fn is_won(&self) -> bool {
-        self.found.iter().copied().sum::<u8>() == DECK
+        self.foundations.are_full()
     }
 
     pub(super) fn key(&self) -> u128 {
-        let mut columns = [0_u64; MAX_COLUMNS];
-        for (slot, (col, &len)) in columns[..self.column_count].iter_mut().zip(
-            self.cols[..self.column_count]
-                .iter()
-                .zip(&self.len[..self.column_count]),
-        ) {
-            *slot = column_hash(0, &col[..len]);
-        }
         let mut hash = PositionHash::new();
-        feed_unordered(&mut hash, &mut columns[..self.column_count]);
+        self.columns.feed_active(self.column_count, &mut hash);
         let mut cells = self.cells;
         cells[..self.cell_count].sort_unstable();
         hash.feed_bytes(&cells[..self.cell_count]);
-        hash.feed_bytes(&self.found);
+        self.foundations.feed(&mut hash);
         hash.key()
     }
 }

@@ -53,6 +53,37 @@ fn settling_takes_the_waste_first_then_the_first_column_and_only_safe_cards() {
 }
 
 #[test]
+fn settling_with_cells_takes_columns_first_then_cells_within_active_columns() {
+    let piles = [
+        pile(PileRef::Tableau(0), "", "2C AC"),
+        pile(PileRef::Tableau(1), "", "AS"),
+        pile(PileRef::Tableau(2), "", "AD"),
+    ];
+    let mut foundations = Foundations::from_piles(&piles).unwrap();
+    let mut columns = Columns::<3, 4>::from_piles(&piles).unwrap();
+    let mut cells = [TWO_OF_CLUBS + 1, ACE_OF_DIAMONDS + 1, NONE];
+    let mut moves = Vec::new();
+    settle_with_cells(
+        &mut foundations,
+        &mut columns,
+        2,
+        &mut cells[..2],
+        |_, _| true,
+        &mut moves,
+    );
+    assert_eq!(
+        moves,
+        [
+            home(tableau(0), 0),
+            home(tableau(0), 0),
+            home(tableau(1), 1),
+            home(cell(0), 0),
+        ]
+    );
+    assert!(!columns.is_empty(2), "inactive columns stay untouched");
+}
+
+#[test]
 fn an_emptied_foundation_gives_its_place_to_the_next_ace() {
     let mut home = Foundations::from_piles(&[
         pile(PileRef::Foundation(0), "", "AC"),
