@@ -80,7 +80,7 @@ play = "Gioca"
 seed_options = "Opzioni seed"
 language = "Lingua"
 favorite = "Preferito"
-winnable = "Risolvibili"
+winnable = "Partite vincibili"
 fold = "Chiudi"
 unfold = "Espandi"
 change = "Cambia"
@@ -101,10 +101,10 @@ label = "Cerca"
 clear = "Esc cancella"
 
 [winnable]
-on_hint = "Attivo: una nuova partita cerca una mano dimostrata risolvibile; un seed digitato viene distribuito così com'è"
-off_hint = "Disattivo: una nuova partita distribuisce qualsiasi mano, risolvibile o no"
-options_hint = "Attivo: una nuova partita cerca una smazzata vincibile, tranne i giochi con regole cambiate (Impostazioni)"
-no_search_hint = "Attivo, ma questo gioco non ha ricerca: può uscire qualsiasi smazzata"
+on_hint = "Attivo: si cerca una partita dimostrata vincibile; un seed digitato viene distribuito così com'è"
+off_hint = "Disattivo: viene distribuita qualsiasi partita, vincibile o no"
+options_hint = "Attivo: si cerca una partita vincibile, tranne i giochi con regole cambiate (Impostazioni)"
+no_search_hint = "Attivo, ma questo gioco non ha ricerca: può uscire qualsiasi partita"
 
 [low_vision]
 prompt = "Modalità ipovisione? (contrasto 7:1, carte grandi, grassetto)"

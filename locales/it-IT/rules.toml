@@ -20,7 +20,7 @@ tips = "Consigli"
 
 [control]
 navigate = "Muovi il cursore. Su e Giù scelgono anche una carta all'interno della colonna."
-select = "Prendi le carte sotto il cursore, poi premi su una pila di destinazione per posarle."
+select = "Prendi le carte sotto il cursore, poi premi su una pila meta per posarle."
 select_pair = "Scegli una carta libera, poi scegline una seconda per eliminare la coppia."
 back = "Riponi le carte prese, o esci dalla partita."
 stock = "Pesca una carta dal mazzo."
@@ -32,7 +32,7 @@ waste_quick_move = "Invia la carta in cima agli scarti alla sua meta migliore da
 waste_to_here = "Invia la carta in cima agli scarti sulla pila sotto il cursore."
 undo = "Annulla l'ultima mossa."
 hint = "Evidenzia una mossa disponibile."
-winnable = "Chiede al risolutore se la mano, e la partita da qui, si può vincere conoscendo tutte le carte."
+winnable = "Chiede al risolutore se la partita si può vincere da qui conoscendo tutte le carte."
 mouse = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore; clicca sul mazzo per pescare."
 mouse_scorpion = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore. A Scorpione e Vespa, clicca sul mazzo per distribuire."
 
@@ -85,7 +85,7 @@ moves_2 = "Metti una carta in una cella libera per liberare spazio, e riprendila
 moves_3 = "Le fondazioni crescono per seme a partire dall'asso. Le carte non possono più uscirne."
 moves_4 = "Per muovere più carte insieme servono celle libere o, in FreeCell e Baker's Game, colonne vuote. In Eight Off e Seahaven Towers le colonne vuote non aumentano il limite."
 moves_5 = "Una colonna vuota accetta qualsiasi carta o sequenza in FreeCell e Baker's Game, e solo un re o una sequenza con un re in Eight Off e Seahaven Towers."
-tips_1 = "Pianifica in anticipo. Quasi tutte le distribuzioni di FreeCell possono essere vinte; le varianti dello stesso seme vincono meno spesso."
+tips_1 = "Pianifica in anticipo. Quasi tutte le partite di FreeCell possono essere vinte; le varianti dello stesso seme vincono meno spesso."
 tips_2 = "Cerca di non riempire tutte e quattro le celle libere: sono il tuo spazio di manovra."
 tips_2_fewer = "Cerca di non riempire tutte le celle libere: sono il tuo spazio di manovra."
 tips_3 = "Una colonna vuota vale più di una cella libera."
