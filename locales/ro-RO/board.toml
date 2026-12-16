@@ -189,7 +189,7 @@ deals_left = "Împărțiri rămase: {count}"
 [guide]
 title = "Ghid ({key}: ascunde)"
 window_title = "Ghid"
-window_scroll = "{up}/{down}/PgUp/PgDn: derulează"
+window_scroll = "{up}/{down}/{page_up}/{page_down}: derulează"
 window_close = "{key}/{back}: închide"
 game_title = "Joc"
 goal_title = "Scop"

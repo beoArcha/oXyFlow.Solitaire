@@ -4,9 +4,13 @@ Brazilian Portuguese texts in oXySol must use this glossary for consistency.
 
 | English | Brazilian Portuguese | Notes |
 |---|---|---|
+| deal (A), one arrangement | partida | Uma partida com uma semente; `Vencível` significa que dá para vencê-la |
+| deal (B), to deal | distribuir / distribuição | Distribuir cartas, também uma nova fileira no Spider |
+| winnable | vencível | Vencível de forma comprovada; estatísticas: `Vencível` |
 | foundation | fundação | Base de destino do ás ao rei por naipe (Plural: fundações) |
 | tableau / column | coluna | Pilha de jogo na mesa (Plural: colunas) |
 | stock | monte | Pilha de compras / reserva de cartas |
+| turn the stock | virar | Virar o monte (`virar monte`) |
 | waste | descarte | Cartas abertas viradas do monte |
 | free cell | célula livre | Espaço temporário em FreeCell (Plural: células livres) |
 | run | sequência | Sequência ordenada de cartas |
@@ -17,7 +21,11 @@ Brazilian Portuguese texts in oXySol must use this glossary for consistency.
 | win rate | Taxa % | Coluna de estatísticas |
 | best time | Melh. tempo | Coluna de estatísticas abreviada para caber em 100 colunas |
 | fewest moves | Menos jog. | Coluna de estatísticas abreviada para caber em 100 colunas |
-| hints and help | dicas e ajuda | Grupo nas configurações |
+| hints and help | dicas e ajuda | Grupo em Configurações |
+| goal | objetivo | Título do guia e das regras |
+| target | destino | Lugar para onde uma carta carregada pode ir |
+| help | ajuda | Janela de teclas e regras; a dica é uma recomendação de jogada |
+| Settings (the screen) | Configurações | Tela de configurações |
 | target marks | marcas de destino | Indicadores de destinos válidos |
 | quick options | opções rápidas | Painel de opções durante o jogo |
 | face-up / face-down | aberta / oculta | Estado das cartas; virar para cima / virar para baixo |

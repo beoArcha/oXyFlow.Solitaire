@@ -25,7 +25,7 @@ open = "У грі"
 
 [summary]
 game = "Гра"
-played = "Ігри"
+played = "Зіграно"
 won = "Виграші"
 clean = "Чисті"
 rate = "% вигр."

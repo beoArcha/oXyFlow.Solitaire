@@ -156,6 +156,43 @@ fn placeholders_are_replaced() {
 }
 
 #[test]
+fn the_key_names_of_values_are_placeholders_filled_from_help_key() {
+    let cases: [(&str, &[&str]); 4] = [
+        ("board.guide.window_scroll", &["page_up", "page_down"]),
+        ("help.command_line.footer_move", &["page_up", "page_down"]),
+        ("help.game_menu_keys.page", &["page_up", "page_down"]),
+        ("menu.seed.keys", &["backspace", "enter", "esc"]),
+    ];
+    for locale in Locale::ALL {
+        assert!(
+            catalog(locale).contains_key("help.key.backspace"),
+            "{} lacks help.key.backspace",
+            locale.id()
+        );
+        set_locale(locale);
+        for (key, expected) in cases {
+            let raw = t(key);
+            let used = diff::placeholders(&raw);
+            for placeholder in expected {
+                assert!(used.contains(*placeholder), "{} {key}: {raw}", locale.id());
+            }
+            let rendered = t_keys(key);
+            assert!(!rendered.contains('{'), "{} {key}: {rendered}", locale.id());
+            for placeholder in expected {
+                let name_key = format!("help.key.{placeholder}");
+                let name = t(&name_key);
+                assert!(
+                    rendered.contains(name.as_ref()),
+                    "{} {key}: {rendered} lacks {name}",
+                    locale.id()
+                );
+            }
+        }
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
 fn turkish_search_fold_keeps_dotted_and_dotless_i_apart() {
     assert_eq!(
         fold_search("I İ ı i SPİDER", Locale::TrTr),

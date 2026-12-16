@@ -12,7 +12,7 @@ quit = "Salir"
 title = "Elige una partida"
 undo_hint = "{key} o clic activa o desactiva deshacer para la próxima partida"
 slow_search = "{variant}  (la búsqueda puede tardar)"
-no_search = "{variant}  (sin búsqueda de repartos ganables)"
+no_search = "{variant}  (sin búsqueda de partidas ganables)"
 
 [variant]
 klondike_one = "Klondike, 1 carta"

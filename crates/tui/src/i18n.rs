@@ -51,6 +51,25 @@ fn flatten(prefix: &str, table: &toml::Table, out: &mut Catalog) -> Result<(), I
     Ok(())
 }
 
+/// The placeholders that name a key, each read from the matching `help.key.<name>` text.
+const KEY_PLACEHOLDERS: [&str; 15] = [
+    "up",
+    "down",
+    "left",
+    "right",
+    "space",
+    "enter",
+    "esc",
+    "tab",
+    "shift",
+    "ctrl",
+    "page_up",
+    "page_down",
+    "home",
+    "end",
+    "backspace",
+];
+
 /// Builds a catalog from `(area, TOML text)` pairs.
 pub fn parse_catalog<'a>(
     areas: impl IntoIterator<Item = (&'a str, &'a str)>,
@@ -140,6 +159,20 @@ pub fn t(key: &str) -> Cow<'_, str> {
 /// Like [`t`], replacing every `{name}` with the matching value of `params`.
 pub fn tf(key: &str, params: &[(&str, &str)]) -> String {
     substitute(t(key).into_owned(), params)
+}
+
+/// The text for `key` with its key-name placeholders (`{up}`, `{page_up}`, `{backspace}`, …)
+/// replaced by the localized names of `help.key.*`. Other placeholders stay for the caller.
+pub fn t_keys(key: &str) -> String {
+    let mut text = t(key).into_owned();
+    for name in KEY_PLACEHOLDERS {
+        let placeholder = format!("{{{name}}}");
+        if text.contains(&placeholder) {
+            let value = t(&format!("help.key.{name}")).into_owned();
+            text = text.replace(&placeholder, &value);
+        }
+    }
+    text
 }
 
 /// The text counted by `count`: the plural form `<key>_<form>` the current locale's rule picks

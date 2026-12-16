@@ -13,7 +13,7 @@ use super::help;
 use super::scroll;
 use super::tabs::draw_footer_buttons;
 use crate::action::{Action, BoardCommand, Nav};
-use crate::i18n::{t, tf};
+use crate::i18n::{t, t_keys, tf};
 use crate::input::primary_key;
 use crate::layout::{GuideWindowScale, InterfaceSize};
 use crate::mouse;
@@ -147,10 +147,7 @@ pub fn draw(
         state.metrics(text.height),
         ctx,
     );
-    let scroll = tf(
-        "board.guide.window_scroll",
-        &[("up", &key_name(Nav::Up)), ("down", &key_name(Nav::Down))],
-    );
+    let scroll = t_keys("board.guide.window_scroll");
     let close = tf(
         "board.guide.window_close",
         &[

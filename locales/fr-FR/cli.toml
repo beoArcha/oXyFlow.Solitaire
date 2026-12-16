@@ -3,7 +3,7 @@
 version = "oXySol {version}"
 version_legal = "Copyright (c) {year} {authors}. Licence {license}."
 help = """
-oXySol: Le solitaire de bureau ultime pour le terminal
+oXySol : Le solitaire de bureau ultime pour le terminal
 
 Utilisation : oxysol [options]
 
@@ -21,7 +21,7 @@ Jeu :
   --seed <u64>                 choisir directement une partie pour cette graine
 
 Performances :
-  --priority <niveau>          priorité du processus, prime sur le réglage :
+  --priority <niveau>          priorité du processus, prime sur le paramètre :
                                highest, high, normal, low, lowest
 
 Fenêtre :

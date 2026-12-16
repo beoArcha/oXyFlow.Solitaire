@@ -190,7 +190,7 @@ deals_left = "Repartos restantes: {count}"
 [guide]
 title = "Guía ({key}: ocultar)"
 window_title = "Guía"
-window_scroll = "{up}/{down}/PgUp/PgDn: mover"
+window_scroll = "{up}/{down}/{page_up}/{page_down}: mover"
 window_close = "{key}/{back}: cerrar"
 game_title = "Juego"
 goal_title = "Objetivo"

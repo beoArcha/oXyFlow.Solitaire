@@ -67,7 +67,7 @@ terminal_keys = "Ctrl +/-/0"
 terminal_text = "Terminalzoom (på Mac: Cmd)"
 
 [game_menu_keys]
-page = "PgUp / PgDn"
+page = "{page_up} / {page_down}"
 home_end = "Home / End"
 search = "/"
 winnable = "w"
@@ -127,7 +127,7 @@ command_line = "Kommandoraden"
 
 [command_line]
 footer_tab = "{key}: nästa flik"
-footer_move = "{up}/{down}/PgUp/PgDn: bläddra"
+footer_move = "{up}/{down}/{page_up}/{page_down}: bläddra"
 footer_close = "{back}: stäng"
 
 [key]
@@ -138,6 +138,7 @@ right = "Höger"
 space = "Blanksteg"
 enter = "Enter"
 esc = "Esc"
+backspace = "Backsteg"
 tab = "Tab"
 shift = "Shift"
 ctrl = "Ctrl"

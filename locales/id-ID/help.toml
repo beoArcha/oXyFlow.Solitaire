@@ -67,7 +67,7 @@ terminal_keys = "Ctrl +/-/0"
 terminal_text = "Zum terminal (Mac: Cmd)"
 
 [game_menu_keys]
-page = "PgUp / PgDn"
+page = "{page_up} / {page_down}"
 home_end = "Home / End"
 search = "/"
 winnable = "w"
@@ -127,7 +127,7 @@ command_line = "Baris perintah"
 
 [command_line]
 footer_tab = "{key}: tab berikutnya"
-footer_move = "{up}/{down}/PgUp/PgDn: gulir"
+footer_move = "{up}/{down}/{page_up}/{page_down}: gulir"
 footer_close = "{back}: tutup"
 
 [key]
@@ -138,6 +138,7 @@ right = "Kanan"
 space = "Spasi"
 enter = "Enter"
 esc = "Esc"
+backspace = "Backspace"
 tab = "Tab"
 shift = "Shift"
 ctrl = "Ctrl"

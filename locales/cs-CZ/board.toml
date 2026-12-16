@@ -189,7 +189,7 @@ deals_left = "Zbývá rozdání: {count}"
 [guide]
 title = "Průvodce ({key}: skrýt)"
 window_title = "Průvodce"
-window_scroll = "{up}/{down}/PgUp/PgDn: posunout"
+window_scroll = "{up}/{down}/{page_up}/{page_down}: posunout"
 window_close = "{key}/{back}: zavřít"
 game_title = "Hra"
 goal_title = "Cíl"

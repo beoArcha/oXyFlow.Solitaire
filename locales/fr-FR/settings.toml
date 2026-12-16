@@ -1,7 +1,7 @@
 # Strings of the settings area.
 
 [row]
-klondike_passes = "Klondike : passages du talon"
+klondike_passes = "Klondike : passages de la pioche"
 klondike_empty_column = "Klondike : colonne vide"
 spider_deal = "Spider : règle de donne"
 freecell_cells = "FreeCell : cellules libres"
@@ -77,7 +77,7 @@ russian = "Russe"
 portuguese = "Portugais"
 
 [desc]
-klondike_passes = "Combien de fois le talon peut être parcouru. S'applique à la prochaine partie de Klondike ; seul Illimité a la recherche de donnes gagnables."
+klondike_passes = "Combien de fois la pioche peut être parcourue. S'applique à la prochaine partie de Klondike ; seul Illimité a la recherche de donnes gagnables."
 klondike_empty_column = "Ce qui peut aller sur une colonne vide. S'applique à la prochaine partie de Klondike ; seul Roi seulement a la recherche de donnes gagnables."
 spider_deal = "Si une rangée peut être donnée avec une colonne vide. S'applique à la prochaine partie de Spider ; seule la valeur par défaut a la recherche."
 freecell_cells = "Nombre de cellules libres dans FreeCell et Baker's Game (1 à 4). S'applique à la prochaine partie ; seule la valeur 4 a la recherche."
@@ -293,7 +293,7 @@ note = "Aperçu. En quittant cet écran, on demande si les changements sont cons
 position = "ligne {row} sur {total}"
 
 [confirm]
-keep_interface = "Conserver les réglages modifiés ?"
+keep_interface = "Conserver les paramètres modifiés ?"
 clear_history = "Effacer tout l'historique des parties, les statistiques, les graines jouées et les vérifications ? La partie en cours est conservée. Action irréversible."
 
 [face]

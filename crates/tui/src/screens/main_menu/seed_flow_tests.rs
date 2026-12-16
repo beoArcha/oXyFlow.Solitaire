@@ -6,7 +6,7 @@
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
 use crate::app::Screen;
-use crate::i18n::{Locale, set_locale, t, tf};
+use crate::i18n::{Locale, set_locale, t, t_keys, tf};
 use crate::input::Input;
 use crate::screens::variant_label_key;
 use crate::settings::Settings;
@@ -255,7 +255,7 @@ fn every_seed_page_fits_in_every_locale_at_100_by_30_and_100_by_60() {
             h.press(KeyCode::Enter);
             let text = h.text();
             assert!(
-                text.contains(&t("menu.seed.keys").into_owned()),
+                text.contains(&t_keys("menu.seed.keys")),
                 "{locale:?} {height}\n{text}"
             );
             set_locale(Locale::EnUs);
