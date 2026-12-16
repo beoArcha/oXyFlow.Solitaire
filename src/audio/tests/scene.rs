@@ -31,6 +31,7 @@ fn electro_switch_controls_the_electro_piece() {
 
 #[cfg(feature = "audio")]
 mod runner_scene_tests {
+    use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex, PoisonError};
 
     use oxysol_audio::player::device::{
@@ -293,5 +294,75 @@ mod runner_scene_tests {
         runner.start_sample(SoundSample::Overall);
         assert!(runner.sample_playing());
         assert_eq!(runner.playing_piece(), None, "Overall names no piece");
+    }
+
+    struct FailOnceOpener {
+        attempts: Arc<AtomicUsize>,
+        render: Arc<Mutex<Option<RenderCallback>>>,
+    }
+
+    impl AudioOpener for FailOnceOpener {
+        type Stream = DummyStream;
+        fn open(
+            &mut self,
+            prepare: &mut dyn FnMut(u32) -> Result<RenderCallback, PlayerError>,
+            _on_error: ErrorCallback,
+        ) -> Result<(u32, Self::Stream), PlayerError> {
+            if self.attempts.fetch_add(1, Ordering::Relaxed) == 0 {
+                return Err(PlayerError::NoDevice);
+            }
+            let cb = prepare(RATE)?;
+            *self.render.lock().unwrap_or_else(PoisonError::into_inner) = Some(cb);
+            Ok((RATE, DummyStream))
+        }
+    }
+
+    #[test]
+    fn pieces_are_kept_across_ticks_until_the_library_changes_and_appear_when_it_loads() {
+        let slot = Arc::new(Mutex::new(None));
+        let player = Player::start_with(
+            CaptureOpener {
+                render: Arc::clone(&slot),
+            },
+            loader(),
+            3,
+        );
+        let mut runner = RunnerAudio::new(player, 0);
+        let expected = runner.pieces().to_vec();
+        let pointer = runner.pieces().as_ptr();
+        assert!(!expected.is_empty());
+        for _ in 0..50 {
+            runner.tick(std::time::Instant::now());
+        }
+        assert_eq!(runner.pieces(), expected.as_slice());
+        assert_eq!(runner.pieces().as_ptr(), pointer, "the list was rebuilt");
+
+        let attempts = Arc::new(AtomicUsize::new(0));
+        let delayed_slot = Arc::new(Mutex::new(None));
+        let player = Player::start_with(
+            FailOnceOpener {
+                attempts: Arc::clone(&attempts),
+                render: Arc::clone(&delayed_slot),
+            },
+            loader(),
+            3,
+        );
+        let mut runner = RunnerAudio::new(player, 0);
+        assert!(runner.pieces().is_empty());
+        for _ in 0..5000 {
+            runner.tick(std::time::Instant::now());
+            if !runner.pieces().is_empty() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        assert!(attempts.load(Ordering::Relaxed) >= 2);
+        assert!(!runner.pieces().is_empty());
+        assert!(
+            runner
+                .pieces()
+                .iter()
+                .all(|piece| !piece.title.trim().is_empty() && !piece.length.is_zero())
+        );
     }
 }

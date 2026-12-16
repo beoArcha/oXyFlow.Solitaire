@@ -11,6 +11,8 @@ mod step;
 
 use std::collections::BTreeMap;
 #[cfg(feature = "audio")]
+use std::sync::Arc;
+#[cfg(feature = "audio")]
 use std::time::Instant;
 
 #[cfg(feature = "audio")]
@@ -208,6 +210,7 @@ struct RunnerAudio<S: AudioStream = CpalStream> {
     music_place: MusicPlace,
     sample_turn: u64,
     pieces: Vec<PieceInfo>,
+    pieces_library: Option<Arc<oxysol_audio::Library>>,
     playing_piece: Option<String>,
 }
 
@@ -228,9 +231,10 @@ fn translate_pieces(library: &oxysol_audio::Library) -> Vec<PieceInfo> {
 #[cfg(feature = "audio")]
 impl<S: AudioStream + 'static> RunnerAudio<S> {
     fn new(player: Player<S>, first_sample: u64) -> Self {
-        let pieces = player
-            .library()
-            .map_or_else(Vec::new, |library| translate_pieces(library));
+        let pieces_library = player.library().cloned();
+        let pieces = pieces_library
+            .as_deref()
+            .map_or_else(Vec::new, translate_pieces);
         Self {
             player,
             last_style: DEFAULT_STYLE.to_owned(),
@@ -238,15 +242,31 @@ impl<S: AudioStream + 'static> RunnerAudio<S> {
             music_place: MusicPlace::InGameOnly,
             sample_turn: first_sample,
             pieces,
+            pieces_library,
             playing_piece: None,
         }
     }
 
+    fn library_changed(&self) -> bool {
+        match (&self.pieces_library, self.player.library()) {
+            (Some(cached), Some(live)) => !Arc::ptr_eq(cached, live),
+            (None, None) => false,
+            _ => true,
+        }
+    }
+
     fn sync_pieces(&mut self) {
-        self.pieces = self
-            .player
-            .library()
-            .map_or_else(Vec::new, |library| translate_pieces(library));
+        let library = self.player.library().cloned();
+        let unchanged = match (&self.pieces_library, &library) {
+            (Some(cached), Some(live)) => Arc::ptr_eq(cached, live),
+            (None, None) => true,
+            _ => false,
+        };
+        if unchanged {
+            return;
+        }
+        self.pieces = library.as_deref().map_or_else(Vec::new, translate_pieces);
+        self.pieces_library = library;
     }
 
     fn has_main_menu(&self) -> bool {
@@ -291,7 +311,6 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
     }
 
     fn start_sample(&mut self, sample: SoundSample) {
-        self.sync_pieces();
         let Some(library) = self.player.library().cloned() else {
             self.playing_piece = None;
             return;
@@ -350,7 +369,9 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
         if !had_library && self.player.library().is_some() {
             self.sync_scene();
         }
-        self.sync_pieces();
+        if self.library_changed() {
+            self.sync_pieces();
+        }
     }
 }
 
