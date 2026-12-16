@@ -18,15 +18,16 @@ fn direct_steps_are_the_engine_moves() {
             let position = make(game).unwrap();
             let mut steps = StepBuf::new();
             position.direct(&mut steps);
+            let lens = position.columns.lens();
             let model = steps
                 .iter()
                 .filter_map(|step| position.engine_move(step))
-                .map(|mv| normalized(mv, &position.len, None))
+                .map(|mv| normalized(mv, &lens, None))
                 .collect();
             let engine = game
                 .legal_moves()
                 .into_iter()
-                .map(|mv| normalized(mv, &position.len, None))
+                .map(|mv| normalized(mv, &lens, None))
                 .collect();
             same_moves(
                 model,
@@ -82,8 +83,11 @@ fn a_complete_run_is_collected_and_uncovers_a_face_down_card() {
     let mut position = Position::from_piles(&piles).unwrap();
     position.move_run(1, 0, 1);
     assert_eq!(position.removed, 1);
-    assert_eq!((position.len[0], position.hidden[0]), (1, 0));
-    assert_eq!(position.len[1], 0);
+    assert_eq!(
+        (position.columns.len(0), position.columns.hidden(0)),
+        (1, 0)
+    );
+    assert_eq!(position.columns.len(1), 0);
 }
 
 #[test]

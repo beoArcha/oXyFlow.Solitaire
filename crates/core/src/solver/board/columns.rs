@@ -13,20 +13,33 @@ pub(in crate::solver) struct Columns<const COLUMNS: usize, const DEPTH: usize> {
 }
 
 impl<const COLUMNS: usize, const DEPTH: usize> Columns<COLUMNS, DEPTH> {
-    /// `None` when a column holds more than `DEPTH` cards.
-    pub(in crate::solver) fn from_piles(piles: &[PileSnapshot]) -> Option<Self> {
-        const { assert!(DEPTH <= u8::MAX as usize) };
-        let mut columns = Self {
+    pub(in crate::solver) fn empty() -> Self {
+        Self {
             cards: [[NONE; DEPTH]; COLUMNS],
             len: [0; COLUMNS],
             hidden: [0; COLUMNS],
-        };
+        }
+    }
+
+    /// `None` when a column holds more than `DEPTH` cards.
+    pub(in crate::solver) fn from_piles(piles: &[PileSnapshot]) -> Option<Self> {
+        const { assert!(DEPTH <= u8::MAX as usize) };
+        let mut columns = Self::empty();
         for column in 0..COLUMNS {
             let cards = face::cards_of(piles, tableau(column));
             columns.len[column] = fill(&mut columns.cards[column], cards)?;
             columns.hidden[column] = hidden_count(cards)?;
         }
         Some(columns)
+    }
+
+    pub(in crate::solver) fn len(&self, column: usize) -> usize {
+        usize::from(self.len[column])
+    }
+
+    #[cfg(test)]
+    pub(in crate::solver) fn lens(&self) -> [usize; COLUMNS] {
+        self.len.map(usize::from)
     }
 
     pub(in crate::solver) fn cards(&self, column: usize) -> &[Face] {
@@ -45,6 +58,22 @@ impl<const COLUMNS: usize, const DEPTH: usize> Columns<COLUMNS, DEPTH> {
         self.len[column] == 0
     }
 
+    pub(in crate::solver) fn first_empty(&self) -> Option<usize> {
+        self.len.iter().position(|&len| len == 0)
+    }
+
+    pub(in crate::solver) fn empty_count(&self) -> usize {
+        self.len.iter().filter(|&&len| len == 0).count()
+    }
+
+    pub(in crate::solver) fn total_cards(&self) -> usize {
+        self.len.iter().map(|&len| usize::from(len)).sum()
+    }
+
+    pub(in crate::solver) fn total_hidden(&self) -> usize {
+        self.hidden.iter().map(|&hidden| usize::from(hidden)).sum()
+    }
+
     pub(in crate::solver) fn top(&self, column: usize) -> Option<Face> {
         self.cards(column).last().copied()
     }
@@ -56,8 +85,27 @@ impl<const COLUMNS: usize, const DEPTH: usize> Columns<COLUMNS, DEPTH> {
 
     /// Removes the top card of `column` and turns over the card it uncovers.
     pub(in crate::solver) fn pop(&mut self, column: usize) {
-        self.len[column] -= 1;
+        self.drop_top(column, 1);
+    }
+
+    /// Removes the top `count` cards of `column` and turns over the card they uncover.
+    pub(in crate::solver) fn drop_top(&mut self, column: usize, count: u8) {
+        self.len[column] -= count;
         self.turn_over(column);
+    }
+
+    #[cfg(test)]
+    pub(in crate::solver) fn set_hidden_for_test(&mut self, column: usize, hidden: u8) {
+        self.hidden[column] = hidden;
+    }
+
+    #[cfg(test)]
+    pub(in crate::solver) fn mut_card_for_test(
+        &mut self,
+        column: usize,
+        index: usize,
+    ) -> &mut Face {
+        &mut self.cards[column][index]
     }
 
     /// Moves the top `count` cards in their order and turns over the card they uncover.
