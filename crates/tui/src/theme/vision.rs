@@ -125,6 +125,9 @@ fn red_green(id: ThemeId, token: Token) -> Option<Swatch> {
         Token::FocusBg if light => Some(swatch(0, 96, 152, Color::Blue)),
         Token::FocusBg => Some(swatch(245, 232, 80, Color::Yellow)),
         Token::Error if light => Some(swatch(176, 56, 0, Color::Red)),
+        Token::Error if id == ThemeId::HighContrast => {
+            Some(swatch(255, 168, 92, Color::LightMagenta))
+        }
         Token::Error => Some(swatch(255, 168, 92, Color::LightRed)),
         Token::Success if light => Some(swatch(0, 96, 152, Color::Blue)),
         Token::Success => Some(swatch(110, 205, 255, Color::LightCyan)),
@@ -157,17 +160,20 @@ fn red_green(id: ThemeId, token: Token) -> Option<Swatch> {
 fn tritanopia(id: ThemeId, token: Token) -> Option<Swatch> {
     let light = id == ThemeId::Light;
     match token {
-        Token::Accent if light => Some(swatch(0, 110, 104, Color::Cyan)),
+        Token::Accent if light => Some(swatch(0, 110, 104, Color::Blue)),
         Token::Accent => Some(swatch(95, 230, 220, Color::LightCyan)),
         Token::BorderFocus if light => None,
         Token::BorderFocus => Some(swatch(255, 192, 182, Color::LightRed)),
         Token::FocusFg if light => Some(swatch(255, 255, 255, Color::White)),
         Token::FocusFg => Some(swatch(16, 18, 24, Color::Black)),
-        Token::FocusBg if light => Some(swatch(0, 110, 104, Color::Cyan)),
-        Token::FocusBg => Some(swatch(255, 192, 182, Color::LightRed)),
+        Token::FocusBg if light => Some(swatch(0, 110, 104, Color::Blue)),
+        Token::FocusBg => Some(swatch(255, 192, 182, Color::LightMagenta)),
         Token::Error if light => Some(swatch(184, 24, 48, Color::Red)),
+        Token::Error if id == ThemeId::HighContrast => {
+            Some(swatch(255, 158, 158, Color::LightMagenta))
+        }
         Token::Error => Some(swatch(255, 158, 158, Color::LightRed)),
-        Token::Success if light => Some(swatch(0, 118, 96, Color::Green)),
+        Token::Success if light => Some(swatch(0, 118, 96, Color::Blue)),
         Token::Success => Some(swatch(80, 235, 195, Color::LightGreen)),
         Token::CardRed if light => Some(swatch(180, 20, 40, Color::Red)),
         Token::CardRed if id == ThemeId::HighContrast => Some(swatch(160, 0, 20, Color::Red)),
@@ -247,6 +253,8 @@ fn remap_monochrome(id: ThemeId, palette: Palette) -> Palette {
     if id == ThemeId::Light {
         gray.error = swatch(64, 64, 64, Color::DarkGray);
         gray.success = swatch(108, 108, 108, Color::DarkGray);
+        let [r, g, b] = gray.border.rgb;
+        gray.border = swatch(r, g, b, Color::DarkGray);
     } else {
         gray.error = swatch(186, 186, 186, Color::Gray);
         gray.success = swatch(238, 238, 238, Color::White);

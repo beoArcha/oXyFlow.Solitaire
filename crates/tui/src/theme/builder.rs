@@ -37,7 +37,14 @@ pub(super) fn assemble(
     custom: Option<Palette>,
 ) -> Theme {
     let target = text_target(id, low_vision);
-    let resolved = resolve::resolve_palette(&palette, depth, target);
+    let named_fit = (depth == ColorDepth::Ansi16 && low_vision).then_some(
+        if vision == ColorVision::Monochrome {
+            resolve::NamedFit::Grayscale
+        } else {
+            resolve::NamedFit::All
+        },
+    );
+    let resolved = resolve::resolve_palette(&palette, depth, target, named_fit);
     let resolved_suits = face::resolved_suits(&palette, &resolved, vision, depth, target);
     Theme {
         id,
