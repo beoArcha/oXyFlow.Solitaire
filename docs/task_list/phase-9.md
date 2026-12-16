@@ -12,10 +12,11 @@ Exit criteria:
 - the release files and installers, P8-18 to P8-21, the build scripts P8-24, the download page P8-25, the generated player pages P9-32 and the player site P7-02 are DONE (decisions T-57, T-61, T-68 and T-93);
 - the solvers of the Scorpion family and of Canfield, P9-27 and P9-28, are DONE (decision T-82);
 - the winnable check says how hard the win is, P9-26 (decision T-67);
+- the fixes of the architecture, error and logging reviews, P9-34 to P9-48, are DONE (decisions T-95 to T-97);
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
-Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, and are done before the terminal matrix. The player pages P9-32 → P7-02 wait for none of them and may run at any time (T-93). The music player first, P9-30 → P9-31, so that each new piece can be heard in full (T-86); then P8-32 and P8-05, so that the test plan knows them; the test plan; the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
+Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, and are done before the terminal matrix. The player pages P9-32 → P7-02 wait for none of them and may run at any time (T-93). The fixes of the three reviews, P9-34 to P9-48, may also run at any time, in the order of their dependencies; the cycle check P9-39 goes early, so that no new cycle comes in (T-97). The music player first, P9-30 → P9-31, so that each new piece can be heard in full (T-86); then P8-32 and P8-05, so that the test plan knows them; the test plan; the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
 
 Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E scenarios, DRAFT until P7-01 of phase 8 is merged; they may then run at any time). M-30 to M-33 are replaced by P9-32, P7-02 and P8-25 (T-93).
 
@@ -624,6 +625,230 @@ wait for no installer.
 - **Acceptance:** both themes selectable and remembered; the contrast tests of all three depths pass for them, with every
   colour-vision mode and low vision, and any 16-color pair that cannot pass is in the exception list of O-189 with its
   reason; pictures of the board in both themes in the PR; the names in every offered locale.
+
+## Fixes from the three reviews (2026-12-16)
+
+The architecture review P8-13 (`docs/tech/code-review.md`), the error review P8-43 (`docs/tech/error-review.md`) and the
+logging review P8-44 (`docs/tech/logging-review.md`) proposed these fixes. The owner accepted all of them and every contract
+change they need (T-95, T-96, T-97). None is urgent, so they wait for phase 9. Each card names the section of its review, which has the places, the
+causes and the smallest fix; the card does not repeat them. A card that changes a crate does not run beside a clean-code
+card of the same crate (P8-14 to P8-16). Two cards that share a file run one after the other, in the order of their
+dependencies.
+
+### P9-34 — The stock tells why it is blocked, and the interface asks `Session` instead of replaying
+
+- **Owner:** Small
+- **Priority:** P3. From P8-13, proposal 1 (`code-review.md`, section 2.1). Contract change accepted (T-95).
+- **Depends on:** —
+- **Decision:** T-95
+- **Files:** `crates/core/src/session.rs`, `crates/core/src/games/pyramid/rules.rs`, `crates/core/src/games/pyramid/tests/**`,
+  `crates/tui/src/screens/board/{moves_reasons,play_code}.rs`, `docs/tech/architecture.md` (the `Session` contract), tests
+- **Scope:**
+  - Pyramid says `PassesExhausted` when the waste is not empty and no pass is left, as Klondike does, and `StockEmpty` when
+    both are empty.
+  - `Session::probe(&self, mv: Move) -> Result<(), MoveError>` tries a move on a copy and changes nothing.
+  - `moves_reasons.rs` and `play_code.rs` ask `probe`. `passes_used_up` and every `Session::restore` replay used as a probe
+    go, and with them the silently dropped `RestoreError` of P8-43 finding F-09.
+- **Acceptance:** Golf, TriPeaks, Yukon and a Pyramid with an empty waste say "stock empty" on a blocked stock; a Pyramid
+  without passes says "passes exhausted"; no `Session::restore` is left in `moves_reasons.rs`; tests for each case.
+
+### P9-35 — Storage answers one game and the best win without reading the whole history
+
+- **Owner:** Small
+- **Priority:** P3. From P8-13, proposal 2 (`code-review.md`, section 2.3). Contract change accepted (T-95).
+- **Depends on:** —
+- **Decision:** T-95
+- **Files:** `crates/tui/src/storage.rs`, `crates/tui/src/storage/memory.rs`, `src/storage/**`,
+  `crates/tui/src/app/{persist,records}.rs`, `docs/tech/architecture.md` (the `Storage` contract), tests
+- **Scope:** `Storage::game_counters(id)` and `Storage::best_win(variant, undo_allowed, exclude_id)`, answered by one SQL
+  query each in SQLite. `App::stored_counters` and `App::personal_best` use them and no longer call `history()`.
+- **Acceptance:** SQLite and the memory storage give the same answers in one test over soft-deleted rows, unfinished and lost
+  games and `exclude_id`; neither function of `App` calls `history()`.
+
+### P9-36 — No cycles between `screens`, `solver`, `action` and `app`
+
+- **Owner:** Small
+- **Priority:** P3. From P8-13, proposal 4 (`code-review.md`, sections 2.4 and 2.5).
+- **Depends on:** —
+- **Files:** `crates/tui/src/{solver,action}.rs`, `crates/tui/src/screens/{mod,variant_ui}.rs`,
+  `crates/tui/src/screens/board/{mod,commands}.rs`, `crates/tui/src/app/{screen,modal}.rs`, the exception list of P9-39 if it is
+  merged, tests
+- **Scope:** `slow_to_prove` moves into `solver.rs` and leaves `VariantUi`; `Screen` moves out of `app` into `action.rs` or a
+  leaf module; `screens/board` asks for a dialog with an `Effect` and no longer builds `Modal` itself.
+- **Acceptance:** `solver.rs` imports nothing from `screens`, `action.rs` nothing from `app`, and `screens/**` does not import
+  `app::Modal`; the entries of these cycles leave the exception list of P9-39 if it exists.
+
+### P9-37 — No cycles in the visual settings and between the sound library and engine
+
+- **Owner:** Small
+- **Priority:** P3. From P8-13, proposal 5 (`code-review.md`, section 2.6).
+- **Depends on:** —
+- **Files:** `crates/tui/src/{settings,card_style,glyphs}.rs`, `crates/tui/src/theme/mod.rs`,
+  `crates/audio/src/{library,engine}.rs`, `crates/audio/src/clip.rs` (new), the exception list of P9-39 if it is merged, tests
+- **Scope:** `ColorVision`, `TableColour`, `CardBack` and `CardFaceTint` move to `theme`, `GlyphMode` to `glyphs`, and
+  `settings` re-exports them so that saved names stay. `Clip` moves to a leaf module that `library` and `engine` both use.
+- **Acceptance:** an old settings file reads the same (a test with a file from before); the sound tests pass; the entries of
+  these cycles leave the exception list of P9-39 if it exists.
+
+### P9-38 — The board windows get plain views instead of `BoardScreen`
+
+- **Owner:** Medium
+- **Priority:** P3. From P8-13, proposal 3 (`code-review.md`, section 2.2).
+- **Depends on:** P9-36
+- **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/widgets/guide/**`, `crates/tui/src/screens/board/**`,
+  `crates/tui/src/screens/game_ui.rs`, the exception list of P9-39 if it is merged, tests
+- **Scope:** the guide, the quick options and the win window take small views (`GuideContent`, `QuickBoardView`,
+  `WinSummary`), as `MovesWindow` already does. The board entries and the stock label move to a leaf module below
+  `screens` and `widgets`. If a module path cited in `architecture.md` or `game-rules.md` changes, the PR updates it.
+- **Acceptance:** nothing in `widgets/**` imports `screens::board`; the window tests build views, not `BoardScreen`; the real
+  screens over `--dev-bridge` look as before.
+
+### P9-39 — A check for cycles between crates and modules
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-16; replaces P8-13 proposal 6.
+- **Depends on:** —
+- **Decision:** T-97
+- **Files:** `tests/architecture/**` or `xtask/src/lint/**` (the implementer picks the one whose source reader already skips
+  comments, strings and test code), a data-only exception file next to it (new), `docs/tech/architecture.md` (one line
+  about the check), tests
+- **Scope:**
+  - A **module is its path**, not its file: `screens.rs`, `screens/mod.rs` and an inline `mod screens { }` are all
+    `crate::screens`. The graph is built from `use crate::…` and full `crate::…` paths; test code does not count.
+  - **Three levels:** a cycle between crates (through `dev-dependencies` too) or an edge against the direction in
+    `AGENTS.md` is an **error**; a cycle between top-level modules of one crate (`crate::screens` ↔ `crate::widgets`) is a
+    **warning**; a cycle inside one top-level module (`screens::board` ↔ `screens::settings`) is **info** and is only
+    printed.
+  - A warning fails the check unless it is in the exception list. Each entry names its cycle, a reason and the card that
+    removes it (P9-36, P9-37, P9-38 or P9-48). An entry whose cycle is gone also fails the check, so the list only shrinks.
+- **Acceptance:** tests with a small graph for each level, for a listed and a stale exception and for test code that is
+  ignored; on today's code the check passes with the known cycles listed and nothing else.
+
+### P9-40 — Alerts wait in a queue, and a failed save after a win is shown
+
+- **Owner:** Small
+- **Priority:** P3. From P8-43, PR-1 (`error-review.md`, findings F-01, F-03 and the flag of F-04).
+- **Depends on:** —
+- **Files:** `crates/tui/src/app/**` (`build.rs`, `persist.rs`, `effects/settings.rs`, the modal handling), tests
+- **Scope:** `App` keeps a queue of alerts and shows the next one when a dialog closes. The startup alerts, `note_write` and
+  `persist_settings` push into it instead of dropping an alert or closing an open win or quick-options window.
+  `write_failed` resets after a successful write, as the settings flag already does.
+- **Acceptance:** tests that fail before the fix: a failed write at a win shows its alert after the win window; two startup
+  errors give two alerts; a failed settings save while the quick options are open keeps them open; a write that fails,
+  recovers and fails again alerts twice.
+
+### P9-41 — A solver or sound thread that dies does not leave the game waiting
+
+- **Owner:** Small
+- **Priority:** P3. From P8-43, PR-2 (`error-review.md`, findings F-05 and F-06).
+- **Depends on:** —
+- **Files:** `src/solver.rs`, `src/solver/**`, `crates/audio/src/player.rs`, `crates/audio/src/player/{worker,reopen}.rs`, tests
+- **Scope:** the solver worker remembers the questions in flight and, when its thread is gone, answers each of them with
+  Unknown and logs one warning. The sound reopen worker tells "nothing yet" from "gone", stops asking once it is gone and
+  starts only after the library loaded.
+- **Acceptance:** tests that fail before the fix: a search for a winnable deal ends when the solver thread panics; the reopen
+  worker logs once and stops when its thread is gone.
+
+### P9-42 — Clearing the history that fails says so
+
+- **Owner:** Small
+- **Priority:** P3. From P8-43, PR-5 (`error-review.md`, finding F-04). New text accepted (T-95).
+- **Depends on:** P9-40
+- **Decision:** T-95
+- **Files:** `crates/tui/src/app/effects/navigation.rs`, `locales/*/common.toml` (a new key `common.error.clear_history`
+  in every locale), `crates/tui/src/screens/settings/tests/**`
+- **Scope:** a failed clear of the history says that the history could not be deleted and is still there, instead of the
+  text about saving the game. The other locales get the text like any new key.
+- **Acceptance:** the test of a failed clear expects the new key; every offered locale fits at 100 × 30.
+
+### P9-43 — A damaged database: the game starts with an empty one and says where the old one went
+
+- **Owner:** Small
+- **Priority:** P3. From P8-43, PR-6 (`error-review.md`, finding F-02). Contract change accepted (T-95).
+- **Depends on:** P9-40
+- **Decision:** T-95
+- **Files:** `src/storage/open.rs`, `src/main.rs`, `crates/tui/src/app/build.rs`, `locales/*/common.toml` (a new key),
+  `docs/tech/architecture.md` (the storage contract), `tests/integration/sqlite_storage/**`
+- **Scope:** a corrupt `oxysol.db` is still renamed to `oxysol.db.corrupt`, but the same start then opens a new empty
+  database and shows an alert through the queue of P9-40: the old data was damaged, set aside under that name, and the
+  game starts fresh. Other open errors (I/O, an incompatible version, the backend) stay fatal as today.
+- **Acceptance:** an integration test: a damaged file gives a running game with the alert and a `.corrupt` file beside the new
+  database; a second start shows no alert; the contract text says the same.
+
+### P9-44 — The log keeps the last run: two files of 512 KiB
+
+- **Owner:** Small
+- **Priority:** P3. From P8-44, PR-1 (`logging-review.md`, findings L-14 and L-07). Contract change accepted (T-96).
+- **Depends on:** —
+- **Decision:** T-96
+- **Files:** `src/paths.rs`, `src/logging.rs`, `src/panic_hook.rs`, `src/main.rs`, `tests/e2e/**`, `docs/tech/architecture.md`
+  (the log contract), tests
+- **Scope:** each start moves a non-empty `oxysol.log` to `oxysol.prev.log`; during a run `oxysol.log` rotates the same way at
+  512 KiB, so both together stay under 1 MiB. A relaunch of the same run appends. The panic hook writes through the same
+  writer, restores the terminal only on the main thread, and uses the format of the other lines.
+- **Acceptance:** an end-to-end test: a run that panics, then a second start, and `oxysol.prev.log` still holds the start and
+  the panic of the first; a unit test that writing more than 512 KiB keeps each file at most 512 KiB.
+
+### P9-45 — The log names no user paths
+
+- **Owner:** Small
+- **Priority:** P3. From P8-44, PR-2 and section 5 (`logging-review.md`, finding L-15).
+- **Depends on:** —
+- **Decision:** T-96
+- **Files:** `src/main.rs`, `src/new_window.rs`, `src/snapshot/file.rs`, `src/dev_bridge/images.rs`, `src/theme.rs`,
+  `crates/tui/src/app/build.rs`, `crates/audio/src/**` (the backend messages), `tests/e2e/**`
+- **Scope:** the start logs the storage mode (home override, portable or standard) instead of the data folder, and other
+  lines name a file without its folder. The text of an audio backend error, which can name a device, goes to `debug`;
+  `warn` keeps only its kind.
+- **Acceptance:** an end-to-end test that the data folder does not appear in `oxysol.log`; the portable test checks the mode
+  instead of the path.
+
+### P9-46 — The log says what broke
+
+- **Owner:** Small
+- **Priority:** P3. From P8-44, PR-3 (`logging-review.md`, findings L-01 to L-06, L-08 and L-13). Change of T-24 accepted (T-96).
+- **Depends on:** P9-41, P9-44
+- **Decision:** T-96
+- **Files:** `src/main.rs`, `src/priority.rs`, `src/solver.rs`, `src/console/{card_font,font}.rs`,
+  `crates/tui/src/app/{build,effects/lifecycle,effects/navigation}.rs`, `crates/tui/src/i18n.rs`, `crates/tui/src/app/deals.rs`,
+  `docs/tech/architecture.md` (the log levels), tests
+- **Scope:**
+  - Errors are logged with their whole chain of causes, not only the top line.
+  - At `info`: a short start summary (a saved game or not, the sound state, the terminal and glyph mode, the card font), a
+    resumed or finished game, a non-default process priority, and a summary of a winnable search.
+  - At `warn`: a fallback of the sound or card style, and a solve slower than a named limit.
+- **Acceptance:** for each of the five faults of the review, a test or a log captured in the PR shows the cause at `info`; a
+  test that a restore error keeps its cause in the log.
+
+### P9-47 — The log says each thing once, at the right level, with the same field names
+
+- **Owner:** Small
+- **Priority:** P3. From P8-44, PR-4 (`logging-review.md`, findings L-09 to L-12 and L-16) and P8-43, PR-3 and PR-4
+  (`error-review.md`, findings F-07 and F-08).
+- **Depends on:** P9-40, P9-46
+- **Files:** `src/console/{display,sizing,card_font,font}.rs`, `src/console/sizing/win.rs`, `src/dev_bridge/{entry,script}.rs`,
+  `src/main.rs`, `crates/tui/src/app/{display,effects/navigation}.rs`, `crates/tui/src/card_style.rs`,
+  `crates/audio/src/player/{loss,active}.rs`, tests
+- **Scope:**
+  - A refused full screen or window size is logged once; a failed sound reopen only when the failure changes; a failed
+    history read on the main menu once until it works again.
+  - The fields of an error are named `error`. A cost paid when the level is off is avoided.
+  - The intended discards in the console and the bridge get a `debug` line, and the bridge never answers with an empty error.
+  - The missing `App` tests for failed reads of the statistics, the achievements and the menu history.
+- **Acceptance:** tests that the reopen failure and the refused full screen are logged once, and the error tests named above.
+
+### P9-48 — No module cycles are left, and the exception list goes
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-16.
+- **Depends on:** P9-36, P9-37, P9-38, P9-39
+- **Decision:** T-97
+- **Files:** the modules of every cycle still in the exception list of P9-39, the list and the code that reads it, tests
+- **Scope:** remove every cycle that is still listed after P9-36 to P9-38, with the smallest move of a type or a function
+  to a leaf module. Then delete the exception list and its reading code, so that any cycle between modules fails the check
+  at once.
+- **Acceptance:** the exception list and its code are gone; the check passes on the code; a test with a new cycle between
+  two top-level modules fails it.
 
 ## Polish, review and release
 
