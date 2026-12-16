@@ -1,7 +1,7 @@
 # Strings of the settings area.
 
 [row]
-klondike_passes = "Klondike : passages du talon"
+klondike_passes = "Klondike : passages de la pioche"
 klondike_empty_column = "Klondike : colonne vide"
 spider_deal = "Spider : règle de donne"
 freecell_cells = "FreeCell : cellules libres"
@@ -77,7 +77,7 @@ russian = "Russe"
 portuguese = "Portugais"
 
 [desc]
-klondike_passes = "Combien de fois le talon peut être parcouru. S'applique à la prochaine partie de Klondike ; seul Illimité a la recherche de donnes gagnables."
+klondike_passes = "Combien de fois la pioche peut être parcourue. S'applique à la prochaine partie de Klondike ; seul Illimité a la recherche de donnes gagnables."
 klondike_empty_column = "Ce qui peut aller sur une colonne vide. S'applique à la prochaine partie de Klondike ; seul Roi seulement a la recherche de donnes gagnables."
 spider_deal = "Si une rangée peut être donnée avec une colonne vide. S'applique à la prochaine partie de Spider ; seule la valeur par défaut a la recherche."
 freecell_cells = "Nombre de cellules libres dans FreeCell et Baker's Game (1 à 4). S'applique à la prochaine partie ; seule la valeur 4 a la recherche."
@@ -85,9 +85,9 @@ golf_wrap = "Si le Roi et l'As comptent comme voisins. S'applique à la prochain
 golf_king_stops = "Si une Dame peut aller sur un Roi de la défausse. S'applique à la prochaine partie de Golf ; seule la valeur par défaut a la recherche."
 tripeaks_wrap = "Si le Roi et l'As comptent comme voisins. S'applique à la prochaine partie de TriPeaks ; seule la valeur par défaut a la recherche."
 language = "La langue de tous les textes. Changement immédiat."
-low_vision_console = "Contraste élevé (7:1), cartes maximales, aura épaisse, texte gras, éventails larges, taille de police 24+ px."
-low_vision_wt = "Contraste élevé (7:1), cartes maximales, aura épaisse, texte gras, éventails larges. Agrandir police : Ctrl+= / Ctrl+-."
-low_vision_other = "Contraste élevé (7:1), cartes maximales, aura épaisse, texte gras, éventails larges. Agrandissez la police du terminal."
+low_vision_console = "Contraste élevé (7 :1), cartes maximales, aura épaisse, texte gras, éventails larges, taille de police 24+ px."
+low_vision_wt = "Contraste élevé (7 :1), cartes maximales, aura épaisse, texte gras, éventails larges. Agrandir police : Ctrl+= / Ctrl+-."
+low_vision_other = "Contraste élevé (7 :1), cartes maximales, aura épaisse, texte gras, éventails larges. Agrandissez la police du terminal."
 theme = "Les couleurs de l'interface."
 card_back = "La couleur du dos des cartes face cachée. Style des dos fixe le motif."
 card_face = "Couleur des cartes face visible. Les couleurs des enseignes s'adaptent pour garder le contraste. Thème utilise les couleurs du thème."
@@ -261,7 +261,7 @@ body = "Ces symboles sont dessinés avec la police de cartes oXySol."
 suits = "Enseignes : {symbols}"
 courts = "Emblèmes des figures : {symbols}"
 back = "Dos : {tile}, centre {mosaic}"
-hint_windows_terminal = "Windows Terminal : réglez la police du profil sur \"oXySol Mono\", ou sur une liste qui se termine par elle : \"font\": { \"face\": \"Cascadia Mono, oXySol Mono\" } (les listes fonctionnent à partir de Windows Terminal 1.20.11381)."
+hint_windows_terminal = "Windows Terminal : réglez la police du profil sur \"oXySol Mono\", ou sur une liste qui se termine par elle : \"font\" : { \"face\" : \"Cascadia Mono, oXySol Mono\" } (les listes fonctionnent à partir de Windows Terminal 1.20.11381)."
 question = "Ressemblent-ils à des symboles de cartes, et non à des carrés ou des blancs ?"
 declined = "Les symboles Unicode restent. Pour voir la police des cartes, installez d'abord oXySol Mono (page du wiki \"Card font\"), puis choisissez-la de nouveau dans Symboles."
 
@@ -293,7 +293,7 @@ note = "Aperçu. En quittant cet écran, on demande si les changements sont cons
 position = "ligne {row} sur {total}"
 
 [confirm]
-keep_interface = "Conserver les réglages modifiés ?"
+keep_interface = "Conserver les paramètres modifiés ?"
 clear_history = "Effacer tout l'historique des parties, les statistiques, les graines jouées et les vérifications ? La partie en cours est conservée. Action irréversible."
 
 [face]
