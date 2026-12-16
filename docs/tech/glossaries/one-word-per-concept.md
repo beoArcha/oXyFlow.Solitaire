@@ -47,7 +47,7 @@ comparing each English value with its translations. The language glossaries in t
 | hint | Hinweis | pista | indice | suggerimento | hint | podpowiedź | dica | підказка |
 | help | Hilfe | ayuda | aide | aiuto | help | pomoc | ajuda | довідка |
 | Settings (the screen) | Einstellungen | Ajustes | Paramètres | Impostazioni | Instellingen | Ustawienia | Configurações | Налаштування |
-| restart | Neustart / neu starten | reinicio / reiniciar | reprise / recommencer | riavvio / riavvia | herstart / opnieuw | od nowa | reinício / reiniciar | спочатку |
+| restart | Neustart / neu starten | reinicio / reiniciar | reprise / recommencer | riavvio / riavvia | herstart / opnieuw | od nowa | reinício / reiniciar | спочатку (action); in a noun position, rephrase around "гра спочатку" |
 
 The turn-the-stock verbs of es, it, pl and pt are the ones these languages already use in every value; they are listed
 so that a new value does not bring a second verb. French and Dutch use two verbs today and are corrected in section 3.
@@ -153,8 +153,9 @@ and named in the report.
   `menu.seed.levels_prompt`, `menu.seed.levels_none`, `rules.control.winnable` (партія).
 - **turn the stock → взяти з колоди:** `board.action.turn_stock` ("{key}: колода"), `board.guide.stock`,
   `board.moves.label.turn_stock`, `help.action.stock` ("Колода").
-- **restart → спочатку:** `achievements.item.win_after_restart.name` and `board.confirm.restart_no_undo` say "рестарт";
-  reword them with the glossary word.
+- **restart → спочатку:** спочатку is for the action (`Shift+R: спочатку`); in a noun position, rephrase around
+  "гра спочатку" instead of using it as a noun. `achievements.item.win_after_restart.name` says "рестарт" and
+  `board.confirm.restart_no_undo` did too; reword them with that phrase.
 - **statistics:** `stats.summary.played` "Ігри" (the same as the column Game) → "Зіграно".
 - J/Q/K stay (owner, QA-R6-45). **key names:** section 4.
 
