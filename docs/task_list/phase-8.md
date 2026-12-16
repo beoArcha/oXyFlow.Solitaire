@@ -1686,14 +1686,16 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Priority:** P3. QA-R6-11 to QA-R6-41, QA-R6-34, QA-R6-44, QA-R6-45, and the notes of the P7-72 translators.
 - **Depends on:** P8-65 (it changes board texts)
 - **Files:** `locales/{de-DE,es-ES,fr-FR,it-IT,nl-NL,pl-PL,pt-BR,uk-UA}/*.toml`, `locales/en-US/help.toml` and
-  `board.toml` and `menu.toml` for the key-name placeholders, the code that fills them, tests
+  `board.toml` and `menu.toml` for the key-name placeholders, the code that fills them,
+  `docs/tech/glossaries/*.md` and `docs/tech/pl-glossary.md` (the words of the term table), tests
 - **Problem:** one concept has several words in a language: "deal" (it four words, de three, es, pt-BR, uk, pl),
   "winnable" (it), "foundation" (nl, it), the stock action named like the pile (de, uk), goal and target the same word
   (de, nl, pl), hint and help the same word (it), the Settings name (fr), column headings of Statistics (nl, pl, uk, fr),
   the French space before a colon in 54 values. Key names such as PgUp/PgDn and Backspace/Delete are written into values
   and differ per language.
-- **Fix:** the term table per language of the R6 report is the source; key names come from placeholders. The owner decides
-  QA-R6-44 (nl "Hint") and QA-R6-45 (uk J/Q/K) first.
+- **Fix:** the term table `docs/tech/glossaries/one-word-per-concept.md` is the source (the R6 report is not in the
+  repository); key names come from placeholders, in a first commit before any language. Owner decisions: Dutch keeps
+  "Hint" (QA-R6-44), Ukrainian keeps J/Q/K (QA-R6-45).
 - **Acceptance:** `cargo xtask-art locale-diff` clean; the dev bridge on the board, the game menu and Statistics in each
   language.
 
