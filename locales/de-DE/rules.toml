@@ -12,7 +12,7 @@ golf = "Golf"
 tri_peaks = "TriPeaks"
 
 [section]
-goal = "Ziel"
+goal = "Spielziel"
 layout = "Aufbau"
 moves = "Züge"
 controls = "Steuerung"
@@ -112,7 +112,7 @@ layout_2 = "Alle 52 Karten werden ausgeteilt. Es gibt keinen Talon und kein neue
 layout_3 = "Russisches Solitaire wird gleich ausgeteilt, aber Spalten werden absteigend in einer Kartenfarbe aufgebaut statt in wechselnden Farben: eine Herz 6 kommt nur auf eine Herz 7."
 layout_4 = "Alaska wird gleich ausgeteilt, aber Spalten werden in einer Kartenfarbe um eine Stufe auf- oder absteigend aufgebaut: eine Herz 6 kommt nur auf eine Herz 5 oder eine Herz 7."
 layout_5 = "Moosehide wird genauso ausgeteilt, aber Spalten werden abwärts um eine Stufe aufgebaut, in jeder anderen Kartenfarbe: eine Kreuz 6 kommt auf eine Pik 7, eine Pik 6 nicht."
-layout_6 = "Australische Patience teilt sieben Spalten mit je vier offenen Karten aus; die übrigen 24 Karten bilden den Stapel. Der Stapel wird Karte für Karte auf den Ablagestapel gedreht: nur ein Durchgang, kein erneutes Austeilen. Die oberste Karte des Ablagestapels kann auf eine Spalte oder eine Ablage gelegt werden. Spalten werden wie beim Russischen Solitaire abwärts in einer Farbe aufgebaut."
+layout_6 = "Australische Patience teilt sieben Spalten mit je vier offenen Karten aus; die übrigen 24 Karten bilden den Talon. Der Talon wird Karte für Karte auf den Ablagestapel gedreht: nur ein Durchgang, kein erneutes Austeilen. Die oberste Karte des Ablagestapels kann auf eine Spalte oder ein Fundament gelegt werden. Spalten werden wie beim Russischen Solitaire abwärts in einer Farbe aufgebaut."
 moves_1 = "Baue Spalten absteigend in wechselnden Farben auf, zum Beispiel eine rote 6 auf eine schwarze 7."
 moves_2 = "Jede offene Karte bewegt sich zusammen mit allen Karten, die auf ihr liegen, auch wenn sie nicht geordnet sind. Nur die unterste Karte der bewegten Gruppe muss passen."
 moves_3 = "Nur ein König oder eine Gruppe mit einem König ganz unten darf auf eine leere Spalte gelegt werden."
@@ -153,7 +153,7 @@ moves_3 = "Jede gespielte Karte wird zur neuen obersten Karte des Ablagestapels,
 moves_4 = "Passt keine Spaltenkarte, decke die nächste Karte des Talons auf. Ist der Talon leer und nichts passt, steckst du fest."
 tips_1 = "Suche die längste Folge, die du spielen kannst, bevor du eine Talonkarte aufdeckst."
 tips_2 = "Eine Folge, die zwischen Spalten wechselt, hält die Kette am Laufen; plane also, welche Spalte du zuerst leerst."
-tips_3 = "Steckst du fest? Drücke {hint} für einen Tipp oder {undo}, um einen Zug zurückzunehmen."
+tips_3 = "Steckst du fest? Drücke {hint} für einen Hinweis oder {undo}, um einen Zug zurückzunehmen."
 
 [tripeaks]
 goal = "Räume alle 28 Karten der drei Gipfel ab, indem du sie auf den Ablagestapel spielst."
@@ -166,4 +166,4 @@ moves_3 = "Jede gespielte Karte wird zur neuen obersten Karte des Ablagestapels,
 moves_4 = "Passt keine Gipfelkarte, decke die nächste Karte des Talons auf. Ist der Talon leer und nichts passt, steckst du fest."
 tips_1 = "Suche lange Folgen, die verdeckte Karten in den Gipfeln freilegen."
 tips_2 = "Nutze den Übergang zwischen König und Ass, um hohe und niedrige Reihen zu verbinden, bevor du vom Talon ziehst."
-tips_3 = "Steckst du fest? Drücke {hint} für einen Tipp oder {undo}, um einen Zug zurückzunehmen."
+tips_3 = "Steckst du fest? Drücke {hint} für einen Hinweis oder {undo}, um einen Zug zurückzunehmen."

@@ -12,7 +12,7 @@ quit = "Beenden"
 title = "Spiel wählen"
 undo_hint = "{key} oder Klick schaltet Rückgängig für das nächste Spiel ein oder aus"
 slow_search = "{variant}  (Suche kann lange dauern)"
-no_search = "{variant}  (keine Suche nach gewinnbaren Blättern)"
+no_search = "{variant}  (keine Suche nach lösbarem Spiel)"
 
 [variant]
 klondike_one = "Klondike, 1 Karte"

@@ -4,6 +4,9 @@ German texts in oXySol must use this glossary for consistency.
 
 | English | German | Notes |
 |---|---|---|
+| deal (A), one arrangement | Spiel | Ein Spiel mit einem Seed; `Lösbar` heißt: ein solches Spiel lässt sich gewinnen |
+| deal (B), to deal | austeilen / Austeilen | Karten ausgeben, auch eine neue Reihe in Spider |
+| winnable | lösbar | Nachweislich gewinnbar; Statistik: `Lösbar` |
 | foundation | Fundament | Zielfeld / Ablagestapel von Ass bis König (Plural: Fundamente) |
 | tableau / column | Spalte | Spielstapel / Spalte (Plural: Spalten) |
 | stock | Talon | Nachziehstapel |
@@ -18,15 +21,19 @@ German texts in oXySol must use this glossary for consistency.
 | without undo | ohne Rückg. | Kopfzeile des Spiels: `Ohne Rückg.` (Statistik: `ohne Rückgängig`) |
 | unknown (solvable?) | unklar | Lösbarkeit nicht geprüft oder nicht entscheidbar: `Lösbar: unklar`; Legende `? unklar` |
 | not checked | ungeprüft | Lösbarkeit nicht geprüft: `· ungeprüft` |
-| Page Up / Page Down | Bild | Kurzform in Fußzeilen: `Hoch/Runter/Bild: Scrollen` |
+| Page Up / Page Down | Bild | Kurzform in Fußzeilen: `Hoch/Runter/Bild↑/Bild↓: Scrollen` |
 | rejected move | Ungültiger Zug: … | Präfix aller `board.error.*`; ganze Meldung höchstens 40 Zeichen (Zeile „Jetzt“) |
 | hints and help | Hinweise und Hilfe | Gruppe in Einstellungen |
+| goal | Spielziel | Überschrift in Leitfaden und Regeln |
+| target | Ziel | Ort, auf den eine getragene Karte gelegt werden kann |
+| help | Hilfe | Fenster mit Tasten und Regeln; ein Hinweis ist eine Zug-Empfehlung |
+| Settings (the screen) | Einstellungen | Bildschirm der Einstellungen |
 | target marks | Zielmarkierungen | Markierungen möglicher Ablageorte |
 | quick options | Schnelloptionen | Optionen-Panel im Spiel |
 | face-up / face-down | offen / verdeckt | Kartenstatus; aufdecken = umdrehen |
 | pick up / drop / put back | aufnehmen / ablegen / zurücklegen | Kartenaktionen |
 | undo / redo | rückgängig / wiederholen | Züge zurücknehmen / wiederherstellen |
-| seed | Seed | Zufallswert für Spielverteilung |
+| seed | Seed | Zufallswert für ein Spiel |
 | hint | Hinweis | Zug-Empfehlung |
 | quick move | schneller Zug | Direkt auf bestes Ziel legen |
 | Spider | Spider | Unverändert |
