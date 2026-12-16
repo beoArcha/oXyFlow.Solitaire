@@ -47,7 +47,7 @@ options_prompt = "Wähle, woher der Seed kommt."
 type_seed = "Seed eingeben"
 levels = "Schwierigkeitsstufen"
 levels_prompt = "Je drei ausgewählte Spiele pro Stufe, von sehr einfach bis sehr schwer."
-levels_none = "Für dieses Spiel gibt es noch keine ausgewählten Spiele."
+levels_none = "Für diese Variante gibt es noch keine ausgewählten Spiele."
 levels_standard_only = "Die Stufen sind für die Standardregeln bewertet."
 played = "Gespielte Seeds"
 random_replay = "Zufällige Wiederholung"
@@ -101,10 +101,10 @@ label = "Suchen"
 clear = "Esc löscht"
 
 [winnable]
-on_hint = "An: Ein neues Spiel sucht ein nachweislich lösbares Spiel; ein Seed wird direkt ausgeteilt"
-off_hint = "Aus: Ein neues Spiel teilt jedes Spiel aus, lösbar oder nicht"
-options_hint = "An: ein neues Spiel sucht ein lösbares Spiel, außer bei geänderten Regeln (Einstellungen)"
-no_search_hint = "An, aber dieses Spiel hat keine Suche: Jedes Spiel ist möglich"
+on_hint = "An: Es wird ein nachweislich lösbares Spiel gesucht; ein Seed wird direkt ausgeteilt"
+off_hint = "Aus: Jedes Spiel wird ausgeteilt, lösbar oder nicht"
+options_hint = "An: Es wird ein lösbares Spiel gesucht, außer bei geänderten Regeln (Einstellungen)"
+no_search_hint = "An, aber diese Variante hat keine Suche: Jedes Spiel ist möglich"
 
 [low_vision]
 prompt = "Sehhilfemodus? (7:1-Kontrast, größere Karten, fetter Text)"
