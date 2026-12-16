@@ -146,7 +146,7 @@ jobs:
           Invoke-ScriptAnalyzer -Path build/build-dev.ps1 -EnableExit
       - name: Run --list on minimal Ubuntu container without ALSA headers
         run: |
-          output="$(docker run --rm -v "$PWD:/work:ro" ubuntu:24.04 sh /work/build/install.sh --list)"
+          output="$(docker run --rm -v "$PWD:/work:ro" public.ecr.aws/ubuntu/ubuntu:24.04 sh /work/build/install.sh --list)"
           printf '%s\n' "$output"
           printf '%s\n' "$output" | grep -q 'libasound2-dev'
           printf '%s\n' "$output" | grep -q 'pkg-config'

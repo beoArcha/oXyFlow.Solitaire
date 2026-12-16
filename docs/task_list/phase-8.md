@@ -1847,6 +1847,16 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Acceptance:** two unit tests (a folder with its program file goes, a folder already gone is no error); the real-game
   tests of the server pass.
 
+### O-192 — CI pulls the Ubuntu image from a mirror without Docker Hub limits
+
+- **Owner:** Small
+- **Priority:** P3. Found on #645 and #646 (2026-12-16).
+- **Depends on:** —
+- **Files:** `.github/workflows/*.yml`, `docs/task_list/phase-8.md` (this card)
+- **Problem:** `install-scripts-lint` pulls `ubuntu:24.04` from Docker Hub; anonymous pulls fail with 429 or an authentication error, so the job fails for reasons outside the code.
+- **Fix:** pull the official image from `public.ecr.aws/ubuntu/ubuntu:24.04`; the step checks the same output.
+- **Acceptance:** `install-scripts-lint` passes on the PR; no workflow pulls an anonymous Docker Hub image where an official mirror exists.
+
 ## MCP for our agents, and one list of games (2026-12-12)
 
 Decision T-87. The MCP server works (P8-08, P8-70), but no agent uses it, and a play session through it still has gaps. The five small
