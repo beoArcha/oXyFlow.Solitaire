@@ -193,6 +193,8 @@ impl BridgeSession {
             Command::Snapshot(args) => self.handle_snapshot(args),
             Command::Export(args) => self.handle_export(args),
             Command::Describe(_args) => self.handle_describe(),
+            #[cfg(debug_assertions)]
+            Command::SyntheticTrace => self.handle_synthetic_trace(),
             Command::Quit => unreachable!(),
         }
     }
@@ -246,13 +248,26 @@ fn command_name(cmd: &Command) -> &'static str {
         Command::Snapshot(_) => "snapshot",
         Command::Export(_) => "export",
         Command::Describe(_) => "describe",
+        #[cfg(debug_assertions)]
+        Command::SyntheticTrace => "synthetic_trace",
         Command::Quit => "quit",
     }
 }
 
 /// The names of the commands of the protocol.
-pub(super) const COMMANDS: [&str; 11] = [
-    "start", "key", "play", "mouse", "action", "resize", "tick", "snapshot", "export", "describe",
+pub(super) const COMMANDS: &[&str] = &[
+    "start",
+    "key",
+    "play",
+    "mouse",
+    "action",
+    "resize",
+    "tick",
+    "snapshot",
+    "export",
+    "describe",
+    #[cfg(debug_assertions)]
+    "synthetic_trace",
     "quit",
 ];
 

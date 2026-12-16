@@ -9,9 +9,11 @@ mod rules;
 mod tests;
 
 use ratatui::buffer::Buffer;
+use ratatui::layout::Rect;
 use serde::Serialize;
 
-use super::trace::LayoutTrace;
+use super::Headless;
+use super::trace::{LayoutTrace, TraceEntry, TraceRole};
 use crate::app::snapshot::{RectSnapshot, UiSnapshot};
 
 /// Fixed severity of a layout linter rule.
@@ -88,4 +90,25 @@ pub fn check(input: &LintInput<'_>) -> Vec<LayoutWarning> {
     rules::sticky_hover_after_key(input, &mut warnings);
     bounds::status_footer_collision(input, &mut warnings);
     warnings
+}
+
+impl Headless {
+    /// Records one synthetic frame whose footer is drawn hovered with no active pointer, for the
+    /// warning-plumbing tests of the dev bridge.
+    pub fn record_synthetic_hover_frame(&mut self) {
+        let prev = self.snapshot();
+        let viewport = self.last_trace.viewport;
+        let footer = Rect::new(
+            viewport.x,
+            viewport.bottom().saturating_sub(1),
+            viewport.width,
+            1,
+        );
+        let entry = TraceEntry::new(TraceRole::Footer, footer, footer.width, false)
+            .with_hovered(true)
+            .with_tag("synthetic_footer");
+        let mut trace = LayoutTrace::new(viewport);
+        trace.push(entry);
+        self.record_frame(prev, Some(trace));
+    }
 }

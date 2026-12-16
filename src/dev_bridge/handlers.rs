@@ -202,6 +202,15 @@ impl BridgeSession {
         Ok(response)
     }
 
+    #[cfg(debug_assertions)]
+    pub(super) fn handle_synthetic_trace(&mut self) -> Result<Response, ProtocolError> {
+        let headless = self.headless_mut()?;
+        let before = headless.snapshot();
+        headless.record_synthetic_hover_frame();
+        let warnings = headless.warnings().to_vec();
+        self.stepped(before, Vec::new(), warnings, false, false)
+    }
+
     pub(super) fn handle_describe(&self) -> Result<Response, ProtocolError> {
         if self.script.is_enabled() {
             return Err(ProtocolError::DescribeInScript);

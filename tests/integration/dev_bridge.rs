@@ -217,18 +217,18 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
             "missing warnings array in {resp}"
         );
     }
-    let down_warnings = responses[2]["warnings"]
+    let down_warnings = responses[1]["warnings"]
         .as_array()
-        .ok_or("missing warnings on Down")?;
+        .ok_or("missing warnings on the synthetic trace")?;
     assert!(
         down_warnings
             .iter()
             .any(|w| w["code"] == "STICKY_HOVER_AFTER_KEY"
                 && w["severity"] == "warning"
-                && w["frame_id"] == 2),
+                && w["frame_id"] == 1),
         "expected STICKY_HOVER_AFTER_KEY warning: {down_warnings:?}"
     );
-    assert_eq!(responses[3]["warnings"], responses[2]["warnings"]);
+    assert_eq!(responses[2]["warnings"], responses[1]["warnings"]);
 
     let log_text = std::fs::read_to_string(&log_path).map_err(|err| format!("read log: {err}"))?;
     let entries: Vec<Value> = log_text
@@ -246,7 +246,7 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
     );
     assert_eq!(log_warnings[0]["code"], "STICKY_HOVER_AFTER_KEY");
     assert_eq!(log_warnings[0]["severity"], "warning");
-    assert_eq!(log_warnings[0]["frame_id"], 2);
+    assert_eq!(log_warnings[0]["frame_id"], 1);
     assert!(log_warnings[0]["rect"].is_object());
     Ok(())
 }

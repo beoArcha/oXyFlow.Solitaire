@@ -199,6 +199,8 @@ pub enum Command {
     Snapshot(SnapshotArgs),
     Export(ExportArgs),
     Describe(DescribeArgs),
+    #[cfg(debug_assertions)]
+    SyntheticTrace,
     Quit,
 }
 

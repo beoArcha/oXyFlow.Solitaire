@@ -275,6 +275,75 @@ fn sticky_hover_after_key_is_detected_when_hover_cleared_but_still_drawn() {
 }
 
 #[test]
+fn sticky_hover_is_reported_when_the_pointer_moved_away_from_the_hovered_widget() {
+    let viewport = Rect::new(0, 0, 120, 40);
+    let mut prev = base_snapshot();
+    prev.hover = Some(CellPos { x: 18, y: 39 });
+    let mut curr = base_snapshot();
+    curr.hover = Some(CellPos { x: 60, y: 20 });
+    let mut trace = LayoutTrace::new(viewport);
+    trace.push(
+        TraceEntry::new(TraceRole::Footer, Rect::new(0, 39, 40, 1), 40, false)
+            .with_hovered(true)
+            .with_tag("footer"),
+    );
+    let buffer = Buffer::empty(viewport);
+    let warnings = check(&LintInput {
+        trace: &trace,
+        snapshot: &curr,
+        buffer: &buffer,
+        prev_snapshot: Some(&prev),
+        frame_id: 11,
+    });
+    assert_eq!(codes(&warnings), [LintCode::StickyHoverAfterKey]);
+    assert_eq!(
+        warnings[0].message,
+        "Footer `footer` still drawn hovered after pointer left"
+    );
+    assert_eq!(
+        warnings[0].rect,
+        RectSnapshot::from(Rect::new(0, 39, 40, 1))
+    );
+}
+
+#[test]
+fn a_tooltip_hover_the_snapshot_says_is_visible_is_not_sticky() {
+    let viewport = Rect::new(0, 0, 120, 40);
+    let tooltip_rect = Rect::new(1, 3, 16, 3);
+    let mut prev = base_snapshot();
+    prev.hover = Some(CellPos { x: 2, y: 1 });
+    let mut curr = base_snapshot();
+    curr.screen = ScreenKind::MainMenu;
+    curr.tooltip_visible = true;
+    let mut trace = LayoutTrace::new(viewport);
+    trace.push(
+        TraceEntry::new(TraceRole::Tooltip, tooltip_rect, 16, false)
+            .with_wanted_height(3)
+            .with_hovered(true)
+            .with_tag("language_tooltip"),
+    );
+    let buffer = Buffer::empty(viewport);
+    let clean = check(&LintInput {
+        trace: &trace,
+        snapshot: &curr,
+        buffer: &buffer,
+        prev_snapshot: Some(&prev),
+        frame_id: 12,
+    });
+    assert!(clean.is_empty());
+
+    curr.tooltip_visible = false;
+    let warnings = check(&LintInput {
+        trace: &trace,
+        snapshot: &curr,
+        buffer: &buffer,
+        prev_snapshot: Some(&prev),
+        frame_id: 13,
+    });
+    assert_eq!(codes(&warnings), [LintCode::StickyHoverAfterKey]);
+}
+
+#[test]
 fn status_footer_collision_is_detected_on_overlap_and_row_bleed() {
     let viewport = Rect::new(0, 0, 100, 30);
     let status_rect = Rect::new(0, 28, 70, 1);

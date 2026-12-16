@@ -6,6 +6,7 @@ use ratatui::layout::Rect;
 use super::{LayoutWarning, LintCode, LintInput};
 use crate::app::snapshot::RectSnapshot;
 use crate::headless::trace::{TraceEntry, TraceRole};
+use crate::mouse::contains;
 
 pub(super) fn push_warning(
     out: &mut Vec<LayoutWarning>,
@@ -145,19 +146,26 @@ pub(super) fn dual_active_focus(input: &LintInput<'_>, out: &mut Vec<LayoutWarni
     );
 }
 
-pub(super) fn sticky_hover_after_key(input: &LintInput<'_>, out: &mut Vec<LayoutWarning>) {
-    if input.snapshot.hover.is_some() {
-        return;
+fn hover_is_current(entry: &TraceEntry, input: &LintInput<'_>) -> bool {
+    if entry.role == TraceRole::Tooltip && input.snapshot.tooltip_visible {
+        return true;
     }
+    input
+        .snapshot
+        .hover
+        .is_some_and(|cell| contains(entry.rect, (cell.x, cell.y)))
+}
+
+pub(super) fn sticky_hover_after_key(input: &LintInput<'_>, out: &mut Vec<LayoutWarning>) {
     let after_hover = input.prev_snapshot.is_some_and(|prev| prev.hover.is_some());
     for entry in &input.trace.entries {
-        if !entry.hovered {
+        if !entry.hovered || hover_is_current(entry, input) {
             continue;
         }
-        let context = if after_hover {
-            "after pointer cleared"
-        } else {
-            "without active pointer hover"
+        let context = match (input.snapshot.hover, after_hover) {
+            (None, true) => "after pointer cleared",
+            (None, false) => "without active pointer hover",
+            (Some(_), _) => "after pointer left",
         };
         push_warning(
             out,
