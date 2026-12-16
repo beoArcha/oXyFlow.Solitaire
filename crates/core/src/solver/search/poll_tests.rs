@@ -22,13 +22,13 @@ struct Spin;
 
 impl Model for Spin {
     type Step = u16;
-    type Key = u8;
+    type Key = u32;
 
     fn is_won(&self) -> bool {
         false
     }
 
-    fn key(&self) -> u8 {
+    fn key(&self) -> u32 {
         0
     }
 

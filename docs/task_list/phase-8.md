@@ -203,16 +203,18 @@ gate P8-07.
 - **Refactor:** uses the shared `beam` driver of O-135 in `solver/search/beam.rs`; no `spider/beam.rs`. The weighted
   best-first store belongs to P7-58 and is not changed here.
 - **Files:** `crates/core/src/solver/spider/**` (`multi.rs`, 70 LOC on `1761156`, and `multi_moves.rs`),
-  `crates/core/src/solver/search/beam.rs` (sorting by index), `solver/tests/api.rs`, `docs/tech/decisions.md` (T-29),
-  tests
-- **Fix:**
-  - The beam keeps its width per stratum of deals left, `stock_len / 10` (0 to 5), so positions that dealt early do not
-    crowd out ones that still hold the stock. Spider 2/4 still never answers `Unwinnable` from an exhausted search.
-  - The beam sorts an index array of (score, stratum, slot), not whole candidates; candidates hold the flat stored code.
-- **Memory:** the first PR of this card became P7-58 in phase 7 (decision T-69). The budget stays 150,000 with no phase
-  cut (T-70).
-- **Acceptance:** seeds 0-49 at 150k: Spider 4 suits Winnable up from 80 % (target about 90 %), Spider 2 stays 100 %,
-  average time not higher than today; pinned node counts updated knowingly.
+  `crates/core/src/solver/search/{beam.rs,store.rs}`, `crates/core/src/games/spider/family.rs` (the budget),
+  `crates/core/tests/solver_memory.rs`, `solver/tests/api.rs`, `docs/tech/decisions.md` (T-29), tests
+- **Fix (as done, owner goal 2026-12-16: fewest `Unknown` within time and memory limits instead of a fixed budget):**
+  - The beam keeps codes only for the level it expands; every kept position becomes an 8-byte back link, and its
+    visited set is a table of 64-bit folded keys. Same verdicts and node counts as before at the old widths.
+  - The freed memory buys width: phase 2 a beam 150 wide with 7 children, phase 3 1,000 wide with 10 children, the
+    last best-first phase capped at 120,000 positions, budget 1,000,000. Spider 2/4 still never answers `Unwinnable`
+    from an exhausted search. Strata by deals left were tried (Hydrogen) and lost on seeds 50-199.
+- **Memory:** `solver_memory` takes the largest phase for Spider 2/4; the worst lane pair stays under 32 MiB (T-70).
+- **Acceptance:** Spider 4 and Spider 2 have fewer `Unknown` than `main` on seeds 0-49 and 50-199 (Spider 2 on 0-49
+  has none to lose), 0 flips, the other variants unchanged, every win replays, p90 at most 5 s and the slowest deal at
+  most 10 s per deal (release, one thread).
 
 ### P7-13 — Solver for the game options of P6-06
 

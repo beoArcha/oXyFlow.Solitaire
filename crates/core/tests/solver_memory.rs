@@ -29,6 +29,10 @@ const HASH_RESERVE_CAP: u64 = 1 << 18;
 const HASH_LOAD_NUM: u64 = 7;
 const HASH_LOAD_DEN: u64 = 8;
 const HASH_GROUP_BYTES: usize = 16;
+/// Bytes of one beam back link: parent index and step code, padded.
+const TRAIL_LINK_BYTES: usize = 8;
+/// Visited-table key bytes of a beam phase, which folds position keys to 64 bits.
+const BEAM_KEY_BYTES: usize = 8;
 /// Bounded allowance for step buffers, DFS recursion stack, root layout and chunk metadata.
 const OVERHEAD_BYTES: usize = 512 * 1024;
 
@@ -45,10 +49,59 @@ struct MemorySpec {
     visited: VisitedKind,
     has_heap: bool,
     seed: u64,
+    phased: Option<PhasedSpec>,
+}
+
+/// A search in phases that each free their memory: best-first phases capped at
+/// `best_first_cap` positions and beam phases with back links and a 64-bit visited table over
+/// the whole budget. A beam reserves one level up front: `width` live positions (`live_bytes`
+/// each) and `width * (children + 1)` candidates (`candidate_bytes` each, code included), the
+/// extra child being the deal Spider adds after its ranked moves. This holds for one stratum,
+/// which Spider uses; with more strata a level could outgrow its reservation.
+#[derive(Clone, Copy)]
+struct PhasedSpec {
+    best_first_cap: u64,
+    width: usize,
+    children: usize,
+    candidate_bytes: usize,
+    live_bytes: usize,
+}
+
+impl PhasedSpec {
+    const fn beam_peak(self, budget: u64) -> usize {
+        let trail = (budget.div_ceil(CHUNK_NODES) * CHUNK_NODES) as usize * TRAIL_LINK_BYTES;
+        let visited = table_slots(budget) as usize * BEAM_KEY_BYTES;
+        let level =
+            self.width * (self.children + 1) * self.candidate_bytes + self.width * self.live_bytes;
+        trail + visited + level + OVERHEAD_BYTES
+    }
+}
+
+const fn table_slots(budget: u64) -> u64 {
+    let slots = ((budget + 1) * VISITED_LOAD_DEN).div_ceil(VISITED_LOAD_NUM);
+    if slots < VISITED_MIN_SLOTS {
+        VISITED_MIN_SLOTS
+    } else {
+        slots
+    }
 }
 
 impl MemorySpec {
     const fn calculated_peak(self, budget: u64) -> usize {
+        let Some(phased) = self.phased else {
+            return self.single_phase_peak(budget);
+        };
+        let best_first_budget = if budget < phased.best_first_cap {
+            budget
+        } else {
+            phased.best_first_cap
+        };
+        let best_first = self.single_phase_peak(best_first_budget);
+        let beam = phased.beam_peak(budget);
+        if best_first > beam { best_first } else { beam }
+    }
+
+    const fn single_phase_peak(self, budget: u64) -> usize {
         let arena = if self.node_bytes == 0 {
             0
         } else {
@@ -56,16 +109,7 @@ impl MemorySpec {
             (chunks * CHUNK_NODES) as usize * self.node_bytes
         };
         let visited = match self.visited {
-            VisitedKind::Table => {
-                let entries = budget + 1;
-                let slots = (entries * VISITED_LOAD_DEN).div_ceil(VISITED_LOAD_NUM);
-                let slots = if slots < VISITED_MIN_SLOTS {
-                    VISITED_MIN_SLOTS
-                } else {
-                    slots
-                };
-                slots as usize * self.key_bytes
-            }
+            VisitedKind::Table => table_slots(budget) as usize * self.key_bytes,
             VisitedKind::HashSet => {
                 let reserve = if budget < HASH_RESERVE_CAP {
                     budget
@@ -86,6 +130,20 @@ impl MemorySpec {
     }
 }
 
+/// The 2- and 4-suit Spider search (`solver/spider/multi.rs`): best-first phases capped at
+/// 120,000 positions, the widest beam 1,000 wide with 10 children, 96-byte codes. No deal of seeds
+/// 0-199 fills a beam to the budget (the beam limit is unit-tested in `search/store_tests.rs`), so
+/// the measured seeds are the real peaks: 4-suit seed 44 is `Unknown` and runs the last phase to
+/// its cap (17.36 MiB, more than seed 173's 943,661 beam positions at 13.48 MiB); no 2-suit deal is
+/// `Unknown`, so seed 78 is the one with the most positions.
+const SPIDER_PHASES: PhasedSpec = PhasedSpec {
+    best_first_cap: 120_000,
+    width: 1000,
+    children: 10,
+    candidate_bytes: 112,
+    live_bytes: 104,
+};
+
 const fn spec_for(variant: Variant) -> Option<MemorySpec> {
     match variant {
         Variant::Klondike(DrawCount::One) => Some(MemorySpec {
@@ -94,6 +152,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::HashSet,
             has_heap: true,
             seed: 47,
+            phased: None,
         }),
         Variant::Klondike(DrawCount::Three) => Some(MemorySpec {
             node_bytes: 24,
@@ -101,6 +160,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::HashSet,
             has_heap: true,
             seed: 159,
+            phased: None,
         }),
         Variant::FreeCell(FreeCellRules::Classic) => Some(MemorySpec {
             node_bytes: 32,
@@ -108,6 +168,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::HashSet,
             has_heap: true,
             seed: 10,
+            phased: None,
         }),
         Variant::FreeCell(FreeCellRules::BakersGame) => Some(MemorySpec {
             node_bytes: 32,
@@ -115,6 +176,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::HashSet,
             has_heap: true,
             seed: 78,
+            phased: None,
         }),
         Variant::FreeCell(FreeCellRules::EightOff) => Some(MemorySpec {
             node_bytes: 32,
@@ -122,6 +184,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::HashSet,
             has_heap: true,
             seed: 115,
+            phased: None,
         }),
         Variant::FreeCell(FreeCellRules::SeahavenTowers) => Some(MemorySpec {
             node_bytes: 32,
@@ -129,6 +192,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::HashSet,
             has_heap: true,
             seed: 86,
+            phased: None,
         }),
         Variant::Spider(SuitCount::One) => Some(MemorySpec {
             node_bytes: 0,
@@ -136,13 +200,15 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::HashSet,
             has_heap: false,
             seed: 160,
+            phased: None,
         }),
         Variant::Spider(SuitCount::Two) => Some(MemorySpec {
             node_bytes: 104,
             key_bytes: 16,
             visited: VisitedKind::HashSet,
             has_heap: true,
-            seed: 119,
+            seed: 78,
+            phased: Some(SPIDER_PHASES),
         }),
         Variant::Spider(SuitCount::Four) => Some(MemorySpec {
             node_bytes: 104,
@@ -150,6 +216,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::HashSet,
             has_heap: true,
             seed: 44,
+            phased: Some(SPIDER_PHASES),
         }),
         Variant::Pyramid(PyramidRules::Relaxed) => Some(MemorySpec {
             node_bytes: 16,
@@ -157,6 +224,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::Table,
             has_heap: true,
             seed: 7,
+            phased: None,
         }),
         Variant::Pyramid(PyramidRules::Classic) => Some(MemorySpec {
             node_bytes: 0,
@@ -164,6 +232,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::Table,
             has_heap: false,
             seed: 7,
+            phased: None,
         }),
         Variant::Yukon(YukonRules::Classic) => Some(MemorySpec {
             node_bytes: 32,
@@ -171,6 +240,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::HashSet,
             has_heap: true,
             seed: 5,
+            phased: None,
         }),
         Variant::Yukon(YukonRules::Russian) => Some(MemorySpec {
             node_bytes: 24,
@@ -178,6 +248,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::HashSet,
             has_heap: true,
             seed: 31,
+            phased: None,
         }),
         Variant::Yukon(YukonRules::Alaska) => Some(MemorySpec {
             node_bytes: 32,
@@ -185,6 +256,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::HashSet,
             has_heap: true,
             seed: 4,
+            phased: None,
         }),
         Variant::Yukon(YukonRules::Moosehide) => Some(MemorySpec {
             node_bytes: 32,
@@ -192,6 +264,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::HashSet,
             has_heap: true,
             seed: 86,
+            phased: None,
         }),
         Variant::Yukon(YukonRules::Australian) => Some(MemorySpec {
             node_bytes: 24,
@@ -199,6 +272,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::Table,
             has_heap: true,
             seed: 4,
+            phased: None,
         }),
         Variant::Scorpion(
             ScorpionRules::Classic | ScorpionRules::Wasp | ScorpionRules::ThreeBlindMice,
@@ -209,6 +283,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::Table,
             has_heap: false,
             seed: 7,
+            phased: None,
         }),
         Variant::TriPeaks => Some(MemorySpec {
             node_bytes: 0,
@@ -216,6 +291,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::Table,
             has_heap: false,
             seed: 0,
+            phased: None,
         }),
     }
 }

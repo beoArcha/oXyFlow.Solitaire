@@ -105,10 +105,6 @@ impl<'a, M: Model, C: StateCodec<M>> NodeArena<'a, M, C> {
         self.nodes.len()
     }
 
-    pub(super) fn encode(&self, position: &M) -> Option<C::Code> {
-        self.codec.encode(position)
-    }
-
     pub(super) fn push_root(&mut self, root: &M) -> Option<u32> {
         let code = self.codec.encode(root)?;
         self.push_encoded(code, 0, 0, 0)
@@ -151,18 +147,53 @@ impl<'a, M: Model, C: StateCodec<M>> NodeArena<'a, M, C> {
     }
 
     pub(super) fn path(&self, id: u32) -> Option<Vec<M::Step>> {
-        let mut steps = Vec::new();
-        let mut at = id;
-        while at != 0 {
-            let node = self.nodes.get(usize::try_from(at).ok()?)?;
-            if node.parent >= at {
-                return None;
-            }
-            steps.push(M::unpack_step(node.step)?);
-            at = node.parent;
+        walk_path::<M>(id, |at| {
+            self.nodes.get(at).map(|node| (node.parent, node.step))
+        })
+    }
+}
+
+/// Steps from the root (index `0`) to `id`, read backwards through `link(at) = (parent, step)`.
+fn walk_path<M: Model>(
+    id: u32,
+    link: impl Fn(usize) -> Option<(u32, u16)>,
+) -> Option<Vec<M::Step>> {
+    let mut steps = Vec::new();
+    let mut at = id;
+    while at != 0 {
+        let (parent, step) = link(usize::try_from(at).ok()?)?;
+        if parent >= at {
+            return None;
         }
-        steps.reverse();
-        Some(steps)
+        steps.push(M::unpack_step(step)?);
+        at = parent;
+    }
+    steps.reverse();
+    Some(steps)
+}
+
+/// Back links of a search that never restores a past position, such as a beam search, which keeps
+/// codes only for its live level: 8 bytes per node instead of a whole stored node. Bounds and the
+/// root at index `0` follow [`NodeArena`].
+pub(super) struct Trail {
+    links: Chunks<(u32, u16)>,
+}
+
+impl Trail {
+    pub(super) fn new() -> Self {
+        let mut links = Chunks::new();
+        links.push((0, 0));
+        Self { links }
+    }
+
+    pub(super) fn push(&mut self, parent: u32, step: u16) -> Option<u32> {
+        let id = u32::try_from(self.links.len()).ok()?;
+        self.links.push((parent, step));
+        Some(id)
+    }
+
+    pub(super) fn path<M: Model>(&self, id: u32) -> Option<Vec<M::Step>> {
+        walk_path::<M>(id, |at| self.links.get(at).copied())
     }
 }
 
