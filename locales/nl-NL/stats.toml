@@ -45,7 +45,7 @@ outcome = "Resultaat"
 time = "Tijd"
 moves = "Zet."
 restarts = "Herst."
-winnable = "Winkans"
+winnable = "Winbaar"
 winnable_short = "Winb?"
 
 [legend]

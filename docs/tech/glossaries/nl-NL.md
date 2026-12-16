@@ -4,9 +4,13 @@ Dutch texts in oXySol must use this glossary for consistency.
 
 | English | Dutch | Notes |
 |---|---|---|
-| foundation | fundament / basis | Doelstapels van aas tot koning per kleur (Kop: `Basis {number}`) |
+| deal (A), one arrangement | spel | Een spel met een seed; `Winbaar` betekent dat het te winnen is |
+| deal (B), to deal | delen / deling | Kaarten uitdelen, ook een nieuwe rij in Spider |
+| winnable | winbaar | Bewijsbaar winbaar; statistieken: `Winbaar` |
+| foundation | basis | Doelstapels van aas tot koning per kleur (Meervoud: basissen; Kop: `Basis {number}`) |
 | tableau / column | kolom | Speelkolommen op het bord (Meervoud: kolommen) |
 | stock | stapel | Trekstapel / voorraadkaarten |
+| turn the stock | omdraaien | De stapel omdraaien (`stapel omdraaien`) |
 | waste | aflegstapel | Open kaarten getrokken van de stapel |
 | free cell | vrije cel | Tijdelijk vak in FreeCell (Meervoud: vrije cellen) |
 | run | reeks | Geordende kaartenreeks |
@@ -21,14 +25,18 @@ Dutch texts in oXySol must use this glossary for consistency.
 | not checked | ongecontroleerd | Oplosbaarheid niet gecontroleerd: `- ongecontroleerd` |
 | Page Up / Page Down | PgUp/PgDn | Toetsen in voetteksten: `Omhoog/Omlaag/PgUp/PgDn: scrollen` |
 | rejected move | Ongeldige zet: … | Prefix voor alle `board.error.*`; hele melding maximaal 40 tekens |
-| hints and help | hints en hulp | Groep in instellingen |
+| hints and help | hints en hulp | Groep in Instellingen |
+| goal | speldoel | Kop in de gids en de regels |
+| target | doel | Plek waar een gepakte kaart heen kan |
+| help | hulp | Venster met toetsen en regels; de hint is een zetaanbeveling |
+| Settings (the screen) | Instellingen | Scherm van de instellingen |
 | target marks | doelmarkeringen | Markeringen van geldige doelvakken |
 | quick options | snelle opties | Optiepaneel tijdens het spel |
 | face-up / face-down | open / dicht | Kaartstatus; dichte kaart |
 | pick up / drop / put back | pakken / neerleggen / terugleggen | Kaartacties |
 | undo / redo | ongedaan maken / opnieuw | Zetten terugdraaien of opnieuw uitvoeren |
 | seed | seed | Willekeurige getalwaarde voor de verdeling |
-| hint | hint | Zetaanbeveling |
+| hint | hint | Zetaanbeveling (QA-R6-44: blijft Hint) |
 | quick move | snelle zet | Direct naar beste doel verplaatsen |
 | Spider | Spider | Ongewijzigd |
 | Pyramid | Piramide | Vertaald met -e |
