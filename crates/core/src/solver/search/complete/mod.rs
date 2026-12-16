@@ -145,6 +145,33 @@ where
     root.search_best_first(&prefix, budget, TableVisited, hooks)
 }
 
+/// Runs a short depth-first pass of at most `dfs_budget` positions before best-first search with
+/// `visited`, sharing `budget` and freeing the pass's visited set before best-first starts.
+pub(in crate::solver) fn run_probe_then_best_first<M: Model, V: BestFirstVisited<M>>(
+    start: &M,
+    dfs_budget: u64,
+    visited: V,
+    budget: u64,
+    hooks: Hooks,
+) -> Searched {
+    let (root, prefix) = match settled(start, hooks) {
+        Ok(settled) => settled,
+        Err(done) => return done,
+    };
+    let probe = depth_first::search(&root, &prefix, budget.min(dfs_budget), hooks);
+    match probe.outcome {
+        Outcome::OutOfBudget => {}
+        Outcome::Won(_) | Outcome::Exhausted(_) | Outcome::Stopped => return probe,
+    }
+    let remaining = budget.saturating_sub(probe.nodes);
+    if remaining == 0 {
+        return probe;
+    }
+    let mut best = root.search_best_first(&prefix, remaining, visited, hooks);
+    best.nodes += probe.nodes;
+    best
+}
+
 /// Runs a pruned search plan from `start` after the shared settle, win and dead-root gate. Only
 /// that gate can produce [`Outcome::Exhausted`]; the plan returns [`PrunedSearched`].
 pub(in crate::solver) fn run_pruned<M: Model>(

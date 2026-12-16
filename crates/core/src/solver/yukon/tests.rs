@@ -4,7 +4,7 @@ use crate::game::{Variant, YukonRules};
 use crate::pile::PileSnapshot;
 use crate::solver::board::{Foundations, SUITS};
 use crate::solver::face::{KING, RANKS, rank, suit};
-use crate::solver::search::{Outcome, Strategy, run};
+use crate::solver::search::{HashSetVisited, Outcome, Strategy, run, run_probe_then_best_first};
 use crate::solver::tests::{NO_HOOKS, foundations, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
 
@@ -70,11 +70,13 @@ fn buried_ace() -> Vec<PileSnapshot> {
 fn a_position_with_no_way_out_is_exhausted() {
     for rules in [YukonRules::Russian, YukonRules::Australian] {
         let position = Position::from_piles(rules, &buried_ace()).unwrap();
-        let searched = run(Strategy::DepthFirst, &position, 1_000, NO_HOOKS);
-        assert!(
-            matches!(searched.outcome, Outcome::Exhausted(_)),
-            "{rules:?}"
-        );
+        for strategy in [Strategy::DepthFirst, Strategy::BestFirst] {
+            let searched = run(strategy, &position, 1_000, NO_HOOKS);
+            assert!(
+                matches!(searched.outcome, Outcome::Exhausted(_)),
+                "{rules:?}"
+            );
+        }
     }
 }
 
@@ -82,8 +84,13 @@ fn a_position_with_no_way_out_is_exhausted() {
 fn kings_and_queens_back_from_their_foundations_free_the_buried_ace() {
     for rules in [YukonRules::Classic, YukonRules::Moosehide] {
         let position = Position::from_piles(rules, &buried_ace()).unwrap();
-        let searched = run(Strategy::DepthFirst, &position, 1_000, NO_HOOKS);
-        assert!(matches!(searched.outcome, Outcome::Won(_)), "{rules:?}");
+        let dfs = run(Strategy::DepthFirst, &position, 1_000, NO_HOOKS);
+        assert!(matches!(dfs.outcome, Outcome::Won(_)), "{rules:?} dfs");
+        let probed = run_probe_then_best_first(&position, 5_000, HashSetVisited, 1_000, NO_HOOKS);
+        assert!(
+            matches!(probed.outcome, Outcome::Won(_)),
+            "{rules:?} probed"
+        );
     }
 }
 
@@ -182,6 +189,47 @@ fn lowest_safe_foundations(rules: YukonRules, own: usize, next: u8) -> Option<[u
         YukonRules::Classic | YukonRules::Moosehide => next,
         YukonRules::Russian | YukonRules::Australian | YukonRules::Alaska => 0,
     }))
+}
+
+#[test]
+fn down_steps_are_omitted_for_same_suit_down_and_safe_foundation_cards() {
+    let has_down = |rules: YukonRules, piles: &[PileSnapshot]| {
+        let position = Position::from_piles(rules, piles).unwrap();
+        let mut steps = StepBuf::new();
+        position.steps(&mut steps);
+        steps.iter().any(|step| matches!(step, Step::Down { .. }))
+    };
+
+    let same_suit_retreat = vec![
+        pile(PileRef::Foundation(0), "", "AS 2S 3S"),
+        pile(PileRef::Tableau(0), "", "4S"),
+    ];
+    assert!(!has_down(YukonRules::Russian, &same_suit_retreat));
+    assert!(!has_down(YukonRules::Australian, &same_suit_retreat));
+    assert!(has_down(YukonRules::Alaska, &same_suit_retreat));
+
+    let unsafe_retreat = vec![
+        pile(PileRef::Foundation(0), "", "AS 2S 3S"),
+        pile(PileRef::Tableau(0), "", "4H"),
+    ];
+    assert!(has_down(YukonRules::Classic, &unsafe_retreat));
+    assert!(has_down(YukonRules::Moosehide, &unsafe_retreat));
+
+    let safe_retreat = vec![
+        pile(PileRef::Foundation(0), "", "AC 2C"),
+        pile(PileRef::Foundation(1), "", "AD 2D"),
+        pile(PileRef::Foundation(2), "", "AH 2H"),
+        pile(PileRef::Foundation(3), "", "AS 2S 3S"),
+        pile(PileRef::Tableau(0), "", "4H"),
+    ];
+    assert!(!has_down(YukonRules::Classic, &safe_retreat));
+    assert!(!has_down(YukonRules::Moosehide, &safe_retreat));
+
+    let safe_alaska_king = vec![
+        pile(PileRef::Foundation(0), "", &run_of('S', 1)),
+        pile(PileRef::Tableau(0), "", "2C"),
+    ];
+    assert!(!has_down(YukonRules::Alaska, &safe_alaska_king));
 }
 
 #[test]

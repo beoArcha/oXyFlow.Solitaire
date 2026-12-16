@@ -288,12 +288,13 @@ Rules of the `Game` contract:
   pub struct SolverRecipe { /* private budget and monomorphized search fn */ } // P8-79, T-88/T-89: budget(), covers(variant_options)
   ```
 
-  Every variant except the Scorpion family has a model. The Yukon family (P4-10f, decision T-41) is one model for all five rule
+  Every variant except the Scorpion family has a model. The Yukon family (P4-10f, P8-61, decision T-41) is one model for all five rule
   sets, which reads the building rule from `YukonRules::build` (`rules::BuildRule`): a
   card goes home at once when every card the rule lets onto it is home, and every card the rule lets
   onto those, Australian Patience plays a
-  waste card together with the stock draws before it (one pass), and moves back from a foundation stay
-  in the search for completeness. Golf (P5-04, decision T-45) is a depth-first model whose position is
+  waste card together with the stock draws before it (one pass), and moves back from a foundation are
+  omitted for the same-suit-down rules (Russian Solitaire, Australian Patience) and for cards safe at
+  home, staying in the search for unsafe cards of Yukon, Alaska and Moosehide for completeness. Golf (P5-04, decision T-45) is a depth-first model whose position is
   the column heights, the stock size and the rank of the waste top; no move is safe to make at once, so
   every play and the stock turn are steps, plays first, and the space is small enough that most deals
   are exhausted. TriPeaks (P6-05) is a depth-first model whose position is the 28-bit peak mask, the
@@ -347,8 +348,9 @@ Rules of the `Game` contract:
   order), so "winnable" means thoroughly solvable. Each game has a compact model of its rules built
   from `piles()`; the search never calls the engine except for the replays and for `forced_finish`,
   which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid
-  Classic, Golf, TriPeaks and the Yukon family use a depth-first search, while Klondike, FreeCell
-  and Pyramid Relaxed use a best-first search; Golf keeps exact 32-bit keys and TriPeaks and
+  Classic, Golf and TriPeaks use a depth-first search, while Klondike, FreeCell, Pyramid Relaxed
+  and the Yukon family use a best-first search (with a 5,000-node depth-first probe for Klondike
+  and for Yukon Classic, Alaska and Moosehide, via `SolverRecipe::probe_then_best_first`); Golf keeps exact 32-bit keys and TriPeaks and
   Pyramid keep exact 64-bit keys in the visited set (the whole position relative to the root of the
   search, in fixed bit fields), and the other games keep 128-bit canonical keys (column and cell
   order ignored). Best-first, weighted best-first and
@@ -359,9 +361,12 @@ Rules of the `Game` contract:
   steps through `Model::pack_step` / `Model::unpack_step`. Each family lists its own step fields and
   builds the code from the shared parts in `search/step_bits.rs` (a range-checked `Field`, a run, a
   draw or a play). Pyramid packs positions into an exact `u64` (59 bits, no check bits,
-  `solver/pyramid/layout.rs`, searched with `VisitedTable<u64>` via `run_stored_table_settled`),
+  `solver/pyramid/layout.rs`, searched with `VisitedTable<u64>` via `SolverRecipe::best_first_table`),
   Klondike packs positions into `[u64; 2]`
-  (128 bits, `solver/klondike/layout.rs`), FreeCell into `[u64; 3]` (192 bits,
+  (128 bits, `solver/klondike/layout.rs`), Yukon packs Russian Solitaire (92 bits) and Australian
+  Patience (121 bits, searched with `VisitedTable<u128>` via `SolverRecipe::best_first_table`) into
+  `[u64; 2]` and Classic, Alaska and Moosehide (148 bits) into `[u64; 3]` (`solver/yukon/layout.rs`),
+  FreeCell into `[u64; 3]` (192 bits,
   `solver/freecell/layout.rs`) and Spider into `[u8; 96]` (`solver/spider/layout.rs`) relative to
   the root (`solver/packed.rs` defines the `Word` trait for `u64`, `[u64; 2]` and `[u64; 3]`, and
   writes and checks the fields). A root that does not fit its codec is searched with `Whole`

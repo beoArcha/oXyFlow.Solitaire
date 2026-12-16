@@ -2,7 +2,8 @@
 //! they need (Australian Patience), the moves back from a foundation, and the ordered list the
 //! search walks. Nothing that can matter is left out, so an exhausted search is a proof.
 
-use super::position::{COLUMN_CAPACITY, COLUMNS, Position, TALON_CAPACITY};
+use super::position::{COLUMN_CAPACITY, COLUMNS, Position, TALON_CAPACITY, is_safe};
+use crate::rules::BuildRule;
 use crate::solver::board::SUITS;
 use crate::solver::face::Face;
 use crate::solver::search::{Field, StepBuf, pack_run, unpack_run};
@@ -99,6 +100,7 @@ fn index(value: usize) -> u8 {
 
 impl Position {
     /// Every legal move except the stock draws, each once (onto an empty column, only the first).
+    #[cfg(test)]
     pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
         for from in 0..COLUMNS {
             self.column_moves(from, out);
@@ -159,15 +161,37 @@ impl Position {
         }
     }
 
+    #[cfg(test)]
     fn retreats(&self, suit: u8, out: &mut StepBuf<Step>) {
         let Some(card) = self.foundations.top(suit) else {
             return;
         };
+        self.retreats_for(suit, card, out);
+    }
+
+    fn retreats_for(&self, suit: u8, card: Face, out: &mut StepBuf<Step>) {
         for to in self.targets(card, None) {
             out.push(Step::Down {
                 suit,
                 to: index(to),
             });
+        }
+    }
+
+    /// Foundation retreats worth searching: none in `DownSameSuit` (a card could only host the
+    /// lower card of its suit, already home), and never for a card safe at home in other rules.
+    fn useful_retreats(&self, out: &mut StepBuf<Step>) {
+        if matches!(self.build(), BuildRule::DownSameSuit) {
+            return;
+        }
+        for suit in 0..index(SUITS) {
+            let Some(card) = self.foundations.top(suit) else {
+                continue;
+            };
+            if is_safe(self.build(), &self.foundations, card) {
+                continue;
+            }
+            self.retreats_for(suit, card, out);
         }
     }
 
@@ -180,11 +204,18 @@ impl Position {
         }
     }
 
-    /// The steps worth searching, best first. Only a move that cannot matter is left out: a whole
-    /// column without face-down cards to an empty column only swaps two columns.
+    /// The steps worth searching, best first. Only moves that cannot matter are left out: a whole
+    /// column without face-down cards to an empty column only swaps two columns, and a card that
+    /// is safe at home never needs to return from its foundation.
     pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
         out.clear();
-        self.direct(out);
+        for from in 0..COLUMNS {
+            self.column_moves(from, out);
+        }
+        if let Some(card) = self.talon.waste_top() {
+            self.placements(card, 0, out);
+        }
+        self.useful_retreats(out);
         self.talon_plays(out);
         out.score_and_sort_desc(|step| self.score_step(step));
     }
