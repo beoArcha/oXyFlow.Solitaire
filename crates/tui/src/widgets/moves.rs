@@ -155,18 +155,6 @@ pub fn draw(
         let text = row_text(entry, focused, "", width, ctx);
         draw_row(buf, row, &text, entry_style(entry, focused, hovered, ctx));
         if entry.active {
-            #[cfg(feature = "dev")]
-            crate::headless::trace::record(
-                crate::headless::trace::TraceEntry::new(
-                    crate::headless::trace::TraceRole::Pane,
-                    area,
-                    area.width,
-                    focus.is_some(),
-                )
-                .with_wanted_height(area.height)
-                .with_hovered(any_hovered)
-                .with_tag("moves_panel"),
-            );
             map.hits.push((row, entry.action));
         }
         y += 1;

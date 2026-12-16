@@ -148,12 +148,17 @@ pub(super) fn render(
         draw_board(frame, parts.body, session, geometry, scene.marks, &table);
     }
     #[cfg(feature = "dev")]
+    let board_has_focus = !scene.covered
+        && scene.session.is_some()
+        && scene.marks.focus.is_some()
+        && scene.focus.is_none();
+    #[cfg(feature = "dev")]
     crate::headless::trace::record(
         crate::headless::trace::TraceEntry::new(
             crate::headless::trace::TraceRole::Pane,
             parts.field,
             parts.field.width,
-            !scene.covered && scene.session.is_some() && scene.marks.focus.is_some(),
+            board_has_focus,
         )
         .with_wanted_height(parts.field.height)
         .with_tag("board_pane"),
