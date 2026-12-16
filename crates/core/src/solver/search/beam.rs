@@ -5,10 +5,12 @@
 
 use super::poll::Poll;
 use super::step_buf::StepBuf;
-use super::store::{NodeArena, StateCodec, Whole};
+use super::store::{StateCodec, Trail, Whole};
+use super::visited::VisitedTable;
 use super::{Hooks, Model, PrunedOutcome, PrunedSearched, solution};
 use crate::moves::Move;
-use crate::solver::hash::{Seen, seen_with_budget};
+use crate::solver::hash::KeyHasher;
+use std::hash::{BuildHasher, BuildHasherDefault, Hash};
 
 /// The width each stratum keeps, how many steps of a position are tried, and the key that puts a
 /// position in its stratum.
@@ -27,6 +29,13 @@ struct Candidate<C> {
     step: u16,
 }
 
+/// A position of the level being expanded; only these keep their codes.
+struct Live<C> {
+    id: u32,
+    code: C,
+    depth: u16,
+}
+
 struct Beam<'a, M: Model, C: StateCodec<M>> {
     root: &'a M,
     prefix: &'a [Move],
@@ -35,8 +44,9 @@ struct Beam<'a, M: Model, C: StateCodec<M>> {
     config: BeamConfig<M>,
     hooks: Hooks<'a>,
     poll: Poll<'a>,
-    seen: Seen<M::Key>,
-    arena: NodeArena<'a, M, C>,
+    seen: VisitedTable<u64>,
+    codec: &'a C,
+    trail: Trail,
     candidates: StepBuf<M::Step>,
 }
 
@@ -66,10 +76,9 @@ fn search_stored<M: Model, C: StateCodec<M>>(
     config: BeamConfig<M>,
     hooks: Hooks,
 ) -> PrunedSearched {
-    let mut seen = seen_with_budget(limit.saturating_sub(used));
-    seen.insert(root.key());
-    let mut arena = NodeArena::new(codec);
-    let Some(root_id) = arena.push_root(root) else {
+    let mut seen = VisitedTable::with_budget(limit.saturating_sub(used));
+    seen.insert(short_key(&root.key()));
+    let Some(root_code) = codec.encode(root) else {
         return PrunedSearched {
             outcome: PrunedOutcome::OutOfBudget,
             nodes: used,
@@ -84,14 +93,19 @@ fn search_stored<M: Model, C: StateCodec<M>>(
         hooks,
         poll: Poll::new(hooks.stop),
         seen,
-        arena,
+        codec,
+        trail: Trail::new(),
         candidates: StepBuf::new(),
     };
-    let mut beam = vec![root_id];
+    let mut beam = vec![Live {
+        id: 0,
+        code: root_code,
+        depth: 0,
+    }];
     while !beam.is_empty() {
         let mut next = Vec::new();
-        for &id in &beam {
-            if let Some(done) = search.expand(id, &mut next) {
+        for live in &beam {
+            if let Some(done) = search.expand(live, &mut next) {
                 return done;
             }
         }
@@ -99,15 +113,14 @@ fn search_stored<M: Model, C: StateCodec<M>>(
         keep_best(&mut next, search.config.width);
         beam.clear();
         for candidate in next {
-            let Some(id) = search.arena.push_encoded(
-                candidate.code,
-                candidate.parent,
-                candidate.step,
-                candidate.depth,
-            ) else {
+            let Some(id) = search.trail.push(candidate.parent, candidate.step) else {
                 return search.out_of_budget();
             };
-            beam.push(id);
+            beam.push(Live {
+                id,
+                code: candidate.code,
+                depth: candidate.depth,
+            });
         }
     }
     search.out_of_budget()
@@ -121,10 +134,15 @@ impl<M: Model, C: StateCodec<M>> Beam<'_, M, C> {
         }
     }
 
-    fn expand(&mut self, id: u32, next: &mut Vec<Candidate<C::Code>>) -> Option<PrunedSearched> {
-        let Some((parent, parent_depth)) = self.arena.restore(id) else {
+    fn expand(
+        &mut self,
+        live: &Live<C::Code>,
+        next: &mut Vec<Candidate<C::Code>>,
+    ) -> Option<PrunedSearched> {
+        let Some(parent) = self.codec.decode(&live.code) else {
             return Some(self.out_of_budget());
         };
+        let (id, parent_depth) = (live.id, live.depth);
         parent.ranked_steps(self.config.children, &mut self.candidates);
         for step in self.candidates.iter() {
             if self.poll.stopped() {
@@ -135,7 +153,7 @@ impl<M: Model, C: StateCodec<M>> Beam<'_, M, C> {
             }
             let mut child = parent.clone();
             child.apply(step);
-            if child.is_dead() || !self.seen.insert(child.key()) {
+            if child.is_dead() || !self.seen.insert(short_key(&child.key())) {
                 continue;
             }
             if self.used >= self.limit {
@@ -151,7 +169,7 @@ impl<M: Model, C: StateCodec<M>> Beam<'_, M, C> {
             let Some(step_code) = M::pack_step(step) else {
                 return Some(self.out_of_budget());
             };
-            let Some(code) = self.arena.encode(&child) else {
+            let Some(code) = self.codec.encode(&child) else {
                 return Some(self.out_of_budget());
             };
             next.push(Candidate {
@@ -170,7 +188,7 @@ impl<M: Model, C: StateCodec<M>> Beam<'_, M, C> {
         if !child.is_won() && !child.may_finish() {
             return None;
         }
-        let Some(mut path) = self.arena.path(parent) else {
+        let Some(mut path) = self.trail.path::<M>(parent) else {
             return Some(self.out_of_budget());
         };
         path.push(step);
@@ -180,6 +198,12 @@ impl<M: Model, C: StateCodec<M>> Beam<'_, M, C> {
             nodes: self.used,
         })
     }
+}
+
+/// Folds a position key to 64 bits for the visited table. A pruned search never claims a deal
+/// unwinnable and every win is replayed, so a rare collision can only skip a position.
+fn short_key<K: Hash>(key: &K) -> u64 {
+    BuildHasherDefault::<KeyHasher>::default().hash_one(key)
 }
 
 /// `candidates` must be sorted by stratum, then by score.
