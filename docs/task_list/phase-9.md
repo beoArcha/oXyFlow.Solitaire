@@ -124,36 +124,85 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 
 ### P8-05 — Game: Canfield
 
-- **Owner:** Medium
-- **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a public-domain rules source the owner names)
+- **Owner:** Medium (Hydrogen, owner 2026-12-16)
+- **Priority:** P2.
 - **Depends on:** P7-05, P8-28 (a new variant then needs its golden deal and its playout), P8-83, P8-84 (T-88: the family describes itself)
-- **Files:** the orchestrator fills this list from "add a family" in `docs/tech/game-rules.md` (P8-79) before dispatch. At least:
-  `crates/core/src/games/mod.rs`, `crates/core/src/games/canfield/**`, the list of names and `GameFamily` in
-  `crates/core/src/game/**`, the tables `family_ui` and `variant_ui` in `crates/tui/src/screens/**`, the rules page in
-  `crates/tui/src/widgets/overlay/how_to_play/pages/**`, `locales/*/{common,menu,rules,achievements}.toml`, the short rules of the export
-  (`src/snapshot/rules.rs`, `assets/snapshot/rules/canfield.md`), `docs/wiki/rules/canfield.md` (new),
-  `docs/tech/architecture.md` (the games list), the golden deal and the playout in `crates/core/tests/**`
+- **Decision:** T-98 (the rules text, its source and the two options)
+- **Source:** R. F. Foster, *Foster's Complete Hoyle*, revised edition of 1914, section "Canfield" (public domain in the USA,
+  Project Gutenberg eBook 53881). The facts of the game come from it; every text in the game and in the wiki is written in our
+  own words, never copied.
+- **Files:** as in `docs/tech/game-rules.md`, section 7, "Add a new family without a solver":
+  - `crates/core/src/game/names.rs` (`game_list!`), `crates/core/src/games/mod.rs`,
+    `crates/core/src/games/canfield/{mod,rules,moves,family}.rs` and its `tests/` (new);
+  - `crates/tui/src/screens/{game_ui,variant_ui}.rs`, `crates/tui/src/layout/**` (only if the board needs a new layout),
+    `crates/tui/src/widgets/overlay/how_to_play/pages/data.rs`;
+  - `src/snapshot/rules.rs`, `assets/snapshot/rules/canfield.md` (new), `docs/wiki/rules/canfield.md` (new);
+  - `locales/*/{common,menu,rules,achievements}.toml`;
+  - `crates/core/tests/flows/golden.rs` and `crates/core/tests/playout/**` (its golden deal and playout);
+  - `docs/tech/architecture.md` (the games list), `docs/tech/ui-inventory.md` (the new board), tests.
 - **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
-- **Scope:** Canfield as a module of `oxysol-core` on the game contract, with its reserve pile, its stock and the
-  foundation rule as in the confirmed rules text. No solver in this card: the Canfield solver is P9-28
-  (decision T-82), so the winnable option stays off for Canfield until then. Entry, rules tab and rules page as in P4-10.
-- **Acceptance:** engine tests for the reserve, the stock and the foundations; the same seed gives the same deal; the
-  variant is stored and read back; both locales.
+- **Rules (confirmed, T-98):**
+  - **Deal:** 13 cards form the **reserve**, face up, and only its top card can be played. The next card goes to the first
+    foundation; its rank is the **base** of all four foundations in this deal. Four cards start the four **columns**, face
+    up. The other 34 cards are the **stock**.
+  - **Foundations:** one per suit, each starting with the base rank and building up in suit, from King round to Ace,
+    until it holds 13 cards.
+  - **Columns:** build down in alternating colours, round the corner (a King may go on an Ace). By default only a
+    **whole column** moves, as one unit, onto another column. The option **Move part of a column** also lets any correct
+    run from the top part move.
+  - **Empty column:** filled at once with the top card of the reserve. When the reserve is empty, the player may fill it
+    with the top waste card or move a column into it.
+  - **Stock:** turns three cards to the waste, and only the top waste card can be played. The option **Draw one card**
+    turns one card at a time. A used-up stock is turned over without shuffling as often as the player likes.
+  - **Reserve:** nothing is ever built on it. **Win:** all 52 cards on the foundations.
+  - Foster's payout per card on a foundation is not part of the game.
+- **Scope:** Canfield as a family of `oxysol-core` on the game contract, with the two options as `OptionDef`, the default
+  at index 0. The board shows the base rank on the empty foundations, and shows the reserve with how many cards it still
+  holds. The rules page, the guide and the help as for every other game.
+  No solver in this card: the Canfield solver is P9-28 (decision T-82), so the winnable check is off for Canfield until then.
+- **Acceptance:**
+  - engine tests for the deal, the base rank and its wrap, each kind of move with both values of each option, the empty column,
+    the reserve, and passes through the stock;
+  - the same seed gives the same deal; the variant and both options are stored and read back;
+  - the golden deal and the playout of P8-28 cover Canfield;
+  - every offered locale fits at 100 × 30;
+  - pictures of the board in the PR.
 
 ### P9-06 — Game: La Belle Lucie
 
-- **Owner:** Medium
-- **Status:** DRAFT (the rules text is confirmed by Opus before dispatch, from a public-domain rules source the owner names)
+- **Owner:** Small (DeepSeek, owner 2026-12-16), after Canfield has made the path
+- **Priority:** P2.
 - **Depends on:** P8-05
-- **Files:** `crates/core/src/games/mod.rs`, `crates/core/src/games/belle_lucie/**`, the variant list of `oxysol-core`
-  where the games are matched, `crates/tui/src/screens/main_menu/**` (the entry only), `locales/*/rules.toml`,
-  `locales/*/menu.toml`, `docs/wiki/rules/la-belle-lucie.md` (new), `docs/tech/architecture.md` (the games list)
+- **Decision:** T-98
+- **Source:** Lady Adelaide Cadogan, *Illustrated Games of Patience*, edition of 1914, section "La Belle Lucie" (public domain
+  in the USA, Project Gutenberg eBook 21642). The merci comes from W. B. Dick, *Dick's Games of Patience* (1883), as an
+  option. Every text is written in our own words.
+- **Files:** the same steps as P8-05 for a family `belle_lucie`: `game/names.rs`, `games/mod.rs`, `games/belle_lucie/**` (new),
+  `screens/{game_ui,variant_ui}.rs`, `crates/tui/src/layout/**` (the fans), `how_to_play/pages/data.rs`,
+  `src/snapshot/rules.rs`, `assets/snapshot/rules/la-belle-lucie.md` (new), `docs/wiki/rules/la-belle-lucie.md` (new),
+  `locales/*/{common,menu,rules,achievements}.toml`, `crates/core/tests/{flows/golden.rs,playout/**}`, `docs/tech/architecture.md`,
+  `docs/tech/ui-inventory.md`, tests
 - **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
-- **Scope:** La Belle Lucie as a module of `oxysol-core` on the game contract, with its fans and its foundation rule as in
-  the confirmed rules text. No solver in this card; the winnable option stays off for it. Entry, rules tab and rules page
-  as in P4-10.
-- **Acceptance:** engine tests for the fans and the foundations; the same seed gives the same deal; the variant is stored
-  and read back; both locales.
+- **Rules (confirmed, T-98):**
+  - **Deal:** the whole pack face up in 17 **fans** of three cards and one fan of one card, 18 in all. Every card can be seen;
+    only the top card of a fan can be played.
+  - **Foundations:** the Aces as they come free, then up in suit to the King.
+  - **Fans:** one card at a time, onto a fan whose top card is one rank higher in the same suit. An empty fan stays empty.
+  - **Redeal:** twice per game. The player chooses when. The cards still in the fans are gathered, shuffled and dealt
+    again in threes; the last fan may hold one or two cards. The shuffle is fixed by the seed and by the number of the redeal,
+    so a deal and an undo give the same cards again.
+  - **Option Merci**, off by default: after the last redeal, once per game, one card buried in a fan may be taken out
+    and played.
+  - **Win:** all 52 cards on the foundations.
+- **Scope:** La Belle Lucie as a family of `oxysol-core` on the game contract, with the merci option as `OptionDef` and the
+  default at index 0. The board shows how many redeals are left and whether the merci is still free. The redeal is an
+  action of its own, by key and by mouse, in the guide and the help. No solver in this card, so the winnable check stays off.
+- **Acceptance:**
+  - engine tests for the deal, each move, the empty fan, both redeals, the merci (on, off and used), and undo over a redeal;
+  - the same seed gives the same deal and the same redeals; the variant and the option are stored and read back;
+  - the golden deal and the playout cover it;
+  - the 18 fans fit at 100 × 30 in every offered locale;
+  - pictures of the board in the PR.
 
 ## Music player (2026-12-12)
 
