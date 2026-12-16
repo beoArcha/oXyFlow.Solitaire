@@ -175,8 +175,8 @@ pub(super) fn build_prefix_masks(root: &Position) -> Option<[[u64; MAX_PREFIX + 
     let mut masks = [[0; MAX_PREFIX + 1]; MAX_COLUMNS];
     for (column, row) in masks[..root.column_count].iter_mut().enumerate() {
         let mut mask = 0_u64;
-        for (step, &card) in root.cols[column]
-            .get(..root.len[column].min(MAX_PREFIX))?
+        let root_cards = root.columns.cards(column);
+        for (step, &card) in root_cards[..root_cards.len().min(MAX_PREFIX)]
             .iter()
             .enumerate()
         {

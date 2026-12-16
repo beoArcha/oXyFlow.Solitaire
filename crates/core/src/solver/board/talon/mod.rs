@@ -1,9 +1,10 @@
+mod redeal;
+
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::{self, Face, NONE, fill};
 use crate::solver::hash::PositionHash;
 
-/// A stock of at most `CARDS` cards and its waste, both with the top last. The stock is drawn once,
-/// one card at a time.
+/// A stock of at most `CARDS` cards and its waste, both with the top last.
 #[derive(Clone)]
 pub(in crate::solver) struct Talon<const CARDS: usize> {
     stock: [Face; CARDS],
@@ -13,18 +14,22 @@ pub(in crate::solver) struct Talon<const CARDS: usize> {
 }
 
 impl<const CARDS: usize> Talon<CARDS> {
+    pub(in crate::solver) fn empty() -> Self {
+        Self {
+            stock: [NONE; CARDS],
+            waste: [NONE; CARDS],
+            stock_len: 0,
+            waste_len: 0,
+        }
+    }
+
     /// `None` when the stock and the waste hold more than `CARDS` cards.
     pub(in crate::solver) fn from_piles(piles: &[PileSnapshot]) -> Option<Self> {
         const { assert!(CARDS <= u8::MAX as usize) };
-        let (mut stock, mut waste) = ([NONE; CARDS], [NONE; CARDS]);
-        let stock_len = fill(&mut stock, face::cards_of(piles, PileRef::Stock))?;
-        let waste_len = fill(&mut waste, face::cards_of(piles, PileRef::Waste))?;
-        (usize::from(stock_len) + usize::from(waste_len) <= CARDS).then_some(Self {
-            stock,
-            waste,
-            stock_len,
-            waste_len,
-        })
+        let mut talon = Self::empty();
+        talon.stock_len = fill(&mut talon.stock, face::cards_of(piles, PileRef::Stock))?;
+        talon.waste_len = fill(&mut talon.waste, face::cards_of(piles, PileRef::Waste))?;
+        (usize::from(talon.stock_len) + usize::from(talon.waste_len) <= CARDS).then_some(talon)
     }
 
     pub(in crate::solver) fn is_empty(&self) -> bool {
@@ -48,7 +53,8 @@ impl<const CARDS: usize> Talon<CARDS> {
         self.waste_len = self.waste_len.saturating_sub(1);
     }
 
-    /// One [`Move::Stock`](crate::moves::Move::Stock): the top stock card to the waste.
+    /// One [`Move::Stock`](crate::moves::Move::Stock): the top stock card to the waste, without
+    /// redealing.
     pub(in crate::solver) fn draw(&mut self) {
         if let Some(card) = self.drawn_by(1) {
             self.waste[usize::from(self.waste_len)] = card;
@@ -87,6 +93,6 @@ impl<const CARDS: usize> Talon<CARDS> {
     /// The length of the stock stands for its cards, because the rest of it never changes order.
     pub(in crate::solver) fn feed(&self, hash: &mut PositionHash) {
         hash.feed(u64::from(self.stock_len));
-        hash.feed_bytes(&self.waste[..usize::from(self.waste_len)]);
+        hash.feed_bytes(self.waste());
     }
 }

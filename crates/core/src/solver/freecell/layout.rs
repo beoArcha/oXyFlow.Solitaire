@@ -77,7 +77,7 @@ impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: 
         if !rules_fit || root.column_count != ACTIVE_COLUMNS || root.cell_count != ACTIVE_CELLS {
             return None;
         }
-        let root_head = std::array::from_fn(|column| col_head_u64(&root.cols[column]));
+        let root_head = std::array::from_fn(|column| col_head_u64(root.columns.raw(column)));
         let layout = Self {
             root: root.clone(),
             root_head,
@@ -91,12 +91,12 @@ impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: 
         if position.cells[ACTIVE_CELLS..]
             .iter()
             .any(|&card| card != NONE)
-            || position.len[ACTIVE_COLUMNS..].iter().any(|&len| len != 0)
+            || (ACTIVE_COLUMNS..MAX_COLUMNS).any(|column| !position.columns.is_empty(column))
         {
             return None;
         }
         let mut found_bits = 0_u64;
-        for (suit, &height) in position.found.iter().enumerate() {
+        for (suit, &height) in position.foundations.heights().iter().enumerate() {
             if u64::from(height) > FOUNDATION_MASK {
                 return None;
             }
@@ -105,14 +105,15 @@ impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: 
         let mut col_bits = 0_u64;
         let mut parents = 0_u64;
         for column in 0..ACTIVE_COLUMNS {
-            let len = position.len[column];
+            let cards = position.columns.cards(column);
+            let len = cards.len();
             if len == 0 {
                 continue;
             }
-            let (state, fixed) = self.column_state(&position.cols[column], len, column)?;
+            let (state, fixed) = self.column_state(position.columns.raw(column), len, column)?;
             col_bits |= state << (column as u32 * COLUMN_BITS);
             if fixed < len {
-                parents |= self.tail_parents(&position.cols[column][fixed - 1..len])?;
+                parents |= self.tail_parents(&cards[fixed - 1..])?;
             }
         }
         let mut cell_bits = 0_u64;
@@ -164,8 +165,8 @@ impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: 
         let prefix = prefix_len(
             col,
             len,
-            &self.root.cols[column],
-            self.root.len[column],
+            self.root.columns.raw(column),
+            self.root.columns.len(column),
             self.root_head[column],
             PARENT_BITS == SAME_SUIT_PARENT_BITS,
         );
@@ -185,12 +186,11 @@ impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: 
             if height > RANKS {
                 return None;
             }
-            position.found[suit] = height;
+            position.foundations.set_height(suit, height);
             let mask = ((1_u64 << height) - 1) << (suit as u32 * u32::from(RANKS));
             unplaced &= !mask;
         }
         let col_bits = reader.take(Self::COLUMNS_BITS);
-        position.len[ACTIVE_COLUMNS..].fill(0);
         for column in 0..ACTIVE_COLUMNS {
             let state = (col_bits >> (column as u32 * COLUMN_BITS)) & COLUMN_MASK;
             self.read_column(column, state, &mut position, &mut unplaced)?;
@@ -210,25 +210,21 @@ impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: 
             if unplaced == 0 {
                 break;
             }
-            let mut len = position.len[column];
-            if len == 0 {
+            let Some(mut top) = position.columns.top(column) else {
                 continue;
-            }
-            let mut top = position.cols[column][len - 1];
+            };
             while let Some(card) = if PARENT_BITS == SAME_SUIT_PARENT_BITS {
                 child_of_same_suit(top, unplaced)
             } else {
                 child_of(top, parents, unplaced)
             } {
-                if len >= COLUMN_CAPACITY {
+                if position.columns.len(column) >= COLUMN_CAPACITY {
                     return None;
                 }
                 unplaced &= !(1_u64 << card);
-                position.cols[column][len] = card;
-                len += 1;
+                position.columns.push(column, card);
                 top = card;
             }
-            position.len[column] = len;
         }
         (unplaced == 0).then_some(position)
     }
@@ -242,12 +238,12 @@ impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: 
         unplaced: &mut u64,
     ) -> Option<()> {
         if state == EMPTY_COLUMN {
-            position.len[column] = 0;
+            position.columns.reset_with_hidden(column, 0);
             return Some(());
         }
         if state < FIRST_BASE {
             let prefix = state as usize;
-            if prefix > self.root.len[column] {
+            if prefix > self.root.columns.len(column) {
                 return None;
             }
             let mask = self.prefix_mask[column][prefix];
@@ -255,8 +251,7 @@ impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: 
                 return None;
             }
             *unplaced &= !mask;
-            position.len[column] = prefix;
-            return Some(());
+            return position.columns.set_len(column, prefix);
         }
         let base = *NON_ACE_FACE.get((state - FIRST_BASE) as usize)?;
         let bit = 1_u64 << base;
@@ -264,8 +259,8 @@ impl<const ACTIVE_COLUMNS: usize, const ACTIVE_CELLS: usize, const PARENT_BITS: 
             return None;
         }
         *unplaced &= !bit;
-        position.len[column] = 0;
-        position.push(column, base);
+        position.columns.reset_with_hidden(column, 0);
+        position.columns.push(column, base);
         Some(())
     }
 }

@@ -84,7 +84,7 @@ fn index(value: usize) -> u8 {
 
 impl Position {
     pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
-        for from in (0..self.column_count).filter(|&from| self.len[from] > 0) {
+        for from in (0..self.column_count).filter(|&from| !self.columns.is_empty(from)) {
             self.column_moves(from, out);
         }
         for cell in (0..self.cell_count).filter(|&cell| self.cells[cell] != NONE) {
@@ -96,12 +96,13 @@ impl Position {
         let Some(top) = self.top(from) else {
             return;
         };
-        if self.foundation_accepts(top) {
+        if self.foundations.accepts(top) {
             out.push(Step::Up { from: index(from) });
         }
         if self.free_cells() > 0 {
             out.push(Step::ToCell { from: index(from) });
         }
+        let cards = self.columns.cards(from);
         let run = self.run_len(from);
         let onto_card = self.capacity(RunTarget::Occupied);
         for to in (0..self.column_count).filter(|&to| to != from) {
@@ -109,7 +110,7 @@ impl Position {
                 continue;
             };
             let count = (1..=run.min(onto_card))
-                .find(|&count| self.fits(target, self.cols[from][self.len[from] - count]));
+                .find(|&count| self.fits(target, cards[cards.len() - count]));
             if let Some(count) = count {
                 out.push(Step::Run {
                     from: index(from),
@@ -120,7 +121,7 @@ impl Position {
         }
         if let Some(empty) = self.first_empty_column() {
             for count in 1..=run.min(self.capacity(RunTarget::Empty)) {
-                let bottom = self.cols[from][self.len[from] - count];
+                let bottom = cards[cards.len() - count];
                 if self.accepts(empty, bottom) {
                     out.push(Step::Run {
                         from: index(from),
@@ -134,12 +135,12 @@ impl Position {
 
     fn cell_moves(&self, cell: usize, out: &mut StepBuf<Step>) {
         let card = self.cells[cell];
-        if self.foundation_accepts(card) {
+        if self.foundations.accepts(card) {
             out.push(Step::UpCell { cell: index(cell) });
         }
         let first_empty = self.first_empty_column();
         for to in 0..self.column_count {
-            let empty = self.len[to] == 0;
+            let empty = self.columns.is_empty(to);
             if self.accepts(to, card) && (!empty || first_empty == Some(to)) {
                 out.push(Step::FromCell {
                     cell: index(cell),
@@ -156,8 +157,8 @@ impl Position {
         self.direct(out);
         out.retain(|step| match step {
             Step::Run { from, to, count } => {
-                !(self.len[usize::from(to)] == 0
-                    && usize::from(count) == self.len[usize::from(from)])
+                !(self.columns.is_empty(usize::from(to))
+                    && usize::from(count) == self.columns.len(usize::from(from)))
             }
             _ => true,
         });

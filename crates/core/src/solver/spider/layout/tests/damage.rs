@@ -62,10 +62,13 @@ fn invalid_fields_with_a_right_check_are_refused() {
     let layout = Layout::of(&root).unwrap();
     let base = payload_of(layout.encode(&root).unwrap());
 
+    let root_hidden: [usize; COLUMNS] =
+        std::array::from_fn(|c| usize::from(root.columns.hidden(c)));
+
     let mut bad_stock = base;
     write_meta(
         &mut bad_stock,
-        root.hidden,
+        root_hidden,
         root.stock_len + 1,
         root.removed,
     );
@@ -74,7 +77,7 @@ fn invalid_fields_with_a_right_check_are_refused() {
     let mut bad_removed = base;
     write_meta(
         &mut bad_removed,
-        root.hidden,
+        root_hidden,
         root.stock_len,
         RUNS_TO_WIN + 1,
     );
@@ -82,11 +85,13 @@ fn invalid_fields_with_a_right_check_are_refused() {
 
     let mut with_removed = root.clone();
     with_removed.removed = 1;
+    let with_removed_hidden: [usize; COLUMNS] =
+        std::array::from_fn(|c| usize::from(with_removed.columns.hidden(c)));
     let rem_layout = Layout::of(&with_removed).unwrap();
     let mut lowered_removed = payload_of(rem_layout.encode(&with_removed).unwrap());
     write_meta(
         &mut lowered_removed,
-        with_removed.hidden,
+        with_removed_hidden,
         with_removed.stock_len,
         0,
     );
@@ -97,7 +102,7 @@ fn invalid_fields_with_a_right_check_are_refused() {
     );
 
     let mut bad_hidden = base;
-    let mut higher_hidden = root.hidden;
+    let mut higher_hidden = root_hidden;
     higher_hidden[0] += 1;
     write_meta(&mut bad_hidden, higher_hidden, root.stock_len, root.removed);
     assert!(layout.decode(Code::from_payload(bad_hidden)).is_none());
@@ -126,7 +131,8 @@ fn positions_with_changed_hidden_cards_or_stock_are_not_encoded() {
     let layout = Layout::of(&root).unwrap();
 
     let mut changed_hidden = root.clone();
-    changed_hidden.cols[0][0] = (changed_hidden.cols[0][0] + 1) % DECK_FACES;
+    let slot = changed_hidden.columns.mut_card_for_test(0, 0);
+    *slot = (*slot + 1) % DECK_FACES;
     assert!(layout.encode(&changed_hidden).is_none());
 
     let mut changed_stock = root.clone();

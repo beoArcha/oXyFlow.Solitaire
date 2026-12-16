@@ -90,6 +90,7 @@ impl Position {
             &mut self.foundations,
             &mut self.columns,
             &mut self.talon,
+            true,
             |home, card| is_safe(build, home, card),
             sink,
         );
