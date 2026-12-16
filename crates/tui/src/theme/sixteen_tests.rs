@@ -183,3 +183,35 @@ fn every_ansi16_pair_reaches_target_or_is_a_documented_exception() {
     }
     check.finish();
 }
+
+fn named_suit_color(theme: &Theme, tint: CardFaceTint, suit: Suit) -> [u8; 3] {
+    let color = theme
+        .card_suit_style(tint, suit, true)
+        .fg
+        .unwrap_or(Color::Reset);
+    ansi16_rgb(color).unwrap_or_else(|| panic!("non-named four-color suit {suit:?}: {color:?}"))
+}
+
+#[test]
+fn every_non_monochrome_four_color_tint_has_four_distinct_named_suits() {
+    for id in ThemeId::ALL {
+        for vision in ColorVision::ALL
+            .into_iter()
+            .filter(|vision| *vision != ColorVision::Monochrome)
+        {
+            for low in [false, true] {
+                let theme = theme_for(Mode::new(id, vision, low));
+                for tint in CardFaceTint::ALL {
+                    let colors = [Suit::Spades, Suit::Hearts, Suit::Diamonds, Suit::Clubs]
+                        .map(|suit| named_suit_color(&theme, tint, suit));
+                    let mut sorted = colors;
+                    sorted.sort_unstable();
+                    assert!(
+                        sorted.windows(2).all(|pair| pair[0] != pair[1]),
+                        "{id:?} {vision:?} low={low} {tint:?}: four-color suits are not four named colors: {colors:?}"
+                    );
+                }
+            }
+        }
+    }
+}

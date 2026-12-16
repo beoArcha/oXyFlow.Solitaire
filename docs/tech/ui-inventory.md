@@ -33,7 +33,10 @@ values in `theme/ansi.rs`; the player's actual terminal palette is **unknown** h
   (`theme/exceptions_tests.rs`, test-read, each with scope, pair and reason): `Table` on `Background` in frameless Dark,
   Dracula and Monokai at 3:1; fixed White/Ivory/Light Grey card-face `CardRed` and non-spade four-color suits at 7:1;
   and the theme white card face at 7:1 for the same inks, where only named `Black` reaches 7:1 and is already the black
-  suit/spade.
+  suit/spade. On light card faces, non-Monochrome four-color `Clubs` uses named `Magenta` (4.59:1 on White/Ivory,
+  3.64:1 on Light Grey; the 7:1 tints stay in the exception), while Monochrome keeps `DarkGray`; a test checks that
+  every face tint and every non-Monochrome vision mode resolves the four suits to four distinct named colors at 16
+  colors.
 - The built-in themes are data: `assets/themes/<id>.toml`, embedded and checked by `theme/manifest.rs`. A `theme.toml` in
   the data directory (`AppPaths::data_dir()`) becomes `ThemeId::Custom` when it can be read and passes the contrast checks
   (`UserTheme::from_toml`).
@@ -50,7 +53,7 @@ Settings that change the palette of a theme:
 | Color vision (P3-35) | Accent, focus, error, success, CardRed, Target, Selection, Hint and both auras; Monochrome makes every token gray. Protanopia and Deuteranopia share one palette. | `theme/vision.rs` (`remap`) |
 | Low vision (P3-34) | Text pairs reach 7:1, graphics 3:1, TextMuted equals Text | `theme/low_vision.rs` (`remap`) |
 | Table color (P3-32) | Table: Green, Blue, Red, Gray, Brown, Black. A preset that fails the contrast of the theme is shifted to the nearest shade that passes. | `theme/table.rs` |
-| Face color (P3-33), Four-color deck (P3-35) | CardFace, CardRed and CardBlack; the four-color deck has black spades, red hearts, blue diamonds and green clubs | `theme/face.rs` |
+| Face color (P3-33), Four-color deck (P3-35) | CardFace, CardRed and CardBlack; the four-color deck has black spades, red hearts, blue diamonds and green clubs (16-color light faces use named Magenta for clubs outside Monochrome, DarkGray within it) | `theme/face.rs` |
 | Back color | CardBack and CardBackMark of the theme, of Monokai or of Dracula | `settings/card_back.rs` |
 
 Table texture (`theme/table_feel.rs`) draws a faint mark on free table cells only: Felt `·` (ASCII `.`) or Lined `─` (`-`).
