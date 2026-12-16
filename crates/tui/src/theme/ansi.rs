@@ -1,11 +1,6 @@
 //! Reference RGB values of the 16 named ANSI colours, and RGB to the nearest ANSI 256-colour index.
 
-use std::sync::OnceLock;
-
 use ratatui::style::Color;
-
-use super::contrast::relative_luminance;
-use super::palette::{Palette, Swatch, Token};
 
 /// Reference RGB values of the 16 named ANSI colors, matching the SVG/PNG exporter's system
 /// palette.
@@ -55,11 +50,6 @@ pub const fn ansi16_rgb(color: Color) -> Option<[u8; 3]> {
 }
 
 const CUBE_LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
-const ANSI256_FIRST: u8 = 16;
-const ANSI256_LAST: u8 = 255;
-const ANSI256_COUNT: usize = 240;
-const ANSI256_BLACK: u8 = 16;
-const ANSI256_WHITE: u8 = 231;
 
 /// Reference RGB value of an ANSI 256-color index, matching the SVG/PNG exporter.
 #[must_use]
@@ -121,78 +111,6 @@ pub fn rgb_to_ansi256(r: u8, g: u8, b: u8) -> u8 {
     }
 
     best_index
-}
-
-pub(super) fn sorted_candidates(origin: [u8; 3]) -> Vec<u8> {
-    let mut candidates: Vec<u8> = (ANSI256_FIRST..=ANSI256_LAST).collect();
-    candidates.sort_by_key(|&index| (dist_sq(origin, ansi256_rgb(index)), index));
-    candidates
-}
-
-pub(super) fn nearest_index(rgb: [u8; 3]) -> u8 {
-    rgb_to_ansi256(rgb[0], rgb[1], rgb[2])
-}
-
-pub(super) fn nearest_swatch(swatch: Swatch) -> Swatch {
-    Swatch {
-        rgb: ansi256_rgb(nearest_index(swatch.rgb)),
-        ..swatch
-    }
-}
-
-pub(super) fn nearest_index_meeting(origin: [u8; 3], ground: u8, target: f32) -> Option<u8> {
-    sorted_candidates(origin)
-        .into_iter()
-        .find(|&index| contrast_indices(index, ground) >= target)
-}
-
-pub(super) fn nearest_palette(palette: &Palette) -> Palette {
-    let mut resolved = *palette;
-    for token in Token::ALL {
-        resolved.set(token, nearest_swatch(palette.swatch(token)));
-    }
-    resolved
-}
-
-pub(super) fn nearest_contrasting(candidates: &[u8], ground: u8, target: f32) -> Option<u8> {
-    candidates
-        .iter()
-        .copied()
-        .find(|&index| contrast_indices(index, ground) >= target)
-}
-
-pub(super) fn nearest_supporting(candidates: &[u8], need: f32) -> Option<u8> {
-    candidates
-        .iter()
-        .copied()
-        .find(|&index| supports(index, need))
-}
-
-pub(super) fn supports(ground: u8, need: f32) -> bool {
-    contrast_indices(ground, ANSI256_BLACK) >= need
-        || contrast_indices(ground, ANSI256_WHITE) >= need
-}
-
-fn luminances() -> &'static [f32; ANSI256_COUNT] {
-    static LUMINANCES: OnceLock<[f32; ANSI256_COUNT]> = OnceLock::new();
-    LUMINANCES.get_or_init(|| {
-        std::array::from_fn(|offset| relative_luminance(ansi256_rgb(ANSI256_FIRST + offset as u8)))
-    })
-}
-
-pub(super) fn contrast_indices(a: u8, b: u8) -> f32 {
-    let luminances = luminances();
-    let la = luminances[usize::from(a - ANSI256_FIRST)];
-    let lb = luminances[usize::from(b - ANSI256_FIRST)];
-    let (lighter, darker) = if la >= lb { (la, lb) } else { (lb, la) };
-    (lighter + 0.05) / (darker + 0.05)
-}
-
-pub(super) fn dist_sq(a: [u8; 3], b: [u8; 3]) -> u64 {
-    let dr = i32::from(a[0]) - i32::from(b[0]);
-    let dg = i32::from(a[1]) - i32::from(b[1]);
-    let db = i32::from(a[2]) - i32::from(b[2]);
-    (dr * dr + dg * dg + db * db) as u64
 }
 
 #[cfg(test)]

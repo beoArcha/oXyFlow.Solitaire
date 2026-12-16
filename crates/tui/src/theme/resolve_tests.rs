@@ -181,7 +181,7 @@ fn a_palette_that_cannot_keep_its_limits_falls_back_to_nearest_256_colors_withou
     let palette = ThemeId::Dark.palette();
     let impossible_target = 22.0;
     let resolved =
-        super::resolve::resolve_palette(&palette, ColorDepth::Ansi256, impossible_target);
+        super::resolve::resolve_palette(&palette, ColorDepth::Ansi256, impossible_target, None);
     for token in Token::ALL {
         let [r, g, b] = palette.swatch(token).rgb;
         assert_eq!(
@@ -192,7 +192,7 @@ fn a_palette_that_cannot_keep_its_limits_falls_back_to_nearest_256_colors_withou
     }
     for depth in [ColorDepth::TrueColor, ColorDepth::Ansi16] {
         assert_eq!(
-            super::resolve::resolve_palette(&palette, depth, impossible_target),
+            super::resolve::resolve_palette(&palette, depth, impossible_target, None),
             palette
         );
     }
