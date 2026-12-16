@@ -147,12 +147,17 @@ impl<'a, M: Model, C: StateCodec<M>> NodeArena<'a, M, C> {
     }
 
     pub(super) fn path(&self, id: u32) -> Option<Vec<M::Step>> {
-        walk_path::<M>(id, |at| self.nodes.get(at).map(|node| (node.parent, node.step)))
+        walk_path::<M>(id, |at| {
+            self.nodes.get(at).map(|node| (node.parent, node.step))
+        })
     }
 }
 
 /// Steps from the root (index `0`) to `id`, read backwards through `link(at) = (parent, step)`.
-fn walk_path<M: Model>(id: u32, link: impl Fn(usize) -> Option<(u32, u16)>) -> Option<Vec<M::Step>> {
+fn walk_path<M: Model>(
+    id: u32,
+    link: impl Fn(usize) -> Option<(u32, u16)>,
+) -> Option<Vec<M::Step>> {
     let mut steps = Vec::new();
     let mut at = id;
     while at != 0 {

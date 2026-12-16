@@ -16,15 +16,19 @@ const PHASE1: WeightedConfig = WeightedConfig {
     children: 8,
 };
 const PHASE2: BeamConfig<Position> = BeamConfig {
-    width: 50,
-    children: 5,
-    stratum: same_stratum,
-};
-const PHASE3: BeamConfig<Position> = BeamConfig {
-    width: 120,
+    width: 150,
     children: 7,
     stratum: same_stratum,
 };
+const PHASE3: BeamConfig<Position> = BeamConfig {
+    width: 1000,
+    children: 10,
+    stratum: same_stratum,
+};
+/// The most positions the last phase may add. Weighted best-first stores every position (about
+/// 130 bytes with its key and heap entry) while a beam keeps 16 bytes of history and key, so the
+/// cap keeps the last phase within the memory the beams use (T-29, T-70).
+const PHASE4_CAP: u64 = 120_000;
 const PHASE4: WeightedConfig = WeightedConfig {
     g_weight: 7,
     children: 12,
@@ -80,7 +84,8 @@ pub(super) fn search_with<C: StateCodec<Position>>(
     if is_final(&phase3, budget) {
         return phase3;
     }
-    weighted_best_first_search(root, prefix, codec, phase3.nodes, budget, PHASE4, hooks)
+    let limit = budget.min(phase3.nodes.saturating_add(PHASE4_CAP));
+    weighted_best_first_search(root, prefix, codec, phase3.nodes, limit, PHASE4, hooks)
 }
 
 fn is_final(searched: &PrunedSearched, budget: u64) -> bool {
