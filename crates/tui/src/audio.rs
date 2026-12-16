@@ -7,7 +7,7 @@ pub use genres::{MusicGenre, MusicGenres, MusicPlace};
 pub use options::{AudioOptions, AudioSettings, ChannelSettings, SILENT};
 pub use sample::SoundSample;
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crate::celebration::CelebrationId;
 
@@ -102,6 +102,16 @@ pub struct StyleInfo {
     pub name: String,
 }
 
+/// One music or win piece of the sound library: its manifest id and English title, tags (including
+/// the automatic `music` or `win` tag) and length.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PieceInfo {
+    pub id: String,
+    pub title: String,
+    pub tags: Vec<String>,
+    pub length: Duration,
+}
+
 /// Sound output. Implementations must never block and never fail the game.
 pub trait Audio {
     /// Why sound is or is not available right now.
@@ -125,6 +135,16 @@ pub trait Audio {
     /// Whether a sample plays; it also ends by itself and with the output device.
     fn sample_playing(&self) -> bool {
         false
+    }
+    /// The music and win pieces of the loaded library, in manifest order; empty when none is
+    /// loaded. Titles are names and stay in English in every language.
+    fn pieces(&self) -> &[PieceInfo] {
+        &[]
+    }
+    /// The id of the music or win piece the playing sample names, or `None` when no sample plays
+    /// or its sample names no piece (for example the Timbre sample).
+    fn playing_piece(&self) -> Option<&str> {
+        None
     }
     /// Updates whether the player is currently in a game.
     fn set_in_game(&mut self, _in_game: bool) {}

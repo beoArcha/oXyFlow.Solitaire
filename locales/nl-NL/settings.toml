@@ -243,6 +243,7 @@ not_built = "Geluid is niet inbegrepen in deze versie."
 style_failed = "Geluid niet beschikbaar: gekozen klankkleur kan niet geladen worden."
 off = "Het geluid staat uit: zet het aan om te luisteren."
 level_zero = "Volume is 0%: verhoog het niveau om te luisteren."
+playing = "Speelt: {title} ({genre}, {index} van {count})"
 
 [footer]
 change = "Wijzigen"

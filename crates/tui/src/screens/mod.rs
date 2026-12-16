@@ -39,6 +39,24 @@ pub struct SavedSummary {
     pub moves: usize,
 }
 
+/// The Sound row sample that plays now, and the piece it names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlayingSample<'a> {
+    pub field: settings::options::Field,
+    pub sample: SoundSample,
+    pub piece: Option<&'a PlayingPiece>,
+}
+
+/// The piece named by the playing sample: its English title, the localization key of its genre or
+/// win family, and its one-based place among the pieces of that group.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayingPiece {
+    pub title: String,
+    pub group_key: &'static str,
+    pub index: usize,
+    pub count: usize,
+}
+
 /// Everything a screen may read while drawing or handling input.
 pub struct ViewCtx<'a> {
     pub theme: &'a Theme,
@@ -60,7 +78,7 @@ pub struct ViewCtx<'a> {
     /// the first one is earned.
     pub latest_achievement: Option<&'a LatestAchievement>,
     /// The Sound row and sample that play now, owned by `App`; `None` while silent.
-    pub playing_sample: Option<(settings::options::Field, SoundSample)>,
+    pub playing_sample: Option<PlayingSample<'a>>,
 }
 
 /// A request from a screen or a dialog to the application.

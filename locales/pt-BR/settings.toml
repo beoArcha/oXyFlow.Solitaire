@@ -243,6 +243,7 @@ not_built = "Áudio não incluído nesta versão."
 style_failed = "Áudio indisponível: o timbre selecionado não pôde ser carregado."
 off = "O som está desligado: ligue-o para ouvir."
 level_zero = "Volume a 0%: aumente o nível para ouvir."
+playing = "Tocando: {title} ({genre}, {index} de {count})"
 
 [footer]
 change = "Mudar"
