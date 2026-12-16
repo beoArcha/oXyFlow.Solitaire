@@ -19,6 +19,13 @@ const GAME_COPY_FOLDER_PREFIX: &str = "oxysol-mcp-bin-";
 /// Poll step while waiting for a game child to exit cleanly after `quit`.
 const QUIT_POLL_INTERVAL: Duration = Duration::from_millis(20);
 
+/// Tries to remove the private copy folder after its game exited. Windows can keep the program
+/// file of a process that has just ended open for a moment, so one try is not enough.
+const COPY_REMOVE_ATTEMPTS: u32 = 50;
+
+/// Pause between two tries to remove the copy folder; with the attempts about one second in all.
+const COPY_REMOVE_INTERVAL: Duration = Duration::from_millis(20);
+
 enum IoMessage {
     Request {
         command: Value,
@@ -29,7 +36,7 @@ enum IoMessage {
 
 struct ChildGuard {
     child: Child,
-    _copy_dir: TempDir,
+    copy_dir: TempDir,
 }
 
 /// Live `--dev-bridge` child process running from a private copy of the built binary.
@@ -87,10 +94,7 @@ impl GameProcess {
 
         Ok(Self {
             io_tx: Some(io_tx),
-            guard: Arc::new(Mutex::new(Some(ChildGuard {
-                child,
-                _copy_dir: copy_dir,
-            }))),
+            guard: Arc::new(Mutex::new(Some(ChildGuard { child, copy_dir }))),
             alive: true,
             quit_sent: false,
         })
@@ -300,13 +304,35 @@ fn reap_child(slot: &Mutex<Option<ChildGuard>>, grace: Duration) {
     let deadline = Instant::now() + grace;
     loop {
         match guard.child.try_wait() {
-            Ok(Some(_)) => return,
+            Ok(Some(_)) => break,
             Ok(None) if Instant::now() < deadline => std::thread::sleep(QUIT_POLL_INTERVAL),
             Ok(None) | Err(_) => {
                 kill_and_reap_child(&mut guard.child);
-                return;
+                break;
             }
         }
+    }
+    remove_copy_folder(guard.copy_dir);
+}
+
+fn remove_copy_folder(dir: TempDir) {
+    let path = dir.keep();
+    let mut last_error = None;
+    for _ in 0..COPY_REMOVE_ATTEMPTS {
+        match std::fs::remove_dir_all(&path) {
+            Ok(()) => return,
+            Err(err) if err.kind() == io::ErrorKind::NotFound => return,
+            Err(err) => {
+                last_error = Some(err);
+                std::thread::sleep(COPY_REMOVE_INTERVAL);
+            }
+        }
+    }
+    if let Some(err) = last_error {
+        eprintln!(
+            "oxysol-mcp: cannot remove the game copy folder {}: {err}",
+            path.display()
+        );
     }
 }
 
@@ -338,5 +364,33 @@ async fn reap_off_thread(slot: &Arc<Mutex<Option<ChildGuard>>>, grace: Duration)
     }
     if rx.await.is_err() {
         reap_child(slot, Duration::ZERO);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn removing_the_copy_folder_deletes_it_with_its_program_file() {
+        let parent = tempfile::tempdir().unwrap();
+        let copy = tempfile::Builder::new()
+            .prefix(GAME_COPY_FOLDER_PREFIX)
+            .tempdir_in(parent.path())
+            .unwrap();
+        let folder = copy.path().to_path_buf();
+        std::fs::write(folder.join("oxysol.exe"), b"program").unwrap();
+
+        remove_copy_folder(copy);
+
+        assert!(!folder.exists());
+    }
+
+    #[test]
+    fn a_copy_folder_that_is_already_gone_is_no_error() {
+        let copy = tempfile::tempdir().unwrap();
+        std::fs::remove_dir_all(copy.path()).unwrap();
+
+        remove_copy_folder(copy);
     }
 }
