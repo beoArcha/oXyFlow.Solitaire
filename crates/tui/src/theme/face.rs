@@ -4,7 +4,8 @@
 use oxysol_core::Suit;
 use ratatui::style::Color;
 
-use super::ansi::{ansi256_rgb, nearest_index_meeting, rgb_to_ansi256};
+use super::ansi::{ansi256_rgb, rgb_to_ansi256};
+use super::candidates::nearest_index_meeting;
 use super::palette::{Palette, Swatch, swatch};
 use crate::caps::ColorDepth;
 use crate::settings::{CardFaceTint, ColorVision};
@@ -52,7 +53,7 @@ pub fn face_colors(tint: CardFaceTint, palette: &Palette) -> FaceColors {
         CardFaceTint::LightGrey => light_face(swatch(230, 230, 232, Color::Gray)),
         CardFaceTint::Dark => FaceColors {
             face: swatch(28, 30, 38, Color::Black),
-            red: swatch(255, 140, 140, Color::LightRed),
+            red: swatch(255, 140, 140, Color::LightMagenta),
             black: swatch(236, 238, 246, Color::White),
         },
     }
@@ -83,28 +84,28 @@ fn light_four_color(face: Swatch, spades: Swatch, vision: ColorVision) -> SuitCo
             spades,
             hearts: swatch(140, 8, 8, Color::Red),
             diamonds: swatch(0, 68, 146, Color::Blue),
-            clubs: swatch(0, 84, 38, Color::Green),
+            clubs: swatch(0, 84, 38, Color::DarkGray),
         },
         ColorVision::Protanopia | ColorVision::Deuteranopia => SuitColors {
             face,
             spades: swatch(0, 0, 0, Color::Black),
             hearts: swatch(140, 34, 0, Color::Red),
             diamonds: swatch(0, 68, 146, Color::Blue),
-            clubs: swatch(0, 86, 64, Color::Green),
+            clubs: swatch(0, 86, 64, Color::DarkGray),
         },
         ColorVision::Tritanopia => SuitColors {
             face,
             spades: swatch(0, 0, 0, Color::Black),
             hearts: swatch(144, 12, 28, Color::Red),
             diamonds: swatch(0, 42, 118, Color::Blue),
-            clubs: swatch(24, 86, 42, Color::Green),
+            clubs: swatch(24, 86, 42, Color::DarkGray),
         },
         ColorVision::Monochrome => SuitColors {
             face,
             spades: swatch(0, 0, 0, Color::Black),
             hearts: swatch(24, 24, 24, Color::DarkGray),
             diamonds: swatch(48, 48, 48, Color::DarkGray),
-            clubs: swatch(74, 74, 74, Color::Gray),
+            clubs: swatch(74, 74, 74, Color::DarkGray),
         },
     }
 }
@@ -180,21 +181,21 @@ fn dark_four_color(face: Swatch, vision: ColorVision) -> SuitColors {
         ColorVision::Normal => SuitColors {
             face,
             spades: swatch(236, 238, 246, Color::White),
-            hearts: swatch(255, 140, 140, Color::LightRed),
-            diamonds: swatch(125, 200, 255, Color::LightBlue),
+            hearts: swatch(255, 140, 140, Color::LightMagenta),
+            diamonds: swatch(125, 200, 255, Color::LightCyan),
             clubs: swatch(130, 235, 160, Color::LightGreen),
         },
         ColorVision::Protanopia | ColorVision::Deuteranopia => SuitColors {
             face,
             spades: swatch(240, 242, 248, Color::White),
-            hearts: swatch(255, 165, 95, Color::LightRed),
-            diamonds: swatch(120, 205, 255, Color::LightBlue),
+            hearts: swatch(255, 165, 95, Color::LightMagenta),
+            diamonds: swatch(120, 205, 255, Color::LightCyan),
             clubs: swatch(245, 232, 105, Color::LightYellow),
         },
         ColorVision::Tritanopia => SuitColors {
             face,
             spades: swatch(240, 242, 248, Color::White),
-            hearts: swatch(255, 140, 148, Color::LightRed),
+            hearts: swatch(255, 140, 148, Color::LightMagenta),
             diamonds: swatch(120, 230, 225, Color::LightCyan),
             clubs: swatch(165, 240, 160, Color::LightGreen),
         },

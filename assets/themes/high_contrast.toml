@@ -12,13 +12,13 @@ border = { rgb = [255, 255, 255], ansi16 = "white" }
 border_focus = { rgb = [255, 255, 0], ansi16 = "yellow" }
 focus_fg = { rgb = [0, 0, 0], ansi16 = "black" }
 focus_bg = { rgb = [255, 255, 0], ansi16 = "yellow" }
-error = { rgb = [255, 128, 128], ansi16 = "light_red" }
+error = { rgb = [255, 128, 128], ansi16 = "light_magenta" }
 success = { rgb = [0, 255, 0], ansi16 = "light_green" }
 table = { rgb = [0, 0, 0], ansi16 = "black" }
 table_text = { rgb = [255, 255, 255], ansi16 = "white" }
 slot = { rgb = [255, 255, 255], ansi16 = "white" }
 card_face = { rgb = [255, 255, 255], ansi16 = "white" }
-card_back = { rgb = [0, 160, 255], ansi16 = "light_blue" }
+card_back = { rgb = [0, 160, 255], ansi16 = "light_cyan" }
 card_back_mark = { rgb = [0, 0, 0], ansi16 = "black" }
 card_red = { rgb = [160, 0, 0], ansi16 = "red" }
 card_black = { rgb = [0, 0, 0], ansi16 = "black" }

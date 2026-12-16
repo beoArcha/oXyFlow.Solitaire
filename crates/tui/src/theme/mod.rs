@@ -3,8 +3,12 @@
 
 pub mod ansi;
 mod builder;
+mod candidates;
 pub mod contrast;
+#[cfg(test)]
+mod exceptions_tests;
 pub mod face;
+mod grounds;
 pub mod low_vision;
 pub mod manifest;
 pub mod palette;
@@ -339,8 +343,12 @@ impl Theme {
 }
 
 #[cfg(test)]
+mod golden_tests;
+#[cfg(test)]
 mod manifest_tests;
 #[cfg(test)]
 mod resolve_tests;
+#[cfg(test)]
+mod sixteen_tests;
 #[cfg(test)]
 mod tests;

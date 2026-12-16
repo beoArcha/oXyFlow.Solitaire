@@ -6,8 +6,8 @@ and low-vision and color-blind variants. It lists what the code does today. It c
 **Method.** Every fact was read from the code. A source is the name of a file and, where it helps, of the function,
 constant or type in it. Paths without a prefix are relative to `crates/tui/src/`. The word **unknown** marks what the code
 does not decide. The contrast ratios in section 1.4 are **computed** with the WCAG 2 formula of `contrast_ratio`
-(`theme/contrast.rs`) from the values in section 1.3; no test prints them. The colors of the 16-color fallbacks depend on
-the player's terminal palette and are **unknown** here.
+(`theme/contrast.rs`) from the values in section 1.3; no test prints them. The 16-color tests use the reference RGB
+values in `theme/ansi.rs`; the player's actual terminal palette is **unknown** here.
 
 **Counts.** 24 color tokens (`Token::ALL`), 7 built-in themes (`ThemeId::ALL`) plus an optional user theme, 4 card sizes
 (`SIZES`), 4 interface sizes (`SCALES`), 3 screen classes (`Class`), 3 glyph modes (`GlyphMode`), 4 color modes
@@ -22,10 +22,18 @@ the player's terminal palette and are **unknown** here.
 - A `Token` (`theme/palette.rs`) is a semantic slot. Components ask for tokens, never for colors. The one exception is the
   flags of the language selector (`i18n/flags.rs`, T-34).
 - A `Swatch { rgb, ansi16 }` holds the color of one token. `Theme` resolves its palette once for its color depth:
-  TrueColor emits the RGB value, Ansi16 the named 16-color value, and Ansi256 the nearest fixed ANSI-256 colors of the
-  whole palette that keep every contrast pair at its limit (`theme/resolve.rs`); a palette that cannot meet every limit
-  falls back to the nearest 256 color per swatch. The four-colour suit colors are resolved the same way. `Swatch::resolve`
-  alone still picks the single-swatch nearest 256 color (`rgb_to_ansi256` in `theme/ansi.rs`) for the rare direct use.
+  TrueColor emits the RGB value, normal Ansi16 the named 16-color value, and Ansi256 the nearest fixed ANSI-256 colors of
+  the whole palette that keep every contrast pair at its limit (`theme/resolve.rs`, `theme/candidates.rs`,
+  `theme/grounds.rs`); a palette that cannot meet every limit falls back to the nearest 256 color per swatch. In low
+  vision, Ansi16 fits the named candidate colors (the four named grays in Monochrome) through the same resolver, keeping
+  an already passing named color and never making `CardRed` equal `CardBlack`; true-color and 256-color output does not
+  change. The four-colour suit colors are resolved the same way. `Swatch::resolve` alone still picks the single-swatch
+  nearest 256 color (`rgb_to_ansi256` in `theme/ansi.rs`) for the rare direct use.
+- The only 16-color pairs allowed below their target are the three entries of `ANSI16_EXCEPTIONS`
+  (`theme/exceptions_tests.rs`, test-read, each with scope, pair and reason): `Table` on `Background` in frameless Dark,
+  Dracula and Monokai at 3:1; fixed White/Ivory/Light Grey card-face `CardRed` and non-spade four-color suits at 7:1;
+  and the theme white card face at 7:1 for the same inks, where only named `Black` reaches 7:1 and is already the black
+  suit/spade.
 - The built-in themes are data: `assets/themes/<id>.toml`, embedded and checked by `theme/manifest.rs`. A `theme.toml` in
   the data directory (`AppPaths::data_dir()`) becomes `ThemeId::Custom` when it can be read and passes the contrast checks
   (`UserTheme::from_toml`).
@@ -131,19 +139,22 @@ token table in `theme/token_data.rs`, which gives every token its name, kind and
 - `GRAPHIC_PAIRS` (5 pairs) and `MARK_PAIRS` (6 pairs) must reach **3.0**.
 - The edge of the field (`Palette::field_edge_pair`) must reach 3.0 too: `Table` on `Background` in a theme without the
   field frame, `Border` on `Background` in a theme with it.
-- The same pair limits hold on the resolved colors of TrueColor and Ansi256 for every built-in theme, every color-vision
-  mode and low vision off/on, including the card-face tints and the four-color deck. TrueColor is the palette as written;
-  Ansi256 is the pair-aware palette resolution. The Ansi16 test runs on the reference 16-color palette for the built-in
-  themes with normal vision.
+- The same pair limits hold on the resolved colors of TrueColor, Ansi256 and Ansi16 for every built-in theme, every
+  color-vision mode and low vision off/on, including the card-face tints and the four-color deck. TrueColor is the
+  palette as written; Ansi256 is the pair-aware 256-color palette resolution; normal Ansi16 is the named palette after
+  the static 16-color choices; low-vision Ansi16 is the shared pair-aware named-color fit. Every below-limit pair must
+  match `ANSI16_EXCEPTIONS` (`theme/exceptions_tests.rs`) with its reason; the test fails on an unmatched below-limit pair and
+  on a listed exception that matches nothing.
 - Color vision modes keep these targets (`every_color_vision_mode_keeps_contrast_targets`). In a simulation of each mode
   the meaning tokens keep a minimum color difference (`simulated_meaning_tokens_maintain_minimum_color_difference`).
 - Both suit colors reach the target on every face color, and the count mark on every card back. Low vision reaches 7:1.
 - Red and black cards, and focus and plain text, differ in RGB and in the 16 colors.
 - `accessibility_tests/board.rs` checks that focus, selection, targets and halos differ **by glyph** in both glyph sets.
 
-**What is not tested.** Other pairs, such as `CardFace` on `Table`, and 16-color contrast under color-vision or
-low-vision modes or on card faces: the Ansi16 reference test covers the token table with normal vision, and
-`sixteen_color_variants_use_only_named_colors` checks only that the colors are named ones.
+**What is not tested.** Other pairs, such as `CardFace` on `Table`, and the player's actual terminal palette: the
+16-color tests use the reference ANSI-16 RGB values (`ANSI16_REFERENCE` in `theme/ansi.rs`); the only accepted
+below-target pairs are the three entries of `ANSI16_EXCEPTIONS`. `sixteen_color_variants_use_only_named_colors` checks
+that the palette colors are named ones.
 
 `BorderFocus` is drawn on `Surface` at every one of its uses (the focused card, dialogs, docked help,
 the language list and the focused banner), never on `Table`, so only the `Surface` pair is checked.
@@ -536,7 +547,9 @@ font and font size outside the classic Windows console, single aura and frame gl
    wide would break the card layout. The code does not look at the width that the terminal uses.
 10. **Windows is always taken as TrueColor and Unicode** (`detect_color`, `detect_unicode`). The host is not checked. The player can
     force a color mode and the ASCII symbols.
-11. **16-color contrast is untested.** The tests check only named colors. The player's palette decides the contrast.
+11. **16-color contrast is tested on reference values.** The tests cover all built-in themes, color-vision modes, low
+    vision and card-face tints against the fixed ANSI-16 reference RGB values; the player's actual palette still
+    decides the real contrast, and the three below-target categories are named in `ANSI16_EXCEPTIONS`.
 
 ---
 
@@ -568,4 +581,5 @@ Sound controls that cannot work are drawn in `TextMuted`, are skipped by the foc
 ## Open questions
 
 - The real color and width handling of the Windows host (items 9 and 10): unknown from the code.
-- 16-color palettes and their contrast (item 11): unknown, they depend on the player's terminal.
+- 16-color palettes and their real contrast (item 11): unknown, they depend on the player's terminal; the tests use the
+  reference ANSI-16 values and document the three exceptions in `ANSI16_EXCEPTIONS`.
