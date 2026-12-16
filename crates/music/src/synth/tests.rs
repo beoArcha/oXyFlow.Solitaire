@@ -49,6 +49,58 @@ fn first_sound(samples: &[f32]) -> Option<usize> {
 }
 
 #[test]
+fn position_advances_with_fill_and_clears_when_the_sequence_ends() {
+    let sequence = load(&[(0, Item::On(60)), (480, Item::Off(60)), (480, Item::End)]);
+    let mut synth = Synth::new(RATE, kit_of(gate()));
+    assert_eq!(synth.position(), None);
+    synth.start(sequence.clone()).unwrap();
+    assert_eq!(synth.position(), Some(0));
+    let mut ten = [0.0f32; 10];
+    synth.fill(&mut ten);
+    assert_eq!(synth.position(), Some(10));
+    let remaining = usize::try_from(sequence.length()).unwrap() - 10;
+    let mut rest = vec![0.0f32; remaining];
+    synth.fill(&mut rest);
+    assert_eq!(synth.position(), None);
+    assert!(synth.is_finished());
+}
+
+#[test]
+fn starting_at_a_position_resumes_the_timeline_from_the_next_event() {
+    let sequence = load(&[
+        (0, Item::On(60)),
+        (240, Item::Off(60)),
+        (480, Item::On(64)),
+        (480, Item::Off(64)),
+        (480, Item::End),
+    ]);
+    let total = usize::try_from(sequence.length()).unwrap();
+    let mut reference = Synth::new(RATE, kit_of(gate()));
+    reference.start(sequence.clone()).unwrap();
+    let mut full = vec![0.0f32; total];
+    reference.fill(&mut full);
+    assert_eq!(reference.position(), None);
+
+    let resume_at = 22_050usize;
+    assert!(resume_at < total);
+    let mut synth = Synth::new(RATE, kit_of(gate()));
+    synth.start_at(sequence.clone(), resume_at as u64).unwrap();
+    assert_eq!(synth.position(), Some(resume_at as u64));
+    let mut rest = vec![0.0f32; total - resume_at];
+    synth.fill(&mut rest);
+    assert_eq!(rest, full[resume_at..]);
+    assert_eq!(synth.position(), None);
+    assert!(synth.is_finished());
+    assert!(rest[..11_025].iter().all(|sample| *sample == 0.0));
+    assert!(rest[11_025..].iter().any(|sample| *sample != 0.0));
+
+    let mut past = Synth::new(RATE, kit_of(gate()));
+    past.start_at(sequence, 1_000_000).unwrap();
+    assert_eq!(past.position(), None);
+    assert!(past.is_finished());
+}
+
+#[test]
 fn output_is_deterministic() {
     let rich = Timbre {
         waveform: Waveform::Saw,

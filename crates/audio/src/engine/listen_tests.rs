@@ -193,6 +193,100 @@ fn ending_the_listen_puts_the_game_music_back_as_it_was() {
 }
 
 #[test]
+fn ending_the_listen_resumes_the_game_music_at_the_saved_position() {
+    let lib = library();
+    let mut engine = engine_with(&lib, true);
+    render(&mut engine, 3);
+    let game = engine.current_music().map(str::to_owned);
+    let saved = engine.music.position();
+    assert!(saved.is_some_and(|position| position > 0));
+
+    engine.apply(listen(&lib, 1));
+    assert!(engine.listen_active());
+    render(&mut engine, 2);
+    engine.apply(Command::EndAudition);
+
+    assert_eq!(engine.current_music().map(str::to_owned), game);
+    assert_eq!(engine.music.position(), saved);
+    render(&mut engine, 2);
+    assert_eq!(
+        engine.music.position(),
+        saved.map(|position| position + 2 * INTERNAL_BLOCK as u64)
+    );
+}
+
+#[test]
+fn stopping_the_listen_in_the_win_or_the_cut_resumes_the_saved_position() {
+    let lib = library();
+    for stop_in in [Phase::Win, Phase::Cut] {
+        let mut engine = engine_with(&lib, true);
+        render(&mut engine, 2);
+        let game = engine.current_music().map(str::to_owned);
+        let saved = engine.music.position();
+        assert!(saved.is_some_and(|position| position > 0), "{stop_in:?}");
+
+        engine.apply(listen(&lib, 1));
+        run_until(&mut engine, stop_in);
+        engine.apply(Command::EndAudition);
+
+        assert!(!engine.listen_active(), "{stop_in:?}");
+        assert_eq!(
+            engine.current_music().map(str::to_owned),
+            game,
+            "{stop_in:?}"
+        );
+        assert_eq!(engine.music.position(), saved, "{stop_in:?}");
+    }
+}
+
+#[test]
+fn a_listen_that_ends_by_itself_resumes_the_game_music_at_the_saved_position() {
+    let lib = library();
+    for fades in [true, false] {
+        let mut engine = engine_with(&lib, fades);
+        render(&mut engine, 2);
+        let game = engine.current_music().map(str::to_owned);
+        let saved = engine.music.position();
+        assert!(saved.is_some_and(|position| position > 0), "fades {fades}");
+
+        engine.apply(listen(&lib, 4));
+        let steps = phases_until_over(&mut engine);
+
+        assert_eq!(steps.last(), Some(&None), "fades {fades}");
+        assert_eq!(engine.current_music().map(str::to_owned), game);
+        assert_eq!(
+            engine.music.position(),
+            saved.map(|position| position + INTERNAL_BLOCK as u64),
+            "fades {fades}"
+        );
+    }
+}
+
+#[test]
+fn a_listen_after_the_game_music_finished_keeps_the_playlist_fallback() {
+    let lib = library();
+    let mut engine = engine_with(&lib, true);
+    let mut finished = None;
+    for _ in 0..10_000 {
+        block(&mut engine);
+        if engine.music.position().is_none() && engine.current_music().is_some() {
+            finished = engine.current_music().map(str::to_owned);
+            break;
+        }
+    }
+    let Some(finished) = finished else {
+        panic!("the game music never finished");
+    };
+
+    engine.apply(listen(&lib, 2));
+    engine.apply(Command::EndAudition);
+
+    assert!(!engine.listen_active());
+    assert!(engine.current_music().is_some());
+    assert_ne!(engine.current_music().map(str::to_owned), Some(finished));
+}
+
+#[test]
 fn a_listen_ends_by_itself_and_restores_the_game_music() {
     let lib = library();
     let mut engine = engine_with(&lib, false);
