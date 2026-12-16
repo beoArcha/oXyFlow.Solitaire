@@ -1,7 +1,7 @@
 use super::*;
 use crate::game::{FreeCellCells, FreeCellRules, Game, GameOptions, Variant, deal_with};
 use crate::games::freecell::FreeCell;
-use crate::pile::PileSnapshot;
+use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::{EmptyColumn, RunTarget, freecell_run_capacity};
 use crate::solver::search::{Outcome, Strategy, run};
 use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk};
@@ -25,15 +25,28 @@ fn direct_steps_are_the_engine_moves() {
             let position = make(rules, cells, game).unwrap();
             let mut steps = StepBuf::new();
             position.direct(&mut steps);
+            let lens = position.columns.lens();
             let model = steps
                 .iter()
                 .filter_map(|step| position.engine_move(step))
-                .map(|mv| normalized(mv, &position.len, position.first_free_cell()))
+                .map(|mv| {
+                    normalized(
+                        mv,
+                        &lens[..position.column_count],
+                        position.first_free_cell(),
+                    )
+                })
                 .collect();
             let engine = game
                 .legal_moves()
                 .into_iter()
-                .map(|mv| normalized(mv, &position.len, position.first_free_cell()))
+                .map(|mv| {
+                    normalized(
+                        mv,
+                        &lens[..position.column_count],
+                        position.first_free_cell(),
+                    )
+                })
                 .collect();
             same_moves(
                 model,
@@ -237,7 +250,7 @@ fn solver_enforces_king_only_empty_columns_and_no_empty_doubling_for_eight_off_a
         let empty_runs: Vec<u8> = steps
             .iter()
             .filter_map(|step| match step {
-                Step::Run { to, count, .. } if pos.len[usize::from(to)] == 0 => Some(count),
+                Step::Run { to, count, .. } if pos.columns.is_empty(usize::from(to)) => Some(count),
                 _ => None,
             })
             .collect();

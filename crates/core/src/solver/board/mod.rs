@@ -11,7 +11,7 @@ pub(super) use columns::Columns;
 pub(super) use foundations::{Foundations, SUITS};
 pub(super) use talon::Talon;
 
-use super::face::Face;
+use super::face::{Face, NONE};
 use super::search::MoveSink;
 use crate::moves::Move;
 use crate::pile::PileRef;
@@ -20,8 +20,53 @@ pub(super) fn tableau(column: usize) -> PileRef {
     PileRef::Tableau(u8::try_from(column).unwrap_or(u8::MAX))
 }
 
+pub(super) fn cell(index: usize) -> PileRef {
+    PileRef::Cell(u8::try_from(index).unwrap_or(u8::MAX))
+}
+
 pub(super) fn transfer(from: PileRef, to: PileRef, count: u8) -> Move {
     Move::Transfer { from, to, count }
+}
+
+#[inline]
+fn settle_column_step<const COLUMNS: usize, const DEPTH: usize>(
+    foundations: &mut Foundations,
+    columns: &mut Columns<COLUMNS, DEPTH>,
+    active_columns: usize,
+    is_safe: &impl Fn(&Foundations, Face) -> bool,
+    sink: &mut impl MoveSink,
+) -> bool {
+    let home = (0..active_columns).find_map(|column| {
+        let card = columns.top(column)?;
+        (foundations.accepts(card) && is_safe(foundations, card)).then_some((column, card))
+    });
+    let Some((column, card)) = home else {
+        return false;
+    };
+    sink.emit(|| transfer(tableau(column), foundations.pile_for(card), 1));
+    columns.pop(column);
+    foundations.place(card);
+    true
+}
+
+#[inline]
+fn settle_cell_step(
+    foundations: &mut Foundations,
+    cells: &mut [Face],
+    is_safe: &impl Fn(&Foundations, Face) -> bool,
+    sink: &mut impl MoveSink,
+) -> bool {
+    let home = cells.iter().enumerate().find_map(|(index, &card)| {
+        (card != NONE && foundations.accepts(card) && is_safe(foundations, card))
+            .then_some((index, card))
+    });
+    let Some((index, card)) = home else {
+        return false;
+    };
+    sink.emit(|| transfer(cell(index), foundations.pile_for(card), 1));
+    cells[index] = NONE;
+    foundations.place(card);
+    true
 }
 
 /// Plays the waste top and the column tops onto the foundations as long as `is_safe` says that the
@@ -35,20 +80,33 @@ pub(super) fn settle_foundations<const COLUMNS: usize, const DEPTH: usize, const
     sink: &mut impl MoveSink,
 ) {
     loop {
-        let goes_home = |&card: &Face| foundations.accepts(card) && is_safe(foundations, card);
-        if let Some(card) = talon.waste_top().filter(goes_home) {
+        if let Some(card) = talon
+            .waste_top()
+            .filter(|&card| foundations.accepts(card) && is_safe(foundations, card))
+        {
             sink.emit(|| transfer(PileRef::Waste, foundations.pile_for(card), 1));
             talon.pop_waste();
             foundations.place(card);
             continue;
         }
-        let home =
-            (0..COLUMNS).find_map(|column| Some((column, columns.top(column).filter(goes_home)?)));
-        let Some((column, card)) = home else {
+        if !settle_column_step(foundations, columns, COLUMNS, &is_safe, sink) {
             return;
-        };
-        sink.emit(|| transfer(tableau(column), foundations.pile_for(card), 1));
-        columns.pop(column);
-        foundations.place(card);
+        }
     }
+}
+
+/// Plays safe column tops and cell cards onto the foundations without a talon, columns first and
+/// then the first cell that holds one.
+#[inline]
+pub(super) fn settle_with_cells<const COLUMNS: usize, const DEPTH: usize>(
+    foundations: &mut Foundations,
+    columns: &mut Columns<COLUMNS, DEPTH>,
+    active_columns: usize,
+    cells: &mut [Face],
+    is_safe: impl Fn(&Foundations, Face) -> bool,
+    sink: &mut impl MoveSink,
+) {
+    while settle_column_step(foundations, columns, active_columns, &is_safe, sink)
+        || settle_cell_step(foundations, cells, &is_safe, sink)
+    {}
 }

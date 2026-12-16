@@ -15,7 +15,8 @@ impl Position {
     /// on top of a column or in a cell, so moving cards home one by one wins.
     pub(super) fn columns_descend(&self) -> bool {
         (0..self.column_count).all(|column| {
-            self.cols[column][..self.len[column]]
+            self.columns
+                .cards(column)
                 .windows(2)
                 .all(|pair| rank(pair[0]) > rank(pair[1]))
         })
@@ -23,15 +24,16 @@ impl Position {
 
     /// The cards that sit above the next card each foundation needs.
     fn burying_cards(&self) -> usize {
+        let heights = self.foundations.heights();
         (0..SUITS)
             .filter_map(|suit| {
-                let wanted = u8::try_from(suit).ok()? * 13 + self.found[suit];
-                (self.found[suit] < 13).then_some(wanted)
+                let wanted = u8::try_from(suit).ok()? * 13 + heights[suit];
+                (heights[suit] < 13).then_some(wanted)
             })
             .map(|wanted| {
                 (0..self.column_count)
                     .find_map(|column| {
-                        let cards = &self.cols[column][..self.len[column]];
+                        let cards = self.columns.cards(column);
                         cards
                             .iter()
                             .position(|&card| card == wanted)
@@ -48,7 +50,7 @@ impl Position {
             .map(|column| {
                 let mut lowest = u8::MAX;
                 let mut blockers = 0;
-                for &card in &self.cols[column][..self.len[column]] {
+                for &card in self.columns.cards(column) {
                     if rank(card) > lowest {
                         blockers += 1;
                     }
@@ -60,7 +62,7 @@ impl Position {
     }
 
     pub(super) fn work_left(&self) -> u32 {
-        let home = i32::from(self.found.iter().sum::<u8>());
+        let home = i32::from(self.foundations.heights().iter().sum::<u8>());
         let full_cells = i32::try_from(
             self.cells[..self.cell_count]
                 .iter()

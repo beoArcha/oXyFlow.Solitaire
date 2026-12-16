@@ -9,7 +9,7 @@ use crate::solver::freecell::layout::tables::{LOWEST_CHILD, fits_tail};
 use crate::solver::search::{Model, Outcome, Strategy, run};
 use crate::solver::tests::{CodecContract, NO_HOOKS, Picks, pile, run_of};
 use std::collections::HashSet;
-use std::mem::discriminant;
+use std::mem::{align_of, discriminant, size_of};
 
 const SEEDS: u64 = 100;
 const PICKS: Picks = Picks {
@@ -72,11 +72,11 @@ impl Shown {
         self.full_cell |= filled > 0;
         self.all_four_cells_full |= filled == 4;
         for column in 0..position.column_count {
-            let cards = &position.cols[column][..position.len[column]];
+            let cards = position.columns.cards(column);
             self.empty_column |= cards.is_empty();
             self.non_ace_base_on_emptied_column |= cards
                 .first()
-                .is_some_and(|&first| first != root.cols[column][0]);
+                .is_some_and(|&first| first != root.columns.cards(column)[0]);
             self.two_on_a_three |= cards
                 .windows(2)
                 .any(|pair| fits_tail(pair[0], pair[1]) && rank(pair[1]) == LOWEST_CHILD);
@@ -90,6 +90,12 @@ impl Shown {
             && self.all_four_cells_full
             && self.two_on_a_three
     }
+}
+
+#[test]
+fn code_is_twenty_four_bytes_with_eight_byte_alignment() {
+    assert_eq!(size_of::<Code>(), 24);
+    assert_eq!(align_of::<Code>(), 8);
 }
 
 #[test]
@@ -212,7 +218,7 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
         &long_piles,
     )
     .unwrap();
-    assert!(mid.len[0] > MAX_PREFIX);
+    assert!(mid.columns.len(0) > MAX_PREFIX);
     let mid_layout = ClassicLayout::of(&mid).unwrap();
     assert_comes_back(&mid_layout, &mid);
 }
