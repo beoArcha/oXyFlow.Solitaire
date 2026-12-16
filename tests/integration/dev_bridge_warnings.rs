@@ -1,9 +1,19 @@
 //! The layout warnings of a command that steps several frames (O-165): a script reads the same
 //! findings whether it presses the keys itself or reaches the screen with one command. The
-//! permanent trigger is the board with its moves panel focused (O-184); it needs a new one
-//! when the board pane stops showing primary focus beside the panel.
+//! permanent trigger is the main menu language tooltip cleared by a key (`warning_trigger`).
 
 use super::support::program::{bridge_responses, read_json, run_script, stderr_of, write_scenario};
+
+/// The chosen permanent layout-warning trigger for the bridge tests: start the main menu, hover
+/// the language selector at cell (2, 1), then press `Down`. Frame 2 draws the language tooltip
+/// hovered after the pointer was cleared (`STICKY_HOVER_AFTER_KEY`).
+pub(super) fn warning_trigger() -> Vec<&'static str> {
+    vec![
+        r#"{"cmd":"start","game":"menu","include_state":false}"#,
+        r#"{"cmd":"mouse","action":"move","x":2,"y":1,"include_state":false}"#,
+        r#"{"cmd":"key","key":"Down","include_state":false}"#,
+    ]
+}
 
 fn warning_codes(response: &serde_json::Value) -> Vec<&str> {
     response["warnings"]
@@ -17,39 +27,32 @@ fn warning_codes(response: &serde_json::Value) -> Vec<&str> {
         .unwrap_or_default()
 }
 
-const MOVES_PANEL: [&str; 8] = [
-    r#"{"cmd":"start","game":"klondike","seed":12345,"cols":200,"rows":60,"include_state":false}"#,
-    r#"{"cmd":"key","key":"Right","include_state":false}"#,
-    r#"{"cmd":"key","key":"Right","include_state":false}"#,
-    r#"{"cmd":"key","key":"Right","include_state":false}"#,
-    r#"{"cmd":"key","key":"Right","include_state":false}"#,
-    r#"{"cmd":"key","key":"Right","include_state":false}"#,
-    r#"{"cmd":"key","key":"Right","include_state":false}"#,
-    r#"{"cmd":"key","key":"Tab","include_state":false}"#,
-];
-
 #[test]
 fn a_command_reports_the_findings_of_every_frame_it_drew_once() -> Result<(), String> {
-    let mut script = MOVES_PANEL.to_vec();
-    script.push(r#"{"cmd":"mouse","action":"right_click","x":170,"y":37,"include_state":false}"#);
+    let mut script = warning_trigger();
+    script.push(r#"{"cmd":"action","id":"settings","include_state":false}"#);
     script.push(r#"{"cmd":"quit"}"#);
     let (code, responses) = bridge_responses(&["--dev-bridge"], &script)?;
     assert_eq!(code, 0);
     assert!(responses.iter().all(|response| response["ok"] == true));
 
-    let clicked = &responses[8];
+    let acted = &responses[3];
     assert_eq!(
-        warning_codes(clicked),
-        ["DUAL_ACTIVE_FOCUS"],
-        "the two frames of the right click all show the board and the moves panel with primary focus, \
+        warning_codes(acted),
+        ["STICKY_HOVER_AFTER_KEY"],
+        "the action's key frames all draw the tooltip hovered with no active pointer hover, \
          and the finding is reported once"
     );
     assert_eq!(
-        clicked["warnings"][0]["frame_id"],
-        responses[7]["frame_id"]
+        acted["warnings"][0]["frame_id"],
+        responses[2]["frame_id"]
             .as_u64()
             .map_or(0, |frame| frame + 1),
-        "it is the first frame of the command, not the last one: {clicked}"
+        "it is the first frame of the command, not the last one: {acted}"
+    );
+    assert_eq!(
+        acted["warnings"][0]["message"],
+        "Tooltip `language_tooltip` still drawn hovered without active pointer hover"
     );
     Ok(())
 }
@@ -57,8 +60,8 @@ fn a_command_reports_the_findings_of_every_frame_it_drew_once() -> Result<(), St
 #[test]
 fn a_script_records_the_findings_of_every_frame_of_a_command() -> Result<(), String> {
     let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
-    let mut lines = MOVES_PANEL.to_vec();
-    lines.push(r#"{"cmd":"mouse","action":"right_click","x":170,"y":37}"#);
+    let mut lines = warning_trigger();
+    lines.push(r#"{"cmd":"action","id":"settings","include_state":false}"#);
     lines.push(r#"{"cmd":"quit"}"#);
     let scenario = write_scenario(dir.path(), "warnings.jsonl", &lines)?;
     let out = dir.path().join("out");
@@ -75,13 +78,13 @@ fn a_script_records_the_findings_of_every_frame_of_a_command() -> Result<(), Str
         .ok_or("missing manifest warnings")?;
     let frames: Vec<u64> = warnings
         .iter()
-        .filter(|warning| warning["code"] == "DUAL_ACTIVE_FOCUS")
+        .filter(|warning| warning["code"] == "STICKY_HOVER_AFTER_KEY")
         .filter_map(|warning| warning["frame_id"].as_u64())
         .collect();
     assert_eq!(
         frames,
-        [7, 8],
-        "the focus key and the first frame of the click: {warnings:?}"
+        [2, 3],
+        "the pointer-clearing key and the first frame of the action: {warnings:?}"
     );
     Ok(())
 }

@@ -2,6 +2,7 @@
 
 use serde_json::Value;
 
+use super::dev_bridge_warnings::warning_trigger;
 use super::support::program::{
     bridge_responses, frame_files, read_json, run_script, stderr_of, write_scenario,
 };
@@ -425,21 +426,9 @@ fn manifest_of(dir: &std::path::Path, name: &str, lines: &[&str]) -> Result<Valu
 #[test]
 fn a_refused_play_records_no_findings_of_the_frame_it_did_not_draw() -> Result<(), String> {
     let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
-    let warned = [
-        r#"{"cmd":"start","game":"klondike","seed":12345,"cols":200,"rows":60}"#,
-        r#"{"cmd":"key","key":"Right"}"#,
-        r#"{"cmd":"key","key":"Right"}"#,
-        r#"{"cmd":"key","key":"Right"}"#,
-        r#"{"cmd":"key","key":"Right"}"#,
-        r#"{"cmd":"key","key":"Right"}"#,
-        r#"{"cmd":"key","key":"Right"}"#,
-        r#"{"cmd":"key","key":"Tab"}"#,
-        r#"{"cmd":"mouse","action":"right_click","x":170,"y":37}"#,
-        r#"{"cmd":"key","key":"Esc"}"#,
-        r#"{"cmd":"key","key":"Esc"}"#,
-        r#"{"cmd":"quit"}"#,
-    ];
-    let mut refused_lines = warned.to_vec();
+    let mut warned = warning_trigger();
+    warned.push(r#"{"cmd":"quit"}"#);
+    let mut refused_lines = warned.clone();
     refused_lines.insert(warned.len() - 1, r#"{"cmd":"play","code":"S"}"#);
 
     let control = manifest_of(dir.path(), "control.jsonl", &warned)?;

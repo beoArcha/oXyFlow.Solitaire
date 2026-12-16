@@ -2,8 +2,10 @@
 
 use oxysol_core::{FreeCellRules, Session, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use ratatui::layout::Rect;
 
 use super::lint::LintCode;
+use super::trace::{LayoutTrace, TraceEntry, TraceRole};
 use super::{ActionError, Headless, HeadlessConfig};
 use crate::app::snapshot::{MENU_ITEM_TARGET, ScreenKind, UiSnapshot};
 use crate::input::Input;
@@ -204,51 +206,35 @@ fn the_board_offers_no_ids() {
     );
 }
 
-fn key(session: &mut Headless, code: KeyCode) {
-    session
-        .step(Input::Key(KeyEvent::new(code, KeyModifiers::NONE)))
-        .unwrap();
-}
-
-/// The board with its moves panel focused: the frame has panes with primary focus, so the
-/// layout linter reports it. This permanent fixture replaces the docked-help seed screen
-/// (O-184); it needs a new trigger when the board pane stops ignoring the panel focus.
-fn moves_panel_session() -> Headless {
-    let mut session = Headless::new(HeadlessConfig {
-        cols: 200,
-        rows: 60,
-        ..HeadlessConfig::default()
-    })
-    .unwrap();
-    session.start_game(
-        Variant::Klondike(oxysol_core::DrawCount::One),
-        Some(12345),
-        true,
+/// A synthetic frame with two panes that both carry primary focus: the layout linter reports
+/// `DUAL_ACTIVE_FOCUS`, independently of any screen.
+fn synthetic_two_pane_trace() -> LayoutTrace {
+    let viewport = Rect::new(0, 0, 120, 40);
+    let mut trace = LayoutTrace::new(viewport);
+    trace.push(
+        TraceEntry::new(TraceRole::Pane, Rect::new(0, 0, 60, 40), 60, true).with_tag("pane_a"),
     );
-    for _ in 0..6 {
-        key(&mut session, KeyCode::Right);
-    }
-    key(&mut session, KeyCode::Tab);
-    session
-}
-
-fn down_input() -> Input {
-    Input::Key(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE))
+    trace.push(
+        TraceEntry::new(TraceRole::Pane, Rect::new(60, 0, 60, 40), 60, true).with_tag("pane_b"),
+    );
+    trace
 }
 
 #[test]
 fn a_run_keeps_the_warnings_of_every_frame_without_duplicates() {
-    let inputs = [down_input(), down_input()];
-    let mut together = moves_panel_session();
+    let mut together = menu(false);
     let mut collected = Vec::new();
-    together
-        .step_all(inputs.iter().copied(), &mut collected)
-        .unwrap();
+    for _ in 0..2 {
+        let prev = together.snapshot();
+        together.record_frame(prev, Some(synthetic_two_pane_trace()));
+        super::collect_warnings(&mut collected, together.warnings());
+    }
 
-    let mut apart = moves_panel_session();
+    let mut apart = menu(false);
     let mut frame_by_frame = Vec::new();
-    for input in inputs {
-        apart.step(input).unwrap();
+    for _ in 0..2 {
+        let prev = apart.snapshot();
+        apart.record_frame(prev, Some(synthetic_two_pane_trace()));
         for warning in apart.warnings() {
             let known = frame_by_frame
                 .iter()
@@ -270,12 +256,12 @@ fn a_run_keeps_the_warnings_of_every_frame_without_duplicates() {
     assert_eq!(
         codes(&collected),
         [LintCode::DualActiveFocus],
-        "the panel frames keep the panes with primary focus"
+        "two panes with primary focus in the synthetic trace"
     );
     assert_eq!(
         codes(&collected),
         codes(&frame_by_frame),
-        "a run collects what the same inputs collect one at a time"
+        "a run collects what the same frames collect one at a time"
     );
 }
 
