@@ -3,6 +3,7 @@
 
 use serde_json::json;
 
+use super::dev_bridge_warnings::warning_trigger;
 use super::support::program::{
     SHORT, frame_files, oxysol, read_json, read_text, run_script, stderr_of, write_scenario,
 };
@@ -10,24 +11,12 @@ use super::support::program::{
 #[test]
 fn a_script_records_layout_warnings_in_manifest_and_log() -> Result<(), String> {
     let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
-    let scenario = write_scenario(
-        dir.path(),
-        "moves_panel.jsonl",
-        &[
-            r#"{"cmd":"start","game":"klondike","seed":12345}"#,
-            r#"{"cmd":"key","key":"Right"}"#,
-            r#"{"cmd":"key","key":"Right"}"#,
-            r#"{"cmd":"key","key":"Right"}"#,
-            r#"{"cmd":"key","key":"Right"}"#,
-            r#"{"cmd":"key","key":"Right"}"#,
-            r#"{"cmd":"key","key":"Right"}"#,
-            r#"{"cmd":"key","key":"Tab"}"#,
-            r#"{"cmd":"snapshot","name":"moves-panel-focus"}"#,
-            r#"{"cmd":"quit"}"#,
-        ],
-    )?;
+    let mut lines = warning_trigger();
+    lines.push(r#"{"cmd":"snapshot","name":"language-tooltip"}"#);
+    lines.push(r#"{"cmd":"quit"}"#);
+    let scenario = write_scenario(dir.path(), "language-tooltip.jsonl", &lines)?;
     let out = dir.path().join("out");
-    let output = run_script(&scenario, &out, &["--dev-viewport", "200x60"])?;
+    let output = run_script(&scenario, &out, &[])?;
     assert_eq!(
         output.status.code(),
         Some(0),
@@ -42,8 +31,8 @@ fn a_script_records_layout_warnings_in_manifest_and_log() -> Result<(), String> 
     assert!(
         warnings
             .iter()
-            .any(|w| w["code"] == "DUAL_ACTIVE_FOCUS" && w["severity"] == "warning"),
-        "expected DUAL_ACTIVE_FOCUS in manifest: {warnings:?}"
+            .any(|w| w["code"] == "STICKY_HOVER_AFTER_KEY" && w["severity"] == "warning"),
+        "expected STICKY_HOVER_AFTER_KEY in manifest: {warnings:?}"
     );
     let log = read_text(&out.join("logs.jsonl"))?;
     assert!(
@@ -56,28 +45,12 @@ fn a_script_records_layout_warnings_in_manifest_and_log() -> Result<(), String> 
 #[test]
 fn dev_strict_exits_nonzero_on_lint_warnings_and_still_writes_outputs() -> Result<(), String> {
     let dir = tempfile::tempdir().map_err(|err| format!("temporary folder: {err}"))?;
-    let scenario = write_scenario(
-        dir.path(),
-        "moves_panel.jsonl",
-        &[
-            r#"{"cmd":"start","game":"klondike","seed":12345}"#,
-            r#"{"cmd":"key","key":"Right"}"#,
-            r#"{"cmd":"key","key":"Right"}"#,
-            r#"{"cmd":"key","key":"Right"}"#,
-            r#"{"cmd":"key","key":"Right"}"#,
-            r#"{"cmd":"key","key":"Right"}"#,
-            r#"{"cmd":"key","key":"Right"}"#,
-            r#"{"cmd":"key","key":"Tab"}"#,
-            r#"{"cmd":"snapshot","name":"moves-panel-focus"}"#,
-            r#"{"cmd":"quit"}"#,
-        ],
-    )?;
+    let mut lines = warning_trigger();
+    lines.push(r#"{"cmd":"snapshot","name":"language-tooltip"}"#);
+    lines.push(r#"{"cmd":"quit"}"#);
+    let scenario = write_scenario(dir.path(), "language-tooltip.jsonl", &lines)?;
     let out = dir.path().join("out");
-    let output = run_script(
-        &scenario,
-        &out,
-        &["--dev-viewport", "200x60", "--dev-strict"],
-    )?;
+    let output = run_script(&scenario, &out, &["--dev-strict"])?;
     assert_eq!(
         output.status.code(),
         Some(3),
@@ -91,11 +64,7 @@ fn dev_strict_exits_nonzero_on_lint_warnings_and_still_writes_outputs() -> Resul
     );
     assert_eq!(
         frame_files(&out)?,
-        [
-            "0001-moves-panel-focus.json",
-            "0001-moves-panel-focus.png",
-            "0001-moves-panel-focus.svg",
-        ]
+        ["0001-language-tooltip.png", "0001-language-tooltip.svg"]
     );
     let manifest = read_json(&out.join("manifest.json"))?;
     assert_eq!(manifest["exit_reason"], "lint_issues");
@@ -105,8 +74,8 @@ fn dev_strict_exits_nonzero_on_lint_warnings_and_still_writes_outputs() -> Resul
     assert!(
         warnings
             .iter()
-            .any(|w| w["code"] == "DUAL_ACTIVE_FOCUS" && w["severity"] == "warning"),
-        "expected DUAL_ACTIVE_FOCUS in manifest: {warnings:?}"
+            .any(|w| w["code"] == "STICKY_HOVER_AFTER_KEY" && w["severity"] == "warning"),
+        "expected STICKY_HOVER_AFTER_KEY in manifest: {warnings:?}"
     );
     let log = read_text(&out.join("logs.jsonl"))?;
     assert!(

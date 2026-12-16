@@ -105,6 +105,44 @@ fn docked_help_focused_over_board_avoids_dual_active_focus() {
     );
 }
 
+#[test]
+fn the_focused_moves_panel_is_the_only_primary_pane() {
+    let mut h = Headless::new(config(200, 60)).unwrap();
+    on_board(&mut h);
+    assert_eq!(pane(&h, "board_pane"), Some(true));
+    assert_eq!(pane(&h, "moves_panel"), Some(false));
+    for _ in 0..6 {
+        h.step(key(KeyCode::Right)).unwrap();
+    }
+    h.step(key(KeyCode::Tab)).unwrap();
+    assert_eq!(pane(&h, "board_pane"), Some(false));
+    assert_eq!(pane(&h, "moves_panel"), Some(true));
+    let panel_traces: Vec<_> = h
+        .last_trace
+        .entries
+        .iter()
+        .filter(|entry| entry.role == TraceRole::Pane && entry.tag == "moves_panel")
+        .collect();
+    assert_eq!(
+        panel_traces.len(),
+        1,
+        "the panel emits one pane trace for all of its entries"
+    );
+    let primary: Vec<&str> = h
+        .last_trace
+        .entries
+        .iter()
+        .filter(|entry| entry.role == TraceRole::Pane && entry.primary_focus)
+        .map(|entry| entry.tag)
+        .collect();
+    assert_eq!(primary, ["moves_panel"], "exactly one pane has focus");
+    assert!(
+        !has_code(&h, LintCode::DualActiveFocus),
+        "{:?}",
+        h.warnings()
+    );
+}
+
 fn dock_help(h: &mut Headless) {
     h.step(char_key('?')).unwrap();
     h.step(char_key('d')).unwrap();

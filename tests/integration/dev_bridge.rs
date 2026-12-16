@@ -1,5 +1,6 @@
 use serde_json::{Value, json};
 
+use super::dev_bridge_warnings::warning_trigger;
 use super::support::program::{
     bridge, bridge_responses, bridge_values, frame_files, path_arg, read_bytes, read_json,
     run_script, run_with_input, stderr_of, write_scenario,
@@ -205,18 +206,9 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
     let temp = tempfile::tempdir().map_err(|err| format!("tempdir: {err}"))?;
     let log_path = temp.path().join("warn.jsonl");
     let log_arg = log_path.to_string_lossy().into_owned();
-    let script = [
-        r#"{"cmd":"start","cols":200,"rows":60,"game":"klondike","seed":12345,"include_state":false}"#,
-        r#"{"cmd":"key","key":"Right","include_state":false}"#,
-        r#"{"cmd":"key","key":"Right","include_state":false}"#,
-        r#"{"cmd":"key","key":"Right","include_state":false}"#,
-        r#"{"cmd":"key","key":"Right","include_state":false}"#,
-        r#"{"cmd":"key","key":"Right","include_state":false}"#,
-        r#"{"cmd":"key","key":"Right","include_state":false}"#,
-        r#"{"cmd":"key","key":"Tab","include_state":false}"#,
-        r#"{"cmd":"snapshot","include_state":false,"include_text":false}"#,
-        r#"{"cmd":"quit"}"#,
-    ];
+    let mut script = warning_trigger();
+    script.push(r#"{"cmd":"snapshot","include_state":false,"include_text":false}"#);
+    script.push(r#"{"cmd":"quit"}"#);
     let (code, _, responses) = bridge(&["--dev-bridge", "--dev-log", &log_arg], &script)?;
     assert_eq!(code, 0);
     for resp in &responses {
@@ -225,16 +217,18 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
             "missing warnings array in {resp}"
         );
     }
-    let tab_warnings = responses[7]["warnings"]
+    let down_warnings = responses[2]["warnings"]
         .as_array()
-        .ok_or("missing warnings on Tab")?;
+        .ok_or("missing warnings on Down")?;
     assert!(
-        tab_warnings.iter().any(|w| w["code"] == "DUAL_ACTIVE_FOCUS"
-            && w["severity"] == "warning"
-            && w["frame_id"] == 7),
-        "expected DUAL_ACTIVE_FOCUS warning: {tab_warnings:?}"
+        down_warnings
+            .iter()
+            .any(|w| w["code"] == "STICKY_HOVER_AFTER_KEY"
+                && w["severity"] == "warning"
+                && w["frame_id"] == 2),
+        "expected STICKY_HOVER_AFTER_KEY warning: {down_warnings:?}"
     );
-    assert_eq!(responses[8]["warnings"], responses[7]["warnings"]);
+    assert_eq!(responses[3]["warnings"], responses[2]["warnings"]);
 
     let log_text = std::fs::read_to_string(&log_path).map_err(|err| format!("read log: {err}"))?;
     let entries: Vec<Value> = log_text
@@ -250,9 +244,9 @@ fn layout_warnings_appear_in_bridge_responses_and_dev_log() -> Result<(), String
         1,
         "expected 1 logged warning, got {log_warnings:?}"
     );
-    assert_eq!(log_warnings[0]["code"], "DUAL_ACTIVE_FOCUS");
+    assert_eq!(log_warnings[0]["code"], "STICKY_HOVER_AFTER_KEY");
     assert_eq!(log_warnings[0]["severity"], "warning");
-    assert_eq!(log_warnings[0]["frame_id"], 7);
+    assert_eq!(log_warnings[0]["frame_id"], 2);
     assert!(log_warnings[0]["rect"].is_object());
     Ok(())
 }
