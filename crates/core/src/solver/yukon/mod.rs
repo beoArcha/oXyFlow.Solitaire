@@ -7,6 +7,7 @@
 
 #[cfg(test)]
 mod exhaustive_tests;
+mod layout;
 mod position;
 mod steps;
 #[cfg(test)]
@@ -17,9 +18,13 @@ pub(in crate::solver) use position::Position;
 use crate::game::Variant;
 use crate::moves::Move;
 use crate::pile::PileRef;
+use crate::rules::BuildRule;
 use crate::solver::board::{tableau, transfer};
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
-use crate::solver::search::{Model, MoveSink, NoMoves, StepBuf, Strategy};
+use crate::solver::search::{
+    BestFirstVisited, Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy,
+};
+use layout::{Layout128, Layout192};
 use position::COLUMNS;
 pub(in crate::solver) use steps::{Dest, Step};
 
@@ -130,6 +135,31 @@ impl Model for Position {
         self.talon.is_empty()
             && (0..COLUMNS)
                 .all(|column| self.columns.hidden(column) == 0 && self.is_descending(column))
+    }
+
+    fn search_best_first<V: BestFirstVisited<Self>>(
+        &self,
+        prefix: &[Move],
+        budget: u64,
+        visited: V,
+        hooks: Hooks,
+    ) -> Searched {
+        match (self.build(), self.talon.is_empty()) {
+            (BuildRule::DownSameSuit, true) => {
+                visited.search(self, prefix, Layout128::<false>::of, budget, hooks)
+            }
+            (BuildRule::DownSameSuit, false) => {
+                visited.search(self, prefix, Layout128::<true>::of, budget, hooks)
+            }
+            (
+                BuildRule::DownAlternating | BuildRule::UpOrDownSameSuit | BuildRule::DownOtherSuit,
+                true,
+            ) => visited.search(self, prefix, Layout192::of, budget, hooks),
+            (
+                BuildRule::DownAlternating | BuildRule::UpOrDownSameSuit | BuildRule::DownOtherSuit,
+                false,
+            ) => visited.search(self, prefix, |_| Option::<Layout192>::None, budget, hooks),
+        }
     }
 }
 

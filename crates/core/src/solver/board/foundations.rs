@@ -70,6 +70,14 @@ impl Foundations {
         *height = height.saturating_sub(1);
     }
 
+    pub(in crate::solver) fn heights(&self) -> [u8; SUITS] {
+        self.height
+    }
+
+    pub(in crate::solver) fn set_height(&mut self, suit: usize, height: u8) {
+        self.height[suit] = height;
+    }
+
     pub(in crate::solver) fn are_full(&self) -> bool {
         self.height == [RANKS; SUITS]
     }

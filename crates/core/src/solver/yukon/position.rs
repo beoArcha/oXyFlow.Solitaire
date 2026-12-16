@@ -59,6 +59,17 @@ impl Position {
         })
     }
 
+    pub(super) fn build(&self) -> BuildRule {
+        self.build
+    }
+
+    pub(super) fn same(&self, other: &Self) -> bool {
+        self.build == other.build
+            && self.foundations.heights() == other.foundations.heights()
+            && self.columns.same(&other.columns)
+            && self.talon.same(&other.talon)
+    }
+
     /// Whether `card` may be built onto `top` under the rule set's building rule.
     pub(super) fn fits(&self, top: Face, card: Face) -> bool {
         face::fits(self.build, top, card)

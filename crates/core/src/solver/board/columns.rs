@@ -70,6 +70,17 @@ impl<const COLUMNS: usize, const DEPTH: usize> Columns<COLUMNS, DEPTH> {
         self.turn_over(from);
     }
 
+    pub(in crate::solver) fn reset_with_hidden(&mut self, column: usize, hidden: u8) {
+        self.hidden[column] = hidden;
+        self.len[column] = hidden;
+    }
+
+    pub(in crate::solver) fn same(&self, other: &Self) -> bool {
+        self.hidden == other.hidden
+            && self.len == other.len
+            && (0..COLUMNS).all(|column| self.cards(column) == other.cards(column))
+    }
+
     fn turn_over(&mut self, column: usize) {
         if self.len[column] == self.hidden[column] {
             self.hidden[column] = self.hidden[column].saturating_sub(1);

@@ -20,7 +20,7 @@ use crate::rules::BuildRule;
 use crate::solver::face::{Face, NONE, is_red, rank};
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
-    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy, run_stored_settled,
+    BestFirstVisited, Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy,
 };
 use layout::Layout;
 use position::SUITS;
@@ -188,39 +188,45 @@ impl Model for Position {
         self.work_left()
     }
 
-    fn search_best_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
+    fn search_best_first<V: BestFirstVisited<Self>>(
+        &self,
+        prefix: &[Move],
+        budget: u64,
+        visited: V,
+        hooks: Hooks,
+    ) -> Searched {
         match (self.rules, self.cell_count) {
             (FreeCellRules::Classic, 1) => {
-                run_stored_settled(self, prefix, Layout::<8, 1, 44>::of, budget, hooks)
+                visited.search(self, prefix, Layout::<8, 1, 44>::of, budget, hooks)
             }
             (FreeCellRules::Classic, 2) => {
-                run_stored_settled(self, prefix, Layout::<8, 2, 44>::of, budget, hooks)
+                visited.search(self, prefix, Layout::<8, 2, 44>::of, budget, hooks)
             }
             (FreeCellRules::Classic, 3) => {
-                run_stored_settled(self, prefix, Layout::<8, 3, 44>::of, budget, hooks)
+                visited.search(self, prefix, Layout::<8, 3, 44>::of, budget, hooks)
             }
             (FreeCellRules::Classic, 4) => {
-                run_stored_settled(self, prefix, Layout::<8, 4, 44>::of, budget, hooks)
+                visited.search(self, prefix, Layout::<8, 4, 44>::of, budget, hooks)
             }
             (FreeCellRules::BakersGame, 1) => {
-                run_stored_settled(self, prefix, Layout::<8, 1, 0>::of, budget, hooks)
+                visited.search(self, prefix, Layout::<8, 1, 0>::of, budget, hooks)
             }
             (FreeCellRules::BakersGame, 2) => {
-                run_stored_settled(self, prefix, Layout::<8, 2, 0>::of, budget, hooks)
+                visited.search(self, prefix, Layout::<8, 2, 0>::of, budget, hooks)
             }
             (FreeCellRules::BakersGame, 3) => {
-                run_stored_settled(self, prefix, Layout::<8, 3, 0>::of, budget, hooks)
+                visited.search(self, prefix, Layout::<8, 3, 0>::of, budget, hooks)
             }
             (FreeCellRules::BakersGame, 4) => {
-                run_stored_settled(self, prefix, Layout::<8, 4, 0>::of, budget, hooks)
+                visited.search(self, prefix, Layout::<8, 4, 0>::of, budget, hooks)
             }
             (FreeCellRules::EightOff, 8) => {
-                run_stored_settled(self, prefix, Layout::<8, 8, 0>::of, budget, hooks)
+                visited.search(self, prefix, Layout::<8, 8, 0>::of, budget, hooks)
             }
             (FreeCellRules::SeahavenTowers, 4) => {
-                run_stored_settled(self, prefix, Layout::<10, 4, 0>::of, budget, hooks)
+                visited.search(self, prefix, Layout::<10, 4, 0>::of, budget, hooks)
             }
-            _ => run_stored_settled(
+            _ => visited.search(
                 self,
                 prefix,
                 |_| Option::<Layout<8, 4, 44>>::None,

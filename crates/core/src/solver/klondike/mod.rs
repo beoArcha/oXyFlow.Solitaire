@@ -21,8 +21,8 @@ use crate::pile::PileRef;
 use crate::solver::face::{Face, rank, suit};
 use crate::solver::recipe::{FromStart, SolverRecipe, Start, run_from_start};
 use crate::solver::search::{
-    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_then_stored,
-    run_stored_settled,
+    BestFirstVisited, Hooks, Model, MoveSink, NoMoves, Searched, StepBuf,
+    run_depth_first_then_stored,
 };
 use layout::Layout;
 use position::{COLUMNS, DRAW_ONE, SUITS};
@@ -215,8 +215,14 @@ impl Model for Position {
         self.talon.is_empty() && self.hidden.iter().all(|&hidden| hidden == 0)
     }
 
-    fn search_best_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
-        run_stored_settled(self, prefix, Layout::of, budget, hooks)
+    fn search_best_first<V: BestFirstVisited<Self>>(
+        &self,
+        prefix: &[Move],
+        budget: u64,
+        visited: V,
+        hooks: Hooks,
+    ) -> Searched {
+        visited.search(self, prefix, Layout::of, budget, hooks)
     }
 }
 
