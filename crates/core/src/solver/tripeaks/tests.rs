@@ -109,6 +109,11 @@ fn repeated_cards(card: &str, count: usize) -> String {
 
 #[test]
 fn key_widths_fit_in_u64_and_cover_every_field() {
+    assert_eq!(std::mem::size_of::<Step>(), 2);
+    assert_eq!(
+        std::mem::size_of::<<Position as crate::solver::search::Model>::Key>(),
+        8
+    );
     const {
         assert!(position::KEY_BITS <= u64::BITS);
         assert!(position::MASK_BITS as usize == POSITIONS);

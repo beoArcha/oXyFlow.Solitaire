@@ -3,18 +3,14 @@
 
 use crate::games::tripeaks::{POSITIONS, ROW_LENS, ROWS, children_of};
 use crate::pile::{PileRef, PileSnapshot};
-use crate::rules::{RankWrap, rank_plays_onto};
-use crate::solver::face::{self, NONE, cards_of, rank, rank_groups};
+use crate::rules::RankWrap;
+use crate::solver::face::{NONE, cards_of, rank};
+use crate::solver::waste::RankStock;
 
-pub(super) const STOCK_CAPACITY: usize = 24;
-/// Empty waste sentinel (`0..=12` are Ace..King).
-pub(super) const NO_WASTE: u8 = face::RANKS;
+#[cfg(test)]
+pub(super) use crate::solver::waste::{NO_WASTE, STOCK_BITS, STOCK_CAPACITY, WASTE_BITS};
 #[cfg(test)]
 pub(super) const MASK_BITS: u32 = POSITIONS as u32;
-/// Stock count `0..=STOCK_CAPACITY` (`24 < 32`).
-pub(super) const STOCK_BITS: u32 = 5;
-/// Waste rank `0..=12` or `NO_WASTE` (`13 < 16`).
-pub(super) const WASTE_BITS: u32 = 4;
 #[cfg(test)]
 pub(super) const KEY_BITS: u32 = MASK_BITS + STOCK_BITS + WASTE_BITS;
 
@@ -66,41 +62,26 @@ pub(super) const COVERS: [u32; POSITIONS] = covers();
 pub(in crate::solver) struct Position {
     pub(super) ranks: [u8; POSITIONS],
     pub(super) mask: u32,
-    stock: [u8; STOCK_CAPACITY],
-    pub(super) stock_len: usize,
-    pub(super) waste: u8,
-}
-
-fn ranks_of(piles: &[PileSnapshot], pile: PileRef) -> impl Iterator<Item = u8> + '_ {
-    cards_of(piles, pile)
-        .iter()
-        .map(|table_card| rank(face::face(table_card.card)))
+    stock: RankStock,
 }
 
 impl Position {
     /// Reads the snapshot of a TriPeaks game. `None` when it does not look like one.
     pub(in crate::solver) fn from_piles(piles: &[PileSnapshot]) -> Option<Self> {
-        let mut position = Self {
-            ranks: [NONE; POSITIONS],
-            mask: 0,
-            stock: [NONE; STOCK_CAPACITY],
-            stock_len: 0,
-            waste: ranks_of(piles, PileRef::Waste).last().unwrap_or(NO_WASTE),
-        };
-        let stock: Vec<u8> = ranks_of(piles, PileRef::Stock).collect();
-        position
-            .stock
-            .get_mut(..stock.len())?
-            .copy_from_slice(&stock);
-        position.stock_len = stock.len();
+        let mut ranks = [NONE; POSITIONS];
+        let mut mask = 0;
         for (at, &(row, index)) in PLACES.iter().enumerate() {
-            let cards = face::cards_of(piles, PileRef::Pyramid { row, index });
+            let cards = cards_of(piles, PileRef::Pyramid { row, index });
             if let Some(card) = cards.first() {
-                position.ranks[at] = rank(face::face(card.card));
-                position.mask |= 1 << at;
+                ranks[at] = rank(crate::solver::face::face(card.card));
+                mask |= 1 << at;
             }
         }
-        Some(position)
+        Some(Self {
+            ranks,
+            mask,
+            stock: RankStock::from_piles(piles)?,
+        })
     }
 
     pub(super) fn is_free_under(mask: u32, at: usize) -> bool {
@@ -112,51 +93,39 @@ impl Position {
     }
 
     pub(super) fn can_play(&self, at: usize) -> bool {
-        self.is_free(at)
-            && self.waste != NO_WASTE
-            && rank_plays_onto(self.ranks[at], self.waste, RankWrap::Wrap)
+        self.is_free(at) && self.stock.can_play_rank(self.ranks[at], RankWrap::Wrap)
     }
 
     pub(super) fn can_draw(&self) -> bool {
-        self.stock_len > 0
+        self.stock.can_draw()
     }
 
     pub(super) fn play(&mut self, at: usize) {
         self.mask &= !(1 << at);
-        self.waste = self.ranks[at];
+        self.stock.play_rank(self.ranks[at]);
     }
 
     pub(super) fn draw(&mut self) {
-        if let Some(next) = self.stock_len.checked_sub(1) {
-            self.stock_len = next;
-            self.waste = self.stock[next];
-        }
+        self.stock.draw();
     }
 
     pub(super) fn is_won(&self) -> bool {
         self.mask == 0
     }
 
-    /// True when the remaining peak ranks form more circular rank groups than chains can start.
+    /// True when remaining peak ranks form more circular rank groups than chains can start.
     pub(super) fn is_dead(&self) -> bool {
-        if self.mask == 0 {
-            return false;
-        }
         let mut rank_bits = 0u16;
         for at in 0..POSITIONS {
             if self.mask & (1 << at) != 0 {
                 rank_bits |= 1 << self.ranks[at];
             }
         }
-        let components = rank_groups(rank_bits, |a, b| rank_plays_onto(a, b, RankWrap::Wrap));
-        let can_start_now = usize::from((0..POSITIONS).any(|at| self.can_play(at)));
-        components > self.stock_len + can_start_now
+        let can_start_now = (0..POSITIONS).any(|at| self.can_play(at));
+        self.stock.is_dead(rank_bits, RankWrap::Wrap, can_start_now)
     }
 
-    /// Peak cards only leave fixed root slots, the stock only shrinks without recycling, and only
-    /// the waste top's rank governs future plays, so these fields are the whole position.
     pub(super) fn key(&self) -> u64 {
-        let with_stock = (u64::from(self.mask) << STOCK_BITS) | (self.stock_len as u64);
-        (with_stock << WASTE_BITS) | u64::from(self.waste)
+        self.stock.pack_tail(u64::from(self.mask))
     }
 }

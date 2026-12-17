@@ -1,8 +1,6 @@
 //! Golf for the solver (T-45). A position is just the column heights, the stock size and the rank
 //! of the waste top, so the state space is small and the depth-first search often exhausts it:
-//! a deal is then proven unwinnable. Every play and the stock turn are steps, plays first; no
-//! move is safe to make at once, because each play changes the waste top. A rank-group count
-//! proves dead positions without losing completeness.
+//! a deal is then proven unwinnable.
 
 #[cfg(test)]
 mod exhaustive_tests;
@@ -13,37 +11,21 @@ mod tests;
 
 pub(in crate::solver) use position::Position;
 
+use crate::games::golf::COLUMNS;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
     Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
 };
+use crate::solver::waste::play_step;
 pub(in crate::solver) use steps::Step;
-
-fn tableau(column: u8) -> PileRef {
-    PileRef::Tableau(column)
-}
 
 impl Position {
     fn play_step(&mut self, step: Step, sink: &mut impl MoveSink) {
-        match step {
-            Step::Draw => {
-                sink.emit(|| Move::Stock);
-                self.draw();
-            }
-            Step::Play(column) => {
-                sink.emit(|| Move::Transfer {
-                    from: tableau(column),
-                    to: PileRef::Waste,
-                    count: 1,
-                });
-                self.play(usize::from(column));
-            }
-        }
+        play_step(self, step, PileRef::Tableau, Self::draw, Self::play, sink);
     }
 
-    /// The engine move of a step, for the tests.
     #[cfg(test)]
     fn engine_move(&self, step: Step) -> Option<Move> {
         let mut moves = Vec::new();
@@ -77,11 +59,11 @@ impl Model for Position {
     }
 
     fn pack_step(step: Step) -> Option<u16> {
-        step.pack()
+        step.pack_with(COLUMNS)
     }
 
     fn unpack_step(raw: u16) -> Option<Step> {
-        Step::unpack(raw)
+        Step::unpack_with(COLUMNS, raw)
     }
 
     fn settle(&mut self, _moves: &mut Vec<Move>) {}
@@ -101,7 +83,7 @@ impl FromStart for Position {
     }
 }
 
-/// Depth-first search recipe for Golf with default node budget `budget`.
+/// Depth-first recipe for Golf with default node budget `budget`.
 pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
     SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget)
 }
