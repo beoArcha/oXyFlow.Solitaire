@@ -132,11 +132,26 @@ impl RankWrap {
     }
 }
 
+/// Rank index of a king in the `0..13` rank space.
+const KING_RANK: u8 = RANKS - 1;
+
 /// Whether `played` (rank index `0..13`) may be played onto `onto` under `wrap`.
 #[inline]
 pub(crate) fn rank_plays_onto(played: u8, onto: u8, wrap: RankWrap) -> bool {
     let apart = played.abs_diff(onto);
     apart == 1 || (matches!(wrap, RankWrap::Wrap) && apart == RANKS - 1)
+}
+
+/// Whether `played` may be played onto `onto` under `wrap`, with a king on the waste ending the
+/// chain when `king_stops` is set.
+#[inline]
+pub(crate) fn rank_plays_onto_with_king_stops(
+    played: u8,
+    onto: u8,
+    wrap: RankWrap,
+    king_stops: bool,
+) -> bool {
+    !(king_stops && onto == KING_RANK) && rank_plays_onto(played, onto, wrap)
 }
 
 fn every_pair(cards: &[Card], fits: fn(Card, Card) -> bool) -> bool {
@@ -353,5 +368,34 @@ mod tests {
         assert!(!rank_plays_onto(12, 0, RankWrap::NoWrap));
         assert!(rank_plays_onto(0, 12, RankWrap::Wrap));
         assert!(rank_plays_onto(12, 0, RankWrap::Wrap));
+    }
+
+    #[test]
+    fn king_stops_only_forbids_playing_onto_a_king() {
+        assert!(rank_plays_onto_with_king_stops(
+            12,
+            11,
+            RankWrap::NoWrap,
+            true
+        ));
+        assert!(!rank_plays_onto_with_king_stops(
+            11,
+            12,
+            RankWrap::NoWrap,
+            true
+        ));
+        assert!(rank_plays_onto_with_king_stops(12, 0, RankWrap::Wrap, true));
+        assert!(!rank_plays_onto_with_king_stops(
+            0,
+            12,
+            RankWrap::Wrap,
+            true
+        ));
+        assert!(rank_plays_onto_with_king_stops(
+            0,
+            12,
+            RankWrap::Wrap,
+            false
+        ));
     }
 }

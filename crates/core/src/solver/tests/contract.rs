@@ -242,6 +242,19 @@ fn spider_deal_empty_steps_and_finish_agree_with_the_engine() {
     }
 }
 
+#[test]
+fn golf_options_steps_agree_with_the_engine() {
+    let variant = Variant::Golf;
+    for (golf_wrap, golf_king_stops) in [(true, false), (false, true), (true, true)] {
+        let options = GameOptions {
+            golf_wrap,
+            golf_king_stops,
+            ..GameOptions::DEFAULT
+        };
+        with_model_with(variant, options, CheckOptionWalk(variant, options));
+    }
+}
+
 fn check_family(family: GameFamily) {
     let of_family = |&variant: &Variant| variant.family() == family && has_model(variant);
     let variants: Vec<Variant> = Variant::ALL.into_iter().filter(of_family).collect();

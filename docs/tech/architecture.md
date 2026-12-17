@@ -303,7 +303,10 @@ Rules of the `Game` contract:
   home, staying in the search for unsafe cards of Yukon, Alaska and Moosehide for completeness. Golf (P5-04, decision T-45) is a depth-first model whose position is
   the column heights, the stock size and the rank of the waste top; no move is safe to make at once, so
   every play and the stock turn are steps, plays first, and the space is small enough that most deals
-  are exhausted. TriPeaks (P6-05) is a depth-first model whose position is the 28-bit peak mask, the
+  are exhausted. It covers every combination of `GameOptions::golf_wrap` and
+  `GameOptions::golf_king_stops` (P7-13): the dead-position check follows the wrap, and with king
+  stops it counts the rank groups of the non-king ranks separately so a king cannot bridge them.
+  TriPeaks (P6-05) is a depth-first model whose position is the 28-bit peak mask, the
   stock size and the rank of the waste top, with a rank-group dead-position check that follows
   `GameOptions::tripeaks_no_wrap` (P7-13).
 
