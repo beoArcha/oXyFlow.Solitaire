@@ -139,7 +139,8 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
   - `src/snapshot/rules.rs`, `assets/snapshot/rules/canfield.md` (new), `docs/wiki/rules/canfield.md` (new);
   - `locales/*/{common,menu,rules,achievements}.toml`;
   - `crates/core/tests/flows/golden.rs` and `crates/core/tests/playout/**` (its golden deal and playout);
-  - `docs/tech/architecture.md` (the games list), `docs/tech/ui-inventory.md` (the new board), tests.
+  - `docs/tech/architecture.md` (the games list), `docs/tech/ui-inventory.md` (the new board), tests;
+  - `crates/core/src/games/parts/**` (new, shared parts) and `crates/core/src/rules.rs` (owner 2026-12-17, see Scope).
 - **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
 - **Rules (confirmed, T-98):**
   - **Deal:** 13 cards form the **reserve**, face up, and only its top card can be played. The next card goes to the first
@@ -160,6 +161,12 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
   at index 0. The board shows the base rank on the empty foundations, and shows the reserve with how many cards it still
   holds. The rules page, the guide and the help as for every other game.
   No solver in this card: the Canfield solver is P9-28 (decision T-82), so the winnable check is off for Canfield until then.
+- **Shared parts (owner 2026-12-17):** Canfield is the first game built from parts that other games can use. A part that
+  is not only Canfield's (the reserve, foundations that start from a base rank, building round the corner from King to Ace)
+  goes into `crates/core/src/games/parts/` or, for a building rule, into `rules.rs`, with its own tests, and Canfield
+  composes them; only what is Canfield's alone stays in `games/canfield/`. Parts are generic types and functions, never
+  `dyn` traits. No existing game moves onto the parts in this card (that is O-194); the PR lists each part and who else
+  could use it.
 - **Acceptance:**
   - engine tests for the deal, the base rank and its wrap, each kind of move with both values of each option, the empty column,
     the reserve, and passes through the stock;
@@ -181,7 +188,7 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
   `screens/{game_ui,variant_ui}.rs`, `crates/tui/src/layout/**` (the fans), `how_to_play/pages/data.rs`,
   `src/snapshot/rules.rs`, `assets/snapshot/rules/la-belle-lucie.md` (new), `docs/wiki/rules/la-belle-lucie.md` (new),
   `locales/*/{common,menu,rules,achievements}.toml`, `crates/core/tests/{flows/golden.rs,playout/**}`, `docs/tech/architecture.md`,
-  `docs/tech/ui-inventory.md`, tests
+  `docs/tech/ui-inventory.md`, `crates/core/src/games/parts/**` (the shared parts of P8-05), tests
 - **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
 - **Rules (confirmed, T-98):**
   - **Deal:** the whole pack face up in 17 **fans** of three cards and one fan of one card, 18 in all. Every card can be seen;
@@ -197,6 +204,9 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 - **Scope:** La Belle Lucie as a family of `oxysol-core` on the game contract, with the merci option as `OptionDef` and the
   default at index 0. The board shows how many redeals are left and whether the merci is still free. The redeal is an
   action of its own, by key and by mouse, in the guide and the help. No solver in this card, so the winnable check stays off.
+- **Shared parts (owner 2026-12-17):** La Belle Lucie uses the parts of P8-05 where they fit and adds the ones other games
+  can use (fans, a redeal that gathers and deals the piles again) to `games/parts/`, as P8-05 says; only what is its own
+  stays in `games/belle_lucie/`.
 - **Acceptance:**
   - engine tests for the deal, each move, the empty fan, both redeals, the merci (on, off and used), and undo over a redeal;
   - the same seed gives the same deal and the same redeals; the variant and the option are stored and read back;
