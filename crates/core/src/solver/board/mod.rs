@@ -3,6 +3,7 @@
 
 mod columns;
 mod foundations;
+mod layout;
 mod play;
 mod steps;
 mod talon;
@@ -11,7 +12,10 @@ mod tests;
 
 pub(super) use columns::Columns;
 pub(super) use foundations::{Foundations, SUITS};
-pub(in crate::solver) use play::{play_down, play_up, play_waste};
+pub(in crate::solver) use layout::{
+    BLACK_SUITS, FULL_DECK_BITS, RED_SUITS, Unplaced, read_root_columns, root_column_state,
+};
+pub(in crate::solver) use play::{play_down, play_up, play_waste, same_talon_parts, talon_parts};
 pub(in crate::solver) use steps::{
     Dest, for_accepted_columns, pack_down, pack_talon, unpack_down, unpack_talon,
 };

@@ -3,6 +3,7 @@ mod damage;
 use super::*;
 use crate::game::{DrawCount, Variant, deal};
 use crate::pile::{PileRef, PileSnapshot};
+use crate::solver::face::KING;
 use crate::solver::klondike;
 use crate::solver::search::{Model, Outcome, Searched};
 use crate::solver::tests::{CodecContract, NO_HOOKS, Picks, pile, run_of};
