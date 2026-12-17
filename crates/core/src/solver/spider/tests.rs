@@ -1,6 +1,6 @@
 use super::*;
 use crate::game::{Game, SuitCount, Variant};
-use crate::pile::PileSnapshot;
+use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::search::{Outcome, PrunedOutcome, Strategy, run, run_pruned};
 use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;
