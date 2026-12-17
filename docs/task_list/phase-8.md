@@ -1874,7 +1874,7 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Files:** `.coderabbit.yaml` (new), `docs/tech/workflow.md`, `docs/task_list/phase-8.md` (this card)
 - **Problem:** the CodeRabbit app is installed but skips every PR ("fewer than 10 stars"), and with no
   configuration it would review in its own language and style, without the rules of `AGENTS.md`.
-- **Fix:** `.coderabbit.yaml` with auto-review off (the free plan gives few reviews), English, per-path
+- **Fix:** `.coderabbit.yaml` with auto-review off (the allowance is 1 to 10 reviews an hour, so it goes to code PRs), English, per-path
   instructions from `AGENTS.md`, generated files filtered out, Clippy, ShellCheck, actionlint, yamllint
   and Gitleaks on. `workflow.md` says how to ask for a review and that auto-merge never waits for it.
   The CodeRabbit Verify environment (build with `dev-bridge`, the game in tmux, ttyd on port 7681) is

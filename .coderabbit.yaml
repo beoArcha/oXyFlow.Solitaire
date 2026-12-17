@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 # CodeRabbit review settings (card O-196, 2026-12-17).
 # CodeRabbit is an advisory reviewer: it reviews only when asked (`@coderabbitai review` on a PR),
-# because the free plan gives this repository few reviews, and auto-merge never waits for it.
+# so the open-source allowance (1 to 10 reviews per developer per rolling hour, by star count) is
+# not spent on documentation PRs, and auto-merge never waits for it.
 # It reads AGENTS.md and CLAUDE.md as code guidelines by default; the instructions below only point
 # at the rules that matter most per path and must not contradict AGENTS.md.
 
