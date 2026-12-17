@@ -14,21 +14,13 @@ pub(super) const MASK_BITS: u32 = POSITIONS as u32;
 #[cfg(test)]
 pub(super) const KEY_BITS: u32 = MASK_BITS + STOCK_BITS + WASTE_BITS;
 
-const fn row_start(row: usize) -> usize {
-    let mut start = 0;
-    let mut r = 0;
-    while r < row {
-        start += ROW_LENS[r];
-        r += 1;
-    }
-    start
-}
-
-const fn layout() -> [(u8, u8); POSITIONS] {
+const fn build_table() -> ([(u8, u8); POSITIONS], [u32; POSITIONS]) {
     let mut places = [(0, 0); POSITIONS];
+    let mut row_starts = [0usize; ROWS];
     let mut at = 0;
     let mut row = 0;
     while row < ROWS {
+        row_starts[row] = at;
         let mut index = 0;
         while index < ROW_LENS[row] {
             places[at] = (row as u8, index as u8);
@@ -37,26 +29,22 @@ const fn layout() -> [(u8, u8); POSITIONS] {
         }
         row += 1;
     }
-    places
-}
-
-const fn covers() -> [u32; POSITIONS] {
-    let mut table = [0u32; POSITIONS];
-    let places = layout();
-    let mut at = 0;
-    while at < POSITIONS {
-        let (row, index) = (places[at].0 as usize, places[at].1 as usize);
-        if let Some([left, right]) = children_of(row, index) {
-            let base = row_start(row + 1);
-            table[at] = (1 << (base + left)) | (1 << (base + right));
+    let mut covers = [0u32; POSITIONS];
+    let mut slot = 0;
+    while slot < POSITIONS {
+        let (r, idx) = (places[slot].0 as usize, places[slot].1 as usize);
+        if let Some([left, right]) = children_of(r, idx) {
+            let base = row_starts[r + 1];
+            covers[slot] = (1 << (base + left)) | (1 << (base + right));
         }
-        at += 1;
+        slot += 1;
     }
-    table
+    (places, covers)
 }
 
-pub(super) const PLACES: [(u8, u8); POSITIONS] = layout();
-pub(super) const COVERS: [u32; POSITIONS] = covers();
+const TABLE: ([(u8, u8); POSITIONS], [u32; POSITIONS]) = build_table();
+pub(super) const PLACES: [(u8, u8); POSITIONS] = TABLE.0;
+pub(super) const COVERS: [u32; POSITIONS] = TABLE.1;
 
 #[derive(Clone)]
 pub(in crate::solver) struct Position {

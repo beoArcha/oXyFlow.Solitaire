@@ -7,88 +7,24 @@
 mod dead;
 mod heuristic;
 mod layout;
+mod play;
 mod position;
 mod steps;
 #[cfg(test)]
 mod tests;
 
-pub(in crate::solver) use position::{Position, Slot};
+pub(in crate::solver) use position::Position;
+#[cfg(test)]
+pub(in crate::solver) use position::Slot;
 
 use crate::game::{PyramidRules, Variant};
 use crate::moves::Move;
-use crate::pile::PileRef;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
-    BestFirstVisited, Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy,
-    run_depth_first_table,
+    BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
 };
 use layout::Layout;
-use position::PLACES;
 pub(in crate::solver) use steps::Step;
-
-fn pile(slot: Slot) -> PileRef {
-    match slot {
-        Slot::Stock => PileRef::Stock,
-        Slot::Waste => PileRef::Waste,
-        Slot::Pyramid(at) => {
-            let (row, index) = PLACES.get(usize::from(at)).copied().unwrap_or((0, 0));
-            PileRef::Pyramid { row, index }
-        }
-    }
-}
-
-impl Position {
-    fn remove(&mut self, first: Slot, second: Option<Slot>, sink: &mut impl MoveSink) {
-        sink.emit(|| Move::Remove {
-            first: pile(first),
-            second: second.map(pile),
-        });
-        self.take(first);
-        if let Some(second) = second {
-            self.take(second);
-        }
-    }
-
-    fn play(&mut self, step: Step, sink: &mut impl MoveSink) {
-        match step {
-            Step::Draw => {
-                sink.emit(|| Move::Stock);
-                self.draw();
-            }
-            Step::Remove { first, second } => self.remove(first, second, sink),
-        }
-    }
-
-    /// Nothing is removed from a won table: the engine refuses every move then, even a king that
-    /// the winning removal uncovers.
-    fn settle_with(&mut self, sink: &mut impl MoveSink) {
-        while !self.is_won() {
-            let king = self
-                .available()
-                .items()
-                .iter()
-                .find(|&&(_, value)| value == position::KING_VALUE)
-                .map(|&(slot, _)| slot);
-            let Some(slot) = king else {
-                return;
-            };
-            self.remove(slot, None, sink);
-        }
-    }
-
-    fn apply_with(&mut self, step: Step, sink: &mut impl MoveSink) {
-        self.play(step, sink);
-        self.settle_with(sink);
-    }
-
-    /// The engine move of a step, for the tests.
-    #[cfg(test)]
-    fn engine_move(&self, step: Step) -> Option<Move> {
-        let mut moves = Vec::new();
-        self.clone().play(step, &mut moves);
-        moves.pop()
-    }
-}
 
 impl Model for Position {
     type Step = Step;

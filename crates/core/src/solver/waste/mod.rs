@@ -1,11 +1,13 @@
 //! Shared waste-and-stock primitives and step helpers for Golf and TriPeaks: a non-recycling
 //! stock, a waste top whose rank governs future plays, and `Draw`/`Play(index)` steps.
 
-use crate::moves::Move;
+mod steps;
+
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::{RankWrap, rank_plays_onto};
 use crate::solver::face::{self, NONE, cards_of, rank, rank_groups};
-use crate::solver::search::{MoveSink, StepBuf, pack_draw_or_play, unpack_draw_or_play};
+
+pub(super) use steps::{Step, collect_direct, order_steps, play_step};
 
 pub(super) const STOCK_CAPACITY: usize = 24;
 /// Empty waste sentinel (`0..=12` are Ace..King).
@@ -84,81 +86,83 @@ pub(super) fn ranks_of(piles: &[PileSnapshot], pile: PileRef) -> impl Iterator<I
         .map(|table_card| rank(face::face(table_card.card)))
 }
 
-/// One search edge for stock-and-waste rank games: turn the stock or play one table card.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in crate::solver) enum Step {
-    /// Turn the top stock card onto the waste.
-    Draw,
-    /// Play the card at this index onto the waste.
-    Play(u8),
-}
+macro_rules! waste_model {
+    ($key:ty, $limit:expr, $pile:expr) => {
+        impl Position {
+            fn play_step(&mut self, step: Step, sink: &mut impl $crate::solver::search::MoveSink) {
+                $crate::solver::waste::play_step(self, step, $pile, Self::draw, Self::play, sink);
+            }
 
-impl Step {
-    pub(super) fn pack_with(self, limit: usize) -> Option<u16> {
-        let play = match self {
-            Self::Draw => None,
-            Self::Play(at) => Some(at),
-        };
-        pack_draw_or_play(limit, play)
-    }
-
-    pub(super) fn unpack_with(limit: usize, raw: u16) -> Option<Self> {
-        unpack_draw_or_play(limit, raw, Self::Draw, Self::Play)
-    }
-}
-
-#[inline]
-pub(super) fn collect_direct(
-    can_draw: bool,
-    limit: usize,
-    can_play: impl Fn(usize) -> bool,
-    out: &mut StepBuf<Step>,
-) {
-    if can_draw {
-        out.push(Step::Draw);
-    }
-    out.extend(
-        (0..limit)
-            .filter(|&at| can_play(at))
-            .filter_map(|at| u8::try_from(at).ok().map(Step::Play)),
-    );
-}
-
-#[inline]
-pub(super) fn order_steps(
-    out: &mut StepBuf<Step>,
-    direct: impl FnOnce(&mut StepBuf<Step>),
-    score_play: impl Fn(usize) -> u32,
-) {
-    out.clear();
-    direct(out);
-    out.sort_desc_by_score(|step| match step {
-        Step::Draw => 0,
-        Step::Play(at) => score_play(usize::from(at)),
-    });
-}
-
-#[inline]
-pub(super) fn play_step<P>(
-    pos: &mut P,
-    step: Step,
-    from: fn(u8) -> PileRef,
-    on_draw: fn(&mut P),
-    on_play: fn(&mut P, usize),
-    sink: &mut impl MoveSink,
-) {
-    match step {
-        Step::Draw => {
-            sink.emit(|| Move::Stock);
-            on_draw(pos);
+            #[cfg(test)]
+            fn engine_move(&self, step: Step) -> Option<$crate::moves::Move> {
+                let mut moves = Vec::new();
+                self.clone().play_step(step, &mut moves);
+                moves.pop()
+            }
         }
-        Step::Play(at) => {
-            sink.emit(|| Move::Transfer {
-                from: from(at),
-                to: PileRef::Waste,
-                count: 1,
-            });
-            on_play(pos, usize::from(at));
+
+        impl $crate::solver::search::Model for Position {
+            type Step = Step;
+            type Key = $key;
+
+            fn is_won(&self) -> bool {
+                Position::is_won(self)
+            }
+
+            fn key(&self) -> $key {
+                Position::key(self)
+            }
+
+            fn steps(&self, out: &mut $crate::solver::search::StepBuf<Step>) {
+                self.ordered(out);
+            }
+
+            fn apply(&mut self, step: Step) {
+                self.play_step(step, &mut $crate::solver::search::NoMoves);
+            }
+
+            fn replay(&mut self, step: Step, moves: &mut Vec<$crate::moves::Move>) {
+                self.play_step(step, moves);
+            }
+
+            fn pack_step(step: Step) -> Option<u16> {
+                step.pack_with($limit)
+            }
+
+            fn unpack_step(raw: u16) -> Option<Step> {
+                Step::unpack_with($limit, raw)
+            }
+
+            fn settle(&mut self, _moves: &mut Vec<$crate::moves::Move>) {}
+
+            fn is_dead(&self) -> bool {
+                Position::is_dead(self)
+            }
+
+            fn search_depth_first(
+                &self,
+                prefix: &[$crate::moves::Move],
+                budget: u64,
+                hooks: $crate::solver::search::Hooks,
+            ) -> $crate::solver::search::Searched {
+                $crate::solver::search::run_depth_first_table(self, prefix, budget, hooks)
+            }
         }
-    }
+
+        impl $crate::solver::recipe::FromStart for Position {
+            fn from_start(start: &$crate::solver::recipe::Start<'_>) -> Option<Self> {
+                Self::from_piles(start.piles)
+            }
+        }
+
+        /// Depth-first recipe with default node budget `budget`.
+        pub(crate) const fn recipe(budget: u64) -> $crate::solver::recipe::SolverRecipe {
+            $crate::solver::recipe::SolverRecipe::complete::<Position>(
+                $crate::solver::search::Strategy::DepthFirst,
+                budget,
+            )
+        }
+    };
 }
+
+pub(super) use waste_model;

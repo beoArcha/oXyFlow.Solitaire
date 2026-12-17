@@ -5,85 +5,92 @@
 #[cfg(test)]
 mod exhaustive_tests;
 mod position;
-mod steps;
 #[cfg(test)]
 mod tests;
 
+pub(in crate::solver) use crate::solver::waste::Step;
 pub(in crate::solver) use position::Position;
 
 use crate::games::golf::COLUMNS;
-use crate::moves::Move;
 use crate::pile::PileRef;
-use crate::solver::recipe::{FromStart, SolverRecipe, Start};
-use crate::solver::search::{
-    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
+use crate::rules::{RankWrap, rank_plays_onto};
+use crate::solver::search::StepBuf;
+use crate::solver::waste::{collect_direct, order_steps, waste_model};
+
+/// Bit shift separating `next_plays` (0..=COLUMNS) from `height` (0..=COLUMN_CARDS) in the packed
+/// `u32` score so order matches `Option<(usize, usize)>`.
+const HEIGHT_SHIFT: u32 = 4;
+
+const _: () = {
+    assert!(COLUMNS < (1 << HEIGHT_SHIFT));
+    assert!(crate::games::golf::COLUMN_CARDS < (1 << HEIGHT_SHIFT));
 };
-use crate::solver::waste::play_step;
-pub(in crate::solver) use steps::Step;
+
+fn pack_score(score: Option<(usize, usize)>) -> u32 {
+    match score {
+        None => 0,
+        Some((next_plays, height)) => {
+            1 + ((u32::try_from(next_plays).unwrap_or(0) << HEIGHT_SHIFT)
+                | u32::try_from(height).unwrap_or(0))
+        }
+    }
+}
 
 impl Position {
-    fn play_step(&mut self, step: Step, sink: &mut impl MoveSink) {
-        play_step(self, step, PileRef::Tableau, Self::draw, Self::play, sink);
+    pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
+        collect_direct(self.can_draw(), COLUMNS, |c| self.can_play(c), out);
     }
 
-    #[cfg(test)]
-    fn engine_move(&self, step: Step) -> Option<Move> {
-        let mut moves = Vec::new();
-        self.clone().play_step(step, &mut moves);
-        moves.pop()
-    }
-}
-
-impl Model for Position {
-    type Step = Step;
-    type Key = u32;
-
-    fn is_won(&self) -> bool {
-        Position::is_won(self)
-    }
-
-    fn key(&self) -> u32 {
-        Position::key(self)
+    /// How promising playing `column` is: adjacent tops exposed, then cards left in `column`.
+    fn score(&self, column: usize) -> (usize, usize) {
+        let Some(played) = self.top(column) else {
+            return (0, 0);
+        };
+        let next_plays = (0..COLUMNS)
+            .filter_map(|other| {
+                let top = if other == column {
+                    self.below(other)
+                } else {
+                    self.top(other)
+                };
+                top.filter(|&top| rank_plays_onto(top, played, RankWrap::NoWrap))
+            })
+            .count();
+        (next_plays, self.height(column))
     }
 
-    fn steps(&self, out: &mut StepBuf<Step>) {
-        self.ordered(out);
-    }
-
-    fn apply(&mut self, step: Step) {
-        self.play_step(step, &mut NoMoves);
-    }
-
-    fn replay(&mut self, step: Step, moves: &mut Vec<Move>) {
-        self.play_step(step, moves);
-    }
-
-    fn pack_step(step: Step) -> Option<u16> {
-        step.pack_with(COLUMNS)
-    }
-
-    fn unpack_step(raw: u16) -> Option<Step> {
-        Step::unpack_with(COLUMNS, raw)
-    }
-
-    fn settle(&mut self, _moves: &mut Vec<Move>) {}
-
-    fn is_dead(&self) -> bool {
-        Position::is_dead(self)
-    }
-
-    fn search_depth_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
-        run_depth_first_table(self, prefix, budget, hooks)
+    pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
+        order_steps(
+            out,
+            |buf| self.direct(buf),
+            |c| pack_score(Some(self.score(c))),
+        );
     }
 }
 
-impl FromStart for Position {
-    fn from_start(start: &Start<'_>) -> Option<Self> {
-        Self::from_piles(start.piles)
-    }
-}
+waste_model!(u32, COLUMNS, PileRef::Tableau);
 
-/// Depth-first recipe for Golf with default node budget `budget`.
-pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
-    SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget)
+#[cfg(test)]
+mod step_tests {
+    use super::pack_score;
+    use crate::games::golf::{COLUMN_CARDS, COLUMNS};
+
+    #[test]
+    fn packed_score_preserves_tuple_order_on_full_range() {
+        let mut cases = vec![None];
+        for next_plays in 0..=COLUMNS {
+            for height in 0..=COLUMN_CARDS {
+                cases.push(Some((next_plays, height)));
+            }
+        }
+        for &a in &cases {
+            for &b in &cases {
+                assert_eq!(
+                    pack_score(a).cmp(&pack_score(b)),
+                    a.cmp(&b),
+                    "{a:?} vs {b:?}"
+                );
+            }
+        }
+    }
 }
