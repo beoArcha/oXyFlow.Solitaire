@@ -45,7 +45,7 @@ fn a_foundation_higher_than_its_suit_is_refused_though_every_card_has_a_place() 
         assert_comes_back(&layout, &won);
         for suit in 0..SUITS {
             let mut too_high = won.clone();
-            too_high.found[suit] = RANKS + 1;
+            too_high.foundations.set_height(suit, RANKS + 1);
             assert!(refuses(&layout, &too_high), "{draw:?} suit {suit}");
         }
     }
@@ -54,8 +54,8 @@ fn a_foundation_higher_than_its_suit_is_refused_though_every_card_has_a_place() 
 /// A column whose first face-up card could be taken for one more face-down card.
 fn column_with_a_run(position: &Position) -> Option<usize> {
     (0..COLUMNS).find(|&column| {
-        let hidden = position.hidden[column];
-        (1..COLUMNS - 1).contains(&hidden) && position.len[column] - hidden > 1
+        let hidden = usize::from(position.columns.hidden(column));
+        (1..COLUMNS - 1).contains(&hidden) && position.columns.len(column) - hidden > 1
     })
 }
 
@@ -71,7 +71,9 @@ fn a_column_with_more_face_down_cards_than_the_root_is_refused() {
         let layout = Layout::of(&root).unwrap();
         assert_comes_back(&layout, &root);
         let mut turned_down = root.clone();
-        turned_down.hidden[column_with_a_run(&root).unwrap()] += 1;
+        let column = column_with_a_run(&root).unwrap();
+        let hidden = turned_down.columns.hidden(column);
+        turned_down.columns.set_hidden_for_test(column, hidden + 1);
         assert!(refuses(&layout, &turned_down), "{draw:?}");
     }
 }

@@ -14,16 +14,17 @@ fn direct_steps_are_the_engine_moves() {
             let position = Position::from_piles(draw, &game.piles()).unwrap();
             let mut steps = StepBuf::new();
             position.direct(&mut steps);
+            let lens = position.columns.lens();
             let model = steps
                 .iter()
                 .filter_map(|step| position.engine_move(step))
-                .map(|mv| normalized(mv, &position.len, None))
+                .map(|mv| normalized(mv, &lens, None))
                 .collect();
             let engine = game
                 .legal_moves()
                 .into_iter()
                 .filter(|&mv| mv != Move::Stock)
-                .map(|mv| normalized(mv, &position.len, None))
+                .map(|mv| normalized(mv, &lens, None))
                 .collect();
             same_moves(
                 model,
@@ -86,7 +87,7 @@ fn aces_and_twos_are_safe_and_a_lone_high_card_is_not() {
     let mut moves = Vec::new();
     position.settle(&mut moves);
     assert_eq!(moves.len(), 2);
-    assert_eq!(position.found.iter().sum::<u8>(), 2);
+    assert_eq!(position.foundations.heights().iter().sum::<u8>(), 2);
 
     let both = vec![
         pile(PileRef::Foundation(0), "", "AD 2D"),
@@ -94,13 +95,16 @@ fn aces_and_twos_are_safe_and_a_lone_high_card_is_not() {
         pile(PileRef::Tableau(0), "", "3S"),
     ];
     let position = Position::from_piles(DrawCount::One, &both).unwrap();
-    assert!(position.is_safe(position.cols[0][0]));
+    assert!(is_safe(&position.foundations, position.columns.cards(0)[0]));
     let one = vec![
         pile(PileRef::Foundation(0), "", "AD 2D"),
         pile(PileRef::Tableau(0), "", "3S"),
     ];
     let position = Position::from_piles(DrawCount::One, &one).unwrap();
-    assert!(!position.is_safe(position.cols[0][0]));
+    assert!(!is_safe(
+        &position.foundations,
+        position.columns.cards(0)[0]
+    ));
 }
 
 #[test]
@@ -126,11 +130,11 @@ fn column_order_does_not_change_the_key() {
 fn drawing_matches_the_engine_order() {
     let piles = vec![pile(PileRef::Stock, "AC 2C 3C 4C 5C", "")];
     let mut position = Position::from_piles(DrawCount::Three, &piles).unwrap();
-    position.talon.draw(3);
+    position.talon.draw_redeal(3);
     assert_eq!(position.talon.waste_top(), Some(2));
-    position.talon.draw(3);
+    position.talon.draw_redeal(3);
     assert_eq!(position.talon.waste_top(), Some(0));
-    position.talon.draw(3);
+    position.talon.draw_redeal(3);
     assert!(position.talon.waste_top().is_none());
 }
 
@@ -140,8 +144,10 @@ fn a_card_is_safe_exactly_when_the_other_foundations_are_high_enough() {
     for card in 0..DECK {
         let needed = rank(card);
         if needed <= 1 {
-            position.found = [0; SUITS];
-            assert!(position.is_safe(card), "{card}");
+            for s in 0..SUITS {
+                position.foundations.set_height(s, 0);
+            }
+            assert!(is_safe(&position.foundations, card), "{card}");
             continue;
         }
         let own = usize::from(suit(card));
@@ -151,12 +157,20 @@ fn a_card_is_safe_exactly_when_the_other_foundations_are_high_enough() {
             s if s == partner => needed - 2,
             _ => needed,
         });
-        position.found = least;
-        assert!(position.is_safe(card), "{card} {least:?}");
+        for (s, &h) in least.iter().enumerate() {
+            position.foundations.set_height(s, h);
+        }
+        assert!(is_safe(&position.foundations, card), "{card} {least:?}");
         for s in (0..SUITS).filter(|&s| least[s] > 0) {
-            position.found = least;
-            position.found[s] -= 1;
-            assert!(!position.is_safe(card), "{card} {:?}", position.found);
+            for (i, &h) in least.iter().enumerate() {
+                position.foundations.set_height(i, h);
+            }
+            position.foundations.set_height(s, least[s] - 1);
+            assert!(
+                !is_safe(&position.foundations, card),
+                "{card} {:?}",
+                position.foundations.heights()
+            );
         }
     }
 }
@@ -210,7 +224,7 @@ fn draw_three_talon_plays_offer_no_step_twice() {
                 talon_steps += 1;
                 let mut copy = position.talon.clone();
                 for _ in 0..draws {
-                    copy.draw(position.draw);
+                    copy.draw_redeal(position.draw);
                 }
                 let played = copy.waste_top().unwrap();
                 let dest = match to {
