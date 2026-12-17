@@ -1899,7 +1899,7 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Fix:** pull the official image from `public.ecr.aws/ubuntu/ubuntu:24.04`; the step checks the same output.
 - **Acceptance:** `install-scripts-lint` passes on the PR; no workflow pulls an anonymous Docker Hub image where an official mirror exists.
 
-### O-196 — CodeRabbit reviews on request, as an advisory reviewer
+### O-197 — CodeRabbit reviews on request, as an advisory reviewer
 
 - **Owner:** Small
 - **Priority:** P3. Owner request 2026-12-17.

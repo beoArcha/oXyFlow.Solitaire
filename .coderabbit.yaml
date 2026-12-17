@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-# CodeRabbit review settings (card O-196, 2026-12-17).
+# CodeRabbit review settings (card O-197, 2026-12-17).
 # CodeRabbit is an advisory reviewer: it reviews only when asked (`@coderabbitai review` on a PR),
 # so the open-source allowance (1 to 10 reviews per developer per rolling hour, by star count) is
 # not spent on documentation PRs, and auto-merge never waits for it.
